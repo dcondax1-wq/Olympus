@@ -15,11 +15,11 @@ export function weekPage(el, api, box, arg) {
   const go = (w) => api.go('x/review/week/' + w);
 
   function hero(W, TR) {
-    const last = TR[TR.length - 2], most = Math.max(4, ...W.days.map((x) => x.items.length + x.extra.length)), H = 132, u = Math.min(22, Math.floor(H / most)), many = u < 6;
+    const last = TR[TR.length - 2], most = Math.max(4, ...W.days.map((x) => x.items.length + x.extra.length)), H = 132, u = Math.min(22, Math.floor(H / most)), many = u < 6, tall = W.due + W.ahead + W.n.extra ? Math.max(64, (many ? H : most * u) + 6) : 20;
     const col = (x) => {
       const all = x.items.map((i) => i.s).concat(x.extra.map(() => 'extra')), c = {}; for (const s of all) c[s] = (c[s] || 0) + 1; const words = Object.keys(c).map((s) => `${c[s]} ${WORDS[s]}`).join(', ') || 'nothing planned';
       const parts = many ? Object.keys(c).map((s) => h('i', { class: 's-' + s, style: `height:${Math.max(3, Math.round((c[s] / most) * H))}px` })) : all.map((s) => h('i', { class: 's-' + s, style: `height:${u - (u > 10 ? 3 : 2)}px` }));
-      return h('button', { type: 'button', class: (x.day === today ? 'td' : '') + (x.future ? ' fu' : ''), 'aria-pressed': String(sel === x.day), 'aria-label': `${C.dayLong(x.day)}: ${words}`, onclick: () => { sel = sel === x.day ? '' : x.day; draw(); } }, h('span', { class: 'st' }, parts), h('small', { text: C.WD[C.dow(x.day)] }), h('small', { class: 'n', text: String(Number(x.day.slice(8))) }));
+      return h('button', { type: 'button', class: (x.day === today ? 'td' : '') + (x.future ? ' fu' : ''), 'aria-pressed': String(sel === x.day), 'aria-label': `${C.dayLong(x.day)}: ${words}`, onclick: () => { sel = sel === x.day ? '' : x.day; draw(); } }, h('span', { class: 'st', style: `height:${tall}px` }, parts), h('small', { text: C.WD[C.dow(x.day)] }), h('small', { class: 'n', text: String(Number(x.day.slice(8))) }));
     };
     const title = W.due ? [h('b', { text: String(W.done) }), ` of ${W.due} planned ${W.due === 1 ? 'thing' : 'things'} done`] : W.finished.length ? [h('b', { text: String(W.finished.length) }), ` ${W.finished.length === 1 ? 'task' : 'tasks'} done`] : ['A quiet week so far'];
     const sub = W.due ? [`${W.pct}%`, last && last.due >= 5 && W.due >= 5 ? (last.pct === W.pct ? 'the same as the week before' : `${last.pct}% the week before`) : '', W.n.extra ? `${W.n.extra} more that ${W.n.extra === 1 ? 'was' : 'were'} not planned` : ''].filter(Boolean).join(' · ') : W.finished.length ? 'Give tasks a day and this shows how much of the plan came true.' : 'Plan a few tasks for a day and tick them. The rest of this page fills by itself.';
@@ -35,7 +35,8 @@ export function weekPage(el, api, box, arg) {
     const a = k.a || (ex ? { ...D, next: '', ...ex.a } : D), lines = (s) => { const x = String(s || '').split('\n').map((v) => v.trim()).filter(Boolean).slice(0, 3); while (x.length < 3) x.push(''); return x; }, plan = C.weekPlan(A.st, nx).priorities.map((p) => p.text), next = k.next || (ex && ex.a.next ? lines(ex.a.next) : plan.some(Boolean) ? plan.slice() : lines(D.next));
     const Q = [['done', 'What moved this week', 'Nothing finished yet. Tick a task and this writes itself.'], ['loops', 'Loose ends', 'No loose ends.'], ['goals', 'Goals', 'No goal with a measure yet.']], has = Q.some(([q]) => a[q]);
     const p = wcPanel({ icon: 'pen', title: ex ? 'Your review' : 'Your review, written for you', side: ex ? wcChip('Saved', 'green') : null, cls: 'rv-text' }), ideas = K.nextIdeas(C, A.tasks, A.st, W, today);
-    for (const [q, label, none] of Q) {
+    if (!has && !edit) p.append(h('p', { class: 'rv-lead', text: 'Nothing to write yet. Finish a task or two and the words come from your own entries.' }));
+    else for (const [q, label, none] of Q) {
       if (!edit) { p.append(h('h3', { class: 'rv-q', text: label }), a[q] ? h('div', { class: 'rv-say' }, String(a[q]).split('\n').map((l) => h('p', { text: l }))) : h('p', { class: 'rv-lead', text: none })); continue; }
       const t = h('textarea', { rows: '3', maxlength: '1500', value: a[q] || '' }), fit = () => { t.style.height = 'auto'; t.style.height = Math.min(320, t.scrollHeight + 2) + 'px'; }; t.addEventListener('input', () => { k.a = { ...(k.a || a), [q]: t.value }; fit(); }); setTimeout(fit, 0); p.append(h('label', { class: 'rv-f' }, h('span', { text: label }), t));
     }
@@ -65,20 +66,20 @@ export function weekPage(el, api, box, arg) {
     return p;
   }
   function area(W) {
-    const R = K.byArea(C, A.tasks, A.st, W.ws, W.we, today, nowMin), p = wcPanel({ icon: 'clock', title: 'Where the time went', side: R.sum ? C.fmtDurS(R.sum) : null }), top = R.rows[0] ? R.rows[0].sum : 1, S = [['focus', 'timed focus'], ['cal', 'on your calendar'], ['set', 'length you set on finished tasks']];
+    const R = K.byArea(C, A.tasks, A.st, W.ws, W.we, today, nowMin), p = wcPanel({ icon: 'clock', title: 'Where the time went' }), top = R.rows[0] ? R.rows[0].sum : 1, S = [['focus', 'timed focus'], ['cal', 'on your calendar'], ['set', 'length you set on finished tasks']];
     if (!R.sum) { p.append(h('p', { class: 'rv-lead', text: 'Nothing with a length yet. Start a focus timer, or give tasks a length.' })); return p; }
-    p.append(h('ul', { class: 'rv-area' }, R.rows.map((x) => h('li', { 'aria-label': `${x.name}: ${C.fmtDur(x.sum)}` }, h('span', { text: x.name }), h('b', { text: C.fmtDurS(x.sum) }), h('div', { 'aria-hidden': 'true' }, S.map(([k]) => (x[k] ? h('i', { class: 'a-' + k, style: `width:${(x[k] / top) * 100}%` }) : null)))))),
+    p.append(h('p', { class: 'rv-lead', text: `About ${C.fmtDur(Math.round(R.sum / 15) * 15)} in all. No minute counts twice.` }), h('ul', { class: 'rv-area' }, R.rows.map((x) => h('li', { 'aria-label': `${x.name}: ${C.fmtDur(x.sum)}` }, h('span', { text: x.name }), h('b', { text: C.fmtDurS(x.sum) }), h('div', { 'aria-hidden': 'true' }, S.map(([k]) => (x[k] ? h('i', { class: 'a-' + k, style: `width:${(x[k] / top) * 100}%` }) : null)))))),
       h('ul', { class: 'rv-leg' }, S.filter(([k]) => R[k]).map(([k, l]) => h('li', {}, h('i', { class: 'a-' + k }), `${C.fmtDurS(R[k])} ${l}`))));
     const G = K.guess(A.tasks, A.st); if (G.enough) p.append(h('p', { class: 'rv-note', text: G.ratio > 1.15 ? `Things take you ${G.ratio.toFixed(1)} times as long as you plan (${G.n} finished tasks with a real time).` : G.ratio < 0.85 ? `You finish faster than you plan: ${Math.round(G.ratio * 100)}% of the length you set (${G.n} finished tasks with a real time).` : `Your guesses are good: things take about as long as you plan (${G.n} finished tasks with a real time).` }));
     return p;
   }
   function hoursP() {
-    const X = hrs = hrs || K.hours(C, A.tasks, A.st, box.get(), today), p = wcPanel({ icon: 'bolt', title: 'Your best hours', side: 'last 8 weeks' });
-    if (!X.enough) { p.append(h('p', { class: 'rv-lead', text: `Too early to say: ${X.n} finished ${X.n === 1 ? 'thing' : 'things'} on ${pl(X.days, 'day')} so far. It takes ${X.need} on at least ${K.HOURS_DAYS} days.` }), h('div', { class: 'wc-bar', role: 'progressbar', 'aria-label': 'History collected', 'aria-valuemin': '0', 'aria-valuemax': String(X.need), 'aria-valuenow': String(Math.min(X.n, X.need)) }, h('i', { style: `width:${Math.min(100, (Math.min(X.n / X.need, X.days / K.HOURS_DAYS)) * 100)}%` }))); return p; }
+    const X = hrs = hrs || K.hours(C, A.tasks, A.st, box.get(), today), p = wcPanel({ icon: 'bolt', title: 'Your best hours' });
+    if (!X.enough) { p.append(h('p', { class: 'rv-lead', text: `Too early to say: ${X.n} finished ${X.n === 1 ? 'thing' : 'things'} on ${pl(X.days, 'day')} in the last 8 weeks. It takes ${X.need} on at least ${K.HOURS_DAYS} days.` }), h('div', { class: 'wc-bar rv-early', role: 'progressbar', 'aria-label': 'History collected', 'aria-valuemin': '0', 'aria-valuemax': String(X.need), 'aria-valuenow': String(Math.min(X.n, X.need)) }, h('i', { style: `width:${Math.min(100, (Math.min(X.n / X.need, X.days / K.HOURS_DAYS)) * 100)}%` }))); return p; }
     const lo = Math.min(6, X.bins.findIndex((v) => v)), hi = Math.max(22, 23 - X.bins.slice().reverse().findIndex((v) => v)), m = Math.max(...X.bins), B = X.best, on = (i) => X.clear && i >= B.from && i < B.to;
-    p.append(h('p', { class: 'rv-big', text: X.clear ? `${K.hourWord(B.from)} to ${K.hourWord(B.to)}` : 'No clear best hours yet' }), h('p', { class: 'rv-lead', text: X.clear ? `${B.n} of the ${X.n} things you finished fell in these two hours: ${B.pct}%. Spread evenly over your day it would be ${B.even}%.` : `Your strongest two hours, ${K.hourWord(B.from)} to ${K.hourWord(B.to)}, hold ${B.n} of ${X.n}. Luck alone does that often, so do not plan around it yet.` }),
+    p.append(...[h('p', { class: 'rv-big', text: X.clear ? `${K.hourWord(B.from)} to ${K.hourWord(B.to)}` : 'No clear best hours yet' }), h('p', { class: 'rv-lead', text: X.clear ? `${B.n} of the ${X.n} things you finished in the last 8 weeks fell in these two hours: ${B.pct}%. Spread evenly over your day it would be ${B.even}%.` : `Your strongest two hours, ${K.hourWord(B.from)} to ${K.hourWord(B.to)}, hold ${B.n} of ${X.n}. Luck alone does that often, so do not plan around it yet.` }),
       h('div', { class: 'rv-hours', role: 'img', 'aria-label': 'Finished by hour: ' + X.bins.map((v, i) => (v ? `${K.hourWord(i)} ${v}` : '')).filter(Boolean).join(', ') }, Array.from({ length: hi - lo + 1 }, (_, k) => k + lo).map((i) => h('span', { class: on(i) ? 'on' : '' }, h('i', { style: `height:${X.bins[i] ? Math.max(4, Math.round((X.bins[i] / m) * 72)) : 2}px` }), i % 6 === 0 ? h('small', { text: K.hourWord(i) }) : null))),
-      X.clear ? h('p', { class: 'rv-note', text: 'Put the hardest task there.' }) : null, X.batch ? h('p', { class: 'rv-note', text: `${X.batch} ticked in one go are left out: the hour says nothing about the work.` }) : null);
+      X.clear ? h('p', { class: 'rv-note', text: 'Put the hardest task there.' }) : null, X.batch ? h('p', { class: 'rv-note', text: `${X.batch} ticked in one go are left out: the hour says nothing about the work.` }) : null].filter(Boolean));
     return p;
   }
   function eves(W) {

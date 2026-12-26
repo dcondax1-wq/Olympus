@@ -1,5 +1,5 @@
 /* THE YEAR IN PIXELS (part of review.js): every day one square, months across (down the side on a wide screen). One canvas; a finger slides over it, the day it
- * is on is read out below, the arrows step day by day. Four ways to look: tasks finished, focus minutes, habits, how he said the day was. */
+ * is on is read out above it, the arrows step day by day. Four ways to look: tasks finished, focus minutes, habits, how he said the day was. */
 import * as K from './reviewcore.js?v=1';
 const { plural: pl } = K; let kind = 'done';
 
@@ -10,10 +10,10 @@ export function yearPage(el, api, box, arg) {
   const first = [A.tasks.reduce((m, t) => (t.done && t.doneAt ? Math.min(m, t.doneAt) : m), Infinity), A.st.focus.reduce((m, s) => Math.min(m, s.start), Infinity)].reduce((a, b) => Math.min(a, b)), oldest = Math.min(y0, Number.isFinite(first) ? new Date(first).getFullYear() : y0, ...Object.keys(A.st.habitLog).map((d) => Number(d.slice(0, 4))));
   const nav = (n, label, to, off) => h('button', { type: 'button', class: 'rv-nav', 'aria-label': label, disabled: off, onclick: () => api.go('x/review/year/' + to) }, icon(n));
   root.append(h('div', { class: 'rv-bar' }, nav('left', `The year ${y - 1}`, y - 1, y <= oldest), h('div', {}, h('b', { text: String(y) }), h('small', { text: 'The year in pixels' })), nav('right', `The year ${y + 1}`, y + 1, y >= y0)));
-  const tabs = h('div', { class: 'wc-tabs rv-kinds', role: 'group', 'aria-label': 'What a square shows' }); root.append(tabs, p); p.append(head, h('div', { class: 'rv-cv' }, cv), info);
+  const tabs = h('div', { class: 'wc-tabs rv-kinds', role: 'group', 'aria-label': 'What a square shows' }); root.append(tabs, p); p.append(head, info, h('div', { class: 'rv-cv' }, cv));   // the readout sits above the squares: a finger on them never covers it
 
   function paint() {
-    const w = cv.parentElement.clientWidth; if (!w) return; const W = wide.matches, cols = W ? 31 : 12, rows = W ? 12 : 31, lx = W ? 40 : 26, ly = 22, gap = W ? 4 : 3, cw = (w - lx + gap) / cols, ch = W ? Math.min(34, cw) : Math.min(21, cw), H = Math.ceil(ly + rows * ch), dpr = Math.min(3, devicePixelRatio || 1), cs = getComputedStyle(cv), v = (n) => cs.getPropertyValue(n).trim();
+    const w = cv.parentElement.clientWidth; if (!w) return; const W = wide.matches, cols = W ? 31 : 12, rows = W ? 12 : 31, lx = W ? 40 : 26, ly = 22, gap = W ? 4 : 3, cw = (w - 2 - lx + gap) / cols, ch = W ? Math.min(34, cw) : Math.min(21, cw), H = Math.ceil(ly + rows * ch) + 1, dpr = Math.min(3, devicePixelRatio || 1), cs = getComputedStyle(cv), v = (n) => cs.getPropertyValue(n).trim();
     cv.width = Math.round(w * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.font = `500 13px ${cs.fontFamily}`; g.textBaseline = 'middle';
     const ink = v('--wc-text2'), empty = v('--wc-track'), lv = [1, 2, 3, 4].map((n) => v('--rv-l' + n)), line = v('--wc-text'), rr = (x, yy, a, b, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, yy, a, b, r); else g.rect(x, yy, a, b); };
     G = { lx, ly, cw, ch, W };
@@ -42,7 +42,7 @@ export function yearPage(el, api, box, arg) {
   }
   const at = (e) => { if (!G) return null; const r = cv.getBoundingClientRect(), a = Math.floor((e.clientX - r.left - G.lx) / G.cw), b = Math.floor((e.clientY - r.top - G.ly) / G.ch), m = (G.W ? b : a) + 1, d = (G.W ? a : b) + 1; if (m < 1 || m > 12 || d < 1 || d > C.daysInMonth(y, m)) return null; return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`; };
   let down = false; const hit = (e) => { const d = at(e); if (d) move(0, d); };
-  cv.addEventListener('pointerdown', (e) => { down = e.pointerType !== 'touch'; hit(e); }); cv.addEventListener('pointermove', (e) => { if (down) hit(e); }); addEventListener('pointerup', () => { down = false; }, { signal: api.signal });
+  cv.addEventListener('pointerdown', (e) => { down = true; hit(e); }); cv.addEventListener('pointercancel', () => { down = false; }); cv.addEventListener('pointermove', (e) => { if (down) hit(e); }); addEventListener('pointerup', () => { down = false; }, { signal: api.signal });
   cv.addEventListener('keydown', (e) => { const W = G && G.W, k = { ArrowLeft: W ? -1 : -30, ArrowRight: W ? 1 : 30, ArrowUp: W ? -30 : -1, ArrowDown: W ? 30 : 1 }[e.key]; if (k) { e.preventDefault(); if (Math.abs(k) === 1) move(k); else { const t = C.addMonths(sel, k > 0 ? 1 : -1); move(0, t); } } });
   const ro = new ResizeObserver(() => paint()); ro.observe(cv.parentElement); api.signal.addEventListener('abort', () => ro.disconnect(), { once: true }); api.bus.on('theme', () => setTimeout(paint, 30));
   el.rvAgain = draw; draw();

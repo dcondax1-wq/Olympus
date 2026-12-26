@@ -8,7 +8,7 @@ import { yearPage } from './reviewyear.js?v=1';
 
 const css = () => { if (typeof document === 'undefined' || document.querySelector('link[data-plx-review]')) return; const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./review.css?v=1', import.meta.url).href; l.dataset.plxReview = ''; document.head.appendChild(l); };
 const box = (api) => api.store('review', K.BLANK);
-const V = { again: '', from: 0, focus: '' };                // only while the page is open
+const V = { again: '', from: 0, undo: null };               // only while the page is open
 const { plural: pl } = K;
 
 /* ------------------------------------------------------------------ the card on Today */
@@ -17,7 +17,7 @@ function cardDraw(el, api) {
   const wd = C.dow(D.day), ws = C.weekStart(D.day), weekEnd = wd === 0 || wd === 6 || wd === 5, wrote = A.st.reviews.some((r) => r.kind === 'weekly' && r.day === ws);
   const p = wcPanel({ icon: was ? 'checkcircle' : 'bed', title: was ? 'Day closed' : 'Close the day', side: was ? null : own.draft && own.draft.day === D.day ? 'half done' : 'about 2 minutes' });
   const first = was && (A.st.reviews.find((r) => r.kind === 'evening' && r.day === D.day) || { a: {} }).a.first;
-  p.append(h('p', { class: 'rv-lead', text: was ? (first ? `First thing tomorrow: ${first}` : 'Nothing left to do tonight.') : `${pl(doneN, 'task')} done, ${L.all.length ? `${pl(L.all.length, 'loose end')} to settle` : 'no loose ends'}.` }),
+  p.append(h('p', { class: 'rv-lead', text: was ? (first ? `First thing tomorrow: ${first}` : 'Nothing left to do tonight.') : `${doneN ? pl(doneN, 'task') + ' done' : 'Nothing ticked yet'}, ${L.all.length ? `${pl(L.all.length, 'loose end')} to settle` : 'no loose ends'}.` }),
     h('div', { class: 'wc-btns rv-btns' }, was ? wcBtn('See the day', () => api.go('x/review/tonight'), 'soft') : wcBtn(own.draft && own.draft.day === D.day ? 'Go on' : 'Start', () => api.go('x/review/tonight')),
       weekEnd ? wcBtn(wrote ? 'Your week' : 'Review the week', () => api.go('x/review/week'), 'soft') : wcBtn('Your week', () => api.go('x/review/week'), 'ghost')));
   clear(el).appendChild(p);
@@ -33,7 +33,7 @@ function tonight(el, api) {
   const words = (label, k, hint) => { const i = h('input', { type: 'text', value: d[k], maxlength: '300', placeholder: hint || '', autocomplete: 'off', enterkeyhint: 'done' }); i.addEventListener('input', () => { d[k] = i.value; keep(); }); return h('label', { class: 'rv-f' }, h('span', { text: label }), i); };
   const openT = () => K.loose(C, A.tasks, day), task = (id) => A.tasks.find((t) => t.id === id);
   const go = (n, back) => { d.step = n; if (n === 1) d.i = 0; keep(); draw(back ? 'back' : 'on'); scrollTo({ top: 0, behavior: 'auto' }); const t = root.querySelector('.rv-h'); if (t) t.focus({ preventScroll: true }); };
-  const steps = () => { const names = ['Today', 'Loose ends', 'Tomorrow']; return h('div', { class: 'rv-steps', role: 'group', 'aria-label': 'Three steps' }, names.map((n, i) => h('button', { type: 'button', class: i < d.step ? 'was' : '', 'aria-current': i === d.step ? 'step' : null, onclick: () => { if (i !== d.step) go(i, i < d.step); } }, h('i'), h('span', { text: n })))); };
+  const steps = () => { const names = D.late ? ['The day', 'Loose ends', 'Today'] : ['Today', 'Loose ends', 'Tomorrow']; return h('div', { class: 'rv-steps', role: 'group', 'aria-label': 'Three steps' }, names.map((n, i) => h('button', { type: 'button', class: i < d.step ? 'was' : '', 'aria-current': i === d.step ? 'step' : null, onclick: () => { if (i !== d.step) go(i, i < d.step); } }, h('i'), h('span', { text: n })))); };
 
   function first() {
     const F = K.dayFacts(C, A.tasks, A.st, B.get(), day), L = openT(), W = K.week(C, A.tasks, A.st, C.weekStart(day), day), today = W.days.find((x) => x.day === day), kept = today.items.filter((x) => x.s === 'kept' || x.s === 'late').length;
@@ -81,9 +81,9 @@ function tonight(el, api) {
   function shut() {
     const own = B.get(), wasT = JSON.stringify(A.tasks), wasS = JSON.stringify(A.st), wasD = own.days[day], T = api.now(), secs = Math.round((Date.now() - V.from) / 1000);
     const r = K.close(C, A.tasks, A.st, d, T), ended = { mark: d.mark, why: d.why && (r.moved || r.later) ? d.why : '', at: T.ms, tick: r.tick, secs: secs < 3600 ? secs : 0, done: r.done, moved: r.moved, later: r.later }, kept = d;
-    ui.save('Day closed'); B.set((s) => ({ ...s, draft: null, days: { ...s.days, [day]: ended } })); V.again = ''; A.render(); if (!stop) draw('closed'); scrollTo({ top: 0 });
-    const mine = A.st.updated;
-    api.toast('Day closed', () => { if (A.st.updated !== mine) { api.toast('Something changed since. Use the Undo button of the planner.'); return; } A.tasks = C.normTasks(JSON.parse(wasT)); A.st = C.normState(JSON.parse(wasS)); ui.save('Day open again'); B.set((s) => { const days = { ...s.days }; if (wasD) days[day] = wasD; else delete days[day]; return { ...s, days, draft: kept }; }); d = { ...kept }; A.render(); if (!stop) draw(); });
+    ui.save('Day closed'); B.set((s) => ({ ...s, draft: null, days: { ...s.days, [day]: ended } })); V.again = ''; const mine = A.st.updated;
+    V.undo = () => { V.undo = null; if (A.st.updated !== mine) { api.toast('Something changed since. Use the Undo button of the planner'); return; } A.tasks = C.normTasks(JSON.parse(wasT)); A.st = C.normState(JSON.parse(wasS)); ui.save('Day open again'); B.set((s) => { const days = { ...s.days }; if (wasD) days[day] = wasD; else delete days[day]; return { ...s, days, draft: kept }; }); d = { ...kept }; A.render(); if (!stop) draw(); };
+    A.render(); if (!stop) draw('closed'); scrollTo({ top: 0 });
   }
   function closed() {
     const own = B.get(), x = own.days[day], said = A.st.reviews.find((r) => r.kind === 'evening' && r.day === day), n = K.run(C, own, day), at = new Date(x.at), bits = [x.done ? `${x.done} ticked` : '', x.moved ? `${x.moved} moved to ${D.late ? 'today' : 'tomorrow'}` : '', x.later ? `${x.later} kept for later` : ''].filter(Boolean), ws = C.weekStart(day);
@@ -92,7 +92,7 @@ function tonight(el, api) {
     const wk = h('div', { class: 'rv-seven', role: 'img', 'aria-label': `This week: ${pl([0, 1, 2, 3, 4, 5, 6].filter((i) => own.days[C.addDays(ws, i)]).length, 'evening')} closed` }, [0, 1, 2, 3, 4, 5, 6].map((i) => { const q = C.addDays(ws, i), o = own.days[q]; return h('span', { class: q === day ? 'td' : '' }, h('i', { class: o ? 'l' + (o.mark || 3) : '' }), h('small', { text: C.WD[C.dow(q)].slice(0, 2) })); }));
     return [h('div', { class: 'rv-end' }, sky, h('h2', { class: 'rv-h', tabindex: '-1', text: 'Day closed' }), h('p', { class: 'rv-lead', text: [C.fmtTime(`${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`), x.secs ? (x.secs < 60 ? `${x.secs} seconds` : `${Math.floor(x.secs / 60)} min ${x.secs % 60} s`) : '', n > 1 ? `${n} evenings in a row` : ''].filter(Boolean).join(' · ') }), bits.length ? h('p', { class: 'rv-lead', text: bits.join(' · ') }) : null),
       said && said.a.first ? h('div', { class: 'rv-tom' }, h('small', { text: D.late ? 'First thing today' : 'First thing tomorrow' }), h('b', { text: said.a.first })) : null, wk,
-      h('div', { class: 'rv-foot' }, wcBtn('Back to Today', () => api.go('daily')), wcBtn('Your week', () => api.go('x/review/week'), 'soft'), wcBtn('Change something', () => { d = { ...blank(), mark: x.mark, why: x.why, good: (said && said.a.wins) || '', lesson: (said && said.a.lesson) || '' }; const f = said && said.a.first && A.tasks.find((t) => !t.done && t.text === said.a.first && t.top === next); if (f) d.first = f.id; V.again = day; draw('back'); }, 'ghost'))];
+      h('div', { class: 'rv-foot' }, wcBtn('Back to Today', () => api.go('daily')), wcBtn('Your week', () => api.go('x/review/week'), 'soft'), V.undo ? wcBtn('Undo', () => V.undo && V.undo(), 'ghost') : wcBtn('Change something', () => { d = { ...blank(), mark: x.mark, why: x.why, good: (said && said.a.wins) || '', lesson: (said && said.a.lesson) || '' }; const f = said && said.a.first && A.tasks.find((t) => !t.done && t.text === said.a.first && t.top === next); if (f) d.first = f.id; V.again = day; draw('back'); }, 'ghost'))];
   }
   function draw(how) {
     const y = root.offsetHeight, isClosed = B.get().days[day] && V.again !== day && !B.get().draft, p = wcPanel({ title: '', cls: 'rv-p' }); p.querySelector('.wc-ph').remove(); p.setAttribute('aria-label', 'Close the day');
@@ -121,5 +121,5 @@ export default {
     /* the planner's own Undo, or another tab, changed the entries: read them again */
     let seen = api.ui.A.st.updated, st = api.ui.A.st; api.every(1000, () => { const A = api.ui.A; if (A.st.updated === seen && A.st === st) return; seen = A.st.updated; st = A.st; const f = document.activeElement; if (el.contains(f) && /INPUT|TEXTAREA/.test(f.tagName)) return; if (typeof el.rvAgain === 'function') el.rvAgain(); });
   },
-  closePage(api) { V.again = ''; if (api && api.el) api.el.rvAgain = null; },
+  closePage(api) { V.again = ''; V.undo = null; if (api && api.el) api.el.rvAgain = null; },
 };

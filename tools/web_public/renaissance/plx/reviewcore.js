@@ -9,7 +9,9 @@ export const NIGHT_END = 240;                          // before 4 AM the evenin
 export const HOURS_MIN = 20, HOURS_DAYS = 7;           // the smallest history that says anything about his best hours
 const pl = (n, w, many) => `${n} ${n === 1 ? w : many || w + 's'}`;
 export const plural = pl;
-const list = (a, n) => { const x = a.slice(0, n), r = a.length - x.length; return r > 0 ? `${x.join(', ')} and ${r} more` : x.length > 1 ? `${x.slice(0, -1).join(', ')} and ${x[x.length - 1]}` : x[0] || ''; };
+/** a long name inside a sentence: cut at a word */
+export const short = (s, n) => { const m = n || 44; if (s.length <= m) return s; const c = s.slice(0, m - 1), i = c.lastIndexOf(' '); return (i > m / 2 ? c.slice(0, i) : c).replace(/[\s,.:;-]+$/, '') + '…'; };
+const list = (a, n) => { const x = a.slice(0, n).map((v) => short(v)), r = a.length - x.length; return r > 0 ? `${x.join(', ')} and ${r} more` : x.length > 1 ? `${x.slice(0, -1).join(', ')} and ${x[x.length - 1]}` : x[0] || ''; };
 export const listWords = list;
 
 /** the day the evening closes, and the one after it (at 1 AM he is still closing yesterday) */
@@ -141,8 +143,8 @@ export function draft(C, tasks, st, own, W, T, ctx, today, nowMin) {
   a.done = q.join('\n');
   const L = []; if (wk.problems.trim()) L.push(wk.problems.trim());
   const open = W.days.flatMap((x) => x.items).filter((x) => x.s === 'open').map((x) => x.text); if (open.length) L.push(`Still open: ${list(open, 4)}.`);
-  const pushed = tasks.filter((t) => !t.done && t.status !== 'someday' && timesMoved(t) >= 3).sort((x, y) => timesMoved(y) - timesMoved(x)); if (pushed.length) L.push(`Moved again and again: ${list(pushed.map((t) => `${t.text} (${timesMoved(t)} times)`), 2)}. Do it first, make it smaller, or drop it.`);
-  const wait = C.waitingOpen(st, tasks); if (wait.length) L.push(`Waiting on: ${list(wait.map((x) => (x.who ? `${x.text} (${x.who})` : x.text)), 3)}.`);
+  const pushed = tasks.filter((t) => !t.done && t.status !== 'someday' && timesMoved(t) >= 3).sort((x, y) => timesMoved(y) - timesMoved(x)); if (pushed.length) L.push(`Moved again and again: ${list(pushed.map((t) => `${short(t.text, 34)} (${timesMoved(t)} times)`), 2)}. Do it first, make it smaller, or drop it.`);
+  const wait = C.waitingOpen(st, tasks); if (wait.length) L.push(`Waiting on: ${list(wait.map((x) => (x.who ? `${short(x.text, 30)} (${x.who})` : x.text)), 3)}.`);
   const why = reasons(C, own, W.ws, W.we); if (why.length && why[0].n > 1) L.push(`Most common reason things moved: ${why[0].text.toLowerCase()} (${why[0].n} evenings).`);
   a.loops = L.join('\n');
   if (wk.next.trim()) a.next = wk.next.trim();
