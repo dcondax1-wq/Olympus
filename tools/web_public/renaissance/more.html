@@ -471,7 +471,7 @@
       var u = new URL(location.href), spoken = u.searchParams.has("ask"), raw = spoken ? u.searchParams.get("ask") : u.searchParams.get("q");
       var q = String(raw || "").replace(/[\u0000-\u001f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 200);
       if (u.searchParams.has("q") || spoken) { u.searchParams.delete("q"); u.searchParams.delete("ask"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); }
-      if (q) { $("q").value = q; show(q, null, spoken); }
+      if (q) show(q, null, spoken);
     } catch (e) { /* an odd address: nothing asked */ }
   }
   /* the brain first (a Siri ?ask= gets the smart answer), else the dashboards' answers (answers.js), else the offline six after 6 s */
