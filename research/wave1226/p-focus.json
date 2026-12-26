@@ -64,6 +64,11 @@
    "p": "planner.html#x/focus"
   },
   {
+   "t": "Focus on it on any task opens the timer with that task picked",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
    "t": "Rain, waves, deep noise and a warm hum, made on the phone, no download. Off until you tap",
    "k": "new",
    "p": "planner.html#x/focus"
@@ -95,10 +100,7 @@
   }
  ],
  "wire": [
-  "plx/manifest.json (p-cap): {\"id\":\"focus\",\"title\":\"Focus\",\"line\":\"One task, one timer, full screen\",\"src\":\"./focus.js?v=1\",\"slots\":[\"today-mid\"],\"order\":10,\"page\":true,\"fold\":false}",
-  "renaissance/planner.js parse(), just before `if (r === 'more') return ...`: if (r === 'more' && s === 'focus') return { route: 'x', sub: 'focus' };   // one timer page: More > Focus, the old address and A.go('focus') all open plx/focus.js",
-  "renaissance/planner.js go(), just before `if (r.route === 'more' && r.sub === 'focus' ...`: if (r.route === 'x' && r.sub === 'focus' && params && params.task) { try { sessionStorage.setItem('plx.focus.pick', params.task); } catch (e) { /* private mode */ } }   // 'Focus on it' on a task",
-  "sw.js: nothing by hand, the plx files are new (focus.js, focus.css, focus-core.js, focus-scene.js, focus-sound.js)"
+  "Done by p-cap on night-1226-p-all: the manifest line, and More > Focus / Focus on it / the old address open plx/focus.js. Nothing else to wire."
  ],
  "left": [
   "Not tried on a real iPhone: smoothness, the sounds by ear and keeping the screen on",

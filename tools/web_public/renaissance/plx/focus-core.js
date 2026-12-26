@@ -50,7 +50,7 @@ export function room(C, st, tasks, day, min) {
  *  clock time, one that waits on something, or a job under 15 minutes. */
 export function nextTask(C, st, tasks, day, min) {
   const by = C.byIdMap(tasks), ok = (t) => t && !t.done && !t.time && t.status !== 'waiting' && t.status !== 'someday' && !C.blockers(t, by).length && !(t.est && t.est < 15);
-  const free = (t) => ok(t) && !(t.block && (t.block.day > day || (t.block.day === day && C.toMin(t.block.end) > min)));   // it has its own time still to come
+  const free = (t) => ok(t) && !(t.block && t.block.day === day && C.toMin(t.block.end) > min);   // it has its own time still to come today
   const blk = tasks.find((t) => ok(t) && t.block && t.block.day === day && C.toMin(t.block.start) <= min && C.toMin(t.block.end) > min);
   if (blk) return blk;
   const f = C.dayFocusOf(st, day).toLowerCase(), mine = f && tasks.find((t) => free(t) && t.text.toLowerCase() === f); if (mine) return mine;
