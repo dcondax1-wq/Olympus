@@ -11,6 +11,8 @@ export const co = (x) => (x == null || !isFinite(x) ? '—' : (x < 0 ? '−' : '
 export const day = (s) => H.md(s) + ', ' + String(s).slice(0, 4);
 /** the one sentence under the title follows the time slider */
 export const say = (t) => { const e = DOC.querySelector('.hub-one'), n = e && e.lastChild; if (n && n.nodeType === 3 && n.data !== t) n.data = t; };
+/** the hub's file, or a calm plain sentence when it cannot be read */
+export async function file(json, id) { let d = null; try { d = await json('../../nq/hubs/' + id + '.json'); } catch (e) { /* no signal */ } if (!d || !d.days || d.days.length < 150) throw new Error('no signal, or the file is not here yet. The picture is a saved one.'); return d; }
 export const reg = (id) => { if (!STRIP_HUBS[id]) STRIP_HUBS[id] = { files: ['nq/hubs/' + id + '.json'] }; };
 export const yearOf = (s) => { const y = +s.slice(0, 4), a = Date.UTC(y, 0, 1); return y + (Date.UTC(y, +s.slice(5, 7) - 1, +s.slice(8, 10)) - a) / (Date.UTC(y + 1, 0, 1) - a); };
 export const reducedMotion = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -41,3 +43,5 @@ export function weekly(asof, why, max) {
   const c = DOC.querySelector('.hub-card'); if (!c || c.querySelector('.hub-fresh')) return; const age = (Date.now() - Date.parse(asof + 'T17:00:00Z')) / 864e5, old = age > max, b = el('div', 'hub-strip'), w = el('div', 'hub-strip-row'), f = el('span', 'hub-fresh is-' + (old ? 'stale' : 'closed'));
   f.append(el('i'), el('span', '', old ? 'Old data · to ' + day(asof) : why + ' · to ' + H.md(asof))); w.append(f); b.append(w); c.insertBefore(b, c.firstChild); DOC.body.classList.add('has-strip');
 }
+/** reduced motion hides the play button, so the hint does not name one */
+if (reducedMotion()) { const h = DOC.getElementById('hubHint'); if (h) h.textContent = h.textContent.replace('play to go back', 'slide to go back'); }

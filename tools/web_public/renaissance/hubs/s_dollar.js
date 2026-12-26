@@ -4,7 +4,7 @@
  * The drop floats higher when NQ itself rose over those 20 days. Reads only that one market file. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, WVERT, polish, lines, filmed } from './filmkit.js?v=2';
-import { el, $, pct, sg, co, day, weekly, say, firstOpen, years, rows } from './cross_kit.js?v=1';
+import { file, el, $, pct, sg, co, day, weekly, say, firstOpen, years, rows } from './cross_kit.js?v=1';
 
 const PHONE = innerWidth < 900, TAU = Math.PI * 2, K = ['usd', 'yen', 'oil'], NAME = ['Dollar', 'Yen', 'Oil'], HEX = ['#7FE8D2', '#FF9AA8', '#AAB2FF'];
 const COL = [[0.10, 0.80, 0.62], [1.0, 0.24, 0.34], [0.32, 0.38, 1.0]], RM = 7.5, FLOOR = -4.4;
@@ -15,7 +15,7 @@ const hub = {
   id: 'dollar', still: 6, clear: 0x000101, oneK: 'Now',
   bloom: { strength: 0.42, radius: 0.6, threshold: 0.6 },
   orbit: { yaw: -2.02, pitch: 0.36, dist: 46, minPitch: 0.02, maxPitch: 1.4, minDist: 13, maxDist: 90, drift: 0.16 },
-  async data() { const d = await json('../../nq/hubs/dollar.json'); if (!d.days || d.days.length < 150) throw new Error('no days in dollar.json'); return d; },
+  data: () => file(json, 'dollar'),
   one: (d) => d.one,
   text(d) {
     const L = d.days[d.days.length - 1], u = d.f.usd;

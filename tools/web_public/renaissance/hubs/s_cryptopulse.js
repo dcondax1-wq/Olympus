@@ -4,7 +4,7 @@
  * moved the same way, dim when they did not, bigger on a bigger NQ day. Going back in time lifts the whole spiral. Reads only that one market file. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, WVERT, lines, segs, filmed } from './filmkit.js?v=2';
-import { el, svg, $, pct, sg, co, day, reg, yearOf, say, firstOpen, odds, years, rows } from './cross_kit.js?v=1';
+import { file, el, svg, $, pct, sg, co, day, reg, yearOf, say, firstOpen, odds, years, rows } from './cross_kit.js?v=1';
 
 const PHONE = innerWidth < 900, DROP = 5.2, TAU = Math.PI * 2;                         // how far a year sinks
 reg('cryptopulse');
@@ -15,19 +15,19 @@ const word = (c) => (c >= 0.5 ? 'In step' : c >= 0.2 ? 'Loosely together' : c > 
 
 const line = (b, e, on) => (on ? 'On ' + on + ' bitcoin was ' : 'Bitcoin is ') + (b >= 0.5 ? 'moving in step with NQ' : b >= 0.2 ? 'loosely tied to NQ' : b > -0.2 ? 'going its own way' : 'moving against NQ') + ': ' + (on ? 'the' : 'its') + ' last 30 days match' + (on ? 'ed ' : ' ') + co(b) + ', where 1 is in step and 0 is no link. Ether ' + (on ? 'was' : 'is') + ' at ' + co(e) + '.';
 
-function plot(box, pts) {
+function plot(box, pts, more) {
   if (!box) return; box.textContent = '';
   const X = 10, Y = 2.5, g = svg('svg', { viewBox: '0 0 340 168', role: 'img', 'aria-label': pts.length + ' weekends: bitcoin move against where NQ opened' });
   g.append(svg('line', { x1: 0, x2: 340, y1: 84, y2: 84 }), svg('line', { x1: 170, x2: 170, y1: 0, y2: 168 }));
   for (const p of [...pts].sort((a, b) => Math.abs(a[1]) - Math.abs(b[1]))) g.append(svg('circle', { cx: (170 + 166 * H.clamp(p[1] / X, -1, 1)).toFixed(1), cy: (84 - 80 * H.clamp(p[2] / Y, -1, 1)).toFixed(1), r: 3.5, class: Math.abs(p[1]) >= 3 ? 'big' : '' }));
-  const ax = el('div', 'xk-ends'); ax.append(el('span', '', 'Bitcoin −10%'), el('span', '', '+10%')); box.append(g, ax, el('p', '', 'Top edge: NQ opened 2.5% up. Bottom edge: 2.5% down. Bigger moves sit on the edge.'));
+  const ax = el('div', 'xk-ends'); ax.append(el('span', '', 'Bitcoin −10%'), el('span', '', '+10%')); box.append(g, ax, el('p', '', 'Top edge: NQ opened 2.5% up. Bottom edge: 2.5% down. Bigger moves sit on the edge. ' + more));
 }
 
 const hub = {
   id: 'cryptopulse', still: 6, clear: 0x000002, oneK: 'Now',
   bloom: { strength: 0.38, radius: 0.7, threshold: 0.62 },
   orbit: { yaw: 0.5, pitch: 0.52, dist: 62, minPitch: 0.08, maxPitch: 1.45, minDist: 16, maxDist: 120, drift: 0.12, spin: 0.012 },
-  async data() { const d = await json('../../nq/hubs/cryptopulse.json'); if (!d.days || d.days.length < 60) throw new Error('no days in cryptopulse.json'); return d; },
+  data: () => file(json, 'cryptopulse'),
   one: (d) => line(d.now.btc, d.now.eth),
   text(d) {
     const s = d.same, w = d.weekend, c = d.crash;
@@ -41,13 +41,16 @@ const hub = {
     const nt = d.night, luck = Math.abs(w.rest.hit - w.rest.base) <= w.rest.pm;
     put('mean2', 'The lean is already in the Sunday opening price. ' + (luck ? 'What follows is close to luck. ' : 'Some of it carried on. ')
       + 'On weekdays, bitcoin\'s move overnight matched NQ\'s day ' + pct(nt.hit) + ' of the time (luck: ' + pct(nt.base) + ', ' + H.int(nt.n) + ' days), so it is no signal for the day.');
-    plot($('cpPlot'), w.pts);
+    plot($('cpPlot'), w.pts, 'After a 3% drop NQ opened ' + sg(w.bigavg[0], 2) + ' on average (' + w.bign[0] + ' weekends), after a 3% rise ' + sg(w.bigavg[1], 2) + ' (' + w.bign[1] + ').');
+    const ld = d.lead, none = ld && Math.max(Math.abs(ld.btc), Math.abs(ld.nq)) < 0.05;
+    if (ld) { put('lead', none ? 'Neither. They move in the same hour, and an hour later nothing is left. Bitcoin\'s last hour called NQ\'s next hour ' + (ld.hit.hit * 100).toFixed(1) + '% of the time; luck is ' + (ld.hit.base * 100).toFixed(1) + '%.' : 'There is a small lead. See the numbers below.');
+      rows($('cpLead'), [['Same hour', co(ld.same), H.int(ld.n) + ' hours, 1 is in step'], ['Bitcoin first, NQ an hour later', co(ld.btc), '0 is no link'], ['NQ first, bitcoin an hour later', co(ld.nq), '0 is no link']]); }
     years($('cpYears'), d.years.map((y) => ({ y: y[0], v: [y[1], y[2]] })), [{ c: 'c1', t: 'Bitcoin' }, { c: 'c2', t: 'Ether' }]);
     put('mean3', 'NQ usually moved the same way in the same 24 hours. The next 24 hours were back near normal.');
     rows($('cpBig'), [
       ['Bitcoin down 5% or more', sg(c.dn.avg, 2), c.dn.n + ' days, NQ up on ' + pct(c.dn.up)], ['The day after', sg(c.dn1.avg, 2), 'NQ up on ' + pct(c.dn1.up)],
       ['Bitcoin up 5% or more', sg(c.up.avg, 2), c.up.n + ' days, NQ up on ' + pct(c.up.up)], ['The day after', sg(c.up1.avg, 2), 'NQ up on ' + pct(c.up1.up)], ['Any day', sg(c.dn.bavg, 2), 'NQ up on ' + pct(c.dn.base) + ' of ' + H.int(c.dn.bn) + ' days']]);
-    put('cant', 'Which one moves first inside the day, or why. Thirty days is a small sample: today\'s ' + co(d.now.btc) + ' could honestly be anything from ' + co(d.nowci.btc[0]) + ' to ' + co(d.nowci.btc[1]) + '. Moving together is not one causing the other.');
+    put('cant', 'Which one moves first inside the hour, or why. Thirty days is a small sample: today\'s ' + co(d.now.btc) + ' could honestly be anything from ' + co(d.nowci.btc[0]) + ' to ' + co(d.nowci.btc[1]) + '. Moving together is not one causing the other.');
     put('src', d.src + '. ' + H.int(d.n) + ' sessions, ' + day(d.since) + ' to ' + day(d.asof) + ', both read at 4 PM New York. The drawn path is eased over nine days, the numbers are not. Weekends run Friday 5 PM to Sunday 6 PM. Coins last read ' + day(d.read) + ', ' + d.read.slice(11) + '.'
       + (d.after ? ' Since the last NQ mark, bitcoin is ' + sg(d.after.btc * 100) + ' and ether ' + sg(d.after.eth * 100) + '.' : ''));
   },

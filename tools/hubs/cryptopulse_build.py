@@ -49,11 +49,29 @@ def at(h: dict, day: str, hour: int):
     return h.get(int(dt.datetime(d.year, d.month, d.day, hour, tzinfo=ET).timestamp()) - 3600)
 
 
+def lead(H: dict, b: pd.DataFrame) -> dict:
+    """who moves first, hour by hour: the link of one market's hour with the OTHER market's next hour. Hours where both trade, 6 PM to 5 PM ET."""
+    x = b[b["time"] % 3600 == 3300].set_index("time")                                       # the 5-minute bar that ends an hour
+    n = pd.DataFrame({"c": x["close"], "p": x["close"] - x["off"]})
+    n.index = n.index + 300 - 3600                                                          # -> the start of that hour, as the coins have it
+    j = n.join(pd.Series(H["btc"], name="btc")).join(pd.Series(H["eth"], name="eth")).dropna()
+    ok = pd.Series(j.index, j.index).diff() == 3600                                         # only true neighbours, never over a break
+    r = pd.DataFrame({"nq": j["c"].diff() / j["p"].shift(1), "btc": j["btc"].pct_change(), "eth": j["eth"].pct_change()})[ok]
+    nx = r.shift(-1)[pd.Series(r.index, r.index).diff().shift(-1) == 3600]
+    k = r.index.intersection(nx.index)
+    a, z = r.loc[k], nx.loc[k]
+    day = lambda t: dt.datetime.fromtimestamp(int(t), ET).strftime("%Y-%m-%d")
+    c = lambda u, v: round(cc.corr(u, v), 3)
+    yr = pd.Series([day(t)[:4] for t in k], k)
+    return {"n": len(k), "from": day(k[0]), "to": day(k[-1]), "same": c(a["nq"], a["btc"]), "btc": c(a["btc"], z["nq"]), "nq": c(a["nq"], z["btc"]), "self": c(a["nq"], z["nq"]),
+            "hit": cc.same_way(a["btc"], z["nq"]), "years": [[int(y), c(a["btc"][yr == y], z["nq"][yr == y]), c(a["nq"][yr == y], z["btc"][yr == y])] for y in sorted(set(yr))]}
+
+
 def marks(old: dict, offline: bool, full: bool) -> tuple:
     """day -> [btc 16:00, eth 16:00, btc 9:00, btc 18:00] for every calendar day; plus the time of the newest hour read"""
     m = {} if full else {r[0]: r[1:] for r in old.get("marks", [])}
     if offline:
-        return m, old.get("read", "")
+        return m, old.get("read", ""), old.get("lead")
     now = int(time.time()) // 3600 * 3600
     a = START if not m else max(START, dt.date.fromisoformat(max(m)) - dt.timedelta(days=6))
     t0 = int(dt.datetime(a.year, a.month, a.day, tzinfo=dt.timezone.utc).timestamp())
@@ -70,10 +88,10 @@ def marks(old: dict, offline: bool, full: bool) -> tuple:
             if d.weekday() not in (4, 6):
                 m[s][3] = m[s][4] = 0                                       # 5 and 6 PM only matter round a weekend
         d += dt.timedelta(days=1)
-    return m, dt.datetime.fromtimestamp(now, ET).strftime("%Y-%m-%d %H:%M ET")
+    return m, dt.datetime.fromtimestamp(now, ET).strftime("%Y-%m-%d %H:%M ET"), lead(H, cc.bars()) if full or not old else old.get("lead")
 
 
-def build(m: dict, read: str) -> dict:
+def build(m: dict, read: str, ld: dict | None = None) -> dict:
     for k, r in m.items():
         if dt.date.fromisoformat(k).weekday() not in (4, 6):
             r[3] = r[4] = 0
@@ -122,7 +140,7 @@ def build(m: dict, read: str) -> dict:
     kr = K.dropna(subset=["rest"])
     mid = "2024-05-01"
     half = [[t, cc.same_way(g["w"], g["gap"])["hit"], len(g)] for t, g in (("to April 2024", K[K["d"] < mid]), ("since", K[K["d"] >= mid]))]
-    weekend = {"n": len(K), "half": half, "corr": round(cc.corr(K["w"], K["gap"]), 2), "gap": cc.same_way(K["w"], K["gap"]), "big": cc.same_way(big["w"], big["gap"]),
+    weekend = {"n": len(K), "half": half, "per1": round(float(np.polyfit(K["w"], K["gap"], 1)[0]), 3), "bigavg": [round(float(g["gap"].mean()) * 100, 2) for g in (K[K["w"] <= -0.03], K[K["w"] >= 0.03])], "bign": [int((K["w"] <= -0.03).sum()), int((K["w"] >= 0.03).sum())], "corr": round(cc.corr(K["w"], K["gap"]), 2), "gap": cc.same_way(K["w"], K["gap"]), "big": cc.same_way(big["w"], big["gap"]),
                "rest": cc.same_way(kr["w"], kr["rest"]), "pts": [[r.d, round(r.w * 100, 2), round(r.gap * 100, 2)] for r in K.itertuples()]}
 
     # big bitcoin days: NQ in the same 24 hours, and in the next 24
@@ -140,7 +158,7 @@ def build(m: dict, read: str) -> dict:
     return {"id": "cryptopulse", "asof": last, "read": read, "since": d.index[0], "one": one, "win": W, "n": len(d),
             "src": "Coinbase Exchange public hourly prices and NQ futures 5-minute bars", "now": now, "pctl": pctl, "all": allc,
             "ci": {k: cc.corr_ci(allc[k], len(d)) for k in allc}, "nowci": {k: cc.corr_ci(now[k], W) for k in now}, "beta": beta, "years": years,
-            "same": {k: cc.same_way(d["nq"], d["r" + k]) for k in ("btc", "eth")}, "night": night, "hold": hold, "weekend": weekend, "crash": crash, "apart": split,
+            "same": {k: cc.same_way(d["nq"], d["r" + k]) for k in ("btc", "eth")}, "night": night, "hold": hold, "weekend": weekend, "crash": crash, "lead": ld, "apart": split,
             "apartShare": round(float((v["cbtc"] < 0.2).mean()), 3), "px": {"btc": C.at[newest, "btc"], "eth": C.at[newest, "eth"], "d": newest}, "after": since,
             # one row a session: date, corr btc, corr eth, NQ %, btc %, eth %
             "days": [[i, *(None if not np.isfinite(z) else round(float(z), 2) for z in (r.cbtc, r.ceth)), *(round(float(z) * 100, 2) for z in (r.nq, r.rbtc, r.reth))] for i, r in zip(d.index, d.itertuples())],
@@ -156,10 +174,16 @@ def main():
     live = os.path.join(cc.OUT, "cryptopulse.json")
     src = a.out if os.path.exists(a.out) else live
     old = json.load(open(src, encoding="utf-8")) if os.path.exists(src) else {}
-    m, read = marks(old, a.offline, a.full)
+    try:
+        m, read, ld = marks(old, a.offline, a.full)
+    except OSError as e:                                                                    # no network tonight: the saved marks, their own read time
+        if not old:
+            raise
+        print("source not reached, saved prices used:", e)
+        m, read, ld = marks(old, True, False)
     if not m:
         raise SystemExit("no coin prices saved yet: run once online")
-    cc.write(a.out, build(m, read))
+    cc.write(a.out, build(m, read, ld))
 
 
 if __name__ == "__main__":

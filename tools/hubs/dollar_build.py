@@ -101,7 +101,14 @@ def main():
     live = os.path.join(cc.OUT, "dollar.json")
     src = a.out if os.path.exists(a.out) else live
     old = json.load(open(src, encoding="utf-8")) if os.path.exists(src) else {}
-    cc.write(a.out, build(*levels(old, a.offline)))
+    try:
+        got = levels(old, a.offline)
+    except OSError as e:                                                                    # no network tonight: the saved levels, their own read time
+        if not old:
+            raise
+        print("source not reached, saved prices used:", e)
+        got = levels(old, True)
+    cc.write(a.out, build(*got))
 
 
 if __name__ == "__main__":

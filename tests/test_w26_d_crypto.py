@@ -56,6 +56,14 @@ def builders():
     check("cryptopulse: today's match, worked out a second way", abs(np.corrcoef(r["n"], r["b"])[0, 1] - d["now"]["btc"]) < 0.006, np.corrcoef(r["n"], r["b"])[0, 1])
     check("cryptopulse: a weekend ends on a Sunday and both halves add up", all(pd.Timestamp(x[0]).weekday() == 6 for x in d["weekend"]["pts"]) and sum(x[2] for x in d["weekend"]["half"]) == d["weekend"]["n"])
 
+    t0 = int(pd.Timestamp("2026-06-01 09:00", tz="America/New_York").timestamp())
+    x = np.random.default_rng(1).normal(0, 0.004, 1200)
+    fake = pd.DataFrame({"time": [t0 + 3600 * i + 3300 for i in range(1200)], "close": 20000 * np.cumprod(1 + np.r_[0, x[:-1]]), "off": 0.0})
+    coin = {t0 + 3600 * i: float(v) for i, v in enumerate(50000 * np.cumprod(1 + x))}
+    ld = cp.lead({"btc": coin, "eth": coin}, fake)
+    check("who moves first: a made-up market that copies bitcoin an hour late is caught, the right way round", ld["btc"] > 0.99 and abs(ld["nq"]) < 0.1 and abs(ld["same"]) < 0.1, ld)
+    check("cryptopulse: the published hours hold no lead either way", max(abs(d["lead"]["btc"]), abs(d["lead"]["nq"])) < 0.05, d["lead"])
+
     e = load("dollar")
     g = dl.build(*dl.levels(e, True))
     check("dollar: saved prices give the same file", json.loads(json.dumps(g))["days"] == e["days"] and g["f"] == e["f"])
