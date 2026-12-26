@@ -351,7 +351,8 @@ foreach ($r in $prog) {
 try { $done | ForEach-Object { $_.Name } | Set-Content -LiteralPath (Join-Path $OutDir 'removed programs.txt') -Encoding UTF8 } catch { }
 if (-not $NoDeep -and @($todo | Where-Object { $_.Kind -eq 'junk' }).Count) {
     Tell 'Clearing junk (5 to 20 minutes)'; $ok = $false; $cs = Get-Script 'clean_storage.ps1'; if ($cs) { $ok = Run-Script $cs @('-Yes', '-Extras') 30 }
-    & powercfg.exe /h off 2>&1 | Out-Null; if (-not $env:LE_T_NODISM) { Tell 'Clearing old Windows updates'; $p = Start-Process -FilePath 'dism.exe' -ArgumentList '/Online /Cleanup-Image /StartComponentCleanup /Quiet' -WindowStyle Hidden -PassThru; [void](Wait-For { $p.HasExited } 1500) }
+    if (-not (Get-ScheduledTask -TaskName 'LiquidityEngineSleep' -ErrorAction SilentlyContinue)) { & powercfg.exe /h off 2>&1 | Out-Null }      # a PC that sleeps in the evening (scripts\schedule_pc.ps1) needs hibernation
+    if (-not $env:LE_T_NODISM) { Tell 'Clearing old Windows updates'; $p = Start-Process -FilePath 'dism.exe' -ArgumentList '/Online /Cleanup-Image /StartComponentCleanup /Quiet' -WindowStyle Hidden -PassThru; [void](Wait-For { $p.HasExited } 1500) }
     Add-Line 'Junk' $(if ($ok) { 'Cleared' } else { 'Partly' }) $(if ($ok) { '#FF6EE7A8' } else { '#FFFF9A9D' })
 }
 if (-not $NoDeep) { Tell 'Freeing memory'; $pc = Get-Script 'pc_care.ps1'; $ok = $false; if ($pc) { $ok = Run-Script $pc @('-Yes') 15 }; Add-Line 'Programs that start by themselves' $(if ($ok) { 'Turned off' } else { 'Not changed' }) $(if ($ok) { '#FF6EE7A8' } else { '#FFFF9A9D' }) }

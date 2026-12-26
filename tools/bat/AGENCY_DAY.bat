@@ -8,10 +8,12 @@ rem First run: it makes agency\config.json (your agency name, phone, email, post
 rem Another city for one run:  AGENCY_DAY.bat --city "Boise, ID"
 setlocal EnableExtensions
 cd /d "%LE_HOME%"
-python --version >nul 2>&1
+set "PY=python"
+if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
 if errorlevel 1 goto :nopy
 if not exist "agency\config.json" goto :first
-python -X utf8 -m agency.day %*
+"%PY%" -X utf8 -m agency.day %*
 if errorlevel 1 goto :fix
 echo.
 echo  Done. 1) Drag each "site" folder onto app.netlify.com/drop, press Publish.

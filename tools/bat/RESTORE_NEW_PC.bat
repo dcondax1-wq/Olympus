@@ -9,6 +9,7 @@ title Olympus - RESTORE ON A NEW PC
 cd /d "%LE_HOME%"
 set "PY=%LE_HOME%.venv\Scripts\python.exe"
 if not exist "%PY%" set "PY=python"
+if "%PY%"=="python" if defined LE_PYTHON set "PY=%LE_PYTHON%"
 "%PY%" --version >nul 2>&1
 if errorlevel 1 goto :nopy
 "%PY%" -X utf8 -m engine.pc_backup --restore-newest

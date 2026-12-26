@@ -69,3 +69,4 @@ if ($NinjaTrader -and (Get-Process -Name 'NinjaTrader' -ErrorAction SilentlyCont
 Log "sleep: hibernating"
 Start-Sleep -Seconds 5
 & shutdown.exe /h
+if ($LASTEXITCODE -ne 0) { Log "sleep: Windows did not hibernate (code $LASTEXITCODE; hibernation may be off: run scripts\schedule_pc.ps1 once as Administrator): the PC stays on"; exit 1 }

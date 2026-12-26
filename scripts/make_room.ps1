@@ -213,9 +213,11 @@ Step "5" "Hibernation off (frees the hiberfil.sys file)"
 $hib = Join-Path ($env:SystemDrive + '\') 'hiberfil.sys'
 $hibBytes = [int64]0
 try { $hibBytes = [int64](Get-Item -LiteralPath $hib -Force -ErrorAction Stop).Length } catch { }
-$onBattery = $false
+$onBattery = $false; $nightly = $false
+try { $nightly = [bool](Get-ScheduledTask -TaskName 'LiquidityEngineSleep' -ErrorAction SilentlyContinue) } catch { }      # scripts\schedule_pc.ps1
 try { $bat = @(Get-CimInstance Win32_Battery -ErrorAction Stop); if ($bat.Count -gt 0 -and @($bat | Where-Object { $_.BatteryStatus -eq 1 }).Count -gt 0) { $onBattery = $true } } catch { }
 if ($hibBytes -le 0) { Say '..' 'Hibernation is already off.' }
+elseif ($nightly) { Say '..' 'Hibernation stays on: this PC sleeps in the evening and wakes itself with it (task LiquidityEngineSleep).' }
 elseif ($onBattery) { Say '..' 'This is a laptop running on battery: hibernation stays on (it protects your work when the battery runs out).' }
 elseif ($DryRun) { Say '..' ("Would turn hibernation off: frees " + (GB $hibBytes) + ".") }
 elseif (-not (Test-Admin)) { Say 'FIX' 'Skipped: needs the Windows Yes at the start (run MAKE ROOM again and click Yes).' }
@@ -252,7 +254,7 @@ $FreeAfter = Get-Free $BotDrive
 $freed = [math]::Max(0, $FreeAfter - $FreeBefore)
 $to = 'the other disk'; if ($Dest) { $to = $Dest.Substring(0, 2) }
 Head ("Freed " + (GB $freed) + " on " + $BotDrive + ", moved " + (GB $script:Moved) + " to " + $to + ". " + $BotDrive + " now has " + (GB $FreeAfter) + " free.")
-if ($script:Later -ge 1GB) { Say 'FIX' ("For about " + [math]::Round($script:Later / 1GB) + " GB more: after 5 PM, close NinjaTrader and stop the bot, run Make room (TRADE HOME d) again, then START the bot.") }
+if ($script:Later -ge 1GB) { Say 'FIX' ("For about " + [math]::Round($script:Later / 1GB) + " GB more: after 5 PM, close NinjaTrader and stop the bot, run Make room (TRADE HOME d) again, then ask Claude to bring the bot back (trading stays as it is).") }
 Say '..' ("Log: " + $script:Log + ". The next PC status shows the new free space.")
 # -NoExit keeps this window open after a plain exit, and the first window waits for it: end the program itself
 if ($Elevated) { try { [void](Read-Host '  Press Enter to close this window') } catch { }; [Environment]::Exit(0) }

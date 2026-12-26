@@ -194,7 +194,7 @@ try {
         $m = [regex]::Match("$o", '\(([^)]+)\)'); if ($m.Success) { $plan = $m.Groups[1].Value }
     }
     if (-not $plan) { Line '..' 'POWER' 'not readable on this PC' }
-    elseif ($main -and $plan -notmatch 'PC Care|High performance|Ultimate') { Line 'SKIP' 'POWER' ("plan: $plan (this PC may go to sleep)"); $next += ,@('SKIP', 'The power plan can let this PC sleep: double-click tools\bat\PC_CARE.bat.') }
+    elseif ($main -and $plan -notmatch 'PC Care|Liquidity Engine|High performance|Ultimate') { Line 'SKIP' 'POWER' ("plan: $plan (this PC may go to sleep)"); $next += ,@('SKIP', 'The power plan can let this PC sleep: double-click tools\bat\PC_CARE.bat.') }
     else { Line 'OK' 'POWER' "plan: $plan" }
 } catch { Line '..' 'POWER' 'not readable on this PC' }
 

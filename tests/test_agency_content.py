@@ -350,7 +350,7 @@ def part_d():
             for m in re.findall(r"agency\\content\\([A-Za-z_]+\.py)", s):
                 if not os.path.isfile(os.path.join(ROOT, "agency", "content", m)):
                     probs.append(f"missing {m}")
-        if "cd /d \"%~dp0..\\..\"" not in txt or "python --version" not in txt:
+        if "cd /d \"%~dp0..\\..\"" not in txt or not re.search(r'"%PY%" --version|python --version', txt):
             probs.append("does not start from the repo root / check python")
         if probs:
             bad[name] = probs

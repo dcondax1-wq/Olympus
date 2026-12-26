@@ -136,6 +136,15 @@ def main() -> int:
     said = [ln for ln in text("scripts/live_link.ps1").split("\n") if re.search(r"(?<!UNDO_)LIVE_LINK\.bat again", ln)]
     check("setup_everything: rewrites live_link's 'open that file again' lines (the file now lives in tools\\bat)", said
           and all("double-click tools\\bat\\LIVE_LINK.bat again" in ln for ln in said) and "(tools\\\\bat\\\\)?LIVE_LINK" in r)
+    check("hibernation stays on where the PC sleeps in the evening with it (make_room, big_clean)",
+          all("LiquidityEngineSleep" in text(f"scripts/{f}.ps1") for f in ("make_room", "big_clean")))
+    bad = [f for f in PS1 if "supervisor.pid" in text(f) and re.search(r"Get-Process -Id \$(?:sp|pidv) -ErrorAction SilentlyContinue\)", text(f))]
+    check("a stale supervisor number is never taken for a running bot", not bad, bad)
+    bad = [b for b in BATS if re.search(r"(?m)(?:^\s*|/min )python (?!-m pip)", text(b))]
+    check("bats: every one uses the bot's own Python (LE_PYTHON) when it is set", not bad, bad)
+    plans = re.findall(r"\$PlanName = '([^']+)'", text("scripts/pc_care.ps1") + text("scripts/pc_tune.ps1"))
+    keep = re.search(r"-notmatch '(PC Care[^']+)'", text("scripts/pc_status.ps1")).group(1)
+    check("STATUS knows both of our own power plans", len(plans) == 2 and all(re.search(keep, p) for p in plans), (plans, keep))
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

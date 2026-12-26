@@ -204,7 +204,7 @@
    "p": "scripts/, tools/bat/"
   },
   {
-   "t": "A fast test keeps these rules for every double-click file (29 checks)",
+   "t": "A fast test keeps these rules for every double-click file (33 checks)",
    "k": "test",
    "p": "tests/test_w26_q_pc.py"
   },
@@ -317,6 +317,41 @@
    "t": "BIG_CLEAN was missing from the list of double-click files (2 of the 4 failing menu checks pass now)",
    "k": "fix",
    "p": "docs/BAT_FILES.md, tests/test_bat_menu.py"
+  },
+  {
+   "t": "After a power cut the storage cleaner could think the bot runs for ever and skip its old logs and backups; it checks what the number belongs to now",
+   "k": "fix",
+   "p": "scripts/clean_storage.ps1, scripts/status.ps1"
+  },
+  {
+   "t": "MAKE_ROOM and Clean my PC turned hibernation off on a PC that sleeps every evening with it; they leave it on there now",
+   "k": "fix",
+   "p": "scripts/make_room.ps1, scripts/big_clean.ps1"
+  },
+  {
+   "t": "The evening sleep wrote 'hibernating' in its log even when Windows refused; now it says it stayed on and why",
+   "k": "fix",
+   "p": "scripts/schedule_pc_run.ps1"
+  },
+  {
+   "t": "STATUS warned that the PC may fall asleep while our own trading power plan was on, and sent him to PC_CARE",
+   "k": "fix",
+   "p": "scripts/pc_status.ps1"
+  },
+  {
+   "t": "8 files ignored the bot's own Python setting and said Python not found on a PC that has it",
+   "k": "fix",
+   "p": "tools/bat/RUN_MONEY.bat, RUN_AGENCY.bat, AGENCY_DAY.bat, CONNECT_DAY.bat, MONEY_INBOX.bat, RESTORE_NEW_PC.bat, agency/content/*.bat"
+  },
+  {
+   "t": "NO_CHART_MODE ended in raw red text when NinjaTrader or OneDrive held a file; now one line says what to close",
+   "k": "fix",
+   "p": "scripts/no_chart_mode.ps1"
+  },
+  {
+   "t": "MAKE_ROOM ended by telling him to START the bot while trading is off; it now says to ask Claude to bring it back",
+   "k": "fix",
+   "p": "scripts/make_room.ps1"
   }
  ],
  "wire": [

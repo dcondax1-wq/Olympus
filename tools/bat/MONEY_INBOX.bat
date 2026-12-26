@@ -13,7 +13,9 @@ set "TS=tailscale"
 where tailscale >nul 2>&1
 if errorlevel 1 set "TS=%ProgramFiles%\Tailscale\tailscale.exe"
 if /I "%~1"=="off" goto :off
-python --version >nul 2>&1
+set "PY=python"
+if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
 if errorlevel 1 goto :nopy
 if /I "%~1"=="run" goto :run
 rem the sign-in task runs this file through tools\bat\hidden.vbs (wscript): no black window flash at sign-in
@@ -47,7 +49,7 @@ rem already listening: a second copy on the same port would take turns with the 
 netstat -an | findstr /R /C:"127\.0\.0\.1:8767  *0\.0\.0\.0:0" >nul 2>&1
 if not errorlevel 1 exit /b 0
 where pythonw >nul 2>&1
-if errorlevel 1 (start "Money inbox" /min python -X utf8 tools\money_inbox_server.py) else (start "" pythonw -X utf8 tools\money_inbox_server.py)
+if errorlevel 1 (start "Money inbox" /min "%PY%" -X utf8 tools\money_inbox_server.py) else (start "" pythonw -X utf8 tools\money_inbox_server.py)
 exit /b 0
 
 :off
