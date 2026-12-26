@@ -5,14 +5,14 @@
 ## Short answer
 | Question | Answer |
 |---|---|
-| Which plan | **Builder 50K** (LIT + ATLAS): **$1.62 back per $1 of fees** if the market is like 2021-25, $6.49 if a quarter of it is like 2026 |
+| Which plan | **Builder 50K** (LIT + ATLAS): **$1.61 back per $1 of fees** if the market is like 2021-25, $6.53 if a quarter of it is like 2026 |
 | 25K Builder | $0.83 back per $1 in year one like 2021-25 (**loses**), $4.22 with a quarter of 2026. It needs a better market than 2021-25 |
 | Change the sizes? | **No.** 100 flat and room-share size pairs tried per plan: none clearly beats the bot on what he really runs |
 | When to give up on an eval | **Don't, while it can still trade.** Under $200 of room the bot cannot trade a Builder eval: that one is over |
 | When to ask for the payout | **As soon as MFFU allows it.** Waiting for the maximum every time costs $1 to $3 a month in a 2021-25 market |
 | How many accounts | The 50K first. In a 2021-25 market each extra 25K costs about $4 a month; with a quarter of 2026 each adds about $63 |
 | Together or in turns | **Together.** Turns made less money at every edge level tested; they only cut the cash needed |
-| When to stop buying | 25K: after about **14 dead in a row** (~$880). 50K: no hard stop, but stop and recheck the strategy at 20 (~$1,840) |
+| When to stop buying | 25K: after about **13 dead in a row** (~$820; 5 to 28 depending on the starting guess). 50K: no hard stop, but recheck the strategy at 20 (~$1,840) |
 
 **No yes / no card.** Nothing here earns a change.
 
@@ -21,9 +21,9 @@
 
 | Plan (price, trades) | | Worse than 2021-25* | No edge | Like 2021-25 | +10% 2026 | +25% 2026 | +50% 2026 |
 |---|---|---|---|---|---|---|---|
-| **Builder 50K** ($91.80, LIT + ATLAS) | $ back per $1 | 0.58 | 0.96 | **1.62** | 3.00 | 6.49 | 16.29 |
-| | $ a month | -39 | -3 | **42** | 119 | 263 | 549 |
-| | losing years | 72% | 64% | 53% | 37% | 18% | 3% |
+| **Builder 50K** ($91.80, LIT + ATLAS) | $ back per $1 | 0.57 | 0.95 | **1.61** | 3.01 | 6.53 | 16.39 |
+| | $ a month | -39 | -4 | **41** | 120 | 265 | 552 |
+| | losing years | 73% | 64% | 53% | 37% | 18% | 3% |
 | Builder 50K (ATLAS only) | $ back per $1 | 0.46 | 0.79 | 1.52 | 2.73 | 5.94 | 16.10 |
 | | $ a month | -25 | -9 | 18 | 55 | 135 | 326 |
 | **Builder 25K** ($63, ATLAS) | $ back per $1 | 0.28 | 0.47 | **0.83** | 1.70 | 4.22 | 12.16 |
@@ -37,15 +37,15 @@
 | | losing years | 89% | 84% | 77% | 69% | 57% | 33% |
 
 *2021-25 with $5 a micro worse fills.
-All of 2026 alone gives $1,190 a month on the 50K and $345 on the 25K. **Do not plan on it:** the strategies were chosen with 2026 in view.
+All of 2026 alone gives $1,197 a month on the 50K and $345 on the 25K. **Do not plan on it:** the strategies were chosen with 2026 in view.
 Rapid's average comes from a few big years. In the typical year it loses, even with a quarter of 2026.
 
 **What one eval does**
 
 | | Passes | Ever pays | Kept after its price | Cash to have ready (9 years in 10 need less) |
 |---|---|---|---|---|
-| Builder 50K, like 2021-25 | 35% | 7% | $108 | $1,102 |
-| Builder 50K, +25% 2026 | 52% | 20% | $742 | $826 |
+| Builder 50K, like 2021-25 | 35% | 7% | $107 | $1,102 |
+| Builder 50K, +25% 2026 | 52% | 20% | $747 | $826 |
 | Builder 25K, like 2021-25 | 29% | 7% | $16 | $504 |
 | Builder 25K, +25% 2026 | 51% | 25% | $332 | $378 |
 
@@ -60,18 +60,18 @@ A solver picked the best size, wait, give-up and payout from every account state
 
 | First year, $ a month | Bot today | Perfect play, knowing the market in advance |
 |---|---|---|
-| 50K like 2021-25 | 42 | 61 |
-| 50K +25% 2026 | 262 | 295 |
+| 50K like 2021-25 | 41 | 61 |
+| 50K +25% 2026 | 265 | 295 |
 | 25K like 2021-25 | -5 | 7 |
 | 25K +25% 2026 | 62 | 87 |
 
-So the most there is to gain is $12 to $33 a month, and only by knowing the market. Solved for 2021-25, the 50K plan makes **less** in 2026 (Jan-Jun $1,039 against $1,699; Jul-Dec $570 against $809). Solved for a quarter of 2026, it makes less in 2021-25 ($33 against $42). On Rapid the solved play loses $29 a month over five years in a 2021-25 market, where the bot makes $8. **Rejected on every plan.**
+So the most there is to gain is $12 to $30 a month, and only by knowing the market. Solved for 2021-25, the 50K plan makes **less** in 2026 (Jan-Jun $1,039 against $1,701; Jul-Dec $570 against $823). Solved for a quarter of 2026, it makes less in 2021-25 ($33 against $41). On Rapid the solved play loses $29 a month over five years in a 2021-25 market, where the bot makes $8. **Rejected on every plan.**
 
 ## Give up?
 | 50K, LIT + ATLAS, $ a month against now | Like 2021-25 | +25% 2026 |
 |---|---|---|
-| Quit under 20% of the room | -2 | +13 |
-| Quit under 30% | -8 | +18 |
+| Quit under 20% of the room | -2 | +12 |
+| Quit under 30% | -9 | +18 |
 | Quit under 50% | **-36** | +12 |
 | Quit after 40 sessions | -6 | -5 |
 
@@ -79,21 +79,21 @@ An eval already paid for is a free ticket. Worth from here, like 2021-25 / +25% 
 
 | 50K eval: profit so far | $300 of room left | $500 | $1,000 | $2,000 |
 |---|---|---|---|---|
-| -$1,000 | $23 / $180 | $60 / $347 | $99 / $559 | |
-| $0 | $32 / $221 | $71 / $412 | $138 / $667 | $208 / $895 |
-| +$1,000 | | | $200 / $834 | $284 / $1,081 |
-| +$2,000 | | | | $415 / $1,338 |
+| -$1,000 | $22 / $182 | $60 / $348 | $100 / $563 | |
+| $0 | $32 / $223 | $72 / $414 | $140 / $668 | $206 / $898 |
+| +$1,000 | | | $200 / $833 | $284 / $1,082 |
+| +$2,000 | | | | $412 / $1,339 |
 
-A new 50K eval is worth $208 / $895 before its $91.80.
+A new 50K eval is worth $206 / $898 before its $91.80.
 25K eval: $250 of room is worth $12 to $24 like 2021-25; under $200 it is worth nothing because the bot cannot trade it.
 
 ## How many accounts
 | | Like 2021-25 | +10% 2026 | +25% 2026 | Cash to have ready (2021-25) |
 |---|---|---|---|---|
-| 50K alone | $42-44 a month | $119-123 | $263-268 | $1,102 |
-| 50K + one 25K | $40 | $142 | $331 | $1,577 |
-| 50K + two 25K | $36 | $161 | $394 | $2,052 |
-| 50K + three 25K | $32 | $179 | $457 | $2,522 |
+| 50K alone | $43 a month | $123 | $270 | $1,102 |
+| 50K + one 25K | $39 | $142 | $333 | $1,577 |
+| 50K + two 25K | $35 | $161 | $396 | $2,052 |
+| 50K + three 25K | $31 | $180 | $458 | $2,522 |
 
 Two 25Ks on ATLAS, +25% 2026: together $126 a month, a month apart $118, in turns $36. The 25K cash need falls from $756 to $441 with turns.
 More accounts add almost no safety: they take the same ATLAS trades and lose on the same days.
@@ -103,16 +103,17 @@ Each dead eval makes "no edge" more likely. My starting guess (a guess, not a re
 
 | Dead in a row with no payout | 50K: next one worth, after its price | 25K | How often plain bad luck does this (2021-25 edge), 50K / 25K |
 |---|---|---|---|
-| 5 | $147 | $38 | 69% / 66% |
-| 10 | $89 | $10 | 48% / 44% |
-| 14 | $64 | **$0** | 36% / 32% |
-| 20 | $41 | -$9 | 23% / 20% |
-| 30 | $21 | -$17 | 11% / 9% |
+| 5 | $147 | $38 | 70% / 66% |
+| 10 | $88 | $10 | 48% / 44% |
+| 14 | $63 | **$0** | 36% / 32% |
+| 20 | $40 | -$9 | 23% / 20% |
+| 30 | $20 | -$17 | 11% / 9% |
 
 A losing streak of 5 to 10 is normal and proves nothing.
+The guess matters: with four other guesses, gloomy to hopeful, the 25K stop moves between 5 and 28 dead in a row and the 50K stop is never before 35. Treat 13 as a rough mark.
 
 ## Tested and turned down
-- **Flat $500 a trade in the eval, $300 funded, on a 50K.** With ATLAS alone it looks good ($49 against $19 a month, 82% of 300 reshuffled 2021-25 histories better). With LIT + ATLAS, what the 50K runs, it is a coin flip (52%) and makes less in Jan-Jun 2026 ($1,566 against $1,699). Loses more with no edge. **No.**
+- **Flat $500 a trade in the eval, $300 funded, on a 50K.** With ATLAS alone it looks good ($49 against $19 a month, 82% of 300 reshuffled 2021-25 histories better). With LIT + ATLAS, what the 50K runs, it is a coin flip (50%) and makes less in Jan-Jun 2026 ($1,566 against $1,701). Loses more with no edge. **No.**
 - **Flat $250 / $150 on a 25K:** 61% of reshuffled 2021-25 histories better, but loses more with no edge. **No.**
 - **$150 flat on the ATLAS funded 25K:** $268 against $277 paid per funded account like 2021-25; more in 2026. **No.**
 - **Skip a trade when one micro is over 30% of the room (funded 25K, his open question):** $247 against $277 like 2021-25, and about even in 2026 ($2,984 / $2,402 against $2,880 / $2,447). It costs a little and buys fewer early losses in 2026 only (Jul-Dec 9% to 5%).
@@ -120,12 +121,12 @@ A losing streak of 5 to 10 is normal and proves nothing.
 
 ## Honest limits
 - 660 rule rows were run (110 rules, 6 plan / trade pairs) plus about 90 follow-ups. The pass test was set before the first run.
-- **My first comparisons were wrong** and are thrown out: my copy of the bot skipped trades it really takes with 1 micro. Now 7,500 of 7,500 ATLAS sizes match the bot's own functions. A second bug put the bot's sizes on top of the solver's; fixed, with a test.
-- LIT's sizing has no such check, and its weekly stop is not copied. The LIT + ATLAS rows are less certain than the ATLAS rows.
-- Against the older published row: funded 25K 25.9% against 24% (all years), 81.3% against 77% (2026). The second is **outside my 3-point limit**. On the same paths the two simulators agree on 99.8 to 100% of Builder accounts, so the trade list is the likely cause; not proven.
+- **My first comparisons were wrong** and are thrown out: my copy of the bot skipped trades it really takes with 1 micro. Now 7,500 of 7,500 ATLAS and Rapid sizes match the bot's own functions. A second bug put the bot's sizes on top of the solver's; fixed, with a test.
+- LIT's sizes were checked the same way afterwards: 6,000 of 6,000 match, and its weekly stop is now in. That moved the 50K rows by $1 to $10 a month.
+- Against the older published row, funded 25K in 2026: 81.3% here against 77% there, outside my 3-point limit. **Explained:** the older study's own trades and sizes give 78.1% in this simulator. The rest is the commission counted in the size here (+2 points) and a slightly newer trade list (+1).
 - Rapid funded agrees on only about 96% of paths (the older one allows a payout a day sooner).
-- Added after the plan was written: the "worse than 2021-25" and "all 2026" columns, the reshuffled histories, the ladder and the ten-year replay. I tested up to 4 accounts, not 5.
+- Added after the plan was written: the "worse than 2021-25" and "all 2026" columns, the reshuffled histories, the ladder, the other guesses and the ten-year replay. I tested up to 4 accounts, not 5.
 - Not in here: refused payouts, price changes, the live stage, the news rule on Rapid, keep-alive trades, taxes.
 
 ## Files
-`table.py` main table, `sweep.py` rules, `dp.py` + `solved.py` + `horizon.py` + `cross.py` solver, `ladder.py` give-up and stop-buying, `accounts.py`, `stress.py`, `finer.py`, `parity.py`. Test: `tests/test_w26_s_prop.py`.
+`table.py` main table, `sweep.py` rules, `dp.py` + `solved.py` + `horizon.py` + `cross.py` solver, `ladder.py` give-up and stop-buying, `accounts.py`, `stress.py`, `finer.py`, `parity.py`, `parity_lit.py`, `repro2.py`, `guess.py`. Test: `tests/test_w26_s_prop.py`.

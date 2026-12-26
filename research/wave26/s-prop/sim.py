@@ -65,6 +65,11 @@ def load(bot="atlas"):
         rr = {int(r[ie]): float(r[ir]) for r in R["rows"] if r[ir] is not None}
         t["tgt_pts"] = t.risk_pts * np.array([rr.get(int(e), np.nan) for e in t.entry_t])
     t["mu"] = np.minimum(mu, np.minimum(t.usd, 0.0))
+    t["wk"] = 1.0
+    if bot == "lit":                                             # the weekly stop: 2 stop-outs earlier in the calendar week -> half size (funded only)
+        w = pd.to_datetime(t.day).dt.strftime("%G-%V").to_numpy()
+        e, x, st = t.entry_t.to_numpy(), t.exit_t.to_numpy(), (t.exit == "STOP").to_numpy()
+        t["wk"] = [0.5 if (st & (w == w[i]) & (x <= e[i])).sum() >= 2 else 1.0 for i in range(len(t))]
     return t, sess
 
 
@@ -92,7 +97,7 @@ def pack(t, sess, a, z, shift=0.0, slip=0.0):
         cols += [x.m_eval.to_numpy(float), x.m_fund.to_numpy(float)]
     else:
         cols += [np.ones(len(x)), np.ones(len(x))]
-    cols += [x.risk_pts.to_numpy(float), x.tgt_pts.to_numpy(float) if "tgt_pts" in x else np.full(len(x), np.nan), (x.bot == "lit").to_numpy(float)]
+    cols += [x.risk_pts.to_numpy(float), x.tgt_pts.to_numpy(float) if "tgt_pts" in x else np.full(len(x), np.nan), (x.bot == "lit").to_numpy(float), x.wk.to_numpy(float)]
     return ptr.astype(np.int64), np.column_stack(cols)
 
 
@@ -165,15 +170,17 @@ def bot_eval(risk, tgt, room, cum, profit, target, dll, maxq, lit=False):
     if c1 < 1:
         return 1.0 if l1 <= 0.8 * room and not lit else 0.0
     q = min(q, c1, c2, maxq)
-    return q if lit else max(1.0, np.floor(0.5 * q + 1e-9))        # LIT trades the full size (its weekly stop is not copied)
+    return q if lit else max(1.0, np.floor(0.5 * q + 1e-9))        # LIT trades the full size
 
 
 @njit(cache=True)
-def bot_funded(risk, tgt, room, cum, streak, pct, mn, mx, win, dll, maxq, shrink):
+def bot_funded(risk, tgt, room, cum, streak, pct, mn, mx, win, dll, maxq, shrink, wk=1.0):
     """the bot's own ATLAS size on a funded Builder (engine/sizing.funded_qty): a share of the room, cut again by 20 / stop for stops over
     20 points, at least 1 micro, a winner at most one payout request, 1 micro after 2 losses in a row (shrink)."""
     usd = min(max(pct * max(0.0, room), mn), mx)
     q = max(1.0, np.floor((usd if risk <= 20 else usd * 20 / risk) / (risk * 2) + 1e-9))
+    if wk < 1:                                       # LIT's weekly stop: half size after 2 stop-outs in the calendar week
+        q = max(1.0, np.floor(q * wk + 1e-9))
     l1 = (risk + 0.5) * 2 + 1.9
     if tgt == tgt and tgt * 2 - 1.9 > 0:
         c = np.floor(win / (tgt * 2 - 1.9))
@@ -264,7 +271,7 @@ def _run(idx, ptr, T, P, Q, out, tab_e, tab_f, tab_p, G, acts, use_tab, eq):
             elif bot and stage == 1:
                 q = bot_eval(T[j, 5], T[j, 6], room, dp, b, tgt, dll, maxq, T[j, 7] > 0)
             elif bot:
-                q = bot_funded(T[j, 5], T[j, 6], room, dp, streak, fpct, fmin, fmax, fwin, dll, maxq, bot > 1)
+                q = bot_funded(T[j, 5], T[j, 6], room, dp, streak, fpct, fmin, fmax, fwin, dll, maxq, bot > 1, T[j, 8] if T.shape[1] > 8 else 1.0)
             if maxr > 0 and q <= 1 and room >= su + 1:  # flat $ with one micro allowed up to this share of the room
                 q = max(q, 1.0 if su <= maxr * room else 0.0)
             if maxr < 0 and (T[j, 5] + 0.25) * 2 + 1.9 > -maxr * room:   # the open 12-24 card: skip when one micro is over this share of the room

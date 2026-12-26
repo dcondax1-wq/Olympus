@@ -6,12 +6,12 @@
    "profit": -1500,
    "room": 300,
    "Z": {
-    "worth": 9,
+    "worth": 10,
     "pass": 2,
     "paid": 0
    },
    "O": {
-    "worth": 21,
+    "worth": 20,
     "pass": 4,
     "paid": 1
    },
@@ -21,7 +21,7 @@
     "paid": 2
    },
    "M25": {
-    "worth": 165,
+    "worth": 164,
     "pass": 9,
     "paid": 4
    }
@@ -47,7 +47,7 @@
     "paid": 3
    },
    "M25": {
-    "worth": 313,
+    "worth": 314,
     "pass": 18,
     "paid": 7
    }
@@ -63,7 +63,7 @@
     "paid": 0
    },
    "O": {
-    "worth": 23,
+    "worth": 22,
     "pass": 4,
     "paid": 1
    },
@@ -73,7 +73,7 @@
     "paid": 2
    },
    "M25": {
-    "worth": 180,
+    "worth": 182,
     "pass": 10,
     "paid": 4
    }
@@ -84,7 +84,7 @@
    "profit": -1000,
    "room": 500,
    "Z": {
-    "worth": 27,
+    "worth": 28,
     "pass": 7,
     "paid": 1
    },
@@ -99,7 +99,7 @@
     "paid": 4
    },
    "M25": {
-    "worth": 347,
+    "worth": 348,
     "pass": 20,
     "paid": 8
    }
@@ -115,17 +115,17 @@
     "paid": 2
    },
    "O": {
-    "worth": 99,
+    "worth": 100,
     "pass": 18,
     "paid": 3
    },
    "M10": {
-    "worth": 211,
+    "worth": 214,
     "pass": 23,
     "paid": 6
    },
    "M25": {
-    "worth": 559,
+    "worth": 563,
     "pass": 32,
     "paid": 13
    }
@@ -136,7 +136,7 @@
    "profit": -500,
    "room": 300,
    "Z": {
-    "worth": 14,
+    "worth": 13,
     "pass": 4,
     "paid": 1
    },
@@ -146,12 +146,12 @@
     "paid": 1
    },
    "M10": {
-    "worth": 72,
+    "worth": 71,
     "pass": 7,
     "paid": 2
    },
    "M25": {
-    "worth": 199,
+    "worth": 201,
     "pass": 11,
     "paid": 4
    }
@@ -162,7 +162,7 @@
    "profit": -500,
    "room": 500,
    "Z": {
-    "worth": 32,
+    "worth": 33,
     "pass": 8,
     "paid": 1
    },
@@ -177,7 +177,7 @@
     "paid": 4
    },
    "M25": {
-    "worth": 375,
+    "worth": 377,
     "pass": 21,
     "paid": 9
    }
@@ -198,12 +198,12 @@
     "paid": 4
    },
    "M10": {
-    "worth": 248,
+    "worth": 250,
     "pass": 26,
     "paid": 7
    },
    "M25": {
-    "worth": 612,
+    "worth": 614,
     "pass": 35,
     "paid": 14
    }
@@ -224,12 +224,12 @@
     "paid": 5
    },
    "M10": {
-    "worth": 312,
+    "worth": 313,
     "pass": 32,
     "paid": 9
    },
    "M25": {
-    "worth": 750,
+    "worth": 752,
     "pass": 43,
     "paid": 17
    }
@@ -250,12 +250,12 @@
     "paid": 1
    },
    "M10": {
-    "worth": 82,
+    "worth": 81,
     "pass": 8,
     "paid": 2
    },
    "M25": {
-    "worth": 221,
+    "worth": 223,
     "pass": 12,
     "paid": 5
    }
@@ -268,20 +268,20 @@
    "Z": {
     "worth": 35,
     "pass": 9,
-    "paid": 2
+    "paid": 1
    },
    "O": {
-    "worth": 71,
+    "worth": 72,
     "pass": 13,
     "paid": 2
    },
    "M10": {
-    "worth": 155,
+    "worth": 157,
     "pass": 17,
     "paid": 5
    },
    "M25": {
-    "worth": 412,
+    "worth": 414,
     "pass": 24,
     "paid": 9
    }
@@ -292,22 +292,22 @@
    "profit": 0,
    "room": 1000,
    "Z": {
-    "worth": 78,
+    "worth": 77,
     "pass": 19,
     "paid": 3
    },
    "O": {
-    "worth": 138,
+    "worth": 140,
     "pass": 24,
     "paid": 5
    },
    "M10": {
-    "worth": 283,
+    "worth": 286,
     "pass": 29,
     "paid": 8
    },
    "M25": {
-    "worth": 667,
+    "worth": 668,
     "pass": 39,
     "paid": 15
    }
@@ -318,7 +318,7 @@
    "profit": 0,
    "room": 1500,
    "Z": {
-    "worth": 104,
+    "worth": 102,
     "pass": 26,
     "paid": 4
    },
@@ -328,14 +328,14 @@
     "paid": 6
    },
    "M10": {
-    "worth": 357,
+    "worth": 358,
     "pass": 37,
     "paid": 10
    },
    "M25": {
-    "worth": 823,
+    "worth": 822,
     "pass": 47,
-    "paid": 18
+    "paid": 19
    }
   },
   {
@@ -344,22 +344,22 @@
    "profit": 0,
    "room": 2000,
    "Z": {
-    "worth": 116,
+    "worth": 115,
     "pass": 30,
-    "paid": 5
+    "paid": 4
    },
    "O": {
-    "worth": 208,
+    "worth": 206,
     "pass": 35,
     "paid": 7
    },
    "M10": {
-    "worth": 398,
+    "worth": 400,
     "pass": 41,
     "paid": 11
    },
    "M25": {
-    "worth": 895,
+    "worth": 898,
     "pass": 52,
     "paid": 20
    }
@@ -375,17 +375,17 @@
     "paid": 2
    },
    "O": {
-    "worth": 86,
+    "worth": 87,
     "pass": 15,
     "paid": 3
    },
    "M10": {
-    "worth": 185,
+    "worth": 189,
     "pass": 19,
     "paid": 5
    },
    "M25": {
-    "worth": 457,
+    "worth": 462,
     "pass": 27,
     "paid": 10
    }
@@ -401,17 +401,17 @@
     "paid": 4
    },
    "O": {
-    "worth": 169,
+    "worth": 170,
     "pass": 28,
     "paid": 6
    },
    "M10": {
-    "worth": 327,
+    "worth": 328,
     "pass": 33,
     "paid": 9
    },
    "M25": {
-    "worth": 744,
+    "worth": 749,
     "pass": 43,
     "paid": 17
    }
@@ -422,7 +422,7 @@
    "profit": 500,
    "room": 1500,
    "Z": {
-    "worth": 120,
+    "worth": 118,
     "pass": 30,
     "paid": 5
    },
@@ -432,12 +432,12 @@
     "paid": 7
    },
    "M10": {
-    "worth": 398,
+    "worth": 400,
     "pass": 42,
     "paid": 12
    },
    "M25": {
-    "worth": 886,
+    "worth": 889,
     "pass": 52,
     "paid": 20
    }
@@ -448,22 +448,22 @@
    "profit": 500,
    "room": 2000,
    "Z": {
-    "worth": 137,
+    "worth": 134,
     "pass": 35,
     "paid": 5
    },
    "O": {
-    "worth": 247,
+    "worth": 245,
     "pass": 40,
     "paid": 8
    },
    "M10": {
-    "worth": 453,
+    "worth": 454,
     "pass": 47,
     "paid": 13
    },
    "M25": {
-    "worth": 983,
+    "worth": 984,
     "pass": 57,
     "paid": 22
    }
@@ -484,12 +484,12 @@
     "paid": 7
    },
    "M10": {
-    "worth": 375,
+    "worth": 377,
     "pass": 39,
     "paid": 11
    },
    "M25": {
-    "worth": 834,
+    "worth": 833,
     "pass": 48,
     "paid": 19
    }
@@ -510,12 +510,12 @@
     "paid": 8
    },
    "M10": {
-    "worth": 455,
+    "worth": 457,
     "pass": 48,
     "paid": 13
    },
    "M25": {
-    "worth": 981,
+    "worth": 983,
     "pass": 57,
     "paid": 22
    }
@@ -526,9 +526,9 @@
    "profit": 1000,
    "room": 2000,
    "Z": {
-    "worth": 164,
+    "worth": 163,
     "pass": 42,
-    "paid": 7
+    "paid": 6
    },
    "O": {
     "worth": 284,
@@ -541,7 +541,7 @@
     "paid": 15
    },
    "M25": {
-    "worth": 1081,
+    "worth": 1082,
     "pass": 63,
     "paid": 24
    }
@@ -552,22 +552,22 @@
    "profit": 1500,
    "room": 1500,
    "Z": {
-    "worth": 178,
+    "worth": 175,
     "pass": 44,
     "paid": 7
    },
    "O": {
-    "worth": 313,
+    "worth": 311,
     "pass": 51,
     "paid": 10
    },
    "M10": {
-    "worth": 529,
+    "worth": 533,
     "pass": 56,
     "paid": 15
    },
    "M25": {
-    "worth": 1107,
+    "worth": 1108,
     "pass": 64,
     "paid": 25
    }
@@ -578,22 +578,22 @@
    "profit": 1500,
    "room": 2000,
    "Z": {
-    "worth": 200,
+    "worth": 199,
     "pass": 50,
     "paid": 8
    },
    "O": {
-    "worth": 342,
+    "worth": 341,
     "pass": 55,
-    "paid": 12
+    "paid": 11
    },
    "M10": {
-    "worth": 584,
+    "worth": 588,
     "pass": 61,
-    "paid": 16
+    "paid": 17
    },
    "M25": {
-    "worth": 1193,
+    "worth": 1196,
     "pass": 70,
     "paid": 27
    }
@@ -604,22 +604,22 @@
    "profit": 2000,
    "room": 2000,
    "Z": {
-    "worth": 247,
+    "worth": 244,
     "pass": 61,
     "paid": 10
    },
    "O": {
-    "worth": 415,
+    "worth": 412,
     "pass": 66,
     "paid": 14
    },
    "M10": {
-    "worth": 704,
+    "worth": 708,
     "pass": 72,
     "paid": 20
    },
    "M25": {
-    "worth": 1338,
+    "worth": 1339,
     "pass": 78,
     "paid": 30
    }
@@ -630,24 +630,24 @@
    "profit": -1000,
    "room": 300,
    "Z": {
-    "worth": 74,
+    "worth": 73,
     "pass": 0,
     "paid": 3
    },
    "O": {
-    "worth": 119,
+    "worth": 118,
     "pass": 0,
     "paid": 4
    },
    "M10": {
-    "worth": 218,
+    "worth": 217,
     "pass": 0,
     "paid": 6
    },
    "M25": {
     "worth": 481,
     "pass": 0,
-    "paid": 11
+    "paid": 10
    }
   },
   {
@@ -656,24 +656,24 @@
    "profit": -1000,
    "room": 500,
    "Z": {
-    "worth": 115,
+    "worth": 114,
     "pass": 0,
     "paid": 4
    },
    "O": {
-    "worth": 193,
+    "worth": 191,
     "pass": 0,
     "paid": 6
    },
    "M10": {
-    "worth": 343,
+    "worth": 344,
     "pass": 0,
     "paid": 9
    },
    "M25": {
-    "worth": 711,
+    "worth": 710,
     "pass": 0,
-    "paid": 16
+    "paid": 15
    }
   },
   {
@@ -687,7 +687,7 @@
     "paid": 8
    },
    "O": {
-    "worth": 331,
+    "worth": 328,
     "pass": 0,
     "paid": 11
    },
@@ -697,7 +697,7 @@
     "paid": 15
    },
    "M25": {
-    "worth": 1077,
+    "worth": 1081,
     "pass": 0,
     "paid": 23
    }
@@ -713,17 +713,17 @@
     "paid": 4
    },
    "O": {
-    "worth": 166,
+    "worth": 163,
     "pass": 0,
     "paid": 5
    },
    "M10": {
-    "worth": 278,
+    "worth": 277,
     "pass": 0,
     "paid": 8
    },
    "M25": {
-    "worth": 566,
+    "worth": 565,
     "pass": 0,
     "paid": 13
    }
@@ -734,22 +734,22 @@
    "profit": 0,
    "room": 500,
    "Z": {
-    "worth": 167,
+    "worth": 166,
     "pass": 0,
     "paid": 7
    },
    "O": {
-    "worth": 267,
+    "worth": 265,
     "pass": 0,
     "paid": 9
    },
    "M10": {
-    "worth": 440,
+    "worth": 438,
     "pass": 0,
     "paid": 12
    },
    "M25": {
-    "worth": 853,
+    "worth": 848,
     "pass": 0,
     "paid": 19
    }
@@ -760,7 +760,7 @@
    "profit": 0,
    "room": 1000,
    "Z": {
-    "worth": 309,
+    "worth": 307,
     "pass": 0,
     "paid": 12
    },
@@ -770,12 +770,12 @@
     "paid": 15
    },
    "M10": {
-    "worth": 721,
+    "worth": 722,
     "pass": 0,
     "paid": 20
    },
    "M25": {
-    "worth": 1295,
+    "worth": 1300,
     "pass": 0,
     "paid": 29
    }
@@ -786,22 +786,22 @@
    "profit": 0,
    "room": 1500,
    "Z": {
-    "worth": 394,
+    "worth": 395,
     "pass": 0,
     "paid": 15
    },
    "O": {
-    "worth": 589,
+    "worth": 587,
     "pass": 0,
     "paid": 19
    },
    "M10": {
-    "worth": 895,
+    "worth": 896,
     "pass": 0,
     "paid": 25
    },
    "M25": {
-    "worth": 1556,
+    "worth": 1563,
     "pass": 0,
     "paid": 35
    }
@@ -817,19 +817,19 @@
     "paid": 17
    },
    "O": {
-    "worth": 667,
+    "worth": 669,
     "pass": 0,
     "paid": 22
    },
    "M10": {
-    "worth": 1001,
+    "worth": 1009,
     "pass": 0,
     "paid": 28
    },
    "M25": {
-    "worth": 1714,
+    "worth": 1729,
     "pass": 0,
-    "paid": 38
+    "paid": 39
    }
   },
   {
@@ -838,12 +838,12 @@
    "profit": 1000,
    "room": 1000,
    "Z": {
-    "worth": 448,
+    "worth": 451,
     "pass": 0,
     "paid": 19
    },
    "O": {
-    "worth": 629,
+    "worth": 631,
     "pass": 0,
     "paid": 22
    },
@@ -853,7 +853,7 @@
     "paid": 28
    },
    "M25": {
-    "worth": 1562,
+    "worth": 1573,
     "pass": 0,
     "paid": 37
    }
@@ -864,22 +864,22 @@
    "profit": 1000,
    "room": 1500,
    "Z": {
-    "worth": 573,
+    "worth": 574,
     "pass": 0,
     "paid": 24
    },
    "O": {
-    "worth": 808,
+    "worth": 804,
     "pass": 0,
     "paid": 28
    },
    "M10": {
-    "worth": 1163,
+    "worth": 1162,
     "pass": 0,
     "paid": 34
    },
    "M25": {
-    "worth": 1878,
+    "worth": 1886,
     "pass": 0,
     "paid": 44
    }
@@ -890,22 +890,22 @@
    "profit": 1000,
    "room": 2000,
    "Z": {
-    "worth": 637,
+    "worth": 642,
     "pass": 0,
     "paid": 27
    },
    "O": {
-    "worth": 908,
+    "worth": 907,
     "pass": 0,
     "paid": 32
    },
    "M10": {
-    "worth": 1304,
+    "worth": 1308,
     "pass": 0,
     "paid": 38
    },
    "M25": {
-    "worth": 2066,
+    "worth": 2076,
     "pass": 0,
     "paid": 49
    }
@@ -916,22 +916,22 @@
    "profit": 2000,
    "room": 2000,
    "Z": {
-    "worth": 943,
+    "worth": 942,
     "pass": 0,
     "paid": 48
    },
    "O": {
-    "worth": 1238,
+    "worth": 1237,
     "pass": 0,
-    "paid": 53
+    "paid": 52
    },
    "M10": {
-    "worth": 1654,
+    "worth": 1661,
     "pass": 0,
     "paid": 58
    },
    "M25": {
-    "worth": 2422,
+    "worth": 2434,
     "pass": 0,
     "paid": 65
    }
@@ -1903,7 +1903,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 0,
-   "next_eval_worth": 538,
+   "next_eval_worth": 540,
    "spent": 0,
    "chance_no_edge": 40,
    "luck_if_old": 100
@@ -1927,7 +1927,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 3,
-   "next_eval_worth": 193,
+   "next_eval_worth": 192,
    "spent": 275,
    "chance_no_edge": 50,
    "luck_if_old": 80
@@ -1946,20 +1946,20 @@
    "next_eval_worth": 147,
    "spent": 459,
    "chance_no_edge": 55,
-   "luck_if_old": 69
+   "luck_if_old": 70
   },
   {
    "plan": "B50",
    "dead_in_a_row": 6,
    "next_eval_worth": 131,
    "spent": 551,
-   "chance_no_edge": 56,
+   "chance_no_edge": 57,
    "luck_if_old": 65
   },
   {
    "plan": "B50",
    "dead_in_a_row": 7,
-   "next_eval_worth": 118,
+   "next_eval_worth": 117,
    "spent": 643,
    "chance_no_edge": 58,
    "luck_if_old": 60
@@ -1967,7 +1967,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 8,
-   "next_eval_worth": 107,
+   "next_eval_worth": 106,
    "spent": 734,
    "chance_no_edge": 60,
    "luck_if_old": 56
@@ -1975,7 +1975,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 9,
-   "next_eval_worth": 97,
+   "next_eval_worth": 96,
    "spent": 826,
    "chance_no_edge": 62,
    "luck_if_old": 52
@@ -1983,7 +1983,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 10,
-   "next_eval_worth": 89,
+   "next_eval_worth": 88,
    "spent": 918,
    "chance_no_edge": 63,
    "luck_if_old": 48
@@ -1991,7 +1991,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 11,
-   "next_eval_worth": 81,
+   "next_eval_worth": 80,
    "spent": 1010,
    "chance_no_edge": 65,
    "luck_if_old": 45
@@ -1999,7 +1999,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 12,
-   "next_eval_worth": 75,
+   "next_eval_worth": 74,
    "spent": 1102,
    "chance_no_edge": 66,
    "luck_if_old": 42
@@ -2007,7 +2007,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 13,
-   "next_eval_worth": 69,
+   "next_eval_worth": 68,
    "spent": 1193,
    "chance_no_edge": 67,
    "luck_if_old": 39
@@ -2015,7 +2015,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 14,
-   "next_eval_worth": 64,
+   "next_eval_worth": 63,
    "spent": 1285,
    "chance_no_edge": 69,
    "luck_if_old": 36
@@ -2023,7 +2023,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 15,
-   "next_eval_worth": 59,
+   "next_eval_worth": 58,
    "spent": 1377,
    "chance_no_edge": 70,
    "luck_if_old": 34
@@ -2031,7 +2031,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 16,
-   "next_eval_worth": 55,
+   "next_eval_worth": 54,
    "spent": 1469,
    "chance_no_edge": 71,
    "luck_if_old": 31
@@ -2039,7 +2039,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 17,
-   "next_eval_worth": 51,
+   "next_eval_worth": 50,
    "spent": 1561,
    "chance_no_edge": 72,
    "luck_if_old": 29
@@ -2055,7 +2055,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 19,
-   "next_eval_worth": 44,
+   "next_eval_worth": 43,
    "spent": 1744,
    "chance_no_edge": 74,
    "luck_if_old": 25
@@ -2063,7 +2063,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 20,
-   "next_eval_worth": 41,
+   "next_eval_worth": 40,
    "spent": 1836,
    "chance_no_edge": 75,
    "luck_if_old": 23
@@ -2071,7 +2071,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 21,
-   "next_eval_worth": 39,
+   "next_eval_worth": 38,
    "spent": 1928,
    "chance_no_edge": 76,
    "luck_if_old": 22
@@ -2079,7 +2079,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 22,
-   "next_eval_worth": 36,
+   "next_eval_worth": 35,
    "spent": 2020,
    "chance_no_edge": 77,
    "luck_if_old": 20
@@ -2087,7 +2087,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 23,
-   "next_eval_worth": 34,
+   "next_eval_worth": 33,
    "spent": 2111,
    "chance_no_edge": 78,
    "luck_if_old": 19
@@ -2095,15 +2095,15 @@
   {
    "plan": "B50",
    "dead_in_a_row": 24,
-   "next_eval_worth": 32,
+   "next_eval_worth": 31,
    "spent": 2203,
    "chance_no_edge": 78,
-   "luck_if_old": 17
+   "luck_if_old": 18
   },
   {
    "plan": "B50",
    "dead_in_a_row": 25,
-   "next_eval_worth": 30,
+   "next_eval_worth": 29,
    "spent": 2295,
    "chance_no_edge": 79,
    "luck_if_old": 16
@@ -2111,7 +2111,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 26,
-   "next_eval_worth": 28,
+   "next_eval_worth": 27,
    "spent": 2387,
    "chance_no_edge": 80,
    "luck_if_old": 15
@@ -2119,7 +2119,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 27,
-   "next_eval_worth": 26,
+   "next_eval_worth": 25,
    "spent": 2479,
    "chance_no_edge": 81,
    "luck_if_old": 14
@@ -2127,7 +2127,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 28,
-   "next_eval_worth": 24,
+   "next_eval_worth": 23,
    "spent": 2570,
    "chance_no_edge": 81,
    "luck_if_old": 13
@@ -2135,7 +2135,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 29,
-   "next_eval_worth": 23,
+   "next_eval_worth": 22,
    "spent": 2662,
    "chance_no_edge": 82,
    "luck_if_old": 12
@@ -2143,7 +2143,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 30,
-   "next_eval_worth": 21,
+   "next_eval_worth": 20,
    "spent": 2754,
    "chance_no_edge": 83,
    "luck_if_old": 11
@@ -2151,15 +2151,15 @@
   {
    "plan": "B50",
    "dead_in_a_row": 31,
-   "next_eval_worth": 20,
+   "next_eval_worth": 19,
    "spent": 2846,
    "chance_no_edge": 83,
-   "luck_if_old": 10
+   "luck_if_old": 11
   },
   {
    "plan": "B50",
    "dead_in_a_row": 32,
-   "next_eval_worth": 19,
+   "next_eval_worth": 18,
    "spent": 2938,
    "chance_no_edge": 84,
    "luck_if_old": 10
@@ -2175,7 +2175,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 34,
-   "next_eval_worth": 16,
+   "next_eval_worth": 15,
    "spent": 3121,
    "chance_no_edge": 85,
    "luck_if_old": 8
@@ -2183,7 +2183,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 35,
-   "next_eval_worth": 15,
+   "next_eval_worth": 14,
    "spent": 3213,
    "chance_no_edge": 85,
    "luck_if_old": 8
@@ -2191,7 +2191,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 36,
-   "next_eval_worth": 14,
+   "next_eval_worth": 13,
    "spent": 3305,
    "chance_no_edge": 86,
    "luck_if_old": 7
@@ -2199,7 +2199,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 37,
-   "next_eval_worth": 13,
+   "next_eval_worth": 12,
    "spent": 3397,
    "chance_no_edge": 86,
    "luck_if_old": 7
@@ -2207,7 +2207,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 38,
-   "next_eval_worth": 12,
+   "next_eval_worth": 11,
    "spent": 3488,
    "chance_no_edge": 87,
    "luck_if_old": 6
@@ -2215,7 +2215,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 39,
-   "next_eval_worth": 11,
+   "next_eval_worth": 10,
    "spent": 3580,
    "chance_no_edge": 87,
    "luck_if_old": 6
@@ -2223,7 +2223,7 @@
   {
    "plan": "B50",
    "dead_in_a_row": 40,
-   "next_eval_worth": 10,
+   "next_eval_worth": 9,
    "spent": 3672,
    "chance_no_edge": 88,
    "luck_if_old": 5

@@ -6,7 +6,7 @@ import sys
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "research", "wave26", "s-prop"))
+sys.path[:0] = [os.path.join(ROOT, "research", "wave26", "s-prop"), ROOT]
 try:
     import sim as S
 except ModuleNotFoundError as e:                     # numba is a research-only package
@@ -75,6 +75,14 @@ ok("turns: account A passes on its own 2 wins", a[5] * 10 + a[6], 13)
 ok("bot takes 1 micro when the stop is over its share", S.bot_eval(100.0, 150.0, 500.0, 0.0, 0.0, 1500.0, 500.0, 20.0), 1)
 PAR = json.load(open(os.path.join(ROOT, "research/wave26/s-prop/parity.json"), encoding="utf-8"))
 ok("parity: 0 different sizes on record", sum(PAR["different"].values()), 0)
+from engine import sizing as Z                       # the bot's real LIT size, a few trades, live (1,000s in parity_lit.py)
+CFG = json.load(open(os.path.join(ROOT, "live_model_lit.json"), encoding="utf-8"))["lit_sizing"]
+for risk, tgt, room, cum, prof in ((20.0, 100.0, 2000.0, 0.0, 0.0), (55.0, 250.0, 900.0, 0.0, 1200.0), (80.0, 300.0, 350.0, 0.0, -1000.0), (40.0, 180.0, 1500.0, -400.0, 500.0)):
+    real = Z.lit_qty(5, {"risk_pts": risk, "tgt_pts": tgt}, CFG, room=room, state={"profit": prof, "cum": cum, "room": room, "session": 10, "days_traded": 5}, learning=None)["qty"]
+    ok(f"LIT eval size = the bot's at a {risk:g}-pt stop", S.bot_eval(risk, tgt, room, cum, prof, 3000.0, 1000.0, 40.0, True), real)
+    for wk in (1.0, 0.5):
+        real = Z.lit_qty(5, {"risk_pts": risk, "tgt_pts": tgt, "size_mult": wk, "wk_m": wk}, {**CFG, "mode": "funded"}, room=room, state={"room": room, "cum": cum, "locked": False}, learning=None)["qty"]
+        ok(f"LIT funded size = the bot's, week x{wk:g}", S.bot_funded(risk, tgt, room, cum, 0, .6, 100., 1500., 2000., 1000.0, 40.0, False, wk), real)
 # a solved table brings its own size: $250 = 5 micros at $50, whatever the bot would do (this was a bug on 12-26)
 Z3, Z4, Z5 = (np.zeros((60, 60, 60), np.int64), np.zeros((60, 60, 60, 1), np.int64), np.zeros((3, 60, 60, 60, 3), np.int64))
 tab = {"e": Z3, "f": Z4, "p": Z5, "acts": np.array([250.0]), "G": 50.0}
