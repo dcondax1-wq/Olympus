@@ -1,5 +1,5 @@
 {
- "at": 1798326425,
+ "at": 1798326545,
  "simulated": true,
  "ok": true,
  "note": "Simulated money. No real trade was made, and nothing here can make one. The money at the top is the first desk's; every desk has its own simulated $1000.",
@@ -231,6 +231,9 @@
   {
    "desk": "random",
    "coin": "ethereum:0x215c8715b500bbd4bad9d55f3c1c860112efc0f5",
+   "symbol": "0x215c8715",
+   "chain": "ethereum",
+   "t": 1798326419,
    "bought": 1798326419,
    "usd": 25,
    "price": 4.904041228828356e-07,
@@ -242,6 +245,9 @@
   {
    "desk": "bitcoin",
    "coin": "BTC",
+   "symbol": "BTC",
+   "chain": null,
+   "t": 1798326424,
    "bought": 1798326424,
    "usd": 1000,
    "price": 49271.97,
