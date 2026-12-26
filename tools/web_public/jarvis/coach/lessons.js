@@ -197,7 +197,7 @@ const L = [
     bot: null, live: 'dix', src: 'nq/hubs/gamma.json', ok: { v: 'no', s: 'Tested with gamma as a filter for LIT and rejected.', ref: 'lit-market-context' },
     q: [{ q: 'What is a dark pool?', a: 'A private place where big funds trade', w: ['An illegal market', 'A chart pattern', 'The overnight session in futures'], x: 'It is legal, and trades are reported after the fact.' },
       { q: 'Can the DIX time a trade in the next hour?', a: 'No, it is a daily number', w: ['Yes, exactly', 'Yes, when it is above 45%', 'Only for shorts'], x: 'One number a day for the whole index.' }] },
-  { id: 'levels', tr: 'market', t: 'Levels that matter', say: ['pdh', 'pdl', 'prior day high and low', 'support and resistance', 'support', 'resistance', 'key levels', 'support resistance'], own: true,
+  { id: 'levels', tr: 'market', t: 'Levels that matter', say: ['pdh', 'pdl', 'prior day high and low', 'support and resistance', 'support', 'resistance', 'key levels', 'support resistance', 'premium and discount', 'premium discount'], own: true,
     d: 'A level is a price many people watch: yesterday\'s high and low, the week\'s, a session\'s.',
     b: ['Watching is not bouncing. How likely price is to reach a level depends mostly on how far away it is and how wild the day is.', 'So a level is a place to pay attention, not a reason on its own.'],
     bot: 'LIT never trades a level by itself. It waits for the sweep, the trap and the shift.', live: 'reject', src: 'nq/hubs/liquidity.json',

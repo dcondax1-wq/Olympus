@@ -1,8 +1,8 @@
 // The Voice page (voice.html): hear and pick one of JARVIS's three voices. The drawing is the voice's own sound: each bar is 1/90 of the
 // clip, its height how loud it is, its brightness how bright (s, t) or dark (m, o) the sound is. All choices go through voice-studio.js.
-import { studio, PEOPLE } from './voice-studio.js?v=1';
+import { studio, PEOPLE } from './voice-studio.js';
 import { createSpeaker, voiceLabel, bestVoice } from './tts.js';
-import { createSounds } from './voice-sounds.js?v=1';
+import { createSounds } from './voice-sounds.js';
 
 const $ = (id) => document.getElementById(id), V = studio(), S = createSpeaker({ studio: V }), snd = createSounds({ studio: V });
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
@@ -67,7 +67,7 @@ function radios(box, list, val, pick) {
 function mark(box, val) { [...box.children].forEach((b) => { const on = b.dataset.v === String(val); b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1; }); }
 const save = (p) => { now = V.set(p); show(); };
 radios($('pick'), Object.keys(PEOPLE).map((id) => [id, '']), now.person, (id) => { const same = id === now.person; if (playing) { V.player.stop(); rest(); } if (!same) save({ person: id }); shapeOf(id).then(paint).catch(() => null); hear(); });
-[...$('pick').children].forEach((b) => { const p = PEOPLE[b.dataset.v]; b.dataset.id = p.id; b.append(el('canvas'), document.createTextNode(p.name), el('small', '', p.id === 'george' ? 'British man' : p.gender === 'm' ? 'American man' : 'American woman')); });
+[...$('pick').children].forEach((b) => { const p = PEOPLE[b.dataset.v]; b.dataset.id = p.id; b.append(el('canvas'), document.createTextNode(p.name), el('small', '', p.id === 'george' ? 'UK man' : p.gender === 'm' ? 'US man' : 'US woman')); });
 radios($('night'), [['auto', 'Auto'], ['on', 'On'], ['off', 'Off']], now.night, (v) => save({ night: v }));
 radios($('speed'), [['0.88', 'Slow'], ['1', 'Normal'], ['1.12', 'Fast']], now.speed, (v) => save({ speed: +v }));
 $('snd').addEventListener('change', () => { save({ sounds: $('snd').checked }); if ($('snd').checked) snd.play('open', true); });
@@ -82,8 +82,8 @@ function status() {
   const f = V.lastFirst(), fast = f && f.ms < 20000 ? ` Last answer: first word after ${(f.ms / 1000).toFixed(1)} s.` : '';
   if (s.state === 'ready') t.append(el('b', '', p.name + ' is on this phone.'), ' He makes every word here, nothing is sent.'.replace('He', p.gender === 'f' ? 'She' : 'He') + (s.rtf > 1.1 ? ' Long answers use the phone\'s voice: this phone makes sound slower than it is spoken.' : '') + fast);
   else if (busy) t.append(s.had ? 'Loading ' + p.name + ' from this phone…' : `Getting the real voice: ${s.pct || 0}%. Keep this page open.`);
-  else if (s.state === 'failed' || s.state === 'unsupported') { t.dataset.bad = '1'; t.append('The real voice could not start here. The phone\'s own voice answers. ' + (navigator.onLine === false ? 'You are offline.' : 'Try again on Wi-Fi.')); }
-  else t.append('That was the real ' + p.name + '. Answers ' + (ph ? `use the phone's closest voice (${ph})` : 'use the phone\'s own voice') + ' until you get the real one: about 117 MB, once, free. Use Wi-Fi.' + fast);
+  else if (s.state === 'failed' || s.state === 'unsupported') { t.dataset.bad = '1'; t.append('The real voice could not start here. The phone\'s own voice answers. ' + (navigator.onLine === false ? 'You are offline.' : /429|50\d/.test(s.error) ? 'The free download site is busy. Try again in an hour.' : 'Try again on Wi-Fi.')); }
+  else t.append('The sample is the real ' + p.name + '. Answers ' + (ph ? `use the phone's closest voice (${ph})` : 'use the phone\'s own voice') + ' until you get the real one: about 117 MB, once, free. Use Wi-Fi.' + fast);
   $('get').textContent = s.state === 'failed' ? 'Try again' : 'Get the real voice';
 }
 $('get').addEventListener('click', () => { V.download(status).then((ok) => { if (ok) snd.play('ready'); status(); }); status(); });
@@ -92,7 +92,7 @@ V.onprogress(status);
 function show() {
   const p = PEOPLE[now.person]; $('who').textContent = p.name; $('line').textContent = p.line;
   mark($('pick'), now.person); mark($('night'), now.night); mark($('speed'), [0.88, 1, 1.12].reduce((a, b) => (Math.abs(b - now.speed) < Math.abs(a - now.speed) ? b : a)));
-  $('nightS').textContent = now.night === 'auto' ? 'Low and breathy, 10 PM to 7 AM' : now.night === 'on' ? 'A whisper, all day' : 'Always the normal voice';
+  $('nightS').textContent = now.night === 'auto' ? 'Soft, 10 PM to 7 AM' : now.night === 'on' ? 'A whisper, all day' : 'Always the normal voice';
   $('snd').checked = now.sounds; $('opn').checked = now.opener; try { $('read').checked = localStorage.getItem('jarvis.speak') !== 'off'; } catch (_) { $('read').checked = true; }
   if (!playing) button(); status(); paint();
 }

@@ -57,6 +57,14 @@ async function one(br, b) {
   await p.goto(b + 'renaissance/personal.html'); await there(p); await p.evaluate(() => { const i = document.createElement('p'); i.innerHTML = '<b style="font-size:30px">$98,765</b> rent'; document.querySelector('main').prepend(i); localStorage.removeItem('jarvis.any.num.v1'); JARVIS_ANY.point(); }); await p.waitForTimeout(600);
   const s5 = await spot(p, '$98,765'); let c5 = null; if (s5) { await p.mouse.click(s5[0], s5[1]); await p.waitForTimeout(400); c5 = await card(p); } const k5 = await p.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
   check('Personal: explained on the phone, not kept, no file looked up', c5 && c5.src === 'Stayed on this phone' && !k5.includes('98,765'), [s5, c5]);
+  /* a page that shows example numbers: said so, and never remembered */
+  await p.goto(b + 'renaissance/data.html'); await there(p); await p.evaluate(() => { const m = document.createElement('main'); m.innerHTML = '<a href="home.html"><span>Demo · example numbers</span><p>Balance</p><b style="font-size:30px">$98,765</b></a>'; document.body.prepend(m); m.style.cssText = 'display:block;position:relative;z-index:9;background:#000;padding:200px 20px'; localStorage.removeItem('jarvis.any.num.v1'); JARVIS_ANY.point(); }); await p.waitForTimeout(500);
+  const s6 = await spot(p, '$98,765'); await p.mouse.click(s6[0], s6[1]); await p.waitForTimeout(500); const c6 = await card(p).catch(() => null), k6 = await p.evaluate(() => localStorage.getItem('jarvis.any.num.v1') || '');
+  check('example numbers: called practice data, not remembered; the link under the number stays shut', c6 && /^Practice data/.test(c6.more) && !k6.includes('98,765') && /data\.html/.test(p.url()), [c6, k6, p.url()]);
+  /* words he marked before he tapped the button become the first question */
+  await p.goto(b + 'renaissance/data.html'); await there(p); await p.evaluate(() => { const d = document.createElement('p'); d.textContent = 'sell-side liquidity'; document.body.append(d); getSelection().selectAllChildren(d); JARVIS_ANY.open(); }); await p.waitForTimeout(1500);
+  const q7 = await p.evaluate(() => { const c = JARVIS_ANY.root.querySelector('.c button:not(.num)'); c.click(); return c.textContent; }); await p.waitForTimeout(1200); const a7 = await p.evaluate(() => JARVIS_ANY.root.querySelector('.a').textContent);
+  check('marked words: the first question is about them, answered from the word list', q7 === 'What does “sell-side liquidity” mean?' && a7.startsWith('Liquidity: Stop orders'), [q7, a7]);
   check('nothing was asked of another site', !cx.outside.some((u) => !/ntfy|github|raw\.|fonts/.test(u)), cx.outside.slice(0, 5)); check('no page errors', !errs.length, errs);
 }
 async function walk(br, b, opt, name) {

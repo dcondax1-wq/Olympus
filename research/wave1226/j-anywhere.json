@@ -87,6 +87,21 @@
    "t": "Tapping a number inside a link opened the link on Home, Activity and Trading; now the page stays put while you tap numbers",
    "k": "fix",
    "p": "jarvis/anywhere-point.js"
+  },
+  {
+   "t": "Example numbers are called out: when the Trading day page or the Agency page shows its demo data, the card and the screen answer say so instead of explaining it as your money",
+   "k": "new",
+   "p": "nq/index.html, agency/index.html"
+  },
+  {
+   "t": "$921 to a payout now also says how far along that is: 32% of the way, $429 made of the $1,350 where a 25K can first ask for $250",
+   "k": "new",
+   "p": "nq/accounts.html, renaissance/trading.html"
+  },
+  {
+   "t": "Checked every number's meaning against its kind: about 300 numbers that only stood near a known word no longer get that word's explanation; they show their own sentence",
+   "k": "fix",
+   "p": "jarvis/anywhere-terms.js"
   }
  ],
  "wire": [

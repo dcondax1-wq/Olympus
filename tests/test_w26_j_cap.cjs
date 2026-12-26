@@ -15,7 +15,7 @@ const DAY = [
   ['how are my accounts', /\$[\d,]+[\s\S]*room/i, DODGE],
   ['how far is atlas from getting paid', /\$[\d,]+/, NOFUND],
   ['when can I withdraw money from atlas', /\$[\d,]+/, NOFUND],
-  ['why is trading off', /paused/i, DODGE],
+  ['why is trading off', /(paused|off) until|paused/i, DODGE],
   ['what did I make this week', /\$[\d,.]+/, DODGE],
   ['add call the dentist tomorrow at 10', /yes or no|added|done/i, DODGE, null, 'yes'],
   ['what is on my list', /dentist/i, /empty/i, 'want'],
@@ -62,7 +62,7 @@ async function phone(b, base) {
 async function desk(b, base) {
   const p = await page(b, base, 'renaissance/super.html?nointro=1', false); const g = await p.$('#gate'); if (g && await g.isVisible()) await g.click(); await p.waitForTimeout(1200);
   const all = async (q) => { await p.fill('#q', q); await p.press('#q', 'Enter'); await p.waitForFunction((q2) => { const a = document.getElementById('a0'), l = document.getElementById('live'), h = document.getElementById('q0'); return h && h.textContent.toLowerCase().includes(q2.toLowerCase()) && ((l && l.textContent.length > 3) || (a && a.textContent.length > 3)); }, q); await p.waitForTimeout(1500); return p.evaluate(() => document.getElementById('live').textContent + '\n' + document.getElementById('a0').textContent); };
-  for (const [q, good, never] of [['how are my accounts', /\$[\d,]+/, DODGE], ['how far is atlas from getting paid', /\$[\d,]+/, NOFUND], ['why is trading off', /paused/i, DODGE], ['compare my accounts', /room/i, DODGE]]) {
+  for (const [q, good, never] of [['how are my accounts', /\$[\d,]+/, DODGE], ['how far is atlas from getting paid', /\$[\d,]+/, NOFUND], ['why is trading off', /(paused|off) until|paused/i, DODGE], ['compare my accounts', /room/i, DODGE]]) {
     const a = await all(q); if (SHOW) console.log(`\ncomputer: ${q}\n   ${a.replace(/\n+/g, ' | ').slice(0, 300)}`); ok('computer: ' + q, good.test(a) && !never.test(a) && !ORDERS.test(a) && !HIDDEN.test(a), a); }
   ok('computer: no errors', !p.errs.length, p.errs.join(' ; ')); ok('computer: nothing wider than the screen', await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'wide'); await p.context().close();
 }

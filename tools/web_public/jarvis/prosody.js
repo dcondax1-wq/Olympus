@@ -137,8 +137,8 @@ export function expandNumbers(input) {
 const CONTR = [
   [/\bcannot\b/gi, "can't"], [/\bcan not\b/gi, "can't"], [/\bwill not\b/gi, "won't"], [/\bshall not\b/gi, "shan't"],
   [/\b(do|does|did|is|are|was|were|has|have|had|should|would|could|must|need|ought) not\b/gi, (m0, v) => v + "n't"],
-  [/\bI am\b/g, "I'm"], [/\bI will\b/g, "I'll"], [/\bI have\b/g, "I've"], [/\bI would\b/g, "I'd"],
-  [/\b(you|we|they) are\b/gi, (m0, p) => p + "'re"], [/\b(you|we|they) will\b/gi, (m0, p) => p + "'ll"], [/\b(you|we|they) have\b/gi, (m0, p) => p + "'ve"],
+  [/\bI am\b/g, "I'm"], [/\bI will\b/g, "I'll"], [/\bI have\b(?=\s+(?:just |already |now |also |still |never |only |not )?(?:been|got|had|made|done|seen|gone|come|taken|given|found|lost|won|kept|left|put|set|sent|said|told|read|hit|cut|run|written|spent|paid|built|begun|become|known|shown|chosen|[a-z]{2,}ed)\b)/g, "I've"], [/\bI would\b/g, "I'd"],
+  [/\b(you|we|they) are\b/gi, (m0, p) => p + "'re"], [/\b(you|we|they) will\b/gi, (m0, p) => p + "'ll"], [/\b(you|we|they) have\b(?=\s+(?:just |already |now |also |still |never |only |not )?(?:been|got|had|made|done|seen|gone|come|taken|given|found|lost|won|kept|left|put|set|sent|said|told|read|hit|cut|run|written|spent|paid|built|begun|become|known|shown|chosen|[a-z]{2,}ed)\b)/gi, (m0, p) => p + "'ve"],
   [/\b(he|she|it|that|there|here|what|who|where) is\b/gi, (m0, p) => p + "'s"], [/\blet us\b/gi, "let's"], [/\bit will\b/gi, "it'll"],
 ];
 const PLAIN = [

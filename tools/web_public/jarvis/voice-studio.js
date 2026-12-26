@@ -12,6 +12,7 @@
 //   const V = studio();                      one per page
 //   V.get() -> { person, night, speed, sounds, opener }      V.set({ ... })      V.quiet() -> '' | 'soft' | 'whisper'
 //   V.cloud(ctx) · V.prosody · V.player · V.phoneCfg(voices)    what tts.js takes       V.clip(role | text, person?) -> Promise<Blob | null>
+//   V.premake(text) -> Promise<bool>        a known text (the briefing) made ahead, so it starts at once in the real voice
 //   V.ready() · V.download(cb) · V.state()   the real voice     V.first(ms) / V.lastFirst()   how fast the last first word was
 // Events on window: 'jarvis:voice' { person, night, speed, ... } after a change. Nothing leaves the phone.
 // iPhone Safari 16: plain ES2020, no regex lookbehind, no nullish or optional chaining.
@@ -127,12 +128,26 @@ export function createStudio(opts) {
   const had = () => nv.downloadedBefore();
   function warm() { if (real()) { packs(get().person); if (had() && nv.state() === 'idle') safe(() => nv.start()); } }
   function download(cb) { if (cb) progressTo.add(cb); setVoiceMode(store, 'ai'); packs(get().person); return nv.start(true).finally(() => progressTo.delete(cb)); }
-  const OPENER_MS = 900, PENDING_MS = 3500;
+  // sound already made this visit, by voice, speed and words: "say that again" and a briefing made ahead start at once, even on a slow phone
+  const kept = new Map(), keyOf = (t) => get().person + '|' + get().speed + '|' + t;
+  const keep = (k, b) => { kept.set(k, b); while (kept.size > 48) kept.delete(kept.keys().next().value); return b; };
+  let ahead = 0;
+  /** make a known text ahead of time, piece by piece while the page is quiet (the morning briefing). -> Promise<bool>: all of it is ready */
+  async function premake(text) {
+    const my = ++ahead; if (!real() || !had()) return false; if (!nv.ready() && !(await nv.start())) return false;
+    const say = api.prosody.prepare(text);
+    for (const p of nv.split(say)) { const k = keyOf(p.text); if (kept.has(k)) continue; if (my !== ahead) return false; try { keep(k, await nv.synth(p.text, {})); } catch (_) { return false; } }
+    return true;
+  }
+  const PENDING_MS = 3500;
   /** what tts.js asks before each answer: the real voice when it can speak now (or in a moment), else null = the phone's own */
   function cloud(ctx) {
     if (!real()) return null;
     const text = ctx && ctx.text ? String(ctx.text) : '', ready = nv.ready(), P = packed[get().person], pack = P && P.now;
     const whole = pack && text ? find(pack, text) : null;
+    const pieces = text ? nv.split(text) : [];
+    if (!whole && pieces.length && pieces.every((p) => kept.has(keyOf(p.text)))) return { id: 'kokoro', key: 'x', voice: person().kokoro, label: 'AI voice', maxChars: 220, timeoutMs: 9000, queueAll: true, split: () => pieces, synth: (t) => shape(kept.get(keyOf(t))) };
+    ahead++;                                             // a new answer goes first: making ahead stops
     let d = ready ? nv.descriptor(ctx) : null;
     const wait = !ready && had() ? nv.waitMs() : 0;
     if (!d && !ready && had()) { if (nv.state() === 'idle') safe(() => nv.start()); if (wait <= PENDING_MS && nv.fits((ctx && ctx.len) || 0, '')) d = { id: 'kokoro', key: 'x', voice: person().kokoro, label: 'AI voice', maxChars: 220, timeoutMs: 9000, queueAll: true, split: nv.split, timeoutFor: (i, t) => nv.timeoutFor(i, t) + (i === 0 ? wait : 0), synth: async (t, so) => { if (!nv.ready() && !(await nv.start())) throw new Error('The AI voice is not ready yet.'); return nv.synth(t, so); } }; }
@@ -142,7 +157,7 @@ export function createStudio(opts) {
     const lead = pack && get().opener && slow && wantsOpener(text) ? find(pack, 'open') : null;
     const made = d.synth;
     return Object.assign({}, d, { lead: lead ? { text: lead.text, pause: 60 } : null, leadMs: lead ? lead.dur : 0,
-      synth: async (t, so) => (lead && t === lead.text ? shape(lead) : shape(await (find(pack || { clips: [] }, t) || made(t, so)))) });
+      synth: async (t, so) => (lead && t === lead.text ? shape(lead) : shape(await (find(pack || { clips: [] }, t) || kept.get(keyOf(t)) || made(t, so).then((b) => keep(keyOf(t), b))))) });
   }
   /** the phone's own voice: whose, how fast, how loud */
   function phoneCfg(list, score) {
@@ -157,8 +172,9 @@ export function createStudio(opts) {
   // the iPhone plays a clip made later only through an element he has tapped awake: every tap offers it
   if (win.addEventListener && !o.neural) for (const g of ['touchend', 'pointerup', 'click', 'keydown']) safe(() => win.addEventListener(g, () => { if (real()) player.unlock(); }, { capture: true, passive: true }));
   warm();
-  return { get, set, quiet, person, clip, shape, cloud, phoneCfg, prosody: createSpeechText(), player, ready: () => nv.ready(), had, real, download, warm, nv, first, lastFirst,
-    state: () => ({ state: nv.state(), pct: nv.progress().pct, error: nv.error(), had: had(), real: real(), rtf: nv.rtf(), quiet: quiet(), openerMs: OPENER_MS }), onprogress: (f) => { progressTo.add(f); return () => progressTo.delete(f); } };
+  const api = { get, set, quiet, premake, person, clip, shape, cloud, phoneCfg, prosody: createSpeechText(), player, ready: () => nv.ready(), had, real, download, warm, nv, first, lastFirst,
+    state: () => ({ state: nv.state(), pct: nv.progress().pct, error: nv.error(), had: had(), real: real(), rtf: nv.rtf(), quiet: quiet(), kept: kept.size }), onprogress: (f) => { progressTo.add(f); return () => progressTo.delete(f); } };
+  return api;
 }
 let one = null;
 export function studio(opts) { if (!one) one = createStudio(opts); return one; }

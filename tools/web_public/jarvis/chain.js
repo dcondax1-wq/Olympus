@@ -39,7 +39,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=19', biz: './biz.js?v=b22', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
   plancore: '../renaissance/plancore.js', connect: './connect.js?v=10', fixit: './fixit.js?v=11', now: './now.js?v=6', agent: './agent.js?v=4',
-  book: './book.js?v=4', meaning: './meaning.js?v=2', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=2',
+  book: './book.js?v=4', meaning: './meaning.js?v=2', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
   talk: './talk.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
@@ -361,10 +361,12 @@ export function createJarvis(opts) {
   // his notes' own words as they are (splitSource would cut a last line that starts with "From")
   const vaultSay = (r) => ({ ...norm(r, 'vault'), text: str(safe(r.text), 2400), private: true });
   async function vaultAsk(t) {
-    if (!/\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) && !(lastR && lastR.src === 'vault')) return null; await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    const named = /\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) || !!(lastR && lastR.src === 'vault'); await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    // "who is Mike", "what did I promise": what he told JARVIS himself comes first, but only when there is something kept about it (recall.match knows)
+    if (!named) { if (/^\W*(?:what|who) do (?:i|we) owe\W*$/i.test(t)) return null; let mine = false; try { mine = !!(V.recall && V.recall.match(t)); } catch (_) { /* the other parts answer */ } if (!mine) return null; let r = null; try { r = await within(V.recall.answer(t), 3000); } catch (_) { r = null; } if (r && r.pending) { try { const a = packs.find((p) => p.id === 'act'); if (a && a.cancel) a.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing else waited: one yes = one thing */ } } return r && r.text && (r.intent !== 'm_none' || /\bpromise/i.test(t)) ? vaultSay(r) : null; }
     await within(packsP, 4000); const act = packs.find((p) => p.id === 'act'); let other = PRIVATE_C.test(cidOf(t) || ''); try { other = other || !!(act && typeof act.match === 'function' && act.match(t)); } catch (_) { /* the vault's */ }
     const x = { last: lastR ? lastR.text : '', lastQ, other, after: !!lastR && lastR.src === 'vault' && /^v_note/.test(lastR.intent) }, m = V.wants(t, x); if (!m) return null;
-    const r = await within(V.answer(t, x), 20e3); if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
+    const r = await within(V.answer(t, x), 20e3); if (r && r.pending) { try { if (act && act.cancel) act.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing waited */ } } if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
     if (m.named || !/^v_(off|none|notes)$/.test(r.intent) || (r.intent === 'v_notes' && !r.weak)) return vaultSay(r); if (other && r.intent !== 'v_off') return null;      // his Personal notes on this phone may know it better
     const ws = (str(m.q, 200).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !/^(about|that|this|have|with|from|what|when|where|note|notes)$/.test(w)).map((w) => w.replace(/s$/, '')), M = ws.length ? await within(meanP, 3000) : null, own = ((M && await within(M.find(m.q, { n: 20 }), 3000)) || []).filter((h) => h.line.private && /^Your note\b/i.test(h.line.say) && ws.every((w) => h.line.say.toLowerCase().includes(w))).slice(0, 2);
     return own.length ? lineOf(own, t, '') : vaultSay(r);
@@ -455,7 +457,7 @@ export function createJarvis(opts) {
   async function dress(r, text) {
     const V = extra && extra.visuals; if (!V || !r) return r;
     const call = (n) => (typeof V[n] === 'function' ? within(Promise.resolve().then(() => V[n](text, r)), 800) : null);
-    try { if (!r.visual) { const v = okVisual(await call('visualFor')); if (v) r.visual = v; } if (r.intent === 'no_answer' && r.visual && V.answerOf) { const a = V.answerOf(r.visual); if (a) Object.assign(r, a, { intent: 'shown', private: !!r.visual.private }); } if (!r.follow.length) r.follow = follows(await call('followUps')); } catch (_) { /* the words are enough */ }
+    try { if (!r.visual) { const v = okVisual(await call('visualFor')); if (v) r.visual = v; } if ((r.intent === 'no_answer' || (r.intent === 'r_open' && /^\W*(please |can you |jarvis,? )*show me\b/i.test(text))) && r.visual && V.answerOf) { const a = V.answerOf(r.visual); if (a) Object.assign(r, a, { intent: 'shown', private: !!r.visual.private }); } if (!r.follow.length) r.follow = follows(await call('followUps')); } catch (_) { /* the words are enough */ }
     return r;
   }
 
@@ -516,16 +518,16 @@ export function createJarvis(opts) {
     return r;
   }
   // what he means (talk.js): asked before the rules, after a refusal and a sum. A change waiting for his "yes" goes first, and so does a newer pack that owns the question
-  const REAL = /^(edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
+  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
   const OLD_PACKS = /^(site|reach|act|eyes|visuals|world|tools)$/;
   const lineIn = async (q, rx) => { const r = await within(order(q, {}), 9000), m = r && rx.exec(r.text); return m ? m[0] : ''; };
   async function talkTo(t, opt) {
-    await within(ready, 6000); if (!Talk) return null; const m = Talk.match(t, lastR ? lastR.intent : ''); if (!m) return null; await within(packsP, 4000);
+    await within(ready, 6000); if (!Talk) return null; const m = Talk.match(t, lastR ? lastR.intent : '', lastR ? lastR.text : '', lastQ); if (!m) return null; await within(packsP, 4000);
     if ((agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending))) return null;
     try { if (!REAL.test(m.id || '') && packs.some((p) => !OLD_PACKS.test(p.id) && (m.id !== 'simple' || p.id === 'coach') && typeof p.match === 'function' && p.match(t))) return null; } catch (_) { /* ours */ }
-    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|litbad|meme)$/.test(m.id || '') && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
+    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|minepart|backagain|litbad|meme)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
     if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); if (r && r.text && !NOANS(r)) return { ...r, asked: m.to }; const e = Talk.emptyOf(m.to); return e ? norm(e, 'talk') : null; }
-    const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
+    const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { q: lastQ, text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
     return r && r.text ? norm(r, 'talk') : null;
   }
   // the order of the modules, then one more try: with a key on, "closest matches" or "I cannot reach that" goes to the AI, which can look for itself
@@ -547,7 +549,10 @@ export function createJarvis(opts) {
     held = '';
     // with a key on, a question about his money looks private to the AI's guard ("total damage on the 17th"): the sums on this phone answer it from the site's own files, nothing leaves
     if (open && state !== 'offline' && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '')) { const s2 = await sureOne(t, { text: '', intent: '', src: 'search' }); if (s2) return s2; }
-    const r1 = await order(text0, opt), mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
+    // a first name he never told JARVIS about: said plainly, never his eval costs and never "no signal"
+    const who1 = /^\W*(?:who(?:'s| is)|do you know) ([A-Z][a-z]{2,14})\W*$/.exec(t);
+    const r1 = await order(text0, opt); if (who1 && (/^k_money|^m_line$/.test(r1.intent) || (NOANS(r1) || /tool_error|no_answer/.test(r1.intent)) && !agentOn())) return norm({ text: `You have not told me about ${who1[1]} yet. Say "remember ${who1[1]} is ..." and I keep it on this phone.`, intent: 'm_none' }, 'talk');
+    const mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
     // his own things (bills, shifts, mail, dates) that are not saved on this phone: say so, never a pile of search hits
     if (Talk && !pics && (NOANS(r) || (r.intent === 'plan' && /cannot see your Planner/.test(r.text)))) { const e = Talk.emptyOf(t); if (e) { near = null; return norm(e, 'talk'); } }
     // private words no part of this phone understood: kept here, his word first

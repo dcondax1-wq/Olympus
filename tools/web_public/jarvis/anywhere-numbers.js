@@ -9,7 +9,7 @@
 // Pure parts (parse, tidy) run in node. Test: tests/test_w26_j-anywhere.mjs, tests/jarvis_anywhere_point.cjs
 const NUM = /(?:[+\-−–](?=\$?\d))?\$?\d[\d,]*(?:\.\d+)?(?::\d\d(?!\d))?(?:\s?(?:%|[kKMB]\b(?!\w)|R\b|x\b|×|bp\b|pts?\b|points?\b|pt\b|AM\b|PM\b|ET\b|min\b|h\b|d\b))*/g;
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?', MONTH = new RegExp('\\b' + MON + ' $', 'i');
-const DATE = new RegExp('(?:\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?\\b' + MON + ' \\d{1,2}(?:,? 20\\d\\d)?(?![\\d:])|\\b20\\d\\d-\\d\\d(?:-\\d\\d)?(?!\\d)|\\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? )?\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b|\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d\\d?[-/]\\d\\d?(?![\\d:])', 'gi');
+const DATE = new RegExp('(?:\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?\\b' + MON + ' \\d{1,2}(?:,? 20\\d\\d)?(?!\\d|:\\d)|\\b20\\d\\d-\\d\\d(?:-\\d\\d)?(?!\\d)|\\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? )?\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b|\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d\\d?[-/]\\d\\d?(?![\\d:])', 'gi');
 const SIZE = /^(?:25|50|100|150)K$/;                                    // 25K, 50K: the size in an account's name
 export const one = (v, n) => { const s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u200b-\u200f\u00a0]/g, ' ').replace(/\s+/g, ' ').trim(); return n && s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 
@@ -85,7 +85,8 @@ export function name(node, raw, at0) {
     let i = at0 || 0; if (node.nodeType === 3) { const r = doc.createRange(); r.setStart(B, 0); try { r.setEnd(node, Math.min(at0 || 0, node.data.length)); i = r.toString().length; } catch (_) { /* the start */ } }
     out.line = sentence(full, i); const s = out.line;
     /* the nearest words: those before it, else those after it */
-    const cut = s.indexOf(raw), near = cut < 0 ? s : (tidy(s.slice(0, cut).split(' · ').pop().split(/[.;:,(]\s|\s[–-]\s/).filter(letters).pop() || '', 60) || tidy(s.slice(cut + raw.length).split(/[.;,)]\s| · /)[0] || '', 60));
+    const flat = one(full), want = one(full.slice(0, i) + '|').length - 1 - flat.indexOf(s.slice(0, 40)); let cut = -1; for (let k = s.indexOf(raw); k >= 0; k = s.indexOf(raw, k + 1)) if (cut < 0 || Math.abs(k - want) < Math.abs(cut - want)) cut = k;
+    out.at = cut; const near = cut < 0 ? s : (tidy(s.slice(0, cut).split(' · ').pop().split(/[.;:,]\s|\(|\s[–-]\s/).filter(letters).pop() || '', 60) || tidy(s.slice(cut + raw.length).split(/[.;,)]\s| · /)[0] || '', 60));
     out.label = one(near || s, 60); out.prose = true; return;
   }
   /* a tile: the caption beside, above or under it. The smallest box round it that has words; of its captions the nearest one */
@@ -120,7 +121,7 @@ function ordinal(node, p) {
 }
 function make(node, p) {
   const nm = name(node, p.raw, p.i);
-  return { value: p.raw, n: p.n, unit: p.unit, kind: p.kind, label: nm.label, head: nm.head, line: nm.line, prose: !!nm.prose, ord: p.kind === 'count' && p.n > 0 && p.n < 40 && ordinal(node, p), full: full(nm), node, i: p.i, el: node.parentElement,
+  return { value: p.raw, n: p.n, unit: p.unit, kind: p.kind, label: nm.label, head: nm.head, line: nm.line, prose: !!nm.prose, at: nm.at, ord: p.kind === 'count' && p.n > 0 && p.n < 40 && ordinal(node, p), full: full(nm), node, i: p.i, el: node.parentElement,
     rect: () => rectOf(node, p.i, p.raw.length) };
 }
 /* a number split over several tags ("$" "401") is read as one piece: the text of its small line */
@@ -163,4 +164,9 @@ export function screen(doc, max) {
   const size = (x) => parseFloat(W.getComputedStyle(x.el).fontSize), seen = new Set();
   const shows = list.map((x) => ({ label: x.full, value: x.value, s: size(x) })).sort((a, b) => b.s - a.s).filter((x) => { const k = x.label + '|' + x.value; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max || 8).map(({ label, value }) => ({ label, value }));
   return { heads: heads.slice(0, 6), shows };
+}
+/** is this number made up for practice? A "Sample city" mark counts for the whole page, a bare "Sample" only for the card it stands in */
+export function sample(el) {
+  const doc = el.ownerDocument, W = doc.defaultView, card = el.closest('section,article,[class*=card]');
+  return [...doc.querySelectorAll('span,b,i,em,small,p,div,button')].some((n) => { if (n.children.length > 1 || n.textContent.length > 36) return false; const m = /^(sample|demo|practice|example)(?:\b.{0,14}\b(city|data|numbers|mode))?\.?$/i.exec(one(n.textContent)); return !!m && (!!m[2] || !!card && card.contains(n)) && n.getClientRects().length > 0 && shown(n, W); });
 }

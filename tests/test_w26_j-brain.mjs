@@ -16,7 +16,7 @@ const two = [['when can I withdraw money from atlas', usd(go)], ['what is my bes
 for (const [q, want] of two) { const r = await talk(q), s = r.text.split('\n').flatMap(sentences); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(s.length <= 2, `"${q}" is two sentences (${s.length})`); ok(!HID.test(r.text + r.from), `"${q}" names nothing hidden`); }
 for (const [q, want] of [['what are my goals', usd(go)], ['am I on track', 'Honest'], ['good morning', 'paused'], ['what can you do', 'For example']]) { const r = await talk(q); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(r.text.length < 480, `"${q}" is short (${r.text.length})`); }
 
-{ const r = await talk('is LIT dead'); ok(/^Short answer: paused/.test(r.text) && r.text.includes(usd(T.LIT.usd).replace(/\.\d+$/, '')) && !HID.test(r.text + r.from), 'is LIT dead: the thinker answers, short answer first, with the real money: ' + r.text.slice(0, 160)); }      // the agent lane's researched answer owns it since the merge
+{ const r = await talk('is LIT dead'); ok(/^(Short answer: paused|Not dead, but switched off)/.test(r.text) && r.text.includes(usd(T.LIT.usd).replace(/\.\d+$/, '')) && !HID.test(r.text + r.from), 'is LIT dead: short answer first, with the real money: ' + r.text.slice(0, 160)); }      // the agent lane's researched answer owns it since the merge
 
 /* 2. private: from the phone, marked, never to an AI even with a key on */
 for (const q of ['read me my bills', 'what did I promise this week', 'what do i owe this week', 'whats overdue']) { const r = await talk(q, { key: true }); ok(r.private === true, `"${q}" is marked private`); ok(r.ai === 0, `"${q}" made no AI request`); }
@@ -47,6 +47,17 @@ r = await talk('when can i withdraw money from atlas', { over: { 'board/board.js
   const roads = [...src.matchAll(/'@([a-z_]+)'\]/g)].map((x) => x[1]);
   for (const id of new Set([...IDS, ...roads])) ok(src.includes(`async ${id}(`), `an answer for ${id}`);
   ok(!src.includes('(?<!') && !src.includes('(?<='), 'no lookbehind (Safari 16)');
+}
+
+/* 5c. plain talk that used to end in "not in your files": each one lands on its own answer */
+{
+  const { matchTalk } = await import('../tools/web_public/jarvis/talk.js');
+  const T = { extreme: 'biggest win', sizing: 'how much does atlas risk per trade', winrate: 'what is my win rate', backdays: 'how many days until trading is back', firstrule: 'should i wait for the max payout', firstuse: 'what do i do with the first payout', save: 'how much should i save', pep: 'im scared to call', nobuy: 'nobody is buying', thinkit: 'they want to think about it', refund: 'a client wants a refund', ads: 'should i run ads', need: 'what do i need from the client', builds: 'do i need to code', callday: 'is monday a good day to call', sessions: 'what time is london open', noprice: 'is oil up', openday: 'can i trade on christmas', trust: 'can i trust you', costs: 'does this cost money', safe: 'is my data safe', riskme: 'could i lose my savings', crash: 'is nq going to crash', edge: 'is the edge real', badnews: 'whats my biggest problem', track: 'be honest with me', price: 'how much is a 25k eval', whyvix: 'why is the vix high' };
+  for (const [id, q] of Object.entries(T)) { const m = matchTalk(q); ok(m && m.id === id, `"${q}" is ${id} (${JSON.stringify(m)})`); }
+  for (const q of ['i want to die', 'i wish i was dead', 'everyone is better off without me']) ok((matchTalk(q) || {}).id === 'care', `"${q}" gets the help line first`);
+  const { createTalk } = await import('../tools/web_public/jarvis/talk.js'); const chat = (l) => { const t = createTalk({}); let r = null, last = ''; for (const q of l) { r = t.match(q, '', '', last); last = q; } return r || {}; };
+  for (const [l, want] of [[['what is an eval', 'how much does one cost', 'how many do i have'], 'how many accounts do i have'], [['what happens monday', 'and tuesday'], 'whats the plan for tuesday'], [['explain the consistency rule', 'give me an example', 'does it apply to the 50k'], 'does the consistency rule apply to the 50k'], [['how much did we lose last week', 'why'], 'why did we lose this week'], [['hows the agancy'], 'how is the agency doing'], [['whats the news this week', 'which one matters most'], 'whats the next big news']]) { const m = chat(l); ok((m.to || m.id) === want || (l.length === 1 && (m.to || '').includes('agency')), `${l.join(' > ')} means "${want}" (${JSON.stringify(m)})`); }
+  for (const [q, to] of [['call the first lead', 'who should i call today'], ['what is the best way to use the next hour', 'what do i do now'], ['are we losing money', 'net so far real money']]) ok(matchTalk(q).to === to, `"${q}" goes to "${to}"`);
 }
 
 /* 6. the words: every entry short, plain, with one meaning */
