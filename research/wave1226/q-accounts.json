@@ -252,6 +252,21 @@
    "t": "'Twin' is 'backtest' everywhere on the week page.",
    "k": "fix",
    "p": "nq/week.html"
+  },
+  {
+   "t": "The simulated chances in the MFFU center say trading is paused until Jan 5, so their clock is stopped; a missing best / worst day says so instead of '- / -'.",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "'Real money' on the edge page called evaluation trades money. It says real MFFU accounts (evaluations and sim funded) and that some fills are missing from the list.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "'2 accounts need a trade by Mon Dec 28' read like an order to him. It adds that the keep-alive places it (1 MNQ) once the PC and the bot are on.",
+   "k": "fix",
+   "p": "nq/accounts.html"
   }
  ],
  "wire": [],

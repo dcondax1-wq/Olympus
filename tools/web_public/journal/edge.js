@@ -87,7 +87,7 @@ function renderSummary(rows) {
   if (!s.n) { $('sumLine').textContent = `No ${name()} trades in this set yet.`; return; }
   if (S.set === 'real') {
     const re = C.stats(rows.filter((x) => x.src === 'live')), pa = C.stats(rows.filter((x) => x.src === 'paper'));
-    $('sumLine').textContent = `Real money: ${re.n} trade${re.n === 1 ? '' : 's'}, ${C.both(re.net, re.netR)}. Paper twin: ${pa.n} trade${pa.n === 1 ? '' : 's'}, ${C.both(pa.net, pa.netR)} (paper runs its own size and is not money). Too few trades to judge the edge; the backtest sets show it.`;
+    $('sumLine').textContent = `Real MFFU accounts (evaluations and sim funded): ${re.n} trade${re.n === 1 ? '' : 's'}, ${C.both(re.net, re.netR)}. Paper twin: ${pa.n} trade${pa.n === 1 ? '' : 's'}, ${C.both(pa.net, pa.netR)} (paper runs its own size and is not money).${re.n ? ' Some fills never reached the trade list, so the account balance is the truth.' : ''} Too few trades to judge the edge; the backtest sets show it.`;
     return;
   }
   $('sumLine').textContent = `In the backtest ${name()} made ${C.both(s.exp, s.expR)} a trade at ${s.perWeek} trades a week${mo != null ? `: about ${C.moneyS(mo)} a month at ${C.money(s.risk || 0)} a trade` : ''}. Expectancy = the average result of one trade; SQN above 2 is a good system, above 3 an excellent one.`;

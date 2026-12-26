@@ -246,7 +246,7 @@
       ['Daily loss limit', a.dll ? H.usd(a.dll.v) + (a.dll.used != null ? ' · used ' + H.usd(a.dll.used) + ' today' : '') : 'none'],
       ['Today', a.today == null ? 'not in the last PC report' : H.usd(a.today, true) + ' (' + a.todaySrc + ')', H.tone(a.today)],
       ['Trading days', !a.statsKnown ? 'not in the last PC report' : a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
-      ['Best / worst day', (a.stats.bd ? H.usd(a.stats.bd.v, true) + ' ' + H.dayText(a.stats.bd.day) : '-') + ' / ' + (a.stats.wd ? H.usd(a.stats.wd.v, true) + ' ' + H.dayText(a.stats.wd.day) : '-')],
+      ['Best / worst day', !a.stats.bd && !a.stats.wd ? 'not in the last PC report' : (a.stats.bd ? H.usd(a.stats.bd.v, true) + ' ' + H.dayText(a.stats.bd.day) : '-') + ' / ' + (a.stats.wd ? H.usd(a.stats.wd.v, true) + ' ' + H.dayText(a.stats.wd.day) : '-')],
     ]);
     if (roomFrac != null) { prog(s1, roomFrac, 'Cushion ' + Math.round(roomFrac * 100) + '% of the drawdown limit', 'room'); s1.appendChild(el('p', 'note', 'Cushion bar: ' + Math.round(roomFrac * 100) + '% of the ' + H.usd(R.mll) + ' drawdown limit left (red = near the floor).')); }
     s1.appendChild(el('p', 'src', (a.roomSrc === 'pc' ? 'Floor and cushion from the bot\'s own card' : a.roomSrc === 'last' ? 'Floor and cushion from the last PC report' : a.roomSrc === 'closes' ? '"About": read from the PC\'s last ' + a.stats.eq.length + ' end-of-day closes; an older higher close would lift the floor, so MFFU\'s cushion can be smaller' : '') + ' · ' + ctx.feed.text));
@@ -268,6 +268,7 @@
       const sb = el('div', 'stackbar'); sb.setAttribute('role', 'img'); sb.setAttribute('aria-label', 'ESTIMATE: ' + H.pct(M.pass) + ' reach the line, ' + H.pct(M.fail) + ' hit the floor first, ' + H.pct(M.open) + ' still going after ' + M.days + ' trading days');
       for (const [c, f] of [['p', M.pass], ['f', M.fail], ['o', M.open]]) { const i = el('i', c); i.style.width = (f * 100).toFixed(1) + '%'; sb.appendChild(i); }
       s3.appendChild(sb);
+      if (H.etDate(Date.now() / 1000) < '2027-01-05') s3.appendChild(el('p', 'note', 'Trading is paused until Jan 5: these chances count trading days, so the clock is stopped.'));
       const lg = el('div', 'legend');
       for (const [c, txt] of [['p', 'reach ' + (a.stage === 'funded' ? 'the payout line' : 'the target') + ' ' + H.pct(M.pass)], ['f', 'hit the floor first ' + H.pct(M.fail)], ['o', 'still going ' + H.pct(M.open)]]) {
         const sp = el('span'); sp.appendChild(el('i', c)); sp.appendChild(document.createTextNode(txt)); lg.appendChild(sp);   // the dot's colour = hq.css .legend i.p/.f/.o (light / dark)
@@ -298,7 +299,7 @@
     if (v.history.length) timeline(s6, v.history); else s6.appendChild(el('p', 'empty2', 'No dates published for this account yet.'));
     const d = el('details', 'more'); d.appendChild(el('summary', '', 'Rule history (all MFFU accounts)')); timeline(d, H.RULE_HISTORY.slice().reverse()); s6.appendChild(d);
 
-    const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED));
+    const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED) + ', all still matched ' + H.dayText(H.RULE_HISTORY.reduce((d, x) => (x.day > d ? x.day : d), H.RULES_CHECKED)));
     U.kv(s7, rulesRows(a));
     s7.appendChild(el('p', 'note', 'From MFFU\'s help center. Anything not listed there: check MFFU.'));
 
