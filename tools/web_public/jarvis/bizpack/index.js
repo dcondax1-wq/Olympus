@@ -112,7 +112,7 @@ export function createBizPack(opts) {
   }
   function opener(q) {
     const l = fresh(), x = l && l.list[l.i], T = TRADES[tradeIn(q) || (x && x.trade)] || {}, m = me(storage), t = `Hi, this is ${m.name}, I build websites here in the area. It is a sales call, can I have 30 seconds?`;
-    return R('opener', `Say: "${t}"\nThen why you called, then one question: "${T.ask || 'How do most new customers find you right now?'}"\nThen stop talking.`, { say: `Say who you are, that it is a sales call, and ask for 30 seconds. Then ask: ${T.ask || 'How do most new customers find you right now?'}`, from: 'The agency call script', private: true, copy: t, links: [ROOM], follow: ['Practice a sales call', 'What if they say they are busy?'] });
+    return R('opener', `Say: "${t}"\nThen why you called, then one question: "${T.ask || 'How do most new customers find you right now?'}"\nThen stop talking.`, { say: `Say who you are, that it is a sales call, and ask for 30 seconds. Then ask: ${T.ask || 'How do most new customers find you right now?'}`, from: 'The agency call script', private: true, copy: t, links: [{ href: SITE + 'agency/call.html', label: 'The full script' }, ROOM], follow: ['Practice a sales call', 'What if they say they are busy?'] });
   }
   async function discount() { const B = await theBook(); return R('discount', `Do not lower the price; change how they pay.${B.noUp ? ` Offer ${usd(B.noUp.monthly)} a month for ${B.noUp.months} months, nothing upfront.` : ''} Or take something out, so the price drops for a reason.`, { from: B.ok ? `Your price book, ${B.as_of}` : '', links: [OFFERS], follow: ['What if they say it is too expensive?'] }); }
 
