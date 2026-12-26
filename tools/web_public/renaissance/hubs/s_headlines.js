@@ -15,10 +15,11 @@ const clock = (t) => { const h = +t.slice(0, 2), m = t.slice(3); return (h % 12 
 const etNow = () => { const o = {}; for (const p of new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date())) o[p.type] = p.value; return o.year + '-' + o.month + '-' + o.day + 'T' + o.hour + ':' + o.minute; };
 const times = (x) => (x >= 10 ? Math.round(x) : x.toFixed(1)) + 'x';
 const loudWord = (x) => (x >= 4 ? 'very loud' : x >= 2 ? 'loud' : x >= 1.35 ? 'a little loud' : 'quiet');
+const pts = (k) => k.now || Math.round(k.pts);          // at today's pace (its usual loudness x the last 60 quiet days); no fixed hour = the five-year middle
 let pickKind = () => {};
 
 const hub = {
-  id: 'headlines', still: 7, clear: 0x010304,
+  id: 'headlines', still: 7, clear: 0x000101,
   bloom: { strength: 0.28, radius: 0.6, threshold: 0.75 },
   orbit: { yaw: 0.0, pitch: 0.7, dist: 15, minPitch: 0.12, maxPitch: 1.35, drift: 0.07 },
   oneK: 'Next',
@@ -33,7 +34,7 @@ const hub = {
     return { j, by, next: j.next.filter((x) => x.d + 'T' + x.t > now) };
   },
   text({ j, by, next }) {
-    const top = j.kinds[0], stat = (k) => { put('s1', k.pts + ' points'); put('s2', times(k.hi)); put('s3', times(k.after)); }, all = () => { put('big', times(top.loud)); put('bigK', 'normal, on ' + top.name + ' day'); stat(top); };
+    const top = j.kinds[0], stat = (k) => { put('s1', pts(k) + ' points'); put('s2', times(k.hi) + ' normal'); put('s3', times(k.after) + ' normal'); }, all = () => { put('big', times(top.loud)); put('bigK', 'normal, on ' + top.name + ' day'); stat(top); };
     all(); put('src', j.source); put('method', j.method); put('asof', H.md(j.data_day) + ', ' + j.data_day.slice(0, 4));
     const chips = DOC.getElementById('hlChips');
     const chip = (id, name) => { const b = el('button', 'hl-chip', name); b.type = 'button'; b.setAttribute('aria-pressed', id ? 'false' : 'true'); b.addEventListener('click', () => choose(id)); b.dataset.id = id; chips.append(b); };
@@ -58,15 +59,15 @@ const hub = {
     const rk = DOC.getElementById('hlRank'), mx = top.loud;
     for (const k of j.kinds) {
       const li = el('li'), i = el('i'); i.style.setProperty('--x', String(k.loud / mx)); i.style.setProperty('--one', String(1 / mx));
-      li.append(el('b', '', k.name), el('span', '', k.pts + ' points' + (k.n < 20 ? ', only ' + k.n : '')), el('em', '', times(k.loud)), i); rk.append(li);
+      li.append(el('b', '', k.name), el('span', '', pts(k) + ' points' + (k.n < 20 ? ', only ' + k.n : '')), el('em', '', times(k.loud)), i); rk.append(li);
     }
     const c = by.cpi, m = j.base, g = j.kinds.reduce((a, k) => [a[0] + k.go, a[1] + k.go_n], [0, 0]);
-    if (c) put('mean', 'A stop that is normal on a quiet morning is tiny on CPI morning: the usual first 5 minutes cover ' + c.pts + ' points, and one in ten is ' + times(c.hi) + ' a normal one. The next hour is usually ' + times(c.after) + ' as wide too.');
+    if (c) put('mean', 'A stop that is normal on a quiet morning is tiny on CPI morning: at today\'s pace the first 5 minutes cover about ' + pts(c) + ' points, and one in ten is ' + times(c.hi) + ' a normal one. The next hour is usually ' + times(c.after) + ' as wide too.');
     put('go', 'Does the first move keep going? On all releases the next 55 minutes went the same way ' + g[0] + ' of ' + g[1] + ' times (' + Math.round(g[0] / g[1] * 100) + '%). A coin gives 50%. The size is known in advance, the direction is not.');
     put('base', 'For comparison: ' + H.int(m.n) + ' quiet minutes with nothing on this list were twice as wide as normal ' + Math.round(m.x2 / m.n * 100) + '% of the time.');
   },
   build(ctx, { j, by }) {
-    const { lite, still, tag, scrub } = ctx, ev = j.events, scene = new THREE.Scene(); scene.background = new THREE.Color(0x010304);
+    const { lite, still, tag, scrub } = ctx, ev = j.events, scene = new THREE.Scene(); scene.background = new THREE.Color(0x000101);
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 90), t0 = dayN(ev[0].d), t1 = dayN(ev[ev.length - 1].d), X = (d) => (dayN(d) - t0) / (t1 - t0) * 2 * W - W;
     const Z = []; let z = 0; j.kinds.forEach((k, i) => { const h = 0.17 + 0.026 * k.hi; if (i) z -= h; Z.push(z); z -= h; }); const mid = z / 2; Z.forEach((v, i) => { Z[i] = v - mid; });
     const target = new THREE.Vector3(0, 0.25, 0), first = !still && (!window.OlyOnce || window.OlyOnce.first('headlines.land'));
@@ -84,10 +85,10 @@ const hub = {
     const add = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; scene.add(o); return o; };
     /* the domes: a thin shell of light, brightest where it turns away from you and where it meets the ground */
     const dome = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: false,
-      vertexShader: VAR + `varying vec3 vN; varying vec3 vV; void main(){ float b = born(); float s = aP.w * (1.0 - pow(1.0 - b, 3.0)) * (1.0 + 0.16 * sin(b * 3.1416)); vec3 p = position * s + vec3(aP.x, 0.0, aP.z);
+      vertexShader: VAR + `varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float b = born(); vS = smoothstep(0.2, 1.1, aP.w); float s = aP.w * (1.0 - pow(1.0 - b, 3.0)) * (1.0 + 0.16 * sin(b * 3.1416)); vec3 p = position * s + vec3(aP.x, 0.0, aP.z);
         vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * position); vV = normalize(-m.xyz); vC = aC; vL = position.y; vA = dim() * step(0.001, b) * (1.0 + 2.2 * (1.0 - b)); gl_Position = projectionMatrix * m; }`,
-      fragmentShader: `varying vec3 vC; varying float vL; varying float vA; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4);
-        float foot = pow(1.0 - vL, 7.0); float a = min(1.0, 0.05 + f * 0.95 + foot * 0.25) * min(1.0, vA); vec3 k = vC * (0.34 + f * 0.75) + vec3(1.0) * f * f * 0.22; gl_FragColor = vec4(k * max(1.0, vA * 0.7), a); }` });
+      fragmentShader: `varying vec3 vC; varying float vL; varying float vA; varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), mix(2.4, 6.0, vS));
+        float foot = pow(1.0 - vL, 7.0); float a = min(1.0, mix(0.06, 0.018, vS) + f * 0.95 + foot * mix(0.25, 0.10, vS)) * min(1.0, vA); vec3 k = vC * (0.34 + f * 0.75) + vec3(1.0) * f * f * 0.22; gl_FragColor = vec4(k * max(1.0, vA * 0.7), a); }` });
     const bigI = [], smallI = []; ev.map((e, i) => i).sort((a, b) => pos[a].z - pos[b].z || rad[b] - rad[a]).forEach((i) => (ev[i].loud >= 3 ? bigI : smallI).push(i));      // far rows first, so the glass overlaps the right way
     /* the footprint: a soft ring on the ground */
     const flat = new THREE.PlaneGeometry(2, 2); flat.rotateX(-Math.PI / 2);
@@ -126,7 +127,7 @@ const hub = {
       kick: wd(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ' · ' + clock(e.t) + ' ET', title: by[e.k].name, note: [e.note, e.with ? 'Same minute: ' + e.with.map((w) => (by[w] || { name: w }).name).join(', ') : ''].filter(Boolean).join('. ') || by[e.k].what,
       rows: [['First 5 minutes', H.pts(e.pts, 0) + ' points'], ['Against normal', times(e.loud)], ['After 5 minutes', sgn(e.p5) + '%'], ['After an hour', sgn(e.p60) + '%']] }));
     let acc = 0;
-    return { scene, camera, target, tags, picks, frame: { w: W + 0.55, h: 3.5 }, passes: [new Grade({ exposure: 1.5, vignette: 0.24, sat: 1.12 })],
+    return { scene, camera, target, tags, picks, frame: { w: W + 0.75, h: 4.4 }, passes: [new Grade({ exposure: 1.5, vignette: 0.24, sat: 1.12 })],
       update(t, dt) {
         const n = U.uNow; if (intro) { n.value += dt / 2.6; if (n.value >= 1.05) { n.value = 1.05; intro = false; } } else if (n.value !== to) { const d = to - n.value; n.value = Math.abs(d) < 0.003 ? to : n.value + d * (1 - Math.exp(-dt * 10)); }
         const w = kind ? 1 : 0; U.uDim.value += (w - U.uDim.value) * (1 - Math.exp(-dt * 8)); fall.visible = intro || n.value !== to || to < 1;

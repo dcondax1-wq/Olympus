@@ -41,9 +41,9 @@ body.hub { --nv-hot: #FF8E9A; --nv-cool: #7FCFFF; --nv-loud: #FF9DBB; }
 .hl-chip[aria-pressed="true"] { color: var(--hub-acc-ink); border-color: var(--hub-acc-ink); background: color-mix(in srgb, var(--hub-acc) 12%, transparent); }
 
 .hl-next, .hl-landed, .hl-rank { margin: 0; padding: 0; list-style: none; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
-.hl-next li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 8px 0; }
+.hl-next li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 8px 0; }
 .hl-next li + li, .hl-landed li + li { border-top: 1px solid var(--hub-hair); }
-.hl-next time { grid-column: 1; grid-row: 2; color: var(--hub-dim); font-size: 13px; }
+.hl-next time { white-space: nowrap; grid-column: 1; grid-row: 2; color: var(--hub-dim); font-size: 13px; }
 .hl-next b { grid-column: 1; grid-row: 1; font-weight: 600; }
 .hl-next span { grid-column: 2; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .hl-next small { grid-column: 2; grid-row: 2; text-align: right; font-size: 13px; color: var(--hub-dim); }
@@ -61,3 +61,4 @@ body.hub { --nv-hot: #FF8E9A; --nv-cool: #7FCFFF; --nv-loud: #FF9DBB; }
 
 /* the fold: on a phone these wait behind More */
 @media (max-width: 899px) { .hub-stats.fv-stats { margin-top: 16px; } }
+body.sheet-open .hub-hint { opacity: 0; }

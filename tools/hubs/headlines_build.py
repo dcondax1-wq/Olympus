@@ -71,6 +71,17 @@ KINDS = {
 }
 
 
+# ALFRED days that were table updates, not a GDP report; and the 2025 shutdown, when BEA moved PCE to days and hours no feed here confirms
+DROP = {"gdp": {"2022-10-06", "2024-10-02"}}
+UNSURE = {"pce": ("2025-10-01", "2026-02-15")}
+
+
+def merge_repo(days: list, repo: list) -> list:
+    """the repo's own copy of the bls.gov schedule wins in every month it covers (it knows both prints of a doubled month)"""
+    months = {d[:7] for d in repo}
+    return sorted({d for d in days if d[:7] not in months} | {d for d in repo if d >= FIRST})
+
+
 def clean(kind: str, days: list) -> list:
     """ALFRED's days -> the scheduled prints. A second day in the same month is a revision of old numbers: a jobs print is on a Friday, the
     advance durable goods report comes late in the month, everything else is the entry nearest to the kind's usual day of the month."""
@@ -79,6 +90,8 @@ def clean(kind: str, days: list) -> list:
         return days
     if kind == "durable":
         days = [d for d in days if int(d[8:]) >= 22]
+    a, z = UNSURE.get(kind, ("9", "0"))
+    days = [d for d in days if d not in DROP.get(kind, ()) and not a <= d <= z]
     usual = statistics.median(int(d[8:]) for d in days) if days else 15
     by = {}
     for d in days:
@@ -219,6 +232,7 @@ def build(old: dict | None, offline: bool = False, now: dt.datetime | None = Non
                 continue
             try:
                 ds = clean(k, alfred_days(get(ALFRED.format(rid=rid), "python-urllib")))
+                ds = merge_repo(ds, [d for kk, d, _ in repo_next(EVENTS, FIRST) if kk == k and d <= today.isoformat()])
                 if len(ds) < 10:
                     raise ValueError("too few days")
                 dates[k] = [[d, t, ""] for d in ds]
