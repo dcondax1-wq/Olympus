@@ -1,5 +1,5 @@
 // PEOPLE OF OLYMPUS (docs/PERSONA_API.md): see any worker as a person and talk to them. ES module; also window.OLYMPUS_PEOPLE.
-//   <script type="module" src="../olympus/people.js?v=p5"></script>      then, anywhere:  if (window.OLYMPUS_PEOPLE) OLYMPUS_PEOPLE.open('scanner:sibyl')
+//   <script type="module" src="../olympus/people.js?v=p6"></script>      then, anywhere:  if (window.OLYMPUS_PEOPLE) OLYMPUS_PEOPLE.open('scanner:sibyl')
 // A person is a friendly cartoon character that speaks for ONE real worker and only from that worker's own published files (people-core.js builds the facts,
 // people-talk.js answers offline). Nothing is sent anywhere, with one exception the owner set up himself: when Jarvis's "Connect my brain" is on, a question
 // the offline engine cannot answer goes to his own model with the persona and the facts (people-brain.js), and a reply with an invented number is dropped.
@@ -113,6 +113,17 @@ function warm(ids) { return ready().then(() => Promise.all((ids ? ids.map(get).f
 function memOf(id) { let m = S.mem.get(id); if (!m) { const kept = store.get(MEM_KEY); m = { cur: {}, prevQ: C.isObj(kept) && C.isObj(kept[id]) ? C.clean(kept[id].q, 120) : '' }; S.mem.set(id, m); } return m; }
 function keepQuestion(id, q) { const kept = store.get(MEM_KEY), o = C.isObj(kept) ? kept : {}; o[id] = { q: C.clean(q, 120), t: Date.now() }; const ids = Object.keys(o).sort((a, b) => (o[b].t || 0) - (o[a].t || 0)).slice(0, 60), out = {}; for (const k of ids) out[k] = o[k]; store.set(MEM_KEY, out); }
 const env = (ctx) => ({ now: Date.now(), hour: new Date().getHours(), roster: S.roster.people, ownerName: me().made ? me().name : '', ...(ctx || {}) });
+// the same guard JARVIS has (jarvis/brain.js): what he tells about himself stays on this phone, a question loses its address / phone / card / password first.
+// The guard did not load = nothing is sent. -> { text, turns } or null (12-26: this chat sent his words as typed)
+async function mayGo(text, turns) {
+  try {
+    const G = await import('../jarvis/brain.js'), said = [];
+    if (G.staysHere(text)) return null;
+    let kept = false;
+    for (const t of C.arr(turns)) { if (t && t.role === 'user') kept = G.staysHere(t.content); if (t && !kept) said.push({ role: t.role, content: G.redact(t.content).text }); }
+    return { text: G.redact(text).text, turns: said };
+  } catch (_) { return null; }
+}
 async function ask(id, text, ctx) {
   await ready();
   const p = get(id), c = ctx || {};
@@ -123,8 +134,9 @@ async function ask(id, text, ctx) {
   a.via = 'offline';
   if (a.open && !c.noModel) {
     const conn = connection();
-    if (conn) {
-      const reply = await askModel(T.brainContext(p, f), c.turns || [], text, { connection: conn });
+    const go = conn ? await mayGo(text, c.turns) : null;
+    if (go) {
+      const reply = await askModel(T.brainContext(p, f), go.turns, go.text, { connection: conn });
       if (reply && !T.ungrounded(reply, T.corpus(p, f, [text])).length) { a.text = reply; a.via = 'model'; a.intent = 'model'; a.sources = C.arr(f.sources).slice(0, 2).concat(['your own model (' + conn.name + '), from my facts']); }
     }
   }

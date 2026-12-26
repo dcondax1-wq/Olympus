@@ -349,7 +349,7 @@ def part_c(F, tmp, shots):
               htabs == ["Home", "Zlarior", "ATLAS", "Money", "More"] and "blitz" not in hcards and "lit" in hcards, (htabs, hcards))
         hpg.evaluate("() => { location.hash = '#/blitz'; }")
         hpg.wait_for_timeout(900)
-        check("c. hidden (default): an old #/blitz link says BLITZ is hidden and still on paper", "BLITZ is hidden for now" in hpg.inner_text("#page"))
+        check("c. hidden (default): an old #/blitz link says BLITZ is hidden and still on paper", "The paper scalper is hidden for now" in hpg.inner_text("#page"))
         hctx.close()
         check("c. six tabs fit 390 px: each >= 44 x 44 px, every label readable (not clipped)", all(t[1] >= 44 and t[2] >= 44 and t[3] for t in tabs), tabs)
         # 2026-10-30 (night 3, layout deliberately changed): the status bar, then Zlarior · ATLAS · BLITZ account cards

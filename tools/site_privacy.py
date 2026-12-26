@@ -287,9 +287,28 @@ def _private_json(doc) -> str | None:
     return None
 
 
+# public files whose NAME is also a private file's name: (exact site path -> the keys its content must have). Without this the build took
+# them out in silence and the page stood empty (deepfield's papers on the live site, the heartbeat hub of 12-26; q-privacy).
+PUBLIC_NAMESAKES = {"deepfield/data/inbox.json": {"tested", "sources", "items"},                 # research papers, not his inbox
+                    "nq/hubs/heartbeat.json": {"asof_et", "source", "qs", "ratio"}}              # numbers from data/*.csv, not the PC's heartbeat
+
+
+def _namesake_ok(rel: str, raw: bytes | None) -> bool:
+    need = PUBLIC_NAMESAKES.get(str(rel).replace("\\", "/"))
+    if not need or raw is None:
+        return False
+    try:
+        doc = json.loads(raw.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+    return isinstance(doc, dict) and need <= set(doc) and _private_json(doc) is None and not acct_matches(raw.decode("utf-8"))
+
+
 def private_file(rel: str, raw: bytes | None = None) -> str | None:
     """why this site file must not be public (its name, or its JSON content), else None"""
     name = os.path.basename(rel).lower()
+    if _namesake_ok(rel, raw):
+        return None
     if name in PRIVATE_NAMES or name.endswith(PRIVATE_SUFFIXES) or name.startswith(".env") or \
             (name.endswith(DATA_EXT) and name.startswith(PRIVATE_PREFIXES)):
         return "a private file name"

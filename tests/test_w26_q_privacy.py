@@ -1,6 +1,7 @@
 """PRIVACY LANE 12-26 (q-privacy): the gaps found on the live site and in the cloud publish stay closed. Seconds, no network.
 
   a. LEADS    the lead lists (kinds web_leads_town, redesign-list: thousands of rows with phone + street) are withheld from the public site
+  a5. NAMES   a public file with a private file's name (papers inbox, heartbeat hub) is published, the private one is not
   b. OWNER    the owner's name check also reads the other refs, so a shallow cloud clone still has something to compare with, and a
               bot's name or a one-word author never becomes a value to mask
   c. BRANCH   tools/branch_privacy flags planted private things by kind, passes the fakes and the normal lines, never prints a value
@@ -44,6 +45,17 @@ def leads():
         SP.scrub(d)
         left = [r for _p, r in SP.iter_files(d)]
         check("a4. the build's last step takes it out and keeps the rest", left == ["agency/offers.json"], left)
+
+
+def namesakes():
+    """a public file that shares a private file's name goes out; the private one never does, not even at that path"""
+    with open(os.path.join(ROOT, "tools", "web_public", "deepfield", "data", "inbox.json"), "rb") as fh:
+        papers = fh.read()
+    check("a5. Deep Field's papers go out", SP.private_file("deepfield/data/inbox.json", papers) is None)
+    pc = b'{"pc": "x", "bot": {}, "accounts": []}'
+    check("a6. a PC heartbeat, an inbox elsewhere, an unread file and an account id at that path stay in",
+          SP.private_file("nq/hubs/heartbeat.json", pc) and SP.private_file("day/inbox.json", papers) and SP.private_file("deepfield/data/inbox.json")
+          and SP.private_file("nq/hubs/heartbeat.json", b'{"asof_et":1,"source":"MFFUEVBLDR' + b'618293570","qs":[],"ratio":1}'))
 
 
 def owner():
@@ -130,6 +142,7 @@ def diff():
 
 def main() -> int:
     leads()
+    namesakes()
     owner()
     branch()
     diff()
