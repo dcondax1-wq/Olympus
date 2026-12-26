@@ -12,7 +12,7 @@ runs: python -X utf8 tools/money/keep_most.py (~2 s); tests: python -X utf8 -m t
 **Education, not tax advice.** General US federal rules for a single filer, checked on IRS.gov on 2026-11-20. Where the
 law is unsettled it says so and uses the safe default. The base (how payouts are taxed, deductions, records, VITA) is
 `research/writeups/taxes-2026-11-17.md`; this note adds the money plan on top. Owner's state and job status are unknown:
-**Maryland** (lead, 2026-11-20: the owner lives there; nothing more specific is stored). The county is not known, so
+**Maryland** (lead, 2026-11-20: the state used here). The county is not known, so
 county-dependent $ are a range: 2.25% (lowest, Worcester) to 3.30% (highest, Dorchester / Kent); the % uses the highest.
 
 ## For the owner

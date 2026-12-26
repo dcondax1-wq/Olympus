@@ -147,6 +147,10 @@ def ages():
         with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as fh:
             t = fh.read()
         bad += [f"{rel}:{t.count(chr(10), 0, m.start()) + 1}" for m in SP.OWNER_AGE_RX.finditer(t)]
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import pinakes_build as PB
+    check("f2. the data catalogue shows no contact value, and still shows a name and a town",
+          all(PB.CONTACT_RX.search(k) for k in ("phone", "biz.email", "address")) and not any(PB.CONTACT_RX.search(k) for k in ("name", "town", "telemetry_t.x", "kind")))
     check("f1. nothing in the repo says his age (path and line only)", not bad, bad[:20])
 
 
@@ -158,6 +162,18 @@ def media():
     check("g1. eight random bytes in a video are not an email", "email" not in kinds(noise, True))
     check("g2. a real address in a video's tags is, and so is a short one ending in .me", "email" in kinds(real, True) and "email" in kinds("a@" + "bc.me", True))
     check("g3. in a text file the short one still counts", "email" in kinds(noise, False))
+
+
+def graph():
+    hid = "bli" + "tz"
+    doc = {"fam": ["A", hid.upper(), "Ops"], "n": [{"i": k, "f": (0, 1, 2, 2)[k], "t": f"{hid} test" if k == 1 else f"test {k}"} for k in range(4)]
+           + [{"i": 4, "f": 1, "t": "its other test"}], "e": [[0, 1], [0, 2], [2, 3], [3, 4]]}
+    out = SP.hide_bots_doc("cities/brain-data.json", doc, (hid,))
+    names = [x["t"] for x in out["n"]]
+    check("h2. every node keeps its own family's name", [out["fam"][x["f"]] for x in out["n"]] == ["A", "Ops", "Ops"], out)
+    check("h1. a hidden node leaves the brain page's graph and every link still joins the same two nodes",
+          names == ["test 0", "test 2", "test 3"] and [[names[a], names[b]] for a, b in out["e"]] == [["test 0", "test 2"], ["test 2", "test 3"]]
+          and [x["i"] for x in out["n"]] == [0, 1, 2], out)
 
 
 def diff():
@@ -200,6 +216,7 @@ def main() -> int:
     branch()
     ages()
     media()
+    graph()
     diff()
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")

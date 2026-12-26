@@ -710,9 +710,27 @@ def hide_bots_doc(rel: str, doc, hide=None):
         return doc
     try:
         from engine import hidden_bots as HB
-        return HB.scrub_public(_drop_hidden_rows(doc, hide, HB), hide)
+        return _relink(doc, HB.scrub_public(_drop_hidden_rows(doc, hide, HB), hide))
     except Exception:  # noqa: BLE001
         return doc
+
+
+def _relink(old, new):
+    """The brain page's graph (cities/brain-data.json: "n" = nodes numbered by "i", "e" = links [from, to] by position). A hidden node that
+    left moved every later one, so links joined the wrong nodes or none and the 3D page stopped (live until 12-26). Renumber both."""
+    def graph(o):
+        return (isinstance(o, dict) and isinstance(o.get("n"), list) and isinstance(o.get("e"), list) and o["n"]
+                and all(isinstance(x, dict) and isinstance(x.get("i"), int) for x in o["n"])
+                and all(isinstance(x, list) and len(x) >= 2 and all(isinstance(y, int) for y in x[:2]) for x in o["e"]))
+    if not (graph(old) and graph(new)) or len(old["n"]) == len(new["n"]):
+        return new
+    fam, was = new.get("fam"), old.get("fam")                              # the hidden bot's own family left the list as well: "f" follows its name
+    if isinstance(fam, list) and isinstance(was, list) and len(fam) < len(was):
+        to = {k: fam.index(v) for k, v in enumerate(was) if v in fam}      # its nodes go with it, also those that do not name it
+        new = {**new, "n": [{**x, "f": to[x["f"]]} for x in new["n"] if x.get("f") in to]}
+    at = {x["i"]: k for k, x in enumerate(new["n"])}
+    return {**new, "n": [{**x, "i": k} for k, x in enumerate(new["n"])],
+            "e": [[at[x[0]], at[x[1]], *x[2:]] for x in new["e"] if x[0] in at and x[1] in at]}
 
 
 def _drop_hidden_rows(doc, hide, HB):

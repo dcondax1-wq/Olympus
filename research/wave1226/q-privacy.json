@@ -1,6 +1,6 @@
 {
  "lane": "q-privacy",
- "done": false,
+ "done": true,
  "summary": "Your own savings and income figures were in two public site files; the next publish takes them out, with a check on every helper's branch so it cannot come back quietly.",
  "items": [
   {
@@ -97,6 +97,36 @@
    "t": "The money figures are out of a saved test copy of the home page too; the eight tests that use it still pass, bar one that already failed.",
    "k": "fix",
    "p": "tests/fixtures/argus/home_real.json"
+  },
+  {
+   "t": "A family and health-insurance detail was on three live pages, a ledger and a write-up. Reworded as a general tax tip, the money fact kept.",
+   "k": "fix",
+   "p": "clio/hub.json, research/hub.json, cities/brain-data.json, research/findings/LEDGER.md, research/writeups"
+  },
+  {
+   "t": "The data catalogue page showed 8 real business phone numbers as examples. Contact columns are now named without their values.",
+   "k": "fix",
+   "p": "tools/pinakes_build.py"
+  },
+  {
+   "t": "Two notes said where he lives. Taken out.",
+   "k": "fix",
+   "p": "docs/STATE_HISTORY.md, research/writeups"
+  },
+  {
+   "t": "Two data files in the public repo no longer name the hidden paper bot (the live site was already clean).",
+   "k": "fix",
+   "p": "clio/hub.json, research/hub.json"
+  },
+  {
+   "t": "A full test build of the public site passes all 60 privacy checks.",
+   "k": "test",
+   "p": "tests/test_public_build_privacy.py"
+  },
+  {
+   "t": "The live 3D brain page was broken: hiding the paper bot removed some of its dots but left lines pointing at them, and gave others the wrong group name. The cleaning step now renumbers both.",
+   "k": "fix",
+   "p": "tools/site_privacy.py, cities/brain-data.json"
   }
  ],
  "wire": [
@@ -104,7 +134,10 @@
   "engine/money_goal.py (not mine to edit): the personal figures are the built-in defaults of SETTINGS (keys start, plan.jobs, car, z06) in a public file. Move them to the PC's private data/goals_money.json and set the defaults to 0 / None; tests/test_money_goal.py and tests/fixtures/argus/home_real.json hold the same figures.",
   "engine/money_goal.py build(): the hidden card still returns settings = S, start balance included. Return {} there when hidden.",
   "Captains, before a merge: python -X utf8 tools/branch_privacy.py --base origin/pc <branch>",
-  "tests/test_scoreboard_card.py check c expects the old card title; the page on pc now says 'Every money source, in real $' (fails on pc too, not from this lane)."
+  "tests/test_scoreboard_card.py check c expects the old card title; the page on pc now says 'Every money source, in real $' (fails on pc too, not from this lane).",
+  "After the last merge, once: python tools/hide_public.py (44 more data files in the public repo still name the hidden bot; not done here so nobody's merge conflicts).",
+  "night-1226-join and the j lanes: take tools/web_public/jarvis/bizpack/calllist.json out of the site (120 business phone numbers) before the publish.",
+  "tests/test_pinakes_page.py: 4 checks fail on pc too, catalog.json is out of date: python tools/pinakes_build.py"
  ],
  "left": [
   "Older history still holds the owner's name, email and account ids (docs/PRIVACY_FINDINGS.md): only making the repo private hides them.",
