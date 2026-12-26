@@ -89,7 +89,7 @@
     if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
     if (card) {
       var q = card.getBoundingClientRect(), qt = Math.round(q.top);
-      if (qt !== cardTop) { cardTop = qt; soon(200); return away(true); }   // still growing or shrinking: wait until it stands still
+      if (qt !== cardTop && q.right > x - 4) { cardTop = qt; soon(200); return away(true); }   // still growing or shrinking: wait until it stands still
       if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top);
     }
     for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
@@ -98,6 +98,11 @@
     away(!!s); wake();
   }
   A.place = place;
+  A.card = function (c) {   // hubs.js says it the moment a hub's card changes size: out of the way at once, back when it stands still
+    if (opened || host.hidden) return;
+    if (c.getBoundingClientRect().right > W.innerWidth - 76) away(true);
+    soon(280);
+  };
   function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
   W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing is ever covered while the page moves
   W.addEventListener('resize', function () { soon(); });
