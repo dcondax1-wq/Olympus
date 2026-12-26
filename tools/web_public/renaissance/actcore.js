@@ -13,7 +13,7 @@
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-export const DEPTS = { home: 'Olympus Home', nq: 'NQ Galaxy', planner: 'Planner', mercury: 'Mercury', jarvis: 'JARVIS' };
+export const DEPTS = { home: 'Olympus Home', nq: 'Trading', planner: 'Planner', mercury: 'Mercury', jarvis: 'JARVIS' };
 export const STATUS = { done: 'Done', waiting: 'Waiting on you', upcoming: 'Coming up', problem: 'Problem' };
 
 const tOfDay = (d, hhmm) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || '')); if (!m) return null; const [h, mi] = String(hhmm || '12:00').split(':').map(Number); return Date.UTC(+m[1], +m[2] - 1, +m[3], (h || 12) + 5, mi || 0) / 1000; };   // ET ~ UTC-5

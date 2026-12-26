@@ -525,7 +525,7 @@ function draw(M) {
   const app = document.getElementById('app');
   app.dataset.state = M.state;
   const c = document.getElementById('src'); c.textContent = M.chip.text; c.dataset.level = M.chip.level;
-  document.getElementById('heroH').textContent = M.state === 'recorded' ? `Last recorded day · ${niceDay(M.day)}` : M.state === 'empty' ? 'POSEIDON · order flow' : 'Today';
+  document.getElementById('heroH').textContent = M.state === 'recorded' ? `Last recorded day · ${niceDay(M.day)}` : M.state === 'empty' ? 'Order flow' : 'Today';
   document.getElementById('heroBig').textContent = bigLine(M);
   document.getElementById('heroLine').textContent = M.line;
   const st = document.getElementById('stats'); st.replaceChildren();

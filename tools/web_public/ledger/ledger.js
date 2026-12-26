@@ -109,7 +109,7 @@ function renderHero() {
   const sc = S.scene;
   if (sc) {
     sc.set({ net: t.net });
-    $('coinNote').textContent = t.net > 0 ? `${sc.coins()} coins in the vault: 1 coin = $${sc.unit()}.` : 'No coins: the vault is empty while your net is at or below zero.';
+    $('coinNote').textContent = t.net > 0 ? `${sc.coins()} coins in the vault: 1 coin = $${sc.unit()}.` : 'The vault fills once more has come in than gone out.';
   } else $('coinNote').textContent = '';
 }
 

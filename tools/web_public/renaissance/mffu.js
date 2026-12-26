@@ -165,7 +165,7 @@
     clocksCard(B, ctx, F.clocks, 'Keep-alive clocks (7 days)');
     const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED));
     timeline(s5, H.RULE_HISTORY.slice().reverse());
-    s5.appendChild(el('p', 'note', 'Source: docs/ACCOUNT_RULES.md and research/lit/mffu_rules.json (MFFU\'s help center, each value with its link). The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
+    s5.appendChild(el('p', 'note', 'Source: MFFU\'s help center, every number with its link on file. The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
   }
 
   function exposureCard(col, ctx, X) {
@@ -217,7 +217,7 @@
       ['Minimum days', a.stage === 'funded' ? (R.cycle_days ? R.cycle_days + ' traded days a payout cycle' : 'not stated: check MFFU') : R.min_days + ' trading day' + (R.min_days === 1 ? '' : 's')],
       ['Payouts', R.family === 'rapid' ? 'daily, ' + H.usd(R.pay_min) + ' minimum, no maximum, above the ' + H.usd(R.buffer) + ' buffer' : H.usd(R.pay_min) + '-' + H.usd(R.pay_max) + ' a request, above the ' + H.usd(R.buffer) + ' buffer'],
       ['Split / count', Math.round(R.split * 100) + '% to you · ' + (R.max_payouts ? R.max_payouts + ' sim payouts, then live' : 'payout count: check MFFU')],
-      ['News', a.stage === 'funded' && !R.news_funded ? 'flat, no orders 2 min before to 2 min after Tier-1 news' : 'allowed'],
+      ['News', a.stage === 'funded' && !R.news_funded ? 'flat, no orders 2 min before to 2 min after big US news' : 'allowed'],
       ['Inactivity', '7 calendar days with no trade = can be closed'],
       ['Price you paid', H.usd(R.price, false, true) + ' one-time (your price; see the fees below for this account)'],
     ];
@@ -300,7 +300,7 @@
 
     const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED));
     U.kv(s7, rulesRows(a));
-    s7.appendChild(el('p', 'note', 'From docs/ACCOUNT_RULES.md (MFFU\'s help center). Anything not listed there: check MFFU.'));
+    s7.appendChild(el('p', 'note', 'From MFFU\'s help center. Anything not listed there: check MFFU.'));
 
     const s8 = card(B); U.head(s8, 'Recent trades', U.badge('sim', 'sim'));
     if (!v.trades.length) s8.appendChild(el('p', 'empty2', 'No trade on record for this account yet.'));

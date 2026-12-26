@@ -104,8 +104,8 @@ def main():
                       "close at >= X R (X > 0) or <= X R. p_tgt = share that still ended at the target; e_r = mean final R; give_r = "
                       "mean(final R - open R then) = what a hand close at that moment gave up on average."),
            "session_h": SESSION_H, "use": "y2026",
-           "note": ("The phone uses the 2026 rows (the live rules were picked on 2026 Jan-Jun and checked on Jul-Oct: h2 = that check alone). "
-                    "In 2021-25 (rows all) the strategies were near flat and holding vs closing came out about even."), "bots": {}}
+           "note": ("These odds use 2026 trades: the live rules were picked on Jan-Jun and checked on Jul-Oct. "
+                    "In 2021-25 the strategies were near flat and holding vs closing came out about even."), "bots": {}}
     for bot in ("lit", "atlas"):
         a = json.load(open(os.path.join(ROOT, "research", "anatomy", f"trades_{bot}.json"), encoding="utf-8"))
         rows = [dict(zip(a["cols"], x)) for x in a["rows"]]

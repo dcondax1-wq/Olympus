@@ -29,7 +29,7 @@
       box.appendChild(el("p", "nws-empty", "No US market news on the calendar today."));
     }
     var next = ev.filter(function (e) { return e.impact === "high" && (e.date > now.day || (e.date === now.day && e.time > now.hm)); })[0];
-    if (next) box.appendChild(el("p", "nws-next", "Next big one: " + dayName(next.date) + " " + (next.time || "") + " " + next.title));
+    if (next) box.appendChild(el("p", "nws-next", "Next big one: " + dayName(next.date) + " " + (next.time || "") + " ET " + String(next.title || "").replace(/^FOMC\b/, "Fed")));
     var later = ev.filter(function (e) { return e.date > now.day; });
     if (later.length) {
       var det = el("details"); det.appendChild(el("summary", null, "Next 2 weeks (" + later.length + ")"));

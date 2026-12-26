@@ -2,12 +2,12 @@
  "id": "dayplan",
  "title": "Day plan: what to expect",
  "asof": "2026-12-23T09:25:00-05:00",
- "headline": "Latest data is 2026-12-23 (no newer bars here). Wed 23 Dec NY: expect a ~491-pt day ($982/MNQ): 64% the overnight high gets taken, 66% the low, gap fill 73%; which side goes first and trend-vs-rotation have no edge (coin flip).",
+ "headline": "Latest data is 2026-12-23 (nothing newer on file). Wed 23 Dec NY: expect a ~491-pt day ($982/MNQ): 64% the overnight high gets taken, 66% the low, gap fill 73%; which side goes first and trend-vs-rotation have no edge (coin flip).",
  "today": [
   {
    "k": "NY RTH range",
    "v": "491 pts ($982/MNQ), middle half 390-639",
-   "why": "model beats the 60-day range by 17% (pinball, out-of-sample)"
+   "why": "closer than the 60-day average by 17% on days it had not seen"
   },
   {
    "k": "Gap vs prior close at 09:25",
@@ -87,7 +87,7 @@
   {
    "k": "London plan: NY RTH range (from London)",
    "v": "506 pts ($1,013/MNQ), middle half 399-652",
-   "why": "model beats the 60-day range by 18% (pinball, out-of-sample)"
+   "why": "closer than the 60-day average by 18% on days it had not seen"
   },
   {
    "k": "London plan: Trend day (from London)",

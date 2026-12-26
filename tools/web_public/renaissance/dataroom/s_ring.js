@@ -471,7 +471,7 @@ function gather(D, H, A, lite) {
     if (num(mk.atr_pts) != null) add([[T('ATR 14d '), T(`${Math.round(mk.atr_pts)} pts`, 'w')]], 1);
     for (const l of mk.levels || []) if (l && num(l.price) != null && !roomK.has(String(l.name).toLowerCase())) add([[T(`${l.name} `, 'w'), T(pts(l.price))], [T(`${l.dist_pts > 0 ? '+' : ''}${Math.round(l.dist_pts)} pts from price`, 'd')]], 1);
     const nt = B.news && B.news.next_tier1;
-    if (nt && nt.event) add([[T('next Tier-1', 'd')], [T(nt.event, 'w')], [T(`${md(nt.date)} ${nt.time} ET · in ${nt.in_days} days`)]], 2);
+    if (nt && nt.event) add([[T('next big news', 'd')], [T(String(nt.event).replace(/^FOMC\b/, 'Fed'), 'w')], [T(`${md(nt.date)} ${nt.time} ET · in ${nt.in_days} days`)]], 2);
     if (B.bias) { add([[T('brief.bias ', 'd'), T(String(B.bias.call || '—'), 'w')]], 1); if (B.bias.verdict) para(B.bias.verdict, 30, 3, 0); }
     for (const bt of B.bots || []) {
       if (!bt || HIDE.test(String(bt.name) + String(bt.id))) continue;

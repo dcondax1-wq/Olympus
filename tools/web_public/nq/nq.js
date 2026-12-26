@@ -3,7 +3,7 @@
 // Reads ../home.json (the small first-paint file; never the 8 MB data.json), ./howto.json (docs/NQ_BOT_BACK.md, bundled by tools/nq_howto_build.py) and ./fixture.json (DEMO, never blank).
 // Read only: it sends nothing and keeps nothing. Text only through textContent / createElementNS. The 3D columns come from nqscene.js (optional). window.NQ is the test hook.
 // ?demo=1 the example; ?demo=1&silent=4d (or 90m, 5h) the example with a silent PC; ?flat=1 the 2D columns; ?howto=1 opens the sheet.
-import * as C from './nqcore.js?v=d6';   // d6 (night-seedata): today's $ in the first line; d1 (polish2 2026-11-19): the CME trading day
+import * as C from './nqcore.js?v=d7';   // d6 (night-seedata): today's $ in the first line; d1 (polish2 2026-11-19): the CME trading day
 import * as T from '../olympus/truth.js';
 import * as D from './nqdesk.js?v=19e6m';
 import * as GM from './goals_model.js?v=1e6m';             // night-nq-main: ONE goals model (QA #4)
@@ -259,7 +259,7 @@ function renderPlan() {
 }
 function renderTrades() {
   const ol = $('trades'); clear(ol); const rows = S.view.trades;
-  $('tradesNote').textContent = rows.length ? `The newest first. ${S.view.pc.code === 'running' ? '' : 'Trades made since the last report are not here yet.'}`.trim() : 'No trade in the last report. Quiet days are normal: the plan is 2 to 4 trades a week.';
+  $('tradesNote').textContent = rows.length ? `The newest first. ${S.view.pc.code === 'running' ? '' : 'Trades made since the last report are not here yet.'}`.trim() : 'No trade in the last report. Quiet days are normal.';
   for (const t of rows) {
     const li = h('li', 'trade'); li.dataset.key = t.key;
     const l = h('div', 'tl'); l.appendChild(h('b', '', `${t.name}${t.member ? ' ' + t.member : ''}`)); l.appendChild(h('span', 'note', `${t.dayLabel}${t.side ? ', ' + t.side : ''}, ${t.src}`)); li.appendChild(l);

@@ -369,7 +369,7 @@ export function quality(home, file, news, nowS, edge, chart) {
     const today = etParts(nowS).day, old = (d) => (d ? Math.round((Date.parse(today) - Date.parse(d)) / 86400000) : null);
     const ad = Array.isArray(eh.a) ? eh.a[3] : null, lo = old(eh.d), ao = old(ad), worstD = Math.max(lo ?? 99, ao ?? 99);
     rows.push({ k: 'edge', label: 'Edge check data', value: `LIT to ${eh.d || '?'}${ad ? ` · ATLAS to ${ad}` : ''}`, level: worstD <= 4 ? 'ok' : worstD <= 10 ? 'warn' : 'bad',
-      note: ao !== null && ao > 4 ? `ATLAS's edge light uses a backtest that stops ${ao} days ago: read its PF as old` : 'the ZEUS edge chip on Trading reads this' });
+      note: ao !== null && ao > 4 ? `ATLAS's edge light uses a backtest that stops ${ao} days ago: read its result as old` : 'Trading shows the same light' });
   }
   const worst = rows.some((r) => r.level === 'bad') ? 'bad' : rows.some((r) => r.level === 'warn') ? 'warn' : 'ok';
   return { rows, level: worst, okN: rows.filter((r) => r.level === 'ok').length };

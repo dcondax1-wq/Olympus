@@ -132,7 +132,7 @@
     ], ep ? 'Paused, position and last trade' : 'Armed, position and last trade');
     accent(box, S.rest ? '' : ctx.feed.down || (!ep && known.length && !armed.length) ? 'hud-red' : ep ? '' : ctx.feed.state === 'live' && known.length && armed.length === known.length ? 'hud-green' : '');
     const acc = v.accounts.map((a) => a.name).join(', ') || 'none reported';
-    const pos = !v.posKnown ? 'Unknown (NinjaTrader rows not in the PC post)' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
+    const pos = !v.posKnown ? 'Not known: the PC has not sent it' : v.position.length ? v.position.map((p) => p.name + ': ' + p.side.toLowerCase() + ' ' + p.qty + (p.open != null ? ' (' + H.usd(p.open, true) + ')' : '')).join(' · ') : 'Flat on ' + (v.accounts.length === 1 ? 'its account' : 'all ' + v.accounts.length + ' accounts');
     const last = v.last ? H.when(v.last.xt || v.last.t, ctx.now) + ' · ' + (H.ACCOUNTS[v.last.slug] || {}).name + ' · ' + H.usd(v.last.usd, true) : 'none yet';
     kv(box, [
       ['Live status', ctx.feed.state === 'none' ? 'No PC report' : (ctx.feed.label || ctx.feed.code || 'reported') + ' · ' + H.ago(ctx.feed.age), ctx.feed.down && !S.rest ? 'neg' : ''],
