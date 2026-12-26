@@ -1,0 +1,93 @@
+{
+ "lane": "m-guard",
+ "done": false,
+ "summary": "No honest money found yet: all 18 trading rules we attacked were killed and so was buying new coins blind. Costs alone turn $100 into $38 after 20 round trips in a $10,000 pool.",
+ "items": [
+  {
+   "t": "House rules in plain words: 8 nevers, 12 traps to spot, taxes, a max-loss plan from one number you type yourself, every source with its date",
+   "k": "new",
+   "p": "docs/memelab/RULES.md"
+  },
+  {
+   "t": "What costs alone do to $100 when the price never moves (estimate): $10,000 pool $94.08 after 1 round trip, $75.14 after 5, $37.84 after 20",
+   "k": "result",
+   "p": "research/memelab/guard.json"
+  },
+  {
+   "t": "Red team: 15 attacks on any list of trades, answer killed, not proven or survived, with the reason in dollars",
+   "k": "new",
+   "p": "memelab/guard/redteam.py"
+  },
+  {
+   "t": "Red team checked on 1,100 made-up markets: 690 of 700 fakes killed, 278 of 300 steady edges kept. Known blind spot: an edge that lives on rare giant winners is killed 83 times in 100 (simulated)",
+   "k": "test",
+   "p": "memelab/guard/plants.py"
+  },
+  {
+   "t": "Kill list: 12 of m-tests' 12 rules killed at today's fee. Best looking of the last to fall, breakout with a trailing stop, +$4.19 a trade on 440 trades, but the middle trade lost $16.08",
+   "k": "test",
+   "p": "research/memelab/guard_kills.json"
+  },
+  {
+   "t": "Six popular rules (chase a pump, buy the dip, breakout, volume, weekend, fresh listing), written down first: all six killed. Buy the dip made +$9.41 a trade on 66 trades, but one single week made the money",
+   "k": "test",
+   "p": "research/memelab/guard_popular.json"
+  },
+  {
+   "t": "Buying every new Ethereum coin at 5 minutes, sold after an hour: +$33.15 on $100 on average (139 coins), but the middle coin made -$57.04 and without the best 1 in 20 it is -$18.77. Killed; after 7 days 1% made money",
+   "k": "test",
+   "p": "research/memelab/guard_newcoins.json"
+  },
+  {
+   "t": "Buying every Solana coin that sold out its launch, 1 minute after: $100 became $60.56 on average after 1 hour and $26.18 after 1 day (49 coins, middle one $6.33 and $3.65). Killed. Our sum agrees with m-data's own within a dollar",
+   "k": "test",
+   "p": "research/memelab/guard_newcoins.json"
+  },
+  {
+   "t": "About 6 in 10 new Base coins that looked buyable were false: one program opens them with a claimed $170 to $200 million pool that really holds a few ETH, and all were worth $0 a day later",
+   "k": "found",
+   "p": "research/memelab/guard.md"
+  },
+  {
+   "t": "Wrong prices in the store: 57 wrong prints on 11 coins and one renumbered coin. A dip rule on those coins shows $5.3 million a trade. The first version of our own red team missed part of it; now it does not",
+   "k": "found",
+   "p": "memelab/store/listed"
+  },
+  {
+   "t": "Of 79 memes in the store, 68 are down 90% or more from their highest close and 23 are down 99% or more (recorded, famous coins only)",
+   "k": "result",
+   "p": "research/memelab/guard.md"
+  },
+  {
+   "t": "Exchange fee in the shared cost model is too low: 0.60% a side against 0.80% (Kraken, official) and 0.90% (Coinbase US, trade press). A $100 round trip costs up to $1.99, not $1.39",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "Pool fee is too low for brand-new pump.fun coins: 1.25% a side, 2.10% inside a wallet app, against 1% in the model",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "First-day trap: on Sep 10, 2021 SHIB cost about 8 times more on Coinbase than on Binance. That buyer has $5.58 left of $100, a Binance-price buyer $43",
+   "k": "found",
+   "p": "docs/memelab/RULES.md"
+  },
+  {
+   "t": "Tax trap: a House bill would stop selling at a loss and buying back for coins, as first written for sales after Sept 14, 2026. Not law as far as we found",
+   "k": "found",
+   "p": "docs/memelab/RULES.md"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Captain: LISTED_FEE 0.006 -> 0.009 in memelab/costs.py (sources in memelab/guard/rules.json, cost_check). No verdict changes, every listed result gets about $0.60 a trade worse",
+  "Captain: fee=0.0125 for pump.fun coins, 0.021 when bought in a wallet app",
+  "m-odds: you now split off the one maker, good; show the row WITHOUT it first. The pools of hook 0xbdf938149a... claim $170M to $200M and really hold 0.2 to 7 ETH, so the 'over $100,000' size row and the up share must leave them out",
+  "m-odds: graduated Solana coins pay 1.25% a side while small, not 1% (pump.fun fee page, Dec 7)",
+  "m-data: mark the wrong prints (SAITAMA June 2022, SQUID, SLERF, WOJAK Feb 2026, AKITA Apr 2021); only 3 of 79 memes are marked dead",
+  "Any page: 'graduated' pools are winners of the first round, never call them new coins",
+  "congress.gov and Coinbase's own fee page refused us: the bill's status and the 0.90% come from other sources",
+  "Not in any sum: a coin's own sell tax, being traded ahead of, a coin that refuses the sale. New-coin results are still too good"
+ ]
+}
