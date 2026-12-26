@@ -58,6 +58,8 @@ const OK = {
 // the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
 export const PRIVATE_C = /^c_(gcal|gmail|work|bills|dates|personal)$/;
 const NAMES = Object.keys(PATHS);
+// clearly said to JARVIS while a practice call or a quiz runs: it gets its own answer, the call waits
+const TO_ME = /^\W*(hey |ok )?jarvis\b|^\W*good (night|morning|evening)\W*$|\b(atlas|zlarior|mffu|payouts?|evals?|trading|kalshi|my (accounts?|bots?|planner|list|bills?|day|week|tasks?|goals?)|remind me|is lit)\b/i;
 export const FRONT = ['coach', 'biz', 'memory', 'watch'];         // asked right after act.js, in this order
 // where a dashboards answer came from (12-25: every answer names its source on the card)
 export const FROM = { acct: 'The PC report', bots: 'The PC report', pc: 'The PC report', home: 'The PC report', rules: 'MFFU rules on file', plan: 'Your Planner and the news calendar', nq: 'The news calendar and market hours',
@@ -685,10 +687,10 @@ export function createJarvis(opts) {
     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
     // a practice call or a quiz that is running hears him first ("call me tomorrow at 10" is his line to the shop owner, not a task)
-    for (const p of packs) if (p.holding && FRONT.indexOf(p.id) >= 0 && p.match(text)) { const r = await within(p.ask(text, { hold: true }), 9000).catch(() => null); if (r && r.text) return norm(r, p.id === 'biz' ? 'bizpack' : p.id); }
+    for (const p of packs) if (p.holding && !TO_ME.test(text) && FRONT.indexOf(p.id) >= 0 && p.match(text)) { const r = await within(p.ask(text, { hold: true }), 9000).catch(() => null); if (r && r.text) return norm(r, p.id === 'biz' ? 'bizpack' : p.id); }
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
     // the packs that answer with no key (12-26: the coach, the sales practice, his memory, the watch): each only for its own questions (pack.match); a yes / no that waits for the AI stays the AI's
-    if (!(agent && agent.pending)) for (const id of FRONT) { const p = packs.find((x) => x.id === id); if (!p || typeof p.ask !== 'function' || typeof p.match !== 'function') continue;
+    if (!(agent && agent.pending)) for (const id of FRONT) { const p = packs.find((x) => x.id === id); if (!p || (p.holding && TO_ME.test(text)) || typeof p.ask !== 'function' || typeof p.match !== 'function') continue;
       try { if (p.match(text)) { const r = await within(p.ask(text, { hold: true }), 9000); if (r && r.text && !r.nodata) return norm(r, id === 'biz' ? 'bizpack' : id); } } catch (_) { /* the order below answers */ } }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
