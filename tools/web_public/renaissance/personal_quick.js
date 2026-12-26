@@ -43,7 +43,8 @@ const guess = (list, s) => { const x = list.find(([re]) => re.test(s)); return x
 export function parseQuick(text, today, want, nowHm) {
   const src = String(text == null ? '' : text).replace(/[\u0000-\u001f\u007f]+/g, ' ').replace(/[\u2013\u2014]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!src) return null;
-  let s = ' ' + src + ' ', m;
+  /* the way he would say it: noon, midnight, the first of the month */
+  let s = ' ' + src.replace(/\b(?:12 ?)?noon\b/gi, '12pm').replace(/\b(?:12 ?)?midnight\b/gi, '12am').replace(/\b(?:the )?first (?:day )?of (?:the|each|every) month\b/gi, 'the 1st every month') + ' ', m;
   const eat = (re) => { const x = re.exec(s); if (x) s = s.slice(0, x.index) + ' ' + s.slice(x.index + x[0].length); return x; };
 
   /* how often */
@@ -57,7 +58,8 @@ export function parseQuick(text, today, want, nowHm) {
   /* a real date */
   let date = '', loose = false; const y0 = +today.slice(0, 4), next = (mo, d) => { const a = real(y0, mo, d); return a && a >= today ? a : real(y0 + 1, mo, d) || a; };
   const year = (y) => (y.length === 2 ? 2000 + +y : +y);
-  if ((m = eat(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))) date = real(+m[1], +m[2], +m[3]);
+  if ((m = eat(/\b(?:the )?(?:end|last day) of (?:the |each |every )?month\b/i))) { const t = parse(today); date = iso(new Date(t.getFullYear(), t.getMonth() + 1, 0)); }
+  else if ((m = eat(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))) date = real(+m[1], +m[2], +m[3]);
   else if ((m = eat(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{4}|\d{2}))?\b/))) date = m[3] ? real(year(m[3]), +m[1], +m[2]) : next(+m[1], +m[2]);
   else if ((m = eat(new RegExp(`\\b${M} (\\d{1,2})(?:st|nd|rd|th)?(?!\\d|:|\\s*[ap]m\\b)(?:,? (20\\d{2}))?\\b`, 'i')))) date = m[3] ? real(+m[3], mi(m[1]), +m[2]) : next(mi(m[1]), +m[2]);
   else if ((m = eat(new RegExp(`\\b(\\d{1,2})(?:st|nd|rd|th)?(?: of)? ${M}(?:,? (20\\d{2}))?(?=[ ,.])`, 'i')))) date = m[3] ? real(+m[3], mi(m[2]), +m[1]) : next(mi(m[2]), +m[1]);

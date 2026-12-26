@@ -310,7 +310,7 @@ export function createActPack(opts) {
   };
   let PM = o.planner || null, QM = o.quick || null;
   const planner = async () => PM || (PM = await import('../renaissance/plancore.js?v=6'));
-  const quick = async () => QM || (QM = await import('../renaissance/personal_quick.js?v=2'));
+  const quick = async () => QM || (QM = await import('../renaissance/personal_quick.js?v=3'));
   let pending = null, question = null, lapsed = null, last = null, lastText = '';
   const LINK = { planner: { href: SITE + 'renaissance/planner.html', label: 'Planner' }, personal: { href: SITE + 'renaissance/personal.html', label: 'Personal' } };
   const reply = (intent, text, x) => { const e = obj(x), t = str1(text); return { ok: true, text: t, say: e.say || t.replace(/\n+/g, ' '), intent: 'act_' + intent, ...e, result: e.result || (e.private ? { shown: '[shown to him]' } : { text: t.slice(0, 1500) }) }; };

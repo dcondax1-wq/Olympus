@@ -4,7 +4,7 @@
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
 import * as AG from './agencybotcore.js?v=1';
 import { marketOf, priceOf } from './nqline.js';
-import { etParts } from './home8.js?v=8';
+import { etParts } from './home8.js?v=9';
 
 const W = window, D = document, H = D.documentElement;
 const $ = (s, r) => (r || D).querySelector(s);
@@ -266,6 +266,7 @@ const put = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
 let slow = false;
 function render() {
   const nowS = Date.now() / 1000, say = sayLine(M, nowS, marketOf(nowS));
+  if (!M && slow && /^Reading/.test(say.s)) say.s = 'No report yet. It fills in when the phone is online.';   /* never 'reading' for ever */
   put($('#haLine'), say.t); put($('#haSub'), say.s);
   const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By()) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
   const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
@@ -356,10 +357,13 @@ function handOver() {
 /* ------------------------------------------------------------------ find anything */
 const find = $('#wfind'), res = $('#wres');
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+/* his words -> the words on the pages; a plural finds the singular */
+const ALSO = { news: 'release', calendar: 'release planner', fed: 'rates', backtest: 'strategies', backtests: 'strategies', test: 'strategies', password: 'passwords', login: 'passwords', shift: 'shifts', job: 'schedule', loss: 'losing', losses: 'losing', eval: 'prop', evals: 'prop', drawdown: 'prop', payday: 'payout', stock: 'stocks', price: 'chart', client: 'leads', clients: 'leads', customer: 'leads', help: 'ask', voice: 'voice', todo: 'tasks', todos: 'tasks', reminder: 'tasks', cost: 'expenses', spending: 'expenses', dark: 'looks', light: 'looks', theme: 'looks', sound: 'settings', vix: 'vix', volatility: 'volatility' };
+const hit = (hay, w) => hay.includes(w) || (w.length > 3 && /s$/.test(w) && hay.includes(w.slice(0, -1))) || (Object.hasOwn(ALSO, w) && ALSO[w].split(' ').some((x) => hay.includes(x)));
 function search() {
   const q = norm(find.value).trim(), was = D.body.classList.contains('ha-searching'); D.body.classList.toggle('ha-searching', !!q); res.textContent = ''; res.hidden = !q; if (!q) return;
   const words = q.split(/\s+/), hits = [];
-  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hay.includes(w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
+  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hit(hay, w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
   hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, r.name + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
   if (!hits.length) res.appendChild(el('p', 'hs-quiet', 'Nothing called "' + find.value.trim() + '". Try a word like chart, payout or tasks.'));
   if (!was) W.scrollTo({ top: $('.ha-find').getBoundingClientRect().top + W.scrollY - 64, behavior: 'auto' });
@@ -368,8 +372,9 @@ find.addEventListener('input', search);
 find.addEventListener('keydown', (e) => { if (e.key === 'Escape') { find.value = ''; search(); } if (e.key === 'Enter') { const a = $('a', res); if (a) { e.preventDefault(); location.href = a.href; } } });
 
 /* ------------------------------------------------------------------ home.html#data = Data's pages, open */
-const fromHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return FOLDS[h] ? h : null; };
-function open(id, quiet) { const d = FOLDS[id]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); }
+/* home.html#map (the old map and the old hub send him here) = the list of every page */
+const fromHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return FOLDS[h] || h === 'map' ? h : null; };
+function open(id, quiet) { if (id === 'map') { $('#haAll').scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); return; } const d = FOLDS[id]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); }
 const state = () => IDS.find((id) => FOLDS[id] && FOLDS[id].open) || null;
 W.addEventListener('hashchange', () => { const h = fromHash(); if (h) open(h); });
 
