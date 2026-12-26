@@ -14,6 +14,13 @@ let r = q('Shift Friday noon to 8'); ok('noon to 8 is a shift, not an $8 bill', 
 r = q('Work Mon-Fri 4pm-midnight'); ok('midnight ends a shift', r.kind === 'shift' && r.rec.end === '00:00' && r.rec.days.length === 5, r);
 r = q('Spotify 11.99 first of the month'); ok('first of the month = the 1st, monthly', r.rec && r.rec.due === '2027-01-01' && r.rec.every === 'month' && r.rec.amount === 11.99, r);
 r = q('WiFi 60 end of month'); ok('end of month = the last day', r.rec && r.rec.due === '2026-12-31' && r.rec.amount === 60, r);
+r = q('Car insurance 600 every 6 months due jan 5'); ok('every 6 months: $600 once, never $6 a month', r.kind === 'bill' && r.rec.amount === 600 && r.rec.every === 'once' && /every 6 months/.test(r.rec.name), r);
+r = q('Work new years eve 9-2'); ok("a shift on New Year's Eve lands on Dec 31, not tomorrow", r.kind === 'shift' && r.rec.date === '2026-12-31' && r.rec.start === '09:00', r);
+r = q('Work thanksgiving 7-3'); ok('Thanksgiving is the fourth Thursday', r.rec && r.rec.date === '2027-11-25', r);
+r = q('Work tonight 10 to 6'); ok('tonight 10 to 6 is a night shift', r.rec && r.rec.start === '22:00' && r.rec.end === '06:00', r);
+r = q('Dentist next saturday'); ok('next Saturday, said on a Saturday, is a week away', r.rec && r.rec.date === '2027-01-02', r);
+r = q('Paycheck 500 friday'); ok('a paycheck is a date, not a bill to pay', r.kind === 'date' && r.rec.date === '2027-01-01', r);
+r = q('Work christmas market sat 9-5'); ok('a named weekday beats the holiday word', r.rec && r.rec.date === '2026-12-26' || r.rec && r.rec.date === '2027-01-02', r);
 r = q('Rent 1450 the 1st'); ok('the plain way still works', r.rec && r.rec.due === '2027-01-01' && r.rec.name === 'Rent', r);
 
 // widgets: a quiet PC still shows the accounts, and his own PC-off day is not an alarm
