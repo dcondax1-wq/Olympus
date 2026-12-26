@@ -73,3 +73,9 @@ but on another random day of the same period; stop distance scaled by the 5m ATR
 1m bars for 2026 (H1, H2, FRESH), 5m bars for each year 2021-25 and for 2026 (same execution). Second placebo: the opposite side at the real time.
 p = share of draws at or above the real mean R. LIT "beats random" in a period when p < 0.05. 3 periods on 1m + 6 years on 5m = 9 looks (Holm shown).
 Self-check: the exit code must give the real trades' own R on their real days.
+
+## Addendum C (written before running): how much of 2026 is tuning?
+LIT's settings were chosen on 2026, so a p-value on 2026 flatters it. 450 random settings of the SAME idea (seed 29; window, displacement, depth, inducement, 1m confirmation
+minutes, wait, breakeven, bank, minimum target, stop cap, Monday rule, 15-minute cut), all scored with the same costs. Reported: share that make money in H1 / H2 / FRESH / REF,
+the middle setting's $/month and mean R, where live ranks, rank correlation of mean R from H1 to H2 and to FRESH, and what the best tenth on H1 did afterwards against the rest.
+Descriptive: no setting from here is a candidate, whatever it made.

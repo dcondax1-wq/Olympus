@@ -7,7 +7,7 @@ M, lit, TK = S.M, S.lit, .25
 
 
 def first(m):
-    i = int(m.argmax()); return i if m[i] else 10 ** 9
+    i = int(m.argmax()) if len(m) else 0; return i if len(m) and m[i] else 10 ** 9
 
 
 def manage(B, rng_of, day_k, t, d, risk, rr, one):
