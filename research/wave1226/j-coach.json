@@ -4,7 +4,7 @@
  "summary": "JARVIS now has a trading coach: a 3-minute lesson a day, a quiz that remembers what you got wrong, and a plain why for any trade, day or level.",
  "items": [
   {
-   "t": "Ask \"teach me something\" for a short lesson with real numbers from your files (56 lessons, no key needed)",
+   "t": "Ask \"teach me something\" for a short lesson with real numbers from your files (58 lessons, no key needed)",
    "k": "new",
    "p": "jarvis/coach/coach.js"
   },

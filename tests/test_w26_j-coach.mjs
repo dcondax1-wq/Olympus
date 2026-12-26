@@ -38,6 +38,9 @@ for (const down of [false, true]) for (const q of [...HIS, ...LESSONS.map((l) =>
   ok(r.text && r.say && r.from && /^coach_/.test(r.intent), 'shape: ' + q); ok(safe(r.text) === r.text && safe(r.say) === r.say, 'safe(): ' + q); ok(r.text.length < 2400, 'too long: ' + q); if (r.visual) ok(V.valid(r.visual), 'the drawing: ' + q); ok(!/undefined|NaN|\[object|null/.test(r.text + r.say + r.from), 'broken words: ' + q + ' ' + r.text); ok(!HID.test(JSON.stringify(r)) && !ORDER.test(r.text), 'hard line: ' + q);
 }
 
+/* every chip under an answer is a question he understands */
+for (const q of [...HIS, ...LESSONS.map((l) => 'what is ' + l.say[0]), ...LESSONS.map((l) => 'teach me about ' + l.say[0]), 'explain the levels', 'does ict work', 'is a 40% win rate bad', 'what is my worst trade']) { const { p } = mk(); if (!p.match(q)) continue; const r = await p.ask(q); for (const f of (r && r.follow) || []) ok(p.match(f), `chip "${f}" after "${q}"`); }
+
 /* the quiz */
 { const { p, c, m } = mk(), S = () => JSON.parse(m.get(KEY)); let r = await p.ask('quiz me'); ok(r.private === true && r.quiz.n === 5 && r.quiz.o.length === 3 && p.holding, 'five questions, three options'); let right = 0;
   ok(!p.match('how are my accounts') && !p.holding, 'another question goes on and pauses it'); ok(!p.match('i dont know') && !p.match('stop'), 'paused: loose words are not his'); ok(p.match('b') && p.match('continue the quiz'), 'paused: a letter or "continue" is');
