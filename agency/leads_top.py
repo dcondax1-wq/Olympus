@@ -10,7 +10,7 @@ Points, 100 at most, all shown on the page:
   reach 15   phone 6, public business email 5, street address 2, opening hours 2
   sure 10    how sure the newest monthly map is that they are open (0 when it does not list them)
 Left out before ranking: do-not-contact (always wins), chains, a working site, a site we could not check, the newest map says closed, a listing whose
-name may be a person's own name. At most 15 of one trade so the list is not 100 roofers.
+name may be a person's own name. At most 20 of one trade so the list is not 100 roofers.
 The public file has business name, town, trade, the public website and technical facts. Phone, email and street are NOT in it: the page joins them
 on the phone from the town list that is already there. PC only: agency/suppress.txt and every other do-not-contact list applies on each build."""
 from __future__ import annotations
@@ -29,7 +29,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public", "agency", "leads")
 OUT = os.path.join(WEB, "top100.json")
 CHECKED = os.path.join(WEB, "checked.json")
-TRADE_CAP = 15
+TRADE_CAP = 20
 CREDITS = re.compile(r"\b(dds|dmd|md|phd|lcsw|lcsw-c|lcpc|lpc|esq|cpa|dc|od|do|rn|pt|lmt|dpm|dvm|psyd|np|aprn|crnp|dr|attorney|realtor|agent|law offices? of)\b\.?", re.I)
 CHAINS = re.compile(r"\b(state farm|allstate|nationwide|farmers insurance|liberty mutual|geico|primerica|edward jones|keller williams|re/?max|coldwell|"
                     r"long (?:&|and) foster|century 21|h&r block|jackson hewitt|liberty tax|servpro|servicemaster|stanley steemer|roto-?rooter|mr\.? rooter|"
@@ -66,6 +66,11 @@ def may_be_a_person(name: str) -> bool:
     n = str(name or "")
     if B.person_like(n):
         return True
+    legal = {"llc", "inc", "pa", "pc", "p", "a", "c", "m", "d", "md", "dr", "and", "associates", "assoc", "group", "sons", "son", "co", "llp"}
+    words = [t.lower() for t in re.findall(r"[A-Za-z']+", n)]
+    plain = [t for t in words if t not in legal and t in B.BIZ_WORDS]
+    if not plain and (re.search(r"\bM\.?\s?D\b|\bP\.?\s?[AC]\b\.?", n, re.I) or re.match(r"^[A-Z](?:[-.]?\s?[A-Z][a-z]*)?\.?\s+(?:[A-Z]\.?\s+)?[A-Z][a-z]+", n) and re.search(r"\b[A-Z]\.\s", n)):
+        return True                                 # 'I-Ling S. Chen', 'J. Lee Krantz, M.d., P.a.', 'J F Kearney & Associates Pa': initials or letters after a name, no trade word
     m = re.match(r"^[A-Z][a-z]+\s+[A-Z]\.?\s+([A-Z][a-z]+)", n.strip())
     if (m and m.group(1).lower() not in B.BIZ_WORDS) or full_name_inside(n) or re.search(r"\b(dds|dmd|lcsw|lcpc|esq|dpm|dvm|psyd|crnp|aprn|phd)\b", n, re.I):
         return True
@@ -169,6 +174,7 @@ def points(L: dict, J: dict, e: dict) -> dict:
             "sure": 10 if conf >= .9 else 7 if conf >= .75 else 4 if conf >= .6 else 2 if conf > 0 else 0}
 
 
+NOT_LOCAL = re.compile(r"\b(trustees|welfare fund|pension|union local|bar assn|bar association|foundation|fdn|association|assn|health partners)\b|\.(com|net|org)\b", re.I)
 # looked up by hand on 12-26: could not confirm they are still open
 LOOKED_UP = {"dentistry with love"}
 
@@ -180,6 +186,8 @@ def leave_out(L: dict, e: dict, blocks: dict, state: dict) -> str:
         return x
     if CHAINS.search(L["name"]):
         return "chain"
+    if NOT_LOCAL.search(L["name"]):
+        return "a fund, an association or a web company"
     if L["name"].strip().lower() in LOOKED_UP:
         return "could not confirm they are open"
     if may_be_a_person(L["name"]):
