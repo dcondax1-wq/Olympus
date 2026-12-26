@@ -29,7 +29,7 @@ stage: "eval"
 - **bots**: Zlarior (LIT) at 40% of room
 - **payout**: on hold: trading is off until Jan 5 at the earliest (your call)
 - **usd_month**: $456
-- **cost**: paid
+- **cost**: $63 (CLUB)
 
 ## Bots
 

@@ -29,7 +29,7 @@ stage: "funded"
 - **bots**: ATLAS
 - **payout**: on hold: trading is off until Jan 5 at the earliest (your call); then about 39 in 100 for the first payout by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one
 - **usd_month**: $500
-- **cost**: paid
+- **cost**: $43
 
 ## Bots
 
