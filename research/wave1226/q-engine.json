@@ -1,6 +1,6 @@
 {
  "lane": "q-engine",
- "done": false,
+ "done": true,
  "summary": "40 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
  "items": [
   {
@@ -213,6 +213,8 @@
   "web_next/js/next/botctl.js line 203 and web/js/page-live.js line 168: the kill toast says 'flattened' whatever the answer. Read the reply: if ok is false show 'Kill NOT confirmed: ' + error + ', flatten in NinjaTrader now'"
  ],
  "left": [
+  "Two old tests fail the same with and without these fixes: test_live_dryrun (12 checks) and test_account_c (4 checks, 2 of them need a package this machine lacks)",
+  "Two long replays never finished here: test_second_route (stopped at 700 s) and test_second_account_b (stopped at 25 min, 99 checks passed, none failed). Three tests need the web server package: test_fleet, test_phone_safety, test_nocmd",
   "Same false 'flat' answer on a kill in engine/account_c.py (the paper scalper's account), outside my files",
   "After a kill NinjaTrader did not confirm, the bot is stopped and does not retry: you are told to flatten by hand",
   "Not run against a real NinjaTrader, only the simulated one",
