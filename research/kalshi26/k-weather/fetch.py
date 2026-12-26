@@ -60,8 +60,8 @@ def candles(ms, lo_of, hi_of, per, cap=9500):
 
 
 MAIN = "NY CHI MIA AUS LAX DEN PHIL TSFO TPHX TATL TSEA TBOS TDAL TDC TLV THOU TMIN TOKC TNOLA TSATX".split()
-SETS = dict(high=["KXHIGH" + c for c in MAIN], low=["KXLOWT" + c for c in "NYC AUS DEN CHI MIA LAX PHIL".split()] + ["KXLOWT" + c[1:] for c in MAIN[7:]],
-            abroad=[f"KX{k}C{c}" for c in ABROAD for k in ("HIGH", "LOW")])
+SETS = dict(high=["KXHIGH" + c for c in MAIN], abroad=["KXHIGHCRKSI", "KXHIGHCRJTT", "KXHIGHCEBBR", "KXHIGHCEGLL", "KXLOWCEGLL", "KXLOWCRKSI"],
+            low=["KXLOWT" + c for c in "NYC AUS DEN CHI MIA LAX PHIL".split()])      # the traded ones; the request budget is shared by ten lanes
 
 
 def kalshi(which):
@@ -82,7 +82,7 @@ def kalshi(which):
             if not cur or len(d.get("markets", [])) < 1000: break
         print(time.strftime("%H:%M:%S"), s, len(ms), flush=True)
     json.dump(ms, open(f"{OUT}/list_{which}.json", "w"))
-    ms = [m for m in ms if m["vol"] > 0]; candles(ms, lambda m: m["ct"] - 32 * 3600, lambda m: m["ct"], 60)
+    candles(ms, lambda m: m["ct"] - 32 * 3600, lambda m: m["ct"], 60)
     with gzip.open(f"{OUT}/hourly_{which}.json.gz", "wt") as o: json.dump(ms, o)
     print("saved", which, flush=True)
 

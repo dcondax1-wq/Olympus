@@ -1,4 +1,4 @@
-# k-weather: what will be tested, written before the first run (2026-12-26, 17:20 New York)
+# k-weather: what will be tested, written before the first run (2026-12-26, about 17:15 New York; the commit time is the proof)
 
 Paper only. Everything below is counted, winners and losers.
 
@@ -39,21 +39,23 @@ The first signal of a rule in a market counts, nothing after it.
 
 Total planned: **72 variants**. Any added later is written under "Added" with the time and counted.
 
-## Clarified after seeing the data's shape (17:25, before any FINAL number)
+## Clarified after seeing the data's shape (about 17:21, before any FINAL number)
 - Quotes for lows start Sep 4, so lows have no FIT prices: a low rule must be positive in both halves of CHECK (Sep 4 - Oct 7, Oct 8 - Nov 9). The late-day mix for lows is fitted on Sep 4 - Oct 7.
 - The 7 biggest cities have highs from May 26; the other 13 from Sep 4. B2 can only be judged in September (one month).
 - The archive of 1-minute quotes before Nov 14 costs one request a market, too many for the shared budget: C2 / C3 use the first hourly quote after the message on CHECK.
 
 ## Added (counted)
-- 17:25 F "what did the market miss": one regression on FIT of (settled - market centre) on: blend minus centre, blend revision in the last 6-12 h, temperature now minus the blend's path,
+- about 17:21 F "what did the market miss": one regression on FIT of (settled - market centre) on: blend minus centre, blend revision in the last 6-12 h, temperature now minus the blend's path,
   yesterday's market miss in that city, yesterday's average miss in the other cities. Bet when the shifted distribution beats ask + fee by 3c / 6c. Evening, morning, high = 4 variants
   (lows: fitted on Sep 4 - Oct 7, judged on Oct 8 - Nov 9 = 4 more).
-- 17:27 G calm favourite, absolute: evening before, high, blend spread 2F or less (no rolling rank), buy YES on the favourite bucket = 1 variant; the same with 1F or less = 1; the same with the favourite AND its warmer / colder
+- about 17:25 G calm favourite, absolute: evening before, high, blend spread 2F or less (no rolling rank), buy YES on the favourite bucket = 1 variant; the same with 1F or less = 1; the same with the favourite AND its warmer / colder
   neighbour (the two most likely buckets) = 1. Counted: 3. Seen on FIT + CHECK before this line: small-spread evenings, favourite priced 50.7c (middle) and won 56.9%, so CHECK is not clean for G; only FINAL is.
 
-## Frozen before FINAL is opened (17:28)
+## Frozen before FINAL is opened (17:25)
 Mechanical carry list (positive in FIT and CHECK; lows: positive in both halves of CHECK; at least 5 bets in each part). Nothing else is read on Nov 11 - Dec 25:
 1. A2 calm evening high favourite yes  2. A spread evening low gap 3c  3. B own bias 30d morning gap 3c  4. B own bias 60d morning gap 3c
 5. C late day high 14h gap 3c  6. C late day high 14h gap 6c  7. G calm favourite, spread 1F or less  8. G calm favourite, spread 2F or less
 Not carried although positive somewhere: C high 12h 6c (4 bets in FIT), all late-day lows (under 7 bets), B2 (only one month), F evening low 3c (one half was its fitting data).
 Variants counted so far: A 8, A2 16, B 12, B2 2, C 20, C2 2 x 2, C3 2, F 8, G 3 = **75**. Bar for FINAL: 5% / 8 carried = p under 0.00625 one-sided; for the whole hunt 5% / 75.
+9. / 10. (added at the same moment, only FINAL can test it because only its candles hold trade prices) G as a resting order: YES at the best bid at 19:00, open until 08:00, filled only if a later hour traded
+   BELOW it (at least a tick through); no maker fee in these series; spread 1F or less and 2F or less = 2 variants. Total counted: **77**, carried 10, bar p under 0.005.
