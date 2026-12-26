@@ -46,8 +46,8 @@ export function hear(text, book) {
     raw, n, words, question, empty: words === 0,
     who: has(/ (my names?( is)?|this is|i am|im|its) [a-z]+ /) && !has(/^ (this is|its) (a |about |not |just )/), firm: has(/ (with|from|run|own|have) (a |an |my |the )?[a-z ]{0,30}(studio|agency|company|business|websites?|web|design|sites|marketing)| i (build|make|design|do) (\w+ ){0,3}(sites?|websites?) | web (designer|studio|guy) /),
     honest: has(/ (sales|cold) call | (im|i am|not) (trying to )?(sell|selling)\w* /), leave: has(/ (\d+|thirty|twenty|sixty|ten|two|one|a|half a|couple) (\w+ )?(seconds?|minutes?|mins?|secs?) | (good|bad|ok|okay|right) time | (caught|catch) you | quick (question|one) | (got|have) a (sec|second|minute|moment) | be (quick|brief) /),
-    reason: has(/ (because|reason|noticed|saw|seen|looked|searched|googled|couldnt find|could not find|didnt (find|open|load)|did not (find|open|load)|doesnt (open|load|show)|does not (open|load|show)|nothing (came|comes|there)|no (website|site)|(have|has) no|coming soon|out of date|old menu|half done) /),
-    benefit: has(/ (more|extra) (calls?|jobs?|roofs?|customers?|patients?|bookings?|orders?|work|offices?) | tap to call | (before and after|quote form|book online|online booking|booking|photos of|show your|your photos|your work) | (find|call|reach|book) you /),
+    reason: has(/ (because|reason|noticed|saw|seen|looked|searched|googled|couldnt find|could not find|didnt (find|open|load)|did not (find|open|load)|doesnt (open|load|show)|does not (open|load|show)|nothing (came|comes|there)|no (website|site)|(have|has) no|coming soon|out of date|old menu|half done|(calling|call|its|this is) about your|your (menu|site|website|page|hours|listing|photos?) (\w+ ){0,3}(is|are|was|says|still|from|has|have)|by hand) /),
+    benefit: has(/ (more|extra) (calls?|jobs?|roofs?|customers?|patients?|bookings?|orders?|work|offices?) | tap to call | (before and after|quote form|book online|online booking|booking|photos of|show your|your photos|your work) | (find|call|reach|book) you | (they|people|customers|someone|clients|patients) (can|could|would) (\w+ )?(order|book|find|call|see|send|pay|look) /),
     open: question && about && has(/( |^)(what|whats|how|hows|where|which|why|who|tell me|when (someone|people|a|you)|do (you|people|most)|does (your|the)|are you|have you)( |$)/) && !(close && time) && !has(/ (best|good|your) email | how are you | what time (works|is) /),
     close, time, choice: time && has(/ or /), email: has(/ e-?mail /), money, wrong: fair.size ? money.filter((v) => v >= 20 && !fair.has(v)) : [], price: money.length > 0,
     promise: near(/ (guarantee\w*|promise you|i promise|for sure|number one|1 on google|first page|top of google|double your|triple your|flood of|tons of customers) /),
@@ -67,11 +67,11 @@ function priceSet(book) {
   arr(book.rows).forEach((x) => { add(x.price); add(x.monthly); if (book.depositPct) add(x.price * book.depositPct / 100); }); if (book.noUp) { add(book.noUp.monthly); add(book.noUp.monthly * book.noUp.months); } return s;
 }
 const TOPIC = {                                            // did the answer meet the objection, not only sound nice
-  price: / (once|month|monthly|upfront|worth|job|deposit|half|pay|\$ ?\d+) /, have_site: / (phone|open(ed)?|look(ed)?|last time|happy with|bring|calls|side by side) /, not_interested: / (timing|happy with|understand|no problem|find you|mind if|thank) /,
-  word_of_mouth: / (look (you|them)? ?up|search|find|see|name|referral|check|google) /, send_info: / (email|address|send|call you|hear what|thursday|tomorrow|day) /, busy: / (tomorrow|later|morning|afternoon|better time|time|when|call (you )?back|quick|seconds?) /,
-  facebook: / (keep|not on|prices|book|google|search|link|menu|instagram|facebook) /, family: / (great|nice|covered|month|live|finished|call you|when) /, think: / (sure about|what|questions?|call|day|thursday|worr\w+|decide|help) /, partner: / (together|both|three of us|when|partner|sister|wife|with you|call|time) /,
+  price: / (once|month|monthly|upfront|worth|job|deposit|half|pay|\$ ?\d+) /, have_site: / (site|website|google\w*|book|hours|phone|open(ed)?|look(ed)?|last time|happy with|bring|calls|side by side) /, not_interested: / (quick|who|website|site|today|timing|happy with|understand|no problem|find you|mind if|thank) /,
+  word_of_mouth: / (look\w* (you|them|people)? ?up|search\w*|finds?|sees?|name|referrals?|check|google\w*|online) /, send_info: / (email|address|send|call you|hear what|thursday|tomorrow|day) /, busy: / (tomorrow|later|morning|afternoon|better time|time|when|call (you )?back|quick|seconds?) /,
+  facebook: / (keep|not on|prices|book|google\w*|search\w*|site|website|own|link|menu|instagram|facebook) /, family: / (great|nice|covered|month|live|finished|call you|when) /, think: / (sure about|what|questions?|call|day|thursday|worr\w+|decide|help) /, partner: / (together|both|three of us|when|partner|sister|wife|with you|call|time) /,
   burned: / (what (went wrong|happened)|before you pay|see it first|your name|draft|sorry|domain|deposit|half) /, scam: / (local|sales|real|name|writing|email you|pay nothing|check|look me up|website) /, number: / (listing|map|google|public|online|business|off my list) /, guarantee: / (cant|cannot|no one|nobody|not|no|promise what|honest\w*) /,
-  diy: / (time|finish\w*|weekend|you can|could|done|when) /, references: / (new|sample|example|draft|show) /, contract: / (months?|cancel|notice|days|domain|yours|own|term|sign) /, closing: / (sell|leave|congrat\w*|years|worth|buyer|still) /, gatekeeper: / (website|owner|dentist|doctor|when|name|message|email|in) /, remove: / (off|remove|wont|will not|never|sorry|good day) /,
+  diy: / (time|finish\w*|weekend|you can|could|done|when) /, references: / (new|sample|example|draft|show) /, contract: / (months?|cancel|notice|days|domain|yours|own|term|sign) /, closing: / (sell|leave|congrat\w*|years|worth|buyer|still) /, gatekeeper: / (reach|call|back|number|time|site|online|listing|leave|website|owner|dentist|doctor|when|name|message|email|in) /, remove: / (off|remove|wont|will not|never|sorry|good day) /,
 };
 /** one answer to one objection: 0..10 with the reason. Used by the call and by the drill. */
 export function grade(key, text, book) {
@@ -104,14 +104,18 @@ export function startCall(id, o) {
 const FACT = [['find', / (find|found|hear about|heard|reach|come from|get (your|new|most)|where do) /], ['see', / (search|google|online|website|site|see when|look you up|show up|open) /], ['want', / (want|more of|goal|wish|kind of (work|jobs?)|which jobs|like to|favorite|best jobs?|help|hard\w*|slow) /], ['worth', / (worth|average|bring|one (new|extra|more)|pays?|value) /], ['who', / (decide|decision|partner|anyone else|who else|owner|run) /], ['photos', / (photos?|pictures?|before and after|show people|your work) /]];
 function factFor(c, n) { for (const [k, rx] of FACT) if (rx.test(n) && !c.told[k]) return k; return ['want', 'find', 'see', 'worth', 'photos'].find((k) => !c.told[k]) || null; }
 const clampW = (v) => Math.max(0, Math.min(100, Math.round(v)));
+const pick = (c, a) => { c.said = (c.said || 0) + 1; return a[(c.said + c.owner.name.length) % a.length]; };
+/** words that belong to what is wrong with THIS shop: naming two of them is a reason to call */
+const named = (w, n) => { const k = String(w.issue || '').toLowerCase().split(/[^a-z]+/).filter((x) => x.length > 3 && !/^(your|that|with|there|when|this|still|people|someone|cannot|have|from)$/.test(x)); return k.filter((x) => n.indexOf(' ' + x) >= 0).length >= 2; };
 export function say(c, text) {
   if (c.end) return { text: '', warm: c.warm, tip: '', ended: true, end: c.end };
   const h = hear(text, c.book), w = c.owner, turn = c.lines.filter((x) => x.who === 'you').length + 1;
   if (h.empty) return { text: 'Hello? Are you there?', warm: c.warm, tip: 'Say anything. Start with your name.', ended: false, end: null };
   c.lines.push({ who: 'you', text: h.raw, h, turn });
   let d = 0, tip = '', out = '';
-  const fin = (how, t) => { c.end = how; return finish(t); }, finish = (t) => { c.warm = clampW(c.warm + d); c.lines.push({ who: 'owner', text: t }); return { text: t, warm: c.warm, tip, ended: !!c.end, end: c.end }; };
-  const raise = () => { const k = c.left.shift(); if (!k) return ''; if (k === 'price' && !c.priced) { c.left.unshift('price'); c.cost = 1; tip = 'Say the price in one breath, then stop talking.'; return 'And what does it cost me?'; } const o = OBJECTIONS.find((x) => x.key === k); c.open = { key: k, tries: 0 }; c.raised.push({ key: k, name: o.name, says: o.says, got: 0, heard: '', why: [] }); tip = k === 'remove' ? 'They said stop. One sentence, then goodbye.' : `${o.name}: agree, answer, ask.`; return o.says; };
+  const fin = (how, t) => { c.end = how; return finish(t); }, finish = (t) => { const was = c.lines.filter((x) => x.who === 'owner').pop(); if (was && was.text === t) t = pick(c, ['I asked you something.', 'Same question.', 'I am still waiting.']); c.warm = clampW(c.warm + d); c.lines.push({ who: 'owner', text: t }); return { text: t, warm: c.warm, tip, ended: !!c.end, end: c.end }; };
+  const raise = () => { const k = c.left.shift(); if (!k) return ''; if (k === 'price' && !c.priced) { c.left.unshift('price'); c.cost = 1; tip = 'Say the price in one breath, then stop talking.'; return 'And what does it cost me?'; } const o = OBJECTIONS.find((x) => x.key === k); const says = k === 'busy' && !/^(roofer|plumber|hvac|landscaper)$/.test(w.trade) ? 'I am in the middle of something, call me later.' : o.says; c.open = { key: k, tries: 0 }; c.raised.push({ key: k, name: o.name, says, got: 0, heard: '', why: [] }); tip = k === 'remove' ? 'They said stop. One sentence, then goodbye.' : `${o.name}: agree, answer, ask.`; return says; };
+  if (!h.reason && named(w, h.n)) h.reason = true;
   if (h.who) c.seen.who = 1; if (h.reason) c.seen.why = 1; if (h.open) c.seen.asked++; if (h.close) c.seen.close = 1;
   // the mood
   if (h.who && turn === 1) d += 4; if (h.honest) d += 5; if (h.leave && turn < 3) d += 4; if (h.reason) d += 5; if (h.ack) d += 3; if (h.open) d += 6; if (h.benefit) d += 3;
@@ -125,18 +129,25 @@ export function say(c, text) {
     const g = grade(c.open.key, h.raw, c.book), row = c.raised[c.raised.length - 1]; c.open.tries++;
     if (g.got >= row.got) { row.got = g.got; row.heard = h.raw; row.why = g.why; }
     if (c.open.key === 'remove') { if (g.ok) return fin('respect', 'Alright. Thanks for not arguing.'); d -= 12; tip = 'They said stop. Take them off the list and end the call.'; if (c.open.tries > 1) return fin('dnc', 'Never call here again.'); return finish(MORE.remove); }
-    if (g.ok) {
+    const half = !g.ok && g.got >= 4 && TOPIC[c.open.key] && TOPIC[c.open.key].test(h.n), met = g.ok || half && c.open.half; if (half) c.open.half = 1;
+    if (met) {
       const k = c.open.key; c.open = null; d += 9; out = EASY[k] || 'Okay.';
       if (h.promise) { d -= 4; tip = 'Never promise results.'; return finish('Nobody can promise that. But go on.'); }
       if (h.open) { const f = factFor(c, h.n); if (f && !/^(busy|send_info|have_site|burned|guarantee|closing)$/.test(k)) { c.told[f] = 1; out += ' ' + w.facts[f]; } }
-      if (k === 'busy' && h.close && h.time) return fin('later', 'Sure, call me then. Bye.');
+      if (k === 'busy' && (h.close && h.time || h.question && h.time || / (when|what time) .*(call|reach|try|back|better) /.test(h.n))) return fin('later', h.time ? 'Sure, call me then. Bye.' : 'Tomorrow morning is better. Bye.');
       if (k === 'send_info' && h.close && h.time) { c.yes = 'booked'; return finish('Okay. The office email is on the listing. Call then.'); }
       tip = c.seen.asked < 2 ? 'Good. Now ask how people find them.' : 'Good. Now ask for the next step.'; return finish(out);
     }
-    d -= 7; tip = g.why[0] + '.';
+    if (h.bye && !h.question && !h.close) return fin('you', 'Okay, bye.');
+    // he likes you: a clear next step beats an unanswered worry, but the worry stays on the score
+    if (h.close && h.time && !h.push && !h.promise && c.seen.asked && c.warm + d >= 52 + w.level * 7) { c.open = null; d += 4; c.yes = 'booked'; tip = `They said yes, but never got an answer to: ${row.name.toLowerCase()}.`; return finish('Fine, show me then. But I am not promising anything.'); }
+    d -= half ? 1 : 7; tip = g.why[0] + '.';
     if (c.open.key === 'not_interested' && c.open.tries > 1) return fin('no', 'I said no. Bye.');
-    if (c.open.tries > 2 || c.warm + d < 10) return fin(c.warm + d < 10 ? 'hangup' : 'no', c.warm + d < 10 ? 'I have to go.' : 'This is not for me. Have a good one.');
-    return finish(h.push ? 'Do not push me.' : MORE[c.open.key] || 'You did not answer me.');
+    if (c.open.tries > 2 && c.warm + d >= 66) { c.open = null; return finish('Let us leave that. What else have you got?'); }
+    if (c.open.tries > (c.warm > 50 ? 3 : 2) || c.warm + d < 10) return fin(c.warm + d < 10 ? 'hangup' : 'no', c.warm + d < 10 ? 'I have to go.' : 'This is not for me. Have a good one.');
+    if (h.push) return finish('Do not push me.');
+    if (half) return finish(pick(c, ['Maybe. Go on.', 'Could be. And?', 'Alright, say more.']));
+    return finish(c.open.tries < 2 ? MORE[c.open.key] || 'You did not answer me.' : pick(c, ['You are not hearing me.', 'That is not what I said.', 'We are going in circles.']));
   }
   if (h.price) c.priced = 1;
   if (c.cost && !h.price) { d -= 4; c.cost++; tip = 'They asked the price. Say it, both ways to pay.'; if (c.cost > 3) { c.cost = 0; c.left = c.left.filter((k) => k !== 'price'); return fin('no', 'If you will not say it, I am out. Bye.'); } return finish('You did not say what it costs.'); }
@@ -154,7 +165,7 @@ export function say(c, text) {
   if (!c.seen.who && turn < 4 && !h.firm) { tip = 'Say your name and what you do first.'; d -= 3; return finish(turn === 1 ? 'Who is this?' : 'You still did not say who you are.'); }
   if (h.jargon.length) { tip = `"${h.jargon[0]}" means nothing to an owner. Say it in plain words.`; return finish('I do not know what that means.'); }
   if (/^(not_interested|gatekeeper|scam)$/.test(c.left[0] || '') && turn <= 2) return finish(raise());
-  if (!c.seen.why && !h.open && !h.close) { d -= 2; tip = `Say why you called: ${w.issue}.`; if (c.left[0] === 'busy') return finish(raise()); return finish(turn === 1 ? 'Okay. What is this about?' : 'And why are you calling me?'); }
+  if (!c.seen.why && !h.open && !h.close) { d -= 2; tip = `Say why you called: ${w.issue}.`; if (c.left[0] === 'busy') return finish(raise()); c.why = (c.why || 0) + 1; if (c.why > 2) { c.seen.why = 1; if (c.left.length) return finish(raise()); } else return finish(turn === 1 ? 'Okay. What is this about?' : c.why === 1 ? 'And why are you calling me?' : 'But why my place?'); }
   // a question gets a real answer, and sometimes the next worry with it
   if (h.price) { const i = c.left.indexOf('price'); if (i >= 0) { c.left.splice(i, 1); c.left.unshift('price'); return finish(raise()); } if (!h.close) { d += 3; tip = 'Now ask for the next step.'; return finish('Okay. So what happens next?'); } }
   if (h.close) {
@@ -185,7 +196,7 @@ export function score(c) {
     const o1 = okd ? 6 : 0, o2 = any('honest', first) ? 5 : 0, o3 = any('leave', first) ? 4 : 0;
     add('opener', 'Opener', o1 + o2 + o3, 15, o1 + o2 + o3 === 15 ? 'Your name, that it is a sales call, and their time. All there.' : `Missing: ${[o1 ? '' : 'who you are', o2 ? '' : 'that it is a sales call', o3 ? '' : 'asking for 30 seconds'].filter(Boolean).join(', ')}.`, H[0].raw, `Hi ${w.name}, this is [name], I build websites here in the area. It is a sales call, can I have 30 seconds?`);
     const why = H.slice(0, 4).find((h) => h.reason); add('reason', 'Why them', why ? 10 : H.some((h) => h.reason) ? 5 : 0, 10, why ? 'You gave a reason that is about them.' : 'Say what you saw before you called.', why ? why.raw : '', `I called because ${w.issue}.`);
-    const q = H.filter((h) => h.open).length; add('questions', 'Questions', [0, 10, 16, 20][Math.min(3, q)], 20, q >= 3 ? `${q} real questions. They did the selling.` : q ? `${q === 1 ? 'One question' : 'Two questions'}. Aim for three.` : 'You asked nothing about their business.', (H.find((h) => h.open) || {}).raw, 'How do most new customers find you right now?');
+    const desk = w.push[0] === 'gatekeeper', q = H.filter((h) => h.open || desk && h.question && / (reach|call back|back|who|when|best way|best time|good time|message|handles?|speak) /.test(h.n)).length; add('questions', 'Questions', [0, 10, 16, 20][Math.min(3, q)], 20, q >= 3 ? `${q} real questions. They did the selling.` : q ? `${q === 1 ? 'One question' : 'Two questions'}. Aim for three.` : 'You asked nothing about their business.', (H.find((h) => h.open) || {}).raw, 'How do most new customers find you right now?');
     const mine = H.reduce((a, h) => a + h.words, 0), theirs = c.lines.filter((x) => x.who === 'owner').reduce((a, x) => a + count(x.text), 0), longest = Math.max(...H.map((h) => h.words)), long = H.find((h) => h.words === longest), fill = H.reduce((a, h) => a + h.filler, 0), jar = H.reduce((a, h) => a.concat(h.jargon), []);
     let l = 15; if (longest > 70) l -= 8; else if (longest > 45) l -= 4; if (!any('ack')) l -= 4; if (jar.length) l -= 3; if (fill > 4) l -= 2;
     add('listening', 'Listening', l, 15, longest > 45 ? `Your longest turn was ${longest} words. Keep it under 30.` : !any('ack') ? 'Say "fair" or "makes sense" before you answer.' : jar.length ? `Plain words only: they do not know "${jar[0]}".` : `Short turns, ${mine} words of yours to ${theirs} of theirs.`, longest > 45 ? long.raw : '', 'Fair. What happens then?');
@@ -197,5 +208,6 @@ export function score(c) {
   }
   const g = parts.filter((p) => p.got != null), max = g.reduce((a, p) => a + p.max, 0), total = max ? Math.round(100 * g.reduce((a, p) => a + p.got, 0) / max) : 0;
   const fix = g.filter((p) => p.got < p.max * 0.8).sort((a, b) => (b.max - b.got) - (a.max - a.got))[0] || null;
-  return { total, word: total >= 85 ? 'Ready to dial' : total >= 70 ? 'Nearly there' : total >= 45 ? 'Good start' : 'Try it again', parts, fix, end: c.end || 'you', words: H.reduce((a, h) => a + h.words, 0), turns: you.length };
+  const lost = /^(no|hangup|dnc)$/.test(c.end || '') && !stopCall;
+  return { total, word: total >= 85 && !lost ? 'Ready to dial' : total >= 70 ? 'Nearly there' : total >= 45 ? 'Good start' : 'Try it again', parts, fix, end: c.end || 'you', words: H.reduce((a, h) => a + h.words, 0), turns: you.length };
 }

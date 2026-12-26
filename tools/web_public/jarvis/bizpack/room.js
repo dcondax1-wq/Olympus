@@ -38,12 +38,16 @@ function speak(text, w) {
 let ac = null; const tone = (f, at, len, vol) => { const o1 = ac.createOscillator(), g = ac.createGain(); o1.frequency.value = f; g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(vol, at + 0.03); g.gain.setValueAtTime(vol, at + len - 0.05); g.gain.linearRampToValueAtTime(0, at + len); o1.connect(g).connect(ac.destination); o1.start(at); o1.stop(at + len); };
 const ring = () => { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); tone(440, ac.currentTime, 0.8, 0.035); tone(480, ac.currentTime, 0.8, 0.035); } catch (_) { /* silent */ } }, click = () => { try { if (ac) tone(220, ac.currentTime, 0.12, 0.05); } catch (_) { /* silent */ } };
 
+/** some phones send each guess again as a new result ("hi", "hi this", ...): keep only what is new */
+const joined = (a) => a.map((x) => x.trim()).filter(Boolean).reduce((o, x) => (x.toLowerCase().startsWith(o.toLowerCase()) ? x : o.toLowerCase().endsWith(x.toLowerCase()) ? o : `${o} ${x}`), '').trim();
 function listen() {
-  if (!SR || S.typing || !S.c || S.c.end || S.rec) return; const r = new SR(); S.rec = r; S.heard = ''; r.lang = 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; let quiet = 0;
+  if (!SR || S.typing || !S.c || S.c.end || S.rec) return; const r = new SR(); S.rec = r; S.heard = ''; r.lang = 'en-US'; r.interimResults = true; r.continuous = true; r.maxAlternatives = 1; let quiet = 0, live = 0;
   const done = () => { clearTimeout(quiet); try { r.stop(); } catch (_) { /* over */ } };
-  r.onresult = (e) => { S.heard = Array.from(e.results).map((x) => x[0].transcript).join(' ').trim(); mine(S.heard); $('micB').style.setProperty('--v', Math.min(1, 0.4 + (S.heard.length % 7) / 10)); clearTimeout(quiet); quiet = setTimeout(done, 1500); };
+  r.onresult = (e) => { S.heard = joined(Array.from(e.results, (x) => x[0].transcript)); mine(S.heard); $('micB').style.setProperty('--v', Math.min(1, 0.4 + (S.heard.length % 7) / 10)); clearTimeout(quiet); quiet = setTimeout(done, 1500); };
   r.onerror = (e) => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { S.noMic = true; type(true); note('The microphone is off for this page. Type, or use the mic on your keyboard.'); } else if (e.error === 'network') note('No signal for dictation. Type instead.'); };
   r.onend = () => { clearTimeout(quiet); S.rec = null; mic(0); const t = S.heard; S.heard = ''; if (S.c && !S.c.end && t && !S.typing) answer(t); else if (S.c && !S.c.end && !S.typing) note('Tap the microphone when you are ready.'); };
+  r.onstart = () => { live = 1; }; r.onaudiostart = r.onstart;
+  setTimeout(() => { if (S.rec === r && !live && !S.heard) { deaf(); note('Tap the microphone to talk.'); } }, 3000);   // an iPhone may refuse to start without a tap
   try { r.start(); mic(1); note(''); } catch (_) { S.rec = null; mic(0); }
 }
 const deaf = () => { const r = S.rec; if (r) { S.heard = ''; r.onend = null; S.rec = null; try { r.abort(); } catch (_) { /* over */ } mic(0); } };
