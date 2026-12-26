@@ -3,23 +3,59 @@
  "done": false,
  "summary": "The Meme Coin Lab page: none of the 12 tested rules survived, and $100 in brand-new coins became $0 a day later for the middle coin. Paper only.",
  "items": [
-  {"t": "The honest answer comes first, in one sentence with the money, built from the result files. A plus is never shown alone: Ethereum's average is followed by what is left without its best 5%", "k": "new", "p": "memelab/"},
-  {"t": "What $100 became: Base, Ethereum, Solana after launch (1 hour, 1 day, 7 days) and 18 listed memes against bitcoin, with the middle coin, the average, the count, the 95% range and how many went to zero", "k": "new", "p": "memelab/#money"},
-  {"t": "A living field of real recorded coins: from one minute to seven days old he watches them turn red and fall to the floor. Tap one to see its pool money. No names, no links", "k": "new", "p": "memelab/#field"},
-  {"t": "Danger checker: tap yes, no or not checked and get a 0 to 100 danger score with reasons, using the safety lane's own sums, with its test result next to it", "k": "new", "p": "memelab/#check"},
-  {"t": "The 12 rules with older half against newer half drawn, and the red team's reasons for killing each", "k": "new", "p": "memelab/#rules"},
-  {"t": "Paper desk: cash, open and closed paper trades; says 'not connected yet' until the first nightly run", "k": "new", "p": "memelab/#paper"},
-  {"t": "Max-loss plan: he types his own number, it stays on the phone, and gets the most per buy, the day stop and the pause", "k": "new", "p": "memelab/#plan"},
-  {"t": "One command rebuilds every number on the page from the other lanes: python -X utf8 memelab/desk_build.py --fetch (after the merge: without --fetch). A missing file shows as not connected", "k": "new", "p": "memelab/desk_build.py"}
+  {
+   "t": "The honest answer comes first, in one sentence with the money, built from the result files. A plus is never shown alone: Ethereum's average is followed by what is left without its best 5%",
+   "k": "new",
+   "p": "memelab/"
+  },
+  {
+   "t": "What $100 became: Base, Ethereum, Solana after launch (1 hour, 1 day, 7 days) and 18 listed memes against bitcoin, with the middle coin, the average, the count, the 95% range and how many went to zero",
+   "k": "new",
+   "p": "memelab/#money"
+  },
+  {
+   "t": "A living field of real recorded coins: from one minute to seven days old he watches them turn red and fall to the floor. Tap one to see its pool money. No names, no links",
+   "k": "new",
+   "p": "memelab/#field"
+  },
+  {
+   "t": "Danger checker: tap yes, no or not checked and get a 0 to 100 danger score with reasons, using the safety lane's own sums, with its test result next to it",
+   "k": "new",
+   "p": "memelab/#check"
+  },
+  {
+   "t": "The 12 rules with older half against newer half drawn, and the red team's reasons for killing each",
+   "k": "new",
+   "p": "memelab/#rules"
+  },
+  {
+   "t": "Paper desk: every simulated desk with its money, open and closed trades, and how many closed trades it still takes before anybody may judge it",
+   "k": "new",
+   "p": "memelab/#paper"
+  },
+  {
+   "t": "Max-loss plan: he types his own number, it stays on the phone, and gets the most per buy, the day stop and the pause",
+   "k": "new",
+   "p": "memelab/#plan"
+  },
+  {
+   "t": "One command rebuilds every number on the page from the other lanes: python -X utf8 memelab/desk_build.py --fetch (after the merge: without --fetch). A missing file shows as not connected",
+   "k": "new",
+   "p": "memelab/desk_build.py"
+  }
  ],
  "wire": [
   "tools/build_web_dashboard.py line 1249, the app list: add \"memelab\" right after \"kalshilab\"",
-  "tools/web_public/sw.js, OTHER_APPS (line 102): add 'memelab/' next to 'kalshi/' if 'kalshilab/' is there too; no precache needed (the page loads about 100 KB itself)",
+  "tools/web_public/sw.js: nothing to add (Kalshi Lab is not in OTHER_APPS or SHELL either); only the usual CACHE number bump when it lands",
   "tools/web_public/renaissance/rooms.js, in the trading list right under the Kalshi Lab line: { \"t\": \"Meme Coin Lab\", \"d\": \"What new coins really paid, a danger checker, paper only\", \"href\": \"../memelab/\", \"added\": \"2026-12-26\" },",
   "tools/web_public/jarvis/apps.js: nothing (Kalshi Lab is not in it either); then tests/test_apps_list.py line 81: add \"memelab\" to the allowed names next to \"kalshilab\"",
   "tests/test_theme_switch.py line 35: add \"memelab/index.html\", right after \"kalshilab/index.html\",",
   "tests/run_area.py line 69: AREAS[\"memelab\"] = [\"w26_m_desk\"]",
   "after merging the m lanes: python -X utf8 memelab/desk_build.py  (rebuilds tools/web_public/memelab/data/*.json and js/score.js), and again after each nightly paper run"
  ],
- "left": ["The paper desk needs research/memelab/paper_state.json from lane m-paper", "The danger score's one-hour test was still running when this was first built: rerun the builder"]
+ "left": [
+  "The danger score's own one-hour test: rerun the builder when lane m-safe has its result",
+  "A live check by coin address (lane m-safe wrote it in memelab/safe/facts.js) is not on the page: it would send the address from his phone to four outside sites. Lead's call",
+  "Mix-up to know about: a script name clashed in the shared scratch folder, so commit 2a82ee71 on night-1226-m-paper was pushed from here. It holds only that lane's own paper_state.json update, under this lane's message"
+ ]
 }

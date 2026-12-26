@@ -94,9 +94,11 @@ def test_paper_state_is_read():
         r = os.path.join(t, "research", "memelab")
         os.makedirs(r)
         with open(os.path.join(r, "paper_state.json"), "w") as f:
-            json.dump({"made": "2026-12-26", "cash": 990, "start": 1000, "positions": [{"symbol": "X" * 40, "usd": 10}], "closed": []}, f)
+            json.dump({"at": 1798326545, "start": 1000, "cash": 975, "equity": 990, "desks": [{"id": "d", "name": "Desk", "trades": 1, "equity": 990}], "limits": {"max_open": 10}, "proof": {"trades": 467},
+                       "open": [{"desk": "d", "coin": "ethereum:0x" + "a" * 40, "symbol": "0xaaaaaaaa", "chain": "ethereum", "usd": 25}, {"desk": "d", "symbol": "X" * 40, "chain": None, "usd": 10}], "closed": []}, f)
         p = B.build(t, os.path.join(t, "out"), os.path.join(t, "js"))["paper"]
-        assert p["connected"] and p["cash"] == 990 and p["positions"][0]["name"] == "X" * 16 and p["trades"] == []
+        assert p["connected"] and p["cash"] == 975 and p["positions"][0]["name"] == "Coin on Ethereum" and p["positions"][1]["name"] == "X" * 16 and p["trades"] == [] and p["desks"][0]["equity"] == 990
+        assert "0xaaaa" not in json.dumps(p)
 
 
 if __name__ == "__main__":

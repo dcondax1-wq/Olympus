@@ -217,15 +217,18 @@ def paper(i):
     p = i.json(R + "paper_state.json", "paper")
     if not p:
         return gone("the first nightly paper run")
-    a = p.get("account") if isinstance(p.get("account"), dict) else p
+    names = {d.get("id"): str(d.get("name") or "")[:80] for d in p.get("desks") or []}
     def rows(x):
-        x = x if isinstance(x, list) else list(x.values()) if isinstance(x, dict) else []
-        return [{"name": str(r.get("symbol") or r.get("coin") or r.get("name") or "coin")[:16], "chain": r.get("chain"), "in": num(r.get("usd_in"), r.get("cost"), r.get("usd"), r.get("size_usd")),
-                 "now": num(r.get("value"), r.get("worth"), r.get("mark"), r.get("usd_out"), r.get("proceeds")), "pnl": num(r.get("pnl"), r.get("net"), r.get("pl")),
-                 "t": num(r.get("t_out"), r.get("closed_at"), r.get("t_in"), r.get("opened_at"), r.get("t")), "why": str(r.get("reason") or r.get("why") or r.get("exit") or "")[:80] or None} for r in x if isinstance(r, dict)][:60]
-    return {"connected": True, "at": p.get("at") or p.get("made") or p.get("made_at") or p.get("t"), "start": num(a.get("start"), a.get("start_usd"), p.get("start")), "cash": num(a.get("cash"), a.get("cash_usd"), p.get("cash")),
-            "equity": num(a.get("equity"), a.get("equity_usd"), a.get("total"), p.get("equity")), "note": p.get("note") if isinstance(p.get("note"), str) else None,
-            "positions": rows(p.get("positions") or p.get("open")), "trades": rows(p.get("trades") or p.get("closed") or p.get("closed_trades"))}
+        out = []
+        for r in (x if isinstance(x, list) else [])[:60]:
+            sym, chain = str(r.get("symbol") or ""), r.get("chain")                        # a new coin has no trusted name: never print a piece of its address
+            out.append({"name": "Coin on " + str(chain)[:16].capitalize() if chain else sym[:16] or "Coin", "desk": names.get(r.get("desk")), "in": num(r.get("usd"), r.get("cost")), "now": num(r.get("value"), r.get("back")),
+                        "pnl": num(r.get("pnl")), "t": num(r.get("sold"), r.get("t"), r.get("bought")), "why": str(r.get("why") or "")[:90] or None, "unknown": r.get("state") == "unknown"})
+        return out
+    keep = ("id", "name", "why", "tag", "trades", "net", "net_tax10", "median", "without_best", "ahead", "dead", "unknown", "open", "missed", "stopped", "cash", "equity")
+    lim, pr = p.get("limits") or {}, p.get("proof") or {}
+    return {"connected": True, "at": p.get("at") or p.get("made"), "start": num(p.get("start")), "cash": num(p.get("cash")), "equity": num(p.get("equity")), "desks": [{k: d.get(k) for k in keep} for d in p.get("desks") or []],
+            "limits": {k: num(lim.get(k)) for k in ("max_usd_a_coin", "max_open", "max_in_share", "stop_loss_share")}, "proof": {"trades": num(pr.get("trades")), "words": pr.get("words")}, "positions": rows(p.get("open") or p.get("positions")), "trades": rows(p.get("closed") or p.get("trades"))[::-1]}
 
 
 # ---- house rules, the plan, the sources
