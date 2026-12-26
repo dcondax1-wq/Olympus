@@ -1,6 +1,6 @@
 """Data hub `graveyard`: every idea on the tested and rejected list and why it died, as a field of lamps (wave 12-26, lane d-bots) -> nq/hubs/graveyard.json.
 
-    python -X utf8 tools/hubs/graveyard_build.py [--check]     # new entries that have no plain name yet are printed and named by rule
+    python -X utf8 tools/hubs/graveyard_build.py [--out PATH] [--check]     # new entries that have no plain name yet are printed and named by rule
 
 Reads docs/TESTED_AND_REJECTED.md (one top bullet = one idea; the same idea written down twice counts once), the plain names in graveyard_names.txt
 (key, family, cause, name | why) and the foundry count. The cause is our one-word reading of the written verdict. Nothing with $, an account word or a
@@ -13,7 +13,7 @@ import os
 import re
 import sys
 
-from tradesky_build import ROOT, write
+from tradesky_build import ROOT, out_path, write
 
 LIST = os.path.join(ROOT, "docs", "TESTED_AND_REJECTED.md")
 NAMES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "graveyard_names.txt")
@@ -124,5 +124,5 @@ def build(show=False) -> dict:
 
 if __name__ == "__main__":
     doc = build(True)
-    s = write(doc, OUT, "--check" in sys.argv)
+    s = write(doc, out_path(OUT), "--check" in sys.argv)
     print("graveyard", len(s), "bytes", doc["asof"], doc["n"], doc["one"], doc["headline"], doc["causes"])

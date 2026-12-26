@@ -8,6 +8,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(HERE, "tools", "web_public")
@@ -36,6 +37,8 @@ def builders():
     check("graveyard: every idea has a name of its own", len({r[0] for r in a["ideas"]}) == a["n"], [r[0] for r in a["ideas"] if sum(q[0] == r[0] for q in a["ideas"]) > 1])
     d = ts.build()
     check("trade sky: the same replay gives the same file", json.dumps(d) == json.dumps(ts.build()))
+    ld = ts.last_day()
+    check("trade sky: replayed up to a finished day", re.match(r"20\d\d-\d\d-\d\d$", ld) and json.load(open(ts.OUT, encoding="utf-8"))["asof"] <= ld, ld)
     T = d["t"]
     by = {}
     for r in T:
@@ -44,6 +47,13 @@ def builders():
     tot = sum(r[5] for r in T)
     best = sum(sorted((r[5] for r in T), reverse=True)[:63])
     check("trade sky: the headline numbers are the trades added up", f"{len(T):,}" in d["one"] and str(round(best)) in d["one"] and str(round(best - tot)) in d["one"], (len(T), tot, best, d["one"]))
+
+
+def out_flag():
+    p = os.path.join(tempfile.mkdtemp(), "x.json")
+    for f, a in (("tradesky", ["--stored"]), ("graveyard", [])):
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(HERE, "tools", "hubs", f + "_build.py"), "--out", p, *a], capture_output=True, timeout=60)
+        check(f + ": writes where the nightly run tells it to", os.path.isfile(p) and json.load(open(p, encoding="utf-8"))["id"] == f)
 
 
 def static():
@@ -70,6 +80,7 @@ def browser():
 
 if __name__ == "__main__":
     builders()
+    out_flag()
     static()
     if "--static" not in sys.argv:
         browser()

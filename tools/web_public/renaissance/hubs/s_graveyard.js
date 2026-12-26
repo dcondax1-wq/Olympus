@@ -40,7 +40,7 @@ const hub = {
     put('big', H.int(d.n)); put('asof', day(d.asof));
     const c = d.causes.map((x) => x[2]), book = d.ideas.filter((r) => r[4] > 1).length;
     put('mean', 'Easy edges are gone. In the biggest round, ' + d.round[0] + ' known strategies from books and papers, in ' + H.int(d.round[1]) + ' versions, took the same exam: ' + (d.round[2] || 'none') + ' passed. '
-      + c[1] + ' ideas died on costs alone and ' + c[2] + ' worked in one stretch only, so a good half year proves little. And ' + c[0] + ' changes to our own rules did not improve them: leaving them alone has been the better choice.');
+      + c[1] + ' ideas lost once costs were in and ' + c[2] + ' worked in one stretch only, so a good half year proves little. And ' + c[0] + ' changes to our own rules did not improve them: leaving them alone has been the better choice.');
     put('src', d.src + '. ' + d.n + ' ideas written down from ' + day(d.since) + ' to ' + day(d.asof) + '. Simulated tests.');
     const n = d.fams.map((f, i) => [f, d.ideas.filter((r) => r[1] === i).length, d.ideas.filter((r) => r[1] === i && r[2] === 6).length]).sort((a, b) => b[1] - a[1]).slice(0, 10);
     zero($('gyFams'), n.map((f) => ({ k: f[0], n: f[2] ? f[2] + ' still watched' : 'none left', v: f[1], s: String(f[1]) })));
@@ -114,7 +114,7 @@ const hub = {
     /* the walk */
     const NW = 100, zAt = (u) => Z0 + 7 + (Z1 + 6 - Z0 - 7) * u / (NW - 1), F = { run: false, u: 0, goal: 0, k: 0, on: false }; S1.walk = F;
     const where = (z) => { const n = new Array(7).fill(0); P.map((p, i) => [Math.abs(p.z - z), I[i][2]]).sort((a, b) => a[0] - b[0]).slice(0, 7).forEach((x) => { n[x[1]]++; }); const b = n.indexOf(Math.max(...n)); return SHORT[b][0].toUpperCase() + SHORT[b].slice(1); };
-    const sc = ctx.scrub({ label: 'Walk the field', walk: false, n: NW, value: NW - 1, fmt: (i) => (F.on || i < NW - 1 ? where(zAt(i) - 9) : 'The whole field'),
+    const sc = ctx.scrub({ label: 'Walk the field', walk: false, n: NW, value: NW - 1, fmt: (i) => (F.on || i < NW - 1 ? where(zAt(i) - 15) : 'The whole field'),
       on: (i, held) => { if (held) { F.run = false; F.goal = i; F.on = i < NW - 1; if (ctx.still) { F.u = i; } } else { F.on = F.run = true; F.u = F.goal = i >= NW - 1 ? 0 : i; } if (ctx.redraw) ctx.redraw(); } });
     const cv = $('hubGl'); cv.addEventListener('pointerdown', () => { if (F.run) { const b = document.querySelector('.hub-scrub-b'); if (b) b.click(); } });
     const eye = new THREE.Vector3(), look = new THREE.Vector3(), m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), tg = new THREE.Vector3(1.5, PHONE ? 1 : 0.5, PHONE ? -20 : -14), intro = !ctx.still && firstOpen('graveyard'), v3 = new THREE.Vector3(); let t0 = null;
@@ -131,7 +131,7 @@ const hub = {
         for (const g of tags) if (!g.near) g.hide = F.k > 0.3 || !!S1.hits || (intro && tt < 3);
         /* the walker reads the lamps just ahead, one at a time on each side; a search names its first three */
         if (S1.hits) { const h = S1.hits.slice(0, 60).filter((i) => { v3.copy(P[i]).project(cam); return v3.z < 1 && v3.x > (PHONE ? -0.9 : -0.25) && v3.x < 0.6 && v3.y > -0.7 && v3.y < 0.8; }); near.forEach((g, j) => { g.hide = F.k > 0.3 || h[j] == null; if (h[j] != null) name(g, h[j]); }); }
-        else if (F.k > 0.7) { const z = zAt(F.u), c = [null, null]; for (let i = 0; i < N; i++) { const a = z - P[i].z; if (a < 5.5 || a > 13) continue; const s = P[i].x < pathX(P[i].z) ? 0 : 1, w = Math.abs(P[i].x - pathX(P[i].z)) + Math.abs(a - 8) * 0.9 - (near[s].id === i && !near[s].hide ? 2.5 : 0); if (!c[s] || w < c[s][1]) c[s] = [i, w]; } near.forEach((g, s) => { g.hide = !c[s]; if (c[s]) name(g, c[s][0]); }); }
+        else if (F.k > 0.7) { const z = zAt(F.u), c = [null, null]; for (let i = 0; i < N; i++) { const a = z - P[i].z; if (a < 5.5 || a > (PHONE ? 30 : 18)) continue; v3.copy(P[i]).project(cam); if (Math.abs(v3.x) > 0.82) continue; const s = v3.x < 0 ? 0 : 1, w = a - big[i] * 6 - (near[s].id === i && !near[s].hide ? 5 : 0); if (!c[s] || w < c[s][1]) c[s] = [i, w]; } near.forEach((g, s) => { g.hide = !c[s]; if (c[s]) name(g, c[s][0]); }); }
         else near.forEach((g) => { g.hide = true; });
       } }, { redraw: ctx.redraw, dist: 46, hw: PHONE ? 10.5 : 19, hh: PHONE ? 11 : 11 });
   },

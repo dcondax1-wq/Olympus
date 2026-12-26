@@ -1,6 +1,6 @@
 {
  "lane": "d-bots",
- "done": false,
+ "done": true,
  "summary": "Two new hubs: five years of the day rules' simulated trades as star trails, and every idea ever tested as a lamp in a night field, with a box that answers 'was it tried?'.",
  "items": [
   {
@@ -59,13 +59,18 @@
    "p": "tools/hubs/graveyard_names.txt"
   },
   {
+   "t": "The nightly command replays the rules on the newest bars by itself (12 seconds); a check run gave exactly the same 1,439 rule trades as the stored replay",
+   "k": "test",
+   "p": "tools/hubs/tradesky_build.py"
+  },
+  {
    "t": "The tested and rejected list holds seven ideas written down twice; they count once here",
    "k": "found",
    "p": "docs/TESTED_AND_REJECTED.md"
   }
  ],
  "wire": [
-  "tools/hubs/nightly.py DATA_HUBS: (\"tradesky\", \"tradesky_build.py\"), (\"graveyard\", \"graveyard_build.py\"),   # a few seconds each, reads the repo only, no network",
+  "tools/hubs/nightly.py DATA_HUBS: (\"tradesky\", \"tradesky_build.py\"), (\"graveyard\", \"graveyard_build.py\"),   # 12 s and 1 s, both take --out, read the repo only, no network",
   "nightly commands by hand: python -X utf8 tools/hubs/tradesky_build.py ; python -X utf8 tools/hubs/graveyard_build.py",
   "renaissance/rooms.js Data room: {\"href\": \"hubs/tradesky.html\", \"title\": \"Trade sky\", \"line\": \"Five years of the day rules' simulated trades as star trails.\", \"added\": \"2026-12-26\"}",
   "renaissance/rooms.js Data room: {\"href\": \"hubs/graveyard.html\", \"title\": \"Idea graveyard\", \"line\": \"Every idea we tested and why it died. Ask if yours was tried.\", \"added\": \"2026-12-26\"}",
@@ -73,7 +78,7 @@
   "sw.js: add renaissance/hubs/{tradesky,graveyard}.html, s_tradesky.js, s_graveyard.js, bots_kit.js, bots.css, nq/hubs/{tradesky,graveyard}.json if hubs are precached"
  ],
  "left": [
-  "Trade sky only moves on when research/foundry/s-live-cg1/runs/atlas_NQ_1.0.json is replayed again; the nightly command re-reads it but does not replay",
+  "The bars in this checkout end mid-session on Dec 23, so the last finished day is Dec 22",
   "The replay leaves out one live rule: never holding against the other rule set. So the count is a little higher than live would be",
   "The cause of each idea is a short reading of a longer verdict; mixed ones got the main reason",
   "New ideas print 'no plain name yet' in the nightly run: add a line to tools/hubs/graveyard_names.txt",
