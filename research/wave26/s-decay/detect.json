@@ -1,0 +1,962 @@
+{
+ "pools": {
+  "H1": {
+   "trades": 104,
+   "sessions": 128,
+   "mean_r": 0.859,
+   "sd": 2.65,
+   "win": 36.5,
+   "touch": 57.7,
+   "a_week": 4.06
+  },
+  "H2": {
+   "trades": 74,
+   "sessions": 125,
+   "mean_r": 0.649,
+   "sd": 2.33,
+   "win": 32.4,
+   "touch": 59.5,
+   "a_week": 2.96
+  },
+  "2026": {
+   "trades": 178,
+   "sessions": 253,
+   "mean_r": 0.772,
+   "sd": 2.52,
+   "win": 34.8,
+   "touch": 58.4,
+   "a_week": 3.52
+  },
+  "OLD": {
+   "trades": 999,
+   "sessions": 1087,
+   "mean_r": 0.015,
+   "sd": 1.94,
+   "win": 19.1,
+   "touch": 48.2,
+   "a_week": 4.6
+  },
+  "OLD_A": {
+   "trades": 528,
+   "sessions": 570,
+   "mean_r": 0.025,
+   "sd": 1.97,
+   "win": 18.8,
+   "touch": 47.9,
+   "a_week": 4.63
+  },
+  "OLD_B": {
+   "trades": 471,
+   "sessions": 517,
+   "mean_r": 0.003,
+   "sd": 1.9,
+   "win": 19.5,
+   "touch": 48.6,
+   "a_week": 4.56
+  },
+  "ALL": {
+   "trades": 1177,
+   "sessions": 1340,
+   "mean_r": 0.129,
+   "sd": 2.06,
+   "win": 21.5,
+   "touch": 49.8,
+   "a_week": 4.39
+  }
+ },
+ "model": {
+  "m1": 0.8588668273764817,
+  "m0": 0.02491058111992153,
+  "var": 4.409986837709668,
+  "w1": 0.36538461538461536,
+  "w0": 0.1875,
+  "t1": 0.5769230769230769,
+  "t0": 0.4791666666666667,
+  "hazard": 0.01
+ },
+ "N": 4000,
+ "H": 126,
+ "change": 40,
+ "detectors": {
+  "ROLL20|10": {
+   "line": 0.3694,
+   "GOOD_H1": 10.9,
+   "GOOD_H2": 12.2,
+   "HALF": 64.8,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 13.2,
+    "in42": 54.2,
+    "in63": 74.7,
+    "in86": 86.3,
+    "median_days": 39
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 12.2,
+    "in42": 53.6,
+    "in63": 75.1,
+    "in86": 87.1,
+    "median_days": 39
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 22.8,
+    "in42": 74.6,
+    "in63": 90.5,
+    "in86": 96.8,
+    "median_days": 27
+   },
+   "DEAD_ch": {
+    "false_before": 2.2,
+    "in21": 26.7,
+    "in42": 60.2,
+    "in63": 76.2,
+    "in86": 86.7,
+    "median_days": 34
+   },
+   "BAD_ch": {
+    "false_before": 1.7,
+    "in21": 39.8,
+    "in42": 77.5,
+    "in63": 91.1,
+    "in86": 96.1,
+    "median_days": 24
+   },
+   "DEADB_ch": {
+    "false_before": 2.4,
+    "in21": 25.0,
+    "in42": 56.6,
+    "in63": 74.7,
+    "in86": 85.9,
+    "median_days": 36
+   },
+   "score63": 83.7
+  },
+  "ROLL20|20": {
+   "line": 0.2713,
+   "GOOD_H1": 20.5,
+   "GOOD_H2": 21.5,
+   "HALF": 78.7,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 17.1,
+    "in42": 65.4,
+    "in63": 85.0,
+    "in86": 94.0,
+    "median_days": 32
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 17.4,
+    "in42": 64.8,
+    "in63": 84.4,
+    "in86": 93.1,
+    "median_days": 32
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 28.5,
+    "in42": 84.0,
+    "in63": 95.9,
+    "in86": 99.1,
+    "median_days": 24
+   },
+   "DEAD_ch": {
+    "false_before": 4.4,
+    "in21": 35.3,
+    "in42": 69.6,
+    "in63": 83.9,
+    "in86": 91.0,
+    "median_days": 27
+   },
+   "BAD_ch": {
+    "false_before": 3.7,
+    "in21": 48.5,
+    "in42": 84.2,
+    "in63": 93.4,
+    "in86": 95.7,
+    "median_days": 21
+   },
+   "DEADB_ch": {
+    "false_before": 4.3,
+    "in21": 33.6,
+    "in42": 68.3,
+    "in63": 84.0,
+    "in86": 90.9,
+    "median_days": 28
+   },
+   "score63": 88.7
+  },
+  "ROLL40|10": {
+   "line": -0.0277,
+   "GOOD_H1": 10.4,
+   "GOOD_H2": 13.5,
+   "HALF": 69.7,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 0.0,
+    "in42": 28.1,
+    "in63": 78.1,
+    "in86": 90.0,
+    "median_days": 46
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 0.0,
+    "in42": 26.0,
+    "in63": 78.2,
+    "in86": 90.6,
+    "median_days": 46
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 0.0,
+    "in42": 39.8,
+    "in63": 93.2,
+    "in86": 98.5,
+    "median_days": 43
+   },
+   "DEAD_ch": {
+    "false_before": 0.0,
+    "in21": 15.7,
+    "in42": 61.7,
+    "in63": 83.9,
+    "in86": 93.4,
+    "median_days": 36
+   },
+   "BAD_ch": {
+    "false_before": 0.0,
+    "in21": 21.9,
+    "in42": 80.2,
+    "in63": 95.9,
+    "in86": 99.0,
+    "median_days": 31
+   },
+   "DEADB_ch": {
+    "false_before": 0.0,
+    "in21": 13.9,
+    "in42": 60.4,
+    "in63": 83.7,
+    "in86": 93.5,
+    "median_days": 37
+   },
+   "score63": 89.9
+  },
+  "ROLL40|20": {
+   "line": -0.1447,
+   "GOOD_H1": 20.3,
+   "GOOD_H2": 24.9,
+   "HALF": 83.2,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 0.0,
+    "in42": 33.5,
+    "in63": 87.3,
+    "in86": 95.5,
+    "median_days": 44
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 0.0,
+    "in42": 31.1,
+    "in63": 87.5,
+    "in86": 96.0,
+    "median_days": 45
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 0.0,
+    "in42": 42.9,
+    "in63": 96.9,
+    "in86": 99.7,
+    "median_days": 42
+   },
+   "DEAD_ch": {
+    "false_before": 0.0,
+    "in21": 25.4,
+    "in42": 74.6,
+    "in63": 92.5,
+    "in86": 97.5,
+    "median_days": 31
+   },
+   "BAD_ch": {
+    "false_before": 0.1,
+    "in21": 33.6,
+    "in42": 88.4,
+    "in63": 98.0,
+    "in86": 99.5,
+    "median_days": 26
+   },
+   "DEADB_ch": {
+    "false_before": 0.1,
+    "in21": 24.4,
+    "in42": 72.8,
+    "in63": 91.5,
+    "in86": 97.2,
+    "median_days": 31
+   },
+   "score63": 95.2
+  },
+  "STREAK|10": {
+   "line": 10.0,
+   "GOOD_H1": 7.5,
+   "GOOD_H2": 10.6,
+   "HALF": 60.7,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 23.4,
+    "in42": 51.2,
+    "in63": 68.9,
+    "in86": 80.1,
+    "median_days": 40
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 20.7,
+    "in42": 47.5,
+    "in63": 64.5,
+    "in86": 76.5,
+    "median_days": 44
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 34.9,
+    "in42": 66.2,
+    "in63": 82.4,
+    "in86": 91.4,
+    "median_days": 29
+   },
+   "DEAD_ch": {
+    "false_before": 2.1,
+    "in21": 26.3,
+    "in42": 51.9,
+    "in63": 67.5,
+    "in86": 79.8,
+    "median_days": 39
+   },
+   "BAD_ch": {
+    "false_before": 1.8,
+    "in21": 37.2,
+    "in42": 66.0,
+    "in63": 81.6,
+    "in86": 90.1,
+    "median_days": 28
+   },
+   "DEADB_ch": {
+    "false_before": 1.7,
+    "in21": 25.2,
+    "in42": 47.9,
+    "in63": 65.3,
+    "in86": 76.9,
+    "median_days": 44
+   },
+   "score63": 74.5
+  },
+  "STREAK|20": {
+   "line": 9.0,
+   "GOOD_H1": 13.8,
+   "GOOD_H2": 17.2,
+   "HALF": 72.8,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 31.4,
+    "in42": 62.6,
+    "in63": 78.8,
+    "in86": 88.3,
+    "median_days": 32
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 28.3,
+    "in42": 57.8,
+    "in63": 74.6,
+    "in86": 85.3,
+    "median_days": 35
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 43.4,
+    "in42": 75.8,
+    "in63": 89.2,
+    "in86": 95.8,
+    "median_days": 24
+   },
+   "DEAD_ch": {
+    "false_before": 4.3,
+    "in21": 33.2,
+    "in42": 60.5,
+    "in63": 76.1,
+    "in86": 85.6,
+    "median_days": 31
+   },
+   "BAD_ch": {
+    "false_before": 3.6,
+    "in21": 45.9,
+    "in42": 74.3,
+    "in63": 87.6,
+    "in86": 92.7,
+    "median_days": 23
+   },
+   "DEADB_ch": {
+    "false_before": 3.5,
+    "in21": 33.6,
+    "in42": 58.2,
+    "in63": 74.7,
+    "in86": 84.2,
+    "median_days": 34
+   },
+   "score63": 81.8
+  },
+  "DD|10": {
+   "line": 10.2493,
+   "GOOD_H1": 10.9,
+   "GOOD_H2": 9.7,
+   "HALF": 64.6,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 19.8,
+    "in42": 55.5,
+    "in63": 75.7,
+    "in86": 87.5,
+    "median_days": 37
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 17.6,
+    "in42": 54.0,
+    "in63": 75.1,
+    "in86": 86.9,
+    "median_days": 38
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 31.8,
+    "in42": 76.5,
+    "in63": 92.1,
+    "in86": 97.5,
+    "median_days": 27
+   },
+   "DEAD_ch": {
+    "false_before": 2.4,
+    "in21": 27.1,
+    "in42": 59.3,
+    "in63": 75.9,
+    "in86": 86.5,
+    "median_days": 34
+   },
+   "BAD_ch": {
+    "false_before": 2.1,
+    "in21": 40.2,
+    "in42": 77.2,
+    "in63": 91.0,
+    "in86": 95.8,
+    "median_days": 24
+   },
+   "DEADB_ch": {
+    "false_before": 2.2,
+    "in21": 25.4,
+    "in42": 56.7,
+    "in63": 76.0,
+    "in86": 87.0,
+    "median_days": 36
+   },
+   "score63": 83.5
+  },
+  "DD|20": {
+   "line": 8.6951,
+   "GOOD_H1": 20.2,
+   "GOOD_H2": 18.6,
+   "HALF": 79.3,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 31.1,
+    "in42": 69.3,
+    "in63": 86.2,
+    "in86": 94.5,
+    "median_days": 29
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 30.3,
+    "in42": 68.2,
+    "in63": 85.6,
+    "in86": 94.2,
+    "median_days": 29
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 46.5,
+    "in42": 85.7,
+    "in63": 96.5,
+    "in86": 99.0,
+    "median_days": 22
+   },
+   "DEAD_ch": {
+    "false_before": 4.8,
+    "in21": 38.2,
+    "in42": 69.0,
+    "in63": 83.5,
+    "in86": 90.7,
+    "median_days": 27
+   },
+   "BAD_ch": {
+    "false_before": 4.7,
+    "in21": 53.4,
+    "in42": 84.1,
+    "in63": 92.1,
+    "in86": 94.8,
+    "median_days": 19
+   },
+   "DEADB_ch": {
+    "false_before": 4.9,
+    "in21": 37.2,
+    "in42": 68.4,
+    "in63": 83.2,
+    "in86": 90.2,
+    "median_days": 28
+   },
+   "score63": 87.8
+  },
+  "CUSUM_WIN|10": {
+   "line": 3.0393,
+   "GOOD_H1": 11.4,
+   "GOOD_H2": 19.8,
+   "HALF": 83.1,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 24.6,
+    "in42": 73.5,
+    "in63": 90.5,
+    "in86": 96.9,
+    "median_days": 30
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 20.9,
+    "in42": 68.4,
+    "in63": 88.5,
+    "in86": 95.8,
+    "median_days": 31
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 37.5,
+    "in42": 86.6,
+    "in63": 97.4,
+    "in86": 99.7,
+    "median_days": 24
+   },
+   "DEAD_ch": {
+    "false_before": 1.9,
+    "in21": 37.0,
+    "in42": 76.2,
+    "in63": 91.0,
+    "in86": 96.2,
+    "median_days": 26
+   },
+   "BAD_ch": {
+    "false_before": 1.7,
+    "in21": 51.2,
+    "in42": 89.1,
+    "in63": 96.6,
+    "in86": 97.9,
+    "median_days": 20
+   },
+   "DEADB_ch": {
+    "false_before": 2.1,
+    "in21": 34.3,
+    "in42": 72.2,
+    "in63": 88.1,
+    "in86": 94.3,
+    "median_days": 27
+   },
+   "score63": 93.8
+  },
+  "CUSUM_WIN|20": {
+   "line": 2.6933,
+   "GOOD_H1": 20.3,
+   "GOOD_H2": 29.0,
+   "HALF": 89.5,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 36.8,
+    "in42": 81.1,
+    "in63": 93.8,
+    "in86": 98.2,
+    "median_days": 25
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 33.4,
+    "in42": 77.4,
+    "in63": 92.9,
+    "in86": 98.0,
+    "median_days": 26
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 51.8,
+    "in42": 91.2,
+    "in63": 98.8,
+    "in86": 99.9,
+    "median_days": 20
+   },
+   "DEAD_ch": {
+    "false_before": 4.9,
+    "in21": 46.2,
+    "in42": 79.9,
+    "in63": 91.0,
+    "in86": 94.2,
+    "median_days": 22
+   },
+   "BAD_ch": {
+    "false_before": 4.3,
+    "in21": 61.0,
+    "in42": 90.2,
+    "in63": 95.0,
+    "in86": 95.5,
+    "median_days": 17
+   },
+   "DEADB_ch": {
+    "false_before": 4.4,
+    "in21": 44.2,
+    "in42": 77.5,
+    "in63": 89.5,
+    "in86": 93.8,
+    "median_days": 23
+   },
+   "score63": 93.0
+  },
+  "CUSUM_TOUCH|10": {
+   "line": 2.6262,
+   "GOOD_H1": 9.4,
+   "GOOD_H2": 1.7,
+   "HALF": 31.0,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 0.8,
+    "in42": 10.8,
+    "in63": 28.0,
+    "in86": 45.4,
+    "median_days": 92
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 0.7,
+    "in42": 8.9,
+    "in63": 24.2,
+    "in86": 41.1,
+    "median_days": 100
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 1.9,
+    "in42": 19.4,
+    "in63": 41.1,
+    "in86": 64.0,
+    "median_days": 71
+   },
+   "DEAD_ch": {
+    "false_before": 0.7,
+    "in21": 5.8,
+    "in42": 21.3,
+    "in63": 37.8,
+    "in86": 53.2,
+    "median_days": 81
+   },
+   "BAD_ch": {
+    "false_before": 0.7,
+    "in21": 9.4,
+    "in42": 30.1,
+    "in63": 52.3,
+    "in86": 69.6,
+    "median_days": 60
+   },
+   "DEADB_ch": {
+    "false_before": 0.6,
+    "in21": 4.5,
+    "in42": 17.2,
+    "in63": 32.8,
+    "in86": 47.7,
+    "median_days": null
+   },
+   "score63": 45.0
+  },
+  "CUSUM_TOUCH|20": {
+   "line": 2.1676,
+   "GOOD_H1": 19.2,
+   "GOOD_H2": 5.0,
+   "HALF": 46.0,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 3.3,
+    "in42": 21.9,
+    "in63": 43.9,
+    "in86": 60.7,
+    "median_days": 70
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 2.8,
+    "in42": 18.4,
+    "in63": 39.0,
+    "in86": 56.6,
+    "median_days": 76
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 6.2,
+    "in42": 33.6,
+    "in63": 58.5,
+    "in86": 77.3,
+    "median_days": 55
+   },
+   "DEAD_ch": {
+    "false_before": 2.4,
+    "in21": 12.2,
+    "in42": 34.2,
+    "in63": 51.9,
+    "in86": 66.2,
+    "median_days": 60
+   },
+   "BAD_ch": {
+    "false_before": 2.7,
+    "in21": 17.8,
+    "in42": 43.8,
+    "in63": 65.5,
+    "in86": 79.3,
+    "median_days": 47
+   },
+   "DEADB_ch": {
+    "false_before": 2.4,
+    "in21": 10.2,
+    "in42": 28.4,
+    "in63": 46.2,
+    "in86": 61.5,
+    "median_days": 67
+   },
+   "score63": 58.7
+  },
+  "CUSUM_R|10": {
+   "line": 4.1206,
+   "GOOD_H1": 9.7,
+   "GOOD_H2": 12.8,
+   "HALF": 72.5,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 6.2,
+    "in42": 53.8,
+    "in63": 81.5,
+    "in86": 93.1,
+    "median_days": 39
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 5.7,
+    "in42": 53.0,
+    "in63": 81.9,
+    "in86": 93.2,
+    "median_days": 40
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 12.0,
+    "in42": 76.4,
+    "in63": 95.4,
+    "in86": 99.3,
+    "median_days": 31
+   },
+   "DEAD_ch": {
+    "false_before": 0.8,
+    "in21": 22.2,
+    "in42": 65.1,
+    "in63": 85.9,
+    "in86": 94.8,
+    "median_days": 33
+   },
+   "BAD_ch": {
+    "false_before": 0.5,
+    "in21": 32.8,
+    "in42": 83.8,
+    "in63": 96.4,
+    "in86": 98.9,
+    "median_days": 26
+   },
+   "DEADB_ch": {
+    "false_before": 0.7,
+    "in21": 19.5,
+    "in42": 64.1,
+    "in63": 85.6,
+    "in86": 94.3,
+    "median_days": 34
+   },
+   "score63": 91.2
+  },
+  "CUSUM_R|20": {
+   "line": 3.4522,
+   "GOOD_H1": 20.2,
+   "GOOD_H2": 23.1,
+   "HALF": 84.0,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 17.5,
+    "in42": 69.4,
+    "in63": 90.0,
+    "in86": 96.9,
+    "median_days": 32
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 16.5,
+    "in42": 68.6,
+    "in63": 89.4,
+    "in86": 96.7,
+    "median_days": 32
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 29.8,
+    "in42": 87.3,
+    "in63": 98.1,
+    "in86": 99.8,
+    "median_days": 25
+   },
+   "DEAD_ch": {
+    "false_before": 3.0,
+    "in21": 34.6,
+    "in42": 75.4,
+    "in63": 89.8,
+    "in86": 95.0,
+    "median_days": 27
+   },
+   "BAD_ch": {
+    "false_before": 2.5,
+    "in21": 50.0,
+    "in42": 89.5,
+    "in63": 96.1,
+    "in86": 97.2,
+    "median_days": 20
+   },
+   "DEADB_ch": {
+    "false_before": 2.7,
+    "in21": 33.8,
+    "in42": 74.5,
+    "in63": 89.6,
+    "in86": 95.0,
+    "median_days": 27
+   },
+   "score63": 92.9
+  },
+  "BAYES|10": {
+   "line": 0.9201,
+   "GOOD_H1": 10.6,
+   "GOOD_H2": 12.7,
+   "HALF": 74.4,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 0.5,
+    "in42": 40.7,
+    "in63": 78.4,
+    "in86": 92.8,
+    "median_days": 45
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 0.5,
+    "in42": 40.5,
+    "in63": 78.1,
+    "in86": 92.9,
+    "median_days": 46
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 1.7,
+    "in42": 65.0,
+    "in63": 94.1,
+    "in86": 99.3,
+    "median_days": 37
+   },
+   "DEAD_ch": {
+    "false_before": 0.1,
+    "in21": 19.1,
+    "in42": 65.6,
+    "in63": 88.0,
+    "in86": 96.6,
+    "median_days": 34
+   },
+   "BAD_ch": {
+    "false_before": 0.2,
+    "in21": 28.1,
+    "in42": 83.7,
+    "in63": 97.4,
+    "in86": 99.5,
+    "median_days": 27
+   },
+   "DEADB_ch": {
+    "false_before": 0.1,
+    "in21": 16.6,
+    "in42": 64.2,
+    "in63": 87.4,
+    "in86": 96.4,
+    "median_days": 35
+   },
+   "score63": 92.7
+  },
+  "BAYES|20": {
+   "line": 0.848,
+   "GOOD_H1": 20.3,
+   "GOOD_H2": 24.1,
+   "HALF": 85.8,
+   "DEAD_day0": {
+    "false_before": 0.0,
+    "in21": 3.2,
+    "in42": 59.1,
+    "in63": 88.8,
+    "in86": 96.9,
+    "median_days": 38
+   },
+   "DEADB_day0": {
+    "false_before": 0.0,
+    "in21": 2.9,
+    "in42": 57.9,
+    "in63": 87.8,
+    "in86": 96.8,
+    "median_days": 38
+   },
+   "BAD_day0": {
+    "false_before": 0.0,
+    "in21": 7.4,
+    "in42": 80.0,
+    "in63": 97.2,
+    "in86": 99.8,
+    "median_days": 31
+   },
+   "DEAD_ch": {
+    "false_before": 1.1,
+    "in21": 31.6,
+    "in42": 77.5,
+    "in63": 93.2,
+    "in86": 97.5,
+    "median_days": 27
+   },
+   "BAD_ch": {
+    "false_before": 1.0,
+    "in21": 45.7,
+    "in42": 91.3,
+    "in63": 97.8,
+    "in86": 98.8,
+    "median_days": 22
+   },
+   "DEADB_ch": {
+    "false_before": 0.8,
+    "in21": 31.2,
+    "in42": 76.6,
+    "in63": 92.9,
+    "in86": 97.8,
+    "median_days": 28
+   },
+   "score63": 95.5
+  }
+ }
+}
