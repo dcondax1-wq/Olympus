@@ -40,7 +40,7 @@ const hub = {
   bloom: { strength: 0.5, radius: 0.62, threshold: 0.55 },
   orbit: { yaw: 0.8, pitch: PHONE ? 0.4 : 0.31, dist: PHONE ? 142 : 124, minPitch: 0.06, maxPitch: 1.25, minDist: 26, maxDist: 260, drift: 0.05 },
   async data() { const d = await json('../../nq/hubs/skyline.json'); if (!d.cells || !d.cells.length) throw new Error('no volume in skyline.json'); return d; },
-  one: (d) => { const r = d.rank / d.blocks; return 'NQ sits in a ' + (r > 0.6 ? 'quiet' : r > 0.3 ? 'normal' : 'busy') + ' part of town: number ' + d.rank + ' of ' + d.blocks + ' price blocks by volume. The busiest is ' + rng(d.total.reduce((a, b) => (b[1] > a[1] ? b : a))[0] * 100) + '.'; },
+  one: (d) => { const r = d.rank / d.blocks; return 'NQ sits in a ' + (r > 0.6 ? 'quiet' : r > 0.3 ? 'normal' : 'busy') + ' part of town: number ' + d.rank + ' of ' + d.blocks + ' price blocks by volume since 2021. The busiest is ' + rng(d.total.reduce((a, b) => (b[1] > a[1] ? b : a))[0] * 100) + '.'; },
   text(d) {
     const top = d.total.reduce((a, b) => (b[1] > a[1] ? b : a)), s = d.tests.speed, p = d.tests.pull;
     put('big', H.pts(d.now)); put('bigK', 'last close · ' + H.md(d.asof)); put('asof', day(d.asof));
@@ -56,11 +56,17 @@ const hub = {
       const r = d.total.find((x) => x[0] === Math.floor(v / 100)); if (!r) return ['Never traded', 'No contract has changed hands at ' + k1(v) + ' since October 2021.'];
       const rk = 1 + d.total.filter((x) => x[1] > r[1]).length, w = rk / d.blocks;
       return [(w < 1 / 3 ? 'Busy' : w < 2 / 3 ? 'Normal' : 'Thin') + ', number ' + rk + ' of ' + d.blocks, rng(r[0] * 100) + ': ' + r[1].toFixed(1) + ' million contracts on ' + H.int(r[2]) + ' days, last on ' + day(r[3]) + '.']; });
-    const box = document.getElementById('skProf'); if (!box) return;
-    const T = d.total, a = T[0][0], z = T[T.length - 1][0] + 1, mx = top[1], v = svg('svg', { viewBox: '0 0 ' + (z - a) + ' 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    for (const r of T) { const hh = 100 * r[1] / mx; v.append(svg('rect', { x: r[0] - a, width: 0.8, y: 100 - hh, height: hh, class: r[0] * 100 >= d.area[0] && r[0] * 100 < d.area[1] ? 'in' : '' })); }
-    v.append(svg('line', { x1: d.now / 100 - a, x2: d.now / 100 - a, y1: 0, y2: 100 }));
-    const ax = el('div', 'pk-ax'); ax.append(el('span', '', k1(a * 100)), el('span', '', k1(Math.round((a + z) / 2) * 100)), el('span', '', k1(z * 100))); box.append(v, ax);
+    const box = document.getElementById('skProf'), seg = document.getElementById('skSeg'); if (!box || !seg) return;
+    const V = [{ name: '5 years', step: 100, lo: d.total[0][0] * 100, v: d.total.map((r) => r[1]), area: d.area, busy: top[0] * 100, all: true }, ...d.win];
+    const show = (w) => {
+      box.textContent = ''; const n = w.v.length, mx = Math.max(...w.v), g = svg('svg', { viewBox: '0 0 ' + n + ' 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+      w.v.forEach((v, i) => { const p = w.lo + i * w.step, hh = 100 * v / mx; g.append(svg('rect', { x: i, width: 0.8, y: 100 - hh, height: hh, class: p >= w.area[0] && p < w.area[1] ? 'in' : '' })); });
+      const x = (d.now - w.lo) / w.step; g.append(svg('line', { x1: x, x2: x, y1: 0, y2: 100 }));
+      const ax = el('div', 'pk-ax'); ax.append(el('span', '', k1(w.lo)), el('span', '', k1(w.lo + n * w.step))); const inn = d.now >= w.area[0] && d.now < w.area[1];
+      box.append(g, ax, el('p', '', 'Busiest: ' + k1(w.busy) + ' to ' + k1(w.busy + w.step) + '. 70% of the trading: ' + k1(w.area[0]) + ' to ' + k1(w.area[1]) + '. Price now is ' + (inn ? 'inside it' : d.now < w.area[0] ? 'below it' : 'above it') + (w.all ? '. Prices as printed on the day.' : '. Prices as on the NQ1! chart today, ' + w.n + ' sessions since ' + day(w.since) + '.')));
+      [...seg.children].forEach((b, i) => b.setAttribute('aria-pressed', String(V[i] === w)));
+    };
+    for (const w of V) { const b = el('button', '', w.name); b.type = 'button'; b.addEventListener('click', () => show(w)); seg.append(b); } show(V[0]);
   },
   build(ctx, d) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(42, 1, 0.3, 900), N = d.months;
@@ -151,7 +157,7 @@ const hub = {
           const e = dt && F.init ? 1 - Math.exp(-dt * 2.6) : 1; F.eye.lerp(F.a, e); F.look.lerp(F.b, e); F.init = true;
           const k = F.k * F.k * (3 - 2 * F.k); F.m.lookAt(F.eye, F.look, cam.up); F.q.setFromRotationMatrix(F.m); cam.position.lerp(F.eye, k); cam.quaternion.slerp(F.q, k); cam.updateMatrixWorld();
         } else F.init = false;
-      } }, { redraw: ctx.redraw, dist: PHONE ? 142 : 124, hw: PHONE ? 25 : 56, hh: PHONE ? 26 : 34 });
+      } }, { redraw: ctx.redraw, dist: PHONE ? 142 : 124, hw: PHONE ? 25 : 46, hh: PHONE ? 26 : 30 });
   },
 };
 boot(hub);

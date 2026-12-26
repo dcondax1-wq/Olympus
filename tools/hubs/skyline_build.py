@@ -93,6 +93,29 @@ def tests(b: pd.DataFrame, d: pd.DataFrame) -> dict:
                      "pm": round(float(1.96 * diff.std() / np.sqrt(len(P))), 3)}}
 
 
+def area70(full):
+    """the block numbers [a, z] that hold 70% of the volume, grown from the tallest block outwards. full: a Series on every block number."""
+    a = z = int(full.idxmax())
+    s, tot = float(full[a]), float(full.sum())
+    while s < .7 * tot:
+        up, dn = full.get(z + 1, -1), full.get(a - 1, -1)
+        if up >= dn:
+            z += 1; s += max(up, 0)
+        else:
+            a -= 1; s += max(dn, 0)
+    return a, z
+
+
+def window(b, d, n, step, name):
+    """the last n sessions, on the joined chart's prices (what the NQ1! chart shows today), finer blocks"""
+    w = b[b["sess"] >= d.index[-n]]
+    _, k, v = spread(w["low"].values, w["high"].values, w["vol"].values, step)
+    t = pd.Series(v).groupby(k).sum()
+    t = t.reindex(range(t.index.min(), t.index.max() + 1), fill_value=0.0)
+    a, z = area70(t)
+    return {"name": name, "step": step, "n": n, "since": str(d.index[-n].date()), "lo": int(t.index[0]) * step, "v": [round(float(x) / 1e6, 4) for x in t], "area": [a * step, (z + 1) * step], "busy": int(t.idxmax()) * step}
+
+
 def build() -> dict:
     b = pc.load()
     d = pc.sessions(b)
@@ -122,14 +145,7 @@ def build() -> dict:
     mid = full.iloc[lo_e:hi_e].rolling(3).sum().dropna()
     tk = int(mid.idxmin()) - 2
     # the 70% area: from the tallest block outwards
-    a = z = int(top.index[0])
-    s = float(full[a])
-    while s < .7 * tot:
-        up, dn = full.get(z + 1, -1), full.get(a - 1, -1)
-        if up >= dn:
-            z += 1; s += max(up, 0)
-        else:
-            a -= 1; s += max(dn, 0)
+    a, z = area70(full)
     ser = b.groupby(mon - m0)
     path = [[int(m), round(float((g["close"] - g["off"]).iat[-1])), round(float((g["low"] - g["off"]).min())), round(float((g["high"] - g["off"]).max()))] for m, g in ser]
     t = tests(b, d)
@@ -150,7 +166,7 @@ def build() -> dict:
             "cells": [[int(m), int(kk), round(x / 1000, 1)] for (m, kk), x in C.items()],
             "total": [[int(kk), round(r.v / 1e6, 3), int(r.s), str(pd.Timestamp(r["last"]).date())] for kk, r in T.iterrows()],
             "path": path, "peaks": peaks, "thin": [tk * STEP, (tk + 3) * STEP, round(float(mid.min()) / 3 / (tot / len(full)), 2)], "area": [a * STEP, (z + 1) * STEP],
-            "above": round(above, 4), "rank": rank, "blocks": int(len(full)), "tests": t}
+            "above": round(above, 4), "rank": rank, "win": [window(b, d, 252, 50, "1 year"), window(b, d, 63, 25, "3 months"), window(b, d, 10, 10, "2 weeks")], "blocks": int(len(full)), "tests": t}
 
 
 if __name__ == "__main__":

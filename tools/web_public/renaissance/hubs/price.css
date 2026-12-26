@@ -41,3 +41,9 @@ body.hub-skyline .hub-card, body.hub-magnets .hub-card { background: var(--fk-so
 .pk-ask :is(input, button):focus-visible { outline: 2px solid var(--pk-c); outline-offset: 1px; }
 .pk-out { margin-top: 12px; }
 .pk-out b { font: 600 18px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--pk-c); font-variant-numeric: tabular-nums; }
+.pk-pair + p, .pk > div + p { margin-top: 24px; }
+.pk-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 14px; border: 1px solid var(--hub-hair); }
+.pk-seg button { min-height: 44px; min-width: 0; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--hub-dim); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+.pk-seg button[aria-pressed="true"] { background: var(--hub-hair2); color: var(--hub-ink); }
+.pk-seg button:focus-visible { outline: 2px solid var(--pk-c); outline-offset: 1px; }
+.pk-prof > p { margin-top: 8px; }

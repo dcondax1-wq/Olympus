@@ -7,8 +7,8 @@ import { GLSL, lines, segs, filmed } from './filmkit.js?v=2';
 import { el, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=1';
 
 reg('magnets');
-const NAME = ['Day high', 'Day low', 'New York gap', 'Weekend gap'], KEY = { high: 0, low: 1, gap: 2, week: 3 };
-const COL = ['#6FE9F0', '#FF8FA6', '#A99BFF', '#A99BFF'];
+const NAME = ['Day high', 'Day low', 'New York gap', 'Weekend gap', 'Busiest price'], KEY = { high: 0, low: 1, gap: 2, week: 3, poc: 4 };
+const COL = ['#6FE9F0', '#FF8FA6', '#A99BFF', '#A99BFF', '#8FB8FF'];
 const PHONE = innerWidth < 900, LX = 120, HY = 58;
 const pts = (o) => H.pts(Math.abs(o.pts), Math.abs(o.pts) < 100 ? 2 : 0) + (o.pts > 0 ? ' up' : ' down');
 const inWeek = (o) => pct(o.p[1]);
@@ -26,10 +26,11 @@ const hub = {
     const same = Math.abs(w[1] - w[2]) <= d.pm;
     put('mean1', (same ? 'No. ' : 'Yes, a little. ') + 'Within a week price was back at an old high or low ' + (w[1] * 100).toFixed(1) + '% of the time. A price just as far on the other side, where nothing had happened, was reached ' + (w[2] * 100).toFixed(1) + '% of the time.');
     pairs(document.getElementById('mgPool'), d.pool.map((r) => ({ k: by(r[0]), n: 'n ' + H.int(r[3]), a: r[1], b: r[2] })), ['Old high or low', 'Same distance, other side', 1]);
+    pairs(document.getElementById('mgKinds'), Object.values(d.kinds).map((k) => ({ k: k.name, n: 'n ' + H.int(k.back[1][3]), a: k.back[1][1], b: k.back[1][2] })), ['Back within a week', 'Same distance, other side', 1]);
     const A = d.ages, any = A.some((r) => Math.abs(r[1] - r[2]) > r[4]);
     put('mean2', (any ? 'One age group stands out below. ' : 'No. ') + 'Every evening since 2022, each untouched high and low up to three usual days away was checked: was it reached in the next week, against how often price goes that far that way.');
     pairs(document.getElementById('mgAges'), A.map((r) => ({ k: r[0][0].toUpperCase() + r[0].slice(1), n: '±' + Math.round(r[4] * 100) + ' points', a: r[1], b: r[2] })), ['Untouched level', 'Any price that far']);
-    put('mean3', 'Use an old high or low as a place on the map, not as a reason for a trade. Distance sets the odds: a level a quarter of a day away is usually hit, one three days away usually is not, and its age or its name changes nothing we could measure.');
+    put('mean3', 'Use an old high or low as a place on the map, not as a reason for a trade. Distance sets the odds: over the next week NQ reached a price half a usual day above it ' + pct(d.grid.up[5][1]) + ' of the time, one day above ' + pct(d.grid.up[10][1]) + ', two days above ' + pct(d.grid.up[20][1]) + '.' + (same && !any ? ' Its age and its name changed nothing we could measure.' : ''));
     put('src', d.src + '. ' + H.int(d.levels) + ' levels over ' + H.int(d.sessions) + ' sessions, ' + day(d.since) + ' to ' + day(d.asof) + '. A usual day is the average range of the last 20 sessions, ' + H.int(d.adr) + ' points now.');
     const odds = (px) => { const x = Math.min(8, Math.abs(px - d.now) / d.adr) / d.grid.step, a = Math.floor(x), G = px >= d.now ? d.grid.up : d.grid.dn, g = G[a], h = G[Math.min(G.length - 1, a + 1)]; return g.map((v, i) => v + (h[i] - v) * (x - a)); };
     ask(document.getElementById('mgAsk'), d.now + Math.round(d.adr / 50) * 25, 25, (v) => { const p = odds(v), m = Math.abs(v - d.now);
@@ -58,7 +59,7 @@ const hub = {
     const rnd = H.rng(1226), side = (k) => (k === 0 ? 1 : k === 1 ? -1 : 0), pt = (l, u, tilt) => {
       const [k, t, w, p, open] = l, x0 = X(t), x1 = X(Math.min(N - 1, t + w)), W = (x1 - x0) / 2, R = 1.5 + 7.2 * Math.sqrt(w / 20) , y0 = Y(p);
       if (open) { const a = u, z = side(k) || (tilt > 0 ? 1 : -1) * 0.5; const s = 1 - Math.exp(-a * 5); return [x0 + (x1 - x0) * a, y0, z * R * 0.55 * s * (1 - a * a * 0.9)]; }
-      const a = Math.PI * u, s = Math.sin(a), dir = side(k), th = dir ? tilt : tilt + (k === 2 ? Math.PI / 2 : -Math.PI / 2);
+      const a = Math.PI * u, s = Math.sin(a), dir = side(k), th = dir ? tilt : tilt + (k === 2 || k === 4 ? Math.PI / 2 : -Math.PI / 2);
       return [x0 + W * (1 - Math.cos(a)), y0 + s * R * Math.sin(th) * 0.55, (dir || 1) * s * R * Math.cos(th)];
     };
     const tilts = L.map((l) => (rnd() - 0.5) * 1.5);
@@ -68,7 +69,7 @@ const hub = {
     /* drawn in the order time ran, so the field can grow day by day */
     const ord = Array.from({ length: nS }, (_, i) => i).sort((a, b) => len[a] - len[b]), sg2 = new Float32Array(nS * 6), cl2 = new Float32Array(nS * 6), len2 = new Float32Array(nS);
     ord.forEach((j, i) => { sg2.set(sg.subarray(6 * j, 6 * j + 6), 6 * i); cl2.set(cl.subarray(6 * j, 6 * j + 6), 6 * i); len2[i] = len[j]; });
-    const field = lines(sg2, cl2, 1.3, { a: PHONE ? 0.82 : 0.95 }); field.m.vertexShader = field.m.vertexShader.replace('(position.x * 2. - 1.) * .5', '0.');      /* no overlap at the joints: additive ends would bead */
+    const field = lines(sg2, cl2, 1.3, { a: PHONE ? 0.66 : 0.95 }); field.m.vertexShader = field.m.vertexShader.replace('(position.x * 2. - 1.) * .5', '0.');      /* no overlap at the joints: additive ends would bead */
     field.mesh.renderOrder = 2; scene.add(field.mesh);
     const upTo = (t) => { let a = 0, b = nS; while (a < b) { const m = (a + b) >> 1; if (len2[m] <= t) a = m + 1; else b = m; } return a; };
 
@@ -100,7 +101,7 @@ const hub = {
     }
     const lg = d.longest, li = L.findIndex((l) => !l[4] && l[2] === lg.w && l[0] === KEY[lg.k]);
     if (li >= 0) { const m = pt(L[li], 0.5, tilts[li]), p = new THREE.Vector3(...m); tags.push({ key: 1, el: ctx.tag('<b>' + H.int(lg.w) + ' sessions</b> <i>longest wait</i>', COL[KEY[lg.k]]), p });
-      picks.push({ p, kick: 'Longest wait', title: H.pts(lg.px), color: COL[KEY[lg.k]], rows: [['Level', NAME[KEY[lg.k]]], ['Made', day(lg.d)], ['Came back', day(lg.back)], ['Waited', H.int(lg.w) + ' sessions']], note: 'The high before the 2022 fall. It took that long to trade there again on the joined chart.' }); }
+      picks.push({ p, kick: 'Longest wait', title: H.pts(lg.px), color: COL[KEY[lg.k]], rows: [['Level', NAME[KEY[lg.k]]], ['Made', day(lg.d)], ['Came back', day(lg.back)], ['Waited', H.int(lg.w) + ' sessions']], note: lg.d === '2021-11-22' ? 'The high before the 2022 fall. It took that long to trade there again on the joined chart.' : '' }); }
     for (const [t, y] of d.years) tags.push({ el: ctx.tag('<i>' + y + '</i>', '#7FE3E8'), p: new THREE.Vector3(X(t), -HY / 2 - 3, 0) });
 
     /* the slider: the field as it stood in any week */

@@ -6,6 +6,7 @@
 Prices are the NQ1! chart's (contract rolls joined: a roll is not a gap). Reads data/ only, no network.
 Levels: each session's high and low (6 PM to 5 PM ET); the New York gap (4 PM close to the next 9:30 open, 0.1 of a usual day or more), filled when price
 trades back at that close from 9:30 on; the weekend gap (Friday's last price to Sunday's first), same size rule.
+The busiest price of each session (the middle of its busiest 25-point block, volume spread over 5-minute bars), the chart crowd's "naked POC".
 Came back = the first later session that trades at the level. Control = a price just as far away on the other side, same clock, same days: if old
 levels pull, they must be reached more often than that.
 """
@@ -17,9 +18,10 @@ import numpy as np
 import pandas as pd
 
 import price_core as pc
+from skyline_build import spread
 
 HZ = (1, 5, 20, 60, 250)
-NAMES = {"high": "Day high", "low": "Day low", "gap": "New York gap", "week": "Weekend gap"}
+NAMES = {"high": "Day high", "low": "Day low", "gap": "New York gap", "week": "Weekend gap", "poc": "Busiest price"}
 BANDS = ((0, .25), (.25, .5), (.5, 1), (1, 2), (2, 4), (4, 99))
 
 
@@ -35,11 +37,14 @@ def levels(b, d):
     # the part of each session from 9:30 on (for the New York gap on its own day)
     late = b[(b["x"] >= 570) & (b["x"] < 1020)].groupby("sess")
     lh, ll = late["high"].max().reindex(d.index).values, late["low"].min().reindex(d.index).values
+    i, k, v = spread(b["low"].values, b["high"].values, b["vol"].values, 25)
+    pr = pd.DataFrame({"s": b["sess"].values[i], "k": k, "v": v}).groupby(["s", "k"])["v"].sum()
+    poc = (pr.groupby(level=0).idxmax().map(lambda q: q[1]) * 25 + 12.5).reindex(d.index).values
     out = []
     add = lambda k, t, px, ref, w, c, open_: out.append({"k": k, "t": t, "px": px, "ref": ref, "w": w, "c": c, "left": open_})
     for t in range(n - 1):
         c, left = d["c"].iat[t], n - 1 - t
-        for k, px in (("high", H[t]), ("low", L[t])):
+        for k, px in (("high", H[t]), ("low", L[t]), ("poc", poc[t])):
             add(k, t, px, c, wait(H, L, t + 1, px), wait(H, L, t + 1, 2 * c - px), left)
     for t in range(1, n):
         adr = d["adr"].iat[t]
@@ -138,7 +143,7 @@ def build() -> dict:
     wk = d["c"].groupby(np.arange(len(d)) // 5).last()
     wire = [[int(min(i * 5 + 4, len(d) - 1)), round(float(v))] for i, v in wk.items()]
     long = q[q["w"].notna()].sort_values("w", ascending=False).iloc[0]
-    lg = {"k": long.k, "d": str(d.index[int(long.t)].date()), "w": int(long.w), "px": round(float(long.px), 2), "back": str(d.index[int(long.t) + int(long.w) - (0 if long.k in ("high", "low") else 1)].date())}
+    lg = {"k": long.k, "d": str(d.index[int(long.t)].date()), "w": int(long.w), "px": round(float(long.px), 2), "back": str(d.index[int(long.t) + int(long.w) - (0 if long.k in ("high", "low", "poc") else 1)].date())}
     n5 = pool[1]
     gap = n5[1] - n5[2]
     say = "no more often than" if gap <= pm else "more often than"
@@ -147,7 +152,7 @@ def build() -> dict:
     lab = lambda o: f"{f(abs(o['pts']))} points {'up' if o['pts'] > 0 else 'down'}"
     cl = min(op, key=lambda o: abs(o["pts"]))
     one = f"Price came back to an old high or low within a week {n5[1] * 100:.0f}% of the time, {say} to any other price just as far away ({n5[2] * 100:.0f}%)."
-    head = f"The closest level nobody has traded back to is the {NAMES[cl['k']].lower().replace('new york', 'New York')} of {pd.Timestamp(cl['d']):%b} {pd.Timestamp(cl['d']).day}, {lab(cl)}. Distance decides the odds, not the age of the level."
+    head = f"The closest level nobody has traded back to is the {NAMES[cl['k']].lower().replace('new york', 'New York')} of {pd.Timestamp(cl['d']):%b} {pd.Timestamp(cl['d']).day}, {lab(cl)}." + ("" if any(abs(a[1] - a[2]) > a[4] for a in ages) else " Distance decides the odds, not the age of the level.")
     days = [[int(np.searchsorted(d.index, pd.Timestamp(y, 1, 1))), y] for y in range(d.index[0].year + 1, d.index[-1].year + 1)]
     return {"id": "magnets", "v": 1, "asof": str(d.index[-1].date()), "asof_t": int(b["time"].iat[-1]) + 300, "since": str(d.index[0].date()), "sessions": int(len(d)),
             "src": "NQ futures 5-minute bars (TradingView export, then the desk's NinjaTrader chart from Oct 16, 2026)", "now": now, "adr": round(adr, 1), "one": one, "headline": head,
