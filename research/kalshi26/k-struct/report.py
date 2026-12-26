@@ -38,7 +38,7 @@ H1 = ["| | closes | minutes | minutes with a gap | of 1 cent or more | largest |
 for nm, x in {**R["past_minutes_crypto"], **R["past_minutes_index_close"]}.items():
     lab = {"BTC": "Bitcoin hourly", "ETH": "Ether hourly", "KXINX": "S&P 500 4 PM close", "KXNASDAQ100": "Nasdaq-100 4 PM close"}[nm]
     H1.append(f"| {lab} | {x['closes_checked']} | {x['minutes']:,} | {x['minutes_with_gap']} | {x['gaps_of_1c_or_more']} | {x['largest_gap'] * 100:.2f} cents | {x['longest_minutes_in_a_row']} |")
-flag_false = sum(x["event"] in ("KXNFLTSPEC-27DEN", "KXNFLLADDERREC-26DEC27JACDAL", "KXNFLFFPTSLADDER-26DEC27JACDAL", "KXVENEZUELALEADER-26DEC31") for x in f)
+flag_false = sum(x["v"] == "V1" and x["event"] != "KXTSAXMASPEAKDAY-26" for x in f)          # each checked on the event itself: several can win
 s = open(H + "report.tmpl").read()
 for a, b in {"EV": f"{K['events']:,}", "MK": f"{K['markets']:,}", "KREAL": len(real), "KUSD": usd(sum(b.get("profit") or 0 for b in real)), "TABLE": "\n".join(T), "LIFE": "\n".join(L), "VARIANTS": "\n".join(V), "PAST": "\n".join(H1),
              "NBET": sum(b["verdict"] == "BET" for b in v8), "NV8": len(v8), "NK": len(kal), "PLACEBO": f"{K['placebo_wrong_way_round']:,}" if isinstance(K["placebo_wrong_way_round"], int) else K["placebo_wrong_way_round"],
