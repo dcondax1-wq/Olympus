@@ -32,6 +32,9 @@ import time
 from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+from tools import hold as H  # noqa: E402  (the one rule for forecasts while trading is on hold)
 BIZ = os.path.join(ROOT, "research", "business")
 EXPENSES = os.path.join(BIZ, "expenses.csv")
 DRAFT = os.path.join(BIZ, "expenses_draft.csv")
@@ -195,10 +198,28 @@ def _load(p):
         return None
 
 
-def projections(payout1: str = PAYOUT1, payout_plan: str = PAYOUT_PLAN) -> list:
-    """a few labelled estimates the pages may quote; every one = ESTIMATE label + source + asof + basis. Never a total."""
-    out = []
+def atlas_only(path: str = H.ATLAS) -> list:
+    """the ATLAS-only run (tools/money/atlas_only.py) as the one monthly estimate: the average, with the typical (middle) run next to it"""
+    a = _load(path) or {}
+    R = a.get("rows") or {}
+    h, g, b = (R.get(k) or {} for k in ("H2", "H1", "REF"))
+    if h.get("usd_month") is None or not a.get("made"):
+        return []
+    return [{"id": "atlas_month", "label": f"ESTIMATE: $ a month if ATLAS alone trades your {len(h.get('accounts') or {})} accounts from {H.words(a['from'])}",
+             "usd": h["usd_month"], "typical": round(h["p50_6m"] / 6) if h.get("p50_6m") is not None else None,
+             "range": {"bad_market": b.get("usd_month"), "good_market": g.get("usd_month")}, "from": a["from"],
+             "basis": f"Monte Carlo, {a.get('n')} runs over 6 months in a market like {(dict(a.get('markets') or []).get('H2') or 'late 2026').split(' (')[0]} "
+                      "(bad market = 2021-25, good = 2026 Jan-Jun), after MFFU's split, before taxes. The average; most runs pay less. Not a promise.",
+             "source": _rel(path), "asof": str(a["made"])[:10]}]
+
+
+def projections(payout1: str = PAYOUT1, payout_plan: str = PAYOUT_PLAN, only: str = H.ATLAS, goals: dict | None = None, day: str | None = None) -> list:
+    """a few labelled estimates the pages may quote; every one = ESTIMATE label + source + asof + basis. Never a total.
+    12-26: a run made before the hold (tools/hold.py) is left out; the ATLAS-only run stands in for it until a newer one exists."""
+    out, goals = [], H.load() if goals is None else goals
     p1 = _load(payout1)
+    if isinstance(p1, dict) and H.old(str(p1.get("made") or "")[:10] or _mtime_date(payout1), goals, day):
+        p1 = None
     if isinstance(p1, dict) and isinstance(p1.get("rows"), dict):
         made = str(p1.get("made") or "")[:10] or _mtime_date(payout1)
         for key, rows in p1["rows"].items():
@@ -213,6 +234,8 @@ def projections(payout1: str = PAYOUT1, payout_plan: str = PAYOUT_PLAN) -> list:
                                  "after MFFU's 80% split, before taxes. Not a promise.",
                         "source": _rel(payout1), "asof": made})
     pp = _load(payout_plan)
+    if H.old(str((pp or {}).get("built") or "")[:10] or _mtime_date(payout_plan), goals, day):
+        return out + atlas_only(only)
     at = (pp or {}).get("atlas") if isinstance(pp, dict) else None
     if isinstance(at, dict) and isinstance(at.get("usd_month"), dict) and at["usd_month"].get("H2") is not None:
         out.append({"id": "atlas_month", "label": "ESTIMATE: ATLAS $ a month once it pays (Jul-Oct-like market)", "usd": at["usd_month"]["H2"],
@@ -228,7 +251,7 @@ def build(rows: list | None = None, now: float | None = None, **paths) -> dict:
     rz = realized(paths.get("payouts", PAYOUTS))
     sp = spent(paths.get("expenses", EXPENSES), paths.get("draft", DRAFT))
     op = open_profit(rows, now)
-    pj = projections(paths.get("payout1", PAYOUT1), paths.get("payout_plan", PAYOUT_PLAN))
+    pj = projections(paths.get("payout1", PAYOUT1), paths.get("payout_plan", PAYOUT_PLAN), paths.get("atlas_only", H.ATLAS), paths.get("goals"), H.et_day(now))
     known = rz["state"] == "ok" and sp["state"] == "ok"
     return {"v": 1, "kind": "olympus-money-truth", "built": int(now), "asof": _iso(now), "stale_after_h": STALE_H,
             "rule": "Four buckets, never added together: paid (realized), spent (purchases), open (sim, not money), projections (ESTIMATES).",

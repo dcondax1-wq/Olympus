@@ -299,11 +299,6 @@
  },
  "src": "research/plans/results.json + research/badcase/results.json + research/evalroi/rapid50_y25.json (1,000 runs each, real engine)",
  "consfix": "Builder runs predate the 2026-11-26 pass-count fix: their pass % / $ are slightly low (0.1-2.2 points, $4-145 a slot)",
- "best": {
-  "key": "mffu_rapid_eod_50k",
-  "name": "Rapid EOD 50K",
-  "price": 165.0,
-  "line": "Best next buy: a Rapid EOD 50K at $165.00 (4 free funded slots of MFFU's 5). In a 2026-like market it returns about $54 per $1 of fees, $13,100 in 6 months, first payout in about 2.2 months. In a 2025-like market it loses about $303 in 6 months, so buy it only while LIT is trading like 2026.",
-  "card": "Decide the 'plan-rapid50k-max2-rebuys' card first (the fleet plan's #1 move)"
- }
+ "rule": "No new eval until one is lost (your rule).",
+ "note": "Trading is on hold until Tue Jan 5 and LIT is paused. The numbers below only hold if LIT trades like 2026 again."
 }

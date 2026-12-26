@@ -242,9 +242,9 @@
   ]
  },
  "pace": {
-  "usd_month": -2030.0,
-  "line": "On pace for -$2,030 a month (estimate: this week's -$468 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
-  "basis": "this week"
+  "usd_month": null,
+  "basis": "paused",
+  "line": "Trading is paused until Tue Jan 5, so there is no pace."
  },
  "twins": {
   "to": "2026-12-23",

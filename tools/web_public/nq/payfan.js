@@ -2,6 +2,7 @@
 // next 60 sessions from today's real balance, the first-payout line, its median date and the blow-up chance. Data = payfan.json, built in the
 // cloud by tools/payfan_build.py (the account's own strategy books + live sizing + MFFU rules, 600 paths of the 2026 market). Read only.
 // Pure + window-free for the node test (tests/test_payfan.py): money, nice, scale, chart, card, cards; mount() is the only DOM part.
+import { oldForecast, goals } from '../olympus/hold.js?v=1';     // the one rule: hidden while trading is on hold, back with the first run after it
 const num = (v) => (v === null || v === undefined || v === '' || !Number.isFinite(+v) ? null : +v);
 export const usd = (v) => { const n = num(v); return n === null ? '-' : (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US'); };
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -95,13 +96,15 @@ export function cardsNodes(data) {
     N('p', { class: 'pf-lab' }, `Fan = profit on the account plus payouts already taken. Built ${data.built}. Read only.`)];
 }
 export function cards(data) { return html(cardsNodes(data)); }
+/** may this run be shown? its balances' date (asof), not the nightly rebuild's, says how old it is */
+export function shown(data, G, day) { return !!data && !oldForecast(data.asof || data.built, G, day); }
 export async function mount(doc = document, fetcher = fetch) {
   const host = doc.getElementById('roiCard') || doc.getElementById('biz');
   if (!host || doc.getElementById('payfan')) return false;
   const sec = doc.createElement('section');
   sec.id = 'payfan'; sec.className = 'pf'; sec.setAttribute('aria-label', 'Payout fan chart per account');
   host.parentNode.insertBefore(sec, host);
-  try { const r = await fetcher('payfan.json', { cache: 'no-cache' }); const nodes = cardsNodes(await r.json()); sec.textContent = ''; sec.appendChild(dom(doc, nodes)); if (!nodes.length) sec.hidden = true; } catch (e) { sec.hidden = true; }
+  try { const [r, G] = await Promise.all([fetcher('payfan.json', { cache: 'no-cache' }), goals(fetcher)]), data = await r.json(), nodes = shown(data, G) ? cardsNodes(data) : []; sec.textContent = ''; sec.appendChild(dom(doc, nodes)); if (!nodes.length) sec.hidden = true; } catch (e) { sec.hidden = true; }
   return true;
 }
 if (typeof document !== 'undefined') mount();

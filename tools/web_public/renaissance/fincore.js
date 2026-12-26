@@ -94,7 +94,7 @@ export function repo(truth) {
     questions: S ? arr(S.questions).filter(isObj).length : 0,
     sim: O ? { total: num(O.total), items: arr(O.items).filter(isObj).map((i) => ({ name: String(i.name || ''), stage: String(i.stage || ''), profit: num(i.profit) })).filter((i) => i.profit != null), asof: String(O.asof || '') } : null,
     estimates: arr(T.projections).filter((p) => isObj(p) && /^ESTIMATE/.test(String(p.label || '')) && num(p.usd) != null)
-      .map((p) => ({ id: String(p.id || ''), label: String(p.label), usd: p.usd, range: isObj(p.range) ? p.range : null, asof: String(p.asof || '') })),
+      .map((p) => ({ id: String(p.id || ''), label: String(p.label), usd: p.usd, typical: num(p.typical), range: isObj(p.range) ? p.range : null, asof: String(p.asof || '') })),
   };
 }
 

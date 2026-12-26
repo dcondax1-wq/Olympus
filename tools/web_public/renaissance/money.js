@@ -103,7 +103,7 @@ function draw() {
   tr(ov.lastYear.y, ov.lastYear.any ? F.money(ov.lastYear.in) : 'no data', ov.lastYear.any ? F.money(ov.lastYear.out) : '', ov.lastYear.any ? F.money(ov.lastYear.net) : '');
   /* actual vs projected */
   const est = R.estimates.find((e) => e.id === 'atlas_month');
-  const proj = [{ dept: 'home', title: `Trading payouts this month: ${F.money(cur.payout)} actual`, sub: est ? `ESTIMATE once ATLAS pays: ${F.money(est.usd)} a month (range ${F.money(est.range && est.range.bad_market)} to ${F.money(est.range && est.range.good_market)}), from a backtest, as of ${est.asof}` : 'No projection in the money file' },
+  const proj = [{ dept: 'home', title: `Trading payouts this month: ${F.money(cur.payout)} actual`, sub: est && est.typical != null ? `ESTIMATE if ATLAS alone trades again: ${F.money(est.usd)} a month on average, a typical run nearer ${F.money(est.typical)} (bad market ${F.money(est.range && est.range.bad_market)}, good ${F.money(est.range && est.range.good_market)}), before tax, made ${est.asof}` : est ? `ESTIMATE once ATLAS pays: ${F.money(est.usd)} a month (range ${F.money(est.range && est.range.bad_market)} to ${F.money(est.range && est.range.good_market)}), from a backtest, as of ${est.asof}` : 'No projection in the money file' },
     ...R.estimates.filter((e) => e.id !== 'atlas_month').map((e) => ({ dept: 'jarvis', title: e.label.replace(/^ESTIMATE:\s*/, ''), sub: `ESTIMATE ${F.money(e.usd)}${e.range ? ` (bad ${F.money(e.range.bad_market)}, good ${F.money(e.range.good_market)})` : ''} · not counted`, right: '' })),
     { dept: 'mercury', title: `Mercury agency this month: ${F.money(cur.mercury)} actual`, sub: cur.mercury ? 'entered by you' : 'no projection: no signed client yet' }];
   list($('oProj'), proj, row, '');

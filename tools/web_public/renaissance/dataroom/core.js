@@ -14,6 +14,7 @@
 import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
 import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
+import * as HOLD from '../../olympus/hold.js?v=1';     // the one rule: no old forecast while trading is on hold
 import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
 export { THREE };
 
@@ -194,6 +195,9 @@ export async function loadData() {
   D.brief = brief; D.daily = daily; D.ofStrip = ofStrip; D.ofRoom = ofRoom; D.ofDays = ofDays; D.econ = (econ && econ.events) || [];
   D.regime = regime; D.edge = edge; D.mc = core; D.paths = paths && paths.accounts ? paths : null; D.trades = trades; D.leaks = leaks;
   D.draws = draws;
+  /* 12-26: the pass odds and payout chances are forecasts too: none on this wall while trading is on hold (hold.js), back with the first run after it */
+  const G = await HOLD.goals(), run = (paths && (paths.asof || paths.built)) || (core && core.made); D.held = '';
+  if ((core || paths) && HOLD.oldForecast(run, G)) { D.mc = null; D.paths = null; D.held = HOLD.onHold(G) ? `On hold: trading is paused until ${HOLD.dayWord(HOLD.holdEnd(G))}, so there are no pass odds to show.` : 'No pass odds yet: the last run is older than the pause.'; }
   /* the PC's live report (armed, live 5-minute bars, price): ren-live.js; never blocks the room. Owner 12-18: "The effects should not
      show any of my balances / to pass numbers. Only the dashboards itself should show it": the room loads NO account money (no
      profit, balance, room or $ to pass; D.accounts stays empty, the live model's account rows are dropped). The scenes show trade
