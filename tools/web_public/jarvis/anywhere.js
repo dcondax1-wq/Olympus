@@ -75,10 +75,14 @@
     }
     return 0;
   }
-  var timer = 0, opened = false, cardTop = null;
+  var timer = 0, opened = false, cardTop = null, cardH = 0, still = true;
   function away(on) { host.toggleAttribute('data-away', on); btn.tabIndex = on ? -1 : 0; }
   function place() {
     if (opened || host.hidden) return;
+    still = true; put();
+    if (host.hasAttribute('data-away') && /\bhub\b/.test(D.body.className)) soon(still ? 900 : 220);   // a hub: something passed over its place or the card still moves, look again
+  }
+  function put() {
     var f = D.activeElement, y, s = 1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
     if (/\b(forge-on|oly-intro-on)\b/.test(H.className) || D.fullscreenElement || (f && f.matches('input,textarea,select,[contenteditable=true]'))) return away(true);
     D.querySelectorAll('.tabbar').forEach(function (t) {
@@ -89,18 +93,18 @@
     if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
     if (card) {
       var q = card.getBoundingClientRect(), qt = Math.round(q.top);
-      if (qt !== cardTop && q.right > x - 4) { cardTop = qt; soon(200); return away(true); }   // still growing or shrinking: wait until it stands still
+      if (qt !== cardTop && q.right > x - 4) { cardTop = qt; still = false; return away(true); }   // still growing or shrinking: wait until it stands still
       if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top);
     }
     for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
     if (hub) btn.style.transition = 'opacity .2s';   // it appears in its place, it never slides over the card
     if (!s) host.style.setProperty('--y', -y + 'px');
     away(!!s); wake();
-    if (s && hub) soon(900);   // something passed over its place: look again
   }
   A.place = place;
   A.card = function (c) {   // hubs.js says it the moment a hub's card changes size: out of the way at once, back when it stands still
-    if (opened || host.hidden) return;
+    var h = Math.round(c.getBoundingClientRect().height); if (opened || host.hidden || Math.abs(h - cardH) < 3) return;   // a changed word is not a growing card
+    cardH = h;
     if (c.getBoundingClientRect().right > W.innerWidth - 76) away(true);
     soon(280);
   };
