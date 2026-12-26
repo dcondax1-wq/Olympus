@@ -38,7 +38,7 @@ function show(D) {
   bars($('lcTrades'), [...D.trades].sort((a, b) => b.per100 - a.per100), D.base.per100, L);
 }
 
-function pick(l) { S.lens = l; show(S.D); if (S.scene) S.scene.lens(l); }
+function pick(l) { const x = document.querySelector('.hub-detail:not([hidden]) .hub-detail-x'); if (x) x.click(); S.lens = l; show(S.D); if (S.scene) S.scene.lens(l); }
 
 const mod = {
   id: 'localmap', still: 9, bloom: { strength: 0.42, radius: 0.45, threshold: 0.3 },

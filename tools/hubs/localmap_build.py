@@ -236,7 +236,7 @@ def build():
     doc = {
         "v": 1, "id": "localmap", "asof": look.get("down_on") or built,
         "headline": "%s are the most open trade: %d of every 100 list a phone but no working website. All trades together: %d of 100."
-                    % (top["name"], round(top["per100"]), round(base["per100"])),
+                    % (top["name"], int(top["per100"] + 0.5), int(base["per100"] + 0.5)),
         "source": "OpenStreetMap contributors (ODbL) and Overture Maps Foundation business listings, checked %s; US Census Bureau business counts 2023" % (day(built) + (" and again " + day(look["down_on"]) if look else "")),
         "box": [BOX[0], BOX[2], DLAT, DLON], "cols": ["row", "col", *TID, "other", "down", "town", "zip"],
         "towns": tnames, "grid": grid, "n": n, "down": sum(c[3 + len(TID)] for c in grid), "steps": step, "off_map": out_n,
