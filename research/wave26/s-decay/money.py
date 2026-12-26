@@ -32,6 +32,73 @@ class Watch:
             self.off, self.s = not self.off, 0.0
 
 
+class Watch40(Watch):
+    """the buy gate's W3 rule (engine/buy_gate.py: last 40 trades under 0R) on ATLAS; restart = the same mirror test"""
+    def __init__(self, up):
+        super().__init__(up); self.q = []
+
+    def see(self, r, k):
+        if self.off:
+            return super().see(r, k)
+        self.q = (self.q + [r])[-40:]
+        if len(self.q) == 40 and sum(self.q) < 0:
+            self.off, self.s, self.q = True, 0.0, []
+            self.first = k if self.first is None else self.first
+
+
+class Watch300(Watch):
+    """the buy gate's W5 rule: payouts minus fees is $300 under its own best; restart = the same mirror test"""
+    def __init__(self, up):
+        super().__init__(up); self.top = 0.0; self.biz = 0.0
+
+    def see(self, r, k):
+        if self.off:
+            super().see(r, k)
+            if not self.off:
+                self.top = self.biz
+
+    def money(self, v, k):
+        self.biz = v; self.top = max(self.top, v) if not self.off else self.top
+        if not self.off and v < self.top - 300:
+            self.off, self.s = True, 0.0
+            self.first = k if self.first is None else self.first
+
+
+class WatchLit(Watch):
+    """the buy gate as it is coded today: LIT's last 40 trades under 0R; goes on when they are back at 0R (stand-in for its LIT shadow eval)"""
+    def __init__(self, up):
+        super().__init__(up); self.q = []
+
+    def see(self, r, k):
+        pass
+
+    def lit(self, rs, k):
+        for r in rs:
+            self.q = (self.q + [r])[-40:]
+        off = len(self.q) == 40 and sum(self.q) < 0
+        if off and self.first is None:
+            self.first = k
+        self.off = off
+
+
+SEED, LIT = {}, {}
+if os.environ.get("SEEDED"):                             # start every rule from its real reading on 12-22, not from zero
+    import pandas as pd
+    _t = pd.read_csv(os.path.join(C.ROOT, "research", "quant", "edge", "trades_all.csv.gz")).sort_values("entry_t")
+    SEED = {b: [float(x) for x in _t[_t.bot == b].r.values[-40:]] for b in ("LIT", "ATLAS")}
+    SEED["score"] = 1.31
+
+
+def start(cls, up):
+    w = cls(up)
+    if SEED:
+        if cls is Watch:
+            w.s = SEED["score"]
+        if cls in (Watch40, WatchLit):
+            w.q = list(SEED["LIT" if cls is WatchLit else "ATLAS"])
+    return w
+
+
 def fresh(X, name):
     """a new eval of the same plan (ATLAS's funded 25K is replaced by a Builder 25K eval)"""
     a = X.Account("Zlarior 25K #2" if name == "ATLAS funded" else name, False)
@@ -59,7 +126,7 @@ def play(X, days, info, seq, pol, w, F, acc, k0, marks, on_alarm=None):
         p, i = seq[k]
         alarm = w.first is not None
         off = {"P2": alarm, "P3": w.off}.get(pol, False)
-        buy = {"P0": True, "P3": not w.off, "P5": not w.off, "N0": False}.get(pol, not alarm)      # P5, N0: post-hoc (added after the first run)
+        buy = {"P0": True, "P3": not w.off, "P5": not w.off, "N0": False, "W3": not w.off, "W5": not w.off, "L3": not w.off}.get(pol, not alarm)      # P5, N0, W3, W5, L3: post-hoc (added after the first run)
         for j, x in enumerate(F):
             if x.lost and buy:
                 F[j] = x = fresh(X, x.name); acc[0] += X.PRICE[x.name]
@@ -77,6 +144,10 @@ def play(X, days, info, seq, pol, w, F, acc, k0, marks, on_alarm=None):
             x.end()
             acc[1] += x.cash - was
             acc[2] += x.lost and not dead
+        if pol == "L3":
+            w.lit(LIT[p][i], k)
+        if pol == "W5":
+            w.money(acc[1] - acc[0], k)
         if k + 1 in marks:
             snap[k + 1] = (acc[1] - acc[0], acc[1], acc[0], acc[2])
         if on_alarm and not alarm and w.first is not None:
@@ -90,6 +161,8 @@ def job(a):
     days, info, W = {}, None, None
     for p in {good, "2026", "OLD"}:
         days[p], _, info = X.table(p, True)
+        t, sess, medw = X.R.load(True)
+        LIT[p] = [[x[2] / x[1] for x in d if x[0] == "lit"] for d in X.R.day_table(t, sess, *X.SPLITS[p], medw)[0]]
     if world == "BAD":
         W = C.tilt(C.pool("OLD")[0], -0.2)
     rng = np.random.default_rng(seed)
@@ -102,13 +175,14 @@ def job(a):
         seq = seq[:max(HS)]
         fork = {}
         def ring(k, F, acc, w):
-            for pol in [x for x in POL[1:] if x != "N0"]:
+            for pol in [x for x in POL[1:] if x not in ("N0", "W3", "W5", "L3")]:
                 fork[pol] = (k, clone(F), list(acc), copy.copy(w))
-        w = Watch(up)
+        w = start(Watch, up)
         base = play(X, days, info, seq, "P0", w, [X.Account(m, False) for m in X.NAMES], [0.0, 0.0, 0], 0, HS, ring)
         firsts.append(10 ** 6 if w.first is None else w.first)
-        if "N0" in POL:                                  # control: never replace an account, no alarm at all
-            fork["N0"] = (0, [X.Account(m, False) for m in X.NAMES], [0.0, 0.0, 0], Watch(up))
+        for pol, cls in (("N0", Watch), ("W3", Watch40), ("W5", Watch300), ("L3", WatchLit)):      # rivals with their own trigger, from day 0
+            if pol in POL:
+                fork[pol] = (0, [X.Account(m, False) for m in X.NAMES], [0.0, 0.0, 0], start(cls, up))
         for pol in POL:
             if pol != "P0" and pol not in fork:
                 for h in HS:
@@ -138,6 +212,8 @@ if __name__ == "__main__":
     up = restart_line()
     print("alarm line", LINE, "restart line", up, flush=True)
     W = [("DEAD", "H1", 0), ("DEAD", "H1", 40), ("BAD", "H1", 0), ("BAD", "H1", 40), ("GOOD", "H1", 0), ("GOOD", "H2", 0), ("HALF", "2026", 0)]
+    if os.environ.get("SEEDED"):
+        W = [x for x in W if x[2] == 0]
     PART = 4
     jobs = [(w, ch, g, 1000 * i + j, up, N // PART) for j in range(PART) for i, (w, g, ch) in enumerate(W)]
     acc = {}

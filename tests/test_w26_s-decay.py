@@ -39,12 +39,21 @@ ok("13 straight losers ring", bad13["light"] == "RED" and bad13["losers_to_red"]
 k = SP.read([2.0], ref)["losers_to_red"]
 ok("'rings after k losers' is exact", SP.read([2.0] + [-1.0] * k, ref)["light"] == "RED" and SP.read([2.0] + [-1.0] * (k - 1), ref)["light"] != "RED")
 ok("a good run stays green", SP.read([-1, 2, -1, 6, -1, 0, 2], ref)["light"] == "GREEN")
+ok("buy gate: last 40 under 0R = STOP", SP.read([9.0] + [-0.1] * 40, ref)["buy_gate_on_atlas"] == "STOP" and SP.read([0.1] * 40, ref)["buy_gate_on_atlas"] == "OK" and SP.read([1.0] * 39, ref)["buy_gate_on_atlas"] is None)
 ok("empty list is calm", SP.read([], ref)["light"] == "GREEN")
 rows = [{"day": "d", "entry_t": e, "exit_t": x} for e, x in ((1, 5), (3, 4), (6, 7), (8, 9))]
 ok("one at a time, 2 a day", [x["entry_t"] for x in SP.one_at_a_time(rows)] == [1, 6])
 out = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "strategy_pulse.py"), "--stored", "--json"], capture_output=True, text=True, encoding="utf-8")
 j = json.loads(out.stdout)
 ok("command answers", out.returncode == 0 and j["light"] in ("GREEN", "AMBER", "RED") and j["trades"] == len(ref["history"]["rows"]))
+import tempfile
+with tempfile.TemporaryDirectory() as td:
+    q = os.path.join(td, "t.json")
+    rw = [{"day": f"d{i}", "entry_t": 10000 * i, "r": 1.0} for i in range(1, 8)]
+    json.dump({"trades": [{"bot": "ATLAS", "src": "live", "day": x["day"], "t": x["entry_t"] + 60, "r": 0.6} for x in rw for _ in (1, 2)]}, open(q, "w"))
+    f = SP.fills(rw, q)
+ok("a 0.4R leak in the fills is seen, copies count once", f["leak"] and f["matched"] == 7 and f["middle_gap_r"] == -0.4)
+ok("no trades file = no fills line", SP.fills(rw, "/nope.json") is None)
 src = open(os.path.join(ROOT, "tools", "strategy_pulse.py"), encoding="utf-8").read()
 ok("read only: opens nothing for writing", not any(x in src for x in ('"w"', "'w'", '"a"', "os.replace", "os.remove", "requests", "urllib")))
 ok("no account or $ in the answer", not any(x in out.stdout.lower() for x in ("acct", "account_id", "zlarior", "$")))

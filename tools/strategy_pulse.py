@@ -142,8 +142,33 @@ def read(rs, ref) -> dict:
     last = rs[-20:]
     return {"light": light, "score": round(now, 2), "red_line": round(red, 2), "amber_line": round(amber, 2), "trades": int(len(rs)),
             "losers_to_red": 0 if now > red else int(math.floor((red - now) / step)) + 1, "first_red_trade": int(rang[0]) + 1 if len(rang) else None,
+            "last40_sum_r": round(float(rs[-40:].sum()), 1), "buy_gate_on_atlas": None if len(rs) < 40 else "STOP" if rs[-40:].sum() < 0 else "OK",
             "last20": {"n": int(len(last)), "winners": int((last > WIN).sum()), "avg_r": round(float(last.mean()), 2) if len(last) else None,
                        "normal_winners": round(20 * m["w1"], 1), "dead_winners": round(20 * m["w0"], 1)}}
+
+
+def fills(rows, path=None) -> dict | None:
+    """the other way to stop working: real fills worse than the rules. Real ATLAS fills (the site's trades.json) against the same signal in `rows`;
+    copies on several accounts are one signal; only counts and averages come out. 6 pairs are enough to see a leak of 0.25R a trade."""
+    try:
+        with open(path or os.path.join(ROOT, "tools", "web_public", "trading", "trades.json"), encoding="utf-8") as fh:
+            T = json.load(fh)["trades"]
+    except (OSError, ValueError, KeyError):
+        return None
+    lv = {}
+    for t in T:
+        if t.get("bot") == "ATLAS" and t.get("src") == "live" and t.get("r") is not None:
+            lv.setdefault((t["day"], int(t["t"])), []).append(float(t["r"]))
+    gap, days = [], [d for d, _ in lv]
+    for (d, e), rs in lv.items():
+        near = [x for x in rows if x["day"] == d and abs(x["entry_t"] - e) <= 900]
+        if near:
+            gap.append(sum(rs) / len(rs) - near[0]["r"])
+    if not gap:
+        return None
+    mid = float(np.median(gap))
+    return {"signals_live": len(lv), "matched": len(gap), "signals_in_the_rules": sum(1 for x in rows if min(days) <= x["day"] <= max(days)),
+            "middle_gap_r": round(mid, 2), "avg_gap_r": round(sum(gap) / len(gap), 2), "leak": len(gap) >= 6 and mid <= -0.25}
 
 
 SAY = {"GREEN": "ATLAS still trades like its good year (2026).",
@@ -160,6 +185,13 @@ def fold(res, ref) -> list[str]:
         out.append(f"  It would ring after {res['losers_to_red']} more trades in a row without a real winner (over {WIN}R).")
     out.append(f"  If ATLAS dies it rings after about {a['median_days']} trading days (within 63 days: {a['in63']:.0f} in 100). False alarms in a good half-year: {a['false_h1']:.0f} to {a['false_h2']:.0f} in 100.")
     out.append("  When it rings: " + a["do"])
+    if res["buy_gate_on_atlas"]:
+        out.append(f"  Buying evals: ATLAS's last 40 trades add up to {res['last40_sum_r']:+}R = {res['buy_gate_on_atlas']} (stop under 0R).")
+    f = res.get("fills")
+    if f:
+        out.append(f"  Real fills: {f['matched']} signals matched, middle difference to the rules {f['middle_gap_r']:+}R a trade (average {f['avg_gap_r']:+}R): "
+                   + ("LEAK, look at the fills." if f["leak"] else "no leak." if f["matched"] >= 6 else "too few to say.")
+                   + f" The bot took {f['signals_live']} of the {f['signals_in_the_rules']} signals in those weeks.")
     return out
 
 
@@ -179,7 +211,7 @@ def main(argv=None) -> int:
             new, to = newer(h["to"])
             rows += new
         res = read([x["r"] for x in rows], ref)
-        res.update({"from": h["from"], "to": to, "source": "ATLAS's rules on the exchange's 5-minute NQ bars (a test, not broker fills)"})
+        res.update({"from": h["from"], "to": to, "fills": fills(rows), "source": "ATLAS's rules on the exchange's 5-minute NQ bars (a test, not broker fills)"})
     if a.json:
         print(json.dumps({"v": 1, **res, "say": SAY[res["light"]], "do": ref["alarm"]["do"]}, ensure_ascii=False, indent=1))
     else:

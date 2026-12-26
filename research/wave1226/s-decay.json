@@ -1,0 +1,75 @@
+{
+ "lane": "s-decay",
+ "done": true,
+ "summary": "There is now a one-line check that says if ATLAS still works (today: yes, green). If it dies, the check notices in about 26 trading days, and the right move is to stop buying evals, not to pause ATLAS: worth about $600 in a half-year (simulated).",
+ "items": [
+  {
+   "t": "New check: is ATLAS still working? Plain answer in a second, re-runs the rules on the newest bars by itself. Today GREEN (alarm 1.31 of 3.04, to Dec 22)",
+   "k": "new",
+   "p": "tools/strategy_pulse.py"
+  },
+  {
+   "t": "Eight alarms compared at the same false-alarm rate: counting winners is best (91 in 100 dead markets caught within 63 trading days, middle delay 26 days); the drop from the best and the last 20 trades catch 76, a losing streak 68",
+   "k": "result",
+   "p": "research/wave26/s-decay/REPORT.md"
+  },
+  {
+   "t": "In real order the alarm rings 41 to 51 trading days after Jan 1 of 2022, 2023, 2024 and 2025, and never in 2026",
+   "k": "result",
+   "p": "research/wave26/s-decay/replay.json"
+  },
+  {
+   "t": "When the alarm rings, stop buying evals but keep trading the accounts you have: +$614 in a dead half-year against doing nothing (simulated). Pausing ATLAS as well earns about $200 less there and costs up to $600 when the alarm is false",
+   "k": "result",
+   "p": "research/wave26/s-decay/money.json"
+  },
+  {
+   "t": "Found: the 'stop buying evals' light watches LIT, which is paused, while ATLAS is the only bot due back. LIT's last 40 trades still read about +23R after its long losing run",
+   "k": "found",
+   "p": "engine/buy_gate.py"
+  },
+  {
+   "t": "The same light pointed at ATLAS saves about $565 in a dead half-year instead of $205 (simulated); costs about $0 to $160 a year in a good market. Yes / no card written",
+   "k": "result",
+   "p": "research/wave26/s-decay/REPORT.md"
+  },
+  {
+   "t": "A permanent stop fails over a full year: in a half-as-good market it costs $1,466, so buying must start again when paper trades recover",
+   "k": "result",
+   "p": "research/wave26/s-decay/money.json"
+  },
+  {
+   "t": "One ATLAS member alone (S/R, MACD, EMA) can not be judged: only 31 to 40 in 100 dead ones are caught in 63 trading days",
+   "k": "result",
+   "p": "research/wave26/s-decay/replay.json"
+  },
+  {
+   "t": "Real fills against the rules: 11 signals matched, middle difference +0.02R a trade, no leak; the bot took 11 of the 23 signals in those weeks",
+   "k": "result",
+   "p": "tools/strategy_pulse.py"
+  },
+  {
+   "t": "Found: the nightly ATLAS replay file stops at Nov 26 although the bars go to Dec 23, so pages reading it are a month behind; the new check does its own replay",
+   "k": "found",
+   "p": "research/strats_refresh/atlas.json"
+  },
+  {
+   "t": "23 fast checks: the alarm equals a plain loop, never looks ahead, counts copies once, writes nothing",
+   "k": "test",
+   "p": "tests/test_w26_s-decay.py"
+  }
+ ],
+ "wire": [
+  "tests/run_area.py: add the suite w26_s-decay to the research area (or run python -X utf8 tests/test_w26_s-decay.py)",
+  "nightly learning step: python -X utf8 tools/strategy_pulse.py --json > research/lab/strategy_pulse.json",
+  "docs/TESTED_AND_REJECTED.md: - 2026-12-26 WAVE s-decay pausing ATLAS on an alarm (`research/wave26/s-decay/`, PREREG d07f4438, 8 alarms, 5 accounts with the real size functions, 1,000 runs): alarm then pause against ignoring it, half-year: dead market +$417, dies after 40 days -$157, good Jan-Jun -$628, good Jul-Dec -$135, half as good -$677; pause until paper recovers and 1 contract fail too. REJECTED. Stop buying evals instead (+$614 / +$338 / -$38 / -$1 / +$44), with a restart: for good it costs $1,466 a year in a half-as-good market.",
+  "owner card: text in research/wave26/s-decay/REPORT.md section 3 (display only; engine/buy_gate.py lit_r -> ATLAS trades, only after his yes)"
+ ],
+ "left": [
+  "'Dead' means 2021-25 and 'good' means one year (178 trades): if 2026 was luck the alarm only shows it slowly",
+  "It can not tell 'half as good' from 'dead'",
+  "False alarms on Jul-Dec 2026 are 19.8 in 100, the limit was 20",
+  "The buy gate rivals were added after the first results; same history, not new data",
+  "The buy gate code itself is not changed: needs his yes"
+ ]
+}
