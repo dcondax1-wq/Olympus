@@ -1,5 +1,5 @@
 /* Water beading on fresh paint while a strip of light travels along the panel. */
-export default { id: 'beads', name: 'Beading water', loop: 7, still: .45, material: 'Paint',
+export default { id: 'beads', name: 'Beading water', loop: 7, tint: [1, 2], still: .03, material: 'Paint',
   frame: { full: [0, 0, .9], wide: [0, 0, .95], tall: [0, 0, .9], fullTall: [0, 0, .95] },
   looks: {
     red: { name: 'Red paint', c: ['#120304', '#b30a12', '#ff5a4a', '#ffffff'], v: [1, 0, 0, 0] },

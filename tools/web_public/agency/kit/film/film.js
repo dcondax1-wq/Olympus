@@ -53,6 +53,11 @@ void main(){
 }`;
 
 const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255].map(v => Math.pow(v / 255, 2.2)); };
+/* the client's own colour on the part that can carry it (the caliper, the wall paint, the silk, the water); a scene without `tint` keeps its own */
+const mixHex = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
+export function branded(scene, look, color) {
+  if (!scene.tint || !/^#[0-9a-f]{6}$/i.test(color || '')) return look; const [main, light] = scene.tint, c = look.c.slice(); c[main] = color; if (light >= 0) c[light] = mixHex(color, '#ffffff', .72); if (light >= 0) c[0] = mixHex(color, '#04060a', .86); return { ...look, c };
+}
 const cache = new Map();
 export function loadScene(id) {
   if (!SCENES.includes(id)) return Promise.reject(new Error('no such scene: ' + id));
@@ -84,7 +89,7 @@ export function createPainter(canvas) {
   return {
     gl, canvas,
     draw(scene, look, P, o = {}) {
-      if (gl.isContextLost()) return false;
+      if (gl.isContextLost()) return false; look = branded(scene, look, o.color);
       let g = progs.get(scene.id); if (!g) { g = compile(gl, scene); progs.set(scene.id, g); }
       const w = canvas.width, h = canvas.height, wide = w > h * 1.15, tall = h > w * 1.15, u = g.u, calm = o.calm ? 1 : 0;
       const fr = scene.frame || {}, base = calm ? (wide ? [w / h * .46, 0] : [0, -h / w * .42]) : [0, 0];
@@ -143,7 +148,7 @@ if (typeof customElements !== 'undefined' && !customElements.get('film-hero')) c
     cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = fill + 'opacity:0;transition:opacity .5s';
     if (ps) { const im = new Image(); im.alt = ''; im.src = ps; im.style.cssText = fill; this.prepend(im); }
     this.append(cv);
-    const go = () => createFilm(cv, { scene: this.getAttribute('scene') || 'water', look: this.getAttribute('look'), calm: this.getAttribute('calm') !== 'off' })
+    const go = () => createFilm(cv, { scene: this.getAttribute('scene') || 'water', look: this.getAttribute('look'), calm: this.getAttribute('calm') !== 'off', color: this.getAttribute('color') })
       .then(f => { if (!f) return; if (!this.isConnected) return f.destroy(); this.film = f; f.ready.then(() => { cv.style.opacity = 1; this.dispatchEvent(new Event('film-ready')); }); }).catch(() => { /* the poster stays */ });
     'requestIdleCallback' in window ? requestIdleCallback(go, { timeout: 600 }) : setTimeout(go, 60);   /* the words paint first */
   }

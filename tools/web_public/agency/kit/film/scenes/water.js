@@ -1,5 +1,5 @@
 /* A drop falls into clear water over tiles. Rings, light on the floor, the small column that jumps back up. */
-export default { id: 'water', name: 'Falling drop', loop: 7, still: .085, material: 'Water',
+export default { id: 'water', name: 'Falling drop', loop: 7, tint: [1, 2], still: .085, material: 'Water',
   frame: { full: [0, -.1, 1], wide: [0, -.05, 1.05], tall: [0, .12, 1.05], fullTall: [0, -.2, 1.35] },
   looks: {
     blue: { name: 'Clear blue', c: ['#062437', '#3f9fc4', '#d9f3fb', '#ffffff'], v: [1, 1, 0, 0] },

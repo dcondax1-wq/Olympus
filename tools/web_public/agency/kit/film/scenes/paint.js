@@ -1,5 +1,5 @@
 /* One stroke of a paint roller up a wall, wet behind it. */
-export default { id: 'paint', name: 'Fresh coat', loop: 8, still: .235, material: 'Color',
+export default { id: 'paint', name: 'Fresh coat', loop: 8, tint: [1, -1], still: .235, material: 'Color',
   frame: { full: [0, 0, .82], wide: [0, 0, .9], tall: [0, .15, .85], fullTall: [0, 0, .92] },
   looks: {
     blue: { name: 'Deep blue', c: ['#1c2027', '#1f5fae', '#d9dcdf', '#ffffff'], v: [0, 0, 0, 0] },

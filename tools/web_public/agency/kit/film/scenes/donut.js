@@ -1,5 +1,5 @@
 /* A glazed doughnut turning slowly, sprinkles and all. */
-export default { id: 'donut', name: 'Glazed ring', loop: 10, still: .06, material: 'Pastry',
+export default { id: 'donut', name: 'Glazed ring', loop: 10, tint: [1, -1], still: .06, material: 'Pastry',
   frame: { full: [0, -.02, .92], wide: [-.04, 0, .92], tall: [0, .02, .88], fullTall: [0, 0, .98] },
   looks: {
     pink: { name: 'Strawberry', c: ['#2a1016', '#ee6f93', '#ffffff', '#fff4ee'], v: [1, 0, 0, 0] },

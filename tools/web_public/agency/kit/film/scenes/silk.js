@@ -1,5 +1,5 @@
 /* A sheet of fine cloth breathing in slow air. */
-export default { id: 'silk', name: 'Flowing silk', loop: 10, still: .2, material: 'Cloth',
+export default { id: 'silk', name: 'Flowing silk', loop: 10, tint: [1, 2], still: .2, material: 'Cloth',
   frame: { full: [0, 0, .8], wide: [0, 0, .85], tall: [0, 0, .8], fullTall: [0, 0, .9] },
   looks: {
     pearl: { name: 'Pearl', c: ['#332a2b', '#e6d8d2', '#ffffff', '#ffffff'], v: [1, 0, 0, 0] },

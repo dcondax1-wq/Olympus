@@ -1,5 +1,5 @@
 /* A turning steel disc under strip lights: a drilled brake rotor, a saw blade or an iron weight plate. */
-export default { id: 'steel', name: 'Turning steel', loop: 7, still: .1, material: 'Steel',
+export default { id: 'steel', name: 'Turning steel', loop: 7, tint: [2, -1], still: .1, material: 'Steel',
   frame: { full: [0, 0, .82], wide: [-.10, -.04, .80], tall: [0, .02, .86], fullTall: [0, 0, .95] },
   looks: {
     rotor: { name: 'Brake rotor, red', c: ['#0a0c10', '#aab4c0', '#c81e24', '#f2f7ff'], v: [0, 0, 0, 0] },
