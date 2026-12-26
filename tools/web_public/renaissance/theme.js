@@ -131,7 +131,7 @@
     + 'html.thm-now,html.thm-now *,html.thm-now *::before,html.thm-now *::after{transition:none!important}'
     + '::view-transition{pointer-events:none}'
     + '::view-transition-group(rn-tabbar){animation-duration:0s;z-index:2}'
-    + '::view-transition-old(rn-tabbar):only-child{animation:none;opacity:0}'   // to a page without the bar (Home): gone at once, no grey smear
+    + (/\/renaissance\/home\.html$/.test(L.pathname) ? '::view-transition-group(rn-tabbar){display:none}' : '')   // Home has no bar: the old one is gone at once, no grey smear
     // the big picture moves with its page: as a picture of its own it lay over the headline and the search bar until the slide ended
     + '.hs-hero>.hs-view{view-transition-name:none!important}'
     // a page shown as its negative (chrome.css): the held bar's picture is taken without that filter
