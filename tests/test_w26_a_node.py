@@ -2,7 +2,7 @@
 
     python -X utf8 -m tests.test_w26_a_node
 Runs: test_w26_a-ads.mjs, test_w26_a-email.mjs, test_w26_a-film.mjs, test_w26_a-portal.mjs, test_w26_a-reviews.mjs, test_w26_a_ops.mjs,
-test_w26_a_seo.mjs, and any new test_w26_a*.mjs that lands beside them.
+test_w26_a_seo.mjs, test_w26_v-agency.mjs, and any new test_w26_a*.mjs / v-*.mjs that lands beside them.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ def run(path: str) -> tuple:
 
 
 def main() -> int:
-    files = sorted(glob.glob(os.path.join(ROOT, "tests", "test_w26_a*.mjs")))
+    files = sorted(f for pat in ("test_w26_a*.mjs", "test_w26_v-*.mjs") for f in glob.glob(os.path.join(ROOT, "tests", pat)))
     bad = 0
     with ThreadPoolExecutor(3) as ex:
         for path, ok, why in ex.map(run, files):
