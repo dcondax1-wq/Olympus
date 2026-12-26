@@ -712,3 +712,8 @@ body.wc .toast { bottom: calc(var(--tab-h) + var(--safe-b) + 78px); }
 }
 @keyframes rb-pour { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes rb-bead { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+
+/* the slots of plx/ (planui.js slot()): an empty one is not there at all, not even its gap */
+.wc-slot:empty, .wc-slot:not(:has(*)) { display: none }
+.wc-slot { min-width: 0 }
+html[data-pl="today"] #view > .wc-slot { margin: 16px var(--hs-gut) 0 }
