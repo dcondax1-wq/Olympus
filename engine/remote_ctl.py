@@ -752,6 +752,8 @@ class RemoteControl:
                             + ". Send resume_entries to lift it.")
         if cmd == "resume_entries":
             was = entry_pause.clear(self.pause_path, now)
+            if not was and entry_pause.active(now, self.pause_path):
+                return "failed", "the pause is NOT lifted (the PC could not write its data folder): no new entries still. Send it again"
             extra = ""
             if getattr(self.bot, "_no_entries_day", None):
                 extra = " (a remote flatten earlier today still holds new entries until the next trading day)"

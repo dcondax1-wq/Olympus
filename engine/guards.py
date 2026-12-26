@@ -617,7 +617,14 @@ def entry_block(bot, ent: dict, action: dict, plan_qty, now: int) -> str | None:
         probs = entry_problems(bot, ent, action, plan_qty, now)
     except Exception as e:
         bot._note_error(f"guards: entry check failed ({e.__class__.__name__}: {e}); the adapter's own caps still apply")
-        return None
+        try:                                   # red team 12-26: a broken guard fails open, but never past the owner's own pause
+            from . import entry_pause
+            probs = [p for p in [entry_pause.problem(bot, now)] if p]
+        except Exception as e2:  # noqa: BLE001
+            bot._note_error(f"guards: pause check failed: {e2.__class__.__name__}")
+            return None
+        if not probs:
+            return None
     try:            # hand trades (engine/hand_hedge.py) HERE, before LiveBot._hedge_clear / _second_preempt close ATLAS, BLITZ,
         from . import hand_hedge    # a follower or a second-strategy trade at market for an entry this check refuses anyway
         if action.get("side") in ("buy", "sell"):   # (fix-trade 2026-11-21); also the one-account bot (no extra accounts)
