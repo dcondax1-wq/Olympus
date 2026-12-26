@@ -363,10 +363,10 @@ export function createJarvis(opts) {
   async function vaultAsk(t) {
     const named = /\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) || !!(lastR && lastR.src === 'vault'); await within(ready, 6000); const V = vaultOf(); if (!V) return null;
     // "who is Mike", "what did I promise": what he told JARVIS himself comes first, but only when there is something kept about it (recall.match knows)
-    if (!named) { if (/^\W*(?:what|who) do (?:i|we) owe\W*$/i.test(t)) return null; let mine = false; try { mine = !!(V.recall && V.recall.match(t)); } catch (_) { /* the other parts answer */ } if (!mine) return null; let r = null; try { r = await within(V.recall.answer(t), 3000); } catch (_) { r = null; } return r && r.text && (r.intent !== 'm_none' || /\bpromise/i.test(t)) ? vaultSay(r) : null; }
+    if (!named) { if (/^\W*(?:what|who) do (?:i|we) owe\W*$/i.test(t)) return null; let mine = false; try { mine = !!(V.recall && V.recall.match(t)); } catch (_) { /* the other parts answer */ } if (!mine) return null; let r = null; try { r = await within(V.recall.answer(t), 3000); } catch (_) { r = null; } if (r && r.pending) { try { const a = packs.find((p) => p.id === 'act'); if (a && a.cancel) a.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing else waited: one yes = one thing */ } } return r && r.text && (r.intent !== 'm_none' || /\bpromise/i.test(t)) ? vaultSay(r) : null; }
     await within(packsP, 4000); const act = packs.find((p) => p.id === 'act'); let other = PRIVATE_C.test(cidOf(t) || ''); try { other = other || !!(act && typeof act.match === 'function' && act.match(t)); } catch (_) { /* the vault's */ }
     const x = { last: lastR ? lastR.text : '', lastQ, other, after: !!lastR && lastR.src === 'vault' && /^v_note/.test(lastR.intent) }, m = V.wants(t, x); if (!m) return null;
-    const r = await within(V.answer(t, x), 20e3); if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
+    const r = await within(V.answer(t, x), 20e3); if (r && r.pending) { try { if (act && act.cancel) act.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing waited */ } } if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
     if (m.named || !/^v_(off|none|notes)$/.test(r.intent) || (r.intent === 'v_notes' && !r.weak)) return vaultSay(r); if (other && r.intent !== 'v_off') return null;      // his Personal notes on this phone may know it better
     const ws = (str(m.q, 200).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !/^(about|that|this|have|with|from|what|when|where|note|notes)$/.test(w)).map((w) => w.replace(/s$/, '')), M = ws.length ? await within(meanP, 3000) : null, own = ((M && await within(M.find(m.q, { n: 20 }), 3000)) || []).filter((h) => h.line.private && /^Your note\b/i.test(h.line.say) && ws.every((w) => h.line.say.toLowerCase().includes(w))).slice(0, 2);
     return own.length ? lineOf(own, t, '') : vaultSay(r);
@@ -549,7 +549,10 @@ export function createJarvis(opts) {
     held = '';
     // with a key on, a question about his money looks private to the AI's guard ("total damage on the 17th"): the sums on this phone answer it from the site's own files, nothing leaves
     if (open && state !== 'offline' && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '')) { const s2 = await sureOne(t, { text: '', intent: '', src: 'search' }); if (s2) return s2; }
-    const r1 = await order(text0, opt), mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
+    // a first name he never told JARVIS about: said plainly, never his eval costs and never "no signal"
+    const who1 = /^\W*(?:who(?:'s| is)|do you know) ([A-Z][a-z]{2,14})\W*$/.exec(t);
+    const r1 = await order(text0, opt); if (who1 && (/^k_money|^m_line$/.test(r1.intent) || (NOANS(r1) || /tool_error|no_answer/.test(r1.intent)) && !agentOn())) return norm({ text: `You have not told me about ${who1[1]} yet. Say "remember ${who1[1]} is ..." and I keep it on this phone.`, intent: 'm_none' }, 'talk');
+    const mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
     // his own things (bills, shifts, mail, dates) that are not saved on this phone: say so, never a pile of search hits
     if (Talk && !pics && (NOANS(r) || (r.intent === 'plan' && /cannot see your Planner/.test(r.text)))) { const e = Talk.emptyOf(t); if (e) { near = null; return norm(e, 'talk'); } }
     // private words no part of this phone understood: kept here, his word first

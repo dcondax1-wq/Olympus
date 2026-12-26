@@ -119,6 +119,7 @@ export function thinkMatch(n, raw, last) {
   if (sub && !/\b(?:this|that|it|they|you|i|we|jarvis|atlas|lit|zlarior|kalshi|bot|bots|agency|website|account|accounts|app|page|phone|alarm|reminder|pc|trading|mffu|payouts?|consistency|rule|rules|keep|eval|evals|50k|25k|plan)\b/.test(sub)) return 't_claim';
   if (R.whatif.test(n) && !/ (?:daily|rule|consistency|news|limit) /.test(n)) return 't_if'; if (R.bots.test(n) && !/ (?:kalshi|jarvis|website) /.test(n)) return 't_bots'; if (R.luck.test(n) && / atlas /.test(n)) return 't_luck'; if (R.stop.test(n)) return 't_stop'; if (R.three.test(n)) return 't_three';
   if (R.first.test(n) && / (?:i|we) /.test(n) && !/ (?:payout|atlas|pass|funded|50k|25k|rapid|zlarior|kalshi|a month|per month|shift|paycheck|paid) /.test(n)) return 't_first';
+  if (/^ (?:whats |what is )?(?:the |my )?best (?:way to use|use of|thing to do (?:with|in)) (?:the |my )?(?:next )?(?:hour|half hour|\d+ (?:minutes|min|hours?)|day|afternoon|evening|morning|time) $/.test(n)) return 't_next';
   if (/ what would you do (?:if you (?:were|was) me|in my (?:place|shoes|position))/.test(n)) return 't_next';
   if (/ is (?:the |my )?(?:agency|website business|web business) (?:even |really |actually |still )?worth /.test(n) || / (?:website |web |agency )?client (?:or|vs|versus) .*payout | payout (?:or|vs|versus) .*client /.test(n)) return 't_choose';
   if (R.client.test(n) && HOWTO.test(n) && !/ (?:pitch|script|price|cost) /.test(n)) return 't_client';
