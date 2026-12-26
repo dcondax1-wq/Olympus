@@ -1,0 +1,9 @@
+{"name": "Long Meadow Gardens", "schema": "HomeAndConstructionBusiness", "phone": "(555) 010-0129", "street": "Long Meadow Lane", "town": "Your Town",
+ "hours": [null, [7, 17], [7, 17], [7, 17], [7, 17], [7, 15], null],
+ "color": ["#f3dfe6", "#10201a"], "font": "familjen-grotesk.woff2", "preload": [],
+ "sample": "Sample site. This company is made up: your name, prices and hours go here.",
+ "cta": ["visit.html", "Book a walk-round"], "pages": [["index.html", "The year"], ["plants.html", "Plan your color"], ["care.html", "Care and prices"], ["visit.html", "Book a walk-round"]],
+ "foot": "We design gardens, build them, and come back in every season to look after them.",
+ "mark": "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M16 31V12M16 20C8 20 4 15 4 8c8 0 12 5 12 12zM16 15c0-7 4-12 12-13 0 8-4 13-12 13z' fill='none' stroke='currentColor' stroke-width='2.800' stroke-linejoin='round'/></svg>",
+ "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='#1d4a31'/><path d='M16 28V13M16 20C9 20 6 15 6 9c7 0 10 5 10 11zM16 15c0-6 4-10 10-11 0 7-4 11-10 11z' fill='none' stroke='#fff' stroke-width='2.500'/></svg>",
+ "form": {"what": "What are you after?", "choices": ["A new garden, start to finish", "One corner that never works", "Regular care", "A patio, path or fence", "Tree and hedge work"], "about": "What bugs you about the garden now?", "button": "Ask for a walk-round", "after": "Free, about 40 minutes. You get a sketch and a price range before we leave."}}
