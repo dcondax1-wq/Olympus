@@ -6,9 +6,9 @@
  * Votes use only values already published that evening. The metal's fine ripple is the one ambient motion. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { COL, HEX, day, list, reach, jumps } from './wm.js?v=1';
+import { COL, HEX, day, list, reach, jumps, toggle } from './wm.js?v=1';
 
-const TAU = Math.PI * 2, R0 = 1.95, RR = 4.1;
+const TAU = Math.PI * 2, R0 = 1.95, RR = 3.35;
 const WORD = { on: 'Risk-on', off: 'Risk-off', mixed: 'Mixed' };
 const stateOf = (s, cut) => (s >= cut ? 'on' : s <= -cut ? 'off' : 'mixed');
 const f2 = (s) => (s > 0 ? '+' : s < 0 ? '−' : '') + (Math.abs(s) / 100).toFixed(1);
@@ -92,14 +92,14 @@ const hub = {
     const bars = new THREE.InstancedMesh(box, barM, n);
     bars.frustumCulled = false; ring.add(bars);
     const hair = new THREE.Mesh(new THREE.TorusGeometry(RR, 0.008, 6, 220), new THREE.MeshBasicMaterial({ color: 0x2b3442 })); hair.rotation.x = TAU / 4; ring.add(hair);
-    const SPAN = TAU * 0.965, th = (i) => (i - (n - 1)) / (n - 1) * SPAN, HB = 0.52;           // the newest evening at angle 0 = the front; the past runs round to the left
+    const SPAN = TAU * 0.965, th = (i) => (i - (n - 1)) / (n - 1) * SPAN, HB = 0.46;           // the newest evening at angle 0 = the front; the past runs round to the left
     const o = new THREE.Object3D(), c = new THREE.Color();
-    const paintBar = (i, sel, grow) => { const s = HI[i][1] / 100, a = th(i), k = stateOf(HI[i][1], m.cut), hh = Math.max(0.03, Math.abs(s) * HB) * grow; o.position.set(Math.sin(a) * RR, 0, Math.cos(a) * RR); o.rotation.set(0, a, 0); o.scale.set(sel ? 0.11 : 0.055, s < 0 ? -hh : hh, sel ? 0.11 : 0.055); o.updateMatrix(); bars.setMatrixAt(i, o.matrix);
+    const paintBar = (i, sel, grow) => { const s = HI[i][1] / 100, a = th(i), k = stateOf(HI[i][1], m.cut), hh = Math.max(0.03, Math.abs(s) * HB) * grow; o.position.set(Math.sin(a) * RR, 0, Math.cos(a) * RR); o.rotation.set(0, a, 0); o.scale.set(sel ? 0.1 : 0.045, s < 0 ? -hh : hh, sel ? 0.1 : 0.045); o.updateMatrix(); bars.setMatrixAt(i, o.matrix);
       const q = k === 'on' ? COL.w : k === 'off' ? COL.a : [0.34, 0.38, 0.45], b = sel ? 1.8 : 0.75; bars.setColorAt(i, c.setRGB(q[0] * b, q[1] * b, q[2] * b)); };
     const own = new THREE.CatmullRomCurve3(HI.map((x, i) => new THREE.Vector3(Math.sin(th(i)) * (RR + 0.12), x[2] / 100 * HB, Math.cos(th(i)) * (RR + 0.12))));
-    ring.add(new THREE.Mesh(new THREE.TubeGeometry(own, n * 3, 0.011, 5, false), new THREE.MeshBasicMaterial({ color: 0x5d6878 })));
+    ring.add(new THREE.Mesh(new THREE.TubeGeometry(own, n * 3, 0.011, 5, false), new THREE.MeshBasicMaterial({ color: 0x2a3442 })));
 
-    let cur = n - 1, shown = -1, yawR = 0, yawTo = 0, grown = 0;
+    let all = false, cur = n - 1, shown = -1, yawR = 0, yawTo = 0, grown = 0;
     const setDay = (i) => { cur = i; for (let k = 0; k < 12; k++) want[k] = (HI[i][3][k] || 0) / 100; yawTo = -th(i); };
     setDay(cur);
     const tags = m.markets.map((x, i) => { const e = ctx.tag('<b></b> <i></i>', HEX.n, ''); e.querySelector('b').textContent = x.s; return { el: e, i, p: new THREE.Vector3(), hide: true }; });
@@ -114,9 +114,10 @@ const hub = {
     ctx.scrub({ walk: true, label: 'Walk a year', n, value: cur, fmt: (i) => H.md(HI[i][0]) + ' · ' + f2(HI[i][1]), on: (i) => { setDay(i); label(); ctx.redraw(); } });
     const best = (f) => HI.reduce((x, h, i) => (f(h) > f(HI[x]) ? i : x), 0);
     jumps([['Most fear', best((h) => -h[1])], ['Most risk-on', best((h) => h[1])], ['Now', n - 1]]);
+    toggle('Labels', (on) => { all = on; ctx.redraw(); });
     const cam = new THREE.Vector3();
     return {
-      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 5.1, h: 4.3 }, passes: [new Grade({ exposure: 1.05, vignette: 0.28 })],
+      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 3.95, h: 4.1 }, passes: [new Grade({ exposure: 1.05, vignette: 0.28 })],
       update(t, dt) {
         U.uT.value = dt ? t : 0; const k = dt ? 1 - Math.exp(-dt * 5) : 1, g = dt ? H.ease((t - 0.3) / 1.6) : 1;
         for (let i = 0; i < 12; i++) votes[i] += (want[i] * g - votes[i]) * k;
@@ -124,7 +125,7 @@ const hub = {
         if (shown !== cur || grown < 1) { for (let i = 0; i < n; i++) paintBar(i, i === cur, dt ? H.ease((t - 0.2 - (n - i) / n * 0.8) / 0.8) : 1); bars.instanceMatrix.needsUpdate = true; bars.instanceColor.needsUpdate = true; shown = cur; grown = dt ? (t > 1.9 ? 1 : 0) : 1; }
         cam.copy(camera.position).normalize();
         const top = tags.filter((x) => x.i != null).sort((a, b) => Math.abs(want[b.i]) - Math.abs(want[a.i])); let shownN = 0;
-        for (const x of top) { tip(x.i, x.p); const ok = (!dt || t > 1.8) && Math.abs(want[x.i]) >= 0.3 && dirOf[x.i].dot(cam) > 0.05 && shownN < 6; if (ok) shownN++; x.hide = !ok; }
+        for (const x of top) { tip(x.i, x.p); x.p.addScaledVector(dirOf[x.i], 0.3); const ok = (!dt || t > 1.8) && dirOf[x.i].dot(cam) > (all ? 0 : 0.05) && (all || (Math.abs(want[x.i]) >= 0.3 && shownN < 4)); if (ok) shownN++; x.hide = !ok; }
       },
       dispose() { env.dispose(); },
     };

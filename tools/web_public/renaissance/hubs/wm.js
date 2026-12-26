@@ -23,3 +23,9 @@ export function jumps(rows) {
   const box = document.querySelector('[data-jump]'), inp = document.querySelector('.hub-scrub input'); if (!box || !inp) return;
   box.replaceChildren(...rows.map(([t, i]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { inp.value = String(i); inp.dispatchEvent(new Event('input')); }); return b; }));
 }
+/** an on / off button behind the jump buttons */
+export function toggle(text, on) {
+  const box = document.querySelector('[data-jump]'); if (!box) return;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(v)); on(v); }); box.append(b);
+}
