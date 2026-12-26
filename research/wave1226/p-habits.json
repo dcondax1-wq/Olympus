@@ -1,0 +1,75 @@
+{
+ "lane": "p-habits",
+ "done": true,
+ "summary": "Habits and routines for the planner: one line on Today, a full page with routines, sleep and energy, a heat map and an honest look at what goes together.",
+ "items": [
+  {
+   "t": "Today gets one 56 px line: the routine that fits this hour with its next step to tick, else today's habits as dots to tap. No habits, no line",
+   "k": "new",
+   "p": "plx/habits.js"
+  },
+  {
+   "t": "Habits page: today's list grouped by routine, with the run and this week's days on every row",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "Routines (morning, gym, evening or his own): steps in order, minutes for each, hours, weekdays or weekends, minutes left, one tap to block it on the calendar",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "Sleep and energy in two taps a day, with the last 14 days as bars. Stays on the phone",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "Heat map of every day, for all habits or one; tap a day to see it and fix a forgotten tick",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "Each habit opens to its run, longest run, last 30 days, a month to tick in, and which weekday holds or slips (only after 6 of each weekday)",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "What goes together: energy, sleep and finished tasks on days with and without a habit. Both day counts always shown, nothing compared under 10 days a side, and a gap only 'stands out' after a check against luck",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "On 60 made-up phones with pure random habits, the luck check wrongly called a gap real on 1 of them",
+   "k": "test",
+   "p": "tests/test_w26_p_habits.mjs"
+  },
+  {
+   "t": "The run number matches the planner's own on 400 random histories: one missed day is forgiven, two in a row end it",
+   "k": "test",
+   "p": "tests/test_w26_p_habits.mjs"
+  },
+  {
+   "t": "A weekly habit (say 2 times a week) only counts as due today when the days left are just enough, so the ring can close on a day off",
+   "k": "new",
+   "p": "planner.html#x/habits"
+  },
+  {
+   "t": "Undo tried in a scripted browser run: a deleted habit comes back first in its routine, a deleted routine comes back",
+   "k": "test",
+   "p": "planner.html#x/habits"
+  }
+ ],
+ "wire": [
+  "plx/manifest.json: run python tools/plx_manifest.py --apply after bump_versions (part id habits, slot today-mid, order 50, page yes)",
+  "renaissance/planner.js, const OLD: habits: 'more/habits' -> open #x/habits (the host's go('x/habits'))",
+  "renaissance/wcmore.js: the Habits card in the department grid -> href '#x/habits'; deptHabits stays only as the fallback when parts are off",
+  "renaissance/wcweek.js habitsPanel and renaissance/wcday.js habitCheckins: go: () => A.go('more/habits') -> location.hash = '#x/habits'",
+  "renaissance/wcday.js: the 'Habits today' panel on #daily/focus shows the same ticks as the new line; drop it if the line is on that page",
+  "p-remind may link the evening or morning reminder to #x/habits/sleep (opens at the sleep and energy taps)"
+ ],
+ "left": [
+  "What goes together needs at least 10 days of check-ins on each side before it says anything",
+  "Checked in the real planner together with the p-look and p-host branches on this machine only; needs the captain's merge",
+  "The pictures use made-up data"
+ ]
+}

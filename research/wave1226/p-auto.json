@@ -1,0 +1,111 @@
+{
+ "lane": "p-auto",
+ "done": true,
+ "summary": "Plan my day and Plan my week now really work: one press puts every task at a time around your shifts and events, shows why, and one Undo takes it back.",
+ "items": [
+  {
+   "t": "Plan my day: tasks placed around shifts, events and set times, by deadline, priority, length and your best hours. The answer comes first: 'All 5 tasks fit, done by 7:10 PM'",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Plan my week: 7 days in one plan that keeps every due date and spreads the load; a task that would be late says so",
+   "k": "new",
+   "p": "planner.html#x/auto/week"
+  },
+  {
+   "t": "What if: work runs over, you lose an hour or the afternoon, you are tired, everything takes longer, an event is cancelled, an extra shift, a day is gone. One tap shows what moves and what drops out, nothing is saved",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "A task that does not fit gets two ways out, one tap each: the next real free time on another day, or part of it today",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Work that slipped, or that a new event now sits on, is placed again and says from where",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Every task says why it is there: due date, best hours, office hours, what it waits on, your goal. Tap it to change its length, time or day",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "Realistic lengths: from your own finished tasks and focus timer after 5 of them; otherwise a guess that is called a guess",
+   "k": "new",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "Tells you if the plan is too tight: what happens when every task takes a quarter longer",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "One line on Week (one button), only when 2 or more tasks have no time or the week is too full; else nothing. On Today the Plan my day button opens the page",
+   "k": "new",
+   "p": "planner.html"
+  },
+  {
+   "t": "The old Plan my day left no time to get to or from an event with a place 409 times in 500 made-up days; the new one never does. For that it places 2,969 of 3,280 due tasks where the old one placed 3,018; top-priority tasks: 638 of 654 against 632",
+   "k": "test",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "The old Plan my day ignored your Google events and could plan on top of them; the new one plans around them",
+   "k": "fix",
+   "p": "plx/auto.js"
+  },
+  {
+   "t": "The old Plan my day filled the evening to the last minute before bed (4 tasks after 4 PM up to 9:45 PM on the test day); the new one stops an hour before bed and only gets ahead at a decent hour",
+   "k": "fix",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "Planning tomorrow in the morning took today's tasks away; now they stay with today, and at night what is left rolls over",
+   "k": "fix",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "NQ cash session shown as information on the phone's own clock, not on weekends or market holidays; a switch (off) keeps the first 30 minutes free of tasks",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "340 made-up days and weeks on New York and Los Angeles time: no task ever on an event, a set time, another task or in the past",
+   "k": "test",
+   "p": "tests/test_w26_p_auto.py"
+  },
+  {
+   "t": "The plan starts with the first of your Top 3; with none set, the focus Today suggests led the plan on 197 of 200 made-up days",
+   "k": "new",
+   "p": "plx/auto-core.js"
+  },
+  {
+   "t": "Re-plan it all: starts the day over from now and shows each task's old time; if nothing better exists it says so",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "When you wrote low energy or a short night in Habits, the plan asks first if you want the lighter version (hard work moves to another day); it never switches it on itself",
+   "k": "new",
+   "p": "planner.html#x/auto"
+  },
+  {
+   "t": "On a day that is too full, the task that matters most keeps the first good hour and the small ones move around it, instead of being packed by size",
+   "k": "new",
+   "p": "plx/auto-core.js"
+  }
+ ],
+ "wire": [
+  "plx/manifest.json: python tools/plx_manifest.py --apply (id auto, src ./auto.js?v=1, slots week-top only, order 20, page true)",
+  "wcday.js Plan my day: done by the captain (A.part('auto/' + day)); wcday.js 'Re-plan missed (n)' should open the same page: it places slipped work itself",
+  "plancal.js line 276 'Plan my day' and line 289 'Re-plan' in the calendar: the same call, so the old sheet is only the fallback"
+ ],
+ "left": [
+  "A task has one block in the planner's store, so a long task is planned in one piece or started with a part of it, not split over two days",
+  "A repeating task is planned for its next date only"
+ ]
+}

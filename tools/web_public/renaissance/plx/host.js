@@ -340,16 +340,20 @@ async function manifest() {
 }
 let isReady = null; const whenReady = new Promise((r) => { isReady = r; });
 export async function start(o) {
-  if (ui) return; ({ C, ui, A } = o); plannerGo = o.go; clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
+  if (ui) return; ({ C, ui, A } = o); plannerGo = o.go; if (o.cold) COLD = o.cold; clock(); setInterval(() => { if (!D.hidden) clock(); }, 5000);
   const N = X.normManifest(await manifest()); MODS = N.mods; N.bad.forEach((w) => say('left out', w)); note('manifest', N); ready = true; isReady();
   fill(); bus.emit('ready');
   /* the other parts' code warms up when the phone has nothing to do */
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   /* a phone short of space may clear a site's saves: ask it to keep his (Firefox would show a question) */
     snaps().then((M) => M.keep(ui.now().day, () => X.makeBackup(entriesNow(), Date.now()))).catch(() => {}); });
 }
-window.OlyPlx = { go, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
+window.OlyPlx = { go, ask: askRestore, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
 /** after every redraw of the planner: root holds this page's places */
-export function scan(root) { fill(root, true); }
+export function scan(root) {
+  fill(root, true); const p = pageNow, m = p && p.api && code.get(p.id) && code.get(p.id).m;   // his page is open and the plan changed around it (an undo, another tab)
+  if (m && typeof m.updatePage === 'function') { if (typing(p.el)) p.late = true; else { p.late = false; run(p.id, 'updatePage', () => m.updatePage(p.api)); } }
+}
+D.addEventListener('focusout', () => setTimeout(() => { const p = pageNow; if (p && p.late && !typing(p.el)) scan(D.getElementById('view')); }, 0));
 /** the part's own page into the empty el; { title, line } for the header, false when there is no such part */
 export async function page(id, el) {
   if (id === 'parts' || X.idOk(id)) { const first = asked || X.parseX(COLD); COLD = ''; if (!asked && first && first.id === id) asked = first; }

@@ -100,6 +100,8 @@ function put(t, slot) {
 }
 
 /* ------------------------------------------------------------------ the one next thing, under the horizon */
+/** the task the card over the page offers right now ('' = none): the lists under it need not say it again */
+export function offered(day, T) { const s = S.pick && S.pick.day === day ? null : nextFree(day, T), t = s && fits(s, T)[0]; return (t && t.id) || ''; }
 export function slotCard(day, T) {
   const p = S.pick && S.pick.day === day ? S.pick : null, slot = p || nextFree(day, T);
   const box = (tone, ...kids) => h('div', { class: 'hs-next dw-slot' + (p ? ' open' : ''), id: 'wcSlot', 'data-tone': tone || null, role: 'group', 'aria-label': 'Plan an hour' }, kids);
