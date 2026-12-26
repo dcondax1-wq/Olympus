@@ -159,7 +159,7 @@ function head() {
   bk.hidden = !((A.route === 'more' && A.sub) || toDay || A.route === 'x');
   bk.setAttribute('href', up[0]); if (bk.lastChild) bk.lastChild.textContent = up[1];
   try { document.title = `${d.title} · Olympus`; } catch (e) { /* ok */ }
-  document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === (A.route === 'x' ? 'more' : A.route)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   navInd();
 }
 /** the nav's sliding indicator (day-1218-planner): one soft pill under the current destination that glides there (transform only, wc.css);
@@ -181,10 +181,10 @@ let jarT = 0;
 const jarSoon = (ms) => { clearTimeout(jarT); jarT = setTimeout(jar, ms || 380); };
 function jar() {
   const host = $('jarvis-any'), b = host && host.shadowRoot && host.shadowRoot.querySelector('.b'), H = document.documentElement; if (!b || host.hasAttribute('data-open') || A.drag) return;
-  const cs = getComputedStyle(b), base = innerHeight - parseFloat(cs.bottom) - 56, x0 = H.clientWidth - parseFloat(cs.right) - 60, x1 = x0 + 64, R = [];
+  const cs = getComputedStyle(b), base = innerHeight - parseFloat(cs.bottom) - 56, x0 = H.clientWidth - parseFloat(cs.right) - 60, x1 = x0 + 64, R = [], seen = (e) => (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);   // not what lies in a closed fold
   const take = (r) => { if (r.width && r.height && r.right > x0 && r.left < x1 && r.bottom > 0 && r.top < innerHeight) R.push([r.top, r.bottom]); };
-  document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => take(e.getBoundingClientRect()));
-  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !n.parentElement.offsetParent) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
+  document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => { if (seen(e)) take(e.getBoundingClientRect()); });
+  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !seen(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
   let y = 0; while (y < innerHeight * 0.55 && R.some(([a, z]) => a < base - y + 60 && z > base - y - 4)) y += 8;
   const ok = y < innerHeight * 0.55; H.classList.add('wc-jok'); H.classList.toggle('wc-jhide', !ok); if (ok) H.style.setProperty('--wc-jy', -y + 'px');
 }
