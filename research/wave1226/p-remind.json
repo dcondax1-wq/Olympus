@@ -1,6 +1,6 @@
 {
  "lane": "p-remind",
- "done": false,
+ "done": true,
  "summary": "Your planner's alarms go into the iPhone's own Calendar in one file, so they ring with the app closed; and your whole plan moves to the computer and back in one locked file.",
  "items": [
   {
@@ -84,22 +84,27 @@
    "p": "planner.html#x/remind"
   },
   {
-   "t": "38 kinds of repeat over 125 days: the calendar file and the planner fall on the same days",
+   "t": "38 repeats over 125 days, and 35 entries of a real file read back by two outside calendar libraries: the calendar and the planner fall on the same days, 0 wrong",
    "k": "test",
    "p": "tests/test_w26_p-remind.mjs"
   },
   {
-   "t": "52 checks, among them the real planner page and a move from a phone to a computer",
+   "t": "57 checks, among them the real planner page, a move from a phone to a computer, and an iPhone played as far as a test can (share sheet, notifications from the worker)",
    "k": "test",
    "p": "tests/test_w26_p-remind.mjs"
+  },
+  {
+   "t": "Found and handled: the installed app sends a fresh start on the planner to Home, so a tapped reminder would have landed there; its address now carries ?stay=1",
+   "k": "found",
+   "p": "renaissance/plx/remind.js"
   }
  ],
  "wire": [
   "captain, after merging and bump_versions: python tools/plx_manifest.py --apply",
   "renaissance/plx/host.js, last lines: change window.OlyPlx = { go, to window.OlyPlx = { go, ask: askRestore, (the locked file then asks the host's own restore question; tried, works; without it the part shows the same question itself)",
-  "sw.js, in notificationclick right after e.notification.close(); (a tapped planner reminder opens the planner; without it, it opens Activity): const pg = e.notification.data && e.notification.data.page; if (typeof pg === 'string' && /^renaissance\\/planner\\.html(#[\\w\\-/]*)?$/.test(pg)) { const to = new URL('./' + pg, self.registration.scope).href; e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { const c = cs.find((x) => x.url.startsWith(new URL('./renaissance/', self.registration.scope).href)); return c ? c.focus().then((w) => (w || c).navigate(to)).catch(() => self.clients.openWindow(to)) : self.clients.openWindow(to); })); return; }",
+  "sw.js, in notificationclick right after e.notification.close(); (a tapped planner reminder opens the planner; without it, it opens Activity): const pg = e.notification.data && e.notification.data.page; if (typeof pg === 'string' && /^renaissance\\/planner\\.html(\\?stay=1)?(#[\\w\\-/]*)?$/.test(pg)) { const to = new URL('./' + pg, self.registration.scope).href; e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { const c = cs.find((x) => x.url.startsWith(new URL('./renaissance/', self.registration.scope).href)); return c ? c.focus().then((w) => (w || c).navigate(to)).catch(() => self.clients.openWindow(to)) : self.clients.openWindow(to); })); return; }",
   "renaissance/planner.js openCreate items, after the Task line: ['clock', 'Reminder', 'Rings from your Calendar', () => window.OlyPlx.go('x/remind/add')],",
-  "renaissance/manifest.webmanifest, optional, Android and computers only (an iPhone ignores it): \"shortcuts\": [{ \"name\": \"Remind me\", \"url\": \"planner.html#x/remind/add\" }, { \"name\": \"Today\", \"url\": \"planner.html#daily\" }]"
+  "renaissance/manifest.webmanifest, optional, Android and computers only (an iPhone ignores it): \"shortcuts\": [{ \"name\": \"Remind me\", \"url\": \"planner.html?stay=1#x/remind/add\" }, { \"name\": \"Today\", \"url\": \"planner.html?stay=1#daily\" }]"
  ],
  "left": [
   "Not tried on a real iPhone: adding the calendar file from Files or Mail, the share sheet, the icon number and how Calendar treats a changed alarm",
