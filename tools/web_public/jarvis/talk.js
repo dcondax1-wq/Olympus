@@ -450,6 +450,9 @@ export function emptyOf(q) { const t = bare(q); if (/^(how|why|should|write|draf
 export const IDS = ASK.map((x) => x[0]);
 /* a short question that only makes sense after the one before it: [his words now, what the last question was about, the whole question] */
 const AFTER = [
+  [/^is (that|this|it) (normal|bad|ok|okay)$/, /\b(lit|zlarior)\b/, 'is lit dead'],
+  [/^what (happens )?if (it|that|one) (does|blows|dies|happens)$|^what happens (then|if it does)$/, /blow|tight|danger|least room|die/, 'what happens if i blow an account'],
+  [/^is (it|that) a (trading|normal|market) day$|^is the market open( then| that day)?$/, /\b(mon|tues|wednes|thurs|fri)day\b/, (m, p) => `is the market open ${/\b(\w+day)\b/.exec(p)[1]}`],
   [/^(which|whats|what) (one )?(is )?(better|best|the best|the better one)$/, /atlas|50k|25k|rapid|account|balance/, 'which account should i focus on'],
   [/^which (one|account) is (the )?(closest|nearest)( to pass(ing)?)?$/, /./, 'which one passes first'],
   [/^how long (will|does) (it|that) take$/, /payout|withdraw|cash|atlas|paid/, 'when is my next payout'], [/^how long (will|does) (it|that) take$/, /balance|account|50k|25k|pass|rapid|closest|eval/, 'will the 50k pass'],
