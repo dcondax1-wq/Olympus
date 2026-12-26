@@ -4,7 +4,7 @@
 
 The red team's attack (133 coins, 30 minutes): 51% right pairs, range 37% to 68%, not better than looking at the pool size alone. One single fact, much trading for its pool, reached 74%, but it was picked after seeing the answer: it proves nothing until test 3 below. The points are not changed tonight.
 
-Recorded on Dec 26 18:42 New York, paper only. Brand-new coins met on Dec 26, 2026 from 17:15 New York: Solana from RugCheck's newest list, BNB chain, Ethereum and Base from new pairs on PancakeSwap and Uniswap. Not all coins, one evening only. The weights and the pass mark were committed before the outcomes (`memelab/safe/README.md`).
+Recorded on Dec 26 18:43 New York, paper only. Brand-new coins met on Dec 26, 2026 from 17:15 New York: Solana from RugCheck's newest list, BNB chain, Ethereum and Base from new pairs on PancakeSwap and Uniswap. Not all coins, one evening only. The weights and the pass mark were committed before the outcomes (`memelab/safe/README.md`).
 
 Before any score: of 2054 new Solana coins looked at 4 to 5 minutes after they were made, **1729 (84%) already had under $100 in the pool**. Of the 1348 with 10 or more buys, 1115 (83%) were already empty.
 The test below is only about coins that still had money in them at that first look.
@@ -52,9 +52,9 @@ Bought at the look after the score, sold at the outcome look, costs from `memela
 | insiders | 3 | 2 | 67% | 41% |
 | paper | 3 | 2 | 67% | 41% |
 | cannot_sell | 1 | 1 | 100% | 41% |
-| closed_source | 1 | 1 | 100% | 41% |
 | sell_tax | 1 | 1 | 100% | 41% |
 | mint_open | 1 | 0 | 0% | 41% |
+| closed_source | 1 | 1 | 100% | 41% |
 
 Many flags are looked at here, so one or two will look good or bad by luck.
 
@@ -86,19 +86,21 @@ Bought at the look after the score, sold at the outcome look, costs from `memela
 
 ## Traps the price page does not show
 
-- A test sale failed on 1 coin(s) at the first look. 0 of them showed a HIGHER price an hour later (best: None times). On the screen a win, in the hand $0. The main test counts them as alive, because it only looks at price and pool.
-- One maker put out 33 coins of this sample: about $28,970 in each pool, about 20 buys, and no sale at all in 33 of them at the first look. 33 were flagged, 0 died within the hour. A row of copies like this is a machine, not a crowd.
+- A test sale failed on 1 coin of the one-hour test at the first look; 0 of them showed a HIGHER price an hour later. On the screen a win, in the hand $0: the main test looks only at price and pool.
+- One maker put out 33 coins of this sample: about $28,970 in each pool, about 20 buys, and no sale at all in 33 of them at the first look. 33 were flagged, 0 counted as died within the hour: the price just stands still. This is the main reason the highest points do not die most often. A row of copies like this is a machine, not a crowd.
 
 ## Side test 2: does the first look hold any warning at all?
 
 One small model learned on 265 older coins, checked once on 204 newer ones: ranking power 0.754, against 0.479 for the danger score and 0.51 for "less money in the pool". Its mark was 0.65: met. What it leaned on most: traded against pool size, holders not checked, sales as a share of trades.
+
+Same evening, same kind of coins, 30 minutes on; partial numbers were seen at 18:18 before this final count, nothing was changed after. A lead for a later test, not a tool.
 
 ## Test 3: one single fact on new coins only
 
 Much trading for its pool, written down before the first of these coins was met (from 18:19 New York).
 
 - Main, 30 minutes on: no coin has been watched that long yet.
-- Early reading, 15 minutes on (cannot pass): 57% right pairs (95% range 25% to 86%) on 8 coins, 7 died; the danger score on the same coins 43%. 
+- Early reading, 15 minutes on (cannot pass): 53% right pairs (95% range 35% to 72%) on 40 coins, 27 died; the danger score on the same coins 54%. 
 
 ## Copied names
 

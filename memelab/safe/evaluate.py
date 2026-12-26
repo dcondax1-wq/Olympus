@@ -355,18 +355,18 @@ def page(d):
     if h["main"]["all"]["n"]:
         out += ["## Traps the price page does not show", ""]
         if q["cannot_sell"]:
-            out += ["- A test sale failed on %d coin(s) at the first look. %d of them showed a HIGHER price an hour later (best: %s times). On the screen a win, in the hand $0. The main test counts them as alive, because it only looks at price and pool."
-                    % (q["cannot_sell"], q["cannot_sell_price_up"], q["cannot_sell_best_x"])]
+            out += ["- A test sale failed on %d coin%s of the one-hour test at the first look; %d of them showed a HIGHER price an hour later. On the screen a win, in the hand $0: the main test looks only at price and pool."
+                    % (q["cannot_sell"], "" if q["cannot_sell"] == 1 else "s", q["cannot_sell_price_up"])]
         if q["factory"]:
             v = q["factory"]
-            out += ["- One maker put out %d coins of this sample: about $%s in each pool, about %d buys, and no sale at all in %d of them at the first look. %d were flagged, %d died within the hour. A row of copies like this is a machine, not a crowd."
+            out += ["- One maker put out %d coins of this sample: about $%s in each pool, about %d buys, and no sale at all in %d of them at the first look. %d were flagged, %d counted as died within the hour: the price just stands still. This is the main reason the highest points do not die most often. A row of copies like this is a machine, not a crowd."
                     % (v["coins"], format(v["pool_usd"], ","), v["buys"], v["no_sale"], v["flagged"], v["died"])]
         out += [""]
     t = d["second_test"]
     out += ["## Side test 2: does the first look hold any warning at all?", ""]
     out += ["One small model learned on %d older coins, checked once on %d newer ones: ranking power %s, against %s for the danger score and %s for \"less money in the pool\". Its mark was 0.65: %s. What it leaned on most: %s."
             % (t["learned_on"]["n"], t["checked_on"]["n"], t["auc_model"], t["auc_score"], t["auc_pool_money"], "met" if t["passed"] else "**not met**", ", ".join(w[0] for w in t["weights"][:3]))
-            if t["auc_model"] is not None else "Not enough coins yet.", ""]
+            if t["auc_model"] is not None else "Not enough coins yet.", "", "Same evening, same kind of coins, 30 minutes on; partial numbers were seen at 18:18 before this final count, nothing was changed after. A lead for a later test, not a tool.", ""]
     out += ["## Test 3: one single fact on new coins only", "", "Much trading for its pool, written down before the first of these coins was met (from %s New York)." % ny(d["third_test"]["cut"]), ""]
     for name, t in (("Main, 30 minutes on", d["third_test"]["main"]), ("Early reading, 15 minutes on (cannot pass)", d["third_test"]["early"])):
         out += ["- %s: " % name + ("no coin has been watched that long yet." if t["auc"] is None else "%s right pairs (95%% range %s to %s) on %d coins, %d died; the danger score on the same coins %s. %s"
