@@ -9,7 +9,7 @@ a second page, never a form, no cookies kept. Only technical facts of the page a
   slow                      the page took more than 2.5 s to arrive                 +2
   heavy                     more than 1.5 MB of html                                +1  (counted to the 600 KB cap: then "heavy")
   old code                  jQuery 1.x, Flash or frames                             +1
-  down                      only with proof: the name is not in public DNS, or the page answers 404 / 410      (kept apart: lane site_down)
+  down                      only with proof: every spelling (www or not, http or https) is not in public DNS or answers 404 / 410      (kept apart: lane site_down)
   could not tell            a timeout, 403 / 429 / 5xx, a page that turns tools away: "unclear", never "down" (12-26: 87 of 134 'down' were these)
 
     python -m agency.redesign_score            check every redesign lead -> tools/agency_site_scores.json (public facts only; re-run monthly)
@@ -76,22 +76,30 @@ def _dns(host: str):
 
 
 def check_one(lead: dict, now_year: int, get=fetch, dns=_dns) -> dict:
+    from .leads_check import is_wall, proven_dead
     url = str(lead.get("url") or "")
     if not re.match(r"^https?://[A-Za-z0-9.-]+\.[A-Za-z]{2,}", url):
         return {"score": 0, "why": ["no usable address"], "unclear": True}
+    why = ""
     try:
         final, st, body, secs = get(url)
+        if st != 200:
+            why = f"answered {st}"
+        elif is_wall(st, body):
+            why = "showed a robot test or an empty page"
     except urllib.error.HTTPError as e:
-        if e.code in (404, 410):
-            return {"score": 0, "why": [f"down: the listed page answers error {e.code}"], "down": True}
-        return {"score": 0, "why": [f"could not tell (answered {e.code} to our check)"], "unclear": True}
+        why = f"answered {e.code}"
+        gone = e.code in (404, 410)
     except Exception as e:  # noqa: BLE001
-        if dns(re.sub(r"^https?://", "", url).split("/")[0].split(":")[0]) is False:
-            return {"score": 0, "why": ["down: the web address no longer exists"], "down": True}
-        return {"score": 0, "why": ["could not tell (" + type(e).__name__ + ")"], "unclear": True}
-    if st != 200:
-        return {"score": 0, "why": [f"could not tell (answered {st})"], "unclear": True}
-    return score(final, st, body, secs, now_year)
+        why, gone = type(e).__name__, True
+    else:
+        gone = False
+    if not why:
+        return score(final, st, body, secs, now_year)
+    how = proven_dead(url, get, dns) if gone else ""
+    if how:
+        return {"score": 0, "why": ["down: " + ("the web address no longer exists" if how == "no such address" else "the home page answers " + how)], "down": True}
+    return {"score": 0, "why": [f"could not tell ({why})"], "unclear": True}
 
 
 def run(leads: list, get=fetch, workers: int = 16, today: dt.date | None = None, dns=_dns) -> dict:
