@@ -302,9 +302,16 @@ def find_vaults():
     return len(new)
 
 
+def fresh(ids, minutes=30):
+    """True when these pools had a now-look a moment ago: another one would only fill the file."""
+    return max((s["t"] for s in loader.snaps() if s["source"] == SRC + "-now" and s["id"] in ids), default=0) > time.time() - minutes * 60
+
+
 def now_looks(pools=None):
     """One look at every pool as it stands right now, 50 pools a call. An account that no longer exists = the pool is gone (found: false)."""
     fill_pretend()
+    if pools is None and fresh({p["id"] for p in loader.pools("graduated")}):
+        return 0
     v, t = vaults(), int(time.time())
     ps = [p for p in (pools or loader.pools("graduated")) if p["address"] in v and (v[p["address"]][2] == WSOL or v[p["address"]][2] in STABLE)]
     sol, out = Sol(t - 7200, t), []
