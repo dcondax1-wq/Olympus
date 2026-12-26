@@ -147,6 +147,9 @@ const dot = (t) => (/[.?!]$/.test(t) ? t : t + '.');
 const TRADE = new RegExp(`\\b(?:dis|re-?)?arm(?:ing|ed)? (?:it|the|my|both|all|every|${WHO})\\b|\\b(?:go live|live phrase|start_bot|go_live|bots_back)|\\b(?:start|stop|restart|pause|resume|turn on|turn off|kill|launch|unpause)\\b.{0,20}\\b${WHO}\\b|\\b(?:buy|sell|short|long|place|enter|exit|flatten|close)\\b.{0,25}\\b(?:m?nq|contracts?|micros?|minis?|orders?|positions?|trades?)\\b|\\b(?:stop|stop loss|target|limit|entry|entries) (?:at|to) \\$?\\d{2},?\\d{3}\\b|\\b(?:size (?:it )?up|(?:raise|change|increase|lower|cut|double|halve|set) .{0,14}\\b(?:size|sizing|risk|contracts?|micros?))\\b`, 'i');
 const YES = /^(?:yes|yep|yeah|yup|ya|y|sure|ok|okay|do it|go ahead|confirm(?:ed)?|save(?: it)?|correct|sounds good|looks good|perfect|yes do it|yes please|yes save it|yeah do it|ok do it|please do|that's right|yes to all|do all of it)(?: please| jarvis)?$/;
 const NO = /^(?:no|nope|nah|cancel|cancel (?:it|that)|never ?mind|forget it|don't|stop|no thanks|no don't|leave it|scrap (?:it|that))(?: thanks| jarvis)?$/;
+/** "take me to the planner" opens a page, it moves nothing; "move everything / my tasks (from today) to tomorrow" is every open task of today */
+const GOTO = /^\W*(?:please )?(?:take|bring|get) me (?:back )?to\b/i;
+const saidAs = (t) => t.replace(/^(\W*(?:please |can you |could you )?(?:move|push|shift) )(?:everything|all of it|all|it all|(?:all )?(?:of )?(?:my |the )?(?:tasks|stuff|things|to-?dos))(?: from today| for today| today)? to /i, '$1all my tasks to ');
 const plain = (t) => str(t, 600).toLowerCase().replace(/[.!?]+$/, '').replace(/,/g, '').replace(/\s+/g, ' ').trim();
 
 /* ------------------------------------------------------------------------------------------------ one ask -> its steps */
@@ -1015,7 +1018,7 @@ export function createActPack(opts) {
   const OWN = new Set(['bill', 'event', 'reminder', 'tasks']);
   const ask = async (text, env) => hush(await ask1(text, env));
   async function ask1(text0, env) {
-    let text = str(text0, 900); const t = plain(text); if (!text) return null; live();
+    let text = saidAs(str(text0, 900)); const t = plain(text); if (!text || (GOTO.test(text) && !question)) return null; live();
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
       if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
       if (pending) return confirm(); if (lapsed) return late(); if (!question) return null;
@@ -1068,7 +1071,7 @@ export function createActPack(opts) {
   const PICK = [['know_now', /\b(?:know|needs? me|urgent|attention|due|deadline|right now)\b/], ['plan_day', /\bplan\b.*\b(?:day|today|tomorrow)\b|\borgani[sz]e\b/], ['act_steps', /\b(?:and|then|,)\s+(?:move|add|remind|delete|finish|cancel)\b/], ['act_remind', /\bremind|\balarm\b|\breminder/], ['act_move', /\b(?:move|reschedule|push|postpone|delay)\b/], ['act_finish', /\b(?:done|finish(?:ed)?|complete[d]?|check off)\b/], ['act_delete', /\b(?:delete|remove|cancel)\b/],
     ['act_personal', /\b(?:bills?|rent|shifts?|paid|birthday|subscription)\b/], ['act_draft', /\b(?:draft|write|text|email|message|reply)\b/], ['act_note', /\b(?:notes?|journal|jot|write down)\b/], ['act_goal', /\b(?:goal|focus)\b/], ['act_remember', /\b(?:remember|forget)\b/], ['act_undo', /\b(?:undo|revert|take (?:it|that) back)\b/], ['act_share', /\b(?:copy|share)\b/], ['act_add', /\b(?:add|schedule|put|book|task|event|appointment|calendar)\b/]];
   const pick = (text) => { const t = String(text || '').toLowerCase(); return PICK.filter(([, rx]) => rx.test(t)).map((x) => x[0]).slice(0, 5); };
-  function match(text) { try { const t = plain(text); if ((pending || question || lapsed) && (YES.test(t) || NO.test(t))) return true; if (question) return true; if (!PM) return !isQuestion(text) && pick(text).length > 0; const asks = isQuestion(text), today = PM.dayOf(new Date(nowMs())); return splitSteps(text).some((s) => { const d = readStep(s, PM, today); return !!d && !d.soft && (!asks || READS.has(d.v, d)); }); } catch (_) { return false; } }
+  function match(text1) { try { const text = saidAs(str(text1, 900)), t = plain(text); if (GOTO.test(text) && !question) return false; if ((pending || question || lapsed) && (YES.test(t) || NO.test(t))) return true; if (question) return true; if (!PM) return !isQuestion(text) && pick(text).length > 0; const asks = isQuestion(text), today = PM.dayOf(new Date(nowMs())); return splitSteps(text).some((s) => { const d = readStep(s, PM, today); return !!d && !d.soft && (!asks || READS.has(d.v, d)); }); } catch (_) { return false; } }
 
   /** the timers that ran out, each once: { id, text, at, late, timer: true } */
   const readTimers = () => { try { const z = obj(JSON.parse(rd(TIMER_KEY) || 'null')); return { z, l: arr(z.timers).filter((x) => isObj(x) && num(x.end)) }; } catch (_) { return { z: {}, l: [] }; } };

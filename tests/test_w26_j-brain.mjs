@@ -11,10 +11,12 @@ const { matchTalk, LESSONS } = await import('../tools/web_public/jarvis/talk.js'
 const { simpleFor, SIMPLE } = await import('../tools/web_public/jarvis/explain.js');
 
 /* 1. the captain's misses: the right number, two sentences at most */
-const two = [['when can I withdraw money from atlas', usd(go)], ['is LIT dead', usd(T.LIT.usd)], ['what is my best strategy', usd(T.ATLAS.usd)], ['what if I blow the 25K', '$63'], ['how do I make my first $1000', '$1,500'], ['what are the odds the Fed cuts', 'no live odds'],
+const two = [['when can I withdraw money from atlas', usd(go)], ['what is my best strategy', usd(T.ATLAS.usd)], ['what if I blow the 25K', '$63'], ['how do I make my first $1000', '$1,500'], ['what are the odds the Fed cuts', 'no live odds'],
   ["explain the consistency rule like I'm 12", 'half'], ['what is my worst strategy', 'LIT'], ['why does cpi move nasdaq', 'rates'], ['what if the internet goes down during a trade', 'after the entry fills']];
 for (const [q, want] of two) { const r = await talk(q), s = r.text.split('\n').flatMap(sentences); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(s.length <= 2, `"${q}" is two sentences (${s.length})`); ok(!HID.test(r.text + r.from), `"${q}" names nothing hidden`); }
 for (const [q, want] of [['what are my goals', usd(go)], ['am I on track', 'Honest'], ['good morning', 'paused'], ['what can you do', 'For example']]) { const r = await talk(q); ok(r.text.includes(want), `"${q}" says ${want}: ${r.text.slice(0, 160)}`); ok(r.text.length < 480, `"${q}" is short (${r.text.length})`); }
+
+{ const r = await talk('is LIT dead'); ok(/^Short answer: paused/.test(r.text) && r.text.includes(usd(T.LIT.usd).replace(/\.\d+$/, '')) && !HID.test(r.text + r.from), 'is LIT dead: the thinker answers, short answer first, with the real money: ' + r.text.slice(0, 160)); }      // the agent lane's researched answer owns it since the merge
 
 /* 2. private: from the phone, marked, never to an AI even with a key on */
 for (const q of ['read me my bills', 'what did I promise this week', 'what do i owe this week', 'whats overdue']) { const r = await talk(q, { key: true }); ok(r.private === true, `"${q}" is marked private`); ok(r.ai === 0, `"${q}" made no AI request`); }

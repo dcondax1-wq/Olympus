@@ -21,7 +21,7 @@
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=10';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=6';
-import { createFacts, RAPID25 } from './reach-facts.js?v=1';
+import { createFacts, RAPID25 } from './reach-facts.js?v=2';
 import { canon, createKnow, fits as why } from './know.js?v=1';
 import { createThinker } from './think.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
@@ -467,7 +467,7 @@ export function createReachPack(opts) {
     async vol() {
       const j = await get('nq/hubs/vol.json'); if (!j) return gone('the Volatility weather', 'nq/hubs/vol.json');
       const l = obj(j.latest), f = obj(j.expected);
-      return { text: `VIX ${n0(arr(l.vix)[1], 2)}, VXN ${n0(arr(l.vxn)[1], 2)}: ${obj(j.level).word}. Expect about ${n0(f.pts)} NQ points a day. ${words1(obj(j.term).words)}`, facts: { vix: arr(l.vix)[1], vxn: arr(l.vxn)[1], vix_9_day: arr(l.vix9d)[1], vix_3_month: arr(l.vix3m)[1], word: obj(j.level).word, higher_than_pct_of_days: obj(j.level).pctl, expected_pts: f.pts, days_like_this_range_pts: { low: obj(j.analog).p25, middle: obj(j.analog).p50, high: obj(j.analog).p75, days: obj(j.analog).n }, forecast: arr(j.forecast).map((x) => ({ day: x.d, level: x.level, why: x.why })) }, ...from('Volatility weather (CBOE)', j.asof), visual: { kind: 'gauge', title: 'VXN against every day since 2021', unit: '%', data: { value: obj(j.level).pctl, min: 0, max: 100, words: obj(j.level).word }, from: 'Volatility weather' } };
+      return { text: `VIX ${n0(arr(l.vix)[1], 2)}, VXN ${n0(arr(l.vxn)[1], 2)}: ${obj(j.level).word}. Options price NQ to close about ${n0(f.pts)} points up or down from here next session; top to bottom a day is usually wider. ${words1(obj(j.term).words)}`, facts: { vix: arr(l.vix)[1], vxn: arr(l.vxn)[1], vix_9_day: arr(l.vix9d)[1], vix_3_month: arr(l.vix3m)[1], word: obj(j.level).word, higher_than_pct_of_days: obj(j.level).pctl, expected_pts: f.pts, days_like_this_range_pts: { low: obj(j.analog).p25, middle: obj(j.analog).p50, high: obj(j.analog).p75, days: obj(j.analog).n }, forecast: arr(j.forecast).map((x) => ({ day: x.d, level: x.level, why: x.why })) }, ...from('Volatility weather (CBOE)', j.asof), visual: { kind: 'gauge', title: 'VXN against every day since 2021', unit: '%', data: { value: obj(j.level).pctl, min: 0, max: 100, words: obj(j.level).word }, from: 'Volatility weather' } };
     },
     async calendar() {
       const j = await get('nq/hubs/events.json'), nw = await get('nq/news_week.json'); if (!j && !nw) return gone('the Event clock', 'nq/hubs/events.json');
