@@ -39,7 +39,7 @@ export function hear(text, book) {
   const has = (rx) => rx.test(n), words = count(raw), question = /\?/.test(raw) || ASKS.test(n), no = / (cant|cannot|can not|wont|will not|dont|do not|nobody|no one|not|never) /;
   const money = (n.match(/\$ ?\d+(\.\d+)?|\b\d{2,5} (dollars|bucks|a month|per month|upfront|once)/g) || []).map((x) => +x.replace(/[^\d.]/g, '')), fair = priceSet(book);
   const near = (rx) => { const m = rx.exec(n); return !!m && !no.test(' ' + n.slice(Math.max(0, m.index - 34), m.index + 1) + ' '); };
-  const close = has(/ (can|could|may|should|let|want|would you like|ill|i will|id like to|happy to) (i |me |we |to |you )*(send|email|text|show|call|stop|come|swing|drop|book|meet|set|look|put)\b/) || has(/ (best|good|your|an) email | (best|good|better) (time|day) to | (when|what time) (can|could|should|works|would|is) | (look|sit down|meet|talk) (at it )?(together|for (ten|10|five|5|fifteen|15)) /);
+  const close = has(/ (can|could|may|should|let|want|would you like|ill|i will|id like to|happy to) (i |me |we |to |you )*(send|email|text|show|call|stop|come|swing|drop|book|meet|set|look|put)\b/) || has(/ (best|good|your|an) email | (best|good|better) (time|day) to | (when|what time) (can|could|should|works|would|is) | (look|sit down|meet|talk) (at it )?(together|for (ten|10|five|5|fifteen|15)) /) || has(/ (would|does|will|how about|what about|are you (free|around|open|there)( on)?) (this |next )?(tomorrow|monday|tuesday|wednesday|thursday|friday|saturday|morning|afternoon) /) && !has(/ (do you|you) (guys )?(open|close|busy) /);
   const time = has(/ (tomorrow|today|tonight|monday|tuesday|wednesday|thursday|friday|next week|this week|morning|afternoon|noon|evening|\d{1,2} ?(am|pm|oclock)|at (\d{1,2}|ten|two|three|four|nine|eleven)) /);
   const about = has(/ (you|your|youre|people|customers?|clients?|patients?|guests?|homeowners?|folks|someone|anyone|business|shop) /);
   return {
@@ -133,7 +133,7 @@ export function say(c, text) {
     if (met) {
       const k = c.open.key; c.open = null; d += 9; out = EASY[k] || 'Okay.';
       if (h.promise) { d -= 4; tip = 'Never promise results.'; return finish('Nobody can promise that. But go on.'); }
-      if (h.open) { const f = factFor(c, h.n); if (f && !/^(busy|send_info|have_site|burned|guarantee|closing)$/.test(k)) { c.told[f] = 1; out += ' ' + w.facts[f]; } }
+      if (h.open) { const f = factFor(c, h.n); if (f && (k === 'busy' ? !h.time && FACT.some((x) => x[1].test(h.n)) : !/^(send_info|have_site|burned|guarantee|closing)$/.test(k))) { c.told[f] = 1; out += ' ' + w.facts[f]; tip = 'Use that answer in your next line.'; return finish(out); } }
       if (k === 'busy' && (h.close && h.time || h.question && h.time || / (when|what time) .*(call|reach|try|back|better) /.test(h.n))) return fin('later', h.time ? 'Sure, call me then. Bye.' : 'Tomorrow morning is better. Bye.');
       if (k === 'send_info' && h.close && h.time) { c.yes = 'booked'; return finish('Okay. The office email is on the listing. Call then.'); }
       tip = c.seen.asked < 2 ? 'Good. Now ask how people find them.' : 'Good. Now ask for the next step.'; return finish(out);
