@@ -46,3 +46,21 @@ def test_bets_file_rechecks():
     B = json.load(open(f)); assert 0 < len(B) <= 1500
     for b in B:
         assert set(b) >= {"ticker", "side", "decided", "price", "fee", "result", "day"} and .02 <= b["price"] <= .98 and b["fee"] == lib.fee(b["price"])
+
+
+def test_calm_favourite_only_on_calm_evenings():
+    import datetime as dt
+    sys.path.insert(0, os.path.join(D, "..", "..", ".."))
+    from kalshilab.strategies.k_weather_calm import CalmFavourite
+
+    class Ctx:
+        def __init__(s, hour): s.now = dt.datetime(2026, 12, 27, (hour + 5) % 24, 5, tzinfo=dt.timezone.utc) if hour < 19 else dt.datetime(2026, 12, 28, hour - 19, 5, tzinfo=dt.timezone.utc); s.no = []
+        events = [{"series_ticker": "KXHIGHNY", "event_ticker": "KXHIGHNY-26DEC28", "markets": [{"ticker": f"M{i}", "b": b} for i, b in enumerate((.05, .20, .50, .10, .02))]}]
+        def tradable(s, m): return True
+        def quote(s, m): return m["b"], 9, m["b"] + .02, 9
+        def reject(s, w, n=1): s.no.append(w)
+    strat = CalmFavourite(); strat.blend = lambda st, day, now: (48.0, 1.0)
+    r = strat.scan(Ctx(17)); assert [x["ticker"] for x in r] == ["M2"] and r[0]["lo"] < r[0]["fair"] < r[0]["hi"] and strat.level == 0
+    assert strat.scan(Ctx(9)) == []                                       # too early in the day
+    strat.blend = lambda st, day, now: (48.0, 2.0); assert strat.scan(Ctx(17)) == []
+    strat.blend = lambda st, day, now: None; c = Ctx(17); assert strat.scan(c) == [] and c.no == ["no ensemble spread"]
