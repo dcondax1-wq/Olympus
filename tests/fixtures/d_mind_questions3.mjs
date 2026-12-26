@@ -1,0 +1,23 @@
+// A THIRD, BLIND SET (lane d-mind): written after sets 1 and 2 were tuned, scored once as they came. The first score is in docs/projects/WIRE_d-mind.md.
+export default [
+  ['whats on for tomorrow', /Demo visit/, 'private'],
+  ['how much does my demo editor cost me a year', /\$660/, 'private'],
+  ['am i spending more than usual', /\$885|\$682/, 'private'],
+  ['which day do i get the most done', /Most tasks get ticked off on/, 'private'],
+  ['do busy days hurt my important work', /important tasks/, 'private'],
+  ['what does demo bakery pay me', /\$600/, 'private'],
+  ['summarize my week', /up|down|tasks?/i, 'private'],
+  ['when is the next bill', /Demo editor.*Dec 28|Mon Dec 28/, 'private'],
+  ['is lit still good', /LIT.*\$0\.02/, 'public'],
+  ['how far is zlarior from passing', /\$1,762 to pass/, 'public'],
+  ['what did we ship this week', /changes? saved/, 'public'],
+  ['whats the biggest risk right now', /unusual|LIT|owes|out of the ordinary|room/i, 'public'],
+  ['how many hours of deep work last month', /Deep work: [\d.]+ h/, 'private'],
+  ['how much is demo bakery behind', /\$600/, 'private'],
+  ['what can wait', /can wait the longest/, 'private'],
+  ['show me something with my accounts, strategy health and news', /3 panels/, 'private'],
+  ['how many ideas did we reject', /137/, 'public'],
+  ['do i have time for a call monday', /not booked|free/i, 'private'],
+  ['is the data up to date', /behind|2 of 13|files/, 'public'],
+  ['when does cpi come out', /CPI/, 'public'],
+];

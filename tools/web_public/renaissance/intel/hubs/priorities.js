@@ -5,7 +5,7 @@ import { mindPrefs, saveMind } from '../briefs.js';
 import { h, clear, lead, head, kv, evidence, world, link } from '../mindui.js';
 
 export default {
-  id: 'priorities',
+  id: 'priorities', range: false,
   async preview(el, core) { const W = await world(core), l = priorities(W, W.prefs); el.append(h('div', 'mi mi-pv', h('b', '', l[0] ? l[0].title : 'Nothing asks for you'), h('small', '', l[0] ? (l[0].pinned ? 'You pinned it' : l[0].why) : 'Add tasks with a day or a goal'))); },
   async mount(el, ctx) {
     const W = await world(ctx.core), root = h('div', 'mi'); clear(el).append(root); this.root = root; let pr = mindPrefs(), all = 12;

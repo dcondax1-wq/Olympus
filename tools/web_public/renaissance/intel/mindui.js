@@ -16,8 +16,8 @@ export function link(label, href, cls) { const u = okHref(href), a = h(u ? 'a' :
 export function evidence(list) { const b = h('div', 'mi-ev'); for (const e of arr(list)) { const t = [e.label, e.value, ageOf(e.at)].filter(Boolean).join(' · '); b.append(okHref(e.href) ? link(t, e.href, 'x') : h('span', '', t)); } return b; }
 export const kv = (rows, cls) => h('dl', 'mi-kv ' + (cls || ''), rows.filter((r) => r && r[1]).map(([k, v]) => h('div', '', h('dt', '', k), h('dd', '', v))));
 export const lead = (t, sub) => h('header', '', h('h2', 'mi-lead', t), sub ? h('p', 'mi-sub', sub) : null);
-export const head = (t, sub) => [h('h2', 'mi-h', t), sub ? h('p', 'mi-sub', sub) : null];
-export const itemLine = (x) => { const u = okHref(x.href), e = h(u ? 'a' : 'div', 'mi-row', h('span', 'mi-t' + (x.tone === 'bad' ? ' mi-bad' : x.tone === 'good' ? ' mi-good' : ''), x.text), x.sub ? h('span', 'mi-s', x.sub) : null); if (u) e.href = u; e.querySelector('.mi-t').style.fontSize = '16px'; return e; };
+export const head = (t, sub) => [h('h2', 'mi-h', t), sub ? h('p', 'mi-sub', sub) : null].filter(Boolean);
+export const itemLine = (x) => { const u = okHref(x.href), e = h(u ? 'a' : 'div', 'mi-row', h('span', 'mi-t' + (x.tone === 'bad' ? ' mi-bad' : x.tone === 'good' ? ' mi-good' : ''), x.text), x.sub ? h('span', 'mi-s', String(x.sub).replace(/^[a-z](?=[a-z]* )/, (c) => c.toUpperCase())) : null); if (u) e.href = u; e.querySelector('.mi-t').style.fontSize = '16px'; return e; };
 export async function world(core) { css(); const W = await gather({ core }); W.prefs = B.mindPrefs(); W.briefPrefs = B.loadPrefs(); return W; }
 
 /** a row of tabs: [[id, name]] */

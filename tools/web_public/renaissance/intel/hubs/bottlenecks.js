@@ -5,7 +5,7 @@ import { h, s, clear, lead, kv, evidence, world, link } from '../mindui.js';
 
 const pipe = (pinch) => { const w = 26 * (1 - pinch) + 3; return s('svg', { viewBox: '0 0 64 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' }, s('path', { d: `M4 0C4 16 ${32 - w} 14 ${32 - w} 30L${32 - w} 52C${32 - w} 74 4 78 4 100L60 100C60 78 ${32 + w} 74 ${32 + w} 52L${32 + w} 30C${32 + w} 14 60 16 60 0Z` })); };
 export default {
-  id: 'bottlenecks',
+  id: 'bottlenecks', range: false,
   async preview(el, core) { const l = bottlenecks(await world(core)).filter((x) => !x.chosen); el.append(h('div', 'mi mi-pv', h('b', '', l[0] ? l[0].title : 'Nothing is stuck'), h('small', '', l[0] ? l[0].next : 'Work is flowing'))); },
   async mount(el, ctx) {
     const W = await world(ctx.core), l = bottlenecks(W), root = h('div', 'mi'), top = Math.max(1, ...l.map((x) => x.score)); clear(el).append(root); this.root = root; const real = l.filter((x) => !x.chosen);
