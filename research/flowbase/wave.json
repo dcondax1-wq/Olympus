@@ -24,7 +24,7 @@
   "clock": [
    "b-stops-16",
    "k-pros-02",
-   "library-070"
+   "d-close-01"
   ],
   "cross": [
    "library-078",
@@ -132,6 +132,11 @@
    "lane": "m-learn",
    "family_has": "repaired",
    "why": "the same NQ look with six bad bars repaired"
+  },
+  {
+   "lane": "d-close",
+   "family_has": "repeat",
+   "why": "the same result as its twin row"
   }
  ]
 }

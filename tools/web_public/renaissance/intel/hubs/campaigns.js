@@ -1,0 +1,15 @@
+/* DATA hub 33 (lane d-biz): the ad ledger: one card a campaign, never adding two counts together */
+import { hub, h, s, p, P, F, D, $$, pct, n0, dur, plural, tag, fig, figs, sec, src, btn, link, open, first, ART, chart, cols, fan, ranks, split, meter, sliders, chips, legend, short$, form, addBtn, entries, sheet, put1, setNum, plat } from './_biz/ui.js';
+const CNT = { platform: 'the ad platform', own: 'your own count', last: 'last click' };
+export default hub('campaigns', {
+  acc: 4, range: true, look: 'ledger', kinds: ['campaigns'],
+  glance(S) { const c = S.own.campaigns; return c.length ? { v: $$(D.sum(c, (x) => x.spend)), l: `spent on ${plural(c.length, 'campaign')}`, k: 'yours' } : null; },
+  draw(S, ctx, R) {
+    const all = S.own.campaigns, L = all.filter((c) => (!R.from || (c.to || S.today) >= R.from) && c.from <= R.to).sort((a, b) => b.from.localeCompare(a.from));
+    if (!all.length) return first({ art: ART.map(), title: 'No ads account is connected', line: 'A free, private link to Meta or Google Ads does not exist on this phone page, so the numbers are typed. It takes a minute a week.', steps: ['Open Ads Manager and pick one campaign.', 'Copy spend, times shown, clicks and conversions into the form.', 'Say who counted the conversions.'], actions: [addBtn('campaigns')], see: ['Cost of a click and of a lead, for each campaign', 'What a dollar of ads brought back', 'Which campaign to stop'] });
+    const best = L.filter((c) => c.conv >= 1).sort((a, b) => a.spend / a.conv - b.spend / b.conv), ways = [...new Set(L.map((c) => c.attrib || ''))], cell = (l, v) => h('div', h('small', l), h('b', v));
+    return [h('p.bz-say', best.length > 1 ? [h('em', best[0].name), ` gets a conversion for ${$$(D.round(best[0].spend / best[0].conv, 2))}. ${best[best.length - 1].name} pays ${$$(D.round(best[best.length - 1].spend / best[best.length - 1].conv, 2))}.`] : [h('em', $$(D.sum(L, (c) => c.spend))), ` spent, ${R.label}.`]), h('div.bz-acts', addBtn('campaigns')),
+      ways.length > 1 && p('These campaigns were counted in different ways, so their conversions are not added up. The same person can be in two counts.', 'bz-sub warn'), !L.length && p('No campaign ran in this period.', 'bz-sub'),
+      h('div.bz-people', L.map((c) => { const k = D.campaign(c); return h('article.bz-person', h('header', h('h2', c.name), h('em', $$(c.spend))), p([plat('campaigns', c.platform), c.client && `for ${c.client}`, `${P.dayShort(c.from)} to ${c.to ? P.dayShort(c.to) : 'now'}`].filter(Boolean).join(', '), 'bz-sub'), h('div.bz-scen', cell('Click rate', pct(k.ctr, 2)), cell('A click', k.cpc == null ? 'not yet' : $$(D.round(k.cpc, 2))), cell('A conversion', k.cpa == null ? 'not yet' : $$(D.round(k.cpa, 2))), cell('Shown', n0(c.impr)), cell('Conversions', n0(c.conv)), cell('Back per $1', k.roas == null ? 'not yet' : $$(D.round(k.roas, 2)))), p(c.conv != null ? `Conversions by ${CNT[c.attrib] || 'an unnamed count'}. ${c.conv < 10 ? 'Fewer than 10: too few to judge the campaign.' : ''}` : 'No conversions typed yet.', 'bz-src'), h('div.bz-acts', btn('Change', () => form('campaigns', c)))); })), h('div', tag('yours'))];
+  },
+});

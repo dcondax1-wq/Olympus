@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-oc data-oc-native data-oc-area="trading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../renaissance/theme.js?v=4"></script><!-- light / dark, before the CSS: no flash -->
+<title>Kalshi Lab</title>
+<meta name="description" content="Kalshi Lab: which prediction market prices look wrong after costs, the paper account, the risk and the evidence. Paper only.">
+<meta name="theme-color" content="#0b121b">
+<meta name="color-scheme" content="dark light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kalshi Lab">
+<link rel="icon" href="../jarvis/icon-192.png?v=j10">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
+<!-- KALSHI LAB (night-1225-k-dash, docs/projects/PLAN.md section 1). Read only: it shows the files the paper engine writes (data/*.json,
+     and the newer copy from the repo) and can send nothing anywhere. The balance he types stays on this phone (localStorage
+     'kalshilab.equity') and only turns percents into dollars. js/model.js = numbers, js/charts.js = drawings, js/app.js = the page. -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
+<link rel="stylesheet" href="kalshilab.css?v=1">
+<link rel="modulepreload" href="js/model.js?v=1"><link rel="modulepreload" href="js/charts.js?v=1">
+</head>
+<body>
+<div class="app">
+  <header class="side">
+    <div class="brand"><h1>Kalshi Lab</h1><p id="mode">Paper only</p></div>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div class="sys" id="sys"></div>
+  </header>
+  <main id="main" tabindex="-1"><p class="boot">Reading the latest scan.</p></main>
+</div>
+<dialog id="sheet" aria-labelledby="sheet-t"></dialog>
+<noscript>This page needs JavaScript to read the scan files.</noscript>
+<script type="module" src="js/app.js?v=1"></script>
+<script src="../renaissance/chrome.js?v=6" defer></script>
+</body>
+</html>

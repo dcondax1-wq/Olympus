@@ -1,0 +1,280 @@
+{
+ "about": "Idea found on the Nov 11 - Dec 25 temperature data: when the public forecast calls one side too cheap, buy the OTHER side at its ask. Checked here on data that did not\nsuggest it: the earlier study's quotes (Jun 1 - Nov 9 2026: 7 cities, 13 other cities, 7 cities' lows). 3 gaps x 5 group-times = 15 cells, all shown.",
+ "cells": {
+  "weather_main evening 5c+": {
+   "n": 2778,
+   "days": 163,
+   "won": 0.6505,
+   "price": 0.6546,
+   "roi": -0.0224,
+   "c_per": -1.47,
+   "t": -1.83,
+   "ci95": [
+    -0.0463,
+    0.0007
+   ]
+  },
+  "weather_main evening 10c+": {
+   "n": 1739,
+   "days": 162,
+   "won": 0.6665,
+   "price": 0.6694,
+   "roi": -0.0208,
+   "c_per": -1.39,
+   "t": -1.38,
+   "ci95": [
+    -0.0501,
+    0.0076
+   ]
+  },
+  "weather_main evening 15c+": {
+   "n": 998,
+   "days": 162,
+   "won": 0.6814,
+   "price": 0.6793,
+   "roi": -0.0141,
+   "c_per": -0.95,
+   "t": -0.69,
+   "ci95": [
+    -0.0549,
+    0.0252
+   ]
+  },
+  "weather_main morning 5c+": {
+   "n": 2728,
+   "days": 163,
+   "won": 0.6686,
+   "price": 0.6852,
+   "roi": -0.0393,
+   "c_per": -2.69,
+   "t": -3.37,
+   "ci95": [
+    -0.0621,
+    -0.0158
+   ]
+  },
+  "weather_main morning 10c+": {
+   "n": 1812,
+   "days": 163,
+   "won": 0.6921,
+   "price": 0.6997,
+   "roi": -0.0265,
+   "c_per": -1.85,
+   "t": -1.82,
+   "ci95": [
+    -0.0551,
+    0.0024
+   ]
+  },
+  "weather_main morning 15c+": {
+   "n": 1174,
+   "days": 162,
+   "won": 0.7044,
+   "price": 0.7143,
+   "roi": -0.0292,
+   "c_per": -2.09,
+   "t": -1.61,
+   "ci95": [
+    -0.0658,
+    0.006
+   ]
+  },
+  "weather_rep evening 5c+": {
+   "n": 2324,
+   "days": 67,
+   "won": 0.7186,
+   "price": 0.7072,
+   "roi": 0.0025,
+   "c_per": 0.18,
+   "t": 0.23,
+   "ci95": [
+    -0.0189,
+    0.024
+   ]
+  },
+  "weather_rep evening 10c+": {
+   "n": 1471,
+   "days": 67,
+   "won": 0.7294,
+   "price": 0.7037,
+   "roi": 0.0215,
+   "c_per": 1.51,
+   "t": 1.47,
+   "ci95": [
+    -0.0073,
+    0.0495
+   ]
+  },
+  "weather_rep evening 15c+": {
+   "n": 899,
+   "days": 67,
+   "won": 0.7164,
+   "price": 0.6849,
+   "roi": 0.0287,
+   "c_per": 1.96,
+   "t": 1.44,
+   "ci95": [
+    -0.0079,
+    0.0667
+   ]
+  },
+  "weather_rep morning 5c+": {
+   "n": 2179,
+   "days": 67,
+   "won": 0.7366,
+   "price": 0.7335,
+   "roi": -0.0087,
+   "c_per": -0.63,
+   "t": -0.75,
+   "ci95": [
+    -0.032,
+    0.0126
+   ]
+  },
+  "weather_rep morning 10c+": {
+   "n": 1466,
+   "days": 67,
+   "won": 0.734,
+   "price": 0.7296,
+   "roi": -0.0078,
+   "c_per": -0.57,
+   "t": -0.57,
+   "ci95": [
+    -0.0348,
+    0.0177
+   ]
+  },
+  "weather_rep morning 15c+": {
+   "n": 967,
+   "days": 67,
+   "won": 0.728,
+   "price": 0.7209,
+   "roi": -0.0053,
+   "c_per": -0.38,
+   "t": -0.3,
+   "ci95": [
+    -0.0389,
+    0.0279
+   ]
+  },
+  "weather_low evening 5c+": {
+   "n": 310,
+   "days": 66,
+   "won": 0.8097,
+   "price": 0.8073,
+   "roi": -0.0048,
+   "c_per": -0.39,
+   "t": -0.2,
+   "ci95": [
+    -0.0559,
+    0.0411
+   ]
+  },
+  "weather_low evening 10c+": {
+   "n": 195,
+   "days": 63,
+   "won": 0.8051,
+   "price": 0.8065,
+   "roi": -0.0099,
+   "c_per": -0.8,
+   "t": -0.35,
+   "ci95": [
+    -0.069,
+    0.0463
+   ]
+  },
+  "weather_low evening 15c+": {
+   "n": 114,
+   "days": 52,
+   "won": 0.7982,
+   "price": 0.8123,
+   "roi": -0.0258,
+   "c_per": -2.1,
+   "t": -0.67,
+   "ci95": [
+    -0.1045,
+    0.046
+   ]
+  }
+ },
+ "pool": {
+  "evening 5c+": {
+   "n": 5412,
+   "days": 163,
+   "won": 0.6888,
+   "price": 0.6859,
+   "roi": -0.0102,
+   "c_per": -0.7,
+   "t": -1.31,
+   "ci95": [
+    -0.0256,
+    0.0043
+   ]
+  },
+  "evening 10c+": {
+   "n": 3405,
+   "days": 162,
+   "won": 0.7016,
+   "price": 0.6921,
+   "roi": -0.0015,
+   "c_per": -0.1,
+   "t": -0.15,
+   "ci95": [
+    -0.0218,
+    0.0177
+   ]
+  },
+  "evening 15c+": {
+   "n": 2011,
+   "days": 162,
+   "won": 0.7036,
+   "price": 0.6894,
+   "roi": 0.0041,
+   "c_per": 0.29,
+   "t": 0.3,
+   "ci95": [
+    -0.0236,
+    0.0295
+   ]
+  },
+  "morning 5c+": {
+   "n": 4907,
+   "days": 163,
+   "won": 0.6988,
+   "price": 0.7066,
+   "roi": -0.0252,
+   "c_per": -1.78,
+   "t": -2.9,
+   "ci95": [
+    -0.0427,
+    -0.0085
+   ]
+  },
+  "morning 10c+": {
+   "n": 3278,
+   "days": 163,
+   "won": 0.7108,
+   "price": 0.713,
+   "roi": -0.0179,
+   "c_per": -1.28,
+   "t": -1.73,
+   "ci95": [
+    -0.0389,
+    0.0012
+   ]
+  },
+  "morning 15c+": {
+   "n": 2141,
+   "days": 162,
+   "won": 0.7151,
+   "price": 0.7173,
+   "roi": -0.0184,
+   "c_per": -1.32,
+   "t": -1.39,
+   "ci95": [
+    -0.0452,
+    0.007
+   ]
+  }
+ }
+}

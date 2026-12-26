@@ -71,8 +71,10 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-404 entries from docs/TESTED_AND_REJECTED.md, newest first.
+406 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-25 FLOW BASE d-close the 15:50 closing imbalance and the last ten ...**
+- **2026-12-25 FLOW BASE d-itch the 15 biggest Nasdaq stocks as a lead for NQ ...**
 - **2026-12-25 ATLAS S/R member without one level + side ...** · [[Zlarior (LIT)]], [[ATLAS]] · [[atlas-levels-2026-12-25|ATLAS levels]]
 - **2026-12-25 FLOW BASE m-learn machine learning on order flow ...**
 - **2026-12-25 FLOW BASE m-crypto the 23 frozen order flow rules on 83 months of ...**

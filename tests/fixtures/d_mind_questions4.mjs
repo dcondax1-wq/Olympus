@@ -1,0 +1,23 @@
+// A FOURTH, BLIND SET (lane d-mind): the last one. Its first score is the honest one; what it missed was fixed only where the answer was WRONG, not where it said "not on file".
+export default [
+  ['how is demo reading going this month', /Demo reading: \d+ of/, 'private'],
+  ['what are my plans on sunday', /Nothing is planned|thing on/, 'private'],
+  ['how much money do i make a month', /Money in|\$2,000/, 'private'],
+  ['whats my biggest bill', /Demo editor|\$55/, 'private'],
+  ['am i getting more done lately', /Tasks finished|same/i, 'private'],
+  ['which bot is winning', /ATLAS/, 'public'],
+  ['how close is atlas to a payout', /ATLAS/, 'public'],
+  ['what distracts me the most', /"phone" broke your focus/, 'private'],
+  ['do i work better after a walk', /No link seen|[Dd]emo walk/, 'private'],
+  ['what did i spend on ads', /on Demo ads over/, 'private'],
+  ['how many days until trading is back', /Jan 5/, 'public'],
+  ['tell me something i dont know', /not recorded|important tasks/, 'private'],
+  ['whats the plan for monday', /Nothing is planned|thing on/, 'private'],
+  ['make a dashboard with nq, my tasks and clients', /3 panels/, 'private'],
+  ['did the kalshi bets make money', /\+\$12/, 'public'],
+  ['which task is the oldest', /demo/i, 'private'],
+  ['should i drop demo editor pro', /\$30 a month/, 'private'],
+  ['what did jarvis learn today', /not (recorded|have that)|changes/, 'public'],
+  ['how much sleep do i get', /not recorded/, 'private'],
+  ['is anyone waiting on me', /Demo Shop 1 expects|Demo Bakery owes/, 'private'],
+];

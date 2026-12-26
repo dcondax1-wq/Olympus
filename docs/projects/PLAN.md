@@ -16,7 +16,7 @@ Read YOUR brief in full, then this plan, then CLAUDE.md. This plan wins on file 
 - Futures data only: `data/NQ_*.csv`, `data/ES_*.csv` (time = UTC epoch s, TradingView exports), never Yahoo or CFD. No paid service, no sign-up, no email.
 - A site that answers 403 is off limits. Generic user agent, no personal details in any request. On 429 back off (Kalshi: at most 2 requests a second).
 - No GitHub Actions schedules (they are off on this repo on purpose). Background work = a bounded command the lead's scheduled cloud task runs
-  (`python -m kalshilab run --minutes 3`, `python -m atlaslab run --minutes 6`), plus the page's own Web Worker while it is open, plus an optional PC start file.
+  (`python -m kalshilab run --minutes 3`, `python -m deepfield run --minutes 6`), plus the page's own Web Worker while it is open, plus an optional PC start file.
 - Site = static files under `tools/web_public/` (GitHub Pages, iPhone 16 Pro first: 402x874 @3x; also 1440 wide). Vanilla ES modules, no build step, no CDN:
   that replaces Next.js / FastAPI on purpose (free, opens on his phone, nothing to host). Vendored: `nq/vendor/lightweight-charts.standalone.production.js`,
   `jarvis/three.module.min.js`. Values from files are text (textContent), never markup.
@@ -52,28 +52,28 @@ Existing, read first: docs/KALSHI.md, tools/kalshi_*.py, research/kalshi_*, docs
 - `data/paper.json` {positions:[], trades:[], equity:[[t,eq]], byStrategy:{}, byCategory:{}, stats:{}} · `data/strategies.json` {strategies:[{id,name,rank,level,hypothesis,edge,evidence,
   data,risk,capital,scale,competition,fails,verdict,numbers:{}}]} · `data/calib.json` {bins:[{p,n,won,lo,hi}],byCategory:{}} · `data/sims.json` {policies:[{id,name,median,p5,p10,p90,p95,dd:{10:,25:,50:,75:,90:},ruin,double}],note}
 
-## 2. ATLAS research hub: package `atlaslab/`, page `tools/web_public/atlaslab/`, docs `docs/atlaslab/`
-On screen: "ATLAS Research" (ATLAS is also one of his bots; say "the ATLAS bot" when you mean that one). Existing, read first: research/kit (use it: fills, costs, stats,
+## 2. DEEP FIELD, the NQ research hub (was ATLAS in the brief): package `deepfield/`, page `tools/web_public/deepfield/`, docs `docs/deepfield/`
+On screen: "Deep Field" (owner 2026-12-25: not ATLAS). ATLAS is only his bot. Folder names stay deepfield until the lead renames them at landing. Existing, read first: research/kit (use it: fills, costs, stats,
 placebo, deflated Sharpe), research/foundry, docs/TESTED_AND_REJECTED.md, research/flowbase/KNOWLEDGE.json, tools/mnemosyne.py. Never present an old rejected idea as new.
 Colors: the brief's palette. Fonts: Inter + JetBrains Mono with system fallbacks.
-- **a-engine** owns `atlaslab/engine/`, `atlaslab/__main__.py`, `atlaslab/memory/`: hypothesis grammar, research queue (priority, dedupe by hash, budgets), experiment runner, Strategy
+- **a-engine** owns `deepfield/engine/`, `deepfield/__main__.py`, `deepfield/memory/`: hypothesis grammar, research queue (priority, dedupe by hash, budgets), experiment runner, Strategy
   DNA (parts, mutation, crossover, ancestry, complexity penalty), The Skeptic (placebo, drop-one-part, sub-periods, costs x2, Holm / deflated Sharpe with the TRUE count of tries,
   written assessment), protected holdout (2026-07 on, looked at once a strategy, logged), journal, knowledge graph, follow-up questions. Memory = append-only JSONL. Run it for real for
   as long as time allows and commit the results: hundreds of real experiments, all counted.
-- **a-market** owns `atlaslab/market/`: the session table (one row per NQ session 2021-10 on), feature dictionary, similar days without look-ahead, regimes found by statistics (GMM /
+- **a-market** owns `deepfield/market/`: the session table (one row per NQ session 2021-10 on), feature dictionary, similar days without look-ahead, regimes found by statistics (GMM /
   HMM), The Unknown (anomaly miner with multiple-test control), morning briefing, economic events, data health, CSV import.
 - `data/features.json` {features:[{id,label,unit,knownAt:"09:30"|"10:00"|"16:00"...,how}]} and `data/sessions.json` {cols:[ids], rows:[[...]]} (date first). `knownAt` stops look-ahead.
 - Experiment spec (same in Python and JS, pinned by a golden test in `data/golden_exp.json`): {id, q, where:[{f,op:">"|"<"|">="|"<="|"=="|"in",v}], outcome:{f,stat:"mean"|"median"|"prob",op?,v?},
   by?:f, from?, to?}. Result: {n, base:{n,val}, val, diff, ci:[lo,hi], p, years:[{y,n,val}], verdict:"no edge"|"weak"|"holds up"|"too few"}; ci = 2,000 bootstrap draws, seed 7, p = 2,000 shuffles.
-- **a-shell** owns `atlaslab/index.html`, `app.js`, `ui.css`, `core/store.js`, `core/chart.js` and pages `command.js lab.js library.js datacenter.js settings.js` under `tools/web_public/atlaslab/pages/`.
+- **a-shell** owns `deepfield/index.html`, `app.js`, `ui.css`, `core/store.js`, `core/chart.js` and pages `command.js lab.js library.js datacenter.js settings.js` under `tools/web_public/deepfield/pages/`.
   Router by hash (`#/command`). A page module: `export default { id, title, mount(el, ctx), unmount() }`, ctx = {store, go(hash), ask(text), exp}. Push the shell in the first 25 minutes.
 - **a-pages** owns pages `evolution.js market.js memory.js replay.js unknown.js skeptic.js graph.js journal.js inbox.js` (replay and chart bars: reuse the site's existing replay data, add no bulk bars).
 - **a-analyst** owns `core/exp.js` + `core/exp.worker.js` (the same experiment engine in the browser over sessions.json, plus the phone's own research loop while the page is open, saved in
   IndexedDB), `core/analyst.js` + `pages/analyst.js` (questions in plain words -> spec -> run -> chart -> save -> follow-ups; works with no AI key; if a key exists in localStorage 'jarvis.smart' use jarvis/
-  chain.js's provider code read-only), `core/import.js` (CSV of 1m/5m bars -> session rows, stays on the phone), `atlaslab/inbox.py` (arXiv + public sources -> data/inbox.json with citations).
+  chain.js's provider code read-only), `core/import.js` (CSV of 1m/5m bars -> session rows, stays on the phone), `deepfield/inbox.py` (arXiv + public sources -> data/inbox.json with citations).
 - Other data files: `status.json` {at, state, lastRun, counts, running:[], next:[]} · `experiments.json` {total, items:[last 400]} · `strategies.json` {items:[{id,name,status,dna,parents,children,stats,
   equity:[…≤120 points],dd,by:{year,regime},skeptic,why}]} · `queue.json` · `journal.json` {items:[{at,kind,title,text,ref}]} · `skeptic.json` · `graph.json` {nodes,links} · `unknown.json` ·
-  `similar.json` · `regimes.json` · `briefing.json` · `datacenter.json` · `inbox.json`. All under `tools/web_public/atlaslab/data/`.
+  `similar.json` · `regimes.json` · `briefing.json` · `datacenter.json` · `inbox.json`. All under `tools/web_public/deepfield/data/`.
 
 ## 3. DATA, the intelligence sanctuary: `tools/web_public/renaissance/intel/`, `data.html`, `hub.html`, `observatory.html`
 In the brief "ATLAS" means the whole app: on screen it is Olympus. Keep the ten hubs, the Data room, the bell, the intro film and the living thread field working. Look: the Data page's own

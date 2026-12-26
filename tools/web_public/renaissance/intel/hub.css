@@ -1,0 +1,30 @@
+/* The hub shell (hub.html). A hub's own rules live in its own module, under its own class. */
+html[data-hs="data"] body.hb { margin: 0; background: var(--hs-bg) !important; min-height: 100dvh; overflow-x: hidden; }
+.hb { --hb-w: 720px; }
+.hb-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 2px; padding: calc(env(safe-area-inset-top, 0px) + 6px) 12px 6px; background: color-mix(in srgb, var(--hs-bg) 90%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); --thm-ink: var(--hs-ink); --thm-line: transparent; --thm-bg: transparent; }
+.hb-back, .hb .hb-ic { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; flex: none; }
+.hb-crumb { flex: 1; font: 500 15px/1.2 var(--hs-font); color: var(--hs-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hb-ic[aria-pressed="true"] { color: var(--ix-acc) !important; } .hb-ic[aria-pressed="true"] svg { fill: currentColor; }
+.hb-main { max-width: var(--hb-w); margin: 0 auto; padding: 18px var(--hs-gut) calc(env(safe-area-inset-bottom, 0px) + 116px); }
+.hb-main[data-wide] { --hb-w: 1180px; }
+.hb-head h1 { font: 600 clamp(34px, 9.4vw, 52px)/1.04 var(--hs-disp); letter-spacing: -.035em; text-wrap: balance; }
+.hb-head .ix-sub { margin-top: 8px; font-size: 17px; }
+.hb-state { display: flex; gap: 8px; align-items: baseline; margin-top: 12px !important; font-size: 14px; line-height: 1.4; color: var(--hs-ink2); }
+.hb-state::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--hs-ink3); }
+.hb-state[data-state="live"]::before { background: var(--hs-good); } .hb-state[data-state="partial"]::before { background: linear-gradient(90deg, var(--hs-good) 50%, var(--hs-ink3) 50%); }
+.hb-range { padding-top: 20px; }
+.hb-range input[type="date"] { width: auto; flex: 1; }
+.hb-dates { display: flex; gap: 10px; padding-top: 10px; } .hb-dates[hidden] { display: none; }
+.hb-body { padding-top: 10px; min-height: 30vh; }
+.hb-lead { padding: 22px 0 8px; } .hb-lead .ix-spark { height: 128px; margin-top: 20px; }
+.hb-lead button { width: 100%; } .hb-lead .ix-k { display: block; margin-bottom: 8px; color: var(--hs-ink2); }
+.hb-lead small { display: block; margin-top: 8px; font-size: 14px; color: var(--hs-ink2); }
+.hb-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; color: var(--hs-ink3); }
+.hb-links .ix-row svg { color: var(--hs-ink3); width: 18px; height: 18px; }
+.hb-notes li { display: grid; grid-template-columns: 1fr 44px; align-items: start; padding: 12px 0; } .hb-notes li p { white-space: pre-wrap; overflow-wrap: anywhere; } .hb-notes li small { font-size: 13px; color: var(--hs-ink2); }
+.hb-ask { position: fixed; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; max-width: calc(var(--hb-w) + 0px); margin: 0 auto; padding: 14px var(--hs-gut) calc(env(safe-area-inset-bottom, 0px) + 12px); background: linear-gradient(transparent, var(--hs-bg) 30%); }
+.ix .hb-ask input { flex: 1; border-radius: 26px; min-height: 52px; padding: 0 20px; }
+.ix .hb-ask button { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--ix-acc); color: var(--ix-on); }
+@media (min-width: 900px) { .hb-head { padding-top: 18px; } .hb-lead .ix-spark { height: 190px; } .hb-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 56px; } }
+/* a hub's own drawing may bleed to the edge of the phone, never past it */
+@media (max-width: 759px) { #hbMain { overflow-x: clip; } }

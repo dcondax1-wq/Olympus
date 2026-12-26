@@ -1,0 +1,49 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="once.js?v=1"></script>
+<script src="theme.js?v=4"></script><!-- the list follows light / dark; the sky stays dark -->
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>The Observatory · Olympus</title>
+<!-- hub 70 of Data, the intelligence sanctuary (docs/projects/DATA.md): the whole system as one living sky. Code + truth rules: intel/observatory.js -->
+<link rel="preload" href="intel/registry.json" as="fetch" crossorigin>
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="intel/observatory.css?v=1">
+<script src="../olympus/perf.js?v=p4"></script>
+</head>
+<body class="ob-page">
+<main class="ob" id="ob" data-view="map" data-focus="" data-past="0">
+  <canvas id="obGl" aria-hidden="true"></canvas>
+  <div id="obLabels" role="group" aria-label="Areas and hubs"></div>
+  <header class="ob-top" id="obTop">
+    <a class="ob-back" href="data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div class="ob-ttl"><h1>The Observatory</h1><p id="obSum">Reading the system…</p></div>
+    <button class="ob-btn" type="button" id="obView">List</button>
+    <span data-theme-slot></span>
+  </header>
+  <p class="ob-demo" id="obDemo" hidden>Demonstration data</p>
+  <div class="ob-list" id="obList" hidden></div>
+  <div class="ob-empty" id="obEmpty" hidden><h2>The map is not here yet</h2><p>It draws itself from the list of hubs (intel/registry.json). That file could not be read. Try again when you are online.</p></div>
+  <div class="ob-dock" id="obDock">
+    <p class="ob-hint" id="obHint">Drag to turn, pinch to fly, tap a world</p>
+    <section class="ob-card" id="obCard" aria-live="polite" hidden></section>
+    <div class="ob-say"><b id="obWhen"></b><span id="obWhat"></span><button class="ob-now" type="button" id="obNow" hidden>Back to now</button></div>
+    <div class="ob-time" id="obTime">
+      <button class="ob-play" type="button" id="obPlay" aria-label="Replay the history"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 5.5v13l10.5-6.5z"/><path class="b" d="M7.5 6h3v12h-3zM13.5 6h3v12h-3z"/></svg></button>
+      <div class="ob-strip" id="obStrip" role="slider" tabindex="0" aria-label="Time: drag to look back"><canvas id="obBars" aria-hidden="true"></canvas><i id="obHead"></i></div>
+    </div>
+  </div>
+</main>
+<noscript><p style="color:#fff;padding:80px 20px">The Observatory needs JavaScript.</p></noscript>
+<script type="module" src="intel/observatory.js?v=1"></script>
+</body>
+</html>

@@ -10,7 +10,7 @@
  * (olympus/olympus.js), the breadcrumb, "Go to" and the "Main copy" chips (olympus/gate-nav.js), the AGORA shell's back row and
  * compact bar (olympus/agora-ui.js); an old in-page "← NQ" / "← Olympus" / "← Business" back link is folded into the top row.
  * Loaded by those shared scripts (so every page that used them changes at once) and directly by the pages the Home lists:
- *     <script src="../renaissance/chrome.js?v=5" defer></script>      (+ chrome.css in <head>: no jump at first paint)
+ *     <script src="../renaissance/chrome.js?v=6" defer></script>      (+ chrome.css in <head>: no jump at first paint)
  * A page may name its area: <html data-oc-area="money"> (trading | money | jarvis | planner | agency | home), the scheme it was drawn in:
  * <html data-oc-base="light"> (the Modern / Weekly Command skins are found by themselves); <html data-oc-off> opts out (the NQ lab frame).
  * Never inside a frame, never on a Renaissance page (they carry their own), never on the public client pages (agency demos, audits,
@@ -46,7 +46,7 @@
     home: ['home', 'Home', 'home.html', 'home'],
     data: ['trading', 'Data', 'data.html', 'data']   // the Trading look, the Data tab
   };
-  var FOLDER = { nq: 'trading', journal: 'trading', kalshi: 'trading', pc: 'trading', alerts: 'trading', aegis: 'trading', why: 'trading',
+  var FOLDER = { nq: 'trading', journal: 'trading', kalshi: 'trading', kalshilab: 'trading', deepfield: 'trading', pc: 'trading', alerts: 'trading', aegis: 'trading', why: 'trading',
     ledger: 'money', business: 'money', widget: 'money', settings: 'jarvis', jarvis: 'jarvis', planner: 'planner', agency: 'agency' };
   // a page whose room (rooms.js, the one map) is not its folder's: Back and the lit tab follow the room
   var PAGE = { 'nq/market.html': 'data', 'nq/orderflow.html': 'data', 'nq/orderflow-live.html': 'data', 'nq/payouts.html': 'money', 'research/foundry/': 'trading', 'research/litautopsy/': 'trading' };
@@ -82,7 +82,7 @@
     if (html.getAttribute('data-oc-base') === 'light' && !html.hasAttribute('data-theme-default')) html.setAttribute('data-theme-default', 'light');   // until the owner taps: as drawn
     html.setAttribute('data-theme-own', '');   // these pages style data-theme for their own look (agora, kalshi): theme.js sets data-scheme only
     if (d.querySelector('script[src*="renaissance/theme.js"]')) return;
-    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=3'; (d.head || html).appendChild(s);
+    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=4'; (d.head || html).appendChild(s);
   }
   function backIcon() {
     var s = d.createElementNS(SVG, 'svg'), p = d.createElementNS(SVG, 'path');

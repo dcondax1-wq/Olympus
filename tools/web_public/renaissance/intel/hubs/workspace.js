@@ -1,0 +1,14 @@
+// MY WORKSPACES (lane d-mind): the dashboards he asked for in the ask bar, saved on this phone. hub.html?id=executive&ws=<id>
+import { workspaces, planWorkspace, PANELS } from '../ask.js';
+import { plural } from '../mind.js';
+import { h, clear, lead, head, drawTiles, saveRow, itemLine, link } from '../mindui.js';
+
+export function spaces(W, ctx) {
+    const root = h('div'); const draw = () => {
+      clear(root); const w = workspaces.get(new URLSearchParams(location.search).get('ws') || '');
+      if (w) { const g = h('div', 'mi-ws'), left = PANELS.filter((p) => !w.tiles.some((t) => t.id === p[1])), sel = h('select', 'mi-btn'), del = h('button', 'mi-btn', 'Delete it'); root.append(lead(w.name, `${plural(w.tiles.length, 'panel')}, always with the newest numbers.`), g); drawTiles(g, w, W, ctx.core, (t) => { workspaces.save({ ...w, tiles: w.tiles.filter((x) => x !== t) }); draw(); }); sel.append(h('option', '', 'Add a panel')); for (const p of left) { const o = h('option', '', p[2]); o.value = p[1]; sel.append(o); } sel.setAttribute('aria-label', 'Add a panel'); sel.addEventListener('change', () => { const p = PANELS.find((x) => x[1] === sel.value); if (p) { workspaces.save({ ...w, tiles: [...w.tiles, { t: p[0], id: p[1], title: p[2] }] }); draw(); } }); let sure = false; del.type = 'button'; del.addEventListener('click', () => { if (!sure) { sure = true; del.textContent = 'Tap again to delete'; return; } workspaces.remove(w.id); history.replaceState(null, '', 'hub.html?id=executive&ws=all'); draw(); }); root.append(h('div', 'mi-acts', w.tiles.length < 12 ? sel : null, del, link('All workspaces', 'hub.html?id=executive&ws=all', 'mi-btn'))); return; }
+      const l = workspaces.list(), out = h('div'), inp = h('input', 'mi-name'), go = h('button', 'mi-btn is-main', 'Build it'), f = h('form', '', inp, h('div', 'mi-acts', go)); root.append(lead(l.length ? 'Your workspaces' : 'Build your own dashboard', 'Name what you want to see, with commas between.'), f, out); inp.placeholder = 'Free time, spending, research'; inp.setAttribute('aria-label', 'What it should show'); inp.maxLength = 200; go.type = 'submit';
+      f.addEventListener('submit', (e) => { e.preventDefault(); if (!inp.value.trim()) return; const w1 = planWorkspace(`build a dashboard showing ${inp.value}`, W, ctx), g = h('div', 'mi-ws'); clear(out); if (!w1.tiles.length) { out.append(h('p', 'mi-empty', 'None of that is on file. Try free time, deep work, spending, goals, clients, research or NQ.')); return; } if (w1.missed.length) out.append(h('p', 'mi-s', `Not on file: ${w1.missed.join(', ')}.`)); out.append(saveRow(w1, ctx), g); drawTiles(g, w1, W, ctx.core); });
+      if (l.length) root.append(...head('Saved'), h('div', 'mi-list', l.map((x) => itemLine({ text: x.name, sub: x.tiles.map((t) => t.title).join(', '), href: `hub.html?id=executive&ws=${encodeURIComponent(x.id)}` }))));
+    }; draw(); return root;
+}

@@ -1,0 +1,15 @@
+/* DATA hub 45 (lane d-biz): one tree of every goal, and whether the last two weeks served it */
+import { hub, h, s, p, P, F, D, $$, pct, n0, dur, plural, tag, fig, figs, sec, src, btn, link, open, first, ART, chart, cols, fan, ranks, split, meter, sliders, chips, legend, short$, form, addBtn, entries, sheet, toast, put1, del1, readOwn, setNum } from './_biz/ui.js';
+export default hub('goals', {
+  acc: 5, look: 'tree', files: ['truth'],
+  glance(S) { const g = D.goals(S), n = g.filter((x) => x.pct != null && x.pct < 100).sort((a, b) => b.pct - a.pct)[0]; return n ? { v: `${n.pct}%`, l: n.title, k: 'yours' } : g.length ? { v: plural(g.length, 'goal'), l: 'none has a measure yet', k: 'yours' } : null; },
+  draw(S) {
+    const G = D.goals(S); if (!G.length) return first({ art: ART.bars(), title: 'What are you aiming at?', line: 'Goals from the Planner, Money and Argo meet here in one list.', steps: ['Write one big goal in the Planner, with a number and a date.', 'Link this week\'s tasks to it.'], actions: [open('planner'), open('money')], see: ['How far each goal is', 'If the pace makes the date', 'Which goals got no work for two weeks'] });
+    const live = G.filter((g) => g.pct !== 100), idle = live.filter((g) => g.from === 'Planner' && !g.acts && !g.depth), rec = D.byArea(D.recorded(S, { from: P.addDays(S.today, -13), to: S.today })), A = { trading: 'trading', mercury: 'client', business: 'business', money: 'business', work: 'job', personal: 'personal', fitness: 'personal' }, dn = D.doneIn(S, { from: P.addDays(S.today, -13), to: S.today }), dp = [...new Set(live.map((g) => g.dk).filter(Boolean))];
+    const al = dp.map((k) => ({ k, label: Object.fromEntries(P.DEPTS)[k], goals: live.filter((g) => g.dk === k).length, done: dn.filter((t) => t.dept === k || (t.goal && live.some((g) => g.id === t.goal && g.dk === k))).length, mins: (rec.find((r) => r.k === A[k]) || { mins: 0 }).mins })), zero = al.filter((x) => !x.done && !x.mins);
+    return [h('p.bz-say', zero.length ? [h('em', zero[0].label), ` has ${plural(zero[0].goals, 'goal')} and got nothing in two weeks.`] : idle.length ? [h('em', idle[0].title), ' got no finished task in two weeks.'] : 'Every goal got some work in the last two weeks.'),
+      h('div', G.map((g) => h('div.bz-goal', { style: { '--in': String(Math.min(3, g.depth)) } }, h('header', h('b', g.title), h('em', g.pct == null ? 'no measure' : g.pct + '%')), meter(g.pct || 0, 3), h('small', [g.how, g.deadline && `due ${P.dayShort(g.deadline)}`, g.from].filter(Boolean).join('. ')), g.pace && h('small', { class: g.pace.ok ? 'good' : 'warn' }, g.pace.text), g.next && h('small', `Next: ${g.next}`)))),
+      sec('Do your days match your goals?', 'Last 14 days: tasks you finished and time you wrote down in each area that has a goal.', h('div.bz-list', al.map((x) => h('div.r', h('span', h('b', x.label), h('small', plural(x.goals, 'goal'))), h('em', { class: x.done || x.mins ? '' : 'warn' }, x.done || x.mins ? `${x.done} done${x.mins ? `, ${dur(x.mins)}` : ''}` : 'nothing'))))),
+      h('div.bz-acts', open('planner'), open('money'), link('../argo/index.html', 'Open Argo'))];
+  },
+});

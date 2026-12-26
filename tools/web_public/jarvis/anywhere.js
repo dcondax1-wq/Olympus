@@ -13,6 +13,7 @@
   var NEVER = [
     /^$/, /^(gate|hub|jarvis)\//,                                                                        // the opening film, the old doors, JARVIS
     /^renaissance\/(|more\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
+    /^deepfield\//, /^renaissance\/(hub|observatory|hubs\/giant)\.html$/,                                              // their own ask bar / full-screen 3D (12-25)
     /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//                                   // what a client may see (chrome.js PUBLIC)
   ];
   function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
@@ -100,7 +101,7 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=2').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=3').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
   /* the slice of the room; until it is there (or if it never comes) the words work without it */

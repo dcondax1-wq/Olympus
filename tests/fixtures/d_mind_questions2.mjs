@@ -1,0 +1,23 @@
+// A SECOND, BLIND SET (lane d-mind): written after the first 40 were tuned, scored once as they came. The first score is in docs/projects/WIRE_d-mind.md.
+export default [
+  ['what do i need to do first', /Demo Bakery/, 'private'],
+  ['who should i call back', /Demo Shop 1/, 'private'],
+  ['how many sales calls did i make this week', /Sales calls: \d+/, 'private'],
+  ['is my free morning worth anything', /important tasks/, 'private'],
+  ['what am i paying every month', /\$125|\$85/, 'private'],
+  ['did anything weird happen with my money', /\$682|\$640/, 'private'],
+  ['how far am i from my goal', /Three demo clients/, 'private'],
+  ['which strategy is doing better right now', /ATLAS.*\$2\.\d\d|\$2\.\d\d/, 'public'],
+  ['when can i trade again', /Jan 5/, 'public'],
+  ['what got fixed today', /changes? saved|fixed/i, 'public'],
+  ['give me a page with my habits, deep work and bills', /3 panels/, 'private'],
+  ['how long do my tasks really take', /longer than you think/, 'private'],
+  ['do i spend more when nq moves a lot', /No link|could be chance|Too few/, 'private'],
+  ['what keeps getting pushed back', /moved .*Film the demo video|Film the demo video/, 'private'],
+  ['how much would 3 more clients bring', /\$1,800/, 'private'],
+  ['what should i cancel', /Demo editor/, 'private'],
+  ['how much room does atlas have', /ATLAS.*room/, 'public'],
+  ['how much money came in this month', /Money in: \$2,000/, 'private'],
+  ['anything big on the news calendar', /release|CPI|GDP|jobs|Nothing big|ET/i, 'public'],
+  ['did i do my demo walk yesterday', /Demo walk|Habits? kept/i, 'private'],
+];

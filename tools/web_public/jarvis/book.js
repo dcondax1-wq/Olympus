@@ -11,7 +11,7 @@
  * Every sum is made by calc() and kept in log(), so tests/test_jarvis_book.mjs can redo it from the files.
  * No DOM, no write, no outside host, no lookbehind (iPhone Safari 16). JARVIS never tells him to arm, trade, type the phrase or change a size: safe(). */
 
-import { safe, sentences } from './now.js?v=3';
+import { safe, sentences } from './now.js?v=4';
 
 const arr = (x) => (Array.isArray(x) ? x : []), isO = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isO(x) ? x : {}), num = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
 const HIDDEN = new RegExp('bl' + 'itz', 'i'), YMD = /^\d{4}-\d\d-\d\d/;

@@ -33,6 +33,11 @@ END = "<!-- data_flow.py: generated above -->"
 SKIP_NAMES = {"manifest.json", "package.json", "config.json", "tokenizer.json", "tokenizer_config.json"}
 # files a page loads that no script writes: hand-written content, fixtures for tests, demos (path from the site root -> why)
 HAND = {
+    "deepfield/data/skeptic.json": "python -m deepfield run (deepfield/engine/export.py)",
+    "kalshilab/data/paper.json": "python -m kalshilab run (kalshilab/store + report)",
+    "renaissance/hubs/giant/brain.json": "copy of research/flowbase/brain.json (order flow study, 12-25)",
+    "renaissance/intel/data/trade-events.json": "tools/intel_trade_build.py",
+    "renaissance/intel/data/trade-form.json": "tools/intel_trade_build.py",
     "aegis/data/health.fixture.json": "test fixture (the page's demo state)",
     "agency/demos/summary.json": "hand-written agency demo content",
     "agency/expert/playbook.json": "hand-written agency content",

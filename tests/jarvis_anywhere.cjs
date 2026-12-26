@@ -46,7 +46,7 @@ async function walk(br, b, opt, name) {
       await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (e.sources || []).forEach((s) => { if (s.node && s.node.id === 'jarvis-any') window.__ls++; }))).observe({ type: 'layout-shift', buffered: true }); });
       try {
         await p.goto(b + pg, { waitUntil: 'load' });
-        const never1 = /^(agency\/(demos|factory|audit)\/|renaissance\/(more|dataroom|brainview|graph)\.html)/.test(pg);
+        const never1 = /^(agency\/(demos|factory|audit)\/|deepfield\/|renaissance\/(more|dataroom|brainview|graph|observatory|hubs\/giant)\.html)/.test(pg);
         if (never1) { await p.waitForTimeout(1600); if (await p.evaluate(() => !!document.getElementById('jarvis-any'))) fail.push(pg + ': the button is on a page of the never list'); never.push(pg); continue; }
         await there(p); await p.waitForTimeout(500);
         const files = asked.filter((f) => /anywhere/.test(f)).sort().join();

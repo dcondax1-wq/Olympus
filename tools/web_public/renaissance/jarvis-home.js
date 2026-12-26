@@ -10,7 +10,7 @@
  * No 3D on this phone, or it was lost: the still picture stays and an answer's picture is drawn in the page (jarvis-ask.js). Reduce Motion: one picture per state.
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
-import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=2';
+import { briefOf, headOf, questionsOf, words, WPS } from './jarvis-brief.js?v=3';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), host = $('jhud'), view = $('jview'), cv = $('room'), card = $('ans');
 const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || R.dataset.fx === 'off'; } catch (e) { return false; } };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };

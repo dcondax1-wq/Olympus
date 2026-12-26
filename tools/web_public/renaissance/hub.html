@@ -1,0 +1,52 @@
+<!doctype html>
+<html data-ag-nonav data-hs="data" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="once.js?v=1"></script>
+<script src="theme.js?v=4"></script><!-- light / dark, before the css: no flash -->
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<script src="fullscreen.js?v=8" defer></script>
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<title>Data hub · Olympus</title>
+<link rel="stylesheet" href="hs.css?v=4">
+<link rel="stylesheet" href="intel/core.css?v=1">
+<link rel="stylesheet" href="intel/hub.css?v=1">
+<link rel="modulepreload" href="intel/core.js?v=1">
+<script src="../olympus/perf.js?v=p4"></script>
+</head>
+<!-- ONE SHELL FOR EVERY INTELLIGENCE HUB (docs/projects/DATA.md; contract: intel/README.md). hub.html?id=<registry id>[&range=7d]. The shell owns the
+     name, the range and compare, sources, pin, notes, ask and the way to related hubs; the hub's own module (intel/hubs/<id>.js) owns everything in
+     #hbBody. A hub without a module yet is drawn from its registry row: its real numbers, their history, its events, and what it still needs. -->
+<body class="ix hb" data-page="hub">
+<header class="hb-top">
+  <a class="hb-back" id="hbBack" href="data.html" aria-label="Back to Data"><svg class="ix-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+  <p class="hb-crumb" id="hbCrumb">Data</p>
+  <button type="button" class="hb-ic" id="hbFav" aria-pressed="false" aria-label="Favorite"><svg class="ix-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l2.5 5.2 5.6.8-4 4 .9 5.7-5-2.7-5 2.7.9-5.7-4-4 5.6-.8z"/></svg></button>
+  <button type="button" class="hb-ic" id="hbMore" aria-label="Sources, notes and pins"><svg class="ix-i ix-i-more" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h.01M12 12h.01M18 12h.01"/></svg></button>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<main class="hb-main" id="hbMain">
+  <section class="hb-head" aria-labelledby="hbName">
+    <h1 id="hbName">Opening</h1>
+    <p class="ix-sub" id="hbLine"></p>
+    <p class="hb-state" id="hbState"></p>
+  </section>
+  <div class="hb-range" id="hbRange" hidden></div>
+  <div class="hb-body" id="hbBody" aria-live="off"></div>
+  <section class="ix-sec hb-notes" id="hbNotes" hidden aria-labelledby="hbNotesH"><h2 class="ix-h" id="hbNotesH">Your notes</h2><ul class="ix-rows" id="hbNotesL"></ul></section>
+  <nav class="ix-sec hb-links" id="hbLinks" hidden aria-labelledby="hbLinksH"><h2 class="ix-h" id="hbLinksH">Connected to</h2><div class="ix-rows" id="hbLinksL"></div></nav>
+</main>
+<form class="hb-ask" id="hbAsk" role="search">
+  <input id="hbQ" name="q" type="text" autocomplete="off" enterkeyhint="go" placeholder="Ask about this" aria-label="Ask JARVIS about this hub">
+  <button type="submit" aria-label="Ask"><svg class="ix-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+</form>
+<script type="module" src="hub.js?v=1"></script>
+</body>
+</html>

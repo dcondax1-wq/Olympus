@@ -20,7 +20,7 @@
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=8';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=3';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=4';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
 import { canon, createKnow, fits as why } from './know.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
@@ -87,6 +87,8 @@ const T = [
   ['alerts', 'trading', 'Alerts', 'nq/alerts.html', ['alerts page', 'bot notices', 'bot alerts', 'alert history'], ['alerts', 'notices', 'notifications'], ['board/board.json'], 'the last 50 bot notices'],
   ['pchealth', 'trading', 'PC health', 'nq/pchealth.html', ['pc health', 'health of the pc', 'pc status page', 'computer health'], ['health'], ['board/board.json', 'pc_off.json', 'nq/data_health.json'], 'whether the trading PC is on and posting'],
   ['pcstart', 'trading', 'PC start page', 'pc/', ['pc start page', 'pc start', 'pc setup page', 'fresh start page', 'fix the pc page'], ['pc', 'pc page'], ['pc_off.json'], 'start, clean or fix the trading PC (downloads and steps)'],
+  ['deepfield', 'trading', 'Deep Field', 'deepfield/', ['deep field', 'deepfield', 'nq research hub', 'research app', 'research lab page', 'the skeptic', 'strategy library'], ['deepfield'], ['deepfield/data/status.json'], 'the NQ research hub: every idea tested, what held up, what did not'],
+  ['kalshilab', 'trading', 'Kalshi Lab', 'kalshilab/', ['kalshi lab', 'kalshi scanner', 'kalshi system', 'kalshi research'], ['kalshilab'], ['kalshilab/data/state.json'], 'which Kalshi prices beat their costs, paper only'],
   ['kalshi', 'trading', 'Kalshi', 'kalshi/', ['kalshi page', 'kalshi dashboard', 'kalshi bot page', 'prediction markets page'], ['kalshi'], ['kalshi/cloud_paper.json', 'kalshi/k8.json'], 'the Kalshi bot: its clock bets, wins and stops'],
   // Data
   ['data', 'data', 'Data', 'renaissance/data.html', ['data page', 'data tab', 'data dashboard', 'market data page', 'before the bell card'], ['data', 'market data'], ['nq/hubs/bell.json', 'renaissance/databrain.json', 'nq/hubs/index.json'], 'market data, Before the bell and the way into the Data hubs'],
@@ -96,6 +98,8 @@ const T = [
   ['terrain', 'data', 'Market terrain', 'renaissance/hubs/terrain.html', ['market terrain', 'terrain hub', 'terrain page', 'sessions in 3d', 'session ranges'], ['terrain'], ['nq/hubs/terrain.json'], 'NQ sessions in 3D: how far each day ran, by weekday, and the expected range'],
   ['vol', 'data', 'Volatility weather', 'renaissance/hubs/vol.html', ['volatility weather', 'volatility page', 'volatility hub', 'vix page', 'vix storm', 'vxn page', 'fear page'], ['volatility', 'vix', 'vxn', 'weather'], ['nq/hubs/vol.json'], 'VIX and VXN as a storm: how calm or wild NQ should be'],
   ['calendar', 'data', 'Event clock', 'renaissance/hubs/calendar.html', ['event clock', 'events page', 'economic calendar page', 'news calendar page', 'fed calendar', 'release calendar', 'event calendar', 'economic calendar'], ['events', 'calendar', 'releases', 'news'], ['nq/hubs/events.json', 'nq/news_week.json'], 'the next big US releases: Fed, CPI, jobs, with how NQ moved before'],
+  ['observatory', 'data', 'The Observatory', 'renaissance/observatory.html', ['the observatory', 'observatory', 'living map', 'map of everything', 'sky map'], ['observatory'], ['renaissance/intel/registry.json'], 'every hub as one living sky: what feeds it and how fresh it is'],
+  ['giant', 'data', 'The giant', 'renaissance/hubs/giant.html', ['the giant', 'giant brain', 'giant person', 'person of light', 'order flow brain', 'giant'], ['giant'], ['renaissance/hubs/giant/brain.json'], '587 order flow findings inside a standing person of light: tap the brain, then a region'],
   ['galaxy', 'data', 'Research galaxy', 'renaissance/hubs/brain.html', ['research galaxy', 'research page', 'research pages', 'research hub', 'research library', 'research notes page', 'research dashboard'], ['research', 'galaxy'], ['nq/hubs/research.json'], 'every research write-up: kept, rejected or still testing'],
   ['liquidity', 'data', 'Liquidity map', 'renaissance/hubs/liquidity.html', ['liquidity map', 'liquidity page', 'liquidity hub', 'stop pools page', 'stop pool map'], ['liquidity', 'stop pools'], ['nq/hubs/liquidity.json', 'nq/hubs/liq_walls.json'], 'stop pools as walls: the levels price is most likely to visit next'],
   ['gamma', 'data', 'Gamma field', 'renaissance/hubs/gamma.html', ['gamma field', 'gamma page', 'gamma hub', 'dealer gamma page', 'gex page'], ['gamma', 'gex', 'dix'], ['nq/hubs/gamma.json'], 'dealer gamma: calm or storm, and dark-pool buying'],
@@ -468,6 +472,23 @@ export function createReachPack(opts) {
       const p = etParts(now()), hm = String(p.h).padStart(2, '0') + ':' + String(p.mi).padStart(2, '0'), all = arr(obj(j).events).length ? j.events : arr(obj(nw).events), nx = all.filter((e) => e.date > p.ymd || (e.date === p.ymd && String(e.time || '99') >= hm)), big = nx.filter((e) => e.impact === 'high');
       const w = (e) => `${e.title}, ${dn(e.date)} at ${from('', `${e.date} ${e.time || '00:00'} ET`).ms ? stamp(parseWhen(`${e.date} ${e.time || '00:00'} ET`).ms, parseWhen(`${e.date} 00:00 ET`).ms).replace(/^today /, '') : e.time}`;
       return { text: big.length ? `Next big US release: ${w(big[0])}.${big.length > 1 ? ` Then ${big.slice(1, 4).map(w).join('; ')}.` : ''}` : 'No high-impact US release on the calendar right now.', facts: { next: nx.slice(0, 8).map((e) => ({ day: e.date, time_et: e.time, what: e.title, impact: e.impact })), nq_move_after_5_min_pts: Object.fromEntries(Object.values(obj(obj(j).reactions)).map((r) => [r.name, r.m5])) }, ...from('Event clock (official calendars)', j ? j.asof : nw.built), visual: { kind: 'steps', title: 'Next big releases', unit: '', data: { items: big.slice(0, 5).map((e) => ({ t: w(e), done: false })) }, from: 'Event clock' } };
+    },
+    async deepfield() {
+      const j = await get('deepfield/data/status.json'), c = obj(obj(j).counts), a = obj(c.answers), k = obj(await get('deepfield/data/skeptic.json')), b = obj(k.luckWorlds); if (!j || !c.strategies) return gone('Deep Field', 'deepfield/data/status.json');
+      return { text: `${n0(c.strategies)} NQ strategies tested and ${n0(c.relations)} market questions asked. ${n0(obj(c.statuses).Rejected)} strategies rejected, ${n0(obj(c.statuses)['Forward Testing'])} on watch, 0 proven once every try is counted.`, facts: { strategies: c.strategies, questions: c.relations, questions_that_hold_up: a['holds up'], rejected: obj(c.statuses).Rejected, on_watch: obj(c.statuses)['Forward Testing'], waiting_in_line: c.queued, luck_check: b.text || null }, ...from('Deep Field', j.at) };
+    },
+    async kalshilab() {
+      const [s, p, st] = await Promise.all([get('kalshilab/data/scan.json'), get('kalshilab/data/paper.json'), get('kalshilab/data/state.json')]), c = obj(obj(s).counts), a = obj(obj(p).stats), m = obj(obj(s).scanned).markets; if (!s || m == null) return gone('Kalshi Lab', 'kalshilab/data/scan.json');
+      return { text: `${n0(m)} Kalshi contracts checked: ${n0(c.PAPER || 0)} worth a paper bet, ${n0(c.WATCH || 0)} on watch, ${n0(c.PASS || 0)} written up and passed. ${a.n ? `${n0(a.n)} paper bets settled.` : 'No paper bet has settled yet.'} Real orders are off.`, facts: { contracts_checked: m, worth_a_paper_bet: c.PAPER || 0, on_watch: c.WATCH || 0, passed: c.PASS || 0, paper_bets_settled: a.n || 0, real_orders: obj(st).live ? 'on' : 'off' }, ...from('Kalshi Lab', s.at) };
+    },
+    async observatory() {
+      const j = await get('renaissance/intel/registry.json'), l = arr(obj(j).hubs), n = (x) => l.filter((h) => h.state === x).length, w = l.filter((h) => h.state === 'needs').map((h) => h.name); if (!l.length) return gone('The Observatory', 'renaissance/intel/registry.json');
+      return { text: `${n0(l.length)} hubs in the sky: ${n0(n('live'))} live, ${n0(n('partial'))} partly, ${n0(w.length)} waiting for data${w.length ? ` (${w.slice(0, 3).join(', ')}${w.length > 3 ? ' and more' : ''})` : ''}.`, facts: { hubs: l.length, live: n('live'), partly: n('partial'), waiting: w }, ...from('The hub list', '2026-12-25') };
+    },
+    async giant() {
+      const j = await get('renaissance/hubs/giant/brain.json'), st = obj(obj(j).stats), k = obj(st.status); if (!j || !st.claims) return gone('The giant', 'renaissance/hubs/giant/brain.json');
+      const best = arr(j.regions).map((r) => ({ part: r.name, findings: r.count, best: obj(arr(r.best)[0]).claim }));
+      return { text: `${n0(st.claims)} order flow findings in ${best.length} parts: ${n0(k.kept)} kept, ${n0(k.rejected)} rejected, ${n0(k.waiting)} waiting for data. No order flow trade we tested pays on NQ.`, facts: { findings: st.claims, kept: k.kept, rejected: k.rejected, waiting: k.waiting, tests_counted: st.tests_run, parts: best }, ...from('The giant', '2026-12-25') };
     },
     async galaxy() {
       const j = await get('nq/hubs/research.json'), c = obj(obj(j).counts); if (!j) return gone('the Research galaxy', 'nq/hubs/research.json');

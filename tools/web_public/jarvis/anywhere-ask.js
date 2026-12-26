@@ -37,6 +37,7 @@ export const PAGES = {
   'nq/alerts.html': { w: 'The last 50 notices from the bots, newest first.', good: 'Is the PC OK?', q: 'Is the PC OK?' },
   'nq/pchealth.html': { w: 'Is the trading PC on, posting, and its parts fresh.', good: 'Is the PC OK?', q: 'Is the PC OK?' },
   'pc/': { w: 'The buttons that start, clean or fix the trading PC.', good: 'Is the PC OK?', q: 'Is the PC OK?' },
+  'kalshilab/': { w: 'Kalshi Lab: which Kalshi prices still look wrong after every cost. Paper only.', good: 'What does Kalshi Lab say?', q: 'What does Kalshi Lab say?' },
   'kalshi/': { w: 'The Kalshi bot: its balance, open bets and which kinds of bets earn.', good: 'How is Kalshi doing?', q: 'How is Kalshi doing?' },
   'renaissance/data.html': { w: 'The market data in one place, and the doors to the data hubs.', good: 'How good are the forecasts?', q: 'What to expect in NQ today?' },
   'nq/market.html': { w: 'What NQ is likely to do today: the usual range, the news and the levels. It says how sure it is; it does not say up or down.', good: 'How good are the forecasts?', q: 'What to expect in NQ today?' },
@@ -144,7 +145,7 @@ export async function start(any, ui, cfg) {
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=3'), import('./connect.js?v=8'), import('./answers.js?v=18')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=4'), import('./connect.js?v=8'), import('./answers.js?v=18')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }

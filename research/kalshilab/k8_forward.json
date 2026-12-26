@@ -1,0 +1,378 @@
+{
+ "rule": "K8 live legs, $2.50, +20 s walk, 70c cap, new $0.0001 fee rounding",
+ "stake": 2.5,
+ "live3": {
+  "pick Aug 3-Oct 2": {
+   "n": 131,
+   "no_fill": 4,
+   "days": 45,
+   "won": 0.6947,
+   "price": 0.5151,
+   "net": 96.88,
+   "net_old_fee": 96.59,
+   "roi": 0.3316,
+   "ci95": [
+    0.1502,
+    0.5018
+   ],
+   "maxdd": 12.17
+  },
+  "check Oct 5-Dec 4": {
+   "n": 131,
+   "no_fill": 0,
+   "days": 45,
+   "won": 0.7557,
+   "price": 0.5152,
+   "net": 133.02,
+   "net_old_fee": 132.72,
+   "roi": 0.4466,
+   "ci95": [
+    0.26,
+    0.6132
+   ],
+   "maxdd": 15.06
+  },
+  "forward Dec 7-24 (new, read once)": {
+   "n": 37,
+   "no_fill": 3,
+   "days": 14,
+   "won": 0.6486,
+   "price": 0.5486,
+   "net": 17.44,
+   "net_old_fee": 17.36,
+   "roi": 0.2129,
+   "ci95": [
+    -0.0675,
+    0.5198
+   ],
+   "maxdd": 9.39
+  },
+  "after discovery Nov 19-Dec 24": {
+   "n": 69,
+   "no_fill": 3,
+   "days": 26,
+   "won": 0.6522,
+   "price": 0.5326,
+   "net": 36.44,
+   "net_old_fee": 36.29,
+   "roi": 0.2359,
+   "ci95": [
+    0.0386,
+    0.4404
+   ],
+   "maxdd": 9.39
+  }
+ },
+ "legs": {
+  "gold_0530_down": {
+   "pick Aug 3-Oct 2": {
+    "n": 42,
+    "no_fill": 3,
+    "days": 42,
+    "won": 0.6905,
+    "price": 0.5121,
+    "net": 32.18,
+    "net_old_fee": 32.1,
+    "roi": 0.3438,
+    "ci95": [
+     0.0294,
+     0.6191
+    ],
+    "maxdd": 8.09
+   },
+   "check Oct 5-Dec 4": {
+    "n": 45,
+    "no_fill": 0,
+    "days": 45,
+    "won": 0.7556,
+    "price": 0.5341,
+    "net": 40.95,
+    "net_old_fee": 40.85,
+    "roi": 0.3987,
+    "ci95": [
+     0.1412,
+     0.6304
+    ],
+    "maxdd": 9.7
+   },
+   "forward Dec 7-24 (new, read once)": {
+    "n": 13,
+    "no_fill": 1,
+    "days": 13,
+    "won": 0.6154,
+    "price": 0.5723,
+    "net": 2.71,
+    "net_old_fee": 2.68,
+    "roi": 0.0955,
+    "ci95": [
+     -0.4348,
+     0.5727
+    ],
+    "maxdd": 6.28
+   },
+   "after discovery Nov 19-Dec 24": {
+    "n": 25,
+    "no_fill": 1,
+    "days": 25,
+    "won": 0.56,
+    "price": 0.5424,
+    "net": 0.89,
+    "net_old_fee": 0.83,
+    "roi": 0.0158,
+    "ci95": [
+     -0.3598,
+     0.3879
+    ],
+    "maxdd": 10.41
+   }
+  },
+  "gold_1700_up": {
+   "pick Aug 3-Oct 2": {
+    "n": 44,
+    "no_fill": 1,
+    "days": 44,
+    "won": 0.6364,
+    "price": 0.5096,
+    "net": 22.2,
+    "net_old_fee": 22.1,
+    "roi": 0.2256,
+    "ci95": [
+     -0.058,
+     0.51
+    ],
+    "maxdd": 7.77
+   },
+   "check Oct 5-Dec 4": {
+    "n": 43,
+    "no_fill": 0,
+    "days": 43,
+    "won": 0.7907,
+    "price": 0.5055,
+    "net": 55.26,
+    "net_old_fee": 55.14,
+    "roi": 0.5565,
+    "ci95": [
+     0.2848,
+     0.8245
+    ],
+    "maxdd": 5.45
+   },
+   "forward Dec 7-24 (new, read once)": {
+    "n": 13,
+    "no_fill": 0,
+    "days": 13,
+    "won": 0.7692,
+    "price": 0.5428,
+    "net": 13.52,
+    "net_old_fee": 13.49,
+    "roi": 0.4578,
+    "ci95": [
+     -0.0215,
+     0.8926
+    ],
+    "maxdd": 4.58
+   },
+   "after discovery Nov 19-Dec 24": {
+    "n": 23,
+    "no_fill": 0,
+    "days": 23,
+    "won": 0.7826,
+    "price": 0.5307,
+    "net": 28.26,
+    "net_old_fee": 28.21,
+    "roi": 0.5433,
+    "ci95": [
+     0.1615,
+     0.9004
+    ],
+    "maxdd": 4.58
+   }
+  },
+  "silver_1700_up": {
+   "pick Aug 3-Oct 2": {
+    "n": 45,
+    "no_fill": 0,
+    "days": 45,
+    "won": 0.7556,
+    "price": 0.5234,
+    "net": 42.5,
+    "net_old_fee": 42.39,
+    "roi": 0.4244,
+    "ci95": [
+     0.1605,
+     0.662
+    ],
+    "maxdd": 4.41
+   },
+   "check Oct 5-Dec 4": {
+    "n": 43,
+    "no_fill": 0,
+    "days": 43,
+    "won": 0.7209,
+    "price": 0.5052,
+    "net": 36.82,
+    "net_old_fee": 36.73,
+    "roi": 0.3841,
+    "ci95": [
+     0.0991,
+     0.6332
+    ],
+    "maxdd": 9.23
+   },
+   "forward Dec 7-24 (new, read once)": {
+    "n": 11,
+    "no_fill": 2,
+    "days": 11,
+    "won": 0.5455,
+    "price": 0.5273,
+    "net": 1.21,
+    "net_old_fee": 1.19,
+    "roi": 0.0505,
+    "ci95": [
+     -0.5448,
+     0.6909
+    ],
+    "maxdd": 6.65
+   },
+   "after discovery Nov 19-Dec 24": {
+    "n": 21,
+    "no_fill": 2,
+    "days": 21,
+    "won": 0.619,
+    "price": 0.5229,
+    "net": 7.29,
+    "net_old_fee": 7.25,
+    "roi": 0.158,
+    "ci95": [
+     -0.2706,
+     0.5638
+    ],
+    "maxdd": 6.65
+   }
+  },
+  "silver_0530_down": {
+   "pick Aug 3-Oct 2": {
+    "n": 39,
+    "no_fill": 6,
+    "days": 39,
+    "won": 0.7179,
+    "price": 0.4976,
+    "net": 40.84,
+    "net_old_fee": 40.73,
+    "roi": 0.4588,
+    "ci95": [
+     0.1467,
+     0.7563
+    ],
+    "maxdd": 7.07
+   },
+   "check Oct 5-Dec 4": {
+    "n": 43,
+    "no_fill": 2,
+    "days": 43,
+    "won": 0.5116,
+    "price": 0.5172,
+    "net": -5.99,
+    "net_old_fee": -6.07,
+    "roi": -0.0619,
+    "ci95": [
+     -0.343,
+     0.2202
+    ],
+    "maxdd": 14.67
+   },
+   "forward Dec 7-24 (new, read once)": {
+    "n": 14,
+    "no_fill": 0,
+    "days": 14,
+    "won": 0.6429,
+    "price": 0.4836,
+    "net": 7.65,
+    "net_old_fee": 7.62,
+    "roi": 0.2449,
+    "ci95": [
+     -0.308,
+     0.7264
+    ],
+    "maxdd": 4.87
+   },
+   "after discovery Nov 19-Dec 24": {
+    "n": 26,
+    "no_fill": 0,
+    "days": 26,
+    "won": 0.5,
+    "price": 0.4942,
+    "net": -2.52,
+    "net_old_fee": -2.57,
+    "roi": -0.0424,
+    "ci95": [
+     -0.4332,
+     0.3574
+    ],
+    "maxdd": 14.67
+   }
+  },
+  "silver_1615_down": {
+   "pick Aug 3-Oct 2": {
+    "n": 43,
+    "no_fill": 2,
+    "days": 43,
+    "won": 0.814,
+    "price": 0.5219,
+    "net": 53.46,
+    "net_old_fee": 53.34,
+    "roi": 0.5608,
+    "ci95": [
+     0.295,
+     0.7997
+    ],
+    "maxdd": 4.51
+   },
+   "check Oct 5-Dec 4": {
+    "n": 40,
+    "no_fill": 3,
+    "days": 40,
+    "won": 0.625,
+    "price": 0.5146,
+    "net": 22.18,
+    "net_old_fee": 22.06,
+    "roi": 0.2498,
+    "ci95": [
+     -0.0862,
+     0.5946
+    ],
+    "maxdd": 6.7
+   },
+   "forward Dec 7-24 (new, read once)": {
+    "n": 12,
+    "no_fill": 1,
+    "days": 12,
+    "won": 0.25,
+    "price": 0.475,
+    "net": -17.67,
+    "net_old_fee": -17.7,
+    "roi": -0.6624,
+    "ci95": [
+     -1.0384,
+     -0.2282
+    ],
+    "maxdd": 17.67
+   },
+   "after discovery Nov 19-Dec 24": {
+    "n": 22,
+    "no_fill": 1,
+    "days": 22,
+    "won": 0.4545,
+    "price": 0.5039,
+    "net": -9.17,
+    "net_old_fee": -9.23,
+    "roi": -0.1892,
+    "ci95": [
+     -0.5934,
+     0.2523
+    ],
+    "maxdd": 17.67
+   }
+  }
+ }
+}
