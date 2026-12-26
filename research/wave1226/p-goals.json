@@ -1,6 +1,6 @@
 {
  "lane": "p-goals",
- "done": false,
+ "done": true,
  "summary": "Every goal in your planner is now a road you can see: how far you are, whether you are on time, and the one next step.",
  "items": [
   {
