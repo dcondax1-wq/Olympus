@@ -60,7 +60,7 @@ def registry():
     r = json.loads(read(INTEL, "registry.json"))
     cats, hubs = {c["id"] for c in r["categories"]}, r["hubs"]
     ids = [h["id"] for h in hubs]
-    check("a. 84 hubs, each once, the brief's 70 numbered 1 to 70", len(ids) == len(set(ids)) == 84 and set(range(1, 71)) <= {h["n"] for h in hubs}, len(ids))
+    check("a. 84 hubs or more (every new data hub adds a row), each once, the brief's 70 numbered 1 to 70", len(ids) == len(set(ids)) >= 84 and set(range(1, 71)) <= {h["n"] for h in hubs}, len(ids))
     check("a. every hub has a category, a name, one plain line and an honest state", all(h["cat"] in cats and h["name"] and h["line"] and h["state"] in ("live", "partial", "needs", "planned") for h in hubs))
     check("a. a hub that waits says for what", not [h["id"] for h in hubs if h["state"] in ("needs", "partial") and not h.get("needs")], [h["id"] for h in hubs if h["state"] == "needs" and not h.get("needs")])
     check("a. links go to hubs that exist", not [(h["id"], x) for h in hubs for x in h["links"] if x not in ids])

@@ -85,6 +85,18 @@ MAP = {
     "evals": ("proof", "Eval machine", "10,000 tries at an MFFU eval, with sliders", "#FF7FD0", "#A81E78", "mffu prop pass fail simulator funded"),
     "scout": ("proof", "Scout, the crawler", "Spiders read filings, the Fed and NQ", "#B18CFF", "#5B2FC2", "crawler spiders filings"),
     "dataroom": ("proof", "Data room", "11 full-screen scenes of the bot's own data", "#8AA2FF", "#3550B8", "film scenes bot"),
+    "roundnum": ("day", "Round numbers", "Does NQ stop at 28,000 more than at a random price?", "#7FE3F0", "#0A6B7A", "27500 28000 levels support resistance"),
+    "expiry": ("history", "Expiry tower", "Options expiry, month end and holidays against a normal day", "#8FB4FF", "#2A4FA8", "opex quad witching month end holiday friday"),
+    "storm": ("fear", "Storm", "36 years of fear, and what each storm turned into", "#B9C8FF", "#3B4BA8", "vix crash panic"),
+    "margin": ("fear", "Borrowed money", "What investors owe against their shares", "#8BE3F5", "#0A6478", "margin debt leverage loans finra"),
+    "bubble": ("history", "Bubble", "The Nasdaq's price against its profits, now and in 2000", "#F3B1DC", "#94306F", "valuation expensive pe 2000 dotcom"),
+    "flood": ("economy", "The flood", "All the money in the US against the Nasdaq since 1971", "#5EA8FF", "#0B57B0", "m2 money supply printing inflation"),
+    "barrel": ("economy", "Barrel", "Oil in storage, and whether the report moves NQ", "#7FE3E6", "#0A6470", "oil crude eia inventories wednesday"),
+    "wallet": ("economy", "Wallet", "How the American shopper is doing", "#AFC4FF", "#2F4BB0", "consumer saving credit card retail"),
+    "chips": ("companies", "Chip cycle", "Ten chip makers: what they sell and what sits unsold", "#7FD0FF", "#0B62A8", "semiconductor nvidia inventory glut soxx"),
+    "power": ("companies", "Power and data centers", "The money going into data centers, and the electricity", "#4FE3A5", "#0B7A4B", "ai electricity grid energy capex"),
+    "newbiz": ("you", "New shops", "New businesses filed, state by state", "#6CF0AE", "#0B6B42", "census startups leads clients agency"),
+    "trades": ("you", "Growth rings", "Which trades are growing, and could pay for a website", "#7CF2D4", "#0B6660", "plumbing hvac roofing wages clients agency"),
     "lifemap": ("you", "Life map", "Your time, habits and goals as one map", "#5FE6D8", "#0B6F63", "time goals habits personal"),
     "streaks": ("you", "Streaks", "Every good habit as a growing crystal", "#8BF0FF", "#0B6A7A", "habits crystal days"),
     "localmap": ("you", "Local map", "Towns and trades where the best website clients are", "#FF8A78", "#B4391F", "leads clients websites towns agency"),
@@ -156,7 +168,7 @@ def short(text, n=104):
     t = re.sub(r"\s+", " ", str(text or "")).strip()
     if len(t) <= n:
         return t.rstrip(".")
-    cut = [m.start() for m in re.finditer(r"(?:[.;:] | \((?=[^)]*\))|, (?=and |but |so ))", t) if 24 <= m.start() <= n]
+    cut = [m.start() for m in re.finditer(r"(?:[.;:] | \((?=[^)]*\))|, (?=and |but |so |or |\d))", t) if 24 <= m.start() <= n]
     whole = [k for k in cut if t[k] in ".;"]                       # a whole sentence beats a longer half one
     if cut:
         return t[:(whole or cut)[-1]]
@@ -345,6 +357,44 @@ def f_mood():
     return {"fact": f"{w}, {d['streak']} day{'' if d['streak'] == 1 else 's'} in a row", "d": d["asof"]}
 
 
+def f_storm():
+    d = load(DATA, "storm.json")
+    return {"fact": f"VIX {d['last']:.1f}, {d['band'].lower()}", "d": d["asof"]}
+
+
+def f_margin():
+    d = load(DATA, "margin.json")
+    n = d["now"]
+    return {"fact": f"Investors owe ${n['debt'] / 1000:.2f} trillion, {'up' if n['yoy'] >= 0 else 'down'} {abs(n['yoy']):.0f}% in a year", "d": d["asof_et"]}
+
+
+def f_bubble():
+    d = load(DATA, "bubble.json")
+    return {"fact": f"The Nasdaq costs {d['now']['ratio']:.1f} times its average price for profits. In 2000 it was {d['then']['ratio']:.1f}", "d": d["asof"]}
+
+
+def f_flood():
+    d = load(DATA, "flood.json")
+    n = d["now"]
+    return {"fact": f"${n['trillion']:.1f} trillion of money, {'up' if n['g'] >= 0 else 'down'} {abs(n['g']):.1f}% in a year", "d": d["asof_et"]}
+
+
+def f_newbiz():
+    d = load(DATA, "newbiz.json")
+    return {"fact": f"{d['us']['now']:,} new businesses filed in {d['weeks']} weeks, {d['us']['ago']:,} a year ago", "d": day_of(d.get("built"))}
+
+
+def f_chips():
+    d = load(DATA, "chips.json")
+    n = d["last"]
+    return {"fact": f"Ten chip makers sold ${n['sales']:,.0f} billion in {n['q'][5:]}, {'up' if n['yoy'] >= 0 else 'down'} {abs(n['yoy']):.0f}% in a year", "d": n["known"]}
+
+
+def f_power():
+    d = load(DATA, "power.json")
+    return {"fact": f"${d['dc']['now']:,.0f} billion a year going into US data centers, ${d['dc']['ago']:,.0f} billion a year ago", "d": d["asof"]}
+
+
 def f_any(hub_id):
     """a hub without its own reader here: its file says its finding itself (first of these keys that is a sentence)"""
     d = load(DATA, hub_id + ".json")
@@ -357,7 +407,8 @@ def f_any(hub_id):
         v = d.get(k)
         v = v.get("text") or v.get("title") if isinstance(v, dict) else v
         if isinstance(v, str) and 8 < len(v.strip()):
-            out["fact"] = honest(v)
+            v = honest(v)
+            out["fact"] = "" if v.endswith("\u2026") else v       # half a sentence says less than the hub's own line
             break
     sp = d.get("spark")
     if isinstance(sp, list) and len(sp) > 7 and all(isinstance(x, (int, float)) for x in sp):
@@ -369,7 +420,7 @@ def f_any(hub_id):
 
 
 READ = {"terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
-        "bigmoney": f_bigmoney, "shortside": f_shortside, "insiders": f_insiders, "mood": f_mood, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
+        "bigmoney": f_bigmoney, "shortside": f_shortside, "insiders": f_insiders, "mood": f_mood, "storm": f_storm, "margin": f_margin, "bubble": f_bubble, "flood": f_flood, "newbiz": f_newbiz, "chips": f_chips, "power": f_power, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
 
 
 def own_colours(hub_id):
@@ -442,7 +493,7 @@ def sync(today):
             continue
         shelf, name, line, _c, _cl, words = MAP.get(i) or ("", i.replace("-", " ").capitalize(), "A new hub", "", "", "")
         n += 1
-        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "Your own days in the planner on this phone" if i in PRIVATE else "", "metrics": [], "areas": ["data"],
+        row = {"id": i + "-3d" if i in have else i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "what you tick and type on this phone" if i in PRIVATE else "", "metrics": [], "areas": ["data"],
                "links": [x for x in LINKS.get(shelf, []) if x != i], "perm": "phone" if i in PRIVATE else "public", "words": words.split() + ["3d", "hub"], "href": f"renaissance/hubs/{i}.html"}
         if poster(i):
             row["img"] = "renaissance/" + poster(i)
@@ -485,6 +536,13 @@ def coming(hubs):
         if c.get("next"):
             t = "16:05" if c.get("bell") == "after" else "08:00"
             add("earnings", f"{c['next']}T{t}", f"{c['name']} reports" + (", expected date" if c.get("next_label") == "expected" else ""), f"about {c['abs_pts']:,.0f} points the next day" if c.get("abs_pts") and c.get("prints") else "", 1)
+    oil = (load(DATA, "barrel.json") or {}).get("next") or {}
+    if oil.get("usual") and oil.get("d"):
+        add("barrel", oil["d"] + "T10:30", "Oil storage report")
+    for k, t in (("opex", "Options expire"), ("quad", "Quarterly expiry, futures and options")):
+        x = ((load(DATA, "expiry.json") or {}).get("next") or {}).get(k)
+        if x:
+            add("expiry", x + "T00:00", t, "", 0, all=1)
     try:                                                           # the exchange's own closed and short days: one table, in nqline.js
         with open(os.path.join(REN, "nqline.js"), encoding="utf-8") as fh:
             js = fh.read()
@@ -508,7 +566,7 @@ def build(write=True):
         row = row_of(reg, i) or {}
         try:
             say = READ[i]() if i in READ else f_any(i)
-        except (KeyError, TypeError, ValueError, IndexError, StopIteration, ZeroDivisionError) as e:
+        except (KeyError, TypeError, ValueError, IndexError, AttributeError, StopIteration, ZeroDivisionError) as e:
             say = f_any(i)
             notes.append(f"{i}: its file changed shape ({type(e).__name__} {e}), the plain line stays")
         h = {"id": row.get("id") or i, "shelf": shelf, "name": row.get("name") or name or i, "line": row.get("line") or line, "href": "dataroom.html" if i == "dataroom" else f"hubs/{i}.html", "c": c, "cl": cl, **own_colours(i)}
