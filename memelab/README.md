@@ -26,7 +26,8 @@ All times are UTC epoch SECONDS (int). Prices in USD. Missing = `null`, never 0 
 - `store/listed/<SYMBOL>_<1d|1h>.csv`: `t,o,h,l,c,v` for listed coins (v in coins), oldest first, closed bars only.
 - `store/listed/index.json`: symbol -> `{name, source, pair, first, last, dead, note}`. Dead and delisted coins stay in, `dead: true`.
 - `store/sources.json`: source -> `{url, ok, at, note}`.
-Pool id = `<chain>:<pool address>`, address case kept (Solana is case-sensitive). Keep the store under 15 MB.
+Pool id = `<chain>:<pool address>`, address case kept (Solana is case-sensitive). The repo is public: price bars (`listed/*.csv`, `pool_bars*`) stay on the machine that made
+them (`python -m memelab.data` makes them again); the repo keeps the index, the first sightings and the looks.
 
 ## The loader
 ```python
