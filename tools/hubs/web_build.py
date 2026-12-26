@@ -53,7 +53,7 @@ def fetch(sid: str, start: str = "2016-01-01") -> pd.Series:
     """One FRED series as a date-indexed Series. Cached 6 hours in the temp folder so the two hubs share one download."""
     p = os.path.join(tempfile.gettempdir(), f"olympus_fred_{sid}_{start}.csv")
     if not (os.path.exists(p) and time.time() - os.path.getmtime(p) < 6 * 3600):
-        for go in range(3):
+        for go in range(5):
             try:
                 req = urllib.request.Request(URL % (sid, start), headers={"User-Agent": "Mozilla/5.0 (data page builder)"})
                 txt = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
@@ -63,7 +63,7 @@ def fetch(sid: str, start: str = "2016-01-01") -> pd.Series:
                     fh.write(txt)
                 break
             except Exception:  # noqa: BLE001
-                if go == 2:
+                if go == 4:
                     raise
                 time.sleep(3 * (go + 1))
         time.sleep(0.4)

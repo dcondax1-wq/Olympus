@@ -4,10 +4,15 @@
 
 RULES, FIXED BEFORE THE FIRST RUN (do not tune)
   vote    each market's move over 5 sessions, divided by its normal 5-session move (the 60 sessions before), held to +/-3, times the
-          thread to NQ (60-session correlation, known that evening). Plus = it leans risk-on for NQ, minus = risk-off.
+          thread to NQ (60-session correlation). Plus = it leans risk-on for NQ, minus = risk-off.
+  known   (captain's review, added before the first result was seen) a vote counts only from the evening its value was really out:
+          stock indexes and VIX the same evening; yields, inflation, junk bonds and bitcoin (its day ends 8 PM ET, after the 4 PM start
+          of the score) one session later; the dollar and the yen come weekly (Monday 4:15 PM, through Friday: used from Tuesday); oil
+          weekly (Wednesday, through Monday: used from Thursday). Release days are modelled from the publishers' normal schedule.
   mood    A (the page's number): the votes added up, divided by the threads' total strength. Risk-on >= +0.5, risk-off <= -0.5, else mixed.
   checks  B: all 12 markets equal, with textbook signs instead of threads. C: A without stocks and VIX (yields, dollar, yen, oil, bitcoin,
           credit, inflation). D: the gap, NQ's own 5-session move (same scale) minus A.
+          E: A with every value on its own date, as if all were out that evening. Nobody could have traded E; it shows what the lag changes.
   scored  after each evening: NQ up over the next session (4 PM to 4 PM), up over the next 5 sessions (every 5th day only, so no day counts
           twice), and the next session's 9:30-4 range against its own prior 20-session average. Next to the plain rate of all days.
   spans   2021-25, 2026 Jan-Jun, 2026 Jul-Dec; and an older check, 2017 to Oct 2021, on the Nasdaq-100 cash index (closes only).
@@ -35,15 +40,48 @@ OUTSIDE = [m["k"] for m in W.MARKETS if m["g"] != "stocks" and m["k"] != "vix"]
 SPANS = [("2021-25", "2021-01-01", "2025-12-31"), ("2026 Jan-Jun", "2026-01-01", "2026-06-30"), ("2026 Jul-Dec", "2026-07-01", "2026-12-31")]
 
 
+PUB = {"spx": 0, "sox": 0, "dow": 0, "vix": 0, "y10": 1, "y2": 1, "infl": 1, "hy": 1, "btc": 1, "usd": "fx", "yen": "fx", "oil": "oil"}
+
+
+def cutoffs(days: list, rule) -> list:
+    """For each session evening: the newest date whose value was already published (see `known` in the docstring)."""
+    if rule == 0:
+        return list(days)
+    if rule == 1:
+        return [None] + list(days[:-1])
+    have, out = set(days), []
+    rel, back = (0, 3) if rule == "fx" else (2, 2)            # release weekday, and how many days before it the data ends
+    for s in days:
+        d = dt.date.fromisoformat(s) - dt.timedelta(1)        # usable from the day after the release
+        r = d - dt.timedelta((d.weekday() - rel) % 7)
+        if r.isoformat() not in have and r == d:              # a holiday on the release day: one day later
+            r -= dt.timedelta(7)
+        out.append((r - dt.timedelta(back)).isoformat())
+    return out
+
+
+def as_known(x: pd.DataFrame) -> pd.DataFrame:
+    """Each market's column as it could be read that evening: the value at its last published date (at most 5 sessions older still)."""
+    days, out = list(x.index), {}
+    pos = np.array(days)
+    for k in x.columns:
+        f = x[k].ffill(limit=5).values
+        i = [-1 if c is None else int(np.searchsorted(pos, c, side="right")) - 1 for c in cutoffs(days, PUB[k])]
+        out[k] = [f[j] if j >= 0 else np.nan for j in i]
+    return pd.DataFrame(out, index=x.index)
+
+
 def score(close: pd.Series, mv: pd.DataFrame) -> dict:
-    """Everything known the evening of each day: votes (days x markets), moods A, B, C and the gap D."""
+    """Votes (days x markets), moods A, B, C and the gap D from values published by each evening; E = same-date values (not tradable)."""
     r = (close / close.shift(1) - 1) * 100
     ks = list(mv.columns)
     size = lambda x: (x.rolling(H, min_periods=3).sum() / (x.shift(H).rolling(W.WIN, min_periods=W.MIN_OK).std() * math.sqrt(H))).clip(-3, 3)  # noqa: E731
     z = mv.apply(size)
     c = pd.DataFrame({k: W.rcorr(mv[k], r) for k in ks})
-    v = z * c
-    c = c.where(v.notna())
+    v0 = z * c
+    c0 = c.where(v0.notna())
+    E = (v0.sum(axis=1) / c0.abs().sum(axis=1)).where(v0.notna().sum(axis=1) >= 8)
+    v, z, c = as_known(v0), as_known(z.where(v0.notna())), as_known(c0)
     enough = v.notna().sum(axis=1) >= 8
     A = (v.sum(axis=1) / c.abs().sum(axis=1)).where(enough)
     sign = pd.Series({m["k"]: m["risk"] for m in W.MARKETS})
@@ -51,7 +89,7 @@ def score(close: pd.Series, mv: pd.DataFrame) -> dict:
     out = [k for k in ks if k in OUTSIDE]
     C = (v[out].sum(axis=1) / c[out].abs().sum(axis=1)).where(enough)
     own = size(r)
-    return dict(v=v, z=z, c=c, A=A, B=B, C=C, D=own - A, own=own)
+    return dict(v=v, z=z, c=c, A=A, B=B, C=C, D=own - A, E=E, own=own)
 
 
 def side(s: pd.Series) -> pd.Series:
@@ -108,20 +146,20 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
     nq = nq[(nq.index >= W.START) & (nq.index <= last)]
     mv = W.moves(list(nq.index), ser)
     S, o = score(nq["c"], mv), outcomes(nq)
-    sd = {k: side(S[k]) for k in "ABCD"}
-    tabs = {k: [table(sd[k], o, a, b) for _, a, b in SPANS] for k in "ABCD"}
-    whole = {k: table(sd[k], o, "2021-01-01", "2026-12-31") for k in "ABCD"}
+    sd = {k: side(S[k]) for k in "ABCDE"}
+    tabs = {k: [table(sd[k], o, a, b) for _, a, b in SPANS] for k in "ABCDE"}
+    whole = {k: table(sd[k], o, "2021-01-01", "2026-12-31") for k in "ABCDE"}
     older = None
     if old is not None:
         old = old[(old.index >= "2016-12-28") & (old.index < W.START)]
         S0 = score(old, W.moves(list(old.index), ser))
         o0 = outcomes(pd.DataFrame({"c": old}))
-        o0t = {k: table(side(S0[k]), o0, "2016-01-01", "2021-12-31") for k in "ABCD"}
+        o0t = {k: table(side(S0[k]), o0, "2016-01-01", "2021-12-31") for k in "ABCDE"}
         older = dict(first=S0["A"].dropna().index[0], t=o0t)
-        for k in "ABCD":
+        for k in "ABCDE":
             tabs[k].append(o0t[k])
-    tests, nt = {}, 8
-    for k in "ABCD":
+    tests, nt = {}, 10
+    for k in "ABCDE":
         for nm, key, kn in (("d1", "up", "n"), ("d5", "up5", "n5")):
             j = judge(tabs[k], key, kn)
             j["p_adj"] = round(min(1.0, j["p"] * nt), 4)
@@ -133,7 +171,7 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
     rng = dict(on=round(float(a.mean()), 3), off=round(float(b.mean()), 3), p=round(math.erfc(abs(t) / math.sqrt(2)), 4),
                spans=[[x["on"]["rng"], x["off"]["rng"]] for x in tabs["A"][:3]])
     rng["real"] = bool(rng["p"] * (nt + 1) < 0.05 and len({x[1] > x[0] for x in rng["spans"]}) == 1)
-    same = (S["A"] * S["own"])[(S["A"].abs() >= CUT) & S["own"].notna()]
+    same = (S["E"] * S["own"])[(S["E"].abs() >= CUT) & S["own"].notna()]        # same days on both sides: a description
     A = S["A"].dropna()
     days = list(A.index[-KEEP:])
     ks = list(mv.columns)
@@ -147,7 +185,8 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
     rows = []
     for m in W.MARKETS:
         k = m["k"]
-        s = ser[k].reindex(nq.index).dropna()
+        s = ser[k].reindex(nq.index)
+        s = s[s.index <= cutoffs(list(nq.index), PUB[k])[-1]].dropna()
         ch = float(s.iloc[-1] / s.iloc[-1 - H] - 1) * 100 if m["kind"] == "pct" else float(s.iloc[-1] - s.iloc[-1 - H]) * 100
         x = float(now_v[k]) if np.isfinite(now_v[k]) else None
         rows.append(dict(k=k, n=m["n"], s=m["s"], v=None if x is None else int(round(x * 100)), chg=round(ch, 1), unit="%" if m["kind"] == "pct" else "bp",
