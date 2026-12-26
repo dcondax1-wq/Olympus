@@ -217,6 +217,23 @@ def part_a():
     check("a. page: phone first (viewport, AGORA theme, business.css, back link, only same-site scripts)",
           'name="viewport"' in html and 'data-theme="agora"' in html and "business.css" in html and 'href="./"' in html
           and not re.search(r'<(script|link)[^>]+(src|href)="https?://', html))
+    from tools import board as BD
+    seen, real = {}, (BD.gather, BD.last_report)
+    try:
+        BD.last_report = lambda path=None, now=None: {"t": 1, "rows": {}}
+        BD.gather = lambda **k: seen.update(k) or fake_board()
+        W.build(now=FRI, rows=ROWS, lite={"t": FRI, "pc": {"running": False}}, extras=False)
+    finally:
+        BD.gather, BD.last_report = real
+    check("a. a stopped bot's week shows the PC's last real report, never its plan rows (12-26: ATLAS $26,946 'locked')",
+          seen.get("last") == {"t": 1, "rows": {}})
+    lg = [{**ex("2026-11-16", -85.9, acct="fresh25", bot="atlas"), "src": "log"}]
+    mix = W.with_log([ex("2026-11-16", -85.0, acct="fresh25"), ex("2026-11-17", 5.0, acct="fresh25")], lg, [{"key": "fresh25"}])
+    check("a. the trade log wins over the status post for the same trade, and other trades stay (12-26: 2 of 5 fills, ATLAS's booked as LIT's)",
+          [(x["bot"], x["pnl"]) for x in mix] == [("atlas", -85.9), ("zlarior", 5.0)])
+    lr = W.log_rows()
+    check("a. the trade log's live fills all map to an account and a strategy",
+          len(lr) > 30 and {x["acct"] for x in lr} <= {"zlarior", "fresh25", "atlas", "rapid1", "rapid2"} and {x["bot"] for x in lr} == {"atlas", "zlarior"})
     raw = read(BIZ, "week.json")
     wj = json.loads(raw)
     check("a. week.json in the repo is a built review", wj.get("title") == "ZEUS this week" and isinstance(wj.get("accounts"), list)

@@ -182,6 +182,34 @@ def pc_rows(root: str = ROOT) -> list:
     return out
 
 
+LOG_ACCT = {"z50k": "zlarior", "z25k2": "fresh25", "atlas25f": "atlas", "rapid25": "rapid1", "rapid2": "rapid2"}
+
+
+def log_rows(root: str = ROOT) -> list:
+    """The site's own trade log (trading/trades.json, live rows = real fills, each with the strategy that fired it) as exit rows."""
+    doc = _d(_read_json(os.path.join(root, "tools", "web_public", "trading", "trades.json"), {}))
+    out = []
+    for t in doc.get("trades") or []:
+        if isinstance(t, dict) and t.get("src") == "live" and t.get("ak") in LOG_ACCT and t.get("xt") and _f(t.get("usd")) is not None:
+            out.append({"side": "exit", "mode": "live", "acct": LOG_ACCT[t["ak"]], "bot": "atlas" if t.get("bot") == "ATLAS" else "zlarior",
+                        "src": "log", "entry_t": int(t["t"]), "t": int(t["xt"]), "exit_t": int(t["xt"]), "dir": 1 if t.get("side") == "LONG" else -1,
+                        "qty": t.get("q"), "entry": _f(t.get("e")), "stop": _f(t.get("s")), "target": _f(t.get("tg")),
+                        "reason": str(t.get("k") or ""), "pnl": round(float(t["usd"]), 2), "r": _f(t.get("r"))})
+    return out
+
+
+def with_log(rows: list, log: list, plan_accounts=()) -> list:
+    """The log's rows + every other row it does not hold yet (same account, entry within 3 minutes = the same trade, the log's wins)."""
+    from engine import board_events as B
+    keys = {str(a.get("key")) for a in plan_accounts if isinstance(a, dict)}
+
+    def key(r):
+        a = str(r.get("acct") or "")
+        return a if a in keys else (B.plan_key(plan_accounts, a, "") or B.ALIASES.get(a.lower()) or a)
+    have = [(x["acct"], x["entry_t"]) for x in log]
+    return log + [r for r in rows if not any(key(r) == a and abs((_f(r.get("entry_t")) or 0) - t) <= 180 for a, t in have)]
+
+
 def _read_file(path) -> bytes | None:
     try:
         with open(path, "rb") as fh:
@@ -558,10 +586,13 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
     if board is None:
         try:
             from tools import board as BD
+            # 12-26: gather() leaves the saved last real report out when the caller brings the post, so a STOPPED bot's plan rows won here
+            # (ATLAS "$26,946, PASSED, locked" and $457 of room on the 25K #2; real: $429 funded, $274)
+            last = BD.last_report(now=now) if lite else None
             if on_pc:
-                board = BD.gather(hb={"present": False, "reason": "not used on the PC"}, lite=lite, now=now)
+                board = BD.gather(hb={"present": False, "reason": "not used on the PC"}, lite=lite, now=now, last=last)
             else:
-                board = BD.gather(offline=offline, now=now, **({"lite": lite} if lite else {}))
+                board = BD.gather(offline=offline, now=now, last=last, **({"lite": lite} if lite else {}))
         except Exception as e:  # noqa: BLE001
             board = {"accounts": [], "events": [], "pc": {}}
             missing.append(f"live board not readable ({e.__class__.__name__})")
@@ -572,6 +603,7 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
     elif now - pc_t > B.STALE_S:
         missing.append(f"PC live numbers: last report {B.et_text(pc_t)} ({B.ago(now - pc_t)})")
     src_tr = ""
+    given = rows is not None
     if rows is None:
         rows = pc_rows(root)
         src_tr = "PC ledgers" if rows else ""
@@ -586,6 +618,10 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
     if fr:                                       # the PC's post: the cloud's only trade list (the PC's ledgers win a duplicate)
         rows = list(rows) + fr
         src_tr = ", ".join(x for x in (src_tr if src_tr != "given" else "", "PC status post") if x) or "PC status post"
+    log = [] if given or on_pc else log_rows(root)
+    if log:                                      # 12-26: the cloud saw only the post's trades (2 of 5 fills, ATLAS's booked as LIT's)
+        rows = with_log(list(rows), log, plan.get("accounts") or [])
+        src_tr = ", ".join(x for x in (src_tr, "trade log") if x)
     tr = trades(rows, week, plan.get("accounts") or [])
     have = bool(rows)
     if not have:

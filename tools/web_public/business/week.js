@@ -28,8 +28,11 @@
     const wk = num(a.usd_week);
     box.appendChild(el('span', 'big' + (wk == null ? '' : wk >= 0 ? ' up' : ' down'), wk == null ? '$ this week: unknown' : usd(wk, true) + ' this week'));
     const dl = el('dl', 'kv');
-    kv(dl, 'Start of week', usd(a.start));
-    kv(dl, 'Now', usd(a.end));
+    // a funded account shows its profit, the way MFFU does ($429, not $25,429)
+    const size = st === 'funded' ? (/50K/i.test(a.plan || '') ? 50000 : /25K/i.test(a.plan || '') ? 25000 : 0) : 0;
+    const bal = (v) => { const x = num(v); return usd(x != null && size && x > 0.8 * size ? x - size : x); };
+    kv(dl, 'Start of week', bal(a.start));
+    kv(dl, 'Now', bal(a.end));
     kv(dl, 'Trades', a.trades == null ? 'unknown' : String(a.trades) + (a.win_pct == null ? '' : ' · ' + a.win_pct + '% won'));
     if (a.wins != null) kv(dl, 'Won / lost', a.wins + ' / ' + a.losses + (a.r_week == null ? '' : ' · ' + (a.r_week > 0 ? '+' : '') + a.r_week + 'R'));
     kv(dl, 'Room above the floor', a.room == null ? '-' : (a.room_start != null ? usd(a.room_start) + ' → ' : '') + usd(a.room));
