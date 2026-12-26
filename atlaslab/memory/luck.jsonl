@@ -1,0 +1,8 @@
+{"at":"2026-12-26T00:02:15Z","batch":"runs1-8","upto":8,"seed":2,"secs":106,"res":{"strategies":3591,"relations":3075,"bestT":3.21,"good":182,"again":91,"lines":19,"bestBoth":5.97}}
+{"at":"2026-12-26T00:02:27Z","batch":"runs1-8","upto":8,"seed":1,"secs":118,"res":{"strategies":4106,"relations":2743,"bestT":3.58,"good":261,"again":157,"lines":27,"bestBoth":5.59}}
+{"at":"2026-12-26T00:02:27Z","batch":"runs1-8","upto":8,"seed":3,"secs":118,"res":{"strategies":3961,"relations":3206,"bestT":3.42,"good":203,"again":97,"lines":26,"bestBoth":4.95}}
+{"at":"2026-12-26T00:02:34Z","batch":"runs1-8","upto":8,"seed":4,"secs":125,"res":{"strategies":3767,"relations":2971,"bestT":3.92,"good":390,"again":299,"lines":34,"bestBoth":5.72}}
+{"at":"2026-12-26T00:04:30Z","batch":"runs1-8","upto":8,"seed":7,"secs":122,"res":{"strategies":4271,"relations":2677,"bestT":3.67,"good":240,"again":123,"lines":25,"bestBoth":4.9}}
+{"at":"2026-12-26T00:04:30Z","batch":"runs1-8","upto":8,"seed":5,"secs":135,"res":{"strategies":4154,"relations":2913,"bestT":4.08,"good":345,"again":208,"lines":23,"bestBoth":6.37}}
+{"at":"2026-12-26T00:04:31Z","batch":"runs1-8","upto":8,"seed":6,"secs":124,"res":{"strategies":3978,"relations":3075,"bestT":3.97,"good":225,"again":105,"lines":27,"bestBoth":4.41}}
+{"at":"2026-12-26T00:04:43Z","batch":"runs1-8","upto":8,"seed":8,"secs":129,"res":{"strategies":3288,"relations":3217,"bestT":3.67,"good":210,"again":122,"lines":19,"bestBoth":4.69}}

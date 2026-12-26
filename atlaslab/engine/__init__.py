@@ -15,3 +15,5 @@ OUT = os.environ.get("ATLASLAB_OUT") or os.path.join(ROOT, "tools", "web_public"
 SEARCH = ("2021-10-18", "2024-12-31")
 CONFIRM = ("2025-01-01", "2026-06-30")
 HOLDOUT = ("2026-07-01", "2099-12-31")
+
+FORWARD = "2026-12-26"      # rules that held in the sealed months are frozen and watched on new sessions from here on

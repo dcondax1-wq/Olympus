@@ -8,7 +8,7 @@ from collections import Counter
 
 import numpy as np
 
-from . import CONFIRM, OUT, ROOT, SEARCH
+from . import CONFIRM, FORWARD, OUT, ROOT, SEARCH
 from . import backtest as BT
 from . import dna as D
 from . import skeptic
@@ -79,7 +79,7 @@ def judge(m: Memory):
             elif h and dsr >= 0.95:
                 o.update(status="Out-of-Sample Supported", why=f"Made money in the sealed months ({h['netR']:+.1f}R in {h['n']}) and still stands after counting all {N:,} tries.")
             elif h:
-                o.update(status="Inconclusive", why=f"Made money in the sealed months ({h['netR']:+.1f}R in {h['n']} trades), but among {N:,} tries some always do. Luck test after counting them: {skeptic.score_text(dsr)}. Not proven.")
+                o.update(status="Forward Testing", why=f"Made money in the sealed months ({h['netR']:+.1f}R in {h['n']} trades), but among {N:,} tries some always do. Luck test after counting them: {skeptic.score_text(dsr)}. Not proven: it is frozen and only watched on paper from {FORWARD}.")
             else:
                 o.update(status="Under Review", why="Passed The Skeptic's tests; its family line has already used its one look at the sealed months.")
         out[e["id"]] = o
@@ -165,7 +165,7 @@ def build(log=print):
             if p in m.exp and m.exp[p]["kind"] == "strategy" and p not in keep:
                 keep.add(p)
                 todo.append(p)
-    order = {"Out-of-Sample Supported": 0, "Under Review": 1, "Inconclusive": 2, "Rejected": 3}
+    order = {"Out-of-Sample Supported": 0, "Forward Testing": 1, "Under Review": 2, "Inconclusive": 3, "Rejected": 4}
     sel = sorted((e for e in ss if e["id"] in keep), key=lambda e: (order[J[e["id"]]["status"]], "skeptic" not in m.checks.get(e["id"], {}), -e["res"]["score"]))
     detail = {e["id"] for e in sel if "skeptic" in m.checks.get(e["id"], {})} | {e["id"] for e in rank[:30]}
     items, series, skitems = [], {}, []
@@ -182,6 +182,9 @@ def build(log=print):
             for k in ("n", "netR", "net"):
                 o[k] = round(o[k] + y[k], 2)
         it["by"] = {"year": [yr[k] for k in sorted(yr)]}
+        if j["status"] == "Forward Testing" and not D.check(e["dna"]):
+            f = BT.trades(e["dna"], FORWARD, "2099-12-31")
+            it["forward"] = {"since": FORWARD, "n": len(f), "netR": round(float(f["nr"].sum()), 2) if len(f) else 0, "net": round(float(f["usd"].sum())) if len(f) else 0}
         if id in detail and not D.check(e["dna"]):
             z = "2099-12-31" if "holdout" in c else CONFIRM[1] if "confirm" in c else SEARCH[1]
             tr = BT.trades(e["dna"], SEARCH[0], z)

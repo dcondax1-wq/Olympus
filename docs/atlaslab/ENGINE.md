@@ -14,7 +14,8 @@ Paper research only. Nothing here can place an order. Run it: `python -m atlasla
 2. **Check years, 2025-01 to 2026-06.** Only for ideas that did well in step 1 (60+ trades, t 2.0+, profit factor 1.1+). A strategy that fails here gets no more children.
 3. **The Skeptic.** Double costs, one bar late, year by year, without the 5 best trades, neighbouring settings, random direction, random days, and two that inform but do not kill: does each part earn its place, calm against nervous markets.
 4. **Sealed months, 2026-07 on.** One look a family line, logged in `checks.jsonl`. Fresh for this engine; other research in the repo has used them before.
-5. **The luck count.** Deflated Sharpe with every strategy ever tried, Holm over all tries. Only this makes "Out-of-Sample Supported".
+5. **Forward.** A rule that held in the sealed months is frozen ("Forward Testing") and watched on sessions from 2026-12-26 on (`forward` in strategies.json). Paper only, and not a claim that it works.
+6. **The luck count.** Deflated Sharpe with every strategy ever tried, Holm over all tries. Only this makes "Out-of-Sample Supported".
 
 The luck worlds are the second, stronger check: the same adaptive search, same budgets, but each session's direction is flipped by a coin. If luck finds rules as good as the real ones, the real ones are not evidence. They keep the size and timing of moves and lose NQ's upward drift, so a long-only rule can beat them on drift alone.
 
