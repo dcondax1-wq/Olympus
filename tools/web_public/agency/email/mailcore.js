@@ -89,9 +89,10 @@ export function renderEmail(msg, shop, o = {}) {
   const acc = shop.color || K.accent, accInk = inkOn(acc), accT = readable(acc), ed = !!o.edit, D = !!o.dark;
   const c = { page: D ? '#111214' : K.soft, paper: D ? '#1C1D21' : '#FFFFFF', ink: D ? '#F1F1F3' : '#1B1D22', mute: D ? '#B4B7BF' : '#565B66', line: D ? '#34363D' : '#E3E5EA', soft: D ? '#26282E' : K.soft, key: D ? '#F1F1F3' : accT };
   const T = (s) => sub(esc(s), { ...shop, name: esc(S.name), city: esc(S.city), phone: esc(S.phone), signer: esc(S.signer), link: esc(S.link), review: esc(S.review) }, first);
-  const al = K.align, tag = (i) => (ed ? ` data-i="${i}"` : ''), px = 'padding-left:36px;padding-right:36px;', font = `font-family:${FONT};`;
+  const short = msg.blocks.every((b) => b.type !== 'list' && !(b.type === 'text' && String(b.t || '').length > 120)) && String(shop.line || '').length < 100;   // centred only when there is little to read
+  const al = K.align === 'center' && short ? 'center' : 'left', tag = (i) => (ed ? ` data-i="${i}"` : ''), px = 'padding-left:36px;padding-right:36px;', font = `font-family:${FONT};`;
   const row = (i, inner, style = '', cls = '') => `<tr${tag(i)}><td class="px ${cls}" align="${al}" style="${px}${style}">${inner}</td></tr>`;
-  const head = (i, t, dark) => `<h1 class="h1${dark ? '' : ' ink'}" style="margin:0;${font}font-size:${K.caps ? 46 : 42}px;line-height:${K.caps ? 1.02 : 1.08};font-weight:${K.caps ? 800 : 700};letter-spacing:${K.caps ? '-0.5px' : '-1px'};${K.caps ? 'text-transform:uppercase;' : ''}color:${dark ? K.on : c.ink};">${T(t)}</h1>`;
+  const head = (i, t, dark) => `<h1 class="h1${dark ? '' : ' ink'}" style="margin:0;text-wrap:balance;${font}font-size:${K.caps ? 46 : 42}px;line-height:${K.caps ? 1.02 : 1.08};font-weight:${K.caps ? 800 : 700};letter-spacing:${K.caps ? '-0.5px' : '-1px'};${K.caps ? 'text-transform:uppercase;' : ''}color:${dark ? K.on : c.ink};">${T(t)}</h1>`;
   const img = (src, alt, r = 0) => `<img src="${src}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;${r ? `border-radius:${r}px;` : ''}">`;
   const heroAlt = `${K.name} illustration`, heroSrc = o.hero || 'images/hero.jpg';
   const url = (b) => (b.to === 'tel' ? 'tel:' + dialable(S.phone) : safeUrl(b.to === 'rev' ? S.review : b.url || S.link) || 'https://example.com');
@@ -119,9 +120,9 @@ export function renderEmail(msg, shop, o = {}) {
   blocks.forEach((b) => {
     const i = b.auto ? 'shop' : msg.blocks.indexOf(b);
     if (b.type === 'hero') {
-      const h = `<tr${tag(i)}><td class="px hero" align="${al}" bgcolor="${K.band}" style="${px}background:${K.band};padding-top:${K.layout === 'top' ? 40 : 6}px;padding-bottom:${K.layout === 'top' ? 26 : 40}px;">${head(i, b.t, true)}</td></tr>`;
+      const top = K.layout === 'top' || b.noart, h = top ? `<tr${tag(i)}><td class="px" align="${al}" bgcolor="${K.band}" style="${px}background:${K.band};padding-top:32px;padding-bottom:${b.noart ? 40 : 24}px;">${head(i, b.t, true)}</td></tr>` : row(i, head(i, b.t, false), 'padding-top:36px;padding-bottom:0;');
       const p = b.noart ? '' : `<tr${tag(i)}><td bgcolor="${K.band}" style="background:${K.band};font-size:0;line-height:0;">${img(heroSrc, heroAlt)}</td></tr>`;
-      body += K.layout === 'top' ? h + p : p + h; body += `<tr><td height="24" style="font-size:0;line-height:0;">&nbsp;</td></tr>`;
+      body += top ? h + p : p + h; body += `<tr><td height="${top ? 24 : 12}" style="font-size:0;line-height:0;">&nbsp;</td></tr>`;
     } else if (b.type === 'head') body += row(i, `<h2 class="ink" style="margin:0;${font}font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-0.4px;color:${c.ink};">${T(b.t)}</h2>`, 'padding-top:14px;padding-bottom:6px;');
     else if (b.type === 'text') body += row(i, `<p class="ink" style="margin:0;${font}font-size:17px;line-height:1.6;color:${c.ink};">${T(b.t).replace(/\n/g, '<br>')}</p>`, 'padding-top:8px;padding-bottom:8px;');
     else if (b.type === 'list') body += row(i, list(b), 'padding-top:10px;padding-bottom:6px;');

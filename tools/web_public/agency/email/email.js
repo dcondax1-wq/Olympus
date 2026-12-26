@@ -48,12 +48,15 @@ function wall() {
   <div class="posters">${M.TRADES.map((t) => { const L = M.LOOKS[t]; return `<button type="button" class="poster" data-trade="${t}" style="background:${L.band};color:${L.on}"><b>${L.name}</b><span class="art">${poster(t)}</span></button>`; }).join('')}</div></div>`;
   slot(); scrollTo(0, 0);
 }
-function slot() { const b = $('#thm-btn'), s = $('[data-theme-slot]'); if (b && s && b.parentNode !== s) s.appendChild(b); }
-function openShop(shop) { S.shop = shop; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; db.cur = shop.id; const h = '#' + shop.id; if (location.hash !== h) history.pushState({ in: 1 }, '', h); save(); }
-function startTrade(t) { let s = db.shops.find((x) => x.trade === t && !x.name); if (!s) { s = { id: t + '-' + Date.now().toString(36), trade: t }; db.shops.push(s); } openShop(s); }
+let thm = null;   // theme.js makes one button; a redraw must not lose it
+function slot() { const b = thm = $('#thm-btn') || thm, s = $('[data-theme-slot]'); if (b && s && b.parentNode !== s) s.appendChild(b); }
+function openShop(shop, here) { S.shop = shop; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; db.cur = shop.id; const h = '#' + shop.id; if (location.hash !== h) history[here ? 'replaceState' : 'pushState'](here ? null : { in: 1 }, '', h); save(); }
+function startTrade(t, here) { let s = db.shops.find((x) => x.trade === t && !x.name); if (!s) { s = { id: t + '-' + Date.now().toString(36), trade: t }; db.shops.push(s); } openShop(s, here); }
 function go(fn, from) {   // the poster becomes the email's picture
-  if (document.startViewTransition && !calm.matches && from) { from.classList.add('vt-art'); document.startViewTransition(() => { from.classList.remove('vt-art'); fn(); }); } else fn();
+  if (document.startViewTransition && !calm.matches && from) { from.classList.add('vt-art'); document.startViewTransition(() => { from.classList.remove('vt-art'); fn(); }).finished.then(settle, settle); } else fn();
 }
+
+const settle = () => dispatchEvent(new Event('resize'));   // the JARVIS button looks for a free spot again
 
 /* ---------- the studio ---------- */
 function studio() {
@@ -71,7 +74,8 @@ function studio() {
   <div class="dock mobdock"></div>`;
   if (desk.matches) $('.mobdock').remove();
   slot(); stage(); dock(); if (desk.matches) panel();
-  $$('.flows, .mob .line').forEach((r) => { const on = $('[aria-selected="true"],[aria-pressed="true"]', r); if (on) r.scrollLeft = on.offsetLeft - r.offsetLeft - 16; });
+  $$('.flows, .mob .line').forEach((r) => { const on = $('[aria-selected="true"],[aria-pressed="true"]', r); if (on && on.offsetLeft + on.offsetWidth > r.offsetLeft + r.clientWidth - 24) r.scrollLeft = on.offsetLeft - r.offsetLeft - 60; });
+  settle();
 }
 function dock() {
   const n = checks().filter((c) => c.level === 'stop').length, html = `<button type="button" class="btn" data-do="check">Checks <span class="n ${n ? '' : 'ok'}">${n || '✓'}</span></button><button type="button" class="btn go" data-do="export">Save the pack</button>`;
@@ -314,7 +318,7 @@ document.addEventListener('keydown', (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName) && S.shop) { e.preventDefault(); undo(); }
   if (e.target.getAttribute && e.target.getAttribute('role') === 'tab' && /Arrow(Left|Right|Up|Down)/.test(e.key)) { const l = $$('[role="tab"]', e.target.parentNode), n = l[(l.indexOf(e.target) + (/Right|Down/.test(e.key) ? 1 : -1) + l.length) % l.length]; if (n) { e.preventDefault(); const q = n.dataset.at != null ? `[data-at="${n.dataset.at}"]` : `[role="tab"][data-flow="${n.dataset.flow}"]`; n.click(); const m = $$(q).find((x) => x.offsetParent); if (m) m.focus(); } }
 });
-function route() { const s = db.shops.find((x) => '#' + x.id === location.hash); if (s) { if (S.shop !== s) { S.shop = s; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; } studio(); } else if (M.LOOKS[location.hash.slice(1)]) { startTrade(location.hash.slice(1)); studio(); } else wall(); }
+function route() { const s = db.shops.find((x) => '#' + x.id === location.hash); if (s) { if (S.shop !== s) { S.shop = s; S.flow = 'welcome'; S.at = 0; S.undo = []; S.sel = { kind: 'msg' }; } studio(); } else if (M.LOOKS[location.hash.slice(1)]) { startTrade(location.hash.slice(1), true); studio(); } else wall(); }
 addEventListener('popstate', () => { sheet.hidden = true; sheet.innerHTML = ''; app.inert = false; document.documentElement.style.overflow = ''; route(); });
 desk.addEventListener('change', () => { if (S.shop) { sheet.hidden = true; sheet.innerHTML = ''; app.inert = false; document.documentElement.style.overflow = ''; studio(); } });
 route();
