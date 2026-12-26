@@ -67,6 +67,10 @@ DEMO_WORDS = {  # the demos that existed before tonight; a new demo folder bring
     "restaurant": ("Restaurant", "Carry a lantern over dinner, then book a table."), "roofer": ("Roofer", "Drag the storm off the roof, then ask for a check."),
     "detailer": ("Car detailer", "Rub the paint to a shine with your finger."), "estate": ("Real estate", "Walk through the home room by room."),
     "shed": ("Shed builder", "Build a shed and watch the price change."),
+    "dentist": ("Dentist", "Tap the tooth that hurts, then book."), "hvac": ("Heating and air", "Turn the thermostat and see why one room stays cold."), "barber": ("Barber", "Drag the clippers across, then book a chair."),
+    "cafe": ("Cafe", "Pour your own latte art and save the cup."), "landscaping": ("Landscaper", "Slide through the year and watch the garden change."), "gym": ("Gym", "Load the bar, get your warm-up sets, see the timetable."),
+    "bakery": ("Bakery", "Bake a loaf, see what is out of the oven, order pickup."), "autorepair": ("Auto repair", "Take the brake apart and see what each part costs."), "contractor": ("Contractor", "Watch sixteen weeks of building go by, then rough out a budget."),
+    "groomer": ("Pet groomer", "Wash, dry and trim a muddy dog."), "law": ("Law office", "Turn a legal clause into one plain sentence."), "medspa": ("Med spa", "Go down through the skin and see how deep each treatment works."),
 }
 
 
@@ -401,7 +405,7 @@ def build_files(cfg=None, prefix="../", base=""):
     body = head("Pick your kind of business.", "Every business here is made up. The sites are real: open one, scroll it, tap it.") + f"""
 <section><div class="w"><div class="demos" style="--ag-night-soft:var(--ag-soft)">{"".join(demo_card(c, d) for d in dm)}</div></div></section>
 <section style="padding-top:0"><div class="w two"><div class="head"><h2>What every one of them does</h2></div><div class="qa">
-{"".join(f'<div style="border-bottom:1px solid var(--ag-line);padding:20px 0"><h3 style="margin-bottom:4px">{a}</h3><p class="soft">{b}</p></div>' for a, b in [("Works with one thumb", "The call button never leaves the screen. Nothing needs pinching."), ("Shows the thing itself", "The roof, the plate, the paint. A customer who has touched it remembers it."), ("Says it plainly", "What you do, where, when you are open, how to reach you."), ("Gives a still picture when it should", "Older phones and people who turn motion off get the same page, calmly.")])}
+{"".join(f'<div style="border-bottom:1px solid var(--ag-line);padding:20px 0"><h3 style="margin-bottom:4px">{a}</h3><p class="soft">{b}</p></div>' for a, b in [("Works with one thumb", "Buttons are big enough to hit while walking. Nothing needs pinching."), ("Shows the thing itself", "The roof, the plate, the paint. A customer who has touched it remembers it."), ("Says it plainly", "What you do, where, when you are open, how to reach you."), ("Gives a still picture when it should", "Older phones and people who turn motion off get the same page, calmly.")])}
 </div></div></section>{start(h="Yours would have your name on it.")}"""
     files["work.html"] = page(c, "work.html", f"Sample websites by trade | {c.name}", "Sample websites for restaurants, contractors, clinics, salons and shops. Open them on your phone.", body, towns, dialog=bool(c.prefix))
     # ---- services
