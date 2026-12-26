@@ -41,17 +41,18 @@ LIT, two evals at a time, 12% tax and the $500 margin runs are in `results.json`
 
 Longer view (lane s-swing): $10,000 held since June 1972 became $1.99M after tax, with a -78% fall on the way. The 200-day rule fell less (-52%) and made less ($1.38M after tax).
 
-## Found on the way: the shared plan simulator is too kind to 25K evals
-`fleet_sim.py` calls a 25K eval stuck under $100 of room, but refuses every ATLAS trade under $200. An eval in between sits frozen and is never replaced or paid for again. The live bot's line is $200.
-Plans of `tools/quant/money_plan.py`, 6 months, average net of fees (250 paths):
+## Found on the way: the shared plan simulator is too kind to ATLAS-only 25K evals
+`fleet_sim.py` calls a 25K eval stuck under $100 of room, but refuses every ATLAS trade under $200. An ATLAS-only eval in between sits frozen and is never replaced or paid for again. The live bot's
+line for that account is $200. (An eval that also runs LIT is not frozen: LIT still trades there.) Plans of `tools/quant/money_plan.py`, 6 months, average net of fees (250 paths):
 
 | Plan | 2021-25, as published code | 2021-25, fixed | 2026, as published code | 2026, fixed |
 |---|---|---|---|---|
-| A | -$222 | **-$592** | +$10,042 | +$10,444 |
-| B1 (one more 25K) | -$269 | **-$999** | +$10,294 | +$10,500 |
-| B3 (two more 25K + a 50K) | -$621 | **-$1,658** | +$10,652 | +$10,835 |
+| A (its ATLAS 25K is re-bought as an eval when lost) | -$222 | **-$389** | +$10,042 | +$10,056 |
+| B1 (one more ATLAS 25K) | -$269 | **-$805** | +$10,294 | +$10,415 |
+| B3 (two more ATLAS 25K + a 50K) | -$621 | **-$1,477** | +$10,652 | +$10,733 |
 
-So a bad market costs about 2.7 times what the plan pages say for plan A. My first two runs had the same bug and are void (`PREREG.md`, Addendum C). The shared file is not changed here: the fix is in the ledger's `wire`.
+So buying more ATLAS 25Ks costs about 2 to 3 times more in a bad market than that code says. My first two runs had the same bug and are void (`PREREG.md`, Addendum C). The shared file is not changed
+here: the fix is in the ledger's `wire`.
 
 ## Limits
 - The fund line is the Nasdaq-100 level without dividends (under 1% a year). This period held one big fall and a strong rise; the fund's real worst case is far worse (see 1972).

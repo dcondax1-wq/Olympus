@@ -1,7 +1,7 @@
 {
  "lane": "s-own",
  "done": true,
- "summary": "Own money of $1,000, $5,000 or $10,000: no bot and no eval beat a plain Nasdaq fund by the bar set before the run. The bots win big in a 2026 market and lose in a 2021-25 market. Also found: the shared plan simulator froze 25K evals, so bad-market losses on the plan pages are about 2.7 times too small for plan A.",
+ "summary": "Own money of $1,000, $5,000 or $10,000: no bot and no eval beat a plain Nasdaq fund by the bar set before the run. The bots win big in a 2026 market and lose in a 2021-25 market. Also found: the shared plan simulator freezes ATLAS-only 25K evals, so it shows bad-market losses for buying more of them 2 to 3 times too small.",
  "items": [
   {
    "t": "Nasdaq fund, 12 months after tax: +$98 on $1,000, +$491 on $5,000, +$981 on $10,000 on average. The only line that made money on average both in the whole period and in 2021-25.",
@@ -29,7 +29,7 @@
    "p": "research/wave26/s-own/results.json"
   },
   {
-   "t": "Bug in the shared plan simulator: a 25K eval with $100 to $200 of room is never replaced, though it can never trade again. Fixed in this lane's copy, plan A in a 2021-25 market goes from -$222 to -$592 over 6 months. 2026 numbers barely move.",
+   "t": "Bug in the shared plan simulator: an ATLAS-only 25K eval with $100 to $200 of room can never trade again but is never replaced. Fixed in this lane's copy, 6 months in a 2021-25 market: plan A -$222 becomes -$389, one more ATLAS 25K (B1) -$269 becomes -$805. 2026 barely moves.",
    "k": "found",
    "p": "research/wave26/s-own/extra.json"
   },
@@ -40,7 +40,7 @@
   }
  ],
  "wire": [
-  "research/aegis/fleet/fleet_sim.py, rules(), the eval line E = {**E, \"stuck\": 200.0 if big else 100.0}: change to E = {**E, \"stuck\": 200.0} (the live bot's eval line, engine/account_b.py ZOMBIE_ON). Leave the F (funded) line. Then rebuild what tools/quant/money_plan.py and tools/money/* publish; parity tests with old saved numbers will need new ones."
+  "research/aegis/fleet/fleet_sim.py, Acct.__init__, right after self.stuck = m[\"stuck\"]: add a line `if stage == \"eval\" and kind == \"b25\" and tuple(book) == (\"ATLAS\",): self.stuck = 200.0` (the live bot's ATLAS eval line, engine/account_b.py ZOMBIE_ON; evals that run LIT keep $100). Then rebuild what tools/quant/money_plan.py and tools/money/* publish. Tried in a temporary copy: tests test_money_plan, test_quant_money_plan and test_aegis_reserve still pass."
  ],
  "left": [
   "The plan pages keep the too-kind bad-market numbers until the wire line is applied and they are rebuilt.",

@@ -45,3 +45,7 @@ one is bought next session. The first two eval lines are void. Each amount now a
 ## Addendum D (after the results, post hoc)
 `extra.py`: the real 12-month windows promised above; the frozen-eval bug measured on the shared plan simulator; and "how sure must 2026 go on" (the chance of a Jul-Oct-like year, against a
 2021-25-like year, at which the average after 22% tax equals the index fund's). That last one was thought of after seeing the results: a way to read them, not a test.
+
+## Addendum E (correction)
+Addendum C holds for ATLAS-only evals, which is what this lane runs. A 25K eval that also runs LIT is NOT frozen between $100 and $200 (LIT still takes some trades there), and $200 is the ATLAS account's
+line, not LIT's. The first `extra.py` applied $200 to every 25K eval and overstated the effect (plan A -$592 instead of -$389); rerun with ATLAS-only evals.

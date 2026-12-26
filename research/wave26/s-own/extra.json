@@ -97,34 +97,34 @@
  },
  "plan_6_months_stuck_200": {
   "2021-25 | A": {
-   "payouts": 459,
-   "fees": 1051,
-   "net": -592
+   "payouts": 407,
+   "fees": 796,
+   "net": -389
   },
   "2021-25 | B1": {
-   "payouts": 559,
-   "fees": 1558,
-   "net": -999
+   "payouts": 515,
+   "fees": 1320,
+   "net": -805
   },
   "2021-25 | B3": {
-   "payouts": 754,
-   "fees": 2412,
-   "net": -1658
+   "payouts": 727,
+   "fees": 2204,
+   "net": -1477
   },
   "all 2026 | A": {
-   "payouts": 10706,
-   "fees": 262,
-   "net": 10444
+   "payouts": 10272,
+   "fees": 216,
+   "net": 10056
   },
   "all 2026 | B1": {
-   "payouts": 10840,
-   "fees": 339,
-   "net": 10500
+   "payouts": 10718,
+   "fees": 303,
+   "net": 10415
   },
   "all 2026 | B3": {
-   "payouts": 11375,
-   "fees": 540,
-   "net": 10835
+   "payouts": 11239,
+   "fees": 506,
+   "net": 10733
   }
  },
  "how_sure_2026_goes_on_pct": {

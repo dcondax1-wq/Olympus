@@ -9,13 +9,13 @@ MP = own.MP
 
 
 def frozen(line):
-    """the plans of tools/quant/money_plan.py with a 25K eval called stuck under $line (shared code today: 100, live bot: 200)."""
+    """the plans of tools/quant/money_plan.py with an ATLAS-only 25K eval called stuck under $line (a LIT eval still trades there) (shared code today: 100, live bot: 200)."""
     with contextlib.redirect_stdout(io.StringIO()): FS = MP.setup()
     base, S, out = FS.Acct.__init__, np.array(FS._D["S"]), {}
 
     def init(self, *a, **k):
         base(self, *a, **k)
-        if self.kind == "b25" and self.stage == "eval": self.stuck = float(line)
+        if self.kind == "b25" and self.stage == "eval" and tuple(self.book) == ("ATLAS",): self.stuck = float(line)
     FS.Acct.__init__ = init
     for s in ("2021-25", "all 2026"):
         a, z = own.SP["2021-25"] if s == "2021-25" else ("2026-01-01", "2026-12-17")
