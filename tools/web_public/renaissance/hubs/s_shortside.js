@@ -88,7 +88,7 @@ void main(){ vec3 d = normalize(vP); vec3 col; float az = atan(d.x, -d.z);
     vec2 q = vec2(az * 170., d.y * 170.); vec2 ic = floor(q); float s = h21(ic); col += vec3(.7,.85,1.) * step(.988, s) * smoothstep(.28, .0, length(fract(q) - .5)) * (s - .98) * 24. * smoothstep(.04, .2, d.y);
   } else { float k = -d.y; col = mix(vec3(.004,.030,.046), vec3(.0006,.003,.008), smoothstep(0., .5, k));
     float sh = fbm2(vec2(az * 7. + k * 1.6, uTime * .03)); col += vec3(.006,.050,.066) * pow(sh, 3.) * 3.4 * exp(-k * 4.); }
-  gl_FragColor = vec4(film(col), 1.); }`;
+  gl_FragColor = vec4(film(col * .3), 1.); }`;      // night: near black, the ice is the light
 
 const hub = {
   id: 'shortside', still: 9, clear: 0x01060b,
@@ -153,7 +153,7 @@ const hub = {
     const B = {
       scene, camera, target: V(0, 3, 0), tags, picks,
       update(t, dt) {
-        T.value = t; sky.scale.setScalar(Math.max(1, camera.position.length() / 460)); /* the open sheet moves the camera 900 back: the night grows with it, the ice stays in view */ grown = ctx.still ? 1 : Math.min(1, grown + dt / 1.6); const g = H.ease(grown), k = ctx.still || !dt ? 1 : 1 - Math.exp(-dt * 7);
+        T.value = t; sky.position.copy(camera.position); /* the sky is centred on the eye: one horizon, and it never leaves the picture when the open sheet moves the camera 900 back */ grown = ctx.still ? 1 : Math.min(1, grown + dt / 1.6); const g = H.ease(grown), k = ctx.still || !dt ? 1 : 1 - Math.exp(-dt * 7);
         for (const b of bergs) {
           b.up += (b.tu - b.up) * k; b.dn += (b.td - b.dn) * k; b.us += (b.ts - b.us) * k; b.h = (b.h || 0) + (b.hot - (b.h || 0)) * k;
           b.U.uUp.value = Math.max(0.01, b.up * g); b.U.uDn.value = Math.max(0.01, b.dn * g); b.U.uHot.value = b.h; b.U.uIn.value = H.smooth(0, 0.5, grown);

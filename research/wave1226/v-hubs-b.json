@@ -75,7 +75,5 @@
   }
  ],
  "wire": [],
- "left": [
-  "Shared (hubs.js): with no data the page says 'Waiting for data: Failed to fetch' in typewriter letters; better: 'No signal. The last numbers come back with it.'"
- ]
+ "left": []
 }
