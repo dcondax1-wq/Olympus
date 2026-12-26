@@ -1142,7 +1142,8 @@ def quick_home(p):
             p.evaluate("document.getElementById('nxOrb').click()")
             p.wait_for_function(NX_ON, timeout=3000)
             p.evaluate("""document.querySelector('.nx-qb[data-nx="home"]').click()""")
-            p.wait_for_function(JARVIS_HOME, timeout=3000)
+            p.wait_for_function(f"({JARVIS_HOME})() && !({NX_ON})", timeout=3000)       # home, and the switcher folded away again
+            p.wait_for_function("!document.querySelector('.nx-root') || getComputedStyle(document.querySelector('.nx-root')).visibility === 'hidden' || getComputedStyle(document.querySelector('.nx-root')).pointerEvents === 'none'", timeout=3000)
             return
     except Exception:
         pass

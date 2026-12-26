@@ -949,14 +949,19 @@ def replay(tmp):
             return TL.bot_replay(P, by_day)
         finally:
             TD.Replay.bot = orig
-    r0 = run({})
-    led0 = [{k: v for k, v in r.items() if k != "result"} for r in bots[-1].ledger]
+
+    def alone():
+        r = run({})
+        return r, [{k: v for k, v in x.items() if k != "result"} for x in bots[-1].ledger]
+    from tests.par import spawn
+    job = spawn(alone)                                   # the bot on its own, on a copy of this process, while the other run goes on here
     fleet = {"accounts": [{"id": "pz", "lead": "zlarior", "plan": "lucid_pro_50k", "start": "2026-10-13"},
                           {"id": "p25", "lead": "zlarior", "plan": "mffu_builder_25k", "start": "2026-10-13"},
                           {"id": "plv", "lead": "zlarior", "plan": "live", "start": "2026-10-13",
                            "live": {"start": 10000, "max_risk_usd": 150, "daily_stop_usd": 300, "weekly_stop_usd": 600, "max_micros": 5}}]}
     r1 = run({"fleet": fleet})
     b1 = bots[-1]
+    r0, led0 = job.result()
     led1 = [{k: v for k, v in r.items() if k != "result"} for r in b1.ledger]
     check(f"replay: the bot alone routes every trade ({r0['entries_ok']}/{r0['want']} entries)", r0["ok"], r0.get("not_routed"))
     check("replay with 3 followers: the primary's ledger is identical (rows, prices, micros, times)", led0 == led1 and r1["ok"], (len(led0), len(led1)))

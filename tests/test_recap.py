@@ -65,6 +65,11 @@ def main():
     by_day = {t["day"]: t for t in bt}
     df5 = pd.read_csv(os.path.join(ROOT, "data", "NQ_5m.csv"))
     df1 = pd.read_csv(os.path.join(ROOT, "data", "NQ_1m.csv"))
+    # the stored trades keep the prices they were made on; every quarterly roll since lifted data/ by its gap (Dec 2026: +276.75)
+    from tests.test_second_route import ref_basis_gaps
+    gap = ref_basis_gaps(max(t["day"] for t in bt))["NQ"]
+    for f in (df5, df1):
+        f[["open", "high", "low", "close"]] -= gap
     fails, checks = [], 0
 
     def check(ok, msg):
