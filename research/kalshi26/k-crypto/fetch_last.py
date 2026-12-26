@@ -35,7 +35,7 @@ def pick():
             if None in p: continue
             n += 1; sg = math.sqrt(sum(math.log(p[i] / p[i + 1]) ** 2 for i in range(60)) / 60)
             if abs(math.log(p[0] / k)) < 2 * sg: L.append(dict(t=t, sym=sym, c=c, k=float(k), res=res, ev=float(ev), vol=float(vol), sg=sg, s60=p[0]))
-        random.Random(26).shuffle(L); q[sym] = L; print(sym, "undecided at 60 s:", len(L), "of", n, flush=True)
+        random.Random(26).shuffle(L); L.sort(key=lambda m: abs(math.log(m['s60'] / m['k'])) >= .7 * m['sg']); q[sym] = L; print(sym, "undecided at 60 s:", len(L), "of", n, flush=True)
     return [x for p in zip(q["BTC"], q["ETH"]) for x in p]
 
 
@@ -50,6 +50,8 @@ def secs(sym, t0, t1):
 
 def main(stop):
     done = {json.loads(l)["t"] for l in open(OUT)} if os.path.exists(OUT) else set(); L = pick()
+    import glob
+    done |= {json.loads(l)['t'] for f in glob.glob(os.path.join(HERE, 'data', 'last_*.jsonl')) for l in open(f)}
     for i, m in enumerate(L):
         if m["sym"] != sys.argv[2] or i // 2 // 2 % 2 != int(sys.argv[3]): continue
         if time.time() > stop: break

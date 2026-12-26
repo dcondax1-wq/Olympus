@@ -6,3 +6,4 @@ __pycache__/
 data/bets_cd_raw.json.gz
 data/bets_*_raw.json.gz
 data/old_*.json.gz
+data/alt_*.json.gz
