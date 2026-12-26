@@ -96,6 +96,7 @@
     if (hub) btn.style.transition = 'opacity .2s';   // it appears in its place, it never slides over the card
     if (!s) host.style.setProperty('--y', -y + 'px');
     away(!!s); wake();
+    if (s && hub) soon(900);   // something passed over its place: look again
   }
   A.place = place;
   A.card = function (c) {   // hubs.js says it the moment a hub's card changes size: out of the way at once, back when it stands still
