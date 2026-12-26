@@ -64,3 +64,13 @@ Seen: ATLAS 2026 before costs 0.85R at offset 0, 0.24-0.38R at offsets 1-4 (40% 
   L1 trade only with 2 or more votes of 4. L2 all five books at one fifth of the risk each ($50 a trade, scored with fractional size, so a paper yardstick, not tradable on a 25K).
   Yes for L1 only if net $ AND net / max DD beat the normal book in P2, P3 and P4. No 2021-25 check is possible (no 1-minute data), so even a pass is a paper watch only, never a yes / no card.
 Count: 45 + 2 = 47 (J and K are diagnostics).
+
+## Addendum 3 (diagnostic only, after seeing J-L): what the shift means for the account
+M the F0 account table (NQ ATLAS alone, $250 a trade, Builder 25K) on the four shifted 2026 books next to the normal one. No new idea, no pass / fail.
+Also a data check: every shifted entry price must equal the real 1-minute open at that minute + 1 tick.
+
+## Addendum 4 (after seeing J-M, before running N): was ATLAS tuned to one way of cutting the candles?
+N re-does the tuning on each of the 5 candle sets. EMA: 1,296 entry rules (the original grid; filter none / no Mondays) x 16 exits. S/R: 96 sweep-reclaim rules around the live one x its exits (2R, 3R, VIX; breakeven on / off; 15-minute
+check on / off), 09:30-12:00 window, 1 a day. Pick = most net R in Jan 5-Jun 30 with 15+ trades; then look once at Jul 1-Dec 23. Also: where the LIVE rule ranks in the grid at each offset (100 = best).
+Reading fixed now: if every offset has its own equally shiny Jan-Jun winner that fades afterwards, and the live rule ranks near the top only at offset 0, then the shine is tuning. If the live rule ranks near the top at all
+offsets, the drop has another cause. These grid rules are never candidates for trading (counted apart: about 5 x 22,000 looks).
