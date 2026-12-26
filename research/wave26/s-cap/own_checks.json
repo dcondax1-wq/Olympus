@@ -99,9 +99,9 @@
   ],
   "random_entries": {
    "actual": 16850,
-   "random_mean": -1228,
-   "random_95": 8622,
-   "p": 0.0066
+   "random_mean": -2184,
+   "random_95": 8144,
+   "p": 0.0033
   }
  },
  "ES": {
@@ -200,9 +200,9 @@
   ],
   "random_entries": {
    "actual": -120,
-   "random_mean": -1164,
-   "random_95": 2668,
-   "p": 0.309
+   "random_mean": -2017,
+   "random_95": 1251,
+   "p": 0.186
   }
  }
 }

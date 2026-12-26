@@ -113,8 +113,9 @@ def flip_p(r, n=20000, seed=26):
     return round(float((1 + (s >= r.sum()).sum()) / (n + 1)), 4)
 
 
-def random_entry_p(B, sig, sym="NQ", n=300, seed=26):
-    """Same time of day, same side, same stop and goal distance, on another day within 20 days: is the PICK worth anything?"""
+def random_entry_p(B, sig, sym="NQ", n=300, seed=26, later_only=True):
+    """Same time of day, same side, same stop and goal distance, on another day: is the PICK worth anything?
+    Only LATER days (1 to 20) by default: the days before a signal hold the move that made it, so they are not a fair coin (s-book found this)."""
     rng = np.random.default_rng(seed)
     rel = []
     for s in sig:
@@ -127,7 +128,7 @@ def random_entry_p(B, sig, sym="NQ", n=300, seed=26):
     act = resim(B, sig, sym)["usd"].sum()
     null = []
     for _ in range(n):
-        z = [dict(q, t=q["t"] + int(rng.choice([-1, 1]) * rng.integers(1, 21)) * 86400) for q in rel]
+        z = [dict(q, t=q["t"] + int((1 if later_only else rng.choice([-1, 1])) * rng.integers(1, 21)) * 86400) for q in rel]
         v = resim(B, z, sym)["usd"]
         null.append(v.mean() * len(sig) if len(v) else 0.0)            # weekend draws drop out: compare per trade
     null = np.array(null)

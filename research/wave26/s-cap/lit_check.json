@@ -47,9 +47,9 @@
    "best_8": 10909,
    "random_entries_5m_plain_exits": {
     "actual": 889,
-    "random_mean": -771,
-    "random_95": 6762,
-    "p": 0.3189
+    "random_mean": 192,
+    "random_95": 7250,
+    "p": 0.4186
    }
   },
   "2026 to Oct 16": {
@@ -58,9 +58,9 @@
    "best_8": 12336,
    "random_entries_5m_plain_exits": {
     "actual": 4620,
-    "random_mean": -299,
-    "random_95": 4603,
-    "p": 0.0532
+    "random_mean": -161,
+    "random_95": 4338,
+    "p": 0.0498
    }
   },
   "since Oct 17": {
@@ -69,9 +69,9 @@
    "best_8": -403,
    "random_entries_5m_plain_exits": {
     "actual": -1535,
-    "random_mean": -180,
-    "random_95": 2250,
-    "p": 0.887
+    "random_mean": 177,
+    "random_95": 3180,
+    "p": 0.8505
    }
   }
  },

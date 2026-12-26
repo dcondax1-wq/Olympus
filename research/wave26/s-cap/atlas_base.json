@@ -169,8 +169,8 @@
  ],
  "random_entries": {
   "actual": 16251,
-  "random_mean": -1088,
-  "random_95": 9864,
+  "random_mean": -1955,
+  "random_95": 7609,
   "p": 0.0066
  },
  "chance_real_after_tries": {
