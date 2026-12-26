@@ -26,7 +26,7 @@
    "id": "auto",
    "title": "Plan",
    "line": "Your tasks, placed around your day",
-   "src": "./auto.js?v=219810116",
+   "src": "./auto.js?v=239146503",
    "slots": [
     "today-mid",
     "week-top"
@@ -38,7 +38,7 @@
    "id": "habits",
    "title": "Habits",
    "line": "Routines, runs, sleep and energy",
-   "src": "./habits.js?v=27004238",
+   "src": "./habits.js?v=68818965",
    "slots": [
     "today-mid"
    ],
