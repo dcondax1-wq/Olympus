@@ -586,7 +586,7 @@ def test_crm_page():
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin)
             p.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=origin)
-            AK.open_app(p, origin, APP, "", hook="AGENCY")
+            AK.open_app(p, origin, APP, "#crm", hook="AGENCY")      # the practice list is folded since 12-26; #crm opens it
             # the pace line follows the published plan (agency/plan.py from the price book: since 99426f75 the Starter is $1,500 + $79/$149, so 3 a month
             # reaches the $5,000 goal in about 3 months); the pace must be the first row that reaches the goal by month 12 (never the old pinned number)
             PLAN = json.load(open(os.path.join(AK.WEB, "agency", "leads.json"), encoding="utf-8"))["plan"]
@@ -619,6 +619,7 @@ def test_crm_page():
             w = p.evaluate("() => ({ store: localStorage.getItem('agency.crm.v1'), hero: document.querySelector('#heroNum').textContent, won: document.querySelector('#stages .chip[data-stage=won]').textContent, msg: document.querySelector('#detMsg').textContent })")
             check("d. mark it Won and add a note: saved in this browser, the hero shows this month's money, the Won chip counts 1",
                   '"stage":"won"' in w["store"] and "Owner said yes" in w["store"] and w["hero"] not in ("$0", "") and w["won"] == "Won 1" and "Notes saved" in w["msg"], w)
+            check("d. asking for the PC's own batch never logs a 404: my_leads.json is not requested here", not any("my_leads.json" in u for u in seen), [u for u in seen if "my_leads" in u])
             p.reload()
             p.wait_for_function("window.AGENCY && window.AGENCY.ready()", timeout=60000)
             p.wait_for_timeout(300)

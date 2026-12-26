@@ -1,0 +1,21 @@
+{"lane":"a-hq","done":false,"summary":"The Agency HQ is now one calm cockpit: the road to $5,000 a month as a street of shop windows, today's 3 moves, the pipeline in dollars, and every tool behind one door.",
+"items":[
+{"t":"The road to $5,000 a month is a street at night: one shop per client it takes, lit when a client pays, dim while you are talking. Tap a package and see 17 shops on the Call engine or 64 on the Starter site","k":"new","p":"agency/index.html"},
+{"t":"Today's 3 moves, each with the reason in $ and the minutes: a promise you wrote down first, then a deposit, a proposal, the calls. At the weekend it says when shops pick up instead of telling you to dial","k":"new","p":"agency/index.html"},
+{"t":"Pipeline in first-year dollars, from To decide to Clients. Counts only the published shops and what you enter; a yes on the Agency tab follows you in and stays when the nightly list moves on","k":"new","p":"agency/index.html"},
+{"t":"One tap per call result (Interested, No answer, Not now, Proposal sent, They said yes) sets the next date, with Undo","k":"new","p":"agency/index.html"},
+{"t":"Add a shop yourself, change its price, date and note; save a copy and bring it back on a new phone","k":"new","p":"agency/index.html"},
+{"t":"How long it takes: slide the number of new clients a month and see 12 months of income, monthly plans and setup fees apart, with the calls it needs","k":"new","p":"agency/index.html"},
+{"t":"Your own calls per client replace the estimate once you have 30 calls and one client","k":"new","p":"agency/index.html"},
+{"t":"Every agency page on one list in 4 groups; a page that is not finished says Not ready yet and is never a dead link","k":"new","p":"agency/sections.json"},
+{"t":"Your team: what each program did on its last run (60 websites tried, 41 did not open) and a ready job to paste to Claude","k":"new","p":"agency/index.html"},
+{"t":"10 of the 30 shops waiting for your yes already have a preview site built; the HQ now links each one","k":"found","p":"agency/hq_data.json"},
+{"t":"The page asked for a private file on every open and logged a 404: fixed, only the PC asks for it","k":"fix","p":"agency/agency.js"},
+{"t":"The 3D funnel showed Leads 0 next to a list of 20: removed","k":"fix","p":"agency/index.html"},
+{"t":"The practice city was counted in the pipeline numbers: it is now folded, marked practice, and adds no dollar","k":"fix","p":"agency/index.html"},
+{"t":"On a desktop the page was one narrow column with an empty left half: now two full columns under the street","k":"fix","p":"agency/index.html"},
+{"t":"All text on the HQ is 13 px or larger, every tap 44 px or larger, in light and dark","k":"fix","p":"agency/index.html"},
+{"t":"Prices on the HQ come from the price book only; a test fails if they ever differ","k":"test","p":"tests/test_w26_a_hq.py"}
+],
+"wire":["nightly, right after `python tools/agency_bot.py`: `python -m agency.hq_data` (keeps the preview-site links fitting the newest shops) and commit tools/web_public/agency/hq_data.json with agency_bot.json","tests/run_area.py: AREAS[\"agency\"].append(\"w26_a_hq\")","agency/pricebook.py check(): want(\"hq_data.json\", hq_data.main([\"--check\"]) == 0, \"run python -m agency.hq_data\")","captain: a page goes live by setting its \"live\" to true in tools/web_public/agency/sections.json"],
+"left":[]}
