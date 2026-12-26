@@ -199,7 +199,7 @@ function shiftWords(o, nowMs) {
 }
 function shiftSummary(sh) {
   const days = sh.kind === 'once' ? fmtDay(sh.date) : sh.days.length === 5 && [1, 2, 3, 4, 5].every((d) => sh.days.includes(d)) ? 'Mon to Fri' : [1, 2, 3, 4, 5, 6, 0].filter((d) => sh.days.includes(d)).map((d) => WD[d]).join(', ');
-  return { t: `${days} · ${fmtTime(sh.start)} to ${fmtTime(sh.end)}`, d: (sh.kind === 'once' ? 'One day' : 'Every week') + (sh.place ? ' · ' + sh.place : '') + (sh.planner ? ' · in the Planner' : '') };
+  return { t: `${days}\u00a0· ${`${fmtTime(sh.start)} to ${fmtTime(sh.end)}`.replace(/ /g, '\u00a0')}`, d: (sh.kind === 'once' ? 'One day' : 'Every week') + (sh.place ? ' · ' + sh.place : '') + (sh.planner ? ' · in the Planner' : '') };
 }
 /** the planner events for the shifts (the planner's own event shape, calendar 'work') */
 function plannerEvents(shifts) {

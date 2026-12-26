@@ -241,3 +241,10 @@ html[data-hs="personal"] #pTilesEdit { min-width: 44px; min-height: 44px; text-a
 .p-fb .p-sc.low { color: var(--hs-ink); }
 .p-fb .p-it { text-wrap: balance; }
 .p-fb .p-big { margin-bottom: 14px; }
+.p-seg, .p-days { --p-sep: transparent; }
+.p-seg span, .p-days span { border-radius: 22px; background: var(--hs-fill2); box-shadow: none; transition: background-color .18s, color .18s; }
+.p-seg input:checked + span, .p-days input:checked + span { background: var(--hs-acc); color: var(--hs-on-acc); }
+#pApp .p-mini { border-radius: 22px; background: var(--hs-fill2); box-shadow: none; }
+#pApp .p-tog { box-shadow: none; background: var(--hs-fill2); }
+#securityB .p-btn, .p-fb > .p-primary { margin: 12px 0; }
+#pApp .p-tog[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--p-good); }
