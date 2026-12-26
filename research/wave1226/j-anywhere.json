@@ -1,6 +1,6 @@
 {
  "lane": "j-anywhere",
- "done": false,
+ "done": true,
  "summary": "Tap any number on any page and JARVIS explains it in place: what it is, good or bad, how much luck is in it, what it was last time, and which file it comes from.",
  "items": [
   {
