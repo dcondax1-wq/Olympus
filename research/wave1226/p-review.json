@@ -1,1 +1,112 @@
-{"lane":"p-review","done":false,"summary":"Your evening closes in three taps and your week writes its own review.","items":[{"t":"Close the day: three short steps, every loose end gets one tap (done, tomorrow, later)","k":"new","p":"planner.html#x/review/tonight"}],"wire":["python tools/plx_manifest.py --apply (adds review.js to plx/manifest.json)"],"left":[]}
+{
+ "lane": "p-review",
+ "done": true,
+ "summary": "Your evening closes in three short steps, your week writes its own review, and your year shows as one square a day.",
+ "items": [
+  {
+   "t": "Close the day in three steps: what got done, one tap for each loose end (did it, tomorrow, later), the first thing tomorrow",
+   "k": "new",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "Loose ends come as one card at a time: tap, or swipe right for done and left for tomorrow",
+   "k": "new",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "Nothing in the plan changes until Close the day; one Undo then brings everything back, your choices too",
+   "k": "new",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "Tomorrow is checked against your free hours and against how much you finish on a normal day, and says so when it is too much",
+   "k": "new",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "A half-finished evening is still there after closing the app; before 4 AM it still closes the day before",
+   "k": "new",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "A small card at the end of Today from 5 PM to 3 AM; the morning page does not get longer",
+   "k": "new",
+   "p": "planner.html#daily"
+  },
+  {
+   "t": "The week as blocks: each planned thing once, done in time, done later, moved, still open; tap a day to read it",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "The weekly review writes itself from your own entries. Change the words, save, copy, or have it written again",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "Three outcomes for next week, with suggestions, become next week's priorities; lines you wrote yourself are never replaced",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "Wins are suggested from what you finished; one tap keeps one",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "Where the time went, by area: timed focus, calendar, and lengths you set, shown apart. Focus inside a work shift counts once",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "Best hours are named only when luck would show them less than 1 time in 20, next to what an even day would give; under 20 finished things it says too early",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "Things ticked in one go at night are left out of the best hours, they would have made 9 PM look like your best time",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "How long things really take against your guess (from 6 finished tasks on)",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "The weekdays your plan holds and the ones it does not, only when the gap is far beyond luck",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "Why things moved, counted over 4 weeks, and your evening notes in one place",
+   "k": "new",
+   "p": "planner.html#x/review/week"
+  },
+  {
+   "t": "The year in pixels: every day a square for tasks, focus, habits or how the day was; slide a finger to read a day",
+   "k": "new",
+   "p": "planner.html#x/review/year"
+  },
+  {
+   "t": "An evening closed without a mark first showed as an okay day; it is an empty frame now",
+   "k": "fix",
+   "p": "planner.html#x/review/tonight"
+  },
+  {
+   "t": "28 checks pass: the counting on a made-up week and the real planner on a phone screen",
+   "k": "test",
+   "p": "tests/test_w26_p-review.mjs"
+  }
+ ],
+ "wire": [
+  "run: python tools/bump_versions.py --apply && python tools/plx_manifest.py --apply (adds review.js to renaissance/plx/manifest.json; reviewcore.js, reviewweek.js, reviewyear.js are its helpers and are not listed)",
+  "sw.js, only if the parts are kept for offline use one by one: renaissance/plx/review.js, review.css, reviewcore.js, reviewweek.js, reviewyear.js",
+  "optional, renaissance/wcweek.js, in the Week page's own review panel: ui.wcBtn('Write it for me', () => { location.hash = '#x/review/week'; }, 'soft')"
+ ],
+ "left": [
+  "Never used on his iPhone yet: checked in Chromium at 402 and 1440 wide only",
+  "Opening a link straight to #x/review/week or /year needs the planner.js of the p-look lane (it hands the full address over); with the older one the page opens on its default tab",
+  "A finished task with a set length can overlap a work shift on the calendar: shown as separate colors, still added in the total"
+ ]
+}

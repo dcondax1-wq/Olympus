@@ -15,7 +15,7 @@
 .plx-review .rv-f textarea { resize: vertical; display: block; }
 .plx-review :is(input, textarea)::placeholder { color: var(--wc-text2); opacity: 1; }
 .plx-review :is(button, input, textarea, canvas):focus-visible { outline: 2px solid var(--wc-focus-ring); outline-offset: 2px; }
-.plx-review .rv-h:is(:focus, :focus-visible) { outline: none; }
+.plx-review .rv-h:is(:focus, :focus-visible) { outline: none !important; }
 
 /* the evening */
 .plx-review .rv-night { width: 100%; max-width: 640px; margin: 0 auto; }
@@ -29,7 +29,7 @@
 .plx-review .rv-marks button:active { transform: scale(.96); } .plx-review .rv-marks i { width: 26px; height: 26px; border-radius: 8px; }
 .plx-review .rv-marks [aria-pressed="true"] { border-color: var(--wc-blue-i); background: var(--wc-blue-l); box-shadow: inset 0 0 0 1px var(--wc-blue-i); }
 .plx-review i.l1, .plx-review i.l2 { background: var(--rv-l1); } .plx-review i.l1 { box-shadow: inset 0 0 0 6px var(--rv-l1); background: var(--wc-surface); } .plx-review i.l3 { background: var(--rv-l2); } .plx-review i.l4 { background: var(--rv-l3); } .plx-review i.l5 { background: var(--rv-l4); }
-.plx-review .rv-card { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform .16s ease-out; } .plx-review .rv-card.drag { transition: none; cursor: grabbing; } .plx-review .rv-body { overflow-x: clip; overflow-clip-margin: 6px; }
+.plx-review .rv-card { position: relative; touch-action: pan-y; user-select: none; -webkit-user-select: none; transition: transform .16s ease-out; } .plx-review .rv-card.drag { transition: none; cursor: grabbing; } .plx-review .rv-body { overflow-x: clip; margin-inline: calc(var(--wc-pad) * -1); padding-inline: var(--wc-pad); }
 .plx-review .rv-tag { position: absolute; right: 14px; top: 12px; padding: 0 10px; border-radius: 8px; background: var(--wc-blue); color: var(--wc-on-blue); font-size: 14px; line-height: 28px; font-weight: 650; } .plx-review .rv-tag:empty { display: none; }
 .plx-review .rv-count { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .plx-review .rv-ticks { display: flex; gap: 4px; flex: 1; justify-content: flex-end; min-width: 0; }
 .plx-review .rv-ticks i { flex: 0 1 14px; height: 6px; border-radius: 3px; background: var(--wc-track); } .plx-review .rv-ticks .on { background: var(--rv-l2); } .plx-review .rv-ticks .now { background: var(--wc-blue-i); }
@@ -82,3 +82,5 @@
 .plx-review .rv-cv { margin-top: 16px; min-width: 0; } .plx-review canvas { display: block; width: 100%; touch-action: pan-y; cursor: pointer; border-radius: 4px; }
 .plx-review .rv-info { margin-top: 12px; padding-top: 8px; border-top: 1px solid var(--wc-hair); min-height: 124px; } .plx-review .rv-info > :is(ul, p) { margin: 4px 0 8px; text-align: center; } .plx-review .rv-info li { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--wc-fs-meta); line-height: 23px; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .plx-review * { animation: none !important; transition: none !important; } }
+/* Today turns every button into a quiet pill: the one that starts the evening keeps the accent */
+html[data-pl] body.pl.wc #view .plx-review .rv-go.wc-btn { background: var(--wc-blue); color: var(--wc-on-blue); }

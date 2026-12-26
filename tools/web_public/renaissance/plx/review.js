@@ -18,7 +18,7 @@ function cardDraw(el, api) {
   const p = wcPanel({ icon: was ? 'checkcircle' : 'bed', title: was ? 'Day closed' : 'Close the day', side: was ? null : own.draft && own.draft.day === D.day ? 'half done' : 'about 2 minutes' });
   const first = was && (A.st.reviews.find((r) => r.kind === 'evening' && r.day === D.day) || { a: {} }).a.first;
   p.append(h('p', { class: 'rv-lead', text: was ? (first ? `First thing tomorrow: ${first}` : 'Nothing left to do tonight.') : `${doneN ? pl(doneN, 'task') + ' done' : 'Nothing ticked yet'}, ${L.all.length ? `${pl(L.all.length, 'loose end')} to settle` : 'no loose ends'}.` }),
-    h('div', { class: 'wc-btns rv-btns' }, was ? wcBtn('See the day', () => api.go('x/review/tonight'), 'soft') : wcBtn(own.draft && own.draft.day === D.day ? 'Go on' : 'Start', () => api.go('x/review/tonight')),
+    h('div', { class: 'wc-btns rv-btns' }, was ? wcBtn('See the day', () => api.go('x/review/tonight'), 'soft') : wcBtn(own.draft && own.draft.day === D.day ? 'Go on' : 'Start', () => api.go('x/review/tonight'), 'rv-go'),
       weekEnd ? wcBtn(wrote ? 'Your week' : 'Review the week', () => api.go('x/review/week'), 'soft') : wcBtn('Your week', () => api.go('x/review/week'), 'ghost')));
   clear(el).appendChild(p);
 }
