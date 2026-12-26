@@ -709,7 +709,7 @@ export function createActPack(opts) {
       default: { const op = await more.build(S, d); if (op) return op; throw new Stop('I cannot do that one.'); }
     }
   }
-  const more = createMore({ Stop, Ask, picked, find, missing, guard, when, at, evWhen, tkWhen, msWhen, shiftsFrom, wall, nowMs, usd, uid, LINK, tokens, fuzzyEq, clone, rand: o.rand });
+  const more = createMore({ Stop, Ask, picked, find, missing, guard, when, at, evWhen, tkWhen, msWhen, shiftsFrom, wall, nowMs, usd, uid, LINK, tokens, fuzzyEq, clone, rand: o.rand, billsNext: (S) => arr(S.per && S.per.bills).filter((b) => okBill(S.P, b)).map((b) => ({ b, day: nextBill(S.P, b, S.today) })).filter((x) => x.day >= S.today).sort((a, b) => a.day.localeCompare(b.day)) });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const STALE = () => new Stop('That changed since I asked, so I left it alone. Nothing was changed. Say it again and I will use what is there now.');
   /* the change itself, on a copy; a target that moved or vanished between the question and the "yes" stops everything */

@@ -204,6 +204,11 @@ export function readMore(seg, W, P, today) {
   if (is(/^(?:when(?:'?s| am i| is my| do i have| will i be)?(?: my| the)? (?:next )?free(?: time| hour| slot)?|(?:what(?:'?s| is)|show(?: me)?) my (?:next )?free (?:time|hour|slot)s?|how much (?:free )?time do i have(?: left)?)\s*(.*)$/i)) { const w = W(m[1] || 'today'); if (!w.rest && !w.t) return { v: 'gaps', read: true, day: w.day || today }; }
   if (is(new RegExp(`^(?:what (?:did|have) i (?:get|gotten|got|finish|finished|do|done|accomplish|accomplished|complete|completed)(?: done| accomplished)?|what(?:'?s| is| was) done)${SPANX}?$`, 'i'))) return { v: 'didread', read: true, sp: span(s, P, today), soft: true };
   if (is(/^(?:what(?:'?s| is)|anything|show(?: me)?(?: what'?s)?|what tasks are|which tasks are) (?:over ?due|late)$|^what am i behind on$/i)) return { v: 'late', read: true };
+  /* his Personal page (no passcode on it): a pinned note, the next bill, what comes out on a day */
+  if (is(/^what did i (?:pin|write|save|note|put)(?: down)? (?:about|on|for) (?:my |the )?(.{2,40})$/i)) return { v: 'pinq', read: true, q: unq(m[1]), soft: true };
+  if (is(/^what(?:'?s| is) my (\w+(?: \w+){1,3})$/i) && !NOTCASH.test(m[1]) && !FIRM.test(m[1])) return { v: 'pinq', read: true, q: unq(m[1]), soft: true, all: true };
+  if (/^(?:(?:what|which) bill (?:is|comes|do i have) next|what(?:'?s| is) (?:my|the) next bill|(?:my )?next bill|when is my next bill)(?: due)?$/i.test(s)) return { v: 'billq', read: true, day: '', soft: true };
+  if (is(/^what(?:'?s| is|s)? (?:coming|going) out(?: of my (?:bank )?account)? (?:on )?(.+)$/i) || is(/^(?:what|which|any) bills? (?:is|are|do i have) (?:due )?(?:on )?(.+)$/i)) { const w = W(m[1]); if (w.day && !w.rest) return { v: 'billq', read: true, day: w.day, soft: true }; }
   if (is(/^what (?:am i (?:supposed to (?:do|be doing)|doing)|do i have(?: (?:to do|going on|planned|on))?|do i (?:gotta|got to|need to|have to) do)(?: on| for)? (tomorrow|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|before (?:i (?:go to )?(?:sleep|bed)|bed))$/i)) { const w = /^before/i.test(m[1]) ? { day: today } : W(m[1]); if (w.day) return { v: 'dayq', read: true, day: w.day, soft: true }; }
   if (is(/^what(?:'?s| is| do i have)(?: (?:on|happening|going on|planned))? at (\d{1,2}(?::\d\d)?(?: ?[ap]m)?|noon)(?: (?:on )?(.+))?$/i)) { const w = W(`at ${m[1]} ${m[2] || 'today'}`); if (w.any && !w.rest) return { v: 'atq', read: true, w, soft: true }; }
   if (is(/^(?:did i|have i) (?:already )?(?:finish(?:ed)?|done?|complete[d]?|check(?:ed)? off) (?:my |the )?(.{2,60}?)(?: yet| already)?$/i) && !/\b(?:habits?|today|this week)\b/i.test(m[1])) return { v: 'didq', read: true, q: unq(m[1]), soft: true };
@@ -421,6 +426,15 @@ export function createMore(h) {
         if (r && r.hm) { const a = P.toMin(r.hm), b = r.end ? P.toMin(r.end) : a + 60, hit = busy.filter((x) => x.a < b && a < x.b); return R(hit.length ? `No: ${hit.slice(0, 3).map((x) => `${x.t} (${P.fmtTime(P.toHm(x.a))} to ${P.fmtTime(P.toHm(x.b % 1440))})`).join(', ')}.` : `Yes, you are free ${h.at(S, day, r.hm)}${r.end ? ` to ${P.fmtTime(r.end)}` : ''}. Nothing on your Planner then.`); }
         const win = { morning: [0, 720], afternoon: [720, 1020], evening: [1020, 1440], night: [1020, 1440] }[w.part] || [0, 1440], from = day === today ? Math.max(win[0], S.min) : win[0], l = busy.filter((x) => x.b > from && x.a < win[1]), ad = P.expand(S.st.events, day, day).filter((e) => !e.start).map((e) => e.title), nm = w.part && day === today ? (w.part === 'night' ? 'tonight' : 'this ' + w.part) : day0(S, day) + (w.part ? ' ' + w.part : '');
         return R(l.length || ad.length ? `${cap(nm)} you have ${andList(l.slice(0, 4).map((x) => `${x.t} at ${P.fmtTime(P.toHm(x.a))}`).concat(ad.map((x) => `${x} (all day)`)))}.${l.length ? ` ${gapText(S, day, busy)}` : ''}` : `${cap(nm)} is free. Nothing on your Planner.`);
+      }
+      case 'pinq': {
+        const q = tokens(d.q).filter((x) => x.length > 2), l = arr(S.per && S.per.notes).filter((n) => n && typeof n.text === 'string' && n.text && q.length && (d.all ? q.length > 1 : true) && q.every((a) => tokens(n.text).some((b) => fuzzyEq(a, b)))); if (!l.length) return null;
+        return R(l.slice(0, 3).map((n) => cut(n.text, 300)).join('\n'), { from: 'Your Personal page, this phone only', links: [LINK.personal] });
+      }
+      case 'billq': {
+        const l = h.billsNext(S), X = { from: 'Your Personal page, this phone only', links: [LINK.personal] }; if (!l.length) return null; const say1 = (x) => `${x.b.name}${+x.b.amount ? `, ${usd(+x.b.amount)}` : ''}`;
+        if (d.day) { const k = l.filter((x) => x.day === d.day); return k.length ? R(`${cap(day0(S, d.day))}: ${k.map(say1).join('; ')}.`, X) : null; }
+        const x = l[0], n = P.daysBetween(today, x.day); return R(`${say1(x)}, ${day0(S, x.day)}${n > 1 ? `, in ${n} days` : ''}.`, X);
       }
       case 'dayq': {                                                  // only his own things; none = the others answer
         const T1 = S.tasks.filter((x) => !x.done && (x.due === d.day || (d.day === today && (P.isToday(x, today) || P.isOverdue(x, today))))), E = P.expand(S.st.events, d.day, d.day).filter((e) => d.day !== today || !e.start || P.toMin(e.start) > S.min); if (!T1.length && !E.length) return null;

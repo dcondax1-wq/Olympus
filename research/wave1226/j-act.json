@@ -319,6 +319,11 @@
    "p": "tools/web_public/jarvis/act.js"
   },
   {
+   "t": "The next bill, what comes out on a day, and his pinned notes, from his own Personal page (never when it has a passcode)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
    "t": "Finish or move every open task at once",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"
