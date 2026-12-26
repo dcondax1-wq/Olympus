@@ -14,12 +14,12 @@ door: "Trading"
 | Apollo (`apollo`) | trading | Your weekly review and the one rule for | `fixture.json`, `../odeon/trades.json` | `tests.test_apollo_page` |
 | Ares (`ares`) | trading | The war room: GO, WAIT or HALT | `../data.json`, `jarvis.json`, `rules.json`, `../home.json` | `tests.test_ares_page` |
 | Argus (`argus`) | trading | The hundred eyes: what to fix | bundled fixture / its own files | `tests.test_argus_page` |
-| Board (`board`) | trading | What the bot, you and Claude know: accounts | `board.json`, `../business/accounts.json`, `fixture.json`, `../nq/fixture.json` | `tests.test_board` |
+| Board (`board`) | trading | What the bot, you and Claude know: accounts | `board.json`, `../business/accounts.json`, `fixture.json`, `../pc_off.json`, `../nq/fixture.json` | `tests.test_board` |
 | Chronos (`chronos`) (retired) | trading | Time and the session clock | `../odeon/trades.json`, `fixture.json` | `tests.test_chronos_page` |
 | Demeter (`demeter`) | trading | Account health: drawdown dials, payout rules | `fixture.json`, `../home.json`, `../ledger/rules.json`, `../plutus/roadmap.json` | `tests.test_demeter_page` |
 | Epilogue (`epilogue`) | life | Your week in 60 seconds: the Sunday review | `fixture.json`, `../home.json`, `../odeon/trades.json`, `../money/index.json` | `tests.test_epilogue_page` |
 | Fates (`fates`) | trading | Pass odds for each eval | `fixture.json` | `tests.test_fates` |
-| Mnemosyne (`journal`) | trading | A 10-second trade journal: what your habits cost | `edge.json`, `../trading/trades.json`, `../odeon/trades_lite.json`, `../odeon/trades.json`, `fixture.json`, ... | `tests.test_journal_page` |
+| Mnemosyne (`journal`) | trading | A 10-second trade journal: what your habits cost | `edge.json`, `../trading/trades.json`, `../odeon/trades_lite.json`, `../odeon/trades.json`, `../edge.json`, ... | `tests.test_journal_page` |
 | Kairos (`kairos`) (retired) | trading | The right moment: the bots' day on a | `fixture.json`, `../odeon/trades.json`, `../home.json` | `tests.test_kairos_page` |
 | Kratos (`kratos`) | trading | Discipline score 0-100 per day: plan, stop, size | `fixture.json`, `../odeon/trades.json` | `tests.test_kratos_page` |
 | Kronos (`kronos`) | money | The calendar of money: daily P&L, best weekday | `fixture.json`, `../odeon/trades_lite.json`, `../odeon/trades.json` | `tests.test_kronos_page` |
