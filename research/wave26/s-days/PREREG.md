@@ -57,3 +57,18 @@ Half size on those days is not a separate test: it is exactly half of each $ cha
 
 Count, printed before any result: **62 cells** (41 clock P, 4 clock A, 17 clock O) + 3 selectors + 186 member cells (secondary) = 251 tries.
 Facts need 120 earlier sessions for the thirds, so third-type cells start skipping in spring 2022.
+
+---
+## Addendum A (written after tests 1-6 were seen, before any of the below was run)
+Seen: 0 of 62 cells beat live in all three periods, the selector lost. All of this is therefore second-look work: it can produce a paper note,
+never a YES card.
+- **A1. Pairs.** A day type may need two facts together. Every pair of the 62 cells (sit out when BOTH are true) with >= 30 skipped trades
+  overall and >= 3 in each 2026 half. Same z, same slide test (500 slides) over the full pair list; count printed.
+- **A2. The mirror: bigger on good days.** The best cell for ATLAS (lowest z): is it better than the best cell under slides (2,000)? And a monthly
+  no-hindsight selector that trades 1.5x on days in cells whose past trades number >= 30 with t >= 2 (one setting), against 1.5x on slid facts.
+- **A3. Drawdown only.** For each cell: 5-year max drawdown after skipping vs the drawdown when the facts are slid (1,000). Best-of-list
+  luck test: share of slides whose best drawdown cut is as large as the real best. Only cells that lose under $1,000 in each 2026 half count
+  as useful.
+- **A4. The trap.** Pick the best cells on one period, score on the others: what "it looked good" was worth. Rank correlation of the 62 cell gains
+  per trade between 2021-23, 2024-25, 2026 Jan-Jun, 2026 Jul-Dec.
+- **A5. No peeking.** Rebuild the facts for 40 random sessions from data cut at the clock time: every cell must be the same.
