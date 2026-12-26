@@ -156,6 +156,16 @@ def variants(rows, V):
             if not x or not y or abs(sum(y) - sum(x)) / 2 < .05 - 1e-9: continue
             up = sum(y) > sum(x); f.append(bet(r, "yes" if up else "no", b)); g.append(bet(r, "no" if up else "yes", b))
         out[f"D follow {a}-{b}h"], out[f"D fade {a}-{b}h"] = f, g
+    for a, b in ((168, 72), (72, 24)):
+        B = []
+        for r in rows:
+            fam = FAM.get(r["s"])
+            if not fam or not r["ladder"] or not quote(r, b): continue
+            n = [known(V[fam], month_key(r), (r["ct"] // 3600 - h) * 3600) for h in (a, b)]
+            if not all(n): continue
+            miss, sd = V["_err"][fam][72][:2]; p, q = [1 - cdf((r["fs"] + .05 - x[1] - miss) / sd) for x in n]
+            if abs(q - p) >= .10: B.append(bet(r, "yes" if q > p else "no", b, {"now": n[1], "was": n[0]}))
+        out[f"N nowcast news {a}-{b}h"] = B
     ev = collections.defaultdict(list)
     for r in rows: ev[(r["s"], r["e"])].append(r)
     mid50 = lambda R, h: min((r for r in R if quote(r, h)), key=lambda r: (abs(sum(quote(r, h)) / 2 - .5), r["t"]), default=None)
@@ -240,7 +250,7 @@ def main():
     res = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "markets": len(rows), "releases": len({r["e"] for r in rows}), "first": min(r["day"] for r in rows), "last": max(r["day"] for r in rows), "value_and_result_disagree": bad,
            "variants": len(Vs), "luck_bar_t": lb, "passed": [k for k, x in tab.items() if x["pass"]], "pooled": pooled(Vs, rows, V), "nowcast_miss": {f: {h: [round(v, 4) for v in e] for h, e in V["_err"][f].items()} for f in FAM.values()}, "accuracy": info, "table": tab, "ladder_width_12h": sh, "average_move_cents": mv}
     json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1)
-    keep = [(k, b) for k, B in Vs.items() if k.startswith("M ") for b in B]
+    keep = [(k, b) for k, B in Vs.items() if k[0] in "MN" for b in B]
     json.dump({"note": "every nowcast bet of the test, buy at the ask, hold to the end; day = New York release day", "bets": [{"rule": k, "ticker": b["t"], "side": b["side"], "time_utc": dt.datetime.fromtimestamp(b["ts"], dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "price": b["p"], "fee": b["fee"], "result": "won" if b["won"] else "lost", "day": b["day"], "nowcast": b["now"]} for k, b in sorted(keep, key=lambda x: -x[1]["ts"])[:1500]]}, open(os.path.join(HERE, "bets.json"), "w"), separators=(",", ":"))
     print({k: res[k] for k in ("markets", "releases", "first", "last", "variants", "luck_bar_t", "passed", "nowcast_miss")}, "disagree", len(bad), bad[:8])
     for k, x in tab.items(): print(f"{k:26}", *(f"{p}: {x[p].get('per$', 0):+.3f} n{x[p]['n']}" for p in ("all", "pick", "check", "new")), f"t {x['all'].get('t')} [{x['check_new'].get('lo')},{x['check_new'].get('hi')}]")

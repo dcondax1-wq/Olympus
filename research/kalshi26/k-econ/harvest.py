@@ -10,7 +10,7 @@ sys.path.insert(0, os.environ.get("KSHARE", "/home/user/kshare"))
 import kx
 HERE = os.path.dirname(os.path.abspath(__file__)); DATA = os.path.join(HERE, "data")
 OFFS = [1, 2, 3, 6, 12, 24, 48, 72, 120, 168, 240, 336]
-NEW = ["KXCPI", "KXCPICORE", "KXCPIYOY", "KXCPICOREYOY", "KXPAYROLLS", "KXU3", "KXJOBLESSCLAIMS", "KXFEDDECISION", "KXFED", "KXGDP", "KXPCECORE", "KXPCEHEAD", "KXADP", "KXUSPPI", "KXUSRETAIL", "KXISMPMI", "KXISMSERVICES", "KXJOLTSOPEN"]
+NEW = ["KXCPI", "KXCPICORE", "KXCPIYOY", "KXCPICOREYOY", "KXPAYROLLS", "KXU3", "KXPCECORE", "KXFEDDECISION", "KXJOBLESSCLAIMS"]
 
 
 def ts(s): return calendar.timegm(time.strptime(s[:19], "%Y-%m-%dT%H:%M:%S"))
@@ -85,12 +85,12 @@ def near(ms, series, n):
 
 
 def hist():
-    s = sys.argv[2]; rows = []; ms = near(listing(s, "historical/markets"), s, {"KXGDP": 5}.get(s, 3)); print(s, "to fetch", len(ms), flush=True)
+    s = sys.argv[2]; rows = []; ms = near(listing(s, "historical/markets"), s, {"KXGDP": 3}.get(s, 2)); part = sys.argv[3] if len(sys.argv) > 3 else ""; ms = ms[int(part)::2] if part else ms; print(s, "to fetch", len(ms), flush=True)
     for i, m in enumerate(ms):
         ct = ts(m["close_time"])
         r = kx.get(f"historical/markets/{m['ticker']}/candlesticks", start_ts=ct - 345 * 3600, end_ts=ct, period_interval=60) or {}
         rows.append(row(m, s, r.get("candlesticks")))
-        if i % 5 == 4 or m is ms[-1]: save(f"hist_{s}.jsonl.gz", rows)
+        if i % 5 == 4 or m is ms[-1]: save(f"hist_{s}{part}.jsonl.gz", rows)
 
 
 if __name__ == "__main__":

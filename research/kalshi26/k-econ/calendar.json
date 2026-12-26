@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T22:24Z",
+ "at": "2026-12-26T22:37Z",
  "days": 35,
  "note": "Prices are the market's view, not advice. On past releases the price was closer than the nowcast: where they differ, trust the price.",
  "releases": [
@@ -116,11 +116,278 @@
    ],
    "middle": 183375.0,
    "says": "44% that it is at least 185,000",
-   "most_likely": {
-    "value": "185,000 to 190,000",
-    "chance": 0.28
-   },
+   "eight_in_ten_between": [
+    "170,312",
+    "192,292"
+   ],
    "usual_move_cents_last_day": 4.2
+  },
+  {
+   "event": "KXISMPMI-26DEC",
+   "series": "KXISMPMI",
+   "name": "Factory survey (ISM)",
+   "about": "In Dec 2026",
+   "source": "ISM",
+   "closes_utc": "2027-01-05T14:59:00Z",
+   "release_ny": "2027-01-05 10:00",
+   "volume": 17181,
+   "unit": "",
+   "ladder": [
+    {
+     "ticker": "KXISMPMI-26DEC-52",
+     "strike": 52.0,
+     "bid": 0.98,
+     "ask": 0.99,
+     "bid_size": 7156.0,
+     "ask_size": 100.0,
+     "volume": 7614.0
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-53",
+     "strike": 53.0,
+     "bid": 0.9,
+     "ask": 0.93,
+     "bid_size": 109.0,
+     "ask_size": 39.0,
+     "volume": 302.13
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-54",
+     "strike": 54.0,
+     "bid": 0.72,
+     "ask": 0.79,
+     "bid_size": 104.0,
+     "ask_size": 19.0,
+     "volume": 493.21
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-55",
+     "strike": 55.0,
+     "bid": 0.46,
+     "ask": 0.51,
+     "bid_size": 3.0,
+     "ask_size": 93.0,
+     "volume": 693.06
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-56",
+     "strike": 56.0,
+     "bid": 0.19,
+     "ask": 0.28,
+     "bid_size": 100.0,
+     "ask_size": 19.0,
+     "volume": 32.0
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-57",
+     "strike": 57.0,
+     "bid": 0.03,
+     "ask": 0.12,
+     "bid_size": 100.0,
+     "ask_size": 5.0,
+     "volume": 32.0
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-58",
+     "strike": 58.0,
+     "bid": 0.01,
+     "ask": 0.1,
+     "bid_size": 200.0,
+     "ask_size": 5.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXISMPMI-26DEC-59",
+     "strike": 59.0,
+     "bid": 0.01,
+     "ask": 0.02,
+     "bid_size": 195.0,
+     "ask_size": 6010.0,
+     "volume": 8015.0
+    }
+   ],
+   "middle": 54.944,
+   "says": "48% that it is at least 55.0",
+   "eight_in_ten_between": [
+    "53.1",
+    "56.8"
+   ],
+   "usual_move_cents_last_day": null
+  },
+  {
+   "event": "KXJOLTSOPEN-27JAN05",
+   "series": "KXJOLTSOPEN",
+   "name": "Job openings",
+   "about": "November 2026",
+   "source": "Bureau of Labor Statistics",
+   "closes_utc": "2027-01-05T14:59:00Z",
+   "release_ny": "2027-01-05 10:00",
+   "volume": 2784,
+   "unit": " million",
+   "ladder": [
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.50",
+     "strike": 7.5,
+     "bid": 0.61,
+     "ask": 0.7,
+     "bid_size": 100.0,
+     "ask_size": 10.0,
+     "volume": 484.0
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.55",
+     "strike": 7.55,
+     "bid": 0.55,
+     "ask": 0.64,
+     "bid_size": 100.0,
+     "ask_size": 111.0,
+     "volume": 100.0
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.60",
+     "strike": 7.6,
+     "bid": 0.5,
+     "ask": 0.58,
+     "bid_size": 0.01,
+     "ask_size": 0.01,
+     "volume": 1093.12
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.65",
+     "strike": 7.65,
+     "bid": 0.43,
+     "ask": 0.51,
+     "bid_size": 100.0,
+     "ask_size": 118.0,
+     "volume": 211.54
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.70",
+     "strike": 7.7,
+     "bid": 0.36,
+     "ask": 0.42,
+     "bid_size": 0.01,
+     "ask_size": 0.01,
+     "volume": 501.93
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.75",
+     "strike": 7.75,
+     "bid": 0.32,
+     "ask": 0.42,
+     "bid_size": 100.0,
+     "ask_size": 100.0,
+     "volume": 39.64
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.80",
+     "strike": 7.8,
+     "bid": 0.28,
+     "ask": 0.36,
+     "bid_size": 103.0,
+     "ask_size": 100.0,
+     "volume": 150.0
+    },
+    {
+     "ticker": "KXJOLTSOPEN-27JAN05-T7.85",
+     "strike": 7.85,
+     "bid": 0.23,
+     "ask": 0.31,
+     "bid_size": 116.0,
+     "ask_size": 100.0,
+     "volume": 203.93
+    }
+   ],
+   "middle": 7.629,
+   "says": "47% that it is above 7.65 million",
+   "eight_in_ten_between": [
+    null,
+    null
+   ],
+   "usual_move_cents_last_day": null
+  },
+  {
+   "event": "KXADP-26DEC",
+   "series": "KXADP",
+   "name": "Private jobs (ADP)",
+   "about": "In Dec 2026",
+   "source": "ADP",
+   "closes_utc": "2027-01-06T13:14:00Z",
+   "release_ny": "2027-01-06 08:15",
+   "volume": 10158,
+   "unit": "",
+   "ladder": [
+    {
+     "ticker": "KXADP-26DEC-T-25000",
+     "strike": -25000.0,
+     "bid": 0.9,
+     "ask": 0.98,
+     "bid_size": 0.01,
+     "ask_size": 200.0,
+     "volume": 9416.0
+    },
+    {
+     "ticker": "KXADP-26DEC-T0",
+     "strike": 0.0,
+     "bid": 0.77,
+     "ask": 0.87,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXADP-26DEC-T25000",
+     "strike": 25000.0,
+     "bid": 0.46,
+     "ask": 0.52,
+     "bid_size": 0.01,
+     "ask_size": 3.0,
+     "volume": 300.08
+    },
+    {
+     "ticker": "KXADP-26DEC-T50000",
+     "strike": 50000.0,
+     "bid": 0.16,
+     "ask": 0.24,
+     "bid_size": 200.0,
+     "ask_size": 218.0,
+     "volume": 342.0
+    },
+    {
+     "ticker": "KXADP-26DEC-T75000",
+     "strike": 75000.0,
+     "bid": 0.04,
+     "ask": 0.14,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 100.0
+    },
+    {
+     "ticker": "KXADP-26DEC-T100000",
+     "strike": 100000.0,
+     "bid": 0.01,
+     "ask": 0.11,
+     "bid_size": 300.0,
+     "ask_size": 200.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXADP-26DEC-T125000",
+     "strike": 125000.0,
+     "bid": 0.01,
+     "ask": 0.11,
+     "bid_size": 300.0,
+     "ask_size": 200.0,
+     "volume": 0.0
+    }
+   ],
+   "middle": 24242.424,
+   "says": "49% that it is above 25,000",
+   "eight_in_ten_between": [
+    "-16,667",
+    "72,727"
+   ],
+   "usual_move_cents_last_day": null
   },
   {
    "event": "KXPAYROLLS-26DEC",
@@ -253,10 +520,10 @@
    ],
    "middle": 75781.25,
    "says": "50% that it is above 75,000",
-   "most_likely": {
-    "value": "0 to 25,000",
-    "chance": 0.18
-   },
+   "eight_in_ten_between": [
+    "-25,000",
+    "186,111"
+   ],
    "usual_move_cents_last_day": 3.5
   },
   {
@@ -417,6 +684,10 @@
    ],
    "middle": 3.982,
    "says": "44% that it is above 4.0%",
+   "eight_in_ten_between": [
+    "3.8%",
+    "4.1%"
+   ],
    "most_likely": {
     "value": "4.1%",
     "chance": 0.38
@@ -554,6 +825,10 @@
    ],
    "middle": -0.114,
    "says": "44% that it is above -0.1%",
+   "eight_in_ten_between": [
+    "-0.2%",
+    "0.0%"
+   ],
    "most_likely": {
     "value": "-0.1%",
     "chance": 0.45
@@ -685,6 +960,10 @@
    ],
    "middle": 0.131,
    "says": "62% that it is above 0.1%",
+   "eight_in_ten_between": [
+    "0.0%",
+    "0.3%"
+   ],
    "most_likely": {
     "value": "0.2%",
     "chance": 0.4
@@ -852,6 +1131,10 @@
    ],
    "middle": 2.817,
    "says": "57% that it is above 2.8%",
+   "eight_in_ten_between": [
+    "2.7%",
+    "2.9%"
+   ],
    "most_likely": {
     "value": "2.9%",
     "chance": 0.43
@@ -1073,6 +1356,10 @@
    ],
    "middle": 3.268,
    "says": "36% that it is above 3.3%",
+   "eight_in_ten_between": [
+    "3.1%",
+    "3.4%"
+   ],
    "most_likely": {
     "value": "3.3%",
     "chance": 0.46
@@ -1090,6 +1377,519 @@
     }
    },
    "usual_move_cents_last_day": 3.6
+  },
+  {
+   "event": "KXUSPPI-27JAN14",
+   "series": "KXUSPPI",
+   "name": "Producer prices, month on month",
+   "about": "December 2026",
+   "source": "Bureau of Labor Statistics",
+   "closes_utc": "2027-01-14T13:29:00Z",
+   "release_ny": "2027-01-14 08:30",
+   "volume": 1243,
+   "unit": "%",
+   "ladder": [
+    {
+     "ticker": "KXUSPPI-27JAN14-T-0.4",
+     "strike": -0.4,
+     "bid": 0.77,
+     "ask": 0.86,
+     "bid_size": 200.0,
+     "ask_size": 10.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T-0.3",
+     "strike": -0.3,
+     "bid": 0.71,
+     "ask": 0.8,
+     "bid_size": 200.0,
+     "ask_size": 10.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T-0.2",
+     "strike": -0.2,
+     "bid": 0.63,
+     "ask": 0.72,
+     "bid_size": 200.0,
+     "ask_size": 10.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T-0.1",
+     "strike": -0.1,
+     "bid": 0.48,
+     "ask": 0.54,
+     "bid_size": 0.01,
+     "ask_size": 0.01,
+     "volume": 200.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.0",
+     "strike": 0.0,
+     "bid": 0.4,
+     "ask": 0.48,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 200.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.1",
+     "strike": 0.1,
+     "bid": 0.31,
+     "ask": 0.39,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 214.7
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.2",
+     "strike": 0.2,
+     "bid": 0.23,
+     "ask": 0.31,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 200.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.3",
+     "strike": 0.3,
+     "bid": 0.16,
+     "ask": 0.22,
+     "bid_size": 0.01,
+     "ask_size": 0.01,
+     "volume": 200.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.4",
+     "strike": 0.4,
+     "bid": 0.14,
+     "ask": 0.24,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.5",
+     "strike": 0.5,
+     "bid": 0.07,
+     "ask": 0.15,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 200.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.6",
+     "strike": 0.6,
+     "bid": 0.06,
+     "ask": 0.16,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 28.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.7",
+     "strike": 0.7,
+     "bid": 0.03,
+     "ask": 0.13,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.8",
+     "strike": 0.8,
+     "bid": 0.02,
+     "ask": 0.12,
+     "bid_size": 200.0,
+     "ask_size": 200.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSPPI-27JAN14-T0.9",
+     "strike": 0.9,
+     "bid": 0.01,
+     "ask": 0.11,
+     "bid_size": 200.01,
+     "ask_size": 200.0,
+     "volume": 0.0
+    }
+   ],
+   "middle": -0.086,
+   "says": "51% that it is above -0.1%",
+   "eight_in_ten_between": [
+    null,
+    "0.6%"
+   ],
+   "most_likely": {
+    "value": "-0.1%",
+    "chance": 0.165
+   },
+   "usual_move_cents_last_day": null
+  },
+  {
+   "event": "KXUSRETAIL-27JAN15",
+   "series": "KXUSRETAIL",
+   "name": "Retail sales",
+   "about": "December 2026",
+   "source": "Census Bureau",
+   "closes_utc": "2027-01-15T13:29:00Z",
+   "release_ny": "2027-01-15 08:30",
+   "volume": 1930,
+   "unit": "%",
+   "ladder": [
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T-0.4",
+     "strike": -0.4,
+     "bid": 0.68,
+     "ask": 0.77,
+     "bid_size": 100.0,
+     "ask_size": 1.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T-0.2",
+     "strike": -0.2,
+     "bid": 0.6,
+     "ask": 0.68,
+     "bid_size": 108.0,
+     "ask_size": 1.0,
+     "volume": 81.16
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T0.0",
+     "strike": 0.0,
+     "bid": 0.48,
+     "ask": 0.55,
+     "bid_size": 0.01,
+     "ask_size": 1.0,
+     "volume": 72.81
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T0.2",
+     "strike": 0.2,
+     "bid": 0.32,
+     "ask": 0.36,
+     "bid_size": 100.0,
+     "ask_size": 0.01,
+     "volume": 220.48
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T0.4",
+     "strike": 0.4,
+     "bid": 0.24,
+     "ask": 0.34,
+     "bid_size": 100.0,
+     "ask_size": 100.0,
+     "volume": 1.01
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T0.6",
+     "strike": 0.6,
+     "bid": 0.17,
+     "ask": 0.26,
+     "bid_size": 106.0,
+     "ask_size": 100.0,
+     "volume": 0.0
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T0.8",
+     "strike": 0.8,
+     "bid": 0.13,
+     "ask": 0.23,
+     "bid_size": 100.0,
+     "ask_size": 100.0,
+     "volume": 26.1
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T1.0",
+     "strike": 1.0,
+     "bid": 0.11,
+     "ask": 0.19,
+     "bid_size": 124.0,
+     "ask_size": 100.0,
+     "volume": 6.03
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T1.2",
+     "strike": 1.2,
+     "bid": 0.11,
+     "ask": 0.17,
+     "bid_size": 120.0,
+     "ask_size": 5.77,
+     "volume": 282.0
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T1.4",
+     "strike": 1.4,
+     "bid": 0.08,
+     "ask": 0.1,
+     "bid_size": 39.0,
+     "ask_size": 10.0,
+     "volume": 1240.43
+    },
+    {
+     "ticker": "KXUSRETAIL-27JAN15-T1.6",
+     "strike": 1.6,
+     "bid": 0.03,
+     "ask": 0.11,
+     "bid_size": 104.0,
+     "ask_size": 10.11,
+     "volume": 0.0
+    }
+   ],
+   "middle": 0.017,
+   "says": "52% that it is above 0.0%",
+   "eight_in_ten_between": [
+    null,
+    "1.4%"
+   ],
+   "usual_move_cents_last_day": null
+  },
+  {
+   "event": "KXFEDDECISION-27JAN",
+   "series": "KXFEDDECISION",
+   "name": "Fed decision",
+   "about": "On Jan 27, 2027",
+   "source": "Federal Reserve",
+   "closes_utc": "2027-01-27T18:59:00Z",
+   "release_ny": "2027-01-27 14:00",
+   "volume": 5849992,
+   "unit": "",
+   "choices": [
+    {
+     "ticker": "KXFEDDECISION-27JAN-H25",
+     "label": "Hike 25bps",
+     "bid": 0.88,
+     "ask": 0.89,
+     "ask_size": 162698.94
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-H0",
+     "label": "Fed maintains rate",
+     "bid": 0.1,
+     "ask": 0.11,
+     "ask_size": 97690.13
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-H26",
+     "label": "Hike >25bps",
+     "bid": 0.01,
+     "ask": 0.02,
+     "ask_size": 812444.99
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-C26",
+     "label": "Cut >25bps",
+     "bid": 0,
+     "ask": 0.01,
+     "ask_size": 779056.22
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-C25",
+     "label": "Cut 25bps",
+     "bid": 0,
+     "ask": 0.01,
+     "ask_size": 146556.65
+    }
+   ],
+   "says": "88% Hike 25bps",
+   "usual_move_cents_last_day": null
+  },
+  {
+   "event": "KXGDP-27JAN28",
+   "series": "KXGDP",
+   "name": "Growth, first look (GDP)",
+   "about": "In Q4 2026",
+   "source": "Bureau of Economic Analysis",
+   "closes_utc": "2027-01-28T13:29:00Z",
+   "release_ny": "2027-01-28 08:30",
+   "volume": 128244,
+   "unit": "%",
+   "ladder": [
+    {
+     "ticker": "KXGDP-27JAN28-T0.0",
+     "strike": 0.0,
+     "bid": 0.95,
+     "ask": 0.96,
+     "bid_size": 3.0,
+     "ask_size": 452.0,
+     "volume": 2737.52
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T0.5",
+     "strike": 0.5,
+     "bid": 0.8,
+     "ask": 0.84,
+     "bid_size": 999.43,
+     "ask_size": 331.0,
+     "volume": 2961.61
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T1.0",
+     "strike": 1.0,
+     "bid": 0.67,
+     "ask": 0.69,
+     "bid_size": 74.0,
+     "ask_size": 49.0,
+     "volume": 7208.14
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T1.5",
+     "strike": 1.5,
+     "bid": 0.46,
+     "ask": 0.47,
+     "bid_size": 30.0,
+     "ask_size": 89.18,
+     "volume": 14489.86
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T2.0",
+     "strike": 2.0,
+     "bid": 0.37,
+     "ask": 0.38,
+     "bid_size": 12.0,
+     "ask_size": 25.0,
+     "volume": 9656.0
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T2.5",
+     "strike": 2.5,
+     "bid": 0.2,
+     "ask": 0.21,
+     "bid_size": 47.85,
+     "ask_size": 46.0,
+     "volume": 7776.51
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T3.0",
+     "strike": 3.0,
+     "bid": 0.06,
+     "ask": 0.1,
+     "bid_size": 53.0,
+     "ask_size": 176.0,
+     "volume": 3794.95
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T3.5",
+     "strike": 3.5,
+     "bid": 0.01,
+     "ask": 0.03,
+     "bid_size": 200.0,
+     "ask_size": 105.0,
+     "volume": 60600.04
+    },
+    {
+     "ticker": "KXGDP-27JAN28-T4.0",
+     "strike": 4.0,
+     "bid": 0.01,
+     "ask": 0.02,
+     "bid_size": 148.0,
+     "ask_size": 2000.0,
+     "volume": 19019.35
+    }
+   ],
+   "middle": 1.419,
+   "says": "46% that it is above 1.5%",
+   "eight_in_ten_between": [
+    "0.2%",
+    "2.9%"
+   ],
+   "nowcast": {
+    "value": 0.78,
+    "published": "2026-12-23",
+    "source": "Atlanta Fed GDPNow",
+    "typical_miss": 0.75,
+    "odds_same_strike": 0.153,
+    "who_was_closer": {
+     "price": 0.1355,
+     "nowcast": 0.1478,
+     "releases": 6
+    }
+   },
+   "usual_move_cents_last_day": null
+  },
+  {
+   "event": "KXPCECORE-26DEC",
+   "series": "KXPCECORE",
+   "name": "Core PCE prices, month on month",
+   "about": "In Dec 2026",
+   "source": "Bureau of Economic Analysis",
+   "closes_utc": "2027-01-28T13:25:00Z",
+   "release_ny": "2027-01-28 08:30",
+   "volume": 29806,
+   "unit": "%",
+   "ladder": [
+    {
+     "ticker": "KXPCECORE-26DEC-T0.0",
+     "strike": 0.0,
+     "bid": 0.96,
+     "ask": 0.97,
+     "bid_size": 1435.02,
+     "ask_size": 12493.01,
+     "volume": 372.0
+    },
+    {
+     "ticker": "KXPCECORE-26DEC-T0.1",
+     "strike": 0.1,
+     "bid": 0.81,
+     "ask": 0.82,
+     "bid_size": 1477.02,
+     "ask_size": 7155.01,
+     "volume": 79.0
+    },
+    {
+     "ticker": "KXPCECORE-26DEC-T0.2",
+     "strike": 0.2,
+     "bid": 0.41,
+     "ask": 0.42,
+     "bid_size": 1296.01,
+     "ask_size": 654.44,
+     "volume": 586.57
+    },
+    {
+     "ticker": "KXPCECORE-26DEC-T0.3",
+     "strike": 0.3,
+     "bid": 0.1,
+     "ask": 0.11,
+     "bid_size": 8330.01,
+     "ask_size": 2166.01,
+     "volume": 137.0
+    },
+    {
+     "ticker": "KXPCECORE-26DEC-T0.4",
+     "strike": 0.4,
+     "bid": 0.01,
+     "ask": 0.02,
+     "bid_size": 2512.01,
+     "ask_size": 16879.01,
+     "volume": 28631.77
+    }
+   ],
+   "middle": 0.179,
+   "says": "42% that it is above 0.2%",
+   "eight_in_ten_between": [
+    "0.0%",
+    "0.3%"
+   ],
+   "most_likely": {
+    "value": "0.2%",
+    "chance": 0.4
+   },
+   "nowcast": {
+    "value": 0.28,
+    "published": "2026-12-24",
+    "source": "Cleveland Fed",
+    "typical_miss": 0.06,
+    "odds_same_strike": 0.65,
+    "who_was_closer": {
+     "price": 0.1787,
+     "nowcast": 0.1597,
+     "releases": 5
+    }
+   },
+   "usual_move_cents_last_day": null
   }
  ]
 }

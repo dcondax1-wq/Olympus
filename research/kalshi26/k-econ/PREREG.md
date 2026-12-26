@@ -27,5 +27,8 @@ Known before: K3 (CPI nowcast, +5% with a range from -18% to +29%, nowcast forec
 How far prices moved into past releases; how wide the ladder was against what happened; Brier score of price, nowcast and mix.
 
 ## Changed before any GDP or PCE price was read (17:23)
-Kalshi answers about three requests a minute per lane tonight, one old market a request. So for GDP the 5 strikes, for core PCE the 3 strikes nearest to the nowcast known 12 h before the close are fetched (never chosen by the result), only markets that ever traded.
+Kalshi answers about three requests a minute per lane tonight, one old market a request. So for GDP the 3 strikes, for core PCE the 2 strikes (5 and 3 for the newest, fetched before the queue slowed further) nearest to the nowcast known 12 h before the close are fetched (never chosen by the result), only markets that ever traded.
 The four 2026 GDP releases use `kalshi_edge_C` (evening prices, no 72 h) until the end of the queue. Core CPI y/y only if time is left.
+
+## Added after the first table, before its own first run (17:30): 2 more variants, 40 in all
+- **N (2)** nowcast NEWS instead of its level: the nowcast's own odds on a strike moved 10c or more between 168 h and 72 h, or between 72 h and 24 h before the close: buy the side it moved to, at the ask at 72 h / 24 h. If the crowd is slow to read a new nowcast this must show, even when the nowcast's level is biased. All six ladders together. Same pass rule, luck bar over all 40.
