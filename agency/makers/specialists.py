@@ -104,6 +104,8 @@ def wear(d: str, color: str) -> None:
         with open(f, encoding="utf-8") as fh:
             t = fh.read()
         t = t.replace("--on:" + v["on"], "--on:" + on)
+        if f.endswith(".html") and new["bg"] == p["fill"]:                       # below the header the button stands on white: the client's own color there
+            t = t.replace("</style>", "main .b,section .b,form .b,.bar .b{background:var(--bg);color:var(--ink)}header .b{background:var(--hot);color:var(--on)}</style>", 1)
         label = re.search(r'<g><rect [^>]*fill="#0A0E14"/><text .*?</g>', t) if f.endswith(".svg") else None      # the word SAMPLE keeps its own black and white
         if f.endswith(".svg"):
             if label:
@@ -121,7 +123,7 @@ def _ads(job, out) -> str:
         slug = lambda x: re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", x.lower()))
         with open(path, "w", encoding="utf-8") as f:
             json.dump({"sample": job.sample, "business": job.name, "town": job.town, "state": job.state, "trade": job.trade_text, "phone": job.phone, "email": job.email, "site": job.domain,
-                       "own": [{"n": n[:34], "does": l} for n, l in job.services[:6]], "services": ["own-" + slug(n[:34]) for n, _ in job.services[:6]]}, f, ensure_ascii=False)
+                       "own": [{"n": n[:34], "does": l or f"At {job.name[:40]} in {job.town}"} for n, l in job.services[:6]], "services": ["own-" + slug(n[:34]) for n, _ in job.services[:6]]}, f, ensure_ascii=False)
         d = os.path.join(tmp, "ads")
         node("ads/build.mjs", path, d, wait=30)
         wear(d, job.color)
