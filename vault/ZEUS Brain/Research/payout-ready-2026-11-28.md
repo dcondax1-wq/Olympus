@@ -20,7 +20,7 @@ aliases:
 
 ## Summary
 
-WATCH (no new lever). ATLAS 25K funded needs $1,350 profit for its first payout and has $401, so $949 to go: about Dec 28 at $50 a session, the full $1,000 ask about Jan 19. Zlarior 50K still needs +$3,523 to pass its eval. For you: no December payout rush; consistency is not what blocks ATLAS, the buffer is, and the only lever left is trading days (about 3 a week, no idle week).
+WATCH (no new lever). ATLAS 25K funded needs $1,350 profit for its first payout and had $401 on Nov 28, so $949 to go then: about Dec 28 at $50 a session, the full $1,000 ask about Jan 19. Zlarior 50K still needs +$3,523 to pass its eval. For you: no December payout rush; consistency is not what blocks ATLAS, the buffer is, and the only lever left is trading days (about 3 a week, no idle week).
 
 ## Links
 

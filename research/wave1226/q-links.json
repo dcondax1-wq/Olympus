@@ -104,6 +104,11 @@
    "p": "business/taxes.html, tools/button_robot.py --outside"
   },
   {
+   "t": "Deep Field's Ask button did nothing with an empty box; a tap now puts the cursor in it",
+   "k": "fix",
+   "p": "deepfield/app.js, pages/analyst.js"
+  },
+  {
    "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",
    "k": "test",
    "p": "whole site"

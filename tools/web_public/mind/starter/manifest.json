@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-starter-manifest",
- "sha": "62482827ae92",
+ "sha": "7d597a9d3862",
  "sources": [
   "STRATEGY.md",
   "research/lit/mffu_rules.json",
@@ -18,7 +18,7 @@
  "counts": {
   "notes": 251,
   "links": 1212,
-  "words": 41672,
+  "words": 41677,
   "folders": {
    "(top)": 2,
    "Daily": 1,
@@ -844,7 +844,7 @@
     "research",
     "moc"
    ],
-   "words": 2864,
+   "words": 2865,
    "links": 91
   },
   {
@@ -1075,7 +1075,7 @@
     "research",
     "learned"
    ],
-   "words": 109,
+   "words": 113,
    "links": 3
   },
   {
