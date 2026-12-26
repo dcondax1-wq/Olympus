@@ -39,6 +39,11 @@
    "p": "research/memelab/guard_newcoins.json"
   },
   {
+   "t": "Buying every Solana coin that sold out its launch, 1 minute after: $100 became $60.56 on average after 1 hour and $26.18 after 1 day (49 coins, middle one $6.33 and $3.65). Killed. Our sum agrees with m-data's own within a dollar",
+   "k": "test",
+   "p": "research/memelab/guard_newcoins.json"
+  },
+  {
    "t": "About 6 in 10 new Base coins that looked buyable were false: one program opens them with a claimed $170 to $200 million pool that really holds a few ETH, and all were worth $0 a day later",
    "k": "found",
    "p": "research/memelab/guard.md"
@@ -78,7 +83,7 @@
  "left": [
   "Captain: LISTED_FEE 0.006 -> 0.009 in memelab/costs.py (sources in memelab/guard/rules.json, cost_check). No verdict changes, every listed result gets about $0.60 a trade worse",
   "Captain: fee=0.0125 for pump.fun coins, 0.021 when bought in a wallet app",
-  "m-odds: take the pools of hook 0xbdf938149a... out of every Base rate and size table, or show them apart; the v4 cash estimate assumes even liquidity and is wrong for them",
+  "m-odds: you now split off the one maker, good; show the row WITHOUT it first. The pools of hook 0xbdf938149a... claim $170M to $200M and really hold 0.2 to 7 ETH, so the 'over $100,000' size row and the up share must leave them out",
   "m-odds: graduated Solana coins pay 1.25% a side while small, not 1% (pump.fun fee page, Dec 7)",
   "m-data: mark the wrong prints (SAITAMA June 2022, SQUID, SLERF, WOJAK Feb 2026, AKITA Apr 2021); only 3 of 79 memes are marked dead",
   "Any page: 'graduated' pools are winners of the first round, never call them new coins",

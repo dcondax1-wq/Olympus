@@ -563,6 +563,138 @@
     }
    ],
    "verdict": "killed"
+  },
+  {
+   "chain": "solana",
+   "list": "graduated",
+   "births": 133,
+   "say": "Solana coins that sold out their launch, bought 1 minute after, sold after 1 hour",
+   "n": 49,
+   "moments": 33,
+   "unknown": 1,
+   "unknown_as_dead": -40.65,
+   "fake": 0,
+   "avg": -39.44,
+   "median": -93.67,
+   "made_money": 0.122,
+   "attacks": [
+    {
+     "attack": "costs",
+     "name": "After normal costs",
+     "state": "killed",
+     "avg": -39.44,
+     "why": "-$39.44 a coin, middle coin -93.67, 12% made money"
+    },
+    {
+     "attack": "app",
+     "name": "Bought in a wallet app (0.85% more a side)",
+     "state": "killed",
+     "avg": -40.44,
+     "why": "-$40.44 a coin"
+    },
+    {
+     "attack": "best1",
+     "name": "Without its best coin",
+     "state": "killed",
+     "avg": -57.57,
+     "why": "-$57.57 a coin"
+    },
+    {
+     "attack": "best5",
+     "name": "Without its best 5%",
+     "state": "killed",
+     "avg": -65.52,
+     "why": "-$65.52 a coin, 3 coins taken out"
+    },
+    {
+     "attack": "moment",
+     "name": "Without its best moment",
+     "state": "killed",
+     "avg": -56.83,
+     "why": "-$56.83 a coin"
+    },
+    {
+     "attack": "halves",
+     "name": "Both halves of the time",
+     "state": "killed",
+     "avg": -54.79,
+     "why": "-$54.79 a coin in the worse half (older -18.99, newer -54.79)"
+    },
+    {
+     "attack": "boot",
+     "name": "Moments reshuffled",
+     "state": "killed",
+     "avg": -66.26,
+     "why": "-$66.26 a coin in the 1-in-20 bad case"
+    }
+   ],
+   "verdict": "killed"
+  },
+  {
+   "chain": "solana",
+   "list": "graduated",
+   "births": 133,
+   "say": "Solana coins that sold out their launch, bought 1 minute after, sold after 1 day",
+   "n": 49,
+   "moments": 33,
+   "unknown": 1,
+   "unknown_as_dead": -74.34,
+   "fake": 0,
+   "avg": -73.82,
+   "median": -96.35,
+   "made_money": 0.082,
+   "attacks": [
+    {
+     "attack": "costs",
+     "name": "After normal costs",
+     "state": "killed",
+     "avg": -73.82,
+     "why": "-$73.82 a coin, middle coin -96.35, 8% made money"
+    },
+    {
+     "attack": "app",
+     "name": "Bought in a wallet app (0.85% more a side)",
+     "state": "killed",
+     "avg": -74.25,
+     "why": "-$74.25 a coin"
+    },
+    {
+     "attack": "best1",
+     "name": "Without its best coin",
+     "state": "killed",
+     "avg": -81.13,
+     "why": "-$81.13 a coin"
+    },
+    {
+     "attack": "best5",
+     "name": "Without its best 5%",
+     "state": "killed",
+     "avg": -89.43,
+     "why": "-$89.43 a coin, 3 coins taken out"
+    },
+    {
+     "attack": "moment",
+     "name": "Without its best moment",
+     "state": "killed",
+     "avg": -80.4,
+     "why": "-$80.40 a coin"
+    },
+    {
+     "attack": "halves",
+     "name": "Both halves of the time",
+     "state": "killed",
+     "avg": -74.58,
+     "why": "-$74.58 a coin in the worse half (older -74.58, newer -73.25)"
+    },
+    {
+     "attack": "boot",
+     "name": "Moments reshuffled",
+     "state": "killed",
+     "avg": -88.18,
+     "why": "-$88.18 a coin in the 1-in-20 bad case"
+    }
+   ],
+   "verdict": "killed"
   }
  ]
 }

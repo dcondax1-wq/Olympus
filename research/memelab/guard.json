@@ -924,6 +924,36 @@
    "median": -100.0,
    "made_money": 0.014,
    "verdict": "killed"
+  },
+  {
+   "chain": "solana",
+   "list": "graduated",
+   "births": 133,
+   "say": "Solana coins that sold out their launch, bought 1 minute after, sold after 1 hour",
+   "n": 49,
+   "moments": 33,
+   "unknown": 1,
+   "unknown_as_dead": -40.65,
+   "fake": 0,
+   "avg": -39.44,
+   "median": -93.67,
+   "made_money": 0.122,
+   "verdict": "killed"
+  },
+  {
+   "chain": "solana",
+   "list": "graduated",
+   "births": 133,
+   "say": "Solana coins that sold out their launch, bought 1 minute after, sold after 1 day",
+   "n": 49,
+   "moments": 33,
+   "unknown": 1,
+   "unknown_as_dead": -74.34,
+   "fake": 0,
+   "avg": -73.82,
+   "median": -96.35,
+   "made_money": 0.082,
+   "verdict": "killed"
   }
  ],
  "popular": {

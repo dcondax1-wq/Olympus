@@ -76,6 +76,24 @@ def attack(rows, i, j, chain, seed=7):
                 verdict="killed" if dead else "survived" if len(ks) >= MIN_MOMENTS and len(p) >= MIN_COINS and len(out) == 8 else "not proven")
 
 
+def from_store(how, wait, fee=house.PUMP):
+    """The shared store's own lists in the same shape: [first look, the look `wait` seconds later]. A moment = one UTC hour. Never mix two lists."""
+    by, out = loader.snaps_by_pool(), []
+    for p in loader.pools(how):
+        o = loader.outcome(p["id"], wait, by.get(p["id"], []))
+        if not o["first"]:
+            continue
+        a, b = o["first"], o["last"]
+        gone = dict(price=0.0, liq=0.0, fee=fee)
+        z = dict(price=None, liq=None, why=o.get("why") or "unknown", fee=fee) if o["state"] == "unknown" else gone if o["state"] == "dead" else dict(price=b["price"], liq=b["liq"], fee=fee)
+        out.append(dict(moment=a["t"] // 3600, chain=p["chain"], looks=[dict(price=a["price"], liq=a["liq"], fee=fee), z]))
+    return out
+
+
+LISTS = (("graduated", "Solana coins that sold out their launch, bought 1 minute after"), ("launch_chain", "random Solana launches, bought 1 minute after"),
+         ("launch", "Solana's newest list tonight, bought at first sight"), ("new_pools", "newest pools page tonight, bought at first sight"))
+
+
 def main():
     out = dict(kind="recorded prices, simulated money", by="births drawn at random by lane m-odds", rows=[])
     for chain, name in (("solana", "pump"), ("base", "base"), ("ethereum", "ethereum")):
@@ -85,12 +103,26 @@ def main():
         with open(path, encoding="utf-8") as f:
             R = [json.loads(x) for x in f if x.strip().endswith("}")]
         R = [r for r in R if r.get("pool") and len(r["looks"]) == 8]
+        for s in (s for r in R for s in r["looks"]):
+            for k in ("price", "liq", "fee"):
+                s.setdefault(k, None)               # a coin not paid in SOL has no readable price
         for i, j, say in ((0, 2, "bought at 1 minute, sold after 1 hour"), (1, 2, "bought at 5 minutes, sold after 1 hour"), (1, 4, "bought at 5 minutes, sold after 1 day"), (1, 6, "bought at 5 minutes, sold after 7 days")):
             r = attack(R, i, j, chain)
+            if r["n"] < 10:
+                continue
             out["rows"].append(dict(chain=chain, births=len(R), say=say, **r))
             print("%s, %s: %s, %d of %d births could be bought, %d false pools" % (chain, say, r["verdict"].upper(), r["n"], len(R), r["fake"]))
             for x in r["attacks"]:
                 print("  %-7s %s: %s" % (x["state"], x["name"], x["why"]))
+    for how, what in LISTS:
+        for wait, say in ((3600, "sold after 1 hour"), (86400, "sold after 1 day")):
+            for chain in sorted({p["chain"] for p in loader.pools(how)}):
+                R = [r for r in from_store(how, wait) if r["chain"] == chain]
+                r = attack(R, 0, 1, chain) if R else dict(n=0)
+                if r["n"] < 10:
+                    continue
+                out["rows"].append(dict(chain=chain, list=how, births=sum(p["how"] == how and p["chain"] == chain for p in loader.pools()), say=what + ", " + say, **r))
+                print("%s %s, %s: %s, %d bought of %d seen, %d unknown, average %+.2f, middle %+.2f" % (chain, how, say, r["verdict"].upper(), r["n"], out["rows"][-1]["births"], r["unknown"], r["avg"], r["median"]))
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=1)
 

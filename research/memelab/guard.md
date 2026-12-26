@@ -53,7 +53,7 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
   Any Base result by pool size, and any "share that went up", has to be shown without them.
 - 14 of the best new Ethereum coins were checked for sales: in all 14 somebody did sell within the hour (4 to 369 sales). Their own sell taxes are not in the sums.
 
-## Buying every brand-new coin (recorded prices, simulated $100 each; births drawn by m-odds, dead ones in, the false pools out)
+## Buying every brand-new coin (recorded prices, simulated $100 each; dead ones in, the false pools out; births drawn by m-odds, the 'sold out their launch' rows from m-data's store)
 | chain, when | coins | average $ | middle $ | made money | best 5% out | answer |
 |---|---|---|---|---|---|---|
 | base, bought at 1 minute, sold after 1 hour | 247 | -60.07 | -100.00 | 6% | -91.35 | killed |
@@ -64,6 +64,8 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
 | ethereum, bought at 5 minutes, sold after 1 hour | 139 | +33.15 | -57.04 | 32% | -18.77 | killed |
 | ethereum, bought at 5 minutes, sold after 1 day | 139 | -12.76 | -100.00 | 8% | -92.31 | killed |
 | ethereum, bought at 5 minutes, sold after 7 days | 139 | -47.52 | -100.00 | 1% | -98.73 | killed |
+| solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 hour | 49 | -39.44 | -93.67 | 12% | -65.52 | killed |
+| solana, Solana coins that sold out their launch, bought 1 minute after, sold after 1 day | 49 | -73.82 | -96.35 | 8% | -89.43 | killed |
 
 **The trap to know:** on Ethereum the average coin bought minutes after birth shows a big gain after one hour. Take out the best 1 in 20 and it is a loss; the middle coin loses more than half.
 After a day the average is gone too. The average is made by a few giants nobody can pick, and sell taxes and being traded ahead of are not even in it.
