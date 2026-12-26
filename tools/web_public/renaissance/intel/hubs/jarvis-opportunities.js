@@ -1,5 +1,6 @@
 // 14 JARVIS suggestions: each one is a rule over real files, so it disappears by itself when it is done. Ranked by value for effort; every
 // card says the proof, what it needs, what it costs. "Not for me" hides one on this phone.
+import { where } from './_names.js?v=1';
 import { h, hub, ops, own, phone, T, ago, n0, pl, usd, src, sec, lead, peek, dDay } from './ops-kit.js';
 import { links, wires } from './integrations.js';
 import { items } from './jarvis-memory.js';
@@ -8,7 +9,7 @@ import { merge } from './jarvis-learning.js';
 export async function ideas() {
   const [S, A, J, C, W] = await Promise.all([ops('sources'), ops('auto'), ops('jarvis'), ops('cost'), wires()]), L = links(), out = [], add = (o) => out.push(o);
   const wrong = S.facts.filter((f) => !f.same), files = [...new Set(wrong.map((f) => f.fb))];
-  if (wrong.length) add({ id: 'stale-accounts', v: 5, e: 1, t: 'Refresh the account pages that show old dollars', why: `${pl(wrong.length, 'number')} in ${files.map((f) => f.split('/').pop()).join(', ')} no longer match the Board. The biggest gap is ${usd(Math.max(...wrong.map((f) => Math.abs(f.a - f.b))))}.`, gain: 'You never plan a payout on an old number', need: 'One nightly step more', cost: '$0', who: 'Claude', f: 'board/board.json', at: S.at, go: 'data-health' });
+  if (wrong.length) add({ id: 'stale-accounts', v: 5, e: 1, t: 'Refresh the account pages that show old dollars', why: `${pl(wrong.length, 'number')} in ${files.map(where).join(', ')} no longer match the Board. The biggest gap is ${usd(Math.max(...wrong.map((f) => Math.abs(f.a - f.b))))}.`, gain: 'You never plan a payout on an old number', need: 'One nightly step more', cost: '$0', who: 'Claude', f: 'board/board.json', at: S.at, go: 'data-health' });
   if (!L.groq && !L.gemini && !L.openrouter && !L.anthropic) add({ id: 'free-key', v: 5, e: 1, t: 'Give JARVIS a free brain', why: 'This phone has no AI key, so he answers from your pages only. He cannot take an open question.', gain: `He got ${J.exam.script[0]} of ${J.exam.script[1]} new questions right; with a key, a few more, and open questions work`, need: 'A free Groq key, about a minute, no card', cost: '$0', who: 'You', f: 'docs/JARVIS_FULL.md', at: J.at, to: 'renaissance/more.html' });
   const tick = W.items.find((x) => x.id === 'tick'); if (tick) add({ id: 'tick', v: 4, e: 2, t: 'Finish the order flow sign-in at the PC', why: 'The recorder has data on the PC, but its upload was refused. 91 research questions wait for more data, many for this.', gain: 'About 160 unseen NQ sessions to test on', need: 'You at the PC: sign in to GitHub once', cost: '$0', who: 'You', f: 'research/flowbase/KNOWLEDGE.json', at: tick.at });
   const never = S.rows.filter((r) => r[3] === 'never'); if (never.length) add({ id: 'never', v: 3, e: 2, t: `Give ${pl(never.length, 'orphan file')} a nightly job, or retire them`, why: 'Their old job lives on GitHub, where nothing runs. The pages that read them show weeks-old data.', gain: 'No page can show you a dead number', need: 'A line in the night job for each', cost: '$0', who: 'Claude', f: 'docs/DATA_FLOW.md', at: S.at, go: 'data-health' });

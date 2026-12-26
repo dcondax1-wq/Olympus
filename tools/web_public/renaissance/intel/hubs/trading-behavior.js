@@ -1,5 +1,5 @@
 // 19 TRADING BEHAVIOR: a quiet page about process. What was done by hand, what was missed and why, what comes after losses. Counts only: no mind reading.
-import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, stats, trades, within, rangeNote, bars, liveTrades, seg, int, corr, sparkbars, none, fill, signals, LIVE } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, usd, sg, tone, date, stats, trades, within, rangeNote, bars, liveTrades, seg, int, corr, sparkbars, none, fill, signals, LIVE } from './_trade.js?v=2';
 const ML = 'nq/missed_ledger.json', WR = LIVE;
 const mine = () => { try { return Object.values(JSON.parse(localStorage.getItem('journal.v1') || 'null')?.entries || {}); } catch { return []; } };
 export default hub('trading-behavior', {
@@ -11,7 +11,7 @@ export default hub('trading-behavior', {
     if (M) {
       const c = Object.entries(M.by_cause).filter(([k]) => k !== 'taken').sort((a, b) => b[1].n - a[1].n), short = { pc_off: 'PC or bot was off', rule_block: 'Blocked by a rule, on purpose', not_live_yet: 'That lane was not switched on', unknown: 'No record either way', platform_bug: 'The platform refused the order', not_armed: 'Bot was not armed', data_gap: 'A hole in the price feed', late_hold: 'Seen too late, not chased', unseen: 'No live record yet' };
       el.append(sect('Signals that did not become trades', `The rules gave ${M.signals} signals since ${date(M.since)}. ${M.taken} were taken. What happened to the other ${M.signals - M.taken}:`, bars(c.map(([k, v]) => ({ k: short[k] || M.causes[k] || k, n: v.n, unit: v.n === 1 ? 'signal' : 'signals', v: v.usd })), (v) => usd(v, 1)),
-        h('p.lead', { style: 'margin-top:12px' }, `Dollars = what those signals went on to make in the test. Below zero means missing them was luck. Together the misses ${M.real_miss_usd < 0 ? `saved ${usd(-M.real_miss_usd)}` : `cost ${usd(M.real_miss_usd)}`}; that was not a plan.`), source('recorded', 'nq/missed_ledger.json', M.made, M.what)));
+        h('p.lead', { style: 'margin-top:12px' }, `Dollars = what those signals went on to make in the test. Below zero means missing them was luck. Leaving out what a rule or a switched-off lane blocked, the real misses ${M.real_miss_usd < 0 ? `saved ${usd(-M.real_miss_usd)}` : `cost ${usd(M.real_miss_usd)}`}; that was not a plan.`), source('recorded', 'nq/missed_ledger.json', M.made, M.what)));
     }
     const w = within(trades(d['~trades']), ctx.range, undefined, 60), slot = h('div'); let bot = 'LIT';
     const draw = () => {

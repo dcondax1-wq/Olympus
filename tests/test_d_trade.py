@@ -65,6 +65,7 @@ def test_arithmetic():
         m = os.path.join(d, "t.mjs")
         kit = os.path.join(d, "kit.mjs")
         shutil.copy(os.path.join(HUBS, "_trade.js"), kit)
+        shutil.copy(os.path.join(HUBS, "_names.js"), os.path.join(d, "_names.js"))
         open(m, "w", encoding="utf-8").write(NODE % "./kit.mjs")
         r = subprocess.run(["node", m], capture_output=True, text=True, timeout=30)
         assert r.returncode == 0, r.stderr

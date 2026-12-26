@@ -1,5 +1,5 @@
 // 18 TRADING PERFORMANCE: the analyst's bench. Pick a bot and a cut; the curve, the drawdown, the cut and the best / worst moment of each trade follow.
-import { hub, h, s, sect, nums, kind, source, sg, tone, date, stats, trades, within, rangeNote, seg, bars, lines, chart, sc, ticks, usd, int, sparkbars, none, fill, cents, versus, repin } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, sg, tone, date, stats, trades, within, rangeNote, seg, bars, lines, chart, sc, ticks, usd, int, sparkbars, none, fill, cents, versus, repin } from './_trade.js?v=2';
 const CUT = { sess: 'Session', dow: 'Weekday', vixb: 'Market fear (VIX)', hold: 'Time held', year: 'Year', side: 'Direction', exit: 'How it ended', setup: 'Setup', d1: 'Daily trend' };
 const HOLD = ['Under 15 min', '15 to 60 min', '1 to 3 hours', 'Over 3 hours'], EX = { STOP: 'Full stop', BE: 'Break-even', TARGET: 'Target', EOD: 'End of day', CUT: 'Cut early', HEDGE: 'Other bot turned', T15: '15-minute check' };
 const key = { hold: (t) => HOLD[t.mins < 15 ? 0 : t.mins < 60 ? 1 : t.mins < 180 ? 2 : 3], year: (t) => t.day.slice(0, 4), side: (t) => (t.side === 'long' ? 'Long' : 'Short'), exit: (t) => EX[t.exit] || t.exit, d1: (t) => (t.d1 ? (t.d1 === 'with' ? 'With the daily trend' : 'Against it') : null) };

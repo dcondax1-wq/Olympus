@@ -72,7 +72,7 @@ const hub = {
     if (key) key.hidden = !c;
     if (c) for (const k of ['kept', 'testing', 'rejected', 'note']) put('v-' + k, H.int(c[k] || 0));
     if (!rj) { const st = document.querySelector('[data-k="stale"]'); if (st) { st.hidden = false; st.textContent = 'The plain-words findings file is missing: stars show their kind only until tonight\u2019s update.'; } }
-    else { const ageD = (Date.now() - Date.parse(String(rj.asof).slice(0, 10))) / 864e5; const st = document.querySelector('[data-k="stale"]'); if (st && ageD > 2) { st.hidden = false; st.textContent = 'Findings file from ' + H.md(String(rj.asof)) + ' (' + Math.round(ageD) + ' days old).'; } }
+    else { const ageD = Math.round((Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) - Date.parse(String(rj.asof).slice(0, 10))) / 864e5); const st = document.querySelector('[data-k="stale"]'); if (st && ageD > 2) { st.hidden = false; st.textContent = 'Findings file from ' + H.md(String(rj.asof)) + ' (' + Math.round(ageD) + ' days old).'; } }
     put('big', H.int(keep.length)); put('links', H.int(e.length / 2));
     put('research', H.int(keep.filter((n) => n.k === 'research').length));
     const ts = keep.map((n) => n.t).filter((t) => t != null), a = new Date(Math.min(...ts)), b = new Date(Math.max(...ts));
