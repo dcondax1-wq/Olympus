@@ -138,14 +138,15 @@ def nice(d):
         return ""
 
 
-def short(text, n=78):
+def short(text, n=104):
     """one clause that fits a tile; never cut inside a word or a number, never a half sentence with an ellipsis if a clause fits"""
     t = re.sub(r"\s+", " ", str(text or "")).strip()
     if len(t) <= n:
         return t.rstrip(".")
-    cut = [m.start() for m in re.finditer(r"(?:[.;:] |, (?=and |but |so ))", t) if 24 <= m.start() <= n]
+    cut = [m.start() for m in re.finditer(r"(?:[.;:] | \((?=[^)]*\))|, (?=and |but |so ))", t) if 24 <= m.start() <= n]
+    whole = [k for k in cut if t[k] in ".;"]                       # a whole sentence beats a longer half one
     if cut:
-        return t[:cut[-1]]
+        return t[:(whole or cut)[-1]]
     return t[:n].rsplit(" ", 1)[0].rstrip(",;:") + "\u2026"
 
 

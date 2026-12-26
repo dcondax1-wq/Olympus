@@ -49,7 +49,7 @@ body[data-wall] #cat-market { padding-top: 0; }
 .wl-t .wl-pic { transition: transform .16s var(--hs-ease); }
 .wl-t:active .wl-pic { transform: scale(.97); }
 .wl-t b { display: block; margin-top: 9px; font: 600 16px/1.25 var(--hs-font); letter-spacing: -.012em; }
-.wl-say { display: block; margin-top: 2px; font: 400 14px/1.36 var(--hs-font); color: var(--hs-ink2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; }
+.wl-say { display: block; margin-top: 2px; font: 400 14px/1.36 var(--hs-font); color: var(--hs-ink2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
 .dt-page .wl-pic svg.wl-spark { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 40px; padding: 0 0 6px; background: linear-gradient(transparent, color-mix(in srgb, black 72%, transparent)); fill: none; }
 .wl-spark path { stroke: var(--c); stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .wl-pic[data-none] { background: radial-gradient(90% 80% at 50% 108%, color-mix(in srgb, var(--c) 46%, black), black 72%); }
