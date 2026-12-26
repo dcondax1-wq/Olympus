@@ -777,124 +777,124 @@
  },
  "changelog": [
   {
-   "t": 1798324691,
+   "t": 1798286135,
    "date": "2026-12-26",
-   "title": "Agency: merge a-hq"
+   "title": "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)"
   },
   {
-   "t": 1798324691,
+   "t": 1798286111,
    "date": "2026-12-26",
-   "title": "Agency: merge a-demos1"
+   "title": "vault: rebuilt for this landing (tools/obsidian_brain.py)"
   },
   {
-   "t": 1798324690,
+   "t": 1798286105,
    "date": "2026-12-26",
-   "title": "Agency: merge a-film"
+   "title": "Weekly review: every real fill from the trade log, by the strategy that fired it; the funded account the way MFFU shows it"
   },
   {
-   "t": 1798324689,
+   "t": 1798285951,
    "date": "2026-12-26",
-   "title": "Agency: merge a-email"
+   "title": "Phone cache bump for the help page and account balances; week and brief rebuilt; data map up to date"
   },
   {
-   "t": 1798324689,
+   "t": 1798285620,
    "date": "2026-12-26",
-   "title": "Agency: merge a-reviews"
+   "title": "Learning journal stops dropping lessons every night; My Accounts balances follow the PC's last report; help page tax date"
   },
   {
-   "t": 1798324688,
+   "t": 1798260270,
    "date": "2026-12-26",
-   "title": "Agency: merge a-ads"
+   "title": "STATE: JARVIS money answers live; publish limit is 10 a day everywhere"
   },
   {
-   "t": 1798324687,
+   "t": 1798257748,
    "date": "2026-12-26",
-   "title": "Agency: merge a-seo"
+   "title": "STATE: one report page for Dec 25"
   },
   {
-   "t": 1798324687,
+   "t": 1798255109,
    "date": "2026-12-26",
-   "title": "Agency: merge a-portal"
+   "title": "JARVIS money answers: evals never pay, LIT's real total, Black Friday, no trade counted twice; tags, ledger, state"
   },
   {
-   "t": 1798324679,
+   "t": 1798254933,
    "date": "2026-12-26",
-   "title": "Agency: merge a-sales"
+   "title": "Agency bot 2026-12-25"
   },
   {
-   "t": 1798324678,
+   "t": 1798254497,
    "date": "2026-12-26",
-   "title": "Agency: merge a-ops"
+   "title": "JARVIS money: a solver for sums, rules, dates and results, and a strict judge"
   },
   {
-   "t": 1798324678,
+   "t": 1798252514,
    "date": "2026-12-26",
-   "title": "Agency: merge a-factory"
+   "title": "Ledger: six ATLAS signals after 12-04, not five"
   },
   {
-   "t": 1798324677,
+   "t": 1798252445,
    "date": "2026-12-26",
-   "title": "Agency: merge a-site"
+   "title": "Trades: ATLAS's Dec 22 signal on the Zlarior accounts counts as ATLAS, not LIT; finder round 21:31 ET"
   },
   {
-   "t": 1798324641,
+   "t": 1798250763,
    "date": "2026-12-26",
-   "title": "Site maker: the factory on the phone, 12 looks live for 9 made-up trades, save as one file"
+   "title": "JARVIS bank 7: 30 new money questions, checked against the files, written before the code changes"
   },
   {
-   "t": 1798324623,
+   "t": 1798250762,
    "date": "2026-12-26",
-   "title": "Agency sales: closing room finished, ledger and pictures"
+   "title": "Nightly learning 2026-12-25"
   },
   {
-   "t": 1798324584,
+   "t": 1798250518,
    "date": "2026-12-26",
-   "title": "Ads service: client page, wasted-click finder, photo ads in three looks"
+   "title": "Site data as published 20:59 ET"
   },
   {
-   "t": 1798324490,
+   "t": 1798250517,
    "date": "2026-12-26",
-   "title": "agency campaigns: 12 trades, 6 flows, editor, checks, pack (first version)"
+   "title": "Vault test: any version of the file"
   },
   {
-   "t": 1798324455,
+   "t": 1798250298,
    "date": "2026-12-26",
-   "title": "Site factory: phone engine writes the same bytes, brand in site.json, call bar waits, hours in plain words"
+   "title": "Supercomputer: all five accounts on the live page, plain words for connecting Obsidian"
   },
   {
-   "t": 1798324430,
+   "t": 1798249761,
    "date": "2026-12-26",
-   "title": "Agency reviews: test and hand-in list"
+   "title": "Version tags for the supercomputer landing"
   },
   {
-   "t": 1798324413,
+   "t": 1798249657,
    "date": "2026-12-26",
-   "title": "SEO service: whole-site check, calmer speed checks page"
+   "title": "Supercomputer: no small JARVIS button on his own page; Brief me stays first"
   },
   {
-   "t": 1798324386,
+   "t": 1798249594,
    "date": "2026-12-26",
-   "title": "Agency reviews: cards with a real code, reply drafts, reply clock, score, missed-call plan"
+   "title": "JARVIS reads and writes his Obsidian: the vault folder on the computer, the private GitHub copy on the phone"
   },
   {
-   "t": 1798324377,
+   "t": 1798249181,
    "date": "2026-12-26",
-   "title": "One client color and mark everywhere, ten post layouts, one agency identity, bigger tap rows"
+   "title": "Supercomputer: phone can connect to the vault, solid sheets; STATE"
   },
   {
-   "t": 1798324301,
+   "t": 1798249066,
    "date": "2026-12-26",
-   "title": "Ads service: one brief makes the budget, ads, pages, tests and report"
+   "title": "Site data as published 20:25 ET"
   },
   {
-   "t": 1798324276,
+   "t": 1798249066,
    "date": "2026-12-26",
-   "title": "Agency SEO service: page check, corrected copy, searches, page plan, Google profile, report"
+   "title": "JARVIS supercomputer: a full-screen machine hall you talk to (renaissance/super.html), answers printed out, accounts live, the Obsidian picture lights up with e"
   },
   {
-   "t": 1798324273,
+   "t": 1798248998,
    "date": "2026-12-26",
-   "title": "Agency sales: offers page in the agency brand, one tap from a call to its proposal, untrue lines out of the scripts"
+   "title": "Obsidian: Claude's side of the private vault + the new parts of Olympus in ZEUS Brain"
   }
  ],
  "props": {
