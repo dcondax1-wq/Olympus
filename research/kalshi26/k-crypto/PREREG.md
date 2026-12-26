@@ -1,0 +1,33 @@
+# k-crypto, 2026-12-26: written before the first result was looked at
+Only market lists, one sample market, trade paging and data formats were looked at before this file. Paper only.
+
+**Settlement:** the simple average of 60 one-second BRTI prices in the last minute. BRTI is not free by the second, so Coinbase trades stand in for it, moved by the gap seen
+at the previous settlement (15-minute markets: the strike IS the previous 60-second average, so gap = strike - Coinbase average of that same minute; known 14 minutes before we act).
+
+**Costs in every test:** we pay the ask (or a real public print where the taker bought our side, at or after the order would arrive), fee 0.07 p (1-p) up to $0.0001.
+**Luck:** days are redrawn whole (`kx.boot`); a claim needs: discovery > 0, check block > 0, range over all days above 0 after correcting for all variants (52 below), and a placebo at about 0.
+
+## A. The last minute (16 variants)
+- Markets: KXBTC15M and KXETH15M closing Nov 15 to Dec 26 (never used before; older studies end Nov 17: closes before Nov 18 are left out). Kept only if undecided at 60 s before
+  the end: |Coinbase - strike| under 2.0 x the normal move of one minute (last 60 one-minute moves), known then. Seeded random order, BTC and ETH in turns, as many as the request budget allows.
+- At s seconds before the end: known part = Coinbase each second so far + gap; rest = last price + gap; spread of the unknown part = sigma x sqrt(n^3/3)/60, plus the error of the
+  stand-in measured on the discovery block without looking at Kalshi prices. Fair = normal chance.
+- Order: limit at fair - fee - margin, either side, arrives d seconds after s. Filled only by the FIRST public print on our side in the 5 s after arrival, and only if its price is at or under our limit.
+  One bet a market. If both sides qualify, the bigger edge at that print.
+- s 45, 30, 20, 12; d 1, 3; margin 2c, 5c. **Primary: s 30, d 1, 5c.** Discovery: closes before Dec 8. Check: Dec 8 on.
+- Placebo: the same rule with the gap and price path of the previous market's last minute of the other kind (fair shuffled inside the same strike distance), and the mirror (buying the other side).
+
+## B. Daily markets, 5 PM New York (20 variants)
+- KXBTCD and KXETHD events closing 17:00 ET, as far back as the budget allows, hourly quotes. Check block = the newest 40% of days.
+- Fair = lognormal, no drift, sigma for the hours left = level (rms of the last 24 h / 7 d hourly moves, half each) x the usual shape by hour of the week from the 28 days before.
+- B1 (10): at 20, 12, 6, 3, 1 hours left, buy the side with fair - ask - fee > 3c / 6c (ask-bid spread 5c or less, price 5c to 95c), every strike that qualifies, all strikes of a day are one draw. **Primary: 6 h, 3c.**
+- B2 (10): at the same hours buy NO where YES asks 3 to 12c (long shot); buy the favourite asked 85 to 95c, either side.
+
+## C. 15-minute markets by hour of day (12 variants), data already in the repo (Sep 17 to Nov 17, K4)
+- Sigma = last 60 minutes x usual shape of the coming minutes by time of day (trailing 14 days). At 10 and 5 minutes left, margin 3c / 6c, quote of the same minute: 4. One-minute-late quote reported next to it. **Primary: 10 min, 3c.**
+- At 8 minutes left, buy the favourite / buy the underdog, in four blocks of the New York day (0-8, 8-12, 12-16, 16-24): 8. BTC + ETH. Split Oct 29.
+
+## D. Hourly ladders by hour-shaped volatility (4 variants), data in the repo (Oct 20 to Nov 10, B)
+- At 25 and 10 minutes left, margin 3c / 6c, 5c spread or less, all strikes of one hour are one draw of that day. Split: first 60% of days / rest. **Primary: 25 min, 3c.**
+
+Anything added later is marked "added after" and counted.
