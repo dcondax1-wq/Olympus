@@ -1,0 +1,187 @@
+{
+"info": {
+"evening": {
+"n": 644,
+"a0": 1.408,
+"a1": 0.2117,
+"corr_err_spread": 0.276,
+"market_width": 1.74,
+"true_error": 1.64,
+"corr_width_spread": 0.513,
+"corr_err_width": 0.29,
+"blend_rmse": 2.25,
+"market_rmse": 1.68
+},
+"morning": {
+"n": 651,
+"a0": 1.162,
+"a1": 0.1809,
+"corr_err_spread": 0.251,
+"market_width": 1.42,
+"true_error": 1.42,
+"corr_width_spread": 0.444,
+"corr_err_width": 0.284,
+"blend_rmse": 2.01,
+"market_rmse": 1.46
+}
+},
+"bias_fit": {
+"KXHIGHPHIL evening": 0.1,
+"KXHIGHNY evening": 0.41,
+"KXHIGHMIA evening": -0.37,
+"KXHIGHCHI evening": 0.16,
+"KXHIGHAUS evening": -0.19,
+"KXHIGHDEN evening": 0.01,
+"KXHIGHLAX evening": -0.02,
+"KXHIGHPHIL morning": 0.01,
+"KXHIGHNY morning": 0.37,
+"KXHIGHMIA morning": -0.29,
+"KXHIGHCHI morning": -0.1,
+"KXHIGHAUS morning": -0.17,
+"KXHIGHDEN morning": 0.08,
+"KXHIGHLAX morning": 0.23
+},
+"rules": {
+"B own bias 30d morning gap 3c": {
+"final": {
+"n": 863,
+"days": 45,
+"won": 0.3847,
+"price": 0.3941,
+"cents": -2.14,
+"roi": -0.0526,
+"ci": [
+-0.1474,
+0.0429
+],
+"p0": 0.86,
+"worst_streak": 21,
+"worst_fall": 25.89
+},
+"final_a": {
+"n": 458,
+"days": 24,
+"won": 0.3734,
+"price": 0.3874,
+"cents": -2.58,
+"roi": -0.0646,
+"ci": [
+-0.1824,
+0.0653
+],
+"p0": 0.8473,
+"worst_streak": 11,
+"worst_fall": 19.41
+},
+"final_b": {
+"n": 405,
+"days": 21,
+"won": 0.3975,
+"price": 0.4018,
+"cents": -1.64,
+"roi": -0.0396,
+"ci": [
+-0.1884,
+0.1036
+],
+"p0": 0.6959,
+"worst_streak": 21,
+"worst_fall": 16.35
+}
+},
+"B own bias 60d morning gap 3c": {
+"final": {
+"n": 664,
+"days": 45,
+"won": 0.363,
+"price": 0.3861,
+"cents": -3.51,
+"roi": -0.0881,
+"ci": [
+-0.1794,
+-0.0025
+],
+"p0": 0.9778,
+"worst_streak": 22,
+"worst_fall": 26.57
+},
+"final_a": {
+"n": 354,
+"days": 24,
+"won": 0.3531,
+"price": 0.3791,
+"cents": -3.8,
+"roi": -0.0971,
+"ci": [
+-0.2002,
+0.0155
+],
+"p0": 0.9574,
+"worst_streak": 10,
+"worst_fall": 15.34
+},
+"final_b": {
+"n": 310,
+"days": 21,
+"won": 0.3742,
+"price": 0.3941,
+"cents": -3.17,
+"roi": -0.0782,
+"ci": [
+-0.2283,
+0.058
+],
+"p0": 0.8557,
+"worst_streak": 22,
+"worst_fall": 15.48
+}
+},
+"A2 calm evening high favourite yes": {
+"final": {
+"n": 583,
+"days": 45,
+"won": 0.5832,
+"price": 0.586,
+"cents": -1.92,
+"roi": -0.0318,
+"ci": [
+-0.1041,
+0.0386
+],
+"p0": 0.818,
+"worst_streak": 6,
+"worst_fall": 16.27
+},
+"final_a": {
+"n": 334,
+"days": 24,
+"won": 0.5629,
+"price": 0.5755,
+"cents": -2.92,
+"roi": -0.0494,
+"ci": [
+-0.1431,
+0.0414
+],
+"p0": 0.8579,
+"worst_streak": 6,
+"worst_fall": 13.09
+},
+"final_b": {
+"n": 249,
+"days": 21,
+"won": 0.6104,
+"price": 0.6,
+"cents": -0.57,
+"roi": -0.0093,
+"ci": [
+-0.1182,
+0.104
+],
+"p0": 0.5633,
+"worst_streak": 6,
+"worst_fall": 8.18
+}
+}
+}
+}

@@ -1,0 +1,75 @@
+{
+ "lane": "k-weather",
+ "done": false,
+ "summary": "Weather bets were tested with new information (forecast spread, city bias, official messages, late-day readings) and none makes money after costs.",
+ "items": [
+  {
+   "t": "The daily temperature bets: no rule makes money. 87 variants counted, 16 went to six fresh weeks, 0 passed",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Best lead, calm evenings: +6.5c a contract on 305 old bets, -0.8c on 175 new ones: rejected",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "When forecast runs disagree the favourite does worse (-3.9c a degree before, -1.5c after, p 0.1865): not proven",
+   "k": "result",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Ensemble width against the price, evening and morning, highs: loses 4% to 8% on Sep - Nov 9",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Correcting the market by its own miss of the last 15, 30 or 60 days: -5.3% and -8.8% on the new weeks",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Late day (highest so far, thermometer, forecast path): the price beats our model at all ten hours tested",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Official daily summary messages: only 7 of 2,296 settled buckets could still be bought at 98c or less, and 4 of the 7 lost",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "The paying source differed from the official report on 2 of 3,397 days (Miami Aug 29, Houston Dec 4): in Miami a bucket at 2c in the last hour paid $1, so a sure bet can lose",
+   "k": "found",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Watch-only strategy: calm-day favourite, never sized",
+   "k": "new",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Log of 122 ensemble runs a city, started tonight, because no free archive keeps them",
+   "k": "new",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "Bias tables by city and month for 23 stations",
+   "k": "new",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  },
+  {
+   "t": "New cities abroad: 53 settled days checked, a middle spread of 49c, nothing to earn yet",
+   "k": "test",
+   "p": "research/kalshi26/k-weather/REPORT.md"
+  }
+ ],
+ "wire": [
+  "docs/TESTED_AND_REJECTED.md, new line: - **2026-12-26 Kalshi temperature, new information** (research/kalshi26/k-weather/REPORT.md): ensemble spread, own bias by city, late-day extreme, official messages, calm-day favourite, Celsius cities abroad. 87 variants, 16 carried, 0 pass on Nov 11 - Dec 25."
+ ],
+ "left": [
+  "True ensemble spread has no history yet: ensembles.jsonl needs weeks of nightly runs (nobody runs it on a clock)",
+  "Calm-day favourite: about 4,000 more bets would be needed to tell 1.5c from nothing",
+  "One-minute quotes after the official messages were not bought: too many requests"
+ ]
+}

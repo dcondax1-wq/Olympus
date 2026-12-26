@@ -39,6 +39,8 @@ def main():
             if q:
                 cnt[n + " quoted"] += 1; b = bet(x, side, q[1:], q[0], "E1")
                 if b: B[n].append(b)
+                b = bet(x, side, q[1:], q[0], "E1", 1.1); B[n + ", any spread"]
+                if b: B[n + ", any spread"].append(b)
     out = {k: stat(v) for k, v in B.items()}; ag = {k: dict(v) for k, v in agree.items()}
     json.dump(dict(markets=len(ms), events=len(ev), volume=sum(m["vol"] for m in ms), settled_minus_reports=ag, median_spread=float(np.median(spread)) if spread else None, counts=cnt, rules=out), open(f"{HERE}/result_abroad.json", "w"), indent=0)
     pickle.dump(dict(B), open(f"{W}/bets_abroad.pkl", "wb")); print(ag, "spread", np.median(spread), dict(cnt))

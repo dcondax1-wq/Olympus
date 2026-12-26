@@ -63,3 +63,4 @@ Variants counted so far: A 8, A2 16, B 12, B2 2, C 20, C2 2 x 2, C3 2, F 8, G 3 
   -5c at 4F+, at every hour from 15:00 to midnight. So, frozen now for FINAL, with one **primary test**:
   - **PRIMARY:** slope of the favourite's profit (bought at the ask at 19:00, fee in) on the blend spread (1, 2, 3, 4+), highs; one-sided, days redrawn; p under 0.05 and the 1F group above zero after costs = confirmed.
   - I: NO on the favourite when the spread is 4F+, at 19:00, 00:00 and 08:00 = 3 variants; G 1F YES at 15:00, 21:00 and 00:00 = 3 variants. Total counted: **83**, plus the primary slope test.
+- 18:15 E1 again without the 6c spread limit (abroad nobody quotes both sides, and a passed bucket needs only its own ask) = 4 variants, seen after the quotes' shape was known. Total counted: **87**.

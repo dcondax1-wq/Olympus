@@ -1,0 +1,3 @@
+{"at": "2026-12-26T23:05:48+00:00", "event": "KXHIGHNY-26DEC27", "ticker": "KXHIGHNY-26DEC27-B46.5", "bucket": "46\u00b0 to 47\u00b0", "side": "yes", "bid": 0.48, "ask": 0.49, "fee": 0.0175, "on_offer": 9.23, "blend": 48.0, "spread": 1.0, "bet": true}
+{"at": "2026-12-26T23:05:48+00:00", "event": "KXHIGHCHI-26DEC27", "ticker": "KXHIGHCHI-26DEC27-B46.5", "bucket": "46\u00b0 to 47\u00b0", "side": "yes", "bid": 0.46, "ask": 0.5, "fee": 0.0175, "on_offer": 14.01, "blend": 46.0, "spread": 1.0, "bet": true}
+{"at": "2026-12-26T23:05:48+00:00", "event": "KXHIGHTBOS-26DEC27", "ticker": "KXHIGHTBOS-26DEC27-B49.5", "bucket": "49\u00b0 to 50\u00b0", "side": "yes", "bid": 0.43, "ask": 0.46, "fee": 0.0174, "on_offer": 1.0, "blend": 49.0, "spread": 1.0, "bet": true}
