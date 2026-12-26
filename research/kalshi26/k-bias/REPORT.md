@@ -85,4 +85,4 @@ And betting on that record at the real price:
 - Earnings calls, politics, companies and science have too few priced markets here to judge.
 
 ## Run it again
-`python listing.py; python candles.py; python candles.py say; python hist.py 420; python words.py; python study.py pick; python study.py check; python report.py`
+`python listing.py; python candles.py; python candles.py say; python hist.py 420; python words.py; python study.py pick; python study.py check; python third.py fetch; python third.py read; python report.py`
