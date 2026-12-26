@@ -171,7 +171,7 @@ def pcside():
         ids = [r["id"] for r in d["leads"]]
         cl = next((r for r in d["leads"] if r["id"] == "c"), {})
         check("c. build: chains and the never-again list are left out; a business WITH a website stays, last, on the redesign lane with its address; numbers first, then the best niches",
-              ids == ["a", "f", "d", "c"] and d["skipped"] == {"chain": 1, "has a website": 0, "never again": 1} and cl.get("lane") == "redesign" and cl.get("url") == "https://x.example"
+              ids == ["a", "f", "d", "c"] and d["skipped"] == {"chain": 1, "has a website": 0, "never again": 1, "has a website after all": 0} and cl.get("lane") == "redesign" and cl.get("url") == "https://x.example"
               and d["leads"][0]["lane"] == "no_site" and d["lanes"] == {"no_site": 3, "site_down": 0, "redesign": 1}, (ids, d["skipped"], cl))
         a = d["leads"][0]
         check("c. build: each row has the code, the site path, a clean 10-digit number; the file says public data only",

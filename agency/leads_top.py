@@ -2,6 +2,10 @@
 
     python -m agency.leads_check          look first (contacts nobody), then:
     python -m agency.leads_top            -> tools/web_public/agency/leads/top100.json + checked.json
+    python -m agency.leads_top --second-look    only merges tools/hubs/localmap_lookup.py's finds into checked.json (no evidence needed)
+
+checked.json is the one list of "they have a site after all". It only grows: today's look + the ones already in it + the second look. Then rebuild
+the call lists: python tools/first_calls.py, python tools/bizpack_list.py, python -m agency.portal build.
 
 Points, 100 at most, all shown on the page:
   need 45    their site is proven dead 45, certificate expired 40, a dated site: its checked problems added up (at most 38),
@@ -24,6 +28,7 @@ import sys
 
 from . import bot as B
 from . import leads_check as LC
+from . import leadsfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WEB = os.path.join(ROOT, "tools", "web_public", "agency", "leads")
@@ -199,8 +204,8 @@ def leave_out(L: dict, e: dict, blocks: dict, state: dict) -> str:
     return ""
 
 
-def build(leads: list, ev: dict, today: dt.date, blocks: dict, state: dict | None = None, top: int = 100, cap: int = TRADE_CAP) -> tuple:
-    """pure -> (top100 doc, checked doc). blocks = agency/bot.blocklists()"""
+def build(leads: list, ev: dict, today: dt.date, blocks: dict, state: dict | None = None, top: int = 100, cap: int = TRADE_CAP, online=()) -> tuple:
+    """pure -> (top100 doc, checked doc). blocks = agency/bot.blocklists(), online = ids another look found a working site for"""
     E, rel = ev.get("leads") or {}, ev.get("release") or ""
     out_n, kinds, pool, sites, bk = {}, {}, [], {}, B.book()
     for L in leads:
@@ -215,6 +220,8 @@ def build(leads: list, ev: dict, today: dt.date, blocks: dict, state: dict | Non
         if (found or newsite) and J["url"]:
             sites[L["id"]] = {"url": J["url"], "d": ev.get("checked"), "how": (e.get("look") or {}).get("how") or "listed on the newest map; the page shows their name or phone"}
         x = leave_out(L, e, blocks, state or {})
+        if not x and L["id"] in online and J["kind"] != "weak":
+            x = "their site works"
         if not x:
             x = {"ok": "their site works", "unknown": "could not check their site", "maybe": "may have a website, look yourself"}.get(J["kind"], "")
         if x:
@@ -271,6 +278,25 @@ def caller_errors(leads: list, ev: dict) -> dict:
     return out
 
 
+def merge_sites(chk: dict, old: dict | None, second: dict) -> dict:
+    """a site once seen stays on the list: today's look first, then the earlier one, then the second look"""
+    s = dict(chk.get("sites") or {})
+    for more in ((old or {}).get("sites") or {}, second):
+        for lid, v in more.items():
+            if lid not in s or (v.get("url") and not s[lid].get("url")):
+                s[lid] = v
+    out = {**chk, "about": "listings the maps show without a website, or with a dead one, that have a working one after all", "sites": dict(sorted(s.items()))}
+    if (old or {}).get("callers") and "callers" not in out:
+        out["callers"] = old["callers"]
+    return out
+
+
+def write(p: str, d: dict) -> None:
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
+        f.write("\n")
+
+
 def problems(doc: dict) -> list:
     """what must never be in the public file"""
     bad = [str(x) for x in B.public_problems(doc)]
@@ -289,12 +315,20 @@ def main(argv=None) -> int:
     ap.add_argument("--evidence", default=LC.OUT)
     ap.add_argument("--callers", default=LC.OUT.replace(".json", "_callers.json"), help="python -m agency.leads_check --callers: the caller portal's first 600")
     ap.add_argument("--state", default=os.path.join(ROOT, "data", "agency_bot", "state.json"))
+    ap.add_argument("--second-look", action="store_true", help="only merge the second look into checked.json")
     a = ap.parse_args(argv)
+    old, second = B.rj(CHECKED, {}) or {}, leadsfile.second_look(leadsfile.every_row())
+    if a.second_look:
+        chk = merge_sites({**old, "sites": {}}, old, second)
+        for p in (CHECKED, PORTAL):
+            write(p, chk)
+        print(f"  [OK] {len(chk['sites'])} listings have a site after all ({len(second)} from the second look)")
+        return 0
     ev = B.rj(a.evidence, {}) or {}
     if not ev.get("leads"):
         print("  [FIX] no evidence yet: run python -m agency.leads_check first (a few minutes, contacts nobody)")
         return 1
-    doc, chk = build(LC.candidates(), ev, dt.date.fromisoformat(ev["checked"]), B.blocklists(), B.rj(a.state, {}) or {})
+    doc, chk = build(LC.candidates(), ev, dt.date.fromisoformat(ev["checked"]), B.blocklists(), B.rj(a.state, {}) or {}, online=set(old.get("sites") or {}) | set(second))
     cev = B.rj(a.callers, {}) or {}
     if cev.get("leads"):
         wrong = caller_errors(LC.caller_leads(), cev)
@@ -302,6 +336,7 @@ def main(argv=None) -> int:
             chk["sites"].setdefault(lid, v)
         chk["callers"] = {k: wrong[k] for k in ("asked", "has_site", "back_up", "not_sure")}
         print(f"  the caller list's first {wrong['asked']}: {wrong['has_site']} marked 'no website' have one, {wrong['back_up']} marked 'site is down' are up again, {wrong['not_sure']} could not be told")
+    chk = merge_sites(chk, old, second)
     bad = problems(doc)
     if bad:
         keep = {b.split(".leads[")[1].split("]")[0] for b in bad if ".leads[" in b}
@@ -313,9 +348,7 @@ def main(argv=None) -> int:
         print("  [FIX] nothing written, the public file would hold:", bad[:5])
         return 1
     for p, d in ((OUT, doc), (CHECKED, chk), (PORTAL, chk)):
-        with open(p, "w", encoding="utf-8", newline="\n") as f:
-            json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
-            f.write("\n")
+        write(p, d)
     by = {}
     for r in doc["leads"]:
         by[r["kind"]] = by.get(r["kind"], 0) + 1

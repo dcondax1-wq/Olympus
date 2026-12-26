@@ -135,6 +135,24 @@ def part_files():
         json.dump({"kind": "leads-checked", "sites": {"a": {"url": "a-plumbing.com", "d": "2026-12-26"}, "b": {"url": "javascript:x", "d": "2026-12-26"}}}, open(os.path.join(t, "leads", "checked.json"), "w"))
         r = {x["id"]: x for x in leadsfile.load(t)}
         check("17. a listing with a site after all says so to every script, call list and email tool; junk is ignored", r["a"]["web"]["verdict"] == "has_site" and not any("no website" in w for w in r["a"]["why"]) and r["b"]["web"]["verdict"] == "none", r)
+    # 12-26: a second look (tools/hubs/localmap_lookup.py) found working sites for hundreds of 'no website' / 'site down' listings that were still on the call lists
+    F = {"found": ["a"], "back_up": ["b"], "checked": "2026-12-26", "down_checked": "2026-12-26"}
+    rows = [{"id": "a", "phone": "3015550101", "web": {"verdict": "none"}}, {"id": "b", "phone": "3015550102", "web": {"verdict": "site_down", "url": "http://www.b-shop.com/x"}},
+            {"id": "c", "phone": "(301) 555-0101", "web": {"verdict": "none"}}, {"id": "d", "phone": "3015550109", "web": {"verdict": "none"}}]
+    s = leadsfile.second_look(rows, F)
+    check("18. the second look: a found site, a site that is back, and a second listing with the same phone all count; nobody else", set(s) == {"a", "b", "c"} and s["b"]["url"] == "b-shop.com" and all(v["d"] and v["how"] for v in s.values()), s)
+    m = T.merge_sites({"v": 1, "sites": {}}, {"sites": {"a": {"url": "a.com", "d": "2026-12-01", "how": "x"}, "z": {"url": "z.com", "d": "2026-12-01", "how": "x"}}}, s)
+    check("19. a rebuild never forgets a site once seen, and keeps its address", set(m["sites"]) == {"a", "b", "c", "z"} and m["sites"]["a"]["url"] == "a.com", m["sites"])
+    L = lead(7, "Second Look Plumbing LLC")
+    EV = {"checked": "2026-12-26", "release": "2026-12-16.0", "leads": {L["id"]: NONE}}
+    check("20. the top 100 leaves out a business another look found a site for", len(T.build([L], EV, DAY, NOBODY)[0]["leads"]) == 1 and T.build([L], EV, DAY, NOBODY, online={L["id"]})[0]["leads"] == [])
+    fresh, on = set(leadsfile.second_look(leadsfile.every_row())), leadsfile.has_site()
+    check("21. every business of the second look is in checked.json", fresh and fresh <= on, len(fresh - on))
+    for f in ("agency/leads/top100.json", "agency/portal/calllist.json", "agency/portal/first100.json", "agency/portal/next500.json", "jarvis/bizpack/calllist.json"):
+        doc = json.load(open(os.path.join(ROOT, "tools", "web_public", *f.split("/")), encoding="utf-8"))
+        n = doc.get("count", doc.get("n", len(doc["leads"])))
+        check(f"22. {f}: nobody with a working site is on it, and its count is right", not on & {r["id"] for r in doc["leads"]} and n == len(doc["leads"]), (len(on & {r["id"] for r in doc["leads"]}), n, len(doc["leads"])))
+    check("23. both copies of checked.json are the same", open(T.CHECKED, "rb").read() == open(T.PORTAL, "rb").read())
     out = subprocess.run(["node", os.path.join(ROOT, "tests", "w26_a_leads_core.mjs"), os.path.join(ROOT, "tools", "web_public")], capture_output=True, text=True, timeout=50)
     try:
         for n, c, i in json.loads(out.stdout.strip().splitlines()[-1]):
