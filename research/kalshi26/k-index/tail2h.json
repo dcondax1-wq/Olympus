@@ -1,0 +1,290 @@
+{
+"KXNASDAQ100 1h NO at bid 0.02-0.03": {
+"n": 74,
+"days": 46,
+"lost": 0,
+"expected_lost": 3.0,
+"cents": 2.3,
+"chance_of_so_few": 0.0457
+},
+"KXNASDAQ100 1h NO at bid 0.03-0.101": {
+"n": 110,
+"days": 88,
+"lost": 11,
+"expected_lost": 8.2,
+"cents": -4.91,
+"chance_of_so_few": 0.8882
+},
+"KXNASDAQ100 1h NO at bid 0.11-0.16": {
+"n": 65,
+"days": 60,
+"lost": 13,
+"expected_lost": 10.1,
+"cents": -7.61,
+"chance_of_so_few": 0.872
+},
+"KXNASDAQ100 2h NO at bid 0.02-0.03": {
+"n": 80,
+"days": 48,
+"lost": 2,
+"expected_lost": 3.0,
+"cents": -0.16,
+"chance_of_so_few": 0.4265
+},
+"KXNASDAQ100 2h NO at bid 0.03-0.101": {
+"n": 133,
+"days": 75,
+"lost": 2,
+"expected_lost": 9.7,
+"cents": 3.62,
+"chance_of_so_few": 0.0015
+},
+"KXNASDAQ100 2h NO at bid 0.11-0.16": {
+"n": 75,
+"days": 61,
+"lost": 13,
+"expected_lost": 11.6,
+"cents": -4.83,
+"chance_of_so_few": 0.744
+},
+"KXNASDAQ100 3h NO at bid 0.02-0.03": {
+"n": 98,
+"days": 51,
+"lost": 1,
+"expected_lost": 3.8,
+"cents": 1.32,
+"chance_of_so_few": 0.105
+},
+"KXNASDAQ100 3h NO at bid 0.03-0.101": {
+"n": 162,
+"days": 69,
+"lost": 12,
+"expected_lost": 12.6,
+"cents": -1.9,
+"chance_of_so_few": 0.4985
+},
+"KXNASDAQ100 3h NO at bid 0.11-0.16": {
+"n": 93,
+"days": 73,
+"lost": 16,
+"expected_lost": 14.7,
+"cents": -4.44,
+"chance_of_so_few": 0.7103
+},
+"KXNASDAQ100 4h NO at bid 0.02-0.03": {
+"n": 104,
+"days": 52,
+"lost": 2,
+"expected_lost": 3.9,
+"cents": 0.42,
+"chance_of_so_few": 0.2315
+},
+"KXNASDAQ100 4h NO at bid 0.03-0.101": {
+"n": 174,
+"days": 65,
+"lost": 18,
+"expected_lost": 12.5,
+"cents": -5.27,
+"chance_of_so_few": 0.9683
+},
+"KXNASDAQ100 4h NO at bid 0.11-0.16": {
+"n": 127,
+"days": 96,
+"lost": 19,
+"expected_lost": 19.5,
+"cents": -2.58,
+"chance_of_so_few": 0.5032
+},
+"KXNASDAQ100 5h NO at bid 0.02-0.03": {
+"n": 125,
+"days": 59,
+"lost": 3,
+"expected_lost": 5.0,
+"cents": -0.05,
+"chance_of_so_few": 0.255
+},
+"KXNASDAQ100 5h NO at bid 0.03-0.101": {
+"n": 220,
+"days": 72,
+"lost": 14,
+"expected_lost": 16.9,
+"cents": -0.97,
+"chance_of_so_few": 0.2422
+},
+"KXNASDAQ100 5h NO at bid 0.11-0.16": {
+"n": 194,
+"days": 124,
+"lost": 38,
+"expected_lost": 30.0,
+"cents": -7.05,
+"chance_of_so_few": 0.9645
+},
+"KXNASDAQ100 6h NO at bid 0.02-0.03": {
+"n": 116,
+"days": 55,
+"lost": 2,
+"expected_lost": 4.9,
+"cents": 0.71,
+"chance_of_so_few": 0.1225
+},
+"KXNASDAQ100 6h NO at bid 0.03-0.101": {
+"n": 276,
+"days": 77,
+"lost": 19,
+"expected_lost": 21.9,
+"cents": -1.31,
+"chance_of_so_few": 0.2565
+},
+"KXNASDAQ100 6h NO at bid 0.11-0.16": {
+"n": 223,
+"days": 116,
+"lost": 42,
+"expected_lost": 34.5,
+"cents": -6.35,
+"chance_of_so_few": 0.946
+},
+"KXINX 1h NO at bid 0.02-0.03": {
+"n": 48,
+"days": 45,
+"lost": 2,
+"expected_lost": 1.8,
+"cents": -1.78,
+"chance_of_so_few": 0.7255
+},
+"KXINX 1h NO at bid 0.03-0.101": {
+"n": 125,
+"days": 103,
+"lost": 8,
+"expected_lost": 8.8,
+"cents": -1.28,
+"chance_of_so_few": 0.476
+},
+"KXINX 1h NO at bid 0.11-0.16": {
+"n": 58,
+"days": 55,
+"lost": 9,
+"expected_lost": 8.7,
+"cents": -3.25,
+"chance_of_so_few": 0.6282
+},
+"KXINX 2h NO at bid 0.02-0.03": {
+"n": 56,
+"days": 44,
+"lost": 3,
+"expected_lost": 2.1,
+"cents": -3.07,
+"chance_of_so_few": 0.8417
+},
+"KXINX 2h NO at bid 0.03-0.101": {
+"n": 126,
+"days": 93,
+"lost": 5,
+"expected_lost": 9.6,
+"cents": 1.58,
+"chance_of_so_few": 0.0735
+},
+"KXINX 2h NO at bid 0.11-0.16": {
+"n": 72,
+"days": 63,
+"lost": 11,
+"expected_lost": 11.0,
+"cents": -2.64,
+"chance_of_so_few": 0.5815
+},
+"KXINX 3h NO at bid 0.02-0.03": {
+"n": 59,
+"days": 40,
+"lost": 2,
+"expected_lost": 2.1,
+"cents": -1.17,
+"chance_of_so_few": 0.6607
+},
+"KXINX 3h NO at bid 0.03-0.101": {
+"n": 125,
+"days": 78,
+"lost": 8,
+"expected_lost": 9.5,
+"cents": -0.74,
+"chance_of_so_few": 0.3767
+},
+"KXINX 3h NO at bid 0.11-0.16": {
+"n": 96,
+"days": 81,
+"lost": 9,
+"expected_lost": 14.6,
+"cents": 3.19,
+"chance_of_so_few": 0.0607
+},
+"KXINX 4h NO at bid 0.02-0.03": {
+"n": 56,
+"days": 42,
+"lost": 1,
+"expected_lost": 2.0,
+"cents": 0.39,
+"chance_of_so_few": 0.408
+},
+"KXINX 4h NO at bid 0.03-0.101": {
+"n": 142,
+"days": 73,
+"lost": 12,
+"expected_lost": 11.4,
+"cents": -2.6,
+"chance_of_so_few": 0.6538
+},
+"KXINX 4h NO at bid 0.11-0.16": {
+"n": 117,
+"days": 89,
+"lost": 18,
+"expected_lost": 18.2,
+"cents": -2.6,
+"chance_of_so_few": 0.5407
+},
+"KXINX 5h NO at bid 0.02-0.03": {
+"n": 70,
+"days": 47,
+"lost": 0,
+"expected_lost": 2.3,
+"cents": 2.23,
+"chance_of_so_few": 0.0945
+},
+"KXINX 5h NO at bid 0.03-0.101": {
+"n": 150,
+"days": 70,
+"lost": 8,
+"expected_lost": 11.6,
+"cents": 0.43,
+"chance_of_so_few": 0.1485
+},
+"KXINX 5h NO at bid 0.11-0.16": {
+"n": 136,
+"days": 100,
+"lost": 22,
+"expected_lost": 21.0,
+"cents": -3.56,
+"chance_of_so_few": 0.6673
+},
+"KXINX 6h NO at bid 0.02-0.03": {
+"n": 76,
+"days": 44,
+"lost": 2,
+"expected_lost": 3.0,
+"cents": -0.5,
+"chance_of_so_few": 0.4333
+},
+"KXINX 6h NO at bid 0.03-0.101": {
+"n": 171,
+"days": 66,
+"lost": 12,
+"expected_lost": 14.1,
+"cents": -1.12,
+"chance_of_so_few": 0.3147
+},
+"KXINX 6h NO at bid 0.11-0.16": {
+"n": 138,
+"days": 103,
+"lost": 20,
+"expected_lost": 21.5,
+"cents": -1.75,
+"chance_of_so_few": 0.417
+}
+}

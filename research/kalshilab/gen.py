@@ -28,7 +28,7 @@ add("metals_clock", "Gold and silver clock", 3, "Gold and silver tend to drift t
     "Buy gold down at 05:15 ET, gold and silver up at 16:45 ET, 20 seconds after the open, never over the highest price, hold 15 minutes.",
     f"Every settled window after the idea was found (Nov 19 - Dec 24): {AFT['n']} bets, {100*AFT['won']:.0f}% won at {100*AFT['price']:.0f}c, {sg(AFT)}. The newest 14 trading days alone: {sg(FWD)}. The same clock on platinum, palladium and copper: {sg(C['pool'])}.",
     "Kalshi's public trades. Free.", "Two of the three bets share one window; a bad week is normal.", "Small, back in 15 minutes.", "Tens of dollars a bet: the first minute is thin.", "Copyable by anyone who sees the clock.",
-    "The price moves over 58c, or under 58% won over 60 bets.", "Best lead we have. Paper only: the newest stretch alone still includes zero, and it fails on the sister metals.", num(AFT, newest14daysPer1=FWD["roi"]))
+    "One line, set before the first bet (docs/kalshilab/VALIDATION_PLAN.md).", "Best lead we have. Paper only: the newest stretch alone still includes zero, and it fails on the sister metals.", num(AFT, newest14daysPer1=FWD["roi"]))
 add("ladder", "Sets that must add up", 2, "Each range or step is quoted alone, so a full set can briefly cost less than it must pay.", "Buy every leg of a set for less than its smallest payout, fees in.",
     f"Temperature ranges: {ST['hits']} moments in {ST['event_hours']:,} event-hours, usually {100*(ST['median_edge'] or 0):.1f}c a set. Steps (above X against above Y): {LD['hits']} in {LD['pair_hours']:,} pair-hours. Hourly quotes, so size and speed are not proven.",
     "Kalshi's public order books. Free.", "A leg does not fill; a corrected reading.", "The whole set is paid up front.", "Cents a day at the sizes seen.", "Fast market makers check the same sums.", "The gap is gone before the last leg fills.",
@@ -64,9 +64,11 @@ add("short_crypto", "15-minute crypto", 0, "Many markets a day, so a small edge 
 LV = {0: "speculative", 1: "theoretically valid", 2: "historically supported", 3: "out-of-sample supported", 4: "forward validated", 5: "live validated"}
 for x in S: x["levelName"] = LV[x["level"]]
 doc = {"at": R["at"], "source": "research/kalshilab (settled Kalshi markets, public data)", "strategies": S}
+OVER = json.load(open(os.path.join(H, "overrides.json"), encoding="utf-8"))       # later re-checks win over this file's own numbers (k-cap 12-26)
+for x in S: x.update(OVER.get(x["id"], {}))
 json.dump(doc, open(os.path.join(H, "strategies.json"), "w", encoding="utf-8"), indent=1)
 D = os.path.join(ROOT, "tools", "web_public", "kalshilab", "data"); os.makedirs(D, exist_ok=True)
-run = {"ladder", "metals_clock", "weather_forecast"}
+run = {"ladder", "metals_clock", "weather_forecast", "econ_nowcast"}
 json.dump({**doc, "strategies": [{**x, "running": x["id"] in run} for x in S], "problems": []}, open(os.path.join(D, "strategies.json"), "w", encoding="utf-8"), separators=(",", ":"))
 json.dump({"at": R["at"], "source": "history", "n": sum(b["n"] for b in CAL["bins"]), **CAL, "history": CAL, "note": "Past Kalshi prices 24 h (weather: 28 h) before the end, against what happened. No forecast of ours has settled yet."}, open(os.path.join(D, "calib.json"), "w"), separators=(",", ":"))
 

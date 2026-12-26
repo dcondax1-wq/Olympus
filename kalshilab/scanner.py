@@ -12,7 +12,7 @@ from .pricing import evaluate, max_price
 
 KEYS = ("id", "ticker", "event", "title", "contract", "side", "price", "fair", "lo", "hi", "breakeven", "gross", "fee", "slip", "net", "netLo", "roi",
         "maxLoss", "maxGain", "riskPct", "qty", "limit", "liq", "growth", "closes", "settles", "strategy", "level", "category", "group", "decision",
-        "why", "evidence", "fails", "reason", "maxPrice", "order", "cancel", "source", "at", "set", "payout", "legs", "bookAt")
+        "why", "evidence", "fails", "reason", "maxPrice", "order", "cancel", "source", "at", "set", "payout", "legs", "bookAt", "mid", "until", "test", "version")
 
 
 def discover(api, store, cfg, seconds=None):
@@ -99,16 +99,29 @@ def price_it(sig, ctx, count=1, share=1.0, limit=None):
             "kelly": k, "growth": log_growth(p, c, k / 4)}, fills
 
 
+def skipped(raw, strat, ctx, why):
+    """A window of a rule on trial that could not be bought still goes into the record, before its result is known. No price, no bet."""
+    if not raw.get("test"):
+        return ctx.reject(why)
+    m, e = ctx.by_market.get(raw["ticker"], (None, None))
+    m, e = m or {}, e or {}
+    ctx.reject(why)
+    s = {"title": m.get("title") or e.get("title"), "contract": m.get("yes_sub_title") or raw["ticker"], "event": e.get("event_ticker"), "category": e.get("category"), "closes": m.get("close_time"),
+         "settles": m.get("expected_expiration_time") or m.get("close_time") or raw.get("closes"), **{k: v for k, v in raw.items() if v is not None and k != "skip"}}
+    return {**s, "strategy": strat.id, "level": strat.level, "id": f"{strat.id}|{raw['ticker']}|{raw['side']}|", "at": ctx.now.isoformat(timespec="seconds"),
+            "decision": "PASS", "qty": 0, "reason": f"skipped: {why}", "net": None, "growth": 0.0, "riskPct": 0.0}
+
+
 def complete(raw, strat, ctx, pf, cfg):
     """One strategy proposal -> one finished signal with a decision, or None when it cannot be priced (counted in ctx.rejected)."""
     s = dict(raw)
     s.setdefault("level", strat.level)
     s["strategy"] = strat.id
     m, e = ctx.by_market.get(legs_of(s)[0]["ticker"], (None, None))
-    if m is None:
-        return ctx.reject("not an open market")
+    if raw.get("skip") or m is None:
+        return skipped(raw, strat, ctx, raw.get("skip") or "not an open market")
     if not all(ctx.by_market.get(x["ticker"]) and ctx.tradable(ctx.by_market[x["ticker"]][0]) for x in legs_of(s)):
-        return ctx.reject("closing now or not trading")
+        return skipped(raw, strat, ctx, "closing now or not trading")
     if s.get("fair") is None or not 0 <= float(s["fair"]) <= 1:
         return ctx.reject("no fair value")
     s["fair"] = float(s["fair"])
@@ -132,7 +145,7 @@ def complete(raw, strat, ctx, pf, cfg):
     s["id"] = f"{s['strategy']}|{s['ticker']}|{s['side']}|{s.get('set') or ''}"
     x, why = price_it(s, ctx)
     if x is None:
-        return ctx.reject(why)
+        return skipped(raw, strat, ctx, why)
     pol, pay, books = cfg["policy"], s.get("payout") or 1, [ctx.books[g["ticker"]] for g in legs_of(s)]
     s["bookAt"] = min(b.at for b in books)
     if time.time() - s["bookAt"] > cfg["scan"]["max_book_age_s"]:
@@ -142,19 +155,23 @@ def complete(raw, strat, ctx, pf, cfg):
         s["maxPrice"] = round(s["fair"] - x["fee"] - pol["min_net_edge"], 4)
         depth = min(int(b.ask_size(g["side"])) for g, b in zip(s["legs"], books))
     else:
-        s["maxPrice"] = max_price(risk.careful_p(s["fair"], s["lo"], pol), ctx.fees(e), pol["min_net_edge"])
+        s["maxPrice"] = s["test"]["cap"] if s.get("test") else max_price(risk.careful_p(s["fair"], s["lo"], pol), ctx.fees(e), pol["min_net_edge"])
         depth = books[0].depth(s["side"], max(s["maxPrice"], x["price"]))
+        s["mid"] = ((books[0].bid(s["side"]) or 0.0) + books[0].ask(s["side"])) / 2      # what the market thinks: our forecast is scored against this, not the ask
     z = risk.size({**s, "cost": x["cost"]}, pf, pol, depth)
     if z["count"] > 1:                                   # price the size really wanted; walk down until it still makes sense
         n = z["count"]
         while n >= 1:
             y, _ = price_it(s, ctx, n, limit=None if s.get("legs") else max(s["maxPrice"], x["price"]))
-            if y and y["net"] >= pol["min_net_edge"]:
+            if y and (s.get("test") or y["net"] >= pol["min_net_edge"]):
                 x = y
                 break
             n //= 2
         z = {**z, "count": max(n, 0), "dollars": max(n, 0) * x["cost"] * pay}
-    if x["net"] <= 0:
+    if s.get("test"):                                    # a frozen rule on trial: the record must hold every bet the rule makes, not only the ones we like
+        dec, reason = (("PASS", f"skipped: over {100 * s['maxPrice']:.0f}c, the tested rule's limit") if x["price"] > s["maxPrice"] else ("WATCH", z["limit"]) if z["count"] < 1 else
+                       ("PAPER", "paper test of the frozen rule: one contract for every $100, at any price up to its limit"))
+    elif x["net"] <= 0:
         gap = 100 * (1 - x["cost"])
         dec, reason = "PASS", (f"costs {-x['net'] * 100:.1f}c more than it is worth after the fee" if not s.get("legs") else
                                f"costs {-gap:.2f}c more than it must pay, fees in" if gap <= 0 else
@@ -225,7 +242,7 @@ def scan(api, store, cfg, strategies, pf, events, now=None, series=None, overrid
             bad.append({"id": "order books", "error": str(e)})
             ctx.reject("order book not available", len(part))
     rank = {"PAPER": 0, "WATCH": 1, "PASS": 2}
-    out.sort(key=lambda s: (rank[s["decision"]], -s["growth"] if s["decision"] != "PASS" else 0, -s["net"]))
+    out.sort(key=lambda s: (rank[s["decision"]], -s["growth"] if s["decision"] != "PASS" else 0, -(-9.0 if s["net"] is None else s["net"])))
     return out, ctx, bad
 
 

@@ -1,0 +1,133 @@
+{
+"markets": 318,
+"events": 53,
+"volume": 13298.800000000001,
+"settled_minus_reports": {
+"KXHIGHCRKSI": {
+"0": 9
+},
+"KXHIGHCRJTT": {
+"0": 9
+},
+"KXHIGHCEBBR": {
+"0": 8,
+"-1": 1
+},
+"KXHIGHCEGLL": {
+"0": 9
+},
+"KXLOWCEGLL": {
+"0": 8
+},
+"KXLOWCRKSI": {
+"0": 9
+}
+},
+"median_spread": 0.49,
+"counts": {
+"E2 peak in high signals": 26,
+"E2 peak in high quoted": 12,
+"E2 peak in low signals": 14,
+"E2 peak in low quoted": 7,
+"E1 passed bucket high 5+ min signals": 100,
+"E1 passed bucket high 5+ min quoted": 73,
+"E1 passed bucket high 60+ min signals": 100,
+"E1 passed bucket high 60+ min quoted": 64,
+"E1 passed bucket low 5+ min signals": 47,
+"E1 passed bucket low 5+ min quoted": 36,
+"E1 passed bucket low 60+ min signals": 47,
+"E1 passed bucket low 60+ min quoted": 29
+},
+"rules": {
+"E2 peak in high": {
+"n": 0
+},
+"E2 peak in low": {
+"n": 0
+},
+"E1 passed bucket high 5+ min": {
+"n": 1,
+"days": 1,
+"won": 1.0,
+"price": 0.98,
+"cents": 1.86,
+"roi": 0.019,
+"ci": [
+0.019,
+0.019
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"E1 passed bucket high 5+ min, any spread": {
+"n": 9,
+"days": 3,
+"won": 1.0,
+"price": 0.9767,
+"cents": 2.17,
+"roi": 0.0222,
+"ci": [
+0.019,
+0.0337
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"E1 passed bucket high 60+ min": {
+"n": 0
+},
+"E1 passed bucket high 60+ min, any spread": {
+"n": 3,
+"days": 3,
+"won": 1.0,
+"price": 0.9767,
+"cents": 2.17,
+"roi": 0.0222,
+"ci": [
+0.019,
+0.0287
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"E1 passed bucket low 5+ min": {
+"n": 0
+},
+"E1 passed bucket low 5+ min, any spread": {
+"n": 5,
+"days": 4,
+"won": 1.0,
+"price": 0.972,
+"cents": 2.61,
+"roi": 0.0268,
+"ci": [
+0.019,
+0.0489
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+},
+"E1 passed bucket low 60+ min": {
+"n": 0
+},
+"E1 passed bucket low 60+ min, any spread": {
+"n": 4,
+"days": 4,
+"won": 1.0,
+"price": 0.98,
+"cents": 1.86,
+"roi": 0.019,
+"ci": [
+0.019,
+0.019
+],
+"p0": 0.0,
+"worst_streak": 0,
+"worst_fall": 0.0
+}
+}
+}

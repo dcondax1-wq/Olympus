@@ -1,0 +1,252 @@
+{
+ "at": "2026-12-26",
+ "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
+ "left": [
+  "The clock against every other clock at real asks since Nov 19: running.",
+  "The half public and near certain claims on markets that closed after they were written: running.",
+  "Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).",
+  "Sets, resting orders and say markets: no profit numbers published yet. Index: the frozen S&P lead has no new bets yet."
+ ],
+ "kills": [
+  {
+   "id": "clock-luck",
+   "lane": "kalshilab",
+   "claim": "Gold and silver clock: not just the best of many clocks",
+   "attack": "Redo the luck bar over every quarter hour x 2 metals x up / down (384 clocks, 18,470 windows, gold and silver tied together)",
+   "number": "Aug 3 - Nov 18: gold 05:15 won 77% (luck gives a best clock that good less than 1 time in 1,000), silver 16:45 74% (4 in 1,000), gold 16:45 71% (6 in 100: not enough alone). Picked only on Aug 3 - Oct 2 the three legs then won 73% of 171; the best 25 OTHER clocks won 49% of 1,402 after being picked. So it was not a random find.",
+   "verdict": "stands",
+   "p": "research/kalshi26/k-red/clock_luck.json"
+  },
+  {
+   "id": "clock-now",
+   "lane": "kalshilab",
+   "claim": "Gold and silver clock: +23.6% per $1 after it was found, 65% won",
+   "attack": "Ask what it does NOW, count all six legs that were found, take away the best days",
+   "number": "After Nov 18 the six legs won 59% of 144 (three live legs 65%, the three others 53%). Without its best 5 of 22 days the live set is at -$1.25 (from +$26.39 at $2.50 a bet, to Dec 18). Two of three legs are near zero: gold morning +4%, silver evening +6%; only gold 16:45 (+49%, 20 bets) carries it. December +12% (-9% to +33%). Bets above 50c since the find: -1% on 35.",
+   "verdict": "wounded",
+   "p": "research/kalshi26/k-red/clock_tape.json"
+  },
+  {
+   "id": "clock-crowd",
+   "lane": "kalshilab",
+   "claim": "Nobody prices the clock, so it can last",
+   "attack": "Measure who buys in the first 45 seconds",
+   "number": "Our side was 50 to 55% of all early buying in Aug - Oct, 71% in November and 65% in December; contracts bought on our side before the bot's second 20 went from 105 to 7,253. Price paid 51c to 54c. The market makers on the other side pay for it, and they have started to see it. The move is shrinking against normal noise: gold morning 1.0 of a normal move in Aug - Sep, 0.4 now.",
+   "verdict": "wounded",
+   "p": "research/kalshi26/k-red/clock_tape.json"
+  },
+  {
+   "id": "clock-why",
+   "lane": "kalshilab",
+   "claim": "Gold rises into the futures close (16:45 UP)",
+   "attack": "Look at the hour when gold futures are shut",
+   "number": "While Kalshi listed 17:00 to 17:15 ET, gold 'rose' on 86% of days by 7.5 hundredths of a percent with the futures market closed, and gave 3 back at 18:00. That smells like the way the price index is put together (likely, not proven), not like gold being bought. Kalshi removed that window on Oct 1. The 16:45 bet can go the same way overnight.",
+   "verdict": "watch",
+   "p": "research/kalshi26/k-red/clock_why.json"
+  },
+  {
+   "id": "clock-fill",
+   "lane": "kalshilab",
+   "claim": "The clock's fills are real",
+   "attack": "Arrive at second 0, 5, 10, 20, 30, 40; pay 1, 2, 4c more; bet $2.50, $15, $50, $200; holidays; the odd clock week",
+   "number": "Since the find, any second gives +16% to +24%; 4c worse still +11% (-8% to +30%); $200 a bet fills on 52 of 60. Holidays change nothing. In the week London and New York clocks differ gold fell in the London window 5 of 5. Fridays earn nothing (57% won, +7%).",
+   "verdict": "stands",
+   "p": "research/kalshi26/k-red/clock_tape.json"
+  },
+  {
+   "id": "carry",
+   "lane": "older study",
+   "claim": "Near-certain contracts held for weeks: 98 of 98 won, +1.6% per $1",
+   "attack": "Count events, not bets, and ask how often a bet with NO edge would also show no loss",
+   "number": "98 bets are 42 events; the newer half is 18 events, 10 of its 66 bets on one film. A bet that only breaks even (1.6% losses) shows zero losses in 20% of such records by bet, 51% by event. True loss rate can still be 6.9% an event. Picked as the best of 62 rules.",
+   "verdict": "wounded"
+  },
+  {
+   "id": "half",
+   "lane": "older study",
+   "claim": "The answer is already half public: +4.4% per $1 on 110 bets",
+   "attack": "Put both halves together; count events; look for the bets",
+   "number": "The older 165 bets lost 1.3% and were left out of the headline. All 275 together: about +1% (range about -1.5% to +3.5%). 110 bets are 63 events, 64 of them one series (TSA). The 'newer half' starts in a different month for each series. The bets themselves were never saved.",
+   "verdict": "wounded"
+  },
+  {
+   "id": "sets",
+   "lane": "kalshilab",
+   "claim": "Sets that must add up can be bought under what they pay",
+   "attack": "Look at the whole market live instead of old hourly quotes; add the leg that does not fill",
+   "number": "Dec 26, 14,201 open events and 111,753 markets: 0 sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
+   "verdict": "dead"
+  },
+  {
+   "id": "clock-cap",
+   "lane": "kalshilab",
+   "claim": "The paper desk tests the gold and silver clock",
+   "attack": "Compute the most the desk may pay",
+   "number": "The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card.",
+   "verdict": "watch",
+   "p": "kalshilab/strategies/metals_clock.py"
+  },
+  {
+   "id": "bug-pairs",
+   "lane": "kalshilab",
+   "claim": "Win rate and profit ranges on the page",
+   "attack": "Bets that win and lose together were counted as separate",
+   "number": "Gold and silver at 16:45 end the same way on 82% of days, yet counted as two draws: ranges up to 1.4 times too narrow and the '30 separate events' mark reached twice as fast. Now one group = one draw.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/metrics.py"
+  },
+  {
+   "id": "bug-brier",
+   "lane": "kalshilab",
+   "claim": "Our forecasts beat the market (skill score)",
+   "attack": "Give it a forecast that only repeats the market",
+   "number": "It showed skill, because the market was scored at the ask, not at its middle. The middle is now recorded and used.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/metrics.py"
+  },
+  {
+   "id": "bug-depth",
+   "lane": "kalshilab",
+   "claim": "Paper uses only half the size on offer",
+   "attack": "Let three strategies want the same contract",
+   "number": "Each got its own half: 6 of 4 contracts could be bought. Contracts bought are now gone for the next bet.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/paper.py"
+  },
+  {
+   "id": "bug-late",
+   "lane": "kalshilab",
+   "claim": "The clock bet lives 60 seconds",
+   "attack": "Let the scan be slow",
+   "number": "Nothing stopped a paper fill minutes later. A bet can now carry an end time; late = missed.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/paper.py"
+  },
+  {
+   "id": "bug-mark",
+   "lane": "kalshilab",
+   "claim": "Open bets are valued at what they could be sold for",
+   "attack": "Hold more than the best bid wants",
+   "number": "All contracts were valued at the best bid even when it wanted one. Now the bids are walked; the rest is worth nothing.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/paper.py"
+  },
+  {
+   "id": "bug-dd",
+   "lane": "kalshilab",
+   "claim": "Worst fall on the page",
+   "attack": "Lose before the first mark",
+   "number": "A loss before the first mark was invisible. The start of the account now counts.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/metrics.py"
+  },
+  {
+   "id": "idx-file",
+   "lane": "k-index",
+   "claim": "Index range tests on daily files before September",
+   "attack": "k-index found it, I agree: how were the strikes chosen?",
+   "number": "The old daily file kept only strikes within 1.4% of the CLOSE: chosen with the result known. Cheap YES buckets looked like winners before September and lose in the full files after. Any older number built on it is void.",
+   "verdict": "dead",
+   "p": "research/kalshi_edge_C/data/snap_KXINX.jsonl.gz"
+  },
+  {
+   "id": "bug-legs",
+   "lane": "kalshilab",
+   "claim": "A set that cannot be filled costs nothing",
+   "attack": "Buy three legs, let the fourth run away",
+   "number": "Paper called it a free miss. In real life the three bought legs must be sold again at the bid with two fees each. That loss is now written on every missed set ('stuck'); it is not taken from the paper balance.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/paper.py"
+  },
+  {
+   "id": "wx-calm",
+   "lane": "k-weather",
+   "claim": "On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c",
+   "attack": "Look for missing buckets, old quotes, one city, one price, the count of tries",
+   "number": "305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked.",
+   "verdict": "watch",
+   "p": "research/kalshi26/k-red/weather_attack.py"
+  },
+  {
+   "id": "wx-model",
+   "lane": "k-weather",
+   "claim": "Weather: late-day and own-bias rules that looked good on the first months",
+   "attack": "Read the next months",
+   "number": "Late-day high +9.4% became -4.2%; favourite NO on wild mornings +27.1% became -2.0%; market's own bias 15 days +6.1% became -7.0%.",
+   "verdict": "dead"
+  },
+  {
+   "id": "idx-all",
+   "lane": "k-index",
+   "claim": "S&P and Nasdaq hourly and daily: the price model finds cheap contracts",
+   "attack": "Compare the best of 172 rules with luck",
+   "number": "Three rules are above zero in both halves; the best has t 0.97 where luck alone gives 2.67. Nothing there.",
+   "verdict": "dead"
+  },
+  {
+   "id": "cr-vol",
+   "lane": "k-crypto",
+   "claim": "Bitcoin and ether priced with volatility by hour of the day",
+   "attack": "Both periods together",
+   "number": "-2.4c a contract over 42 days, +1.2c on the next 20, -1.3c over all 3,978 bets. The good stretch is luck.",
+   "verdict": "dead"
+  },
+  {
+   "id": "econ-all",
+   "lane": "k-econ",
+   "claim": "US releases: public nowcasts beat the price",
+   "attack": "Error of the nowcast against error of the price; best rule against luck",
+   "number": "On CPI, core CPI and yearly CPI the price was closer every time. Betting the nowcast: -2.4% per $1 on 360 bets. 40 rules, best t 1.85, luck gives 2.79. The +21.9% (nowcast mixed in) is 37 bets on 24 days: ignore it.",
+   "verdict": "dead"
+  },
+  {
+   "id": "cr-tail",
+   "lane": "k-crypto",
+   "claim": "Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets",
+   "attack": "Look at the other side of the same bet, and count days",
+   "number": "Bitcoin fell from about 81,000 to 50,000 in the sample, so selling 'it will rise a lot' could not lose. The same bet on the strikes BELOW lost 4.7c a contract on 234 bets (26.5c in the older days). Both sides together: -0.7c on 474 bets.",
+   "verdict": "dead"
+  },
+  {
+   "id": "cr-both",
+   "lane": "k-crypto",
+   "claim": "Crypto at 5 PM, 6 hours left: buy the 88 to 97c side on both ends, +2.1c on 371 bets",
+   "attack": "Is the frozen test on Solana, XRP and Doge a new sample?",
+   "number": "No: same days (Nov 15 - Dec 25) as the bitcoin and ether bets the rule was picked on, and these coins move with bitcoin. If it passes, that says little; only days before Nov 15 or after Dec 26 are new. The neighbours 12 h (-0.2c), 3 h (+0.5c) and 1 h (-0.7c) show nothing, range already touches zero before counting 63 tries.",
+   "verdict": "wounded"
+  },
+  {
+   "id": "idx-2pm",
+   "lane": "k-index",
+   "claim": "Nasdaq range at 2 PM: selling the 3 to 10c buckets, +3.6c, 2 losses in 133",
+   "attack": "k-index attacked it itself, I agree",
+   "number": "Five years of futures say such a bucket hits 7.3% of the time (1,489 cases): that loses. One hour earlier or later lost 1.9c and 4.9c.",
+   "verdict": "dead"
+  },
+  {
+   "id": "idx-slow",
+   "lane": "k-index",
+   "claim": "S&P hourly markets are slow for a minute after a quick move: +12.8c on 80 bets",
+   "attack": "Count moments, not contracts",
+   "number": "16 of the 23 newest bets are one settle hour (Nov 20, 4 PM). Without it +8.3c on 57 bets. Thresholds of 4c and 12c show nothing, Nasdaq loses 3.8 to 4.9c, about 400 looks. Test frozen, no new hour has a bet yet.",
+   "verdict": "watch"
+  },
+  {
+   "id": "say-rec",
+   "lane": "k-bias",
+   "claim": "'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%",
+   "attack": "Is that an edge or just a description?",
+   "number": "A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet.",
+   "verdict": "watch"
+  },
+  {
+   "id": "range-trap",
+   "lane": "all lanes",
+   "claim": "The 95% range is above zero, so the rule is proven",
+   "attack": "Make up bets with NO edge and run the shared range on them (600 worlds each)",
+   "number": "Should happen 2.5% of the time. It happens 4% at 50c on 25 to 60 days (fine), but at 95c 32% on 10 days, 21% on 25 days, 9% on 60 days; at 98c 63%, 30% and 22%. A range made of wins alone is always above zero. Rule for every lane and for bets above 85c: at least 5 losing days inside the sample before the range means anything. The paper desk now asks for 5 winning and 5 losing draws before it says 'enough'.",
+   "verdict": "bug fixed",
+   "p": "research/kalshi26/k-red/range_check.json"
+  }
+ ]
+}

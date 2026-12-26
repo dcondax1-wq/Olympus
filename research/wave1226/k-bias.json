@@ -1,0 +1,26 @@
+{
+ "lane": "k-bias",
+ "done": false,
+ "summary": "Kalshi 'will X say Y' bets: 20,689 past words read; the word's own past tells a lot. Whether the price already knows it is being tested now.",
+ "items": [
+  {
+   "t": "Why the old study saw no 'say' bets: it looked 24 h before Kalshi's paper end date, two weeks after the speech, when every one of those markets was already closed. The new clock starts at the open.",
+   "k": "found",
+   "p": "research/kalshi26/k-bias/PREREG.md"
+  },
+  {
+   "t": "20,689 listed words in 941 speeches and broadcasts: only 43% were really said",
+   "k": "result",
+   "p": "research/kalshi26/k-bias/words.json"
+  },
+  {
+   "t": "A word said in under 1 of 5 earlier events was said 15% of the time next time (n 2,615); one said in over 4 of 5 came again 79% (n 1,327)",
+   "k": "result",
+   "p": "research/kalshi26/k-bias/words.json"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "price test still running"
+ ]
+}

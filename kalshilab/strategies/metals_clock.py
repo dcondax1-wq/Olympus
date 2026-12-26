@@ -36,7 +36,7 @@ def ticker(series, opened):
 class MetalsClock(Strategy):
     id = "metals_clock"
     name = "Gold and silver clock"
-    level = 3
+    level = 2                                                   # 12-26: the rebuilt range includes zero
     info = {"rank": 1, "version": clock.VERSION}
 
     def scan(self, ctx):
@@ -65,10 +65,14 @@ class MetalsClock(Strategy):
                     ctx.by_market[tk] = (m, ctx.by_market[tk][1])
             except ApiError:
                 ctx.reject("clock market not found")
+                out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, event=tk.rsplit("-", 1)[0], category="Commodities", group=f"metals-clock:{opened.isoformat()}", version=clock.VERSION,
+                                test={"cap": clock.CAP}, closes=(opened + dt.timedelta(minutes=15)).isoformat(), title="Gold or silver, 15 minutes", skip="the market did not answer", why=f"Fixed clock bet: {why}."))
                 continue
-            out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, group=f"metals-clock:{opened.isoformat()}",
+            out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, group=f"metals-clock:{opened.isoformat()}", until=(opened + dt.timedelta(seconds=LAST)).isoformat(),
                             why=f"Fixed clock bet: {why}. Hold to the result, 15 minutes.",
-                            evidence="After discovery (Nov 19 - Dec 24): 69 bets, 65% won at 53c, +24% per $1 (range +4% to +44%). Newest 14 trading days alone: +21% (range -7% to +52%).",
+                            test={"cap": clock.CAP, "rule": "one contract for every $100, up to 70c, at every window"}, version=clock.VERSION,
+                            evidence="71 tested windows since we found it (Nov 19 - Dec 24): 65% won at 53.6c, +21% per $1, range +1% to +41%; at equal contracts the range includes zero: not proven. "
+                                     "This desk is the test: every window up to 70c, also where our own careful estimate says the price is too high.",
                             fails="Others copy the clock and the price rises, or it was luck: the same clock does nothing on platinum, palladium or copper.",
                             cancel="more than 60 seconds after the open, or the ask is over the highest price"))
         return out

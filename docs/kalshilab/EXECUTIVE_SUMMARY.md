@@ -3,7 +3,7 @@
 **Bottom line: no proven edge yet, one good lead.** Tested on 18,931 settled markets nobody here had looked at, fees in, paper only.
 
 1. **Where is the most promising potential edge?** The gold and silver clock: three 15-minute bets a weekday. Nothing else we tested is ahead.
-2. **What evidence supports it?** 69 settled windows after it was found: 65% won at 53c, +24% per $1 after fees (range +4% to +44%).
+2. **What evidence supports it?** 71 tested windows since we found it, $2.50 a bet: 65% won at 53.6c, +$33.81, +21% per $1 after fees (range +1% to +41%). Counted at equal contracts the range includes zero (+16%, -4% to +37%), so it is not proven. Worth about $1.30 a week on $100 if it repeats.
 3. **What evidence is missing?** Our own recorded fills, and a reason. The newest 14 trading days alone still include zero (-7% to +52%), and the same clock did nothing on platinum, palladium and copper (+0.8%).
 4. **What is the largest threat to profitability?** Costs. Buying at the ask without an edge loses 4.3% in temperature markets, and prices already know the public forecasts. For the clock: others copying it.
 5. **What can we automate immediately?** Scanning, pricing with exact fees, paper bets, settling and the record. The clock needs a run at 05:12 and 16:42 ET. Live orders stay off.

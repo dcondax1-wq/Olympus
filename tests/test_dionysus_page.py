@@ -60,7 +60,7 @@ import(process.argv[2]).then((C) => {
   o.guardFallback = C.guard(dem, null).p7;
   // what-if
   const w = C.normWhatIf(wi);
-  o.wi = { n: w.n, enough: w.enough, pick: w.pick, sets: w.sets.map((x) => [x.id, x.gain, x.ruinPct, x.halfPct, x.isBase, x.isPick]), rec: w.recommend.startsWith('The data supports A'), why: w.why.startsWith('You are down $81.77'), none: [C.normWhatIf(null), C.normWhatIf({}), C.normWhatIf({ what_if: { sets: [] } }), C.normWhatIf({ what_if: { sets: [{ net: 'x' }] } })] };
+  o.wi = { n: w.n, enough: w.enough, pick: w.pick, sets: w.sets.map((x) => [x.id, x.gain, x.ruinPct, x.halfPct, x.isBase, x.isPick]), rec: w.recommend.startsWith('Looking back, A would have done best'), why: w.why.startsWith('You are down $81.77'), none: [C.normWhatIf(null), C.normWhatIf({}), C.normWhatIf({ what_if: { sets: [] } }), C.normWhatIf({ what_if: { sets: [{ net: 'x' }] } })] };
   // scan
   const hl = C.highlights(edges);
   o.scan = { more: hl.more.map((x) => [x.label, x.n, C.edgeLine(x)]), stop: hl.stop.map((x) => x.label), watch: hl.watch.length, proven: hl.proven, edges: hl.edges, none: [C.highlights(null), C.highlights({ edges: [], lists: {} }), C.highlights({ edges: 5, lists: 5 })] };

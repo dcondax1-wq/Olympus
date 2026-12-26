@@ -1,0 +1,27 @@
+{
+ "lane": "k-struct",
+ "done": false,
+ "summary": "Kalshi prices hold together: nothing worth taking among about 11,000 events. Gaps against Polymarket are real but lock the money 1-2 years for about 1-2% a year.",
+ "items": [
+  {
+   "t": "Full look at open Kalshi events for prices that cannot all be true: one proven gap in the real books, worth 5 cents",
+   "k": "result",
+   "p": "research/kalshi26/k-struct/REPORT.md"
+  },
+  {
+   "t": "24 questions compared word by word with Polymarket: every gap still there after 30 minutes, none meets the bar set in advance",
+   "k": "result",
+   "p": "research/kalshi26/k-struct/bets.json"
+  },
+  {
+   "t": "Paper strategy that joins hourly steps, ranges, 15-minute markets and winner with margin",
+   "k": "new",
+   "p": "kalshilab/strategies/k_struct_linked.py"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "finish the past-minutes check",
+  "last looks and final push"
+ ]
+}

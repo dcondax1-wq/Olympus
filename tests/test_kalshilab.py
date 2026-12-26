@@ -221,12 +221,13 @@ def pf(eq=1000.0, **kw):
 
 def test_size_is_a_percent_so_it_scales_with_the_account():
     a, b = risk.size(SIG, pf(1000), POL), risk.size(SIG, pf(100000), POL)
-    assert a["fraction"] == b["fraction"] == POL["max_trade"] and b["count"] // a["count"] in (100, 101, 102)
+    assert a["fraction"] == b["fraction"] == POL["max_trade_unproven"] == .01 and b["count"] // a["count"] in (100, 101, 102)
+    assert risk.size({**SIG, "level": 4}, pf(1000), POL)["fraction"] == POL["max_trade"] == .02          # the full cap only once an idea is proven forward
 
 
 def test_one_contract_over_the_budget_is_skipped():
     z = risk.size(SIG, pf(20), POL)
-    assert z["count"] == 0 and z["fraction"] == .02 and "over the budget" in z["limit"]
+    assert z["count"] == 0 and z["fraction"] == .01 and "over the budget" in z["limit"]
 
 
 def test_caps_and_floors():
@@ -237,7 +238,7 @@ def test_caps_and_floors():
     assert risk.size(SIG, pf(), POL, depth=20)["count"] == 5
     assert risk.size({**SIG, "level": 0}, pf(), POL)["count"] == 0
     assert risk.size({**SIG, "fair": .47, "lo": .40}, pf(), POL)["count"] == 0
-    assert risk.size({**SIG, "payout": 3}, pf(), POL)["count"] == int(20 / (.47 * 3))
+    assert risk.size({**SIG, "payout": 3}, pf(), POL)["count"] == int(10 / (.47 * 3))
 
 
 def test_drawdown_only_ever_shrinks_and_then_stops():
@@ -424,8 +425,9 @@ def test_paper_misses_when_the_price_runs_away(tmp_path):
 
 
 def test_paper_uses_only_half_the_size_shown(tmp_path):
-    fk = Fake([ladder_event(n=1000)])
-    lb = lab(tmp_path, fk, [One()])
+    fk, c = Fake([ladder_event(n=1000)]), json.loads(json.dumps(CFG))
+    c["policy"]["max_trade_unproven"] = .02                                    # room for more than the book will give
+    lb = lab(tmp_path, fk, [One()], c)
     s = lb.scan()[0][0]
     assert s["qty"] >= 4
     fk.over["EV-1"] = {"ticker": "EV-1", "orderbook_fp": {"yes_dollars": [["0.2800", "9.00"]], "no_dollars": [["0.7000", "4.00"]]}}
@@ -668,3 +670,7 @@ def test_committed_ledger_and_files_are_whole_and_hold_nothing_private():
         json.loads(txt)
         assert "@" not in re.sub(r"\s@\s", "", txt) or f == "scan"
         assert not re.search(r"BEGIN [A-Z ]*PRIVATE KEY|api[_-]?key", txt, re.I)
+
+
+if __name__ == "__main__":                              # the area runner starts suites as modules: until 12-26 this one passed without running a test
+    sys.exit(pytest.main(["-q", __file__]))
