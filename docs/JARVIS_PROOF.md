@@ -968,3 +968,7 @@ What it is: `jarvis/meaning.js` finds the line of the book nearest in meaning. A
 - Licences: all-MiniLM-L6-v2 Apache-2.0, onnxruntime-web MIT (`jarvis/MEANING-LICENSES.txt`).
 - Known misses: follow-ups that lean on the question before ("and monthly"), heavy typos, questions about ATLAS's setup names, tasks said with typos.
 - Lead, 12-25 20:00 ET, after the build that sat exam 5 was frozen (f9d5b264e) and before its result was known: money of one month has one fixed answer now, the month's own total on file (meaning.js `monthMoney`), because the finder led with the best day of the month. Bank 4 answers bots-03, bots-07 and bots-13 were wrong themselves (the Week file missed trades of two accounts until 12-25) and now expect -$1,188.55 (Dec 9) and +$99.35 (December).
+- Lead, 12-25 20:10 ET, AFTER exam 5 was read (so exam 5 can no longer measure this build): meaning.js `exact` answers, from the book's own lines, the kinds of question that gave the wrong facts:
+  "if it loses / makes X", "at 1,200 can I cash out", what stays after a payout, payout sums, days or profit between payouts, which account is most likely to pass or be lost, every 7-day clock at once,
+  the worst day of a month, all accounts since the start, and accounts that do not exist. Run over all 1,262 questions of banks 1 to 5: 25 hits, each read by hand, none on a question it does not belong to
+  (the month rule first misfired on 4 and was tightened). A new sealed exam on money, rules and deadlines is the fair test of it.
