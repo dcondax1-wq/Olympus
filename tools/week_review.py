@@ -582,6 +582,7 @@ def week_block(mon: str, ctx: dict) -> dict:
 
     # ---- bot = backtest (the twins)
     chk = []
+    twin_files = sum(1 for d in days if reps[d])   # 0 = nothing on disk to compare with (nq/replay keeps the last 35 days): say "not checked", never "matched"
     for a in ACCTS:
         exp = []
         start = ctx["starts"].get(a["id"])
@@ -626,16 +627,17 @@ def week_block(mon: str, ctx: dict) -> dict:
         extra = [c for i, c in enumerate(mine) if i not in used]
         for c in extra:
             rows.append({"day": c["day"], "hm": c.get("in_hm"), "side": c.get("side"), "bot": c.get("setup") or c.get("bot"), "twin_r": None, "twin_usd": None,
-                         "status": "extra", "live_usd": c.get("usd"), "text": f"Live traded {usd(c.get('usd'))} where the twin did not (a size / fill difference, or the twin file is older than the trade)."})
+                         "status": "extra", "live_usd": c.get("usd"), "text": f"Live traded {usd(c.get('usd'))} where the twin did not (a size / fill difference, or the twin file is older than the trade)." if reps.get(c["day"]) else
+                         f"Live traded {usd(c.get('usd'))}. No twin file for that day, so it was not compared."})
         nm = sum(1 for r in rows if r["status"] == "matched")
         nx = sum(1 for r in rows if r["status"] == "missed")
         nsk = sum(1 for r in rows if r["status"] == "skipped")
         exp_n = len(exp) - nsk
         chk.append({"id": a["id"], "name": a["name"], "expected": exp_n, "matched": nm, "missed": nx, "extra": len(extra), "skipped": nsk,
-                    "missed_usd": round(missed_usd, 2), "rows": rows,
-                    "verdict": ("nothing to match: the twin took no trade this week" if not exp_n and not extra else
+                    "missed_usd": round(missed_usd, 2), "rows": rows, "checked": bool(twin_files),
+                    "verdict": ("not checked: no backtest file for this week" if not twin_files else
+                                "nothing to match: the twin took no trade this week" if not exp_n and not extra else
                                 f"all {nm} matched" if nx == 0 and not extra and exp_n else f"{nm} of {exp_n} twin trades taken, {nx} missed")})
-    twin_files = sum(1 for d in days if reps[d])
     if twin_files == 0:
         missing.append("backtest twins (nq/replay)")
 
@@ -720,7 +722,10 @@ def grade(w: dict, ctx: dict) -> dict:
     rows.append({"k": "Money", "e": "🟢" if t["usd"] > 0 else "🟡" if t["usd"] == 0 else "🔴", "v": usd(t["usd"]) if t["n"] else "$0 (no trades)",
                  "t": "Net live $ across every live account." + (" A flat week is not a loss: the setups did not come." if t["n"] == 0 else "")})
     # bot = backtest
-    if t["twin_trades"] == 0 and t["n"] == 0:
+    unchecked = "backtest twins (nq/replay)" in w["missing"]
+    if unchecked:
+        rows.append({"k": "Bot = backtest", "e": "⚪", "v": "not checked", "t": "No backtest file for this week" + (" yet." if w["current"] else ": only the last 35 days are kept.")})
+    elif t["twin_trades"] == 0 and t["n"] == 0:
         rows.append({"k": "Bot = backtest", "e": "🟢", "v": "nothing to match", "t": "The twin took no trade; the live bots took none. Same."})
     else:
         rows.append({"k": "Bot = backtest", "e": "🔴" if t["missed"] else "🟢", "v": f"{t['twin_trades'] - t['missed']} of {t['twin_trades']} taken",
@@ -746,6 +751,9 @@ def grade(w: dict, ctx: dict) -> dict:
     bad = sum(1 for r in proc if r["e"] == "🔴")
     warn = sum(1 for r in proc if r["e"] == "🟠")
     letter = "A" if bad == 0 and warn == 0 else "B" if bad == 0 else "C" if bad == 1 else "D"
+    if unchecked and letter == "A":            # nothing was compared: no grade, never a free A
+        return {"letter": "-", "emoji": "", "say": "No grade: there is no backtest file for this week to check the bots against.", "rows": rows,
+                "note": "The letter grades PROCESS (bots = backtest, armed), not the week's $."}
     emoji = {"A": "🏆", "B": "👍", "C": "⚠️", "D": "🚨"}[letter]
     say = {"A": "Clean process: the bots did what the rules say.", "B": "Mostly clean: one thing to check.", "C": "A trade the backtest took was missed: fix the cause.",
            "D": "More than one miss: look at the PC before Monday."}[letter]

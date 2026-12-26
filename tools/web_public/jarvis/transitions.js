@@ -53,6 +53,7 @@ export const REGISTRY = {
   arbiter:    { kind: 'tiles',         ms: 800 },
   stoa:       { kind: 'columns',       ms: 1000, n: 6 },
   aegis:      { kind: 'columns',       ms: 1000, n: 3 },
+  pillars:    { kind: 'tiles',         ms: 820 },
   lyceum:     { kind: 'columns',       ms: 1000, n: 6 },
   nike:       { kind: 'sunburst',      ms: 1000 },
   kronos:     { kind: 'sunburst',      ms: 1000 },

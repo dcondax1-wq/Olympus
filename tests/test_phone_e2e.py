@@ -5,10 +5,9 @@ Jarvis at /jarvis/ (the hub that switches between the apps), Zenith at / (the NQ
 Kalshi at /kalshi/. Each has its own service worker, and an iPhone Home Screen app is a WHITE screen while its page loads
 or after a failed load (docs/CLAUDE_REFERENCE.md, Infrastructure > Jarvis hub). This test builds a faithful local copy of
 the published site and drives it in Chromium at iPhone sizes over local https (service workers need https):
-  - the site: a shallow, blobless, sparse clone of the Pages repo (branch main; big folders such as runs/ are fetched one
-    file at a time only if a page asks for them), and the checkout's tools/web_public/ laid over it as
-    tools/build_web_dashboard.py publishes it (page, scripts, sw.js, jarvis/, kalshi/, the Kalshi kit's public files);
-    planner/ as the publish builds it (the checkout's scripts/add_planner.sh: planner-backup + tools/planner_patches);
+  - the site: this commit built by the real site build (tools/build_web_dashboard.py without the run library, ~11 s, no network,
+    kept per commit), and the checkout's tools/web_public/ (your uncommitted edits too) laid over it as the build publishes it.
+    Until 2026-12-26 it was a clone of the nq-dashboard Pages repo, now retired and behind a login (--clone still does that);
   - live.json and kalshi.json (api.github.com / raw.githubusercontent.com, the old branch kalshi and the kalshi-feed repo)
     come from stubs on the same local server (Chromium maps those hosts to it), liveview / holo files are the live branch's
     own, Google Fonts / CoinGecko / ntfy get small stubs, every other outside host is cut off;
@@ -41,7 +40,7 @@ Known open bugs of the published code print as [KNOWN] (not counted unless --str
                                                            `git archive <branch> tools/web_public tools/build_web_dashboard.py` export)
     python -X utf8 -m tests.test_phone_e2e --live          read-only smoke test of the real published site
     --only b,c,d   some parts (a always runs) · --keep  keep the temp site · --shots <dir>  keep the screenshots there
-    --cache <dir>  where the clones are kept · --no-refresh  reuse them without fetching · --strict  known bugs fail
+    --cache <dir>  where the built site is kept · --no-refresh  reuse them without fetching · --strict  known bugs fail
 About 2.5 min on an idle 4-CPU box (5-6 min at load 15+; the end of the output gives the time per part).
 Read-only: nothing is published, pushed or written outside the temp / cache folders. Paper only; no trading code is run.
 """
@@ -68,7 +67,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER, REPO = "demetrades2000-coder", "nq-dashboard"
 PAGES_GIT = f"https://github.com/{OWNER}/{REPO}.git"
-LIVE_SITE = f"https://{OWNER}.github.io/{REPO}/"
+LIVE_SITE = "https://dcondax1-wq.github.io/jarvis/"      # the live site since 2026-11-20 (the nq-dashboard Pages repo is retired)
 BASE = f"/{REPO}/"
 STUB_HOSTS = ("api.github.com", "raw.githubusercontent.com", "fonts.googleapis.com", "fonts.gstatic.com", "ntfy.sh",
               "api.coingecko.com")
@@ -149,6 +148,25 @@ def ensure_clone(dst, branch, patterns, refresh):
         except Exception as e:                                    # offline: the cached copy is still a faithful copy
             note(f"could not refresh {branch} ({e}); using the cached copy")
     return git("-C", dst, "rev-parse", "HEAD"), git("-C", dst, "log", "-1", "--format=%ci %s")
+
+
+def local_site(src, cache):
+    """The published site, built from this checkout by the real site build (tools/build_web_dashboard.py, no network, ~11 s; the run
+    library's 2,300 files stay out, as on the live site). q-tests 2026-12-26: the site this suite used to clone
+    (nq-dashboard, main + planner-backup) is retired and needs a login, so the suite died before its first check; what the phone
+    gets today is this build (tools/gh_publish.py). Kept per commit in the cache. -> (folder, sha, what)"""
+    sha = git("-C", src, "rev-parse", "HEAD") if os.path.exists(os.path.join(src, ".git")) else "export"
+    dst = os.path.join(cache, "site-" + sha[:12])
+    if sha == "export" or not os.path.isfile(os.path.join(dst, ".ok")):
+        for old in glob.glob(os.path.join(cache, "site-*")):          # one build is ~300 MB: only the newest stays
+            shutil.rmtree(old, ignore_errors=True)
+        with tempfile.TemporaryDirectory() as runs:
+            r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(src, "tools", "build_web_dashboard.py"), "--out", dst, "--runs", runs],
+                               cwd=src, capture_output=True, text=True, timeout=900, env={k: v for k, v in os.environ.items() if k != "LE_DASH_BUILD"})
+        if r.returncode or not os.path.isfile(os.path.join(dst, "jarvis", "index.html")):
+            raise RuntimeError("the site build failed: " + (r.stdout + r.stderr).strip()[-400:])
+        open(os.path.join(dst, ".ok"), "w").close()
+    return dst, sha, git("-C", src, "log", "-1", "--format=%ci %s") if sha != "export" else "an export"
 
 
 def _has_ref(repo, ref):
@@ -345,6 +363,16 @@ def build_sites(work):
     cache = ARGS.cache
     os.makedirs(cache, exist_ok=True)
     t0 = time.time()
+    if not ARGS.clone:
+        nqd, sha, what = local_site(ARGS.src, cache)
+        LIVE_FILES.clear()
+        S = {"pub": os.path.join(work, "pub"), "new": os.path.join(work, "new"), "sha": sha, "what": what, "psha": "in the checkout",
+             "tree": set(_files(nqd)), "nqd": nqd, "local": True}
+        for k in ("pub", "new"):
+            link_tree(nqd, os.path.join(S[k], REPO))
+        n, apps = overlay(ARGS.src, os.path.join(S["new"], REPO))
+        S["addons"] = None                    # the Planner is a folder of the checkout now: no planner-backup, no patches
+        return finish_sites(S, n, apps, t0)
     nqd, pl = os.path.join(cache, "nqd"), os.path.join(cache, "planner")
     sha, what = ensure_clone(nqd, "main", NQD_SPARSE, ARGS.refresh)
     psha, _ = ensure_clone(pl, "planner-backup", PLANNER_SPARSE, ARGS.refresh)
@@ -374,6 +402,12 @@ def build_sites(work):
             link_tree(os.path.join(pl, "planner"), os.path.join(b, "planner"))
     n, apps = overlay(ARGS.src, os.path.join(S["new"], REPO))
     S["addons"] = add_planner(ARGS.src, os.path.join(S["new"], REPO))
+    return finish_sites(S, n, apps, t0)
+
+
+def finish_sites(S, n, apps, t0):
+    """the workers' old / new cache names, what differs from the published site, the synthetic release"""
+    sha, what, psha = S["sha"], S["what"], S["psha"]
     S["apps"] = apps
     pub, new = os.path.join(S["pub"], REPO), os.path.join(S["new"], REPO)
     # the workers: (name, folder, published cache name, new cache name)
@@ -651,7 +685,7 @@ def make_lazy(S):
     lock = threading.Lock()
 
     def lazy(rel):
-        if rel not in S["tree"] or rel.startswith("planner/"):
+        if S.get("local") or rel not in S["tree"] or rel.startswith("planner/"):
             return
         with lock:
             dst = os.path.join(CTL.root, REPO, rel)
@@ -2081,7 +2115,8 @@ def main(argv=None):
     ap.add_argument("--only", default="", help="parts to run, e.g. b,c,d (a-j)")
     ap.add_argument("--keep", action="store_true", help="keep the temp site and the screenshots")
     ap.add_argument("--shots", default="", help="folder for the screenshots (default: a temp folder, kept with --keep)")
-    ap.add_argument("--cache", default=os.path.join(tempfile.gettempdir(), "le_phone_e2e_cache"), help="where the clone is kept")
+    ap.add_argument("--cache", default=os.path.join(tempfile.gettempdir(), "le_phone_e2e_cache"), help="where the built site (or the clone) is kept")
+    ap.add_argument("--clone", action="store_true", help="the old way: clone the retired nq-dashboard Pages repo (needs a login)")
     ap.add_argument("--no-refresh", dest="refresh", action="store_false", help="reuse the cached clone without fetching")
     ap.add_argument("--strict", action="store_true", help="known open bugs count as failures")
     ap.add_argument("--scheme", default="dark", choices=("dark", "light"), help="the phone's appearance (default dark)")

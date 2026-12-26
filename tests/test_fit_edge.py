@@ -113,7 +113,8 @@ def main() -> int:
             dock = p.evaluate(R, "#dock")
             gap = H - dock[3] if dock else None
             check(f"a. Jarvis home: the dock sits {gap} px above the edge (the home-bar safe area {SAB} less 16 = 18: clear of the home bar)", gap == SAB - 16, dock)
-            base = p.evaluate("(() => { const s = getComputedStyle(document.querySelector('.dockfade'), '::after'); return [s.position, s.bottom, s.height, s.backgroundColor]; })()")
+            base = p.evaluate("""(() => { const s = getComputedStyle(document.querySelector('.dockfade'), '::after'); const g = s.backgroundImage.match(/rgba?\\([^)]*\\)/g);
+                  return [s.position, s.bottom, s.height, g ? g[g.length - 1] : s.backgroundColor]; })()""")   # a gradient base (the classic look, 12-15): the colour it ends on, at the edge
             row = bottom_row(p)
             check("a. Jarvis home: the dock's solid base runs to the bottom edge, and the last pixel row is the base's colour (no other band)",
                   base[0] == "fixed" and base[1] == "0px" and float(base[2].rstrip("px") or 0) >= H - dock[1] and near(row, rgb(base[3])), (base, row))

@@ -146,12 +146,12 @@
         return h('li', 'wk-tw ' + r.status, '', [h('div', '', '', [h('b', '', r.day.slice(5).replace('-', '/') + (r.hm ? ' ' + r.hm : '') + ' ' + String(r.side || '').toUpperCase() + ' · ' + s.t), h('p', 'wk-tw-t', r.text)])]);
       });
       var d = h('details', 'wk-twin' + (ok ? '' : ' bad'));
-      d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.verdict)]), h('span', 'wk-ck', ok ? 'matched' : a.missed + ' missed')]));
-      if (rows.length) d.appendChild(h('ul', 'wk-tws', '', rows)); else d.appendChild(emptyNote('No twin trade and no live trade: nothing to compare.'));
+      d.appendChild(h('summary', 'wk-acc-sum', '', [h('span', 'wk-acc-name', '', [h('b', '', a.name), h('small', '', a.verdict)]), h('span', 'wk-ck', a.checked === false ? 'not checked' : ok ? 'matched' : a.missed + ' missed')]));
+      if (rows.length) d.appendChild(h('ul', 'wk-tws', '', rows)); else d.appendChild(emptyNote(a.checked === false ? 'No backtest file for this week, so nothing was compared.' : 'No twin trade and no live trade: nothing to compare.'));
       kids.push(d);
     });
     var t = w.totals || {};
-    empty('#twin').appendChild(fold('twin', 'Missed vs the backtest', t.missed ? t.missed + ' missed' : 'all matched', kids));
+    empty('#twin').appendChild(fold('twin', 'Missed vs the backtest', t.missed ? t.missed + ' missed' : (w.twin || []).some(function (a) { return a.checked === false; }) ? 'not checked' : 'all matched', kids));
   }
 
   function drawWaiting(w) {
