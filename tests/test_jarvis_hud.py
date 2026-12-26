@@ -120,7 +120,7 @@ def reduced(br, origin):
     p.wait_for_timeout(1500)
     b = p.evaluate(READ)
     check("c. reduced motion: the HUD holds still (motion off, no new frames in 1.5 s), the boot line shown whole at once",
-          a["motion"] == "off" and b["frames"] == a["frames"] and a["boot"].endswith("All systems online."), [a, b])
+          a["motion"] == "off" and b["frames"] == a["frames"] and (a["boot"].endswith("All systems online.") or (a["boot"].endswith(".") and b["boot"] == a["boot"])), [a, b])   # 12-26: when something matters today the watch's line stands there
     check("c. reduced motion: 0 page errors", not errs, errs[:3])
     ctx.close()
 
