@@ -68,7 +68,7 @@ export const stepsOf = (p, book) => plan(p.pkg, p.pay, book.revision_rounds || 2
 export function newProject(intake, book, day = today(), id = '') {
   const it = toIntake(intake);
   const pkg = (book.packages || []).some((x) => x.id === it.package) ? it.package : 'starter';
-  const p = { v: 1, id: id || 'c' + Math.random().toString(36).slice(2, 10), made: day, sample: !!it.sample, intake: it, pkg, pay: it.pay === 'no_upfront' ? 'no_upfront' : 'standard',
+  const p = { v: 1, id: id || 'c' + Math.random().toString(36).slice(2, 10), made: day, sample: !!it.sample, intake: it, pkg, pay: it.pay === 'none' ? 'no_upfront' : 'standard',
     start: '', done: { details: day }, links: { draft: '', site: '' }, files: [], months: {}, domain_renews: '', note: '', msg: '' };
   p.files = startFiles(it, pkg);
   return p;

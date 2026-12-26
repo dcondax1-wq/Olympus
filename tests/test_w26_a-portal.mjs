@@ -29,9 +29,10 @@ await t('hours: every form goes both ways; junk is refused', () => {
 });
 await t('checks: missing things, bad phone, bad domain, claims that need proof', () => {
   const f = (o) => C.check(C.toIntake({ ...FIX, ...o })).map((x) => x.field);
-  assert.deepEqual(f({ name: '' }), ['name']); assert.deepEqual(f({ phone: '555' }), ['phone']); assert.deepEqual(f({ domain: 'x.github.io' }), ['domain']); assert.deepEqual(f({ domain: '', need_domain: true }), []);
+  assert.deepEqual(f({ name: '' }), ['name']); assert.deepEqual(f({ phone: '555' }), ['phone']); assert.deepEqual(f({ domain: 'x.github.io' }), ['domain']); assert.deepEqual(f({ domain: '', need_domain: true }), []); assert.equal(C.webLink('@joes.barber', 'instagram'), 'https://www.instagram.com/joes.barber'); assert.equal(C.webLink('maps.app.goo.gl/abc'), 'https://maps.app.goo.gl/abc'); assert.equal(C.webLink('javascript:alert(1)'), '');
   assert.deepEqual(f({ tagline: 'Licensed and insured' }), ['tagline']); assert.deepEqual(f({ about: 'An award for our work' }), ['about']); assert.deepEqual(f({ about: 'Family run since 1998' }), []); assert.deepEqual(f({ about: 'Our prices are generated fairly' }), []);
   assert.equal(C.cleanDomain('https://www.JoesDiner.com/menu?x=1'), 'joesdiner.com'); assert.equal(C.cleanPhone('1 301-555-0142'), '(301) 555-0142');
+  const np = C.toIntake({ ...FIX, pay: 'no_upfront' }); assert.equal(np.pay, 'none'); assert.equal(K.newProject(np, book, '2027-01-04').pay, 'no_upfront');
   assert.equal(C.toIntake({ ...FIX, code: '<b>FR-1' }).code, 'bFR-1');
 });
 await t('prices on the client pages are the price book', () => {

@@ -31,7 +31,6 @@ dialog::backdrop{background:rgba(10,14,23,.6)}
 .msgs pre{white-space:pre-wrap;font:400 15px/1.5 var(--sans);margin:0 0 12px;overflow-wrap:anywhere;color:var(--soft)}
 .msgs .row{padding-bottom:16px}
 .danger{color:var(--bad)!important}
-@media (min-width:860px){.sumline{grid-template-columns:repeat(4,1fr)}.nums{grid-template-columns:repeat(3,1fr)}
- .fl>li{grid-template-columns:2fr 3fr 44px}.fl .wide{grid-column:2}.fl .duo{grid-column:1/3;grid-row:2}}
+@media (min-width:860px){.sumline{grid-template-columns:repeat(4,1fr)}.nums{grid-template-columns:repeat(3,1fr)}}
 dd a{display:inline-flex;align-items:center;min-height:44px}
 .nums .f{display:flex;flex-direction:column;justify-content:flex-end}
