@@ -39,3 +39,7 @@ Holding pays the same cost once in and once out. Idle cash earns 0; sensitivity 
 Every year; worst year; worst drop in $ from $1,000 and $10,000; time under water; after tax (24% within a year, 15% longer, losses carried); trades a year and fees paid;
 share of 1-, 2- and 4-year stretches that beat holding; monthly correlation with the Nasdaq.
 Survivorship: BTC and ETH are the two coins that won. Rules and holding both look better here than they would on a coin picked in 2015.
+
+## Addendum A (after the data check, before any rule was run)
+Daily closes match FRED (stamped one day apart) and Kraken's last 720 days (middle gap 0.01%, largest 0.16%). Two hours of 2017 carry near-zero lows (BTC 04-15, ETH's 06-21 flash crash).
+Hourly lows are floored at half, and highs capped at double, the hour's open / close. Only Supertrend uses highs and lows. ETH misses 208 hours, most in its first week.
