@@ -17,7 +17,7 @@
   if (typeof VIEWS === 'undefined' || typeof PAGES === 'undefined') return;
   const ID = 'holo';
   const host = location.hostname, seg = location.pathname.split('/').filter(Boolean)[0];
-  const OWNER = /\.github\.io$/.test(host) ? host.split('.')[0] : 'demetrades2000-coder';
+  const OWNER = /\.github\.io$/.test(host) ? host.split('.')[0] : 'dcondax1-wq';
   const REPO = /\.github\.io$/.test(host) && seg && !/\./.test(seg) ? seg : 'nq-dashboard';
   // the live branch was on the old, suspended account: asked only on a local test server (dogfood 2026-11-20: 404s on the real site)
   const DEV_ONLY = /^(127\.0\.0\.1|localhost)$/.test(host);

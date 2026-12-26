@@ -63,6 +63,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(u.origin + u.pathname).then((hit) => hit || fetch(req).then((r) => store(new Request(u.origin + u.pathname), r))));
     return;
   }
+  // the shared look and code outside this folder (olympus/, renaissance/): a versioned file never changes, so the saved copy answers, offline too
+  if (req.method === 'GET' && u.origin === scope.origin && !u.pathname.startsWith(scope.pathname) && req.mode !== 'navigate' && u.searchParams.has('v')) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => store(req, r))));
+    return;
+  }
   if (req.method !== 'GET' || u.origin !== scope.origin || !u.pathname.startsWith(scope.pathname)) return;
   if (req.mode === 'navigate') {
     e.respondWith((async () => {

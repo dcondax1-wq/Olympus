@@ -13,7 +13,7 @@ export async function rail() {
   const nav = D.querySelector('.hub-nav'); if (!nav || nav.dataset.rail) return; nav.dataset.rail = '1';
   const r = await fetch(new URL('../../nq/hubs/wall.json', import.meta.url), { cache: 'no-cache' }); if (!r.ok) return; const p = place(await r.json(), location.pathname.split('/').pop()); if (!p) return;
   const go = (h) => new URL('../' + h.href, import.meta.url).href, star = el('button', { type: 'button', class: 'hub-star', 'aria-pressed': String(favs().includes(p.x.id)), 'aria-label': `Favorite: ${p.x.name}` }, pic('M12 4l2.4 5 5.6.7-4.1 3.9 1 5.5L12 16.5l-4.9 2.6 1-5.5L4 9.7 9.6 9z'));
-  star.addEventListener('click', async () => { const c = (await import('../intel/core.js?v=1')).default; c.prefs.fav(p.x.id); star.setAttribute('aria-pressed', String(c.prefs.isFav(p.x.id))); });
+  star.addEventListener('click', async () => { const c = (await import('../intel/core.js?v=2')).default; c.prefs.fav(p.x.id); star.setAttribute('aria-pressed', String(c.prefs.isFav(p.x.id))); });
   Object.assign(star.style, { width: '48px', height: '44px', flex: 'none', display: 'grid', placeItems: 'center', background: 'none', border: '0', padding: '0', cursor: 'pointer', color: 'var(--hub-acc-ink, var(--hub-acc))' });
   const s = star.firstChild; Object.assign(s.style, { width: '22px', height: '22px' }); const css = el('style', {}, '.hub-star[aria-pressed="true"] svg{fill:currentColor}.hub-star:focus-visible{outline:2px solid var(--hub-acc);outline-offset:-2px;border-radius:12px}.hub-nav[data-rail] a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.4}');
   const more = nav.querySelector('.hub-more');                  // the button that opens the rest of the sheet (hubs.js fold) stays

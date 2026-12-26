@@ -4,7 +4,7 @@
  * and ren.money.v1 (fincore.js: what he typed on the Money page). The Personal page (it can carry a passcode) is never read. Nothing is sent.
  * Writes: a habit tick, its undo, and a new habit. They change that one entry in the raw store and leave every other field as it was, so a
  * planner that keeps something this file does not know loses nothing. */
-import * as C from '../plancore.js?v=6';
+import * as C from '../plancore.js?v=7';
 import * as F from '../fincore.js?v=1';
 export { C };
 

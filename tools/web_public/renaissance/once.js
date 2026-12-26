@@ -2,7 +2,7 @@
  * Every intro film, reel and entrance animation (cards rising, scan-in, numbers rolling up, a line drawing on) plays at most ONCE per
  * app open. Going back to a page (back button, swipe back, the iPhone's back/forward cache, the tab bar, a return from a hub) shows
  * it finished, at once. One classic script in <head>, before theme.js, NOT deferred (the decision is made before the first paint):
- *   <script src="once.js?v=1"></script>
+ *   <script src="once.js?v=2"></script>
  * window.OlyOnce
  *   first(name)   true the first time `name` is asked for in this app open (then remembered); false after. Storage blocked: true once
  *                 per page load (so a film still plays, and still only once on this page).

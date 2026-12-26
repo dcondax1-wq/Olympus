@@ -38,7 +38,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=20', biz: './biz.js?v=b22', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js', connect: './connect.js?v=11', fixit: './fixit.js?v=12', now: './now.js?v=6', agent: './agent.js?v=4',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=11', fixit: './fixit.js?v=12', now: './now.js?v=6', agent: './agent.js?v=4',
   book: './book.js?v=4', meaning: './meaning.js?v=3', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
   talk: './talk.js?v=1' };
 const OK = {

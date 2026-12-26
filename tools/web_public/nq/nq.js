@@ -35,7 +35,7 @@ function say(t) { $('status').textContent = t; }
 async function withPost(home) {
   if (!home || S.forced) return home;
   try {
-    const F = window.PC_FEED;                     // index.html loads ../pc_feed.js and ../business/payoutcoach.js before the kit
+    const F = window.PC_FEED;                     // index.html loads ../pc_feed.js and ../business/payoutcoach.js?v=4 before the kit
     if (!F || !F.fetchLatest || !F.homeOver) return home;
     const RL = window.NQ_REAL, known = RL ? RL.ready : null;   // nqreal.js: the last REAL report when the bot is stopped or silent
     const post = await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]);

@@ -27,7 +27,7 @@
   if (h || !sa || sessionStorage.getItem('olympus.home.v1')) return;
   sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');
 } catch (e) { /* stay */ } })();</script>
-<script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
+<script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p4';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
 <script src="../renaissance/theme.js?v=11"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">
@@ -148,7 +148,7 @@ window.addEventListener('error', function (e) {
      page) was remembered for up to 6 h and Jarvis kept saying "not connected" after the bot published. A tap (Refresh) asks at once too.
      async: the file lives in ../olympus/, outside Jarvis's worker, so its saved copy cannot answer for it; a blocking tag made a slow
      network hold the whole start one more round trip (6-12 s). A fetch before it arrives is just one real try, as before quiet-net. -->
-<script src="../olympus/quiet-net.js?v=q9" data-fresh="site:kalshi.json" async></script>
+<script src="../olympus/quiet-net.js?v=q10" data-fresh="site:kalshi.json" async></script>
 <!-- the PC feed (night A sync): the bots' numbers straight from the PC (ntfy, tools/pc_report.py), the same feed the Gate, the hubs and Zenith use;
      data.js lays it over live.json when it is newer. Async: never waited on by the start (a slow network must not hold Jarvis); the next refresh uses it. -->
 <script src="../pc_feed.js?v=n16" id="pcFeedJs" async></script>

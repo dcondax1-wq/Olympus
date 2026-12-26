@@ -151,7 +151,7 @@ function xLeave() { if (X.el && (A.route !== 'x' || A.sub !== X.id)) { hostCall(
 
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
-  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js); the other four keep the plain header
+  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js?v=6); the other four keep the plain header
   if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
   H.dataset.route = A.route;
   const day = C.validDay(A.day || '') ? A.day : now().day;

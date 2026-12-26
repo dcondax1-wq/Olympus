@@ -99,7 +99,7 @@ function parse() {
   return { id: TITLE[parts[0]] ? parts[0] : 'command', path: TITLE[parts[0]] ? parts.slice(1) : [], query: Object.fromEntries(new URLSearchParams(q || '')) };
 }
 let expP = null;
-const exp = () => { if (!expP) expP = import('./core/exp.js').catch(() => { expP = null; return null; }); return expP; };
+const exp = () => { if (!expP) expP = import('./core/exp.js?v=1').catch(() => { expP = null; return null; }); return expP; };
 let resP = null;
 const research = () => { if (!resP) resP = import('./core/research.js').then((m) => m.default || m.research).catch(() => { resP = null; return null; }); return resP; };
 async function leave() { const c = cur; cur = { id: null, page: null, offs: [], ctx: null }; c.offs.splice(0).forEach((f) => { try { f(); } catch (e) { console.error(e); } }); try { if (c.page && c.page.unmount) await c.page.unmount(); } catch (e) { console.error(e); } }

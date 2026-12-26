@@ -17,7 +17,7 @@
 // Kept on this phone: 'jarvis.watch.v1' (8 daily pictures of his account numbers, what was said, what he waved away). No Planner words in it.
 // Plain ES2020, no regex lookbehind. Test: tests/test_w26_j-watch.mjs.
 
-import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CLICK } from './now.js?v=5';
+import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CLICK } from './now.js?v=6';
 
 export const KEY = 'jarvis.watch.v1', MAX_A_DAY = 3, QUIET = [22, 7];
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
@@ -87,7 +87,7 @@ export function createWatchPack(opts) {
   const get = async (p) => { try { return await g0(p); } catch (_) { return null; } };
   const getText = async (p) => { try { return typeof o.getText === 'function' ? await o.getText(p) : typeof o.get === 'function' || typeof o.getJSON === 'function' ? null : await net(p, 'text'); } catch (_) { return null; } };
   const Now = isObj(o.where) && typeof o.where.world === 'function' ? o.where : createNow({ get, now: nowMs, storage: o.storage, ...(typeof o.live === 'function' ? { live: o.live } : {}) });
-  let PM = o.planner || null; const planner = async () => { try { return PM || (PM = await import('../renaissance/plancore.js?v=6')); } catch (_) { return null; } };
+  let PM = o.planner || null; const planner = async () => { try { return PM || (PM = await import('../renaissance/plancore.js?v=7')); } catch (_) { return null; } };
 
   /* ---------------------------------------------------------------------------------------------- everything he could need to hear, read once */
   async function load() {

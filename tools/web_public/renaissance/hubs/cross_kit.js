@@ -1,6 +1,6 @@
 /* Shared by the two cross-market hubs, cryptopulse and dollar (wave 12-26, lane d-crypto): small honest charts for the sheet. Text goes in as text. */
 import { H } from './hubs.js?v=9';
-import { STRIP_HUBS } from './strip.js?v=2';
+import { STRIP_HUBS } from './strip.js?v=3';
 const DOC = document, NS = ['http', '://www.w3.org/2000/svg'].join('');
 export const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 export const svg = (t, a) => { const e = DOC.createElementNS(NS, t); for (const k in a) e.setAttribute(k, String(a[k])); return e; };

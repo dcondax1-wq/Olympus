@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script>/* on a computer JARVIS is the supercomputer, full screen (owner 2026-12-25); ?room=1 = this room and its settings */
 (function(){try{if(top===self&&matchMedia("(min-width:1021px) and (hover:hover) and (pointer:fine)").matches&&!/[?&]room=1/.test(location.search))location.replace("super.html"+location.search);}catch(e){}})();</script>
-<script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
 <script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="hs.css?v=4">
 <link rel="stylesheet" href="jarvis-home.css?v=4"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
 <link rel="preload" as="image" href="assets/jarvis-room-still.webp?v=1" fetchpriority="high">
-<link rel="modulepreload" href="../jarvis/chain.js?v=23"><!-- the brain starts loading with the page, not after it -->
+<link rel="modulepreload" href="../jarvis/chain.js?v=24"><!-- the brain starts loading with the page, not after it -->
 <script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
    A "?t=" request (must be fresh) only shares another fresh one; a plain request may take the fresh one too, and then leaves a copy for the times with no signal (sw.js keeps plain requests only) */
 (function(){var F=window.fetch,M={};if(!F||!window.Response)return;
@@ -170,7 +170,7 @@
   </ul>
 </nav>
 <script src="names.js"></script>
-<script type="module" src="ren-live.js"></script>
+<script type="module" src="ren-live.js?v=d19"></script>
 <script type="module" src="../jarvis/answers.js?v=20"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->

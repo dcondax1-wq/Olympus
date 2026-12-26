@@ -684,7 +684,7 @@ export function createAgent(opts) {
 
 /* ------------------------------------------------------------------------------------------------ the packs of the other lanes */
 // each one optional: a file that is not there (or broken) = JARVIS without that skill, never an error
-export const PACK_FILES = { reach: ['./reach.js', 'createReachPack'], act: ['./act.js', 'createActPack'], visuals: ['./visuals.js', 'createVisualsPack'], eyes: ['./eyes.js', 'createEyesPack'], biz: ['./bizpack/index.js', 'createBizPack'], coach: ['./coach/coach.js', 'createCoachPack'], watch: ['./watch.js', 'createWatchPack'] };
+export const PACK_FILES = { reach: ['./reach.js', 'createReachPack'], act: ['./act.js', 'createActPack'], visuals: ['./visuals.js', 'createVisualsPack'], eyes: ['./eyes.js', 'createEyesPack'], biz: ['./bizpack/index.js?v=1', 'createBizPack'], coach: ['./coach/coach.js?v=1', 'createCoachPack'], watch: ['./watch.js', 'createWatchPack'] };
 /** -> { packs: [pack], mods: { reach, act, visuals, eyes } }; given = { name: module | null } (tests) */
 export async function loadPacks(opts, given) {
   const packs = [], mods = {};

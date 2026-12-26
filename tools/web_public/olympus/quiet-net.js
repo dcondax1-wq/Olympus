@@ -21,7 +21,7 @@
   'use strict';
   if (typeof window === 'undefined' || window.OLYMPUS_NET || typeof window.fetch !== 'function') return;
   var KEY = 'olympus.deadsrc.v1', TTL = 6 * 3600e3, LIMIT_MS = 4000;
-  var OWNER = 'demetrades2000-coder';
+  var OWNER = 'dcondax1-wq';
   var SOURCES = [
     { id: 'raw:nq-dashboard', label: 'PC live feed (raw)', host: 'raw.githubusercontent.com', path: '/' + OWNER + '/nq-dashboard/' },
     { id: 'api:nq-dashboard', label: 'PC live feed (API)', host: 'api.github.com', path: '/repos/' + OWNER + '/nq-dashboard/' },

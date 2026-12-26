@@ -4,7 +4,7 @@
  * Land: worldland.json (Natural Earth, public domain). No live price is read or shown. */
 import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=9';
 import { GLSL, lines, segs, filmed } from './filmkit.js?v=3';
-import { cmeClosed, addDays } from './strip.js?v=2';
+import { cmeClosed, addDays } from './strip.js?v=3';
 
 const N = 276, R = 10, RING = 12.3, BASE = -6.2, HP = 1.2, TAU = Math.PI * 2, RAD = Math.PI / 180, ET = 'America/New_York';
 const PART = ['Asia', 'Europe', 'New York', 'Last hour'], COL = ['#8C9BFF', '#4FD9CF', '#7FD4FF', '#7C8794'], CV = ['--dw-a', '--dw-e', '--dw-n', '--dw-d'];

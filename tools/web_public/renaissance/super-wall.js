@@ -23,7 +23,7 @@ async function load() {
   await Promise.all(Object.entries(S.FILES).map(async ([k, f]) => { try { const r = await fetch('../' + f, { cache: 'no-cache' }); if (r.ok) D[k] = await r.json(); } catch (_) { /* the last good copy stays, its date shows its age */ } })); await mine(); loaded = Date.now(); facts(); if (view === 'wall' && plan()) show(wi); fresh(); }
 function facts() { const x = SUP().data ? SUP().data() : {}; D.M = x.M || null; D.five = x.five || []; }
 /* his own planner, read where it lives (this device); only the desk shows it */
-let PC = null; async function mine() { try { if (!PC) PC = await import('./plancore.js'); const T = PC.normTasks(JSON.parse(get(PC.TASKS_KEY) || '[]')), ST = PC.normState(JSON.parse(get(PC.KEY) || 'null')), s = PC.todaySummary(T, ST, nowMs()), marks = new Set(PC.DAY_MARKS.map((m) => m[0])); D.my = { events: s.events.filter((e) => !marks.has(e.title)), tasks: s.tasks, min: S.et(nowMs()).min }; } catch (_) { D.my = null; } }
+let PC = null; async function mine() { try { if (!PC) PC = await import('./plancore.js?v=7'); const T = PC.normTasks(JSON.parse(get(PC.TASKS_KEY) || '[]')), ST = PC.normState(JSON.parse(get(PC.KEY) || 'null')), s = PC.todaySummary(T, ST, nowMs()), marks = new Set(PC.DAY_MARKS.map((m) => m[0])); D.my = { events: s.events.filter((e) => !marks.has(e.title)), tasks: s.tasks, min: S.et(nowMs()).min }; } catch (_) { D.my = null; } }
 addEventListener('ren:data', () => setTimeout(() => { facts(); fresh(); }, 60)); addEventListener('super:five', () => { facts(); fresh(); });
 
 /* ------------------------------------------------------------------ one screen on the glass */

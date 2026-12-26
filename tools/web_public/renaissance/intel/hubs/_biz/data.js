@@ -6,11 +6,11 @@
  *   agency.offers.v1 (offerscore.js) · argo.goals.v1 (argocore.js) · journal.v1 (journalcore.js) · ren.personal.v1 (bills only; locked = not read)
  * WRITTEN BY THESE HUBS, and nothing else: intel.biz.v1 (what he types in the hubs' own forms; export / import below).
  * Kinds of number: yours (he typed it) · recorded (an app wrote it down as it happened) · estimate (worked out from assumptions, shown). */
-import * as P from '../../../plancore.js';
-import * as F from '../../../fincore.js';
+import * as P from '../../../plancore.js?v=7';
+import * as F from '../../../fincore.js?v=1';
 import * as CRM from '../../../../agency/agencycore.js';
 import * as CALL from '../../../../agency/callcore.js';
-import * as OFF from '../../../../agency/offers/offerscore.js';
+import * as OFF from '../../../../agency/offers/offerscore.js?v=2';
 import * as ARGO from '../../../../argo/argocore.js';
 import { SCHEMA, AREAS } from './schema.js';
 

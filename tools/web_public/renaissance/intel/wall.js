@@ -2,7 +2,7 @@
 // matter today with the reason, then every hub on its shelf, a picture and one live fact each. A favorite star on every tile, a shelf picker,
 // "Flip through" (one hub at a time, full screen, the real 3D view running), and on a computer the real view inside the tile while the mouse
 // rests on it. Text only, never markup from data. The ten plain links in data.html stay for a phone without a script. Test hook: window.WALL.
-import core from './core.js?v=1';
+import core from './core.js?v=2';
 import { etNow, three, reason, nextUp, isNew, ahead, clock } from './today3.js?v=1';
 const { h, icon, prefs } = core, $ = (s) => document.getElementById(s), here = (rel) => new URL(rel, document.baseURI).href;
 const W = window.WALL = { ready: false, hubs: 0, three: [], shelf: '', err: '', live: 0 };

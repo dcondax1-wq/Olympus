@@ -53,7 +53,7 @@
   sound actually played (a tap); the kit's ambient bed waits until then */ (function () { var w = window; if (w.OLYMPUS_SFX) return; var stub = { stub: true, ambient: function () {}, ambientStop: function () {},
   play: function () { if (!stub.go) { stub.go = 1; try { delete w.OLYMPUS_SFX; } catch (e) { w.OLYMPUS_SFX = undefined; } var s = document.createElement('script'); s.id = 'olySfxJs'; s.async = true; s.src = '../olympus/sfx.js?v=s5'; document.head.appendChild(s); } return false; } };
   w.OLYMPUS_SFX = stub; })();</script>
-<script defer src="../pc_feed.js?v=n16"></script><script defer src="nqfeed.js?v=2"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
+<script defer src="../pc_feed.js?v=n16"></script><script defer src="nqfeed.js?v=3"></script><!-- v6: no share button (the old hero is retired) --><script defer src="../business/payoutcoach.js?v=4"></script><!-- night-feedsB: the PC's status post reader and the payout coach, before the kit (a missing file never trips its "could not load") -->
 <script src="../olympus/olympus.js?v=o56" data-app="nq"></script>
 <!-- v6: no app intro on the deck (13 KB gz on the first screen) -->
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4a96c8'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
@@ -171,7 +171,7 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
     </section>
   </div>
   <div class="nqf-panel" id="nqf-accounts" data-nqf-panel="accounts" role="tabpanel" aria-label="Accounts" hidden>
-    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=54" data-css="x-accounts.css?v=43" data-module data-h="1600" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
+    <section class="nqx-slot" id="nqx-accounts" data-nqx="accounts" data-src="x-accounts.js?v=54" data-css="x-accounts.css?v=45" data-module data-h="1600" data-replaces="vaultCard acctMore botsMore" aria-label="Accounts: eval and payout progress" hidden></section>
     <!-- v4: ATLAS's first payout as a vault (DESIGN's NQFX.vault: a drawn vault at once, a 3D steel door + coins after load + idle) -->
     <section class="ag-card card" id="vaultCard" aria-labelledby="vaultH">
       <div class="row"><h2 id="vaultH">ATLAS first payout</h2><span class="pill" id="vaultPill"></span></div>
@@ -415,11 +415,11 @@ html.nqx-film-on, html.nqx-film-on body { overscroll-behavior: none; }
 <script src="../olympus/agora-ui.js?v=38" defer></script>
 <script src="../olympus/gate-nav.js?v=g40" defer></script>
 <link rel="stylesheet" href="brainnow.css?v=4">
-<script type="module" src="nq.js?v=r62"></script>
+<script type="module" src="nq.js?v=r54d9"></script>
 </template>
 <script type="module" src="nqchartfeed.js?v=m3d2"></script>
 <!-- v6: the old land / bots 3D loaders are gone (ONE WebGL context on the page: x-gl's); those cards keep their 2D pictures -->
 <!-- v6: the Pillars 3D strip (three.js + Cinzel on the Perf tab) is retired on the deck: Perf's lane is the performance view -->
-<script src="nqnav.js?v=23" defer></script><script src="x-frame.js?v=82" defer></script><script src="x-frame-cmd.js?v=83" defer></script>
+<script src="nqnav.js?v=7e6" defer></script><script src="x-frame.js?v=82" defer></script><script src="x-frame-cmd.js?v=83" defer></script>
 </body>
 </html>

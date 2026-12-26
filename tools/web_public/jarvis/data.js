@@ -22,7 +22,7 @@
 //   extras      the old Jarvis add-ons: BTC / ETH / SOL from CoinGecko's public price API (CORS open, no key; cached 5 min),
 //               the verse and the quote of the day (bundled here, so they work offline).
 
-export const OWNER = 'demetrades2000-coder';
+export const OWNER = 'dcondax1-wq';
 export const REPO = 'nq-dashboard';
 export const URLS = {
   liveApi: `https://api.github.com/repos/${OWNER}/${REPO}/contents/live.json?ref=live`,

@@ -4,7 +4,7 @@
  *   build(visual, w, h, width, t, big) -> { S, cam, area, hud } | null       the scene for a pane of w x h px; width(text, size, weight) measures
  *   paintHolo(I, g, col, visual, x, y, w, h, t, o) -> true | false           draws it with a 2D canvas; false = the caller draws its flat picture
  * Nothing here reads a file or makes a number: what is drawn is what the visual carries. Test: tests/test_w26_j_visual.mjs */
-import { scene, camera, place, drawLabels, draw2, seq, cl, lerp } from './scene.js?v=1';
+import { scene, camera, place, drawLabels, draw2, seq, cl, lerp } from './scene.js?v=2';
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []), ok = (v) => typeof v === 'number' && Number.isFinite(v), all = (a, f, n = 1) => Array.isArray(a) && a.length >= n && a.every(f);
 export const KINDS_3D = ['road', 'columns', 'beams', 'week', 'ribbon', 'day', 'ring', 'lights', 'dial', 'steps', 'tower', 'map', 'net', 'surface', 'funnel', 'candles', 'timeline'];
 export const fmt = (v, u = '') => { if (!ok(v)) return '-'; const a = Math.abs(Math.round(v * 100) / 100), s = a.toLocaleString('en-US', Number.isInteger(a) ? {} : { minimumFractionDigits: u === '$' ? 2 : 0, maximumFractionDigits: 2 }); return `${v < 0 && a ? '-' : ''}${u === '$' ? '$' : ''}${s}${u === '%' ? '%' : ''}`; };
