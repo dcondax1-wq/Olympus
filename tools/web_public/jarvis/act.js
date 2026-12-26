@@ -400,7 +400,7 @@ export function createActPack(opts) {
     const Z = obj(json(TIMER_KEY)); S.tm = { v: 1, timers: arr(Z.timers).filter((x) => isObj(x) && x.id && num(x.end) && num(x.dur)), watch: arr(Z.watch).filter((x) => isObj(x) && x.id).slice(0, 1) };
     S.locked = !!rd(PER_LOCK);
     const Q = S.locked ? null : json(PER_KEY); if (Q === undefined || (Q && !isObj(Q))) S.bad.per = true;
-    S.per = S.locked ? null : Q || { kind: 'olympus-personal', v: 1 }; if (S.per) for (const k of ['shifts', 'bills', 'dates', 'notes', 'spots']) S.per[k] = arr(S.per[k]);
+    S.per = S.locked ? null : (isObj(Q) && Q) || { kind: 'olympus-personal', v: 1 }; if (S.per) for (const k of ['shifts', 'bills', 'dates', 'notes', 'spots']) S.per[k] = arr(S.per[k]);
     return S;
   }
   const LISTS = [['task', (S) => S.tasks, 'planner'], ['event', (S) => S.st.events, 'planner'], ['pnote', (S) => S.st.notes, 'planner'], ['rem', (S) => S.asst.reminders, 'asst'], ['todo', (S) => S.asst.todos, 'asst'], ['fact', (S) => S.asst.facts, 'asst'],

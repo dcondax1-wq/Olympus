@@ -317,6 +317,21 @@
    "t": "Several things in one sentence: a timer starts at once and the saves share one yes and one undo",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "One damaged saved file (Personal) made JARVIS fail on every ask; it now answers and leaves that file alone",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "43 kinds of save tested: undo puts the phone back exactly as it was, redo brings the change again",
+   "k": "test",
+   "p": "tests/test_w26_j-act.mjs"
+  },
+  {
+   "t": "11,264 asks against damaged and full storage: no crash, and it never says saved when it was not",
+   "k": "result",
+   "p": "tools/web_public/jarvis/act.js"
   }
  ],
  "wire": [
