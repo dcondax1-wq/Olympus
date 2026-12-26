@@ -94,6 +94,12 @@ def part_look():
     LC._guess_only(L, ["exampleplumbing.com"], DAY, shut, lambda u: True, m)
     LC._guess_only(L, ["exampleplumbing.com"], DAY, lambda u: (u, 202, wall, .1), lambda u: True, m)
     check("7c. an address with their name that will not show itself = 'may have a site', never 'no website'", m == ["exampleplumbing.com"] * 2, m)
+    m = []
+
+    def slow(u):
+        raise urllib.error.URLError(TimeoutError())
+    LC._guess_only(L, ["exampleplumbing.com"], DAY, slow, lambda u: True, m)
+    check("7d. an address that exists but times out = 'may have a site'", m == ["exampleplumbing.com"], m)
     check("8. 'maybe' is never ranked as 'no website'", T.judge(L, {"map": MAP, "look": {"d": "2026-12-26", "maybe": "exampleplumbing.com", "tried": 2}}, 2026)["kind"] == "maybe")
 
 

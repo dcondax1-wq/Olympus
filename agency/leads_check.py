@@ -17,6 +17,7 @@ import datetime as dt
 import json
 import os
 import re
+import socket
 import ssl
 import sys
 import time
@@ -267,6 +268,7 @@ MARYLAND = re.compile(r"maryland|,\s*md\b|\bmd\s+2[01]\d{3}", re.I)
 def _guess_only(L, names, today, get, robots, maybe=None):
     maybe = maybe if maybe is not None else []
     lead_key = B.name_key(L["name"])
+    stem0 = (B.guess_domains(L["name"]) or [""])[0].split(".")[0]      # their full name as one word
 
     def full(dom):                                  # the address carries enough of their name to be theirs
         w = dom.split(".")[0]
@@ -283,8 +285,8 @@ def _guess_only(L, names, today, get, robots, maybe=None):
                     maybe.append(dom)              # something is there and turns tools away
                 break
             except Exception as e:  # noqa: BLE001
-                if scheme == "http" and full(dom) and isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
-                    maybe.append(dom)
+                if scheme == "http" and full(dom) and not isinstance(getattr(e, "reason", e), socket.gaierror):
+                    maybe.append(dom)              # the address exists but did not answer this time: not proof of nothing
                 continue
             if st not in B.UP_CODES:
                 break
@@ -306,7 +308,7 @@ def _guess_only(L, names, today, get, robots, maybe=None):
             elif named and L["town"] and L["town"].lower() in low:
                 how = "their name and town are on the page"
             else:
-                if named or (len(key) >= 8 and dom.split(".")[0].startswith(key[:14])) or MARYLAND.search(text[:200000]):
+                if named or (len(stem0) >= 8 and dom.split(".")[0].startswith(stem0)) or MARYLAND.search(text[:200000]):
                     maybe.append(dom)              # a site with their name, but no phone or town of theirs on the first page: he looks himself
                 break
             if is_listing(final):

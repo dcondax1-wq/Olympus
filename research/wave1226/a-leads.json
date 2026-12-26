@@ -1,6 +1,6 @@
 {
  "lane": "a-leads",
- "done": false,
+ "done": true,
  "summary": "100 best local prospects, picked from 1,363 businesses checked today, each with a one-page audit and one next move; nobody was contacted.",
  "items": [
   {
@@ -69,12 +69,12 @@
    "p": "agency/leads_check.py"
   },
   {
-   "t": "77 of the 1,363 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
+   "t": "83 of the 1,363 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
    "k": "found",
    "p": "agency/leads/checked.json"
   },
   {
-   "t": "489 more may have a website under their name: left out instead of being called 'no website'",
+   "t": "491 more may have a website under their name: left out instead of being called 'no website'",
    "k": "found",
    "p": "agency/leads_top.py"
   },
@@ -99,7 +99,7 @@
    "p": "agency/leads_top.py"
   },
   {
-   "t": "59 checks, 16 of them that do-not-contact always wins",
+   "t": "60 checks, 16 of them that do-not-contact always wins",
    "k": "test",
    "p": "tests/test_w26_a_leads.py"
   }
