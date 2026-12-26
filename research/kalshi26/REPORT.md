@@ -37,7 +37,7 @@ If the clock repeats its test in full it is about $1.30 a week on $100 and $13 o
 ## What each lane found
 | Lane | Tried | Result |
 |---|---|---|
-| Weather | 87 variants | 0 pass. Calm-day favourite: +6.5c on 305 old bets, then -0.2c on 175 days nobody had read (my own scoring, range -10% to +10%) |
+| Weather | 87 variants | 0 pass. Calm-day favourite: +6.5c on 305 old bets, then nothing on 175 bets from days nobody had read: -0.8c by the lane's count, -0.2c by mine (range -10% to +10%) |
 | S&P / Nasdaq | 172 rules | 0 pass. The one frozen lead made +8.3c when picked and lost 16.5c on 43 new bets |
 | US releases | 40 rules | Nothing proven. Best +13.5% on 183 bets, less than luck reaches over 40 tries. The price beat the public nowcasts on inflation |
 | Bitcoin / ether | 68 settings | 0 pass. In the last minute the crowd is already right |
