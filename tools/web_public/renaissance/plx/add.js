@@ -9,6 +9,8 @@
 import { makeCore, KINDS } from './add-core.js?v=1';
 
 const HINT = { task: 'Call mom tomorrow 3pm', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
+/* one example a visit: he learns what it understands without a page of help */
+const TASKS = ['Call mom tomorrow 3pm', 'Gym in 20 min for 1h', 'Pay rent on the 1st of every month', 'Pack tonight: passport, charger, tickets', 'Send the invoice friday morning !1', 'Take the bins out every tuesday night', 'Study mon, wed and fri at 6pm', 'Renew the car plates by jan 15'];
 const VERB = { task: 'Add task', event: 'Add event', priority: 'Add priority', goal: 'Add goal', win: 'Add win', waiting: 'Add to waiting' };
 const coreOf = new WeakMap();
 const parts = (p) => `${p.checklist.length} part${p.checklist.length === 1 ? '' : 's'}`;
@@ -33,7 +35,7 @@ loadCss();   // with the file itself, so the first sheet opens dressed
 /** builds the add box into el. o: { day, text, full, page: true on #x/add, done() after a save, tools: the three quiet rows } */
 function addBox(E, el, S, o) {
   const { C, ui, X, A, h, clear } = E, id = 'plxAddText';
-  const inp = h('textarea', { id, class: 'pa-in', rows: '1', maxlength: '300', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', 'aria-label': 'What do you want to add?', 'aria-describedby': 'plxAddSaw' });
+  const inp = h('textarea', { id, class: 'pa-in', rows: '1', maxlength: '2000', autocomplete: 'off', autocapitalize: 'sentences', enterkeyhint: 'done', 'aria-label': 'What do you want to add?', 'aria-describedby': 'plxAddSaw' });
   const mic = micFor(E, inp), row = h('div', { class: 'pa-box' }, inp, mic);
   const saw = h('div', { class: 'pa-saw', id: 'plxAddSaw', 'aria-live': 'polite' }), kinds = h('div', { class: 'pa-kinds', role: 'group', 'aria-label': 'What it is' });
   const go = h('div', { class: 'pa-go' }), rest = h('div', { class: 'pa-rest' }), said = h('p', { class: 'pa-said', role: 'status' });
@@ -122,10 +124,11 @@ function addBox(E, el, S, o) {
   }
   function draw() {
     const has = !!S.text.trim(), p = has ? read() : null, kind = p ? p.kind : S.kind || 'task'; size();
-    inp.placeholder = HINT[kind]; clear(saw); clear(go); clear(rest); clear(kinds);
+    inp.placeholder = kind === 'task' ? TASKS[(S.hint || 0) % TASKS.length] : HINT[kind]; clear(saw); clear(go); clear(rest); clear(kinds);
     if (p) {
       saw.appendChild(h('p', { class: 'pa-title', text: p.text })); const ch = chipRow(p); if (ch.length) saw.appendChild(h('div', { class: 'pa-chips' }, ch));
-      if (S.edit) saw.appendChild(editor(p)); for (const n of [warn(p), where(p)]) if (n) saw.appendChild(n);
+      if (S.edit) saw.appendChild(editor(p)); const many = X.splitSaid(S.text); if (many.length) saw.appendChild(h('button', { type: 'button', class: 'pa-chip many', onclick: () => listSheet(E, { text: many.join('\n'), day: S.day }) }, ui.ico('checklist'), `Make it ${many.length} entries`));
+      for (const n of [warn(p), where(p)]) if (n) saw.appendChild(n);
     }
     for (const [k, l] of KINDS) kinds.appendChild(h('button', { type: 'button', 'aria-pressed': String(k === kind), onclick: () => { S.kind = k; S.edit = ''; draw(); inp.focus({ preventScroll: true }); } }, ui.ico({ task: 'checkbox', event: 'calendar', priority: 'bolt', goal: 'target', win: 'trophy', waiting: 'hourglass' }[k]), h('span', { text: l })));
     if (p) {
@@ -280,13 +283,16 @@ async function share(E, text, name) {
 }
 
 /* ------------------------------------------------------------------ the two doors */
-const fresh = (day, text) => ({ text: text || '', keep: [], over: {}, kind: '', edit: '', day: day || '', slot: null });
+const fresh = (day, text) => ({ text: text || '', keep: [], over: {}, kind: '', edit: '', day: day || '', slot: null, hint: seen++ });
+let seen = Math.floor(Date.now() / 36e5) % TASKS.length;
 /** the sheet behind the page's Add button */
 export function openAdd(api, day, opts) {
   const E = env(api), o = opts || {}; shown = fresh(day, o.text); if (o.kind) shown.kind = o.kind; const S = shown; let box = null;
   E.ui.sheet('Add', (b) => { const root = E.h('div', { class: 'plx-add main' }); b.appendChild(root); const x = addBox(E, root, S, { full: o.full }); box = x; });
   if (box) box.focus();   // inside the tap itself, so the iPhone keyboard comes up
 }
+/** the same reader for the page's smaller add fields: const p = readLine(C)(text, day, min, { status }) */
+export const readLine = (C) => { if (!coreOf.has(C)) coreOf.set(C, makeCore(C)); return coreOf.get(C).readLine; };
 let live = null;
 export default {
   id: 'add', title: 'Add anything', line: 'Type or say it, paste a list, bring in a calendar file', slots: [], order: 5,

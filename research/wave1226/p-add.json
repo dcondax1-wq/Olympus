@@ -34,6 +34,11 @@
    "p": "Add"
   },
   {
+   "t": "Say several things in one breath (\"call mom at 3, then buy milk, then pay rent friday\") and one tap makes them separate entries",
+   "k": "new",
+   "p": "Add"
+  },
+  {
    "t": "Paste a list: many tasks at once, a line like \"Monday:\" dates what is under it, indented lines become parts, ticked-off and double lines are left unpicked, one Undo for all",
    "k": "new",
    "p": "Add, Paste a list"
@@ -74,12 +79,12 @@
    "p": "plx/add-core.js"
   },
   {
-   "t": "490 checks pass: 179 sentences with everything each must give, 61 older phrases on 4 clocks give the same task as before, 4,000 random word mixes, lists, calendar files out and back in",
+   "t": "498 checks pass: 179 sentences with everything each must give, 61 older phrases on 4 clocks give the same task as before, 4,000 random word mixes, lists, calendar files out and back in",
    "k": "test",
    "p": "tests/test_w26_p-add.mjs"
   },
   {
-   "t": "65 checks on the page itself, phone and desktop, dark and light: what he types is what is stored, one Undo takes back a whole list or file, text in a file never becomes part of the page",
+   "t": "69 checks on the page itself, phone and desktop, dark and light: what he types is what is stored, one Undo takes back a whole list or file, text in a file never becomes part of the page",
    "k": "test",
    "p": "tests/test_w26_p-add_page.mjs"
   },
@@ -114,6 +119,7 @@
   "renaissance/planner.js imports: import * as UI from './planui.js?v=9'; is already there on night-1226-p-look, nothing to add (without that branch: add it, same ?v= as the line beside it)",
   "renaissance/planner.js, above openCreate: let ADD = null; import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   (loaded ahead, so the tap itself opens it and the iPhone keyboard comes up)",
   "renaissance/planner.js, first line of openCreate(): if (ADD) { const d = A.day || now().day, ws = C.weekStart(d); try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn(e); } }   (the old list of six stays under it as the fallback; no second Add button)",
+  "optional, planui.js quickAdd (Later and the other small add fields, still the old reader): const parse = () => { const T = now(), o = { status: o_status }; return (A.readLine || C.parseQuick)(inp.value, T.day, T.min, o); } with o_status = the status it passes today, and in planner.js where ADD arrives: A.readLine = m.readLine(C);  Then \"fri 3pm\", \"in 20 min\" and \"tonight at 9\" are right there too",
   "sw.js: add ./renaissance/plx/add.js?v=1, ./renaissance/plx/add-core.js?v=1 and ./renaissance/plx/add.css?v=1 beside the other plx files, so Add works without a signal",
   "tests/run_area.py (planner area): node tests/test_w26_p-add.mjs (fast) and, with the browser suites, node tests/test_w26_p-add_page.mjs"
  ],

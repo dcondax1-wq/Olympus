@@ -265,6 +265,11 @@ export function makeCore(C) {
     delete r.part; delete r.unit; delete r.asap; delete r.allDay;
     return r;
   }
+  /** for the page's smaller quick-add fields: the same fields as parseQuick, read by this reader when it is a plain task */
+  function readLine(input, today, nowMin, o) {
+    const p = parse(input, today, nowMin, o); if (p.kind !== 'task' && !p.guess.kind) return C.parseQuick(input, today, nowMin, o);
+    const q = parse(input, today, nowMin, { ...(o || {}), kind: 'task' }); q.checklist = q.checklist.map((t) => ({ text: t })); delete q.kind; return q;
+  }
   function tidy(t) {
     let s = clip(t, C.MAX.text); for (let k = 0; k < 3; k++) s = s.replace(/[\s,;:-]+$/, '').replace(/\s+(at|on|by|for|in|from|due|every|the|and)$/i, '').replace(/^(?:[,;:-]+\s*|(?:at|on|by|and)\s+)/i, '');
     return s;
@@ -493,6 +498,12 @@ export function makeCore(C) {
   /** the open tasks of a day as template lines ("save this day as a template") */
   function linesOfDay(tasks, day) { return tasks.filter((t) => !t.done && t.due === day).sort(C.sortTasks).map((t) => [t.text, t.time ? C.fmtTime(t.time).replace(' ', '').toLowerCase() : '', t.est ? `${t.est} min` : '', t.prio ? '!' + t.prio : '', ...t.tags.map((g) => '#' + g)].filter(Boolean).join(' ')).join('\n'); }
 
+  /** several things said in one breath ("call mom at 3, then buy milk, then pay rent friday") -> one line each; [] when it is one thing */
+  function splitSaid(input) {
+    const q = String(input || '').replace(/[\u201c\u201d]/g, '"').replace(/\s+/g, ' ').trim(); if (q.length < 12 || /"/.test(q)) return [];
+    const l = q.replace(/(\S*[a-z0-9]{2})[.!?] +(?=[A-Z])/g, (m, w) => (/^(?:mrs?|ms|dr|st|vs|etc|inc|no|prof)$/i.test(w) ? m : w + '\n')).replace(/ *; */g, '\n').replace(/,? (?:and )?(?:then|after that|also) (?=\S)/gi, '\n').split('\n').map((t) => tidy(t.replace(/^(?:and|then|also) /i, ''))).filter(Boolean);
+    return l.length > 1 && l.length <= 30 && l.every((t) => /\s/.test(t)) ? l : [];
+  }
   const nthWords = (n) => `${RANKW[n[0]]} ${C.WD[n[1]]} of the month`;
-  return { parse, nthWords, offers, calFor, phraseOf, taskOf, eventsOf, clash, readList, readIcs, writeIcs, STARTERS, normTemplates, linesOfDay, LIMITS, KINDS };
+  return { parse, splitSaid, readLine, nthWords, offers, calFor, phraseOf, taskOf, eventsOf, clash, readList, readIcs, writeIcs, STARTERS, normTemplates, linesOfDay, LIMITS, KINDS };
 }
