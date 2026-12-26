@@ -188,5 +188,24 @@
   "why": "Kalshi pays people who keep orders in thin markets.",
   "kill": "Rewards minus bad fills at zero or less after 14 days.",
   "check": "The formula promises a lot, but no payment was ever seen. In 35 minutes tonight on $100: about $1.85 of rewards against $1.74 lost on one fill. Counted as $0 until a 14-day paper record says otherwise."
+ },
+ {
+  "id": "bias_say",
+  "name": "Will X say Y",
+  "lane": "k-bias",
+  "verdict": "watch",
+  "n": 277,
+  "days": null,
+  "winRate": null,
+  "price": null,
+  "cents": -4.1,
+  "lo": null,
+  "hi": null,
+  "week": null,
+  "room": null,
+  "streak": null,
+  "why": "What a speaker said before could be worth more than the price knows.",
+  "kill": "Not above zero on 100 more events.",
+  "check": "The best cell made +15.2c on 47 older bets, then lost 4.1c on 277 newer ones. 29 cells counted, 0 passed. Betting on the word's own past: +3.5c on 78 newer bets (-20% to +35% per $1), not proven."
  }
 ]

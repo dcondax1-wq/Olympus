@@ -79,6 +79,11 @@
    "p": "tests/test_w26_k_cap.py"
   },
   {
+   "t": "32 random bets from four lanes compared with Kalshi's own records: 32 of 32 results and prices right",
+   "k": "test",
+   "p": "research/kalshi26/k-cap/sample.py"
+  },
+  {
    "t": "One report for all ten lanes",
    "k": "new",
    "p": "research/kalshi26/REPORT.md"
