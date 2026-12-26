@@ -39,14 +39,23 @@ Formula fixed before the run: real fills, half-year blocks, Jan-Jun 2026 left ou
 With perfect 1-tick fills the average month is $447 (-$14 to $908). **The gap, $300 a month, is only fill quality.**
 Other ways to do the sum (checked afterwards) give -$10 to $364 at real fills, so "somewhere near zero to a few hundred" does not hang on my formula.
 
-(25K account odds: still running.)
+**On a Builder 25K at real fills** (bot's own sizing, 6 months, 2,000 made-up runs a row, your $63 price)
+
+| | Passes the eval | One $63 buy reaches a first payout | That buy, to you after 6 months (average) | Funded account reaches a first payout | Funded account lost within 6 months |
+|---|---|---|---|---|---|
+| Every half-year equally likely (fits the honest number) | 37% | 20% | $121 | 36% | 66% |
+| If markets are like 2021-25 | 21% | 3% | -$49 | 21% | 81% |
+| If they stay like Jul - Dec 2026 | 86% | 71% | $712 | 89% | 10% |
+
+So a $63 try pays for itself on average ($121), but about 4 in 5 tries pay nothing. The average comes from a few good runs, and in a market like 2021-25 each try loses about $49 of the $63.
+Each run draws its days from one stretch of the market, so it assumes the mood does not change halfway. This table uses the published (shifted) price level.
 
 ## Is it luck?
 **The pattern is probably not luck. The size of the profit may be.**
 - **Fake markets with no pattern.** 200 copies of the real five years, each bar turned up or down by a coin, so the swings are the same but direction means nothing. ATLAS's own code ran on all of them (cheap fills).
   The real market beat all 200 in R a trade, in 2021-25 (+0.075R against -0.061R on average) and in Jul-Dec 2026 (+0.634R against -0.018R): p 0.005, the smallest 200 copies can show. After Oct 16: p 0.045.
   One member at a time it is weaker: 2021-25 p 0.09 EMA, 0.055 MACD, 0.065 S/R; Jul-Dec p 0.01, 0.15, 0.07.
-- **Fake markets, with a rule search on each.** Still running (22 copies done).
+- **Fake markets, with a rule search on each.** Still running.
 - **Coin-flip side** (ATLAS without the "never against LIT" rule, cheap fills). Same trades, side by coin flip: 2021-25 beats 97% of flips (p 0.033), Jul-Dec 2026 beats 99.9% (p 0.001), after Oct 16 98% (p 0.020). Alone, only S/R is clear in 2021-25 (p 0.019; MACD 0.15, EMA 0.39).
 - **Random day, same clock time.** 2021-25 p 0.013, Jul-Dec p 0.001, after Oct 16 p 0.035.
 - **How hard was the search?** About 616,000 versions were tried. The best of that many worthless versions would score about t 4.5 by luck; the three picks scored 1.90 (EMA), 2.32 (MACD) and 3.50 (S/R) in Jan-Jun 2026. So the Jan-Jun result proves nothing by itself.
