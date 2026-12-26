@@ -98,7 +98,11 @@ core.metric = (id) => {
   if (!metricCache.has(id)) metricCache.set(id, readMetric(id)); return metricCache.get(id);
 };
 core.metrics = (ids) => Promise.all(ids.map((id) => core.metric(id)));
+/** the private business, planner and money figures live with their hubs (hubs/_biz/metrics.js): fetched once, the first time a number is not known here */
+let bizP = null;
+const biz = () => (bizP = bizP || import(new URL('hubs/_biz/metrics.js?v=1', HERE).href).then((m) => { m.register(core); }).catch(() => {}));
 async function readMetric(id) {
+  if (!defs.has(id)) await biz();
   const d = defs.get(id);
   if (!d) return { id, label: id, value: null, text: '', unit: '', at: '', source: null, how: '', kind: 'live', private: false, need: 'This number has no definition yet' };
   const out = { id, label: d.label, value: null, text: '', unit: d.unit, at: '', source: d.source || null, how: d.how, kind: d.kind, area: d.area, private: !!d.private, good: d.good || '', need: '' };
@@ -242,7 +246,7 @@ core.spark = (series, o = {}) => {
 /** the standard number block: label, value, kind and age, its line; a tap opens its source card (core.source) */
 core.stat = (id, o = {}) => {
   const el = core.h('button', { type: 'button', class: 'ix-stat', 'data-metric': id, onclick: () => core.source(id) }, core.h('span', { class: 'ix-stat-k', text: (core.def(id) || {}).label || id }), core.h('b', { class: 'ix-stat-v', text: '\u2026' }), core.h('small', { class: 'ix-stat-s' }));
-  core.metric(id).then((m) => { el.dataset.kind = m.kind; if (m.private) el.dataset.private = ''; if (m.tone) el.dataset.tone = m.tone;
+  core.metric(id).then((m) => { el.children[0].textContent = m.label; el.dataset.kind = m.kind; if (m.private) el.dataset.private = ''; if (m.tone) el.dataset.tone = m.tone;
     el.children[1].textContent = m.value == null ? '\u2013' : m.text; el.children[2].textContent = m.value == null ? m.need : [KINDS[m.kind], m.at ? core.fmt.ago(m.at) : ''].filter(Boolean).join(', '); if (m.value == null) el.dataset.empty = '';
     const cut = core.inRange(m.series, o.range); if (o.spark !== false && (cut.length > 2 || m.series.length > 2)) el.append(core.spark(cut.length > 2 ? cut : m.series, { label: `${m.label}, its history` })); });
   return el;

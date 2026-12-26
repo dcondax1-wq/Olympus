@@ -51,7 +51,7 @@ async function item(hub, used, form) {
   return a;
 }
 async function room(cat) {
-  const list = hubsOf(cat.id).filter((x) => x.id !== 'knowledge-graph' && x.id !== 'giant'), used = new Set(), sec = $(`cat-${cat.id}`), box = sec.querySelector('.lx-body'); if (!box || !list.length) return;
+  const list = hubsOf(cat.id), used = new Set(), sec = $(`cat-${cat.id}`), box = sec.querySelector('.lx-body'); if (!box || !list.length) return;
   const deck = cat.layout === 'deck', top = /^(journal|ledger|lab)$/.test(cat.layout) ? null : await lead(list[0], used), rest = top ? list.slice(1) : list;
   // desk and report rooms: up to four windows with a hub's own live preview, then rows. Hubs that still wait for data share one quiet fold
   const win = new Set((deck ? rest : cat.layout === 'journal' ? [] : rest.filter((x) => MODS.has(x.id) && x.state !== 'needs').slice(0, 4)).map((x) => x.id)), glide = [], rows = [], wait = [];

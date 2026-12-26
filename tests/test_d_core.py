@@ -38,7 +38,7 @@ const phone = {}; globalThis.localStorage = { getItem: (k) => phone[k] ?? null, 
 const core = (await import(process.argv[2])).default, web = process.argv[3], NOW = Date.parse('2026-12-25T23:30:00Z');
 core.io = { json: async (p) => JSON.parse(readFileSync(web + '/' + p, 'utf8')), store: (k) => phone[k] ?? null, now: () => NOW };
 core.range = core.makeRange('30d');
-const o = { metrics: [] }; o.undef = (await core.registry()).hubs.flatMap((x) => x.metrics).filter((m) => !core.has(m));
+const o = { metrics: [] }; o.undef = (await core.registry()).hubs.flatMap((x) => x.metrics).filter((m) => !core.has(m) && !/^revenue\./.test(m));   // revenue.* comes with the business hubs
 for (const d of core.defs()) { const m = await core.metric(d.id); o.metrics.push({ id: d.id, value: m.value, text: m.text, kind: m.kind, need: m.need, at: m.at, src: m.source && m.source.name, how: m.how, priv: m.private, bad: m.series.filter((p) => !Number.isFinite(p[1])).length }); }
 o.none = await core.metric('no.such'); o.r7 = core.makeRange('7d'); o.y = core.makeRange('yesterday');
 const s = []; for (let i = 0; i < 14; i++) s.push([core.addDays('2026-12-12', i), i < 7 ? 10 : 20]);
