@@ -1,0 +1,20 @@
+{
+ "metals_clock": {
+  "level": 2,
+  "levelName": "historically supported",
+  "edge": "Buy gold down at 05:15 ET, gold and silver up at 16:45 ET, 20 seconds after the open, never over 70c, hold 15 minutes. The paper desk takes every one of these: one contract for every $100.",
+  "evidence": "Rebuilt from Kalshi's public trades, Nov 19 - Dec 24: 70 bets, 64% won at 54c, +16% per $1, range -4% to +37%: not proven. Published before with another weighing: +24% (+4% to +44%). Almost all of it is gold at 16:45. The same clock on platinum, palladium and copper: +0.8%.",
+  "verdict": "Best lead we have, not proven. Paper only: the range includes zero and it fails on the sister metals. Since 12-26 the paper desk follows the tested rule exactly (up to 70c); older paper bets, if any, are counted apart.",
+  "fails": "The low end of the range is still under zero after 155 recorded bets, or the average price passes 58c.",
+  "numbers": {
+   "bets": 70,
+   "days": 25,
+   "winRate": 0.643,
+   "avgPrice": 0.54,
+   "netPer$1": 0.1586,
+   "ciLow": -0.0425,
+   "ciHigh": 0.3731,
+   "newest14daysPer1": 0.133
+  }
+ }
+}

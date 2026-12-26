@@ -8,7 +8,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-sys.path.insert(0, os.path.join(ROOT, "research", "kalshi26", "k-cap"))
+sys.path[:0] = [os.path.join(ROOT, "research", "kalshi26", "k-cap"), os.path.join(ROOT, "tests")]
 from kalshilab import base, execution, store  # noqa: E402
 import kx  # noqa: E402
 

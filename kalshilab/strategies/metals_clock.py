@@ -36,7 +36,7 @@ def ticker(series, opened):
 class MetalsClock(Strategy):
     id = "metals_clock"
     name = "Gold and silver clock"
-    level = 3
+    level = 2                                                   # 12-26: the rebuilt range includes zero
     info = {"rank": 1, "version": clock.VERSION}
 
     def scan(self, ctx):
