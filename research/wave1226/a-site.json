@@ -1,0 +1,133 @@
+{
+ "lane": "a-site",
+ "done": false,
+ "summary": "The agency has its own public website: a street at dusk where the visitor types his shop's name and sees it light up on a sign, then real sample sites, the four problems it fixes, every price and a contact form. Plus a personal page you can send to one business with its name already on the sign.",
+ "items": [
+  {
+   "t": "New public website, 8 pages, 16 town pages and their list, light and dark, phone first; the opening is a street of five shops whose lights come on",
+   "k": "new",
+   "p": "agency/launch/"
+  },
+  {
+   "t": "Type a business name and it lights up on the sign in the middle of the street; tap a shop to switch its lights, drag to walk",
+   "k": "new",
+   "p": "agency/launch/index.html"
+  },
+  {
+   "t": "Personal page for one business: its name in the headline and on the sign, its trade's own list, a sample for its trade, the price",
+   "k": "new",
+   "p": "agency/showcase/index.html"
+  },
+  {
+   "t": "Link maker: type the business, pick the trade, copy the link and the message to send after they said 'send it'",
+   "k": "new",
+   "p": "agency/showcase/make.html"
+  },
+  {
+   "t": "One brand file for all client pages: colours, type, corners, buttons, light and dark, every text colour 4.5:1 or better",
+   "k": "new",
+   "p": "agency/launch/brand.css"
+  },
+  {
+   "t": "Sample sites open live inside a phone on a big screen, and simply open on a phone",
+   "k": "new",
+   "p": "agency/launch/work.html"
+  },
+  {
+   "t": "Same shop, two first looks: a switch shows what people see when they look a business up with nothing there, and with a site",
+   "k": "new",
+   "p": "agency/launch/index.html"
+  },
+  {
+   "t": "'What would it have to bring you?': pick jobs a year, see what each one must leave to cover the bill (12 jobs = $204 each for the Starter site). Plain division, no promise",
+   "k": "new",
+   "p": "agency/launch/pricing.html"
+  },
+  {
+   "t": "First year, all in, for every plan: $2,448, $1,788, $4,088, $3,448",
+   "k": "new",
+   "p": "agency/launch/pricing.html"
+  },
+  {
+   "t": "Services page sorted by the problem (not found, found and left, nobody answers, came once) with where each one's price lives",
+   "k": "new",
+   "p": "agency/launch/services.html"
+  },
+  {
+   "t": "Contact form that writes the message as you type and opens the visitor's own mail or text app; a copy button when no email is set",
+   "k": "new",
+   "p": "agency/launch/contact.html"
+  },
+  {
+   "t": "A message from the form turns into the agency's one intake file with one command: python tools/agency_site.py --intake message.txt",
+   "k": "new",
+   "p": "tools/agency_site.py"
+  },
+  {
+   "t": "16 town pages now give advice for that trade, a sample to try and the towns close by, not only a count",
+   "k": "fix",
+   "p": "agency/launch/areas/"
+  },
+  {
+   "t": "The old showcase said 'Cancel any time' while the care plan has a 12-month term: gone, the real terms are on every page",
+   "k": "fix",
+   "p": "agency/showcase/"
+  },
+  {
+   "t": "The old showcase promised every review answered within a day; the plan says 2 days: corrected",
+   "k": "fix",
+   "p": "agency/showcase/brand.json"
+  },
+  {
+   "t": "The old showcase showed 'Case study coming soon' three times to prospects: removed until there is a real one",
+   "k": "fix",
+   "p": "agency/showcase/"
+  },
+  {
+   "t": "The old Work page listed real local businesses that never hired us as our work: only made-up sample businesses now",
+   "k": "fix",
+   "p": "agency/launch/work.html"
+  },
+  {
+   "t": "Fake phone and email no longer show anywhere: until yours are set the page says they are on their way and hides the call button",
+   "k": "fix",
+   "p": "agency/launch/"
+  },
+  {
+   "t": "Search engines get the business facts, the questions and one service per town, and nothing until the agency has a name",
+   "k": "new",
+   "p": "agency/launch/"
+  },
+  {
+   "t": "First load 132 KB before compression, no 3D library any more (the old page loaded a 3D city)",
+   "k": "result",
+   "p": "agency/launch/"
+  },
+  {
+   "t": "The shed sample shows an invented '4.9 from 412 backyards' rating on its first screen: left out of our site, needs fixing in the sample",
+   "k": "found",
+   "p": "agency/demos/shed/index.html"
+  },
+  {
+   "t": "'All demos' on every sample leads a prospect to the owner's gallery with his prices and pitch lines",
+   "k": "found",
+   "p": "agency/demos/"
+  },
+  {
+   "t": "The settings example still says 'Month to month: cancel any time', against the 12-month care plan",
+   "k": "found",
+   "p": "agency/config.example.json"
+  }
+ ],
+ "wire": [
+  "sw.js cache number: left alone on this branch, bump_versions raises it at the merge",
+  "After the demo lanes are merged: python tools/agency_site.py --shots  (takes a phone picture of every demo folder and rebuilds the site; words come from a \"demos\" list in agency/demos/summary.json or each demo's own description)",
+  "agency/demos/*/index.html: the 'All demos' link should go to ../../launch/work.html, not the owner's gallery",
+  "tools/web_public/agency/index.html tile 'showcase': point 'Your own agency website' at launch/ and add a second tile 'Link maker' to showcase/make.html",
+  "agency/config.example.json terms: '12 months, then month to month with 30 days notice'"
+ ],
+ "left": [
+  "Agency name, phone, email and web address are yours to pick (agency/showcase/brand.json); the site stays hidden from search until then",
+  "Frame rate on a real iPhone not measured, only in a software browser"
+ ]
+}

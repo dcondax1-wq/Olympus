@@ -1,0 +1,9 @@
+:root{--dw:500;--dt:-.045em;--dl:1.02;--mark:50%}
+.hero h1,.pagehead h1{font-size:clamp(2.7rem,7vw,6rem);font-weight:400}
+.hero{border-bottom:1px solid var(--line)}
+.hero-in{align-items:end}
+.ix a{font-weight:400;min-height:72px}
+.ix a:hover{color:var(--accent-text)}
+h2{font-weight:400;font-size:clamp(2rem,4.4vw,3.2rem)}
+.band{background:var(--accent);color:var(--accent-ink)}.band .btn.hot{background:var(--accent-ink);color:var(--accent)}.band .btn.line{color:var(--accent-ink)}
+.svc h3{font-weight:500}

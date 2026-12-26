@@ -1,0 +1,17 @@
+/* Oxbow Build: the blueprint is the brand. Cobalt sheet, white line, plywood-pale paper, one marking-paint orange. */
+@font-face{font-family:Overpass;font-weight:100 900;src:url(../fonts/overpass-var.woff2) format("woff2");font-display:swap}
+@font-face{font-family:OverpassMono;font-weight:300 700;src:url(../fonts/overpass-mono-var.woff2) format("woff2");font-display:swap}
+:root{--bg:#eef2f8;--ink:#0b1f4b;--soft:#4a5a7d;--line:#c3cee2;--edge:#7f8fb2;--card:#fff;--accent:#e2430c;--on-accent:#fff;--sheet:#1a47b8;--sheet2:#143a99;--display:Overpass,"Helvetica Neue",Arial,sans-serif;--body:Overpass,"Helvetica Neue",Arial,sans-serif;--mono:OverpassMono,ui-monospace,Menlo,monospace;--dw:800;--r:4px;--sr:6px;--focus:#e2430c}
+:root{--accent:#c93a08}
+[data-t=dark]{--bg:#0a1430;--ink:#eaf0ff;--soft:#a5b4d8;--line:#263761;--edge:#6478a8;--card:#111f45;--accent:#ff6a33;--on-accent:#1b0a02;--sheet:#112c73;--sheet2:#0d235d;--focus:#ff8a5c}
+h1{font-size:clamp(2.7rem,11.4vw,5.8rem);line-height:.98;letter-spacing:-.035em;font-weight:850}h2{font-size:clamp(1.9rem,7.2vw,3.25rem);line-height:1.04;letter-spacing:-.03em}h3{font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;font-weight:700}
+.head{background:var(--sheet);color:#fff}.head .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;padding-top:10px}.logo{margin-right:auto;display:flex;align-items:center;gap:10px;min-height:44px;text-decoration:none;font-weight:850;font-size:1.25rem;letter-spacing:-.02em}.logo svg{width:34px;height:34px}
+.nav{order:9;width:100%;display:flex;gap:22px}.nav a{min-height:44px;display:flex;align-items:center;text-decoration:none;font-weight:600;color:#d5e0ff}.nav a[aria-current]{color:#fff;box-shadow:inset 0 -3px #fff}
+@media(hover:hover){.nav a:hover{color:#fff}}@media(min-width:800px){.nav{order:0;width:auto;margin-right:16px}.head .wrap{padding-block:12px}}
+.small{min-height:44px;padding:8px 16px;font-size:.9375rem}.head :focus-visible,.hero :focus-visible{outline-color:#fff}
+section{padding:64px 0}@media(min-width:800px){section{padding:112px 0}}
+.lead{font-size:1.1875rem;line-height:1.5;max-width:32em}.acts{display:flex;flex-wrap:wrap;gap:12px}
+.foot{background:var(--sheet2);color:#d5e0ff;padding:48px 0 calc(48px + env(safe-area-inset-bottom,0px))}.foot .wrap{display:grid;gap:20px}.foot a{color:#fff;display:inline-flex;min-height:44px;align-items:center}@media(min-width:800px){.foot .wrap{grid-template-columns:2fr 1fr 1fr}}.foot h2{color:#fff}
+/* Overpass sits high in its box: nudge button words down to the middle */
+.btn{padding-top:14px;padding-bottom:8px}.small{padding-top:11px;padding-bottom:6px}.nav a,.logo{padding-top:4px}
+[data-t=light] .head .btn{background:#fff;color:#12357f}

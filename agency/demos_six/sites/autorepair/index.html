@@ -1,0 +1,25 @@
+<!-- Bay Four Auto | Pull a brake apart on the page, see every part, what it does and what it costs before you say yes. -->
+<section class="hero" aria-labelledby="h">
+  <div class="wrap"><h1 id="h">See what you're paying for</h1></div>
+  <div class="stage" aria-hidden="true"></div>
+  <div class="wrap ctl"><label for="open">Take the wheel off</label><input id="open" type="range" min="0" max="100" value="0"></div>
+</section>
+<section class="parts"><div class="wrap"><div class="tabs" role="group" aria-label="Pick a part"></div>
+  <div class="part" aria-live="polite"><h2></h2><p class="what"></p><dl></dl></div></div></section>
+
+<section class="pads"><div class="wrap">
+  <div><h2>How long have your pads got?</h2><p class="lead">We measure all four corners and text you the number. Slide to what yours says.</p>
+    <label class="mm" for="mm"><output for="mm">6</output><span>mm left</span></label><input id="mm" type="range" min="1" max="12" step=".5" value="6">
+    <p class="verdict" aria-live="polite"></p></div>
+  <svg class="slice" viewBox="0 0 420 300" role="img" aria-label="A brake pad against the rotor, drawn to scale"><path class="disc" d="M300 0h54v300h-54z"/><path class="disc2" d="M354 0h12v300h-12z"/><g class="padg"><path class="plate" d="M0 40h44v220H0z"/><path class="fr" d="M44 48h200v204H44z"/><path class="wear" d="M94 40v220"/></g><g class="dim"><path/><text y="288"></text></g></svg>
+</div></section>
+
+<section class="bill"><div class="wrap"><div><h2>Your bill, in plain words</h2><p class="lead">Tap any line and it explains itself. If a line can't, it shouldn't be there.</p></div>
+  <div class="slip"><p class="mono">Front brakes, one axle</p>
+    <details open><summary><span>Brake pads, set of four</span><b>$78</b></summary><p>The part that wears out on purpose. You can ask to see the old ones.</p></details>
+    <details><summary><span>Rotors, pair</span><b>$164</b></summary><p>Only when they are below the thickness stamped on the edge. We show you the stamp and our reading.</p></details>
+    <details><summary><span>Labor, 1.6 hours</span><b>$208</b></summary><p>$130 an hour. The time comes from the maker's book, so a slow day for us never costs you more.</p></details>
+    <details><summary><span>Brake cleaner and grease</span><b>$6</b></summary><p>What we really use. No "shop supplies" percentage on top.</p></details>
+    <p class="total"><span>You pay</span><b>$456</b></p></div>
+</div></section>
+<section class="last"><div class="wrap"><h2>Hear something odd?</h2><p class="lead">Play our noises until one sounds like your car. It tells you if you can keep driving.</p><a class="btn go" href="noises.html">Play the noises</a></div></section>

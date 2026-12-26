@@ -56,7 +56,8 @@ def allowed_money():
     walk(book)
     for p in book["packages"]:
         out |= {p["setup"] * book["deposit_pct"] / 100, p["setup"] * book["md_sales_tax_pct"] / 100}
-    return out
+    # the client's own domain fee is a fact in docs/agency/AGREEMENT.md ("about $10-15"), not a price of ours
+    return out | {10.0, 15.0}
 
 
 def files(top):

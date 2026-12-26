@@ -1,0 +1,8 @@
+/* Offers in the agency brand (launch/brand.css values, 2026-12-26). Loaded last: it only renames the colours and fonts the page already uses. No purple.
+   Dark = the frame's own negative (renaissance/chrome.css), like the other agency pages. */
+html:root[data-rs="modern"][data-rs]{--rs-font:"Instrument",-apple-system,"Segoe UI",system-ui,sans-serif;--rs-bg:#f4f6fa;--rs-s1:#fff;--rs-s2:#eef1f6;--rs-s3:#e2e7ef;--rs-s4:#d9dfe9;--rs-text:#0d1524;--rs-text-rgb:13,21,36;--rs-soft:#3a4559;--rs-muted:#4a566d;--rs-faint:#66728a;--rs-line:#d9dfe9;--rs-line-solid:#d9dfe9;--rs-line2:#8791a5;
+  --rs-accent:#0d1524;--rs-accent-rgb:13,21,36;--rs-accent-hi:#0d1524;--rs-on-accent:#fff;--rs-btn:#d12e1a;--rs-page:#f4f6fa;--rs-card:#fff;--rs-card-line:#d9dfe9;--rs-chip:#fff;--rs-bar:#f4f6fa;--rs-radius:14px;--thm-ink:#0d1524;--thm-line:#66728a;color-scheme:light}
+html[data-rs] main#app h1,html[data-rs] main#app h2,html[data-rs] main#app .big{font-family:"Bricolage",-apple-system,"Segoe UI",system-ui,sans-serif!important;letter-spacing:-.025em}
+html[data-rs] main#app .ag-btn.primary{background:var(--rs-btn)!important;border-color:var(--rs-btn)!important;color:#fff!important}
+main#app .room-link{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:12px 18px;border-radius:14px;background:var(--rs-accent);color:var(--rs-on-accent);text-decoration:none;font-weight:600}
+main#app .room-link span{display:block;font-weight:400;font-size:15px}
