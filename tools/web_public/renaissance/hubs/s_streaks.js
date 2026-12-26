@@ -145,7 +145,7 @@ function build(ctx) {
 
   const frame = { w: 3, h: 2.6 }, to = { x: 0, y: 1, z: 0, w: 3, h: 2.6 }; let anim = null, up = false, back = 0;
   let eye = ''; const look = (id) => { const o = items.get(id); eye = o ? id : ''; if (o) { const hh = Math.max(o.h, Math.min(o.h * 1.7, o.q.best > o.q.run ? tall(o.q.best) : 0), 1); Object.assign(to, { x: o.x, z: o.z, y: hh * 0.5, w: Math.max(1.15, hh * 0.45), h: hh * 0.62 + 0.35 }); }
-    else { const L0 = [...items.values()], top = Math.max(1.6, ...L0.map((q) => q.h)), w = Math.max(1.5, ...L0.map((q) => Math.abs(q.x) * (1 + Math.max(0, q.z) * 0.06) + 0.85)); Object.assign(to, { x: 0, z: 0, y: top * 0.46, w, h: top * 0.6 + 0.8 }); }
+    else { const L0 = [...items.values()], top = Math.max(1.6, ...L0.map((q) => q.h)), w = Math.max(1.5, ...L0.map((q) => Math.abs(q.x) * (1 + Math.max(0, q.z) * 0.06) + (L0.length > 9 ? 1.5 : 0.85))); Object.assign(to, { x: 0, z: 0, y: top * 0.46, w, h: top * 0.6 + 0.8 }); }
     /* a crowd: names for the five longest, the rest on a tap */ const few = X.list.length > 7 ? new Set(X.list.slice(0, 5).map((q) => q.id)) : null; for (const q of items.values()) q.tag.hide = o ? q !== o : !!few && !few.has(q.q.id); if (ctx.still) { step(1); if (up) ctx.redraw(); } };
   const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; for (const o of items.values()) { const dim = eye ? (o.q.id === eye ? 1.2 : 0.2) : 1; o.parts.forEach((g, i) => { const u = g.userData.u.uDim; u.value += ((i ? 0.55 : 1) * dim - u.value) * k; }); if (o.ghost) o.ghost.material.opacity = 0.24 * dim; } };
   look(sel); step(1);
