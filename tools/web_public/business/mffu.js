@@ -354,7 +354,7 @@
       ul.appendChild(li);
     }
     $('plannedBox').hidden = !r.planned.length;
-    $('foot').textContent = 'Read only: nothing here trades or requests a payout (you request payouts in the MFFU dashboard). Plan updated ' + ((plan && plan.updated) || '?')
+    $('foot').textContent = 'Read only: nothing here trades or requests a payout (you request payouts in the MFFU dashboard). Plan updated ' + (plan && plan.updated ? X.dayText(plan.updated) : '?')
       + '. Page drawn ' + X.clock(now) + ' ET.';
     window.MFFU_PAGE.last = r;
     window.MFFU_PAGE.ready = true;
