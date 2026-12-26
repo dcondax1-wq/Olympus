@@ -2564,7 +2564,7 @@ function fallbackBrain({ getFacts }) {
     // "how's blitz", "blitz room" ...: BLITZ alone; otherwise every account
     const onlyBz = /\bblitz\b/.test(q) && !/\b(zlarior|atlas|bots|all)\b/.test(q);
     const bz = v && v.blitz, bzOff = bz && (bz.off || bz.room == null);
-    const bzWhy = () => (globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz') ? 'BLITZ is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.' : bz ? `BLITZ: ${bz.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (bz.status || 'not reporting')}.` : 'BLITZ: no account C card in the live feed yet.');
+    const bzWhy = () => (globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz') ? 'The paper scalper is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.' : bz ? `BLITZ: ${bz.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (bz.status || 'not reporting')}.` : 'BLITZ: no account C card in the live feed yet.');
     const pick = (lit, atl, blz) => (onlyBz ? [blz || bzWhy()] : [lit, atl, blz]).filter(Boolean).join('\n');
     if (/\b(room|floor|drawdown|max loss)\b/.test(q)) {
       if (!v) return need();

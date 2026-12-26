@@ -1,10 +1,13 @@
 """PRIVACY LANE 12-26 (q-privacy): the gaps found on the live site and in the cloud publish stay closed. Seconds, no network.
 
   a. LEADS    the lead lists (kinds web_leads_town, redesign-list: thousands of rows with phone + street) are withheld from the public site
+  a5. NAMES   a public file with a private file's name (papers inbox, heartbeat hub) is published, the private one is not
   b. OWNER    the owner's name check also reads the other refs, so a shallow cloud clone still has something to compare with, and a
               bot's name or a one-word author never becomes a value to mask
   c. BRANCH   tools/branch_privacy flags planted private things by kind, passes the fakes and the normal lines, never prints a value
   d. DIFF     the same on a real temporary git repo: only what the branch ADDS is read
+
+  e. MONEY    his savings, job income and what he saves for never leave with home.json / data.json, unless he switched them on
 
     python -X utf8 -m tests.test_w26_q_privacy
 """
@@ -14,6 +17,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -46,6 +50,17 @@ def leads():
         check("a4. the build's last step takes it out and keeps the rest", left == ["agency/offers.json"], left)
 
 
+def namesakes():
+    """a public file that shares a private file's name goes out; the private one never does, not even at that path"""
+    with open(os.path.join(ROOT, "tools", "web_public", "deepfield", "data", "inbox.json"), "rb") as fh:
+        papers = fh.read()
+    check("a5. Deep Field's papers go out", SP.private_file("deepfield/data/inbox.json", papers) is None)
+    pc = b'{"pc": "x", "bot": {}, "accounts": []}'
+    check("a6. a PC heartbeat, an inbox elsewhere, an unread file and an account id at that path stay in",
+          SP.private_file("nq/hubs/heartbeat.json", pc) and SP.private_file("day/inbox.json", papers) and SP.private_file("deepfield/data/inbox.json")
+          and SP.private_file("nq/hubs/heartbeat.json", b'{"asof_et":1,"source":"MFFUEVBLDR' + b'618293570","qs":[],"ratio":1}'))
+
+
 def owner():
     rows = ("Pat Q Sample\x1fpat.sample.77" + "@gmail.com\nClaude\x1fnoreply@anthropic.com\nNight Crew\x1fcrew@olympus.local\n"
             "solo\x1fsolo.dev.88" + "@gmail.com\n")
@@ -60,6 +75,30 @@ def owner():
     check("b1. the name comes from the other refs", names == ["Pat Q Sample"], len(names))
     check("b2. a bot with two words and a one-word author are not names to mask", not any(v in ("Night Crew", "solo") for _l, v in ids))
     check("b3. the publish's own list has it even when this branch holds bot commits only", ("a git author name", "Pat Q Sample") in can)
+
+
+def own_money():
+    """made-up figures: the card's shape is engine/money_goal.build's"""
+    from engine import money_goal as MG
+    card = MG.build({}, {"settings": {"start": {"usd": 1111.0, "day": "2026-01-02"}, "plan": {"jobs": 2222.0}}}, now=1798306992)
+    doc = {"goals": {"money": card}, "bot": {"room": 1500}}
+    raw = json.dumps(doc)
+    his = [str(g["title"]) for g in card["goals"][1:]]                       # read from the card, never written here
+    check("e1. the fixture is the live site's case: his figures are in, nobody hid them", "1111" in raw and "2222" in raw and card["hidden"] is False)
+    with tempfile.TemporaryDirectory() as d:
+        for n in ("home.json", "data.json"):
+            with open(os.path.join(d, n), "w", encoding="utf-8") as fh:
+                fh.write(raw)
+        SP.scrub(d)
+        outs = [open(os.path.join(d, n), encoding="utf-8").read() for n in ("home.json", "data.json")]
+    m = json.loads(outs[0])["goals"]["money"]
+    check("e2. the build's last step takes savings, job income and what he saves for out of both files",
+          not any(re.search(r"1,?111|2,?222", o) or any(x in o for x in his) for o in outs) and m["hidden"] is True and m["saved"] is None)
+    check("e3. the account plan, the month goal and the rest of the file stay", m["stack"]["of"] == card["stack"]["of"] and m["goals"][0]["goal"] == 10000.0
+          and [g["kind"] for g in m["goals"]] == ["month"] and json.loads(outs[0])["bot"] == {"room": 1500})
+    on = MG.build({}, {"v": 1, "t": 1798306000, "inputs": {"settings": {"publish": True}, "savings": [{"day": "2026-12-01", "usd": 3333}]}}, now=1798306992)
+    check("e4. his own switch still shows them", SP.hide_owner_money(on) == on and "3333" in json.dumps(on))
+    check("e5. the public status post has the same pass", "1111" not in json.dumps(SP.public_status({"money": card}, extra=())))
 
 
 VALS = [("a git author name", "Pat Q Sample")]
@@ -130,7 +169,9 @@ def diff():
 
 def main() -> int:
     leads()
+    namesakes()
     owner()
+    own_money()
     branch()
     diff()
     bad = RES.count(False)

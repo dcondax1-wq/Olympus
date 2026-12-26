@@ -51,6 +51,7 @@ def git(*a, raw=False):
 
 def names_hidden(line: str, hide) -> bool:
     """the line names a hidden bot, other than the switch itself ("hidden_bots", OLY_HIDDEN, a filter)"""
+    line = re.sub(r"[\w./-]+\.(?:js|css)\b", "", line)                      # a script's file name is not a page that names it
     if not hide or not HB.mentions(line, hide):
         return False
     return not re.search(r"hidden_bots|OLY_HIDDEN|hidden\s*[.(]|/[a-z|]*blitz[a-z|]*/i?\.test", line, re.I)
@@ -92,8 +93,9 @@ def check_file(rel: str, size: int, raw: bytes | None = None) -> list:
     out = []
     if RAW_RX.search(rel) and not rel.startswith("tests/"):
         out.append(("STOP", "a raw tick / fills file"))
-    if rel.startswith(SITE) and SP.private_file(rel, raw):
-        out.append(("STOP", "a private file in the public site: " + SP.private_file(rel, raw)))
+    why = SP.private_file(rel[len(SITE):], raw) if rel.startswith(SITE) else None
+    if why:
+        out.append(("STOP", f"the publish leaves it out ({why}): rename it, or the page stands empty"))
     elif os.path.basename(rel).lower() in {".env", "alerts.json", "ntfy.json", "netlify.json", "tv.json", "household.json", "memory.db"}:
         out.append(("STOP", "a private file"))
     if size > BIG and rel.endswith(DATA_EXT):
