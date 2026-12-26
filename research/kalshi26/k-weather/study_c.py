@@ -98,7 +98,7 @@ def main():
         if keep and n not in keep: continue
         out[n] = per(v)
     study_ab.FINAL = FINAL
-    json.dump(dict(rise=info, mix=mix, rules=out), open(f"{HERE}/{'final' if FINAL else 'result'}_c.json", "w"), indent=0); pickle.dump(dict(B), open(f"{W}/bets_c{'_final' if FINAL else ''}.pkl", "wb"))
+    json.dump(dict(rise=info, mix=mix, rules=out), open(f"{HERE}/{'final' if FINAL else 'result'}_c.json", "w"), indent=0); pickle.dump({n: v for n, v in B.items() if not keep or n in keep}, open(f"{W}/bets_c{'_final' if FINAL else ''}.pkl", "wb"))
     for k, v in info.items(): print(k, v)
     for k, v in mix.items(): print(k, v)
     for k, v in sorted(out.items()): print(f"{k:34s}", *(f"{a}: n{z['n']} {z.get('roi', 0)*100:+.1f}% {[round(q*100, 1) for q in z.get('ci', [])]}" for a, z in v.items()))

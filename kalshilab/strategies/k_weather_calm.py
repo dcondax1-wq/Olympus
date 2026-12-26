@@ -39,7 +39,7 @@ def blend(station, day, now):
 class CalmFavourite(Strategy):
     id = "k_weather_calm"
     name = "Calm-day favourite (temperature)"
-    level = 0
+    level = 0          # failed its own check on Nov 11 - Dec 25: watched, never sized
     info = {"version": "calm-1", "hypothesis": "When all forecast runs agree, the most likely bucket wins more often than its price says.",
             "fails": "One season of data; the edge is a few cents and shrinks if the big quoters start reading the same spread."}
     blend = staticmethod(blend)

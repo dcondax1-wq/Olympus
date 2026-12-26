@@ -1,0 +1,241 @@
+{
+"G resting order, spread 2F or less": {
+"final": {
+"n": 550,
+"days": 45,
+"won": 0.5382,
+"price": 0.5639,
+"cents": -2.57,
+"roi": -0.0456,
+"ci": [
+-0.1232,
+0.0336
+],
+"p0": 0.8763,
+"worst_streak": 8,
+"worst_fall": 17.78
+},
+"final_a": {
+"n": 300,
+"days": 24,
+"won": 0.51,
+"price": 0.5581,
+"cents": -4.81,
+"roi": -0.0862,
+"ci": [
+-0.1906,
+0.0161
+],
+"p0": 0.9498,
+"worst_streak": 6,
+"worst_fall": 15.5
+},
+"final_b": {
+"n": 250,
+"days": 21,
+"won": 0.572,
+"price": 0.5708,
+"cents": 0.12,
+"roi": 0.002,
+"ci": [
+-0.111,
+0.1299
+],
+"p0": 0.4818,
+"worst_streak": 8,
+"worst_fall": 7.96
+}
+},
+"G calm favourite, spread 2F or less": {
+"final": {
+"n": 656,
+"days": 45,
+"won": 0.5716,
+"price": 0.5828,
+"cents": -2.75,
+"roi": -0.0459,
+"ci": [
+-0.1153,
+0.0226
+],
+"p0": 0.9049,
+"worst_streak": 8,
+"worst_fall": 20.76
+},
+"final_a": {
+"n": 358,
+"days": 24,
+"won": 0.5559,
+"price": 0.5754,
+"cents": -3.61,
+"roi": -0.0609,
+"ci": [
+-0.1563,
+0.031
+],
+"p0": 0.9028,
+"worst_streak": 6,
+"worst_fall": 15.65
+},
+"final_b": {
+"n": 298,
+"days": 21,
+"won": 0.5906,
+"price": 0.5916,
+"cents": -1.73,
+"roi": -0.0284,
+"ci": [
+-0.1269,
+0.0814
+],
+"p0": 0.6974,
+"worst_streak": 8,
+"worst_fall": 10.69
+}
+},
+"G calm top two, spread 2F or less": {
+"final": {
+"n": 1330,
+"days": 45,
+"won": 0.4474,
+"price": 0.445,
+"cents": -1.3,
+"roi": -0.0283,
+"ci": [
+-0.0556,
+-0.0014
+],
+"p0": 0.9804,
+"worst_streak": 6,
+"worst_fall": 22.71
+},
+"final_a": {
+"n": 725,
+"days": 24,
+"won": 0.4469,
+"price": 0.4434,
+"cents": -1.2,
+"roi": -0.0262,
+"ci": [
+-0.0635,
+0.0089
+],
+"p0": 0.9273,
+"worst_streak": 5,
+"worst_fall": 11.77
+},
+"final_b": {
+"n": 605,
+"days": 21,
+"won": 0.4479,
+"price": 0.4469,
+"cents": -1.42,
+"roi": -0.0308,
+"ci": [
+-0.0703,
+0.0101
+],
+"p0": 0.9277,
+"worst_streak": 6,
+"worst_fall": 14.67
+}
+},
+"G resting order, spread 1F or less": {
+"final": {
+"n": 145,
+"days": 44,
+"won": 0.5931,
+"price": 0.5928,
+"cents": 0.03,
+"roi": 0.0006,
+"ci": [
+-0.1176,
+0.1204
+],
+"p0": 0.5001,
+"worst_streak": 4,
+"worst_fall": 5.79
+},
+"final_a": {
+"n": 72,
+"days": 23,
+"won": 0.5417,
+"price": 0.5783,
+"cents": -3.67,
+"roi": -0.0634,
+"ci": [
+-0.2464,
+0.1181
+],
+"p0": 0.7624,
+"worst_streak": 4,
+"worst_fall": 5.4
+},
+"final_b": {
+"n": 73,
+"days": 21,
+"won": 0.6438,
+"price": 0.607,
+"cents": 3.68,
+"roi": 0.0607,
+"ci": [
+-0.0932,
+0.2315
+],
+"p0": 0.2218,
+"worst_streak": 3,
+"worst_fall": 3.96
+}
+},
+"G calm favourite, spread 1F or less": {
+"final": {
+"n": 168,
+"days": 44,
+"won": 0.631,
+"price": 0.6095,
+"cents": 0.54,
+"roi": 0.0086,
+"ci": [
+-0.0912,
+0.1092
+],
+"p0": 0.4401,
+"worst_streak": 4,
+"worst_fall": 5.12
+},
+"final_a": {
+"n": 80,
+"days": 23,
+"won": 0.575,
+"price": 0.5952,
+"cents": -3.66,
+"roi": -0.0598,
+"ci": [
+-0.2208,
+0.1105
+],
+"p0": 0.7678,
+"worst_streak": 4,
+"worst_fall": 4.66
+},
+"final_b": {
+"n": 88,
+"days": 21,
+"won": 0.6818,
+"price": 0.6224,
+"cents": 4.36,
+"roi": 0.0683,
+"ci": [
+-0.046,
+0.1898
+],
+"p0": 0.1222,
+"worst_streak": 3,
+"worst_fall": 3.41
+}
+},
+"orders tried": {
+"G resting order, spread 2F or less": 706,
+"G resting order, spread 1F or less": 183
+}
+}
