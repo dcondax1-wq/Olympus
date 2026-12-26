@@ -108,3 +108,11 @@ Question: if nobody can know which start minute is the lucky one, is it better t
 - Reported: net $, max drawdown on closed trades, average real risk a day, 25K eval and first-payout odds. Open losses: once trade by trade (kind) and once with all of a day's worst dips added together (harsh).
 - **Counts as useful only if** the :01-:04 split has a net at least 80% of the four-clock average, a smaller drawdown than the average of the four, and higher eval odds than their average even on the harsh count.
   2026 only, so even a pass is a paper idea, never a card. 2 variants, total 238.
+
+Outcome of G: fails 2 of 3 marks (drawdown not smaller, eval odds worse).
+
+## Addendum H (17:28 ET, before running)
+Shifting the clock 1-4 minutes changes two things at once: which minutes make a candle, and the strategies' hours (session boxes, entry windows). Relabelling by 5, 10 and 15 minutes
+keeps every 5-minute candle EXACTLY as it is and moves only the hours. relabel.py unchanged otherwise, LIT and ATLAS, 2026.
+- If :05 / :10 / :15 keep most of the :00 profit (mean at least 75%), the loss at :01-:04 comes from the candles. If they fall as far as :01-:04, the hours are what was fitted. In between: both.
+- Diagnostic, no pick. 3 + 3 looks, total 244.

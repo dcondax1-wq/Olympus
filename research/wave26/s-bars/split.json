@@ -1,0 +1,191 @@
+{
+ "one clock :00": {
+  "n": 186,
+  "net": 30814,
+  "max_dd": 1321,
+  "risk_a_trading_day": 250,
+  "trading_days": 150,
+  "eval kind": [
+   84.8,
+   15.2
+  ],
+  "eval harsh": [
+   82.2,
+   17.8
+  ],
+  "payout kind": [
+   84.8,
+   15.2
+  ],
+  "payout harsh": [
+   82.2,
+   17.8
+  ]
+ },
+ "one clock :01": {
+  "n": 185,
+  "net": 9639,
+  "max_dd": 3272,
+  "risk_a_trading_day": 244,
+  "trading_days": 154,
+  "eval kind": [
+   36.6,
+   63.4
+  ],
+  "eval harsh": [
+   36.6,
+   63.4
+  ],
+  "payout kind": [
+   42.9,
+   57.1
+  ],
+  "payout harsh": [
+   42.9,
+   57.1
+  ]
+ },
+ "one clock :02": {
+  "n": 184,
+  "net": 9683,
+  "max_dd": 4261,
+  "risk_a_trading_day": 247,
+  "trading_days": 150,
+  "eval kind": [
+   33.0,
+   67.0
+  ],
+  "eval harsh": [
+   33.0,
+   67.0
+  ],
+  "payout kind": [
+   34.0,
+   66.0
+  ],
+  "payout harsh": [
+   34.0,
+   66.0
+  ]
+ },
+ "one clock :03": {
+  "n": 179,
+  "net": 15671,
+  "max_dd": 2757,
+  "risk_a_trading_day": 254,
+  "trading_days": 145,
+  "eval kind": [
+   47.6,
+   52.4
+  ],
+  "eval harsh": [
+   47.6,
+   52.4
+  ],
+  "payout kind": [
+   49.7,
+   50.3
+  ],
+  "payout harsh": [
+   49.7,
+   50.3
+  ]
+ },
+ "one clock :04": {
+  "n": 179,
+  "net": 17516,
+  "max_dd": 3327,
+  "risk_a_trading_day": 243,
+  "trading_days": 151,
+  "eval kind": [
+   70.2,
+   29.8
+  ],
+  "eval harsh": [
+   70.2,
+   29.8
+  ],
+  "payout kind": [
+   70.2,
+   29.8
+  ],
+  "payout harsh": [
+   70.2,
+   29.8
+  ]
+ },
+ "average of :01-:04": {
+  "n": 181.8,
+  "net": 13127.2,
+  "max_dd": 3404.2,
+  "risk_a_trading_day": 247.0,
+  "trading_days": 150.0,
+  "eval kind": [
+   46.8,
+   53.2
+  ],
+  "eval harsh": [
+   46.8,
+   53.2
+  ],
+  "payout kind": [
+   49.2,
+   50.8
+  ],
+  "payout harsh": [
+   49.2,
+   50.8
+  ]
+ },
+ "split :01-:04, $62.50 each": {
+  "n": 688,
+  "net": 15748,
+  "max_dd": 3586,
+  "risk_a_trading_day": 306,
+  "trading_days": 198,
+  "eval kind": [
+   34.0,
+   66.0
+  ],
+  "eval harsh": [
+   32.5,
+   67.5
+  ],
+  "payout kind": [
+   35.1,
+   64.9
+  ],
+  "payout harsh": [
+   33.0,
+   67.0
+  ]
+ },
+ "split all five, $50 each": {
+  "n": 861,
+  "net": 27678,
+  "max_dd": 4059,
+  "risk_a_trading_day": 368,
+  "trading_days": 206,
+  "eval kind": [
+   48.7,
+   51.3
+  ],
+  "eval harsh": [
+   45.0,
+   55.0
+  ],
+  "payout kind": [
+   50.3,
+   49.7
+  ],
+  "payout harsh": [
+   46.6,
+   53.4
+  ]
+ },
+ "marks": {
+  "net >= 80% of average": true,
+  "smaller drawdown": false,
+  "better eval odds, harsh": false
+ }
+}
