@@ -148,7 +148,7 @@ async function ask(br, b) {
   const next = await ui(p, `($) => [$('.q').textContent, $('.a').textContent]`);
   check('one JARVIS: the last answer is still there on the next page', next[0] === 'What changed here?' && next[1] === c2[0].slice(0, 1500), next);
   await p.goto(b + 'renaissance/more.html'); await p.waitForTimeout(600);
-  const more = await p.evaluate(() => document.getElementById('hist').textContent);
+  await p.waitForFunction(() => document.getElementById('toLog') && window.JPAGE); await p.evaluate(() => document.getElementById('toLog').click()); await p.waitForTimeout(900); const more = await p.evaluate(() => document.body.innerText);      // Your talks (jarvis-log.js)
   check('one JARVIS: the JARVIS page lists the same answers', more.includes('What changed here?') && more.includes('Is this good or bad?'), more);
   /* Personal: a smart key is on, and still nothing leaves */
   await p.evaluate(() => { localStorage.setItem('ren.personal.v1', JSON.stringify({ secret: 'zq9' })); });

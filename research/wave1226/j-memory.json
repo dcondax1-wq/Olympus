@@ -1,6 +1,6 @@
 {
  "lane": "j-memory",
- "done": false,
+ "done": true,
  "summary": "JARVIS now remembers the people, promises, decisions and facts you tell it, answers questions about them, and you can see, edit or forget all of it on one page. It stays on your phone.",
  "items": [
   {
@@ -54,7 +54,17 @@
    "p": "jarvis/recall.js"
   },
   {
+   "t": "A promise with no day: JARVIS asks \"By when?\" once, and \"Friday\" is enough. Days later it says the real date, never \"tomorrow\".",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
    "t": "Say \"undo\" right after JARVIS keeps something and it is gone again. A late or misplaced \"yes\" does nothing.",
+   "k": "new",
+   "p": "jarvis/recall.js"
+  },
+  {
+   "t": "\"Move my promise to Dana to Monday\" and \"forget everything about Dana\": both show what will change, wait for yes, and can be undone.",
    "k": "new",
    "p": "jarvis/recall.js"
   },
@@ -114,9 +124,14 @@
    "p": "jarvis/memstore.js"
   },
   {
-   "t": "50 ways of asking tried: 15 were right on the first run, 50 after the fixes. 2,773 questions from the JARVIS test banks tried against a full memory: none taken away, apart from \"I owe X\" sentences, which it now offers to keep.",
+   "t": "50 ways of asking tried: 15 were right on the first run, all 50 after the fixes (I wrote the 50, so expect a few misses in real use). 2,773 questions from the JARVIS test banks tried against a full memory: none taken away, apart from \"I owe X\" sentences, which it now offers to keep.",
    "k": "test",
    "p": "tests/test_w26_j-memory.mjs"
+  },
+  {
+   "t": "The whole path tried in a real browser: told in the chat, answered, shown on the page; no request carried a word of it.",
+   "k": "test",
+   "p": "tests/test_w26_j-memory_page.cjs"
   },
   {
    "t": "The big JARVIS bank gives the same score with the memory wired in as without it: 392 of 397, 0 hard lines broken.",
@@ -134,6 +149,8 @@
   "python tools/bump_versions.py --apply --base origin/pc at the merge: this branch changed jarvis/memstore.js and jarvis/vault-link.js; the tag changes in 240 other files were left out on purpose"
  ],
  "left": [
+  "tests.test_rooms_map stays red (part d) until the lead adds the page to rooms.js.",
+  "In the page test the round JARVIS button (lane j-anywhere) sat over the caption under the picture on a 375 px wide screen.",
   "Until the chain.js line is in, only \"what did I say about ...\", \"what did I tell you ...\" and the daily note reach the memory from the chat; the page works by itself.",
   "The search goes by words and near words, not by meaning: \"the thing I park\" will not find the van.",
   "Not tried on a real iPhone, and saving into a real Obsidian folder or app was only tried with a fake one."
