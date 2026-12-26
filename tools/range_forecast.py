@@ -196,7 +196,7 @@ def nightly():
     size = "a bigger day than usual" if q >= 1.1 else "a smaller day than usual" if q <= 0.9 else "about a usual day"
     r["known"] = why
     r["headline"] = (f"{d:%A} looks like {size}: about {r['full']['points']} NQ points high to low (usual {r['full']['usual']}). "
-                     f"4 days in 5 land between {r['full']['low']} and {r['full']['high']}. It does not say up or down.")
+                     f"Between {r['full']['low']} and {r['full']['high']} on {r['full']['last_250']['inside_band_pct']} of 100 days. It does not say up or down.")
     return r
 
 

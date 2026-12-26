@@ -1,0 +1,36 @@
+{
+ "id": "range",
+ "made": "2026-12-26T22:20Z",
+ "for": "2026-12-28",
+ "source": "NQ futures 5-minute bars, CBOE VIX / VXN daily, official release dates",
+ "data_to": "2026-12-23",
+ "sessions_missing": 1,
+ "full": {
+  "points": 382,
+  "low": 245,
+  "high": 612,
+  "usual": 694,
+  "last_250": {
+   "n": 250,
+   "miss": 176,
+   "miss_usual": 193,
+   "inside_band_pct": 80
+  }
+ },
+ "rth": {
+  "points": 288,
+  "low": 185,
+  "high": 474,
+  "usual": 497,
+  "last_250": {
+   "n": 250,
+   "miss": 140,
+   "miss_usual": 147,
+   "inside_band_pct": 76
+  }
+ },
+ "known": [
+  "next to a holiday"
+ ],
+ "headline": "Monday looks like a smaller day than usual: about 382 NQ points high to low (usual 694). Between 245 and 612 on 80 of 100 days. It does not say up or down."
+}
