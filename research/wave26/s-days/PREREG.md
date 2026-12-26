@@ -72,3 +72,11 @@ never a YES card.
 - **A4. The trap.** Pick the best cells on one period, score on the others: what "it looked good" was worth. Rank correlation of the 62 cell gains
   per trade between 2021-23, 2024-25, 2026 Jan-Jun, 2026 Jul-Dec.
 - **A5. No peeking.** Rebuild the facts for 40 random sessions from data cut at the clock time: every cell must be the same.
+
+## Addendum B (written after addendum A's results, before running this)
+Seen: pairs, bigger-on-good-days and drawdown-only all sit inside luck. Two gaps left, both second-look work (paper note at most):
+- **B1. The three-day cycle** (Taylor's idea: buy day, sell day, short day). 9 cells, clock P: a fixed 1-2-3 count of sessions from the first
+  session (3 cells); 1, 2 or 3 sessions since the last 10-day closing low (3); 1, 2 or 3 sessions since the last 10-day closing high (3).
+  Same z, own slide test (2,000) over the 9.
+- **B2. Old data may mislead.** The monthly selector again, but learning only from the last 250 sessions (>= 15 trades, t <= -1; neighbours
+  t <= -0.5, -1.5). Slide test 300.

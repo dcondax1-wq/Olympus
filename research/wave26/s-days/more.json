@@ -1,0 +1,535 @@
+{
+ "A5_no_peek": {
+  "sessions": 40,
+  "facts_checked": 1760,
+  "different": [],
+  "n_different": 0
+ },
+ "A1_pairs": {
+  "pairs_tested": 694,
+  "best_z": 2.03,
+  "z95": 2.45,
+  "p_best": 0.324,
+  "better_in_all_3": 8,
+  "luck_mid": 13,
+  "luck_90": [
+   5,
+   27
+  ],
+  "p_count": 0.872,
+  "top": [
+   {
+    "pair": "prev_loc_high + after_opex",
+    "z": 2.03,
+    "gain": [
+     9260,
+     -842,
+     442
+    ],
+    "trades": [
+     83,
+     6,
+     3
+    ]
+   },
+   {
+    "pair": "vix_chg_low + month_last3",
+    "z": 1.85,
+    "gain": [
+     5778,
+     409,
+     397
+    ],
+    "trades": [
+     48,
+     7,
+     4
+    ]
+   },
+   {
+    "pair": "prev_loc_high + month_last3",
+    "z": 1.62,
+    "gain": [
+     4646,
+     34,
+     701
+    ],
+    "trades": [
+     39,
+     11,
+     3
+    ]
+   },
+   {
+    "pair": "vix_vix3m_low + month_last3",
+    "z": 1.53,
+    "gain": [
+     4717,
+     314,
+     250
+    ],
+    "trades": [
+     51,
+     3,
+     3
+    ]
+   },
+   {
+    "pair": "vix_low + fri",
+    "z": 1.52,
+    "gain": [
+     7156,
+     88,
+     -255
+    ],
+    "trades": [
+     97,
+     6,
+     6
+    ]
+   },
+   {
+    "pair": "eff5_high + month_last3",
+    "z": 1.4,
+    "gain": [
+     4027,
+     520,
+     -79
+    ],
+    "trades": [
+     39,
+     6,
+     4
+    ]
+   },
+   {
+    "pair": "prev_loc_high + asia_range_high",
+    "z": 1.36,
+    "gain": [
+     7269,
+     -1203,
+     -200
+    ],
+    "trades": [
+     73,
+     13,
+     4
+    ]
+   },
+   {
+    "pair": "eff5_low + gap_low",
+    "z": 1.23,
+    "gain": [
+     2073,
+     -150,
+     328
+    ],
+    "trades": [
+     28,
+     3,
+     4
+    ]
+   }
+  ],
+  "top_all3": [
+   {
+    "pair": "vix_chg_low + month_last3",
+    "z": 1.85,
+    "gain": [
+     5778,
+     409,
+     397
+    ],
+    "trades": [
+     48,
+     7,
+     4
+    ]
+   },
+   {
+    "pair": "prev_loc_high + month_last3",
+    "z": 1.62,
+    "gain": [
+     4646,
+     34,
+     701
+    ],
+    "trades": [
+     39,
+     11,
+     3
+    ]
+   },
+   {
+    "pair": "vix_vix3m_low + month_last3",
+    "z": 1.53,
+    "gain": [
+     4717,
+     314,
+     250
+    ],
+    "trades": [
+     51,
+     3,
+     3
+    ]
+   },
+   {
+    "pair": "vix_low + eff5_low",
+    "z": 0.92,
+    "gain": [
+     3382,
+     946,
+     434
+    ],
+    "trades": [
+     108,
+     6,
+     12
+    ]
+   },
+   {
+    "pair": "prev_range_low + prev_body_low",
+    "z": 0.92,
+    "gain": [
+     2727,
+     106,
+     71
+    ],
+    "trades": [
+     36,
+     3,
+     5
+    ]
+   },
+   {
+    "pair": "asia_move_low + thu",
+    "z": 0.37,
+    "gain": [
+     490,
+     719,
+     171
+    ],
+    "trades": [
+     55,
+     5,
+     5
+    ]
+   },
+   {
+    "pair": "thu + after_opex",
+    "z": 0.33,
+    "gain": [
+     866,
+     79,
+     289
+    ],
+    "trades": [
+     58,
+     6,
+     5
+    ]
+   },
+   {
+    "pair": "asia_move_low + month_last3",
+    "z": 0.29,
+    "gain": [
+     170,
+     657,
+     84
+    ],
+    "trades": [
+     34,
+     8,
+     7
+    ]
+   }
+  ]
+ },
+ "A2_bigger": {
+  "best_cell": "month_first3",
+  "z": -2.79,
+  "luck_z05": -3.94,
+  "p": 0.857,
+  "selector_extra": [
+   410,
+   -688,
+   3110
+  ],
+  "selector_p": 0.84,
+  "luck_mid": 5960,
+  "picks": {
+   "2023-01": [],
+   "2023-07": [],
+   "2024-01": [],
+   "2024-07": [],
+   "2025-01": [],
+   "2025-07": [
+    "wed"
+   ],
+   "2026-01": [
+    "wed"
+   ],
+   "2026-07": [
+    "wed"
+   ]
+  }
+ },
+ "A3_drawdown": {
+  "live_dd": 12620,
+  "best": "prev_range_high",
+  "best_dd": 6815,
+  "p_best_of_list": 0.557,
+  "useful": [
+   "pre_holiday"
+  ],
+  "lowest": {
+   "prev_range_high": {
+    "dd": 6815,
+    "luck_mid_dd": 11384,
+    "p": 0.02,
+    "gain": [
+     9133,
+     -8870,
+     -3133
+    ],
+    "cheap": false
+   },
+   "fri": {
+    "dd": 6866,
+    "luck_mid_dd": 11472,
+    "p": 0.0,
+    "gain": [
+     9914,
+     -5654,
+     -4634
+    ],
+    "cheap": false
+   },
+   "asia_move_high": {
+    "dd": 7088,
+    "luck_mid_dd": 11180,
+    "p": 0.031,
+    "gain": [
+     5804,
+     -5210,
+     -1099
+    ],
+    "cheap": false
+   },
+   "vix_low": {
+    "dd": 7395,
+    "luck_mid_dd": 10951,
+    "p": 0.095,
+    "gain": [
+     2021,
+     -1233,
+     -1531
+    ],
+    "cheap": false
+   },
+   "vix9d_vix_low": {
+    "dd": 7674,
+    "luck_mid_dd": 11376,
+    "p": 0.058,
+    "gain": [
+     10959,
+     -5280,
+     -2939
+    ],
+    "cheap": false
+   },
+   "prev_rotation": {
+    "dd": 7734,
+    "luck_mid_dd": 8513,
+    "p": 0.405,
+    "gain": [
+     -7162,
+     -12223,
+     -4430
+    ],
+    "cheap": false
+   },
+   "prev_body_low": {
+    "dd": 8030,
+    "luck_mid_dd": 11343,
+    "p": 0.061,
+    "gain": [
+     7621,
+     -10164,
+     -3111
+    ],
+    "cheap": false
+   },
+   "vix_chg_high": {
+    "dd": 8334,
+    "luck_mid_dd": 11154,
+    "p": 0.101,
+    "gain": [
+     5694,
+     -7388,
+     -5392
+    ],
+    "cheap": false
+   }
+  },
+  "cheap": {
+   "pre_move_low": {
+    "dd": 12497,
+    "luck_mid_dd": 12622,
+    "p": 0.461,
+    "gain": [
+     1787,
+     -613,
+     -176
+    ],
+    "cheap": true
+   },
+   "pre_holiday": {
+    "dd": 10495,
+    "luck_mid_dd": 12440,
+    "p": 0.018,
+    "gain": [
+     -1783,
+     -214,
+     0
+    ],
+    "cheap": true
+   },
+   "post_holiday": {
+    "dd": 11390,
+    "luck_mid_dd": 12411,
+    "p": 0.173,
+    "gain": [
+     3249,
+     -615,
+     -304
+    ],
+    "cheap": true
+   },
+   "prev_nr7": {
+    "dd": 12306,
+    "luck_mid_dd": 12079,
+    "p": 0.54,
+    "gain": [
+     -2377,
+     -335,
+     -928
+    ],
+    "cheap": true
+   },
+   "open_above": {
+    "dd": 11488,
+    "luck_mid_dd": 12404,
+    "p": 0.197,
+    "gain": [
+     3361,
+     -117,
+     -470
+    ],
+    "cheap": true
+   },
+   "on_took_both": {
+    "dd": 12797,
+    "luck_mid_dd": 12542,
+    "p": 0.647,
+    "gain": [
+     -90,
+     -681,
+     -279
+    ],
+    "cheap": true
+   }
+  }
+ },
+ "A4_trap": {
+  "rank_corr": {
+   "2021-23": {
+    "2021-23": 1.0,
+    "2024-25": 0.08,
+    "2026H1": 0.03,
+    "2026H2": -0.11
+   },
+   "2024-25": {
+    "2021-23": 0.08,
+    "2024-25": 1.0,
+    "2026H1": 0.15,
+    "2026H2": 0.11
+   },
+   "2026H1": {
+    "2021-23": 0.03,
+    "2024-25": 0.15,
+    "2026H1": 1.0,
+    "2026H2": 0.14
+   },
+   "2026H2": {
+    "2021-23": -0.11,
+    "2024-25": 0.11,
+    "2026H1": 0.14,
+    "2026H2": 1.0
+   }
+  },
+  "pick_then_check": {
+   "2021-23": {
+    "best5": [
+     "vix9d_vix_low",
+     "asia_move_high",
+     "prev_range_high",
+     "fri",
+     "vix_low"
+    ],
+    "gain_where_picked": 6745,
+    "gain_elsewhere": {
+     "2024-25": 821,
+     "2026H1": -5249,
+     "2026H2": -2667
+    }
+   },
+   "2024-25": {
+    "best5": [
+     "eff5_low",
+     "month_last3",
+     "prev_loc_high",
+     "fri",
+     "prev_trend_up"
+    ],
+    "gain_where_picked": 4882,
+    "gain_elsewhere": {
+     "2021-23": 460,
+     "2026H1": -4408,
+     "2026H2": -1376
+    }
+   },
+   "2026H1": {
+    "best5": [
+     "prev_reversal",
+     "open_above",
+     "wed",
+     "pre_holiday",
+     "prev_nr7"
+    ],
+    "gain_where_picked": 79,
+    "gain_elsewhere": {
+     "2021-23": -2265,
+     "2024-25": -1373,
+     "2026H2": -808
+    }
+   },
+   "2026H2": {
+    "best5": [
+     "mon",
+     "on_range_low",
+     "open_inside",
+     "on_trend_low",
+     "gap_abs_low"
+    ],
+    "gain_where_picked": 633,
+    "gain_elsewhere": {
+     "2021-23": 189,
+     "2024-25": -1795,
+     "2026H1": -2707
+    }
+   }
+  }
+ }
+}
