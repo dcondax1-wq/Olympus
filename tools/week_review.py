@@ -511,6 +511,15 @@ def cards_from_fills(fills: list, days: list, cards: list) -> list:
     return out
 
 
+def real_cards(cards: list) -> None:
+    """12-26: a trade the bot booked at its model exit although NinjaTrader paid something else (tools/trading_export.REAL_DAYS): the account's real $."""
+    from tools.trading_export import REAL_DAYS
+    for f in REAL_DAYS:
+        for c in cards:
+            if f.get("set") and c.get("mode") == "live" and c.get("in_t") and int(c["in_t"]) // 60 == f["t"] // 60 and c.get("acct") == fill_acct({"ak": f["ak"], "src": "live", "bot": "ATLAS"}):
+                c.update(usd=f["set"]["usd"], r=f["set"]["r"], exit=f["set"]["k"])
+
+
 def fill_from_daily(cards: list, rows: dict, twins_by_day: dict, days: list) -> list:
     """A live trade the feed / ledger has no detail for (the feed holds only the last few) but the pulled day folders count: a card from
     the matching twin trade (same bot family + side), $ = the live $, flagged src 'twin' (entry / stop / target are the twin's)."""
@@ -915,6 +924,7 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
             cards.append(c)
     cards += carried_cards(prev, alldays, today, cards)
     cards += cards_from_fills(live_fills(), alldays, cards)
+    real_cards(cards)
     name_bots(cards)
     add_reviews(cards)
     session_over = now_et.hour * 60 + now_et.minute >= 16 * 60 or now_et.weekday() >= 5

@@ -268,6 +268,9 @@ def part_e():
           "backtest rows, a hidden bot's tag, an unknown account and other days never show",
           [(c["acct"], c["usd"], c["bot"], c["side"], c["in_hm"], c["qty"]) for c in fc] == [("z50k", 1014.3, "ATLAS", "LONG", "02:30", 3), ("z25k2", 338.1, "ATLAS", "LONG", "02:30", 1),
                                                                                          ("atlas25", 676.2, "ATLAS", "LONG", "02:30", 2)], fc)
+    rc = [{"acct": "atlas25", "mode": "live", "in_t": 1796196600, "usd": 676.2, "r": 7.77, "exit": "TARGET"}, {"acct": "rapid", "mode": "live", "in_t": 1796196600, "usd": 338.1}]
+    W.real_cards(rc)
+    check("e. Dec 2 on the funded account is NinjaTrader's -$1 (stop moved by hand), never the booked +$676.20; the other accounts keep their win", rc[0]["usd"] == -1.0 and rc[1]["usd"] == 338.1, rc)
     with open(os.path.join(NQ, "week_review.json"), encoding="utf-8") as fh:
         pub = json.load(fh)
     shown = [(c["acct"], c["in_t"], c["usd"]) for w in pub["weeks"] for a in w["accounts"] for c in a["trades"] if c.get("mode") == "live" and c.get("in_t")]

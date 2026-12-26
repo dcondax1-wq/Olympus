@@ -45,6 +45,7 @@ if (P.withHistory) {
 } else check('calendar module loads', false, P.e);
 const PS = await import(pathToFileURL(join(W, 'nq', 'payoutscore.js')).href), of = PS.onFile(file, '2026-11-17');
 check('ATLAS best day = $514.18 (Nov 20), not the $676.20 the bot booked on Dec 2 (NinjaTrader paid -$1): first payout at $1,350, $921 to go', of.best_day === 514.18 && of.best_on === '2026-11-20' && of.need < 1350 && f.best_day === 514.18 && c.need_more === 921, [of, c.need_more]);
+{ const H = req(join(W, 'trading', 'healthcore.js')), d2 = H.liveTrades(file, 'atlas').find((t) => t.day === '2026-12-02'); check('bot health judges the signal (Dec 2 won +7.77R), not the account whose stop was moved by hand', d2 && d2.r === 7.77 && d2.usd === -1, d2); }
 check('payouts: days and best day on file match the MFFU page', of.days === f.cycle_days && Math.abs(of.best_day - f.best_day) < 0.02 && Math.abs(of.need - 2 * of.best_day) < 0.02, of);
 const JC = await import(pathToFileURL(join(W, 'journal', 'journalcore.js')).href), jt = JC.liveTrades(file, []), sum22 = rows.length && file.trades.filter((r) => r.src === 'live' && r.day === '2026-12-22').reduce((s, r) => s + r.usd, 0);
 check('journal: one card per signal with the $ of every account added up', jt.length < file.trades.filter((r) => r.src === 'live').length && Math.abs((jt.find((x) => x.day === '2026-12-22') || {}).usd - sum22) < 0.6, [jt[0], sum22]);
