@@ -11,6 +11,7 @@ figure as FIRST printed, which today's official tables no longer show for jobs.
 Settled months never change; a run stops at the newest month on file: tools/hubs/release_crowd.json.
 
     python -X utf8 tools/hubs/release_crowd.py      # 4 to 10 requests, one at a time
+    python -X utf8 tools/hubs/release_crowd.py --old   # once: the reports before Dec 2022 as well
 """
 from __future__ import annotations
 
@@ -121,6 +122,37 @@ def pages(path: str, stop: str) -> list:
     return out
 
 
+OLD = {"cpi": ("CPI",), "core": ("CPICORE",), "jobs": ("PAYROLLS", "PAYROLL")}      # the names before the current series
+
+
+def older(first: str = "2021-10", last: str = "2022-11") -> None:
+    """once: the months before the current series, one report at a time (the source has no list of them). Old records carry X only in the name
+    (CPICORE-22SEP-T0.5) and were all "above X": the payouts must agree with that, or the month has no figure"""
+    out = M.load(OUT, {}) or {}
+    try:
+        for kind, names in OLD.items():
+            have = out.setdefault(kind, {})
+            for i in range(int(first[:4]) * 12 + int(first[5:]) - 1, int(last[:4]) * 12 + int(last[5:])):
+                m = "%d-%02d" % (i // 12, i % 12 + 1)
+                if m in have:
+                    continue
+                for nm in names:
+                    ev = "%s-%s%s" % (nm, m[2:4], [a for a, b in MON.items() if b == i % 12 + 1][0])
+                    ms = []
+                    for q in get("/historical/markets?limit=200&event_ticker=" + ev).get("markets") or []:
+                        x = re.search(r"-T(-?[\d.]+)$", q["ticker"])
+                        if x:
+                            ms.append(dict(q, strike_type="greater", floor_strike=float(x[1])))
+                    r = read_event(kind, ev, ms) if ms else None
+                    print(ev, len(ms), r and (r["exp"], r["first"], r["closed"][:10]), flush=True)
+                    if r:
+                        have[m] = r; break
+            out[kind] = dict(sorted(have.items()))
+    except (Busy, OSError, ValueError) as e:
+        print("stopped, what came stays:", e)
+    M.save(OUT, out)
+
+
 def refresh() -> dict:
     out = M.load(OUT, {}) or {}
     out["src"] = "Kalshi public market data: the last prices before each report, and the figure as first printed"
@@ -154,6 +186,8 @@ def refresh() -> dict:
 
 
 if __name__ == "__main__":
+    if "--old" in sys.argv:
+        older()
     o = refresh()
     for k in SERIES:
         r = [x for x in o[k].values() if x["exp"] is not None and x["first"] is not None]

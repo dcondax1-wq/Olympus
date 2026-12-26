@@ -143,6 +143,7 @@ def study(ev: list, other: dict) -> dict:
     return out
 
 
+NEWQ = "2023-01-01"                                        # reports before this day were fetched after the lean-back question was written down
 STEP = {"cpi": 0.05, "core": 0.05, "jobs": 30}
 
 
@@ -165,13 +166,20 @@ def surprise(ev: list, crowd: dict) -> dict:
             o[name] = {"n": len(q)} if len(d) < 5 else {"n": len(q), "nd": len(d), "up5": round(100 * upshare([w[1] for w in q])), "avg5": round(float(np.mean([w[1] for w in q])), 2),
                        "size5": round(med([w[1] for w in q]), 2), "rest": round(100 * upshare([w[2] for w in d])), "avgRest": round(float(np.mean([w[2] for w in d])), 2), "day": round(100 * upshare([w[3] for w in d]))}
         rank = lambda v: np.argsort(np.argsort(v)).astype(float)  # noqa: E731
-        # LOOKED AT AFTER the groups above were seen: does the day lean back? + = from 5 minutes to 4 PM NQ went against the surprise's first push
-        a = np.array([(1 if w[0] > 0 else -1) * w[2] for w in rows if abs(w[0]) >= step and w[2] is not None])
-        flip = [abs(float(np.mean(a * rng.choice([-1, 1], len(a))))) for _ in range(4000)]
-        o["back"] = {"n": len(a), "yes": int(np.sum(a > 0)), "avg": round(float(a.mean()), 2), "p": round(float((1 + np.sum(np.array(flip) >= abs(a.mean()))) / 4001), 3)}
+        # does the day lean back? + = from 5 minutes to 4 PM NQ went against the surprise's first push. SEEN IN THE DATA FIRST on the reports from
+        # 2023 on; the reports before 2023 were fetched only after the question was written down (ledger: prereg), so "old" is the honest test
+        def back(q):
+            a = np.array([(1 if w[0] > 0 else -1) * w[2] for w in q if abs(w[0]) >= step and w[2] is not None])
+            if len(a) < 5:
+                return {"n": len(a)}
+            flip = np.abs((a * rng.choice([-1, 1], (4000, len(a)))).mean(1))
+            return {"n": len(a), "yes": int(np.sum(a > 0)), "avg": round(float(a.mean()), 2), "p": round(float((1 + np.sum(flip >= abs(a.mean()))) / 4001), 3)}
+        new, was = [w for w in rows if w[4] >= NEWQ], [w for w in rows if w[4] < NEWQ]
+        o["back"], o["old"] = back(new), {"n": len(was), "back": back(was), "cool": [sum(w[1] > 0 for w in was if w[0] <= -step), sum(w[0] <= -step for w in was)],
+                                          "hot": [sum(w[1] > 0 for w in was if w[0] >= step), sum(w[0] >= step for w in was)]}
         # the same groups again in two halves of the years: times up after 5 minutes, of how many
         o["halves"] = [[lab, *[[sum(w[1] > 0 for w in q), len(q)] for q in ([w for w in rows if lo <= w[4][:4] <= hi and w[0] >= step], [w for w in rows if lo <= w[4][:4] <= hi and w[0] <= -step])]]
-                       for lab, lo, hi in (("2023-24", "2022", "2024"), ("2025-26", "2025", "2026"))]
+                       for lab, lo, hi in (("to 2024", "2021", "2024"), ("2025-26", "2025", "2026"))]
         for name, i in (("r5", 1), ("rRest", 2)):
             q = [w for w in rows if w[i] is not None]; a, b = rank([w[0] for w in q]), rank([w[i] for w in q])
             c = float(np.corrcoef(a, b)[0, 1]); sim = [np.corrcoef(rng.permutation(a), b)[0, 1] for _ in range(4000)]

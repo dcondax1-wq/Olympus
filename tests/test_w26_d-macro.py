@@ -73,6 +73,7 @@ j = json.load(open(os.path.join(W, "nq", "hubs", "release.json"), encoding="utf-
 check("release: n and the base rate next to every odds", all(j["study"][k][s]["n0"] > 900 and "up0" in j["study"][k][s] for k in ("cpi", "jobs", "fed") for s in R.SPAN))
 check("release: one path point for every grid step", all(len(e[6]) == len(j["grid"]["fed" if e[0] == "fed" else "am"]) for e in j["events"]))
 sq = j["surprise"]
+check("release: the older reports that tested the lean back are kept apart from the ones it was seen in", all(sq[k]["old"]["n"] == sum(1 for e in j["events"] if e[0] == "cpi" and e[1] < "2023" and e[i]) for k, i in (("cpi", 7), ("core", 8))))
 check("release: the surprise groups add up, luck next to each", all(sq[k]["hot"]["n"] + sq[k]["in"]["n"] + sq[k]["cool"]["n"] == sq[k]["n"] and 0 < sq[k]["r5"]["p"] <= 1 for k in ("cpi", "jobs")))
 print("\n%s" % ("ALL GOOD" if not bad else "%d FAILED: %s" % (len(bad), bad)))
 sys.exit(1 if bad else 0)
