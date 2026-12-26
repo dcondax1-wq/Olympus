@@ -41,7 +41,8 @@
   /* the street */
   var street = null, hero = $('.hero'), sign = $('#sign'), typed = '';
   function toContact(name) { return 'contact.html' + (name ? '#b=' + encodeURIComponent(name) : ''); }
-  function shopName(v) { typed = v; $$('[data-shop]').forEach(function (e) { e.textContent = v || e.getAttribute('data-shop'); }); $$('a[data-start]').forEach(function (a) { a.href = toContact(v); }); }
+  function shopName(v) { typed = v; $$('[data-shop]').forEach(function (e) { e.textContent = v || e.getAttribute('data-shop'); }); $$('a[data-start]').forEach(function (a) { a.href = a.getAttribute('href').replace(/#.*/, '') + (v ? '#b=' + encodeURIComponent(v) + (a.getAttribute('data-more') || '') : ''); }); }
+  var hb = /[#&]b=([^&]*)/.exec(location.hash); if (hb && hero) try { shopName(decodeURIComponent(hb[1].replace(/\+/g, ' ')).trim().slice(0, 34)); } catch (e) { /* a broken link: the plain page */ }
   function flat(why) { st.street = 'flat'; st.why = why; hero.classList.add('flat'); }
   function openStreet() {
     var cv = $('canvas', hero), played = false; try { played = sessionStorage.getItem('ag.film') === '1'; } catch (e) { /* */ }
@@ -49,12 +50,17 @@
     st.street = 'loading';
     Promise.all([import(cv.getAttribute('data-src')), d.fonts && d.fonts.load ? d.fonts.load('750 40px Bricolage').catch(function () {}) : 0]).then(function (r) {
       street = r[0].mount(cv, { name: typed, day: root.getAttribute('data-theme') !== 'dark', still: reduce, played: played, top: function () { var x = $('.words', hero); return x.offsetTop + x.offsetHeight; }, onState: function () { st.street = 'open'; } });
+      if (w.ResizeObserver) new ResizeObserver(function () { street.fit(); }).observe($('.words', hero));   // the words grew: the street makes room
       st.street = reduce || played ? 'open' : 'film'; w.__street = street; cv.classList.add('up'); try { sessionStorage.setItem('ag.film', '1'); } catch (e) { /* */ }
     }).catch(function (e) { flat(String(e && e.message || e)); });
   }
   if (hero) {
     if (d.readyState === 'complete') openStreet(); else w.addEventListener('load', openStreet);
+    if (sign) wireSign();
+  }
+  function wireSign() {
     var inp = $('input', sign), out = $('output', sign), wait = 0;
+    if (typed) inp.value = typed;
     inp.addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(function () { shopName(inp.value.trim()); if (street) street.name(typed); }, 60); });
     sign.addEventListener('submit', function (e) {
       e.preventDefault(); clearTimeout(wait); var v = inp.value.trim(); if (!v) { out.textContent = 'Type your business name first.'; inp.focus(); return; }
@@ -84,14 +90,14 @@
   if (calc) {
     var rng = $('input[type=range]', calc), plan = $('select', calc), big = $('.big', calc), say = $('.ans p', calc);
     var run = function () {
-      var o = plan.selectedOptions[0], year = +o.getAttribute('data-year'), v = +rng.value, n = Math.ceil(year / v); rng.style.setProperty('--at', (v - rng.min) / (rng.max - rng.min) * 100 + '%');
-      $('output', calc).textContent = usd(v); big.textContent = n + (n === 1 ? ' job' : ' jobs'); say.textContent = (n === 1 ? 'covers' : 'cover') + ' the whole first year of ' + o.getAttribute('data-name') + ' (' + usd(year) + '). That is the bill divided by your number, not a promise of new work.';
+      var o = plan.selectedOptions[0], year = +o.getAttribute('data-year'), v = +rng.value; rng.style.setProperty('--at', (v - rng.min) / (rng.max - rng.min) * 100 + '%');
+      $('output', calc).textContent = String(v); big.textContent = usd(Math.ceil(year / v)); say.textContent = (v === 1 ? 'is what that job has' : 'is what each of those jobs has') + ' to leave you, after your own costs, to cover ' + o.getAttribute('data-name') + ' (' + usd(year) + ' first year, all in). Simple division, not a promise of new work.';
     };
     rng.addEventListener('input', run); plan.addEventListener('change', run); run();
   }
 
   /* the contact form writes a message; the visitor's own app sends it */
-  var f = $('form.ask');
+  var f = $('form.ask:not(#make)');
   if (f) {
     var val = function (n) { var x = f.elements[n]; return x ? String(x.value || '').trim().slice(0, 900) : ''; }, pre = $('pre.msg'), err = $('.err', f);
     var q = {}; (location.hash.slice(1) + '&' + location.search.slice(1)).split('&').forEach(function (p) { var i = p.indexOf('='); if (i > 0) try { q[p.slice(0, i)] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' ')); } catch (e) { /* */ } });

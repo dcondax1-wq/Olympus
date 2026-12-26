@@ -8,7 +8,7 @@
 :root{
   color-scheme:light;
   --ag-bg:#f4f6fa; --ag-surface:#ffffff; --ag-sunk:#e9edf4;
-  --ag-ink:#0d1524; --ag-soft:#4a566d; --ag-faint:#66728a;
+  --ag-ink:#0d1524; --ag-soft:#4a566d; --ag-faint:#5f6b83;
   --ag-line:#d9dfe9; --ag-line-strong:#8791a5;
   --ag-accent:#d12e1a; --ag-accent-press:#b02513; --ag-on-accent:#ffffff; --ag-accent-text:#c42a17;
   --ag-good:#0b7a55; --ag-warn:#8a4b00; --ag-bad:#a3123a;
