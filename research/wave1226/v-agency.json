@@ -1,21 +1,122 @@
-{"lane":"v-agency","done":false,"summary":"One made-up client played from the first call to the third monthly report: you now type a client once and every agency page has it.",
-"items":[
-{"t":"They said yes in the closing room puts the client on the client desk with everything typed in the talk; taking the yes back removes them while no work has started","k":"fix","p":"tools/web_public/agency/offers/close.html#follow"},
-{"t":"After a yes the page asks which way they pay, so the desk and the first message name one price ($750 or $149), not both","k":"fix","p":"tools/web_public/agency/offers/close.html#follow"},
-{"t":"Every client on the desk has a Make their work list: closing room, offers, site maker, Google search, ads, reviews, email, job steps, each opening with that client filled in and a link back","k":"new","p":"tools/web_public/agency/portal/desk.html"},
-{"t":"Run the agency kept its own client list and asked for the same ticks again: it now shows the desk's clients, and six shared steps (payment, first draft, words and photos, changes, live, Google access) are ticked once","k":"fix","p":"tools/web_public/agency/ops/index.html"},
-{"t":"Both pages could name a different launch day when a client was late: they now show the same one","k":"fix","p":"tools/web_public/agency/ops/index.html"},
-{"t":"A site that is live now starts the monthly work even if small launch steps were never ticked; before, the monthly list never came","k":"fix","p":"tools/web_public/agency/ops/index.html"},
-{"t":"The month's numbers typed on the client desk are no longer asked for again in Run the agency","k":"fix","p":"tools/web_public/agency/ops/index.html"},
-{"t":"Agency HQ did not know the closing room or the client desk: a proposal and a client now show there by themselves, one row per business, and samples never count","k":"fix","p":"tools/web_public/agency/index.html"},
-{"t":"HQ and the client desk could show different $ a month: HQ now says how much of it only starts on launch day","k":"fix","p":"tools/web_public/agency/index.html"},
-{"t":"HQ's Write the proposal opens the closing room on that shop with its package; a client you mark as won in HQ goes on the desk with one tap","k":"fix","p":"tools/web_public/agency/index.html"},
-{"t":"A returned client form made a second copy of the client when the phone number was missing before, and could wipe what you knew: it now updates the same client and keeps the agreed package","k":"fix","p":"tools/web_public/agency/portal/desk.html"},
-{"t":"A live site with the final payment open said Nothing due: the desk now says Collect the final payment first","k":"fix","p":"tools/web_public/agency/portal/desk.html"},
-{"t":"Hours typed as Mon-Fri 7am to 5pm were refused by the build: they are now understood; unclear ones are left for you to check","k":"fix","p":"tools/web_public/agency/intake/intakecore.js"},
-{"t":"The client's first name and your agency name, typed in the closing room, are used in the desk's messages","k":"fix","p":"tools/web_public/agency/portal/desk.html"},
-{"t":"The site maker drew its sample over your client when you tapped Use before the looks had loaded","k":"fix","p":"tools/web_public/agency/factory/make.html"},
-{"t":"The make-everything line in HQ ended in a folder meant for practice clients only: the line is now the right one for real clients","k":"fix","p":"tools/web_public/agency/index.html"}
-],
-"wire":["tools/web_public/sw.js: run python tools/bump_versions.py --apply --base origin/pc at the landing (new file agency/portal/deskstore.js)"],
-"left":["The Offers page still keeps its own invoice and paid list; it now fills in from the desk, but a payment is still ticked in both","The yes and the desk live on one phone only: nothing syncs to the PC, so the client file is saved from the desk and moved over by hand"]}
+{
+ "lane": "v-agency",
+ "done": true,
+ "summary": "One made-up client played from the first call to the third monthly report: you now type a client once and every agency page has it.",
+ "items": [
+  {
+   "t": "They said yes in the closing room puts the client on the client desk with everything typed in the talk; taking the yes back removes them while no work has started",
+   "k": "fix",
+   "p": "tools/web_public/agency/offers/close.html#follow"
+  },
+  {
+   "t": "After a yes the page asks which way they pay, so the desk and the first message name one price ($750 or $149), not both",
+   "k": "fix",
+   "p": "tools/web_public/agency/offers/close.html#follow"
+  },
+  {
+   "t": "Every client on the desk has a Make their work list: closing room, offers, site maker, Google search, ads, reviews, email, job steps, each opening with that client filled in and a link back",
+   "k": "new",
+   "p": "tools/web_public/agency/portal/desk.html"
+  },
+  {
+   "t": "Run the agency kept its own client list and asked for the same ticks again: it now shows the desk's clients, and six shared steps (payment, first draft, words and photos, changes, live, Google access) are ticked once",
+   "k": "fix",
+   "p": "tools/web_public/agency/ops/index.html"
+  },
+  {
+   "t": "Both pages could name a different launch day when a client was late: they now show the same one",
+   "k": "fix",
+   "p": "tools/web_public/agency/ops/index.html"
+  },
+  {
+   "t": "A site that is live now starts the monthly work even if small launch steps were never ticked; before, the monthly list never came",
+   "k": "fix",
+   "p": "tools/web_public/agency/ops/index.html"
+  },
+  {
+   "t": "The month's numbers typed on the client desk are no longer asked for again in Run the agency",
+   "k": "fix",
+   "p": "tools/web_public/agency/ops/index.html"
+  },
+  {
+   "t": "Agency HQ did not know the closing room or the client desk: a proposal and a client now show there by themselves, one row per business, and samples never count",
+   "k": "fix",
+   "p": "tools/web_public/agency/index.html"
+  },
+  {
+   "t": "HQ and the client desk could show different $ a month: HQ now says how much of it only starts on launch day",
+   "k": "fix",
+   "p": "tools/web_public/agency/index.html"
+  },
+  {
+   "t": "HQ's Write the proposal opens the closing room on that shop with its package; a client you mark as won in HQ goes on the desk with one tap",
+   "k": "fix",
+   "p": "tools/web_public/agency/index.html"
+  },
+  {
+   "t": "A returned client form made a second copy of the client when the phone number was missing before, and could wipe what you knew: it now updates the same client and keeps the agreed package",
+   "k": "fix",
+   "p": "tools/web_public/agency/portal/desk.html"
+  },
+  {
+   "t": "A live site with the final payment open said Nothing due: the desk now says Collect the final payment first",
+   "k": "fix",
+   "p": "tools/web_public/agency/portal/desk.html"
+  },
+  {
+   "t": "Hours typed as Mon-Fri 7am to 5pm were refused by the build: they are now understood; unclear ones are left for you to check",
+   "k": "fix",
+   "p": "tools/web_public/agency/intake/intakecore.js"
+  },
+  {
+   "t": "The client's first name and your agency name, typed in the closing room, are used in the desk's messages",
+   "k": "fix",
+   "p": "tools/web_public/agency/portal/desk.html"
+  },
+  {
+   "t": "The site maker drew its sample over your client when you tapped Use before the looks had loaded",
+   "k": "fix",
+   "p": "tools/web_public/agency/factory/make.html"
+  },
+  {
+   "t": "The make-everything line in HQ ended in a folder meant for practice clients only: the line is now the right one for real clients",
+   "k": "fix",
+   "p": "tools/web_public/agency/index.html"
+  },
+  {
+   "t": "The call script said a free preview was already made even when none exists for that shop: it now says you can make one, on the phone page and in the PC call list",
+   "k": "fix",
+   "p": "tools/web_public/agency/call.html"
+  },
+  {
+   "t": "With no town in your settings the script said your studio is in the caller's own town: it now shows [your town] until you fill it in",
+   "k": "fix",
+   "p": "tools/web_public/agency/call.html"
+  },
+  {
+   "t": "A shop whose website is gone: the call script now opens with that fact instead of a general line",
+   "k": "fix",
+   "p": "tools/web_public/agency/leads/audit.html"
+  },
+  {
+   "t": "The Offers page fills in the invoice for the next payment due (deposit, first month or final payment) from the client desk",
+   "k": "new",
+   "p": "tools/web_public/agency/offers/index.html"
+  },
+  {
+   "t": "Every price in the 4 ways to buy, made with python -m agency.deliver, matches the price book",
+   "k": "test",
+   "p": "agency/deliver.py"
+  }
+ ],
+ "wire": [
+  "tools/web_public/sw.js: run python tools/bump_versions.py --apply --base origin/pc at the landing (new file agency/portal/deskstore.js)"
+ ],
+ "left": [
+  "The Offers page still keeps its own invoice and paid list; it now fills in from the desk, but a payment is still ticked in both",
+  "The yes and the desk live on one phone only: nothing syncs to the PC, so the client file is saved from the desk and moved over by hand",
+  "Yes or no: the price book has launch days only for the Starter site (7). The offers and client desk say 5 days for the Call engine and 14 for 3D Signature, while the proposal says the date is agreed in writing",
+  "For a-ops: agency/makers/papers.py line 159 uses 7 days when the price book has none, so the 3D Signature progress page says live in 7 days and the client desk says 14; the 12-portal progress page and report also double the client desk's private page",
+  "For a-leads: tests/test_web_portal.py fails 1 of 96, portal.js reads ../leads/checked.json and the test wants the caller page to load only its own folder (it was like that before this lane)"
+ ]
+}

@@ -30,7 +30,7 @@ function render() {
     const q = encodeURIComponent(`${r.name} ${r.town} MD`);
     acts.append(r.url ? link('btn p', 'Open ' + r.url, 'https://' + r.url, true) : link('btn p', 'Search their name', 'https://www.google.com/search?q=' + q, true));
     if (c.phone) acts.append(btn('btn', 'Open the call page', () => {
-      localStorage.setItem('agency.calls.handoff.v1', JSON.stringify({ leads: [{ id: r.id, name: r.name, phone: c.phone, city: r.town, state: 'MD', trade: C.tradeKey(r.trade), category: c.category || '', address: c.address || '', notes: r.facts[0].t + ' (' + C.dayWords(r.facts[0].d) + ')' }] }));
+      localStorage.setItem('agency.calls.handoff.v1', JSON.stringify({ leads: [{ id: r.id, name: r.name, phone: c.phone, city: r.town, state: 'MD', trade: C.tradeKey(r.trade), category: c.category || '', address: c.address || '', ...(r.kind === 'dead' && r.url ? { issue: `I typed in ${r.url} and it did not open for me` } : {}), notes: r.facts[0].t + ' (' + C.dayWords(r.facts[0].d) + ')' }] }));
       location.href = '../call.html?handoff=1&tab=script&lead=' + encodeURIComponent(r.id); }));
     if (c.email) acts.append(link('btn', 'Write the email', 'mailto:' + c.email + '?subject=' + encodeURIComponent(r.url ? 'Your website ' + r.url : 'A website for ' + r.name) + '&body=' + encodeURIComponent(C.emailText(r))));
   }
