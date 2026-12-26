@@ -29,8 +29,8 @@ addEventListener('ren:data', () => setTimeout(() => { facts(); fresh(); }, 60));
 /* ------------------------------------------------------------------ one screen on the glass */
 const tiles = new Set();
 function paint(cv, id, m, big) {
-  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const r = Math.min(devicePixelRatio || 1, 3), W = Math.round(w * r), H = Math.round(h * r), g = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-  const key = id + (big ? '+' : ''), first = !calm && !drawn.has(key), t0 = performance.now(), my = (cv._n = (cv._n || 0) + 1), fs = big ? Math.max(13, Math.min(34, w / (B.dataset.view === 'wall' ? 46 : 66))) : Math.max(13, Math.min(20, w / 22)); drawn.add(key);
+  const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; const r = Math.min((devicePixelRatio || 1) * (cv.currentCSSZoom || 1), 3), W = Math.round(w * r), H = Math.round(h * r), g = cv.getContext('2d'); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  const key = id + (big ? '+' : ''), first = !calm && !drawn.has(key), t0 = performance.now(), my = (cv._n = (cv._n || 0) + 1), tv = B.dataset.view === 'wall', fs = big ? Math.max(13, tv ? w / 46 : Math.min(26, w / 66)) : Math.max(13, tv ? w / 24 : Math.min(20, w / 22)); drawn.add(key);
   const one = (p) => { g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, w, h); g.shadowBlur = 0; if (m.ok && m.d) { try { DRAW[id](g, w, h, m.d, { big, p, fs }); cv.dataset.ok = '1'; } catch (e) { cv.dataset.ok = '0'; console.error('screen ' + id, e); } } };
   if (!first) { one(1); return; } (function f() { if (cv._n !== my) return; const p = Math.min(1, (performance.now() - t0) / 900); one(p); if (p < 1) requestAnimationFrame(f); })();
 }
@@ -48,7 +48,7 @@ function pin(id, on) { const L = pins().filter((x) => x !== id); if (on) L.push(
 
 /* ------------------------------------------------------------------ the banks: which screens, by the hour; the accounts and the notes have their own panel */
 function banks(front) {
-  const room = innerHeight >= 1000 ? 3 : 2, want = pins().concat(S.programme(nowMs(), off()).list,'move', 'levels', 'news', 'gamma', 'nq', 'flow', 'rates', 'grade').filter((x, i, L) => x !== 'accounts' && x !== 'research' && L.indexOf(x) === i); if (!want.includes('clock')) want.splice(Math.max(1, pins().length), 0, 'clock'); if (front && front !== 'accounts') { const i = want.indexOf(front); if (i >= 0) want.splice(i, 1); want.splice(room, 0, front); }
+  const room = innerHeight / ($('app').currentCSSZoom || 1) >= 1000 ? 3 : 2, want = pins().concat(S.programme(nowMs(), off()).list,'move', 'levels', 'news', 'gamma', 'nq', 'flow', 'rates', 'grade').filter((x, i, L) => x !== 'accounts' && x !== 'research' && L.indexOf(x) === i); if (!want.includes('clock')) want.splice(Math.max(1, pins().length), 0, 'clock'); if (front && front !== 'accounts') { const i = want.indexOf(front); if (i >= 0) want.splice(i, 1); want.splice(room, 0, front); }
   const L = want.slice(0, room * 2); if (L.join() === bank.join()) return; bank = L; const a = $('tl'), b = $('tr'); drop(a); drop(b); L.forEach((id, i) => (i < room ? a : b).append(tile(id))); requestAnimationFrame(() => tiles.forEach((x) => { if (shown(x)) x.fill(); }));
 }
 function light(id) { if (view !== 'talk') return; if (id && id !== 'accounts' && !bank.includes(id)) banks(id); $('sys').classList.toggle('lit', id === 'accounts'); tiles.forEach((x) => x.b.classList.toggle('lit', x.id === id)); }
@@ -100,15 +100,25 @@ function tick() {
 setInterval(() => { if (document.hidden || B.classList.contains('off')) return; tick(); if (Date.now() - loaded > 6e5) { loaded = Date.now(); load(); } }, 1000);
 let idleT = 0; function wakeUp() { if (view !== 'wall') return; B.classList.add('hand'); clearTimeout(idleT); idleT = setTimeout(() => B.classList.remove('hand'), 3500); } addEventListener('pointermove', wakeUp, { passive: true }); $('wX').addEventListener('click', (e) => { e.stopPropagation(); wall(false); }); $('wall').addEventListener('click', (e) => { if (e.target.closest('button')) return; if (SUP().wake) SUP().wake(); if (SUP().full && !document.fullscreenElement) SUP().full(true); });
 
+/* ------------------------------------------------------------------ the walk: he goes from screen to screen and says each one; any key, tap or question stops it */
+let walk = 0, walking = false;
+async function tour() {
+  const my = ++walk, P = S.programme(nowMs(), off()), L = [...new Set(pins().concat(P.dim ? [] : P.list, ['accounts', 'news', 'move', 'weeks']))].filter((id) => (view !== 'wall' || !LOOKUP[id].s.private) && model(id).ok).slice(0, 6); if (view === 'deck') all(false); held = walking = true; B.classList.remove('answer');
+  for (const id of L) { if (view === 'wall') { if (!list.includes(id)) { extra = id; plan(); } show(list.indexOf(id)); } else open(id); const done = await (SUP().speak ? SUP().speak(`${LOOKUP[id].s.title}. ${model(id).line}`) : false); if (my !== walk) return; if (!done) { held = walking = false; return; } await new Promise((r) => setTimeout(r, 500)); if (my !== walk) return; }
+  walk++; held = walking = false; if (view === 'wall') show(0); else close();
+}
+const halt = () => { if (!walking) return; walk++; held = walking = false; if (SUP().quiet) SUP().quiet(); }; addEventListener('pointerdown', halt, true);
+
 /* ------------------------------------------------------------------ what he says or types about the screens; everything else is the brain's */
 function command(q) {
-  const c = S.command(q); if (!c) return null; const say = (t) => ({ text: t, say: t });
+  halt(); const c = S.command(q); if (!c) return null; const say = (t) => ({ text: t, say: t });
   if (c.do === 'cast') { if (Date.now() - wallAt > 12000) return say('No wall is open. Say: open the wall on the other screen.'); post({ t: 'cmd', q: c.q }); return say('On the wall.'); }
   if (c.do === 'wall2') { second(); return say('The wall opens in its own window. Drag it to the TV.'); }
   if (c.do === 'open') { const m = model(c.id); if (view === 'wall') { if (LOOKUP[c.id].s.private) return say('That one is private, so it stays off the wall.'); const i = list.indexOf(c.id); if (i < 0) { extra = c.id; plan(); } show(list.indexOf(c.id)); held = false; } else open(c.id); return say(m.line); }
   if (c.do === 'wall') { if (!c.on) { if (view !== 'wall') return say('The wall is not running.'); wall(false); return say('Back at the desk.'); } if (!wide()) return say('The wall needs a computer or a TV. All screens are under Screens here.'); wall(true); return say('The wall is running. Say my name and ask.'); }
   if (c.do === 'some') { const ids = c.ids.filter((x) => view !== 'wall' || !LOOKUP[x].s.private); if (view === 'wall') { ids.forEach((x) => { extra = x; plan(); }); show(list.indexOf(ids[0])); return say(model(ids[0]).line); } all(ids); return say(ids.map((x) => `${LOOKUP[x].s.title}: ${model(x).big}`).join('. ') + '.'); }
   if (c.do === 'pin') { pin(c.id, c.on); return say(c.on ? `${LOOKUP[c.id].s.title} stays on your desk.` : `${LOOKUP[c.id].s.title} is off your desk.`); }
+  if (c.do === 'tour') { setTimeout(tour, 0); return { text: 'Here we go.', say: '', own: true }; }
   if (c.do === 'step') { const s = step(c.by); return say(s.title + '. ' + model(s.id).line); }
   if (c.do === 'close') { if (!close()) all(false); return say('Closed.'); }
   if (c.do === 'all') { all(); return say(`${S.SCREENS.length} screens. Say show me, and the name of one.`); }
@@ -133,7 +143,7 @@ let AC = null; function tone() { try { if (!AC) return; const t = AC.currentTime
 
 /* ------------------------------------------------------------------ ears across the room */
 const ears = createEars({ busy: () => B.dataset.state === 'speaking' || B.dataset.state === 'thinking', onask: (t) => { if (SUP().ask) SUP().ask(t, { voice: true }); }, onstop: () => { if (SUP().quiet) SUP().quiet(); },
-  onstate: (s) => { if (s.phase === 'heard') tone(); const b = $('bEars'); b.setAttribute('aria-pressed', String(s.on)); $('earsT').textContent = s.on ? 'Hears "JARVIS"' : 'Hear me across the room'; B.classList.toggle('ears', s.on); B.classList.toggle('heard', s.phase === 'heard'); $('wE').textContent = s.on ? s.line : 'Press H to let me hear "JARVIS" across the room'; if (view !== 'wall') $('hint').textContent = s.line; if (HALL.set && B.dataset.state === 'idle') HALL.set(s.phase === 'heard' ? 'listening' : 'idle'); } });
+  onstate: (s) => { if (s.phase === 'heard') tone(); const b = $('bEars'); b.setAttribute('aria-pressed', String(s.on)); $('earsT').textContent = s.on ? 'Hearing you' : 'Hear me'; B.classList.toggle('ears', s.on); B.classList.toggle('heard', s.phase === 'heard'); $('wE').textContent = s.on ? s.line : 'Press H to let me hear "JARVIS" across the room'; if (view !== 'wall') $('hint').textContent = s.line; if (HALL.set && B.dataset.state === 'idle') HALL.set(s.phase === 'heard' ? 'listening' : 'idle'); } });
 $('bEars').hidden = !ears.can; const hear = () => { if (ears.on()) { ears.stop(); put('super.ears', 'off'); } else { if (SUP().wake) SUP().wake(); try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (_) { AC = null; } ears.start().then((ok) => { if (ok) put('super.ears', 'on'); }); } }; $('bEars').addEventListener('click', hear);
 let earsWere = false; addEventListener('jarvis:talk', (e) => { const live = (e.detail || {}).phase !== 'off'; if (live && ears.on()) { earsWere = true; ears.stop('Talk is on: I hear you without my name.'); } else if (!live && earsWere) { earsWere = false; ears.start(); } });   // one microphone, one listener
 
@@ -141,13 +151,13 @@ let earsWere = false; addEventListener('jarvis:talk', (e) => { const live = (e.d
 function keys(on) { const k = $('keys'); if (on && !k.open) { k.showModal(); } else if (!on && k.open) k.close(); }
 $('keysX').addEventListener('click', () => keys(false)); $('keys').addEventListener('click', (e) => { if (e.target === $('keys')) keys(false); });
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || B.classList.contains('off') || $('keys').open) return; const inp = e.target.closest && e.target.closest('input'), typing = inp && (inp.id !== 'q' || inp.value), k = e.key, done = () => { e.preventDefault(); e.stopImmediatePropagation(); };
+  if (e.metaKey || e.ctrlKey || e.altKey || B.classList.contains('off') || $('keys').open) return; const inp = e.target.closest && e.target.closest('input'), typing = inp && (inp.id !== 'q' || inp.value), k = e.key; halt(); const done = () => { e.preventDefault(); e.stopImmediatePropagation(); };
   if (k === 'Escape' || (k === 'Backspace' && !inp)) { if (cur && view !== 'wall') { close(); done(); } else if (view === 'deck') { all(false); done(); } else if (view === 'wall') { wall(false); done(); } else if (inp) { inp.blur(); done(); } return; }
   if (typing) return; if (k === 'ArrowRight' || k === 'ArrowLeft') { if (view === 'deck' && !cur) { const L = [...$('deck').children], i = L.indexOf(document.activeElement); L[(i + (k === 'ArrowRight' ? 1 : -1) + L.length) % L.length].focus(); } else step(k === 'ArrowRight' ? 1 : -1); done(); return; }
   if ((k === 'ArrowUp' || k === 'ArrowDown') && view === 'deck' && !cur) { const L = [...$('deck').children], i = Math.max(0, L.indexOf(document.activeElement)), c = Math.max(1, Math.round($('deck').clientWidth / L[0].offsetWidth)); L[Math.min(L.length - 1, Math.max(0, i + (k === 'ArrowDown' ? c : -c)))].focus(); done(); return; }
   if (k === '?') { keys(true); done(); return; } if (inp) return;
   if (/^[1-9]$/.test(k) && S.SCREENS[k - 1]) { if (view === 'wall') wall(false); open(S.SCREENS[k - 1].id); done(); return; } const K = k.toLowerCase();
-  if (K === 'a') { if (view === 'deck') all(false); else all(); done(); } else if (k === 'W' && e.shiftKey) { second(); done(); } else if (K === 'w') { if (wide()) wall(view !== 'wall'); done(); } else if (K === 'h' && ears.can) { hear(); done(); } else if (K === 'v') { $('voice').click(); done(); } else if (k === '/') { if (view === 'wall') wall(false); $('q').focus(); done(); } else if (k === ' ' && view === 'wall') { held = !held; $('wP').textContent = held ? 'Held on this screen' : S.programme(nowMs(), off()).word; done(); }
+  if (K === 'a') { if (view === 'deck') all(false); else all(); done(); } else if (k === 'W' && e.shiftKey) { second(); done(); } else if (K === 'w') { if (wide()) wall(view !== 'wall'); done(); } else if (K === 'h' && ears.can) { hear(); done(); } else if (K === 't') { tour(); done(); } else if (K === 'v') { $('voice').click(); done(); } else if (k === '/') { if (view === 'wall') wall(false); $('q').focus(); done(); } else if (k === ' ' && view === 'wall') { held = !held; $('wP').textContent = held ? 'Held on this screen' : S.programme(nowMs(), off()).word; done(); }
 }, true);
 $('bAll').addEventListener('click', () => (view === 'deck' ? all(false) : all())); $('bWall').addEventListener('click', () => wall(true)); $('bKeys').addEventListener('click', () => keys(true)); $('sgX').addEventListener('click', () => close()); $('sgP').addEventListener('click', () => step(-1)); $('sgF').addEventListener('click', () => step(1));
 $('sgPin').addEventListener('click', () => pin(cur, !pins().includes(cur)));

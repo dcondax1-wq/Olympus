@@ -92,6 +92,26 @@
    "t": "The site's NQ daily file ends Dec 22 while order flow has Dec 23 and VXN Dec 24",
    "k": "found",
    "p": "nq/markets_daily.json"
+  },
+  {
+   "t": "\"Walk me through it\": JARVIS goes from screen to screen and says each one out loud; any key or tap stops him",
+   "k": "new",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "On a 4K screen the desk was tiny: it now grows with the screen",
+   "k": "fix",
+   "p": "renaissance/super-wall.css"
+  },
+  {
+   "t": "The wall was run through 600 screen changes: memory settles at 15 MB, no growth in page parts",
+   "k": "test",
+   "p": "renaissance/super-wall.js"
+  },
+  {
+   "t": "72 browser checks and 259 fast checks pass, on 402, 1280, 1440 and 1600 wide",
+   "k": "test",
+   "p": "tests/test_super_wall.cjs"
   }
  ],
  "wire": [
