@@ -69,7 +69,7 @@
    "p": "renaissance/hubs/opening.html"
   },
   {
-   "t": "Straight down sold at 10 AM with a stop above the opening high: $38 a day on one micro, won 1.35 for every 1.00 lost, up in all 6 years (252 days, 25% and 35% cuts agree). Likely range -$5 to $78 and the best of eight counts: a lead for the strategy lanes, not proven",
+   "t": "Straight down sold at 10 AM with a stop above the opening high: $38 a day on one micro, won 1.35 for every 1.00 lost, up in all 6 years (252 days, 25% and 35% cuts agree). Likely range -$5 to $78 and the best of eight counts. Tried again it FAILED: -$70 on NQ since July 2026 (19 trades), $1 a day on ES (78 trades, PF 1.01): set aside",
    "k": "test",
    "p": "renaissance/hubs/opening.html"
   },
@@ -94,11 +94,12 @@
   "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: river: { files: ['nq/hubs/river.json'] }, opening: { files: ['nq/hubs/opening.json'] },",
   "landing: river.html | Order river | Bought minus sold day by day, and does price follow it | poster-river.jpg",
   "landing: opening.html | First 30 minutes | Five kinds of open and what 1,290 days became | poster-opening.jpg",
-  "tools/web_public/sw.js: add renaissance/hubs/{river.html,opening.html,s_river.js?v=1,s_opening.js?v=1,driver.css?v=1} if hubs are listed there"
+  "tools/web_public/sw.js: add renaissance/hubs/{river.html,opening.html,s_river.js?v=1,s_opening.js?v=1,driver.css?v=1} if hubs are listed there",
+  "docs/TESTED_AND_REJECTED.md, new top line: - 2026-12-26 Straight-down open short (wave 12-26 d-river; best of 8 cells, 1 micro, $2.60 + 1 tick a side): 9:30 in the top 30% and 10:00 in the bottom 30% of the first 30 minutes, sell 10:00, stop 1 tick over the 30-min high, out 4 PM. NQ net 2021-25 / 2026H1 / 2026H2 +$8,417 (PF 1.43) / +$1,192 (1.31) / -$70 (0.98), 0.9/wk, $153/mo, DD $3,873, random days as good p 0.024 before counting 8 tries; ES since Apr 2025 +$75 (PF 1.01, 78 trades). REJECTED: 2026H2 loses, ES flat. No news-day or eval run done."
  ],
  "left": [
   "Order flow is only 51 days from one stretch of market: the river's answers are early.",
-  "The straight-down tilt is a lead for the strategy lanes, not a plan: it needs the full proof protocol (fills, news days, eval rules) before anyone believes it.",
+  "The straight-down short is tested and set aside, nothing to do: it loses in the second half of 2026 and makes nothing on ES.",
   "Not seen on a real iPhone yet: checked in Chromium at 375, 402 and 1440 wide; frame rate on the phone is not measured."
  ]
 }

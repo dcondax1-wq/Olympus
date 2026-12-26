@@ -15,7 +15,7 @@
     python -X utf8 tools/hubs/opening_build.py --offline    # the same: this hub never uses the network
     python -X utf8 tools/hubs/opening_build.py --out X
 
-data/NQ_5m.csv only (NQ futures). Derived numbers only, no account. Too few bars = the last good file stays.
+data/NQ_5m.csv (NQ futures); data/ES_5m.csv only to try the best trade a second time. Derived numbers only, no account. Too few bars = the last good file stays.
 Tests: python -X utf8 tests/test_w26_d-river.py
 """
 from __future__ import annotations
@@ -88,6 +88,20 @@ def enc(v: np.ndarray) -> str:
     return "".join(ABC[x // 90] + ABC[x % 90] for x in q)
 
 
+def sell_down(days, p, mult: float) -> dict:
+    """the best cell above on its own, to try it where it was not found: sell the 10:00 close after a straight-down open, stop 1 tick over the
+    opening high, out at 4 PM, one micro (mult dollars a point), $2.60 of fees and a tick of slip on each side"""
+    o, h, l, c = (p[k] for k in ("open", "high", "low", "close"))
+    d, x = np.where(kind(o, h, l, c) == 1)[0], []
+    for i in d:
+        st = h[i, :6].max() + 0.25
+        hit = np.where(h[i, 6:] >= st)[0]
+        x.append((c[i, 5] - 0.25 - (max(st, o[i, 6 + hit[0]]) if len(hit) else c[i, -1]) - 0.25) * mult - 2.6)
+    x, when = np.array(x), np.array([days[i] for i in d])
+    cell = lambda m: {"n": int(m.sum()), "net": int(round(float(x[m].sum()))), "avg": round(float(x[m].mean()), 1) if m.any() else None}
+    return {"from": days[0], "all": cell(when > "0"), "h1": cell((when >= "2026-01") & (when < "2026-07")), "h2": cell((when >= "2026-07") & (when < "2027"))}
+
+
 def build(path: str | None = None, tosses: int = 60) -> dict:
     days, p = load(path)
     if len(days) < 250:
@@ -147,6 +161,10 @@ def build(path: str | None = None, tosses: int = 60) -> dict:
                 "ci": [round(float(v)) for v in np.percentile(x[rng.integers(0, len(x), (2000, len(x)))].mean(1), [2.5, 97.5])], "dd": int(round(float((np.maximum.accumulate(np.r_[0, eq])[1:] - eq).max()))),
                 "years": [[int(q), int(round(float(x[y == q].sum())))] for q in sorted(set(yr))]}
     trade["stop"] = [stopped(i, 1 if i in (0, 2) else -1) for i in range(4)]
+    trade["again"] = {"nq": sell_down(days, p, 2)}
+    es = os.path.join(ROOT, "data", "ES_5m.csv")
+    if path is None and os.path.exists(es):
+        trade["again"]["es"] = sell_down(*load(es), 5)
     # does the size rule hold on days it has not seen? percent points from the older half, counted on the newer one
     out, tot = 0, 0
     for m in (wide, nar, ~np.isnan(prior) & ~wide & ~nar):

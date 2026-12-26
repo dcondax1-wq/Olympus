@@ -51,6 +51,8 @@ def test_opening_file():
         assert abs(t["above"]["p"] + t["inside"]["p"] + t["below"]["p"] - 100) < 0.3
         for q in ("above", "hiBroke", "higher"):
             assert t[q]["ci"][0] - 1 <= t[q]["p"] <= t[q]["ci"][1] + 1
+    g = d["trade"]["again"]["nq"]["all"]      # the second way to count it gives the same trades
+    assert (g["n"], g["avg"]) == (d["trade"]["stop"][1]["n"], d["trade"]["stop"][1]["avg"]), g
     for t in d["trade"]["stop"]:
         assert abs(sum(v for _y, v in t["years"]) - t["avg"] * t["n"]) < 0.06 * t["n"] + 4 and t["ci"][0] <= t["avg"] <= t["ci"][1]
     # the packed lines say the same as the counted shares: 10 AM is point 6, 4 PM the last one
