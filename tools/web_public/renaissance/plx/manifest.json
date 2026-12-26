@@ -5,7 +5,7 @@
    "id": "add",
    "title": "Add anything",
    "line": "Type or say it, paste a list, bring in a calendar file",
-   "src": "./add.js?v=110514152",
+   "src": "./add.js?v=175305481",
    "slots": [],
    "order": 5,
    "page": true

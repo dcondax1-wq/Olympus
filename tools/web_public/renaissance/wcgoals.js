@@ -4,7 +4,7 @@
  * milestones in date order, each depending on the one before) and Weekly Alignment (today's focus, blockers, review date).
  * Built only on his own goal tree (vision -> day) and projects in plangoal.js / plancore.js: same data, nothing invented, nothing lost. */
 import * as C from './plancore.js?v=7';
-import * as W from './wccore.js?v=1';
+import * as W from './wccore.js?v=2';
 import { A, h, now, sheet, closeSheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, field, slot } from './planui.js?v=9';
 import { openGoal, openProject, gctx, renderGoals as goalTree, renderProjects as projectList } from './plangoal.js?v=9';
 import { wico, head, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, exec, execCommit, go, TAP } from './wctasks.js?v=7';
