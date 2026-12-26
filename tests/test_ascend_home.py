@@ -394,7 +394,7 @@ def browser():
                         p.wait_for_timeout(200)
                         wait = p.text_content("#aFeed")
                         check("c. Activity: Mercury filter says honestly that nothing is recorded; 'Waiting on you' shows the draft expense and the open decision only",
-                              "No Mercury activity yet" in merc and "Fixture draft eval" in wait and "Fixture question" in wait and "Fixture PC problem" not in wait, (merc[:120], wait[:300]))
+                              "No agency activity yet" in merc and "Fixture draft eval" in wait and "Fixture question" in wait and "Fixture PC problem" not in wait, (merc[:120], wait[:300]))
                         p.reload(wait_until="load"); p.wait_for_timeout(800)
                         check("c. Activity: the chosen filter is remembered on this phone",
                               p.evaluate("() => document.querySelector('[data-f=status] button[aria-pressed=true]').dataset.v") == "waiting")

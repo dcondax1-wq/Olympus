@@ -7,7 +7,8 @@
   var COL = { LONG: '#4baff1', SHORT: '#ff7a93', NEUTRAL: '#7a7d81' };
   var SVG = 'http://www.w3.org/2000/svg';
   function num(v, d) { v = Number(v); return isFinite(v) ? v : d; }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = niceDates(text); return e; }
+  function niceDates(s) { return String(s).replace(/\b(\d{4}-\d\d-\d\d)(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d)?)?/g, function (_, d) { var t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); }); }   // "Thu Dec 24", never "2026-12-24"
   function sv(tag, attrs) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, String(attrs[k])); return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; p.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); } return p; }
   /** today's date in New York (YYYY-MM-DD); `at` (ms) for tests */

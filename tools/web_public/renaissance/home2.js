@@ -5,7 +5,7 @@
  * (fincore.js, this phone's localStorage). Writes text only. Nothing here is a made-up number: a part with no data says what is missing.
  * Simulated (MFFU sim / eval) $ are labeled and never counted as money. */
 import * as F from './fincore.js?v=1';
-import * as A from './actcore.js?v=4';
+import * as A from './actcore.js?v=5';
 import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=3';
 import * as TOP from './home8.js?v=8';
 import { marketOf, SHUT, HALTS } from './nqline.js?v=4';   // the CME closed days + early closes, the same list Trading reads

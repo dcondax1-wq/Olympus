@@ -8,7 +8,8 @@
   var LV = { ok: 1, warn: 1, bad: 1, info: 1 };
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = String(x); return e; }
   function get(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
-  function ok(j) { return j && typeof j === 'object' && Array.isArray(j.cards) && j.cards.length; }
+  // an audit older than 10 days says nothing about today (it still said "7 live signals" from Dec 10): the card steps aside, the full audit keeps it
+  function ok(j) { return j && typeof j === 'object' && Array.isArray(j.cards) && j.cards.length && !(Date.now() - Date.parse(j.generated) > 10 * 86400000); }
   function stamp(g) {
     var t = Date.parse(g); if (!isFinite(t)) return { text: 'time unknown', old: true };
     var s = Math.max(0, (Date.now() - t) / 1000), ago = s < 5400 ? Math.round(s / 60) + ' min ago' : s < 172800 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago', et = '';

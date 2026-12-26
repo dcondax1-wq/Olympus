@@ -42,14 +42,17 @@ async function withPost(home) {
     const lite = RL ? RL.of(post) : post;
     if (!lite) return home;
     S.lite = lite;                                // v4: the funded tracker (mf) for the goals
-    return F.homeOver(home, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
+    // the last real report is older than the site file's own PC heartbeat, and homeOver() keeps the newer of the two, which holds no
+    // balance: the film said "No PC numbers yet" five times under "Balances from the last report". The heartbeat steps aside for it.
+    const base = RL && RL.last && home.live && home.live.pc ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home;
+    return F.homeOver(base, lite, Date.now() / 1000, window.PAYOUT_COACH || null);
   } catch (_) { return home; }
 }
 // where the numbers come from, with their age or date: the PC's report, or the cloud's copy said to be one
 function srcLine() {
   if (S.demo) return S.forced ? 'Example numbers (?demo=1): open the page without it for the live bots.' : 'Example numbers (fixture.json): the site has no home.json yet.';
   const pf = S.home && S.home.pc_feed, rt = pf && (pf.report_t || pf.t);
-  if (rt) return `Source: your PC's status report, ${C.ageText(Math.max(0, Date.now() / 1000 - rt))} (the ZEUS card reads the same report).`;
+  if (rt) return `Source: your PC's status report, ${C.ageText(Math.max(0, Date.now() / 1000 - rt))}.`;
   const b = S.home && S.home.built ? new Date(S.home.built) : null, when = b && !isNaN(b) ? b.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET' : '';
   // the cloud's own cards are its paper twin (nqcore hides them): say so, never "these numbers may be old" over numbers that were never the account
   return `Source: the cloud's copy of the site (home.json${when ? ', built ' + when : ''}). Your PC's own report has not arrived on this page yet${C.cloudCopy(S.home) ? ": the cloud's copy only has its paper test, so no account numbers are shown. They appear the moment the report arrives." : ', so these numbers may be old.'}`;
@@ -81,6 +84,7 @@ function model() {
 function renderBanner() {
   const b = S.view.banner, box = $('banner');
   const R = window.NQ_REST && window.NQ_REST.now();                       // nqrest.js: a PC he switched off himself is no alarm
+  const hb = $('howBtn'); if (hb) hb.hidden = !!(R && (R.P || R.back)) && !S.demo;   // nor does he need "bring the bots back" steps while he has them off
   box.hidden = !b || !!(R && R.back && !S.demo); if (box.hidden) return;
   box.dataset.level = b.level; $('bannerTitle').textContent = b.title; $('bannerText').textContent = b.text;
 }

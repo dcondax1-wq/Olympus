@@ -46,7 +46,8 @@ const signCls = (v) => (L.num(v) === null || Math.round(v) === 0 ? '' : v > 0 ? 
 function cards(t) {
   const home = S.home || {}, F = window.PC_FEED;
   const Q = window.HQ_CORE, lite = Q && S.board ? Q.realPost(S.lite, S.board, null, t) : S.lite;   // a stopped bot's paper book gives way to the last real report (the same numbers as Accounts)
-  const h = lite && F && F.homeOver ? F.homeOver(home, lite, t, window.PAYOUT_COACH || null) : home;
+  const old = lite && Q && Q.paperPost(lite) && home && home.live && home.live.pc;   // the last report is older than the site file's heartbeat: homeOver() would drop its balances
+  const h = lite && F && F.homeOver ? F.homeOver(old ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home, lite, t, window.PAYOUT_COACH || null) : home;
   try {
     const et = L.et(t);
     return A.build(D.accounts(h, S.biz, t), K7.rows(lite, t), { lite, biz: S.biz, payday: S.payday, nowS: t, today: K7.tradingDay(t), minuteET: et ? +et.hm.slice(0, 2) * 60 + +et.hm.slice(3) : null, etDate: et && et.day }).cards;

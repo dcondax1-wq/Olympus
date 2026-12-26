@@ -1,0 +1,139 @@
+{
+ "lane": "q-trading",
+ "done": false,
+ "summary": "The trading pages now show the last real report ($51,238 on the 50K, $429 on ATLAS) while the PC is off, and Activity shows the week's real -$468.50 instead of hiding it.",
+ "items": [
+  {
+   "t": "Bots HQ showed '$0 this week' and no accounts while the PC was silent; it now reads the last real report (Dec 23, 3:11 PM ET): Zlarior's two accounts, -$370 this week, -$222 in December.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "The top pill said 'PC off today' twice; it now says which day the report is from.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "'No position' was claimed while nobody could know; it says 'Not known while the PC is silent'.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "'Missed trades' counted trades from days you had trading paused or the PC off; those are listed apart and not counted.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "The stats name whose setups made the money (Zlarior or ATLAS), because ATLAS also trades Zlarior's accounts.",
+   "k": "new",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "'Twin' and a file name are gone from the missed-trades panel: plain 'backtest'.",
+   "k": "fix",
+   "p": "renaissance/bots.html"
+  },
+  {
+   "t": "The film said 'No PC numbers yet' on all five accounts under 'Balances from the last report'; the five balances, $ to go and room now show.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "Why: the site file keeps a newer PC heartbeat that holds no balance, and the page kept the newer one and threw the real report away.",
+   "k": "found",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "'Bring the bots back (3 steps)' is hidden while you have the bots off: its steps are the old zip update, and nothing needs bringing back.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The strategy health card was from Dec 10 and still said '7 live signals'; it steps aside when its audit is older than 10 days (the full audit page keeps it).",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "'Range Range forecast' and 'Gap Gap to settle' said their label twice.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The Range line called Monday 'today' on a Saturday; it now says 'not the next session (Mon Dec 28)'.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "Dates like 2026-12-26T02:03:44Z on the bias, news and brain cards are now 'Fri Dec 25' style.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "More than 30 small text styles (11 to 12.5 px) on the first screens of this page are 13 px now; the footprint slider is 16 px.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The same 'newer heartbeat wins' fault is closed on Live, so the balances of the last report stay.",
+   "k": "fix",
+   "p": "nq/live.html"
+  },
+  {
+   "t": "'Asks your PC every 22 seconds' became plain words.",
+   "k": "fix",
+   "p": "nq/live.html"
+  },
+  {
+   "t": "The losing week was invisible: every trade under $500 was filed as minor and hidden by the default filter. All trades now show.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "A loss copied to three accounts showed as one account's $99; Dec 21 now reads -$296.70 on 3 accounts and Dec 22 -$171.80 on 2.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Two trades on one day with the same rounded $ were dropped as doubles; each signal has its own line now (15 signals, 36 fills).",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Hand-closed trades were labelled 'stopped out' when only one of the accounts had been; the label is how most accounts closed.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "'5 d ago' under a Tuesday heading that was 4 days back: ages now count calendar days in New York.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "A break-even trade showed '+$0' in green; it is plain $0.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Old names in the filters ('NQ Galaxy', 'Mercury') are Trading and Agency.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Headings and notes of 11 and 12 px are 13 px.",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "8 checks in under a second: activity adds up to the trades file to the cent, no page of the lane tells you to arm or start anything.",
+   "k": "test",
+   "p": "tests/test_w26_q_trading.mjs"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "trading/trading.js line 363 and nq/share.js line 51 have the same 'newer heartbeat wins' line; not this lane's files, not changed",
+  "tests that need Python's playwright could not run here",
+  "the deep folded cards far down the NQ page still hold some 12 to 12.5 px labels",
+  "Live's 'where each bot stands' stays empty until the PC reports again"
+ ]
+}
