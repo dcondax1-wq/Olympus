@@ -1,0 +1,14 @@
+{
+ "lane": "j-watch",
+ "done": false,
+ "summary": "JARVIS now speaks first when it matters: deadlines with their dollars, what really changed since your last visit, one best next move, and a real good night.",
+ "items": [],
+ "wire": [
+  "tools/web_public/jarvis/agent.js PACK_FILES (line 688): add  , watch: ['./watch.js', 'createWatchPack']  after eyes",
+  "tools/web_public/jarvis/chain.js, order(), just before the line  text = said(text);  :     try { const Wt = packs.find((p) => p.id === 'watch'); if (Wt && Wt.match(text)) { const r = await within(Wt.ask(text), 9000); if (r && r.text) return norm(r, 'watch'); } } catch (_) { /* the order below answers */ }",
+  "tools/web_public/jarvis/chain.js, makePacks() last line, after  J.act = ... :  J.watch = out.find((p) => p.id === 'watch') || null;"
+ ],
+ "left": [
+  "Not wired yet: the captain adds the three lines under wire"
+ ]
+}
