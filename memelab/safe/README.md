@@ -1,0 +1,21 @@
+# The danger checker: written down before the outcomes
+
+Written 2026-12-26 17:20 New York. First coin met 17:15; no coin's later look was opened before this file was committed.
+
+**Weights:** `rules.json` version 1. They come from what is commonly known about rug pulls, not from fitting to any data. Not changed after this commit for test 1.
+**Flagged** = 50 points or more. Red flags add points; a fact we could not check adds doubt (20 points at most, so not knowing alone can never flag a coin).
+**Facts** = what the public pages said at the coin's first look, saved then. Nothing read later goes into a score.
+
+**Sample:** coins `collect.py` meets on Dec 26 from 17:15 New York (its header says where from). In the test: coins with $100 or more in the pool at the first look.
+Coins already empty at the first look are counted beside it, never credited to the score. Met by lists of brand-new coins only, so this says nothing about old coins.
+
+**Main question:** one hour later (a look 60 to 90 minutes after the first), did the flagged coins die more often?
+- Died = `loader.outcome` says `dead` (gone, or under $100 in the pool) or `down90` (price down 90% or more).
+- **Pass mark, all three:** flagged died at least 10 points more often than unflagged; the chance of that by luck is under 5% (Fisher's exact test, two sided); at least 30 coins on each side.
+- Unknown (no look in the window) is shown, left out, then counted as dead. The pass must hold both ways.
+- Always beside it: the plain base rate of all coins, and how many unflagged coins died.
+
+**Side questions (reported, never used to claim a pass):** the same after 30 minutes; each chain alone; red flag points without doubt points; one coin per maker; ranking power (AUC)
+against two plain rivals, "less money in the pool = worse" and RugCheck's own score; each single flag alone with its n. Many side questions, so some will look good by luck.
+
+**If the pass mark is missed** the result says so in the first line. A low score is never "safe": the words are "no red flag found. That does not mean safe."
