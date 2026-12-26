@@ -35,7 +35,7 @@ def J(p):
 BASE = J("tests/fixtures/w26_made_up_client.json")
 WORDS, BOOK, BRAND = J("tools/web_public/agency/offers/closing.json"), P.kit_book(), J("tools/web_public/agency/showcase/brand.json")
 DAY = dt.date(2026, 12, 26)
-REAL = {**BRAND, "name": "North Fork Web", "phone": "(240) 200-0000", "email": "hi@northfork.test", "postal": "PO Box 1"}
+REAL = {**BRAND, "name": "North Fork Web", "phone": "(240) 555-2000", "email": "hi@northfork.test", "postal": "PO Box 1"}
 CASES = [(BASE, BRAND, None), (BASE, REAL, "once"), (BASE, REAL, "none"), ({**BASE, "package": "growth", "avg_job": "$350", "contact": "Sam"}, REAL, None),
          ({**BASE, "package": "signature3d", "avg_job": 5000, "state": "PA", "color": "#ffee00"}, REAL, "none"), ({"name": "A & B <i>\"Bros'\" {setup} {{css}}"}, REAL, None),
          ({"name": "Bare", "services": ["Decks", ["Porches"]], "avg_job": "lots", "goals": "élan  and\ncalls", "pay": "none", "town": "York"}, {}, None),
@@ -120,7 +120,7 @@ out.plan = C.plan({ sent: '2026-12-24', done: { send: 1 } }, fu, '2026-12-28').m
 out.no = C.plan({ sent: '2026-12-24', status: 'no' }, fu, '2026-12-28').map((f) => f.id);
 out.round = x.cases.slice(0, 5).map(([i]) => C.toIntake(C.fromIntake(i)));
 out.money = C.money(x.book, 'starter', 'once');
-const L = { name: 'Oak Deck Co', city: 'Frederick', phone: '(240) 200-0001', website: 'https://www.oakdeck.test/home?x=1', trade: 'auto_repair', noEmail: true };
+const L = { name: 'Oak Deck Co', city: 'Frederick', phone: '(240) 555-2001', website: 'https://www.oakdeck.test/home?x=1', trade: 'auto_repair', noEmail: true };
 out.call = C.fromCall(L); out.same = [C.sameBiz({ name: 'OAK deck co', town: 'frederick' }, L), C.sameBiz({ name: 'Oak Deck Co', town: 'York' }, L)];
 out.mine = C.mine({ name: 'Mine' }, { settings: { biz: 'Old', phone: '1' } }, { me: { your_email: 'a@b.co' } });
 out.sum = C.summary([{ data: { sample: true }, sent: '2026-12-24' }, { data: {}, sent: '2026-12-24', done: { send: 1 } }, { data: {}, sent: '2026-12-24', status: 'yes' }, { data: {} }], fu, '2026-12-28', 5000);

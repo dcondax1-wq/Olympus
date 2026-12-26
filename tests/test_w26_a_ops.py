@@ -209,7 +209,7 @@ def main():
             ck("broken JSON names the line", D.main([tmp + "/x.json"]) == 2 and "line 2" in e.getvalue(), e.getvalue())
         os.makedirs(tmp + "/mine/index.html")
         ck("never writes over somebody's own files", run(BASE, tmp, "mine")[0] == 2)
-        real = {**BASE, "sample": False, "phone": "(301) 662-7788", "email": "office@samplecreekplumbing.com"}
+        real = {**BASE, "sample": False, "phone": "(301) 555-7788", "email": "office@samplecreekplumbing.com"}
         p = os.path.join(tmp, "real.json")
         json.dump(real, open(p, "w"))
         with contextlib.redirect_stderr(io.StringIO()) as e:
