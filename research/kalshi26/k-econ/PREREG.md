@@ -26,6 +26,6 @@ Known before: K3 (CPI nowcast, +5% with a range from -18% to +29%, nowcast forec
 ## Also shown, not a bet
 How far prices moved into past releases; how wide the ladder was against what happened; Brier score of price, nowcast and mix.
 
-## Changed before any GDP or PCE price was read (17:25)
+## Changed before any GDP or PCE price was read (17:23)
 Kalshi answers about three requests a minute per lane tonight, one old market a request. So for GDP the 5 strikes, for core PCE the 3 strikes nearest to the nowcast known 12 h before the close are fetched (never chosen by the result), only markets that ever traded.
 The four 2026 GDP releases use `kalshi_edge_C` (evening prices, no 72 h) until the end of the queue. Core CPI y/y only if time is left.

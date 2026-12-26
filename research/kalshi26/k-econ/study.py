@@ -213,6 +213,21 @@ def shape(rows):
     return out, mv
 
 
+def pooled(Vs, rows, V):
+    """not new variants: all six ladders together, the same bets on the other side, and the nowcast of one release earlier in place of the right one"""
+    P = lambda h, w: [b for k, B in Vs.items() if k.startswith("M ") and k.endswith(f" {h}h {w}") for b in B]; by = {r["t"]: r for r in rows}
+    out = {f"nowcast {h}h {w}": {"all": stat(P(h, w)), "from_2026": stat([b for b in P(h, w) if b["day"] >= CHECK])} for h in (12, 72) for w in ("raw", "blend")}
+    flip = []
+    for b in P(12, "raw"):
+        r = by[b["t"]]; side = "no" if b["side"] == "yes" else "yes"; flip.append(bet(r, side, 12))
+    old = dict(V)
+    for f in FAM.values():
+        k = sorted(V[f]); old[f] = {b: {**V[f][b], "d": [[V[f][b]["d"][0][0], V[f][a]["d"][-1][1]]]} for a, b in zip(k, k[1:]) if V[f][a]["d"] and V[f][b]["d"]}
+    wrong = [x for z in model_rows(rows, old) if z["h"] == 12 for x in side_if(z["r"], 12, z["pm"], .05, {})]
+    out["placebo: other side, 12h raw"] = {"all": stat(flip)}; out["placebo: nowcast of the release before, 12h raw"] = {"all": stat(wrong)}
+    return out
+
+
 def main():
     rows = load(); V = json.load(gzip.open(os.path.join(DATA, "vintages.json.gz"))); V["_err"] = {f: errors(V[f], f) for f in FAM.values()}
     bad = [r["t"] for r in rows if r["ladder"] and r.get("ev") not in (None, "") for v in [re.sub(r"[%,$ ]", "", str(r["ev"]))] if re.fullmatch(r"-?[\d.]+", v) and ((float(v) >= r["fs"]) if r["st"] == "greater_or_equal" else (float(v) > r["fs"] + 1e-4)) != r["yes"]]
@@ -223,13 +238,14 @@ def main():
         x["pass"] = bool(a and c and x["pick"]["per$"] > 0 and x["check"]["per$"] > 0 and x["check_new"].get("lo", -1) > 0 and x["all"]["t"] > lb); tab[k] = x
     sh, mv = shape(rows)
     res = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "markets": len(rows), "releases": len({r["e"] for r in rows}), "first": min(r["day"] for r in rows), "last": max(r["day"] for r in rows), "value_and_result_disagree": bad,
-           "variants": len(Vs), "luck_bar_t": lb, "passed": [k for k, x in tab.items() if x["pass"]], "nowcast_miss": {f: {h: [round(v, 4) for v in e] for h, e in V["_err"][f].items()} for f in FAM.values()}, "accuracy": info, "table": tab, "ladder_width_12h": sh, "average_move_cents": mv}
+           "variants": len(Vs), "luck_bar_t": lb, "passed": [k for k, x in tab.items() if x["pass"]], "pooled": pooled(Vs, rows, V), "nowcast_miss": {f: {h: [round(v, 4) for v in e] for h, e in V["_err"][f].items()} for f in FAM.values()}, "accuracy": info, "table": tab, "ladder_width_12h": sh, "average_move_cents": mv}
     json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1)
     keep = [(k, b) for k, B in Vs.items() if k.startswith("M ") for b in B]
     json.dump({"note": "every nowcast bet of the test, buy at the ask, hold to the end; day = New York release day", "bets": [{"rule": k, "ticker": b["t"], "side": b["side"], "time_utc": dt.datetime.fromtimestamp(b["ts"], dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "price": b["p"], "fee": b["fee"], "result": "won" if b["won"] else "lost", "day": b["day"], "nowcast": b["now"]} for k, b in sorted(keep, key=lambda x: -x[1]["ts"])[:1500]]}, open(os.path.join(HERE, "bets.json"), "w"), separators=(",", ":"))
     print({k: res[k] for k in ("markets", "releases", "first", "last", "variants", "luck_bar_t", "passed", "nowcast_miss")}, "disagree", len(bad), bad[:8])
     for k, x in tab.items(): print(f"{k:26}", *(f"{p}: {x[p].get('per$', 0):+.3f} n{x[p]['n']}" for p in ("all", "pick", "check", "new")), f"t {x['all'].get('t')} [{x['check_new'].get('lo')},{x['check_new'].get('hi')}]")
     for k, x in info.items(): print(k, x)
+    for k, x in res["pooled"].items(): print(k, x)
     print(sh); print(mv)
 
 
