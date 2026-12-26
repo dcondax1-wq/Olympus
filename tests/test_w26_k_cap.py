@@ -136,6 +136,54 @@ def test_the_paper_clock_follows_the_tested_rule_to_70c(tmp_path):
         assert complete(rows[0], MC(), c, risk.Portfolio(79, 79, 100), cfg)["qty"] == 0          # the -20% stop beats the test
 
 
+def test_skipped_windows_are_written_down_before_the_result(tmp_path):
+    """over 70c, no quote, or no answer from the market: the window is in the ledger as skipped, its result follows, and it never becomes a bet"""
+    import time
+    from kalshilab.base import Ctx
+    from kalshilab.paper import Paper
+    from kalshilab.pricing import Book, FeeModel
+    from kalshilab.scanner import complete
+    for how, want in (("dear", "over 70c"), ("empty", ""), ("silent", "did not answer")):
+        fk, MC, now, cfg = _clock_lab(tmp_path, .74)
+        if how == "silent":
+            from kalshilab.api import ApiError
+
+            def gone(t):
+                raise ApiError(503, "no answer")
+            fk.market = gone
+        c = Ctx(fk, None, cfg, now=now, events=fk.ev)
+        c.fees = lambda e: FeeModel()
+        for t in c.by_market:
+            c.books[t] = Book.parse({"orderbook_fp": {"yes_dollars": [], "no_dollars": []} if how == "empty" else {"yes_dollars": [["0.7200", "500"]], "no_dollars": [["0.2600", "500"]]}}, t, time.time())
+        sig = [complete(r, MC(), c, risk.Portfolio(100, 100, 100), cfg) for r in MC().scan(c)]
+        assert len(sig) == 2 and all(s["decision"] == "PASS" and s["qty"] == 0 and s["reason"].startswith("skipped: ") and want in s["reason"] for s in sig), (how, sig)
+        assert all((s.get("price") is None) == (how != "dear") for s in sig)
+        p = Paper(store.Ledger(str(tmp_path / how)), cfg)
+        at = "2027-01-05T21:45:21+00:00"
+        assert p.record(sig, at) == 2 and p.record(sig, at) == 0                       # once, however often the scanner looks
+        assert p.enter(sig, c)[0] == 0 and not p.state()["open"]
+
+        class Api:
+            @staticmethod
+            def markets(ts):
+                return [{"ticker": t, "status": "finalized", "result": "yes"} for t in ts]
+        p.settle(Api, "2027-01-05T22:10:00+00:00")
+        done = p.led.kind("outcome")
+        assert len(done) == 2 and all(r["won"] == 1 and r["version"] == "clock-2" for r in done)
+        assert p.state()["equity"] == 100
+        export.calib_json(p, at), export.paper_json(p, at), export.state(p, cfg, at, [], [])       # the page files still build
+
+
+def test_one_stop_line_everywhere():
+    old = re.compile(r"moves over 58c|58% won over 60")
+    for f in glob.glob(ROOT + "/docs/kalshilab/*.md") + glob.glob(ROOT + "/research/kalshilab/*.json") + glob.glob(ROOT + "/tools/web_public/kalshilab/data/*.json") + glob.glob(ROOT + "/tools/web_public/kalshilab/js/*.js"):
+        assert not old.search(open(f, encoding="utf-8").read()), f
+    sim = json.load(open(os.path.join(ROOT, "research", "kalshi26", "k-cap", "stopline.json"), encoding="utf-8"))
+    assert sim
+    card = next(s for s in json.load(open(ROOT + "/tools/web_public/kalshilab/data/strategies.json", encoding="utf-8"))["strategies"] if s["id"] == "metals_clock")
+    assert "45 or fewer of 100" in card["fails"] and "45 of 100" in open(ROOT + "/docs/kalshilab/VALIDATION_PLAN.md", encoding="utf-8").read()
+
+
 def test_older_versions_keep_their_own_record():
     row = lambda v, pnl: dict(pos="P", sid="s", strategy="metals_clock", event="e" + str(v), group="g" + str(v), category="C", qty=1, cost=.5, fee=.01, ev=.01, slip=0, pnl=pnl, paid=0,  # noqa: E731
                               closedAt="2026-12-28T00:00:00+00:00", results=[1], **({"version": v} if v else {}))

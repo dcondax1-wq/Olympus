@@ -119,7 +119,7 @@ class Lab:
         self.say(f"{len(self.events)} events, {len(ctx.by_market)} markets, {len(ctx.books)} books read ({self.api.stats['requests']} requests, {self.api.stats['throttled']} told to slow down)")
         self.say(f"PAPER {n['PAPER']}  WATCH {n['WATCH']}  PASS {n['PASS']}")
         for s in sigs[:12]:
-            self.say(f"  {s['decision']:5} {s['net'] * 100:+6.2f}c  {s['side']:3} at {s['price'] * 100:5.1f}c  {s['strategy']}: {s['title'][:60]} | {s['contract'][:50]} | {s['reason']}")
+            self.say(f"  {s['decision']:5} {(s['net'] or 0) * 100:+6.2f}c  {s['side']:3} at {(s.get('price') or 0) * 100:5.1f}c  {s['strategy']}: {s['title'][:60]} | {s['contract'][:50]} | {s['reason']}")
 
 
 def main(argv=None):

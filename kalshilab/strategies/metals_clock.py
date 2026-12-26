@@ -65,12 +65,14 @@ class MetalsClock(Strategy):
                     ctx.by_market[tk] = (m, ctx.by_market[tk][1])
             except ApiError:
                 ctx.reject("clock market not found")
+                out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, event=tk.rsplit("-", 1)[0], category="Commodities", group=f"metals-clock:{opened.isoformat()}", version=clock.VERSION,
+                                test={"cap": clock.CAP}, closes=(opened + dt.timedelta(minutes=15)).isoformat(), title="Gold or silver, 15 minutes", skip="the market did not answer", why=f"Fixed clock bet: {why}."))
                 continue
             out.append(dict(ticker=tk, side=side, fair=fair, lo=lo, hi=hi, group=f"metals-clock:{opened.isoformat()}", until=(opened + dt.timedelta(seconds=LAST)).isoformat(),
                             why=f"Fixed clock bet: {why}. Hold to the result, 15 minutes.",
                             test={"cap": clock.CAP, "rule": "one contract for every $100, up to 70c, at every window"}, version=clock.VERSION,
-                            evidence="Rebuilt from public trades, Nov 19 - Dec 24: 70 bets, 64% won at 54c, +16% per $1, range -4% to +37%: not proven. "
-                                     "This paper desk follows the tested rule exactly, so it pays up to 70c, also where our own careful estimate says the price is too high.",
+                            evidence="71 tested windows since we found it (Nov 19 - Dec 24): 65% won at 53.6c, +21% per $1, range +1% to +41%; at equal contracts the range includes zero: not proven. "
+                                     "This desk is the test: every window up to 70c, also where our own careful estimate says the price is too high.",
                             fails="Others copy the clock and the price rises, or it was luck: the same clock does nothing on platinum, palladium or copper.",
                             cancel="more than 60 seconds after the open, or the ask is over the highest price"))
         return out

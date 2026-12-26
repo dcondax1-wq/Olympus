@@ -1,0 +1,115 @@
+{
+ "no edge (53.6%)": {
+  "under 58% won, read from bet 60 on": {
+   "by155": 93.7,
+   "year": 99.8,
+   "median_bets": 60,
+   "dollars_1_contract": -1.39
+  },
+  "low end under zero, read once at bet 155": {
+   "by155": 98.8,
+   "year": 98.8,
+   "median_bets": 155,
+   "dollars_1_contract": -2.83
+  },
+  "evidence line, 10 to 1 against": {
+   "by155": 25.7,
+   "year": 88.1,
+   "median_bets": 233,
+   "dollars_1_contract": -5.55
+  },
+  "evidence line, 20 to 1 against": {
+   "by155": 12.0,
+   "year": 81.5,
+   "median_bets": 307,
+   "dollars_1_contract": -6.96
+  }
+ },
+ "weak (57%)": {
+  "under 58% won, read from bet 60 on": {
+   "by155": 81.8,
+   "year": 94.4,
+   "median_bets": 60,
+   "dollars_1_contract": 2.3
+  },
+  "low end under zero, read once at bet 155": {
+   "by155": 94.0,
+   "year": 94.0,
+   "median_bets": 155,
+   "dollars_1_contract": 3.17
+  },
+  "evidence line, 10 to 1 against": {
+   "by155": 9.1,
+   "year": 40.6,
+   "median_bets": 286,
+   "dollars_1_contract": 9.49
+  },
+  "evidence line, 20 to 1 against": {
+   "by155": 2.8,
+   "year": 28.5,
+   "median_bets": 365,
+   "dollars_1_contract": 10.64
+  }
+ },
+ "works (59.3%)": {
+  "under 58% won, read from bet 60 on": {
+   "by155": 68.6,
+   "year": 80.6,
+   "median_bets": 60,
+   "dollars_1_contract": 9.08
+  },
+  "low end under zero, read once at bet 155": {
+   "by155": 85.5,
+   "year": 85.5,
+   "median_bets": 155,
+   "dollars_1_contract": 9.43
+  },
+  "evidence line, 10 to 1 against": {
+   "by155": 3.5,
+   "year": 13.0,
+   "median_bets": 253,
+   "dollars_1_contract": 26.74
+  },
+  "evidence line, 20 to 1 against": {
+   "by155": 0.8,
+   "year": 6.9,
+   "median_bets": 333,
+   "dollars_1_contract": 27.95
+  }
+ },
+ "as tested (65%)": {
+  "under 58% won, read from bet 60 on": {
+   "by155": 30.1,
+   "year": 31.7,
+   "median_bets": 61,
+   "dollars_1_contract": 50.5
+  },
+  "low end under zero, read once at bet 155": {
+   "by155": 42.7,
+   "year": 42.7,
+   "median_bets": 155,
+   "dollars_1_contract": 46.7
+  },
+  "evidence line, 10 to 1 against": {
+   "by155": 0.1,
+   "year": 0.2,
+   "median_bets": 114,
+   "dollars_1_contract": 70.3
+  },
+  "evidence line, 20 to 1 against": {
+   "by155": 0.0,
+   "year": 0.0,
+   "median_bets": 145,
+   "dollars_1_contract": 70.41
+  }
+ },
+ "stop_at_wins": {
+  "30": 5,
+  "60": 22,
+  "100": 45,
+  "155": 76,
+  "200": 101,
+  "300": 158,
+  "500": 272
+ }
+}

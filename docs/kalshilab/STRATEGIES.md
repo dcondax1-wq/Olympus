@@ -12,7 +12,7 @@ Written by `research/kalshilab/gen.py`. Rank = where the next hour of work pays 
 | 6 | Weather forecast against the price | 0 speculative | Tested twice, loses twice. Kept only as a measuring stick. |
 | 7 | Cheap longshots cost too much | 1 theoretically valid | A reason never to buy longshots, not a way to earn. |
 | 8 | Near-certain contracts, held for weeks | 2 historically supported | Watch only. Needs about 3,000 bets to prove. |
-| 9 | Inflation and jobs releases | 1 theoretically valid | No edge shown. |
+| 9 | Inflation and jobs releases | 1 theoretically valid | Nothing proven. |
 | 10 | Sportsbook consensus against Kalshi | 1 theoretically valid | Open question. Needs data we do not pay for. |
 | 11 | Watching the thermometer during the day | 0 speculative | Rejected. |
 | 12 | S&P and Nasdaq ranges against futures | 0 speculative | Rejected. |
@@ -28,11 +28,11 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 1. Gold and silver clock (`metals_clock`), level 3
 - **Idea:** Gold and silver tend to drift the same way at a few fixed minutes (before the London gold auction, before the futures close), and the 15-minute markets open near 50c without pricing it.
 - **What to do:** Buy gold down at 05:15 ET, gold and silver up at 16:45 ET, 20 seconds after the open, never over the highest price, hold 15 minutes.
-- **Evidence:** Rebuilt 12-26: 70 bets, 64% won at 54c, +16% (-4% to +37%), not proven. Published 12-25, cheap bets weighed more: 69 bets, 65% won at 53c, +23.6% (+3.9% to +44.0%), n 69. The newest 14 trading days alone: +21.3% (-6.8% to +52.0%), n 37. The same clock on platinum, palladium and copper: +0.8% (-15.4% to +16.8%), n 177.
+- **Evidence:** Every tested window since we found it, Nov 19 - Dec 24, $2.50 a bet: 71 bets, 65% won at 53.6c plus a 1.7c fee, +$33.81, +21% per $1, range +1% to +41%. A second rebuild gives +20% (0% to +41%), and +16% (-4% to +37%) when every bet is the same number of contracts. Smaller than when we found it, as picked rules usually are; the price crept up about 3.6c in three weeks. Gold at 4:45 PM made $28.26 of it, but a gap that big between three times happens by luck 20% of the time, so all three stay. The same clock on platinum, palladium and copper: +0.8%.
 - **Data:** Kalshi's public trades. Free.
 - **Risk:** Two of the three bets share one window; a bad week is normal. **Capital:** Small, back in 15 minutes. **Scale:** Tens of dollars a bet: the first minute is thin.
 - **Competition:** Copyable by anyone who sees the clock. **Difficulty:** low to build, medium to prove. **Automation:** full.
-- **Fails when:** The price moves over 58c, or under 58% won over 60 bets.
+- **Fails when:** One line, set before the first bet: stop when the record is 10 times more like luck than like a 60% rule. In wins: 22 or fewer of 60, 45 or fewer of 100, 76 or fewer of 155.
 - **Verdict:** Best lead we have. Paper only: the newest stretch alone still includes zero, and it fails on the sister metals.
 
 ## 2. Sets that must add up (`ladder`), level 2
@@ -43,7 +43,7 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 - **Risk:** A leg does not fill; a corrected reading. **Capital:** The whole set is paid up front. **Scale:** Cents a day at the sizes seen.
 - **Competition:** Fast market makers check the same sums. **Difficulty:** low to build, low to prove. **Automation:** full.
 - **Fails when:** The gap is gone before the last leg fills.
-- **Verdict:** Real but tiny. The scanner watches it because it costs nothing to look.
+- **Verdict:** Real but tiny. On Dec 26 no set was under its payout after fees in 14,201 events, but that scan ran out of time and was one look on a Saturday, so it proves little. The scanner keeps watching because looking costs nothing.
 
 ## 3. The answer is already half public (`late_public_number`), level 2
 - **Idea:** Some markets close after most of their number is out (weekly counts, weekly averages), and small traders are slow to finish the sum.
@@ -108,12 +108,12 @@ Weather was the obvious first choice and got the most data. It lost, twice, so i
 ## 9. Inflation and jobs releases (`econ_nowcast`), level 1
 - **Idea:** A public nowcast could beat the crowd.
 - **What to do:** Compare the nowcast with the ladder a day before.
-- **Evidence:** Study of Nov 13 in this repo: +5.1% per $1 but anywhere from -18% to +29%, and the nowcast forecasts worse than the price.
+- **Evidence:** 12-26: 40 rules on the inflation, jobs and growth releases. Betting the public nowcast lost 2.4% per $1 (360 bets). The best rule made +13.5% on 173 bets, less than luck alone reaches over 40 tries. On inflation the price was closer than the nowcast every time.
 - **Data:** Cleveland Fed, BLS. Free.
 - **Risk:** One number decides everything. **Capital:** Days. **Scale:** Large.
 - **Competition:** Economists and funds. **Difficulty:** low to build, very high to prove. **Automation:** full.
 - **Fails when:** 12 releases a year: decades to prove.
-- **Verdict:** No edge shown.
+- **Verdict:** Nothing proven. Not the same as proven worthless: there are few releases a year.
 
 ## 10. Sportsbook consensus against Kalshi (`sports_consensus`), level 1
 - **Idea:** Sharp bookmakers set better odds than a slow Kalshi book.

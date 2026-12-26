@@ -62,7 +62,7 @@ def drawdown(curve, start=None) -> dict:
 def forecast(rows) -> dict:
     """rows: outcomes with fair, price, won, mid. Brier score of us against the middle of the market (the ask only for old rows without one: the ask is too
     high on purpose and would hand us skill we do not have). Under zero skill = the market was better."""
-    rows = [r for r in rows if r["won"] in (0, 1)]
+    rows = [r for r in rows if r["won"] in (0, 1) and r["price"] is not None]            # a skipped window without a price has nothing to compare
     n = len(rows)
     if not n:
         return {"n": 0}

@@ -61,11 +61,11 @@ class Paper:
 
     # ------------------------------------------------------------ write
     def record(self, sigs, at):
-        """New PAPER / WATCH signals, once a day each, before anything is known about the result."""
+        """New PAPER / WATCH signals, once a day each, before anything is known about the result. A rule on trial writes its skipped windows too."""
         seen = {(r["sig"]["id"], r["at"][:10], r["sig"]["decision"]) for r in self.led.kind("signal")}
         n = 0
         for s in sigs:
-            if s["decision"] != "PASS" and (s["id"], at[:10], s["decision"]) not in seen:
+            if (s["decision"] != "PASS" or s.get("test")) and (s["id"], at[:10], s["decision"]) not in seen:
                 self.led.add("signal", at, sig=public(s))
                 n += 1
         return n
@@ -133,7 +133,7 @@ class Paper:
         watch = {}
         for r in self.led.kind("signal"):
             s = r["sig"]
-            if s["side"] != "SET" and s["id"] not in done and s["id"] not in watch:
+            if s["side"] != "SET" and s["id"] not in done and (s["id"] not in watch or (watch[s["id"]].get("price") is None and s.get("price") is not None)):   # skipped first, priced later: score the price
                 watch[s["id"]] = s
         need = {g["ticker"] for p in st["open"].values() for g in p["legs"]} | {s["ticker"] for s in watch.values() if str(s.get("closes") or "")[:19] <= at[:19]}
         if not need:
@@ -155,7 +155,7 @@ class Paper:
         for sid, s in watch.items():
             if s["ticker"] in val:
                 v = val[s["ticker"]]
-                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s["price"], mid=s.get("mid"), **({"version": s["version"]} if s.get("version") else {}), won=v if s["side"].upper() == "YES" else round(1 - v, 4))
+                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s.get("price"), mid=s.get("mid"), **({"version": s["version"]} if s.get("version") else {}), won=v if s["side"].upper() == "YES" else round(1 - v, 4))
         return n
 
     def mark(self, ctx, at):
