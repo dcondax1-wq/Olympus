@@ -80,3 +80,10 @@ Seen: pairs, bigger-on-good-days and drawdown-only all sit inside luck. Two gaps
   Same z, own slide test (2,000) over the 9.
 - **B2. Old data may mislead.** The monthly selector again, but learning only from the last 250 sessions (>= 15 trades, t <= -1; neighbours
   t <= -0.5, -1.5). Slide test 300.
+
+## Addendum C (written before running): the same cells on ES
+ATLAS's rules on ES (`tools/atlas_es.py members ES`, point settings scaled as there, 5m bars, from 2025-04-14; ES history is no longer than that).
+One position, max 2 a day, $250 a trade at $5 a point, no LIT rule. Same 62 facts (made from NQ and the daily gauges). Read-out: (a) do the five
+nearest NQ cells (highest z: month_last3, open_above, post_holiday, vix9d_vix_low, on_range_low) also save money on ES in 2025 Apr-Dec, 2026
+Jan-Jun, 2026 Jul-Dec; (b) rank correlation of the 62 cell effects per trade, NQ vs ES. Not independent (same dates): a no counts, a yes only
+says "the market's days, not NQ's luck".
