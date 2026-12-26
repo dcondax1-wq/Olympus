@@ -2,6 +2,7 @@
     python research/kalshi26/k-maker/sim.py        -> results.json, bets.json"""
 import collections, datetime as dt, hashlib, json, os, random, statistics as st, sys, urllib.parse
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, "../../.."), "/home/user/kshare"]
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "k-cap"))        # the tracked copy, when the lab's shared folder is not here
 import kx  # noqa: E402
 import fetch  # noqa: E402
 from kalshilab.models import maker as mk  # noqa: E402

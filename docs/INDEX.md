@@ -246,6 +246,13 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [KALSHI_PLANNER_COMPARISON](KALSHI_PLANNER_COMPARISON.md) | **old** | app comparison, Nov 3 |
 | [KALSHICITY](KALSHICITY.md) | **ref** | the 3D city page |
 
+## 9b. Meme coins (paper only)
+
+| Page | Mark | What it is |
+|---|---|---|
+| [memelab/RULES](memelab/RULES.md) | **ref** | the rules of the house, with every source (`memelab/guard/rules.json`) |
+| [memelab/RED_TEAM](memelab/RED_TEAM.md) | **ref** | how a result gets attacked before anyone believes it (`memelab/guard/redteam.py`) |
+
 ## 10. Agency and money
 
 | Page | Mark | What it is |
@@ -256,6 +263,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [AGENCY_UPSELLS](AGENCY_UPSELLS.md) | **ref** | monthly add-ons |
 | [AGENCY_CONTENT](AGENCY_CONTENT.md) | **ref** | social posts and client reports |
 | [AGENCY_BUSINESS_SETUP](AGENCY_BUSINESS_SETUP.md) | **ref** | business basics and a 30-day plan |
+| [agency/OPERATIONS](agency/OPERATIONS.md) | **made** | the steps, times and prices of every service (`python -m agency.deliver --docs`) |
 | [agency/AGREEMENT](agency/AGREEMENT.md) | **ref** | contract template: a lawyer must read it first |
 | [COLD_CALLING_RULES](COLD_CALLING_RULES.md) | **ref** | US calling rules in plain words: check again before calling |
 | [HUMAN_CALLER](HUMAN_CALLER.md) | **ref** | paying someone to call |

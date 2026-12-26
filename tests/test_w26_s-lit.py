@@ -32,7 +32,10 @@ class SLit(unittest.TestCase):
         self.assertEqual(len(r["rules"]), 37); self.assertEqual({x["verdict"] for x in r["rules"].values()}, {"NO"})
 
     def test_separate_code_gives_the_same_trades(self):
-        r = B.main(); self.assertGreaterEqual(r["identical"], r["checked"] - 2); self.assertEqual(r["live_vs_replay"]["in_replay"], r["live_vs_replay"]["same_exit"])
+        r = B.main(); self.assertGreaterEqual(r["identical"], r["checked"] - 2); v = r["live_vs_replay"]
+        if v is None:                                     # the private bot trades file is only on the owner's side: check the saved result instead
+            self.assertFalse(os.path.exists(os.path.join(ROOT, "research/discretion/d-review/trades_labeled.csv"))); v = load("rebuild.json")["live_vs_replay"]
+        self.assertGreater(v["in_replay"], 0); self.assertEqual(v["in_replay"], v["same_exit"])
 
     def test_random_entry_exit_code(self):
         for k, v in load("placebo.json").items():

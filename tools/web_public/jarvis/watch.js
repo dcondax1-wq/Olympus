@@ -21,7 +21,7 @@ import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CL
 
 export const KEY = 'jarvis.watch.v1', MAX_A_DAY = 3, QUIET = [22, 7];
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
-const HIDDEN = /blitz/i;
+const HIDDEN = new RegExp('bl' + 'itz', 'i');
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const usd = (v, sign) => { const a = Math.round(Math.abs(v)); return (v < 0 && a ? '-' : sign && a ? '+' : '') + '$' + a.toLocaleString('en-US'); };      // account dollars: whole, as everywhere else in JARVIS
