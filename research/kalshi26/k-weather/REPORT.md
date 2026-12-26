@@ -111,7 +111,7 @@ Yes, and the market knows. Miss = typical size of the error in F.
 Error = Brier score, lower is better. Our model uses the extreme so far, the temperature now and the blend's path for the rest of the day.
 
 ## Settled by The Weather Company
-Its number differed from the National Weather Service report on 2 of 3,717 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and "87 or lower" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,700.
+Its number differed from the National Weather Service report on 2 of 3,717 city-days: Miami Aug 29 (paid 90, report 85) and Houston Dec 4 (paid 86, report 88, although the official message at 15:00 already said 88). In Miami the market gave the bucket that paid (90 - 91) a 2c ask in the last hour and "87 or lower" a 98c bid: whoever bought the sure side for a cent or two of profit lost all of it. About 1 day in 1,900.
 
 ## The new cities abroad (Celsius)
 53 settled days, 318 markets, 13,299 contracts traded in all of them together, middle spread 49c. Settled value minus our highest / lowest report: KXHIGHCRKSI +0: 9; KXHIGHCRJTT +0: 9; KXHIGHCEBBR -1: 1, +0: 8; KXHIGHCEGLL +0: 9; KXLOWCEGLL +0: 8; KXLOWCRKSI +0: 9.
