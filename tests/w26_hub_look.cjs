@@ -37,7 +37,7 @@ function audit() {
   for (const id of pick) {
     const row = all.find((h) => h.id === id) || { id }; const pg = 'renaissance/hubs/' + id + '.html';
     if (!fs.existsSync(path.join(WEB, pg))) { console.log(id + ': NOT HERE'); bad++; continue; }
-    for (const [name, w, h, scheme] of quick ? VIEWS.slice(0, 1) : VIEWS) {
+    await Promise.all((quick ? VIEWS.slice(0, 1) : VIEWS).map(async ([name, w, h, scheme]) => {     // the three views of one hub side by side
       const faults = []; const ctx = await br.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, colorScheme: scheme, hasTouch: w < 500, isMobile: w < 500 });
       await ctx.addInitScript((s) => { try { localStorage.setItem('ren.theme', s); } catch (e) { /* private mode */ } }, scheme);
       const p = await ctx.newPage(); const t0 = Date.now();
@@ -57,7 +57,7 @@ function audit() {
         console.log(`${id} ${name}: ${faults.length ? 'FAULT ' + [...new Set(faults)].join('; ') : 'ok'} (ready ${ready} ms, frames ${f})`);
       } catch (e) { faults.push('open: ' + e.message.slice(0, 160)); console.log(`${id} ${name}: FAULT ${faults.join('; ')}`); }
       if (faults.length) bad++; await ctx.close();
-    }
+    }));
   }
   await br.close(); srv.close(); console.log(bad ? bad + ' views with faults' : 'all fine'); process.exit(bad ? 1 : 0);
 })();

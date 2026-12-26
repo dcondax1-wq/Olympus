@@ -32,7 +32,8 @@ def main() -> int:
     here = [h["id"] for h in rows if os.path.isfile(os.path.join(HUB, h["id"] + ".html"))]
     left = [h["id"] for h in rows if h["id"] not in here]
     print(f"{len(here)} of {len(rows)} hubs here" + (f"; not here: {', '.join(left)}" if left else ""))
-    reg = {h["id"]: h for h in json.loads(read(REN, "intel", "registry.json"))["hubs"]}
+    # by its page, not its id: "economy" was already the name of a hub without a 3D page (its new one is economy-3d)
+    reg = {h["href"][len("renaissance/hubs/"):-5]: h for h in json.loads(read(REN, "intel", "registry.json"))["hubs"] if h.get("href", "").startswith("renaissance/hubs/")}
     spec = importlib.util.spec_from_file_location("nightly", os.path.join(ROOT, "tools", "hubs", "nightly.py"))
     sys.path.insert(0, os.path.join(ROOT, "tools", "hubs"))
     N = importlib.util.module_from_spec(spec)
