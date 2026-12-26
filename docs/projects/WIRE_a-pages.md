@@ -21,6 +21,6 @@ Files: `tools/web_public/atlaslab/pages/` `_kit.js _strategy.js pages.css` + one
 
 ## Open
 - `data/inbox.json` had not been pushed by any lane when this was written, so the Inbox was only seen with test data. It reads `items[{id,title,authors,date,source,url,summary,hypothesis}]`.
-- Replay covers the 24 sessions already on the site (Nov 20 to Dec 23, 2026).
-- Checked in Chromium at 402x874 and 1440x900, dark and light. Not checked on a real iPhone; pinch zoom on the tree and the graph was not tested.
+- Replay covers the 24 sessions already on the site (Nov 20 to Dec 23, 2026). Nov 26, Nov 27 and Dec 23 stop early (12:55 to 15:15); the page says where the recording ends and scores a call there.
+- Checked in Chromium at 402x874 and 1440x900, dark and light. Pinch and drag on the tree and the graph tested with simulated touches. Not checked on a real iPhone.
 - `tools/gold_scan.py` (the browser colour scan) could not run in this container (Python playwright is missing). The static gold and no-Greek checks pass.

@@ -119,6 +119,6 @@ html[data-scheme=light] .ap{--c-h7:#0E7C97;--c-h8:#A8437F}
 @media (max-width: 760px) {
   .ap .jr-ref, .ap .jr-more { min-height: 40px; }
   .ap-evolution > .ap-stats { grid-template-columns: repeat(4, auto); justify-content: space-between; }
-  .ap-evolution > .ap-stats .ap-stat { border: 0; padding: 10px 0; }
+  .ap-evolution > .ap-stats .ap-stat { border: 0 !important; padding: 10px 0 !important; }
   .ap-evolution > .ap-stats .ap-stat span { font-size: 12px; white-space: nowrap; }
 }
