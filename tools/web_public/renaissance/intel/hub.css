@@ -26,3 +26,5 @@ html[data-hs="data"] body.hb { margin: 0; background: var(--hs-bg) !important; m
 .ix .hb-ask input { flex: 1; border-radius: 26px; min-height: 52px; padding: 0 20px; }
 .ix .hb-ask button { display: inline-flex; align-items: center; justify-content: center; width: 52px; height: 52px; flex: none; border-radius: 50%; background: var(--ix-acc); color: var(--ix-on); }
 @media (min-width: 900px) { .hb-head { padding-top: 18px; } .hb-lead .ix-spark { height: 190px; } .hb-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 0 56px; } }
+/* a hub's own drawing may bleed to the edge of the phone, never past it */
+@media (max-width: 759px) { #hbMain { overflow-x: clip; } }
