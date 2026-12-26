@@ -69,7 +69,7 @@
    "p": "memelab/safe/score.py, score.js"
   },
   {
-   "t": "Meme coin texts and rules read line by line: no 'buy', every table has its count, the middle result and the result without the best 5%; the answer stays 'most new coins go to $0'",
+   "t": "The meme coin page: its Base headline recounted from the raw rows gives the same 240 coins and 219 at zero ($6.89 average before costs, $6.66 shown after). Texts and rules read line by line: no 'buy', every table has its count, the middle result and the result without the best 5%; the answer stays 'most new coins go to $0'",
    "k": "test",
    "p": "docs/memelab/, research/memelab/*.md"
   }
@@ -81,7 +81,7 @@
  "left": [
   "The owner's older Kalshi bot (engine/kalshi_live.py, engine/kalshi_web.py, on the PC only) can place real orders behind his key and typed phrase. Not touched: bot code. The public site cannot reach it.",
   "Kalshi, Kalshi City and Kalshi desk pages and docs/KALSHI_STOP_LIST.md show the old bot's real balance and results in the public repo (kind: personal money). Lead / owner to decide if they stay.",
-  "memelab/tests/test_guard.py fails after merging m-guard with m-all until `python -m memelab.guard.house` is run again (exchange fee went from 0.6% to 0.9%).",
-  "The meme coin page (m-desk) was not on any branch when this was written, so only its code and data were checked."
+  "The half public idea on Kalshi Lab still shows +4% (labelled: newer half only, the older half lost). All 275 bets together make about +1%, range -1.5% to +3.5%.",
+  "The Kalshi part of the test: tests.test_kalshi_k8_dash fails 2 checks (m2, fx2) with and without this lane; dionysus_merge 3 old look checks also fail."
  ]
 }

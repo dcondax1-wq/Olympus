@@ -100,9 +100,31 @@ def test_no_sale_tested_is_never_a_clean_answer():
     assert S.score(clean, r)["level"] == "none"
     clean.pop("cannot_sell")
     assert S.score(clean, r)["level"] == r["thin"]["id"]
+    page = os.path.join(W, "memelab", "js", "score.js")
+    if os.path.exists(page):
+        assert rd("memelab/safe/score.js") == rd("tools/web_public/memelab/js/score.js"), "the page carries an old copy of the score"
     out = node("const { score } = await import('./memelab/safe/score.js'); const fs = await import('node:fs'); const r = JSON.parse(fs.readFileSync('memelab/safe/rules.json', 'utf8'));"
                f"console.log(JSON.stringify(score({json.dumps(clean)}, r).level))")
     assert out == r["thin"]["id"]
+
+
+def test_the_meme_page_headline_recounted_from_raw_rows():
+    """Base: every coin with $100 or more in the pool at one minute old; nothing left a day later = $0. Counted here without the lane's own code."""
+    p, m = os.path.join(ROOT, "memelab", "odds", "cohorts", "base.jsonl"), os.path.join(W, "memelab", "data", "money.json")
+    if not (os.path.exists(p) and os.path.exists(m)):
+        return
+    robot = re.search(r'ROBOT = "(\w+)"', rd("memelab", "desk_build.py")).group(1)
+    n = zero = 0
+    for line in open(p, encoding="utf-8"):
+        r = json.loads(line)
+        looks = {x["t"] - r["pool"]["created"]: x for x in r["looks"] if x.get("t")}
+        a = looks.get(60)
+        if r.get("hook") == robot or not a or not a.get("price") or (a.get("liq") or 0) < 100:
+            continue
+        n, day = n + 1, looks[min(k for k in looks if k >= 86400)]
+        zero += day.get("found") is False or (day.get("liq") or 0) < 100
+    shown = next(r for k in json.loads(rd("tools/web_public/memelab/data/money.json"))["kinds"] if k["id"] == "base" for r in k["rows"] if r["after_s"] == 86400)
+    assert n == shown["n"] and abs(zero - shown["zero"]) <= 2 and shown["median"] == 0, (n, zero, shown)
 
 
 if __name__ == "__main__":
