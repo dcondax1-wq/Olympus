@@ -6,6 +6,7 @@ Rules in plain words: `docs/memelab/RULES.md`. How the attacks work: `docs/memel
 | planted | should | killed | let through |
 |---|---|---|---|
 | strong real edge | live | 0 | 100 |
+| real edge that lives on rare giants | live | 83 | 17 |
 | no edge | die | 100 | 0 |
 | peeks one day ahead | die | 100 | 0 |
 | prices that were not there | die | 100 | 0 |
@@ -17,6 +18,7 @@ Rules in plain words: `docs/memelab/RULES.md`. How the attacks work: `docs/memel
 | real edge of about $5.5 a trade | live | 0 | 100 |
 
 So a "survived" is wrong a few times in 100, and a thin real edge is thrown away about 1 time in 5. About 240 trades in each made-up market; fewer real trades = weaker.
+**Blind spot, known and kept:** an edge that lives on 1 giant winner in 25 is killed 8 times in 10 by "without its best 5%". A person with $100 a trade can miss that one trade, so we do not count on it.
 
 ## The shared cost model against today's fee pages
 `rules.json` -> `cost_check` has the sources. Exchange fee 0.60% a side is **too low**: 0.80% (Kraken Pro, official) to 0.90% (Coinbase US, trade press; its own page refused us). A $100 round trip costs $1.79 to $1.99,
@@ -42,6 +44,9 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
   between two prices. Our own dip rule on those 29 coins shows **$5.3 million a trade**. No test may use these coins without taking such trades out.
 - Only 3 of the 79 memes are marked dead, but 68 of 79 are down 90% or more from their highest close and 23 are down 99% or more (wrong prints left out). The middle one is down 98%.
 - The 'graduated' pools in the store are only coins that already sold out their launch: winners of the first round. Never call a result on them "new coins".
+
+""- The captain's SHIB row ($5.58 back from $100) is true for Coinbase only: on Sep 10, 2021 SHIB cost about 8 times more there than on Binance, for a day. Bought at the Binance price the same day it is $43.
+  The other 17 rows agree with m-tests' bars (BONK $10 instead of $8, PNUT $1.31 instead of $0.85, the rest within a few cents).
 
 ## Kill list
 ## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)

@@ -470,6 +470,20 @@
     "killed": 0,
     "not proven": 0
    },
+   "real edge that lives on rare giants": {
+    "should": "survive",
+    "of": 100,
+    "killed_by": {
+     "best5": 83,
+     "halves": 7,
+     "boot": 7,
+     "coin": 1,
+     "random": 1
+    },
+    "survived": 17,
+    "killed": 83,
+    "not proven": 0
+   },
    "no edge": {
     "should": "be killed",
     "of": 100,

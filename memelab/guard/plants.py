@@ -43,6 +43,22 @@ def real(seed, push=0.05):
     return _trades(b, {c: i + 1 for c, i in s.items()}, h), b              # signal closes, buy at the NEXT open
 
 
+def giants(seed):
+    """BLIND SPOT, shown on purpose: a real edge that lives on rare giants. 1 signal in 25 is followed by a price 6 times higher, the others by nothing."""
+    b, s, h = market(seed)
+    r = np.random.default_rng(seed + 5)
+    for c, ii in s.items():
+        up = np.ones(len(b[c]))
+        for i in ii:
+            if c != "BTC" and r.random() < 0.04:
+                up[i + 2:] *= 1.75
+                up[i + 3:] *= 1.75
+                up[i + 1 + h:] *= 6 / 1.75 ** 2
+        o = np.concatenate([[1.0], up[:-1]])
+        b[c] = [(t, x * a, max(hi * a, hi * z), min(lo * a, lo * z), y * z, v) for (t, x, hi, lo, y, v), a, z in zip(b[c], o, up)]
+    return _trades(b, {c: i + 1 for c, i in s.items()}, h), b
+
+
 def noise(seed):
     b, s, h = market(seed)
     return _trades(b, {c: i + 1 for c, i in s.items()}, h), b
@@ -99,7 +115,7 @@ def fluke(seed, tries=40):
     return best[1], b
 
 
-PLANTS = {"real edge": (real, True, 40), "no edge": (noise, False, 1), "peeks one day ahead": (peek, False, 1), "prices that were not there": (ghost, False, 1),
+PLANTS = {"real edge": (real, True, 40), "real edge that lives on rare giants": (giants, True, 1), "no edge": (noise, False, 1), "peeks one day ahead": (peek, False, 1), "prices that were not there": (ghost, False, 1),
           "buys wrong prints": (misprint, False, 1), "one lucky trade": (lucky, False, 1), "everything went up": (tide, False, 1), "best of 40 useless rules": (fluke, False, 40)}
 
 
