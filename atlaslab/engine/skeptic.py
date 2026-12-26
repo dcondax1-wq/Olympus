@@ -74,7 +74,7 @@ def deflated(m, tries: int, sr_var: float) -> float:
     return round(_N.cdf((m["sr"] - sr0) * math.sqrt(n - 1) / den), 4)
 
 
-def assessment(sk, dsr, tries, confirm, hold=None) -> dict:
+def assessment(sk, dsr, tries, confirm, hold=None, used=False) -> dict:
     """the written verdict the brief asks for, from the numbers above only."""
     m, T_ = sk["m"], {q["id"]: q for q in sk["tests"]}
     bad = [q for q in sk["tests"] if not q["pass"]]
@@ -85,7 +85,7 @@ def assessment(sk, dsr, tries, confirm, hold=None) -> dict:
          "weakest": T_["near"]["detail"] + "." if not T_["near"]["pass"] else "The fills: 1 tick a side is assumed on every order, fast bars can be worse." if T_["costs"]["pass"] else "It has no room for worse fills.",
          "uncertainty": f"The average trade is {m['avgR']:+.3f}R with a drawdown of {m['ddR']:.1f}R; a sample of {m['n']} cannot pin that down.",
          "fails": f"Most at risk when VIX is {'above' if sk['regime']['nervous']['netR'] < sk['regime']['calm']['netR'] else 'at or below'} {sk['regime']['vix']} ({min(sk['regime']['nervous']['netR'], sk['regime']['calm']['netR']):+.1f}R there).",
-         "next": "Paper trades from today on, untouched, are the only fresh evidence left." if hold else "The sealed months stay sealed for it: it did not earn a look." if not sk["alive"] else "One look at the sealed months."}
+         "next": "Paper trades from today on, untouched, are the only fresh evidence left." if hold else "The sealed months stay sealed for it: it did not earn a look." if not sk["alive"] else "Its family line has used its one look at the sealed months; only paper trades from today on can add evidence." if used else "One look at the sealed months."}
     if hold:
         s["holdout"] = f"Sealed months from 2026-07: {hold['n']} trades, {hold.get('netR', 0):+.1f}R ({_usd(hold.get('net', 0))})."
     return s

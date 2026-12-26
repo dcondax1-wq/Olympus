@@ -114,13 +114,33 @@ class Engine(unittest.TestCase):
     def test_random_numbers_match_javascript(self):
         self.assertEqual([round(x, 9) for x in relate.mulberry32(7, 4)], [0.011704753, 0.061958258, 0.976907633, 0.699028706])
 
-    def test_golden(self):
-        g = export.golden()
-        self.assertEqual([c["result"]["verdict"] for c in g["cases"]][-1], "too few")
-        self.assertLess(g["cases"][0]["result"]["p"], 0.01)          # the made-up table has a real effect there
+    def test_same_numbers_as_the_browser_engine(self):
+        """data/golden_exp.json (lane a-analyst) pins the browser; mean / prob cases must agree here too."""
         p = os.path.join(ROOT, "tools", "web_public", "atlaslab", "data", "golden_exp.json")
-        if os.path.exists(p):
-            self.assertEqual(json.load(open(p, encoding="utf-8"))["cases"], g["cases"])
+        if not os.path.exists(p):
+            self.skipTest("no golden file yet")
+        with open(p, encoding="utf-8") as f:
+            G = json.load(f)
+        tab, n = G.get("table"), 0
+        if not tab:
+            self.skipTest("golden without a table")
+        cols = {c: np.array([np.nan if r[i] is None else r[i] for r in tab["rows"]], float) for i, c in enumerate(tab["cols"]) if i and not any(isinstance(r[i], str) for r in tab["rows"])}
+        iso = np.array([r[0] for r in tab["rows"]])
+        for c in G["cases"]:
+            s, want = c["spec"], c.get("result") or c.get("want") or {}
+            if any(w["f"] not in cols for w in s.get("where", [])) or s["outcome"]["f"] not in cols or not s.get("where") or not want.get("n"):
+                continue
+            if s["outcome"]["stat"] == "prob" and "op" not in s["outcome"]:
+                continue
+            r = relate.run({k: v for k, v in s.items() if k != "by"}, cols, iso)
+            n += 1
+            self.assertEqual((r["n"], r["base"]["n"]), (want["n"], want["base"]["n"]), s)
+            self.assertAlmostEqual(r["val"], want["val"], places=3)
+            for a, b in zip(r["ci"], want["ci"]):
+                self.assertAlmostEqual(a, b, places=3)
+            if want.get("p") is not None:
+                self.assertAlmostEqual(r["p"], want["p"], delta=0.03)
+        self.assertGreater(n, 2)
 
     def test_trades_pay_costs_and_end_the_same_day(self):
         d = D.base("drift", t="10:00", sd=1)
@@ -134,6 +154,19 @@ class Engine(unittest.TestCase):
     def test_luck_count_bites(self):
         m = {"days": 1100, "sr": 0.08, "skew": 0.5, "kurt": 6}
         self.assertGreater(skeptic.deflated(m, 1, 0.0), skeptic.deflated(m, 2000, 0.0))
+
+    def test_rules_from_one_question_are_one_line(self):
+        from atlaslab.engine.memory import Memory
+        m = Memory()
+        q = ideas.relation([{"f": "gap", "op": ">", "v": 0.3}], "o_10_16", "", 1)
+        m._exp({**q, "id": "Q9001", "res": {}})
+        kids = []
+        for i, x in enumerate((0.25, 0.4)):
+            d = D.base("drift", t="10:00", sd=1)
+            d["stop"] = {"k": "atr", "x": x}
+            m._exp({**ideas.strat(d, "", 1, "", ["Q9001"]), "id": f"S900{i}", "res": {}})
+            kids.append(m.line(m.exp[f"S900{i}"]))
+        self.assertEqual(kids, [q["hash"]] * 2)
 
     def test_run_remembers_and_never_repeats(self):
         from atlaslab.engine.memory import Memory, path
@@ -149,10 +182,10 @@ class Engine(unittest.TestCase):
         self.assertEqual(len({e["hash"] for e in m.exp.values()}), 100)
         for e in m.relations():
             self.assertLess(e["spec"]["to"], HOLDOUT[0])
-        roots = [m.exp[i]["root"] for i, c in m.checks.items() if "holdout" in c]
+        roots = [m.line(m.exp[i]) for i, c in m.checks.items() if "holdout" in c]
         self.assertEqual(len(roots), len(set(roots)))
         export.build(log=lambda *a: None)
-        for n in ("status", "experiments", "strategies", "skeptic", "queue", "journal", "graph", "golden_exp"):
+        for n in ("status", "experiments", "strategies", "skeptic", "queue", "journal", "graph"):
             with open(os.path.join(os.environ["ATLASLAB_OUT"], n + ".json"), encoding="utf-8") as f:
                 json.load(f, parse_constant=lambda c: self.fail(c))
 

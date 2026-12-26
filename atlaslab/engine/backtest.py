@@ -181,6 +181,8 @@ def signals(d, a, z, delay=0):
         dist = np.clip(dist, 0.03 * atr, 0.6 * atr)
     dist = np.maximum(np.round(dist / TICK) * TICK, 2.0)
     end = np.array([np.nanmax(r[:FLAT]) for r in M["T"][i]]) if len(i) else np.zeros(0)   # last bar start before 15:55 (13:00 on short days)
+    if t.flip is not None:
+        side = side * t.flip[i]
     ent = TT + 300 * (1 + delay)
     hold = d["exit"]["hold"]
     ex = np.minimum(ent + hold * 60 if hold else np.inf, end + 300 if len(i) else 0)

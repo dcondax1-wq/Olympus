@@ -199,6 +199,12 @@ def load() -> Table:
     j = int(np.searchsorted(t.iso, "2026-10-17"))
     for k in ("on_vol", "f30_vol"):
         F[k][j:j + 20] = np.nan
+    # a "luck world" (atlaslab luck): the direction of every session is flipped by a coin, so no rule can truly know it
+    t.flip = None
+    if os.environ.get("ATLASLAB_LUCK"):
+        t.flip = np.random.default_rng(int(os.environ["ATLASLAB_LUCK"])).choice([-1, 1], len(days))
+        for k in ("o_day", "o_30", "o_60", "o_10_16", "o_1030_16", "o_12_16", "o_15_16"):
+            F[k] = F[k] * t.flip
     F["atr"] = atr
     _f("atr", "normal day range (20 sessions)", "points", "18:00")
     t.cols = F

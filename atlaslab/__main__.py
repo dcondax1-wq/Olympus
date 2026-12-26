@@ -1,22 +1,25 @@
-"""python -m atlaslab run --minutes N | export | status | ask '<json spec>' | market ... | inbox ...   (paper research only)"""
+"""python -m atlaslab run --minutes N | luck --worlds N | export | status | ask '<json spec>' | market ... | inbox ...   (paper research only)"""
 import argparse
-import importlib
+import importlib.util
 import json
+import runpy
 import sys
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in ("market", "inbox"):                 # the other lanes' commands, when they are there
-        for name in (f"atlaslab.{argv[0]}.__main__", f"atlaslab.{argv[0]}"):
-            try:
-                mod = importlib.import_module(name)
-            except ModuleNotFoundError:
-                continue
-            if hasattr(mod, "main"):
-                return mod.main(argv[1:])
-        print(f"{argv[0]}: not built yet")
-        return 1
+        name = f"atlaslab.{argv[0]}"
+        try:
+            found = importlib.util.find_spec(name)
+        except ModuleNotFoundError:
+            found = None
+        if not found:
+            print(f"{argv[0]}: not built yet")
+            return 1
+        sys.argv = [name] + argv[1:]
+        runpy.run_module(name, run_name="__main__")
+        return 0
     ap = argparse.ArgumentParser(prog="atlaslab", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="research for N minutes, then export")
@@ -25,6 +28,9 @@ def main(argv=None):
     r.add_argument("--seed", type=int)
     r.add_argument("--experiments", type=int, help="most new experiments in this run")
     r.add_argument("--no-export", action="store_true")
+    k = sub.add_parser("luck", help="replay the whole search in worlds where direction is a coin flip")
+    k.add_argument("--worlds", type=int, default=8)
+    k.add_argument("--procs", type=int, default=0)
     sub.add_parser("export", help="memory -> the page's data files")
     sub.add_parser("status", help="what is in memory")
     a = sub.add_parser("ask", help="one question, not recorded; never past 2026-06-30")
@@ -38,6 +44,10 @@ def main(argv=None):
         if not o.no_export:
             from .engine import export
             export.build()
+    elif o.cmd == "luck":
+        from .engine import export, luck
+        luck.main(o.worlds, o.procs)
+        export.build()
     elif o.cmd == "export":
         from .engine import export
         export.build()
