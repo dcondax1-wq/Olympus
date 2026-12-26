@@ -175,6 +175,21 @@ def follow(days: list, rank: list, closes: dict, spans=(1, 5, 20)) -> dict:
     return out
 
 
+def by_year(days: list, rank: list, closes: dict, n: int = 5) -> list:
+    """[year, light days, their average NQ move after n days, every day's average move]: does the lean show in each year or in one?"""
+    ds = sorted(closes)
+    pos = {d: i for i, d in enumerate(ds)}
+    a, b = {}, {}
+    for d, r in zip(days, rank):
+        if r is None or d not in pos or pos[d] + n >= len(ds):
+            continue
+        m = 100 * (closes[ds[pos[d] + n]] / closes[d] - 1)
+        a.setdefault(d[:4], []).append(m)
+        if r <= 20:
+            b.setdefault(d[:4], []).append(m)
+    return [[int(y), len(b[y]), round(mean(b[y]), 2), round(mean(a[y]), 2)] for y in sorted(b) if len(b[y]) >= 20]
+
+
 def build(store: dict, closes: dict, now: str) -> dict:
     """store = {"d": {iso: {tick: tenths}}, "v": {iso: {tick: shares}}, "o": {iso: {tick: [open, split, adv]}}} -> the hub's file"""
     days = sorted(store["d"])[-1500:]        # six years: keeps the file under 200 KB
@@ -208,9 +223,10 @@ def build(store: dict, closes: dict, now: str) -> dict:
         yr = line[-25] if len(line) > 24 else line[0]
         op[t] = {"m": [round(x / 1e6, 1) for x in line], "d2c": round(c / adv, 1) if adv else None, "yr": round(100 * (c / yr - 1)) if yr else None}
     fol = follow(days, rank, closes)
+    folq = follow(days, ranks(r["QQQ"]), closes)        # the same question asked of the Nasdaq-100 fund alone
     return {"id": "shortside", "built": now, "asof": days[-1], "source": "FINRA daily short sale volume and FINRA short interest (cdn.finra.org)",
             "names": dict(NAMES), "order": TICKS, "days": [int(d.replace("-", "")) for d in days], "r": r, "big": big, "rank": rank,
-            "usual": usual, "rk": rk, "vol": vol, "open": {"days": [int(d.replace("-", "")) for d in od], "t": op}, "follow": fol,
+            "usual": usual, "rk": rk, "vol": vol, "open": {"days": [int(d.replace("-", "")) for d in od], "t": op}, "follow": fol, "followQ": folq, "lightQ": by_year(days, ranks(r["QQQ"]), closes),
             "mem": {"v": {d: [store["v"][d].get(t) for t in TICKS] for d in sorted(store["v"])[-22:]},
                     "o": {d: [store["o"][d].get(t) for t in TICKS] for d in od}}}
 

@@ -4,7 +4,7 @@
  * The slider walks 1,500 trading days; every height on the screen is that day's number. Data: nq/hubs/shortside.json. Nothing here is typed in. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, NOISE, noiseTile, filmed, sheet } from './filmkit.js?v=2';
-import { $, el, day, made, follow, luck, svg } from './s_shortkit.js?v=1';
+import { $, el, day, made, follow, luck, shorten, svg } from './s_shortkit.js?v=1';
 
 const TALL = 92, SMALL = 0.4, RAD = 40, LOOK = 252;
 const p1 = (x) => (x / 10).toFixed(1) + '%', p0 = (x) => Math.round(x / 10) + '%';
@@ -101,12 +101,7 @@ const hub = {
     d.use = { big: usualOf(d.big) }; for (const t of d.order) d.use[t] = usualOf(d.r[t]);
     return d;
   },
-  one(d) {
-    sheet('');
-    const b = d.big[d.n], u = d.use.big(d.n), rk = d.rank[d.n];
-    const how = rk == null ? '' : rk >= 80 ? ', higher than on ' + rk + '% of days in the past year' : rk <= 20 ? ', lower than on ' + (100 - rk) + '% of days in the past year' : '. That is a normal day: ' + p0(u) + ' is usual';
-    return p0(b) + ' of the trading in the 15 biggest names was sold short on ' + day(d.days[d.n]) + how + '.';
-  },
+  one(d) { sheet(''); return line(d, d.n); },
   text(d) { words(d, d.n); reading(d); },
   build(ctx, d) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 5, 900), tex = noiseTile(ctx.renderer), T = { value: 0 }, N = { value: tex };
@@ -169,12 +164,18 @@ const hub = {
   },
 };
 
+/** the one sentence, for any day of the walk */
+function line(d, i) {
+  const b = d.big[i], u = d.use.big(i), rk = d.rank[i], when = day(d.days[i], String(d.days[i]).slice(0, 4) !== String(d.days[d.n]).slice(0, 4)); if (b == null) return 'No number for ' + when + '.';
+  const how = rk == null ? '' : rk >= 80 ? ', more than on ' + rk + '% of days in the year before' : rk <= 20 ? ', less than on ' + (100 - rk) + '% of days in the year before' : '. That is a normal day: ' + p0(u) + ' is usual';
+  return p0(b) + ' of the trading in the 15 biggest names was sold short on ' + when + how + '.';
+}
 const openAt = (d, i) => { const o = d.open.days; let k = -1; while (k + 1 < o.length && o[k + 1] <= d.days[i]) k++; return k; };
 function openRow(d, t, i) { const o = d.open.t[t], k = openAt(d, i); return !o || k < 0 || o.m[k] == null ? [] : [['Still open', o.m[k].toFixed(1) + ' million shares']]; }
 
 /** what changes with the slider: the number on top and the bars by name */
 function words(d, i) {
-  put('big', d.big[i] == null ? '—' : p1(d.big[i])); put('asof', 'sold short · ' + day(d.days[i]));
+  put('big', d.big[i] == null ? '—' : p1(d.big[i])); put('asof', 'sold short · 15 biggest names'); const o = document.querySelector('.hub-one'); if (o && o.lastChild) o.lastChild.nodeValue = line(d, i);
   const box = $('skNames'); if (!box) return;
   if (!box.firstChild) {
     const ul = el('ul', 'sk-rows'); box.append(ul);
@@ -202,13 +203,18 @@ function reading(d) {
   if (ob && rows.length) {
     const t = el('table', 'sk-t'), h = el('tr'); h.append(el('th', '', 'Position on ' + day(d.open.days[d.open.days.length - 1]).slice(4)), el('th', '', 'Days to close'), el('th', '', 'Against a year ago')); t.append(h);
     for (const r of rows) { const e = el('tr'), n = el('td', '', d.names[r.t].replace(' fund', '')); n.append(el('small', '', r.m[r.m.length - 1].toFixed(1) + ' million shares')); e.append(n, el('td', '', r.d2c == null ? '—' : r.d2c.toFixed(1)), el('td', '', r.yr == null ? '—' : (r.yr > 0 ? '+' : r.yr < 0 ? '−' : '') + Math.abs(r.yr) + '%')); t.append(e); }
-    ob.append(t);
+    ob.append(shorten(t, 6));
   }
-  follow($('skNext'), d.follow, [['high', 'After heavy short days'], ['low', 'After light short days'], ['all', 'After any day']], [1, 5, 20]);
-  const L = luck(d.follow), nx = $('skNext');
-  if (nx && L) nx.append(el('p', 'sk-p sk-note', 'Heavy = in the top fifth of the year before it, light = in the bottom fifth. ' + d.follow.from.slice(0, 4) + ' to ' + d.follow.to.slice(0, 4) + ', NQ futures closes. The best cell here is matched by ' + Math.round(100 * L.p) + '% of random shifts of the calendar, so it ' + (L.p > 0.05 ? 'is luck until proven otherwise.' : 'is worth watching, not proven: six cells were looked at.')));
+  const N3 = [['high', 'After heavy short days'], ['low', 'After light short days'], ['all', 'After any day']], nx = $('skNext'), qx = $('skNextQ');
+  follow(nx, d.follow, N3, [1, 5, 20]); follow(qx, d.followQ, N3, [1, 5, 20]);
+  const L = [luck(d.follow), luck(d.followQ)].filter(Boolean).sort((x, y) => x.p - y.p)[0], lucky = !L || L.p > 0.05 / 12;      // twelve cells were looked at, so the bar is twelve times higher
+  if (qx && L) qx.append(el('p', 'sk-p sk-note', 'Heavy = in the top fifth of the year before it, light = in the bottom fifth. Counted ' + d.follow.from.slice(0, 4) + ' to ' + d.follow.to.slice(0, 4) + ' on NQ futures closes. The best of the twelve cells is matched by ' + (100 * L.p).toFixed(L.p < 0.1 ? 1 : 0) + '% of random shifts of the calendar, ' + (lucky ? 'and with twelve tries that is luck until proven otherwise.' : 'which is rare even with twelve tries: worth watching, not proven.')));
+  const lq = d.followQ && d.followQ.spans && d.followQ.spans[5], yr = d.lightQ || [];
+  if (qx && lq && lq.low && yr.length) { const w = yr.filter((y) => y[2] < y[3]).length;
+    qx.append(el('p', 'sk-p', 'The closest thing to a pattern: after a light day in QQQ, NQ was higher five days on ' + lq.low.up + '% of ' + lq.low.n + ' times against ' + lq.all.up + '% after any day. It did worse than its own average in ' + w + ' of ' + yr.length + ' years. On the latest day QQQ was ' + (d.rk.QQQ <= 20 ? 'light.' : d.rk.QQQ >= 80 ? 'heavy.' : 'in its normal range.') + ' Not proven, so nothing to trade on.')); }
   const m = $('skMeans'), f = d.follow.spans && d.follow.spans[5];
-  if (m) m.textContent = f && f.high ? 'Do not read a high number as "big money is betting against tech". NQ was up five days later after ' + f.high.up + '% of heavy short days and ' + f.all.up + '% of all days. ' + (L && L.p > 0.05 ? 'It has given no edge on its own. ' : '') + 'It is useful for one thing: spotting the name that behaves unlike itself today.' : 'Not enough history yet to say.';
+  const odd = d.order.filter((t) => d.r[t][d.n] != null && d.use[t](d.n) != null).map((t) => [t, d.r[t][d.n], d.use[t](d.n)]).sort((x, y) => Math.abs(y[1] - y[2]) - Math.abs(x[1] - x[2])).slice(0, 2);
+  if (m) m.textContent = f && f.high ? 'A high number does not mean big money is betting against tech. Five days after a heavy short day NQ was higher ' + f.high.up + '% of the time, after any day ' + f.all.up + '%. ' + (lucky ? 'So it is no signal on its own. ' : '') + 'What it does show is who is not acting like themselves: on the latest day ' + odd.map(([t, x, u]) => d.names[t] + ' (' + p0(x) + ', usually ' + p0(u) + ')').join(' and ') + '.' : 'Not enough history yet to say.';
   const src = $('skSrc'); if (src) src.textContent = 'Source: ' + d.source + '. Trading day ' + day(d.asof, true) + ', read ' + made(d.built) + '. Heavy and light days are compared with NQ futures (data to ' + day(d.follow.to, true) + ').';
 }
 boot(hub);

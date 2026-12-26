@@ -19,12 +19,12 @@ export function follow(box, f, names, spans) {
   if (!box) return; box.textContent = '';
   const have = spans.filter((n) => f && f.spans && f.spans[n] && f.spans[n].high && f.spans[n].low);
   if (!have.length) { box.append(el('p', 'sk-p', 'Not enough days yet to say anything.')); return; }
-  const t = el('table', 'sk-t'), h = el('tr'); h.append(el('th', '', 'NQ was higher'));
-  for (const n of have) h.append(el('th', '', n === 1 ? 'next day' : n + ' days on'));
+  const t = el('table', 'sk-t is-f'), h = el('tr'); h.append(el('th', '', 'How often NQ was higher'));
+  for (const n of have) h.append(el('th', '', n === 1 ? '1 day on' : n + ' days on'));
   t.append(h);
   for (const [k, label] of names) {
     const r = el('tr'); r.append(el('td', '', label));
-    for (const n of have) { const c = f.spans[n][k], d = el('td', '', c.up + '%'); d.append(el('small', '', pc(c.avg)), el('small', '', c.n.toLocaleString('en-US') + ' days')); r.append(d); }
+    for (const n of have) { const c = f.spans[n][k], d = el('td', '', c.up + '%'); d.append(el('small', '', pc(c.avg)), el('small', '', 'of ' + c.n.toLocaleString('en-US'))); r.append(d); }
     t.append(r);
   }
   box.append(t);
@@ -34,6 +34,12 @@ export function luck(f) {
   let best = null;
   for (const n in (f && f.spans) || {}) for (const k of ['high', 'low']) { const c = f.spans[n][k]; if (c && c.luck != null && (!best || c.luck < best.p)) best = { p: c.luck, k, n: +n, c, all: f.spans[n].all }; }
   return best;
+}
+/** a long table shows its first rows; one button opens the rest */
+export function shorten(t, n) {
+  const rows = [...t.rows].slice(n + 1); if (rows.length < 2) return t;
+  rows.forEach((r) => { r.hidden = true; }); const b = el('button', 'sk-more', 'Show all ' + (t.rows.length - 1)); b.type = 'button';
+  b.addEventListener('click', () => { rows.forEach((r) => { r.hidden = false; }); b.remove(); }); const box = D.createDocumentFragment(); box.append(t, b); return box;
 }
 const NS = 'http://www.w3.org/2000/svg';
 export const svg = (t, a) => { const e = D.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
