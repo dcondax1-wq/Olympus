@@ -1,6 +1,6 @@
-# WIRE: a-shell (ATLAS Research, the app shell and five pages)
+# WIRE: a-shell (Deep Field, the app shell and five pages)
 
-Page: `atlaslab/index.html` · title "ATLAS Research" · one line: "The NQ research desk: what was tested, what held up, what did not."
+Page: `atlaslab/index.html` · title "Deep Field" · one line: "The NQ research desk: what was tested, what held up, what did not."
 
 ## Page contract (a-pages, a-analyst)
 `tools/web_public/atlaslab/pages/<id>.js`: `export default { id, title, mount(el, ctx), unmount() }`. Ids: command analyst lab library evolution skeptic market
@@ -18,8 +18,10 @@ memory replay unknown graph journal inbox datacenter settings. A missing file sh
 - Precache: `atlaslab/index.html app.js ui.css core/{store,ui,chart,feed,norm}.js pages/{command,lab,library,datacenter,settings}.js fonts/*.woff2`, plus the other lanes' `core/` and `pages/` files. Do not precache `data/*.json` (always fetched fresh). Uses `nq/chartdata.js`, `nq/econ_calendar.json` and the chart library in `nq/vendor/`.
 - Bump the `?v=` in `atlaslab/index.html` when app.js or ui.css changes.
 - Land all lanes together: a page whose file is missing says "not connected yet", it does not break.
-- Test: `node tests/test_a_shell.mjs` (22 checks, about 16 s, own server, no network). Add `atlaslab/index.html` to PAGES in `tests/test_theme_switch.py`.
+- Test: `node tests/test_a_shell.mjs` (23 checks, about 16 s, own server, no network). Add `atlaslab/index.html` to PAGES in `tests/test_theme_switch.py`.
 - Jarvis' round button covers numbers and this page has its own ask bar: add `atlaslab` to the NEVER list in `jarvis/anywhere.js`.
+
+- Renaming the folder: every path is relative; the only fixed name is `DIR` in tests/test_a_shell.mjs. Phone storage keys stay `atlaslab.*` (not shown anywhere).
 
 ## Open issues
 - `PUBLIC_PRICES = 'delayed'` in core/feed.js: the public page shows bars at least 10 minutes old, as in the plan. The terminal keeps its own switch off until the owner decides; set it to 'off' here for the same.

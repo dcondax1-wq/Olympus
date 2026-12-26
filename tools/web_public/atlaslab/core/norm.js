@@ -1,4 +1,4 @@
-// ATLAS Research: one shape for an experiment, a strategy and a sentence, whatever small differences the files have. Pure (node-tested), no DOM.
+// Deep Field: one shape for an experiment, a strategy and a sentence, whatever small differences the files have. Pure (node-tested), no DOM.
 //   exp(x)  -> {id, q, spec, at, res:{n, base, val, diff, ci, p, pAdj, years, verdict}, parent, by, src}      words(spec, T) -> the question in plain words
 //   match(T, where) -> the rows that meet every condition      num(T, id, v) -> a value with its unit      find(T, spec) -> small honest preview numbers
 const isNum = (x) => typeof x === 'number' && Number.isFinite(x);

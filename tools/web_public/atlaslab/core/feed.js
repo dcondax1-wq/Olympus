@@ -1,4 +1,4 @@
-// ATLAS Research: the NQ 5-minute bars this site already has. nq/chartdata.js does the fetching and tells the truth about age (the owner's private link to
+// Deep Field: the NQ 5-minute bars this site already has. nq/chartdata.js does the fetching and tells the truth about age (the owner's private link to
 // his PC when this phone has it; the PC's public candles, never newer than 10 minutes; else the last recorded session). Nothing is invented: no bars = null.
 //   feed.subscribe(fn)      fn(state): {mode:'live'|'delayed'|'last', words, day, bars:[{t,o,h,l,c,v}], last, levels...}   t = New York wall time (unix style)
 //   feed.quote(state)       {last, chg, pct, high, low, mode, words, day}     change = against the close of the session before

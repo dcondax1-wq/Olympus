@@ -19,7 +19,7 @@ function draw() {
   const { el, ctx, items } = S, { ui, go, path } = ctx, { h, fill, fmt } = ui; S.charts = S.charts || []; if (path[0]) return detail(path[0]);
   const n = {}; items.forEach((x) => { n[x.status] = (n[x.status] || 0) + 1; }); const st = Object.keys(n).sort((a, b) => rk({ status: a }) - rk({ status: b })), out = h('div'), dead = (S.counts && S.counts.Rejected) || n.Rejected || 0, tot = S.total || items.length;
   fill(el, h('div.head', h('div', h('h1', 'Strategy Library'), h('p', items.length ? `${fmt.num(tot)} strategies tested${dead ? `, ${fmt.num(dead)} rejected` : ''}${tot > items.length ? `. The ${items.length} most telling are here` : ''}. All results are tests on past data, not account results.` : 'Every strategy the engine tests lands here with its record and its reason.'))));
-  if (!items.length) { el.append(h('section.panel', h('div.panel-b', ui.waiting('No strategies on file yet', 'They appear after the engine\u2019s first full run. Ideas that were tested before ATLAS Research are listed in the repo\u2019s tested and rejected record.')))); return; }
+  if (!items.length) { el.append(h('section.panel', h('div.panel-b', ui.waiting('No strategies on file yet', 'They appear after the engine\u2019s first full run. Ideas that were tested before Deep Field are listed in the repo\u2019s tested and rejected record.')))); return; }
   const fu = ui.funnel(S.funnel); if (fu) el.append(h('section.panel.flush', { 'aria-label': 'What survived' }, h('header.panel-h', h('h2', 'What survived'), h('span.panel-n', 'every hurdle, counted (bars on a log scale)')), fu));
   const two = items.some((x) => x.confirm);
   const paint = () => {

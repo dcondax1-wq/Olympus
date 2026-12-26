@@ -1,4 +1,4 @@
-// ATLAS Research: the shell. Sidebar on a wide screen, a bottom bar + menu on the phone, top bar (New York time, engine, data, NQ), router, ask bar,
+// Deep Field: the shell. Sidebar on a wide screen, a bottom bar + menu on the phone, top bar (New York time, engine, data, NQ), router, ask bar,
 // command palette, keyboard shortcuts.
 //
 // PAGE CONTRACT (every file in pages/):
@@ -35,17 +35,18 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // ------------------------------------------------------------------ the frame
 const link = (id, name, key) => h('a.nav', { href: '#/' + id, 'data-id': id, title: `${name}  (g ${key})` }, icon(id), h('span', name));
 const MARK = () => { const s = h('svg', { viewBox: '0 0 28 28', width: 26, height: 26, 'aria-hidden': 'true' }); s.classList.add('mark');
-  s.append(h('path', { d: 'M4 23.5L14 4l10 19.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }), h('path', { d: 'M8.2 18.5c2.4-3.6 4-1 5.8-3s2.600-4.200 4.200-3.400', fill: 'none', stroke: 'var(--accent)', 'stroke-width': 1.8, 'stroke-linecap': 'round' }), h('circle', { cx: 18.4, cy: 12.200, r: 1.700, fill: 'var(--accent)' })); return s; };
+const dot = (cx, cy, r, o, c = 'currentColor') => h('circle', { cx, cy, r, fill: c, opacity: o });                 // the edges of a long exposure, far points faint, one found
+  s.append(h('path', { d: 'M4 9.500V6a2 2 0 0 1 2-2h3.500M18.500 4H22a2 2 0 0 1 2 2v3.500M24 18.500V22a2 2 0 0 1-2 2h-3.500M9.500 24H6a2 2 0 0 1-2-2v-3.500', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round' }), dot(9.6, 18, 1.5, 0.75), dot(18.6, 18.4, 1, 0.5), dot(10, 10.2, 1, 0.45), dot(16.4, 11.8, 2.6, 1, 'var(--accent)')); return s; };
 
 const view = h('main#view', { tabindex: -1 });
 const crumbs = h('div.crumb');
 const clock = h('b.num'), session = h('span'), engine = h('button.pill', { type: 'button', onclick: () => go('datacenter') }), dataPill = h('button.pill', { type: 'button', onclick: () => go('datacenter') }), tape = h('button.tape', { type: 'button', title: 'NQ futures', onclick: () => go('command') });
 const askIn = h('input', { type: 'text', id: 'ask-in', autocomplete: 'off', enterkeyhint: 'send', placeholder: 'Ask anything about NQ', 'aria-label': 'Ask the analyst about NQ' });
 const askBar = h('form.ask', { onsubmit: (e) => { e.preventDefault(); const t = askIn.value.trim(); if (t) { askIn.value = ''; askIn.blur(); ask(t); } } }, icon('analyst'), askIn, h('kbd.wide', '/'), h('button.ask-go', { type: 'submit', 'aria-label': 'Ask' }, icon('send')));
-const side = h('nav.side', { 'aria-label': 'Pages' }, h('a.brand', { href: '#/command' }, MARK(), h('span', h('b', 'ATLAS'), h('small', 'Research'))),
+const side = h('nav.side', { 'aria-label': 'Pages' }, h('a.brand', { href: '#/command' }, MARK(), h('span', h('b', 'Deep Field'), h('small', 'NQ research'))),
   h('div.side-l', PAGES.map(([g, ps]) => h('div.side-g', h('p', g), ps.map((p) => link(...p))))),
   h('div.side-f', h('a.nav', { href: '../renaissance/home.html' }, icon('back'), h('span', 'Olympus')), h('button.nav.fold', { type: 'button', title: 'Fold the menu  ([)', onclick: () => foldSide() }, icon('side'), h('span', 'Fold'))));
-const top = h('header.top', h('a.brand.narrow', { href: '#/command', 'aria-label': 'ATLAS Research, Command Center' }, MARK(), h('b', 'ATLAS')), crumbs, tape, h('div.top-r', engine, dataPill, h('div.clock', clock, session), h('button.sq.wide', { type: 'button', 'aria-label': 'Find anything', title: 'Find anything  (Ctrl K)', onclick: () => palette() }, icon('search')), h('span.slot', { 'data-theme-slot': '' })));
+const top = h('header.top', h('a.brand.narrow', { href: '#/command', 'aria-label': 'Deep Field, Command Center' }, MARK(), h('b', 'Deep Field')), crumbs, tape, h('div.top-r', engine, dataPill, h('div.clock', clock, session), h('button.sq.wide', { type: 'button', 'aria-label': 'Find anything', title: 'Find anything  (Ctrl K)', onclick: () => palette() }, icon('search')), h('span.slot', { 'data-theme-slot': '' })));
 const TAB = [['command', 'Desk'], ['lab', 'Lab'], ['analyst', 'Ask'], ['library', 'Library']];
 const tabs = h('nav.tabs', { 'aria-label': 'Main pages' }, TAB.map(([id, n]) => h('a', { href: '#/' + id, 'data-id': id }, icon(id, 22), h('span', n))), h('button', { type: 'button', 'data-id': 'menu', 'aria-haspopup': 'dialog', onclick: () => menu() }, icon('menu', 22), h('span', 'Menu')));
 $('#app').replaceChildren(side, h('div.work', top, view, askBar), tabs);
@@ -105,7 +106,7 @@ async function leave() { const c = cur; cur = { id: null, page: null, offs: [], 
 async function route() {
   const r = parse(), me = ++turn; close();
   document.querySelectorAll('[data-id]').forEach((a) => { const on = a.dataset.id === r.id || (a.dataset.id === 'menu' && !TAB.some((t) => t[0] === r.id)); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  crumbs.textContent = TITLE[r.id]; document.title = r.id === 'command' ? 'ATLAS Research' : TITLE[r.id] + ' \u00b7 ATLAS Research';
+  crumbs.textContent = TITLE[r.id]; document.title = r.id === 'command' ? 'Deep Field' : TITLE[r.id] + ' \u00b7 Deep Field';
   document.body.dataset.page = r.id;
   if (cur.id === r.id && cur.page && cur.page.update) { Object.assign(cur.ctx, { path: r.path, query: r.query }); cur.page.update(cur.ctx); return; }
   await leave(); if (me !== turn) return;

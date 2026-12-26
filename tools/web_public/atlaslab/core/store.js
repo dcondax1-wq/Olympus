@@ -1,4 +1,4 @@
-// ATLAS Research: the one place the pages read data from and keep things on this phone.
+// Deep Field: the one place the pages read data from and keep things on this phone.
 //   await store.data('status')          the parsed data/status.json, or null when the file is not there yet (never throws, never invents)
 //   store.meta('status')                {name, ok, at, from:'site'|'newer copy', bytes, why}   how fresh what you read is
 //   store.on('data:status', fn)         a newer copy landed (fn(json)); returns an unsubscribe function
@@ -7,8 +7,8 @@
 //   store.table()                       sessions.json + features.json as {cols, rows, features, col(id), row(date), get(row,id)} or null
 // Private things stay in localStorage / IndexedDB. Nothing here sends anything anywhere.
 import { toMs } from './ui.js';
-const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/tools/web_public/atlaslab/data/';
 const BASE = new URL('../data/', import.meta.url).href;
+const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/tools/web_public/' + BASE.split('/').slice(-3).join('/');      // the same folder, whatever it is called
 export const FILES = {
   status: 'The engine: state, last run, counts', briefing: 'Morning briefing', experiments: 'The last 400 experiments', strategies: 'Strategy library',
   queue: 'Research queue', journal: 'Research journal', skeptic: 'The Skeptic', unknown: 'The Unknown', regimes: 'Market regimes', similar: 'Similar days',

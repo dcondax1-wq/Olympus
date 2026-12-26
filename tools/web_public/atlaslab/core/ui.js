@@ -1,4 +1,4 @@
-// ATLAS Research: small building blocks every page shares. Text from files always goes in as text, never as markup.
+// Deep Field: small building blocks every page shares. Text from files always goes in as text, never as markup.
 //   h('div.panel', {onclick}, 'text', child, [children])      an element ('tag.class.class#id')
 //   panel('Title', {note, more:[label, hash], id}, ...body)   the standard panel (header row + body)
 //   stat(label, value, {unit, tone, note})  ·  tag(text, tone)  ·  waiting(title, line)  ·  table(cols, rows, {onRow})  ·  spark([numbers], {w,h,tone})

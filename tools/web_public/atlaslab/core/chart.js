@@ -1,4 +1,4 @@
-// ATLAS Research: chart core on TradingView Lightweight Charts (vendored, Apache 2.0). Every chart follows the light / dark switch and frees itself.
+// Deep Field: chart core on TradingView Lightweight Charts (vendored, Apache 2.0). Every chart follows the light / dark switch and frees itself.
 //   base(el, {height, options})            -> {chart, L, colors(), destroy()}             the themed empty chart
 //   nq(el, {feed, store, tf, height, onHover}) -> {chart, series, setTf, tf, overlay(id, points, o), clear(id), full(), destroy()}
 //       overlay points: [{t (New York wall seconds), v}]; o: {tone, dash, label}
