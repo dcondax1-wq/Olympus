@@ -600,7 +600,7 @@ def test_crm_page():
               plan: document.querySelectorAll('#planTable tbody tr').length, pace: document.querySelectorAll('#planTable tr.pace').length, lead: document.querySelector('#planLead').textContent })""")
             check("d. the real published data: no DEMO chip, SAMPLE CITY chip and note, 20 leads, a tel: Call button on the call list, the plan table with the pace row",
                   not r["demo"] and r["sample"] and "Fort Collins" in r["note"] and r["rows"] == 20 and r["tel"].startswith("tel:+1970") and r["plan"] == 6 and r["pace"] == 1
-                  and r["lead"].startswith(f"{PACE['new_per_month']} new clients a month reaches ${PLAN['goal']:,.0f} a month in about {PACE['months_to_goal']} months"), r)
+                  and r["lead"].startswith(f"Estimate: {PACE['new_per_month']} new clients a month reaches ${PLAN['goal']:,.0f} a month in about {PACE['months_to_goal']} months"), r)
             AK.shot(p, "agency-crm")
             p.locator("#list .leadbtn").first.click()
             p.wait_for_timeout(250)

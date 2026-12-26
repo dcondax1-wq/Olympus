@@ -43,6 +43,9 @@ main#app .hq-sub { margin-top: 8px; font: 400 1.0625rem/1.4 var(--ag-sans); colo
 .hq-picks button[aria-pressed="true"] { border-color: var(--glow); background: #1d1b3a; } .hq-picks button[aria-pressed="true"] small { color: var(--lit); }
 .hq-picks button:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
 
+/* no signal: no empty boxes */
+.no-prices :is(.hq-view, .hq-picks, .hq-chart, .hq-range, #hqPlanIf, #hqPlanNote) { display: none !important; }
+
 /* today's 3 moves */
 .hq-mlist { display: grid; }
 .hq-mlist li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--ag-line); }
@@ -85,7 +88,7 @@ main#app .hq-answer { font: 600 1.0625rem/1.4 var(--ag-sans); color: var(--ag-te
 .hq-chart { position: relative; height: 188px; padding-bottom: 24px; }
 .hq-bars { position: absolute; inset: 0 0 24px; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; align-items: end; border-bottom: 1px solid var(--ag-line); }
 .hq-bars > div { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
-.hq-bars i { display: block; background: var(--ag-s4); } .hq-bars .fee { border-radius: 5px 5px 0 0; } .hq-bars .plan { background: var(--ag-gold); }
+.hq-bars i { display: block; background: var(--ag-s4); } .hq-bars .bar-f { border-radius: 5px 5px 0 0; background: color-mix(in srgb, var(--ag-muted) 55%, var(--ag-s1)); } .hq-bars .bar-p { background: var(--ag-gold); }
 .hq-chart .hq-goal { position: absolute; left: 0; right: 0; height: 0; border-top: 1.5px dashed var(--ag-text); z-index: 1; margin-bottom: 0; transform: translateY(0); }
 .hq-chart .hq-goal span { position: absolute; left: 0; bottom: 3px; font: 600 .8125rem/1.2 var(--ag-sans); color: var(--ag-text); background: var(--ag-s1); padding: 0 6px 0 0; }
 .hq-axis { position: absolute; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; font: 400 .8125rem/1.4 var(--ag-sans); color: var(--ag-muted); }
@@ -93,7 +96,7 @@ main#app .hq-answer { font: 600 1.0625rem/1.4 var(--ag-sans); color: var(--ag-te
 .hq-range { display: grid; gap: 2px; font: 600 1rem/1.3 var(--ag-sans); color: var(--ag-text); }
 .hq-range input { width: 100%; height: 44px; margin: 0; accent-color: var(--ag-gold); }
 main#app #hqPlanNote { display: flex; flex-wrap: wrap; gap: 6px 16px; } .hq-key { display: inline-flex; align-items: center; gap: 6px; font-size: .875rem; color: var(--ag-soft); }
-.hq-key::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: var(--ag-s4); } .hq-key.plan::before { background: var(--ag-gold); } .hq-est { flex-basis: 100%; font-size: .875rem; }
+.hq-key::before { content: ""; width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--ag-muted) 55%, var(--ag-s1)); } .hq-key.key-p::before { background: var(--ag-gold); } .hq-est { flex-basis: 100%; font-size: .875rem; }
 
 /* services and tools, the team */
 .hq-group { border-top: 1px solid var(--ag-line); }
@@ -111,6 +114,11 @@ a.hq-row { background: var(--ag-s2); margin-bottom: 6px; } a.hq-row::after { con
 .hq-team [data-state="ran"] b span { color: var(--ag-olive-text); } .hq-team [data-state="waits"] b span { color: var(--ag-gold); }
 .hq-team small { display: block; margin-top: 2px; font: 400 .875rem/1.4 var(--ag-sans); color: var(--ag-soft); }
 .hq-team .btn { flex: none; padding: 0 12px; }
+
+.hq-one { display: grid; gap: 8px; border-top: 1px solid var(--ag-line); padding: 14px 0 4px; } main#app .hq-one h3 { margin: 0; font: 600 1.0625rem/1.25 var(--ag-sans); color: var(--ag-text); }
+.hq-cmd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; } .hq-cmd code { padding: 12px; border-radius: 12px; background: var(--ag-s2); color: var(--ag-text); font: 500 .875rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+/* the six tabs read 13 px here (chrome.css says 11 px for every page: see the lane's wire line) */
+html nav.oc-tabbar ul a { font-size: 13px !important; }
 
 /* folds, the week, the note at the bottom */
 main#app .hq-fold { border: 1px solid var(--ag-line); border-radius: 24px; background: var(--ag-s1); min-width: 0; }
@@ -137,6 +145,7 @@ main#app .hq-in .hq-fold { border-radius: 16px; } .hq-in .card { padding-left: 0
 .hq :is(button, a, summary):active { opacity: .7; } .hq :is(summary, a, button):focus-visible { outline: 2px solid var(--ag-gold); outline-offset: 2px; border-radius: 12px; }
 
 @media (min-width: 900px) {
+  html body .oc-top { max-width: 1120px; padding-left: 10px; padding-right: 16px; }   /* the back link and the light/dark button on the cards' edges */
   .hq { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; } .hq-col { gap: 20px; }
   main#app .hq-box-card { padding: 24px 24px 20px; } .hq-street { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; gap: 16px 32px; padding: 32px; }
   .hq-view { grid-column: 2; grid-row: 1 / 3; margin: 0; align-items: center; } .hq-picks { grid-column: 1; }
