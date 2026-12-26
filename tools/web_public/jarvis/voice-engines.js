@@ -189,7 +189,7 @@ export function createPlayer(opts) {
     try {
       el.src = SILENCE; el.volume = 0;
       const p = el.play();
-      const done = () => { try { el.pause(); el.volume = 1; } catch (_) { /* ok */ } };
+      const done = () => { if (cur) return; try { el.pause(); el.volume = 1; } catch (_) { /* ok */ } };
       if (p && typeof p.then === 'function') p.then(done, () => { unlocked = false; done(); }); else done();
     } catch (_) { unlocked = false; }
     return unlocked;
