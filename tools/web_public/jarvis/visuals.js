@@ -69,6 +69,7 @@ export function topicOf(q0, reply) {
   const line = h(LINEQ);
   if (h(/\bcandle(s|stick\w*)?\b|\b(nq|nasdaq) (5|five) ?-?min\w*\b|\b(last|latest) (nq )?session\b/)) return { t: 'candles' };
   if (h(/\b(pipeline|funnel)\b/)) return { t: 'funnel' };
+  if (h(/\b(price|prices|cost|costs|charge|deposit|fee|how much)\b/) && h(/\b(web ?-?sites?|sites?|agency|call eng\w*|care plan|starter|missed call|ai employee|packages?|offers?)\b/) && !h(/\b(caller|kalshi|page|my|leads?|did)\b/)) return { t: 'prices' };
   if (h(/\b(brain|notes|knowledge) (map|network|galaxy|graph)\b|\bhow (big|much) (is|does) (your|the|my) (brain|knowledge|memory)\b|\b(what|how much) do you know\b|\bhow many notes\b/) && !h(/\bknow about\b/)) return { t: 'net' };
   if (h(/\b(range|nq|day|moves?)\b/) && h(/\b(hour by hour|by (the )?hour|each hour|through the day|by weekday|which weekday|each weekday|what weekday|day of the week)\b/)) return { t: 'hours' };
   if (h(/\b(yields?|curve|rates)\b/) && h(/\b(surface|landscape|terrain|3d|over the year|this year|past year|last year)\b/)) return { t: 'curve', year: true };
@@ -80,12 +81,12 @@ export function topicOf(q0, reply) {
   if (h(/\bvix\b/)) return { t: 'vix', line };
   if (h(/\b(2 ?s? ?-?(and |vs )?10 ?s?|yield) (gap|spread)\b|\bflatten\w*|\binver(ted|sion)\b/)) return { t: 'yield', col: 'gap' };
   let m = /\b(2|10|30|two|ten|thirty) ?-?(?:year|yr)s?\b/.exec(q); if (m) return { t: 'yield', col: { 2: '2 Yr', two: '2 Yr', 10: '10 Yr', ten: '10 Yr', 30: '30 Yr', thirty: '30 Yr' }[m[1]] };
-  if (h(/\b(yields?|curve|treasur\w+|interest rates?|bond market)\b/)) return { t: 'curve' };
+  if (h(/\b(yields?|curve|treasur\w+|t ?-?bills?|interest rates?|bond market)\b/)) return { t: 'curve' };
   if (!h(/\b(my|agency) earnings\b/) && (h(/\bearnings\b/) || (h(CO) && h(/\b(report|reports|move|moves|results)\b/)))) return { t: h(/\b(when|next|date|dates|calendar|season)\b/) ? 'earnings_dates' : 'earnings' };
   const rel = (REL.find((x) => h(x[1])) || [])[0];
   if (h(/\b(move|moves|reaction|reactions|swing|swings|react|reacts|jump)\b/) && (rel || h(/\b(news|release|releases|data)\b/))) return { t: 'news', rel };
-  if (h(/\b(news|releases?|econom\w+ calendar|fomc|fed (meeting|day|decision)|nfp|jobs report|cpi|ppi)\b/) && !dayIn(q0, '2026-01-01')) return { t: 'news_next', rel };
-  if (h(/\b(liquidity|stop pools?|magnets?|key levels|(nq|price) levels?)\b|^ levels? /) && !h(/\bwhat is (a )?liquidity\b/)) return { t: 'levels' };
+  if (h(/\b(news|releases?|econom\w+ calendar|fomc|fed (meeting|day|decision|meet|meets|next)|nfp|jobs (report|number)|cpi|ppi)\b/) && !dayIn(q0, '2026-01-01')) return { t: 'news_next', rel };
+  if (h(/\b(liquidity|stop pools?|magnets?|key levels|(nq|price) levels?|fair ?-?value gaps?)\b|^ levels? /) && !h(/\bwhat (is|are) (a |an |the )?(liquidity|value area|fair)\b/)) return { t: 'levels' };
   if (h(/\b(twins?|look ?-?alikes?|days like (this|today))\b/)) return { t: 'twins' };
   if (h(/\b(regime|trend day|rotation|trend or)\b/)) return { t: 'regime' };
   if (h(/\b(how (big|wide) .*\b(day|range|move)|expected (range|move|day)|day plan|day range|range today)\b/)) return { t: 'range' };
@@ -107,9 +108,22 @@ export function topicOf(q0, reply) {
   if (nm === 'today' || h(/\btoday\b/) && h(/\b(what|whats|look|day|happening|schedule|marks?)\b/) || h(/^ today /)) return { t: 'today' };
   if (nm === 'next' || nm === 'pause' || h(/\b(next|coming|key) dates?\b|\bnext steps\b|\btimeline\b|\bwhat(s| is) (coming|ahead)\b/)) return { t: 'next' };
   if (nm === 'danger') return { t: 'accounts', ks, tight: true };
-  if (nm === 'acct' || ks.length && h(/\b(balance|room|floor|pass|passing|status|doing|how|need|needs|left|goal|target|far|account)\b/) || ks.length && q.trim().split(' ').length < 4 || h(/\b(accounts|floors?|drawdown|room left)\b/)) return { t: h(/\b(pass|passing|to go|target)\b/) && !(ks.length === 1) ? 'pass' : 'accounts', ks, close: h(/\bclosest\b/) };
+  if (nm === 'acct' || ks.length && h(/\b(balance|room|floor|pass|passing|status|doing|how|need|needs|left|goal|target|far|account)\b/) || ks.length && q.trim().split(' ').length < 4 || h(/\b(accounts|floors?|drawdown|room left|the rapids|(two|both) rapids|which (ones|accounts?) (are|is) safe)\b/)) return { t: h(/\b(pass|passing|to go|target)\b/) && !(ks.length === 1) ? 'pass' : 'accounts', ks, close: h(/\bclosest\b/) };
   const it = BY_INTENT[String(obj(reply).intent || '')]; if (!it) return null;
   return { t: it, ks: ks.length ? ks : accountsIn(String(obj(reply).text || '').split('\n')[0]).slice(0, 1) };
+}
+
+/* the picture must show what the words say: [topic it would be, words in the answer, the topic to show instead ('' = none)]. First hit wins */
+const SAYS = [[/./, /^I find no\b|\bsetups turned down\b/, ''], [/^(accounts|payout)$/, /\breal prices?\b|\bpurchases you confirmed\b|\brisk up to\b/, ''], [/^(accounts|payout)$/, /\bneeds? (a|one) trade by\b|\bwith no trade by\b/, 'clocks'], [/^accounts$/, /\bin 100\b.*\bin 100\b/, 'odds'],
+  [/^week$/, /\b7 (calendar )?days\b.*\bclose\b/, 'clocks'], [/^research$/, /^Yes, on "/, ''], [/^nqrange$/, /\bof the NQ\b/, ''], [/^nq$/, /^NQ was last at\b|^NQ on \w+ \w+ \d+: close/, 'candles'], [/^nq$/, /^On .{2,30}, NQ usually moves\b/, 'news'], [/^next$/, /^Restart\b/, ''], [/^news/, /^Core CPI\b/, ''], [/^news$/, /^The Fed's range\b/, 'curve'], [/^nq$/, /^After [\w ]+'s report\b/, 'earnings'], [/^nq$/, /\bby the VXN\b/, 'vxn'], [/^nq$/, /^NQ vs ES\b|\bhigh is\b|\blow is\b/, ''],
+  [/^levels$/, /\bthree-candle\b/, ''], [/^news_next$/, /^No news-day trade|\bdo not stop\b|^CPI: \d/, '']];
+function agree(T, text) {
+  const x = String(text || '').replace(/\s+/g, ' '), s = x && SAYS.find((r) => r[0].test(T.t) && r[1].test(x)), t = s ? s[2] && { ...T, t: s[2] } : T; if (!t || !x) return t || null;
+  if (t.t === 'news' && T.t === 'nq') return { ...t, rel: (REL.find((r) => r[1].test(N(x.split(',')[0]))) || [])[0] }; const on = /^NQ on (\w+ \w+ \d+): close/.exec(x); if (on && t.t === 'candles') return { ...t, day: on[1] };
+  if (/^(accounts|payout)$/.test(t.t) && /^\d accounts\b/.test(x)) return { t: 'accounts', ks: [] }; const who = accountsIn(x.split(/ (?:needs|is at|can|has|at) /)[0]); if (/^(accounts|payout)$/.test(t.t) && !t.steps && who.length === 1 && arr(t.ks).length === 1 && who[0] !== t.ks[0]) return { t: 'accounts', ks: who };
+  const w = /\bweek of ([A-Z][a-z]{2} \d{1,2})\b/.exec(x); if (w && t.t === 'week') return { ...t, of: w[1] };
+  if (/^(accounts|payout)$/.test(t.t) && !t.steps && arr(t.ks).length === 1 && /^[^.]*(\bof room left of\b|\bcan lose \$)/.test(x)) return { ...t, t: 'accounts', room: true };
+  return t;
 }
 
 /* ------------------------------------------------------------------------------------------------ the pictures */
@@ -149,7 +163,7 @@ export function createVisuals(sources) {
   const some = (W, ks) => (arr(ks).length ? W.rows.filter((r) => ks.includes(r.key)) : W.rows);
   G.accounts = async (T, want) => {
     const W = await world(), L = some(W, T.ks).slice(), one = arr(T.ks).length === 1 ? L[0] : null; if (T.tight) L.sort((a, b) => a.room / a.max - b.room / b.max);
-    if (one && !T.tight && want !== 'compare' && want !== 'bars') return pathOf(one, acctFrom(W));
+    if (one && !T.tight && !T.room && want !== 'compare' && want !== 'bars') return pathOf(one, acctFrom(W));
     return want === 'bars' ? goOf(L, acctFrom(W)) : roomOf(L, acctFrom(W));
   };
   /* closest to passing = the biggest part of its own way done (now.js picks it the same way), not the fewest dollars */
@@ -188,7 +202,7 @@ export function createVisuals(sources) {
   const reviewFrom = (R) => from('Week review', num(R.built_t) || R.built);
   const DAYV = (d, t) => (d.state === 'closed' ? [null, 'closed'] : d.d > t || d.state === 'future' || num(d.usd) == null ? [null, ''] : [r2(d.usd), fmt(d.usd, '$')]);
   G.week = async (T, want) => {
-    const R = obj(await get('nq/week_review.json')), t = today(), mon = plus(t, -((new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7)), key = T.last ? plus(mon, -7) : mon, w = arr(R.weeks).find((x) => isObj(x) && x.key === key); if (!w) return null;
+    const R = obj(await get('nq/week_review.json')), t = today(), mon = plus(t, -((new Date(t + 'T12:00:00Z').getUTCDay() + 6) % 7)), key = T.last ? plus(mon, -7) : mon, w = arr(R.weeks).find((x) => isObj(x) && (T.of ? md(x.key) === T.of : x.key === key)); if (!w) return null;
     if (T.by || want === 'bars') { const rows = arr(w.accounts).filter((a) => isObj(a) && num(a.usd) != null && (a.usd || Object.values(WEEK_ID).includes(a.id))); return rows.length ? V('bars', `Each account, ${w.label}`, '$', { items: rows.map((a) => [a.name, r2(a.usd)]) }, reviewFrom(R)) : null; }
     const days = arr(w.days).filter((d) => isObj(d) && YMD.test(d.d)).map((d) => { const [v, label] = DAYV(d, t); return { d: d.dow, v, label }; }); if (!days.some((d) => d.v != null)) return null;
     return V('week', `The bots, ${w.label}: ${fmt(obj(w.totals).usd, '$')}`, '$', { days, total: num(obj(w.totals).usd) }, reviewFrom(R));
@@ -262,9 +276,9 @@ export function createVisuals(sources) {
   G.nq = async (T) => { const D = obj(await get('nq/markets_daily.json')), rows = arr(obj(D[T.es ? 'es' : 'nq']).rows).filter((r) => Array.isArray(r) && YMD.test(r[0]) && num(r[4]) != null && r[0] <= today()).slice(T.week ? -6 : -30); if (rows.length < 2) return null; const z = rows[rows.length - 1];
     return V('line', `${T.es ? 'ES' : 'NQ'} daily closes to ${dayName(z[0])}`, 'points', { points: rows.map((r) => [md(r[0]), r[4]]) }, from('Daily closes, not live', z[0])); };
   /* the last recorded session of the NQ futures file in 15-minute candles: real opens, highs, lows and closes, added up three by three */
-  G.candles = async () => {
+  G.candles = async (T) => {
     const F = obj(await get('nq/dataroom.json')), q = obj(F.nq5), K = ['t', 'o', 'h', 'l', 'c'], A = arr(q.t).map((_, i) => K.map((k) => num(arr(q[k])[i]))).filter((b) => b.every((x) => x != null)); if (A.length < 12) return null;
-    const z = A[A.length - 1], day = etDay(z[0] * 1000), mi = (t) => minOf(hmET(t * 1000)), S = A.filter((b) => etDay(b[0] * 1000) === day && mi(b[0]) >= 510 && mi(b[0]) < 1020), by = new Map(); S.forEach((b) => { const k = Math.floor(b[0] / 900), x = by.get(k); if (!x) by.set(k, [hm12(hmET(k * 900e3)).replace(':00', ''), b[1], b[2], b[3], b[4]]); else { x[2] = Math.max(x[2], b[2]); x[3] = Math.min(x[3], b[3]); x[4] = b[4]; } });
+    const z = A[A.length - 1], day = etDay(z[0] * 1000); if (obj(T).day && obj(T).day !== dayName(day)) return null; const mi = (t) => minOf(hmET(t * 1000)), S = A.filter((b) => etDay(b[0] * 1000) === day && mi(b[0]) >= 510 && mi(b[0]) < 1020), by = new Map(); S.forEach((b) => { const k = Math.floor(b[0] / 900), x = by.get(k); if (!x) by.set(k, [hm12(hmET(k * 900e3)).replace(':00', ''), b[1], b[2], b[3], b[4]]); else { x[2] = Math.max(x[2], b[2]); x[3] = Math.min(x[3], b[3]); x[4] = b[4]; } });
     const bars = [...by.values()]; if (bars.length < 6) return null; return V('line', `NQ, ${dayName(day)}, 15 minutes`, 'points', { points: bars.map((b) => [b[0], b[4]]) }, from('NQ futures file, not live', z[0] + 300), { holo: { kind: 'candles', data: { bars, sub: `last at ${hm12(hmET((z[0] + 300) * 1000))}, not live` } } });
   };
   /* how much of its range NQ has usually made by each hour, for every weekday */
@@ -328,6 +342,10 @@ export function createVisuals(sources) {
     if (!S.length) return null; if (want === 'day') return dayPic(S[0].date);
     return V('steps', 'Next big news (ET)', '', { items: S.map((e) => ({ t: `${dayName(e.date)}, ${hm12(e.time)}: ${e.title}`, done: false })) }, from('News calendar', obj(A).built || obj(E).asof), road(S.map((e) => `${dayName(e.date)}, ${hm12(e.time)}: ${e.title}`)));
   };
+  G.prices = async () => {                                                 // the agency's own public price list: the first price and the monthly one
+    const F = obj(await get('agency/offers/offers.json')), L = arr(F.packages).filter((x) => isObj(x) && x.name && num(x.price) > 0); if (F.placeholder || L.length < 2) return null;
+    return V('bars', 'What a client pays to start', '$', { items: L.map((x) => [String(x.name), x.price]) }, from('Agency price list', F.as_of));
+  };
   G.levels = async () => {
     const F = obj(await get('nq/hubs/liquidity.json')), P = num(F.price), L = arr(F.levels).filter((x) => isObj(x) && num(x.price) != null && num(x.p_touch) != null); if (P == null || !L.length) return null;
     const up = L.filter((x) => x.price > P).sort((a, b) => a.price - b.price).slice(0, 3).reverse(), dn = L.filter((x) => x.price < P).sort((a, b) => b.price - a.price).slice(0, 3);
@@ -355,7 +373,7 @@ export function createVisuals(sources) {
   };
 
   async function build(q, reply, want) {
-    const T = topicOf(q, reply); if (!T || !G[T.t]) return null; const R = obj(reply);
+    const R = obj(reply), T0 = topicOf(q, reply), T = T0 && T0.t !== 'maths' ? agree(T0, R.text) : T0; if (!T || !G[T.t]) return null;
     if (T.t !== 'maths' && (R.nodata || R.smartError)) return null;                 // the answer said "no data": no picture beside it
     if (R.private && T.t !== 'planner' && T.t !== 'tasks') return null;
     try { const v = await G[T.t](T, want || '', R, String(q || '')); if (!v || !valid(v)) return null; v.title = safe(v.title); if (v.kind === 'steps') v.data.items.forEach((x) => { x.t = safe(x.t); }); return v; } catch (_) { return null; }
@@ -383,7 +401,7 @@ export function valid(v) {
 }
 
 /* ------------------------------------------------------------------------------------------------ the next questions */
-const FOLLOW = {
+const FOLLOW = { prices: ['How is the agency pipeline?', 'Show me the map of leads', 'What is next?'],
   accounts: ['Which account is in the most danger?', 'How far is ATLAS from its first payout?', 'When is the next keep-alive trade?'], pass: ['What are the odds the 50K passes?', 'How much room does each account have?', 'When does trading come back?'],
   payout: ['What are the odds ATLAS pays out in January?', 'How much of a payout do I keep?', 'What are the payout steps?'], cut: ['How far is ATLAS from its first payout?', 'What are the payout steps?', 'How are my accounts?'],
   odds: ['How are my accounts?', 'When does trading come back?', 'How much could I make a month in the money plan?'], week: ['How did last week go?', 'How did each account do this week?', 'How are my accounts?'], weeks: ['How did last week go?', 'How are my accounts?', 'Which account is in the most danger?'],
@@ -426,7 +444,7 @@ export function describe(v) {
 export function answerOf(v) { const d = describe(v); if (!d) return null; const rest = d.slice(v.title.length + 2), say = rest.length > 170 ? `${v.title}. It is on the screen.` : `${v.title}. ${rest}`; return { text: `${v.title}.\n${rest.charAt(0).toUpperCase()}${rest.slice(1)}`, say, from: v.from }; }
 
 /* ------------------------------------------------------------------------------------------------ the AI's tool */
-const TOPICS = 'accounts, room, atlas payout, payout steps, payout cut, odds, 7-day clocks, this week, last week, weeks, today, a day ("monday"), next dates, money plan, money plan by month, gamma, dix, vix, vxn, yield curve, 10-year yield, earnings, next earnings, news moves, cpi move, next news, key levels, twin days, regime, expected range, nq, nq ranges, research, brain grade, leads by town, agency pipeline, last session candles, nq range by hour, yield curve this year, brain map, my calendar, my tasks';
+const TOPICS = 'accounts, room, atlas payout, payout steps, payout cut, odds, 7-day clocks, this week, last week, weeks, today, a day ("monday"), next dates, money plan, money plan by month, gamma, dix, vix, vxn, yield curve, 10-year yield, earnings, next earnings, news moves, cpi move, next news, key levels, agency prices, twin days, regime, expected range, nq, nq ranges, research, brain grade, leads by town, agency pipeline, last session candles, nq range by hour, yield curve this year, brain map, my calendar, my tasks';
 export function createVisualsPack(opts) {
   const S = createVisuals(opts);
   return {
