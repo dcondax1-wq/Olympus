@@ -167,8 +167,17 @@ def build(nq: pd.DataFrame, ser: dict, old: pd.Series | None, now: str | None = 
             tests[k + "_" + nm] = j
     # the next session's size: risk-off against risk-on, whole and per span
     a, b = o["rng"][sd["A"] == 1].dropna(), o["rng"][sd["A"] == -1].dropna()
-    t = (b.mean() - a.mean()) / math.sqrt(a.var() / len(a) + b.var() / len(b))
-    rng = dict(on=round(float(a.mean()), 3), off=round(float(b.mean()), 3), p=round(math.erfc(abs(t) / math.sqrt(2)), 4),
+    # days come in runs, so the plain test is too sure: shuffle whole 20-day blocks of the mood against the ranges instead
+    sA0, y, gen = side(S["A"]).values, o["rng"].values, np.random.default_rng(1226)
+    gap = lambda q: np.nanmean(y[q == -1]) - np.nanmean(y[q == 1])  # noqa: E731
+    real_gap, first = gap(sA0), int(np.argmax(np.isfinite(sA0)))
+    core, yy = sA0[first:], y[first:]
+    y, nb, hits = yy, len(core) // 20, 0
+    for _ in range(2000):
+        q = np.concatenate([core[b * 20:(b + 1) * 20 if b < nb - 1 else None] for b in gen.permutation(nb)])
+        hits += abs(gap(q)) >= abs(real_gap)
+    p_block = (hits + 1) / 2001
+    rng = dict(on=round(float(a.mean()), 3), off=round(float(b.mean()), 3), p=round(p_block, 4),
                spans=[[x["on"]["rng"], x["off"]["rng"]] for x in tabs["A"][:3]])
     rng["real"] = bool(rng["p"] * (nt + 1) < 0.05 and len({x[1] > x[0] for x in rng["spans"]}) == 1)
     same = (S["E"] * S["own"])[(S["E"].abs() >= CUT) & S["own"].notna()]        # same days on both sides: a description

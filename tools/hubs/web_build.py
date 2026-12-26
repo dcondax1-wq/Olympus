@@ -55,7 +55,7 @@ def fetch(sid: str, start: str = "2016-01-01") -> pd.Series:
     if not (os.path.exists(p) and time.time() - os.path.getmtime(p) < 6 * 3600):
         for go in range(5):
             try:
-                req = urllib.request.Request(URL % (sid, start), headers={"User-Agent": "Mozilla/5.0 (data page builder)"})
+                req = urllib.request.Request(URL % (sid, start), headers={"User-Agent": "Mozilla/5.0 (data page builder)", "Accept": "text/csv,*/*"})
                 txt = urllib.request.urlopen(req, timeout=60).read().decode("utf-8")
                 if not txt.startswith("observation_date") or txt.count("\n") < 50:
                     raise ValueError(f"{sid}: not a data file")
@@ -133,7 +133,7 @@ def build(nq: pd.DataFrame, ser: dict, now: str | None = None) -> dict:
                          slack=int(round((h.abs() < SLACK).mean() * 100)), flips=flips, since=h.index[0], n_days=int(len(h)),
                          typ=round(float(mv[k].iloc[-WIN:].std()), 2), nq_pts=int(round(v * sd_nq / 100 * px)), to=ser[k].index[-1],
                          last=None if not np.isfinite(mv[k].dropna().iloc[-1]) else round(float(mv[k].dropna().iloc[-1]), 2)))
-    # does a tie hold? the tie now against the tie over the NEXT 60 sessions, days that do not overlap
+    # does a tie hold? the tie now against the tie over the NEXT 60 sessions (the two windows share no day)
     hold = {}
     for k in ks:
         a, b = C[k].iloc[:-WIN].values, C[k].shift(-WIN).iloc[:-WIN].values
@@ -145,8 +145,8 @@ def build(nq: pd.DataFrame, ser: dict, now: str | None = None) -> dict:
     tight = max(out, key=lambda w: abs(w["r"]))
     odd = max(out, key=lambda w: abs(w["r"] - w["avg"]))
     side = "the same way as" if tight["r"] > 0 else "against"
-    one = (f"Outside stocks, NQ is tied most to the {_low(tight['n'])}: when {tight['up']} on a normal day, NQ has moved about "
-           f"{abs(tight['nq_pts']):,} points {'up' if tight['r'] > 0 else 'down'} with it.") if abs(tight["r"]) >= SLACK * 100 else \
+    one = (f"Outside stocks, NQ is tied most to the {_low(tight['n'])}: a normal one-day rise there has come with NQ "
+           f"{'up' if tight['r'] > 0 else 'down'} about {abs(tight['nq_pts']):,} points.") if abs(tight["r"]) >= SLACK * 100 else \
         "Right now nothing outside stocks is really tied to NQ: every one of those threads is slack."
     return dict(id="web", asof=days[-1], built=now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), headline=one, win=WIN, slack=int(SLACK * 100),
                 source="FRED daily values (St. Louis Fed); NQ futures 5-minute bars, 4 PM price", first=frames[0][0], sessions=len(days),
