@@ -18,6 +18,10 @@ export const idOk = (id) => typeof id === 'string' && /^[a-z][a-z0-9-]{1,23}$/.t
 /** only a script that sits in plx/ itself: './focus.js?v=12' */
 export const srcOk = (s) => typeof s === 'string' && /^\.\/[a-z0-9][a-z0-9_-]*\.js(\?v=[A-Za-z0-9]+)?$/.test(s);
 
+/** hours: [17, 3] = the part is on its page from 5 PM until 3 AM; no hours = all day */
+const hoursOk = (h) => Array.isArray(h) && h.length === 2 && h.every((x) => Number.isFinite(x) && x >= 0 && x <= 24) && h[0] !== h[1];
+export function dueNow(mod, min) { if (!mod.hours) return true; const [a, b] = mod.hours.map((x) => x * 60); return a < b ? min >= a && min < b : min >= a || min < b; }
+
 /** manifest.json -> clean rows; a row that is wrong is left out, never guessed: { mods, bad: [why] } */
 export function normManifest(raw) {
   const mods = [], bad = [], seen = new Set();
@@ -29,7 +33,7 @@ export function normManifest(raw) {
     const slots = (Array.isArray(m.slots) ? m.slots : []).filter((s, i, a) => SLOT_IDS.includes(s) && a.indexOf(s) === i);
     if (!slots.length && !m.page) { bad.push(`${id}: no slot and no page`); continue; }
     seen.add(id);
-    mods.push({ id, title: line(m.title, 40) || id, line: line(m.line, 120), src: m.src, slots, order: Number.isFinite(m.order) ? m.order : 50, page: !!m.page, fold: typeof m.fold === 'boolean' ? m.fold : null });
+    mods.push({ id, title: line(m.title, 40) || id, line: line(m.line, 120), src: m.src, slots, order: Number.isFinite(m.order) ? m.order : 50, page: !!m.page, fold: typeof m.fold === 'boolean' ? m.fold : null, hours: hoursOk(m.hours) ? [m.hours[0], m.hours[1]] : null });
   }
   return { mods, bad };
 }

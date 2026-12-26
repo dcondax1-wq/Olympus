@@ -21,6 +21,7 @@ export default {
   async page(el, api) {},    // optional: the full page, planner.html#x/focus
   glance(api) { return '2 left' },   // optional: your one line while you are folded (text; about 22 characters fit one line of the tile)
   fold: false,               // optional: false = open from the start, true = folded. Left out: the first part of a place is open, the others are folded
+  hours: [17, 3],            // optional: only on its page from 5 PM until 3 AM by this phone's clock; its own page opens all day. The workshop always shows it
   closePage(api) {},         // optional: he left that page
 };
 ```

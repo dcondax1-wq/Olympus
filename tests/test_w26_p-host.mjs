@@ -13,6 +13,7 @@ const row = (id, order, slots) => ({ id, title: id, line: '', src: `./${id}.js?v
   T('manifest: doubles, odd ids, scripts from outside the folder and parts without a place are left out and named', eq(N.mods.map((m) => m.id), ['a1', 'b1']) && N.bad.length === 6, N);
   T('manifest: rubbish gives an empty list', [null, 3, [], { modules: 'x' }].every((x) => X.normManifest(x).mods.length === 0));
   const M = [row('aa', 10), row('bb', 20), row('cc', 30)]; let p = X.normPrefs(null); const ids = (q, all) => X.listFor('today-mid', M, q, { all }).map((m) => m.id).join('');
+  const H = (h, m) => X.dueNow(X.normManifest({ modules: [{ ...row('hh', 1), hours: h }] }).mods[0], m * 60); T('hours: over midnight, inside a day, rubbish means all day', H([17, 3], 18) && H([17, 3], 2) && !H([17, 3], 3) && !H([17, 3], 8) && H([6, 11], 6) && !H([6, 11], 11) && [null, 'x', [5], [5, 5], [5, 99]].every((h) => H(h, 12)));
   T('order: the parts\' own first; his order after a move; a new part slips in without breaking it', ids(p) === 'aabbcc' && ids((p = X.moveTo(p, 'today-mid', M, 'cc', 0))) === 'ccaabb' && X.listFor('today-mid', [...M, row('dd', 15)], p).map((m) => m.id).join('') === 'ddccaabb', ids(p));
   T('off: gone from the page, still in the list; on again keeps its place', ids(X.toggle(p, 'aa', false)) === 'ccbb' && ids(X.toggle(p, 'aa', false), true) === 'ccaabb' && ids(X.toggle(X.toggle(p, 'aa', false), 'aa', true)) === 'ccaabb');
   T('routes: #x/id/rest is a part\'s page, everything else is the planner\'s', eq(X.parseX('#x/focus/now/2'), { id: 'focus', path: 'now/2' }) && eq(X.parseX('x/focus'), { id: 'focus', path: '' }) && [X.parseX('#daily'), X.parseX(''), X.parseX('#more/x/y'), X.parseX('#x/')].every((v) => v === null));
@@ -120,5 +121,13 @@ const A2 = async () => {
   T('and the real planner\'s data next to it is untouched', await p.evaluate((t) => localStorage.getItem('ren.planner.tasks') === t, TASKS)); await sec.close();
   man = { modules: 'broken' }; await p.goto('about:blank'); await p.goto(base + '/renaissance/planner.html'); await p.waitForFunction(() => window.PLANNER && window.OlyPlx); await p.waitForTimeout(200); T('a broken list of parts: the planner opens as always', await p.evaluate(() => document.querySelectorAll('#view .wc-row, #view .wc-rb').length > 0 && window.OlyPlx.parts().length === 0)); await c.close();
 };
-try { await A1(); await A2(); } catch (e) { T('the run finished', false, String(e && e.stack)); }
+const A3 = async () => {     // a part with hours: the evening one takes no room in the morning
+  man = { v: 1, modules: MAN.modules.filter((m) => ['good', 'late'].includes(m.id)).map((m) => (m.id === 'late' ? { ...m, fold: true, hours: [17, 3], page: false } : m)) };
+  const { c, p } = await phone('', SAVE), at = () => p.evaluate(() => [...document.querySelectorAll('.plx-mod[data-mod="late"]')].filter((e) => e.offsetHeight).length);
+  await p.goto('about:blank'); await p.clock.install({ time: '2026-12-28T16:58:00-05:00' }); await p.goto(base + '/renaissance/planner.html'); await p.waitForFunction(() => window.OlyPlx && window.OlyPlx.parts().length === 2 && window.SEEN && window.SEEN.good); const before = await at();
+  await p.clock.runFor(130000); await p.waitForTimeout(100); const after = await at(); T('a part with hours: not there at 4:58 PM, there at 5 PM without a redraw', before === 0 && after === 1, [before, after]);
+  await p.evaluate(() => window.PLANNER.A.render()); T('and it stays after a redraw', (await at()) === 1);
+  await p.evaluate(() => window.OlyPlx.go('x/parts')); await p.waitForSelector('[data-list] [data-id="late"]'); T('the list of parts says when it shows', /from 5:00 PM to 3:00 AM/.test(await p.textContent('[data-list] [data-id="late"]')), await p.textContent('[data-list] [data-id="late"]')); await c.close();
+};
+try { await A1(); await A2(); await A3(); } catch (e) { T('the run finished', false, String(e && e.stack)); }
 await br.close(); srv.close(); console.log(`\n${good}/${good + bad.length} passed`); process.exit(bad.length ? 1 : 0);

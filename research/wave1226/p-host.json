@@ -64,12 +64,17 @@
    "p": "tools/plx_check.mjs"
   },
   {
-   "t": "53 checks on the real planner page with parts broken on purpose, in about 10 seconds",
+   "t": "57 checks on the real planner page with parts broken on purpose, in about 10 seconds",
    "k": "test",
    "p": "tests/test_w26_p-host.mjs"
   },
   {
    "t": "Fixed: an address like #x/focus/now lost its last piece when the planner redrew; it now arrives whole, also from a cold start",
+   "k": "fix",
+   "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "A part can name its hours (hours: [17, 3]): an evening part takes no room in the morning, its own page opens all day. p-review should use it",
    "k": "fix",
    "p": "renaissance/plx/host.js"
   }
@@ -82,6 +87,6 @@
  "left": [
   "The planner's own Export on Settings leaves the parts out until the two wccore / wcmore lines are in; the backup on Planner parts already has them",
   "Not tried on a real iPhone: the share sheet for the backup file and the back swipe were tested in Chromium only",
-  "Which parts start open is the captain's choice (fold in each part); with four trial parts Today was 7% longer than before the wave, his test allows 5%"
+  "tests/test_w26_p_cap.py itself did not run here (no Python browser package). The same checks in Node pass with p-auto's real part and three stand-ins: Today 104% of before (limit 105%). More open parts will go over: keep fold on"
  ]
 }

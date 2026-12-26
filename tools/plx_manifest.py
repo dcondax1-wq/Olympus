@@ -23,7 +23,7 @@ const { pathToFileURL } = require('url'); const files = JSON.parse(process.argv[
 const noop = new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : noop), apply: () => noop, construct: () => noop });
 for (const k of ['window', 'document', 'localStorage', 'matchMedia']) if (!(k in globalThis)) globalThis[k] = noop;
 (async () => { for (const f of files) { try { const m = (await import(pathToFileURL(f).href)).default;
-  out[f] = m && typeof m === 'object' ? { id: m.id, title: m.title, line: m.line, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold } : null; } catch (e) { out[f] = { error: String(e && e.message || e) }; } }
+  out[f] = m && typeof m === 'object' ? { id: m.id, title: m.title, line: m.line, slots: m.slots || [], order: m.order, page: typeof m.page === 'function', fold: m.fold, hours: m.hours } : null; } catch (e) { out[f] = { error: String(e && e.message || e) }; } }
   process.stdout.write(JSON.stringify(out)); process.exit(0); })();
 """
 
@@ -51,6 +51,8 @@ def build(plx: str = PLX) -> tuple[dict, list]:
                "order": m["order"] if isinstance(m.get("order"), (int, float)) else 50, "page": bool(m.get("page"))}
         if isinstance(m.get("fold"), bool):
             row["fold"] = m["fold"]
+        if isinstance(m.get("hours"), list) and len(m["hours"]) == 2:
+            row["hours"] = m["hours"]
         if any(x["id"] == row["id"] for x in mods):
             bad.append(f"{f}: the id {row['id']} is taken by another file")
             continue
