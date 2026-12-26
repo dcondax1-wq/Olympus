@@ -1,0 +1,19 @@
+/* Engine room (wave 12-26, d-mega): the sheet's own parts. Ice blue = pulled up, coral = pulled down. Everything else comes from filmkit.css. */
+body.hub-engine { --en-up: #7FD4FF; --en-dn: #FF8A7A; }
+:where(:root[data-theme="light"]) body.hub-engine { --en-up: #0B6A9C; --en-dn: #B3331F; }
+.en-h { margin: 24px 0 8px; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.en-p { margin: 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
+.en-p + .en-p { margin-top: 8px; }
+.en-list { list-style: none; margin: 0; padding: 0; }
+.en-list li { display: grid; grid-template-columns: 88px minmax(0, 1fr) 84px; align-items: center; gap: 8px; min-height: 32px; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.en-list b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.en-list .up b { color: var(--en-up); } .en-list .dn b { color: var(--en-dn); } .en-list .no { color: var(--hub-dim); } .en-list .no b { font-weight: 400; }
+.en-bar { position: relative; height: 8px; }
+.en-bar::before { content: ""; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 1px; background: var(--hub-hair2); }
+.en-bar i { position: absolute; left: 50%; top: 0; height: 8px; width: 50%; transform-origin: 0 50%; transform: scaleX(var(--k, 0)); background: var(--en-up); border-radius: 0 2px 2px 0; }
+.dn .en-bar i { background: var(--en-dn); }
+.en-list .sum { margin-top: 4px; border-top: 1px solid var(--hub-hair); }
+.en-src { margin: 24px 0 16px; padding-top: 12px; border-top: 1px solid var(--hub-hair); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.en-list .sum { grid-template-columns: minmax(0, 1fr) 84px; } .en-list .sum .en-bar { display: none; } .en-list .sum + .sum { margin-top: 0; border-top: 0; font-weight: 600; }
+/* the name stands over its piston or tower, the dot on the point itself */
+body.hub-engine .hub-tag > span { transform: translate(-50%, -18px); margin-left: -8px; }
