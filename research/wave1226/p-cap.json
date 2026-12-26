@@ -1,6 +1,6 @@
 {
  "lane": "p-cap",
- "done": false,
+ "done": true,
  "summary": "The planner is shorter than before on every page and does more: one Add box that reads plain sentences, one press plans your day or week, a focus timer, habits, goal roads, a close-the-day in 2 minutes, and alarms that ring from your iPhone's Calendar.",
  "items": [
   {
@@ -59,7 +59,7 @@
    "p": "tests/test_weekly_command.py"
   },
   {
-   "t": "Fresh eyes on night shifts, midnight and the clock change: shifts keep their real end, days and times are right",
+   "t": "A fresh pair of eyes lived one made-up week in the merged planner and fixed 11 faults (list: v-planner.json): night shifts keep their real end, midnight and the clock change are right, a repeating task no longer stands there twice",
    "k": "fix",
    "p": "renaissance/wcday.js"
   },
@@ -91,6 +91,8 @@
   "Not tried on a real iPhone: the sounds, keeping the screen on, the keyboard over the Add box, adding the Calendar file, the share sheet",
   "A web app cannot ring while closed: the alarms go through the iPhone's Calendar in one file, and new ones need a new file",
   "A long task is planned as one block, not split over two days; a repeating task is planned for its next date only",
-  "jarvis/data.js has its own older month rule and still skips short months"
+  "jarvis/data.js has its own older month rule and still skips short months",
+  "The first visit on a new phone is not saved for use without signal; from the second opening on it works",
+  "The whole olympus test area did not finish in time (117 suites): the planner's own suites and those that use the planner or JARVIS's sentence reader were run instead. Red on the untouched pc too: site_sweep, olympus_sfx, the orphan list of node_suites. olympus_nav names deepfield and kalshilab pages, not the planner"
  ]
 }
