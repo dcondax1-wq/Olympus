@@ -1,14 +1,14 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-25 12:33 ET",
+ "built": "2026-12-25 19:00 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
   "to": "2026-12-25",
   "label": "Dec 21 - Dec 25",
-  "complete": false,
-  "sessions_done": 4
+  "complete": true,
+  "sessions_done": 5
  },
  "pc": "PC last reported Dec 25 12:13 ET",
  "accounts": [
@@ -155,7 +155,7 @@
     4.98
    ],
    "exp_src": "backtest_live.json (2026 Jul-Oct / Jan-Jun)",
-   "exp_usd_week": 491.0,
+   "exp_usd_week": 613.0,
    "plan_usd_month": 2656.0,
    "verdict": "behind",
    "why": "-$185 this week"
@@ -176,10 +176,10 @@
     2.75
    ],
    "exp_src": "edge_health.json (40-session medians, 2026)",
-   "exp_usd_week": 92.0,
+   "exp_usd_week": 115.0,
    "plan_usd_month": 500.0,
-   "verdict": "on track",
-   "why": "$0 vs about $92 expected"
+   "verdict": "behind",
+   "why": "0 trades (target 2-4)"
   }
  ],
  "light": {
@@ -187,16 +187,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 123,
+  "n": 200,
   "items": [
+   "JARVIS: reads the giant, real money answered from the live money file, version tags",
+   "Plan: the research hub is called Deep Field",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Home = the Mountain (owner: \"Put Mountain live\"): seven new dashboards, JARVIS thinking + shapes,...",
-   "The PC line tries a download five times (GitHub answered 503 once on the test machine)",
-   "PC cleaner: the last screen names the exact memory stick to buy",
-   "Click-through test: wait for the list, take a fresh handle each time",
-   "Clean my PC: the window always fits above the taskbar",
-   "Clean my PC: the junk step does only what the window says; quicker click-through test"
+   "Ledger: light round, two files that disagree",
+   "Version tags after the giant",
+   "Three projects: the owner's briefs and the shared plan",
+   "JARVIS: new facts, orders get a plain no, one tag per file everywhere"
   ]
  },
  "next": {
@@ -229,8 +229,8 @@
   ]
  },
  "pace": {
-  "usd_month": -1000.0,
-  "line": "On pace for -$1,000 a month (estimate: this week's -$185 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
+  "usd_month": -800.0,
+  "line": "On pace for -$800 a month (estimate: this week's -$185 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
   "basis": "this week"
  },
  "twins": {
@@ -404,7 +404,9 @@
    "src": "Decide card"
   }
  ],
- "missing": [],
+ "missing": [
+  "PC live numbers: last report Dec 25 12:13 ET (6 h ago)"
+ ],
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
