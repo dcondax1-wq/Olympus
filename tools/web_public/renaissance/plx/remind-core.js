@@ -25,8 +25,8 @@ function ruleOf(f, n, day, x, C) {
   const [, m, d] = day.split('-').map(Number), N = n > 1 ? `;INTERVAL=${n}` : '';
   if (f === 'day') return `FREQ=DAILY${N}`;
   if (f === 'week') { const wd = x.wd && x.wd.length ? x.wd : [C.dow(day)]; return `FREQ=WEEKLY${N};WKST=MO;BYDAY=${wd.map((i) => DAYS[i]).join(',')}`; }
-  /* a task on the 31st falls on the last day of a shorter month; an event on the 31st skips that month, as the planner shows them */
-  const dom = x.dom || d, by = x.clamp && dom > 28 ? `BYMONTHDAY=${Array.from({ length: dom - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : `BYMONTHDAY=${dom}`;
+  /* the 29th to the 31st fall on the last day of a shorter month, as the planner shows them (plancore.js onDom) */
+  const dom = x.dom || d, by = dom > 28 ? `BYMONTHDAY=${Array.from({ length: dom - 27 }, (_, i) => 28 + i).join(',')};BYSETPOS=-1` : `BYMONTHDAY=${dom}`;
   return f === 'month' ? `FREQ=MONTHLY${N};${by}` : `FREQ=YEARLY${N};BYMONTH=${m};${by}`;
 }
 /** every 2nd week: which of the two; part of what makes a repeat "the same" */
@@ -51,7 +51,7 @@ export function entries(st, tasks, P, C, today) {
   }
   for (const t of tasks) {
     if (t.done || t.status === 'someday') continue; const rec = t.recur, on = t.time ? P.tasks : P.due;
-    if (on && t.due && (rec || t.due >= today)) add({ uid: t.id, kind: t.time ? 'task' : 'due', id: t.id, title: t.text, day: t.due, start: t.time || '', mins: t.est || 15, lead: 0, rec, rule: rec ? ruleOf(rec.f, rec.n, t.due, { wd: rec.wd, dom: rec.dom, clamp: true }, C) : '', ph: rec ? phase(rec.f, rec.n, t.due, C) : '' });
+    if (on && t.due && (rec || t.due >= today)) add({ uid: t.id, kind: t.time ? 'task' : 'due', id: t.id, title: t.text, day: t.due, start: t.time || '', mins: t.est || 15, lead: 0, rec, rule: rec ? ruleOf(rec.f, rec.n, t.due, { wd: rec.wd, dom: rec.dom }, C) : '', ph: rec ? phase(rec.f, rec.n, t.due, C) : '' });
     if (P.blocks && t.block && t.block.day >= today && !(t.time && t.due === t.block.day)) add({ uid: t.id + '-b', kind: 'block', id: t.id, title: t.text, day: t.block.day, start: t.block.start, mins: C.toMin(t.block.end) - C.toMin(t.block.start), lead: 0, rule: '', ph: '' });
   }
   if (P.due) for (const g of st.goals) if (g.deadline >= today && !g.done && !g.archived) add({ uid: g.id + '-g', kind: 'goal', id: g.id, title: 'Goal deadline: ' + g.title, day: g.deadline, start: '', mins: 15, lead: 0, rule: '', ph: '' });
@@ -63,15 +63,20 @@ export function entries(st, tasks, P, C, today) {
 /** the morning and evening nudge: his own time, else the day he set in the planner */
 export const times = (st, P, C) => ({ morning: P.morningAt || st.prefs.wake, evening: P.eveningAt || C.toHm(Math.max(0, C.toMin(st.prefs.sleep) - 60)) });
 
+/** when it rings, in ms. "1 day before" is the same time the day before, also over a clock change (a day is then 23 or 25 hours) */
+const ringAt = (e, day, lead, P, C, epoch) => { const hm = e.start || P.dueAt; return lead === 1440 ? epoch(C.addDays(day, -1), hm) : epoch(day, hm) - lead * 6e4; };
+/** the first day on or after `from` whose moment is still ahead ('' = no file can ring it any more) */
+function aheadDay(e, from, now, P, C, epoch) { const d = nextDay(e, from, C); return !d || epoch(d, e.start || P.dueAt) > now.ms ? d : e.rule ? nextDay(e, C.addDays(d, 1), C) : ''; }
+
 /** the single rings from today on, soonest first: { key, e, day, startMs, at } (at = when it rings; a quiet one has at 0). epoch(day, hm) = this phone's clock */
 export function coming(list, P, C, epoch, today, days) {
   const out = [], to = C.addDays(today, days);
-  for (const e of list) for (const d of daysOf(e, today, to, C)) { const s = epoch(d, e.start || P.dueAt); out.push({ key: `${e.uid}@${d}`, e, day: d, startMs: s, at: e.lead < 0 ? 0 : s - e.lead * 6e4 }); }
+  for (const e of list) for (const d of daysOf(e, today, to, C)) { const s = epoch(d, e.start || P.dueAt); out.push({ key: `${e.uid}@${d}`, e, day: d, startMs: s, at: e.lead < 0 ? 0 : ringAt(e, d, e.lead, P, C, epoch) }); }
   return out.sort((a, b) => a.startMs - b.startMs || a.key.localeCompare(b.key));
 }
 
 /* ------------------------------------------------------------------ the calendar file */
-const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '');
+const esc = (s) => String(s || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([,;])/g, '\\$1').replace(/[\u0000-\u0008\u000b-\u001f\u007f]|[\ud800-\udbff](?![\udc00-\udfff])/g, '');   // the last: half an emoji, where a long name was cut
 /** lines of 75 bytes at most, never through the middle of a letter */
 export function foldLine(s) {
   const out = []; let cur = '', n = 0;
@@ -85,7 +90,8 @@ export function diff(list, P, C, now, epoch) {
   const today = now.day, live = (s) => s.u >= today && (!s.a || s.a > now.ms);   // a: the moment a single alarm rings; one that has rung is no worry
   const fresh = [], changed = [], renew = [], same = [], old = [], seen = new Set(), soon = C.addDays(today, 7);
   for (const e of list) {
-    if (e.lead < 0) continue; seen.add(e.uid); const s = P.sent[e.uid]; if (!e.rule && epoch(e.day, e.start || P.dueAt) <= now.ms) continue;   // its moment is over: no file can ring it
+    if (e.lead < 0) continue; const s = P.sent[e.uid]; if (!aheadDay(e, today, now, P, C, epoch)) { if (s && s.s === e.sig) seen.add(e.uid); continue; }   // no file can ring it; moved there after a file, its old alarm is named below
+    seen.add(e.uid);
     if (!s) fresh.push(e); else if (s.s !== e.sig) { changed.push(e); }
     else if (e.rule && s.u < soon && nextDay(e, C.addDays(s.u, 1), C)) renew.push(e); else same.push(e);
   }
@@ -98,25 +104,24 @@ export function makeIcs(list, P, C, now, epoch) {
   const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Olympus//Planner alarms//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Planner'], sent = { ...P.sent }, old = P.old.filter((s) => s.u >= now.day), stamp = utc(now.ms); let n = 0;
   for (const e of list) {
     if (e.lead < 0) continue; const was = P.sent[e.uid], again = was && was.s === e.sig && e.rule && was.u < C.addDays(now.day, 7);
-    let day = nextDay(e, again ? C.addDays(was.u, 1) : now.day, C); if (!day) continue;
-    const start = e.start || P.dueAt; if (epoch(day, start) <= now.ms) { if (!e.rule) continue; day = nextDay(e, C.addDays(day, 1), C); if (!day) continue; }
-    let until = day; if (e.rule) { until = C.addDays(now.day, WEEKS * 7 + (again ? 7 : 0)); if (e.end && e.end < until) until = e.end; if (until < day) continue; }
-    const q = was && was.s !== e.sig ? was.q + 1 : was ? was.q : 0, uid = again ? `${e.uid}-${ymd(day)}` : e.uid, lead = !e.rule && epoch(day, start) - e.lead * 6e4 <= now.ms ? 0 : e.lead, V = [];
+    const day = aheadDay(e, again && was.u >= now.day ? C.addDays(was.u, 1) : now.day, now, P, C, epoch); if (!day) continue;
+    let until = day; if (e.rule) { until = C.addDays(now.day, WEEKS * 7 + (again ? 7 : 0)); if (e.end && e.end < until) until = e.end; if (until < day) until = day; }   // a yearly one further off: its next day
+    const q = was && was.s !== e.sig ? was.q + 1 : was ? was.q : 0, uid = again ? `${e.uid}-${ymd(day)}` : e.uid, lead = !e.rule && ringAt(e, day, e.lead, P, C, epoch) <= now.ms ? 0 : e.lead, ring = ringAt(e, day, lead, P, C, epoch), V = [];
+    /* minutes from its start (from midnight for an all-day one). A single one counts the real minutes of that day, so a clock change does not move it */
+    const trig = e.start ? (e.rule ? -lead : Math.round((ring - epoch(day, e.start)) / 6e4)) : e.rule ? C.toMin(P.dueAt) - lead : Math.round((ring - epoch(day, '00:00')) / 6e4);
     V.push('BEGIN:VEVENT', `UID:${uid}@olympus-planner`, `DTSTAMP:${stamp}`, `SEQUENCE:${q}`, `SUMMARY:${esc(e.title)}`);
     if (e.start) V.push(`DTSTART:${at(day, e.start)}`, `DURATION:PT${Math.max(5, e.mins)}M`); else V.push(`DTSTART;VALUE=DATE:${ymd(day)}`, `DTEND;VALUE=DATE:${ymd(C.addDays(day, 1))}`);
     if (e.rule) V.push(`RRULE:${e.rule};UNTIL=${e.start ? at(until, '23:59') : ymd(until)}`);
     if (e.rule && e.ex) for (const x of e.ex) if (x >= day && x <= until) V.push(e.start ? `EXDATE:${at(x, e.start)}` : `EXDATE;VALUE=DATE:${ymd(x)}`);
     if (e.loc) V.push(`LOCATION:${esc(e.loc)}`);
     V.push('TRANSP:' + (e.kind === 'event' || e.kind === 'block' ? 'OPAQUE' : 'TRANSPARENT'));
-    V.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(e.title)}`, `TRIGGER:${e.start ? (lead ? `-PT${lead}M` : 'PT0S') : dayTrigger(C.toMin(P.dueAt), lead)}`, 'END:VALARM', 'END:VEVENT');
+    V.push('BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${esc(e.title)}`, `TRIGGER:${trig ? `${trig < 0 ? '-' : ''}PT${Math.abs(trig)}M` : 'PT0S'}`, 'END:VALARM', 'END:VEVENT');
     if (q > (was ? was.q : 0) && was.u >= now.day && (!was.a || was.a > now.ms)) old.push({ t: was.t, w: was.w, u: was.u, a: was.a });   // not every calendar replaces it: he is told what to look for
-    L.push(...V); n++; sent[e.uid] = { s: e.sig, q, u: until, a: e.rule ? 0 : epoch(day, start) - lead * 6e4, t: e.title, w: `${C.dayShort(day)}${e.start ? ', ' + C.fmtTime(e.start) : ''}` };
+    L.push(...V); n++; sent[e.uid] = { s: e.sig, q, u: until, a: e.rule ? 0 : ring, t: e.title, w: `${C.dayShort(day)}${e.start ? ', ' + C.fmtTime(e.start) : ''}` };
   }
   L.push('END:VCALENDAR'); for (const k of Object.keys(sent)) if (sent[k].u < C.addDays(now.day, -14)) delete sent[k];
   return { text: L.map(foldLine).join('\r\n') + '\r\n', n, sent, old: old.slice(-30) };
 }
-/* an all-day entry starts at midnight: 9 AM that day is +540 minutes, a day earlier is -900 */
-function dayTrigger(min, lead) { const m = min - lead; return `${m < 0 ? '-' : ''}PT${Math.abs(m)}M`; }
 
 /* ------------------------------------------------------------------ what needs him now (the card on Today) */
 /** rings that have come and are not dealt with: an event until 10 minutes in, everything else with a time for 2 hours (a due day is on the task list already). A snoozed one comes back at its time */

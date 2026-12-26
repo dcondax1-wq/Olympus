@@ -473,7 +473,43 @@ function monthDay(mo, d, today) {
   const y = Number(today.slice(0, 4)); if (mo < 0 || d < 1 || d > daysInMonth(y, mo + 1)) return '';
   const s = `${y}-${pad(mo + 1)}-${pad(d)}`; return s >= today ? s : `${y + 1}-${pad(mo + 1)}-${pad(Math.min(d, daysInMonth(y + 1, mo + 1)))}`;
 }
-/** natural language -> task fields. today 'YYYY-MM-DD', nowMin (minutes since midnight, or null). opts.status = the status of an undated task. */
+/* four readings shared by parseQuick and the Add box (plx/add-core.js), so every add field and JARVIS read them alike. s always starts and ends with a space */
+const SHORTD = 'sun|mon|tues?|wed|thu(?:rs?)?|fri|sat', AMOUNT = '(?:an?|half|\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|quarter)';
+/** "in 20 min", "in an hour and a half", "20 minutes from now" -> { s, due, time }: a moment, never a length. ms = the exact now (right over midnight and a clock change);
+ *  without it the given minute, and with no minute (JARVIS, a field on another day) the phone's own clock */
+export function fromNow(s, today, nowMin, ms) {
+  let due = '', time = '';
+  const at = (k) => {
+    if (!(k > 0) || k > 60 * 72) return false;
+    if (ms == null && nowMin > 0) { const t = nowMin + k; due = addDays(today, Math.floor(t / 1440)); time = toHm(t); return true; }
+    const n = nowOf(new Date((ms != null ? ms : Date.now()) + k * 60000)); due = n.day; time = toHm(n.min); return true;
+  };
+  const N = (w) => (/^an?$/i.test(w) ? 1 : Number(w)), take = (re, k) => { s = s.replace(re, (...m) => (at(k(...m)) ? ' ' : m[0])).replace(/ {2,}/g, ' '); };
+  take(/ in (?:an? )?half(?: an?)? hour(?= )/gi, () => 30); take(/ in (?:a )?quarter of an hour(?= )/gi, () => 15);
+  take(/ in an hour and a half(?= )/gi, () => 90); take(/ in (\d{1,2}) and a half hours(?= )/gi, (_, h) => Number(h) * 60 + 30);
+  take(/ in (an?|\d{1,2}(?:\.\d{1,2})?) ?(?:h|hr|hrs|hours?)(?: (?:and )?(\d{1,2}) ?(?:m|mins?|minutes?))?(?: from now)?(?= )/gi, (_, h, m) => Math.round(N(h) * 60) + Number(m || 0));
+  take(/ in (an?|\d{1,3}) ?(?:m|mins?|minutes?)(?: from now)?(?= )/gi, (_, m) => N(m));
+  take(/ (\d{1,3}) ?(?:mins?|minutes?) from now(?= )/gi, (_, m) => Number(m)); take(/ (an|\d{1,2}) ?(?:hours?|hrs?) from now(?= )/gi, (_, h) => N(h) * 60);
+  return { s, due, time };
+}
+/** a short weekday is a day when a time stands next to it or it ends the sentence ("call Joe fri 3pm"); "sat down" and "sun cream" stay words */
+export function shortDays(s) {
+  const full = (d) => WDL[wdOf(d)].toLowerCase(), led = (all, i) => /(?:^| |,)(?:every|other|last|and|next|on|this|by|or|,)$/i.test(all.slice(0, i)) || /,$/.test(all.slice(0, i));   // read elsewhere
+  return s.replace(new RegExp(` (${SHORTD}),? (?=(?:at |by |from )?(?:\\d{1,2}(?::\\d\\d)?(?: ?(?:am|pm))|\\d{1,2}:\\d\\d|at \\d|noon|midnight|morning|afternoon|evening|night))`, 'gi'), (m0, d, i, all) => (led(all, i) ? m0 : ` on ${full(d)} `))
+    .replace(new RegExp(` ((?:at )?\\d{1,2}(?::\\d\\d)? ?(?:am|pm)|\\d{1,2}:\\d\\d) (${SHORTD})(?= )`, 'gi'), (_, t, d) => ` ${t} on ${full(d)}`)
+    .replace(/ (mon|tues?|wed|thu|thurs?|fri) $/i, (m0, d, i, all) => (led(all, i) ? m0 : ` on ${full(d)} `));
+}
+/** "tonight at 9": the part of the day (half = 'am' / 'pm') settles an hour written without one */
+export function halfDay(s, half) {
+  const mk = (m0, h, m) => (Number(h) < 1 || Number(h) > 11 ? m0 : ` ${Number(h)}:${m || '00'}${half}`);
+  return half ? s.replace(/ at (\d{1,2})(?::(\d\d))?(?= )(?! ?[ap]\.?m)/gi, mk).replace(/ (\d{1,2}):(\d\d)(?= )(?! ?[ap]\.?m)/gi, mk) : s;
+}
+/** "check in tomorrow": the little word belongs to the verb, not to the date ("check in 20 min" and "move on monday" do not) */
+export function keepVerb(raw, text) {
+  const v = new RegExp(`\\b(?:(check|log|sign|clock|turn|hand|fill|move|drop|stop|swing) (in)(?! ${AMOUNT}\\b(?!.* from (?:now|today)))|(log|sign|clock|turn|move) (on)(?! (?:${SHORTD}|${MRE.slice(1, -1)}|the|\\d)[a-z]*\\b)|(drop|stop|swing) (by))\\b`, 'i').exec(raw);
+  const a = v && (v[1] || v[3] || v[5]), b = v && (v[2] || v[4] || v[6]); return v && new RegExp(`\\b${a}$`, 'i').test(text) ? `${text} ${b}` : text;
+}
+/** natural language -> task fields. today 'YYYY-MM-DD', nowMin (minutes since midnight, or null). opts.status = the status of an undated task, opts.ms = the exact now. */
 export function parseQuick(input, today, nowMin, opts) {
   const o = opts || {}, raw = String(input || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const r = { text: '', due: '', time: '', est: null, prio: 0, tags: [], ctx: [], dept: '', recur: null, project: '', status: '' };
@@ -493,6 +529,7 @@ export function parseQuick(input, today, nowMin, opts) {
     const f = /^da/.test(U) ? 'day' : /^we/.test(U) ? 'week' : /^mo/.test(U) ? 'month' : 'year';
     r.recur = { f, n: n2 ? Number(n2) : other ? 2 : 1 };
   });
+  s = ` ${s.trim().replace(/\s+/g, ' ')} `; const soon = fromNow(s, today, nowMin, o.ms); s = shortDays(soon.s); s = halfDay(s, / tonight /i.test(s) ? 'pm' : '');
   take(/\ssomeday(?=\s)/gi, () => { r.status = 'someday'; });
   take(/\s(?:the\s+)?day\s+after\s+tomorrow(?=\s)/gi, () => { r.due = addDays(today, 2); });
   /* a time range needs am/pm or a colon ("2-3" in "chapters 2-3" stays text) */
@@ -532,15 +569,17 @@ export function parseQuick(input, today, nowMin, opts) {
     if (P === 'next') { r.due = addDays(addDays(weekStart(today), 7), (want + 6) % 7); return; }
     let k = (want - dow(today) + 7) % 7; if (k === 0 && P !== 'this') k = 7; r.due = addDays(today, k);
   });
+  let leap = 0; if (r.recur && r.recur.f === 'year') take(/\s(?:on\s+)?(?:feb(?:ruary)?\.?\s+29(?:th)?|29(?:th)?\s+(?:of\s+)?feb(?:ruary)?)(?=\s)/gi, () => { const y = Number(today.slice(0, 4)), v = addMonths(`${y}-02-01`, 0, 29); leap = 29; r.due = v >= today ? v : addMonths(v, 12, 29); });   // a year without one: Feb 28
+  if (soon.due) { r.due = soon.due; r.time = soon.time; }
   if (r.recur) {
-    r.recur = normRecur({ ...r.recur, dom: r.recur.f === 'month' || r.recur.f === 'year' ? Number((r.due || today).slice(8)) : undefined });
+    r.recur = normRecur({ ...r.recur, dom: r.recur.f === 'month' || r.recur.f === 'year' ? leap || Number((r.due || today).slice(8)) : undefined });
     if (!r.due || (r.recur.f === 'month' && r.recur.dom)) r.due = firstDue(r.recur, today);   // "every month on the 1st": the next 1st, not next year's
     if (r.recur.f === 'week' && !r.recur.wd.length) r.recur.wd = [dow(r.due)];
   }
   if (r.time && !r.due) r.due = nowMin != null && toMin(r.time) <= nowMin ? addDays(today, 1) : today;
   let text = s.replace(/\s+/g, ' ').trim();
   for (let k = 0; k < 3; k++) text = text.replace(/\s+(at|on|by|for|in|from|due|every)$/i, '').replace(/^(at|on|by)\s+/i, '');
-  r.text = clip(text || raw, MAX.text);
+  r.text = clip(text ? keepVerb(raw, text) : raw, MAX.text);
   if (!r.due && !r.status) r.status = o.status != null ? o.status : 'inbox';
   return r;
 }
@@ -566,6 +605,8 @@ export function normEvent(e, used) {
     ex: arr(e.ex).filter(validDay).slice(-400), remind: REMINDS.some((x) => x[0] === e.remind) ? e.remind : 0,
     loc: clip(e.loc, 120), note: clipMulti(e.note, 1000), color: ['', 'sage', 'slate', 'lilac', 'apricot', 'ochre', 'rose'].includes(e.color) ? e.color : '', after: idOk(e.after) };
 }
+/** the day of the month a repeat falls on: the 29th to the 31st land on the last day of a shorter month (the same rule as addMonths) */
+const onDom = (first, day) => { const [y, m, d] = day.split('-').map(Number); return d === Math.min(Number(first.slice(8)), daysInMonth(y, m)); };
 export function occursOn(ev, day) {
   if (!validDay(day) || day < ev.day || (ev.until && day > ev.until) || ev.ex.includes(day)) return false;
   switch (ev.repeat) {
@@ -573,8 +614,8 @@ export function occursOn(ev, day) {
     case 'weekdays': { const w = dow(day); return w >= 1 && w <= 5; }
     case 'weekly': return daysBetween(ev.day, day) % 7 === 0;
     case 'biweekly': return daysBetween(ev.day, day) % 14 === 0;
-    case 'monthly': return day.slice(8) === ev.day.slice(8);
-    case 'yearly': return day.slice(5) === ev.day.slice(5);
+    case 'monthly': return onDom(ev.day, day);
+    case 'yearly': return day.slice(5, 7) === ev.day.slice(5, 7) && onDom(ev.day, day);
     default: return day === ev.day;
   }
 }
@@ -915,7 +956,7 @@ export function normDayPlan(d) {
   if (!isObj(d)) return null;
   const o = blankDay();
   o.focus = clip(d.focus, 140);
-  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '' })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
+  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '', ...(isObj(p) && p.off === true ? { off: true } : {}) })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
   o.at = num(d.at) || 0;
   return o.focus || o.top3.some((p) => p.text) ? o : null;
 }
@@ -994,6 +1035,13 @@ export function waitingOpen(st, tasks) {
   return a.concat(b).sort((x, y) => (x.due || '9999').localeCompare(y.due || '9999') || (x.since || '').localeCompare(y.since || ''));
 }
 export const winsOfWeek = (st, ws) => { const we = addDays(ws, 6); return st.wins.filter((w) => w.day >= ws && w.day <= we).sort((a, b) => a.day.localeCompare(b.day)); };
+/** must-dos he typed on the last seven days (a line of their own, not a task) and never ticked: offered again on the next day, else they are gone
+ *  with the page. A line he wrote again later, made a task of, or put away ({ off }) is not offered; the newest day comes first */
+export function leftMustDos(st, tasks, day) {
+  const key = (s) => String(s || '').trim().toLowerCase(), seen = new Set(tasks.map((t) => key(t.text)).concat(dayPlan(st, day).top3.map((p) => key(p.text)))), out = [];
+  for (let k = 1; k <= 7; k++) { const d = addDays(day, -k); dayPlan(st, d).top3.forEach((p, i) => { const x = key(p.text); if (!x || seen.has(x)) return; seen.add(x); if (!p.done && !p.off && !p.task) out.push({ day: d, slot: i, text: p.text }); }); }
+  return out;
+}
 /** the day's top three: what he set (a line, or a task linked to it), then tasks he pinned to that day; never more than three */
 export function dayTop3(st, tasks, day) {
   const byId = byIdMap(tasks), P = dayPlan(st, day), out = [], used = new Set();

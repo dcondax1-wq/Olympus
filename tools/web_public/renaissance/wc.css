@@ -202,7 +202,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc-ph h3 > .tt { flex: 0 1 auto; min-width: 0; }
 .wc-ph h3 > .q { flex: 0 0 auto; white-space: nowrap; }
 .wc-ph:has(.side) h3 { flex: 1 0 auto; max-width: 100%; }
-.wc-ph:has(> .side):has(> .add):has(> .go) { column-gap: 3px; }   /* count, + and arrow stay on the title's line in a half-width card (desktop Week) */
+@media (min-width: 700px) { .wc-ph:has(> .side):has(> .add):has(> .go) { column-gap: 3px; } }   /* count, + and arrow stay on the title's line in a half-width card (desktop Week) */
 .wc-ph .go, .wc-ph .add { order: 2; }
 .wc-ph .side { order: 3; margin-left: auto; }
 .wc-ph .go, .wc-ph a.go { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -12px -8px 0; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); border-radius: 10px; }

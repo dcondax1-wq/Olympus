@@ -33,7 +33,7 @@ export function look(text) {
 /** the locked object -> { ok, obj } | { ok: false, why } */
 export async function open(x, pass) {
   try { const salt = un64(x.salt), iv = un64(x.iv), key = await keyOf(pass, salt, x.rounds); return { ok: true, obj: JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv, additionalData: head(x) }, key, un64(x.data)))) }; }
-  catch (e) { return { ok: false, why: 'That passphrase does not open this file. Nothing was changed.' }; }
+  catch (e) { return { ok: false, why: 'That passphrase does not open this file, or the file is damaged. Nothing was changed.' }; }
 }
 /* 256 short everyday words, 8 bits each: six of them are 48 bits on top of the 600,000 rounds */
 export const WORDS = ('acid acorn actor agent alarm album alley amber angle ankle apple april apron arena arrow aspen atlas attic audio badge bagel baker bamboo banjo barrel basil basket beach beard berry '
