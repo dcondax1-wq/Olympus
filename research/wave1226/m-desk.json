@@ -1,6 +1,6 @@
 {
  "lane": "m-desk",
- "done": false,
+ "done": true,
  "summary": "The Meme Coin Lab page: none of the 12 tested rules survived, and the middle $100 in a brand-new coin became $0 in a day. Paper only.",
  "items": [
   {
@@ -19,7 +19,7 @@
    "p": "memelab/#field"
   },
   {
-   "t": "Danger checker: tap yes, no or not checked and get a 0 to 100 danger score with reasons, from the safety lane's own sums. Its test sits next to it and reads weak, not proven, while the one-hour test is open",
+   "t": "Danger checker: tap yes, no or not checked and get a 0 to 100 danger score with reasons, from the safety lane's own sums. Its one-hour test sits next to it and reads weak, not proven",
    "k": "new",
    "p": "memelab/#check"
   },
@@ -59,7 +59,7 @@
   "after merging the m lanes: python -X utf8 memelab/desk_build.py  (rebuilds tools/web_public/memelab/data/*.json and js/score.js), and again after each nightly paper run"
  ],
  "left": [
-  "The danger score's one-hour test, if it ends after the last build: rerun the builder, the page picks it up",
+  "Rerun the builder after the last lane landed: python -X utf8 memelab/desk_build.py. The page picks up new odds, checker and paper numbers by itself",
   "A live check by coin address (lane m-safe wrote it in memelab/safe/facts.js) is not on the page: it would send the address from his phone to four outside sites. Lead's call",
   "Mix-up to know about: a script name clashed in the shared scratch folder, so commit 2a82ee71 on night-1226-m-paper was pushed from here. It holds only that lane's own paper_state.json update, under this lane's message"
  ]

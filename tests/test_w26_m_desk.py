@@ -47,7 +47,7 @@ def test_money_is_honest():
             assert sum(s[1] for s in r["steps"]) == r["n"] and r["steps"][0][1] == r["zero"]
             assert r["range"][0] <= r["mean"] <= r["range"][1] and r["no_best_5pct"] <= r["mean"]
     js = rd("js", "app.js")
-    assert "r.mean > m.usd" in js and js.count("ot proven, sell taxes not counted.") == 2 and "without the best 5% it is" in js          # a plus is never shown alone
+    assert "r.mean > m.usd" in js and js.count("ot proven, sell taxes not counted.") == 2 and "Not proven, not a plan." in js and "without the best 5% it is" in js          # a plus is never shown alone
 
 
 def test_no_typed_numbers():
