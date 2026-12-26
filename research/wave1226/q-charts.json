@@ -227,13 +227,44 @@
    "t": "Robot tapped 196 buttons on the seven chart pages: none dead, no error, no broken link.",
    "k": "result",
    "p": "tools/button_robot.py"
+  },
+  {
+   "t": "Market terrain: gold numbers, pill and opening-range line are ice blue now.",
+   "k": "fix",
+   "p": "renaissance/hubs/terrain.html"
+  },
+  {
+   "t": "Market terrain: the expected move said 'today' on a Saturday. It names the day it was made for.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_terrain.js"
+  },
+  {
+   "t": "Scout: one open call was called 'the spiders lean down'. It now says it is one call and says little.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_grades.js"
+  },
+  {
+   "t": "Scout: '1568 Olympus knows' ran out of its button. It reads '1,568 findings' and fits.",
+   "k": "fix",
+   "p": "renaissance/hubs/scout.html"
+  },
+  {
+   "t": "The Markets check had a price older than today's file and failed by itself. It uses a newer one.",
+   "k": "test",
+   "p": "tests/test_nq_markets.py"
+  },
+  {
+   "t": "Olympus overview: file paths under each part are gone; it says in words where the number is from.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/olympus-overview.js"
   }
  ],
  "wire": [
   "renaissance/chrome.js line 65: the 'Chart' chip opens index.html#chartCard and never lights up on the chart page. Use ['Chart', 'terminal.html', ['terminal.html']]",
   "renaissance/chrome.css line 77: the tab bar labels are 11px; the rule is 13px",
   "renaissance/intel/judge.js line 76: Anomalies, Executive and Briefings print 'ES_1d.csv: 2 sessions behind'. Use bad[0].file.replace('.csv','').replace('_1d',' daily prices').replace('_5m',' 5-minute prices').replace('_1m',' 1-minute prices')",
-  "renaissance/intel/judge.js lines 74 and 76: evidence dates show as 2026-12-23. Wrap E.data_to and H.to in P.dayShort()"
+  "renaissance/intel/judge.js lines 74 and 76: evidence dates show as 2026-12-23. Wrap E.data_to and H.to in P.dayShort()",
+  "renaissance/data.html line 165: the Market terrain tile is still gold. Use --hub-c:#8CCBF5;--hub-cl:#0A5E96"
  ],
  "left": [
   "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end",

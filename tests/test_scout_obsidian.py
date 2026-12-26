@@ -179,7 +179,7 @@ def browser():
             fresh = dict(fix, asof=now.isoformat(timespec="seconds"))
             pg, errs, cerrs = page(ctx, brain=fresh)
             pg.wait_for_function("document.getElementById('crObN').textContent === '412'", timeout=8000)
-            check("brain: the corner number = everything Olympus knows (the brain's total)", pg.evaluate("() => document.getElementById('crObK').textContent") == "Olympus knows")
+            check("brain: the corner number = everything Olympus knows (the brain's total)", pg.evaluate("() => document.getElementById('crObK').textContent") == "findings")
             pg.tap("#crObB"); pg.wait_for_function("window.SCOUT_OB && SCOUT_OB.open", timeout=15000); pg.wait_for_timeout(1300)
             o = pg.evaluate("""() => ({ areas: [...document.querySelectorAll('#crObAreas li')].map((l) => l.innerText.replace(/\\s+/g, ' ')),
                 newN: document.querySelectorAll('#crObNewL li').length, newT: document.getElementById('crObNewL').innerText,
