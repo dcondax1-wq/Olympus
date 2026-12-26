@@ -87,6 +87,21 @@
    "t": "Only 4 days in 100 stay inside the night's high and low, 26 in 100 break both ends",
    "k": "result",
    "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "World clock knows lunch breaks (Tokyo, Shanghai, Hong Kong), holidays and early closes to the end of 2027 for all 8 markets, copied from each exchange's own calendar",
+   "k": "new",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "World clock on the phone: the ring no longer sits under the JARVIS button",
+   "k": "fix",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "New tests: lunch breaks, holidays and early closes, and the March weeks when London is 4 hours from New York instead of 5",
+   "k": "test",
+   "p": "renaissance/hubs/worldclock.html"
   }
  ],
  "wire": [
@@ -97,7 +112,7 @@
   "tools/web_public/sw.js: add renaissance/hubs/{worldclock.html,overnight.html,s_worldclock.js?v=1,s_overnight.js?v=1,dworld.css?v=1,worldland.json} if hubs are listed there"
  ],
  "left": [
-  "Foreign holidays and lunch breaks are not in the market hours; the page says so.",
+  "Market holidays are known to the end of 2027: read the eight exchange calendars again in December 2027 (tools/hubs/market_days.json). London before Dec 24, 2026 and Shanghai before April 2026 were not readable; those days are past.",
   "Not seen on a real iPhone yet: frame rate on the phone is not measured."
  ]
 }

@@ -35,9 +35,15 @@ export function nowSlot(ms) {
 /** a market's open and close in slots of session day iso (may run past the ends) */
 export function hours(c, iso) {
   const z = slotMs(iso, 0), e = slotMs(iso, N);
-  for (const L of [addDays(iso, -1), iso, addDays(iso, 1)]) { const a = atLocal(L, c.open, c.zone), b = atLocal(L, c.close, c.zone); if (b > z && a < e && wd(L) > 0 && wd(L) < 6 && a >= z) return { a: (a - z) / 300000, b: (b - z) / 300000, day: L }; }
+  for (const L of [addDays(iso, -1), iso, addDays(iso, 1)]) { const a = atLocal(L, c.open, c.zone), b = atLocal(L, c.close, c.zone); if (b > z && a < e && wd(L) > 0 && wd(L) < 6 && a >= z) {
+    const at = (m) => (atLocal(L, m, c.zone) - z) / 300000, early = (c.half || {})[L], r = { a: at(c.open), b: at(early || c.close), day: L, early: early || 0, shut: (c.shut || []).includes(L), known: (c.years || []).includes(+L.slice(0, 4)) };
+    if (c.lunch && c.lunch[0] < (early || c.close)) r.lunch = [at(c.lunch[0]), at(c.lunch[1])];
+    return r;
+  } }
   return null;
 }
+/** 'open' | 'lunch' | 'holiday' | 'closed': what a market does in slot s of the day its hours h were worked out for (null = weekend there) */
+export const state = (h, s) => (!h || s < h.a || s >= h.b ? 'closed' : h.shut ? 'holiday' : h.lunch && s >= h.lunch[0] && s < h.lunch[1] ? 'lunch' : 'open');
 const clock = (m) => { const t = ((Math.round(m) % 1440) + 1440) % 1440, h = Math.floor(t / 60); return ((h + 11) % 12 + 1) + ':' + String(t % 60).padStart(2, '0') + (t < 720 ? ' AM' : ' PM'); };
 const short = (m) => clock(m).replace(':00', '');
 const sClock = (s) => clock(s * 5 + 1080);
@@ -60,30 +66,33 @@ function plan(D) {
   const now = nowSlot(Date.now()), day = now.day, dst = offset(slotMs(day, 186), ET) === -240;
   const C = D.cities.map((c) => ({ ...c, h: hours(c, day) })), eu = C.find((c) => c.id === 'lon').h.a;
   const partOf = (s) => (s < eu ? 0 : s < 186 ? 1 : s < 264 ? 2 : 3);
-  return { now, day, C, partOf, pace: D.pace[dst ? 'summer' : 'winter'], dst, open: (s) => C.filter((c) => c.h && s >= c.h.a && s < c.h.b) };
+  return { now, day, C, partOf, pace: D.pace[dst ? 'summer' : 'winter'], dst, open: (s) => C.filter((c) => state(c.h, s) === 'open'), is: (w, s) => C.filter((c) => state(c.h, s) === w) };
 }
 
 function sheet(D, P) {
   const pts = (s) => P.pace[s] * D.unit_pts, f0 = (x) => H.int(x);
-  const wkd = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' }).format(new Date(dayMs(P.day)));
+  const wd = (k) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' }).format(new Date(dayMs(P.day) + k * 864e5)), wkd = wd(0), eve = wd(-1);      // the day starts at 6 PM the evening before
   let sc = null;
   const g = document.getElementById('gantt'), rows = P.C.filter((c) => c.h).sort((a, b) => a.h.a - b.h.a).map((c) => {
     const d = document.createElement('div'); d.innerHTML = '<span></span><span class="dw-tr"><i></i><u></u></span><span></span>'; d.children[0].textContent = c.name;
     const i = d.querySelector('i'), a = Math.max(0, c.h.a), b = Math.min(N, c.h.b); i.style.left = a / N * 100 + '%'; i.style.width = (b - a) / N * 100 + '%'; i.style.setProperty('--c', 'var(' + CV[P.partOf(a)] + ')');
-    d.children[2].textContent = short(c.h.a * 5 + 1080) + ' to ' + short(c.h.b * 5 + 1080); g.appendChild(d); return { c, d };
+    d.children[2].textContent = c.h.shut ? 'holiday' : short(c.h.a * 5 + 1080) + ' to ' + short(c.h.b * 5 + 1080); if (c.h.shut) i.style.width = 0;
+    if (c.h.lunch && !c.h.shut) { const e = document.createElement('em'); e.style.left = c.h.lunch[0] / N * 100 + '%'; e.style.width = (c.h.lunch[1] - c.h.lunch[0]) / N * 100 + '%'; i.after(e); }
+    g.appendChild(d); return { c, d };
   });
-  put('ganttDay', wkd + ', ' + H.md(P.day) + '. The line is the time you picked. New York and Europe change their clocks in different weeks: these hours are right for this day.');
+  put('ganttDay', wkd + ', ' + H.md(P.day) + '. The line is the time you picked. New York and Europe change their clocks in different weeks: these hours are right for this day.' + (P.C.some((c) => c.h && c.h.lunch && !c.h.shut) ? ' The gap in a bar is the lunch break.' : '') + (P.C.some((c) => c.h && c.h.early && !c.h.shut) ? ' Closing early that day: ' + list(P.C.filter((c) => c.h && c.h.early && !c.h.shut).map((c) => c.name)) + '.' : ''));
   const chips = [['Now', null], ...['tyo', 'lon', 'nyc'].map((i) => { const c = P.C.find((x) => x.id === i); return [c.name, c.h ? c.h.a : 0]; })], box = document.getElementById('jump'), bs = [];
   if (P.now.opens) chips[0][0] = 'This hour';
   for (const [t, s] of chips) { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; const at = () => (s === null ? P.now.s : s); b.addEventListener('click', () => set(at())); box.appendChild(b); bs.push([b, at]); }
   const show = () => {
     const s = S.sel, k = P.pace[s], on = P.open(s).map((c) => c.name), rest = P.now.opens;
     put('big', f0(pts(s)) + ' pts'); put('asof', 'usual 5 minutes at ' + sClock(s));
-    const nx = P.C.filter((c) => c.h && c.h.a > s + 0.5).sort((a, b) => a.h.a - b.h.a)[0];
+    const nx = P.C.filter((c) => c.h && !c.h.shut && c.h.a > s + 0.5).sort((a, b) => a.h.a - b.h.a)[0];
     put('usd', '$' + H.int(pts(s) * 2)); put('rel', k.toFixed(1) + 'x'); put('next', nx ? nx.name : 'None left'); put('nextK', nx ? 'opens next, ' + span((nx.h.a - s) * 300000) + ' later' : 'until 6 PM');
+    const hol = P.is('holiday', s).map((c) => c.name), eat = P.is('lunch', s).map((c) => c.name), why = (hol.length ? ' ' + list(hol) + (hol.length > 1 ? ' have' : ' has') + ' a holiday.' : '') + (eat.length ? ' ' + list(eat) + (eat.length > 1 ? ' are' : ' is') + ' at lunch.' : '');
     const who = on.length ? list(on) + (on.length > 1 ? ' are' : ' is') + ' open.' : 'No big stock market is open.', pace = k >= 1.25 ? 'NQ runs ' + k.toFixed(1) + 'x its usual pace here.' : k <= 0.8 ? 'NQ is slow here: ' + k.toFixed(1) + 'x its usual pace.' : 'NQ runs at about its usual pace.';
-    oneLine(rest ? 'NQ is closed and opens in ' + span(P.now.opens - Date.now()) + '. A normal ' + sClock(s) + ': ' + (on.length ? list(on) + ' open' : 'no big market open') + ', NQ at ' + k.toFixed(1) + 'x its usual pace.' : who + ' ' + pace);
-    for (const r of rows) { r.d.classList.toggle('is-open', s >= r.c.h.a && s < r.c.h.b); r.d.querySelector('u').style.left = (s + 0.5) / N * 100 + '%'; }
+    oneLine(rest ? 'NQ is closed and opens in ' + span(P.now.opens - Date.now()) + '. ' + (s < 72 ? eve : wkd) + ' ' + sClock(s) + ': ' + (on.length ? list(on) + ' open' : 'no big market open') + ', NQ at ' + k.toFixed(1) + 'x its usual pace.' + why : who + why + ' ' + pace);
+    for (const r of rows) { r.d.classList.toggle('is-open', state(r.c.h, s) === 'open'); r.d.querySelector('u').style.left = (s + 0.5) / N * 100 + '%'; }
     for (const [b, x] of bs) b.setAttribute('aria-pressed', String(Math.abs(x() - s) < 1));
     for (const f of S.subs) f(s);
   };
@@ -95,6 +104,8 @@ function sheet(D, P) {
 }
 
 function words(D) {
+  { const y = +D.P.day.slice(0, 4), no = D.cities.filter((c) => !(c.years || []).includes(y)).map((c) => c.name);
+    put('calLine', 'Holidays, early closes and lunch breaks are from each exchange\'s own calendar, read ' + H.md(D.cal_read) + ', ' + D.cal_read.slice(0, 4) + '.' + (no.length ? ' Not known for ' + y + ': ' + list(no) + '. Their holidays are missing here.' : ' Known until the end of ' + Math.min(...D.cities.map((c) => Math.max(...c.years))) + ' for all ' + D.cities.length + ' markets.') + ' NQ\'s own short days around U.S. holidays are not shown.'); }
   const bar = (id, k, w, v, o = {}) => { const d = document.createElement('div'); d.innerHTML = '<span></span><span class="dw-tr"><i></i></span><span></span>'; d.children[0].textContent = k; const i = d.querySelector('i'); i.style.width = w + '%'; if (o.c) i.style.setProperty('--c', 'var(' + o.c + ')'); if (o.u != null) { const u = document.createElement('u'); u.style.left = o.u + '%'; d.children[1].appendChild(u); } d.children[2].textContent = v; document.getElementById(id).appendChild(d); };
   put('span', H.int(D.n) + ' days to ' + H.md(D.to) + ', ' + D.to.slice(0, 4));
   const w = D.watch;
@@ -212,15 +223,16 @@ const HUB = {
     /* where the globe looks: toward the open markets, pulled a little to the sun */
     const look = (s) => { const v = new THREE.Vector3(), so = lonAt[s] * RAD; v.set(Math.sin(so) * 0.75, 0, Math.cos(so) * 0.75); const on = P.open(s); for (const c of on) { const q = vec(c.lon, 0); v.addScaledVector(q, 1 / on.length); } v.addScaledVector(vec(-60, 0), 0.15); return Math.atan2(v.x, v.z); };
     const st = { s: S.sel, y: look(S.sel), to: look(S.sel), pace: P.pace[S.sel] };
-    S.subs.push((s) => { st.to = look(s); for (const c of cities) c.want = c.c.h && s >= c.c.h.a && s < c.c.h.b ? 1 : 0; sTag.el.querySelector('b').textContent = sClock(s); sTag.el.querySelector('i').textContent = H.int(P.pace[s] * D.unit_pts) + ' pts'; sTag.w = null; if (ctx.still) ctx.redraw(); });
+    S.subs.push((s) => { st.to = look(s); for (const c of cities) c.want = state(c.c.h, s) === 'open' ? 1 : 0; sTag.el.querySelector('b').textContent = sClock(s); sTag.el.querySelector('i').textContent = H.int(P.pace[s] * D.unit_pts) + ' pts'; sTag.w = null; if (ctx.still) ctx.redraw(); });
     for (const f of S.subs) f(S.sel);
     for (const c of cities) c.on = c.want;
     const q0 = new THREE.Quaternion(), yUp = new THREE.Vector3(0, 1, 0), a0 = new THREE.Vector3(), b0 = new THREE.Vector3(), cd = new THREE.Vector3(), nw = new THREE.Vector3();
 
     const B = {
-      scene, camera: cam, target: new THREE.Vector3(0, 0, 0), tags,
-      picks: () => cities.filter((c) => !c.t.back).map((c) => ({ p: c.t.p, title: c.c.name, kick: c.want ? 'Open at this time' : 'Closed at this time', color: '#' + col[P.partOf(c.c.h ? c.c.h.a : 0)].getHexString(),
-        rows: [['Own hours', short(c.c.open) + ' to ' + short(c.c.close)], ['In New York', c.c.h ? short(c.c.h.a * 5 + 1080) + ' to ' + short(c.c.h.b * 5 + 1080) : 'closed that day'], ['NQ at its open', c.c.jump ? c.c.jump.toFixed(2) + 'x the 15 minutes before' : 'NQ itself starts then']], note: c.c.off ? 'Same New York time on days it did not open: ' + c.c.off.toFixed(2) + 'x.' : '' })),
+      scene, camera: cam, target: new THREE.Vector3(0, innerWidth < 900 ? -3 : 0, 0), tags,      // a phone: a little higher, so the ring clears the round button
+     
+      picks: () => cities.filter((c) => !c.t.back).map((c) => ({ p: c.t.p, title: c.c.name, kick: { open: 'Open at this time', lunch: 'Lunch break at this time', holiday: 'Closed: a holiday', closed: 'Closed at this time' }[state(c.c.h, S.sel)], color: '#' + col[P.partOf(c.c.h ? c.c.h.a : 0)].getHexString(),
+        rows: [['Own hours', short(c.c.open) + ' to ' + short(c.c.close) + (c.c.lunch ? ', lunch ' + short(c.c.lunch[0]) + ' to ' + short(c.c.lunch[1]) : '')], ['In New York', c.c.h && !c.c.h.shut ? short(c.c.h.a * 5 + 1080) + ' to ' + short(c.c.h.b * 5 + 1080) : 'closed that day'], ['NQ at its open', c.c.jump ? c.c.jump.toFixed(2) + 'x the 15 minutes before' : 'NQ itself starts then']], note: c.c.off ? 'Same New York time on days it did not open: ' + c.c.off.toFixed(2) + 'x.' : '' })),
       update(t, dt) {
         st.s = dt ? ease1(st.s, S.sel, dt, 9) : S.sel; if (Math.abs(st.s - S.sel) < 0.02) st.s = S.sel;
         let d = st.to - st.y; d = Math.atan2(Math.sin(d), Math.cos(d)); st.y += dt ? d * (1 - Math.exp(-dt * 3)) : d;

@@ -55,6 +55,46 @@ def test_the_page_uses_the_same_clock():
     assert abs(a["lat"] - 23.4) < 0.2 and abs(a["lon"]) < 1.5 and abs(b["lat"] + 23.4) < 0.2 and abs(abs(b["lon"]) - 180) < 2
 
 
+def page_states(asks):
+    """what the page's own JS says a market does: asks = [market id, session day, New York time 'HH:MM'], cities straight from the published file"""
+    js = open(os.path.join(REN, "s_worldclock.js"), encoding="utf-8").read()
+    js = re.sub(r"^import .*$", "", js, flags=re.M).replace("export default HUB;", "").replace("export const", "const").replace("export function", "function")
+    stub = "const THREE={Color:class{},Vector3:class{}},H={},cmeClosed=()=>false,addDays=(s,k)=>new Date(Date.parse(s+'T00:00:00Z')+k*864e5).toISOString().slice(0,10);\n"
+    slot = lambda t: ((int(t[:2]) * 60 + int(t[3:]) + 360) % 1440) // 5
+    end = "\nconst C=%s;console.log(JSON.stringify(%s.map(([i,d,s])=>state(hours(C.find(c=>c.id===i),d),s))));" % (json.dumps(load("worldclock")["cities"]), json.dumps([[i, d, slot(t)] for i, d, t in asks]))
+    with tempfile.TemporaryDirectory() as t:
+        p = os.path.join(t, "x.mjs")
+        open(p, "w", encoding="utf-8").write(stub + js + end)
+        return json.loads(subprocess.run(["node", p], capture_output=True, text=True, check=True).stdout)
+
+
+def test_lunch_breaks():
+    d = "2027-01-12"                                                       # winter: Tokyo is 14 hours ahead of New York, Hong Kong and Shanghai 13
+    want = [("tyo", "21:25", "open"), ("tyo", "21:30", "lunch"), ("tyo", "22:25", "lunch"), ("tyo", "22:30", "open"),
+            ("hkg", "22:55", "open"), ("hkg", "23:00", "lunch"), ("hkg", "23:55", "lunch"), ("hkg", "00:00", "open"),
+            ("sha", "22:25", "open"), ("sha", "22:30", "lunch"), ("sha", "23:55", "lunch"), ("sha", "00:00", "open"), ("lon", "07:00", "open")]
+    assert page_states([(i, d, t) for i, t, _ in want]) == [w for *_, w in want]
+
+
+def test_holidays_and_early_closes():
+    want = [("lon", "2026-12-28", "06:00", "holiday"), ("fra", "2026-12-28", "06:00", "open"), ("syd", "2026-12-28", "20:00", "holiday"), ("nyc", "2026-12-28", "10:00", "open"),
+            ("lon", "2026-12-29", "06:00", "open"), ("tyo", "2027-02-11", "20:00", "holiday"), ("hkg", "2027-02-11", "21:00", "open"), ("sha", "2027-02-11", "21:00", "holiday"),
+            ("nyc", "2027-01-18", "10:00", "holiday"), ("bom", "2027-01-26", "00:00", "holiday"),
+            ("lon", "2026-12-31", "07:25", "open"), ("lon", "2026-12-31", "07:30", "closed"), ("nyc", "2027-11-26", "12:55", "open"), ("nyc", "2027-11-26", "13:00", "closed"),
+            ("hkg", "2026-12-31", "22:55", "open"), ("hkg", "2026-12-31", "00:30", "closed")]
+    assert page_states([w[:3] for w in want]) == [w[3] for w in want]
+    for i, c in W.calendar()["cities"].items():                            # a weekend date or a half day that is also a holiday would be a copying slip
+        assert all(day(x).weekday() < 5 and int(x[:4]) in c["years"] for x in [*c["shut"], *c["half"]]) and not set(c["shut"]) & set(c["half"]), i
+        assert len(set(c["shut"])) == len(c["shut"])
+
+
+def test_the_weeks_when_london_is_four_hours_ahead():
+    want = [("lon", "2027-03-10", "03:00", "open"), ("lon", "2027-03-10", "11:30", "closed"),                                    # five hours apart
+            ("lon", "2027-03-16", "03:55", "closed"), ("lon", "2027-03-16", "04:00", "open"), ("lon", "2027-03-16", "12:25", "open"), ("lon", "2027-03-16", "12:30", "closed"),   # four
+            ("fra", "2027-03-16", "03:55", "closed"), ("fra", "2027-03-16", "04:00", "open"), ("lon", "2027-03-30", "03:00", "open"), ("lon", "2027-03-30", "11:30", "closed")]     # five again
+    assert page_states([w[:3] for w in want]) == [w[3] for w in want]
+
+
 def test_worldclock_file():
     d = load("worldclock")
     assert d["n"] >= 1000 and [len(d["pace"][k]) for k in ("winter", "summer")] == [276, 276] and sum(d["pace_n"].values()) == d["n"]

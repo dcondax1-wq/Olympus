@@ -30,6 +30,7 @@ body.fk .hub-card :is(.dw-sec, .dw-chips, .dw-gap) { font-family: "Inter", syste
 .dw-tr { position: relative; height: 12px; border-radius: 4px; background: var(--dw-track); }
 .dw-tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c, var(--dw-acc)); }
 .dw-gantt .dw-tr i { opacity: .5; } .dw-gantt .is-open .dw-tr i { opacity: 1; }
+.dw-tr em { position: absolute; top: 0; bottom: 0; min-width: 2px; background: #1B1E23; } :where(:root[data-theme="light"]) .dw-tr em { background: #E6E8EB; }
 .dw-tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
 .dw-test > div { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 8px; align-items: baseline; }
 .dw-test b { font-weight: 600; } .dw-test .dw-h { color: var(--hub-dim); }

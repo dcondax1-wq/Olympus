@@ -6,6 +6,7 @@
   cities   eight stock markets: opening hours on their own clock (IANA time zones, never fixed offsets), how much faster NQ runs in the first
            15 minutes after the open than in the 15 before, and the fair comparison: the SAME New York clock minutes on the days when that
            market did not open then (another clock-change season). That is the only clean test of "is it them, or just the hour?".
+  years, shut, half, lunch: the exchange's own holidays, early closes and lunch break (tools/hubs/market_days.json, sources in it).
   watch    the day cut in four without overlap (Asia until London opens, Europe until 9:30, New York until 4 PM, the last hour): share of the
            travel (sum of 5-minute ranges), share of the hours, and how often each one made the biggest one-way move of the day.
   relay    does the way NQ went in one part carry on in the next? With n, a 95% range and the plain base rate.
@@ -74,6 +75,19 @@ def offset(d, zone: str) -> int:
 def open_slot(d, zone: str, local_min: int) -> int:
     """the 5-minute slot of the session (0 = 6 PM ET) in which a market opening at local_min opens on session day d"""
     return ((local_min - offset(d, zone) + offset(d, ET) + 360) % 1440) // 5
+
+
+def calendar(path: str | None = None) -> dict:
+    """lunch breaks, holidays and early closes by market id, in minutes of the local day (tools/hubs/market_days.json: each exchange's own calendar)"""
+    with open(path or os.path.join(ROOT, "tools", "hubs", "market_days.json"), encoding="utf-8") as f:
+        raw = json.load(f)
+    mins = lambda t: int(t[:2]) * 60 + int(t[3:])
+    out = {}
+    for k, c in raw["cities"].items():
+        out[k] = {"years": c["years"], "shut": c["shut"], "half": {d: mins(t) for d, t in c.get("half", {}).items()}}
+        if "lunch" in c:
+            out[k]["lunch"] = [mins(t) for t in c["lunch"]]
+    return {"read": raw["read"], "cities": out}
 
 
 def ci(v: np.ndarray, fn=np.median, reps: int = 2000, seed: int = 26) -> list:
@@ -152,14 +166,15 @@ def build(path: str | None = None) -> dict:
     price = float(g["close"][-1][np.isfinite(g["close"][-1])][-1])
     pts = float(np.median(lvl[-LATE:]) * price / 100)
     rows, relay, n = watch(days, g, rng)
+    cal = calendar()
     pace = {k: [round(float(x), 2) for x in np.nanmedian(rel[q], axis=0)] for k, q in (("winter", ~dst), ("summer", dst))}
     return {
         "id": "worldclock", "asof_et": str(days[-1].date()), "from": str(days[0].date()), "to": str(days[-1].date()), "n": int(len(days)),
         "source": "NQ futures, 5-minute bars (own files); market hours as each exchange publishes them, in its own time zone",
         "unit_pts": round(pts, 2), "late_n": LATE, "pace": pace, "pace_n": {"winter": int((~dst).sum()), "summer": int(dst.sum())},
-        "cities": cities(days, rel), "watch": rows, "watch_n": n, "relay": relay,
+        "cities": [{**c, **cal["cities"].get(c["id"], {"years": [], "shut": [], "half": {}})} for c in cities(days, rel)], "cal_read": cal["read"], "watch": rows, "watch_n": n, "relay": relay,
         "headline": "New York's six and a half hours hold %.0f%% of everything NQ travels in a day." % rows[2]["travel"],
-        "notes": ["Sessions with under 95% of their bars (holidays, half days, gaps) are left out.", "Foreign market holidays are not removed."],
+        "notes": ["Sessions with under 95% of their bars (holidays, half days, gaps) are left out.", "The five years of history keep the days when a foreign market had a holiday."],
     }
 
 
