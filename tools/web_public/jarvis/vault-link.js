@@ -80,7 +80,7 @@ export function vaultMatch(t0) {
 }
 // words of a question that name nothing in a note
 const FILL = /\b(?:whats|what's|wheres|where's|whos|who's|hows|how's|whens|tell|know|show|find|give|much|many|long|old|name|called|things?|stuff|please|jarvis|remember|again|need|want|should|would|could|going|gonna|say|said|me|get|got|here|there|really|exactly|actually)\b/gi;
-export const HOW = 'On your computer, press Connect Obsidian on the JARVIS supercomputer page. On your iPhone, open Settings and connect it there.';
+export const HOW = 'On your computer, open JARVIS and press Connect my Obsidian on the right. On your iPhone, open the supercomputer from the JARVIS tab, tap Notes and connect it there.';
 
 /* ------------------------------------------------------------------------------------------------ the link */
 export function createVaultLink(o0) {
@@ -233,7 +233,7 @@ export function createVaultLink(o0) {
   /* ---------------------------------------------------------------------------------------------- what JARVIS says */
   const reply = (intent, text, x) => ({ intent, text, private: true, from: 'Your Obsidian', links: [], ...(x || {}) });
   const openApp = (p) => (kind === 'folder' && name ? { apps: [{ href: link('open', { file: p }), label: 'Open in Obsidian' }] } : {});
-  const howTo = () => (needsClick ? `Your browser wants one click to open your Obsidian folder "${name}" again: press Connect Obsidian on the JARVIS supercomputer page.` : `Obsidian is not connected here yet. ${HOW}`);
+  const howTo = () => (needsClick ? `Your browser wants one click to open your Obsidian folder "${name}" again: open JARVIS and press Open my Obsidian again.` : `Obsidian is not connected here yet. ${HOW}`);
   const off = () => reply('v_off', howTo(), { from: '' });
   const show = (h, l, more) => { lastPath = h.path; return reply('v_notes', `${h.cover < 0.85 ? 'The closest note' : 'Your note'} "${h.title}":\n${h.lines.join('\n') || 'There are no words in it yet.'}${more.length ? `\nAlso in: ${more.map((x) => x.title).join(', ')}.` : ''}`, { from: `Your Obsidian: ${h.title}`, say: `From your note ${h.title}. ${h.lines.join(' ')}`, weak: h.cover < 0.85, ...openApp(h.path) }); };
   async function ask(q) {

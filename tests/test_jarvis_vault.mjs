@@ -43,7 +43,7 @@ const text = (t, p) => p.split('/').reduce((a, k) => a && a[k], t).text;
 /* ---- 1. not connected: true words, a link his app opens */
 { const L = link(); await L.ready; const s = L.status(); check('off: status', !s.on && s.kind === 'none' && s.canFolder === false && s.notes === 0, s); check('off: nothing found, no crash', (await L.search('gym')).length === 0 && (await L.read('x')) === null && (await L.recent(3)).length === 0 && (await L.graph(9)).nodes.length === 0);
   const r = await L.save({ title: 'A plan', text: 'Buy milk & eggs\nthen rest' }), u = new URL(r.uri); check('off: save = not saved, and a link that appends', r.ok === false && u.protocol === 'obsidian:' && /^obsidian:\/\/new\?/.test(r.uri) && u.searchParams.get('append') === 'true' && u.searchParams.get('file') === `JARVIS/${DAY}` && u.searchParams.get('content').includes('Buy milk & eggs\nthen rest') && !/[ +]/.test(r.uri), r);
-  const a = await L.answer('what do my notes say about the van', {}); check('off: how to connect, nothing made up', /not connected/i.test(a.text) && /Connect Obsidian/.test(a.text) && /iPhone/.test(a.text) && a.private, a); check('off: is it connected = no', /^No\b/.test((await L.answer('is obsidian connected')).text));
+  const a = await L.answer('what do my notes say about the van', {}); check('off: how to connect, nothing made up', /not connected/i.test(a.text) && /Connect my Obsidian/.test(a.text) && /iPhone/.test(a.text) && a.private, a); check('off: is it connected = no', /^No\b/.test((await L.answer('is obsidian connected')).text));
   const c = await L.connectFolder(); check('off: a browser without folders says so', !c.on && /Chrome or Edge/.test(c.error), c); }
 
 /* ---- 2. the folder */

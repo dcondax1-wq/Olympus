@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "ZEUS this week",
- "built": "2026-12-25 20:24 ET",
+ "built": "2026-12-25 20:53 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 25 12:13 ET",
+ "pc": "PC last reported Dec 25 20:45 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 11:42 ET",
+   "src": "PC board, Dec 25 20:45 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -42,7 +42,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "PASSED",
    "end": 26946.0,
-   "src": "PC board, Dec 25 11:42 ET",
+   "src": "PC board, Dec 25 20:45 ET",
    "room": null,
    "to_pass": 0.0,
    "trades": 0,
@@ -67,7 +67,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 11:42 ET",
+   "src": "PC board, Dec 25 20:45 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -91,7 +91,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 11:42 ET",
+   "src": "PC board, Dec 25 20:45 ET",
    "room": null,
    "to_pass": null,
    "trades": 0,
@@ -115,7 +115,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": null,
-   "src": "PC board, Dec 25 11:42 ET",
+   "src": "PC board, Dec 25 20:45 ET",
    "room": 457.0,
    "to_pass": null,
    "trades": 2,
@@ -191,12 +191,12 @@
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "JARVIS search index rebuilt for the new brain",
-   "STATE + proof: JARVIS' new brain",
-   "JARVIS: money answers ready first, follow-ups too",
-   "JARVIS proof: what changed after exam 5",
-   "JARVIS: exact answers for what-if sums, payout levels, rankings and accounts that do not exist",
-   "JARVIS: a month's money is its total, never its best day; three stale bank answers corrected"
+   "Version tags for the supercomputer landing",
+   "Supercomputer: no small JARVIS button on his own page; Brief me stays first",
+   "JARVIS reads and writes his Obsidian: the vault folder on the computer, the private GitHub copy on...",
+   "Supercomputer: phone can connect to the vault, solid sheets; STATE",
+   "Site data as published 20:25 ET",
+   "JARVIS supercomputer: a full-screen machine hall you talk to (renaissance/super.html), answers..."
   ]
  },
  "next": {
@@ -404,12 +404,10 @@
    "src": "Decide card"
   }
  ],
- "missing": [
-  "PC live numbers: last report Dec 25 12:13 ET (8 h ago)"
- ],
+ "missing": [],
  "sources": {
   "trades": "PC status post",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 25 12:13 ET"
+  "board_pc": "Dec 25 20:45 ET"
  }
 }

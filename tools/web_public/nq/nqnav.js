@@ -115,7 +115,7 @@
   }
   function chrome() {   // the new chrome (../renaissance/chrome.js): the top row, the NQ pages' row, the tab bar
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;
-    var s = d.createElement('script'); s.src = base + '../renaissance/chrome.js?v=8'; s.async = true; (d.head || d.documentElement).appendChild(s);
+    var s = d.createElement('script'); s.src = base + '../renaissance/chrome.js?v=9'; s.async = true; (d.head || d.documentElement).appendChild(s);
   }
   function start() {
     css();

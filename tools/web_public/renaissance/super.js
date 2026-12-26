@@ -13,7 +13,7 @@ function set(s) { state = s; B.dataset.state = s; $('st').textContent = WORD[s] 
 const hint = (t) => { $('hint').textContent = t || ''; };
 
 /* ------------------------------------------------------------------ the brain */
-let bp = null; const brain = () => { if (!bp) bp = import('../jarvis/chain.js?v=19').catch(() => { bp = null; return null; }); return bp; };
+let bp = null; const brain = () => { if (!bp) bp = import('../jarvis/chain.js?v=20').catch(() => { bp = null; return null; }); return bp; };
 const J = () => window.JARVIS_SMART || null;
 
 /* ------------------------------------------------------------------ the printer: the words come out like a machine's, the whole answer is in the page at once for a screen reader */
@@ -85,11 +85,12 @@ addEventListener('jarvis:talk', (e) => { const d = e.detail || {}, s = PH[d.phas
 
 /* ------------------------------------------------------------------ his accounts, live */
 let five = [];   // every account as the answer engine reads them from the PC's last report: the live block can miss the ones the PC did not send today
-function read5() {
-  const E = window.JARVIS_ANSWERS; if (!E || five.length) return; const n = (x) => Number(String(x).replace(/[^\d.-]/g, ''));
-  E.ask('How are my accounts?').then((r) => { five = [...String((r && r.text) || '').matchAll(/([A-Z][\w #]+?) ([+-]?\$[\d,]+)(?: \([^)]*\))?, (\$[\d,]+) (to (?:pass|its first payout)), (\$[\d,]+) room/g)].map((m) => ({ name: m[1].trim(), balance: n(m[2]), toGo: n(m[3]), goalWord: m[4].replace('its ', ''), room: n(m[5]), goal: /payout/.test(m[4]) ? n(m[2]) + n(m[3]) : /50K/.test(m[1]) ? 3000 : 1500 })); sys(); }).catch(() => { /* the live block stays */ });
+async function read5() {
+  if (five.length) return; const n = (x) => Number(String(x).replace(/[^\d.-]/g, '')); await brain(); try { if (J()) await J().ready; } catch (_) { /* the live block stays */ } const N = J() && J().now; if (!N || five.length) return;
+  const r = await Promise.resolve(N.ask('How are my accounts?')).catch(() => null);
+  five = [...String((r && r.text) || '').matchAll(/([A-Z][\w #]+?):? ([+-]?\$[\d,]+)(?: \([^)]*\))?, (\$[\d,]+) (to (?:pass|(?:its|the) first payout)), (\$[\d,]+) room/g)].map((m) => ({ name: m[1].trim(), balance: n(m[2]), toGo: n(m[3]), goalWord: m[4].replace(/its |the /, ''), room: n(m[5]), goal: /payout/.test(m[4]) ? n(m[2]) + n(m[3]) : /50K/.test(m[1]) ? 3000 : 1500 })); sys();
 }
-addEventListener('jarvis:answers', read5); setTimeout(read5, 2500);
+read5(); setTimeout(read5, 6000);
 addEventListener('ren:data', (e) => { M = e.detail; sys(); });
 function sys() {
   const R = window.REN; if (!M || !R) return; const L = $('acc'); L.textContent = '';
@@ -147,7 +148,7 @@ function vstate() {
   $('gh').hidden = s.on || s.canFolder; b.hidden = !(s.needsClick || s.on || s.canFolder); b.textContent = s.on ? 'Disconnect my Obsidian' : s.needsClick ? 'Open my Obsidian again' : 'Connect my Obsidian';
   $('obsM').textContent = s.error ? s.error : s.on ? `Connected to ${s.name || 'your vault'}. Your notes stay on this device.` : s.canFolder ? 'Pick your vault folder once. Your notes stay on this computer.' : 'Save sends an answer to the Obsidian app on this phone.'; count();
 }
-import('../jarvis/vault-link.js?v=1').then(async (V) => { await brain(); try { if (J()) await J().ready; } catch (_) { /* the page's own link then */ } vault = (J() && J().vault) || V.createVaultLink({}); if (vault.onChange) vault.onChange(vstate); await vault.ready; vstate(); }).catch(() => { $('obsM').textContent = ''; });
+import('../jarvis/vault-link.js?v=2').then(async (V) => { await brain(); try { if (J()) await J().ready; } catch (_) { /* the page's own link then */ } vault = (J() && J().vault) || V.createVaultLink({}); if (vault.onChange) vault.onChange(vstate); await vault.ready; vstate(); }).catch(() => { $('obsM').textContent = ''; });
 $('link').addEventListener('click', async () => { if (!vault) return; const s = vault.status(); $('obsM').textContent = s.on ? '' : 'Reading your notes...'; try { if (s.on) await vault.disconnect(); else if (s.needsClick) await vault.resume(); else await vault.connectFolder(); } catch (e) { $('obsM').textContent = e && e.name === 'AbortError' ? 'No folder picked.' : 'That folder did not open. Try again.'; return; } vstate(); });
 $('gh').addEventListener('submit', async (e) => { e.preventDefault(); const k = $('ghK').value.trim(); $('ghK').value = ''; if (!vault || !k) { $('obsM').textContent = 'Paste the key first.'; return; } $('obsM').textContent = 'Reading your notes...'; try { await vault.connectGitHub({ repo: $('ghR').value.trim(), token: k }); } catch (_) { /* its status says why */ } vstate(); });
 $('save').addEventListener('click', async () => { if (!last || !vault) return; const r = await vault.save({ title: last.q, text: last.text }); if (r && r.ok) { $('obsM').textContent = `Saved to ${r.path}.`; HALL.kick(); return; } if (r && r.uri) { $('obsM').textContent = 'Opening Obsidian to save it.'; location.href = r.uri; return; } $('obsM').textContent = (r && r.error) || 'It did not save.'; });
