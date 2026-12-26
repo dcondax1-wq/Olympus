@@ -51,14 +51,15 @@ export function createBook(C) {
   const calc = (op, ...a) => { if (op !== 'days' && a.some((x) => num(x) == null) || (/^(min|max|mean)$/.test(op) && !a.length)) return null; const v = OPS[op](a); LOG.push({ op, a, v }); return num(v); };
   const sum = (...a) => calc('sum', ...a), sub = (a, b) => calc('sub', a, b), mul = (...a) => calc('mul', ...a), div = (a, b) => (b ? calc('div', a, b) : null), cnt = (l) => calc('count', Array.isArray(l) ? l.length : l), days = (a, b) => calc('days', a, b), pc = (a, b) => { const x = div(a, b); return x == null ? null : mul(x, 100); };
 
-  async function build(now) {
+  // the areas his money questions need (accounts, payouts, odds, results) are read first and handed over at once (first); the rest side by side, in the same order as before
+  async function build(now, onFirst) {
     LOG.length = 0;
-    const out = [], ids = new Set(), files = {}, T = num(now) || Date.now(), today = et(T).ymd, yr = today.slice(0, 4);
+    const files = {}, T = num(now) || Date.now(), today = et(T).ymd, yr = today.slice(0, 4);
     const day = (d) => (YMD.test(String(d)) ? `${DOW[noon(d).getUTCDay()]} ${MON[+d.slice(5, 7) - 1]} ${+d.slice(8, 10)}${Math.abs(gap(today, d)) > 300 ? `, ${d.slice(0, 4)}` : ''}` : ''), mon = (m) => `${MONTH[+m.slice(5, 7) - 1]} ${m.slice(0, 4)}`;
     const stamp = (v) => { const s = String(v || ''); return YMD.test(s) ? day(s.slice(0, 10)) : num(v) ? day(et(v > 1e11 ? v : v * 1000).ymd) : ''; };
     /** one area = one group of loops with its own list of files read; an error in one never takes the others down */
     async function area(name, page, f) {
-      const used = files[name] = new Set();
+      const used = files[name] = new Set(), out = [], ids = new Set();
       const get = async (p) => { used.add(p); try { return await read0(p); } catch (_) { return null; } };
       const add = (id, topic, say, x) => {
         const o = obj(x), t = Array.isArray(topic) ? topic : [topic], pieces = arr(say).length ? say : [say];
@@ -70,10 +71,13 @@ export function createBook(C) {
         out.push(l);
       };
       try { await f({ get, add }); } catch (e) { errors.push(`${name}: ${e && e.message}`); }
+      return out;
     }
+    const join = (ls) => { const ids = new Set(), out = []; for (const l of ls) for (const x of l) if (!ids.has(x.id)) { ids.add(x.id); out.push(x); } return out; };
     let W = null; try { W = typeof c0.world === 'function' ? await c0.world() : null; } catch (_) { W = null; }
     const X = { T, today, yr, day, mon, stamp, W, rows: arr(obj(W).rows) };
-    for (const [name, page, f] of SECTIONS) await area(name, page, (k) => f({ ...k, ...X }));
+    const run = ([name, page, f]) => area(name, page, (k) => f({ ...k, ...X })), one = await Promise.all(SECTIONS.slice(0, FIRST).map(run)); if (onFirst) onFirst(join(one));
+    const out = join(one.concat(await Promise.all(SECTIONS.slice(FIRST).map(run))));
     last = { files: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, [...v]])), log: LOG.slice(), errors: errors.splice(0) };
     return out;
   }
@@ -92,7 +96,7 @@ export function createBook(C) {
   /** business/goals.json's January line of one account, in numbers */
   const janOdds = (W, k) => (typeof c0.oddsOf === 'function' ? c0.oddsOf(obj(W).goals, k) : null);
 
-  const SECTIONS = [
+  const FIRST = 4, SECTIONS = [
     ['accounts', 'mffu', async (x) => {
       const { add, get, rows, W, today, day } = x, acc = obj(await get('business/accounts.json')); await get('board/board.json'); await get('business/goals.json'); await get('nq/week_review.json');
       const clocks = {}; for (const c of arr(obj(W).clock)) for (const nm of arr(c.names)) { const k = Object.keys(ACCT).find((y) => ACCT[y] === nm || y === 'atlas' && /^atlas/i.test(nm)); if (k) clocks[k] = c.date; }
@@ -581,6 +585,8 @@ export function createBook(C) {
   let memo = null;
   return { AREAS: SECTIONS.map((s) => s[0]), log: () => last,
     /** all lines for this moment; kept for a minute, like the files */
-    lines(now) { const t = num(now) || Date.now(); if (memo && Math.abs(t - memo.t) < 60e3) return memo.p; const p = build(t); memo = { t, p }; p.then((l) => { if (!l.length) memo = null; }, () => { memo = null; }); return p; } };
+    lines(now) { const t = num(now) || Date.now(); if (memo && Math.abs(t - memo.t) < 60e3) return memo.p; let ok = null; const f = new Promise((g) => { ok = g; }), p = build(t, ok); memo = { t, p, f }; p.then((l) => { ok(l); if (!l.length) memo = null; }, () => { ok([]); memo = null; }); return p; },
+    /** the first areas only, as soon as their files are in: what one exact answer needs */
+    first(now) { const p = this.lines(now); return memo ? memo.f : p; } };
 }
 export default createBook;

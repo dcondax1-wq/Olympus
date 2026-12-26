@@ -972,3 +972,6 @@ What it is: `jarvis/meaning.js` finds the line of the book nearest in meaning. A
   "if it loses / makes X", "at 1,200 can I cash out", what stays after a payout, payout sums, days or profit between payouts, which account is most likely to pass or be lost, every 7-day clock at once,
   the worst day of a month, all accounts since the start, and accounts that do not exist. Run over all 1,262 questions of banks 1 to 5: 25 hits, each read by hand, none on a question it does not belong to
   (the month rule first misfired on 4 and was tightened). A new sealed exam on money, rules and deadlines is the fair test of it.
+- Lead, 12-25 20:35 ET: found on the real page, not in node: the book reads 136 files one after another, so a question typed right after opening got the old rules' answer. Now accounts, payouts, odds and results are
+  read first and handed over at once (`book.first`), the rest side by side. A follow-up also took a shortcut past the new answers ("how did we do this month" after a question about ATLAS gave the January plan): closed.
+  Phone-size page on a simulated 15 Mbit / 70 ms line, question typed at once: right answer after about 3 to 6 s.

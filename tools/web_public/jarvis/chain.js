@@ -493,7 +493,7 @@ export function createJarvis(opts) {
     const q = t && !pics ? QUICK.find((x) => x.test(t)) : null; if (q) return norm({ text: q.text, intent: q.id }, 'rules');
     if (open && PROMISED.test(t)) { await within(ready, 6000); const o1 = await within(exact(`odds on ${/50k|zlarior|\blit\b/i.test(t) ? 'the 50k' : /rapid/i.test(t) ? 'the rapid' : 'atlas'}`), 5000); return norm({ text: `No, that is not a promise anyone can make.${o1 && o1.text ? '\n' + o1.text : ''}`, intent: 'promise', from: o1 && o1.from }, 'rules'); }
     const sum = open ? sums(t) : null; if (sum) return norm(sum, 'rules');
-    if (t && !pics && !(held && /send it/i.test(t))) { const e = await plainly(t, open); if (e) { held = ''; return e; } }
+    if (t && !pics && !(held && /send it/i.test(t))) { const e = await plainly(t, open); if (e) { held = ''; const s1 = open && state !== 'offline' ? await sureOne(t, e) : null; return s1 || e; } }
     if (open) { await within(ready, 6000); if (state !== 'offline' && agentOn() && EXPLAIN.test(t) && !(Fix && Fix.match(t))) { const a = await askAi(t); if (a) return a; } }
     if (held && !pics && /^\W*(yes,? )?(please )?send it( please| anyway| to the ai)?\W*$/i.test(t)) {        // his own word: that one message goes, once, and is never history
       const x = held; held = ''; await within(ready, 6000); const a = await within(agentAsk(x, { sendIt: true }), 80e3);
@@ -542,11 +542,16 @@ export function createJarvis(opts) {
   };
   const LEANS = /^(and|so|ok|what about|how about)\b|\b(it|its|that|this|they|them|those|there)\b/i;
   const NOANS = (r) => WEAK.test(r.intent) || r.src === 'search' || /^no_answer$/.test(r.intent);
+  /** one right answer (meaning.js exact): sums on an account, payout levels, who is first, a month's money. It replaces whatever the older rules said, a follow-up's answer too; a hands question gets only its dates */
+  async function sureOne(t, r) {
+    if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || (OWN.test(r.intent) && r.intent !== 'n_hands')) return null;
+    const E = await within(meanP, 6000); if (!E || !E.exact) return null; let x = await within(E.exact(t), 6000), q = ''; if (!x && r.asked) { x = await within(E.exact(r.asked), 3000); q = r.asked; }
+    if (!x || (r.intent === 'n_hands' && x.id !== 'clock.list')) return null;
+    return Object.assign(lineOf([{ line: r.intent === 'n_hands' ? { ...x, say: `${x.say}\nAsk Claude for the next click.` } : x }], t, ''), q ? { asked: q } : {});
+  }
   /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
   async function settle(t, r) {
-    if (!r.private && !r.smart && !/^(act|agent|eyes|rules)$/.test(r.src) && (!OWN.test(r.intent) || r.intent === 'n_hands')) {   // one right answer (meaning.js exact): sums on an account, payout levels, who is first; a hands question gets only its dates
-      const E = await within(meanP, 3000), x = E && E.exact ? await within(E.exact(t), 3000) : null; if (x && (r.intent !== 'n_hands' || x.id === 'clock.list')) return { said: lineOf([{ line: r.intent === 'n_hands' ? { ...x, say: `${x.say}\nAsk Claude for the next click.` } : x }], t, '') };
-    }
+    const sure = await sureOne(t, r); if (sure) return { said: sure };
     if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || /^No\. I (do not|cannot|never)\b/.test(r.text) || HUSH.test(t) && !ASKS.test(t)) return null;
     const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question');
     const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
