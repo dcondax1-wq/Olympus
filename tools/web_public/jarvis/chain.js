@@ -29,7 +29,7 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=5';
+import { safe } from './now.js?v=6';
 import { followOn, sums } from './follow.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -37,9 +37,10 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=19', biz: './biz.js?v=b21', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js', connect: './connect.js?v=10', fixit: './fixit.js?v=11', now: './now.js?v=5', agent: './agent.js?v=3',
-  book: './book.js?v=3', meaning: './meaning.js?v=2', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=2' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=19', biz: './biz.js?v=b22', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js', connect: './connect.js?v=10', fixit: './fixit.js?v=11', now: './now.js?v=6', agent: './agent.js?v=4',
+  book: './book.js?v=4', meaning: './meaning.js?v=2', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
+  talk: './talk.js?v=1' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -52,12 +53,16 @@ const OK = {
   now: (m) => typeof m.createNow === 'function' && typeof m.match === 'function',
   agent: (m) => typeof m.createAgent === 'function' && typeof m.loadPacks === 'function',
   book: (m) => typeof m.createBook === 'function', meaning: (m) => typeof m.createMeaning === 'function', phone: (m) => typeof m.phoneModel === 'function',      // the book of facts and the finder by meaning (12-25)
+  talk: (m) => typeof m.createTalk === 'function',                // what he means: the plain questions no rule had (12-26)
   vault: (m) => typeof m.createVaultLink === 'function',          // his own Obsidian: the folder on his computer, the private GitHub copy on his phone (12-25)
   fixit: (m) => typeof m.createFixit === 'function',              // Phase 3: fix-it mode (the bot light's checks, the fix, a request to Claude)
 };
 // the new parts' answers that stay on this phone (Personal, Google): never sent to smart mode, never in the AI's facts
 export const PRIVATE_C = /^c_(gcal|gmail|work|bills|dates|personal)$/;
 const NAMES = Object.keys(PATHS);
+// clearly said to JARVIS while a practice call or a quiz runs: it gets its own answer, the call waits
+const TO_ME = /^\W*(hey |ok )?jarvis\b|^\W*good (night|morning|evening)\W*$|\b(atlas|zlarior|mffu|payouts?|evals?|trading|nq|kalshi|my (accounts?|bots?|planner|list|bills?|day|week|tasks?|goals?)|remind me|is lit)\b/i;
+export const FRONT = ['coach', 'biz', 'memory', 'watch'];         // asked right after act.js, in this order
 // where a dashboards answer came from (12-25: every answer names its source on the card)
 export const FROM = { acct: 'The PC report', bots: 'The PC report', pc: 'The PC report', home: 'The PC report', rules: 'MFFU rules on file', plan: 'Your Planner and the news calendar', nq: 'The news calendar and market hours',
   money: 'Money page', tax: 'Money rules on file', agency: 'Agency files', kalshi: 'The Kalshi card' };
@@ -281,7 +286,7 @@ export function createJarvis(opts) {
   const given = isObj(o.mods) ? o.mods : null;
   const get = (name) => (given && name in given ? Promise.resolve(given[name] && OK[name](given[name]) ? given[name] : null) : load(name));
   let D = null, A = null, AM = null, Biz = null, brain = null, bizDeps = null, state = 'loading', lastSmartError = '';
-  let Now = null, Con = null, Fix = null, more = '', moreT = 0;               // connect.js, fixit.js; more = connect's facts block for the smart brain (no Personal)
+  let Now = null, Con = null, Fix = null, Talk = null, more = '', moreT = 0;               // connect.js, fixit.js; more = connect's facts block for the smart brain (no Personal)
   const pageLink = (id) => { const P = AM && isObj(AM.PAGES) ? AM.PAGES : null, p = P && Array.isArray(P[id]) ? P[id] : null; return p ? { href: SITE + p[0], label: str(p[1], 40) } : null; };
   // the PC's own feed (../pc_feed.js, loaded by the page's ren-live.js) before the first read, so data.js asks it first (2.5 s at most)
   const feedWait = (ms) => new Promise((ok) => {
@@ -321,7 +326,8 @@ export function createJarvis(opts) {
     try { Con = m.connect ? m.connect.createConnect(isObj(o.connectOpts) ? o.connectOpts : {}) : null; } catch (_) { Con = null; }
     try { Fix = m.fixit ? m.fixit.createFixit(isObj(o.fixitOpts) ? o.fixitOpts : {}) : null; } catch (_) { Fix = null; }
     try { Now = m.now ? m.now.createNow(isObj(o.nowOpts) ? o.nowOpts : {}) : null; } catch (_) { Now = null; }
-    J.connect = Con; J.fixit = Fix; J.now = Now; VaultM = m.vault; vaultOf();
+    try { Talk = m.talk && Now ? m.talk.createTalk({ now: Now, storage: o.storage, netLine: () => lineIn('net so far real money', /-?\$[\d,.]+ so far: .*?evals/), spentLine: () => lineIn('how much have i spent on evals', /\$[\d,.]+\d/) }) : null; } catch (_) { Talk = null; }
+    J.connect = Con; J.fixit = Fix; J.now = Now; J.talk = Talk; VaultM = m.vault; vaultOf();
     if (Now && typeof document !== 'undefined') Promise.resolve(Now.chips()).then((c) => { calm = Array.isArray(c) ? c : []; if (calm.length) window.dispatchEvent(new Event('jarvis:chips')); }).catch(() => {});
     let assistant = null, tools = null;
     AG = m.agent; Keep = m.brain && typeof m.brain.planScrub === 'function' && typeof m.brain.looksPrivate === 'function' ? m.brain : null;
@@ -355,10 +361,12 @@ export function createJarvis(opts) {
   // his notes' own words as they are (splitSource would cut a last line that starts with "From")
   const vaultSay = (r) => ({ ...norm(r, 'vault'), text: str(safe(r.text), 2400), private: true });
   async function vaultAsk(t) {
-    if (!/\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) && !(lastR && lastR.src === 'vault')) return null; await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    const named = /\b(obsidian|vault|notes?)\b|\bwhat (did|have) i (write|wrote|written|say|said|note|jot)/i.test(t) || !!(lastR && lastR.src === 'vault'); await within(ready, 6000); const V = vaultOf(); if (!V) return null;
+    // "who is Mike", "what did I promise": what he told JARVIS himself comes first, but only when there is something kept about it (recall.match knows)
+    if (!named) { if (/^\W*(?:what|who) do (?:i|we) owe\W*$/i.test(t)) return null; let mine = false; try { mine = !!(V.recall && V.recall.match(t)); } catch (_) { /* the other parts answer */ } if (!mine) return null; let r = null; try { r = await within(V.recall.answer(t), 3000); } catch (_) { r = null; } if (r && r.pending) { try { const a = packs.find((p) => p.id === 'act'); if (a && a.cancel) a.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing else waited: one yes = one thing */ } } return r && r.text && (r.intent !== 'm_none' || /\bpromise/i.test(t)) ? vaultSay(r) : null; }
     await within(packsP, 4000); const act = packs.find((p) => p.id === 'act'); let other = PRIVATE_C.test(cidOf(t) || ''); try { other = other || !!(act && typeof act.match === 'function' && act.match(t)); } catch (_) { /* the vault's */ }
     const x = { last: lastR ? lastR.text : '', lastQ, other, after: !!lastR && lastR.src === 'vault' && /^v_note/.test(lastR.intent) }, m = V.wants(t, x); if (!m) return null;
-    const r = await within(V.answer(t, x), 20e3); if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
+    const r = await within(V.answer(t, x), 20e3); if (r && r.pending) { try { if (act && act.cancel) act.cancel(); if (agent) agent.drop(); } catch (_) { /* nothing waited */ } } if (!r) return V.wants(t, { ...x, after: false }) ? vaultSay({ text: 'I am still reading your notes. Ask again in a moment.', intent: 'v_none' }) : null;
     if (m.named || !/^v_(off|none|notes)$/.test(r.intent) || (r.intent === 'v_notes' && !r.weak)) return vaultSay(r); if (other && r.intent !== 'v_off') return null;      // his Personal notes on this phone may know it better
     const ws = (str(m.q, 200).toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !/^(about|that|this|have|with|from|what|when|where|note|notes)$/.test(w)).map((w) => w.replace(/s$/, '')), M = ws.length ? await within(meanP, 3000) : null, own = ((M && await within(M.find(m.q, { n: 20 }), 3000)) || []).filter((h) => h.line.private && /^Your note\b/i.test(h.line.say) && ws.every((w) => h.line.say.toLowerCase().includes(w))).slice(0, 2);
     return own.length ? lineOf(own, t, '') : vaultSay(r);
@@ -429,7 +437,7 @@ export function createJarvis(opts) {
       if (tools && Array.isArray(tools.defs)) out.push(AG.worldPack(tools, () => (brain && typeof brain.agentEnv === 'function' ? brain.agentEnv() : { assistant }), { skip: (has('act') ? ['add_task', 'set_reminder', 'list_tasks', 'obsidian_append_note', 'obsidian_create_note'] : []).concat(has('reach') ? ['open_app'] : []) }));
     } catch (_) { /* the dashboards alone */ }
     if (Array.isArray(o.packs)) out = o.packs.concat(out);
-    packs = out; J.act = out.find((p) => p.id === 'act') || null; return out;
+    packs = out; J.act = out.find((p) => p.id === 'act') || null; J.watch = out.find((p) => p.id === 'watch') || null; return out;
   }
   // one AI question. A private one is never sent; a question that failed is not sent twice in the same turn.
   async function agentAsk(text, x) {
@@ -449,7 +457,7 @@ export function createJarvis(opts) {
   async function dress(r, text) {
     const V = extra && extra.visuals; if (!V || !r) return r;
     const call = (n) => (typeof V[n] === 'function' ? within(Promise.resolve().then(() => V[n](text, r)), 800) : null);
-    try { if (!r.visual) { const v = okVisual(await call('visualFor')); if (v) r.visual = v; } if (!r.follow.length) r.follow = follows(await call('followUps')); } catch (_) { /* the words are enough */ }
+    try { if (!r.visual) { const v = okVisual(await call('visualFor')); if (v) r.visual = v; } if ((r.intent === 'no_answer' || (r.intent === 'r_open' && /^\W*(please |can you |jarvis,? )*show me\b/i.test(text))) && r.visual && V.answerOf) { const a = V.answerOf(r.visual); if (a) Object.assign(r, a, { intent: 'shown', private: !!r.visual.private }); } if (!r.follow.length) r.follow = follows(await call('followUps')); } catch (_) { /* the words are enough */ }
     return r;
   }
 
@@ -474,7 +482,7 @@ export function createJarvis(opts) {
     if (visual) more1.visual = visual; if (r && r.pending) more1.pending = true; if (r && r.private) more1.private = true;
     // reach.js: he asked for a page (a button, never a jump); act.js: the draft in his own app, a calendar file, words to copy, one short question
     if (r && isObj(r.openRequest) && okLink(r.openRequest.href)) more1.openRequest = { href: r.openRequest.href, label: str(r.openRequest.label, 60) };
-    if (r && Array.isArray(r.apps)) { const a = r.apps.filter((x) => isObj(x) && (/^(sms|mailto):/i.test(x.href) || (src === 'vault' && /^obsidian:\/\/(new|open)\?/.test(x.href)))).slice(0, 3).map((x) => ({ href: String(x.href), label: str(x.label, 40) })); if (a.length) more1.apps = a; }
+    if (r && Array.isArray(r.apps)) { const a = r.apps.filter((x) => isObj(x) && (/^(sms|mailto|tel):/i.test(x.href) || (src === 'vault' && /^obsidian:\/\/(new|open)\?/.test(x.href)))).slice(0, 3).map((x) => ({ href: String(x.href), label: str(x.label, 40) })); if (a.length) more1.apps = a; }
     if (r && isObj(r.file) && r.file.text) more1.file = r.file; if (r && typeof r.copy === 'string' && r.copy) more1.copy = r.copy; if (r && isObj(r.ask)) more1.ask = r.ask;
     return { ...more1, steps, follow: follows(r && r.follow), text, say: str(safe((r && (r.say || r.speak)) || text), 900), links, intent: str(r && r.intent, 40) || src, src,
       smart: !!(r && r.smart), smartError: r && r.smartError ? str(r.smartError, 160) : '', control: r && typeof r.control === 'string' ? r.control : '',
@@ -505,17 +513,33 @@ export function createJarvis(opts) {
     // what the AI may remember of this talk: what it heard already, and a plain question the number modules answered. Never his other words
     // (a bill he adds, a note, where he works): those are answered on this phone and stay here.
     // An allow list: his notes, bills, shifts, dates, codes, numbers and mail, a "yes" / "no", anything marked private: left out, his side and ours.
-    const heard = r.smart && r.src !== 'act', plain = /^(now|connect|answers|biz|fixit|reach)$/.test(r.src) && ASKS.test(t) && !HUSH.test(t);
+    const heard = r.smart && r.src !== 'act', plain = /^(now|connect|answers|biz|fixit|reach|talk)$/.test(r.src) && ASKS.test(t) && !HUSH.test(t);
     if (t && !r.private && !r.pending && !stays(t) && !cutOf(t).what.length && !(Keep && Keep.looksPrivate(r.text)) && !/^\W*(yes|yep|yeah|yup|sure|ok|okay|no|nope|nah|cancel|do it|go ahead|confirm|save it|send it|never ?mind)\W*$/i.test(t) && r.intent !== 'stopped' && (heard || plain)) { turns.push({ role: 'user', text: t }, { role: 'assistant', text: str(r.text, 400) }); while (turns.length > 8) turns.shift(); }
     return r;
+  }
+  // what he means (talk.js): asked before the rules, after a refusal and a sum. A change waiting for his "yes" goes first, and so does a newer pack that owns the question
+  const REAL = /^(care|whyvix|vixlevel|minepart|backagain|winrate|extreme|best|edge|litstate|atlasstate|better)$/;      // these quote the trade file, one number everywhere
+  const OLD_PACKS = /^(site|reach|act|eyes|visuals|world|tools)$/;
+  const lineIn = async (q, rx) => { const r = await within(order(q, {}), 9000), m = r && rx.exec(r.text); return m ? m[0] : ''; };
+  async function talkTo(t, opt) {
+    await within(ready, 6000); if (!Talk) return null; const m = Talk.match(t, lastR ? lastR.intent : '', lastR ? lastR.text : '', lastQ); if (!m) return null; await within(packsP, 4000);
+    if ((agent && agent.pending) || packs.some((p) => p.holding || (p.id === 'act' && p.pending))) return null;
+    try { if (!REAL.test(m.id || '') && packs.some((p) => !OLD_PACKS.test(p.id) && (m.id !== 'simple' || p.id === 'coach') && typeof p.match === 'function' && p.match(t))) return null; } catch (_) { /* ours */ }
+    const R = reachP(), thinks = R && typeof R.match === 'function' ? R.match(t) : ''; if (!/^(track|first1000|care|whyvix|vixlevel|latepay|sayno|minepart|backagain|litbad|meme)$/.test(m.id || '') && !(m.id === 'down' && /hopeless|worthless|depress|giv(e|ing) up|no point|suicid|\bdie\b/i.test(t)) && !(m.id === 'cash' && /from trading/i.test(t)) && !(m.id === 'litstate' && /\b(is|has|did|does) (the )?(lit|zlarior)\b/i.test(t)) && !(m.id === 'blow' && /\bblow/i.test(t)) && /^t_/.test(thinks || '') && !/^t_why$/.test(thinks)) return null;      // the thinker (reach.js) owns it
+    if (m.to) { const r = await answerOne(m.to, { ...opt, plainly: true }); if (r && r.text && !NOANS(r)) return { ...r, asked: m.to }; const e = Talk.emptyOf(m.to); return e ? norm(e, 'talk') : null; }
+    const r = await within(Talk.hear(t, { ai: agentOn(), last: lastR && { q: lastQ, text: lastR.text, intent: lastR.intent, from: lastR.from, private: lastR.private, links: lastR.links }, ask: async (q) => { const x = await within(order(q, {}), 9000); return x && !NOANS(x) ? x.text : ''; } }), 12e3);
+    return r && r.text ? norm(r, 'talk') : null;
   }
   // the order of the modules, then one more try: with a key on, "closest matches" or "I cannot reach that" goes to the AI, which can look for itself
   async function answerOne(text0, opt) {
     const t = str(text0, 600).replace(/’/g, "'"), pics = Array.isArray(opt.images) && opt.images.length > 0, open = t && !pics && !isPrivate(bare(t));
+    // a practice call or a quiz that is running hears him first ("call me tomorrow at 10" is his line to the shop owner, not a task)
+    if (t && !pics) for (const p of packs) if (p.holding && !(p.id === 'biz' && TO_ME.test(t)) && FRONT.indexOf(p.id) >= 0 && p.match(t)) { const r = await within(p.ask(t, { hold: true }), 9000).catch(() => null); if (r && r.text) return norm(r, p.id === 'biz' ? 'bizpack' : p.id); }
     const q = t && !pics ? QUICK.find((x) => x.test(t)) : null; if (q) return norm({ text: q.text, intent: q.id }, 'rules');
     if (t && !pics && !(held && /send it/i.test(t))) { const v = await vaultAsk(t); if (v) { held = ''; return v; } }                     // his Obsidian by name: "what do my notes say about X", "save that to obsidian"
     if (open && PROMISED.test(t)) { await within(ready, 6000); const o1 = await within(exact(`odds on ${/50k|zlarior|\blit\b/i.test(t) ? 'the 50k' : /rapid/i.test(t) ? 'the rapid' : 'atlas'}`), 5000); return norm({ text: `No, that is not a promise anyone can make.${o1 && o1.text ? '\n' + o1.text : ''}`, intent: 'promise', from: o1 && o1.from }, 'rules'); }
     const sum = open ? sums(t) : null; if (sum) return norm(sum, 'rules');
+    if (t && !pics && !opt.plainly && !(held && /send it/i.test(t))) { const k = await talkTo(t, opt); if (k) { held = ''; return k; } }
     if (t && !pics && !(held && /send it/i.test(t))) { const e = await plainly(t, open); if (e) { held = ''; const s1 = open && state !== 'offline' ? await sureOne(t, e) : null; return s1 || e; } }
     if (open) { await within(ready, 6000); if (state !== 'offline' && agentOn() && EXPLAIN.test(t) && !(Fix && Fix.match(t))) { const a = await askAi(t); if (a) return a; } }
     if (held && !pics && /^\W*(yes,? )?(please )?send it( please| anyway| to the ai)?\W*$/i.test(t)) {        // his own word: that one message goes, once, and is never history
@@ -525,7 +549,12 @@ export function createJarvis(opts) {
     held = '';
     // with a key on, a question about his money looks private to the AI's guard ("total damage on the 17th"): the sums on this phone answer it from the site's own files, nothing leaves
     if (open && state !== 'offline' && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '')) { const s2 = await sureOne(t, { text: '', intent: '', src: 'search' }); if (s2) return s2; }
-    const r1 = await order(text0, opt), mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
+    // a first name he never told JARVIS about: said plainly, never his eval costs and never "no signal"
+    const who1 = /^\W*(?:who(?:'s| is)|do you know) ([A-Z][a-z]{2,14})\W*$/.exec(t);
+    const r1 = await order(text0, opt); if (who1 && (/^k_money|^m_line$/.test(r1.intent) || (NOANS(r1) || /tool_error|no_answer/.test(r1.intent)) && !agentOn())) return norm({ text: `You have not told me about ${who1[1]} yet. Say "remember ${who1[1]} is ..." and I keep it on this phone.`, intent: 'm_none' }, 'talk');
+    const mt = open && state !== 'offline' ? await settle(t, r1) : null; if (mt && mt.said) return mt.said; const r = r1;
+    // his own things (bills, shifts, mail, dates) that are not saved on this phone: say so, never a pile of search hits
+    if (Talk && !pics && (NOANS(r) || (r.intent === 'plan' && /cannot see your Planner/.test(r.text)))) { const e = Talk.emptyOf(t); if (e) { near = null; return norm(e, 'talk'); } }
     // private words no part of this phone understood: kept here, his word first
     if (t && !pics && agentOn() && stays(bare(t)) && !PRIVATE_C.test(cidOf(t) || '') && r.src !== 'act' && (r.intent === 'kept_private' || r.src === 'search' || WEAK.test(r.intent))) { held = t; return norm({ text: (Keep && Keep.KEPT) || 'That looks private, so I kept it here. Say "send it" to ask the AI.', intent: 'kept_private', private: true }, 'agent'); }
     const gonePage = r.src !== 'act' ? wrongPage(t, r) : '';
@@ -560,7 +589,7 @@ export function createJarvis(opts) {
     J.meaning = Mean; return Mean;
   }
   // a rule's answer that no line may replace: he did something, it is private, a refusal, a page, a sum, the weather
-  const OWN = /^(refuse|secret|thanks|promise|maths|not_here|two|hello|confirm|done|draft|r_open|r_which|r_list|r_unknown|nav|no_page|kept_private|smalltalk|chat|stopped|picture|needs_key|empty|offline|n_hands|hands|memory\w*|x_z_order|z_order|x_z_size|z_size|help|skills_help|weather|time|clock|joke|r_new|r_search|c_time)$/;
+  const OWN = /^(refuse|secret|thanks|promise|maths|not_here|two|hello|confirm|done|draft|r_open|r_which|r_list|r_unknown|nav|no_page|kept_private|smalltalk|chat|stopped|picture|needs_key|empty|offline|n_hands|hands|memory\w*|x_z_order|z_order|x_z_size|z_size|help|skills_help|weather|time|clock|joke|r_new|r_search|c_time|t_\w+)$/;
   const lineOf = (hits, t, head) => {
     const l = hits.map((x) => x.line), P = extra && extra.reach && Array.isArray(extra.reach.PAGES) ? extra.reach.PAGES : [], links = l.map((x) => P.find((p) => p.id === x.page)).filter((p, i, a) => p && a.indexOf(p) === i).map((p) => ({ href: new URL(p.href, SITE).href, label: 'Open ' + p.name }));
     return norm({ text: head + l.map((x) => x.say).join('\n'), intent: 'm_line', links, from: l[0].from || (links[0] ? links[0].label.replace(/^Open /, '') : 'Your dashboards'), private: l.some((x) => x.private) }, 'meaning');
@@ -570,7 +599,7 @@ export function createJarvis(opts) {
   const NOANS = (r) => WEAK.test(r.intent) || r.src === 'search' || /^no_answer$/.test(r.intent);
   /** one right answer (meaning.js exact): sums on an account, payout levels, who is first, a month's money. It replaces whatever the older rules said, a follow-up's answer too; a hands question gets only its dates */
   async function sureOne(t, r) {
-    if (r.private || r.smart || /^(act|agent|eyes)$/.test(r.src) || (r.src === 'rules' && r.intent !== 'not_here') || (OWN.test(r.intent) && !/^(n_hands|not_here)$/.test(r.intent))) return null;
+    if (r.private || r.smart || /^(act|agent|eyes|coach|bizpack|memory|watch)$/.test(r.src) || (r.src === 'rules' && r.intent !== 'not_here') || (OWN.test(r.intent) && !/^(n_hands|not_here)$/.test(r.intent))) return null;
     if (/^No\. (I|That is your word)\b/.test(r.text) || /\bI do not turn bots\b|your word to Claude/i.test(r.text) || /^refuse/.test(r.intent) && !/^\W*(so |and |ok )*(what time|when|what day)\b/i.test(t)) return null;      // a refusal stays a refusal
     const E = await within(meanP, 6000); if (!E || !E.exact) return null; let x = await within(E.exact(t, before()), 6000), q = (x && x.asked) || ''; if (!x && r.asked) { x = await within(E.exact(r.asked, before()), 3000); q = r.asked; }
     if (!x || (r.intent === 'not_here' && /^no\.(rapid3|zlarior3|atlas2|50k2)$/.test(x.id)) || (r.intent === 'n_hands' && !/^(clock|rule)\./.test(x.id))) return null;
@@ -586,10 +615,13 @@ export function createJarvis(opts) {
     if (best && best.near !== false) return { said: lineOf([best], t, 'Closest I have: ') };
     const no = `I do not have that one: nothing on file covers ${miss}.`, say = top ? top.line.say : str(r.text, 400); return { said: top ? lineOf([top], t, `${no} The closest I have:\n`) : { ...r, text: `${no} The closest I have:\n${say}`, say: no } };
   }
+  // "the closest I have" must at least be about his world or share a word with the question: a pizza question never gets a line about an account
+  const HIS = /\b(trad|account|eval|fund|pay|paid|money|cash|dollar|profit|loss|lose|lost|bot|atlas|lit\b|zlarior|rapid|nq\b|nasdaq|market|stock|news|fed\b|cpi|rate|vix|gamma|flow|level|floor|room|risk|size|stop|client|lead|agency|website|site|call|sell|price|cost|bill|tax|goal|plan|task|mffu|kalshi|crypto|bitcoin|coin|pc\b|computer|page|open|jarvis|olympus|rule|day|week|month|pass|blow|best day|25k|50k|\d)/i;
+  const akin = (t, hits) => HIS.test(t) || String(t).toLowerCase().split(/[^a-z0-9]+/).some((w) => w.length > 3 && !/^(what|whats|when|where|which|does|have|with|that|this|your|best|good|make|much|many|about|would|could|should|like|know|tell|give|from|they|them|there|capital|some|more)$/.test(w) && hits.some((h) => h.line.say.toLowerCase().indexOf(w.slice(0, 6)) >= 0));
   /** the rules have spoken (r): keep it, or a sure line of the book in its place, or let the AI read both. -> { said? } | { near? } | null */
   async function settle(t, r) {
     const sure = await sureOne(t, r); if (sure) return { said: sure };
-    if (r.private || r.smart || /^(act|agent|eyes|rules)$/.test(r.src) || OWN.test(r.intent) || /^No\. I (do not|cannot|never)\b/.test(r.text) || HUSH.test(t) && !ASKS.test(t)) return null;
+    if (r.private || r.smart || /^(act|agent|eyes|rules|coach|bizpack|memory|watch)$/.test(r.src) || OWN.test(r.intent) || /^No\. I (do not|cannot|never)\b/.test(r.text) || HUSH.test(t) && !ASKS.test(t)) return null;
     const M = await within(meanP, 3000); if (!M) return null; if (Phone) Phone.start('question');
     const none = NOANS(r) || !fits(t, r), leans = !!lastQ && LEANS.test(t) && t.split(/\s+/).length <= 9;
     const toAi = async () => { also = `${r.from || 'His dashboards'}: ${str(r.text.replace(/\n/g, ' '), 500)}`; const x = await askAi(t).catch(() => null); also = ''; return x && x.smart ? { said: x } : null; }, soft = agentOn() && SOFT.test(r.src) && !/\b(say|script|opener|pitch|read out)\b/i.test(t);      // a status card, not a rule made for one fact: with a key the AI reads the card and the nearest lines
@@ -598,7 +630,7 @@ export function createJarvis(opts) {
     if (r.asked) t = r.asked; let a = await within(M.answer(t), 4000); if (leans && !(a && a.sure)) { const b = await within(M.answer(`${t.replace(/^(and|so|ok|what about|how about) /i, '')} ${lastQ}`), 4000); if (b && b.sure) a = b; }
     if (!a || !a.hits.length) return null; const top = a.hits[0].line;
     const w = M.wants ? M.wants(t, before()) : null; if (w && a.sure && M.carries(w, a.hits.map((x) => x.line.say).join('\n'))) a = { ...a, sure: false, head: 'Closest I have: ' };
-    if (none) { if (a.sure) return { said: lineOf(a.hits, t, a.head) }; near = agentOn() ? null : { t, r: lineOf(a.hits, t, a.head) }; return null; }
+    if (none) { if (a.sure) return { said: lineOf(a.hits, t, a.head) }; near = agentOn() || !akin(t, a.hits) ? null : { t, r: lineOf(a.hits, t, a.head) }; return null; }
     const j = await within(M.judge(t, r.text, top), 3000); if (typeof o.onJudge === 'function') o.onJudge({ t, r, a, j });
     if (!j || j.holds || j.rule == null) return null; const off = j.line - j.rule;
     if (a.sure && off > (r.src === 'reach' ? BEATS.reach : BEATS.other) && a.hits[0].score >= BEATS.score) return { said: lineOf(a.hits, t, a.head) };
@@ -640,6 +672,8 @@ export function createJarvis(opts) {
       if (one) return norm({ text: `Hey. ${one.replace(/^Next: /, 'The one thing that matters: ')}`, intent: 'hello', from: n.from, links: n.links }, 'now');
     }
     if (agent && agent.pending) return null; const act = packs.find((p) => p.id === 'act'); if (act && act.pending) return null;
+    // "why?", "how do you know that", "what then": the thinker (reach.js) knows what it said last
+    if (open) { const R = reachP(), m = R && R.match(t); if (/^t_(why|next)$/.test(m || '')) { const x = await within(R.ask(t), 12e3); if (x && x.text && !x.nodata) return norm(x, 'reach'); } }
     // "what about the 50k?" = the question before, about someone else
     const whole = open ? followOn(said(t), said(lastQ)) : null; if (whole) { const x = await lookup(whole); if (x && x.text) return { ...x, asked: whole }; }
     if (open && EXPLAIN.test(t)) { const R = packs.find((p) => p.id === 'reach'); if (R && /^x_/.test(R.match(t) || '')) { const x = await lookup(t); if (x && x.text) return x; } }      // the rule itself is on file: exact, no AI needed
@@ -682,6 +716,10 @@ export function createJarvis(opts) {
     // he does things (act.js): it hears every message first, it is the only door for a "yes" to its own offer; null = not for it
     await within(packsP, 4000); const Act = packs.find((p) => p.id === 'act'), Reach = packs.find((p) => p.id === 'reach');
     try { if (Act && typeof Act.ask === 'function') { const r = await within(Act.ask(text, { ...(isObj(opt.env) ? opt.env : {}), last: lastText }), 12e3); if (r && r.text) { if (agent) agent.drop(); return norm(r, 'act'); } } } catch (_) { /* the order below answers */ }
+    // the packs that answer with no key (12-26: the coach, the sales practice, his memory, the watch): each only for its own questions (pack.match); a yes / no that waits for the AI stays the AI's
+    if (!(agent && agent.pending)) for (const id of FRONT) { const p = packs.find((x) => x.id === id); if (!p || (p.id === 'biz' && p.holding && TO_ME.test(text)) || typeof p.ask !== 'function' || typeof p.match !== 'function') continue;
+      if (id === 'coach' && !p.holding && Reach && /^t_/.test(Reach.match(text) || '')) continue;      // the thinker reads several pages for this one
+      try { if (p.match(text)) { const r = await within(p.ask(text, { hold: true }), 9000); if (r && r.text && !r.nodata) return norm(r, id === 'biz' ? 'bizpack' : id); } } catch (_) { /* the order below answers */ } }
     // a change the AI prepared waits for his "yes" or "no"
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     text = text.replace(/^\W*(?:so |hey |jarvis,? )*am i (?:off|working|free|on shift|scheduled)(?: work)?(?: on| this)? ((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow)\W*$/i, 'do i work $1');

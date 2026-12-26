@@ -1,0 +1,24 @@
+{
+ "lane": "v-jarvis",
+ "done": false,
+ "summary": "About 250 plain phone questions asked on the merged JARVIS; the wrong, off-topic and needlessly refused ones fixed at the root.",
+ "items": [
+  {
+   "t": "How far NQ moves in a day was wrong: JARVIS said 356 points, which is the options market's close-to-close move. It now says about 694 points from low to high (20-day average, traced to the 5-minute bars), and explains the 356.",
+   "k": "found",
+   "p": "tools/web_public/jarvis/reach.js"
+  },
+  {
+   "t": "About 60 questions now get a true, short answer: which account to give up on, 50K or 25K, what a client pays, what kills an account, losing streak, ATLAS on a date, Kalshi, meme coins, tired and angry days.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/talk.js"
+  },
+  {
+   "t": "\"Move everything from today to tomorrow\" and \"take me to the planner\" work; the first still asks yes or no.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  }
+ ],
+ "wire": [],
+ "left": []
+}

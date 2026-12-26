@@ -8,8 +8,10 @@
 //   createVaultLink(o) -> { ready, status(), connectFolder(), resume(), disconnect(), connectGitHub({ repo, token }), refresh(), search(q, n), read(titleOrPath), recent(n),
 //                           graph(max), save({ title, text }), onChange(cb), answer(text, x), wants(text), hint(text) }
 //   connectFolder(), resume() (both from a click) and connectGitHub() resolve to status(); what went wrong is status().error in plain words, never an exception.
+//   recall (12-26, recall.js) = what he told JARVIS himself (people, promises, decisions, facts, the daily note): asked first, his notes add to it; works with no Obsidian at all.
 //   status().busy = the notes are being read (done / total). o (tests): { store, storage, kv, fetch, picker, now }
 import { createVault, parseNote, tokens, plainText, ymdOf, safePath, CFG_KEY } from './obsidian.js';
+import { createRecall, recallMatch } from './recall.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), str = (v, n) => String(v == null ? '' : v).slice(0, n || 4000);
 const SKIP_DIR = /^(\.|node_modules$)/, MAX_NOTES = 8000, MAX_BYTES = 300000, MAX_DEPTH = 12, SLICE = 12, STALE = 120e3, GH_STALE = 600e3;
@@ -258,10 +260,19 @@ export function createVaultLink(o0) {
   const MORE = /^(?:read|open|show)(?: me)?(?: it| that| that note| (?:the|that) (?:whole|full|rest of the)?\s*(?:note|thing)| more)(?: (?:to me|out loud))?\W*$|^(?:more|the whole note|keep reading|what else does it say)\W*$/i, NEXT = /^(?:and |so )?(?:what about |how about |about |and )(?!the time|you\b|what|how|when|where|who|why|is\b|are\b|do\b|does\b|did\b|can\b|should\b|save\b)(?:about )?(.{2,60}?)\W*$/i;
   const after = (t, x) => (isOn() && x && x.after ? (MORE.test(clean(t)) && lastPath ? { k: 'more' } : (() => { const m = NEXT.exec(str(t, 90).trim()); return m ? { k: 'ask', q: topic(m[1]), next: true } : null; })()) : null);
   /** is this one for the vault? x: { after: his last answer came from the vault, other: another part of JARVIS (Personal, act.js) can take it } */
-  const wants = (t, x) => { const m = vaultMatch(t); if (!m) return after(t, x); if (m.named) return m; const other = !!(x && x.other); if (isOn()) return m.k === 'recent' && other ? null : m; return !other && /\b(?:my|i)\b/i.test(t) ? m : null; };
+  const recall = (() => { try { return createRecall({ storage: o.storage, now: nowMs, save: (x) => save(x) }); } catch (_) { return null; } })();
+  const mine = (t) => { try { return !!recall && recall.match(t); } catch (_) { return false; } };
+  // what he told JARVIS, and what his own notes say about the same thing; null = the vault alone
+  async function fromMemory(t) {
+    let r = null; try { r = await recall.answer(t); } catch (_) { r = null; } if (!r) return null; const v = vaultMatch(t), q = v && v.k === 'ask' ? v.q : ''; if (!q) return r;
+    if (!isOn()) return r.miss ? { ...r, intent: 'v_none' } : r; const h = await ask(q); if (r.miss) return h && !h.miss ? h : { ...r, intent: 'v_none', text: `Nothing about ${q}: you have not told me, and your notes do not say.` };
+    return h && h.intent === 'v_notes' && !h.weak ? { ...r, text: `${r.text}
+${h.text.replace(/^Your note/, 'Also in your note')}`, from: `${r.from} | ${h.from}`, ...(h.apps ? { apps: h.apps } : {}) } : r;
+  }
+  const wants = (t, x) => { if (mine(t)) return { k: 'memory', q: str((recallMatch(t) || {}).q, 160), named: false }; const m = vaultMatch(t); if (!m) return after(t, x); if (m.named) return m; const other = !!(x && x.other); if (isOn()) return m.k === 'recent' && other ? null : m; return !other && /\b(?:my|i)\b/i.test(t) ? m : null; };
   /** his question or order -> { text, say, from, private: true, intent, apps?, miss?, weak? } | null. x: { last, lastQ, after, other } */
   async function answer(t, x) {
-    await ready; const m = wants(t, x); if (!m) return null; if (m.k === 'status') return told(); if (m.k === 'connect') return isOn() ? told() : off(); if (m.k === 'save') return keep(m, x); if (!isOn() && !(kind === 'none' && ghCfg())) return off();
+    await ready; const m = wants(t, x); if (!m) return null; if (m.k === 'memory') return fromMemory(t); if (m.k === 'status') return told(); if (m.k === 'connect') return isOn() ? told() : off(); if (m.k === 'save') return keep(m, x); if (!isOn() && !(kind === 'none' && ghCfg())) return off();
     if (m.k === 'more') return readOut(lastPath); if (m.k === 'read') return readOut(m.q);
     if (m.k === 'recent') { const l = await recent(6); return l.length ? reply('v_recent', `Your newest notes: ${l.map((n) => n.title).join(', ')}.\nSay "read my note" and a name.`) : reply('v_none', error || 'I am still reading your notes. Ask again in a moment.'); }
     const r = await ask(m.q); return m.next && (r.miss || r.weak) ? null : r;
@@ -272,6 +283,6 @@ export function createVaultLink(o0) {
     const l = await search(q, 4), h = l.find((x) => x.lines.length && ((x.inTitle === qt.length && (qt.length > 1 || (df.get(qt[0]) || 0) <= Math.max(3, E.size * 0.01))) || (qt.length > 1 && x.terms > 1 && x.one >= 0.8) || (qt.length === 1 && qt[0].length > 4 && x.one === 1 && (df.get(qt[0]) || 0) <= 3)));
     if (!h) return null; lastPath = h.path; return reply('v_notes', `From your notes: ${h.lines.slice(h.lines.length > h.skip ? h.skip : 0).join('\n')}`, { from: `Your Obsidian: ${h.title}`, ...openApp(h.path) });
   }
-  return { ready, status, connectFolder, resume, disconnect, connectGitHub, refresh: () => refresh(true), search, read, recent, graph, save, answer, wants, hint, onChange(cb) { if (typeof cb !== 'function') return () => {}; subs.add(cb); return () => subs.delete(cb); } };
+  return { ready, status, connectFolder, resume, disconnect, connectGitHub, refresh: () => refresh(true), search, read, recent, graph, save, answer, wants, hint, recall, onChange(cb) { if (typeof cb !== 'function') return () => {}; subs.add(cb); return () => subs.delete(cb); } };
 }
 export default createVaultLink;
