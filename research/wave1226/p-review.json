@@ -132,6 +132,11 @@
    "t": "The year page could not go back to a year that only had closed evenings in it",
    "k": "fix",
    "p": "planner.html#x/review/year"
+  },
+  {
+   "t": "An evening left half way: Review opens on it the next morning (it opened on the week, so the strip was not seen)",
+   "k": "fix",
+   "p": "renaissance/plx/review.js"
   }
  ],
  "wire": [

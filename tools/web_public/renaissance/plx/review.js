@@ -26,7 +26,7 @@ function cardDraw(el, api) {
 /* ------------------------------------------------------------------ the evening, three steps */
 function tonight(el, api) {
   const { h, clear, wcPanel, wcBtn, wcChip, ico, A } = api.ui, ui = api.ui, C = api.C, B = box(api), root = h('div', { class: 'rv-night' }); el.appendChild(root);
-  const D0 = K.closingDay(C, api.now()), half = B.get().draft, yd = C.addDays(D0.day, -1), old = half && half.day === yd && !K.shutOf(A.st, A.tasks, B.get(), yd) && (half.good || half.lesson || half.mark || Object.keys(half.picks || {}).length);
+  const D0 = K.closingDay(C, api.now()), half = B.get().draft, yd = C.addDays(D0.day, -1), old = halfDone(api, B.get(), yd);
   const D = old && V.back === yd ? { day: yd, next: D0.day, late: true } : D0, { day, next } = D;   // last evening, left half way, can still be finished
   V.from = Date.now(); let stop = false; api.signal.addEventListener('abort', () => { stop = true; }, { once: true });
   const blank = () => { const e = A.st.reviews.find((r) => r.kind === 'evening' && r.day === day), one = (v) => String(v || '').split('\n')[0], w = { good: e ? one(e.a.wins) : '', lesson: e ? one(e.a.lesson) : '' }; return { day, step: 0, i: 0, picks: {}, ...w, was: w, mark: 0, why: '', first: '', firstText: '' }; };
@@ -116,6 +116,8 @@ function tonight(el, api) {
 }
 
 /* ------------------------------------------------------------------ the page */
+/** last evening was started and never closed: the page opens on it, not on the week */
+const halfDone = (api, own, yd) => { const x = own.draft, A = api.ui.A; return !!(x && x.day === yd && !K.shutOf(A.st, A.tasks, own, yd) && (x.good || x.lesson || x.mark || Object.keys(x.picks || {}).length)); };
 export default {
   id: 'review', title: 'Review', line: 'Close the day, read your week, see your year', slots: ['today-end'], order: 80, hours: [17, 3],
   mount(el, api) { css(); el.classList.add('plx-review'); cardDraw(el, api); api.bus.on('minute', (t) => { if (t.min === 0) cardDraw(el, api); }); api.signal.addEventListener('abort', box(api).on(() => cardDraw(el, api)), { once: true }); },
@@ -127,7 +129,7 @@ export default {
   },
   page(el, api) {
     css(); el.classList.add('plx-review'); const { h } = api.ui, T = api.now(), [tab0, arg] = api.path.split('/'), own = box(api).get(), D = K.closingDay(api.C, T);
-    const tab = ['tonight', 'week', 'year'].includes(tab0) ? tab0 : (T.min >= 1020 || T.min < K.NIGHT_END) && !K.shutOf(api.ui.A.st, api.ui.A.tasks, own, D.day) ? 'tonight' : 'week';
+    const tab = ['tonight', 'week', 'year'].includes(tab0) ? tab0 : (T.min >= 1020 || T.min < K.NIGHT_END) && !K.shutOf(api.ui.A.st, api.ui.A.tasks, own, D.day) || halfDone(api, own, api.C.addDays(D.day, -1)) ? 'tonight' : 'week';
     el.appendChild(h('div', { class: 'wc-tabs rv-tabs', role: 'group', 'aria-label': 'Review' }, [['tonight', 'Tonight'], ['week', 'Week'], ['year', 'Year']].map(([v, l]) => h('button', { type: 'button', 'aria-pressed': String(v === tab), onclick: () => { if (v !== tab) api.go('x/review/' + v); } }, l))));
     if (tab === 'tonight') tonight(el, api); else if (tab === 'week') weekPage(el, api, box(api), arg); else yearPage(el, api, box(api), arg);
     /* the planner's own Undo, or another tab, changed the entries: read them again */
