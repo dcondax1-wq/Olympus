@@ -71,7 +71,7 @@ function plan(D) {
 }
 
 function sheet(D, P) {
-  const pts = (s) => P.pace[s] * D.unit_pts, f0 = (x) => H.int(x);
+  const pts = (s) => D.pts[s], f0 = (x) => H.int(x);
   const wd = (k) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', weekday: 'long' }).format(new Date(dayMs(P.day) + k * 864e5)), wkd = wd(0), eve = wd(-1);      // the day starts at 6 PM the evening before
   let sc = null;
   const g = document.getElementById('gantt'), rows = P.C.filter((c) => c.h).sort((a, b) => a.h.a - b.h.a).map((c) => {
@@ -123,7 +123,7 @@ function words(D) {
   put('relayLine', 'No. New York went the same way as Asia ' + r.same + ' times in 100. A coin would give about ' + Math.round(r.base) + '. A big Asian night does not help: ' + r.big_same + '.');
   for (const q of D.relay) bar('relay', q.a + ' to ' + (q.b === 'New York' ? 'N.Y.' : q.b), q.same, q.same + '% same', { u: q.base });
   put('relayN', 'All three hand-offs sit between ' + lo + '% and ' + hi + '%, ' + H.int(D.relay[1].n) + ' days. The 95% range on Asia to New York is ' + r.ci.join(' to ') + '%, the line is the plain base rate. This is luck, not a signal.');
-  put('src', 'Source: ' + D.source + ', ' + D.from + ' to ' + D.to + '. Points = the usual shape of the day times the last ' + D.late_n + ' days. ' + D.notes.join(' ') + ' Land outline: Natural Earth.');
+  put('src', 'Source: ' + D.source + ', ' + D.from + ' to ' + D.to + '. Points = the middle one of the last ' + D.pts_n + ' days at that time; the x figures use all the years. ' + D.notes.join(' ') + ' Land outline: Natural Earth.');
 }
 
 const HUB = {
@@ -225,7 +225,7 @@ const HUB = {
     const look = (s) => { const v = new THREE.Vector3(), so = lonAt[s] * RAD; v.set(Math.sin(so) * 0.75, 0, Math.cos(so) * 0.75); const on = P.open(s); for (const c of on) { const q = vec(c.lon, 0); v.addScaledVector(q, 1 / on.length); } v.addScaledVector(vec(-60, 0), 0.15); return Math.atan2(v.x, v.z); };
     const st = { s: S.sel, y: look(S.sel), to: look(S.sel), pace: P.pace[S.sel] };
     S.subs.push((s) => { st.to = look(s); for (const c of cities) c.want = state(c.c.h, s) === 'open' ? 1 : 0; const dc = document.querySelector('.hub-detail:not([hidden])'), who = dc && cities.find((c) => c.c.name === dc.querySelector('h2').textContent); if (who) dc.querySelector('.hub-detail-k').textContent = SAYS[state(who.c.h, s)];      // an open card follows the slider
-      sTag.el.querySelector('b').textContent = sClock(s); sTag.el.querySelector('i').textContent = H.int(P.pace[s] * D.unit_pts) + ' pts'; sTag.w = null; if (ctx.still) ctx.redraw(); });
+      sTag.el.querySelector('b').textContent = sClock(s); sTag.el.querySelector('i').textContent = H.int(D.pts[s]) + ' pts'; sTag.w = null; if (ctx.still) ctx.redraw(); });
     for (const f of S.subs) f(S.sel);
     for (const c of cities) c.on = c.want;
     const q0 = new THREE.Quaternion(), yUp = new THREE.Vector3(0, 1, 0), a0 = new THREE.Vector3(), b0 = new THREE.Vector3(), cd = new THREE.Vector3(), nw = new THREE.Vector3();

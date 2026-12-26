@@ -100,7 +100,8 @@ const hub = {
     const now = fill(mk(1, 1), 'Today', r.last.toFixed(1)), nowP = new THREE.Vector3(); tags.push({ el: now, p: nowP });
     [['Jan', 0], ['Apr', 0.25], ['Jul', 0.5], ['Oct', 0.75]].forEach(([k, f]) => tags.push({ el: fill(mk(0, 1, true), '', k), p: new THREE.Vector3((R0 + 0.42) * Math.sin(f * TAU), 0, -(R0 + 0.42) * Math.cos(f * TAU)) }));
     const dOf = (i) => new Date(w0 + i * 6048e5 + 6 * 864e5).toISOString().slice(0, 10);
-    ctx.scrub({ label: 'Walk 36 years', n, value: n - 1, walk: true, fmt: (i) => H.MON[+dOf(i).slice(5, 7) - 1] + ' ' + dOf(i).slice(0, 4) + ' · ' + Math.round(V[i]), on: (i, held) => { S.at = i; S.held = held !== false; ctx.redraw(); } });
+    ctx.scrub({ label: 'Walk 36 years', n, value: n - 1, walk: true, fmt: (i) => H.MON[+dOf(i).slice(5, 7) - 1] + ' ' + dOf(i).slice(0, 4) + ' · ' + (i === n - 1 ? r.last.toFixed(1) : Math.round(V[i])), on: (i, held) => { S.at = i; S.held = held !== false; ctx.redraw(); } });
+    { const one = document.querySelector('.hub-card > .hub-one'), sl = document.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl); }      // the slider sits above the bottom row, as on every hub
     const hit = { t: -9 }, strike = (i, t) => { const a = at(i); U.uHit.value.set(a.x, a.z); hit.t = t; };
     let clock = 0, next = 0;
     return {

@@ -158,7 +158,7 @@ def build(raw: dict, src: dict) -> dict:
     yoy = {k: round((sum(r["q"][n][j] or 0 for r in same) / sum(r["y"][j] or 0 for r in same) - 1) * 100, 1) for j, k in enumerate("spcr")}
     now = tot[n]
     spend = sorted(((r["name"], r["q"][n][2]) for r in rows if r["q"][n] and r["q"][n][2]), key=lambda x: -x[1])
-    one = f"{len(rows)} giants sold {big(now[0])} in a year and kept {big(now[1])}. They put {big(now[2])} into data centers, chips and buildings, {'up' if yoy['c'] > 0 else 'down'} {abs(yoy['c']):.0f}% in a year."
+    one = f"{len(rows)} giants sold {big(now[0])} in a year, kept {big(now[1])} and spent {big(now[2])} on building, {'up' if yoy['c'] > 0 else 'down'} {abs(yoy['c']):.0f}%."
     return {"id": "titans", "asof": max(r["end"] for r in rows), "built": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), "headline": one,
             "source": "Each company's own 10-Q and 10-K filings (SEC company facts, data.sec.gov). Sums of the last four quarters, billions of US dollars.",
             "qs": qs, "cos": rows, "tot": tot, "yoy": yoy, "same": len(same), "nq_year": nq_year(qs[-1]),

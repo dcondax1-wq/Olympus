@@ -156,11 +156,11 @@ def build() -> dict:
     spd = round(100 * S["more"])
     sure = "" if S["lo"] > 0 or S["hi"] < 0 else ", which could be luck"
     P = t["pull"]
-    pullw = "beat" if P["hit"] - P["base"] > P["pm"] else "did not beat"
+    pullw = "The nearest busy price does pull a little." if P["hit"] - P["base"] > P["pm"] else "No proof that a busy price pulls NQ in."
     f = lambda x: f"{x:,.0f}"
     one = f"NQ's busiest price in five years is {f(big * STEP)} to {f((big + 1) * STEP)}; today's block at {f(kn * STEP)} is number {rank} of {len(full)}."
-    head = (f"Bars in thin prices were {abs(spd)}% {'wider' if spd >= 0 else 'narrower'} than bars in busy ones ({f(S['n'])} bars on {f(S['days'])} days{sure}). The nearest busy price {pullw} "
-            f"a price just as far the other way: reached {P['hit'] * 100:.0f}% against {P['base'] * 100:.0f}% (n {P['n']}).")
+    head = (f"NQ's 5-minute candles were {abs(spd)}% {'taller' if spd >= 0 else 'shorter'} at thin prices than at busy ones ({f(S['n'])} candles on {f(S['days'])} days{sure}). {pullw} "
+            f"It was reached on {P['hit'] * 100:.0f}% of {P['n']} days, a price just as far the other way on {P['base'] * 100:.0f}%.")
     return {"id": "skyline", "v": 1, "asof": str(d.index[-1].date()), "asof_t": int(b["time"].iat[-1]) + 300, "since": str(d.index[0].date()), "sessions": int(len(d)),
             "src": "NQ futures 5-minute bars (TradingView export, then the desk's NinjaTrader chart from Oct 16, 2026)", "step": STEP, "m0": m0, "months": m1 - m0 + 1, "now": now, "one": one, "headline": head,
             "cells": [[int(m), int(kk), round(x / 1000, 1)] for (m, kk), x in C.items()],
