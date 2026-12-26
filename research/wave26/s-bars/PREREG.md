@@ -99,3 +99,12 @@ Outcome note for E3: the main charts' saved trades carry no exit type, so they a
 
 ## Addendum F (written AFTER looking, so description only, not a test)
 Read from runs already made: the four non-ATLAS rules' net on every chart, their 25K odds, and how many extra ticks a trade eat each rule's profit. No new variant was run and nothing can be picked from it.
+
+## Addendum G (17:27 ET, before running)
+Question: if nobody can know which start minute is the lucky one, is it better to split the same $250 over several starts?
+- **Split book (2026, 1m source, trades of addendum A):** ATLAS on the four shifted clocks :01-:04 at $62.50 each (whole micros, at least 1), and all five clocks at $50 each. Each clock keeps its own
+  one-position and two-a-day rule. A trade is skipped while another clock holds the opposite side.
+- The fair yardstick is the AVERAGE of the four single shifted clocks at $250 (nobody can pick the best one beforehand); the :00 clock is shown but is the fitted one.
+- Reported: net $, max drawdown on closed trades, average real risk a day, 25K eval and first-payout odds. Open losses: once trade by trade (kind) and once with all of a day's worst dips added together (harsh).
+- **Counts as useful only if** the :01-:04 split has a net at least 80% of the four-clock average, a smaller drawdown than the average of the four, and higher eval odds than their average even on the harsh count.
+  2026 only, so even a pass is a paper idea, never a card. 2 variants, total 238.
