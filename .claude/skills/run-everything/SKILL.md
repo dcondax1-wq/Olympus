@@ -29,7 +29,7 @@ the only live actions. Reply rules as CLAUDE.md: one short table, $ where it mat
    in its first line moved) and give the next click, until ALL GREEN. An account on but not armed: say so; arming is his phrase.
    A red 7-day clock on an account NinjaTrader cannot reach: 1 MNQ by hand, in and out, before 4:05 PM ET on its last day.
 4. Claude's own part, same turn, no owner hands: land any finished helper branch (land-helper skill), ship (`python3 tools/ship.py
-   --no-tests` after the touched tests), publish if site changes wait (publish-site skill, max 6 a day), check the scheduled tasks
+   --no-tests` after the touched tests), publish if site changes wait (publish-site skill, max 10 a day), check the scheduled tasks
    are on (list_triggers: the finder loop and any check-in he relies on; never delete one, disable instead).
 5. When green: one line ("All green: 5 of 5 in NinjaTrader, live data, next entries 2:00 AM ET LIT / 9:30 AM ET ATLAS"), update
    STATE.md 'Waiting on the owner' (drop what he fixed), ship.
