@@ -200,7 +200,7 @@ function holdToKill(btn) {
   const fill = btn.querySelector('.bc-kill-fill'); let t0 = 0, raf = 0; const HOLD = 1500;
   const stop = () => { cancelAnimationFrame(raf); t0 = 0; fill.style.width = '0'; };
   const step = () => { if (!t0) return; const p = Math.min(1, (performance.now() - t0) / HOLD); fill.style.width = (p * 100) + '%'; if (p >= 1) { stop(); fire(); return; } raf = requestAnimationFrame(step); };
-  const fire = async () => { try { await api('/api/live/kill', {}); toast('KILL SWITCH fired: flattened, stopped, auto-resume off', 5000); } catch (e) { toast('Kill failed: ' + e.message, 6000); } refresh(true); };
+  const fire = async () => { try { const r = await api('/api/live/kill', {}); if (r && r.ok === false) toast('Kill NOT confirmed. Flatten in NinjaTrader now.', 12000); else toast('KILL SWITCH fired: flattened, stopped, auto-resume off', 5000); } catch (e) { toast('Kill NOT confirmed: ' + e.message + '. Flatten in NinjaTrader now.', 12000); } refresh(true); };
   btn.onpointerdown = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); t0 = performance.now(); raf = requestAnimationFrame(step); };
   btn.onpointerup = btn.onpointercancel = btn.onpointerleave = stop;
   btn.oncontextmenu = (e) => e.preventDefault();
