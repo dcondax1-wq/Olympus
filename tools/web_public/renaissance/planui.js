@@ -12,7 +12,7 @@ export const localEpoch = (day, hm) => { const [y, m, d] = day.split('-').map(Nu
 
 /* ------------------------------------------------------------------ storage: localStorage, every access in try/catch */
 export function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+export function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 export function load() {
   let raw = lsGet(C.TASKS_KEY), list = [];
   if (raw) { try { list = JSON.parse(raw); } catch (e) { lsSet(C.TASKS_KEY + '.bad', raw); list = []; } }
@@ -185,7 +185,7 @@ export function bar(pct, label) { const b = h('div', { class: 'bar', role: 'prog
 export function savedNote(e) {
   clear(e); e.className = 'saved' + (A.saveOk ? '' : ' bad');
   const t = A.savedAt ? new Date(A.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' at ' + t : ''}, not synced. Back it up in More, Settings.` : 'Could not save on this phone (storage full or private mode): export a backup' }));
+  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone only${t ? ', ' + t : ''}. Back it up in Settings.` : 'Could not save on this phone (storage full or private mode): export a backup' }));
 }
 export const savedEl = () => { const e = h('p', { 'data-saved': '' }); savedNote(e); return e; };
 export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));

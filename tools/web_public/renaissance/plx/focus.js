@@ -1,12 +1,11 @@
-/* FOCUS (w26 p-focus), a planner module (docs/WAVE_1226.md, part P). In a slot: one line ("Start 25 min on ..." or the running clock), or
- * nothing. Everything else is planner.html#x/focus: pick a task, 25 / 50 / 90 minutes, then a full screen with the living ring.
+/* FOCUS (w26 p-focus), a planner module (docs/WAVE_1226.md, part P). In a slot: one line while a timer or a
+ * break runs or is paused, or while a finished session waits for its answer; else nothing (0 px). Everything else is planner.html#x/focus: pick a task, 25 / 50 / 90 minutes, then a full screen with the living ring.
  * ONE timer (A.st.timer) and ONE history (A.st.focus), in plancore's shapes and saved through planui's save(): Analytics, Reviews and the
  * export count these sessions like any other. The clock is worked out from the time of day, never counted, so a locked phone, a closed tab
  * and a reload are all right; a session that ended while he was away is recorded once. Pure part: focus-core.js. */
 import * as K from './focus-core.js?v=1';
 
 const DEF = { ask: '', sound: '', vol: .5, chime: false, wake: true };
-const PICK = 'plx.focus.pick';   // sessionStorage: "Focus on it" from a task (planlife.focusTask) leaves the task id here
 let api = null, st0 = null, A = null, C = null, h = null, ui = null;
 const slots = new Set(); let page = null, tick = 0, dlg = null, ring = null, snd = null, wl = null, quietAt = 0, title0 = '', lastMin = -1;
 let pick = null, aim = '', back = null, brkOver = false, wentAway = false, leaving = false;
@@ -91,20 +90,18 @@ function repaint() { for (const e of slots) line(e); if (page) draw(); }
 
 /* ------------------------------------------------------------------ the slot: one line or nothing */
 function line(el) {
-  const now = T(), tm = tmr(), s = !tm && asked(), o = !tm && !s && K.offer(C, A.st, A.tasks, now.day, now.min);
-  const key = tm ? `t${tm.start}${tm.endsAt ? 1 : 0}${name(tm)}` : s && now.ms - s.end < 3 * 36e5 ? `a${s.id}` : o ? `o${o.mins}${o.task.id}${o.task.text}${o.why}` : '';
+  const now = T(), tm = tmr(), s = !tm && asked();
+  const key = tm ? `t${tm.start}${tm.endsAt ? 1 : 0}${name(tm)}` : s && now.ms - s.end < 3 * 36e5 ? `a${s.id}` : '';
   if (el.__fx === key && (key === '' || el.firstChild)) return; el.__fx = key; el.replaceChildren(); el.hidden = !key; if (!key) return;
   const go = () => api.go('x/focus');
-  const row = (ic, small, big, fn, side, lab) => h('div', { class: 'fx-line' }, h('button', { type: 'button', class: 'fx-go', onclick: fn, 'aria-label': lab }, ic, h('span', { class: 'fx-w' }, h('small', {}, small), h('b', { text: big }))), side);
+  const row = (ic, small, big, fn, side, lab) => h('div', { class: 'fx-line' }, h('button', { type: 'button', class: 'fx-go', onclick: fn, 'aria-label': lab }, ic, h('span', { class: 'fx-w' + (big.length > 26 ? ' flow' : '') }, h('small', {}, small), ' ', h('b', { text: big }))), side);
   if (tm) {
     const f = K.doneMs(tm, now.ms) / K.planMs(tm);
     el.appendChild(row(arc(f), [h('span', { class: 'tnum', 'data-fx-clock': '', text: K.clock(K.leftMs(tm, now.ms)) }), tm.endsAt ? (tm.phase === 'break' ? ' of your break left' : ' left') : ' left, paused'], name(tm), go,
       h('button', { type: 'button', class: 'fx-ico', 'aria-label': tm.endsAt ? 'Pause' : 'Go on', onclick: toggle }, sym(tm.endsAt ? 'pause' : 'play')), `Open the timer: ${name(tm)}`));
-  } else if (key[0] === 'a') el.appendChild(row(h('i', { class: 'fx-dot' }, sym('check')), `${s.mins} min done. How did it go?`, s.title, go, null, `${s.mins} min done on ${s.title}. How did it go?`));
-  else el.appendChild(row(h('i', { class: 'fx-dot' }, sym('play')), `Start ${o.mins} min on`, o.task.text, () => { sessionStorageDrop(); start(o.mins, o.task.id, ''); go(); }, h('button', { type: 'button', class: 'fx-ico', 'aria-label': 'Pick another task or length', onclick: go }, sym('dots')), `Start ${o.mins} minutes on ${o.task.text}`));
+  } else el.appendChild(row(h('i', { class: 'fx-dot' }, sym('check')), `${s.mins} min done. How did it go?`, s.title, go, null, `${s.mins} min done on ${s.title}. How did it go?`));
 }
 function toggle() { const tm = tmr(), ms = T().ms; if (!tm) return; if (tm.endsAt) K.pause(tm, ms); else K.resume(tm, ms); save(tm.endsAt ? 'Resumed' : 'Paused'); }
-const sessionStorageDrop = () => { try { sessionStorage.removeItem(PICK); } catch (e) { /* private mode */ } };
 const NS = 'http://www.w3.org/2000/svg', SYM = { play: 'M8.5 5.5v13l10-6.5z', pause: 'M9 6v12M15 6v12', check: 'M5.5 12.5l4 4L18.5 7.5', dots: 'M6 12h.01M12 12h.01M18 12h.01', down: 'M6 9.5l6 6 6-6', sound: 'M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9a4.2 4.2 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11', mute: 'M4.5 9.5v5h3.5l4.5 4v-13l-4.5 4zM16.5 9.8l4.4 4.4M20.9 9.8l-4.4 4.4', x: 'M7 7l10 10M17 7 7 17' };
 function svg(kids) { const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); for (const [t, a] of kids) { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); s.appendChild(e); } return s; }
 const sym = (n) => { const s = svg([['path', { d: SYM[n] }]]); s.setAttribute('class', 'fx-s' + (n === 'dots' ? ' fat' : n === 'play' ? ' full' : '')); return s; };
@@ -117,7 +114,6 @@ function draw() {
 }
 function setup() {
   const now = T(), P = A.st.prefs, mins = K.cleanMins(P.pomo) || 25, nx = K.nextTask(C, A.st, A.tasks, now.day, now.min), r = K.room(C, A.st, A.tasks, now.day, now.min);
-  let want = null; try { want = sessionStorage.getItem(PICK); } catch (e) { /* private mode */ } if (want) { sessionStorageDrop(); if (task(want)) pick = want; }
   if (pick == null || (pick && !(task(pick) && !task(pick).done))) pick = nx ? nx.id : '';
   const L = C.lists(A.tasks, now.day), near = [nx, ...L.overdue, ...L.today].filter((t) => t && !t.time && t.status !== 'waiting').sort((a, x) => (a === nx ? -1 : x === nx ? 1 : C.score(x, now.day) - C.score(a, now.day)));
   const show = [...new Set(near)].slice(0, 3); if (pick && !show.some((t) => t.id === pick)) { show.splice(show.length > 2 ? 2 : show.length, 1, task(pick)); }
@@ -156,7 +152,7 @@ function numbers(now) {
   return h('section', { class: 'fx-num' },
     h('div', { class: 'fx-two' },
       h('div', {}, h('small', { text: 'Focus score' }), S.pct == null ? h('b', { class: 'dim', text: `${S.n} of ${S.n + S.need}` }) : h('b', { text: String(S.pct) }),
-        h('p', { text: S.pct == null ? `sessions so far. The score starts at ${K.SCORE.need}.` : `You did ${S.did} of the ${S.plan} minutes you set out to do in your last ${S.n} sessions. ${S.finished} of ${S.n} finished.${S.before ? ` The ${S.before.n} before: ${S.before.pct}.` : ''}` })),
+        h('p', { text: S.pct == null ? `sessions so far. The score starts at ${K.SCORE.need}.` : `${S.did} of ${S.plan} planned minutes done in your last ${S.n} sessions.${S.before ? ` The ${S.before.n} before: ${S.before.pct}.` : ''}` })),
       h('div', {}, h('small', { text: 'Streak' }), h('b', { text: R.n ? plural(R.n, 'day') : '0 days' }),
         h('p', { text: !R.n ? 'Finish one session today to start one.' : (R.risk ? 'Yesterday was missed. One today keeps it.' : R.today ? 'Today is in.' : 'One finished session keeps it today.') + (R.forgiven ? ` ${plural(R.forgiven, 'missed day')} forgiven.` : '') }))),
     h('div', { class: 'fx-week', role: 'img', 'aria-label': `Finished focus in the last 7 days: ${C.fmtDur(W.mins)} in ${plural(W.sessions, 'session')}` }, W.days.map(({ d, mins: v }) => { const i = h('i', { class: v ? 'on' : '' }); i.style.setProperty('--v', String(v / mx)); return h('div', { class: d === now.day ? 'now' : '' }, h('em', { text: v ? C.fmtDurS(v) : '' }), h('u', {}, i), h('span', { text: C.WD[C.dow(d)].slice(0, 3) })); })),
@@ -250,7 +246,7 @@ function after(s, mid, low) {
   const drop = (i, add) => { const x = A.st.focus.find((q) => q.id === s.id); if (add) keep(x.distractions[i]); x.distractions.splice(i, 1); save(add ? 'Kept in Later' : 'Thought dropped'); };
   const brk = K.breakFor(s.plan, A.st.prefs.brk), N = s.distractions.length;
   low.replaceChildren(...[
-    h('div', { class: 'fx-what' }, h('h2', { text: s.title }), h('p', { text: [wentAway ? `It ended at ${hm(s.end)} while you were away.` : `${hm(s.start)} to ${hm(s.end)}.`, D.n > 1 ? `${C.fmtDur(D.mins)} today in ${D.n} sessions.` : '', st.n > 1 && st.today ? `${st.n} days running.` : ''].filter(Boolean).join(' ') })),
+    h('div', { class: 'fx-what' }, h('h2', { text: s.title }), h('p', { text: [wentAway ? `It ended at ${hm(s.end)} while you were away.` : `${hm(s.start)} to ${hm(s.end)}.`, D.n > 1 ? `${C.fmtDur(D.mins)} today in ${D.n} sessions.` : '', st.n > 1 && st.today ? `${st.n}-day streak.` : ''].filter(Boolean).join(' ') })),
     locked ? h('div', { class: 'fx-ticked' }, sym('check'), h('span', { text: 'Task done and ticked off' }), done0 && done0.id === s.id ? b('Undo', undo, 'txt') : null)
       : h('div', { class: 'fx-ans', role: 'group', 'aria-label': 'How did it go?' }, h('p', { text: 'How did it go?' }), ans('done', t ? 'Task done' : 'Done'), ans('progress', 'Progress'), ans('stuck', 'Stuck')),
     o === 'stuck' ? h('label', { class: 'fx-why' }, h('span', { text: 'What is in the way?' }), h('input', { type: 'text', maxlength: '300', value: s.notes, autocomplete: 'off', onchange: (e) => { const x = A.st.focus.find((q) => q.id === s.id); if (x) { x.notes = C.clip(e.target.value, 300); ui.save('Session note'); } } })) : null,
@@ -308,5 +304,6 @@ export default {
   closePage() { page = null; shut(); },
   glance() { if (!A) return ''; const tm = tmr(); return tm ? `${K.clock(K.leftMs(tm, T().ms))} left on ${name(tm)}` : ''; },
   fold: false,
-  async page(el, a) { take(a); el.dataset.plxMod = 'focus'; page = el; page.replaceChildren(); if (dlg) dlg.__key = ''; on(); warm(); settle(); draw(); },
+  async page(el, a) { take(a); el.dataset.plxMod = 'focus'; page = el; const want = String(a.path || '').split('/')[0]; if (want && task(want) && !task(want).done) { pick = want; brkOver = false; if (asked()) setOpt({ ask: '' }); }   // x/focus/<task id>: the setup with that task picked (a running timer shows first); an old question gives way, its session is saved
+    page.replaceChildren(); if (dlg) dlg.__key = ''; on(); warm(); settle(); draw(); },
 };

@@ -24,21 +24,25 @@ function google(days) {
   return out;
 }
 function ctx(over) {
-  const A = api.ui.A, T = clock(), g = []; for (let k = 0; k < 15; k++) g.push(api.C.addDays(T.day, k));
-  return { st: A.st, tasks: A.tasks, today: T.day, nowMin: T.min, rules: normRules((store().get() || {}).rules), extra: google(g), draft: S.draft, what: S.what, ...(over || {}) };
+  const A = api.ui.A, T = clock(), g = []; for (let k = 0; k < 15; k++) { g.push(api.C.addDays(T.day, k)); if (S.day) g.push(api.C.addDays(S.day, k)); }
+  return { st: A.st, tasks: A.tasks, today: T.day, nowMin: T.min, rules: normRules((store().get() || {}).rules), extra: google([...new Set(g)]), draft: S.draft, what: S.what, ...(over || {}) };
 }
 const touched = () => Object.keys(S.draft).some((k) => (k === 'redo' ? S.draft.redo : S.draft[k] && Object.keys(S.draft[k]).length));
 const planOf = (c) => (S.mode === 'week' ? K.planWeek(c, S.day, 7) : K.planDay(c, S.day));
-const stayOf = (p) => new Map(p.blocks.map((b) => [b.id, { day: b.day, s: b.s }]));
+const stayOf = (p) => new Map(p.kept.filter((b) => b.id).concat(p.blocks).map((b) => [b.id, { day: b.day, s: b.s }]));
 const task = (id) => api.ui.A.tasks.find((t) => t.id === id) || { text: 'A task', id };
 const nice = (d) => { const w = api.C.dayWord(d, clock().day); return /^(Today|Tomorrow)$/.test(w) ? w : `${api.C.WDL[api.C.dow(d)]} ${Number(d.slice(8))}`; };
 
 /* ------------------------------------------------------------------ the one line on Today and Week */
 const lines = new Map();   // slot -> { sig, l }: worked out again only when his entries, the minute or the day changed
+function lineFor(slot) {
+  const { C } = api, A = api.ui.A, T = clock(), day = C.validDay(A.day || '') ? A.day : T.day, ws = C.weekStart(day);
+  try { return (slot || '').startsWith('week') ? (C.addDays(ws, 6) >= T.day ? K.line(ctx({ draft: {}, what: null, start: ws > T.day ? ws : T.day }), slot) : null) : day === T.day ? K.line(ctx({ draft: {}, what: null }), 'today-mid') : null; } catch (e) { console.warn('Plan: no line', e); return null; }
+}
 function drawLine(el, slot) {
-  const { ui, C } = api, A = ui.A, T = clock(), day = C.validDay(A.day || '') ? A.day : T.day, ws = C.weekStart(day), sig = [A.savedAt, A.tasks.length, T.day, T.min, day, JSON.stringify((store().get() || {}).rules)].join('|');
+  const { ui, C } = api, A = ui.A, T = clock(), day = C.validDay(A.day || '') ? A.day : T.day, sig = [A.savedAt, A.tasks.length, T.day, T.min, day, JSON.stringify((store().get() || {}).rules)].join('|');
   let c = lines.get(slot); if (c && c.sig === sig && c.el === el) return;
-  let l = null; try { if (slot.startsWith('week') ? C.addDays(ws, 6) >= T.day : day === T.day) l = K.line(ctx({ draft: {}, what: null, start: ws > T.day ? ws : T.day }), slot); } catch (e) { console.warn('Plan: no line', e); }
+  const l = lineFor(slot);
   lines.set(slot, { sig, el }); ui.clear(el); if (!l) return;
   el.appendChild(ui.h('div', { class: 'plx-auto' }, ui.h('div', { class: 'au-line' + (l.tone ? ' ' + l.tone : '') }, ui.h('p', {}, ui.h('b', { text: l.t }), ui.h('span', { text: l.sub })),
     ui.wcBtn(l.act, () => open(l.week ? 'week' : 'day', l.day), 'soft sm', null, { 'aria-label': `${l.act}: ${l.t}` }))));
@@ -116,11 +120,19 @@ function pushedRows(p) {
   return h('section', { class: 'au-sec' }, h('h3', { text: 'Moves to another day' }), p.pushed.map((x) => h('div', { class: 'au-o one' }, h('span', { class: 'au-ot' }, h('b', { text: task(x.id).text }), h('small', { text: `${nice(x.day)}${x.s != null ? ' at ' + K.tm(x.s) : ', no free gap yet: only the date moves'}` })), wcBtn('Keep it', () => setDraft('push', x.id, null), 'ghost sm', null, { 'aria-label': `Keep ${task(x.id).text} where it was` }))));
 }
 
+/** today's own check-in from the Habits part (read only): 'energy 2 of 5' or '5 h of sleep', else null */
+function lowToday() {
+  try { const c = ((api.store('habits', {}).get() || {}).checks || {})[clock().day]; if (!c) return null; if (c.energy >= 1 && c.energy <= 2) return `energy ${Math.round(c.energy)} of 5`; if (c.energy == null && c.sleep > 0 && c.sleep < 5.5) return `${Math.round(c.sleep * 10) / 10} h of sleep`; } catch (e) { /* the part is not there */ }
+  return null;
+}
 /** the what-if: chips, then one plain sentence about what changes. The list under it shows that version */
 function whatIf(base, p, cmp) {
-  const { h } = api.ui, list = K.whatIfs(ctx({ what: null }), base); if (!base.blocks.length || !list.length) return null;
+  const { h } = api.ui, list = K.whatIfs(ctx({ what: null }), base), low = base.week || S.day !== clock().day ? null : lowToday();
+  if (low) list.sort((a, b) => (b.k === 'tired') - (a.k === 'tired'));   // he wrote a low day in Habits: that question first, never switched on by itself
+  if (!base.blocks.length || !list.length) return null;
   const same = (a, b) => !!a && !!b && a.k === b.k && a.day === b.day && a.id === b.id;
   const sec = h('section', { class: 'au-sec au-if' }, h('h3', { text: 'What if' }), h('div', { class: 'au-chips', role: 'group', 'aria-label': 'What if' }, list.map((w) => h('button', { type: 'button', 'aria-pressed': String(same(w, S.what)), onclick: () => { S.what = same(w, S.what) ? null : w; paint(true); } }, w.label))));
+  if (low && !S.what && list[0].k === 'tired') sec.appendChild(h('p', { class: 'au-note', text: `You wrote ${low} today. "I am tired" moves the hard work to another day.` }));
   if (S.what && cmp) sec.appendChild(h('p', { class: 'au-then', role: 'status', text: then(base, p, cmp) }));
   return sec;
 }
@@ -129,7 +141,7 @@ function then(base, p, cmp) {
   const bits = [], gone = cmp.gone.filter((id) => !p.pushed.some((x) => x.id === id)), lateNow = p.blocks.filter((b) => b.late).length - base.blocks.filter((b) => b.late).length;
   if (gone.length) bits.push(`${names(gone)} ${gone.length === 1 ? 'drops' : 'drop'} out.`);
   if (cmp.fresh.length) bits.push(`${names(cmp.fresh)} ${cmp.fresh.length === 1 ? 'comes' : 'come'} in.`);
-  if (cmp.moved.length) bits.push(gone.length || cmp.fresh.length ? `${cmp.moved.length} move.` : `Everything still fits, ${cmp.moved.length} ${cmp.moved.length === 1 ? 'moves' : 'move'}.`);
+  if (cmp.moved.length) bits.push(gone.length || cmp.fresh.length ? `${cmp.moved.length} ${cmp.moved.length === 1 ? 'other moves' : 'others move'}.` : `Everything still fits, ${cmp.moved.length} ${cmp.moved.length === 1 ? 'task moves' : 'tasks move'}.`);
   if (lateNow > 0) bits.push(`${lateNow} would be late.`);
   if (!p.week && p.end != null && base.end != null && p.end !== base.end) bits.push(`Done by ${K.tm(p.end)}, not ${K.tm(base.end)}.`);
   return bits.length ? bits.join(' ') : 'Nothing changes. The plan holds.';
@@ -166,7 +178,7 @@ function glide(old) {
 function paint(keep) {
   if (!root || !root.isConnected) return; const { ui, C } = api, { h } = ui, T = clock();
   const old = keep ? new Map([...root.querySelectorAll('.au-row[data-id]')].map((e) => [e.dataset.id, e.getBoundingClientRect().top])) : null, cx = keep && root.querySelector('.au-chips') ? root.querySelector('.au-chips').scrollLeft : 0;
-  const plain = planOf(ctx({ draft: {}, what: null })), stay = stayOf(plain), base = touched() ? planOf(ctx({ what: null, stay })) : plain, p = S.what ? planOf(ctx({ stay: stayOf(base) })) : base, cmp = S.what ? K.compare(base, p) : null;
+  const plain = planOf(ctx({ draft: {}, what: null })), stay = S.draft.redo ? null : stayOf(plain), base = touched() ? planOf(ctx({ what: null, stay })) : plain, p = S.what ? planOf(ctx({ stay: stayOf(base) })) : base, cmp = S.what ? K.compare(base, p) : S.draft.redo ? { ...K.compare({ ...plain, blocks: plain.kept.concat(plain.blocks) }, p), fresh: [], gone: [] } : null;
   const act = document.activeElement, held = act && root.contains(act) && act !== root ? (act.getAttribute('aria-label') || act.id || act.textContent) : '';
   shown = { plan: p }; ui.clear(root); root.classList.add('plx-auto');
   const tm = C.addDays(T.day, 1), sel = S.mode === 'week' ? 'week' : S.day === T.day ? 'today' : S.day === tm ? 'tm' : 'day', tabs = [['today', 'Today'], ['tm', 'Tomorrow'], ['week', S.mode === 'week' && S.day > T.day ? 'Next week' : '7 days']]; if (sel === 'day') tabs.splice(2, 0, ['day', nice(S.day)]);
@@ -181,7 +193,7 @@ function paint(keep) {
   const acts = h('div', { class: 'au-acts' });
   if (can) acts.appendChild(ui.wcBtn(S.what ? 'Use this version' : p.week ? 'Plan my week' : 'Use this plan', () => use(p), '', 'check'));
   if (touched()) acts.appendChild(ui.wcBtn('Start again', () => { S.draft = {}; paint(true); }, 'ghost'));
-  else if (p.kept.length && !S.what) acts.appendChild(ui.wcBtn('Re-plan it all', () => { S.draft = { redo: true }; paint(true); }, can ? 'ghost' : 'soft', 'refresh'));
+  else if (p.kept.length && !S.what) acts.appendChild(ui.wcBtn('Re-plan it all', () => { S.draft = { redo: true }; const at = (l) => l.map((b) => `${b.id}${b.day}${b.s}`).sort().join(), n = planOf(ctx({ what: null })); if (at(n.blocks) === at(p.kept)) { S.draft = {}; api.toast('This is still the best plan'); return; } paint(true); }, can ? 'ghost' : 'soft', 'refresh'));
   if (!can && !p.kept.length && !p.out.length) acts.appendChild(ui.wcBtn('Add a task', () => (ui.quickAdd ? ui.quickAdd() : api.go('daily')), 'soft', 'plus'));
   if (acts.firstChild) hero.appendChild(acts);
   root.appendChild(hero);
@@ -221,11 +233,12 @@ function settle(path) {
   S.draft = {}; S.what = null; S.mode = m[1] ? 'week' : 'day';
   const seen = C.validDay(A.day || '') && A.day > T.day && C.daysBetween(T.day, A.day) <= 13 ? A.day : T.day;
   S.day = m[2] && C.validDay(m[2]) ? m[2] : S.mode === 'week' ? (C.weekStart(seen) > T.day ? C.weekStart(seen) : T.day) : seen;
-  if (S.day < T.day || C.daysBetween(T.day, S.day) > 60) S.day = T.day;
+  if (S.day < T.day || S.day > C.addDays(T.day, 730)) S.day = T.day;
   if (S.mode === 'day' && S.day === T.day && !m[2]) { const F = K.planDay(ctx({ draft: {}, what: null }), T.day).frames[0]; if (F.to - F.from < 30) S.day = C.addDays(T.day, 1); }
 }
 export default {
-  id: 'auto', title: 'Plan', line: 'Your tasks, placed around your day', slots: ['today-mid', 'week-top'], order: 20,
+  id: 'auto', title: 'Plan', line: 'Your tasks, placed around your day', slots: ['week-top'], order: 20, fold: false,   // one line, and none at all when there is nothing to say
+  glance(a) { boot(a); const l = lineFor(a.slot); return l ? l.t.replace(' have no time yet', ' to place') : ''; },
   mount(el, a) { boot(a); drawLine(el, a.slot); },
   update(a) { boot(a); drawLine(a.el, a.slot); },
   unmount() { lines.clear(); },

@@ -1,2 +1,110 @@
-{"lane":"p-focus","done":false,"summary":"A full-screen focus timer in the planner: one line on Today, 25, 50 or 90 minutes, then a ring of light that gathers as your minutes pass.","items":[],
-"wire":["plx/manifest.json (p-cap): {\"id\":\"focus\",\"title\":\"Focus\",\"line\":\"One task, one timer, full screen\",\"src\":\"./focus.js?v=1\",\"slots\":[\"today-mid\"],\"order\":10,\"page\":true,\"fold\":false}"],"left":[]}
+{
+ "lane": "p-focus",
+ "done": true,
+ "summary": "The planner has a real focus timer now: pick a task, 25, 50 or 90 minutes, then a full black screen where loose dust gathers into a ring of light as your minutes pass.",
+ "items": [
+  {
+   "t": "Today stays clean: nothing about focus unless a timer or break is on. Then it is one line: time left, the task, pause",
+   "k": "new",
+   "p": "planner.html#daily"
+  },
+  {
+   "t": "A session that ended while you were away asks how it went, in that same line, until you answer",
+   "k": "new",
+   "p": "planner.html#daily"
+  },
+  {
+   "t": "The first task offered is always the one Today already names",
+   "k": "fix",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Full-screen timer: up to 6,000 grains of light, and the lit part of the ring is exactly the part of the session that is done",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "After 12 seconds untouched only the ring, the clock and the task stay; a tap brings the buttons back",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "25, 50, 90 or any length from 5 to 180 minutes, and it tells you if it fits before your next event",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "The time comes from the clock: a locked phone, a closed tab, a reload or a wrong phone clock cannot break it",
+   "k": "fix",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "A session that ends while you are away is saved by itself, once, at the time it really ended. Before, it stayed unsaved until you answered",
+   "k": "fix",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Park a thought while you work; at the end keep each one in Later or drop it",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "At the end: Task done, Progress or Stuck (what is in the way?). Task done ticks the task, with Undo",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Stopped by mistake: I am not finished puts the timer back. Did not work: Don't count it",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Breaks: 5 minutes after a short one, 10 after 50, 20 after 90. The ring lets go of its light, then offers the task you were on",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Focus on it, or play on a task, opens the timer page with that task picked and one big Start button",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Rain, waves, deep noise and a warm hum, made on the phone, no download. Off until you tap",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Three soft notes at the end if you turn them on, and the screen stays on while the timer is open where the phone allows it",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Focus score: minutes done of the minutes you planned in your last 10 sessions. None under 5 sessions, and it says how it is made",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Streak of days with a finished session: one missed day is forgiven, never two",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "One timer and one history: Analytics, Reviews, the export and the old Focus page all count these sessions",
+   "k": "new",
+   "p": "planner.html#x/focus"
+  },
+  {
+   "t": "Checked: 31 fast tests, and the real planner tapped through on 4 screen sizes, with two pages open at once, with 0 errors",
+   "k": "test",
+   "p": "tests/test_w26_p-focus.mjs"
+  }
+ ],
+ "wire": [
+  "Done by p-cap on night-1226-p-all: the manifest line, and More > Focus / Focus on it / the old address open plx/focus.js. Nothing else to wire."
+ ],
+ "left": [
+  "Not tried on a real iPhone: smoothness, the sounds by ear and keeping the screen on",
+  "A locked iPhone cannot play the end notes: the timer stays right, but it is silent",
+  "The number of 60 pictures a second is not proven: this machine has no graphics chip"
+ ]
+}

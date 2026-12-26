@@ -119,7 +119,7 @@ function milestonesPanel(v, today) {
   const ms = v.item.milestones.slice().map((m, i) => ({ m, i })).sort((a, b) => (a.m.due || '9999').localeCompare(b.m.due || '9999') || a.i - b.i).map((x) => x.m);
   const done = ms.filter((m) => m.done).length;
   const p = panel({ title: 'Milestones', icon: 'layers', note: ms.length ? `${done} of ${ms.length}` : '', more: v.open, moreLabel: 'Open ' + (v.item.name || v.item.title) });
-  if (!ms.length) { p.appendChild(empty(null, 'No milestones yet.', ['Add milestone', () => addMilestone(v)])); return p; }
+  if (!ms.length) return h('button', { type: 'button', class: 'wc-panel wd-one', onclick: () => addMilestone(v) }, wico('layers'), h('span', { text: 'No milestones yet' }), h('b', {}, wico('plus'), 'Add milestone'));
   p.appendChild(h('ol', { class: 'wd-ms' }, ms.map((m) => h('li', { class: m.done ? 'done' : '' },
     h('button', { type: 'button', class: 'wd-dot', style: TAP, role: 'checkbox', 'aria-checked': String(m.done), 'aria-label': (m.done ? 'Not done: ' : 'Done: ') + m.text, onclick: () => { m.done = !m.done; commit(m.done ? 'Milestone done' : 'Milestone reopened'); } }, h('i', {}, wico('check'))),
     h('div', { class: 'wd-mst' }, h('span', { class: 't', text: m.text }), m.due ? meta(W.md(m.due, today), m.due < today && !m.done ? 'late' : '') : null)))));

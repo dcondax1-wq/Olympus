@@ -1,0 +1,1 @@
+{"lane":"p-review","done":false,"summary":"Your evening closes in three taps and your week writes its own review.","items":[{"t":"Close the day: three short steps, every loose end gets one tap (done, tomorrow, later)","k":"new","p":"planner.html#x/review/tonight"}],"wire":["python tools/plx_manifest.py --apply (adds review.js to plx/manifest.json)"],"left":[]}
