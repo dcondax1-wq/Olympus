@@ -380,6 +380,22 @@ def notice_line(res: dict) -> str:
     return (", ".join(parts) or "no channel")[:200]
 
 
+def _held(bot) -> tuple:
+    """(the LIT position really on the account or None, '' or what another account holds) for the status answer (q-engine 12-26):
+    the model also shows a trade that was never sent (entries paused), and ATLAS's open trade was answered as 'flat'. No account Names."""
+    pos = (getattr(bot, "state", None) or {}).get("position")
+    if getattr(bot, "_open_routed", 0) is None and not (getattr(getattr(bot, "adapter", None), "legs", None) or []):
+        pos = None
+    from .autoupdate import extra_flat_reason
+    o = extra_flat_reason(bot)
+    who = "" if not o else "other accounts unknown" if o.startswith("cannot tell") else \
+        ("ATLAS" if o.startswith("ATLAS") else "another account") + " has a trade open"
+    pos = pos if isinstance(pos, dict) and pos else None
+    if pos is None and not who and getattr(bot, "_open_routed", None) is not None:       # ATLAS on this account, or one the model lost
+        who = "a trade is open"
+    return pos, who
+
+
 def bot_status_text(bot) -> str:
     """One-line status for the phone: running, adapter / account, position, kill, LIT stage, version."""
     st = getattr(bot, "state", None) or {}
@@ -388,8 +404,10 @@ def bot_status_text(bot) -> str:
     if cfg:
         acct = getattr(getattr(bot, "adapter", None), "account", None) or cfg.get("nt_account")
         parts.append(f"{cfg.get('adapter', 'paper')}{(' ' + str(acct)) if acct else ''}")
-    pos = st.get("position")
-    parts.append(f"{'LONG' if pos.get('dir') == 1 else 'SHORT'} {pos.get('qty')} open" if isinstance(pos, dict) and pos else "flat")
+    pos, other = _held(bot)
+    parts.append(f"{'LONG' if pos.get('dir') == 1 else 'SHORT'} {pos.get('qty')} open" if pos else other or "flat")
+    if pos and other:
+        parts.append(other)
     if getattr(bot, "kill", False):
         parts.append("KILL flag on")
     try:
@@ -419,15 +437,16 @@ def status_sentence(bot) -> str:
     'ninjatrader', 'LIT stage' or version code. 'ℹ️ Bot status: running, flat, data 4 s old.' Never raises."""
     try:
         from .msg_style import E, one
-        st = getattr(bot, "state", None) or {}
         if not getattr(bot, "running", False):
             return one(f"{E['alarm']} Bot status: stopped, press START BOT on the PC.")
         bits = []
-        pos = st.get("position")
-        if isinstance(pos, dict) and pos:
+        pos, other = _held(bot)
+        if pos:
             bits.append(f"in a {'Long' if pos.get('dir') == 1 else 'Short'} {pos.get('qty') or ''} MNQ".replace("  ", " "))
-        else:
+        elif not other:
             bits.append("flat")
+        if other:
+            bits.append(other)
         h = getattr(bot, "health", None) or {}
         if h.get("entries_blocked"):
             bits.append("data stale, no new entries")

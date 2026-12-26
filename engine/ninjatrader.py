@@ -2619,6 +2619,10 @@ class NinjaTraderAdapter:
         leaves the position without its stop). Never FLATTENEVERYTHING / CANCELALLORDERS: with LIT 50K + account B 25K on one
         NinjaTrader those would also close the other account (help guide: they act on all accounts and connections).
         scope "global" (only the owner's HOLD TO KILL / remote kill / --kill on the primary): FLATTENEVERYTHING."""
+        with self.lock:                      # q-engine 12-26: called directly (the eval lanes) it ran in the middle of a poll's tick,
+            return self._kill(scope)         # which then placed a stop / target for the trade just closed
+
+    def _kill(self, scope: str) -> dict:
         if self.readonly:
             return {"ok": False, "error": "REFUSED: read-only adapter"}
         self.killed = True

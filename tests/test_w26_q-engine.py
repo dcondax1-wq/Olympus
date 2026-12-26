@@ -273,6 +273,22 @@ def r12_broken_pending_stop_never_blocks_a_kill(tmp):
     check("R12", "a waiting 'stop once flat' that breaks: a new KILL is still read and run", calls == [1], calls)
 
 
+def r13_status_tells_what_is_open(tmp):
+    pos = {"entry_t": int(WED), "dir": 1, "qty": 3}
+    mk = lambda **k: types.SimpleNamespace(**{"running": True, "cfg": {}, "state": {}, "adapter": None, "kill": False, "health": {},      # noqa: E731
+                                              "_open_routed": None, **k})
+    b = mk(acct_b=types.SimpleNamespace(position=lambda: {"qty": 2}, adapter=None))
+    for f in (rc.bot_status_text, rc.status_sentence):
+        s = f(b)
+        check("R13", f"{f.__name__}: ATLAS in a trade is not answered as flat", "flat" not in s and "ATLAS has a trade open" in s, s)
+        s = f(mk(state={"position": pos}))
+        check("R13", f"{f.__name__}: a trade only in the model (entries paused, never sent) is not told as open", "flat" in s and "3" not in s, s)
+        s = f(mk(_open_routed=int(WED)))
+        check("R13", f"{f.__name__}: a sent trade the model does not show (ATLAS on the same account) is not flat", "flat" not in s, s)
+        s = f(mk(state={"position": pos}, _open_routed=int(WED)))
+        check("R13", f"{f.__name__}: a real one still is", "flat" not in s and "3" in s, s)
+
+
 # ---------------------------------------------------------------------- the bot
 class Ad:
     """A broker adapter that records what it is asked to do."""
@@ -635,6 +651,18 @@ def n5_global_kill_reads_flat_back(tmp):
 
 
 # ---------------------------------------------------------------------- account B
+def n6_kill_waits_for_the_tick(tmp):
+    ad, fake = nt(tmp)[:2]
+    out = []
+    with ad.lock:                                             # the poll is in the middle of this account's tick
+        th = threading.Thread(target=lambda: out.append(ad.kill(scope="account")))
+        th.start()
+        time.sleep(0.3)
+        early = list(out) or ad.killed
+    th.join(20)
+    check("N6", "an eval lane's KILL never runs in the middle of the poll's own order work", not early and out and ad.killed, (early, out))
+
+
 def b2_state_saved_by_two_threads(tmp):
     b = types.SimpleNamespace(clock=lambda: WED, _log=lambda *a, **k: None, state_path=None)
     a = AB.AccountB(b, {"account": "Sim102", "label": "ATLAS", "rules": {}, "plan": "builder25k"}, state_path=os.path.join(tmp, "b.json"))
@@ -751,7 +779,7 @@ FETCH = rc.fetch
 if __name__ == "__main__":
     t0 = time.time()
     for fn in [v for k, v in list(globals().items()) if k[:2] in ("r1", "r2", "r3", "r4", "r5", "r6", "r8", "r9", "l1", "l2", "l3", "l4", "l5", "l6",
-                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "b1", "b2", "b3", "b4", "b5", "b6") and callable(v)]:
+                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "n6", "b1", "b2", "b3", "b4", "b5", "b6") and callable(v)]:
         case(fn)
     bad = sorted({f for f, ok in RES if not ok})
     print(f"\n{sum(ok for _, ok in RES)}/{len(RES)} passed in {time.time() - t0:.0f} s" + (f"; failing: {', '.join(bad)}" if bad else ""))

@@ -1,7 +1,7 @@
 {
  "lane": "q-engine",
  "done": false,
- "summary": "38 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
+ "summary": "40 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
  "items": [
   {
    "t": "Kill switch: it always answered OK. Now it says which account was not confirmed flat, so the phone can warn you",
@@ -194,7 +194,17 @@
    "p": "engine/account_b.py"
   },
   {
-   "t": "75 checks, about 4 seconds, offline; 58 of them fail on the code before these fixes",
+   "t": "Phone STATUS said 'flat' while ATLAS was in a trade, and 'in a Long' for a trade never sent. Now it says what is really open",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "KILL on an evaluation lane could run in the middle of the bot's own order work and leave a loose stop order. Now it waits its turn",
+   "k": "fix",
+   "p": "engine/ninjatrader.py"
+  },
+  {
+   "t": "84 checks, about 4 seconds, offline; 65 of them fail on the code before these fixes",
    "k": "test",
    "p": "tests/test_w26_q-engine.py"
   }
