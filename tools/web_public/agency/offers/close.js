@@ -22,7 +22,9 @@ const deal = () => S.deals.find((d) => d.id === S.cur) || null;
 function newDeal(data) { const d = { id: 'd' + Date.now().toString(36) + S.deals.length, data: data || { package: 'starter' }, done: {}, sent: '', status: '' }; S.deals.unshift(d); S.cur = d.id; save(); return d; }
 const need = () => deal() || newDeal();
 const intake = () => C.toIntake((deal() || { data: {} }).data);
-const brand = () => { const b = Object.assign({}, D.brand); for (const k of ['name', 'phone', 'email', 'postal']) if (S.me[k]) b[k] = S.me[k]; return b; };
+const read = (k) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
+const me = () => C.mine(S.me, read('agency.calls.v1'), read('agency.outreach.v1'));
+const brand = () => { const b = Object.assign({}, D.brand), x = me(); for (const k of Object.keys(x)) if (x[k]) b[k] = x[k]; return b; };
 const words = () => C.slots(intake(), D.book, brand(), D.words, today()).v;
 const named = () => !!intake().name;
 const answered = (t) => { const d = (deal() || { data: {} }).data; return t.pick ? !!d.need : t.fields.some(([k]) => String(d[k] || '').trim()); };
@@ -109,7 +111,7 @@ function offer() {
     cur.id === 'starter' && el('div', { class: 'sec' }, el('h3', { text: 'How they pay' }), el('div', { class: 'seg', role: 'group', 'aria-label': 'How they pay' }, pays.map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(how === v), text: t, onclick: () => { need().data.pay = v; save(); draw(); } }))),
       how !== 'once' && el('p', { class: 'sub', text: `Nothing upfront is ${C.usd(D.book.no_upfront.monthly)} a month for ${D.book.no_upfront.months} months, care plan included.` })),
     el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Make the papers', onclick: () => go('papers') })),
-    el('section', { class: 'own', 'aria-label': 'For you only' }, el('p', { class: 'they', text: 'For you only, first 12 months' }), el('p', { class: 'big', text: how === 'both' ? `${C.usd($m.none)} or ${C.usd($m.once)}` : C.usd($m.chosen) }),
+    el('details', { class: 'own' }, el('summary', { text: 'For you only' }), el('p', { class: 'they', text: 'What this deal pays you in 12 months' }), el('p', { class: 'big', text: how === 'both' ? `${C.usd($m.none)} or ${C.usd($m.once)}` : C.usd($m.chosen) }),
       el('p', { class: 'sub', text: how === 'both' ? `That is what you are paid if they stay and pay: nothing upfront, or pay once. Nothing upfront brings you ${C.usd($m.gap)} less, so name pay once first.` : how === 'none' ? `If they stay and pay. That is ${C.usd($m.gap)} less than if they pay once.` : 'If they stay and pay. Before your own costs and tax.' }),
       jobs ? el('p', { class: 'sub', text: `Their average job is ${C.usd(avg)}. The setup fee equals ${jobs === 1 ? 'one job or less' : jobs + ' jobs'}. Arithmetic, not a promise.` }) : null));
 }
@@ -125,7 +127,7 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 function download(name, text, type) { const u = URL.createObjectURL(new Blob([text], { type })), a = el('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { toast('This phone did not allow copying. Press and hold the text.'); } }
 function meForm() {
-  const b = brand(), fresh = (k) => S.me[k] || '';
+  const b = brand(), x = me(), fresh = (k) => x[k];
   const f = (k, label, at) => el('label', { class: 'fld' }, label, el('input', Object.assign({ name: k, value: fresh(k), maxlength: 120 }, at)));
   return el('form', { onsubmit: (e) => { e.preventDefault(); for (const [k, v] of new FormData(e.target)) S.me[k] = String(v).trim(); save(); draw(); toast(C.brandMissing(brand()) ? 'Still missing a real name, phone or email' : 'Saved on this phone'); } },
     f('name', 'Your agency name', { autocomplete: 'organization' }), f('phone', 'Phone', { type: 'tel', autocomplete: 'tel' }), f('email', 'Email', { type: 'email', autocomplete: 'email' }), f('postal', 'Postal address (the law asks for it in sales emails)', { autocomplete: 'street-address' }),
@@ -170,10 +172,10 @@ function follow() {
   const head = d.status === 'yes' ? 'They said yes' : d.status === 'no' ? 'They said no. Stop here.' : !d.sent ? 'Send it, then mark it sent' : next && next.state !== 'later' ? 'One to send today' : next ? 'Next one ' + C.shortDay(next.when) : 'All follow-ups done';
   const set = (s) => () => { d.status = d.status === s ? '' : s; save(); draw(); };
   const body = (f) => el('div', {}, el('div', { class: 'mail' }, el('b', { text: f.subject }), f.body),
-    el('div', { class: 'acts' }, C.validMail(mail) && !d.data.sample ? el('a', { class: 'btn' + (f === next ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
+    el('div', { class: 'acts' }, C.validMail(mail) && !d.data.sample && !d.data.no_email ? el('a', { class: 'btn' + (f === next ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
       el('button', { class: 'btn', type: 'button', text: 'Copy', onclick: () => copy(f.subject + '\n\n' + f.body) }),
       el('button', { class: 'btn', type: 'button', text: f.state === 'done' ? 'Not sent after all' : 'I sent it', onclick: () => { if (f.state === 'done') { delete d.done[f.id]; if (f.id === 'send') d.sent = ''; } else { d.done[f.id] = 1; if (f.id === 'send') d.sent = today(); } save(); draw(); } })));
-  return el('div', {}, el('h2', { text: head }), el('p', { class: 'sub', text: d.status === 'no' ? 'One thank you, then never again unless they write to you.' : 'You send every message yourself. Email only: a text needs their yes first. A no ends it.' }),
+  return el('div', {}, el('h2', { text: head }), el('p', { class: 'sub', text: d.status === 'no' ? 'One thank you, then never again unless they write to you.' : d.data.no_email ? 'They asked for no more emails. Call them, or hand the papers over in person.' : 'You send every message yourself. Email only: a text needs their yes first. A no ends it.' }),
     el('ol', { class: 'plan' }, rows.map((f) => el('li', {}, el('div', { class: 'h' }, el('b', { text: f.label }), el('span', { class: 'when ' + f.state, text: f.state === 'late' ? say.late + C.shortDay(f.when) : say[f.state] || C.shortDay(f.when) })),
       f === next ? body(f) : el('details', {}, el('summary', { text: 'Read it' }), body(f))))),
     el('div', { class: 'acts' }, el('button', { class: 'btn', type: 'button', 'aria-pressed': String(d.status === 'yes'), text: d.status === 'yes' ? 'Undo the yes' : 'They said yes', onclick: set('yes') }), el('button', { class: 'btn', type: 'button', 'aria-pressed': String(d.status === 'no'), text: d.status === 'no' ? 'Undo the no' : 'They said no', onclick: set('no') })));
@@ -217,12 +219,22 @@ function draw() {
 function go(t) { if (!PANES[t]) t = 'talk'; tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) { /* a framed page */ } draw(); window.scrollTo(0, 0); }
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); });
 $('tabs').addEventListener('keydown', (e) => { const k = Object.keys(PANES), i = k.indexOf(tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1 + k.length, Home: 0, End: k.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); go(k[n % k.length]); $('t-' + tab).focus(); });
-window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (PANES[t] && t !== tab) go(t); });
+window.addEventListener('hashchange', () => { if (D && location.hash.startsWith('#from=')) { handoff(); go('talk'); return; } const t = location.hash.slice(1); if (PANES[t] && t !== tab) go(t); });
+// from the call copilot: close.html#from=<one business>. The same business opens again, never twice; the address is cleaned at once
+function handoff() {
+  if (!location.hash.startsWith('#from=')) return;
+  let h = null; try { h = JSON.parse(decodeURIComponent(location.hash.slice(6))); } catch (e) { /* a cut link opens the page as usual */ }
+  try { history.replaceState(null, '', '#talk'); } catch (e) { /* */ }
+  if (!h || typeof h !== 'object' || !h.name) return;
+  const old = S.deals.find((x) => C.sameBiz(x.data, h));
+  if (old) { S.cur = old.id; if (h.noEmail) old.data.no_email = true; save(); } else newDeal(C.fromCall(h));
+}
 (async () => {
   try {
     const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
     const [w, book, b, sample] = await Promise.all(['closing.json?v=1', 'book.json?v=1', '../showcase/brand.json', 'sample.json?v=1'].map(get));
     D = { words: w, book, brand: b, sample };
+    handoff();
     go(location.hash.slice(1) || 'talk');
   } catch (e) {
     $('main').replaceChildren(el('h2', { text: 'It did not open' }), el('p', { class: 'sub', text: 'Your clients are safe on this phone. Check your signal and try again.' }), el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Try again', onclick: () => location.reload() })));

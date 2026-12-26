@@ -205,6 +205,19 @@ export function toIntake(d) {
   for (const k of ['contact', 'pay', 'avg_job', 'color', 'found', 'missed', 'need', 'decider', 'when']) if (s1(d[k])) out[k] = s1(d[k]);
   return out;
 }
+/** One business handed over by the call copilot. */
+export function fromCall(h) {
+  const d = { package: 'starter', name: s1(h.name), contact: s1(h.contact), phone: s1(h.phone), email: s1(h.email), town: s1(h.city), state: s1(h.state), zip: s1(h.zip),
+    domain: s1(h.website).replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/[/?#].*$/, ''), trade: s1(h.trade).replace(/_/g, ' ') };
+  if (h.noEmail) d.no_email = true;
+  if (h.sample) d.sample = true;
+  return d;
+}
+/** His own details: what he typed here, else what he already typed in the call copilot or the outreach page. */
+export function mine(me, calls, outreach) {
+  const c = (calls && calls.settings) || {}, o = (outreach && outreach.me) || {};
+  return { name: s1(me.name) || s1(c.biz) || s1(o.your_business), phone: s1(me.phone) || s1(c.phone) || s1(o.your_phone), email: s1(me.email) || s1(c.email) || s1(o.your_email), postal: s1(me.postal) || s1(c.address) || s1(o.postal_address) };
+}
 export function fromIntake(i) {
   const d = Object.assign({}, i);
   d.services = (i.services || []).map((x) => (typeof x === 'string' ? x : x[1] ? x[0] + ': ' + x[1] : x[0])).join('\n');
@@ -213,3 +226,4 @@ export function fromIntake(i) {
   return d;
 }
 export const validMail = (e) => /^[^\s@?&#<>"',;:()]+@[^\s@?&#<>"',;:()]+\.[A-Za-z]{2,}$/.test(s1(e));
+export const sameBiz = (d, h) => s1(d.name).toLowerCase() === s1(h.name).toLowerCase() && s1(d.town).toLowerCase() === s1(h.city).toLowerCase();

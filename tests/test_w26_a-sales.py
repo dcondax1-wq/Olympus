@@ -120,6 +120,9 @@ out.plan = C.plan({ sent: '2026-12-24', done: { send: 1 } }, fu, '2026-12-28').m
 out.no = C.plan({ sent: '2026-12-24', status: 'no' }, fu, '2026-12-28').map((f) => f.id);
 out.round = x.cases.slice(0, 5).map(([i]) => C.toIntake(C.fromIntake(i)));
 out.money = C.money(x.book, 'starter', 'once');
+const L = { name: 'Oak Deck Co', city: 'Frederick', phone: '(240) 200-0001', website: 'https://www.oakdeck.test/home?x=1', trade: 'auto_repair', noEmail: true };
+out.call = C.fromCall(L); out.same = [C.sameBiz({ name: 'OAK deck co', town: 'frederick' }, L), C.sameBiz({ name: 'Oak Deck Co', town: 'York' }, L)];
+out.mine = C.mine({ name: 'Mine' }, { settings: { biz: 'Old', phone: '1' } }, { me: { your_email: 'a@b.co' } });
 out.drill = [C.nextDrill(D, []).id, C.nextDrill(D, D.map((o) => ({ id: o.id, n: o.id === 'half' ? 10 : 90 }))).id];
 console.log(JSON.stringify(out));
 """
@@ -143,6 +146,8 @@ else:
     ok("d. a no stops the plan", o["no"] == ["no"])
     ok("d. a client file survives a trip through the phone", all(o["round"][i].get(k) == v for i in range(5) for k, v in CASES[i][0].items() if k not in ("_note", "avg_job")))
     ok("d. the owner's 12-month money is the price book's", o["money"]["once"] == st["setup"] + 12 * cp["monthly"] and o["money"]["none"] == 12 * nu["monthly"])
+    ok("d. a lead from the call copilot becomes a client, and is found again, not doubled", o["call"]["domain"] == "oakdeck.test" and o["call"]["trade"] == "auto repair" and o["call"]["no_email"] and o["same"] == [True, False], o["call"])
+    ok("d. his details come from here first, then the call copilot, then outreach", o["mine"] == {"name": "Mine", "phone": "1", "email": "a@b.co", "postal": ""}, o["mine"])
     ok("d. practice starts with the untried, then the weakest", o["drill"] == ["price", "half"], o["drill"])
 print(f"\n{'OK' if not FAILS else 'FAILED: ' + ', '.join(FAILS)}")
 sys.exit(1 if FAILS else 0)
