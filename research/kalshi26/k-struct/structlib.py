@@ -1,11 +1,9 @@
-"""k-struct: find sets of contracts that must pay more than they cost. Paper research, public reads only.
-
-One idea does every number ladder: let F(x) be the price of "the result is at least x". Every quote is a limit on F(a) - F(b), and so is common sense
-(F falls as x rises, F = $1 below everything, $0 above everything). If the limits contradict each other, the chain that contradicts is a set of
-contracts that pays more than it costs. A loop with a negative sum in that graph = such a set, and no loop = there is none, whatever the combination."""
+"""k-struct: books, sizes, dates and rules text for the scans in this folder. Paper research, public reads only.
+The set finder itself is kalshilab/strategies/_struct_graph.py."""
 import gzip
 import json
 import math
+import os
 import re
 import sys
 from collections import defaultdict
@@ -13,11 +11,8 @@ from collections import defaultdict
 sys.path.insert(0, "/home/user/kshare")
 
 
-def num(x):
-    try:
-        return float(x)
-    except (TypeError, ValueError):
-        return None
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+from kalshilab.strategies._struct_graph import bucket_grid, cut, cycles, fee1, num  # noqa: E402,F401  one copy of the finder: the paper strategy uses it too
 
 
 def load(path):
@@ -25,91 +20,19 @@ def load(path):
         return [json.loads(x) for x in f]
 
 
-def fee1(p, mult=1.0, rate=.07):
-    """fee of one contract, not rounded (rounding is applied to the whole order when a set is sized)"""
-    return rate * mult * p * (1 - p)
+def books(kx, tickers):
+    """{ticker: book}, 100 to a request. Kalshi wants `tickers=a&tickers=b` here: with commas it silently answers for one market only."""
+    out = {}
+    for i in range(0, len(tickers), 100):
+        r = kx.get("markets/orderbooks?" + "&".join("tickers=" + t for t in tickers[i:i + 100]), fresh=True) or {}
+        out |= {b["ticker"]: b for b in r.get("orderbooks", [])}
+    return out
 
 
 def quote(m):
     """(yes bid, yes ask) or None where nobody quotes. A set always buys: YES at the ask, NO at 1 - bid."""
     b, a = num(m.get("yes_bid_dollars")), num(m.get("yes_ask_dollars"))
     return (b if b and b > 0 and (num(m.get("yes_bid_size_fp")) or 0) >= 1 else None, a if a and a < 1 and (num(m.get("yes_ask_size_fp")) or 0) >= 1 else None)
-
-
-# ------------------------------------------------------------------ number ladders as a graph of limits
-def cut(m):
-    """The market as limits on F: (kind, low node, high node). node = (value, 0) for 'at or above value', (value, 1) for 'above value'."""
-    t, f, c = m.get("strike_type"), num(m.get("floor_strike")), num(m.get("cap_strike"))
-    if t in ("less", "greater") and f is not None and c is not None:         # Kalshi files "exactly 9" as "less" with both ends set: not a step
-        return None
-    if t == "greater" and f is not None:
-        return (f, 1), "HI"
-    if t == "greater_or_equal" and f is not None:
-        return (f, 0), "HI"
-    if t == "less" and c is not None:
-        return "LO", (c, 0)
-    if t == "less_or_equal" and c is not None:
-        return "LO", (c, 1)
-    if t == "between" and f is not None and c is not None:
-        return (f, 0), (c, 1)
-    return None
-
-
-def merge_nodes(points, grid):
-    """(a, above) and (a + grid, at or above) are the same line when results only come in steps of `grid`."""
-    if not grid:
-        return {p: p for p in points}
-    out = {}
-    for v, s in points:
-        out[(v, s)] = (round(v + grid, 6), 0) if s else (round(v, 6), 0)
-    return out
-
-
-def bucket_grid(ms):
-    """The step between two neighbouring ranges, if they show one."""
-    b = sorted((num(m["floor_strike"]), num(m["cap_strike"])) for m in ms if m.get("strike_type") == "between" and num(m.get("floor_strike")) is not None and num(m.get("cap_strike")) is not None)
-    d = {round(y[0] - x[1], 6) for x, y in zip(b, b[1:])}
-    return d.pop() if len(d) == 1 and 0 < min(d | {9}) <= 1 else 0
-
-
-def cycles(legs, grid=0, mid=False, flip=False):
-    """legs: [(market id, low node, high node, bid, ask, fee mult)]. Returns the best set as (edge per set, [(id, side)]) or None.
-    Bellman-Ford over limits F(u) - F(v) <= w."""
-    pts = {n for x in legs for n in x[1:3] if n not in ("LO", "HI")}
-    mg = merge_nodes(pts, grid)
-    order = ["LO"] + sorted(set(mg.values())) + ["HI"]
-    ix = {n: i for i, n in enumerate(order)}
-    E = [(ix["HI"], 0, 1.0, None), (0, ix["HI"], -1.0, None)]                 # F(LO) - F(HI) = 1 exactly
-    for i in range(len(order) - 1):                                          # F never rises
-        E.append((i, i + 1, 0.0, None))                                      # F(i+1) - F(i) <= 0 : edge i -> i+1
-    for t, lo, hi, bid, ask, mult in legs:
-        u, v = ix[mg.get(lo, lo)], ix[mg.get(hi, hi)]
-        if u == v:
-            continue
-        if ask is not None:
-            E.append((v, u, ask + fee1(ask, mult), (t, "YES")))              # F(u) - F(v) <= ask + fee
-        if bid is not None:
-            E.append((u, v, -bid + fee1(bid, mult), (t, "NO")))              # F(v) - F(u) <= -bid + fee
-    n = len(order)
-    d, pre = [0.0] * n, [None] * n
-    x = None
-    for _ in range(n + 1):
-        x = None
-        for k, (a, b, w, _l) in enumerate(E):
-            if d[a] + w < d[b] - 1e-9:
-                d[b], pre[b], x = d[a] + w, k, b
-        if x is None:
-            return None
-    for _ in range(n):
-        x = E[pre[x]][0]
-    cyc, y = [], x
-    while True:
-        k = pre[y]
-        cyc.append(E[k])
-        y = E[k][0]
-        if y == x:
-            break
-    return -sum(e[2] for e in cyc), [e[3] for e in cyc if e[3]]
 
 
 # ------------------------------------------------------------------ sizing on real books
@@ -153,6 +76,8 @@ def size(legs, pay):
             s += k
             ends.add(s)
     best = (0, 0.0, 0.0, 0.0)
+    if any(x.least == 1 for x in legs):                               # a Kalshi leg: whole contracts only
+        ends = {math.floor(n + 1e-9) for n in ends}
     for n in sorted(ends):
         if n < least:
             continue

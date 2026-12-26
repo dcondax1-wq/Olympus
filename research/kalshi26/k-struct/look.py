@@ -40,15 +40,14 @@ def look(sets):
         while i < len(sets):
             t = [x["ticker"] for x in sets[i]["legs"] if x.get("venue", "K") == "K"]
             new = [y for y in t if y not in tick]
-            if pack and (len(tick) + len(new) > 100 or sum(x.get("venue") == "P" for z in pack for x in z["legs"]) > 8):
+            if pack and (len(tick) + len(new) > 100 or sum(x.get("venue") == "P" for z in pack for x in z["legs"]) >= 19):
                 break
             tick += new
             pack.append(sets[i])
             i += 1
         B, tk = {}, time.time()
-        for j in range(0, len(tick), 100):
-            r = kx.get("markets/orderbooks", fresh=True, tickers=",".join(tick[j:j + 100]))
-            B |= {b["ticker"]: b for b in r["orderbooks"]}
+        if tick:
+            B = s.books(kx, tick)
         tk = time.time()
         for z in pack:
             legs, tp = [], tk

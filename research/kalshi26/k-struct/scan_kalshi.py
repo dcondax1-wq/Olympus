@@ -1,10 +1,15 @@
 """V1-V7 on one full look at every open Kalshi event. python scan_kalshi.py full.jsonl.gz series.json out.json
 Works from the listing's best quotes; look.py then reads the real books of what is found."""
 import json
+import re
 import sys
 from collections import Counter, defaultdict
 
 import structlib as s
+
+
+# series whose events end on the very same number at the very same second (both rules read)
+SAME = {("KX" + c, "KX" + c + "D") for c in "BTC ETH XRP BNB HYPE DOGE".split()} | {("KXSOLE", "KXSOLD"), ("KXINX", "KXINXU"), ("KXNASDAQ100", "KXNASDAQ100U")}
 
 
 def leg(m, side):
@@ -33,9 +38,11 @@ def run(E, series, flip=False, mid=False):
     for e in E:
         if e["mutually_exclusive"] and len(e["markets"]) > 1:
             if not e.get("me_known", True):                          # the one-winner flag was not in this list: number steps cannot be one-winner, and a sum far over $1 is no gap but several winners
-                if any(m.get("strike_type", "").startswith(("greater", "less")) for m in e["markets"]) and not any(m.get("strike_type") == "between" for m in e["markets"]) or sum(q[m["ticker"]][0] or 0 for m in e["markets"]) > 1.35:
+                if any(s.deadline(m) for m in e["markets"]) or any(m.get("strike_type", "").startswith(("greater", "less")) for m in e["markets"]) and not any(m.get("strike_type") == "between" for m in e["markets"]) or sum(q[m["ticker"]][0] or 0 for m in e["markets"]) > 1.35:
                     n["V1 skipped: several can win"] += 1
                     continue
+            if re.search(r"\btop \d+\b", e["title"], re.I) and not e.get("me_known", True):
+                continue
             n["V1 events"] += 1
             g = [(q[m["ticker"]][0], m) for m in e["markets"] if q[m["ticker"]][0]]
             g = [(b - s.fee1(b, mult(m["ticker"])), m) for b, m in g]
@@ -50,6 +57,19 @@ def run(E, series, flip=False, mid=False):
             a = [q[m["ticker"]][1] for m in e["markets"]]
             if all(a) and sum(a) + sum(s.fee1(x) for x in a) < 1:
                 n["YES on all listed under $1 (not proven, somebody else can win)"] += 1
+
+    # V1b "top N" events: at most N names can win (a tie at the line can break that, so a hit needs its rules read)
+    for e in E:
+        t = re.search(r"\btop (\d+)\b", e["title"], re.I)
+        if t and not any(s.cut(m) for m in e["markets"]) and len(e["markets"]) > int(t[1]):
+            n["V1b top-N events"] += 1
+            N = int(t[1])
+            g = [(b - s.fee1(b, mult(m["ticker"])), b, m) for m in e["markets"] if (b := q[m["ticker"]][0])]
+            ed = sum(x[0] for x in g) - N
+            best_n = max(n.get("V1b fullest, sum of bids over N x100", -999), round(100 * ed / N))
+            n["V1b fullest, sum of bids over N x100"] = best_n
+            if ed > 0 and len(g) > N:
+                add("V1b", ed, [{"ticker": m["ticker"], "side": "NO", "px": round(1 - b, 4)} for _, b, m in g], len(g) - N, f"top {N}")
 
     # V2, V3, V7 number ladders: same rules sentence apart from numbers, inside one event, then across sister events
     def graph(v, ms, note=""):
@@ -98,7 +118,7 @@ def run(E, series, flip=False, mid=False):
         for i, a in enumerate(es):
             for b in es[i + 1:]:
                 x, y = sorted((a["series_ticker"], b["series_ticker"]), key=len)
-                if y.startswith(x) and len(y) - len(x) <= 2 and x != "KXTRUTHSOCIAL" or x[:-1] == y[:-1]:   # KXTRUTHSOCIAL counts a week, KXTRUTHSOCIALD a day
+                if (x, y) in SAME or (y, x) in SAME:
                     ms = [m for m in a["markets"] + b["markets"] if s.cut(m)]
                     if len({m.get("custom_strike") and json.dumps(m["custom_strike"], sort_keys=True) for m in ms}) > 1:
                         continue
@@ -139,6 +159,58 @@ def run(E, series, flip=False, mid=False):
             if r and r[0] > 1e-6:
                 L = [{"ticker": t, "side": sd, "px": round(q[t][1] if sd == "YES" else 1 - q[t][0], 4)} for t, sd in r[1]]
                 add("V6", r[0], L, round(r[0] + sum(x["px"] + s.fee1(x["px"], mult(x["ticker"])) for x in L)), "winner and margin")
+
+    # V5 path: if the price is above X at the end of an hour or a day, then "ever above X" has happened, and the month's or year's "ever" follows from the hour's
+    for c, tick in {**{x: x for x in "BTC ETH SOL XRP BNB HYPE DOGE".split()}, "INX": "INX", "NASDAQ100": "NASDAQ100"}.items():
+        term, mx, mn = [], [], []
+        for e in E:
+            sr = e["series_ticker"]
+            r = re.fullmatch("KX" + tick + "(D|E|U|MAXH|MAXMON|MAXY|MINH|MINMON|MINY)?", sr)
+            if not r:
+                continue
+            for m in e["markets"]:
+                x = s.num(m.get("floor_strike")) if m.get("strike_type", "").startswith("greater") else s.num(m.get("cap_strike")) if m.get("strike_type", "").startswith("less") else None
+                k = r[1] or ""
+                if x is None:
+                    t = re.search(r"-T([0-9.]+)$", m["ticker"])
+                    x = float(t[1]) if t and re.search("is above|ever above|ever below", m.get("rules_primary") or "") else None
+                if x is None:
+                    continue
+                w = {"H": 0, "N": 1, "Y": 2}.get(k[-1:], 0)              # hour inside month inside year
+                if k.startswith("MAX"):
+                    mx.append((x, w, m))
+                elif k.startswith("MIN"):
+                    mn.append((x, w, m))
+                elif m.get("strike_type") in ("greater", "custom", "greater_or_equal"):
+                    term.append((x, m))
+        end = lambda m: m.get("close_time") or ""
+        pairs = [("max", a, b, xa, xb) for xa, a in term for xb, w, b in mx if xb <= xa and end(a) <= end(b)]
+        pairs += [("max", a, b, xa, xb) for xa, wa, a in mx for xb, w, b in mx if xb <= xa and wa < w]
+        pairs += [("min", a, b, xa, xb) for xa, wa, a in mn for xb, w, b in mn if xb >= xa and wa < w]
+        lows = [(a, b, xa, xb) for xa, a in term for xb, w, b in mn if xb > xa and end(a) <= end(b)]      # not above xa means at or below xa, so "ever below xb" is true
+        n["V5 path pairs"] += len(pairs) + len(lows)
+        best = None
+        for kind, a, b, xa, xb in pairs:                               # a implies b: YES b + NO a
+            ba, ab = q[a["ticker"]][0], q[b["ticker"]][1]
+            if flip:
+                ba, ab = q[b["ticker"]][0], q[a["ticker"]][1]
+            if ba and ab:
+                n["V5 path pairs quoted"] += 1
+                ed = ba - ab - s.fee1(ba, mult(a["ticker"])) - s.fee1(ab, mult(b["ticker"]))
+                n["placebo pairs that look like gaps"] += flip and ed > 0
+                if best is None or ed > best[0]:
+                    best = (ed, [{"ticker": b["ticker"], "side": "YES", "px": ab}, {"ticker": a["ticker"], "side": "NO", "px": round(1 - ba, 4)}])
+        for a, b, xa, xb in lows if not flip else []:                  # YES "above xa at the end" + YES "ever below xb"
+            aa, ab = q[a["ticker"]][1], q[b["ticker"]][1]
+            if aa and ab:
+                n["V5 path pairs quoted"] += 1
+                ed = 1 - aa - ab - s.fee1(aa, mult(a["ticker"])) - s.fee1(ab, mult(b["ticker"]))
+                if best is None or ed > best[0]:
+                    best = (ed, [{"ticker": b["ticker"], "side": "YES", "px": ab}, {"ticker": a["ticker"], "side": "YES", "px": aa}])
+        if best and best[0] > 0 and not flip:
+            add("V5", best[0], best[1], 1, "path " + c)
+        elif best and not flip:
+            n["V5 path closest " + c] = round(best[0], 4)
 
     # V4 / V5 deadlines: identical words apart from one date
     D = []

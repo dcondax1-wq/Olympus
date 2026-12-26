@@ -63,3 +63,22 @@ def test_deadlines_on_two_venues():
     k = s.deadline({"rules_primary": "If X happens before Jan 1, 2027, then the market resolves to Yes."})
     assert k[1] == (2027, 1, 1)
     assert s.deadline({"rules_primary": "If X is above 5 on Jan 1, 2027, then Yes."}) is None      # a day, not a deadline
+
+
+def test_paper_strategy_loads_and_finds_a_linked_gap():
+    from datetime import datetime, timezone
+    from kalshilab import base, config
+    found, bad = base.load_strategies()
+    st = {x.id: x for x in found}["k_struct_linked"]
+    assert not bad
+
+    def m(t, kind, bid, ask, **k):
+        return {"ticker": t, "strike_type": kind, "yes_bid_dollars": str(bid), "yes_ask_dollars": str(ask), "yes_bid_size_fp": "50", "yes_ask_size_fp": "50", "status": "active",
+                "market_type": "binary", "close_time": "2027-01-05T23:00:00Z", **k}
+    game = {"event_ticker": "KXNBAGAME-27JAN05AAABBB", "series_ticker": "KXNBAGAME", "category": "Sports", "markets": [m("KXNBAGAME-27JAN05AAABBB-AAA", "structured", .50, .52), m("KXNBAGAME-27JAN05AAABBB-BBB", "structured", .48, .50)]}
+    spread = {"event_ticker": "KXNBASPREAD-27JAN05AAABBB", "series_ticker": "KXNBASPREAD", "category": "Sports", "markets": [m("KXNBASPREAD-27JAN05AAABBB-AAA3", "greater", .60, .62, floor_strike=3.5)]}
+    ctx = base.Ctx(None, None, config.load(), now=datetime(2027, 1, 5, tzinfo=timezone.utc), events=[game, spread])
+    got = st.scan(ctx)
+    assert len(got) == 1 and got[0]["payout"] == 1 and {"ticker": "KXNBASPREAD-27JAN05AAABBB-AAA3", "side": "NO"} in got[0]["legs"]
+    spread["markets"][0].update(yes_bid_dollars="0.38", yes_ask_dollars="0.40")
+    assert st.scan(ctx) == []

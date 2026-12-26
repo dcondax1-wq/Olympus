@@ -60,8 +60,8 @@ def main(path, code, out, until, gap):
                             up15[m["ticker"]] = m
                 if tk in up15:
                     t.append(tk)
-        r = kx.get("markets/orderbooks", fresh=True, tickers=",".join(t[:100]))
-        now, B = time.time(), {b["ticker"]: b for b in r["orderbooks"]}
+        B = s.books(kx, t[:100])
+        now = time.time()
         for c, ms in S.items():
             M = {k: m for k, m in {**ms, **up15}.items() if k in B and (k in ms or k.startswith(f"KX{c}15M"))}
             legs, bid = [], 0
