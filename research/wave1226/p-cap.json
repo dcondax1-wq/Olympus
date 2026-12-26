@@ -1,0 +1,30 @@
+{
+ "lane": "p-cap",
+ "done": false,
+ "summary": "The planner is shorter than before on every page and does more: one Add box that reads plain sentences, one press plans your day or week, a focus timer, habits, goal roads, a close-the-day in 2 minutes, and alarms that ring from your iPhone's Calendar.",
+ "items": [
+  {"t": "Every page got shorter on the phone with everything on: Today 3,130 to 2,222 px, Week 2,342 to 1,862, Goals 1,470 to 1,233, Later 1,309 to 1,153, More 1,837 to 1,107", "k": "result", "p": "planner.html"},
+  {"t": "Nine lanes merged into one planner; each new part can be switched off or moved in More > Planner parts, and a broken part cannot take the page down", "k": "new", "p": "planner.html#x/parts"},
+  {"t": "Plan my day, Re-plan, Focus, Habits, Reviews and Add open the new parts; with a part switched off the older screen comes back", "k": "new", "p": "planner.html"},
+  {"t": "The same task was shown up to four times on Today: now once, with one play button to focus on it", "k": "fix", "p": "planner.html#daily"},
+  {"t": "Add and Undo stay in reach while he scrolls and never cover a row", "k": "fix", "p": "planner.html"},
+  {"t": "The planner's own Export now holds what every new part saves", "k": "fix", "p": "planner.html#more/settings"},
+  {"t": "A link to a part's inner page (a plan for one day, the sleep taps, a filled-in Add box) survives a reload", "k": "fix", "p": "planner.html#x/auto/week"},
+  {"t": "A save from an old phone version opens with nothing lost, and opening the planner writes nothing", "k": "test", "p": "tests/test_w26_p_cap.py"},
+  {"t": "One whole made-up week lived by touch: add, plan the week, undo, habit, focus with the page closed, close the day seven times, weekly review, move to an empty phone", "k": "test", "p": "tests/test_w26_p_week.py"},
+  {"t": "Fresh eyes on night shifts, midnight and the clock change: shifts keep their real end, days and times are right", "k": "fix", "p": "renaissance/wcday.js"}
+ ],
+ "wire": [
+  "after your bump_versions, last of all: python tools/plx_manifest.py --apply (the part list carries a fingerprint of each file)",
+  "sw.js, in notificationclick right after e.notification.close(): the line in research/wave1226/p-remind.json 'wire' (a tapped planner reminder opens the planner; without it, it opens Activity)",
+  "sw.js needs no list of plx files: the worker saves what the page loads, and the host loads every part after opening. If you keep a list: renaissance/plx/ manifest.json host.js host.css plxcore.js snaps.js add.js add-core.js add.css auto.js auto-core.js auto.css focus.js focus-core.js focus-scene.js focus-sound.js focus.css goals.js goals-core.js goals-scene.js goals.css habits.js habits-core.js habits.css review.js reviewcore.js reviewweek.js reviewyear.js review.css remind.js remind-card.js remind-core.js remind-safe.js remind.css",
+  "rooms.js, group planner, after Goals: { \"t\": \"Plan my day\", \"d\": \"Your tasks placed around shifts and events\", \"href\": \"planner.html#x/auto\" }, { \"t\": \"Focus\", \"d\": \"One task, one timer, full screen\", \"href\": \"planner.html#x/focus\" }, { \"t\": \"Habits\", \"d\": \"Routines, runs, sleep and energy\", \"href\": \"planner.html#x/habits\" }, { \"t\": \"Goal roads\", \"d\": \"How far, on time or not, the next step\", \"href\": \"planner.html#x/goals\" }, { \"t\": \"Review\", \"d\": \"Close the day, read the week, see the year\", \"href\": \"planner.html#x/review\" }, { \"t\": \"Reminders\", \"d\": \"Alarms in the iPhone's own Calendar\", \"href\": \"planner.html#x/remind\" }, { \"t\": \"Planner parts\", \"d\": \"Switch parts on, off or move them; backup\", \"href\": \"planner.html#x/parts\" }",
+  "no nightly command: everything runs on the phone"
+ ],
+ "left": [
+  "Not tried on a real iPhone: the sounds, keeping the screen on, the keyboard over the Add box, adding the Calendar file, the share sheet",
+  "A web app cannot ring while closed: the alarms go through the iPhone's Calendar in one file, and new ones need a new file",
+  "A long task is planned as one block, not split over two days; a repeating task is planned for its next date only",
+  "10 checks of the older weekly test were already red before this wave"
+ ]
+}
