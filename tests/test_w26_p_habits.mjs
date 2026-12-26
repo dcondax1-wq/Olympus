@@ -29,10 +29,12 @@ T('window: a routine may pass midnight', K.inWindow(S.routines[1], 23 * 60) && K
 const hs = [H('a'), H('b'), H('c'), H('w', { per: 'week', target: 2 })];
 T('line: no habits, no line', K.slotLine([], {}, S, today, 420) === null && K.slotLine([{ ...hs[0], archived: true }], {}, S, today, 420) === null);
 let l = K.slotLine(hs, {}, S, today, 420); T('line: the routine of the hour, its next step and minutes', l.kind === 'routine' && l.next.h.id === 'a' && l.n === 2 && l.left === 15, l);
-l = K.slotLine(hs, { [today]: { a: 1, b: 1 } }, S, today, 420); T('line: a finished routine gives way to the dots', l.kind === 'dots' && l.done === 2 && l.n === 4, l);
+l = K.slotLine(hs, { [today]: { a: 1, b: 1 } }, S, today, 420); T('line: a finished routine gives way to the dots', l.kind === 'dots' && l.done === 2 && l.n === 3 && l.items.length === 4, l);
 l = K.slotLine(hs, { [today]: { a: 1 } }, S, today, 720); T('line: outside every routine, the dots', l.kind === 'dots', l);
 l = K.slotLine(hs, { '2026-12-29': { w: 1 }, '2026-12-28': { w: 1 } }, S, '2026-12-30', 720); T('line: a weekly habit at its number leaves', !l.items.some((x) => x.h.id === 'w'), l);
 T('groups: every live habit appears exactly once, on weekdays and weekends', ['2026-12-28', '2026-12-27'].every((d) => K.groups(hs, {}, S, d, 0).flatMap((g) => g.steps).map((x) => x.h.id).sort().join() === 'a,b,c,w'));
+
+T('due: a weekly habit asks for a day only when the days left are just enough', !K.due(hs[3], {}, '2026-12-28') && !K.due(hs[3], {}, '2027-01-01') && K.due(hs[3], {}, '2027-01-02') && K.due(hs[3], { '2026-12-28': { w: 1 } }, '2027-01-03') && !K.due(hs[3], { '2026-12-28': { w: 1 }, '2026-12-29': { w: 1 } }, '2027-01-03'));
 
 // heat
 const ht = K.heat(hs, { [today]: { a: 1, w: 1 }, '2026-09-30': { a: 1 } }, today, 14, '');

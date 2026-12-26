@@ -1,7 +1,6 @@
 /* Habits and routines (plx/habits.js). Only the --wc-* names from wc.css, so light and dark follow the planner. Two groups of rules:
    the one line on Today (.hb-line), and the page + its sheets. Green = done, blue = now / chosen, amber = at risk. */
-[data-plx-mod="habits"][hidden], .plx-habits[hidden] { display: none; }
-.plx-habits button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:where(.plx-habits) button { font: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
 .plx-habits button:disabled { opacity: .4; }
 
 /* ---------- the line on Today: 56 px, one row ---------- */
@@ -25,7 +24,7 @@
 
 /* ---------- the page ---------- */
 .plx-habits .hb-page, .plx-habits .hb-side, .plx-habits .hb-main { display: flex; flex-direction: column; gap: var(--wc-gap); min-width: 0; }
-@media (min-width: 900px) { .plx-habits .hb-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: var(--wc-s4); } .plx-habits .hb-side { gap: var(--wc-s4); } }
+@media (min-width: 900px) { .plx-habits .hb-page { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; gap: var(--wc-s4); } .plx-habits .hb-page .hb-acts { grid-template-columns: 1fr; } .plx-habits .hb-page .hb-opts.seven { margin: 0 -8px; gap: 2px; } .plx-habits .hb-side { gap: var(--wc-s4); } }
 .plx-habits .hb-hero { display: flex; align-items: center; gap: var(--wc-s4); padding: var(--wc-s1) 0 var(--wc-s2); }
 .plx-habits .hb-ringbox { position: relative; flex: 0 0 auto; width: 72px; height: 72px; display: grid; place-items: center; }
 .plx-habits .hb-ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -106,7 +105,7 @@
 .plx-habits .l0 { background: var(--wc-track); }
 .plx-habits .l1 { background: color-mix(in srgb, var(--wc-green) 34%, var(--wc-track)); }
 .plx-habits .l2 { background: color-mix(in srgb, var(--wc-green) 58%, var(--wc-track)); }
-.plx-habits .l3 { background: color-mix(in srgb, var(--wc-green) 80%, var(--wc-track)); }
+.plx-habits .l3 { background: color-mix(in srgb, var(--wc-green) 88%, var(--wc-track)); }
 .plx-habits .l4 { background: var(--wc-green-t); }
 .plx-habits .hb-heat i.td { box-shadow: 0 0 0 2px var(--wc-surface), 0 0 0 3.5px var(--wc-blue-i); }
 .plx-habits .hb-legend { display: flex; justify-content: space-between; align-items: center; gap: var(--wc-s2); min-height: 32px; margin-top: var(--wc-s1); font-size: var(--wc-fs-small); color: var(--wc-text2); }

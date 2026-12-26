@@ -89,8 +89,14 @@ export function groups(habits, log, store, day, minute) {
 export function slotLine(habits, log, store, day, minute) {
   const G = groups(habits, log, store, day, minute), r = G.find((g) => g.r && g.now && g.steps.length && g.done < g.steps.length);
   if (r) return { kind: 'routine', id: r.r.id, name: r.r.name, next: r.steps.find((s) => !s.on), done: r.done, n: r.steps.length, left: r.left };
-  const all = G.flatMap((g) => g.steps).filter((s) => s.on || s.h.per !== 'week' || weekCount(log, s.h.id, day) < s.h.target);
-  return all.length ? { kind: 'dots', items: all, done: all.filter((s) => s.on).length, n: all.length } : null;
+  const all = G.flatMap((g) => g.steps).filter((s) => s.on || s.h.per !== 'week' || weekCount(log, s.h.id, day) < s.h.target), must = all.filter((s) => due(s.h, log, day)), free = all.filter((s) => !due(s.h, log, day));
+  return all.length ? { kind: 'dots', items: [...must, ...free], done: must.filter((s) => s.on).length, n: must.length } : null;   // a weekly habit with days to spare waits at the end, uncounted
+}
+/** does this day need the habit: daily ones always; a weekly one when it is ticked, or when only the days left can still reach its number */
+export function due(h, log, day) {
+  if (h.per !== 'week' || did(log, day, h.id)) return true;
+  const need = h.target - weekCount(log, h.id, day), left = 7 - between(monday(day), day);   // today included
+  return need > 0 && need >= left;
 }
 export function weekCount(log, id, day) { let n = 0; for (let d = monday(day); d <= day; d = addDays(d, 1)) if (did(log, d, id)) n++; return n; }
 

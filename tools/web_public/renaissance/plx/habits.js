@@ -4,7 +4,7 @@
  * The run rule is the planner's (C.habitStats): one missed day is forgiven, two in a row end it. */
 import * as K from './habits-core.js?v=1';
 
-let api = null, U = null, C = null, A = null, store = null, slotEl = null, pageEl = null, offStore = null, clock = 0, slotKey = '';
+let api = null, U = null, C = null, A = null, store = null, slotEl = null, pageEl = null, offStore = null, offMin = null, slotKey = '';
 let last = null;                                  // { id, at }: the habit just ticked, named for a moment in the line
 let mapOf = '', openAll = false;                  // the heat map's habit ('' = all), the comparisons unfolded
 let cache = { key: '', val: null };
@@ -22,6 +22,12 @@ function use(a) {
   api = a; U = a.ui; C = a.C; A = U.A;
   if (!store) { store = a.store('habits', K.BLANK); if (store.on) offStore = store.on(() => redraw()); }
 }
+/** the part's own css, once */
+let styled = null;
+const style = () => styled || (styled = new Promise((ok) => {
+  const href = new URL('habits.css?v=1', import.meta.url).href; if ([...document.styleSheets].some((x) => x.href === href)) { ok(); return; }
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = () => ok(); document.head.appendChild(l);
+}));
 /* ---------- writing ---------- */
 const put = (s) => { store.set(K.normStore(s)); };
 function commit(msg, undo) { U.commit(msg || '', undo); redraw(); }
@@ -65,22 +71,22 @@ function redraw() {
 }
 function drawSlot() {
   const h = U.h, t = T(), l = K.slotLine(live(), A.st.habitLog, S(), t.day, t.min); slotKey = lineKey(l);
-  slotEl.classList.add('plx-habits'); if (!l) { paint(slotEl, []); slotEl.hidden = true; return; } slotEl.hidden = false;
+  slotEl.classList.add('plx-habits'); if (!l) { slotEl.replaceChildren(); return; }
   if (l.kind === 'routine') {
     const x = l.next.h, bits = [`${l.name}`, `${l.done} of ${l.n}`, l.left ? `${l.left} min left` : ''].filter(Boolean).join(' · ');
     paint(slotEl, [h('div', { class: 'hb-line' },
       keyed(U.wcCheck(false, `Done: ${x.name}`, () => tick(x.id, t.day, true), { round: true }), 'line'),
-      h('button', { type: 'button', class: 'hb-say', 'data-k': 'open', 'aria-label': `${l.name} routine, ${l.done} of ${l.n} done. Next: ${x.name}. Open habits`, onclick: () => api.go('#x/habits') }, h('b', { text: x.name }), h('span', { text: bits })),
+      h('button', { type: 'button', class: 'hb-say', 'data-k': 'open', 'aria-label': `${l.name} routine, ${l.done} of ${l.n} done. Next: ${x.name}. Open habits`, onclick: () => api.go('x/habits') }, h('b', { text: x.name }), h('span', { text: bits })),
       h('span', { class: 'hb-pips', 'aria-hidden': 'true' }, Array.from({ length: Math.min(8, l.n) }, (_, i) => h('i', { class: i < l.done ? 'on' : '' }))))]);
     return;
   }
-  const room = slotEl.clientWidth || 360, cap = Math.max(3, Math.floor((room - 118) / 46)), show = l.items.length <= cap ? l.items : l.items.slice(0, cap - 1), more = l.n - show.length;
+  const room = slotEl.clientWidth || 360, cap = Math.max(3, Math.floor((room - 118) / 46)), show = l.items.length <= cap ? l.items : l.items.slice(0, cap - 1), more = l.items.length - show.length;
   const fresh = last && Date.now() - last.at < 2500 ? habit(last.id) : null;
   paint(slotEl, [h('div', { class: 'hb-line' },
-    h('button', { type: 'button', class: 'hb-say', 'data-k': 'open', 'aria-label': `Habits, ${l.done} of ${l.n} done today. Open habits`, onclick: () => api.go('#x/habits') },
-      h('b', { text: fresh ? fresh.name : 'Habits' }), h('span', { text: l.done === l.n ? 'All done' : fresh ? 'Done' : `${l.done} of ${l.n}` })),
+    h('button', { type: 'button', class: 'hb-say', 'data-k': 'open', 'aria-label': `Habits, ${l.done} of ${l.n} done today. Open habits`, onclick: () => api.go('x/habits') },
+      h('b', { text: fresh ? fresh.name : 'Habits' }), h('span', { text: l.done >= l.n ? 'All done' : fresh ? 'Done' : `${l.done} of ${l.n}` })),
     h('div', { class: 'hb-dots', role: 'group', 'aria-label': 'Habits today' }, show.map((s) => h('button', { type: 'button', class: 'hb-dot' + (s.on ? ' on' : '') + (fresh && fresh.id === s.h.id ? ' just' : ''), 'data-k': 'd' + s.h.id, 'aria-pressed': String(s.on), 'aria-label': s.h.name, title: s.h.name, onclick: () => tick(s.h.id, t.day) }, h('i', {}, U.icon(K.iconOf(s.h.name))))),
-      more > 0 ? h('button', { type: 'button', class: 'hb-dot more', 'data-k': 'more', 'aria-label': `${more} more habits`, onclick: () => api.go('#x/habits') }, h('i', { text: '+' + more })) : null))]);
+      more > 0 ? h('button', { type: 'button', class: 'hb-dot more', 'data-k': 'more', 'aria-label': `${more} more habits`, onclick: () => api.go('x/habits') }, h('i', { text: '+' + more })) : null))]);
   if (fresh) { const at = last.at; setTimeout(() => { if (last && last.at === at) { last = null; if (slotEl && slotEl.isConnected) drawSlot(); } }, 2500); }
 }
 const lineKey = (l) => (l ? l.kind + (l.id || '') + (l.next ? l.next.h.id : '') + l.done + '/' + l.n : '');
@@ -107,8 +113,7 @@ function ring(done, n) {
 }
 function todayPanel() {
   const h = U.h, t = T(), s = S(), G = K.groups(live(), A.st.habitLog, s, t.day, t.min), all = G.flatMap((g) => g.steps);
-  const met = (x) => x.h.per === 'week' && !x.on && K.weekCount(A.st.habitLog, x.h.id, t.day) >= x.h.target;
-  const done = all.filter((x) => x.on).length, n = all.filter((x) => !met(x)).length, cur = G.find((g) => g.r && g.now && g.done < g.steps.length), next = cur ? cur.steps.find((x) => !x.on) : null;
+  const done = all.filter((x) => x.on).length, n = all.filter((x) => K.due(x.h, A.st.habitLog, t.day)).length, cur = G.find((g) => g.r && g.now && g.done < g.steps.length), next = cur ? cur.steps.find((x) => !x.on) : null;
   const p = h('section', { class: 'wc-panel hb-today', id: 'hbToday', 'aria-label': 'Habits today' }, h('div', { class: 'hb-hero' }, ring(done, n),
     h('div', { class: 'hb-herot' }, h('h3', { text: done >= n ? 'All done today' : `${done} of ${n} done today` }),
       h('p', { text: done >= n ? 'Nothing left. See you tomorrow.' : next ? `Next: ${next.h.name}${cur.left ? `. ${cur.left} min left in ${cur.r.name}` : ''}` : `${pl(n - done, 'habit')} to go` }))));
@@ -128,12 +133,12 @@ function todayPanel() {
   return p;
 }
 function row(x, t, miss) {
-  const h = U.h, id = x.h.id, R = K.runs(x.h, A.st.habitLog, t.day), wk = K.weekCount(A.st.habitLog, id, t.day), mon = K.monday(t.day);
+  const h = U.h, id = x.h.id, R = K.runs(x.h, A.st.habitLog, t.day), wk = K.weekCount(A.st.habitLog, id, t.day), from = C.addDays(t.day, -6);
   const run = x.h.per === 'week' ? `${wk} of ${x.h.target} this week${R.now ? ` · ${pl(R.now, 'week')} in a row` : ''}` : R.now ? `${R.now}-day run` : 'Starts today';
   const risk = !x.on && x.h.per === 'day' && R.now > 1 && miss.some((m) => m.id === id);
   return h('li', { class: 'wc-row hb-row' + (x.on ? ' done' : '') }, keyed(U.wcCheck(x.on, (x.on ? 'Undo: ' : 'Done: ') + x.h.name, () => tick(id, t.day, true), { round: true }), 't' + id),
     h('button', { type: 'button', class: 'main', 'data-k': 'h' + id, 'aria-label': `${x.h.name}, ${run}. Open`, onclick: () => openHabit(id) }, h('span', { class: 't', text: x.h.name }), h('span', { class: 'wc-meta' + (risk ? ' risk' : ''), text: [risk ? `Missed yesterday. Today keeps the ${R.now}-day run` : run, risk ? '' : mins(x.m)].filter(Boolean).join(' · ') })),
-    h('span', { class: 'hb-wk', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = C.addDays(mon, k); return h('i', { class: (K.did(A.st.habitLog, d, id) ? 'on' : '') + (d > t.day ? ' pre' : '') + (d === t.day ? ' td' : '') }); })));
+    h('span', { class: 'hb-wk', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = C.addDays(from, k); return h('i', { class: (K.did(A.st.habitLog, d, id) ? 'on' : '') + (x.h.created && d < x.h.created ? ' pre' : '') + (d === t.day ? ' td' : '') }); })));
 }
 /* ---------- sleep and energy ---------- */
 function checkRows(day, words) {
@@ -158,20 +163,20 @@ function checkPanel() {
 /* ---------- the heat map ---------- */
 function mapPanel() {
   const h = U.h, t = T(), H = live(); if (mapOf && !H.some((x) => x.id === mapOf)) mapOf = '';
-  const first = H.map((x) => K.startOf(x, A.st.habitLog, t.day)).sort()[0] || t.day, room = Math.max(280, Math.min(560, (pageEl.clientWidth >= 900 ? pageEl.clientWidth / 2 : pageEl.clientWidth) - 36) - 30), fit = Math.floor(room / 18);
+  const first = H.map((x) => K.startOf(x, A.st.habitLog, t.day)).sort()[0] || t.day, room = Math.max(280, Math.min(560, (innerWidth >= 900 ? 340 : pageEl.clientWidth) - 36) - 30), fit = Math.floor(room / 18);
   const weeks = Math.min(fit, Math.max(10, Math.ceil((K.between(K.monday(first), t.day) + 1) / 7) + 1)), M = K.heat(H, A.st.habitLog, t.day, weeks, mapOf);
   const flat = M.flat().filter((x) => !x.later && x.n), d30 = flat.filter((x) => x.d > C.addDays(t.day, -30)), done = d30.reduce((a, x) => a + x.done, 0), n = d30.reduce((a, x) => a + x.n, 0);
   const p = U.wcPanel({ icon: 'calgrid', title: 'Every day', side: n ? `${Math.round((done / n) * 100)}% in 30 days` : null, id: 'hbMap' });
   if (H.length > 1) p.appendChild(h('div', { class: 'hb-pick', role: 'group', 'aria-label': 'Which habit' }, [['', 'All'], ...H.map((x) => [x.id, x.name])].map(([v, l]) => h('button', { type: 'button', 'data-k': 'm' + v, 'aria-pressed': String(v === mapOf), onclick: () => { mapOf = v; drawPage(); } }, l))));
   const grid = h('span', { class: 'hb-heat', 'aria-hidden': 'true' }), mons = h('span', { class: 'hb-mons', 'aria-hidden': 'true' }); grid.style.setProperty('--w', String(weeks)); mons.style.setProperty('--w', String(weeks));
-  let lab = -9; M.forEach((w, i) => { const m = Number(w[0].d.slice(5, 7)), was = i ? Number(M[i - 1][0].d.slice(5, 7)) : 0; if (m !== was && i - lab >= 3 && (i || Number(w[0].d.slice(8)) < 22)) { const b = h('i', { text: C.MON[m - 1] }); b.style.gridColumn = `${i + 1} / span 3`; mons.appendChild(b); lab = i; } });
+  let lab = -9; M.forEach((w, i) => { const m = Number(w[0].d.slice(5, 7)), was = i ? Number(M[i - 1][0].d.slice(5, 7)) : 0; if (m !== was && i - lab >= 3 && (i || w[0].d.slice(5, 7) === C.addDays(w[0].d, 14).slice(5, 7))) { const b = h('i', { text: C.MON[m - 1] }); b.style.gridColumn = `${i + 1} / span 3`; mons.appendChild(b); lab = i; } });
   for (const w of M) for (const x of w) grid.appendChild(h('i', { class: 'l' + K.level(x.p) + (x.d === t.day ? ' td' : '') }));
   p.append(h('button', { type: 'button', class: 'hb-map', 'data-k': 'map', 'aria-label': `The last ${weeks} weeks${mapOf ? ` of ${habit(mapOf).name}` : ''}: ${done} of ${n} done in 30 days. Open a day to fix it`, onclick: (e) => {
     const r = grid.getBoundingClientRect(); let d = C.addDays(t.day, -1);
     if (e.clientX && e.clientX >= r.left && e.clientY >= r.top) { const w = M[Math.min(weeks - 1, Math.floor(((e.clientX - r.left) / r.width) * weeks))], c = w[Math.min(6, Math.max(0, Math.floor(((e.clientY - r.top) / r.height) * 7)))]; d = c.d > t.day ? t.day : c.d; }
     daySheet(d);
   } }, h('span', { class: 'hb-days', 'aria-hidden': 'true' }, ['Mon', '', 'Wed', '', 'Fri', '', 'Sun'].map((x) => h('i', { text: x }))), h('span', { class: 'hb-mapin' }, mons, grid)),
-  h('div', { class: 'hb-legend' }, h('span', { text: 'Tap a day to see or fix it' }), h('span', { class: 'k', 'aria-hidden': 'true' }, mapOf ? ['Missed', h('i', { class: 'l0' }), h('i', { class: 'l4' }), 'Done'] : ['None', [0, 1, 2, 3, 4].map((l) => h('i', { class: 'l' + l })), 'All'])));
+  h('div', { class: 'hb-legend' }, h('span', { text: 'Tap a day to fix it' }), h('span', { class: 'k', 'aria-hidden': 'true' }, mapOf ? ['Missed', h('i', { class: 'l0' }), h('i', { class: 'l4' }), 'Done'] : ['None', [0, 1, 2, 3, 4].map((l) => h('i', { class: 'l' + l })), 'All'])));
   if (mapOf) p.appendChild(U.wcMore(`Open ${habit(mapOf).name}`, () => openHabit(mapOf)));
   return p;
 }
@@ -191,15 +196,16 @@ function pair(r) {
 }
 function togetherPanel() {
   const h = U.h, G = together(), p = U.wcPanel({ icon: 'scale', title: 'What goes together', id: 'hbTogether' });
-  const rows = G.ready.map((r) => pair({ ...r }));
+  const rows = G.ready.map((r) => pair(r));
   if (rows.length) {
-    p.appendChild(h('ul', { class: 'hb-pairs' }, rows.slice(0, 2)));
-    if (rows.length > 2) { const d = h('details', { class: 'wc-subfold', open: openAll }, h('summary', { 'data-k': 'all' }, `All ${rows.length} comparisons`, U.icon('chev-d')), h('ul', { class: 'hb-pairs' }, rows.slice(2))); d.addEventListener('toggle', () => { openAll = d.open; }); p.appendChild(d); }
+    const top = Math.max(1, Math.min(2, G.ready.filter((r) => r.clear).length));   // what stands out, else the widest gap; the rest folds
+    p.appendChild(h('ul', { class: 'hb-pairs' }, rows.slice(0, top)));
+    if (rows.length > top) { const d = h('details', { class: 'wc-subfold', open: openAll }, h('summary', { 'data-k': 'all' }, `${rows.length - top} more`, U.icon('chev-d')), h('ul', { class: 'hb-pairs' }, rows.slice(top))); d.addEventListener('toggle', () => { openAll = d.open; }); p.appendChild(d); }
   } else {
     const w = G.waiting[0]; p.append(h('p', { class: 'hb-lead', text: 'Too few days yet.' }),
       h('p', { class: 'hb-note', text: w && (w.nYes || w.nNo) ? `Closest: ${ASK[w.what].toLowerCase()}. ${w.label1}: ${w.nYes}. ${w.label0}: ${w.nNo}. Each side needs ${K.MIN_N}.` : `Write sleep and energy for a while. Each side of a comparison needs ${K.MIN_N} days.` }));
   }
-  p.appendChild(h('p', { class: 'hb-note', text: `Together is not because: both can have the same cause. Last ${K.LOOK_BACK} days, only days you used the planner, at least ${K.MIN_N} on each side. "Stands out" passed a test against luck.` }));
+  p.appendChild(h('p', { class: 'hb-note', text: `Together is not because. Both can have the same cause. Counted over ${K.LOOK_BACK} days, at least ${K.MIN_N} on each side. "Stands out" also passed a check against luck.` }));
   return p;
 }
 function oldPanel() {
@@ -281,10 +287,11 @@ function editRoutine(id) {
 export default {
   id: 'habits', title: 'Habits', line: 'Habits, routines, sleep and energy', slots: ['today-mid'], order: 50,
   async mount(el, a) {
-    use(a); slotEl = el; drawSlot();
-    clearInterval(clock); clock = setInterval(() => { if (!slotEl || !slotEl.isConnected || document.hidden) return; const t = T(), k = lineKey(K.slotLine(live(), A.st.habitLog, S(), t.day, t.min)); if (k !== slotKey) drawSlot(); }, 30000);
+    await style(); use(a); slotEl = el; drawSlot(); if (offMin) offMin();
+    offMin = a.bus && a.bus.on ? a.bus.on('minute', () => { const t = T(), k = lineKey(K.slotLine(live(), A.st.habitLog, S(), t.day, t.min)); if (k !== slotKey) drawSlot(); }) : null;   // the routine of the hour comes and goes by itself
   },
   update(a) { if (a) use(a); redraw(); },
-  unmount() { clearInterval(clock); clock = 0; slotEl = null; if (offStore) { offStore(); offStore = null; } store = null; },
-  async page(el, a) { use(a); pageEl = el; drawPage(); },
+  unmount() { if (typeof offMin === 'function') offMin(); if (typeof offStore === 'function') offStore(); offMin = offStore = store = slotEl = null; },
+  async page(el, a) { await style(); use(a); pageEl = el; drawPage(); },
+  closePage() { pageEl = null; },
 };
