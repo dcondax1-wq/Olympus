@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-25T21:04:02-05:00",
- "total": 1510,
+ "total": 1566,
  "areas": [
   {
    "id": "markets",
@@ -18,8 +18,8 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 394,
-   "new7": 37
+   "n": 437,
+   "new7": 66
   },
   {
    "id": "business",
@@ -30,7 +30,7 @@
   {
    "id": "system",
    "label": "System",
-   "n": 12,
+   "n": 25,
    "new7": 0
   }
  ],
@@ -122,5 +122,5 @@
    "day": "2026-12-25"
   }
  ],
- "headline": "Olympus' brain: 1,510 linked notes, 70 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
+ "headline": "Olympus' brain: 1,566 linked notes, 99 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - no reaction history for it in the repo."
 }
