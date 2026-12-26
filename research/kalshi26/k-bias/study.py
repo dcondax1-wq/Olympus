@@ -105,6 +105,7 @@ def cells(B):
     for r in B:
         bd = next(f"{round(a*100)}-{round(b*100)}c" for a, b in BANDS if a - 1e-9 <= r["p"] < b)
         C[f"{r['k']} | {r['T']} | buy {r['side'].upper()} | {bd}"].append(r); C[f"{r['k']} | {r['T']} | buy {r['side'].upper()} | all prices"].append(r)
+        if r["k"].startswith("say"): C[f"say: all four | {r['T']} | buy {r['side'].upper()} | {bd}"].append(r); C[f"say: all four | {r['T']} | buy {r['side'].upper()} | all prices"].append(r)
         if r["gap"] is not None:
             for th in (.05, .10, .20):
                 if r["gap"] >= th: C[f"word record says {round(th*100)}c+ cheap | {r['T']} | buy {r['side'].upper()}"].append(r)
@@ -155,3 +156,19 @@ if __name__ == "__main__":
         print("markets", dict(look), "bets", len(B), "cells", len(C), "counted", len(el), "bar", round(bar, 2))
         for x in T[:14] + T[-8:]: print(x["cell"], {k: x[k] for k in ("n", "events", "won", "price", "cents", "t", "lo", "hi")}, "CARRIED" if x["carried"] else "")
         print(json.load(open(f"{HERE}/pick.json"))["placebo"])
+    if sys.argv[1] == "check":
+        P = json.load(open(f"{HERE}/pick.json")); V, look2 = bets("check"); C1, C2 = cells(B), cells(V); best = P["carried"] or [P["cells"][0]["cell"]]
+        both = [dict(cell=x["cell"], pick=x, check=stat(C2.get(x["cell"], []))) for x in P["cells"]]
+        for x in both: x["survives"] = bool(x["pick"]["carried"] and x["check"].get("lo", -1) > 0)
+        def pool(R, side): return stat([r for r in R if r["side"] == side and r["k"].startswith("say")])
+        res = dict(at=time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), pick_markets=P["markets"], check_markets=dict(look2), bets=[len(B), len(V)], defined=P["defined"], counted=P["counted"], bar=P["bar"], carried=P["carried"],
+                   survive=[x["cell"] for x in both if x["survives"]], same_sign=sum(1 for x in both if x["check"].get("n", 0) >= 10 and x["check"]["cents"] > 0 and x["pick"]["cents"] > 0),
+                   pick_positive=sum(x["pick"]["cents"] > 0 for x in both), placebo=P["placebo"], calibration_pick=P["calibration"], calibration_check=calib(V),
+                   blind={w: {s: pool(R, s) for s in ("yes", "no")} for w, R in (("pick", B), ("check", V))}, cells=both)
+        json.dump(res, open(f"{HERE}/results.json", "w"), indent=1)
+        cell = best[0]; rows_ = sorted([(r, "pick") for r in C1[cell]] + [(r, "check") for r in C2.get(cell, [])], key=lambda x: x[0]["at"])[-1500:]
+        json.dump(dict(cell=cell, carried=bool(P["carried"]), note="paper study, one contract a bet; price = the worse of the ask at the decision and the next hour's opening ask",
+                       rows=[dict(ticker=r["t"], side=r["side"].upper(), at=time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime(r["at"])), price=r["p"], fee=r["fee"], result=r["won"], day=r["day"], event=r["e"], part=w) for r, w in rows_]), open(f"{HERE}/bets.json", "w"), separators=(",", ":"))
+        print("check markets", dict(look2), "bets", len(V), "survive", res["survive"], "same sign", res["same_sign"], "of", res["pick_positive"])
+        for x in both[:16]: print(x["cell"], "| PICK", {k: x["pick"][k] for k in ("n", "events", "cents", "t")}, "| CHECK", {k: x["check"].get(k) for k in ("n", "events", "won", "price", "cents", "t", "lo", "hi")})
+        print(json.dumps(res["blind"]))
