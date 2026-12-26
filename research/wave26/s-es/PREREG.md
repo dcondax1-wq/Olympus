@@ -55,3 +55,12 @@ A-F showed: ES fails before costs too (+0.11R a trade against NQ's +0.55R on the
   Limits: 2026 only (no older 1-minute data); clock windows move by up to 4 minutes; the 02:00 and 09:30 openings fall inside a candle for offsets 1-4, a real handicap for an opening-range or open-sweep rule.
 - I per-period table of C2, and the chance that NQ's own 2021-10..2025-04 edge produces NQ's 2026 result by luck (week bootstrap). C2 is NOT independent proof: ES moves with NQ, so it inherits any luck in the NQ picks.
 Count: 34 + 1 + 10 = 45.
+
+## Addendum 2 (written AFTER seeing G-I, before running J-L)
+Seen: ATLAS 2026 before costs 0.85R at offset 0, 0.24-0.38R at offsets 1-4 (40% kept). Rounding prices (G) changed nothing. In the fresh weeks (P4) the shifted books did as well as the normal one.
+- J Is the gap more than noise? Week-paired bootstrap of offset 0 minus the average of offsets 1-4, ATLAS and members, 2026 and per period. "Real gap" = 90% range above zero.
+- K Does the clock opening explain it? The same gap for entries between 03:00 and 09:25 ET only (EMA, no session opening inside the window) against entries 09:30-12:00.
+- L Votes: a trade of the normal book counts a vote for each shifted book whose members signalled the same direction in the 30 minutes up to its entry (real clock time, known at entry).
+  L1 trade only with 2 or more votes of 4. L2 all five books at one fifth of the risk each ($50 a trade, scored with fractional size, so a paper yardstick, not tradable on a 25K).
+  Yes for L1 only if net $ AND net / max DD beat the normal book in P2, P3 and P4. No 2021-25 check is possible (no 1-minute data), so even a pass is a paper watch only, never a yes / no card.
+Count: 45 + 2 = 47 (J and K are diagnostics).
