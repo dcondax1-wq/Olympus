@@ -95,7 +95,7 @@ const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
   place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
-  host.dataset.mode = place; R.dataset.jm = place;
+  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : 'Ask anything';
   if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }

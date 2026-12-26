@@ -58,12 +58,13 @@ $('toLog').addEventListener('click', open); if ($('deskLog')) $('deskLog').addEv
 const pick = $('pick'); let base = [], shown = '', off = 0;
 function picks() {
   const v = field.value.trim(), on = D.activeElement === field && !(window.JASK && window.JASK.pics.length), home = R.dataset.jm === 'home' && window.__jhud && window.__jhud.state !== 'listening';
-  const l = !on ? [] : v ? match(v, log.list(), base).slice(0, home ? 4 : 3) : home ? base.slice(0, 4) : [], key = JSON.stringify(l); pick.dataset.typed = v ? '1' : '0';
+  const tall = window.visualViewport ? visualViewport.height : innerHeight, room = Math.max(1, Math.min(4, Math.floor((tall - 170) / 70)));   // as many as fit over the keyboard, under the top
+  const l = !on ? [] : v ? match(v, log.list(), base).slice(0, Math.min(room, home ? 4 : 3)) : home ? base.slice(0, room) : [], key = JSON.stringify(l); pick.dataset.typed = v ? '1' : '0';
   if (key !== shown) { shown = key; pick.textContent = ''; l.forEach((x) => { const b = btn('', '', () => { field.value = ''; field.blur(); ask(x.q); }); b.append(el('b', '', x.q)); if (x.why) b.append(el('small', '', x.why)); pick.append(b); }); }
   if (pick.hidden !== !l.length) { pick.hidden = !l.length; R.classList.toggle('picking', !!l.length); }
 }
 const soon = () => { clearTimeout(off); off = setTimeout(picks, 90); };
-pick.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); clearTimeout(off); }); field.addEventListener('focus', picks); field.addEventListener('input', picks); field.addEventListener('blur', () => { clearTimeout(off); off = setTimeout(picks, 220); });
+pick.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') e.preventDefault(); clearTimeout(off); }); field.addEventListener('focus', picks); field.addEventListener('input', picks); if (window.visualViewport) visualViewport.addEventListener('resize', picks); field.addEventListener('blur', () => { clearTimeout(off); off = setTimeout(picks, 220); });
 field.addEventListener('keydown', (e) => { if (e.key === 'Escape') { field.value = ''; field.blur(); } else if (e.key === 'ArrowUp' && !pick.hidden) { e.preventDefault(); pick.lastElementChild.focus(); } });
 pick.addEventListener('keydown', (e) => { const a = D.activeElement, n = e.key === 'ArrowUp' ? a.previousElementSibling : e.key === 'ArrowDown' ? a.nextElementSibling || field : null; if (n) { e.preventDefault(); clearTimeout(off); n.focus(); } });
 pick.addEventListener('focusin', () => clearTimeout(off)); pick.addEventListener('focusout', (e) => { if (e.relatedTarget !== field && !pick.contains(e.relatedTarget)) soon(); });
