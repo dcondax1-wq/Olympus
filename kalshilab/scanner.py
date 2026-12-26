@@ -39,6 +39,16 @@ def discover(api, store, cfg, seconds=None):
     return out, whole
 
 
+def load_series(api, store):
+    """{series: fee type and multiplier} for every series, from one request a day. Anything missing is asked for one by one later."""
+    got = store.get("series_fees", 86400) if store else None
+    if got is None:
+        got = {r["ticker"]: {"fee_type": r.get("fee_type"), "fee_multiplier": r.get("fee_multiplier", 1)} for r in api.series_list()}
+        if store and got:
+            store.put("series_fees", got)
+    return got
+
+
 def load_overrides(api, now):
     """Event fee overrides, newest already-started change first. {event: {fee_type_override, fee_multiplier_override}}"""
     d = api.event_fee_changes(limit=1000)
@@ -148,7 +158,8 @@ def complete(raw, strat, ctx, pf, cfg):
         gap = 100 * (1 - x["cost"])
         dec, reason = "PASS", (f"costs {-x['net'] * 100:.1f}c more than it is worth after the fee" if not s.get("legs") else
                                f"costs {-gap:.2f}c more than it must pay, fees in" if gap <= 0 else
-                               f"only {gap:.2f}c under what it must pay, fees in: less than the {100 * (1 - s['fair']):.1f}c kept back for rule and fill risk")
+                               f"a real gap, but only {gap:.2f}c under what it must pay, fees in: less than the {100 * (1 - s['fair']):.1f}c kept back for rule and fill risk")
+        dec = "WATCH" if s.get("legs") and gap > 0 else dec                    # a true gap goes into the record even when it is too small to trade
     elif x["net"] < pol["min_net_edge"]:
         dec, reason = "PASS", "the edge left after costs is under half a cent"
     elif not ranged:
@@ -181,6 +192,7 @@ def scan(api, store, cfg, strategies, pf, events, now=None, series=None, overrid
             bad.append({"id": st.id, "error": "ran out of time"})
         except Exception as e:  # noqa: BLE001  one strategy must not stop the scan
             bad.append({"id": st.id, "error": f"{type(e).__name__}: {e}", "trace": traceback.format_exc(limit=3)})
+    props.sort(key=lambda sr: bool(sr[1].get("legs")))   # single bets first: some live for seconds, and sets need many books
     out, seen, books = [], set(), 0
     cap = cfg["scan"]["max_books"]
     for i in range(0, len(props), 40):                   # price in small batches so no book is old when it is used

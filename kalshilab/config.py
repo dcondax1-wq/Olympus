@@ -43,6 +43,7 @@ DEFAULT = {
     "scan": {
         "max_book_age_s": 20,       # an older book is stale: read again or refuse
         "near_miss": 0.015,         # sets that cost up to this much more than they pay are listed as PASS
+        "max_sets": 60,             # the ladder strategy proposes at most this many, best first
         "max_books": 1200,
         "max_rows": 120,
         "min_close_min": 3,         # nothing that closes in the next 3 minutes

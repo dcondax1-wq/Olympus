@@ -100,7 +100,8 @@ class Book:
 
         def side(k):
             rows = [(dec(p), dec(n)) for p, n in fp.get(k) or []]
-            return sorted([r for r in rows if r[1] > 0 and 0 < r[0] < 1], reverse=True)
+            # levels under one whole contract (0.01-lot bids are common) are not a price anyone can trade at
+            return sorted([r for r in rows if r[1] >= 1 and 0 < r[0] < 1], reverse=True)
         return cls(ticker or raw.get("ticker") or "", side("yes_dollars"), side("no_dollars"), time.time() if at is None else at)
 
     def bids(self, side):

@@ -8,6 +8,7 @@ Scans Kalshi's public markets, prices every idea on the real order book with exa
 pip install -r kalshilab/requirements.txt
 python -m kalshilab scan                 # one look at the whole market (about 2 minutes), trades nothing
 python -m kalshilab run --minutes 3      # settle, scan, paper-fill, write the page's files, stop in time (for a scheduled task)
+python -m kalshilab run --minutes 5 --only metals_clock   # one strategy, no full list: start it 3 minutes before a clock bet
 python -m kalshilab paper                # the same, one pass, no time limit
 python -m kalshilab settle               # close what Kalshi has finalized
 python -m kalshilab simulate             # compare sizing rules in a made-up world

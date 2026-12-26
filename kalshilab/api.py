@@ -33,6 +33,14 @@ def _http(url, headers, timeout):
         return e.code, dict(e.headers or {}), e.read()
 
 
+def _sec(x):
+    """A header's seconds as a sane number; anything else is 0."""
+    try:
+        return min(60.0, max(0.0, float(x)))
+    except (TypeError, ValueError):
+        return 0.0
+
+
 class Client:
     def __init__(self, cfg=None, http=_http, clock=time.monotonic, sleep=time.sleep, wall=time.time):
         c = (cfg or config.load())["api"]
@@ -43,6 +51,7 @@ class Client:
         self.deadline = None                    # clock() value after which no new request starts
         self.stats = {"requests": 0, "ok": 0, "throttled": 0, "errors": 0}
         self.skew = None                        # Kalshi's clock minus ours, seconds
+        self.age = 0.0
         self.last_ok = None                     # wall time of the last good answer
         self._next, self._slow = 0.0, 1.0
 
@@ -78,8 +87,9 @@ class Client:
                     status, last = 0, "the answer was not JSON"
                 else:
                     self.stats["ok"] += 1
-                    self._slow = max(1.0, self._slow * 0.9)
+                    self._slow = max(1.0, self._slow * 0.8)
                     self.last_ok = self.wall()
+                    self.age = _sec(hdr.get("age"))         # Kalshi's CDN may answer from a cache: how old this answer already was
                     if hdr.get("date"):
                         try:
                             self.skew = email.utils.parsedate_to_datetime(hdr["date"]).timestamp() - self.last_ok
@@ -88,17 +98,14 @@ class Client:
                     return out
             elif status == 429:
                 self.stats["throttled"] += 1
-                self._slow = min(4.0, self._slow * 1.5)
+                self._slow = min(2.5, self._slow * 1.4)
                 last = "too many requests"
             elif status and status < 500:
                 self.stats["errors"] += 1
                 raise ApiError(status, body[:200].decode("utf-8", "replace"))
             else:
                 last = body[:200].decode("utf-8", "replace")
-            try:
-                ra = float(hdr.get("retry-after") or 0)
-            except ValueError:
-                ra = 0.0
+            ra = max(_sec(hdr.get("retry-after")), _sec(hdr.get("x-ratelimit-reset")))
             extra = max(ra, min(30.0, 0.8 * 2 ** n) * (0.75 + random.random() / 2))
         self.stats["errors"] += 1
         raise ApiError(status, last)

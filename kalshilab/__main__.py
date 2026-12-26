@@ -11,7 +11,7 @@ from .api import ApiError, Client, OutOfTime
 from .base import load_strategies
 from .paper import Paper
 from .report import opportunity
-from .scanner import discover, load_overrides, public, scan
+from .scanner import discover, load_overrides, load_series, public, scan
 from .store import Ledger, LedgerBroken, Store
 
 
@@ -34,6 +34,7 @@ class Lab:
         self.paper = Paper(self.ledger, cfg)
         self.strats, self.plug_bad = load_strategies() if strategies is None else (strategies, [])
         self.events, self.whole, self.eventsAt, self.eventsT = [], False, None, None
+        self.no_list = False
         self.series, self.overrides, self.last, self.sources = {}, {}, None, {}
 
     def left(self):
@@ -49,20 +50,21 @@ class Lab:
             self.src("exchange", "Kalshi exchange status", on, "open for trading" if on else "trading is paused")
         except ApiError as e:
             self.src("exchange", "Kalshi exchange status", False, str(e))
-        # most of a short run may go into the list, but always leave time to price what it finds
-        self.events, self.whole = discover(self.api, self.store, self.cfg, seconds=max(20, self.left() * 0.5) if self.end else None)
+        # a run that stops the list early always misses the same events, so the list gets all the time but the last 70 s (pricing needs that)
+        self.events, self.whole = discover(self.api, self.store, self.cfg, seconds=max(20, self.left() - 70) if self.end else None)
         self.eventsAt, self.eventsT = iso(), time.monotonic()
         n = sum(len(e.get("markets") or []) for e in self.events)
         self.src("events", "Kalshi open events and quotes", self.whole, f"{len(self.events)} events, {n} markets" + ("" if self.whole else " (time ran out: not all of them)"))
         try:
+            self.series = self.series or load_series(self.api, self.store)
             self.overrides = load_overrides(self.api, datetime.now(timezone.utc))
         except (ApiError, OutOfTime) as e:
             self.src("fees", "Kalshi fee changes", False, str(e))
         else:
-            self.src("fees", "Kalshi fee changes", True, "series fee type and multiplier read from the API; scheduled event changes checked")
+            self.src("fees", "Kalshi fee changes", True, f"fee type and multiplier of {len(self.series)} series; scheduled event changes checked")
 
     def scan(self):
-        if not self.events:
+        if not self.events and not self.no_list:
             self.discover()
         pf = self.paper.portfolio()
         sigs, ctx, bad = scan(self.api, self.store, self.cfg, self.strats, pf, self.events, series=self.series, overrides=self.overrides)
@@ -87,7 +89,7 @@ class Lab:
     def export(self, sims=False):
         at = iso()
         warn = [f"{b['id']}: {b['error']}" for b in self.plug_bad]
-        if self.last:
+        if self.last and not self.no_list:
             sigs, ctx, bad, when_ = self.last
             warn += [f"{b['id']}: {b['error']}" for b in bad]
             rows = [public(s) for s in sigs]
@@ -99,10 +101,14 @@ class Lab:
                                        "counts": {d: sum(r["decision"] == d for r in rows) for d in ("PAPER", "WATCH", "PASS")}, "rejected": dict(sorted(ctx.rejected.items(), key=lambda kv: -kv[1])),
                                        "opportunities": keep[:self.cfg["scan"]["max_rows"]],
                                        "units": "price, fair, lo, hi, breakeven, gross, fee, slip, net, maxLoss, maxGain and maxPrice are dollars a contract (0 to 1; for a set: per $1 it must pay); roi is a fraction; riskPct is percent of equity; liq and qty are contracts or sets"}, self.out)
+        if self.no_list:                                     # keep what the last full run said about the list and the books
+            old = export.read("state.json", self.out) or {}
+            self.sources = {**{x["id"]: x for x in old.get("sources") or [] if x.get("id") != "ledger"}, **self.sources}
         src = list(self.sources.values()) + [{"id": "ledger", "name": "Signal ledger", "ok": True, "at": at, "note": f"{len(self.ledger.rows)} rows, chain checked"}]
         export.write("state.json", export.state(self.paper, self.cfg, at, src, warn), self.out)
         export.write("paper.json", export.paper_json(self.paper, at), self.out)
-        export.write("strategies.json", export.strategies_json(self.strats, self.plug_bad, at), self.out)
+        if not self.no_list:
+            export.write("strategies.json", export.strategies_json(self.strats, self.plug_bad, at), self.out)
         export.write("calib.json", export.calib_json(self.paper, at), self.out)
         if sims:
             export.write("sims.json", {"at": at, **sim.report(self.cfg)}, self.out)
@@ -124,6 +130,7 @@ def main(argv=None):
         p = sub.add_parser(name, help=h)
         p.add_argument("--minutes", type=float, default=3.0 if name == "run" else None, help="stop after this long")
         p.add_argument("--every", type=float, default=30, help=argparse.SUPPRESS)
+        p.add_argument("--only", metavar="ID", help="run just this strategy, without the full market list (for bets that live for seconds, like metals_clock)")
     sub.add_parser("settle", help="close paper positions Kalshi has finalized")
     sub.add_parser("simulate", help="run the sizing simulations, write sims.json")
     p = sub.add_parser("report", help="scan once and print full reports")
@@ -150,6 +157,12 @@ def main(argv=None):
             print("new paper entries are allowed again; the drawdown is measured from here")
             return 0
         lab.api.deadline = lab.end
+        if getattr(a, "only", None):
+            lab.strats = [x for x in lab.strats if x.id == a.only]
+            if not lab.strats:
+                print(f"no strategy called {a.only}", file=sys.stderr)
+                return 1
+            lab.no_list = True
         if a.cmd == "settle":
             print(f"{lab.settle()} closed")
             lab.export()
@@ -165,8 +178,9 @@ def main(argv=None):
         first = True
         while first or lab.left() > 25:
             try:
-                if first or time.monotonic() - lab.eventsT > 300:
+                if first:
                     lab.settle()
+                if not lab.no_list and (first or time.monotonic() - lab.eventsT > 300):
                     lab.discover()
                 lab.scan()
                 new, opened, missed = lab.trade()
