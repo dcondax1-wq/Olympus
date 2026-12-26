@@ -33,6 +33,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "worldclock.json")
 N5 = 276                      # 5-minute bars from 18:00 to 17:00 ET
+RECENT = 60
 LATE = 20
 ET = "America/New_York"
 # id, name, zone, lon, lat, open, close (minutes of the local day; Tokyo closes 15:30 since 2024-11-05, 15:00 before)
@@ -163,6 +164,8 @@ def build(path: str | None = None) -> dict:
     lvl = np.nanmedian(rng, axis=1)
     rel = rng / lvl[:, None]
     dst = np.array([offset(d, ET) == -240 for d in days])
+    # what the page calls "usual" in points: that very 5 minutes over the newest sessions. The five-year shape times a recent day overstated 9:30 by a fifth.
+    near = np.nanmedian((g["high"] - g["low"])[-RECENT:], axis=0)
     price = float(g["close"][-1][np.isfinite(g["close"][-1])][-1])
     pts = float(np.median(lvl[-LATE:]) * price / 100)
     rows, relay, n = watch(days, g, rng)
@@ -171,7 +174,7 @@ def build(path: str | None = None) -> dict:
     return {
         "id": "worldclock", "asof_et": str(days[-1].date()), "from": str(days[0].date()), "to": str(days[-1].date()), "n": int(len(days)),
         "source": "NQ futures, 5-minute bars (own files); market hours as each exchange publishes them, in its own time zone",
-        "unit_pts": round(pts, 2), "late_n": LATE, "pace": pace, "pace_n": {"winter": int((~dst).sum()), "summer": int(dst.sum())},
+        "unit_pts": round(pts, 2), "late_n": LATE, "pts": [round(float(x), 2) for x in near], "pts_n": RECENT, "pace": pace, "pace_n": {"winter": int((~dst).sum()), "summer": int(dst.sum())},
         "cities": [{**c, **cal["cities"].get(c["id"], {"years": [], "shut": [], "half": {}})} for c in cities(days, rel)], "cal_read": cal["read"], "watch": rows, "watch_n": n, "relay": relay,
         "headline": "New York's six and a half hours hold %.0f%% of everything NQ travels in a day." % rows[2]["travel"],
         "notes": ["Sessions with under 95% of their bars (holidays, half days, gaps) are left out.", "The five years of history keep the days when a foreign market had a holiday."],

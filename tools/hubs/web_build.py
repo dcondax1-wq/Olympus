@@ -53,6 +53,9 @@ MARKETS = [
 ]
 
 
+PLAIN = {"hy": "junk-bond stress", "usd": "the dollar", "btc": "bitcoin", "oil": "oil", "infl": "priced-in inflation", "yen": "the dollar in yen"}      # headline words
+
+
 def fetch(sid: str, start: str = "2016-01-01") -> pd.Series:
     """One FRED series as a date-indexed Series. Cached 6 hours in the temp folder so the two hubs share one download."""
     p = os.path.join(tempfile.gettempdir(), f"olympus_fred_{sid}_{start}.csv")
@@ -154,8 +157,8 @@ def build(nq: pd.DataFrame, ser: dict, now: str | None = None) -> dict:
     tight = max(out, key=lambda w: abs(w["r"]))
     odd = max(out, key=lambda w: abs(w["r"] - w["avg"]))
     side = "the same way as" if tight["r"] > 0 else "against"
-    one = (f"Outside stocks, NQ is tied most to the {_low(tight['n'])}: a normal one-day rise there has come with NQ "
-           f"{'up' if tight['r'] > 0 else 'down'} about {abs(tight['nq_pts']):,} points.") if abs(tight["r"]) >= SLACK * 100 else \
+    one = (f"Outside stocks, NQ is tied most to {PLAIN.get(tight['k']) or 'the ' + _low(tight['n'])}: when it rises by a normal day's move, NQ has "
+           f"{'gained' if tight['r'] > 0 else 'lost'} about {abs(tight['nq_pts']):,} points.") if abs(tight["r"]) >= SLACK * 100 else \
         "Right now nothing outside stocks is really tied to NQ: every one of those threads is slack."
     return dict(id="web", asof=days[-1], built=now or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), headline=one, win=WIN, slack=int(SLACK * 100),
                 source="FRED daily values (St. Louis Fed); NQ futures 5-minute bars, 4 PM price", first=frames[0][0], sessions=len(days),

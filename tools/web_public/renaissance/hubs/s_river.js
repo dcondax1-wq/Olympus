@@ -17,10 +17,10 @@ const S = { i: 0, set: null, paint: null, redraw: null, sc: null };
 /** what a day did, in plain words */
 export function words(r) {
   const mv = move(r), side = r.net > 0 ? 'Buyers' : 'Sellers', big = Math.abs(r.net) / r.vol;
-  const push = big < 0.002 ? 'Buyers and sellers were even' : side + ' pushed ' + (big > 0.01 ? 'hard' : 'a little') + ' for the volume' + ' (' + sgn(r.net) + ')';
+  const push = big < 0.002 ? 'Buyers and sellers were even' : side + (big > 0.01 ? ' clearly' : ' slightly') + ' ahead (' + sgn(r.net) + ')';
   const did = Math.abs(mv) < 20 ? 'NQ ended flat' : 'NQ ' + (mv > 0 ? 'rose ' : 'fell ') + H.int(Math.abs(mv)) + ' points';
   const same = Math.abs(mv) < 20 || big < 0.002 ? '' : (mv > 0) === (r.net > 0) ? ', the same way' : ', the other way';
-  return push + '. ' + did + same + '.';
+  return push + '. ' + did + same + (r.short ? ', in the part of the day that was recorded' : '') + '.';
 }
 const bar = (box, name, v, txt, o = {}) => {
   const d = document.createElement('div'); d.innerHTML = '<span></span><span class="dr-tr"><i></i></span><span></span>';
