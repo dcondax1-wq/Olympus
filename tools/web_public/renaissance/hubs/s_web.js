@@ -32,7 +32,7 @@ const hub = {
     const by = {}; w.markets.forEach((m) => { by[m.k] = m; });
     const odd = by[w.odd], flip = Math.sign(odd.r) !== Math.sign(odd.was) && Math.abs(odd.was) >= w.slack && Math.abs(odd.r) >= w.slack;
     const loose = w.markets.filter((m) => m.hold != null && m.hold < 50).map((m) => m.s);
-    put('means', 'NQ is tied to these markets more tightly than in ' + Math.round(more * 100) + '% of weeks since ' + w.first.slice(0, 4) + '. When the threads are tight, one story moves everything at once, so a shock in one market reaches NQ quickly. '
+    put('means', 'NQ is tied to these markets more tightly than in ' + Math.round(more * 100) + '% of weeks since ' + w.first.slice(0, 4) + '. Tight threads mean most markets have been moving on the same days, so a big day in one is rarely alone. '
       + 'The thread that changed most is the ' + low(odd.n) + ': ' + say(odd.r, w.slack) + ' now' + (flip ? ', and three months ago it pulled the other way' : '') + '. '
       + (loose.length ? 'Threads that rarely last (gone or turned three months later more than half the time): ' + loose.join(', ') + '. Do not build a habit on those.' : ''));
     const q = w.month, pc = (x) => Math.round(100 * x.up / Math.max(1, x.n));
@@ -40,7 +40,7 @@ const hub = {
     put('cant', 'A thread says two markets moved on the same days. It cannot tell which one moved first, why, or what NQ does tomorrow. Below ' + w.slack + ' of 100 a tie can be plain chance, so it is drawn slack. The dollar and the yen are noon prices and oil is an afternoon price, so their real ties are a little stronger than shown.');
     put('src', 'Source: ' + w.source + '. Junk bonds start in ' + by.hy.since.slice(0, 4) + ' and are left out of the average tie. Built ' + day(H, w.built.slice(0, 10)) + '.');
     list(w.markets.map((m, i) => ({ i, n: m.n, f: (m.r || 0) / 100, c: kind(m.r, w.slack), t: String(Math.abs(m.r || 0)), say: say(m.r, w.slack) })).sort((a, b) => Math.abs(b.f) - Math.abs(a.f)),
-      (r) => reach(() => goTo && goTo(r.i)));
+      (r) => reach((prep) => (prep ? 0 : goTo && goTo(r.i))));
   },
   build(ctx, { w }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), F = w.frames, slack = w.slack;
