@@ -96,7 +96,7 @@ function below() {
   let sure = false; const reset = h('button', { type: 'button', class: 'co-quiet', text: 'Start over', on: () => { if (!sure) { sure = true; reset.textContent = 'Erase my progress? Tap again'; setTimeout(() => { sure = false; reset.textContent = 'Start over'; }, 5000); return; } A.reset(); open(''); } });
   return h('div', { class: 'co-below co-two' }, h('section', {}, h('h2', { text: 'Your progress' }), h('ul', { class: 'co-stats' }, [[`${done}`, `of ${LESSONS.length} lessons`], [`${st}`, st === 1 ? 'day in a row' : 'days in a row'], [`${due}`, due === 1 ? 'card due' : 'cards due']].map(([a, b]) => h('li', {}, h('b', { text: a }), h('span', { text: b })))),
     h('div', { class: 'co-row' }, h('button', { type: 'button', class: 'co-quiet', text: due ? 'Review what is due' : 'Mixed quiz', on: () => quiz({}) }), h('button', { type: 'button', class: 'co-quiet', text: 'Real setups', on: () => quiz({ on: 'setups' }) }), done || due ? reset : null),
-    h('p', { class: 'co-note', text: 'Saved on this phone only. The coach explains; he never tells you to trade.' })), list);
+    h('p', { class: 'co-note', text: 'Saved on this device only. The coach explains; he never tells you to trade.' })), list);
 }
 function open(id) { const t = '#' + (id || ''); if (location.hash === t || (!id && !location.hash)) lesson(id); else location.hash = t; }
 const route = () => { const k = location.hash.slice(1); if (k === 'quiz') quiz(A.open() ? null : {}); else lesson(k); };
