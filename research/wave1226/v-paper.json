@@ -1,6 +1,6 @@
 {
  "lane": "v-paper",
- "done": false,
+ "done": true,
  "summary": "Paper only holds: no code in the new Kalshi or meme coin labs can place an order. The older Kalshi pages flattered the bot and one told the reader to bet more; both fixed.",
  "items": [
   {
@@ -72,6 +72,11 @@
    "t": "The meme coin page: its Base headline recounted from the raw rows gives the same 240 coins and 219 at zero ($6.89 average before costs, $6.66 shown after). Texts and rules read line by line: no 'buy', every table has its count, the middle result and the result without the best 5%; the answer stays 'most new coins go to $0'",
    "k": "test",
    "p": "docs/memelab/, research/memelab/*.md"
+  },
+  {
+   "t": "Meme coin attention study and paper desk read too: 47 tests counted, 0 of 15 buying rules passed, starting money is pretend, a coin that cannot be sold is booked at $0",
+   "k": "test",
+   "p": "research/memelab/attention.md, memelab/paper/"
   }
  ],
  "wire": [
