@@ -150,6 +150,18 @@ export function trade(t) {
     mark: num(first(t, 'mark', 'now', 'bid')), won: won === null ? (pnl === null ? null : pnl > 0) : !!won,
     opened: T(first(t, 'opened', 'at', 'entered', 'openedAt', 't')), settled: T(first(t, 'settled', 'closed', 'settledAt', 'exit', 'closedAt')), settles: T(first(t, 'settles', 'closes')) };
 }
+/* the clock rule's own record (data/clock.json), or null before its first window */
+const LEG = { gold_down_am: 'Gold down, 5:15 AM', gold_up_pm: 'Gold up, 4:45 PM', silver_up_pm: 'Silver up, 4:45 PM' };
+export function clock(f) {
+  if (!f || !num(f.windows)) return null;
+  const n = k => num(f[k]) ?? 0, day = d => { const t = T(String(d) + 'T12:00:00Z'); return t === null ? '' : new Date(t).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+  const rows = arr(f.rows).filter(r => r && typeof r === 'object').map(r => {
+    const ask = num(r.ask), state = { buy: 'Open', no_buy: 'Not bought', skipped: 'Skipped', missed: 'Missed' }[r.state] || words(String(r.state || 'unknown'));
+    return { title: (LEG[r.leg] || words(String(r.leg || 'window'))) + ', ' + day(r.day), state, pnl: r.state === 'buy' ? num(r.pnl) : null,
+      note: r.state === 'buy' ? `Bought ${int(r.qty)} at ${cents(num(r.avg) ?? ask)}` : String(r.why || 'No reason written') + (r.state === 'no_buy' && num(r.won) !== null ? (num(r.won) > .5 ? '. It would have won.' : '. It would have lost.') : '') };
+  });
+  return { stake: num(f.stake), cap: num(f.cap), settled: n('settled'), rate: num(f.winRate) === null ? null : num(f.winRate) * 100, net: n('net'), noBuy: n('no_buy'), skipped: n('skipped'), missed: n('missed'), rows };
+}
 export function perf(trades) {
   const s = trades.filter(t => t.pnl !== null).sort((a, b) => (a.settled ?? a.opened ?? 0) - (b.settled ?? b.opened ?? 0));
   if (!s.length) return null;
