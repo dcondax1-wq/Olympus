@@ -12,13 +12,20 @@ Quarter ends are left out of monthend, quarters out of opex, so no kind hides in
 Luck: every date is swapped for a random ordinary date of the same year with the same weekday (weeks: a random week of the same year), 10,000
 times. 10 kinds x 2 questions = 20 tests, Holm. Both halves of the history are given. Averages only; the tower gets size and direction per session.
 
+Second check, added AFTER the first run because one kind passed (VIX settlement day, way): the same rule on days nobody looked at, the Nasdaq
+Composite (FRED NASDAQCOM, daily closes) from the start of VIX futures (2004) to the day before our NQ history starts. A kind that passes on NQ
+and is not there on those older days is called "once", not "real". No network = the block of the last good file stays.
+
     python -X utf8 tools/hubs/expiry_build.py [--offline] [--out X]        Tests: python -X utf8 tests/test_w26_d-expiry.py
 """
 from __future__ import annotations
 
 import datetime as dt
+import io
+import json
 import os
 import sys
+import urllib.request
 
 import numpy as np
 import pandas as pd
@@ -29,6 +36,7 @@ from build_intermarket import is_trading_day, holidays        # noqa: E402
 from tools.quant.true_levels import offsets                   # noqa: E402
 
 OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "expiry.json")
+URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=NASDAQCOM"
 NS = 10000
 DAYS = ["opex", "quad", "vixexp", "monthend", "quarterend", "first", "prehol", "posthol"]
 WEEKS = ["opexweek", "after"]
@@ -131,7 +139,24 @@ def test(T, mask, strata, ns=NS, seed=1226) -> dict:
     return o
 
 
-def build(path=None) -> dict:
+def older(names, end, raw=None) -> dict:
+    """the same dates on the Nasdaq Composite, 2004 to `end`: way only (a close has no high and low)"""
+    if raw is None:
+        with urllib.request.urlopen(URL, timeout=40) as r:
+            raw = r.read()
+    f = pd.read_csv(io.BytesIO(raw))
+    s = pd.Series(pd.to_numeric(f["NASDAQCOM"], errors="coerce").values, index=pd.to_datetime(f.iloc[:, 0])).dropna()
+    T = pd.DataFrame({"way": s.pct_change() * 100, "size": 1.0}).loc["2004-04-01":str(end - ONE)]
+    ks = [kinds(x.date()) for x in T.index]
+    st = (T.index.year * 10 + T.index.weekday).to_numpy()
+    out = {"from": str(T.index[0].date()), "to": str(T.index[-1].date()), "source": "Nasdaq Composite closes, FRED"}
+    for n in names:
+        o = test(T, np.array([n in k for k in ks]), st)
+        out[n] = {"n": o["n"], "up": o["up"], "up_base": o["up_base"], "way": o["way"]}
+    return out
+
+
+def build(path=None, raw=None) -> dict:
     g = sessions(path)
     w = weeks(g)
     cut = g.index[len(g) // 2]
@@ -149,6 +174,16 @@ def build(path=None) -> dict:
     for i, (k, q) in enumerate((k, q) for k in K for q in ("way", "size")):
         s = [np.sign(h[q][0] - h[q][1]) for h in K[k]["half"]]
         K[k][q] |= {"holm": round(float(adj[i]), 4), "both": bool(s[0] == s[1]), "v2": "real" if adj[i] < 0.05 and s[0] == s[1] else "maybe" if K[k][q]["p"] < 0.05 else "luck"}
+    try:
+        back = older(DAYS, g.index[0].date(), raw)
+    except Exception as e:                                                   # noqa: BLE001
+        with open(OUT, encoding="utf-8") as fh:
+            back = json.load(fh)["older"]
+        print("expiry: older days kept from the last good file (%s)" % type(e).__name__)
+    for k in DAYS:
+        w1, b = K[k]["way"], back[k]["way"]
+        if w1["v2"] == "real" and not ((b["v"] - b["base"]) * (w1["v"] - w1["base"]) > 0 and b["p"] < 0.05):
+            w1["v2"] = "once"
     last = g.index[-1].date()
     nxt, d = {}, last
     while len(nxt) < len(DAYS + WEEKS) and (d - last).days < 200:
@@ -168,7 +203,7 @@ def build(path=None) -> dict:
         tower.append([(d.year - y0) * 12 + d.month - m0, round(float(u), 3), round(float(r["size"]), 2), round(float(r["way"]), 1), sum(1 << code[k] for k in r["k"]), str(d)[2:].replace("-", "")])
     return {"id": "expiry", "asof_et": str(last), "from": str(g.index[0].date()), "cut": str(cut.date()), "sessions": int(len(g)), "weeks": int(len(w)), "shuffles": NS, "tests": 2 * len(K),
             "all": {"way": round(float(g["way"].mean()), 3), "up": round(100 * float((g["way"] > 0).mean())), "range_pts": int(round(float((g["h"] - g["l"]).tail(20).mean()) / 5) * 5)},
-            "order": DAYS + WEEKS, "kinds": K, "next": nxt, "tower": tower, "source": "NQ futures, 5-minute bars, sessions 6 PM to 5 PM New York"}
+            "older": back, "order": DAYS + WEEKS, "kinds": K, "next": nxt, "tower": tower, "source": "NQ futures, 5-minute bars, sessions 6 PM to 5 PM New York"}
 
 
 if __name__ == "__main__":

@@ -148,10 +148,10 @@ def holm(ps):
     return adj
 
 
-def paths(x, A, lv, grid=500, cap=260):
+def paths(x, A, lv, levels, cap=240):
     """one hour before to two hours after a touch, every 15 minutes, in quarter days from the level; thinned evenly over the years"""
     c, ev = A[2], []
-    for L in lv[np.isclose(lv % grid, 0)]:
+    for L in levels:
         ev += [(a, L, s, r, d) for a, s, r, _, d in level(L, A, True)[1]]
     ev = sorted(e for e in ev if e[0] >= 12 and e[0] + 24 < len(c))
     pick = [ev[i] for i in np.unique(np.linspace(0, len(ev) - 1, min(cap, len(ev))).astype(int))]
@@ -177,8 +177,6 @@ def build(path=None) -> dict:
         for a, b in ((0, mid), (mid, len(x))):
             z = x.iloc[a:b].reset_index(drop=True)
             gz = g[(g.index >= z["day"].iloc[0]) & (g.index <= z["day"].iloc[-1])]
-            if "_half" not in F:
-                pass
             F[k]["half"].append([z, gz])
     H = [table(*F["500"]["half"][i])[:2] for i in (0, 1)]
     for k in F:
@@ -192,9 +190,11 @@ def build(path=None) -> dict:
     ev = [e for L in lv[np.isclose(lv % 500, 0)] for e in level(L, A, True)[1]]
     side = {n: {"n": sum(e[1] == s for e in ev), "held": sum(e[1] == s and e[2] > 0 for e in ev)} for n, s in (("below", -1), ("above", 1))}
     adr = float(g["adr"].iloc[-1])
+    five = lv[np.isclose(lv % 500, 0)]                                      # the random floor of the picture: one random price per round one
+    shift = np.random.default_rng(500).choice(np.r_[np.arange(-245, -45, 5), np.arange(50, 250, 5)], len(five))
     return {"id": "roundnum", "asof_et": str(x["day"].iloc[-1].date()), "from": str(x["day"].iloc[0].date()), "sessions": int(len(g)), "shuffles": NS,
             "quarter_day_pts": int(round(adr * QD / 5) * 5), "strip_pts": int(round(adr * STRIP)), "wait_min": int(np.median([e[3] for e in ev]) * 5), "family": F, "side": side,
-            "levels": rows, "now": near, "paths": paths(x, A, lv), "source": "NQ futures, 5-minute bars, true prices (contract rolls taken off)", "rolls": len(rolls())}
+            "levels": rows, "now": near, "paths": paths(x, A, lv, five), "random": [{k: v for k, v in q.items() if k != "L"} for q in paths(x, A, lv, five + shift)], "source": "NQ futures, 5-minute bars, true prices (contract rolls taken off)", "rolls": len(rolls())}
 
 
 def save(d, out):
