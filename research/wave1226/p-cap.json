@@ -12,6 +12,7 @@
   {"t": "A link to a part's inner page (a plan for one day, the sleep taps, a filled-in Add box) survives a reload", "k": "fix", "p": "planner.html#x/auto/week"},
   {"t": "A save from an old phone version opens with nothing lost, and opening the planner writes nothing", "k": "test", "p": "tests/test_w26_p_cap.py"},
   {"t": "One whole made-up week lived by touch: add, plan the week, undo, habit, focus with the page closed, close the day seven times, weekly review, move to an empty phone", "k": "test", "p": "tests/test_w26_p_week.py"},
+  {"t": "The older weekly planner test is fully green again: 103 of 103 (10 of its 100 checks were red before this wave)", "k": "fix", "p": "tests/test_weekly_command.py"},
   {"t": "Fresh eyes on night shifts, midnight and the clock change: shifts keep their real end, days and times are right", "k": "fix", "p": "renaissance/wcday.js"}
  ],
  "wire": [
@@ -24,7 +25,6 @@
  "left": [
   "Not tried on a real iPhone: the sounds, keeping the screen on, the keyboard over the Add box, adding the Calendar file, the share sheet",
   "A web app cannot ring while closed: the alarms go through the iPhone's Calendar in one file, and new ones need a new file",
-  "A long task is planned as one block, not split over two days; a repeating task is planned for its next date only",
-  "10 checks of the older weekly test were already red before this wave"
+  "A long task is planned as one block, not split over two days; a repeating task is planned for its next date only"
  ]
 }
