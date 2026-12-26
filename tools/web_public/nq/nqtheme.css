@@ -1,7 +1,5 @@
-/* NQ SUMMIT (day-skin-trading 2026-12-15; owner: "I want all that Greek themed removed ... NQ should have an NQ theme, what we currently have").
-   The NQ theme = NQ Summit (renaissance/trading.html + twowords.css): page #0f1012, cards #1a1b1e, lines #2a2d31, text #eef0f3 / #d3d6db,
-   labels #a7acb3, gold #4baff1 as a small accent only, mint #77db89 up, coral down. Loaded LAST on the nq/ kit pages; dark only (Summit has
-   no light look, so a light theme keeps these values). No glow, no violet. summit.css carries the same tokens for the shared shell. */
+/* NQ SUMMIT tokens for the nq/ kit pages, loaded LAST (day-skin-trading 2026-12-15). No light look of its own: light mode is the negative
+   (renaissance/chrome.css). summit.css carries the same tokens for the shared shell and says what the look is. */
 
 html:root[data-theme], html:root[data-oly-scheme="light"] {
   --nq-cyan: #a7acb3; --nq-cyan-rgb: 167, 172, 179; --nq-cyan-hi: #d3d6db; --nq-blue: #6c7179; --nq-blue-rgb: 108, 113, 121;
