@@ -14,7 +14,7 @@ const STEP = 15, MINH = 46, GAP = 4;
 export const endOf = (x) => { const s = C.toMin(x.start), e = x.end ? C.toMin(x.end) : s + 30; return e > s ? e : s + 30; };
 const calm = () => { try { return document.documentElement.classList.contains('oly-off') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
 /** a long name takes two lines (about 22 letters fit on one beside its box and grip) */
-const leastOf = (y) => (y.x.title.length > (y.of > 1 ? 9 : 22) ? 64 : MINH);
+const leastOf = (y) => (y.of > 1 && y.x.title.length > 30 ? 100 : y.of > 1 && y.x.title.length > 20 ? 84 : y.x.title.length > (y.of > 1 ? 9 : 22) ? 64 : MINH);
 const canMove = (x) => !x.done && (x.kind === 'event' || x.kind === 'task' || x.kind === 'block');
 const keyOf = (x) => `${x.kind}:${x.id || x.title + x.start}`;
 export const times = (s, e) => { const a = C.fmtTime(C.toHm(s)), b = C.fmtTime(C.toHm(Math.min(1439, e))); return a.slice(-2) === b.slice(-2) ? `${a.slice(0, -3)} – ${b}` : `${a} – ${b}`; };
@@ -35,10 +35,10 @@ export function scaleOf(a, z, busy, need, past) {
   for (let m = Math.ceil(a / 60) * 60; m < z; m += 60) P.add(m);
   for (const [s, e] of [...busy, ...need]) { if (s > a && s < z) P.add(s); if (e > a && e < z) P.add(e); }
   if (past > a && past < z) P.add(past);
-  const p = [...P].sort((x, y) => x - y), segs = [];
+  const p = [...P].sort((x, y) => x - y), segs = [], last = busy.length ? Math.max(...busy.map((q) => q[1])) : z;   // the free evening after the last block takes the least room
   for (let i = 1; i < p.length; i++) {
     const s = p[i - 1], e = p[i], on = busy.some(([x, y]) => x < e && y > s);
-    segs.push({ s, e, px: (e - s) * (on ? 0.9 : e <= past ? 0.16 : 0.5) });
+    segs.push({ s, e, px: (e - s) * (on ? 0.6 : e <= past ? 0.12 : s >= last ? 0.2 : 0.32) });
   }
   for (const [s, e, least] of need) {
     const L = segs.filter((g) => g.s >= s && g.e <= e), sum = L.reduce((n, g) => n + g.px, 0);
@@ -108,9 +108,11 @@ export function ribbon(day, T, rows) {
   fg.forEach((y) => { let k = lanes.findIndex((end) => end <= y.s); if (k < 0) { k = lanes.length; lanes.push(0); } lanes[k] = y.e; y.lane = k; });
   fg.forEach((y) => { y.of = 1 + Math.max(...fg.filter((q) => q.s < y.e && q.e > y.s).map((q) => q.lane)); });
   /* the free gaps still ahead (from now, today) */
-  const free = day < T.day ? [] : C.freeSlots([...fg.map((y) => ({ s: y.s, e: y.e })), ...bg.map((x) => ({ s: C.toMin(x.start), e: endOf(x) }))], Math.max(a, isT ? T.min : a), z).filter(([p, q]) => q - p >= 30);
+  const free = day < T.day ? [] : C.freeSlots([...fg.map((y) => ({ s: y.s, e: y.e })), ...bg.map((x) => ({ s: C.toMin(x.start), e: endOf(x) }))], Math.max(a, isT ? T.min : a), z).filter(([p, q]) => q - p >= 45);   // a shorter gap shows as a gap; the + adds there too
+  /* a short item beside a long one may reach down into its own empty lane; it stretches the day only when something follows close by */
+  const reach = (y) => { const next = fg.filter((q) => q !== y && q.s >= y.e && (q.lane === y.lane || q.of === 1)).map((q) => q.s), over = fg.filter((q) => q !== y && q.s < y.e && q.e > y.s).map((q) => q.e); return y.of > 1 ? Math.min(Math.max(y.e, ...over), ...next) : y.e; };
   const bgs = bg.map((x) => ({ x, s: Math.max(a, C.toMin(x.start)), e: Math.min(z, endOf(x)) })).filter((y) => y.e > y.s);
-  const S = scaleOf(a, z, fg.map((y) => [y.s, y.e]), [...fg.map((y) => [y.s, y.e, leastOf(y) + GAP]), ...free.map(([p, q]) => [p, q, MINH + GAP]), ...bgs.map((y) => [y.s, y.e, 34])], past);
+  const S = scaleOf(a, z, fg.map((y) => [y.s, y.e]), [...fg.map((y) => [y.s, reach(y), leastOf(y) + GAP]), ...free.map(([p, q]) => [p, q, MINH + GAP]), ...bgs.map((y) => [y.s, y.e, 34])], past);
 
   const ol = h('ol', { class: 'wc-rb', 'aria-label': 'The day in order' });
   ol.style.height = Math.ceil(S.height) + 'px';
@@ -147,8 +149,8 @@ export function ribbon(day, T, rows) {
 function item(y, day, T, S, at) {
   const { x, s, e } = y, isT = day === T.day, cur = isT && s <= T.min && e > T.min && !x.done, over = !cur && (day < T.day || (isT && e <= T.min)), task = x.kind === 'task' || x.kind === 'block';
   const mv = canMove(x), w = whereOf(x), narrow = y.of > 1;
-  const word = x.done ? 'Done' : cur ? 'Now' : x.missed ? 'Missed' : x.kind === 'task' || x.kind === 'block' ? '' : x.kind === 'event' && w.icon !== 'pin' && w.icon !== 'video' ? '' : w.text;
-  const li = at(h('li', { class: 'rb-it' + (task ? ' tk' : '') + (cur ? ' cur' : '') + (over ? ' past' : '') + (x.done ? ' done' : '') + (x.missed ? ' missed' : '') + (narrow ? ' nar' : '') + (y.of > 2 ? ' tri' : '') + (leastOf(y) > MINH ? ' two' : '') + (mv ? ' mv' : ''), 'data-key': keyOf(x), 'data-id': task ? x.id : null },
+  const word = x.done ? 'Done' : cur ? 'Now' : x.missed ? 'Missed' : x.kind === 'task' || x.kind === 'block' ? '' : x.kind === 'event' && w.icon !== 'pin' && w.icon !== 'video' ? '' : x.kind === 'k7' ? 'PC report' : w.text;
+  const li = at(h('li', { class: 'rb-it' + (task ? ' tk' : '') + (cur ? ' cur' : '') + (over ? ' past' : '') + (x.done ? ' done' : '') + (x.missed ? ' missed' : '') + (narrow ? ' nar' : '') + (y.of > 2 ? ' tri' : '') + (leastOf(y) > 84 ? ' four' : leastOf(y) > 64 ? ' three' : leastOf(y) > MINH ? ' two' : '') + (mv ? ' mv' : ''), 'data-key': keyOf(x), 'data-id': task ? x.id : null },
     h('span', { class: 'rb-under', 'aria-hidden': 'true' }),
     h('div', { class: 'rb-card' },
       task && !narrow ? wcCheck(x.done, (x.done ? 'Mark not done: ' : 'Done: ') + x.title, () => toggleDone(x.id)) : narrow ? null : h('span', { class: 'rb-ic', 'aria-hidden': 'true' }, icon(CAT_ICON[x.kind === 'econ' ? 'economic' : x.cal] || 'calendar')),

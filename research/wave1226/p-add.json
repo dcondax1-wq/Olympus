@@ -1,0 +1,132 @@
+{
+ "lane": "p-add",
+ "done": true,
+ "summary": "One Add box that understands plain sentences (type or speak), shows what it understood before saving, takes a whole pasted list, a calendar file in and out, and templates.",
+ "items": [
+  {
+   "t": "One box for everything: type or speak \"call mom tomorrow 3pm 20 min every Friday\" and see the title, day, time, length and repeat before it is saved",
+   "k": "new",
+   "p": "planner.html Add button, #x/add"
+  },
+  {
+   "t": "Every understood part is a chip: tap it to change the day, time, length, repeat, priority, area or parts, or put the words back into the title",
+   "k": "new",
+   "p": "Add"
+  },
+  {
+   "t": "Task, event, priority, weekly goal, win or waiting-on from the same sentence with one tap; a meeting or dinner with a time is offered as a calendar event",
+   "k": "new",
+   "p": "Add"
+  },
+  {
+   "t": "It warns when the time is already taken or already past and offers the next free time with one tap",
+   "k": "new",
+   "p": "Add"
+  },
+  {
+   "t": "Usual length and area are offered from his own earlier tasks and the words, never filled in without a tap",
+   "k": "new",
+   "p": "Add"
+  },
+  {
+   "t": "\"pack for the trip: passport, charger, tickets\" becomes one task with three parts",
+   "k": "new",
+   "p": "Add"
+  },
+  {
+   "t": "Say several things in one breath (\"call mom at 3, then buy milk, then pay rent friday\") and one tap makes them separate entries",
+   "k": "new",
+   "p": "Add"
+  },
+  {
+   "t": "Paste a list: many tasks at once, a line like \"Monday:\" dates what is under it, indented lines become parts, ticked-off and double lines are left unpicked, one Undo for all",
+   "k": "new",
+   "p": "Add, Paste a list"
+  },
+  {
+   "t": "Bring in a calendar file (.ics): every event is listed first, past and double ones are not picked, time zones, repeats, skipped and moved days are read, one Undo for all",
+   "k": "new",
+   "p": "Add, Calendar file"
+  },
+  {
+   "t": "Send the plan out as a calendar file: 7 days, 30 days or everything ahead, events and dated tasks with their alarms; nothing leaves the phone until he shares it",
+   "k": "new",
+   "p": "Add, Calendar file"
+  },
+  {
+   "t": "Templates: things set up again and again, dated from the day he starts them; make one from today's tasks or a pasted list; three examples he can change or hide",
+   "k": "new",
+   "p": "Add, Templates"
+  },
+  {
+   "t": "A link can open the box filled in (planner.html#x/add?text=...), so an iPhone Shortcut can hand over a sentence; it never saves by itself",
+   "k": "new",
+   "p": "#x/add"
+  },
+  {
+   "t": "\"call Joe fri 3pm\", the page's own example, was saved for today or tomorrow with \"fri\" left in the title; it is Friday now",
+   "k": "fix",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "\"gym in 20 min\" was read as a 20 minute task without a day; it is now 20 minutes from now, also over midnight and on the two clock-change nights",
+   "k": "fix",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "\"check in tomorrow\" lost its \"in\" and was saved as \"check\"; the verb stays whole",
+   "k": "fix",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "498 checks pass: 179 sentences with everything each must give, 61 older phrases on 4 clocks give the same task as before, 4,000 random word mixes, lists, calendar files out and back in",
+   "k": "test",
+   "p": "tests/test_w26_p-add.mjs"
+  },
+  {
+   "t": "69 checks on the page itself, phone and desktop, dark and light: what he types is what is stored, one Undo takes back a whole list or file, text in a file never becomes part of the page",
+   "k": "test",
+   "p": "tests/test_w26_p-add_page.mjs"
+  },
+  {
+   "t": "\"tonight at 9\" was saved for 9 in the morning; tonight, evening and morning now settle an hour written without am or pm, and a bare 3:15 asks whether it means the afternoon",
+   "k": "fix",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "\"study mon, wed and fri 6pm\", \"first friday of every month\" and \"vacation jan 10 to jan 15\" are understood; before, the days stayed in the title or the wrong one was taken",
+   "k": "new",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "On the real planner page (p-look and p-host merged, the wire lines in): one tap opens the box with the keyboard ready, sentence, one-tap fix, Enter: saved right, 0 errors, dark and light",
+   "k": "test",
+   "p": "planner.html"
+  },
+  {
+   "t": "With p-look and p-host merged, a part's own page (#x/add) is drawn twice: planner.js asks the host for start() and page(id, el), host.js draws #x/ pages by itself; the captain keeps one of the two",
+   "k": "found",
+   "p": "planner.js xPage, plx/host.js openPage"
+  },
+  {
+   "t": "The calendar's \"every month\" on the 31st, and \"every year\" on Feb 29, skip the months and years without that day; a file brought in avoids it by adding single days, the planner's own event form still has it",
+   "k": "found",
+   "p": "plancore.js occursOn"
+  }
+ ],
+ "wire": [
+  "plx/manifest.json: python tools/plx_manifest.py --apply writes it; by hand: {\"id\":\"add\",\"title\":\"Add anything\",\"line\":\"Type or say it, paste a list, bring in a calendar file\",\"src\":\"./add.js?v=1\",\"slots\":[],\"order\":5,\"page\":true}",
+  "renaissance/planner.js imports: import * as UI from './planui.js?v=9'; is already there on night-1226-p-look, nothing to add (without that branch: add it, same ?v= as the line beside it)",
+  "renaissance/planner.js, above openCreate: let ADD = null; import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   (loaded ahead, so the tap itself opens it and the iPhone keyboard comes up)",
+  "renaissance/planner.js, first line of openCreate(): if (ADD) { const d = A.day || now().day, ws = C.weekStart(d); try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn(e); } }   (the old list of six stays under it as the fallback; no second Add button)",
+  "optional, planui.js quickAdd (Later and the other small add fields, still the old reader): const parse = () => { const T = now(), o = { status: o_status }; return (A.readLine || C.parseQuick)(inp.value, T.day, T.min, o); } with o_status = the status it passes today, and in planner.js where ADD arrives: A.readLine = m.readLine(C);  Then \"fri 3pm\", \"in 20 min\" and \"tonight at 9\" are right there too",
+  "sw.js: add ./renaissance/plx/add.js?v=1, ./renaissance/plx/add-core.js?v=1 and ./renaissance/plx/add.css?v=1 beside the other plx files, so Add works without a signal",
+  "tests/run_area.py (planner area): node tests/test_w26_p-add.mjs (fast) and, with the browser suites, node tests/test_w26_p-add_page.mjs"
+ ],
+ "left": [
+  "The box is the sheet behind Add only after the captain wires the lines above; until then it is on #x/add",
+  "Speaking uses the browser's own speech service (sound goes to Apple or Google as on the old Add box); where the home-screen app has none, the keyboard's mic does the same",
+  "Not tried on a real iPhone: the share sheet for the calendar file and the keyboard over the sheet",
+  "A repeating task has no end date in the planner, so \"until March\" makes a calendar event"
+ ]
+}

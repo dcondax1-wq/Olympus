@@ -325,6 +325,8 @@ def browser():
 
 def flows(p, origin):
     opened(p, origin, "daily")
+    if p.query_selector("#wcTop3 details.wc-subfold > summary"):   # 12-26 p-look: while the focus waits for his yes, the other ideas sit behind one line (a tap away)
+        p.click("#wcTop3 details.wc-subfold > summary")
     r = p.evaluate("""() => { const tb = document.querySelector('.tabbar').getBoundingClientRect();
       const fixed = [...document.querySelectorAll('body *')].filter((e) => getComputedStyle(e).position === 'fixed' && !e.closest('.tabbar') && e.getBoundingClientRect().height > 0)
         .filter((e) => !(/^wc(Add|Undo)$/.test(e.id) && e.getBoundingClientRect().bottom <= tb.top - 8 && e.getBoundingClientRect().height <= 60)).map((e) => e.className);
