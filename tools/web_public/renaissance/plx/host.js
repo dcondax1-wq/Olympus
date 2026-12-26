@@ -201,12 +201,11 @@ function lastBackup() { let t = 0; try { t = Number(localStorage.getItem(BKEY)) 
 
 /* ------------------------------------------------------------------ the full pages: planner.html#x/<id>/<rest>
  * planner.js owns the route, the header and the way back; it gives an empty element. It knows #x/<id> only: the rest of the address is kept here. */
-let pageNow = null, asked = null, query = null;   // query = what stood behind ? in the address (#x/add?text=...), for the page it named
-const keepQuery = (x, hash) => { const q = String(hash).split('?')[1]; if (x && q) query = { id: x.id, q }; };
+let pageNow = null, asked = null;
 const hashFor = (id, path) => '#x/' + id + (path ? '/' + encodeURI(path) : '');
 const takePath = (id) => { const p = asked && asked.id === id ? asked.path : ''; asked = null; return p; };
-addEventListener('hashchange', (e) => { let to = location.hash; try { to = new URL(e.newURL).hash; } catch (x) { /* an old phone */ } const x = X.parseX(to); if (!x) return; keepQuery(x, to);   // e.newURL: the planner may have shortened the address already
-  if (pageNow && pageNow.id === x.id) { if (x.path !== pageNow.path || query) drawPage(x.path); } else asked = x; }, true);
+addEventListener('hashchange', (e) => { let to = location.hash; try { to = new URL(e.newURL).hash; } catch (x) { /* an old phone */ } const x = X.parseX(to); if (!x) return;   // e.newURL: the planner may have shortened the address already
+  if (pageNow && pageNow.id === x.id) { if (x.path !== pageNow.path) drawPage(x.path); } else asked = x; }, true);
 function endPage() {
   const p = pageNow; if (!p) return; pageNow = null; if (p.ac) p.ac.abort();
   const m = code.get(p.id) && code.get(p.id).m; if (m && typeof m.closePage === 'function' && p.api) run(p.id, 'closePage', () => m.closePage(p.api));
@@ -217,8 +216,7 @@ function drawPage(path) {
   const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash.split('?')[0] !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
   bus.emit('open', { id, path });
   if (id === 'parts') { partsPage(el, ac.signal); return; }
-  const api = mine.api = makeApi(mod, 'page', el, ac.signal, path); api.query = query && query.id === id ? query.q : ''; query = null;
-  const bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(el).appendChild(sorry(id, mod.title, e, () => again(id), true)); };
+  const api = mine.api = makeApi(mod, 'page', el, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(el).appendChild(sorry(id, mod.title, e, () => again(id), true)); };
   const c = getCode(mod), draw = (m) => {
     if (pageNow !== mine) return; const t0 = performance.now(); let r;
     if (typeof m.page !== 'function') { el.appendChild(ui.wcEmpty(`${mod.title} has no page of its own: it lives on your planner.`, 'Back to Today', () => go('daily'))); return; }
@@ -328,8 +326,7 @@ D.addEventListener('visibilitychange', () => { if (!D.hidden) clock(); bus.emit(
 addEventListener('storage', (e) => { if (e.key === null || (e.key && e.key.startsWith(X.PRE))) { if (e.key === null || e.key === X.PREFS_KEY) { prefs = X.normPrefs(prefsStore.get()); fill(); bus.emit('parts'); } S.changed(e.key); } });
 addEventListener('pageshow', (e) => { if (e.persisted) { prefs = X.normPrefs(prefsStore.get()); S.changed(null); fill(); } });
 /* the address the app was opened with: the planner has already shortened #x/focus/now to #x/focus when this file arrives */
-let COLD = window.PLANNER_COLD || '';   // newer browsers leave the # part out of the timing entry below
-if (!COLD) try { COLD = new URL(performance.getEntriesByType('navigation')[0].name).hash; } catch (e) { /* the page opens at its start */ }
+let COLD = ''; try { COLD = new URL(performance.getEntriesByType('navigation')[0].name).hash; } catch (e) { /* the page opens at its start */ }
 new MutationObserver(() => bus.emit('theme', { dark: H.dataset.theme === 'dark' })).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ------------------------------------------------------------------ start */
@@ -360,7 +357,7 @@ export function scan(root) {
 D.addEventListener('focusout', () => setTimeout(() => { const p = pageNow; if (p && p.late && !typing(p.el)) scan(D.getElementById('view')); }, 0));
 /** the part's own page into the empty el; { title, line } for the header, false when there is no such part */
 export async function page(id, el) {
-  if (id === 'parts' || X.idOk(id)) { const first = asked || X.parseX(COLD); if (first && !asked) keepQuery(first, COLD); COLD = ''; if (!asked && first && first.id === id) asked = first; }
+  if (id === 'parts' || X.idOk(id)) { const first = asked || X.parseX(COLD); COLD = ''; if (!asked && first && first.id === id) asked = first; }
   await whenReady; const mod = MODS.find((m) => m.id === id); if (id !== 'parts' && !mod) return false;
   if (!el.isConnected) return false; pageNow = { id, el, path: '' }; drawPage(takePath(id));
   return id === 'parts' ? { title: 'Planner parts', line: 'What is on, and your backup' } : { title: mod.title, line: mod.line };

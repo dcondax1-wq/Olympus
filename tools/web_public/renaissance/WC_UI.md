@@ -17,7 +17,15 @@ older department views (plancal.js, plangoal.js, planlife.js).
 | **Later** | `#tasks` | wctasks.js `renderTasks` | the backlog: Upcoming · Inbox · Waiting · Someday · Done (today's tasks are on Today) |
 | **More** | `#more`, `#more/<id>` | wcmore.js | the 12 departments |
 
-The Add button (`#wcAdd`, class `.wc-fab`) is the one-thumb quick create: bottom right, above the site's tab bar (never a bar). Search stays in
+**Wave 12-26, simpler, not fuller** (this wins over older lines below). `slot(name)` places on Today (top, mid, end), Week (top, end), Goals (top, end),
+Later (top) and More (top) hold the `plx/` parts; an empty place is 0 px and a redraw keeps its node. `#x/<id>` is a part's own page (title, back link, no
+second line, no saved note, no bot light). `TAKES` / `part()` in planner.js: Focus, Habits and Reviews open their part while it is on, the older screen
+when it is off. Today: ideas under the focus, and tasks the card or the ribbon already shows, wait behind one line. Week: one Tasks panel (five rows, then
+"N more") with `#wcDeadlines` in it for deadlines that are not tasks. **Add and Undo** stand in the header row; while the page is scrolled they stand at
+the right end of the bar on top, never over a row. `jar()` in planner.js moves the JARVIS button off words, or hides it. Keep Today under 2500 px and Week
+under 1900 px at 402 wide (`tests/test_w26_p_cap.py`).
+
+The Add button (`#wcAdd`, class `.wc-fab`) is the quick create: in the header row beside Search, and in the bar on top while scrolled (12-26; before: bottom right). Search stays in
 the header, with the light / dark button beside it (top right: theme.js puts its sun / moon `#thm-btn` in the `.wc-acts` slot `[data-theme-slot]`). Titles are plain: Today / Tomorrow / a weekday, This week / Next week / Week of ..., Later, Goals, More; the line under the title is
 the date or the range.
 
