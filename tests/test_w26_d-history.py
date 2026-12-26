@@ -82,6 +82,18 @@ def test_seasons_file():
         assert x["v"] != "real" or (x["p"] <= x["need"] and x["p2"] < 0.05 and all(h * x["want"] > 0 for h in x["half"]))
 
 
+def test_calendar():
+    D = lambda *a: {pd.Timestamp(x) for x in a}
+    assert S.closed(2026) == D("2026-01-01", "2026-01-19", "2026-02-16", "2026-04-03", "2026-05-25", "2026-06-19", "2026-07-03", "2026-09-07", "2026-11-26", "2026-12-25")
+    assert pd.Timestamp("2021-12-31") not in S.closed(2021) | S.closed(2022) and pd.Timestamp("2023-01-02") in S.closed(2023)
+    k = {n: m for n, m, _ in S.patterns(pd.DatetimeIndex([d for d in pd.bdate_range("2026-12-01", "2027-01-29") if d not in S.closed(2026) | S.closed(2027)]))}
+    i = pd.DatetimeIndex([d for d in pd.bdate_range("2026-12-01", "2027-01-29") if d not in S.closed(2026) | S.closed(2027)])
+    santa = i[next(m for n, m in k.items() if n.startswith("Santa"))]
+    assert [str(d.date()) for d in santa] == ["2026-12-24", "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-04", "2027-01-05"]
+    turn = i[next(m for n, m in k.items() if n.startswith("Turn"))]
+    assert "2026-12-31" in map(lambda d: str(d.date()), turn) and "2027-01-06" in map(lambda d: str(d.date()), turn) and "2027-01-07" not in map(lambda d: str(d.date()), turn)
+
+
 def test_hours_a_second_way():
     d = load("seasons")["rings"]["hour"]
     q = pd.read_csv(os.path.join(ROOT, "data", "NQ_1h.csv"))

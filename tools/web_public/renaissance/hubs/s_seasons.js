@@ -34,6 +34,7 @@ function sheet(D) {
   const $ = (id) => document.getElementById(id); S.at = nowPick(D);
   const old = (r) => (r === 'hour' ? 'before ' + H.MON[+D.rings.hour.cut.slice(5, 7) - 1] + ' ' + D.rings.hour.cut.slice(0, 4) : 'before 1999'), neu = (r) => (r === 'hour' ? 'since then' : 'since 1999');
   const unit = (r, q, v) => (q === 'size' ? sg(v, r === 'hour' ? 0 : 1) + '%' : r === 'hour' ? sg(v, 0) + '%' : sg(v, 2) + '%');
+  S.rows = (r, i) => { const x = D.rings[r][S.q]; return [['Against average', unit(r, S.q, x.gap[i])], [old(r).replace(/^b/, 'B'), unit(r, S.q, x.half[0][i])], [neu(r).replace(/^s/, 'S'), unit(r, S.q, x.half[1][i])], ['Luck gives', '±' + (r === 'hour' ? x.band.toFixed(0) : x.band.toFixed(S.q === 'size' ? 1 : 2)) + '%']]; };
   const say = () => {
     const r = S.r, q = S.q, i = S.at[r], R = D.rings[r], x = R[q], st = state(D, r, q, i), N = name(D, r, i), cap = N[0].toUpperCase() + N.slice(1);
     let t;
@@ -43,7 +44,7 @@ function sheet(D) {
       else { put('big', unit(r, q, x.gap[i])); put('asof', (r === 'month' ? 'days in ' + N : N + 's') + ' against average'); t = (r === 'month' ? 'Days in ' + N : N + 's') + ' move ' + (Math.abs(x.gap[i]) < 1 ? 'as much as any other.' : r0(Math.abs(x.gap[i])) + '% ' + (x.gap[i] > 0 ? 'more' : 'less') + ' than an average day.'); }
     } else if (r === 'hour') { put('big', sg(R.pts[i], 1) + ' pts'); put('asof', 'average, open to close, ' + label(D, r, i)); t = cap + ' closed up ' + x.up[i] + ' times in 100.'; }
     else { put('big', sg(x.avg[i], 2) + '%'); put('asof', 'average ' + (r === 'month' ? N : N) + ', ' + H.int(x.n[i]) + (r === 'month' ? ' years' : ' days')); t = cap + (r === 'month' ? ' closed' : 's closed') + ' up ' + x.up[i] + ' times in 100.'; }
-    t += st === 0 ? ' That gap is inside the glass: luck.' : st === 2 ? ' Beyond luck, in both halves of the history.' : ' Beyond luck, but mostly in the old years: it has faded.';
+    t += st === 0 ? ' Against an average ' + r + ' that is inside the glass: luck.' : st === 2 ? ' Beyond luck, in both halves of the history.' : ' Beyond luck, but mostly in the old years: it has faded.';
     if (r === 'hour' && q === 'way' && R.k[i] === R.es.h && Math.abs(R.es.es.avg) < 1) t += ' ES shows nothing there since ' + H.MON[+R.es.from.slice(5, 7) - 1] + ' ' + R.es.from.slice(0, 4) + '.';
     oneLine(t);
     put('s1', unit(r, q, x.half[0][i])); put('s1K', old(r) + ', against average'); put('s2', unit(r, q, x.half[1][i])); put('s2K', neu(r) + ', against average'); put('s3', '±' + (r === 'hour' ? x.band.toFixed(0) : x.band.toFixed(q === 'size' ? 1 : 2)) + '%'); put('s3K', 'what luck gives');
@@ -80,6 +81,14 @@ function sheet(D) {
     const d = document.createElement('div'); d.className = 'is-' + x.v; d.innerHTML = '<p><span></span><b></b></p><span></span>'; d.querySelector('p span').textContent = x.t; d.querySelector('b').textContent = V[x.v];
     d.lastElementChild.textContent = 'Those days ' + sg(x.in, 2) + '%, all others ' + sg(x.rest, 2) + '%. Gap before 1999: ' + sg(x.half[0], 2) + ', since: ' + sg(x.half[1], 2) + '. Luck does as well ' + (x.p < 0.01 ? 'less than once' : r0(100 * x.p) + ' times') + ' in 100, since 1999 alone ' + (x.p2 < 0.01 ? 'less than once.' : r0(100 * x.p2) + '.'); $('say').appendChild(d);
   }
+  /* the days ahead: only what beat luck at some point, the one that held in front */
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()), NX = (D.next || []).filter((x) => x.d >= today).slice(0, 6), short = (t) => t.split(':')[0].replace(/ (is|are) (the )?(strong|weak|worst month)$/, '');
+  if (!NX.length) $('nextBox').remove();
+  for (const x of NX) {
+    const S2 = x.s.map((j) => D.say[j]).filter((y) => y.v !== 'luck').sort((a, b) => rank[a.v] - rank[b.v]), held = S2.some((y) => y.v === 'real'), w = new Date(x.d + 'T12:00:00Z');
+    const d = document.createElement('div'); d.className = held ? 'is-real' : ''; d.innerHTML = '<p><span></span><b></b></p><span></span>'; d.querySelector('p span').textContent = D.rings.weekday.k[w.getUTCDay() - 1] + ' ' + H.md(x.d); d.querySelector('b').textContent = held ? 'One that held' : S2.length ? 'None that held' : 'Nothing';
+    d.lastElementChild.textContent = S2.map((y) => short(y.t) + ' (' + V[y.v].toLowerCase() + ', says ' + (y.want > 0 ? 'up' : 'down') + ')').join(', '); $('next').appendChild(d);
+  }
 }
 const r0 = (x) => Math.round(x);
 
@@ -92,8 +101,8 @@ const HUB = {
     const h = D.rings.hour, sz = h.size, top = sz.avg.indexOf(Math.max(...sz.avg)), low = sz.avg.indexOf(Math.min(...sz.avg)), c = (v) => D.say.filter((x) => x.v === v).length, held = D.say.filter((x) => x.v === 'real');
     put('span', 'to ' + H.md(D.asof_et) + ', ' + D.asof_et.slice(0, 4));
     put('sayLine', c('real') + ' of ' + D.say.length + ' held up, ' + c('faded') + ' worked long ago and faded, ' + (c('maybe') + c('luck')) + ' are luck or not proven.' + (held.length === 1 ? ' The one that held is worth about ' + sg(held[0].half[1], 2) + '% a day since 1999, near $' + H.int(held[0].half[1] / 100 * D.nq_level * 2) + ' on one micro at today’s level, before costs. One normal day swings far more than that.' : ''));
-    put('sayN', 'Nasdaq Composite, close to close, since 1971. Luck = the same pattern of days moved to a random place in the calendar, ' + H.int(D.shuffles) + ' times. Ten questions at once: the best one has to pass a ten times harder bar.');
-    put('means', 'The clock says how far, not which way. ' + (label(D, 'hour', top)) + ' covers ' + (sz.avg[top] / sz.avg[low]).toFixed(1) + ' times what ' + label(D, 'hour', low) + ' does, every year. A stop that is wide at midnight is thin at ' + label(D, 'hour', top) + '. Month and weekday barely change the size of a day, and none of the three picks the direction well enough to plan on.');
+    put('sayN', 'Nasdaq Composite, close to close, since 1971. Luck = the same pattern of days moved to every other place in the calendar. Ten questions at once: the best one has to pass a ten times harder bar.');
+    put('means', 'The clock says how far, not which way. ' + (label(D, 'hour', top)) + ' covers ' + (sz.avg[top] / sz.avg[low]).toFixed(1) + ' times what ' + label(D, 'hour', low) + ' does, and that held in both halves. A stop that is wide at midnight is thin at ' + label(D, 'hour', top) + '. Month and weekday barely change the size of a day, and none of the three picks the direction well enough to plan on.');
     put('src', D.source + '. Months and weekdays ' + D.rings.weekday.from + ' to ' + D.rings.weekday.to + ', hours ' + h.from + ' to ' + h.to + ' (' + H.int(h.n) + ' sessions, New York time). Luck: labels shuffled ' + H.int(D.shuffles) + ' times, months inside their year, weekdays inside their week, hours inside their day. Points and dollars per hour: middle of the last 60 sessions, one micro is $2 a point.');
     sheet(D);
   },
@@ -186,14 +195,17 @@ const HUB = {
 
     const v = new THREE.Vector3(), B = {
       scene, camera: cam, target: new THREE.Vector3(0, 4, 0), tags: [],
-      picks: () => { const out = []; for (const r of RINGS) { const o = dial[r], x = D.rings[r][S.q]; for (let i = 0; i < o.n; i++) { const a = o.A[i] + o.rot, R = o.G.r + o.hh[i] * 0.5; out.push({ p: new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, o.grp.position.z + 1.4), at() { const b = o.A[i] + o.rot; return v.set(Math.cos(b) * R, Math.sin(b) * R, o.grp.position.z + 1.4); }, r, i }); } } return out; },
+      picks: () => { const out = []; for (const r of RINGS) { const o = dial[r], x = D.rings[r][S.q]; for (let i = 0; i < o.n; i++) { const a = o.A[i] + o.rot, R = o.G.r + o.hh[i] * 0.5; out.push({ p: new THREE.Vector3(Math.cos(a) * R, Math.sin(a) * R, o.grp.position.z + 1.4), at() { const b = o.A[i] + o.rot; return v.set(Math.cos(b) * R, Math.sin(b) * R, o.grp.position.z + 1.4); }, r, i, title: name(D, r, i).replace(/^t/, 'T'), kick: S.q === 'size' ? 'How far it moves' : 'Which way it goes', color: '#7CF0C8', rows: S.rows(r, i), note: ['Inside the glass: a shuffled calendar gives gaps like this.', 'Beyond luck, but mostly in the older half: faded.', 'Beyond luck, and in both halves.'][state(D, r, S.q, i)] }); } } return out; },
+      onPick(it) { if (it) S.set(it.r, it.i); },
       update(t, dt) {
         time.value = t; B.target.y = cam.aspect < 1 ? 4 : 0; if (busy) busy = paint(dt ? 1 - Math.exp(-dt * 6) : 1);
         const o = dial[S.r], R0 = o.G.r + Math.max(o.G.u, Math.max(0, o.hh[S.at[S.r]])) + 0.7; tri.position.set(0, R0 + 0.55, o.grp.position.z); tri.scale.setScalar(0.85);
       },
     };
     mk.mesh.visible = false;
-    return filmed(B, { hw: 32.5, hh: 36, dist: 120, redraw: ctx.redraw });
+    const F = filmed(B, { hw: 32.5, hh: 36, dist: 120, redraw: ctx.redraw });
+    const sl = document.querySelector('.hub-scrub'); if (sl) document.getElementById('ring').after(sl);      // the slider stays under its dial's button
+    return F;
   },
 };
 export default HUB;

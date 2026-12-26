@@ -26,6 +26,7 @@ import sys
 
 import numpy as np
 import pandas as pd
+from dateutil.easter import easter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from canyon_build import ROOT, composite, save            # noqa: E402
@@ -127,49 +128,73 @@ def halves_of(idx, cut):
     return (np.asarray(idx) >= cut).astype(int)
 
 
-def sayings(s: pd.Series, n=NS) -> list[dict]:
-    """each saying names some days; the days' average change against all other days of the same years, luck = the same count of days, moved round
-    the calendar (the whole pattern is slid by a random number of days, so clusters of days stay clusters)"""
-    r = (100 * (s / s.shift() - 1)).iloc[1:]
-    i, v = r.index, r.values
+def closed(y: int) -> set:
+    """the days US stock markets are shut in year y (weekend rules as the exchange applies them)"""
+    nth = lambda m, wd, k: pd.Timestamp(y, m, 1) + pd.offsets.WeekOfMonth(week=k - 1, weekday=wd) if pd.Timestamp(y, m, 1).dayofweek != wd else pd.Timestamp(y, m, 1) + pd.Timedelta(weeks=k - 1)
+    last_mon = pd.Timestamp(y, 5, 31) - pd.Timedelta(days=pd.Timestamp(y, 5, 31).dayofweek)
+    out = {nth(1, 0, 3), nth(2, 0, 3), pd.Timestamp(easter(y)) - pd.Timedelta(days=2), last_mon, nth(9, 0, 1), nth(11, 3, 4)}
+    for m, d in ((1, 1), (6, 19), (7, 4), (12, 25)):
+        t = pd.Timestamp(y, m, d)
+        if t.dayofweek == 5 and m == 1:
+            continue                                            # New Year on a Saturday: the Friday before stays open
+        out.add(t - pd.Timedelta(days=1) if t.dayofweek == 5 else t + pd.Timedelta(days=1) if t.dayofweek == 6 else t)
+    return out
+
+
+def ahead(last: pd.Timestamp) -> pd.DatetimeIndex:
+    """the sessions after `last`, to the end of the month after next (so 'last days of the month' are known)"""
+    end = (last + pd.offsets.MonthEnd(3)).normalize()
+    shut = closed(last.year) | closed(last.year + 1)
+    return pd.DatetimeIndex([d for d in pd.bdate_range(last + pd.Timedelta(days=1), end) if d not in shut])
+
+
+def patterns(i: pd.DatetimeIndex) -> list[tuple]:
+    """name, the days it names, which way it says; i = every session, with complete months at the end"""
     ym = i.to_period("M")
     df = pd.DataFrame({"ym": ym}, index=i)
     nth = df.groupby("ym").cumcount().values                    # 0 = first trading day of the month
     left = df.groupby("ym").cumcount(ascending=False).values    # 0 = last
-    run = pd.Series(ym == ym[-1], index=i).values & (i[-1].day < 27)
-    left = np.where(run, 99, left)
     mo, wd, dom = i.month.values, i.dayofweek.values, i.day.values
-    dy = i.year.values
-    lastdec = (mo == 12) & (left <= 4)
     gap = np.append((i[1:] - i[:-1]).days, 1)                   # calendar days to the next session
     hol = ((wd <= 3) & (gap > 1)) | ((wd == 4) & (gap > 3))
-    hol[-1] = False
     opex = (wd == 4) & (dom >= 15) & (dom <= 21)
-    wk3 = np.isin(i.to_period("W-FRI").astype(str), i[opex].to_period("W-FRI").astype(str))
-    K = [
+    wk = np.array(i.to_period("W-FRI").astype(str))
+    return [
         ("May to October is weak: sell in May", (mo >= 5) & (mo <= 10), -1),
         ("September is the worst month", mo == 9, -1),
         ("December is strong", mo == 12, 1),
-        ("Santa rally: last 5 days of the year and the first 2", lastdec | ((mo == 1) & (nth <= 1)), 1),
+        ("Santa rally: last 5 days of the year and the first 2", ((mo == 12) & (left <= 4)) | ((mo == 1) & (nth <= 1)), 1),
         ("January is strong", mo == 1, 1),
         ("Turn of the month: the last day and the first 3", (left == 0) | (nth <= 2), 1),
         ("Mondays are weak", wd == 0, -1),
         ("Fridays are strong", wd == 4, 1),
         ("The day before a holiday is strong", hol, 1),
-        ("Options week (third Friday) is strong", wk3, 1),
+        ("Options week (third Friday) is strong", np.isin(wk, wk[opex]), 1),
     ]
-    rng, cut = np.random.default_rng(26), 1999
+
+
+def sayings(s: pd.Series) -> tuple[list[dict], list[dict]]:
+    """each saying names some days; the days' average change against all other days, luck = the same pattern slid to every other place in the calendar (so
+    clusters of days stay clusters). Second result: the next ten sessions and the sayings that point at them."""
+    r = (100 * (s / s.shift() - 1)).iloc[1:]
+    i, v = r.index, r.values
+    fut = ahead(i[-1])
+    K = patterns(i.append(fut))
+    nxt = [{"d": str(d.date()), "s": [j for j, k in enumerate(K) if k[1][len(i) + t]]} for t, d in enumerate(fut[:10])]
+    dy = i.year.values
+    cut = 1999
     late = dy >= cut
     vl = v[late]
 
     def slide(x, m, sgn):
-        """how often the same pattern of days, slid to a random place in the calendar, does at least as well"""
+        """how often the same pattern of days, slid to every other place in the calendar, does at least as well"""
         c, k, F = len(x), m.sum(), np.fft.rfft(x)
         tot = np.fft.irfft(F * np.conj(np.fft.rfft(m.astype(float))), c)
-        pick = (tot / k - (x.sum() - tot) / (c - k))[rng.integers(5, c - 5, n)]
-        return float((1 + (sgn * pick >= sgn * (x[m].mean() - x[~m].mean())).sum()) / (n + 1))
+        every = (tot / k - (x.sum() - tot) / (c - k))[5:c - 5]
+        return float((1 + (sgn * every >= sgn * (x[m].mean() - x[~m].mean())).sum()) / (len(every) + 1))
     res = []
     for name, m, sgn in K:
+        m = m[:len(i)]
         a, b = v[m].mean(), v[~m].mean()
         d = a - b
         k, p, p2 = m.sum(), slide(v, m, sgn), slide(vl, m[late], sgn)
@@ -183,7 +208,7 @@ def sayings(s: pd.Series, n=NS) -> list[dict]:
         stop = stop or x["p"] > x["need"]
         good = all(h * x["want"] > 0 for h in x["half"])
         x["v"] = "luck" if x["p"] >= 0.05 or not good else "real" if not stop and x["p2"] < 0.05 else "faded" if not stop else "maybe"
-    return res
+    return res, nxt
 
 
 def build(path=None, n=NS) -> dict:
@@ -204,7 +229,8 @@ def build(path=None, n=NS) -> dict:
                  "pts": [round(float(x), 1) for x in mv.mean()], "rng": [round(float(x)) for x in sz.iloc[-60:].median()]},
     }
     R["hour"]["es"] = es_check(HR[R["hour"]["way"]["test"]["i"]])
-    return {"id": "seasons", "asof_et": str(mv.index[-1].date()), "shuffles": n, "rings": R, "say": sayings(s, n), "nq_level": round(level),
+    say, nxt = sayings(s)
+    return {"id": "seasons", "asof_et": str(mv.index[-1].date()), "shuffles": n, "rings": R, "say": say, "next": nxt, "nq_level": round(level),
             "source": "Months and weekdays: Nasdaq Composite, daily closes since 1971 (FRED, series NASDAQCOM). Hours: NQ futures, 5-minute bars (own files)"}
 
 

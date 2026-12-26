@@ -1,6 +1,6 @@
 {
  "lane": "d-history",
- "done": false,
+ "done": true,
  "summary": "Two new data hubs: The canyon shows every Nasdaq fall since 1971 and what each would cost on one micro (a 20% fall from the record is about $12,700), and Seasons shows that the hour tells how far NQ moves ($486 on one micro from 9 to 10 AM), while the calendar says almost nothing about which way.",
  "items": [
   {
@@ -14,7 +14,7 @@
    "p": "renaissance/hubs/canyon.html"
   },
   {
-   "t": "Walk through the years: the ground opens as the slider moves, and the sentence names each fall, its depth, the way down and the way back",
+   "t": "Walk through the years or tap any fall: the years after it go grey, and the sentence names its depth, the way down and the way back",
    "k": "new",
    "p": "renaissance/hubs/canyon.html"
   },
@@ -69,12 +69,12 @@
    "p": "renaissance/hubs/seasons.html"
   },
   {
-   "t": "The 11 AM hour drifted up on NQ in both halves (3.5 points, $7 before costs), but ES shows 0 points there over 435 days since Apr 2025: not something to trade on, and the page says so",
+   "t": "The 11 AM hour drifted up on NQ in both halves: 3.5 points, $7 a day on one micro, about $4 after costs. But by year it was 0.3 points in 2022, 9.3, 6.0, -1.1 in 2025 and 3.9 in 2026, and ES shows 0 over 435 days since Apr 2025: not something to trade on, and the page says so",
    "k": "test",
    "p": "renaissance/hubs/seasons.html"
   },
   {
-   "t": "Ten sayings checked. One held: the turn of the month (+0.07% a day since 1999, about $38 on one micro before costs). Santa rally and weak Mondays faded; sell in May, September, December, January, Fridays, holidays and options week are luck or not proven",
+   "t": "Ten sayings checked. One held: the turn of the month (+0.07% a day since 1999, about $38 on one micro before costs). Santa rally, weak Mondays and the day before a holiday faded; the other six are luck or not proven",
    "k": "test",
    "p": "renaissance/hubs/seasons.html"
   },
@@ -87,6 +87,21 @@
    "t": "Both hubs keep every number and control when 3D is off, and say in plain words when a data file is missing",
    "k": "new",
    "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "The next sessions: which of the ten sayings point at each coming trading day and whether they ever held (exchange holidays worked out and checked against 5 years of real sessions)",
+   "k": "new",
+   "p": "renaissance/hubs/seasons.html"
+  },
+  {
+   "t": "The ground opens from 1971 to today once per app open, then never again until the app is reopened",
+   "k": "new",
+   "p": "renaissance/hubs/canyon.html"
+  },
+  {
+   "t": "FRED does not answer a request that pretends to be a browser (it hangs until timeout); the plain Python one gets the file in a second",
+   "k": "found",
+   "p": "tools/hubs/canyon_build.py"
   }
  ],
  "wire": [
@@ -99,6 +114,7 @@
  "left": [
   "Not run on a real iPhone: frame rate is unmeasured there (the canyon is about 390,000 triangles, the lite tier 120,000)",
   "The 11 AM drift is a lead only: no strategy test with costs was run on it",
-  "The Composite is not the Nasdaq-100: 0.98 day by day with NQ since 2021, unchecked before that"
+  "The Composite is not the Nasdaq-100: 0.98 day by day with NQ since 2021, unchecked before that",
+  "On a day the market closes for a one-off reason (a funeral, a storm) the next-sessions list is off by one until the next nightly run"
  ]
 }
