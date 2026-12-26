@@ -1,10 +1,11 @@
 {
  "at": "2026-12-26",
- "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; six bugs that flattered the paper record are fixed.",
+ "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; seven bugs that flattered the paper record are fixed.",
  "left": [
   "The clock against every other clock at real asks since Nov 19: running.",
   "The half public and near certain claims on markets that closed after they were written: running.",
-  "Other lanes: weather and index read once (no edge claimed yet); econ, crypto, struct, maker, bias when they publish numbers."
+  "Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).",
+  "Crypto last minute and daily, sets, resting orders, say markets: no numbers published yet."
  ],
  "kills": [
   {
@@ -147,6 +148,56 @@
    "number": "The old daily file kept only strikes within 1.4% of the CLOSE: chosen with the result known. Cheap YES buckets looked like winners before September and lose in the full files after. Any older number built on it is void.",
    "verdict": "dead",
    "p": "research/kalshi_edge_C/data/snap_KXINX.jsonl.gz"
+  },
+  {
+   "id": "bug-legs",
+   "lane": "kalshilab",
+   "claim": "A set that cannot be filled costs nothing",
+   "attack": "Buy three legs, let the fourth run away",
+   "number": "Paper called it a free miss. In real life the three bought legs must be sold again at the bid with two fees each. That loss is now written on every missed set ('stuck'); it is not taken from the paper balance.",
+   "verdict": "bug fixed",
+   "p": "kalshilab/paper.py"
+  },
+  {
+   "id": "wx-calm",
+   "lane": "k-weather",
+   "claim": "On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c",
+   "attack": "Look for missing buckets, old quotes, one city, one price, the count of tries",
+   "number": "305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked.",
+   "verdict": "watch",
+   "p": "research/kalshi26/k-red/weather_attack.py"
+  },
+  {
+   "id": "wx-model",
+   "lane": "k-weather",
+   "claim": "Weather: late-day and own-bias rules that looked good on the first months",
+   "attack": "Read the next months",
+   "number": "Late-day high +9.4% became -4.2%; favourite NO on wild mornings +27.1% became -2.0%; market's own bias 15 days +6.1% became -7.0%.",
+   "verdict": "dead"
+  },
+  {
+   "id": "idx-all",
+   "lane": "k-index",
+   "claim": "S&P and Nasdaq hourly and daily: the price model finds cheap contracts",
+   "attack": "Compare the best of 172 rules with luck",
+   "number": "Three rules are above zero in both halves; the best has t 0.97 where luck alone gives 2.67. Nothing there.",
+   "verdict": "dead"
+  },
+  {
+   "id": "cr-vol",
+   "lane": "k-crypto",
+   "claim": "Bitcoin and ether priced with volatility by hour of the day",
+   "attack": "Both periods together",
+   "number": "-2.4c a contract over 42 days, +1.2c on the next 20, -1.3c over all 3,978 bets. The good stretch is luck.",
+   "verdict": "dead"
+  },
+  {
+   "id": "econ-all",
+   "lane": "k-econ",
+   "claim": "US releases: public nowcasts beat the price",
+   "attack": "Error of the nowcast against error of the price; best rule against luck",
+   "number": "On CPI, core CPI and yearly CPI the price was closer every time. Betting the nowcast: -2.4% per $1 on 360 bets. 40 rules, best t 1.85, luck gives 2.79. The +21.9% (nowcast mixed in) is 37 bets on 24 days: ignore it.",
+   "verdict": "dead"
   }
  ]
 }

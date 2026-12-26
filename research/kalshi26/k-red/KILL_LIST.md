@@ -1,10 +1,10 @@
 # Kalshi kill list (k-red, Dec 26 2026)
 
-The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; six bugs that flattered the paper record are fixed.
+The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; seven bugs that flattered the paper record are fixed.
 
 Dead = do not spend another hour. Wounded = the old number is too good, use the new one. Stands = I could not break it. Paper only, whatever the verdict.
 
-dead: 2 | wounded: 4 | stands: 2 | bug fixed: 6 | watch: 2
+dead: 6 | wounded: 4 | stands: 2 | bug fixed: 7 | watch: 3
 
 ## Dead
 
@@ -12,6 +12,10 @@ dead: 2 | wounded: 4 | stands: 2 | bug fixed: 6 | watch: 2
 |---|---|---|
 | **Sets that must add up can be bought under what they pay** (kalshilab) | Look at the whole market live instead of old hourly quotes; add the leg that does not fill | Dec 26, 14,201 open events and 111,753 markets: 0 sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss. |
 | **Index range tests on daily files before September** (k-index) | k-index found it, I agree: how were the strikes chosen? | The old daily file kept only strikes within 1.4% of the CLOSE: chosen with the result known. Cheap YES buckets looked like winners before September and lose in the full files after. Any older number built on it is void. |
+| **Weather: late-day and own-bias rules that looked good on the first months** (k-weather) | Read the next months | Late-day high +9.4% became -4.2%; favourite NO on wild mornings +27.1% became -2.0%; market's own bias 15 days +6.1% became -7.0%. |
+| **S&P and Nasdaq hourly and daily: the price model finds cheap contracts** (k-index) | Compare the best of 172 rules with luck | Three rules are above zero in both halves; the best has t 0.97 where luck alone gives 2.67. Nothing there. |
+| **Bitcoin and ether priced with volatility by hour of the day** (k-crypto) | Both periods together | -2.4c a contract over 42 days, +1.2c on the next 20, -1.3c over all 3,978 bets. The good stretch is luck. |
+| **US releases: public nowcasts beat the price** (k-econ) | Error of the nowcast against error of the price; best rule against luck | On CPI, core CPI and yearly CPI the price was closer every time. Betting the nowcast: -2.4% per $1 on 360 bets. 40 rules, best t 1.85, luck gives 2.79. The +21.9% (nowcast mixed in) is 37 bets on 24 days: ignore it. |
 
 ## Wounded
 
@@ -39,6 +43,7 @@ dead: 2 | wounded: 4 | stands: 2 | bug fixed: 6 | watch: 2
 | **The clock bet lives 60 seconds** (kalshilab) | Let the scan be slow | Nothing stopped a paper fill minutes later. A bet can now carry an end time; late = missed. |
 | **Open bets are valued at what they could be sold for** (kalshilab) | Hold more than the best bid wants | All contracts were valued at the best bid even when it wanted one. Now the bids are walked; the rest is worth nothing. |
 | **Worst fall on the page** (kalshilab) | Lose before the first mark | A loss before the first mark was invisible. The start of the account now counts. |
+| **A set that cannot be filled costs nothing** (kalshilab) | Buy three legs, let the fourth run away | Paper called it a free miss. In real life the three bought legs must be sold again at the bid with two fees each. That loss is now written on every missed set ('stuck'); it is not taken from the paper balance. |
 
 ## Watch
 
@@ -46,11 +51,13 @@ dead: 2 | wounded: 4 | stands: 2 | bug fixed: 6 | watch: 2
 |---|---|---|
 | **Gold rises into the futures close (16:45 UP)** (kalshilab) | Look at the hour when gold futures are shut | While Kalshi listed 17:00 to 17:15 ET, gold 'rose' on 86% of days by 7.5 hundredths of a percent with the futures market closed, and gave 3 back at 18:00. That smells like the way the price index is put together (likely, not proven), not like gold being bought. Kalshi removed that window on Oct 1. The 16:45 bet can go the same way overnight. |
 | **The paper desk tests the gold and silver clock** (kalshilab) | Compute the most the desk may pay | The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card. |
+| **On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c** (k-weather) | Look for missing buckets, old quotes, one city, one price, the count of tries | 305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked. |
 
 ## Not checked yet
 
 - The clock against every other clock at real asks since Nov 19: running.
 - The half public and near certain claims on markets that closed after they were written: running.
-- Other lanes: weather and index read once (no edge claimed yet); econ, crypto, struct, maker, bias when they publish numbers.
+- Weather calm-day favourite on its unread weeks (Nov 11 - Dec 25).
+- Crypto last minute and daily, sets, resting orders, say markets: no numbers published yet.
 
 Rebuild: `python research/kalshi26/k-red/kill_list.py`. Attacks: `clock_tape.py`, `clock_luck.py`, `clock_placebo.py`, `clock_why.py`, `fresh_check.py` beside this file.

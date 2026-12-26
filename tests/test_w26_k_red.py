@@ -82,6 +82,19 @@ def test_a_bet_with_a_time_limit_is_not_filled_late(tmp_path):
     assert not L.paper.state()["open"] and L.ledger.kind("miss")[0]["why"] == "too late: the bet's time was over"
 
 
+def test_a_half_filled_set_is_not_free(tmp_path):
+    """One leg runs away, the others are bought: in real life they must be sold again at the bid. Paper called it a free miss."""
+    from kalshilab.builtin.ladder import Ladder
+    cfg = json.loads(json.dumps(__import__("kalshilab.config", fromlist=["x"]).load()))
+    cfg["paper"]["start"] = 10000.0
+    f = Fake([ladder_event((.10, .28, .38, .12))])
+    L = lab(tmp_path, f, [Ladder()], cfg)
+    assert L.scan()[0][0]["decision"] == "PAPER"
+    f.over["EV-3"] = {"ticker": "EV-3", "orderbook_fp": {"yes_dollars": [], "no_dollars": []}}
+    L.trade()
+    assert L.ledger.kind("miss")[0]["stuck"] > .06        # three legs, 2c of spread each, plus two fees each
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main(["-q", __file__]))

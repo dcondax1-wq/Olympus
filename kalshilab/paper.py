@@ -100,7 +100,8 @@ class Paper:
             if x is None:
                 missed += 1
                 if (s["id"], at[:10]) not in missed_today:
-                    self.led.add("miss", at, sid=s["id"], strategy=s["strategy"], why=why)
+                    more = {"stuck": round(self.stuck(s, ctx, min(s["qty"], z["count"])), 4)} if s.get("legs") else {}
+                    self.led.add("miss", at, sid=s["id"], strategy=s["strategy"], why=why, **more)
                 continue
             cost, fee = sum(f.cost + f.fee for f in fills), sum(f.fee for f in fills)
             legs = [{"ticker": g["ticker"], "side": g["side"].upper(), "avg": round(f.avg, 6), "fee": round(f.fee, 6)} for g, f in zip(legs_of(s), fills)]
@@ -112,6 +113,18 @@ class Paper:
             pf.add(s, cost)
             opened += 1
         return opened, missed
+
+    def stuck(self, s, ctx, n):
+        """What a missed set would really have cost: the legs that were still there are bought, then sold again at the bids, fees both ways.
+        Written down, not taken from the paper account: Kalshi has no all-or-nothing order over several markets."""
+        lost = 0.0
+        for g in s["legs"]:
+            bk, ev = ctx.books.get(g["ticker"]), ctx.by_market.get(g["ticker"], (None, None))[1]
+            f = bk.walk(g["side"], n, g.get("limit"), self.cfg["paper"]["depth_share"]) if bk and ev else None
+            if f and f.count:
+                back, fee = bk.sale(g["side"], f.count), ctx.fees(ev)
+                lost += f.cost - back + float(fee.order_fee(f.levels)) + (float(fee.order_fee([(round(back / f.count, 4), f.count)], sell=True)) if back else 0.0)
+        return lost
 
     def settle(self, api, at):
         """Close what Kalshi has finalized, and write down how every recorded forecast came out. Voids pay Kalshi's own settlement value."""
