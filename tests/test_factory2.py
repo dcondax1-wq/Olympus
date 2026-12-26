@@ -154,6 +154,9 @@ def main() -> int:
     check("c. each call has a trade, a lane (no_site / site_down) and an opener", all(r.get("trade") and r["lane"] in ("no_site", "site_down") and r["opener"]
                                                                                        for r in rows + nx["leads"]))
     fresh = FC.build(len(rows))
+    web = os.path.join(ROOT, "tools", "web_public", "agency")
+    same = open(os.path.join(web, "leads", "checked.json"), encoding="utf-8").read() == open(os.path.join(web, "portal", "checked.json"), encoding="utf-8").read()
+    check("c. the caller page's copy of the website check is the newest one (python -m agency.leads_top writes both)", same)
     check("c. the committed list = a fresh build (run python tools/first_calls.py after the leads change)",
           [r["id"] for r in fresh["leads"]] == [r["id"] for r in rows])
     print(f"{sum(RES)} passed, {len(RES) - sum(RES)} failed")
