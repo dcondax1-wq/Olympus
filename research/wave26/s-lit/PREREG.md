@@ -56,3 +56,13 @@ $/month per period and pooled.
 50K: $2,600, floor -$2,000 to +$100), live against the closest condition: pass %, fail %, median days.
 
 Variants: 41 in part B, 4 in D3. Any idea after the first run goes in an addendum and is labelled post hoc.
+
+## Addendum A (after the first run; everything below is POST HOC and can only weaken or explain, never produce a YES)
+First run: 0 of 37 conditions pass (the list above holds 37, not the 41 I wrote). Follow-ups, fixed before running:
+- A1 closest rule = d2_T (skip when the last 5 days' range is in the top third against the last 20 days'): the only one near on both halves. 8 neighbours:
+  cut-offs 60 / 75 / 80%; short window 3 / 10 days; long window 10 / 40 days; half size instead of a skip. Its own chance value: 5,000 rotations of its skip pattern,
+  p = share that keep >= as much in the worse half AND cut >= as much bad-week loss in the worse half. Evals for it.
+- A2 half size for every rule (from the same runs, by arithmetic on the trade list).
+- A3 how good must a filter be: flag losers with chance a and winners with chance b, 2,000 draws; share that pass (1) + (2).
+- A4 trades needed to tell a mean of +0.2 / +0.3 / +0.5R from zero (one-sided 5%, 80% power) at LIT's own spread.
+- A5 replay trades after Oct 16 the bot did not take (R only).
