@@ -18,7 +18,7 @@ def best(x):
 
 
 def part_d(every=4, size=10):
-    B = [json.load(open(f)) for f in sorted(glob.glob(LIVE + "/fw_*.json"))]; tape, S, M = J("tape"), fetch.series(), J("mk1"); out = []
+    B = [json.load(open(f)) for f in sorted(glob.glob(LIVE + "/fw_*.json")) if os.path.getmtime(f) < os.path.getmtime(LIVE + "/mk1.json")]; tape, S, M = J("tape"), fetch.series(), J("mk1"); out = []
     for tk in B[0]:
         if tk not in tape or tk not in M: continue
         snaps = [b[tk] for b in B if tk in b]; at = [x[1] for x in snaps]; tr = timed(tape[tk]) if tape[tk] else []; close = ts(M[tk]["close_time"])

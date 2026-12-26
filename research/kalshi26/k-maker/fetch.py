@@ -71,7 +71,9 @@ def main():
     w = sys.argv[1]; FETCH = w == "pages"; half = int(sys.argv[2]) if len(sys.argv) > 2 else 0       # 0 = the first moment of each day, 1 = the second
     MO = moments()[half::2]
     if w == "pages":
-        for i, t in enumerate(MO): print(i, len(page(t)), flush=True)
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(3) as ex:                 # newest days first: the second half of the test needs them
+            for t, n in zip(MO[::-1], ex.map(lambda t: len(page(t)), MO[::-1])): print(day(t), n, flush=True)
     if w == "results":
         tks = sorted({k for t in MO for k in sample(t)} | {k for _, g in picks(half) for k in g}); f = OUT + "/markets.json"
         M = json.load(open(f)) if os.path.exists(f) else {}
@@ -83,7 +85,7 @@ def main():
     if w == "orders":                                    # moments in random order: any stopping point is a random set of moments
         from concurrent.futures import ThreadPoolExecutor
         P = [p for p in picks(half) if p[1]]; random.Random(3).shuffle(P)
-        if len(sys.argv) > 3: P.reverse()                 # a second worker from the other end
+        if len(sys.argv) > 3: P = [p for p in P if day(p[0]) >= sys.argv[3]]       # only the later days
 
         def one(p):
             t, tks = p
