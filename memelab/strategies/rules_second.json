@@ -32,7 +32,7 @@
   "raw_run": "net per $100 before the repair: momentum 16.54, breakout 16.68, crash_dip 2361643.69, trend_dip -3.41, weekend 86.35, bitcoin_weather 997563.40, leaders -5.05, exit_trailing 45.98"
  },
  "amendment_2": {
-  "when": "2026-12-26 about 17:58 New York, with the rerun at the higher exchange fee",
+  "when": "2026-12-26 about 17:54 New York, with the rerun at the higher exchange fee",
   "what": "m-data repaired its own file at the source (bad prints out, coins that changed units start after the change, so Pitbull and Saitama are back in) and took Hawk Tuah and Libra out because their series could not be tied to the right coin. This run uses that newer file. Both removed coins crashed, so the sample now leans a little more to the good side. Rules and settings did not change; the 1.5% a side cost did not change."
  }
 }

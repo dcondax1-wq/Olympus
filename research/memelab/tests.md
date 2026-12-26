@@ -80,7 +80,20 @@ Held to the end: 4% ended up, the middle one kept $5 of $100. 2 of 8 rules were 
 
 ## New pools (a first count)
 
-Not enough looks one hour apart yet. The code is ready: `MEMELAB_STORE=<store> python -m memelab.strategies.run pools`.
+| Sample | Rule | Pools seen | Bought | Sold about an hour later | Gone or empty | Not looked at in time | Too early to say | Net per $100 | Middle buy | Ended up | Without best 5% | With unseen = $0 | Days up |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| new_pools | Buy every new pool | 100 | 53 | 0 | 0 | 0 | 53 | - | - | - | - | - | - |
+| new_pools | New pool going up | 100 | 2 | 0 | 0 | 0 | 2 | - | - | - | - | - | - |
+| new_pools | New pool that halved | 100 | 0 | 0 | 0 | 0 | 0 | - | - | - | - | - | - |
+| graduated | Buy every new pool | 485 | 131 | 47 | 4 | 64 | 20 | -$36.56 | -$92.34 | 15% | -$63.77 | -$73.14 | 0 of 4 |
+| graduated | New pool going up | 485 | 4 | 0 | 0 | 4 | 0 | - | - | - | - | - | - |
+| graduated | New pool that halved | 485 | 4 | 0 | 0 | 3 | 1 | - | - | - | - | - | - |
+| launch_chain | Buy every new pool | 549 | 8 | 3 | 2 | 5 | 0 | -$73.12 | -$100.00 | 0% | -$100.00 | -$89.92 | 0 of 1 |
+| launch_chain | New pool going up | 549 | 0 | 0 | 0 | 0 | 0 | - | - | - | - | - | - |
+| launch_chain | New pool that halved | 549 | 0 | 0 | 0 | 0 | 0 | - | - | - | - | - | - |
+
+Bought = pools with $1,000 or more in them at the first good look; the rest could not take $100. **new_pools:** newest pools on GeckoTerminal's page tonight. **graduated:** pump.fun coins that reached a real pool, a random draw per day over about 8 days. **launch_chain:** random pump.fun launches read from the chain.
+Too few days to prove or kill anything, and none can pass (`rules_pools.json`, written before the count). Data: m-data's store, branch night-1226-m-data at 5959414d.
 
 ## How it was done
 
