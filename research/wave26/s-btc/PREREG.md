@@ -55,3 +55,7 @@ Hourly lows are floored at half, and highs capped at double, the hour's open / c
 2. After tax (24% / 15%) against holding at each fee, full span and from 2021.
 3. A2 the way an ETF holder would have to do it: decision at the daily close, fill at the first weekday 15:00 UTC after it, 0.10% a side.
 A2 "holds up" only if it beats holding on both coins in both periods, family luck < 0.05, AND after tax. The five other coins stay on the record: A2 beat holding on 2 of 5.
+
+## Addendum D (last attack on A2)
+Average length 20 to 120 days (step 5) x 0.85% / 0.45% / 0.10% a side: share of the 21 lengths that beat holding in both periods on both coins, and start-year luck
+(start every 1 January 2017 to 2024, to today, at 0.45%). Same lengths on the five other coins, full span.
