@@ -117,9 +117,20 @@ def wear(d: str, color: str) -> None:
 def _ads(job, out) -> str:
     with tempfile.TemporaryDirectory() as tmp:
         path, _ = facts(job, tmp)
+        # Only their own services, in their own words. From a name alone the builder guesses: a cafe's "Lunch" became an ad for office catering
+        slug = lambda x: re.sub(r"^-+|-+$", "", re.sub(r"[^a-z0-9]+", "-", x.lower()))
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump({"sample": job.sample, "business": job.name, "town": job.town, "state": job.state, "trade": job.trade_text, "phone": job.phone, "email": job.email, "site": job.domain,
+                       "own": [{"n": n[:34], "does": l} for n, l in job.services[:6]], "services": ["own-" + slug(n[:34]) for n, _ in job.services[:6]]}, f, ensure_ascii=False)
         d = os.path.join(tmp, "ads")
         node("ads/build.mjs", path, d, wait=30)
         wear(d, job.color)
+        if job.trade["group"] not in ("home", "outdoor", "auto"):                                      # its general lines are written for repair jobs
+            for p in [x for x in glob.glob(os.path.join(d, "**", "*"), recursive=True) if x.endswith((".csv", ".txt", ".html", ".svg"))]:
+                with open(p, encoding="utf-8", newline="") as f:
+                    s = f.read()
+                with open(p, "w", encoding="utf-8", newline="") as f:
+                    f.write(s.replace("Tell Us About the Job", "Tell Us What You Want").replace("and say what you see", "and ask"))
         with open(os.path.join(d, "google-ads-editor.csv"), encoding="utf-8-sig", newline="") as f:
             rows = list(csv.DictReader(f))
         groups = []

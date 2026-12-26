@@ -113,6 +113,8 @@
       e.preventDefault(); if (e.submitter && e.submitter.getAttribute('data-via')) via = e.submitter.getAttribute('data-via');
       var bad = ['name', 'contact'].filter(function (n) { var no = !val(n); f.elements[n].setAttribute('aria-invalid', String(no)); return no; });
       if (bad.length) { err.textContent = bad[0] === 'name' ? 'Add your business name so we know whose sign to light.' : 'Add your name so we know who to answer.'; f.elements[bad[0]].focus(); return; }
+      var ph = val('phone'), few = ph && ph.replace(/\D/g, '').length < 10; f.elements.phone.setAttribute('aria-invalid', String(!!few));
+      if (few) { err.textContent = 'That phone number looks short. Add all 10 digits, or leave it empty.'; f.elements.phone.focus(); return; }
       err.textContent = ''; var note = $('#sent'), t = text(), sub = 'Sample site for ' + val('name');
       if (via === 'copy') { var ok = function () { note.textContent = 'Copied. Paste it into any message to us.'; }; st.form = 'copy:' + t; if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { note.textContent = 'Select the message above and copy it.'; }); else note.textContent = 'Select the message above and copy it.'; return; }
       var href = via === 'sms' ? 'sms:' + tel(B.sms) + (/iP(hone|ad|od)/.test(navigator.userAgent) ? '&' : '?') + 'body=' + encodeURIComponent(t) : 'mailto:' + B.email + '?subject=' + encodeURIComponent(sub) + '&body=' + encodeURIComponent(t);

@@ -287,3 +287,18 @@ async function start() {
   const dl = clear($('bizList')); for (const n of S.names.slice(0, 200)) { const o = document.createElement('option'); o.value = n; dl.appendChild(o); }
 }
 start();
+
+/* one client, every tool (../oneclient.js): the business, the package and the first payment are filled in; he checks and taps Add */
+import { offer as oneClient } from '../oneclient.js?v=1';
+import * as Desk from '../portal/deskstore.js?v=1';
+(function wait(n) {   // after the prices are here
+  if (!S.data || !S.data.packages || !$('clPkg').options.length) { if (n) setTimeout(wait, 150, n - 1); return; }
+  Desk.book().then((B) => oneClient('offers', (j) => {
+    const p = Desk.find(Desk.read(), j) || Desk.K.newProject(j, B), $m = Desk.K.money(p, B), k = Desk.K.pkgOf(B, p.pkg);
+    $('prBiz').value = j.name; $('prBiz').dispatchEvent(new Event('input', { bubbles: true }));
+    $('clName').value = j.name; $('clPkg').value = p.pkg; $('clMonthly').value = $m.monthly; if (p.done.live || p.start) $('clStart').value = p.done.live || p.start;
+    const last = !!p.done.deposit && $m.plan === 'standard';
+    $('invClient').value = j.name; $('invWhat').value = `${k.name}: ${last ? 'final payment' : $m.plan === 'standard' ? 'deposit' : 'first month'}`; $('invAmount').value = last ? $m.last : $m.first;
+    $('addInvBox').open = true; setTab('mo', true);
+  })).catch(() => { /* no signal: the page works without it */ });
+})(40);

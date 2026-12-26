@@ -29,7 +29,7 @@ async function show() {
   paintWords(); [...$('strip').children].forEach((b, i) => b.setAttribute('aria-selected', i === S.cut));
   const isReel = S.kind === 'reel'; $('reel').hidden = !isReel; $('film').hidden = $('words').hidden = isReel; $('desk').dataset.kind = S.kind; document.querySelector(`#kind [value=${isReel ? 'reel' : 'loop'}]`).checked = true;
   if (isReel) { $('cutname').textContent = 'Three shots and a last card'; $('cutinfo').textContent = '15 seconds'; if (film) film.pause(); $('stage').classList.add('ready'); keep(); try { await reelOn(); } catch (e) { say(e.message, true); } links(); return; } reelOff();
-  if (film) await film.set(opts()); else { film = await createFilm($('film'), { ...opts(), maxPixels: 1.3e6 }); if (!film) { $('off').hidden = false; $('off').textContent = 'This browser cannot draw films. Open this page in Safari or Chrome.'; $('save').disabled = $('stillb').disabled = true; $('play').hidden = true; return; } film.ready.then(() => $('stage').classList.add('ready')); window.__film = film; }
+  if (film) await film.set(opts()); else { film = await createFilm($('film'), opts()); if (!film) { $('off').hidden = false; $('off').textContent = 'This browser cannot draw films. Open this page in Safari or Chrome.'; $('save').disabled = $('stillb').disabled = true; $('play').hidden = true; return; } film.ready.then(() => $('stage').classList.add('ready')); window.__film = film; }
   if (!$('stage').classList.contains('paused')) film.play(); links();
 }
 function links() { const c = C(); const q = new URLSearchParams({ trade: S.trade, cut: S.cut }); if (S.name) q.set('name', S.name); if (S.color) q.set('color', S.color); if (S.head) q.set('head', S.head); if (S.line) q.set('line', S.line); $('show').href = 'hero.html?' + q;

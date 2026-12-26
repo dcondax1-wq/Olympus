@@ -147,6 +147,26 @@
    "t": "Ready clips and pictures of all 17 films for posts, made by one command on the PC",
    "k": "new",
    "p": "tools/film_export.mjs"
+  },
+  {
+   "t": "Their color: pick the shop's own color once and the caliper, wall paint, silk, water, cup or paint takes it, in the film, the reel and the sample site (11 of 17 films can carry it)",
+   "k": "new",
+   "p": "agency/kit/film/film.js"
+  },
+  {
+   "t": "Headlines on the films break evenly: no single word left alone on the last line",
+   "k": "fix",
+   "p": "agency/kit/film/export.js"
+  },
+  {
+   "t": "The heaviest films were made 15 to 40 percent cheaper to draw (cup of steam 27 to 18 ms, grass 60 to 38 ms on this machine's processor)",
+   "k": "fix",
+   "p": "agency/kit/film/scenes/"
+  },
+  {
+   "t": "A finished reel was made and saved with two taps in a real browser run: 450 of 450 frames, 15.0 seconds, standard video color",
+   "k": "test",
+   "p": "agency/kit/film/export.js"
   }
  ],
  "wire": [

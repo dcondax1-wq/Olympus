@@ -10,12 +10,13 @@ import { pathToFileURL } from 'node:url';
 import * as M from './mailcore.js';
 import { art } from './art.js';
 
-const WORDS = { heating: 'hvac', plumber: 'hvac', auto_repair: 'auto', mechanic: 'auto', landscaper: 'landscaping', lawn: 'landscaping', coffee: 'cafe', fitness: 'gym', lawyer: 'law', attorney: 'law', law_office: 'law', builder: 'contractor', roofer: 'contractor', painter: 'contractor', pet_grooming: 'grooming', groomer: 'grooming', med_spa: 'medspa', spa: 'medspa' };
+const WORDS = [['dentist', /dent|orthodon/], ['hvac', /hvac|heat|furnace|plumb|air_?con/], ['barber', /barber/], ['auto', /auto|mechanic|car_repair|garage/], ['landscaping', /landscap|lawn|garden/], ['cafe', /cafe|coffee/], ['grooming', /groom/], ['medspa', /med_?spa|aesthetic/], ['gym', /gym|fitness|crossfit/], ['law', /law|attorney|legal/], ['contractor', /contract|build|roof|paint|remodel|carpent/], ['bakery', /baker|bakes|cake/]];
 export function toShop(j) {
-  const t = String(j.trade || j.category || '').toLowerCase().trim().replace(/[\s-]+/g, '_'), trade = M.LOOKS[t] ? t : WORDS[t];
+  const t = String(j.trade || j.category || '').toLowerCase().trim().replace(/[\s-]+/g, '_'), trade = M.LOOKS[t] ? t : (WORDS.find(([, re]) => re.test(t)) || [])[0];
   if (!trade) throw new Error(`trade "${t}" has no campaigns. Use one of: ${M.TRADES.join(', ')}`);
   const one = (...k) => { for (const x of k) if (j[x]) return j[x]; return ''; };
-  return { trade, name: one('name', 'business'), phone: one('phone'), email: one('email'), address: one('address', 'postal_address'), city: one('city', 'town'), link: one('link', 'booking_url', 'domain', 'site_url'), review: one('review', 'review_link'), signer: one('signer', 'owner'), line: one('line', 'tagline'), color: /^#[0-9a-f]{6}$/i.test(one('color', 'brand_color')) ? one('color', 'brand_color') : '', consent: !!j.consent, offer: j.offer || {}, asks: j.asks || {}, edits: j.edits || {} };
+  const town = one('city', 'town'), place = [town, [j.state, j.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '), street = one('address', 'postal_address');
+  return { trade, name: one('name', 'business'), phone: one('phone'), email: one('email'), address: street && j.zip && !street.includes(j.zip) ? street + ', ' + place : street, city: town, link: one('link', 'booking_url', 'domain', 'site_url'), review: one('review', 'review_link'), signer: one('signer', 'owner'), line: one('line', 'tagline'), color: /^#[0-9a-f]{6}$/i.test(one('color', 'brand_color')) ? one('color', 'brand_color') : '', consent: !!j.consent, offer: j.offer || {}, asks: j.asks || {}, edits: j.edits || {} };
 }
 const browser = () => [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe'].find((p) => p && existsSync(p));
 function pic(trade, flow, accent) {

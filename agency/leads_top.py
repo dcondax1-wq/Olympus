@@ -124,7 +124,7 @@ def judge(L: dict, e: dict, year: int) -> dict:
         if s.get("up") is False and not named_like(h, L["name"]):
             return {"kind": "unknown", "need": 0, "facts": [{"t": f"{h} is gone, but the address does not look like theirs", "d": d, "s": "public DNS answer"}], "codes": [], "url": h}
         if s.get("up") is False:
-            how = {"no such address": f"{h} no longer exists: the web address points nowhere", "parked": f"{h} shows a parked or 'coming soon' page, not a site"}.get(
+            how = {"no such address": f"{h} no longer exists: the web address points nowhere, with or without www", "parked": f"{h} shows a parked or 'coming soon' page, not a site"}.get(
                 s.get("how"), f"{h} answers with '{s.get('how')}' instead of a home page")
             return {"kind": "dead", "need": 45, "facts": [{"t": how, "d": d, "s": "public DNS answer" if s.get("how") == "no such address" else src}], "codes": ["dead"], "url": h}
         if s.get("up") is None:
@@ -135,6 +135,8 @@ def judge(L: dict, e: dict, year: int) -> dict:
             return {"kind": "unknown", "need": 0, "facts": [{"t": f"{h} opens, but it shows neither their name nor their phone: we cannot say it is theirs", "d": d, "s": src}], "codes": [], "url": h}
         if LC.is_listing("https://" + h):
             return {"kind": "unknown", "need": 0, "facts": [], "codes": [], "url": ""}
+        if s.get("thin"):
+            return {"kind": "unknown", "need": 0, "facts": [{"t": f"{h} showed our check almost no text: we cannot judge it", "d": d, "s": src}], "codes": [], "url": h}
         P = site_problems(s, year)
         need = min(38, sum(p for p, _, _ in P))
         free = LC.free_builder("https://" + h)
@@ -167,6 +169,10 @@ def points(L: dict, J: dict, e: dict) -> dict:
             "sure": 10 if conf >= .9 else 7 if conf >= .75 else 4 if conf >= .6 else 2 if conf > 0 else 0}
 
 
+# looked up by hand on 12-26: could not confirm they are still open
+LOOKED_UP = {"dentistry with love"}
+
+
 def leave_out(L: dict, e: dict, blocks: dict, state: dict) -> str:
     """'' = rank it. The do-not-contact list is asked first and always wins."""
     x = B.excluded(L, blocks, state)
@@ -174,6 +180,8 @@ def leave_out(L: dict, e: dict, blocks: dict, state: dict) -> str:
         return x
     if CHAINS.search(L["name"]):
         return "chain"
+    if L["name"].strip().lower() in LOOKED_UP:
+        return "could not confirm they are open"
     if may_be_a_person(L["name"]):
         return "the name may be a person's own name"
     st = str((e.get("map") or {}).get("status") or "")

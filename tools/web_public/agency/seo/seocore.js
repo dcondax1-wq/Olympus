@@ -31,7 +31,7 @@ function attrsOf(s) {
 export function read(html) {
   const src = String(html || ''), nodes = [], open = []; let text = '', i = 0;
   const nameRe = /<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)/y;
-  const close = (from) => { for (let k = from; k < src.length && k - from < 2e5; k++) { const c = src[k]; if (c === '>') return k; if (c === '"' || c === "'") { const q = src.indexOf(c, k + 1); if (q < 0 || q - k > 2e5) return src.indexOf('>', k); k = q; } } return -1; };   // one pass: a broken page cannot make it slow
+  const close = (from) => { for (let k = from; k < src.length; k++) { const c = src[k]; if (c === '>') return k; if (c === '"' || c === "'") { const q = src.indexOf(c, k + 1); if (q < 0) return src.indexOf('>', k); k = q; } } return -1; };   // each part of the page is read once
   const say = (t) => { if (!t) return; text += t; for (const n of open.slice(-12)) n.text += t; };
   while (i < src.length) {
     const lt = src.indexOf('<', i);
@@ -40,7 +40,8 @@ export function read(html) {
     if (src.startsWith('<!--', lt)) { const e = src.indexOf('-->', lt + 4); i = e < 0 ? src.length : e + 3; continue; }
     if (src[lt + 1] === '!' || src[lt + 1] === '?') { const e = src.indexOf('>', lt); i = e < 0 ? src.length : e + 1; continue; }
     nameRe.lastIndex = lt; const m = nameRe.exec(src), gt0 = m ? close(nameRe.lastIndex) : -1;
-    if (gt0 < 0) { say('<'); i = lt + 1; continue; }
+    if (m && gt0 < 0) break;   // the page stops inside a tag: nothing after it is shown, as in a browser
+    if (!m) { say('<'); i = lt + 1; continue; }
     const tag = m[2].toLowerCase(), end = gt0 + 1; m[3] = src.slice(lt + m[0].length, gt0);
     if (m[1]) { for (let k = open.length - 1; k >= 0; k--) if (open[k].tag === tag) { open[k].end = end; open[k].inner = lt; open.splice(k, 1); break; } say(' '); i = end; continue; }
     const n = { tag, a: attrsOf(m[3]), start: lt, open: end, end, text: '' }; nodes.push(n); i = end;
@@ -64,10 +65,30 @@ export function read(html) {
 function flat(v, out) { if (Array.isArray(v)) v.forEach((x) => flat(x, out)); else if (v && typeof v === 'object') { if (v['@graph']) flat(v['@graph'], out); if (v['@type']) out.push(v); } }
 const typesOf = (n) => [].concat(n['@type'] || []);
 
+/* a page in another language: the English checks cannot judge its words, so the score is not shown as a verdict and nothing English is put in for the language */
+const EN = new Set('the and of to in for is we our you your a with on at or are be from that this by us call home contact'.split(' '));
+export function foreign(p) {
+  const lang = (p.all('html')[0]?.a.lang || '').trim(); if (lang && !/^en\b/i.test(lang)) return true;
+  const t = p.text.slice(0, 2e4), letters = (t.match(/\p{L}/gu) || []).length, other = (t.match(/[^\p{Script=Latin}\P{L}]/gu) || []).length; if (letters > 5 && other / letters > .3) return true;
+  const w = t.toLowerCase().match(/\p{L}+/gu) || []; return w.length >= 40 && w.filter((k) => EN.has(k)).length / w.length < .05;
+}
+/* what a saved client file may bring back: ticks, dates and real numbers only, each one checked */
+export function cleanState(o) {
+  if (!o || typeof o !== 'object') return {}; const day = (d) => (/^\d{4}-\d\d-\d\d$/.test(d) ? d : ''), num = (v) => { const n = Number(v); return isFinite(n) && n >= 0 ? n : 0; }, out = {}, obj = (v) => (v && typeof v === 'object' && !Array.isArray(v) ? v : {}), ids = PROFILE.flatMap((g) => g.items.map((i) => i[0]));
+  out.ticks = Object.fromEntries(ids.filter((i) => day(obj(o.ticks)[i])).map((i) => [i, o.ticks[i]])); out.built = Object.fromEntries(Object.entries(obj(o.built)).filter(([k, v]) => /^[a-z0-9-]{1,80}$/.test(k) && day(v)).slice(0, 60));
+  out.numbers = Object.fromEntries(['calls', 'dirs', 'visits', 'shown', 'leads'].flatMap((k) => [k + '0', k + '1']).filter((k) => typeof obj(o.numbers)[k] === 'number').map((k) => [k, num(o.numbers[k])]));
+  for (const k of ['beforeWhen', 'afterWhen']) if (day(o[k])) out[k] = o[k];
+  if (Array.isArray(o.history)) out.history = o.history.filter((h) => h && day(h.d)).map((h) => ({ d: h.d, s: Math.min(100, num(h.s)) })).slice(-24);
+  if (Array.isArray(o.console)) out.console = o.console.filter((r) => r && typeof r.q === 'string' && r.q).slice(0, 300).map((r) => ({ q: r.q.slice(0, 200), seen: num(r.seen), clicks: num(r.clicks), pos: num(r.pos) }));
+  return out;
+}
+
 /* ------------------------------------------------------------------ the business (the agency's one intake file, or the page's form) */
 export function biz(x) {
-  x = x || {}; const trade = TRADES[x.trade] ? x.trade : 'plumber', T = TRADES[trade];
-  const list = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\n,;]+/)).map((s) => (Array.isArray(s) ? s[0] : s && s.name ? s.name : s)).map((s) => String(s || '').trim()).filter(Boolean);
+  const raw = x && typeof x === 'object' ? x : {}; x = {}; for (const k of Object.keys(raw)) x[k] = /^(string|number|boolean)$/.test(typeof raw[k]) || Array.isArray(raw[k]) ? raw[k] : '';   // only words and lists count: anything else in a file is left out
+  for (const k of ['name', 'town', 'city', 'state', 'phone', 'email', 'address', 'zip', 'domain', 'hours', 'tagline', 'about', 'profile']) if (Array.isArray(x[k])) x[k] = '';
+  const trade = Object.hasOwn(TRADES, String(x.trade)) ? String(x.trade) : 'plumber', T = TRADES[trade];
+  const list = (v) => (Array.isArray(v) ? v : String(v || '').split(/[\n,;]+/)).map((s) => (Array.isArray(s) ? s[0] : s && typeof s === 'object' ? s.name : s)).map((s) => (/^(string|number)$/.test(typeof s) ? String(s).trim() : '')).filter(Boolean);
   let town = String(x.town || x.city || '').trim(), state = String(x.state || '').trim();
   const m = /^(.*?),\s*([A-Za-z]{2})\b/.exec(town); if (m) { town = m[1]; state = state || m[2]; }
   return { sample: !!x.sample, name: String(x.name || '').trim() || 'The business', trade, T, phone: String(x.phone || '').trim(), email: String(x.email || '').trim(), address: String(x.address || '').trim(), town, state: state.toUpperCase(),
@@ -121,7 +142,7 @@ export function homeDesc(b) {
 /* ------------------------------------------------------------------ the checks. ok = 1 pass, .5 half, 0 fail, null = does not apply */
 export const GROUPS = [['found', 'Can Google read it'], ['local', 'Is it clearly local'], ['phone', 'Does it work on a phone'], ['trust', 'Does it answer questions'], ['share', 'Shared links and AI answers']];
 export function audit(html, x) {
-  const b = biz(x), p = read(html), C = [], low = p.src.toLowerCase(), body = p.text, N = (t) => p.all(t);
+  const b = biz(x), p = read(html), C = [], low = p.src.toLowerCase(), body = p.text.slice(0, 3e5), N = (t) => p.all(t);
   const add = (id, g, w, ok, name, saw, fix, auto) => C.push({ id, g, w, ok: ok === true ? 1 : ok === false ? 0 : ok, name, saw, fix, auto: !!auto });
   const words = body ? body.split(' ').length : 0, h1 = N('h1').map((n) => squash(n.text)), h2 = N('h2').map((n) => squash(n.text)).filter(Boolean);
   const mainWords = TRADE_WORDS[b.trade], says = (s) => mainWords.some((w) => has(s, w)) || servicesOf(b).some((v) => has(s, v.q[0]) || has(s, v.name));
@@ -184,7 +205,7 @@ export function audit(html, x) {
   const live = C.filter((c) => c.ok !== null), sum = (l) => l.reduce((s, c) => s + c.w * c.ok, 0), tot = (l) => l.reduce((s, c) => s + c.w, 0);
   const pct = (l) => (tot(l) ? Math.round(100 * sum(l) / tot(l)) : null);
   const T0 = tot(live); live.forEach((c) => { c.gain = Math.round(100 * c.w * (1 - c.ok) / T0); }); let score = pct(live); if (live.find((c) => c.id === 'noindex').ok === 0) score = Math.min(score, 20);
-  return { score, words, bytes: p.bytes, title: t, desc, checks: C, groups: GROUPS.map(([id, name]) => ({ id, name, score: pct(live.filter((c) => c.g === id)) })), pass: live.filter((c) => c.ok === 1).length, of: live.length, blocked: live.find((c) => c.id === 'noindex').ok === 0, empty: words < 5 && p.nodes.length < 5 };
+  return { foreign: foreign(p), score, words, bytes: p.bytes, title: t, desc, checks: C, groups: GROUPS.map(([id, name]) => ({ id, name, score: pct(live.filter((c) => c.g === id)) })), pass: live.filter((c) => c.ok === 1).length, of: live.length, blocked: live.find((c) => c.id === 'noindex').ok === 0, empty: words < 5 && p.nodes.length < 5 };
 }
 export const worst = (a, n = 5) => a.checks.filter((c) => c.ok !== null && c.ok < 1).sort((x, y) => y.w * (1 - y.ok) - x.w * (1 - x.ok)).slice(0, n);
 
@@ -216,7 +237,7 @@ export function fixPage(html, x) {
   if (bad('desc')) { drop(metaIs('description')); put(`<meta name="description" content="${esc(homeDesc(b))}">`); done.push(['desc', 'New description with the services, the town and the phone']); }
   if (bad('viewport') || bad('zoom')) { drop(metaIs('viewport')); put('<meta name="viewport" content="width=device-width, initial-scale=1">'); done.push(['viewport', 'Fits a phone screen and can be zoomed']); }
   if (bad('canonical') && b.domain) { put(`<link rel="canonical" href="${esc(site(b))}">`); done.push(['canonical', 'One official address: ' + site(b)]); }
-  if (bad('lang')) { s = s.replace(/<html([^>]*)>/i, (m, a) => `<html lang="en"${a.replace(/\slang=("[^"]*"|'[^']*'|\S*)/i, '')}>`); done.push(['lang', 'Language set to English']); }
+  if (bad('lang') && !foreign(read(html))) { s = s.replace(/<html([^>]*)>/i, (m, a) => `<html lang="en"${a.replace(/\slang=("[^"]*"|'[^']*'|\S*)/i, '')}>`); done.push(['lang', 'Language set to English']); }
   if (bad('schema') || bad('stars') || bad('ldok')) {
     const LOC = Object.values(TRADES).map((z) => z.schema).concat('LocalBusiness', 'Organization');
     drop((n) => { if (n.tag !== 'script' || !/ld\+json/i.test(n.a.type || '')) return false; try { const o = []; flat(JSON.parse(n.text.trim()), o); return o.some((k) => typesOf(k).some((z) => LOC.includes(z))); } catch (e) { return true; } });
@@ -228,8 +249,8 @@ export function fixPage(html, x) {
 }
 const insideSvg = (s, at) => { const h = s.slice(0, at).toLowerCase(); return h.lastIndexOf('<svg') > h.lastIndexOf('</svg'); };
 function wrapPhone(s, b) {
-  const d = digits(b.phone), re = new RegExp('(?:\\+?1[\\s.-]?)?\\(?' + d.slice(0, 3) + '\\)?[\\s.-]*' + d.slice(3, 6) + '[\\s.-]*' + d.slice(6), 'g'), from = s.toLowerCase().indexOf('<body'); let m; re.lastIndex = Math.max(0, from);
-  while ((m = re.exec(s))) {
+  const d = digits(b.phone), re = new RegExp('(?:\\+?1[\\s.-]?)?\\(?' + d.slice(0, 3) + '\\)?[\\s.-]*' + d.slice(3, 6) + '[\\s.-]*' + d.slice(6), 'g'), from = s.toLowerCase().indexOf('<body'); let m, tries = 0; re.lastIndex = Math.max(0, from);
+  while (tries++ < 40 && (m = re.exec(s))) {
     const pre = s.slice(0, m.index), low = pre.toLowerCase();
     if (pre.lastIndexOf('<') > pre.lastIndexOf('>') || ['a', 'script', 'style', 'textarea', 'button'].some((t) => { const o = [...low.matchAll(new RegExp('<' + t + '[\\s>]', 'g'))].at(-1); return o && o.index > low.lastIndexOf('</' + t); }) || low.lastIndexOf('<!--') > low.lastIndexOf('-->')) continue;
     return pre + `<a href="tel:+1${d}">${m[0]}</a>` + s.slice(m.index + m[0].length);
@@ -240,7 +261,7 @@ export function compare(a, z) { const of = Object.fromEntries(a.checks.map((c) =
 
 /* ------------------------------------------------------------------ schema.org */
 export function schemaFor(x) {
-  const b = x.T ? x : biz(x), u = site(b), id = (u || '') + '#business', o = { '@type': b.T.schema, '@id': id, name: b.name };
+  const b = x && x.T && x.blurbs ? x : biz(x), u = site(b), id = (u || '') + '#business', o = { '@type': b.T.schema, '@id': id, name: b.name };
   if (u) o.url = u; if (digits(b.phone).length === 10) o.telephone = '+1-' + digits(b.phone).replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3'); if (b.email) o.email = b.email;
   if (b.about || b.tagline) o.description = b.about || b.tagline;
   if (b.town) { o.address = { '@type': 'PostalAddress' }; if (b.address) o.address.streetAddress = b.address; o.address.addressLocality = b.town; if (b.state) o.address.addressRegion = b.state; if (b.zip) o.address.postalCode = b.zip; o.address.addressCountry = 'US'; }

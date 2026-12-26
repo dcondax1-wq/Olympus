@@ -1,0 +1,4 @@
+{"lane":"a-social","done":false,"summary":"A month of social posts for one client, written, drawn and dated on one page for 14 kinds of local business, ready to download.","items":[
+{"t":"New Social studio: pick a trade and the whole month of 12, 16 or 20 posts is there, each with a picture, a caption, a day and a time","k":"new","p":"agency/social/index.html"},
+{"t":"42 trade drawings and 13 holiday drawings made in code, all of them move: no stock photos, nothing to license","k":"new","p":"agency/social/props.js"}
+],"wire":["tools/web_public/agency/index.html (a-hq): <a class=\"hq-tile\" href=\"social/index.html\"><b>Social studio</b><small>A month of posts for a client</small></a>"],"left":["work in progress"]}

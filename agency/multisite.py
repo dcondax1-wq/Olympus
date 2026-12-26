@@ -246,7 +246,9 @@ def brand_palette(p: dict, color: str) -> dict:
     p["accent"] = _toward(color, p["ink"], 3, [p["bg"], p["surface"]])
     p["accent_ink"] = ink(p["accent"])
     p["accent_text"] = _toward(color, p["ink"], 4.5, [p["bg"], p["surface"]])
-    p["hero_accent"] = _toward(color, p["hero_ink"], 3, [p["hero_bg"]])
+    rgb = [int(p["hero_bg"][i:i + 2], 16) for i in (1, 3, 5)]
+    loud = max(rgb) - min(rgb) > 90 and sitecheck.contrast(color, p["hero_bg"]) < 3                 # a mixed-down brand color on a bright wall looks muddy: use the plain ink
+    p["hero_accent"] = p["hero_ink"] if loud else _toward(color, p["hero_ink"], 3, [p["hero_bg"]])
     p["hero_accent_ink"] = ink(p["hero_accent"])
     return p
 
@@ -657,8 +659,9 @@ def render(s: dict, mode: str, opts: dict, bdl: dict) -> dict:
     for key, h1, sub, secs in legal_pages(s, v):
         page(key, "legal", first_fit([f"{h1} | {n}", h1], 62), clip(sub, 158), h1=h1, sub=sub, crumb=home, extra={"legal": secs}, body_id="legal")
     page("thanks", "simple", first_fit([f"Thank you | {n}", "Thank you"], 62), f"Your message to {n} was sent.", h1="Thank you", sub=f"Your message is on its way to {n}." + (f" In a hurry? Call {v['phone']}." if v["phone"] else ""), index=False, body_id="simple")
-    page("404", "simple", first_fit([f"Page not found | {n}", "Page not found"], 62), "This page does not exist.", h1="Page not found", sub="The address may have changed. The home page has everything.", index=False, body_id="simple", extra={"root": "/"})
-    files["404.html"] = re.sub(r'href="((?:contact|index|services)\.html)', r'href="/\1', files["404.html"])
+    page("404", "simple", first_fit([f"Page not found | {n}", "Page not found"], 62), "This page does not exist.", h1="Page not found", sub="The address may have changed. The home page has everything.", index=False, body_id="simple", extra={"root": "" if mode == "demo" else "/"})
+    if mode != "demo":
+        files["404.html"] = re.sub(r'href="((?:contact|index|services)\.html)', r'href="/\1', files["404.html"])
     files["site.css"] = css_for(s, bdl)
     files["site.js"] = bdl["js"]
     pal = brand_palette(lk[lk["native"]], s["brand_color"]) if s["brand_color"] else lk[lk["native"]]

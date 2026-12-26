@@ -514,7 +514,7 @@ import(process.argv[2]).then((C) => {
 
 
 def test_crm_static():
-    AK.static_kit(APP, "Agency", reads=("./my_leads.json", "./leads.json"), storage=True)
+    AK.static_kit(APP, "Agency HQ", reads=("./my_leads.json", "./leads.json"), storage=True)
     d = os.path.join(AK.WEB, APP)
     js = AK.read(os.path.join(d, "agency.js")) + AK.read(os.path.join(d, "agencycore.js"))
     check("d. the only thing kept in the browser is the owner's own notes (one key, try / catch); no sessionStorage / indexedDB / cookies",

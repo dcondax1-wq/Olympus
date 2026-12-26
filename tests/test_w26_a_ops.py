@@ -102,6 +102,9 @@ def specialists():
             else:
                 ck("barber: no browser for the pictures: our own emails, and the table says so", "our own version" in said, said[:900])
                 print("[NOTE] the email builder found no Chrome or Edge here")
+        run({**BASE, "name": "Sample Cafe", "trade": "gym", "services": [["Lunch", "Soup and sandwiches"], ["Crowns", "Made to match"]]}, tmp, "own")
+        sold = "".join(open(x, encoding="utf-8").read() for x in glob.glob(tmp + "/own/09-ads/**/*.*", recursive=True))
+        ck("ads sell only what the client listed, in his words", "Soup and sandwiches" in sold and not re.search(r"(?i)catering|bridges|lunch box|Tell Us About the Job", sold))
         rc, out, _ = run({**BASE, **MIX["barber"]}, tmp, "barber", "--only", "reviews")
         ck("--only keeps the links to the specialists' pages", "09-ads/pages/" in open(os.path.join(tmp, "barber", "index.html"), encoding="utf-8").read())
 

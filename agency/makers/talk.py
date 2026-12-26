@@ -125,6 +125,12 @@ var a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download=n;a.
 LOOK_OF = {"holiday": "burst", "offer": "ticket", "booking": "bold", "season": "bold", "tip": "number", "service": "split", "team": "photo", "bts": "photo", "photo": "photo", "review": "quote", "thanks": "quote", "faq": "ask", "question": "ask", "local": "frame", "engage": "frame",
            "checklist": "list", "hours": "list"}
 
+# sentences in the post packs that state a fact about this very business: nobody told us, so the owner says yes or no first
+CLAIMS = [(r"fixed on the first visit", "Is your van stocked so most jobs get fixed on the first visit?"), (r"small team and we know", "Are you a small team that knows many customers by name?"),
+          (r"\blicensed\b", "Is the person who does the work licensed?"), (r"not a chain|people who live in|are .{2,40} locals", "Are you independent, and do the people who run it live in town?"),
+          (r"calendar fills up|filling up", "Does your calendar really fill up that far ahead?"), (r"minutes apart|one visit apart|before and after a few", "Do you have a real before and after picture, with the customer's OK?"),
+          (r"every home in|clean boots", "Do you cover the floors on every job?"), (r"mixed for you, by hand", "Do you mix every color by hand?")]
+
 
 def social(job, out) -> str:
     first = (job.start.replace(day=1) + dt.timedelta(days=32)).replace(day=1)
@@ -149,6 +155,10 @@ def social(job, out) -> str:
             n, l = job.services[turn % len(job.services)]
             p.update(headline=n, sub=dot(l) + "Call and tell us what you need.", caption=f"{n} in {job.town}\n\n{dot(l)}Call {job.phone} and tell us what you need.", check="", alt=f"{job.name}: {n} in {job.town}.")
             turn += 1
+        if not p.get("check"):
+            p["check"] = next((q for r, q in CLAIMS if re.search(r, p["caption"], re.I)), "")
+            if p["check"] and p["check"] not in checks:
+                checks.append(p["check"])
         p["look"] = LOOK_OF.get(p["kind"], "bold")
         if p["kind"] == "holiday" and re.search(r"king|memorial|veteran|juneteenth|patriot|remembrance|good friday|yom", f'{p.get("label")} {p.get("headline")}', re.I):
             p["look"] = "frame"                             # a day to remember gets no confetti
@@ -194,7 +204,7 @@ document.querySelectorAll('.f input').forEach(function(i){i.addEventListener('in
 
 def ads_copy(job, name: str, line: str) -> tuple:
     town, short = job.town, job.name if len(job.name) <= 30 else cut(job.name, 30)
-    heads = [f"{name} in {town}", name, f"{name} Near You", f"Call {short}", short, f"{job.trade['label']} in {town}", job.trade["ask"], f"Local to {town}", "Talk to a Real Person", "Tell Us What You Need", f"Serving {job.areas[-1]}" if len(job.areas) > 1 else f"In {town}, {job.state}", "Call or Send a Message", "See Hours and Directions", job.tagline]
+    heads = [f"{name} in {town}", name, f"{name} near you", f"Call {short}", short, f"{job.trade['label']} in {town}", job.trade["ask"], f"Local to {town}", "Talk to a real person", "Tell us what you need", f"Serving {job.areas[-1]}" if len(job.areas) > 1 else f"In {town}, {job.state}", "Call or send a message", "See hours and directions", job.tagline]
     seen, h = set(), []
     for x in heads:
         if x and len(x) <= 30 and x.lower() not in seen:
