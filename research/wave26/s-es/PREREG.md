@@ -74,3 +74,8 @@ N re-does the tuning on each of the 5 candle sets. EMA: 1,296 entry rules (the o
 check on / off), 09:30-12:00 window, 1 a day. Pick = most net R in Jan 5-Jun 30 with 15+ trades; then look once at Jul 1-Dec 23. Also: where the LIVE rule ranks in the grid at each offset (100 = best).
 Reading fixed now: if every offset has its own equally shiny Jan-Jun winner that fades afterwards, and the live rule ranks near the top only at offset 0, then the shine is tuning. If the live rule ranks near the top at all
 offsets, the drop has another cause. These grid rules are never candidates for trading (counted apart: about 5 x 22,000 looks).
+
+## Addendum 5 (after seeing N, before running P): is the shift unfair to rules that use the opening?
+N: EMA's live rule ranks 84-100 of 100 (Jan-Jun) at every offset; every S/R rule, not just the live one, is good only at offset 0. That could be an opening effect my shift destroys.
+- P "opening-safe shift" (4 books, +1..+4): same shift, but a candle always ends at 02:00 and at 09:30 and the first candle after each is the long one (5 + h minutes, 09:30 to 09:35 + h). No candle mixes prices from before and after an opening.
+Reading fixed now, on 2026 R a trade before costs, kept share against offset 0: 2/3 or more = the plain shift was unfair; under 1/3 = the opening is not the excuse; between = partly. Count: 47 + 4 = 51.

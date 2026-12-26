@@ -20,8 +20,12 @@ def altered(how):
     d = pd.read_csv(os.path.join(ROOT, "data", "NQ_5m.csv")); px = ["open", "high", "low", "close"]
     if how == "coarse":
         g = .25 / .181316; d[px] = (d[px] / g).round() * g; return d
-    m = pd.read_csv(os.path.join(ROOT, "data", "NQ_1m.csv")); off = int(how) * 60; m = m[m.time >= 1767567600 + off]     # 2026-01-04 18:00 ET
-    m = m.assign(time=(m.time - off) // 300 * 300).groupby("time", as_index=False).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"), volume=("volume", "sum"))
+    m = pd.read_csv(os.path.join(ROOT, "data", "NQ_1m.csv")); safe = how.startswith("safe"); off = int(how[-1]) * 60; m = m[m.time >= 1767567600 + off]     # 2026-01-04 18:00 ET
+    lab = (m.time - off) // 300 * 300
+    if safe:                                          # the minutes right after 02:00 / 09:30 join the first full candle after the opening
+        et = pd.to_datetime(m.time, unit="s", utc=True).dt.tz_convert("America/New_York"); mod = et.dt.hour * 60 + et.dt.minute
+        for a in (120, 570): lab = lab.where(~((mod >= a) & (mod < a + off // 60)), m.time // 300 * 300)
+    m = m.assign(time=lab).groupby("time", as_index=False).agg(open=("open", "first"), high=("high", "max"), low=("low", "min"), close=("close", "last"), volume=("volume", "sum"))
     return pd.concat([d[d.time < 1767567600], m], ignore_index=True).astype({"time": np.int64})
 
 
