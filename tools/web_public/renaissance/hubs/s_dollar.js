@@ -84,7 +84,7 @@ const hub = {
         fragmentShader: GLSL + 'uniform vec3 uK; uniform float uS; uniform float uTime; varying vec2 vU; void main(){ float r = length(vU) / .95, a = abs(uS), q = fract(r * 3. - sign(uS) * uTime * .35), l = smoothstep(.0, .4, q) * smoothstep(1., .6, q); vec3 c = uK * (.06 + a * (.35 + .9 * l) * (1.1 - r * .5)) + vec3(1.) * a * .35 * exp(-r * r * 5.); gl_FragColor = vec4(film(c), smoothstep(1., .97, r)); }' });
       const face = new THREE.Mesh(new THREE.CircleGeometry(0.95, 48), fm); face.position.z = 1.02; G.add(face); 
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.98, 0.055, 10, 64), new THREE.MeshBasicMaterial({ color: new THREE.Color(...COL[k]) })); rim.position.z = 1.02; G.add(rim);
-      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: new THREE.Color(...COL[k]), transparent: true, opacity: 0.3, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(6); halo.position.set(0, 0, 1.3); G.add(halo);
+      const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: new THREE.Color(...COL[k]), transparent: true, opacity: 0.46, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(6); halo.position.set(0, 0, 1.3); G.add(halo);
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.10, p.y - FLOOR - 0.9, 16), steel); leg.position.set(p.x, (p.y - 0.9 + FLOOR) / 2, p.z).addScaledVector(new THREE.Vector3(p.x, 0, p.z).normalize(), 0.7); scene.add(leg);
       faces.push({ fm, halo, rim });
     });
@@ -103,9 +103,9 @@ const hub = {
           vec3 p = ax * position.x * len + sd * position.z * .030 + tp * position.y * .030; vN = normalize(ax * normal.x + sd * normal.z + tp * normal.y);
           vW = vec3(x.x, ${FLOOR.toFixed(1)} + .03 + .5 * len * tilt, x.y) + p; vC = tint * (.15 + .85 * st) ; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.);
           vC += vec3(.05,.07,.08); vC *= smoothstep(1., .72, iF.w); }`,
-      fragmentShader: GLSL + `varying vec3 vN; varying vec3 vW; varying vec3 vC; void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); vec3 c = studio(reflect(-V, n), vec3(.6,.75,.85), .4) * .22 * min(vC.r + vC.g + vC.b, 1.) + vC * (.10 + .30 * max(n.y, 0.)); gl_FragColor = vec4(film(c), 1.); }` })); fil.frustumCulled = false; scene.add(fil);
+      fragmentShader: GLSL + `varying vec3 vN; varying vec3 vW; varying vec3 vC; void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); vec3 c = studio(reflect(-V, n), vec3(.6,.75,.85), .4) * .22 * min(vC.r + vC.g + vC.b, 1.) + vC * (.10 + .52 * max(n.y, 0.)); gl_FragColor = vec4(film(c), 1.); }` })); fil.frustumCulled = false; scene.add(fil);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 64), new THREE.ShaderMaterial({ uniforms: U, vertexShader: WVERT,
-      fragmentShader: GLSL + `uniform vec3 uP; uniform vec3 uM[3]; uniform vec3 uC[3]; varying vec3 vW; void main(){ vec3 c = vec3(.0014,.0022,.0026) * smoothstep(34., 4., length(vW.xz)); for (int k = 0; k < 3; k++) { float p = abs(k == 0 ? uP.x : k == 1 ? uP.y : uP.z); vec2 q = vW.xz - uM[k].xz * .86; c += uC[k] * .035 * min(p + .08, 1.) * exp(-dot(q, q) * .09); }
+      fragmentShader: GLSL + `uniform vec3 uP; uniform vec3 uM[3]; uniform vec3 uC[3]; varying vec3 vW; void main(){ vec3 c = vec3(.0014,.0022,.0026) * smoothstep(34., 4., length(vW.xz)); for (int k = 0; k < 3; k++) { float p = abs(k == 0 ? uP.x : k == 1 ? uP.y : uP.z); vec2 q = vW.xz - uM[k].xz * .86; c += uC[k] * .11 * min(p + .08, 1.) * exp(-dot(q, q) * .09); }
         c *= 1. - .75 * exp(-dot(vW.xz, vW.xz) * .10); gl_FragColor = vec4(film(c), 1.); }` })); floor.rotation.x = -Math.PI / 2; floor.position.y = FLOOR; scene.add(floor);
 
     /* the pull itself: threads of light from the drop to a magnet that lifts, from the magnet into the drop when it pushes down */

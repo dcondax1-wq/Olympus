@@ -6,7 +6,7 @@
 import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { Grade } from './film.js?v=1';
 
-const DOC = document, W = 5, K = 0.082, UP = '#5FE8B8', DN = '#FF7FA6';
+const DOC = document, W = 5, K = innerWidth < 900 ? 0.125 : 0.092, UP = '#5FE8B8', DN = '#FF7FA6';
 const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const sgn = (x, d = 2) => (x > 0 ? '+' : x < 0 ? '−' : '') + H.pts(Math.abs(x), d);
 const dayN = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
@@ -21,7 +21,7 @@ let pickKind = () => {};
 const hub = {
   id: 'headlines', still: 7, clear: 0x000101,
   bloom: { strength: 0.28, radius: 0.6, threshold: 0.75 },
-  orbit: { yaw: 0.0, pitch: 0.64, dist: 15, minPitch: 0.12, maxPitch: 1.35, drift: 0.07 },
+  orbit: { yaw: 0.0, pitch: innerWidth < 900 ? 1.02 : 0.64, dist: 15, minPitch: 0.12, maxPitch: 1.35, drift: 0.07 },
   oneK: 'Next',
   one({ j, by, next }) {
     const a = next[0], big = next.find((x) => by[x.k] && by[x.k].loud >= 4), k = a && by[a.k];
@@ -111,7 +111,7 @@ const hub = {
       fragmentShader: 'varying vec3 vC; varying float vL; varying float vA; void main(){ gl_FragColor = vec4((vC + 0.4) * vA * (1.0 - vL), 1.0); }' }));
     /* the ground: one thin line per kind, a tick per year */
     const gp = [], gc = [], seg = (a, b, x1, y1, k) => { gp.push(a, 0, b, x1, 0, y1); gc.push(k, k, k, k, k, k); };
-    Z.forEach((v) => seg(-W - 0.1, v, W + 0.1, v, 0.03)); const years = []; for (let y = +ev[0].d.slice(0, 4) + 1; y <= +ev[ev.length - 1].d.slice(0, 4); y++) { const x = X(y + '-01-01'); years.push([y, x]); seg(x, Z[0] + 0.5, x, Z[Z.length - 1] - 0.2, 0.02); }
+    Z.forEach((v) => seg(-W - 0.1, v, W + 0.1, v, 0.07)); const years = []; for (let y = +ev[0].d.slice(0, 4) + 1; y <= +ev[ev.length - 1].d.slice(0, 4); y++) { const x = X(y + '-01-01'); years.push([y, x]); seg(x, Z[0] + 0.5, x, Z[Z.length - 1] - 0.2, 0.05); }
     const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
     scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
     /* labels */

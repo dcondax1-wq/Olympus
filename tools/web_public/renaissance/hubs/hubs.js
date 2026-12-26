@@ -258,8 +258,8 @@ function place(S, tags, cam) {
     if (vis) {
       const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
       const R = S.rect; if (R && S.w < 900 && (y > R.bottom - 14 || y < R.top - 4)) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }   // never under the sheet or the top bar
-      if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; }
-      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, R && R.left ? R.left + 16 : 16, S.w - w - 16);   // every label stays 16 px inside the screen
+      if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; g.half = g.w ? 0 : ((g.el.firstElementChild && g.el.firstElementChild.offsetWidth) || 0) / 2; }   // half: a tag centred on its point has no width of its own
+      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, (R && R.left ? R.left + 16 : 16) + (g.half ? g.half - 8 : 0), S.w - w - 16 - (g.half ? g.half - 8 : 0));   // every label stays 16 px inside the screen
       on.push({ g, x: xx, y: y - 7 });
     }
     if (vis !== !!g.on) { g.el.classList.toggle('is-on', vis); g.on = vis; }

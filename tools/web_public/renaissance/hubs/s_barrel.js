@@ -106,7 +106,7 @@ const hub = {
     const one = document.querySelector('.hub-card > .hub-one'), sl = document.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
     const picks = () => W.map((w, i) => ({ kick: 'Week to ' + day(w.d), title: mb(w.v, 1) + ' barrels', color: ACC, i, p: at(i, Y(w.v)), rows: [['Change in the week', sign(w.ch, 1) + ' million'], ['Same week, 5 years before', w.lo.toFixed(0) + ' to ' + w.hi.toFixed(0)], ['Middle of those', mb(w.mid)]], note: 'Out the next Wednesday, 10:30 AM New York time.' })).filter((q) => q.i <= cur + 0.5);
     return {
-      scene, camera, target: new THREE.Vector3(0, phone ? 1.0 : 1.1, 0), tags, picks, passes: [new Grade({ exposure: 2.1, vignette: 0.3 })], frame: phone ? { w: 3.62, h: 3.0 } : { w: 4.2, h: 2.9 },
+      scene, camera, target: new THREE.Vector3(0, phone ? 1.0 : 1.1, 0), tags, picks, passes: [new Grade({ exposure: 2.7, vignette: 0.26 })], frame: phone ? { w: 3.62, h: 3.0 } : { w: 4.2, h: 2.9 },
       onPick: (it) => { sel = it ? it.i : -1; },
       update(t, dt) {
         cur += (goal - cur) * (dt ? 1 - Math.exp(-dt * 7) : 1); if (Math.abs(goal - cur) < 0.01) cur = goal;
