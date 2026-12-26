@@ -30,7 +30,7 @@ def _read(*rel):
 def prices(book: dict | None = None) -> dict:
     b = book or PB.load()
     return {"packages": [{k: p[k] for k in ("id", "name", "setup", "monthly", "min_months") if k in p} for p in b["packages"]],
-            "deposit_pct": b["deposit_pct"], "as_of": b["as_of"]}
+            "no_upfront": {k: b["no_upfront"][k] for k in ("monthly", "months")}, "deposit_pct": b["deposit_pct"], "as_of": b["as_of"]}
 
 
 def build() -> dict:
@@ -42,7 +42,7 @@ def build() -> dict:
     return {"v": 1, "kind": "agency-hq-data", "note": "Made by python -m agency.hq_data from agency/pricebook.json, agency/pricing.json and the preview-site index. Rates are estimates.",
             **prices(), "rates": {"churn": a["care_churn_per_month"], "dials_per_client": a["demo_views_per_sale"] * a["conversations_per_demo_view"] * a["dials_per_conversation"],
                                   "working_days": a["working_days_per_month"]},
-            "site_count": len(index), "demo_count": int(_read("agency", "demos", "summary.json").get("n") or 0), "sites": sites}
+            "site_count": len(index), "sites": sites}
 
 
 def main(argv=None) -> int:

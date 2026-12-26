@@ -9,7 +9,7 @@ import * as Q from './hqcore.js?v=1';
 const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const H = { ready: false, last: null, Q };
 window.AGENCY_HQ = H;
-let bot = null, data = Q.normData(null), sections = [], sums = {}, deals = Q.normDeals(null), pick = { pkg: '', pace: 3 }, P = null, M = null, more = false, openStages = new Set(), openDeal = '', openEdit = '', log = [], mem = {};
+let bot = null, data = Q.normData(null), sections = [], sums = {}, deals = Q.normDeals(null), pick = { pkg: '', pace: 3 }, P = null, M = null, more = false, openStages = new Set(), openDeal = '', openEdit = '', log = [], top = null, mem = {};
 
 function get(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : mem[k] || null; } catch (_) { return mem[k] || null; } }
 function put(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
@@ -64,7 +64,7 @@ function drawStreet() {
   const per = Math.max(1, Math.ceil(all / 68)), kinds = [];
   for (let i = 0; i < Math.ceil(all / per); i++) kinds.push(i < M.clients / per ? 'lit' : i < (M.clients + warm) / per ? 'warm' : kinds.includes('off') || kinds.includes('off next') ? 'off' : 'off next');
   setText('hqMrr', Q.usd(M.mrr));
-  setText('hqToGo', !p ? 'No signal, so no prices yet. Your own shops are below.' : left ? `${Q.plural(left, M.clients ? 'more client' : 'client')} at ${Q.usd(p.monthly)} a month ${left === 1 ? 'gets' : 'get'} you there.${M.clients ? ` You have ${M.clients}.` : ''}` : `You are there, with ${Q.plural(M.clients, 'client')}.`);
+  setText('hqToGo', !p ? 'No signal, so no prices yet. Your own shops are below.' : left ? `${Q.plural(left, M.clients ? 'more client' : 'client')} at ${Q.usd(p.monthly)} a month ${left === 1 ? 'gets' : 'get'} you there.${M.clients ? ` You have ${M.clients} signed.` : ''}` : `You are there, with ${Q.plural(M.clients, 'client')}.`);
   $('hqView').replaceChildren(...(kinds.length ? [street(kinds)] : []), h('p', { class: 'sr', text: `${M.clients} lit windows for paying clients, ${warm} dim ones for shops you are talking to, ${left - warm} dark ones to go.` }));
   $('hqPicks').replaceChildren(...data.packages.map((x) => h('button', { type: 'button', 'aria-pressed': String(x.id === p.id), 'data-pkg': x.id, on: () => { pick.pkg = x.id; put(Q.PICK_KEY, pick); drawStreet(); drawPlan(); const b = $('hqPicks').querySelector(`[data-pkg="${x.id}"]`); if (b) b.focus({ preventScroll: true }); } },
     h('b', { text: x.name }), h('small', { text: `${Q.usd(x.monthly)} a month` }))));
@@ -114,13 +114,14 @@ function act(d, what) {
 function nextWorkday(n) { let t = today(); for (let i = 0; i < n;) { t = Q.addDays(t, 1); const w = new Date(t + 'T12:00:00Z').getUTCDay(); if (w > 0 && w < 6) i++; } return t; }
 function dealRow(d) {
   const site = data.sites[d.id], own = d.stage !== 'decide' && !d.from, late = d.next && d.next <= today();
-  const meta = [d.trade, d.town, d.next ? (d.stage === 'won' ? '' : (d.next < today() ? 'was due ' : d.next === today() ? 'due ' : 'next ') + dayWord(d.next)) : '', d.tries ? Q.plural(d.tries, 'try', 'tries') : '', d.from ? 'from Offers' : ''].filter(Boolean).join(' \u00b7 ');
+  const meta = [d.trade, d.town, d.next ? (d.stage === 'won' ? '' : (d.next < today() ? 'was due ' : d.next === today() ? 'due ' : 'next ') + dayWord(d.next)) : '', d.tries ? Q.plural(d.tries, 'try', 'tries') : '', d.from ? (d.from === 'desk' ? 'from Clients' : 'from Offers') : ''].filter(Boolean).join(' \u00b7 ');
   const body = h('div', { class: 'hq-deal-in' });
   if (d.why) body.append(h('p', { class: 'hq-mw', text: d.why }));
   if (d.note) body.append(h('p', { class: 'hq-mw', text: d.note }));
   if (d.stage === 'won' && own && d.setup) body.append(h('button', { type: 'button', class: 'btn', 'aria-pressed': String(!!d.dep), text: d.dep ? '\u2713 Deposit is in' : `Mark the ${Q.usd(d.setup * data.deposit_pct / 100)} deposit as paid`, on: () => change(d.id, { dep: !d.dep }, d.dep ? 'Deposit marked as open.' : 'Deposit marked as paid.') }));
   if (NEXT[d.stage] && own && NEXT[d.stage].length) body.append(h('div', { class: 'hq-btns' }, ...NEXT[d.stage].map(([t, w], i) => h('button', { type: 'button', class: 'btn' + (i ? '' : ' primary'), text: t, on: () => act(d, w) }))));
   const links = [];
+  if (d.from) { const s = Q.findSection(sections, d.from); if (s && s.live) links.push(h('a', { href: s.href, text: d.from === 'desk' ? 'Open the client desk' : 'Open Offers' })); }
   if (d.stage !== 'won' && !d.from) links.push(h('a', { href: 'https://www.google.com/search?q=' + encodeURIComponent([d.name, d.town, 'phone number'].filter(Boolean).join(' ')), target: '_blank', rel: 'noopener noreferrer', text: 'Find the number' }));
   if (d.stage === 'call') links.push(h('a', { href: 'call.html', text: 'What to say' }));
   if (site) links.push(h('a', { href: site, text: 'See the site made for them' }));
@@ -234,8 +235,9 @@ function toast(text, undo) {
 }
 function paint() {
   const dec = (get('agency.bot.v1') || {}).decisions, calls = get('agency.bot.calls');
-  if (bot || Object.keys(deals.deals).length) { const f = Q.follow(deals, bot, dec, calls, data, today()); if (JSON.stringify(f) !== JSON.stringify(deals)) { for (const [id, d] of Object.entries(f.deals)) if (d.auto) note(Q.logFor(id, deals.deals[id] ? deals.deals[id].stage : 'call', d.stage, false, today())); deals = f; put(Q.DEALS_KEY, deals); } }
-  P = Q.pipeline({ bot, decisions: dec, deals, offers: get('agency.offers.v1'), data }); M = Q.money(P, today());
+  if (bot || Object.keys(deals.deals).length) { const f = Q.follow(deals, bot, dec, calls, data, today()); if (JSON.stringify(f) !== JSON.stringify(deals)) { for (const [id, d] of Object.entries(f.deals)) if (d.auto === true) note(Q.logFor(id, deals.deals[id] ? deals.deals[id].stage : 'call', d.stage, false, today())); deals = f; put(Q.DEALS_KEY, deals); } }
+  { const f = Q.followLeads(deals, get('agency.leads.status.v1'), top, data, today()); if (JSON.stringify(f) !== JSON.stringify(deals)) { for (const [id, d] of Object.entries(f.deals)) if (d.auto === 'lead') note(Q.logFor(id, deals.deals[id] ? deals.deals[id].stage : 'call', d.stage, false, today())); deals = f; put(Q.DEALS_KEY, deals); } }
+  P = Q.pipeline({ bot, decisions: dec, deals, offers: get('agency.offers.v1'), desk: get('agency.clients.v1'), data }); M = Q.money(P, today());
   drawStreet(); drawMoves(); drawPipe(); drawPlan(); drawTeam();
   H.last = { goal: Q.GOAL, mrr: M.mrr, pipe: P, money: M };
 }
@@ -278,6 +280,8 @@ async function boot() {
   bind(); drawWeek(); paint(); drawSections(); H.ready = true;
   try { if (window.OLYMPUS && OLYMPUS.ready) OLYMPUS.ready(); } catch (_) { /* the opening screen leaves by itself */ }   // the HQ never waits for the practice list
   await Promise.all(rows.filter((r) => r.live && r.summary && !sums[r.id]).map(async (r) => { const s = Q.normSummary(await getJSON('./' + r.href + 'summary.json')); if (s) sums[r.id] = s; }));
+  const t100 = Q.findSection(sections, 'top100');   // his marks on the Leads pages carry no name: read the published list only when one is new
+  if (t100 && t100.live && Q.wantsNames(get('agency.leads.status.v1'), deals)) { top = await getJSON('./leads/top100.json'); if (top) paint(); }
   drawSections(); drawTeam(); H.full = true;
 }
 boot();
