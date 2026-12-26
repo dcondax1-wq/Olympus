@@ -150,6 +150,16 @@ def ages():
     check("f1. nothing in the repo says his age (path and line only)", not bad, bad[:20])
 
 
+def media():
+    """random bytes of a video are no address; a real one in a file's tags still is"""
+    def kinds(t, b):
+        return [f.kind for f in SP.scan_text(t, "x.mp4", [], binary=b)]
+    noise, real = "Q@" + "ab.Zq", "jo.doe" + "@" + "webhost-mail.de"
+    check("g1. eight random bytes in a video are not an email", "email" not in kinds(noise, True))
+    check("g2. a real address in a video's tags is, and so is a short one ending in .me", "email" in kinds(real, True) and "email" in kinds("a@" + "bc.me", True))
+    check("g3. in a text file the short one still counts", "email" in kinds(noise, False))
+
+
 def diff():
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     with tempfile.TemporaryDirectory() as d:
@@ -189,6 +199,7 @@ def main() -> int:
     own_money()
     branch()
     ages()
+    media()
     diff()
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")
