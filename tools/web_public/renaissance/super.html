@@ -47,6 +47,7 @@
     <canvas id="graph" role="img" aria-label="Your notes and the links between them"></canvas>
     <ul class="rel" id="rel" aria-label="Notes that go with this answer"></ul>
     <div class="obt"><button class="ib" type="button" id="link" hidden>Connect my Obsidian</button><button class="ib" type="button" id="save" hidden>Save this answer to Obsidian</button></div>
+    <form class="obt" id="gh" hidden><p class="msg" style="margin:0">To read your own notes here: paste your vault's GitHub key (the one Obsidian uses on this phone). It stays on this phone.</p><label class="sr" for="ghR">Vault</label><input class="fi" id="ghR" type="text" value="dcondax1-wq/obsidian-vault" autocapitalize="off" autocorrect="off" spellcheck="false"><label class="sr" for="ghK">Key</label><input class="fi" id="ghK" type="password" autocomplete="off" placeholder="Paste the key"><button class="ib" type="submit">Connect on this phone</button></form>
     <p class="msg" id="obsM" role="status"></p>
   </section>
   <footer class="dock">
