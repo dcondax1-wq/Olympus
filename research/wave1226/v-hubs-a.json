@@ -19,7 +19,7 @@
    "p": 1
   },
   {
-   "t": "Six hubs had no still picture: Engine, Fed voice, Graveyard, Headlines, Insiders, Mood. Added.",
+   "t": "Ten hubs had no still picture, so the Data wall had a gap for each. Added, with their rows; tests.test_w26_d_all is 18 of 18.",
    "k": "fix",
    "p": 2
   },
@@ -53,7 +53,6 @@
  "left": [
   "Insiders' filing counts, Mood's history and Titans-style prices were not recounted from the source.",
   "Speed was not measured on a real iPhone.",
-  "On Day DNA and Heartbeat the JARVIS button hides on phones: their closed sheet is too tall to leave it a free spot.",
-  "The new hubs still need their rows in renaissance/intel/registry.json (tests.test_w26_d_all shows which)."
+  "On Day DNA and Heartbeat the JARVIS button hides on phones: their closed sheet is too tall to leave it a free spot."
  ]
 }
