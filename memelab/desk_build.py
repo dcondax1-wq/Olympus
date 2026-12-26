@@ -10,6 +10,11 @@ import io, json, os, random, statistics, subprocess, sys, tarfile, tempfile, tim
 from urllib.parse import urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 WEB = os.path.join(ROOT, "tools", "web_public", "memelab")
 REPO = "https://github.com/dcondax1-wq/Olympus"
 LANES = ("odds", "safe", "tests", "guard", "paper", "attention", "data", "all")

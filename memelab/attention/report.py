@@ -10,6 +10,10 @@ import numpy as np
 
 from memelab import loader
 from memelab.attention import study as S
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 
 ROOT = os.path.dirname(os.path.dirname(S.HERE))
 OUT = os.path.join(ROOT, "research", "memelab")

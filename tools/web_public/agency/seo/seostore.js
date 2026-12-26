@@ -21,7 +21,7 @@ export async function putPage(id, which, html) { const k = id + ':' + which; if 
 export async function getPage(id, which) {
   const k = id + ':' + which; if (box.has(k)) return box.get(k);
   let h = await run('readonly', (s) => s.get(k));
-  if (h == null && id === 'sample' && which === 'before') { try { const r = await fetch('sample.html'); if (r.ok) h = await r.text(); } catch (e) { /* no signal */ } }
+  if (h == null && id === 'sample' && which === 'before') { try { const r = await fetch('sample.txt'); if (r.ok) h = await r.text(); } catch (e) { /* no signal */ } }
   if (h != null) box.set(k, h); return h ?? null;
 }
 /* everything one client's screens need, always measured again from the saved page */

@@ -22,6 +22,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from mnemosyne import ACCT_FRAG, PERSONAL_RE, PRIVATE_RE  # noqa: E402
 

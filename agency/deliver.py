@@ -33,6 +33,10 @@ from agency.makers import CannotMake, papers
 from agency.makers import registry as R
 from agency.makers import shell as S
 from agency.makers.job import IntakeError, Job, check, read
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 
 E, H_ = S.esc, S.H_
 YOU = "for-you-not-for-the-client"

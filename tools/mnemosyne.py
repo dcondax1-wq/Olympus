@@ -36,6 +36,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 REG = os.path.join(ROOT, "research", "mnemosyne", "registry.json")
 KINDS = ("experiment", "rejected", "incident", "decision", "version")
 FIELDS = ("id", "date", "kind", "title", "result", "evidence", "source", "tags")

@@ -17,6 +17,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 WEB = "tools/web_public/"
 OUT = os.path.join(ROOT, "research", "wave1226", "q-old-deletable.json")
 SHARED = {"assets", "olympus", "fx"}                        # libraries the current pages load, not apps
