@@ -1,5 +1,6 @@
 // THE CLOSING ROOM, the page (wave 12-26, a-sales): Talk > Offer > Papers > Follow up, and Practice. Text only through textContent. It sends nothing.
 import * as C from './closecore.js?v=1';
+import * as Desk from '../portal/deskstore.js?v=1';
 
 const KEY = 'agency.close.v1', $ = (id) => document.getElementById(id), today = () => C.ymd(new Date());
 const el = (tag, at, ...kids) => {
@@ -165,17 +166,34 @@ function papers() {
 }
 
 // ---------------------------------------------------------------- 4. follow up
+/** A yes puts the client on the client desk, with everything typed here. Never twice, never over what is already there. */
+async function toDesk(d) {
+  try { const how = C.payOf(d.data, C.findPackage(D.book, d.data.package).id), r = await Desk.put({ ...C.toIntake(d.data), pay: how === 'none' ? 'none' : 'once' }); d.desk = r.p.id; d.deskErr = false; toast(r.isNew ? 'On the client desk now' : 'Already on the client desk, kept in step'); } catch (e) { d.deskErr = true; }
+}
+function deskCard(d) {
+  let on = null; try { on = Desk.read().find((p) => p.id === d.desk); } catch (e) { d.deskErr = true; }
+  if (!on) return el('div', { class: 'sec' }, el('p', { class: 'sub', text: d.deskErr ? 'The client desk could not be opened on this phone. Your notes here are safe.' : 'Not on your client desk yet.' }), el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Put them on the client desk', onclick: async () => { await toDesk(d); save(); draw(); } })));
+  const M = Desk.K.money(on, D.book), both = on.pkg === 'starter' && C.payOf(d.data, 'starter') === 'both' && !on.done.deposit;
+  const pick = (v) => async () => { d.data.pay = v; await toDesk(d); save(); draw(); };
+  return el('div', { class: 'sec' }, both && el('h3', { text: 'Which way do they pay?' }), both && el('div', { class: 'seg', role: 'group', 'aria-label': 'Which way do they pay' }, el('button', { type: 'button', 'aria-pressed': 'false', text: 'Pay once', onclick: pick('once') }), el('button', { type: 'button', 'aria-pressed': 'false', text: 'Nothing upfront', onclick: pick('none') })),
+    !both && el('p', { class: 'sub', text: `On your client desk. Next: the first payment, ${C.usd(M.first)}.` }),
+    el('div', { class: 'acts' }, el('a', { class: both ? 'btn' : 'btn main', href: '../portal/desk.html#' + d.desk, text: 'Open the client desk' })));
+}
 function follow() {
   if (!named()) return el('div', { class: 'empty' }, el('h2', { text: 'No client yet' }), el('p', { class: 'sub', text: 'Start with a talk. The follow-ups write themselves from it.' }), el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Start a client', onclick: () => { need(); q = 0; go('talk'); } })));
   const d = deal(), rows = C.plan(d, m().followups, today()), next = rows.find((r) => r.state !== 'done'), mail = d.data.email;
   const say = { today: 'Today', late: 'Due since ', done: 'Done', wait: 'After you send', later: '' };
   const head = d.status === 'yes' ? 'They said yes' : d.status === 'no' ? 'They said no. Stop here.' : !d.sent ? 'Send it, then mark it sent' : next && next.state !== 'later' ? 'One to send today' : next ? 'Next one: ' + C.shortDay(next.when) : 'All follow-ups done';
-  const set = (s) => () => { d.status = d.status === s ? '' : s; save(); draw(); };
+  const set = (s) => async () => {
+    const was = d.status; d.status = was === s ? '' : s;
+    if (d.status === 'yes') await toDesk(d); else if (was === 'yes' && d.desk) { let off = false; try { off = Desk.drop(d.desk); } catch (e) { /* unreadable list: leave it alone */ } if (off) delete d.desk; else toast('Work has started there, so they stay on the client desk'); }
+    save(); draw(); window.scrollTo(0, 0);
+  };
   const body = (f) => el('div', {}, el('div', { class: 'mail' }, el('b', { text: f.subject }), f.body),
     el('div', { class: 'acts' }, C.validMail(mail) && !d.data.sample && !d.data.no_email ? el('a', { class: 'btn' + (f === next && f.state !== 'later' ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
       el('button', { class: 'btn', type: 'button', text: 'Copy', onclick: () => copy(f.subject + '\n\n' + f.body) }),
       el('button', { class: 'btn', type: 'button', text: f.state === 'done' ? 'Not sent after all' : 'I sent it', onclick: () => { if (f.state === 'done') { delete d.done[f.id]; if (f.id === 'send') d.sent = ''; } else { d.done[f.id] = 1; if (f.id === 'send') d.sent = today(); } save(); draw(); } })));
-  return el('div', {}, el('h2', { text: head }), el('p', { class: 'sub', text: d.status === 'no' ? 'One thank you, then never again unless they write to you.' : d.data.no_email ? 'They asked for no more emails. Call them, or hand the papers over in person.' : 'You send every message yourself. Email only: a text needs their yes first. A no ends it.' }),
+  return el('div', {}, el('h2', { text: head }), d.status === 'yes' && deskCard(d), el('p', { class: 'sub', text: d.status === 'no' ? 'One thank you, then never again unless they write to you.' : d.data.no_email ? 'They asked for no more emails. Call them, or hand the papers over in person.' : 'You send every message yourself. Email only: a text needs their yes first. A no ends it.' }),
     el('ol', { class: 'plan' }, rows.map((f) => el('li', {}, el('div', { class: 'h' }, el('b', { text: f.label }), el('span', { class: 'when ' + f.state, text: f.state === 'late' ? say.late + C.shortDay(f.when) : say[f.state] || C.shortDay(f.when) })),
       f === next ? body(f) : el('details', {}, el('summary', { text: 'Read it' }), body(f))))),
     el('div', { class: 'acts' }, el('button', { class: 'btn', type: 'button', 'aria-pressed': String(d.status === 'yes'), text: d.status === 'yes' ? 'Undo the yes' : 'They said yes', onclick: set('yes') }), el('button', { class: 'btn', type: 'button', 'aria-pressed': String(d.status === 'no'), text: d.status === 'no' ? 'Undo the no' : 'They said no', onclick: set('no') })));
@@ -219,17 +237,18 @@ function draw() {
 function go(t) { if (!PANES[t]) t = 'talk'; tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) { /* a framed page */ } draw(); window.scrollTo(0, 0); }
 $('tabs').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (b) go(b.dataset.t); });
 $('tabs').addEventListener('keydown', (e) => { const k = Object.keys(PANES), i = k.indexOf(tab), n = { ArrowRight: i + 1, ArrowLeft: i - 1 + k.length, Home: 0, End: k.length - 1 }[e.key]; if (n == null) return; e.preventDefault(); go(k[n % k.length]); $('t-' + tab).focus(); });
-window.addEventListener('hashchange', () => { if (D && location.hash.startsWith('#from=')) { handoff(); go('talk'); return; } const t = location.hash.slice(1); if (PANES[t] && t !== tab) go(t); });
+window.addEventListener('hashchange', () => { if (D && /^#(from|open)=/.test(location.hash)) { handoff(); go(location.hash.slice(1)); return; } const t = location.hash.slice(1); if (PANES[t] && t !== tab) go(t); });
 // from the call copilot: close.html#from=<one business>. The same business opens again, never twice; the address is cleaned at once
 function handoff() {
+  if (location.hash.startsWith('#open=')) { let id = ''; try { id = decodeURIComponent(location.hash.slice(6)); } catch (e) { /* */ } const d = S.deals.find((x) => x.id === id); if (d) { S.cur = d.id; save(); } try { history.replaceState(null, '', d && d.sent ? '#follow' : '#talk'); } catch (e) { /* */ } return; }
   if (!location.hash.startsWith('#from=')) return;
   let h = null; try { h = JSON.parse(decodeURIComponent(location.hash.slice(6))); } catch (e) { /* a cut link opens the page as usual */ }
   try { history.replaceState(null, '', '#talk'); } catch (e) { /* */ }
   if (!h || typeof h !== 'object' || !h.name) return;
   const old = S.deals.find((x) => C.sameBiz(x.data, h));
-  if (old) { S.cur = old.id; if (h.noEmail) old.data.no_email = true; save(); } else newDeal(C.fromCall(h));
+  if (old) { S.cur = old.id; if (h.noEmail) old.data.no_email = true; save(); } else { const k = C.findPackage(D.book, h.package), x = newDeal(C.fromCall(h)); if (k) { x.data.package = k.id; save(); } }
 }
-(async () => {
+const ready = (async () => {
   try {
     const get = async (u) => { const r = await fetch(u); if (!r.ok) throw new Error(u); return r.json(); };
     const [w, book, b, sample] = await Promise.all(['closing.json?v=1', 'book.json?v=1', '../showcase/brand.json', 'sample.json?v=1'].map(get));
@@ -242,4 +261,4 @@ function handoff() {
 })();
 /* one client, every tool (../oneclient.js, agency captain 12-26) */
 import { offer as oneClient } from '../oneclient.js?v=1';
-oneClient('close', (j) => { const old = S.deals.find((d) => d.data && d.data.name === j.name); if (old) { S.cur = old.id; save(); } else { const p = C.findPackage(D.book, j.package) || C.findPackage(D.book, 'starter'); newDeal(C.fromIntake({ ...j, package: p.id })); } q = 0; go('talk'); }, 'main');
+ready.then(() => D && oneClient('close', (j) => { const old = S.deals.find((d) => d.data && d.data.name === j.name); if (old) { S.cur = old.id; save(); } else { const p = C.findPackage(D.book, j.package) || C.findPackage(D.book, 'starter'); newDeal(C.fromIntake({ ...j, package: p.id })); } q = 0; go('talk'); }, 'main'));
