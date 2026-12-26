@@ -54,7 +54,7 @@ export function sidesOf(text) {
 /* ------------------------------------------------------------------ one text for the model: names masked, his typos fixed */
 const MASK = [[/~acct/g, 'the account'], [/~co/g, 'the company'], [/~r50/g, 'the rapid 50k'], ];
 // his short names for the accounts that know.js leaves alone
-const NAMES = [[/ (?:the |my )?(?:fifty|big (?:one|account|eval|zlarior|builder)|(?:zlarior|lit) (?:eval|account)) (?!cent|percent|bucks|dollars|points)/g, ' 50k '], [/ (?:the |my )?(?:small|little|baby|mini) (?:zlarior|builder|eval) /g, ' 25k #2 '], [/ builder 25 /g, ' builder 25k '], [/ builder 50 /g, ' builder 50k '], [/ (?:the )?(?:rapid number (?:two|2)|number two rapid) /g, ' rapid #2 ']];
+const NAMES = [[/ (?:the |my )?(?:fifty|big (?:one|account|eval|zlarior|builder)|(?:zlarior|lit) (?:eval|account)) (?!cent|percent|bucks|dollars|points)/g, ' 50k '], [/ (?:the |my )?(?:small|little|lil|baby|mini) (?:zlarior|builder|eval) /g, ' 25k #2 '], [/ builder 25 /g, ' builder 25k '], [/ builder 50 /g, ' builder 50k '], [/ (?:the )?(?:rapid number (?:two|2)|number two rapid) /g, ' rapid #2 ']];
 function shape(text0, fix, per) {
   let t = plain(text0); NAMES.forEach(([a, b]) => { t = t.replace(a, b); }); const S = slotsOf(t, true);
   // the masked words come from know.js's own marks: the rest keeps its order, the marks turn into the general name
@@ -183,11 +183,74 @@ export function createMeaning(o) {
   }
   /** "how did we do this month", "are we up or down for december": money of one month has ONE right line, the month's own total, never its best day (12-25) */
   async function monthMoney(q) {
-    const n = plain(q), per = periodOf(q, now()); if (!per.month || per.day || per.week || !/ (up|down|make|made|making|lose|lost|losing|profit\w*|pnl|p l|do|did|doing|done|look|looks|looking|going|go|went|results?|money|total|net|green|red|earn|earned|month so far) /.test(n)) return null;
+    const n = plain(q), per = periodOf(q, now()); if (!per.month || per.day || per.week || !/ (we|i|us|our|my|me|account|accounts|bots?|trading|atlas|lit|zlarior|rapids?|builder|25k|50k|month) /.test(n) || / (yields?|rates?|treasur\w*|tbill|gamma|oil|dollar index|bitcoin|crypto|company|companies|earnings|signals?|setups?|levels?|volume|orders?|weeks?|since|until|by|first|second|half|early|late|middle|end|how can|can i|can we|could|should|more|need|better|improve|yours?|did you|do you|sleep|gym|weight|studied|worked) /.test(n) || !/ (up|down|make|made|making|lose|lost|losing|profit\w*|pnl|p l|do|did|doing|done|look|looks|looking|going|go|went|results?|money|total|net|green|red|earn|earned|month so far) /.test(n)) return null;
     if (/ (spend|spent|spending|bills?|budget|rent|agency|clients?|calls?|leads?|websites?|kalshi|payouts?|pay|paid|pass|passed|passing|odds|chances?|likely|will|if|expect\w*|backtest\w*|tested|best|worst|biggest|smallest|average|days?|longs?|shorts?|nq|es|market|nasdaq|vix|fees?|costs?|goals?|targets?|planner|tasks?|shifts?|jobs?|income|tips|paycheck|trades?|rate|wins?|won|room|drawdown|cpi|fed|news|gold|silver|why|when|plan|calendar|birthday|happened|happen) /.test(n)) return null;
     const l = await read(), a = shape(q, X && X.fix).S.a; if (a.length > 1) return null; const id = `month.${per.month}.${/ (lit|zlarior bot) /.test(n) ? 'bot-LIT.' : a.length ? a[0] + '.' : ''}usd`, x = l.find((y) => y.line.id === id); return x ? x.line : null;
   }
-  return { answer, judge, monthMoney, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
+  /** a small set of questions with ONE right answer that the older rules got wrong in exam 5 (12-25): "what if" sums on an account, what a payout level gives, who is first,
+   *  an account that does not exist. Every figure is read from the book's own lines; anything that does not fit exactly is left to the finder. -> { id, say, page, from } | null */
+  async function exact(q) {
+    const mm = await monthMoney(q); if (mm) return { ...mm, say: `${mm.say}\nTrades closed by hand can be missing from the log: the account balances are the truth.` };
+    const S0 = shape(q, X && X.fix), n = S0.plain, A = S0.S.a, l = await read(), L1 = (id) => { const x = l.find((y) => y.line.id === id); return x ? x.line : null; }, per = periodOf(q, now());
+    const usd = (v) => (v < 0 ? '-$' : '$') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2, minimumFractionDigits: Math.round(v * 100) % 100 ? 2 : 0 }), one = (id, i) => { const x = L1(id), m = x && [...x.say.replace(/\b\d+K\b/g, '').matchAll(/([+-]?)\$([\d,]+(?:\.\d+)?)/g)][i || 0]; return m ? (m[1] === '-' ? -1 : 1) * +m[2].replace(/,/g, '') : null; };
+    const out = (id, say, src) => { const b = L1(src); return b ? { ...b, id, say } : null; }, line = (id) => L1(id), has = (r) => r.test(n);
+    // the dollars he names: no account size, no "#2", no clock, no count of points or contracts
+    const amt = [...n.replace(/ #\d+/g, ' ').matchAll(/ (\$)?(\d+(?:\.\d+)?)(k)?(?= (?!am |pm |points? |pts |micros? |minis? |contracts? |days? |weeks? |months? |trades? |in 100 |percent |% ))/g)].map((m) => ({ v: +m[2] * (m[3] ? 1000 : 1), d: !!m[1] })).filter((x) => x.v >= 20 && x.v !== 25000 && x.v !== 50000 && (x.d || x.v < 2020 || x.v > 2029)).map((x) => x.v), N = amt.length === 1 ? amt[0] : null;
+    const NAME = { zlarior: 'Zlarior 50K', fresh25: 'Zlarior 25K #2', atlas: 'ATLAS funded', rapid1: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2' }, k = A.length === 1 ? A[0] : null, plan = { zlarior: 'builder_50k', fresh25: 'builder_25k', atlas: 'builder_25k', rapid1: 'rapid25', rapid2: 'rapid25' }[k] || (A.length && A.every((x) => /rapid/.test(x)) ? 'rapid25' : S0.S.any25 && !A.length ? 'builder_25k' : null);
+    /* an account he does not have */
+    if (!has(/ (buy|get|getting|add|another|should|if i|when i|open|opened|bought|cost|price|limit|allowed|hold|chart|trade|trades|payout|payouts|check|day|time|half|quarter|week|loss|win|entry|bot|rule|idea|version) /)) {
+      const w = / (third|3rd|fourth|4th|fifth|5th) (rapid|zlarior|lit|atlas|builder|50k) /.exec(n) || (/ (rapid|zlarior|lit|atlas) (?:eod )?(?:25k )?(?:#|number |num |no )?(3|4|5|three|four|five) (?!days? |times? |micros? |minis? |points? |pts |weeks? |months? |year |hours? |am |pm |percent |% |more |accounts? |evals? )/.exec(n) || []).slice(0, 3).reverse(), t = w && w.length >= 2 ? [w[0], w[1]].concat(w[2] || []).join(' ') : '';
+      if (/rapid/.test(t)) return out('no.rapid3', `There is no third Rapid. You have two: Rapid EOD 25K and Rapid EOD 25K #2.\n${(line('accts.count') || {}).say || ''}`.trim(), 'accts.count');
+      if (/zlarior|lit|builder/.test(t)) return out('no.zlarior3', `There is no third one. Zlarior has two accounts: Zlarior 50K and Zlarior 25K #2.\n${(line('accts.count') || {}).say || ''}`.trim(), 'accts.count');
+      if (/ (second|2nd|other|third|3rd) atlas | atlas (account |acct |funded )?(#2|#3|number 2|number two|number 3|number three) /.test(n) && !has(/ rapid /)) return out('no.atlas2', `There is only one ATLAS account, the funded 25K. (The ATLAS bot is also set up for both Rapids.)\n${(line('acct.atlas.balance') || {}).say || ''}`.trim(), 'acct.atlas.balance');
+      if (/ (second|2nd|other) 50k | 50k (#2|number 2|number two) /.test(n)) return out('no.50k2', `There is only one 50K, Zlarior 50K.\n${(line('acct.zlarior.balance') || {}).say || ''}`.trim(), 'acct.zlarior.balance');
+    }
+    /* who is first */
+    const LOSE = / (lost|lose|loses|losing|die|dies|dying|dead|blow|blows|blown|blowing|bust|busts|fail|fails|failing|killed) /, MOST = / (most likely|likeliest|highest (chance|odds|risk)|biggest (chance|risk)|best odds|best chance|most (danger|risk)|gonna|going to|probably) /, WHO = / (which|what|who|whos|whats) /;
+    if (!A.length && !per.any && has(WHO) && !has(/ (bot|strategy|company|stock|idea|why|half a year|6 month|long run|less|not) /)) {
+      if (has(LOSE) && (has(MOST) || has(/ first /)) && has(/ (eval|evals|account|accounts|one|acct|accts) /) && !has(/ (trades?|clock|deadline|inactive|inactivity|close|closed) /)) return line('odds.danger');
+      if (has(/ least likely | lowest (chance|odds) | worst (chance|odds) /) && has(/ (pass|passes|make it|makes it) /)) return line('odds.worst');
+      if ((has(MOST) || has(/ first /)) && has(/ (pass|passes|make it|makes it) /) && has(/ (eval|evals|account|accounts|one|acct) /)) return line('odds.best');
+    }
+    /* the 7-day clock of every account at once */
+    if (!A.length && !has(/ (market|bill|bills|client|clients|will i get|payout|agency|kalshi|positions?) /) && ((has(/ (closed?|closes|die|dies|lapse|lapses|expires?|run out|runs out|close) /) && has(/ (first|soonest|how many|which) /) && has(/ (nobody trades|no trades?|without a trade|dont trade|didnt trade|doesnt trade|nothing trades|skip|inactive|inactivity|no trading) /)) ||
+      (has(/ (start|turn on|run|open|fire up|launch) /) && has(/ (bot|bots|pc|ninjatrader|everything) /) && has(/ (instead of (mon|tues|wednes|thurs|fri)day|wait (until|till|til)|a day late|one day late|skip monday) /)))) { const d = line('accts.deadlines'); if (d) return { ...d, id: 'clock.list', say: `${d.say}\nA day later is too late for that account.` }; }
+    /* everything together since the start */
+    if (!A.length && !per.any && has(/ (up|down|ahead|behind|profit) /) && has(/ (total|together|combined|altogether|all (5|five)|every account|all (of )?(them|my accounts|the accounts|accounts)) /) && !has(/ (bot|odds|trades?|spent|cost|agency|payout|payouts|nq|market|kalshi|room) /)) return line('accts.upsum');
+    if (k && !per.any && N == null && has(/ (from where it started|since (it|the|its) start(ed)?|since the beginning|from the start|from its start|since day one) /) && !has(/ (bot|trades?|odds) /)) return line(`acct.${k}.since`);
+    if (per.month && !per.day && !per.week && !A.length && has(/ day /) && has(/ (worst|hurt|hurts|ugliest|roughest|biggest loss|lost the most|lost most|cost (me|us) (the )?most) /) && !has(/ (nq|market|vix|longs?|shorts?|account) /)) return line(`month.${per.month}.worst`);
+    /* payouts */
+    const PAY = / (payouts?|pay ?out|cash ?out|withdraw|withdrawal|pull|take out|checks?|get paid) /;
+    if (plan && has(PAY) && N == null && !has(/ (odds|chances?|likely|first|when is|when do|when will|january|split|tax|taxes) /)) {
+      if ((has(/ (between|apart) /) && has(/ (days?|long|wait|profit|make|need|gap) /)) || has(/ how often /) || (has(/ (after|once) /) && has(/ (next|another|again) /) && has(/ (long|days?|wait|soon|til|till|until) /))) return line(`pay.${plan}.often`);
+    }
+    if (has(/ after the first .*(payout|check|250|500) .*|(left|still in|stays?|remains?) .*after .*first /) && plan && has(/ (left|still in|stays?|remains?|remaining|in there) /) && !has(/ (split|tax|taxes|mine|pocket) /)) { const at = one(`pay.${plan}.firstat`), mn = one(`pay.${plan}.min`); if (at && mn && (N == null || N === mn)) return out('pay.left', `${usd(at - mn)} of profit stays: the first payout comes at ${usd(at)}, and ${usd(mn)} goes out. That ${usd(at - mn)} is the buffer you cannot withdraw.`, `pay.${plan}.buffer`); }
+    if (plan && has(PAY) && N != null) {
+      const at = one(`pay.${plan}.firstat`), mn = one(`pay.${plan}.min`), buf = one(`pay.${plan}.buffer`), mx = one(`pay.${plan}.max`), sp = /keep (\d+)%/.exec((line(`pay.${plan}.split`) || {}).say || ''), share = sp ? +sp[1] / 100 : null, who = k ? NAME[k] : (plan === 'rapid25' ? 'A Rapid EOD 25K' : 'A Builder 25K');
+      const cnt = / (\d|two|three|four|five) (?:payouts?|checks?) (?:of|at|for) /.exec(n), c = cnt ? ({ two: 2, three: 3, four: 4, five: 5 }[cnt[1]] || +cnt[1]) : 0;
+      if (c > 1 && share) return out('pay.many', `${c} payouts of ${usd(N)} are ${usd(c * N)}; ${usd(c * N * share)} of it is yours after the ${Math.round(share * 100)}% split. 30% of that, ${usd(c * N * share * 0.3)}, goes to the tax pot.`, `pay.${plan}.split`);
+      const level = has(new RegExp(` (hits?|reach(es)?|gets? to|got to|is at|at|has|with|climbs? to|makes?) \\$?${N} `)) && !has(/ (split|tax|taxes|of my|mine|one day|in a day|after) /);
+      if (level && at && mn && buf != null && share) {
+        const fund = k && k !== 'atlas' ? ' That counts only once it is funded: today it is still an eval.' : '';
+        if (N < at) return out('pay.level', `No. ${who} can take its first payout at ${usd(at)} of profit; at ${usd(N)} it is ${usd(at - N)} short.${fund}`, `pay.${plan}.firstat`);
+        const v = Math.min(mx || Infinity, N - buf); return out('pay.level', `Yes, up to ${usd(v)} at ${usd(N)} of profit: ${usd(buf)} has to stay behind${mx && N - buf > mx ? ` and ${usd(mx)} is the most at a time` : ''}. ${usd(v * share)} of it lands with you.${plan === 'rapid25' ? '' : ' Your best day may be at most half of the profit.'}${fund}`, `pay.${plan}.maxat`) || out('pay.level', `Yes, up to ${usd(v)} at ${usd(N)} of profit: ${usd(buf)} has to stay behind. ${usd(v * share)} of it lands with you.${fund}`, `pay.${plan}.buffer`);
+      }
+    }
+    if (N != null && has(PAY) && has(/ split /) && has(/ (tax|taxes) /)) { const pl = plan || 'builder_25k', sp = /keep (\d+)%/.exec((line(`pay.${pl}.split`) || {}).say || ''); if (sp) { const y = N * sp[1] / 100; return out('pay.net', `${usd(y * 0.7)} is yours to keep: ${usd(N)} less MFFU's ${100 - sp[1]}% is ${usd(y)}, and 30% of that (${usd(y * 0.3)}) goes to the tax pot.${plan ? '' : ' On a Rapid you keep 90% instead of 80%.'}`, `pay.${pl}.split`); } }
+    /* "if it loses 300", "can it survive 250", "if it makes 900" */
+    if (k && N != null && !per.week && !per.month && !(per.day && per.day < ymd(now())) && !has(PAY) && has(/ (if|can|could|would|what happens|after|suppose|say) /) && !has(/ (odds|chances?|likely|did|per trade|a trade|each trade|risk|stop|size|balance of) /)) {
+      const room = one(`acct.${k}.room`), dll = one(`acct.${k}.dll`), need = k === 'atlas' ? one('pay.atlas.togo') : one(`acct.${k}.to_pass`);
+      if (has(/ (lose|loses|lost|losing|loss|drops?|dropped|down|survive|survives|gives? back|bleeds?|takes? a) /) && !has(/ (make|makes|gain|gains|win|wins) /) && room != null) {
+        const stop = dll && N >= dll ? ` It is also at or over its ${usd(dll)} daily loss limit: in one day the account would be paused there until the next.` : '';
+        return out('if.loses', N < room ? `It survives: ${NAME[k]} has ${usd(room)} of room, so a ${usd(N)} loss leaves about ${usd(room - N)}.${stop}` : `No: ${NAME[k]} has only ${usd(room)} of room, so a ${usd(N)} loss ends the account.${stop}`, `acct.${k}.room`);
+      }
+      if (has(/ (make|makes|made|gain|gains|win|wins|earns?) /) && need != null) { const left = need - N, r = /rapid/.test(k) ? ' A Rapid also needs at least 4 traded days, with no single day over 30% of the target.' : '';
+        return out('if.makes', left > 0 ? `${usd(left)}: ${NAME[k]} needs ${usd(need)} ${k === 'atlas' ? 'to its first payout' : 'to pass'} now, less the ${usd(N)}.${r}` : `Nothing: ${NAME[k]} needs ${usd(need)} ${k === 'atlas' ? 'to its first payout' : 'to pass'} now, so ${usd(N)} covers it${left < 0 ? ` with ${usd(-left)} to spare` : ''}.${r}`, k === 'atlas' ? 'pay.atlas.togo' : `acct.${k}.to_pass`); }
+    }
+    if (plan === 'rapid25' && N == null && has(/ (least|minimum|min|fewest|how many) /) && has(/ days? /) && has(/ (pass|passes|passing) /) && !has(/ (odds|left|payouts?) /)) { const m = /at least (\d+) days/.exec((line('rules.rapid-eod-25k') || {}).say || ''); if (m) return out('rapid.days', `At least ${m[1]} traded days, with no single day over 30% of the target.`, 'rules.rapid-eod-25k'); }
+    return null;
+  }
+  return { answer, judge, monthMoney, exact, ready: (o.lazy ? new Promise((ok) => setTimeout(ok, o.lazy)) : Promise.resolve()).then(read).then(() => true, () => false), read, find, pack, score, fill: () => read().then(fill), vec, shape: (t) => shape(t, X && X.fix), figures,
     setEmbed(f) { embed = f; model = f ? 'on' : model; if (f && L.length) return fill(); return null; }, status: () => ({ model, lines: L.length, groups: L.groups ? L.groups.length : 0, vecs: vec.size, by: embed ? 'meaning' : 'words' }) };
 }
 export default createMeaning;
