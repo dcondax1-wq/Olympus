@@ -39,3 +39,5 @@ body.hub .hub-tag.wm-slack b { color: #9AA4B2; }
 .wm-jump button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
 /* mood: its labels lie on a bright drop and a busy ring, so each gets the dark chip the other hubs use */
 body.hub-mood .hub-tag span { background: rgba(4, 6, 10, .74); padding: 3px 8px; border-radius: 8px; }
+.wm-jump button[aria-pressed="true"] { border-color: var(--hub-acc-ink); color: var(--hub-acc-ink); }
+.wm-h:has(+ :empty) { display: none; }        /* no data: no bare headings */

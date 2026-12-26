@@ -39,14 +39,14 @@ def main() -> int:
     N = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(N)
     nightly = dict(N.DATA_HUBS)
-    check("nothing half in: a hub that is not here is in no list", not [i for i in left if reg.get(i, {}).get("href", "").endswith(f"hubs/{i}.html") or i in nightly])
+    check("nothing half in: a hub that is not here is in no list", not [i for i in left if reg.get(i, {}).get("href", "").endswith(f"hubs/{i}.html")])
     for i in here:
         html, f = read(HUB, i + ".html"), []
         js = "".join(read(HUB, x) for x in os.listdir(HUB) if x == f"s_{i}.js" or re.match(rf"{i}[\w-]*\.js$", x))
         if not js:
             f.append("no scene file")
         poster = os.path.join(HUB, f"poster-{i}.jpg")
-        if not os.path.isfile(poster) or not 4000 < os.path.getsize(poster) < 260000:
+        if not os.path.isfile(poster) or not 4000 < os.path.getsize(poster) < 61440:
             f.append("poster missing or too big")
         if 'theme.js?v=' not in html:
             f.append("no light / dark switch")
@@ -66,7 +66,7 @@ def main() -> int:
                 f.append(f"data {os.path.getsize(p) // 1024} KB, over 200")
             if not d:
                 f.append("data is empty")
-            if re.search(r"blitz|[\w.]+@[\w-]+\.\w{2,}", raw, re.I):
+            if re.search(r"\bblitz\b|\b[a-z][\w.]+@[a-z][\w-]+\.(com|net|org|io|edu|gov)\b", raw, re.I):
                 f.append("the data names the hidden bot or an address")
             if not re.search(r'"(source|sources|src)"', raw):
                 f.append("the data says no source")

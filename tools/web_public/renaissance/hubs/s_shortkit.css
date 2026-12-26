@@ -31,7 +31,7 @@ body.sk { --sk-sell: #FF6F7C; --sk-buy: #4FE0B0; --sk-oth: #69727F; }
 .sk-t th:first-child, .sk-t td:first-child { text-align: left; }
 .sk-t td { padding: 8px 0; border-top: 1px solid var(--hub-hair); text-align: right; vertical-align: top; }
 .sk-t td small { display: block; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hub-dim); }
-.sk-note { margin: 12px 0 0; }
+.sk-note { margin: 12px 0; }
 /* the six-year line */
 .sk-hist { display: block; width: 100%; height: 128px; touch-action: pan-y; }
 .sk-hist path { fill: none; stroke: var(--hub-acc-ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -46,3 +46,10 @@ body.sk { --sk-sell: #FF6F7C; --sk-buy: #4FE0B0; --sk-oth: #69727F; }
   body.sk .hub-card { max-height: calc(100vh - 112px); max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; }
   body.sk .hub-nav { position: sticky; bottom: 0; margin: 8px -16px 0; padding: 0 12px; border-top: 1px solid var(--hub-hair); }
 }
+.sk-t.is-f { table-layout: fixed; }
+.sk-t.is-f th:first-child { width: 40%; }
+.sk-t.is-f th, .sk-t.is-f td { padding-left: 8px; }
+.sk-t.is-f :is(th, td):first-child { padding-left: 0; }
+.sk-more { display: block; width: 100%; min-height: 44px; margin: 0; padding: 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; color: var(--hub-acc-ink); text-align: left; cursor: pointer;
+  font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.sk-more:focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }

@@ -2,9 +2,9 @@
  * glass is ONE real filing (SEC Form 4) of the 12 months up to the slider's day, oldest at the bottom. Red = the filing says shares were sold, green = bought on the
  * open market, grey = everything else (stock pay, tax, gifts). So a stack's height is how many reports, its red is how much of that was selling, and
  * the red bands are when. Data: nq/hubs/insiders.json. No names of people, no dollar amounts: the source this page can read has neither. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
-import { GLSL, filmed, sheet } from './filmkit.js?v=4';
-import { $, el, day, mon, made, list, follow, luck, svg } from './s_shortkit.js?v=1';
+import { boot, json, put, H, THREE } from './hubs.js?v=9';
+import { GLSL, filmed, sheet } from './filmkit.js?v=3';
+import { $, el, day, mon, made, list, follow, luck, svg, rested } from './s_shortkit.js?v=1';
 
 const DAY = 864e5, D0 = (s) => Date.parse(s + 'T12:00:00Z'), iso = (t) => new Date(t).toISOString().slice(0, 10), n0 = (x) => x.toLocaleString('en-US');
 const SW = 11.6, SD = 8, TH = 0.3, GX = 19, GZ = 17.5;
@@ -27,7 +27,7 @@ void main(){ vec3 n = normalize(vN), V = normalize(cameraPosition - vW); float n
 const hub = {
   id: 'insiders', still: 9, clear: 0x000000,
   bloom: { strength: 0.5, radius: 0.5, threshold: 0.62 },
-  orbit: { yaw: 0.42, pitch: 0.52, dist: 250, minPitch: 0.16, maxPitch: 1.25, drift: 0.1 },
+  orbit: { yaw: 0.3, pitch: 0.52, dist: 250, minPitch: 0.16, maxPitch: 1.25, drift: 0.1 },
   async data() {
     const d = await json('../../nq/hubs/insiders.json');
     if (!d || d.id !== 'insiders' || !d.f || !d.f.length) throw new Error('nq/hubs/insiders.json has no filings');
@@ -37,7 +37,7 @@ const hub = {
   one(d) {
     sheet('');
     const t = d.total, buys = d.cos.filter((c) => d.year[c[0]].b).map((c) => c[1]);
-    return 'In the last 12 months insiders at the 15 biggest names reported ' + n0(t.s) + ' sales and ' + (t.b ? t.b + ' open-market ' + (t.b === 1 ? 'purchase' : 'purchases') + (buys.length < 4 ? ', at ' + list(buys) : '') : 'no open-market purchases') + '. That gap is normal: they are paid in stock.';
+    return 'In the last 12 months insiders at the 15 biggest names reported ' + n0(t.s) + ' sales and ' + (t.b ? t.b + (t.b === 1 ? ' purchase' : ' purchases') + (buys.length < 4 ? ', at ' + list(buys) : '') : 'none that says it was a purchase') + '. That gap is normal: they are paid in stock.';
   },
   text(d) { put('big', n0(d.total.s)); put('asof', 'sales reported · 12 months'); reading(d); },
   build(ctx, d) {
@@ -79,7 +79,7 @@ const hub = {
     const most = [...order].sort((a, b) => b.y.s - a.y.s).slice(0, 3);
     const now = () => d.start + (d.end - d.start) * H.clamp(T.value, 0, 1);
     for (const o of order) { o.tag = { el: ctx.tag('', o.y.b ? '#4FE0B0' : '#FF8E97'), p: V(o.x, 0, o.z), key: most.includes(o) || o.y.b ? 1 : 0 }; tags.push(o.tag); }
-    const count = (o, t) => { let s = 0, b = 0, n = 0; for (const f of o.list) if (f.t <= t) { n++; if (f.k === 's') s++; else if (f.k === 'b') b++; } return { s, b, n }; };
+    const count = (o, t) => { let s = 0, b = 0, n = 0, last = ''; const p = new Set(); for (const f of o.list) if (f.t <= t) { n++; if (f.k === 's') { s++; p.add(f.who); last = f.d; } else if (f.k === 'b') b++; } return { s, b, n, last, who: p.size }; };
     let shown = -1;
     const label = (t) => { for (const o of order) { const c = count(o, t); o.now = c; const w = o.id + ' ' + c.s + (c.s === 1 ? ' sale' : ' sales') + (c.b ? ', ' + c.b + (c.b === 1 ? ' buy' : ' buys') : ''); if (o.w !== w) { o.w = w; o.tag.el.firstChild.textContent = w; o.tag.w = null; } } };
     const say = (t) => { const s = order.reduce((a, o) => a + o.now.s, 0); put('big', n0(s)); put('asof', t >= d.end - DAY ? 'sales reported · 12 months' : 'sales so far, to ' + day(iso(t)).slice(4)); };
@@ -87,9 +87,9 @@ const hub = {
     ctx.scrub({ label: 'Walk through the last year', n: LAST + 1, value: LAST, walk: true, fmt: (i) => day(iso(d.start + i * DAY)).slice(4) + ' ' + iso(d.start + i * DAY).slice(0, 4), on: (i) => { man = i / LAST; if (ctx.still) { T.value = man >= 1 ? 1.1 : man; ctx.redraw(); } } });
     label(d.end);
     const picks = () => order.map((o) => ({ o, at: () => V(o.x, Math.max(1, o.now.n * TH * 0.55), o.z), kick: 'Reports to ' + day(iso(now()), true).slice(4), title: o.name + ' (' + o.id + ')', color: o.now.b ? '#4FE0B0' : '#FF8E97',
-      rows: [['Sales', String(o.now.s)], ['Bought, open market', String(o.now.b)], ['Pay, tax, gifts, other', String(o.now.n - o.now.s - o.now.b)], ['People who sold', String(o.y.who)], ['Latest sale', o.y.last ? day(o.y.last) : 'none']],
-      note: o.y.s ? Math.round(100 * o.y.plan / o.y.s) + '% of its sales followed a plan set months before.' : 'No sale reported in 12 months.' }));
-    let grown = ctx.still ? 1 : 0, want = 0;
+      rows: [['Sales', String(o.now.s)], ['Purchases', String(o.now.b)], ['Pay, tax, gifts, other', String(o.now.n - o.now.s - o.now.b)], ['People who sold', String(o.now.who)], ['Latest sale', o.now.last ? day(o.now.last) : 'none']],
+      note: o.y.s ? Math.round(100 * o.y.plan / o.y.s) + '% of its sales in 12 months mention a plan set in advance.' : 'No sale reported in 12 months.' }));
+    let grown = ctx.still || rested() ? 1 : 0, want = 0;
     const B = {
       scene, camera, target: V(0, Math.min(14, tall * 0.28), 0), tags, picks,
       onPick(it) { want = it ? 1 : 0; if (it) at.value.set(it.o.x, it.o.z); if (ctx.still) sel.value = want; },
@@ -100,7 +100,7 @@ const hub = {
       },
       dispose() { g.dispose(); },
     };
-    const hw = Math.hypot(HW, HZ) * (wide ? 0.86 : 0.80);
+    const hw = Math.hypot(HW, HZ) * (wide ? 0.86 : 0.82);
     return filmed(B, { hw, hh: wide ? 34 : 46, dist: 250, redraw: ctx.redraw });
   },
 };
@@ -123,13 +123,18 @@ function reading(d) {
     }
     nb.append(ul);
   }
+  const lb = $('skLoud'), up = (d.loud || []).filter((r) => r[1] >= 3 && r[1] > r[2] * 1.25).slice(0, 5);
+  if (lb) {
+    if (!up.length) lb.append(el('p', 'sk-p', 'Nobody: every company is at or below its own usual pace.'));
+    else { const tb = el('table', 'sk-t'), h = el('tr'); h.append(el('th', '', 'Company'), el('th', '', 'Last 30 days'), el('th', '', 'Usual month')); tb.append(h); for (const [c, n, u] of up) { const r = el('tr'); r.append(el('td', '', d.name[c]), el('td', '', String(n)), el('td', '', u.toFixed(1))); tb.append(r); } lb.append(tb); }
+  }
   const bb = $('skBuys'), t = d.total;
   if (bb) {
     const by = {}; for (const [q, c] of d.buys) (by[c] = by[c] || []).push(q); const all = Object.entries(by).sort((a, b) => b[1].length - a[1].length || (a[1][a[1].length - 1] < b[1][b[1].length - 1] ? 1 : -1));
-    bb.append(el('p', 'sk-p', 'Buying on the open market with your own money is rare, so this looks at the whole Nasdaq-100: ' + t.ndx_buys + (t.ndx_buys === 1 ? ' filing' : ' filings') + ' said so in 12 months, at ' + t.ndx_buy_cos + (t.ndx_buy_cos === 1 ? ' company.' : ' companies.')));
+    bb.append(el('p', 'sk-p', 'Buying on the open market with your own money is rare, so this looks at the whole Nasdaq-100: ' + t.ndx_buys + ' ' + (t.ndx_buys === 1 ? 'filing' : 'filings') + ' said so in words in 12 months, at ' + t.ndx_buy_cos + (t.ndx_buy_cos === 1 ? ' company.' : ' companies.')));
     if (all.length) { const tb = el('table', 'sk-t'), h = el('tr'); h.append(el('th', '', 'Company'), el('th', '', 'Purchases reported'), el('th', '', 'Latest')); tb.append(h); for (const [c, q] of all.slice(0, 8)) { const r = el('tr'); r.append(el('td', '', c), el('td', '', String(q.length)), el('td', '', day(q[q.length - 1]).slice(4))); tb.append(r); } bb.append(tb); }
   }
-  follow($('skNext'), d.follow, [['high', 'After heavy selling'], ['low', 'After light selling'], ['all', 'After any day']], [5, 20, 60]);
+  follow($('skNext'), d.follow, [['high', 'Heavy selling'], ['low', 'Light selling'], ['all', 'Any day']], [5, 20, 60]);
   const L = luck(d.follow), nx = $('skNext');
   if (nx && L) nx.append(el('p', 'sk-p sk-note', 'Heavy = the 30-day count of sales is in the top fifth of the year before it, light = the bottom fifth. ' + d.follow.from.slice(0, 4) + ' to ' + d.follow.to.slice(0, 4) + ', NQ futures closes. The days overlap, so the real number of separate cases is far smaller. The best cell is matched by ' + Math.round(100 * L.p) + '% of random shifts of the calendar' + (L.p > 0.05 ? ': luck until proven otherwise.' : ': worth watching, not proven, because six cells were looked at.')));
   const m = $('skMeans'), f = d.follow.spans && d.follow.spans[20], r = d.now30;

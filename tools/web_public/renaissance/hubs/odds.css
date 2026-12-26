@@ -1,0 +1,62 @@
+/* Odds board + Try machine (wave 12-26, d-odds): the words behind More, the machine's controls. Space and hairlines group, no boxes in boxes. */
+body.hub { --od-hi: #FF9A8F; --od-lo: #7CE9FF; --od-eq: #C5D0D8; --od-f: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:where(:root[data-theme="light"]) body.hub { --od-hi: #A8291B; --od-lo: #0B5A8C; --od-eq: #4A5560; }
+.od-box { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--hub-hair); }
+.od-box h2 { margin: 0 0 8px; font: 600 16px/22px var(--od-f); letter-spacing: -.01em; color: var(--hub-ink); }
+.od-p { margin: 0; font: 400 14px/21px var(--od-f); color: var(--hub-ink); max-width: 62ch; text-wrap: pretty; }
+.od-p + .od-p { margin-top: 8px; }
+.od-n { margin: 8px 0 0; font: 400 13px/19px var(--od-f); color: var(--hub-dim); max-width: 64ch; }
+.od-t { width: 100%; border-collapse: collapse; margin-top: 12px; font: 500 13px/18px var(--od-f); font-variant-numeric: tabular-nums; color: var(--hub-ink); }
+.od-t th { font-weight: 500; color: var(--hub-dim); text-align: right; padding: 0 0 6px 8px; vertical-align: bottom; }
+.od-t td { text-align: right; padding: 8px 0 8px 8px; border-top: 1px solid var(--hub-hair); }
+.od-t :is(th, td):first-child { text-align: left; padding-left: 0; }
+.od-t small { display: block; font-size: 13px; font-weight: 400; color: var(--hub-dim); }
+.od-t .hi { color: var(--od-hi); } .od-t .lo { color: var(--od-lo); } .od-t .top { font-weight: 700; }
+/* 3D labels: two short lines, centred on their point */
+.hub-tag:has(.od-tag)::before { display: none; }
+.hub-tag:has(.od-tag) > span { padding: 0; border: 0; background: none; }
+.hub-tag .od-tag { display: block; padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(2, 6, 10, .72); font: 500 13px/16px var(--od-f); letter-spacing: 0; text-transform: none; color: #F4F6F8; font-variant-numeric: tabular-nums; }
+.hub-tag .od-tag b { font: 600 13px/16px var(--od-f); color: #F4F6F8; }
+.hub-tag .od-tag i { font-style: normal; font-weight: 600; letter-spacing: 0; color: var(--tag-c, #fff); }
+.hub-tag .od-tag.is-two { text-align: center; } .hub-tag .od-tag.is-two :is(b, i) { display: block; }
+.hub-tag:has(.is-mid) { width: 0; justify-content: center; } .hub-tag:has(.is-mid) > span { flex: 0 0 auto; }
+body.hub-nogl:not(.has-one) :is(.od-box, .ev-plans, .ev-s, .hub-one) { display: none; }
+@media (max-width: 899px) { body.hub.sheet-open .hub-card { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub.sheet-open .hub-card { background: #FFFFFF; } }
+/* the three colours, said once */
+.od-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 12px; font: 500 13px/18px var(--od-f); color: var(--hub-dim); }
+.od-key span::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; background: var(--c); vertical-align: -1px; }
+/* one question in the sheet: the crowd's bar over the history bar */
+.od-q { display: block; margin-top: 16px; font: 500 14px/20px var(--od-f); color: var(--hub-ink); }
+.od-q small { float: right; font-size: 13px; font-weight: 400; color: var(--hub-dim); }
+.od-bar { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 4px 8px; margin-top: 4px; font: 400 13px/20px var(--od-f); color: var(--hub-dim); }
+.od-bar div { display: flex; gap: 2px; height: 20px; } .od-bar div + span + div { height: 12px; }
+.od-bar i { display: flex; align-items: center; justify-content: center; min-width: 2px; border-radius: 2px; background: var(--c); color: #05080B; font: 600 13px/1 var(--od-f); font-variant-numeric: tabular-nums; }
+.od-bar .is-old i { opacity: .55; }
+.od-bar :is(.l) { --c: #7CE9FF; } .od-bar .e { --c: #C5D0D8; } .od-bar .h { --c: #FF9A8F; }
+/* calibration */
+.od-c { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+.od-c text { font: 500 14.5px/1 var(--od-f); fill: var(--hub-dim); } .od-c .ax { stroke: var(--hub-hair2); stroke-width: 1; } .od-c .dg { stroke: var(--hub-dim); stroke-width: 1; stroke-dasharray: 3 4; }
+.od-c path { fill: none; stroke: var(--hub-acc-ink); stroke-width: 2; } .od-c circle { fill: var(--hub-acc-ink); }
+/* the machine's controls */
+.ev-plans { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 12px; background: var(--hub-hair); }
+.ev-plans button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: var(--hub-dim); font: 500 14px/18px var(--od-f); cursor: pointer; transition: background-color .15s ease-out, color .15s ease-out, transform .12s ease-out; }
+.ev-plans button[aria-pressed="true"] { background: var(--hub-ink); color: #0A0C10; font-weight: 600; }
+:where(:root[data-theme="light"]) body.hub .ev-plans button[aria-pressed="true"] { color: #fff; }
+.ev-plans button:active, .ev-go:active { transform: scale(.97); }
+.ev-s { display: grid; grid-template-columns: 1fr auto; align-items: baseline; margin-top: 8px; font: 500 14px/20px var(--od-f); color: var(--hub-dim); }
+.ev-s output { color: var(--hub-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.ev-s input { grid-column: 1 / -1; -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: -6px 0; background: none; font-size: 16px; cursor: pointer; touch-action: none; }
+.ev-s input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+.ev-s input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+.ev-s input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border-radius: 50%; border: 0; background: var(--hub-ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.ev-s input::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; border: 0; background: var(--hub-ink); }
+:is(.ev-plans button, .ev-s input, .ev-go):focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }
+.ev-go { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 auto 0 4px; padding: 0; border-radius: 50%; border: 1px solid var(--hub-hair2); cursor: pointer; background: none; color: var(--hub-ink); transition: transform .12s ease-out; }
+.ev-go svg { width: 20px; height: 20px; }
+body.hub-evals .hub-row { align-items: center; }
+body.hub-oddsboard .hub-scrub output { min-width: 48px; text-align: right; }
+/* pass rate by win rate and size */
+.ev-g { width: 100%; margin-top: 12px; border-collapse: separate; border-spacing: 2px; table-layout: fixed; font: 500 13px/18px var(--od-f); font-variant-numeric: tabular-nums; }
+.ev-g th { font-weight: 500; color: var(--hub-dim); padding: 4px 0; } .ev-g td { height: 36px; text-align: center; border-radius: 4px; background: rgba(124, 233, 255, var(--a)); color: var(--hub-ink); }
+.ev-g td.is-d { color: #05080B; } .ev-g td.is-me { outline: 2px solid var(--hub-ink); outline-offset: -2px; font-weight: 700; }
+body.hub-oddsboard .hub-detail { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub-oddsboard .hub-detail { background: #FFFFFF; }   /* it lies over the balcony labels */

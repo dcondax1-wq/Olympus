@@ -1,0 +1,54 @@
+/* Wave 12-26, lane d-history: the parts of The canyon and Seasons that no other hub has. The sheet, the type and the light / dark colours come
+   from hubs.css, calm.css and filmkit.css. */
+.hub-canyon, .hub-seasons { --hs-acc: var(--hub-acc); --hs-dn: #FF7E93; --hs-track: rgba(255, 255, 255, .1); --hs-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:where(:root[data-theme="light"]) :is(.hub-canyon, .hub-seasons) { --hs-acc: var(--hub-acc-l); --hs-dn: #B3123A; --hs-track: rgba(16, 19, 24, .1); }
+.hs-sec { margin-top: 24px; font-family: var(--hs-font); }
+.hs-sec h2 { margin: 0 0 4px; font: 600 16px/24px var(--hs-font); letter-spacing: -.01em; color: var(--hub-ink); }
+.hs-sec p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--hub-ink); max-width: 60ch; }
+.hs-sec p.hs-dim { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.hs-chips { display: flex; gap: 8px; margin-top: 8px; font-family: var(--hs-font); }
+.hs-chips button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--hub-hair); background: none; color: var(--hub-dim); font: 500 14px/1 var(--hs-font); cursor: pointer; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hs-chips button[aria-pressed="true"] { color: var(--hub-ink); border-color: var(--hub-acc-ink); background: color-mix(in srgb, var(--hub-acc) 14%, transparent); font-weight: 600; }
+.hs-chips button:active, .hs-list button:active, .hs-fly:active { transform: scale(.97); }
+:is(.hs-chips, .hs-list, .hs-step) button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.hs-calc { display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 4px 0; }
+.hs-calc label { font-size: 14px; line-height: 20px; color: var(--hub-dim); white-space: nowrap; }
+.hs-step { display: inline-flex; align-items: center; flex: 0 0 auto; border: 1px solid var(--hub-hair2); border-radius: 22px; }
+.hs-step button { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hub-ink); font: 500 20px/1 var(--hs-font); cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.hs-step output { min-width: 48px; text-align: center; font: 600 16px/1 var(--hs-font); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.hs-calc p { margin: 0; min-width: 0; }
+.hs-calc p b { display: block; font-size: 16px; line-height: 20px; color: var(--hs-dn); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hs-calc p span { display: block; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.hs-bars { display: grid; gap: 8px; margin: 8px 0; font: 400 13px/18px var(--hs-font); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.hs-bars > div { display: grid; grid-template-columns: 104px minmax(0, 1fr) 80px; align-items: center; gap: 8px; }
+.hs-bars span:last-child { text-align: right; }
+.hs-tr { position: relative; height: 12px; border-radius: 4px; background: var(--hs-track); }
+.hs-tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--hs-acc); }
+.hs-tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
+.hs-list { display: grid; margin: 8px 0; font-family: var(--hs-font); }
+.hs-list button { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 8px; align-items: center; min-height: 48px; padding: 4px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; color: var(--hub-ink); text-align: left; font: 500 14px/20px var(--hs-font); font-variant-numeric: tabular-nums; cursor: pointer; }
+.hs-list button span:last-child { color: var(--hub-dim); font-size: 13px; line-height: 18px; text-align: right; font-weight: 400; }
+.hs-more { min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--hub-hair2); background: none; color: var(--hub-ink); font: 600 14px/1 var(--hs-font); cursor: pointer; }
+.hs-fly { position: absolute; left: 16px; top: -52px; min-height: 44px; padding: 0 20px; border-radius: 22px; pointer-events: auto; cursor: pointer; border: 0; color: #04121B; background: var(--hub-acc); font: 600 14px/1 var(--hs-font); -webkit-tap-highlight-color: transparent; }
+.hs-fly:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.hs-fly[hidden] { display: none; }
+@media (max-width: 899px) { body.sheet-open .hs-fly { display: none; } }
+@media (min-width: 900px) { .hs-fly { position: fixed; top: auto; left: auto; right: 192px; bottom: 24px; } body:is(.hub-canyon, .hub-seasons) .fk-lab { right: 96px; } body.fk:is(.hub-canyon, .hub-seasons) .hub-card .hub-kick { margin: 0 0 4px; } }
+/* inside the canyon: words on solid ground, nothing to turn */
+body.is-flying :is(.hub-where, .hub-hint, .fk-lab) { visibility: hidden; }
+body.fk.is-flying .hub-card, body.fk.is-flying .hub-back { background: var(--fk-solid); }
+/* sayings: the words, the verdict, the two halves */
+.hs-say { display: grid; margin: 8px 0; font-family: var(--hs-font); }
+.hs-say > div { padding: 12px 0; border-top: 1px solid var(--hub-hair); font-size: 13px; line-height: 18px; color: var(--hub-dim); font-variant-numeric: tabular-nums; }
+.hs-say p { display: flex; justify-content: space-between; gap: 16px; margin: 0 0 4px; max-width: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--hub-ink); }
+.hs-say b { flex: 0 0 auto; font-weight: 600; color: var(--hub-dim); }
+.hs-say .is-real b { color: var(--hs-acc); }
+.hs-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.hs-chart text { font: 500 13px var(--hs-font); fill: var(--hub-dim); } .hs-chart .on { fill: var(--hub-ink); font-weight: 600; }
+.hs-chart .lk { fill: var(--hs-track); } .hs-chart .a { fill: var(--hs-acc); } .hs-chart .b { fill: var(--hub-dim); opacity: .55; } .hs-chart .z { stroke: var(--hub-dim); stroke-width: 1; }
+.hs-chart rect.hit { fill: transparent; cursor: pointer; }
+/* no data file yet: the name, the reason and the way back, no dead buttons */
+body.hs-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.hs-nodata .hub-big { display: none !important; }
+body.hub-nogl:is(.hub-canyon, .hub-seasons) .hub-fallback { padding-top: 72px; font: 500 14px/20px var(--hs-font); }
+body.hub-nogl:is(.hub-canyon, .hub-seasons) .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
+body.hs-nodata .hub-still { opacity: .35; }

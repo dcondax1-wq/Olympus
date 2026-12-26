@@ -22,7 +22,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 WEB = os.path.join(ROOT, "tools", "web_public")
 WAIT = {"scout": 15000, "earnings": 6500, "rates": 7500}                    # the scout poster: the crawler mid-table (boxed figures, the green row bar)
 WIDE = {"scout"}                            # Scout 2.0, the Hive: four spiders on four pages at once
-HUBS = ["terrain", "vol", "calendar", "brain", "liquidity", "gamma", "twins", "scout", "earnings", "rates", "heartbeat", "daydna"]
+HUBS = sorted(f[2:-3] for f in os.listdir(os.path.join(WEB, "renaissance", "hubs")) if f.startswith("s_") and os.path.isfile(os.path.join(WEB, "renaissance", "hubs", f[2:-3] + ".html")))
 HIDE = (".hub-top,.hub-sheet,.hub-hint,.hub-fallback,.hub-tags,.hub-scout,.hub-detail,.hub-sel,.cr-hud,.cr-say,.cr-sheet,.cr-fail{display:none!important}"
         ".hub-stage::after{display:none}")
 

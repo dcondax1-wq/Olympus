@@ -4,7 +4,7 @@
  * whole statement's tone, so the outline of the vase IS the Fed's tone through the years. The slider opens the stack at one statement and its
  * own sentences stand round the opening in readable text (a drag turns to the next part): red, blue, and underlined = new since the last one.
  * The small sparks outside are speeches (tap one). Public words and market data only, never an account. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=9';
 import { studio, Grade } from './film.js?v=1';
 
 const DOC = document, STEP = 0.066, BAND = 0.05, GAP = 1.78, R0 = 1.5, RT = 0.78, RD = 2.12, SEG = 300, PANELS = 4, LINES = 7;
@@ -48,15 +48,14 @@ function lines(g, r, w, room) {
 }
 
 const hub = {
-  id: 'fedvoice', still: 6, clear: 0x020306,
+  id: 'fedvoice', still: 6, clear: 0x000001,
   bloom: { strength: 0.32, radius: 0.55, threshold: 0.92 },
   orbit: { yaw: 0, pitch: 0.12, dist: 13, minPitch: 0.03, maxPitch: 1.15, drift: 0.05 },
   oneK: 'Now',
   one({ rows }) {
-    const r = rows[rows.length - 1], lower = rows.filter((x) => x !== r && x.tone < r.tone).length;
-    return 'The last statement reads ' + word(r.tone).toLowerCase() + ': ' + r.hot + ' words ask for higher rates, ' + r.cool + ' for lower. Hotter than ' + lower + ' of the ' + (rows.length - 1) + ' before it.';
+    return line(rows, rows.length - 1);
   },
-  async data() { const j = await json('../../nq/hubs/fedvoice.json'); return { j, rows: unpack(j.st) }; },
+  async data() { const j = await json('../../nq/hubs/fedvoice.json').catch(() => { DOC.body.classList.add('nv-nodata'); throw new Error('no signal. Open this page again when you are online.'); }); return { j, rows: unpack(j.st) }; },
   text({ j, rows }) {
     const last = rows[rows.length - 1];
     show(rows, rows.length - 1);
@@ -66,7 +65,7 @@ const hub = {
     const box = DOC.getElementById('fvWho');
     for (const m of j.members) {
       const li = el('li'), b = el('i'); b.style.setProperty('--x', String(m.tone)); b.className = m.tone >= 0 ? 'is-hot' : 'is-cool';
-      li.append(el('span', '', m.who), b, el('b', '', sgn(m.tone)), el('em', '', m.n + (m.n === 1 ? ' speech' : ' speeches'))); box.append(li);
+      li.append(el('span', '', m.who), b, el('b', '', sgn(m.tone)), el('em', '', m.n + (m.n === 1 ? ' speech' : ' speeches') + (m.n < 3 ? ', too few to rank' : ''))); box.append(li);
     }
     /* what NQ did */
     const t = j.tests, a = t.nq30, n4 = t.next4;
@@ -76,14 +75,14 @@ const hub = {
   },
   build(ctx, { j, rows }) {
     const { renderer, lite, still, tag, scrub } = ctx, n = rows.length, seg = lite ? 180 : SEG;
-    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020306);
+    const scene = new THREE.Scene(); scene.background = new THREE.Color(0x000102);
     scene.environment = studio(renderer, { keyK: 7, rimK: 6, fill: 0x7f9ec4, fillK: 1.2 });
     const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 80), target = new THREE.Vector3(0, 0, 0), total = n * STEP + GAP, y0 = -total / 2;
     const U = { uSel: { value: n - 1 }, uGap: { value: GAP }, uIn: { value: still || (window.OlyOnce && !window.OlyOnce.first('fedvoice.rise')) ? 1 : 0 } };
     const yOf = (i) => y0 + i * STEP;
     /* ---- the stack: every ring a thin plate, its rim pushed by its own words */
     const V = n * (seg + 1) * 6, pos = new Float32Array(V * 3), nor = new Float32Array(V * 3), col = new Float32Array(V * 3), aux = new Float32Array(V * 4), ix = [];
-    const hot = new THREE.Color(0xff2a3f), cool = new THREE.Color(0x2f9cff), c = new THREE.Color(), base = new THREE.Color(), prof = new Float32Array(seg + 1), heat = new Float32Array(seg + 1), fresh = new Float32Array(seg + 1);
+    const hot = new THREE.Color(0xf5201f), cool = new THREE.Color(0x1f8dff), c = new THREE.Color(), base = new THREE.Color(), prof = new Float32Array(seg + 1), heat = new Float32Array(seg + 1), fresh = new Float32Array(seg + 1);
     let v = 0;
     rows.forEach((r, i) => {
       r.i = i; prof.fill(0); heat.fill(0); fresh.fill(0); const nw = r.words.length, rad = radius(r.tone);
@@ -110,7 +109,7 @@ const hub = {
     });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.setAttribute('aux', new THREE.BufferAttribute(aux, 4)); geo.setIndex(ix);
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.25, envMapIntensity: 0.9 });
+    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.12, envMapIntensity: 0.72 });
     const LIFT = 'float lift(float i){ return uGap * smoothstep(0.0, 1.0, clamp(i - uSel, 0.0, 1.0)); }';
     mat.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, U);
@@ -143,7 +142,7 @@ const hub = {
     /* ---- speeches as sparks, at the height of their day */
     const day = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5, sd = rows.map((r) => day(r.d));
     const idx = (d) => { const t = day(d); let k = 0; while (k < n - 1 && sd[k + 1] <= t) k++; return k < n - 1 ? k + Math.max(0, (t - sd[k]) / (sd[k + 1] - sd[k])) : n - 1 + Math.min(1, Math.max(0, (t - sd[k]) / 45)); };
-    const who = [...new Set(j.speeches.map((s) => s.who))], sp = j.speeches.map((s, k) => ({ s, i: idx(s.d), th: who.indexOf(s.who) / who.length * Math.PI * 2 + 0.3 + (k % 5) * 0.05, r: 2.42 + (k % 3) * 0.09 }));
+    const who = [...new Set(j.speeches.map((s) => s.who))], sp = j.speeches.map((s, k) => ({ s, i: idx(s.d), th: 1.05 + who.indexOf(s.who) / who.length * 4.0 + (k % 5) * 0.05, r: 2.42 + (k % 3) * 0.09 }));
     const pg = new THREE.BufferGeometry(), pp = new Float32Array(sp.length * 3), pc = new Float32Array(sp.length * 3), pi = new Float32Array(sp.length);
     sp.forEach((q, k) => { pp.set([q.r * Math.sin(q.th), y0 + q.i * STEP + 0.03, q.r * Math.cos(q.th)], k * 3); c.copy(q.s.tone >= 0 ? hot : cool).lerp(base.set(0xc8d2de), 1 - Math.min(1, Math.abs(q.s.tone) / 60)); pc.set([c.r, c.g, c.b], k * 3); pi[k] = q.i; });
     pg.setAttribute('position', new THREE.BufferAttribute(pp, 3)); pg.setAttribute('color', new THREE.BufferAttribute(pc, 3)); pg.setAttribute('aI', new THREE.BufferAttribute(pi, 1));
@@ -159,13 +158,13 @@ const hub = {
     const place = () => {
       const lift = (i) => GAP * H.smooth(0, 1, H.clamp(i - U.uSel.value, 0, 1));
       for (const t of tags) if (t.i != null) t.p.y = yOf(t.i) + lift(t.i) + 0.03;
-      const top = yOf(U.uSel.value) + STEP; drum.position.y = top + GAP / 2 + 0.02; me.p.set(radius(rows[want].tone) * 0.7, top - 0.02, radius(rows[want].tone) * 0.7);
+      const top = yOf(U.uSel.value) + STEP; drum.position.y = top + GAP / 2 + 0.1; me.p.set(radius(rows[want].tone) * 0.7, top - 0.02, radius(rows[want].tone) * 0.7);
     };
     const open = (i, moving) => {
       want = i; me.el.querySelector('b').textContent = H.md(rows[i].d) + ' · ' + word(rows[i].tone); me.w = null; show(rows, i, moving);
       if (still) { U.uSel.value = i; paint(i); place(); ctx.redraw(); }
     };
-    scrub({ label: 'Statement', n, walk: true, fmt: (i) => H.md(rows[i].d) + ' ' + rows[i].d.slice(0, 4), on: open });
+    scrub({ label: 'Statement', n, walk: true, fmt: (i) => yr(rows[i].d), on: open });
     paint(sel); open(sel); place();
     if (DOC.fonts && DOC.fonts.ready) DOC.fonts.ready.then(() => { shown = -1; paint(want); if (still) ctx.redraw(); });
     const picks = () => sp.map((q) => ({ p: new THREE.Vector3(pp[0], 0, 0).set(q.r * Math.sin(q.th), y0 + q.i * STEP + 0.03 + GAP * H.smooth(0, 1, H.clamp(q.i - U.uSel.value, 0, 1)), q.r * Math.cos(q.th)),
@@ -183,7 +182,12 @@ const hub = {
 
 /* the sheet follows the slider: number, facts, the whole statement with every counted, new and removed word */
 let busy = 0;
+function line(rows, i) {
+  const r = rows[i], n = rows.length - 1, lower = rows.filter((x) => x.tone < r.tone).length, w = (k) => k + (k === 1 ? ' word' : ' words');
+  return (i === n ? 'The last statement reads ' : 'This one reads ') + word(r.tone).toLowerCase() + ': ' + w(r.hot) + ' for higher rates, ' + r.cool + ' for lower. Hotter than ' + lower + ' of the other ' + n + ' since 2019.';
+}
 function show(rows, i, moving) {
+  const one = DOC.querySelector('.hub-one'); if (one && one.lastChild) one.lastChild.textContent = line(rows, i);
   const r = rows[i], p = rows[i - 1];
   put('big', word(r.tone) + ' ' + sgn(r.tone)); put('bigK', 'tone, ' + yr(r.d));
   put('did', 'The Fed ' + act(r.act)); put('rate', r.rate ? r.rate[0] + ' to ' + r.rate[1] + '%' : 'not given'); put('vote', r.vote ? r.vote[0] + ' to ' + r.vote[1] : 'not given');

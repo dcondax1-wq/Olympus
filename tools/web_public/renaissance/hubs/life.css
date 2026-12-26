@@ -1,0 +1,70 @@
+/* Life map + Streaks (wave 12-26, d-life): only what these two private hubs add to hubs.css / filmkit.css. 13 px or more, taps 44 px or more. */
+body.hub :is(.lf-tabs, .lf-ticks, .lf-act, .lf-panel, .lf-form) { font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+body.fk .hub-one { min-height: 48px; }
+body.hub-lifemap .hub-row, body.hub-streaks .hub-row { align-items: baseline; }
+#lfBig:empty + small:empty { display: none; }
+.lf-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.lf-tabs button, .lf-chip, .lf-btn, .lf-form :is(input, select) { box-sizing: border-box; min-height: 44px; border-radius: 12px; border: 1px solid var(--hub-hair); background: transparent; color: var(--hub-dim); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.lf-tabs button { padding: 0 2px; display: grid; place-items: center; align-content: center; gap: 4px; cursor: pointer; transition: border-color .16s ease, color .16s ease, background-color .16s ease; }
+.lf-tabs button i { width: 16px; height: 3px; border-radius: 2px; background: var(--c); opacity: .45; transition: opacity .16s ease; }
+.lf-tabs button[aria-pressed="true"] { color: var(--hub-ink); border-color: var(--hub-hair2); background: color-mix(in srgb, var(--hub-ink) 8%, transparent); }
+.lf-tabs button[aria-pressed="true"] i { opacity: 1; }
+body.hub :is(.lf-tabs button, .lf-chip, .lf-btn, .lf-row, .lf-link, .lf-form input, .lf-form select):focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }
+.lf-tabs button:active, .lf-chip:active, .lf-btn:active { transform: scale(.98); }
+
+.lf-act:empty, .lf-panel:empty, .lf-ticks:empty { display: none; }
+.lf-act { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px; text-decoration: none; cursor: pointer; color: var(--hub-ink); border-color: var(--hub-hair2); }
+.lf-btn.is-main { flex: 1 1 auto; background: var(--hub-acc-ink); border-color: transparent; color: #04100F; font-weight: 600; }
+:where(:root[data-theme="light"]) .lf-btn.is-main { color: #FFFFFF; }
+.lf-ex { flex: 1 1 0; min-width: 0; margin: 0; align-self: center; color: var(--hub-dim); }
+.lf-ex b { color: var(--hub-ink); font-weight: 600; }
+
+.lf-panel { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--hub-hair); }
+.lf-panel h2 { margin: 24px 0 8px; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; color: var(--hub-ink); }
+.lf-panel h2:first-child { margin-top: 0; }
+.lf-panel p { margin: 0 0 8px; color: var(--hub-dim); text-wrap: pretty; }
+.lf-panel ul { list-style: none; margin: 0; padding: 0; }
+.lf-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; width: 100%; box-sizing: border-box; min-height: 48px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--hub-hair); background: none; text-align: left; color: var(--hub-ink); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-decoration: none; }
+button.lf-row, a.lf-row { cursor: pointer; }
+.lf-panel li:last-child > .lf-row { border-bottom: 0; }
+.lf-row > span:first-child { overflow-wrap: anywhere; }
+.lf-row b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.lf-row small { grid-column: 1 / -1; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); overflow-wrap: anywhere; }
+.lf-row.is-on > span:first-child { color: var(--c, var(--hub-acc-ink)); }
+.lf-bar { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: var(--hub-hair); overflow: hidden; }
+.lf-bar i { display: block; height: 100%; border-radius: 2px; background: var(--c); transform-origin: 0 50%; }
+.lf-dots { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(var(--n, 28), minmax(0, 1fr)); gap: 2px; }
+.lf-dots i { aspect-ratio: 1; max-height: 12px; border-radius: 3px; background: var(--hub-hair); }
+.lf-dots i.on { background: var(--c); }
+.lf-dots i.no { background: transparent; }
+.lf-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--hub-acc-ink); text-decoration: none; font-weight: 500; }
+
+body.sheet-open .hub-hint { opacity: 0; }
+body.hub .lf-scrub.hub-scrub { margin-top: 8px; }
+body.hub .lf-scrub[hidden] { display: none; }
+
+/* no 3D here: the wall's picture shows an example, so it never stands in for his own numbers */
+body:is(.hub-lifemap, .hub-streaks) .hub-still { display: none; }
+
+/* Streaks: today's ticks */
+.lf-ticks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-height: 126px; overflow-y: auto; scrollbar-width: none; }
+.lf-ticks::-webkit-scrollbar { display: none; }
+.lf-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 0 12px 0 10px; cursor: pointer; color: var(--hub-ink); border-color: var(--hub-hair2); transition: background-color .16s ease, border-color .16s ease; }
+.lf-chip span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.lf-chip svg { flex: none; width: 20px; height: 20px; }
+.lf-chip svg path { opacity: 0; }
+.lf-chip[aria-pressed="true"] { background: color-mix(in srgb, var(--hub-acc) 16%, transparent); border-color: color-mix(in srgb, var(--hub-acc-ink) 60%, transparent); }
+.lf-chip[aria-pressed="true"] svg { color: var(--hub-acc-ink); }
+.lf-chip[aria-pressed="true"] svg path { opacity: 1; }
+.lf-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; width: 100%; }
+.lf-form label { grid-column: 1 / -1; color: var(--hub-dim); }
+.lf-form input { width: 100%; padding: 0 12px; font-size: 16px; color: var(--hub-ink); border-color: var(--hub-hair2); }
+.lf-form input::placeholder { color: var(--hub-dim); opacity: 1; }
+.lf-form .lf-sug { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-form .lf-per { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lf-form .lf-per button[aria-pressed="true"] { border-color: var(--hub-acc-ink); color: var(--hub-ink); background: color-mix(in srgb, var(--hub-acc) 12%, transparent); }
+.lf-form .lf-err { grid-column: 1 / -1; margin: 0; color: var(--hub-ink); }
+.lf-form .lf-err:empty { display: none; }
+@media (min-width: 900px) { .lf-panel { display: block; } }
+@media (prefers-reduced-motion: reduce) { body.hub :is(.lf-tabs button, .lf-chip, .lf-btn) { transition: none; } }

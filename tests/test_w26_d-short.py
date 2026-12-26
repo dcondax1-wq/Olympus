@@ -96,7 +96,7 @@ def files():
         check(i + ".html: source, cannot tell, theme switch", "skSrc" in html and "cannot tell" in html and "theme.js" in html)
     j = json.load(open(os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "shortside.json"), encoding="utf-8"))
     big = [round(sum(j["r"][t][-1] for t in S.BIG) / len(S.BIG))]
-    check("the big iceberg is the plain average of the 15 names", big[0] == j["big"][-1], (big, j["big"][-1]))
+    check("the big gauge is the plain average of the 15 names", big[0] == j["big"][-1], (big, j["big"][-1]))
 
 
 short()

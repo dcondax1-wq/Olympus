@@ -1,0 +1,80 @@
+{
+ "lane": "d-odds",
+ "done": true,
+ "summary": "Two new data hubs: a glass machine that rains 10,000 made-up eval tries by MFFU's real rules, and a concert hall whose lit cards show what the Kalshi crowd says next to history. Main lesson: with no edge at all 23 of 100 evals still pass, but only 6 reach a first payout, so luck costs about $1,500 in fees for each $400 payout.",
+ "items": [
+  {
+   "t": "New hub Try machine: 10,000 steel balls, one per made-up try at an MFFU eval, rain between the loss limit and the goal and fill two columns, failed and passed; sliders for win rate, size, winner size, trades a day; Builder 50K, Builder 25K, Rapid EOD 25K",
+   "k": "new",
+   "p": "renaissance/hubs/evals.html"
+  },
+  {
+   "t": "Simulated: a trader with no edge (40% won, winners 1.5 to 1, $300 a loss, 2 trades a day, costs in) passes the Builder 50K 2,284 of 10,000 times. One pass proves nothing",
+   "k": "result",
+   "p": "renaissance/hubs/evals.html"
+  },
+  {
+   "t": "Simulated: of 1,000 such no-edge tries 228 pass and 61 reach a first payout: $91,800 in fees against $24,400 of first payouts, about $1,505 in fees for each $400",
+   "k": "result",
+   "p": "renaissance/hubs/evals.html"
+  },
+  {
+   "t": "Simulated: with a real edge a moderate size passes most (50% won: 81% at $200, 56% at $800); with no edge a big size passes more (16% at $200, 31% at $800). A quick pass at big size is mostly luck",
+   "k": "result",
+   "p": "renaissance/hubs/evals.html"
+  },
+  {
+   "t": "The page draws a 25-box table of win rate against size for the chosen plan, 50,000 more tries, with the wobble and the number of looks written under it",
+   "k": "new",
+   "p": "renaissance/hubs/evals.html"
+  },
+  {
+   "t": "New hub Odds board: six balconies of 100 lit cards show the Kalshi crowd on the next two Fed meetings, inflation, unemployment, jobs and the Nasdaq-100 at year end; a strip of light under each shows how often it really happened; a slider turns the cards back through 90 days",
+   "k": "new",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "Crowd on Dec 26: 89 in 100 say the Fed raises rates on Jan 27 (it did at 4 of the last 30 meetings); it was 57 in 100 thirty days ago",
+   "k": "result",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "How good the crowd is, 773 prices the night before 182 releases since 2021: priced 80 to 95 in 100 came true 87%, priced 20 to 40 came true 29%. Top answer right: Fed 30 of 30, inflation 25 of 36, unemployment 18 of 42, jobs 14 of 39",
+   "k": "result",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "NQ in the 5 minutes after inflation: up 6 of 6 times when it came in under the crowd's top answer, 2 of 5 when over (other mornings 46%). About 1 in 100 by luck, but only 11 releases, and over in minutes; recounted with separate code",
+   "k": "result",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "For jobs the same test shows nothing dependable (25 surprises, 9 in 100 by luck)",
+   "k": "result",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "Crowd's 8-in-10 range for the Nasdaq-100 on Dec 31 next to the range NQ's own 4-day moves since 2021 give: about the same",
+   "k": "new",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "Fast test: the simulation matches three closed-form answers (fixed floor 40%, a 52% coin, the following floor 24.8%) and hand-worked days for the daily stop, best-day and costs rules; price reading and history checked too",
+   "k": "test",
+   "p": "tests/test_w26_d-odds.py"
+  }
+ ],
+ "wire": [
+  "hub list (data.js / intel/registry.json, d-wall): id evals, title 'Try machine', line '10,000 made-up eval tries: how much of a pass is luck', page renaissance/hubs/evals.html, poster renaissance/hubs/poster-evals.jpg",
+  "hub list (data.js / intel/registry.json, d-wall): id oddsboard, title 'Odds board', line 'What the Kalshi crowd says about the Fed, inflation, jobs and the Nasdaq, next to history', page renaissance/hubs/oddsboard.html, poster renaissance/hubs/poster-oddsboard.jpg",
+  "tools/hubs/nightly.py: python -X utf8 tools/hubs/oddsboard_build.py   (about 25 public GETs, 40 seconds)",
+  "tools/hubs/nightly.py: python -X utf8 tools/hubs/evals_build.py   (no network; copies the rules from research/lit/mffu_rules.json)",
+  "renaissance/hubs/strip.js STRIP_HUBS: oddsboard: { files: ['nq/hubs/oddsboard.json'] }"
+ ],
+ "left": [
+  "Speed was not measured on a real iPhone (only a software renderer here)",
+  "The machine treats trades as independent and does not see a trade's dip before its goal, so real evals pass less often; the page says so",
+  "Kalshi's daily Nasdaq ranges had no trades over the weekend, so only the year-end range is shown",
+  "The older Kalshi questions were read only near the previous print to keep requests low"
+ ]
+}

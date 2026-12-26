@@ -1,15 +1,64 @@
-{"lane":"d-short","done":false,"summary":"Two new data hubs: Short side (how much of each day in big tech was sold short) and Insiders (every sale and purchase report by the bosses of the 15 biggest names). Both say plainly that they give no trading edge on their own.",
-"items":[
-{"t":"New hub Short side: 17 icebergs, the ice under the water is the share of the day sold short, a slider walks 1,500 trading days","k":"new","p":"renaissance/hubs/shortside.html"},
-{"t":"New hub Insiders: 15 stacks of glass sheets on a black table, every sheet is one real SEC filing, red is a sale, green a purchase","k":"new","p":"renaissance/hubs/insiders.html"},
-{"t":"Tested: after heavy short days (top fifth of the year before) NQ was higher 5 days later 57% of 277 times, after any day 55% of 1,296. Luck","k":"result","p":"nq/hubs/shortside.json"},
-{"t":"Tested: after heavy insider selling NQ was higher 20 days later 71% of 209 days, after any day 62% of 1,194, but 75% of random calendar shifts look as good. Luck","k":"result","p":"nq/hubs/insiders.json"},
-{"t":"Found: Meta traded as FB until June 2022 and the ticker META belonged to another fund before that; both files now join the right one","k":"found","p":"tools/hubs/shortside_build.py"},
-{"t":"Six years of open short positions joined across 7 stock splits, so Nvidia's line is one line","k":"new","p":"tools/hubs/shortside_build.py"}
-],
-"wire":[
-"nightly: tools/hubs/nightly.py DATA_HUBS: (\"shortside\", \"shortside_build.py\"), (\"insiders\", \"insiders_build.py\"),",
-"registry: id shortside, title 'Short side', line 'How much of the day in big tech was sold short', page renaissance/hubs/shortside.html, poster poster-shortside.jpg, data nq/hubs/shortside.json, command python -X utf8 tools/hubs/shortside_build.py",
-"registry: id insiders, title 'Insiders', line 'When the bosses of the 15 biggest names sell or buy their own stock', page renaissance/hubs/insiders.html, poster poster-insiders.jpg, data nq/hubs/insiders.json, command python -X utf8 tools/hubs/insiders_build.py"
-],
-"left":["No dollar size of insider sales: www.sec.gov answers automated readers with 403, so the page counts filings and says so"]}
+{
+ "lane": "d-short",
+ "done": true,
+ "summary": "Two new data hubs: Short side (a wall of gauges: how much of each day's off-exchange trading in big tech was sold short, against its usual) and Insiders (every sale and purchase report by the bosses of the 15 biggest names). Neither is a trading signal, and both say so.",
+ "items": [
+  {
+   "t": "New hub Short side: 17 analog gauges, the needle is the share of the day sold short, the notch is what is usual, a slider walks 1,500 trading days since 2021",
+   "k": "new",
+   "p": "renaissance/hubs/shortside.html"
+  },
+  {
+   "t": "New hub Insiders: 15 stacks of glass sheets on a black table, each sheet is one real SEC filing of the last year (1,337 of them), red is a sale, green a purchase",
+   "k": "new",
+   "p": "renaissance/hubs/insiders.html"
+  },
+  {
+   "t": "Open short positions of 16 names twice a month since 2021, days to close, change on the year, joined across 7 stock splits",
+   "k": "new",
+   "p": "nq/hubs/shortside.json"
+  },
+  {
+   "t": "Louder than usual now: companies whose bosses reported more sales in 30 days than in their own average month (Costco 5 against 1.1, Broadcom 6 against 2.3)",
+   "k": "new",
+   "p": "renaissance/hubs/insiders.html"
+  },
+  {
+   "t": "Heavy short days in big tech tell nothing: NQ higher 5 days later 57% of 277 times, after any day 55% of 1,296",
+   "k": "result",
+   "p": "nq/hubs/shortside.json"
+  },
+  {
+   "t": "Closest thing to a pattern, not proven: after a light short day in QQQ, NQ was higher 5 days later 46% of 276 times against 55%, weaker than its own average in 5 of 5 years. The best of 12 cells looked at, 2.8% luck on its own",
+   "k": "test",
+   "p": "nq/hubs/shortside.json"
+  },
+  {
+   "t": "Heavy insider selling tells nothing: NQ higher 20 days later 71% of 208 overlapping days against 62% of 1,194, and 77% of random calendar shifts move it as much",
+   "k": "result",
+   "p": "nq/hubs/insiders.json"
+  },
+  {
+   "t": "Meta traded as FB until June 2022 and META was another fund's ticker before: a plain read mixes the two; fixed in the builder",
+   "k": "found",
+   "p": "tools/hubs/shortside_build.py"
+  },
+  {
+   "t": "The Scout's insider-buy search misses purchases worded 'purchased in multiple transactions' (Tesla, Sep 2025; Micron, Jan 2026): the new search finds 21 filings in 12 months at Nasdaq-100 companies where the old words find 2",
+   "k": "found",
+   "p": "tools/hubs/spiders_more.py BUY_PHRASES"
+  }
+ ],
+ "wire": [
+  "nightly: tools/hubs/nightly.py DATA_HUBS: (\"shortside\", \"shortside_build.py\"), (\"insiders\", \"insiders_build.py\"),",
+  "registry: id shortside, title 'Short side', line 'How much of the day in big tech was sold short', page renaissance/hubs/shortside.html, poster poster-shortside.jpg, data nq/hubs/shortside.json, command python -X utf8 tools/hubs/shortside_build.py",
+  "registry: id insiders, title 'Insiders', line 'When the bosses of the 15 biggest names sell or buy their own stock', page renaissance/hubs/insiders.html, poster poster-insiders.jpg, data nq/hubs/insiders.json, command python -X utf8 tools/hubs/insiders_build.py",
+  "tools/hubs/spiders_more.py BUY_PHRASES: add '\"purchased in multiple transactions\"', '\"were purchased\"' (then re-grade the insider-cluster calls)"
+ ],
+ "left": [
+  "No dollar size of insider trades: www.sec.gov answers automated readers with 403, so the page counts filings and says so",
+  "Sales are read from the filing's words: 433 of 516 also have the seller's own sale notice (Form 144); the rest rest on the words alone",
+  "FINRA's file covers off-exchange trades only",
+  "Frame rate on a real iPhone not measured, only in a software browser"
+ ]
+}

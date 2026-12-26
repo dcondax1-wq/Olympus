@@ -5,7 +5,7 @@
 Two free official FINRA files, no key:
   daily     cdn.finra.org/equity/regsho/daily/CNMSshvolYYYYMMDD.txt     shares sold short / all shares, trades reported to FINRA
   twice a month  cdn.finra.org/equity/otcmarket/biweekly/shrtYYYYMMDD.csv    short positions still open (settlement dates)
-The JSON is its own memory: a nightly run reads the last file and fetches only the days it does not have (at most 15 daily files and 4 position files);
+The JSON is its own memory: a nightly run reads the last file and fetches only the days it does not have (about 3 weeks back from the newest one it holds);
 --backfill goes back to 2021-01-04. --offline or no answer: the last good file stays, exit 0.
 "What NQ did next" uses data/NQ_1d.csv only (NQ futures); every bucket has its count and the plain base rate beside it.
 """
@@ -175,6 +175,21 @@ def follow(days: list, rank: list, closes: dict, spans=(1, 5, 20)) -> dict:
     return out
 
 
+def by_year(days: list, rank: list, closes: dict, n: int = 5) -> list:
+    """[year, light days, their average NQ move after n days, every day's average move]: does the lean show in each year or in one?"""
+    ds = sorted(closes)
+    pos = {d: i for i, d in enumerate(ds)}
+    a, b = {}, {}
+    for d, r in zip(days, rank):
+        if r is None or d not in pos or pos[d] + n >= len(ds):
+            continue
+        m = 100 * (closes[ds[pos[d] + n]] / closes[d] - 1)
+        a.setdefault(d[:4], []).append(m)
+        if r <= 20:
+            b.setdefault(d[:4], []).append(m)
+    return [[int(y), len(b[y]), round(mean(b[y]), 2), round(mean(a[y]), 2)] for y in sorted(b) if len(b[y]) >= 20]
+
+
 def build(store: dict, closes: dict, now: str) -> dict:
     """store = {"d": {iso: {tick: tenths}}, "v": {iso: {tick: shares}}, "o": {iso: {tick: [open, split, adv]}}} -> the hub's file"""
     days = sorted(store["d"])[-1500:]        # six years: keeps the file under 200 KB
@@ -207,10 +222,14 @@ def build(store: dict, closes: dict, now: str) -> dict:
         c, _, adv = rows[-1][1]
         yr = line[-25] if len(line) > 24 else line[0]
         op[t] = {"m": [round(x / 1e6, 1) for x in line], "d2c": round(c / adv, 1) if adv else None, "yr": round(100 * (c / yr - 1)) if yr else None}
+    last = store["v"].get(days[-1], {})                 # all their shares in one pot, beside the plain average
+    pot = [(store["d"][days[-1]][t], last[t]) for t in BIG if t in store["d"][days[-1]] and t in last]
+    together = round(sum(x * v for x, v in pot) / sum(v for _, v in pot)) if len(pot) == len(BIG) else None
     fol = follow(days, rank, closes)
+    folq = follow(days, ranks(r["QQQ"]), closes)        # the same question asked of the Nasdaq-100 fund alone
     return {"id": "shortside", "built": now, "asof": days[-1], "source": "FINRA daily short sale volume and FINRA short interest (cdn.finra.org)",
-            "names": dict(NAMES), "order": TICKS, "days": [int(d.replace("-", "")) for d in days], "r": r, "big": big, "rank": rank,
-            "usual": usual, "rk": rk, "vol": vol, "open": {"days": [int(d.replace("-", "")) for d in od], "t": op}, "follow": fol,
+            "names": dict(NAMES), "order": TICKS, "days": [int(d.replace("-", "")) for d in days], "r": r, "big": big, "together": together, "rank": rank,
+            "usual": usual, "rk": rk, "vol": vol, "open": {"days": [int(d.replace("-", "")) for d in od], "t": op}, "follow": fol, "followQ": folq, "lightQ": by_year(days, ranks(r["QQQ"]), closes),
             "mem": {"v": {d: [store["v"][d].get(t) for t in TICKS] for d in sorted(store["v"])[-22:]},
                     "o": {d: [store["o"][d].get(t) for t in TICKS] for d in od}}}
 
@@ -231,7 +250,9 @@ def load(path: str) -> dict:
 
 
 def refresh(store: dict, today: dt.date, backfill: bool, fetch=get) -> int:
-    want = [d for d in weekdays(START if backfill else today - dt.timedelta(days=21), today) if d.isoformat() not in store["d"]]
+    last = dt.date.fromisoformat(max(store["d"])) if store["d"] else today       # a machine that was off for a month catches up
+    since = START if backfill else min(today, last) - dt.timedelta(days=21)
+    want = [d for d in weekdays(since, today) if d.isoformat() not in store["d"]]
     got = 0
 
     def day(d):
@@ -250,7 +271,7 @@ def refresh(store: dict, today: dt.date, backfill: bool, fetch=get) -> int:
                 store["d"][d.isoformat()] = {t: x[0] for t, x in p.items()}
                 store["v"][d.isoformat()] = {t: round(x[1]) for t, x in p.items()}
                 got += 1
-        todo = [c for c in settle_dates(START if backfill else today - dt.timedelta(days=62), today) if not any(x.isoformat() in store["o"] for x in c)]
+        todo = [c for c in settle_dates(START if backfill else since - dt.timedelta(days=41), today) if not any(x.isoformat() in store["o"] for x in c)]
         for d, p in ex.map(pos, todo):
             if len(p) >= 10:
                 store["o"][d.isoformat()] = {t: list(x) for t, x in p.items()}

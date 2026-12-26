@@ -1,0 +1,25 @@
+/* Wave 12-26, lane d-leverage: the sheet parts of Margin and The flood. Type, colours and the folding sheet come from hubs.css, calm.css, filmkit.css. */
+:is(.hub-margin, .hub-flood) { --lv-acc: var(--hub-acc); --lv-dn: #FF8A8A; --lv-track: rgba(255, 255, 255, .1); --lv-font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+:where(:root[data-theme="light"]) :is(.hub-margin, .hub-flood) { --lv-acc: var(--hub-acc-l); --lv-dn: #B3202E; --lv-track: rgba(16, 19, 24, .1); }
+.lv-sec { margin-top: 24px; font-family: var(--lv-font); }
+.lv-sec h2 { margin: 0 0 4px; font: 600 16px/24px var(--lv-font); letter-spacing: -.01em; color: var(--hub-ink); }
+.lv-sec p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--hub-ink); max-width: 60ch; }
+.lv-sec p.lv-dim { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.lv-bars { display: grid; gap: 12px; margin: 12px 0; font: 400 13px/18px var(--lv-font); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.lv-bars > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; }
+.lv-bars em { font-style: normal; color: var(--hub-dim); }
+.lv-bars .is-now em { color: var(--lv-acc); font-weight: 600; }
+.lv-bars b { font-weight: 600; text-align: right; }
+.lv-tr { grid-column: 1 / -1; position: relative; height: 8px; border-radius: 4px; background: var(--lv-track); }
+.lv-tr i { position: absolute; top: 0; bottom: 0; border-radius: 4px; background: var(--lv-acc); }
+.lv-tr i.dn { background: var(--lv-dn); }
+.lv-tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
+.lv-list { display: grid; margin: 8px 0; }
+.lv-list button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; align-items: center; min-height: 56px; padding: 8px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; color: var(--hub-ink); text-align: left; font: 500 14px/20px var(--lv-font); font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.lv-list button span { grid-column: 1 / -1; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--hub-dim); }
+.lv-list button b { font-weight: 600; color: var(--lv-dn); }
+.lv-list button:active { opacity: .7; }
+.lv-list button:focus-visible { outline: 2px solid var(--lv-acc); outline-offset: 2px; }
+/* no data file yet: the name, the reason, the way back */
+body.lv-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.lv-nodata .hub-big { display: none !important; }
+body.hub-nogl:is(.hub-margin, .hub-flood) .hub-fallback { padding-top: 72px; font: 500 14px/20px var(--lv-font); }

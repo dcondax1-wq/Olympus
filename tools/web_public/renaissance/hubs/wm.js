@@ -16,10 +16,16 @@ export function list(rows, onTap) {
 /** open the 3D card of a market from the list: close the sheet on a phone, then tap its point */
 export function reach(find) {
   const more = document.querySelector('.hub-more[aria-expanded="true"]'); if (more) more.click();
-  setTimeout(() => { const p = find(); if (p && window.HUB && window.HUB.tapAt) window.HUB.tapAt(p[0], p[1]); }, more ? 650 : 0);
+  setTimeout(() => { const wait = find(true) ? 1000 : 0; setTimeout(() => { const p = find(); if (p && window.HUB && window.HUB.tapAt) window.HUB.tapAt(p[0], p[1]); }, wait); }, more ? 650 : 0);
 }
 /** buttons that move the slider to a week or an evening worth seeing */
 export function jumps(rows) {
   const box = document.querySelector('[data-jump]'), inp = document.querySelector('.hub-scrub input'); if (!box || !inp) return;
   box.replaceChildren(...rows.map(([t, i]) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.addEventListener('click', () => { inp.value = String(i); inp.dispatchEvent(new Event('input')); }); return b; }));
+}
+/** an on / off button behind the jump buttons */
+export function toggle(text, on) {
+  const box = document.querySelector('[data-jump]'); if (!box) return;
+  const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.setAttribute('aria-pressed', 'false');
+  b.addEventListener('click', () => { const v = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(v)); on(v); }); box.append(b);
 }

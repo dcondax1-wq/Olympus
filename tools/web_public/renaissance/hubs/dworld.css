@@ -1,0 +1,46 @@
+/* Wave 12-26, lane d-world: the parts of World clock and Overnight that no other hub has. The sheet, the type and the light / dark colours
+   come from hubs.css, calm.css and filmkit.css. */
+body.fk .hub-card :is(.dw-sec, .dw-chips, .dw-gap) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.hub-worldclock, .hub-overnight { --dw-acc: var(--hub-acc); --dw-track: rgba(255, 255, 255, .1); --dw-a: #8C9BFF; --dw-e: #4FD9CF; --dw-n: #7FD4FF; --dw-d: #7C8794; --dw-rose: #FF8FA0; }
+:where(:root[data-theme="light"]) :is(.hub-worldclock, .hub-overnight) { --dw-acc: var(--hub-acc-l); --dw-track: rgba(16, 19, 24, .1); --dw-a: #3E4FC4; --dw-e: #0A7A72; --dw-n: #0B5C8A; --dw-d: #5A6472; --dw-rose: #B3324A; }
+.dw-chips { display: flex; gap: 8px; margin-top: 4px; }
+.dw-chips button, .dw-seg button { min-height: 44px; border-radius: 12px; border: 1px solid var(--hub-hair); background: none; color: var(--hub-dim); font: 500 14px/1 "Inter", system-ui, sans-serif; cursor: pointer; white-space: nowrap; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dw-chips button { flex: 1 1 auto; min-width: 0; padding: 0 8px; }
+:is(.dw-chips, .dw-seg) button[aria-pressed="true"] { color: var(--hub-ink); border-color: var(--hub-acc-ink); background: color-mix(in srgb, var(--hub-acc) 14%, transparent); font-weight: 600; }
+:is(.dw-chips, .dw-seg, .dw-step) button:active { transform: scale(.96); }
+:is(.dw-chips, .dw-seg) button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.dw-gap { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; }
+.dw-gap label { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dw-say { flex: 1 1 0; min-width: 0; } .dw-sec p.dw-say { margin: 0; } .dw-say b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--hub-acc-ink); } .dw-say span { display: block; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dw-seg { display: inline-flex; gap: 4px; }
+.dw-seg button { min-width: 56px; padding: 0 8px; }
+.dw-step { display: inline-flex; align-items: center; flex: 0 0 auto; border: 1px solid var(--hub-hair2); border-radius: 22px; }
+.dw-step button { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hub-ink); font: 500 20px/1 "Inter", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dw-step input { width: 52px; height: 44px; padding: 0; border: 0; background: none; color: var(--hub-ink); text-align: center; font: 600 16px/1 "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.dw-step :is(button, input):focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -2px; border-radius: 22px; }
+.dw-sec { margin-top: 24px; }
+.dw-sec h2 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; color: var(--hub-ink); }
+.dw-sec p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--hub-ink); max-width: 60ch; }
+.dw-sec p.dw-dim { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dw-bars, .dw-gantt, .dw-test, .dw-hold { display: grid; gap: 8px; margin: 8px 0; font-size: 13px; line-height: 18px; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.dw-bars > div { display: grid; grid-template-columns: 112px minmax(0, 1fr) 92px; align-items: center; gap: 8px; }
+.dw-gantt > div { display: grid; grid-template-columns: 76px minmax(0, 1fr) 124px; align-items: center; gap: 8px; }
+:is(.dw-bars, .dw-gantt) span:last-child { text-align: right; }
+.dw-gantt .is-open span:first-child { font-weight: 600; } .dw-gantt > div:not(.is-open) span:not(.dw-tr) { color: var(--hub-dim); }
+.dw-tr { position: relative; height: 12px; border-radius: 4px; background: var(--dw-track); }
+.dw-tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--c, var(--dw-acc)); }
+.dw-gantt .dw-tr i { opacity: .5; } .dw-gantt .is-open .dw-tr i { opacity: 1; }
+.dw-tr em { position: absolute; top: 0; bottom: 0; min-width: 2px; background: #1B1E23; } :where(:root[data-theme="light"]) .dw-tr em { background: #E6E8EB; }
+.dw-tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
+.dw-test > div { display: grid; grid-template-columns: 76px 1fr 1fr; gap: 8px; align-items: baseline; }
+.dw-test b { font-weight: 600; } .dw-test .dw-h { color: var(--hub-dim); }
+.dw-hold > div { display: grid; grid-template-columns: 44px minmax(0, 1fr) 64px 64px; gap: 8px; align-items: center; }
+.dw-hold span:nth-child(n+3) { text-align: right; } .dw-hold .dw-h { color: var(--hub-dim); }
+.dw-pm { position: relative; height: 20px; } .dw-pm::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--hub-hair2); }
+.dw-pm i { position: absolute; height: 8px; border-radius: 2px; } .dw-pm i:first-child { top: 1px; background: var(--dw-acc); } .dw-pm i:last-child { bottom: 1px; background: var(--dw-d); }
+/* no data file yet: the name, the reason and the way back, no dead buttons */
+body.dw-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.dw-nodata .hub-big { display: none !important; }
+body.hub-nogl.fk .hub-fallback { padding-top: 72px; font: 500 14px/20px "Inter", system-ui, sans-serif; }
+body.hub-nogl.fk .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
+body.dw-nodata .hub-still { opacity: .35; }
+@media (min-width: 900px) { body:is(.hub-worldclock, .hub-overnight) .fk-lab { right: 96px; } body.fk:is(.hub-worldclock, .hub-overnight) .hub-card .hub-kick { margin: 0 0 4px; } }      /* the JARVIS button has the corner */

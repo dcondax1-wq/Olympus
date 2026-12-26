@@ -1,0 +1,2 @@
+/* Wallet (wave 12-26, d-consumer) */
+body.hub-wallet #wlTab .dc-t td:first-child { max-width: 128px; }

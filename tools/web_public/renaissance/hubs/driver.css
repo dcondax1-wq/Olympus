@@ -1,0 +1,59 @@
+/* Wave 12-26, lane d-river: the parts of Order river and The first 30 minutes that no other hub has. The sheet, the type and the light / dark
+   colours come from hubs.css, calm.css and filmkit.css. */
+.hub-river, .hub-opening { --dr-acc: var(--hub-acc); --dr-track: rgba(255, 255, 255, .1); --dr-buy: #45D9C8; --dr-sell: #FF8A66; --dr-k0: #58C7FF; --dr-k1: #FF6478; --dr-k2: #6FE3B4; --dr-k3: #F59AD0; --dr-k4: #B4BCCB; }
+:where(:root[data-theme="light"]) :is(.hub-river, .hub-opening) { --dr-acc: var(--hub-acc-l); --dr-track: rgba(16, 19, 24, .1); --dr-buy: #0B6F64; --dr-sell: #B23A14; --dr-k0: #0A6699; --dr-k1: #B3203A; --dr-k2: #0E7048; --dr-k3: #9A2A72; --dr-k4: #525C6C; }
+body.fk .hub-card :is(.dr-sec, .dr-kinds, .dr-day, .dr-ask) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.dr-sec { margin-top: 24px; }
+.dr-sec h2 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; color: var(--hub-ink); }
+.dr-sec p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--hub-ink); max-width: 60ch; }
+.dr-sec p.dr-dim { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dr-buy { color: var(--dr-buy); } .dr-sell { color: var(--dr-sell); }
+
+/* one bar per row: name, track with a mark, number */
+.dr-bars { display: grid; gap: 8px; margin: 8px 0; font-size: 13px; line-height: 18px; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.dr-bars > div { display: grid; grid-template-columns: 92px minmax(0, 1fr) 72px; align-items: center; gap: 8px; }
+.dr-bars span:last-child { text-align: right; }
+.dr-tr { position: relative; height: 12px; border-radius: 4px; background: var(--dr-track); }
+.dr-tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--dr-c, var(--dr-acc)); }
+.dr-tr em { position: absolute; top: 5px; height: 2px; background: var(--hub-ink); opacity: .55; }
+.dr-tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
+.dr-key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0 0 8px; padding: 0; list-style: none; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dr-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border-radius: 3px; vertical-align: -1px; background: var(--dr-c); }
+.dr-key i.m { width: 2px; background: var(--hub-ink); border-radius: 0; }
+
+/* the picked day, drawn: net and price */
+.dr-day { margin-top: 4px; }
+.dr-day canvas { display: block; width: 100%; height: 96px; }
+.dr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dr-grid button { min-height: 60px; padding: 8px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--hub-hair); background: none; color: var(--hub-ink); font: 600 14px/20px "Inter", system-ui, sans-serif; cursor: pointer; }
+.dr-grid span { display: block; font-weight: 400; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dr-grid button:active, .dr-kinds button:active, .dr-go:active { transform: scale(.97); }
+:is(.dr-grid button, .dr-kinds button, .dr-step button, .dr-step input):focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }
+
+/* five kinds of open, drawn as the first 30 minutes look */
+.dr-kinds { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 8px; }
+.dr-kinds button { min-width: 0; min-height: 72px; padding: 8px 0 6px; border-radius: 12px; border: 1px solid transparent; background: none; color: var(--hub-dim); font: 500 13px/16px "Inter", system-ui, sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dr-kinds svg { display: block; width: 36px; height: 24px; margin: 0 auto 4px; fill: none; stroke: var(--dr-c); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.dr-kinds button[aria-pressed="true"] { color: var(--hub-ink); font-weight: 600; border-color: var(--dr-c); background: color-mix(in srgb, var(--dr-c) 14%, transparent); }
+
+/* type the size of the opening */
+.dr-ask { display: flex; align-items: center; gap: 8px; min-height: 48px; margin: 4px 0; }
+.dr-ask label { font-size: 14px; line-height: 20px; color: var(--hub-dim); }
+.dr-step { display: inline-flex; align-items: center; flex: 0 0 auto; border: 1px solid var(--hub-hair2); border-radius: 22px; }
+.dr-step button { width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--hub-ink); font: 500 20px/1 "Inter", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+.dr-step input { width: 52px; height: 44px; padding: 0; border: 0; background: none; color: var(--hub-ink); text-align: center; font: 600 16px/1 "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+.dr-go { position: absolute; left: 16px; top: -52px; min-height: 44px; padding: 0 20px; border-radius: 22px; pointer-events: auto; cursor: pointer; border: 0; color: #04110F; background: var(--hub-acc); font: 600 14px/1 "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.dr-go:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dr-go[hidden] { display: none; }
+@media (max-width: 899px) { body.sheet-open .dr-go { display: none; } }
+@media (min-width: 900px) { .dr-go { position: fixed; top: auto; left: auto; right: 192px; bottom: 24px; } body:is(.hub-river, .hub-opening) .fk-lab { right: 96px; } body.fk:is(.hub-river, .hub-opening) .hub-card .hub-kick { margin: 0 0 4px; } }
+body.is-riding :is(.hub-where, .hub-hint, .fk-lab) { visibility: hidden; }
+body.fk.is-riding .hub-card, body.fk.is-riding .hub-back { background: var(--fk-solid); }
+/* no data file yet, or no 3D: the words stay */
+body.dr-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.dr-nodata .hub-big { display: none !important; }
+body.hub-nogl.fk .hub-fallback { padding-top: 72px; font: 500 14px/20px "Inter", system-ui, sans-serif; }
+body.hub-nogl.fk .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
+body.dr-nodata .hub-still { opacity: .35; }
+/* a short phone: the five kinds keep their names, the little drawings wait */
+@media (max-height: 740px) and (max-width: 899px) { body:not(.sheet-open) .dr-kinds svg, body.hub-opening:not(.sheet-open) .hub-scrub-k { display: none; } body:not(.sheet-open) .dr-kinds button { min-height: 44px; padding: 4px 0; } body.hub-opening .dr-kinds { margin-top: 4px; } }

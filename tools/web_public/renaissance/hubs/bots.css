@@ -38,7 +38,7 @@ body.sheet-open .bk-act { display: none; }
 .bk-hits button { display: block; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; text-align: left; cursor: pointer; color: var(--hub-dim); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bk-hits b { display: block; font: 600 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
 .bk-hits .more { padding: 12px 0 0; border-top: 1px solid var(--hub-hair); font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
-.bk-hits i, .bk-causes i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--c); }
+.bk-hits i, .bk-causes i { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 1px var(--hub-hair2); }
 .bk-causes { margin-top: 8px; }
 .bk-causes button { display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; gap: 0 12px; align-items: center; width: 100%; min-height: 44px; padding: 8px 0; border: 0; border-top: 1px solid var(--hub-hair); background: none; text-align: left; cursor: pointer; color: var(--hub-ink); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bk-causes button b { font-weight: 600; font-variant-numeric: tabular-nums; }
