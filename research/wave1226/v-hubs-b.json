@@ -1,0 +1,124 @@
+{
+ "lane": "v-hubs-b",
+ "done": true,
+ "summary": "Fresh eyes on the new data hubs N to Z: the numbers were traced to their files and sources; the claims that were not true are fixed.",
+ "items": [
+  {
+   "t": "Trade sky said 39 of 100 trades ended green. 233 of those 494 were exits back at the entry price (0.00 R). True: 21 of 100 won, 19 came out even; the longest wait for a win is 24 tries, not a 13-trade losing run",
+   "k": "fix",
+   "p": "renaissance/hubs/tradesky.html"
+  },
+  {
+   "t": "Trade sky said the Momentum rule wins least often. With real wins it is the Pullback rule; the sentence now reads the answer from the data",
+   "k": "fix",
+   "p": "renaissance/hubs/tradesky.html"
+  },
+  {
+   "t": "Price skyline called 28,074.75 the last close. The data stops at 3:15 PM on Dec 23: it now says last price with day and time",
+   "k": "fix",
+   "p": "renaissance/hubs/skyline.html"
+  },
+  {
+   "t": "Price skyline said a busy price did not beat its mirror: 42% against 36%. Now plain: no proof that a busy price pulls NQ in, with both numbers",
+   "k": "fix",
+   "p": "renaissance/hubs/skyline.html"
+  },
+  {
+   "t": "Short side spoke of all trading and of the 15 biggest names. FINRA's file covers off-exchange trading only and Walmart and SpaceX are bigger than some names in it: both corrected",
+   "k": "fix",
+   "p": "renaissance/hubs/shortside.html"
+  },
+  {
+   "t": "Short side: the big iceberg had no name and the QQQ label lay on it. It now says Average of 15, and each small label points away from it",
+   "k": "fix",
+   "p": "renaissance/hubs/shortside.html"
+  },
+  {
+   "t": "The web: typewriter font and left-hanging number replaced by the type of the other hubs, the headline says junk-bond stress, and the phone shows the day the ties end",
+   "k": "fix",
+   "p": "renaissance/hubs/web.html"
+  },
+  {
+   "t": "Recomputed Titans from the 13 companies' SEC files with a second method: $3,955.4B sold, $724.8B spent on building, up 79.6%: exact",
+   "k": "test",
+   "p": "nq/hubs/titans.json"
+  },
+  {
+   "t": "Recomputed Short side from FINRA's own files for Dec 24, Dec 23 and Sep 15: 42.1%, 44.0%, 40.8%, all equal; usual 41.5%",
+   "k": "test",
+   "p": "nq/hubs/shortside.json"
+  },
+  {
+   "t": "Recomputed all 12 ties of The web from FRED and NQ bars: all equal, junk bonds -81, 475 points",
+   "k": "test",
+   "p": "nq/hubs/web.json"
+  },
+  {
+   "t": "Recomputed Price skyline bar by bar: busiest 15,300, number 183 of 213, 9.26% traded above: equal",
+   "k": "test",
+   "p": "nq/hubs/skyline.json"
+  },
+  {
+   "t": "Titans: the sentence is one line shorter, so the JARVIS button has a free place on the phone again",
+   "k": "fix",
+   "p": "renaissance/hubs/titans.html"
+  },
+  {
+   "t": "World clock said NQ's usual 5 minutes at 9:30 AM is 163 points; the last 60 days really make 115. It now shows the real middle value for every 5 minutes",
+   "k": "fix",
+   "p": "renaissance/hubs/worldclock.html"
+  },
+  {
+   "t": "Odds board: with the slider on a past day a tap still showed today's odds. Tap, big number and label now follow the day",
+   "k": "fix",
+   "p": "renaissance/hubs/oddsboard.html"
+  },
+  {
+   "t": "Volatility weather called the same VXN 'elevated' beside the number and 'calm' in the sentence: one word now, from its rank since 2021",
+   "k": "fix",
+   "p": "renaissance/hubs/vol.html"
+  },
+  {
+   "t": "Order river: 'pushed hard for the volume' is now 'clearly ahead', and a day recorded in part says so (Dec 23 stops at 3:10 PM)",
+   "k": "fix",
+   "p": "renaissance/hubs/river.html"
+  },
+  {
+   "t": "Storm: the slider ended on 17 beside a card saying 15.7; it ends on the close now, and the slider sits above the bottom row",
+   "k": "fix",
+   "p": "renaissance/hubs/storm.html"
+  },
+  {
+   "t": "Short side (gauges): the wall stays in view when More opens; the 15 names are called 15 of the biggest, not the 15 biggest",
+   "k": "fix",
+   "p": "renaissance/hubs/shortside.html"
+  },
+  {
+   "t": "Titans on the phone: three building labels ran into each other and under JARVIS; only the deepest is named there",
+   "k": "fix",
+   "p": "renaissance/hubs/titans.html"
+  },
+  {
+   "t": "Recomputed from the 5-minute bars: opening 46 and 54.7 in 100, 9 AM hour 243 points, New York 47%, true day range 2.03% against 2.02%, round numbers 47 against 48 in 100: they hold",
+   "k": "test",
+   "p": "nq/hubs/opening.json"
+  },
+  {
+   "t": "Recomputed release sizes: inflation 7.9x, jobs 5.4x (56 points this year), Fed 4.8x a normal 5 minutes; overnight big gaps 20 and 8 in 100 against 19 and 7: they hold",
+   "k": "test",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "Checked at the source: savings 4.2% (BEA), 403,870 filings (Census), data centres $105.2B (Census), VIX 15.68 (FRED), money stress lower than 67% of days (OFR), barbers +44% (BLS): equal",
+   "k": "test",
+   "p": "nq/hubs/wallet.json"
+  },
+  {
+   "t": "The A to M browser test skipped any N to Z name without a word; it now runs every hub named on the command line",
+   "k": "fix",
+   "p": "tests/test_w26_v_hubs_a.mjs"
+  }
+ ],
+ "wire": [],
+ "left": []
+}

@@ -1,7 +1,7 @@
 /* Data hub "Short side" (wave 12-26, d-short). A wall of analog gauges, one for each name: the needle points at the share of that day's OFF-EXCHANGE
  * trading that was sold short (FINRA daily short sale volume: what dealers report to FINRA, not the exchanges' own trades), 0 to 100% round the dial.
  * The white notch is the name's own usual share (the year before that day), the bright piece of the arc is the gap between the two. The big dial is the plain average
- * of the 15 biggest names. Needles are sprung: a new day swings them there. The slider walks 1,500 trading days. Data: nq/hubs/shortside.json. Nothing here is typed in. */
+ * of 15 of the biggest names. Needles are sprung: a new day swings them there. The slider walks 1,500 trading days. Data: nq/hubs/shortside.json. Nothing here is typed in. */
 import { boot, json, put, H, THREE } from './hubs.js?v=9';
 import { GLSL, NOISE, noiseTile, polish, filmed, sheet } from './filmkit.js?v=3';
 import { $, el, day, made, follow, luck, shorten, svg, rested } from './s_shortkit.js?v=1';
@@ -88,7 +88,7 @@ const hub = {
   one(d) { sheet(''); return line(d, d.n); },
   text(d) { words(d, d.n); reading(d); },
   build(ctx, d) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 5, 900), tex = noiseTile(ctx.renderer), V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, 5, 3000), tex = noiseTile(ctx.renderer), V = (x, y, z) => new THREE.Vector3(x, y, z);
     const ids = ['big', ...d.order], TX = { value: letters(ids) }, HW = 2 * PX + 1.6, HH = 46.8, uG = [], lit = { value: new Array(17).fill(0) };
     const top = HH - 2.6 - HERO * 1.08, first = top - HERO * 1.08 - 1.5 - SMALL * 1.08;
     const wall = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, 2 * HH), new THREE.ShaderMaterial({ uniforms: { uG: { value: uG }, uLit: lit, uH: { value: new THREE.Vector2(HW, HH) }, uNt: { value: tex } }, vertexShader: FLAT, fragmentShader: WALL }));
@@ -119,7 +119,7 @@ const hub = {
     const tU = { el: ctx.tag('', '#EAF6FF', 'l'), p: V(0, 0, 0), key: 1 };
     const label = () => { const h = dials[0]; tU.hide = h.u == null; if (h.u == null) return; tU.el.firstChild.textContent = p0(h.u) + ' is usual'; tU.w = null; }; label();
     ctx.scrub({ label: 'Walk through the days', n: d.days.length, value: d.n, walk: true, fmt: (i) => day(d.days[i]).slice(4) + ' ' + String(d.days[i]).slice(0, 4), on: (i) => { cur = i; aim(); label(); words(d, i); if (ctx.still) ctx.redraw(); } });
-    const picks = () => dials.filter((b) => b.s != null).map((b) => ({ at: () => V(b.x, b.y, b.R * 0.1), kick: day(d.days[cur], true), title: b.id === 'big' ? 'Average of the 15 biggest names' : d.names[b.id] + ' (' + b.id.replace('QQQ', 'Nasdaq-100') + ')', color: '#8FE3FF',
+    const picks = () => dials.filter((b) => b.s != null).map((b) => ({ at: () => V(b.x, b.y, b.R * 0.1), kick: day(d.days[cur], true), title: b.id === 'big' ? 'Average of 15 of the biggest names' : d.names[b.id] + ' (' + b.id.replace('QQQ', 'Nasdaq-100') + ')', color: '#8FE3FF',
       rows: [['Sold short, off-exchange', p1(b.s)], ['Usual', b.u == null ? '' : p1(b.u)], ['Against usual', b.u == null ? '' : place(b.s, b.u)], ...openRow(d, b.id, cur)] }));
     const T0 = V(0, 0, 0), rest = rested(); let age = 0; if (rest) { age = 9; for (const b of dials) b.n = b.to; }
     const B = {

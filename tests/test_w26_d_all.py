@@ -17,6 +17,9 @@ PHONE_ONLY = {"lifemap", "streaks", "closemath", "evals"}          # nothing to 
 RES = []
 
 
+FILE = {"heartbeat": "nqbeat"}      # the data file has another name: heartbeat.json is the PC's private file
+
+
 def check(name, ok, why=""):
     RES.append(bool(ok))
     print(("[ok] " if ok else "[FAIL] ") + name + ("" if ok else "  -> " + str(why)[:400]))
@@ -54,7 +57,7 @@ def main() -> int:
             f.append("something loads from outside")
         if re.search(r"blitz", html + js, re.I):
             f.append("the hidden bot is named")
-        p = os.path.join(OUT, i + ".json")
+        p = os.path.join(OUT, FILE.get(i, i) + ".json")
         if os.path.isfile(p):
             raw = read(p)
             try:
@@ -70,11 +73,11 @@ def main() -> int:
                 f.append("the data names the hidden bot or an address")
             if not re.search(r'"(source|sources|src)"', raw):
                 f.append("the data says no source")
-            if not N.valid_hub(p, i):
+            if not N.valid_hub(p, FILE.get(i, i)):
                 f.append("the nightly would refuse this data (its id must be its own)")
         elif i not in PHONE_ONLY:
             f.append("no data file")
-        b = nightly.get(i)
+        b = nightly.get(FILE.get(i, i))
         if os.path.isfile(os.path.join(ROOT, "tools", "hubs", i + "_build.py")) and not (b and os.path.isfile(os.path.join(ROOT, "tools", "hubs", b))):
             f.append("its builder is not in the nightly")
         r = reg.get(i)

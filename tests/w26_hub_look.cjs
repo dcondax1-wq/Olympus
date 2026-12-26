@@ -33,7 +33,8 @@ function audit() {
 // the round JARVIS button: shown, above the card, over no control; the top line and the small labels in the plain letters
 function orb(when) {
   const out = [], host = document.getElementById('jarvis-any'), b = host && host.shadowRoot && host.shadowRoot.querySelector('.b'), card = document.querySelector('.hub-sheet .hub-card') || document.querySelector('.hub-card');
-  if (!b) out.push('no JARVIS button'); else if (host.hasAttribute('data-away')) out.push('JARVIS button hidden, card ' + when);
+  if (!b) out.push('no JARVIS button'); else if (host.hasAttribute('data-away')) { const f = document.activeElement, r = card && card.getBoundingClientRect(), y = Math.max(40, (r ? r.top : innerHeight) - 40);
+    out.push('JARVIS button hidden, card ' + when + ' (focus ' + (f && f.tagName) + ', html ' + document.documentElement.className + ', card top ' + (r && Math.round(r.top)) + ', there: ' + document.elementsFromPoint(innerWidth - 44, y).slice(0, 4).map((e) => e.tagName + '.' + (e.className.baseVal ?? e.className)).join(' ') + ')'); }
   else { const q = b.getBoundingClientRect(), hit = (r) => r.width > 1 && r.height > 1 && r.left < q.right && r.right > q.left && r.top < q.bottom - .5 && r.bottom > q.top + .5;
     if (q.top < 0 || q.right > innerWidth + 1) out.push('JARVIS button off the screen');
     if (card && hit(card.getBoundingClientRect())) out.push('JARVIS button on the card, card ' + when);
@@ -41,6 +42,8 @@ function orb(when) {
   document.querySelectorAll('.hub-back,.hub-nav a,.hub-kick,.hub-hint').forEach((e) => { const c = getComputedStyle(e); if (/^[^,]*(mono|menlo|consolas)/i.test(c.fontFamily) || c.textTransform === 'uppercase') out.push('typewriter or capitals: ' + e.className + ' ' + e.textContent.trim().slice(0, 16)); });
   return out;
 }
+// a fault counts when it is still there a second later (a card may be changing at the first look)
+const twice = async (p, when) => { const a = await p.evaluate(orb, when); if (!a.length) return a; await p.waitForTimeout(1200); return p.evaluate(orb, when); };
 (async () => {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = 'http://127.0.0.1:' + srv.address().port + '/';
   const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }); let bad = 0;
@@ -60,16 +63,16 @@ function orb(when) {
         await p.goto(base + pg, { waitUntil: 'load', timeout: 60000 });
         const ok = await p.waitForFunction(() => window.HUB && window.HUB.ready, null, { timeout: faults.some((f) => /^404.*\.js/.test(f)) ? 500 : 30000 }).then(() => 1, () => 0);
         const ready = Date.now() - t0; if (!ok) faults.push('never ready (window.HUB.ready)');
-        await p.waitForTimeout(2000); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
+        for (let k = 0; k < 12; k++) { faults.push(...(await p.evaluate(orb, 'arriving')).filter((x) => / on the card/.test(x))); await p.waitForTimeout(160); } const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
         const st = path.join(shots || path.join(ROOT, 'scratch'), id + '-' + name + '.jpg'); const buf = await p.screenshot({ type: 'jpeg', quality: 80 }); if (shots) fs.writeFileSync(st, buf);
         faults.push(...await p.evaluate(audit));
-        await p.waitForTimeout(700); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await p.evaluate(orb, 'closed'));
+        await p.waitForTimeout(700); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await twice(p, 'closed'));
         const f = await p.evaluate(() => window.HUB && window.HUB.frames);
         const opened = await p.evaluate(() => { const c = document.querySelector('.hub-more, .hub-sheet button[aria-expanded="false"], .fk-open'); if (c) c.click(); return !!c; });
         if (opened) {      // the whole way up, not one moment of it; then at rest
           for (let k = 0; k < 14; k++) { faults.push(...(await p.evaluate(orb, 'opening')).filter((x) => / on the card/.test(x))); await p.waitForTimeout(150); }
           let top = null; for (let k = 0; k < 12; k++) { const n = await p.evaluate(() => { const c = document.querySelector('.hub-card'); return c ? Math.round(c.getBoundingClientRect().top) : 0; }); if (n === top) break; top = n; await p.waitForTimeout(400); }
-          await p.waitForTimeout(900); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await p.evaluate(orb, 'open'));
+          await p.waitForTimeout(900); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await twice(p, 'open'));
           if (shots) await p.screenshot({ path: path.join(shots, id + (name === 'phone-dark' ? '-open.jpg' : '-' + name + '-open.jpg')), type: 'jpeg', quality: 80 }); }
         console.log(`${id} ${name}: ${faults.length ? 'FAULT ' + [...new Set(faults)].join('; ') : 'ok'} (ready ${ready} ms, frames ${f})`);
       } catch (e) { faults.push('open: ' + e.message.slice(0, 160)); console.log(`${id} ${name}: FAULT ${faults.join('; ')}`); }

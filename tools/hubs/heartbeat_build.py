@@ -1,4 +1,4 @@
-"""Data hub "NQ heartbeat" (wave 12-26, lane d-heart): the normal move of every minute of the CME day, nq/hubs/heartbeat.json.
+"""Data hub "NQ heartbeat" (wave 12-26, lane d-heart): the normal move of every minute of the CME day, nq/hubs/nqbeat.json (not heartbeat.json: that name is the PC's private file).
 
   minute   for each of the 1,380 minutes from 6 PM to 5 PM New York time: how far NQ travels inside that minute (high minus low), as the
            10 / 25 / 50 / 75 / 90 / 95 / 99 percent points over every full session in data/NQ_1m.csv (2026). So any move can be placed:
@@ -30,7 +30,7 @@ import pandas as pd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DATA = os.path.join(ROOT, "data")
-OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "heartbeat.json")
+OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "nqbeat.json")
 QS = [10, 25, 50, 75, 90, 95, 99]
 MIN = 1380                    # minutes from 18:00 to 17:00 ET
 LATE = 20                     # sessions in "lately"
@@ -217,7 +217,7 @@ def build() -> dict:
     slow30, open30 = float(np.mean(med[slow_m:slow_m + 30])), float(np.mean(med[i930:i930 + 30]))
     aft = after_fast(days, g)
     return {
-        "id": "heartbeat", "asof_et": str(days[-1].date()), "source": "NQ futures, 1-minute bars (own files); 5-minute bars for the years",
+        "id": "nqbeat", "asof_et": str(days[-1].date()), "source": "NQ futures, 1-minute bars (own files); 5-minute bars for the years",
         "from": str(days[0].date()), "to": str(days[-1].date()), "n": int(len(days)), "qs": QS, "price": round(price, 2),
         "q": [[int(round(x * 4)) for x in row] for row in qs],                       # quarter points (one tick = 1)
         "late": round(late, 3), "late_n": LATE,

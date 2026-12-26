@@ -1,5 +1,5 @@
 /* Data hub "NQ heartbeat" (wave 12-26, lane d-heart). One CME day as an artery bent into a clock: at each of the 1,380 minutes the core's
- * radius IS the usual high-minus-low of that minute and the glass is the size 1 minute in 10 beats (nq/hubs/heartbeat.json, one scale for
+ * radius IS the usual high-minus-low of that minute and the glass is the size 1 minute in 10 beats (nq/hubs/nqbeat.json, one scale for
  * both). The cells between them run at the pace of that minute, so they crowd at night and shoot through 9:30. The thin rings inside are the
  * same day measured in each year since 2021. "Ride" takes the camera through the artery. No price is shown: only how far a minute goes. */
 import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=9';
@@ -121,10 +121,11 @@ function sheet(D) {
 const HUB = {
   id: 'heartbeat', still: 6, bloom: { strength: 0.55, radius: 0.7, threshold: 0.35 },
   orbit: { yaw: 0.12, pitch: 0.92, dist: 150, minPitch: 0.12, maxPitch: 1.5, minDist: 40, maxDist: 260, drift: 0.1 },
-  data: () => json('../../nq/hubs/heartbeat.json').catch(() => { document.body.classList.add('dh-nodata'); throw new Error('the nightly file has not reached this phone yet'); }),
+  data: () => json('../../nq/hubs/nqbeat.json').catch(() => { document.body.classList.add('dh-nodata'); throw new Error('the nightly file has not reached this phone yet'); }),
 
   text(D) {
     const late = Math.round(100 * (D.late - 1));
+    put('where', 'NQ minutes to ' + H.md(D.to));
     put('span', D.n + ' sessions to ' + H.md(D.to) + ', ' + D.to.slice(0, 4));
     put('late', late === 0 ? 'as usual' : (late > 0 ? '+' : '−') + Math.abs(late) + '%');
     put('lateK', D.late_n + ' newest sessions against the year');

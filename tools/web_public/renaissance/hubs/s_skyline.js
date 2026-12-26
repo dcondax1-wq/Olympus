@@ -35,6 +35,9 @@ const FRAG = GLSL + `uniform float uMir; uniform float uFly; uniform vec3 uFog; 
     if (uMir > .5) c *= .42 * exp(-y * .10);
     gl_FragColor = vec4(film(c), 1.); }`;
 
+/** the data can stop in the middle of a day: then it is a price at a time, not a close */
+const ny = (d, o) => new Date(d.asof_t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', ...o });
+const at4 = (d) => /^(16|17):/.test(ny(d, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })), when = (d) => ny(d, { month: 'short', day: 'numeric' }) + (at4(d) ? '' : ', ' + ny(d, { hour: 'numeric', minute: '2-digit' }));
 const hub = {
   id: 'skyline', still: 6, clear: 0x01030a, oneK: 'Now',
   bloom: { strength: 0.5, radius: 0.62, threshold: 0.55 },
@@ -43,7 +46,7 @@ const hub = {
   one: (d) => { const r = d.rank / d.blocks; return 'NQ sits in a ' + (r > 0.6 ? 'quiet' : r > 0.3 ? 'normal' : 'busy') + ' part of town: number ' + d.rank + ' of ' + d.blocks + ' price blocks by volume since 2021. The busiest is ' + rng(d.total.reduce((a, b) => (b[1] > a[1] ? b : a))[0] * 100) + '.'; },
   text(d) {
     const top = d.total.reduce((a, b) => (b[1] > a[1] ? b : a)), s = d.tests.speed, p = d.tests.pull;
-    put('big', H.pts(d.now)); put('bigK', 'last close · ' + H.md(d.asof)); put('asof', day(d.asof));
+    put('big', H.pts(d.now)); put('bigK', (at4(d) ? 'close · ' : 'last price · ') + when(d)); put('asof', day(d.asof));
     put('busy', k1(top[0] * 100)); put('area', k1(d.area[0]) + '–' + k1(d.area[1])); put('above', pct(d.above));
     put('mean1', 'NQ moves a little faster where little has traded. A 5-minute bar in the thinnest third of prices was ' + Math.abs(s.more * 100).toFixed(0) + '% ' + (s.more >= 0 ? 'wider' : 'narrower')
       + ' than one in the busiest third (honest range ' + (s.lo * 100).toFixed(0) + '% to ' + (s.hi * 100).toFixed(0) + '%). ' + (s.lo > 0 ? 'Small, and not steady' : 'That could be luck') + ': it did not hold in ' + (s.by.filter((y) => y[1] <= y[2]).map((y) => y[0]).join(' or ') || 'no year') + '.');
@@ -117,7 +120,7 @@ const hub = {
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xbff2ff, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(5); halo.position.set(0, 0.4, nowP.z); halo.renderOrder = 4; scene.add(halo);
 
     const top = d.total.reduce((a, b) => (b[1] > a[1] ? b : a)), tags = [], picks = [];
-    tags.push({ key: 1, el: ctx.tag('<b>Now</b> <i>' + H.pts(d.now) + '</i>', '#CFF6FF'), p: nowP });
+    tags.push({ key: 1, el: ctx.tag('<b>Last</b> <i>' + H.pts(d.now) + '</i>', '#CFF6FF'), p: nowP });
     const TP = (r) => new THREE.Vector3(r[0] + 0.5 - kc, r[1] * TK + 0.6, ZT);
     tags.push({ key: 1, el: ctx.tag('<b>' + k1(top[0] * 100) + '</b> <i>busiest</i>', '#A89BFF'), p: TP(top) });
     for (let y = 0; y < 6; y++) { const m = jan + 12 * y; if (m < N) { const p = d.path[m]; tags.push({ el: ctx.tag('<i>' + moName(m) + '</i>', '#6FD8FF', 'r'), p: new THREE.Vector3(X(p[2]) - 2, 0.4, Z(m)) }); } }

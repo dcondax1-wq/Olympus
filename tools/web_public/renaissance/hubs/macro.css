@@ -38,3 +38,13 @@ body.hub-nogl:not(.has-one) .mc-box { display: none; }   /* nothing loaded: no e
 .mc-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font: 400 13px/19px var(--mc-f); color: var(--hub-dim); }
 body.hub-nogl .hub-fallback { box-sizing: border-box; inset: 84px 16px auto; margin: 0 auto; width: max-content; max-width: min(340px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; background: rgba(2, 6, 10, .88); color: #F4F6F8; font: 500 14px/20px var(--mc-f); letter-spacing: 0; text-transform: none; }
 .mc-gap { margin-top: 16px; }
+/* a short phone (iPhone SE): one line per label so all eight stand at their rods, and the whole folded sheet with its buttons fits */
+@media (max-width: 899px) and (max-height: 700px) {
+  body.hub-economy .hub-tag span.mc-tag { display: flex; align-items: baseline; gap: 6px; padding: 0 6px; }
+  body.hub-economy .hub-tag span.mc-tag > * { font-size: 13px; line-height: 20px; }
+  body.hub .hub-scrub-k { display: none; }
+  body.has-fold .hub-card { padding-top: 10px; }
+  body.has-fold .hub-card:not(.is-open) { max-height: 56vh; }
+  body.hub .hub-scrub { margin-top: 4px; }
+  body.hub .hub-one { margin-top: 4px; }
+}
