@@ -1,6 +1,6 @@
 {
  "kind": "tested",
- "made": "2026-12-26T22:28:59Z",
+ "made": "2026-12-26T22:31:49Z",
  "written_first": {
   "commit": "40a7ccceb26440aa0b4209701918fd3188cb1de7",
   "at": "2026-12-26T22:28:02+00:00",
@@ -2673,7 +2673,6 @@
    "kraken": 39
   }
  },
- "pools": null,
  "after": {
   "note": "asked after the results were seen: these can only take trust away",
   "curve": "running total in $, every 4 weeks from 2019-07-01, $100 a buy",
@@ -4795,6 +4794,441 @@
     ],
     "near_both_up": "5 of 9"
    }
+  }
+ },
+ "second": {
+  "kind": "tested",
+  "written_first": "a476d1e91463c08071ecef103db1437ff3a996ce",
+  "coins": [
+   "MEW",
+   "PONKE",
+   "SAMO",
+   "BODEN",
+   "BRETT",
+   "SLERF",
+   "MYRO",
+   "ELON",
+   "KISHU",
+   "AKITA",
+   "HOGE",
+   "SAFEMOON",
+   "SAFEMOON1",
+   "SQUID",
+   "LADYS",
+   "AIDOGE",
+   "BALD",
+   "WOJAK",
+   "BITCOIN",
+   "CORGIAI",
+   "COQ",
+   "SMOG",
+   "VOLT",
+   "DOBO",
+   "CHILLGUY",
+   "HAWK",
+   "LIBRA"
+  ],
+  "n": 27,
+  "left_out": [
+   "SAITAMA",
+   "PIT"
+  ],
+  "broken_prices_removed": 50,
+  "amendment": {
+   "when": "2026-12-26 about 17:40 New York, after the first run printed impossible numbers (one $100 'Buy the crash' trade worth $1 billion) and before the second run",
+   "found": "the free daily prices hold broken prints: DogeBonk 'fell' 99.9996% for one day and came back, Pitbull and Saitama jump a million times over",
+   "fix": "a price more than 5 times away from the middle of the 11 prices around it is thrown out; a coin that still moves 100 times or more in one step after that is left out and named. This looks a few days ahead to find broken prints; it is a repair of the data, never a signal.",
+   "raw_run": "kept in git history of this file's commit message"
+  },
+  "why": "The first sample is made of coins that still have a pair on a big exchange, so it leans to survivors. m-data found one price a day for memes that never got there or fell off: SafeMoon, Squid Game, Saitama, Libra, Hawk Tuah and others. If a rule only works on the famous ones, this shows it.",
+  "costs": "1.5% a side (about 3% a round trip): an estimate for a decentralised pool. Kind: SafeMoon took a 10% tax on each trade and Squid Game buyers could not sell at all.",
+  "holds_up": 2,
+  "rules": [
+   {
+    "id": 1,
+    "key": "momentum",
+    "name": "Momentum",
+    "all": {
+     "trades": 473,
+     "weeks": 201,
+     "net": 6.09,
+     "median": -9.54,
+     "win": 0.298,
+     "btc": 0.2,
+     "total": 2879.38
+    },
+    "older": {
+     "trades": 374,
+     "weeks": 158,
+     "net": 8.96,
+     "median": -9.09,
+     "win": 0.313,
+     "btc": 0.99,
+     "total": 3350.74
+    },
+    "newer": {
+     "trades": 99,
+     "weeks": 43,
+     "net": -4.76,
+     "median": -10.62,
+     "win": 0.242,
+     "btc": -2.76,
+     "total": -471.36
+    },
+    "no_best_trade": 3.89,
+    "no_best_5pct": -10.12,
+    "no_best_week": 2.06,
+    "best": {
+     "coin": "ELON",
+     "t0": 1633478400,
+     "pnl": 1045.34
+    },
+    "stopped": 0,
+    "stopped_at_last_price": 6.09,
+    "coins": 27,
+    "coins_up": 13,
+    "drawdown": 4767.26,
+    "before_costs": 9.34,
+    "holds_up": false
+   },
+   {
+    "id": 2,
+    "key": "breakout",
+    "name": "Breakout",
+    "all": {
+     "trades": 648,
+     "weeks": 201,
+     "net": 14.16,
+     "median": -8.9,
+     "win": 0.27,
+     "btc": 0.36,
+     "total": 9173.72
+    },
+    "older": {
+     "trades": 472,
+     "weeks": 156,
+     "net": 22.1,
+     "median": -9.51,
+     "win": 0.307,
+     "btc": 0.89,
+     "total": 10431.16
+    },
+    "newer": {
+     "trades": 176,
+     "weeks": 45,
+     "net": -7.14,
+     "median": -7.69,
+     "win": 0.17,
+     "btc": -1.06,
+     "total": -1257.44
+    },
+    "no_best_trade": 5.26,
+    "no_best_5pct": -7.94,
+    "no_best_week": 5.32,
+    "best": {
+     "coin": "AKITA",
+     "t0": 1618272000,
+     "pnl": 5771.93
+    },
+    "stopped": 1,
+    "stopped_at_last_price": 14.31,
+    "coins": 27,
+    "coins_up": 16,
+    "drawdown": 13349.21,
+    "before_costs": 17.65,
+    "holds_up": false
+   },
+   {
+    "id": 3,
+    "key": "crash_dip",
+    "name": "Buy the crash",
+    "all": {
+     "trades": 404,
+     "weeks": 184,
+     "net": 35.37,
+     "median": -2.47,
+     "win": 0.448,
+     "btc": -0.67,
+     "total": 14288.5
+    },
+    "older": {
+     "trades": 337,
+     "weeks": 148,
+     "net": 39.96,
+     "median": -1.42,
+     "win": 0.466,
+     "btc": -0.71,
+     "total": 13468.06
+    },
+    "newer": {
+     "trades": 67,
+     "weeks": 36,
+     "net": 12.25,
+     "median": -3.88,
+     "win": 0.358,
+     "btc": -0.5,
+     "total": 820.44
+    },
+    "no_best_trade": 10.38,
+    "no_best_5pct": -1.72,
+    "no_best_week": 10.38,
+    "best": {
+     "coin": "AKITA",
+     "t0": 1618358400,
+     "pnl": 10104.47
+    },
+    "stopped": 0,
+    "stopped_at_last_price": 35.37,
+    "coins": 27,
+    "coins_up": 21,
+    "drawdown": 523.92,
+    "before_costs": 39.51,
+    "holds_up": true
+   },
+   {
+    "id": 4,
+    "key": "trend_dip",
+    "name": "Dip in an uptrend",
+    "all": {
+     "trades": 381,
+     "weeks": 128,
+     "net": -3.64,
+     "median": -3.79,
+     "win": 0.315,
+     "btc": -0.47,
+     "total": -1386.21
+    },
+    "older": {
+     "trades": 289,
+     "weeks": 102,
+     "net": -3.36,
+     "median": -3.98,
+     "win": 0.343,
+     "btc": -0.24,
+     "total": -972.09
+    },
+    "newer": {
+     "trades": 92,
+     "weeks": 26,
+     "net": -4.5,
+     "median": -3.71,
+     "win": 0.228,
+     "btc": -1.16,
+     "total": -414.12
+    },
+    "no_best_trade": -3.75,
+    "no_best_5pct": -5.35,
+    "no_best_week": -4.01,
+    "best": {
+     "coin": "BRETT",
+     "t0": 1746489600,
+     "pnl": 40.01
+    },
+    "stopped": 0,
+    "stopped_at_last_price": -3.64,
+    "coins": 27,
+    "coins_up": 3,
+    "drawdown": 1389.5,
+    "before_costs": -0.69,
+    "holds_up": false
+   },
+   {
+    "id": 6,
+    "key": "weekend",
+    "name": "Weekend",
+    "all": {
+     "trades": 5196,
+     "weeks": 303,
+     "net": -2.63,
+     "median": -3.74,
+     "win": 0.259,
+     "btc": -1.25,
+     "total": -13651.51
+    },
+    "older": {
+     "trades": 3927,
+     "weeks": 250,
+     "net": -2.58,
+     "median": -3.95,
+     "win": 0.273,
+     "btc": -1.21,
+     "total": -10120.51
+    },
+    "newer": {
+     "trades": 1269,
+     "weeks": 53,
+     "net": -2.78,
+     "median": -3.33,
+     "win": 0.216,
+     "btc": -1.35,
+     "total": -3531.0
+    },
+    "no_best_trade": -2.73,
+    "no_best_5pct": -4.94,
+    "no_best_week": -2.82,
+    "best": {
+     "coin": "KISHU",
+     "t0": 1620432000,
+     "pnl": 555.93
+    },
+    "stopped": 0,
+    "stopped_at_last_price": -2.63,
+    "coins": 27,
+    "coins_up": 0,
+    "drawdown": 15001.27,
+    "before_costs": 0.36,
+    "holds_up": false
+   },
+   {
+    "id": 8,
+    "key": "bitcoin_weather",
+    "name": "Only in bitcoin sunshine",
+    "all": {
+     "trades": 1061,
+     "weeks": 66,
+     "net": 36.67,
+     "median": -6.52,
+     "win": 0.245,
+     "btc": 1.68,
+     "total": 38903.69
+    },
+    "older": {
+     "trades": 813,
+     "weeks": 58,
+     "net": 48.63,
+     "median": -6.49,
+     "win": 0.263,
+     "btc": 2.06,
+     "total": 39538.69
+    },
+    "newer": {
+     "trades": 248,
+     "weeks": 8,
+     "net": -2.56,
+     "median": -6.59,
+     "win": 0.185,
+     "btc": 0.45,
+     "total": -635.0
+    },
+    "no_best_trade": 27.5,
+    "no_best_5pct": -7.72,
+    "no_best_week": 27.58,
+    "best": {
+     "coin": "SAFEMOON1",
+     "t0": 1615680000,
+     "pnl": 9756.1
+    },
+    "stopped": 1,
+    "stopped_at_last_price": 36.71,
+    "coins": 27,
+    "coins_up": 19,
+    "drawdown": 6358.64,
+    "before_costs": 40.85,
+    "holds_up": false
+   },
+   {
+    "id": 9,
+    "key": "leaders",
+    "name": "Weekly leaders",
+    "all": {
+     "trades": 365,
+     "weeks": 202,
+     "net": -2.66,
+     "median": -7.65,
+     "win": 0.271,
+     "btc": -0.55,
+     "total": -972.72
+    },
+    "older": {
+     "trades": 278,
+     "weeks": 156,
+     "net": -3.05,
+     "median": -7.6,
+     "win": 0.281,
+     "btc": -0.09,
+     "total": -848.53
+    },
+    "newer": {
+     "trades": 87,
+     "weeks": 46,
+     "net": -1.43,
+     "median": -7.8,
+     "win": 0.241,
+     "btc": -2.01,
+     "total": -124.19
+    },
+    "no_best_trade": -3.46,
+    "no_best_5pct": -8.42,
+    "no_best_week": -3.4,
+    "best": {
+     "coin": "KISHU",
+     "t0": 1776643200,
+     "pnl": 284.94
+    },
+    "stopped": 0,
+    "stopped_at_last_price": -2.66,
+    "coins": 27,
+    "coins_up": 8,
+    "drawdown": 1323.96,
+    "before_costs": 0.32,
+    "holds_up": false
+   },
+   {
+    "id": 12,
+    "key": "exit_trailing",
+    "name": "Breakout, trailing stop",
+    "all": {
+     "trades": 472,
+     "weeks": 186,
+     "net": 43.03,
+     "median": -14.67,
+     "win": 0.328,
+     "btc": 1.74,
+     "total": 20308.75
+    },
+    "older": {
+     "trades": 376,
+     "weeks": 146,
+     "net": 53.45,
+     "median": -13.63,
+     "win": 0.348,
+     "btc": 2.13,
+     "total": 20098.86
+    },
+    "newer": {
+     "trades": 96,
+     "weeks": 40,
+     "net": 2.19,
+     "median": -18.99,
+     "win": 0.25,
+     "btc": 0.24,
+     "total": 209.89
+    },
+    "no_best_trade": 10.86,
+    "no_best_5pct": -5.93,
+    "no_best_week": 10.66,
+    "best": {
+     "coin": "AKITA",
+     "t0": 1618272000,
+     "pnl": 15191.87
+    },
+    "stopped": 1,
+    "stopped_at_last_price": 43.24,
+    "coins": 27,
+    "coins_up": 18,
+    "drawdown": 2966.03,
+    "before_costs": 47.41,
+    "holds_up": true
+   }
+  ],
+  "hold_every_coin": {
+   "trades": 27,
+   "weeks": 24,
+   "net": -80.25,
+   "median": -95.4,
+   "win": 0.037,
+   "btc": 8.31,
+   "total": -2166.71
   }
  }
 }

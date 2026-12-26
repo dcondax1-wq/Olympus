@@ -3,7 +3,7 @@ import unittest
 
 import numpy as np
 
-from memelab.strategies import engine as E, fetch as F, pools as P, score as S
+from memelab.strategies import engine as E, fetch as F, pools as P, score as S, second as Z
 
 MON = 1704067200                                  # Mon 2024-01-01
 CFG = E.rules()
@@ -188,6 +188,18 @@ class CoinbaseTrap(unittest.TestCase):
         week = [(MON + i * E.DAY, 1.0, 1.1 + i / 100, 0.9, 1.0, 10.0 + i) for i in range(1, 7)]
         self.assertEqual(F.whole_period([(MON, 1.0, 1.16, 0.9, 1.0, 81.0)] + week), {MON})
         self.assertEqual(F.whole_period([(MON, 1.0, 1.1, 0.9, 1.0, 12.0)] + week), set())
+
+
+class BrokenPrints(unittest.TestCase):
+    def test_one_bad_print_goes_and_a_real_run_stays(self):
+        good = bars([1.0] * 10 + [2.0, 4.0, 8.0, 9.0, 9.0, 9.0, 9.0, 9.0, 9.0, 9.0])
+        bad = list(good)
+        bad[4] = (bad[4][0],) + (4e-6,) * 4 + (0.0,)
+        out, broken = Z.repair(bad)
+        self.assertFalse(broken)
+        self.assertNotIn(bad[4], out)
+        self.assertGreaterEqual(len(out), 18)
+        self.assertTrue(Z.repair(bars([1.0] * 20 + [1e6] * 20))[1])
 
 
 class Written(unittest.TestCase):
