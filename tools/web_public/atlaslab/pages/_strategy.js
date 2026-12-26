@@ -1,7 +1,12 @@
 /* One strategy, read the same way everywhere: identity, DNA (what changed against its parent), numbers, curve, the Skeptic's words. */
 import { h, arr, pick, words, human, cap, num, usd, isNum, status, line, pct, pval, tone, signed } from './_kit.js';
+/** one stretch of years, whichever of the engine's two spellings it uses */
+const stretch = p => p && typeof p === 'object' ? { ...p, avgR: p.avgR ?? p.avg_r, netR: p.netR ?? p.net_r } : p;
+function stats(x) { const v = x.stages || x.stats || {}, o = {}; for (const k in v) o[k] = /^(search|confirm|holdout)$/.test(k) ? stretch(v[k]) : v[k]; return o; }
+/** the Skeptic's words, with or without a "text" box around them */
+function doubt(q) { return q && typeof q === 'object' && !q.text && (q.for || q.against) ? { ...q, text: { ...q, fails: q.fails ?? q.failure } } : q && q.text && q.text.failure && !q.text.fails ? { ...q, text: { ...q.text, fails: q.text.failure } } : q; }
 export function strategies(j) {
-  const items = arr(j && (j.items || j.strategies || j)).filter(x => x.id != null).map(x => ({ ...x, id: String(x.id), parents: (Array.isArray(x.parents) ? x.parents : x.parent ? [x.parent] : []).map(p => String(p && p.id || p)), stats: x.stats || {} })), by = new Map(items.map(x => [x.id, x]));
+  const items = arr(j && (j.items || j.strategies || j)).filter(x => x.id != null).map(x => ({ ...x, id: String(x.id), parents: (Array.isArray(x.parents) ? x.parents : x.parent ? [x.parent] : []).map(p => String(p && p.id || p)), stats: stats(x), skeptic: doubt(x.skeptic) })), by = new Map(items.map(x => [x.id, x]));
   items.forEach(x => { x.kids = []; }); items.forEach(x => { x.parents = x.parents.filter(p => p !== x.id); x.up = x.parents.filter(p => by.has(p)); x.up.forEach(p => by.get(p).kids.push(x.id)); });
   return { items, by };
 }

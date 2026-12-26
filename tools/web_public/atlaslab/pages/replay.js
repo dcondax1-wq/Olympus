@@ -15,6 +15,8 @@ export function facts(S, i, nowMin) { const out = { known: [], locked: {} }; for
 /** the bots' log was written afterwards: drop the part that says how it ended */
 export const unspoil = e => e.kind === 'setup' ? `${e.side || ''} setup looked at`.trim() : String(e.text || e.kind);
 let stopAll = null;
+/** the bar that ends the session: the 15:55 bar, or the last one recorded when the file stops earlier (then short = its end time) */
+export function lastBar(meta) { const i = meta.findIndex(x => !x.pre && x.m >= 955); if (i >= 0) return { i, short: null }; const z = meta.length - 1; if (z < 0 || meta[z].pre) return { i: -1, short: null }; const m = meta[z].m + 5; return { i: z, short: `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}` }; }
 export default {
   id: 'replay', title: 'Market Replay',
   async mount(el, ctx) {
@@ -59,14 +61,14 @@ export default {
     function side() {
       const nm = nowMin(), last = st.bars[st.n - 1], m = st.meta[st.n - 1], end = st.n >= st.bars.length || nm >= 960, oi = st.meta.findIndex(x => !x.pre), op = oi >= 0 && st.n > oi ? st.bars[oi][1] : null;
       time.textContent = m.pre2 ? `Evening before, ${clock((m.m + 5) % 1440)}` : clock(nm); px.textContent = op ? `${signed(last[4] - op, 2)} pts from the open` : `${num(last[4], 2)}, before the open`;
-      const cIdx = st.meta.findIndex(x => !x.pre && x.m >= 955), done = cIdx >= 0 && st.n > cIdx, C = calls()[st.day], close = done ? st.bars[cIdx][4] : null;
+      const { i: cIdx, short } = lastBar(st.meta), done = cIdx >= 0 && st.n > cIdx, C = calls()[st.day], close = done ? st.bars[cIdx][4] : null;
       const sig = [st.day, done, C && C.side, op != null, S && st.i >= 0 ? S.feats.filter(f => hmm(f.knownAt) <= nm).length : 0, st.ev.filter(e => e.t < last[0] + 300).length].join('|');
       if (sig === st.sig) return; st.sig = sig;
-      const mk = side => { const a = calls(), now = st.bars[st.n - 1]; a[st.day] = { side, px: now[4], at: clock(nowMin()), t: now[0] }; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* private mode */ } st.sig = ''; side(); };
-      if (C && done) { const mvd = close - C.px, ok = C.side === 'up' ? mvd > 0 : mvd < 0; C.ok = ok; const all = calls(); all[st.day] = C; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* */ } const sc = Object.values(all).filter(v => v.ok != null), rt = sc.filter(v => v.ok).length; fill(call, h('p', h('b', { 'data-tone': ok ? 'good' : 'bad' }, ok ? 'Right. ' : 'Wrong. '), `You said ${C.side} at ${C.at}; it closed ${signed(mvd, 2)} points from there.`), h('p.dim', `Your calls so far: ${rt} right of ${sc.length}. `, kind('yours'), ' Kept on this phone only.')); }
-      else if (C) fill(call, h('p', `Your call is in: ${C.side} from ${num(C.px, 2)} at ${C.at}. Play to the close to score it.`));
-      else if (!done && op != null) fill(call, h('p', 'Where does it close from here?'), h('div.rp-two', h('button.ap-btn', { type: 'button', 'data-tone': 'good', onclick: () => mk('up') }, '▲ Higher'), h('button.ap-btn', { type: 'button', 'data-tone': 'bad', onclick: () => mk('down') }, '▼ Lower')));
-      else fill(call, done ? h('p.dim', 'The session is over. Rewind before the close to make a call.') : h('p.dim', 'You can make a call once the market opens at 9:30.'));
+      const mk = way => { const a = calls(), now = st.bars[st.n - 1]; a[st.day] = { side: way, px: now[4], at: clock(nowMin()), t: now[0] }; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) { /* private mode */ } st.sig = ''; side(); };
+      if (C && done) { const mvd = close - C.px, ok = C.side === 'up' ? mvd > 0 : mvd < 0; C.ok = ok; const all = calls(); all[st.day] = C; try { localStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* */ } const sc = Object.values(all).filter(v => v.ok != null), rt = sc.filter(v => v.ok).length; fill(call, h('p', h('b', { 'data-tone': ok ? 'good' : 'bad' }, ok ? 'Right. ' : 'Wrong. '), `You said ${C.side} at ${C.at}; ${short ? `at ${short}, where this recording ends, it was` : 'it closed'} ${signed(mvd, 2)} points from there.`), h('p.dim', `Your calls so far: ${rt} right of ${sc.length}. `, kind('yours'), ' Kept on this phone only.')); }
+      else if (C) fill(call, h('p', `Your call is in: ${C.side} from ${num(C.px, 2)} at ${C.at}. Play to ${short ? `${short}, where this recording ends,` : 'the close'} to score it.`));
+      else if (!done && op != null) fill(call, h('p', short ? `Where is it at ${short}? This recording ends there.` : 'Where does it close from here?'), h('div.rp-two', h('button.ap-btn', { type: 'button', 'data-tone': 'good', onclick: () => mk('up') }, '▲ Higher'), h('button.ap-btn', { type: 'button', 'data-tone': 'bad', onclick: () => mk('down') }, '▼ Lower')));
+      else fill(call, done ? h('p.dim', short ? `The recording ends at ${short}. Rewind to make a call.` : 'The session is over. Rewind before the close to make a call.') : h('p.dim', 'You can make a call once the market opens at 9:30.'));
       const evs = st.ev.filter(e => e.t < last[0] + 300); fill(feed, h('h2', 'What the bots logged so far'), evs.length ? h('ul', evs.slice(-8).reverse().map(e => h('li', h('time', e.hm), h('span', h('b', e.bot === 'ATLAS' ? 'The ATLAS bot' : e.bot === 'LIT' ? 'Zlarior' : e.bot || ''), ' ', unspoil(e))))) : h('p.dim', 'Nothing yet at this time.'));
       if (!S || st.i < 0) { fill(know, h('h2', 'Known at this moment'), h('p.dim', 'This day is not in the session table yet, so there are no facts to show beside the bars.')); return; }
       const F = facts(S, st.i, nm), rk = x => { const v = S.rows.slice(0, st.i).map(r => S.get(r, x.f.id)).filter(isNum); return v.length > 60 && !/0\/1|-1/.test(x.f.unit || '') ? v.filter(y => y < x.v).length / v.length : null; };

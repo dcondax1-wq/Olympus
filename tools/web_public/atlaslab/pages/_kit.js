@@ -1,4 +1,4 @@
-/* ATLAS Research: the small kit the nine research pages share (lane a-pages). DOM builder (text is always text, never markup), data loader,
+/* Deep Field: the small kit the nine research pages share (lane a-pages). DOM builder (text is always text, never markup), data loader,
  * number words, a sharp canvas, pan / pinch / tap, the side sheet, sparklines, honest empty states. No page logic in here. */
 const CSS = new URL('./pages.css', import.meta.url).href;
 export function css() {
