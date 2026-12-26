@@ -82,6 +82,11 @@
    "t": "S/R's whole family (1,152 rules, nothing picked) made about zero from Oct 2021 to Apr 2025 and only works on NQ since then; ES lost in Jul-Dec 2026. A mood, not a proven edge",
    "k": "found",
    "p": "research/wave26/s-es/REPORT.md"
+  },
+  {
+   "t": "MACD's average rule (2,304 rules, nothing picked) lost 0.07R a trade in Oct 2021 to Apr 2025 and 0.05R in Jul-Dec 2026; whether its 2026 shine is tuning stays unclear (47% kept against 63%)",
+   "k": "found",
+   "p": "research/wave26/s-es/REPORT.md"
   }
  ],
  "wire": [
@@ -92,7 +97,6 @@
   "No 1-minute NQ data before 2026 here, so the candle test cannot be run on 2021-25: needs the PC's 5-year history",
   "ES starts April 2025, so there is no 2021-24 check on ES",
   "The live LIT uses 1-minute entries; there is no ES 1-minute file, so LIT was compared in its 5-minute form",
-  "S/R has 9 fresh trades: too few to drop it",
-  "MACD was not re-tuned on shifted candles"
+  "S/R has 9 fresh trades: too few to drop it"
  ]
 }

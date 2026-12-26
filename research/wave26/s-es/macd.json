@@ -1,0 +1,86 @@
+{
+ "rules": 2304,
+ "tuned on +0": {
+  "rules": 13,
+  "r_where_tuned": 1.776,
+  "r_on_other_four": 0.837,
+  "kept": 0.47,
+  "later_same": 0.316,
+  "later_other": 0.281,
+  "average_rule": [
+   0.119,
+   -0.05
+  ],
+  "live_rank_jan_jun": 99
+ },
+ "tuned on +1": {
+  "rules": 13,
+  "r_where_tuned": 0.997,
+  "r_on_other_four": 0.688,
+  "kept": 0.69,
+  "later_same": 0.176,
+  "later_other": -0.015,
+  "average_rule": [
+   0.127,
+   0.145
+  ],
+  "live_rank_jan_jun": 89
+ },
+ "tuned on +2": {
+  "rules": 13,
+  "r_where_tuned": 0.812,
+  "r_on_other_four": 0.892,
+  "kept": 1.1,
+  "later_same": 0.357,
+  "later_other": 0.383,
+  "average_rule": [
+   0.063,
+   0.056
+  ],
+  "live_rank_jan_jun": 64
+ },
+ "tuned on +3": {
+  "rules": 12,
+  "r_where_tuned": 0.799,
+  "r_on_other_four": 0.288,
+  "kept": 0.36,
+  "later_same": -0.12,
+  "later_other": 0.075,
+  "average_rule": [
+   0.153,
+   -0.071
+  ],
+  "live_rank_jan_jun": 59
+ },
+ "tuned on +4": {
+  "rules": 12,
+  "r_where_tuned": 1.314,
+  "r_on_other_four": 0.502,
+  "kept": 0.38,
+  "later_same": 0.219,
+  "later_other": -0.02,
+  "average_rule": [
+   0.133,
+   0.135
+  ],
+  "live_rank_jan_jun": 96
+ },
+ "average rule, normal candles": {
+  "2021-10..2025-04": {
+   "avg_net_r": -0.071,
+   "rules_positive_pct": 18
+  },
+  "2025 Apr 14-Dec": {
+   "avg_net_r": 0.034,
+   "rules_positive_pct": 47
+  },
+  "2026 Jan-Jun": {
+   "avg_net_r": 0.119,
+   "rules_positive_pct": 49
+  },
+  "2026 Jul-Dec 23": {
+   "avg_net_r": -0.05,
+   "rules_positive_pct": 46
+  }
+ }
+}

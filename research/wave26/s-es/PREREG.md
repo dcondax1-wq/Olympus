@@ -94,3 +94,5 @@ Diagnostic, no new candidate.
 ## Addendum 8 (after seeing R, before running T): the same two checks for MACD
 T 1,152 MACD rules (its original grid: 8 signal types x 12 exits x 3 sweep depths x 4 hour windows; market entry, no trend filter, 1 a day), on the five candle sets. Mirror test as in Q (same reading: within 15 points =
 normal candles are not special), and the average rule as in R on normal candles for 2021-10..2025-04-13, 2025 Apr 14-Dec, 2026 Jan-Jun, Jul-Dec 23. Diagnostic, no new candidate.
+
+Correction after the run: the T grid is 16 signal types x 144 = 2,304 rules, not 8 x 144 = 1,152 as written above. The rules run are the ones listed.

@@ -3,7 +3,7 @@
 **No.** The same rules lose on ES again (it was already rejected several times here), and this time we know why: ES has almost no edge **before** costs. Looking for the reason turned up something more important for your money:
 **ATLAS's great 2026 depends on where each 5-minute candle starts.** Start the candles 1 to 4 minutes later, same market, same rules, and ATLAS keeps about 40% of its edge.
 
-Paper research only. Nothing live was changed. $250 risk a trade, $1.90 a micro + 1 tick a market fill, 5-minute bars. Rules were written down before each run (PREREG.md, 7 addenda, each written after seeing the earlier parts and marked so).
+Paper research only. Nothing live was changed. $250 risk a trade, $1.90 a micro + 1 tick a market fill, 5-minute bars. Rules were written down before each run (PREREG.md, 8 addenda, each written after seeing the earlier parts and marked so).
 
 ## What to expect in $ (ATLAS, $250 a trade)
 | Measured on | $ a month | What it is |
@@ -76,7 +76,8 @@ Daily results move together only a little (0.15), weekly 0.30. That does not hel
 | The average rule, nothing picked, normal candles | about zero in 2026 | NQ: -0.02R in Oct 2021-Apr 2025, 0.19R in Apr-Dec 2025, 0.41R in Jan-Jun 2026, 0.14R in Jul-Dec 2026. ES: 0.12R / 0.12R / **-0.23R** |
 
 So S/R is not just one lucky setting: nearly the whole family has worked on NQ since April 2025. But it did nothing for the 3.5 years before, and ES lost in the second half of 2026. That looks like a market mood or luck, not a lasting edge.
-MACD was not re-tuned.
+**MACD: unclear.** Tuned on normal candles its rules keep 47%; tuned on shifted ones 36% to 110% (average 63%). That is one point past the 15-point line set beforehand, on only 13 rules, so it settles nothing.
+Its average rule (2,304 rules) is not better on normal candles, lost 0.07R in Oct 2021-Apr 2025 and lost 0.05R in Jul-Dec 2026.
 
 **What it can and cannot prove.** Part of a clock-only effect could be real, since many traders watch clock candles. But ATLAS on normal candles made only 0.12R before costs in 2021 to April 2025. It is not proof that ATLAS is fake: every shifted book still made money in 2026.
 
@@ -88,5 +89,5 @@ Trading only when 2 or more shifted books agree: $9,142 against $30,419, less mo
 2. Before ATLAS goes back on: repeat part 5 on the 5-year 1-minute history when it arrives from the PC. If the shifted candles also make about 0.1R in 2021-25, size for that.
 3. S/R is the member to watch first: it depends on a mood that began around April 2025 and can end. Not a reason to drop it yet (9 fresh trades).
 
-Count: 51 registered variants, plus about 86,000 grid looks in the re-tuning and 2,304 in the S/R family average (never candidates). Survivors: 0. Re-run: `gen.py` for each list, then `study.py`, `addendum.py`, `addendum2.py`, `addendum3.py`, `retune.py`, `mirror.py`, `safe.py`, `srfamily.py`.
+Count: 51 registered variants, plus about 86,000 grid looks in the re-tuning 2,304 in the S/R family average and 11,520 for MACD (never candidates). Survivors: 0. Re-run: `gen.py` for each list, then `study.py`, `addendum.py`, `addendum2.py`, `addendum3.py`, `retune.py`, `mirror.py`, `safe.py`, `srfamily.py`, `macd.py`.
 Limits: 5-minute fills on both markets (stop counted first when both are inside one candle); the ATLAS book here is "first two trades a day, one at a time", without LIT's right of way.
