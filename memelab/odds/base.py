@@ -30,9 +30,13 @@ NETS = {
 N, CHAIN, QUOTES, KNOWN = NETS["base"], "base", NETS["base"]["quotes"], set(NETS["base"]["quotes"])
 
 
-def use(chain):
-    """One chain per process."""
-    global N, CHAIN, QUOTES, KNOWN
+NAME = "base"                                      # the cohort: `ethereum2` is a second draw on the chain `ethereum`
+
+
+def use(name):
+    """One cohort per process."""
+    global N, CHAIN, QUOTES, KNOWN, NAME
+    NAME, chain = name, name.rstrip("0123456789")
     N, CHAIN = NETS[chain], chain
     QUOTES = N["quotes"]
     KNOWN = set(QUOTES)
@@ -155,14 +159,14 @@ class Clock:
 
 
 def draw(plan, now):
-    p = plan["cohorts"][CHAIN]
-    rnd = random.Random(plan["seed"] + (1 if CHAIN == "base" else 2))
+    p = plan["cohorts"][NAME]
+    rnd = random.Random(p.get("seed") or plan["seed"] + (1 if CHAIN == "base" else 2))
     a, b = p["days_ago"]
     return sorted(int(now - 86400 * rnd.uniform(a, b)) for _ in range(p["moments"]))
 
 
 def one_moment(plan, m, clock):
-    p, grid = plan["cohorts"][CHAIN], plan["looks_after_birth_s"]
+    p, grid = plan["cohorts"][NAME], plan["looks_after_birth_s"]
     n0, n1 = clock.block(m), clock.block(m + 60 * p["minutes_per_moment"])
     opened = []
     for kind, topic in (("v2", T2), ("v3", T3), ("v4", T4)):

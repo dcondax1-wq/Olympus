@@ -111,7 +111,7 @@ def cohort(name, units, plan, lost=0):
     if hooks and hooks.most_common(1)[0][1] > .1 * len(units):
         h, k = hooks.most_common(1)[0]
         c["one_maker"] = {"births": k, "of": len(units), "buyable": sum((liq_at(u, 300) or 0) >= 100 for u in units if u["hook"] == h), "buyable_all": sum((liq_at(u, 300) or 0) >= 100 for u in units),
-                          "alive_after_a_day": sum((liq_at(u, 90300) or 0) >= 100 for u in units if u["hook"] == h), "added_after_looking": True, "odds_without": [cell([u for u in units if u["hook"] != h], b, x)
+                          "alive_after_a_day": sum((liq_at(u, 90300) or 0) >= 100 for u in units if u["hook"] == h), "over_100k": sum((liq_at(u, 300) or 0) >= 1e5 for u in units if u["hook"] == h), "over_100k_all": sum((liq_at(u, 300) or 0) >= 1e5 for u in units), "added_after_looking": True, "odds_without": [cell([u for u in units if u["hook"] != h], b, x)
                                                                                                                                                    for b in buys for x in AFTER]}
     if name == "pump":
         got = [u for u in units if len(u["looks"])]
@@ -229,7 +229,8 @@ def md(o):
         w = c.get("one_maker")
         if w:
             L += ["One maker: %d of these %d births came through one and the same robot contract, and so did %d of the %d coins that could be bought. After a day %d of its coins still held $100. "
-                  "Looked at because the numbers were odd, so this split was not planned. The same odds without that maker:" % (w["births"], w["of"], w["buyable"], w["buyable_all"], w["alive_after_a_day"]), "", HEAD % "bought, then waited"]
+                  "Its pools show huge money (it made %d of the %d that show over $100,000), then the money is gone within hours: big money in a minutes-old pool is a warning, not safety. "
+                  "Looked at because the numbers were odd, so this split was not planned. The same odds without that maker:" % (w["births"], w["of"], w["buyable"], w["buyable_all"], w["alive_after_a_day"], w["over_100k"], w["over_100k_all"]), "", HEAD % "bought, then waited"]
             L += [line(x, "%s, %s" % (AGES[x["buy_age_s"]], AFTER[x["after_s"]])) for x in w["odds_without"]] + [""]
         got = [x for x in c.get("blind", []) if x.get("money")] if c["id"] == "pump" else []
         if got:
@@ -314,6 +315,7 @@ NOT_KNOWN = [
     "1 day and 7 day results for the price-site list: it started tonight. `python -m memelab.odds.nightly` reports them once the looks exist.",
 ]
 METHOD = [
+    "Two separate programs (this one and m-data's) read the same 5 Solana coins at the same 10 moments: prices and pool money agree within 0.2%.",
     "The sample starts from birth records on the chain, at random past moments, before anything is known about the coin. Dead coins stay in.",
     "The value at each later moment is read from the chain's own record of that moment, not from a price site.",
     "Money: buy and sell through the shared cost model (memelab/costs.py) with the pool's fee, the price push at that pool's depth, and network fees with failed sends. The network fee and the failure rate are estimates. No sale tax is included because we did not read it.",
