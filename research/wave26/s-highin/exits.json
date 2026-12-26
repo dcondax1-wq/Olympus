@@ -535,4 +535,151 @@
    0
   ],
   "es": -1830,
-  "changed": 
+  "changed": 12,
+  "family_p": 1.0,
+  "own_p": 0.921,
+  "month_90": [
+   -42,
+   -1
+  ],
+  "pass": false
+ },
+ "G90": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.13,
+    "net": 18584.0,
+    "usd_month": 368.0,
+    "max_dd": 12883.0,
+    "win_pct": 37.1,
+    "avg_win": 411.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.02,
+    "net": 20914.0,
+    "usd_month": 3517.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 530.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4884.0,
+    "usd_month": 1377.0,
+    "max_dd": 1321.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 5000.0,
+    "usd_month": 2272.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 613.0
+   }
+  ],
+  "gain": [
+   -415,
+   -412,
+   0,
+   0
+  ],
+  "gain_3_ticks": [
+   -405,
+   -412,
+   0,
+   0
+  ],
+  "es": -1650,
+  "changed": 8,
+  "family_p": 1.0,
+  "own_p": 0.941,
+  "month_90": [
+   -27,
+   -2
+  ],
+  "pass": false
+ },
+ "G95": {
+  "periods": [
+   {
+    "name": "2021-10..2025-12",
+    "trades": 1092,
+    "per_week": 4.98,
+    "pf": 1.13,
+    "net": 18927.0,
+    "usd_month": 375.0,
+    "max_dd": 12883.0,
+    "win_pct": 37.1,
+    "avg_win": 412.0
+   },
+   {
+    "name": "2026 Jan-Jun",
+    "trades": 109,
+    "per_week": 4.22,
+    "pf": 3.06,
+    "net": 21326.0,
+    "usd_month": 3586.0,
+    "max_dd": 1062.0,
+    "win_pct": 54.1,
+    "avg_win": 537.0
+   },
+   {
+    "name": "2026 Jul-Oct16",
+    "trades": 50,
+    "per_week": 3.24,
+    "pf": 2.18,
+    "net": 4884.0,
+    "usd_month": 1377.0,
+    "max_dd": 1321.0,
+    "win_pct": 54.0,
+    "avg_win": 335.0
+   },
+   {
+    "name": "fresh Oct17-Dec22",
+    "trades": 32,
+    "per_week": 3.34,
+    "pf": 2.4,
+    "net": 5000.0,
+    "usd_month": 2272.0,
+    "max_dd": 1121.0,
+    "win_pct": 43.8,
+    "avg_win": 613.0
+   }
+  ],
+  "gain": [
+   -72,
+   0,
+   0,
+   0
+  ],
+  "gain_3_ticks": [
+   -65,
+   0,
+   0,
+   0
+  ],
+  "es": -1650,
+  "changed": 2,
+  "family_p": 0.999,
+  "own_p": 0.922,
+  "month_90": [
+   -3,
+   0
+  ],
+  "pass": false
+ }
+}
