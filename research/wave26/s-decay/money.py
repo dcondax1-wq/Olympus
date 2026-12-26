@@ -81,6 +81,24 @@ class WatchLit(Watch):
         self.off = off
 
 
+class Both:
+    """the whole gate: either rule stops the buying. G0 = LIT's last 40 or $300 under (as coded), G1 = ATLAS's last 40 or $300 under"""
+    def __init__(self, a, b):
+        self.a, self.b, self.first = a, b, None
+
+    off = property(lambda s: s.a.off or s.b.off)
+
+    def see(self, r, k):
+        self.a.see(r, k); self.b.see(r, k)
+
+    def lit(self, rs, k):
+        if isinstance(self.a, WatchLit):
+            self.a.lit(rs, k)
+
+    def money(self, v, k):
+        self.b.money(v, k)
+
+
 SEED, LIT = {}, {}
 if os.environ.get("SEEDED"):                             # start every rule from its real reading on 12-22, not from zero
     import pandas as pd
@@ -90,6 +108,8 @@ if os.environ.get("SEEDED"):                             # start every rule from
 
 
 def start(cls, up):
+    if isinstance(cls, tuple):
+        return Both(start(cls[0], up), start(cls[1], up))
     w = cls(up)
     if SEED:
         if cls is Watch:
@@ -126,7 +146,7 @@ def play(X, days, info, seq, pol, w, F, acc, k0, marks, on_alarm=None):
         p, i = seq[k]
         alarm = w.first is not None
         off = {"P2": alarm, "P3": w.off}.get(pol, False)
-        buy = {"P0": True, "P3": not w.off, "P5": not w.off, "N0": False, "W3": not w.off, "W5": not w.off, "L3": not w.off}.get(pol, not alarm)      # P5, N0, W3, W5, L3: post-hoc (added after the first run)
+        buy = {"P0": True, "P3": not w.off, "P5": not w.off, "N0": False, "W3": not w.off, "W5": not w.off, "L3": not w.off, "G0": not w.off, "G1": not w.off}.get(pol, not alarm)      # P5, N0, W3, W5, L3, G0, G1: post-hoc (added after the first run)
         for j, x in enumerate(F):
             if x.lost and buy:
                 F[j] = x = fresh(X, x.name); acc[0] += X.PRICE[x.name]
@@ -144,9 +164,9 @@ def play(X, days, info, seq, pol, w, F, acc, k0, marks, on_alarm=None):
             x.end()
             acc[1] += x.cash - was
             acc[2] += x.lost and not dead
-        if pol == "L3":
+        if pol in ("L3", "G0", "G1"):
             w.lit(LIT[p][i], k)
-        if pol == "W5":
+        if pol in ("W5", "G0", "G1"):
             w.money(acc[1] - acc[0], k)
         if k + 1 in marks:
             snap[k + 1] = (acc[1] - acc[0], acc[1], acc[0], acc[2])
@@ -175,12 +195,12 @@ def job(a):
         seq = seq[:max(HS)]
         fork = {}
         def ring(k, F, acc, w):
-            for pol in [x for x in POL[1:] if x not in ("N0", "W3", "W5", "L3")]:
+            for pol in [x for x in POL[1:] if x not in ("N0", "W3", "W5", "L3", "G0", "G1")]:
                 fork[pol] = (k, clone(F), list(acc), copy.copy(w))
         w = start(Watch, up)
         base = play(X, days, info, seq, "P0", w, [X.Account(m, False) for m in X.NAMES], [0.0, 0.0, 0], 0, HS, ring)
         firsts.append(10 ** 6 if w.first is None else w.first)
-        for pol, cls in (("N0", Watch), ("W3", Watch40), ("W5", Watch300), ("L3", WatchLit)):      # rivals with their own trigger, from day 0
+        for pol, cls in (("N0", Watch), ("W3", Watch40), ("W5", Watch300), ("L3", WatchLit), ("G0", (WatchLit, Watch300)), ("G1", (Watch40, Watch300))):      # rivals with their own trigger, from day 0
             if pol in POL:
                 fork[pol] = (0, [X.Account(m, False) for m in X.NAMES], [0.0, 0.0, 0], start(cls, up))
         for pol in POL:

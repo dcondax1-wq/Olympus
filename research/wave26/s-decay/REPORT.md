@@ -26,44 +26,48 @@ Eight alarms, all set to the same false-alarm rate (10 good half-years in 100, s
 - One member alone (S/R, MACD or EMA) can not be judged: only 31 to 40 in 100 dead members are caught in 63 days. Judge ATLAS as a whole.
 
 ## 2. What it is worth in $ (five accounts from 12-23, the bot's own size functions, his real prices)
-Money to him minus eval fees over a half-year (126 trading days), 1,000 runs each. "Do nothing" keeps replacing lost accounts.
+Money to him minus eval fees over a half-year (126 trading days), 2,400 runs each on fresh random weeks (`fresh.json`; the first 1,000 runs in `money.json` say the same). "Do nothing" keeps replacing lost accounts.
 
 | Market | Do nothing | Alarm, then stop buying | Alarm, then pause ATLAS |
 |---|---|---|---|
-| ATLAS already dead | -$292 ($859 of fees) | **+$322** ($120 of fees) | +$125 |
-| Dies after 40 days | $2,402 | **$2,740** | $2,244 |
-| Turns bad (-0.2R) now | -$1,304 | **-$106** | -$117 |
-| Turns bad after 40 days | $977 | **$1,579** | $1,438 |
-| Still good, like Jan-Jun 2026 | $17,191 | $17,153 | $16,563 |
-| Still good, like Jul-Dec 2026 | $6,745 | $6,744 | $6,610 |
-| Half as good | $2,404 | $2,448 | $1,727 |
+| ATLAS already dead | -$451 ($875 of fees) | **+$231** ($117 of fees) | +$64 |
+| Dies after 40 days | $2,274 | **$2,608** | $2,129 |
+| Turns bad (-0.2R) now | -$1,274 | **-$95** | -$109 |
+| Turns bad after 40 days | $942 | **$1,555** | $1,435 |
+| Still good, like Jan-Jun 2026 | $17,464 | $17,429 | $16,846 |
+| Still good, like Jul-Dec 2026 | $6,157 | $6,150 | $5,962 |
+| Half as good | $2,542 | $2,581 | $1,778 |
 
 Why pausing loses: an account you already own can lose nothing more than itself, and it can still pay. New evals are what cost money.
-In a dead market "do nothing" buys and loses about 11 accounts in a half-year.
+In a dead market "do nothing" loses about 12 accounts in a half-year.
 
-**By the rule written first:** "stop buying" passes over a half-year and FAILS over a full year, because in a half-as-good market never starting again costs $1,466 against $761 to $2,801 saved.
+**By the rule written first:** "stop buying" passes over a half-year and FAILS over a full year, because in a half-as-good market never starting again costs about $1,400 against $750 to $2,800 saved.
 Pausing, pausing until paper recovers, and trading 1 contract all fail. So an alarm must never be a permanent stop.
+"Never replace an account" (no alarm at all) also saves the fees, but costs $1,482 in a half-year like Jan-Jun and $443 in one like Jul-Dec.
 
-## 3. Found on the way: today's buy gate watches the wrong bot
-`engine/buy_gate.py` (display only, off by default) says stop when **LIT's** last 40 trades are under 0R, and starts again when a LIT paper eval passes. LIT is paused; from Jan 5 only ATLAS may trade.
-LIT's last 40 still add up to +23R, after its long losing run.
-Every rule started from its real reading on Dec 22 (added after the first results, 600 runs each, saved against doing nothing):
+## 3. The buy light that is already in the code does most of this. Its restart is what is wrong
+`engine/buy_gate.py` (display only, off by default) says stop when LIT's last 40 trades are under 0R OR payouts minus fees are $300 under their best. The owner said yes to both on 12-21.
+Two parts still hang on LIT, which is paused while only ATLAS may come back: the first rule, and **the restart, which waits for a LIT paper eval to pass**.
+Every rule started from its real reading on Dec 22 (added after the first results; 2,000 runs, money against doing nothing, half-year / year; every rule here restarts on ATLAS's paper trades):
 
-| Market | Gate on LIT (as coded) | **Same gate on ATLAS** | $300-under-the-best rule | Win-share alarm |
-|---|---|---|---|---|
-| ATLAS dead: half-year / year | $205 / $329 | **$565 / $1,054** | $413 / $977 | $637 / $1,127 |
-| ATLAS bad: half-year / year | $461 / $1,108 | **$1,102 / $2,674** | $922 / $2,499 | $1,218 / $2,793 |
-| Good, like Jan-Jun: half-year / year | -$1 / $0 | -$11 / -$39 | $0 / -$25 | -$102 / -$70 |
-| Good, like Jul-Dec: half-year / year | -$3 / -$45 | +$3 / -$157 | +$1 / -$72 | -$35 / -$341 |
-| Half as good: half-year / year | +$6 / -$169 | +$18 / -$1,035 | +$31 / -$548 | -$49 / -$1,485 |
+| Market | LIT's last 40 alone | $300 rule alone | Both, as coded | ATLAS's last 40 + $300 | Win-share alarm |
+|---|---|---|---|---|---|
+| ATLAS dead | +$222 / +$315 | +$421 / +$854 | **+$441 / +$859** | +$576 / +$944 | +$633 / +$947 |
+| ATLAS bad | +$448 / +$1,068 | +$933 / +$2,499 | **+$933 / +$2,458** | +$1,117 / +$2,684 | +$1,230 / +$2,792 |
+| Good, like Jan-Jun | -$11 / -$8 | -$4 / -$9 | **-$15 / -$17** | -$32 / -$49 | -$107 / -$63 |
+| Good, like Jul-Dec | -$3 / -$35 | +$2 / -$35 | **-$2 / -$56** | +$1 / -$147 | -$64 / -$329 |
+| Half as good | +$10 / -$125 | +$37 / -$585 | **+$38 / -$574** | +$56 / -$1,179 | -$62 / -$1,611 |
 
-My win-share alarm is NOT clearly better in $ than the rule already in the code. It notices sooner, but it also stops more often. So: keep the simple rule, point it at ATLAS, use the alarm as the early warning.
-"Never replace an account" (no alarm at all) also saves the fees, but costs $1,496 in a half-year like Jan-Jun and $466 in one like Jul-Dec.
+(LIT's column restarts when LIT's last 40 are back at 0R.)
+- **Watching ATLAS instead of LIT is not worth a change:** $85 to $226 more when ATLAS is dead or bad, about $605 a year less when it is half as good. My first reading said otherwise because it left out the $300 rule.
+- **My win-share alarm does not beat the $300 rule in $ either.** It is the early warning, not a new money rule.
+- **The restart matters:** with LIT paused, "wait for a LIT paper eval" can stay on stop while ATLAS works, or go on while ATLAS is dead. The test used here instead: ATLAS's own paper trades prove it again.
+  A good ATLAS gets there in 42 (Jan-Jun) to 89 (Jul-Dec) trading days, half of the time; a dead one gets there wrongly in 11 of 100 half-years. `python -X utf8 tools/strategy_pulse.py --since <day of the stop>` shows it.
+  The real LIT restart could not be run here (it needs the PC's nightly file), so its $ cost is not measured.
 
 ### Yes / no card for the owner
-> **Point the "stop buying evals" light at ATLAS instead of LIT?** It says stop when ATLAS's last 40 trades add up to less than 0R, and OK again when paper trades recover. It only shows a light: it never buys, trades or
-> blocks anything. If ATLAS stops working it saves about $565 in a half-year (tested; today's LIT light: about $205). In a good market it costs about $0 to $160 a year; in a half-as-good one about $1,000 a year.
-> Today it would say OK (+32R).
+> **The "stop buying evals" light: let it start again when ATLAS's paper trades recover, not LIT's?** You said yes to the light on 12-21. LIT is paused, so its restart now waits for the wrong bot. It only shows a light: it never buys, trades or blocks anything.
+> The light itself is worth about $440 in a half-year if ATLAS stops working and costs about $15 to $55 a year in a good market (simulated). What the restart alone is worth is not measured.
 
 ## 4. The other way to stop working: worse fills
 11 real ATLAS signals since Nov 6 matched to the same signal in the rules: middle difference +0.02R a trade, average -0.15R (one trade closed far from its plan). No leak. 6 pairs show a 0.25R leak, 34 are needed for 0.1R.
@@ -84,7 +88,7 @@ So the tool shows two lines. Fast line (91 in 100 within 63 days): stop buying e
 In real order the slow line would have rung 103 to 208 trading days after Jan 1 of 2022 to 2025, and never in 2026. The average of 2026 itself is +0.77R with a range of +0.48R to +1.07R (90%, shuffled weeks).
 
 **Check of the account test:** on x-team's own random weeks, with no re-buys and no alarm, it gives x-team's money to the dollar in all three markets (`check_accounts.py`: $287, $15,818, $5,564).
-Dollar levels move with the random draw: in the first run the Jul-Dec market came out about $800 too high by luck (checked with eight fresh draws). Compare the columns, not the levels.
+Dollar levels move with the random draw: in the first run (`money.json`, `rivals.json`) the Jul-Dec market came out about $800 too high by luck (checked with eight fresh draws). The tables above use fresh draws. Compare the columns, not the levels.
 
 ## What this can not tell
 - **It can not see "half as good".** At half of 2026's edge it rings in 82 of 100 half-years. A ring means "not like 2026 any more", not "makes nothing".
@@ -95,6 +99,7 @@ Dollar levels move with the random draw: in the first run the Jul-Dec market cam
 - A slow fade over a half-year is noticed after about 86 trading days.
 
 ## Count
-8 alarms x 2 settings + 4 policies x 2 horizons + 3 members = 27 as planned. Added later and marked: 5 rival policies (never replace; stop until recovery; LIT gate; ATLAS gate; $300 rule), 8 cutoff checks, the fade and mix checks, 12 alarms set for a weaker ATLAS (section 5).
+8 alarms x 2 settings + 4 policies x 2 horizons + 3 members = 27 as planned. Added later and marked: 7 rival policies (never replace; stop until recovery; LIT rule; ATLAS rule; $300 rule; both as coded; both with ATLAS), 8 cutoff checks, the fade and mix checks, 12 alarms set for a weaker ATLAS (section 5), the restart test.
 
-Re-run: `cd research/wave26/s-decay; python3 -X utf8 detect.py; python3 -X utf8 replay.py; python3 -X utf8 robust.py; python3 -X utf8 money.py` (5 minutes), rivals `OUT=rivals.json POL=P0,P1,P5,N0,W3,W5`, section 3 `SEEDED=1 N=600 OUT=today.json POL=P0,P5,W3,W5,L3`, then `honest.py` and `build_ref.py`.
+Re-run (in `research/wave26/s-decay`): `detect.py`, `replay.py`, `robust.py`, `honest.py`, `restart.py`, `build_ref.py` take under a minute together. `money.py` takes 5 to 10 minutes a table:
+section 2 `SEED0=100000 PART=8 N=2400 OUT=fresh.json POL=P0,P1,P2,P5,N0,W3,W5`; section 3 `SEEDED=1 SEED0=200000 PART=8 N=2000 OUT=today.json POL=P0,P5,W3,W5,L3` and `OUT=gate.json POL=P0,G0,G1`.

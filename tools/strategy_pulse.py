@@ -2,6 +2,7 @@
 
     python -X utf8 tools/strategy_pulse.py            # the plain answer
     python -X utf8 tools/strategy_pulse.py --json     # the same as JSON (no account names, no ids, no $)
+    python -X utf8 tools/strategy_pulse.py --since 2027-02-10    # after a stop on that day: do ATLAS's paper trades say it works again?
     python -X utf8 tools/strategy_pulse.py --r 0.8,-1,-1,2.1    # any other list of results in R, oldest first
 
 Numbers (alarm line, false alarms, days to notice, simulated band) come from research/wave26/s-decay/pulse_ref.json, made by
@@ -149,6 +150,14 @@ def read(rs, ref) -> dict:
                        "normal_winners": round(20 * m["w1"], 1), "dead_winners": round(20 * m["w0"], 1)}}
 
 
+def again(rs, ref) -> dict:
+    """the mirror test on the trades AFTER a stop: evidence that ATLAS works again"""
+    z = ref["restart"]
+    rs = np.asarray(rs, float)
+    s = stat(ref["alarm"]["detector"], rs, np.zeros(len(rs)), ref["model"], up=True)[0] if len(rs) else np.zeros(1)
+    return {"trades": int(len(rs)), "score": round(float(s[-1]), 2), "line": round(z["red"], 2), "works_again": bool((s > z["red"]).any())}
+
+
 def fills(rows, path=None) -> dict | None:
     """the other way to stop working: real fills worse than the rules. Real ATLAS fills (the site's trades.json) against the same signal in `rows`;
     copies on several accounts are one signal; only counts and averages come out. 6 pairs are enough to see a leak of 0.25R a trade."""
@@ -190,6 +199,10 @@ def fold(res, ref) -> list[str]:
     z, y = ref["slow"], res["slow"]
     out.append(f"  Slow line (worse than even half of 2026): {y['score']} of {y['line']}, " + ("RINGING: the edge is most likely gone." if y["gone"] else "quiet.")
                + f" It needs about {z['median_days']} trading days to notice, false in {z['false_126']:.0f} of 100 half-years.")
+    b = res.get("since_stop")
+    if b:
+        out.append(f"  Since the stop on {b['day']}: {b['trades']} trades, {b['score']} of {b['line']} = " + ("WORKS AGAIN, buying can start." if b["works_again"] else "not proven yet, keep not buying.")
+                   + f" A good ATLAS needs about {ref['restart']['median_days']} trading days; a dead one gets there in {ref['restart']['wrong126']:.0f} of 100 half-years.")
     if res["buy_gate_on_atlas"]:
         out.append(f"  Buying evals: ATLAS's last 40 trades add up to {res['last40_sum_r']:+}R = {res['buy_gate_on_atlas']} (stop under 0R).")
     f = res.get("fills")
@@ -204,6 +217,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--r", help="comma separated results in R, oldest first, instead of ATLAS's own")
+    ap.add_argument("--since", help="YYYY-MM-DD, the day buying was stopped: has ATLAS proved itself again since?")
     ap.add_argument("--stored", action="store_true", help="only the stored trades, no replay of the newest bars (instant)")
     a = ap.parse_args(argv)
     ref = load_ref()
@@ -217,6 +231,8 @@ def main(argv=None) -> int:
             rows += new
         res = read([x["r"] for x in rows], ref)
         res.update({"from": h["from"], "to": to, "fills": fills(rows), "source": "ATLAS's rules on the exchange's 5-minute NQ bars (a test, not broker fills)"})
+        if a.since:
+            res["since_stop"] = {"day": a.since, **again([x["r"] for x in rows if x["day"] > a.since], ref)}
     if a.json:
         print(json.dumps({"v": 1, **res, "say": SAY[res["light"]], "do": ref["alarm"]["do"]}, ensure_ascii=False, indent=1))
     else:

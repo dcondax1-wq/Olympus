@@ -1,4 +1,4 @@
-"""detect.json (+ the 2026 trades) -> pulse_ref.json, what tools/strategy_pulse.py reads. Run after detect.py and honest.py."""
+"""detect.json (+ the 2026 trades) -> pulse_ref.json, what tools/strategy_pulse.py reads. Run after detect.py, honest.py and restart.py."""
 import json, os
 import numpy as np
 import core as C
@@ -11,6 +11,7 @@ def main():
     pick = "CUSUM_WIN"
     a, b = D["detectors"][f"{pick}|10"], D["detectors"][f"{pick}|20"]
     HN = json.load(open(os.path.join(C.HERE, "honest.json")))
+    RS = json.load(open(os.path.join(C.HERE, "restart.json")))
     X = C.xteam()
     t, _, _ = X.R.load(True)
     t = t[(t.bot == "atlas") & (t.day >= START)]
@@ -26,6 +27,7 @@ def main():
                      "do": "do not buy a new eval or replace a lost account. Keep the accounts you have as they are."},
            "slow": {"model": HN["model50"], "detector": pick, "red": HN[f"50|{pick}"]["line"], "median_days": HN[f"50|{pick}"]["median_dead"], "in126": HN[f"50|{pick}"]["dead_126"],
                     "false_126": HN[f"50|{pick}"]["false_126"]},
+           "restart": {"red": RS["line"], "median_days": RS["like Jul-Dec 2026"]["median_days"], "wrong126": RS["dead"]["in126"]},
            "history": {"from": START, "to": max(t.day), "rows": [[x["day"], x["entry_t"], x["exit_t"], x["r"]] for x in rows]}}
     with open(os.path.join(C.HERE, "pulse_ref.json"), "w") as fh:
         fh.write(json.dumps(ref, separators=(",", ":")).replace('"history"', '\n"history"') + "\n")

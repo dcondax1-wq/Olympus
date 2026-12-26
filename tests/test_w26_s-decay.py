@@ -41,6 +41,7 @@ ok("'rings after k losers' is exact", SP.read([2.0] + [-1.0] * k, ref)["light"] 
 ok("a good run stays green", SP.read([-1, 2, -1, 6, -1, 0, 2], ref)["light"] == "GREEN")
 ok("buy gate: last 40 under 0R = STOP", SP.read([9.0] + [-0.1] * 40, ref)["buy_gate_on_atlas"] == "STOP" and SP.read([0.1] * 40, ref)["buy_gate_on_atlas"] == "OK" and SP.read([1.0] * 39, ref)["buy_gate_on_atlas"] is None)
 ok("slow line: quiet on today's trades, rings on a long dead run", not SP.read([x[3] for x in ref["history"]["rows"]], ref)["slow"]["gone"] and SP.read([-1.0] * 40, ref)["slow"]["gone"])
+ok("restart: winners prove it, losers and an empty list do not", SP.again([2.0] * 12, ref)["works_again"] and not SP.again([-1.0] * 30, ref)["works_again"] and not SP.again([], ref)["works_again"])
 ok("empty list is calm", SP.read([], ref)["light"] == "GREEN")
 rows = [{"day": "d", "entry_t": e, "exit_t": x} for e, x in ((1, 5), (3, 4), (6, 7), (8, 9))]
 ok("one at a time, 2 a day", [x["entry_t"] for x in SP.one_at_a_time(rows)] == [1, 6])
