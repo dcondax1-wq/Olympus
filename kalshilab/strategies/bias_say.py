@@ -50,5 +50,5 @@ class SaidBefore(Strategy):
                 if edge >= GAP:
                     out.append((edge, dict(ticker=m["ticker"], side=side, fair=round(p, 4), group=f"say:{e['event_ticker']}",
                                            why=f"'{word}' was said in {said} of {n} earlier events; the price says {round((a + b) * 50)}%.",
-                                           evidence="EVIDENCE", fails=self.info["fails"])))
+                                           evidence="Paper study: 5c+ gap, NO side, older part +11.0c a contract (n 46), newer part +3.5c (n 78, range -20% to +35%). Not proven: watched only.", fails=self.info["fails"])))
         return [s for _, s in sorted(out, key=lambda x: -x[0])[:TOP]]
