@@ -87,6 +87,7 @@ try:
         check("b. a brain-only question (the assistant's maths) is answered on this page: the brain is live here", "84" in r2["text"], r2)
         hist = p.evaluate("[...document.querySelectorAll('#hist li b')].map((b) => b.textContent)")
         check("b. the earlier answers list grows (the last answer on screen, the one before it listed)", hist[:1] == ["how are my accounts"], hist)
+        p.click("#ansX")   # 12-25, the command room: the first questions come back when the answer is closed
         p.click("#brief")
         p.wait_for_function("() => document.getElementById('ansq').textContent === 'Brief me' && !/Thinking/.test(document.getElementById('ansa').textContent)", timeout=40000)
         brief = p.evaluate("document.getElementById('ansa').textContent")
