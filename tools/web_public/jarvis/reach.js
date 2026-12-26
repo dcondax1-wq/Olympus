@@ -473,6 +473,18 @@ export function createReachPack(opts) {
       const w = (e) => `${e.title}, ${dn(e.date)} at ${from('', `${e.date} ${e.time || '00:00'} ET`).ms ? stamp(parseWhen(`${e.date} ${e.time || '00:00'} ET`).ms, parseWhen(`${e.date} 00:00 ET`).ms).replace(/^today /, '') : e.time}`;
       return { text: big.length ? `Next big US release: ${w(big[0])}.${big.length > 1 ? ` Then ${big.slice(1, 4).map(w).join('; ')}.` : ''}` : 'No high-impact US release on the calendar right now.', facts: { next: nx.slice(0, 8).map((e) => ({ day: e.date, time_et: e.time, what: e.title, impact: e.impact })), nq_move_after_5_min_pts: Object.fromEntries(Object.values(obj(obj(j).reactions)).map((r) => [r.name, r.m5])) }, ...from('Event clock (official calendars)', j ? j.asof : nw.built), visual: { kind: 'steps', title: 'Next big releases', unit: '', data: { items: big.slice(0, 5).map((e) => ({ t: w(e), done: false })) }, from: 'Event clock' } };
     },
+    async deepfield() {
+      const j = await get('deepfield/data/status.json'), c = obj(obj(j).counts), a = obj(c.answers), k = obj(await get('deepfield/data/skeptic.json')), b = obj(k.luckWorlds); if (!j || !c.strategies) return gone('Deep Field', 'deepfield/data/status.json');
+      return { text: `${n0(c.strategies)} NQ strategies tested and ${n0(c.relations)} market questions asked. ${n0(obj(c.statuses).Rejected)} strategies rejected, ${n0(obj(c.statuses)['Forward Testing'])} on watch, 0 proven once every try is counted.`, facts: { strategies: c.strategies, questions: c.relations, questions_that_hold_up: a['holds up'], rejected: obj(c.statuses).Rejected, on_watch: obj(c.statuses)['Forward Testing'], waiting_in_line: c.queued, luck_check: b.text || null }, ...from('Deep Field', j.at) };
+    },
+    async kalshilab() {
+      const [s, p, st] = await Promise.all([get('kalshilab/data/scan.json'), get('kalshilab/data/paper.json'), get('kalshilab/data/state.json')]), c = obj(obj(s).counts), a = obj(obj(p).stats), m = obj(obj(s).scanned).markets; if (!s || m == null) return gone('Kalshi Lab', 'kalshilab/data/scan.json');
+      return { text: `${n0(m)} Kalshi contracts checked: ${n0(c.PAPER || 0)} worth a paper bet, ${n0(c.WATCH || 0)} on watch, ${n0(c.PASS || 0)} written up and passed. ${a.n ? `${n0(a.n)} paper bets settled.` : 'No paper bet has settled yet.'} Real orders are off.`, facts: { contracts_checked: m, worth_a_paper_bet: c.PAPER || 0, on_watch: c.WATCH || 0, passed: c.PASS || 0, paper_bets_settled: a.n || 0, real_orders: obj(st).live ? 'on' : 'off' }, ...from('Kalshi Lab', s.at) };
+    },
+    async observatory() {
+      const j = await get('renaissance/intel/registry.json'), l = arr(obj(j).hubs), n = (x) => l.filter((h) => h.state === x).length, w = l.filter((h) => h.state === 'needs').map((h) => h.name); if (!l.length) return gone('The Observatory', 'renaissance/intel/registry.json');
+      return { text: `${n0(l.length)} hubs in the sky: ${n0(n('live'))} live, ${n0(n('partial'))} partly, ${n0(w.length)} waiting for data${w.length ? ` (${w.slice(0, 3).join(', ')}${w.length > 3 ? ' and more' : ''})` : ''}.`, facts: { hubs: l.length, live: n('live'), partly: n('partial'), waiting: w }, ...from('The hub list', '2026-12-25') };
+    },
     async giant() {
       const j = await get('renaissance/hubs/giant/brain.json'), st = obj(obj(j).stats), k = obj(st.status); if (!j || !st.claims) return gone('The giant', 'renaissance/hubs/giant/brain.json');
       const best = arr(j.regions).map((r) => ({ part: r.name, findings: r.count, best: obj(arr(r.best)[0]).claim }));

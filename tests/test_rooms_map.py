@@ -33,7 +33,8 @@ check = AK.check
 ORDER = ["trading", "data", "jarvis", "planner", "money", "agency", "personal"]   # Personal: owner 12-19, the 7th card
 NAMES = ["Trading", "Data", "JARVIS", "Planner", "Money", "Agency", "Personal"]
 FIRST = {"trading": "trading.html", "money": "money.html", "data": "data.html", "planner": "planner.html", "agency": "agency.html", "jarvis": "more.html", "personal": "personal.html"}
-NOT_PAGES = {"home.html", "index.html", "_tabbar.html",   # Home itself (the 6 cards), the app's redirect, a shared snippet
+NOT_PAGES = {"hub.html", "home.html", "index.html", "_tabbar.html",   # hub.html = the shell of the ~80 Data hubs (intel/registry.json lists them)
+               # Home itself (the 6 cards), the app's redirect, a shared snippet
              "personal_google_dev.html"}   # the Google sign-in test bench (tests/test_personal_google.py), not a page he opens
 # Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
 KNOWN_DETAIL = {
