@@ -16,6 +16,7 @@ Faster landing (day-quality round 2, 2026-11-20):
              --changed BASE    only the suites that read a file changed since BASE (tests/suite_map.py: imports + path strings; a
                                file no suite maps, or a shared kit file, runs the whole area), the skipped ones are printed with why
              --jobs N          plain suites N at once (default cpus-1); browser suites stay one at a time in their own lane
+             --shard K/N       only every Nth suite, starting at the Kth: one big run split over N machines (wave 12-26)
              --no-lock         do not take /tmp/olympus_browser.lock (--lock PATH, --lock-wait SEC 2400); by default the runner takes it
                                ONLY around each browser suite, so no outer `flock` is needed (an outer one is recognised, no deadlock)
 Safe next to other agents: it runs ONE browser suite at a time, never lists or signals any process but its own child, and the child
@@ -708,6 +709,7 @@ def main(argv=None) -> int:
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--skip-load", type=float, default=0)
     ap.add_argument("--changed", default="", metavar="BASE", help="only the suites that read a file changed since BASE (tests/suite_map.py)")
+    ap.add_argument("--shard", default="", metavar="K/N", help="only every Nth suite of the list, starting at the Kth (one run split over N machines)")
     ap.add_argument("--jobs", type=int, default=max(1, CPUS - 1), help="plain (non-browser) suites at once (default cpus-1; 1 = the old serial run)")
     ap.add_argument("--no-lock", action="store_true", help="do not take the browser lock around browser suites")
     ap.add_argument("--lock", default="/tmp/olympus_browser.lock")
@@ -749,6 +751,11 @@ def main(argv=None) -> int:
             for n in plan["run"]:
                 print(f"  run  {n}: reads {plan['why'][n]}", flush=True)
         names = plan["run"]
+    if a.shard:
+        k, n = (int(x) for x in a.shard.split("/"))
+        if not 1 <= k <= n:
+            ap.error("--shard K/N: K from 1 to N")
+        names = sorted(names)[k - 1::n]
     rows = []
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     jobs = max(1, a.jobs)
