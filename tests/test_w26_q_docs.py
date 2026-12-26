@@ -102,7 +102,7 @@ def part_b(files):
     check("b. the check sees a wrong flag, a missing module and a missing .bat", len(probe) == 3, probe)
 
 
-def part_c():
+def part_c(files):
     from engine import trade_home as th
     doc = rd("docs/BAT_FILES.md")
     more = {os.path.basename(f): n for n, _t, f in th.MORE_TOOLS}
@@ -115,6 +115,16 @@ def part_c():
         if name in more and "M -> " not in menu and name not in main:
             bad.append(f"{name}: M {more[name]} is not in the doc")
     check("c. docs/BAT_FILES.md gives the menu numbers engine/trade_home.py uses", not bad, bad)
+    num = {n: os.path.basename(f) for n, _t, f in th.MORE_TOOLS}
+    far = []
+    for f in files:
+        if not (f.startswith("docs/") and f.endswith(".md")) or "STATE_HISTORY" in f or "BAT_FILES" in f:
+            continue
+        for i, line in enumerate(rd(f).split("\n"), 1):
+            for m in re.finditer(r"([A-Z][A-Z_]{3,}\.bat)`?[*]{0,2} ?\((?:TRADE.?HOME|menu)?[ ,>-]*M(?: ?(?:->|>))? ?[*]{0,2}(\d{1,2})\b", line):
+                if num.get(m[2], "") != m[1]:
+                    far.append(f"{f}:{i} {m[1]} M {m[2]} is {num.get(m[2])}")
+    check("c. 'menu M -> number' next to a .bat is right in every docs page", not far, far)
     n = len([f for f in os.listdir(os.path.join(ROOT, "tools", "bat")) if f.endswith(".bat")])
     top = len([f for f in os.listdir(ROOT) if f.endswith(".bat")])
     check("c. its two counts are right", f"of the folder ({top})" in doc and f"In tools\\bat\\ ({n})" in doc, (top, n))
@@ -176,7 +186,7 @@ def main(argv=None) -> int:
     files = tracked()
     part_a(files)
     part_b(files)
-    part_c()
+    part_c(files)
     part_d("--fix" in argv)
     part_e(files)
     part_f()
