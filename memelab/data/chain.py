@@ -7,6 +7,7 @@ Read only: public nodes, no key, nothing is ever written to a chain.
 """
 from __future__ import annotations
 
+import base64
 import bisect
 import gzip
 import json
@@ -19,6 +20,7 @@ from memelab import loader
 from memelab.data import net, store
 
 FAST, DEEP = "https://solana-rpc.publicnode.com", "https://api.mainnet-beta.solana.com"      # the first is quick but forgets after about a day
+OLD_TX, OLD_SIGS = "https://solana-mainnet.gateway.tatum.io", "https://solana.api.pocket.network"      # two more open nodes: one keeps old transactions, one old lists
 MOVER = "39azUYFWPz3VHgKCf3VChUwbpURdCHRxjWVowf5jUJjg"      # pump.fun's public address that opens the pools
 AMM = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
 WSOL = "So11111111111111111111111111111111111111112"
@@ -39,8 +41,8 @@ def sigs(addr, before=None, limit=1000, old=False):
     p = {"limit": limit}
     if before:
         p["before"] = before
-    for u in ((DEEP,) if old else (FAST, DEEP)):
-        ok, r = net.rpc(u, "getSignaturesForAddress", [addr, p])
+    for u in ((OLD_SIGS, DEEP) if old else (FAST, OLD_SIGS, DEEP)):
+        ok, r = net.rpc(u, "getSignaturesForAddress", [addr, p], tries=2)
         if ok and r:
             return r
     return r if ok else None
@@ -60,8 +62,8 @@ def upto(addr, at, book, old=False, pages=5):
 
 
 def tx(sig, old=False):
-    for u in ((DEEP, FAST) if old else (FAST, DEEP)):
-        ok, r = net.rpc(u, "getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}])
+    for u in ((OLD_TX, DEEP) if old else (FAST, OLD_TX, DEEP)):
+        ok, r = net.rpc(u, "getTransaction", [sig, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1}], tries=2)
         if ok and r:
             return r
     return None
@@ -140,7 +142,7 @@ def usd(quote, t, sol):
     return sol.at(t) if quote == WSOL else STABLE.get(quote)
 
 
-def look(pool, token, quote, at, feed, times, sol):
+def look(pool, token, quote, at, feed, times, sol, ghost):
     """The pool's own cash and coins as of `at`. feed / times = the mover's transactions: the first one after `at` is the bookmark the node counts back from."""
     k = bisect.bisect_right(times, at)
     if k >= len(feed):
@@ -161,7 +163,8 @@ def look(pool, token, quote, at, feed, times, sol):
             break
     if base is None:
         return None
-    return store.snap(pid, at, True, cash / base * px if base > 0 else 0.0, 2 * cash * px, fdv=cash / base * px * 1e9 if base > 0 else 0.0, source=SRC)
+    price, liq = value(base, cash, ghost / (1e9 if quote == WSOL else 1e6), px)
+    return store.snap(pid, at, True, price, liq, fdv=price * 1e9, source=SRC)
 
 
 def sample(per_day=40, days=10, workers=6, budget=600):
@@ -216,10 +219,42 @@ def vaults(new=()):
         _v = json.load(open(f)) if os.path.exists(f) else {}
     if new:
         _v.update({o[0]: [o[3], o[4], o[2]] for o in new})
-        with open(f + ".tmp", "w") as h:
-            json.dump(_v, h, indent=0, sort_keys=True)
-        os.replace(f + ".tmp", f)
+        _save_vaults()
     return _v
+
+
+def _save_vaults():
+    f = os.path.join(loader.root(), "vaults.json")
+    with open(f + ".tmp", "w") as h:
+        json.dump(_v, h, separators=(",", ":"), sort_keys=True)
+    os.replace(f + ".tmp", f)
+
+
+def value(coins, cash, ghost, px):
+    """(price, liq) in USD. price counts the pretend cash as the pool itself does; liq = twice the REAL cash, so an emptied pool reads as empty."""
+    return ((cash + ghost) / coins * px if coins > 0 else 0.0), 2 * cash * px
+
+
+def pretend(pools):
+    """{pool: pretend cash in the pool's own quote coin}. Newer pump.fun pools add a fixed amount (about 17.58 SOL) to their price that is NOT in the pool: the price is
+    (real + pretend) / coins, but nobody can be paid with the pretend part. Read from the pool account; older, shorter accounts have none."""
+    out = {}
+    for i in range(0, len(pools), 90):
+        ok, r = net.rpc(DEEP, "getMultipleAccounts", [pools[i:i + 90], {"encoding": "base64"}])
+        if not ok or not r:
+            raise RuntimeError("no answer about the pools' pretend cash, so no price")
+        for a, x in zip(pools[i:i + 90], r["value"]):
+            d = base64.b64decode(x["data"][0]) if x and x["owner"] == AMM else b""
+            out[a] = max(0, int.from_bytes(d[245:261], "little", signed=True)) if len(d) >= 261 else 0
+    return out
+
+
+def fill_pretend():
+    """Keep the pretend cash of every sampled pool beside its accounts (4th value in vaults.json, in the coin's smallest unit)."""
+    v = vaults()
+    for a, x in pretend([a for a in v if len(v[a]) < 4]).items():
+        v[a].append(x)
+    _save_vaults()
 
 
 def find_vaults():
@@ -242,6 +277,7 @@ def find_vaults():
 
 def now_looks(pools=None):
     """One look at every pool as it stands right now, 50 pools a call. An account that no longer exists = the pool is gone (found: false)."""
+    fill_pretend()
     v, t = vaults(), int(time.time())
     ps = [p for p in (pools or loader.pools("graduated")) if p["address"] in v and (v[p["address"]][2] == WSOL or v[p["address"]][2] in STABLE)]
     sol, out = Sol(t - 7200, t), []
@@ -257,7 +293,9 @@ def now_looks(pools=None):
                 continue
             x, y = [int(z["data"]["parsed"]["info"]["tokenAmount"]["amount"]) / 10 ** z["data"]["parsed"]["info"]["tokenAmount"]["decimals"] for z in (b, c)]
             px = usd(v[p["address"]][2], t, sol)
-            out.append(store.snap(p["id"], t, True, y / x * px if x else 0.0, 2 * y * px, fdv=y / x * px * 1e9 if x else 0.0, source=SRC + "-now"))
+            q = v[p["address"]]
+            price, liq = value(x, y, q[3] / (1e9 if q[2] == WSOL else 1e6), px)
+            out.append(store.snap(p["id"], t, True, price, liq, fdv=price * 1e9, source=SRC + "-now"))
     return store.add_snaps(out)
 
 
@@ -268,6 +306,7 @@ def looks(workers=6, budget=600, days=11):
     ps = [p for p in loader.pools("graduated") if p["address"] in vaults()]
     if not ps:
         return 0, 0
+    fill_pretend()
     feed = crawl(days)
     times, by = [x[0] for x in feed], loader.snaps_by_pool()
     sol = Sol(times[0], times[-1])
@@ -283,7 +322,7 @@ def looks(workers=6, budget=600, days=11):
 
     def go(z):
         p, a = z
-        return None if time.time() > end else look(p["address"], p["token"], vaults()[p["address"]][2], p["first_seen"] + a, feed, times, sol)
+        return None if time.time() > end else look(p["address"], p["token"], vaults()[p["address"]][2], p["first_seen"] + a, feed, times, sol, vaults()[p["address"]][3])
     for a in AFTER:
         todo = [(p, a) for p in ps if due(p, a) and (a == 0 or rich(p))]
         random.Random(a).shuffle(todo)                      # when time runs out, what is missing is missing at random

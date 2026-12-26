@@ -31,6 +31,10 @@ def main(a):
     elif what == "rates":
         from memelab.data import rates
         print({k: v for k, v in rates.run().items() if k != "rows"})
+    elif what == "summary":
+        from memelab.data import summary
+        for k, v in summary.run()["lists"].items():
+            print(k, v["pools"], v["first_look"], *["\n   %s %s" % z for z in v["after"].items()])
     elif what == "again":
         from memelab.data import watch
         print("looks added:", watch.again())

@@ -10,7 +10,22 @@ Every pump.fun coin that sells out its launch curve is moved into a real pool by
 - **Most of them are tiny.** A large part opens with under $50 of cash in the pool. Those come back as `unknown: no good first look` because nobody can put $100 in: always print how many.
 - It is NOT all launches: most pump.fun coins never graduate. It is one launch site on one chain, in one holiday week.
 - `null` volume / buys / sells = not measured, not zero. Missing look = the node did not answer (unknown).
-- Priced in SOL (or a dollar coin); pools priced in anything else have no USD looks. `store/quotes.json` names them. SOL in USD: Binance hourly close.
+- Priced in SOL (or a dollar coin); pools priced in anything else have no USD looks. `store/vaults.json` = each pool's coin account, cash account, quote coin, pretend cash. SOL in USD: Binance hourly close.
+
+- **Pretend cash (found and fixed 12-26).** Newer pump.fun pools count about 17.58 SOL (~$1,050) in their price that is NOT in the pool. Price = (real + pretend) / coins, the same as
+  the charts show. `liq` here = twice the REAL cash, so an emptied pool reads as empty. DexScreener's own number still shows ~$1,000 for such a pool: our DexScreener looks are
+  corrected too (`dex: "pumpswap"`). Checked against GeckoTerminal's 1-minute bars on 6 pools, at 1 minute and at 1 hour: same prices.
+
+## 1b. ALL launches (`how: "launch_chain"`): "what if I buy a brand new coin"
+Random moments on the chain, one random launch each, graduated or not. Looks at +1 min, then +1 h, +6 h, +1 d, and one look "now" that serves 3 d / 7 d.
+Most have under $100 of real money in them after ONE minute, so `outcome()` says `unknown: no good first look`. That is a RESULT, not a gap: count it as "nothing there to buy or sell".
+Tell it apart from a real gap with `memelab.data.summary.opening(looks, pool)`: `money`, `tiny`, `gone`, `no_value` (priced in another coin), `not_looked`.
+`store/rates.json`: launches a day, graduates a day, graduates per 100 launches (estimates with their range).
+
+## 1c. The live lists (from the evening of 12-26, one evening only)
+`launch` (rugcheck's newest), `new_pools` (GeckoTerminal), `profile` / `boosted` / `takeover` (people paid or asked to be shown: adverts, not a fair sample), `big` (big today = survivors).
+Looks at first sight, then 10 min, 30 min, 1 h, 2 h, 6 h, 1 d, 3 d, 7 d, as far as the collector was running. Never add different lists together.
+`store/summary.json` = every list, how many had money in them, and what $100 became after costs. Rebuild: `python -m memelab.data summary`.
 
 ## 2. Listed coins (`listed/`)
 `loader.listed()` / `loader.bars("DOGE", "1d")`; `"1h"` exists for 14 symbols, last 180 days. BTC, ETH, SOL are `kind: "bench"`: leave them out of a meme average.
@@ -19,4 +34,5 @@ Every pump.fun coin that sells out its launch curve is moved into a real pool by
 - Kraken-only coins go back 720 days at most. The first bar is the first day of THAT source, not the coin's birth.
 
 ## Commands
-`python -m memelab.data listed` | `graduated [per day] [days] [seconds]` | `looks [seconds]`. All of them only add what is missing, safe to repeat.
+`python -m memelab.data listed` | `graduated [per day] [days] [seconds]` | `looks [seconds]` | `now` | `launches <n> <from hours ago> <to hours ago> [seconds]` |
+`watch [minutes]` | `again` | `rates` | `summary`. All of them only add what is missing, safe to repeat.

@@ -15,7 +15,7 @@ from memelab.data import net, store
 DS, SRC = "https://api.dexscreener.com", "dexscreener"
 AGES = [600, 1800, 3600, 2 * 3600, 6 * 3600, 86400, 3 * 86400, 7 * 86400]      # looks after first sight
 CHAINS = {"solana", "base", "bsc", "ethereum"}
-CAP = {"launch": 500, "profile": 250, "boosted": 150, "takeover": 60, "new_pools": 300, "big": 40}     # new pools per UTC day and list, so the store stays small
+CAP = {"launch": 900, "profile": 250, "boosted": 150, "takeover": 60, "new_pools": 300, "big": 40}     # new pools per UTC day and list, so the store stays small
 LISTS = [("boosted", DS + "/token-boosts/latest/v1"), ("boosted", DS + "/token-boosts/top/v1"), ("profile", DS + "/token-profiles/latest/v1"),
          ("takeover", DS + "/community-takeovers/latest/v1")]
 BIG = {"WIF": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "BONK": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "POPCAT": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
@@ -35,8 +35,34 @@ def num(x):
 
 def to_snap(pid, p, t):
     v, h = p.get("volume") or {}, (p.get("txns") or {}).get("h1") or {}
-    return store.snap(pid, t, True, num(p.get("priceUsd")), num((p.get("liquidity") or {}).get("usd")), num(p.get("fdv")), num(v.get("h1")) or 0.0, num(v.get("h24")) or 0.0,
+    price, liq = num(p.get("priceUsd")), num((p.get("liquidity") or {}).get("usd"))
+    if p.get("dexId") == "pumpswap" and liq is not None:    # the site counts pretend cash (about 1,000 USD) in these pools: use twice the real cash side instead
+        cash, nat = num((p.get("liquidity") or {}).get("quote")), num(p.get("priceNative"))
+        liq = 2 * cash * price / nat if cash is not None and nat and price else None
+    return store.snap(pid, t, True, price, liq, num(p.get("fdv")), num(v.get("h1")) or 0.0, num(v.get("h24")) or 0.0,
                       h.get("buys"), h.get("sells"), SRC)
+
+
+_sol = None
+
+
+def fill(rows, dex):
+    """DexScreener gives no liquidity for a launch curve. Read the real money in it from the chain (twice the real SOL), so a cost can be worked out."""
+    global _sol
+    from memelab.data import chain, launches
+    want = [r for r in rows if r["found"] and r["liq"] is None and dex.get(r["id"]) == "pumpfun"]
+    if want:
+        if _sol is None or time.time() - _sol[0] > 1800:
+            _sol = (time.time(), chain.Sol(time.time() - 7200, time.time()))
+        got, px = launches.curves([r["id"].split(":", 1)[1] for r in want]), _sol[1].at(time.time())
+        for r in want:
+            c = got.get(r["id"].split(":", 1)[1])
+            if c and not c[2]:
+                r["liq"] = store.sig(c[1] * px)
+                if r["price"] is None:
+                    r["price"], r["fdv"] = store.sig(c[0] * px), store.sig(c[0] * px * 1e9)
+                r["source"] = SRC + "+chain"
+    return rows
 
 
 def meet(chain, tokens, how):
@@ -55,6 +81,7 @@ def meet(chain, tokens, how):
             q = (num((p.get("liquidity") or {}).get("usd")) or 0, num((p.get("volume") or {}).get("h24")) or 0)
             if tok and (tok not in best or q > best[tok][0]):
                 best[tok] = (q, p)
+        first, dex = [], {}
         for tok in part:
             if tok not in best:
                 none.append(tok)
@@ -64,7 +91,9 @@ def meet(chain, tokens, how):
                 row = store.pool(chain, p["pairAddress"], tok, p["baseToken"].get("symbol"), p.get("dexId"), int(c // 1000) if c else None, t, how, SRC)
                 if store.add_pools([row]):
                     room -= 1
-                    store.add_snaps([to_snap(row["id"], p, t)])
+                    first.append(to_snap(row["id"], p, t))
+                    dex[row["id"]] = row["dex"]
+        store.add_snaps(fill(first, dex))
     return none
 
 
@@ -86,7 +115,7 @@ def again(now=None, slack=0.5):
             if not isinstance(r, dict) or "schemaVersion" not in r:
                 continue                                    # no answer is not "gone"
             t, got = int(time.time()), {p["pairAddress"].lower(): p for p in r.get("pairs") or []}      # one address differing only by case does not happen in a batch of 30
-            n += store.add_snaps([to_snap(p["id"], got[p["address"].lower()], t) if p["address"].lower() in got else store.snap(p["id"], t, False, source=SRC) for p in part])
+            n += store.add_snaps(fill([to_snap(p["id"], got[p["address"].lower()], t) if p["address"].lower() in got else store.snap(p["id"], t, False, source=SRC) for p in part], {p["id"]: p["dex"] for p in part}))
     return n
 
 

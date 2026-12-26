@@ -114,7 +114,7 @@ def look(p, at, feed, times, sol):
             return None
         o = chain.opened(t)
         if o:                                               # it graduated before this look: read the real pool instead
-            s = chain.look(o[0], o[1], o[2], at, feed, times, sol) if o[2] in (chain.WSOL, *chain.STABLE) else None
+            s = chain.look(o[0], o[1], o[2], at, feed, times, sol, chain.pretend([o[0]])[o[0]]) if o[2] in (chain.WSOL, *chain.STABLE) else None
             return s and dict(s, id=p["id"])
         s = state(t, p["token"])
         if s:
@@ -152,27 +152,42 @@ def looks(workers=5, budget=600, newest_first=True):
     return n, miss
 
 
+def curves(addresses):
+    """{address: (price in SOL, liq in SOL, sold out)} for launch curves as they stand now, 90 a call. Not a launch curve, or priced in another coin than SOL = left out. An account that is gone = None."""
+    out = {}
+    for i in range(0, len(addresses), 90):
+        part = addresses[i:i + 90]
+        ok, r = net.rpc(chain.DEEP, "getMultipleAccounts", [part, {"encoding": "base64"}])
+        if not ok or not r:
+            continue
+        for a, x in zip(part, r["value"]):
+            if x is None:
+                out[a] = None
+            elif x["owner"] == PUMP:
+                d = base64.b64decode(x["data"][0])
+                if len(d) >= 115 and d[83:115] != bytes(32) and b58(d[83:115]) != chain.WSOL:
+                    continue                                # priced in some other coin: we cannot say what it is worth in USD, so we say nothing
+                vt, vs, rt, rs, _ = struct.unpack_from("<5Q", d, 8)
+                out[a] = mark((vs / 1e9, vt / 1e6, rs / 1e9, rt / 1e6), 1.0) + (bool(d[48]),)
+    return out
+
+
 def now_looks():
     """How every sampled launch stands right now, 90 curves a call; graduates are looked up at DexScreener."""
     ps, t = loader.pools(HOW), int(time.time())
     sol, out, grads = chain.Sol(t - 7200, t), [], []
-    for i in range(0, len(ps), 90):
-        part = ps[i:i + 90]
-        ok, r = net.rpc(chain.DEEP, "getMultipleAccounts", [[p["address"] for p in part], {"encoding": "base64"}])
-        if not ok or not r:
+    got = curves([p["address"] for p in ps])
+    t, px = int(time.time()), sol.at(time.time())
+    for p in ps:
+        if p["address"] not in got:
             continue
-        t = int(time.time())
-        for p, a in zip(part, r["value"]):
-            if a is None:
-                out.append(store.snap(p["id"], t, False, source=SRC + "-now"))
-                continue
-            d = base64.b64decode(a["data"][0])
-            vt, vs, rt, rs, _ = struct.unpack_from("<5Q", d, 8)
-            if d[48]:
-                grads.append(p)
-                continue
-            price, liq = mark((vs / 1e9, vt / 1e6, rs / 1e9, rt / 1e6), sol.at(t))
-            out.append(store.snap(p["id"], t, True, price, liq, fdv=price * 1e9, source=SRC + "-now"))
+        c = got[p["address"]]
+        if c is None:
+            out.append(store.snap(p["id"], t, False, source=SRC + "-now"))
+        elif c[2]:
+            grads.append(p)
+        else:
+            out.append(store.snap(p["id"], t, True, c[0] * px, c[1] * px, fdv=c[0] * px * 1e9, source=SRC + "-now"))
     from memelab.data import watch
     for i in range(0, len(grads), 30):
         part = grads[i:i + 30]

@@ -59,6 +59,14 @@ class Chain(unittest.TestCase):
         t = {"meta": {"postTokenBalances": [b("C", 5 * 10 ** 6, 6, "P"), b(chain.WSOL, 2 * 10 ** 9, 9, "P"), b("C", 9, 6, "someone")]}}
         self.assertEqual(chain.held(t, "P"), {"C": 5.0, chain.WSOL: 2.0})
 
+    def test_pretend_cash_is_not_money(self):
+        price, liq = chain.value(1e9, 0.0, 17.58, 60)                       # an emptied pool: still shows a price, holds nothing
+        self.assertGreater(price, 1e-6)
+        self.assertEqual(liq, 0)
+        from memelab.data import watch
+        s = watch.to_snap("solana:Aa", {"dexId": "pumpswap", "priceUsd": "0.0000011", "priceNative": "0.0000000183", "liquidity": {"usd": 1060, "base": 9.6e8, "quote": 0.02}}, 1)
+        self.assertLess(s["liq"], 3)
+
     def test_first_look_is_not_the_opening(self):
         for p in loader.pools():
             if p["how"] in ("graduated", "launch_chain"):
