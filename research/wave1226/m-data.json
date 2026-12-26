@@ -1,0 +1,78 @@
+{
+ "lane": "m-data",
+ "done": false,
+ "summary": "The meme coin data store is up and honest: famous coins with full history and new coins read straight from the public chains, dead ones counted. The first answer is plain: $100 put into a random new coin is almost always gone within an hour.",
+ "items": [
+  {
+   "t": "Daily prices for 77 meme coins plus bitcoin, ether and solana, delisted ones kept",
+   "k": "new",
+   "p": "memelab/store/listed/"
+  },
+  {
+   "t": "New coin pools are read from the public chain itself, not from a website's list, so coins that died are counted too",
+   "k": "new",
+   "p": "memelab/data/chain.py"
+  },
+  {
+   "t": "A random draw of ALL pump.fun launches, including the ones that never became a real pool",
+   "k": "new",
+   "p": "memelab/data/launches.py"
+  },
+  {
+   "t": "Pump.fun pools count about 17.58 SOL (around $1,000) that is not in the pool: a site can show $1,000 of liquidity in a coin that would pay you almost nothing. Found, corrected everywhere, checked on 6 pools against a second source",
+   "k": "found",
+   "p": "memelab/data/chain.py"
+  },
+  {
+   "t": "Spam transactions were hiding the busier coins from the sample (85 of 315): now read from the balances instead, so the result does not lean to the dead ones",
+   "k": "fix",
+   "p": "memelab/data/launches.py"
+  },
+  {
+   "t": "Two famous coins (Hawk Tuah, Libra) pointed to the wrong price history: taken out instead of guessed",
+   "k": "fix",
+   "p": "memelab/data/listed.py"
+  },
+  {
+   "t": "A live watcher meets new, advertised and big coins and looks again at 10 minutes, 30 minutes, 1 hour and later",
+   "k": "new",
+   "p": "memelab/data/watch.py"
+  },
+  {
+   "t": "1-minute prices for the first 6 hours of randomly drawn new pools, for testing exits on a fair sample",
+   "k": "new",
+   "p": "memelab/data/poolbars.py"
+  },
+  {
+   "t": "A second chain: 453 random new Uniswap v2 pairs on Base over 10 days. 339 had money in them after a minute, 337 of those were emptied within one hour",
+   "k": "result",
+   "p": "memelab/data/basechain.py"
+  },
+  {
+   "t": "About 53,000 coins are launched on pump.fun a day (estimate, range 47,000 to 59,000). About 1.5 in 100 ever reach a real pool",
+   "k": "result",
+   "p": "memelab/store/rates.json"
+  },
+  {
+   "t": "$100 in each of 77 famous meme coins, one week after its first day on record: half of them are worth $7 or less today, 4 are up, 8 beat bitcoin. And these are the ones that got famous",
+   "k": "result",
+   "p": "memelab/store/summary.json"
+  },
+  {
+   "t": "Half of those 77 sit 98% or more under their high",
+   "k": "result",
+   "p": "memelab/store/listed/index.json"
+  },
+  {
+   "t": "Our chain prices were checked against a second source on 49 pools at 1 minute, 1 hour and 6 hours: 146 of 147 agree",
+   "k": "test",
+   "p": "memelab/data/check.py"
+  }
+ ],
+ "wire": [
+  "nightly run (paper data only, about 12 minutes): python -m memelab.data nightly"
+ ],
+ "left": [
+  "Looks are still being filled in tonight"
+ ]
+}

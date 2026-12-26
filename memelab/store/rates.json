@@ -1,0 +1,114 @@
+{
+ "at": 1798325536,
+ "from_day": "2026-12-19",
+ "to_day": "2026-12-25",
+ "moments": 24,
+ "launches_per_day": 52982,
+ "launches_per_day_low": 47447,
+ "launches_per_day_high": 58517,
+ "mover_ok_per_day": 1390,
+ "share_that_open_a_pool": 0.579,
+ "share_n": 484,
+ "graduates_per_day": 804,
+ "graduates_per_100_launches": 1.52,
+ "graduates_se_pct": 3.9,
+ "note": "estimate from random moments on the public chain: launches = good transactions of pump.fun's mint address, graduates = pools its mover opened",
+ "rows": [
+  {
+   "t": 1797649927,
+   "per_hour": 1819
+  },
+  {
+   "t": 1797668975,
+   "per_hour": 1397
+  },
+  {
+   "t": 1797696126,
+   "per_hour": 1848
+  },
+  {
+   "t": 1797727002,
+   "per_hour": 1970
+  },
+  {
+   "t": 1797751672,
+   "per_hour": 1515
+  },
+  {
+   "t": 1797778808,
+   "per_hour": 1881
+  },
+  {
+   "t": 1797796224,
+   "per_hour": 2566
+  },
+  {
+   "t": 1797831806,
+   "per_hour": 1353
+  },
+  {
+   "t": 1797848085,
+   "per_hour": 1357
+  },
+  {
+   "t": 1797878302,
+   "per_hour": 2545
+  },
+  {
+   "t": 1797906717,
+   "per_hour": 2560
+  },
+  {
+   "t": 1797915926,
+   "per_hour": 1787
+  },
+  {
+   "t": 1797963032,
+   "per_hour": 2699
+  },
+  {
+   "t": 1797984677,
+   "per_hour": 2500
+  },
+  {
+   "t": 1798008106,
+   "per_hour": 1912
+  },
+  {
+   "t": 1798027434,
+   "per_hour": 2055
+  },
+  {
+   "t": 1798044887,
+   "per_hour": 2613
+  },
+  {
+   "t": 1798075856,
+   "per_hour": 2908
+  },
+  {
+   "t": 1798093195,
+   "per_hour": 2421
+  },
+  {
+   "t": 1798130121,
+   "per_hour": 3116
+  },
+  {
+   "t": 1798165306,
+   "per_hour": 2522
+  },
+  {
+   "t": 1798184065,
+   "per_hour": 2044
+  },
+  {
+   "t": 1798193241,
+   "per_hour": 2097
+  },
+  {
+   "t": 1798234678,
+   "per_hour": 3497
+  }
+ ]
+}
