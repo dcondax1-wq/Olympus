@@ -1,7 +1,7 @@
 {
  "lane": "k-red",
  "done": false,
- "summary": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; seven bugs that flattered the paper record are fixed.",
+ "summary": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
  "items": [
   {
    "t": "Sets that must add up can be bought under what they pay: dead. Dec 26, 14,201 open events and 111,753 markets: 0 sets below their payout after fees, the best 14 cost 0.00c to 0.14c too much. In the old quotes: $0.30 in six weeks for one of every set, and only 17 of the 28 moments had a trade on every leg. Paper counts a half-filled set as free; in real life it is a loss.",
@@ -99,6 +99,11 @@
    "p": "kalshilab/paper.py"
   },
   {
+   "t": "The 95% range is above zero, so the rule is proven: bug fixed. Should happen 2.5% of the time. It happens 4% at 50c on 25 to 60 days (fine), but at 95c 32% on 10 days, 21% on 25 days, 9% on 60 days; at 98c 63%, 30% and 22%. A range made of wins alone is always above zero. Rule for every lane and for bets above 85c: at least 5 losing days inside the sample before the range means anything. The paper desk now asks for 5 winning and 5 losing draws before it says 'enough'.",
+   "k": "fix",
+   "p": "research/kalshi26/k-red/range_check.json"
+  },
+  {
    "t": "Gold rises into the futures close (16:45 UP): watch. While Kalshi listed 17:00 to 17:15 ET, gold 'rose' on 86% of days by 7.5 hundredths of a percent with the futures market closed, and gave 3 back at 18:00. That smells like the way the price index is put together (likely, not proven), not like gold being bought. Kalshi removed that window on Oct 1. The 16:45 bet can go the same way overnight.",
    "k": "found",
    "p": "research/kalshi26/k-red/clock_why.json"
@@ -112,6 +117,16 @@
    "t": "On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c: watch. 305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked.",
    "k": "found",
    "p": "research/kalshi26/k-red/weather_attack.py"
+  },
+  {
+   "t": "Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets: watch. 26 days, about 6 strikes a day that win and lose together: some 33c won on a good day against about $1 a strike on a day with a big move. If a big enough move comes once in 8 days (then it earns nothing) a run this clean still happens about 1 time in 7, and it is the best of 20 cells. The other hours of the same rule: 12 h -0.8c, 6 h +1.3c. The frozen test on older days is right, but 'range above zero' is a trap when nothing has lost: every redraw wins. It needs several losing days inside the sample.",
+   "k": "found",
+   "p": "research/kalshi26/k-red/KILL_LIST.md"
+  },
+  {
+   "t": "'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%: watch. A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet.",
+   "k": "found",
+   "p": "research/kalshi26/k-red/KILL_LIST.md"
   }
  ],
  "wire": [],

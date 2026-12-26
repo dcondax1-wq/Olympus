@@ -95,6 +95,14 @@ def test_a_half_filled_set_is_not_free(tmp_path):
     assert L.ledger.kind("miss")[0]["stuck"] > .06        # three legs, 2c of spread each, plus two fees each
 
 
+def test_forty_wins_without_a_loss_prove_nothing():
+    """At 95c a rule with no edge often shows 40 wins in a row; a range made of wins alone sits above zero whatever the truth."""
+    row = lambda i, won: {"pnl": .05 if won else -.95, "cost": .95, "fee": 0.0, "ev": 0.0, "event": f"E{i}"}  # noqa: E731
+    assert not metrics.trades([row(i, True) for i in range(40)])["enough"]
+    assert not metrics.trades([row(i, i > 1) for i in range(40)])["enough"]
+    assert metrics.trades([row(i, i % 5 > 0) for i in range(40)])["enough"]
+
+
 if __name__ == "__main__":
     import pytest
     sys.exit(pytest.main(["-q", __file__]))

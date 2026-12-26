@@ -1,6 +1,6 @@
 {
  "at": "2026-12-26",
- "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; seven bugs that flattered the paper record are fixed.",
+ "top": "The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.",
  "left": [
   "The clock against every other clock at real asks since Nov 19: running.",
   "The half public and near certain claims on markets that closed after they were written: running.",
@@ -198,6 +198,31 @@
    "attack": "Error of the nowcast against error of the price; best rule against luck",
    "number": "On CPI, core CPI and yearly CPI the price was closer every time. Betting the nowcast: -2.4% per $1 on 360 bets. 40 rules, best t 1.85, luck gives 2.79. The +21.9% (nowcast mixed in) is 37 bets on 24 days: ignore it.",
    "verdict": "dead"
+  },
+  {
+   "id": "cr-tail",
+   "lane": "k-crypto",
+   "claim": "Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets",
+   "attack": "Count days, not strikes, and ask what one bad day costs",
+   "number": "26 days, about 6 strikes a day that win and lose together: some 33c won on a good day against about $1 a strike on a day with a big move. If a big enough move comes once in 8 days (then it earns nothing) a run this clean still happens about 1 time in 7, and it is the best of 20 cells. The other hours of the same rule: 12 h -0.8c, 6 h +1.3c. The frozen test on older days is right, but 'range above zero' is a trap when nothing has lost: every redraw wins. It needs several losing days inside the sample.",
+   "verdict": "watch"
+  },
+  {
+   "id": "say-rec",
+   "lane": "k-bias",
+   "claim": "'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%",
+   "attack": "Is that an edge or just a description?",
+   "number": "A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet.",
+   "verdict": "watch"
+  },
+  {
+   "id": "range-trap",
+   "lane": "all lanes",
+   "claim": "The 95% range is above zero, so the rule is proven",
+   "attack": "Make up bets with NO edge and run the shared range on them (600 worlds each)",
+   "number": "Should happen 2.5% of the time. It happens 4% at 50c on 25 to 60 days (fine), but at 95c 32% on 10 days, 21% on 25 days, 9% on 60 days; at 98c 63%, 30% and 22%. A range made of wins alone is always above zero. Rule for every lane and for bets above 85c: at least 5 losing days inside the sample before the range means anything. The paper desk now asks for 5 winning and 5 losing draws before it says 'enough'.",
+   "verdict": "bug fixed",
+   "p": "research/kalshi26/k-red/range_check.json"
   }
  ]
 }

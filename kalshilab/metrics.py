@@ -40,7 +40,7 @@ def trades(rows) -> dict:
                avgWin=S.mean(win) if win else None, avgLoss=S.mean(lose) if lose else None, expected=sum(r["ev"] for r in rows), roi=sum(x) / cost if cost else None,
                pf=sum(win) / -sum(lose) if lose and sum(lose) < 0 else None, losingStreak=worst, shortfall=S.mean(tail), perEvent=S.mean(e),
                perEventLo=S.mean(e) - 1.96 * se if se is not None else None, perEventHi=S.mean(e) + 1.96 * se if se is not None else None,
-               enough=len(e) >= 30)
+               enough=len(e) >= 30 and min(sum(v > 0 for v in e), sum(v <= 0 for v in e)) >= 5)    # a record with no losses yet has no honest range
     return out
 
 

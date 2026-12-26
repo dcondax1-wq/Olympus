@@ -1,10 +1,10 @@
 # Kalshi kill list (k-red, Dec 26 2026)
 
-The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; seven bugs that flattered the paper record are fixed.
+The gold and silver clock was a real find but is shrinking (59% won on all six legs since, 54c paid) and rests on one leg; sets that add up are dead; two older claims are weaker than written; eight things that flattered the paper record are fixed, one of them the yardstick for near-certain bets.
 
 Dead = do not spend another hour. Wounded = the old number is too good, use the new one. Stands = I could not break it. Paper only, whatever the verdict.
 
-dead: 6 | wounded: 4 | stands: 2 | bug fixed: 7 | watch: 3
+dead: 6 | wounded: 4 | stands: 2 | bug fixed: 8 | watch: 5
 
 ## Dead
 
@@ -44,6 +44,7 @@ dead: 6 | wounded: 4 | stands: 2 | bug fixed: 7 | watch: 3
 | **Open bets are valued at what they could be sold for** (kalshilab) | Hold more than the best bid wants | All contracts were valued at the best bid even when it wanted one. Now the bids are walked; the rest is worth nothing. |
 | **Worst fall on the page** (kalshilab) | Lose before the first mark | A loss before the first mark was invisible. The start of the account now counts. |
 | **A set that cannot be filled costs nothing** (kalshilab) | Buy three legs, let the fourth run away | Paper called it a free miss. In real life the three bought legs must be sold again at the bid with two fees each. That loss is now written on every missed set ('stuck'); it is not taken from the paper balance. |
+| **The 95% range is above zero, so the rule is proven** (all lanes) | Make up bets with NO edge and run the shared range on them (600 worlds each) | Should happen 2.5% of the time. It happens 4% at 50c on 25 to 60 days (fine), but at 95c 32% on 10 days, 21% on 25 days, 9% on 60 days; at 98c 63%, 30% and 22%. A range made of wins alone is always above zero. Rule for every lane and for bets above 85c: at least 5 losing days inside the sample before the range means anything. The paper desk now asks for 5 winning and 5 losing draws before it says 'enough'. |
 
 ## Watch
 
@@ -52,6 +53,8 @@ dead: 6 | wounded: 4 | stands: 2 | bug fixed: 7 | watch: 3
 | **Gold rises into the futures close (16:45 UP)** (kalshilab) | Look at the hour when gold futures are shut | While Kalshi listed 17:00 to 17:15 ET, gold 'rose' on 86% of days by 7.5 hundredths of a percent with the futures market closed, and gave 3 back at 18:00. That smells like the way the price index is put together (likely, not proven), not like gold being bought. Kalshi removed that window on Oct 1. The 16:45 bet can go the same way overnight. |
 | **The paper desk tests the gold and silver clock** (kalshilab) | Compute the most the desk may pay | The rule that was tested pays up to 70c. The engine's careful sizing stops at 50c, so it would skip 164 of the 290 tested bets. Its paper record will be about a different rule. Now said on the strategy card. |
 | **On days when the forecast models agree (1F), the favourite temperature bucket the evening before is too cheap: +6.5c** (k-weather) | Look for missing buckets, old quotes, one city, one price, the count of tries | 305 bets, 145 days, 56.5c paid, 64.6% won, +6.5c (range +0.7c to +12c). All six buckets are always there, fresh quotes give the same (+6.7c), the slope with disagreement is regular. Against it: found after about 83 tries (chance 1.5% alone, far from enough); Los Angeles is half the profit, without it +4.4c; above 65c it loses 4c; the bets where the forecast itself agrees with the favourite earn only +3.8c. Everything hangs on Nov 11 - Dec 25, not read yet when I looked. |
+| **Bitcoin at 5 PM: sell the 3 to 12c long shots 20 hours before, 1 loss in 137 bets** (k-crypto) | Count days, not strikes, and ask what one bad day costs | 26 days, about 6 strikes a day that win and lose together: some 33c won on a good day against about $1 a strike on a day with a big move. If a big enough move comes once in 8 days (then it earns nothing) a run this clean still happens about 1 time in 7, and it is the best of 20 cells. The other hours of the same rule: 12 h -0.8c, 6 h +1.3c. The frozen test on older days is right, but 'range above zero' is a trap when nothing has lost: every redraw wins. It needs several losing days inside the sample. |
+| **'Will X say Y': a word said in 4 of 5 earlier events comes again 79% of the time, in under 1 of 5 only 15%** (k-bias) | Is that an edge or just a description? | A description. No price is in it. It is worth money only if the ask is under those numbers after the fee, and no result on that is out yet. |
 
 ## Not checked yet
 
