@@ -62,7 +62,7 @@
    "id": "review",
    "title": "Review",
    "line": "Close the day, read your week, see your year",
-   "src": "./review.js?v=212679787",
+   "src": "./review.js?v=264686818",
    "slots": [
     "today-end"
    ],
@@ -77,7 +77,7 @@
    "id": "remind",
    "title": "Reminders",
    "line": "Alarms, lock screen, move to another device",
-   "src": "./remind.js?v=113141308",
+   "src": "./remind.js?v=174188761",
    "slots": [
     "today-top"
    ],
