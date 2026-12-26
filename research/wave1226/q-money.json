@@ -1,6 +1,6 @@
 {
  "lane": "q-money",
- "done": false,
+ "done": true,
  "summary": "Every dollar on the Money pages checked against its source file; the wrong ones fixed: real spend $392.20 (not $135), no payout dates while trading is off, the funded account from $0, one set of estimates.",
  "items": [
   {
@@ -244,7 +244,7 @@
    "p": "tools/web_public/business/plan.js"
   },
   {
-   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows practice profit, all: +$1,946, the same as Money Truth",
+   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows sim profit: +$1,946, the same as Money Truth",
    "k": "fix",
    "p": "tools/web_public/business/dashkit.js"
   },
@@ -286,7 +286,7 @@
  "left": [
   "Goals, week and accounts carry his keep-alive to-do for Mon Dec 28 ('type your phrase'). It is his own step from STATE.md but reads against wave rule 1: the lead decides",
   "The pipeline page's savings goal (name and amount) and the tax page's state and county are personal details on a public site: the lead decides",
-  "tests/test_no_old_nav.py is red before this branch too (renaissance/rooms.js lines 33-34, a file nobody edits here)",
+  "If a Rapid EOD account is ever funded, the Payouts and fees card (olympus/pulse.js) still uses the Builder 25K payout lines: not needed today, both Rapids are evals",
   "week.json and lab.json were corrected in place; the PC's next Friday build writes them with the fixed code (the Lab last ran Nov 19)",
   "The browser halves of the Python tests cannot run here (no Python browser driver); the pages were opened with node instead"
  ]
