@@ -269,7 +269,8 @@ const entriesNow = () => { const out = []; try { for (let i = 0; i < localStorag
 /** put a set of keys on the phone, all or nothing */
 function writeAll(keys) {
   const was = {}; for (const k of Object.keys(keys)) was[k] = localStorage.getItem(k);
-  const put = (o) => { for (const k of Object.keys(o)) if (o[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); };
+  /* what gets shorter goes first: on a nearly full phone the way back always fits, and his plan is never missing for a moment */
+  const grows = (o, k) => (o[k] || '').length - (localStorage.getItem(k) || '').length, put = (o) => { for (const k of Object.keys(o).sort((a, b) => grows(o, a) - grows(o, b))) if (o[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, o[k]); };
   try { put(keys); } catch (e) { try { put(was); } catch (x) { /* what was there fitted before */ } return null; }
   ui.load(); prefs = X.normPrefs(prefsStore.get()); S.changed(null); A.render(); fill(); bus.emit('parts'); bus.emit('restored'); return was;
 }

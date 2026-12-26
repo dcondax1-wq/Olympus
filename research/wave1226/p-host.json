@@ -64,7 +64,7 @@
    "p": "tools/plx_check.mjs"
   },
   {
-   "t": "58 checks on the real planner page with parts broken on purpose, in about 10 seconds",
+   "t": "59 checks on the real planner page with parts broken on purpose, in about 10 seconds",
    "k": "test",
    "p": "tests/test_w26_p-host.mjs"
   },
@@ -90,6 +90,11 @@
   },
   {
    "t": "A part's own page is told when the plan changed around it (an undo, another tab), never while he types; OlyPlx.ask gives parts the host's own restore question",
+   "k": "fix",
+   "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "Data safety: a restore on a nearly full phone could stop half way and leave a mixed plan while it said nothing changed (found by p-remind). Now all or nothing, Undo too. The writeAll wire line in p-remind.json is no longer needed",
    "k": "fix",
    "p": "renaissance/plx/host.js"
   }
