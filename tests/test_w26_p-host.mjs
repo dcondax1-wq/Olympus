@@ -32,7 +32,7 @@ const row = (id, order, slots) => ({ id, title: id, line: '', src: `./${id}.js?v
 
 /* ------------------------------------------------------------------ the page */
 const part = (id, o) => `const M = (window.SEEN ||= {}), S = (M['${id}'] ||= { mount: 0, update: 0, un: 0, ticks: 0 });
-export default { id: '${id}', title: 'Part ${id}', line: 'For the test', slots: ${JSON.stringify(o.slots || ['today-mid'])}, order: ${o.order || 50}, mount(el, api) { S.mount++; S.api = api; ${o.mount || "el.append(api.ui.h('p', { text: 'here is ' + api.id + ' in ' + api.slot }));"} }, update(api) { S.update++; ${o.update || ''} }, unmount() { S.un++; }${o.page ? `, page(el, api) { ${o.page} }` : ''} };`;
+export default { id: '${id}', title: 'Part ${id}', line: 'For the test', slots: ${JSON.stringify(o.slots || ['today-mid'])}, order: ${o.order || 50}, mount(el, api) { S.mount++; S.api = api; ${o.mount || "el.append(api.ui.h('p', { text: 'here is ' + api.id + ' in ' + api.slot }));"} }, update(api) { S.update++; ${o.update || ''} }, unmount() { S.un++; }${o.page ? `, updatePage() { S.up = (S.up || 0) + 1; }, page(el, api) { ${o.page} }` : ''} };`;
 const PARTS = {
   good: part('good', { slots: ['today-mid', 'week-top'], order: 10, page: "S.paged = (S.paged || 0) + 1; S.path = api.path; el.append(api.ui.h('p', { text: 'page of good ' + api.path })); api.signal.addEventListener('abort', () => { S.left = (S.left || 0) + 1; });",
     mount: "const i = api.ui.h('input', { type: 'text', id: 'gi' + api.slot, 'aria-label': 'Say something' }); const sc = api.ui.h('div', { style: 'height:60px;overflow:auto', class: 'sc' }, api.ui.h('div', { style: 'height:400px', text: 'long' })); el.append(api.ui.h('p', { text: 'good is here' }), i, sc); api.every(50, () => { S.ticks++; });" }),
@@ -64,7 +64,7 @@ async function phone(hash, save) {
   await open(hash); return { c, p, errs, open };
 }
 const TASKS = JSON.stringify([{ id: 't1', text: 'Send the proposal', status: 'today', created: 1 }, { id: 't2', text: 'Call the bank', status: 'today', created: 2 }]);
-const SAVE = { 'ren.planner.tasks': TASKS, 'olympus.plx.keepme': '{"n":7}' }, see = (p, id) => p.evaluate((k) => { const s = (window.SEEN || {})[k] || {}; return { mount: s.mount, update: s.update, un: s.un, ticks: s.ticks, paged: s.paged, path: s.path, left: s.left }; }, id);
+const SAVE = { 'ren.planner.tasks': TASKS, 'olympus.plx.keepme': '{"n":7}' }, see = (p, id) => p.evaluate((k) => { const s = (window.SEEN || {})[k] || {}; return { mount: s.mount, update: s.update, un: s.un, ticks: s.ticks, paged: s.paged, path: s.path, left: s.left, up: s.up }; }, id);
 const A1 = async () => {
   const { c, p, errs, open } = await phone('', SAVE);
   const st = Object.fromEntries((await p.evaluate(() => window.OlyPlx.parts())).map((x) => [x.id, x.at.map((a) => a.state).join()]));
@@ -84,7 +84,7 @@ const A1 = async () => {
   /* pages */
   await p.evaluate(() => { window.scrollTo(0, 300); window.SEEN.good.api.go('x/good/now'); }); await p.waitForSelector('#view .wc-x');
   T('a part\'s page opens over the planner with its path', await p.evaluate(() => location.hash === '#x/good/now' && document.querySelector('#view .wc-x').textContent.includes('page of good now') && document.getElementById('wcTitle').textContent === 'Part good'), await p.evaluate(() => [location.hash, document.getElementById('view').textContent.slice(0, 200)]));
-  await p.evaluate(() => { for (let i = 0; i < 3; i++) window.PLANNER.A.render(); }); T('a planner redraw leaves the page as it is', await p.evaluate(() => document.querySelectorAll('#view .wc-x').length === 1 && location.hash === '#x/good/now') && (await see(p, 'good')).paged === 1);
+  await p.evaluate(() => { for (let i = 0; i < 3; i++) window.PLANNER.A.render(); }); T('a planner redraw leaves the page as it is', await p.evaluate(() => document.querySelectorAll('#view .wc-x').length === 1 && location.hash === '#x/good/now') && (await see(p, 'good')).paged === 1 && (await see(p, 'good')).up === 3, await see(p, 'good'));
   await p.evaluate(() => window.SEEN.good.api.go('x/good/later')); await p.waitForTimeout(80); T('deeper into the same page: drawn again with the new path', (await see(p, 'good')).path === 'later' && (await see(p, 'good')).left === 1, await see(p, 'good'));
   await p.goBack(); await p.waitForTimeout(80); await p.goBack(); await p.waitForFunction(() => !document.querySelector('.wc-x')); T('the phone\'s own back gesture goes back a step at a time, then to Today; the page is told', await p.evaluate(() => window.PLANNER.A.route === 'daily') && (await see(p, 'good')).left === 3, [await p.evaluate(() => location.hash), await see(p, 'good')]);
   await p.evaluate(() => window.SEEN.good.api.go('x/good')); await p.waitForSelector('#view .wc-x p'); await p.keyboard.press('Escape'); await p.waitForFunction(() => !document.querySelector('.wc-x')); T('Escape on a computer leaves it too', true);

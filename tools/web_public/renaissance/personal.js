@@ -206,8 +206,8 @@ function plannerEvents(shifts) {
   const out = [];
   for (const sh of shifts) {
     if (!sh.planner) continue;
-    const title = clip('Work' + (sh.place ? ' · ' + sh.place : ''), 200), end = sh.end > sh.start ? sh.end : '';
-    const note = 'From Personal (your work schedule): edit or remove it there.' + (end ? '' : ` Ends ${fmtTime(sh.end)} the next day.`);
+    const title = clip('Work' + (sh.place ? ' · ' + sh.place : ''), 200), end = sh.end !== sh.start ? sh.end : '';   // an end before the start = the next day (plancore.js overnight)
+    const note = 'From Personal (your work schedule): edit or remove it there.' + (sh.end > sh.start ? '' : ` Ends ${fmtTime(sh.end)} the next day.`);
     const base = { title, cal: 'work', start: sh.start, end, until: '', ex: [], remind: 0, loc: sh.place, note, color: '', after: '', source: 'personal' };
     if (sh.kind === 'once') out.push({ id: `${MARK}${sh.id}d`, day: sh.date, repeat: 'none', ...base });
     else for (const w of sh.days) {

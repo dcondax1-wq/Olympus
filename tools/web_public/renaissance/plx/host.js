@@ -213,7 +213,7 @@ function endPage() {
 }
 function drawPage(path) {
   const { id, el } = pageNow; endPage(); clear(el); el.classList.add('plx-body');
-  const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
+  const mod = MODS.find((m) => m.id === id), ac = new AbortController(), mine = pageNow = { id, el, path, ac, api: null }; if (path || location.hash.startsWith('#x/')) { if (location.hash.split('?')[0] !== hashFor(id, path)) history.replaceState(history.state, '', hashFor(id, path)); }
   bus.emit('open', { id, path });
   if (id === 'parts') { partsPage(el, ac.signal); return; }
   const api = mine.api = makeApi(mod, 'page', el, ac.signal, path), bad = (e) => { if (pageNow !== mine) return; say('page', id, e); note('error', { id, what: 'page', e }); broke.set(id, String((e && e.message) || e)); clear(el).appendChild(sorry(id, mod.title, e, () => again(id), true)); };
@@ -347,9 +347,13 @@ export async function start(o) {
   (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { for (const m of MODS) if (!prefs.off.includes(m.id)) getCode(m); if (navigator.storage && navigator.storage.persist && !/firefox/i.test(navigator.userAgent)) navigator.storage.persist().catch(() => {});   /* a phone short of space may clear a site's saves: ask it to keep his (Firefox would show a question) */
     snaps().then((M) => M.keep(ui.now().day, () => X.makeBackup(entriesNow(), Date.now()))).catch(() => {}); });
 }
-window.OlyPlx = { go, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
+window.OlyPlx = { go, ask: askRestore, fill, setOpen: (id, slot, on) => { const r = recs.get(id + '@' + slot); if (r) setOpen(r, on); }, again, restore, backup: () => X.makeBackup(entriesNow(), Date.now()), bus, store: S.store, setOn, parts: () => MODS.map((m) => ({ ...m, on: !prefs.off.includes(m.id), broke: broke.get(m.id) || '', at: [...recs.values()].filter((r) => r.mod.id === m.id).map((r) => ({ slot: r.slot, state: r.state })) })), page: () => (pageNow ? { id: pageNow.id, path: pageNow.path } : null) };
 /** after every redraw of the planner: root holds this page's places */
-export function scan(root) { fill(root, true); }
+export function scan(root) {
+  fill(root, true); const p = pageNow, m = p && p.api && code.get(p.id) && code.get(p.id).m;   // his page is open and the plan changed around it (an undo, another tab)
+  if (m && typeof m.updatePage === 'function') { if (typing(p.el)) p.late = true; else { p.late = false; run(p.id, 'updatePage', () => m.updatePage(p.api)); } }
+}
+D.addEventListener('focusout', () => setTimeout(() => { const p = pageNow; if (p && p.late && !typing(p.el)) scan(D.getElementById('view')); }, 0));
 /** the part's own page into the empty el; { title, line } for the header, false when there is no such part */
 export async function page(id, el) {
   if (id === 'parts' || X.idOk(id)) { const first = asked || X.parseX(COLD); COLD = ''; if (!asked && first && first.id === id) asked = first; }

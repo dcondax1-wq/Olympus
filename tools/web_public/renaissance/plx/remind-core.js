@@ -46,7 +46,7 @@ export function daysOf(e, from, to, C) { const out = []; let d = nextDay(e, from
 export function entries(st, tasks, P, C, today) {
   const out = [], add = (e) => { const own = P.own[e.uid]; e.lead = own != null ? own : e.lead; e.sig = [e.title, e.rule ? e.rule + e.ph : e.day, e.start, e.mins, e.lead, e.loc || '', (e.ex || []).join(), e.end || ''].join('|'); out.push(e); };
   if (P.events) for (const v of st.events) {
-    if (!v.start) continue; const r = EV[v.repeat], a = C.toMin(v.start), e = { uid: v.id, kind: 'event', id: v.id, src: v, title: v.title, day: v.day, start: v.start, mins: v.end ? C.toMin(v.end) - a : 60, lead: v.remind > 0 ? v.remind : P.lead, loc: v.loc, ex: v.ex, end: v.until, rule: r ? ruleOf(r[0], r[1], v.day, { wd: r[2] }, C) : '', ph: r ? phase(r[0], r[1], v.day, C) : '' };
+    if (!v.start) continue; const r = EV[v.repeat], a = C.toMin(v.start), e = { uid: v.id, kind: 'event', id: v.id, src: v, title: v.title, day: v.day, start: v.start, mins: v.end ? (C.toMin(v.end) - a + 1440) % 1440 : 60, lead: v.remind > 0 ? v.remind : P.lead, loc: v.loc, ex: v.ex, end: v.until, rule: r ? ruleOf(r[0], r[1], v.day, { wd: r[2] }, C) : '', ph: r ? phase(r[0], r[1], v.day, C) : '' };
     if (nextDay(e, today, C)) add(e);
   }
   for (const t of tasks) {
@@ -81,11 +81,11 @@ export function foldLine(s) {
 const ymd = (d) => d.replace(/-/g, ''), at = (d, hm) => `${ymd(d)}T${hm.replace(':', '')}00`, utc = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
 
 /** what is new, changed or running out since the last file, and what was in it and is gone here */
-export function diff(list, P, C, now) {
+export function diff(list, P, C, now, epoch) {
   const today = now.day, live = (s) => s.u >= today && (!s.a || s.a > now.ms);   // a: the moment a single alarm rings; one that has rung is no worry
   const fresh = [], changed = [], renew = [], same = [], old = [], seen = new Set(), soon = C.addDays(today, 7);
   for (const e of list) {
-    if (e.lead < 0) continue; seen.add(e.uid); const s = P.sent[e.uid];
+    if (e.lead < 0) continue; seen.add(e.uid); const s = P.sent[e.uid]; if (!e.rule && epoch(e.day, e.start || P.dueAt) <= now.ms) continue;   // its moment is over: no file can ring it
     if (!s) fresh.push(e); else if (s.s !== e.sig) { changed.push(e); }
     else if (e.rule && s.u < soon && nextDay(e, C.addDays(s.u, 1), C)) renew.push(e); else same.push(e);
   }
@@ -119,9 +119,9 @@ export function makeIcs(list, P, C, now, epoch) {
 function dayTrigger(min, lead) { const m = min - lead; return `${m < 0 ? '-' : ''}PT${Math.abs(m)}M`; }
 
 /* ------------------------------------------------------------------ what needs him now (the card on Today) */
-/** rings that have come and are not dealt with: an event until 10 minutes in, everything else for 2 hours. A snoozed one comes back at its time */
+/** rings that have come and are not dealt with: an event until 10 minutes in, everything else with a time for 2 hours (a due day is on the task list already). A snoozed one comes back at its time */
 export function ringing(rings, P, nowMs) {
-  return rings.filter((r) => { if (!r.at) return false; const z = P.snooze[r.key]; if (z) return nowMs >= z && nowMs < z + 72e5; if (P.seen[r.key]) return false; return nowMs >= r.at && nowMs < (r.e.kind === 'event' ? r.startMs + 6e5 : r.startMs + 72e5); });
+  return rings.filter((r) => { if (!r.at) return false; const z = P.snooze[r.key]; if (z) return nowMs >= z && nowMs < z + 72e5; if (P.seen[r.key] || !r.e.start) return false; return nowMs >= r.at && nowMs < (r.e.kind === 'event' ? r.startMs + 6e5 : r.startMs + 72e5); });
 }
 /** the ones whose moment lies in (from, to]: a snooze or the ring itself */
 export const dueNow = (rings, P, from, to) => rings.filter((r) => { const t = P.snooze[r.key] || (P.seen[r.key] ? 0 : r.at); return t > from && t <= to; });
@@ -139,10 +139,10 @@ export function dayCard(st, tasks, C, today, nowMin, max) {
 }
 export const cardText = (d) => [d.title, d.sub, '', ...d.rows.map((r) => (r.time ? r.time + '  ' : '- ') + r.text), d.more ? `and ${d.more} more` : ''].filter((x, i) => x || i === 2).join('\n').trim();
 /** the quick chips under "Remind me": [label, day, hm] that lie ahead of now */
-export function quick(now, st, C) {
+export function quick(now, C) {
   const plus = (m) => { const t = now.min + m, d = t >= 1440 ? C.addDays(now.day, 1) : now.day; return [d, C.toHm(t)]; }, five = (m) => Math.ceil((now.min + m) / 5) * 5 - now.min, tom = C.addDays(now.day, 1), out = [['In 15 min', ...plus(15)], ['In 1 hour', ...plus(five(60))]];
   if (now.min < 18 * 60 - 30) out.push(['Tonight 6 PM', now.day, '18:00']); else if (now.min < 20 * 60 + 30) out.push(['Tonight 9 PM', now.day, '21:00']);
-  out.push(['Tomorrow 9 AM', tom, '09:00']); const mon = C.addDays(C.weekStart(now.day), 7); if (mon !== tom) out.push(['Monday 9 AM', mon, '09:00']);
+  out.push(['Tomorrow 9 AM', tom, '09:00']); if (out.length < 4) out.push(['Tomorrow noon', tom, '12:00']);
   return out;
 }
 export const countWord = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;

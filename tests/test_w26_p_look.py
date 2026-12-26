@@ -89,7 +89,7 @@ def main():
             p.wait_for_timeout(400)
             p.evaluate("PLANNER.A.render()")
             r = p.evaluate("() => [location.hash, wcTitle.textContent, wcSub.textContent, wcBack.innerText.trim(), wcBack.hidden, view.innerText.trim(), window.PAGES]")
-            check("c. #x/foo: the part's title and line, a link back to Week, drawn once", r == ["#x/foo", "Foo", "the line", "Week", False, "foo page", 1], r)
+            check("c. #x/foo: the part's title, no second line, a link back to Week, drawn once", r == ["#x/foo", "Foo", "", "Week", False, "foo page", 1], r)
             p.click("#wcBack")
             p.wait_for_timeout(300)
             check("c. back: Week again, the part was told", p.evaluate("() => [location.hash, window.LEFT]") == ["#weekly", "foo"] and not errs, errs)

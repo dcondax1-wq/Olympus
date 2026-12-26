@@ -8,6 +8,8 @@ c. every tab and every part's own page (#x/<id>): 0 console errors, no sideways 
 d. OPENING WRITES NOTHING to his plan: tasks, events, goals and habits are the same after a walk through every page.
 e. ONE BROKEN PART never breaks the page: the rest of Today still draws.
 f. an empty phone draws every tab.
+g. AN OLD PHONE: a save the way older planners wrote it (bare rows, no new fields, a running habit log, his own decision list) opens in every
+   tab and every part's page, then one task is ticked: nothing he saved is gone or changed. The Settings export holds the parts' entries too.
 """
 from __future__ import annotations
 
@@ -28,6 +30,15 @@ SLOTS = {"today-top", "today-mid", "today-end", "week-top", "week-end", "goals-t
 NOW = "2026-12-28T08:10:00-05:00"
 # page height at 402 x 874 with this same week on the planner of 12-26 17:00, before the wave (pixels)
 BEFORE = {"daily": 3130, "weekly": 2342, "goals": 1470, "tasks": 1309, "more": 1837}
+OLD = {
+    "ren.planner.tasks": json.dumps([{"text": "From the very first planner", "done": False}, {"id": "o2", "text": "Old task with an id", "done": False, "due": "2026-12-28", "note": "keep me", "tags": ["old"], "prio": 2},
+                                     {"id": "o3", "text": "Done long ago", "done": True, "doneAt": 1780000000000}, {"id": "o4", "text": "Every month", "done": False, "due": "2027-01-31", "recur": {"f": "month", "n": 1}, "created": 1780000000000}]),
+    "ren.planner.v2": json.dumps({"events": [{"id": "oe", "title": "Rent", "cal": "personal", "day": "2026-12-01", "start": "09:00", "end": "09:30", "repeat": "monthly", "note": "n"}], "goals": [{"id": "og", "title": "Old goal", "level": "year", "why": "because"}],
+                                  "projects": [{"id": "op", "name": "Old project", "status": "active", "notes": "pn"}], "habits": [{"id": "oh", "name": "Stretch"}], "habitLog": {"2026-12-20": {"oh": 1}, "2026-12-21": {"oh": 1}},
+                                  "notes": [{"id": "on", "title": "T", "text": "Two\nlines"}], "reviews": [{"id": "or", "kind": "evening", "day": "2026-12-20", "a": {"wins": "w"}}],
+                                  "focus": [{"id": "of", "task": "o3", "title": "Done long ago", "start": 1780000000000, "mins": 25}], "prefs": {"wake": "07:00", "sleep": "22:00", "daySet": True}}),
+    "ren.planner.exec": json.dumps({"decisions": [{"id": "od", "title": "Chose A"}]}),
+}
 READ = "() => ({ t: localStorage['ren.planner.tasks'], s: localStorage['ren.planner.v2'] })"
 
 
@@ -135,6 +146,28 @@ def broken(ids):
                     bad[r] = list(f.errs)
                     f.errs.clear()
             out.append(("f. an empty phone: every tab draws, 0 errors", not bad, bad))
+            f = Phone(br, origin, OLD)
+            for r in list(BEFORE) + ["more/settings"] + ["x/" + i for i in ids]:
+                f.open(r)
+            f.open("daily")
+            f.p.locator('#view [data-id="o2"] .wc-check').first.evaluate("(e) => e.click()")
+            f.p.wait_for_timeout(400)
+            now = f.p.evaluate("() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage[k]]))")
+            lost = [k for k in OLD if k not in now]
+            a, b = json.loads(OLD["ren.planner.tasks"]), {t["text"]: t for t in json.loads(now["ren.planner.tasks"])}
+            lost += [f"{t['text']}.{k}" for t in a for k, v in t.items() if b.get(t["text"], {}).get(k) != v and not (t.get("id") == "o2" and k in ("done", "status"))]
+            sa, sb = json.loads(OLD["ren.planner.v2"]), json.loads(now["ren.planner.v2"])
+            for k in ("events", "goals", "projects", "habits", "notes", "reviews", "focus"):
+                rows = {x["id"]: x for x in sb.get(k) or []}
+                lost += [f"{k}.{x['id']}.{q}" for x in sa.get(k) or [] for q, v in x.items() if rows.get(x["id"], {}).get(q) != v]
+            lost += [f"habitLog.{d}" for d, v in sa["habitLog"].items() if sb["habitLog"].get(d) != v]
+            if json.loads(now["ren.planner.exec"]) != json.loads(OLD["ren.planner.exec"]):
+                lost.append("ren.planner.exec")
+            out.append(("g. an old phone's save: after every tab, every part and one tick, nothing he saved is gone or changed", not lost and b["Old task with an id"]["done"] and not f.errs, [lost, f.errs[:3]]))
+            f.p.evaluate("() => window.OlyPlx.store('habits').set({ checks: { '2026-12-28': { sleep: 7 } } })")
+            f.open("more/settings")
+            t = f.p.evaluate("() => document.getElementById('view').textContent")
+            out.append(("g. the Settings export names the parts' entries", "olympus.plx.habits" in t, t[-300:]))
     finally:
         srv.shutdown()
     return out

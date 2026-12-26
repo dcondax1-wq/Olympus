@@ -47,8 +47,8 @@ const shortSpan = (a, b) => { const f = (t) => C.fmtTime(t).replace(':00 ', ' ')
 /** an appointment row (time | category bar | title + where) */
 export function apptRow(x, day, T) {
   const w = whereOf(x), loc = x.loc || x.kind === 'econ' || x.kind === 'k7' ? w : { text: '' }, past = day < T.day || (day === T.day && C.toMin(x.end || x.start) <= T.min);
-  const b = h('button', { type: 'button', class: 'wc-appt' + (past ? ' past' : '') + (x.done ? ' done' : ''), onclick: () => openItem(x), 'aria-label': `${C.fmtTime(x.start)}${x.end ? ' to ' + C.fmtTime(x.end) : ''}: ${x.title}${w.text ? ', ' + w.text : ''}` },
-    h('span', { class: 'tm', text: x.end && x.kind !== 'econ' ? shortSpan(x.start, x.end) : C.fmtTime(x.start).replace(':00 ', ' ') }),
+  const b = h('button', { type: 'button', class: 'wc-appt' + (past ? ' past' : '') + (x.done ? ' done' : ''), onclick: () => openItem(x), 'aria-label': `${C.fmtTime(x.start)}${x.end ? ' to ' + C.fmtTime(x.ends || x.end) : ''}: ${x.title}${w.text ? ', ' + w.text : ''}` },
+    h('span', { class: 'tm', text: x.end && x.kind !== 'econ' ? shortSpan(x.start, x.ends || x.end) : C.fmtTime(x.start).replace(':00 ', ' ') }),
     h('i', { class: 'cb', 'aria-hidden': 'true' }),
     h('span', { class: 'tx' }, h('b', { text: x.title }), loc.text ? h('span', { class: 'wc-meta', text: x.kind === 'k7' ? 'PC report' : loc.text }) : null));
   b.style.setProperty('--cat', x.kind === 'econ' ? 'var(--c-economic)' : x.kind === 'k7' ? 'var(--c-deadlines)' : x.kind === 'fixed' ? 'var(--c-fixed)' : catColor(x));

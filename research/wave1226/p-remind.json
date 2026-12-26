@@ -1,1 +1,116 @@
-{"lane":"p-remind","done":false,"summary":"Your planner's alarms can go into the iPhone's own Calendar in one file, so they ring with the app closed.","items":[{"t":"Reminders page: next alarm, the next 7 days, and one button that puts every alarm in Calendar","k":"new","p":"planner.html#x/remind"}],"wire":[],"left":["being built"]}
+{
+ "lane": "p-remind",
+ "done": true,
+ "summary": "Your planner's alarms go into the iPhone's own Calendar in one file, so they ring with the app closed; and your whole plan moves to the computer and back in one locked file.",
+ "items": [
+  {
+   "t": "One button puts every alarm (events, tasks with a time, due days, goal deadlines) into the phone's Calendar: it rings them, also when Olympus is closed",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "After the first file only new or changed alarms go in the next one, so nothing is put in twice",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "When you move, finish or remove something, its old alarm is named so you can delete it in Calendar",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "Repeating alarms run 12 weeks and are then offered again, so a habit you dropped does not ring for ever",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "Remind me: type it, tap In 15 min, In 1 hour, Tonight or Tomorrow. It becomes a normal task, with Undo",
+   "k": "new",
+   "p": "planner.html#x/remind/add"
+  },
+  {
+   "t": "The next 7 days of alarms in one list; tap one to ring earlier, later or not at all",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "Choose what rings: six switches, with your own times for the morning plan and the evening close",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "A card on Today at the right minute: Done, Snooze 10 min, Hide. It takes no room the rest of the day",
+   "k": "new",
+   "p": "planner.html#daily"
+  },
+  {
+   "t": "Notifications while Olympus is open, only after your tap; the page says plainly that a web app cannot wake a closed iPhone",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "The planner's own alerts could not show as notifications on a phone (phones only take them from the app's background worker). This part sends them the right way",
+   "k": "fix",
+   "p": "renaissance/plx/remind.js"
+  },
+  {
+   "t": "The number of tasks left today on the app icon, if you switch it on",
+   "k": "new",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "Today as a lock screen picture at the iPhone 16 Pro's size, or copied as text",
+   "k": "new",
+   "p": "planner.html#x/remind/picture"
+  },
+  {
+   "t": "Move to the computer and back: plan and every part in one file, locked with your passphrase (AES-256, 600,000 rounds). The passphrase is stored nowhere",
+   "k": "new",
+   "p": "planner.html#x/remind/move"
+  },
+  {
+   "t": "Before a moved file replaces anything it names the tasks that come and go; a wrong passphrase changes nothing; Undo works right after",
+   "k": "new",
+   "p": "planner.html#x/remind/move"
+  },
+  {
+   "t": "Found and handled: the planner's Undo does not tell a part's own page, so a removed reminder stayed on the screen (and would have gone in the file)",
+   "k": "found",
+   "p": "renaissance/plx/remind.js"
+  },
+  {
+   "t": "Found and fixed: a due day already past 9 AM was offered as '1 new alarm' for ever",
+   "k": "fix",
+   "p": "planner.html#x/remind"
+  },
+  {
+   "t": "38 repeats over 125 days, and 35 entries of a real file read back by two outside calendar libraries: the calendar and the planner fall on the same days, 0 wrong",
+   "k": "test",
+   "p": "tests/test_w26_p-remind.mjs"
+  },
+  {
+   "t": "57 checks, among them the real planner page, a move from a phone to a computer, and an iPhone played as far as a test can (share sheet, notifications from the worker)",
+   "k": "test",
+   "p": "tests/test_w26_p-remind.mjs"
+  },
+  {
+   "t": "Found and handled: the installed app sends a fresh start on the planner to Home, so a tapped reminder would have landed there; its address now carries ?stay=1",
+   "k": "found",
+   "p": "renaissance/plx/remind.js"
+  }
+ ],
+ "wire": [
+  "captain, after merging and bump_versions: python tools/plx_manifest.py --apply",
+  "renaissance/plx/host.js, last lines: change window.OlyPlx = { go, to window.OlyPlx = { go, ask: askRestore, (the locked file then asks the host's own restore question; tried, works; without it the part shows the same question itself)",
+  "sw.js, in notificationclick right after e.notification.close(); (a tapped planner reminder opens the planner; without it, it opens Activity): const pg = e.notification.data && e.notification.data.page; if (typeof pg === 'string' && /^renaissance\\/planner\\.html(\\?stay=1)?(#[\\w\\-/]*)?$/.test(pg)) { const to = new URL('./' + pg, self.registration.scope).href; e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => { const c = cs.find((x) => x.url.startsWith(new URL('./renaissance/', self.registration.scope).href)); return c ? c.focus().then((w) => (w || c).navigate(to)).catch(() => self.clients.openWindow(to)) : self.clients.openWindow(to); })); return; }",
+  "renaissance/planner.js openCreate items, after the Task line: ['clock', 'Reminder', 'Rings from your Calendar', () => window.OlyPlx.go('x/remind/add')],",
+  "renaissance/manifest.webmanifest, optional, Android and computers only (an iPhone ignores it): \"shortcuts\": [{ \"name\": \"Remind me\", \"url\": \"planner.html?stay=1#x/remind/add\" }, { \"name\": \"Today\", \"url\": \"planner.html?stay=1#daily\" }]"
+ ],
+ "left": [
+  "Not tried on a real iPhone: adding the calendar file from Files or Mail, the share sheet, the icon number and how Calendar treats a changed alarm",
+  "A web app cannot ring by itself while closed without a push server; the Calendar file is the free way around that",
+  "A widget of our own is not possible for a web app on an iPhone; the phone's Calendar widget shows the alarms instead",
+  "The icon number shares the icon with the trading alerts' count: the last one to write wins",
+  "Host: a part's page hears nothing when the planner is saved or undone; other parts with a page may show old data after Undo"
+ ]
+}

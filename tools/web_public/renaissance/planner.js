@@ -61,6 +61,8 @@ const partOn = (id) => { try { return window.OlyPlx.parts().some((x) => x.id ===
 /** part('auto/2026-12-28') opens that part's page; false when it is off, broken or not here (the caller then opens its own) */
 function part(path) { if (!partOn(String(path).split('/')[0])) return false; window.OlyPlx.go('x/' + path); return true; }
 A.part = part;
+/* a part's address may say more (#x/auto/week, #x/add?text=pay rent): it stays, so a reload and a shared link open the same thing */
+const longer = (want) => want.startsWith('#x/') && (location.hash.startsWith(want + '/') || location.hash.startsWith(want + '?'));
 let entering = false;
 /** go('weekly' | 'daily' | 'daily/focus' | 'tasks' | 'goals' | 'more' | 'more/<dept>' | an old name, params) */
 export function go(k, params) {
@@ -73,7 +75,7 @@ export function go(k, params) {
   if (r.route === 'x' && A.route !== 'x') X.from = hashOf(A.route, A.sub);   // the way back from a part's page
   A.route = r.route; A.sub = r.sub;
   const want = hashOf(r.route, r.sub);
-  if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
+  if (location.hash !== want && !longer(want)) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
   const fab = $('wcAdd'); if (fab) fab.classList.remove('away');
 }
@@ -340,7 +342,7 @@ function boot() {
   A.day = now().day;
   X.cold = location.hash;   // the whole address (#x/auto/week), before the next line shortens it
   const r = parse(location.hash); A.route = r.route; A.sub = r.sub;
-  if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
+  if (location.hash !== hashOf(r.route, r.sub) && !longer(hashOf(r.route, r.sub))) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
   const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; document.documentElement.classList.toggle('un-on', !!x); if (A.route !== 'daily') navInd(true); und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
@@ -388,11 +390,15 @@ function boot() {
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);
   let lastDay = now().day, lastMin = -1;
-  setInterval(() => {
+  const turn = () => {
     const T = now();
-    if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
+    const f = document.activeElement, mid = f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.value && $('view').contains(f);   // half a line typed at midnight is not thrown away
+    if (T.day !== lastDay) { if (mid) return; if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
     if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0 || (!A.sub && window.scrollY < 500)) render(); }   // every minute while the horizon shows the time   // the now-marker and Next Up stay true
-  }, 30000);
+  };
+  setInterval(turn, 30000);
+  /* the phone froze this page in his pocket: the day and the time are right the moment it is back, not half a minute later (he may tap at once) */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) turn(); }); addEventListener('focus', turn);
   window.PLANNER = { ready: () => true, A, C, go };
 }
 boot();
