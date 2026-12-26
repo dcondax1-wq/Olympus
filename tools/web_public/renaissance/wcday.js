@@ -7,12 +7,12 @@
  * Only his entries + read-only rows that say their source (the PC report, the bots' news calendar, the bots' usual hours). No sample data. */
 import * as C from './plancore.js?v=6';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
-  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=8';
-import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=10';
-import { dateBar, newHabit } from './wcweek.js?v=8';
-import { heroCard } from './wchero.js?v=5';
-import { ribbon, placeNext } from './wcribbon.js?v=3';
-import { dawn, slotCard } from './wcdawn.js?v=5';
+  wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, slot, textSheet, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
+import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=11';
+import { dateBar, newHabit } from './wcweek.js?v=9';
+import { heroCard } from './wchero.js?v=6';
+import { ribbon, placeNext } from './wcribbon.js?v=4';
+import { dawn, slotCard } from './wcdawn.js?v=6';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -110,9 +110,13 @@ export function renderDaily(root) {
   const fsug = day >= T.day ? C.suggestFocus(A.st, unbooked(day, T), day, C.dayFocusOf(A.st, day)) : null;
   dawn(day, T, it.timed, nextCard(day, T), bar);   // the horizon over the page (planner.html #wcDawn): his blocks on the hours, the sun at now
   if (day >= T.day) root.appendChild(slotCard(day, T));   // the one next thing: the next free block, or the hour he picked on the horizon
+  const isT = day === T.day, put = (n) => { if (isT) root.appendChild(slot(n)); };   // the parts of plx/ speak about today, so they show on today only
+  put('today-top');
   root.appendChild(top3Panel(day, T, top, fsug));
+  put('today-mid');
   root.appendChild(schedule(day, T, it));   // the day ribbon
   root.appendChild(checklist(day, T, D));   // the last section of Today (owner 2026-12-14: nothing invented after it)
+  put('today-end');
 }
 
 /** the words over the horizon: what is on now (until when) or next (how soon); on another day, the first thing of that day */
