@@ -2,7 +2,7 @@
  * lower (or a cut), white = the same, coral = higher (or a hike): the number of cards is the price the crowd on Kalshi pays, in 100. The strip of light
  * on the balcony's front is how often it really went that way before. The slider walks through the last 90 days and the cards turn.
  * Data: nq/hubs/oddsboard.json (tools/hubs/oddsboard_build.py). Read only, nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { studio, Grade, backdrop } from './film.js?v=1';
 
 const DOC = document, $ = (id) => DOC.getElementById(id), NS = ['http', '://www.w3.org/2000/svg'].join('');
@@ -41,7 +41,7 @@ const hub = {
   id: 'oddsboard', still: 9, clear: 0x000000,
   bloom: { strength: 0.4, radius: 0.55, threshold: 0.9 },
   orbit: { yaw: 0.0, pitch: 0.06, dist: 26, minPitch: -0.02, maxPitch: 0.6, drift: 0.09 },
-  oneK: 'The crowd', one({ r }) { return r.headline.replace(/^The crowd says/, 'Says'); },
+  oneK: 'Now', one({ r }) { return r.headline; },
   async data() { const r = await json('../../nq/hubs/oddsboard.json').catch(() => { throw new Error('the crowd’s prices did not load. Check the signal and open this page again.'); }); if (!r.ask || r.ask.length < 3) throw new Error('no prices on file yet'); return { r, A: r.ask.map((a) => ({ ...a, k: words(a) })) }; },
   text({ r, A }) {
     const f = A[0], n = people(f.v), i = top(n), c = r.record, W = { fed: 'Fed', cpi: 'Inflation', u3: 'Unemployment', jobs: 'Jobs' }, hh = +r.asof.slice(11, 13);
@@ -101,7 +101,7 @@ const hub = {
     const rnd = H.rng(26), P = []; for (let b = 0; b < NB; b++) for (let i = 0; i < 100; i++) { const c = Math.floor(i / ROW), r = i % ROW, a = (c - (PER - 1) / 2) * STEP + (r % 2 ? STEP * 0.25 : -STEP * 0.25), R = front + 0.2 + r * DEEP;
       P.push({ b, i, x: Math.sin(a) * R, y: y0(b) + 0.045 + r * RISE, z: RAD - Math.cos(a) * R, ry: -a, h: 0.94 + rnd() * 0.12, tl: (rnd() - 0.5) * 0.14, ph: rnd() * 6.28, sp: 0.5 + rnd() * 0.5, on: -1, to: -1, k: 1, wait: 0 }); }
     /* ---- the days: all 90, and today as the last step */
-    const last = A.map((a) => new Map(a.days.map((d) => [d[0], d.slice(1)]))), all = [...new Set(A.flatMap((a) => a.days.map((d) => d[0])))].sort(), D = all.concat(['now']), now = A.map((a) => people(a.v)); let cur = now.map((x) => x), hot = -1, start = false; const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const last = A.map((a) => new Map(a.days.map((d) => [d[0], d.slice(1)]))), all = [...new Set(A.flatMap((a) => a.days.map((d) => d[0])))].sort(), D = all.concat(['now']), now = A.map((a) => people(a.v)); let cur = now.map((x) => x), day = D.length - 1, hot = -1, start = false; const slow = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const at = (i) => A.map((a, b) => { if (D[i] === 'now') return now[b]; const v = last[b].get(D[i]); return v ? people(v) : null; });
     const aim = (wave) => { for (const p of P) { const n = cur[p.b], j = !n ? -1 : p.i < n[0] ? 0 : p.i < n[0] + n[1] ? 1 : 2; if (j !== p.to) { p.to = j; p.k = 0; p.wait = wave ? 0.5 + (NB - 1 - p.b) * 0.16 + Math.floor(p.i / ROW) * 0.028 : Math.floor(p.i / ROW) * 0.006; } } };
     const O = new THREE.Object3D(), Q = new THREE.Object3D(), c = new THREE.Color(), dim = new THREE.Color(0x0b1016);
@@ -115,9 +115,9 @@ const hub = {
       men.instanceMatrix.needsUpdate = cards.instanceMatrix.needsUpdate = men.instanceColor.needsUpdate = cards.instanceColor.needsUpdate = true; };
     const tags = A.map((a, b) => { const e = ctx.tag('<span class="od-tag"><b></b> <i></i></span>', CSS[1], ''), y = y0(b); e.querySelector('b').textContent = a.k.t; return { el: e, i: e.querySelector('i'), b, p: new THREE.Vector3(Math.sin(-HALF) * front + 0.02, y - 0.17, RAD - Math.cos(HALF) * front + 0.05) }; });
     const label = () => tags.forEach((g) => { const n = cur[g.b], j = n ? top(n) : 1, s = n ? n[j] + ' ' + A[g.b].k.s[j] : 'not open yet'; if (g.s !== s) { g.s = s; g.i.textContent = s; g.el.style.setProperty('--tag-c', CSS[j]); g.w = null; } });
-    const picks = () => A.flatMap((a, b) => { const n = now[b], h = a.base, it = { b, kick: 'Known ' + when(a), title: a.k.t, color: CSS[top(n)], rows: a.k.w.map((w, j) => [w[0].toUpperCase() + w.slice(1), n[j] + ' in 100, before ' + pct(h.v[j])]).concat([['Contracts traded', H.int(a.traded)]]), note: 'Before = ' + H.int(h.n) + ' ' + a.k.b + '.' };
+    const picks = () => A.flatMap((a, b) => { const n = cur[b], h = a.base, past = D[day] !== 'now', it = { b, kick: (past ? 'Prices of ' + H.md(D[day]) + ', known ' : 'Known ') + when(a), title: a.k.t, color: CSS[n ? top(n) : 1], rows: !n ? [['That day', 'not open yet']] : a.k.w.map((w, j) => [w[0].toUpperCase() + w.slice(1), n[j] + ' in 100, before ' + pct(h.v[j])]).concat(past ? [] : [['Contracts traded', H.int(a.traded)]]), note: 'Before = ' + H.int(h.n) + ' ' + a.k.b + '.' };
       return [-0.8, -0.5, -0.2, 0.1, 0.4, 0.7].flatMap((u) => [0.1, 0.5].map((h2) => ({ ...it, p: new THREE.Vector3(Math.sin(u * HALF) * (front + 0.3), y0(b) + h2, RAD - Math.cos(u * HALF) * (front + 0.3)) }))); });
-    ctx.scrub({ label: 'Day', walk: true, n: D.length, value: D.length - 1, fmt: (i) => (D[i] === 'now' ? 'Now' : H.md(D[i])), on: (i) => { cur = at(i); aim(false); if (ctx.still || slow) { for (const p of P) { p.k = 1; p.on = p.to; } if (ctx.redraw) ctx.redraw(); } } });
+    ctx.scrub({ label: 'Day', walk: true, n: D.length, value: D.length - 1, fmt: (i) => (D[i] === 'now' ? 'Now' : H.md(D[i])), on: (i) => { cur = at(i); day = i; aim(false); { const n = cur[0], j = n ? top(n) : 1; put('big', n ? n[j] : '…'); put('bigK', n ? 'in 100 say ' + A[0].k.s[j] + (D[i] === 'now' ? ', ' + mon(A[0].m) : ', on ' + H.md(D[i])) : 'not open on ' + H.md(D[i])); } if (ctx.still || slow) { for (const p of P) { p.k = 1; p.on = p.to; } if (ctx.redraw) ctx.redraw(); } } });
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
     return {
       scene, camera, target: new THREE.Vector3(0, (NB - 1) * FL / 2 + (phone ? 0.3 : 0.4), 0.4), tags, picks, passes: [new Grade({ exposure: 1.5, vignette: 0.3 })], frame: { w: phone ? 2.9 : 3.5, h: NB * FL / 2 + (phone ? 0.16 : 0.3) },

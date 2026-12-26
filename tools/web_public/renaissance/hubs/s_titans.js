@@ -1,8 +1,8 @@
 /* Titans (wave 12-26, d-mega). A cutaway: each giant company is a glass tower. Height = a year of sales, the lit floors at the bottom = what
  * it kept (net income), the glowing foundation under the ground = what it spent on buildings and equipment. One scale for everything, a floor
  * line every 25 billion dollars. The slider walks the quarters from 2017. Data: nq/hubs/titans.json (tools/hubs/titans_build.py, SEC filings). */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
-import { GLSL, polish, lines, segs, filmed, labelsOn } from './filmkit.js?v=3';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, polish, lines, segs, filmed, labelsOn } from './filmkit.js?v=4';
 
 const K = 0.125, FLOOR = 25, S = 6.4;            // scene units per billion; billions per floor; half width of a tower
 const bn = (x) => (x == null ? '—' : Math.abs(x) >= 100 ? H.int(x) : H.pts(x, Math.abs(x) < 10 ? 1 : 0)).replace('-', '−');
@@ -69,7 +69,7 @@ const hub = {
     order.forEach((ci, r) => {
       const c = d.cos[ci], [x, z] = place[r], tw = new THREE.Mesh(box, towerM(r + 1)), rt = new THREE.Mesh(box, rootM(r + 1)); rt.renderOrder = 3; tw.position.set(x, 0, z); rt.position.set(x, 0, z); scene.add(tw, rt);
       const el = ctx.tag('<b>' + c.name + '</b> <i></i>', '#DCE8F4'), tg = { el, p: new THREE.Vector3(x, 0, z), key: r < 4, own: true, hide: true }; tags.push(tg);
-      const rl = ctx.tag('<b>' + c.name + '</b> <i></i>', '#FF9468'), rg = { el: rl, p: new THREE.Vector3(x > 25 ? x + S : x > 0 ? x - S * 1.6 : x, 0, z), own: true, hide: true }; rl.classList.add('ti-root'); tags.push(rg);      // whose foundation this is: the deepest three
+      const rl = ctx.tag('<b>' + c.name + '</b> <i></i>', '#FF9468'), rg = { el: rl, p: new THREE.Vector3(x > 25 ? x + S : x > 0 ? x - S * 1.6 : x, 0, z), own: true, hide: true }; rl.classList.add('ti-root'); tags.push(rg);      // whose foundation this is: the deepest three; on a phone the deepest one (three ran into each other and under the JARVIS button)
       T.push({ c, x, z, rg, rnum: rl.querySelector('i'), tw, rt, tg, num: el.querySelector('i'), v: [0, 0, 0], to: [0, 0, 0], r });
     });
     /* the ground: a thin dark glass sheet with a hairline grid; light spills round each foot */
@@ -84,7 +84,7 @@ const hub = {
     const setQ = (i) => {
       i = H.clamp(i, 0, n - 1); if (i === at) return; at = i;
       for (const q of T) { const v = q.c.q[i]; q.to = v ? [Math.max(0, v[0]) * K, Math.max(0, v[1]) * K, Math.max(0, v[2] || 0) * K] : [0, 0, 0]; q.has = !!v; q.num.textContent = v ? '$' + bn(v[0]) + 'B' : ''; q.tg.w = null; }
-      const deep = T.map((q) => q.to[2]).sort((a, b) => b - a)[2]; for (const q of T) { q.deep = q.to[2] > 2 && q.to[2] >= deep; q.rnum.textContent = '$' + bn(q.to[2] / K) + 'B'; q.rg.key = q.deep; q.rg.w = null; }
+      const deep = T.map((q) => q.to[2]).sort((a, b) => b - a)[innerWidth < 900 ? 0 : 2]; for (const q of T) { q.deep = q.to[2] > 2 && q.to[2] >= deep; q.rnum.textContent = '$' + bn(q.to[2] / K) + 'B'; q.rg.key = q.deep; q.rg.w = null; }
       head(d, i);
     };
     const pose = () => {

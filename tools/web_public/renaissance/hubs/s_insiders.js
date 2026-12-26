@@ -1,9 +1,9 @@
-/* Data hub "Insiders" (wave 12-26, d-short). A black glass table in a dark room with one stack for each of the 15 biggest names: every sheet of
+/* Data hub "Insiders" (wave 12-26, d-short). A black glass table in a dark room with one stack for each of the 15 big names: every sheet of
  * glass is ONE real filing (SEC Form 4) of the 12 months up to the slider's day, oldest at the bottom. Red = the filing says shares were sold, green = bought on the
  * open market, grey = everything else (stock pay, tax, gifts). So a stack's height is how many reports, its red is how much of that was selling, and
  * the red bands are when. Data: nq/hubs/insiders.json. No names of people, no dollar amounts: the source this page can read has neither. */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
-import { GLSL, filmed, sheet } from './filmkit.js?v=3';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, filmed, sheet } from './filmkit.js?v=4';
 import { $, el, day, mon, made, list, follow, luck, svg, rested } from './s_shortkit.js?v=1';
 
 const DAY = 864e5, D0 = (s) => Date.parse(s + 'T12:00:00Z'), iso = (t) => new Date(t).toISOString().slice(0, 10), n0 = (x) => x.toLocaleString('en-US');
@@ -37,7 +37,7 @@ const hub = {
   one(d) {
     sheet('');
     const t = d.total, buys = d.cos.filter((c) => d.year[c[0]].b).map((c) => c[1]);
-    return 'In the last 12 months insiders at the 15 biggest names reported ' + n0(t.s) + ' sales and ' + (t.b ? t.b + (t.b === 1 ? ' purchase' : ' purchases') + (buys.length < 4 ? ', at ' + list(buys) : '') : 'none that says it was a purchase') + '. That gap is normal: they are paid in stock.';
+    return 'In the last 12 months insiders at the 15 big names reported ' + n0(t.s) + ' sales and ' + (t.b ? t.b + (t.b === 1 ? ' purchase' : ' purchases') + (buys.length < 4 ? ', at ' + list(buys) : '') : 'none that says it was a purchase') + '. That gap is normal: they are paid in stock.';
   },
   text(d) { put('big', n0(d.total.s)); put('asof', 'sales reported · 12 months'); reading(d); },
   build(ctx, d) {
@@ -108,7 +108,7 @@ const hub = {
 function reading(d) {
   /* six years, month by month */
   const ms = d.months, sum = ms.map((m, i) => d.cos.reduce((a, c) => a + d.table[c[0]].s[i], 0)), top = Math.max(...sum), W = 1000, HH = 128, w = W / ms.length;
-  const s = svg('svg', { class: 'sk-hist', viewBox: `0 0 ${W} ${HH}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Sales reported each month by insiders of the 15 biggest names since ' + mon(ms[0]) });
+  const s = svg('svg', { class: 'sk-hist', viewBox: `0 0 ${W} ${HH}`, preserveAspectRatio: 'none', role: 'img', 'aria-label': 'Sales reported each month by insiders of the 15 big names since ' + mon(ms[0]) });
   sum.forEach((v, i) => s.append(svg('rect', { x: (i * w + w * 0.15).toFixed(1), y: (HH - (HH * v) / top).toFixed(1), width: (w * 0.7).toFixed(1), height: ((HH * v) / top).toFixed(1), rx: 1 })));
   const ax = el('div', 'sk-ax'), hi = sum.indexOf(top); ax.append(el('span', '', ms[0].slice(0, 4)), el('span', '', 'most: ' + top + ' in ' + mon(ms[hi])), el('span', '', 'now')); const hb = $('skHist'); if (hb) hb.append(s, ax);
 

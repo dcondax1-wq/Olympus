@@ -4,7 +4,7 @@
  *   dew on a thread = its strength (one drop per 5 points of tie). Tight threads really pull: NQ sits off-centre toward them.
  *   the cross threads are the ties between neighbours, by the same rule.
  * The slider walks five years, one picture a week. A tap plucks the thread. Threads move only when the data or a finger moves them. */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { COL, HEX, day, list, reach, jumps } from './wm.js?v=1';
 
@@ -28,7 +28,7 @@ const hub = {
   text({ w }) {
     const p = w.pull[w.pull.length - 1], more = w.pull.filter((x) => x != null && x <= p).length / w.pull.filter((x) => x != null).length;
     put('span', 'Daily moves, last ' + w.win + ' sessions, to ' + day(H, w.asof));
-    put('big', String(p)); put('bigK', 'average tie, 0 to 100');
+    put('big', String(p)); put('bigK', 'average tie of 100, to ' + H.md(w.asof));
     const by = {}; w.markets.forEach((m) => { by[m.k] = m; });
     const odd = by[w.odd], flip = Math.sign(odd.r) !== Math.sign(odd.was) && Math.abs(odd.was) >= w.slack && Math.abs(odd.r) >= w.slack;
     const loose = w.markets.filter((m) => m.hold != null && m.hold < 50).map((m) => m.s);
@@ -127,7 +127,7 @@ const hub = {
     const tags = w.markets.map((m, i) => { const l = dir[i].x < 0, side = Math.abs(dir[i].x) > 0.6, e = ctx.tag('<b></b> <i></i>', HEX.n, l !== side ? 'r' : ''); e.querySelector('b').textContent = m.s; return { el: e, i, p: anchor[i].clone().add(new THREE.Vector3(side ? dir[i].x * 0.35 : -dir[i].x * 0.9, side ? 0.62 : Math.sign(dir[i].y) * 0.62, 0)), hide: true }; });
     const core0 = { el: ctx.tag('<b>NQ</b>', '#EAF6FF', ''), p: new THREE.Vector3(), hide: true }; tags.push(core0);
     const label = () => { for (const g of tags) { if (g.i == null) continue; const r = F[week][1][g.i]; g.el.querySelector('i').textContent = r == null ? '' : String(Math.abs(r)); g.el.style.setProperty('--tag-c', HEX[kind(r, slack)]); g.el.classList.toggle('wm-slack', kind(r, slack) === 'n'); g.w = null; }
-      const last = week === F.length - 1; put('big', w.pull[week] == null ? '—' : String(w.pull[week])); put('bigK', (last ? '' : H.md(F[week][0]).split(' ')[0] + ' ' + F[week][0].slice(0, 4) + ': ') + 'average tie, 0 to 100'); };
+      const last = week === F.length - 1; put('big', w.pull[week] == null ? '—' : String(w.pull[week])); put('bigK', (last ? '' : H.md(F[week][0]).split(' ')[0] + ' ' + F[week][0].slice(0, 4) + ': ') + 'average tie of 100' + (last ? ', to ' + H.md(w.asof) : '')); };
     const picks = w.markets.map((m, i) => ({ i, p: anchor[i], kick: 'Tied to NQ', title: m.n, color: HEX[kind(m.r, slack)],
       rows: [['Now, of 100', short(m.r, slack)], ['3 months ago', m.was == null ? null : short(m.was, slack)], ['Since ' + m.since.slice(0, 4), range(m)], ['A normal rise', kind(m.r, slack) === 'n' ? 'no clear NQ move' : 'NQ ' + (m.nq_pts > 0 ? '+' : '−') + H.int(Math.abs(m.nq_pts)) + ' points'], ['Still tied 3 months later', m.hold == null ? null : m.hold + '% of days']],
       note: 'A normal rise is ' + m.typ + (m.unit === '%' ? '%' : ' basis points') + ' in a day. Tied means moved together, not caused.' + (m.hold == null ? '' : ' Still tied: ' + H.int(m.hold_n) + ' days checked.') }));

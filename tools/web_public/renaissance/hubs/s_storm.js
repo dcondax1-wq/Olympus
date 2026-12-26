@@ -1,7 +1,7 @@
 /* Storm (wave 12-26, d-fear). 36 years of the VIX as ONE hurricane seen from space. Time winds inward: 1990 is the rim, one full turn is one
  * year (January at the far side, then clockwise), and the eye is today. Cloud height and whiteness ARE the number: the highest VIX close of that
  * week. Below about 13 there is no cloud at all and you see the dark sea. Data: nq/hubs/storm.json (FRED VIXCLS; tools/hubs/storm_build.py). */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { table, box, pct, long } from './fearkit.js?v=1';
 
 const R0 = 5, RE = 0.95, YR = 52.1775, UP = 1.75, TAU = Math.PI * 2;
@@ -100,7 +100,8 @@ const hub = {
     const now = fill(mk(1, 1), 'Today', r.last.toFixed(1)), nowP = new THREE.Vector3(); tags.push({ el: now, p: nowP });
     [['Jan', 0], ['Apr', 0.25], ['Jul', 0.5], ['Oct', 0.75]].forEach(([k, f]) => tags.push({ el: fill(mk(0, 1, true), '', k), p: new THREE.Vector3((R0 + 0.42) * Math.sin(f * TAU), 0, -(R0 + 0.42) * Math.cos(f * TAU)) }));
     const dOf = (i) => new Date(w0 + i * 6048e5 + 6 * 864e5).toISOString().slice(0, 10);
-    ctx.scrub({ label: 'Walk 36 years', n, value: n - 1, walk: true, fmt: (i) => H.MON[+dOf(i).slice(5, 7) - 1] + ' ' + dOf(i).slice(0, 4) + ' · ' + Math.round(V[i]), on: (i, held) => { S.at = i; S.held = held !== false; ctx.redraw(); } });
+    ctx.scrub({ label: 'Walk 36 years', n, value: n - 1, walk: true, fmt: (i) => H.MON[+dOf(i).slice(5, 7) - 1] + ' ' + dOf(i).slice(0, 4) + ' · ' + (i === n - 1 ? r.last.toFixed(1) : Math.round(V[i])), on: (i, held) => { S.at = i; S.held = held !== false; ctx.redraw(); } });
+    { const one = document.querySelector('.hub-card > .hub-one'), sl = document.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl); }      // the slider sits above the bottom row, as on every hub
     const hit = { t: -9 }, strike = (i, t) => { const a = at(i); U.uHit.value.set(a.x, a.z); hit.t = t; };
     let clock = 0, next = 0;
     return {

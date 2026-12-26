@@ -1,6 +1,6 @@
 {
  "lane": "d-wall",
- "done": false,
+ "done": true,
  "summary": "Data opens on three hubs that matter today with the reason, then every hub as a picture with its live fact, on nine shelves; the way in downloads less than half of what it did.",
  "items": [
   {
@@ -127,6 +127,11 @@
    "t": "Two more hubs on the wall: Chip cycle and Power and data centers, with their live numbers",
    "k": "new",
    "p": "renaissance/data.html"
+  },
+  {
+   "t": "All 58 hubs pushed by 18:25 opened one by one in a phone-size test browser, merged together: 58 of 58 without an error, a missing file, an outside call or sideways scroll",
+   "k": "check",
+   "p": "renaissance/hubs/"
   }
  ],
  "wire": [
@@ -138,6 +143,7 @@
  ],
  "left": [
   "Python browser suites (test_d_core --browser, test_kgraph, test_data_home) were updated for the new page but not run here: no Python Playwright in this container. The node test covers the same flows and passes",
-  "Not seen on a real iPhone"
+  "Not seen on a real iPhone",
+  "The merged wall was tried in a scratch copy only; the branch itself holds the 12 hubs of pc until the captain merges and runs --sync"
  ]
 }

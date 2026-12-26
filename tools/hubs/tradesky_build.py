@@ -23,6 +23,7 @@ OUT = os.path.join(ROOT, "tools", "web_public", "nq", "hubs", "tradesky.json")
 ORDER = {"EMA": 0, "MD": 1, "SR": 2}
 RULES = ["Trend pullback", "Momentum turn", "Level reclaim"]
 PV, COMM = 2.0, 1.90
+EVEN = .1          # an exit back at the entry price is no win and no loss: 232 of the 494 "above zero" ones made under 0.01 R (v-hubs-b, 12-26)
 PICKED = ("2026-01-01", "2026-06-30")          # the rules were chosen on these months: they flatter them
 
 
@@ -76,7 +77,7 @@ def span(b, seed=1226):
 
 
 def row(b):
-    return [int(len(b)), int((b.r > 0).sum()), round(float(b.r.sum()), 1)]
+    return [int(len(b)), int((b.r >= EVEN).sum()), round(float(b.r.sum()), 1)]
 
 
 def build(fresh=None) -> dict:
@@ -85,24 +86,25 @@ def build(fresh=None) -> dict:
     d0 = pd.Timestamp("2021-10-01")
     s = b.r.sort_values(ascending=False)
     k = round(len(s) * .05)
-    top, rest, n, w = float(s.head(k).sum()), float(s.iloc[k:].sum()), len(b), int((b.r > 0).sum())
+    top, rest, n, w = float(s.head(k).sum()), float(s.iloc[k:].sum()), len(b), int((b.r >= EVEN).sum())
+    even = int((b.r.abs() < EVEN).sum())
     old, new = b[b.y < 2026], b[b.y >= 2026]
     after = new[new.day > PICKED[1]]
     lose = best_lose = 0
     for x in b.r:
-        lose = lose + 1 if x <= 0 else 0
+        lose = lose + 1 if x < EVEN else 0
         best_lose = max(best_lose, lose)
     hours = [[h, *row(old[old.mi // 60 == h]), *row(new[new.mi // 60 == h])] for h in range(2, 12)]
     both = [h[0] for h in hours if h[1] >= 30 and h[4] >= 10 and h[3] > 0 and h[6] > 0]
     d = pd.read_csv(os.path.join(ROOT, "data", "NQ_1d.csv"), usecols=["time", "close"])
     t = pd.to_datetime(d.time, unit="s", utc=True)
     m = d[t >= d0.tz_localize("UTC")].groupby(t.dt.strftime("%Y-%m")).close.last()
-    one = (f"{n:,} tries since 2021: {round(100 * w / n)} of 100 ended green. The best {k} made {top:,.0f} R. All the others together "
+    one = (f"{n:,} tries since 2021: {round(100 * w / n)} of 100 won, {round(100 * even / n)} came out even. The best {k} made {top:,.0f} R. All the others together "
            + (f"gave back {-rest:,.0f} R." if rest < 0 else f"made {rest:,.0f} R."))
     return {"id": "tradesky", "v": 1, "asof": to or str(b.day.iloc[-1]), "last": str(b.day.iloc[-1]), "since": str(b.day.iloc[0]), "d0": "2021-10-01", "one": one,
             "src": "The rules replayed on NQ futures bars, costs taken off. Simulated, never real fills",
             "headline": f"A few big stars carry the sky: without the best {k} of {n:,} tries, the rest lost {-rest:,.0f} R." if rest < 0 else one,
-            "rules": RULES, "n": n, "won": w, "sum": round(float(b.r.sum()), 1), "top": [k, round(top, 1), round(rest, 1)], "lose_run": best_lose,
+            "rules": RULES, "n": n, "won": w, "even": even, "sum": round(float(b.r.sum()), 1), "top": [k, round(top, 1), round(rest, 1)], "dry_run": best_lose,
             "years": [[int(y), *row(g)] for y, g in b.groupby("y")], "picked": [*PICKED, *row(new[new.day <= PICKED[1]])], "after": row(after),
             "avg_old": span(old), "avg_new": span(new), "avg_after": span(after), "by_rule": [row(b[b.m == i]) for i in range(3)], "hours": hours, "both": both,
             "ridge": [int(round(x)) for x in m.values],

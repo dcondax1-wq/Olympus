@@ -2,8 +2,8 @@
  * One trail = one simulated trade (nq/hubs/tradesky.json, tools/hubs/tradesky_build.py). Round = the New York clock (15 degrees an hour, 9 AM at the
  * top), out = the date, trail = the time held, star = the result in R. The hills are the monthly closes of NQ. There is no star that is not a trade.
  * Play runs the five years and pulls back as the sky grows; the button takes the best 5% out of the sky. */
-import { boot, json, put } from './hubs.js?v=9';
-import { GLSL, px, filmed } from './filmkit.js?v=3';
+import { boot, json, put } from './hubs.js?v=10';
+import { GLSL, px, filmed } from './filmkit.js?v=4';
 import { H, THREE, $, R, day, zero, seg, trails, firstOpen, reduced } from './bots_kit.js?v=1';
 
 const PHONE = innerWidth < 900, RI = 5, RO = 40, WATER = -14, PLAY = 40;
@@ -32,6 +32,8 @@ const SF = `varying vec3 vC; varying float vB; varying float vA; void main(){ ve
     float ray = big * (exp(-abs(q.x) * 34.) * exp(-abs(q.y) * 3.4) + exp(-abs(q.y) * 34.) * exp(-abs(q.x) * 3.4)) * .75; float f = smoothstep(1., .72, r);
     vec3 c = vC * (halo + ray) + mix(vC, vec3(1.), .25 + .6 * big) * core * (.7 + .5 * big); gl_FragColor = vec4(c * f * vA, 1.); }`;
 
+/** which rule wins least often and which made the most: read from the data, never typed in */
+const least = (d) => { const by = (f) => d.by_rule.reduce((a, r, i) => (f(r) > f(d.by_rule[a]) ? i : a), 0), lo = by((r) => -r[1] / r[0]), hi = by((r) => r[2]); return lo === hi ? d.rules[lo] + ' wins least often and made the most.' : d.rules[lo] + ' wins least often, ' + d.rules[hi].toLowerCase() + ' made the most.'; };
 const hub = {
   id: 'tradesky', still: 6, clear: 0x01020a, oneK: 'So far',
   bloom: { strength: 0.3, radius: 0.5, threshold: 0.62 },
@@ -39,7 +41,7 @@ const hub = {
   async data() { const d = await json('../../nq/hubs/tradesky.json'); if (!d.t || !d.t.length) throw new Error('no trades in tradesky.json'); return d; },
   one: (d) => d.one,
   text(d) {
-    put('big', R(d.sum)); put('asof', day(d.asof)); put('n', H.int(d.n)); put('won', Math.round(100 * d.won / d.n) + ' of 100'); put('run', d.lose_run + ' in a row');
+    put('big', R(d.sum)); put('bigK', 'all tries to ' + H.md(d.asof)); put('asof', day(d.asof)); put('n', H.int(d.n)); put('won', Math.round(100 * d.won / d.n) + ' of 100'); put('run', d.dry_run + ' tries');
     put('src', d.src + '. ' + H.int(d.n) + ' trades, ' + day(d.since) + ' to ' + day(d.last || d.asof) + ', bars to ' + day(d.asof) + '. One at a time, at most two a day.');
     const a = d.avg_old, b = d.avg_after;
     put('yr', 'Up to 2025 the average try made ' + R(a[0], 2) + ' (honest range ' + R(a[1], 2) + ' to ' + R(a[2], 2) + '), ' + (a[1] <= 0 ? 'so nothing is proven there' : 'small but above zero')
@@ -115,7 +117,7 @@ const hub = {
       on: (i, held2) => { if (held2) { F.run = false; F.goal = i >= NM - 1 ? dEnd : mEnd[i]; } else { if (F.x >= dEnd - 1) F.x = 0; F.run = true; } if (ctx.still) { F.x = F.goal; } if (ctx.redraw) ctx.redraw(); } });
     const btn = $('tkBest'); if (btn) { btn.hidden = false; const set = () => { btn.textContent = state.best ? 'Bring them back' : 'Hide the best ' + d.top[0]; btn.setAttribute('aria-pressed', String(state.best)); }; set();
       btn.addEventListener('click', () => { state.best = !state.best; set(); total(); if (ctx.redraw) ctx.redraw(); }); }
-    const said = (i) => put('rule', i ? H.int(d.by_rule[i - 1][0]) + ' tries, ' + Math.round(100 * d.by_rule[i - 1][1] / d.by_rule[i - 1][0]) + ' of 100 green, ' + R(d.by_rule[i - 1][2]) + ' in all.' : 'Three rules share one sky. ' + d.rules[1] + ' wins least often and made the most.');
+    const said = (i) => put('rule', i ? H.int(d.by_rule[i - 1][0]) + ' tries, ' + Math.round(100 * d.by_rule[i - 1][1] / d.by_rule[i - 1][0]) + ' of 100 won, ' + R(d.by_rule[i - 1][2]) + ' in all.' : 'Three rules share one sky. ' + least(d));
     seg($('tkRule'), ['All', 'Pullback', 'Momentum', 'Level'], (i) => { state.rule = i; said(i); total(); if (ctx.redraw) ctx.redraw(); }); said(0);
 
     const intro = !ctx.still && firstOpen('tradesky'), tg = new THREE.Vector3(0, 9, 6), v = new THREE.Vector3(); let t0 = null, lastM = -1;

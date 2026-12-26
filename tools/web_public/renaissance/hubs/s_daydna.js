@@ -2,8 +2,8 @@
  * carries the highs, the violet one the lows. A ball's area IS the share of days whose high (low) was made in that rung (nq/hubs/daydna.json);
  * the thin ring round it is the size the same days give when every 5-minute bar goes up or down by a coin toss. The slider walks through
  * the day: rungs behind it are lit, and the sheet says how many days had an end in by then. No price is shown. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=9';
-import { GLSL, polish, lines, filmed } from './filmkit.js?v=3';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=10';
+import { GLSL, polish, lines, filmed } from './filmkit.js?v=4';
 
 const TAU = Math.PI * 2, HT = 60, RAD = 9.5, HI = 0x5CCBFF, LO = 0xB57BFF;
 const size = (p) => 0.62 * Math.sqrt(Math.max(0, p));                            // area = share: 22% -> 2.9, 1.5% -> 0.76
@@ -84,6 +84,7 @@ const HUB = {
 
   text(D) {
     const R = D.rth, F = D.full, i = R.t.indexOf('10:15 AM');
+    put('where', 'NQ days to ' + H.md(D.asof_et));
     put('span', H.int(R.n) + ' days to ' + H.md(D.asof_et) + ', ' + D.asof_et.slice(0, 4));
     put('src', 'Source: ' + D.source + ', ' + R.from + ' to ' + R.to + '. ' + D.notes.join(' ') + ' Coin-toss days: the same bars, 20 copies of each day, only the direction is random.');
     put('meanLine', 'An early high or low is normal, not a signal: ' + r0(R.by.one[i]) + ' in 100 days have one end in by 10:30 AM, and coin-toss days give ' + r0(R.by_luck.one[i]) + '. Both ends in by 10:30 is rare (' + r0(R.by.both[i]) + ' in 100), so the day almost always still has a new high or a new low to make. The last 15 minutes made the high on ' + r0(R.hi[R.hi.length - 1]) + ' in 100 days and the low on ' + r0(R.lo[R.lo.length - 1]) + '.');

@@ -1,12 +1,12 @@
 /* Economy (wave 12-26, d-macro). The economy as one machine: a steel shaft with eight cams. The outline of a cam IS five years of one number
  * (one month = one step around it, far from the shaft = high), and a rod rides on it, so turning the shaft plays the months. Groups: jobs,
  * prices, growth, the Fed. Data: nq/hubs/economy.json (BLS, BEA, Federal Reserve; tools/hubs/economy_build.py). Nothing here is typed in. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=9';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=10';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');
 const COL = { jobs: 0x5fc8ff, prices: 0xff7a68, growth: 0x5ff0b8, fed: 0xf2f6fa }, CSS = { jobs: '#8AD6FF', prices: '#FF9A8F', growth: '#86F2CB', fed: '#E3EAF0' };
-const FULL = { jobs: 'Jobs added a month (3-month average)', unemp: 'Unemployment rate', cpi: 'Prices against a year earlier', core: 'Prices without food and energy, on a year', spend: 'What people buy after inflation, on a year', fact: 'Factory output, on a year', gdp: 'Whole economy, yearly pace of the quarter', rate: 'Middle of the Fed’s target range' };
+const FULL = { jobs: 'Jobs added a month (3-month average)', unemp: 'Unemployment rate', cpi: 'Prices against a year earlier', core: 'Prices without food and energy, on a year', spend: 'What people buy after inflation, on a year', fact: 'Industrial output, on a year', gdp: 'Whole economy, yearly pace of the quarter', rate: 'Middle of the Fed’s target range' };
 const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const mName = (m) => H.MON[+m.slice(5) - 1] + ' ' + m.slice(0, 4), mShort = (m) => H.MON[+m.slice(5) - 1];
 const val = (c, v) => (v == null ? '—' : c.unit === 'k' ? (v < 0 ? '−' : '+') + Math.abs(v) + 'k' : (v < 0 ? '−' : '') + Math.abs(v).toFixed(c.id === 'rate' ? 2 : 1) + '%');

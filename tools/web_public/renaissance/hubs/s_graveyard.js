@@ -1,8 +1,8 @@
 /* Data hub graveyard (wave 12-26, lane d-bots): every tested and rejected idea as a glass lamp in a night field he can walk through.
  * One lamp = one idea (nq/hubs/graveyard.json, tools/hubs/graveyard_build.py). Colour and stretch of the path = why it died, size = how many versions were
  * tried. The light on the sand and on the grass comes from the lamps, nothing else shines. The search lights only what matches. */
-import { boot, json, put } from './hubs.js?v=9';
-import { GLSL, px, filmed } from './filmkit.js?v=3';
+import { boot, json, put } from './hubs.js?v=10';
+import { GLSL, px, filmed } from './filmkit.js?v=4';
 import { H, THREE, $, el, day, trails, zero, firstOpen, reduced } from './bots_kit.js?v=1';
 
 const PHONE = innerWidth < 900, Z0 = 12, Z1 = -128, WALK = 44;
@@ -37,7 +37,7 @@ const hub = {
   async data() { const d = await json('../../nq/hubs/graveyard.json'); if (!d.ideas || !d.ideas.length) throw new Error('no ideas in graveyard.json'); return d; },
   one: (d) => d.one,
   text(d) {
-    put('big', H.int(d.n)); put('asof', day(d.asof));
+    put('big', H.int(d.n)); put('asof', day(d.asof)); put('where', 'Tested to ' + H.md(d.asof));
     const c = d.causes.map((x) => x[2]), book = d.ideas.filter((r) => r[4] > 1).length;
     put('mean', 'Easy edges are gone. In the biggest round, ' + d.round[0] + ' known strategies from books and papers, in ' + H.int(d.round[1]) + ' versions, took the same exam: ' + (d.round[2] || 'none') + ' passed. '
       + c[1] + ' ideas lost once costs were in and ' + c[2] + ' worked in one stretch only, so a good half year proves little. And ' + c[0] + ' changes to our own rules did not improve them: leaving them alone has been the better choice.');
