@@ -84,7 +84,7 @@ export function findings(m) {
   if (R.length > 1 && R[0].rate > R[R.length - 1].rate) { const a = R[0], b = R[R.length - 1]; out.push({ area: 'habits', text: `${a.name} holds best: ${a.on} of ${a.can}. ${b.name} slips most: ${b.on} of ${b.can}.` }); }
   else if (R.length) out.push({ area: 'habits', text: `${R[0].name}: ${R[0].on} of ${R[0].can} in 4 weeks.` });
   else if (m.habits.length) out.push({ area: 'habits', text: `${plural(m.habits.length, 'habit')} started. After a week the map shows how they hold.` });
-  if (!m.money.empty) { const n = m.money.months.filter((x) => x.entered).length, full = m.money.saving.filter((g) => g.p >= 1).length; out.push({ area: 'money', text: m.money.saving.length ? `${plural(m.money.saving.length, 'savings goal')}, ${full ? full + ' full' : 'the closest at ' + Math.round(100 * Math.max(...m.money.saving.map((g) => g.p))) + '%'}.` : `${plural(n, 'month')} of money written down.` }); }
+  if (!m.money.empty) { const n = m.money.months.filter((x) => x.entered).length, full = m.money.saving.filter((g) => g.p >= 1).length; out.push({ area: 'money', text: m.money.saving.length === 1 ? `“${m.money.saving[0].name}” is ${Math.round(100 * m.money.saving[0].p)}% saved.` : m.money.saving.length ? `${plural(m.money.saving.length, 'savings goal')}, ${full ? full + ' full' : 'the closest at ' + Math.round(100 * Math.max(...m.money.saving.map((g) => g.p))) + '%'}.` : `${plural(n, 'month')} of money written down.` }); }
   if (!out.length) out.push({ area: 'time', text: T.openToday ? `${plural(T.openToday, 'thing')} open today. Finish one and its lamp comes on.` : 'Finish one thing and its lamp comes on.' });
   return out;
 }
@@ -122,7 +122,7 @@ export function streaks(D, nowMs) {
     const f = first && first <= today ? first : today, r = per === 'week' ? weekRuns(on, f, today, target) : runsOf(on, f, today), best = r.runs.reduce((a, x) => Math.max(a, x.n), 0), run = r.now ? r.now.n : 0;
     let week = 0; for (let d = C.weekStart(today); d <= today; d = C.addDays(d, 1)) if (on(d)) week++;
     const last = []; for (let k = 34; k >= 0; k--) { const d = C.addDays(today, -k); last.push({ d, on: on(d), before: d < f }); }
-    list.push({ ...base, per, target, run, best, now: r.now, past: r.runs.filter((x) => x !== r.now).slice(-8), today: on(today), week, last, first: f, total: r.runs.reduce((a, x) => a + x.n, 0),
+    list.push({ ...base, per, target, run, best, now: r.now, past: r.runs.filter((x) => x !== r.now).slice(-8), today: on(today), yest: on(yd), next: nextMark(run, per), week, last, first: f, total: r.runs.reduce((a, x) => a + x.n, 0),
       risk: per === 'day' && run > 0 && !on(today) && !on(yd), slip: per === 'day' ? slips(on, C.daysBetween(f, today) > 180 ? C.addDays(today, -180) : f, today) : '' });
   };
   for (const h of st.habits) if (!h.archived) { const on = (d) => !!(log[d] && log[d][h.id]), ft = firstTick(h, log); make({ id: h.id, name: h.name, own: true }, on, h.created && ft ? (h.created < ft ? h.created : ft) : h.created || ft, h.per, h.target); }
@@ -134,6 +134,8 @@ export function streaks(D, nowMs) {
   const own = list.filter((x) => x.own), due = own.filter((x) => x.per === 'day' || x.today || x.week < x.target), out = { today, list, own: own.length, due: due.length, done: own.filter((x) => x.today).length, empty: !own.length };
   out.say = sayStreaks(out); return out;
 }
+/** the next mark of a run: 7, 14, 30, 60, 100 days and then every 100; weeks: 4, 8, 12, 26, 52, then every 52 */
+export function nextMark(run, per) { const M = per === 'week' ? [4, 8, 12, 26, 52] : [7, 14, 30, 60, 100], step = per === 'week' ? 52 : 100; return M.find((m) => m > run) || (Math.floor(run / step) + 1) * step; }
 const unit = (h, n) => plural(n, h.per === 'week' ? 'week' : 'day');
 export function sayStreaks(s) {
   if (s.empty && !s.list.length) return 'Nothing grows here yet. Plant one habit and it becomes a crystal.';
@@ -150,8 +152,9 @@ function edit(S, nowMs, fn) {
   raw = raw || C.blank(); if (fn(raw) === false) return false; raw.updated = nowMs;
   try { S.setItem(C.KEY, JSON.stringify(raw)); return true; } catch (e) { return false; }
 }
-export function tick(S, id, on, nowMs) {
-  const day = C.dayOf(new Date(nowMs));
+/** ago = 0 today, 1 yesterday (a tick he forgot); nothing older is written from here */
+export function tick(S, id, on, nowMs, ago) {
+  const day = C.addDays(C.dayOf(new Date(nowMs)), ago === 1 ? -1 : 0);
   return edit(S, nowMs, (raw) => {
     if (!(Array.isArray(raw.habits) ? raw.habits : []).some((h) => h && h.id === id)) return false;
     if (!isObj(raw.habitLog)) raw.habitLog = {}; const d = isObj(raw.habitLog[day]) ? raw.habitLog[day] : (raw.habitLog[day] = {});

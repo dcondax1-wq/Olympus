@@ -40,8 +40,14 @@ button.lf-row, a.lf-row { cursor: pointer; }
 .lf-dots i.no { background: transparent; }
 .lf-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--hub-acc-ink); text-decoration: none; font-weight: 500; }
 
+body.sheet-open .hub-hint { opacity: 0; }
+body.hub .lf-scrub.hub-scrub { margin-top: 8px; }
+
+/* no 3D here: the wall's picture shows an example, so it never stands in for his own numbers */
+body:is(.hub-lifemap, .hub-streaks) .hub-still { display: none; }
+
 /* Streaks: today's ticks */
-.lf-ticks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-height: 148px; overflow-y: auto; scrollbar-width: none; }
+.lf-ticks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; max-height: 126px; overflow-y: auto; scrollbar-width: none; }
 .lf-ticks::-webkit-scrollbar { display: none; }
 .lf-chip { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; padding: 0 12px 0 10px; cursor: pointer; color: var(--hub-ink); border-color: var(--hub-hair2); transition: background-color .16s ease, border-color .16s ease; }
 .lf-chip span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

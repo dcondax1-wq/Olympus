@@ -44,6 +44,8 @@ const log = (id, days) => Object.fromEntries(days.map((d) => [d, { [id]: 1 }])),
   ok('a tick is saved and reads back', L.tick(S, 'h', true, NOW) && L.streaks(L.read(S), NOW).list[0].run === 1);
   const raw = JSON.parse(S.m.get('ren.planner.v2')); ok('a field this page does not know stays as it was', raw.somethingNew.keep === 1 && raw.prefs.wake === '06:00' && raw.updated === NOW);
   ok('untick takes the day away again', L.tick(S, 'h', false, NOW) && !JSON.parse(S.m.get('ren.planner.v2')).habitLog[T]);
+  ok('a forgotten tick goes on yesterday, never on an older day', L.tick(S, 'h', true, NOW, 1) && JSON.parse(S.m.get('ren.planner.v2')).habitLog[ago(1)].h === 1 && L.tick(S, 'h', true, NOW, 9) && Object.keys(JSON.parse(S.m.get('ren.planner.v2')).habitLog).length === 2);
+  ok('next marks', [0, 6, 7, 99, 100, 250].map((n) => L.nextMark(n, 'day')).join() === '7,7,14,100,200,300' && L.nextMark(52, 'week') === 104);
   ok('a habit that is gone is never ticked', L.tick(S, 'nope', true, NOW) === false);
   const id = L.plant(S, '  Gym ', 'week', 3, NOW), h = L.read(S).st.habits.find((x) => x.id === id); ok('a planted habit is a normal planner habit', h && h.name === 'Gym' && h.per === 'week' && h.target === 3 && h.created === T, h);
   ok('the same name twice, or no name, plants nothing', L.plant(S, 'gym', 'day', 7, NOW) === '' && L.plant(S, '  ', 'day', 7, NOW) === '');

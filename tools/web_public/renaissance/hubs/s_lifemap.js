@@ -4,7 +4,7 @@
  *   Money   two columns a month: in and out, as shares of the biggest month (never an amount), and one ring a savings goal, filled as far as it is saved
  *   Goals   one mountain a goal, its contour rings lit up to how far it is. A road from Time = finished work tied to that goal in four weeks, more = brighter
  * The ring in the middle is today: what is done of what was planned. Data: lifecore.js, this phone only. */
-import { boot, THREE, H, tag } from './hubs.js?v=8';
+import { boot, THREE, H, tag, scrub } from './hubs.js?v=8';
 import * as L from './lifecore.js?v=1';
 import { $, h, esc, short, EX, data, exampleOn, exampleBar, mineLink, seen } from './lifeui.js?v=1';
 
@@ -24,13 +24,13 @@ const NONE = {
   time: 'No finished task or focus session in 4 weeks. Tick a task off in the planner and its lamp comes on at that hour.', habits: 'No habit yet. Plant one and its row of lamps starts today.',
   money: 'Nothing written on the Money page of this phone yet. Add a month or a savings goal there and it rises here.', goals: 'No goal yet. Add one in the planner and its mountain stands here.',
 };
-const START = { time: ['../planner.html#tasks', 'Open the planner'], habits: ['streaks.html', 'Plant a habit'], money: ['../money.html', 'Open Money'], goals: ['../planner.html#goals', 'Add a goal'] };
+const START = { time: ['../planner.html#tasks', 'Open the planner'], habits: ['streaks.html#plant', 'Plant a habit'], money: ['../money.html', 'Open Money'], goals: ['../planner.html#goals', 'Add a goal'] };
 const usd = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const FIG = {
   time: () => [M.time.done + M.time.items.filter((x) => x.kind === 'focus').length, 'in 4 weeks'],
   habits: () => { const on = M.habits.reduce((a, x) => a + x.on, 0); return [on, on === 1 ? 'tick' : 'ticks']; },
   money: () => { const n = M.money.months.filter((m) => m.entered).length; return n ? [n, n === 1 ? 'month' : 'months'] : [M.money.saving.length, 'saving']; },
-  goals: () => [M.goals.filter((g) => g.work).length + ' of ' + M.goals.length, 'moved'],
+  goals: () => { const o = M.goals.filter((g) => !g.done); return o.length ? [o.filter((g) => g.work).length + ' of ' + o.length, 'moved'] : [M.goals.length, 'done']; },
 };
 function sheet() {
   $('lfTitle').textContent = area === 'all' ? 'Life map' : AREA[area].name;
@@ -39,7 +39,7 @@ function sheet() {
   $('lfOne').textContent = picked || say.text;
   for (const b of $('lfTabs').children) b.setAttribute('aria-pressed', String(b.dataset.a === area));
   const act = []; if (EX) act.push(exampleBar(), mineLink());
-  else if (M.empty && area === 'all') act.push(h('a', { class: 'lf-btn is-main', href: 'streaks.html', text: 'Light the first lamp' }), h('button', { type: 'button', class: 'lf-btn', onclick: exampleOn, text: 'See an example' }));
+  else if (M.empty && area === 'all') act.push(h('a', { class: 'lf-btn is-main', href: 'streaks.html#plant', text: 'Light the first lamp' }), h('button', { type: 'button', class: 'lf-btn', onclick: exampleOn, text: 'See an example' }));
   else if (area !== 'all' && !full[area]) act.push(h('a', { class: 'lf-btn is-main', href: START[area][0], text: START[area][1] }));
   $('lfAct').replaceChildren(...act); $('lfPanel').replaceChildren(...(PANEL[area]() || []));
 }
@@ -93,7 +93,7 @@ float coast(vec2 p,vec2 c){vec2 q=p-c;float a=atan(q.y,q.x),f=c.x*1.7+c.y*.9;ret
 const v3 = (c) => new THREE.Vector3(...new THREE.Color(c).toArray());
 
 function build(ctx) {
-  const { lite } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.5, 120), target = new THREE.Vector3(0, 0.1, 0), tags = [], instant = seen();
+  const { lite } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.5, 120), target = new THREE.Vector3(0, 0.1, 0.25), tags = [], instant = seen();
   const C2 = KEYS.map((k) => new THREE.Vector2(AREA[k].x, AREA[k].z)), PK = Array.from({ length: 7 }, (_, i) => { if (!PEAKS[i]) return new THREE.Vector4(0, 0, 0, 0); const [x, z] = peakAt(i, PEAKS.length); return new THREE.Vector4(AREA.goals.x + x, AREA.goals.z + z, PEAKS[i].pct == null ? 0 : PEAKS[i].pct / 100, 1); });
   const PS = PEAKS.length > 4 ? 0.44 : 0.56, PH = 1.75;
   const U = { uC: { value: C2 }, uK: { value: KEYS.map((k) => v3(AREA[k].c)) }, uL: { value: new THREE.Vector4(...KEYS.map((k) => (full[k] ? 1 : 0.42))) }, uP: { value: PK }, uS: { value: PS }, uT: { value: 0 }, uG: { value: instant ? 1 : 0 }, uF: { value: new THREE.Vector4(1, 1, 1, 1) } };
@@ -126,17 +126,17 @@ function build(ctx) {
 
   /* lamps: one glowing point each */
   const P = [], A = (k, x, z) => [AREA[k].x + x, AREA[k].z + z], white = '#FFFFFF', beams = [], hit = [];
-  const lamp = (x, y, z, c, size, b, t) => P.push({ x, y, z, c, size, b, t: t || 0 });
-  const beam = (x, y, z, w, hh, c, b, t) => beams.push({ x, y, z, w, h: hh, c, b, t: t || 0 });
+  const lamp = (x, y, z, c, size, b, t, g) => P.push({ x, y, z, c, size, b, t: t || 0, g: g ?? 99 });
+  const beam = (x, y, z, w, hh, c, b, t, g) => beams.push({ x, y, z, w, h: hh, c, b, t: t || 0, g: g ?? 99 });
   const dial = (hour, r) => { const a = (hour / 24) * Math.PI * 2; return [Math.sin(a) * r, -Math.cos(a) * r]; };
   /* Time */
   const ringR = (ago) => 2.12 - Math.min(3, Math.floor(ago / 7)) * 0.44;
   for (const x of M.time.items) { const r = ringR(x.ago) + ((x.ago % 7) - 3) * 0.038, [dx, dz] = dial(x.h, r), [px, pz] = A('time', dx, dz), when = `${L.C.dayShort(x.day)}, ${L.C.fmtTime(L.C.toHm(Math.round(x.h * 60) % 1440))}`, t = 0.3 + (27 - x.ago) * 0.045;
-    if (x.kind === 'focus') { const hh = Math.min(1.5, 0.2 + x.min / 110); beam(px, TOP, pz, 0.055, hh, AREA.time.c, 0.95, t); lamp(px, TOP + 0.05, pz, AREA.time.c, 0.3, 0.7, t); } else lamp(px, TOP + 0.08, pz, x.ago < 7 ? '#DFF6FF' : AREA.time.c, 0.34, x.ago < 7 ? 1 : 0.8, t);
+    if (x.kind === 'focus') { const hh = Math.min(1.5, 0.2 + x.min / 110); beam(px, TOP, pz, 0.055, hh, AREA.time.c, 0.95, t, x.ago); lamp(px, TOP + 0.05, pz, AREA.time.c, 0.3, 0.7, t, x.ago); } else lamp(px, TOP + 0.08, pz, x.ago < 7 ? '#DFF6FF' : AREA.time.c, 0.34, x.ago < 7 ? 1 : 0.8, t, x.ago);
     hit.push({ a: 'time', p: new THREE.Vector3(px, TOP + 0.1, pz), say: `${short(x.text, 60)}. ${when}${x.min ? ', ' + hrs(x.min) : ''}.` }); }
   /* Habits */
-  const gap = Math.min(0.62, 4 / Math.max(1, ROWS.length)), z0 = -((ROWS.length - 1) * gap) / 2;
-  ROWS.forEach((x, i) => { const z = z0 + i * gap; x.lamps.forEach((d, j) => { if (d.before) return; const [px, pz] = A('habits', -2.16 + j * 0.16, z); lamp(px, TOP + 0.07, pz, d.on ? (j === 27 ? white : AREA.habits.c) : '#5A6A70', d.on ? 0.36 : 0.13, d.on ? 1 : 0.45, 0.3 + j * 0.045); });
+  const gap = Math.min(0.88, 4.2 / Math.max(1, ROWS.length)), z0 = -((ROWS.length - 1) * gap) / 2;
+  ROWS.forEach((x, i) => { const z = z0 + i * gap; x.lamps.forEach((d, j) => { if (d.before) return; const [px, pz] = A('habits', -2.16 + j * 0.16, z); lamp(px, TOP + 0.07, pz, d.on ? (j === 27 ? white : AREA.habits.c) : '#5A6A70', d.on ? 0.36 : 0.13, d.on ? 1 : 0.45, 0.3 + j * 0.045, 27 - j); });
     const [hx, hz] = A('habits', 0, z); for (let q = -1; q <= 1; q++) hit.push({ a: 'habits', p: new THREE.Vector3(hx + q * 1.5, TOP, hz), say: `${short(x.name, 60)}: ${x.rate == null ? L.plural(x.on, 'tick') : x.on + ' of ' + x.can} in 4 weeks. ${x.label}.` }); });
   /* Money */
   if (M.money.any) M.money.months.forEach((m, i) => { const [px, pz] = A('money', -1.75 + i * 0.7, -0.35); if (m.a > 0) beam(px - 0.12, TOP, pz, 0.17, 0.08 + 1.7 * m.a, AREA.money.c, 1.05, 0.5 + i * 0.16); if (m.b > 0) beam(px + 0.12, TOP, pz, 0.17, 0.08 + 1.7 * m.b, '#C9D2E6', 0.42, 0.58 + i * 0.16); if (!m.entered) lamp(px, TOP + 0.05, pz, '#5A6A70', 0.12, 0.4, 0.5);
@@ -161,17 +161,17 @@ function build(ctx) {
   hit.push({ a: 'all', p: new THREE.Vector3(0, 0.05, 0), say: tN ? `Today: ${tOn} of ${tN} done.` : 'Today: nothing planned yet.' });
 
   const pg = new THREE.BufferGeometry(), n = P.length, arr = (k, s, f) => { const a = new Float32Array(Math.max(1, n) * s); P.forEach((q, i) => f(q, a, i * s)); pg.setAttribute(k, new THREE.BufferAttribute(a, s)); }, cc = new THREE.Color(), near = (x, z) => KEYS.reduce((b, k, i) => { const d = (x - AREA[k].x) ** 2 + (z - AREA[k].z) ** 2; return d < b[0] ? [d, i] : b; }, [1e9, 0])[1];
-  arr('position', 3, (q, a, o) => a.set([q.x, q.y, q.z], o)); arr('aC', 3, (q, a, o) => { cc.set(q.c); a.set([cc.r, cc.g, cc.b], o); }); arr('aS', 4, (q, a, o) => a.set([q.size, q.b, q.t, near(q.x, q.z)], o));
+  arr('position', 3, (q, a, o) => a.set([q.x, q.y, q.z], o)); arr('aC', 3, (q, a, o) => { cc.set(q.c); a.set([cc.r, cc.g, cc.b], o); }); arr('aS', 4, (q, a, o) => a.set([q.size, q.b, q.t, near(q.x, q.z)], o)); arr('aG', 1, (q, a, o) => { a[o] = q.g; });
   const FOC = 'float foc(float i,vec4 f){return i<.5?f.x:i<1.5?f.y:i<2.5?f.z:f.w;}';
-  const LU = { uT: { value: instant ? 99 : 0 }, uH: { value: 800 }, uF: U.uF };
+  const LU = { uT: { value: instant ? 99 : 0 }, uH: { value: 800 }, uD: { value: 0 }, uF: U.uF };
   const pts = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms: LU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    vertexShader: `attribute vec3 aC;attribute vec4 aS;uniform float uT,uH;uniform vec4 uF;varying vec3 vC;${FOC}void main(){float k=smoothstep(aS.z,aS.z+.7,uT);vC=aC*aS.y*k*foc(aS.w,uF);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(2.,aS.x*(1.+.8*(1.-k))*uH*projectionMatrix[1][1]*.5/-m.z);}`,
+    vertexShader: `attribute vec3 aC;attribute vec4 aS;attribute float aG;uniform float uT,uH,uD;uniform vec4 uF;varying vec3 vC;${FOC}void main(){float k=smoothstep(aS.z,aS.z+.7,uT)*step(uD-.5,aG);vC=aC*aS.y*k*foc(aS.w,uF);vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(2.,aS.x*(1.+.8*(1.-k))*uH*projectionMatrix[1][1]*.5/-m.z);}`,
     fragmentShader: 'varying vec3 vC;void main(){float d=length(gl_PointCoord-.5)*2.,g=max(0.,1.-d);gl_FragColor=vec4(vC*(smoothstep(.3,.2,d)*.85+g*g*g*.34),1.);}' })); pts.frustumCulled = false; if (n) scene.add(pts);
   if (beams.length) { const bg = new THREE.InstancedBufferGeometry(), bx = new THREE.CylinderGeometry(0.5, 0.5, 1, 6, 1, true); bx.translate(0, 0.5, 0); bg.index = bx.index; bg.attributes.position = bx.attributes.position; bg.attributes.normal = bx.attributes.normal; bg.instanceCount = beams.length;
     const ia = (k, s, f) => { const a = new Float32Array(beams.length * s); beams.forEach((q, i) => a.set(f(q), i * s)); bg.setAttribute(k, new THREE.InstancedBufferAttribute(a, s)); };
-    ia('aP', 4, (q) => [q.x, q.y, q.z, near(q.x, q.z)]); ia('aD', 4, (q) => [q.w, q.h, q.b, q.t]); ia('aC', 3, (q) => { cc.set(q.c); return [cc.r, cc.g, cc.b]; });
+    ia('aP', 4, (q) => [q.x, q.y, q.z, near(q.x, q.z)]); ia('aD', 4, (q) => [q.w, q.h, q.b, q.t]); ia('aG', 1, (q) => [q.g]); ia('aC', 3, (q) => { cc.set(q.c); return [cc.r, cc.g, cc.b]; });
     const bm = new THREE.Mesh(bg, new THREE.ShaderMaterial({ uniforms: LU, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
-      vertexShader: `attribute vec4 aP,aD;attribute vec3 aC;uniform float uT;uniform vec4 uF;varying vec3 vC;varying float vY,vE;${FOC}void main(){float k=1.-pow(1.-clamp((uT-aD.w)/1.1,0.,1.),3.);vec3 p=vec3(position.x*aD.x,position.y*aD.y*k,position.z*aD.x)+aP.xyz;vY=position.y;vec4 m=modelViewMatrix*vec4(p,1.);vE=abs(dot(normalize(normalMatrix*normal),normalize(-m.xyz)));vC=aC*aD.z*foc(aP.w,uF)*step(.001,k);gl_Position=projectionMatrix*m;}`,
+      vertexShader: `attribute vec4 aP,aD;attribute vec3 aC;attribute float aG;uniform float uT,uD;uniform vec4 uF;varying vec3 vC;varying float vY,vE;${FOC}void main(){float k=(1.-pow(1.-clamp((uT-aD.w)/1.1,0.,1.),3.))*step(uD-.5,aG);vec3 p=vec3(position.x*aD.x,position.y*aD.y*k,position.z*aD.x)+aP.xyz;vY=position.y;vec4 m=modelViewMatrix*vec4(p,1.);vE=abs(dot(normalize(normalMatrix*normal),normalize(-m.xyz)));vC=aC*aD.z*foc(aP.w,uF)*step(.001,k);gl_Position=projectionMatrix*m;}`,
       fragmentShader: 'varying vec3 vC;varying float vY,vE;void main(){float e=.3+.5*vE;gl_FragColor=vec4(vC*(e*(.28+.55*vY)+smoothstep(.965,1.,vY)*.55+smoothstep(.06,0.,vY)*.3),1.);}' })); bm.frustumCulled = false; scene.add(bm); }
   /* the dial's own rings and hours, only faint, so a lamp's place can be read */
   const dg = []; for (let w = 0; w < 4; w++) for (let i = 0; i < 96; i++) { const [a, b] = dial(i / 4, 2.12 - w * 0.44), [c, d] = dial((i + 1) / 4, 2.12 - w * 0.44); dg.push(AREA.time.x + a, TOP + 0.09, AREA.time.z + b, AREA.time.x + c, TOP + 0.09, AREA.time.z + d); }
@@ -182,22 +182,29 @@ function build(ctx) {
   const T = (html, c, p, a, side) => { const q = { el: tag(html, c, side), p, a, hide: false }; tags.push(q); return q; };
   for (const k of KEYS) T(`${AREA[k].name}`, AREA[k].c, new THREE.Vector3(AREA[k].x - 0.5, TOP + 0.1, AREA[k].z + 3.05), 'all');
   for (const [w, hh] of [['midnight', 0], ['6 AM', 6], ['noon', 12], ['6 PM', 18]]) { const [a, b] = dial(hh, 2.62); T(w, AREA.time.c, new THREE.Vector3(AREA.time.x + a, TOP, AREA.time.z + b), 'time', hh === 18 ? 'r' : ''); }
-  ROWS.forEach((x, i) => T(esc(short(x.name, 18)), AREA.habits.c, new THREE.Vector3(AREA.habits.x - 2.35, TOP + 0.24, AREA.habits.z + z0 + i * gap - 0.1), 'habits'));
-  M.money.months.forEach((m, i) => { if (M.money.any) T(m.label, AREA.money.c, new THREE.Vector3(AREA.money.x - 1.95 + i * 0.7, TOP, AREA.money.z + 0.15), 'money'); });
+  ROWS.forEach((x, i) => T(esc(short(x.name, 18)), AREA.habits.c, new THREE.Vector3(AREA.habits.x - 2.35, TOP + 0.1, AREA.habits.z + z0 + i * gap - (ROWS.length < 6 ? 0.36 : 0.2)), 'habits'));
+  M.money.months.forEach((m, i) => { if (M.money.any && (i === 0 || i === 5)) T(m.label, AREA.money.c, new THREE.Vector3(AREA.money.x - 1.95 + i * 0.7, TOP, AREA.money.z + 0.1), 'money'); });
   M.money.saving.slice(0, 4).forEach((q, i, a) => T(esc(short(q.name, 12)), AREA.money.c, new THREE.Vector3(AREA.money.x + (i - (a.length - 1) / 2) * 1.05 - 0.3, TOP, AREA.money.z + (M.money.any ? 1.85 : 0.6)), 'money'));
   PEAKS.forEach((q, i) => T(esc(short(q.name, 18)) + (q.pct == null ? '' : ' ' + q.pct + '%'), AREA.goals.c, new THREE.Vector3(PK[i].x - 0.35, TOP + PH + 0.25, PK[i].y), 'goals'));
 
-  const frame = { w: 7.5, h: 6.1 }, to = { x: 0, y: 0.1, z: 0, w: 7.5, h: 6.1 }, foc = [1, 1, 1, 1];
-  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0, w: 7.5, h: 6.1 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
+  const frame = { w: 7.5, h: 6.9 }, to = { x: 0, y: 0.1, z: 0.25, w: 7.5, h: 6.9 }, foc = [1, 1, 1, 1];
+  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.25, w: 7.5, h: 6.9 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
   const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; const f = U.uF.value, a = [f.x, f.y, f.z, f.w].map((x, i) => x + (foc[i] - x) * k); f.set(...a); dm.opacity = (full.time ? 0.3 : 0.16) * a[0]; for (const m of arcs) m.material.uniforms.uF.value = m.userData.a === 'money' ? a[2] : Math.max(0.3, Math.min(...a)); for (const r of roads) r.m.material.uniforms.uF.value = 0.35 + 0.65 * Math.min(a[0], 1) * (area === 'habits' || area === 'money' ? 0.2 : 1); };
   for (const t of tags) t.hide = t.a !== 'all';
   let hh = 800;
-  return { scene, camera, target, frame, tags, hit, fly, resize(w, hgt, dpr) { LU.uH.value = hgt * dpr; hh = hgt; },
+  return { scene, camera, target, frame, tags, hit, fly, day: (ago) => { LU.uD.value = ago; ctx.redraw(); }, resize(w, hgt, dpr) { LU.uH.value = hgt * dpr; hh = hgt; },
     update(t, dt) { U.uT.value = t; if (dt) step(1 - Math.exp(-dt * 4.2)); if (!instant) { const k = H.ease((t - 0.1) / 2); U.uG.value = k; LU.uT.value = t; for (const m of arcs) m.material.uniforms.uG.value = k; } } };
 }
 
 const mod = { id: 'lifemap', still: 9, clear: 0x020407, bloom: { strength: 0.62, radius: 0.55, threshold: 0.22 }, orbit: { yaw: 0, pitch: 1.0, dist: 22, minPitch: 0.35, maxPitch: 1.45, drift: 0.07 }, async data() { return M; }, build(c) { const b = build(c); S.fly = b.fly; return b; } };
 S = boot(mod);
+/* the four weeks again, day by day: Play runs them in six seconds, or drag to any day */
+if (M.time.items.length || M.habits.some((x) => x.on)) {
+  const dayAt = (i) => L.C.addDays(M.from, i), did = Array.from({ length: L.DAYS }, (_, i) => [M.time.items.filter((x) => x.ago === 27 - i).length, M.habits.filter((x) => x.lamps[i].on).length]);
+  scrub({ label: 'Replay', n: L.DAYS, walk: true, fmt: (i) => (i === 27 ? 'Today' : L.C.dayShort(dayAt(i)).slice(4)), on(i, moving) {
+    if (S.built) S.built.day(27 - i); picked = i === 27 && !moving ? null : `${L.C.dayWord(dayAt(i), M.today)}: ${L.plural(did[i][0], 'thing')} finished, ${L.plural(did[i][1], 'habit')} ticked.`; $('lfOne').textContent = picked || M.say[0].text; } });
+  const b = document.querySelector('.hub-scrub'); if (b) { b.classList.add('lf-scrub'); $('lfTabs').after(b); }
+}
 const v = new THREE.Vector3();
 S.onTap = (x, y) => {
   const B = S.built; if (!B) return; let best = null, bd = 34 * 34; const at = (p) => { v.copy(p).project(B.camera); return v.z >= 1 ? 1e9 : ((v.x * 0.5 + 0.5) * S.w - x) ** 2 + ((-v.y * 0.5 + 0.5) * S.h - y) ** 2; };
