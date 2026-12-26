@@ -1,0 +1,89 @@
+{
+ "lane": "k-size",
+ "done": false,
+ "summary": "Paper only: at $100 one contract a bet is the whole answer until the gold and silver clock has about 40 more weeks of record; if there is no edge, no bet size makes it a winner.",
+ "items": [
+  {
+   "t": "Bet size module for the Kalshi floor: exact fee, contracts to paper-bet, double-or-half odds, simulated road, luck-or-skill check, stop line. The balance is typed and never stored",
+   "k": "new",
+   "p": "research/kalshi26/k-size/size.js"
+  },
+  {
+   "t": "Simulated: No size makes it a winner. Every $1 bet loses 3.2c to the fee, at any size. Betting bigger only loses it sooner. Of the 14 sizing rules tried, the luckiest doubled before halving 27% of the time; a fair game with small bets does it 33%.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "The paper lab never bets its best idea at the usual price: at 53c the gold and silver clock is sized at zero, because its range is twice as wide as its halved estimate allows. It bets only at 50c or less, so its paper record would hold just the cheap days",
+   "k": "found",
+   "p": "kalshilab/models/clock.py"
+  },
+  {
+   "t": "House rule at $100 gets stuck: after a 5% to 7% fall one contract is over the shrunk budget, no bet is made, nothing says 'stopped', and it can never win its way back (69 of 100 simulated years even at a 59% win rate)",
+   "k": "found",
+   "p": "kalshilab/risk.py"
+  },
+  {
+   "t": "At 59%, 2% a bet falls 20% or more from its best in 78 of 100 years from $1,000 (93 from $100); 1 contract for every $100 does in 1. So 2% a bet and a -20% stop do not fit together: the stop would fire on a good rule.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "From $100 within three years: 1 contract a bet: 0% with no edge, 44% at 59%, 100% at 65%; 3 contracts a bet: 2% with no edge, 98% at 59%, 100% at 65%; 9 contracts a bet: 17% with no edge, 79% at 59%, 97% at 65%; 18 contracts a bet: 25% with no edge, 60% at 59%, 85% at 65%.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "Gold and silver ended the same way on 81 of 98 afternoons (correlation 0.58). Two bets say as much as 1.27, and at 59% each of the two may be only 63% of a lone bet.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "If 65% is true: 137 bets (10 weeks). If 59%: 571 bets (41 weeks), and 1,118 (80 weeks) to show it earns its fee. At 57% it takes 5.5 years, at 55% no lifetime is long enough. After 12 weeks a rule with no edge is still ahead 37% of the time.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "The old line (under 58% won after 60 bets) stops a true 59% rule 83% of the time in a year and a true 65% rule 30%. The evidence line does it 15% and 0.3%, and still stops a no-edge rule 92% of the time, after about 221 bets and $5.27 lost at 1 contract.",
+   "k": "result",
+   "p": "engine/kalshi_clock.py"
+  },
+  {
+   "t": "The 'level 4, proven' test (95% range above zero after 100 bets) passes a no-edge rule 11% of the time if it is read after every bet, 2% if read once; read once it finds a true 59% rule only 17% of the time",
+   "k": "found",
+   "p": "docs/kalshilab/RISK_POLICY.md"
+  },
+  {
+   "t": "If a good rule dies, the old win-rate line needs about 404 more bets to notice; the same evidence read from its best point needs about 246 and rarely stops a good rule early (6% against 64%)",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "1 contract for every $100; 2 once the record is 95% sure to be real; none while the record is worth less than the cost; stop at -20% from the best. After a year from $100: $92 with no edge, $140 at 59%, $271 at 65%. From $1,000: $927, $1,397, $2,959. It halved the money in none of the 16,000 no-edge runs within three years.",
+   "k": "result",
+   "p": "research/kalshi26/k-size/results.json"
+  },
+  {
+   "t": "Silver is thin: 57 contracts were usually on offer 20 seconds in (8 days recorded), so at most 14 a bet at a quarter of the book. Over about $1,400 at 1 contract per $100 the silver bet stops growing",
+   "k": "found",
+   "p": "research/kalshi_cloud/ledger.json"
+  },
+  {
+   "t": "9 checks: the fee matches the lab's to the last digit, the page module matches python exactly, no edge loses at every size, the module stores nothing",
+   "k": "test",
+   "p": "tests/test_w26_k-size.py"
+  }
+ ],
+ "wire": [
+  "kalshilab/models/clock.py, prob(): halve the range like the estimate: return round(fair, 4), round(max(0.0, fair - 0.98 * se), 4), round(min(1.0, fair + 0.98 * se), 4)   (and VERSION = \"clock-2\")",
+  "kalshilab/config.py policy: \"max_trade\": 0.01 for a strategy under level 4 (2% a bet hits the -20% stop in most years even with a real edge)",
+  "kalshilab/risk.py size(): when dd_scale alone pushes the budget under one contract, keep betting 1 contract while 1 contract is under max_trade, or record a halt; today it goes silent for good",
+  "tests/run_area.py: AREAS[\"kalshilab\"].append(\"w26_k-size\")",
+  "tools/web_public/kalshilab/js/size.js = copy of research/kalshi26/k-size/size.js (k-floor or captain)"
+ ],
+ "left": [
+  "Every table is simulated in a made-up world with one price (53c) and a steady win rate: real prices move, fills miss and edges fade",
+  "The clock's true win rate is unknown: 45 of 69 so far, not proven",
+  "Not on the page yet: k-floor lifts size.js"
+ ]
+}
