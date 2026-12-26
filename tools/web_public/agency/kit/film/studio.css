@@ -38,7 +38,8 @@ fieldset legend { position: absolute; width: 1px; height: 1px; overflow: hidden;
 [data-kind="reel"] :is(#nowords, #line, [for="line"]), [data-kind="loop"] :is(#reach, [for="reach"]) { display: none; }
 .fold .claim { color: var(--ink); font-size: .9375rem; border-left: 3px solid var(--accent); padding-left: 12px; margin: 8px 0; }
 .tone { display: flex; align-items: center; gap: 12px; font-size: .875rem; color: var(--soft); min-height: 48px; } .tone input { width: 56px; flex: none; padding: 4px; } .tone span { flex: 1; }
-.ideas { display: grid; margin-top: 4px; } .ideas button, .link { border: 0; background: none; padding: 0; min-height: 44px; text-align: left; color: var(--atext); font-size: .9375rem; } .fine { font-size: .875rem; color: var(--soft); } .fold .fine { margin: 12px 0 4px; font-size: .875rem; }
+.ideas { display: grid; margin-top: 4px; } .ideas button, .link { border: 0; background: none; padding: 0; min-height: 44px; text-align: left; color: var(--atext); font-size: .9375rem; } .link.mid { text-align: center; } .link[disabled] { opacity: .5; }
+.fine { font-size: .875rem; color: var(--soft); } .fold .fine { margin: 12px 0 4px; font-size: .875rem; }
 @media (min-width: 960px) {
   body { padding-bottom: 0; } .top, .trades { max-width: 1440px; margin: 0 auto; } .top { padding-inline: 32px; } .trades { padding-inline: 32px; gap: 0 24px; flex-wrap: wrap; -webkit-mask: none; mask: none; margin-bottom: 0; } .trades button { min-height: 44px; font-size: .9375rem; }
   main { display: grid; grid-template-columns: minmax(0, 1fr) 384px; gap: 40px; max-width: 1440px; margin: 0 auto; padding: 16px 32px 24px; align-items: start; }

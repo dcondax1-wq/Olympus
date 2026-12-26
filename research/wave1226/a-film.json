@@ -177,6 +177,11 @@
    "t": "The studio warns when typed words make a promise (best, licensed, free, 5 stars, 24/7): use it only if the shop can show it is true",
    "k": "new",
    "p": "agency/kit/film/studio.js"
+  },
+  {
+   "t": "Make 8 pictures for posts: one tap draws every cut of the trade in the chosen shape with the three headlines in turn, a second tap saves all eight",
+   "k": "new",
+   "p": "agency/kit/film/studio.js"
   }
  ],
  "wire": [
@@ -187,6 +192,7 @@
  ],
  "left": [
   "Speed on a real iPhone 16 Pro is not measured: this machine has no graphics chip. The film lowers its own sharpness if a phone cannot hold the frame rate",
-  "Saving video through the iPhone share sheet is built to the Safari rules but was only run in Chromium"
+  "Saving video through the iPhone share sheet is built to the Safari rules but was only run in Chromium",
+  "The gold scan of the two new pages did not run here (Python Playwright is not installed on this machine); their colors are the website area's own indigo, grey and white"
  ]
 }
