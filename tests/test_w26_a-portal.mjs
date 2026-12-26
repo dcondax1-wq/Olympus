@@ -25,7 +25,7 @@ await t('it comes back out of a pasted email: plain, quoted with >, line-wrapped
 });
 await t('hours: every form goes both ways; junk is refused', () => {
   for (const h of ['Mo-Fr 07:00-17:00; Sa 08:00-12:00; Su off', '24/7', 'Mo 09:00-17:00; Tu off; We-Su 10:00-18:00']) assert.equal(h === '24/7' ? C.hoursString([], true) : C.hoursString(C.parseHours(h)), h);
-  assert.equal(C.parseHours('whenever'), null); assert.equal(C.hoursString(C.DAYS.map(() => ({ closed: true }))), '');
+  assert.equal(C.hoursNice('Mo-Fr 07:00-17:00; Sa-Su off'), 'Mon to Fri 7 am to 5 pm, Sat and Sun closed'); assert.equal(C.parseHours('whenever'), null); assert.equal(C.hoursString(C.DAYS.map(() => ({ closed: true }))), '');
 });
 await t('checks: missing things, bad phone, bad domain, claims that need proof', () => {
   const f = (o) => C.check(C.toIntake({ ...FIX, ...o })).map((x) => x.field);
@@ -69,13 +69,17 @@ await t('the private link: goes both ways, short enough for a text, leaves the p
   const all = JSON.stringify(q); for (const x of ['SECRETNOTE', 'SECRETPROOF', FIX.email, FIX.address]) assert.ok(!all.includes(x), x);
   assert.equal(await K.decode('zAAAA_broken_link'), null); assert.equal(await K.decode(s.slice(0, 200)), null); assert.equal(await K.decode('<script>'), null);
 });
+await t('a form link with our notes filled in; what the site brought in so far', async () => {
+  assert.deepEqual(await K.decodeIntake(await K.encodeIntake(FIX)), FIX); assert.equal(await K.decodeIntake('junk'), null);
+  const p = sample(book, '2027-02-10'), s = K.soFar(p); assert.equal(s.n, 77); assert.equal(s.months, 4); assert.equal(s.reviews, 7); assert.match(K.draft('renew', p, book, 'L').body, /77 calls and messages in the 4 months/); assert.equal(K.soFar(sample(book, '2027-02-10', 'build')), null);
+});
 await t('a hostile link cannot run anything: javascript: links, wrong types and unknown fields fall away', () => {
   const q = K.clean({ intake: { name: '<img onerror=x>', services: 'no' }, links: { draft: 'javascript:alert(1)', site: 'data:text/html,x' }, files: [{ name: 'a', url: 'javascript:1', state: 'zz' }, 5, null], done: { live: 'soon', deposit: '2027-02-31' }, months: { '2027-13': { calls: 1 }, '2027-01': { calls: 'x' } }, pkg: '__proto__' });
   assert.deepEqual(q.links, { draft: '', site: '' }); assert.equal(q.files.length, 1); assert.equal(q.files[0].url, ''); assert.deepEqual(q.done, {}); assert.deepEqual(q.months, {}); assert.equal(q.pkg, 'starter'); assert.equal(K.clean({ intake: {} }), null);
   assert.equal(K.safeUrl('drive.example.com/x'), 'https://drive.example.com/x'); assert.equal(K.safeUrl('https://a:b@example.com'), '');
 });
 await t('the desk: next move, money (samples and unpaid work never count as income)', () => {
-  const p = K.newProject(FIX, book, '2027-01-04', 'c1'); p.sample = false; assert.equal(K.totals([p], book, '2027-01-04').monthly, 0); assert.equal(K.totals([p], book, '2027-01-04').open, 1500); assert.match(K.nextMove(p, book, '2027-01-04').title, /deposit/);
+  const p = K.newProject(FIX, book, '2027-01-04', 'c1'); p.sample = false; assert.equal(K.totals([p], book, '2027-01-04').monthly, 0); assert.equal(K.totals([p], book, '2027-01-04').open, 1500); assert.equal(K.nextMove(p, book, '2027-01-04').title, 'Waiting for the deposit'); assert.equal(C.fileName({ name: "Joe\u2019s Caf\u00e9" }), 'joes-cafe-intake.json');
   ['deposit', 'balance', 'live'].forEach((s) => K.setStep(p, s, true, '2027-01-12')); assert.equal(K.totals([p], book, '2027-02-01').monthly, 79); assert.equal(K.totals([p], book, '2027-02-01').open, 0); assert.match(K.nextMove(p, book, '2027-02-01').title, /January numbers/);
   assert.equal(K.totals([sample(book, '2027-02-01')], book, '2027-02-01').clients, 0);
   for (const k of ['welcome', 'deposit', 'remind', 'draft', 'live', 'report', 'renew']) { const d = K.draft(k, p, book, 'https://x.example/#p=1', '', '2027-02-01'); assert.ok(d.body.includes('https://x.example/#p=1') && !/undefined|null|NaN/.test(d.body), k); }

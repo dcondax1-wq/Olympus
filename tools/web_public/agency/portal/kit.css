@@ -28,7 +28,7 @@ a{color:var(--act);text-underline-offset:3px}
 .btn:hover{background:var(--sunk)}.btn:active{transform:scale(.98)}
 .btn.main{background:var(--accent);border-color:var(--accent);color:var(--on)}.btn.main:hover{background:var(--ag-accent-press);border-color:var(--ag-accent-press)}
 .btn.quiet{border-color:transparent;color:var(--ink);text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px;padding:0 8px}
-.btn.sm{min-height:44px;font-size:15px;padding:0 16px}
+.btn.sm{min-height:44px;font-size:15px;padding:0 16px}.btn.quiet.sm{padding:0 8px}
 .btn[disabled]{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 /* fields */

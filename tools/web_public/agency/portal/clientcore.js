@@ -176,9 +176,16 @@ export function report(p, book, m) {
   for (const k of METRICS) series[k.id] = span.map((x) => ({ m: x, v: val(p, x, k.id) }));
   const pay = money(p, book).monthly;
   return { empty: false, m, months: all, title: niceMonth(m), head, line, rows, rating: typeof r.rating === 'number' ? r.rating : null, did: r.did || [], next: r.next || [], contacts: c, hasPrev, series,
-    cost: c ? { per: Math.round((pay / c) * 100) / 100, monthly: pay, line: `${usd(pay)} plan divided by ${plural(c, 'contact', 'contacts')}` } : null };
+    soFar: soFar(p), cost: c ? { per: Math.round((pay / c) * 100) / 100, monthly: pay, line: `${usd(pay)} plan divided by ${plural(c, 'contact', 'contacts')}` } : null };
 }
 const monthSpan = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5) - +a.slice(5));
+
+/** everything entered since launch, for the report's last line and the renewal note; null until two months are in */
+export function soFar(p) {
+  const ms = monthsOf(p).filter((m) => contacts(p, m) !== null); if (ms.length < 2) return null;
+  const n = ms.reduce((a, m) => a + contacts(p, m), 0), rv = monthsOf(p).map((m) => val(p, m, 'reviews')).filter((x) => x !== null), up = rv.length > 1 ? rv[rv.length - 1] - rv[0] : 0;
+  return { n, months: ms.length, reviews: up, line: `${plural(n, 'call or message', 'calls and messages')} in the ${ms.length} months counted so far${up > 0 ? `, and ${plural(up, 'new Google review', 'new Google reviews')}` : ''}.` };
+}
 
 /** a pasted table (a header with month, calls, ... then one line per month) -> how many months went in */
 export function pasteMonths(p, text) {
@@ -267,7 +274,11 @@ export async function encode(obj) {
   if (typeof CompressionStream === 'undefined') return 'j' + b64(raw);
   try { return 'z' + b64(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer())); } catch { return 'j' + b64(raw); }
 }
-export async function decode(s) {
+/** the form with what we already know filled in: intake/#f=... (their own details only; the owner's note is not part of an intake) */
+export const encodeIntake = (it) => encode(toIntake(it));
+export async function decodeIntake(s) { const j = await unpack(s); return j && typeof j === 'object' && !Array.isArray(j) ? toIntake(j) : null; }
+export async function decode(s) { return clean(await unpack(s)); }
+async function unpack(s) {
   s = String(s || ''); if (s.length < 10 || s.length > 200000 || !/^[zj][A-Za-z0-9_-]+$/.test(s)) return null;
   try {
     let u8 = unb64(s.slice(1));
@@ -276,11 +287,12 @@ export async function decode(s) {
       for (;;) { const { done, value } = await rd.read(); if (done) break; n += value.length; if (n > MAXOUT) { rd.cancel(); return null; } parts.push(value); }
       u8 = new Uint8Array(n); let k = 0; for (const x of parts) { u8.set(x, k); k += x.length; }
     }
-    return clean(JSON.parse(new TextDecoder().decode(u8)));
+    return JSON.parse(new TextDecoder().decode(u8));
   } catch { return null; }
 }
 
 // ---------------------------------------------------------------------------------------------- the owner's desk
+const theirs = (t) => { t = t.toLowerCase().replace(/\byour\b/g, 'their'); return /^(the|their|access)\b/.test(t) ? t : 'the ' + t; };
 /** the next thing to do for one client, most urgent first: {rank, title, why, draft} */
 export function nextMove(p, book, day = today()) {
   const t = tracker(p, book, day), mlast = prevMonth(day.slice(0, 7));
@@ -292,7 +304,7 @@ export function nextMove(p, book, day = today()) {
   }
   const n = t.now;
   if (n.who === 'us') return { rank: n.late ? 0 : 1, title: n.title, why: n.late ? `Was due ${niceDay(n.due)}.` : n.due ? `Due ${niceDay(n.due)}.` : 'Your side.', tab: 'steps', draft: '' };
-  return { rank: n.late ? 1 : 4, title: `Waiting: ${n.title.toLowerCase()}`, why: n.late ? `${plural(daysTo(n.due, day), 'day', 'days')} late. Send a reminder.` : 'On their side.', tab: 'steps', draft: n.id === 'deposit' ? 'deposit' : 'remind' };
+  return { rank: n.late ? 1 : 4, title: `Waiting for ${theirs(n.title)}`, why: n.late ? `${plural(daysTo(n.due, day), 'day', 'days')} late. Send a reminder.` : 'On their side.', tab: 'steps', draft: n.id === 'deposit' ? 'deposit' : 'remind' };
 }
 export function totals(list, book, day = today()) {
   const real = list.filter((p) => !p.sample); let monthly = 0, open = 0;
@@ -314,7 +326,7 @@ export function draft(kind, p, book, link, me = '', day = today()) {
     draft: ['Your first draft', `${hi}the first draft of your website is ready. Open it on your phone and tell us what you would change. ${book.revision_rounds} rounds of changes are included.${p.links.draft ? `\n\n${p.links.draft}` : ''}${at1}${sign}`],
     live: ['Your site is live', `${hi}your new website is live${p.intake.domain ? `: https://${p.intake.domain}` : ''}.\n\nPlease open it once on your own phone and tap the call button.${at1}${sign}`],
     report: ['Your monthly report', (() => { const r = report(p, book); return `${hi}${r.empty ? r.line : `${r.head}. ${r.line}`}${at1}${sign}`; })()],
-    renew: ['A date coming up', (() => { const r = renewals(p, book, day).find((x) => x.days >= 0); return `${hi}${r ? `${niceDay(r.date, true)}: ${r.title.charAt(0).toLowerCase() + r.title.slice(1)}. ${r.line}` : 'no dates are coming up.'}\n\nIf you want to change anything, just answer this message.${at1}${sign}`; })()],
+    renew: ['A date coming up', (() => { const r = renewals(p, book, day).find((x) => x.days >= 0); return `${hi}${r ? `${niceDay(r.date, true)}: ${r.title.charAt(0).toLowerCase() + r.title.slice(1)}. ${r.line}` : 'no dates are coming up.'}${soFar(p) ? `\n\nWhat your site brought in: ${soFar(p).line}` : ''}\n\nIf you want to change anything, just answer this message.${at1}${sign}`; })()],
   };
   const d = D[kind] || D.welcome; return { subject: `${d[0]}: ${p.intake.name}`, body: d[1] };
 }

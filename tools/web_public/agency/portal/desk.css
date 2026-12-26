@@ -1,4 +1,5 @@
 /* the client desk (the agency's side) */
+#toast{bottom:calc(80px + env(safe-area-inset-bottom))}
 .plainb::before{display:none!important}
 .bar .icon:first-child{margin-left:-12px}
 .sumline{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:24px}

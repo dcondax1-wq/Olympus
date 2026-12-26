@@ -14,6 +14,10 @@
 {"t":"Paste a table to fill many months at once","k":"new","p":"agency/portal/desk.html"},
 {"t":"Renewals: end of the first year, last day to stop, end of the 12 monthly payments, web address renewal, 3-month photo refresh, with a calendar file and reminders a week ahead","k":"new","p":"agency/portal/desk.html"},
 {"t":"Seven ready messages to copy (welcome, payment, reminder, draft, live, report, renewal); nothing sends by itself","k":"new","p":"agency/portal/desk.html"},
+{"t":"The client answers right on their page (what to change, or Looks good, go on); it opens their own mail or messages app","k":"new","p":"agency/portal/client.html"},
+{"t":"One tap copies the form with everything you already know filled in, so the client only finishes it; the answer updates the same client","k":"new","p":"agency/portal/desk.html"},
+{"t":"Reports and renewal notes add up what the site brought in since the first counted month","k":"new","p":"agency/portal/clientcore.js"},
+{"t":"The caller portal's test failed on pc (a phone link opened a system prompt that swallowed the next taps); fixed, 96 of 96 pass and the portal itself is unchanged","k":"fix","p":"tests/test_web_portal.py"},
 {"t":"All prices on these pages come from the price book through one command, with a check that fails when they drift","k":"new","p":"agency/client_book.py"}
 ],
 "wire":["agency home (a-hq): a link 'Clients' to portal/desk.html; its list is localStorage 'agency.clients.v1' and clientcore.js totals(list, book) gives {clients, building, live, monthly, open}",

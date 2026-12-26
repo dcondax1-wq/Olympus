@@ -2,7 +2,7 @@
 // out through the person's own share sheet; nothing is uploaded. Links: ?code=FR-12 ?package=callengine ?pay=no_upfront ?to=address
 import * as C from './intakecore.js?v=1';
 import { $, $$, esc, getJSON, brand, themeButton, toast, copy, download, sitePhone } from '../portal/kit.js?v=1';
-import { usd } from '../portal/clientcore.js?v=1';
+import { usd, decodeIntake } from '../portal/clientcore.js?v=1';
 
 const KEY = 'agency.intake.v2', q = new URLSearchParams(location.search);
 let B = null, ME = { name: '', phone: '', email: '' }, at = 0, tried = false, logo = null, photos = [];   // logo/photos: {name, blob, url}
@@ -15,6 +15,14 @@ if (q.get('pay') === 'no_upfront') { f.package = 'starter'; f.pay = 'no_upfront'
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ f, at, t: Date.now() })); } catch { /* private mode: fine */ } };
 export function intake() {
   return C.toIntake({ ...f, trade: f.trade === 'other' ? f.trade_other : f.trade, hours: f.hoursTouched ? C.hoursString(f.days, f.always) : '', logo: '', photos: [], logo_file: logo && logo.name, photo_files: photos.map((p) => p.name) });
+}
+function prefill(k) {
+  for (const x of ['name', 'phone', 'email', 'address', 'town', 'state', 'zip', 'domain', 'tagline', 'about', 'goals', 'proof', 'like', 'code']) if (!f[x] && k[x]) f[x] = k[x];
+  if (!f.areas && k.areas.length) f.areas = k.areas.join(', ');
+  if (!f.trade && k.trade) { if (C.TRADES.some((t) => t[0] === k.trade)) f.trade = k.trade; else { f.trade = 'other'; f.trade_other = k.trade; } }
+  if (!f.services.length) f.services = k.services.map((x) => [...x]);
+  const h = !f.hoursTouched && C.parseHours(k.hours); if (h) { f.always = k.hours === '24/7'; if (!f.always) f.days = h.map((d, i) => ({ ...blankDays()[i], ...(d.closed ? { closed: true } : d.open ? d : { closed: true }) })); f.hoursTouched = true; }
+  if (k.need_domain && !f.domain) f.need_domain = true; if (k.style) f.style = k.style; f.package = k.package; if (k.pay) f.pay = k.pay; save();
 }
 const ids = () => B.packages.map((p) => p.id);
 const errs = () => C.check(intake(), ids());
@@ -51,7 +59,7 @@ function sendHtml() {
   const it = intake(), bad = errs(), miss = C.missing(it), row = (t, v, i) => `<div><dt>${t}</dt><dd>${v || '<span class="soft">Empty</span>'}</dd><button type="button" class="btn quiet sm" data-go="${i}" aria-label="Change ${t.toLowerCase()}">Change</button></div>`;
   const pk = B.packages.find((k) => k.id === it.package);
   return `${bad.length ? `<div class="fix" role="alert"><h2>${bad.length === 1 ? 'One thing is missing' : `${bad.length} things are missing`}</h2>${bad.map((b) => `<button type="button" data-go="${Math.max(1, S.findIndex((s) => s.own.includes(b.field)))}">${esc(b.msg)}</button>`).join('')}</div>` : miss.length ? `<p class="lead">Ready to send. You can still add: ${esc(miss.join(', '))}.</p>` : '<p class="lead">Everything is here.</p>'}
-<dl class="sum">${row('Business', esc([it.name, it.trade].filter(Boolean).join(', ')), 1)}${row('Contact', esc([it.phone, it.email, it.town].filter(Boolean).join(', ')), 2)}${row('Services', esc(it.services.map((x) => x[0]).join(', ')), 3)}${row('Hours', esc(it.hours), 4)}${row('Words', esc(it.tagline), 5)}${row('Web address', esc(it.domain || (it.need_domain ? 'Please help me get one' : '')), 6)}${row('Pictures', [logo && 'a logo', photos.length && `${photos.length} photo${photos.length > 1 ? 's' : ''}`].filter(Boolean).join(', '), 7)}${row('Package', esc(pk ? pk.name + (it.pay ? ', nothing upfront' : '') : ''), 8)}</dl>
+<dl class="sum">${row('Business', esc([it.name, it.trade].filter(Boolean).join(', ')), 1)}${row('Contact', esc([it.phone, it.email, it.town].filter(Boolean).join(', ')), 2)}${row('Services', esc(it.services.map((x) => x[0]).join(', ')), 3)}${row('Hours', esc(C.hoursNice(it.hours)), 4)}${row('Words', esc(it.tagline), 5)}${row('Web address', esc(it.domain || (it.need_domain ? 'Please help me get one' : '')), 6)}${row('Pictures', [logo && 'a logo', photos.length && `${photos.length} photo${photos.length > 1 ? 's' : ''}`].filter(Boolean).join(', '), 7)}${row('Package', esc(pk ? pk.name + (it.pay ? ', nothing upfront' : '') : ''), 8)}</dl>
 <label class="tick" style="margin-top:16px"><input type="checkbox" id="confirmed" ${f.confirmed ? 'checked' : ''}><span>All of this is true, and I took the pictures or may use them.</span></label><p class="err" id="e-confirmed" hidden></p>
 <div class="ways"><button type="submit" class="btn main">${canShare() ? 'Send everything' : 'Send by email'}</button>${canShare() ? '<button type="button" class="btn" id="mail">Send by email</button>' : ''}<button type="button" class="btn" id="copy">Copy as text</button><button type="button" class="btn quiet" id="file">Download as a file</button></div><p class="small soft" style="margin-top:12px" id="how">${canShare() ? 'Pick Mail or Messages in the next window. The pictures go along.' : 'Your mail app opens with everything written out. Attach your pictures to that email.'}${ME.email ? '' : ' Send it to the person who gave you this link.'}</p>`;
 }
@@ -75,7 +83,7 @@ async function send() {
   if (!canShare()) return mail(it);
   try { await navigator.share({ files: shareFiles(it), title: `Website details: ${it.name}`, text: C.toText(it).split('\n--- client file')[0].trim() }); done(); } catch (e) { if (e && e.name !== 'AbortError') mail(it); }
 }
-function done() { $('#step').innerHTML = `<h1 tabindex="-1">Thank you, ${esc(intake().name)}</h1><p class="lead">If you sent it, it is on its way. We read it, call you with any question, and send you your own project page with the dates.</p><div class="ways"><button type="button" class="btn" data-go="9">Back to my answers</button></div>`; $('#nav').hidden = true; $('#step h1').focus(); }
+function done() { $('#step').innerHTML = `<h1 tabindex="-1">Thank you, ${esc(intake().name)}</h1><p class="lead">If you sent it, it is on its way. We read it, call you with any question, and send you your own project page with the dates.</p><div class="ways"><button type="button" class="btn" data-go="9">Back to my answers</button><button type="button" class="btn quiet" id="wipe">Delete my answers from this phone</button></div>`; $('#nav').hidden = true; $('#step h1').focus(); }
 
 /** a phone photo -> a jpeg under 2 MB (the size tools/client_deliver.py takes); a logo keeps its see-through background */
 async function shrink(file, isLogo) {
@@ -133,7 +141,7 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const again = (sel) => { save(); draw(); const x = sel && $(sel); if (x) x.focus({ preventScroll: true }); };
   if (d.trade) { f.trade = d.trade; again(`[data-trade="${d.trade}"]`); } else if (d.goal) { f.goals = f.goals === d.goal ? '' : d.goal; again(`[data-goal="${d.goal}"]`); } else if (d.look) { f.style = d.look; again(`button[data-look="${d.look}"]`); } else if (d.add) { f.services.push([d.add, '']); again(`[data-sl="${f.services.length - 1}"]`); } else if (d.del) { f.services.splice(+d.del, 1); again('#addsvc'); } else if (d.rm) { if (d.rm === 'logo') logo = null; else photos.splice(+d.rm, 1); again(); } else if (d.go) go(+d.go);
-  else if (b.id === 'addsvc') { f.services.push(['', '']); again(`[data-s="${f.services.length - 1}"]`); } else if (b.id === 'same') { for (let i = 1; i < 5; i++) f.days[i] = { ...f.days[0] }; f.hoursTouched = true; again('#same'); toast('Monday to Friday are the same now'); } else if (b.id === 'back') { go(Math.max(0, at - 1)); } else if (b.id === 'peek') { $('#sheet').showModal(); preview(); } else if (b.id === 'close') $('#sheet').close();
+  else if (b.id === 'wipe') { try { localStorage.removeItem(KEY); } catch { /* */ } location.replace(location.pathname); } else if (b.id === 'addsvc') { f.services.push(['', '']); again(`[data-s="${f.services.length - 1}"]`); } else if (b.id === 'same') { for (let i = 1; i < 5; i++) f.days[i] = { ...f.days[0] }; f.hoursTouched = true; again('#same'); toast('Monday to Friday are the same now'); } else if (b.id === 'back') { go(Math.max(0, at - 1)); } else if (b.id === 'peek') { $('#sheet').showModal(); preview(); } else if (b.id === 'close') $('#sheet').close();
   else if (b.id === 'copy' || b.id === 'file' || b.id === 'mail') { const it = ready(); if (!it) return; if (b.id === 'copy') copy(C.toText(it), 'Copied. Paste it into an email or a text.'); else if (b.id === 'mail') mail(it); else { download(C.fileName(it), C.toFile(it)); toast('Saved. Attach the file to an email.'); } }
 });
 $('#sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
@@ -141,6 +149,8 @@ $('#sheet').addEventListener('click', (e) => { if (e.target === e.currentTarget)
 themeButton($('#theme'));
 (async () => {
   try { B = await getJSON('../portal/book.json'); } catch { $('#step').innerHTML = '<h1>No connection</h1><p class="lead">Your answers are safe on this phone. Check your signal and open this page again.</p>'; return; }
+  const m = /(?:^#|&)f=([^&]+)/.exec(location.hash);   // a form with our notes in it: what they typed themselves always wins
+  if (m) { const k = await decodeIntake(m[1]); if (k) prefill(k); history.replaceState({ at }, '', location.pathname + location.search); }
   history.replaceState({ at }, ''); draw();
   ME = await brand(); const to = (q.get('to') || '').trim();
   if (!ME.email) { try { const j = await getJSON('../portal/portal.json'); if (C.emailOk(j.agency_email)) ME.email = String(j.agency_email).trim(); } catch { /* the person types the address */ } }

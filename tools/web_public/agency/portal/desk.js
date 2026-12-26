@@ -5,12 +5,14 @@ import * as C from '../intake/intakecore.js?v=1';
 import { sample } from './sample.js?v=1';
 
 const KEY = 'agency.clients.v1', app = $('#app'), day = K.today();
-let B = null, ME = { name: '' }, L = [], cur = '', tab = 'steps', mon = K.prevMonth(day.slice(0, 7)), undo = null, broken = false, link = '';   // link = the open client's private link, made ahead: Safari only copies inside the tap itself
+let form = '', B = null, ME = { name: '' }, L = [], cur = '', tab = 'steps', mon = K.prevMonth(day.slice(0, 7)), undo = null, broken = false, link = '';   // link = the open client's private link, made ahead: Safari only copies inside the tap itself
 themeButton($('#theme'));
 function load() { try { const raw = localStorage.getItem(KEY); if (!raw) return; const o = JSON.parse(raw); L = (Array.isArray(o.list) ? o.list : []).map(K.clean).filter(Boolean); } catch { broken = true; } }
 function save(note) { if (P()) relink(P()); try { localStorage.setItem(KEY, JSON.stringify({ v: 1, t: Date.now(), list: L })); if (note) toast(note); return true; } catch { toast('This phone could not save it'); return false; } }
 const P = () => L.find((p) => p.id === cur);
 const linkOf = async (p) => new URL('client.html#p=' + await K.encode(K.forClient(p, day)), location.href).href;
+
+const formOf = async (p) => new URL('../intake/#f=' + await K.encodeIntake(p.intake), location.href).href;
 
 // ---- the list
 function listView() {
@@ -39,7 +41,7 @@ function oneView(p) {
 }
 const field = (id, label, v, o = {}) => `<div class="f"><label for="${id}">${label}${o.hint ? `<span class="hint">${o.hint}</span>` : ''}</label>${o.area ? `<textarea id="${id}" ${o.attr || ''}>${esc(v)}</textarea>` : `<input id="${id}" type="${o.type || 'text'}" value="${esc(v)}" ${o.attr || ''}>`}</div>`;
 function steps(p, t) {
-  return `<ol class="stp">${t.rows.map((r) => `<li><label class="tick"><input type="checkbox" data-step="${r.id}" ${r.done ? 'checked' : ''}><span><b>${esc(r.title)}</b><small>${r.who === 'you' ? 'From the client' : 'Ours'}</small></span></label>${r.done ? `<input type="date" data-when="${r.id}" value="${r.done}" max="${day}" aria-label="Day ${esc(r.title)} was done">` : `<span class="when ${r.late ? 'badt' : ''}">${r.due ? (r.late ? 'Late, ' : '') + K.weekDay(r.due) : ''}</span>`}</li>`).join('')}</ol>
+  return `<ol class="stp">${t.rows.map((r) => `<li><label class="tick"><input type="checkbox" data-step="${r.id}" ${r.done ? 'checked' : ''}><span><b>${esc(r.title.replace(/^Your ./, (x) => x.slice(5).toUpperCase()).replace(/ your /g, ' their '))}</b><small>${r.who === 'you' ? 'From the client' : 'Ours'}</small></span></label>${r.done ? `<input type="date" data-when="${r.id}" value="${r.done}" max="${day}" aria-label="Day ${esc(r.title)} was done">` : `<span class="when ${r.late ? 'badt' : ''}">${r.due ? (r.late ? 'Late, ' : '') + K.weekDay(r.due) : ''}</span>`}</li>`).join('')}</ol>
 <div>${field('draftu', 'Link to the draft', p.links.draft, { attr: 'data-link="draft" inputmode="url" autocapitalize="off" placeholder="https://"' })}${field('siteu', 'Link to the live site', p.links.site, { attr: 'data-link="site" inputmode="url" autocapitalize="off" placeholder="https://"' })}${field('msg', 'A line on top of their page', p.msg, { hint: 'They see it when you send the link again.', attr: 'data-p="msg" maxlength="300"' })}${field('note', 'Your own note', p.note, { area: 1, hint: 'Only here. Never in their link.', attr: 'data-p="note" maxlength="2000"' })}</div>`;
 }
 function files(p) {
@@ -68,8 +70,8 @@ function words(p) {
 }
 function info(p) {
   const i = p.intake, bad = C.check(i, B.packages.map((k) => k.id)), miss = C.missing(i), row = (a, b) => (b ? `<div><dt class="small soft">${a}</dt><dd>${b}</dd></div>` : '');
-  return `${bad.length ? `<div class="note"><h3>Still missing for the build</h3><ul class="plain">${bad.map((b) => `<li>${esc(b.msg)}</li>`).join('')}</ul></div>` : ''}${miss.length ? `<p class="soft">Nice to have: ${esc(miss.join(', '))}.</p>` : ''}
-<dl style="display:grid;gap:12px">${row('Phone', i.phone && `<a href="tel:${esc(C.phoneDigits(i.phone))}">${esc(i.phone)}</a>`)}${row('Email', i.email && `<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`)}${row('Address', esc([i.address, i.town, [i.state, i.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')))}${row('Web address', esc(i.domain || (i.need_domain ? 'None yet, help them register one' : '')))}${row('Hours', esc(i.hours))}${row('Line', esc(i.tagline))}${row('About', esc(i.about))}${row('Services', esc(i.services.map((x) => x.join(': ').replace(/: $/, '')).join('; ')))}${row('Towns', esc(i.areas.join(', ')))}${row('Goal', esc(i.goals))}${row('Check before it goes online', esc(i.proof))}${row('Likes this site', esc(i.like))}</dl>
+  return `${bad.length ? `<div class="note"><h3>Still missing for the build</h3><ul class="plain">${bad.map((b) => `<li>${esc(b.msg)}</li>`).join('')}</ul></div>` : ''}<div><button class="btn" data-do="fill" type="button">Copy the form with these details filled in</button><p class="soft small" style="margin-top:8px">For the client to finish or correct. Paste their answer in "Add a client": it updates this one.</p></div>${miss.length ? `<p class="soft">Nice to have: ${esc(miss.join(', '))}.</p>` : ''}
+<dl style="display:grid;gap:12px">${row('Phone', i.phone && `<a href="tel:${esc(C.phoneDigits(i.phone))}">${esc(i.phone)}</a>`)}${row('Email', i.email && `<a href="mailto:${esc(i.email)}">${esc(i.email)}</a>`)}${row('Address', esc([i.address, i.town, [i.state, i.zip].filter(Boolean).join(' ')].filter(Boolean).join(', ')))}${row('Web address', esc(i.domain || (i.need_domain ? 'None yet, help them register one' : '')))}${row('Hours', esc(C.hoursNice(i.hours)))}${row('Line', esc(i.tagline))}${row('About', esc(i.about))}${row('Services', esc(i.services.map((x) => x.join(': ').replace(/: $/, '')).join('; ')))}${row('Towns', esc(i.areas.join(', ')))}${row('Goal', esc(i.goals))}${row('Check before it goes online', esc(i.proof))}${row('Likes this site', esc(i.like))}</dl>
 <div class="row"><button class="btn" data-do="ifile" type="button">Download client file</button><button class="btn" data-do="icopy" type="button">Copy client file</button></div><p class="soft small">The build tools read this file: <b>python -m agency.deliver ${esc(C.fileName(i))}</b></p>
 <details><summary>Change the details</summary><p class="soft small">Edit the text between the quotes, then save.</p><textarea id="raw" style="min-height:280px;margin-top:12px" spellcheck="false" autocapitalize="off" aria-label="Client file">${esc(C.toFile(i))}</textarea><p class="err" id="rawerr" hidden></p><button class="btn sm" type="button" data-do="raw" style="margin-top:12px">Save details</button></details>
 <div><button class="btn quiet danger" data-do="del" type="button">Remove this client</button></div>`;
@@ -77,7 +79,7 @@ function info(p) {
 
 // ---- moving around
 function draw(top) { const p = P(); if (p) { oneView(p); relink(p); } else { cur = ''; listView(); } if (top) scrollTo(0, 0); }
-const relink = (p) => { link = ''; linkOf(p).then((u) => { if (cur === p.id) link = u; }); };
+const relink = (p) => { link = ''; linkOf(p).then((u) => { if (cur === p.id) link = u; }); formOf(p).then((u) => { if (cur === p.id) form = u; }); };
 function route() { const [id, t] = location.hash.slice(1).split('/'); cur = L.some((p) => p.id === id) ? id : ''; tab = TABS.some((x) => x[0] === t) ? t : 'steps'; draw(true); }
 function snap(text) { undo = JSON.stringify(L); const e = $('#undo') || document.createElement('button'); e.id = 'undo'; e.type = 'button'; e.className = 'btn sm'; e.textContent = 'Undo: ' + text; e.style.cssText = 'position:fixed;z-index:50;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--panel)'; document.body.append(e); clearTimeout(snap.t); snap.t = setTimeout(() => e.remove(), 7000); }
 function add(it) {
@@ -101,6 +103,7 @@ document.addEventListener('click', async (e) => {
     case 'form': copy(new URL('../intake/', location.href).href, 'Form link copied'); break;
     case 'sample': L.push(sample(B, day)); L.push({ ...sample(B, day, 'build'), id: 'sample2' }); L[L.length - 1].intake.name = 'Sample Ridge Electric'; L[L.length - 1].intake.trade = 'electrician'; save(); draw(true); break;
     case 'link': copy(link || await linkOf(p), 'Private link copied'); break;
+    case 'fill': copy(form || await formOf(p), 'Form link copied'); break;
     case 'see': location.href = link || await linkOf(p); break;
     case 'addf': p.files.push({ id: 'f' + Date.now().toString(36), name: 'New file', kind: 'doc', from: 'us', state: 'ready', url: '', d: day }); save(); draw(); { const x = $$('[data-k="name"]').pop(); x.focus(); x.select(); } break;
     case 'table': { snap('table'); const n = K.pasteMonths(p, $('#table').value); if (n) { mon = K.monthsOf(p).pop(); save(`${n} ${n === 1 ? 'month' : 'months'} put in`); draw(); } else toast('No months found. The first line needs the word month.'); break; }

@@ -55,9 +55,9 @@ export function sitePhone(it, build, o = {}) {
   const on = (n) => (build >= n ? '' : ' off'), pic = o.photo && build >= 3, call = phoneDigits(it.phone);
   const sv = it.services.slice(0, 3).map((x) => `<div>${esc(x[0])}${x[1] ? `<small>${esc(x[1])}</small>` : ''}</div>`).join('') || '<div>Your services</div>';
   return `<div class="phone${build >= 5 ? ' live' : ''}${o.full ? ' full' : ''}" data-build="${build}" data-look="${esc(it.style || 'clean')}" role="img" aria-label="${esc(`Drawing of the website for ${it.name || 'your business'}, ${build >= 5 ? 'live' : build >= 3 ? 'nearly built' : build >= 2 ? 'first draft' : 'planned'}`)}">
-<div class="url"><i></i><span>${esc(it.domain || 'yourname.com')}</span></div>
+<div class="url"><i></i><span>${esc(it.domain || (o.real ? 'your new address' : 'yourname.com'))}</span></div>
 <div class="part hero${on(2)}${pic ? ' pic' : ''}" data-plan="Your name and photo"${pic ? ` style="background-image:url('${esc(o.photo)}')"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ART[TRADE_ART[it.trade] || 'shop']}"/></svg>${o.logo && build >= 3 ? `<img src="${esc(o.logo)}" alt="">` : ''}<b>${esc(it.name || 'Your business')}</b></div>
-<div class="part txt${on(3)}" data-plan="What you do, in one line"><span>${esc(it.tagline || 'One line about what you do')}</span></div>
+${o.real && !it.tagline && build >= 3 ? '' : `<div class="part txt${on(3)}" data-plan="What you do, in one line"><span>${esc(it.tagline || 'One line about what you do')}</span></div>`}
 <div class="part call${on(2)}" data-plan="Call button"><span>Call ${esc(call ? it.phone : 'now')}</span></div>
 <div class="part svc${on(3)}" data-plan="Your services">${sv}</div>
 <div class="part hrs${on(4)}" data-plan="Hours and map"><span>${esc(hoursWords(it.hours) || 'Opening hours')}${it.town ? `<br>${esc([it.town, it.state].filter(Boolean).join(', '))}` : ''}</span></div></div>`;

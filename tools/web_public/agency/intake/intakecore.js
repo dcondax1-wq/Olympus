@@ -99,6 +99,13 @@ export function clock(t) {
   return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]} ${a}`;
 }
 
+/** "Mo-Fr 07:00-17:00; Su off" -> "Mon to Fri 7 am to 5 pm, Sun closed" (what a person reads) */
+export function hoursNice(h) {
+  if (h === '24/7') return 'Open day and night'; if (!parseHours(h)) return h || '';
+  const nm = (d) => (DAYS.find((x) => x[0] === d) || [])[1];
+  return h.split(/\s*;\s*/).filter(Boolean).map((p) => { const [d, t] = p.split(' '), [a, b] = d.split('-'), [o, c] = t.split('-'); return `${nm(a)}${b ? (DAYS.findIndex((x) => x[0] === b) - DAYS.findIndex((x) => x[0] === a) === 1 ? ' and ' : ' to ') + nm(b) : ''} ${c ? `${clock(o)} to ${clock(c)}` : 'closed'}`; }).join(', ');
+}
+
 /** anything (a form, a pasted file) -> a clean intake: every key of the contract, in its order, plus the extras that were filled */
 export function toIntake(f) {
   f = f && typeof f === 'object' ? f : {};
@@ -169,7 +176,7 @@ export function missing(it) {
   return m;
 }
 
-export const slug = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'client';
+export const slug = (s) => String(s || '').normalize('NFKD').toLowerCase().replace(/['\u2019\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'client';
 export const fileName = (it) => slug(it && it.name) + '-intake.json';
 export const toFile = (it) => JSON.stringify(it, null, 2) + '\n';
 
@@ -180,7 +187,7 @@ export function toText(it) {
   L.push(`Website details for ${it.name}${it.code ? ` (${it.code})` : ''}`, '');
   add('Business', [it.name, it.trade].filter(Boolean).join(', ')); add('Phone', it.phone); add('Email', it.email);
   add('Address', [it.address, it.town, [it.state, it.zip].filter(Boolean).join(' ')].filter(Boolean).join(', '));
-  add('Web address', it.domain || (it.need_domain ? 'none yet' : '')); add('Hours', it.hours); add('Line', it.tagline); add('About', it.about);
+  add('Web address', it.domain || (it.need_domain ? 'none yet' : '')); add('Hours', hoursNice(it.hours)); add('Line', it.tagline); add('About', it.about);
   if (it.services.length) { L.push('Services:'); it.services.forEach((x) => L.push(`  - ${x[0]}${x[1] ? ': ' + x[1] : ''}`)); }
   add('Towns', it.areas.join(', ')); add('Goal', it.goals); add('To check first', it.proof); add('A site they like', it.like);
   L.push('', '--- client file, please leave this part in ---', JSON.stringify(it));
