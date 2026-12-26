@@ -29,6 +29,23 @@ def opening(looks, p):
     return "money" if f["liq"] >= loader.DEAD_LIQ else "tiny"
 
 
+def famous(wait=7):
+    """100 USD into every listed meme `wait` days after its first day here, held to its last bar, costs in, beside bitcoin over the same days. A survivor list: life was worse."""
+    btc, rows = {b[0]: b[4] for b in loader.bars("BTC")}, []
+    for sym, v in loader.listed().items():
+        b = loader.bars(sym)
+        if v["kind"] == "meme" and len(b) > wait and b[wait][0] in btc and b[-1][0] in btc:
+            rows.append((costs.listed_round_trip(100, b[wait][4], b[-1][4])["back"], costs.listed_round_trip(100, btc[b[wait][0]], btc[b[-1][0]])["back"], sym))
+    if not rows:
+        return None
+    rows.sort()
+    v, hi = [r[0] for r in rows], [x["from_high"] for x in loader.listed().values() if x["kind"] == "meme"]
+    return dict(n=len(v), usd100_median=round(med(v), 2), usd100_mean=round(sum(v) / len(v), 2), usd100_mean_without_best=round(sum(v[:-1]) / (len(v) - 1), 2),
+                ended_ahead=sum(x > 100 for x in v), beat_bitcoin=sum(r[0] > r[1] for r in rows), bitcoin_median=round(med([r[1] for r in rows]), 2), best=rows[-1][2],
+                median_from_high=round(med(hi), 4), down_95_or_more=sum(x <= -0.95 for x in hi), down_80_or_more=sum(x <= -0.80 for x in hi),
+                note="tested on recorded prices; coins findable in Dec 2026, so it leans to coins that got famous; first day = first day at the source, not the launch")
+
+
 def run():
     by, now, out = loader.snaps_by_pool(), time.time(), {}
     for how in sorted({p["how"] for p in loader.pools()}):
@@ -57,7 +74,7 @@ def run():
                              ended_ahead=sum(b > 100 for b in back))
         out[how] = dict(pools=len(ps), first_look=c, after=res)
     d = dict(at=int(now), note="Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). "
-             "The lists are different samples: never add them together.", lists=out)
+             "The lists are different samples: never add them together.", lists=out, famous=famous())
     with open(os.path.join(loader.root(), "summary.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(d, f, indent=1)
     return d
