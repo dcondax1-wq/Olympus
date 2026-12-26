@@ -1,0 +1,58 @@
+{
+ "lane": "d-cot",
+ "done": false,
+ "summary": "Two new data hubs: who is long and short Nasdaq futures (as icebergs) and Treasury auctions (as a steel organ). One real finding: NQ jumps with the 1 PM auction result, and the move is over by 1:05 PM.",
+ "items": [
+  {
+   "t": "New hub Big money: four icebergs show who holds Nasdaq futures long (ice above the water) and short (ice below), 3 years, a slider for any week",
+   "k": "new",
+   "p": "renaissance/hubs/bigmoney.html"
+  },
+  {
+   "t": "New hub Auctions: every Treasury note and bond sale as an organ pipe, height = money bid, glow = strong or soft demand, tap for the numbers, optional sound",
+   "k": "new",
+   "p": "renaissance/hubs/auctions.html"
+  },
+  {
+   "t": "Real pattern: from 1:00 to 1:05 PM NQ rose after 66% of strong auctions (147 days) and 32% of soft ones (112 days), 49% on days with no sale; under 1 in 1,000 by luck, same direction in 2021-23 and 2024-26",
+   "k": "result",
+   "p": "nq/hubs/auctions.json"
+  },
+  {
+   "t": "After 1:05 PM the auction result says nothing dependable about NQ (to 1:30, 2:00 and 4:00 PM, luck 0.41 / 0.10 / 0.22), so it cannot be chased",
+   "k": "result",
+   "p": "nq/hubs/auctions.json"
+  },
+  {
+   "t": "Crowded CFTC positions do not predict NQ: 16 looks over 1 and 4 weeks, none beat luck once all 16 are counted (closest: small traders crowded short, 19 weeks but only 5 spells)",
+   "k": "result",
+   "p": "nq/hubs/bigmoney.json"
+  },
+  {
+   "t": "Hedge funds sell into NQ's up weeks (link -0.47) and asset managers buy them (+0.31), 271 weeks; it describes the same week, it is not a forecast",
+   "k": "result",
+   "p": "nq/hubs/bigmoney.json"
+  },
+  {
+   "t": "The Treasury's fiscaldata archive stopped updating on Oct 30 2026; the auctions hub reads TreasuryDirect for the newest weeks. The Scout's auction page still reads only the old archive",
+   "k": "found",
+   "p": "tools/hubs/crawler_build.py"
+  },
+  {
+   "t": "Fast test: no look-ahead in ranks and scores, late CFTC weeks left out, prices put back to what really traded, no money or bot words",
+   "k": "test",
+   "p": "tests/test_w26_d-cot.py"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/bigmoney_build.py  (new CFTC report Friday 3:30 PM ET; a nightly run is fine)",
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/auctions_build.py  (after 1:05 PM ET; reads rates.json for Fed days, so after rates_build.py)",
+  "data.html tile: hubs/bigmoney.html | Big money | Who is long and short Nasdaq futures each week | colour #7FE3F0 | poster-bigmoney.jpg",
+  "data.html tile: hubs/auctions.html | Treasury auctions | How hard the world bid, and what NQ did at 1 PM | colour #9FD8FF | poster-auctions.jpg",
+  "renaissance/hubs/strip.js STRIP_HUBS: do NOT add bigmoney (weekly) or auctions (sale days only): the strip counts missed sessions and would call them old; both pages show their own date"
+ ],
+ "left": [
+  "FRED refuses this container's reader, so there is no longer check on the cash index before 2021",
+  "The auction 'tail' traders quote needs the price just before the sale; no free source has it"
+ ]
+}
