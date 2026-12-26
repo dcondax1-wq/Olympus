@@ -51,7 +51,7 @@ The pitch, storefront, Agency page, money math and the billing kit's proposal / 
 
 Why these numbers: a freelancer charges $1,500-$5,000 for a small-business site and an agency $5,000-$15,000, while do-it-yourself
 builders cost $17-$39 a month. A ready-made one-page site sold the same day sits under the freelancer range on purpose (an easy yes),
-and the monthly plan is in the usual $39-$200 care-plan range. Terms default to "month to month: cancel any time" (`agency.terms`).
+and the monthly plan is in the usual $39-$200 care-plan range. Terms: 12 months, then month to month with 30 days notice (`agency.terms`, same as the price book).
 
 ### The math to $5,000 a month (`python -m agency.money`)
 Average sale $799 to start + $66 a month (mix: 60% Starter, 30% Growth, 10% Pro); care plans lose 3% of clients a month.
