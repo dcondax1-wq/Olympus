@@ -93,6 +93,8 @@ MAP = {
     "flood": ("economy", "The flood", "All the money in the US against the Nasdaq since 1971", "#5EA8FF", "#0B57B0", "m2 money supply printing inflation"),
     "barrel": ("economy", "Barrel", "Oil in storage, and whether the report moves NQ", "#7FE3E6", "#0A6470", "oil crude eia inventories wednesday"),
     "wallet": ("economy", "Wallet", "How the American shopper is doing", "#AFC4FF", "#2F4BB0", "consumer saving credit card retail"),
+    "chips": ("companies", "Chip cycle", "Ten chip makers: what they sell and what sits unsold", "#7FD0FF", "#0B62A8", "semiconductor nvidia inventory glut soxx"),
+    "power": ("companies", "Power and data centers", "The money going into data centers, and the electricity", "#4FE3A5", "#0B7A4B", "ai electricity grid energy capex"),
     "newbiz": ("you", "New shops", "New businesses filed, state by state", "#6CF0AE", "#0B6B42", "census startups leads clients agency"),
     "trades": ("you", "Growth rings", "Which trades are growing, and could pay for a website", "#7CF2D4", "#0B6660", "plumbing hvac roofing wages clients agency"),
     "lifemap": ("you", "Life map", "Your time, habits and goals as one map", "#5FE6D8", "#0B6F63", "time goals habits personal"),
@@ -369,6 +371,17 @@ def f_newbiz():
     return {"fact": f"{d['us']['now']:,} new businesses filed in {d['weeks']} weeks, {d['us']['ago']:,} a year ago", "d": day_of(d.get("built"))}
 
 
+def f_chips():
+    d = load(DATA, "chips.json")
+    n = d["last"]
+    return {"fact": f"Ten chip makers sold ${n['sales']:,.0f} billion in {n['q'][5:]}, {'up' if n['yoy'] >= 0 else 'down'} {abs(n['yoy']):.0f}% in a year", "d": n["known"]}
+
+
+def f_power():
+    d = load(DATA, "power.json")
+    return {"fact": f"${d['dc']['now']:,.0f} billion a year going into US data centers, ${d['dc']['ago']:,.0f} billion a year ago", "d": d["asof"]}
+
+
 def f_any(hub_id):
     """a hub without its own reader here: its file says its finding itself (first of these keys that is a sentence)"""
     d = load(DATA, hub_id + ".json")
@@ -394,7 +407,7 @@ def f_any(hub_id):
 
 
 READ = {"terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
-        "bigmoney": f_bigmoney, "shortside": f_shortside, "insiders": f_insiders, "mood": f_mood, "storm": f_storm, "margin": f_margin, "bubble": f_bubble, "flood": f_flood, "newbiz": f_newbiz, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
+        "bigmoney": f_bigmoney, "shortside": f_shortside, "insiders": f_insiders, "mood": f_mood, "storm": f_storm, "margin": f_margin, "bubble": f_bubble, "flood": f_flood, "newbiz": f_newbiz, "chips": f_chips, "power": f_power, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
 
 
 def own_colours(hub_id):

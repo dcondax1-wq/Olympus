@@ -122,13 +122,19 @@
    "t": "When most of the wall is new the word New is left off (44 of 56 would have worn it); the picker still lists them",
    "k": "fix",
    "p": "renaissance/data.html"
+  },
+  {
+   "t": "Two more hubs on the wall: Chip cycle and Power and data centers, with their live numbers",
+   "k": "new",
+   "p": "renaissance/data.html"
   }
  ],
  "wire": [
   "after merging the hub lanes: node tools/hubs/posters_missing.mjs   (a picture for every hub that has none, about 5 s each), then python -X utf8 tools/hubs/wall_build.py --sync   (registry rows, small pictures, wall.json; then --check must be silent)",
   "tools/hubs/nightly.py, LAST in step datahubs: python -X utf8 tools/hubs/wall_build.py   (after every other hub build: it reads their files; no network)",
   "tools/ship.py, if hubs change outside the nightly: python -X utf8 tools/hubs/wall_build.py before the publish",
-  "hub lanes that want their own reason on the front page: add \"signals\": [{\"s\": 0-100, \"d\": \"YYYY-MM-DD\", \"t\": \"plain reason\"}] and optionally \"fact\" and \"spark\" to nq/hubs/<id>.json (shape in tools/hubs/wall_build.py)"
+  "hub lanes that want their own reason on the front page: add \"signals\": [{\"s\": 0-100, \"d\": \"YYYY-MM-DD\", \"t\": \"plain reason\"}] and optionally \"fact\" and \"spark\" to nq/hubs/<id>.json (shape in tools/hubs/wall_build.py)",
+  "call list (lane a-leads, its files): d-local's tools/hubs/fixtures/localmap_found.json lists businesses that DO have a website. Not yet covered by a-leads' checked.json: 67 marked 'no website' and 7 marked 'site down' in agency/leads/towns/*, and top100 rank 62. Drop them before he calls: a wrong opener loses the call"
  ],
  "left": [
   "Python browser suites (test_d_core --browser, test_kgraph, test_data_home) were updated for the new page but not run here: no Python Playwright in this container. The node test covers the same flows and passes",
