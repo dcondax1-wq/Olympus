@@ -56,6 +56,7 @@ def st(B):
 
 
 if __name__ == "__main__":
+    NCO = sys.argv[1:] == ["nc"]; HP = {} if NCO else HP          # "nc" = only the second claim, own file
     out = {"about": __doc__, "half public": {}, "near certain": {}}; A, N = [], []
     for s, h in HP.items():
         ms = listing(s); C = candles(ms, (h + 4) * 3600, 60, 72 * 3600); B = []
@@ -75,4 +76,4 @@ if __name__ == "__main__":
                 if hit: B += [bet(m, *hit[0], T, q, s, f"{d}d")]; break
         N += B; out["near certain"][s] = {"markets": len(ms), **st(B)}; print(s, out["near certain"][s], flush=True)
     out["near certain"]["all"] = st(N); out["bets"] = A + N
-    json.dump(out, open(f"{HERE}/fresh_check.json", "w"), indent=0); print(out["half public"]["all five"]); print(out["near certain"]["all"])
+    json.dump(out, open(f"{HERE}/fresh_check{'_nc' if NCO else ''}.json", "w"), indent=0); print(out["half public"]["all five"]); print(out["near certain"]["all"])
