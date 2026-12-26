@@ -210,8 +210,8 @@ def part_b():
     M = r["today"]
     C = {c["key"]: c for c in M["cards"]}
     keys = [c["key"] for c in M["cards"]]
-    check("b. one card per account, the owner's order + the NEW Rapid (not in accounts.json) after them: 5 cards",
-          keys[:4] == ["zlarior", "atlas", "rapid1", "fresh25"] and keys[4:] == ["rapid2"], keys)
+    check("b. one card per account, in the owner's order (accounts.json holds both Rapids since they were bought): 5 cards",
+          keys == ["zlarior", "atlas", "rapid1", "rapid2", "fresh25"], keys)
     n = C.get("rapid2") or {}
     check("b. the new Rapid's card: 'Rapid EOD 25K #2', Eval, no last 4 on screen, $25,000, $1,000 room, $1,500 to pass, LIT + ATLAS + BLITZ paper",
           n.get("name") == "Rapid EOD 25K #2" and n.get("stage") == "Eval" and n.get("l4") == "" and n.get("balance") == "$25,000"

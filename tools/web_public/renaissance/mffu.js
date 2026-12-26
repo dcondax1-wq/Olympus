@@ -163,16 +163,16 @@
 
     exposureCard(B, ctx, F.exposure);
     clocksCard(B, ctx, F.clocks, 'Keep-alive clocks (7 days)');
-    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED));
+    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED) + ' · all still matched ' + H.dayText(H.RULE_HISTORY[H.RULE_HISTORY.length - 1].day));
     timeline(s5, H.RULE_HISTORY.slice().reverse());
-    s5.appendChild(el('p', 'note', 'Source: docs/ACCOUNT_RULES.md and research/lit/mffu_rules.json (MFFU\'s help center, each value with its link). The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
+    s5.appendChild(el('p', 'note', 'Source: MFFU\'s help center, each value with its link. The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
   }
 
   function exposureCard(col, ctx, X) {
     const s = fold(col, 'Same trade, many accounts', X.signals ? X.shared + ' of ' + X.signals + ' signals went to 2 or more accounts' : 'How often accounts win and lose together');
     s.appendChild(el('p', 'note', 'Every account trades NQ (MNQ micros) and one signal is often copied to several accounts: a bad day hits them together.'));
     const t = el('div', 'tiles');
-    U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'NinjaTrader rows not in the post');
+    U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'not in the last PC report');
     U.tile(t, 'Shared signals', X.signals ? X.shared + ' of ' + X.signals : '-', '', X.maxAccts ? 'up to ' + X.maxAccts + ' accounts at once' : '');
     s.appendChild(t);
     if (X.worst) s.appendChild(el('p', 'note', 'Worst shared signal: ' + H.dayText(H.etDate(X.worst.t), true) + ' ' + X.worst.side.toLowerCase() + ' on ' + X.worst.n + ' accounts, ' + H.usd(X.worst.usd, true) + ' together (sim).'));

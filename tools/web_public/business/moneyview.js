@@ -93,7 +93,7 @@
     const level = room <= 0 ? 'gone' : room < FLOOR_RED ? 'red' : mll && room < mll * 0.5 ? 'gold' : 'ok';
     return { has: true, room: r2(room), mll, frac: mll ? Math.max(0, Math.min(1, room / mll)) : null, level, floor: num(m.floor), locked: !!m.locked,
       text: room <= 0 ? 'At the floor: the account is gone' : `${usd(room)} from the floor${level === 'red' ? ' · UNDER $300' : ''}`,
-      sub: (num(m.floor) !== null ? `floor ${usd(m.floor, true)}` : '') + (mll ? ` · max loss ${usd(mll)}` : '') + (m.locked ? ' · locked' : '') + (num(m.room_now) !== null && num(m.room) !== null && num(m.room_now) !== num(m.room) ? ' · open trade counted' : '') };
+      sub: (num(m.floor) !== null ? `floor ${usd(m.floor)}` : '') + (mll ? ` · max loss ${usd(mll)}` : '') + (m.locked ? ' · locked' : '') + (num(m.room_now) !== null && num(m.room) !== null && num(m.room_now) !== num(m.room) ? ' · open trade counted' : '') };
   }
 
   /** one gauge per account: an eval -> $ to pass + the forecast; sim funded -> $ to the payout goal + when it can ask */
@@ -113,10 +113,11 @@
     }
     if (isObj(a) && isObj(a.payout)) {
       const p = a.payout, co = isObj(p.coach) ? p.coach : null, buf = num(p.buffer), max = num(p.pay_max), min = num(p.pay_min);
-      const plan = co && num(co.plan_line) !== null ? num(co.plan_line) : buf !== null && max !== null ? buf + max : null;   // the owner's goal: the max request (25K: $2,100)
+      const first = !co || !(num(co.payouts_n) > 0);        // owner 11-23: the FIRST payout at MFFU's minimum (25K: $250 at $1,350), then the max request ($1,000 at $2,100)
+      const plan = first && buf !== null && min !== null ? buf + min : co && num(co.plan_line) !== null ? num(co.plan_line) : buf !== null && max !== null ? buf + max : null;
       const prof = isObj(a.money) ? num(a.money.balance) : null;
       const left = plan !== null && prof !== null ? r2(Math.max(0, plan - prof)) : null;
-      const ask = co && co.first_at_min ? min : max;
+      const ask = first ? min : max;
       const f = F && F.src === 'forecast' && F.payout_sessions !== null && F.payout_sessions !== undefined
         ? { line: `First payout ${F.p_payout !== null ? Math.round(F.p_payout * 100) + '%' : '?'} · about ${Math.round(F.payout_sessions)} trading days${F.p_lost !== null ? ' · lost first ' + Math.round(F.p_lost * 100) + '%' : ''}${F.ref && F.ref_payout !== null ? ` (${F.ref} market: ${Math.round(F.ref_payout * 100)}%)` : ''}`,
           src: `Pass forecaster${F.runs ? ', ' + F.runs.toLocaleString('en-US') + ' runs' : ''}, ${F.market} market${F.made ? ', ' + F.made : ''}`, sample: F.sample, p: F.p_payout }

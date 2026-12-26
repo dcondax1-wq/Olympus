@@ -121,6 +121,14 @@ function snapFunded(a, P) {
     payouts_left: Math.max(0, P.max_payouts - n), history: h, missing: (p === null ? ['the balance'] : []).concat(['days traded this cycle', 'the best day']) };
 }
 
+/** the trades on file (trading/trades.json, src "live") since the account was funded: days, first day, best day. null = nothing on file. */
+export function onFile(file, since, ak = 'atlas25f') {
+  const by = {};
+  for (const r of isObj(file) && Array.isArray(file.trades) ? file.trades : []) if (isObj(r) && r.src === 'live' && r.ak === ak && r.day > since && num(r.usd) !== null) by[r.day] = r2((by[r.day] || 0) + r.usd);
+  const d = Object.keys(by).sort(); if (!d.length) return null;
+  const best = d.reduce((a, x) => (by[x] > by[a] ? x : a), d[0]);
+  return { days: d.length, first: d[0], best_day: Math.max(0, by[best]), best_on: best, need: r2(Math.max(0, by[best]) * 2) };
+}
 /** one eval's pass card: $ to pass, days traded, progress 0..1, the Rapid's 30% rule */
 export function evalCard(a) {
   const E = EVAL[a.plan] || EVAL.builder25k, ev = a.acc && isObj(a.acc.eval) ? a.acc.eval : {}, c = a.card || {};
