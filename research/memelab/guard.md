@@ -59,11 +59,11 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
 - 14 of the best new Ethereum coins were checked for sales: in all 14 somebody did sell within the hour (4 to 369 sales). Their own sell taxes are not in the sums.
 
 ## The danger score of m-safe, attacked (recorded, brand-new coins of one evening)
-**After 30 minutes: killed.** 415 coins, 133 with an answer, 59 of them died. "Right pairs" = how often the coin that died had the higher danger than the one that lived; 50% is a coin toss.
+**After 30 minutes: killed.** 424 coins, 133 with an answer, 59 of them died. "Right pairs" = how often the coin that died had the higher danger than the one that lived; 50% is a coin toss.
 
 | question | answer | numbers |
 |---|---|---|
-| Every coin was alive at the look it was scored on | yes | 0 of 133 coins break it |
+| Every coin was alive at the look it was scored on | yes | 0 of 424 coins break it |
 | Better than a coin toss | no | 51% right pairs, range 37% to 68% |
 | Beats the pool size alone | no | score 46%, the fact alone 51% right pairs on 118 coins, range of the difference -30 to +24 points |
 | Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test) | no | score 46%, the fact alone 74% right pairs on 118 coins, range of the difference -48 to -4 points |

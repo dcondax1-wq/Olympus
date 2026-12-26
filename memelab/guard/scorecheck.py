@@ -64,8 +64,8 @@ def attack(coins, after, flag=50):
     if sc(rows) is None:
         return dict(out, verdict="not proven")
     at = lambda r: next((k for k in r["looks"] if k[0] == r["t"]), None)
-    late = [r["id"] for r in every if at(r) is None or loader.is_dead(dict(found=at(r)[1], price=at(r)[2], liq=at(r)[3]))]
-    add("alive", "Every coin was alive at the look it was scored on", not late, "%d of %d coins break it" % (len(late), len(every)))
+    late = [r["id"] for r in coins if at(r) is None or loader.is_dead(dict(found=at(r)[1], price=at(r)[2], liq=at(r)[3]))]
+    add("alive", "Every coin was alive at the look it was scored on", not late, "%d of %d coins break it" % (len(late), len(coins)))
     s, b = sc(rows), boot(rows, sc)
     out["score"], out["score_range"] = round(s, 3), b
     add("toss", "Better than a coin toss", b and b[0] > 0.5, "%d%% right pairs, range %s" % (round(100 * s), "%d%% to %d%%" % tuple(round(100 * v) for v in b) if b else "not known"))

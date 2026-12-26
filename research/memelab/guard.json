@@ -812,7 +812,7 @@
  ],
  "score_check": {
   "after_s": 1800,
-  "coins": 415,
+  "coins": 424,
   "ripe": 133,
   "known": 133,
   "died": 59,
@@ -821,7 +821,7 @@
     "check": "alive",
     "say": "Every coin was alive at the look it was scored on",
     "ok": true,
-    "why": "0 of 133 coins break it"
+    "why": "0 of 424 coins break it"
    },
    {
     "check": "toss",
