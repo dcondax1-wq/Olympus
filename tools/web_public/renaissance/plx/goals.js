@@ -91,6 +91,15 @@ function overview(el, api) {
   const rest = h('div', { class: 'gr-rest' }), more = V.list.slice(1); more.slice(0, 8).forEach((g) => rest.append(card(api, g, V.X, shown)));
   if (more.length > 8) rest.append(h('details', { class: 'gr-fold' }, h('summary', {}, h('b', { text: `${more.length - 8} more goals` }), ui.ico('chev-d', 'sm')), h('div', { class: 'gr-rest' }, more.slice(8).map((g) => card(api, g, V.X, shown)))));
   rest.append(h('div', { class: 'wc-btns' }, ui.wcBtn('New goal', () => newGoal(api), 'soft', 'plus'))); grid.append(rest); el.append(grid);
+  const cal = K.calendar(V.list, V.X, C); if (cal) el.append(calPanel(api, cal, V.X.day));
+}
+/** every date on one calendar: where the busy months are */
+function calPanel(api, cal, T) {
+  const { ui, C } = api, h = ui.h, p = ui.wcPanel({ icon: 'calendar', title: 'All dates on one calendar' }), every = Math.ceil(cal.months.length / 7);
+  const grid = () => cal.months.slice(1).map((m) => h('i', { class: 'm', style: `left:${m.at}%` }));
+  p.append(h('div', { class: 'gr-cal' }, h('div', { class: 'ax', 'aria-hidden': 'true' }, cal.months.map((m, i) => (i % every ? null : h('span', { style: `left:${m.at}%`, text: MON3(C, m.day) })))),
+    cal.rows.map((r) => h('button', { type: 'button', onclick: () => api.go('x/goals/' + r.g.id), 'aria-label': `${r.g.title}, by ${C.dayShort(r.g.deadline)}` }, h('span', { class: 'n' }, h('b', { text: r.g.title }), h('small', { text: K.dayMd(r.g.deadline, T, C) })), h('span', { class: 'tr' }, grid(), h('i', { class: 'bar' + (r.open ? ' open' : ''), style: `left:${cal.today}%;width:${Math.max(1, r.to - cal.today)}%` }), r.stops.map((s) => h('i', { class: 'stop' + (s.done ? ' on' : ''), style: `left:${s.at}%` })), h('i', { class: 'now', style: `left:${cal.today}%` }))))));
+  return p;
 }
 function finish(api, g) { const { ui, C } = api, x = ui.A.st.goals.find((q) => q.id === g.id); if (!x) return; x.done = true; const w = C.normWin({ text: x.title, kind: 'milestone', day: api.now().day }); if (w) ui.A.st.wins.push(w); ui.commit('Goal reached. It is in your wins'); }
 function newGoal(api) { const A = api.ui.A; if (typeof A.openGoal === 'function') A.openGoal(null, { level: 'quarter' }); else api.go('goals'); }
@@ -112,6 +121,7 @@ function detail(el, api, g) {
   if (m.pct == null) rows.push(['info', m.text + '.', 'Tasks, milestones or a real number make the road move.']);
   else if (m.from) rows.push(['link', `Counts ${m.from}.`, m.per === 'month' ? m.text : '']);
   if (p && m.pct != null) rows.push(['clock', p.text, n ? n.text + '.' : '']);
+  if (m.bots) rows.push(['info', 'Trading money is shown here, never pushed: no pace and no forecast.', '']);
   if (fc) rows.push(['flag', fc.ok ? `Lands ${fc.from === fc.to ? 'about' : 'between'} ${fc.text.replace(' to ', ' and ')}${fc.verdict ? ', ' + fc.verdict : ''}.` : fc.why, fc.ok ? fc.why : '', fc.tone]);
   num.append(h('ul', { class: 'gr-facts' }, rows.map(([ic, a, b, tone]) => h('li', { class: tone || '' }, ui.ico(ic, 'sm'), h('span', {}, h('b', { text: a }), b ? h('small', { text: b }) : null)))));
   const wi = g.done ? null : K.whatIf(R, X, C); if (wi) num.append(ifRow(api, g, m, wi, X));
@@ -121,8 +131,8 @@ function detail(el, api, g) {
 
   /* the months, the weeks, today */
   const plan = ui.wcPanel({ icon: 'bullseye', title: 'From today to the finish' }), LD = K.ladder(g, X, C, R), ol = h('ol', { class: 'gr-ladder' });
-  const rung = (r) => { const li = h('li', { class: 'gr-rung' + (r.key === 'today' ? ' now' : '') + (r.end ? ' end' : '') + (r.items.length ? '' : ' bare') }, h('div', { class: 'gr-rh' }, h('b', { text: r.title }), r.sub ? h('span', { text: r.sub }) : null, r.mark != null && r.mark > (m.cur || 0) ? h('span', { class: 'mk', text: `stand at ${K.amount(m, r.mark)}` }) : null)); if (r.end) li.append(h('p', { class: 'gr-fin', text: r.text })); if (r.items.length) li.append(h('ul', { class: 'wc-list' }, r.items.slice(0, 6).map((x) => item(api, x)), r.items.length > 6 ? h('li', { class: 'wc-meta gr-plus', text: `and ${r.items.length - 6} more` }) : null)); else if (r.key === 'today' && !g.done) li.append(h('p', { class: 'wc-meta', text: 'Nothing for this goal today.' })); return li; };
-  const months = LD.filter((r) => /^\d/.test(r.key)), rest = quiet(months, C, m), near = rest.slice(0, 5), far = rest.slice(5);
+  const rung = (r) => { const li = h('li', { class: 'gr-rung' + (r.key === 'today' ? ' now' : '') + (r.end ? ' end' : '') + (r.items.length ? '' : ' bare') }, h('div', { class: 'gr-rh' }, h('b', { text: r.title }), r.sub ? h('span', { text: r.sub }) : null, r.mark != null && r.mark > (m.cur || 0) ? h('span', { class: 'mk', text: `stand at ${K.amount(m, r.mark)}` }) : null)); if (r.end) li.append(h('p', { class: 'gr-fin', text: r.text })); if (r.items.length) li.append(h('ul', { class: 'wc-list' }, r.items.slice(0, 6).map((x) => item(api, x)), r.items.length > 6 ? h('li', { class: 'gr-plus' }, h('details', { class: 'gr-fold' }, h('summary', {}, h('b', { text: `${r.items.length - 6} more` }), ui.ico('chev-d', 'sm')), h('ul', { class: 'wc-list' }, r.items.slice(6, 60).map((x) => item(api, x))))) : null)); else if (r.key === 'today' && !g.done) li.append(h('p', { class: 'wc-meta', text: 'Nothing for this goal today.' })); return li; };
+  const months = LD.filter((r) => /^\d/.test(r.key) && (r.items.length || !R.end || r.key !== R.end.slice(0, 7))), rest = quiet(months, C, m), near = rest.slice(0, 5), far = rest.slice(5);
   LD.filter((r) => r.key === 'today' || r.key === 'week').forEach((r) => { if (r.key === 'today' || r.items.length || r.mark > (m.cur || 0)) ol.append(rung(r)); });
   near.forEach((r) => ol.append(rung(r)));
   if (far.length) { const d = h('details', { class: 'gr-fold', open: open.has(g.id) || null }, h('summary', {}, h('b', { text: `${far.length} later ${far.length === 1 ? 'part' : 'parts'}` }), ui.ico('chev-d', 'sm')), h('ol', { class: 'gr-ladder in' }, far.map(rung))); d.addEventListener('toggle', () => (d.open ? open.add(g.id) : open.delete(g.id))); ol.append(h('li', { class: 'gr-rung bare' }, d)); }
@@ -145,7 +155,7 @@ const tried = new Map();   // where he left the slider, for this visit
 function ifRow(api, g, m, wi, X) {
   const { ui, C } = api, h = ui.h, out = h('b'), day = h('span'), old = tried.get(g.id), v0 = old && old >= wi.min && old <= wi.max ? old : wi.start;
   const r = h('input', { type: 'range', min: wi.min, max: wi.max, step: wi.step, value: v0, 'aria-label': 'What if: how much a week' });
-  const say = () => { const v = Number(r.value), L = wi.land(v), w = m.usd ? K.usd(v) : m.unit === '%' ? v + '%' : v < 1 ? `1 ${K.amount(m, 1).slice(2)} every ${Math.round(1 / v)} weeks` : `${v} ${K.amount(m, v).replace(/^[\d.,]+ ?/, '')}`; out.textContent = v < 1 && !m.usd && m.unit !== '%' ? w : `${w.trim()} a week`; day.textContent = K.dayMd(L.day, X.day, C); day.className = L.ok ? 'ok' : 'late'; r.setAttribute('aria-valuetext', `${out.textContent}: there by ${C.dayShort(L.day)}`); };
+  const say = () => { const v = Number(r.value), L = wi.land(v), k = v % 1 === 0 ? 1 : (v * 2) % 1 === 0 ? 2 : (v * 4) % 1 === 0 ? 4 : 8; out.textContent = m.usd ? `${K.usd(v)} a week` : m.unit === '%' ? `${v}% a week` : `${K.amount(m, v * k)} ${k === 1 ? 'a week' : `every ${k} weeks`}`; day.textContent = K.dayMd(L.day, X.day, C); day.className = L.ok ? 'ok' : 'late'; r.setAttribute('aria-valuetext', `${out.textContent}: there by ${C.dayShort(L.day)}`); };
   r.addEventListener('input', () => { tried.set(g.id, Number(r.value)); say(); }); say();
   return h('div', { class: 'gr-if' }, h('small', { text: 'What if' }), h('div', {}, out, h('span', { class: 'to', text: 'there by' }), day), r);
 }

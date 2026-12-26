@@ -7,6 +7,7 @@ let good = 0; const bad = []; const T = (name, ok, info) => { if (ok) { good++; 
 const D = '2026-12-26', ms = (d) => new Date(d + 'T12:00').getTime(), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const ctx = (o) => ({ projects: [], fin: [], paid: null, accts: {}, links: {}, log: {}, money: { income: [] }, day: D, ...o, tasks: C.normTasks(o.tasks || []), goals: (o.goals || []).map((g) => C.normGoal(g)) });
 const G = (o) => ({ id: 'g', title: 'A goal', level: 'quarter', created: '2026-11-26', deadline: '2027-01-25', ...o });
+const G0 = C.normGoal(G({ metric: 'number', cur: 1, goal: 4 }));
 const all = (o) => { const X = ctx(o), g = X.goals[0], R = K.road(g, X, C); return { X, g, R, m: R.m, p: K.pace(R), n: K.needed(R), f: K.forecast(g, R, X, C) }; };
 
 /* ------------------------------------------------------------------ reading a target out of his words */
@@ -31,6 +32,8 @@ T('target: $ and counts are read, rhythms and years are not', eq(K.readTarget('S
   const log = { g: [['2026-10-01', 0], ['2026-10-05', 1], ['2026-10-09', 2], ['2026-10-20', 3]] }, still = all({ goals: [G({ metric: 'number', cur: 3, goal: 9, created: '2026-10-01' })], log });
   T('forecast: nothing moved for four weeks = no date is given', still.f.ok === false && still.f.still === true, still.f);
   const none = all({ goals: [G({ metric: 'number', cur: 3, goal: 9 })] }); T('forecast: a number without a record gives none', none.f.ok === false && /0 changes/.test(none.f.why) && !/NaN|undefined/.test(none.f.why), none.f); }
+{ const w = K.whatIf(K.road(G0, ctx({ goals: [G0] }), C), ctx({ goals: [G0] }), C); T('what if: twice as much a week = half the time', w.land(1).day === '2027-01-16' && w.land(0.5).day === '2027-02-06' && w.land(1).ok && !w.land(0.5).ok, w); }
+{ const old = all({ goals: [G({ created: '', metric: 'tasks' })], tasks: [{ id: 'a', text: 'x', goal: 'g', created: 5 }] }); T('road: a goal without a first day starts today, never in 1970, and is not called behind', old.R.start === D && old.p.word === 'Just started', [old.R.start, old.p]); }
 { let L = {}; const L1 = K.record(L, [['g', 2]], '2026-12-01'); T('record: a new number is kept, the same one costs nothing', eq(L1, { g: [['2026-12-01', 2]] }) && K.record(L1, [['g', 2]], '2026-12-05') === L1 && K.record(L1, [['g', null]], D) === L1);
   const L2 = K.record(K.record(L1, [['g', 5]], '2026-12-05'), [['g', 3]], '2026-12-05'), L3 = K.record(L2, [['g', 2]], '2026-12-05'); T('record: a typing mistake put right on the same day leaves no step', eq(L2.g, [['2026-12-01', 2], ['2026-12-05', 3]]) && eq(L3.g, [['2026-12-01', 2]]), [L2, L3]); }
 
@@ -42,7 +45,8 @@ T('target: $ and counts are read, rhythms and years are not', eq(K.readTarget('S
   const M = all({ goals: [G({ metric: 'number', goal: 1000, deadline: '2027-12-31' })], links: link('month'), money: inc([['2026-09', 200], ['2026-10-03', 400], ['2026-11-09', 600], ['2026-12-10', 50]]) });
   T('$ a month: the best month leads, a started month does not drag the forecast', M.m.cur === 600 && M.f.ok && M.f.from.slice(0, 7) === '2027-01' && /3 full months grew by about \$200/.test(M.f.why), [M.m.text, M.f]);
   const down = all({ goals: [G({ metric: 'number', goal: 1000 })], links: link('month'), money: inc([['2026-09-02', 500], ['2026-10-03', 400], ['2026-11-09', 300]]) }); T('$ a month: shrinking income gives no landing date', down.f.ok === false, down.f);
-  const s = all({ goals: [G({ metric: 'acct:lit' })], accts: { lit: { profit: 300, goal: 3000 } } }); T('$: account profit is always called simulated', s.m.sim && /simulated/.test(s.m.text) && /Simulated/.test(s.m.from) && s.m.pct === 10, s.m);
+  const s = all({ goals: [G({ metric: 'acct:lit' })], accts: { lit: { profit: 300, goal: 3000 } } }); T('$: trading money gets no pace, no weekly amount, no forecast, no slider', [s, all({ goals: [G({ metric: 'payouts', goal: 1000 })], paid: 100 })].every((q) => q.m.pct === 10 && q.p === null && q.n === null && q.f === null && K.whatIf(q.R, q.X, C) === null && K.ladder(q.g, q.X, C).every((x) => x.mark == null)));
+  T('$: account profit is always called simulated', s.m.sim && /simulated/.test(s.m.text) && /Simulated/.test(s.m.from) && s.m.pct === 10, s.m);
   const f = all({ goals: [G({ metric: 'money', fin: 'f1' })], fin: [{ id: 'f1', label: 'Fund', target: 3000, saved: 900 }] }); T('$: a savings goal in Money is followed', f.m.cur === 900 && f.m.goal === 3000 && f.m.usd, f.m); }
 
 /* ------------------------------------------------------------------ the next step, the rungs, the cut */
@@ -55,6 +59,9 @@ T('target: $ and counts are read, rhythms and years are not', eq(K.readTarget('S
   const cut = K.cut(C.normGoal(G({ metric: 'number', cur: 0, goal: 6, unit: 'clients', deadline: '2027-06-30' })), ctx({ goals: [G({ metric: 'number', cur: 0, goal: 6, unit: 'clients', deadline: '2027-06-30' })] }), C); T('cut: one line a month, growing, none past the date', cut.length === 5 && cut[0].day === '2027-01-31' && cut[0].text === 'Reach 1 client' && cut.every((r) => r.day < '2027-06-30'), cut);
   const loop = ctx({ goals: [{ id: 'x', title: 'X', level: 'year', parent: 'y' }, { id: 'y', title: 'Y', level: 'quarter', parent: 'x' }] }); T('two goals that point at each other do not hang it', K.roads(loop, C, '').list.length === 2 && K.family(loop.goals[0], loop).ids.size === 2);
   T('roads: the main goal first, a weekly goal under a bigger one has no road of its own', eq(K.roads(ctx({ goals: [...goals, { id: 'q', title: 'Q', level: 'year' }] }), C, 'q').list.map((x) => x.id), ['q', 'g'])); }
+
+{ const X = ctx({ goals: [G({ deadline: '2027-02-15', milestones: [{ text: 'a', due: '2027-01-15' }] }), { id: 'q', title: 'Q', level: 'year', deadline: '2029-01-01' }, { id: 'n', title: 'N', level: 'year' }] }), k = K.calendar(X.goals, X, C);
+  T('calendar: 13 months at most, a later date runs off its edge, undated goals stay out', k.months.length === 13 && k.rows.length === 2 && k.rows[1].open && !k.rows[0].open && k.rows[0].stops[0].at > k.today && k.rows[0].stops[0].at < k.rows[0].to && K.calendar(X.goals.slice(0, 1), X, C) === null, k); }
 
 /* ------------------------------------------------------------------ the page */
 if (!process.argv.includes('--core')) {

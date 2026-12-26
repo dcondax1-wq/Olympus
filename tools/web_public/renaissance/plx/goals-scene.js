@@ -2,10 +2,14 @@
  * across it = today, thin lines = months, dots = milestones. Drawn from the goal's own numbers; it fills once when it opens and then stands still.
  * The words around it are normal page text (labels() says where they go), never painted. */
 const Z = 2.1, S1 = 1 / (1 + Z), TAU = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const LOW = 4;   // the first days sit a little up the road, else today and he would be off the picture
 const seen = new Set();   // the fill plays once per goal and app open
 
 /** where the road is at u (0 first day .. 1 finish) in a picture of W x H: { x, y, w (half width), s (nearness) } */
-export function point(u, W, H) {
+export function point(u, W, H) {   // w is measured level across, so it grows where the road runs sideways
+  const p = at(u, W, H), q = at(u + 0.004, W, H), dy = Math.abs(q.y - p.y) || 0.001; return { ...p, w: p.w * clamp(Math.hypot(q.x - p.x, dy) / dy, 1, 1.45) };
+}
+function at(u, W, H) {
   const s = 1 / (1 + u * Z), n = (s - S1) / (1 - S1), wide = Math.min(W, 620), top = H * 0.2, low = H + 6;
   return { x: W / 2 + Math.sin(u * TAU * 0.86 - 0.5) * wide * 0.3 * Math.pow(s, 0.8) * (1 - 0.55 * u * u) + (u - 0.5) * wide * 0.06, y: top + (low - top) * n, w: wide * 0.135 * s, s };
 }
@@ -13,7 +17,7 @@ export function point(u, W, H) {
 export function labels(items, W, H) {
   const out = [];
   for (const it of items) {
-    const gap = it.gap || 12, p = point(clamp(it.at, 0, 100) / 100, W, H), y = clamp(p.y, 16, H - 16), wid = (it.wide || 60) + 14, L = p.x - p.w - gap, R = W - p.x - p.w - gap, tall = it.tall || 20;
+    const gap = it.gap || 12, p = point(clamp(it.at, LOW, 100) / 100, W, H), y = clamp(p.y, 16, H - 16), wid = (it.wide || 60) + 14, L = p.x - p.w - gap, R = W - p.x - p.w - gap, tall = it.tall || 20;
     for (const side of it.side ? [it.side] : R >= L ? ['r', 'l'] : ['l', 'r']) {
       if ((side === 'r' ? R : L) < wid) continue; const x0 = side === 'r' ? p.x + p.w + gap : p.x - p.w - gap - wid, box = [x0, y - tall / 2, x0 + wid, y + tall / 2];
       if (out.some((o) => box[0] < o.box[2] && box[2] > o.box[0] && box[1] < o.box[3] && box[3] > o.box[1])) continue;
@@ -32,7 +36,7 @@ const PAL = {
 };
 function strip(g, a, b, W, H, k, grow) {   // the road between a and b as one shape; k = share of its width
   const N = Math.max(2, Math.ceil((b - a) * 90)), L = [], R = [];
-  for (let i = 0; i <= N; i++) { const u = a + ((b - a) * i) / N, p = point(u, W, H), q = point(u + 0.004, W, H), dx = q.x - p.x || 0.001, dy = (q.y - p.y) || -0.001, l = Math.hypot(dx, dy), w = p.w * k + (grow || 0) * p.s, nx = clamp(-dy / l, 0.5, 1), ny = dx / l * 0.4; L.push([p.x - w * nx, p.y - w * ny]); R.push([p.x + w * nx, p.y + w * ny]); }
+  for (let i = 0; i <= N; i++) { const u = a + ((b - a) * i) / N, p = point(u, W, H), w = p.w * k + (grow || 0) * p.s; L.push([p.x - w, p.y]); R.push([p.x + w, p.y]); }
   g.beginPath(); L.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); R.reverse().forEach((p) => g.lineTo(p[0], p[1])); g.closePath();
 }
 function paint(cv, W, H, d, dark, part) {
@@ -52,11 +56,11 @@ function paint(cv, W, H, d, dark, part) {
   for (let u = 0.012; u < 0.985; u += 0.021 + 0.018 * u) { const lit = u < pct; g.globalAlpha = lit ? 0.75 : 0.9; g.fillStyle = lit ? '#FFFFFF' : P.dash; strip(g, u, Math.min(0.99, u + 0.0105 + 0.004 * u), W, H, 0.035, 0.5); g.fill(); } g.globalAlpha = 1;
   const across = (u, k, c, th) => { const p = point(u, W, H); g.strokeStyle = c; g.lineWidth = th; g.lineCap = 'round'; g.beginPath(); g.moveTo(p.x - p.w * k, p.y); g.lineTo(p.x + p.w * k, p.y); g.stroke(); return p; };
   for (const u of d.gates) across(u / 100, 1.06, P.gate, 1.4);
-  for (const s of d.stops) { const p = point(s.at / 100, W, H), q = Math.max(3.2, 7 * p.s); g.beginPath(); g.arc(p.x + p.w * 1.02, p.y, q, 0, TAU); g.fillStyle = s.done ? P.done : P.dot; g.fill(); g.lineWidth = 2; g.strokeStyle = s.done ? P.done : P.ring; g.stroke(); }
-  if (d.time != null) across(clamp(d.time, 0.8, 100) / 100, 1.22, P.now, 3);
+  for (const s of d.stops) { const p = point(s.at / 100, W, H), q = Math.max(3.2, 7 * p.s); g.beginPath(); g.arc(p.x + p.w * 1.02, p.y, q, 0, TAU); g.fillStyle = s.done ? P.done : P.dot; g.fill(); g.lineWidth = 2; g.strokeStyle = s.done ? '#FFFFFF' : P.ring; g.stroke(); }
+  if (d.time != null) across(clamp(d.time, LOW, 100) / 100, 1.22, P.now, 3);
   /* the finish: a mast with a ring of light */
   const mh = H * 0.115; g.strokeStyle = P.flag; g.lineWidth = 2.4; g.beginPath(); g.moveTo(fin.x, fin.y); g.lineTo(fin.x, fin.y - mh); g.stroke(); g.fillStyle = P.flag; g.beginPath(); g.moveTo(fin.x + 1, fin.y - mh); g.lineTo(fin.x + 19, fin.y - mh + 6); g.lineTo(fin.x + 1, fin.y - mh + 12); g.closePath(); g.fill();
-  if (d.pct != null) { const p = point(clamp(pct, 0.012, 1), W, H), q = Math.max(6, 13 * p.s); g.save(); g.shadowColor = P.lit[1]; g.shadowBlur = 16; g.fillStyle = P.lit[0]; g.beginPath(); g.arc(p.x, p.y, q + 3, 0, TAU); g.fill(); g.restore(); g.fillStyle = P.bead; g.beginPath(); g.arc(p.x, p.y, q, 0, TAU); g.fill(); g.fillStyle = P.lit[0]; g.beginPath(); g.arc(p.x, p.y, q * 0.46, 0, TAU); g.fill(); }
+  if (d.pct != null) { const p = point(clamp(pct, LOW / 100, 1), W, H), q = Math.max(6, 13 * p.s); g.save(); g.shadowColor = P.lit[1]; g.shadowBlur = 16; g.fillStyle = P.lit[0]; g.beginPath(); g.arc(p.x, p.y, q + 3, 0, TAU); g.fill(); g.restore(); g.fillStyle = P.bead; g.beginPath(); g.arc(p.x, p.y, q, 0, TAU); g.fill(); g.fillStyle = P.lit[0]; g.beginPath(); g.arc(p.x, p.y, q * 0.46, 0, TAU); g.fill(); }
 }
 /** put a road into box (a positioned element): d = { id, pct, time, gates: [at], stops: [{ at, done }], words: [{ at, text, cls, wide, side }] } */
 export function show(box, d, api) {

@@ -55,8 +55,8 @@ export function measure(g, X, C) {
   if (g.done) return o;
   if (g.metric === 'number' && num(g.goal) && g.goal > 0) { o.cur = g.cur || 0; o.goal = g.goal; o.usd = /^\$|dollar|usd/i.test(g.unit); o.unit = o.usd ? '' : g.unit; o.text = o.usd ? `${usd(o.cur)} of ${usd(o.goal)}` : p.text; o.from = 'the number you keep up to date'; o.hand = true; }
   else if (g.metric === 'money') { const f = arr(X.fin).find((x) => x.id === g.fin); if (f) { o.cur = f.saved || 0; o.goal = f.target; o.usd = o.live = true; o.text = `${usd(o.cur)} of ${usd(o.goal)}`; o.from = `the savings goal "${f.label}" in Money`; } }
-  else if (g.metric === 'payouts' && num(X.paid)) { o.live = o.usd = true; o.from = 'real payouts received'; if (g.goal) { o.cur = X.paid; o.goal = g.goal; o.text = `${usd(o.cur)} of ${usd(o.goal)}`; } }
-  else if (/^acct:/.test(g.metric)) { const a = (X.accts || {})[g.metric.slice(5)]; if (a && num(a.profit) && a.goal) { o.cur = Math.max(0, a.profit); o.goal = a.goal; o.usd = o.live = o.sim = true; o.text = `${usd(o.cur)} of ${usd(o.goal)}, simulated`; o.from = 'the PC report. Simulated account profit, not cash'; } }
+  else if (g.metric === 'payouts' && num(X.paid)) { o.live = o.usd = o.bots = true; o.from = 'real payouts received'; if (g.goal) { o.cur = X.paid; o.goal = g.goal; o.text = `${usd(o.cur)} of ${usd(o.goal)}`; } }
+  else if (/^acct:/.test(g.metric)) { const a = (X.accts || {})[g.metric.slice(5)]; if (a && num(a.profit) && a.goal) { o.cur = Math.max(0, a.profit); o.goal = a.goal; o.usd = o.live = o.sim = o.bots = true; o.text = `${usd(o.cur)} of ${usd(o.goal)}, simulated`; o.from = 'the PC report. Simulated account profit, not cash'; } }
   else if (g.metric === 'manual') { o.cur = g.pct; o.goal = 100; o.unit = '%'; o.text = `${g.pct}%`; o.from = 'the percent you set'; o.hand = true; }
   else if (p.src === 'tasks') { const L2 = X.tasks.filter((t) => t.goal === g.id); o.cur = L2.filter((t) => t.done).length; o.goal = L2.length; o.unit = 'steps'; o.text = `${o.cur} of ${plural(o.goal, 'step')} done`; o.from = 'the tasks linked to it'; o.live = true; }
   else if (p.src === 'milestones') { o.cur = g.milestones.filter((m) => m.done).length; o.goal = g.milestones.length; o.unit = 'milestones'; o.text = `${o.cur} of ${plural(o.goal, 'milestone')}`; o.from = 'the milestones you tick'; o.live = true; }
@@ -71,7 +71,7 @@ const pctOf = (a, b) => (b > 0 ? Math.max(0, Math.min(100, Math.round((a / b) * 
 export function history(g, X, C, m) {
   const own = X.tasks.filter((t) => t.goal === g.id), L = (X.links || {})[g.id], dayOf = (ms) => C.dayOf(new Date(ms));
   if (L && L.k === 'income' && L.per !== 'month') { const from = L.from || g.created || '', R = incomeRows(X.money, L.src).filter((r) => r.day >= from && r.day <= X.day); return { steps: R.map((r) => ({ day: r.day, add: r.usd })), since: from || (R[0] && R[0].day) || '', what: 'income entry', many: 'income entries' }; }
-  if (m.unit === 'steps') { const D = own.filter((t) => t.done && t.doneAt), first = own.map((t) => t.created || t.doneAt).filter(Boolean).sort((a, b) => a - b)[0]; return { steps: D.map((t) => ({ day: dayOf(t.doneAt), add: 1 })).sort((a, b) => a.day.localeCompare(b.day)), since: g.created || (first ? dayOf(first) : ''), what: 'finished step', many: 'finished steps' }; }
+  if (m.unit === 'steps') { const D = own.filter((t) => t.done && t.doneAt > 1.5e12), first = own.map((t) => t.created || t.doneAt).filter((x) => x > 1.5e12).sort((a, b) => a - b)[0]; return { steps: D.map((t) => ({ day: dayOf(t.doneAt), add: 1 })).sort((a, b) => a.day.localeCompare(b.day)), since: g.created || (first ? dayOf(first) : ''), what: 'finished step', many: 'finished steps' }; }
   const R = arr((X.log || {})[g.id]).filter((r) => Array.isArray(r) && C.validDay(r[0]) && num(r[1])), out = [];
   for (let i = 1; i < R.length; i++) if (R[i][1] !== R[i - 1][1]) out.push({ day: R[i][0], add: R[i][1] - R[i - 1][1] });
   return { steps: out, since: R.length ? R[0][0] : '', what: 'change', many: 'changes', seen: true };
@@ -91,7 +91,7 @@ export function record(log, rows, day) {
 /* ------------------------------------------------------------------ the road: 0 = its first day, 100 = the finish */
 export function road(g, X, C) {
   const m = measure(g, X, C), end = g.deadline, T = X.day; let start = g.created;
-  if (!start) { const t = X.tasks.filter((x) => x.goal === g.id && x.created).map((x) => C.dayOf(new Date(x.created))).sort()[0], r = arr((X.log || {})[g.id])[0]; start = [t, r && r[0]].filter((x) => x && x <= T).sort()[0] || ''; }
+  if (!start) { const t = X.tasks.filter((x) => x.goal === g.id && x.created > 1.5e12).map((x) => C.dayOf(new Date(x.created))).sort()[0], r = arr((X.log || {})[g.id])[0]; start = [t, r && r[0]].filter((x) => x && x <= T).sort()[0] || ''; }
   const guess = !start; if (!start) start = T; if (end && start >= end) start = C.addDays(end, -7) < T ? C.addDays(end, -7) : T;
   const len = end ? Math.max(1, C.daysBetween(start, end)) : 0, at = (d) => (len ? Math.max(0, Math.min(100, (C.daysBetween(start, d) / len) * 100)) : null), left = end ? C.daysBetween(T, end) : null;
   const gates = []; if (len) { let d = C.addMonths(start.slice(0, 7) + '-01', 1); while (d < end && gates.length < 60) { gates.push({ day: d, at: at(d) }); d = C.addMonths(d, 1); } }
@@ -99,7 +99,8 @@ export function road(g, X, C) {
 }
 /** ahead / with / behind the calendar in plain words. Straight line from the first day to the finish: a plan, not a forecast */
 export function pace(R) {
-  if (R.pct == null) return null; if (R.pct >= 100) return { tone: 'green', word: 'There', text: 'The number is reached.' };
+  if (R.m.bots && R.pct < 100) return null;   // trading money is shown, never pushed: no 'behind', no 'so much a week', no forecast
+  if (R.pct == null) return null; if (R.pct >= 100) return { tone: 'green', word: 'There', text: 'Everything counted is done.' };
   if (R.time == null) return { tone: '', word: 'No date', text: 'Give it a date and the road shows if you are on time.' };
   if (R.left < 0) return { tone: 'red', word: `${plural(-R.left, 'day')} late`, text: `The date passed with ${R.pct}% done.` };
   if (R.guess || C0(R) < 3) return { tone: '', word: 'Just started', text: 'Pace shows after its first few days.' };
@@ -113,7 +114,7 @@ const one = (m, n) => (n === 1 && ONE[m.unit] ? ONE[m.unit] : m.unit);
 export const amount = (m, v) => (m.usd ? usd(v) + (m.per === 'month' ? ' a month' : '') : m.unit === '%' ? Math.round(v) + '%' : `${(Math.round(v * 10) / 10).toLocaleString('en-US')}${m.unit ? ' ' + one(m, v) : ''}`);
 /** what it takes from today: 'About 1 client every 3 weeks from today' */
 export function needed(R) {
-  const m = R.m; if (m.cur == null || !m.goal || R.left == null || R.left <= 0 || m.cur >= m.goal || m.per === 'month') return null;
+  const m = R.m; if (m.bots || m.cur == null || !m.goal || R.left == null || R.left <= 0 || m.cur >= m.goal || m.per === 'month') return null;
   const rest = m.goal - m.cur, w = R.left / 7, per = rest / w;
   if (w < 1.5) return { rest, per, text: `${amount(m, rest)} to go in ${plural(R.left, 'day')}` };
   if (m.usd || m.unit === '%') return { rest, per, text: m.usd ? `About ${usd(Math.ceil(per))} a week gets you there` : `About ${per < 1 ? Math.round(per * 10) / 10 : Math.round(per)}% a week gets you there` };
@@ -122,14 +123,15 @@ export function needed(R) {
 }
 /** 'what if I do this much a week' : { min, max, step, start, land(v) -> { day, ok } }; plain division, no promise */
 export function whatIf(R, X, C) {
-  const m = R.m; if (m.cur == null || !m.goal || m.cur >= m.goal || m.per === 'month' || m.sim) return null;
-  const rest = m.goal - m.cur, need = R.left > 6 ? rest / (R.left / 7) : rest / 12, nice = m.usd || m.unit === '%' ? [1, 5, 10, 25, 50, 100, 250, 500, 1000, 5000] : [0.25, 0.5, 1, 2, 5, 10, 25, 50, 100], step = nice.reduce((a, v) => (v <= Math.max(need / 4, nice[0]) ? v : a), nice[0]);
+  const m = R.m; if (m.cur == null || !m.goal || m.cur >= m.goal || m.per === 'month' || m.bots) return null;
+  if ((m.unit === 'steps' || m.unit === 'milestones') && m.goal - m.cur < 4) return null;   // a handful of steps: the list says more than a slider
+  const rest = m.goal - m.cur, need = R.left > 6 ? rest / (R.left / 7) : rest / 12, nice = m.usd || m.unit === '%' ? [1, 5, 10, 25, 50, 100, 250, 500, 1000, 5000] : [0.125, 0.25, 0.5, 1, 2, 5, 10, 25, 50, 100], step = nice.reduce((a, v) => (v <= Math.max(need / 4, nice[0]) ? v : a), nice[0]);
   const max = Math.min(rest, step * Math.max(6, Math.ceil((need * 2.5) / step))), start = Math.min(max, Math.max(step, Math.ceil(need / step) * step));
   return max <= step ? null : { min: step, max: Math.ceil(max / step) * step, step, start, land: (v) => { const day = C.addDays(X.day, Math.ceil((rest / v) * 7)); return { day, ok: !R.end || day <= R.end }; } };
 }
 /** the forecast: only from dated steps. { ok, from, to (days), tone, text, why } or { ok: false, why } */
 export function forecast(g, R, X, C) {
-  const m = R.m, T = X.day; if (m.pct == null || m.cur == null || m.pct >= 100) return null;
+  const m = R.m, T = X.day; if (m.bots || m.pct == null || m.cur == null || m.pct >= 100) return null;
   if (m.per === 'month') {
     const F = m.months.slice(0, -1), i = F.findIndex((x) => x.n), full = i < 0 ? [] : F.slice(i);
     if (full.length < 3) return { ok: false, why: `Too early for a forecast: ${plural(full.length, 'full month')} of income entered, it takes 3.` };
@@ -183,6 +185,14 @@ export function roads(X, C, main) {
   return { list, vision: live.filter((g) => lvOf(g) === 0), main: mainG };
 }
 
+/** all dated goals on one calendar, from this month to the last date (13 months at most): { months: [{ day, at }], today, rows: [{ g, to, open, stops }] } */
+export function calendar(list, X, C) {
+  const T = X.day, L = list.filter((g) => g.deadline && g.deadline >= T); if (L.length < 2) return null;
+  const a = T.slice(0, 7) + '-01', cap = C.addMonths(a, 13); let b = C.addMonths(L.reduce((m, g) => (g.deadline > m ? g.deadline : m), T).slice(0, 7) + '-01', 1); if (b > cap) b = cap; if (b < C.addMonths(a, 3)) b = C.addMonths(a, 3);
+  const len = C.daysBetween(a, b), at = (d) => Math.max(0, Math.min(100, (C.daysBetween(a, d) / len) * 100)), months = []; for (let d = a; d < b; d = C.addMonths(d, 1)) months.push({ day: d, at: at(d) });
+  return { months, today: at(T), rows: L.slice().sort((x, y) => x.deadline.localeCompare(y.deadline)).slice(0, 12).map((g) => ({ g, to: at(g.deadline), open: g.deadline >= b, stops: g.milestones.filter((m) => m.due && m.due >= a && m.due < b).map((m) => ({ at: at(m.due), done: m.done })) })) };
+}
+
 /* ------------------------------------------------------------------ goal -> months -> weeks -> today */
 /** rungs from today to the finish: { key, title, sub, items: [{ kind, id, goal, text, day, done, late }], mark } ; mark = the number to stand at by then (straight line) */
 export function ladder(g, X, C, R0) {
@@ -191,7 +201,7 @@ export function ladder(g, X, C, R0) {
   for (const x of X.goals) if (F.ids.has(x.id) && !x.archived) { if (x.id !== g.id && !x.done) all.push({ kind: 'goal', id: x.id, level: x.level, text: x.title, day: x.deadline, late: !!x.deadline && x.deadline < T }); for (const m of x.milestones) if (!m.done || (m.due && m.due >= T)) all.push({ kind: 'milestone', id: m.id, goal: x.id, text: m.text, day: m.due, done: m.done, late: !m.done && !!m.due && m.due < T }); }
   for (const p of F.projects) for (const m of p.milestones) if (!m.done) all.push({ kind: 'pm', id: p.id, text: m.text, of: p.name, day: m.due, late: !!m.due && m.due < T });
   all.sort((a, b) => (a.done === true) - (b.done === true) || (a.day || '9999').localeCompare(b.day || '9999') || { goal: 0, milestone: 1, pm: 1, task: 2 }[a.kind] - { goal: 0, milestone: 1, pm: 1, task: 2 }[b.kind]);
-  const m = R.m, canMark = m.cur != null && m.goal > m.cur && R.left > 0 && m.per !== 'month', mark = (d) => { if (!canMark || d >= R.end) return null; const v = m.cur + ((m.goal - m.cur) * C.daysBetween(T, d)) / R.left; return m.usd || m.unit === '%' ? Math.round(v) : Math.floor(v + 0.02); };
+  const m = R.m, canMark = m.cur != null && m.goal > m.cur && R.left > 0 && m.per !== 'month' && !m.bots, mark = (d) => { if (!canMark || d >= R.end) return null; const v = m.cur + ((m.goal - m.cur) * C.daysBetween(T, d)) / R.left; return m.usd || m.unit === '%' ? Math.round(v) : Math.floor(v + 0.02); };
   const inn = (a, b) => all.filter((x) => x.day && x.day >= a && x.day <= b), last = R.end && R.end >= T ? R.end : all.reduce((a, x) => (x.day > a ? x.day : a), T);
   const late = all.filter((x) => x.day && x.day < T && !x.done && x.kind !== 'task');
   out.push({ key: 'today', title: 'Today', sub: C.dayShort(T), items: late.concat(inn(T, T)) });
@@ -207,7 +217,7 @@ export function ladder(g, X, C, R0) {
 export function cut(g, X, C, R0) {
   const R = R0 || road(g, X, C); if (!R.end || R.left < 14) return [];
   const out = [], m = R.m; let e = C.addDays(C.addMonths(X.day.slice(0, 7) + '-01', 1), -1); if (C.daysBetween(X.day, e) < 7) e = C.addDays(C.addMonths(C.addDays(e, 1), 1), -1);
-  while (e < R.end && out.length < 12) { const v = m.cur != null && m.goal > m.cur && m.unit !== 'steps' && m.unit !== 'milestones' && m.per !== 'month' ? m.cur + ((m.goal - m.cur) * C.daysBetween(X.day, e)) / R.left : null; const r = v == null ? null : m.usd ? Math.round(v / (m.goal >= 1000 ? 50 : 5)) * (m.goal >= 1000 ? 50 : 5) : Math.round(v); out.push({ day: e, text: r != null && r > m.cur && (!out.length || out[out.length - 1].v !== r) ? `Reach ${amount(m, r)}` : '', v: r }); e = C.addDays(C.addMonths(C.addDays(e, 1), 1), -1); }
+  while (e < R.end && out.length < 12) { const v = m.cur != null && m.goal > m.cur && m.unit !== 'steps' && m.unit !== 'milestones' && m.per !== 'month' && !m.bots ? m.cur + ((m.goal - m.cur) * C.daysBetween(X.day, e)) / R.left : null; const r = v == null ? null : m.usd ? Math.round(v / (m.goal >= 1000 ? 50 : 5)) * (m.goal >= 1000 ? 50 : 5) : Math.round(v); out.push({ day: e, text: r != null && r > m.cur && (!out.length || out[out.length - 1].v !== r) ? `Reach ${amount(m, r)}` : '', v: r }); e = C.addDays(C.addMonths(C.addDays(e, 1), 1), -1); }
   return out;
 }
 export { DAY };
