@@ -1,0 +1,138 @@
+{
+ "mean_R": {
+  "atlas": 0.836,
+  "lit": 0.761
+ },
+ "real_nights": {
+  "atlas": {
+   "2021-25": {
+    "nights": 1014,
+    "amber": 38.1,
+    "red": 51.2,
+    "first_red": "2022-03-22"
+   },
+   "2026 tested": {
+    "nights": 206,
+    "amber": 23.3,
+    "red": 0.5,
+    "first_red": "2026-01-30"
+   },
+   "after Oct 16": {
+    "nights": 48,
+    "amber": 0.0,
+    "red": 0.0,
+    "first_red": null
+   }
+  },
+  "atlas trade count": {
+   "2021-25": {
+    "nights": 1048,
+    "amber": 14.3,
+    "red": 32.1
+   },
+   "2026 tested": {
+    "nights": 206,
+    "amber": 14.6,
+    "red": 2.9
+   },
+   "after Oct 16": {
+    "nights": 48,
+    "amber": 0.0,
+    "red": 0.0
+   }
+  },
+  "lit": {
+   "2021-25": {
+    "nights": 942,
+    "amber": 35.5,
+    "red": 43.0,
+    "first_red": "2023-02-06"
+   },
+   "2026 tested": {
+    "nights": 206,
+    "amber": 12.1,
+    "red": 0.0,
+    "first_red": null
+   },
+   "after Oct 16": {
+    "nights": 48,
+    "amber": 0.0,
+    "red": 0.0,
+    "first_red": null
+   }
+  },
+  "lit trade count": {
+   "2021-25": {
+    "nights": 1048,
+    "amber": 14.5,
+    "red": 5.1
+   },
+   "2026 tested": {
+    "nights": 206,
+    "amber": 13.1,
+    "red": 0.0
+   },
+   "after Oct 16": {
+    "nights": 48,
+    "amber": 8.3,
+    "red": 39.6
+   }
+  }
+ },
+ "sim": {
+  "atlas|edge there": {
+   "amber_or_red_nights": 10.8,
+   "red_nights": 1.2,
+   "red_by_1_month": 6.8,
+   "red_by_3_months": 12.5,
+   "red_by_6_months": 21.5,
+   "red_by_12_months": 36.8,
+   "median_sessions": 9999.0,
+   "median_trades_when_red": 86.5
+  },
+  "atlas|edge gone": {
+   "amber_or_red_nights": 80.3,
+   "red_nights": 58.1,
+   "red_by_1_month": 35.2,
+   "red_by_3_months": 87.5,
+   "red_by_6_months": 98.8,
+   "red_by_12_months": 100.0,
+   "median_sessions": 29.0,
+   "median_trades_when_red": 21.0
+  },
+  "lit|edge there": {
+   "amber_or_red_nights": 9.9,
+   "red_nights": 1.0,
+   "red_by_1_month": 5.2,
+   "red_by_3_months": 8.0,
+   "red_by_6_months": 13.8,
+   "red_by_12_months": 24.0,
+   "median_sessions": 9999.0,
+   "median_trades_when_red": 65.0
+  },
+  "lit|edge gone": {
+   "amber_or_red_nights": 70.2,
+   "red_nights": 42.1,
+   "red_by_1_month": 14.5,
+   "red_by_3_months": 59.2,
+   "red_by_6_months": 87.8,
+   "red_by_12_months": 98.8,
+   "median_sessions": 52.5,
+   "median_trades_when_red": 32.0
+  }
+ },
+ "trade_count": {
+  "atlas": {
+   "now": 25,
+   "lowest_before_oct17": 19,
+   "median_2021_25": 39.0,
+   "nights_this_low_before": 3.0
+  },
+  "lit": {
+   "now": 11,
+   "lowest_before_oct17": 9,
+   "median_2021_25": 19.0,
+   "nights_this_low_before": 1.7
+  }
+ }
+}
