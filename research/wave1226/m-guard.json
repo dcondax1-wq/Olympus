@@ -59,7 +59,12 @@
    "p": "research/memelab/guard.md"
   },
   {
-   "t": "Exchange fee in the shared cost model is too low: 0.60% a side against 0.80% (Kraken, official) and 0.90% (Coinbase US, trade press). A $100 round trip costs up to $1.99, not $1.39",
+   "t": "m-safe's danger score, attacked after 30 minutes: killed. 51% right pairs, range 37% to 68%; score 46%, the fact alone 51% right pairs on 118 coins, range of the difference -30 to +24 points",
+   "k": "test",
+   "p": "research/memelab/guard_score.json"
+  },
+  {
+   "t": "Exchange fee in the shared cost model was too low, now fixed by the captain: 0.60% a side against 0.80% (Kraken, official) and 0.90% (Coinbase US, trade press). A $100 round trip costs up to $1.99, not $1.39",
    "k": "found",
    "p": "memelab/costs.py"
   },
@@ -81,7 +86,6 @@
  ],
  "wire": [],
  "left": [
-  "Captain: LISTED_FEE 0.006 -> 0.009 in memelab/costs.py (sources in memelab/guard/rules.json, cost_check). No verdict changes, every listed result gets about $0.60 a trade worse",
   "Captain: fee=0.0125 for pump.fun coins, 0.021 when bought in a wallet app",
   "m-odds: you now split off the one maker, good; show the row WITHOUT it first. The pools of hook 0xbdf938149a... claim $170M to $200M and really hold 0.2 to 7 ETH, so the 'over $100,000' size row and the up share must leave them out",
   "m-odds: graduated Solana coins pay 1.25% a side while small, not 1% (pump.fun fee page, Dec 7)",

@@ -5,7 +5,7 @@ import re
 import unittest
 
 from memelab import costs
-from memelab.guard import house, newcoins, plants, redteam
+from memelab.guard import house, newcoins, plants, redteam, scorecheck
 
 HERE = os.path.dirname(os.path.abspath(redteam.__file__))
 
@@ -47,7 +47,7 @@ class RedTeam(unittest.TestCase):
         self.assertAlmostEqual(redteam.gross_net(dict(p_in=1, p_out=2, liq_in=1e4, liq_out=1.4e4))[1], costs.pool_round_trip(100, 1e4, 1, 1.4e4, 2)["ret"])
 
     def test_new_coin_numbering_is_not_a_profit(self):
-        """SAITAMA, June 2022, in the real store: the price file jumps ten million times when the coin was renumbered."""
+        """SAITAMA, June 2022, seen in the real store, rebuilt here so no price file is needed: it jumps ten million times when the coin was renumbered."""
         t, b = plants.noise(1)
         c, when = t[5]["coin"], t[5]["t_out"]
         b[c] = [tuple([r[0]] + [v * 1e7 for v in r[1:5]] + [r[5]]) if r[0] >= when else r for r in b[c]]
@@ -92,6 +92,37 @@ class NewCoins(unittest.TestCase):
     def test_never_more_than_the_pool_holds(self):
         a, b = dict(price=1.0, liq=500, depth=1e9, fee=0), dict(price=9.0, liq=300, depth=1e9, fee=0)
         self.assertLessEqual(newcoins.pnl(a, b, "base"), 50)
+
+
+def scored(good, pool, n=240):
+    """n coins, half die. `good` = the score knows, `pool` = the pool size knows."""
+    import random
+    r, out = random.Random(5), []
+    for k in range(n):
+        died = k % 2 == 0
+        f = lambda knows: r.gauss(65 if died else 35, 12) if knows else r.gauss(50, 12)
+        out.append(dict(id="solana:%d" % k, t=100, maker=None, score=f(good), facts=dict(liq_usd=1e4 - 50 * f(pool)), looks=[[100, True, 1.0, 5000.0], [3760, True, 0.01 if died else 1.0, 5000.0]]))
+    return out
+
+
+class ScoreCheck(unittest.TestCase):
+    def test_real_warning_survives_and_noise_dies(self):
+        self.assertEqual(scorecheck.attack(scored(True, False), 3600)["verdict"], "survived")
+        self.assertEqual(scorecheck.attack(scored(False, False), 3600)["verdict"], "killed")
+
+    def test_a_copy_of_the_pool_size_adds_nothing(self):
+        C = scored(False, True)
+        for r in C:
+            r["score"] = (1e4 - r["facts"]["liq_usd"]) / 50
+        self.assertEqual(scorecheck.attack(C, 3600)["verdict"], "adds nothing over one simple fact")
+
+    def test_scored_when_dead_is_caught(self):
+        C = scored(True, False)
+        C[0]["looks"][0][3] = 0.0
+        self.assertEqual(scorecheck.attack(C, 3600)["verdict"], "killed")
+
+    def test_no_answer_yet(self):
+        self.assertEqual(scorecheck.attack([dict(r, looks=r["looks"][:1]) for r in scored(True, True)], 3600)["verdict"], "not proven")
 
 
 class House(unittest.TestCase):

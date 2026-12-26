@@ -2,13 +2,14 @@
  "kind": "tested",
  "tried": 21,
  "fee_today": 0.009,
+ "fee_old": 0.006,
  "rows": [
   {
    "id": 1,
    "key": "momentum",
    "name": "Momentum",
    "plain": "Up 20% or more over 30 days: buy. Sell when the 30-day change turns negative.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 2.4816,
     "killed_by": [
@@ -147,8 +148,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$1.98 a trade more than bitcoin",
-      "avg": 1.9792
+      "why": "+$2.58 a trade more than bitcoin",
+      "avg": 2.5808
      }
     ],
     "n": 554,
@@ -164,7 +165,7 @@
    "key": "breakout",
    "name": "Breakout",
    "plain": "Close above the highest price of the 20 days before: buy. Sell on a close below the lowest price of the 10 days before.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 1.3714,
     "killed_by": [
@@ -307,8 +308,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$0.43 a trade more than bitcoin",
-      "avg": 0.4338
+      "why": "+$1.04 a trade more than bitcoin",
+      "avg": 1.0386
      }
     ],
     "n": 500,
@@ -324,7 +325,7 @@
    "key": "crash_dip",
    "name": "Buy the crash",
    "plain": "Down 20% or more in one day: buy, sell 3 days later.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 3.2446,
     "killed_by": [
@@ -457,8 +458,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$3.37 a trade more than bitcoin",
-      "avg": 3.373
+      "why": "+$3.97 a trade more than bitcoin",
+      "avg": 3.9703
      }
     ],
     "n": 316,
@@ -474,7 +475,7 @@
    "key": "trend_dip",
    "name": "Dip in an uptrend",
    "plain": "Above its 50-day average and RSI(2) under 10: buy. Sell on a close above the 5-day average, or after 10 days.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 0.75,
     "killed_by": [
@@ -619,8 +620,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$0.83 a trade more than bitcoin",
-      "avg": 0.828
+      "why": "+$1.43 a trade more than bitcoin",
+      "avg": 1.4266
      }
     ],
     "n": 484,
@@ -636,7 +637,7 @@
    "key": "volume_burst",
    "name": "Volume burst",
    "plain": "Three times the usual 20-day volume on a day that closed up: buy, sell 5 days later.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 1.2619,
     "killed_by": [
@@ -772,8 +773,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$1.61 a trade more than bitcoin",
-      "avg": 1.6143
+      "why": "+$2.21 a trade more than bitcoin",
+      "avg": 2.2109
      }
     ],
     "n": 825,
@@ -789,7 +790,7 @@
    "key": "weekend",
    "name": "Weekend",
    "plain": "Buy when Saturday starts (UTC), sell when Monday starts.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": -1.19,
     "killed_by": [
@@ -822,8 +823,7 @@
      "Both halves of the time: first half -$1.09, second half -$1.82 a trade",
      "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$2.57 a trade",
-     "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)",
-     "Against holding bitcoin over the same hours: -$0.53 a trade against bitcoin"
+     "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)"
     ],
     "not_run": [],
     "attacks": [
@@ -939,9 +939,9 @@
      {
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
-      "state": "killed",
-      "why": "-$0.53 a trade against bitcoin",
-      "avg": -0.532
+      "state": "ok",
+      "why": "+$0.06 a trade more than bitcoin",
+      "avg": 0.0632
      }
     ],
     "n": 6895,
@@ -957,7 +957,7 @@
    "key": "bitcoin_lead",
    "name": "Bitcoin moves first",
    "plain": "Bitcoin up 1.5% or more in an hour while the coin made less than half of that: buy the coin, sell 4 hours later.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": -0.8878,
     "killed_by": [
@@ -990,8 +990,7 @@
      "Both halves of the time: first half -$1.44, second half -$1.50 a trade",
      "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$1.82 a trade",
-     "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)",
-     "Against holding bitcoin over the same hours: -$0.17 a trade against bitcoin"
+     "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)"
     ],
     "not_run": [],
     "attacks": [
@@ -1107,9 +1106,9 @@
      {
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
-      "state": "killed",
-      "why": "-$0.17 a trade against bitcoin",
-      "avg": -0.1654
+      "state": "ok",
+      "why": "+$0.43 a trade more than bitcoin",
+      "avg": 0.4293
      }
     ],
     "n": 1806,
@@ -1125,7 +1124,7 @@
    "key": "bitcoin_weather",
    "name": "Only in bitcoin sunshine",
    "plain": "Hold the coin while bitcoin closes above its 50-day average, cash otherwise.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 5.9913,
     "killed_by": [
@@ -1265,8 +1264,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$4.75 a trade more than bitcoin",
-      "avg": 4.7454
+      "why": "+$5.35 a trade more than bitcoin",
+      "avg": 5.3518
      }
     ],
     "n": 1500,
@@ -1282,7 +1281,7 @@
    "key": "leaders",
    "name": "Weekly leaders",
    "plain": "Every Monday hold the 3 coins that rose most over 14 days (only if they rose). A coin that stays in the top 3 is kept.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 4.0605,
     "killed_by": [
@@ -1414,8 +1413,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$4.29 a trade more than bitcoin",
-      "avg": 4.2949
+      "why": "+$4.89 a trade more than bitcoin",
+      "avg": 4.8912
      }
     ],
     "n": 254,
@@ -1431,7 +1430,7 @@
    "key": "new_listing",
    "name": "Fresh listing",
    "plain": "Buy when the second day of a new listing starts, sell 7 days later.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 0.3474,
     "killed_by": [
@@ -1577,8 +1576,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$1.17 a trade more than bitcoin",
-      "avg": 1.1721
+      "why": "+$1.77 a trade more than bitcoin",
+      "avg": 1.7662
      }
     ],
     "n": 76,
@@ -1594,7 +1593,7 @@
    "key": "exit_stop_target",
    "name": "Breakout, stop and target",
    "plain": "The breakout buy of rule 2 with a 15% stop and a 30% target, 20 days at most. Both touched in one day = the stop counts.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": -0.4235,
     "killed_by": [
@@ -1627,8 +1626,7 @@
      "Both halves of the time: first half +$4.55, second half -$1.45 a trade",
      "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
      "Weeks reshuffled: bad-luck case (1 in 20) -$3.24 a trade",
-     "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)",
-     "Against holding bitcoin over the same hours: -$0.56 a trade against bitcoin"
+     "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)"
     ],
     "not_run": [],
     "attacks": [
@@ -1744,9 +1742,9 @@
      {
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
-      "state": "killed",
-      "why": "-$0.56 a trade against bitcoin",
-      "avg": -0.5595
+      "state": "ok",
+      "why": "+$0.04 a trade more than bitcoin",
+      "avg": 0.04
      }
     ],
     "n": 808,
@@ -1762,7 +1760,7 @@
    "key": "exit_trailing",
    "name": "Breakout, trailing stop",
    "plain": "The breakout buy of rule 2, sold after a close 25% under the best close since buying.",
-   "shared_costs": {
+   "old_fee": {
     "verdict": "killed",
     "avg": 4.8206,
     "killed_by": [
@@ -1894,8 +1892,8 @@
       "attack": "btc",
       "name": "Against holding bitcoin over the same hours",
       "state": "ok",
-      "why": "+$3.16 a trade more than bitcoin",
-      "avg": 3.1617
+      "why": "+$3.77 a trade more than bitcoin",
+      "avg": 3.7702
      }
     ],
     "n": 440,

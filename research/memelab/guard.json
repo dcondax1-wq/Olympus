@@ -275,9 +275,10 @@
   "cost_check": [
    {
     "const": "LISTED_FEE",
-    "now": 0.006,
+    "now": 0.009,
+    "was": 0.006,
     "found": "0.80% (Kraken Pro, official) and 0.90% (Coinbase Advanced US, trade press) a side for the smallest account with a market order",
-    "verdict": "too low, flatters every listed-coin result",
+    "verdict": "was 0.60%, too low; raised to 0.90% on Dec 26 after this check",
     "use": 0.009,
     "effect": "$100 round trip costs $1.99, not $1.39",
     "src": [
@@ -420,11 +421,11 @@
   "listed": [
    {
     "where": "shared cost model",
-    "fee": 0.006,
+    "fee": 0.009,
     "left": [
-     98.61,
-     93.22,
-     75.52
+     98.01,
+     90.45,
+     66.92
     ]
    },
    {
@@ -703,8 +704,7 @@
     "Both halves of the time: first half -$1.09, second half -$1.82 a trade",
     "Against random entries, same coins, same holding time: random buys made -$1.85 a trade; chance that luck does as well: 38.63% (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$2.57 a trade",
-    "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)",
-    "Against holding bitcoin over the same hours: -$0.53 a trade against bitcoin"
+    "Some coins die: -$1.84 a trade, 4 full losses added (it breaks at 0)"
    ]
   },
   {
@@ -725,8 +725,7 @@
     "Both halves of the time: first half -$1.44, second half -$1.50 a trade",
     "Against random entries, same coins, same holding time: random buys made -$1.98 a trade; chance that luck does as well: 0.65% (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$1.82 a trade",
-    "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)",
-    "Against holding bitcoin over the same hours: -$0.17 a trade against bitcoin"
+    "Some coins die: -$1.54 a trade, 1 full losses added (it breaks at 0)"
    ]
   },
   {
@@ -795,8 +794,7 @@
     "Both halves of the time: first half +$4.55, second half -$1.45 a trade",
     "Against random entries, same coins, same holding time: random buys made -$1.63 a trade; chance that luck does as well: 22.59% (must be under 0.24% after 21 tests)",
     "Weeks reshuffled: bad-luck case (1 in 20) -$3.24 a trade",
-    "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)",
-    "Against holding bitcoin over the same hours: -$0.56 a trade against bitcoin"
+    "Some coins die: -$1.27 a trade, 2 full losses added (it breaks at 0)"
    ]
   },
   {
@@ -812,6 +810,147 @@
    ]
   }
  ],
+ "score_check": {
+  "after_s": 1800,
+  "coins": 424,
+  "ripe": 133,
+  "known": 133,
+  "died": 59,
+  "checks": [
+   {
+    "check": "alive",
+    "say": "Every coin was alive at the look it was scored on",
+    "ok": true,
+    "why": "0 of 424 coins break it"
+   },
+   {
+    "check": "toss",
+    "say": "Better than a coin toss",
+    "ok": false,
+    "why": "51% right pairs, range 37% to 68%"
+   },
+   {
+    "check": "pool",
+    "say": "Beats the pool size alone",
+    "ok": false,
+    "why": "score 46%, the fact alone 51% right pairs on 118 coins, range of the difference -30 to +24 points"
+   },
+   {
+    "check": "best_fact",
+    "say": "Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test)",
+    "ok": false,
+    "why": "score 46%, the fact alone 74% right pairs on 118 coins, range of the difference -48 to -4 points"
+   },
+   {
+    "check": "chain",
+    "say": "Still works inside one chain (else it only knows which chain is worse)",
+    "ok": false,
+    "why": "54% right pairs when only coins of the same chain are compared"
+   },
+   {
+    "check": "same_count",
+    "say": "Flagging as many coins by smallest pool would do worse",
+    "ok": true,
+    "why": "flagged by score: 54% died against 35%; the 65 smallest pools: 42% against 60%"
+   },
+   {
+    "check": "unknown",
+    "say": "Still better than a toss when every unread coin counts as dead",
+    "ok": true,
+    "why": "0 unread coins, 51% right pairs"
+   }
+  ],
+  "enough": true,
+  "score": 0.512,
+  "score_range": [
+   0.368,
+   0.675
+  ],
+  "simple": [
+   {
+    "fact": "liq_usd",
+    "say": "little money in the pool",
+    "n": 118,
+    "alone": 0.506,
+    "score_same_coins": 0.456,
+    "gap_range": [
+     -0.303,
+     0.241
+    ]
+   },
+   {
+    "fact": "age_min",
+    "say": "very young",
+    "n": 133,
+    "alone": 0.599,
+    "score_same_coins": 0.512,
+    "gap_range": [
+     -0.227,
+     0.09
+    ]
+   },
+   {
+    "fact": "turnover",
+    "say": "much trading for its pool",
+    "n": 118,
+    "alone": 0.737,
+    "score_same_coins": 0.456,
+    "gap_range": [
+     -0.481,
+     -0.045
+    ]
+   },
+   {
+    "fact": "paper_ratio",
+    "say": "paper value far above the pool",
+    "n": 118,
+    "alone": 0.623,
+    "score_same_coins": 0.456,
+    "gap_range": [
+     -0.278,
+     -0.025
+    ]
+   },
+   {
+    "fact": "buys_no_sell",
+    "say": "buys and no sale yet",
+    "n": 133,
+    "alone": 0.501,
+    "score_same_coins": 0.512,
+    "gap_range": [
+     -0.083,
+     0.113
+    ]
+   }
+  ],
+  "chains": [
+   {
+    "chain": "base",
+    "n": 8,
+    "died": 0.875,
+    "right_pairs": 0.929
+   },
+   {
+    "chain": "bsc",
+    "n": 55,
+    "died": 0.418,
+    "right_pairs": 0.524
+   },
+   {
+    "chain": "ethereum",
+    "n": 3,
+    "died": 0.333,
+    "right_pairs": 0.0
+   },
+   {
+    "chain": "solana",
+    "n": 67,
+    "died": 0.418,
+    "right_pairs": 0.547
+   }
+  ],
+  "verdict": "killed"
+ },
  "new_coins": [
   {
    "chain": "base",

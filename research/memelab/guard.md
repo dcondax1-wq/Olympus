@@ -1,6 +1,11 @@
-# m-guard: the red team and the rules of the house
+# Does anything make money in meme coins? What our attacks say
 
-Rules in plain words: `docs/memelab/RULES.md`. How the attacks work: `docs/memelab/RED_TEAM.md`. Numbers for the page: `guard.json`.
+**No. Nothing we tested makes money you could count on.** All 18 trading rules failed, and so did buying new coins blind.
+Fees alone hurt: $100 in and out 20 times in a small pool leaves $38, even if the price never moves.
+The best looking trick, buying every new Ethereum coin and selling after an hour, wins on paper only because of a few giants; the middle buyer has $43 left of $100.
+Everything here is paper: old prices and made-up $100 buys. No real money, no advice to buy.
+
+House rules in plain words: `docs/memelab/RULES.md`. How the attacks work: `docs/memelab/RED_TEAM.md`. Numbers for the page: `guard.json`.
 
 ## Is the red team any good? (simulated, 100 made-up markets of each kind)
 | planted | should | killed | let through |
@@ -21,8 +26,8 @@ So a "survived" is wrong a few times in 100, and a thin real edge is thrown away
 **Blind spot, known and kept:** an edge that lives on 1 giant winner in 25 is killed 8 times in 10 by "without its best 5%". A person with $100 a trade can miss that one trade, so we do not count on it.
 
 ## The shared cost model against today's fee pages
-`rules.json` -> `cost_check` has the sources. Exchange fee 0.60% a side is **too low**: 0.80% (Kraken Pro, official) to 0.90% (Coinbase US, trade press; its own page refused us). A $100 round trip costs $1.79 to $1.99,
-not $1.39. New pump.fun coins cost 1.25% a side, 2.10% inside a wallet app, not 1%. Network fees are set on the safe side.
+`rules.json` -> `cost_check` has the sources. The exchange fee was 0.60% a side, **too low**; since 18:00 on Dec 26 the shared model uses 0.90% (Coinbase US, trade press; its own page refused us; Kraken Pro 0.80%, official).
+A $100 round trip costs $1.99, not $1.39. New pump.fun coins cost 1.25% a side, 2.10% inside a wallet app, not the model's 1%. Network fees are set on the safe side.
 
 ## Six popular rules, written down before the run (tested, $100 a trade, 0.90% a side)
 Commit 6ffa16e8 holds the rules, the results came after. Exchange-listed memes only, a list of coins that got famous, so the truth is worse. After the run two attacks got stricter (whole patterns slid
@@ -53,6 +58,21 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
   Any Base result by pool size, and any "share that went up", has to be shown without them.
 - 14 of the best new Ethereum coins were checked for sales: in all 14 somebody did sell within the hour (4 to 369 sales). Their own sell taxes are not in the sums.
 
+## The danger score of m-safe, attacked (recorded, brand-new coins of one evening)
+**After 30 minutes: killed.** 424 coins, 133 with an answer, 59 of them died. "Right pairs" = how often the coin that died had the higher danger than the one that lived; 50% is a coin toss.
+
+| question | answer | numbers |
+|---|---|---|
+| Every coin was alive at the look it was scored on | yes | 0 of 424 coins break it |
+| Better than a coin toss | no | 51% right pairs, range 37% to 68% |
+| Beats the pool size alone | no | score 46%, the fact alone 51% right pairs on 118 coins, range of the difference -30 to +24 points |
+| Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test) | no | score 46%, the fact alone 74% right pairs on 118 coins, range of the difference -48 to -4 points |
+| Still works inside one chain (else it only knows which chain is worse) | no | 54% right pairs when only coins of the same chain are compared |
+| Flagging as many coins by smallest pool would do worse | yes | flagged by score: 54% died against 35%; the 65 smallest pools: 42% against 60% |
+| Still better than a toss when every unread coin counts as dead | yes | 0 unread coins, 51% right pairs |
+
+Checked in the raw answers too: every checker was asked within 7 seconds of the look that is scored, so nothing in the score was read after a coin died.
+
 ## Buying every brand-new coin (recorded prices, simulated $100 each; dead ones in, the false pools out; births drawn by m-odds, the 'sold out their launch' rows from m-data's store)
 | chain, when | coins | average $ | middle $ | made money | best 5% out | answer |
 |---|---|---|---|---|---|---|
@@ -71,7 +91,7 @@ The dip buyer looks best (+$9 a trade) and dies because one single week made the
 After a day the average is gone too. The average is made by a few giants nobody can pick, and sell taxes and being traded ahead of are not even in it.
 
 ## Kill list: lane m-tests' 12 rules, their own trades (tested, $100 a trade, 0.90% a side, luck bar for 21 tests)
-**12 of 12 killed** at today's fee, 12 of 12 at the shared 0.60%.
+**12 of 12 killed** at today's fee, 12 of 12 at the old 0.60% too, so the fee does not decide it.
 
 | rule | trades | average $ | middle $ | best 5% out | luck does as well | killed by |
 |---|---|---|---|---|---|---|
@@ -80,13 +100,13 @@ After a day the average is gone too. The average is made by a few giants nobody 
 | Buy the crash | 316 | +2.62 | +1.18 | -1.48 | 2.4% | best 5% out, one week out, could be luck, weeks reshuffled |
 | Dip in an uptrend | 484 | +0.14 | +0.27 | -1.75 | 8.6% | costs doubled, best trade out, best 5% out, one day later, one coin out, one week out, one half loses, could be luck, weeks reshuffled, some coins die |
 | Volume burst | 825 | +0.65 | -4.50 | -4.23 | 2.7% | costs doubled, best 5% out, one coin out, one week out, could be luck, weeks reshuffled |
-| Weekend | 6895 | -1.79 | -2.49 | -3.35 | 38.6% | loses after costs (13 of 15) |
-| Bitcoin moves first | 1806 | -1.49 | -1.86 | -2.11 | 0.7% | loses after costs (13 of 15) |
+| Weekend | 6895 | -1.79 | -2.49 | -3.35 | 38.6% | loses after costs (12 of 15) |
+| Bitcoin moves first | 1806 | -1.49 | -1.86 | -2.11 | 0.7% | loses after costs (12 of 15) |
 | Only in bitcoin sunshine | 1500 | +5.35 | -6.41 | -9.21 | 1.8% | best trade out, best 5% out, one coin out, one week out, one half loses, could be luck, weeks reshuffled |
 | Weekly leaders | 254 | +3.43 | -10.15 | -8.97 | 5.2% | best 5% out, could be luck, weeks reshuffled |
 | Fresh listing | 76 | -0.26 | -17.81 | -18.41 | 18.4% | loses after costs (11 of 15) |
-| Breakout, stop and target | 808 | -1.02 | -16.69 | -2.54 | 22.6% | loses after costs (13 of 15) |
+| Breakout, stop and target | 808 | -1.02 | -16.69 | -2.54 | 22.6% | loses after costs (12 of 15) |
 | Breakout, trailing stop | 440 | +4.19 | -16.08 | -9.61 | 11.4% | best 5% out, could be luck, weeks reshuffled |
 
-No rule beats buying the same coins on random days by more than luck explains after 21 tries, and none survives its weeks being reshuffled or its best 5% taken out. Our averages match theirs to the cent on the shared costs.
+No rule beats buying the same coins on random days by more than luck explains after 21 tries, and none survives its weeks being reshuffled or its best 5% taken out. At the old fee our averages match theirs to the cent.
 Their engine was read line by line: it decides on closed bars and fills at the next open, no look-ahead found. The trades hold up (every price lies inside its bar); the edge does not.
