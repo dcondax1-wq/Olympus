@@ -1,11 +1,59 @@
-{"lane":"j-agent","done":false,
-"summary":"JARVIS now thinks through big questions without a key: it reads several pages, compares them, shows each step and ends in one choice with its reason.",
-"items":[
-{"t":"\"What should I do next and why\" picks one thing, says why in $ or by deadline, and names the date not to miss. \"What else?\" gives the next one.","k":"new","p":"jarvis/"},
-{"t":"\"Research why LIT is losing\" reads the journal, the LIT autopsy, the tests and the VIX, and says what caused it, what did not and how sure that is.","k":"new","p":"jarvis/"},
-{"t":"\"Compare my accounts\" starts with a conclusion: which one matters most, which is weakest, which clock runs out first.","k":"fix","p":"jarvis/"},
-{"t":"\"Why did we lose this week\" goes loss by loss, checks each against its planned stop and sets the week next to the ones before.","k":"new","p":"jarvis/"},
-{"t":"\"Research vwap\" (or any idea) gives the verdict of the tests on file with their $ result.","k":"new","p":"jarvis/"},
-{"t":"\"How do I get to $10,000 a month\", \"is trading worth it\", \"what would it take to pass the 50K\": worked out from your own files, estimates called estimates.","k":"new","p":"jarvis/"}],
-"wire":["tools/web_public/jarvis/chain.js, optional: in the OWN regex of settle() add |t_\\w+ so the meaning book never replaces a thinker answer; in plainly(), before the follow-up rewriting, let Reach.match(text) win when it returns t_why or t_next, so a bare 'why?' or 'how do you know that' reaches the thinker (the chips 'Why that one?' and 'Show me your work' already work without this)."],
-"left":["A bare 'why?' after an answer still repeats the old answer until the chain.js line above is in."]}
+{
+"lane": "j-agent",
+"done": false,
+"summary": "JARVIS now thinks through big questions without a key: it reads several pages, compares them, shows each step and ends in one choice with its reason.",
+"items": [
+{
+"t": "\"What should I do next and why\" picks one thing, says why in $ or by deadline, and names the date not to miss. \"What else?\" gives the next one.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Should I turn ATLAS back on\" lays both sides next to each other in your own numbers and leaves the decision to you.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Where do I stand\", \"give me a plan for this week\", \"compare this week with last week\" and \"how long until I make $1,000\" now get a worked-out answer.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Why?\" after any of these says what decided it, what would change it and which pages it read.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Research why LIT is losing\" reads the journal, the LIT autopsy, the tests and the VIX, and says what caused it, what did not and how sure that is.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Compare my accounts\" starts with a conclusion: which one matters most, which is weakest, which clock runs out first.",
+"k": "fix",
+"p": "jarvis/"
+},
+{
+"t": "\"Why did we lose this week\" goes loss by loss, checks each against its planned stop and sets the week next to the ones before.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Research vwap\" (or any idea) gives the verdict of the tests on file with their $ result.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"How do I get to $10,000 a month\", \"is trading worth it\", \"what would it take to pass the 50K\": worked out from your own files, estimates called estimates.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"What should I stop doing\", \"is ATLAS just lucky\", \"what if I lose the 50K\", \"which bot is better\" and \"give me 3 things to do today\" each get a ranked answer with $ and a reason.",
+"k": "new",
+"p": "jarvis/"
+}
+],
+"wire": [],
+"left": []
+}

@@ -13,7 +13,8 @@
 // brain that wants them (data, never instructions). A page he only looked at sends nothing anywhere.
 //
 //   start(any, ui, { base, root }) -> { ask(q), mic(), opened(), closed() }
-//   pure, tested in node: find(path, hash, rooms), deictic(q), changes(old, now), PAGES
+//   -> also about(x, e): the number he tapped (anywhere-point.js), "is it good?", "what moves it?", "where does it come from?" are then about that one
+//   pure, tested in node: find(path, hash, rooms), deictic(q), aboutIt(q), named(q, shows), changes(old, now), PAGES
 // No outside host here. Text goes in with textContent only. tests/test_jarvis_anywhere.py
 
 export const PAGES = {
@@ -84,14 +85,35 @@ export function find(path, hash, rooms) {
   return Object.assign({ id: path, name, room: hit ? hit.room : '', d: hit ? hit.d : '' }, P);
 }
 
-/** a question about the page he is looking at -> 'explain' | 'changed' | 'good' | null */
+/** a question about the page he is looking at -> 'explain' | 'changed' | 'good' | 'screen' (what do you see) | 'point' (tap a number) | null */
 export function deictic(q0) {
   const q = ' ' + one(q0).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
   const here = / (this|here|these|page|screen) /.test(q);
   if (/ (good or bad|bad or good) /.test(q) && q.length < 40 || here && / (is|are|am|looks?) .*\b(good|bad|ok|okay|normal|fine|worrying|a problem) /.test(q) && q.length < 48) return 'good';
   if (here && / (changed|changes|new|different|moved) /.test(q) && q.length < 48) return 'changed';
+  if (/ (what|whats|which|read|tell me|show me).* (on|do you see on) (my|the|this) (screen|page) | (can|do) you see | read (me )?(this|the) (page|screen) /.test(q) && q.length < 60) return 'screen';
+  if (/ (tap|point|touch|pick|explain) (at |to |on )?(a|any|the|some) numbers? /.test(q)) return 'point';
   if (/ (explain|what (is|am i looking at|does|do)|whats|tell me about|help me (read|understand)) /.test(q) && / (this|these|the) (page|screen|numbers?|dashboard) | (explain|whats|what is) (this|these|here) $| am i looking at /.test(q)) return 'explain';
   return null;
+}
+
+/** a question about the number he just tapped -> 'good' | 'what' | 'moves' | 'from' | null */
+export function aboutIt(q0) {
+  const q = ' ' + one(q0).toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  if (q.length > 64 || / (page|screen|here) /.test(q)) return null;
+  const it = / (it|this|that|number) /.test(q);
+  if (/ (good|bad|ok|okay|normal|high|low|enough|worrying|a lot|much|safe) /.test(q) && it) return 'good';
+  if (/ (where|source|who says|how old|how fresh|come from|comes from) /.test(q) && (it || q.length < 24)) return 'from';
+  if (/ (moves?|changes?|makes|drives|affects?) (it|this|that) | what (would|can|could) (move|change|raise|lower) (it|this|that) /.test(q)) return 'moves';
+  if (/ (what|explain|mean|means|meaning) /.test(q) && it && q.length < 44) return 'what';
+  return null;
+}
+const SMALL = new Set('what whats is are the a an my of on in for to how much many here this page screen does do it and now right at s show me tell number which'.split(' '));
+/** the numbers on the screen that a question names: "how much room does atlas have here" -> [{ label, value }] */
+export function named(q0, shows) {
+  const q = one(q0).toLowerCase().replace(/[’']s\b/g, '').replace(/[^a-z0-9$% ]/g, ' ').split(/\s+/).filter((w) => w && !SMALL.has(w)); if (!q.length) return [];
+  const root = (w) => w.replace(/(ing|ed|s)$/, ''), rows = shows.map((x) => { const l = x.label.toLowerCase().split(/[^a-z0-9$%]+/).map(root); return { x, n: q.filter((w) => l.indexOf(root(w)) >= 0).length, l: l.length }; }).filter((r) => r.n), top = Math.max(0, ...rows.map((r) => r.n));
+  return top && top >= q.length * .5 ? rows.filter((r) => r.n === top).sort((a, b) => a.l - b.l).slice(0, 4).map((r) => r.x) : [];
 }
 
 /** what moved between two reads of the same page: ['Balance: $410, now $429'] */
@@ -130,13 +152,29 @@ export function readPage(doc, max) {
 const listed = (l) => l.map((x) => `${x.label}: ${x.value}`).join('\n');
 const day = (ms) => new Date(ms).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET';
 
+/* the sheet follows the finger down; past a third or a flick it closes. The page behind never scrolls. */
+function drag(ui, mid, close) {
+  var y0, x0, t0, d, on;
+  ui.w.addEventListener('touchstart', function (e) { var t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; t0 = e.timeStamp; d = 0; on = 0; }, { passive: true });
+  ui.w.addEventListener('touchmove', function (e) {
+    var t = e.touches[0], dy = t.clientY - y0, inside = mid.contains(e.target) && mid.scrollHeight > mid.clientHeight;
+    if (!on) on = inside && (dy < 0 || mid.scrollTop > 0) ? 2 : Math.abs(t.clientX - x0) > Math.abs(dy) ? 0 : 1;
+    if (on === 2) return;
+    e.preventDefault(); if (on !== 1) return;
+    d = Math.max(0, dy); ui.s.style.transition = 'none'; ui.s.style.transform = 'translate3d(0,calc(var(--k, 0px) + ' + d + 'px),0)';
+  }, { passive: false });
+  var end = function (e) { if (on !== 1) return; on = 0; ui.s.style.transition = ui.s.style.transform = ''; if (d > ui.s.offsetHeight / 3 || d > 24 && d / (e.timeStamp - t0) > .5) close(); };
+  ui.w.addEventListener('touchend', end); ui.w.addEventListener('touchcancel', end);
+  ui.w.addEventListener('wheel', function (e) { if (!mid.contains(e.target) || mid.scrollHeight <= mid.clientHeight) e.preventDefault(); }, { passive: false });
+}
 export async function start(any, ui, cfg) {
+  drag(ui, ui.w.querySelector('.m'), any.close);
   const get = (k, s) => { try { return JSON.parse((s || sessionStorage).getItem(k) || 'null'); } catch (_) { return null; } };
   const put = (k, v, s) => { try { (s || sessionStorage).setItem(k, JSON.stringify(v)); } catch (_) { /* not kept */ } };
   if (!window.OLY_ROOMS) await new Promise((ok) => { const s = document.createElement('script'); s.src = cfg.root + 'renaissance/rooms.js'; s.onload = s.onerror = ok; document.head.appendChild(s); });
   const page = () => { const P = find(any.path, location.hash, window.OLY_ROOMS && window.OLY_ROOMS.rooms); if (!P.name) P.name = one(document.title.split(/ [·|-] /)[0], 40) || 'This page'; return P; };
   const HERE = page(), onPhone = HERE.p === 2;                     // Personal: the phone answers, no AI
-  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, brainP = null, first = null, firstT = 0;
+  let seq = 0, timer = 0, last = null, rec = null, talk = null, ttsP = null, focus = null, eyesP = null, brainP = null, first = null, firstT = 0;
   const face = (s) => any.face(ui.face, s);
 
   /* ---- who answers */
@@ -177,7 +215,22 @@ export async function start(any, ui, cfg) {
     put(SEEN, S, localStorage);
   }
   const PHONE = 'This stays on your phone. Nothing from this page goes to an AI.';
+  const eyes = () => { if (!eyesP) eyesP = import('./anywhere-numbers.js?v=1').catch(() => { eyesP = null; return null; }); return eyesP; };
+  /* the number he tapped: answered from its own card, on the phone */
+  async function onIt(kind) {
+    const { x, e } = focus, from = 'this page', pre = `${e.title || 'This number'}: ${x.value}.`;
+    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so the page worked it out itself.`, links: [], private: true }; }
+    if (kind === 'moves') return { text: e.moves ? `${pre} ${e.moves}` : `${pre} I have no plain rule for what moves this one.`, links: [], from, private: true };
+    if (kind === 'good') return { text: e.j ? `${e.j.t} ${pre} ${e.more.join(' ')}`.trim() : `Neither by itself. ${pre} ${e.what}`, links: [], from, private: true };
+    return { text: [pre, e.j ? e.j.t : '', e.what].concat(e.more).filter(Boolean).join(' '), links: [], from, private: true };
+  }
+  async function onScreen() {
+    const E = await eyes(), P = page(); if (onPhone || !E) return { text: onPhone ? 'I do not read this page. Tap a number and I explain that one, here on the phone.' : 'I cannot read the page right now. Try again in a moment.', links: [], private: onPhone };
+    const s = E.screen(document, 6), at = s.heads.filter((h) => h !== P.name).slice(0, 3);
+    return { text: `You are on ${P.name}${at.length ? ', at ' + at.join(', ') : ''}.${s.shows.length ? '\n\nThe biggest numbers in view:\n' + listed(s.shows) : ' No numbers are in view.'}`, links: [], from: 'what is on the screen', private: true };
+  }
   async function about(kind) {
+    if (kind === 'screen') return onScreen();
     const P = page(), shows = onPhone ? [] : readPage(document, 5), from = shows.length ? 'The numbers on this page' : 'The page itself';
     if (kind === 'explain') {
       const R = await reach(), now = R ? await R.P.read(R.me.id).catch(() => null) : null;
@@ -209,8 +262,10 @@ export async function start(any, ui, cfg) {
   }
   function chips(list) {
     ui.chips.textContent = '';
+    if (any.point) { const n = document.createElement('button'); n.type = 'button'; n.className = 'num'; n.textContent = 'Tap a number'; n.addEventListener('click', point); ui.chips.appendChild(n); }
     list.slice(0, 3).forEach((q) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = q; b.addEventListener('click', () => ask(q)); ui.chips.appendChild(b); });
   }
+  function point() { any.close(); any.point(); }
   const own = () => { const P = page(); return onPhone ? [P.q, P.q2, EXPLAIN].filter(Boolean) : [P.q || 'What needs me today?', P.good && P.good !== P.q ? GOOD : CHANGED, EXPLAIN]; };
   /* the first short sentence stands large, the rest under it; the text itself is the same */
   function words(t) {
@@ -230,16 +285,19 @@ export async function start(any, ui, cfg) {
     ui.note.textContent = onPhone ? PHONE : ''; show({ q, a: 'Thinking…' }); ui.input.blur(); if (stage()) stage().show(null); face('think');
     let r = null;
     try {
-      const kind = deictic(q), P = page();
+      const it = focus && aboutIt(q), kind = it ? null : deictic(q), P = page();
+      if (kind === 'point') { ui.box.hidden = true; face('idle'); point(); return; }
+      const here = !kind && !it && !onPhone && /\b(here|on (this|the|my) (page|screen))\b/i.test(q) ? await eyes() : null, hits = here ? named(q, here.numbers(document, { all: 1, max: 400 }).filter((x) => x.full && !x.prose).map((x) => ({ label: x.full, value: x.value }))) : [];
       const opt = { voice: !!spoken }; if (!P.p) opt.page = { id: P.id, title: P.name, name: P.name, room: P.room, about: P.w || P.d, shows: kind ? [] : readPage(document, 6), data: true };
-      r = kind ? await about(kind) : await engine(q, opt);
+      if (opt.page && focus) opt.page.focus = { label: focus.e.title, value: focus.x.value };
+      r = it ? await onIt(it) : hits.length ? { text: hits.length === 1 ? `${hits[0].value}. ${hits[0].label}.` : listed(hits), links: [], from: 'the numbers on this page', private: true } : kind ? await about(kind) : await engine(q, opt);
     } catch (_) { r = null; }
     if (my !== seq) return;
     const ok = !!(r && r.text);
     r = ok ? r : { text: 'I could not answer that one. Try again in a moment.', links: [] };
     const h = { q, a: String(r.text).slice(0, 2400), from: one(r.from, 160), private: !!r.private, links: (r.links || []).slice(0, 3).map((l) => ({ href: String(l.href), label: one(l.label, 40) })) };
     show(h);
-    const H = get(HKEY); put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
+    const H = get(HKEY); if (!(focus && onPhone)) put(HKEY, [Object.assign({}, h, { a: h.a.slice(0, 1500) })].concat(Array.isArray(H) ? H : []).slice(0, 6));
     chips(r.pending ? ['Yes', 'No'] : Array.isArray(r.follow) && r.follow.length ? r.follow.map((x) => one(x, 60)) : own().filter((x) => x !== q));
     if (r.control === 'ai_setup') links([{ href: cfg.root + 'renaissance/more.html#settings', label: 'JARVIS settings' }]);
     if (r.control === 'mute' || r.control === 'unmute') { try { localStorage.setItem('jarvis.speak', r.control === 'mute' ? 'off' : 'on'); } catch (_) { /* not kept */ } }
@@ -290,7 +348,13 @@ export async function start(any, ui, cfg) {
   if (!onPhone) brain();                                            // warm while he reads the questions
   return {
     ask, mic,
+    /** he tapped a number and wants to talk about it */
+    about(x, e) {
+      focus = { x, e }; seq++; hush(); clearTimeout(timer); ui.note.textContent = '';
+      show({ q: `${e.title || 'This number'}: ${x.value}`, a: e.j ? e.j.t : e.what, private: true });
+      chips(['What does it mean?', e.moves ? 'What moves it?' : 'Is it good or bad?', 'Where does it come from?']); if (stage()) stage().show(null); face('answer'); timer = setTimeout(() => face('idle'), 2600);
+    },
     opened() { ui.page.textContent = page().name; const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
-    closed() { hush(); if (rec) { rec.onend = null; stop(); } },
+    closed() { focus = null; hush(); if (rec) { rec.onend = null; stop(); } },
   };
 }

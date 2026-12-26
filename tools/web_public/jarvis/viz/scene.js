@@ -35,9 +35,9 @@ export function camera(S, cam, area, from) {
   P.k = k; P.c = c; P.D = D; P.rad = rad; P.o = [ox, oy]; return P;
 }
 
-/** the labels: the ones that must stand first, then the rest where there is room. None over another, none outside. `width(t, size, weight)` in px */
-export function place(S, P, area, width) {
-  const out = [], hit = (r) => out.some((q) => r.x < q.x + q.w + 5 && r.x + r.w + 5 > q.x && r.y < q.y + q.h + 1 && r.y + r.h + 1 > q.y), T = S.T.map((t, i) => ({ t, i })).sort((a, b) => (a.t.opt ? 1 : 0) - (b.t.opt ? 1 : 0) || a.i - b.i), X0 = area.x + 2, X1 = area.x + area.w - 2, Y0 = area.y, Y1 = area.y + area.h;
+/** the labels: the ones that must stand first, then the rest where there is room. None over another or over `taken` (the still words), none outside. `width(t, size, weight)` in px */
+export function place(S, P, area, width, taken = []) {
+  const out = [], hit = (r) => [...out, ...taken].some((q) => r.x < q.x + q.w + 5 && r.x + r.w + 5 > q.x && r.y < q.y + q.h + 1 && r.y + r.h + 1 > q.y), T = S.T.map((t, i) => ({ t, i })).sort((a, b) => (a.t.opt ? 1 : 0) - (b.t.opt ? 1 : 0) || a.i - b.i), X0 = area.x + 2, X1 = area.x + area.w - 2, Y0 = area.y, Y1 = area.y + area.h;
   for (const { t } of T) {
     const p = P(t.p), L = t.sub ? [[t.t, t.z, t.w], [t.sub, t.sz || 13, 500]] : [[t.t, t.z, t.w]], w = Math.max(...L.map((l) => width(l[0], l[1], l[2]))), h = L.reduce((a, l) => a + l[1] * 1.22, 0), bx = p[0] + t.dx - (t.al === 'center' ? w / 2 : t.al === 'right' ? w : 0), by = p[1] + t.dy - (t.va === 'top' ? 0 : t.va === 'mid' ? h / 2 : h);
     if (t.opt && (bx < X0 - 2 || bx + w > X1 + 2)) continue; const x = cl(bx, X0, Math.max(X0, X1 - w)), step = 6; let best = null;
@@ -54,11 +54,13 @@ export function drawLabels(I, L, k = 1, back) {
 }
 
 /** the light itself. col(h, a) gives a fill; far things are dimmer; with S.mirror = y the glass floor shows a faint reflection */
+/** the reflection under the glass: strongest at the floor, gone half a height below it */
+export const mirrorFade = (S) => { const Y = S.B.map((p) => p[1]), h = (Math.max(...Y) - S.mirror) * .5 || 1; return (y) => .17 * Math.max(0, 1 - (y - S.mirror) / h); };
 export function draw2(g, S, P, col, o = {}) {
-  const px = o.px || 1, dim = (z) => cl(.8 + z * .24, .42, 1.06), pass = (R, k) => {
-    for (const [a, b, c, d, h, i0, i1] of S.F) { const A = P(R(a)), B = P(R(b)), C = P(R(c)), E = P(R(d)), f = dim((A[2] + B[2] + C[2] + E[2]) / 4) * k; if (i0 * f < .004 && i1 * f < .004) continue; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(E[0], E[1]); g.closePath(); const hf = h === 0 ? 3 : h; if (Math.abs(i0 - i1) < .015) g.fillStyle = col(hf, cl(i0 * f)); else { const G = g.createLinearGradient((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (C[0] + E[0]) / 2, (C[1] + E[1]) / 2); G.addColorStop(0, col(hf, cl(i0 * f))); G.addColorStop(1, col(hf, cl(i1 * f))); g.fillStyle = G; } g.fill(); }
-    for (const [a, b, h, i0, i1, w] of S.L) { const A = P(R(a)), B = P(R(b)), f = dim((A[2] + B[2]) / 2) * k; if (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1]) < .05) continue; let s = col(h, cl((i0 + i1) / 2 * f)); if (Math.abs(i0 - i1) > .12) { const G = g.createLinearGradient(A[0], A[1], B[0], B[1]); G.addColorStop(0, col(h, cl(i0 * f))); G.addColorStop(1, col(h, cl(i1 * f))); s = G; } g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); if (w > 1.7 && k === 1) { g.strokeStyle = col(h, cl(Math.max(i0, i1) * .13)); g.lineWidth = w * 4.6 * px; g.stroke(); g.strokeStyle = col(h, cl(Math.max(i0, i1) * .16)); g.lineWidth = w * 2.4 * px; g.stroke(); } g.strokeStyle = s; g.lineWidth = w * px; g.stroke(); }
-    for (const [p, r, h, a] of S.D) { const q = P(R(p)), f = dim(q[2]) * k * a, z = r * q[3] * px; if (z > 1.6 && k === 1) { const G = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], z * 3.6); G.addColorStop(0, col(h, cl(f * .5))); G.addColorStop(.35, col(h, cl(f * .15))); G.addColorStop(1, col(h, 0)); g.fillStyle = G; g.beginPath(); g.arc(q[0], q[1], z * 3.6, 0, 7); g.fill(); } g.fillStyle = col(h, cl(f)); g.beginPath(); g.arc(q[0], q[1], z, 0, 7); g.fill(); }
+  const px = o.px || 1, dim = (z) => cl(.8 + z * .24, .42, 1.06), mf = S.mirror != null ? mirrorFade(S) : null, pass = (R, m) => { let k = 1;
+    for (const [a, b, c, d, h, i0, i1] of S.F) { if (m) k = m((a[1] + c[1]) / 2); const A = P(R(a)), B = P(R(b)), C = P(R(c)), E = P(R(d)), f = dim((A[2] + B[2] + C[2] + E[2]) / 4) * k; if (i0 * f < .004 && i1 * f < .004) continue; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(C[0], C[1]); g.lineTo(E[0], E[1]); g.closePath(); const hf = h === 0 ? 3 : h; if (Math.abs(i0 - i1) < .015) g.fillStyle = col(hf, cl(i0 * f)); else { const G = g.createLinearGradient((A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (C[0] + E[0]) / 2, (C[1] + E[1]) / 2); G.addColorStop(0, col(hf, cl(i0 * f))); G.addColorStop(1, col(hf, cl(i1 * f))); g.fillStyle = G; } g.fill(); }
+    for (const [a, b, h, i0, i1, w] of S.L) { if (m) k = m((a[1] + b[1]) / 2); const A = P(R(a)), B = P(R(b)), f = dim((A[2] + B[2]) / 2) * k; if (Math.abs(A[0] - B[0]) + Math.abs(A[1] - B[1]) < .05) continue; let s = col(h, cl((i0 + i1) / 2 * f)); if (Math.abs(i0 - i1) > .12) { const G = g.createLinearGradient(A[0], A[1], B[0], B[1]); G.addColorStop(0, col(h, cl(i0 * f))); G.addColorStop(1, col(h, cl(i1 * f))); s = G; } g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); if (w > 1.7 && !m) { g.strokeStyle = col(h, cl(Math.max(i0, i1) * .13)); g.lineWidth = w * 4.6 * px; g.stroke(); g.strokeStyle = col(h, cl(Math.max(i0, i1) * .16)); g.lineWidth = w * 2.4 * px; g.stroke(); } g.strokeStyle = s; g.lineWidth = w * px; g.stroke(); }
+    for (const [p, r, h, a] of S.D) { if (m) k = m(p[1]); const q = P(R(p)), f = dim(q[2]) * k * a, z = r * q[3] * px; if (z > 1.6 && !m) { const G = g.createRadialGradient(q[0], q[1], 0, q[0], q[1], z * 3.6); G.addColorStop(0, col(h, cl(f * .5))); G.addColorStop(.35, col(h, cl(f * .15))); G.addColorStop(1, col(h, 0)); g.fillStyle = G; g.beginPath(); g.arc(q[0], q[1], z * 3.6, 0, 7); g.fill(); } g.fillStyle = col(h, cl(f)); g.beginPath(); g.arc(q[0], q[1], z, 0, 7); g.fill(); }
   };
-  if (S.mirror != null) pass((p) => [p[0], 2 * S.mirror - p[1], p[2]], .13); pass((p) => p, 1);
+  if (mf) pass((p) => [p[0], 2 * S.mirror - p[1], p[2]], mf); pass((p) => p, null);
 }

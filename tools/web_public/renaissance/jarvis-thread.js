@@ -4,7 +4,7 @@
  *   suggestions  a tap on the field shows what fits right now; while he types, his own questions and the ones JARVIS can answer
  *   Listen, Copy under every answer
  * Everything stays on this phone; a private answer is never kept (more.html show()). Text goes in with textContent only.
- * window.JTALKS = { add(x), recent(), open(), picks(list) }. Tests: tests/test_w26_j-room.mjs (logic), tests/test_w26_j-room_page.cjs (the page). */
+ * window.JTALKS = { add(x), recent(), open(), shut(), at(id), idOf(question), picks(list) }. Tests: tests/test_w26_j-room.mjs (logic), tests/test_w26_j-room_page.cjs (the page). */
 import { createLog, timeOf, match } from './jarvis-log.js?v=1';
 const D = document, R = D.documentElement, $ = (id) => D.getElementById(id), box = $('ans'), field = $('q');
 const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -37,10 +37,10 @@ function thread() {
 let sheet = null, find = null, body = null, bar = null, undo = null, barT = 0;
 function build() {
   sheet = el('dialog', 'talks'); sheet.setAttribute('aria-labelledby', 'talksH'); const top = el('header'), h = el('h2', '', 'Your talks'), x = btn('rm-ic', '', shut); h.id = 'talksH'; h.tabIndex = -1; x.setAttribute('aria-label', 'Close');
-  x.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>'; top.append(h, x);
+  x.append($('ansX').querySelector('svg').cloneNode(true)); top.append(h, x);
   find = el('input', 'talks-q'); find.type = 'search'; find.placeholder = 'Search your talks'; find.setAttribute('aria-label', 'Search your talks'); find.autocomplete = 'off'; find.enterKeyHint = 'search'; find.addEventListener('input', fill);
   body = el('div', 'talks-b'); bar = el('div', 'talks-u'); bar.hidden = true; bar.setAttribute('role', 'status'); sheet.append(top, find, body, bar); D.body.append(sheet);
-  sheet.addEventListener('close', () => { R.classList.remove('talks-on'); thread(); }); sheet.addEventListener('cancel', (e) => { if (find.value) { e.preventDefault(); find.value = ''; fill(); } });
+  sheet.addEventListener('close', () => { R.classList.remove('talks-on'); thread(); dispatchEvent(new Event('jarvis:talks')); }); sheet.addEventListener('cancel', (e) => { if (find.value) { e.preventDefault(); find.value = ''; fill(); } });
 }
 function gone(text, back) { undo = back; bar.textContent = ''; bar.append(el('span', '', text), btn('', 'Undo', () => { if (undo) undo(); undo = null; bar.hidden = true; fill(); })); bar.hidden = false; clearTimeout(barT); barT = setTimeout(() => { bar.hidden = true; undo = null; }, 7000); }
 function fill() {
@@ -50,7 +50,7 @@ function fill() {
   const f = el('footer'), lab = el('label', 'jsw'), c = el('input'); c.type = 'checkbox'; c.checked = log.on; c.addEventListener('change', () => { log.keep(c.checked); if (!all.length) fill(); }); lab.append(c, el('span', '', 'Keep my talks for 60 days. On this phone only. Notes, bills and Google answers are never kept.')); f.append(lab);
   if (all.length) f.append(btn('talks-x', 'Delete all talks', () => { const n = all.length, back = log.clear(); find.value = ''; fill(); gone(n === 1 ? '1 talk deleted.' : `${n} talks deleted.`, back); })); body.append(f);
 }
-function open() { if (!sheet) build(); if (window.JPAGE) window.JPAGE.hush(); if (window.JHOME) window.JHOME.stop(); find.value = ''; fill(); bar.hidden = true; R.classList.add('talks-on'); if (!sheet.open) sheet.showModal(); body.scrollTop = 0; $('talksH').focus({ preventScroll: true }); }
+function open() { if (!sheet) build(); if (window.JPAGE) window.JPAGE.hush(); if (window.JHOME) window.JHOME.stop(); find.value = ''; fill(); bar.hidden = true; R.classList.add('talks-on'); if (!sheet.open) sheet.showModal(); body.scrollTop = 0; dispatchEvent(new Event('jarvis:talks')); $('talksH').focus({ preventScroll: true }); }
 function shut() { if (sheet && sheet.open) sheet.close(); }
 $('toLog').addEventListener('click', open); if ($('deskLog')) $('deskLog').addEventListener('click', open);
 
@@ -79,6 +79,6 @@ addEventListener('jarvis:voice', (e) => { aloud = !!(e.detail && e.detail.on); f
 copyB.addEventListener('click', () => { const t = said || $('ansa').innerText; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject(new Error('no clipboard'))).then(() => flash(copyB, 'Copied', 'Copy'), () => flash(copyB, 'Hold the text to copy', 'Copy')); });
 
 addEventListener('jarvis:ask', () => { said = ''; field.blur(); picks(); }); addEventListener('jarvis:reply', (e) => { said = (e.detail && e.detail.text) || ''; setTimeout(thread, 0); });
-window.JTALKS = { add: (x) => { const r = log.add(x); setTimeout(thread, 0); return r; }, recent: () => log.list().filter((x) => Date.now() - x.t < 3 * 36e5).map((x) => x.q), open, picks: (l) => { base = l || []; if (D.activeElement === field) picks(); } };
+window.JTALKS = { add: (x) => { const r = log.add(x); setTimeout(thread, 0); return r; }, recent: () => log.list().filter((x) => Date.now() - x.t < 3 * 36e5).map((x) => x.q), open, shut, at: (id) => log.list().find((x) => x.i === id) || null, idOf: (q) => { const x = log.list()[0]; return x && x.q === String(q).trim() ? x.i : null; }, picks: (l) => { base = l || []; if (D.activeElement === field) picks(); } };
 if (window.JPAGE && window.JPAGE.early) window.JPAGE.early().forEach((x) => log.add(x));
 thread();
