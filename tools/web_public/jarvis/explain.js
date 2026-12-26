@@ -181,7 +181,7 @@ export const SIMPLE = [
   ['edge', /\b(an |the )?edge\b/, 'An edge is a small advantage that shows up over many trades, not in one. Like a casino: it can lose tonight and still win the year.', 'mean'],
   ['hedge', /\bhedg(e|es|ing)\b/, 'Hedging is holding a bet up and a bet down at the same time. MFFU bans it, across all your accounts together.', 'ask'],
   ['long', /\b(going |go )?(long|short)( and (short|long))?\b/, 'Long means you make money if price goes up. Short means you make money if it goes down.'],
-  ['careplan', /\bcare plan\b/, 'The care plan is what a client pays every month so you look after the site: hosting, updates and small edits. It is the money that keeps coming.', 'ask'],
+  ['careplan', /^(?!.*\b(cost|costs|price|much|charge)\b).*\bcare plan\b/, 'The care plan is what a client pays every month so you look after the site: hosting, updates and small edits. It is the money that keeps coming.', 'ask'],
   ['mrr', /\bmrr\b|\bmonthly recurring revenue\b/, 'MRR is money that comes in every month without selling again. For your agency that is the care plans and the Call engine.', 'mean'],
   ['prediction', /\bprediction markets?\b|\bwhat is kalshi\b|\bkalshi\b(?=.*\b(simple|simply|plain|im|mean)\b)/, 'Kalshi is a legal US market where you buy yes or no on real events. A 60 cent "yes" means the crowd thinks about 60%, and it pays $1 if it happens.'],
   ['memecoin', /\bmeme ?coins?\b/, 'A meme coin is a crypto coin made around a joke. It has no earnings behind it: the price is only what the next person pays, so most go to nearly zero.', 'mean'],
