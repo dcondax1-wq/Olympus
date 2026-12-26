@@ -42,7 +42,7 @@ def build() -> dict:
     return {"v": 1, "kind": "agency-hq-data", "note": "Made by python -m agency.hq_data from agency/pricebook.json, agency/pricing.json and the preview-site index. Rates are estimates.",
             **prices(), "rates": {"churn": a["care_churn_per_month"], "dials_per_client": a["demo_views_per_sale"] * a["conversations_per_demo_view"] * a["dials_per_conversation"],
                                   "working_days": a["working_days_per_month"]},
-            "site_count": len(index), "demo_count": int(_read("agency", "demos", "summary.json").get("n") or 0), "sites": sites}
+            "site_count": len(index), "sites": sites}
 
 
 def main(argv=None) -> int:

@@ -9,7 +9,7 @@ import * as Q from './hqcore.js?v=1';
 const $ = (id) => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
 const H = { ready: false, last: null, Q };
 window.AGENCY_HQ = H;
-let deskBook = null, bot = null, data = Q.normData(null), sections = [], sums = {}, deals = Q.normDeals(null), pick = { pkg: '', pace: 3 }, P = null, M = null, more = false, openStages = new Set(), openDeal = '', openEdit = '', log = [], mem = {};
+let top = null, deskBook = null, bot = null, data = Q.normData(null), sections = [], sums = {}, deals = Q.normDeals(null), pick = { pkg: '', pace: 3 }, P = null, M = null, more = false, openStages = new Set(), openDeal = '', openEdit = '', log = [], mem = {};
 
 function get(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : mem[k] || null; } catch (_) { return mem[k] || null; } }
 function put(k, v) { mem[k] = v; try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
@@ -64,7 +64,7 @@ function drawStreet() {
   const per = Math.max(1, Math.ceil(all / 68)), kinds = [];
   for (let i = 0; i < Math.ceil(all / per); i++) kinds.push(i < M.clients / per ? 'lit' : i < (M.clients + warm) / per ? 'warm' : kinds.includes('off') || kinds.includes('off next') ? 'off' : 'off next');
   setText('hqMrr', Q.usd(M.mrr));
-  setText('hqToGo', !p ? 'No signal, so no prices yet. Your own shops are below.' : left ? `${Q.plural(left, M.clients ? 'more client' : 'client')} at ${Q.usd(p.monthly)} a month ${left === 1 ? 'gets' : 'get'} you there.${M.clients ? ` You have ${M.clients}.` : ''}${M.later ? ` ${Q.usd(M.later)} of it starts on launch day.` : ''}` : `You are there, with ${Q.plural(M.clients, 'client')}.`);
+  setText('hqToGo', !p ? 'No signal, so no prices yet. Your own shops are below.' : left ? `${Q.plural(left, M.clients ? 'more client' : 'client')} at ${Q.usd(p.monthly)} a month ${left === 1 ? 'gets' : 'get'} you there.${M.clients ? ` You have ${M.clients} signed.` : ''}${M.later ? ` ${Q.usd(M.later)} of it starts on launch day.` : ''}` : `You are there, with ${Q.plural(M.clients, 'client')}.`);
   $('hqView').replaceChildren(...(kinds.length ? [street(kinds)] : []), h('p', { class: 'sr', text: `${M.clients} lit windows for paying clients, ${warm} dim ones for shops you are talking to, ${left - warm} dark ones to go.` }));
   $('hqPicks').replaceChildren(...data.packages.map((x) => h('button', { type: 'button', 'aria-pressed': String(x.id === p.id), 'data-pkg': x.id, on: () => { pick.pkg = x.id; put(Q.PICK_KEY, pick); drawStreet(); drawPlan(); const b = $('hqPicks').querySelector(`[data-pkg="${x.id}"]`); if (b) b.focus({ preventScroll: true }); } },
     h('b', { text: x.name }), h('small', { text: `${Q.usd(x.monthly)} a month` }))));
@@ -130,7 +130,8 @@ function dealRow(d) {
   if (d.stage === 'call') links.push(h('a', { href: 'call.html', text: 'What to say' }));
   if (site) links.push(h('a', { href: site, text: 'See the site made for them' }));
   if (d.stage !== 'won' && d.stage !== 'decide') links.push(h('a', { href: 'melt.html#' + new URLSearchParams({ n: d.name, t: d.trade || '', w: d.town || '' }), text: 'Before and after' }));
-  const room = Q.findSection(sections, 'close');
+  const room = Q.findSection(sections, 'close'), off = Q.findSection(sections, 'offers');
+  if (d.from === 'offers' && off && off.live) links.push(h('a', { href: off.href, text: 'Open Offers' }));
   if ((d.stage === 'talk' || d.stage === 'prop') && room && room.live) links.push(h('a', { href: room.href + Q.closeTail(d), text: d.stage === 'talk' ? 'Write the proposal' : 'Open the proposal' }));
   if (d.desk) body.append(h('a', { class: 'btn primary', href: 'portal/desk.html#' + encodeURIComponent(d.desk), text: 'Open on the client desk' }));
   else if (d.stage === 'won' && own) body.append(h('button', { type: 'button', class: 'btn primary', text: 'Put them on the client desk', on: () => toDesk(d) }));
@@ -240,7 +241,8 @@ function toast(text, undo) {
 }
 function paint() {
   const dec = (get('agency.bot.v1') || {}).decisions, calls = get('agency.bot.calls');
-  if (bot || Object.keys(deals.deals).length) { const f = Q.follow(deals, bot, dec, calls, data, today()); if (JSON.stringify(f) !== JSON.stringify(deals)) { for (const [id, d] of Object.entries(f.deals)) if (d.auto) note(Q.logFor(id, deals.deals[id] ? deals.deals[id].stage : 'call', d.stage, false, today())); deals = f; put(Q.DEALS_KEY, deals); } }
+  if (bot || Object.keys(deals.deals).length) { const f = Q.follow(deals, bot, dec, calls, data, today()); if (JSON.stringify(f) !== JSON.stringify(deals)) { for (const [id, d] of Object.entries(f.deals)) if (d.auto === true) note(Q.logFor(id, deals.deals[id] ? deals.deals[id].stage : 'call', d.stage, false, today())); deals = f; put(Q.DEALS_KEY, deals); } }
+  { const f = Q.followLeads(deals, get('agency.leads.status.v1'), top, data, today()); if (JSON.stringify(f) !== JSON.stringify(deals)) { for (const [id, d] of Object.entries(f.deals)) if (d.auto === 'lead') note(Q.logFor(id, deals.deals[id] ? deals.deals[id].stage : 'call', d.stage, false, today())); deals = f; put(Q.DEALS_KEY, deals); } }
   P = Q.pipeline({ bot, decisions: dec, deals, offers: get('agency.offers.v1'), data, desk: Q.normDesk(get('agency.clients.v1'), deskBook), close: Q.normClose(get('agency.close.v1'), data) }); M = Q.money(P, today());
   drawStreet(); drawMoves(); drawPipe(); drawPlan(); drawTeam();
   H.last = { goal: Q.GOAL, mrr: M.mrr, pipe: P, money: M };
@@ -284,6 +286,8 @@ async function boot() {
   bind(); drawWeek(); paint(); drawSections(); H.ready = true;
   try { if (window.OLYMPUS && OLYMPUS.ready) OLYMPUS.ready(); } catch (_) { /* the opening screen leaves by itself */ }   // the HQ never waits for the practice list
   await Promise.all(rows.filter((r) => r.live && r.summary && !sums[r.id]).map(async (r) => { const s = Q.normSummary(await getJSON('./' + r.href + 'summary.json')); if (s) sums[r.id] = s; }));
+  const t100 = Q.findSection(sections, 'top100');   // his marks on the Leads pages carry no name: read the published list only when one is new
+  if (t100 && t100.live && Q.wantsNames(get('agency.leads.status.v1'), deals)) { top = await getJSON('./leads/top100.json'); if (top) paint(); }
   drawSections(); drawTeam(); H.full = true;
 }
 boot();
