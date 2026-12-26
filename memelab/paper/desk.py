@@ -15,6 +15,10 @@ from .sources import CHAIN, Down
 ROOT = os.path.dirname(os.path.dirname(HERE))
 STATE = os.path.join(ROOT, "research", "memelab", "paper_state.json")
 NOTE = "Simulated money. No real trade was made, and nothing here can make one."
+BAIT = "The plus is mostly one script's bait: one operator buys his own coins, then empties the pool. Even a paper plus does not show that a stranger could earn it."
+OPERATOR = {"id": "operator", "need": 10, "part": 0.5, "words": "Written before the first coin trade was closed. After a coin trade is closed, the buyers of the coin's first hour are read (memelab/odds/crowd.py). "
+            "A coin is operator-run when it has 10 or more buyers and at least half of them also bought another coin in this ledger (a wallet in more than half of all coins, and in more than 3, is a shared doorway and does not count). "
+            "Both groups are counted apart. The label is worked out again from all coins in the ledger at each run, so an early coin can get it later. It never changes what is bought or sold."}
 KEEP = ("kind", "block", "a", "b", "fee", "pool", "quote", "token", "coin_is0", "dec", "born")
 
 
@@ -302,12 +306,42 @@ class Run:
                         self.halt(led, "chain")
                 led.add("read", self.s.now(), desk=d["id"], since=upto, upto=last, coins=len(cs))
 
+    # --- operator-run or not: only a label on closed trades, never a reason to buy
+    def label(self, led, book):
+        have = {r["coin"] for r in led.rows if r["ev"] == "crowd"}
+        for d in self.desks(book, "chain"):
+            for x in self.book(led, d).closed(True):
+                if x["coin"] in have or self.left() < 25:
+                    continue
+                r = self.ask("buyers", lambda x=x: self.s.buyers(x["pool"]), 20, 5)
+                if r is None:
+                    return
+                have.add(x["coin"])
+                led.add("crowd", self.s.now(), coin=x["coin"], buys=r["buys"], wallets=sorted(r["wallets"]))
+
+    def groups(self, led, b):
+        """The closed trades in two groups, coins after the stop included: that is evidence, not money."""
+        books = {r["coin"]: r for r in led.rows if r["ev"] == "crowd"}
+        try:
+            ran = self.s.same_hands(books, OPERATOR["need"], OPERATOR["part"]) if books else set()
+        except Down as e:
+            self.problems.append("operator label: %s" % e)
+            books, ran = {}, set()
+        out = {}
+        for k, test in (("operator_run", lambda c: c in ran), ("others", lambda c: c in books and c not in ran), ("not_read_yet", lambda c: c not in books)):
+            v = [x["back"] - x["usd"] for x in b.closed(True) if test(x["coin"])]
+            out[k] = {"trades": len(v), "net": round(sum(v), 2), "ahead": sum(p > 0 for p in v)}
+        return out
+
     # --- all of it
     def start(self, led, which):
         if not led.rows:
             led.add("start", self.s.now(), book=which, note=NOTE, settings=self.cfg, settings_hash=digest(self.cfg),
                     promise="From this moment on, by these rules only. No trade from before this line may ever be added." if which == "live" else
                     "Every new coin born after this moment is bought and sold by these rules, whatever becomes of it. It is read back later from the chain's record.")
+
+        if not any(r["ev"] == "rule" and r["id"] == OPERATOR["id"] for r in led.rows):
+            led.add("rule", self.s.now(), **OPERATOR)
 
     def changed(self, led):
         if led.rows[0]["settings_hash"] == digest(self.cfg):
@@ -349,6 +383,8 @@ class Run:
                     raise
                 except Exception as e:               # noqa: BLE001 - a bug in one book must not stop the other or the state file
                     self.problems.append("%s book stopped: %s %s" % (which, type(e).__name__, str(e)[:120]))
+            for which, led in leds.items() if not bad else []:
+                self.label(led, which)
             if bad:
                 old.update(at=int(self.s.now()), simulated=True, ok=False, problems=self.problems)
                 state = old
@@ -397,6 +433,10 @@ class Run:
             else:
                 line += [[x["sold"], round(b.equity(x["sold"]), 2)] for x in sorted(b.closed(), key=lambda x: x["sold"])]
             row = {"id": d["id"], "name": d["name"], "why": d["why"], "tag": d.get("tag"), "book": d["book"], **b.numbers(), "cash": round(b.cash(), 2), "equity": line[-1][1], "equity_line": line[-400:]}
+            if d["kind"] == "chain":
+                row["groups"] = self.groups(led, b)
+            if d["id"].startswith("new_hour"):
+                row["why"] = BAIT + " " + d["why"]
             if d["book"] == "chain":
                 sh = [x for x in b.closed(True) if x.get("shadow")]
                 up = next((r["upto"] for r in reversed(led.rows) if r["ev"] == "read"), led.rows[0]["at"])
@@ -409,7 +449,7 @@ class Run:
         return {"at": int(self.s.now()), "simulated": True, "ok": True, "note": NOTE + " The money at the top is the first desk's; every desk has its own simulated $%d." % self.a["start_usd"], "start": self.a["start_usd"],
                 "equity": main["equity"], "cash": main["cash"], "desks": out, "open": op, "closed": sorted(cl, key=lambda x: x["sold"])[-50:],
                 "limits": {**self.a, **{k: v for k, v in self.f.items() if k != "note"}, "network_fee_round_trip_usd": round(2 * costs.network(CHAIN), 2)},
-                "proof": proof_marks(), "ledger": {k: {"lines": len(v.rows), "head": v.head} for k, v in leds.items()}, "problems": self.problems}
+                "proof": proof_marks(), "operator_rule": OPERATOR["words"], "ledger": {k: {"lines": len(v.rows), "head": v.head} for k, v in leds.items()}, "problems": self.problems}
 
 
 def proof_marks():

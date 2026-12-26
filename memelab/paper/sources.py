@@ -171,6 +171,26 @@ class Public:
             return out
         return self._do(go)
 
+    def buyers(self, coin):
+        """Who bought in the coin's first hour, by the odds lane's own count: {buys, wallets (first 8 signs only)}."""
+        def go(net, base):
+            crowd = self._crowd()
+            row = {"pool": {"address": coin["pool"], "token": coin["token"], "dex": "uniswap-" + coin["kind"], "created": coin["born"]}, "quote": base.QUOTES[coin["quote"]][0]}
+            at = type("Birth", (), {"block": staticmethod(lambda t: coin["block"])})
+            return crowd.buyers(row, at)
+        return self._do(go)
+
+    def _crowd(self):
+        self._odds()
+        try:
+            from memelab.odds import crowd
+        except ImportError:
+            raise Down("not available: memelab/odds/crowd.py is not here yet") from None
+        return crowd
+
+    def same_hands(self, books, need, part):
+        return self._crowd().same_hands(books, need, part)
+
     # --- the exchange
     def _get(self, path):
         u = "https://api.exchange.coinbase.com/products/" + path
