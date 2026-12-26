@@ -81,11 +81,11 @@ export function foldLine(s) {
 const ymd = (d) => d.replace(/-/g, ''), at = (d, hm) => `${ymd(d)}T${hm.replace(':', '')}00`, utc = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
 
 /** what is new, changed or running out since the last file, and what was in it and is gone here */
-export function diff(list, P, C, now) {
+export function diff(list, P, C, now, epoch) {
   const today = now.day, live = (s) => s.u >= today && (!s.a || s.a > now.ms);   // a: the moment a single alarm rings; one that has rung is no worry
   const fresh = [], changed = [], renew = [], same = [], old = [], seen = new Set(), soon = C.addDays(today, 7);
   for (const e of list) {
-    if (e.lead < 0) continue; seen.add(e.uid); const s = P.sent[e.uid];
+    if (e.lead < 0) continue; seen.add(e.uid); const s = P.sent[e.uid]; if (!e.rule && epoch(e.day, e.start || P.dueAt) <= now.ms) continue;   // its moment is over: no file can ring it
     if (!s) fresh.push(e); else if (s.s !== e.sig) { changed.push(e); }
     else if (e.rule && s.u < soon && nextDay(e, C.addDays(s.u, 1), C)) renew.push(e); else same.push(e);
   }

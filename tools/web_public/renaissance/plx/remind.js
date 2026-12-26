@@ -50,7 +50,7 @@ function tick() {
   for (const r of K.dueNow(rings, P, from, now.ms)) {
     const late = !!P.snooze[r.key], theirs = !late && planner(r), w = r.e.start ? timeOf(r) : 'Due today';
     if (!theirs) ui.toast(`${r.e.title} · ${w}`);
-    if (P.notify && !(theirs && A.st.prefs.notify && !touch())) notify(r.e.title, w, r.key);
+    if ((P.notify || (touch() && A.st.prefs.notify)) && !(theirs && A.st.prefs.notify && !touch())) notify(r.e.title, w, r.key);
   }
   badge(P); for (const a of slots) card(a);
 }
@@ -62,7 +62,7 @@ function watch(api) {
 /* ------------------------------------------------------------------ the card on Today: only when something needs him */
 function card(api) {
   const { P, now, list, rings } = read(1), due = K.ringing(rings, P, now.ms), r = due[0];
-  const todo = !r && Object.keys(P.sent).length && P.later !== now.day ? K.diff(list, P, C, now).todo.filter((e) => { const d = K.nextDay(e, now.day, C); return d && d <= C.addDays(now.day, 1) && ui.localEpoch(d, e.start || P.dueAt) > now.ms; }) : [];
+  const todo = !r && Object.keys(P.sent).length && P.later !== now.day ? K.diff(list, P, C, now, ui.localEpoch).todo.filter((e) => { const d = K.nextDay(e, now.day, C); return d && d <= C.addDays(now.day, 1) && ui.localEpoch(d, e.start || P.dueAt) > now.ms; }) : [];
   const sig = r ? `${r.key}|${due.length}|${r.e.title}|${K.inWords(r.startMs - now.ms)}` : todo.length ? 'todo' + todo.map((e) => e.uid + e.title).join() : ''; if (api.el.sig === sig && (api.el.firstChild || !sig)) return;
   const had = api.el.contains(document.activeElement); api.el.sig = sig; ui.clear(api.el); if (!sig) return;
   const top = (ic, t, s) => h('div', { class: 'rm-top' }, ui.ico(ic), h('div', { 'aria-live': 'polite' }, h('b', { text: t }), h('small', { text: s }))), drop = (patch) => { put(patch); card(api); };
@@ -71,7 +71,7 @@ function card(api) {
     const t = r.e.kind !== 'event' && r.e.id && A.tasks.find((x) => x.id === r.e.id), more = due.length - 1;
     api.el.append(h('section', { class: 'wc-panel rm-now', 'aria-label': 'Reminder' },
       top('clock', r.e.title, `${r.e.start ? `${timeOf(r)}, ${K.inWords(r.startMs - now.ms)}` : 'Due today'}${r.e.loc ? ' · ' + r.e.loc : ''}${more ? ` · ${more} more` : ''}`),
-      h('div', { class: 'wc-btns' }, t ? ui.wcBtn('Done', () => { put(seen); ui.toggleDone(t.id); card(api); }) : null, ui.wcBtn('In 10 min', () => drop((P2) => ({ snooze: { ...P2.snooze, [r.key]: ui.now().ms + 6e5 } })), 'soft'), ui.wcBtn('Hide', () => drop(seen), 'ghost'))));
+      h('div', { class: 'wc-btns' }, t ? ui.wcBtn('Done', () => { put(seen); ui.toggleDone(t.id); card(api); }) : null, ui.wcBtn('Snooze 10 min', () => drop((P2) => ({ snooze: { ...P2.snooze, [r.key]: ui.now().ms + 6e5 } })), 'soft'), ui.wcBtn('Hide', () => drop(seen), 'ghost'))));
   } else {
     api.el.append(h('section', { class: 'wc-panel rm-now', 'aria-label': 'Alarms' }, top('calplus', `${K.countWord(todo.length, 'alarm')} not in your Calendar yet`, todo.slice(0, 2).map((e) => e.title).join(', ') + (todo.length > 2 ? ` and ${todo.length - 2} more` : '')),
       h('div', { class: 'wc-btns' }, ui.wcBtn(todo.length === 1 ? 'Add it' : 'Add them', () => toCalendar(todo).then(() => card(api))), ui.wcBtn('Not today', () => drop({ later: now.day }), 'ghost'))));
@@ -86,7 +86,7 @@ const sub = (key, label, body) => { const d = h('details', { class: 'rm-sub', op
 const steps = (...t) => h('ol', { class: 'rm-steps' }, t.map((x) => h('li', {}, h('span', { text: x }))));
 
 function drawAlarms() {
-  const { P, now, list, rings } = read(7), live = rings.filter((r) => r.at && r.startMs > now.ms), next = live.slice().sort((a, b) => a.at - b.at).find((r) => r.at > now.ms) || live[0], d = K.diff(list, P, C, now), root = ui.clear(P1.alarms);
+  const { P, now, list, rings } = read(7), live = rings.filter((r) => r.at && r.startMs > now.ms), next = live.slice().sort((a, b) => a.at - b.at).find((r) => r.at > now.ms) || live[0], d = K.diff(list, P, C, now, ui.localEpoch), root = ui.clear(P1.alarms);
   const p = ui.wcPanel({ icon: 'clock', title: 'Next alarm', cls: 'rm-first', side: live.length ? `${live.length} in 7 days` : null });
   if (next) {
     const [t, ap] = clockOf(Math.max(next.at, now.ms)).split(' '), day = C.dayOf(new Date(next.at));
@@ -94,7 +94,7 @@ function drawAlarms() {
   } else p.append(ui.wcEmpty(list.length ? 'Nothing rings in the next 7 days.' : 'Nothing to ring yet. Give a task a time, or type one under Remind me.'));
   if (d.todo.length) {
     const n = d.todo.length, first = !Object.keys(P.sent).length;
-    p.append(ui.wcBtn(`Put ${first ? K.countWord(n, 'alarm') : K.countWord(n, d.fresh.length ? 'new alarm' : 'changed alarm')} in Calendar`, () => toCalendar(d.todo), 'rm-go', 'calplus', { 'data-k': 'go' }),
+    p.append(ui.wcBtn(`Put ${first ? K.countWord(n, 'alarm') : K.countWord(n, d.fresh.length ? 'new alarm' : 'changed alarm')} in Calendar`, () => { const x = read(0); toCalendar(K.diff(x.list, x.P, C, x.now, ui.localEpoch).todo); }, 'rm-go', 'calplus', { 'data-k': 'go' }),
       h('p', { class: 'rm-note', text: first ? `The Calendar app rings them, also when Olympus is closed.` : `${K.countWord(d.same.length, 'alarm')} ${d.same.length === 1 ? 'is' : 'are'} there already.` }));
   } else if (d.same.length) p.append(h('p', { class: 'rm-state' }, ui.ico('checkcircle'), d.same.length === 1 ? 'Your alarm is in the calendar file you saved' : `All ${d.same.length} alarms are in the calendar file you saved`));
   if (list.some((e) => e.lead >= 0)) p.append(sub('how', touch() ? 'How to add them on an iPhone' : 'How to add them', h('div', {}, touch() ? steps('Tap the button, then Save to Files.', 'Open the Files app and tap the file.', 'Tap Add All and pick a calendar. A new one named Planner is easy to clear later.') : steps('Press the button: a calendar file is saved on this computer.', 'Open it with your calendar app, or send it to your phone and tap it there.', 'Pick a calendar of its own, named Planner: it is easy to clear later.'),
@@ -105,7 +105,7 @@ function drawAlarms() {
   root.appendChild(p);
   const show = rings.filter((r) => r.startMs > now.ms), cut = all ? show : show.slice(0, 6);
   if (show.length) {
-    const L = ui.wcPanel({ icon: 'calendar', cls: 'rm-week', title: 'The next 7 days', side: 'tap to change' }); let day = '', ul = null;
+    const L = ui.wcPanel({ icon: 'calendar', cls: 'rm-week', title: 'The next 7 days', side: 'Tap to edit' }); let day = '', ul = null;
     for (const r of cut) {
       if (r.day !== day) { day = r.day; ul = h('ul', { class: 'rm-list' }); L.append(h('p', { class: 'rm-day', text: C.dayWord(day, now.day) }), ul); }
       const s = r.e.lead < 0 ? 'No alarm' : r.e.start ? (r.e.lead ? `Rings ${r.e.lead >= 1440 ? '1 day before' : clockOf(r.at)}` : 'Rings at the time') : `Rings ${clockOf(r.at)}${r.e.lead >= 1440 ? ' the day before' : ''}`;
@@ -149,7 +149,7 @@ const sw = (on, label, k, fn) => h('button', { type: 'button', class: 'plx-sw', 
 function drawRings() {
   const { P } = read(0), T = K.times(A.st, P, C), set = (patch) => { put(patch); redraw(); }, root = ui.clear(P1.rings);
   const time = (k, v, label) => h('input', { type: 'time', value: v, 'aria-label': label, 'data-k': 't-' + k, onchange: (e) => { if (C.hmOk(e.target.value)) set({ [k]: e.target.value }); } });
-  const row = (k, name, line, extra) => h('div', { class: 'rm-set' }, h('span', {}, h('b', { text: name }), h('small', { text: line })), P[k] ? extra : null, sw(P[k], name, 's-' + k, (v) => set({ [k]: v })));
+  const row = (k, name, line, extra) => h('div', { class: 'rm-set' }, h('span', {}, h('b', { text: name }), h('small', { text: line }), P[k] ? extra : null), sw(P[k], name, 's-' + k, (v) => set({ [k]: v })));
   root.append(row('events', 'Events', P.events ? 'Unless the event says else' : 'Quiet', ui.select(K.LEADS.filter((x) => x[0] >= 0).map(([v, l]) => [v, l.replace(' hours', ' h').replace('1 hour', '1 h').replace('At the time', 'On time')]), P.lead, (v) => set({ lead: Number(v) }), { 'aria-label': 'Events ring', 'data-k': 'lead' })),
     row('tasks', 'Tasks with a time', 'At their time'), row('due', 'Due days', 'Goal deadlines too', time('dueAt', P.dueAt, 'Due days ring at')), row('blocks', 'Planned blocks', 'When a block starts'),
     row('morning', 'Plan the day', 'Every morning', time('morningAt', T.morning, 'Plan the day at')), row('evening', 'Close the day', 'Every evening', time('eveningAt', T.evening, 'Close the day at')));
@@ -162,11 +162,11 @@ function drawOpen() {
   else if (pm === 'denied') root.append(p(apple() ? 'Notifications are off for Olympus. Turn them on in the iPhone\'s Settings, Notifications, Olympus.' : 'Notifications are blocked for this site. Allow them in the browser\'s site settings.'));
   else if (pm === 'default') root.append(h('div', { class: 'wc-btns' }, ui.wcBtn('Allow notifications', async () => { let r = 'default'; try { r = await Notification.requestPermission(); } catch (e) { /* not here */ } set({ notify: r === 'granted' }); ui.toast(r === 'granted' ? 'On while Olympus is open' : 'Not allowed. Nothing changed.'); }, 'soft', null, { 'data-k': 'allow' })));
   else {
-    root.append(h('div', { class: 'rm-set' }, h('span', {}, h('b', { text: 'Notification at the minute' }), h('small', { text: 'While Olympus is open' })), sw(P.notify, 'Notification at the minute', 'notify', (v) => set({ notify: v }))));
+    root.append(h('div', { class: 'rm-set' }, h('span', {}, h('b', { text: 'Notification at the minute' }), h('small', { text: 'While Olympus is open' })), touch() && A.st.prefs.notify ? h('small', { text: 'On in Settings' }) : sw(P.notify, 'Notification at the minute', 'notify', (v) => set({ notify: v }))));
     if (navigator.setAppBadge) root.append(h('div', { class: 'rm-set' }, h('span', {}, h('b', { text: 'Number on the app icon' }), h('small', { text: 'Tasks left today, as of the last time you looked' })), sw(P.badge, 'Number on the app icon', 'badge', (v) => { set({ badge: v }); shown = ''; if (v) badge(prefs()); else navigator.clearAppBadge().catch(() => {}); })));
     root.append(h('div', { class: 'wc-btns' }, ui.wcBtn('Send a test', async () => { const ok = await notify('Test from your planner', 'This is how a reminder looks.', 'test'); ui.toast(ok ? 'Sent. Nothing there? Focus or silent mode may hide it.' : 'This device did not take it.'); }, 'soft', null, { 'data-k': 'test' })));
   }
-  if (P1.fOpen) P1.fOpen.line.textContent = pm === 'granted' && P.notify ? 'Card on Today and a notification' : 'Card on Today';
+  if (P1.fOpen) P1.fOpen.line.textContent = pm === 'granted' && (P.notify || (touch() && A.st.prefs.notify)) ? 'Card on Today and a notification' : 'Card on Today';
 }
 function lookPart() {
   const p = (b, t) => h('p', { class: 'rm-p' }, b ? h('b', { text: b + ' ' }) : null, t), day = () => { const n = ui.now(); return K.dayCard(A.st, A.tasks, C, n.day, n.min, 8); };
@@ -215,7 +215,7 @@ function ask(x, msg) {
 }
 
 export default {
-  id: 'remind', title: 'Reminders', line: 'Alarms, lock screen, move to the computer', slots: ['today-top'], order: 90, fold: false,
+  id: 'remind', title: 'Reminders', line: 'Alarms, lock screen, move to another device', slots: ['today-top'], order: 90, fold: false,
 
   mount(el, api) { use(api); slots.add(api); api.signal.addEventListener('abort', () => slots.delete(api), { once: true }); watch(api); card(api); badge(prefs()); },
   update(api) { use(api); watch(api); card(api); badge(prefs()); },
@@ -224,8 +224,8 @@ export default {
   page(el, api) {
     use(api); pageApi = api; watch(api); open.clear(); all = false; const want = api.path.split('/')[0]; if (want === 'move') open.add('move'); if (want === 'picture') open.add('look');
     const alarms = h('div'), rings = h('div'), opn = h('div', { class: 'wc-stack' }), form = remindMe(), root = h('div', { class: 'plx-remind' }, alarms, h('div', {}, form)); P1 = { root, alarms, rings, open: opn };
-    P1.fRings = fold('rings', 'sliders', 'What rings', '', rings); P1.fOpen = fold('open', 'phone', 'While Olympus is open', '', opn);
-    root.lastChild.append(P1.fRings, P1.fOpen, fold('look', 'grid', 'On your lock screen', 'Widget, or today as a picture', lookPart()), fold('move', 'laptop', touch() ? 'Move to the computer' : 'Move to the phone', 'One locked file, there and back', movePart()));
+    P1.fRings = fold('rings', 'sliders', 'What rings', '', rings); P1.fOpen = fold('open', 'phone', 'With the app open', '', opn);
+    root.lastChild.append(P1.fRings, P1.fOpen, fold('look', 'grid', 'On your lock screen', 'Widget, or today as a picture', lookPart()), fold('move', 'laptop', touch() ? 'Move to the computer' : 'Move to the phone', 'One locked file, both ways', movePart()));
     el.append(root); redraw(); const mine = P1; api.signal.addEventListener('abort', () => { if (P1 === mine) P1 = null; }, { once: true });
     api.bus.on('minute', () => { form.paint(); if (!document.querySelector('dialog[open]') && !/^(INPUT|SELECT)$/.test((document.activeElement || {}).tagName || '')) redraw(); }); api.bus.on('show', redraw);
     /* the planner's own Undo (its round button, its note) does not call a part's page: look whether the plan was saved since */

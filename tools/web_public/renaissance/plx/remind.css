@@ -3,7 +3,7 @@
 .wc .plx-remind > div { display: grid; gap: var(--wc-gap); align-content: start; min-width: 0; }
 /* a phone: next alarm, Remind me, the week, the folded parts; a wide screen: two columns */
 @media (max-width: 999px) { .wc .plx-remind > div { display: contents; } .wc .plx-remind .rm-first { order: 1; } .wc .plx-remind .rm-ask { order: 2; } .wc .plx-remind .rm-week { order: 3; } .wc .plx-remind .wc-fold { order: 4; } }
-@media (min-width: 1000px) { .wc .plx-remind { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--wc-s4); } }
+@media (min-width: 1000px) { .wc .plx-remind { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wc-s4); } }
 .wc .plx-remind p { margin: 0; }
 .wc .plx-remind .rm-next { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--wc-s4); align-items: center; }
 .wc .plx-remind .rm-clock { font-size: 40px; line-height: 44px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--wc-text); white-space: nowrap; }
@@ -42,7 +42,7 @@
 .wc .plx-remind .rm-set > span { flex: 1; min-width: 0; }
 .wc .plx-remind .rm-set b { display: block; font-size: var(--wc-fs-row); line-height: 22px; font-weight: 500; }
 .wc .plx-remind .rm-set small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); }
-.wc .plx-remind .rm-set input[type="time"], .wc .plx-remind .rm-set select { flex: none; width: auto; max-width: 148px; min-height: 44px; padding: 0 10px; border: 1px solid var(--wc-field); border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: 16px; }
+.wc .plx-remind .rm-set input[type="time"], .wc .plx-remind .rm-set select { display: block; width: auto; max-width: 100%; min-height: 44px; margin: 6px 0; padding: 0 10px; border: 1px solid var(--wc-field); border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: 16px; }
 /* the site's round button floats at the bottom right: the last part stays clear of it */
 .wc .plx-remind { padding-bottom: 72px; }
 .wc .plx-remind .wc-fold-b { padding: 0 var(--wc-pad) var(--wc-pad); }
