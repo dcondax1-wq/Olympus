@@ -88,7 +88,7 @@ def main():
         c["confirmed"] += re.findall(r"\$[\d,.]*\d", r.stdout.split("confirmed): ")[-1])
         r = run(c, t + "/live")
         every = "".join(p.read_text("utf-8") for p in Path(t, "live").glob("*.*") if p.suffix in (".html", ".js"))
-        check("for a client: all settled = live, their name / phone / prices everywhere, nothing of the sample left", "LIVE" in r.stdout and not re.search(r"Harbor Street|010-?0142|noindex|made up|\(sample\)|\$120|, 120\]", every) and "$140" in every and ", 140]" in every, r.stdout + r.stderr + str(re.findall(r".{30}(?:Harbor Street|010-?0142|noindex|made up|\(sample\)|\$120|, 120\]).{20}", every)))
+        check("for a client: all settled = live, their name / phone / prices everywhere, nothing of the sample left", "LIVE" in r.stdout and not re.search(r"Harbor Street|010-?0142|noindex|made up|\(sample\)|\$120|, 120\]", every) and "$140" in every and ", 140]" in every and "maps/search" in every, r.stdout + r.stderr + str(re.findall(r".{30}(?:Harbor Street|010-?0142|noindex|made up|\(sample\)|\$120|, 120\]).{20}", every)))
         check("for a client: refuses to write private details inside this public repo", run(c, str(ROOT / "agency/x_client")).returncode == 2 and not (ROOT / "agency/x_client").exists())
     word = r"testimonial|\blicensed\b|award[- ]winning|\b5[- ]star|\btop[- ]rated|#1 |\bguarantee|happy customers|trading|\bbots?\b|olympus|seamless|elevate|unlock"
     hits = {s: re.findall(word, t, re.I) for s, t in texts.items() if re.search(word, t, re.I)}
