@@ -71,8 +71,32 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-406 entries from docs/TESTED_AND_REJECTED.md, newest first.
+430 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-26 s-truth, is ATLAS's edge real: UNPROVEN** · [[ATLAS]]
+- **2026-12-26 WAVE s-decay pausing ATLAS on an alarm** · [[ATLAS]]
+- **2026-12-26 WAVE 1226 s-exit, ATLAS exits** · [[ATLAS]]
+- **2026-12-26 WAVE26 s-entry ATLAS entries** · [[ATLAS]]
+- **2026-12-26 WAVE 1226 s-days which days ATLAS should sit out, known before ...** · [[ATLAS]] · [[atlas-days-2026-12-26|ATLAS sit-out days]]
+- **2026-12-26 WAVE 26 s-search machine search on NQ 5m ...**
+- **2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on ...** · [[ATLAS]]
+- **2026-12-26 WAVE s-es ATLAS and LIT rules unchanged on ES, again, plus why ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-26 WAVE 12-26 s-lit, ONE pre-known condition for LIT that keeps 80% of ...** · [[Zlarior (LIT)]]
+- **2026-12-26 s-book WALK-FORWARD BOOK of small edges** · [[ATLAS]]
+- **2026-12-26 s-prop**
+- **2026-12-26 red team**
+- **2026-12-26 WAVE26 s-swing holding for days against simply holding, own money ...**
+- **2026-12-26 ATLAS re-learning its settings every quarter** · [[ATLAS]]
+- **2026-12-26 s-rangegate, trade only when 3.20 points of real cost <= 1% of the ...** · [[Zlarior (LIT)]], [[ATLAS]]
+- **2026-12-26 WAVE26 s-allfive five-account splits**
+- **2026-12-26 WAVE26 s-btc bitcoin and ether trend rules against holding, own ...**
+- **2026-12-26 WAVE26 s-fillcost ATLAS fills** · [[ATLAS]]
+- **2026-12-26 WAVE 1226 s-highin, ATLAS exits from the odds that the day's high / ...** · [[ATLAS]]
+- **2026-12-26 s-orbdeep**
+- **2026-12-26 WAVE s-phase candle-start test of ATLAS for 2021-25 ...** · [[ATLAS]]
+- **2026-12-26 WAVE 1226 s-range NQ range forecast as ATLAS's goal, size or stop ...** · [[ATLAS]] · [[range-forecast-2026-12-26|NQ range forecast]]
+- **2026-12-26 WAVE 26 s-search2 machine search over level events with an ES gate ...**
+- **2026-12-26 Fleet brakes in the 20 worst ATLAS weeks ...** · [[ATLAS]]
 - **2026-12-25 FLOW BASE d-close the 15:50 closing imbalance and the last ten ...**
 - **2026-12-25 FLOW BASE d-itch the 15 biggest Nasdaq stocks as a lead for NQ ...**
 - **2026-12-25 ATLAS S/R member without one level + side ...** · [[Zlarior (LIT)]], [[ATLAS]] · [[atlas-levels-2026-12-25|ATLAS levels]]
@@ -482,6 +506,8 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected in the write-ups
 
+- 2026-12-26 [[range-forecast-2026-12-26|NQ range forecast]] ([[Family second|second]])
+- 2026-12-26 [[atlas-days-2026-12-26|ATLAS sit-out days]] ([[Family second|second]])
 - 2026-12-25 [[atlas-levels-2026-12-25|ATLAS levels]] ([[Family second|second]])
 - 2026-12-21 [[foundry-calendar-2026-12-21|Foundry calendar / events / volatility regimes]] ([[Family other|other]])
 - 2026-12-20 [[day-1220-quant-markets|New markets]] ([[Family quant|quant]])
