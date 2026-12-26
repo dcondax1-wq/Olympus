@@ -5,7 +5,8 @@
   python tools/hubs/localmap_lookup.py all            every listing without a website (about 15 minutes); writes the fixture localmap_build.py reads
 
 A match is only counted when the home page shows the SAME phone number as the listing. One home page request per name, generic User-Agent,
-no search engine. Saved: the listing id only (tools/hubs/fixtures/localmap_found.json), so those doors leave the map."""
+no search engine. Saved: the listing id only (tools/hubs/fixtures/localmap_found.json), so those doors leave the map.
+Then run python -m agency.leads_top --second-look and rebuild the call lists, so nobody is called with the wrong first line."""
 from __future__ import annotations
 
 import concurrent.futures as cf

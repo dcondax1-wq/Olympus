@@ -4,7 +4,7 @@
 
 Why a small file: his phone never loads 4 MB to answer "who do I call". Only facts of the town files (agency/leads/towns/*.json,
 OpenStreetMap + Overture); no email, no note, nothing he typed. The points are RULES (POINTS below), an order to call in, never odds of a sale.
-Left out: a working site, no phone, a chain (the same name in 3 or more towns, or a known brand), do-not-contact (agency/suppress.txt),
+Left out: a working site (also one a later check found: agency/leads/checked.json), no phone, a chain (the same name in 3 or more towns, or a known brand), do-not-contact (agency/suppress.txt),
 trades a small website does not fit. Hours, his marks and "do not call" are checked again on the phone at the moment he asks (leads.js).
 """
 import glob
@@ -14,6 +14,7 @@ import re
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'tools', 'web_public', 'agency', 'leads', 'towns')
+CHECKED = os.path.join(ROOT, 'tools', 'web_public', 'agency', 'leads', 'checked.json')
 OUT = os.path.join(ROOT, 'tools', 'web_public', 'jarvis', 'bizpack', 'calllist.json')
 MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
 KEEP, PER_TRADE, PER_TOWN = 120, 14, 30
@@ -94,17 +95,25 @@ def suppressed():
     return {re.sub(r'\D', '', r)[-10:] or r.lower() for r in rows if r}
 
 
+def has_site():
+    """listings a later look found a working site for (python -m agency.leads_top)"""
+    try:
+        return set(json.load(open(CHECKED, encoding='utf-8')).get('sites') or {})
+    except (OSError, ValueError, AttributeError):
+        return set()
+
+
 def build():
     rows, towns = [], {}
     for f in sorted(glob.glob(os.path.join(SRC, '*.json'))):
         for x in json.load(open(f, encoding='utf-8')).get('leads', []):
             rows.append(x)
             towns.setdefault(re.sub(r'\W+', ' ', x['name'].lower()).strip(), set()).add(x.get('town'))
-    no, seen, out = suppressed(), set(), []
+    no, seen, out, online = suppressed(), set(), [], has_site()
     for x in rows:
         phone, web = re.sub(r'\D', '', x.get('phone') or '')[-10:], x.get('web') or {}
         key = re.sub(r'\W+', ' ', x['name'].lower()).strip()
-        if len(phone) != 10 or web.get('verdict') not in ('none', 'site_down') or phone in no or key in no or phone in seen:
+        if x['id'] in online or len(phone) != 10 or web.get('verdict') not in ('none', 'site_down') or phone in no or key in no or phone in seen:
             continue
         if CHAINS.search(x['name']) or re.search(r'suppl(y|ies)|distribut|nutrition', x['name'], re.I) or len(towns[key]) > 2:
             continue

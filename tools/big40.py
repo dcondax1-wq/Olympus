@@ -22,6 +22,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from agency.calls import core as C  # noqa: E402
+from agency.leadsfile import has_site  # noqa: E402
 
 WEB = os.path.join(ROOT, "tools", "web_public", "agency")
 OUT = os.path.join(ROOT, "agency", "calls", "BIG40.csv")
@@ -83,8 +84,9 @@ def build(n=40):
     for f in glob.glob(os.path.join(WEB, "leads", "towns", "*.json")):
         for x in json.load(open(f, encoding="utf-8")).get("leads", []):
             full[x["id"]] = x
+    online = has_site()
     for lid, x in full.items():                       # + the leads whose own domain did not load at the Overture check
-        if lid not in sc and (x.get("web") or {}).get("verdict") == "site_down":
+        if lid not in sc and lid not in online and (x.get("web") or {}).get("verdict") == "site_down":
             sc[lid] = {"score": 0, "why": ["down at the 2026-11-21 check"], "down": True, "checked": (x.get("web") or {}).get("checked")}
             red.setdefault(lid, {**x, "url": (x.get("web") or {}).get("url") or x.get("website")})
     rows, seen = [], set()

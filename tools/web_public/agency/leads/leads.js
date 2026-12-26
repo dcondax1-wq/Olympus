@@ -178,7 +178,7 @@ async function boot() {
   }
   S.j = j; S.leads = j.leads.map(cleanLead).filter(Boolean);
   const chk = await getJSON('./checked.json', 4000), sites = chk && chk.kind === 'leads-checked' && chk.sites ? chk.sites : {};      // listings without a website that have one after all
-  for (const L of S.leads) { const f = sites[L.id]; if (f && /^[a-z0-9.-]+$/.test(f.url || '')) { L.site = f.url; L.siteDay = String(f.d || '').slice(0, 10); } }
+  for (const L of S.leads) { const f = sites[L.id]; if (f && /^[a-z0-9.-]*$/.test(f.url || '')) { L.site = f.url || 'yes'; L.siteDay = String(f.d || '').slice(0, 10); } }
   const had = S.leads.filter((L) => L.site).length; S.leads = S.leads.filter((L) => !L.site || (S.marks[L.id] || {}).s);      // this page is for businesses without one; one he already works stays, corrected
   const towns = [...new Set(S.leads.map((L) => L.town).filter(Boolean))].sort(), niches = {};
   for (const L of S.leads) niches[L.niche] = L.nicheName;
