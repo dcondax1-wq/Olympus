@@ -74,7 +74,9 @@ DEMO_WORDS = {  # the demos that existed before tonight; a new demo folder bring
 }
 
 
-SKIP_DEMOS = {"shed"}                               # its first screen shows an invented star rating: not on our own site
+ONE = {"restaurants and cafes": "restaurant or cafe", "shops": "shop", "contractors": "contractor", "auto shops": "auto shop", "salons and barbers": "salon or barber", "health practices": "health practice",
+       "gyms and studios": "gym or studio", "professional offices": "professional office", "local services": "local service"}   # "1 contractor", never "1 contractors"
+SKIP_DEMOS = set()                                 # a demo named here stays off our own site
 
 
 def esc(s) -> str:
@@ -244,7 +246,7 @@ def page(c: Ctx, path, title, desc, body, towns, extra="", dialog=False):
 {body}
 </main>
 {TRY if dialog else ""}<footer><div class="w"><a class="brand" href="{up}index.html">{MARK}<span data-b="name">{esc(c.name)}</span></a>
-<p>Websites and local marketing for small businesses in Maryland. <span data-b="waiting"{hid(not (c.phone or c.email))}>Phone and email go here before we open.</span></p>
+<p>Websites and local marketing for small businesses in Maryland. <span data-b="waiting"{hid(not (c.phone or c.email))}>We are not open yet. Phone and email come soon.</span></p>
 <nav aria-label="Footer"><a data-b="phone" href="{'tel:' + c.t if c.t else '#'}"{hid(c.phone)}>{esc(c.phone)}</a><a data-b="email" href="{'mailto:' + esc(c.email) if c.email else '#'}"{hid(c.email)}>{esc(c.email)}</a>{"".join(f'<a href="{up}{h}">{esc(t)}</a>' for h, t in NAV)}<a href="{up}areas/index.html">Towns</a><a href="{up}privacy.html">Privacy</a></nav></div></footer>
 <script type="application/json" id="brand">{json.dumps(seed, ensure_ascii=False).replace("</", "<\\/")}</script>
 <script src="{up}{c.u('site.js')}" defer></script>
@@ -435,10 +437,10 @@ def build_files(cfg=None, prefix="../", base=""):
                              extra=ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": a, "acceptedAnswer": {"@type": "Answer", "text": b}} for a, b in fq]}) + "\n")
     # ---- contact: the visitor's own mail / text app sends it
     kinds = ["Restaurant or cafe", "Bakery", "Salon or barber", "Med spa", "Dentist or clinic", "Gym or studio", "Plumber", "Heating and air", "Roofer", "Contractor", "Landscaper", "Auto repair", "Car detailer", "Pet groomer", "Law office", "Real estate", "Shop", "Something else"]
-    body = f"""<div class="pagehead"><div class="w"><div class="head"><h1>Whose sign are we lighting?</h1><p class="lede">Two fields are enough. The button opens your own mail app with the message written; you press send.</p></div></div></div>
+    body = f"""<div class="pagehead"><div class="w"><div class="head"><h1>Whose sign are we lighting?</h1><p class="lede">Two fields are enough. {'The button opens your own mail or text app with the message written; you press send.' if (c.phone or c.email) else 'We write the message for you; you send it.'}</p></div></div></div>
 <section><div class="w two formfirst"><div class="head"><h2 style="font-size:1.75rem">What happens next</h2><ol class="week" style="display:block">{"".join(f'<li style="display:block;border-top:1px solid var(--ag-line);padding:16px 0"><b style="display:block;margin:0 0 4px">{a}</b><span class="soft">{b}</span></li>' for a, b in [("A person answers", "With a question or two, or a time to talk for 15 minutes."), ("We make your sample", "Your name, your services, your town."), ("You look at it on your phone", "Like it: pick a plan. Don't: tell us, and it's gone.")])}</ol>
 <p class="row"><a class="ag-btn quiet" data-b="phone" data-pre="Call " href="{'tel:' + c.t if c.t else '#'}"{'' if c.phone else ' hidden'}>Call {esc(c.phone)}</a><a data-b="email" href="{'mailto:' + esc(c.email) if c.email else '#'}"{'' if c.email else ' hidden'}>{esc(c.email)}</a></p>
-<p class="quietnote" data-b="waiting"{' hidden' if (c.phone or c.email) else ''}>We are not open yet. Phone and email go here first; until then you can write the message and copy it.</p></div>
+<p class="quietnote" data-b="waiting"{' hidden' if (c.phone or c.email) else ''}>We are not open yet. Phone and email come soon; until then you can write the message and copy it.</p></div>
 <form class="ask" novalidate><div class="pair"><label>Business name<input class="ag-field" name="name" maxlength="80" autocomplete="organization" required></label><label>Your name<input class="ag-field" name="contact" maxlength="80" autocomplete="name" required></label></div>
 <div class="pair"><label>Kind of business<input class="ag-field" name="trade" list="kinds" maxlength="60" placeholder="Plumber, bakery, gym"><datalist id="kinds">{"".join(f'<option value="{esc(k)}">' for k in kinds)}</datalist></label><label>Town<input class="ag-field" name="town" maxlength="60" autocomplete="address-level2"></label></div>
 <fieldset><legend>What would help most?</legend><div class="chips">{"".join(f'<label><input type="checkbox" name="goals" value="{g}"><span>{g}</span></label>' for g in ["More calls", "More bookings", "Being found on Google", "More reviews", "A better looking site"])}</div></fieldset>
@@ -449,7 +451,7 @@ def build_files(cfg=None, prefix="../", base=""):
 <p class="err" role="alert"></p><div class="row"><button class="ag-btn" type="submit" data-via="email"{'' if c.email else ' hidden'}>Open in my mail app</button><button class="ag-btn quiet" type="submit" data-via="sms"{'' if c.sms else ' hidden'}>Text it instead</button><button class="ag-btn{' quiet' if c.email else ''}" type="submit" data-via="copy">Copy the message</button></div>
 <p class="fine" id="sent" role="status">This site stores nothing you type.</p></form></div></section>
 <section style="padding-top:0"><div class="w two"><div class="head"><h2 style="font-size:1.75rem">Not interested?</h2></div><p class="lede">Write "remove" with your business name. We take your sample down and never contact you again.</p></div></section>"""
-    files["contact.html"] = page(c, "contact.html", f"Contact | {c.name}", "Ask for a free sample of your website. Opens your own mail app; nothing is stored.", body, towns)
+    files["contact.html"] = page(c, "contact.html", f"Contact | {c.name}", "Ask for a free sample of your website. You send the message yourself; nothing is stored.", body, towns)
     # ---- privacy
     body = head("Privacy, in one minute.", "There is not much to say, because we collect very little.") + """<section><div class="w prose"><h2>This website</h2><p>No cookies, no trackers, no analytics, no ads. The contact form does not send anything to us: it writes a message and your own mail or text app sends it. What you type stays on your screen until then.</p>
 <p>Two small things are kept on your device: whether you prefer light or dark, and, until you close the tab, that the opening has already played.</p><h2>If you write to us</h2><p>We keep your message and your business details to answer you and to do the work. We don't sell or share them. Ask, and we delete them.</p>
@@ -463,7 +465,7 @@ def build_files(cfg=None, prefix="../", base=""):
         i = list(towns).index(t)
         near = (near[i:] + near[:i])[:4]
         dd = next((ids[x] for x in TRADE_DEMO[n] if x in ids), dm[0] if dm else None)
-        others = ", ".join(f"{v} {TRADE[x][0]}" for x, v in cnt.most_common(4) if x != n and v)
+        others = ", ".join(f"{v} {TRADE[x][0] if v > 1 else ONE.get(TRADE[x][0], TRADE[x][0])}" for x, v in cnt.most_common(4) if x != n and v)
         body = f"""<div class="pagehead"><div class="w"><div class="head"><h1>Website design for {esc(plural)} in {esc(t)}, MD</h1><p class="lede">{esc(WHY[n])}</p><p class="row"><a class="ag-btn" href="../contact.html#town={esc(t.replace(' ', '%20'))}">Ask for your free sample</a><a class="ag-btn quiet" href="../pricing.html">See the prices</a></p></div></div></div>
 <section><div class="w"><div class="head"><h2>The local picture</h2></div><div class="stats"><div><div class="stat">{k}</div><p class="soft">{esc(plural)} in and around {esc(t)} list no website on OpenStreetMap, by our own count.</p></div><div><div class="stat">{alln}</div><p class="soft">local businesses there in total with no website listed{esc(f", among them {others}") if others else ""}.</p></div></div>
 <p class="fine" style="margin-top:24px">Map listings run behind, so some of these may have a site the map doesn't know about.</p></div></section>

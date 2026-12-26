@@ -22,7 +22,7 @@
       each('[data-biz]', function (e) { e.textContent = biz; });
       each('[data-fict]', function (e) { e.textContent = '(sample site)'; });
       each('[data-strip]', function (e) { e.textContent = 'Sample site for ' + biz; });
-      each('[data-reviews]', function (e) { e.textContent = 'Reviews (samples: yours go here)'; });
+      each('[data-reviews]', function (e) { e.textContent = 'Your real reviews go here'; });
       // made-up numbers and claims never sit next to a real business's name: placeholders instead, the trust strip hidden
       each('[data-sample]', function (e) { e.textContent = e.getAttribute('data-sample'); });
       each('[data-hide-personal]', function (e) { e.hidden = true; });

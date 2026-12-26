@@ -79,7 +79,7 @@ ENGAGE = [
 
 # holiday words for every trade (a trade's own `holiday` entry wins). Respect days never sell.
 HOLIDAY = {
-    "new_year": [("Happy New *Year*", "Thank you for an amazing {last_year}, {city}. Here is to a healthy, happy year ahead. We cannot wait "
+    "new_year": [("Happy New *Year*", "Thank you for {last_year}, {city}. Here is to a healthy, happy year ahead. We cannot wait "
                   "to see you soon.")],
     "mlk": [("Honoring *Dr. King*", "Today we honor the life and legacy of Dr. Martin Luther King Jr. and the work of building a fairer "
              "community for all of us.")],

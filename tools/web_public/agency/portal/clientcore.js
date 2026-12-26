@@ -78,7 +78,7 @@ function startFiles(it, pkg) {
     { id: 'logo', name: it.logo_file || 'Logo', kind: 'logo', from: 'you', state: it.logo ? 'in' : 'need' },
     { id: 'photos', name: it.photo_files && it.photo_files.length ? `${it.photo_files.length} photos` : 'Photos of your work, team or shop', kind: 'photo', from: 'you', state: it.photos.length ? 'in' : 'need' },
   ];
-  if (it.proof) f.push({ id: 'proof', name: 'Copy of licence or award', kind: 'doc', from: 'you', state: 'need' });
+  if (it.proof) f.push({ id: 'proof', name: 'Copy of license or award', kind: 'doc', from: 'you', state: 'need' });
   if (pkg === 'callengine') f.push({ id: 'price', name: 'Your price list, if you have one', kind: 'doc', from: 'you', state: 'need' });
   f.push({ id: 'agreement', name: 'Agreement', kind: 'doc', from: 'us', state: 'soon' });
   return f.map((x) => ({ url: '', d: '', ...x }));
