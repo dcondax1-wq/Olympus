@@ -1,5 +1,7 @@
 # Zlarior + ATLAS on the eval tonight (owner 2026-11-12)
 
+> **OLD: a plan for Nov 12. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Owner: "I need ATLAS / Zlarior and BLITZ ready tonight, BLITZ not so much, but Zlarior and ATLAS trading on my eval."
 Claude got everything ready. **You arm the eval yourself** (MFFU requires you to be there; Claude never types the live phrase).
 

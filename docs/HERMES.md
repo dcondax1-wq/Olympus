@@ -9,7 +9,7 @@ is "OLYMPUS Wrapped" (a recap page), not this.
 | Fact | Source |
 |---|---|
 | Feed gaps cost about **$1,704 a month** (range $1,129-$4,583), measured over 38 sessions Oct 19-Dec 9; **~95%** of it is outages (bot off, or NinjaTrader frozen), not single missing bars | night-aegis-litbase `e2ac20aa6` |
-| Dec 9 20:43-22:35 ET: the price stood at 26796.5 after NinjaTrader reconnected; only a restart fixed it (112 min) | night-argus `engine/argus.py` |
+| Dec 9 20:43-22:35 ET: the price stood at 26796.5 after NinjaTrader reconnected; only a restart fixed it (112 min) | night-argus `engine/argus/` |
 | FEED STALE right after the 18:00 ET reopen (Dec 8 18:30, also 05:15 / 07:15); blips Dec 9 03:21, 04:31, 08:33, 11:37 ET, each gone within 15 min; 08:30-08:45 ET flapping (backlog ASC-100) | `research/findings/LEDGER.md` |
 
 ## Today (audit)

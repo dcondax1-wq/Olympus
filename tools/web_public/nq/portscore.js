@@ -12,9 +12,10 @@ export const pts = (v) => (num(v) === null ? '-' : Math.round(Math.abs(v)).toLoc
 const n0 = (v) => (num(v) === null ? '-' : Math.round(v).toLocaleString('en-US'));
 const px = (v) => (num(v) === null ? '-' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export function dayName(iso) { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(iso || '')); if (!m) return ''; const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return `${WDN[d.getUTCDay()]} ${MON[+m[2] - 1]} ${+m[3]}`; }
+let ET_FMT = null;   // one formatter for the page: building it is the slow part
 function et(tS) {
   try {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(tS * 1000)).map((x) => [x.type, x.value]));
+    const p = Object.fromEntries((ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })).formatToParts(new Date(tS * 1000)).map((x) => [x.type, x.value]));
     return { day: `${p.year}-${p.month}-${p.day}`, m: +p.hour * 60 + +p.minute, hm: `${p.hour}:${p.minute}` };
   } catch (_) { const d = new Date(tS * 1000); return { day: d.toISOString().slice(0, 10), m: d.getUTCHours() * 60 + d.getUTCMinutes(), hm: d.toISOString().slice(11, 16) }; }
 }

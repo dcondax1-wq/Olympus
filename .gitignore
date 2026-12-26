@@ -526,3 +526,6 @@ memelab/.cache/
 # memelab: price bars are made again by python -m memelab.data, never published
 memelab/store/listed/*.csv
 memelab/store/pool_bars*
+# real fills (exact entries, exits, $): made again by research/discretion/d-review/review.py, never in the public repo
+research/discretion/d-review/trades_labeled.csv
+research/discretion/d-review/review.json

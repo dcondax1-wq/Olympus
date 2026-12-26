@@ -231,7 +231,7 @@ const base = process.argv[2], out = {};
   out.ph.tabs = {};
   for (const t of ['tape', 'fp', 'flow', 'quant', 'dom']) {
     await p.click(`.tq-tabs button[data-p="${t}"]`); await p.waitForTimeout(700);
-    out.ph.tabs[t] = await p.evaluate((t) => { const pn = document.getElementById('p-' + t), r = pn.getBoundingClientRect(); return { sel: document.querySelector(`.tq-tabs button[data-p="${t}"]`).getAttribute('aria-selected'), x: Math.round(r.left), w: Math.round(r.width) }; }, t);
+    out.ph.tabs[t] = await p.evaluate((t) => { const pn = document.getElementById('p-' + t), r = pn.getBoundingClientRect(); return { sel: document.querySelector(`.tq-tabs button[data-p="${t}"]`).getAttribute('aria-pressed'), x: Math.round(r.left), w: Math.round(r.width) }; }, t);
   }
   await p.click('.tq-tabs button[data-p="fp"]'); await p.waitForTimeout(700); out.ph.fpInk = await ink(p, 'cFp');
   out.ph.sideways = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);

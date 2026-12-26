@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <script src="../olympus/themes.js?v=o14"></script>
 <script src="../olympus/a11y.js" defer></script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <style>
   .tx h2 { margin: 0; }
   .tx p, .tx li { font-size: .95rem; }
@@ -26,12 +26,13 @@
   .tx .big { margin: 0; }
   dl.rules { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: .9rem; } dl.rules dt { opacity: .75; } dl.rules dd { margin: 0; overflow-wrap: anywhere; }
   .calc { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .calc :is(input:not([type=checkbox]), select) { font-size: 16px !important; }
   .calc label { display: grid; gap: 4px; font-size: .85rem; color: var(--ag-soft); }
   .calc input { min-height: 44px; width: 100%; padding: 0 12px; border-radius: 12px; border: 1px solid var(--ag-line); background: var(--ag-raise); font-variant-numeric: tabular-nums; }
   .out { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
   .out div { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ag-line); min-width: 0; }
   .out b { display: block; font: 700 1.5rem/1.1 var(--ag-num); font-variant-numeric: tabular-nums; color: var(--ag-gold); overflow-wrap: anywhere; }
-  .out span { font-size: .8rem; color: var(--ag-soft); }
+  .out span { font-size: 0.8125rem; color: var(--ag-soft); }
   ol.dates { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
   ol.dates li { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--ag-line); }
   ol.dates b { font-family: var(--ag-num); white-space: nowrap; }
@@ -42,7 +43,7 @@
   ol.wf, ol.ladder { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
   ol.wf li { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--ag-line); }
   ol.wf b { font-family: var(--ag-num); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  ol.wf li.you b { color: var(--ag-gold); font-size: 1.15rem; }
+  ol.wf li.you b { color: var(--acc-ink, var(--ag-gold)); font-size: 1.15rem; }
   ol.ladder li { display: grid; gap: 3px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--ag-line); } ol.ladder span { font-size: .9rem; }
   .tbl { overflow-x: auto; } .tbl table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
   .tbl th, .tbl td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--ag-line); vertical-align: top; } .tbl th { font-weight: 600; color: var(--ag-soft); } .tbl small { color: var(--ag-soft); }
@@ -51,7 +52,7 @@
   #app #job::before { content: ""; box-sizing: border-box; width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--ag-soft, #a8bdcb); }
   #app #job:checked::before { border: 7px solid var(--oly-accent, #4baff1); }
 </style>
-<link rel="stylesheet" href="../renaissance/chrome.css?v=4"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=5"><!-- the new chrome (day-1218-oldlook): top row, tab bar, light mode; the area skin stays last -->
 <link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 </head>
@@ -88,7 +89,7 @@
   <details class="ag-card card mfold" id="s-ded" aria-labelledby="dedH">
     <summary><h2 id="dedH">What you can deduct</h2></summary>
     <ul>
-      <li><b>Eval fees, resets, activation fees</b> (Builder 50K $91.80, 25K $63 / $43). Keep each receipt email.</li>
+      <li><b>Eval fees, resets, activation fees</b> (Builder 50K $91.80, 25K $63 / $43, Rapid EOD 25K $97.20). Keep each receipt email.</li>
       <li><b>Market data, NinjaTrader, VPS</b> and other trading tools.</li>
       <li><b>The PC</b>: the business share. Up to $2,500 an item can usually be written off at once.</li>
       <li><b>Internet and phone</b>: the business share only (say 40%). Write down how you picked it.</li>
@@ -266,7 +267,7 @@
       <li><a href="https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/worksheets/2026-pv-worksheet.pdf" rel="noopener" target="_blank">Maryland: 2026 estimated tax worksheet (rates, deduction, dates)</a></li>
       <li><a href="https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf" rel="noopener" target="_blank">Maryland: 2026 county rates</a></li>
       <li><a href="https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/technical-bulletins/tb-58.pdf" rel="noopener" target="_blank">Maryland: TB-58 (capital gains, 2% surcharge)</a></li>
-      <li><a href="https://dat.maryland.gov/businesses/Documents/FEES.pdf" rel="noopener" target="_blank">Maryland SDAT: LLC fees</a></li>
+      <li><a href="https://dat.maryland.gov/business-services/business-filings-charter" rel="noopener" target="_blank">Maryland SDAT: business filings and the fee list</a></li>
       <li><a href="https://help.myfundedfutures.com/en/articles/13337287-your-1099-tax-documents" rel="noopener" target="_blank">MFFU: Your 1099 tax documents</a></li>
       <li><a href="https://help.kalshi.com/en/articles/13823849-what-tax-documentation-does-kalshi-provide" rel="noopener" target="_blank">Kalshi: Tax documentation</a></li>
     </ul></details>

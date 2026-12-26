@@ -30,6 +30,30 @@ export function collect(lite) {
   }
   return out;
 }
+/** the published history (../trading/trades.json, rows src "live" = real MFFU fills) in collect()'s shape, laid under the PC post's own
+ *  rows: a PC that is off sends none, and the calendar then said "no closed real trades" with 36 on file. A day the post has wins. */
+const HIST = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25f: 'atlas', rapid25: 'rapid', rapid2: 'rapid2' };
+export function withHistory(accts, file) {
+  const out = accts.map((a) => ({ ...a, days: new Map(a.days) })), had = new Map(accts.map((a) => [a.id, new Set(a.days.keys())]));
+  for (const r of isObj(file) && Array.isArray(file.trades) ? file.trades : []) {
+    if (!isObj(r) || r.src !== 'live' || !HIST[r.ak] || !okN(r.t) || !okN(r.xt) || !okN(r.usd) || PAPER.test(String(r.bot))) continue;
+    const id = HIST[r.ak], d = cmeDay(r.xt); if (had.has(id) && had.get(id).has(d)) continue;
+    let a = out.find((x) => x.id === id); if (!a) { a = { id, name: String(r.an || id).slice(0, 28), days: new Map() }; out.push(a); }
+    const row = a.days.get(d) || { usd: 0, n: 0, ka: 0, trades: [] };
+    row.usd = Math.round((row.usd + r.usd) * 100) / 100; row.n++;
+    row.trades.push({ t0: r.t, t1: r.xt, dir: r.side === 'SHORT' ? 'SHORT' : 'LONG', qty: r.q, entry: r.e, exit: r.k || '', usd: r.usd, r: okN(r.r) ? r.r : null, ka: false });
+    a.days.set(d, row);
+  }
+  return out;
+}
+/** the file's own caveat (money.by_account.unlisted): some fills never reached it, and the balance is the truth. '' = nothing missing */
+export function fileGap(file) {
+  const B = file && file.money && file.money.by_account, d = (v) => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const L = Object.values(B || {}).filter((m) => m && typeof m.unlisted === 'number' && Math.abs(m.unlisted) >= 50 && typeof m.pc_usd === 'number' && m.pc_t);
+  if (!L.length) return '';
+  const day = new Date(Math.max(...L.map((m) => m.pc_t)) * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  return `Some fills never reached this list, so its totals can be off; the balances are the truth. By balance on ${day}: ${L.map((m) => `${m.name} ${d(m.pc_usd)} (this list ${d(m.usd)})`).join(', ')}.`;
+}
 export function allDays(accts) {
   const days = new Map();
   for (const a of accts) for (const [d, v] of a.days) {
@@ -69,12 +93,12 @@ const hhmm = (t) => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 
 
 // ------------------------------------------------------------------ DOM
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
-const S = { sel: 'all', ym: null, day: null, accts: [] };
+const S = { sel: 'all', ym: null, day: null, accts: [], file: null };
 
 function render(root) {
   root.textContent = '';
   const accts = S.accts;
-  if (!accts.length) { root.append(el('h2', 'pc-h', 'P&L calendar'), el('p', 'pc-empty', 'No closed real trades in the PC post yet. Days fill in after the first one.')); return; }
+  if (!accts.length) { root.append(el('h2', 'pc-h', 'P&L calendar'), el('p', 'pc-empty', S.file === null ? 'Reading the trades on file…' : 'No closed real trade on file yet. Days fill in after the first one.')); return; }
   const picks = [{ id: 'all', name: 'All accounts' }].concat(accts.map((a) => ({ id: a.id, name: a.name })));
   if (!picks.some((p) => p.id === S.sel)) S.sel = 'all';
   const days = S.sel === 'all' ? allDays(accts) : accts.find((a) => a.id === S.sel).days;
@@ -106,7 +130,7 @@ function render(root) {
     const v = c.v, real = v && !(v.ka === v.n && v.usd === 0);
     const b = el('button', 'pc-day' + (c.inMonth ? '' : ' out') + (v ? (v.usd > 0 ? ' up' : v.usd < 0 ? ' dn' : ' flat') : '') + (c.day === S.day ? ' sel' : ''));
     b.type = 'button'; b.disabled = !v; b.append(el('i', null, c.dom));
-    if (v) { b.append(el('b', null, real ? usd(v.usd) : 'KA')); b.setAttribute('aria-label', `${c.day}: ${usd(v.usd)}, ${v.n} trade${v.n === 1 ? '' : 's'}${v.ka ? ', keep-alive' : ''}`); b.onclick = () => { S.day = S.day === c.day ? null : c.day; render(root); }; }
+    if (v) { b.append(el('b', real && Math.abs(v.usd) >= 1000 ? 'long' : null, real ? usd(v.usd) : 'KA')); b.setAttribute('aria-label', `${c.day}: ${usd(v.usd)}, ${v.n} trade${v.n === 1 ? '' : 's'}${v.ka ? ', keep-alive' : ''}`); b.onclick = () => { S.day = S.day === c.day ? null : c.day; render(root); }; }
     grid.append(b);
   }
   root.append(grid);
@@ -121,12 +145,13 @@ function render(root) {
     }
     root.append(box2);
   }
-  root.append(el('p', 'pc-note', 'Real fills from the PC only (its newest trades per account), by session day. Backtests are never mixed in.'));
+  root.append(el('p', 'pc-note', 'Real MFFU fills, by session day: the trades on file, plus the PC\'s newest. The 1-micro keep-alive trades are not on file. Backtests are never mixed in.'));
+  const gap = fileGap(S.file); if (gap) root.append(el('p', 'pc-note', gap));
 }
 
 export function mount(root) {
-  const pull = () => { try { const lite = (window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.S && window.NQ_ACCOUNTS.S.lite) || (window.NQ_FEED && window.NQ_FEED.cached && window.NQ_FEED.cached()); const a = collect(lite); const key = JSON.stringify(a.map((x) => [x.id, [...x.days]])); if (key !== S.key) { S.key = key; S.accts = a; render(root); } } catch (_) { /* keeps the last screen */ } };
-  pull(); render(root); setInterval(pull, 15000);
+  const pull = () => { try { const A = window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.S, was = S.file; if (A && A.trades !== undefined) S.file = A.trades || false; const lite = (window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.S && window.NQ_ACCOUNTS.S.lite) || (window.NQ_FEED && window.NQ_FEED.cached && window.NQ_FEED.cached()); const a = withHistory(collect(lite), S.file); const key = JSON.stringify(a.map((x) => [x.id, [...x.days]])); if (key !== S.key || was !== S.file) { S.key = key; S.accts = a; render(root); } } catch (_) { /* keeps the last screen */ } };
+  pull(); render(root); addEventListener('nq-trades', pull); setInterval(pull, 15000);
   try { if (window.NQ_FEED && window.NQ_FEED.on) window.NQ_FEED.on(pull); } catch (_) { /* polling covers it */ }
 }
 if (typeof document !== 'undefined') { const r = document.getElementById('pnlcal'); if (r) mount(r); }

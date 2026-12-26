@@ -39,7 +39,7 @@ export const PAGES = {
 };
 /* 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): every page above is a CURRENT page (the new Olympus or a page
    its Home lists); the old JARVIS screen, the old trades page and the cities are retired. A search hit opens only such a page (hitLink). */
-const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc)$/;   // oracle/ retired 12-18 (Archived)
+const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc|research|deepfield|kalshilab)$/;   // oracle/ retired 12-18 (Archived)
 const link = (id) => (PAGES[id] ? { href: ROOT + PAGES[id][0], label: PAGES[id][1], id } : null);
 
 /* MFFU rules (docs/ACCOUNT_RULES.md, checked 2026-11-20; the owner's real prices; source of truth research/lit/mffu_rules.json) */
@@ -94,7 +94,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d18').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d19').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -355,7 +355,7 @@ A.rules = async (q) => {
   if (has(n, '\\bbuffer\\b')) return done(`The buffer on a ${size} funded account is ${usd(r.buffer)}: it must stay in the account. ${b50 ? '' : 'ATLAS: the first payout needs $1,350 profit ($250 above it).'}`, L);
   if (has(n, '\\bconsistency\\b')) return done('Consistency on funded payouts: your best day must be at most 50% of the cycle\'s profit (not a breach: trade more days). No consistency rule in the Builder eval.', L);
   if (has(n, '\\b(contracts?|minis?|micros?|size)\\b')) return done(`The ${size} allows at most ${r.minis} minis / ${r.micros} micros.`, L);
-  if (has(n, '\\bnews\\b')) return done('Yes: news trading is allowed on the Builder plans (Zlarior, ATLAS). The bots trade through big releases with their normal stop.', L);
+  if (has(n, '\\bnews\\b')) return done('Yes: news trading is allowed on the Builder plans (Zlarior, ATLAS). When they are on, the bots trade through big releases with their normal stop.', L);
   if (has(n, '\\b(flat|close|closed)\\b')) return done(`Everything is auto-closed at ${RULES.flatBy}.`, L);
   if (has(n, '\\bhedg\\w*\\b')) return done('No: hedging is banned. Never long and short the same market (NQ and MNQ count as one) at once, across all your accounts.', L);
   if (has(n, '\\bcopy trad\\w*\\b')) return done('Copy trading is allowed, between your own accounts only.', L);
@@ -563,7 +563,7 @@ A.nq = async (q) => {
   const fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const news = arr(obj(W && W.raw && W.raw.news).events).filter((e) => isObj(e) && e.date), today = etDay(Date.now());
   if (has(n, '\\b(news|high impact|fed|release)\\b')) {
-    if (has(n, '\\btoday\\b')) { const ev = news.filter((e) => e.date === today); return done(ev.length ? `News today: ${ev.map((e) => `${txt(e.title, 60)} at ${hm12(e.time)} ET`).join('; ')}. The bots trade through it with their normal stop.` : 'No high-impact news today.', link('planner')); }
+    if (has(n, '\\btoday\\b')) { const ev = news.filter((e) => e.date === today); return done(ev.length ? `News today: ${ev.map((e) => `${txt(e.title, 60)} at ${hm12(e.time)} ET`).join('; ')}. When the bots are on, they trade through it with their normal stop.` : 'No high-impact news today.', link('planner')); }
     const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' }).format(new Date());
     const nx = news.filter((e) => e.date > today || (e.date === today && String(e.time) >= nowHm)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
     return done(nx ? `Next high-impact news: ${txt(nx.title, 60)}, ${md(nx.date)} at ${hm12(nx.time)} ET.` : 'No high-impact news on the calendar.', link('planner'));

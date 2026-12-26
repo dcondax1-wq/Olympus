@@ -36,7 +36,7 @@
       '<div class="k">What we tested</div><p>' + esc(n.t) + (n.x ? ' (a follow-up inside the same study)' : '') + '</p>' +
       '<div class="k">The $ result</div><p class="money">' + esc(n.r) + '</p>' +
       '<div class="k">Verdict</div><p>' + esc(n.v) + '</p>' +
-      (n.w ? '<a class="go" href="../writeups/' + encodeURIComponent(n.w) + '.md" target="_blank" rel="noopener">Read the write-up</a>' : '') +
+      (n.w ? '<a class="go" href="../renaissance/hubs/brain.html?note=' + encodeURIComponent(n.w) + '">Read the write-up</a>' : '') +
       (rel ? '<div class="k">Linked findings</div><div class="rel">' + rel + '</div>' : '');
     var c = $('card'); c.classList.add('open'); c.setAttribute('aria-hidden', 'false'); c.scrollTop = 0;
     $('cx').onclick = closeCard;

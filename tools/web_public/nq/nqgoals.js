@@ -222,13 +222,15 @@ const sv = (tag, at) => { const e = document.createElementNS(NS, tag); for (cons
 const clear = (el) => { while (el.firstChild) el.removeChild(el.firstChild); };
 const reduced = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
 
+/* a rolling number writes into its one text node: a new node per frame made the phone restyle the whole page (the theme's :has() rules) */
+const put = (el, s) => { const c = el.firstChild; if (c && c.nodeType === 3 && !c.nextSibling) c.data = s; else el.textContent = s; };
 /** a number that rolls up to its value (once per element and value; reduced motion: at once) */
 export function roll(el, to, fmt, ms) {
   const n = num(to); if (n === null) { el.textContent = fmt(to); return; }
   const from = num(el.dataset.v) ?? 0; el.dataset.v = String(n);
   if (reduced() || from === n || typeof requestAnimationFrame !== 'function') { el.textContent = fmt(n); return; }
   const t0 = performance.now(), d = ms || 900;
-  const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); el.textContent = fmt(from + (n - from) * e); if (k < 1) requestAnimationFrame(step); };
+  const step = (t) => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); put(el, fmt(from + (n - from) * e)); if (k < 1) requestAnimationFrame(step); };
   requestAnimationFrame(step);
 }
 
@@ -314,7 +316,7 @@ export function drawNumbers(box, N, CL, VX, OP) {
     box.appendChild(h('p', 'nm-h', `The last ${N.last.length} real trades (newest first)`));
     box.appendChild(bars);
   }
-  box.appendChild(h('p', 'note', N.n ? `Real fills only (no paper, no backtest), since ${N.from}. Win rate and PF need many more trades to mean much.` : 'No real fills yet.'));
+  box.appendChild(h('p', 'note', N.n ? `Real fills only (no paper, no backtest), since ${new Date(N.from + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}. Win rate and PF need many more trades to mean much.` : 'No real fills yet.'));
   // the session clock
   const ck = h('div', 'nm-clock');
   const dial = h('div', 'nm-dial'); dial.style.setProperty('--p', `${Math.round(CL.dayFrac * 1000) / 10}%`); dial.appendChild(h('b', 'ag-num', CL.now)); ck.appendChild(dial);
@@ -322,7 +324,7 @@ export function drawNumbers(box, N, CL, VX, OP) {
   const ws = h('p', 'nm-ws'); for (const w of CL.windows) ws.appendChild(h('span', 'nm-w' + (w.on ? ' on' : ''), w.text)); ct.appendChild(ws);
   ct.appendChild(h('p', 'nm-next' + (CL.next.open ? ' on' : ''), CL.next.text));
   ck.appendChild(ct); box.appendChild(ck);
-  if (VX) { const v = h('p', 'nm-vix'); v.appendChild(h('b', 'nm-band ' + VX.band, VX.text)); if (VX.target) v.appendChild(h('span', '', ' ' + VX.target)); v.appendChild(h('small', '', ` (VIX of ${VX.date})`)); box.appendChild(v); }
+  if (VX) { const v = h('p', 'nm-vix'); v.appendChild(h('b', 'nm-band ' + VX.band, VX.text)); if (VX.target) v.appendChild(h('span', '', ' ' + VX.target)); v.appendChild(h('small', '', ` (VIX of ${new Date(VX.date + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })})`)); box.appendChild(v); }
 }
 
 /** a one-shot burst of cyan / violet sparks (green on a win) from an element (a goal reached, a winning trade). Canvas over the page, removed at the end. */

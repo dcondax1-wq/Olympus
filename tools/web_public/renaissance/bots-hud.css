@@ -167,3 +167,4 @@
 .bh .bh-why[data-wait] #whyPath::after { content: ""; display: block; height: 224px; background: repeating-linear-gradient(to bottom, var(--hud-line) 0 1px, transparent 1px 56px); }
 @media (min-width: 700px) { .bh .bh-why[data-wait] { min-height: 697px; } .bh .bh-why[data-wait] #whyPath:not(.dp)::before { height: 300px; } }
 .bh #whyPath { font-family: Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+.bh .bh-panel[hidden] { display: none !important; }

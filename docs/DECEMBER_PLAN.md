@@ -1,5 +1,7 @@
 # December 2026 money plan
 
+> **OLD: a money plan made Nov 27. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Built 2026-11-27 05:38 UTC by `python -X utf8 tools/december_plan.py` (dashboard: tools/web_public/nq/december.json). A plan to read: nothing here changes a bot, a size or an account.
 
 ## The month in one look

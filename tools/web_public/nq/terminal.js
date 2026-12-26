@@ -61,8 +61,8 @@
       var f = (x - at[j]) / (at[j + 1] - at[j]), a = stops[j], b = stops[j + 1];
       HEAT.push('rgb(' + Math.round(a[0] + (b[0] - a[0]) * f) + ',' + Math.round(a[1] + (b[1] - a[1]) * f) + ',' + Math.round(a[2] + (b[2] - a[2]) * f) + ')');
     }
-    P.ph = phone(); P.tagH = P.ph ? 21 : 17;
-    P.font = function (px, w) { return (w || 500) + ' ' + (P.ph ? Math.max(13, px) : px) + 'px ' + (P.ph ? P.sans : P.mono || 'monospace'); };   // a phone never gets text under 13 px
+    P.ph = phone(); P.tagH = P.ph ? 21 : 20;
+    P.font = function (px, w) { return (w || 500) + ' ' + Math.max(13, px) + 'px ' + P.sans; };   // no text under 13 px, phone or desktop
   }
 
   // ------------------------------------------------------------------ a crisp canvas
@@ -104,7 +104,8 @@
     var pw = s.w - aw, ph = s.h - th, vh = o.vol ? Math.round(ph * (s.h < 420 ? 0.16 : 0.14)) : 0;
     var pad = o.pad == null ? 3 : o.pad; if (o.prof && S.tog.prof) pad = Math.max(pad, Math.ceil(this.profW(pw) / this.sp) + 1.5);
     if (this.pinned()) pad += S.full.V.length - S.V.length;      // the whole session keeps its place on the time axis while it plays
-    this.L = { aw: aw, pw: pw, ph: ph, th: th, top: 4, mh: ph - vh - (vh ? 6 : 0) - 4, vt: ph - vh, vh: vh, pad: pad };
+    var top = o.legend && !P.ph ? 32 : 4;      // desktop: the readout has its own line above the candles
+    this.L = { aw: aw, pw: pw, ph: ph, th: th, top: top, mh: ph - vh - (vh ? 6 : 0) - top, vt: ph - vh, vh: vh, pad: pad };
     return this.L;
   };
   /** replay, not zoomed or moved: the time and price axes hold the whole session still */
@@ -121,10 +122,10 @@
   };
   Chart.prototype.fitY = function (V, a, b) {
     if (!this.yAuto) return;
-    if (this.pinned() && !(S.tog.fp && this.sp >= 62)) { var fp0 = (S.full.hi - S.full.lo) * 0.06 + S.tick * 4; this.fx = null; this.yLo = S.full.lo - fp0; this.yHi = S.full.hi + fp0; return; }
+    if (this.pinned() && !(S.tog.fp && this.sp >= 96)) { var fp0 = (S.full.hi - S.full.lo) * 0.06 + S.tick * 4; this.fx = null; this.yLo = S.full.lo - fp0; this.yHi = S.full.hi + fp0; return; }
     var lo = Infinity, hi = -Infinity, o = this.opt;
     for (var i = a; i <= b; i++) { var bar = V[i]; if (!bar) continue; if (bar.l < lo) lo = bar.l; if (bar.h > hi) hi = bar.h; }
-    var cells = Math.max(10, Math.floor(this.L.mh / (P.ph ? 18 : o.focus ? 15 : 13))), fpz = o.focus || (S.tog.fp && this.sp >= 62);
+    var cells = Math.max(10, Math.floor(this.L.mh / 18)), fpz = o.focus || (S.tog.fp && this.sp >= 96);
     if (fpz && S.last != null && (hi - lo) / S.bucket > cells) {   // footprint zoom: a price window of readable cells around the action (drag to scroll)
       var half = cells * S.bucket / 2, lb = V[V.length - 1], anchor = b >= V.length - 1 ? Math.max(S.last - half * 0.6, Math.min(S.last + half * 0.6, (lb.h + lb.l) / 2)) : (lo + hi) / 2, mid = this.fx == null ? anchor : this.fx;
       if (!this.fxUser && (anchor > mid + half * 0.7 || anchor < mid - half * 0.7)) mid = anchor;
@@ -142,7 +143,7 @@
     if (!n) { x.fillStyle = P.dim; x.font = P.font(12); x.textAlign = 'center'; x.fillText(S.mode === 'loading' ? 'Loading the order flow…' : 'No bars to show', s.w / 2, s.h / 2); return; }
     var rg = this.range(V), a = rg[0], b = rg[1]; this.fitY(V, a, b);
     var sp = this.sp, bk = S.bucket, cellH = bk * L.mh / (this.yHi - this.yLo), self = this;
-    var fpOn = S.tog.fp && sp >= (o.focus ? 8 : 16), nums = fpOn && sp >= (P.ph ? 96 : 62) && cellH >= (P.ph ? 14 : 9.5);
+    var fpOn = S.tog.fp && sp >= (o.focus ? 8 : 16), nums = fpOn && sp >= 96 && cellH >= 14;
     x.save(); x.beginPath(); x.rect(0, 0, L.pw, L.top + L.mh + 2); x.clip();
 
     // grid
@@ -239,7 +240,7 @@
 
     // LIT levels + sweep marks
     if (S.tog.lv && o.lv) {
-      x.font = P.font(9.5, 600); var lh = P.ph ? 18 : 14; x.textBaseline = 'middle';
+      x.font = P.font(9.5, 600); var lh = 18; x.textBaseline = 'middle';
       var boxes = [], legB = 0, le = o.legend;
       if (le && le.textContent) { var lr = le.getBoundingClientRect(), cr = s.c.getBoundingClientRect(); legB = Math.max(0, lr.bottom - cr.top + 2); }
       for (k = 0; k < S.levels.length; k++) {
@@ -301,7 +302,7 @@
     x.font = P.font(10.5); x.textBaseline = 'middle'; x.textAlign = 'left'; x.fillStyle = P.dim;
     for (p = p0; p <= this.yHi; p += pStep) { var yy2 = this.yOf(p); if (yy2 > 8 && yy2 < L.mh && !(S.last != null && Math.abs(yy2 - this.yOf(S.last)) < P.tagH)) { s.hl(yy2, L.pw, L.pw + 4, P.line2); x.fillStyle = P.dim; x.fillText(T.fmt(p, pStep < 1 ? 2 : pStep < 10 ? 1 : 0).replace(/\.0$/, ''), L.pw + 7, yy2); } }
     x.font = P.font(10, 600);
-    var nm = function (y, t, c) { if (y < 8 || y > L.mh) return; x.font = P.font(9, 700); x.textAlign = 'right'; x.fillStyle = c; x.fillText(t, L.pw - 4, y - 7); x.textAlign = 'left'; x.font = P.font(10, 600); };
+    var said = [], nm = function (y, t, c) { if (y < L.top + 8 || y > L.top + L.mh || said.some(function (q) { return Math.abs(q - y) < 15; })) return; said.push(y); x.font = P.font(9, 700); x.textAlign = 'right'; x.fillStyle = c; x.fillText(t, L.pw - 4, y - 10); x.textAlign = 'left'; x.font = P.font(10, 600); };
     var gap = P.tagH + 0.5, occ = [], tagAt = function (y) {   // the nearest free spot on the axis (tags are 17 px tall)
       for (var t = 0; t < 14; t++) { var hit = null; for (var j = 0; j < occ.length; j++) if (Math.abs(occ[j] - y) < gap) { hit = occ[j]; break; } if (hit == null) break; y = y >= hit ? hit + gap : hit - gap; }
       occ.push(y); return y;
@@ -367,7 +368,7 @@
       x.font = P.font(10.5, 650); var pv = Math.round(this.pAt(h.y) / S.tick) * S.tick; tag(o, h.y, T.fmt(pv, 2), P.white, P.bg, L.pw);
     }
     var bar = V[Math.max(0, Math.min(n - 1, i))];
-    if (bar) { x.font = P.font(10.5, 600); var lab = S.day + '  ' + bar.hm, tw = x.measureText(lab).width + 12; x.fillStyle = P.white; x.fillRect(Math.max(0, Math.min(L.pw - tw, cx - tw / 2)), L.ph + 2, tw, L.th - 4); x.fillStyle = P.bg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lab, Math.max(tw / 2, Math.min(L.pw - tw / 2, cx)), L.ph + L.th / 2 + 1); }
+    if (bar) { x.font = P.font(10.5, 600); var lab = dayWords(S.day) + '  ' + bar.hm, tw = x.measureText(lab).width + 12; x.fillStyle = P.white; x.fillRect(Math.max(0, Math.min(L.pw - tw, cx - tw / 2)), L.ph + 2, tw, L.th - 4); x.fillStyle = P.bg; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(lab, Math.max(tw / 2, Math.min(L.pw - tw / 2, cx)), L.ph + L.th / 2 + 1); }
   };
   Chart.prototype.legend = function (h) {
     var el = this.opt.legend; if (!el) return; var V = S.V, n = V.length; if (!n) { el.textContent = ''; return; }
@@ -526,7 +527,7 @@
     if (!s.fit()) return; var x = s.begin(P.panel), w = s.w, h = s.h;
     if (noFlow(s)) return;
     if (S.last == null) { x.fillStyle = P.dim; x.font = P.font(11); x.textAlign = 'center'; x.fillText('Waiting for prices…', w / 2, h / 2); return; }
-    var book = S.mode === 'live' && S.book, step = book ? S.tick : S.bucket, rh = P.ph ? 24 : 18, rows = Math.floor((h - 22) / rh);
+    var book = S.mode === 'live' && S.book, step = book ? S.tick : S.bucket, rh = P.ph ? 24 : 21, rows = Math.floor((h - 22) / rh);
     var lastRow = Math.floor(S.last / step + 1e-9) * step;
     if (domCenter == null || Math.abs((lastRow - domCenter) / step) > rows * 0.32) domCenter = lastRow;
     var top = domCenter + (Math.floor(rows / 2) + domOff) * step;
@@ -579,7 +580,7 @@
       x.fillStyle = isLast ? P.white : (S.prof && Math.abs(p + step / 2 - S.prof.poc) < 1e-9) ? P.ice : P.text;
       x.fillText(T.fmt(p, 2), pc[0] + pc[1] / 2, ym);
       var vc = col('VOL'), tot = T0[0] + T0[1];
-      if (tot) { var vw = tot / (mx * 2) * (vc[1] - 8) * (P.ph ? 0.55 : 1); x.fillStyle = rgba(P.ice2, 0.55); x.fillRect(vc[0] + 4, y + 4, Math.max(1, vw), rh - 8); }
+      if (tot) { var vw = tot / (mx * 2) * (vc[1] - 8) * 0.55; x.fillStyle = rgba(P.ice2, 0.55); x.fillRect(vc[0] + 4, y + 4, Math.max(1, vw), rh - 8); }
       var bd = bar[kk]; if (bd) { x.fillStyle = bd > 0 ? P.up : P.down; x.font = P.font(9, 600); x.textAlign = 'right'; x.fillText(T.signed(bd), vc[0] + vc[1] - 4, ym); }
     }
     X.slice(1).forEach(function (c) { s.vl(c[0], 20, h, P.line); });
@@ -612,8 +613,8 @@
     if (!list.length) { x.textAlign = 'center'; x.font = P.font(13); x.fillText(S.done.length ? 'No price traded that much yet' : 'Press play', w / 2, h / 2); }
   }
   function drawTape(s) {
-    if (!s.fit()) return; var x = s.begin(P.panel), w = s.w, h = s.h, rh = P.ph ? 24 : 17, rows = Math.ceil(h / rh);
-    if (S.mode === 'replay') { if (!noFlow(s)) drawTraded(s, x, w, h, P.ph ? 24 : 18); return; }
+    if (!s.fit()) return; var x = s.begin(P.panel), w = s.w, h = s.h, rh = P.ph ? 24 : 21, rows = Math.ceil(h / rh);
+    if (S.mode === 'replay') { if (!noFlow(s)) drawTraded(s, x, w, h, P.ph ? 24 : 21); return; }
     var list = [], mn = S.tapeMin;
     for (var i = S.tape.length - 1 - tapeOff; i >= 0 && list.length < rows; i--) if (S.tape[i].z >= mn) list.push(S.tape[i]);
     if (!list.length) { x.fillStyle = P.dim; x.font = P.font(11); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(S.live.tapeOff && S.mode === 'live' ? 'Live prints need the PC tape route' : 'Waiting for prints…', w / 2, h / 2); return; }
@@ -781,7 +782,7 @@
 
   // ================================================================== DELAYED (only when the switch says 'delayed')
   function delayed() {
-    return import('./nqbars.js?v=b4').then(function (B) {
+    return import('./nqbars.js?v=b5').then(function (B) {
       return fetch('../status_feed.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (feed) {
         var urls = B.feedUrls(feed); if (!urls.length) return false;
         return fetch(urls[0], { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
@@ -828,7 +829,7 @@
     session();
     var ds = $('domSub');
     if (ds) ds.textContent = S.mode === 'live' && S.book ? ('Bid ' + T.fmt((S.book.bids[0] || [])[0]) + ' × ' + ((S.book.bids[0] || [])[1] || '–') + ' · Ask ' + T.fmt((S.book.asks[0] || [])[0]) + ' × ' + ((S.book.asks[0] || [])[1] || '–'))
-      : S.mode === 'live' ? 'Traded per 2 points · no order book from the PC' : 'Traded per 2 points · resting orders were not recorded';
+      : S.mode === 'live' ? 'Traded per 2 points · no order book from the PC' : 'What traded, every 2 points';
   }
   var sessKey = '';
   function session() {
@@ -836,8 +837,8 @@
     var vol = 0, dl = 0, hi = -Infinity, lo = Infinity, st = 0;
     bars.forEach(function (b) { vol += b.v || 0; dl += b.d || 0; hi = Math.max(hi, b.h); lo = Math.min(lo, b.l); });
     var ib = 0, is = 0; S.imb.forEach(function (m) { if (m) { st += m.buyStacks.length + m.sellStacks.length; ib += Object.keys(m.buy).length; is += Object.keys(m.sell).length; } });
-    var rows = [['VWAP', lvw ? T.fmt(lvw.vw) : '–', 'i'], ['± 1 sd', lvw ? T.fmt(lvw.sd, 1) : '–'], ['VPOC', pr && pr.poc != null ? T.fmt(pr.poc) : '–', 'i'], ['VAH / VAL', pr && pr.vah != null ? T.fmt(pr.vah, 0) + ' / ' + T.fmt(pr.val, 0) : '–'],
-      ['Δ / vol', vol ? T.signed(dl) + ' / ' + T.kfmt(vol) : '–', dl >= 0 ? 'u' : 'd'], ['Range', isFinite(hi) ? T.fmt(hi - lo, 2) + ' pts' : '–'], ['Imbalances', ib + ' buy · ' + is + ' sell' + (st ? ' · ' + st + ' stacked' : '')]];
+    var rows = [['VWAP', lvw ? T.fmt(lvw.vw) : '–', 'i'], ['± 1 SD', lvw ? T.fmt(lvw.sd, 1) : '–'], ['VPOC', pr && pr.poc != null ? T.fmt(pr.poc) : '–', 'i'], ['VAH / VAL', pr && pr.vah != null ? T.fmt(pr.vah, 0) + ' / ' + T.fmt(pr.val, 0) : '–'],
+      ['Δ / vol', vol ? T.signed(dl) + ' / ' + T.kfmt(vol) : '–', dl >= 0 ? 'u' : 'd'], ['Range', isFinite(hi) ? T.fmt(hi - lo, 2) + ' pts' : '–'], ['Imbalance', ib + ' buy / ' + is + ' sell']];
     var key = JSON.stringify(rows); if (key === sessKey) return; sessKey = key;
     var dlEl = $('sess'); while (dlEl.firstChild) dlEl.removeChild(dlEl.firstChild);
     rows.forEach(function (r) { var dt = document.createElement('dt'), dd = document.createElement('dd'); dt.textContent = r[0]; dd.textContent = r[1]; if (r[2]) dd.className = r[2]; dlEl.appendChild(dt); dlEl.appendChild(dd); });
@@ -849,41 +850,52 @@
     var ul = clear($('lvList'));
     var lvs = S.levels.length ? S.levels : T.levels(S.room);
     if (!lvs.length) li(ul, 'No levels published', '');
-    if (!S.levels.length && lvs.length && S.room) li(ul, 'levels of ' + String(S.room.day || ''), '');
-    lvs.forEach(function (l) { li(ul, l.k.toUpperCase() + ' ' + T.fmt(l.px, 2), l.t ? 'swept ' + l.t : l.read || '–', { 'data-hit': l.t ? '1' : '0', title: l.label + ': ' + l.read }); });
+    if (!S.levels.length && lvs.length && S.room) li(ul, 'Levels of ' + dayWords(S.room.day), '');
+    lvs.forEach(function (l) { li(ul, l.k.toUpperCase() + ' ' + T.fmt(l.px, 2), l.t ? 'hit ' + l.t : 'not hit', { 'data-hit': l.t ? '1' : '0', title: l.label + ': ' + l.read }); });
     // regime
     var rg = S.regime;
     if (rg) {
-      $('regime').textContent = String(rg.regime || '–').toUpperCase() + (rg.atr_ratio ? '  ×' + (+rg.atr_ratio).toFixed(1) : '');
-      $('regime').setAttribute('data-tone', rg.regime === 'busy' ? 'down' : rg.regime === 'calm' ? 'up' : 'ice');
-      $('regLine').textContent = T.clean(rg.line, 90) + (rg.atr_today ? ' · ATR ' + rg.atr_today + ' vs ' + rg.atr_normal : '');
+      $('regime').textContent = ({ calm: 'Normal', busy: 'Bigger', wide: 'Very big' })[rg.regime] || '–';
+      $('regime').setAttribute('data-tone', rg.regime === 'calm' ? 'ice' : 'down');
+      $('regLine').textContent = rg.atr_today ? 'A 5-minute candle moves about ' + rg.atr_today + ' points; normal is ' + rg.atr_normal + (rg.asof ? ' (' + dayShort(rg.asof) + ')' : '') : '';
       var ser = Array.isArray(rg.atr_series) ? rg.atr_series.map(function (r) { return +r[1]; }).filter(isFinite) : [];
       spark($('cAtr'), ser, { ref: +rg.atr_normal || null });
     }
     // gamma
-    if (S.gex) { $('gex').textContent = S.gex.value; $('gex').setAttribute('data-tone', S.gex.neg ? 'down' : 'up'); $('gexLine').textContent = S.gex.read + ' (S&P, daily)'; }
+    if (S.gex) { $('gex').textContent = S.gex.value; $('gex').setAttribute('data-tone', S.gex.neg ? 'down' : 'up'); $('gexLine').textContent = S.gex.read + '. S&P 500, close of ' + dayShort(S.gex.day) + (T.daysApart(S.gex.day, etToday()) > 7 ? ': old, not today' : ''); }
     else $('gexLine').textContent = 'No dealer-gamma reading published';
     // news
     var ev = clear($('evList')), today = etToday(), list = T.econ(S.econ, today).slice(0, 5);
     if (!list.length) li(ev, 'No scheduled news', '');
-    list.forEach(function (e) { var it = document.createElement('li'), b = document.createElement('b'), t = document.createElement('span'); b.textContent = e.title; t.textContent = (e.date === today ? 'today' : e.date.slice(5)) + ' ' + e.time; it.setAttribute('data-impact', e.impact); it.appendChild(b); it.appendChild(t); ev.appendChild(it); });
+    list.forEach(function (e) { var it = document.createElement('li'), b = document.createElement('b'), t = document.createElement('span'); b.textContent = e.title.replace(/\s*\([^)]*\)$/, ''); t.textContent = (e.date === today ? 'today' : dayShort(e.date)) + ' ' + e.time; it.setAttribute('data-impact', e.impact); it.appendChild(b); it.appendChild(t); ev.appendChild(it); });
     // draws
     var dr = clear($('drawList')), D = S.draws;
-    if (D && Array.isArray(D.levels)) {
-      D.levels.slice(0, 5).forEach(function (l) { if (l && isFinite(+l.px)) li(dr, T.clean(l.label, 18), T.fmt(+l.px, 2) + (l.taken ? ' ✓' : ''), { 'data-hit': l.taken ? '1' : '0' }); });
-      $('drawNote').textContent = 'as of ' + String(D.day || '') + (D.day !== S.day ? ' (not the chart day)' : '');
-    } else li(dr, 'No draws published', '');
+    var pull = T.pulls(D);
+    if (pull.length) {
+      pull.forEach(function (l) { li(dr, l.above ? '▲ ' + T.fmt(l.px) : '▼ ' + T.fmt(l.px), Math.round(l.p * 100) + '%', { title: l.name }); });
+      $('drawNote').textContent = 'Chance NQ touches it, for ' + dayWords(D.for_session);
+    } else li(dr, 'No levels published', '');
     // recorded days
     var dy = S.days;
     if (dy && Array.isArray(dy.days) && dy.days.length) {
       var rows = dy.days.slice(-30), ds = rows.map(function (r) { return +r[1] || 0; }), cv = [], acc = 0; ds.forEach(function (v) { acc += v; cv.push(acc); });
       spark($('cDays'), cv, { bars: ds });
-      $('daysLine').textContent = rows.length + ' RTH days · summed delta ' + T.signed(acc);
+      $('daysLine').textContent = 'Last ' + rows.length + ' day sessions: ' + (acc >= 0 ? 'more bought' : 'more sold') + ', ' + T.signed(acc) + ' contracts';
     }
   }
+  function dayShort(d) { var t = T.wall(d, '12:00'); if (t == null) return String(d || ''); var x = new Date(t * 1000); return MO[x.getUTCMonth()] + ' ' + x.getUTCDate(); }
   function etToday() { var t = etWall(Date.now() / 1000), d = new Date(t * 1000); return d.toISOString().slice(0, 10); }
   function etMinNow() { var t = etWall(Date.now() / 1000), d = new Date(t * 1000); return { m: d.getUTCHours() * 60 + d.getUTCMinutes(), dow: d.getUTCDay() }; }
+  /** trading is off by the owner's word until this day (the PC's own post first, else renaissance/trading_state.json), or '' */
+  function pausedUntil() {
+    var e = S.lite && S.lite.ep, p = S.pause && S.pause.pause, d = p && etToday() < String(p.until || '') ? String(p.until) : '';
+    if (e && e.label && (!e.until || Date.now() / 1000 < +e.until)) return String(e.label);
+    var t = d ? T.wall(d, '12:00') : null; if (t == null) return '';
+    var x = new Date(t * 1000); return WD[x.getUTCDay()] + ' ' + MO[x.getUTCMonth()] + ' ' + x.getUTCDate();
+  }
   function bots() {
+    var pu = pausedUntil();
+    if (pu) { $('botLine').textContent = 'Trading is paused until ' + pu; $('botSrc').textContent = 'Your decision. No strategy takes a trade; only the small keep-alive trades run.'; return; }
     var c = etMinNow(), r = S.lite ? T.botLine(S.lite, c.m) : { src: 'clock', text: T.clockLine(c.m, c.dow) };
     if (r.src === 'clock') r.text = T.clockLine(c.m, c.dow);
     $('botLine').textContent = r.text;
@@ -996,7 +1008,7 @@
     var scroller = function (c, get, set, home) {
       var st = null, tap = 0; c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
       c.addEventListener('pointerdown', function (e) { st = { y: e.clientY, v: get(), m: false }; try { c.setPointerCapture(e.pointerId); } catch (_) { /* old browser */ } });
-      c.addEventListener('pointermove', function (e) { if (!st) return; var dy = e.clientY - st.y; if (Math.abs(dy) > 6) st.m = true; if (st.m) set(st.v, dy / (P.ph ? 24 : 18)); });
+      c.addEventListener('pointermove', function (e) { if (!st) return; var dy = e.clientY - st.y; if (Math.abs(dy) > 6) st.m = true; if (st.m) set(st.v, dy / (P.ph ? 24 : 21)); });
       c.addEventListener('pointerup', function (e) { if (st && !st.m && e.pointerType !== 'mouse') { var n = performance.now(); if (n - tap < 320) home(); tap = n; } st = null; });
       c.addEventListener('pointercancel', function () { st = null; });
     };
@@ -1019,14 +1031,14 @@
   }
   function phone() { return matchMedia('(max-width: 820px), (max-height: 500px) and (pointer: coarse)').matches; }
   function setTab(id) {
-    document.querySelectorAll('.tq-tabs button[data-p]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-p') === id)); });
+    document.querySelectorAll('.tq-tabs button[data-p]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-p') === id)); });
     document.querySelectorAll('.tq-pane').forEach(function (n) { n.classList.toggle('cur', n.getAttribute('data-p') === id); });
     if (phone()) { Object.keys(visible).forEach(function (k) { visible[k] = k === id; }); dirtyAll(); }
   }
   var wasPhone = null;
   function applyPhone() {
     var ph = phone(); if (ph === wasPhone) return; wasPhone = ph; pal();
-    if (ph) { var sel = document.querySelector('.tq-tabs button[aria-selected="true"]'); setTab(sel ? sel.getAttribute('data-p') : 'dom'); }
+    if (ph) { var sel = document.querySelector('.tq-tabs button[data-p][aria-pressed="true"]'); setTab(sel ? sel.getAttribute('data-p') : 'dom'); }
     else Object.keys(visible).forEach(function (k) { visible[k] = k !== 'fp'; });
     if (main) main.reset();
   }
@@ -1051,10 +1063,10 @@
     // the bots' public status words (the shared NQ feed: the same post every NQ page reads)
     try { if (window.NQ_FEED && window.NQ_FEED.subscribe) window.NQ_FEED.subscribe(function (j) { S.lite = j; S.liteAt = +j.t || 0; bots(); }); } catch (e) { /* no feed */ }
     bots(); setInterval(bots, 30000);
-    Promise.all([load('of_strip.json'), load('of_room.json'), load('lit_regime.json'), load('econ_calendar.json'), load('liquidity_draws.json'), load('of_days.json'), load('../pantheon/pantheon.json'), load('replay/index.json')])
+    Promise.all([load('of_strip.json'), load('of_room.json'), load('lit_regime.json'), load('econ_calendar.json'), load('hubs/liquidity.json'), load('of_days.json'), load('hubs/gamma.json'), load('replay/index.json'), load('../renaissance/trading_state.json')])
       .then(function (r) {
         var st = T.parseStrip(r[0]);
-        S.room = r[1]; S.regime = r[2]; S.econ = r[3]; S.draws = r[4]; S.days = r[5]; S.gex = T.gex(r[6]);
+        S.room = r[1]; S.regime = r[2]; S.econ = r[3]; S.draws = r[4]; S.days = r[5]; S.gex = T.gamma(r[6]); S.pause = r[8]; bots();
         if (st) { S.rec = S.flowRec = st.bars; S.flowDay = st.day; S.bucket = st.bucket; S.tick = st.tick; S.day = st.day; }
         S.days2 = ((r[7] && r[7].days) || []).map(function (d) { return d.day; }).concat(S.flowDay ? [S.flowDay] : []).filter(function (d, i, a) { return d && a.indexOf(d) === i; }).sort().reverse();
         S.levels = S.room && S.room.day === S.day ? T.levels(S.room) : [];

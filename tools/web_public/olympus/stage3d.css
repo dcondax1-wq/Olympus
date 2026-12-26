@@ -1,7 +1,7 @@
 /* OLYMPUS STAGE 3D (night-dash3dA 2026-12-07): the canvases and labels of the dashboard scenes (olympus/stage3d.js). OLYMPUS NIGHT:
    black, violet #7a7d80, gold #4baff1, mint #77db89. Loaded after the page with the kit; every box already has its height in the page. */
 .s3d-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.s3d-lb { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; font: 600 .75rem/1.2 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+.s3d-lb { position: absolute; left: 0; top: 0; pointer-events: none; white-space: nowrap; font: 600 0.8125rem/1.2 -apple-system, 'SF Pro Text', system-ui, sans-serif;
   font-variant-numeric: tabular-nums; color: #f1f2f4; text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .9); will-change: transform; }
 
 /* Home: the temples over the 6 tiles (gate/temple3d.js); the overlay takes no touches, the tiles stay links */
@@ -26,7 +26,7 @@ html.gt3d-on #arenas .g-arena .g-aic { background: transparent !important; borde
 
 /* Kalshi: the K8 orb (kalshi/k8orb3d.js) takes over kalshi.js's 2D orb canvas */
 .k8fx[data-s3d="3d"] #k8fx-c { visibility: hidden; }
-.k3d-lb { font-size: .6875rem; padding: 1px 6px; border-radius: 8px; background: rgba(5, 3, 8, .55); }
+.k3d-lb { font-size: 0.8125rem; padding: 1px 6px; border-radius: 8px; background: rgba(5, 3, 8, .55); }
 .k3d-lb.w { color: #a8f0b6; } .k3d-lb.l { color: #ffb0b8; } .k3d-lb.o { color: #ced1d4; } .k3d-lb.sk { color: #a1a6ae; }
 .k3d-msg { color: #c9cdd3; }
 #k8top-legs li.k3d-hl { outline: 2px solid #4baff1; outline-offset: 2px; border-radius: 8px; }

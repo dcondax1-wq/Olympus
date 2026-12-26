@@ -13,6 +13,27 @@
   function num(v) { if (typeof v === 'number') return isFinite(v) ? v : null; if (typeof v === 'string' && /^\s*-?[\d,]*\.?\d+\s*$/.test(v)) { var n = +v.replace(/,/g, ''); return isFinite(n) ? n : null; } return null; }
   function str(v, n) { if (v == null) return ''; if (typeof v !== 'string' && typeof v !== 'number' && typeof v !== 'boolean') return ''; var s = String(v).replace(/\s+/g, ' ').trim(); return s.length > (n || 200) ? s.slice(0, (n || 200) - 1) + '…' : s; }
   function arr(v) { return Array.isArray(v) ? v : []; }
+  var MO3 = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function dayShort(iso) { var m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(String(iso || '')); return m && MO3[+m[2] - 1] ? MO3[+m[2] - 1] + ' ' + +m[3] : String(iso || ''); }
+  /** the hub files' shorthand in plain words (q-charts 12-26): dates a person reads, points and one MNQ spelled out, no test jargon */
+  function plain(t) {
+    return String(t || '').replace(/^Latest data is \d{4}-\d\d-\d\d \(no newer bars here\)\.\s*/, '')
+      .replace(/\b(\d{4})-(\d\d)-(\d\d)(?![\d-])/g, function (d) { return dayShort(d); })
+      .replace(/\b(Mon|Tue|Wed|Thu|Fri) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) NY:/g, '$1 $3 $2, New York hours:')
+      .replace(/a ~(\d+)-pt day \(\$([\d,]+)\/MNQ\)/g, 'about $1 points from high to low ($$$2 for one MNQ)').replace(/\/MNQ/g, ' for one MNQ')
+      .replace(/(\d+)% the overnight high gets taken, (\d+)% the low, gap fill (\d+)%/, 'overnight high reached $1% of the time, overnight low $2%, gap filled $3%')
+      .replace(/which side goes first and trend-vs-rotation have no edge \(coin flip\)/, 'which side goes first is a coin flip')
+      .replace(/~(?=\d)/g, 'about ').replace(/\bpts\b/g, 'points').replace(/(\d)-pt\b/g, '$1-point')
+      .replace(/ \(pinball, out-of-sample\)/g, ' on days it had not seen').replace(/model Brier \+(\d+)% better \(out-of-sample\)/g, 'this guess is $1% sharper, on days it had not seen')
+      .replace(/model did not beat the base rate in every span/g, 'no better than the usual rate').replace(/\bRTH\b/g, 'day session')
+      .replace(/\bNY day session\b/g, 'New York session').replace(/\bday session days\b/g, 'day sessions').replace(/\bPDH\b/g, 'Prior-day high').replace(/\bPDL\b/g, 'Prior-day low')
+      .replace(/ for it in the repo\b| in the repo calendar\b| in the repo\b/g, ' on file').replace(/^Next up: FOMC minutes/, 'Next up: Fed minutes, ').replace(/minutes,  /, 'minutes, ').replace(/middle half (\d+)-(\d+)/g, 'half of all days land between $1 and $2');
+  }
+  function noLean(s) {   // "Dealers lean lower ... 49%, ... the other way at 48%" is no lean at all: under 5 points apart, say so
+    var m = /^Dealers lean \w+: ([\d,.]+) \(([^)]*)\) is the most likely visit at (\d+)%, ([\d,.]+) the other way at (\d+)%\. /.exec(s);
+    return m && Math.abs(m[3] - m[5]) < 5 ? 'No side stands out: ' + m[3] + '% to reach ' + m[1] + ' (' + m[2] + '), ' + m[5] + '% to reach ' + m[4] + '. ' + s.slice(m[0].length) : s;
+  }
+  function plainStr(v, n) { var s = noLean(plain(str(v, 2000))); if (s.length <= n) return s; var c = s.slice(0, n), e = Math.max(c.lastIndexOf('. '), c.lastIndexOf('; ')); return e > n * 0.45 ? c.slice(0, e) + '.' : c.slice(0, c.lastIndexOf(' ')) + '…'; }
 
   /** ISO (with or without zone; no zone = ET) / epoch s / epoch ms -> epoch seconds, else null */
   function when(v) {
@@ -91,7 +112,7 @@
     order.some(function (id) {
       var h = hubs[id]; if (!h) return false;
       var x = findToday(h.raw, /\b(expected )?range\b/i); if (!x) return false;
-      out = { text: str(x.v, 60), why: str(x.why, 160), from: NAMES[id] || id }; return true;
+      out = { text: plainStr(x.v, 80), why: plainStr(x.why, 160), from: NAMES[id] || id }; return true;
     });
     return out;
   }
@@ -124,7 +145,7 @@
         if (!isObj(l)) return;
         var p = num(l.price); if (p == null || p <= 0) return;
         var pt = prob(l.p_touch);
-        all.push({ price: p, priceText: px(p), name: str(l.name, 40) || 'level', kind: str(l.kind, 24), cls: kindClass(l.kind || l.name),
+        all.push({ price: p, priceText: px(p), name: plain(str(l.name, 40)).replace(/^day session close \(gap-fill level\)$/, 'day close, the gap to fill') || 'level', kind: str(l.kind, 24), cls: kindClass(l.kind || l.name),
           p: pt, pText: pt == null ? '' : pct(pt), hub: id, hubName: NAMES[id] || id, stale: h.stale });
       });
     });
@@ -141,7 +162,7 @@
     var above = merged.filter(function (x) { return x.price >= ref; }), below = merged.filter(function (x) { return x.price < ref; });
     above = above.slice(Math.max(0, above.length - maxSide));   // the nearest ones above (list is high -> low)
     below = below.slice(0, maxSide);
-    above.concat(below).forEach(function (x) { x.dist = ref == null ? null : x.price - ref; x.distText = x.dist == null ? '' : (x.dist >= 0 ? '+' : '') + px(x.dist) + ' pts'; x.side = x.price >= ref ? 'above' : 'below'; });
+    above.concat(below).forEach(function (x) { x.dist = ref == null ? null : x.price - ref; x.distText = x.dist == null ? '' : (x.dist >= 0 ? '+' : '') + px(x.dist) + ' points'; x.side = x.price >= ref ? 'above' : 'below'; });
     return { ok: merged.length > 0, price: price, priceText: price == null ? '' : px(price), ref: ref, above: above, below: below, total: merged.length, shown: above.length + below.length };
   }
 
@@ -156,8 +177,8 @@
     c.ageText = ageText(c.age); c.asofText = asofText(raw.asof);
     c.stale = c.age == null || c.age > STALE_S;
     c.state = c.stale ? 'stale' : 'ok';
-    c.headline = str(raw.headline, 220) || 'No headline in the file.';
-    c.today = arr(raw.today).filter(isObj).slice(0, 8).map(function (x) { return { k: str(x.k, 40), v: str(x.v, 60), why: str(x.why, 160) }; }).filter(function (x) { return x.k || x.v; });
+    c.headline = plainStr(raw.headline, 260) || 'No headline in the file.';
+    c.today = arr(raw.today).filter(isObj).slice(0, 8).map(function (x) { return { k: plainStr(x.k, 60), v: plainStr(x.v, 80), why: plainStr(x.why, 180) }; }).filter(function (x) { return x.k || x.v; });
     c.stats = arr(raw.stats).filter(isObj).slice(0, 6).map(function (x) { var n = num(x.n); return { k: str(x.k, 50), v: str(x.v, 40), n: n, nText: n == null ? '' : 'n = ' + Math.round(n) }; }).filter(function (x) { return x.k || x.v; });
     c.score = score(raw.score);
     c.method = str(raw.method, 200); c.src = str(raw.src, 80);
@@ -220,11 +241,12 @@
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
   function addDays(iso, k) { var d = new Date(Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10) + k)); return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate()); }
   /** epoch s -> {date 'YYYY-MM-DD', min (minutes since ET midnight), dow 0-6} in New York time */
+  var ET_FMT = null;   // one formatter for the page: building it is the slow part
   function etParts(t) {
     if (num(t) == null) return null;
     var d = new Date(t * 1000);
     try {
-      var p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' })
+      var p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', weekday: 'short', hourCycle: 'h23' }))
         .formatToParts(d).forEach(function (x) { p[x.type] = x.value; });
       var h = +p.hour % 24;
       return { date: p.year + '-' + p.month + '-' + p.day, min: h * 60 + +p.minute, dow: DOW[p.weekday] != null ? DOW[p.weekday] : new Date(p.year + '-' + p.month + '-' + p.day + 'T12:00:00Z').getUTCDay() };
@@ -397,7 +419,7 @@
     if (!o.b) {
       o.used = null; o.pct = null;
       o.text = o.forToday ? (ph === 'pre' && o.what.indexOf('NY') === 0 ? 'NY range forecast ' + o.fcText + ': counting starts 09:30 ET.' : 'Range forecast ' + o.fcText + '; no high / low for today yet.')
-        : 'Range forecast is for ' + (o.fcDay || 'another day') + ', not today (' + today + '): the hub has not run yet.';
+        : 'The newest range forecast is for ' + (o.fcDay ? dayShort(o.fcDay) : 'another day') + '. The one for ' + dayShort(today) + ' is made before the open.';
       return o;
     }
     o.used = o.b.hi - o.b.lo; o.pct = o.used / o.fc.mid; o.room = Math.max(0, o.fc.mid - o.used);
@@ -408,7 +430,7 @@
     return o;
   }
 
-  var NEWS_NAME = { cpi: 'CPI', nfp: 'Jobs report (NFP)', ppi: 'PPI', fomc: 'Fed decision (FOMC)', fomc_pc: 'Fed press conference', claims: 'Jobless claims', ism_m: 'ISM manufacturing', ism_s: 'ISM services', umich: 'UMich sentiment' };
+  var NEWS_NAME = { cpi: 'CPI', nfp: 'Jobs report (NFP)', ppi: 'PPI', 'fomc_min': 'Fed minutes', fomc: 'Fed decision', fomc_pc: 'Fed press conference', claims: 'Jobless claims', ism_m: 'ISM manufacturing', ism_s: 'ISM services', umich: 'UMich sentiment' };
   function newsNow(v, now) {
     var r = raw(v, 'news'); if (!r) return { ok: false, text: 'News hub not in yet.' };
     var atr = num(r.atr14), sq = atr && atr > 0 ? Math.sqrt(atr) : null, kinds = isObj(r.kinds) ? r.kinds : {};
@@ -420,10 +442,10 @@
     }).filter(function (e) { return e && e.t != null; }).sort(function (a, b) { return a.t - b.t; });
     var just = evs.filter(function (e) { return e.t <= now && now - e.t < 3600; }).pop() || null;
     var next = evs.filter(function (e) { return e.t > now; })[0] || null;
-    function bandText(e) { return e.b60 ? '60-min run: half the time ' + pts(e.b60.p50) + '+ pts, 4 in 5 under ' + pts(e.b60.p80) + ' (' + usd(e.b60.p50) + ' / ' + usd(e.b60.p80) + ' per MNQ)' : 'no move band for it'; }
+    function bandText(e) { return e.b60 ? '60-min run: half the time ' + pts(e.b60.p50) + '+ pts, 4 in 5 under ' + pts(e.b60.p80) + ' (' + usd(e.b60.p50) + ' / ' + usd(e.b60.p80) + ' per MNQ)' : 'No past moves on file for it'; }
     var o = { ok: true, next: next, just: just };
     if (just) o.text = just.name + ' came out ' + durText(now - just.t) + ' ago. ' + bandText(just) + '. Direction is not forecast.';
-    else if (next) { o.inS = next.t - now; o.text = 'Next: ' + next.name + ' in ' + durText(o.inS) + ' (' + next.time + ' ET' + (sessionDay(next.t) !== sessionDay(now) ? ', ' + next.date.slice(5).replace('-', '/') : '') + '). ' + bandText(next) + '.'; }
+    else if (next) { o.inS = next.t - now; o.text = 'Next: ' + next.name + ' in ' + durText(o.inS) + ' (' + next.time + ' ET' + (sessionDay(next.t) !== sessionDay(now) ? ', ' + dayShort(next.date) : '') + '). ' + bandText(next) + '.'; }
     else o.text = 'No release left in the news hub\'s list.';
     return o;
   }
@@ -435,7 +457,7 @@
     var pr = g ? pFrom(g.v) : null, odds = pr && pr.p != null ? ' (fill odds ' + pct(pr.p) + ')' : '', ph = phase(now), fresh = forDay(dp, 'dayplan') === today;
     var o = { ok: true, price: price, priceText: px(price), p: pr ? pr.p : null, fresh: fresh, status: 'pre' };
     var away = tk ? tk.price - price : null;
-    if (!fresh) { o.status = 'old'; o.text = 'Gap to settle ' + px(price) + ': that settle is from ' + (forDay(dp, 'dayplan') || 'an older day') + '.'; return o; }
+    if (!fresh) { o.status = 'old'; o.text = 'The close to fill was ' + px(price) + ' for the ' + (forDay(dp, 'dayplan') ? dayShort(forDay(dp, 'dayplan')) : 'older') + ' session. The next one is not made yet.'; return o; }
     if (ph === 'pre') { o.text = 'Gap: ' + (away == null ? '' : (away >= 0 ? '+' : '') + pts(away) + ' pts vs ') + 'settle ' + px(price) + odds + '; it counts from 09:30 ET.'; return o; }
     if (trk && trk.day === today && touched(trk.rth, price)) { o.status = 'filled'; o.text = 'Gap filled: price traded back to settle ' + px(price) + odds + '.'; return o; }
     if (ph === 'rth') { o.status = 'open'; o.text = 'Gap not filled yet: ' + (away == null ? 'settle ' : pts(Math.abs(away)) + ' pts from settle ') + px(price) + odds + '.'; return o; }

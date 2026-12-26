@@ -1,7 +1,7 @@
 // OF STRIP (day-ofroom2 2026-11-27): the day's FOOTPRINT as a heat strip, one column per 5-minute bar. A reusable module for any page
 // (orderflow.html demo; the live chart can put it under its candles). Market data only, PAPER research view; never trades.
 //
-//   import { mount } from './ofstrip.js?v=1';          // or window.OFSTRIP.mount (also set when loaded as a module)
+//   import { mount } from './ofstrip.js?v=2';          // or window.OFSTRIP.mount (also set when loaded as a module)
 //   const strip = mount(el, data, { height: 230, onSelect: (bar, i) => {} });
 //   strip.update(newData); strip.select(i); strip.destroy();
 //
@@ -61,15 +61,18 @@ export function mount(root, data, opts) {
   const body = el('div', 'ofs-body');
   const axis = el('div', 'ofs-axis');
   const scroll = el('div', 'ofs-scroll');
-  scroll.setAttribute('role', 'img');
+  scroll.setAttribute('role', 'img'); scroll.tabIndex = 0;
   body.append(axis, scroll);
   const info = el('p', 'ofs-info'); info.setAttribute('aria-live', 'polite');
   const slider = el('input', 'ofs-slider'); slider.type = 'range'; slider.min = '0'; slider.step = '1'; slider.setAttribute('aria-label', 'Pick a 5-minute bar');
   root.append(head, body, info, slider);
-  let D = data, sel = -1, svg = null, cols = [], hl = null;
+  let D = data, sel = -1, svg = null, cols = [], hl = null, win = null, first = true, settle = 0;
+  /** the bars on screen: the price scale fits them (the whole day squeezed every candle flat, q-charts 12-26) */
+  const windowNow = (n) => { const see = Math.max(8, Math.ceil((scroll.clientWidth || 360) / COLW)), a = first ? n - see : Math.floor((scroll.scrollLeft - 4) / COLW); return [Math.max(0, Math.min(a, n - see)), Math.min(n, Math.max(0, a) + see + 1)]; };
 
   function draw() {
-    const S = scale(D), bars = (D && D.bars) || [];
+    const S = scale(D), bars = (D && D.bars) || [], keep = scroll.scrollLeft;
+    if (bars.length) { win = windowNow(bars.length); const v = scale({ bars: bars.slice(win[0], win[1]), bucket: S.bucket }), pad = Math.max(3, (v.hi - v.lo) * 0.06); S.lo = v.lo - pad; S.hi = v.hi + pad; }
     axis.replaceChildren(); scroll.replaceChildren(); cols = [];
     if (!bars.length) { info.textContent = 'No footprint for this day yet.'; slider.hidden = true; return; }
     slider.hidden = false; slider.max = String(bars.length - 1);
@@ -85,7 +88,7 @@ export function mount(root, data, opts) {
     svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, width: W, height: H, class: 'ofs-svg' });
     svg.append(sv('line', { class: 'ofs-zero', x1: 0, x2: W, y1: H - DELTA_H / 2, y2: H - DELTA_H / 2 }));
     bars.forEach((b, i) => {
-      const x = 4 + i * COLW, g = sv('g', { class: 'ofs-col', style: `animation-delay:${Math.min(1200, i * 14)}ms` });
+      const x = 4 + i * COLW, g = sv('g', { class: first ? 'ofs-col' : 'ofs-col still', style: `animation-delay:${Math.min(1200, i * 14)}ms` });
       for (const c of b.cells || []) {
         const buy = c[1] || 0, sell = c[2] || 0, tot = buy + sell;
         if (!tot) continue;
@@ -115,7 +118,8 @@ export function mount(root, data, opts) {
     svg.append(hl);
     scroll.append(svg);
     scroll.setAttribute('aria-label', `Order-flow footprint of ${D.day || 'the day'}: ${bars.length} five-minute bars`);
-    requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; });
+    if (first) requestAnimationFrame(() => { scroll.scrollLeft = scroll.scrollWidth; }); else scroll.scrollLeft = keep;
+    first = false;
     select(sel >= 0 && sel < bars.length ? sel : bars.length - 1, true);
   }
 
@@ -128,6 +132,7 @@ export function mount(root, data, opts) {
     info.textContent = describe(bars[sel]);
     root.dataset.sel = String(sel);
     if (!quiet && typeof O.onSelect === 'function') { try { O.onSelect(bars[sel], sel); } catch (_) { /* the host's problem */ } }
+    if (quiet) return;   // drawing: the strip goes to its newest bar by itself on the next frame; asking for its width here made the phone lay out the page twice
     const x = 4 + sel * COLW;
     if (x < scroll.scrollLeft + 8 || x > scroll.scrollLeft + scroll.clientWidth - 24) scroll.scrollLeft = Math.max(0, x - scroll.clientWidth / 2);
   }
@@ -137,6 +142,8 @@ export function mount(root, data, opts) {
     const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (svg.viewBox.baseVal.width / r.width);
     select(Math.floor((px - 4) / COLW));
   };
+  const onScroll = () => { clearTimeout(settle); settle = setTimeout(() => { const n = ((D && D.bars) || []).length; if (!n || !win) return; const w = windowNow(n); if (w[0] !== win[0] || w[1] !== win[1]) draw(); }, 110); };
+  scroll.addEventListener('scroll', onScroll, { passive: true });
   scroll.addEventListener('click', onTap);
   slider.addEventListener('input', () => select(+slider.value));
   draw();
@@ -144,7 +151,7 @@ export function mount(root, data, opts) {
     update(d) { D = d; draw(); },
     select: (i) => select(i),
     get selected() { return sel; },
-    destroy() { scroll.removeEventListener('click', onTap); root.replaceChildren(); root.classList.remove('ofs'); },
+    destroy() { clearTimeout(settle); scroll.removeEventListener('scroll', onScroll); scroll.removeEventListener('click', onTap); root.replaceChildren(); root.classList.remove('ofs'); },
   };
 }
 

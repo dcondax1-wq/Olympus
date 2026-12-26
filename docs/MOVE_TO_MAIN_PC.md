@@ -1,5 +1,7 @@
 # Move the bot to the main PC
 
+> **OLD: the move from the Surface, done. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Two PCs must never run the bot on the same accounts (double orders), so the old PC is retired in the same step that
 packs its state. Do it **after 4:05 PM ET** on a weekday (or any time on a weekend).
 

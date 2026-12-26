@@ -22,7 +22,7 @@ and changes and adapts if it needs to."
    (daily x 1h trend pullback, the careful-human checklist; `tools/win_loss_anatomy.py` lab_run, the same judges), `parked`). Add one with `zeus_lab.register(entry)` (validated, keeps the file's layout). The "Tested and rejected" list is `rejected_forever` (never re-run; `blocks` = a bot + fact).
 2. **Proof** (every run): the real Zlarior backtest (`tools/lit_edge`, LIT size + live two_week eval path) or ATLAS
    (`tools/atlas_deep`, the real account-B rules), costs in. Picked on 2026 Jan-Jun, checked on Jul-Oct, both better,
-   eval fails not up, 2-4 trades a week (LIT), 2021-25 shown (a gate for ATLAS), enough trades changed, the learn loop's
+   eval fails not up, 2-4 trades a week (LIT; `engine/learn_loop.py` TPW still checks it, the owner dropped the limit 12-21), 2021-25 shown (a gate for ATLAS), enough trades changed, the learn loop's
    size shuffle, plus a sign-flip placebo under a many-tests bar (0.2 / every cell ever tested here + the learn queue).
 3. **Shadow**: a passing idea starts a paper ledger on its first pass day; only LATER days count.
 4. **READY TO ADOPT**: still passing + 4 weeks of shadow + 2 changed trades + shadow $ not below 0. Shadow below 0 = rejected.

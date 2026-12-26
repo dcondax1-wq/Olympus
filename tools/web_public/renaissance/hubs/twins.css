@@ -3,7 +3,7 @@
    and one chip per twin (its date, how alike, that day's releases, what came next; brighter = more alike). Silver accent, cyan up, pink
    down, as in the 3D view; darker inks in light mode. */
 .hub-twins { --tw-up: #6FE8FF; --tw-dn: #FF6FAE; --tw-fl: #A3AAB6; --tw-now: #EEF1F5; }
-:where(:root[data-theme="light"]) .hub-twins { --tw-up: #087C9C; --tw-dn: #C21E6A; --tw-fl: #5E6673; --tw-now: #101318; }
+:where(:root[data-theme="light"]) .hub-twins { --tw-up: #066A86; --tw-dn: #C21E6A; --tw-fl: #5E6673; --tw-now: #101318; }
 
 .tw-chart { position: relative; margin: 10px 0 0; }
 .tw-svg { display: block; width: 100%; height: 76px; touch-action: none; cursor: crosshair; border-radius: 8px;

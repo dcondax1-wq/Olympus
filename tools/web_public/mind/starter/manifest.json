@@ -1,7 +1,7 @@
 {
  "v": 1,
  "kind": "olympus-starter-manifest",
- "sha": "2959f7453edb",
+ "sha": "62482827ae92",
  "sources": [
   "STRATEGY.md",
   "research/lit/mffu_rules.json",
@@ -11,15 +11,14 @@
   "research/writeups/2026-11-04_lit_ideas_round2.md",
   "research/writeups/2026-11-04_second_strategies_night.md",
   "research/writeups/atlas.md",
-  "research/writeups/blitz-25k.md",
   "tools/web_public/athena/library.json",
   "tools/web_public/jarvis/obsidian.js",
   "tools/web_public/plutus/plans.json"
  ],
  "counts": {
-  "notes": 225,
-  "links": 1116,
-  "words": 35938,
+  "notes": 251,
+  "links": 1212,
+  "words": 41672,
   "folders": {
    "(top)": 2,
    "Daily": 1,
@@ -27,7 +26,7 @@
    "Money": 7,
    "OLYMPUS": 30,
    "Playbooks": 11,
-   "Research": 94,
+   "Research": 120,
    "Templates": 6,
    "Trading": 73
   }
@@ -85,7 +84,7 @@
     "money",
     "accounts"
    ],
-   "words": 450,
+   "words": 468,
    "links": 5
   },
   {
@@ -447,7 +446,7 @@
     "me",
     "jarvis"
    ],
-   "words": 233,
+   "words": 232,
    "links": 8
   },
   {
@@ -816,8 +815,8 @@
    "links": 3
   },
   {
-   "path": "Research/Rejected ideas/The graveyard - 19 lists of dead ends.md",
-   "title": "The graveyard - 19 lists of dead ends",
+   "path": "Research/Rejected ideas/The graveyard - 159 lists of dead ends.md",
+   "title": "The graveyard - 159 lists of dead ends",
    "type": "rejected",
    "tags": [
     "research",
@@ -834,7 +833,7 @@
     "research",
     "moc"
    ],
-   "words": 156,
+   "words": 160,
    "links": 11
   },
   {
@@ -845,8 +844,8 @@
     "research",
     "moc"
    ],
-   "words": 2099,
-   "links": 65
+   "words": 2864,
+   "links": 91
   },
   {
    "path": "Research/What we learned/A second strategy next to LIT.md",
@@ -871,14 +870,14 @@
    "links": 3
   },
   {
-   "path": "Research/What we learned/ATLAS + BLITZ edge night.md",
-   "title": "ATLAS + BLITZ edge night",
+   "path": "Research/What we learned/ATLAS + the paper scalper edge night.md",
+   "title": "ATLAS + the paper scalper edge night",
    "type": "research",
    "tags": [
     "research",
     "learned"
    ],
-   "words": 251,
+   "words": 255,
    "links": 2
   },
   {
@@ -893,6 +892,17 @@
    "links": 2
   },
   {
+   "path": "Research/What we learned/ATLAS deep edge.md",
+   "title": "ATLAS deep edge",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 294,
+   "links": 4
+  },
+  {
    "path": "Research/What we learned/ATLAS edge, day session (b).md",
    "title": "ATLAS edge, day session (b)",
    "type": "research",
@@ -902,6 +912,28 @@
    ],
    "words": 283,
    "links": 2
+  },
+  {
+   "path": "Research/What we learned/ATLAS funded 25K at real fills.md",
+   "title": "ATLAS funded 25K at real fills",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 182,
+   "links": 3
+  },
+  {
+   "path": "Research/What we learned/ATLAS real fills - why its NinjaTrader entries fill ~11 ticks worse.md",
+   "title": "ATLAS real fills - why its NinjaTrader entries fill ~11 ticks worse",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 224,
+   "links": 4
   },
   {
    "path": "Research/What we learned/ATLAS v2 - making ATLAS (account B, Builder 25K) hold up outside 2026.md",
@@ -926,6 +958,17 @@
    "links": 2
   },
   {
+   "path": "Research/What we learned/Account 4 (A4).md",
+   "title": "Account 4 (A4)",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 233,
+   "links": 2
+  },
+  {
    "path": "Research/What we learned/Account B - the second strategies on their own MFFU account, Builder.md",
    "title": "Account B - the second strategies on their own MFFU account, Builder",
    "type": "research",
@@ -937,15 +980,15 @@
    "links": 2
   },
   {
-   "path": "Research/What we learned/BLITZ (the noise-area scalp) on MFFU.md",
-   "title": "BLITZ (the noise-area scalp) on MFFU",
+   "path": "Research/What we learned/All strategies on our 4 accounts.md",
+   "title": "All strategies on our 4 accounts",
    "type": "research",
    "tags": [
     "research",
     "learned"
    ],
-   "words": 225,
-   "links": 4
+   "words": 139,
+   "links": 2
   },
   {
    "path": "Research/What we learned/Bias, filters and timing.md",
@@ -1001,6 +1044,50 @@
    ],
    "words": 200,
    "links": 3
+  },
+  {
+   "path": "Research/What we learned/Edge health.md",
+   "title": "Edge health",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 125,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/Eval sizing for a FRESH MFFU Builder 25K.md",
+   "title": "Eval sizing for a FRESH MFFU Builder 25K",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 159,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/First payout, account by account.md",
+   "title": "First payout, account by account",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 109,
+   "links": 3
+  },
+  {
+   "path": "Research/What we learned/Funded Builder 25K payout policy.md",
+   "title": "Funded Builder 25K payout policy",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 200,
+   "links": 2
   },
   {
    "path": "Research/What we learned/Funded-phase money from the payout rules.md",
@@ -1245,6 +1332,17 @@
    "links": 4
   },
   {
+   "path": "Research/What we learned/MFFU rules audit.md",
+   "title": "MFFU rules audit",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 126,
+   "links": 3
+  },
+  {
    "path": "Research/What we learned/MNQ feed vs NQ backtest.md",
    "title": "MNQ feed vs NQ backtest",
    "type": "research",
@@ -1267,14 +1365,25 @@
    "links": 4
   },
   {
-   "path": "Research/What we learned/Mind - a thinking layer for Zlarior, ATLAS and BLITZ (similar-setup.md",
-   "title": "Mind - a thinking layer for Zlarior, ATLAS and BLITZ (similar-setup",
+   "path": "Research/What we learned/Mind - a thinking layer for Zlarior, ATLAS and the paper scalper.md",
+   "title": "Mind - a thinking layer for Zlarior, ATLAS and the paper scalper",
    "type": "research",
    "tags": [
     "research",
     "learned"
    ],
-   "words": 274,
+   "words": 279,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/Missed-money audit.md",
+   "title": "Missed-money audit",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 111,
    "links": 2
   },
   {
@@ -1289,6 +1398,17 @@
    "links": 6
   },
   {
+   "path": "Research/What we learned/Money ideas (night-moneyideas).md",
+   "title": "Money ideas (night-moneyideas)",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 81,
+   "links": 2
+  },
+  {
    "path": "Research/What we learned/Monte Carlo of the MFFU 50K eval.md",
    "title": "Monte Carlo of the MFFU 50K eval",
    "type": "research",
@@ -1297,6 +1417,17 @@
     "learned"
    ],
    "words": 124,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/More strategies on ONE MFFU account.md",
+   "title": "More strategies on ONE MFFU account",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 255,
    "links": 2
   },
   {
@@ -1311,6 +1442,39 @@
    "links": 3
   },
   {
+   "path": "Research/What we learned/NQ bot speed and fills.md",
+   "title": "NQ bot speed and fills",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 172,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/NQ live bot reliability.md",
+   "title": "NQ live bot reliability",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 196,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/NQ order flow lane A.md",
+   "title": "NQ order flow lane A",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 104,
+   "links": 3
+  },
+  {
    "path": "Research/What we learned/Night R&D (money + eval agent).md",
    "title": "Night R&D (money + eval agent)",
    "type": "research",
@@ -1318,7 +1482,7 @@
     "research",
     "learned"
    ],
-   "words": 209,
+   "words": 213,
    "links": 2
   },
   {
@@ -1333,14 +1497,80 @@
    "links": 3
   },
   {
-   "path": "Research/What we learned/Retail strategies on their own (EMA, MACD, support-resistance incl. ORB.md",
-   "title": "Retail strategies on their own (EMA, MACD, support-resistance incl. ORB",
+   "path": "Research/What we learned/Rapid EOD 25K - the fastest rule-legal pass.md",
+   "title": "Rapid EOD 25K - the fastest rule-legal pass",
    "type": "research",
    "tags": [
     "research",
     "learned"
    ],
-   "words": 255,
+   "words": 229,
+   "links": 3
+  },
+  {
+   "path": "Research/What we learned/Rapid EOD 25K launch check.md",
+   "title": "Rapid EOD 25K launch check",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 231,
+   "links": 3
+  },
+  {
+   "path": "Research/What we learned/Rapid EOD 50K readiness.md",
+   "title": "Rapid EOD 50K readiness",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 221,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/Rapid EOD funded refit.md",
+   "title": "Rapid EOD funded refit",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 203,
+   "links": 3
+  },
+  {
+   "path": "Research/What we learned/Red team 2 of the live bot.md",
+   "title": "Red team 2 of the live bot",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 155,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/Red team of tonight's live code.md",
+   "title": "Red team of tonight's live code",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 133,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/Retail strategies on their own.md",
+   "title": "Retail strategies on their own",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 250,
    "links": 4
   },
   {
@@ -1363,6 +1593,17 @@
     "learned"
    ],
    "words": 124,
+   "links": 3
+  },
+  {
+   "path": "Research/What we learned/S2 edge.md",
+   "title": "S2 edge",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 220,
    "links": 3
   },
   {
@@ -1454,6 +1695,17 @@
    "links": 4
   },
   {
+   "path": "Research/What we learned/The millionaire plan (M1).md",
+   "title": "The millionaire plan (M1)",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 251,
+   "links": 2
+  },
+  {
    "path": "Research/What we learned/The money plan on today's settings (night).md",
    "title": "The money plan on today's settings (night)",
    "type": "research",
@@ -1461,8 +1713,19 @@
     "research",
     "learned"
    ],
-   "words": 234,
+   "words": 240,
    "links": 3
+  },
+  {
+   "path": "Research/What we learned/The paper scalper (the noise-area scalp) on MFFU.md",
+   "title": "The paper scalper (the noise-area scalp) on MFFU",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 227,
+   "links": 4
   },
   {
    "path": "Research/What we learned/The scaling plan - from 2 accounts (LIT 50K + ATLAS 25K) to 10, when.md",
@@ -1473,6 +1736,17 @@
     "learned"
    ],
    "words": 237,
+   "links": 2
+  },
+  {
+   "path": "Research/What we learned/Three MFFU Builder levers for money sooner.md",
+   "title": "Three MFFU Builder levers for money sooner",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 288,
    "links": 2
   },
   {
@@ -1520,6 +1794,17 @@
    "links": 2
   },
   {
+   "path": "Research/What we learned/Why we win, why we lose.md",
+   "title": "Why we win, why we lose",
+   "type": "research",
+   "tags": [
+    "research",
+    "learned"
+   ],
+   "words": 175,
+   "links": 3
+  },
+  {
    "path": "Research/What we learned/Win rate and more trades.md",
    "title": "Win rate and more trades",
    "type": "research",
@@ -1531,14 +1816,14 @@
    "links": 5
   },
   {
-   "path": "Research/What we learned/Zlarior eval size worked out state by state (dynamic programming,.md",
-   "title": "Zlarior eval size worked out state by state (dynamic programming,",
+   "path": "Research/What we learned/Zlarior eval size worked out state by state.md",
+   "title": "Zlarior eval size worked out state by state",
    "type": "research",
    "tags": [
     "research",
     "learned"
    ],
-   "words": 236,
+   "words": 234,
    "links": 3
   },
   {
@@ -1553,17 +1838,6 @@
    "links": 4
   },
   {
-   "path": "Research/Writeups/BLITZ research - its own Builder 25K.md",
-   "title": "BLITZ research - its own Builder 25K",
-   "type": "research",
-   "tags": [
-    "research",
-    "second-strategies"
-   ],
-   "words": 467,
-   "links": 4
-  },
-  {
    "path": "Research/Writeups/Kalshi edges - why it loses and what might work.md",
    "title": "Kalshi edges - why it loses and what might work",
    "type": "research",
@@ -1571,7 +1845,7 @@
     "research",
     "kalshi"
    ],
-   "words": 309,
+   "words": 325,
    "links": 4
   },
   {
@@ -1597,14 +1871,14 @@
    "links": 4
   },
   {
-   "path": "Research/Writeups/Second strategies night - ATLAS and BLITZ on the 25K.md",
-   "title": "Second strategies night - ATLAS and BLITZ on the 25K",
+   "path": "Research/Writeups/Second strategies night - ATLAS and the paper scalper on the 25K.md",
+   "title": "Second strategies night - ATLAS and the paper scalper on the 25K",
    "type": "research",
    "tags": [
     "research",
     "second-strategies"
    ],
-   "words": 464,
+   "words": 484,
    "links": 4
   },
   {
@@ -1615,7 +1889,18 @@
     "research",
     "money"
    ],
-   "words": 467,
+   "words": 477,
+   "links": 4
+  },
+  {
+   "path": "Research/Writeups/The paper scalper research - its own Builder 25K.md",
+   "title": "The paper scalper research - its own Builder 25K",
+   "type": "research",
+   "tags": [
+    "research",
+    "second-strategies"
+   ],
+   "words": 476,
    "links": 4
   },
   {
@@ -1782,8 +2067,8 @@
     "trading",
     "words"
    ],
-   "words": 102,
-   "links": 11
+   "words": 103,
+   "links": 12
   },
   {
    "path": "Trading/Glossary/Breakeven.md",
@@ -1837,8 +2122,8 @@
     "trading",
     "words"
    ],
-   "words": 78,
-   "links": 7
+   "words": 93,
+   "links": 10
   },
   {
    "path": "Trading/Glossary/Daily loss limit.md",
@@ -1991,7 +2276,7 @@
     "trading",
     "words"
    ],
-   "words": 120,
+   "words": 122,
    "links": 12
   },
   {
@@ -2024,7 +2309,7 @@
     "trading",
     "words"
    ],
-   "words": 120,
+   "words": 126,
    "links": 12
   },
   {
@@ -2156,8 +2441,8 @@
     "trading",
     "words"
    ],
-   "words": 59,
-   "links": 4
+   "words": 66,
+   "links": 5
   },
   {
    "path": "Trading/MFFU rules that matter.md",
@@ -2168,7 +2453,7 @@
     "mffu",
     "moc"
    ],
-   "words": 688,
+   "words": 700,
    "links": 16
   },
   {
@@ -2313,10 +2598,9 @@
    "tags": [
     "trading",
     "strategy",
-    "atlas",
-    "blitz"
+    "atlas"
    ],
-   "words": 402,
+   "words": 420,
    "links": 7
   },
   {
@@ -2485,7 +2769,7 @@
     "trading",
     "moc"
    ],
-   "words": 115,
+   "words": 117,
    "links": 11
   },
   {

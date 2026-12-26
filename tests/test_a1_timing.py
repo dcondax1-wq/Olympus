@@ -359,6 +359,8 @@ def t_early(real=True):
     td = (e + pd.Timedelta(hours=6)).dt.strftime("%Y-%m-%d")
     last = (e.dt.hour * 60 + e.dt.minute).groupby(td).last()
     short = {k: int(v) + 5 for k, v in last.items() if v < 1015}
+    if ec(td.iloc[-1]) is None:
+        short.pop(td.iloc[-1], None)            # the file's newest day can stop at any bar (fetched mid-session): no session end to judge yet
     one_off = {"2025-01-09": "national day of mourning (President Carter): CME equity halted 09:30 ET; a one-off, not coded"}
     bad = {k: (v, ec(k)) for k, v in short.items() if ec(k) != v and k not in one_off}
     # Good Friday 2026 traded to 09:15 (last 5m bar 09:10): the rule's 09:15 matches; a day the export cut short is a data gap

@@ -315,8 +315,8 @@ def part7(tmp):
         check(f"7. {day} has one LIT trade in the backtest", False, want)
         return
     t0 = want[0]
-    out = {}
-    for take in (False, True):
+
+    def one(take):
         held = {}
 
         def hook(bot, take=take, held=held):
@@ -328,8 +328,9 @@ def part7(tmp):
         b = held["bot"]
         ent = [r for r in b.ledger if r.get("side") in ("buy", "sell") and int(r.get("entry_t") or 0) == int(t0["entry_t"])]
         exi = [r for r in b.ledger if r.get("side") == "exit" and int(r.get("entry_t") or 0) == int(t0["entry_t"])]
-        out[take] = {"ent": ent, "exi": exi, "days": b.eval_days(), "pushed": [f"{p.get('title')} | {p.get('body')}" for p in held["pushed"]]}
-    r, c = out[False], out[True]
+        return {"ent": ent, "exi": exi, "days": b.eval_days(), "pushed": [f"{p.get('title')} | {p.get('body')}" for p in held["pushed"]]}
+    from tests.par import fork_map
+    r, c = fork_map(one, (False, True))                  # the refused and the taken entry: two separate bots, side by side
     check(f"7. LIT {day}: the refused entry was sent once, NOT OK", len(r["ent"]) == 1 and (r["ent"][0].get("result") or {}).get("ok") is False,
           r["ent"])
     np_ = [x for x in r["pushed"] if "NOT placed" in x]

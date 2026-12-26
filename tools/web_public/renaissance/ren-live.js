@@ -5,7 +5,7 @@
  * model(raw, nowS) is pure (tests run it in node). load() fetches; fill() writes text only (textContent, never HTML from data).
  * Nothing is invented: a part with no data says "waiting for data"; old data says how old. window.REN = { model, load, fill, last }. */
 import * as T from '../olympus/truth.js?v=r22';
-import * as B from '../nq/nqbars.js?v=b4';
+import * as B from '../nq/nqbars.js?v=b5';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});
@@ -24,11 +24,12 @@ const usd0 = (x, sign) => usd(num(x) == null ? null : Math.round(x), sign);
 const tone = (v) => (num(v) == null ? '' : v > 0.5 ? 'pos' : v < -0.5 ? 'neg' : '');
 
 /** New York calendar parts of epoch seconds -> { day: 'YYYY-MM-DD', wd: 'Tue', md: 'Dec 8', hm: '9:41 AM' } */
+let ET_FMT = null, DAY_FMT = null;   // one formatter each for the page: building them is the slow part
 export function et(t) {
   try {
-    const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' })
+    const p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: 'short', day: 'numeric', weekday: 'short', hour: 'numeric', minute: '2-digit' }))
       .formatToParts(new Date(t * 1000)).forEach((x) => { p[x.type] = x.value; });
-    const d = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000));
+    const d = (DAY_FMT = DAY_FMT || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' })).format(new Date(t * 1000));
     return { day: d, wd: p.weekday, md: `${p.month} ${p.day}`, hm: `${p.hour}:${p.minute} ${p.dayPeriod || ''}`.trim() };
   } catch (e) { return { day: '', wd: '', md: '', hm: '' }; }
 }
@@ -38,7 +39,7 @@ export function dayWords(ymd, nowS) {
   if (ymd === today) return 'Today';
   const diff = Math.round((dayOf(ymd) - dayOf(today)) / 86400);
   if (diff === 1) return 'Tomorrow';
-  const e = et(dayOf(ymd)); return diff > 1 && diff < 7 ? `${e.wd} ${e.md.split(' ')[1]}` : `${e.wd} ${e.md}`;
+  const e = et(dayOf(ymd)); return `${e.wd} ${e.md}`;
 }
 const hm12 = (hhmm) => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || '')); if (!m) return ''; let h = +m[1]; const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h}:${m[2]} ${ap}`; };
 export function ago(sec) {
@@ -222,7 +223,7 @@ export function model(raw, nowS) {
   for (const e of arr(obj(R.news).events)) {
     if (!isObj(e) || !e.date || e.date < today) continue;
     const d = dayOf(e.date); if (d - now > 8 * 86400) continue;
-    ev.push({ date: e.date, time: String(e.time || ''), at: hm12(e.time), title: String(e.title || ''), kind: 'news', impact: String(e.impact || '') });
+    ev.push({ date: e.date, time: String(e.time || ''), at: hm12(e.time), title: String(e.title || '').replace(/^FOMC\b/, 'Fed'), kind: 'news', impact: String(e.impact || '') });
   }
   const K7ID = { mffu50k_eval: 'lit' }, have = new Set(out.accounts.map((a) => a.id));   // a slot that never traded (not bought) has no clock
   const BID = { zlarior: 'lit', atlas: 'atlas', rapid1: 'rapid', rapid2: 'rapid2', fresh25: 'b25k_2' };   // a stopped bot's post drops the other accounts: the last report still counts them
@@ -379,7 +380,7 @@ export function brief(m) {
   const B2 = [];
   if (m.nq.price != null) B2.push({ t: `NQ ${m.nq.price.toLocaleString('en-US', { maximumFractionDigits: 2 })}`, s: m.nq.live ? `Live bars from your PC · last ${et(m.nq.lastT).hm} ET` : 'From the PC report', tone: 'info' });
   const nx = m.events.filter((e) => e.kind === 'news').slice(0, 2);
-  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: 'High-impact · the bots trade through these', tone: 'warn' });
+  if (nx.length) B2.push({ t: nx.map((e) => `${e.title.replace(/\s*\(.*\)$/, '')} ${e.dayLc} ${e.at}`).join(' · '), s: m.pc.planned || m.pc.state === 'down' || (m.ops && m.ops.armed && m.ops.armed.paused) ? 'Big news · prices can jump' : 'Big news · the bots trade through these', tone: 'warn' });
   if (m.atlas && m.atlas.toGo != null) B2.push({ t: m.atlas.toGo > 0 ? `ATLAS is ${usd0(m.atlas.toGo)} from its first payout ($250 at $1,350).` : 'ATLAS can ask for its first payout now.', s: `Sim-funded balance ${usd0(m.atlas.balance)} · MFFU counts from $0`, tone: 'good' });
   if (m.lit && m.lit.toGo != null) B2.push({ t: `${(window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'} 50K is ${usd0(m.lit.toGo)} from passing.`, s: `${usd0(m.lit.room)} drawdown room left`, tone: 'good' });
   return B2;

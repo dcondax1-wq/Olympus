@@ -5,7 +5,7 @@ Owner: "anything we could ever need again, whether adding strategies or such, sh
 | Step | Who | What | Time |
 |---|---|---|---|
 | 1 | Claude | `python -X utf8 tools/new_strategy.py <id> --label "one plain line"`: lane switch (OFF), proof script, test, Decide card | 1 min |
-| 2 | Claude | Fill `research/lanes/<id>/proof.py` `run()` by the strategy-test protocol (futures data only, costs in, both 2026 halves + 2021-25, 2-4 trades/week; check "Tested and rejected" in STATE first). Run it: `PROOF.json` says passed or not | hours |
+| 2 | Claude | Fill `research/lanes/<id>/proof.py` `run()` by the strategy-test protocol (futures data only, costs in, both 2026 halves + 2021-25, any trade count (owner 12-21); check "Tested and rejected" in STATE first). Run it: `PROOF.json` says passed or not | hours |
 | 3 | Claude | `python -X utf8 -m tests.test_lane_<id>` green; fill `signal()`; the lead wires it into a bot behind `is_on()` and ships | 1 h |
 | 4 | Lead | Add `research/lanes/<id>/decide_card.json` to the Decide cards | 1 min |
 | 5 | Owner | Phone: YES on the card, or PC Control page, "Switch on at my next START" (queues `lane:<id>`) | 10 s |

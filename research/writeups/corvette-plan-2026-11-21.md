@@ -61,7 +61,7 @@ CORVETTE MONEY PLAN (2026-11-21). Research only. No repo file edited, nothing pu
     - Alpha Futures: https://help.alpha-futures.com/en/articles/9508585-prohibited-trading-practices
 
 ## 2. When each car is affordable (cash; loan test shown)
-"Cash needed" = Maryland out-the-door price + a $3,000 eval reserve + 6 months of age-25 insurance.
+"Cash needed" = Maryland out-the-door price + a $3,000 eval reserve + 6 months of insurance.
 
 | Car | Out the door / cash needed | 20% down if a loan ever passes | Payment, 60 mo at 8.81% / income it needs (4x) | MFFU + 3 buys | + Lucid x5: middle month (chance by Sep if MFFU freezes) | Bad 1-in-10 |
 |---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ CORVETTE MONEY PLAN (2026-11-21). Research only. No repo file edited, nothing pu
 **Loan check against bad-case income** (1-in-10 runs, average of the last 3 months):
 - With MFFU + Lucid, the bad case peaks at $3,850 in June 2027 and falls to $2,160 by September.
 - If MFFU freezes, it peaks at $2,920 in May and falls to about $0 by July.
-- Add insurance (about $390-590/mo at age 25, $270-410 more at age 20) and no car passes in any month.
+- Add insurance (about $390-590/mo or more) and no car passes in any month.
 - Lenders usually want 2 years of tax returns for 1099 income. That is general practice, not checked against a source.
 
 **Real-money rule for later:** a loan only once the smallest of your last 3 real months (after the 30% pot) is at least 4x the payment, and that holds after at least one firm's live move.

@@ -7,7 +7,7 @@
 // 3D through the ONE shared engine (NQX.gl.view, lane gl); no WebGL / low power / reduced motion -> an SVG poster of the same orbits.
 // Privacy: lane names only (no ids, no last digits, no person), BLITZ / acctc / acctrb never enter. Text only via textContent. Sends nothing.
 // API: window.NQX.worlds.mount(el, ctx) -> { refresh(), model(), destroy() }; ctx = { base?, demo?, feed? } (as NQX.accounts.mount).
-import * as LAND from './x-worlds-landm.js?v=7';
+import * as LAND from './x-worlds-landm.js?v=8';
 
 const NS = (window.NQX = window.NQX || {});
 const HIDE = /blitz|acctc|acctrb/i;
@@ -88,7 +88,7 @@ export function planetsFromSnap(S) {
 const REL = (b, p) => new URL(p, b).href;
 export async function accountsApi(base) {
   if (NS.accounts && typeof NS.accounts.build === 'function' && typeof NS.accounts.load === 'function') return NS.accounts;
-  try { await import(REL(base, './x-accounts.js?v=53')); } catch (_) { /* below */ }
+  try { await import(REL(base, './x-accounts.js?v=54')); } catch (_) { /* below */ }
   return NS.accounts && NS.accounts.build ? NS.accounts : null;
 }
 export function loadScript(src, ok) {

@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import ast
 import collections
+import dataclasses
 import datetime as dt
 import json
 import os
@@ -81,6 +82,15 @@ class Data:
         self.lit = sorted(({"entry_t": int(t["entry_t"]), "exit_t": int(t["exit_t"])} for t in lt), key=lambda x: x["entry_t"])
         self.ref = {k: [t for t in json.load(open(os.path.join(ROOT, f), encoding="utf-8"))["trades"]
                         if "2026-01-01" <= t["day"] <= "2026-10-16"] for k, f in REF_FILE.items()}
+        # the references keep the price basis they were made on; each later quarterly roll lifted data/ by its gap (Dec 2026: +276.75), and
+        # a target that is a % of the price moves with it. The bars go back to the references' basis (tests/test_second_route.py)
+        from tests.test_second_route import ref_basis_gaps
+        built = max(str(json.load(open(os.path.join(ROOT, f), encoding="utf-8")).get("built") or "") for f in REF_FILE.values())
+        self.gap = ref_basis_gaps(built or "2026-10-22")["NQ"]
+        if self.gap:
+            for c in ("open", "high", "low", "close"):
+                self.df5[c] = self.df5[c] - self.gap
+            self.b1 = dataclasses.replace(self.b1, **{c: getattr(self.b1, c) - self.gap for c in "ohlc"})
         # LIT + Asia slot (cloud paper shadow): the stored research run (LIT executor, LIT size rule)
         ra = json.load(open(os.path.join(ROOT, "research", "runs", "lit_more_ent_asia_slot_rr3.json"), encoding="utf-8"))
         self.ref_asia = [{**dict(zip(ra["trade_cols"], a)), "exit_kind": ("TIME" if a[ra["trade_cols"].index("exit")] == "EOD"

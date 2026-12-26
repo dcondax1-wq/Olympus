@@ -1,0 +1,119 @@
+{
+ "lane": "q-links",
+ "done": false,
+ "summary": "Every link and button on the site is checked by a robot, dead ones are fixed, and a wrong address now lands on an Olympus page instead of a white error.",
+ "items": [
+  {
+   "t": "The button robot: one command follows every link and presses every button on the site, and names what is dead",
+   "k": "new",
+   "p": "tools/button_robot.py"
+  },
+  {
+   "t": "Every wrong or old address now shows an Olympus page with a way Home, a search box and the closest pages; before it was GitHub's own white error page",
+   "k": "new",
+   "p": "404.html"
+  },
+  {
+   "t": "Old bookmarks one folder too deep (/jarvis/nq/live.html) and old names (/mind/, /research/, /writeups/...) go straight to the right page",
+   "k": "new",
+   "p": "404.html"
+  },
+  {
+   "t": "Research answers on the Data page linked to a folder with no page (404 on the live site); each now opens the Research galaxy with its own star lit and its card one tap away",
+   "k": "fix",
+   "p": "renaissance/intel/judge.js, briefs.js, ask.js, renaissance/hubs/s_brain.js"
+  },
+  {
+   "t": "JARVIS on the two research pages asked for 13 files at addresses that do not exist (accounts, money, trades, rules, news); he now finds them from any page",
+   "k": "fix",
+   "p": "jarvis/data.js, jdata.js, brain.js"
+  },
+  {
+   "t": "JARVIS on two data hubs (Event clock, Scout) asked for the PC's status at a wrong address; fixed with the same change",
+   "k": "fix",
+   "p": "jarvis/data.js"
+  },
+  {
+   "t": "JARVIS asked for the unpublished Kalshi file on every page he opened on: now once per app open",
+   "k": "fix",
+   "p": "jarvis/data.js"
+  },
+  {
+   "t": "Kalshi Lab > Evidence asked for a file that was never published before it found the real one",
+   "k": "fix",
+   "p": "kalshilab/js/app.js"
+  },
+  {
+   "t": "'Read the write-up' in Data City's brain opened a missing file; it opens the note's star in the Research galaxy now",
+   "k": "fix",
+   "p": "cities/brain.js"
+  },
+  {
+   "t": "Two status cards (ATLAS, Observatory) were empty files that failed to read; they are valid again",
+   "k": "fix",
+   "p": "atlas/jarvis.json, observatory/jarvis.json"
+  },
+  {
+   "t": "Two demo sites loaded their 3D engine from above the site folder (works on the phone by luck, breaks on the PC link)",
+   "k": "fix",
+   "p": "agency/demos/stage.js"
+  },
+  {
+   "t": "The version tool rewrote a sample line in the merge helper's own test on every JARVIS change; it leaves it alone now",
+   "k": "fix",
+   "p": "tools/bump_versions.py"
+  },
+  {
+   "t": "Proven: data and code files without a version tag come from the phone's saved copy first, so numbers are one open old, and after an update the new page runs old code. Fix ready and tested, waits for the lead (sw.js)",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "Deep Field, Kalshi Lab and Aether are not on the phone worker's app-folder list; both labs also ask GitHub for the newest scan, so with signal they still catch up",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "The Data room saves a fresh 245 KB copy of the knowledge graph on the phone every 5 minutes it is used and never deletes one (5 asks = 5 copies); same fix",
+   "k": "found",
+   "p": "sw.js"
+  },
+  {
+   "t": "Personal: opening JARVIS from the page threw an error on every press; fixed",
+   "k": "fix",
+   "p": "renaissance/personal.js"
+  },
+  {
+   "t": "JARVIS (More, full screen) and Home loaded the planner's code under a second address, so it was missing without signal; one address now, both pages complete offline",
+   "k": "fix",
+   "p": "jarvis/chain.js, renaissance/home-a.js, intros/planner-b.html"
+  },
+  {
+   "t": "Kalshi without signal: its worker saves the shared design files but never hands them out, so 20 files were missing. Fix ready and tested (6 left), waits for the lead",
+   "k": "found",
+   "p": "kalshi/sw.js"
+  },
+  {
+   "t": "60 pages of the site's map opened once, then again with no signal: 57 complete, More and JARVIS full screen fixed since, Kalshi waits for the lead",
+   "k": "test",
+   "p": "tools/button_robot.py --offline"
+  },
+  {
+   "t": "Taxes: the Maryland fee link was dead (the state moved it); it opens the state's page with the current list. The other links to outside sites open",
+   "k": "fix",
+   "p": "business/taxes.html, tools/button_robot.py --outside"
+  },
+  {
+   "t": "5,136 pages read on paper, the thousands of agency demo pages included: no dead link left",
+   "k": "test",
+   "p": "whole site"
+  }
+ ],
+ "wire": [
+  "tools/web_public/sw.js: git apply research/wave1226/q-links-sw.patch (newest numbers first with a 1.2 s limit, app folders 2.5 s at most on a weak signal, one saved copy per file)",
+  "tools/web_public/kalshi/sw.js: git apply research/wave1226/q-links-kalshi-sw.patch (shared design files answered offline); then python tools/bump_versions.py --apply"
+ ],
+ "left": [
+  "The two worker patches (sw.js, kalshi/sw.js) need the lead: those files are off limits for lanes"
+ ]
+}

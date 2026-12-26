@@ -317,7 +317,7 @@ function start() {
   (async () => {
     const [a, b, c] = await Promise.allSettled([get('registry.json'), get('sources.json'), get('events.json')]);
     if (a.status !== 'fulfilled') { S.err = String(a.reason); document.body.classList.add('is-empty'); $('obEmpty').hidden = false; $('obSum').textContent = 'No map yet'; root.dataset.view = 'empty'; S.ready = true; return; }
-    let rd = null; if (!a.value.demo) try { rd = await reads(a.value, (await import('./core.js?v=1')).default); } catch (e) { S.err = 'core: ' + String(e && e.message || e); }
+    let rd = null; if (!a.value.demo) try { rd = await reads(a.value, (await import('./core.js?v=2')).default); } catch (e) { S.err = 'core: ' + String(e && e.message || e); }
     M = build(a.value, b.status === 'fulfilled' ? b.value : {}, c.status === 'fulfilled' ? c.value : {}, 0, rd);
     $('obDemo').hidden = !M.demo;
     listView(); strip(); labels();

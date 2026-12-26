@@ -75,7 +75,8 @@
   function lead(accounts, now) {
     const L = (accounts || []).map((a) => view(a, now)).filter((v) => v.last); if (!L.length) return { t: 'Last days not reported yet', s: '' };
     const d = L.reduce((m, v) => (v.last < m ? v.last : m), L[0].last), W = L.filter((v) => v.last === d), n = W[0].days;
-    return { t: (W.length === 1 ? W[0].name + ' needs a trade by ' : W.length + ' accounts need a trade by ') + WD(d), s: (W.length === 1 ? '' : W.map((v) => v.name).join(' and ') + ' · ') + inDays(n), days: n };
+    const due = accounts.filter((a) => W.some((v) => v.name === a.name)), ka = due.length > 0 && due.every((a) => a.clock && a.clock.on);   // the bot's own 7-day trade: never his job
+    return { t: (W.length === 1 ? W[0].name + ' needs a trade by ' : W.length + ' accounts need a trade by ') + WD(d), s: (W.length === 1 ? '' : W.map((v) => v.name).join(' and ') + ' · ') + inDays(n) + (ka ? '. The keep-alive places it (1 MNQ) once the PC and the bot are on: nothing for you to trade.' : ''), days: n };
   }
   /** where the numbers come from, in one line */
   function source(accounts, feed) {

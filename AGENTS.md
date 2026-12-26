@@ -8,13 +8,13 @@ The short version:
   The owner switches the real account on himself.
 - **LIT is the strategy** (`engine/lit.py`, `live_model.json`, `STRATEGY.md`). Don't change live trading or sizing settings
   in `live_model.json` / `live_model_lit.json` unless the owner asks and the change passes the LIT rule: better in both
-  Jan-Jun 2026 and Jul-Oct 2026 (net $ and the MFFU 2-week pass rate), any trade count (owner 12-21).
+  Jan-Jun 2026 and Jul-Oct 2026 (net $ and the MFFU 2-week pass rate); any trade count (owner 12-21).
 - **Futures data only** (TradingView NQ1!/ES1! exports in `data/`, NinjaTrader live bars). No Yahoo, no CFDs.
 - **No secrets** in the repo or in chat.
-- **Work on your own branch and open a pull request into `pc`** (`dcondax1-wq/Olympus` branch `pc` is the one home; `main` holds only a README).
-  Never push to `pc` or `main` yourself, and never to a `claude/...` branch
+- **TRADING IS OFF** until the owner says otherwise: read the first hard rule in `CLAUDE.md`. Which page is true today: `docs/INDEX.md`.
+- **`dcondax1-wq/Olympus` branch `pc` is the one home.** Work on your own branch and tell the lead when it is ready. Never push to `pc` or `main`, and never to a `claude/...` branch
   (Claude works there; two agents on one branch overwrite each other).
-- Before opening a PR run: `python -m engine.ninjatrader --selftest` (55/55), `python -X utf8 -m engine.sizing`,
+- Before handing in run: `python -m engine.ninjatrader --selftest` (55/55), `python -X utf8 -m engine.sizing`,
   `python -X utf8 -m tests.test_lit_live --days --bot` (120/120), and the tests for what you touched (`tests/`).
 - Never commit `cache/dash/*`, `data/VIX_1d.csv`, `data/VXN_1d.csv`.
 - Good, safe jobs: dashboard pages (`tools/web_public/`, `web_next/`), docs, research tools that only read files

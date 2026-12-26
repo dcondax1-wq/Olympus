@@ -9,11 +9,11 @@ Goal: every armed account listed in NinjaTrader, live bars, the bot ON and armed
 Paper only for Claude: never arm live, never place or send an order. Remote commands update / restart / status / pause are allowed, after
 hours and flat only (owner 12-22 ~21:20 ET); arming, starting a real account and trades are his clicks only. Reply rules as CLAUDE.md: one short table, $ where it matters, at most 3 steps.
 
-**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT and never lift the pause. The only clicks: a 1-MNQ keep-alive by hand if he said yes to it.
+**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT and never lift the pause. The only clicks: a 1-MNQ keep-alive by hand if he said yes to it, and only while the bot is stopped (docs/PANIC.md).
 
 1. Read (one command each):
    ```bash
-   cd /home/user/olympus && git pull -q https://github.com/dcondax1-wq/Olympus pc
+   cd "$(git rev-parse --show-toplevel)" && git pull -q https://github.com/dcondax1-wq/Olympus pc
    python tools/board.py read | head -40                  # owner notes, events, Decide taps
    python3 tools/run_everything.py                         # the PC's newest post -> PC, data, accounts, THE next click
    ```

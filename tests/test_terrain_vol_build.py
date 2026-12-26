@@ -244,7 +244,7 @@ def browser():
             check("vol: 0 page errors", not errs, errs)
             check("vol: the fear curve in plain words (contango / backwardation / mixed)", r["term"] and r["shape"] in ("contango", "backwardation", "mixed")
                   and re.search(r"Calm curve|Fear right now|Mixed curve", r["w"]), r)
-            check("vol: 5-day outlook, 5 cells, each calm / breezy / stormy / closed", r["cells"] == 5 and all(x in ("calm", "breezy", "stormy", "closed") for x in r["lv"]), r["lv"])
+            check("vol: the days ahead (days already over are dropped), each calm / breezy / stormy / closed", 0 <= r["cells"] <= 5 and all(x in ("calm", "breezy", "stormy", "closed") for x in r["lv"]), r["lv"])
             check("vol: expected move +-N pts and the usual range X-Y pts", re.match(r"^±[\d,]+ pts$", r["move"]) and re.match(r"^[\d,]+–[\d,]+ pts$", r["usual"]), (r["move"], r["usual"]))
             check("vol: no sideways scroll, no $ / account word / bot name", r["sw"] <= 403 and not BAD.search(r["txt"]) and not BOTS.search(r["txt"]))
             pg.close()

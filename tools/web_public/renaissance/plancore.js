@@ -130,9 +130,10 @@ export function parseWindow(text) {
   return null;
 }
 /** New York's date and minute at an instant (ms) */
+let ET_FMT = null;   // one formatter for the page: building it is the slow part
 export function etAt(ms) {
   try {
-    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms));
+    const p = (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })).formatToParts(new Date(ms));
     const g = (k) => (p.find((x) => x.type === k) || {}).value, date = `${g('year')}-${g('month')}-${g('day')}`;
     if (validDay(date)) return { date, min: (Number(g('hour')) % 24) * 60 + Number(g('minute')) };
   } catch (e) { /* no Intl time zones: below */ }

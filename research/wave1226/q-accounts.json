@@ -1,0 +1,280 @@
+{
+ "lane": "q-accounts",
+ "done": false,
+ "summary": "The account pages show your real last balances again, and ATLAS's first payout is $921 away in profit but needs about $1,352 because of the 50% best-day rule.",
+ "items": [
+  {
+   "t": "All five cards showed '-' for the balance while the PC was silent; they show the last real report: $51,238, $429, $25,238, $24,886 and $25,155.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "'Room left, all' was '-'; it is $3,697, the sum of the five rooms in the Dec 23 report.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "The P&L calendar said 'no closed real trades' with 36 real fills on file; it now shows them (they add up to +$1,043.23 since Oct 28, December +$99) and says the file is incomplete.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "Four-figure days (-$1,189) were cut off in the calendar cell on a phone; calendar text is 13 px.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "Pass chances and dates kept running while trading is off; every card says 'Forecast on hold: no trading until Tue Jan 5'.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "The 7-day warning now says when the PC has to be on: that day, before 3:15 PM ET.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "ATLAS's best day (+$676.20 on Dec 2) is more than half its $429 profit. MFFU wants half or less, so the first payout opens at about $1,352, not $1,350. The page called this check OK with a best day of $0.",
+   "k": "found",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "ATLAS's payout checks said '0 of 2 days' and 'no funded trade yet'; it has at least 7 traded days since it was funded (trades on file; the PC had counted 10 by Dec 21).",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout bar ran to $1,000 at $2,100 ($1,671 to go); your first payout is MFFU's minimum: $250 at $1,350, $921 to go.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "'As of 8:53 PM, 20 h ago' sat on numbers from Wednesday 3:11 PM; the page now gives the report's own time.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "'Next payout most likely Jan 12' and the first-payout dates are not shown while trading is off: they were made for accounts that trade.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "Zlarior 50K's card showed $50,012 with $2,988 to pass: the stopped bot's paper copy. It now shows $51,238, $1,762 to pass and the report's date.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The week read -$468 under days that add up to -$469; the real figure is -$468.50 and both now round the same way.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "13 'missed' trades included 7 from days you had trading paused or the PC off; those are marked 'off by choice' and 6 remain.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The grade told you to 'fix the cause', 'check arming' and that Zlarior 'aims for 2-4 a week'; while trading is off it asks nothing and any trade count is fine.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "Two ATLAS rows said 'account was locked' (true in November, not on Dec 22); they say the trade was not taken on the real account.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "'Not in this build: PC ledgers (per-trade fills...)' is now one plain sentence.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The journal stopped at Oct 28; it now holds the real trades up to Dec 22, one card per signal with the $ of all accounts added up.",
+   "k": "fix",
+   "p": "journal/index.html"
+  },
+  {
+   "t": "Each card says how many accounts took it and that it is real MFFU, not paper.",
+   "k": "fix",
+   "p": "journal/index.html"
+  },
+  {
+   "t": "The payout page tells the 50% rule from the trades on file: at least 7 days traded, best day $676 on Dec 2, so the first payout opens at $1,352.",
+   "k": "new",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "A backtest trade on a day you had everything off no longer counts as missed for any bot.",
+   "k": "fix",
+   "p": "renaissance/hqcore.js"
+  },
+  {
+   "t": "Each account's $ is split by whose setup made it (Zlarior or ATLAS), used on Bots HQ.",
+   "k": "new",
+   "p": "renaissance/hqcore.js"
+  },
+  {
+   "t": "This old page is retired (it opens Business instead), so its 'type your live phrase' step reaches nobody; not changed.",
+   "k": "found",
+   "p": "business/pass.html"
+  },
+  {
+   "t": "16 checks in under a second against the report, the trades file and MFFU's rules.",
+   "k": "test",
+   "p": "tests/test_w26_q_accounts.mjs"
+  },
+  {
+   "t": "Updated to the first-payout rule and to the journal's new source.",
+   "k": "result",
+   "p": "tests/test_money_health.py, tests/test_journal_page.py"
+  },
+  {
+   "t": "The bot's edge page showed only the good 2026 numbers (+$4,648 a month in the backtest). It now also says that over the last 40 sessions the same backtest lost $979 a month, 14 trades.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "'Zlarior has lost 4 trades in a row' counted a paper trade; the page says 1 of the 4 was paper.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "Chart words of 9 to 11 px on the edge page are 13 px, with each chart's explanation in a normal line under it.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The chart said 'Gold = now' for a blue bar; notes meant for the builder and a file name are gone.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The edge page told you which hours 'to be at the desk'; removed while trading is off.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The rule history missed the last check: all 46 watched MFFU rules matched on Dec 18. The rules card on My MFFU Accounts still said Nov 18.",
+   "k": "fix",
+   "p": "renaissance/mffu.html, business/mffu.html"
+  },
+  {
+   "t": "'today -' reads 'today not known' on My MFFU Accounts, and its labels of 11 to 12 px are 13 px.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout page's footer no longer names a file or 'NT'.",
+   "k": "fix",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "My MFFU Accounts blamed the PC feed on a day you switched the PC off; it says so and dates the numbers. 'Right now' and 'rules right now' are headed as the last PC report.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The 7-day rule said 'needs the PC's ledger' on all five accounts; it names each last fill and MFFU's last day (Dec 28 or 29).",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "$923 beside $921 to the same payout: the extra $2 is the half-the-profit rule on the best day ($676), now said.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout card's days (7 or more) and best day (158% of the profit) were 'not in the last PC report'; they come from the trades on file.",
+   "k": "fix",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "The journal's week said -$468 where the week page says -$469; both say -$469, with the date in words.",
+   "k": "fix",
+   "p": "journal/index.html"
+  },
+  {
+   "t": "The list of real trades is missing fills: it adds up to -$383 for Zlarior 50K where the balance is up $1,351 (Dec 21), and -$406 for Zlarior 25K #2 where it is up $239. The P&L calendar now says the balances are the truth.",
+   "k": "found",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "The next-buy card read '00 (4 free funded slots': its price was cut at the dot. Fixed, and while trading is off it says there is nothing to buy.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "File names and 'rows not in the post' are gone from the MFFU center's notes.",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "Two red suites of this lane are green: they expected four accounts, old Rapid balances and an old line order (mffu_center 41 of 41, accounts_screen 40 of 40).",
+   "k": "test",
+   "p": "tests/test_mffu_center.py, tests/test_accounts_screen.py"
+  },
+  {
+   "t": "The MFFU center said '0 of at least 4' trading days when the count was simply not in the report. It now says at least 3 (4 needed), or at least 7 for ATLAS, from the trades on file.",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "ATLAS's payout list left out the rule that binds: best day $676 is 158% of the $429 profit, met at about $1,352.",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "A sentence about the Rapid accounts was broken: 'the LIT and ATLAS signals section 5), with'.",
+   "k": "fix",
+   "p": "renaissance/hqcore.js"
+  },
+  {
+   "t": "The edge page dated ATLAS's real trades to Dec 15; they run to Dec 22. 'BE' reads break-even, '1 trades' reads 1 trade.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The profit curve on the edge page was drawn in loss red for a gain of $43,817; it is blue.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "The strip of round dials on My MFFU Accounts showed four of the five accounts (Zlarior 25K #2 was missing) and cut their names. Removed: every account has its own bar on the page.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The payout fan said 'today' for balances of Dec 21; it says the day.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  },
+  {
+   "t": "'Twin' is 'backtest' everywhere on the week page.",
+   "k": "fix",
+   "p": "nq/week.html"
+  },
+  {
+   "t": "The simulated chances in the MFFU center say trading is paused until Jan 5, so their clock is stopped; a missing best / worst day says so instead of '- / -'.",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "'Real money' on the edge page called evaluation trades money. It says real MFFU accounts (evaluations and sim funded) and that some fills are missing from the list.",
+   "k": "fix",
+   "p": "journal/edge.html"
+  },
+  {
+   "t": "'2 accounts need a trade by Mon Dec 28' read like an order to him. It adds that the keep-alive places it (1 MNQ) once the PC and the bot are on.",
+   "k": "fix",
+   "p": "nq/accounts.html"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "olympus/pulse.js tradeStats counts a signal once per account: the journal page's streak card says 8 losses where 3 signals in a row lost (then two break-evens); shared file, not changed",
+  "edge_chip.js still says ZEUS edge on My MFFU Accounts; shared file, not changed",
+  "tests that need Python's playwright could not run here",
+  "tools/week_review.py still writes the paper balance and the third Rapid that was never bought; the page corrects both, the builder is outside this lane",
+  "ATLAS's day count (at least 7) and best day come from the published trades, not from MFFU's own dashboard: check there before asking for money"
+ ]
+}

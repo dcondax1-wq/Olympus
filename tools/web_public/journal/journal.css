@@ -1,6 +1,6 @@
 /* Trade journal (NQ Summit look, 2026-12-15: flat #0f1012 page, #1a1b1e glass cards, Inter, gold accents only). The kit's tokens drive every colour; Jarvis's orb owns the bottom-right 80 x 160 px: the page ends 176 px above the
    bottom. Safe areas on every edge; no sideways scroll at 375 px; every tap target is at least 44 px; animations only without reduced motion and not in LITE. */
-:root { --j-acc: #7cc8ff; --j-rgb: 124, 200, 255; --good: #77db89; --bad: #ff8a8a; --warn: #f1984b;
+:root { --j-acc: #7cc8ff; --j-rgb: 124, 200, 255; --good: #77db89; --bad: var(--neg-ink, #ff8a8a); --warn: #f1984b;
   --st: var(--oly-st, env(safe-area-inset-top, 0px)); --sr: var(--oly-sr, env(safe-area-inset-right, 0px)); --sb: var(--oly-sb, env(safe-area-inset-bottom, 0px)); --sl: var(--oly-sl, env(safe-area-inset-left, 0px)); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html { background: var(--oly-bg, #0f1012); }
@@ -105,7 +105,7 @@ html.sheeted, html.sheeted body { overflow: hidden; }
 @keyframes d2 { from { transform: translate(6%, 4%) scale(1.1); } to { transform: translate(-10%, 0) scale(.9); } }
 @keyframes rise { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
 
-.ifplan { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ag-s3, #121519); border: 1px solid #4baff1; color: #4baff1; font-weight: 600; }
+.ifplan { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--ag-s3, #121519); border: 1px solid #4baff1; color: var(--acc-ink, #4baff1); font-weight: 600; }
 
 /* the stoic line (olympus/polis-life.js, QA round 6): one of the journal's own cards, same radius */
 #app > .pl-placed { border-radius: var(--oly-r-card, 16px); }

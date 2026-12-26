@@ -23,7 +23,7 @@ async function load(render) {
 }
 async function summary() {
   if (D.summary) return D.summary;
-  const r = await get('data/summary.md') || await get(RAW + 'docs/kalshilab/EXECUTIVE_SUMMARY.md');
+  const r = await get(RAW + 'docs/kalshilab/EXECUTIVE_SUMMARY.md');
   if (r) D.summary = M.md(await r.text()); return D.summary || null;
 }
 function build() {

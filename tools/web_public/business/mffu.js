@@ -152,7 +152,7 @@
     }
     // the first payout's date range (payday plan, ../nqdeep.js; night-nqdash2 2026-11-20): an ESTIMATE, said as one
     const K = window.NQ_DEEP, PD = window.MFFU_PAGE && window.MFFU_PAGE.payday;
-    if (K && PD && !/failed|lost/.test(a.stage || '')) {
+    if (K && PD && !(window.MFFU_PAGE && window.MFFU_PAGE.pause) && !/failed|lost/.test(a.stage || '')) {   // dates made for an account that trades are not shown while it does not
       const P = K.core.payout(a.name, PD, 'H2', todayET(now));
       if (P) {
         const ps = section(box, 'First payout · ESTIMATE · most likely ' + (P.med ? K.core.shortDay(P.med) : 'not in the plan'), false, 'payday-sec');
@@ -175,7 +175,7 @@
     if (a.start_date) kv(dl, 'Started', X.dayText(a.start_date) + (a.stats && a.stats.td ? ' · ' + a.stats.td + ' trading day' + (a.stats.td === 1 ? '' : 's') : ''));
     box.appendChild(dl);
     // the rules right now
-    const rs = section(box, 'MFFU rules right now · ' + summaryOf(a.rules), true, 'rules-sec');
+    const rs = section(box, (a.src && a.src.kind === 'snapshot' ? 'MFFU rules at the last PC report · ' : 'MFFU rules right now · ') + summaryOf(a.rules), true, 'rules-sec');
     rs.appendChild(rulesList(a.rules, now));
     // today's trades + the newest ones
     const ts = section(box, 'Trades today' + (a.today.length ? ' · ' + a.today.length + ' closed · ' + sgn(a.today_closed, true) : a.position ? ' · 1 open, none closed' : ' · none yet')
@@ -199,7 +199,7 @@
       kv(g, 'Trading days', String(s.td) + (a.last_trade ? ' · last ' + X.dayText(a.last_trade, true) : ''));
       ss.appendChild(g);
       ss.appendChild(el('p', 'note', 'From the bot\'s own ledger ' + asof(s.t, now) + '. MFFU also counts trades the bot did not place.'));
-    } else ss.appendChild(el('p', 'note', 'The stats come with the PC\'s next update (its "mf" post).'));
+    } else ss.appendChild(el('p', 'note', 'The stats come with the PC\'s next report.'));
     if (a.equity.length >= 2) { ss.appendChild(equity(a.equity)); ss.appendChild(el('p', 'note', 'P&L at each day\'s close')); }
     return box;
   }
@@ -209,6 +209,18 @@
     return b ? 'BROKEN: ' + b.label : c ? 'watch: ' + c.label : 'rules OK';
   }
 
+  /** the 7-day rule while the PC is silent: the weekly file's own clock (it counts the 1-micro keep-alive fills, trades.json does not) */
+  const CLOCK = { zlarior: ['Zlarior 50K', 'zlarior'], atlas: ['ATLAS 25K', 'atlas'], rapid1: ['Rapid EOD 25K', 'rapid1'], rapid2: ['Rapid EOD 25K #2', 'rapid2'], fresh25: ['Zlarior 25K #2', 'fresh25'] };
+  function weekClock(accounts, week, today) {
+    const w = ((week && week.weeks) || []).find((x) => x && x.clock && x.clock.length); if (!w) return;
+    for (const a of accounts) {
+      const x = (a.rules || []).find((q) => q.key === 'idle' && q.state === 'info'), c = w.clock.find((q) => (CLOCK[a.key] || []).includes(q.name));
+      if (!x || !c || !c.hard || c.last_fill > today || c.hard < today) continue;
+      const left = Math.round((Date.parse(c.hard) - Date.parse(today)) / 864e5);
+      x.state = left <= 2 ? 'close' : 'ok';
+      x.text = 'Last fill ' + X.dayText(c.last_fill, true) + ' · MFFU\'s last day is ' + X.dayText(c.hard, true) + '. The 1-micro keep-alive fills it when the PC is on.';
+    }
+  }
   function summaryOf(rules) {
     const n = (k) => rules.filter((r) => r.state === k).length;
     const b = n('broken'), c = n('close');
@@ -221,7 +233,7 @@
     if (a.target && a.target.left != null) return a.target.left > 0 ? ' · ' + usd(a.target.left) + ' to pass' : ' · target reached';
     const c = a.payout && a.payout.coach;
     if (c && c.request_today > 0) return ' · payout ready ' + usd(c.request_today);
-    if (c && c.need_more > 0) return ' · ' + usd(c.need_more) + ' to the payout';
+    if (c && c.need_more > 0) return ' · ' + usd(c.need_more) + ' to the payout' + (!c.cons_ok && c.cons_need > 0 && c.cons_need >= c.need_more ? ' (best day must be half the profit)' : '');
     return '';
   }
 
@@ -248,8 +260,9 @@
       const b = el('div', 'mv-bar'); const i = el('i'); i.style.width = Math.round(g.frac * 100) + '%'; b.appendChild(i); b.setAttribute('role', 'img');
       b.setAttribute('aria-label', g.label + ': ' + Math.round(g.frac * 100) + '%'); w.appendChild(b);
       if (g.sub) w.appendChild(el('small', 'mv-s', g.sub));
-      if (g.next) { const n = el('p', 'mv-next' + (g.next.today ? ' pos' : '')); n.textContent = g.next.text; w.appendChild(n); }
-      if (g.forecast) { const fc = el('p', 'mv-fc'); fc.appendChild(el('b', null, g.forecast.line)); fc.appendChild(el('small', null, (g.forecast.sample ? 'SAMPLE · ' : '') + g.forecast.src + ' · an estimate, not a promise')); w.appendChild(fc); }
+      if (g.next && !P.pause) { const n = el('p', 'mv-next' + (g.next.today ? ' pos' : '')); n.textContent = g.next.text; w.appendChild(n); }
+      if (P.pause) w.appendChild(el('p', 'mv-fc', 'Forecast on hold: no trading until ' + X.dayText(P.pause) + '.'));
+      else if (g.forecast) { const fc = el('p', 'mv-fc'); fc.appendChild(el('b', null, g.forecast.line)); fc.appendChild(el('small', null, (g.forecast.sample ? 'SAMPLE · ' : '') + g.forecast.src + ' · an estimate, not a promise')); w.appendChild(fc); }
       else w.appendChild(el('p', 'mv-fc', 'No forecast for this account yet.'));
       box.appendChild(w);
     }
@@ -261,10 +274,15 @@
     return box;
   }
 
+  /** when the balances were true: a saved copy is published every few hours, its numbers are from the PC's last report */
+  function numT(r, now) {
+    if (r.feed.kind !== 'snapshot') return r.feed.t;
+    const t = Math.max(0, ...r.accounts.map((a) => +(a.src && a.src.t) || 0)); return t > 0 && t <= now ? t : r.feed.t;
+  }
   function nowCard(r, now) {
     const box = $('now'); box.textContent = '';
-    const h2 = el('h2', null, 'Right now'); box.appendChild(h2);
-    if (r.feed && r.feed.t) h2.appendChild(el('small', 'mf-asof ' + r.feed.kind, 'as of ' + X.clock(r.feed.t) + ' ET \u00b7 ' + X.ago(now - r.feed.t)));
+    const h2 = el('h2', null, r.feed.kind === 'snapshot' ? 'At the last PC report' : 'Right now'); box.appendChild(h2);
+    if (r.feed && r.feed.t) h2.appendChild(el('small', 'mf-asof ' + r.feed.kind, X.asOf(numT(r, now), now) + ' \u00b7 ' + X.ago(now - numT(r, now))));
     else h2.appendChild(el('small', 'mf-asof none', 'no live time: numbers are not live'));
     const ul = el('ul', 'acct-list');
     for (const a of r.accounts) {
@@ -278,7 +296,7 @@
       const bit = (t, c) => { line.appendChild(el('span', c || null, t)); };
       const sep = () => line.appendChild(document.createTextNode(' \u00b7 '));
       bit(a.money.balance != null ? usd(a.money.balance, true) : 'no balance yet', 'al-bal');
-      line.appendChild(el('span', 'al-s0', ' \u00b7 ')); line.appendChild(document.createTextNode('today ')); bit(sgn(a.money.today, true), a.money.today > 0 ? 'al-up' : a.money.today < 0 ? 'al-dn' : null);
+      line.appendChild(el('span', 'al-s0', ' \u00b7 ')); line.appendChild(document.createTextNode('today ')); bit(a.money.today == null ? 'not known' : sgn(a.money.today, true), a.money.today > 0 ? 'al-up' : a.money.today < 0 ? 'al-dn' : null);
       if (a.position) { sep(); bit(a.position.side + ' ' + a.position.qty + ' open' + (a.position.pnl_usd != null ? ' ' + sgn(a.position.pnl_usd, true) : ''), 'al-pos'); }
       const gb = goalBit(a); if (gb) { line.appendChild(document.createTextNode(' \u00b7 ')); bit(gb.replace(/^ \u00b7 /, ''), 'al-goal'); }
       if (a.money.room != null) { line.appendChild(document.createTextNode(' \u00b7 room ')); bit(usd(a.money.room), a.money.room < 300 ? 'al-dn' : null); }
@@ -290,7 +308,7 @@
     }
     box.appendChild(ul);
     const np = nextPayout(r.payday || (window.MFFU_PAGE && window.MFFU_PAGE.payday));
-    if (np) box.appendChild(el('p', 'mf-next', np));
+    if (np && !(window.MFFU_PAGE && window.MFFU_PAGE.pause)) box.appendChild(el('p', 'mf-next', np));
     box.appendChild(el('p', 'mf-day', r.day.text));
     const known = r.feed.kind === 'live' || r.feed.kind === 'old';
     const h = el('h3', null, !known ? 'Open trades: unknown without the PC feed' : (r.open.length ? 'Open trades' : 'Open trades: none')
@@ -308,15 +326,22 @@
   }
 
   async function load() {
-    const [plan, board, home, payday, forecast] = await Promise.all([getJSON('accounts.json'), getJSON('../board/board.json'), getJSON('../home.json'), getJSON('payday.json'), getJSON('forecast.json')]);
+    const [plan0, board, home, payday, forecast, file, ts, off, week] = await Promise.all([getJSON('accounts.json'), getJSON('../board/board.json'), getJSON('../home.json'), getJSON('payday.json'), getJSON('forecast.json'), getJSON('../trading/trades.json'), getJSON('../renaissance/trading_state.json'), getJSON('../pc_off.json'), getJSON('../nq/week_review.json')]);
+    const plan = M && M.fromTrades ? M.fromTrades(plan0, file) : plan0;
+    window.MFFU_PAGE.pause = ts && ts.pause && todayET(nowS()) >= ts.pause.from && todayET(nowS()) < ts.pause.until ? ts.pause.until : '';
     window.MFFU_PAGE.payday = payday; window.MFFU_PAGE.forecast = forecast;
     let lite = null;
     try { if (window.PC_FEED) lite = await window.PC_FEED.fetchLatest({ feedUrl: '../status_feed.json' }); } catch (e) { /* none */ }   // the site root's feed (no 404 for business/status_feed.json)
     try { if (window.EDGE_CHIP) window.EDGE_CHIP.update(lite); } catch (e) { /* never the page */ }
     const now = nowS();
     const r = X.center({ lite, plan, board, home, coach: window.PAYOUT_COACH, today: todayET(now), M }, now);
+    weekClock(r.accounts, week, todayET(now));
+    // the day count from trades.json is a floor (keep-alive days and some fills are not in it)
+    for (const a of r.accounts) { const row = plan && plan.accounts && plan.accounts.find((x) => x.key === a.key), q = ((a.payout && a.payout.checks) || []).find((x) => x.key === 'days'); if (q && row && row.funded && row.funded.from === 'trades' && a.src && a.src.kind === 'snapshot') q.text = 'at least ' + q.text.replace(/ of (\d+)$/, ' ($1 needed)'); }
     const st = $('status');
-    st.textContent = r.feed.text;
+    // a PC he switched off himself is no fault: say so, with the date of the numbers
+    const chose = r.feed.kind === 'snapshot' && off && Array.isArray(off.days) && off.days.includes(todayET(now));
+    st.textContent = chose ? 'PC off today, your choice. NOT LIVE: these are the numbers of its last report, ' + X.asOf(numT(r, now), now).replace(/^as of /, '') + '.' : r.feed.text;
     st.className = 'note feed ' + r.feed.kind;
     nowCard(r, now);
     const list = $('list'); list.textContent = '';
@@ -329,7 +354,7 @@
       ul.appendChild(li);
     }
     $('plannedBox').hidden = !r.planned.length;
-    $('foot').textContent = 'Read only: nothing here trades or requests a payout (you request payouts in the MFFU dashboard). Plan updated ' + ((plan && plan.updated) || '?')
+    $('foot').textContent = 'Read only: nothing here trades or requests a payout (you request payouts in the MFFU dashboard). Plan updated ' + (plan && plan.updated ? X.dayText(plan.updated) : '?')
       + '. Page drawn ' + X.clock(now) + ' ET.';
     window.MFFU_PAGE.last = r;
     window.MFFU_PAGE.ready = true;

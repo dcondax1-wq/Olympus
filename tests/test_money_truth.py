@@ -86,7 +86,7 @@ def synthetic():
     p1 = put("p1.json", {"made": "2026-12-07 20:09", "n": 1000, "rows": {"A: $1,350": {"H1": {"cash_6m_mean": 2583}, "H2": {"cash_6m_mean": 2441}, "REF": {"cash_6m_mean": 268}},
                                                                          "B: $1,600": {"H1": {"cash_6m_mean": 2731}, "H2": {"cash_6m_mean": 2528}, "REF": {"cash_6m_mean": 281}}}})
     pp = put("pp.json", {"built": "2026-11-16 02:34", "atlas": {"usd_month": {"H1": 568.0, "H2": 382.0, "REF": -2.0}}})
-    return dict(payouts=pay, expenses=exp, draft=dr, payout1=p1, payout_plan=pp)
+    return dict(payouts=pay, expenses=exp, draft=dr, payout1=p1, payout_plan=pp, atlas_only=os.path.join(TMP, "none.json"))
 
 
 # ------------------------------------------------------------------------------------------------ a. builder
@@ -227,7 +227,7 @@ def part_static():
     es6 = [p for p in (r"=>", r"\blet\s", r"\bconst\s", r"`", r"\bclass\s+\w+\s*[{e]", r"\.\.\.\w") if re.search(p, code)]
     check("e. ES5 only in moneytruth.js + business/truth.js (Safari 12)", not es6, es6)
     check("e. Money Truth page: one section per bucket, loads the loader then truth.js, text only (no innerHTML)",
-          all(f'data-bucket="{b}"' in page for b in ("realized", "open", "spent", "projections")) and page.index("moneytruth.js") < page.index("truth.js?v=1")
+          all(f'data-bucket="{b}"' in page for b in ("realized", "open", "spent", "projections")) and page.index("moneytruth.js") < page.index("truth.js?v=2")
           and "innerHTML" not in ld + pj)
 
 

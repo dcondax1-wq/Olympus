@@ -71,7 +71,7 @@
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function css() {
     if (d.querySelector('link[href*="renaissance/chrome.css"], link[data-oc-css]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=4'; l.setAttribute('data-oc-css', '');
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=5'; l.setAttribute('data-oc-css', '');
     (d.head || html).appendChild(l);
   }
   // the scheme a page was drawn in: the agency (Modern) and planner (Weekly Command) pages are light, the rest dark (chrome.css shows a

@@ -107,7 +107,7 @@ NEW_ITEMS = [{
     "added": "2026-11-19"}]
 # Kalshi K8 (the gold / silver clock bets, live from the owner's phone 2026-11-19): NOT in any total above - unproven
 KALSHI_K8 = {
-    "status": "UNPROVEN: forward paper running; you chose to start live at $15 a bet",
+    "status": "UNPROVEN: paper only, no real money in it (you paused Kalshi)",
     "bet": 15, "bankroll": 250, "week_in_sample": 143, "week_last4": 123, "worst_day": -92, "deepest_dip": -123, "newest_week": -75,
     "month_if_held": [530, 620],
     "proof_bar": "120 paper bets (about 4 weeks) that win at least 65% at an average price of 56c or less",

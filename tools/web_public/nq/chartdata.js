@@ -225,7 +225,7 @@
     // ---------------- (b) the PC's public candles, >= 10 minutes old, only when the switch says so
     function posts() {
       if (O.publicPrices !== 'delayed') return Promise.resolve(null);
-      var mod = O.nqbars ? Promise.resolve(O.nqbars) : import((O.script || SCRIPT).replace(/[^/]*$/, '') + 'nqbars.js?v=b4');
+      var mod = O.nqbars ? Promise.resolve(O.nqbars) : import((O.script || SCRIPT).replace(/[^/]*$/, '') + 'nqbars.js?v=b5');
       return Promise.all([mod, getJSON(base + '../status_feed.json', { cache: 'no-cache' })]).then(function (r) {
         var B = r[0], urls = B.feedUrls(r[1]); if (!urls.length) return null;
         return Promise.resolve(net(urls[0], { cache: 'no-store' })).then(function (a) { return a.ok ? a.text() : ''; }).then(function (t) { return B.parseVerified(t, r[1], now() / 1000); }).then(function (post) {

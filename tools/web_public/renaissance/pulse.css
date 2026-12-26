@@ -19,10 +19,10 @@
 :where(:root[data-theme="light"]) .pulse::before { background-image: linear-gradient(90deg, transparent, rgba(126, 34, 206, 0.85) 30%, rgba(60, 54, 74, 0.95) 50%, rgba(126, 34, 206, 0.85) 70%, transparent); } /*nl*/
 .pulse a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 .pz-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; min-height: 18px; }
-.pz-h { margin: 0; font-size: 11px; line-height: 16px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--pz-gold); }
-.pz-note { font-size: 11.5px; line-height: 16px; color: var(--pz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
-.pz-l { display: flex; align-items: center; gap: 6px; font-size: 12px; line-height: 16px; color: var(--pz-muted); font-weight: 500; white-space: nowrap; }
-.pz-s { font-size: 12px; line-height: 16px; height: 16px; color: var(--pz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
+.pz-h { margin: 0; font-size: 13px; line-height: 16px; letter-spacing: .14em; text-transform: uppercase; font-weight: 700; color: var(--pz-gold); }
+.pz-note { font-size: 13px; line-height: 16px; color: var(--pz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; font-variant-numeric: tabular-nums; }
+.pz-l { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 16px; color: var(--pz-muted); font-weight: 500; white-space: nowrap; }
+.pz-s { font-size: 13px; line-height: 16px; height: 16px; color: var(--pz-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 
 /* the hero: today's $ across every account (sim) */
 .pz-today { display: flex; flex-direction: column; gap: 2px; min-height: 44px; border-radius: 14px; }
@@ -69,7 +69,7 @@
 
 /* OPS: health at a glance (bot running / bars fresh / armed), opens the Ops page */
 .ops { --o: var(--pz-faint, #9A92AE); display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px 0 12px; border-radius: 999px; color: #F7F2FF; text-decoration: none;
-  background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(168, 85, 247, 0.448); font-size: 12.5px; line-height: 16px; -webkit-tap-highlight-color: transparent; min-width: 0; }
+  background: rgba(0, 0, 0, 0.72); border: 1px solid rgba(168, 85, 247, 0.448); font-size: 13px; line-height: 16px; -webkit-tap-highlight-color: transparent; min-width: 0; }
 :where(:root[data-theme="light"]) .ops { --o: var(--pz-faint, #4F4863); color: #15111C; background-color: rgba(255, 255, 255, 0.72); border: 1px solid rgba(126, 34, 206, 0.463); } /*nl*/
 .ops[data-lvl="ok"] { --o: #77db89; }
 :where(:root[data-theme="light"]) .ops[data-lvl="ok"] { --o: #15803D; } /*nl*/
@@ -78,7 +78,7 @@
 .ops[data-lvl="bad"] { --o: #e0918a; border-color: rgba(224, 145, 138, .65); background: rgba(40, 12, 14, .55); }
 :where(:root[data-theme="light"]) .ops[data-lvl="bad"] { --o: #B42318; border-color: rgba(180, 35, 24, 0.65); background-color: rgba(244, 244, 247, 0.55); } /*nl*/
 .ops-dot { width: 8px; height: 8px; border-radius: 4px; flex: none; background: var(--o); box-shadow: 0 0 9px var(--o); }
-.ops-k { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 10.5px; color: var(--o); flex: none; }
+.ops-k { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--o); flex: none; }
 .ops-t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #F7F2FF; font-variant-numeric: tabular-nums; }
 :where(:root[data-theme="light"]) .ops-t { color: #15111C; } /*nl*/
 .ops-chev { width: 14px; height: 14px; flex: none; color: #9A92AE; }

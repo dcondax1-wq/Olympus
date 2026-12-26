@@ -22,7 +22,7 @@ What buzzes (engine/alert_map.py; `python -X utf8 -m engine.alert_map` prints th
 | MFFU 7-day no-trade deadline (day 5+) | Olympus app + ntfy |
 | Update failed / rolled back | Olympus app + ntfy |
 | Update applied / skipped, other low-priority news | ONE silent daily digest at 16:20 ET |
-| PC silent (the cloud notices the PC stopped) | needs ONE repo secret `LE_NTFY_TOPIC` = your topic (the cloud cannot know it) |
+| PC silent (the cloud notices the PC stopped) | **not running today** (no GitHub job runs in the home repo: `docs/PC_WATCH.md`, first lines); once it does it needs ONE repo secret `LE_NTFY_TOPIC` = your topic (the cloud cannot know it) |
 
 - **No spam:** one alert per event (same key = sent once, also after a restart); a soft notice (keep-alive line) = one channel only.
 - **Quiet hours** (23:00-07:00 ET): ordinary alerts arrive without sound; bot stopped / problems / account status / room low still
@@ -32,6 +32,7 @@ What buzzes (engine/alert_map.py; `python -X utf8 -m engine.alert_map` prints th
 - Telegram / Discord (below) are optional extras: when set up they go first, ntfy and the app stay the backups.
 
 ## Test from your phone, PC off is fine (day-notify 2026-11-23)
+**Not available today (checked 2026-12-26):** its workflow file was never put on `main`. Use tools/bat/TEST_ALERT.bat or the app's **Send a test**.
 GitHub app (or github.com in Safari) -> **dcondax1-wq/olympus** -> **Actions** -> **Send me a test alert** -> **Run workflow** -> **Run workflow**.
 Within ~1 minute: "TEST: Olympus alerts work 4:05 PM ET" on ntfy (and Telegram / Discord when set up). The run turns **green** when it
 reached you, **red** when not (open it: one table, each channel ok / failed + what to fix). Needs the repo secret `LE_NTFY_TOPIC` and the
@@ -42,7 +43,8 @@ there): that is the app's own **Send a test** button. After each PC update you a
 
 One `send(event)` for every alert. Order: **Telegram -> Discord -> private ntfy -> the Olympus app (Web Push)**; the first one
 that gives a receipt wins. Entries, exits and "bot stopped" also go to a second channel. Status posts stay on ntfy's public
-topic, so alerts no longer share its 250-a-day cap. Messages you send to the bot are ignored (no commands, no trading).
+topic, so alerts no longer share its 250-a-day cap. Since then Telegram also takes a few commands, from your private chat only
+(`/status`, `/pause`, `/update` ...: `engine/tg_cmd.py`, list in `docs/NO_CMD_MAP.md`); it can never arm or open a trade.
 
 | What | Where |
 |---|---|

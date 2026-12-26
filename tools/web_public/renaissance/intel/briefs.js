@@ -73,7 +73,7 @@ const MAKE = {
     return { title: 'Trading', items: out };
   },
   research(W, k) {
-    const out = researchNews(W, W.now - (k === 'month' ? 30 : k === 'week' ? 7 : 1) * 864e5).slice(0, 4).map((e) => ({ text: e.title, sub: P.dayShort(e.day), href: e.href || '../research/', src: e.src || src(W, 'events') }));
+    const out = researchNews(W, W.now - (k === 'month' ? 30 : k === 'week' ? 7 : 1) * 864e5).slice(0, 4).map((e) => ({ text: e.title, sub: P.dayShort(e.day), href: e.href || 'hubs/brain.html', src: e.src || src(W, 'events') }));
     const L = connections(W).pairs.filter((p) => p.level === 'steady')[0]; if (L) { const w = linkWords(L); out.push({ text: w.line, sub: `${w.size}. Together, not because`, href: 'hub.html?id=connections', private: true, src: mine('plan') }); }
     return { title: 'Research and discoveries', items: out, none: 'Nothing new on file.' };
   },
@@ -85,7 +85,7 @@ const MAKE = {
 export function todaySum(W, day) { const d = day || W.today, s = (l) => l.filter((x) => x.date === d).reduce((a, x) => a + x.usd, 0); return { in: s(W.me.money.income), out: s(W.me.money.spend) }; }
 export function researchNews(W, from) {
   const out = W.events.filter((e) => e.t >= from && /^(research|discovery)$/.test(e.kind) && (e.src !== 'Project history' || /\b(nq|backtest|strateg|edge|sessions?|trades?|hypoth|kalshi|lit|atlas|sweep|bars|contracts?|odds|r a day)/i.test(e.title))).map((e) => ({ ...e, src: src(W, 'events') }));
-  for (const x of arr(W.files.research && W.files.research.items)) { const t = Date.parse((x.date || '') + 'T17:00:00Z'); if (Number.isFinite(t) && t >= from) out.push({ t, day: x.date, title: cut(x.title, 110), href: '../research/', src: src(W, 'research') }); }
+  for (const x of arr(W.files.research && W.files.research.items)) { const t = Date.parse((x.date || '') + 'T17:00:00Z'); if (Number.isFinite(t) && t >= from) out.push({ t, day: x.date, title: cut(x.title, 110), href: J.noteHref(x), src: src(W, 'research') }); }
   return out.sort((a, b) => b.t - a.t);
 }
 /** clients and leads that need him, with the evidence: late invoices, call-backs due, warm leads left alone */

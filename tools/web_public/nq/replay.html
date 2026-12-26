@@ -26,15 +26,15 @@
 <script src="../olympus/agora-ui.js?v=38" defer></script>
 <script src="../olympus/gate-nav.js?v=g40" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#4baff1'); r.setProperty('--oly-accent-rgb', '241, 193, 75'); })();</script>
-<link rel="stylesheet" href="nq.css?v=a15">
-<link rel="stylesheet" href="nqtheme.css?v=13">
-<link rel="stylesheet" href="brain.css?v=5">
-<link rel="stylesheet" href="replay.css?v=r5">
+<link rel="stylesheet" href="nq.css?v=a16">
+<link rel="stylesheet" href="nqtheme.css?v=14">
+<link rel="stylesheet" href="brain.css?v=6">
+<link rel="stylesheet" href="replay.css?v=r6">
 <script src="../pc_feed.js?v=n16"></script><script src="nqfeed.js?v=3"></script>
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
-<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=5">
 </head>
 <body>
 <main id="app">
@@ -65,7 +65,7 @@
     </div>
     <p class="rnow" id="rNow" aria-live="polite">-</p>
     <ol class="rsteps" id="rSteps" aria-label="LIT's steps for the current setup">
-      <li data-s="2">Sweep</li><li data-s="3">Induce</li><li data-s="5">CISD</li><li data-s="8">Entry</li><li data-s="x">Exit</li>
+      <li data-s="2">Sweep</li><li data-s="3">Trap</li><li data-s="5">Turn</li><li data-s="8">Entry</li><li data-s="x">Exit</li>
     </ol>
     <div class="rtot" id="rTot"></div>
   </section>
@@ -96,10 +96,10 @@
   </section>
 
   <nav class="nqtabs" aria-label="NQ"><a href="./">Desk</a><a href="brain.html">Brain</a><a href="replay.html" aria-current="page">Replay</a></nav>
-  <p class="foot">Your real trades: the PC's own feed (each account's real $; a "what if" is about the same trade the bot's way, before costs). The days: the bots' backtest twins on your PC's own 5-minute bars (what the PC bot runs). LIT $ at its real size; ATLAS $ at a fixed $250 risk a trade. Read only: nothing here trades.</p>
+  <p class="foot">The days replay the bots' rules on your PC's own 5-minute candles. LIT's $ is at its real size, ATLAS's at $250 risk a trade. Your real trades come from the PC, each account's own $; a "what if" is the same trade the bot's way, before costs. Nothing here trades.</p>
 </main>
 <script src="replaychart.js?v=1"></script>
-<script type="module" src="replay.js?v=r4"></script>
+<script type="module" src="replay.js?v=r5"></script>
 <script type="module" src="replaytrades.js?v=8e6"></script>
 <script src="nqnav.js?v=7e6" data-tab="brain" defer></script>
 </body>

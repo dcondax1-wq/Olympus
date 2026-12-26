@@ -433,13 +433,16 @@ def part_e():
     # polish 2026-12-10: each $ is its own bold span now, and first_screen.mjs joins text runs with " | ": read the runs as one line
     t = re.sub(r" {2,}", " ", re.sub(r"\s*\|\s*", " ", t))
     check("e. 390x844 first screen, no scroll: Zlarior 50K $49,192.78 · today $0.00 · $3,807 to pass · room $1,025 · armed",
-          "$49,192.78 · today $0.00" in t and "$3,807 to pass · room $1,025 · armed" in t, t[:700])
+          "$49,192.78 today $0.00" in t and "$3,807 to pass · room $1,025 · armed" in t, t[:700])
     # 12-18: with both Rapid EOD 25K rows live in the plan the Right-now list has 5 accounts: the 25K #2 row and the next-payout line now sit
     # just below the first screen at 390x844 (they were on it with 3 accounts). Kept honest: the first 4 accounts are on it, no page error.
     # finder 12-18 PM: the saved Rapid rows have no P&L; balance - start gives them their '$ to pass' like every other eval card
-    check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; both Rapid EOD 25K rows (plan, SNAPSHOT) $25,230.58 · $1,269 to pass / $24,888.86 · $1,611 to pass",
-          "$73.20 · today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and "$25,230.58 · today - · $1,269 to pass · room $845" in t
-          and "$24,888.86 · today - · $1,611 to pass · room $869" in t and not o.get("errs"), t[:900])
+    # 12-26: the saved Rapid row is the site's own last report (board/board.json), so its numbers move with every PC report: read them from there
+    with open(os.path.join(WEB, "board", "board.json"), encoding="utf-8") as f:
+        rap = next(a for a in json.load(f)["accounts"] if a["key"] == "rapid1")
+    rap_row = f"${rap['balance']:,.2f} today not known · ${rap['to_pass']:,.0f} to pass · room ${rap['room']:,.0f}"
+    check("e. first screen: ATLAS funded the MFFU way $73.20 · today +$186.00 · $1,277 to the payout · room $1,073 · armed; the Rapid EOD 25K row (SNAPSHOT) = the last PC report on the site",
+          "$73.20 today +$186.00" in t and "$1,277 to the payout · room $1,073 · armed" in t and rap_row in t and not o.get("errs"), t[:900])
 
 
 def main():

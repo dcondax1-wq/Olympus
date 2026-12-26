@@ -4,7 +4,8 @@
 import * as P from './plancore.js?v=4e6';
 
 const $ = (id) => document.getElementById(id);
-const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
+const dayWords = (s) => String(s).replace(/\b(20\d\d-\d\d-\d\d)(?![\dT-])/g, (_, d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); });   // "2026-12-23" reads "Wed Dec 23"
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = dayWords(text); return e; };
 const clear = (n) => { while (n.firstChild) n.removeChild(n.firstChild); };
 const S = { brief: null, news: null, board: null, st: null };
 const get = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
@@ -21,6 +22,8 @@ function drawPlan() {
   box.appendChild(hd);
   if (M.staleText) box.appendChild(el('p', 'bp-stale', M.staleText));
   if (!M.has) return;
+  const R = window.NQ_REST && window.NQ_REST.now(), hold = R && R.P ? R.P.label : '';   // nqrest.js: his pause. The windows below are the rules, not trades to expect
+  if (hold) box.appendChild(el('p', 'bp-stale', `The bots are paused until ${hold}: no new trades. The windows and rules below are for when trading is back on.`));
   if (M.headline) box.appendChild(el('p', 'bp-lead', M.headline));
   // the session map
   const map = el('div', 'bp-map'); map.setAttribute('role', 'img');
@@ -66,16 +69,16 @@ function drawPlan() {
   box.appendChild(grid);
   // news
   const nw = el('div', 'bp-news'); nw.appendChild(el('h3', '', 'News that moves NQ today'));
-  if (!M.news.length) nw.appendChild(el('p', 'bp-note', M.stale ? 'No high-impact US release in that day\'s list.' : 'No high-impact US release today: every bot trades its normal window.'));
+  if (!M.news.length) nw.appendChild(el('p', 'bp-note', M.stale ? 'No high-impact US release in that day\'s list.' : hold ? 'No high-impact US release today.' : 'No high-impact US release today: every bot trades its normal window.'));
   for (const n of M.news) {
     const r = el('div', 'bp-ev' + (n.past ? ' past' : '')); r.appendChild(el('b', 'ag-num', n.time || '--:--')); const t = el('div'); t.appendChild(el('span', 'bp-evt', n.title));
     if (n.pause) t.appendChild(el('span', 'bp-evp', n.pause)); t.appendChild(el('span', 'bp-evb', n.builders)); r.appendChild(t); nw.appendChild(r);
   }
   box.appendChild(nw);
   // one line per bot
-  const bw = el('div', 'bp-bots'); bw.appendChild(el('h3', '', 'What each bot needs today'));
+  const bw = el('div', 'bp-bots'); bw.appendChild(el('h3', '', hold ? 'What each bot looks for' : 'What each bot needs today'));
   for (const b of M.bots) {
-    const r = el('div', 'bp-bot'); const t = el('div', 'bp-bt'); t.appendChild(el('b', '', b.name)); t.appendChild(el('span', '', [b.window, b.state, b.max ? `max ${b.max} a day` : ''].filter(Boolean).join(' · ')));
+    const r = el('div', 'bp-bot'); const t = el('div', 'bp-bt'); t.appendChild(el('b', '', b.name)); t.appendChild(el('span', '', [b.window, hold ? 'paused' : b.state, b.max ? `max ${b.max} a day` : ''].filter(Boolean).join(' · ')));
     r.appendChild(t); r.appendChild(el('p', '', b.need)); bw.appendChild(r);
   }
   box.appendChild(bw);
@@ -93,17 +96,19 @@ function drawAlerts() {
   }
   box.hidden = false;
   box.querySelector('.bp-sum').textContent = A.length ? `${A.length} newest · last ${age(A[0].ageS)}` : 'none in the last report';
-  clear(list);
+  clear(list); const all = document.createDocumentFragment();   // in one piece: each row by itself restyled the whole page
   for (const a of A) {
     const li = el('li', 'bp-al ' + (a.tone || ''));
     li.appendChild(el('i', 'bp-ic', a.icon)); const t = el('div'); t.appendChild(el('span', 'bp-at', a.text));
     const d = new Date(a.t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' });
-    t.appendChild(el('span', 'bp-aw', `${d} ET · ${age(a.ageS)}${a.acct ? ' · ' + a.acct : ''}`)); li.appendChild(t); list.appendChild(li);
+    t.appendChild(el('span', 'bp-aw', `${d} ET · ${age(a.ageS)}${a.acct ? ' · ' + a.acct : ''}`)); li.appendChild(t); all.appendChild(li);
   }
+  list.appendChild(all);
   if (!A.length) list.appendChild(el('li', 'bp-note', 'No event in the last report or the published log yet.'));
 }
 function draw() { try { drawPlan(); } catch (_) { /* the page keeps the rest */ } try { drawAlerts(); } catch (_) { /* nothing */ } }
 
+addEventListener('nq:rest', draw);
 addEventListener('nq-home', (e) => { S.st = e.detail || null; draw(); });
 Promise.all([get('./brief.json'), get('./news_week.json'), get('../board/board.json')]).then(([b, n, bd]) => {
   S.brief = b; S.news = n; S.board = bd; S.st = window.NQ_HOME || S.st; draw();

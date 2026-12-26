@@ -1,5 +1,7 @@
 # The playbook: how each bot trades, written like a trader would
 
+> **Check the date.** The exact rules are `STRATEGY.md` and the model files. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 This is the rule book the bots follow, in plain words. It is the same rules as the code; nothing here changes how a bot
 trades. Each rule has an id (Z = Zlarior / LIT, A = ATLAS, B = BLITZ). The bot quotes these ids when it says what it is
 doing ("Z6: limit working at 29,945 until 04:12"); the machine-readable copy is `engine/playbook.py`.
@@ -31,14 +33,14 @@ the turn with the stop just past the trap and aim for the day's expected move.
   at most 3 hours old) and the final push ran through it: early traders got trapped.
 - **Z4 The shove (displacement).** Between the extreme and the shift, one 5m candle body of **0.8 ATR or more**.
 - **Z5 The shift (5m CISD).** A 5m close back through the open of the last run of candles into the extreme.
-- **Z6 Entry at our price.** A limit at the CISD level for **30 minutes**. When price taps it, wait up to **20 one-minute
+- **Z6 Entry at our price.** A limit at the CISD level for **30 minutes**. When price taps it, wait up to **22 one-minute
   candles** for a 1m CISD, then buy / sell at the next 1m open.
 - **Z7 Time and count.** Entries 02:00-15:30 ET only. **One trade a day.** On Monday, once the session took Friday's high
   only shorts, Friday's low only longs.
 
 ### What kills it
 - **Z8** The sweep extreme breaks before the fill (the trap was not the turn).
-- **Z9** The target trades before the tap (the move is gone), 30 minutes pass without a tap, or 20 minutes without the 1m
+- **Z9** The target trades before the tap (the move is gone), 30 minutes pass without a tap, or 22 minutes without the 1m
   confirmation.
 - **Z10** The stop would be under 8 or over 80 points, or the target is under 1.5R away.
 - **Z11** It is 15:55, a trade already filled today, or the NinjaTrader feed is stale (FEED STALE blocks new entries).
@@ -47,7 +49,7 @@ the turn with the stop just past the trap and aim for the day's expected move.
 - **Z12 Stop at the protected extreme.** 1 tick beyond the sweep extreme, never a fixed distance. If that is wrong, the idea
   is wrong.
 - **Z13 Size follows the stop.** A wide stop buys fewer micros, a tight one more; on the eval "one winner passes" (two_week
-  sizing), capped at 80% of the room and the $1,000 soft daily loss.
+  sizing), capped at 40% of the room (owner 2026-11-14; was 80%) and the $1,000 soft daily loss.
 - **Z14 One clear target.** The 18:00 open +/- one VIX day move, banked at 8R. No greed, no second target.
 - **Z15 Protect at +1R.** At +1R the stop goes to entry + 1.25 (costs covered).
 - **Z16 Cut the dead trade.** 15 minutes after the fill, a trade that never reached +0.5R and closes more than 0.3R under
@@ -67,7 +69,7 @@ the turn with the stop just past the trap and aim for the day's expected move.
 
 ---
 
-## ATLAS (the 25K eval): three members on their own account
+## ATLAS (the 25K, funded since 2026-11-17): three members on their own account
 
 EMA, MACD and S/R pooled on account B. LIT goes first; ATLAS never fights an open LIT trade. Paper unless the owner
 switches routing on.

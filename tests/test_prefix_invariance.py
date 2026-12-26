@@ -218,10 +218,17 @@ def atlas_part():
 def main(argv):
     t0 = time.time()
     rep = {"what": "prefix invariance (A1 audit 2026-10-25)", "argv": argv}
-    if "--atlas" not in argv:
-        rep["lit"] = lit_part(raw1m="--full" in argv or "--raw1m" in argv)
-    if "--lit" not in argv:
-        rep["atlas"] = atlas_part()
+    todo = ([("lit", lambda: lit_part(raw1m="--full" in argv or "--raw1m" in argv))] if "--atlas" not in argv else []) + \
+           ([("atlas", atlas_part)] if "--lit" not in argv else [])
+
+    def one(x):
+        a = len(RESULTS)
+        return x[1](), RESULTS[a:]
+    from tests.par import CAN, PROCS, fork_map
+    for (name, _), (r, got) in zip(todo, fork_map(one, todo)):         # LIT and ATLAS share nothing: side by side
+        rep[name] = r
+        if CAN and PROCS > 1 and len(todo) > 1:                         # (in this process the checks are in RESULTS already)
+            RESULTS.extend(got)
     rep["checks"] = RESULTS
     rep["seconds"] = round(time.time() - t0)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

@@ -6,7 +6,10 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 ET = ZoneInfo("America/New_York")
-d = pd.read_csv(os.path.join(HERE, "trades_labeled.csv"))
+CSV = os.path.join(HERE, "trades_labeled.csv")   # real fills: kept on this machine only (.gitignore), never in the public repo
+if not os.path.isfile(CSV):
+    raise SystemExit("trades_labeled.csv is not here (real fills stay out of the public repo). Run review.py first; leaks.json keeps the last result.")
+d = pd.read_csv(CSV)
 real = d[d.src == "live"].copy()
 out = {}
 

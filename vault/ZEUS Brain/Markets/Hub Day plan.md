@@ -11,7 +11,7 @@ date: "2026-12-23"
 # Data hub: Day plan
 
 > [!info] Headline
-> Latest data is 2026-12-23 (no newer bars here). Wed 23 Dec NY: expect a ~491-pt day ($982/MNQ): 64% the overnight high gets taken, 66% the low, gap fill 73%; which side goes first and trend-vs-rotation have no edge (coin flip).
+> Latest data is 2026-12-23 (nothing newer on file). Wed 23 Dec NY: expect a ~491-pt day ($982/MNQ): 64% the overnight high gets taken, 66% the low, gap fill 73%; which side goes first and trend-vs-rotation have no edge (coin flip).
 
 > [!success] Proven: 5180 of 7503 right (69%)
 > walk-forward out-of-sample (monthly refit) 2022-11..2026-11, the 11 pieces with edge: yes/no calls right 69% vs 60% for always-the-usual-answer; 6 of 17 pieces show no edge and are labelled so
@@ -40,7 +40,7 @@ date: "2026-12-23"
 
 ## Its latest read
 
-- **NY RTH range**: 491 pts ($982/MNQ), middle half 390-639 (model beats the 60-day range by 17% (pinball, out-of-sample))
+- **NY RTH range**: 491 pts ($982/MNQ), middle half 390-639 (closer than the 60-day average by 17% on days it had not seen)
 - **Gap vs prior close at 09:25**: -61 pts (-0.11 ATR) (fact, not a forecast)
 - **Overnight high taken in RTH**: 64% (usual 63%; model Brier +19% better (out-of-sample))
 - **Overnight low taken in RTH**: 66% (usual 59%; model Brier +18% better (out-of-sample))
@@ -56,7 +56,7 @@ date: "2026-12-23"
 - **London plan: London takes the Asia low**: 51% (usual 47%; model Brier +14% better (out-of-sample))
 - **London plan: PDH taken 02:00-16:00**: already taken before the cut (no forecast needed)
 - **London plan: PDL taken 02:00-16:00**: 71% (usual 40%; model Brier +21% better (out-of-sample))
-- **London plan: NY RTH range (from London)**: 506 pts ($1,013/MNQ), middle half 399-652 (model beats the 60-day range by 18% (pinball, out-of-sample))
+- **London plan: NY RTH range (from London)**: 506 pts ($1,013/MNQ), middle half 399-652 (closer than the 60-day average by 18% on days it had not seen)
 - **London plan: Trend day (from London)**: no edge (usual 33%) (model did not beat the base rate in every span)
 
 _Method: walk-forward logistic / log-range models, monthly refit on NQ 5m 2021-26, cut at 01:55 and 09:25 ET; Brier / pinball vs base rate, Holm; no-edge pieces shown as base rates_

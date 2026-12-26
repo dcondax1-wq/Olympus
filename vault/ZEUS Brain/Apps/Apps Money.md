@@ -13,7 +13,7 @@ door: "Money"
 | Arbiter (`arbiter`) (retired) | money | Paper-only spreads and funding: net yearly return after | `fixture.json`, `../money/arbiter.json` | `tests.test_arbiter_page` |
 | Arena (`arena`) (retired) | life | Olympian ranks: XP for discipline | `rules.json`, `events.json` | `tests.test_arena` |
 | Argo (`argo`) (retired) | money | The voyage: your money goals as islands, honest | `fixture.json`, `../home.json`, `../ledger/rules.json` | `tests.test_argo_page` |
-| Money (`business`) | money | Every money model: next step, what is missing | `accounts.json`, `../home.json`, `business.json`, `fixture.json`, `dash.json`, ... | `tests.test_business` |
+| Money (`business`) | money | Every money model: next step, what is missing | `goals.json`, `atlas_only.json`, `accounts.json`, `../home.json`, `business.json`, ... | `tests.test_business` |
 | Chrysos (`chrysos`) | money | Prop-firm fleet planner: fees against payouts, break-even (estimate) | `fixture.json`, `../money/chrysos.json` | `tests.test_chrysos_page` |
 | Harmonia (`harmonia`) (retired) | money | The balance: what leans on the NQ bots | `fixture.json`, `../home.json`, `../money/index.json` | `tests.test_harmonia_page` |
 | Hera (`hera`) | money | The 12-month money plan, payouts, what to buy | `../business/fleet_plan.json`, `fixture.json`, `../plutus/roadmap.json`, `../home.json` | `tests.test_hera_page` |

@@ -1,5 +1,7 @@
 # Kalshi K8: your Monday (Nov 23) checklist, one page
 
+> **OLD: a plan for Nov 23. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Goal: real bets start on **Monday's 4:45 PM ET window** ($55, $2.50 a bet). Expect about **+$12 a week** if it works like its
 history (+$6 if it is weaker). The bot stops itself before a bad day passes -$8, a bad week -$13.75, or a dip of -$19.25 from its best point.
 

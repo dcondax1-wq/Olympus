@@ -9,7 +9,7 @@ const laneDue = () => { try { return new Date().toLocaleDateString('en-CA', { ti
 const startsW = (cap) => (laneDue() ? (cap ? 'Not reported yet' : 'not reported yet') : (cap ? 'Starts Monday' : 'starts Monday'));
 
 const S = { s: window.NQ_STRAT || 'lit', d: null, lite: null, of: null, src: 'all', span: '2026', eq: '2026', stat: 0, sel: -1, rows: [], brain: null };
-const NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'POSEIDON' };
+const NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'Order flow' };
 const TAG = { live: 'REAL', paper: 'PAPER', backtest: 'BACKTEST', skip: 'SKIPPED' };
 const COL = { live: '#4baff1', paper: '#9da0a4', backtest: '#878a8e', skip: '#ff5d73' };
 const LIVE_COLS = ['#4baff1', '#77db89', '#f472b6', '#a5b4fc'];
@@ -46,7 +46,7 @@ async function lite() {
 function head() {
   const d = S.d || {}, paper = !!d.paper || S.s === 'blitz' || S.s === 'poseidon';
   document.title = `${NAME[S.s]} · NQ Strategy Room`;
-  $('srName').textContent = NAME[S.s] + (S.s === 'poseidon' ? ' · order flow' : S.s === 'lit' ? ' · LIT' : '');
+  $('srName').textContent = NAME[S.s] + (S.s === 'poseidon' ? ' · paper bot' : S.s === 'lit' ? ' · LIT' : '');
   $('srPaper').hidden = !paper;
   $('srWhat').textContent = d.what || '';
   for (const a of $('srTabs').querySelectorAll('a')) { if (a.dataset.s === S.s) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
@@ -90,7 +90,7 @@ function signals() {
       sigRow(list, r.t || '', tk ? '🔱' : '⏳', r.level || 'level', `${(r.dir || '').toUpperCase()} · ${r.absorbed ? 'absorbed' : 'not absorbed'} · ${why}`, tk ? '' : 'skip'); n++;
     }
     word = O.day ? `${O.day === (new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) ? 'today' : 'last recorded day ' + O.day} · paper` : 'paper';
-    if (!n) sigRow(list, '', '⏳', 'POSEIDON', 'No order-flow signals in the last recorded day.');
+    if (!n) sigRow(list, '', '⏳', 'Order flow', 'No order-flow signals in the last recorded day.');
   } else {
     const p = (S.d && S.d.data_to && S.d.data_to.paper_summary) || null;
     sigRow(list, '', '🙈', 'BLITZ', 'BLITZ is hidden on the dashboards by your rule and runs on PAPER on the PC only: its live signals are not in the public feed, so none are shown here.');
@@ -218,7 +218,7 @@ function practice() {
       sigRow(list, '', '📒', 'Last day', String(lane.line || `${lane.day || 'the last recorded day'}: ${rows.length} practice trade${rows.length === 1 ? '' : 's'}`).slice(0, 220));
       for (const r of rows.slice(-6)) sigRow(list, String(r.t || '').slice(0, 5), num(r.R) != null && r.R > 0 ? '💰' : '🛑', String(r.dir || r.side || '').toUpperCase() || 'Trade', `${num(r.R) != null ? rr(r.R) : ''} ${r.why || r.status || ''}`.trim());
     }
-    if (!o && !(lane && typeof lane === 'object')) sigRow(list, '', '🗓️', 'POSEIDON', laneDue() ? 'The practice lane was due to start Mon Nov 30 on a Sim account (1 trade a day, simulation money); the PC has not reported it yet. Its trades show here from the first one; nothing is made up before.' : 'The practice lane starts Monday on a Sim account (1 trade a day, simulation money). Its trades show here from the first one; nothing is made up before.');
+    if (!o && !(lane && typeof lane === 'object')) sigRow(list, '', '🗓️', 'Order flow', laneDue() ? 'The practice lane was due to start Mon Nov 30 on a Sim account (1 trade a day, simulation money); the PC has not reported it yet. Its trades show here from the first one; nothing is made up before.' : 'The practice lane starts Monday on a Sim account (1 trade a day, simulation money). Its trades show here from the first one; nothing is made up before.');
   } else {
     const st = blitzState(L);
     word = st.on ? 'paper · on' : startsW(false);
@@ -359,7 +359,7 @@ function brain() {
   const go = () => {
     if (S.brainTried) return; S.brainTried = true;
     $('brainChip').textContent = 'loading';
-    import('./brainview.js?v=6').then((M) => {
+    import('./brainview.js?v=7').then((M) => {
       S.brain = M.mount(mount, { s: S.s, getState: () => ({ lite: S.lite, home: null, bars: barsNow() }) });
       $('brainChip').textContent = 'live';
     }).catch(() => { clear(mount); mount.appendChild(el('p', 'sr-empty', 'The decision trace is not on this copy of the site yet.')); $('brainChip').textContent = 'not here yet'; });

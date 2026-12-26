@@ -32,7 +32,7 @@
     if (s < 48 * 3600) return Math.round(s / 3600) + 'h';
     return Math.round(s / 86400) + 'd';
   }
-  var NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2', of: 'POSEIDON · order flow' };   // engine/brain_glance ids
+  var NAMES = { lit: 'Zlarior 50K', atlas: 'ATLAS 25K', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2', rapid3: 'Rapid EOD 25K #3', b25k_2: 'Zlarior 25K #2', of: 'Order flow' };   // engine/brain_glance ids
   // ONE armed rule for every screen (olyfx 2026-12-07): the PC post's "ar" block (tools/pc_report.armed_core: per account id [on, armed] from
   // engine/brain_glance's live-gate rule). Armed = on AND armed AND the PC bot is not stopped (pc.running false). The hidden paper bot never
   // counts. nq/acctcore.js botsOf and gate/gate.js summarize read the same.
@@ -111,7 +111,7 @@
   // ---------- start ----------
   function css() {
     if (d.querySelector('link[data-nqnav]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=8'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'nqnav.css?v=9'; l.setAttribute('data-nqnav', ''); d.head.appendChild(l);
   }
   function chrome() {   // the new chrome (../renaissance/chrome.js): the top row, the NQ pages' row, the tab bar
     if (w.OlyChrome || d.querySelector('script[src*="renaissance/chrome.js"]')) return;

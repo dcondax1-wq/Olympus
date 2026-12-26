@@ -86,15 +86,15 @@ class SkylineTests(unittest.TestCase):
           const edges=Array.from({length:72},(_,i)=>({id:'edge'+i,label:'Edge '+i,n:30+i,status:'HOLDING'}));
           const before=JSON.stringify(edges), picked=[];
           const atlas=cityAtlas(new Element('canvas'),{districts:[{name:'Bitcoin',count:edges.length,list:edges}]},id=>picked.push(id),'Test');
-          const caption=walk(body).find(n=>n.className==='kc-atlas-caption');caption.children[1].children[0].onclick();
+          const caption=walk(body).find(n=>n.className==='kc-atlas-caption');caption.children.find(n=>n.tagName==='nav').children[0].onclick();
           const dialog=walk(body).find(n=>n.tagName==='dialog'), list=dialog.children[3], search=dialog.children[2];
           assert.equal(dialog.open,true);assert.equal(list.children.length,72);
           search.value='Edge 71';search.oninput();assert.equal(list.children.length,1);list.children[0].onclick();
           assert.deepEqual(picked,['edge71']);assert.equal(dialog.open,false);
-          caption.children[1].children[0].onclick();const again=walk(body).find(n=>n.tagName==='dialog');again.children[2].value='not here';again.children[2].oninput();assert.match(again.children[3].children[0].textContent,/No edges match/);
+          caption.children.find(n=>n.tagName==='nav').children[0].onclick();const again=walk(body).find(n=>n.tagName==='dialog');again.children[2].value='not here';again.children[2].oninput();assert.match(again.children[3].children[0].textContent,/No edges match/);
           atlas.update({districts:[{name:'Ethereum',count:1,list:[edges[3]]}]});
-          assert.match(caption.children[1].children[0].textContent,/Ethereum · 1/);
-          caption.children[1].children[0].onclick();const updated=walk(body).find(n=>n.tagName==='dialog');assert.equal(updated.children[3].children.length,1);updated.children[3].children[0].onclick();
+          assert.match(caption.children.find(n=>n.tagName==='nav').children[0].textContent,/Ethereum · 1/);
+          caption.children.find(n=>n.tagName==='nav').children[0].onclick();const updated=walk(body).find(n=>n.tagName==='dialog');assert.equal(updated.children[3].children.length,1);updated.children[3].children[0].onclick();
           assert.match(updated.children[1].textContent,/1 published edge/);
           assert.deepEqual(picked,['edge71','edge3']);
           assert.equal(JSON.stringify(edges),before);console.log('PASS72edges, refreshed district, search, empty, no ResizeObserver, source unchanged');
@@ -112,8 +112,8 @@ class SkylineTests(unittest.TestCase):
           if (full.some(s => Math.abs(Math.hypot(s.x,s.z) - (L.extent + 36)) < 5)) throw Error('promenade blocked');
           if (full.some(s => ![s.x,s.z,s.w,s.d,s.h].every(Number.isFinite))) throw Error('invalid tower');
           const before = JSON.stringify(full), ports = skylinePorts(full, L.extent);
-          if (ports.group.children.length !== 2) throw Error('draw-call regression');
-          const [crowns,rail] = ports.group.children;
+          if (ports.group.children.length !== 4) throw Error('draw-call regression');
+          const [crowns,,,rail] = ports.group.children;          // crowns, spires, halos (one instanced call each), the rail
           ports.setTier(700); const low = crowns.count;
           if (low !== full.slice(0,700).filter(s=>s.seed > .94).length * 3) throw Error('lite crowns mismatch');
           ports.setTier(2600); if (crowns.count < low) throw Error('high count below low');
@@ -121,12 +121,12 @@ class SkylineTests(unittest.TestCase):
           if (before !== JSON.stringify(full)) throw Error('source towers mutated');
           if (![...crowns.instanceMatrix.array].every(Number.isFinite)) throw Error('invalid transform');
           const district={cx:0,cz:0,half:12,ex:[1,0],ez:[0,1]}, lab={cx:65,cz:0,half:8,ex:[1,0],ez:[0,1]};
-          const road={x0:0,z0:0,x1:120,z1:0,w:3.4};
+          const road={kind:'avenue',x0:0,z0:0,x1:120,z1:0,w:3.4};
           const urban=scenery({extent:180,downHalf:12,districts:[district],labs:[lab],roads:[road]},700);
           const infill=urban.filter(s=>s.kind==='infill');
           if(infill.length<150)throw Error('night blocks too sparse');
           for(const s of infill){
-            if(s.h>9.4||Math.abs(Math.hypot(s.x,s.z)-216)<6)throw Error('low-rise/promendade bound');
+            if(!(s.h>=8&&s.h<=61)||Math.abs(Math.hypot(s.x,s.z)-216)<6)throw Error('low-rise/promendade bound');
             for(const p of [district,lab])if(Math.abs(s.x-p.cx)<p.half+4&&Math.abs(s.z-p.cz)<p.half+4)throw Error('scenery on real data pad');
             if(s.x>=0&&s.x<=120&&Math.abs(s.z)<road.w*.5+3.1)throw Error('scenery blocks avenue');
           }

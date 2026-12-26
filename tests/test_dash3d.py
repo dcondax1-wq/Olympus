@@ -27,7 +27,7 @@ RESULTS: list[bool] = []
 
 WIRED = {   # page -> kind
     "cities/hub.html": "city", "hub/arena.html": "ring",
-    "settings/index.html": "emblem", "inbox/index.html": "emblem", "clio/index.html": "emblem", "atlas/index.html": "emblem", "pc/index.html": "emblem",
+    "inbox/index.html": "emblem", "clio/index.html": "emblem", "atlas/index.html": "emblem",
 }
 # 12-26: the Agency HQ dropped its funnel (it drew zeros, and the owner wants no effects in marketing); its street of shop windows is flat SVG, tests/test_w26_a_hq.py
 CLIENT_DIRS = ["agency/demos", "agency/audit", "agency/showcase", "agency/factory", "agency/portal", "agency/sites", "agency/f", "agency/launch",
@@ -226,7 +226,7 @@ def browser():
         n = pg.evaluate("() => document.querySelectorAll('.d3-city .d3f-bld').length")
         check("city flat: one bar per feed, links, no canvas", n > 20 and pg.evaluate("() => !document.querySelector('.d3-city canvas')"), n)
         ctx.close()
-        ctx, pg, errs = page("settings/index.html", scroll=".d3-host", init="try{localStorage.setItem('jfx','low')}catch(e){}")
+        ctx, pg, errs = page("pc/index.html", scroll=".d3-host", init="try{localStorage.setItem('jfx','low')}catch(e){}")
         pg.wait_for_function(ready, timeout=60000)
         L = pg.evaluate("() => OLY_DASH3D.list()")[0]
         check("LITE: the header draws flat (no three.js fetched)", L["mode"] == "flat" and L["why"] == "LITE"
@@ -234,7 +234,7 @@ def browser():
         ctx.close()
 
         # 3 reduced motion: a still frame
-        ctx, pg, errs = page("settings/index.html?d3=3d", scroll=".d3-host", motion="reduce", init="try{localStorage.setItem('jfx','high')}catch(e){}")
+        ctx, pg, errs = page("pc/index.html?d3=3d", scroll=".d3-host", motion="reduce", init="try{localStorage.setItem('jfx','high')}catch(e){}")
         pg.wait_for_function(ready, timeout=60000)
         d0 = pg.evaluate("() => OLY_DASH3D.list()[0].info.drawn")
         pg.wait_for_timeout(1500)

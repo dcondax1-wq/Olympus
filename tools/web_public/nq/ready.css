@@ -1,5 +1,5 @@
 /* READY BOARD (day-readyboard 2026-12-01). OLYMPUS NIGHT: black, cards #121519, violet outlines + #7a7d81 glow, gold accents, mint up. */
-:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#4baff1;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3;--grey:#696c70}
+:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:var(--acc-ink, #4baff1);--mint:#77db89;--red:var(--neg-ink, #ff6b81);--fg:#eef0f3;--mut:#a7acb3;--grey:#696c70}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{background:#0f1012}
@@ -30,7 +30,7 @@ h1 b{color:inherit}
 .bot[data-status=paper] .st{color:var(--mut)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 6px}
 .tile{padding:8px 10px;border-radius:12px;background:#0f1012;border:1px solid var(--line)}
-.tile span{display:block;color:var(--mut);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+.tile span{display:block;color:var(--mut);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
 .tile b{display:block;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .nr .tile[data-k=net] b{font-size:13px;color:var(--mut);font-weight:700}
 .bar{margin-top:10px}
@@ -44,18 +44,18 @@ h1 b{color:inherit}
 .bar[data-tone=red] .fill{background:var(--red);box-shadow:none}
 .bar[data-tone=grey] .fill{background:var(--grey);box-shadow:none}
 .mark{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:var(--gold);box-shadow:none}
-.bm{color:var(--mut);font-size:12px;text-align:right;margin-top:2px}
+.bm{color:var(--mut);font-size:13px;text-align:right;margin-top:2px}
 .today{margin:12px 0 0;font-size:14px;color:var(--fg)}
 h3{margin:12px 0 6px;font-size:13px;color:var(--gold);text-transform:uppercase;letter-spacing:.5px}
 ul.left{margin:0;padding:0 0 0 18px;font-size:15px}
 ul.left li{margin:3px 0;overflow-wrap:anywhere}
 .tpa{margin-top:12px}
-.tpa h2{margin:0 0 6px;font-size:12px;font-weight:600;color:#8c9199;text-transform:uppercase;letter-spacing:.2em}
+.tpa h2{margin:0 0 6px;font-size:13px;font-weight:600;color:#a3a7ad;text-transform:uppercase;letter-spacing:.2em}
 .sy{margin:0;font-size:15px}
 .tpa-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .tpa-row[hidden]{display:none}
 .tpa-box{padding:10px;border-radius:12px;background:#0f1012;border:1px solid var(--line)}
-.tpa-box span{display:block;color:var(--mut);font-size:12px;font-weight:700}
+.tpa-box span{display:block;color:var(--mut);font-size:13px;font-weight:700}
 .tpa-box b{font-size:19px;font-variant-numeric:tabular-nums}
 .tpa[data-better=hold] .tpa-box[data-k=hold],.tpa[data-better=take] .tpa-box[data-k=take]{border-color:var(--mint);box-shadow:none}
 .foot{color:var(--mut);font-size:13px;margin-top:16px}

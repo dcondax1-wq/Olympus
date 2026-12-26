@@ -1,7 +1,7 @@
 // THE DATA PAGE'S HALL (docs/projects/DATA.md): the briefing, search, seven ways to look at every hub, and his own headquarters.
 // data.html holds the ten 3D hubs, the Data room and the graph as plain links; this file puts the other rooms around them from registry.json.
 // Everything on screen is text from core.js metrics (source and age on each), never markup from data. Test hook: window.LANDING.
-import core, { AREAS } from './core.js?v=1';
+import core, { AREAS } from './core.js?v=2';
 import { about } from './wall.js?v=1';
 const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
@@ -66,8 +66,8 @@ async function room(cat) {
     wait.length ? h('details', { class: 'hs-fold lx-wait-f' }, h('summary', {}, h('span', { text: `${wait.length} wait for data` }), h('small', { text: `${names.slice(0, 2).join(', ')}` })), h('div', { class: 'lx-list' }, wait)) : null)].filter(Boolean));
 }
 function head(cat) {
-  const n = REG.hubs.filter((x) => x.cat === cat.id).length, b = h('button', { type: 'button', class: 'lx-head', 'aria-expanded': !shut(cat.id), 'aria-controls': `cat-${cat.id}-b` }, h('span', {}, h('h2', { text: cat.name }), h('small', { text: cat.line })), h('em', { text: String(n), 'aria-label': `${n} hubs` }), icon('go'));
-  b.addEventListener('click', () => { const s = openRooms(), off = s.includes(cat.id); prefs.set('open', off ? s.filter((x) => x !== cat.id) : s.concat(cat.id)); $(`cat-${cat.id}`).toggleAttribute('data-shut', off); b.setAttribute('aria-expanded', !off); if (!off && !$(`cat-${cat.id}`).querySelector('.lx-lead, .lx-row, .lx-rail')) fill(cat); });
+  const n = REG.hubs.filter((x) => x.cat === cat.id).length, b = h('button', { type: 'button', class: 'lx-head', 'aria-expanded': String(!shut(cat.id)), 'aria-controls': `cat-${cat.id}-b` }, h('span', {}, h('h2', { text: cat.name }), h('small', { text: cat.line })), h('em', { text: String(n), 'aria-label': `${n} hubs` }), icon('go'));
+  b.addEventListener('click', () => { const s = openRooms(), off = s.includes(cat.id); prefs.set('open', off ? s.filter((x) => x !== cat.id) : s.concat(cat.id)); $(`cat-${cat.id}`).toggleAttribute('data-shut', off); b.setAttribute('aria-expanded', String(!off)); if (!off && !$(`cat-${cat.id}`).querySelector('.lx-lead, .lx-row, .lx-rail')) fill(cat); });
   return b;
 }
 /** a shut room says one number at its right, read only when it comes near the screen; its hubs are plain links already */

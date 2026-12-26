@@ -3,7 +3,7 @@
  "source": "docs/NQ_BOT_BACK.md",
  "updated": "2026-11-12",
  "title": "Bring the bots back",
- "intro": "The bots (LIT / ATLAS) never needed GitHub to trade. Only their reporting did. This puts the reporting on your main PC.",
+ "intro": "> OLD: notes from Nov 12. Do not follow these steps now. What is live or paused now: the first hard rule in CLAUDE.md, then STATE.md.",
  "steps": [
   {
    "n": 1,

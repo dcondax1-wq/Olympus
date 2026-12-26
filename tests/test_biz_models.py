@@ -37,7 +37,7 @@ WEBD = os.path.join(AK.WEB, APP)
 
 
 def test_page():
-    AK.static_kit(APP, NAME, reads=("./business.json", "../home.json"), storage="ls")
+    AK.static_kit(APP, NAME, reads=("./business.json", "../home.json", "../money/truth.json", "./atlas_only.json", "./goals.json"), storage="ls")
     js = AK.read(os.path.join(WEBD, "business.js"))
     check("a. the only browser storage is the 7-day ticks under one key (business.week.v1), wrapped in try / catch",
           js.count("localStorage.") == 2 and "business.week.v1" in js and js.count("try {") >= 3 and not re.search(r"sessionStorage|indexedDB", js))

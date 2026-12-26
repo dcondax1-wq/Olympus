@@ -184,7 +184,7 @@
       }
       o.state = 'private'; o.px = '-'; o.fresh = 'private link only';
       o.why = 'Real-time ' + m.root + ' prices only over your PC link (CME licence). The PC records ' + m.root + (m.root === 'NQ' || m.root === 'ES' ? ' (tick recorder).' : ' only once the Wall Street pack is on.');
-      o.reason = 'Live prices only over your PC link (CME licence); the PC records these only once the Wall Street pack is on. No free delayed source for them in the repo.';
+      o.reason = 'Live prices only over your PC link (CME licence); the PC records these only once the Wall Street pack is on. There is no free delayed source for them.';
       return o;
     });
   }
@@ -272,9 +272,9 @@
   function publicOk(ageS) { return num(ageS) != null && ageS >= DELAY_S; }
   function unavailable() {
     return [
-      { name: 'Market breadth (advancers / decliners, TICK, A/D line)', why: 'no free, authorized source in the repo: NYSE / Nasdaq breadth feeds are paid. Not shown.' },
-      { name: 'News headlines', why: 'no free, licensed headline feed in the repo. Only the official US release calendar (BLS, Fed, Census) is used.' },
-      { name: 'Options flow / dealer gamma intraday', why: 'only a daily GEX file exists (pantheon, SqueezeMetrics); no intraday source.' },
+      { name: 'Market breadth (advancers / decliners, TICK, A/D line)', why: 'the NYSE and Nasdaq feeds cost money.' },
+      { name: 'News headlines', why: 'no free headline feed with a licence. Only the official US release dates are used.' },
+      { name: 'Options flow / dealer gamma intraday', why: 'there is one number a day, after the close. The Gamma hub shows it.' },
       { name: 'Cross-market pressure (NQ vs ES / bonds / dollar, live)', why: 'needs the Wall Street pack recording on the PC; the brief shows it once recorded (Market Brain).' }
     ];
   }

@@ -80,7 +80,7 @@ export function cardNode(name, a, dates) {
   rows.push(['Chance the account blows up', (blow === null ? '-' : blow) + '%']);
   return N('article', { class: 'pf-card', 'data-stage': a.stage == null ? '' : a.stage },
     N('div', { class: 'pf-row' }, N('h3', { class: 'pf-name' }, name), N('span', { class: `pf-badge ${blow > 10 ? 'bad' : blow > 3 ? 'warn' : 'ok'}` }, `blow-up ${blow === null ? '-' : blow}%`)),
-    N('p', { class: 'pf-head' }, head), N('p', { class: 'pf-sub' }, `From ${usd(a.start_profit)} today. ${a.note || ''}`), chartNode({ ...a, name }, dates),
+    N('p', { class: 'pf-head' }, head), N('p', { class: 'pf-sub' }, `From ${usd(a.start_profit)}${/PC post (\d{4}-\d\d-\d\d)/.test(a.note || '') ? ' on ' + nice(RegExp.$1) : ' today'}. ${String(a.note || '').replace(/ \(PC post [\d-]+\)/, '')}`), chartNode({ ...a, name }, dates),
     N('p', { class: 'pf-key' }, N('i', { class: 'k1' }), 'middle 8 of 10 paths ', N('i', { class: 'k2' }), 'the typical path'),
     N('dl', { class: 'pf-dl' }, rows.map((r) => [N('dt', null, r[0]), N('dd', null, r[1])])));
 }
@@ -90,9 +90,9 @@ export function cardsNodes(data) {
   if (!data || !data.accounts) return [];
   const d = data.dates || [];
   return [N('h2', { class: 'pf-h' }, 'Payout fan: the next 60 sessions'),
-    N('p', { class: 'pf-lab' }, `2026-like market. ${data.n} replays of the 2026 sessions with each account's own bot, today's real balance (as of ${nice(data.asof)}) and MFFU's rules. An estimate, not a promise.`),
+    N('p', { class: 'pf-lab' }, `2026-like market. ${data.n} replays of the 2026 sessions with each account's own bot, its real balance on ${nice(data.asof)} and MFFU's rules. An estimate, not a promise.`),
     ...Object.keys(data.accounts).map((k) => cardNode(k, data.accounts[k], d)),
-    N('p', { class: 'pf-lab' }, `Fan = profit on the account plus payouts already taken. Built ${data.built}. Read only.`)];
+    N('p', { class: 'pf-lab' }, `Fan = profit on the account plus payouts already taken. Built ${nice(String(data.built).slice(0, 10))}. Read only.`)];
 }
 export function cards(data) { return html(cardsNodes(data)); }
 export async function mount(doc = document, fetcher = fetch) {

@@ -278,7 +278,7 @@ A.accounts = async (deps, nowD) => {
 async function chartOpen(deps) {                                   // the chart feed's open trades (the PC's "-bars" ntfy post), or null
   try {
     const st = await getFile('status', deps); if (!st || !isObj(st.j)) return null;
-    const B = await import('../nq/nqbars.js?v=b4');
+    const B = await import('../nq/nqbars.js?v=b5');
     const f = (deps && deps.fetch) || fetch;
     for (const u of B.feedUrls(st.j)) {
       const ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), FETCH_MS);
@@ -462,7 +462,7 @@ A.bots = async (deps, nowD, text) => {
   const label = last ? 'Last week' : week ? 'This week' : 'Today';
   const lines = [];
   if (done.length || open.length) lines.push(`${label}: ${plural(real.length, 'closed trade')}${real.length ? ` for ${usd(sum, true)}` : ''}${done.length > real.length ? ` (+ ${done.length - real.length} paper)` : ''}${open.length ? `, ${open.length} still open` : ''}.`);
-  else lines.push(`${label}: no trades${last ? '' : ' yet'}. Quiet days are normal; the plan is 2 to 4 trades a week.`);
+  else lines.push(`${label}: no trades${last ? '' : ' yet'}. Quiet days are normal.`);
   for (const t of open.slice(-2)) lines.push(tradeLine(t, et.ymd));
   for (const t of done.slice(-5)) lines.push(tradeLine(t, et.ymd));
   if (!last) {
@@ -600,7 +600,7 @@ A.pass = async (deps, nowD, text) => {
 // ------------------------------------------------------------------------------------------------ the money set (lead QA 2026-11-21)
 // docs/ACCOUNT_RULES.md (source research/lit/mffu_rules.json, checked 2026-11-20): the rules Jarvis says out loud
 const ACCT_OF = (who) => ['Zlarior 25K #2', 'Zlarior 50K', 'ATLAS 25K'].find((n) => String(who || '').startsWith(n)) || String(who || '');   // a trade's account (ATLAS ones carry their member)
-const RULES_DATE = 'MFFU rules checked 2026-11-20 (docs/ACCOUNT_RULES.md).';
+const RULES_DATE = 'MFFU rules checked Nov 20, 2026, on MFFU\'s help pages.';
 A.acctrules = async (deps, nowD, text) => {
   const q = String(text || '').toLowerCase(), lines = [];
   if (/contract|minis|micros|size/.test(q)) {
@@ -724,7 +724,7 @@ A.sell = async (deps, nowD, text) => {
 async function marketCore(deps) {
   if (deps && deps.market) return deps.market;
   if (globalThis.MarketCore) return globalThis.MarketCore;
-  try { const m = await import(new URL('../nq/marketcore.js?v=2', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
+  try { const m = await import(new URL('../nq/marketcore.js?v=4', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
 }
 A.market = async (deps, nowD) => {
   const [M, ix] = await Promise.all([marketCore(deps), getFile('hubs', deps)]);

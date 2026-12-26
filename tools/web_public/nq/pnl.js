@@ -87,7 +87,7 @@ function render() {
       const head = el('div', 'pl-acct ' + tone(a.usd));
       head.append(el('span', 'pl-an', a.name), el('span', 'pl-src' + (a.src === 'nt' ? ' nt' : ''), a.src === 'nt' ? 'NT' : '≈ est.'), el('b', tone(a.usd), sign(a.usd)));
       det.append(head);
-      if (!a.trades.length) det.append(el('p', 'pc-x pl-none', 'NinjaTrader\'s day total; the single trades are not in the feed yet.'));
+      if (!a.trades.length) det.append(el('p', 'pc-x pl-none', 'NinjaTrader\'s day total; the single trades have not arrived yet.'));
       for (const t of a.trades) {
         const r = el('div', 'pc-tr ' + (t.usd >= 0 ? 'up' : 'dn'));
         r.append(el('span', null, `${t.when ? t.when + ' ' : ''}${t.side} ×${t.qty}${t.bot ? ' · ' + t.bot : ''}`), el('span', 'pc-x', `${t.exit}${t.r != null ? ` · ${t.r > 0 ? '+' : ''}${t.r.toFixed(1)}R` : ''}`), el('b', null, C.usd(t.usd)));

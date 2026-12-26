@@ -1,5 +1,7 @@
 # One-time setup on the Surface (the last visit)
 
+> **OLD: the Surface's last visit. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 After this the Surface stays awake, restarts by itself, updates itself, and your phone shouts
 **"Surface offline since HH:MM ET"** if it ever goes quiet in trading hours.
 

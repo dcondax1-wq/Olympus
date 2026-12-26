@@ -1,5 +1,8 @@
 # Account #4: a LucidPro 50K that copies Zlarior
 
+> **Check the date.** From 2026-11-14; prices and "when to buy" are from then. The newer page is `docs/LUCID_SETUP.md`: ask Lucid first and wait for a yes in
+> writing; an account added its way is held at START until that yes is recorded.
+
 Buy it **when your first MFFU payout is in your bank**. If that lands in the Black Friday week (about Nov 19 - Dec 1),
 buy in the sale; never wait more than a month for a code. Paper research, 2026-11-14 (team A4); full study:
 `research/writeups/account-4-2026-11-14.md`.
@@ -13,7 +16,7 @@ buy in the sale; never wait more than a month for a code. Paper research, 2026-1
 | $ per eval | about **$4,450 back** for a $134 eval (6 months) |
 | Worst case for the pair | worst day -$1,690 (firm money, no account lost); worst 6 months -$403 (fees); 2 paths in 100 lose money |
 | Same bet | it wins and loses with Zlarior (daily correlation 0.94): one bad week hits both |
-| Sizing | **the same as Zlarior**, nothing to set: eval 40% of the room; funded 60% of the room, at most $1,500, a winner at most $2,000 |
+| Sizing | **the same as Zlarior**, nothing to set: eval 40% of the room; funded 60% of the room, at most $800, a winner at most $1,500 (`engine/multi_account.py`) |
 | Lucid's rules (its own help center) | $3,000 target; $2,000 max loss at the day's close, locks at $50,100; $1,200 daily loss (pauses the day); 40 micros; pass in 1 day. Payouts any day: $500 over $52,100, $500 profit in the cycle, best day at most 40% of the cycle; $2,000 then $2,500; 90% to you; 5 payouts. Flat by 4:45 PM ET. No trade for 30 days = the account is deleted |
 | Bots and copying | **allowed** in Lucid's help center. Never long on one account and short on another (Lucid bans it across firms too; the bot never does it) |
 

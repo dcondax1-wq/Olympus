@@ -51,6 +51,9 @@ The page shares the backup-repo box with the Remote page (saved on the phone onl
 | `start` | start on a **Sim** account (`"account": "Sim101"`) or paper. A real account is always refused. | bot stopped |
 | `pause` | no NEW entries until `"until"`: `"HH:MM"` (New York), `"tomorrow"` (00:00 ET tonight) or `"YYYY-MM-DD"` (max 14 days). Open trades keep stop / target. Optional `"keepalive": true` (the JSON bool; `"true"` as a string or anything else = off): every strategy (LIT, ATLAS, extra accounts, BLITZ, OF) stays blocked, but the 7-day keep-alive (`engine/keepalive.py`, 1 MNQ on an account whose MFFU clock is due) still runs. A pause set from the PC dashboard or the account box never carries the flag: re-pausing there switches the keep-alive off again. Example: `{"id": "pause-ka-1", "ts": 1766437200, "cmd": "pause", "until": "2027-01-05", "keepalive": true}` | always |
 | `resume_entries` | lift the pause (not a remote flatten's "done for today"; does not start a stopped bot) | always |
+| `add_account` | adds a new account **held, never armed** (`plan`, `name`, optional `bots`, `funded`): the same path as TRADE_HOME 4. It trades only after the owner's own START + phrase at the PC | always |
+| `switch` | only **queues** a switch (`"key"`; `engine/pending_switch.py`). At the next START, after the owner's phrase, each one is asked by itself (Y = on, Enter = no). Nothing changes before that | always |
+| `remove` | switches ONE Rapid EOD slot OFF, never on (see the rules below) | flat |
 | `present` | "I'm here" check-in for 4 h (`"hours"` optional) in the presence log (`engine/presence.py`) | always |
 
 Example: `{"id": "kill-1760983320-ab12", "ts": 1760983320, "cmd": "kill"}`. Several at once:

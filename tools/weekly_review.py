@@ -3,7 +3,7 @@
 phone page business/week.html: one screen, $ first.
 
   per account    start / end balance, $ this week, trades, win %, best day vs the consistency rule, room, $ to pass or payout
-  per strategy   Zlarior (LIT) and ATLAS: trades this week vs the 2-4 target, PF, $ vs the 2026 expectation -> on track / behind / ahead
+  per strategy   Zlarior (LIT) and ATLAS: trades this week vs its own 2026 number, PF, $ vs the 2026 expectation -> on track / behind / ahead
   code           what changed this week (git log one-liners, max 8)
   next week      Tier-1 news days (data/news/events.csv), CME early closes / closed days, the decisions waiting on the owner
   pace           one honest line: "on pace for $X a month (estimate)"
@@ -45,7 +45,6 @@ if ROOT not in sys.path:
 
 OUT = os.path.join(ROOT, "tools", "web_public", "business", "week.json")
 ET = ZoneInfo("America/New_York")
-TARGET_TPW = (2, 4)                       # CLAUDE.md: 2-4 trades a week
 WEEKS_A_MONTH = 4.33
 MAX_CHANGES = 8
 STRAT = {"zlarior": "Zlarior", "atlas": "ATLAS"}
@@ -71,7 +70,7 @@ def usd(v, sign=False) -> str:
     x = _f(v)
     if x is None:
         return "-"
-    s = f"${abs(x):,.0f}"
+    s = f"${int(abs(x) + 0.5):,}"                 # half up, as the page rounds: -$468.50 read -$468 here and -$469 there
     return ("-" if x < 0 else "+" if sign and x > 0 else "") + s
 
 
@@ -462,7 +461,21 @@ def _ago(sec) -> str:
         return f"{int(sec) // 60} min ago"
 
 
-def strategy_rows(tr: list, have_trades: bool, week: dict, exp: dict, plan: dict) -> list:
+def hold_of(goals: dict, now) -> str | None:
+    """'Jan 5' while the owner has trading off (goals.json hold.until), else None. A review built before the hold began is not on hold."""
+    until, made, d = str(_d(_d(goals).get("hold")).get("until") or ""), str(_d(goals).get("updated") or ""), dt.datetime.fromtimestamp(int(now), ET).date().isoformat()
+    if len(until) != 10 or not (made and made <= d < until):
+        return None
+    return dt.date.fromisoformat(until).strftime("%b ") + str(int(until[8:]))
+
+
+def signals(tr: list) -> int:
+    """How many trades the bot took: one signal copied to three accounts is ONE trade (12-26: 2 ATLAS signals on 5 fills read
+    '5 trades is above 4 a week')."""
+    return len({(x["day"], x.get("dir"), int(x["entry_t"]) // 300) if _f(x.get("entry_t")) is not None else (x["day"], x["t"]) for x in tr})
+
+
+def strategy_rows(tr: list, have_trades: bool, week: dict, exp: dict, plan: dict, hold: str | None = None) -> list:
     out = []
     usd_m = {"zlarior": 0.0, "atlas": 0.0}
     for a in plan.get("accounts") or []:
@@ -476,24 +489,24 @@ def strategy_rows(tr: list, have_trades: bool, week: dict, exp: dict, plan: dict
         e = _d(exp.get(s))
         frac = week["sessions_done"] / 5.0
         exp_w = round(usd_m[s] / WEEKS_A_MONTH * frac, 0) if usd_m[s] else None
-        row = {"name": name, "trades": st["n"] if have_trades else None, "target": f"{TARGET_TPW[0]}-{TARGET_TPW[1]} a week",
+        row = {"name": name, "trades": signals(mine) if have_trades else None, "fills": st["n"] if have_trades else None,
                "pf": st["pf"] if have_trades else None, "usd": st["usd"] if have_trades else None, "win_pct": st["win_pct"] if have_trades else None,
                "exp_tpw": e.get("tpw"), "exp_pf": e.get("pf"), "exp_src": e.get("src"), "exp_usd_week": exp_w,
                "plan_usd_month": usd_m[s] or None}
         if not have_trades:
             row["verdict"], row["why"] = "unknown", "No trade list this week (see what is missing)."
         else:
-            lo, hi = TARGET_TPW[0] * frac, TARGET_TPW[1] * frac
-            why = []
-            if st["n"] < lo and week["complete"]:
-                why.append(f"{st['n']} trades (target {TARGET_TPW[0]}-{TARGET_TPW[1]})")
+            why = []                                # any trade count is fine (owner 12-21): only the $ can make a week "behind"
             if exp_w is not None and st["usd"] < 0:
                 why.append(f"{usd(st['usd'])} this week")
+            if hold:
+                row["verdict"], row["why"] = "paused", (f"{usd(st['usd'], True)} before the pause. " if st["n"] else "") + f"Trading is off until {hold} (your call)."
+                out.append(row)
+                continue
             ahead = exp_w is not None and st["usd"] >= 1.5 * max(exp_w, 1) and st["n"] >= 1
             row["verdict"] = "behind" if why else ("ahead" if ahead else "on track")
             row["why"] = ("; ".join(why) if why else
-                          f"{usd(st['usd'], True)} vs about {usd(exp_w)} expected" if exp_w is not None else f"{st['n']} trades") + \
-                (f"; {st['n']} trades is above {TARGET_TPW[1]} a week" if st["n"] > hi and week["complete"] else "")
+                          f"{usd(st['usd'], True)} vs about {usd(exp_w)} expected" if exp_w is not None else f"{row['trades']} trades")
         out.append(row)
     return out
 
@@ -549,7 +562,11 @@ def next_week(week: dict, plan: dict, goals: dict) -> dict:
     return {"from": week["next_from"], "to": week["next_to"], "news": news, "holidays": hol, "decisions": dec[:6], "steps": steps[:4]}
 
 
-def pace(strats: list, accts: list, have_trades: bool, week: dict, plan: dict) -> dict:
+def pace(strats: list, accts: list, have_trades: bool, week: dict, plan: dict, hold: str | None = None) -> dict:
+    if hold:                                     # a pace of a paused bot is not a pace (12-26: "-$2,030 a month ... the plan says $3,156")
+        wk = sum(_f(s.get("usd")) or 0 for s in strats) if have_trades else sum(_f(a.get("usd_week")) or 0 for a in accts)
+        return {"usd_month": None, "basis": "hold", "line": f"No pace: trading is off until {hold} (your call). This week's trades came to {usd(wk, True)} "
+                "on the practice accounts, all before the pause. That is not cash: only a payout is."}
     plan_m = sum(_f(s.get("plan_usd_month")) or 0 for s in strats) or None
     if have_trades:
         wk = sum(_f(s.get("usd")) or 0 for s in strats)
@@ -601,7 +618,7 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
     if not pc_t:
         missing.append("PC live numbers: the PC has not reported here")
     elif now - pc_t > B.STALE_S:
-        missing.append(f"PC live numbers: last report {B.et_text(pc_t)} ({B.ago(now - pc_t)})")
+        missing.append(f"PC live numbers: last report {B.et_text(pc_t)}")   # no "11 h ago": this page is a snapshot, the age would freeze
     src_tr = ""
     given = rows is not None
     if rows is None:
@@ -635,8 +652,9 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
     exp = expectation()
     if "zlarior" not in exp or "atlas" not in exp:
         missing.append("2026 expectation: research/lab backtest_live.json / edge_health.json not readable")
-    strats = strategy_rows(tr, have, week, exp, plan)
     goals = _d(_read_json(os.path.join(ROOT, "tools", "web_public", "business", "goals.json"), {}))
+    hold = hold_of(goals, now)
+    strats = strategy_rows(tr, have, week, exp, plan, hold)
     nxt = next_week(week, plan, goals)
     if nxt["news"] is None:
         missing.append("news calendar: data/news/events.csv not readable")
@@ -652,11 +670,11 @@ def build(offline: bool = False, now=None, board=None, rows=None, root: str = RO
         more["kalshi"] = WM.kalshi(week, lite)
         more["calendar"] = WM.calendar(week)
         more["weekend"] = WM.weekend()
-    doc = {"v": 1, "title": "ZEUS this week", "built": dt.datetime.fromtimestamp(now, ET).strftime("%Y-%m-%d %H:%M ET"),
+    doc = {"v": 1, "title": "Your trading week", "built": dt.datetime.fromtimestamp(now, ET).strftime("%Y-%m-%d %H:%M ET"),
            "built_by": "tools/weekly_review.py" + (" on the PC" if on_pc else ""),
            "week": {k: week[k] for k in ("from", "to", "label", "complete", "sessions_done")},
            "pc": pc_line, "accounts": accts, "strategies": strats, "light": exp.get("light"), "changes": ch, "next": nxt,
-           "pace": pace(strats, accts, have, week, plan), **more, "missing": missing,
+           "pace": pace(strats, accts, have, week, plan, hold), **more, "missing": missing,
            "sources": {"trades": src_tr or "none", "plan_updated": plan.get("updated"),
                        "board_pc": B.et_text(pc_t) if pc_t else None}}
     return doc
@@ -682,7 +700,7 @@ def summary(doc: dict) -> str:
             bits.append(f"{s['name']} {usd(s.get('usd'), True)} ({s['trades']} trades, {s['verdict']})")
     head = "Weekly review ready (" + doc["week"]["label"] + ")"
     body = "; ".join(bits) if bits else "no trade list this week"
-    return _clean(f"{head}: {body}. {doc['pace']['line'].split(' (')[0]}. Business: ZEUS this week.", 290)
+    return _clean(f"{head}: {body}. {doc['pace']['line'].split(' (')[0]}. Business: Your trading week.", 290)
 
 
 def lines(doc: dict) -> list:
@@ -722,7 +740,7 @@ def pc_run(now=None, log=None) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="ZEUS this week: build business/week.json for the Friday review.")
+    ap = argparse.ArgumentParser(description="Your trading week: build business/week.json for the Friday review.")
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--print", dest="show", action="store_true")
     ap.add_argument("--post", action="store_true")

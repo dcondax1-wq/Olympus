@@ -110,7 +110,7 @@ def main() -> int:
     check("g. funded = balance - start (ATLAS -$113, never $24,887); evals unchanged ($49,193, $25,000)",
           "-$113" in r["texts"] and "$24,887" not in r["texts"] and "$49,193" in r["texts"] and "$25,000" in r["texts"], r["texts"])
     # widget2 2026-11-20 (owner: "half my home screen ... easily access buttons"): every button is its own link to the right Olympus page
-    want = {"NQ bot": "nq/", "Kalshi": "kalshi/", "Cities": "cities/", "Jarvis": "jarvis/", "Planner": "planner/", "Business": "business/",
+    want = {"NQ bot": "nq/", "Kalshi": "kalshi/", "Data": "renaissance/data.html", "Jarvis": "jarvis/", "Planner": "planner/", "Business": "business/",
             "Websites": "agency/", "Decide": "board/#decide"}
     site = "https://dcondax1-wq.github.io/"
     for fam, names in (("large", list(want)), ("medium", ["NQ bot", "Kalshi", "Jarvis", "Decide"])):

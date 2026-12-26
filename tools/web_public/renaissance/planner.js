@@ -91,7 +91,7 @@ function mod(name) {
   return MODS[name];
 }
 function placeholder(root, what) {
-  root.appendChild(h('section', { class: 'wc-panel wc-placeholder' }, h('div', { class: 'wc-ph' }, ico('info'), h('h3', { text: what })),
+  root.appendChild(h('section', { class: 'wc-panel wc-placeholder' }, h('div', { class: 'wc-ph' }, ico('info'), h('h3', { 'aria-level': '2', text: what })),
     wcEmpty(`${what} is not available on this phone right now (it did not load). Your entries are safe on this phone; reload to try again.`, 'Back to Today', () => go('daily'))));
 }
 /** draw from a lazily loaded module: drawn now when it is ready, else a short loading line and a re-render when it arrives */

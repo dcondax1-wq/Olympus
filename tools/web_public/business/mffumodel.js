@@ -238,7 +238,21 @@
     return (isObj(plan) && Array.isArray(plan.accounts) ? plan.accounts : []).filter((a) => isObj(a) && (a.status === 'waiting' || a.status === 'buying') && !/blitz/i.test(String(a.key)));
   }
 
-  const api = { RULES, planKey, liveAccounts, match, card, cards, planned, statusWord, rulesOf, tokens };
+  // q-accounts 12-26: with the PC silent, the payout conditions of a funded account were read as "0 of 2 days", "best day $0" and "no funded
+  // trade yet" although its trades are on file (trading/trades.json, src "live"). first day, days, best day since the account was funded.
+  function fromTrades(plan, file) {
+    const AK = { atlas: 'atlas25f' }, rows = isObj(file) && Array.isArray(file.trades) ? file.trades : null, acc = isObj(plan) && Array.isArray(plan.accounts) ? plan.accounts : null;
+    if (!rows || !acc) return plan;
+    return { ...plan, accounts: acc.map((a) => {
+      const f = isObj(a) && isObj(a.funded) ? a.funded : null, ak = f && AK[a.key];
+      if (!ak || !f.as_of || f.first_trade || num(f.payouts_n) > 0) return a;
+      const by = {}; for (const r of rows) if (isObj(r) && r.src === 'live' && r.ak === ak && r.day > f.as_of && num(r.usd) != null) by[r.day] = r2((by[r.day] || 0) + r.usd);
+      const days = Object.keys(by).sort(); if (!days.length) return a;
+      return { ...a, funded: { ...f, first_trade: days[0], last_trade: days[days.length - 1], cycle_days: days.length, best_day: Math.max(0, ...days.map((d) => by[d])), from: 'trades' } };
+    }) };
+  }
+
+  const api = { fromTrades, RULES, planKey, liveAccounts, match, card, cards, planned, statusWord, rulesOf, tokens };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MFFU_MODEL = api;
 })(typeof window !== 'undefined' ? window : globalThis);

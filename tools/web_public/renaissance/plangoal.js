@@ -14,7 +14,7 @@ const wsvg = (d) => { const s = document.createElementNS('http://www.w3.org/2000
   s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'wc-ico'); const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p); return s; };
 const I_TARGET = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zM12 12.6a.6.6 0 1 0 0-1.2.6.6 0 0 0 0 1.2z', I_FOLDER = 'M3.5 7.5a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z';
 const I_COIN = 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.3c-.5-.9-1.5-1.4-2.8-1.4-1.6 0-2.7.8-2.7 2s1 1.7 2.7 2.1 2.9.9 2.9 2.2-1.2 2.1-2.9 2.1c-1.4 0-2.5-.6-3-1.6M12 6.4v1.5M12 16.2v1.5';
-const wpanel = (title, icon, side, ...kids) => h('section', { class: 'wc-panel' }, h('div', { class: 'wc-ph' }, wsvg(icon), h('h3', { text: title }), side ? h('span', { class: 'side', text: side }) : null), kids);
+const wpanel = (title, icon, side, ...kids) => h('section', { class: 'wc-panel' }, h('div', { class: 'wc-ph' }, wsvg(icon), h('h3', { 'aria-level': '2', text: title }), side ? h('span', { class: 'side', text: side }) : null), kids);
 const wbar = (pct, label) => { const b = h('div', { class: 'wc-bar', role: 'progressbar', 'aria-label': label, 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct || 0) }, h('i')); b.firstChild.style.width = Math.max(0, Math.min(100, pct || 0)) + '%'; return b; };
 function gcard(g, T, depth) {
   const p = C.goalProgress(g, gctx()), pace = C.goalPace(g, p.pct, T.day), due = g.review && g.review <= T.day && !g.done;

@@ -74,6 +74,8 @@ def short_title(s: str, n: int = 72) -> str:
         s = s[:n].rsplit(" ", 1)[0].strip(" .,-(")
         while re.search(r"\s(and|or|the|a|an|of|to|for|on|in|with|by|vs|is|at|from)$", s, re.I):
             s = s.rsplit(" ", 1)[0].strip(" .,-(")
+    if s.count("(") > s.count(")"):                          # cut inside a bracket: the half bracket goes
+        s = s[:s.rindex("(")].strip(" .,-(") or s
     return s
 
 
@@ -87,7 +89,9 @@ class Pack:
         self.by_title: dict[str, str] = {}
 
     def add(self, folder: str, title: str, body: str, tags, typ: str, source=(), up=None, extra=None) -> str:
-        title = ascii_title(title) or "Note"
+        title = public(ascii_title(title) or "Note")
+        source = [x for x in source if not HIDDEN.search(x)]
+        tags = [t for t in tags if t and not HIDDEN.search(t)]
         base, n = title, 2
         while title.lower() in {t.lower() for t in self.by_title}:
             title = f"{base} {n}"
@@ -100,7 +104,7 @@ class Pack:
     def render(self, path: str) -> str:
         n = self.notes[path]
         if n["body"].startswith("---\n"):                    # a template: its own frontmatter ({{date}} is filled by Obsidian), no footer
-            return scrub(n["body"]) + "\n"
+            return public(scrub(n["body"])) + "\n"
         fm = ["---", f"type: {n['type']}", "tags: [" + ", ".join(n["tags"]) + "]"]
         for k, v in n["extra"].items():
             fm.append(f"{k}: {v}")
@@ -112,10 +116,23 @@ class Pack:
             body = f"# {n['title']}\n\n{body}"
         up = [f"[[{u}]]" for u in n["up"] if u != n["title"]]
         foot = ("\n\n---\nUp: " + " | ".join(up)) if up else ""
-        return scrub("\n".join(fm) + "\n\n" + body + foot) + "\n"
+        return public(scrub("\n".join(fm) + "\n\n" + body + foot)) + "\n"
 
 
-ACCOUNT_ID = re.compile(r"\bMFFU[A-Z]*\d{5,}\b")
+HIDDEN = re.compile(r"(?i)(?<![a-z])blitz(?![a-z])")
+
+
+def public(s: str) -> str:
+    """The hidden paper bot has no name in a public file: "the paper scalper" (capital at the start of a line, a title or a link). Before
+    12-26 the site build cut every PARAGRAPH that named it, so 13 notes of the published vault were empty and links pointed at nothing."""
+    s = re.sub(r"(?im)(^(?:#+ |> |- )?|\[\[)blitz(?![a-z])", lambda m: m.group(1) + "The paper scalper", s)
+    s = re.sub(r"(?i)\s*\(account c\)", "", s)                # its lane is the same name
+    s = re.sub(r"(?i)\(account c, ", "(", re.sub(r"(?i), account c\)", ")", s))
+    s = re.sub(r"(?i)\baccount c\b", "its own account", s)
+    return HIDDEN.sub("the paper scalper", s)
+
+
+ACCOUNT_ID = re.compile(r"\bMFFU[A-Z]*(?:\d{5,}|(?:…|\.{2,3})\d{3,})\b")      # the full id, and the short form with only its last digits
 
 
 def scrub(s: str) -> str:
@@ -128,7 +145,8 @@ def scrub(s: str) -> str:
 def undate(t: str) -> str:
     """A note named with a date is a daily note to Jarvis: the date leaves the name and goes into the frontmatter."""
     t = re.sub(r"\s*\(20\d\d-\d\d-\d\d\s*([^)]*)\)", lambda m: f" ({m.group(1).strip()})" if m.group(1).strip() else "", t)
-    return re.sub(r"\s*20\d\d-\d\d-\d\d", "", t)
+    t = re.sub(r"\s*20\d\d-\d\d-\d\d", "", t)
+    return re.sub(r"\s*\(\s*\)", "", re.sub(r",\s*(?=\))", "", re.sub(r"\(\s*,\s*", "(", t))).rstrip(" ,")      # "Plan (M1, 2026-11-13)" -> "Plan (M1)", never "Plan (M1,)"
 
 
 def usd(x) -> str:
@@ -170,7 +188,7 @@ def build() -> tuple[dict, dict]:
                        "How Jarvis reads this vault", "OLYMPUS apps", "Before the session checklist", "During the session checklist", "After the session checklist",
                        "Money checklist", "Never checklist", "Trading checklists"}
     for e in lib["entries"]:
-        t = short_title(undate(e["title"])) or e["id"]
+        t = public(short_title(undate(e["title"])) or e["id"])
         if t in taken:
             t = f"{t} ({e['kind']})"
         while t in taken:
@@ -483,7 +501,7 @@ def build() -> tuple[dict, dict]:
         link_count += len(LINK.findall(f["text"]))
     sha = hashlib.sha256(json.dumps(files, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:12]
     pack = {"v": 1, "kind": "olympus-starter-pack", "sha": sha, "notes": files}
-    man = {"v": 1, "kind": "olympus-starter-manifest", "sha": sha, "sources": sorted(set(list(SRC.values()) + [f"research/writeups/{w[0]}" for w in WRITEUPS])),
+    man = {"v": 1, "kind": "olympus-starter-manifest", "sha": sha, "sources": sorted(set(list(SRC.values()) + [f"research/writeups/{w[0]}" for w in WRITEUPS if not HIDDEN.search(w[0])])),
            "counts": {"notes": len(files), "links": link_count, "words": sum(len(f["text"].split()) for f in files),
                       "folders": {k: sum(1 for f in files if (f["path"].split("/")[0] if "/" in f["path"] else "(top)") == k) for k in sorted({(f["path"].split("/")[0] if "/" in f["path"] else "(top)") for f in files})}},
            "notes": [{"path": f["path"], "title": P.notes[f["path"]]["title"], "type": P.notes[f["path"]]["type"], "tags": P.notes[f["path"]]["tags"],

@@ -2,7 +2,7 @@
 // Reads of_room.json (tools/build_of_room.py) and the PC's public status post (../pc_feed.js fetchLatest: core "price" + "t", ext "ofp" =
 // today's paper bot, engine/oflive.paper_tiny), every 30 s while the screen is visible. model() is pure (node-tested: tests/test_nq_of.py);
 // draw() uses textContent / createElement(NS) only. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests / screenshots).
-import { mount as mountStrip } from './ofstrip.js?v=1';
+import { mount as mountStrip } from './ofstrip.js?v=2';
 export const NAMES = { pdh: 'Prior-day high', pdl: 'Prior-day low', onh: 'Overnight high', onl: 'Overnight low', orh: 'Opening-range high', orl: 'Opening-range low' };
 const READ = { a: 'absorbed', n: 'not absorbed', u: 'untouched' };
 const POLL_MS = 30000, LIVE_MAX_S = 3 * 3600;
@@ -57,7 +57,7 @@ export function model({ room, lite, nowS }) {
   else if (R && R.day) {
     M.state = roomToday ? 'live' : 'recorded'; M.day = R.day;
     const src = String(R.source || '');
-    M.chip = { text: roomToday ? 'today (cloud copy)' : `${R.day} · ${src.startsWith('PC') ? 'PC paper bot' : 'recorded day'}`, level: roomToday ? 'ok' : 'warn' };
+    M.chip = { text: roomToday ? 'today (cloud copy)' : `${niceDay(R.day)} · ${src.startsWith('PC') ? 'PC paper bot' : 'recorded day'}`, level: roomToday ? 'ok' : 'warn' };
   } else { M.state = 'empty'; M.day = null; M.chip = { text: 'no order-flow day yet', level: 'bad' }; }
   if (L && num(L.price) !== null && pcT !== null && now - pcT <= LIVE_MAX_S && (M.state === 'live')) M.price = L.price;
   // levels: the live reads win; the room adds labels / zone volume when it is the same day
@@ -123,7 +123,7 @@ export function model({ room, lite, nowS }) {
 
 // day-ofstrat 2026-12-07: the ORDER-FLOW STRATEGY TEST the PC runs on its own tick year (engine/of_cands.tiny, status core
 // "ods" -> "c": TRIDENT + the 3 pre-registered of2 candidates; [verdict P/F/W, trades, PF, net $, halves '+-.', pick]). Pure.
-export const OFC_ROWS = [['S', 'TRIDENT: sweep + delta flip (the strategy)', 'at $250 a trade'], ['DF', 'Delta flip after a sweep', 'per micro'],
+export const OFC_ROWS = [['S', 'Sweep + delta flip (the strategy)', 'at $250 a trade'], ['DF', 'Delta flip after a sweep', 'per micro'],
   ['LF', 'Large-lot fade', 'per micro'], ['HC', 'First-hour CVD (must beat price alone)', 'per micro']];
 const halfWord = (ch) => (ch === '+' ? 'up' : ch === '-' ? 'down' : 'too few');
 // day-ofcont 2026-12-09: the 6 order-flow CONTINUATION rules (engine/of_cont_night.tiny, status core "ods" -> "k"), each one string
@@ -143,7 +143,7 @@ export function ofcModel(L, nowS) {
   const c = ods && ods.c && typeof ods.c === 'object' ? ods.c : (k || null);
   if (!c) {
     return { pending: true, big: 'No result on the site yet', chip: 'no result yet', level: 'warn', rows: [],
-      note: 'TRIDENT (the order-flow strategy), 3 order-flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks; the verdict shows here once it posts one. Paper only.' };
+      note: 'The order flow strategy, 3 order flow ideas and 6 continuation ideas (trade WITH the flow, each against the same trade on price alone), rules frozen before the data. The PC tests them on its own year of NQ ticks; the verdict shows here once it posts one. Paper only.' };
   }
   const p = Array.isArray(c.p) && c.p.length === 2 && num(c.p[0]) !== null && num(c.p[1]) !== null ? c.p : null;
   const rows = [];
@@ -220,7 +220,7 @@ function drawLadder(M) {
   document.getElementById('ladChip').textContent = M.levels.length ? `${M.levels.length} levels` : 'none yet';
   document.getElementById('ladChip').dataset.level = M.levels.length ? 'ok' : 'warn';
   if (!items.length) { box.append(el('p', 'of-empty', M.state === 'empty' ? 'Levels appear once the PC has a tick day.' : 'No levels for this day.')); return; }
-  const W = Math.round(Math.max(300, Math.min(760, box.clientWidth || 360))), ROW = 56, H = items.length * ROW + 10, vmax = Math.max(1, ...M.levels.map((x) => x.vz || 0));
+  const W = Math.round(Math.max(300, Math.min(760, box.clientWidth || 360))), ROW = 62, H = items.length * ROW + 10, vmax = Math.max(1, ...M.levels.map((x) => x.vz || 0));
   const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'xMidYMid meet' });
   const defs = sv('defs');
   const sh = sv('linearGradient', { id: 'shine', x1: 0, y1: 0, x2: 1, y2: 0 });
@@ -243,8 +243,8 @@ function drawLadder(M) {
     const c = x.read === 'absorbed' ? 'a' : x.read === 'not absorbed' ? 'n' : 'u';
     const g = sv('g', { class: `rung rung-${c}`, style: `animation-delay:${k * 70}ms` });
     if (x.vz && c !== 'u') { const w = Math.max(10, Math.round(0.4 * W * x.vz / vmax)); g.append(sv('rect', { class: 'rung-heat', x: W - 4 - w, y: y - 10, width: w, height: 18, rx: 4 })); }
-    if (c === 'a') g.append(sv('rect', { class: 'rung-shine', x: 0, y: y + 9, width: 70, height: 6, rx: 3, style: `animation-delay:${600 + k * 140}ms` }));
-    g.append(sv('line', { class: 'rung-line', x1: 4, x2: W - 4, y1: y + 12, y2: y + 12 }),
+    if (c === 'a') g.append(sv('rect', { class: 'rung-shine', x: 0, y: y + 14, width: 70, height: 6, rx: 3, style: `animation-delay:${600 + k * 140}ms` }));
+    g.append(sv('line', { class: 'rung-line', x1: 4, x2: W - 4, y1: y + 17, y2: y + 17 }),
       sv('text', { class: 'rung-name', x: 6, y: y - 8 }, x.label), sv('text', { class: 'rung-px', x: 6, y: y + 7 }, fmtPx(x.px) + (x.t ? `  · swept ${x.t}` : '')),
       sv('text', { class: 'rung-read', x: W - 8, y: y + 4, 'text-anchor': 'end' }, (READ[c] || 'untouched').toUpperCase() + (x.vz ? ` · ${x.vz.toLocaleString('en-US')} lots` : '')));
     svg.append(g);
@@ -296,7 +296,7 @@ function drawTrades(M) {
     t1.append(el('span', `of-tag ${r.taken ? 'p' : 's'}`, r.taken ? 'PAPER' : 'SKIPPED'), document.createTextNode(`${r.t || ''} ${String(r.dir || '').toUpperCase()} · ${String(r.level || '').replace(/^./, (c) => c.toUpperCase())}`));
     const st = r.state === 'open' ? 'open' : r.state === 'waiting for fill' ? 'open' : num(r.R) === null ? '' : r.R > 0 ? 'up' : 'dn';
     const rr = el('span', `r ${st}`, r.state === 'open' ? 'OPEN' : r.state === 'waiting for fill' ? 'FILLING' : fmtR(r.R));
-    const why = r.taken ? (r.why ? `${r.why}` : 'in the trade') : `flow said no (${r.why_not || 'not absorbed'})${num(r.R) !== null ? `: would have made ${fmtR(r.R)}` : ''}`;
+    const why = r.taken ? (r.why ? `${r.why}` : 'in the trade') : `${r.why_not === 'busy' ? 'already in a trade' : r.why_not === 'not absorbed' || !r.why_not ? 'the push was not absorbed' : `flow said no (${r.why_not})`}${num(r.R) !== null ? `: would have made ${fmtR(r.R)}` : ''}`;
     const t2 = el('span', 't2', [r.fill != null ? `in ${fmtPx(r.fill)}` : null, r.stop != null ? `stop ${fmtPx(r.stop)}` : null, r.target != null ? `target ${fmtPx(r.target)}` : null,
       r.taken && num(r.usd_1) !== null ? `1 MNQ ${fmtUsd(r.usd_1)}` : null, why].filter(Boolean).join(' · '));
     li.append(t1, rr, t2);
@@ -351,7 +351,7 @@ function drawVerdict(M) {
   for (const r of V.rows) { const d = el('div'); d.append(el('dt', '', r.k), el('dd', r.cls, r.v)); dl.append(d); }
   const A = V.a;
   if (A && A.taken && A.skipped && num(A.taken.mean_R) !== null) {
-    const d = el('div', 'of-vwide'); d.append(el('dt', '', `The evidence: ${A.resolved ?? A.taken.n + A.skipped.n} level sweeps${V.first ? `, ${V.first} to ${V.last}` : ''}`), drawCompare(A));
+    const d = el('div', 'of-vwide'); d.append(el('dt', '', `The evidence: ${A.resolved ?? A.taken.n + A.skipped.n} level sweeps${V.first ? `, ${V.first} to ${V.last}` : ''}`)); const cmp = el('dd', ''); cmp.append(drawCompare(A)); d.append(cmp);
     const facts = [];
     if (num(A.p) !== null) facts.push(`chance check p = ${A.p} (about 1 in ${Math.max(1, Math.round(1 / Math.max(A.p, 1e-4)))} by luck)`);
     if (Array.isArray(A.halves) && A.halves.length === 2) facts.push(`older half ${fmtR(A.halves[0])}, newer half ${fmtR(A.halves[1])} better`);
@@ -512,6 +512,12 @@ function drawV5(M) {
 }
 
 const niceDay = (d) => { try { return window.MarketDay && /^\d{4}-\d\d-\d\d$/.test(d) ? window.MarketDay.nice(d) : String(d || ''); } catch (_) { return String(d || ''); } };
+/** the PC's shorthand line in plain words: "OF paper Dec 23: 1 trade, -1.0R (1 micro -$102); 2 skipped (flow said no) would have made +1.0R" */
+export function sayLine(s) {
+  const m = /^OF paper [^:]*: (\d+) trades?, ([+-][\d.]+R) \(1 micro ([+-]?\$[\d,.]+)\)(?:; (\d+) skipped \([^)]*\) would have made ([+-][\d.]+R))?$/.exec(String(s || ''));
+  if (!m) return String(s || '');
+  return `${m[1]} practice trade${m[1] === '1' ? '' : 's'}, ${m[2]} (${m[3]} on 1 micro).${m[4] ? ` It skipped ${m[4]}; together they would have made ${m[5]}.` : ''}`;
+}
 // the day in one plain line, from the paper rows themselves (t-dataroom 2026-12-25)
 export function bigLine(M) {
   if (M.state === 'empty' || M.state === 'loading') return 'No order-flow day yet.';
@@ -525,9 +531,9 @@ function draw(M) {
   const app = document.getElementById('app');
   app.dataset.state = M.state;
   const c = document.getElementById('src'); c.textContent = M.chip.text; c.dataset.level = M.chip.level;
-  document.getElementById('heroH').textContent = M.state === 'recorded' ? `Last recorded day · ${niceDay(M.day)}` : M.state === 'empty' ? 'POSEIDON · order flow' : 'Today';
+  document.getElementById('heroH').textContent = M.state === 'recorded' ? `Last recorded day · ${niceDay(M.day)}` : M.state === 'empty' ? 'Order flow' : 'Today';
   document.getElementById('heroBig').textContent = bigLine(M);
-  document.getElementById('heroLine').textContent = M.line;
+  document.getElementById('heroLine').textContent = sayLine(M.line);
   const st = document.getElementById('stats'); st.replaceChildren();
   for (const s of M.stats) { const d = el('span', `of-stat ${s.cls}`); d.append(el('b', '', s.v), el('span', '', s.k)); st.append(d); }
   const f = Math.min(1, M.ring.n / M.ring.need), C = 2 * Math.PI * 40;
@@ -562,7 +568,7 @@ async function loadStrip() {
     if (!S.strip) box.replaceChildren(el('p', 'of-empty', 'The footprint shows here once a recorded tick day reaches the site.'));
     return;
   }
-  chip.textContent = d.day ? `${d.day} · ${d.bars.length} bars` : `${d.bars.length} bars`; chip.dataset.level = 'ok';
+  chip.textContent = d.day ? `${niceDay(d.day)} · ${d.bars.length} bars` : `${d.bars.length} bars`; chip.dataset.level = 'ok';
   if (S.strip) S.strip.update(d); else S.strip = mountStrip(box, d, { height: 230 });
 }
 async function refresh(full) {

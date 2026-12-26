@@ -329,7 +329,7 @@ const labelOf = (c, bot) => `${bot.name} ${sizeOf(c, bot)}`;
 const isOff = (c, bot) => !c || (bot.key === 'blitz' && c.off === true) || num(c.room) == null;
 function offWhy(c, bot) {
   if (bot.key === 'blitz') {
-    if (HIDB()) return 'BLITZ is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.';
+    if (HIDB()) return 'The paper scalper is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.';
     if (!c) return 'BLITZ: no account C card in the live feed yet.';
     return `BLITZ: ${c.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (str(c.status, 60) || 'not reporting')}.`;
   }
@@ -717,7 +717,7 @@ export function createBrain(opts) {
   // night-zask: + "what's trading" (each account -> bot), "trades per week" (../edge.json bots), "health" (edge light + PC age).
   let zeus = isObj(o.zeus) && typeof o.zeus.answer === 'function' ? o.zeus : null, zeusWait = null;
   later(() => { if (!zeus && o.zeus !== false && (o.zeus === true || typeof location !== 'undefined')) {
-    const getJ = (u) => async () => { try { const r = await doFetch(u, { cache: 'no-cache' }); return r && r.ok ? await r.json() : null; } catch (_) { return null; } };
+    const getJ = (u) => async () => { try { const r = await doFetch(typeof document !== 'undefined' ? new URL(u, import.meta.url).href : u, { cache: 'no-cache' }); return r && r.ok ? await r.json() : null; } catch (_) { return null; } };   // from the jarvis/ folder, on any page
     zeusWait = import('./zeus.js').then((m) => { zeus = m.createZeus({ getPlan: getJ('../business/accounts.json'), getBoard: getJ('../board/board.json'), getEdge: getJ('../edge.json'), hidden: HIDB }); })
       .catch(() => null).then(() => { zeusWait = null; });
   } });

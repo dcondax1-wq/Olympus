@@ -1,8 +1,8 @@
 # Rapid EOD 25K / 50K: 3 steps
 
 Zlarior (LIT) and ATLAS trade the Rapid together, one trade at a time. Nothing trades until step 2.
-Two Rapid slots (engine/rapid.py SLOTS): the 25K that is already armed keeps slot 1; a Rapid EOD 50K bought now lands in
-slot 2 by itself and the window says `(Rapid #2)`. Both slots full = remove one first. Phone version: research/handoff/2026-11-28/rapid50/STEPS.md.
+Three Rapid slots (engine/rapid.py SLOTS; today two are used, both 25K): a Rapid bought now lands in the first free slot by itself
+and the window says which one, e.g. `(Rapid #3)`. All three full = remove one first. Phone version: research/handoff/2026-11-28/rapid50/STEPS.md.
 Checked end to end on a test PC 2026-11-20 (night-rapidready); re-read against today's code 2026-11-28.
 
 ## 1. Add it (1 minute)
@@ -14,7 +14,7 @@ Good, 50K (the one to buy): the window says
 `Rapid EOD 50K: target +$3,000, floor $2,000 below the best close, max 30 micros, a winning day <= $855 (30% rule), ATLAS <= $500 a trade`.
 Good, 25K: `[OK] Rapid EOD 25K = <Name> ... NOT armed` and `target +$1,500, floor $1,000 ..., max 20 micros, a winning day <= $427, ATLAS <= $250`.
 
-Stop and tell Claude if the size is not the one you bought, or it says **[NOT ADDED]**, **both Rapid slots are taken** or
+Stop and tell Claude if the size is not the one you bought, or it says **[NOT ADDED]**, **all 3 Rapid slots are taken** or
 **CHECK THE NAME** (then copy the Name again). Nothing changed.
 
 (No .bat? PowerShell in the bot folder: `python -X utf8 -m engine.accounts add --plan rapideod --name "PASTE-NAME"` = 50K;
@@ -57,6 +57,7 @@ Good: `Rapid EOD 50K eval <Name>: balance $50,000 (target $53,000), 0 of 4 days,
 | Other accounts | no long + short at the same time | never opposite your 50K / 25K accounts |
 | Payout (funded) | after $1,100 profit, $500 min, $250 profit between payouts, 90% | tells you when: what is above $26,600, from $500 |
 
+ATLAS on the 25K risks at most $187.50 a trade in the eval since Dec 23 (your yes; $250 before, and still $250 once funded).
 50K: $3,000 / $2,000 floor / 3 minis (30 micros) / day under $855 / ATLAS <= $500 / payouts above $53,100; price $165 (CLUB).
 (Bot sizes to 30 micros, so the 50K's MFFU limit of 3 minis is never hit.)
 

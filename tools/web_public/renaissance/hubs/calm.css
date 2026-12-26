@@ -14,7 +14,10 @@ body.hub {
 /* solid glass: no blur over the moving 3D view */
 body.hub :is(.hub-back, .hub-card, a.hub-scout, .hub-detail, .hub-hint) { -webkit-backdrop-filter: none; backdrop-filter: none; }
 body.hub .hub-card { box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5); }
-body.hub .hub-back { background: var(--hub-glass); }
+body.hub .hub-back { background: var(--hub-glass); font-size: 14px; letter-spacing: 0; text-transform: none; padding-right: 16px; }
+body.hub .hub-big { font-weight: 600; letter-spacing: -.02em; text-align: right; }
+body.hub .hub-row { justify-content: space-between; }
+body.hub :is(.hub-tag, .hub-kick, .hub-one b, .hub-means b, .hub-hint) { letter-spacing: 0; text-transform: none; }
 
 /* top bar: where you are, readable */
 body.hub .hub-where { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
@@ -139,7 +142,7 @@ body.hub .hub-scrub-b:active, body.hub .hub-back:active, body.hub .hub-nav a:act
 body.hub-nogl .hub-fallback { background: none; align-items: flex-start; padding-top: 84px; font-size: 13px; letter-spacing: 0; text-transform: none; }
 .hub-scrub-b[hidden] { display: none; }
 body.hub .hub-right { position: relative; }
-body.hub .hub-right::after { content: ""; position: absolute; inset: -9px 0; }   /* a 44 px tap on a 26 px chip */
+body.hub .hub-right::after { content: ""; position: absolute; inset: -10px 0; }   /* a 44 px tap on a 26 px chip */
 
 /* one voice on every hub (12-26): the plain letters, never typewriter capitals. The Scout's own page keeps its terminal */
 body.hub:not(.hub-crawl) { --hub-mono: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }

@@ -5,7 +5,7 @@
 // createElement(NS). Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=13';
+import * as A from './acctcore.js?v=14';
 import { model as payModel } from './payready.js?v=10';
 
 const $ = (id) => document.getElementById(id);
@@ -16,6 +16,11 @@ const nowS = () => (AT ? AT + (Date.now() / 1000 - T0) : Date.now() / 1000);
 const SVG = 'http://www.w3.org/2000/svg';
 const REDUCED = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 
+/** "Tue Jan 5" while the owner's pause runs (day = today in New York), '' when it does not */
+function pauseLabel(ts, day) {
+  const p = ts && ts.pause; if (!p || !/^\d{4}-\d\d-\d\d$/.test(p.until || '') || !(day >= p.from && day < p.until)) return '';
+  return new Date(p.until + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
+}
 async function getJSON(url, ms) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null, timer = ac ? setTimeout(() => ac.abort(), ms || 8000) : 0;
   try { const r = await fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(timer); }
@@ -25,7 +30,8 @@ async function getPost() {
   if (!F || !F.fetchLatest) return null;
   try { return await Promise.race([F.fetchLatest({ feedUrl: new URL('../status_feed.json', import.meta.url).href }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (_) { return null; }
 }
-function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+const dayWords = (s) => String(s).replace(/\b(20\d\d-\d\d-\d\d)(?![\dT-])/g, (_, d) => { const t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); });   // "2026-12-23" reads "Wed Dec 23"
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = dayWords(text); return e; }
 function sv(tag, attrs) { const e = document.createElementNS(SVG, tag); for (const k in attrs || {}) e.setAttribute(k, String(attrs[k])); return e; }
 function etNow(t) {
   try {
@@ -42,7 +48,10 @@ const SLUG = { zlarior: 'z50k', fresh25: 'z25k2', atlas: 'atlas', rapid1: 'rapid
 export function model(t) {
   const home = S.home || {}, F = window.PC_FEED;
   const L = HQ() ? HQ().realPost(S.lite, S.board, S.review, t) : S.lite;
-  const h = L && F && F.homeOver ? F.homeOver(home, L, t, window.PAYOUT_COACH || null) : home;
+  // the bot is off: the last real report is OLDER than the site file's own PC heartbeat, and homeOver() keeps the newer of the two, which
+  // carries no balance ("no PC numbers yet" on five accounts whose last numbers are known). The heartbeat steps aside for it.
+  const base = L && HQ() && HQ().paperPost(L) && home.live && home.live.pc ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home;
+  const h = L && F && F.homeOver ? F.homeOver(base, L, t, window.PAYOUT_COACH || null) : home;
   const accts = D.accounts(h, S.biz, t);
   const k7 = K7.rows(L, t), et = etNow(t);
   const ctx = { ntTruth: D.ntTruth, lite: L, biz: S.biz, payday: S.payday, forecast: S.forecast, nowS: t, today: K7.tradingDay(t), minuteET: et.min, etDate: et.date };
@@ -57,7 +66,8 @@ export function model(t) {
   M.hq = HQ() ? HQ().context({ lite: S.lite, board: S.board, review: S.review }, t) : null;
   M.off = !!(HQ() && L && HQ().paperPost(L));
   // the pause (pc_feed.js ep): the replay's dates were made for an account that trades every day, so they are on hold until it does
-  M.hold = L && L.ep && t < L.ep.until ? String(L.ep.label || '') : '';
+  // (a silent PC cannot say it: the owner's own dates, ../renaissance/trading_state.json, until its next report)
+  M.hold = L && L.ep && t < L.ep.until ? String(L.ep.label || '') : (!(L && L.ep) || M.off) ? pauseLabel(S.tstate, et.date || K7.tradingDay(t)) : '';
   return M;
 }
 
@@ -294,8 +304,8 @@ function render() {
     rc.textContent = '';
     const b = S.roi && S.roi.best;
     rc.hidden = !b;
-    if (b) rc.append(el('span', 'rc-k', 'Eval economics · best next money move'), el('b', null, `${b.name} at $${Number(b.price).toFixed(2)}`),
-      el('span', 'rc-l', String(b.line || '').replace(/^Best next buy: [^.]*\.\s*/, '')), el('span', 'rc-go', 'Every account type, $ per $1, payback ›'));
+    if (b) rc.append(el('span', 'rc-k', M.hold ? 'Eval economics · nothing to buy while trading is off' : 'Eval economics · best next money move'), el('b', null, `${M.hold ? 'Best value later: ' : ''}${b.name} at $${Number(b.price).toFixed(2)}`),
+      el('span', 'rc-l', String(b.line || '').replace(/^Best next buy: .*?\(([^)]*)\)\.\s*/, '$1. ')), el('span', 'rc-go', 'Every account type, $ per $1, payback ›'));
   }
   if (!S.ready) tiltOn();
   S.ready = true;
@@ -348,6 +358,8 @@ async function load(first) {
     first || !S.payday ? getJSON('../business/payday.json') : S.payday, getJSON('../business/forecast.json'), first || !S.plan ? getJSON('./plan12.json') : S.plan, getJSON('../board/board.json'), first || !S.review ? getJSON('./week_review.json') : S.review]);
   S.board = board || S.board; S.review = review || S.review;
   S.home = home; S.biz = biz; S.payday = payday; S.forecast = fc || S.forecast; S.plan = plan || S.plan;
+  if (S.trades === undefined) getJSON('../trading/trades.json').then((f) => { S.trades = f || false; dispatchEvent(new Event('nq-trades')); });   // the P&L calendar's history (nq/pnlcal.js)
+  if (!S.tstate) S.tstate = await getJSON('../renaissance/trading_state.json');
   if (first || !S.roi) S.roi = (await getJSON('./roi.json')) || S.roi;
   if (first) render();                 // the plan rows at once; the PC's numbers a moment later
   const lite = await getPost();

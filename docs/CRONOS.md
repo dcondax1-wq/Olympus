@@ -4,6 +4,9 @@ Before CRONOS, the research apps (Data City, FATES, ODEON, DAPHNE, PROMETHEUS; P
 hand, so their Jarvis cards went grey. CRONOS reruns them on a schedule, for free, and makes every card say honestly how
 fresh it is. Research and paper only: it never touches trading logic, `live_model*.json` or an order.
 
+> **Where it runs now:** not on GitHub (the home repo runs no workflows) but as a Claude scheduled task: last part of this page. The times and
+> the minutes budget below are the old GitHub plan.
+
 ## What refreshes when
 
 | App | What runs | When (ET) | Skips when | Timeout | Card goes amber after |

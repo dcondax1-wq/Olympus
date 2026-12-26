@@ -2564,7 +2564,7 @@ function fallbackBrain({ getFacts }) {
     // "how's blitz", "blitz room" ...: BLITZ alone; otherwise every account
     const onlyBz = /\bblitz\b/.test(q) && !/\b(zlarior|atlas|bots|all)\b/.test(q);
     const bz = v && v.blitz, bzOff = bz && (bz.off || bz.room == null);
-    const bzWhy = () => (globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz') ? 'BLITZ is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.' : bz ? `BLITZ: ${bz.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (bz.status || 'not reporting')}.` : 'BLITZ: no account C card in the live feed yet.');
+    const bzWhy = () => (globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz') ? 'The paper scalper is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.' : bz ? `BLITZ: ${bz.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (bz.status || 'not reporting')}.` : 'BLITZ: no account C card in the live feed yet.');
     const pick = (lit, atl, blz) => (onlyBz ? [blz || bzWhy()] : [lit, atl, blz]).filter(Boolean).join('\n');
     if (/\b(room|floor|drawdown|max loss)\b/.test(q)) {
       if (!v) return need();
@@ -3926,9 +3926,9 @@ if ('serviceWorker' in navigator) {
 <script type="module" src="./backdrop.js?v=b12"></script>
 <script type="module" src="./portal.js?v=p4"></script>
 <script src="./welcome.js?v=w3" defer></script>
-<script type="module" src="./transitions.js?v=t10"></script>
+<script type="module" src="./transitions.js?v=t11"></script>
 <script type="module" src="./briefing.js?v=r5"></script>
-<script src="../olympus/zeus_core.js?v=24" defer></script>
+<script src="../olympus/zeus_core.js?v=25" defer></script>
 <script src="../olympus/doors.js?v=d16" defer></script>
 <script type="module" src="./home-cards.js?v=hc4"></script>
 <script src="./home-motion.js?v=m3" defer></script><!-- night-dash3dB 2026-12-07: the home cards float, lean and flip in 3D (no extra WebGL) -->
@@ -3938,7 +3938,7 @@ if ('serviceWorker' in navigator) {
   var go = function () { import('./globe.js?v=g1p').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/meter.js';document.head.appendChild(s)})</script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings), after load: eager-JS budget -->
 </body>
 </html>

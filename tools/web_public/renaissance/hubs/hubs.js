@@ -15,7 +15,7 @@ import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
 import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
 import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
-import { strip } from './strip.js?v=2';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
+import { strip } from './strip.js?v=3';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
 export { THREE };
 
 THREE.ColorManagement.enabled = false;            // colours are display values, written as they are (as brainview.js)

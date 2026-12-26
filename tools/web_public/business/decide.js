@@ -111,7 +111,7 @@
     + '.dc-sec{margin:16px 0 0;font:700 .8125rem/1.2 var(--ag-sans,system-ui);letter-spacing:.04em;text-transform:uppercase;color:var(--ag-muted,#a89c88)}'
     + '.dc.rk .dc-item.now{margin-top:10px;padding:12px;border:1px solid var(--ag-line-gold,rgba(74,150,200,.32));border-radius:14px;background:var(--ag-s1,#1b1713)}'
     + '.dc-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 6px}'
-    + '.dc-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:99px;font:700 .6875rem/1 var(--ag-sans,system-ui);border:1px solid var(--ag-line,#3a3228);color:var(--ag-soft,#b2c3cf)}'
+    + '.dc-tag{display:inline-flex;align-items:center;min-height:22px;padding:0 8px;border-radius:99px;font:700 .8125rem/1 var(--ag-sans,system-ui);border:1px solid var(--ag-line,#3a3228);color:var(--ag-soft,#b2c3cf)}'
     + '.dc-tag.now{border-color:var(--ag-gold,#4a96c8);color:var(--ag-gold-hi,#6eb0dc)}.dc-tag.twice{border-color:var(--ag-olive,#7f8a52);color:var(--ag-olive-text,#a0ac6e)}'
     + '.dc-usd{margin-left:auto;font:700 1.05rem/1 var(--ag-num,system-ui);font-variant-numeric:tabular-nums;color:var(--ag-text,#e0ebf3)}'
     + '.dc-usd.up{color:var(--ag-olive-text,#a0ac6e)}.dc-usd.dn{color:var(--ag-terra-text,#e08a6b)}'
@@ -178,7 +178,7 @@
     } else {
       const off = el('div', 'dc-off');
       off.appendChild(el('b', null, 'Open on your PC link to answer'));
-      off.appendChild(el('small', null, 'Tailscale on, then open the Board or ZEUS from your PC link. Or tell Claude: "' + item.id + ': yes" (or no / later).'));
+      off.appendChild(el('small', null, 'Tailscale on, then open this page from your PC link. Or tell Claude: "' + item.id + ': yes" (or no / later).'));
       box.appendChild(off);
     }
     return box;
@@ -275,9 +275,12 @@
       for (const r of R.later) d.appendChild(itemView(r.item, st, pc));
       st.list.appendChild(d);
     }
-    if (R.done.length) {
-      const d = el('details', 'dc-donebox'); d.appendChild(el('summary', null, 'Done (' + R.done.length + ')'));
-      for (const r of R.done) {
+    // "Waiting" cards (they come back by themselves) are not done: 3 of the 38 under "Done" were still open questions
+    const wait = R.done.filter((r) => r.item.status === 'waiting' && !r.got), over = R.done.filter((r) => !wait.includes(r));
+    for (const [rows, name] of [[wait, 'Waiting for something first'], [over, 'Done']]) {
+      if (!rows.length) continue;
+      const d = el('details', 'dc-donebox'); d.appendChild(el('summary', null, name + ' (' + rows.length + ')'));
+      for (const r of rows) {
         const g = r.got, said = g ? 'You said ' + WORD[g.answer] + (g.t ? ' (' + ET(g.t) + ')' : '') : ({ superseded: 'Merged / replaced', waiting: 'Waiting' }[r.item.status] || 'Closed: ' + String(r.item.status || 'done'));
         const p = el('p', 'dc-done'); p.appendChild(el('b', null, r.item.question)); p.appendChild(document.createTextNode(' ' + said + (r.item.closed_note ? '. ' + r.item.closed_note : '.')));
         d.appendChild(p);

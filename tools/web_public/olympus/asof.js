@@ -11,7 +11,7 @@
 (function (root) {
   'use strict';
   var TZ = 'America/New_York', sla = null, tried = false;
-  var CSS = '.asof-stale{opacity:.55;filter:grayscale(1)}.asof-chip{display:inline-block;margin:2px 0 0 6px;padding:1px 8px;border:1px solid currentColor;border-radius:999px;font:600 11px/1.5 system-ui,sans-serif;opacity:.7;vertical-align:middle}';
+  var CSS = '.asof-stale{opacity:1;filter:grayscale(1)}.asof-chip{display:inline-block;margin:2px 0 0 6px;padding:1px 8px;border:1px solid currentColor;border-radius:999px;font:600 13px/1.5 system-ui,sans-serif;opacity:.7;vertical-align:middle}';
 
   function parse(v) {
     if (typeof v === 'number' && isFinite(v) && v > 0) return v < 1e11 ? v * 1000 : v;

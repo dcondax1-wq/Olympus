@@ -149,7 +149,7 @@
         <p class="mn-note">At the PC instead: <b>ALERTS_SETUP.bat</b> (1 = Telegram, 2 = Discord, 3 = both). Back to the old way: <b>tools/bat/ALERTS_OFF.bat</b> (<b>tools/bat/ALERTS_ON.bat</b> undoes it). 23:00-07:00 ET alerts come silent; &quot;bot stopped&quot; and hedge alarms still ring. No sound at all: iPhone Settings &gt; Notifications &gt; Telegram &gt; Allow + Sounds.</p></details>
 
       <details id="new-5" style="border-left-color: var(--gold)"><summary><span class="n">5</span><b>Payout push: when to ask MFFU for money</b><i aria-hidden="true">&#8250;</i></summary>
-        <p class="mn-calm"><b>What:</b> When a funded account reaches your plan line you get ONE push: &quot;PAYOUT READY: request $1,000&quot;. 25K: $1,000 at $2,100 profit. 50K: $2,000 at $4,100 profit (MFFU shows funded accounts from $0). It also needs 2+ traded days and no day over half the profit.<br><b>When:</b> The day the push comes, after the close.</p>
+        <p class="mn-calm"><b>What:</b> When a funded account reaches your plan line you get ONE push: &quot;PAYOUT READY: request $1,000&quot;. 25K: the first one $250 at $1,350 profit, then $1,000 at $2,100. 50K: $2,000 at $4,100 profit (MFFU shows funded accounts from $0). It also needs 2+ traded days and no day over half the profit.<br><b>When:</b> The day the push comes, after the close.</p>
         <ol><li>Request the amount in the MFFU dashboard. The bot never asks MFFU for you.</li><li>Record it at the PC with the line printed in the push.</li><li>When the money lands: 30% to the tax pot ($1,000 asked = $800 to you = $240 to the pot).</li></ol>
         <p class="mn-note"><b>You see:</b> on payout 5 the push adds &quot;WAIT: this is payout 5 of 5 ... Ask Claude before you request it.&quot; MFFU allows only 5 sim payouts; after the 5th it moves that account to live and your other sim accounts go dormant.</p></details>
 
@@ -168,22 +168,24 @@
   <!-- ===================================================================== CAST -->
   <section id="cast" aria-labelledby="cast-h">
     <h2 id="cast-h">Who is who</h2>
-    <p class="mn-lead">Numbers from the PC's report on Nov 20, 6:00 ET. Live numbers: <a href="zeus.html">ZEUS</a>.</p>
+    <p class="mn-lead">What each account is and what it needs. Today's numbers: <a href="zeus.html">ZEUS</a>.</p>
     <h3>Your accounts (all MFFU)</h3>
     <div class="mn-cards">
-      <div class="mn-card"><h4>Zlarior 50K</h4><p class="mn-money">$49,193 · needs +$3,807 to pass · $1,025 <a class="g" href="#g-room">room</a></p>
+      <div class="mn-card"><h4>Zlarior 50K</h4><p class="mn-money">Pass at $53,000 (+$3,000) · $2,000 max loss (<a class="g" href="#g-room">room</a>)</p>
         <p>Builder 50K <a class="g" href="#g-eval">eval</a> ($91.80). Traded by Zlarior.</p><div class="mn-tags"><span class="mn-tag real">Real money</span><span class="mn-tag">Eval</span></div></div>
-      <div class="mn-card"><h4>ATLAS 25K</h4><p class="mn-money">$24,887 · first $1,000 payout at about $27,100 ($2,100 profit as MFFU shows it; a push tells you: <a href="#new-5">New 5</a>) · $887 room</p>
+      <div class="mn-card"><h4>ATLAS 25K</h4><p class="mn-money">First payout $250 at $26,350 ($1,350 profit as MFFU shows it), then $1,000 at $27,100 ($2,100). A push tells you: <a href="#new-5">New 5</a></p>
         <p>Builder 25K <b>funded</b> ($63). Traded by ATLAS.</p><div class="mn-tags"><span class="mn-tag real">Real money</span><span class="mn-tag">Funded</span></div></div>
-      <div class="mn-card"><h4>Zlarior 25K #2</h4><p class="mn-money">$25,000 · needs +$1,500 to pass · $1,000 room</p>
-        <p>Builder 25K eval ($63). Traded by Zlarior. No trade yet.</p><div class="mn-tags"><span class="mn-tag real">Real money</span><span class="mn-tag">Eval</span></div></div>
-      <div class="mn-card"><h4>Rapid EOD 25K</h4><p class="mn-money">Bought ($97.20), not on the PC yet</p>
-        <p>Zlarior + ATLAS will trade it once you add it: <a href="#sos-9">card 9</a>. <a class="g" href="#g-dll">DLL</a> $500.</p><div class="mn-tags"><span class="mn-tag">To add</span></div></div>
+      <div class="mn-card"><h4>Zlarior 25K #2</h4><p class="mn-money">Pass at $26,500 (+$1,500) · $1,000 max loss</p>
+        <p>Builder 25K eval ($63). Traded by Zlarior.</p><div class="mn-tags"><span class="mn-tag real">Real money</span><span class="mn-tag">Eval</span></div></div>
+      <div class="mn-card"><h4>Rapid EOD 25K</h4><p class="mn-money">Pass at $26,500 in 4+ days, no day over 30% of the profit</p>
+        <p>Rapid EOD 25K eval ($97.20). Traded by Zlarior + ATLAS. <a class="g" href="#g-dll">DLL</a> $500.</p><div class="mn-tags"><span class="mn-tag real">Real money</span><span class="mn-tag">Eval</span></div></div>
+      <div class="mn-card"><h4>Rapid EOD 25K #2</h4><p class="mn-money">Pass at $26,500, the same rules</p>
+        <p>Rapid EOD 25K eval ($97.20), since Dec 4. Traded by Zlarior + ATLAS.</p><div class="mn-tags"><span class="mn-tag real">Real money</span><span class="mn-tag">Eval</span></div></div>
     </div>
     <h3>The bots</h3>
     <div class="mn-cards">
       <div class="mn-card"><h4>Zlarior (strategy LIT)</h4><p>Waits for price to run past an old high or low (a <a class="g" href="#g-sweep">sweep</a>), snap back, then trades the turn: stop 1 tick past the extreme, one target.</p>
-        <p class="mn-money">Enters 02:00-15:30 ET (most 02:00-08:00). Max 1 trade a day, about 2-4 a week.</p><div class="mn-tags"><span class="mn-tag real">Zlarior 50K + 25K #2</span></div></div>
+        <p class="mn-money">Enters 02:00-15:30 ET (most 02:00-08:00). Max 1 trade a day.</p><div class="mn-tags"><span class="mn-tag real">Zlarior 50K + 25K #2</span></div></div>
       <div class="mn-card"><h4>ATLAS (3 small strategies)</h4><p>London EMA pullback, MACD at a sweep, New York level reclaim: small, quick trades.</p>
         <p class="mn-money">MACD 02:00-05:00 + 09:30-11:00 · EMA 03:00-09:30 (not Mondays) · level reclaim 09:30-12:00 ET.</p><div class="mn-tags"><span class="mn-tag real">ATLAS 25K funded</span></div></div>
       <div class="mn-card"><h4>K8 (Kalshi clock bot)</h4><p>Small bets on gold and silver 15-minute price markets on Kalshi.</p>
@@ -220,7 +222,7 @@
   <section id="money" aria-labelledby="money-h">
     <h2 id="money-h">Money</h2>
     <ul class="mn-rows">
-      <li><b>Payout</b><span>ATLAS's 25K at about <b>$27,100</b>, 2+ traded days, no day over half the profit: ask MFFU for <b>$1,000</b> after the close.<small>The bot never asks MFFU for you. Exact $ left: <a href="../business/accounts.html#coach">Payout coach</a>.</small></span></li>
+      <li><b>Payout</b><span>ATLAS's 25K at about <b>$27,100</b>, 2+ traded days, no day over half the profit: ask MFFU for <b>$1,000</b> after the close. The very first one comes sooner: <b>$250 at $26,350</b>.<small>The bot never asks MFFU for you. Exact $ left: <a href="../business/accounts.html#coach">Payout coach</a>.</small></span></li>
       <li><b>You keep</b><span>Builder <b>80%</b> ($1,000 = $800 to you). Rapid <b>90%</b>.</span></li>
       <li><b>Tax pot</b><span>The day it lands, move <b>30%</b> to savings: $800 in = $240 to the pot, about $560 yours.<small>Next estimated tax payment: Jan 15, 2027 (IRS Direct Pay, 1040-ES). Not tax advice. <a href="../business/taxes.html">Taxes</a>.</small></span></li>
       <li><b>New accounts</b><span>Max $150 of your own money on evals; after that, paid from a payout.</span></li>
@@ -239,7 +241,7 @@
       <div id="g-floor"><dt>Floor</dt><dd>The balance where the account fails (best close minus the max loss). It moves up with your best close.</dd></div>
       <div id="g-pass"><dt>To pass</dt><dd>$ still needed to pass an eval: 50K +$3,000, 25K +$1,500 from the start.</dd></div>
       <div id="g-eval"><dt>Eval / funded</dt><dd>Eval = the test you pay for. Funded = passed: real payouts.</dd></div>
-      <div id="g-dll"><dt>DLL</dt><dd>Daily loss limit. MFFU's soft one: hit it and the account pauses for the day, it does not fail. Builders $1,000, Rapid EOD 25K $500. The bot sizes so one full stop stays inside it.</dd></div>
+      <div id="g-dll"><dt>DLL</dt><dd>Daily loss limit. MFFU's soft one: hit it and the account pauses for the day, it does not fail. Builder 50K $1,000, Builder 25K $600, Rapid EOD 25K $500. The bot sizes so one full stop stays inside it.</dd></div>
       <div id="g-eod"><dt>EOD</dt><dd>End of day: a Rapid EOD account measures its max loss from the day's closing balance, not every tick.</dd></div>
       <div id="g-limit0"><dt>Limit 0</dt><dd>MFFU lets the account hold 0 contracts now: 16:10-18:00 ET daily (normal), or it hit its DLL, failed or passed.</dd></div>
       <div id="g-r"><dt>R</dt><dd>One unit of risk = what the trade loses at its stop. +2R = won twice the risk.</dd></div>

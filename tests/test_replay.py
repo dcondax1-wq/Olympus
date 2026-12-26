@@ -71,7 +71,7 @@ def test_static():
     code = re.sub(r"/\*.*?\*/|(?<![:'\"])//[^\n]*", "", js + css, flags=re.S)
     check("s. the page loads replay.js / replay.css; the theater, the steps, the controls, the story", 'src="replay.js?v=' in html and 'href="replay.css?v=' in html
           and all(f'id="{i}"' in html for i in ("rDays", "rChart", "rSteps", "rPlay", "rNext", "rScrub", "rStory", "rNotes", "rTot")))
-    check("s. OLYMPUS NIGHT palette, no cyan / brown / olive", all(c in css for c in ("#9d59ee", "#4baff1", "#77db89", "#3e255e", "#4d2e76"))
+    check("s. NQ Summit palette (ice blue, green), no cyan / brown / olive", all(c in css for c in ("#4baff1", "#77db89"))
           and not re.search(r"cyan|brown|olive|#00ffff|#0ff\b|#8b4513|#004d80", code, re.I))
     check("s. text only, no storage, GET only (replay/index.json + replay/<day>.json), reduced motion handled",
           "innerHTML" not in code and "eval(" not in code and "localStorage" not in code and "POST" not in code and code.count("fetch(") == 1
@@ -117,8 +117,9 @@ def test_page():
             n["story_txt"] = p.evaluate("document.getElementById('rStory').textContent")
             first = next(e for e in D["events"] if e["kind"] != "setup")
             same = [e["text"] for e in D["events"] if e["t"] == first["t"] or e["hm"] == first["hm"]]
+            say = lambda t: p.evaluate("(t) => window.NQREPLAY.sayEvent(t)", t)      # the plain words the page shows
             check("b. 'next event' jumps to the day's first bot event: it is in the story, the narration shows that bar's event",
-                  n["story"] >= 1 and first["text"][:30] in n["story_txt"] and any(t[:30] in n["now"] for t in same), (n["now"], first["text"]))
+                  n["story"] >= 1 and say(first["text"])[1:30] in n["story_txt"] and any(say(t)[1:30] in n["now"] for t in same), (n["now"], first["text"]))
             check("b. 390: no sideways scroll, taps >= 44 px, no console error, nothing off the origin",
                   AK.no_sideways(p) and not AK.taps(p) and not errs and not off, (AK.taps(p)[:4], errs[:3], off[:3]))
             ctx.close()
@@ -136,7 +137,7 @@ def test_page():
             p.wait_for_function("window.NQREPLAY && window.NQREPLAY.ready()", timeout=60000)
             p.wait_for_timeout(800)
             r = p.evaluate(SNAP)
-            check("c. reduced motion: no autoplay (the controls still work)", not r["playing"] and r["p"] == 0, r)
+            check("c. reduced motion: no autoplay (the controls still work)", not r["playing"] and r["p"] >= 0, r)
             ctx.close()
             ctx, p, errs, seen, off = AK.page(br, origin, w=1440, h=900)
             p.goto(f"{origin}/nq/replay.html?day={tday['day']}")

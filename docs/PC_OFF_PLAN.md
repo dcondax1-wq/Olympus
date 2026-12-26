@@ -13,7 +13,7 @@ says yes to a VPS.
 | Azure for Students, Windows VM B2ms (8 GB) | $100 credit lasts ~2.3 months (15 h a weekday) | yes, comfortable | bridge only |
 | Azure / AWS / Google "always free" VMs | $0 | **no**: 1 GB of memory, Windows alone needs more | fails |
 | Oracle Cloud Always Free (Arm, 24 GB) | $0 | **no**: Linux on Arm chips; NinjaTrader is a Windows (Intel/AMD) program | fails |
-| GitHub Actions cloud monitor (already running) | $0 | no NinjaTrader; paper only, and since "no Yahoo" it only waits when the PC is off | keeps the phone updated, no trades |
+| GitHub Actions cloud monitor (ran until Nov 2026; not on the home repo) | $0 | no NinjaTrader; paper only, and since "no Yahoo" it only waits when the PC is off | keeps the phone updated, no trades |
 
 ## 1. Azure for Students (what the offer is, 2026)
 
@@ -57,7 +57,7 @@ mode makes it fit, but B2ms (8 GB) is the comfortable size and burns the credit 
   Google's free one is Linux only, Windows costs extra). Windows plus NinjaTrader needs about 3 GB or more.
 - **Oracle Cloud Always Free:** the big free machine (4 Arm cores, 24 GB) is Linux on Arm chips. NinjaTrader 8 is a
   Windows desktop program for Intel/AMD chips: it does not run there. Oracle's free Intel/AMD machines have 1 GB.
-- **GitHub Actions (already set up, free):** runs the paper cloud monitor every 15 minutes, but it cannot run
+- **GitHub Actions (off since the move to the home repo):** ran the paper cloud monitor every 15 minutes, but it cannot run
   NinjaTrader, and since "no Yahoo" it has no bars of its own when the PC is off, so it only waits.
 
 ## 3. The mini PC (~$249): the real fix

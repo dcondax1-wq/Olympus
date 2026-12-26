@@ -15,6 +15,8 @@ description: >
 allowed-tools: Read, WebFetch
 ---
 
+> **In this repo only this page was copied.** The `reference/...` and `../../shared/...` files it names are not here. If the `small-business` plugin is installed, use `small-business:outreach-composer` (it has them); if not, work from the steps below.
+
 # Outreach Composer
 
 Write outreach the owner would actually send under their own name.

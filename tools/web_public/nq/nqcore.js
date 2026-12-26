@@ -138,7 +138,7 @@ export function botView(key, home, nowS, trades, P0, blk0) {
       todayText: both(today, null, P.risk), dayLabel: rep && now && rep === now ? 'Today' : rep ? `${dayLabel(rep)} (the last report)` : 'Last report', profit: prof, toTarget: need, balance: bal,
       progress: need != null && prof != null && prof + need > 0 ? Math.max(0, Math.min(1, prof / (prof + need))) : 0, waiting: str(blk.wait, 180), funded: true,
       ddLine: room != null ? drawdownLine(room, mll) : 'Drawdown not reported yet',
-      progLine: str(e.payout_text, 160) || (need != null ? `Funded: ${money(need)} to a payout` : 'Funded: the payout line is on the ZEUS page') };
+      progLine: str(e.payout_text, 160) || (need != null ? `Funded: ${money(need)} to a payout` : 'Funded: the payout line is on the Payouts page') };
   }
   const tb = first(e.target_balance, e.target), target = tb != null && tb > start ? tb - start : P.target;
   const balance = num(e.balance), profit = first(e.profit, balance != null ? balance - start : null), toTarget = first(e.to_target, profit != null ? target - profit : null);

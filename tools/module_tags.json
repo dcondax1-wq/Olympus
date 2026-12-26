@@ -51,6 +51,10 @@
 "basis": "docstring",
 "tag": "pc-report"
 },
+"alert_samples": {
+"basis": "default",
+"tag": "research"
+},
 "alerts": {
 "basis": "closure",
 "tag": "live"
@@ -202,6 +206,10 @@
 "chart_api": {
 "basis": "docstring",
 "tag": "pc-report"
+},
+"chartlink": {
+"basis": "name",
+"tag": "display"
 },
 "chronos.hook": {
 "basis": "default",
@@ -358,6 +366,10 @@
 "eval_mc": {
 "basis": "docstring",
 "tag": "pc-report"
+},
+"export_hook": {
+"basis": "default",
+"tag": "research"
 },
 "extras_api": {
 "basis": "name",
@@ -630,6 +642,10 @@
 "lit_ob": {
 "basis": "default",
 "tag": "research"
+},
+"lit_pause": {
+"basis": "closure",
+"tag": "live"
 },
 "lit_retail": {
 "basis": "closure",
@@ -1082,6 +1098,10 @@
 "remote_ctl": {
 "basis": "name",
 "tag": "site"
+},
+"report_guard": {
+"basis": "name",
+"tag": "pc-report"
 },
 "report_keeper": {
 "basis": "docstring",

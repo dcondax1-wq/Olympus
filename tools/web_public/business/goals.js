@@ -4,7 +4,8 @@
   'use strict';
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
-  const usd = (v) => (v == null || !Number.isFinite(+v) ? '' : (v < 0 ? '-$' : '+$') + Math.abs(+v).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+  const usd = (v) => (v == null || !Number.isFinite(+v) ? '' : (v < 0 ? '-$' : '+$') + Math.abs(+v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(+v) ? 0 : 2, maximumFractionDigits: 2 }));
+  const TODAY = (() => { try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); } })();
   const CHIP = { done: ['ok', 'done'], next: ['warn', 'next'], later: ['', 'later'] };
 
   function chip(st, auto) {
@@ -16,6 +17,7 @@
   function steps(box, rows, ladder) {
     box.textContent = '';
     for (const r of rows || []) {
+      if (!ladder && r.date && r.date < TODAY) continue;                 // a day that is over is not a step any more
       const li = el('li', r.status || 'later');
       li.appendChild(el('span', 'd', r.when || r.date || ''));
       li.appendChild(el('span', 'w', r.what || ''));
