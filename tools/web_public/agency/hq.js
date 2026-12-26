@@ -122,6 +122,7 @@ function dealRow(d) {
   if (NEXT[d.stage] && own && NEXT[d.stage].length) body.append(h('div', { class: 'hq-btns' }, ...NEXT[d.stage].map(([t, w], i) => h('button', { type: 'button', class: 'btn' + (i ? '' : ' primary'), text: t, on: () => act(d, w) }))));
   const links = [];
   if (d.stage !== 'won' && !d.from) links.push(h('a', { href: 'https://www.google.com/search?q=' + encodeURIComponent([d.name, d.town, 'phone number'].filter(Boolean).join(' ')), target: '_blank', rel: 'noopener noreferrer', text: 'Find the number' }));
+  if (d.stage === 'call') links.push(h('a', { href: 'call.html', text: 'What to say' }));
   if (site) links.push(h('a', { href: site, text: 'See the site made for them' }));
   if (d.stage !== 'won' && d.stage !== 'decide') links.push(h('a', { href: 'melt.html#' + new URLSearchParams({ n: d.name, t: d.trade || '', w: d.town || '' }), text: 'Before and after' }));
   const off = Q.findSection(sections, 'offers'), intake = Q.findSection(sections, 'intake');
