@@ -19,6 +19,8 @@ const Q = [
   ['is there a trade right now', 'No'], ['plan monday for me', 'Mon'], ['take me to the planner', 'Planner'], ['move everything from today to tomorrow', 'Yes or no?'],
   ['delete my tasks', 'do not wipe'], ['i lost money and im pissed', 'Do nothing with money today'], ['how do i get paid by a client', 'Half first'],
   ['who can see my accounts', 'stay on this phone'], ['make me a millionaire', 'Nobody can promise'], ['how do i cancel a task', 'delete'], ['nvm', 'Okay'],
+  ['whats the difference between rapid and builder', 'you keep 90%'], ['do i need to be awake for the bot', 'PC has to be on'], ['can i lose more than 1000', 'owe nothing'], ['is my phone listening to me', 'microphone only after'],
+  ['how much would 5 clients make me', '$' + c(5 * J('agency/offers/offers.json').packages.find((x) => x.id === 'starter').price)], ['do i charge tax to clients', 'depends on the client'], ['i called the bank', 'not on your list'], ['i called the roofer lead', 'Yes or no?'],
 ];
 const f = path.join(os.tmpdir(), `vj-${process.pid}.txt`); fs.writeFileSync(f, Q.map((x) => x[0]).join('\n') + '\n');
 const out = execFileSync(process.execPath, [path.join(W.ROOT, 'tests/jarvis_ask.mjs'), '--file', f], { encoding: 'utf8', cwd: W.ROOT, timeout: 58000 }); fs.unlinkSync(f);
