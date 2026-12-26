@@ -1,0 +1,562 @@
+[
+{
+"name": "all",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 130.6,
+"range95": [
+70.4,
+226.1
+],
+"no_best": 106.3,
+"no_best3": 80.3,
+"no_best_5pct": 60.2,
+"zero": 93,
+"ahead": 42,
+"older": 138.0,
+"newer": 126.0,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "real pool cash only (v2, v3)",
+"n": 77,
+"moments": 24,
+"median": 2.9,
+"mean": 162.6,
+"range95": [
+102.1,
+236.2
+],
+"no_best": 128.0,
+"no_best3": 105.2,
+"no_best_5pct": 98.2,
+"zero": 38,
+"ahead": 28,
+"older": 162.8,
+"newer": 162.3,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "5% sell tax",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 124.7,
+"range95": [
+67.1,
+216.3
+],
+"no_best": 101.4,
+"no_best3": 76.5,
+"no_best_5pct": 57.3,
+"zero": 93,
+"ahead": 40,
+"older": 131.4,
+"newer": 120.5,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "traded ahead of by 3% each way",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 123.7,
+"range95": [
+66.6,
+214.6
+],
+"no_best": 100.5,
+"no_best3": 75.9,
+"no_best_5pct": 56.8,
+"zero": 93,
+"ahead": 40,
+"older": 130.3,
+"newer": 119.6,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "both",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 118.1,
+"range95": [
+63.4,
+205.2
+],
+"no_best": 95.8,
+"no_best3": 72.4,
+"no_best_5pct": 54.0,
+"zero": 93,
+"ahead": 39,
+"older": 124.1,
+"newer": 114.3,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "real pool cash only, 10% tax each way (an assumption)",
+"n": 77,
+"moments": 24,
+"median": 1.7,
+"mean": 133.5,
+"range95": [
+83.7,
+194.2
+],
+"no_best": 105.2,
+"no_best3": 85.7,
+"no_best_5pct": 80.1,
+"zero": 38,
+"ahead": 26,
+"older": 133.1,
+"newer": 134.0,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "real pool cash only, 20% tax each way (an assumption)",
+"n": 77,
+"moments": 24,
+"median": 0.7,
+"mean": 106.7,
+"range95": [
+66.7,
+155.0
+],
+"no_best": 84.2,
+"no_best3": 68.0,
+"no_best_5pct": 63.5,
+"zero": 38,
+"ahead": 25,
+"older": 105.9,
+"newer": 107.8,
+"bought_s": 60,
+"sold_s": 3900
+},
+{
+"name": "all",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 123.5,
+"range95": [
+56.0,
+235.1
+],
+"no_best": 95.5,
+"no_best3": 65.7,
+"no_best_5pct": 41.4,
+"zero": 109,
+"ahead": 31,
+"older": 91.5,
+"newer": 143.6,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "real pool cash only (v2, v3)",
+"n": 77,
+"moments": 24,
+"median": 0.0,
+"mean": 135.7,
+"range95": [
+66.6,
+217.6
+],
+"no_best": 99.1,
+"no_best3": 64.5,
+"no_best_5pct": 58.9,
+"zero": 49,
+"ahead": 18,
+"older": 101.2,
+"newer": 181.6,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "5% sell tax",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 118.1,
+"range95": [
+53.4,
+225.1
+],
+"no_best": 91.2,
+"no_best3": 62.8,
+"no_best_5pct": 39.5,
+"zero": 109,
+"ahead": 31,
+"older": 87.2,
+"newer": 137.5,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "traded ahead of by 3% each way",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 117.2,
+"range95": [
+52.9,
+223.4
+],
+"no_best": 90.5,
+"no_best3": 62.3,
+"no_best_5pct": 39.1,
+"zero": 109,
+"ahead": 31,
+"older": 86.5,
+"newer": 136.5,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "both",
+"n": 163,
+"moments": 27,
+"median": 0.0,
+"mean": 112.0,
+"range95": [
+50.6,
+213.9
+],
+"no_best": 86.4,
+"no_best3": 59.3,
+"no_best_5pct": 37.3,
+"zero": 109,
+"ahead": 30,
+"older": 82.4,
+"newer": 130.7,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "real pool cash only, 10% tax each way (an assumption)",
+"n": 77,
+"moments": 24,
+"median": 0.0,
+"mean": 112.4,
+"range95": [
+54.5,
+182.7
+],
+"no_best": 82.5,
+"no_best3": 52.7,
+"no_best_5pct": 48.1,
+"zero": 49,
+"ahead": 17,
+"older": 83.0,
+"newer": 151.5,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "real pool cash only, 20% tax each way (an assumption)",
+"n": 77,
+"moments": 24,
+"median": 0.0,
+"mean": 90.7,
+"range95": [
+43.7,
+149.1
+],
+"no_best": 66.9,
+"no_best3": 41.8,
+"no_best_5pct": 38.2,
+"zero": 49,
+"ahead": 17,
+"older": 66.3,
+"newer": 123.1,
+"bought_s": 60,
+"sold_s": 7500
+},
+{
+"name": "all",
+"n": 139,
+"moments": 27,
+"median": 24.4,
+"mean": 126.0,
+"range95": [
+84.7,
+184.5
+],
+"no_best": 115.0,
+"no_best3": 95.7,
+"no_best_5pct": 75.4,
+"zero": 63,
+"ahead": 45,
+"older": 117.9,
+"newer": 131.5,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "real pool cash only (v2, v3)",
+"n": 68,
+"moments": 24,
+"median": 53.3,
+"mean": 146.2,
+"range95": [
+90.4,
+216.1
+],
+"no_best": 123.9,
+"no_best3": 95.6,
+"no_best_5pct": 95.6,
+"zero": 29,
+"ahead": 28,
+"older": 138.1,
+"newer": 155.9,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "5% sell tax",
+"n": 139,
+"moments": 27,
+"median": 23.2,
+"mean": 120.2,
+"range95": [
+80.6,
+176.4
+],
+"no_best": 109.8,
+"no_best3": 91.2,
+"no_best_5pct": 71.8,
+"zero": 63,
+"ahead": 44,
+"older": 112.1,
+"newer": 125.7,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "traded ahead of by 3% each way",
+"n": 139,
+"moments": 27,
+"median": 23.0,
+"mean": 119.3,
+"range95": [
+80.0,
+175.0
+],
+"no_best": 108.9,
+"no_best3": 90.4,
+"no_best_5pct": 71.2,
+"zero": 63,
+"ahead": 44,
+"older": 111.2,
+"newer": 124.7,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "both",
+"n": 139,
+"moments": 27,
+"median": 22.1,
+"mean": 113.8,
+"range95": [
+76.2,
+167.1
+],
+"no_best": 103.9,
+"no_best3": 86.1,
+"no_best_5pct": 67.8,
+"zero": 64,
+"ahead": 41,
+"older": 105.8,
+"newer": 119.2,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "real pool cash only, 10% tax each way (an assumption)",
+"n": 68,
+"moments": 24,
+"median": 42.8,
+"mean": 120.3,
+"range95": [
+73.6,
+179.1
+],
+"no_best": 102.0,
+"no_best3": 77.7,
+"no_best_5pct": 77.7,
+"zero": 30,
+"ahead": 26,
+"older": 112.4,
+"newer": 129.8,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "real pool cash only, 20% tax each way (an assumption)",
+"n": 68,
+"moments": 24,
+"median": 33.3,
+"mean": 96.4,
+"range95": [
+58.2,
+145.3
+],
+"no_best": 80.8,
+"no_best3": 61.5,
+"no_best_5pct": 61.5,
+"zero": 30,
+"ahead": 21,
+"older": 89.0,
+"newer": 105.3,
+"bought_s": 300,
+"sold_s": 3900
+},
+{
+"name": "all",
+"n": 139,
+"moments": 27,
+"median": 0.0,
+"mean": 116.5,
+"range95": [
+64.0,
+194.4
+],
+"no_best": 99.1,
+"no_best3": 72.2,
+"no_best_5pct": 49.3,
+"zero": 81,
+"ahead": 33,
+"older": 71.7,
+"newer": 146.7,
+"bought_s": 300,
+"sold_s": 7500
+},
+{
+"name": "real pool cash only (v2, v3)",
+"n": 68,
+"moments": 24,
+"median": 0.0,
+"mean": 123.2,
+"range95": [
+56.6,
+223.9
+],
+"no_best": 87.5,
+"no_best3": 56.4,
+"no_best_5pct": 56.4,
+"zero": 40,
+"ahead": 18,
+"older": 74.1,
+"newer": 181.9,
+"bought_s": 300,
+"sold_s": 7500
+},
+{
+"name": "5% sell tax",
+"n": 139,
+"moments": 27,
+"median": 0.0,
+"mean": 111.4,
+"range95": [
+61.0,
+186.9
+],
+"no_best": 94.5,
+"no_best3": 68.8,
+"no_best_5pct": 47.0,
+"zero": 81,
+"ahead": 33,
+"older": 68.2,
+"newer": 140.5,
+"bought_s": 300,
+"sold_s": 7500
+},
+{
+"name": "traded ahead of by 3% each way",
+"n": 139,
+"moments": 27,
+"median": 0.0,
+"mean": 110.6,
+"range95": [
+60.5,
+185.4
+],
+"no_best": 93.7,
+"no_best3": 68.2,
+"no_best_5pct": 46.6,
+"zero": 81,
+"ahead": 33,
+"older": 67.6,
+"newer": 139.5,
+"bought_s": 300,
+"sold_s": 7500
+},
+{
+"name": "both",
+"n": 139,
+"moments": 27,
+"median": 0.0,
+"mean": 105.7,
+"range95": [
+57.7,
+177.6
+],
+"no_best": 89.4,
+"no_best3": 65.0,
+"no_best_5pct": 44.3,
+"zero": 81,
+"ahead": 32,
+"older": 64.4,
+"newer": 133.6,
+"bought_s": 300,
+"sold_s": 7500
+},
+{
+"name": "real pool cash only, 10% tax each way (an assumption)",
+"n": 68,
+"moments": 24,
+"median": 0.0,
+"mean": 103.0,
+"range95": [
+46.1,
+190.1
+],
+"no_best": 71.3,
+"no_best3": 45.9,
+"no_best_5pct": 45.9,
+"zero": 40,
+"ahead": 16,
+"older": 60.3,
+"newer": 153.8,
+"bought_s": 300,
+"sold_s": 7500
+},
+{
+"name": "real pool cash only, 20% tax each way (an assumption)",
+"n": 68,
+"moments": 24,
+"median": 0.0,
+"mean": 83.9,
+"range95": [
+36.5,
+158.1
+],
+"no_best": 56.5,
+"no_best3": 36.3,
+"no_best_5pct": 36.3,
+"zero": 40,
+"ahead": 13,
+"older": 47.8,
+"newer": 126.8,
+"bought_s": 300,
+"sold_s": 7500
+}
+]
