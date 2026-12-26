@@ -173,6 +173,16 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
     r.findings[0].code === 'bot_down' && r.findings[0].level === 'bad' && r.text.startsWith('The bot server on the PC is not answering') && r.text.includes('1. At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server)')
     && !r.findings.some((f) => f.code === 'acct_ok') && r.request && r.request.codes[0] === 'bot_down', r);
 }
+// b4b (2026-12-26): BOTS_BACK.bat never comes without its warning: a bot he stopped comes back unarmed (no trade, no keep-alive), and the next click is Claude's
+{
+  const cases = { silent: post(MON10, { t: MON10 - 3 * 3600, reporter: { t: MON10 - 3 * 3600 } }), down: post(MON10, { reporter: { server: false, problems: ['bot_down'] }, pc_verdict: { code: 'DOWN' } }),
+    missing: post(MON10, { nt: { t: MON10, a: NT3 } }) };
+  for (const k of Object.keys(cases)) {
+    const r = await ask(world(MON10, cases[k]), 'what do I fix?'), n = (r.text.match(/comes back unarmed/g) || []).length;
+    check('b4b. ' + k + ': "double-click BOTS_BACK.bat" says once that a bot he stopped comes back unarmed with no keep-alive, then "ask Claude for the next click"; nothing about how to arm',
+      /double-click BOTS_BACK\.bat/.test(r.text) && n === 1 && r.text.includes('not even the 7-day keep-alive: ask Claude for the next click') && !/type your phrase|START_BOT/i.test(r.text), { n, text: r.text });
+  }
+}
 // b5. all fine
 {
   const w = world(MON10, post(MON10));

@@ -151,13 +151,17 @@ const FEE = { lit: 91.8, b25k_2: 63, rapid: 97.2, rapid2: 97.2, rapid3: 97.2 }; 
 const RANK = { bad: 0, warn: 1, info: 2, ok: 3 };
 const HAND_BY = 16 * 60 + 5;                                                // engine/keepalive HAND_BY: "place 1 MNQ by hand before 16:05 ET"
 const KA_WIN = '3:33-3:48 PM ET';                                           // engine/keepalive FULL_WINDOW (a full CME day)
+// BOTS_BACK.bat never arms a real account: after his own Stop the bot looks back while it takes no trade, not even the 7-day keep-alive
+const UNARMED = ' A bot you stopped yourself comes back unarmed and takes no trade, not even the 7-day keep-alive: ask Claude for the next click.';
 const STEP = {
-  restart: 'At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server). The bot light should turn green within 15 minutes.',
-  pcOn: 'At the PC: make sure it is on, awake, online and signed in to Windows (the reports need a signed-in user), then double-click BOTS_BACK.bat.',
+  restart: 'At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server). The bot light should turn green within 15 minutes.'
+    + UNARMED,
+  pcOn: 'At the PC: make sure it is on, awake, online and signed in to Windows (the reports need a signed-in user), then double-click BOTS_BACK.bat.'
+    + UNARMED,
   ntOpen: 'At the PC: open NinjaTrader and log in, then check its Accounts tab lists every account (BOTS_BACK.bat also opens it and waits for the price bars).',
   ntConnect: 'In NinjaTrader: Control Center > Connections, connect your account logins, then check the Accounts tab lists every account.',
   bars: 'At the PC, in NinjaTrader: re-add LE_BarFeed on the MNQ 5-minute chart (BOTS_BACK.bat also checks the bars and waits for them).',
-  green: 'The bot light should then turn green within 15 minutes (no "not in NinjaTrader"); if it does not, double-click BOTS_BACK.bat.',
+  green: 'The bot light should then turn green within 15 minutes (no "not in NinjaTrader"); if it does not, double-click BOTS_BACK.bat.' + UNARMED,
   yours: 'If that is on purpose, nothing to do. Arming and switching accounts stay yours at the PC: JARVIS never arms an account.',
   claude: 'Not on purpose? Send this to Claude: it checks the PC report and tells you why (Claude never arms an account either).',
   wait: 'Usually just a slow post. If it is still late in 15 minutes, check the PC is on and online.',
@@ -204,8 +208,8 @@ export function analyze(I) {
     if (late) add('pc_late', 'warn', 'PC', '', G(`The PC's check-in is late: last heard ${ago(age)}, its next post was due ${span(Math.max(60, num(light.over) || 0))} ago.`, [], `PC check-in late (heard ${ago(age)})`), '', { fix: STEP.wait });
     if (off.includes('stopped')) {
       const why = Array.isArray(core.stop) ? scrub(core.stop[1], 80) : '';
-      add('bot_stopped', 'bad', 'Bot', '', G(`The bot is stopped on the PC${why ? ` (${why})` : ''}, so no account can trade.`, ['If you stopped it on purpose, nothing to do. To bring it back: ' + STEP.restart.charAt(0).toLowerCase() + STEP.restart.slice(1) + ' If it stays off, ask Claude for the next click.'], 'bot stopped on the PC'));
-    } else if (off.includes('bot stopped')) add('bot_stopped', 'bad', 'Bot', '', G('The bot server runs, but the bot is stopped, so no account can trade.', [STEP.restart + ' A bot you stopped yourself stays off after that: ask Claude for the next click.'], 'bot stopped (server running)'));
+      add('bot_stopped', 'bad', 'Bot', '', G(`The bot is stopped on the PC${why ? ` (${why})` : ''}, so no account can trade.`, ['If you stopped it on purpose, nothing to do. To bring it back: ' + STEP.restart.charAt(0).toLowerCase() + STEP.restart.slice(1)], 'bot stopped on the PC'));
+    } else if (off.includes('bot stopped')) add('bot_stopped', 'bad', 'Bot', '', G('The bot server runs, but the bot is stopped, so no account can trade.', [STEP.restart], 'bot stopped (server running)'));
     if (off.includes('bot server down')) add('bot_down', 'bad', 'Bot', '', G('The bot server on the PC is not answering, so no account can trade.', [STEP.restart], 'bot server not answering'));
     if (ntClosed) add('nt_closed', mkt === false ? 'warn' : 'bad', 'NinjaTrader', '', G(mkt === false ? `NinjaTrader is closed on the PC. The market is closed too${re ? ` (NQ reopens ${re})` : ''}, so nothing is missed yet.` : 'NinjaTrader is closed on the PC, so no order can go out.',
       [STEP.ntOpen], mkt === false ? 'NinjaTrader closed (market closed)' : 'NinjaTrader closed in the session'));

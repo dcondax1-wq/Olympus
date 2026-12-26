@@ -65,7 +65,6 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><linearGradient id="glGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" class="gl-g0"/><stop offset="1" class="gl-g1"/></linearGradient></defs></svg>
 <style>/* 12-25: room held for what arrives late, so nothing jumps: the top rows (renaissance/chrome.js) and the cards that draw from their own files */
 html:not(.framed) body:not(:has(> .oc-top))::before{content:"";display:block;height:calc(114px + env(safe-area-inset-top,0px))}
-html.nq-late #stratHealth[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:523px}
 html.nq-late #newsStrip[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:236px}
 html.nq-late #brainNow[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:360px}
 html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizing:border-box;min-height:404px}
@@ -107,7 +106,7 @@ html.nq-late #hcCard[hidden]{display:block!important;visibility:hidden;box-sizin
   <link rel="stylesheet" href="todaycard.css?v=4" media="print" onload="this.media='all'"><!-- not render-blocking: the card itself draws after load -->
   <style>#todayCard{display:block;box-sizing:border-box;min-height:600px}@media (min-width:900px){#todayCard{min-height:540px}}</style><!-- landing 12-03: the Today card's space is held from the first paint (it draws after load; CLS < 0.05) -->
   <section class="tdc" id="todayCard" aria-labelledby="tdcH" data-todo="wait"><div class="tdc-h"><h2 id="tdcH">Today</h2><span class="tdc-age" id="tdcAge">loading</span></div></section>
-  <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else health.fixture.json as EXAMPLE, else hidden) -->
+  <!-- night-d-polish 2026-12-10: Strategy health (stratcard.js: ../aegis/data/health.json, else hidden: never the example) -->
   <section class="sh" id="stratHealth" aria-label="Strategy health" hidden></section>
   <style>.sh{padding:12px 14px;border-radius:16px;border:1px solid #3c3f43;background:#121519;margin:0 0 12px}.sh-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.sh-h h2{margin:0;font-size:1.05rem}.sh-age{font-size:.78rem;font-weight:700;color:#77db89}.sh-age.old{color:#f1984b}.sh-say{margin:6px 0 8px;font-size:.9rem;line-height:1.35}.sh-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.sh-c{padding:8px 10px;border-radius:12px;border:1px solid #2f3236;background:#0f1012;min-width:0}.sh-l{display:block;font-size:.72rem;opacity:.75}.sh-v{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.sh-n{display:block;font-size:.72rem;opacity:.7}.sh-c.ok .sh-v{color:#77db89}.sh-c.warn .sh-v{color:#f1984b}.sh-c.bad .sh-v{color:#ff8a8a}.sh-vd{margin:8px 0 0;font-size:.82rem;font-weight:700}.sh-a{display:inline-flex;align-items:center;min-height:44px;color:#f1984b;font-weight:700;text-decoration:none}</style>
   <!-- night-nq-main 2026-11-27: the hero (nqdesk.js hero / drawHero / heroScene; nqhero.css) -->
