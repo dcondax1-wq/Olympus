@@ -1,6 +1,6 @@
 {
  "lane": "d-river",
- "done": false,
+ "done": true,
  "summary": "Two new data hubs: Order river shows bought minus sold as a river you can float down, and First 30 minutes shows what 1,290 days became after five kinds of open. The honest answer in both: neither one tells you where the day goes.",
  "items": [
   {
@@ -69,6 +69,11 @@
    "p": "renaissance/hubs/opening.html"
   },
   {
+   "t": "Straight down sold at 10 AM with a stop above the opening high: $38 a day on one micro, won 1.35 for every 1.00 lost, up in all 6 years (252 days, 25% and 35% cuts agree). Likely range -$5 to $78 and the best of eight counts: a lead for the strategy lanes, not proven",
+   "k": "test",
+   "p": "renaissance/hubs/opening.html"
+  },
+  {
    "t": "How big can the day get: type the points of the first 30 minutes, get the usual whole-day range in points and $ on one micro. A usual opening becomes 2.2 times itself, a narrow one 2.8, a wide one 1.8",
    "k": "new",
    "p": "renaissance/hubs/opening.html"
@@ -93,7 +98,7 @@
  ],
  "left": [
   "Order flow is only 51 days from one stretch of market: the river's answers are early.",
-  "The straight-down tilt is a lead for the strategy lanes, not a plan: it needs a stop, other years and a test against the news days.",
+  "The straight-down tilt is a lead for the strategy lanes, not a plan: it needs the full proof protocol (fills, news days, eval rules) before anyone believes it.",
   "Not seen on a real iPhone yet: checked in Chromium at 375, 402 and 1440 wide; frame rate on the phone is not measured."
  ]
 }

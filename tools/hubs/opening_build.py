@@ -131,6 +131,22 @@ def build(path: str | None = None, tosses: int = 60) -> dict:
         return {"n": int(m.sum()), "avg": round(float(x.mean()), 1), "halves": [round(float(x[s[m]].mean()), 1) for s in (half, ~half)], "win": pct(x > 0),
                 "ci": [round(float(v)) for v in np.percentile(x[rng.integers(0, len(x), (2000, len(x)))].mean(1), [2.5, 97.5])], "dd": int(round(float((np.maximum.accumulate(np.r_[0, eq])[1:] - eq).max())))}
     trade = {"cost": cost, "kinds": [follow(k == i, 1 if i in (0, 2) else -1) for i in range(4)], "hold": follow(np.ones(len(days), bool), 1)}
+    # the same with a stop one tick beyond the other side of the opening range (a stop fills one tick worse, a gap at the bar's open)
+    yr = np.array([int(d[:4]) for d in days])
+
+    def stopped(i, sign):
+        S_, H_, L_, O_, C_ = (h, h, l, o, c) if sign < 0 else (-l, -l, -h, -o, -c)      # a buy is the mirror of a sell
+        x = np.zeros(int((k == i).sum()))
+        for n_, d in enumerate(np.where(k == i)[0]):
+            e, st = C_[d, 5] - 0.25, S_[d, :6].max() + 0.25
+            hit = np.where(H_[d, 6:] >= st)[0]
+            out_ = max(st, O_[d, 6 + hit[0]]) + 0.25 if len(hit) else C_[d, -1] + 0.25
+            x[n_] = (e - out_) * 2 - 2.6
+        eq, w, y = np.cumsum(x), x[x > 0].sum(), yr[k == i]
+        return {"n": len(x), "avg": round(float(x.mean()), 1), "pf": round(float(w / max(1e-9, -x[x < 0].sum())), 2), "win": round(100 * float((x > 0).mean())),
+                "ci": [round(float(v)) for v in np.percentile(x[rng.integers(0, len(x), (2000, len(x)))].mean(1), [2.5, 97.5])], "dd": int(round(float((np.maximum.accumulate(np.r_[0, eq])[1:] - eq).max()))),
+                "years": [[int(q), int(round(float(x[y == q].sum())))] for q in sorted(set(yr))]}
+    trade["stop"] = [stopped(i, 1 if i in (0, 2) else -1) for i in range(4)]
     # does the size rule hold on days it has not seen? percent points from the older half, counted on the newer one
     out, tot = 0, 0
     for m in (wide, nar, ~np.isnan(prior) & ~wide & ~nar):

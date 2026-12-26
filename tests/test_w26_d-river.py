@@ -51,6 +51,8 @@ def test_opening_file():
         assert abs(t["above"]["p"] + t["inside"]["p"] + t["below"]["p"] - 100) < 0.3
         for q in ("above", "hiBroke", "higher"):
             assert t[q]["ci"][0] - 1 <= t[q]["p"] <= t[q]["ci"][1] + 1
+    for t in d["trade"]["stop"]:
+        assert abs(sum(v for _y, v in t["years"]) - t["avg"] * t["n"]) < 0.06 * t["n"] + 4 and t["ci"][0] <= t["avg"] <= t["ci"][1]
     # the packed lines say the same as the counted shares: 10 AM is point 6, 4 PM the last one
     ix = {c: i for i, c in enumerate(d["abc"])}
     val = lambda s, j: (ix[s[2 * j]] * 90 + ix[s[2 * j + 1]]) / 8099 * 16 - 8
