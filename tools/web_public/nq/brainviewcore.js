@@ -219,7 +219,7 @@ export function brain(s, src, nowS) {
   let m;
   try { m = s === 'lit' ? litBrain(S, nowS) : s === 'atlas' ? atlasBrain(S, nowS) : s === 'blitz' ? blitzBrain(S, nowS) : poseidonBrain(S, nowS); }
   catch (_) { m = { has: false, flow: [], now: { line: '', detail: [] }, levels: [], thoughts: [], skipped: [], risk: [], health: [], notes: ['This brain could not be read from the post.'] }; }
-  if (!isObj(S.lite)) m.notes = ['No PC report on this page yet: nothing to show, nothing made up.', ...(m.notes || [])];
+  if (!isObj(S.lite)) m.notes = ['The bot\'s own numbers for each step come back with the PC\'s next report.'];   // one line, not four about a post that does not exist
   const passN = m.flow.filter((f) => f.state === 'pass').length, failN = m.flow.filter((f) => f.state === 'fail').length;
-  return { s, name: meta.name, what: meta.what, paper: meta.paper, ...m, mode: m.mode || (meta.paper ? 'PAPER' : ''), summary: `${passN} gate${passN === 1 ? '' : 's'} passed${failN ? `, ${failN} failed` : ''}` };
+  return { s, name: meta.name, what: meta.what, paper: meta.paper, ...m, mode: m.mode || (meta.paper ? 'PAPER' : ''), summary: !isObj(S.lite) ? 'not known now' : `${passN} gate${passN === 1 ? '' : 's'} passed${failN ? `, ${failN} failed` : ''}` };
 }

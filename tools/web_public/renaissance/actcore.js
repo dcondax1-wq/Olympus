@@ -13,35 +13,43 @@
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
-export const DEPTS = { home: 'Olympus Home', nq: 'NQ Galaxy', planner: 'Planner', mercury: 'Mercury', jarvis: 'JARVIS' };
+export const DEPTS = { home: 'Home', nq: 'Trading', planner: 'Planner', mercury: 'Agency', jarvis: 'JARVIS' };
 export const STATUS = { done: 'Done', waiting: 'Waiting on you', upcoming: 'Coming up', problem: 'Problem' };
 
 const tOfDay = (d, hhmm) => { const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(d || '')); if (!m) return null; const [h, mi] = String(hhmm || '12:00').split(':').map(Number); return Date.UTC(+m[1], +m[2] - 1, +m[3], (h || 12) + 5, mi || 0) / 1000; };   // ET ~ UTC-5
 const usd = (v, sign) => { const n = num(v); if (n == null) return ''; const a = Math.abs(n); return (n < 0 ? '−' : sign && n > 0 ? '+' : '') + '$' + (Math.round(a) === a || a >= 1000 ? Math.round(a).toLocaleString('en-US') : a.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })); };
-const EXIT = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', EOD: 'flat by the close', FLAT: 'flat by the close', TIME: 'time exit', MANUAL: 'closed by hand' };
+const EXIT = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', EOD: 'flat by the close', FLAT: 'flat by the close', TIME: 'time exit', MANUAL: 'closed by hand', HAND: 'closed by hand' };
 /** a long question ends at a word, with the dots, never in the middle of one */
 const cutW = (s, n) => { const t = String(s || ''); return t.length > n ? t.slice(0, n - 1).replace(/\s+\S*$/, '').replace(/[\s,;:(]+$/, '') + '…' : t; };
 /** a published account label, never an account id: "Account acctb25k_2x" -> "an account" */
 const acctName = (s) => { const n = String(s || ''); return !n || /^account\b/i.test(n) || /\d{4,}/.test(n) || /_/.test(n) ? '' : n; };
+
+/** how most of a signal's accounts closed (one stop moved by hand and four hand closes = "closed by hand") */
+const kind = (L) => { const n = {}; for (const r of L) { const k = /MOVED/i.test(r.k) ? 'HAND' : String(r.k || '').toUpperCase().replace(/ .*$/, ''); n[k] = (n[k] || 0) + 1; } return Object.keys(n).sort((a, b) => n[b] - n[a])[0]; };
 
 export function build(src, M, nowS) {
   const S = isObj(src) ? src : {}, m = isObj(M) ? M : {}, now = num(nowS) || Date.now() / 1000, out = [];
   const add = (x) => { if (x && x.t && x.title) out.push(x); };
   /* trades: the published live rows + the PC's newest (deduped by day + $) */
   const seen = new Set();
-  const tr = arr(isObj(S.trades) ? S.trades.trades : null).filter((x) => isObj(x) && x.src === 'live' && num(x.usd) != null);
+  const tr = arr(isObj(S.trades) ? S.trades.trades : null).filter((x) => isObj(x) && x.src === 'live' && num(x.usd) != null), sig = new Map();
+  // one signal copied to several accounts = one line with its real total ("-$297 on 3 accounts"), never one account's share as the whole
   for (const x of tr) {
-    const t = num(x.xt) || num(x.t), u = num(x.usd), k = `${String(x.day)}|${Math.round(u)}`; if (!t || seen.has(k)) continue; seen.add(k);
+    const t = num(x.t) || num(x.xt); if (!t) continue; const k = `${x.bot}|${x.side}|${Math.floor(t / 60)}`; seen.add(`${String(x.day)}|${Math.round(num(x.usd))}`);
+    if (!sig.has(k)) sig.set(k, []); sig.get(k).push(x);
+  }
+  for (const L of sig.values()) {
+    const x = L[0], t = num(x.xt) || num(x.t), u = Math.round(L.reduce((a, r) => a + num(r.usd), 0) * 100) / 100;
     const who = String(x.bot || '') === 'LIT' ? 'Zlarior' : String(x.bot || 'Bot'), acct = acctName(x.an);
-    add({ t, dept: 'nq', kind: 'trade', status: 'done', imp: Math.abs(u) >= 500 ? 2 : 1, win: u > 0, sim: true, usd: u,
-      title: `${who} ${String(x.side || '').toLowerCase()} · ${EXIT[String(x.k || '').toUpperCase()] || 'closed'}`,
-      sub: `${usd(u, true)} on ${acct ? 'the ' + acct : 'an'} MFFU sim / eval account · not cash`, href: 'trading.html' });
+    add({ t, dept: 'nq', kind: 'trade', status: 'done', imp: 2, win: u > 0, sim: true, usd: u,
+      title: `${who} ${String(x.side || '').toLowerCase()} · ${EXIT[kind(L)] || 'closed'}`,
+      sub: `${Math.abs(u) < 0.5 ? '$0' : usd(u, true)} on ${L.length > 1 ? L.length + ' MFFU sim / eval accounts' : `${acct ? 'the ' + acct : 'an'} MFFU sim / eval account`} · not cash`, href: '../journal/' });
   }
   for (const x of arr(m.trades)) {
     if (!isObj(x) || x.open || num(x.usd) == null || !num(x.t)) continue;
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(x.t * 1000)), k = `${day}|${Math.round(x.usd)}`;
     if (seen.has(k)) continue; seen.add(k);
-    add({ t: x.t, dept: 'nq', kind: 'trade', status: 'done', imp: Math.abs(x.usd) >= 500 ? 2 : 1, win: x.usd > 0, sim: true, usd: x.usd,
+    add({ t: x.t, dept: 'nq', kind: 'trade', status: 'done', imp: 2, win: x.usd > 0, sim: true, usd: x.usd,
       title: `${x.bot === 'lit' ? 'Zlarior' : x.who || 'Bot'} ${x.side || ''} · ${x.how || 'closed'}`.replace(/\s+/g, ' '), sub: `${usd(x.usd, true)} on an MFFU sim / eval account · not cash`, href: 'trading.html' });
   }
   /* money (real) */
@@ -105,10 +113,12 @@ export async function load() {
   return { trades, updates, hub };
 }
 
+const etDay = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000));
+const dayGap = (a, b) => Math.round((Date.parse(etDay(b) + 'T12:00:00Z') - Date.parse(etDay(a) + 'T12:00:00Z')) / 864e5);   // calendar days in New York, as the day headings count them
 const ago = (s) => (s < 3600 ? `${Math.max(1, Math.round(s / 60))} min ago` : s < 86400 ? `${Math.round(s / 3600)} h ago` : `${Math.round(s / 86400)} d ago`);
 export function when(t, nowS) {
   const now = num(nowS) || Date.now() / 1000, d = t - now;
-  if (d > 3600) return d < 86400 ? `in ${Math.round(d / 3600)} h` : `in ${Math.round(d / 86400)} d`;
+  if (d > 3600) return d < 86400 ? `in ${Math.round(d / 3600)} h` : `in ${dayGap(now, t)} d`;
   if (d > -60) return 'now';
-  return ago(-d);
+  return -d < 86400 ? ago(-d) : `${Math.max(1, dayGap(t, now))} d ago`;
 }

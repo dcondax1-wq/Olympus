@@ -106,6 +106,7 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
   for (const withFile of [true, false]) {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.hostname !== 'site.local') return r.fulfill({ status: 404, body: '' });
+      if (u.pathname === '/renaissance/trading_state.json') return r.fulfill({ status: 404, body: '' });   // no pause here: the odds draw (a pause hides them, tests/test_w26_q_trading.mjs)
       if (u.pathname === '/nq/december.json') return withFile ? r.fulfill({ status: 200, body: fs.readFileSync(FIX), contentType: 'application/json' }) : r.fulfill({ status: 404, body: '' });
       const f = path.join(SITE, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
       return r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: T[path.extname(f)] || 'application/octet-stream' }); });

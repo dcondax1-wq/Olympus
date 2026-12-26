@@ -35,7 +35,7 @@
       var det = el("details"); det.appendChild(el("summary", null, "Next 2 weeks (" + later.length + ")"));
       var wl = el("ul", "nws-wk"); later.forEach(function (e) { wl.appendChild(row(e, null, true)); }); det.appendChild(wl); box.appendChild(det);
     }
-    box.appendChild(el("p", "nws-src", "Calendar built " + (d && d.built ? d.built : "?") + " from the Fed, BLS, Census and DOL schedules."));
+    box.appendChild(el("p", "nws-src", "Calendar built " + (d && d.built ? String(d.built).replace(/^(\d{4}-\d\d-\d\d).*$/, function (_, x) { return new Date(x + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" }).replace(",", ""); }) : "?") + " from the Fed, BLS, Census and DOL schedules."));
   }
   function start() {
     var box = document.getElementById("newsStrip");

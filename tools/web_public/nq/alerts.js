@@ -23,9 +23,9 @@
       var f = b.getAttribute('data-f'); b.setAttribute('aria-pressed', String(f === v.filter)); b.querySelector('span').textContent = String(v.counts[f] || 0);
     });
     var op = C.openProblem(list, now()), p = op.open, rest = resting() && (!p || DOWN.test(p.text)); if (rest) p = null;   // a problem a later "Bot started" answered is not shown as open
-    document.getElementById('say').textContent = !list.length ? (loaded ? 'No notices from the PC yet.' : 'Loading the bot\'s notices...')
+    document.getElementById('say').textContent = !list.length ? (loaded ? (resting() ? 'Quiet: the PC is off today, your choice.' : 'No notices from the PC yet.') : 'Loading the bot\'s notices...')
       : (list.length > C.SHOW ? 'The last ' + C.SHOW + ' notices' : list.length + ' notice' + (list.length === 1 ? '' : 's')) + (p ? '. A problem ' + C.when(p.t, now()) + ': tap Problems.' : op.fixed ? '. No open problem: the last one (' + C.when(op.fixed.t, now()) + ') was fixed ' + C.when(op.fixed.by, now()) + '.' : rest ? '. PC off today, your choice.' : '. No problem in the last 24 hours.');
-    document.getElementById('meta').textContent = newest ? 'Newest PC post ' + C.when(newest, now()) + '. Kept on this phone: ' + list.length + '.' : (loaded ? 'No PC post read yet.' : '');
+    document.getElementById('meta').textContent = newest ? 'Newest PC post ' + C.when(newest, now()) + '. Kept on this phone: ' + list.length + '.' : (loaded ? 'The PC keeps 12 hours of notices online; none is newer than that, and this phone has none saved.' : '');
   }
   function take(posts) {
     var fresh = [];

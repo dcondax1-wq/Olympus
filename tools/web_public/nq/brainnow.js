@@ -62,7 +62,11 @@
   }
 
   // ---------------------------------------------------------------- draw
-  function line(cls, label, text) { var p = el('p', 'bn-l ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + text)); return p; }
+  /** "2026-12-24" and "2026-12-26T02:03:44Z" as he reads them: "Thu Dec 24" */
+  function niceDates(s) { return String(s).replace(/\b(\d{4}-\d\d-\d\d)(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d)?)?/g, function (_, d) { var t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); }); }
+  // the hub's sentence often starts with its own label ("Range Range forecast ...", "Gap Gap to settle ..."): said once
+  function once(label, s) { s = niceDates(String(s).replace(/not today \((\d{4}-\d\d-\d\d)\)/, function (m, d) { return d === new Date(nowS() * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) ? m : 'not the next session (' + d + ')'; })).trim(); return s.toLowerCase().indexOf(label.toLowerCase()) === 0 ? s.slice(label.length).replace(/^[:\s]+/, '') : s; }
+  function line(cls, label, text) { var p = el('p', 'bn-l ' + (cls || '')); p.appendChild(el('b', null, label)); p.appendChild(el('span', null, ' ' + once(label, text))); return p; }
   function draw() {
     var now = nowS();
     var v = M.view(S.ix, S.hubs, { now: now });
