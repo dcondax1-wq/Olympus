@@ -234,6 +234,7 @@ def browser():
                 sw = pg.evaluate("() => document.documentElement.scrollWidth")
                 check("%s: no sideways scroll at 402 px" % h, sw <= 403, "scrollWidth %s" % sw)
                 txt = pg.evaluate("() => document.body.innerText")
+                txt = txt.replace("Eval machine", "")             # the name of the next hub in the foot links (evals.html, 12-26): a public simulator, no account
                 bad = ACCOUNT_WORDS.search(txt) or BOT_WORDS.search(txt)
                 check("%s: no $ amount, account word or bot name on screen" % h, not bad, bad.group(0) if bad else "")
                 pg.set_viewport_size({"width": 390, "height": 844})
