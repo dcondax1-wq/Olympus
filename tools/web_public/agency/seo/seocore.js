@@ -187,6 +187,21 @@ export function audit(html, x) {
 }
 export const worst = (a, n = 5) => a.checks.filter((c) => c.ok !== null && c.ok < 1).sort((x, y) => y.w * (1 - y.ok) - x.w * (1 - x.ok)).slice(0, n);
 
+/* the whole site, when more saved pages are there: what one page alone cannot show. pages = [{name, html}], home first */
+export function siteCheck(pages) {
+  const rows = pages.map((x) => { const p = read(x.html); return { name: x.name, title: p.title, desc: p.meta('description'), words: p.text ? p.text.split(' ').length : 0, h1: p.all('h1').length, hidden: /noindex/i.test(p.meta('robots')) }; });
+  const same = (k) => { const m = new Map(); for (const r of rows) { const v = r[k].toLowerCase(); if (v) m.set(v, [...(m.get(v) || []), r]); } return [...m.values()].filter((l) => l.length > 1); }, names = (l) => l.slice(0, 4).map((r) => r.name).join(', ') + (l.length > 4 ? ' and ' + (l.length - 4) + ' more' : ''), out = [];
+  for (const l of same('title')) out.push({ w: 5, name: l.length + ' pages share one title', saw: `"${cut(l[0].title, 70)}" on ${names(l)}`, fix: 'Give each page its own title: the service, the town, the name.' });
+  const no = rows.filter((r) => !r.title), hid = rows.filter((r) => r.hidden), thin = rows.filter((r) => r.words < 120 && !r.hidden), nd = rows.filter((r) => !r.desc), nh = rows.filter((r) => !r.h1);
+  if (hid.length) out.push({ w: 6, name: hid.length + (hid.length > 1 ? ' pages are' : ' page is') + ' hidden from Google', saw: names(hid), fix: 'Remove "noindex" from pages people should find. A thank-you page may stay hidden.' });
+  if (no.length) out.push({ w: 5, name: no.length + (no.length > 1 ? ' pages have' : ' page has') + ' no title', saw: names(no), fix: 'Write one for each.' });
+  for (const l of same('desc')) out.push({ w: 3, name: l.length + ' pages share one description', saw: names(l), fix: 'Describe what is on that page only.' });
+  if (nd.length) out.push({ w: 3, name: nd.length + (nd.length > 1 ? ' pages have' : ' page has') + ' no description', saw: names(nd), fix: 'One or two sentences each.' });
+  if (nh.length) out.push({ w: 3, name: nh.length + (nh.length > 1 ? ' pages have' : ' page has') + ' no main headline', saw: names(nh), fix: 'One headline that says what the page is about.' });
+  if (thin.length) out.push({ w: 2, name: thin.length + (thin.length > 1 ? ' pages have' : ' page has') + ' little to read', saw: names(thin) + ': under 120 words', fix: 'Add real answers, or fold the page into a stronger one.' });
+  return { rows, issues: out.sort((a, b) => b.w - a.w) };
+}
+
 /* ------------------------------------------------------------------ the corrected copy: only what can be fixed without inventing anything */
 export function fixPage(html, x) {
   const b = biz(x), before = audit(html, x), bad = (id) => { const c = before.checks.find((k) => k.id === id); return c && c.ok !== null && c.ok < 1; }, done = []; let s = String(html || '');

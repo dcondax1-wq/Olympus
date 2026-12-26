@@ -26,7 +26,7 @@ export async function getPage(id, which) {
 }
 /* everything one client's screens need, always measured again from the saved page */
 export async function look(id) {
-  const c = load().clients[id], before = await getPage(id, 'before'), later = await getPage(id, 'after'); if (!before) return { c, before: null };
-  const A = C.audit(before, c.biz), fx = C.fixPage(before, c.biz), copy = C.audit(fx.html, c.biz), Z = later ? C.audit(later, c.biz) : null;
-  return { c, before, A, fx, copy, Z, end: Z || copy, kind: Z ? 'live' : 'copy' };
+  const c = load().clients[id], before = await getPage(id, 'before'), later = await getPage(id, 'after'), more = await getPage(id, 'more'); if (!before) return { c, before: null };
+  const A = C.audit(before, c.biz), fx = C.fixPage(before, c.biz), copy = C.audit(fx.html, c.biz), Z = later ? C.audit(later, c.biz) : null; let all = null; try { all = more ? C.siteCheck([{ name: 'Home', html: before }, ...JSON.parse(more)]) : null; } catch (e) { /* unreadable: the home page still counts */ }
+  return { c, before, A, fx, copy, Z, all, end: Z || copy, kind: Z ? 'live' : 'copy' };
 }

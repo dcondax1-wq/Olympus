@@ -4,6 +4,7 @@
     python -X utf8 -m agency.seo client.json --html saved-home.html        + the site check, a corrected copy and the report
     python -X utf8 -m agency.seo client.json --url https://their-site.com  the same, reads their home page once (robots.txt respected)
     python -X utf8 -m agency.seo client.json --html old.html --after new.html      a true before / after of two saved pages
+    python -X utf8 -m agency.seo client.json --html saved-folder           every saved page of the site together (index.html = home)
     options: --out DIR (default agency/out/seo/<name>)  --agency "Name on the report"
 
 The engine is the page's own (tools/web_public/agency/seo/seocore.js), run by Node, so the phone and this folder give the same score.
@@ -27,7 +28,7 @@ from . import HERE, OUT_DIR
 RUN = os.path.join(HERE, "seo_run.mjs")
 
 
-def make(client: dict, out: str, html: str | None = None, after: str | None = None, agency: str = "", numbers: dict | None = None, when: str = "") -> dict:
+def make(client: dict, out: str, html: str | None = None, after: str | None = None, agency: str = "", numbers: dict | None = None, when: str = "", more: list | None = None) -> dict:
     """Writes the SEO files into `out`. Returns {"made": [names], "before": score, "after": score, "worst": [...]}."""
     node = shutil.which("node")
     if not node:
@@ -35,7 +36,7 @@ def make(client: dict, out: str, html: str | None = None, after: str | None = No
     os.makedirs(out, exist_ok=True)
     today = dt.date.today().isoformat() + "T12:00:00"
     job = {"biz": client, "out": os.path.abspath(out), "before": html and os.path.abspath(html), "after": after and os.path.abspath(after),
-           "agency": agency, "numbers": numbers, "when": when or today, "now": today}
+           "more": [os.path.abspath(m) for m in more or []], "agency": agency, "numbers": numbers, "when": when or today, "now": today}
     with tempfile.TemporaryDirectory() as tmp:
         p = os.path.join(tmp, "job.json")
         with open(p, "w", encoding="utf-8") as fh:
@@ -81,7 +82,14 @@ def main(argv=None) -> int:
         if a.url:
             page = os.path.join(out, "home-before.html")
             save_page(a.url, page)
-        got = make(client, out, page, a.after, a.agency)
+        more = []
+        if page and os.path.isdir(page):
+            found = sorted(os.path.join(page, f) for f in os.listdir(page) if f.lower().endswith((".html", ".htm")))
+            if not found:
+                raise RuntimeError("no saved pages in that folder")
+            page = next((f for f in found if re.match(r"(index|home|default)\b", os.path.basename(f), re.I)), found[0])
+            more = [f for f in found if f != page][:40]
+        got = make(client, out, page, a.after, a.agency, more=more)
     except (OSError, ValueError, RuntimeError) as e:
         print(f"Not done: {e}")
         return 1
@@ -90,6 +98,8 @@ def main(argv=None) -> int:
         print(f"Score {got['before']} -> {got['after']} of 100. Biggest problems first:")
         for w in got["worst"]:
             print("  - " + w)
+        for w in got.get("site") or []:
+            print("  - all pages: " + w)
     return 0
 
 
