@@ -1,0 +1,9 @@
+{{{head_html}}}
+<section class="section" aria-label="About"><div class="wrap duo">
+<div class="head"><dl class="facts">{{#facts}}<div><dt>{{k}}</dt><dd>{{v}}</dd></div>{{/facts}}</dl></div>
+<div class="say">{{#about_paras}}<p>{{.}}</p>{{/about_paras}}<p><a class="btn primary" href="{{cta_href}}">{{cta}}</a></p></div>
+</div></section>
+{{#has_team}}<section class="section alt" aria-labelledby="h-team"><div class="wrap duo"><div class="head"><h2 id="h-team">Who you will meet</h2></div>
+<ul class="tips">{{#team}}<li><h3>{{name}}</h3>{{#role}}<p>{{role}}</p>{{/role}}{{#line}}<p>{{line}}</p>{{/line}}</li>{{/team}}</ul></div></section>
+{{/has_team}}{{#photos_about}}<section class="photos" aria-label="Photos"><div class="wrap shots n{{photos_n}}">{{#photos}}<figure><img src="{{src}}" alt="{{alt}}"{{#w}} width="{{w}}" height="{{h}}"{{/w}} loading="lazy" decoding="async"></figure>{{/photos}}</div></section>
+{{/photos_about}}{{{where_html}}}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What it costs · Suds &amp; Scruff (sample site)</title>
+<meta name="description" content="Sample price finder of a made-up dog groomer: pick size, coat and visit and see the price and how long it takes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3fbfd">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%238fdcf0'/%3E%3Cg fill='%230d2b45'%3E%3Cellipse cx='16' cy='20' rx='6' ry='5'/%3E%3Ccircle cx='8.500' cy='14' r='2.600'/%3E%3Ccircle cx='13' cy='9.500' r='2.700'/%3E%3Ccircle cx='19' cy='9.500' r='2.700'/%3E%3Ccircle cx='23.500' cy='14' r='2.600'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/dynapuff-var.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.pg{padding:28px 0 64px}.pg .lead{margin-top:12px;color:var(--soft)}
+.tool{display:grid;gap:36px;margin-top:32px}@media(min-width:900px){.tool{grid-template-columns:7fr 5fr;gap:72px;align-items:start}}
+.q{margin-bottom:36px}.q legend{font:600 1.5rem/1 var(--display);margin-bottom:14px;padding:0}
+.sz{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.sz label,.ct label{position:relative;display:grid;justify-items:center;align-content:end;gap:6px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--line);cursor:pointer;font-weight:700;text-align:center;line-height:1.2;padding:12px 4px}.sz small,.ct small{font-weight:450;font-size:.8125rem;color:var(--soft)}.sz svg{fill:currentColor;height:72px;width:100%}.sz label{font-size:clamp(.875rem,4vw,1rem)}
+.ct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ct label{justify-items:start;text-align:left;align-content:center;padding:14px 16px;min-height:72px}
+.q input{position:absolute;opacity:0}.q label:has(:checked){background:var(--ball);color:#0d2b45;box-shadow:none}.q label:has(:checked) small{color:#29465c}.q label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+.out{background:#0d2b45;color:#fff;border-radius:28px;padding:28px 24px;scroll-margin-top:20px}[data-t=dark] .out{background:#122d43}@media(min-width:900px){.out{position:sticky;top:24px;padding:40px}}.out .p{font:700 clamp(4.5rem,22vw,7rem)/.9 var(--display);letter-spacing:-.05em;color:#c9ef4a;margin:8px 0 12px}.out p{color:#cfe6f1}.out ul{margin:20px 0 24px;border-top:1px solid rgba(255,255,255,.2)}.out li{padding:11px 0;border-bottom:1px solid rgba(255,255,255,.2)}.out .btn{width:100%;background:#c9ef4a;color:#0d2b45}
+.ex li{display:flex;justify-content:space-between;gap:16px;padding:16px 0;border-bottom:1px solid var(--line)}.ex b{font-weight:700}.ex ul{margin-top:24px;max-width:640px}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the salon, prices and the dog are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Suds &amp; Scruff</span></a><nav class="nav" aria-label="Main"><a href="./">The salon</a><a href="prices.html" aria-current="page">What it costs</a></nav><a class="btn small" href="#book" data-book="Full groom">Book</a><span data-theme-slot></span></div></header>
+<main id="main">
+<section class="pg"><div class="wrap"><h1>Tell us about your dog.</h1><p class="lead">The price you see is the price you pay. Mats, mud and wiggling included.</p><div class="tool"><form id="f">
+<fieldset class="q"><legend>How big?</legend><div class="sz" id="sz"></div></fieldset>
+<fieldset class="q"><legend>What coat?</legend><div class="ct"><label><input type="radio" name="c" value="0">Short<small>beagle, boxer, lab</small></label><label><input type="radio" name="c" value="1">Long and silky<small>spaniel, setter</small></label><label><input type="radio" name="c" value="2" checked>Curly<small>poodle, doodle, bichon</small></label><label><input type="radio" name="c" value="3">Double<small>husky, corgi, shepherd</small></label></div></fieldset>
+<fieldset class="q" style="margin:0"><legend>What visit?</legend><div class="ct"><label><input type="radio" name="v" value="1" checked>Full groom<small>bath, dry, cut, nails, ears</small></label><label><input type="radio" name="v" value="0">Bath and brush<small>everything but the cut</small></label></div></fieldset></form>
+<div class="out" id="out" aria-live="polite"><p id="who"></p><p class="p" id="p"></p><p id="t"></p><ul id="li"></ul><a class="btn" id="go" href="#book" data-book="Full groom">Book this visit</a></div></div></div></section>
+<section style="padding-top:0"><div class="wrap ex"><h2>Little extras</h2><ul><li>Nails only, walk in<b>$18</b></li><li>Teeth brushed<b>$12</b></li><li>Skunk emergency, same day<b>$35</b></li><li>Second dog, same house<b>$10 off</b></li></ul></div></section>
+</main>
+<footer class="foot"><div class="wrap"><h2>Who's a clean dog?</h2><p><a href="tel:+15550100178"><span data-tel>(555) 010-0178</span></a><br>22 Canal Row, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Suds &amp; Scruff</span></p></div></footer>
+<dialog id="book" data-days="23456" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a visit</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><p class="note" data-extra hidden style="margin:0 0 16px"></p><label class="f">What does he or she need?<select name="what"><option>Full groom</option><option>Bath and brush</option><option>Puppy visit</option><option>Nails only</option></select></label><div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Drop off<select name="time"><option>8:30 am</option><option>10:30 am</option><option>1 pm</option><option>3 pm</option></select></label></div>
+  <label class="f">Dog's name<input name="dog" autocomplete="off" required></label><label class="f">Your phone<input name="tel" type="tel" autocomplete="tel" required></label><button class="btn">Book it</button><p class="note">This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">Good dog. Good human.</h3><p style="margin:8px 0 20px"><span data-echo></span>. Bring his vaccination card and a favorite treat.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script>
+(function(){'use strict';var $=function(i){return document.getElementById(i)},Z=[['Tiny','to 12 lb',.42],['Small','to 28 lb',.58],['Medium','to 55 lb',.78],['Big','over 55 lb',1]],B=[[42,48,60,80],[50,60,76,98],[58,68,88,115],[52,62,82,108]],C=['short-haired','silky','curly','double-coated'];
+$('sz').innerHTML=Z.map(function(z,i){var s=z[2];return '<label><input type="radio" name="s" value="'+i+'"'+(i===2?' checked':'')+'><svg viewBox="0 0 80 72" aria-hidden="true"><g transform="translate('+(40-40*s)+' '+(70-66*s)+') scale('+s+')"><path d="M14 30c-6-2-10-10-8-16 5 1 9 5 11 11h31c1-9 6-17 15-17 2-4 7-5 9-2 1 6 5 8 6 11 1 4-3 7-8 7-1 5-3 10-6 13v26c0 3-9 3-9 0V48H27v15c0 3-9 3-9 0V48c-4-5-5-11-4-18z"/></g></svg>'+z[0]+'<small>'+z[1]+'</small></label>'}).join('');
+function go(){var e=$('f').elements,s=+e.s.value,c=+e.c.value,v=+e.v.value,p=B[c][s]-(v?0:c===0?8:Math.round(B[c][s]*.32)),m=45+s*20+(c===2?25:c?15:0)-(v?0:25);
+$('who').textContent='A '+Z[s][0].toLowerCase()+', '+C[c]+' dog, '+(v?'full groom':'bath and brush');$('p').textContent='$'+p;$('t').textContent='About '+(m<60?m+' minutes':(Math.round(m/15)/4+' hours').replace('.25',' ¼').replace('.5',' ½').replace('.75',' ¾').replace('1 hours','1 hour'))+'. Best every '+[10,7,6,9][c]+' weeks for this coat.';
+$('li').innerHTML=['Warm bath, plain soap',c===3?'Undercoat blown out by hand':c===0?'Rubber brush, loose hair out':'Brushed out before and after',v?(c===0?'Tidy round feet and tail':'Haircut from your photo'):'No scissors today','Nails and ears'].map(function(x){return '<li>'+x+'</li>'}).join('');
+$('go').setAttribute('data-book',v?'Full groom':'Bath and brush');$('go').setAttribute('data-with',$('who').textContent+': $'+p+'.')}
+$('f').addEventListener('input',go);$('f').addEventListener('submit',function(e){e.preventDefault()});go()})();
+</script></body></html>

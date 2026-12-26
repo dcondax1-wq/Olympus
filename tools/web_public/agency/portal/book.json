@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "as_of": "2026-11-21",
+ "packages": [
+  {
+   "id": "starter",
+   "name": "Starter site",
+   "setup": 1500,
+   "monthly": 79,
+   "days": 7,
+   "pages": 5
+  },
+  {
+   "id": "callengine",
+   "name": "Call engine",
+   "setup": 500,
+   "monthly": 299,
+   "days": 5,
+   "min_months": 3
+  },
+  {
+   "id": "signature3d",
+   "name": "3D Signature",
+   "setup": 2500,
+   "monthly": 79,
+   "days": 14,
+   "from": true
+  }
+ ],
+ "deposit_pct": 50,
+ "no_upfront": {
+  "monthly": 149,
+  "months": 12
+ },
+ "care_plan": {
+  "monthly": 79,
+  "term_months": 12,
+  "notice_days": 30,
+  "edit_minutes": 30
+ },
+ "invoice": {
+  "due_days": 14,
+  "pause_after_days": 30
+ },
+ "revision_rounds": 2
+}

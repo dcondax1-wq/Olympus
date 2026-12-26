@@ -1,0 +1,7 @@
+<section class="section s-where alt" aria-labelledby="h-where"><div class="wrap where">
+<div><h2 id="h-where">{{where_title}}</h2>
+{{#address_line}}<p class="addr">{{address_line}}</p>
+<div class="row"><a class="btn primary" href="{{google}}" rel="noopener">{{{i_directions}}}Google Maps</a><a class="btn ghost" href="{{apple}}" rel="noopener">Apple Maps</a></div>{{/address_line}}
+{{#has_areas}}<p class="towns-line">{{areas_line}}</p>{{/has_areas}}</div>
+<div>{{#has_hours}}<table class="hours"><caption>Opening hours</caption><tbody>{{#hours_rows}}<tr data-days="{{days}}"><th scope="row">{{d}}</th><td>{{h}}</td></tr>{{/hours_rows}}</tbody></table>{{/has_hours}}{{^has_hours}}<h3>Hours</h3><p>{{hours_fallback}}</p>{{/has_hours}}</div>
+</div></section>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sample site</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark">
+<!-- The page he turns around and shows a shop owner: their name, their trade, three films, no word about who made it. A sample, and it says so once.
+     A film, so it stays dark in both themes; and it loads nothing of ours (no theme button, no assistant). -->
+<style>
+:root { --paper: #0b0d10; --ink: #fff; --soft: rgba(255,255,255,.82); }
+*, *::before, *::after { box-sizing: border-box; } html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: #fff; font: 400 17px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow-x: hidden; }
+header { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 16px; padding: calc(12px + env(safe-area-inset-top, 0px)) clamp(20px, 5vw, 72px) 0; min-height: 68px; }
+header b { font-weight: 700; letter-spacing: -.015em; font-size: 1.125rem; margin-right: auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header span.tag { font-size: .8125rem; color: var(--soft); white-space: nowrap; }
+film-hero { min-height: 100svh; display: block; background: var(--bg, #0b0d10); }
+film-hero .in { padding: clamp(104px, 15svh, 160px) clamp(20px, 5vw, 72px) 40px; max-width: 46rem; }
+film-hero + film-hero { min-height: 86svh; margin-top: clamp(8px, 1.2vw, 16px); } film-hero + film-hero .in { padding-top: clamp(56px, 10svh, 112px); }
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -.035em; line-height: 1.02; text-wrap: balance; } h1 { font-size: clamp(2.75rem, 12vw, 5.5rem); } h2 { font-size: clamp(2.25rem, 9vw, 4rem); }
+p { margin: 20px 0 0; max-width: 30em; color: var(--soft); font-size: clamp(1.0625rem, 1.5vw, 1.25rem); }
+.go { display: inline-flex; align-items: center; min-height: 56px; margin-top: 28px; padding: 0 28px; border-radius: 16px; background: #fff; color: #0b0d10; font-weight: 650; text-decoration: none; transition: transform .12s; } .go:active { transform: scale(.98); } :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@media (min-width: 900px) { film-hero .in, film-hero + film-hero .in { min-height: inherit; max-width: none; width: 46%; padding-block: 96px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; } }
+</style>
+</head>
+<body>
+<header><b id="biz"></b><span class="tag">Sample page</span></header>
+<main id="main"></main>
+<script type="module">
+import './film.js?v=1';
+import { loadScene, branded } from './film.js?v=1';
+import { TRADES } from './trades.js?v=1';
+const q = new URLSearchParams(location.search), t = TRADES[q.get('trade')] || TRADES.plumber, first = Math.min(7, Math.max(0, +q.get('cut') || 0)), pick = [first];
+for (let i = 0; pick.length < 3 && i < 8; i++) if (!pick.some(k => t.cuts[k].scene === t.cuts[i].scene)) pick.push(i);
+const name = (q.get('name') || '').slice(0, 40) || 'Your business name', head = (q.get('head') || '').slice(0, 70) || t.head[0], heads = [head, ...t.head.filter(h => h !== head)];
+document.getElementById('biz').textContent = name; document.title = name + ' (sample)';
+const add = (p, tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; p.append(e); return e; };
+for (const [i, k] of pick.entries()) { const c = t.cuts[k], f = document.createElement('film-hero'), box = document.createElement('div'); box.className = 'in'; f.setAttribute('scene', c.scene); f.setAttribute('look', c.look); if (/^#[0-9a-f]{6}$/i.test(q.get('color') || '')) f.setAttribute('color', q.get('color'));
+  add(box, i ? 'h2' : 'h1', heads[i]); if (!i) add(box, 'p', (q.get('line') || '').slice(0, 140) || t.line); if (!i || i === pick.length - 1) { const a = add(box, 'a', t.cta, 'go'); a.href = '#main'; } f.append(box);
+  loadScene(c.scene).then(s => f.style.setProperty('--bg', branded(s, s.looks[c.look], q.get('color')).c[0])); document.getElementById('main').append(f); }
+</script>
+</body>
+</html>

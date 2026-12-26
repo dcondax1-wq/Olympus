@@ -600,7 +600,7 @@ def seed_cache() -> dict:
     for lid, s in d.items():
         if not isinstance(s, dict):
             continue
-        if s.get("down"):
+        if s.get("down") or s.get("unclear"):
             out["id:" + lid] = {"checked": s.get("checked", ""), "up": None, "why": "; ".join(s.get("why") or [])}   # an old 'down' is re-checked, never trusted
         else:
             out["id:" + lid] = {"checked": s.get("checked", ""), "up": True, "need": min(10, int(s.get("score") or 0)),

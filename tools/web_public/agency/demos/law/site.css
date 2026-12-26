@@ -1,0 +1,15 @@
+/* Alder Finch: paper, ink and one highlighter. No scales, no columns, no dark wood. Hairlines and a lot of white. */
+@font-face{font-family:Familjen;font-weight:400 700;src:url(../fonts/familjen-grotesk-var.woff2) format("woff2");font-display:swap}
+@font-face{font-family:SplineMono;font-weight:300 700;src:url(../fonts/spline-sans-mono-var.woff2) format("woff2");font-display:swap}
+:root{--bg:#fff;--ink:#0c1a14;--soft:#4c5a53;--line:#d5ddd8;--edge:#829088;--card:#fff;--accent:#0c1a14;--on-accent:#fff;--mark:#8ff0b6;--mark-ink:#06281a;--tint:#eff5f1;--display:Familjen,"Helvetica Neue",Arial,sans-serif;--body:Familjen,"Helvetica Neue",Arial,sans-serif;--mono:SplineMono,ui-monospace,Menlo,monospace;--dw:500;--r:999px;--sr:20px;--focus:#0b7a4b}
+[data-t=dark]{--bg:#0c1210;--ink:#eaf1ed;--soft:#a3b1aa;--line:#28332e;--edge:#6b7a72;--card:#141c19;--accent:#eaf1ed;--on-accent:#0c1210;--mark:#1f8f5a;--mark-ink:#fff;--tint:#141c19;--focus:#8ff0b6}
+h1{font-size:clamp(2.6rem,10.6vw,5.6rem);line-height:1;letter-spacing:-.045em}h2{font-size:clamp(2rem,7.6vw,3.5rem);line-height:1.05;letter-spacing:-.035em}h3{font-size:1.3125rem;line-height:1.25;letter-spacing:-.015em;font-weight:600}
+.head .wrap{display:flex;align-items:center;gap:0 12px;flex-wrap:wrap;padding-top:12px}.logo{margin-right:auto;min-height:44px;display:flex;align-items:center;font-size:1.375rem;font-weight:600;letter-spacing:-.03em;text-decoration:none}.logo span{background:linear-gradient(var(--mark),var(--mark)) 0 70%/100% 38% no-repeat}
+[data-t=dark] .logo span{background-size:100% 14%;background-position:0 92%}
+.nav{order:9;width:100%;display:flex;gap:24px}.nav a{min-width:44px;min-height:44px;display:flex;align-items:center;text-decoration:none;color:var(--soft)}.nav a[aria-current]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+@media(hover:hover){.nav a:hover{color:var(--ink)}}@media(min-width:800px){.nav{order:0;width:auto;margin-right:12px}.head .wrap{padding-block:16px}}
+.small{min-height:44px;padding:8px 18px;font-size:.9375rem}
+section{padding:64px 0}@media(min-width:800px){section{padding:112px 0}}
+.lead{font-size:1.25rem;line-height:1.45;max-width:32em;color:var(--soft)}.acts{display:flex;flex-wrap:wrap;gap:12px}
+mark{background:var(--mark);color:var(--mark-ink);padding:.05em .18em;margin:0 -.06em;border-radius:.12em}
+.foot{border-top:1px solid var(--line);padding:40px 0 calc(48px + env(safe-area-inset-bottom,0px));color:var(--soft);font-size:.9375rem}.foot .wrap{display:grid;gap:16px}.foot a{display:inline-flex;min-height:44px;align-items:center}@media(min-width:800px){.foot .wrap{grid-template-columns:1fr 1fr 2fr;gap:48px}}

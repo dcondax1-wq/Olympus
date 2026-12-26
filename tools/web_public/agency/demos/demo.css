@@ -8,7 +8,7 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.5 -
   overflow-x: hidden; padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }
 img, svg { display: block; max-width: 100%; }
 a { color: inherit; }
-h1, h2, h3 { font-family: var(--display, Georgia, "Times New Roman", serif); line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+h1, h2, h3 { font-family: var(--display, system-ui, sans-serif); line-height: 1.1; margin: 0; letter-spacing: -.01em; }
 h1 { font-size: clamp(2rem, 1.4rem + 3vw, 3.2rem); }
 h2 { font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.1rem); }
 h3 { font-size: 1.125rem; }
@@ -44,7 +44,7 @@ section { padding: 36px 0; }
 .hero .lead { font-size: 1.0625rem; color: var(--soft); margin-top: 12px; max-width: 34em; }
 .hero .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .rating { display: flex; align-items: center; gap: 8px; margin-top: 14px; font-size: .9375rem; color: var(--soft); }
-.stars { color: var(--star, #f2b33d); letter-spacing: 1px; font-size: 1rem; }
+.stars { color: var(--star, var(--accent-text, var(--accent))); letter-spacing: 1px; font-size: 1rem; }
 .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .badge { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); font-size: .875rem; }
 
@@ -57,7 +57,7 @@ section { padding: 36px 0; }
 .stage .hint { position: absolute; left: 12px; bottom: 12px; z-index: 2; padding: 6px 10px; border-radius: 999px; background: rgba(0, 0, 0, .55); color: #fff; font-size: .8125rem;
   pointer-events: none; opacity: 0; transition: opacity .4s; }
 .stage.gl-on .hint { opacity: 1; }
-.stage .tag3d { position: absolute; right: 12px; top: 12px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .5); color: #fff; font: 600 .75rem/1.4 system-ui; }
+.stage .tag3d { position: absolute; right: 12px; top: 12px; z-index: 2; padding: 4px 10px; border-radius: 999px; background: rgba(0, 0, 0, .5); color: #fff; font: 600 .8125rem/1.4 system-ui; }
 .picks { display: flex; gap: 8px; overflow-x: auto; padding: 12px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .picks::-webkit-scrollbar { display: none; }
 .pick { flex: none; min-height: 44px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
@@ -86,6 +86,9 @@ section { padding: 36px 0; }
 .review { scroll-snap-align: start; }
 .review p { color: var(--ink); font-size: .9375rem; margin-top: 8px; }
 .review .who { display: block; margin-top: 10px; color: var(--soft); font-size: .875rem; }
+
+.review.slot { border-style: dashed; } .review.slot p { color: var(--soft); margin-top: 0; }
+.art .card.review.slot { border-top-style: dashed; }
 
 /* visit: map + hours */
 .map { position: relative; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16 / 10; background: var(--map-bg, #e9e4da); margin-top: 18px; }
@@ -167,3 +170,9 @@ dialog.sheet::backdrop { background: rgba(0, 0, 0, .5); }
   .art .show { width: calc((100svh - 160px) * var(--art, .8)); min-width: 320px; max-width: 560px; }
   .art .show .stage { border-radius: 6px; }
 }
+
+/* light / dark: each site opens in its own look; the button in the strip turns it over and the choice is kept (site.theme, shared by all samples).
+   Dark sites keep their first picture dark: only the page below it, the sheet and the bar at the bottom turn light. */
+.demo-strip .end { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+.demo-strip .thm { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: inherit; cursor: pointer; }
+.demo-strip .thm svg { width: 20px; height: 20px; }

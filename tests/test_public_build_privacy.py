@@ -304,7 +304,16 @@ def planted_build(tmp):
 AGENCY_DEMO = ("agency/fixture.json", "agency/call_fixture.json", "agency/leads.json")   # B1 / B2's committed demo data
 
 
+# the sample clients of the agency (wave 12-26): invented shops with these invented addresses, each read by a person and marked as a sample on the
+# page. Exact strings in the sample pages only: any other address there still fails.
+SAMPLE_FILES = re.compile(r"agency/(demos/[a-z]+/[a-z]+\.html|factory/samples\.json|offers/sample\.json|portal/sample\.js|seo/seostore\.js|email/mailcore\.js)|pinakes/catalog\.json")   # the catalogue repeats the samples' text
+SAMPLE_STREETS = ("4 Mill Road", "5 Orchard Street", "77 Depot Street", "9 Market Street", "18 Harbor Street", "210 Creek Lane", "14 Foundry Lane", "40 Weir Street",
+                  "8 Mill Street", "31 Quarry Road", "100 Sample Creek Road", "100 Sample Street", "18 Example Street", "22 Example Lane", "7 Example Avenue", "90 Example Court")
+
+
 def allow_reviewed(f):
+    if f["kind"] == "street address" and SAMPLE_FILES.fullmatch(f["file"]) and f["value"] in {SP.masked(x) for x in SAMPLE_STREETS}:
+        return True
     # the agency's committed demo files list BUSINESSES (invented ones, and the public OpenStreetMap sample city), never the owner:
     # their street addresses / ZIPs / phones are the product's sample. The owner's own batch (agency/my_leads.json) is NOT allowed.
     if f["file"] in AGENCY_DEMO and f["kind"] in ("street address", "state + ZIP", "phone"):
@@ -317,7 +326,7 @@ def allow_reviewed(f):
     if re.fullmatch(r"agency/f/[a-z2-9]{8}/index\.html", f["file"]) and f["kind"] in ("street address", "state + ZIP", "phone", "email"):
         return True                           # email: the business's own listed contact (its "Send an email" button), from the same lead
     if f["kind"] == "email":
-        if re.search(r"(^|/)(OFL|LICENSE|NOTICE|COPYING)[^/]*$", f["file"]) or f["file"].startswith(("olympus/three-addons/", "assets/")):
+        if re.search(r"(^|/)(OFL|LICENSE|NOTICE|COPYING)[^/]*$|^agency/(demos|factory)/[a-z/]+/[a-z0-9-]+-OFL\.txt$", f["file"]) or f["file"].startswith(("olympus/three-addons/", "assets/")):
             return True
         if f["file"].startswith("kalshi/kalshi_status_vm.py"):
             return True                       # git@github.com (the SSH user) and pc@liquidity-engine.local (its own fake author)

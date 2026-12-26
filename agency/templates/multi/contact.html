@@ -1,0 +1,23 @@
+{{{head_html}}}
+<section class="section s-contact" aria-label="Contact"><div class="wrap contact">
+{{#has_form}}<form class="form" name="contact" method="POST" {{{form_attrs}}}>
+<input type="hidden" name="form-name" value="contact">
+<p class="hp"><label>Leave this empty <input name="company" tabindex="-1" autocomplete="off"></label></p>
+<h2>{{form_title}}</h2>
+<div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required></div>
+<div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required></div></div>
+<div class="field"><label for="f-email">Email (optional)</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
+<div class="field"><label for="f-need">{{form_need}}</label><select id="f-need" name="service">{{#services}}<option>{{title}}</option>{{/services}}<option>Something else</option></select></div>
+<div class="field"><label for="f-msg">Message</label><textarea id="f-msg" name="message" rows="4" aria-describedby="f-hint"></textarea><small id="f-hint">{{form_hint}}</small></div>
+<button class="btn primary" type="submit">Send message</button>
+<p class="fine">Used only to answer you. <a href="privacy.html">Privacy</a></p>
+<p class="formmsg" id="formmsg" role="status" aria-live="polite"></p>
+</form>{{/has_form}}
+<div class="direct">
+{{#tel}}<a class="big" href="{{tel}}"><small>Call</small>{{phone}}</a>{{/tel}}
+{{#email}}<a class="big mail" href="mailto:{{email}}"><small>Email</small>{{email}}</a>{{/email}}
+{{#booking}}<a class="btn primary" href="{{booking}}" rel="noopener">Book online</a>{{/booking}}
+</div></div></section>
+{{{where_html}}}
+<section class="section s-faq" aria-labelledby="h-faq"><div class="wrap duo"><div class="head"><h2 id="h-faq">Quick answers</h2></div>
+<div class="faq">{{#faq}}<details><summary>{{q}}</summary><p>{{a}}</p></details>{{/faq}}</div></div></section>

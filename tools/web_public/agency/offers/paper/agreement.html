@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{agr_title_tag}}</title>
+<style>{{{css}}}</style>
+</head>
+<body>
+{{#mark}}<p class="mark">{{.}}</p>
+{{/mark}}<main class="page agr">
+<div class="from"><b>{{agency}}</b><span>{{date}}</span></div>
+<h1>{{agr_title}}</h1>
+<p class="intro">{{agr_intro}}</p>
+<ol class="terms">{{#terms}}<li><b>{{k}}</b><div>{{#lines}}<span class="ln{{#box}} opt{{/box}}">{{#box}}<i class="box"></i>{{/box}}<span>{{t}}</span></span>{{/lines}}</div></li>{{/terms}}</ol>
+<p class="fine">{{agr_note}}</p>
+<p class="fine"><b>{{agr_accept}}</b></p>
+<div class="sign"><div>{{biz}}<span>Name, title and date</span></div><div>{{agency}}<span>Name and date</span></div></div>
+</main>
+<button class="mode" type="button" onclick="var d=document.documentElement,k=d.dataset.mode||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');d.dataset.mode=k==='dark'?'light':'dark'">Light / dark</button>
+</body>
+</html>

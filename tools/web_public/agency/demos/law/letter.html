@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>What did you get? · Alder Finch Law (sample site)</title>
+<meta name="description" content="Sample guide of a made-up law office: pick the letter you got and read what it is, how long you usually have and what to do today.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1a14'/%3E%3Cpath d='M7 21h18' stroke='%238ff0b6' stroke-width='6'/%3E%3Cpath d='M7 11h18' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/familjen-grotesk-var.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.pg{padding:32px 0 72px}.pg .lead{margin-top:16px}
+.pickr{display:grid;gap:40px;margin-top:32px}@media(min-width:900px){.pickr{grid-template-columns:5fr 7fr;gap:64px;align-items:start}}
+.opts{border-top:1px solid var(--line)}.opts label{display:flex;align-items:center;gap:14px;min-height:60px;border-bottom:1px solid var(--line);cursor:pointer;font-size:1.1875rem;font-weight:500;padding:8px 0}
+.opts input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--edge);margin:0}.opts input:checked{border:7px solid var(--focus)}.opts label:has(:checked) span{background:linear-gradient(var(--mark),var(--mark)) 0 76%/100% 38% no-repeat}[data-t=dark] .opts label:has(:checked) span{background-size:100% 10%;background-position:0 98%}
+.ans{background:var(--tint);border-radius:20px;padding:28px 20px;scroll-margin-top:12px}@media(min-width:900px){.ans{padding:44px;position:sticky;top:24px}}
+.ans h2{font-size:clamp(1.75rem,7vw,2.75rem)}.ans .what{margin-top:12px;font-size:1.1875rem;line-height:1.45;color:var(--soft)}
+.time{margin:28px 0;padding:20px 0;border-block:1px solid var(--line)}.time b{display:block;font:600 clamp(2rem,8vw,3rem)/1.05 var(--display);letter-spacing:-.04em}.time p{margin-top:8px;color:var(--soft)}
+.ans ol{counter-reset:n;display:grid;gap:14px;margin:12px 0 28px}.ans li{display:grid;grid-template-columns:1.6em 1fr;counter-increment:n}.ans li::before{content:counter(n);font-weight:600;color:var(--focus)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the office, fees and letters are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Alder Finch</span></a>
+  <nav class="nav" aria-label="Main"><a href="./">Office</a><a href="letter.html" aria-current="page">Your letter</a><a href="fees.html">Fees</a></nav>
+  <span data-theme-slot></span><a class="btn small" href="tel:+15550100134">Call</a></div></header>
+<main id="main">
+<section class="pg"><div class="wrap"><h1>What came in the mail?</h1><p class="lead">Pick the closest one. You will see what it is, how long people usually have, and what to do today.</p>
+<div class="pickr"><fieldset class="opts" id="opts"><legend class="sr">Kind of letter</legend></fieldset>
+<div class="ans" id="ans" aria-live="polite"><h2 id="t"></h2><p class="what" id="w"></p><div class="time"><b id="d"></b><p id="dn"></p></div><h3>Today</h3><ol id="do"></ol><a class="btn" id="go" href="#book" data-book="A letter with a deadline">Book a first call</a></div></div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Alder Finch</span></p><p><a href="tel:+15550100134"><span data-tel>(555) 010-0134</span></a><br>8 Mill Street, <span data-city>Millbrook</span></p><p>This page is general information, not legal advice. Reading it, or sending us a message, does not make us your lawyers. Deadlines depend on your state and your papers.</p></div></footer>
+<dialog id="book" data-days="12345" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a first call</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">About<select name="what"><option>First call</option><option>A letter with a deadline</option><option>A will</option><option>A contract</option><option>Family matter</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>9 am</option><option>11 am</option><option>2 pm</option><option>4 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book the call</button><p class="note">Please leave the details for the call itself. This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">We'll call you</h3><p style="margin:8px 0 20px"><span data-echo></span>. Have the papers and the envelope near you.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script>
+(function(){'use strict';var L=[
+['You are being sued','Summons and complaint','Someone has filed a case against you. It only becomes a loss by default if you do not answer.','About 20 to 30 days','Federal court gives 21 days from when you were served. State courts set their own number, and it is printed on the summons.',['Write down the day and how you got it.','Do not call the other side to explain.','Photograph every page and call a lawyer this week.']],
+['Your landlord wants you out','Eviction notice','A notice is not a court order. In most places only a court can make you leave.','Often 3 to 30 days','It depends on your state and the reason given. A court case, if there is one, has its own shorter dates.',['Stay in your home and keep the notice.','Gather the lease and proof of rent paid.','Ask us, or your local legal aid office, before the date on the notice.']],
+['A debt collector is writing','Debt collection letter','They must be able to tell you whose debt it is and how much. You may ask them to prove it.','30 days to dispute','Under federal law, a written dispute within 30 days of their notice makes them stop until they send proof.',['Do not pay a small amount to calm them down.','Check if you know the debt and how old it is.','Send the dispute in writing and keep a copy.']],
+['A lawyer is asking for something','Demand letter','This is a request, not a court paper. It can still be the step before one.','The date they picked','No court set it. Missing it is not a loss, but it may end the talking.',['Do not answer while you are angry.','Keep every message and photo about it.','Let us read it before you reply.']],
+['You were told to come and testify','Subpoena','You are probably a witness, not the one being sued. You do have to respond.','The day on the page','If it asks for papers, the time to object can be much shorter than the date to hand them over.',['Do not delete or throw away anything.','Tell your employer if it is about work.','Call us if it asks for private or work records.']],
+['A job is ending, with papers to sign','Severance agreement','You are usually giving up the right to sue in return for the money. That can be a fair trade.','Take the days you are offered','If you are 40 or over and the papers cover age claims, federal law gives you at least 21 days to think and 7 to change your mind.',['Do not sign in the meeting.','Ask for the offer by email.','Bring us your last contract and pay stubs.']]];
+var $=function(i){return document.getElementById(i)},o=$('opts');
+function show(i){var a=L[i];$('t').textContent=a[1];$('w').textContent=a[2];$('d').textContent=a[3];$('dn').textContent=a[4];$('do').replaceChildren.apply($('do'),a[5].map(function(x){var l=document.createElement('li'),s=document.createElement('span');s.textContent=x;l.append(s);return l}));$('go').setAttribute('data-book',a[1])}
+L.forEach(function(a,i){var l=document.createElement('label'),r=document.createElement('input'),s=document.createElement('span');r.type='radio';r.name='l';r.checked=!i;s.textContent=a[0];l.append(r,s);o.append(l);r.addEventListener('change',function(){show(i);if(innerWidth<900)$('ans').scrollIntoView({behavior:site.calm?'auto':'smooth',block:'start'})})});show(0)})();
+</script></body></html>

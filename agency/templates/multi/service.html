@@ -1,0 +1,8 @@
+{{{head_html}}}
+<section class="section" aria-label="{{service_title}}"><div class="wrap duo">
+<div class="head">{{#price}}<p class="bigprice">{{price}}</p>{{/price}}<a class="btn primary" href="{{need_href}}">{{cta}}</a></div>
+<div class="say">{{#paras}}<p>{{.}}</p>{{/paras}}</div>
+</div></section>
+{{#has_others}}<section class="section alt" aria-labelledby="h-others"><div class="wrap duo"><div class="head"><h2 id="h-others">Also from {{name}}</h2></div>
+<ul class="svc">{{#others}}<li><a href="{{href}}"><h3>{{title}}</h3>{{#line}}<p>{{line}}</p>{{/line}}</a></li>{{/others}}</ul></div></section>
+{{/has_others}}{{{cta_html}}}

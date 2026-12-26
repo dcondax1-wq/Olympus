@@ -157,7 +157,7 @@ def main() -> int:
             files = {}
             for b, _d, fs in os.walk(out):
                 for fn in fs:
-                    files[os.path.relpath(os.path.join(b, fn), out).replace(os.sep, "/")] = (open(os.path.join(b, fn), "rb").read() if fn.endswith(".webp") else read(os.path.join(b, fn)))
+                    files[os.path.relpath(os.path.join(b, fn), out).replace(os.sep, "/")] = (open(os.path.join(b, fn), "rb").read() if fn.endswith((".webp", ".jpg", ".png", ".woff2")) else read(os.path.join(b, fn)))
             return r.returncode, files, r.stderr
     rc0, f0, e0 = exp(None)
     rc1, f1, _ = exp({"public_base": "https://dcondax1-wq.github.io/sites/"})

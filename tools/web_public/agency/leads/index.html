@@ -21,7 +21,7 @@
 <script src="../../olympus/themes.js?v=o14"></script>
 <script src="../../olympus/a11y.js" defer></script>
 <script src="../../olympus/gate-nav.js?v=g39" defer></script>
-<link rel="stylesheet" href="leads.css?v=l8">
+<link rel="stylesheet" href="leads.css?v=l9">
 <link rel="stylesheet" href="../../renaissance/skin/modern.css?v=2"><!-- the area's look, last (tools/build_skin.py) -->
 </head>
 <body>
@@ -30,6 +30,12 @@
     <div class="brand"><div><h1 class="ag-title">Website leads</h1><p class="sub">Local businesses with no website, ready to call</p></div></div>
   </header>
   <p id="status" class="note" role="status" aria-live="polite">Loading the list...</p>
+
+  <section class="ag-card card" id="topCard" aria-labelledby="topH">
+    <h2 id="topH">Start with the top 100</h2>
+    <p class="note">Ranked by what we checked, each with a one-page audit and the next move.</p>
+    <a class="btn primary block" href="top100.html">Open the top 100</a>
+  </section>
 
   <section class="ag-card card" id="sumCard" aria-labelledby="sumH">
     <h2 id="sumH">Your list</h2>
@@ -43,7 +49,7 @@
       <label>Town <select id="fTown"><option value="">All towns</option></select></label>
       <label>Kind <select id="fNiche"><option value="">All kinds</option></select></label>
       <label>Heat <select id="fHeat"><option value="">All</option><option value="hot">Hot only</option><option value="warm">Hot + warm</option></select></label>
-      <label>Status <select id="fStatus"><option value="todo">New</option><option value="">All</option><option value="demo">Demo ready</option><option value="contacted">Contacted</option><option value="replied">Replied</option><option value="booked">Call booked</option><option value="won">Won</option><option value="lost">Lost</option></select></label>
+      <label>Status <select id="fStatus"><option value="todo">New</option><option value="">All</option><option value="demo">Demo ready</option><option value="contacted">Contacted</option><option value="replied">Replied</option><option value="booked">Call booked</option><option value="won">Won</option><option value="lost">Lost</option><option value="dnc">Do not contact</option></select></label>
     </div>
     <label class="chk"><input type="checkbox" id="fPhone"> Only with a phone number</label>
     <label class="chk"><input type="checkbox" id="fMail"> Only mailable (a full street address for a postcard)</label>
@@ -73,6 +79,6 @@
   </section>
   <p class="foot" id="foot">Data &copy; OpenStreetMap contributors (ODbL). Your marks stay on this phone.</p>
 </main>
-<script type="module" src="leads.js?v=l7"></script>
+<script type="module" src="leads.js?v=l8"></script>
 </body>
 </html>

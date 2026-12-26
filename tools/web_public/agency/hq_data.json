@@ -1,0 +1,46 @@
+{
+ "v": 1,
+ "kind": "agency-hq-data",
+ "note": "Made by python -m agency.hq_data from agency/pricebook.json, agency/pricing.json and the preview-site index. Rates are estimates.",
+ "packages": [
+  {
+   "id": "starter",
+   "name": "Starter site",
+   "setup": 1500,
+   "monthly": 79
+  },
+  {
+   "id": "callengine",
+   "name": "Call engine",
+   "setup": 500,
+   "monthly": 299,
+   "min_months": 3
+  },
+  {
+   "id": "signature3d",
+   "name": "3D Signature",
+   "setup": 2500,
+   "monthly": 79
+  }
+ ],
+ "deposit_pct": 50,
+ "as_of": "2026-11-21",
+ "rates": {
+  "churn": 0.03,
+  "dials_per_client": 32,
+  "working_days": 20
+ },
+ "site_count": 4821,
+ "sites": {
+  "ovt-d672c1a7-fdf7-43e2-90b3-": "f/dpa7a65d/",
+  "ovt-9448f2f5-7a71-42f7-bd21-": "f/pjygdww3/",
+  "ovt-00020146-75c8-4224-8f1d-": "f/thynbuqu/",
+  "ovt-7e562a9b-eae9-447a-9225-": "f/hps7znvz/",
+  "ovt-bb094822-04b8-4c77-bd74-": "f/j456k6ph/",
+  "ovt-b4ffae7e-a2df-4368-b915-": "f/8vaqqqvq/",
+  "ovt-6db46bdc-9267-4cb2-b422-": "f/esmp8eb7/",
+  "ovt-9aedcdd5-948e-48d0-b759-": "f/knz8jn7f/",
+  "ovt-3b2489ec-d6dc-41a1-b7b2-": "f/8unez8gz/",
+  "ovt-9853accb-ae8d-4780-a599-": "f/2khxga36/"
+ }
+}

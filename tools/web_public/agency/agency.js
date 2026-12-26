@@ -121,7 +121,7 @@ function renderPlan() {
     tb.appendChild(tr);
   }
   if (p && p.pace) {
-    $('planLead').textContent = `${p.pace.new_per_month} new clients a month reaches ${C.money(S.data.goal)} a month in about ${p.pace.months_to_goal} months: about ${p.pace.dials} calls a month (${p.pace.dials_per_day} a working day, ${p.pace.hours_per_week} hours a week).`;
+    $('planLead').textContent = `Estimate: ${p.pace.new_per_month} new clients a month reaches ${C.money(S.data.goal)} a month in about ${p.pace.months_to_goal} months: about ${p.pace.dials} calls a month (${p.pace.dials_per_day} a working day, ${p.pace.hours_per_week} hours a week).`;
     $('planNote').textContent = `Average sale ${C.money(p.avg_setup)} to start + ${C.money(p.avg_monthly)} a month; care plans lose ${Math.round((p.churn || 0) * 100)}% a month. The call rates are estimates: replace them with your own after two weeks. Care plans alone would need ${p.care_clients_for_goal_alone} clients.`;
   } else { $('planLead').textContent = 'The plan appears after the next run of the website machine.'; $('planNote').textContent = ''; }
 }
@@ -133,6 +133,8 @@ function render() {
   for (const t of C.trades(all)) { const o = h('option', '', t); o.value = t; tr.appendChild(o); }
   tr.value = C.trades(all).includes(keep) ? keep : 'all';
   renderList(all); renderDetail(all); renderPlan();
+  $('crmH').textContent = S.demo || S.data.sample ? 'Practice calls' : 'The lead list'; $('crmPractice').hidden = !(S.demo || S.data.sample);
+  $('crmN').textContent = `${S.data.leads.length} ${S.demo || S.data.sample ? 'sample shops' : 'shops'}`;
   say(C.statusLine(S.data, p) + (S.demo ? ' Demo leads: run the website machine for your own.' : ''));
   S.ready = true;
   try { if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }
@@ -163,17 +165,18 @@ function bind() {
 async function boot() {
   const q = new URLSearchParams(location.search), forced = q.get('demo') === '1';
   S.today = localDay();
-  // my_leads.json = the owner's own batch (written on his PC, gitignored: never on the public github.io site, so not asked there = no 404); leads.json = the committed sample city; fixture.json = DEMO
-  const [fx, mine, sample] = await Promise.all([getJSON('./fixture.json'), forced || /github\.io$/.test(location.hostname) ? null : getJSON('./my_leads.json'), forced ? null : getJSON('./leads.json')]);
+  // my_leads.json = the owner's own batch (written on his PC, gitignored): asked for only where index.html says it exists (window.AGENCY_MINE), so no 404; leads.json = the committed sample city; fixture.json = DEMO
+  const [fx, mine, sample] = await Promise.all([getJSON('./fixture.json'), forced || !window.AGENCY_MINE ? null : getJSON('./my_leads.json'), forced ? null : getJSON('./leads.json')]);
   let D = C.normData(mine) || C.normData(sample);
   if (D && !D.demo) S.demo = false; else { S.demo = true; D = C.normData(fx); }
-  if (!D) { say('No leads yet: run the website machine on the PC (tools/bat/RUN_AGENCY.bat).'); S.ready = true; return; }
+  if (!D) { say('No leads yet: run the website machine on the PC (tools/bat/RUN_AGENCY.bat).'); S.ready = true; try { if (O && O.ready) O.ready(); } catch (_) { /* nothing */ } return; }
   S.data = D;
   S.state = loadState();
   const want = q.get('lead'); S.pick = want && D.leads.some((l) => l.id === want) ? want : '';
   const sn = $('sampleNote'); sn.hidden = !(D.sample || S.demo);
   if (S.demo) sn.textContent = (fx && fx.note) || 'EXAMPLE leads, not real.';
   else if (D.sample) sn.textContent = `These are real ${D.city} businesses from the demo run, not your city yet: put your city in agency/config.json and run tools/bat/RUN_AGENCY.bat.`;
+  if (S.pick || S.demo || !D.sample || /^#(today|list|detail|pipeH|planH|crm)$/.test(location.hash)) $('crm').open = true;
   bind(); render();
 }
 window.AGENCY = { S, C, ready: () => S.ready, render };

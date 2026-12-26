@@ -4,6 +4,11 @@
     python -m agency.build_site --site agency/out/.../cinco-brothers/site.json --final        the client's LIVE site
     python -m agency.build_site --leads FILE --all-templates --out DIR                        the same lead in every template
 
+THE MULTI-PAGE FACTORY (12 looks, own page per topic, legal pages; agency/multisite.py): one intake file in, a finished site out:
+    python -m agency.build_site --intake client.json --out DIR [--look ID] [--all-looks] [--final] [--url https://...]
+    python -m agency.build_site --looks              the 12 looks and what they are for
+    python -m agency.build_site --export-web         refresh the same engine for the phone page (agency/factory/make.html)
+
 Writes <out>/<slug>/site/ (index.html, site.js, favicon.svg, thanks.html, 404.html, robots.txt, _headers; with --pages 3
 also services.html and contact.html), <out>/<slug>/<slug>.zip, <out>/<slug>/site.json (edit it, then build again with
 --site) and <out>/<slug>/check.json (the self-check). Nothing is fetched: CSS and the pictures are inline, the only
@@ -404,6 +409,36 @@ def load_leads(path):
     return d.get("leads", d if isinstance(d, list) else [])
 
 
+def multi_main(args, cfg) -> int:
+    from . import multisite as M
+    if args.looks:
+        for k, v in M.LOOKS.items():
+            print(f"{k:10} {v['label']:16} {v['mood']}")
+        return 0
+    if args.export_web:
+        print(M.export_web())
+        return 0
+    try:
+        with open(args.intake, encoding="utf-8-sig") as fh:
+            x = json.load(fh)
+        if not isinstance(x, dict):
+            raise ValueError("the intake must be one { ... } block")
+        base = os.path.dirname(os.path.abspath(args.intake))
+        bad = 0
+        for look in (M.LOOK_IDS if args.all_looks else (args.look,)):
+            r = M.write_site(x, os.path.join(args.out, look) if args.all_looks else args.out, base, look, args.final, args.url, cfg)
+            c, sc = r["check"], r["check"]["scores"]
+            print(f"{r['site']['name'][:30]:30} {r['site']['look']:9} {len(r['pages'])} pages  own check {min(sc.values())} of 100  "
+                  + ("OK" if c["ok"] else "FIX: " + "; ".join(c["hard_fails"])[:200]))
+            print(f"   folder {r['site_dir']}\n   zip    {r['zip']}")
+            bad += 0 if c["ok"] else 1
+        print(f"   still to ask the client: {len(r['check']['todo']['missing'])} things (BEFORE_LAUNCH.txt)")
+    except (OSError, ValueError) as e:
+        print(f"Not built: {e}", file=sys.stderr)
+        return 2
+    return 1 if bad else 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="python -m agency.build_site", description="Build a fast one-page website for a local business.")
     ap.add_argument("--leads", help="a leads.json from agency.leads")
@@ -414,9 +449,16 @@ def main(argv=None):
     ap.add_argument("--pages", type=int, choices=(1, 3), help="1 = one page (default), 3 = home + services + contact")
     ap.add_argument("--final", action="store_true", help="the client's live site: no preview bar, indexed, the form posts")
     ap.add_argument("--url", default="", help="the live address with --final (for the canonical link and sitemap)")
+    ap.add_argument("--intake", help="one client intake file (JSON): builds the finished multi-page site in --out")
+    ap.add_argument("--look", default="", help="with --intake: one of the 12 looks (default: by trade; see --looks)")
+    ap.add_argument("--all-looks", action="store_true", help="with --intake: every look, one folder each")
+    ap.add_argument("--looks", action="store_true", help="list the 12 looks")
+    ap.add_argument("--export-web", action="store_true", help="refresh the browser copy of the multi-page factory")
     ap.add_argument("--out", default=os.path.join(OUT_DIR, "sites"))
     args = ap.parse_args(argv)
     cfg = CFG.load()
+    if args.intake or args.looks or args.export_web:
+        return multi_main(args, cfg)
     sites = []
     if args.site:
         with open(args.site, encoding="utf-8") as fh:

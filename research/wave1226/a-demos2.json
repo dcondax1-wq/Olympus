@@ -1,0 +1,137 @@
+{
+ "lane": "a-demos2",
+ "done": true,
+ "summary": "Six more sample sites to show a prospect (gym, law office, contractor, pet groomer, med spa, bakery), 14 pages, each with one thing to touch.",
+ "items": [
+  {
+   "t": "Gym sample site: slide the weight and the right plates load onto a 3D bar that bends more as it gets heavier",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/gym/index.html"
+  },
+  {
+   "t": "Gym: warm-up sets worked out for any working weight, with the plates for each side",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/gym/index.html"
+  },
+  {
+   "t": "Gym: timetable by day and level that knows what is on now and what is over",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/gym/timetable.html"
+  },
+  {
+   "t": "Gym: price finder says which plan costs least for how often you really come",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/gym/prices.html"
+  },
+  {
+   "t": "Law office sample site: a legal clause turns into one plain sentence made only of its own words (3 examples)",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/law/index.html"
+  },
+  {
+   "t": "Law: pick the letter you got and see what it is, the usual time to answer and what to do today (6 kinds)",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/law/letter.html"
+  },
+  {
+   "t": "Law: fixed fees on the page, with what is not included",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/law/fees.html"
+  },
+  {
+   "t": "Contractor sample site: slide through 16 weeks and an addition goes up on its own blueprint, piece by piece; drag to turn it",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/contractor/index.html"
+  },
+  {
+   "t": "Contractor: rough budget tool with a range, the weeks and where the money goes; the answer travels into the booking form",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/contractor/budget.html"
+  },
+  {
+   "t": "Pet groomer sample site: wash, dry and trim a muddy dog with a finger (about 5,000 hairs, each one washes and trims by itself)",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/groomer/index.html"
+  },
+  {
+   "t": "Groomer: size, coat and visit give one price and the time it takes",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/groomer/prices.html"
+  },
+  {
+   "t": "Med spa sample site: a cut through the skin shows how deep each of 6 treatments works; no before and after photos, no promises",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/medspa/index.html"
+  },
+  {
+   "t": "Med spa: price list plus an event date tool that counts back the days skin needs",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/medspa/treatments.html"
+  },
+  {
+   "t": "Bakery sample site: drag to bake a loaf, it rises, opens along the cut and browns",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/bakery/index.html"
+  },
+  {
+   "t": "Bakery: today's list says what is still warm and what comes out next, by the visitor's clock",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/bakery/index.html"
+  },
+  {
+   "t": "Bakery: order page that only offers pickup times after the last item leaves the oven, with the total",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/bakery/order.html"
+  },
+  {
+   "t": "All six open with a prospect's own name, town and phone (?biz=&city=&tel=) and keep it on every page",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/site.js"
+  },
+  {
+   "t": "The client sites stand alone: own light / dark switch, no words, scripts or assistant from the owner's app load on them",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/site.js"
+  },
+  {
+   "t": "Bakery: all six breads are drawn, on the list and in the order",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/bakery/bread.svg"
+  },
+  {
+   "t": "Booking on five sites opens on the next day that place is really open and says so when a closed day is picked",
+   "k": "new",
+   "p": "tools/web_public/agency/demos/site.js"
+  },
+  {
+   "t": "Looked at every page at 320, 375, 768, 1024 and 1440 wide in light and dark (140 views): no sideways scroll, no small buttons, no page errors",
+   "k": "result",
+   "p": "tools/web_public/agency/demos/"
+  },
+  {
+   "t": "A phone without 3D gets a still picture of the scene, loaded only then; scenes stop drawing when they are off screen",
+   "k": "result",
+   "p": "tools/web_public/agency/demos/"
+  },
+  {
+   "t": "Checks for the 14 pages: no invented reviews, no outside files, at most 109 kB first load, readable colours in both modes, links that exist",
+   "k": "test",
+   "p": "tests/test_w26_a_demos2.py"
+  },
+  {
+   "t": "Tried the numbers behind the tools: plates, plan costs, budget ranges, grooming prices, oven times and event dates at set clocks and choices",
+   "k": "result",
+   "p": "tools/web_public/agency/demos/"
+  }
+ ],
+ "wire": [
+  "tools/web_public/agency/demos/index.html: paste research/wave1226/a-demos2-cards.html after the </div> that closes the 'Two more, in 3D' list; 'Five sample sites' becomes the new count (also in the meta description)",
+  "same file, 'Make it theirs' <select name=\"demo\">: add <option value=\"gym\">Gym · studio</option><option value=\"law\">Law office</option><option value=\"contractor\">Contractor</option><option value=\"groomer\">Pet groomer</option><option value=\"medspa\">Med spa</option><option value=\"bakery\">Bakery</option> (?biz=&city=&tel= works on all six)",
+  "tests/test_web_demos.py: the gallery counts (10 data-price, 5 pitch lines) go up by 12 and 6 with these cards; its DEMOS list stays, the new sites have their own test",
+  "tools/web_public/agency/demos/summary.json: n and label follow the new count (test_web_demos compares n with its DEMOS list)"
+ ],
+ "left": [
+  "Not tried on a real iPhone: speed was only measured in a software browser",
+  "Law and med spa wording is general information; a real client must have it checked for their state"
+ ]
+}

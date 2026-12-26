@@ -408,7 +408,7 @@ def _site_issue(v) -> str:
     if s == "none":
         return "you do not have a website yet, so people who search on their phone find a competitor first"
     if s in ("bad", "fair"):
-        return "your current site has a few problems that cost you customers on a phone"
+        return "your current site is hard to use on a phone"
     return ""
 
 
@@ -563,6 +563,9 @@ def block_of(lead: dict, st: dict, now_ms: int, rules: dict) -> dict | None:
 # ------------------------------------------------------------------------------------------------ the script
 def fill(tpl: str, v: dict, script: dict) -> str:
     F = script.get("fallback") or {}
+    if not s_((v or {}).get("demoOrOffer")):  # no preview made yet: never say there is one
+        for a, b in script.get("noDemo") or []:
+            tpl = s_(tpl).replace(a, b)
 
     def one(m):
         x = s_(v.get(m.group(1))) if v else ""
@@ -600,15 +603,15 @@ def vars_for(lead: dict, settings: dict | None, rules: dict, script: dict, now_m
     my_phone = norm_phone(S.get("phone"))
     price = s_(lead.get("price")) or s_(S.get("price"))
     return {
-        "me": s_(S.get("me")) if _first(S.get("me")) else "", "myBiz": S.get("biz"), "myCity": S.get("city") or lead.get("city"),
+        "me": s_(S.get("me")) if _first(S.get("me")) else "", "myBiz": S.get("biz"), "myCity": S.get("city"),
         "myPhone": pretty_phone(my_phone) if my_phone else s_(S.get("phone")), "myEmail": S.get("email"), "myAddress": S.get("address"), "mySite": S.get("site"),
         "biz": lead.get("name"), "contact": lead.get("contact"), "contactName": _first(lead.get("contact")), "contactOrOwner": lead.get("contact"),
         "contactAsk": f"is this {_first(lead.get('contact'))}?" if s_(lead.get("contact")) else "could I speak with the owner, please?",
         "city": lead.get("city"), "plural": T["plural"], "word": T["word"], "ask": T["ask"], "goal": T["goal"], "hook": T["hook"],
         "issue": lead.get("issue") or T["issue"], "source": lead.get("source"), "day": next_day_name(lead, now_ms, rules, S),
         "demoOrOffer": lead.get("demo"), "price": price,
-        "priceLine": (f"For {lead.get('name')} it is {s_(lead.get('price'))}. One new customer a month usually covers it." if s_(lead.get("price"))
-                      else f"My sites for {T['plural']} start at {price}, and one new customer a month usually covers it." if price else ""),
+        "priceLine": (f"For {lead.get('name')} it is {s_(lead.get('price'))}. Compare that with what one job is worth to you." if s_(lead.get("price"))
+                      else f"My sites for {T['plural']} start at {price}. Compare that with what one job is worth to you." if price else ""),
     }
 
 

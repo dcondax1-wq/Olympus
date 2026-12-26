@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-page="index">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Blue Tile Coffee</title>
+<meta name="description" content="Pour your own latte art, save it, and show it at the counter. Coffee, toast and a blue counter.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3158da" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0c1740" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Blue Tile Coffee"><meta property="og:description" content="Pour your own latte art, save it, and show it at the counter. Coffee, toast and a blue counter."><meta property="og:image" content="thumb.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<script>(function(){var t;try{t=localStorage.getItem('site.theme')}catch(e){}var q=/[?&]theme=(light|dark)/.exec(location.search);document.documentElement.setAttribute('data-theme',q?q[1]:t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
+<link rel="preload" as="font" type="font/woff2" href="bagel-fat-one.woff2" crossorigin><link rel="preload" as="image" href="cup-s.webp" fetchpriority="high" media="(max-width: 700px)"><link rel="preload" as="image" href="cup.webp" fetchpriority="high" media="(min-width: 701px)">
+<link rel="stylesheet" href="site.css?v=777654">
+<script src="site.js?v=2846253" type="module"></script><script type="application/ld+json">{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"Blue Tile Coffee (sample)","telephone":"(555) 010-0186","address":{"@type":"PostalAddress","streetAddress":"9 Market Street","addressLocality":"Your Town"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":"Sunday","opens":"08:00","closes":"15:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Monday","opens":"06:30","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Tuesday","opens":"06:30","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Wednesday","opens":"06:30","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Thursday","opens":"06:30","closes":"16:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"06:30","closes":"17:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Saturday","opens":"07:00","closes":"17:00"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<p class="sample">Sample site. This cafe is made up: your name, menu and hours go here.</p>
+<header class="top"><div class="wrap">
+<a class="brand" href="./"><svg viewBox='0 0 32 32' aria-hidden='true'><circle cx='16' cy='16' r='15' fill='#f9d5de'/><circle cx='16' cy='16' r='10' fill='#ea3f2b'/><path d='M16 21.500c-4-2.600-5.200-4.600-5.200-6.500 0-1.700 1.200-2.900 2.700-2.900 1.100 0 2 .6 2.500 1.600.5-1 1.400-1.600 2.500-1.600 1.500 0 2.700 1.200 2.700 2.900 0 1.900-1.200 3.900-5.200 6.500z' fill='#fff'/></svg><span data-biz>Blue Tile Coffee</span></a>
+<nav class="links" aria-label="Main"><a href="./" aria-current="page">Pour one</a><a href="menu.html">Menu</a><a href="room.html">The room</a></nav>
+<button class="ico" type="button" data-theme-btn aria-label="Switch light and dark"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.3 8.3 0 0 1 9.8 4a8.3 8.3 0 1 0 10.2 10.2z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M5.3 18.7L7 17M17 7l1.7-1.7"/></svg></button>
+<button class="ico burger" type="button" aria-label="Open the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+<a class="btn go" href="order.html">Order ahead</a>
+</div></header>
+<dialog class="sheet" id="menu" aria-label="Menu"><button class="ico" type="button" data-close aria-label="Close the menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button><nav><a href="./" aria-current="page">Pour one</a><a href="menu.html">Menu</a><a href="room.html">The room</a></nav><a class="btn go" href="order.html">Order ahead</a><a class="btn line" href="tel:+15550100186">Call (555) 010-0186</a></dialog>
+<main id="main">
+<section class="bar" aria-labelledby="h"><div class="scene"><picture><source media="(max-width: 700px)" srcset="cup-s.webp"><img src="cup.webp" width="1600" height="1600" alt="A red cup on a pink saucer, on blue tiles, seen from above" fetchpriority="high"></picture><canvas width="10" height="10" role="img" aria-label="The coffee in the cup. Tap to pour milk, drag to draw."></canvas></div>
+  <h1 id="h">Pour your own</h1>
+  <div class="tools"><p class="how" aria-live="polite">Tap to pour milk. Drag to pull it.</p><div class="shapes" role="group" aria-label="Let us pour one"><button type="button" data-s="heart">Heart</button><button type="button" data-s="tulip">Tulip</button><button type="button" data-s="leaf">Leaf</button><button type="button" data-s="clear">Empty</button></div><button class="btn go" type="button" data-save>Save my cup</button></div></section>
+<section class="show"><div class="wrap"><p class="bigp">Show us the picture at the counter and we'll try to pour it for real.</p></div></section>
+<section class="short"><div class="wrap"><h2>What people come for</h2><ul class="fav"><li><b>Flat white</b><span>Two shots, a little milk. The one in the cup up there.</span><em>$4.50</em></li><li><b>Tomato toast</b><span>Thick bread rubbed with garlic, good oil, salt.</span><em>$8</em></li><li><b>Orange bun</b><span>Out of the oven at 7 and 10. Gone by noon.</span><em>$4</em></li><li><b>Iced black</b><span>Brewed cold overnight. Strong, not bitter.</span><em>$4.75</em></li></ul><a class="btn go" href="menu.html">See the whole menu</a></div></section>
+<section class="today"><div class="wrap"><h2>When it's quiet</h2><p class="lead">The usual week. Pick a day.</p><div class="days" role="group" aria-label="Day"></div><div class="bars"></div><p class="best" aria-live="polite"></p></div></section>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h2 data-biz>Blue Tile Coffee</h2><p>Coffee, toast and a blue counter you can lean on.</p></div>
+<div><h2>Hours</h2><dl class="hours" data-hours="[[8, 15], [6.5, 16], [6.5, 16], [6.5, 16], [6.5, 16], [6.5, 17], [7, 17]]"><dt data-days="1,2,3,4">Mon to Thu</dt><dd>6:30 am to 4 pm</dd><dt data-days="5">Fri</dt><dd>6:30 am to 5 pm</dd><dt data-days="6">Sat</dt><dd>7 am to 5 pm</dd><dt data-days="0">Sun</dt><dd>8 am to 3 pm</dd></dl><p class="open-now" data-open></p></div>
+<div><h2>Find us</h2><p>9 Market Street<br><span data-town>Your Town</span></p><p><a href="tel:+15550100186">(555) 010-0186</a></p></div>
+</div></footer>
+</body>
+</html>
