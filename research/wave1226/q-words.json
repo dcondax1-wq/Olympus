@@ -1,7 +1,7 @@
 {
  "lane": "q-words",
- "done": false,
- "summary": "Read the text of all 56 other live pages: wrong lines, stale claims and jargon replaced with plain words.",
+ "done": true,
+ "summary": "Read the text of the other live pages (56 opened, plus most of the text behind taps): wrong lines, stale claims and jargon replaced with plain words.",
  "items": [
   {
    "t": "'The plan is 2 to 4 trades a week' removed; now just 'Quiet days are normal'",
@@ -286,6 +286,7 @@
   "The page text and the text behind taps were read as served without the published files (home.json, money, Kalshi kit), on phone width; sentences that only appear with a live PC report were searched in the code, not seen on screen.",
   "kalshi/kalshi.js (about line 1230) can still print the old Kalshi server's typed go-live line if that retired server ever posts one; it shows nothing today.",
   "Pillars and the War Room still use the bot name POSEIDON (test_no_blitz_public and test_warroom pin it).",
-  "nq/strategies.html still has 11 and 12px labels and two chips at 4.2:1 contrast; seen here, left to the trading lane that owns the page."
+  "nq/strategies.html still has 11 and 12px labels and two chips at 4.2:1 contrast; seen here, left to the trading lane that owns the page.",
+  "nq/playbook.html, renaissance/index.html and nq/x-features.js (old v5 page) still name his live phrase in their steps; not changed."
  ]
 }
