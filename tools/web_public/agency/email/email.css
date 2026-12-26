@@ -146,7 +146,7 @@
 .sw button { width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(128, 128, 128, .35); display: grid; place-items: center; }
 .sw button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--surface), 0 0 0 5px var(--accent); }
 .sw label { width: 44px; height: 44px; border-radius: 50%; border: 1px dashed var(--field); display: grid; place-items: center; position: relative; cursor: pointer; }
-.sw label input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; }
+.sw label input { position: absolute; inset: -1px; opacity: 0; width: 46px; height: 46px; padding: 0; min-width: 0; }
 .list { display: grid; }
 .list > * { border-top: 1px solid var(--line); }
 .list > *:first-child { border-top: 0; }
@@ -159,6 +159,7 @@ button.it:hover { color: var(--accent-ink); }
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: var(--surface2); }
 .seg button { min-height: 44px; border-radius: 10px; font-size: 14px; font-weight: 600; }
 .seg button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(9, 10, 16, .16); }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { background: #3A3D4E; box-shadow: none; }
 .good { display: flex; gap: 12px; align-items: center; font-size: 16px; font-weight: 600; color: var(--positive); }
 
 .say { position: fixed; z-index: 80; left: 50%; bottom: calc(var(--safe-b) + 92px); transform: translate(-50%, 8px); max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: var(--text); color: var(--bg); font-size: 15px; font-weight: 500; opacity: 0; pointer-events: none; transition: opacity 180ms, transform 180ms; }

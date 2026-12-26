@@ -23,7 +23,7 @@ function stage(cut, scene, shape, words) {
   return { cv, frame(p) { if (!P.draw(scene, scene.looks[cut.look], p, { calm, samples: 4, zoom: cut.zoom, x: cut.x, y: cut.y, color: cut.color })) throw new Error('The graphics chip was busy. Try again.'); cx.drawImage(gl, 0, 0); drawWords(cx, w, h, words); }, end() { P.destroy(); } };
 }
 export async function still(cut, shape, words) {
-  const s = await loadScene(cut.scene), g = stage(cut, s, shape, words); try { g.frame(s.still); let b = await new Promise(r => g.cv.toBlob(r, 'image/webp', .9)); if (!b || b.type !== 'image/webp') b = await new Promise(r => g.cv.toBlob(r, 'image/jpeg', .92)); return b; } finally { g.end(); }
+  const s = await loadScene(cut.scene), g = stage(cut, s, shape, words); try { g.frame(s.still); let b = shape.w > shape.h ? await new Promise(r => g.cv.toBlob(r, 'image/webp', .9)) : null;   /* a website wants webp, a post wants jpg */ if (!b || b.type !== 'image/webp') b = await new Promise(r => g.cv.toBlob(r, 'image/jpeg', .92)); return b; } finally { g.end(); }
 }
 async function pick(w, h) {
   if (typeof VideoEncoder === 'undefined') return null; const base = { width: w, height: h, framerate: FPS, bitrate: Math.round(w * h * 4.4), latencyMode: 'quality' };
@@ -62,7 +62,7 @@ export async function reelClip(cuts, heads, end, shape, opt) {
   const cv = document.createElement('canvas'); cv.width = shape.w; cv.height = shape.h; const cx = cv.getContext('2d', { alpha: false }), r = await reel(cuts, heads, end, shape.w, shape.h, 2); try { return await encode(cv, REEL * FPS, t => r.draw(cx, t), opt); } finally { r.end(); }
 }
 /* iPhone: the share sheet ("Save Video" puts it in Photos). Anywhere else: a download. */
-export async function hand(blob, name) {
-  const f = new File([blob], name, { type: blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files: [f] }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'closed'; } }
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); return 'saved';
+export async function hand(...list) {   /* [blob, name] pairs */
+  const files = list.map(([b, n]) => new File([b], n, { type: b.type })); if (navigator.canShare && navigator.canShare({ files }) && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ files }); return 'shared'; } catch (e) { if (e.name === 'AbortError') return 'closed'; } }
+  for (const f of files) { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); if (files.length > 1) await new Promise(r => setTimeout(r, 250)); } return 'saved';
 }

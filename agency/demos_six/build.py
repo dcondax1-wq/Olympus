@@ -13,7 +13,7 @@ CLIENT.json: {"name", "phone", "street", "town", "hours": [Sunday .. Saturday, n
 A site = sites/<trade>/site.json (name, phone, hours, menu) + one file per page + look.css + act.js. The shared bones are in core/.
 Each finished folder stands alone: copy it to any host and it works. Pictures come from art/*.py (Blender, free) through pictures.py.
 """
-import hashlib, html, json, pathlib, re, sys
+import hashlib, html, json, pathlib, re, sys, urllib.parse
 
 HERE = pathlib.Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "tools" / "web_public" / "agency" / "demos"
@@ -75,7 +75,7 @@ def sample_prices(src):
         if p.name == "act.js":                                           # menus keep bare numbers: ['Cleaning', '30 minutes ...', 95]
             seen += [usd(m[2]) for m in BARE.finditer(t)]
             seen += ["the monthly formula"] if "a month</small>" in t else []
-    return [x for x in dict.fromkeys(seen) if x not in ("$0", "$5,000")]          # $5,000 is the repair-or-replace rule, not a price
+    return [x for x in dict.fromkeys(seen) if x not in ("$0", "$5,000", "$650", "$7,800")]          # the repair-or-replace rule and its worked example, not prices
 
 
 def build(slug, client=None, out=None):
@@ -110,6 +110,7 @@ def build(slug, client=None, out=None):
     phone = '<a href="tel:+1%s">%s</a>' % (re.sub(r"\D", "", s["phone"]), s["phone"])
     ld = {"@context": "https://schema.org", "@type": s["schema"], "name": s["name"] + ("" if s.get("live") else " (sample)"), "telephone": s["phone"], "address": {"@type": "PostalAddress", "streetAddress": s["street"], "addressLocality": s["town"]},
           "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"][i], "opens": "%02d:%02d" % (int(h[0]), h[0] % 1 * 60), "closes": "%02d:%02d" % (int(h[1]), h[1] % 1 * 60)} for i, h in enumerate(s["hours"]) if h]}
+    way = '<p><a href="https://www.google.com/maps/search/?api=1&amp;query=%s">Directions</a></p>' % urllib.parse.quote_plus(f"{s['name']}, {s['street']}, {s['town']}") if client else ""   # a made-up address gets no map link
     for file, label in s["pages"]:
         raw = theirs((src / file).read_text("utf-8"))
         head, body = raw.split("\n", 1)
@@ -151,7 +152,7 @@ def build(slug, client=None, out=None):
 <footer class="foot"><div class="wrap">
 <div><h2 data-biz>{s["name"]}</h2><p>{s["foot"]}</p></div>
 <div><h2>Hours</h2>{'<dl class="hours" data-hours="%s">%s</dl>' % (html.escape(json.dumps(s["hours"])), hours_rows(s["hours"]))}<p class="open-now" data-open></p></div>
-<div><h2>Find us</h2><p>{s["street"]}<br><span data-town>{s["town"]}</span></p><p>{phone}</p></div>
+<div><h2>Find us</h2><p>{s["street"]}<br><span data-town>{s["town"]}</span></p>{way}<p>{phone}</p></div>
 </div></footer>
 </body>
 </html>

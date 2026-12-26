@@ -95,7 +95,7 @@ if (plot) {
     ['Put it to bed', 'The grasses go copper and hold their shape until the snow.', ['Drain hoses and outdoor faucets', 'Wrap young trunks', 'Sharpen everything']],
     ['Lights, berries, frost', 'Five warm lights do more than fifty bright ones.', ['Light the tree from below', 'Cut holly for the door', 'Walk round and plan the spring']]];
   // where each picture is at its fullest
-  const KEYS = [['winter', .4], ['spring', 3.6], ['summer', 6.4], ['autumn', 9.8], ['winter', 12.4]], SKY = { light: { winter: [221, 230, 240], spring: [245, 222, 230], summer: [214, 233, 206], autumn: [247, 219, 200] }, dark: { winter: [22, 32, 46], spring: [46, 27, 38], summer: [16, 40, 26], autumn: [52, 28, 18] } };
+  const KEYS = [['winter', .4], ['spring', 3.6], ['summer', 6.4], ['autumn', 9.8], ['winter', 12.4]], SKY = { light: { winter: [221, 230, 240], spring: [245, 222, 230], summer: [214, 233, 206], autumn: [247, 219, 200] }, dark: { winter: [22, 32, 46], spring: [20, 44, 34], summer: [16, 40, 26], autumn: [52, 28, 18] } };
   const im = {}; for (const k of ['spring', 'summer', 'autumn', 'winter']) { const i = im[k] = new Image(); i.alt = ''; i.dataset.k = k; plot.prepend(i); }
   im.spring.fetchPriority = 'high'; im.spring.src = 'spring.webp'; const more = () => { for (const k in im) if (!im[k].src) im[k].src = k + '.webp'; }; document.readyState === 'complete' ? more() : addEventListener('load', more);
   const range = $('#m'), letters = $('.letters'), cv = $('canvas', plot), c = cv.getContext('2d');

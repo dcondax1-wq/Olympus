@@ -368,7 +368,9 @@ export function blockOf(lead, st, nowMs, rules) {
 // ---------------------------------------------------------------------------------------------------- the script, filled from the lead
 export function fill(tpl, v, script) {
   const F = (script && script.fallback) || {};
-  return String(tpl == null ? '' : tpl).replace(/\{(\w+)\}/g, (m, k) => {
+  let t = String(tpl == null ? '' : tpl);
+  if (!(v && str(v.demoOrOffer))) for (const [a, b] of (script && script.noDemo) || []) t = t.split(a).join(b);   // no preview made yet: never say there is one
+  return t.replace(/\{(\w+)\}/g, (m, k) => {
     const x = v && v[k] != null ? str(v[k]) : '';
     return x || (F[k] != null ? String(F[k]) : '');
   }).replace(/[ \t]{2,}/g, ' ').replace(/ ([,.?!:])/g, '$1');
@@ -388,7 +390,7 @@ export function nextDayName(lead, nowMs, rules, settings) {
 export function varsFor(lead, settings, rules, script, nowMs) {
   const S = settings || {}, T = tradeInfo(lead, rules), myPhone = normPhone(S.phone);
   return {
-    me: first(S.me) ? str(S.me) : '', myBiz: S.biz, myCity: S.city || lead.city, myPhone: myPhone ? prettyPhone(myPhone) : str(S.phone), myEmail: S.email, myAddress: S.address, mySite: S.site,
+    me: first(S.me) ? str(S.me) : '', myBiz: S.biz, myCity: S.city, myPhone: myPhone ? prettyPhone(myPhone) : str(S.phone), myEmail: S.email, myAddress: S.address, mySite: S.site,
     biz: lead.name, contact: lead.contact, contactName: first(lead.contact), contactOrOwner: lead.contact,
     contactAsk: lead.contact ? 'is this ' + first(lead.contact) + '?' : 'could I speak with the owner, please?',
     city: lead.city, plural: T.plural, word: T.word, ask: T.ask, goal: T.goal, hook: T.hook, issue: lead.issue || T.issue, source: lead.source,

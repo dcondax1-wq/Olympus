@@ -59,31 +59,6 @@
    "p": "tools/lead_value.py"
   },
   {
-   "t": "79 of the 1,363 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
-   "k": "found",
-   "p": "agency/leads/checked.json"
-  },
-  {
-   "t": "400 more may have a website under their name: left out instead of being called 'no website'",
-   "k": "found",
-   "p": "agency/leads_top.py"
-  },
-  {
-   "t": "On the caller list's first 600, 42 first lines are wrong today: 19 'you have no website' (they do) and 23 'your site is down' (it is up again); 221 could not be told",
-   "k": "found",
-   "p": "agency/portal/"
-  },
-  {
-   "t": "Listings that may carry a person's own name (337) stay off the public top 100",
-   "k": "new",
-   "p": "agency/leads_top.py"
-  },
-  {
-   "t": "The site scorer called 134 of 710 sites 'down' though most had only turned our check away; checked again: 3 proven down, 214 could not tell",
-   "k": "fix",
-   "p": "agency/redesign_score.py"
-  },
-  {
    "t": "The Do Not Call scrub test failed by itself 31 days after it was written (fixed date); it now passes on any day",
    "k": "fix",
    "p": "tests/test_dnc_scrub.py"
@@ -94,12 +69,37 @@
    "p": "agency/leads_check.py"
   },
   {
-   "t": "Web search on 8 'no website found' rows: none showed a website of their own; one was taken off because we could not confirm it is still open",
+   "t": "77 of the 1,363 checked businesses that our map list shows without a website do have one; they are out of the list and corrected for every tool that reads it",
+   "k": "found",
+   "p": "agency/leads/checked.json"
+  },
+  {
+   "t": "489 more may have a website under their name: left out instead of being called 'no website'",
+   "k": "found",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "On the caller list's first 600, 42 first lines are wrong today: 19 'you have no website' (they do) and 23 'your site is down' (it is up again); 247 could not be told",
+   "k": "found",
+   "p": "agency/portal/"
+  },
+  {
+   "t": "Listings that may carry a person's own name (365) stay off the public top 100",
+   "k": "new",
+   "p": "agency/leads_top.py"
+  },
+  {
+   "t": "The site scorer called 134 of 710 sites 'down' though most had only turned our check away; checked again: 3 proven down, 214 could not tell",
+   "k": "fix",
+   "p": "agency/redesign_score.py"
+  },
+  {
+   "t": "Hand check of 16 'no website found' rows: web search showed no site for any, but trying shorter addresses found one plumber's working site and several unreadable ones; the search was widened, the list rebuilt, those rows are gone",
    "k": "result",
    "p": "agency/leads_top.py"
   },
   {
-   "t": "57 checks, 16 of them that do-not-contact always wins",
+   "t": "59 checks, 16 of them that do-not-contact always wins",
    "k": "test",
    "p": "tests/test_w26_a_leads.py"
   }
@@ -113,7 +113,7 @@
  ],
  "left": [
   "The National Do Not Call list was not applied: this machine has no copy. On the PC the build applies it and agency/suppress.txt.",
-  "95 of the 100 are 'no website found', which is never certain: the page asks him to search the name first.",
+  "95 of the 100 are 'no website found', which is never certain (1 of 16 checked by hand had a site before the last fix): the page asks him to search the name first.",
   "Checked from a cloud machine: about 1 in 4 home pages could not be told (they block tools or did not answer).",
   "No reviews, ratings or revenue in the ranking: no free source for them."
  ]
