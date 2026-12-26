@@ -42,7 +42,8 @@ export function val(x, T, v, signed) {
 }
 /** the finding as a headline (what happened, against any day) and the condition under it; the plain question when the record is not worded that way */
 export function finding(x, T) {
-  const m = /^When (.+), is this (?:different from other days|more or less likely|different|likely): (.+)\?$/.exec(x.q), r = x.res; if (!m || !isNum(r.val) || !isNum(r.base.val)) return { t: x.q, s: '', key: x.q };
+  const m = /^When (.+), is this (?:different from other days|more or less likely|different|likely): (.+)\?$/.exec(x.q), r = x.res; if (!isNum(r.val) || !isNum(r.base.val)) return { t: x.q, s: '', key: x.q };
+  if (!m) { const o = x.spec && x.spec.outcome, f = o && T && T.feature(o.f); if (!f || !x.spec.where.length || !known(x, T)) return { t: x.q, s: '', key: x.q }; const n = o.op && o.stat === 'prob' && f.unit !== '0/1' ? cond({ f: o.f, op: o.op, v: o.v }, T) : f.label; return { t: `${n}: ${val(x, T, r.val)} instead of ${val(x, T, r.base.val)}`, s: 'On days when ' + x.spec.where.map((c) => says(c, T)).join(' and ') + '.', key: f.id + '|' + x.spec.where[0].f }; }
   const o = m[2][0].toUpperCase() + m[2].slice(1); return { t: `${o}: ${val(x, T, r.val)} instead of ${val(x, T, r.base.val)}`, s: 'On days with ' + m[1] + '.', key: o + '|' + m[1].split(' and ')[0].replace(/[\d.\u2212-]+/g, '') };
 }
 export const isStrat = (x) => x.raw.kind === 'strategy';

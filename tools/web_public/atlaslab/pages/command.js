@@ -42,12 +42,12 @@ export default {
 
     // ---------------------------------------------------------------- everything else, each on its own file
     const load = async () => {
-      const [T, reg, sim, ev, st, X, S, J, Q, B, U, K] = await Promise.all([store.table(), store.data('regimes'), store.data('similar'), events(), store.data('status'), store.data('experiments'), store.data('strategies'), store.data('journal'), store.data('queue'), store.data('briefing'), store.data('unknown'), store.data('skeptic')]);
-      if (!offs) return; const c = { ...ctx, T, reg, sim, ev, st, X: list(X, 'items').map(N.exp).filter(Boolean), Xtotal: X && X.total, S: list(S, 'items'), J: list(J, 'items'), Q: list(Q, 'items', 'queue'), B, U, K, Stotal: S && S.total, Sst: S && S.statuses };
-      market(rail, c, gh); discoveries(found, c); briefing(brief, c); activity(act, c); changed(chg, c);
+      const [T, reg, sim, ev, st, X, S, J, Q, B, U, K] = await Promise.all([store.table(), store.data('regimes'), store.data('similar'), events(), store.data('status'), store.data('experiments'), store.data('strategies'), store.data('journal'), store.data('queue'), store.data('briefing'), store.data('unknown'), store.data('skeptic')]), own = await ctx.research().then((r) => r && r.list(400)).catch(() => null);
+      if (!offs) return; const c = { ...ctx, T, own: ((own && own.exps) || []).filter((x) => x.result && x.result.verdict === 'holds up' && !(x.held && x.held.same === false)).map((x) => N.exp({ ...x, id: x.hash })), reg, sim, ev, st, X: list(X, 'items').map(N.exp).filter(Boolean), Xtotal: X && X.total, S: list(S, 'items'), J: list(J, 'items'), Q: list(Q, 'items', 'queue'), B, U, K, Stotal: S && S.total, Sst: S && S.statuses };
+      market(rail, c, gh); discoveries(found, c); briefing(brief, c); activity(act, c); changed(chg, c); if (act.again) act.again();
     };
     await load();
-    let tm = 0; ['status', 'experiments', 'strategies', 'journal', 'briefing', 'regimes', 'similar', 'queue'].forEach((n) => off(store.on('data:' + n, () => { clearTimeout(tm); tm = setTimeout(load, 120); }))); off(store.on('phone', async (p) => { if (act.phone) act.phone(p); }));
+    let tm = 0; ['status', 'experiments', 'strategies', 'journal', 'briefing', 'regimes', 'similar', 'queue'].forEach((n) => off(store.on('data:' + n, () => { clearTimeout(tm); tm = setTimeout(load, 120); }))); const R = await ctx.research(); if (!offs) return; if (R) { const show = () => { if (act.phone) act.phone(R.status()); }; show(); addEventListener('atlas:research', show); off(() => removeEventListener('atlas:research', show)); act.again = show; }
   },
   unmount() { (offs || []).forEach((f) => f()); offs = null; if (chart) chart.destroy(); chart = null; },
 };
@@ -68,15 +68,15 @@ function market(el, c, gh) {
     out.push(h('div.rail-s', h('div.sc-h', h('span', `Against ${fmt.num(T.rows.length)} sessions since ${String(T.rows[0][0]).slice(0, 4)}`), h('span', 'low \u2013 high')), line('vxn_prev', 'Volatility (VXN)', 1, 'calm', 'high'), line('atr14_pct', 'Average daily range', 2, 'small', 'large'), line('on_rng_atr', 'Overnight range', 2, 'quiet', 'wide'), line('gap_atr', 'Opening gap', 2, 'down', 'up'), line('ret5', '5-session move', 1, 'weak', 'strong'), line('gex_prev', 'Dealer gamma', 1, 'low', 'high')));
   }
   // regime
-  const now = c.reg && (c.reg.now || c.reg.current || c.reg.today), names = list(c.reg, 'regimes', 'items'), id = now && (now.id != null ? now.id : now.regime), R = now && (names.find((x) => x.id === id) || {}), rn = now && (now.name || now.label || R.name || R.label);
-  if (rn) { const p = isNum(now.p) ? now.p : isNum(now.prob) ? now.prob : null; out.push(h('a.rail-s.rowx', { href: '#/market' }, h('div.row-m', 'Market regime', p == null ? null : h('span', fmt.pct(p) + ' sure')), h('strong.rail-t', rn), h('p.row-s', txt(now.line || now.why || R.line || R.how || R.desc) || (isNum(now.days) ? now.days + ' sessions so far' : '')))); }
+  const now = c.reg && c.reg.current, R = now && list(c.reg, 'states').find((x) => x.id === now.state);
+  if (now && now.name) { const p = (now.odds || [])[now.state]; out.push(h('a.rail-s.rowx', { href: '#/market' }, h('div.row-m', 'Market environment', isNum(p) ? h('span', fmt.pct(p) + ' sure') : null), h('strong.rail-t', now.name), h('p.row-s', txt(R && R.line)), h('p.row-m', now.after ? `Judged after the ${fmt.date(now.after)} close.` : ''))); }
   // similar days: the file when it is there, else worked out here from the same table (only sessions before that day)
   if (T) {
-    const last = T.rows[T.rows.length - 1][0], sj = list(c.sim, 'days', 'items', 'similar', 'matches').map((x) => ({ day: x.day || x.date || x.d, sim: x })).filter((x) => x.day && T.row(x.day)), src = sj.length >= 3, days = (src ? sj.map((x) => ({ ...x, row: T.row(x.day) })) : N.near(T, last, 12)).filter((x) => T.get(x.row, 'ret_atr') != null);
+    const last = T.rows[T.rows.length - 1][0], sq = list(c.sim, 'queries').filter((x) => x.date === last).pop(), sj = list(sq, 'days').map((x) => ({ day: x.day || x.date || x.d, sim: x })).filter((x) => x.day && T.row(x.day)), src = sj.length >= 3, days = (src ? sj.map((x) => ({ ...x, row: T.row(x.day) })) : N.near(T, last, 12)).filter((x) => T.get(x.row, 'ret_atr') != null);
     if (days.length >= 3) {
       const ret = days.map((x) => T.get(x.row, 'ret_atr')), up = ret.filter((x) => x > 0).length, rg = days.map((x) => T.get(x.row, 'rth_rng_atr')).filter(isNum).sort((a, b) => a - b), all = N.measure(T, { f: 'up', stat: 'prob' }, T.rows);
       out.push(h('div.rail-s', h('div.row-m', 'Most similar days', h('a', { href: '#/memory' }, 'overlay and compare')), h('p.row-s', h('b.num', `${up} of ${days.length}`), ` closed above the open (${fmt.pct(all.val)} on any day). `, rg.length ? `Middle range ${fmt.num(rg[rg.length >> 1], 2)} ATR.` : ''),
-        h('div.sim', { role: 'list' }, days.slice(0, 5).map((x) => { const v = T.get(x.row, 'ret_atr'); return h('a.rowx', { href: '#/memory/' + x.day, role: 'listitem' }, h('span', fmt.date(x.day, true)), h('b.num.t-' + (v >= 0 ? 'up' : 'down'), fmt.signed(v, 2) + ' ATR')); })), h('p.row-m', src ? 'From the engine. ' : 'Worked out on this device. ', `${days.length} days is a small sample.`)));
+        h('div.sim', { role: 'list' }, days.slice(0, 5).map((x) => { const v = T.get(x.row, 'ret_atr'); return h('a.rowx', { href: '#/memory/' + x.day, role: 'listitem' }, h('span', fmt.date(x.day, true)), h('b.num.t-' + (v >= 0 ? 'up' : 'down'), fmt.signed(v, 2) + ' ATR')); })), h('p.row-m', src ? `The engine\u2019s closest older days, judged ${sq.when || 'at the open'}. ` : 'Worked out on this device. ', `${days.length} days is a small sample.`)));
     }
   }
   if (c.ev.length) out.push(h('div.rail-s', h('div.row-m', 'Next events, New York time'), h('div.sim', c.ev.map((e) => h('div', h('span', { title: e.src || '' }, e.title), h('b.num', { style: { color: 'var(--mute)' } }, fmt.date(e.date).replace(/^\w+, /, '') + ' ' + (e.time || '')))))));
@@ -94,21 +94,25 @@ async function ghost(c, btn) {
 
 function discoveries(p, c) {
   const { ui, store, U } = c, { h, fill, fmt, tag } = ui, since = store.visit.last, rank = { 'holds up': 3, supported: 3, weak: 1.2, 'no edge': 0.2, 'too few': 0 };
-  const X = c.X.filter((x) => !N.isStrat(x)).map((x) => ({ at: ui.toMs(x.at), score: (rank[String(x.res.verdict).toLowerCase()] || 0) * (1 + Math.min(1, Math.abs(x.res.diff || 0))) * (isNum(x.res.pAdj) && x.res.pAdj > 0.05 ? 0.6 : 1), x })).filter((o) => o.score >= 1), un = list(U, 'items', 'anomalies').map((u) => ({ at: ui.toMs(u.at || U.at), score: 1.5 + (isNum(u.score) ? Math.min(1, u.score) : 0), u }));
+  const X = c.X.concat(c.own).filter((x) => !N.isStrat(x)).map((x) => ({ at: ui.toMs(x.at), score: (rank[String(x.res.verdict).toLowerCase()] || 0) * (1 + Math.min(1, Math.abs(x.res.diff || 0))) * (isNum(x.res.pAdj) && x.res.pAdj > 0.05 ? 0.6 : 1), x })).filter((o) => o.score >= 1), un = list(U, 'items', 'anomalies').filter((u) => !u.why && /confirmed/.test(u.status || '') && !/^un/.test(u.status)).map((u) => ({ at: ui.toMs(u.at || U.at), score: 1.5 + (isNum(u.score) ? Math.min(1, u.score) : 0), u }));
   const all = [...X, ...un].sort((a, b) => b.score - a.score), fresh = since ? all.filter((o) => o.at > since) : [], seen = new Set(), show = (fresh.length ? fresh : all).filter((o) => { const k = o.x ? N.finding(o.x, c.T).key : o; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 5);   // one line a finding, not five versions of it
   p.n.textContent = !since ? 'Your first visit: the strongest so far' : fresh.length ? `${fresh.length} since ${fmt.when(since)}` : `Nothing new since ${fmt.when(since)}. The strongest so far:`;
   if (!show.length) { const n = c.Xtotal || c.X.length; fill(p.b, ui.waiting(n ? 'Nothing has held up yet' : 'No discoveries yet', n ? `${fmt.num(n)} experiments are done and none beat chance after counting every try. That is a real answer.` : 'Findings appear here once the research engine has run.', h('a.btn.sm', { href: '#/lab' }, 'Ask a question in the lab'))); return; }
   fill(p.b, h('div.rows', show.map((o) => {
     if (o.u) return h('a.rowx', { href: '#/unknown' + (o.u.id ? '/' + encodeURIComponent(o.u.id) : '') }, h('span.row-t', txt(o.u)), o.u.why || o.u.line ? h('span.row-s', txt(o.u.why || o.u.line)) : null, h('span.row-m', tag('unexplained', 'ai'), isNum(o.at) ? fmt.ago(o.at) : null));
-    const x = o.x, r = x.res; return h('a.rowx', { href: '#/lab/' + encodeURIComponent(x.id) }, h('span.row-t', N.finding(x, c.T).t), h('span.row-s', N.finding(x, c.T).s, ' ', x.reason), h('span.row-m', ui.verdict(r.verdict), isNum(r.n) ? h('span.num', fmt.num(r.n) + ' days') : null, isNum(r.p) ? h('span.num', 'p ' + fmt.p(r.p)) : null, isNum(o.at) ? h('span', fmt.ago(o.at)) : null));
+    const x = o.x, r = x.res; return h('a.rowx', { href: '#/lab/' + encodeURIComponent(x.id) }, h('span.row-t', N.finding(x, c.T).t), h('span.row-s', N.finding(x, c.T).s, ' ', x.reason), h('span.row-m', ui.verdict(r.verdict), c.own.includes(x) ? tag('this device', 'ai') : null, isNum(r.n) ? h('span.num', fmt.num(r.n) + ' days') : null, isNum(r.p) ? h('span.num', 'p ' + fmt.p(r.p)) : null, isNum(o.at) ? h('span', fmt.ago(o.at)) : null));
   })));
 }
 
+const FIRST = ['range', 'season', 'similar', 'ahead'];       // the lines that change a plan; the rest is one tap away
 function briefing(p, c) {
-  const { ui, B, T } = c, { h, fill, fmt } = ui; const secs = list(B, 'sections', 'items', 'parts');
-  if (B && (secs.length || B.text || B.headline || B.summary)) {
-    p.n.textContent = B.for ? 'For ' + fmt.date(B.for) : B.day ? 'For ' + fmt.date(B.day) : B.at ? fmt.when(B.at) : '';
-    fill(p.b, h('div.brief', B.headline || B.title ? h('p.lede', txt(B.headline || B.title)) : null, B.summary || B.text ? h('p.brief-p', txt(B.summary || B.text)) : null, secs.map((s, i) => { const lines = [].concat(s.lines || s.items || s.text || s.body || []).map(txt).filter(Boolean); return h('details', { open: i === 0 && !B.headline }, h('summary', h('span', s.title || s.name || s.k || 'More')), h('ul', lines.map((l) => h('li', l))), s.ref || s.href ? h('a.panel-m', { href: '#/' + String(s.ref || s.href).replace(/^#?\/?/, '') }, 'See the evidence') : null); }))); return;
+  const { ui, B, T } = c, { h, fill, fmt, tag } = ui, Ls = list(B, 'lines');
+  if (B && (Ls.length || B.headline)) {
+    const line = (l) => h('div.brief-l', h('div.row-m', h('b', l.label || ''), l.kind ? tag(l.kind, l.kind === 'tested' ? 'accent' : 'mute') : null), h('p.brief-p', txt(l)), l.source ? h('p.row-m', l.source + (l.at ? ', ' + l.at : '')) : null);
+    const top = FIRST.map((id) => Ls.find((l) => l.id === id)).filter(Boolean), a = top.length ? top : Ls.slice(0, 4), rest = Ls.filter((l) => !a.includes(l)), gaps = list(B, 'gaps').map(txt).filter(Boolean);
+    p.n.textContent = (B.session ? 'For ' + fmt.date(B.session) + ', ' : '') + (B.at ? 'written ' + fmt.when(B.at) : '');
+    fill(p.b, h('div.brief', B.headline ? h('p.lede', txt(B.headline)) : null, a.map(line), rest.length ? h('details', h('summary', h('span', `${rest.length} more facts`)), rest.map(line)) : null,
+      B.research ? h('details', h('summary', h('span', 'What the research stands on')), h('p.brief-p', txt(B.research))) : null, gaps.length ? h('details', h('summary', h('span', 'What is missing')), h('ul', gaps.map((g) => h('li', g)))) : null)); return;
   }
   if (!T) { fill(p.b, ui.waiting('No briefing yet', 'It is written from the session table each trading morning.')); return; }
   const r = T.rows[T.rows.length - 1], g = (k) => T.get(r, k), q = (k) => N.pctRank(T.col(k), g(k)), w = (x) => Math.round(x * 100) + '%', L = [];           // plain sentences from the table, nothing guessed
@@ -121,7 +125,7 @@ function briefing(p, c) {
 
 function activity(p, c) {
   const { ui, st, T } = c, { h, fill, fmt, tag, dot } = ui, S = (st && st.state || '').toLowerCase(), live = st && /run|work/.test(S) && Date.now() - ui.toMs(st.at) < 9e5;
-  const ph = h('div.act-ph'); p.phone = (x) => { fill(ph, !x ? null : h('div.act-r', dot(x.running ? 'ai' : 'mute'), h('span', h('b', x.running ? 'This phone is testing: ' : 'This phone '), x.running ? txt(x.now) || 'choosing the next question' : 'is resting. ' + (x.why || '')), h('small.num', isNum(x.done) ? fmt.num(x.done) + ' done' : ''))); };
+  const ph = h('div.act-ph'); p.phone = (x) => { fill(ph, !x ? null : h('div.act-r', dot(x.state === 'running' ? 'ai' : 'mute'), h('span', h('b', x.state === 'running' ? 'Testing on this device: ' : 'This device '), x.state === 'running' ? txt(x.now) || 'choosing the next question' : x.state === 'error' ? 'could not start its tests. ' + x.why : 'is resting. ' + (x.why || '')), h('small.num', x.s && isNum(x.s.tries) ? fmt.num(x.s.tries) + ' done' : ''))); };
   const total = (st && st.counts && (st.counts.experiments || st.counts.total)) || c.Xtotal || c.X.length, an = st && st.counts && st.counts.answers, ups = an ? an['holds up'] || 0 : c.X.filter((x) => /holds up|supported/i.test(x.res.verdict)).length, asked = (st && st.counts && st.counts.relations) || c.X.length;
   p.n.textContent = st ? (live ? 'Running now' : 'Idle. Last run ' + fmt.ago((st.lastRun && (st.lastRun.end || st.lastRun.at)) || st.at)) : 'Engine not connected';
   const now = live ? list(st, 'running') : [], next = (list(st, 'next').length ? list(st, 'next') : c.Q).slice(0, 3), done = c.X.slice().sort((a, b) => (ui.toMs(b.at) || 0) - (ui.toMs(a.at) || 0)).slice(0, 5);

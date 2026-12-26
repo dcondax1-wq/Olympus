@@ -22,8 +22,9 @@ const FIX = {
   status: { at: old, lastRun: old, state: 'running', counts: { experiments: 1234 }, running: ['FIXTURE a job from five hours ago'], next: ['FIXTURE next question'] },
   experiments: { total: 1234, items: [{ id: 'e1', q: 'FIXTURE wide nights: ' + EVIL, ...spec, result: res(0.12, 'holds up', 0.004), at: now }, { id: 'e2', q: 'FIXTURE a dead idea', ...spec, result: res(0.02, 'no edge', 0.61), at: old }] },
   strategies: { at: now, items: [{ id: 's1', name: 'FIXTURE night fade ' + EVIL, status: 'Rejected', why: 'Costs eat it', dna: { trigger: 'gap', exit: 'close' }, parents: [], children: ['s2'], stats: { n: 210, pf: 0.92, win: 0.47, net: -1200 }, equity: [0, 3, 1, -4, -2], dd: -7, by: { year: { 2025: { n: 100, net: -300 }, 2026: { n: 110, net: -900 } } }, skeptic: { weakest: 'small sample' } }, { id: 's2', name: 'FIXTURE child', status: 'Promising', why: 'Both halves up', dna: ['gap', 'calm'], parents: ['s1'], children: [], stats: { n: 90, pf: 1.3, win: 55 }, equity: [0, 1, 2, 4], by: {} }] },
-  journal: { items: [{ at: now, kind: 'rejected', title: 'FIXTURE night fade rejected', text: 'Costs eat it', ref: 's1' }] }, queue: { items: [{ q: 'FIXTURE does volume matter', why: 'follow-up', priority: 0.8, ...spec }] }, briefing: { at: now, headline: 'FIXTURE quiet night', sections: [{ title: 'Overnight', lines: ['FIXTURE line'] }] },
-  regimes: { regimes: [{ id: 2, name: 'FIXTURE calm drift' }], now: { id: 2, p: 0.8 } }, datacenter: { at: now, sets: [{ name: 'FIXTURE NQ 5m', rows: 1000, from: '2021-10-18', to: '2026-12-24', gaps: 2, status: 'good' }] },
+  journal: { items: [{ at: now, kind: 'rejected', title: 'FIXTURE night fade rejected', text: 'Costs eat it', ref: 's1' }] }, queue: { items: [{ q: 'FIXTURE does volume matter', why: 'follow-up', priority: 0.8, ...spec }] }, briefing: { at: now, session: '2026-12-28', headline: 'FIXTURE quiet night', lines: [{ id: 'range', label: 'Expected range', text: 'FIXTURE range line', kind: 'estimate', source: 'fixture' }, { id: 'vol', label: 'Volatility', text: 'FIXTURE vol line', kind: 'recorded' }], gaps: ['FIXTURE gap'] },
+  unknown: { at: now, items: [{ id: 'k', text: 'FIXTURE known story', status: 'confirmed pattern', why: 'arithmetic' }, { id: 'w', text: 'FIXTURE faded thing', status: 'unconfirmed' }] },
+  regimes: { states: [{ id: 2, name: 'FIXTURE calm drift', line: 'FIXTURE small days' }], current: { state: 2, name: 'FIXTURE calm drift', odds: [0.1, 0.1, 0.8], after: '2026-12-22' } }, datacenter: { at: now, sets: [{ name: 'FIXTURE NQ 5m', rows: 1000, from: '2021-10-18', to: '2026-12-24', gaps: 2, status: 'good' }] },
 };
 
 // ------------------------------------------------------------------ pure parts
@@ -51,8 +52,10 @@ async function walk(w, h, scheme) {
 const [desk, phone] = await Promise.all([walk(1440, 900, 'dark'), walk(402, 874, 'light')]);
 await desk.go('command'); await desk.waitForTimeout(700); const t = await desk.innerText('#view'), top = await desk.innerText('.top');
 ok('real NQ bars reach the chart', /\d\d,\d{3}\.\d\d/.test(top) && await desk.locator('.nqc-canvas canvas').count() > 0, top);
-ok('an old "running" file is not shown as running', /Idle/.test(top) && !/a job from five hours ago/.test(t), top);
+const calm = await open(1440, 900, 'dark'); await calm.waitForTimeout(400);
+ok('an old "running" file is not shown as running', /Idle/.test(await calm.innerText('.top')) && !/Engine\s+Running/.test(top) && !/a job from five hours ago/.test(t), top);
 ok('Command Center shows findings, briefing, regime, changes', /wide nights/.test(t) && /quiet night/.test(t) && /calm drift/.test(t) && /night fade rejected/.test(t) && /1,234/.test(t));
+ok('a pattern with a known reason, or one that faded, is not called a discovery', !/known story|faded thing/.test(t)); ok('the briefing says what is missing and what kind of fact each line is', /range line/.test(t) && /estimate/.test(t) && await desk.locator('.cc-brief li', { hasText: 'FIXTURE gap' }).count() === 1);
 ok('text from files is never markup', !(await desk.evaluate(() => window.pwned)) && !(await phone.evaluate(() => window.pwned)));
 await desk.keyboard.press('g'); await desk.keyboard.press('s'); await desk.waitForTimeout(300); ok('g then s opens the library', /#\/library/.test(desk.url()), desk.url());
 await desk.keyboard.press('Control+k'); await desk.waitForTimeout(200); await desk.keyboard.type('dead idea'); await desk.keyboard.press('Enter'); await desk.waitForTimeout(400); ok('Ctrl K finds an experiment', /#\/lab\/e2/.test(desk.url()), desk.url());
