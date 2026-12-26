@@ -2,8 +2,8 @@
  * Business Formation Statistics). The view IS the data: every grain of light is 25 applications, poured on its own state, so a heap's volume is
  * its count. Green grains = the ones Census calls likely to hire. The slider pours three years of four-week heaps. After the first pour a thin
  * rain goes on at the real pace, one second = one hour. Nothing here is typed in but state names. */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
-import { GLSL, lines, filmed, sheet } from './filmkit.js?v=3';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, lines, filmed, sheet } from './filmkit.js?v=4';
 import { list, pct } from './nb_list.js?v=1';
 
 const PER = 25, GR = 0.235, STEEP = 2.5;                       // applications a grain, grain spacing, heap height / radius

@@ -1,8 +1,8 @@
 /* Data hub "Expiry tower" (wave 12-26, lane d-expiry). A spiral staircase of time: one plate = one NQ session since 2021, one turn = one month,
  * the third Friday always half way round, month end always at the seam. How far a plate sticks out IS the size of that day against a normal one
  * (the thin spiral line). Pick a kind of day and its plates light up one above the other: a real effect would be a ridge on the tower. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=9';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=3';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=10';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=4';
 
 const TAU = Math.PI * 2, r0 = Math.round;
 const NAME = { opex: 'Expiry Friday', quad: 'Quarter expiry', vixexp: 'VIX settlement', monthend: 'Month end', quarterend: 'Quarter end', first: 'First of month', prehol: 'Before a holiday', posthol: 'After a holiday', opexweek: 'Expiry week', after: 'Week after' };

@@ -2,8 +2,8 @@
  * The wire is NQ's weekly close, left to right October 2021 to today (nq/hubs/magnets.json, tools/hubs/magnets_build.py). A loop leaves it at the price and day
  * a level was made and lands on the day price came back to that price: the wider the loop, the longer the wait. Highs open to one side, lows to the other.
  * A line that never closes has not been traded back to: it runs on to today and ends in a bright bead. The question the page answers: do old levels pull? */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=3';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=4';
 import { el, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=1';
 
 reg('magnets');

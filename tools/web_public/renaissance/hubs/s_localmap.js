@@ -1,7 +1,7 @@
 /* DATA HUB localmap (wave 12-26, d-local). The view IS the data: Maryland at night, one light for every business with a phone and no
  * working website listed, and a column of light over each square (about 0.8 mile) as tall as the doors in it. A chip leaves one trade
  * lit. Data: nq/hubs/localmap.json (counts per square, no names). A light stands at a random spot INSIDE its own square, not on its address. */
-import { boot, json, put, H, THREE } from './hubs.js?v=9';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { inCell, total, best, say, int, latOf, lonOf, NT } from './localcore.js?v=1';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);

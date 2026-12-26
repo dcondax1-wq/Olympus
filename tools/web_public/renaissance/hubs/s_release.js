@@ -3,7 +3,7 @@
  * the price just before. Three fans by report, oldest to newest inside a fan. No thread is drawn by hand or smoothed.
  * With Inflation or Jobs picked, that fan opens to the whole circle, in order of surprise, and the colour changes meaning: coral = the figure came in hotter / stronger than the crowd expected, blue = cooler.
  * Data: nq/hubs/release.json (official dates + NQ futures bars; tools/hubs/release_build.py). */
-import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=8';
+import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=10';
 import { Grade, backdrop } from './film.js?v=1';
 
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');

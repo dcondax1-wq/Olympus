@@ -1,8 +1,8 @@
 /* Data hub "Round numbers" (wave 12-26, lane d-expiry). One pane of glass = the price level. Every thread is one time NQ reached it: an hour in,
  * two hours out, height = distance from the level in quarter days (nq/hubs/roundnum.json, thinned evenly over the years, newest in front).
  * Blue came back, pink went through. The second floor shows the same for random prices: the eye finds no difference, and neither does the test. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=9';
-import { GLSL, lines, filmed } from './filmkit.js?v=3';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=10';
+import { GLSL, lines, filmed } from './filmkit.js?v=4';
 
 const r0 = Math.round, MIN = [-60, -45, -30, -15, 0, 15, 30, 45, 60, 75, 90, 105, 120], X = (m) => m / 60 * 7.2 - 3.6, Y = 2.7;
 const pct = (v) => r0(100 * v), S = { set: 'paths', L: 0, m: 180, paint: null };
