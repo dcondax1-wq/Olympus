@@ -245,6 +245,34 @@ def r10_receipt_never_loses_an_id(tmp):
           "restart-9" in rc.load_done(c.done_path)["done"], rc.load_done(c.done_path))
 
 
+def r11_cut_off_command_is_told(tmp):
+    c, notes = ctl(tmp, {"kill": lambda: {"ok": True}})
+    old = int(WED) - 3 * 86400
+    rc.save_done({"done": {"flatten-7": {"cmd": "flatten", "t": int(WED) - 60, "status": "running", "msg": ""},
+                           "flatten-1": {"cmd": "flatten", "t": old, "status": "running", "msg": ""}}}, c.done_path)      # the PC died in the middle
+    feed(c, {})
+    check("R11", "the PC died while doing a FLATTEN: after the restart the owner hears it was cut off", len(notes) == 1 and "cut off" in notes[0][1], notes)
+    feed(c, {})
+    c2, notes2 = ctl(tmp)
+    feed(c2, {})
+    check("R11", "once, and not for days-old ones", len(notes) == 1 and not notes2, (notes, notes2))
+
+
+def r12_broken_pending_stop_never_blocks_a_kill(tmp):
+    calls = []
+    c, _ = ctl(tmp, {"kill": lambda: calls.append(1) or {"ok": True}})
+    rc.save_done({"done": {}, "pending_stop": {"id": "stop-1", "t": int(WED) - 60}}, c.done_path)
+
+    def boom():
+        raise RuntimeError("state unreadable")
+    c._flat = boom
+    try:
+        feed(c, cmd("kill"))
+    except RuntimeError:
+        pass
+    check("R12", "a waiting 'stop once flat' that breaks: a new KILL is still read and run", calls == [1], calls)
+
+
 # ---------------------------------------------------------------------- the bot
 class Ad:
     """A broker adapter that records what it is asked to do."""
@@ -492,6 +520,27 @@ def l15_flatten_of_a_trade_never_sent(tmp):
     check("L15", "a real one still says closed", b.flatten_now()["had_position"] is True)
 
 
+def l16_account_start_is_retried(tmp):
+    from engine import account_c as AC
+    for mod, key, sync, attr in ((AB, "account_b", "_sync_account_b", "acct_b"), (AC, "account_c", "_sync_account_c", "acct_c")):
+        b, _ = bot(tmp)
+        b.cfg[key], n, real = {"account": "Sim102"}, [], mod.build
+
+        def build(*a, **k):
+            n.append(1)
+            if len(n) == 1:
+                raise PermissionError("second_model.json is locked")
+            return "started"
+        mod.build = build
+        try:
+            for _ in range(3):
+                getattr(b, sync)()
+        finally:
+            mod.build = real
+        check("L16", f"{key}: a start that failed once is tried again at the next poll (it stayed off until a restart)",
+              getattr(b, attr) == "started" and len(n) == 2, (getattr(b, attr), len(n)))
+
+
 # ---------------------------------------------------------------------- NinjaTrader
 def nt(tmp, tag=None, folder=None, fake=None, **kw):
     folder = folder or os.path.join(tmp, "NinjaTrader 8")
@@ -688,12 +737,21 @@ def b5_kill_not_confirmed(tmp):
     check("B5", "confirmed flat: ok", a.kill("NQ").get("ok") is True and a.open_t is None)
 
 
+def b6_late_fill_counts_toward_the_daily_limit(tmp):
+    a, T = acct_b(tmp, WED + 60)
+    a.ledger[0]["result"] = {"ok": False, "error": "fill not reported yet"}      # NinjaTrader filled it a moment later: a real trade
+    check("B6", "an ATLAS entry confirmed late is one of its 2 trades a day (a third could go out)", a.entries_today("2026-10-21") == 1,
+          a.entries_today("2026-10-21"))
+    a._drop_unplaced(T, {"ok": False, "error": "rejected"}, int(WED) + 90)
+    check("B6", "one NinjaTrader never took still is not", a.entries_today("2026-10-21") == 0, a.entries_today("2026-10-21"))
+
+
 FETCH = rc.fetch
 
 if __name__ == "__main__":
     t0 = time.time()
     for fn in [v for k, v in list(globals().items()) if k[:2] in ("r1", "r2", "r3", "r4", "r5", "r6", "r8", "r9", "l1", "l2", "l3", "l4", "l5", "l6",
-                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "b1", "b2", "b3", "b4", "b5") and callable(v)]:
+                                                                 "l7", "l8", "l9", "n1", "n2", "n3", "n4", "n5", "b1", "b2", "b3", "b4", "b5", "b6") and callable(v)]:
         case(fn)
     bad = sorted({f for f, ok in RES if not ok})
     print(f"\n{sum(ok for _, ok in RES)}/{len(RES)} passed in {time.time() - t0:.0f} s" + (f"; failing: {', '.join(bad)}" if bad else ""))

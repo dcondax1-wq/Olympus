@@ -1146,9 +1146,11 @@ class AccountB:
         # E4: a late LIMIT entry the broker took (answer OK) and then cancelled unfilled never traded (prov "not_placed"
         # with "limit"): not one of the 2 a day. Every other not-placed entry already answered NOT OK (excluded as before)
         void |= {int(e) for e, pv in self.prov.items() if isinstance(pv, dict) and pv.get("limit") and pv.get("not_placed")}
+        # q-engine 12-26: "not confirmed yet" also answers NOT OK: an entry B kept and managed (filled late) is one of the 2
+        kept = {int(e) for e, pv in self.prov.items() if isinstance(pv, dict) and not pv.get("not_placed")}
         return len({int(r["entry_t"]) for r in self.ledger if r.get("side") in ("buy", "sell") and r.get("entry_t")
                     and trading_day(int(r["entry_t"])) == day and int(r["entry_t"]) not in void
-                    and (r.get("result") or {}).get("ok") is not False})
+                    and ((r.get("result") or {}).get("ok") is not False or int(r["entry_t"]) in kept)})
 
     def anchor(self):
         """Account B's eval anchor (engine/sizing.eval_anchor): data/eval_anchor.json "accounts" by its NinjaTrader Name

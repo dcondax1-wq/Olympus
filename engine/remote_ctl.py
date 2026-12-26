@@ -495,6 +495,7 @@ class RemoteControl:
         self._via_tg = False
         self._err_at = 0.0
         self.busy = False
+        self._cut_checked = False
         self._ran = {}                                 # ids handled by THIS process: never twice even when remote_done.json cannot be saved
         global LAST
         LAST = self
@@ -945,6 +946,19 @@ class RemoteControl:
             self.busy = False
 
     # ---- one pass
+    def _cut_off(self, now):
+        """Once per process: a command the last server was still running when it died is never run again (it may have half worked),
+        and nobody was told (q-engine 12-26): told now, "failed"."""
+        if self._cut_checked:
+            return
+        self._cut_checked = True
+        for cid, rec in list((load_done(self.done_path).get("done") or {}).items()):
+            if isinstance(rec, dict) and rec.get("status") == "running" and cid not in self._ran \
+                    and 0 <= float(now) - float(rec.get("t") or 0) <= PENDING_MAX_S:
+                cmd = str(rec.get("cmd") or "?")
+                self._finish(load_done(self.done_path), cid, cmd, "failed", f"{cmd} was cut off: the PC program went down while doing it. "
+                             "It does not run again by itself: check NinjaTrader, then send it again if you still want it", now)
+
     def pending_tick(self, now=None):
         """A 'stop after flat' waits here: stop as soon as the bot is flat (or already stopped)."""
         now = self.clock() if now is None else now
@@ -982,7 +996,11 @@ class RemoteControl:
             return out
         self.busy = True
         try:
-            self.pending_tick(now)
+            for fn in (self._cut_off, self.pending_tick):
+                try:
+                    fn(now)
+                except Exception as e:  # noqa: BLE001    an old 'stop once flat' that breaks never keeps a new KILL from being read
+                    self.log(f"[remote] {fn.__name__} failed: {e.__class__.__name__}: {e}")
             src = control_source(self.cwd, self._env(), self.remote)     # the backup repo when update_source.json names it
             f = fetch(self.cwd, src["remote"], self.branch, url=src["url"])
             d = load_done(self.done_path)

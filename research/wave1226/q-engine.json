@@ -1,7 +1,7 @@
 {
  "lane": "q-engine",
  "done": false,
- "summary": "34 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
+ "summary": "38 bugs found and fixed in the trading bot's emergency paths (kill, flatten, stop, pause). No change to the strategy or the trade size. Not live yet: the lead checks it first.",
  "items": [
   {
    "t": "Kill switch: it always answered OK. Now it says which account was not confirmed flat, so the phone can warn you",
@@ -174,7 +174,27 @@
    "p": "engine/account_b.py"
   },
   {
-   "t": "68 checks, about 4 seconds, offline; 52 of them fail on the code before these fixes",
+   "t": "If the PC died while doing a phone FLATTEN or KILL, nobody told you. Now after the restart you hear it was cut off",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "A waiting 'stop once flat' that broke blocked every new phone command, KILL too. Now new commands still run",
+   "k": "fix",
+   "p": "engine/remote_ctl.py"
+  },
+  {
+   "t": "If ATLAS failed to start once (a locked file), it stayed off until a restart. Now it is tried again every minute",
+   "k": "fix",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "An ATLAS trade NinjaTrader confirmed late did not count toward its 2 trades a day, so a third could go out. Now it counts",
+   "k": "fix",
+   "p": "engine/account_b.py"
+  },
+  {
+   "t": "75 checks, about 4 seconds, offline; 58 of them fail on the code before these fixes",
    "k": "test",
    "p": "tests/test_w26_q-engine.py"
   }

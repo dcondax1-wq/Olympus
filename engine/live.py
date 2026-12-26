@@ -3616,7 +3616,7 @@ class LiveBot:
             from . import account_b as _ab
             self.acct_b = _ab.build(self, ab)
         except Exception as e:
-            self.acct_b = None
+            self.acct_b, self._acct_b_sig = None, "retry"       # q-engine 12-26: tried again at the next poll (one locked file kept it off until a restart)
             self._note_error(f"account B NOT started: {e.__class__.__name__}: {e}")
 
     def _account_b_tick(self, df5, df1, sym, now):
@@ -3676,7 +3676,7 @@ class LiveBot:
             from . import account_c as _ac
             self.acct_c = _ac.build(self, blk)
         except Exception as e:
-            self.acct_c = None
+            self.acct_c, self._acct_c_sig = None, "retry"
             self._note_error(f"account C NOT started: {e.__class__.__name__}: {e}")
 
     def _account_c_tick(self, df5, df1, sym, now):
