@@ -17,7 +17,7 @@
 // Outside hosts: api.groq.com, generativelanguage.googleapis.com, openrouter.ai, api.anthropic.com (each only with his own key for it).
 // Plain ES2020, no DOM, no lookbehind (Safari 16). Test: tests/test_jarvis_agent.mjs.
 
-import { safe as safeText } from './now.js?v=3';
+import { safe as safeText } from './now.js?v=4';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const arr = (x) => (Array.isArray(x) ? x : []);

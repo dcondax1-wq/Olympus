@@ -6,7 +6,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SUITES = ["test_jarvis_know.mjs", "test_jarvis_follow.mjs", "test_jarvis_visuals.mjs", "test_jarvis_senses.mjs", "test_jarvis_bank.mjs", "test_jarvis_bank.mjs --bank jarvis_bank2.json", "test_jarvis_bank.mjs --bank jarvis_bank3.json", "test_jarvis_page.cjs"]
+SUITES = ["test_jarvis_know.mjs", "test_jarvis_follow.mjs", "test_jarvis_visuals.mjs", "test_jarvis_senses.mjs", "test_jarvis_bank.mjs", "test_jarvis_bank.mjs --bank jarvis_bank2.json", "test_jarvis_bank.mjs --bank jarvis_bank3.json", "test_jarvis_page.cjs", "test_jarvis_room.cjs", "test_jarvis_core_live.cjs"]
 
 
 def main():

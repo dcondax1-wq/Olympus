@@ -1,0 +1,88 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open -->
+<script src="../theme.js?v=3"></script><!-- light / dark switch; this 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<!-- THE GIANT (owner 2026-12-25: "Visual things like a giant brain for example that looks like a person", then "Do the giant and add that").
+     Lane v-brain-b, research/flowbase/v-brain-b (how it is built, sources, licences). Every count, word and claim comes from giant/brain-copy.js =
+     research/flowbase/brain.json. Brain shape: BodyParts3D, (c) DBCLS, CC BY 4.0 (credit on the page); body: MakeHuman CC0. -->
+
+<title>The giant · Data hubs</title>
+<style>
+:root{--ink:#f3f4ff;--mute:#a9abc9;--ice:#8fd0ff;--vio:#b79aff;--line:rgba(190,180,255,.20);--in:cubic-bezier(.22,1,.36,1);--out:cubic-bezier(.55,0,1,.45);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:400 15px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;overflow:hidden;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+h1,h2,p,ol{margin:0;padding:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,canvas:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:12px}
+.top{position:fixed;left:24px;right:24px;top:calc(var(--st) + 24px);pointer-events:none;transition:opacity .25s,transform .35s var(--in)}
+.top h1{font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.02em}
+.top p{color:var(--mute);font-size:15px;margin-top:4px}
+.top small,.credit{display:block;font-size:13px;color:var(--mute);margin-top:4px}.sheet .credit{margin-top:32px}
+.marks,.marks svg{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.marks svg path{fill:none;stroke:rgba(212,220,255,.62);stroke-width:1}
+.marks svg #ends{fill:#dff1ff;stroke:none}
+.mark{position:absolute;left:0;top:0;pointer-events:auto;min-height:44px;min-width:44px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:left;font-size:15px;line-height:1.2;font-weight:500;white-space:nowrap;text-shadow:0 0 12px #000,0 0 4px #000;transition:opacity .25s}
+.mark small{font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.mark.r{text-align:right;align-items:flex-end}
+.bar.solid::before{content:'';position:absolute;inset:-32px -24px calc(-24px - var(--sb));background:linear-gradient(to top,#000 60%,rgba(0,0,0,0));pointer-events:none}.bar button{position:relative}
+.bar{position:fixed;left:24px;right:24px;bottom:calc(var(--sb) + 24px);display:flex;gap:16px;align-items:center;justify-content:center;transition:opacity .25s,transform .35s var(--in)}
+.think{height:48px;padding:0 32px;border-radius:24px;background:#efeaff;color:#12082e;font-size:17px;font-weight:600;letter-spacing:-.01em;box-shadow:0 0 32px rgba(140,90,255,.45);transition:transform .12s,background .12s}
+.think:hover{background:#fff}.think:active{transform:scale(.97)}
+.back{height:48px;padding:0 20px;border-radius:24px;border:1px solid var(--line);background:#0a0714;font-size:15px;font-weight:500;transition:transform .12s,border-color .12s}
+.back:hover{border-color:rgba(200,190,255,.5)}.back:active{transform:scale(.97)}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:62%;overflow:auto;-webkit-overflow-scrolling:touch;padding:64px 24px calc(var(--sb) + 96px);background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.80) 64px,#000 160px);transition:opacity .28s,transform .42s var(--in);scrollbar-width:none}
+.sheet::-webkit-scrollbar{display:none}
+.sheet h2{font-size:28px;line-height:1.1;font-weight:600;letter-spacing:-.02em}
+.sheet .line{color:var(--ink);margin-top:8px}
+.sheet .seat{color:var(--mute);font-size:13px;margin-top:8px}
+.sheet ol{list-style:none;margin-top:24px;display:grid;gap:20px}
+.sheet li{display:grid;grid-template-columns:56px 1fr;column-gap:16px;line-height:1.4}
+.g{font-size:13px;font-weight:600;line-height:21px}
+.gA{color:#fff}.gB{color:var(--ice)}.gC{color:var(--vio)}.gD{color:var(--mute)}
+.do{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.dots{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:16px;color:var(--mute);font-size:13px}
+.dots b{font-weight:600;color:var(--ink)}
+.cap{position:fixed;left:24px;right:24px;bottom:calc(var(--sb) + 104px);max-width:480px;margin:0 auto;text-align:center;text-wrap:balance;transition:opacity .3s;text-shadow:0 0 16px #000,0 0 4px #000}
+.cap::before{content:'';position:absolute;z-index:-1;inset:-88px -50vw calc(-104px - var(--sb));background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.72) 88px,rgba(0,0,0,.86))}
+.cap b{display:block;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}
+.cap span{display:block;font-size:15px;line-height:1.45;color:#e4e6f8}
+.off{opacity:0!important;pointer-events:none!important;visibility:hidden;transition:opacity .2s,transform .28s var(--out),visibility 0s .28s!important}
+.bar.off{transform:translateY(12px)}.sheet.off{transform:translateY(24px)}
+.msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--mute)}
+.fps{position:fixed;right:12px;top:calc(var(--st) + 12px);font-size:13px;color:var(--ice)}
+[hidden]{display:none!important}
+@media (min-width:760px){.top{left:48px;top:48px}.sheet{left:auto;right:48px;bottom:0;width:440px;max-height:78%}.back{margin:0}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+.home{position:fixed;left:16px;top:calc(var(--st) + 12px);z-index:5;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 14px 0 8px;border-radius:22px;border:1px solid var(--line);background:rgba(6,4,14,.62);color:var(--ink);font-size:15px;font-weight:500;text-decoration:none}
+.home svg{width:18px;height:18px}.home:focus-visible{outline:2px solid var(--ice);outline-offset:3px}
+.top{top:calc(var(--st) + 72px)}
+@media (max-width:759px){body:not([data-mode=brain]) .top{top:auto;bottom:calc(var(--sb) + 88px);text-align:center;text-shadow:0 0 14px #000,0 0 4px #000}
+body:not([data-mode=brain]) .top::before{content:'';position:absolute;z-index:-1;inset:-48px -24px -112px;background:linear-gradient(to bottom,rgba(0,0,0,0),rgba(0,0,0,.62) 48px,rgba(0,0,0,.8))}
+body[data-mode=brain] .top{top:calc(var(--st) + 12px);left:112px;right:64px}body[data-mode=brain] .top h1{font-size:17px}body[data-mode=brain] .top p{font-size:13px;margin-top:0}body[data-mode=brain] .credit{font-size:11px;margin-top:2px}}
+@media (min-width:760px){.home{left:48px;top:32px}.top{top:96px}}
+</style>
+</head>
+<body>
+<a class="home" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+<canvas id="c" tabindex="0" role="img" aria-label="A giant standing figure made of light above a city, with a glowing brain and nervous system"></canvas>
+<div class="marks" id="marks"><svg aria-hidden="true"><path id="wires"/><path id="ends"/></svg></div>
+<header class="top" id="top"><h1>What we know about order flow</h1><p id="sum"></p></header>
+<section class="cap off" id="cap" aria-live="polite"></section>
+<section class="sheet off" id="sheet" aria-live="polite"></section>
+<nav class="bar" id="bar"><button class="back" id="back" hidden>Back</button><button class="think" id="think">Think</button></nav>
+<p class="msg" id="msg">Waking up</p>
+<script src="giant/figure.js?v=2"></script><script src="giant/brain-copy.js?v=2"></script><script src="giant/gl.js?v=2"></script><script src="giant/scene.js?v=2"></script><script src="giant/mind.js?v=2"></script>
+</body>
+</html>

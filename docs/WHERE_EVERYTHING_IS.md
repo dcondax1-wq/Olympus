@@ -34,6 +34,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Market terrain - NQ sessions in 3D - hubs/terrain.html
 - Volatility weather - VIX and VXN as a storm - hubs/vol.html
 - Event clock - the next big US release - hubs/calendar.html
+- The giant - order flow as a person of light - hubs/giant.html
 - Research galaxy - every research note - hubs/brain.html
 - Liquidity map - stop pools as glowing walls - hubs/liquidity.html
 - Gamma field - dealer gamma, calm or storm - hubs/gamma.html

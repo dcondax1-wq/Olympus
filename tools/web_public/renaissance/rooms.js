@@ -40,6 +40,7 @@
       { "t": "Market terrain", "d": "Data hub: NQ sessions in 3D", "href": "hubs/terrain.html" },
       { "t": "Volatility weather", "d": "Data hub: VIX and VXN as a storm", "href": "hubs/vol.html" },
       { "t": "Event clock", "d": "Data hub: the next big US release", "href": "hubs/calendar.html" },
+      { "t": "The giant", "d": "Data hub: order flow as a person of light", "href": "hubs/giant.html", "added": "2026-12-25" },
       { "t": "Research galaxy", "d": "Data hub: every research note", "href": "hubs/brain.html" },
       { "t": "Liquidity map", "d": "Data hub: stop pools as glowing walls", "href": "hubs/liquidity.html", "added": "2026-12-19" },
       { "t": "Gamma field", "d": "Data hub: dealer gamma, calm or storm", "href": "hubs/gamma.html", "added": "2026-12-19" },

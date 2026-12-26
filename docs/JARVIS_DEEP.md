@@ -7,6 +7,7 @@ It is not live: every answer says how old its data is. It never trades, arms, si
 |---|---|
 | The page | private artifact https://claude.ai/artifact/9njgMMnBdsWzm8eZLwXTVk (slug `472be166-67e4-4478-8e0d-b0e1d9daa09b`) |
 | Screen | `tools/jarvis_deep/page.html`, `deep.js` |
+| Look | the command room (12-25): a still room (`tools/web_public/renaissance/jarvis-mini-room.webp`, built into the page) with the small machine (`jarvis-mini.js`) on it. States: idle, listen, think, hard, check, answer, speak, alert. No WebGL here |
 | Data tools | `desk.js`: list_dashboards, read_dashboard, search, read_doc, compare, calc, show_visual |
 | Answering | `brain.js`: tools, web step, think hard, number check |
 | His apps | `apps.js`: Gmail, Notion, Google Calendar if declared |

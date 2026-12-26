@@ -13,6 +13,8 @@ import { createDesk } from './desk.js';
 import { createBrain } from './brain.js';
 import { createApps } from './apps.js';
 import { createMemory, memoryOrder, shrinkPhoto, speechLines, draw, rich } from './extras.js';
+import '../renaissance/jarvis-mini.js';                    // sets window.JARVIS_MINI: the small machine of the command room
+import { createStage } from '../jarvis/anywhere-stage.js';
 import BOTLIGHT from '../renaissance/botlight.js';         // the bot light's pure checks (its CommonJS face: no feed, no page code here)
 
 const CFG = window.JARVIS_DEEP_CFG || {};                  // {session, trigger, site, built}: set by the build
@@ -34,6 +36,15 @@ function text(el, s) { if (el) el.textContent = s == null ? '' : String(s); }
 function ageWords(sec) { return R() ? R().ago(sec) : Math.round(sec / 60) + ' min ago'; }
 function etWhen(t) { try { const e = R().et(t); return `${e.md} ${e.hm} ET`; } catch (e) { return ''; } }
 function status(kind, words) { const s = $('st'); s.dataset.k = kind; text(s, words); }
+/* ------------------------------------------------------------------ the command room over the question: one state for the machine and the headline */
+const STAGE = (() => { try { const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, wide = matchMedia('(min-width: 900px)').matches; const x = createStage($('stage'), { root: '', live: false, calm, size: wide ? 316 : 282, still: $('stage').dataset.still }); x.open(); return x; } catch (e) { return { set() {}, level() {} }; } })();
+const TITLE = { idle: 'What do you want to know?', listen: 'I am listening.', think: 'Let me look.', hard: 'Thinking it through.', check: 'Checking the numbers.' };
+let calmT = 0, talking = false;
+/** idle | listen | think | hard | check | answer | speak | alert */
+function look(s) {
+  clearTimeout(calmT); document.documentElement.dataset.state = s; STAGE.set(s === 'check' ? 'think' : s); if (TITLE[s]) text($('title'), TITLE[s]);
+  if (s === 'answer' || s === 'alert') calmT = setTimeout(() => look(talking ? 'speak' : 'idle'), s === 'alert' ? 4200 : 2600);
+}
 function snapAgeH() { return SNAP && SNAP.t ? (Date.now() / 1000 - SNAP.t) / 3600 : null; }
 
 async function getJSON(path, label) {
@@ -137,7 +148,7 @@ function drawNow() {
 
 /* ------------------------------------------------------------------ the answer card */
 function show(q, a, how, r) {
-  r = r || {}; $('ans').hidden = false;
+  r = r || {}; $('ans').hidden = false; document.documentElement.dataset.asked = '1'; $('newt').hidden = false;
   text($('aq'), q); rich($('aa'), a); lastHow = how; text($('ahow'), how);
   const s = $('asrc'); s.replaceChildren();
   const line = (label, parts) => { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = label; d.append(b, ...parts); s.append(d); };
@@ -163,27 +174,27 @@ function trailAdd(s) { const li = document.createElement('li'); li.dataset.k = s
 function thinking(on, words) {
   busy = on; document.documentElement.dataset.busy = on ? '1' : '0';
   $('stop').hidden = !on; $('ask').disabled = on;
-  if (on) { status('busy', words || 'Thinking…'); } else status(sample ? 'ok' : 'off', sample ? 'Claude on your plan' : 'Records only');
+  if (on) { status('busy', words || 'Thinking…'); look(/hard/.test(words || '') ? 'hard' : 'think'); } else status(sample ? 'ok' : 'off', sample ? 'Claude on your plan' : 'Records only');
 }
 
 /* ------------------------------------------------------------------ ask: a memory order -> exact answers from the records -> Claude with tools */
 async function ask(q, opt) {
   q = String(q || '').trim(); if (!q || busy) return;
   opt = opt || {}; lastQ = q; stopVoice(); const pics = photos.map((p) => p.blob), hard = !!(opt.hard || $('hard').checked);
-  $('q').value = ''; $('draft').hidden = true;
+  $('q').value = ''; grow(); $('q').blur(); $('draft').hidden = true;
   const order = memoryOrder(q); if (order) return memoryAsk(q, order);
   const mine = apps ? apps.wants(q).length > 0 : false;
   const open = /\b(picture|chart|graph|draw|compare|search the web|online|google it)\b/i.test(q);       // these need the tools, not a ready line
   if (!hard && !opt.deep && !mine && !open && !pics.length) {
-    busy = true; let quick = null; try { quick = await quickAnswer(q); } finally { busy = false; }
+    busy = true; look('think'); let quick = null; try { quick = await quickAnswer(q); } finally { busy = false; }
     if (quick) {
       lastA = safe(quick.text); if (quick.how !== 'Private') { remember(q, lastA, quick.how); turns.push({ role: 'user', content: q }, { role: 'assistant', content: lastA }); while (turns.length > 6) turns.shift(); }
-      show(q, lastA, quick.how, { sources: quick.sources, links: quick.links });
+      show(q, lastA, quick.how, { sources: quick.sources, links: quick.links }); look('answer');
       if (opt.voice || $('auto').checked) speak(lastA);
       return;
     }
   }
-  if (!sample) { lastA = ''; show(q, 'This one needs Claude, and Claude is not available in this view. Open JARVIS Deep in the Claude app (it answers on your Claude plan).', 'Records only', {}); return; }
+  if (!sample) { lastA = ''; show(q, 'This one needs Claude, and Claude is not available in this view. Open JARVIS Deep in the Claude app (it answers on your Claude plan).', 'Records only', {}); look('alert'); return; }
   return think(q, { ...opt, hard, pics });
 }
 const SITE = String(CFG.site || '').replace(/\/$/, '');
@@ -255,13 +266,13 @@ async function think(q, opt) {
   try {
     const brain = createBrain({ sample, desk, context }), own = apps ? await apps.tools(q) : [];
     const r = await brain.ask(q, { deep: opt.deep, hard: opt.hard, web: $('web').checked, images: opt.pics, memory: mem ? mem.list().slice(0, 40).map((x) => x.text) : [], turns: turns.slice(-6), extra: [...own, ...botTool(q)], signal: ctl.signal,
-      onStep: trailAdd, onText: (t) => rich($('aa'), t), onCheck: () => status('busy', 'Checking the numbers…') });
+      onStep: (x) => { trailAdd(x); text($('load'), x.text); }, onText: (t) => rich($('aa'), t), onCheck: () => { status('busy', 'Checking the numbers…'); look('check'); } });
     turns.push({ role: 'user', content: q, ...(r.private ? { private: true } : {}) }, { role: 'assistant', content: r.text, ...(r.private ? { private: true } : {}) });
     while (turns.length > 6) turns.shift();
     lastA = r.text; if (!r.private) remember(q, r.text, how);
     thinking(false); setPhotos([]);
     if (!r.sources.length && !r.web.length) r.sources = [`your records, copied ${SNAP ? etWhen(SNAP.t) : ''}`];
-    show(q, r.text + (r.truncated ? '\n\n(Cut short: ask for less at a time.)' : ''), how + (r.tier === 'complex' && !opt.hard && !opt.deep ? ' · deeper' : ''), r);
+    show(q, r.text + (r.truncated ? '\n\n(Cut short: ask for less at a time.)' : ''), how + (r.tier === 'complex' && !opt.hard && !opt.deep ? ' · deeper' : ''), r); look('answer');
     if (opt.voice || $('auto').checked) speak(r.text);
   } catch (e) {
     const code = e && e.code;
@@ -269,8 +280,8 @@ async function think(q, opt) {
     thinking(false); lastA = '';
     if (BACK.has(code) && !$('q').value) $('q').value = q;
     /* a part of an answer has not been through the number check: it is not kept on the screen */
-    show(q, WHY[code] || 'Claude could not answer that one. Try again.', how, {}); $('send').hidden = true; $('copy').hidden = true; $('speak').hidden = true;
-  } finally { ctl = null; }
+    show(q, WHY[code] || 'Claude could not answer that one. Try again.', how, {}); look(code === 'cancelled' ? 'idle' : 'alert'); $('send').hidden = true; $('copy').hidden = true; $('speak').hidden = true;
+  } finally { ctl = null; text($('load'), ''); }
 }
 
 /* ------------------------------------------------------------------ memory: only what he says to remember */
@@ -338,9 +349,9 @@ function micClick() {
   if (!dict) return;
   if (dictOn) { dict.stop().catch(() => {}); return; }
   const p = dict.start();                                  // first, straight from his tap; the rest after
-  stopVoice(); dictText = ''; dictOn = true; $('mic').setAttribute('aria-pressed', 'true'); status('busy', 'Listening…');
+  stopVoice(); dictText = ''; dictOn = true; $('mic').setAttribute('aria-pressed', 'true'); status('busy', 'Listening…'); look('listen');
   p.catch((e) => {
-    dictOn = false; $('mic').setAttribute('aria-pressed', 'false'); if (!busy) thinking(false);
+    dictOn = false; $('mic').setAttribute('aria-pressed', 'false'); if (!busy) { thinking(false); look('idle'); }
     if (e && (e.code === 'not_granted' || e.code === 'unavailable')) { $('mic').hidden = true; $('micno').hidden = false; }
   });
 }
@@ -424,6 +435,9 @@ function remember(q, a, how) {
 }
 
 /* ------------------------------------------------------------------ controls */
+/** the ask field grows with his words */
+function grow() { const q = $('q'); q.style.height = '48px'; if (q.value) q.style.height = Math.min(148, q.scrollHeight) + 'px'; }
+$('q').addEventListener('input', grow);
 $('f').addEventListener('submit', (e) => { e.preventDefault(); ask($('q').value); });
 $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask($('q').value); } });
 $('chips').addEventListener('click', (e) => { const b = e.target.closest('button[data-q]'); if (b) ask(b.dataset.q, { hard: b.dataset.hard === '1' }); });
@@ -438,7 +452,7 @@ $('csend').onclick = send;
 $('ccancel').onclick = () => { $('confirm').hidden = true; };
 $('mic').onclick = micClick;
 $('forget').onclick = () => { try { localStorage.removeItem(HIST_KEY); } catch (e) { /* ignore */ } hist(); };
-$('newt').onclick = () => { if (busy) return; turns.length = 0; setPhotos([]); draftOf = null; $('draft').hidden = true; $('ans').hidden = true; $('q').focus(); };
+$('newt').onclick = () => { if (busy) return; turns.length = 0; setPhotos([]); draftOf = null; $('draft').hidden = true; $('ans').hidden = true; delete document.documentElement.dataset.asked; $('newt').hidden = true; look('idle'); $('q').focus(); };
 $('photo').onclick = () => $('file').click();
 $('file').onchange = async () => { await addPhotos($('file').files); $('file').value = ''; };
 $('q').addEventListener('paste', (e) => { const F = e.clipboardData && e.clipboardData.files; if (F && F.length && !$('photo').hidden) { e.preventDefault(); addPhotos(F); } });
@@ -457,7 +471,7 @@ use('sample').then(async (s) => {
 });
 use('tts').then(async (t) => {
   tts = t; if (!t) return; $('voicew').hidden = false; $('voiceno').hidden = true; if (lastA) $('speak').hidden = false;
-  t.onState(({ state }) => { text($('speak'), state === 'idle' ? 'Read aloud' : 'Stop reading'); $('speak').dataset.on = state === 'idle' ? '' : '1'; });
+  t.onState(({ state }) => { talking = state !== 'idle'; if (!busy && !dictOn) look(talking ? 'speak' : 'idle'); text($('speak'), state === 'idle' ? 'Read aloud' : 'Stop reading'); $('speak').dataset.on = state === 'idle' ? '' : '1'; });
   if (t.soundButton) { $('sound').hidden = false; $('sound').hidden = !(await t.soundButton($('sound')).catch(() => false)); }   // iPhone, Safari: the app draws its own sound button there
 });
 use('mcp').then((m) => { mcp = m; if (!m) return; let st = null; try { st = window.localStorage; } catch (e) { /* none */ } apps = createApps({ mcp: m, storage: st || { getItem: () => null, setItem() {} }, onChange: drawApps, onDraft: openDraft }); return apps.look(); });
@@ -472,11 +486,11 @@ if (hot && hot.snapshot) hot.snapshot(() => ({ q: $('q').value }));
 if (hot && hot.ready) hot.ready((d) => { if (d && typeof d.q === 'string' && !$('q').value) $('q').value = d.q; });
 use('dictation').then((d) => {
   if (!d) return; dict = d; $('mic').hidden = false; $('micno').hidden = true;
-  d.onPartial(({ text: t }) => { if (dictOn) $('q').value = (dictText + ' ' + t).trim(); });
+  d.onPartial(({ text: t }) => { if (dictOn) { $('q').value = (dictText + ' ' + t).trim(); STAGE.level(1); grow(); } });
   d.onFinal(({ text: t }) => { if (dictOn) { dictText = (dictText + ' ' + t).trim(); $('q').value = dictText; } });
   d.onState(({ state }) => {
     if (state !== 'idle' || !dictOn) return;
-    dictOn = false; $('mic').setAttribute('aria-pressed', 'false'); if (!busy) thinking(false);
+    dictOn = false; $('mic').setAttribute('aria-pressed', 'false'); if (!busy) { thinking(false); look('idle'); }
     if (dictText) ask(dictText, { voice: true });
   });
 });

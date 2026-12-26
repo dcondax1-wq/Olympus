@@ -32,7 +32,7 @@
 // form or letter is private: the model that chats only gets "[shown to him]". Pictures are never stored. No outside host in this file.
 // iPhone Safari 16: plain ES2020, no regex lookbehind. Test: tests/test_jarvis_senses.mjs.
 
-import { safe as safeHands, sentences } from './now.js?v=3';
+import { safe as safeHands, sentences } from './now.js?v=4';
 
 export const MAX_EDGE = 1280, MAX_KB = 300, MAX_PICS = 3;
 export const STORE = { told: 'jarvis.eyes.told', personal: 'ren.personal.v1', lock: 'ren.personal.lock', prev: 'ren.personal.prev' };
