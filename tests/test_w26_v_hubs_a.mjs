@@ -26,7 +26,7 @@ await Promise.all([0, 1].map(async () => { while (q.length) {
   check(h + ': draws with effects off, no label under the sheet', !r.err && !r.nogl && !r.under.length, r);
   await p.setViewportSize({ width: 402, height: 874 }); await p.waitForTimeout(200); await p.reload(); await p.waitForFunction('window.HUB && HUB.ready', null, { timeout: 40000 }).catch(() => {});
   await p.click('.hub-more'); await p.waitForTimeout(700); const open = await p.evaluate(() => HUB.probe()), low = await p.evaluate(() => { const n = document.querySelector('.hub-nav'); return !!(n && n.nextElementSibling); }); check(h + ': nothing hangs under the last row of buttons', !low); check(h + ': the picture stays when the sheet opens', open.lit >= 6 && !(await blackStrip(p)), open);
-  if (h === 'lifemap' || h === 'streaks') { await p.close(); continue; }          // reads this phone, needs no signal
+  if (h === 'lifemap' || h === 'streaks' || h === 'vol') { await p.close(); continue; }          // read this phone, or have a second file to fall back on (vol)
   await p.route('**/nq/hubs/*.json*', (x) => x.abort()); await p.reload(); await p.waitForTimeout(900);
   const off = await p.evaluate(() => ({ say: document.getElementById('hubFallback').textContent, heads: [...document.querySelectorAll('.hub-card h2')].filter((e) => e.offsetParent).length, card: document.querySelector('.hub-card').offsetHeight }));
   check(h + ': no signal = one plain line, no empty headings', /did not load/.test(off.say) && !/json|\.\.|404/.test(off.say) && !off.heads && off.card < 200, off); await p.close();
