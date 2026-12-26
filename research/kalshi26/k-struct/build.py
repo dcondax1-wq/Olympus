@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 V = {
     "V1:KXVENEZUELALEADER-26DEC31": ("BET", "Kalshi does not mark this event as one-winner, and its rules let two people qualify (one sworn in, one serving). Two YES would pay $9 on a $10 set."),
     "V1:KXTSAXMASPEAKDAY-26": ("REAL", "Only one day can be the busiest; on a tie the YES holders share $1 and NO gets the rest, so the set still pays its minimum."),
+    "V3:KXGOVTCUTS-28": ("REAL", "Spending $1000bn below the Q4 2024 level is also $250bn below it; same series, same quarters."),
+    "V5:KXIMPEACH-29": ("NEAR", "Impeached before Jan 1 is also before Jan 20; only the later contract spells out that the president must be in office when it passes."),
     "V8:RSA1024-2027": ("REAL", "Both: verifiable prime factors of RSA-1024 first released before Jan 1 2028."),
     "V8:RSA1024-2028": ("REAL", "Both: verifiable prime factors of RSA-1024 first released before Jan 1 2029."),
     "V8:CRUZRUN-2026": ("REAL", "Kalshi asks for a public announcement reported by a source; every such announcement also counts on Polymarket."),
@@ -20,7 +22,7 @@ V = {
     "V8:PNP-2027": ("NEAR", "Kalshi accepts more bodies (any equivalent recognition body) than Polymarket's closed list."),
     "V8:SAXANH-2026": ("NEAR", "Kalshi also counts an act that forces an election within 60 days before the date is set; Polymarket needs the formal dissolution."),
     "V8:ARCTOKEN-2026": ("NEAR", "Kalshi counts any tradable token of the project, Polymarket only a governance token."),
-    "V8:NOEM-2026": ("NEAR", "Kalshi needs her out of every post, Polymarket the announcement; the listed quote was not there in the book."),
+    "V8:NOEM-2026": ("NEAR", "Kalshi needs her out of every post, Polymarket counts the announcement alone."),
     "V8:FACTORP-2027": ("BET", "Kalshi pays on one news report from one source; Polymarket needs a journal, an academy or two sources. A wrong report loses both legs."),
     "V8:ZELPUTIN-2026": ("BET", "Kalshi counts a phone call, Polymarket only a meeting in person."),
     "V8:HUANG-2026": ("BET", "Kalshi counts any charge in the US or Singapore, Polymarket only a US federal one."),
