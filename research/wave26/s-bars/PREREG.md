@@ -116,3 +116,5 @@ Shifting the clock 1-4 minutes changes two things at once: which minutes make a 
 keeps every 5-minute candle EXACTLY as it is and moves only the hours. relabel.py unchanged otherwise, LIT and ATLAS, 2026.
 - If :05 / :10 / :15 keep most of the :00 profit (mean at least 75%), the loss at :01-:04 comes from the candles. If they fall as far as :01-:04, the hours are what was fitted. In between: both.
 - Diagnostic, no pick. 3 + 3 looks, total 244.
+
+Outcome of H: 83% (ATLAS), 80% and 83% (LIT) kept, above the 75% line: the loss at :01-:04 comes from the candles, not the hours.

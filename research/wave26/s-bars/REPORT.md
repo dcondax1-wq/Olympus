@@ -114,7 +114,24 @@ worse in 2026 Jan-Jun (-$1,201 to -$4,237), so it fails its marks. Worth watchin
 The IB extension makes $18,084 to $21,273 since Nov 2021 on all 18 charts and sizes. At $250 risk it passes a 25K eval within 60 sessions only 18% of the time on 2021-25 starts
 (18% blown, the rest unfinished) and 40% on 2026 starts (60% blown). Steady, too slow alone, and already marked fragile.
 
+## 10. Is it the candles or the trading hours? The candles
+A 1 to 4 minute shift moves both. A 5, 10 or 15 minute shift keeps every candle the same and moves only the hours (2026, the repo's own code).
+
+| 2026 profit kept, average | candles and hours shifted (1-4 min) | only hours shifted (5, 10, 15 min) |
+|---|---|---|
+| ATLAS, three rules added up ($31,915) | 40% | **83%** ($24,830 to $27,394) |
+| LIT, 1 micro ($6,159) | 32% | **80%** ($4,507 to $5,543) |
+| LIT, own size ($40,432) | 45% | **83%** ($31,160 to $38,075) |
+
+So the hours are sturdy: being 5 to 15 minutes off costs about a fifth. The exact candles are what both bots hang on. Two readings fit: the settings were fitted to those candles,
+or other traders really act on :00 / :05 closes. The unseen weeks (section 3) lean to the first, on few trades.
+
+## 11. Splitting the $250 over several candle starts
+Fails 2 of its 3 marks (2026, ATLAS on :01-:04 at $62.50 each, against the average single shifted clock at $250): net $15,748 against $13,127, but the worst drop is not smaller
+($3,586 against $3,404) and the 25K eval odds are worse (34% against 47%). One micro is often more than $62.50 of risk, so it risks more a day, and the clocks tend to lose together.
+
 ## What this cannot tell
+- Totals for 2026 differ by about $100 to $600 between tables: section 3 runs exits on 1-minute bars and to the last bar in the file, the others use 5-minute bars or stop on Dec 17.
 - 1-minute data exists for 2026 only, so the shifted clock cannot be checked on 2021-25. Section 4 is the nearest check there.
 - Shifted candles straddle 09:30 and other round times, which can cost ATLAS some honest information. So 43% is an estimate, not a law.
 - Range, volume and tick bars built from 5-minute data are coarser than real ones; we have no tick count. The finer 2026 versions from 1-minute data did worse:
@@ -124,9 +141,10 @@ The IB extension makes $18,084 to $21,273 since Nov 2021 on all 18 charts and si
 
 ## Trust checks
 My detector equals the repo's own ATLAS generator trade for trade: 1,423 of 1,423 on NQ, 474 of 474 on ES (`parity.json`). A bar counts only after its last
-source candle closed; a test cuts the data mid-day and proves no earlier bar changes. 236 variants and looks in all, written down before they ran
-(`PREREG.md` + addenda A-E). Section 9 and the break-even ticks were looked at first and written down after (addendum F), so they are description, not a test. LIT on the real clock equals the
+source candle closed; a test cuts the data mid-day and proves no earlier bar changes. 244 variants and looks in all, written down before they ran
+(`PREREG.md` + addenda A-E, G, H). Section 9 and the break-even ticks were looked at first and written down after (addendum F), so they are description, not a test. LIT on the real clock equals the
 stored run: 120 of 120 trades.
 
 Re-run: `cd research/wave26/s-bars`, then `python -X utf8 run.py` with `parity`, `charts NQ`, `charts ES`, `chop 100`, `one`, `phase 100`, `starts`,
-`shake NQ 30 0-3`, `shake NQ 30 4-6`, `shake ES 30 1-1`, `score` (about 10 minutes in all); then `python -X utf8 relabel.py` (sections 7 and 8, 1 minute).
+`shake NQ 30 0-3`, `shake NQ 30 4-6`, `shake ES 30 1-1`, `score` (about 10 minutes in all); then `python -X utf8 relabel.py` (sections 7 and 8, 1 minute),
+`hours.py` (section 10, 35 seconds) and `split.py` (section 11, 1 second).

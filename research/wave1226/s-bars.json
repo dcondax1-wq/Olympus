@@ -1,6 +1,6 @@
 {
 "lane": "s-bars",
-"done": false,
+"done": true,
 "summary": "Renko, range, volume, tick and Heikin-Ashi charts do not make ATLAS or the near misses better. ATLAS and LIT keep only about 30% to 45% of their 2026 test profit when the same candles start a few minutes later, and ATLAS's 2021-25 profit is gone after 6.5 extra ticks a trade.",
 "items": [
 {
@@ -57,10 +57,20 @@
 "t": "ATLAS's 2021-25 profit ($17,224) is gone after 6.5 extra ticks a trade. At the repo's cost file (12 ticks in from 3 real fills, 10 out assumed) it loses $26,900 to $35,900 there; 2026 stays up at least $25,000.",
 "k": "found",
 "p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "It is the candles, not the hours: with the same candles and all hours 5 to 15 minutes late, ATLAS keeps 83% of its 2026 test profit and LIT 80% to 83%.",
+"k": "found",
+"p": "research/wave26/s-bars/REPORT.md"
+},
+{
+"t": "New idea tested: split the $250 over four candle starts. Fails: the worst drop is not smaller ($3,586 against $3,404) and 25K eval odds fall from 47% to 34%.",
+"k": "test",
+"p": "research/wave26/s-bars/REPORT.md"
 }
 ],
 "wire": [
-"docs/TESTED_AND_REJECTED.md, add at the end: - 2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on Renko, range, volume, tick-proxy, Heikin-Ashi and 10 / 15 min bars (`research/wave26/s-bars/`, PREREG 5d5e9d48, 152 variants, $250 risk, costs in): 0 of 62 pass, White p 0.90; ATLAS together 2021-25 +$17,224 on the 5m clock, others -$20,170 to +$12,970. Same candles started :01-:04 in 2026: $9.5k-$17.3k against $30.9k. LIT the same way, 1 micro 2026: $6,159 against $764-$3,740. ATLAS 2021-25 breaks even at 6.5 extra ticks a trade. Agreement filter also REJECTED (book p 0.23, ES disagrees)."
+"docs/TESTED_AND_REJECTED.md, add at the end: - 2026-12-26 s-bars, ATLAS + AMD / Turtle 1h / ACD A / ACD C / IB extension on Renko, range, volume, tick-proxy, Heikin-Ashi and 10 / 15 min bars (`research/wave26/s-bars/`, PREREG 5d5e9d48, 152 variants, $250 risk, costs in): 0 of 62 pass, White p 0.90; ATLAS together 2021-25 +$17,224 on the 5m clock, others -$20,170 to +$12,970. Same candles started :01-:04 in 2026: $9.5k-$17.3k against $30.9k. LIT the same way, 1 micro 2026: $6,159 against $764-$3,740. ATLAS 2021-25 breaks even at 6.5 extra ticks a trade. Hours alone 5-15 min late: 80-83% kept, so it is the candles. Split over 4 starts REJECTED (eval 34% against 47%). Agreement filter also REJECTED (book p 0.23, ES disagrees)."
 ],
 "left": [
 "The shifted clock is checked on 2026 only: 1-minute data for 2021-25 is not in the repo.",
