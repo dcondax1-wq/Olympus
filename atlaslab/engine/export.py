@@ -37,7 +37,7 @@ def prior_art() -> dict:
     out = {}
     for k, (n, _, _, pat) in D.SETUPS.items():
         hit = [x for x in L if re.search(pat, x[:400], re.I)]
-        out[k] = {"n": len(hit), "last": re.sub(r"[`*]", "", hit[0])[:220] if hit else ""}
+        out[k] = {"n": len(hit), "last": re.sub(r"[`*]", "", hit[0])[:140] if hit else ""}
     return out
 
 
@@ -132,7 +132,7 @@ def thin(x, n=120):
 
 def flat(r):
     """a strategy's numbers for the page: $ and R on 1 MNQ, costs in."""
-    return {"n": r.get("n", 0), **{a: r[b] for a, b in (("win", "win"), ("pf", "pf"), ("net", "net"), ("net_r", "netR"), ("avg_r", "avgR"), ("per_week", "perWeek"), ("dd", "dd"), ("sharpe", "sharpe"), ("sortino", "sortino"), ("t", "t")) if b in r}}
+    return {"n": r.get("n", 0), **{k: r[k] for k in ("win", "pf", "avgR", "netR", "net", "avgPts", "perWeek", "t", "dd", "ddR", "sharpe", "sortino", "risk", "score") if k in r}}
 
 
 def build(log=print):
@@ -153,7 +153,7 @@ def build(log=print):
     # ---- which strategies the page carries (all stay in memory): everything checked, its ancestors, the best and the worst of each family
     rank = sorted(ss, key=lambda e: -e["res"]["score"])
     keep = {e["id"] for e in ss if "skeptic" in m.checks.get(e["id"], {})}
-    keep |= {e["id"] for e in [e for e in rank if "confirm" in m.checks.get(e["id"], {})][:90]} | {e["id"] for e in rank[:60]}
+    keep |= {e["id"] for e in [e for e in rank if "confirm" in m.checks.get(e["id"], {})][:50]} | {e["id"] for e in rank[:60]}
     by = {}
     for e in rank:
         by.setdefault(e["fam"], []).append(e["id"])
@@ -167,37 +167,35 @@ def build(log=print):
                 todo.append(p)
     order = {"Out-of-Sample Supported": 0, "Under Review": 1, "Inconclusive": 2, "Rejected": 3}
     sel = sorted((e for e in ss if e["id"] in keep), key=lambda e: (order[J[e["id"]]["status"]], "skeptic" not in m.checks.get(e["id"], {}), -e["res"]["score"]))
-    detail = {e["id"] for e in sel if "confirm" in m.checks.get(e["id"], {})} | {e["id"] for e in rank[:40]}
+    detail = {e["id"] for e in sel if "skeptic" in m.checks.get(e["id"], {})} | {e["id"] for e in rank[:30]}
     items, series, skitems = [], {}, []
     looked = {m.line(m.exp[i]) for i, c in m.checks.items() if "holdout" in c}
     for e in sel:
         id, r, c, j = e["id"], e["res"], m.checks.get(e["id"], {}), J[e["id"]]
         it = {"id": id, "name": D.name(e["dna"]), "family": e["fam"], "status": j["status"], "why": j["why"], "dna": D.parts(e["dna"]), "genes": e["dna"], "gen": e["gen"], "root": m.line(e),
               "at": e["at"], "change": e.get("change"), "origin": e["why"], "parents": e["parents"], "children": kids.get(id, [])[:40],
-              "stats": flat(r), "measured": "2021-10 to 2024-12",
-              "stages": {"search": flat(r), **{k: dict(flat(c[k]["res"]), ok=c[k]["res"]["ok"]) for k in ("confirm", "holdout") if k in c}},
-              "holmP": j["holm"], "luck": j.get("dsr"), "known": art.get(e["dna"]["setup"]["k"])}
+              "stats": {k: v for k, v in (("search", flat(r)), *((k, dict(flat(c[k]["res"]), ok=c[k]["res"]["ok"])) for k in ("confirm", "holdout") if k in c))},
+              "holmP": j["holm"], "dsr": j.get("dsr"), "known": art.get(e["dna"]["setup"]["k"])}
         yr = {}
         for y in r.get("years", []) + [y for k in ("confirm", "holdout") if k in c for y in c[k]["res"].get("years", [])]:
-            o = yr.setdefault(str(y["y"]), {"n": 0, "net": 0, "netR": 0})
-            for k in o:
+            o = yr.setdefault(y["y"], {"y": y["y"], "n": 0, "netR": 0, "net": 0})
+            for k in ("n", "netR", "net"):
                 o[k] = round(o[k] + y[k], 2)
-        it["by"] = {"year": yr}
+        it["by"] = {"year": [yr[k] for k in sorted(yr)]}
         if id in detail and not D.check(e["dna"]):
             z = "2099-12-31" if "holdout" in c else CONFIRM[1] if "confirm" in c else SEARCH[1]
             tr = BT.trades(e["dna"], SEARCH[0], z)
             if len(tr):
                 x, d = tr["nr"].to_numpy(), tr["day"].dt.strftime("%Y-%m-%d").to_numpy()
                 eq = np.cumsum(x)
-                op = d <= CONFIRM[1]
-                if "confirm" in c:                                # the headline numbers: every open year, never the sealed months
-                    it["stats"], it["measured"] = flat(BT.measure(tr[op], SEARCH[0], CONFIRM[1])), "2021-10 to 2026-06"
-                it["equity"] = [[a, round(float(b), 2)] for a, b in thin(zip(d, eq))]
+                dd = eq - np.maximum.accumulate(np.r_[0.0, eq])[1:]
+                it["dd"] = [[a, round(float(b), 1)] for a, b in thin(zip(d, dd), 45)]
+                it["equity"] = [[a, round(float(b), 1)] for a, b in thin(zip(d, eq), 90)]
                 h = np.histogram(np.clip(x, -1.5, 4), bins=np.arange(-1.5, 4.26, 0.25))[0]
                 it["spread"] = {"from": -1.5, "step": 0.25, "n": h.tolist()}
                 v = vix[np.searchsorted(t.iso, d)]
                 u = tr["usd"].to_numpy()
-                it["by"]["regime"] = {k: {"n": int(q.sum()), "net": round(float(u[q].sum())), "netR": round(float(x[q].sum()), 1)} for k, q in ((f"VIX up to {vmed:.0f}", v <= vmed), (f"VIX above {vmed:.0f}", v > vmed))}
+                it["by"]["regime"] = [{"k": k, "n": int(q.sum()), "netR": round(float(x[q].sum()), 1), "net": round(float(u[q].sum()))} for k, q in ((f"VIX up to {vmed:.0f}", v <= vmed), (f"VIX above {vmed:.0f}", v > vmed))]
                 it["examples"] = [{"date": a, "side": "long" if q == 1 else "short", "time": w.strftime("%H:%M"), "r": round(float(b), 2)} for a, q, w, b in zip(d[-6:], tr["side"][-6:], tr["et"][-6:], x[-6:])]
                 y = np.zeros(len(t.iso))
                 y[np.searchsorted(t.iso, d)] = x
@@ -206,10 +204,10 @@ def build(log=print):
             sk = c["skeptic"]["res"]
             h = c.get("holdout", {}).get("res")
             A = skeptic.assessment(sk, j["dsr"], N, c["confirm"]["res"], h, m.line(e) in looked)
-            it["skeptic"] = A
-            tests = [{"id": q["id"], "name": q["label"], "pass": q["pass"], "must": q["must"], "detail": q["detail"]} for q in sk["tests"]]
-            tests.append({"id": "luck", "name": "After counting every try", "pass": j["dsr"] >= 0.95, "must": True, "detail": f"deflated Sharpe over {N:,} strategies: {skeptic.score_text(j['dsr'])}"})
-            skitems.append({"id": id, "kind": "strategy", "name": it["name"], "at": c["skeptic"]["at"], "status": j["status"], "why": j["why"], "luck": j["dsr"], "drop": sk["drop"], "alive": sk["alive"], "tests": tests, **A, "assessment": A})
+            tests = [{"id": q["id"], "label": q["label"], "name": q["label"], "pass": q["pass"], "must": q["must"], "detail": q["detail"]} for q in sk["tests"]]
+            tests.append({"id": "luck", "label": "After counting every try", "name": "After counting every try", "pass": j["dsr"] >= 0.95, "must": True, "detail": f"deflated Sharpe over {N:,} strategies: {skeptic.score_text(j['dsr'])}"})
+            it["skeptic"] = {"alive": sk["alive"], "tests": [{k: q[k] for k in ("id", "label", "pass", "must", "detail")} for q in tests], "text": A}
+            skitems.append({"id": id, "kind": "strategy", "name": it["name"], "at": c["skeptic"]["at"], "status": j["status"], "why": j["why"], "dsr": j["dsr"], "drop": sk["drop"], "alive": sk["alive"], "tests": tests, **A, "text": A})
         items.append(it)
     stat = Counter(J[e["id"]]["status"] for e in ss)
     write("strategies", {"at": at, "source": SRC, "total": N, "shown": len(items), "statuses": dict(stat), "periods": {"search": SEARCH, "confirm": CONFIRM, "sealed from": "2026-07-01"}, "items": items})
@@ -287,7 +285,7 @@ def luck_summary(m):
 
 def graph(m, J, items, series, art):
     """nodes: setups, features, outcomes, tested ideas, findings; links say what kind of tie it is."""
-    nodes, links = {}, []
+    nodes, links, per = {}, [], {}
 
     def node(id, kind, label, **k):
         nodes.setdefault(id, {"id": id, "type": kind, "label": label, **k})
@@ -299,6 +297,9 @@ def graph(m, J, items, series, art):
         if sum(n["type"] == "experiment" for n in nodes.values()) >= 90:
             break
         o = e["spec"]["outcome"]["f"]
+        per[o] = per.get(o, 0) + 1
+        if per[o] > 18:                                           # one crowded outcome must not fill the map
+            continue
         node(e["id"], "experiment", e["q"], status=j["final"], text=j["why"])
         links.append({"a": e["id"], "b": node("o:" + o, "outcome", T.FEATURES[o]["label"]), "kind": "about"})
         for w in e["spec"]["where"]:

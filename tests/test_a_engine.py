@@ -155,6 +155,19 @@ class Engine(unittest.TestCase):
         m = {"days": 1100, "sr": 0.08, "skew": 0.5, "kurt": 6}
         self.assertGreater(skeptic.deflated(m, 1, 0.0), skeptic.deflated(m, 2000, 0.0))
 
+    def test_rules_from_one_question_are_one_line(self):
+        from atlaslab.engine.memory import Memory
+        m = Memory()
+        q = ideas.relation([{"f": "gap", "op": ">", "v": 0.3}], "o_10_16", "", 1)
+        m._exp({**q, "id": "Q9001", "res": {}})
+        kids = []
+        for i, x in enumerate((0.25, 0.4)):
+            d = D.base("drift", t="10:00", sd=1)
+            d["stop"] = {"k": "atr", "x": x}
+            m._exp({**ideas.strat(d, "", 1, "", ["Q9001"]), "id": f"S900{i}", "res": {}})
+            kids.append(m.line(m.exp[f"S900{i}"]))
+        self.assertEqual(kids, [q["hash"]] * 2)
+
     def test_run_remembers_and_never_repeats(self):
         from atlaslab.engine.memory import Memory, path
         from atlaslab.engine.runner import Run
@@ -169,7 +182,7 @@ class Engine(unittest.TestCase):
         self.assertEqual(len({e["hash"] for e in m.exp.values()}), 100)
         for e in m.relations():
             self.assertLess(e["spec"]["to"], HOLDOUT[0])
-        roots = [m.exp[i]["root"] for i, c in m.checks.items() if "holdout" in c]
+        roots = [m.line(m.exp[i]) for i, c in m.checks.items() if "holdout" in c]
         self.assertEqual(len(roots), len(set(roots)))
         export.build(log=lambda *a: None)
         for n in ("status", "experiments", "strategies", "skeptic", "queue", "journal", "graph"):

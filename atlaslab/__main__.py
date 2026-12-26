@@ -1,22 +1,25 @@
 """python -m atlaslab run --minutes N | luck --worlds N | export | status | ask '<json spec>' | market ... | inbox ...   (paper research only)"""
 import argparse
-import importlib
+import importlib.util
 import json
+import runpy
 import sys
 
 
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] in ("market", "inbox"):                 # the other lanes' commands, when they are there
-        for name in (f"atlaslab.{argv[0]}.__main__", f"atlaslab.{argv[0]}"):
-            try:
-                mod = importlib.import_module(name)
-            except ModuleNotFoundError:
-                continue
-            if hasattr(mod, "main"):
-                return mod.main(argv[1:])
-        print(f"{argv[0]}: not built yet")
-        return 1
+        name = f"atlaslab.{argv[0]}"
+        try:
+            found = importlib.util.find_spec(name)
+        except ModuleNotFoundError:
+            found = None
+        if not found:
+            print(f"{argv[0]}: not built yet")
+            return 1
+        sys.argv = [name] + argv[1:]
+        runpy.run_module(name, run_name="__main__")
+        return 0
     ap = argparse.ArgumentParser(prog="atlaslab", description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="research for N minutes, then export")
