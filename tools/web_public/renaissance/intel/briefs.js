@@ -21,6 +21,10 @@ export function schedule(W, day) {
   const ev = P.expand(W.me.plan.events, day, day).map((e) => ({ at: e.start, text: e.title, end: e.end })), tk = W.me.tasks.filter((t) => !t.done && t.due === day && t.time).map((t) => ({ at: t.time, text: t.text }));
   return [...ev, ...tk].sort((a, b) => (a.at || '00').localeCompare(b.at || '00'));
 }
+/** how many changes were saved on those days (every one of them), where the event list holds only the ones worth a line */
+export const pulseSum = (W, from, to) => arr(W.pulse).reduce((a, d) => a + (d[0] >= from && d[0] <= to ? num(d[1]) || 0 : 0), 0);
+/** the ones worth a line first, and not five from one corner */
+export function standouts(l, n) { const s = [...l].sort((a, b) => b.w - a.w || b.t - a.t), out = [], per = {}; for (const cap of [1, 2, 99]) for (const e of s) { if (out.length >= n) return out; if (out.includes(e) || (per[e.area] || 0) >= cap) continue; per[e.area] = (per[e.area] || 0) + 1; out.push(e); } return out; }
 export function changesSince(W, from, to) { return W.events.filter((e) => e.t >= from && e.t <= (to || W.now)); }
 
 const MAKE = {
@@ -76,11 +80,11 @@ const MAKE = {
   unusual(W) { const a = J.anomalies(W); return { title: 'Unusual', items: a.items.map((x) => ({ text: x.title, sub: x.why, href: 'hub.html?id=anomalies', private: x.private, src: x.evidence[0], tone: x.tone === 'bad' ? 'bad' : '' })), none: a.checked ? `${plural(a.checked, 'check')} made, nothing out of the ordinary.` : 'Not enough days on file to say.' }; },
   chances(W) { return { title: 'Opportunities', items: J.opportunities(W).slice(0, 4).map((x) => ({ text: x.title, sub: `${x.benefit}. ${x.unsure}`, href: 'hub.html?id=opportunity-radar', private: x.private, src: x.evidence[0] })), none: 'Nothing stands out.' }; },
   stuck(W) { return { title: 'What is stuck', items: J.bottlenecks(W).filter((x) => !x.chosen).slice(0, 4).map((x) => ({ text: x.title, sub: x.next, href: 'hub.html?id=bottlenecks', private: x.private, src: x.evidence[0] })), none: 'Nothing is stuck.' }; },
-  olympus(W, k) { const n = k === 'month' ? 30 : k === 'week' ? 7 : 1, l = changesSince(W, W.now - n * 864e5); return { title: 'Olympus', items: l.length ? [{ text: `${plural(l.length, 'change')} in ${n === 1 ? 'the last 24 hours' : `${n} days`}`, sub: cut(l[0].title, 110), href: 'data.html', src: src(W, 'events') }, ...l.slice(1, 3).map((e) => ({ text: cut(e.title, 110), sub: P.dayShort(e.day), href: e.href || 'data.html', src: src(W, 'events') }))] : [], none: 'No change on file.' }; },
+  olympus(W, k) { const n = k === 'month' ? 30 : k === 'week' ? 7 : 1, l = standouts(changesSince(W, W.now - n * 864e5), 3), all = Math.max(l.length, pulseSum(W, P.addDays(W.today, 1 - n), W.today)); return { title: 'Olympus', items: l.length ? [{ text: `${plural(all, 'change')} saved ${n === 1 ? 'today' : `in ${n} days`}`, sub: cut(l[0].title, 110), href: 'data.html', src: src(W, 'events') }, ...l.slice(1, 3).map((e) => ({ text: cut(e.title, 110), sub: P.dayShort(e.day), href: e.href || 'data.html', src: src(W, 'events') }))] : [], none: 'No change on file.' }; },
 };
 export function todaySum(W, day) { const d = day || W.today, s = (l) => l.filter((x) => x.date === d).reduce((a, x) => a + x.usd, 0); return { in: s(W.me.money.income), out: s(W.me.money.spend) }; }
 export function researchNews(W, from) {
-  const out = W.events.filter((e) => e.t >= from && /research|discover|experiment|test|finding|strateg|hypoth/i.test(`${e.kind} ${e.area}`)).map((e) => ({ ...e, src: src(W, 'events') }));
+  const out = W.events.filter((e) => e.t >= from && /^(research|discovery)$/.test(e.kind) && (e.src !== 'Project history' || /\b(nq|backtest|strateg|edge|sessions?|trades?|hypoth|kalshi|lit|atlas|sweep|bars|contracts?|odds|r a day)/i.test(e.title))).map((e) => ({ ...e, src: src(W, 'events') }));
   for (const x of arr(W.files.research && W.files.research.items)) { const t = Date.parse((x.date || '') + 'T17:00:00Z'); if (Number.isFinite(t) && t >= from) out.push({ t, day: x.date, title: cut(x.title, 110), href: '../research/', src: src(W, 'research') }); }
   return out.sort((a, b) => b.t - a.t);
 }

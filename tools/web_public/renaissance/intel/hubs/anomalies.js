@@ -5,7 +5,7 @@ import { h, s, clear, lead, head, kv, evidence, world, link, itemLine } from '..
 
 function strip(v, note) { const lo = Math.min(...v), hi = Math.max(...v), x = (q) => 12 + ((q - lo) / (hi - lo || 1)) * 336, last = v[v.length - 1], sv = s('svg', { viewBox: '0 0 360 58', class: 'mi-strip', role: 'img', 'aria-label': `The last ${v.length} days on one line, the newest marked` }, s('line', { x1: 0, x2: 360, y1: 26, y2: 26 })); v.slice(0, -1).forEach((q, i) => sv.append(s('circle', { cx: x(q), cy: 26 + (((i * 7) % 9) - 4) * 2.2, r: 4 }))); sv.append(s('circle', { cx: x(last), cy: 26, r: 7, class: 'now', 'data-note': note ? '' : null }), s('text', { x: Math.min(320, Math.max(36, x(last))), y: 54, 'text-anchor': 'middle' }, 'Newest')); return sv; }
 export default {
-  id: 'anomalies',
+  id: 'anomalies', range: false,
   async preview(el, core) { const a = anomalies(await world(core)); el.append(h('div', 'mi mi-pv', h('b', '', a.items[0] ? a.items[0].title : 'All calm'), h('small', '', a.items[0] ? a.items[0].how : `${plural(a.checked, 'check')}, nothing odd`))); },
   async mount(el, ctx) {
     const W = await world(ctx.core), a = anomalies(W), root = h('div', 'mi'); clear(el).append(root); this.root = root;

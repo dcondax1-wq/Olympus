@@ -5,7 +5,7 @@ import { h, s, clear, lead, kv, evidence, world, link } from '../mindui.js';
 
 const RING = { minutes: 62, 'an hour': 116, days: 168 };
 function radar(l, on) {
-  const g = s('svg', { viewBox: '0 0 400 400', class: 'mi-radar', role: 'group', 'aria-label': 'Radar: the closer to the middle, the less effort' }), id = 'mi-sg';
+  const g = s('svg', { viewBox: '0 -22 400 422', class: 'mi-radar', role: 'group', 'aria-label': 'Radar: the closer to the middle, the less effort' }), id = 'mi-sg';
   g.append(s('defs', {}, s('linearGradient', { id, x1: 0, y1: 0, x2: 1, y2: 0 }, s('stop', { offset: 0, 'stop-color': 'var(--ac)', 'stop-opacity': 0 }), s('stop', { offset: 1, 'stop-color': 'var(--ac)', 'stop-opacity': .28 }))));
   for (const [k, r] of Object.entries(RING)) g.append(s('circle', { cx: 200, cy: 200, r: r + 20, class: 'rg' }), s('text', { x: 200, y: 200 - r - 26, 'text-anchor': 'middle' }, k.replace(/^./, (c) => c.toUpperCase())));
   g.append(s('path', { d: 'M200 200L388 200A188 188 0 0 0 362 104Z', fill: `url(#${id})`, class: 'sw' }));
@@ -13,7 +13,7 @@ function radar(l, on) {
   return { g, mark(i) { Object.values(at).forEach((n, k) => (k === i ? n.setAttribute('data-on', '') : n.removeAttribute('data-on'))); } };
 }
 export default {
-  id: 'opportunity-radar',
+  id: 'opportunity-radar', range: false,
   async preview(el, core) { const l = opportunities(await world(core)); el.append(h('div', 'mi mi-pv', h('b', '', l[0] ? l[0].title : 'Nothing stands out'), h('small', '', l[0] ? l[0].benefit : 'It looks at your subscriptions, clients, tasks and tests'))); },
   async mount(el, ctx) {
     const W = await world(ctx.core), l = opportunities(W), root = h('div', 'mi'); clear(el).append(root); this.root = root;

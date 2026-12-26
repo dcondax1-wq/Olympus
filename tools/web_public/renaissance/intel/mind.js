@@ -184,8 +184,9 @@ export function linkTest(x, y, wk, tries, seed) {
   const n = x.length, res = (v) => { const r = ranks(v), g = [0, 1].map((k) => mean(r.filter((_, i) => wk[i] === k))); return r.map((q, i) => q - g[wk[i]]); };
   const rx = res(x), ry = res(y), rho = pearson(rx, ry); if (rho == null) return null;
   const G = [0, 1].map((k) => wk.map((w, i) => (w === k ? i : -1)).filter((i) => i >= 0)), R = rng(seed || 7), z = [...ry]; let hit = 0;
-  const T = tries || 600;
-  for (let t = 0; t < T; t++) { for (const g of G) for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), a = z[g[i]]; z[g[i]] = z[g[j]]; z[g[j]] = a; } if (Math.abs(pearson(rx, z)) >= Math.abs(rho) - 1e-12) hit++; }
+  // both sides have mean 0 by now, so the shuffled strength is one sum. A pair no shuffle of the first 600 beats gets 10,000: with hundreds of pairs, 1 in 600 is not rare
+  let T = tries || 600, bar = 0; for (let i = 0; i < n; i++) bar += rx[i] * ry[i]; bar = Math.abs(bar) * (1 - 1e-12);
+  for (let t = 0; t < T; t++) { let s = 0; for (const g of G) { for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)), a = z[g[i]]; z[g[i]] = z[g[j]]; z[g[j]] = a; } for (const i of g) s += rx[i] * z[i]; } if (Math.abs(s) >= bar) hit++; if (t === 599 && T === 600 && hit < 2) T = 10000; }
   const zf = Math.atanh(Math.max(-0.999, Math.min(0.999, rho))), se = 1.06 / Math.sqrt(Math.max(1, n - 3));
   return { rho, p: (hit + 1) / (T + 1), lo: Math.tanh(zf - 1.96 * se), hi: Math.tanh(zf + 1.96 * se), raw: spearman(x, y) };
 }
@@ -213,15 +214,17 @@ export function connections(W) {
       pairs.push({ id: `${a.id}~${b.id}${lag ? '+1' : ''}`, a, b, lag, n, ...t, both, r1, r2, up: { n: hiI.length, v: mean(hiI.map((k) => y[k])) }, down: { n: loI.length, v: mean(loI.map((k) => y[k])) }, cut, from: ds[0][0], to: ds[n - 1][0], pts: ds.map((p, k) => [x[k], y[k], p[0]]) });
     }
   }
-  // Benjamini-Hochberg over EVERY pair tried: the more pairs, the higher the bar
+  // "Holds up" = under 5% chance of even ONE such pair by luck among EVERY pair tried (Bonferroni), and the same sign in both halves. q (Benjamini-Hochberg) is kept beside it
   const S = [...pairs].sort((p, q) => p.p - q.p), m = S.length; let q = 1;
   for (let k = m - 1; k >= 0; k--) { q = Math.min(q, (S[k].p * m) / (k + 1)); S[k].q = q; }
-  for (const p of pairs) p.level = p.q <= 0.1 && p.both ? 'steady' : p.p <= 0.05 ? 'maybe' : 'none';
+  for (const p of pairs) p.level = p.p * m <= 0.05 && p.both ? 'steady' : p.p <= 0.05 ? 'maybe' : 'none';
   const rank = { steady: 0, maybe: 1, none: 2 };
   pairs.sort((p, r) => rank[p.level] - rank[r.level] || Math.abs(r.rho) - Math.abs(p.rho));
   // the same two things on the same day and the day after: only the stronger one is shown, both are counted
   const shown = [], got = new Set(); for (const p of pairs) { const k = p.id.replace('+1', ''); if (!got.has(k)) { got.add(k); shown.push(p); } }
-  return (W._links = { pairs: shown, few: few.sort((a, b) => b.n - a.n), checked: pairs.length, steady: shown.filter((p) => p.level === 'steady').length, maybe: shown.filter((p) => p.level === 'maybe').length, series: D });
+  // three ways to say "busy" against two ways to say "done" is one finding, not six: one per two areas counts, the rest are marked as the same thing
+  const fam = new Set(); for (const p of shown) { const k = `${p.a.area}~${p.b.area}`; p.same = p.level !== 'none' && fam.has(k); if (p.level !== 'none') fam.add(k); }
+  return (W._links = { pairs: shown, few: few.sort((a, b) => b.n - a.n), checked: pairs.length, steady: shown.filter((p) => p.level === 'steady' && !p.same).length, maybe: shown.filter((p) => p.level === 'maybe' && !p.same).length, series: D });
 }
 export const LEVEL = { steady: 'Holds up so far', maybe: 'Could be chance', none: 'No link seen' };
 export const fmtVal = (v, unit) => (v == null ? 'no number' : unit === '$' ? usd(v) : unit === 'min' ? hours(v) : unit === 'pts' ? `${Math.round(v).toLocaleString('en-US')} points` : unit === 'yes/no' ? `${Math.round(v * 100)}% of days` : `${Math.round(v * 10) / 10}`);
