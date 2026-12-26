@@ -13,7 +13,7 @@
 <script>(function(){var t;try{t=localStorage.getItem('site.theme')}catch(e){}var q=/[?&]theme=(light|dark)/.exec(location.search);document.documentElement.setAttribute('data-theme',q?q[1]:t||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'))})()</script>
 <link rel="preload" as="font" type="font/woff2" href="bowlby-one.woff2" crossorigin>
 <link rel="stylesheet" href="site.css?v=11629780">
-<script src="site.js?v=3549517" type="module"></script>
+<script src="site.js?v=14008716" type="module"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the page</a>
@@ -31,7 +31,7 @@
 <div class="two"><div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" required data-miss="Tell us what to call you."><p class="err" id="f-name-e" role="alert"></p></div>
 <div class="field"><label for="f-phone">Phone</label><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required data-miss="We call this number to confirm."><p class="err" id="f-phone-e" role="alert"></p></div></div>
 <div class="two"><div class="field"><label for="f-what">What are we doing?</label><select id="f-what" name="what"><option>Cut</option><option>Cut and beard</option><option>Skin fade</option><option>Beard only</option><option>Kid&#x27;s cut (under 12)</option><option>Hot towel shave</option></select></div>
-<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"></div></div>
+<div class="field"><label for="f-day">Best day</label><input id="f-day" name="day" type="date"><p class="err" id="f-day-e" role="alert"></p></div></div>
 <div class="field"><label for="f-about">How do you want it?</label><textarea id="f-about" name="about" rows="3"></textarea></div>
 <button class="btn go" type="submit">Save my chair</button>
 <p class="note">We text back to confirm. Running late? Text us, we hold the chair ten minutes.</p></form>

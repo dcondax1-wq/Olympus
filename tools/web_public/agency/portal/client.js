@@ -68,7 +68,7 @@ function draw(keep) {
   if (!tab) tab = t.live && K.monthsOf(P).length ? 'report' : 'project';
   document.title = `${it.name}: website project`;
   const mine = !t.live && t.waiting === 'you', open = t.live && P.links.site ? ['Open your site', P.links.site] : !t.live && P.links.draft ? ['Open the draft', P.links.draft] : null;
-  app.innerHTML = `${P.sample ? '<p class="sample">Sample: a made-up business, so you can see how your page will look.</p>' : ''}<section class="top${t.live ? ' live' : ''}"><div class="say"><p class="soft">${esc(it.name)}</p><h1>${esc(t.head)}</h1><p class="line">${esc(t.line)}</p>
+  app.innerHTML = `${P.sample ? '<p class="sample">Sample: a made-up business with made-up numbers, so you can see how your page will look.</p>' : ''}<section class="top${t.live ? ' live' : ''}"><div class="say"><p class="soft">${esc(it.name)}</p><h1>${esc(t.head)}</h1><p class="line">${esc(t.line)}</p>
 <div class="steps" role="img" aria-label="${t.n} of ${t.total} steps done">${t.rows.map((r) => `<i class="${r.done ? 'on' : t.now && r.id === t.now.id ? 'now' : ''}"></i>`).join('')}</div><p class="count">${t.n} of ${t.total} steps done${P.asof ? `, as of ${K.niceDay(P.asof)}` : ''}</p>${P.msg ? `<p class="note">${esc(P.msg)}</p>` : ''}
 <div class="btnrow">${open ? `<a class="btn main" href="${esc(open[1])}" target="_blank" rel="noopener noreferrer">${open[0]}</a>` : ''}${mine ? answer(t.now.title, !open) : ''}</div></div>
 <div class="stage">${sitePhone(it, t.build, { real: true })}</div></section>
