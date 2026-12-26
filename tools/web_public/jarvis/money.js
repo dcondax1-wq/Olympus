@@ -33,6 +33,12 @@ export function norm(q) {
   return n.replace(/ (\d+) hundred (?:and )?(\d{1,2}) (?!(?:dollar )?(?:times|loss|losses|wins?|days?) )/g, (m, a, b) => ` ${a * 100 + +b} `).replace(/ (\d+) hundred /g, (m, a) => ` ${a * 100} `).replace(/ (\d+(?:\.\d+)?)k (?!(?:#|eval|evals|account|zlarior|builder|rapid|plan|one|2 |funded)\b)/g, (m, a) => (/^(25|50|75|100|150|200|300)$/.test(a) ? m : ` ${Math.round(a * 1000)} dollars `)).replace(/ one (?=(day|payout|loss|win|trade|week|micro|mini|month|session)s? )/g, ' 1 ').replace(/ dollars dollars /g, ' dollars ').replace(/\s+/g, ' ');
 }
 
+/** a day he calls by its name: "black friday" = the day after the 4th Thursday of November, the last one that was */
+export function named(q, now) {
+  if (!/black friday/i.test(str(q))) return q; const d = new Date(now || Date.now()), at = (y) => { const w = new Date(Date.UTC(y, 10, 1)).getUTCDay(); return 1 + (11 - w) % 7 + 22; }; let y = d.getUTCFullYear(); if (d.getTime() < Date.UTC(y, 10, at(y))) y -= 1;
+  return str(q).replace(/(the )?black friday/gi, y === d.getUTCFullYear() ? `november ${at(y)}` : `november ${at(y)} ${y}`);
+}
+
 /* ================================================================ the parts of the question */
 const AM = '(\\d+(?:\\.\\d+)?)(?: dollars)?', LOSS = '(?:loss|losses|loses|losers?|hits?|drops?|red days?|losing days?|down days?|bad days?|stops?|stopouts?)', WIN = '(?:wins?|winners?|gains?|green days?|winning days?|good days?|up days?)', PAYW = '(?:payouts?|checks?|withdrawals?|cash ?outs?)';
 const isLose = / (lose|loses|losing|loss|losses|drop|drops|dropping|down|bleeds?|burns?|hit|hits|gives? back|blows? through|red|bad|ugly|falls?) /, isWin = / (win|wins|winning|make|makes|making|gain|gains|up|add|adds|earns?|green|good|profit|big|great|puts? (?:on|up)|brings? in) /;
@@ -90,6 +96,7 @@ export function createMoney(h) {
 
   /** the question in parts. ctx.last = the one before it: a short "and if it loses 400" takes the account, the day or the subject from there */
   function read(q, ctx) {
+    q = named(q, ctx && ctx.now);
     const c = ctx || {}, n = norm(q), w1 = who0(n), w = (w1.a || []).length || w1.any25 ? w1 : who0(q), f = { q, n, k: (w.a || []).slice(), any25: !!w.any25, r50: !!w.r50, lit: !!w.lit, per: period(n.replace(/ (1st|2nd|3rd) (?=(one|rapids?|25k?|50k|eval|account|atlas|zlarior|builder|payout|trade|half|quarter) )/g, ' '), c.now), leans: false }, last = str(c.last).trim();
     // "what did atlas make in march" is the march that was, not the one to come
     if (f.per.any && / (did|was|were|made|lost|won|paid|went) /.test(n) && !IFW.test(n)) { const t = ymd(c.now); for (const x of ['month', 'day']) if (f.per[x] && f.per[x] > t.slice(0, x === 'month' ? 7 : 10) && !/ (tomorrow|next) /.test(n)) f.per = { ...f.per, [x]: `${+f.per[x].slice(0, 4) - 1}${f.per[x].slice(4)}` }; }
@@ -363,10 +370,24 @@ export function createMoney(h) {
     return { ...x, say: `${yn}${x.say}${per.month && !k && !bot ? '\nTrades closed by hand can be missing from the log: the account balances are the truth.' : ''}` };
   }
 
+  /** "can the 50k pay out", "when do i get paid from the 25k #2": an eval never pays (12-25: he got its pass odds instead) */
+  function onEval(f, F) {
+    const { n, m } = f, k = f.k.length === 1 ? f.k[0] : null, A = k && k !== 'atlas' ? F.acc(k) : null; if (!A || A.funded || A.need == null || m.amounts.length || m.ev.length || m.rate) return null;
+    if (!/ (can|could|when|will|does|is|able|how soon) /.test(n) || !/ (pay|pays|paid|payouts?|pay ?out|cash ?out|withdraw\w*|take (some |any |the )?(money|cash)( out)?) /.test(n) || / (odds|chances?|likely|funded|once|after|if|often|every|each|between|most|max|maximum|min|minimum|biggest|smallest|for|cost|price|split|tax|rules?|days?|hours?|did|was) /.test(n)) return null;
+    const at = F.one(`pay.${PLAN[k]}.firstat`); return F.out('pay.eval', `Not yet: ${A.N} is still an eval, and an eval never pays out. It needs ${F.U(A.need)} more to pass${A.asof}. Then it is funded and starts at $0${at != null ? `: the first payout comes at ${F.U(at)} of profit` : ''}.`, [`acct.${k}.to_pass`]);
+  }
+  /** "how much did lit lose me for real": a bot without a period = since it went live */
+  function botEver(f, F) {
+    const { n } = f; if (f.per.any || f.m.amounts.length || f.m.ev.length || !/ (made|make|makes|lost|lose|cost|earned|earn|done|doing) /.test(n) || !/ (how much|what|did|has|is|total|overall) /.test(n)) return null;
+    if (/ (account|accounts|50k|25k|rapid|if|can|could|will|would|need|needs|per|a (day|week|month)|to (pass|win)|room|limit|backtest|paper|test|average|usually|rule|stop) /.test(n)) return null;
+    const b = / lit /.test(n) && !/ atlas /.test(n) ? 'LIT' : / atlas bot /.test(n) && !/ lit /.test(n) ? 'ATLAS' : null; return b ? F.line(`live.bot-${b}.usd`) : null;
+  }
+
   /* ================================================================ the one answer */
   function solve(q, B, ctx) {
     const c = ctx || {}, now = B.now, f = read(q, { ...c, now }), F = facts(B), today = ymd(now), { n } = f; if (n.split(' ').length > 40) return null;
     if (/ (wake|unpause|resume|rearm|arm|switch (it )?on|shut (it )?(down|off)|turn (\w+ ){0,3}(on|off)|start (the |my )?(bots?|trading|pc|atlas|lit)|go live now) /.test(n) && !/ (if|instead|since) /.test(n)) return null;      // a wish to act is never a question here
+    const g = onEval(f, F) || botEver(f, F); if (g) return g;
     const about = f.k.length || f.any25 || ACCTW.test(n) || f.leans || f.per.any || f.half || / (green|red|winning|losing) days? | since (we|day 1|the start) | day (ever|so far|of all time|yet) | (which|what) day (did|was|were|have|has) (we|i|our|my) | (last|past|these) \d weeks /.test(n); if (f.ghost && !OUT.test(n)) { const l = F.line('accts.count'), b = F.line(f.ghost.kind === 'rapid' ? 'accts.count' : 'acct.atlas.balance'); if (l && b) return { ...l, id: 'no.' + f.ghost.kind + '50', say: f.ghost.kind === 'rapid' ? `You have no Rapid 50K account. Your two Rapids are both 25K: Rapid EOD 25K and Rapid EOD 25K #2.\n${l.say}` : `There is no ATLAS 50K. ATLAS is the funded 25K; the 50K is Zlarior's, and it is still an eval.\n${b.say}` }; }
     if (OUT.test(n) && !/ (calls? it|no calls?) /.test(n)) return null; if (/ (explain|what does .*(?:mean|do|say)|mean|means|meaning|how does|how do the odds|why|should i|is it worth|remind|add|write|text) /.test(n) && !/ should i be (ok|okay|good) /.test(n)) return null;
     const x = paidYet(f, F) || payoutSums(f, F, c) || (about || f.m.pay || / (round trip|commission|coupon|activation|activate) /.test(n) || / (hold|hedge|hedging|copy|overnight|payout|payouts|pass|live|max loss|drawdown|floor) /.test(n) ? rulesOf(f, F) || sumsOn(f, F) || clocks(f, F, today) || odds(f, F) || results(f, F, B, today) : null);

@@ -37,7 +37,7 @@ def static():
     urls = set(re.findall(r"https?://[\w./-]+", js)) - {"http://www.w3.org/2000/svg"}
     check("no outside host but the repo's own files", all(u.startswith("https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/") for u in urls), urls)
     head = src["index.html"].split("</head>")[0]
-    check("theme switch before the first stylesheet", 0 < head.find("theme.js?v=7") < head.find('rel="stylesheet"'))
+    check("theme switch before the first stylesheet", 0 < head.find("theme.js?v=8") < head.find('rel="stylesheet"'))
 
 
 NODE = r"""

@@ -93,8 +93,8 @@ def static_kit(app, name, reads=(), storage=None, allow_urls=()):
     check(f"a. the files: {', '.join(names)}", all(os.path.isfile(os.path.join(d, n)) for n in names), [n for n in names if not os.path.isfile(os.path.join(d, n))])
     html, js, core, css = (read(os.path.join(d, n)) for n in ("index.html", f"{app}.js", f"{app}core.js", f"{app}.css"))
     lines = html.splitlines()
-    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o52" in ln), -1)
-    check(f'a. the kit: olympus.css?v=o9, agora.css after it, themes.js, olympus.js?v=o52 data-app="{app}", the intro tag on the very next line',
+    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o53" in ln), -1)
+    check(f'a. the kit: olympus.css?v=o9, agora.css after it, themes.js, olympus.js?v=o53 data-app="{app}", the intro tag on the very next line',
           html.index("../olympus/olympus.css?v=o9") < html.index("../olympus/agora.css") < html.index(f"{app}.css") and "../olympus/themes.js?v=o14" in html
           and f'data-app="{app}"' in lines[i] and (lines[i + 1].strip() == INCLUDE or (lines[i + 1].startswith("<script>") and "'../olympus/intro-app.js?v=i17'" in "".join(lines[i + 1:i + 4])))   # fix-nqbudget (12-21): or the inline loader on the next line that adds the same intro-app.js?v=i17 only when the film will play
           and html.count("intro-app.js") == 1, lines[i:i + 2])

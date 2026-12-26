@@ -545,7 +545,7 @@ export function createBook(C) {
     const span = (l) => { const s = l.slice().sort((a, b) => String(a.hm).localeCompare(String(b.hm))), z = l.filter((t) => t.out).sort((a, b) => String(a.out).localeCompare(String(b.out))); return { first: s[0], last: s[s.length - 1], end: z[z.length - 1] }; };
     const sidesSay = (L, S) => { const f = (q, w) => (q.length ? `${pl(cnt(q), w)} (${cents(tot(q), true)})` : `no ${w}s`); return `${f(L, 'long')} and ${f(S, 'short')}`; };
     /* one list of every live trade: the log, and the trades only the Week page has (one of Dec 1 has no bot name). Months and "since the start" are made from it, so December has one total. */
-    const allT = logT.concat(revT.filter((t) => !logT.some((z) => z.d === t.d && z.k === t.k && z.bot === t.bot && z.hm === t.hm)));
+    const allT = logT.concat(revT.filter((t) => !logT.some((z) => z.d === t.d && z.k === t.k && z.hm === t.hm && z.side === t.side)));
     const onFile = (l) => { const q = l.filter((t) => logT.indexOf(t) < 0); return q.length ? ` That is every trade on file: ${cnt(l.length - q.length)} in the trade log and ${cnt(q)} that only the Week page has (${cents(tot(q), true)}).` : ' That is every trade in the trade log.'; };
     const byAcct = (l) => { const ks = [...new Set(l.map((t) => t.k))]; return ks.length > 1 ? ` By account: ${ks.map((k) => `${ACCT[k]} ${cents(tot(l.filter((t) => t.k === k)), true)}`).join(', ')}.` : ''; };
     const J = { page: 'journal' };

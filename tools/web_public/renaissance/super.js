@@ -13,7 +13,7 @@ function set(s) { state = s; B.dataset.state = s; $('st').textContent = WORD[s] 
 const hint = (t) => { $('hint').textContent = t || ''; };
 
 /* ------------------------------------------------------------------ the brain */
-let bp = null; const brain = () => { if (!bp) bp = import('../jarvis/chain.js?v=20').catch(() => { bp = null; return null; }); return bp; };
+let bp = null; const brain = () => { if (!bp) bp = import('../jarvis/chain.js?v=21').catch(() => { bp = null; return null; }); return bp; };
 const J = () => window.JARVIS_SMART || null;
 
 /* ------------------------------------------------------------------ the printer: the words come out like a machine's, the whole answer is in the page at once for a screen reader */

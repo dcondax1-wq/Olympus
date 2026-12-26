@@ -107,4 +107,8 @@ if (process.argv.includes('--page')) {
   const a = await run('at what number does the fifty die'); check('page: the worker loads and answers by meaning', a.st === 'on' && a.by === 'meaning' && a.top === 'floor', a); check('page: only the three known files, without a word of his', out.length === 3 && out.every((u) => !/fifty|die/.test(u)), out);
   out.length = 0; await pg.reload(); const b = await run('at what number does the fifty die'); check('page: the second visit asks nobody', b.st === 'on' && b.top === 'floor' && out.length === 0, [b, out]); console.log('     page:', JSON.stringify([a, b])); await br.close(); srv.close();
 }
+{ /* 12-25: Black Friday is a date; an eval never pays; the page's trades count once whatever bot they are booked to */
+  const { named } = await import('../tools/web_public/jarvis/money.js'), N = (d) => named('on black friday', new Date(d + 'T15:00Z'));
+  check('black friday = the last one that was', N('2026-12-25') === 'on november 27' && N('2026-11-20') === 'on november 28 2025' && N('2027-12-01') === 'on november 26' && N('2028-12-01') === 'on november 24', [N('2026-12-25'), N('2026-11-20')]);
+}
 console.log(`\n${ok}/${ok + bad} passed`); process.exit(bad ? 1 : 0);

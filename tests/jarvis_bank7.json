@@ -345,10 +345,10 @@
    "area": "results",
    "q": "how did the lit bot do in december",
    "right": [
-    "=\\$59[67]"
+    "=\\$425"
    ],
    "money": true,
-   "answer": "-$597.10 in the trade log, -$596.90 with the one trade only the Week page has",
+   "answer": "-$425.30 in the trade log, -$425.10 with the one trade only the Week page has (the Dec 22 trades were ATLAS's)",
    "file": "trading/trades.json + nq/week_review.json",
    "lane": "reach"
   },
