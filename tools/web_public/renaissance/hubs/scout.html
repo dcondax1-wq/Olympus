@@ -44,7 +44,7 @@
   <p class="cr-say" id="crSay" aria-live="polite"></p>
   <p class="cr-one cr-hive-only" id="crOne" hidden></p><!-- team-1225: what the spiders' open calls say about NQ, one sentence (s_grades.js) -->
   <div class="cr-pillrow">
-  <button class="cr-ob-b" id="crObB" type="button" aria-haspopup="dialog" aria-controls="crOb" aria-expanded="false" hidden><canvas class="cr-ob-c" id="crObC" aria-hidden="true"></canvas><span class="cr-ob-t"><b id="crObN">0</b><span id="crObK">Olympus knows</span></span></button>
+  <button class="cr-ob-b" id="crObB" type="button" aria-haspopup="dialog" aria-controls="crOb" aria-expanded="false" hidden><canvas class="cr-ob-c" id="crObC" aria-hidden="true"></canvas><span class="cr-ob-t"><b id="crObN">0</b><span id="crObK">findings</span></span></button>
   <button class="w3-b3d" id="crWeb3d" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Open the 3D web of everything the Scout knows"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><circle cx="4.5" cy="6" r="1.5"/><circle cx="19.5" cy="7" r="1.5"/><circle cx="6" cy="19" r="1.5"/><circle cx="19" cy="18" r="1.5"/><path d="M12 12L4.5 6M12 12l7.5-5M12 12L6 19M12 12l7 6M4.5 6l1.5 13M19.5 7l-.5 11"/></svg>3D web</button>
   <button class="cr-b cr-moreb" id="crMoreB" type="button" aria-expanded="false" aria-controls="crMore"><span>More</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
   </div>
@@ -136,8 +136,8 @@
     </div>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=16"></script>
-<script type="module" src="s_grades.js?v=6"></script><!-- night-1221-spiders: grades + lessons from nq/hubs/spider_signals.json -->
+<script type="module" src="s_scout.js?v=17"></script>
+<script type="module" src="s_grades.js?v=7"></script><!-- night-1221-spiders: grades + lessons from nq/hubs/spider_signals.json -->
 <script type="module">/* the 3D web loads only on tap (hubs/s_web3d.js) */
 const b = document.getElementById('crWeb3d');
 if (b) b.addEventListener('click', async () => { b.setAttribute('aria-expanded', 'true'); try { (await import('./s_web3d.js?v=2')).open(); } catch (e) { b.setAttribute('aria-expanded', 'false'); } });
