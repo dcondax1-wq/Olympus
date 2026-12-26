@@ -56,6 +56,7 @@
     ] },
     { "id": "jarvis", "name": "JARVIS", "items": [
       { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
+      { "t": "Supercomputer", "d": "JARVIS full screen: talk to it, with your Obsidian", "href": "super.html", "added": "2026-12-25" },
       { "t": "Night report", "d": "What the night shift did", "href": "night.html" },
       { "t": "All settings", "d": "Looks, alerts, the PC link", "href": "../settings/" },
       { "t": "iPhone widget", "d": "Your accounts on the Home Screen", "href": "../widget/", "added": "2026-12-19" },

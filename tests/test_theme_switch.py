@@ -36,7 +36,7 @@ PAGES = (
 )
 # full-screen films and the 3D glow scenes stay dark like a cinema screen: the films take ?theme= from the page that frames them, and the
 # Brain view / Knowledge Graph draw additive glow that vanishes on white (a light mode there is a redesign, not a palette)
-FILMS = ("renaissance/index.html", "renaissance/dataroom.html", "renaissance/brainview.html", "renaissance/graph.html")
+FILMS = ("renaissance/index.html", "renaissance/dataroom.html", "renaissance/brainview.html", "renaissance/graph.html", "renaissance/super.html")
 
 THEME_TAG = re.compile(r"""<script\s+src=["']((?:\.\./)*(?:renaissance/)?theme\.js)(\?v=[\w.-]+)?["']\s*>\s*</script>""", re.I)
 CSS_LINK = re.compile(r"""<link\b[^>]*rel=["']stylesheet["'][^>]*>""", re.I)
