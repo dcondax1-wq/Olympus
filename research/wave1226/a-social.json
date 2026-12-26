@@ -87,11 +87,27 @@
    "t": "Feed view, calendar view, and a To post list with a posted tick",
    "k": "new",
    "p": "agency/social/index.html"
+  },
+  {
+   "t": "A door opener for new clients: three finished posts with the shop's own name in one picture, plus the text to send with it. He sends it himself",
+   "k": "new",
+   "p": "agency/social/index.html"
+  },
+  {
+   "t": "Other agency pages can hand a business over by link (trade, name, town, phone, site), and the month is made for it at once",
+   "k": "new",
+   "p": "agency/social/studio.js"
+  },
+  {
+   "t": "The page still works when the browser blocks storage, has no signal message with a try again button, and does not move by itself with reduced motion on",
+   "k": "test",
+   "p": "agency/social/index.html"
   }
  ],
  "wire": [
   "tools/web_public/agency/index.html (a-hq owns it): <a class=\"hq-tile\" href=\"social/index.html\"><b>Social studio</b><small>A month of posts for a client</small></a>",
-  "tools/web_public/sw.js: cache tag bump at landing (new files under agency/social/)"
+  "tools/web_public/sw.js: cache tag bump at landing (new files under agency/social/)",
+  "agency/leads or a-hq lead cards (optional): link social/index.html?trade=<id>&name=<business>&city=<Town, ST>&phone=<phone>&site=<site>. Trade ids: barber salon restaurant cafe bakery plumber roofer landscaper auto gym dentist medspa groomer law"
  ],
  "left": [
   "Saving to Photos through the iPhone share sheet, and recording clips in Safari, were not tried on a real iPhone",

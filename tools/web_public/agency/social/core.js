@@ -35,7 +35,10 @@ const MIX = ['service', 'tip', 'photo', 'check', 'season', 'faq', 'service', 're
 const PAST = new Map();
 /* the lines of the three months before, so a client does not read the same thing twice in a row */
 function recent(pack, common, brand, ym) {
-  const key = pack.id + '|' + (brand.id || '') + '|' + town(brand.city).st + '|', b = { id: brand.id, trade: brand.trade, city: brand.city }; if (!PAST.has(key + ym)) { let m = (+ym.slice(0, 4) - 1) + '-01', last = []; for (; m <= ym; m = shift(m, 1)) { PAST.set(key + m, new Map(last.flatMap((L, i) => L.map(h => [h, i])))); const raw = []; plan(pack, common, b, m, 12, raw, PAST.get(key + m)); last = [...last, raw].slice(-3); } } return PAST.get(key + ym);
+  // one chain from a fixed first month, so the answer never depends on which month was opened first
+  const key = [pack.id, brand.id || '', town(brand.city).st].join('|'), b = { id: brand.id, trade: brand.trade, city: brand.city }, H = PAST.get(key) || PAST.set(key, { m: '2026-01', last: [], by: new Map() }).get(key);
+  for (; H.m <= ym && H.by.size < 600; H.m = shift(H.m, 1)) { const seen = new Map(H.last.flatMap((L, i) => L.map(h => [h, i + 3 - H.last.length]))), raw = []; H.by.set(H.m, seen); plan(pack, common, b, H.m, 12, raw, seen); H.last = [...H.last, raw].slice(-3); }
+  return H.by.get(ym) || new Map();
 }
 export function plan(pack, common, brand, ym, n = 12, raw = [], past = null) {
   past = past || recent(pack, common, brand, ym);
@@ -91,6 +94,9 @@ export function clientMessage(posts, pack, brand, ym) {
   const [y, m] = ym.split('-').map(Number), q = questions(posts, brand).filter(x => x.a !== 'yes'), ph = posts.filter(p => p.shot), h = posts.filter(p => p.hol).map(p => p.holName);
   return [`Hi, here are your ${posts.length} posts for ${MONTHS[m - 1]} ${y}. Please look at them on your phone and tell me what to change.`, h.length ? `They cover ${h.join(', ')}, plus tips and what you offer.` : 'They mix tips, what you offer and a few questions for your neighbors.', q.length ? 'Before some of them go out I need a yes or no from you:\n' + q.map((x, i) => `${i + 1}. ${x.q}`).join('\n') : '', ph.length ? 'Real photos beat drawings. If you can, send me:\n' + ph.map(p => '- ' + p.shot).join('\n') : '', 'Nothing is posted until you say yes. Reply "OK" and I will schedule them.'].filter(Boolean).join('\n\n');
 }
+/* three finished posts for a shop he wants to win: only lines that need no answer from them */
+export function sampler(posts, brand) { const ok = posts.filter(p => !p.ask && !p.hol && !p.shot), out = []; for (const k of ['service', 'tip', 'check', 'season', 'faq', 'engage']) { const p = ok.find(x => x.k === k && !out.includes(x)); if (p && out.length < 3) out.push(p); } return out; }
+export const samplerMessage = brand => `Hi, I made three posts for ${brand.name || 'your shop'} so you can see what a month could look like. They are yours to keep and use, no charge.\n\nWant to see the rest of the month?`;
 /* a zip with no library: images are already packed, so files are only stored */
 const CRC = (() => { const t = new Uint32Array(256); for (let i = 0; i < 256; i++) { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[i] = c >>> 0; } return t; })();
 export function crc32(b) { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; }
