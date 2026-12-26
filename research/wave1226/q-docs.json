@@ -1,7 +1,7 @@
 {
  "lane": "q-docs",
- "done": false,
- "summary": "One index now tells any helper which of the 188 documents is true today, tool-made or old; wrong commands, dead paths and outdated facts are fixed.",
+ "done": true,
+ "summary": "One index of every doc with its state (live / reference / made / old), a true README, wrong commands, sizes, payout lines, prices and machine names fixed in the docs, skills and three bat texts, and a 15-check test that keeps them right. Two things the docs called running do not run: the PC-silent push and the evening data branch.",
  "items": [
   {
    "t": "New docs index: every document in one line with a mark (live, reference, tool-made, old), a 5-minute start, and an 'I need to...' table",
@@ -252,6 +252,16 @@
    "t": "Every phone-site link and every page path named in the docs was checked against the files: no dead link",
    "k": "test",
    "p": "docs/"
+  },
+  {
+   "t": "The bot waits up to 22 one-minute bars for the entry confirmation since Oct 24; the playbook and the reference still said 20. Fixed, and a test now compares eight such numbers with the live file",
+   "k": "fix",
+   "p": "docs/PLAYBOOK.md, docs/CLAUDE_REFERENCE.md, tests/test_w26_q_docs.py"
+  },
+  {
+   "t": "The reference's payout ask lines were the old ones ($53,600 / $26,850); today's are beside them",
+   "k": "fix",
+   "p": "docs/CLAUDE_REFERENCE.md"
   }
  ],
  "wire": [
@@ -270,7 +280,8 @@
   "engine/playbook.py line 54 (bot code, not this lane): says 'inside 80% of the room'; the live eval setting is 40% (live_model_lit.json two_week.room_f 0.4)",
   "money_machines/products/listing_kit.py lines 84, 93, 117 say '5 digital products' / '5 zips'; the kit holds 8. Change the words, then rerun it (it writes docs/BUSINESS_LISTING_KIT.md)",
   "tests/test_biz_models.py is 50/51: the committed business fixture is stale; rerun `python tools/biz_publish.py --fixture` (web file, not this lane; the tool does not read the docs changed here)",
-  "tools/other_markets.py TPW still demands 2-4 trades a week for a pass; the owner dropped that limit 12-21 (same as engine/learn_loop.py TPW)"
+  "tools/other_markets.py TPW still demands 2-4 trades a week for a pass; the owner dropped that limit 12-21 (same as engine/learn_loop.py TPW)",
+  "Entry confirmation is 22 one-minute bars in live_model.json and live_model_lit.json (cisd1m, adopted 2026-10-24, research/writeups/lit-ablation.md change 1), but these still say 20: STRATEGY.md lines 48 and 51, engine/playbook.py lines 37 and 45, tools/web_public/nq/braincore.js line 29, tools/web_public/nq/brainviewcore.js line 102. Text only, no setting changes"
  ],
  "left": [
   "tests.test_bat_menu is 15 of 18 until the menu row and the moved-file names in engine/, scripts/ and STATE.md are fixed (not this lane's files)",

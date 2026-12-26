@@ -12,6 +12,7 @@ f. an old plan with steps (go live, tonight, launch) opens with an OLD line
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import subprocess
@@ -181,6 +182,18 @@ def part_f():
     check("f. and the index marks them old", all(marks.get(n) == "old" for n in OLD_PLANS), [n for n in OLD_PLANS if marks.get(n) != "old"])
 
 
+def part_g():
+    """The numbers the two rule pages quote = the live file."""
+    m = json.loads(rd("live_model_lit.json"))
+    lit, room = m["lit"], m["lit_sizing"]["two_week"]["room_f"]
+    pb, ref = rd("docs/PLAYBOOK.md"), rd(REF)
+    want = [(pb, f"**{lit['cisd1m']} one-minute"), (pb, f"or {lit['cisd1m']} minutes without the 1m"), (pb, f"for **{lit['wait'] * 5} minutes**"),
+            (pb, f"capped at {room:.0%} of the room"), (pb, f"body of **{lit['disp']} ATR"), (pb, f"under {lit['min_stop']:g} or over {lit['max_stop']:g} points"),
+            (ref, f"then a 1m CISD within {lit['cisd1m']} bars"), (ref, f"capped at **{room:.0%} of the eval room**")]
+    bad = [w for t, w in want if w not in t]
+    check("g. the playbook and the reference quote the live settings (entry wait, body size, stop range, room)", not bad, bad)
+
+
 def main(argv=None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     files = tracked()
@@ -190,6 +203,7 @@ def main(argv=None) -> int:
     part_d("--fix" in argv)
     part_e(files)
     part_f()
+    part_g()
     print(f"\n{sum(RESULTS)}/{len(RESULTS)} passed")
     return 0 if all(RESULTS) else 1
 

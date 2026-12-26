@@ -33,14 +33,14 @@ the turn with the stop just past the trap and aim for the day's expected move.
   at most 3 hours old) and the final push ran through it: early traders got trapped.
 - **Z4 The shove (displacement).** Between the extreme and the shift, one 5m candle body of **0.8 ATR or more**.
 - **Z5 The shift (5m CISD).** A 5m close back through the open of the last run of candles into the extreme.
-- **Z6 Entry at our price.** A limit at the CISD level for **30 minutes**. When price taps it, wait up to **20 one-minute
+- **Z6 Entry at our price.** A limit at the CISD level for **30 minutes**. When price taps it, wait up to **22 one-minute
   candles** for a 1m CISD, then buy / sell at the next 1m open.
 - **Z7 Time and count.** Entries 02:00-15:30 ET only. **One trade a day.** On Monday, once the session took Friday's high
   only shorts, Friday's low only longs.
 
 ### What kills it
 - **Z8** The sweep extreme breaks before the fill (the trap was not the turn).
-- **Z9** The target trades before the tap (the move is gone), 30 minutes pass without a tap, or 20 minutes without the 1m
+- **Z9** The target trades before the tap (the move is gone), 30 minutes pass without a tap, or 22 minutes without the 1m
   confirmation.
 - **Z10** The stop would be under 8 or over 80 points, or the target is under 1.5R away.
 - **Z11** It is 15:55, a trade already filled today, or the NinjaTrader feed is stale (FEED STALE blocks new entries).
@@ -69,7 +69,7 @@ the turn with the stop just past the trap and aim for the day's expected move.
 
 ---
 
-## ATLAS (the 25K eval): three members on their own account
+## ATLAS (the 25K, funded since 2026-11-17): three members on their own account
 
 EMA, MACD and S/R pooled on account B. LIT goes first; ATLAS never fights an open LIT trade. Paper unless the owner
 switches routing on.
