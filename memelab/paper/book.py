@@ -60,6 +60,7 @@ class Book:
         elif ev == "unknown":
             self.trades[key]["unknown"] += 1
             self.trades[key]["asked"] = r["slot"]
+            self.trades[key].setdefault("due", r["due"])
         elif ev == "sell":
             self.trades[key].update(back=r["back"], back_tax=r["back_tax"], sold=r["t"], why=r["why"], dead=r["dead"], exit=r)
         elif ev == "halt":

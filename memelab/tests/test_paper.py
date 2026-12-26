@@ -255,6 +255,27 @@ class Listed(Case):
         s, w = self.ev("sell", "trail")[0], self.ev("wish_sell", "trail")[0]
         self.assertGreaterEqual(s["t"], w["at"] + 60)
 
+    def test_a_delisted_coin_is_zero(self):
+        self.m.daily["DOGE"] = self.up(2)
+        self.run_it()
+        self.m.t += DAY
+        real, self.m.bars = self.m.bars, lambda s: None if s == "DOGE" else real(s)
+        self.m.gone.add("DOGE")
+        s = self.run_it()
+        d = self.desk(s, "trail")
+        self.assertEqual((d["trades"], d["dead"], d["net"]), (1, 1, -25.0))
+
+    def test_no_price_for_days_is_zero_with_the_reason(self):
+        self.m.daily["DOGE"] = self.up(2)
+        self.run_it()
+        real, self.m.bars = self.m.bars, lambda s: None if s == "DOGE" else real(s)
+        self.m.down.add("quote")
+        for _ in range(5):
+            self.m.t += DAY
+            s = self.run_it()
+        self.assertEqual((self.desk(s, "trail")["trades"], self.desk(s, "trail")["net"]), (1, -25.0))
+        self.assertIn("unknown for 72 hours", self.ev("sell", "trail")[0]["why"])
+
     def test_leaders_wait_for_a_new_week(self):
         self.m.daily = {"DOGE": self.up(2), "WIF": self.up(3)}
         self.run_it()
