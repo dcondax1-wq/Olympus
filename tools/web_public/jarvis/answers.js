@@ -39,7 +39,8 @@ export const PAGES = {
 };
 /* 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): every page above is a CURRENT page (the new Olympus or a page
    its Home lists); the old JARVIS screen, the old trades page and the cities are retired. A search hit opens only such a page (hitLink). */
-const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc|research|deepfield|kalshilab)$/;   // oracle/ retired 12-18 (Archived)
+const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc|research|deepfield|kalshilab|memelab|jarvis)$/;   // oracle/ retired 12-18 (Archived)
+const J_ROOMS = /^\/*(coach\/|voice\.html|bizpack\/)/;   // 12-26: of jarvis/ only the rooms on the map; its old screen stays retired
 const link = (id) => (PAGES[id] ? { href: ROOT + PAGES[id][0], label: PAGES[id][1], id } : null);
 
 /* MFFU rules (docs/ACCOUNT_RULES.md, checked 2026-11-20; the owner's real prices; source of truth research/lit/mffu_rules.json) */
@@ -618,7 +619,7 @@ async function search(q) {
   const se = await searchP; if (!se) return [];
   try { const S = await import('./search.js'); const pa = S.parseAsk ? S.parseAsk(q) : null; return se.search(pa ? pa.q : q, { n: 3, prefer: pa ? pa.prefer : undefined }) || []; } catch (e) { return []; }
 }
-const hitLink = (h) => { const id = String(h.open || ''); if (!/^[a-z0-9-]{1,40}$/.test(id) || !CURRENT.test(id)) return null; return { href: ROOT + id + '/' + (h.route ? String(h.route).replace(/^[/]+/, '') : ''), label: txt(h.title, 40) }; };
+const hitLink = (h) => { const id = String(h.open || ''); if (!/^[a-z0-9-]{1,40}$/.test(id) || !CURRENT.test(id) || (id === 'jarvis' && !J_ROOMS.test(String(h.route || '')))) return null; return { href: ROOT + id + '/' + (h.route ? String(h.route).replace(/^[/]+/, '') : ''), label: txt(h.title, 40) }; };
 async function fallback(q) {
   const hits = await search(q);
   if (!hits.length) return done('I do not have that one yet. Try "accounts", "what\'s on today", "agency leads", "Kalshi" or "MFFU rules".', link('home'));
