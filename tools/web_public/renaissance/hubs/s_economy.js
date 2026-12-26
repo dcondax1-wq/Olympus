@@ -48,7 +48,7 @@ const hub = {
     const pm = Math.min(s.cpi.p, s.jobs.p, s.unemp.p);
     put('means', pm > 0.05 ? 'Nothing here to trade on. Whether a report made the economy look better or worse, NQ rose over the next 20 sessions about as often as always (' + s.cpi.base.up + '% of all stretches). By the time a number is out, it is in the price. Use this page to know the backdrop, and Release days for the minutes that matter.' : 'One split stands out from luck, but three were looked at. Treat it as a hint.');
     put('nqN', 'A month = 20 sessions. Reports since ' + mName(s.from.slice(0, 7)) + '. The small number is the average NQ move. Any 20-session stretch: up ' + s.cpi.base.up + '%, average +' + s.cpi.base.avg.toFixed(1) + '%. Luck = how often shuffled labels split as wide; under 0.05 would be worth a look. The three questions were written down before the answers were seen.');
-    put('cannot', 'What the market expected. The surprise moves price, and no free official source has the forecasts. Jobs, spending, output and growth are revised for years: these are today’s figures, not what the screen said that morning.');
+    put('cannot', 'Where NQ goes. Price moves on the surprise, not the level: Release days has what the crowd expected each time. Jobs, spending, output and growth are revised for years: these are today’s figures, not what the screen said that morning.');
     put('src', 'Source: ' + r.src + '. Updated ' + H.md(r.built) + '.');
   },
   build(ctx, { r, C }) {
@@ -99,7 +99,7 @@ const hub = {
     const seen = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.OlyOnce && !OlyOnce.first('hub-economy')); } catch (x) { return false; } })();
     if (ctx.still || seen) cur = N - 1;
     const label = (m) => { if (m === shown) return; shown = m; tags.forEach((g) => { const c = C[g.i], v = c.v[m], late = m === N - 1; g.b.textContent = late && c.id === 'rate' ? c.now.toFixed(2) + '%' : v == null ? (late ? val(c, c.now) : 'no figure') : val(c, v); g.w = null; }); };
-    ctx.scrub({ label: 'Month', walk: true, n: N, value: N - 1, fmt: (i) => mName(M[i]), on: (i) => { want = i; byHand = true; if (ctx.still) { cur = want; if (ctx.redraw) ctx.redraw(); } } });
+    const bar = ctx.scrub({ label: 'Month', walk: true, n: N, value: N - 1, fmt: (i) => mName(M[i]), on: (i) => { want = i; byHand = true; if (ctx.still) { cur = want; if (ctx.redraw) ctx.redraw(); } } });
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'); if (one && sl) one.after(sl);
     const picks = () => C.map((c, i) => { const m = Math.round(cur), v = c.v[m]; return { i, at: () => fol[i].lamp.getWorldPosition(new THREE.Vector3()), kick: mName(M[m]), title: c.name, color: CSS[c.g],
       rows: [[mName(M[m]), v == null ? 'not published' : val(c, v)], ['A year before', m >= 12 && c.v[m - 12] != null ? val(c, c.v[m - 12]) : 'not on file'], ['Lowest since 2021', val(c, c.lo)], ['Highest since 2021', val(c, c.hi)]], note: FULL[c.id] + '.' }; });
@@ -110,6 +110,7 @@ const hub = {
       update(t, dt) {
         if (!byHand && !ctx.still && !seen) cur = (N - 1) * e01(H.clamp((t - 0.5) / 5.2, 0, 1)); else cur += (want - cur) * (dt ? 1 - Math.exp(-dt * 9) : 1);
         if (Math.abs(want - cur) < 0.01) cur = want;
+        if (bar && !byHand && !ctx.still) bar.value(cur);                     // the slider and its month run along with the opening
         shaft.rotation.y = -cur * STEP; uNow.value = cur;
         fol.forEach((g, i) => { const x = rad(i, cur) + 0.12; g.position.x = x; g.lamp.scale.setScalar(sel === i ? 1.5 : 1); tags[i].p.set(x + 0.12 + OUT + 0.14, Y[i], 0); });
         label(Math.round(cur)); for (const g of tags) g.hide = t < 0.4; mir.sync();

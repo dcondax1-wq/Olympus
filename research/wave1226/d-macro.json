@@ -19,7 +19,7 @@
    "p": "tools/hubs/release_crowd.json"
   },
   {
-   "t": "The surprise sets NQ's first 5 minutes: inflation cooler than expected = up 16 of 16, hotter = up 2 of 14 (57 reports since Nov 2021, luck under 1 in 1,000; usual 46%); jobs weaker = up 9 of 13, stronger = 7 of 18 (41 reports, luck 0.01)",
+   "t": "The surprise sets NQ's first 5 minutes: inflation cooler than expected = up 16 of 16, hotter = up 2 of 14 (57 reports since Nov 2021, luck under 1 in 1,000; usual 46%); jobs weaker = up 9 of 13, stronger = 7 of 18 (41 reports, luck 0.01). Same picture at every cut-off tried from 0.02 to 0.10, and on ES where it has bars (cooler 5 of 5 up, hotter 1 of 3)",
    "k": "result",
    "p": "nq/hubs/release.json"
   },

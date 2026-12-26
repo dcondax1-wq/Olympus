@@ -127,7 +127,7 @@ const hub = {
       fragmentShader: `uniform float uCut; uniform vec3 cU; uniform vec3 cD; uniform float uM; varying float vQ; varying vec3 vD; varying float vY; varying float vK;
         void main(){ if (vD.y > uCut) discard; float e = 1. - vD.x * vD.x; vec3 c = mix(cD, cU, smoothstep(-.05, .05, vY)); c = mix(vec3(1.), c, smoothstep(.0, .16, vD.y) * .55 + smoothstep(.02, .5, abs(vY)) * .45);
           vec3 sq = vQ > .9 ? cD * 1.5 : vQ < -.9 ? cU * 1.5 : vec3(.30, .34, .38) * (vQ > .1 ? 1. : .35); c = mix(c, mix(vec3(1.), sq, smoothstep(.0, .12, vD.y)), uM);
-          float k = .34 * vK * e * (.25 + .75 * smoothstep(0., .14, vD.y)) * (.22 + 1. * vD.y) + smoothstep(uCut - .05, uCut, vD.y) * .9 * vK * e * step(uCut, 1.); gl_FragColor = vec4(c * k, 1.); }` }));
+          float k = .34 * vK * e * (.25 + .75 * smoothstep(0., .14, vD.y)) * (.22 + 1. * vD.y) + smoothstep(uCut - .05, uCut, vD.y) * .4 * vK * e * step(uCut, 1.); gl_FragColor = vec4(c * k, 1.); }` }));
     threads.frustumCulled = false; threads.renderOrder = 3; scene.add(threads);
     /* the ends: where NQ stood at the last bar */
     const tip = new THREE.BufferGeometry(), tp = new Float32Array(E.length * 3), tc = new Float32Array(E.length * 3), tm = new THREE.PointsMaterial({ size: phone ? 0.2 : 0.17, map: ctx.glowTexture(64, 0.3), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
@@ -146,7 +146,7 @@ const hub = {
     const steps = 60, cutOf = (i) => (i >= steps ? 1.01 : 0.02 + 0.98 * i / steps), mins = (i) => { const q = cutOf(i); if (q >= 1) return '4 PM'; const m = q <= 0.2 ? q / 0.2 * 5 : q <= 0.62 ? 5 + 55 * Math.pow((q - 0.2) / 0.42, 1.25) : null; return m == null ? 'after 1 h' : Math.max(1, Math.round(m)) + ' min'; };
     const seen = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.OlyOnce && !OlyOnce.first('hub-release')); } catch (x) { return false; } })();
     let hand = false, cut = 1.01, want = 1.01, sel = -1; const F = [1, 1, 1]; let mode = 0; const grey = new THREE.Color(0x4a545c);
-    ctx.scrub({ label: 'Walk: time since the news', walk: true, n: steps + 1, value: steps, fmt: mins, on: (i) => { hand = true; want = cutOf(i); if (ctx.still) { cut = want; if (ctx.redraw) ctx.redraw(); } } });
+    const bar = ctx.scrub({ label: 'Walk: time since the news', walk: true, n: steps + 1, value: steps, fmt: mins, on: (i) => { hand = true; want = cutOf(i); if (ctx.still) { cut = want; if (ctx.redraw) ctx.redraw(); } } });
     const kEl = DOC.querySelector('.hub-scrub-k'); if (kEl) kEl.textContent = 'Time since the news';
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'), sg = DOC.getElementById('rlSeg'); if (one && sl) { one.after(sl); if (sg) sl.after(sg); }
     S0.subs.push(() => { sel = -1; if (ctx.redraw) ctx.redraw(); });
@@ -161,6 +161,7 @@ const hub = {
       resize(w, h, dpr) { U.uR.value.set(w, h); U.uW.value = phone ? 1.5 : 1.7; },
       update(t, dt) {
         if (!hand && !ctx.still && !seen) { const k = H.clamp((t - 0.4) / 3.4, 0, 1); cut = k >= 1 ? 1.01 : 0.01 + (1 - Math.pow(1 - k, 2.2)); } else cut += (want - cut) * (dt ? 1 - Math.exp(-dt * 12) : 1);
+        if (bar && !hand && !ctx.still) { let i = 0; while (i < steps && cutOf(i) < cut) i++; bar.value(i); }      // the slider runs along with the opening
         U.uCut.value = cut; U.uS.value = sel;
         KEYS.forEach((k, i) => { const w = S0.k === 'all' || S0.k === k ? 1 : 0.02, on = S0.k === k ? 1 : 0; G[i] += (on - G[i]) * (dt ? 1 - Math.exp(-dt * 4.5) : 1); F[i] += (w - F[i]) * (dt ? 1 - Math.exp(-dt * 8) : 1); }); U.uF.value.set(F[0], F[1], F[2]); mode += ((S0.k === 'cpi' || S0.k === 'jobs' ? 1 : 0) - mode) * (dt ? 1 - Math.exp(-dt * 8) : 1); U.uM.value = mode; U.uG.value.set(G[0], G[1], G[2]);
         E.forEach((e, i) => { const h = spin(e, head(e)), f = F[fan[e.k]] * (sel < 0 ? (e.new ? 1.5 : 0.62) : sel === i ? 2 : 0.1), c = mode > 0.5 ? (e.q > 0.9 ? cd : e.q < -0.9 ? cu : grey) : h.y >= 0 ? cu : cd; tp[i * 3] = h.x; tp[i * 3 + 1] = h.y; tp[i * 3 + 2] = h.z; tc[i * 3] = c.r * f; tc[i * 3 + 1] = c.g * f; tc[i * 3 + 2] = c.b * f; });
