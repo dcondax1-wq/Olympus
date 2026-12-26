@@ -42,10 +42,7 @@
  "wire": [
   "tools/build_web_dashboard.py line 1249, the app list: add \"memelab\" right after \"kalshilab\"",
   "tools/web_public/renaissance/rooms.js, trading list, under the Kalshi Lab line: { \"t\": \"Meme Coin Lab\", \"d\": \"What new coins really paid, a danger checker, paper only\", \"href\": \"../memelab/\", \"added\": \"2026-12-26\" },",
-  "tests/test_apps_list.py line 81: add \"memelab\" to the allowed names next to \"kalshilab\"",
-  "tests/test_theme_switch.py line 35: add \"memelab/index.html\", right after \"kalshilab/index.html\",",
-  "tests/run_area.py line 69: AREAS[\"memelab\"] = [\"w26_m_cap\", \"w26_m_desk\", \"w26_m_data\", \"w26_m_odds\", \"w26_m_safe\", \"w26_m_tests\", \"w26_m_paper\", \"w26_m_attention\", \"w26_m_guard\"]",
-  "sw.js: only the usual CACHE bump",
+  "sw.js: CACHE already bumped here to le-public-v432; keep the higher number at the merge",
   "nightly, ONE machine only, in this order: python -X utf8 -m memelab.data nightly ; python -X utf8 -m memelab.odds.nightly --minutes 20 ; python -X utf8 -m memelab.paper nightly ; python -X utf8 memelab/desk_build.py ; then commit memelab/paper/ledger/*.jsonl, research/memelab/*.json, memelab/store (bars are ignored) and tools/web_public/memelab/data",
   "never edit memelab/paper/settings.json: a changed file stops the paper desk",
   "STATE.md: Meme Coin Lab built 12-26 (paper only). Answer: no honest money found, REPORT.md. Next: nightly paper run; nobody may say 'it works' before 670 closed trades over 30 days"

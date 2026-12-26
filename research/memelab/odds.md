@@ -1,6 +1,6 @@
 # What happens if you buy brand new coins
 
-Made 2026-12-26 23:44 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
+Made 2026-12-26 23:57 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
 
 **The typical buyer loses. Base, without one robot maker's pools: of 224 coins that held $100 or more when 5 minutes old, 91 in 100 were dead a day later. $100 became $0.00 at the median, $12 to $18 on average ($2.20 to $8.64 without the best 5% of coins). Ethereum: of 148 coins that held $100 or more when 5 minutes old, 83 in 100 were dead a day later. $100 became $0.00 at the median, $82 to $95 on average ($6.42 to $20 without the best 5% of coins). Solana's biggest launch site: one minute after birth only 14 in 100 of 241 coins had even $100 in the pool; a day later 1 in 100. Solana coins that did reach a real pool (241): $100 became $7.09 after one hour at the median, $65 on average.**
 

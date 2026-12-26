@@ -93,6 +93,7 @@
   "70 of 485 sampled pools are priced in another coin than SOL, so they have no $ value here",
   "Many Base pairs come from the same few operators, so 339 pairs are far fewer separate cases",
   "For m-cap: costs.sell is a little too strict on pump.fun pools with money in them (it ignores the pretend part that softens the price push)",
-  "The full nightly command was only tested in parts (again, now, summary); the store grows about 0.3 MB a night (estimate), limit 15 MB"
+  "The full nightly command was only tested in parts (again, now, summary)",
+  "Price bars were in the public branch from the first push until 18:45 New York time. They are out of the files now but still in the branch's history (no history rewrite allowed). A fresh copy makes them again: python -m memelab.data listed, then poolbars"
  ]
 }

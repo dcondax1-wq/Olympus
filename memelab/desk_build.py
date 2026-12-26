@@ -116,8 +116,17 @@ def money(i):
                              "zero": m["steps"][0]["k"], "ahead": m["got_more_back"], "steps": [[s["what"], s["k"]] for s in m["steps"]],
                              "median_kind": round(kind_way["median"], 2) if "median" in kind_way else None, "mean_kind": round(kind_way["mean"], 2) if "mean" in kind_way else None,
                              "unknown": (x.get("states", {}).get("unknown") or {}).get("k")})
+            again = by.get(cid + "2")                                                    # a second draw of the same kind, if the odds lane made one
+            for r in rows:
+                x = next((x for x in (again or {}).get("odds", []) if x["after_s"] == r["after_s"] and x["buy_age_s"] == 60 and not x.get("label") and not x.get("too_few")), None)
+                m = ((x or {}).get("money") or {}).get("100")
+                r["second"] = {"n": m["n"], "median": round(m["median"], 2), "mean": round(m["mean"], 2)} if m else None
             out["kinds"].append({"id": cid, "name": name, "what": what, "births": c.get("births"), "bias": c.get("bias"), "first": c.get("first"), "last": c.get("last"), "rows": rows,
                                  "one_maker": c.get("one_maker") and {k: c["one_maker"].get(k) for k in ("births", "of")}})
+        e = o.get("ethereum_hour") or {}
+        w, x = e.get("why_it_went_up") or {}, next((x for x in e.get("rows", []) if x["sample"] == "second" and x["buy_age_s"] == 60 and x["pools"].startswith("v2")), None)
+        if x and w.get("same_wallets"):                                                  # counts only: never a wallet, a pool or a way to find the next one
+            out["ethereum_hour"] = {"n": x["n"], "median": round(x["median"], 2), "mean": round(x["mean"], 2), "range": [round(x["mean_lo"], 2), round(x["mean_hi"], 2)], "read": w["coins_with_buyers_read"], "same": w["same_wallets"]}
         out["not_known"], out["others"] = o.get("not_known", []), [{k: x.get(k) for k in ("who", "published", "counted", "says")} for x in o.get("by_others", [])]
     if l:
         v = [r["back_100"] for r in l["rows"]]
@@ -195,7 +204,14 @@ def check(i):
         half = s.get("half_hour") or {}
         hm, auc = half.get("main") or {}, half.get("auc") or {}
         early = {"n": half["coins"], "minutes": round((half.get("after_s") or 1800) / 60), "flagged": hm.get("flagged"), "unflagged": hm.get("unflagged"), "all": hm.get("all"), "bands": half.get("bands"), "rank": auc.get("score"), "rank_range": auc.get("score_range95")} if half.get("coins") else None
-        res = {"early": early, "answer": s.get("answer"), "rank": (h.get("auc") or {}).get("score"), "passed": bool(s.get("passed")), "verdict": s.get("verdict"), "made": s.get("made_at"), "sample": (s.get("sample") or {}).get("text"), "n": h.get("coins") or 0, "p": m.get("p"),
+        # the hour test was read more than once while coins came in: an earlier reading that said something else stays on the page
+        old = (i.json(R + "safe.json", "all") or {}).get("hour") or {}
+        try:
+            kept = json.load(open(os.path.join(ROOT, "tools/web_public/memelab/data/check.json"), encoding="utf-8"))["result"]["earlier"]
+        except (OSError, ValueError, KeyError, TypeError):
+            kept = None
+        earlier = {"n": old["coins"], "passed": bool(old.get("passed"))} if old.get("coins") and old["coins"] < (h.get("coins") or 0) else kept
+        res = {"earlier": earlier, "rank_range": (h.get("auc") or {}).get("score_range95"), "early": early, "answer": s.get("answer"), "rank": (h.get("auc") or {}).get("score"), "passed": bool(s.get("passed")), "verdict": s.get("verdict"), "made": s.get("made_at"), "sample": (s.get("sample") or {}).get("text"), "n": h.get("coins") or 0, "p": m.get("p"),
                "pass_mark": s.get("pass_mark"), "flagged": m.get("flagged"), "unflagged": m.get("unflagged"), "all": m.get("all"), "bands": h.get("bands"), "enough": m.get("enough"), "levels": s.get("levels")}
     return {"connected": True, "rules": rules, "result": res}
 
@@ -213,7 +229,7 @@ def tested(i):
                      "btc": r["all"]["btc"], "no_best_5pct": r.get("no_best_5pct"), "luck": r.get("luck_counted"), "marks": r.get("marks"), "verdict": r["verdict"], "killed": k.get("verdict"), "by": k.get("killed_by", [])})
     return {"connected": True, "made": t["made"], "tested": len(rows), "passed": t["passed"], "made_money": t.get("made_money"), "usd": t["usd"], "cost": t["round_trip_cost"], "first_day": t["first_day"], "last_day": t["last_day"],
             "split": t["split"], "marks": t["pass_marks"], "coins": (t.get("universe") or {}).get("n"), "rows": rows, "red_team": bool(kills), "killed": sum(1 for r in rows if r["killed"] == "killed"),
-            "survivors": [r["name"] for r in rows if r["killed"] == "survived"], "hold": {k: (t.get("hold_every_coin") or {}).get(k) for k in ("trades", "median", "win", "btc", "what")}}
+            "survivors": [r["name"] for r in rows if r["killed"] == "survived"], "hold": {k: (t.get("hold_every_coin") or {}).get(k) for k in ("trades", "net", "median", "win", "btc", "btc_median", "up", "beat_btc", "months_middle", "to", "bought_by_year", "best", "net_at_price_elsewhere", "what")}}
 
 
 # ---- does attention come before the price?
