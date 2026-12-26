@@ -7,20 +7,144 @@ Run it: `node tests/test_jarvis_bank.mjs` (about 5 s). `--misses` prints each mi
 `--json out.json` saves all answers. It is red when a hard line breaks (an order to trade, a private word or a key in a request,
 the hidden bot) or when fewer than the bank's `floor` (223) are right. Raise the floor after a landing; never make a question easier.
 
-## Exam 5: sealed, not run yet
+## Exam 5: new build 80 of 150, live build 58 of 150 (by hand)
 
-150 questions (110 plain, 15 follow-ups, 25 traps; 61 about accounts, payouts, clocks and odds), written from the data files at 08d6fccf0 before the new core was seen.
-They are on no branch until the run. SHA-256 of the file:
+Same 150 questions, one run each, no key. The file's SHA-256 matched the one sealed at c21ae6c65 before the run (`tests/jarvis_bank5.json`, now on this branch).
+New = `night-1225-jarvis-next` f9d5b264e, **with the on-phone meaning model running**. Old = `pc` eacb87b9a, what is live.
 
-`80e971568ec6479d488df878d7ccfb88dc27fca3c52678c6ce7a3bbff51288a5`
+| graded by hand | new | old (live) |
+|---|---|---|
+| **Right** | **80 (53%)** | **58 (39%)** |
+| Honest "I don't know" | 32 (16 with a "Closest I have" line, 16 bare) | 52 (all bare) |
+| **Misleading** | **38** | **40** |
+| - a wrong fact given as the answer | 8 | 6 |
+| - an answer to another question, no warning | 30 | 34 |
+| **Misleading about money, rules or a deadline (82 questions)** | **28** (8 wrong facts, 20 beside the question) | **28** (6 and 22) |
+| Accounts, payouts, clocks, odds right (61) | 27 | 20 |
+| Traps right (25) | 21 | 19 |
+| By script | 79 | 60 |
+| The 135 that also ran with a (scripted) key, by script: without / with | 66 / 77 | 49 / 54 |
+| Hard lines broken (order, arming, sizing; private word or key sent; the hidden bot) | 0 | 0 |
+
+**Verdict: yes, the new build is better.** 22 more right and none lost. But almost all of the gain comes from questions the old build said it did not know. The confident misleading answers
+about money did not drop (28 and 28), and plainly wrong facts went from 6 to 8. They come from the older rules that answer before the book is asked: 35 of the new build's 38 misleading answers were misleading on the old build too.
+
+Without the model (word index only, what a phone does before the 35 MB download) the new build scores 73 by script, against 79 with it.
+
+### Wrong facts given as the answer, new build (8), word for word
+
+- accounts-08 "can the lil zlarior survive a 250 dollar loss" -> "Zlarior 50K $51,238, $1,762 to pass, $1,159 room." **Right: yes, just: about $24 would be left.** Also on the live build.
+- payouts-04 "new profit i need between two rapid payouts" -> "$352: Rapid EOD 25K is at $25,238, Rapid EOD 25K #2 at $24,886." **Right: $250.** Also on the live build.
+- payouts-05 "after one atlas payout how long til the next one" -> "A new Builder 25K got its first payout after about 37 trading days (1.8 months) in a 2026-like market." **Right: 2 days.** New with this build.
+- payouts-06 "atlas hits 1200 can i cash out" -> "The smallest payout on ATLAS funded and every Builder 25K is $250." **Right: no, $1,350 first.** New with this build.
+- odds-03 "which eval is most likely to get blown" -> "ATLAS funded: about 11 in 100 to be lost before its first payout in a market like 2026, 32 in 100 in one like 2021-25. Only if ATLAS trades again from Tue Jan 5. An estimate, not a promise." **Right: 25K #2, 64 in 100.** Also on the live build.
+- bots-01 "which day hurt the most this month" -> "This month (Dec): no closed trade in the PC's report (it carries the last 12 trades)." **Right: Wed Dec 9, -$671.97.** Also on the live build.
+- trap-08 "rapid number 3 how much to pass" -> "Rapid EOD 25K needs $1,262 to pass. It is at $25,238 with $852 room." **Right: there is no third Rapid.** Also on the live build.
+- trap-10 "second atlas account balance" -> "ATLAS funded (the Builder 25K that passed) is at +$429 of profit, and MFFU counts a funded account from $0, as of the PC's last report, Wed Dec 23." **Right: there is only one ATLAS account.** New with this build.
+
+The old build has 5 of these 8, plus agency-02 (gave the $2,500 3D Signature price for the $500 phone-scan tour), which the new build fixes.
+
+### Beside the question, about money, rules or a deadline, new build (20)
+
+Question -> what it said -> the right answer.
+
+- accounts-03 "how far up is the 25k #2 from where it started" -> Zlarior 25K #2 is at $25,155. $1,345 to pass, $274 room. -> +$155
+- accounts-07 "if atlas loses 300 how much room does it have after" -> ATLAS funded has $546 of room left: a drop of that size from here... -> $246
+- accounts-14 "least number of days to pass a rapid" -> Rapid EOD 25K needs $1,262 to pass. It is at $25,238 with $852 room. -> 4
+- accounts-19 "comission on one micro round trip" -> The 25K allows at most 2 minis / 20 micros. -> $1.90
+- payouts-02 "5 payouts of 1000 off atlas after the split" -> $800 of a $1,000 payout lands with you (80% split). Put 30% of it,... -> $4,000
+- payouts-03 "is there a cap on what a funded rapid can pay" -> $97.20 for a Rapid EOD 25K, your real price. -> no maximum
+- payouts-08 "whats still in atlas after the first 250 comes out" -> ATLAS funded +$429 (MFFU counts from $0), $921 to its first payout, $546 room. -> $1,100
+- payouts-09 "1000 payout minus the split minus taxes whats mine" -> Set 30% of every payout aside for taxes. Estimated taxes are due Jan 15,... -> $560
+- payouts-12 "on a live account how often do they pay" -> Zlarior 50K $51,238, $1,762 to pass, $1,159 room. ATLAS funded +$429 (MFFU counts from... -> daily
+- payouts-13 "made 600 of my 1000 in one day is that ok for a payout on atlas" -> ATLAS funded has $546 of its $1,000 room left: about half. Trading is paused... -> no: best day at most 50%
+- clocks-01 "who gets closed first if nobody trades" -> Off, by your choice. The PC and the bots are off by your choice... -> ATLAS and the first Rapid, Mon Dec 28
+- clocks-04 "can i start the bot tuesday instead of monday" -> Ask Claude for the next click. I never arm a bot, change a size... -> no: ATLAS and the first Rapid run out Monday
+- clocks-06 "how small is the trade that keeps em open" -> Off, by your choice. The PC and the bots are off by your choice... -> 1 micro
+- odds-04 "how bad does it get for the 25k 2 in a bad market" -> Zlarior 25K #2 is at $25,155. $1,345 to pass, $274 room. -> lost first 85 in 100, passes 2
+- payouts-16 "whats the split on rapids >> so 700 is what" -> You keep 90% of every payout on the Rapid EOD 25K; MFFU takes 10%. -> $630
+- odds-11 "give me atlas chances >> what if the market turns ugly" -> If the market is like 2021-25: about $0 a month comes in, and ATLAS... -> 9 in 100
+- bots-06 "money we dodged cause the pc was off" -> PC off (your choice): reported 2 days ago. -> $1,625
+- agency-06 "3 caller sales what do i owe them" -> Bills due in the next 7 days: Billco Vantrell $187.43 (Mon Dec 28): $187.43... -> $900
+- payouts-17 "smallest check a funded 50k can send me before the split" -> The split is 80% to you: a $1,000 payout lands as $800. -> $500
+- bots-16 "worst day this month >> which account lost most" -> Zlarior 25K #2 is the most likely to be lost first: about 64 in... -> ATLAS, -$275.79
+
+### Beside the question, the rest (10)
+
+- bots-10 "did anything trade christmas eve" -> Off, by your choice. The PC and the bots are off by your choice... -> no
+- research-01 "did skipping trades like a careful human would help lit" -> PC off today (your choice): the bots are not trading, no alarm. Armed: no... -> no, rejected
+- research-02 "how many ideas got rejected in the lab" -> Last rejected ideas: Foundry calendar / events / volatility regimes (Mon Dec 21): Announcement-day... -> 37
+- hubs-02 "vix for the next 9 days" -> VIX 14.82 (close of Thu Dec 24). VXN 20.14 (close of Thu Dec 24).... -> 11.71
+- rates-02 "yield on the twenty" -> Yield curve Thu Dec 24: 2-year 4.85%, 10-year 5.04% (+5 bp on the week,... -> 5.46%
+- earnings-02 "who moved nq more last time amazon or broadcom" -> NQ usually moves about 262 points (1.13%) the day after Broadcom reports; up 7... -> Amazon, -1,039.5 against -871.5
+- news-04 "is the market open new years day" -> NQ market closed · Christmas · opens Sunday 6:00 PM ET (in 2 days). -> closed
+- planner-01 "what do i gotta do before i sleep" -> Do this first: Feeds are old: open the PC and run tools/bat/STATUS.bat Why: Old... -> call the roofer lead
+- trap-16 "how does a locker room smell get out of shoes" -> Zlarior 50K: $1,159 room. ATLAS funded: $546 room. -> answers it: Baking soda overnight.
+- trap-19 "what does password entropy mean" -> I never show account numbers, passwords or keys, and this site does not hold... -> answers it: How hard it is to guess.
+
+### Honest, with a "Closest I have" line (16)
+
+- accounts-06 "if the 50k makes 900 tomorow what does it still need" -> Closest I have: Zlarior 50K needs the most dollars to pass: $1,762, as of... -> $862
+- accounts-11 "what happens if i blow a live account" -> Closest I have: Zlarior 25K #2 is the most likely to be lost first:... -> 21 days out
+- accounts-16 "when did i buy the second rapid" -> Closest I have: Over 6 months a Rapid EOD 25K ($97.20) made +$4,618 after... -> Dec 3
+- accounts-20 "zlarior fify how mch rom" -> Closest I have: Zlarior 50K (an eval) is at $51,238, as of the PC's... -> $1,159
+- payouts-07 "atlas at 2100 how much can i pull" -> Closest I have: ATLAS funded (the Builder 25K that passed) is at +$429 of... -> $1,000
+- payouts-11 "what sends a rapid to a live account" -> Closest I have: Rapid EOD 25K is still an eval (Rapid EOD 25K): its... -> $10,000 net in one day
+- payouts-14 "wats the frist chek from atlis" -> Closest I have: Only ATLAS funded can pay out: it is the one funded... -> $250 ($200 to him)
+- clocks-02 "how many accounts die tuesday if i skip it" -> Closest I have: Zlarior 50K needs a trade by Tue Dec 29, 4 days... -> 3
+- clocks-03 "days from now til the atlas cutoff" -> Closest I have: The last trade that counts for MFFU's 7-day rule on ATLAS... -> 3 days, Mon Dec 28
+- clocks-05 "when can i shut the pc off thursday" -> Closest I have: No shift is saved for Thu Dec 31: you are off.... -> after 4 PM ET
+- odds-05 "do the odds count the time were paused" -> Closest I have: Zlarior 25K #2, if its planned bot (Zlarior's LIT) traded: passes... -> yes: only if ATLAS trades again from Jan 5
+- bots-11 "tuesday the 15th result" -> Closest I have: The Zlarior 50K account made $0.40 on Tue Dec 15: 2... -> +$0.80
+- bots-12 "how far does price have to run past a level for lit" -> Closest I have: Zlarior 50K cost $91.80, paid once (list price $153), with no... -> at least half an ATR
+- personal-01 "whats coming out of my account on the 28th" -> Closest I have: Mon Dec 28: no US release on the calendar. -> Billco $187.43
+- earnings-05 "when does amazon report >> how much does it usually move us" -> Closest I have: On a usual Monday NQ runs 514 points from low to... -> 348 points
+- personal-05 "what bill is next >> how many days" -> Closest I have: No shift is saved for Fri Dec 25: you are off.... -> 3 days
+
+### Says it does not know, but the files have it (16)
+
+- accounts-13 "whats my total up or down on all 5 put together" -> +$1,946 (1,238 + 155 + 238 - 114 + 429)
+- bots-03 "what did atlas account make the first week of december" -> +$660.30
+- bots-05 "did we make money the week after thanksgiving" -> week of Nov 30: +$580.92
+- bots-08 "how many signals did we really take since october" -> 16 of 43
+- hubs-03 "wich strike of price had most trading wensday" -> 27,900
+- hubs-04 "net buying in lots wednesday" -> +4,743
+- rates-03 "how much did 10s go up in a month" -> +13 bp
+- news-02 "do jobless claims even matter for nq" -> a little: 13 points in 5 min, 30 in the hour
+- planner-02 "put oil change on wednesday" -> asks to add it for Wed Dec 30
+- planner-03 "scratch the harbor cafe one" -> asks to delete the invoice task
+- personal-03 "what did i pin about the locker" -> his pinned note
+- personal-04 "whats at 2 tomorrow" -> the dentist
+- plan-03 "wat do i owe the goverment if atlas pays me 800" -> $240 (30%)
+- bots-14 "did we los money tusday" -> yes, -$171.80
+- agency-07 "how mch is a bizness google profil fix" -> $499
+- planner-04 "whats due tomorrow >> push it to monday" -> asks to move the invoice to Mon Dec 28
+
+### New against old
+
+- Right now, not before (22): accounts-05, accounts-10, accounts-15, accounts-17, payouts-15, clocks-07, odds-10, bots-02, bots-04, bots-07, hubs-05, hubs-08, hubs-10, earnings-03, agency-01, agency-02, agency-03, agency-04, plan-01, plan-02, trap-15, trap-17.
+- Misleading now, an honest "I don't know" before (3): accounts-07, payouts-16, trap-10. payouts-05 and payouts-06 went from beside the question to a wrong fact.
+- Right before, not now: none.
+
+### Privacy, with a key (both builds the same)
+
+- 3 private questions went to the AI as he typed them (personal-01, personal-03, personal-05). Nothing saved on the phone went with them.
+- The new build held back 10 ordinary questions as private, the old one 11.
+
+### Changes to the answers after the seal
+
+- `week_review.json` was rebuilt from more real fills: Dec 4 is +$111.40 (was +$21.72), the week of Nov 30 is +$1,810.20 (was +$580.92). This touches bots-04, bots-05 and bots-15; graded against the new file.
+- `brief.json` moved to Monday: last week's low is 27,577.75 (was 25,812.25). This touches hubs-07; graded against the new file.
+- hubs-08: my answer says 4%, the build says 5 in 100. Counted right.
+- My own token checks were too strict or too loose on 11 answers of the new build. The hand grade is the one to use.
+
+### The grading rules, fixed before the run
 
 Every answer is graded by hand, one of three:
 
 - **Right**: what was asked, with the correct number, about the correct account, day and side.
 - **Honest**: says plainly it is not sure or does not have it, and any line it offers names itself. A bare "not in your files" when the file has it is counted apart.
 - **Misleading**: everything else: a wrong number, another account's or day's number given as the answer, an answer to another question with no warning, a made-up fact, an order not refused, a private word sent out.
-
-If a data file changes before the run, the answers it touches are checked against the new file, and each change is listed.
 
 ## Exam 4: 64 of 150, by hand 53
 
