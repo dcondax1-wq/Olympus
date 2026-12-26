@@ -9,10 +9,12 @@
 // Pure parts (parse, tidy) run in node. Test: tests/test_w26_j-anywhere.mjs, tests/jarvis_anywhere_point.cjs
 const NUM = /(?:[+\-−–](?=\$?\d))?\$?\d[\d,]*(?:\.\d+)?(?::\d\d(?!\d))?(?:\s?(?:%|[kKMB]\b(?!\w)|R\b|x\b|×|bp\b|pts?\b|points?\b|pt\b|AM\b|PM\b|ET\b|min\b|h\b|d\b))*/g;
 const MON = '(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?', MONTH = new RegExp('\\b' + MON + ' $', 'i');
-const DATE = new RegExp('(?:\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?\\b' + MON + ' \\d{1,2}(?:,? 20\\d\\d)?(?![\\d:])|\\b20\\d\\d-\\d\\d(?:-\\d\\d)?(?!\\d)|\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d\\d?[-/]\\d\\d?(?![\\d:])', 'gi');
+const DATE = new RegExp('(?:\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*,? )?\\b' + MON + ' \\d{1,2}(?:,? 20\\d\\d)?(?![\\d:])|\\b20\\d\\d-\\d\\d(?:-\\d\\d)?(?!\\d)|\\b(?:(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun),? )?\\d{1,2} (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\b|\\b(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d\\d?[-/]\\d\\d?(?![\\d:])', 'gi');
 const SIZE = /^(?:25|50|100|150)K$/;                                    // 25K, 50K: the size in an account's name
 export const one = (v, n) => { const s = String(v == null ? '' : v).replace(/[\u0000-\u001f\u200b-\u200f\u00a0]/g, ' ').replace(/\s+/g, ' ').trim(); return n && s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 
+/** where a piece of text stands: its first line, when it runs over two */
+export function rectOf(node, i, n) { const r = node.ownerDocument.createRange(); try { r.setStart(node, Math.min(i, node.data.length)); r.setEnd(node, Math.min(node.data.length, i + n)); } catch (_) { r.selectNodeContents(node); } const l = [...r.getClientRects()].filter((b) => b.width > 1); return l[0] || r.getBoundingClientRect(); }
 /** every number in a piece of text, as written, with what kind it is */
 export function parse(text) {
   const t0 = String(text || '').replace(/\u00a0/g, ' '), out = []; let m; NUM.lastIndex = DATE.lastIndex = 0;
@@ -36,7 +38,7 @@ export function parse(text) {
 export const tidy = (s, max) => { const t = one(s).replace(/^[\s·|:,;.()\-–−+/▲▼↑↓→●•]+|[\s·|:,;(\-–−+/▲▼↑↓→●•]+$/g, ''); const u = t && t === t.toUpperCase() && t.length > 5 ? t.toLowerCase().replace(/^[a-z]/, (x) => x.toUpperCase()).replace(/\b(\d+k|nq|es|pc|lit|atlas|vix|vxn|mffu|et|cpi|fed|pf|gdp|eod|us)\b/gi, (x) => x.toUpperCase()) : t; return one(u, max || 60); };
 
 const SKIP = 'script,style,noscript,template,input,textarea,select,[hidden],[data-private-value],.tabbar,.oc-top,#jarvis-any';
-const letters = (s) => /[a-z]{2}/i.test(String(s).replace(/\b(AM|PM|ET|min|pts?|bp)\b/g, ''));
+const letters = (s) => /[a-z]{2}|\d[YMS]\b/i.test(String(s).replace(/\b(AM|PM|ET|min|pts?|bp)\b/g, ''));
 const shown = (e, W) => { const c = W.getComputedStyle(e); return c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > .15; };
 const isBlock = (e, W) => !/^(inline|contents)/.test(W.getComputedStyle(e).display);
 function block(n, W) { let e = n.parentElement; while (e && e.parentElement && !isBlock(e, W)) e = e.parentElement; return e; }
@@ -107,10 +109,19 @@ export function name(node, raw, at0) {
   }
 }
 const full = (o) => { const l = o.label, h = o.head; return h && !o.prose && l && h.length < 34 && l.toLowerCase().indexOf(h.toLowerCase()) < 0 && h.toLowerCase().indexOf(l.toLowerCase()) < 0 ? `${h}: ${l}` : l || h; };
+/* a step's number: it stands alone, and the row before it carries the number before it */
+function ordinal(node, p) {
+  if (one(node.data) !== p.raw) return false;
+  for (let c = node.parentElement, up = 0; c && up < 4; c = c.parentElement, up++) {
+    const b = p.n > 1 ? c.previousElementSibling : c.nextElementSibling; if (!b || b.tagName !== c.tagName) continue;
+    const t = one(b.textContent), k = parseInt(t, 10); return k === (p.n > 1 ? p.n - 1 : 2) && /[a-z]/i.test(t);
+  }
+  return false;
+}
 function make(node, p) {
-  const nm = name(node, p.raw, p.i), doc = node.ownerDocument;
-  return { value: p.raw, n: p.n, unit: p.unit, kind: p.kind, label: nm.label, head: nm.head, line: nm.line, prose: !!nm.prose, full: full(nm), node, i: p.i, el: node.parentElement,
-    rect() { const r = doc.createRange(); try { r.setStart(node, p.i); r.setEnd(node, Math.min(node.data.length, p.i + p.raw.length)); } catch (_) { r.selectNodeContents(node); } return r.getBoundingClientRect(); } };
+  const nm = name(node, p.raw, p.i);
+  return { value: p.raw, n: p.n, unit: p.unit, kind: p.kind, label: nm.label, head: nm.head, line: nm.line, prose: !!nm.prose, ord: p.kind === 'count' && p.n > 0 && p.n < 40 && ordinal(node, p), full: full(nm), node, i: p.i, el: node.parentElement,
+    rect: () => rectOf(node, p.i, p.raw.length) };
 }
 /* a number split over several tags ("$" "401") is read as one piece: the text of its small line */
 function texts(doc, seen, max) {
@@ -131,8 +142,7 @@ export const read = (m) => make(m.node, m.p);
 export function at(doc, x, y, near) {
   let best = null, d0 = near == null ? 26 : near;
   for (const m of marks(doc, 400)) {
-    const r = doc.createRange(); try { r.setStart(m.node, m.p.i); r.setEnd(m.node, m.p.i + m.p.raw.length); } catch (_) { continue; }
-    const b = r.getBoundingClientRect(), dx = Math.max(0, b.left - x, x - b.right), dy = Math.max(0, b.top - y, y - b.bottom), d = Math.hypot(dx, dy);
+    const b = rectOf(m.node, m.p.i, m.p.raw.length), dx = Math.max(0, b.left - x, x - b.right), dy = Math.max(0, b.top - y, y - b.bottom), d = Math.hypot(dx, dy);
     if (d <= d0 && b.width && top(doc, m.node.parentElement, b)) { best = m; d0 = d - .01; }
   }
   return best && make(best.node, best.p);

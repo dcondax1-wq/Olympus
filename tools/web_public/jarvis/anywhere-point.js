@@ -55,11 +55,11 @@ const put = (o) => { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch
 /** everything the card says about one number. Pure but for the page it reads: also used by the sheet ("Ask about it") */
 export function explain(x) {
   const t = T.term(x), j = T.judge(x), sh = T.share(x), lk = T.luck(x), more = [];
-  if (sh && !(j && /%/.test(j.t))) more.push(sh.t); if (lk) more.push(lk.t);
+  if (sh && !(j && /%/.test(j.t))) more.push(sh.t); if (lk) more.push(lk.t); const usd = T.dollars(x); if (usd) more.push(usd);
   const words = x.prose && x.line && x.line.length > 12 ? x.line : '';
   let what = t ? t.what : '';
   if (!what && words) what = `The page says: “${words}”`;
-  if (!what) what = x.kind === 'pct' ? `A share out of 100, for “${x.full || x.value}”.` : x.kind === 'clock' ? 'A time of day in New York.' : x.kind === 'date' ? 'A date.' : x.kind === 'name' ? 'Part of a name. On an account, 25K or 50K is the size MFFU calls it by, not money it holds.' : x.full ? `This page calls it “${x.full}”.` : 'The page puts no words next to this number, so I will not guess what it is.';
+  if (!what) what = x.kind === 'pct' ? `A share out of 100, for “${x.full || x.value}”.` : x.kind === 'clock' ? 'A time of day in New York.' : x.kind === 'date' ? 'A date.' : x.kind === 'name' ? 'Part of a name. On an account, 25K or 50K is the size MFFU calls it by, not money it holds.' : (String(x.line).match(/[a-z]{3,}/gi) || []).length > 4 ? `It stands here: “${N.one(x.line, 150)}”` : x.full ? `This page calls it “${x.full}”.` : 'The page puts no words next to this number, so I will not guess what it is.';
   const label = x.prose ? (t ? t.name : N.tidy(sh || (x.label.match(/[a-z]{3,}/gi) || []).length < 2 ? x.line : x.label, 48)) : x.label || (t && t.name) || '', head = x.prose || (x.head || '').length > 30 ? '' : x.head;
   return { label, head: head && head !== label ? head : '', what, j, more, share: sh, moves: t ? t.moves : '', term: t, known: !!t, title: !head || label.indexOf(head) === 0 ? label : label ? `${head}, ${label}` : head };
 }
@@ -81,8 +81,7 @@ export function start(any, cfg) {
       const M = N.marks(D, 260), out = []; let k = 0;
       for (const m of M) {
         if (!plainKind(m.p.kind)) continue;
-        const r = D.createRange(); try { r.setStart(m.node, m.p.i); r.setEnd(m.node, m.p.i + m.p.raw.length); } catch (_) { continue; }
-        const b = r.getBoundingClientRect(); if (b.width < 5 || b.bottom > W.innerHeight || !N.top(D, m.node.parentElement, b)) continue;
+        const b = N.rectOf(m.node, m.p.i, m.p.raw.length); if (b.width < 5 || b.bottom > W.innerHeight || !N.top(D, m.node.parentElement, b)) continue;
         const i = lines.children[k++] || lines.appendChild(mk('i', 'ln')); out.push([i, b]);
       }
       for (const [i, b] of out) { i.style.width = b.width + 'px'; i.style.transform = `translate3d(${b.left}px,${b.bottom - 1}px,0)`; i.hidden = false; }
@@ -156,13 +155,18 @@ export function start(any, cfg) {
       cmp: () => { first = x; picking = true; card.hidden = true; cur = null; if (live === 2) { live = 1; pill.hidden = false; } tell(`Now tap the number to compare with ${x.value}`); soon(); } });
     if (!phone) S.source(x, { root: cfg.root }).then((s) => {
       if (my !== seq) return;
-      ui.src.textContent = s && s.found ? s.t : plainKind(x.kind) ? 'Worked out by the page itself: no file it reads holds this exact number.' : '';
+      ui.src.textContent = s && s.found ? s.t : plainKind(x.kind) ? 'No file this page reads holds this exact number, so most likely the page worked it out.' : '';
       if (s && s.found && s.old >= 1 && s.old < 400 && !x.prose && x.kind !== 'clock') ui.src.textContent += '. Read it as history.';
       card.dataset.file = s && s.file || ''; place();
     }).catch(() => { if (my === seq) ui.src.textContent = ''; });
     tell('Tap any number'); soon();
   }
   function shut() { hush(); seq++; if (live === 2) return off(); card.hidden = true; cur = null; ring.hidden = true; soon(); }
+
+  /* his own trading words (CISD, IFVG, a sweep): from STRATEGY.md's word list, read once when the tapping starts */
+  let facts = null;
+  function words() { if (facts) return; facts = {}; Promise.all([import('./explain.js'), fetch(new URL('./strategy-facts.json', import.meta.url)).then((r) => r.json())]).then(([M, j]) => { facts.x = M.createExplain(j); facts.j = j; }).catch(() => { /* the plain words stay */ }); }
+  function rule(t) { const k = facts && facts.x && t.length < 40 && facts.x.find(t), d = k && facts.j.terms[k]; if (!d || !d.def) return null; return { name: /^[a-z]/.test(k) ? k.charAt(0).toUpperCase() + k.slice(1) : k, what: d.def, moves: '', src: /STRATEGY|glossary/i.test(d.src) ? 'From ' + d.src : '' }; }
 
   /* a word, a drawn picture, or nothing */
   function other(x, y, el) {
@@ -173,8 +177,8 @@ export function start(any, cfg) {
       cur = { value: '', el: pic, node, i: 0, rect: () => { const r = pic.getBoundingClientRect(), t = Math.max(r.top, 60), b = Math.min(r.bottom, W.innerHeight - 80); return b - t > W.innerHeight * .45 ? new DOMRect(x - 12, y - 12, 24, 24) : new DOMRect(r.left + 6, t, r.width - 12, b - t); } };
       seq++; paint({ val: nm.head || nm.label || 'A picture', lab: 'Drawn, so its numbers cannot be tapped', what: words || 'The page gives this picture no words.', src: '' }); soon(); return;
     }
-    const t = el && N.one(el.innerText || '', 80), w = t && T.word(t);
-    if (w) { cur = { value: '', el, node: el, i: 0, rect: () => el.getBoundingClientRect() }; seq++; paint({ val: w.name, lab: '', what: w.what, more: w.moves ? ['What moves it: ' + w.moves] : [], src: '' }); soon(); return; }
+    const t = el && N.one(el.innerText || '', 80), w = t && (T.word(t) || rule(t));
+    if (w) { cur = { value: '', el, node: el, i: 0, rect: () => el.getBoundingClientRect() }; seq++; paint({ val: w.name, lab: '', what: w.what, more: w.moves ? ['What moves it: ' + w.moves] : [], src: w.src || '' }); soon(); return; }
     if (!card.hidden) shut(); else if (live === 2) off(); else tell('No number there');
   }
 
@@ -212,7 +216,7 @@ export function start(any, cfg) {
   }
   done.addEventListener('click', () => off());
   return {
-    on() { begin(1); lines.textContent = ''; tell('Tap any number'); draw(); if (!lines.children.length) tell('Scroll to a number'); },
+    on() { words(); begin(1); lines.textContent = ''; tell('Tap any number'); draw(); if (!lines.children.length) tell('Scroll to a number'); },
     at(x, y) { const n = N.at(D, x, y, 14); if (!n) return false; down = true; begin(2); show(n); return true; },
     off, get live() { return live; },
   };

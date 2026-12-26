@@ -219,7 +219,7 @@ export async function start(any, ui, cfg) {
   /* the number he tapped: answered from its own card, on the phone */
   async function onIt(kind) {
     const { x, e } = focus, from = 'this page', pre = `${e.title || 'This number'}: ${x.value}.`;
-    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so the page worked it out itself.`, links: [], private: true }; }
+    if (kind === 'from') { const S = await import('./anywhere-source.js?v=1'), s = onPhone ? null : await S.source(x, { root: cfg.root }).catch(() => null); return { text: s && s.found ? `${pre} ${s.t}.` : `${pre} No file this page reads holds that exact number, so most likely the page worked it out.`, links: [], private: true }; }
     if (kind === 'moves') return { text: e.moves ? `${pre} ${e.moves}` : `${pre} I have no plain rule for what moves this one.`, links: [], from, private: true };
     if (kind === 'good') return { text: e.j ? `${e.j.t} ${pre} ${e.more.join(' ')}`.trim() : `Neither by itself. ${pre} ${e.what}`, links: [], from, private: true };
     return { text: [pre, e.j ? e.j.t : '', e.what].concat(e.more).filter(Boolean).join(' '), links: [], from, private: true };
@@ -354,7 +354,10 @@ export async function start(any, ui, cfg) {
       show({ q: `${e.title || 'This number'}: ${x.value}`, a: e.j ? e.j.t : e.what, private: true });
       chips(['What does it mean?', e.moves ? 'What moves it?' : 'Is it good or bad?', 'Where does it come from?']); if (stage()) stage().show(null); face('answer'); timer = setTimeout(() => face('idle'), 2600);
     },
-    opened() { ui.page.textContent = page().name; const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
+    opened() {
+      ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
+      if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }
+      const H = get(HKEY); if (seq === 0 && Array.isArray(H) && H[0] && ui.box.hidden) show(H[0]); if (!last) { last = 1; remember(); } },
     closed() { focus = null; hush(); if (rec) { rec.onend = null; stop(); } },
   };
 }
