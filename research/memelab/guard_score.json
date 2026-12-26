@@ -1,0 +1,299 @@
+{
+ "kind": "recorded",
+ "source": "lane m-safe, memelab/safe/test1_coins.jsonl",
+ "rows": [
+  {
+   "after_s": 3600,
+   "coins": 473,
+   "ripe": 98,
+   "known": 98,
+   "died": 45,
+   "checks": [
+    {
+     "check": "alive",
+     "say": "Every coin was alive at the look it was scored on",
+     "ok": true,
+     "why": "0 of 473 coins break it"
+    },
+    {
+     "check": "toss",
+     "say": "Better than a coin toss",
+     "ok": false,
+     "why": "47% right pairs, range 36% to 60%"
+    },
+    {
+     "check": "pool",
+     "say": "Beats the pool size alone",
+     "ok": false,
+     "why": "score 40%, the fact alone 38% right pairs on 86 coins, range of the difference -20 to +25 points"
+    },
+    {
+     "check": "best_fact",
+     "say": "Beats the best single fact (much trading for its pool; chosen after seeing the answer, so a hard test)",
+     "ok": false,
+     "why": "score 40%, the fact alone 75% right pairs on 86 coins, range of the difference -51 to -17 points"
+    },
+    {
+     "check": "chain",
+     "say": "Still works inside one chain (else it only knows which chain is worse)",
+     "ok": false,
+     "why": "50% right pairs when only coins of the same chain are compared"
+    },
+    {
+     "check": "same_count",
+     "say": "Flagging as many coins by smallest pool would do worse",
+     "ok": true,
+     "why": "flagged by score: 58% died against 38%; the 38 smallest pools: 39% against 62%"
+    },
+    {
+     "check": "unknown",
+     "say": "Still better than a toss when every unread coin counts as dead",
+     "ok": false,
+     "why": "0 unread coins, 47% right pairs"
+    }
+   ],
+   "enough": true,
+   "score": 0.467,
+   "score_range": [
+    0.357,
+    0.596
+   ],
+   "simple": [
+    {
+     "fact": "liq_usd",
+     "say": "little money in the pool",
+     "n": 86,
+     "alone": 0.378,
+     "score_same_coins": 0.402,
+     "gap_range": [
+      -0.195,
+      0.248
+     ]
+    },
+    {
+     "fact": "age_min",
+     "say": "very young",
+     "n": 98,
+     "alone": 0.619,
+     "score_same_coins": 0.467,
+     "gap_range": [
+      -0.288,
+      0.009
+     ]
+    },
+    {
+     "fact": "turnover",
+     "say": "much trading for its pool",
+     "n": 86,
+     "alone": 0.753,
+     "score_same_coins": 0.402,
+     "gap_range": [
+      -0.514,
+      -0.169
+     ]
+    },
+    {
+     "fact": "paper_ratio",
+     "say": "paper value far above the pool",
+     "n": 86,
+     "alone": 0.698,
+     "score_same_coins": 0.402,
+     "gap_range": [
+      -0.427,
+      -0.166
+     ]
+    },
+    {
+     "fact": "buys_no_sell",
+     "say": "buys and no sale yet",
+     "n": 98,
+     "alone": 0.554,
+     "score_same_coins": 0.467,
+     "gap_range": [
+      -0.2,
+      0.023
+     ]
+    }
+   ],
+   "chains": [
+    {
+     "chain": "base",
+     "n": 5,
+     "died": 1.0,
+     "right_pairs": null
+    },
+    {
+     "chain": "bsc",
+     "n": 50,
+     "died": 0.44,
+     "right_pairs": 0.425
+    },
+    {
+     "chain": "ethereum",
+     "n": 3,
+     "died": 0.333,
+     "right_pairs": 0.0
+    },
+    {
+     "chain": "solana",
+     "n": 40,
+     "died": 0.425,
+     "right_pairs": 0.632
+    }
+   ],
+   "verdict": "killed"
+  },
+  {
+   "after_s": 1800,
+   "coins": 473,
+   "ripe": 361,
+   "known": 361,
+   "died": 145,
+   "checks": [
+    {
+     "check": "alive",
+     "say": "Every coin was alive at the look it was scored on",
+     "ok": true,
+     "why": "0 of 473 coins break it"
+    },
+    {
+     "check": "toss",
+     "say": "Better than a coin toss",
+     "ok": false,
+     "why": "51% right pairs, range 37% to 68%"
+    },
+    {
+     "check": "pool",
+     "say": "Beats the pool size alone",
+     "ok": false,
+     "why": "score 42%, the fact alone 56% right pairs on 306 coins, range of the difference -39 to +20 points"
+    },
+    {
+     "check": "best_fact",
+     "say": "Beats the best single fact (ten wallets hold most; chosen after seeing the answer, so a hard test)",
+     "ok": false,
+     "why": "score 55%, the fact alone 74% right pairs on 260 coins, range of the difference -45 to +14 points"
+    },
+    {
+     "check": "chain",
+     "say": "Still works inside one chain (else it only knows which chain is worse)",
+     "ok": true,
+     "why": "57% right pairs when only coins of the same chain are compared"
+    },
+    {
+     "check": "same_count",
+     "say": "Flagging as many coins by smallest pool would do worse",
+     "ok": true,
+     "why": "flagged by score: 48% died against 32%; the 191 smallest pools: 51% against 41%"
+    },
+    {
+     "check": "unknown",
+     "say": "Still better than a toss when every unread coin counts as dead",
+     "ok": true,
+     "why": "0 unread coins, 51% right pairs"
+    }
+   ],
+   "enough": true,
+   "score": 0.509,
+   "score_range": [
+    0.366,
+    0.681
+   ],
+   "simple": [
+    {
+     "fact": "liq_usd",
+     "say": "little money in the pool",
+     "n": 306,
+     "alone": 0.564,
+     "score_same_coins": 0.418,
+     "gap_range": [
+      -0.39,
+      0.202
+     ]
+    },
+    {
+     "fact": "age_min",
+     "say": "very young",
+     "n": 361,
+     "alone": 0.525,
+     "score_same_coins": 0.509,
+     "gap_range": [
+      -0.146,
+      0.151
+     ]
+    },
+    {
+     "fact": "top10_pct",
+     "say": "ten wallets hold most",
+     "n": 260,
+     "alone": 0.74,
+     "score_same_coins": 0.552,
+     "gap_range": [
+      -0.452,
+      0.137
+     ]
+    },
+    {
+     "fact": "turnover",
+     "say": "much trading for its pool",
+     "n": 306,
+     "alone": 0.68,
+     "score_same_coins": 0.418,
+     "gap_range": [
+      -0.501,
+      0.067
+     ]
+    },
+    {
+     "fact": "paper_ratio",
+     "say": "paper value far above the pool",
+     "n": 306,
+     "alone": 0.49,
+     "score_same_coins": 0.418,
+     "gap_range": [
+      -0.202,
+      0.126
+     ]
+    },
+    {
+     "fact": "buys_no_sell",
+     "say": "buys and no sale yet",
+     "n": 361,
+     "alone": 0.459,
+     "score_same_coins": 0.509,
+     "gap_range": [
+      -0.002,
+      0.113
+     ]
+    }
+   ],
+   "chains": [
+    {
+     "chain": "base",
+     "n": 17,
+     "died": 0.882,
+     "right_pairs": 0.517
+    },
+    {
+     "chain": "bsc",
+     "n": 92,
+     "died": 0.533,
+     "right_pairs": 0.496
+    },
+    {
+     "chain": "ethereum",
+     "n": 4,
+     "died": 0.25,
+     "right_pairs": 0.333
+    },
+    {
+     "chain": "solana",
+     "n": 248,
+     "died": 0.323,
+     "right_pairs": 0.582
+    }
+   ],
+   "verdict": "killed"
+  }
+ ]
+}

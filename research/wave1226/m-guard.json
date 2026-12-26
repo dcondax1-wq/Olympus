@@ -1,0 +1,110 @@
+{
+ "lane": "m-guard",
+ "done": false,
+ "summary": "Nothing is proven to make money yet: all 18 trading rules we attacked failed. The one plus on paper (new Ethereum coins, sold after an hour) is not proven and looks partly staged.",
+ "items": [
+  {
+   "t": "House rules in plain words: 8 nevers, 12 traps to spot, taxes, a max-loss plan from one number you type yourself, every source with its date",
+   "k": "new",
+   "p": "docs/memelab/RULES.md"
+  },
+  {
+   "t": "What costs alone do to $100 after 20 round trips when the price never moves (estimate): about $38 in a $10,000 pool, $67 on Coinbase, $70 on Kraken, $26 on a new pump.fun coin in a wallet app",
+   "k": "result",
+   "p": "research/memelab/guard.json"
+  },
+  {
+   "t": "Red team: 15 attacks on any list of trades, answer killed, not proven or survived, with the reason in dollars",
+   "k": "new",
+   "p": "memelab/guard/redteam.py"
+  },
+  {
+   "t": "Red team checked on 1,100 made-up markets: 690 of 700 fakes killed, 278 of 300 steady edges kept. Known blind spot: an edge that lives on rare giant winners is killed 83 times in 100 (simulated)",
+   "k": "test",
+   "p": "memelab/guard/plants.py"
+  },
+  {
+   "t": "Kill list: 12 of m-tests' 12 rules killed at today's fee. Closest, breakout with a trailing stop, +$4.19 a trade on 440 trades, but the middle trade lost $16.08",
+   "k": "test",
+   "p": "research/memelab/guard_kills.json"
+  },
+  {
+   "t": "Six popular rules (chase a pump, buy the dip, breakout, volume, weekend, fresh listing), written down first: all six killed. Buy the dip made +$9.41 a trade on 66 trades, but one single week made the money",
+   "k": "test",
+   "p": "research/memelab/guard_popular.json"
+  },
+  {
+   "t": "Every new Ethereum coin, bought at 5 minutes, sold after an hour: +$14.23 on $100 on average, middle coin -$70.23, average could be -9 to +42 dollars (344 coins). Not proven, not a tip; after a day it loses",
+   "k": "test",
+   "p": "research/memelab/guard_newcoins.json"
+  },
+  {
+   "t": "Why that plus is doubtful: two copied coin programs make up nearly half of the plain pools. In 6 opened pools of one, the same 33 wallets do the trading every time. It looks like an operator trading with himself; all 12 pools we opened were worth $0 a day later",
+   "k": "found",
+   "p": "research/memelab/guard_copies.json"
+  },
+  {
+   "t": "The paper desk's ledger, checked from outside: chain holds, 1 lines, 0 sales so far; live holds, 33 lines, 0 sales so far. Every price was read 60 seconds or more after the decision; one buy checked against the chain itself, exact",
+   "k": "test",
+   "p": "memelab/guard/deskcheck.py"
+  },
+  {
+   "t": "Buying every Solana coin that sold out its launch, 1 minute after: $100 became $60.56 on average after 1 hour and $26.18 after 1 day (49 coins, middle one $6.33 and $3.65). Killed. Our sum agrees with m-data's own within a dollar",
+   "k": "test",
+   "p": "research/memelab/guard_newcoins.json"
+  },
+  {
+   "t": "About 6 in 10 new Base coins that looked buyable were false: one program opens them with a claimed $170 to $200 million pool that really holds a few ETH, and all were worth $0 a day later",
+   "k": "found",
+   "p": "research/memelab/guard.md"
+  },
+  {
+   "t": "Wrong prices in the store: 57 wrong prints on 11 coins and one renumbered coin. A dip rule on those coins shows $5.3 million a trade. The first version of our own red team missed part of it; now it does not",
+   "k": "found",
+   "p": "memelab/store/listed"
+  },
+  {
+   "t": "Of 79 memes in the store, 68 are down 90% or more from their highest close and 23 are down 99% or more (recorded, famous coins only)",
+   "k": "result",
+   "p": "research/memelab/guard.md"
+  },
+  {
+   "t": "m-safe's danger score, attacked after 60 minutes (98 coins): no better than a coin toss, 47% right pairs, range 36% to 60%. Nothing in it was read after a coin died",
+   "k": "test",
+   "p": "research/memelab/guard_score.json"
+  },
+  {
+   "t": "Exchange fee in the shared cost model was too low, now fixed by the captain: 0.60% a side against 0.80% (Kraken, official) and 0.90% (Coinbase US, trade press). A $100 round trip costs up to $1.99, not $1.39",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "Pool fee is too low for brand-new pump.fun coins: 1.25% a side, 2.10% inside a wallet app, against 1% in the model",
+   "k": "found",
+   "p": "memelab/costs.py"
+  },
+  {
+   "t": "First-day trap: on Sep 10, 2021 SHIB cost about 8 times more on Coinbase than on Binance. That buyer has $5.58 left of $100, a Binance-price buyer $43",
+   "k": "found",
+   "p": "docs/memelab/RULES.md"
+  },
+  {
+   "t": "Tax trap: a House bill would stop selling at a loss and buying back for coins, as first written for sales after Sept 14, 2026. Not law as far as we found",
+   "k": "found",
+   "p": "docs/memelab/RULES.md"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Captain: fee=0.0125 for pump.fun coins, 0.021 when bought in a wallet app",
+  "m-odds: you now split off the one maker, good; show the row WITHOUT it first. The pools of hook 0xbdf938149a... claim $170M to $200M and really hold 0.2 to 7 ETH, so the 'over $100,000' size row and the up share must leave them out",
+  "m-odds: graduated Solana coins pay 1.25% a side while small, not 1% (pump.fun fee page, Dec 7)",
+  "m-data: mark the wrong prints (SAITAMA June 2022, SQUID, SLERF, WOJAK Feb 2026, AKITA Apr 2021); only 3 of 79 memes are marked dead",
+  "Results on small Kraken coins are too kind: the gap between buy and sell price was $1 to $5 per $100 on 7 of 32 memes tonight, the model counts $0.20",
+  "No paper sale had happened when we checked (first one due after 19:05): run python -m memelab.guard.deskcheck memelab/paper/ledger HEAD again tomorrow",
+  "m-paper: open coins count at what was paid, so the money line hides losses until the sale; say so on the page",
+  "Any page: 'graduated' pools are winners of the first round, never call them new coins",
+  "congress.gov and Coinbase's own fee page refused us: the bill's status and the 0.90% come from other sources",
+  "Not in any sum: a coin's own sell tax, being traded ahead of, a coin that refuses the sale. New-coin results are still too good"
+ ]
+}

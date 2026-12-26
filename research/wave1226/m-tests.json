@@ -1,0 +1,145 @@
+{
+ "lane": "m-tests",
+ "done": true,
+ "summary": "12 ways to trade meme coins, tested with costs on 89 coins: none of the 12 can be told from luck. Buying them all and holding to 2026-12-25 left $7 of $100 for the middle coin, bitcoin $52.",
+ "items": [
+  {
+   "t": "Tested, rule 1 of 12, Momentum: Up 20% or more over 30 days: buy. Sell when the 30-day change turns negative. Result +$1.90 per $100 buy over 553 buys in 150 weeks (older half +$6.56, newer half -$4.42, bitcoin same days -$0.75). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 2 of 12, Breakout: Close above the highest price of the 20 days before: buy. Sell on a close below the lowest price of the 10 days before. Result +$0.85 per $100 buy over 500 buys in 130 weeks (older half +$0.50, newer half +$1.35, bitcoin same days -$0.19). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 3 of 12, Buy the crash: Down 20% or more in one day: buy, sell 3 days later. Result +$2.80 per $100 buy over 316 buys in 96 weeks (older half +$3.60, newer half +$0.89, bitcoin same days -$1.49). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 4 of 12, Dip in an uptrend: Above its 50-day average and RSI(2) under 10: buy. Sell on a close above the 5-day average, or after 10 days. Result +$0.14 per $100 buy over 484 buys in 127 weeks (older half +$1.47, newer half -$1.44, bitcoin same days -$1.28). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 5 of 12, Volume burst: Three times the usual 20-day volume on a day that closed up: buy, sell 5 days later. Result +$0.65 per $100 buy over 825 buys in 189 weeks (older half +$3.11, newer half -$1.99, bitcoin same days -$1.59). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 6 of 12, Weekend: Buy when Saturday starts (UTC), sell when Monday starts. Result -$1.78 per $100 buy over 6,885 buys in 390 weeks (older half -$1.35, newer half -$2.35, bitcoin same days -$1.85). LOSES.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 7 of 12, Bitcoin moves first: Bitcoin up 1.5% or more in an hour while the coin made less than half of that: buy the coin, sell 4 hours later. Result -$1.49 per $100 buy over 1,806 buys in 237 weeks (older half -$1.47, newer half -$1.50, bitcoin same days -$1.91). LOSES.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 8 of 12, Only in bitcoin sunshine: Hold the coin while bitcoin closes above its 50-day average, cash otherwise. Result +$5.48 per $100 buy over 1,495 buys in 108 weeks (older half +$9.46, newer half -$1.05, bitcoin same days +$0.01). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 9 of 12, Weekly leaders: Every Monday hold the 3 coins that rose most over 14 days (only if they rose). A coin that stays in the top 3 is kept. Result +$3.47 per $100 buy over 254 buys in 133 weeks (older half +$2.94, newer half +$4.36, bitcoin same days -$1.60). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 10 of 12, Fresh listing: Buy when the second day of a new listing starts, sell 7 days later. Result -$0.26 per $100 buy over 76 buys in 51 weeks (older half +$3.29, newer half -$15.95, bitcoin same days -$2.02). LOSES.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 11 of 12, Breakout, stop and target: The breakout buy of rule 2 with a 15% stop and a 30% target, 20 days at most. Both touched in one day = the stop counts. Result -$1.02 per $100 buy over 808 buys in 160 weeks (older half +$0.34, newer half -$3.21, bitcoin same days -$1.09). LOSES.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Tested, rule 12 of 12, Breakout, trailing stop: The breakout buy of rule 2, sold after a close 25% under the best close since buying. Result +$4.19 per $100 buy over 440 buys in 128 weeks (older half +$6.06, newer half +$1.33, bitcoin same days +$0.44). NOT PROVEN.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Buying all 89 meme coins on their second day and holding to 2026-12-25 (middle hold 22 months): 4 ended up. Middle coin $7 of $100 left, bitcoin $52; average $55 against $69. The end date matters: on 2024-12-08 it was 15 of 22 up.",
+   "k": "result",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Buying crashes looks like the best idea, but one single week (2025-10-06, 50 coins in the same crash) made +$901, all the others together lost money (whole result +$886).",
+   "k": "found",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Second check on 27 forgotten coins (SafeMoon, Squid Game, Saitama...): 2 of 8 rules up in both halves, and all of them minus without their best 5%.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Coinbase hourly candles sometimes hold a whole month in one hour, which leaks the future into any test: found, filtered, test added.",
+   "k": "found",
+   "p": "memelab/strategies/fetch.py"
+  },
+  {
+   "t": "Free daily prices of dead coins hold broken prints (a $100 buy \"became\" $1 billion): found, filtered here, and since mended in m-data's file.",
+   "k": "found",
+   "p": "memelab/strategies/second.py"
+  },
+  {
+   "t": "A list of 89 memes with delisted ones kept in (6 left their exchange), and who is missing said out loud.",
+   "k": "new",
+   "p": "memelab/strategies/universe.json"
+  },
+  {
+   "t": "The rules were saved before the test ran, a test proves no rule can see the future, and four rules were written twice in different code: all trades matched.",
+   "k": "new",
+   "p": "memelab/tests/test_strategies.py"
+  },
+  {
+   "t": "Exchange fee raised from 0.6% to 0.9% a side after the first run (red team's finding): a $100 round trip now costs $1.99 instead of $1.39. All 12 rules rerun, no rule or mark changed, 0 still pass.",
+   "k": "fix",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Two mistakes of our own fixed: Saber was in the meme list, and coins that only left one exchange (MemeCore and 5 others) were counted as $0. All 12 rules rerun: no verdict changed, no rule, setting or mark changed.",
+   "k": "fix",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "How big an edge must be before this test can see it: $8 to $26 per $100 buy for the five best looking rules. Smaller ones stay hidden, so 'not told from luck' is not 'worthless'.",
+   "k": "result",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "Real spread on 34 small Kraken memes tonight: $2.14 per $100 round trip for the middle one, the rules were charged $0.20. The results are too kind.",
+   "k": "found",
+   "p": "memelab/strategies/spread.json"
+  },
+  {
+   "t": "First count on pools (new_pools), Buy every new pool: -$24.07 per $100 after an hour, middle buy -$19.01, 28 sold, 13 gone. Too few days to prove anything.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "First count on pools (graduated), Buy every new pool: -$33.38 per $100 after an hour, middle buy -$91.61, 234 sold, 11 gone. Too few days to prove anything.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  },
+  {
+   "t": "First count on pools (launch_chain), Buy every new pool: -$85.86 per $100 after an hour, middle buy -$100.00, 11 sold, 7 gone. Too few days to prove anything.",
+   "k": "test",
+   "p": "research/memelab/tests.md"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Nothing is proven: the best looking rule would need about 49 years of the same results (estimate).",
+  "For m-data: check Coinbase hourly bars for whole weeks or months in one hour (memelab/strategies/fetch.py clean_hours), and DefiLlama daily prices for broken prints (second.py repair). The daily file is already mended.",
+  "For m-paper: if paper rules are wanted, 'Buy the crash' and 'Weekly leaders' with the exact settings in rules.json are the two worth recording forward. Paper only.",
+  "Costs are the shared estimates, not quotes; a thin Kraken coin costs more than 2.0% a round trip.",
+  "New pools: a few days is not proof. Run again after some weeks of looks."
+ ]
+}

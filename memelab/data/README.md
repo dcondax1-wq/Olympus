@@ -52,7 +52,8 @@ looks automated, but the cause was not checked, nor whether they can be sold. `s
 - Kraken-only coins go back 720 days at most. The first bar is the first day of THAT source, not the coin's birth.
 
 ## Size
-The store must stay under 15 MB (12 MB after the first evening, about 0.3 MB more a night). When it gets close: drop the oldest hourly bars first, never the dead pools.
+**Price bars are not in the public repo** (`listed/*.csv`, `pool_bars*`): a fresh copy has none until `python -m memelab.data listed` and `poolbars` make them again. Without them `summary` keeps its last famous-coin numbers.
+Never drop the dead pools to save room.
 
 ## Commands
 `python -m memelab.data listed` | `graduated [per day] [days] [seconds]` | `looks [seconds]` | `now` | `launches <n> <from hours ago> <to hours ago> [seconds]` |

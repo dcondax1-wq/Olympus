@@ -1,0 +1,395 @@
+{
+ "at": 1798327909,
+ "simulated": true,
+ "ok": true,
+ "note": "Simulated money. No real trade was made, and nothing here can make one. The money at the top is the first desk's; every desk has its own simulated $1000.",
+ "start": 1000,
+ "equity": 1000.0,
+ "cash": 1000.0,
+ "desks": [
+  {
+   "id": "new_hour",
+   "name": "Buys every new coin, sells after one hour",
+   "why": "The one average in the research that looked like a plus. Live looks only: coins born in the last ten minutes when the desk wakes up.",
+   "tag": null,
+   "book": "live",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 0,
+   "missed": 0,
+   "stopped": false,
+   "cash": 1000.0,
+   "equity": 1000.0,
+   "equity_line": [
+    [
+     1798326298,
+     1000.0
+    ],
+    [
+     1798326425,
+     1000.0
+    ],
+    [
+     1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "random",
+   "name": "Random coin, sells after one hour",
+   "why": "The control: coins drawn by lot from those born one to seven days ago on the same chain. If the first desk cannot beat this, being new is not the reason.",
+   "tag": null,
+   "book": "live",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 3,
+   "missed": 21,
+   "stopped": false,
+   "cash": 925.0,
+   "equity": 1000.0,
+   "equity_line": [
+    [
+     1798326298,
+     1000.0
+    ],
+    [
+     1798326425,
+     1000.0
+    ],
+    [
+     1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "cash",
+   "name": "Holds cash",
+   "why": "Doing nothing. $0 won, $0 lost.",
+   "tag": null,
+   "book": "live",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 0,
+   "missed": 0,
+   "stopped": false,
+   "cash": 1000.0,
+   "equity": 1000.0,
+   "equity_line": [
+    [
+     1798326298,
+     1000.0
+    ],
+    [
+     1798326425,
+     1000.0
+    ],
+    [
+     1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "bitcoin",
+   "name": "Holds bitcoin",
+   "why": "The plain choice: the whole $1,000 in bitcoin from the first night. A yardstick, so the limits do not apply to it.",
+   "tag": null,
+   "book": "live",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 1,
+   "missed": 0,
+   "stopped": false,
+   "cash": 0.0,
+   "equity": 980.18,
+   "equity_line": [
+    [
+     1798326298,
+     1000.0
+    ],
+    [
+     1798326425,
+     980.26
+    ],
+    [
+     1798326719,
+     980.21
+    ],
+    [
+     1798327323,
+     979.47
+    ],
+    [
+     1798327909,
+     980.18
+    ]
+   ]
+  },
+  {
+   "id": "trail",
+   "name": "Breakout, trailing stop",
+   "why": "Buys a listed coin that closes above its 20-day high, sells after a close 25% under the best close since. Five of six marks in m-tests: not proven.",
+   "tag": "failed the test, watched on paper",
+   "book": "live",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 0,
+   "missed": 0,
+   "stopped": false,
+   "cash": 1000.0,
+   "equity": 1000.0,
+   "equity_line": [
+    [
+     1798326298,
+     1000.0
+    ],
+    [
+     1798326425,
+     1000.0
+    ],
+    [
+     1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "leaders",
+   "name": "Weekly leaders",
+   "why": "Once a week holds the 3 listed coins that rose most over 14 days. Five of six marks in m-tests: not proven. Starts with the first new week after the first night.",
+   "tag": "failed the test, watched on paper",
+   "book": "live",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 0,
+   "missed": 0,
+   "stopped": false,
+   "cash": 1000.0,
+   "equity": 1000.0,
+   "equity_line": [
+    [
+     1798326298,
+     1000.0
+    ],
+    [
+     1798326425,
+     1000.0
+    ],
+    [
+     1798326719,
+     1000.0
+    ],
+    [
+     1798327323,
+     1000.0
+    ],
+    [
+     1798327909,
+     1000.0
+    ]
+   ]
+  },
+  {
+   "id": "new_hour_chain",
+   "name": "Every new coin, one hour, read from the chain",
+   "why": "The same idea around the clock. The rule was written in the ledger first; the coins born AFTER that line are read back later from the chain's own record. Kept in its own file, because nobody looked at the moment itself.",
+   "tag": null,
+   "book": "chain",
+   "trades": 0,
+   "net": 0,
+   "net_tax10": 0,
+   "median": null,
+   "mean": null,
+   "without_best": null,
+   "ahead": 0,
+   "dead": 0,
+   "unknown": 0,
+   "open": 0,
+   "missed": 0,
+   "stopped": false,
+   "cash": 1000.0,
+   "equity": 1000.0,
+   "equity_line": [
+    [
+     1798326424,
+     1000.0
+    ]
+   ],
+   "read_up_to": 1798326424,
+   "hours_behind": 0.0,
+   "after_the_stop": {
+    "trades": 0,
+    "net": 0,
+    "note": "coins the rule would have bought after the desk was stopped: counted as evidence, never as money"
+   }
+  }
+ ],
+ "open": [
+  {
+   "desk": "random",
+   "coin": "ethereum:0x215c8715b500bbd4bad9d55f3c1c860112efc0f5",
+   "symbol": "0x215c8715",
+   "chain": "ethereum",
+   "t": 1798326419,
+   "bought": 1798326419,
+   "usd": 25,
+   "price": 4.904041228828356e-07,
+   "pool_usd": 79813.53077521814,
+   "delay_s": 73,
+   "simulated": true,
+   "state": "open"
+  },
+  {
+   "desk": "random",
+   "coin": "ethereum:0x74dcd0c4948ddd2d3da198a6fa53b27ff230af8c",
+   "symbol": "0x74dcd0c4",
+   "chain": "ethereum",
+   "t": 1798327895,
+   "bought": 1798327895,
+   "usd": 25,
+   "price": 1.7902287542911017e-06,
+   "pool_usd": 2424.620764414165,
+   "delay_s": 64,
+   "simulated": true,
+   "state": "open"
+  },
+  {
+   "desk": "random",
+   "coin": "ethereum:0xe31b05207c978633186b6353257a00f59d0b0f00",
+   "symbol": "0xe31b0520",
+   "chain": "ethereum",
+   "t": 1798327895,
+   "bought": 1798327895,
+   "usd": 25,
+   "price": 1.1214671968280272,
+   "pool_usd": 112.14671968280271,
+   "delay_s": 64,
+   "simulated": true,
+   "state": "open"
+  },
+  {
+   "desk": "bitcoin",
+   "coin": "BTC",
+   "symbol": "BTC",
+   "chain": null,
+   "t": 1798326424,
+   "bought": 1798326424,
+   "usd": 1000,
+   "price": 49271.97,
+   "pool_usd": null,
+   "delay_s": 78,
+   "simulated": true,
+   "state": "open"
+  }
+ ],
+ "closed": [],
+ "limits": {
+  "start_usd": 1000,
+  "max_usd_a_coin": 25,
+  "max_open": 10,
+  "max_in_share": 0.3,
+  "stop_loss_share": 0.3,
+  "note": "Each desk has its own simulated $1,000 and the same limits, so they can be compared. Down 30% = that desk never buys again.",
+  "delay_s": 60,
+  "tax_each_way_shown_too": 0.1,
+  "min_pool_usd": 100,
+  "unknown_limit_h": 72,
+  "network_fee_round_trip_usd": 6.67
+ },
+ "proof": {
+  "trades": 670,
+  "days_for_the_count": 12,
+  "days": 30,
+  "nights_live_desk": 1630,
+  "trades_if_tax_10": null,
+  "stopped_first": 0.14,
+  "words": "Nobody may say it works before that many closed trades AND that many days on one desk, and then only if the low end of the 95% range (redrawn by day) is above $0, the result without the best 5% is above $0, and the random-coin desk did worse."
+ },
+ "ledger": {
+  "live": {
+   "lines": 61,
+   "head": "bc6a8f0241115f4a493cc4d54b867e580e7a848e11e2bb71d91d4c12f2097187"
+  },
+  "chain": {
+   "lines": 1,
+   "head": "f594a5ecf7d35a6986b74c501d4a565b7e07e4ddc013c8916b5b690d9bfe35a7"
+  }
+ },
+ "problems": []
+}

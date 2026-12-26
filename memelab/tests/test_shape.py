@@ -42,7 +42,7 @@ class Costs(unittest.TestCase):
         self.assertIsNone(costs.breakeven_move(100, 1e4, sell_tax=1.0))
 
     def test_listed(self):
-        self.assertAlmostEqual(costs.listed_round_trip(100, 1, 1)["pnl"], -1.39, 1)
+        self.assertAlmostEqual(costs.listed_round_trip(100, 1, 1)["pnl"], -1.99, 1)
         self.assertEqual(costs.listed_round_trip(100, 1, None)["pnl"], -100)
 
 

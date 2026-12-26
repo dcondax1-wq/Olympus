@@ -3,6 +3,7 @@
 Pools: the constant product formula (x * y = k), half of the pool's USD in each side. Buying and selling each move the price against you; the buy's own push
 is taken as gone by the time you sell (others trade it away), so a round trip pays it twice. Concentrated pools can be better near the price and far worse
 away from it, and a launch curve holds less real money than its site shows: for those this is an estimate.
+Not in here, so pool results are a little too good: being traded ahead of, tips, the seconds between the look and the fill. pump.fun coins cost 1.25% a side (2.1% in a wallet app).
 The constants marked ESTIMATE are assumptions, not quotes. Show them as such.
 """
 from __future__ import annotations
@@ -11,7 +12,7 @@ POOL_FEE = 0.01                    # ESTIMATE per side when a pool's own fee is 
 FAILED_RATE = 0.10                 # ESTIMATE: share of sends that fail and still cost the network fee
 NETWORK_FEE = {"solana": 0.10, "base": 0.05, "bsc": 0.20, "ethereum": 3.00}   # ESTIMATE, USD per send, priority tip included
 NETWORK_FEE_OTHER = 0.50           # ESTIMATE
-LISTED_FEE = 0.006                 # ESTIMATE per side, small account, market order at a big US exchange
+LISTED_FEE = 0.009                 # per side, smallest account, market order: 0.80% (Kraken Pro) to 0.90% (Coinbase US); sources in memelab/guard/rules.json. Was 0.6% until 12-26 18:00
 LISTED_SLIP = 0.001                # ESTIMATE per side: half the spread plus slip on a small order
 
 
