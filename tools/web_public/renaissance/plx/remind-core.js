@@ -119,9 +119,9 @@ export function makeIcs(list, P, C, now, epoch) {
 function dayTrigger(min, lead) { const m = min - lead; return `${m < 0 ? '-' : ''}PT${Math.abs(m)}M`; }
 
 /* ------------------------------------------------------------------ what needs him now (the card on Today) */
-/** rings that have come and are not dealt with: an event until 10 minutes in, everything else for 2 hours. A snoozed one comes back at its time */
+/** rings that have come and are not dealt with: an event until 10 minutes in, everything else with a time for 2 hours (a due day is on the task list already). A snoozed one comes back at its time */
 export function ringing(rings, P, nowMs) {
-  return rings.filter((r) => { if (!r.at) return false; const z = P.snooze[r.key]; if (z) return nowMs >= z && nowMs < z + 72e5; if (P.seen[r.key]) return false; return nowMs >= r.at && nowMs < (r.e.kind === 'event' ? r.startMs + 6e5 : r.startMs + 72e5); });
+  return rings.filter((r) => { if (!r.at) return false; const z = P.snooze[r.key]; if (z) return nowMs >= z && nowMs < z + 72e5; if (P.seen[r.key] || !r.e.start) return false; return nowMs >= r.at && nowMs < (r.e.kind === 'event' ? r.startMs + 6e5 : r.startMs + 72e5); });
 }
 /** the ones whose moment lies in (from, to]: a snooze or the ring itself */
 export const dueNow = (rings, P, from, to) => rings.filter((r) => { const t = P.snooze[r.key] || (P.seen[r.key] ? 0 : r.at); return t > from && t <= to; });
@@ -139,10 +139,10 @@ export function dayCard(st, tasks, C, today, nowMin, max) {
 }
 export const cardText = (d) => [d.title, d.sub, '', ...d.rows.map((r) => (r.time ? r.time + '  ' : '- ') + r.text), d.more ? `and ${d.more} more` : ''].filter((x, i) => x || i === 2).join('\n').trim();
 /** the quick chips under "Remind me": [label, day, hm] that lie ahead of now */
-export function quick(now, st, C) {
+export function quick(now, C) {
   const plus = (m) => { const t = now.min + m, d = t >= 1440 ? C.addDays(now.day, 1) : now.day; return [d, C.toHm(t)]; }, five = (m) => Math.ceil((now.min + m) / 5) * 5 - now.min, tom = C.addDays(now.day, 1), out = [['In 15 min', ...plus(15)], ['In 1 hour', ...plus(five(60))]];
   if (now.min < 18 * 60 - 30) out.push(['Tonight 6 PM', now.day, '18:00']); else if (now.min < 20 * 60 + 30) out.push(['Tonight 9 PM', now.day, '21:00']);
-  out.push(['Tomorrow 9 AM', tom, '09:00']); const mon = C.addDays(C.weekStart(now.day), 7); if (mon !== tom) out.push(['Monday 9 AM', mon, '09:00']);
+  out.push(['Tomorrow 9 AM', tom, '09:00']); if (out.length < 4) out.push(['Tomorrow noon', tom, '12:00']);
   return out;
 }
 export const countWord = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;

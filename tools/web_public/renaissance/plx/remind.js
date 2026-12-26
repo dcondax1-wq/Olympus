@@ -87,10 +87,10 @@ const steps = (...t) => h('ol', { class: 'rm-steps' }, t.map((x) => h('li', {}, 
 
 function drawAlarms() {
   const { P, now, list, rings } = read(7), live = rings.filter((r) => r.at && r.startMs > now.ms), next = live.slice().sort((a, b) => a.at - b.at).find((r) => r.at > now.ms) || live[0], d = K.diff(list, P, C, now), root = ui.clear(P1.alarms);
-  const p = ui.wcPanel({ icon: 'clock', title: 'Next alarm', side: live.length ? `${live.length} in 7 days` : null });
+  const p = ui.wcPanel({ icon: 'clock', title: 'Next alarm', cls: 'rm-first', side: live.length ? `${live.length} in 7 days` : null });
   if (next) {
     const [t, ap] = clockOf(Math.max(next.at, now.ms)).split(' '), day = C.dayOf(new Date(next.at));
-    p.append(h('div', { class: 'rm-next' }, h('p', { class: 'rm-clock' }, t, h('small', { text: ap })), h('div', {}, h('b', { text: next.e.title }), h('span', { text: [day === now.day ? K.inWords(next.at - now.ms) : `${C.dayWord(day, now.day)}`, next.e.lead > 0 && next.at > now.ms ? `starts ${timeOf(next)}` : next.e.start ? '' : 'due that day'].filter(Boolean).join(', ') }))));
+    p.append(h('div', { class: 'rm-next' }, h('p', { class: 'rm-clock' }, t, h('small', { text: ap })), h('div', {}, h('b', { text: next.e.title }), h('span', { text: day === now.day ? K.inWords(next.at - now.ms) : C.dayWord(day, now.day) }), next.e.lead > 0 && next.at > now.ms ? h('span', { text: `starts ${timeOf(next)}` }) : next.e.start ? null : h('span', { text: 'due that day' }))));
   } else p.append(ui.wcEmpty(list.length ? 'Nothing rings in the next 7 days.' : 'Nothing to ring yet. Give a task a time, or type one under Remind me.'));
   if (d.todo.length) {
     const n = d.todo.length, first = !Object.keys(P.sent).length;
@@ -105,7 +105,7 @@ function drawAlarms() {
   root.appendChild(p);
   const show = rings.filter((r) => r.startMs > now.ms), cut = all ? show : show.slice(0, 6);
   if (show.length) {
-    const L = ui.wcPanel({ icon: 'calendar', title: 'The next 7 days', side: 'tap to change' }); let day = '', ul = null;
+    const L = ui.wcPanel({ icon: 'calendar', cls: 'rm-week', title: 'The next 7 days', side: 'tap to change' }); let day = '', ul = null;
     for (const r of cut) {
       if (r.day !== day) { day = r.day; ul = h('ul', { class: 'rm-list' }); L.append(h('p', { class: 'rm-day', text: C.dayWord(day, now.day) }), ul); }
       const s = r.e.lead < 0 ? 'No alarm' : r.e.start ? (r.e.lead ? `Rings ${r.e.lead >= 1440 ? '1 day before' : clockOf(r.at)}` : 'Rings at the time') : `Rings ${clockOf(r.at)}${r.e.lead >= 1440 ? ' the day before' : ''}`;
@@ -125,7 +125,7 @@ function rowSheet(r) {
 
 /* ---- Remind me */
 function remindMe() {
-  const inp = h('input', { type: 'text', 'aria-label': 'What should I remind you of?', placeholder: 'Call the bank, tomorrow 3pm', maxlength: '200', autocomplete: 'off', enterkeyhint: 'done', 'data-k': 'rm-in' }), got = h('p', { class: 'rm-got', 'aria-live': 'polite' }), chips = h('div', { class: 'rm-chips' });
+  const inp = h('input', { type: 'text', 'aria-label': 'What should I remind you of?', placeholder: 'Call the bank 3pm', maxlength: '200', autocomplete: 'off', enterkeyhint: 'done', 'data-k': 'rm-in' }), got = h('p', { class: 'rm-got', 'aria-live': 'polite' }), chips = h('div', { class: 'rm-chips' });
   const parse = () => { const n = ui.now(); return C.parseQuick(inp.value, n.day, n.min, { status: 'inbox' }); };
   const say = () => { const v = inp.value.trim(), p = v && parse(); got.textContent = !v ? 'Type it, then pick when.' : p.due && p.time ? `${p.text}: ${C.describe(p, ui.now().day).filter((x) => x[0] !== '#').join(', ')}. Press Set.` : p.due ? `${p.text}: ${C.dayWord(p.due, ui.now().day)}. Add a time, or pick one.` : 'Now pick when.'; };
   const add = (day, hm) => {
@@ -135,8 +135,8 @@ function remindMe() {
     ui.commit(`Reminder set: ${C.dayWord(t.due, n.day)}, ${C.fmtTime(t.time)}`, () => { A.tasks = A.tasks.filter((x) => x.id !== t.id); ui.commit('Removed'); redraw(); }); inp.blur(); redraw();
   };
   inp.addEventListener('input', say);
-  const paint = () => ui.clear(chips).append(...K.quick(ui.now(), A.st, C).map(([l, d, t]) => ui.wcBtn(l, () => add(d, t), 'soft'))); paint(); say();
-  const p = ui.wcPanel({ icon: 'pen', title: 'Remind me' });
+  const paint = () => ui.clear(chips).append(...K.quick(ui.now(), C).map(([l, d, t]) => ui.wcBtn(l, () => add(d, t), 'soft'))); paint(); say();
+  const p = ui.wcPanel({ icon: 'pen', title: 'Remind me', cls: 'rm-ask' });
   p.append(h('form', { class: 'rm-in', autocomplete: 'off', onsubmit: (e) => { e.preventDefault(); add(); } }, inp, h('button', { type: 'submit', class: 'wc-btn soft', text: 'Set' })), got, chips); p.paint = paint; p.field = inp; return p;
 }
 
@@ -151,7 +151,7 @@ function drawRings() {
   const time = (k, v, label) => h('input', { type: 'time', value: v, 'aria-label': label, 'data-k': 't-' + k, onchange: (e) => { if (C.hmOk(e.target.value)) set({ [k]: e.target.value }); } });
   const row = (k, name, line, extra) => h('div', { class: 'rm-set' }, h('span', {}, h('b', { text: name }), h('small', { text: line })), P[k] ? extra : null, sw(P[k], name, 's-' + k, (v) => set({ [k]: v })));
   root.append(row('events', 'Events', P.events ? 'Unless the event says else' : 'Quiet', ui.select(K.LEADS.filter((x) => x[0] >= 0).map(([v, l]) => [v, l.replace(' hours', ' h').replace('1 hour', '1 h').replace('At the time', 'On time')]), P.lead, (v) => set({ lead: Number(v) }), { 'aria-label': 'Events ring', 'data-k': 'lead' })),
-    row('tasks', 'Tasks with a time', 'At their time'), row('due', 'Due days without a time', 'Also goal deadlines', time('dueAt', P.dueAt, 'Due days ring at')), row('blocks', 'Planned blocks', 'When a block starts'),
+    row('tasks', 'Tasks with a time', 'At their time'), row('due', 'Due days', 'Goal deadlines too', time('dueAt', P.dueAt, 'Due days ring at')), row('blocks', 'Planned blocks', 'When a block starts'),
     row('morning', 'Plan the day', 'Every morning', time('morningAt', T.morning, 'Plan the day at')), row('evening', 'Close the day', 'Every evening', time('eveningAt', T.evening, 'Close the day at')));
   const on = ['events', 'tasks', 'due', 'blocks', 'morning', 'evening'].filter((k) => P[k]).length; if (P1.fRings) P1.fRings.line.textContent = `${on} of 6 kinds on`;
 }
@@ -171,7 +171,7 @@ function drawOpen() {
 function lookPart() {
   const p = (b, t) => h('p', { class: 'rm-p' }, b ? h('b', { text: b + ' ' }) : null, t), day = () => { const n = ui.now(); return K.dayCard(A.st, A.tasks, C, n.day, n.min, 8); };
   return [p('Widget.', touch() ? 'Hold the lock or home screen, add the Calendar widget. It shows everything you put in Calendar and stays fresh by itself.' : 'On the phone: add its Calendar widget. It shows everything you put in Calendar and stays fresh by itself.'), p('Picture.', 'Today as a wallpaper. It is a photo: make a new one each morning.'),
-    h('div', { class: 'wc-btns' }, ui.wcBtn('Make today\'s picture', () => picture(day()), 'soft', null, { 'data-k': 'pic' }), ui.wcBtn('Copy today as text', async () => { try { await navigator.clipboard.writeText(K.cardText(day())); ui.toast('Copied'); } catch (e) { ui.toast('This device did not allow copying.'); } }, 'ghost')),
+    h('div', { class: 'wc-btns' }, ui.wcBtn('Make today\'s picture', () => picture(day()), 'soft', null, { 'data-k': 'pic' }), ui.wcBtn('Copy today as text', async () => { try { await navigator.clipboard.writeText(K.cardText(day())); ui.toast('Copied'); } catch (e) { ui.toast('This device did not allow copying.'); } }, 'soft')),
     apple() ? h('p', { class: 'rm-p', text: 'An icon made in the Shortcuts app opens Safari, and Safari keeps a separate, empty planner. Always use the Olympus icon.' }) : null].filter(Boolean);
 }
 async function picture(d) {
@@ -192,7 +192,7 @@ function movePart() {
   }, '', null, { 'data-k': 'lock' });
   file.addEventListener('change', async () => { const f = file.files && file.files[0]; file.value = ''; if (!f) return; const S = await safe(), r = S.look(f.size > 12e6 ? null : await f.text()); if (!r.ok) { msg.textContent = r.why + ' Nothing was changed.'; return; } msg.textContent = ''; if (!r.locked) { ask(r.x, msg); return; } unlock(S, r.x, msg); });
   return [h('p', { class: 'rm-p', text: `Your plan and every part of it in one file, locked on this ${here()}. Send it by AirDrop, mail or a stick: without the passphrase it is noise.` }),
-    h('label', { class: 'rm-l' }, 'Passphrase', inp), h('div', { class: 'wc-btns' }, mk, ui.wcBtn('Make one for me', async () => { inp.value = (await safe()).phrase(6); msg.textContent = 'Write it down, or keep it in your password app. It is not stored here.'; }, 'soft', null, { 'data-k': 'phrase' })), msg,
+    h('label', { class: 'rm-l' }, 'Passphrase', inp), h('div', { class: 'wc-btns' }, ui.wcBtn('Make one for me', async () => { const w = (await safe()).phrase(6); inp.value = w; msg.textContent = 'Write it down, or keep it in your password app. It is not stored here.'; }, 'soft', null, { 'data-k': 'phrase' }), mk), msg,
     h('p', { class: 'rm-p' }, h('b', { text: 'On the other device: ' }), 'open this same page there and tap Open a file.'), h('div', { class: 'wc-btns' }, ui.wcBtn('Open a file', () => file.click(), 'soft', null, { 'data-k': 'openf' })), file];
 }
 function unlock(S, x, msg) {
@@ -215,7 +215,7 @@ function ask(x, msg) {
 }
 
 export default {
-  id: 'remind', title: 'Reminders', line: 'Alarms in your Calendar, today on the lock screen, move to the computer', slots: ['today-top'], order: 90, fold: false,
+  id: 'remind', title: 'Reminders', line: 'Alarms, lock screen, move to the computer', slots: ['today-top'], order: 90, fold: false,
 
   mount(el, api) { use(api); slots.add(api); api.signal.addEventListener('abort', () => slots.delete(api), { once: true }); watch(api); card(api); badge(prefs()); },
   update(api) { use(api); watch(api); card(api); badge(prefs()); },
@@ -223,11 +223,13 @@ export default {
 
   page(el, api) {
     use(api); pageApi = api; watch(api); open.clear(); all = false; const want = api.path.split('/')[0]; if (want === 'move') open.add('move'); if (want === 'picture') open.add('look');
-    const alarms = h('div', { class: 'wc-stack' }), rings = h('div'), opn = h('div', { class: 'wc-stack' }), form = remindMe(), root = h('div', { class: 'plx-remind' }, alarms, h('div', {}, form)); P1 = { root, alarms, rings, open: opn };
+    const alarms = h('div'), rings = h('div'), opn = h('div', { class: 'wc-stack' }), form = remindMe(), root = h('div', { class: 'plx-remind' }, alarms, h('div', {}, form)); P1 = { root, alarms, rings, open: opn };
     P1.fRings = fold('rings', 'sliders', 'What rings', '', rings); P1.fOpen = fold('open', 'phone', 'While Olympus is open', '', opn);
     root.lastChild.append(P1.fRings, P1.fOpen, fold('look', 'grid', 'On your lock screen', 'Widget, or today as a picture', lookPart()), fold('move', 'laptop', touch() ? 'Move to the computer' : 'Move to the phone', 'One locked file, there and back', movePart()));
     el.append(root); redraw(); const mine = P1; api.signal.addEventListener('abort', () => { if (P1 === mine) P1 = null; }, { once: true });
     api.bus.on('minute', () => { form.paint(); if (!document.querySelector('dialog[open]') && !/^(INPUT|SELECT)$/.test((document.activeElement || {}).tagName || '')) redraw(); }); api.bus.on('show', redraw);
+    /* the planner's own Undo (its round button, its note) does not call a part's page: look whether the plan was saved since */
+    let at = A.st.updated; api.every(400, () => { if (A.st.updated === at || document.querySelector('dialog[open]')) return; at = A.st.updated; redraw(); });
     if (want === 'add') form.field.focus(); if (want === 'move' || want === 'picture') requestAnimationFrame(() => { const d = document.getElementById(want === 'move' ? 'rm-move' : 'rm-look'); if (d) d.scrollIntoView({ block: 'start', behavior: 'instant' }); });
   },
 };

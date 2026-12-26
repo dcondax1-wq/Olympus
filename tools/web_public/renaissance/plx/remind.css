@@ -1,14 +1,16 @@
 /* Reminders (plx/remind.js). Colours and sizes are the planner's own tokens. */
 .wc .plx-remind { display: grid; gap: var(--wc-gap); min-width: 0; }
 .wc .plx-remind > div { display: grid; gap: var(--wc-gap); align-content: start; min-width: 0; }
+/* a phone: next alarm, Remind me, the week, the folded parts; a wide screen: two columns */
+@media (max-width: 999px) { .wc .plx-remind > div { display: contents; } .wc .plx-remind .rm-first { order: 1; } .wc .plx-remind .rm-ask { order: 2; } .wc .plx-remind .rm-week { order: 3; } .wc .plx-remind .wc-fold { order: 4; } }
 @media (min-width: 1000px) { .wc .plx-remind { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--wc-s4); } }
 .wc .plx-remind p { margin: 0; }
 .wc .plx-remind .rm-next { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: var(--wc-s4); align-items: center; }
 .wc .plx-remind .rm-clock { font-size: 40px; line-height: 44px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--wc-text); white-space: nowrap; }
 .wc .plx-remind .rm-clock small { font-size: 18px; font-weight: 600; letter-spacing: 0; margin-left: 4px; color: var(--wc-text2); }
 .wc .plx-remind .rm-next b { display: block; font-size: var(--wc-fs-row); line-height: 22px; font-weight: 600; overflow-wrap: anywhere; }
-.wc .plx-remind .rm-next span { font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
-.wc .plx-remind .rm-go { width: 100%; min-height: 52px; margin-top: var(--wc-s4); }
+.wc .plx-remind .rm-next span { display: block; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
+.wc .plx-remind .rm-go, .wc .plx-remind .wc-btn.rm-go { width: 100%; min-height: 52px; margin-top: var(--wc-s4); }
 .wc .plx-remind .rm-state { display: flex; align-items: center; gap: var(--wc-s2); margin-top: var(--wc-s4); padding: var(--wc-s3); border-radius: 12px; background: var(--wc-green-l); color: var(--wc-green-t); font-size: var(--wc-fs-meta); font-weight: 600; }
 .wc .plx-remind .rm-state svg { flex: none; width: 20px; height: 20px; }
 .wc .plx-remind .rm-note { margin-top: var(--wc-s2); font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
@@ -34,14 +36,15 @@
 .wc .plx-remind input:not([type="file"]), .wc .rm-sheet input { width: 100%; min-width: 0; min-height: 48px; padding: 0 14px; border: 1px solid var(--wc-field); border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: 17px; }
 .wc .plx-remind .rm-got { min-height: 24px; margin: var(--wc-s2) 0; font-size: var(--wc-fs-meta); line-height: 22px; color: var(--wc-text2); }
 .wc .plx-remind .rm-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--wc-s2); }
-.wc .plx-remind .rm-chips .wc-btn { padding: 0 var(--wc-s2); }
-@media (min-width: 600px) { .wc .plx-remind .rm-chips { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); } }
+.wc .plx-remind .rm-chips .wc-btn { padding: 0 var(--wc-s1); font-size: var(--wc-fs-meta); }
 .wc .plx-remind .rm-set { display: flex; align-items: center; gap: var(--wc-s3); min-height: 64px; padding: var(--wc-s1) 0; }
 .wc .plx-remind .rm-set + .rm-set { border-top: 1px solid var(--wc-hair); }
 .wc .plx-remind .rm-set > span { flex: 1; min-width: 0; }
 .wc .plx-remind .rm-set b { display: block; font-size: var(--wc-fs-row); line-height: 22px; font-weight: 500; }
 .wc .plx-remind .rm-set small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); }
 .wc .plx-remind .rm-set input[type="time"], .wc .plx-remind .rm-set select { flex: none; width: auto; max-width: 148px; min-height: 44px; padding: 0 10px; border: 1px solid var(--wc-field); border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: 16px; }
+/* the site's round button floats at the bottom right: the last part stays clear of it */
+.wc .plx-remind { padding-bottom: 72px; }
 .wc .plx-remind .wc-fold-b { padding: 0 var(--wc-pad) var(--wc-pad); }
 .wc .plx-remind .rm-p { font-size: var(--wc-fs-meta); line-height: 22px; color: var(--wc-text2); }
 .wc .plx-remind .rm-p b { color: var(--wc-text); font-weight: 600; }
