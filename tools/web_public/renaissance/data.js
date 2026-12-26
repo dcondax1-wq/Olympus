@@ -217,10 +217,22 @@ function heroNums() {
 
 // ------------------------------------------------------------------------------------------------ start
 async function start() {
-  const [db, kg] = await Promise.allSettled([getJSON('databrain.json'), new Promise((r) => setTimeout(r, 350)).then(() => getJSON('kgraph.json'))]);   // after NQ today: that line never waits for these
+  const [db] = await Promise.allSettled([getJSON('databrain.json')]);
   if (db.status === 'fulfilled') renderCards(db.value);
   else { $('#dtCards').replaceChildren(h('p', { class: 'dt-wait hs-quiet', text: 'The data index did not load. Pull down to try again.' })); D.err = String(db.reason); }
-  const hero = $('#dtHero');
+  heroNums(); if (HUD) HUD.observe(document); D.ready = true;
+  await graphWanted(); await graph();
+}
+/** the graph's 245 KB are read when he gets near its room or opens Sources, never on the way in (12-26: this page opens in under 2 s) */
+function graphWanted() {
+  return new Promise((go) => {
+    const fold = $('#dtHold'); if (fold.open) return go(); fold.addEventListener('toggle', () => go(), { once: true });
+    if (!('IntersectionObserver' in window)) return go();
+    const eye = new IntersectionObserver((e) => { if (e.some((x) => x.isIntersecting)) { eye.disconnect(); go(); } }, { rootMargin: '400px' }); eye.observe($('#dtHero'));
+  });
+}
+async function graph() {
+  const [kg] = await Promise.allSettled([getJSON('kgraph.json')]), hero = $('#dtHero');
   if (kg.status === 'fulfilled') {
     heroText(kg.value);
     heroNums();
@@ -238,8 +250,7 @@ async function start() {
     if (HUD) HUD.observe(document);
     $('#dtHeroSub').textContent = 'The graph did not load. Tap to open it full screen.'; D.err = D.err || String(kg.reason);
   }
-  // ONE moving thing on this page: the light travelling along the graph's real links (pulses)
-  D.ready = true;
+  // ONE moving thing here: the light travelling along the graph's real links (pulses)
 }
 /* THE SIGNATURE (t-dataroom 12-25): light runs along the graph's own links, from a note to the hub it feeds, newest notes first. Drawn on a
    second canvas over the finished graph: 26 small streaks a frame, asleep off screen, none with reduced motion. */

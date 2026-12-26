@@ -1,0 +1,428 @@
+"""The way in to every data hub (lane d-wall, wave 12-26): nq/hubs/wall.json + small pictures + missing registry rows.
+
+    python -X utf8 tools/hubs/wall_build.py            build wall.json and the small pictures from what is on disk (no network)
+    python -X utf8 tools/hubs/wall_build.py --sync     first add a registry row for every hubs/<id>.html that has none
+    python -X utf8 tools/hubs/wall_build.py --check    say what is missing (row, poster, shelf), write nothing; exit 1 when something is
+
+The Data page (renaissance/intel/wall.js) reads ONE small file instead of forty: per hub its shelf, name, colour, one live fact with its date,
+a short line of real values where the hub's file has one, and SIGNALS: why this hub could matter today. A signal is one of
+  {"s": 0-100, "t": words, "d": day it is about}      something out of its usual range; it fades 6 points a day
+  {"at": iso ET, "base": n, "t": "Fed minutes {in}"}  something with a time; it grows as the time comes, gone once it passed
+  {"wd": [0-6, Mon=0], "a": "06:00", "b": "09:30", "s": n, "t": words}   the hour of the week this hub is for
+The phone picks three with intel/today3.js. Every word comes from the site's own published files; a hub without a file says its plain line.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from datetime import date, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+WEB = os.path.join(ROOT, "tools", "web_public")
+REN = os.path.join(WEB, "renaissance")
+HUBS = os.path.join(REN, "hubs")
+DATA = os.path.join(WEB, "nq", "hubs")
+REG = os.path.join(REN, "intel", "registry.json")
+OUT = os.path.join(DATA, "wall.json")
+THUMB_W = 480
+
+SHELVES = [
+    ("day", "Price and the day", "Where NQ is, and what a normal day looks like"),
+    ("flow", "Who is trading", "Big players, dealers, buyers and sellers"),
+    ("fear", "Fear and odds", "How nervous the market is, and what it bets on"),
+    ("economy", "Economy and the Fed", "Releases, rates and the money behind them"),
+    ("companies", "Companies", "The few names that move the Nasdaq"),
+    ("world", "The world", "Other markets that pull on NQ"),
+    ("history", "Long memory", "Every drop, month and look-alike day"),
+    ("proof", "Bots and research", "What was tested, what held, what died"),
+    ("you", "You and your business", "Your time, habits, towns and clients"),
+]
+
+# id: (shelf, name, plain line, colour, colour on white, words he might type)
+MAP = {
+    "terrain": ("day", "Market terrain", "NQ sessions as a 3D landscape", "#FF9A6A", "#9A3A0B", "range session landscape"),
+    "liquidity": ("day", "Liquidity map", "Stop pools as glowing walls", "#FF6FAE", "#A3245E", "stops levels walls targets"),
+    "heartbeat": ("day", "Heartbeat", "The normal move of every minute of the day", "#FF5C7A", "#B01C3E", "minute time of day speed fast slow"),
+    "daydna": ("day", "Day DNA", "When the high and the low of the day form", "#7DF0C0", "#0C7350", "high low session weekday when"),
+    "opening": ("day", "The opening", "The first 30 minutes and what each day became", "#FF8552", "#A63A0C", "open 9:30 first half hour drive"),
+    "overnight": ("day", "Overnight", "Overnight moves and gaps, and what the day did next", "#7C9CFF", "#2F4CC0", "gap night globex asia london"),
+    "magnets": ("day", "Magnets", "Untouched highs, lows and gaps, and how long until price came back", "#5CE1E6", "#0A6E74", "naked levels gaps untouched"),
+    "skyline": ("day", "Skyline", "Five years of volume at each price, as a city", "#8FB4FF", "#2B55B5", "volume profile poc value area city"),
+    "giant": ("flow", "The giant", "587 order flow findings inside a standing person of light", "#D7E4FF", "#3A4A6B", "order flow tape book body"),
+    "river": ("flow", "The river", "Bought minus sold, day by day", "#4FC3FF", "#0B6496", "delta cvd order flow buyers sellers"),
+    "bigmoney": ("flow", "Big money", "Who is long and who is short Nasdaq futures each week", "#56E0A0", "#0B7448", "cot cftc funds hedge positions"),
+    "gamma": ("flow", "Gamma field", "Dealer gamma as calm or storm", "#C6FF5A", "#4C7A05", "dealers options gex"),
+    "shortside": ("flow", "Short side", "Daily short volume in big tech and QQQ", "#FF7C8C", "#AE2438", "short selling finra"),
+    "vol": ("fear", "Volatility weather", "VIX and VXN as a storm in glass", "#8CC8FF", "#1D5FA8", "vix vxn expected move options fear"),
+    "stress": ("fear", "Stress", "Credit and funding strain as cracks in glass", "#FF6B5E", "#B02A1E", "credit spreads financial conditions crisis"),
+    "mood": ("fear", "Market mood", "Risk on or risk off, with its real hit rate", "#E58BFF", "#8A24A8", "risk on off sentiment"),
+    "oddsboard": ("fear", "Odds board", "What the Kalshi crowd says about the Fed, inflation and jobs", "#6DF0D8", "#0B7364", "kalshi prediction probability crowd"),
+    "calendar": ("economy", "Event clock", "Countdown to the next big US release", "#57E389", "#137A3A", "news release cpi jobs fomc when"),
+    "release": ("economy", "Release day", "Every CPI, jobs report and Fed day since 2021, and what NQ did", "#6FE86F", "#1F7A1F", "cpi nfp fomc inflation jobs reaction"),
+    "economy": ("economy", "Economy engine", "Jobs, inflation and growth as one machine", "#7FD6B0", "#17694A", "gdp inflation unemployment"),
+    "rates": ("economy", "Rates and Fed", "The yield curve in 3D, Fed redline", "#4D8DFF", "#1F4FC2", "yield treasury curve bonds"),
+    "auctions": ("economy", "Treasury auctions", "Who shows up to buy US debt, and NQ around 1 PM", "#76B7E8", "#205F92", "bonds treasury demand debt"),
+    "tide": ("economy", "Tide of money", "Fed balance sheet and Treasury cash against the Nasdaq", "#3FB8D9", "#0C6078", "liquidity fed balance sheet repo qt"),
+    "fedvoice": ("economy", "Fed voice", "What the Fed says, and how its tone shifts", "#A9C1FF", "#3A55A8", "fomc statement speech hawkish dovish"),
+    "headlines": ("economy", "Headlines", "Official releases as they land, and how loud each was for NQ", "#FF9CC2", "#A32C62", "news official press"),
+    "earnings": ("companies", "Earnings radar", "NQ after the 8 heavyweights report", "#FF5A5F", "#B3202A", "apple nvidia microsoft report"),
+    "engine": ("companies", "The engine", "The 15 biggest stocks as pistons that pull the index", "#FF8F70", "#A8431F", "weights nvidia apple nasdaq 100 breadth"),
+    "titans": ("companies", "Titans", "Big tech sales, profit and spending as growing towers", "#9AA8FF", "#4450BE", "revenue capex profit sec"),
+    "insiders": ("companies", "Insiders", "What bosses buy and sell of their own stock", "#5DE0B5", "#0D7355", "form 4 ceo buying selling"),
+    "web": ("world", "The web", "NQ tied to 12 markets, tight or loose", "#B79BFF", "#5E37BE", "correlation bonds oil dollar"),
+    "worldclock": ("world", "World clock", "24 hours of world sessions, and who moves NQ when", "#62C9FF", "#0C6797", "asia london new york sessions globe"),
+    "cryptopulse": ("world", "Crypto pulse", "Bitcoin and ether against NQ, together or apart", "#FF8A5B", "#A8400F", "bitcoin btc ethereum eth coin"),
+    "dollar": ("world", "The dollar", "The dollar, the yen and oil pulling at NQ", "#7BE0A3", "#17713F", "usd yen oil currency forex"),
+    "canyon": ("history", "The canyon", "Every Nasdaq drop since 1971, and the climb out", "#FF7A6B", "#AE3020", "crash drawdown bear market recovery"),
+    "seasons": ("history", "Seasons", "Month, weekday and hour, with luck marked as luck", "#8EE66A", "#3B7A17", "month weekday january santa seasonality"),
+    "twins": ("history", "Twin days", "Look-alike days and what came next", "#DDE3EC", "#3E4652", "similar pattern history"),
+    "brain": ("proof", "Research galaxy", "Every research note as a star", "#6CF2D2", "#0F7660", "ideas notes stars"),
+    "graveyard": ("proof", "The graveyard", "Every idea that was tested, and why it died", "#A7B4CC", "#475470", "rejected failed ideas lessons"),
+    "tradesky": ("proof", "Trade sky", "Every trade ATLAS's rules made since 2021, tested", "#9FD8FF", "#1E6594", "atlas backtest trades stars"),
+    "evals": ("proof", "Eval machine", "10,000 tries at an MFFU eval, with sliders", "#FF7FD0", "#A81E78", "mffu prop pass fail simulator funded"),
+    "scout": ("proof", "Scout, the crawler", "Spiders read filings, the Fed and NQ", "#B18CFF", "#5B2FC2", "crawler spiders filings"),
+    "dataroom": ("proof", "Data room", "11 full-screen scenes of the bot's own data", "#8AA2FF", "#3550B8", "film scenes bot"),
+    "lifemap": ("you", "Life map", "Your time, habits, money and goals as one map. Only on this phone", "#5FE6D8", "#0B6F63", "time goals habits personal"),
+    "streaks": ("you", "Streaks", "Every good habit as a growing crystal. Only on this phone", "#8BF0FF", "#0B6A7A", "habits crystal days"),
+    "localmap": ("you", "Local map", "Towns and trades where the best website clients are", "#FF8A78", "#B4391F", "leads clients websites towns agency"),
+    "closemath": ("you", "Close math", "From calls to clients to dollars a month", "#62E59B", "#0B7A45", "sales calls revenue agency money"),
+}
+PRIVATE = {"lifemap", "streaks"}
+CATS = {"lifemap": "planner", "streaks": "planner", "localmap": "agency", "closemath": "agency"}
+LINKS = {"day": ["nq-market", "terrain"], "flow": ["quant-research", "gamma"], "fear": ["market-regime", "vol"], "economy": ["economy", "calendar"], "companies": ["nq-market", "earnings"],
+         "world": ["connections", "market-regime"], "history": ["market-discoveries", "twins"], "proof": ["quant-research", "discoveries"], "you": ["priorities", "executive"]}
+# the hour of the week a hub is for (New York time; Mon = 0). Schedules are public facts: CFTC reports Fridays 3:30 PM, NQ opens 9:30 AM and Sunday 6 PM
+WEEK = {
+    "opening": [{"wd": [0, 1, 2, 3, 4], "a": "09:00", "b": "10:15", "s": 84, "t": "The first 30 minutes decide a lot. See what each type became"}],
+    "overnight": [{"wd": [0, 1, 2, 3, 4], "a": "05:00", "b": "09:00", "s": 66, "t": "Before the open: what days did after a night like this"}],
+    "heartbeat": [{"wd": [0, 1, 2, 3, 4], "a": "10:15", "b": "16:00", "s": 50, "t": "NQ is open: is this minute fast or slow for the hour?"}],
+    "bigmoney": [{"wd": [4], "a": "15:45", "b": "23:59", "s": 64, "t": "The weekly position report comes out Fridays at 3:30 PM"}, {"wd": [5, 6], "a": "00:00", "b": "23:59", "s": 58, "t": "Weekend read: who is long and short, from Friday's report"}],
+    "worldclock": [{"wd": [6], "a": "15:00", "b": "23:59", "s": 60, "t": "NQ opens at 6 PM ET. Asia trades first"}],
+    "evals": [{"wd": [5, 6], "a": "00:00", "b": "23:59", "s": 48, "t": "Market closed: a quiet day to see what passing really takes"}],
+    "graveyard": [{"wd": [5], "a": "00:00", "b": "23:59", "s": 40, "t": "Weekend read: ideas already paid for, so you never pay twice"}],
+    "closemath": [{"wd": [0], "a": "07:00", "b": "12:00", "s": 47, "t": "Monday: how many calls this week make one client"}],
+    "localmap": [{"wd": [5, 6], "a": "00:00", "b": "23:59", "s": 45, "t": "Market closed: see where next week's website clients are"}],
+}
+
+
+def load(*p):
+    try:
+        with open(os.path.join(*p), encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return None
+
+
+def exists(hub_id):
+    return os.path.isfile(os.path.join(HUBS, hub_id + ".html")) or (hub_id == "dataroom" and os.path.isfile(os.path.join(REN, "dataroom.html")))
+
+
+def pages():
+    """every hub page on disk: hubs/<id>.html + the Data room"""
+    return sorted(f[:-5] for f in os.listdir(HUBS) if f.endswith(".html")) + (["dataroom"] if exists("dataroom") else [])
+
+
+def day_of(s):
+    m = re.match(r"\d{4}-\d{2}-\d{2}", str(s or ""))
+    return m.group(0) if m else ""
+
+
+def nice(d):
+    try:
+        x = date.fromisoformat(day_of(d))
+        return x.strftime("%b ") + str(x.day)
+    except ValueError:
+        return ""
+
+
+def short(text, n=78):
+    """one clause that fits a tile; never cut inside a word or a number, never a half sentence with an ellipsis if a clause fits"""
+    t = re.sub(r"\s+", " ", str(text or "")).strip()
+    if len(t) <= n:
+        return t.rstrip(".")
+    cut = [m.start() for m in re.finditer(r"(?:[.;:] |, (?=and |but |so ))", t) if 24 <= m.start() <= n]
+    if cut:
+        return t[:cut[-1]]
+    return t[:n].rsplit(" ", 1)[0].rstrip(",;:") + "\u2026"
+
+
+def odd(values):
+    """how unusual the newest value is among the ones before it: (points 30-90, how many it beats, how many there are)"""
+    v = [float(x) for x in values if x is not None]
+    if len(v) < 16:
+        return None
+    x, rest = v[-1], v[:-1]
+    below, above = sum(y < x for y in rest), sum(y > x for y in rest)
+    far = max(below, above) / len(rest)
+    return 30 + round(60 * max(0.0, (far - 0.7) / 0.3)), below, above, len(rest)
+
+
+def beats(o, high, low):
+    """'lower than 27 of the 29 sessions before' in the direction it is unusual"""
+    n, word = (o[1], high) if o[1] >= o[2] else (o[2], low)
+    return f"{word} than every one of the {o[3]}" if n == o[3] else f"{word} than {n} of the {o[3]}"
+
+
+# ------------------------------------------------------------------------------------------------ what each hub says (fact, date, line, signals)
+def f_terrain():
+    d, th = load(DATA, "terrain.json"), load(WEB, "nq", "threads.json")
+    r = [round(x["h"] - x["l"], 2) for x in th["days"]]
+    o, last = odd(r), th["days"][-1]
+    wd = date.fromisoformat(last["d"]).strftime("%A")
+    out = {"fact": f"{d['latest']['wd']} moved {d['latest']['range']:,.0f} points", "d": d["latest"]["d"], "spark": r[-40:], "sparkOf": "NQ points a day"}
+    if o:
+        out["sig"] = [{"s": o[0], "d": last["d"], "t": f"NQ moved {r[-1]:,.0f} points {wd}, {beats(o, 'more', 'less')} sessions before"}]
+    return out
+
+
+def f_vol():
+    d = load(DATA, "vol.json")
+    v = [x[1] for x in d["rings"]["vxn"]]
+    o = odd(v)
+    return {"fact": f"VXN {v[-1]:.1f}, {d['level']['word']}: about \u00b1{d['expected']['pts']:,.0f} points a day", "d": d["latest"]["vxn"][0], "spark": v, "sparkOf": "VXN",
+            "sig": [{"s": o[0], "d": d["latest"]["vxn"][0], "t": f"Fear on the Nasdaq is {v[-1]:.1f}, {beats(o, 'higher', 'lower')} days before"}] if o else []}
+
+
+def f_gamma():
+    d = load(DATA, "gamma.json")
+    c = d["cols"].index("gex")
+    g = [r[c] for r in d["rows"]]
+    n, sign = d["streak"]["days"], d["last"]["sign"]
+    neg = sign == "negative"
+    s = 90 if n <= 2 else 76 if neg else 34
+    t = f"Dealers flipped to {sign} gamma" if n <= 2 else "Dealers push moves further right now" if neg else f"Dealers calm the moves, {n} days in a row"
+    return {"fact": f"{sign.capitalize()}, {n} day{'' if n == 1 else 's'} in a row", "d": d["last"]["date"], "spark": g[-60:], "sparkOf": "Dealer gamma, $bn", "sig": [{"s": s, "d": d["last"]["date"], "t": t}]}
+
+
+def f_rates():
+    d = load(DATA, "rates.json")
+    i = d["mats"].index("10 Yr") + 1
+    y = [r[i] for r in d["curve"]]
+    wk = [abs(b - a) for a, b in zip(y, y[5:])]
+    o, bp = odd(wk), round((y[-1] - y[-6]) * 100)
+    sig = [{"at": d["fomc"]["next_at"], "base": 86, "t": "The Fed decides {in}"}] if d["fomc"].get("next_at") else []
+    if o and o[1] >= o[2]:
+        sig.append({"s": o[0], "d": d["summary"]["d"], "t": f"The 10-year yield went {'up' if bp > 0 else 'down'} {abs(bp)} basis points in a week, more than {round(100 * o[1] / o[3])}% of weeks this year"})
+    return {"fact": f"10-year at {y[-1]:.2f}%", "d": d["summary"]["d"], "spark": y[-60:], "sparkOf": "10-year yield, %", "sig": sig}
+
+
+def f_calendar():
+    d = load(WEB, "nq", "news_week.json")
+    ev = [e for e in d["events"] if e.get("impact") == "high" and re.match(r"\d\d:\d\d$", e.get("time") or "")][:8]
+    name = {"FOMC minutes": "Fed minutes", "Non-Farm Payrolls": "Jobs report", "FOMC rate decision": "Fed decision"}
+    sig = []
+    for e in ev:
+        t = re.sub(r"\s*\(.*?\)", "", e["title"]).strip()
+        sig.append({"at": f"{e['date']}T{e['time']}:00", "base": 92, "t": name.get(t, t) + " {in}"})
+    return {"fact": "", "next": True, "d": day_of(d.get("built")), "sig": sig}
+
+
+def f_earnings():
+    d = load(DATA, "earnings.json")
+    n = d["summary"]["next"]
+    who = next((c["name"] for c in d["cos"] if c["tick"] == n["tick"]), n["tick"])
+    about = "around " if n.get("label") == "expected" else ""
+    return {"fact": f"{who} next, {about}{nice(n['d'])}", "d": day_of(d["asof"]), "sig": [{"at": n["d"] + "T16:05:00", "base": 88, "t": who + " reports {in}" + (" (expected)" if about else "")}]}
+
+
+def f_liquidity():
+    d = load(DATA, "liquidity.json")
+    draw = next(x["v"] for x in d["today"] if x["k"] == "Draw")
+    m = re.search(r"to ([\d,.]+).*?(\d+)%", draw)
+    if not m:
+        return {"fact": short(d["headline"]), "d": day_of(d["asof"])}
+    px = f"{float(m.group(1).replace(',', '')):,.0f}"
+    return {"fact": f"{px} is the likeliest visit, {m.group(2)}%", "d": day_of(d["asof"]), "sig": [{"s": 38, "d": d["for_session"], "t": f"{px} is the likeliest level NQ visits next, {m.group(2)}%"}]}
+
+
+def f_twins():
+    d = load(DATA, "twin_days.json")
+    v = d["verdict"]
+    lean = abs(v["up"] / v["n"] - 0.5)
+    return {"fact": f"{v['up']} of {v['n']} look-alike days rose next", "d": day_of(d.get("asof")), "sig": [{"s": 32 + round(30 * lean), "d": day_of(d.get("asof")), "t": f"After the {v['n']} days most like the last one, NQ rose {v['up']} times"}]}
+
+
+def f_scout():
+    d = load(DATA, "crawler.json")
+    first = sorted(day_of(m.get("first")) for m in d["memory"] if m.get("first"))
+    last = first[-1] if first else ""
+    n = first.count(last)
+    ok = sum(str(x).startswith("ok") for x in d["sources"].values())
+    return {"fact": f"{ok} of {len(d['sources'])} sources read", "d": day_of(d["asof"]), "sig": [{"s": 42, "d": last, "t": f"Scout brought in {n} new finding{'' if n == 1 else 's'} on {nice(last)}"}] if n else []}
+
+
+def f_brain():
+    c, b = load(DATA, "research.json")["counts"], load(DATA, "brain_summary.json")
+    new = sum(a.get("new7") or 0 for a in b["areas"])
+    return {"fact": f"{c['kept']} ideas kept, {c['rejected']} rejected", "d": day_of(b["asof"]), "sig": [{"s": 36, "d": day_of(b["asof"]), "t": f"{new} notes were written this week"}] if new else []}
+
+
+def f_dataroom():
+    th = load(WEB, "nq", "threads.json")
+    c = [x["c"] for x in th["days"]]
+    return {"fact": f"NQ last on file {c[-1]:,.0f}", "d": th["days"][-1]["d"], "spark": c[-60:], "sparkOf": "NQ, daily"}
+
+
+def f_any(hub_id):
+    """a hub without its own reader here: its file says its finding itself (first of these keys that is a sentence)"""
+    d = load(DATA, hub_id + ".json")
+    if not isinstance(d, dict):
+        return {}
+    out = {"d": day_of(d.get("asof") or d.get("updated") or d.get("built") or d.get("generated"))}
+    if isinstance(d.get("asof"), dict):
+        out["d"] = max([day_of(x) for x in d["asof"].values()] or [""])
+    for k in ("fact", "finding", "headline", "one", "line", "say", "summary"):
+        v = d.get(k)
+        v = v.get("text") or v.get("title") if isinstance(v, dict) else v
+        if isinstance(v, str) and 8 < len(v.strip()):
+            out["fact"] = short(v)
+            break
+    sp = d.get("spark")
+    if isinstance(sp, list) and len(sp) > 7 and all(isinstance(x, (int, float)) for x in sp):
+        out["spark"] = sp[-60:]
+    sig = d.get("signals")
+    if isinstance(sig, list):                                     # a hub may bring its own reasons, in the shape above
+        out["sig"] = [x for x in sig if isinstance(x, dict) and isinstance(x.get("t"), str) and ("s" in x or "at" in x)][:4]
+    return out
+
+
+READ = {"terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
+        "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
+
+
+def poster(hub_id):
+    for rel in (f"hubs/poster-{hub_id}.jpg", f"{hub_id}/poster.webp", f"hubs/poster-{hub_id}.webp"):
+        if os.path.isfile(os.path.join(REN, *rel.split("/"))):
+            return rel
+    return ""
+
+
+def thumb(hub_id, src, write=True):
+    """a 480 px picture of the poster for a tile (about 15 KB instead of up to 130); made again only when the poster is newer"""
+    rel, a = f"hubs/thumb/{hub_id}.webp", os.path.join(REN, *src.split("/"))
+    b = os.path.join(REN, *rel.split("/"))
+    if not write:
+        return rel if os.path.isfile(b) else src
+    try:
+        from PIL import Image
+    except ImportError:
+        return rel if os.path.isfile(b) else src
+    im = Image.open(a).convert("RGB")
+    h = round(THUMB_W * im.height / im.width)
+    im = im.resize((THUMB_W, h), Image.LANCZOS)
+    from io import BytesIO
+    buf = BytesIO()
+    im.save(buf, "WEBP", quality=74, method=6)
+    old = open(b, "rb").read() if os.path.isfile(b) else b""
+    if buf.getvalue() != old:
+        os.makedirs(os.path.dirname(b), exist_ok=True)
+        with open(b, "wb") as fh:
+            fh.write(buf.getvalue())
+    return rel
+
+
+def write_registry(reg):
+    """one category / hub a line, the way the file is kept"""
+    def dump(x):
+        return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
+    t = '{"v":%s,"about":%s,"categories":[\n%s],"hubs":[\n%s]}\n' % (dump(reg["v"]), dump(reg["about"]), ",\n".join(map(dump, reg["categories"])), ",\n".join(map(dump, reg["hubs"])))
+    with open(REG, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(t)
+
+
+def sync(today):
+    """a registry row for every hub page that has none, so search, favorites, the map and the Observatory know it"""
+    reg = load(REG)
+    have, n, new = {h["id"] for h in reg["hubs"]}, max(h["n"] for h in reg["hubs"]), []
+    for i in pages():
+        if i in have:
+            continue
+        shelf, name, line, _c, _cl, words = MAP.get(i) or ("", i.replace("-", " ").capitalize(), "A new hub", "", "", "")
+        n += 1
+        row = {"id": i, "n": n, "cat": CATS.get(i, "market"), "name": name, "line": line, "layout": "film", "state": "partial" if i in PRIVATE else "live", "needs": "", "metrics": [], "areas": ["data"],
+               "links": [x for x in LINKS.get(shelf, []) if x != i], "perm": "phone" if i in PRIVATE else "public", "words": words.split() + ["3d", "hub"], "href": f"renaissance/hubs/{i}.html"}
+        if poster(i):
+            row["img"] = "renaissance/" + poster(i)
+        row["added"] = today
+        reg["hubs"].append(row)
+        new.append(i)
+    more = 0
+    for h in reg["hubs"]:                                            # the words he might type: "bitcoin", "apple", "yield" must find a hub
+        add = [w for w in (MAP.get(h["id"]) or [""] * 6)[5].split() if w not in h["words"]]
+        if add and h.get("layout") == "film":
+            h["words"], more = add + h["words"], more + 1
+        if h["id"] in new or h.get("layout") != "film" or h.get("img") or not poster(h["id"]):
+            continue
+        h["img"], more = "renaissance/" + poster(h["id"]), more + 1       # the poster came after the row
+    if new or more:
+        write_registry(reg)
+    return new
+
+
+def build(write=True):
+    reg = {h["id"]: h for h in load(REG)["hubs"]}
+    hubs, notes, newest = [], [], ""
+    order = [i for i in MAP if exists(i)] + [i for i in pages() if i not in MAP]
+    for i in order:
+        shelf, name, line, c, cl, _w = MAP.get(i) or ("new", "", "", "#A9B8D4", "#3E4C68", "")
+        row = reg.get(i) or {}
+        try:
+            say = READ[i]() if i in READ else f_any(i)
+        except (KeyError, TypeError, ValueError, IndexError, StopIteration, ZeroDivisionError) as e:
+            say = f_any(i)
+            notes.append(f"{i}: its file changed shape ({type(e).__name__} {e}), the plain line stays")
+        h = {"id": i, "shelf": shelf, "name": row.get("name") or name or i, "line": row.get("line") or line, "href": "dataroom.html" if i == "dataroom" else f"hubs/{i}.html", "c": c, "cl": cl}
+        p = poster(i)
+        if p:
+            h["img"], h["big"] = thumb(i, p, write), p
+        else:
+            notes.append(f"{i}: no poster yet (hubs/poster-{i}.jpg)")
+        if row.get("added"):
+            h["added"] = row["added"]
+        if row.get("perm") == "phone" or i in PRIVATE:
+            h["private"] = 1
+            say = {}                                               # his own numbers never leave the phone, so none can be in a public file
+        for k in ("fact", "next", "d", "spark", "sparkOf"):
+            if say.get(k):
+                h[k] = [round(float(x), 2) for x in say[k]] if k == "spark" else say[k]
+        sig = (say.get("sig") or []) + WEEK.get(i, [])
+        if sig:
+            h["sig"] = sig
+        newest = max(newest, h.get("d") or "")
+        hubs.append(h)
+    used = {h["shelf"] for h in hubs}
+    shelves = [{"id": a, "name": b, "line": c} for a, b, c in SHELVES if a in used] + ([{"id": "new", "name": "Just added", "line": "Not on a shelf yet"}] if "new" in used else [])
+    return {"id": "wall", "v": 1, "asof": newest, "shelves": shelves, "hubs": hubs, "src": "tools/hubs/wall_build.py, from the site's own published files"}, notes
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--sync", action="store_true")
+    ap.add_argument("--check", action="store_true")
+    ap.add_argument("--offline", action="store_true", help="accepted for the nightly's sake: this tool never uses the network")
+    a = ap.parse_args(argv)
+    if a.sync and not a.check:
+        new = sync(datetime.now().strftime("%Y-%m-%d"))
+        print("registry: " + (f"{len(new)} added: {', '.join(new)}" if new else "every hub page has a row"))
+    d, notes = build(write=not a.check)
+    if a.check:
+        reg = {h["id"] for h in load(REG)["hubs"]}
+        notes += [f"{i}: no registry row (run --sync)" for i in pages() if i not in reg] + [f"{i}: no shelf in MAP" for i in pages() if i not in MAP]
+        old = load(OUT)
+        if not old or [h["id"] for h in old["hubs"]] != [h["id"] for h in d["hubs"]]:
+            notes.append("wall.json does not list the same hubs as the disk (run the build)")
+    else:
+        with open(OUT, "w", encoding="utf-8", newline="\n") as fh:
+            json.dump(d, fh, ensure_ascii=False, separators=(",", ":"))
+            fh.write("\n")
+    for n in notes:
+        print("note: " + n)
+    print(f"wall: {len(d['hubs'])} hubs on {len(d['shelves'])} shelves, {sum(1 for h in d['hubs'] if h.get('fact'))} with a live fact, data to {d['asof']}" + ("" if a.check else f", {os.path.getsize(OUT) / 1024:.0f} KB"))
+    return 1 if a.check and notes else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

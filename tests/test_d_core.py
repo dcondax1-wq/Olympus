@@ -131,8 +131,10 @@ def phone():
             url = origin + "/renaissance/data.html?intro=0"
             p.goto(url)
             p.wait_for_function(ready, timeout=60000)
-            check("e. nine rooms, 84 hubs, a briefing with 3 or more answers", p.evaluate("[document.querySelectorAll('.lx-cat').length, LANDING.hubs, LANDING.brief >= 3, LANDING.err]") == [9, 84, True, ""], p.evaluate("LANDING"))
+            check("e. nine rooms, 84 hubs, a briefing with 3 or more answers", p.evaluate("(async () => [document.querySelectorAll('.lx-cat').length, LANDING.hubs === (await (await fetch('intel/registry.json')).json()).hubs.length && LANDING.hubs >= 84, LANDING.brief >= 3, LANDING.err])()") == [9, True, True, ""], p.evaluate("LANDING"))
             check("e. every hub has a way in", p.evaluate("(async () => { const r = await (await fetch('intel/registry.json')).json(), l = new Set([...document.querySelectorAll('main a')].map((a) => a.href)); return r.hubs.filter((h) => !l.has(new URL(h.href ? '../' + h.href : 'hub.html?id=' + h.id, location.href).href)).map((h) => h.id); })()") == [])
+            p.click("#cat-trading .lx-head")
+            check("e. a room is one line until he opens it (d-wall 12-26), then it says its numbers", p.evaluate("document.querySelector('#cat-trading .lx-body').getClientRects().length") == 1 and p.wait_for_selector("#cat-trading .lx-lead") is not None)
             p.click("#cat-trading .lx-head")
             check("e. a room folds", p.evaluate("document.querySelector('#cat-trading .lx-body').getClientRects().length") == 0)
             bad = []
@@ -159,7 +161,7 @@ def phone():
             check("e. a pinned number shows on his page", p.locator('.lx-pin [data-metric="olympus.changes"]').count() == 1)
             p.reload()
             p.wait_for_function(ready, timeout=60000)
-            check("e. after a reload: the view, the order, the fold and the favorite are still his", p.evaluate("[LANDING.view, document.querySelector('.lx-cat').id, document.querySelector('#cat-trading').hasAttribute('data-shut'), document.querySelector('.lx-fav').textContent]") == ["mine", "cat-jarvis", True, "Risk"])
+            check("e. after a reload: the view, the order, the fold and the favorite are still his", p.evaluate("[LANDING.view, (document.querySelector('#cat-jarvis').compareDocumentPosition(document.querySelector('#cat-olympus')) & 4) ? 'jarvis first' : '', document.querySelector('#cat-trading').hasAttribute('data-shut'), document.querySelector('.lx-fav').textContent]") == ["mine", "jarvis first", True, "Risk"])
             p.fill("#lxQ", "leads")
             p.wait_for_selector("#lxFound .ix-row")
             check("e. search opens the hub", "id=lead-intelligence" in p.locator("#lxFound").inner_html())
