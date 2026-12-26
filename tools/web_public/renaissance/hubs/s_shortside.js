@@ -2,8 +2,8 @@
  * trading that was sold short (FINRA daily short sale volume), the ice above it is the rest, both to the same scale. The big berg is the plain
  * average of the 15 biggest names, the ring of small ones is QQQ and each name. The bright ring on a berg is its own usual share (the year before that day).
  * The slider walks 1,500 trading days; every height on the screen is that day's number. Data: nq/hubs/shortside.json. Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, filmed, sheet } from './filmkit.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, NOISE, noiseTile, filmed, sheet } from './filmkit.js?v=4';
 import { $, el, day, made, follow, luck, svg } from './s_shortkit.js?v=1';
 
 const TALL = 92, SMALL = 0.4, RAD = 40, LOOK = 252;

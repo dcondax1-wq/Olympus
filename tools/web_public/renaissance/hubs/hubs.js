@@ -105,7 +105,7 @@ export function boot(mod) {
       const gl2 = r.capabilities.isWebGL2, msaa = !lite && gl2 ? Math.min(want > 2.2 ? 2 : 4, r.capabilities.maxSamples || 0) : 0;
       const rt = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: msaa });
       S.composer = new EffectComposer(r, rt);
-      S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture, scrub, safe, redraw: () => { if (S.still && S.composer) draw(S, S.t, 0); } }, data);
+      S.built = mod.build({ THREE, H, renderer: r, lite, still, tag, glowTexture, scrub, safe, redraw: () => { if (S.still && S.composer && S.built) draw(S, S.t, 0); } }, data);
       S.composer.addPass(new RenderPass(S.built.scene, S.built.camera));
       const b = mod.bloom || {};
       S.bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), (b.strength || 1) * (lite ? 0.85 : 1), b.radius ?? 0.6, b.threshold ?? 0.1);
@@ -258,7 +258,7 @@ function place(S, tags, cam) {
       const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
       const R = S.rect; if (R && S.w < 900 && (y > R.bottom - 14 || y < R.top - 4)) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }   // never under the sheet or the top bar
       if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; }
-      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, 16, S.w - w - 16);   // every label stays 16 px inside the screen
+      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, R && R.left ? R.left + 16 : 16, S.w - w - 16);   // every label stays 16 px inside the screen
       on.push({ g, x: xx, y: y - 7 });
     }
     if (vis !== !!g.on) { g.el.classList.toggle('is-on', vis); g.on = vis; }

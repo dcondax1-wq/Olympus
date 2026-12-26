@@ -37,3 +37,5 @@ body.hub .hub-tag.wm-slack b { color: #9AA4B2; }
 .wm-jump button { min-height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--hub-hair2); background: none; color: var(--hub-ink); font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .12s ease-out; }
 .wm-jump button:active { transform: scale(.96); }
 .wm-jump button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+/* mood: its labels lie on a bright drop and a busy ring, so each gets the dark chip the other hubs use */
+body.hub-mood .hub-tag span { background: rgba(4, 6, 10, .74); padding: 3px 8px; border-radius: 8px; }

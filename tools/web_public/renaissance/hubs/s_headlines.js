@@ -3,7 +3,7 @@
  * first 5 minutes against a normal 5 minutes at that clock time; its colour = where NQ stood after them (green higher, pink lower). One row
  * per kind of release, the loudest in front, time from left to right. The slider replays the years: the domes land in their real order.
  * Official data and NQ futures bars only, never an account; no money figure. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { Grade } from './film.js?v=1';
 
 const DOC = document, W = 5, K = 0.056, UP = '#5FE8B8', DN = '#FF7FA6';
@@ -34,7 +34,7 @@ const hub = {
   },
   text({ j, by, next }) {
     const top = j.kinds[0], stat = (k) => { put('s1', k.pts + ' points'); put('s2', times(k.hi)); put('s3', times(k.after)); }, all = () => { put('big', times(top.loud)); put('bigK', 'normal, on ' + top.name + ' day'); stat(top); };
-    all(); put('src', j.source); put('method', j.method); put('asof', H.md(j.data_day) + ', ' + j.data_day.slice(0, 4));
+    all(); put('src', j.source); put('method', j.method); put('asof', H.md(j.data_day) + ', ' + j.data_day.slice(0, 4)); put('where', 'Releases to ' + H.md(j.data_day));
     const chips = DOC.getElementById('hlChips');
     const chip = (id, name) => { const b = el('button', 'hl-chip', name); b.type = 'button'; b.setAttribute('aria-pressed', id ? 'false' : 'true'); b.addEventListener('click', () => choose(id)); b.dataset.id = id; chips.append(b); };
     chip('', 'All'); j.kinds.forEach((k) => chip(k.id, k.name));

@@ -1,8 +1,8 @@
 /* Engine room (wave 12-26, d-mega). The 15 biggest Nasdaq-100 companies as pistons in glass cylinders, over the plate they drive: NQ.
  * Piston area = the company's share of the index, stroke from its ring = its move that day, so the glowing swept volume IS the points it
  * pulled. The plate moves by NQ's own % on the same scale. Data: nq/hubs/engine.json (tools/hubs/engine_build.py). Nothing is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, polish, lines, segs, filmed, labelsOn } from './filmkit.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, polish, lines, segs, filmed, labelsOn } from './filmkit.js?v=4';
 
 const UP = new THREE.Color(0x4fc0ff), DN = new THREE.Color(0xff5a48), OFF = new THREE.Color(0x39424e);
 const CX = 17, CZ = 17, TALL = 34, MID = 17, SC = 2.6, MAX = 14.5, PLATE = -17;      // SC: scene units per 1 % move, the same for pistons and plate

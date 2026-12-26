@@ -2,8 +2,8 @@
  * glass is ONE real filing (SEC Form 4) of the 12 months up to the slider's day, oldest at the bottom. Red = the filing says shares were sold, green = bought on the
  * open market, grey = everything else (stock pay, tax, gifts). So a stack's height is how many reports, its red is how much of that was selling, and
  * the red bands are when. Data: nq/hubs/insiders.json. No names of people, no dollar amounts: the source this page can read has neither. */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, filmed, sheet } from './filmkit.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, filmed, sheet } from './filmkit.js?v=4';
 import { $, el, day, mon, made, list, follow, luck, svg } from './s_shortkit.js?v=1';
 
 const DAY = 864e5, D0 = (s) => Date.parse(s + 'T12:00:00Z'), iso = (t) => new Date(t).toISOString().slice(0, 10), n0 = (x) => x.toLocaleString('en-US');
@@ -126,7 +126,7 @@ function reading(d) {
   const bb = $('skBuys'), t = d.total;
   if (bb) {
     const by = {}; for (const [q, c] of d.buys) (by[c] = by[c] || []).push(q); const all = Object.entries(by).sort((a, b) => b[1].length - a[1].length || (a[1][a[1].length - 1] < b[1][b[1].length - 1] ? 1 : -1));
-    bb.append(el('p', 'sk-p', 'Buying on the open market with your own money is rare, so this looks at the whole Nasdaq-100: ' + t.ndx_buys + ' filings said so in 12 months, at ' + t.ndx_buy_cos + ' companies.'));
+    bb.append(el('p', 'sk-p', 'Buying on the open market with your own money is rare, so this looks at the whole Nasdaq-100: ' + t.ndx_buys + (t.ndx_buys === 1 ? ' filing' : ' filings') + ' said so in 12 months, at ' + t.ndx_buy_cos + (t.ndx_buy_cos === 1 ? ' company.' : ' companies.')));
     if (all.length) { const tb = el('table', 'sk-t'), h = el('tr'); h.append(el('th', '', 'Company'), el('th', '', 'Purchases reported'), el('th', '', 'Latest')); tb.append(h); for (const [c, q] of all.slice(0, 8)) { const r = el('tr'); r.append(el('td', '', c), el('td', '', String(q.length)), el('td', '', day(q[q.length - 1]).slice(4))); tb.append(r); } bb.append(tb); }
   }
   follow($('skNext'), d.follow, [['high', 'After heavy selling'], ['low', 'After light selling'], ['all', 'After any day']], [5, 20, 60]);
