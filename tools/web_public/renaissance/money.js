@@ -311,6 +311,7 @@ export function lastDay(w, t) {
 function road() {
   const P = window.PAYROAD, t = today();
   X = P && G ? P.parse(G) : null;
+  document.querySelector('main').classList.remove('mo-wait');       // the plan is here (or did not load): the places kept for it go
   const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
   const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
   if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = `Needs the bot on${at ? ` before ${at}` : ''}.`; }
