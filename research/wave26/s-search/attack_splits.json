@@ -1,0 +1,225 @@
+{
+ "walk_forward": {
+  "periods": 9,
+  "positive": 6,
+  "usd_month": 90,
+  "rows": [
+   {
+    "start": "2022-07-01",
+    "follow": 17,
+    "picked": 886,
+    "trades": 997,
+    "pf": 0.62,
+    "net": -1064,
+    "usd_month": -172,
+    "max_dd": 1178,
+    "win": 35
+   },
+   {
+    "start": "2023-01-01",
+    "follow": 19,
+    "picked": 943,
+    "trades": 1487,
+    "pf": 1.25,
+    "net": 1459,
+    "usd_month": 237,
+    "max_dd": 1653,
+    "win": 45
+   },
+   {
+    "start": "2023-07-01",
+    "follow": 18,
+    "picked": 730,
+    "trades": 1044,
+    "pf": 1.04,
+    "net": 145,
+    "usd_month": 24,
+    "max_dd": 544,
+    "win": 45
+   },
+   {
+    "start": "2024-01-01",
+    "follow": 19,
+    "picked": 629,
+    "trades": 930,
+    "pf": 0.88,
+    "net": -517,
+    "usd_month": -85,
+    "max_dd": 1339,
+    "win": 38
+   },
+   {
+    "start": "2024-07-01",
+    "follow": 20,
+    "picked": 433,
+    "trades": 658,
+    "pf": 1.05,
+    "net": 122,
+    "usd_month": 20,
+    "max_dd": 585,
+    "win": 37
+   },
+   {
+    "start": "2025-01-01",
+    "follow": 20,
+    "picked": 493,
+    "trades": 658,
+    "pf": 0.75,
+    "net": -804,
+    "usd_month": -143,
+    "max_dd": 1493,
+    "win": 29
+   },
+   {
+    "start": "2025-07-01",
+    "follow": 20,
+    "picked": 476,
+    "trades": 878,
+    "pf": 1.48,
+    "net": 1514,
+    "usd_month": 243,
+    "max_dd": 893,
+    "win": 42
+   },
+   {
+    "start": "2026-01-01",
+    "follow": 18,
+    "picked": 561,
+    "trades": 951,
+    "pf": 1.45,
+    "net": 1878,
+    "usd_month": 308,
+    "max_dd": 630,
+    "win": 31
+   },
+   {
+    "start": "2026-07-01",
+    "follow": 18,
+    "picked": 559,
+    "trades": 849,
+    "pf": 1.53,
+    "net": 2193,
+    "usd_month": 368,
+    "max_dd": 843,
+    "win": 34
+   }
+  ]
+ },
+ "other_half_years": {
+  "periods": 10,
+  "positive": 7,
+  "usd_month": 234,
+  "rows": [
+   {
+    "start": "2021-11-15",
+    "follow": 19,
+    "picked": 442,
+    "trades": 1012,
+    "pf": 2.07,
+    "net": 3948,
+    "usd_month": 512,
+    "max_dd": 338,
+    "win": 42
+   },
+   {
+    "start": "2022-07-01",
+    "follow": 18,
+    "picked": 632,
+    "trades": 1016,
+    "pf": 1.5,
+    "net": 2306,
+    "usd_month": 373,
+    "max_dd": 961,
+    "win": 38
+   },
+   {
+    "start": "2023-01-01",
+    "follow": 19,
+    "picked": 683,
+    "trades": 1010,
+    "pf": 1.03,
+    "net": 181,
+    "usd_month": 30,
+    "max_dd": 1186,
+    "win": 35
+   },
+   {
+    "start": "2023-07-01",
+    "follow": 20,
+    "picked": 667,
+    "trades": 1142,
+    "pf": 0.93,
+    "net": -391,
+    "usd_month": -64,
+    "max_dd": 1246,
+    "win": 32
+   },
+   {
+    "start": "2024-01-01",
+    "follow": 20,
+    "picked": 765,
+    "trades": 1123,
+    "pf": 0.87,
+    "net": -895,
+    "usd_month": -147,
+    "max_dd": 1589,
+    "win": 27
+   },
+   {
+    "start": "2024-07-01",
+    "follow": 18,
+    "picked": 521,
+    "trades": 926,
+    "pf": 1.52,
+    "net": 2395,
+    "usd_month": 384,
+    "max_dd": 691,
+    "win": 37
+   },
+   {
+    "start": "2025-01-01",
+    "follow": 20,
+    "picked": 618,
+    "trades": 903,
+    "pf": 0.96,
+    "net": -173,
+    "usd_month": -31,
+    "max_dd": 1411,
+    "win": 29
+   },
+   {
+    "start": "2025-07-01",
+    "follow": 20,
+    "picked": 595,
+    "trades": 1022,
+    "pf": 1.64,
+    "net": 2766,
+    "usd_month": 443,
+    "max_dd": 955,
+    "win": 40
+   },
+   {
+    "start": "2026-01-01",
+    "follow": 19,
+    "picked": 654,
+    "trades": 1072,
+    "pf": 1.51,
+    "net": 2284,
+    "usd_month": 375,
+    "max_dd": 779,
+    "win": 36
+   },
+   {
+    "start": "2026-07-01",
+    "follow": 18,
+    "picked": 559,
+    "trades": 849,
+    "pf": 1.53,
+    "net": 2193,
+    "usd_month": 368,
+    "max_dd": 843,
+    "win": 34
+   }
+  ]
+ }
+}

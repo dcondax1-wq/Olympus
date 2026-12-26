@@ -58,3 +58,10 @@ Main run: 0 of 20 pass. But the 20 finalists are all "follow the move", and as o
 - **A3 lumps:** net without its best month and without its best 5 days.
 - **A4 one tradable trade:** 20 rules at $12.50 each cannot be traded. So: enter with the majority when K of the 20 have fired on one side and more than on the other (first time of the day),
   $250 risk, stop 2 ATR, hold to 15:55. K from {2, 3, 5} by best t on SEARCH only, then one reading of the untouched months and ES. Entry at the open after the K-th rule's entry bar opens.
+
+## Addendum 2, written after A1-A4 were read (A1 FAILED: 6 of 9 and 7 of 10; A4 vote with K = 3 read $1,043 a month on the untouched months), before the numbers below
+- **B1 vote, walk-forward:** every half year from 2022-07, the 20 rules are re-picked on the past only, vote K = 3, trade the next half year. Real = 7+ of 9 positive AND pooled PF >= 1.15.
+- **B2 vote luck test:** shuffled days (same side and clock time, another day of the quarter), 5,000 draws, NQ and ES untouched months: p < 0.01 on both.
+- **B3 vote frictions:** slippage 2 / 3 ticks, 5 more minutes late, K = 2 and 5 on the untouched months, without best month and best 5 days: all still > 0.
+- **B4** eval odds on the walk-forward days (his Builder 50K and 25K), correlation with LIT and ATLAS.
+All four are second looks at months already opened, so even a clean sweep is "worth paper trading", never a yes card.
