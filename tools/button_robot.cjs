@@ -26,7 +26,7 @@ const INIT = `(() => {
   if (navigator.clipboard) wrap(Clipboard.prototype, 'writeText', 'clipboard');
   if (window.speechSynthesis) wrap(SpeechSynthesis.prototype, 'speak', 'speech');
   navigator.share = () => { R.log('share'); return Promise.resolve(); };
-  addEventListener('hashchange', () => R.log('hash')); document.addEventListener('focusin', () => R.log('focus'));
+  addEventListener('hashchange', () => R.log('hash')); document.addEventListener('focusin', (e) => R.log(e.target.matches && e.target.matches('input,textarea') ? 'field' : 'focus'));
 })();`;
 const LIST = `() => { const out = [], seen = new Map();
   const sel = 'button, [role=button], [role=tab], [role=switch], summary, a[href], input[type=checkbox], input[type=radio], input[type=button], input[type=submit], [onclick]';

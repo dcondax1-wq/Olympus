@@ -46,7 +46,7 @@
    "words": "payout payouts withdraw money cash request when how much 27100 1000 coach tax pot split 80%",
    "where": "Business > My Accounts > Payout coach card, then the MFFU dashboard",
    "steps": [
-    "When: ATLAS's funded 25K at $27,100 or more, 2+ traded days this cycle, best day no more than half the cycle's profit. The Payout coach card shows the exact $ for today.",
+    "When: ATLAS's funded 25K at $26,350 for the first payout ($250), at $27,100 for the next ones ($1,000), 2+ traded days this cycle, best day no more than half the cycle's profit. The Payout coach card shows the exact $ for today.",
     "In the MFFU dashboard request $1,000, after the close with no open trade. The bot never asks MFFU for you.",
     "You keep 80% = $800. The day it lands, move 30% ($240) to the tax pot: about $560 is yours.",
     "Tell the PC (line below, your date). The next cycle counts from $26,100."

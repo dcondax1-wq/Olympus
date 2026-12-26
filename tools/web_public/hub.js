@@ -413,7 +413,7 @@
       <div class="note"><b>After the pass:</b> python -X utf8 -m engine.eval_life --to-funded --account "&lt;funded Name&gt;" --start &lt;first day&gt;</div>
       ${Object.keys(plan).length ? `<div class="tw" style="margin-top:12px"><table class="ht"><tr><th>Funded, $ a month to you</th><th class="c">Jan–Jun</th><th class="c">Jul–Oct</th><th class="c">1st payout (sessions)</th></tr>
         ${row('lit50_rec', 'Zlarior on the 50K')}${row('atlas25_rec', 'ATLAS on a 25K')}${row('lit25_rec', 'Zlarior on a 2nd 25K')}</table></div>` : ''}
-      <ul class="list"><li>MFFU sim funded: a <b>$2,100 buffer</b> (25K $1,100) stays in; ask once <b>$1,500</b> (25K $750) sits above it, up to <b>$2,000</b> ($1,000).</li>
+      <ul class="list"><li>MFFU sim funded: a <b>$2,100 buffer</b> (25K $1,100) stays in; the first ask is <b>$500</b> (25K <b>$250</b>) above it, later ones up to <b>$2,000</b> ($1,000).</li>
         <li>No day may be more than <b>50%</b> of the cycle’s profit; 2 traded days a cycle; the first request 48 h after the first trade; 5 sim payouts, then live.</li></ul>
       <p class="small mut"><a class="lnk" href="#/writeup/funded-path">research/writeups/funded-path.md</a> · paper / backtest numbers, $1.90 a micro.</p></div>`;
   }

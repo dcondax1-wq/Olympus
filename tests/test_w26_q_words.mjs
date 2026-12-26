@@ -36,4 +36,8 @@ ok('the news page never says "in the repo" and writes a loss as -$3, not $-3', !
 const sc = read('nq/stratcard.js'), plain = new Function(sc.slice(sc.indexOf('function plain'), sc.indexOf('function draw')) + '; return plain;')();
 const p = plain('backtest mfe, backtest frequency. Backtest last 40 signals 2026-08-11..2026-12-03: $8,283 (LIT size rule, $800 risk); live signals in the repo: 3.');
 ok('strategy health reads as words, with dates', /^Winners run less far/.test(p) && /Aug 11 to Dec 3/.test(p) && !/mfe|\.\.|repo/.test(p), p);
+const nf = new Function(/const noFiles = [^\n]+/.exec(read('business/decide.js'))[0] + '; return noFiles;')();
+ok('decision cards: study file paths in brackets are left out, the sentence and other brackets stay', nf('Pre-registered test (research/a/RESULT.md): better (MFFU rules).') === 'Pre-registered test: better (MFFU rules).' && nf('Test (research/a.md, with costs): ok') === 'Test (with costs): ok', nf('Test (research/a.md, with costs): ok'));
+const dp = [...read('nq/hubs/dayplan.json').matchAll(/"(?:v|why)": "([^"]*)"/g)].map((m) => m[1]).filter((x) => /Brier|pinball|log loss|out-of-sample/.test(x));
+ok('the day plan says "closer than the usual number", not Brier', !dp.length, dp.slice(0, 2));
 console.log(bad ? `${bad} FAILED` : 'q-words: all passed'); process.exit(bad ? 1 : 0);

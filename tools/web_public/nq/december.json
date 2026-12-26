@@ -527,8 +527,8 @@
  "forecast_engine": "research/plans/rank.py (two_week eval sizing, ATLAS lane at 10 ticks a side, MFFU funded payout rules)",
  "atlas_payout": {
   "profit_now": 401.38,
-  "min_route": "MFFU's first-payout minimum: profit $1,350 (buffer $1,100 + $250) -> ask $250 ($200 to you); $949 more profit needed",
-  "goal_route": "The plan's first payout goal: $1,000 at $2,100 profit ($800 lands); $1,699 more needed",
+  "min_route": "MFFU's first-payout minimum: profit $1,350 (buffer $1,100 + $250) -> ask $250 ($200 to you); $949 more was needed on Nov 27",
+  "goal_route": "After the first payout: $1,000 at $2,100 profit ($800 lands); $1,699 more was needed on Nov 27",
   "forecast_earliest_day": "2026-12-07",
   "forecast_median_day": "2026-12-30",
   "forecast_by_month_end_pct": 43.2,

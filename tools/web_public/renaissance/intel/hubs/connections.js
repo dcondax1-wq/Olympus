@@ -13,7 +13,7 @@ function wheel(C, pick, on) {
   const sv = s('svg', { viewBox: '0 0 400 330', class: 'mi-wheel', role: 'group', 'aria-label': 'Areas and the links between them' }), has = new Set(C.series.map((x) => x.area)), pos = {};
   ORDER.forEach((k, i) => { const a = -Math.PI / 2 + (i / ORDER.length) * Math.PI * 2; pos[k] = [200 + Math.cos(a) * 122, 165 + Math.sin(a) * 122, a]; });
   const L = [...C.pairs].reverse(); for (const p of L) { if (p.level === 'none' && p !== pick) continue; const a = pos[p.a.area], b = pos[p.b.area]; if (!a || !b) continue; const el = s('path', { d: `M${a[0]} ${a[1]}Q200 165 ${b[0]} ${b[1]}`, class: 'ln', 'data-l': p.level, 'data-on': p === pick ? '' : null, 'stroke-width': 1.2 + Math.abs(p.rho) * 7 }); el.addEventListener('click', () => on(p)); sv.append(el); }
-  for (const k of ORDER) { const [x, y, a] = pos[k], c = Math.cos(a), off = has.has(k) ? null : ''; sv.append(s('circle', { cx: x, cy: y, r: 6, class: 'nd', 'data-off': off }), s('text', { x: x + c * 14, y: y + Math.sin(a) * 18 + 4, 'text-anchor': c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle', 'data-off': off }, AREA[k])); }
+  for (const k of ORDER) { const [x, y, a] = pos[k], c = Math.cos(a), off = has.has(k) ? null : ''; sv.append(s('circle', { cx: x, cy: y, r: 6, class: 'nd', 'data-off': off }), s('text', { x: x + c * 14, y: y + Math.sin(a) * 18 + 4, 'text-anchor': c > 0.3 ? 'start' : c < -0.3 ? 'end' : 'middle', 'data-off': off, style: 'font-size:14.5px' }, AREA[k])); }
   return sv;
 }
 function dots(p) {

@@ -15,7 +15,7 @@
 :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-say { font-size: 25px; line-height: 1.24; letter-spacing: -.022em; font-weight: 600; text-wrap: balance; }
 :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-say em { font-style: normal; color: var(--acc); }
 :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-src { color: var(--mut); font-size: 13px; }
-:is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; line-height: 1; color: var(--mut); white-space: nowrap; }
+:is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; line-height: 1; color: var(--mut); white-space: nowrap; }
 :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mut); }
 :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag.is-recorded::before { background: var(--good); } :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag.is-yours::before { background: var(--c1); } :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag.is-estimate::before, :is(.bz, .bz-sheet, .bz-toast, .bz-pre) .bz-tag.is-simulated::before { background: none; border: 1.5px dashed var(--mut); width: 8px; height: 8px; }
 /* figures */

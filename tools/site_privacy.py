@@ -232,6 +232,8 @@ def scan_text(text: str, rel: str, canaries=(), binary: bool = False) -> list:
             dom = m.group(2).lower()
             if dom.endswith(SAFE_EMAIL_DOMAINS) or re.search(r"\.(png|jpe?g|webp|svg|gif|js|mjs|css|json|woff2?)$", dom) or re.match(r"^\d+x$", dom.split(".")[0]):
                 continue
+            if binary and len(m.group(0)) <= 9 and dom.rsplit(".", 1)[1] not in ("com", "net", "org", "edu", "gov", "io", "me", "co", "us", "uk"):
+                continue                                # compressed video bytes that look like x@yy.Zz (12-26: 8 random characters in an mp4)
             _add(out, "email", rel, m.start(), m.group(0))
     if "nq-" in text:
         for m in NTFY_TOPIC_RX.finditer(text):

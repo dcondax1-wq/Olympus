@@ -5,7 +5,7 @@
 //   loadAtomic()      -> omega/data/atomic.json (the atomic validation tests) or null
 //   brainRegions(src) -> the 10 PROMETHEUS regions, each wired to a real part of the system (pure: tests call it with fixtures)
 import { ROOT, getJSON, tsec } from './kit.js';
-import * as T from '../olympus/truth.js?v=r22';
+import * as T from '../olympus/truth.js?v=r23';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const obj = (x) => (isObj(x) ? x : {});

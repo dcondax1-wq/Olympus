@@ -47,12 +47,17 @@ def main():
 const L = await import('./tools/web_public/ledger/ledgercore.js'), P = await import('./tools/web_public/olympus/pulse.js'), B = await import('./tools/web_public/business/businesscore.js');
 const T = %s, only = %s, g = (u) => ({ hold: { until: u } });
 const auto = L.autoEntries({ truth: T, home: null, rules: null }, '2026-12-26'), F = (t, l) => P.feesOf(l || null, null, [], t);
-console.log(JSON.stringify({ auto, st: L.truthAccounts(T), st0: L.truthAccounts({}), f: F(T), own: F(T, { entries: [{ kind: 'fee', amount: 10 }] }), on: B.onHold(g('2027-01-05'), only, '2026-12-26'), over: B.onHold(g('2027-01-05'), only, '2027-01-05'),
+const TR = await import('./tools/web_public/olympus/truth.js'), BD = JSON.parse((await import('node:fs')).readFileSync('./tools/web_public/board/board.json', 'utf8')), rep = TR.reportRows(BD), pm = P.model({ home: {}, board: BD, truth: T }, 1798325000);
+console.log(JSON.stringify({ rep: rep.map((a) => [a.id, a.kind, a.balance, a.toTarget, a.room]), junk: [TR.reportRows(null), TR.reportRows({ accounts: [null, {}] })], pm: [pm.accts.length, pm.today, !!pm.pay, !!pm.report], auto, st: L.truthAccounts(T), st0: L.truthAccounts({}), f: F(T), own: F(T, { entries: [{ kind: 'fee', amount: 10 }] }), on: B.onHold(g('2027-01-05'), only, '2026-12-26'), over: B.onHold(g('2027-01-05'), only, '2027-01-05'),
   none: B.onHold(null, null, '2026-12-26'), noFile: B.onHold(g('2027-01-05'), null, '2026-12-26'), tm: B.truthMoney(T), tm0: B.truthMoney({}) }));
 """ % (json.dumps(T), json.dumps(only)))
     fees = [e for e in o["auto"] if e["kind"] == "fee"]
     check("Ledger: one confirmed fee per receipt, each on its real date, the same total",
           len(fees) == len(rows) and round(sum(e["amount"] for e in fees), 2) == spent and sorted(e["date"] for e in fees) == sorted(r["date"] for r in rows), fees)
+    bd = [a for a in json.loads(read(WEB, "board", "board.json"))["accounts"] if a.get("status") == "live" and a.get("stage") in ("eval", "funded")]
+    check("PC off: the cards use its last report, number for number, with no made-up 'today'; junk = nothing", [r[0] for r in o["rep"]] == [a["key"] for a in bd]
+          and all(r[2] == a["balance"] and r[4] == a["room"] for r, a in zip(o["rep"], bd)) and o["junk"] == [[], []] and o["pm"][0] == len(bd) and o["pm"][1] is None
+          and o["pm"][2] == any(a["stage"] == "funded" for a in bd) and (o["pm"][3] or not bd), (o["rep"], o["pm"]))
     st = {a["id"]: a for a in o["st"]}
     op = {i["name"]: i for i in T["open"]["items"]} if T.get("open", {}).get("items") else {}
     check("Ledger: each account the PC reported lands on the card that holds its fee; ATLAS reads funded; no file = nothing", len(st) == len(op) and set(st) <= {e["acct"] for e in fees}

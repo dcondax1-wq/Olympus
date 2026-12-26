@@ -90,6 +90,8 @@
   root.DECIDE = api;
 
   // ---------------------------------------------------------------------------------------------- the page part
+  /* the cards name the study files Claude used; he reads the sentence, not the path */
+  const noFiles = (t) => String(t || '').replace(/ ?\((?:research|docs|tools|engine|data)\/[^\s(),]+\)/g, '').replace(/\((?:research|docs|tools|engine|data)\/[^\s(),]+[,;] /g, '(');
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
   const ET = (t) => { try { return new Date(t * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET'; } catch (e) { return ''; } };
   const CSS = '.dc{margin:14px 0 0;padding:14px 16px;border-radius:16px;background:var(--ag-s2,#221d17);border:1px solid var(--ag-line,#3a3228);border-top:3px solid var(--ag-gold,#4a96c8);box-sizing:border-box}'
@@ -150,14 +152,14 @@
       if (item.recommend) box.appendChild(el('p', 'dc-rec ' + (item.recommend === 'yes' ? 'y' : item.recommend === 'no' ? 'n' : 'l'),
         'Claude says ' + String(item.recommend).toUpperCase() + (item.recommend_why ? ': ' + String(item.recommend_why).split(/(?<=\.)\s+/)[0] : '')));
       const more = el('details', 'dc-more'); more.appendChild(el('summary', null, 'Why and the numbers'));
-      if (item.why) more.appendChild(el('p', 'dc-why', 'Why: ' + item.why));
+      if (item.why) more.appendChild(el('p', 'dc-why', 'Why: ' + noFiles(item.why)));
       if (item.impact) more.appendChild(el('p', 'dc-imp', '$: ' + item.impact));
       if (item.recommend_why) more.appendChild(el('p', 'dc-why', 'Claude: ' + item.recommend_why));
       if (item.risk) more.appendChild(el('p', 'dc-risk', 'Risk: ' + item.risk));
       if (item.source) more.appendChild(el('p', 'dc-risk', 'Source: ' + item.source));
       box.appendChild(more);
     } else {
-      if (item.why) box.appendChild(el('p', 'dc-why', 'Why: ' + item.why));
+      if (item.why) box.appendChild(el('p', 'dc-why', 'Why: ' + noFiles(item.why)));
       if (item.impact) box.appendChild(el('p', 'dc-imp', '$: ' + item.impact));
       if (item.recommend) box.appendChild(el('p', 'dc-rec ' + (item.recommend === 'yes' ? 'y' : item.recommend === 'no' ? 'n' : 'l'),
         'Claude says ' + String(item.recommend).toUpperCase() + (item.recommend_why ? ': ' + item.recommend_why : '')));
@@ -233,7 +235,7 @@
         a.appendChild(el('p', 'dc-q', x.what));
         if (x.by) a.appendChild(el('p', 'dc-imp', x.by));
         if (x.do) a.appendChild(el('p', 'dc-line', x.do));
-        if (x.why) a.appendChild(el('p', 'dc-why', x.why));
+        if (x.why) a.appendChild(el('p', 'dc-why', noFiles(x.why)));
         ol.appendChild(a);
       }
       rootEl.appendChild(ol);
@@ -282,7 +284,7 @@
       const d = el('details', 'dc-donebox'); d.appendChild(el('summary', null, name + ' (' + rows.length + ')'));
       for (const r of rows) {
         const g = r.got, said = g ? 'You said ' + WORD[g.answer] + (g.t ? ' (' + ET(g.t) + ')' : '') : ({ superseded: 'Merged / replaced', waiting: 'Waiting' }[r.item.status] || 'Closed: ' + String(r.item.status || 'done'));
-        const p = el('p', 'dc-done'); p.appendChild(el('b', null, r.item.question)); p.appendChild(document.createTextNode(' ' + said + (r.item.closed_note ? '. ' + r.item.closed_note : '.')));
+        const p = el('p', 'dc-done'); p.appendChild(el('b', null, r.item.question)); p.appendChild(document.createTextNode(' ' + said + (r.item.closed_note ? '. ' + noFiles(r.item.closed_note) : '.')));
         d.appendChild(p);
       }
       st.list.appendChild(d);
