@@ -40,14 +40,14 @@ The average is a plus because of a few coins; the middle coin loses. Coins from 
 | Desk | Closed | Open | Could not be bought | Simulated money |
 |---|---|---|---|---|
 | Buys every new coin, sells after one hour | 0 | 0 | 0 | $1000.00 |
-| Random coin, sells after one hour | 0 | 1 | 5 | $1000.00 |
+| Random coin, sells after one hour | 0 | 1 | 11 | $1000.00 |
 | Holds cash | 0 | 0 | 0 | $1000.00 |
-| Holds bitcoin | 0 | 1 | 0 | $980.26 |
+| Holds bitcoin | 0 | 1 | 0 | $980.21 |
 | Breakout, trailing stop | 0 | 0 | 0 | $1000.00 |
 | Weekly leaders | 0 | 0 | 0 | $1000.00 |
 | Every new coin, one hour, read from the chain | 0 | 0 | 0 | $1000.00 |
 
-State of 2026-12-26 18:09 New York. Bitcoin starts below $1,000 because buying and selling costs about 1% each way. The first new-coin results need an hour, and the next nightly run books them.
+State of 2026-12-26 18:11 New York. Bitcoin starts below $1,000 because buying and selling costs about 1% each way. The first new-coin results need an hour, and the next nightly run books them.
 <!-- /FIRST -->
 
 ## What stays unknown
