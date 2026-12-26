@@ -26,7 +26,10 @@ def main():
     for k, a in data["accounts"].items():
         f = a["fan"]
         check(f"{k}: fan 10<=50<=90 and 60 long", len(f["p50"]) == 60 and all(x <= y <= z for x, y, z in zip(f["p10"], f["p50"], f["p90"])))
-        check(f"{k}: blow-up is a percent", 0 <= a["blowup_pct"] <= 100)
+        if a["stage"] == "funded":
+            check(f"{k}: a funded account never claims a 0% chance to be lost (null = not worked out)", a["blowup_pct"] is None or 0 < a["blowup_pct"] <= 100, a["blowup_pct"])
+        else:
+            check(f"{k}: blow-up is a percent", 0 <= a["blowup_pct"] <= 100)
     at = data["accounts"]["ATLAS 25K"]
     check("ATLAS: median first payout late Dec / early Jan (research/writeups/payout-ready ~Dec 21-28)", "2026-12-15" <= at["first_median_session_date"] <= "2027-01-08", at["first_median_session_date"])
     js = os.path.join(NQ, "payfan.js").replace("\\", "/")

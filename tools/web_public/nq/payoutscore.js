@@ -126,8 +126,8 @@ export function onFile(file, since, ak = 'atlas25f') {
   const by = {};
   for (const r of isObj(file) && Array.isArray(file.trades) ? file.trades : []) if (isObj(r) && r.src === 'live' && r.ak === ak && r.day > since && num(r.usd) !== null) by[r.day] = r2((by[r.day] || 0) + r.usd);
   const d = Object.keys(by).sort(); if (!d.length) return null;
-  const best = d.reduce((a, x) => (by[x] > by[a] ? x : a), d[0]);
-  return { days: d.length, first: d[0], best_day: Math.max(0, by[best]), best_on: best, need: r2(Math.max(0, by[best]) * 2) };
+  // no best day from here: the file is the bot's own book and misses fills, so it cannot say MFFU's 50% rule is met or not
+  return { days: d.length, first: d[0] };
 }
 /** one eval's pass card: $ to pass, days traded, progress 0..1, the Rapid's 30% rule */
 export function evalCard(a) {

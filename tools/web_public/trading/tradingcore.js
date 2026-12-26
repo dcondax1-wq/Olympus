@@ -393,10 +393,13 @@ export function rulesCheck(A, rows, rules, biz) {
       if (share <= c) return { ok: true, text: `OK: best day ${moneyS(best.usd)} is ${Math.round(share * 100)}% of ${money(profit)} (limit ${Math.round(c * 100)}%).` };
       return { ok: false, text: `Too big: best day ${moneyS(best.usd)} is ${Math.round(share * 100)}% of ${money(profit)}. You need ${money(best.usd / c - profit)} more profit on other days.` };
     };
+    // a funded account: the file is the bot's own book and misses fills, so it cannot grade MFFU's 50% rule. The 30% rule is the Rapid's
+    // evaluation only and never applied to these two Builder accounts.
+    const funded = bot === 'ATLAS', builder = funded ? { ok: null, text: 'Your best day must be half the profit or less. Check it on your MFFU dashboard: this file misses some fills.' } : verdict(cons);
     const bt = arr(rows).filter((r) => r.src === 'backtest' && r.bot === bot && r.day >= '2026-07-01'), btD = Object.values(daily(bt)), btNet = bt.reduce((s, r) => s + r.usd, 0);
     const btBest = btD.reduce((b, d) => (!b || d.usd > b.usd ? d : b), null);
-    out.push({ bot, name: M.name, size: M.size, profit, profitSrc: a.has ? 'the PC report' : 'the LIVE trades in the file', days: D.length, best: best ? { day: best.day, usd: best.usd } : null,
-      builder: verdict(cons), rapid: verdict(RAPID.cons), cons,
+    out.push({ bot, name: M.name, size: M.size, profit, profitSrc: a.has ? 'the PC report' : 'the LIVE trades in the file', days: D.length, best: best && !funded ? { day: best.day, usd: best.usd } : null, funded,
+      builder, cons,
       payout: buffer != null && payMin != null ? `Once funded: first payout when the profit is at least ${money(buffer + payMin)} (balance ${money(start + buffer + payMin)}), no day over ${Math.round(cons * 100)}% of it; you keep ${Math.round((split || 0.8) * 100)}%.` : '',
       pass: a.has && num(a.toTarget) != null ? (num(a.toTarget) <= 0 ? 'The eval target is reached.' : `Eval: ${money(a.toTarget)} more to pass (+${money(a.target)} target).`) : `Eval target: +${money(num(L.target) || (bot === 'LIT' ? 3000 : 1500))}.`,
       backtest: btBest && btNet > 0 ? `Backtest Jul-Oct: best day ${moneyS(btBest.usd)} = ${Math.round((btBest.usd / btNet) * 100)}% of ${money(btNet)}.` : '',

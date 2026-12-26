@@ -99,6 +99,22 @@ def _a4(e: dict) -> str | None:
     return "".join(d[-4:]) if len(d) >= 4 and not str(res.get("account") or "").lower().startswith("sim") else None
 
 
+# Trades the PC's book got wrong: the owner moved the stop by hand, the account closed there, and the bot still booked its own exit.
+# (account, entry minute) -> what the account made. The bot's number stays on the row as "book", never as money.
+# 2026-12-02 02:30 ATLAS funded LONG 2: stop dragged to breakeven, NinjaTrader realized about -$1, the bot booked TARGET +$676.20
+# (research/leaks-2026-12-02/RESULT.md top leak 1 + evidence.json). The exit price is the entry (breakeven); the real exit minute is not on file.
+BOOK_ONLY = {
+    ("atlas25f", 1796196600 // 60): {"usd": -1.0, "r": -0.01, "x": 27258.0, "k": "STOP (MOVED BY HAND)"[:12],
+                                     "note": "Stop moved to breakeven by hand: the account made about -$1. The bot's own book said +$676.20."},
+}
+
+
+def true_fill(t: dict) -> dict:
+    """a trade with the account's own result where the PC's book is known to be wrong (BOOK_ONLY); every other trade unchanged"""
+    fix = BOOK_ONLY.get((t.get("ak"), int(t.get("t") or 0) // 60))
+    return {**t, **fix, "book": t.get("book", t.get("usd"))} if fix else t
+
+
 def pair(rows) -> list:
     """Closed LIVE trades of ledger rows: an entry (buy / sell, placed OK, mode live) and its exit row (same acct + entry_t). A
     refused entry, a NO TRADE exit, paper / sim rows and hidden bots are left out."""
@@ -191,7 +207,7 @@ def load(pc_days: str = PC_DAYS) -> list:
         k = (t["ak"], t["t"])
         if k not in seen:
             seen.add(k)
-            out.append(t)
+            out.append(true_fill(t))
     return out
 
 

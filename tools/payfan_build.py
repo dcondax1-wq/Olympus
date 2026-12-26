@@ -115,8 +115,8 @@ def live_state(lite=None):
             if not (isinstance(cp, (int, float)) and isinstance(bd, (int, float))):
                 continue
             a["cycle_days"] = [float(bd), round(float(cp) - float(bd), 2)]
-            a["note"] = (f"funded balance ${profit:,.0f} (MFFU shows profit), cycle profit ${cp:,.0f} over {f.get('cd', '?')} days, "
-                         f"best day ${bd:,.0f} (PC post {asof})")
+            a["note"] = (f"funded balance ${profit:,.0f} (MFFU shows profit) (PC post {asof})")
+            # the tracker's best day (bd) is the bot's book, which held a $676 day the account never made (2026-12-02): never printed
         else:
             a["sessions"] = _sessions_between(str(r.get("sd") or asof), asof) if r.get("sd") else 0
             tgt = U.EPLAN[plan]["tgt"]
@@ -309,6 +309,8 @@ def main(argv=None):
         for k in ("first_median_session", "first_p25_session", "first_p75_session", "pass_median_session", "line_min_median_session"):
             if r.get(k):
                 r[k + "_date"] = dates[min(int(r[k]) - 1, H - 1)]
+        if ac["stage"] == "funded" and not r.get("blowup_pct"):
+            r["blowup_pct"] = None        # 0 of n paths is a gap in this small model, not "cannot be lost" (the money plan loses about 1 in 5)
         out["accounts"][nm] = r
         print(nm, {k: v for k, v in r.items() if k not in ("fan", "note", "lines")}, f"({time.time() - t0:.0f}s)", flush=True)
     if not a.no_save:

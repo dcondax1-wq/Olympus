@@ -263,10 +263,9 @@ function renderRules() {
     const dl = h('dl', 'kv');
     kv(dl, 'Profit so far', C.moneyS(a.profit));
     kv(dl, 'Days traded (LIVE)', String(a.days));
-    kv(dl, 'Best day (LIVE)', a.best && a.best.usd > 0.5 ? `${C.moneyS(a.best.usd)} (${C.dayLabel(a.best.day)})` : 'No green day yet');
+    if (!a.funded) kv(dl, 'Best day (LIVE)', a.best && a.best.usd > 0.5 ? `${C.moneyS(a.best.usd)} (${C.dayLabel(a.best.day)})` : 'No green day yet');
     card.appendChild(dl);
-    const v1 = h('p', 'verdict', `Builder funded (50%): ${a.builder.text}`); v1.dataset.ok = String(a.builder.ok); card.appendChild(v1);
-    const v2 = h('p', 'verdict', `Rapid EOD (30%): ${a.rapid.text}`); v2.dataset.ok = String(a.rapid.ok); card.appendChild(v2);
+    const v1 = h('p', 'verdict', `${a.funded ? 'Payout rule (50%)' : 'Not a rule in this evaluation. Once funded (50%)'}: ${a.builder.text}`); v1.dataset.ok = String(a.builder.ok); card.appendChild(v1);
     card.appendChild(h('p', 'lead small', a.pass));
     if (a.payout) card.appendChild(h('p', 'lead small', a.payout));
     if (a.backtest) card.appendChild(h('p', 'note', a.backtest));

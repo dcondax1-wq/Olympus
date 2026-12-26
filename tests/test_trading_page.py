@@ -126,7 +126,7 @@ import(process.argv[2]).then((C) => {
   o.today = tc.map((c) => [c.name, c.dayWord, c.today, c.open ? c.open.side : null, c.ddLine, c.passLine]);
   const winRows = [{ bot: 'LIT', src: 'live', day: '2026-11-10', usd: 300, t: 1, side: 'LONG' }, { bot: 'LIT', src: 'live', day: '2026-11-11', usd: 100, t: 2, side: 'LONG' }].map((x) => Object.assign({ hm: '03:00', m: '', k: 'TARGET', r: 1 }, x));
   const rc = C.rulesCheck(A, winRows.concat(bt), rules, biz);
-  o.rules = rc.accounts.map((a) => [a.name, a.days, a.best && a.best.usd, a.builder.ok, a.builder.text, a.rapid.ok, a.rapid.text, a.payout, a.pass]);
+  o.rules = rc.accounts.map((a) => [a.name, a.days, a.best && a.best.usd, a.builder.ok, a.builder.text, a.rapid === undefined, '', a.payout, a.pass]);
   o.rapidText = rc.rapidText;
   // twins
   o.twins = C.twins(rows).map((t) => [t.day, t.twinSrc, t.level, t.verdict]);
@@ -203,8 +203,8 @@ def test_rules():
           t[0] == ["Zlarior", "Today", 250, "Long", "Drawdown left $1,145 of $2,000", "$2,600 to pass (target +$3,000)"]
           and t[1][1] == "On Sat 7 Nov (the last report)" and t[1][2] == 0 and t[1][5] == "Target reached", t)
     r = o["rules"]
-    check("b. rules check: best day $300 of $400 profit is 75%: too big for Builder 50% ($200 more) and Rapid 30% ($600 more); 2 days traded; the payout line from ledger/rules.json",
-          r[0][1] == 2 and r[0][2] == 300 and r[0][3] is False and "$200 more" in r[0][4] and r[0][5] is False and "$600 more" in r[0][6]
+    check("b. rules check: best day $300 of $400 profit is 75%: too big for Builder 50% once funded ($200 more); the Rapid evaluation's 30% rule is never put on a Builder account; 2 days traded; the payout line from ledger/rules.json",
+          r[0][1] == 2 and r[0][2] == 300 and r[0][3] is False and "$200 more" in r[0][4] and r[0][5] is True and r[1][5] is True and "MFFU dashboard" in r[1][4]
           and r[0][7].startswith("Once funded: first payout when the profit is at least $2,600 (balance $52,600)") and "80%" in r[0][7] and r[0][8] == "Eval: $2,600 more to pass (+$3,000 target)."
           and r[1][3] is None and "$1,350" in r[1][7] and "30%" in o["rapidText"], r)
     check("b. the twin: the live 28 Oct trade matches its paper twin (same side, same exit)", o["twins"][:1] == [["2026-10-28", "PAPER", "ok", "Match: same side, same exit (STOP), R within 0.00."]], o["twins"])
