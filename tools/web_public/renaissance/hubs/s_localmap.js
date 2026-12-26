@@ -63,7 +63,7 @@ const mod = {
     const root = new THREE.Group(); scene.add(root);
 
     // the land: each county a dark plate standing out of black water, its outline a thin line
-    const land = new THREE.MeshBasicMaterial({ color: 0x0C1118 }), thin = new THREE.MeshBasicMaterial({ color: 0x06080C }), side = new THREE.MeshBasicMaterial({ color: 0x1B2531 });
+    const land = new THREE.MeshBasicMaterial({ color: 0x111C27 }), thin = new THREE.MeshBasicMaterial({ color: 0x080D13 }), side = new THREE.MeshBasicMaterial({ color: 0x2C4256 });
     const lp = [], lq = [];
     for (const o of D.outline) for (const r of o.rings) {
       const pts = r.map(([x, y]) => new THREE.Vector2(X(x), -Z(y)));
@@ -73,7 +73,7 @@ const mod = {
       const to = o.full ? lp : lq;
       for (let i = 0; i < pts.length - 1; i++) to.push(pts[i].x, 0.004, -pts[i].y, pts[i + 1].x, 0.004, -pts[i + 1].y);
     }
-    for (const [a, c, op] of [[lp, 0x6E8296, 0.55], [lq, 0x445160, 0.35]]) {
+    for (const [a, c, op] of [[lp, 0x86A6C0, 0.62], [lq, 0x4F667A, 0.42]]) {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a, 3));
       root.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: c, transparent: true, opacity: op })));
     }

@@ -69,14 +69,14 @@ const hub = {
     /* drawn in the order time ran, so the field can grow day by day */
     const ord = Array.from({ length: nS }, (_, i) => i).sort((a, b) => len[a] - len[b]), sg2 = new Float32Array(nS * 6), cl2 = new Float32Array(nS * 6), len2 = new Float32Array(nS);
     ord.forEach((j, i) => { sg2.set(sg.subarray(6 * j, 6 * j + 6), 6 * i); cl2.set(cl.subarray(6 * j, 6 * j + 6), 6 * i); len2[i] = len[j]; });
-    const field = lines(sg2, cl2, 1.3, { a: PHONE ? 0.66 : 0.95 }); field.m.vertexShader = field.m.vertexShader.replace('(position.x * 2. - 1.) * .5', '0.');      /* no overlap at the joints: additive ends would bead */
+    const field = lines(sg2, cl2, 1.3, { a: PHONE ? 0.86 : 0.95 }); field.m.vertexShader = field.m.vertexShader.replace('(position.x * 2. - 1.) * .5', '0.');      /* no overlap at the joints: additive ends would bead */
     field.mesh.renderOrder = 2; scene.add(field.mesh);
     const upTo = (t) => { let a = 0, b = nS; while (a < b) { const m = (a + b) >> 1; if (len2[m] <= t) a = m + 1; else b = m; } return a; };
 
     /* the wire: price itself, white hot */
     const wp = new Float32Array(d.wire.length * 3); d.wire.forEach((w, i) => wp.set([X(w[0]), Y(w[1]), 0], 3 * i));
-    const wire = lines(segs(wp), new THREE.Color(0xc4f4f8), PHONE ? 1.5 : 2, { a: 1, solid: true }); wire.mesh.renderOrder = 4; scene.add(wire.mesh);
-    const glow = lines(segs(wp), new THREE.Color(0x1c6f78), 9, { a: PHONE ? 0.2 : 0.35 }); glow.mesh.renderOrder = 3; scene.add(glow.mesh);
+    const wire = lines(segs(wp), new THREE.Color(0xc4f4f8), PHONE ? 1.9 : 2, { a: 1, solid: true }); wire.mesh.renderOrder = 4; scene.add(wire.mesh);
+    const glow = lines(segs(wp), new THREE.Color(0x1c6f78), 9, { a: PHONE ? 0.36 : 0.42 }); glow.mesh.renderOrder = 3; scene.add(glow.mesh);
 
     /* filings: small lights that drift along the loops, from the level toward the day it was reached */
     const NF = ctx.lite ? 120 : 340, fp = new Float32Array(NF * 3), fc = new Float32Array(NF * 3), longs = L.map((l, i) => i).filter((i) => L[i][2] >= 12), fs = Array.from({ length: NF }, () => { const i = longs[Math.floor(rnd() * longs.length)]; return [i, rnd(), 0.02 + 0.05 * rnd()]; });
