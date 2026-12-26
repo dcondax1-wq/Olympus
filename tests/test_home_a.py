@@ -3,6 +3,7 @@
     python -X utf8 -m tests.test_home_a            (--static: no browser)
 a. static: the hooks other code binds to, the pictures' sizes, only links to pages that exist, the first picture is preloaded
 b. node: the sentence of the day (sayLine) and the next thing (nowLine): a trade, a payout, the 7-day rule with the bot on / unknown / PC off, paused, closed
+d. node: the 7-day rule's last days at 15 New York times, PC off and with a post (12-26: Monday read 'PC silent', Thursday pointed at Jan 4)
 c. browser 402 x 874: seven picture tiles with one fact each, one video at a time, 44 px taps, no sideways scroll at 320 / 402 / 768 / 1280, light + dark,
    find, folds by address, 'since you last looked', reduced motion, the opening film hands over and leaves nothing hidden, no page error
 """
@@ -75,6 +76,51 @@ console.log(JSON.stringify({
           and "trade is on" in o["s4"]["t"] and "$85" in o["s4"]["s"] and o["s5"]["t"] == "The market is open", o)
 
 
+def deadlines():
+    """12-26: MFFU's last days to trade on the big card, with the PC off and with a real post (the page's own model + nowLine, at a fake New York time)"""
+    src = """
+import fs from 'node:fs'; import { pathToFileURL } from 'node:url';
+const [REN] = process.argv.slice(2), R = await import(pathToFileURL(REN + '/ren-live.js').href), js = fs.readFileSync(REN + '/home-a.js', 'utf8'), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+const nowLine = new Function('num', js.slice(js.indexOf('/*NOW:'), js.indexOf('/*END NOW*/')) + ';return nowLine;')(num);
+const N = [['atlas', 'ATLAS 25K', 28], ['rapid', 'Rapid EOD 25K', 28], ['b25k_2', 'Zlarior 25K #2', 29], ['mffu50k_eval', 'Zlarior 50K', 29], ['rapid2', 'rapid2', 29]], all = N.map((n) => n[1]);
+const review = { weeks: [{ clock: N.map(([, name, d]) => ({ name, last_fill: `2026-12-${d - 7}`, hard: `2026-12-${d}`, on: true })) }] }, by = '3:15 PM ET';
+const goals = { week: [{ date: '2026-12-28', what: 'x', k7: { names: all.slice(0, 2), before: by } }, { date: '2026-12-29', what: 'x', k7: { names: all.slice(2), before: by, if: "Monday's trades were missed" } },
+  { date: '2026-12-31', what: 'x', k7: { names: all, before: by, act: true } }, { date: '2027-01-04', what: 'x', k7: { names: all, before: by, if: "Thursday's trades were missed" } }] };
+const off = { days: ['2026-12-26', '2026-12-27'] }, sec = (s) => Date.parse(s + ':00-05:00') / 1000;
+const post = (t, hard, act, armed) => ({ t: t - 60, pc: { running: true, position: false, model_state: 'paused' }, pc_verdict: { code: 'OK', t: t - 60 }, reporter: { t: t - 60, nt: true, market_open: true, problems: [] },
+  ar: Object.fromEntries(N.map((n) => [n[0], [1, armed]])), ep: { until: sec('2027-01-05T00:00'), label: 'Tue Jan 5', ka: true }, mf: { a: N.map((n) => ({ id: n[0], nm: n[1], eq: [0, 100] })) }, k7: { a: N.map((n) => ({ id: n[0], nm: n[1], hard: hard || `2026-12-${n[2]}`, act, on: true })) } });
+const at = (s, p) => { const t = sec(s), m = R.model({ home: null, lite: p ? post(t, ...p) : null, review: p ? null : review, goals, off, board: { accounts: [['zlarior', 51238], ['atlas', 25429]].map(([key, balance]) => ({ key, balance, src: 'PC last report', src_t: t - 86400 })) }, bars: [] }, t), l = nowLine(m, [{ text: 'his task' }], 'LIT', ''); return { t: l.t, s: l.s, tone: l.tone, head: m.headline, pr: R.priorities(m)[0].text, ev: m.events.filter((e) => e.kind === 'own').map((e) => [e.date, e.time, e.title]) }; };
+console.log(JSON.stringify({ sat: at('2026-12-26T18:00'), sun: at('2026-12-27T20:00'), mon11: at('2026-12-28T11:00'), mon1450: at('2026-12-28T14:50'), mon1530: at('2026-12-28T15:30'), mon17: at('2026-12-28T17:00'), tue: at('2026-12-29T10:00'), thu: at('2026-12-31T15:00'), jan4: at('2027-01-04T10:00'),
+  on: at('2026-12-28T11:00', ['', '2026-12-28', 1]), unarmed: at('2026-12-28T11:00', ['', '2026-12-28', 0]), done: at('2026-12-28T16:30', ['2027-01-04', '2026-12-31', 1]), thuOn: at('2026-12-31T15:00', ['2027-01-04', '2026-12-31', 1]), wedOn: at('2026-12-30T17:00', ['2027-01-04', '2026-12-31', 1]), thuDone: at('2026-12-31T16:30', ['2027-01-07', '2027-01-06', 1]) }));"""
+    with tempfile.NamedTemporaryFile("w", suffix=".mjs", delete=False, encoding="utf-8") as f:
+        f.write(src)
+    r = subprocess.run(["node", f.name, REN], capture_output=True, text=True, timeout=30)
+    os.unlink(f.name)
+    if r.returncode:
+        return check("d. node runs the model and the big card", False, r.stderr[-500:])
+    o = json.loads(r.stdout.replace("\u00a0", " "))
+    two = lambda k: [o[k]["t"], o[k]["s"]]  # noqa: E731
+    check("d. PC off, Mon Dec 28, 11:00 and 14:50: the deadline is the big card, never 'PC silent'",
+          two("mon11") == two("mon1450") == ["2 accounts need a trade today", "The PC is off. Bot on before 3:15 PM ET."] and o["mon11"]["tone"] == "bad", [o["mon11"], o["mon1450"]])
+    check("d. 15:30: 15 minutes past the time it still says what helps; 17:00: check those two, and the 3 of tomorrow",
+          two("mon1530")[1] == "The PC is off. Bot on right now: the trades stop at 3:48 PM ET." and two("mon17") == ["Check 2 accounts in the MFFU app", "Today was the last day to trade and no trade is reported. 3 more need one tomorrow: bot on before 3:15 PM ET."], [o["mon1530"], o["mon17"]])
+    check("d. days are New York dates: Sunday 8 PM says tomorrow (UTC is Monday already), Saturday the date",
+          two("sun") == ["2 accounts need a trade tomorrow", "The PC is off. Bot on before 3:15 PM ET tomorrow."] and two("sat") == ["2 accounts need a trade by Mon Dec 28", "Needs the bot on before 3:15 PM ET."], [o["sun"], o["sat"]])
+    check("d. Tue Dec 29 and Mon Jan 4 count only when the trade before was missed, and say so",
+          two("tue") == ["3 accounts may need a trade today", "Only if Monday's trades were missed. The PC is off. Bot on before 3:15 PM ET."]
+          and two("jan4") == ["5 accounts may need a trade today", "Only if Thursday's trades were missed. The PC is off. Bot on before 3:15 PM ET."], [o["tue"], o["jan4"]])
+    check("d. Thu Dec 31: the day the bot trades, never only Jan 4; PC on = keep it on, PC off = bot on",
+          two("thuOn") == ["Keep the PC on: 5 accounts trade today at 3:33 PM", "The bot does it by itself. Leave the PC and bot on until 4 PM ET."]
+          and two("thu") == ["5 accounts need a trade today", "The PC is off. Bot on before 3:15 PM ET. Last day: Mon Jan 4."] and two("wedOn")[0] == "Keep the PC on: 5 accounts trade tomorrow at 3:33 PM", [o["thuOn"], o["thu"], o["wedOn"]])
+    check("d. PC on Monday: all five trade at 3:33 PM; a bot that is on but not armed is no promise",
+          two("on")[0] == "Keep the PC on: 5 accounts trade today at 3:33 PM" and two("unarmed") == ["2 accounts need a trade today", "The bot is on, but not armed. No trade goes out like this. Ask Claude before 3:15 PM ET."], [o["on"], o["unarmed"]])
+    check("d. a real post that shows the trades clears the warning, on the card, in the headline and in the list",
+          two("done")[0] == two("thuDone")[0] == "his task" and not re.search("today|tomorrow", o["done"]["head"] + o["done"]["pr"]) and all(e[0] > "2026-12-28" for e in o["done"]["ev"]) and all(e[0] >= "2027-01-06" for e in o["thuDone"]["ev"]), [o["done"], o["thuDone"]])
+    check("d. the same words lead the headline (JARVIS 'brief me') and the priorities", all(o[k]["head"].startswith(". ".join(two(k))) and o[k]["pr"] == ". ".join(two(k)) for k in ("mon11", "tue", "thu", "jan4")), o["mon11"])
+    check("d. the calendar (Planner, week, hub) says 3:15 PM, never 4:00 PM", o["mon11"]["ev"] == [["2026-12-28", "15:15", "Bot on by 3:15 PM: 2 accounts need a trade"], ["2026-12-29", "15:15", "Bot on by 3:15 PM: 3 accounts need a trade, only if Monday's trades were missed"]]
+          and o["jan4"]["ev"] == [["2027-01-04", "15:15", "Bot on by 3:15 PM: 5 accounts need a trade, only if Thursday's trades were missed"]], [o["mon11"]["ev"], o["jan4"]["ev"]])
+
+
 def browser():
     """the page itself in Chromium (node's Playwright, the one that is always here): tests/home_a_page_check.js prints [name, ok, info] lines"""
     r = subprocess.run(["node", os.path.join(ROOT, "tests", "home_a_page_check.js"), WEB], capture_output=True, text=True, timeout=150)
@@ -89,6 +135,7 @@ def browser():
 if __name__ == "__main__":
     static()
     node()
+    deadlines()
     if "--static" not in sys.argv:
         browser()
     print(f"\n{'FAILED: ' + ', '.join(FAILS) if FAILS else 'all home-a checks passed'}")

@@ -106,8 +106,35 @@ export function ops(lite, pc, nowS) {
 const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME: 'time exit', EOD: 'flat by the close', FLAT: 'flat by the close', MANUAL: 'closed by hand', 'HAND CLOSE': 'closed by hand', KILL: 'kill switch', DLL: 'daily loss limit' };
 function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
 
+/* ------------------------------------------------------------------ MFFU's 7-day rule: the one sentence every screen leads with
+   12-26 (the PC off on Mon Dec 28 read 'PC silent', the Planner said 4:00 PM, Jan 4 was missing): the bot trades the keep-alive 3:33 to 3:48 PM
+   ET (engine/keepalive.py FULL_WINDOW), so it has to be on before 3:15 PM. Days are New York dates. */
+const ON7 = 15 * 60 + 15, END7 = 15 * 60 + 48;
+const HALF7 = /^2027-(01-18|02-15|03-26|05-31|06-18|07-05|09-06|11-2[56])$/;   // CME half days: the trade goes out earlier, so no time is said
+const etMin = (t) => { const m = /^(\d+):(\d+) ([AP])/.exec(et(t).hm); return m ? (+m[1] % 12 + (m[3] === 'P' ? 12 : 0)) * 60 + +m[2] : 0; };
+const acc7 = (n) => `${n} account${n === 1 ? '' : 's'}`, need7 = (n, may) => `${acc7(n)} ${may ? 'may need' : n === 1 ? 'needs' : 'need'} a trade`;
+/** k7 (model().k7), nowS, pc (model().pc), armed (ops().armed) -> { t, s, now: a day that is today or tomorrow, bad: today and not safe yet, day } | null */
+export function k7Card(k7, nowS, pc, armed) {
+  if (!k7 || !k7.hard) return null;
+  const today = et(nowS).day, min = etMin(nowS), gap = (d) => Math.round((dayOf(d) - dayOf(today)) / 86400), word = (d) => { const e = et(dayOf(d)); return `${e.wd} ${e.md}`; };
+  const st = obj(pc).state, A = obj(armed), off = st !== 'flat' && st !== 'trade', unarmed = !off && num(A.n) != null && num(A.of) > 0 && A.n < A.of;
+  const days = k7.days, actD = k7.act ? gap(k7.act) : null;
+  if (k7.on && !off && !unarmed && (actD === 1 || (actD === 0 && min < END7))) return { t: `Keep the PC on: ${acc7(k7.actN)} trade${k7.actN === 1 ? 's' : ''} ${actD ? 'tomorrow' : 'today'}${HALF7.test(k7.act) ? '' : ' at 3:33 PM'}`, s: 'The bot does it by itself. Leave the PC and bot on until 4 PM ET.', now: true, bad: false, day: k7.act };
+  /* the day he has to act for: the bot's own day when it comes first, else the first last day */
+  const act = actD != null && k7.act < k7.hard && !(actD === 0 && min >= END7), x = act ? { date: k7.act, n: k7.actN, by: k7.actBy, if: '' } : days[0], d = gap(x.date), only = x.if ? `Only if ${x.if}. ` : '';
+  if (d === 0 && min >= END7) {                                     // his last day, the trade time is over and nothing says they traded
+    const y = days.find((o) => gap(o.date) === 1);
+    return { t: `Check ${acc7(x.n)} in the MFFU app`, s: `${x.if ? `If ${x.if}, today was the last day to trade. No trade is reported.` : 'Today was the last day to trade and no trade is reported.'}${y ? ` ${y.n} more need one tomorrow${y.by ? `: bot on before ${y.by}` : ''}.` : ''}`, now: true, bad: true, day: x.date };
+  }
+  if (d > 1) return { t: `${need7(k7.due, !!x.if)} by ${word(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : act ? `The bot trades them ${word(k7.act)}, 3:33 PM. Keep the PC on until then.` : `${only}Needs the bot on ${x.by ? 'before ' + x.by : 'that day'}.`, now: false, bad: false, day: x.date };
+  const right = d === 0 && min >= ON7 && x.by;
+  const what = !k7.on ? 'The keep-alive is switched off. Ask Claude.' : unarmed ? `No trade goes out like this. Ask Claude ${right ? 'right now: the trades stop at 3:48 PM ET' : x.by ? `before ${x.by}${d ? ' tomorrow' : ''}` : 'before that day'}.` : right ? 'Bot on right now: the trades stop at 3:48 PM ET.' : x.by ? `Bot on before ${x.by}${d ? ' tomorrow' : ''}.` : 'Bot on that day.';
+  return { t: `${need7(x.n, !!x.if)} ${d ? 'tomorrow' : 'today'}`, s: `${only}${off ? 'The PC is off. ' : unarmed ? 'The bot is on, but not armed. ' : ''}${what}${act ? ` Last day: ${word(k7.hard)}.` : ''}`, now: true, bad: d === 0, day: x.date };
+}
+
 /** raw = { home, lite, money, dec, news, off, board, bars, feedOk }, nowS -> everything the screens show (off = pc_off.json: the planned PC-off days;
- *  board = board/board.json: the PC's last report; review = nq/week_review.json: the 7-day clocks a stopped bot's post leaves out) */
+ *  board = board/board.json: the PC's last report; review = nq/week_review.json: the 7-day clocks a stopped bot's post leaves out;
+ *  goals = business/goals.json: the plan's own 7-day dates) */
 export function model(raw, nowS) {
   const R = obj(raw), lite = isObj(R.lite) ? R.lite : null, h = isObj(R.home) ? R.home : {};
   const now = num(nowS) || Date.now() / 1000;
@@ -227,7 +254,7 @@ export function model(raw, nowS) {
   const K7ID = { mffu50k_eval: 'lit' }, have = new Set(out.accounts.map((a) => a.id));   // a slot that never traded (not bought) has no clock
   const BID = { zlarior: 'lit', atlas: 'atlas', rapid1: 'rapid', rapid2: 'rapid2', fresh25: 'b25k_2' };   // a stopped bot's post drops the other accounts: the last report still counts them
   for (const b of paper || !lite ? lastRows : []) if (BID[b.key]) have.add(BID[b.key]);
-  const k7 = arr(obj(obj(lite).k7).a).filter((a) => isObj(a) && a.hard && a.hard >= today && have.has(K7ID[a.id] || String(a.id)));
+  const k7 = arr(obj(obj(lite).k7).a).filter((a) => isObj(a) && a.hard && a.hard >= today && have.has(K7ID[a.id] || String(a.id))).map((a) => ({ ...a, post: true }));
   /* 12-25 (Home said '1 account needs a trade by Monday' with 2 due): with no post at all (the PC off past 12 h) the clocks come from the week
      file (nq/week_review.json weeks[].clock, the source the Accounts page falls back on). A post's own row wins. */
   const nmKey = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : 'lit'; };
@@ -236,16 +263,30 @@ export function model(raw, nowS) {
     const k = isObj(c) ? nmKey(c.name) : ''; if (!k || seen7.has(k) || !/^\d{4}-\d{2}-\d{2}$/.test(String(c.hard)) || c.hard < today || String(c.last_fill || '') > today) continue;
     seen7.add(k); k7.push({ id: k, nm: String(c.name), hard: c.hard, act: '', on: c.on === true });
   }
+  /* 12-26: the plan's own dates (business/goals.json week[].k7, tools/money/goals_build.py): the time the bot has to be on, the day it trades by
+     itself, and "only if the trade before was missed". Once every clock we know has run out (the PC off since) the plan's next last day speaks. */
+  const plan7 = arr(obj(R.goals).week).filter((w) => isObj(w) && isObj(w.k7) && /^\d{4}-\d{2}-\d{2}$/.test(String(w.date)) && w.date >= today && w.status !== 'done');
+  const p7 = plan7.find((w) => !w.k7.act), src7 = k7.some((a) => a.post) ? 'post' : k7.length ? 'week' : 'plan';
+  if (!k7.length && p7) for (const nm of arr(p7.k7.names)) k7.push({ id: nmKey(nm), nm: String(nm), hard: p7.date, act: '', on: true });
   if (k7.length) {
-    const hard = k7.map((a) => String(a.hard)).sort()[0], act = k7.map((a) => String(a.act || '')).filter(Boolean).sort()[0] || '';
+    const hard = k7.map((a) => String(a.hard)).sort()[0], pa = plan7.find((w) => w.k7.act && w.date < hard);
+    if (pa) k7.forEach((a) => { if (!a.act) a.act = pa.date; });
+    const by7 = (d) => { const w = plan7.find((o) => o.date === d); return w && w.k7.before ? String(w.k7.before) : HALF7.test(d) ? '' : '3:15 PM ET'; };
+    const act = k7.map((a) => String(a.act || '')).filter(Boolean).sort()[0] || '';
     const due = k7.filter((a) => String(a.hard) <= hard).length;
     // day-1222-f-truth: the keep-alive acts 15:33 ET on a full day (engine/keepalive FULL_WINDOW), only on the accounts whose act day it is;
     // the first deadline counts only the accounts due that day (was: every account, e.g. '5 need a trade by Mon 28' with 3 due Tue 29)
     const actN = act ? k7.filter((a) => String(a.act || '') === act || (!a.act && String(a.hard) <= hard)).length : 0;
     const nm7 = (a) => (/^rapid ?#? ?2$/i.test(String(a.nm || '')) ? 'Rapid EOD 25K #2' : String(a.nm || ''));
-    out.k7 = { n: k7.length, due, hard, act, on: k7.every((a) => a.on), names: k7.map(nm7), dueNames: k7.filter((a) => String(a.hard) <= hard).map(nm7) };
-    if (act && act >= today) ev.push({ date: act, time: '15:33', at: '3:33 PM', title: `7-day keep-alive: ${actN} account${actN === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
-    ev.push({ date: hard, time: '16:00', at: 'by close', title: `7-day rule deadline (${due} account${due === 1 ? '' : 's'})`, kind: 'own' });
+    /* one entry per last day: { date, n, names, by: the bot has to be on before, if: it only counts when that happened (never for a clock the PC itself posted) } */
+    const days = [...new Set(k7.map((a) => String(a.hard)))].sort().map((d) => { const l = k7.filter((a) => String(a.hard) === d), w = plan7.find((o) => o.date === d && !o.k7.act); return { date: d, n: l.length, names: l.map(nm7), by: by7(d), if: w && w.k7.if && !l.some((a) => a.post) ? String(w.k7.if) : '' }; });
+    out.k7 = { n: k7.length, due, hard, act, actN, actBy: act ? by7(act) : '', on: k7.every((a) => a.on), names: k7.map(nm7), dueNames: days[0].names, src: src7, by: days[0].by, days };
+    out.k7.card = k7Card(out.k7, now, out.pc, out.ops.armed);
+    const at7 = (by) => { const m = /^(\d+):(\d+) PM/.exec(by); return m ? { time: `${+m[1] + 12}:${m[2]}`, end: '15:48', at: 'before ' + by.replace(/ ET$/, '') } : { time: '09:30', at: 'that day' }; };
+    const on7 = (by) => `Bot on${by ? ' by ' + by.replace(/ ET$/, '') : ''}: `;
+    if (act && act >= today) ev.push(state === 'down' || state === 'none' ? { date: act, ...at7(out.k7.actBy), title: `${on7(out.k7.actBy)}${acc7(actN)} trade${actN === 1 ? 's' : ''} at 3:33 PM`, kind: 'own' }
+      : { date: act, time: '15:33', at: '3:33 PM', title: `7-day keep-alive: ${actN} account${actN === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
+    for (const x of days.slice(0, 2)) ev.push({ date: x.date, ...at7(x.by), title: `${on7(x.by)}${need7(x.n)}${x.if ? `, only if ${x.if}` : ''}`, kind: 'own' });
   } else out.k7 = null;
   out.events = ev.sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time)).slice(0, 8)
     .map((e) => { const w = dayWords(e.date, now); return { ...e, dayWord: w, dayLc: /^(Today|Tomorrow)$/.test(w) ? w.toLowerCase() : 'on ' + w, md: et(dayOf(e.date)).md, wd: et(dayOf(e.date)).wd }; });
@@ -260,8 +301,9 @@ export function model(raw, nowS) {
   }
   /* the one-line headline for the greeting */
   const nx = out.events.find((e) => e.kind === 'news');
+  const c7 = state !== 'trade' && out.k7 && out.k7.card.now ? out.k7.card : null;       // a last day today or tomorrow speaks first
   out.headline = [
-    planned ? 'PC off today (your choice): the bots are not trading.' : state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'at the PC, double-click START_BOT.bat and type your phrase (Telegram /restart cannot reach a stopped server)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? (ntClosed ? (mktOpen === false ? 'NinjaTrader is closed (market shut): no trades.' : 'NinjaTrader is closed on the PC: the bots cannot trade until it is open.') : 'Bots are live and flat.') : 'Waiting for the PC.',
+    c7 ? `${c7.t}. ${c7.s}` : planned ? 'PC off today (your choice): the bots are not trading.' : state === 'down' ? `${label}: ${v.code === 'DOWN' ? 'at the PC, double-click START_BOT.bat and type your phrase (Telegram /restart cannot reach a stopped server)' : 'check the PC'}.` : state === 'trade' ? 'A bot is in a trade right now.' : state === 'flat' ? (ntClosed ? (mktOpen === false ? 'NinjaTrader is closed (market shut): no trades.' : 'NinjaTrader is closed on the PC: the bots cannot trade until it is open.') : 'Bots are live and flat.') : 'Waiting for the PC.',
     nx ? `${nx.title.replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} ${nx.dayLc} at ${nx.at}.` : '',
   ].filter(Boolean).join(' ');
   return out;
@@ -302,10 +344,10 @@ export async function load(early) {
     if (lite && home && typeof F.overlayHome === 'function') { try { h = F.overlayHome(home, lite, Date.now() / 1000); } catch (e) { h = home; } }
   }
   // the week file (58 kB) only when the post carries no 7-day clocks
-  const review = !arr(obj(obj(lite).k7).a).length ? await getJSON('nq/week_review.json', 6000) : null;
-  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, review, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
+  const [review, goals] = await Promise.all([!arr(obj(obj(lite).k7).a).length ? getJSON('nq/week_review.json', 6000) : null, getJSON('business/goals.json', 6000)]);   // goals: the plan's own 7-day dates (9 kB)
+  if (feed && typeof early === 'function') { try { early({ home: h, lite, money, dec, news, off, board, review, goals, bars: [] }); } catch (e) { /* the full fill below still runs */ } }
   const bars = feed ? await Promise.race([liveBars(feed), new Promise((r) => setTimeout(() => r([]), 7000))]) : [];
-  return { home: h, lite, money, dec, news, off, board, review, bars };
+  return { home: h, lite, money, dec, news, off, board, review, goals, bars };
 }
 
 /* ------------------------------------------------------------------ the page: [data-live] text, [data-tone] classes, lists */
@@ -368,10 +410,11 @@ export function fill(m) {
 }
 /** what needs the owner today: the bot first when it is down (never on a planned PC-off day: pc_off.json, owner 12-18), then money drafts, then the open decisions */
 export function priorities(m) {
-  const P = [];
+  const P = [], c7 = m.k7 && m.k7.card && m.k7.card.now ? m.k7.card : null;
+  if (c7) P.push({ text: `${c7.t}. ${c7.s}`, due: c7.day === et(m.now).day ? 'Today' : 'Tomorrow', hot: c7.bad, href: '../renaissance/mffu.html' });
   if (m.pc.state === 'down' && !m.pc.planned) P.push({ text: m.pc.code === 'DOWN' ? 'Restart the bot: at the PC, double-click START_BOT.bat, type your phrase' : 'Check the PC is on and the bot is running', due: 'Now', hot: true, href: '../nq/' });
   if (m.money.drafts.n) P.push({ text: `Confirm ${m.money.drafts.n} draft expense${m.money.drafts.n === 1 ? '' : 's'} (${usd(m.money.drafts.total)})`, due: 'Today', href: '../ledger/' });
-  if (m.k7 && m.k7.hard) { const n7 = m.k7.due || m.k7.n; P.push({ text: `7-day rule: ${n7} account${n7 === 1 ? '' : 's'} need${n7 === 1 ? 's' : ''} a trade by ${dayWords(m.k7.hard, m.now)}`, due: m.k7.on ? 'Keep-alive on' : 'Check', href: '../renaissance/mffu.html' }); }
+  if (!c7 && m.k7 && m.k7.hard) { const n7 = m.k7.due || m.k7.n; P.push({ text: `7-day rule: ${n7} account${n7 === 1 ? '' : 's'} need${n7 === 1 ? 's' : ''} a trade by ${dayWords(m.k7.hard, m.now)}`, due: m.k7.on ? 'Keep-alive on' : 'Check', href: '../renaissance/mffu.html' }); }
   for (const d of m.decisions.top.slice(0, 2)) P.push({ text: d.q.length > 74 ? d.q.slice(0, 72).replace(/\s+\S*$/, '') + '…' : d.q, due: 'Decide', href: '../business/plan.html#decide' });
   return P.slice(0, 5);
 }

@@ -27,8 +27,11 @@ const $0 = (v) => '$' + Math.round(v).toLocaleString('en-US');
 const fed = (t) => String(t).replace(/\bFOMC\b/g, 'Fed');   /* the word he knows */
 const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
+/* 'Mon Dec 28' and '3:15 PM ET' stay on one line */
+const glue = (t) => String(t).replace(/\b(\d{1,2}:\d\d) ([AP]M)( ET)?/g, (_, h, a, e) => h + '\u00a0' + a + (e ? '\u00a0ET' : '')).replace(/\b(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d)/g, '$1\u00a0$2\u00a0$3');
 /* 2026-12-28 -> Mon Dec 28 */
 const mdy = (ymd) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '').replace(/ /g, '\u00a0');
+const nyDay = (t) => new Date(t * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 /** by = the owner to-do's own time for that day, '3:15 PM ET'
     -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
 function nowLine(m, tasks, bot, by) {
@@ -41,10 +44,13 @@ function nowLine(m, tasks, bot, by) {
     const who = o ? `${o.bot === 'lit' ? B : o.who || 'A bot'} is ${o.side ? o.side + ' now' : 'in a trade'}` : 'A bot is in a trade';
     return { t: who, s: 'See the entry, stop and target', href: '../nq/live.html', area: 'trading', tone: '' };
   }
+  /* a last day to trade today or tomorrow comes before 'PC silent': the words are the live model's (ren-live.js k7Card), the same on every screen */
+  const c7 = k7 && k7.card; if (c7 && c7.now) return { t: c7.t, s: glue(c7.s), href: 'mffu.html', area: 'trading', tone: c7.bad ? 'bad' : '' };
   if (pc.state === 'down' && !pc.planned) return { t: pc.label || 'PC silent', s: pc.sub || 'No word from the PC', href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
   if (at && num(at.toGo) != null && at.toGo <= 0) return { t: 'ATLAS can ask for its first payout', s: 'See the payout line', href: '../nq/payouts.html', area: 'money', tone: '' };
   if (k7 && k7.hard) {
-    const days = Math.round((Date.parse(k7.hard + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
+    const days = Math.round((Date.parse(k7.hard + 'T12:00:00Z') - Date.parse(nyDay(num(m.now) || Date.now() / 1000) + 'T12:00:00Z')) / 864e5);   // New York dates
+    if (days <= 4 && c7) return { t: glue(c7.t), s: glue(c7.s), href: 'mffu.html', area: 'trading', tone: '' };
     if (days <= 4) {
       const c = k7.due || k7.n;
       return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? `Needs the bot on before ${by.replace(/ /g, '\u00a0')}.` : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
@@ -185,7 +191,7 @@ function dotLevel(id) {
 
 const daysTo = (ymd) => Math.round((Date.parse(ymd + 'T12:00:00Z') - Date.parse(etParts(Date.now() / 1000).ymd + 'T12:00:00Z')) / 864e5);
 /* the to-do that belongs to the 7-day deadline gives its time of day; without one no time is said */
-const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? /before (\d.*)$/.exec(x.by)[1] : ''; };
+const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && !M.k7.by && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? /before (\d.*)$/.exec(x.by)[1] : (h && M.k7.by) || ''; };
 /* [{ d: last day, n: accounts }]: the PC post's own clocks first, the week file (nq/week_review.json) for accounts the post does not carry (as ren-live.js) */
 let WK = [];
 const k7Key = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : 'lit'; };
@@ -278,7 +284,8 @@ function upcoming(x) {
   if (!M) return;
   const y0 = etParts(Date.now() / 1000).ymd, MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   /* the 7-day clocks, one row per last day (never 'fires by itself': that reads as handled while the bot is off), then the big news */
-  const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: by ? `Bot on before ${by}` : 'Bot on that day', at: '', href: 'mffu.html' }));
+  const by = k7By(), days = (M.k7 && M.k7.days) || clocks7().map((c) => ({ date: c.d, n: c.n, by }));   /* the model's own last days, each with its time and its 'only if' */
+  const L = days.map((c) => ({ d: c.date, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: `${c.if ? `Only if ${c.if}. ` : ''}${c.by ? `Bot on before ${c.by}` : 'Bot on that day'}`, at: '', href: 'mffu.html' }));
   (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: fed(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
   todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
     const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
