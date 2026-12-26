@@ -6,10 +6,10 @@ description: The owner's ONE message when he is back at the PC or wants it all r
 # Back - run everything (owner 2026-12-20: "when I get back, I need one message that will run everything again")
 
 Goal: every armed account listed in NinjaTrader, live bars, the bot ON and armed, no red 7-day clock, in the fewest owner clicks.
-Paper only for Claude: never arm live, never place or send an order, never send a remote command to the PC unasked; his clicks are
+Paper only for Claude: never arm live, never place or send an order, remote commands only as CLAUDE.md allows (update / restart / status / pause / resume_entries, after hours and flat; never arm, start a real account or trade); his clicks are
 the only live actions. Reply rules as CLAUDE.md: one short table, $ where it matters, at most 3 steps.
 
-**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT and never lift the pause. The only clicks: a 1-MNQ keep-alive by hand if he said yes to it.
+**TRADING OFF (owner 12-22 05:30 ET):** while STATE.md / CLAUDE.md say trading is off, report status only (PC, accounts, 7-day clocks); never send him to BOTS_BACK / START BOT and never lift the pause. The only clicks: a 1-MNQ keep-alive by hand if he said yes to it, and only while the bot is stopped (docs/PANIC.md).
 
 1. Read (one command each):
    ```bash

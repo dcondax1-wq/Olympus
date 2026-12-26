@@ -43,7 +43,7 @@ or requests anything.
 
 | Bot | What it does (one sentence) | When it can enter (New York time) | Real money? |
 |---|---|---|---|
-| **Zlarior** (strategy **LIT**) | Waits for price to run past an old high or low, snap back, then trades the reversal with a stop 1 tick past the extreme and one target. | 02:00-15:30 ET, most trades 02:00-08:00. At most 1 trade a day, about 2-4 a week | Yes: the 50K and 25K #2 evals |
+| **Zlarior** (strategy **LIT**) | Waits for price to run past an old high or low, snap back, then trades the reversal with a stop 1 tick past the extreme and one target. | 02:00-15:30 ET, most trades 02:00-08:00. At most 1 trade a day | Yes: the 50K and 25K #2 evals |
 | **ATLAS** (3 small strategies) | London EMA pullback, MACD at a sweep, New York level reclaim; each takes small, quick trades. | MACD 02:00-05:00 + 09:30-11:00; EMA 03:00-09:30 (not Mondays); level reclaim 09:30-12:00 | Yes: the funded 25K |
 | **BLITZ** | A test strategy that only runs on paper. Hidden on the pages on purpose. | - | **No, never** |
 | **K8** (Kalshi clock bot) | Small bets on gold and silver 15-minute price markets on Kalshi. | 05:15-05:30 ET (gold down) and 16:45-17:00 ET (gold + silver up), weekdays | **No, paper** until you type the Kalshi phrase. With $55: $2.50 a bet, at most 3 a day, worst week -$13.75 |

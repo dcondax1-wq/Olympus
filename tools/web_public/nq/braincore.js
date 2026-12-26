@@ -26,7 +26,7 @@ export const LIT_STAGES = [
   ['displacement', 'Displacement', 'A strong candle back the other way: body at least 0.8 ATR.'],
   ['cisd5', '5m CISD', 'Change in state of delivery: a 5-minute close back through the open of the last run of candles into the sweep extreme. This is the setup.'],
   ['limit', 'Limit armed', 'A limit order at the CISD level, valid 30 minutes (6 bars of 5m).'],
-  ['cisd1m', '1m CISD wait', 'Once the limit is tapped, the bot waits up to 20 one-minute bars for a 1-minute CISD to confirm.'],
+  ['cisd1m', '1m CISD wait', 'Once the limit is tapped, the bot waits up to 22 one-minute bars for a 1-minute CISD to confirm.'],
   ['entry', 'Entry', 'Entry at the next 1-minute open, routed about 3 s after the 1m CISD close. Stop 1 tick beyond the sweep extreme, size follows the stop.'],
   ['trade', 'In trade', 'Managing: breakeven at +1R, the 15-minute check, the VIX-band target (banked at 8R), flat at 15:55.'],
   ['done', 'Done for today', 'One trade a day, or the 02:00-15:30 entry window is over.'],

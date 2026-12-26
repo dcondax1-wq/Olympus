@@ -99,7 +99,7 @@ function litBrain(src, nowS) {
     node(4, 'displacement', 'Displacement', `body >= ${R[1]} ATR${atr ? ` (${(R[1] * atr).toFixed(1)} pts)` : ''}`, 'disp', 3),
     node(5, 'cisd5', '5m CISD', 'a 5-minute close back through the run\'s open', null, null),
     node(6, 'limit', 'Limit + risk', `stop 8-80 pts, target >= ${R[2]}R`, 'stop', null),
-    node(7, 'cisd1m', '1m CISD', 'a 1-minute confirmation within 20 bars', null, null),
+    node(7, 'cisd1m', '1m CISD', 'a 1-minute confirmation within 22 bars', null, null),
     node(8, 'entry', 'Entry', 'next 1-minute open, stop 1 tick past the sweep', null, null),
     node(9, 'trade', 'Manage', 'break-even at +1R, VIX-band target, flat 15:55', null, null),
   ];

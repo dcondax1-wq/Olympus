@@ -83,7 +83,7 @@ console.log(JSON.stringify({ auto, st: L.truthAccounts(T), st0: L.truthAccounts(
     # the pages
     lj, html = read(WEB, "ledger", "ledger.js"), {n: read(BIZ, n) for n in ("index.html", "lab.html", "lab.json", "fixture.json", "plan.json")}
     check("Ledger asks for the two private files only on his own hosts", "own ? getFeed(" in lj and "own ? getJSON('../money/scoreboard.json')" in lj)
-    check("the Money cards do not ask for the Kalshi file they never show", "kalshi: false" in read(BIZ, "dashkit.js") and "o.kalshi === false ? null" in read(WEB, "widget", "olympus-widget.js"))
+    check("the Money cards do not ask for the Kalshi file they never show", "kalshi.json')" not in read(WEB, "widget", "olympus-widget.js"))
     check("no hidden bot named in the money pages' data", not re.search("blitz", html["lab.json"] + html["fixture.json"], re.I))
     check("Business links go straight to the page, no retired names", not re.search(r"\.\./(plutus|harmonia|mint)/", html["index.html"]))
     check("the edge light on file is the newer one", dash["edge"]["data_to"] > json.loads(html["lab.json"])["safety"]["data_to"] and "DASH.edge" in read(BIZ, "lab.js"))
