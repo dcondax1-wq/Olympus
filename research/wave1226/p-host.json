@@ -77,6 +77,11 @@
    "t": "A part can name its hours (hours: [17, 3]): an evening part takes no room in the morning, its own page opens all day. p-review should use it",
    "k": "fix",
    "p": "renaissance/plx/host.js"
+  },
+  {
+   "t": "No signal: every part and its page opens from the phone's own copy; after a site update the new parts show on the first visit (tried with the site's real worker)",
+   "k": "fix",
+   "p": "renaissance/plx/host.js"
   }
  ],
  "wire": [

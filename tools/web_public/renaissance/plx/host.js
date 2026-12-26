@@ -331,7 +331,10 @@ if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link');
 const LKEY = 'plx.manifest';
 async function manifest() {
   if (DEV && DEV.manifest) return DEV.manifest;
-  try { const r = await fetch(new URL('./manifest.json', HERE), { cache: 'no-cache' }); if (!r.ok) throw new Error('HTTP ' + r.status); const j = await r.json(); try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { /* only for no signal */ } return j; } catch (e) { try { return JSON.parse(localStorage.getItem(LKEY)) || { modules: [] }; } catch (x) { return { modules: [] }; } }
+  let old = null; try { old = JSON.parse(localStorage.getItem(LKEY)); } catch (e) { /* none yet */ }
+  /* ?t= : the site's own worker never answers this from its cache (it would be one update behind); a slow or missing signal gets the list kept here */
+  const net = fetch(new URL('./manifest.json?t=1', HERE), { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((j) => { try { localStorage.setItem(LKEY, JSON.stringify(j)); } catch (e) { /* only for no signal */ } return j; });
+  try { return await (old ? Promise.race([net, new Promise((r) => setTimeout(() => r(old), 1200))]) : net); } catch (e) { return old || { modules: [] }; }
 }
 let isReady = null; const whenReady = new Promise((r) => { isReady = r; });
 export async function start(o) {
