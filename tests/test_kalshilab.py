@@ -16,7 +16,7 @@ sys.path.insert(0, ROOT)
 from kalshilab import api, config, export, metrics, pricing, risk, scanner, sim  # noqa: E402
 from kalshilab.__main__ import Lab  # noqa: E402
 from kalshilab.base import Strategy, load_strategies  # noqa: E402
-from kalshilab.builtin.ladder import Ladder, covers_everything, same_question  # noqa: E402
+from kalshilab.builtin.ladder import Ladder, covers_everything, earlier_deadline, same_question  # noqa: E402
 from kalshilab.execution import PHRASE, Executor, Refused  # noqa: E402
 from kalshilab.paper import Paper  # noqa: E402
 from kalshilab.store import Ledger, LedgerBroken, Store  # noqa: E402
@@ -57,6 +57,9 @@ class Fake:
 
     def event_fee_changes(self, **kw):
         return {"event_fee_changes": []}
+
+    def series_list(self, **kw):
+        return []                                            # so every fee rule comes from the one-by-one path
 
     def series(self, t):
         return {"ticker": t, "fee_type": "quadratic", "fee_multiplier": self.mult}
@@ -123,6 +126,9 @@ def test_client_backs_off_on_429_and_honours_retry_after():
     assert c.get("x") == {"a": 1}
     assert log[1][0] - log[0][0] >= 7
     assert c.stats["throttled"] == 1 and c.stats["ok"] == 1
+    c, log, _ = client([(429, {"X-RateLimit-Reset": "9.5"}, b""), (200, {"Age": "12"}, b"{}")])
+    c.get("x")
+    assert log[1][0] - log[0][0] >= 9.5 and c.age == 12
     c, log, _ = client([(404, {}, b"nope")])
     with pytest.raises(api.ApiError):
         c.get("x")
@@ -184,6 +190,11 @@ def test_book_gives_both_sides_from_bids_never_the_middle():
     assert f.levels == [(D("0.45"), 3), (D("0.50"), 2)] and f.avg == pytest.approx(.47)      # 3.7 on offer = 3 whole contracts
     assert BOOK.walk("YES", 5, limit=.45).count == 3 and BOOK.walk("YES", 5, share=.5).levels[0][1] == 1
     assert BOOK.depth("YES", .5) == 23 and not BOOK.crossed()
+
+
+def test_a_hundredth_of_a_contract_is_not_a_price():
+    b = pricing.Book.parse({"orderbook_fp": {"yes_dollars": [["0.9900", "0.01"], ["0.6000", "5.00"]], "no_dollars": []}}, "T")
+    assert b.ask("NO") == pytest.approx(.40) and b.bid("YES") == .60 and b.ask("YES") is None
 
 
 def test_value_of_a_bet():
@@ -267,6 +278,25 @@ def test_ranges_must_cover_everything():
                    or (m["strike_type"] == "between" and m["floor_strike"] <= t <= m["cap_strike"]) for m in ms) == 1
 
 
+def test_decimal_ranges_need_one_even_step():
+    def lad(*mid, lo, hi):
+        return [{"strike_type": "less", "cap_strike": lo}, *({"strike_type": "between", "floor_strike": a, "cap_strike": b} for a, b in mid), {"strike_type": "greater", "floor_strike": hi}]
+    assert covers_everything(lad((4600, 4799.99), (4800, 4999.99), lo=4600, hi=4999.99)) == .01
+    assert covers_everything(lad((4.25, 4.49), (4.5, 4.5), (4.51, 4.75), lo=4.25, hi=4.75)) == .01
+    assert covers_everything(lad((1, 1.4), (1.5, 1.9), lo=1, hi=1.9)) == .1
+    assert not covers_everything(lad((1, 1.4), (1.6, 1.9), (2, 2.4), lo=1, hi=2.4))
+    assert not covers_everything(lad((1, 1.4), (1.5, 1.9), lo=1, hi=2.5))
+    assert not covers_everything(lad((1, 1.4), (1.9, 2.4), lo=1, hi=2.4))
+
+
+def test_deadlines():
+    r = "If the debt limit is raised after Issuance and before {} (ET), then Yes."
+    a, b = {"rules_primary": r.format("Jan 1, 2027"), "close_time": "2027-01-01"}, {"rules_primary": r.format("July 1, 2027"), "close_time": "2027-07-01"}
+    assert earlier_deadline(a, b) and not earlier_deadline(b, a) and not earlier_deadline(a, a)
+    assert not earlier_deadline(a, {**b, "rules_primary": b["rules_primary"].replace("debt", "tax")})
+    assert not earlier_deadline({**a, "rules_primary": "If it is raised in 2027"}, b)
+
+
 def test_same_question_needs_the_strike_to_be_the_only_difference():
     a = {"rules_primary": "If X scores 25+ points on Dec 26, 2026, then Yes.", "close_time": "t"}
     b = {**a, "rules_primary": a["rules_primary"].replace("25+", "30+")}
@@ -287,6 +317,12 @@ def test_cheap_full_set_is_found_and_priced_with_every_fee(tmp_path):
     fee = sum(float(FM.order_fee([(a, 1)])) for a in asks)
     assert s[0]["set"] == "every-YES" and s[0]["decision"] == "PAPER" or s[0]["net"] < .005
     assert s[0]["breakeven"] == pytest.approx(.94 + fee, abs=2e-3) and len(s[0]["legs"]) == 4
+
+
+def test_a_gap_too_small_to_trade_is_recorded_as_watch(tmp_path):
+    lb, s = run_ladder(tmp_path, ladder_event((.10, .30, .40, .149)))
+    assert s[0]["breakeven"] < 1 and s[0]["net"] < 0 and s[0]["decision"] == "WATCH" and "real gap" in s[0]["reason"]
+    assert lb.trade() == (1, 0, 0)
 
 
 def test_fair_set_is_a_pass_and_rich_set_is_the_no_side(tmp_path):
@@ -334,6 +370,13 @@ def test_bad_input_is_counted_not_traded(tmp_path):
     assert not sigs and ctx.rejected["closing now or not trading"] == 1
     for kw, why in (({"fair": 1.4}, "no fair value"), ({"lo": .46}, "the range does not hold the fair value"), ({"ticker": "NOPE"}, "not an open market")):
         assert lab(tmp_path, Fake([ladder_event()]), [One(**kw)]).scan()[1].rejected[why] == 1
+
+
+def test_a_cached_old_book_is_stale(tmp_path):
+    fk = Fake([ladder_event()])
+    fk.age = 45.0
+    sigs, ctx = lab(tmp_path, fk, [One()]).scan()
+    assert not sigs and ctx.rejected["stale book"] == 1
 
 
 def test_a_broken_strategy_does_not_stop_the_others(tmp_path):
@@ -421,6 +464,14 @@ def test_forecasts_are_scored_even_when_only_watched(tmp_path):
     assert len(o) == 1 and o[0]["won"] == 0 and metrics.forecast(o)["brier"] == pytest.approx(.45 ** 2)
 
 
+def test_an_idle_account_writes_one_mark_a_day(tmp_path):
+    lb = lab(tmp_path, Fake([ladder_event()]), [])
+    lb.scan()
+    lb.trade()
+    lb.trade()
+    assert len(lb.ledger.rows) == 1
+
+
 def test_drawdown_halt_stays_until_a_review(tmp_path):
     led = Ledger(str(tmp_path))
     for eq in (100, 78, 82):
@@ -432,7 +483,8 @@ def test_drawdown_halt_stays_until_a_review(tmp_path):
 
 
 # ------------------------------------------------------------------ files for the page
-def test_exported_files_have_the_agreed_shape(tmp_path):
+def test_exported_files_have_the_agreed_shape(tmp_path, monkeypatch):
+    monkeypatch.setattr(export, "RESEARCH", str(tmp_path / "research"))
     lb = lab(tmp_path, Fake([ladder_event()]), [One(), Ladder()])
     lb.scan()
     lb.trade()
@@ -446,6 +498,30 @@ def test_exported_files_have_the_agreed_shape(tmp_path):
     p = g("paper.json")
     assert {"positions", "trades", "equity", "byStrategy", "byCategory", "stats"} <= set(p) and len(p["positions"]) >= 1
     assert g("strategies.json")["strategies"] and g("calib.json")["bins"] == []
+    (tmp_path / "research").mkdir()
+    (tmp_path / "research" / "strategies.json").write_text('{"strategies":[{"id":"one","rank":1,"level":2,"verdict":"v"},{"id":"idea","rank":2,"level":0}]}')
+    (tmp_path / "research" / "calib.json").write_text('{"bins":[{"p":0.5,"n":9,"won":0.4,"lo":0.1,"hi":0.8}],"byCategory":{}}')
+    lb.export()
+    rows = {r["id"]: r for r in g("strategies.json")["strategies"]}
+    assert rows["one"]["level"] == 2 and rows["one"]["running"] and "running" not in rows["idea"] and rows["ladder"]["running"]
+    assert g("calib.json")["source"] == "history" and g("calib.json")["bins"][0]["n"] == 9
+
+
+def test_a_market_outside_the_list_can_still_be_traded(tmp_path):
+    """What a clock bet does: it brings its own market, opened seconds ago, and the full scan on the page stays as it was."""
+    ev = ladder_event()
+
+    class Own(One):
+        def scan(self, ctx):
+            for m in ev["markets"]:
+                ctx.by_market[m["ticker"]] = (m, ev)
+            return super().scan(ctx)
+    lb = lab(tmp_path, Fake([ev]), [Own()])
+    lb.no_list = True
+    lb.scan()
+    assert lb.trade()[1] == 1 and not lb.events
+    lb.export()
+    assert not (tmp_path / "out" / "scan.json").exists() and (tmp_path / "out" / "paper.json").exists()
 
 
 def test_metrics_say_nothing_when_there_is_nothing():

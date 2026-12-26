@@ -158,5 +158,8 @@ class Paper:
         if blind:                                        # no prices: do not write a wrong number into the record
             return None
         eq = st["cash"] + val
+        last = next((r for r in reversed(self.led.rows) if r["kind"] == "mark"), None)
+        if last and not st["open"] and last["equity"] == round(eq, 6) and at[:10] == last["at"][:10]:
+            return None                                  # nothing held, nothing changed: one row a day is enough
         return self.led.add("mark", at, equity=round(eq, 6), cash=round(st["cash"], 6), deployed=round(st["deployed"], 6), realized=round(st["realized"], 6),
                             unrealized=round(val - st["deployed"], 6), open=len(st["open"]))
