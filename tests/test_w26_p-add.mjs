@@ -170,6 +170,25 @@ buy 3 apples => buy 3 apples
 email the 2027 plan => email the 2027 plan
 call may about march => call may about march
 CALL MOM TOMORROW 3PM => CALL MOM | 2026-12-27 | 15:00
+clean the kitchen tonight at 9 => clean the kitchen | 2026-12-26 | 21:00
+dinner tonight 8:30 => dinner | 2026-12-26 | 20:30 |  |  | event
+gym at 6 tomorrow morning => gym | 2026-12-27 | 06:00
+meditate every morning at 6:30 => meditate | 2026-12-27 | 06:30 |  | Every day
+submit timesheet every 2nd friday => submit timesheet | 2027-01-01 |  |  | Every 2 weeks on Fri
+project review the first friday of every month 10am => project review | 2027-01-01 | 10:00 |  |  | event
+weekly review every sunday 6pm => weekly review | 2026-12-27 | 18:00 |  | Every Sun
+study mon, wed and fri at 6pm => study | 2026-12-28 | 18:00 |  | Every Mon, Wed, Fri
+study mon wed fri 6pm => study | 2026-12-28 | 18:00 |  | Every Mon, Wed, Fri
+vacation jan 10 to jan 15 => vacation | 2027-01-10 |  |  | Every day | event until 2027-01-15
+vacation dec 30 - jan 3 => vacation | 2026-12-30 |  |  | Every day | event until 2027-01-03
+vacation jan 10-15 => vacation | 2027-01-10 |  |  | Every day | event until 2027-01-15
+dentist jan 7 at 2:30 pm for an hour => dentist | 2027-01-07 | 14:30 | 60 |  | event
+prepare for monday meeting => prepare for meeting | 2026-12-28
+by friday send the W2 => send the W2 | 2027-01-01
+9am standup => standup | 2026-12-27 | 09:00
+pay 1,200 rent on jan 1 => pay 1,200 rent | 2027-01-01
+check in with Lee tomorrow 4pm => check in with Lee | 2026-12-27 | 16:00
+check in tomorrow => check in | 2026-12-27
   call   mom    tomorrow   => call mom | 2026-12-27
 call mom tommorow => call mom | 2026-12-27
 tomorrow => tomorrow | 2026-12-27
@@ -245,6 +264,8 @@ T('out: only the days asked for', (() => { const w = X.writeIcs(st, tk, { from: 
 /* ---- 7. what is saved */
 { const t = X.taskOf(P('pack for the trip: passport, charger tomorrow 5pm low energy !2 45 min'), 1), n = C.normTask(t); T('a task is the planner\'s own shape', n.text === 'pack for the trip' && n.checklist.length === 2 && n.energy === 'low' && n.prio === 2 && n.est === 45 && n.due === '2026-12-27', n); }
 T('an event on two weekdays is two weekly events', X.eventsOf(P('class every monday and wednesday 10-11am until march'), SAT).map((e) => `${e.day} ${e.start} ${e.end} ${e.repeat} ${e.until}`).join() === '2026-12-28 10:00 11:00 weekly 2027-03-31,2026-12-30 10:00 11:00 weekly 2027-03-31');
+T('the first Friday of every month, a year and more ahead', (() => { const e = X.eventsOf(P('project review the first friday of every month 10am'), SAT); return e.length === 24 && e[1].day === '2027-02-05' && e.every((x) => C.dow(x.day) === 5 && Number(x.day.slice(8)) < 8); })());
+T('3:15 alone asks morning or afternoon', P('pick up Sam at 3:15').early === true && P('pick up Sam at 3:15am').early === false && P('leave in 9 hours').early === false);
 T('an event every 3 days becomes single days', X.eventsOf(P('event: walk every 3 days 4pm'), SAT).length === 24);
 T('an evening event ends the same day', X.eventsOf(P('party 10pm-1am saturday'), SAT)[0].end === '23:59');
 { const s = C.normState({ events: [{ id: 'a', title: 'Gym', day: '2026-12-28', start: '07:00', end: '08:00' }], prefs: { wake: '06:30', sleep: '22:30' } }), c = X.clash(P('call Ana monday 7:30am 30 min'), s, [], SAT, 1020); T('a clash names the event and the next free time', c && c.with === 'Gym' && c.free === '08:00', c); T('no clash next to it', X.clash(P('call Ana monday 8am'), s, [], SAT, 1020) === null); }

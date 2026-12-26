@@ -1,6 +1,7 @@
 /* PLANNER ADD (p-add): the add sheet and #x/add. Colours, type and sizes only from wc.css tokens, so light and dark follow by themselves. */
 .plx-add { display: flex; flex-direction: column; gap: var(--wc-s4); color: var(--wc-text); min-width: 0; }
-.plx-add .pa-card { display: flex; flex-direction: column; gap: var(--wc-s4); padding: var(--wc-pad); }
+.plx-add .pa-card { display: flex; flex-direction: column; gap: var(--wc-s4); }
+body.wc:has(.plx-add.page) .wc-fab { display: none; }   /* this page is the add box */
 .plx-add.main .pa-rest .pa-link { margin-top: var(--wc-s1); }
 .plx-add p, .plx-add h3, .plx-add ul { margin: 0; padding: 0; }
 .plx-add button { font: inherit; }

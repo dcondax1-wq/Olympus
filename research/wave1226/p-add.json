@@ -74,7 +74,7 @@
    "p": "plx/add-core.js"
   },
   {
-   "t": "468 checks pass: 160 sentences with everything each must give, 61 older phrases on 4 clocks give the same task as before, 4,000 random word mixes, lists, calendar files out and back in",
+   "t": "490 checks pass: 179 sentences with everything each must give, 61 older phrases on 4 clocks give the same task as before, 4,000 random word mixes, lists, calendar files out and back in",
    "k": "test",
    "p": "tests/test_w26_p-add.mjs"
   },
@@ -84,6 +84,26 @@
    "p": "tests/test_w26_p-add_page.mjs"
   },
   {
+   "t": "\"tonight at 9\" was saved for 9 in the morning; tonight, evening and morning now settle an hour written without am or pm, and a bare 3:15 asks whether it means the afternoon",
+   "k": "fix",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "\"study mon, wed and fri 6pm\", \"first friday of every month\" and \"vacation jan 10 to jan 15\" are understood; before, the days stayed in the title or the wrong one was taken",
+   "k": "new",
+   "p": "plx/add-core.js"
+  },
+  {
+   "t": "On the real planner page (p-look and p-host merged, the wire lines in): one tap opens the box with the keyboard ready, sentence, one-tap fix, Enter: saved right, 0 errors, dark and light",
+   "k": "test",
+   "p": "planner.html"
+  },
+  {
+   "t": "With p-look and p-host merged, a part's own page (#x/add) is drawn twice: planner.js asks the host for start() and page(id, el), host.js draws #x/ pages by itself; the captain keeps one of the two",
+   "k": "found",
+   "p": "planner.js xPage, plx/host.js openPage"
+  },
+  {
    "t": "The calendar's \"every month\" on the 31st, and \"every year\" on Feb 29, skip the months and years without that day; a file brought in avoids it by adding single days, the planner's own event form still has it",
    "k": "found",
    "p": "plancore.js occursOn"
@@ -91,7 +111,7 @@
  ],
  "wire": [
   "plx/manifest.json: python tools/plx_manifest.py --apply writes it; by hand: {\"id\":\"add\",\"title\":\"Add anything\",\"line\":\"Type or say it, paste a list, bring in a calendar file\",\"src\":\"./add.js?v=1\",\"slots\":[],\"order\":5,\"page\":true}",
-  "renaissance/planner.js, with the imports: import * as UI from './planui.js?v=8';   (the same ?v= as the line beside it)",
+  "renaissance/planner.js imports: import * as UI from './planui.js?v=9'; is already there on night-1226-p-look, nothing to add (without that branch: add it, same ?v= as the line beside it)",
   "renaissance/planner.js, above openCreate: let ADD = null; import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   (loaded ahead, so the tap itself opens it and the iPhone keyboard comes up)",
   "renaissance/planner.js, first line of openCreate(): if (ADD) { const d = A.day || now().day, ws = C.weekStart(d); try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn(e); } }   (the old list of six stays under it as the fallback; no second Add button)",
   "sw.js: add ./renaissance/plx/add.js?v=1, ./renaissance/plx/add-core.js?v=1 and ./renaissance/plx/add.css?v=1 beside the other plx files, so Add works without a signal",

@@ -8,7 +8,7 @@
  * It takes no room on Today or Week (no slots). Saving goes through planui commit(): one step, one Undo. Text only (textContent), also for files. */
 import { makeCore, KINDS } from './add-core.js?v=1';
 
-const HINT = { task: 'Call mom tomorrow 3pm 20 min', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
+const HINT = { task: 'Call mom tomorrow 3pm', event: 'Dinner with Sam Friday 7pm', priority: 'The outcome that matters most', goal: 'Send 3 proposals', win: 'Finished the first demo site', waiting: 'Logo files from the client by Friday' };
 const VERB = { task: 'Add task', event: 'Add event', priority: 'Add priority', goal: 'Add goal', win: 'Add win', waiting: 'Add to waiting' };
 const coreOf = new WeakMap();
 const parts = (p) => `${p.checklist.length} part${p.checklist.length === 1 ? '' : 's'}`;
@@ -58,7 +58,7 @@ function addBox(E, el, S, o) {
     if (plan || p.kind === 'waiting' || p.kind === 'win') if (p.due) add('due', C.dayWord(p.due, T.day), 'Day');
     if (plan) {
       if (p.time) add('time', C.fmtTime(p.time) + (ev && p.est ? ` to ${C.fmtTime(C.toHm(C.toMin(p.time) + p.est))}` : ''), 'Time');
-      if (p.est && !(ev && p.time)) add('est', C.fmtDur(p.est), 'Length'); if (p.recur) add('recur', C.recurWords(p.recur), 'Repeats');
+      if (p.est && !(ev && p.time)) add('est', C.fmtDur(p.est), 'Length'); if (p.nth) out.push(h('span', { class: 'pa-chip still', text: X.nthWords(p.nth) })); else if (p.recur) add('recur', C.recurWords(p.recur), 'Repeats');
       if (ev && p.recur && p.until) add('until', 'Until ' + C.dayWord(p.until, T.day), 'Ends'); if (ev && p.remind) add('remind', (C.REMINDS.find((r) => r[0] === p.remind) || [, ''])[1], 'Reminder');
       if (ev) add('cal', (C.CALS.find((c) => c.id === p.cal) || {}).label || 'Personal', 'Calendar');
       if (!ev && p.prio) add('prio', (C.PRIOS.find((x) => x[0] === p.prio) || [])[2] + ' priority', 'Priority'); if (!ev && p.dept) add('dept', (C.DEPTS.find((d) => d[0] === p.dept) || [, ''])[1], 'Area');
@@ -115,6 +115,7 @@ function addBox(E, el, S, o) {
   }
   function warn(p) {
     const T = E.now();
+    if (p.early && !('time' in S.over) && (p.kind === 'task' || p.kind === 'event')) { const pm = C.toHm(C.toMin(p.time) + 720); return h('div', { class: 'pa-warn' }, h('span', { text: `${C.fmtTime(p.time)}, before dawn?` }), h('button', { type: 'button', onclick: () => set('time', pm) }, `Make it ${C.fmtTime(pm)}`)); }
     if ((p.kind === 'task' || p.kind === 'event') && p.due === T.day && p.time && C.toMin(p.time) < T.min) { const next = p.recur ? C.nextDue(p.recur, T.day) : C.addDays(T.day, 1); return h('div', { class: 'pa-warn' }, h('span', { text: `${C.fmtTime(p.time)} has passed.` }), h('button', { type: 'button', onclick: () => set('due', next) }, C.dayWord(next, T.day) + ' instead')); }
     const c = X.clash(p, A.st, A.tasks, T.day, T.min); if (!c) return null;
     return h('div', { class: 'pa-warn' }, h('span', { text: `Same time as ${c.with}.` }), c.free && c.free !== p.time ? h('button', { type: 'button', onclick: () => set('time', c.free) }, `Free at ${C.fmtTime(c.free)}`) : null);
@@ -292,7 +293,7 @@ export default {
   async mount() {}, update() { if (live && live.el.isConnected && !(document.activeElement && live.el.contains(document.activeElement))) live.x.draw(); }, unmount() { live = null; },
   async page(el, api) {
     const E = env(api), q = new URLSearchParams((location.hash.split('?')[1] || '')), S = fresh('', String(q.get('text') || '').slice(0, 300)), root = E.h('div', { class: 'plx-add page' });
-    el.appendChild(root); const card = E.h('section', { class: 'wc-panel pa-card' }); root.appendChild(card); live = { el: root, x: addBox(E, card, S, { page: true }) };
+    el.appendChild(root); const card = E.h('section', { class: 'pa-card' }); root.appendChild(card); live = { el: root, x: addBox(E, card, S, { page: true }) };
     if (q.has('text')) { try { history.replaceState(null, '', '#x/add'); } catch (e) { /* file:// */ } }
   },
 };
