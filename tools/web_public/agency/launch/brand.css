@@ -1,0 +1,50 @@
+/* THE AGENCY BRAND, in one file (lane a-site, 2026-12-26). Every client-facing agency page loads this first and uses only these values.
+   Idea: a shop sign being switched on. Cool ink and paper, ONE signal red (the lit "open" sign), a sans with a bit of hand-painted sign in it.
+   How to use: <link rel="stylesheet" href="../launch/brand.css?v=1"> then your own css. Theme: <html data-theme="light|dark"> (renaissance/theme.js
+   or launch/site.js set it). Red is only for the one main action and what is "on"; it is never decoration and never an error by itself.
+   Type: Bricolage = headings and prices, Instrument = everything else (both SIL OFL, fonts/OFL.txt). No serif, no gold, no purple, no gradients. */
+@font-face{font-family:"Bricolage";src:url("fonts/bricolage.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:"Instrument";src:url("fonts/instrument.woff2") format("woff2");font-weight:400 700;font-display:swap}
+:root{
+  color-scheme:light;
+  --ag-bg:#f4f6fa; --ag-surface:#ffffff; --ag-sunk:#e9edf4;
+  --ag-ink:#0d1524; --ag-soft:#4a566d; --ag-faint:#5f6b83;
+  --ag-line:#d9dfe9; --ag-line-strong:#8791a5;
+  --ag-accent:#d12e1a; --ag-accent-press:#b02513; --ag-on-accent:#ffffff; --ag-accent-text:#c42a17;
+  --ag-good:#0b7a55; --ag-warn:#8a4b00; --ag-bad:#a3123a;
+  --ag-night:#0a0e17; --ag-night-ink:#eef2f8; --ag-night-soft:#a5b0c4;      /* the hero street and dark bands, same in both themes */
+  --ag-shadow:0 1px 2px rgba(13,21,36,.05),0 12px 32px -16px rgba(13,21,36,.22);
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --ag-bg:#0a0e17; --ag-surface:#131a28; --ag-sunk:#070a11;
+  --ag-ink:#eef2f8; --ag-soft:#a5b0c4; --ag-faint:#7f8ba3;
+  --ag-line:#242d3f; --ag-line-strong:#66728a;
+  --ag-accent:#d63420; --ag-accent-press:#b92a18; --ag-on-accent:#ffffff; --ag-accent-text:#ff6a55;
+  --ag-good:#4fd1a0; --ag-warn:#f0a35e; --ag-bad:#ff7d9c;
+  --ag-shadow:0 0 0 0 transparent;
+}
+:root{
+  --ag-display:"Bricolage",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --ag-sans:"Instrument",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  /* type: 13 / 15 / 17 / 20 / 28 / 40 / 64 (headings -0.03em, line 1.05; body line 1.55) */
+  --ag-t1:.8125rem; --ag-t2:.9375rem; --ag-t3:1.0625rem; --ag-t4:1.25rem;
+  --ag-h3:1.375rem; --ag-h2:clamp(1.875rem,1.35rem + 2.3vw,3rem); --ag-h1:clamp(2.75rem,1.6rem + 5vw,5.25rem);
+  /* space: 4 8 12 16 24 32 48 64 96 */
+  --ag-r1:8px; --ag-r2:14px; --ag-r3:22px;            /* controls / cards / big frames */
+  --ag-tap:48px; --ag-wrap:1120px;
+  --ag-fast:160ms; --ag-ease:cubic-bezier(.2,.8,.2,1);
+}
+/* shared pieces: .ag-btn (one per view), .ag-btn.quiet, .ag-field, .ag-sample */
+.ag-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ag-tap);padding:0 22px;border-radius:var(--ag-r1);border:1.5px solid var(--ag-accent);
+  background:var(--ag-accent);color:var(--ag-on-accent);font:650 1rem/1.2 var(--ag-sans);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background-color var(--ag-fast),border-color var(--ag-fast),transform var(--ag-fast) var(--ag-ease)}
+.ag-btn:active{background:var(--ag-accent-press);border-color:var(--ag-accent-press);transform:scale(.98)}
+.ag-btn.quiet{background:transparent;color:var(--ag-ink);border-color:var(--ag-line-strong)}
+.ag-btn.quiet:active{background:var(--ag-sunk)}
+@media (hover:hover){.ag-btn:hover{background:var(--ag-accent-press);border-color:var(--ag-accent-press)}.ag-btn.quiet:hover{background:var(--ag-sunk);border-color:var(--ag-ink)}}
+.ag-btn[disabled]{opacity:.5;cursor:not-allowed}
+.ag-btn:focus-visible,.ag-field:focus-visible{outline:3px solid var(--ag-accent-text);outline-offset:2px}
+.ag-field{width:100%;min-height:var(--ag-tap);padding:12px 14px;border-radius:var(--ag-r1);border:1.5px solid var(--ag-line-strong);background:var(--ag-surface);color:var(--ag-ink);font:400 1rem/1.4 var(--ag-sans)}
+.ag-sample{display:inline-flex;align-items:center;min-height:24px;padding:0 8px;border-radius:4px;border:1px solid var(--ag-line-strong);color:var(--ag-soft);font:600 .8125rem/1 var(--ag-sans)}
+@media (prefers-reduced-motion:reduce){.ag-btn{transition:none}.ag-btn:active{transform:none}}

@@ -30,7 +30,7 @@ def _read(*rel):
 def prices(book: dict | None = None) -> dict:
     b = book or PB.load()
     return {"packages": [{k: p[k] for k in ("id", "name", "setup", "monthly", "min_months") if k in p} for p in b["packages"]],
-            "no_upfront": {k: b["no_upfront"][k] for k in ("monthly", "months")}, "deposit_pct": b["deposit_pct"], "as_of": b["as_of"]}
+            "deposit_pct": b["deposit_pct"], "as_of": b["as_of"]}
 
 
 def build() -> dict:

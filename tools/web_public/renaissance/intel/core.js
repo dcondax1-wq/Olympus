@@ -168,7 +168,7 @@ function phoneEvents() {
 }
 
 /* ---------------------------------------------------------------- sources: how fresh every file is */
-const PHONE = [['ren.planner.v2', 'Planner', 'planner'], ['ren.planner.tasks', 'Planner tasks', 'planner'], ['ren.money.v1', 'Money entries', 'money'], ['ren.personal.v1', 'Personal', 'planner'], ['agency.crm.v1', 'Agency list', 'agency'], ['agency.calls.v1', 'Agency calls', 'agency'], ['agency.offers.v1', 'Agency offers', 'agency'], ['argo.goals.v1', 'Goals', 'planner'], ['journal.v1', 'Trade journal', 'trading'], ['jarvis.assistant.v1', 'JARVIS memory', 'jarvis']];
+const PHONE = [['ren.planner.v2', 'Planner', 'planner'], ['ren.planner.tasks', 'Planner tasks', 'planner'], ['ren.money.v1', 'Money entries', 'money'], ['ren.personal.v1', 'Personal', 'planner'], ['agency.crm.v1', 'Agency list', 'agency'], ['agency.hq.deals.v1', 'Agency deals', 'agency'], ['agency.clients.v1', 'Agency clients', 'agency'], ['agency.calls.v1', 'Agency calls', 'agency'], ['agency.offers.v1', 'Agency offers', 'agency'], ['argo.goals.v1', 'Goals', 'planner'], ['journal.v1', 'Trade journal', 'trading'], ['jarvis.assistant.v1', 'JARVIS memory', 'jarvis']];
 core.PHONE = PHONE;
 /** [{ id, name, area, at, maxH, state: 'fresh' | 'aging' | 'old' | 'none', age (hours), path, by, note, private }]. The state is worked out NOW from the file's own date */
 core.sources = async () => {

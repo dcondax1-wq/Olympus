@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Third Rise · neighborhood bakery (sample site)</title>
+<meta name="description" content="Sample website for a made-up bakery: drag to bake a loaf, see what comes out of the oven at what time, order for pickup.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e6eef3">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23b8143c'/%3E%3Cpath d='M6 20c0-7 4-10 10-10s10 3 10 10z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/bagel-fat-one.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.hero{padding:20px 0 48px}.hero .top{display:grid;gap:16px}
+.oven{position:relative;margin-top:24px;background:var(--oven);border-radius:32px;overflow:hidden;color:#fff}.loaf{position:relative;height:min(48vh,420px)}.loaf canvas,.loaf img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.loaf canvas{opacity:0;transition:opacity .3s;touch-action:pan-y}.loaf::after{content:"";position:absolute;inset:auto 0 0;height:110px;background:linear-gradient(transparent,var(--oven));pointer-events:none}.loaf.on canvas{opacity:1}
+.dial{padding:0 20px 24px;--track:#3a4854;--fill:#ff6b3d;--thumb:#fff;--tb:#fff;--th:8px}.dial .now{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.dial output{font:400 2.5rem/1 var(--display);font-variant-numeric:tabular-nums;white-space:nowrap}.dial .now p{color:#c6d3dc;text-align:right;line-height:1.35;min-height:2.7em;display:grid;align-content:end}
+@media(min-width:900px){.hero{padding:0 0 72px}.hero .top{grid-template-columns:8fr 4fr;align-items:end;gap:48px}.oven{margin-top:40px}.loaf{height:min(56vh,520px)}.dial{padding:0 48px 36px}.dial .now p{min-height:0}}
+.today{margin-top:36px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.today li{background:var(--card);border-radius:24px;padding:16px 16px 18px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-content:start;position:relative}.today svg{grid-column:1/-1;width:min(100%,132px);margin:8px auto 12px}.today time{font:400 1.375rem/1 var(--display)}.today h3{grid-column:1/-1;font-size:1.125rem}.today p{grid-column:1/-1;color:var(--soft);font-size:.9375rem;line-height:1.4}.today b{grid-row:1;grid-column:2;font-weight:650;font-variant-numeric:tabular-nums}.today .st{grid-column:1/-1;justify-self:start;margin-top:8px;font-weight:700;font-size:.875rem;line-height:1.2;color:var(--on-accent);background:var(--accent);padding:6px 10px;border-radius:99px}
+@media(min-width:900px){.today{grid-template-columns:repeat(3,1fr);gap:20px}.today li{padding:24px 24px 26px;border-radius:32px}.today svg{width:176px;margin:12px auto 18px}.today h3{font-size:1.375rem}.today time{font-size:1.750rem}}
+.jam{background:var(--accent);color:#fff}.jam .g{display:grid;gap:28px;margin-top:36px}.jam p{margin-top:6px;max-width:28em}.jam .n{font:400 3.5rem/1 var(--display);margin:0 0 8px}@media(min-width:900px){.jam .g{grid-template-columns:repeat(3,1fr);gap:64px}}[data-t=dark] .jam{background:#8f1233}
+.come{display:grid;gap:32px}@media(min-width:900px){.come{grid-template-columns:1fr 1fr;gap:80px}}.hrs{display:grid;grid-template-columns:1fr auto}.hrs>*{padding:12px 0;border-bottom:1px solid var(--line)}.hrs dd{font-weight:650}.open{margin-top:16px;font-weight:700}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the bakery, prices and times are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Third Rise</span></a><nav class="nav" aria-label="Main"><a href="./" aria-current="page">Today</a><a href="order.html">Order</a></nav><span data-theme-slot></span></div></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+  <div class="top"><h1>Out at seven, still loud.</h1><p class="lead">Good crust crackles when it leaves the oven. We bake it 40 steps from the counter, every morning in <span data-city>Millbrook</span>.</p></div>
+  <div class="oven"><div class="loaf" id="loaf" role="img" aria-label="A round loaf in the oven. It rises, opens along the cut and browns as you move the slider."><img data-still="loaf.webp" alt="" hidden><noscript><img src="loaf.webp" alt=""></noscript></div>
+    <div class="dial"><div class="now"><output id="min" for="bake">0 min</output><p id="say" aria-live="polite"></p></div><label class="sr" for="bake">Minutes in the oven</label><input class="rng" id="bake" type="range" min="0" max="50" step="0.1" value="40"></div></div>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap"><h2>From the oven today</h2><ul class="today" id="today">
+  <li data-at="6.75"><time>6:45</time><svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#loaf"/></svg><h3>Country loaf</h3><p>Wheat and a little rye, 20-hour rise</p><b>$9</b></li>
+  <li data-at="7.25"><time>7:15</time><svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#croissant"/></svg><h3>Butter croissant</h3><p>Three folds, two days</p><b>$4.50</b></li>
+  <li data-at="8"><time>8:00</time><svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#knot"/></svg><h3>Cinnamon knot</h3><p>Milk dough, soft middle</p><b>$4.75</b></li>
+  <li data-at="9.5"><time>9:30</time><svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#rye"/></svg><h3>Seeded rye</h3><p>Dense, sour, keeps a week</p><b>$10</b></li>
+  <li data-at="11"><time>11:00</time><svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#baguette"/></svg><h3>Baguette</h3><p>Second bake, for lunch</p><b>$4</b></li>
+  <li data-at="15.5"><time>3:30</time><svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#focaccia"/></svg><h3>Focaccia</h3><p>Salt, olive oil, whatever is ripe</p><b>$6</b></li></ul>
+  <div class="acts" style="margin-top:28px"><a class="btn" href="order.html">Order for pickup</a></div></div></section>
+
+<section class="jam"><div class="wrap"><h2>Slow on purpose</h2><div class="g"><div><p class="n">Flour</p><p>Two kinds, both from mills we have walked through. The bag is on the shelf, ask to see it.</p></div><div><p class="n">Water</p><p>Colder in July, warmer in January. The dough decides, not the clock.</p></div><div><p class="n">Night</p><p>The dough rises while you sleep. That is where the taste comes from.</p></div></div></div></section>
+
+<section><div class="wrap come"><div><h2>Follow the smell</h2><p class="lead" style="margin:20px 0">5 Orchard Street, <span data-city>Millbrook</span>. Dogs can wait on the bench, they have a jar.</p><div class="acts"><a class="btn" href="https://maps.apple.com/?q=5+Orchard+Street">Directions</a><a class="btn line" href="tel:+15550100156"><span data-tel>(555) 010-0156</span></a></div><p class="open" data-hours="[[7,13],null,[6.75,16],[6.75,16],[6.75,16],[6.75,17],[6.75,17]]"></p></div>
+  <dl class="hrs"><dt>Tuesday to Thursday</dt><dd>6:45 am to 4 pm</dd><dt>Friday and Saturday</dt><dd>6:45 am to 5 pm</dd><dt>Sunday</dt><dd>7 am to 1 pm</dd><dt>Monday</dt><dd>We sleep</dd></dl></div></section>
+</main>
+<footer class="foot"><div class="wrap"><h2>See you at seven.</h2><p><a href="tel:+15550100156"><span data-tel>(555) 010-0156</span></a><br>5 Orchard Street, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Third Rise</span><br>Everything here is made near wheat, milk, eggs, nuts and sesame.</p></div></footer>
+<script src="loaf.js?v=1" defer></script>
+<script>
+(function(){'use strict';var n=new Date(),t=n.getHours()+n.getMinutes()/60,shut=n.getDay()===1,end=[13,0,16,16,16,17,17][n.getDay()],next=false;document.querySelectorAll('#today li').forEach(function(l){var a=+l.dataset.at,s=document.createElement('span');s.className='st';if(!shut&&t>=a&&t<a+1&&t<end)s.textContent='Still warm';else if(!shut&&a>t&&a<end&&!next){next=true;var m=Math.round((a-t)*60);s.textContent=m<60?'Out in '+m+' minutes':m<600?'Next out':''}if(s.textContent)l.append(s)})})();
+</script>
+</body></html>

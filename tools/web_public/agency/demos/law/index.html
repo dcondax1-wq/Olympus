@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Alder Finch Law · legal letters in plain words (sample site)</title>
+<meta name="description" content="Sample website for a made-up law office: watch a legal clause turn into one plain sentence, find out what your letter means, see fees before you call.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1a14'/%3E%3Cpath d='M7 21h18' stroke='%238ff0b6' stroke-width='6'/%3E%3Cpath d='M7 11h18' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/familjen-grotesk-var.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.hero{padding:32px 0 56px}.hero .lead{margin-top:16px}
+.doc{margin-top:28px;position:relative;background:var(--tint);border-radius:20px;padding:20px 20px 24px;overflow:hidden}
+.tabs{display:flex;gap:4px;margin:0 -8px}.tabs button{min-height:44px;padding:0 12px;border:0;background:none;border-radius:99px;font-weight:600;font-size:1rem;color:var(--soft);cursor:pointer}.tabs [aria-selected=true]{background:var(--bg);color:var(--ink)}
+.page{position:relative;min-height:352px;margin-top:16px}
+.legal{font:400 .9375rem/1.72 var(--mono);letter-spacing:-.02em}.legal span{transition:opacity .45s,color .45s;transition-delay:var(--d,0s)}
+.legal b{font-weight:400;border-radius:3px;transition:background-color .3s,color .3s;transition-delay:var(--d,0s)}
+.doc.hot .legal b{background:var(--mark);color:var(--mark-ink)}
+.doc.plain .legal span{opacity:.09}.doc.plain .legal b{opacity:0;transition:none}
+.say{position:absolute;inset:0;display:flex;align-content:center;align-items:center;flex-wrap:wrap;gap:0 .24em;font:600 clamp(2.5rem,11.5vw,4.6rem)/1.08 var(--display);letter-spacing:-.045em;pointer-events:none;visibility:hidden}.doc.plain .say{visibility:visible}.say i.k{background:linear-gradient(var(--mark),var(--mark)) 0 78%/100% 34% no-repeat}[data-t=dark] .say i.k{background-size:100% 12%;background-position:0 96%}.say i{font-style:normal;transform-origin:0 0;will-change:transform}
+.flip{display:flex;align-items:center;gap:16px;margin-top:20px;flex-wrap:wrap}.flip .btn{flex:1 1 190px}.hint{font-size:.9375rem;line-height:1.45;color:var(--soft);flex:1 1 260px}
+@media(min-width:900px){.hero{padding:56px 0 96px}.hero .wrap{display:grid;grid-template-columns:5fr 7fr;gap:64px;align-items:center}.doc{margin:0;padding:28px 36px 32px}.legal{font-size:1rem}.page{min-height:372px}.flip .btn{flex:none}}
+.do{display:grid;gap:0;margin-top:40px}.do li{display:grid;gap:8px;padding:28px 0;border-top:1px solid var(--line)}.do s{font:400 .9375rem/1.4 var(--mono);letter-spacing:-.02em;color:var(--soft);text-decoration-color:var(--focus);text-decoration-thickness:2px}.do h3{font-size:clamp(1.500rem,6vw,2rem);letter-spacing:-.03em;line-height:1.1}.do p{color:var(--soft);max-width:36em;margin-top:8px}.do a{font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px}
+@media(min-width:900px){.do li{grid-template-columns:3.500fr 6.500fr 2fr;gap:32px;align-items:baseline}.do a{justify-self:end}}
+.dark{background:#0c1a14;color:#eaf1ed;--soft:#a9bbb2;--line:#2b3b33;--mark:#8ff0b6;--mark-ink:#06281a}[data-t=dark] .dark{background:#141c19}
+.first{margin-top:40px;display:grid;gap:36px}.first h3{font-size:1.5rem}.first p{color:var(--soft);margin-top:8px;max-width:28em}@media(min-width:900px){.first{grid-template-columns:repeat(3,1fr);gap:56px}}
+.who{display:grid;gap:32px}@media(min-width:900px){.who{grid-template-columns:1fr 1fr;gap:80px}}.who .open{margin-top:16px;font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the office, fees and letters are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Alder Finch</span></a>
+  <nav class="nav" aria-label="Main"><a href="./" aria-current="page">Office</a><a href="letter.html">Your letter</a><a href="fees.html">Fees</a></nav>
+  <span data-theme-slot></span><a class="btn small" href="tel:+15550100134">Call</a></div></header>
+<main id="main">
+<section class="hero"><div class="wrap">
+  <div><h1>We read it.<br>You get it.</h1><p class="lead">Letters, wills and contracts for people in <span data-city>Millbrook</span>. In words you would use yourself.</p>
+    <div class="acts" style="margin-top:24px"><a class="btn" href="letter.html">I got a letter</a><a class="btn line" href="#book" data-book="First call">Book a first call</a></div></div>
+  <div class="doc" id="doc">
+    <div class="tabs" role="tablist" aria-label="Example"><button role="tab" type="button" data-i="0" aria-selected="true">A letter</button><button role="tab" type="button" data-i="1" aria-selected="false">A will</button><button role="tab" type="button" data-i="2" aria-selected="false">A contract</button></div>
+    <div class="page" role="tabpanel" aria-live="polite"><p class="legal" id="legal"></p><p class="say" id="say" aria-hidden="true"></p></div>
+    <div class="flip"><button class="btn" type="button" id="flip" aria-pressed="false">Say it plainly</button><p class="hint" id="hint"></p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap"><h2>What people bring us</h2><ul class="do">
+  <li><s>Summons and complaint</s><div><h3>A letter with a deadline</h3><p>Court papers, eviction notices, debt claims, letters from another lawyer. We tell you what it wants, by when, and what happens if you wait.</p></div><a href="letter.html">Find your letter</a></li>
+  <li><s>Last will and testament</s><div><h3>A will that says what you mean</h3><p>Who gets the house, who looks after the children, who decides if you can't. Two meetings and a signature.</p></div><a href="fees.html#will">See the fee</a></li>
+  <li><s>Terms and conditions</s><div><h3>A contract before you sign it</h3><p>Leases, job offers, home repairs, small business deals. You get one page: what is normal, what is not, what to ask for.</p></div><a href="fees.html#contract">See the fee</a></li>
+  <li><s>Petition for dissolution</s><div><h3>A family matter</h3><p>Separation, custody, support. We start with what you both already agree on. It is usually more than it feels like.</p></div><a href="#book" data-book="Family matter">Book a call</a></li></ul></div></section>
+
+<section class="dark"><div class="wrap"><h2>The first call is <mark>20 minutes</mark> and costs nothing.</h2><div class="first">
+  <div><h3>Before</h3><p>Take a photo of every page, front and back. Keep the envelope: the postmark can matter.</p></div>
+  <div><h3>During</h3><p>You talk to a lawyer, not a call center. Tell it in any order. We ask for the dates.</p></div>
+  <div><h3>After</h3><p>You get an email with three things: what it is, what to do next, and what it would cost if we did it.</p></div></div>
+  <div class="acts" style="margin-top:40px"><a class="btn" style="background:#8ff0b6;color:#06281a" href="#book" data-book="First call">Book the first call</a></div></div></section>
+
+<section><div class="wrap who"><div><h2>Upstairs, over the hardware store</h2><p class="lead" style="margin-top:20px">8 Mill Street, second floor, <span data-city>Millbrook</span>. There is an elevator round the back.</p><p class="open" data-hours="[null,[8.5,17.5],[8.5,17.5],[8.5,19],[8.5,17.5],[8.5,16],null]"></p></div>
+  <div><h3>Can't come in?</h3><p style="color:var(--soft);margin:8px 0 20px;max-width:34em">Phone or video works for almost everything except signing a will. We come to hospitals and care homes for that.</p><div class="acts"><a class="btn line" href="https://maps.apple.com/?q=8+Mill+Street">Directions</a><a class="btn line" href="tel:+15550100134"><span data-tel>(555) 010-0134</span></a></div></div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Alder Finch</span></p><p><a href="tel:+15550100134"><span data-tel>(555) 010-0134</span></a><br>8 Mill Street, <span data-city>Millbrook</span></p><p>This page is general information, not legal advice. Reading it, or sending us a message, does not make us your lawyers. Deadlines depend on your state and your papers.</p></div></footer>
+<dialog id="book" data-days="12345" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a first call</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">About<select name="what"><option>First call</option><option>A letter with a deadline</option><option>A will</option><option>A contract</option><option>Family matter</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>9 am</option><option>11 am</option><option>2 pm</option><option>4 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book the call</button><p class="note">Please leave the details for the call itself. This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">We'll call you</h3><p style="margin:8px 0 20px"><span data-echo></span>. Have the papers and the envelope near you.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script src="plain.js?v=1"></script>
+</body></html>

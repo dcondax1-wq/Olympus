@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ironfold Strength · barbell gym (sample site)</title>
+<meta name="description" content="Sample website for a made-up barbell gym: load the bar with a slider, get your warm-up sets, see the timetable and book a first session.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f0f1ee">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c8171f'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/dela-gothic-one.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.hero{padding:0;background:var(--floor);color:#fff;position:relative;overflow:hidden}
+.hero h1{padding:28px 0 0;position:relative;z-index:2}
+.rig{position:relative;height:min(50vh,380px);margin-top:0;background:var(--floor)}.rig canvas,.rig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.rig canvas{opacity:0;transition:opacity .3s}.rig.on canvas{opacity:1}
+
+.rig::after{content:"";position:absolute;inset:auto 0 0;height:90px;background:linear-gradient(transparent,var(--floor))}.read{position:relative;z-index:2;padding:0 0 32px}
+.num{margin-top:-6px;display:flex;align-items:baseline;gap:10px;font:400 clamp(4rem,21vw,7.5rem)/.9 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}.num small{font:700 1.25rem/1 var(--body);letter-spacing:0}
+.side{color:#c5c9cc;margin:10px 0 4px;min-height:1.55em}.hero .rng{--track:#4a4e54;--fill:#e8353c;--thumb:#e02a31;--th:6px;--tr:3px}
+.hero .btn.line{color:#fff;box-shadow:inset 0 0 0 1.5px #fff}.hero .lead{color:#e3e5e2;margin:20px 0 20px}
+@media(min-width:900px){.hero .wrap.top{position:absolute;inset:0;margin:auto;pointer-events:none}.hero h1{padding-top:56px;max-width:5.4em;font-size:clamp(4.4rem,7vw,6.4rem)}.rig{height:min(82vh,780px);margin:0}.read{position:absolute;left:0;right:0;bottom:44px;padding:0;width:min(1160px,100% - 40px);margin-inline:auto;display:grid;grid-template-columns:1fr minmax(0,560px);gap:0 100px;align-items:end;pointer-events:none}.read>*{pointer-events:auto}.hero .lead{margin-top:0}.read .tell{order:-1;max-width:400px}}
+.warm{display:grid;gap:40px}@media(min-width:900px){.warm{grid-template-columns:5fr 7fr;gap:80px;align-items:start}}
+.sets{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sets th{font-weight:650;font-size:.875rem;text-align:left;color:var(--soft);padding:0 8px 8px 0;border-bottom:2px solid var(--ink)}
+.sets td{padding:14px 8px 14px 0;border-bottom:1px solid var(--line);vertical-align:middle}.sets td:first-child{font:400 1.375rem/1 var(--display);white-space:nowrap}.sets .pl{display:flex;gap:3px;align-items:center;height:44px}.pl i{display:block;width:9px;border-radius:2px}
+.sets tr:last-child td{border-bottom:0;color:var(--hot)}
+.week{margin-top:40px;display:grid;gap:36px}.week li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:6px 20px;align-items:center}.pt{grid-row:1/3;justify-self:center;width:var(--s);height:var(--s);border-radius:50%;background:radial-gradient(circle,var(--bg) 0 7%,#c9ced3 7.500% 12%,transparent 12.500%),radial-gradient(circle,transparent 60%,rgba(255,255,255,.85) 60.500% 62.500%,transparent 63%),radial-gradient(circle,rgba(0,0,0,.16) 0 44%,transparent 44.500%),var(--c);box-shadow:inset 0 0 0 1.500px rgba(0,0,0,.22);display:block}.week small{font:400 1rem/1 var(--display);color:var(--soft);display:block;margin-bottom:8px}.week p{color:var(--soft);align-self:start;max-width:30em}.week h3{align-self:end}
+@media(min-width:900px){.week{grid-template-columns:repeat(4,1fr);gap:32px}.week li{grid-template-columns:1fr;grid-template-rows:232px auto auto;gap:0;align-content:start}.week h3{align-self:start}.pt{grid-row:1;justify-self:start;align-self:end;margin-bottom:28px;width:calc(var(--s)*2);height:calc(var(--s)*2)}.week p{margin-top:8px}}
+.rules{background:var(--accent);color:#fff}.rules ol{margin-top:36px;display:grid;gap:20px;counter-reset:r;font:650 clamp(1.25rem,4.6vw,1.75rem)/1.25 var(--body);letter-spacing:-.015em}@media(min-width:900px){.rules ol{grid-template-columns:1fr 1fr;gap:28px 80px}}
+[data-t=dark] .rules{background:#a5131a}
+.find{display:grid;gap:36px}@media(min-width:900px){.find{grid-template-columns:1fr 1fr;gap:80px}}.hrs{align-content:start;display:grid;grid-template-columns:1fr auto;gap:0}.hrs>*{padding:12px 0;border-bottom:1px solid var(--line)}.hrs dd{font-weight:650;font-variant-numeric:tabular-nums}
+.open{display:inline-block;margin-top:16px;font-weight:700;color:var(--soft)}.open[data-open="1"]{color:var(--green)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the gym, prices and times are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap">
+  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#c8171f"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="16" cy="16" r="3.6" fill="#fff"/></svg><span data-biz>Ironfold</span></a>
+  <nav class="nav" aria-label="Main"><a href="./" aria-current="page">The gym</a><a href="timetable.html">Timetable</a><a href="prices.html">Prices</a></nav>
+  <a class="btn small" href="#book" data-book="First session">Book</a><span data-theme-slot></span>
+</div></header>
+<main id="main">
+<section class="hero">
+  <div class="wrap top"><h1>Put some weight on it.</h1></div>
+  <div class="rig" id="rig" role="img" aria-label="A barbell in the rack. Colored plates slide onto it as you move the weight slider."><img data-still="rig.webp" alt="" hidden><noscript><img src="rig.webp" alt=""></noscript></div>
+  <div class="wrap read">
+    <div><p class="num"><output id="lb" for="w">225</output><small>lb</small></p>
+      <p class="side" id="side">Each side: 45, 45</p>
+      <label class="sr" for="w">Weight on the bar, in pounds</label><input class="rng" id="w" type="range" min="45" max="495" step="5" value="225"></div>
+    <div class="tell"><p class="lead">A barbell gym in <span data-city>Millbrook</span>. Small groups, a coach on every session, and room to drop a deadlift.</p>
+      <div class="acts"><a class="btn" href="#book" data-book="First session">Book a first session</a><a class="btn line" href="#warm">Warm-up for this weight</a></div></div>
+  </div>
+</section>
+
+<section id="warm"><div class="wrap warm">
+  <div><h2><span style="white-space:nowrap">Warm-up,</span> worked out</h2><p class="lead" style="margin:20px 0 24px">Five sets to get to the number on the bar above. Same steps our coaches write on the whiteboard.</p>
+    <label class="f" style="max-width:220px">Working weight, lb<input id="w2" type="number" inputmode="numeric" min="45" max="495" step="5" value="225"></label></div>
+  <table class="sets"><thead><tr><th scope="col">On the bar</th><th scope="col">Reps</th><th scope="col">Each side</th></tr></thead><tbody id="sets"></tbody></table>
+</div></section>
+
+<section style="padding-top:0"><div class="wrap">
+  <h2>Never touched a barbell? Start here.</h2>
+  <ol class="week">
+    <li><i class="pt" style="--s:58px;--c:#c8171f" aria-hidden="true"></i><h3><small>Day 1</small>Forty minutes, one coach, you</h3><p>We look at how you squat, hinge and press with an empty bar. You leave with starting weights written down.</p></li>
+    <li><i class="pt" style="--s:74px;--c:#e9ebe6" aria-hidden="true"></i><h3><small>Day 3</small>First group session</h3><p>Six people at most. Your coach already has your numbers and sets up the rack next to theirs.</p></li>
+    <li><i class="pt" style="--s:92px;--c:#147a3d" aria-hidden="true"></i><h3><small>Day 5</small>Same lifts, a little more</h3><p>Five pounds more on the bar, if last time was clean. That is the whole plan for the first months.</p></li>
+    <li><i class="pt" style="--s:108px;--c:#1746c9" aria-hidden="true"></i><h3><small>Day 7</small>You decide</h3><p>Stay, or don't. Nobody calls you afterwards.</p></li>
+  </ol>
+</div></section>
+
+<section class="rules"><div class="wrap"><h2>House rules</h2><ol>
+  <li>Put your plates back. Yes, the small ones too.</li><li>Ask for a spot. Give a spot.</li><li>Chalk is free. Sweep it up.</li><li>Nobody films anyone but themselves.</li></ol></div></section>
+
+<section id="find"><div class="wrap find">
+  <div><h2>Find the red door</h2><p class="lead" style="margin:20px 0">14 Foundry Lane, <span data-city>Millbrook</span>. Parking behind the building, bikes inside.</p>
+    <div class="acts"><a class="btn" href="https://maps.apple.com/?q=Foundry+Lane">Directions</a><a class="btn line" href="tel:+15550100121">Call <span data-tel>(555) 010-0121</span></a></div>
+    <p class="open" data-hours="[[8,14],[5.5,21],[5.5,21],[5.5,21],[5.5,21],[5.5,20],[7,15]]"></p></div>
+  <dl class="hrs"><dt>Monday to Thursday</dt><dd>5:30 am to 9 pm</dd><dt>Friday</dt><dd>5:30 am to 8 pm</dd><dt>Saturday</dt><dd>7 am to 3 pm</dd><dt>Sunday</dt><dd>8 am to 2 pm</dd></dl>
+</div></section>
+</main>
+<footer class="foot"><div class="wrap"><p class="big">See you under the bar.</p><p><a href="tel:+15550100121" data-t><span data-tel>(555) 010-0121</span></a><br>14 Foundry Lane, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Ironfold</span></p></div></footer>
+<dialog id="book" data-days="0123456" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a session</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">What<select name="what"><option>First session</option><option>Group session</option><option>Open gym day pass</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>6 am</option><option>9 am</option><option>noon</option><option>5:30 pm</option><option>7 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book it</button><p class="note">This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">You're on the board</h3><p style="margin:8px 0 20px"><span data-echo></span>. Bring flat shoes and water.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script type="module" src="bar.js?v=1"></script>
+</body></html>

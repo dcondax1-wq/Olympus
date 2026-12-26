@@ -65,7 +65,7 @@ def parse(raw: str) -> dict:
         res["ok"] = True
         return res
     text = re.sub(r'"[^"]*"', "", raw)                                   # comments
-    text = re.sub(rf",\s*(?=(?:{_DAY}|PH)\b)", "; ", text)               # 'Mo-Fr 7-18, Sa 8-17' written with a comma
+    text = re.sub(rf"([0-9fd])\s*,\s*(?=(?:{_DAY}|PH)\b)", r"\1; ", text)   # 'Mo-Fr 7-18, Sa 8-17' written with a comma; 'Mo,We,Fr 9-13' stays one rule
     ok, any_rule = True, False
     for rule in re.split(r"\s*(?:;|\|\|)\s*", text):
         rule = rule.strip()

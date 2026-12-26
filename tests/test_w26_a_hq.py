@@ -90,8 +90,10 @@ o.won = [n(p2), Q.money(p2, T), mv(p2, 1, 11), mine.deals.a.won, mine.deals.a.au
 o.nothing = Q.setDeal(mine, 'a', { stage: 'lost' }, T).deals.a.won === undefined;
 o.go = data.packages.map((p) => Q.toGo(5000, 0, p)).concat(Q.toGo(5000, 598, data.packages[1]), Q.toGo(5000, 6000, data.packages[1]));
 o.road = [1, 3, 5, 8].map((k) => { const r = Q.road({ mrr: 0, perMonth: k, p: data.packages[0], churn: .03, goal: 5000, months: 12 }); return [r.rows[5].all, r.rows[11].all, r.total]; });
-const el = Q.pipeline({ bot: null, deals: Q.setDeal(Q.setDeal(mine, 'a', { dep: true }, T), 'b', { stage: 'prop' }, T), offers: { clients: [{ name: 'sample b', monthly: 120 }] }, data, desk: { list: [{ made: '2026-12-02', pkg: 'callengine', pay: 'standard', done: {}, intake: { name: 'Sample B' } }, { sample: true, pkg: 'starter', intake: { name: 'Practice' } }, { pkg: 'starter', pay: 'no_upfront', done: {}, intake: { name: 'Sample N' } }, { intake: 5 }, null] } });
-o.desk = [n(el), Q.money(el, T).mrr, el.by.won.items.map((d) => d.from || 'hq'), Q.moves({ pipe: el, bot: null, data, sections: S, today: T, dow: 1, hour: 11 }).slice(0, 2).map((m) => m.text)];
+const E = { bot: null, data, desk: Q.normDesk({ list: [{ id: 'c1', made: '2026-12-02', pkg: 'callengine', pay: 'standard', done: {}, intake: { name: 'Sample Creek Plumbing', town: 'Frederick' } }, { id: 'c2', sample: true, pkg: 'starter', intake: { name: 'Practice' } }, { id: 'c3', pkg: 'starter', pay: 'no_upfront', done: { deposit: '2026-12-03' }, intake: { name: 'Sample N' } }, { intake: 5 }, null] }, A.book) };
+const four = { offers: { clients: [{ name: 'sample creek plumbing', monthly: 120 }] }, close: Q.normClose({ deals: [{ id: 'r1', sent: '2026-12-01', status: '', data: { name: 'Sample Creek Plumbing', package: 'starter' } }] }, data), deals: Q.followLeads({ deals: { 'you-1': { name: 'Sample Creek Plumbing', stage: 'prop', setup: 1, monthly: 2 } } }, { x9: { s: 'won' } }, { leads: [{ id: 'x9', name: 'Sample Creek Plumbing.', town: 'Frederick, MD', pkg: { setup: 1500, monthly: 79 } }] }, data, T) };
+const show = (p) => [Object.values(n(p)).reduce((a, x) => a + x[0], 0), p.by.won.n, Q.money(p, T).mrr, p.by.won.items.map((d) => d.from || 'hq').join()], bq = { queue: [{ id: 'q9', name: 'SAMPLE CREEK PLUMBING', town: 'Frederick', pkg: 'Starter site' }] };
+o.once = [show(Q.pipeline({ ...E, ...four, bot: bq })), show(Q.pipeline({ ...E, desk: [], ...four, bot: bq })), show(Q.pipeline({ ...E, desk: [], ...four, deals: null })), show(Q.pipeline({ ...E, desk: [], ...four, deals: null, offers: null })), Q.sameShop({ name: 'A B', town: 'Frederick' }, { name: 'a.b', town: 'Hagerstown' })];
 const mk2 = { x1: { s: 'interested', t: 1 }, x2: { s: 'called', t: 1 }, x3: { s: 'won', t: 1 } }, L100 = { leads: [{ id: 'x1', name: 'Lead One', pkg: { setup: 1500, monthly: 79 } }, { id: 'x2', name: 'Lead Two' }, { id: 'x3', name: 'Lead Three', pkg: { setup: 1500, monthly: 79 } }] };
 const f1 = Q.followLeads(null, mk2, L100, data, T), f2 = Q.followLeads(f1, { x1: { s: 'no' }, x3: { s: 'won' } }, null, data, T); o.leads = [Object.entries(f1.deals).map(([k, d]) => k + d.stage).join(), Object.keys(f2.deals).join(), Q.wantsNames(mk2, null), Q.wantsNames(mk2, f1), Object.keys(Q.follow(f1, bot, {}, {}, data, T).deals).length];
 o.junk = [Object.keys(Q.normDeals({ deals: { ok: { name: 'A', stage: 'call', setup: 'NaN', monthly: -4 }, '<b>': { name: 'x', stage: 'call' }, no: { stage: 'call' }, bad: { name: 'x', stage: 'zzz' } } }).deals).join(), Q.normBot('x'), Q.normData(7).packages.length, Q.normSections(null).length, Q.pipeline({ bot: null, decisions: 'x', deals: 'y', offers: 4, data: Q.normData(null) }).rows.length];
@@ -110,7 +112,7 @@ console.log(JSON.stringify(o));
 
 def core():
     with tempfile.TemporaryDirectory() as tmp:
-        for name, text in (("hqcore.mjs", rd("hqcore.js")), ("t.mjs", JS), ("in.json", json.dumps({"data": json.loads(rd("hq_data.json")), "sections": json.loads(rd("sections.json"))}))):
+        for name, text in (("hqcore.mjs", rd("hqcore.js")), ("t.mjs", JS), ("in.json", json.dumps({"data": json.loads(rd("hq_data.json")), "sections": json.loads(rd("sections.json")), "book": json.loads(rd("portal", "book.json"))}))):
             with open(os.path.join(tmp, name), "w", encoding="utf-8") as fh:
                 fh.write(text)
         r = subprocess.run(["node", "t.mjs", "in.json"], cwd=tmp, capture_output=True, text=True, timeout=60)
@@ -141,9 +143,11 @@ def core():
     live = {k for k, s in json.loads(rd("sections.json"))["sections"].items() if s["live"]}
     check("c. the team: no agent of a page that is off is 'ready' or a link; no bot file = 'no news', never 'worked'",
           all((t.split(":")[1] == "soon") == (t.split(":")[0] not in live) for t in o["team"] if t.split(":")[0] in ("seo", "social", "ads", "reviews", "ops")) and o["off"] == "off" and o["done"], o["team"])
-    d, nu = o["desk"], PB.load()["no_upfront"]["monthly"]
-    check("c. a client on the client desk is a client here, once, at the price book's price; a sample never; the deposit still to collect is a move",
-          d[0]["won"][0] == 3 and d[0]["prop"] == [0, 0] and d[1] == st["monthly"] + ce["monthly"] + nu and d[2] == ["hq", "desk", "desk"] and "Collect the deposit from Sample B" in d[3], d)
+    w1, nu = o["once"], PB.load()["no_upfront"]["monthly"]
+    check("c. one client on the desk, in Offers, in the closing room, typed here, marked Won in the Top 100 and on the nightly list = 1 client, the desk's monthly dollars once (a second desk client adds his own, a sample nothing)",
+          w1[0] == [2, 2, ce["monthly"] + nu, "desk,desk"], w1)
+    check("c. off the desk the same client still counts once: his Top 100 win, else Offers, else the open proposal at $0", w1[1] == [1, 1, st["monthly"], "hq"] and w1[2] == [1, 1, 120, "offers"] and w1[3] == [1, 0, 0, ""], w1)
+    check("c. the same name in another town is another shop", w1[4] is False)
     check("c. Interested or Won on a Leads page comes in by itself, leaves when he takes the mark back", o["leads"] == ["x1talk,x3won", "x3", True, False, 2], o["leads"])
     s = o["score"]
     check("c. what he did: an answered or tried call counts once, last week stays out of this week; his own rate only from 30 calls and a client",

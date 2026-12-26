@@ -1,0 +1,698 @@
+{
+ "_about": "The 12 looks of the multi-page factory. native = how the look was drawn (the visitor can switch light / dark with the button). object = the first thing people see: always made from the client's own facts, never a stock picture. Fonts are open licence (OFL), served from the client's own site.",
+ "pairs": [
+  [
+   "ink",
+   "bg",
+   4.5
+  ],
+  [
+   "muted",
+   "bg",
+   4.5
+  ],
+  [
+   "ink",
+   "surface",
+   4.5
+  ],
+  [
+   "muted",
+   "surface",
+   4.5
+  ],
+  [
+   "accent_ink",
+   "accent",
+   4.5
+  ],
+  [
+   "accent_text",
+   "bg",
+   4.5
+  ],
+  [
+   "accent_text",
+   "surface",
+   4.5
+  ],
+  [
+   "hero_ink",
+   "hero_bg",
+   4.5
+  ],
+  [
+   "hero_muted",
+   "hero_bg",
+   4.5
+  ],
+  [
+   "hero_accent_ink",
+   "hero_accent",
+   4.5
+  ],
+  [
+   "hero_accent",
+   "hero_bg",
+   3
+  ]
+ ],
+ "looks": {
+  "ticket": {
+   "label": "Work order",
+   "mood": "A paper job ticket you can fill in: condensed type, a tear line, one red.",
+   "object": "ticket",
+   "native": "light",
+   "display": "'Barlow Condensed',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "4px",
+   "fonts": [
+    [
+     "Barlow Condensed",
+     "barlow-condensed",
+     "700"
+    ],
+    [
+     "Figtree",
+     "figtree",
+     "300 900"
+    ]
+   ],
+   "light": {
+    "bg": "#eceff1",
+    "surface": "#ffffff",
+    "ink": "#14212b",
+    "muted": "#4b5963",
+    "line": "#cbd2d7",
+    "accent": "#bf2f1b",
+    "accent_ink": "#ffffff",
+    "accent_text": "#b02a17",
+    "hero_bg": "#14212b",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#b9c5cd",
+    "hero_accent": "#ff6a4d",
+    "hero_accent_ink": "#14212b"
+   },
+   "dark": {
+    "bg": "#10181e",
+    "surface": "#19242c",
+    "ink": "#f0f3f5",
+    "muted": "#a9b6bf",
+    "line": "#31404a",
+    "accent": "#ff6a4d",
+    "accent_ink": "#10181e",
+    "accent_text": "#ff8068",
+    "hero_bg": "#0a1015",
+    "hero_ink": "#f0f3f5",
+    "hero_muted": "#a9b6bf",
+    "hero_accent": "#ff6a4d",
+    "hero_accent_ink": "#10181e"
+   }
+  },
+  "blueprint": {
+   "label": "Blueprint",
+   "mood": "A drafting sheet: white lines on blue, dimension marks, a title block.",
+   "object": "blueprint",
+   "native": "light",
+   "display": "'Red Hat Display',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Red Hat Display',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "0px",
+   "fonts": [
+    [
+     "Red Hat Display",
+     "red-hat-display",
+     "300 900"
+    ],
+    [
+     "Red Hat Mono",
+     "red-hat-mono",
+     "300 700"
+    ]
+   ],
+   "light": {
+    "bg": "#f3f6fa",
+    "surface": "#ffffff",
+    "ink": "#0f2747",
+    "muted": "#4c607c",
+    "line": "#c9d5e4",
+    "accent": "#1550a8",
+    "accent_ink": "#ffffff",
+    "accent_text": "#1550a8",
+    "hero_bg": "#123f86",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#c9dcf7",
+    "hero_accent": "#ffffff",
+    "hero_accent_ink": "#123f86"
+   },
+   "dark": {
+    "bg": "#0a1a33",
+    "surface": "#11264a",
+    "ink": "#eef4fd",
+    "muted": "#a8bbd6",
+    "line": "#28416b",
+    "accent": "#8db9ff",
+    "accent_ink": "#0a1a33",
+    "accent_text": "#8db9ff",
+    "hero_bg": "#0d2f66",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#c9dcf7",
+    "hero_accent": "#ffffff",
+    "hero_accent_ink": "#0d2f66"
+   }
+  },
+  "rings": {
+   "label": "Home ground",
+   "mood": "Your towns as rings around your base: deep green and new-leaf lime.",
+   "object": "rings",
+   "native": "light",
+   "display": "'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "18px",
+   "fonts": [
+    [
+     "Bricolage Grotesque",
+     "bricolage-grotesque",
+     "200 800"
+    ]
+   ],
+   "light": {
+    "bg": "#f1f5ec",
+    "surface": "#ffffff",
+    "ink": "#16281c",
+    "muted": "#50614f",
+    "line": "#cfdac7",
+    "accent": "#1f6b3a",
+    "accent_ink": "#ffffff",
+    "accent_text": "#1f6b3a",
+    "hero_bg": "#143524",
+    "hero_ink": "#f1f5ec",
+    "hero_muted": "#b8ccb9",
+    "hero_accent": "#c4ec55",
+    "hero_accent_ink": "#143524"
+   },
+   "dark": {
+    "bg": "#0e1a12",
+    "surface": "#17271c",
+    "ink": "#eef4e9",
+    "muted": "#a9bca9",
+    "line": "#2d4233",
+    "accent": "#c4ec55",
+    "accent_ink": "#0e1a12",
+    "accent_text": "#c4ec55",
+    "hero_bg": "#143524",
+    "hero_ink": "#f1f5ec",
+    "hero_muted": "#b8ccb9",
+    "hero_accent": "#c4ec55",
+    "hero_accent_ink": "#143524"
+   }
+  },
+  "dial": {
+   "label": "Open hours",
+   "mood": "Calm and clear: your real opening hours drawn as a clock.",
+   "object": "dial",
+   "native": "light",
+   "display": "'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "24px",
+   "fonts": [
+    [
+     "Outfit",
+     "outfit",
+     "100 900"
+    ]
+   ],
+   "light": {
+    "bg": "#f4f8fa",
+    "surface": "#ffffff",
+    "ink": "#0d2b36",
+    "muted": "#49636d",
+    "line": "#cfdde3",
+    "accent": "#0b6a78",
+    "accent_ink": "#ffffff",
+    "accent_text": "#0b6a78",
+    "hero_bg": "#dcebf0",
+    "hero_ink": "#0d2b36",
+    "hero_muted": "#3f5c67",
+    "hero_accent": "#0b6a78",
+    "hero_accent_ink": "#ffffff"
+   },
+   "dark": {
+    "bg": "#0b1b21",
+    "surface": "#132a32",
+    "ink": "#e9f3f6",
+    "muted": "#a3bac2",
+    "line": "#2a444e",
+    "accent": "#6fd0dd",
+    "accent_ink": "#0b1b21",
+    "accent_text": "#6fd0dd",
+    "hero_bg": "#11303a",
+    "hero_ink": "#e9f3f6",
+    "hero_muted": "#b0c8d0",
+    "hero_accent": "#6fd0dd",
+    "hero_accent_ink": "#0b1b21"
+   }
+  },
+  "poster": {
+   "label": "Street poster",
+   "mood": "Your name as big as the wall: ink, paper and one red stripe.",
+   "object": "poster",
+   "native": "dark",
+   "display": "'Anton',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "0px",
+   "fonts": [
+    [
+     "Anton",
+     "anton",
+     "400"
+    ],
+    [
+     "Figtree",
+     "figtree",
+     "300 900"
+    ]
+   ],
+   "light": {
+    "bg": "#f2f2f0",
+    "surface": "#ffffff",
+    "ink": "#121212",
+    "muted": "#55555a",
+    "line": "#d2d2ce",
+    "accent": "#c8102e",
+    "accent_ink": "#ffffff",
+    "accent_text": "#b80e29",
+    "hero_bg": "#121212",
+    "hero_ink": "#f7f7f5",
+    "hero_muted": "#b9b9bd",
+    "hero_accent": "#e0203c",
+    "hero_accent_ink": "#ffffff"
+   },
+   "dark": {
+    "bg": "#121212",
+    "surface": "#1d1d1e",
+    "ink": "#f7f7f5",
+    "muted": "#b3b3b7",
+    "line": "#38383a",
+    "accent": "#e0203c",
+    "accent_ink": "#ffffff",
+    "accent_text": "#ff7487",
+    "hero_bg": "#121212",
+    "hero_ink": "#f7f7f5",
+    "hero_muted": "#b9b9bd",
+    "hero_accent": "#e0203c",
+    "hero_accent_ink": "#ffffff"
+   }
+  },
+  "index": {
+   "label": "Chambers",
+   "mood": "Quiet and exact: a large index of what you do, one deep wine accent.",
+   "object": "index",
+   "native": "light",
+   "display": "'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "2px",
+   "fonts": [
+    [
+     "Hanken Grotesk",
+     "hanken-grotesk",
+     "100 900"
+    ]
+   ],
+   "light": {
+    "bg": "#ffffff",
+    "surface": "#f5f5f6",
+    "ink": "#17181c",
+    "muted": "#5b5e68",
+    "line": "#dadce1",
+    "accent": "#7a1f3d",
+    "accent_ink": "#ffffff",
+    "accent_text": "#7a1f3d",
+    "hero_bg": "#ffffff",
+    "hero_ink": "#17181c",
+    "hero_muted": "#5b5e68",
+    "hero_accent": "#7a1f3d",
+    "hero_accent_ink": "#ffffff"
+   },
+   "dark": {
+    "bg": "#131418",
+    "surface": "#1c1e24",
+    "ink": "#f2f2f4",
+    "muted": "#a8abb5",
+    "line": "#34363e",
+    "accent": "#f0a3b8",
+    "accent_ink": "#131418",
+    "accent_text": "#f0a3b8",
+    "hero_bg": "#131418",
+    "hero_ink": "#f2f2f4",
+    "hero_muted": "#a8abb5",
+    "hero_accent": "#f0a3b8",
+    "hero_accent_ink": "#131418"
+   }
+  },
+  "blocks": {
+   "label": "Building blocks",
+   "mood": "Bright blocks that hold your real facts. Friendly, for pets, paint and kids.",
+   "object": "blocks",
+   "native": "light",
+   "display": "'Gabarito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Gabarito',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "28px",
+   "fonts": [
+    [
+     "Gabarito",
+     "gabarito",
+     "400 900"
+    ]
+   ],
+   "light": {
+    "bg": "#ffffff",
+    "surface": "#f1f5ff",
+    "ink": "#1a2140",
+    "muted": "#545c7d",
+    "line": "#d6dcf0",
+    "accent": "#d6336c",
+    "accent_ink": "#ffffff",
+    "accent_text": "#c42a60",
+    "hero_bg": "#e4ecff",
+    "hero_ink": "#1a2140",
+    "hero_muted": "#4a5276",
+    "hero_accent": "#1a2140",
+    "hero_accent_ink": "#ffffff"
+   },
+   "dark": {
+    "bg": "#141832",
+    "surface": "#1f2447",
+    "ink": "#f4f6ff",
+    "muted": "#b3bad8",
+    "line": "#363d68",
+    "accent": "#ff8fb3",
+    "accent_ink": "#141832",
+    "accent_text": "#ff8fb3",
+    "hero_bg": "#1c2250",
+    "hero_ink": "#f4f6ff",
+    "hero_muted": "#b9c1e4",
+    "hero_accent": "#ffffff",
+    "hero_accent_ink": "#1a2140"
+   }
+  },
+  "menu": {
+   "label": "Counter tile",
+   "mood": "White tile, cobalt letters and a menu card with your real dishes.",
+   "object": "menu",
+   "native": "light",
+   "display": "'Shrikhand',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Rubik',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "12px",
+   "fonts": [
+    [
+     "Shrikhand",
+     "shrikhand",
+     "400"
+    ],
+    [
+     "Rubik",
+     "rubik",
+     "300 900"
+    ]
+   ],
+   "light": {
+    "bg": "#f6f9ff",
+    "surface": "#ffffff",
+    "ink": "#14255c",
+    "muted": "#4d5b8a",
+    "line": "#cfd8f0",
+    "accent": "#1f3fbf",
+    "accent_ink": "#ffffff",
+    "accent_text": "#1f3fbf",
+    "hero_bg": "#1f3fbf",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#d5defc",
+    "hero_accent": "#ffffff",
+    "hero_accent_ink": "#1f3fbf"
+   },
+   "dark": {
+    "bg": "#0c1433",
+    "surface": "#15204a",
+    "ink": "#eef2ff",
+    "muted": "#aebadf",
+    "line": "#2c3b72",
+    "accent": "#9db3ff",
+    "accent_ink": "#0c1433",
+    "accent_text": "#9db3ff",
+    "hero_bg": "#172f94",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#d5defc",
+    "hero_accent": "#ffffff",
+    "hero_accent_ink": "#172f94"
+   }
+  },
+  "sign": {
+   "label": "Shop sign",
+   "mood": "An awning, a hanging sign and a light that says when you are open.",
+   "object": "sign",
+   "native": "light",
+   "display": "'Bagel Fat One',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Figtree',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "20px",
+   "fonts": [
+    [
+     "Bagel Fat One",
+     "bagel-fat-one",
+     "400"
+    ],
+    [
+     "Figtree",
+     "figtree",
+     "300 900"
+    ]
+   ],
+   "light": {
+    "bg": "#fff7f9",
+    "surface": "#ffffff",
+    "ink": "#4a1526",
+    "muted": "#7b4f5d",
+    "line": "#f1d5dd",
+    "accent": "#b3123f",
+    "accent_ink": "#ffffff",
+    "accent_text": "#b3123f",
+    "hero_bg": "#f9cfda",
+    "hero_ink": "#4a1526",
+    "hero_muted": "#713346",
+    "hero_accent": "#b3123f",
+    "hero_accent_ink": "#ffffff"
+   },
+   "dark": {
+    "bg": "#260d16",
+    "surface": "#361521",
+    "ink": "#ffeef2",
+    "muted": "#d6a9b7",
+    "line": "#5a2b3a",
+    "accent": "#ff9db8",
+    "accent_ink": "#260d16",
+    "accent_text": "#ff9db8",
+    "hero_bg": "#4a1526",
+    "hero_ink": "#ffeef2",
+    "hero_muted": "#e3b9c6",
+    "hero_accent": "#ff9db8",
+    "hero_accent_ink": "#260d16"
+   }
+  },
+  "week": {
+   "label": "Soft week",
+   "mood": "Seven arches, one for each day, filled to your real hours. Light and slow.",
+   "object": "week",
+   "native": "light",
+   "display": "'Tenor Sans',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Jost',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "2px",
+   "fonts": [
+    [
+     "Tenor Sans",
+     "tenor-sans",
+     "400"
+    ],
+    [
+     "Jost",
+     "jost",
+     "100 900"
+    ]
+   ],
+   "light": {
+    "bg": "#f3f4f3",
+    "surface": "#ffffff",
+    "ink": "#26302e",
+    "muted": "#586461",
+    "line": "#d5dbd8",
+    "accent": "#2f5d55",
+    "accent_ink": "#ffffff",
+    "accent_text": "#2f5d55",
+    "hero_bg": "#e3e9e5",
+    "hero_ink": "#26302e",
+    "hero_muted": "#4c5a56",
+    "hero_accent": "#2f5d55",
+    "hero_accent_ink": "#ffffff"
+   },
+   "dark": {
+    "bg": "#151b1a",
+    "surface": "#1f2827",
+    "ink": "#eef2f0",
+    "muted": "#a9b6b2",
+    "line": "#35423f",
+    "accent": "#a7d3c8",
+    "accent_ink": "#151b1a",
+    "accent_text": "#a7d3c8",
+    "hero_bg": "#1c2624",
+    "hero_ink": "#eef2f0",
+    "hero_muted": "#b4c1bd",
+    "hero_accent": "#a7d3c8",
+    "hero_accent_ink": "#151b1a"
+   }
+  },
+  "tag": {
+   "label": "Number plate",
+   "mood": "Asphalt, hi-vis orange and your phone number on a plate.",
+   "object": "tag",
+   "native": "dark",
+   "display": "'Big Shoulders Display',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Archivo',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "6px",
+   "fonts": [
+    [
+     "Big Shoulders Display",
+     "big-shoulders-display",
+     "100 900"
+    ],
+    [
+     "Archivo",
+     "archivo",
+     "100 900"
+    ]
+   ],
+   "light": {
+    "bg": "#eeeff0",
+    "surface": "#ffffff",
+    "ink": "#17191c",
+    "muted": "#555a61",
+    "line": "#cdd1d5",
+    "accent": "#b34700",
+    "accent_ink": "#ffffff",
+    "accent_text": "#a84300",
+    "hero_bg": "#17191c",
+    "hero_ink": "#f4f5f6",
+    "hero_muted": "#b4b9bf",
+    "hero_accent": "#ff7a1a",
+    "hero_accent_ink": "#17191c"
+   },
+   "dark": {
+    "bg": "#17191c",
+    "surface": "#22252a",
+    "ink": "#f4f5f6",
+    "muted": "#b0b6bd",
+    "line": "#3a3f46",
+    "accent": "#ff7a1a",
+    "accent_ink": "#17191c",
+    "accent_text": "#ff9447",
+    "hero_bg": "#17191c",
+    "hero_ink": "#f4f5f6",
+    "hero_muted": "#b4b9bf",
+    "hero_accent": "#ff7a1a",
+    "hero_accent_ink": "#17191c"
+   }
+  },
+  "track": {
+   "label": "Seven lanes",
+   "mood": "A running track: each lane is a day, each bar your real hours.",
+   "object": "track",
+   "native": "light",
+   "display": "'Unbounded',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "body": "'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif",
+   "radius": "10px",
+   "fonts": [
+    [
+     "Unbounded",
+     "unbounded",
+     "200 900"
+    ],
+    [
+     "Hanken Grotesk",
+     "hanken-grotesk",
+     "100 900"
+    ]
+   ],
+   "light": {
+    "bg": "#f2f5ff",
+    "surface": "#ffffff",
+    "ink": "#0a1440",
+    "muted": "#4b5685",
+    "line": "#cdd6f5",
+    "accent": "#0b3bff",
+    "accent_ink": "#ffffff",
+    "accent_text": "#0b3bff",
+    "hero_bg": "#0b3bff",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#dfe6ff",
+    "hero_accent": "#d8ff3e",
+    "hero_accent_ink": "#0a1440"
+   },
+   "dark": {
+    "bg": "#080d26",
+    "surface": "#111a40",
+    "ink": "#f0f3ff",
+    "muted": "#aab4de",
+    "line": "#2a3568",
+    "accent": "#d8ff3e",
+    "accent_ink": "#080d26",
+    "accent_text": "#d8ff3e",
+    "hero_bg": "#0a2fcc",
+    "hero_ink": "#ffffff",
+    "hero_muted": "#dfe6ff",
+    "hero_accent": "#d8ff3e",
+    "hero_accent_ink": "#0a1440"
+   }
+  }
+ },
+ "caps": {
+  "A": 0.485,
+  "B": 0.479,
+  "C": 0.474,
+  "D": 0.493,
+  "E": 0.412,
+  "F": 0.399,
+  "G": 0.485,
+  "H": 0.499,
+  "I": 0.227,
+  "J": 0.466,
+  "K": 0.472,
+  "L": 0.397,
+  "M": 0.746,
+  "N": 0.498,
+  "O": 0.486,
+  "P": 0.472,
+  "Q": 0.494,
+  "R": 0.477,
+  "S": 0.461,
+  "T": 0.396,
+  "U": 0.474,
+  "V": 0.469,
+  "W": 0.712,
+  "X": 0.484,
+  "Y": 0.446,
+  "Z": 0.41,
+  "0": 0.494,
+  "1": 0.331,
+  "2": 0.494,
+  "3": 0.494,
+  "4": 0.494,
+  "5": 0.494,
+  "6": 0.494,
+  "7": 0.494,
+  "8": 0.494,
+  "9": 0.494,
+  "&": 0.52,
+  "'": 0.214,
+  " ": 0.234,
+  ".": 0.229,
+  ",": 0.236,
+  "-": 0.311
+ }
+}

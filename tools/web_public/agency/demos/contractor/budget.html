@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rough budget · Oxbow Build (sample site)</title>
+<meta name="description" content="Sample budget tool of a made-up builder: pick the project, size and finish and see a price range, the weeks and where the money goes.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1a47b8">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%231a47b8'/%3E%3Cpath d='M6 25V14l10-7 10 7v11z' fill='none' stroke='%23fff' stroke-width='2.6'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/overpass-var.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.pg{padding:40px 0 72px}.pg .lead{margin-top:16px;color:var(--soft)}
+.tool{display:grid;gap:40px;margin-top:36px}@media(min-width:900px){.tool{grid-template-columns:6fr 6fr;gap:80px;align-items:start}}
+.q{margin-bottom:32px}.q legend,.q>label{font-weight:700;font-size:1.125rem;margin-bottom:12px;display:block;padding:0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.seg label{display:grid;align-content:center;min-height:60px;padding:12px 14px 8px;border:1.5px solid var(--edge);border-radius:4px;font-weight:650;line-height:1.2;cursor:pointer}.seg small{font-weight:400;font-size:.875rem;color:var(--soft);margin-top:3px}.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}.seg label:has(:checked) small{color:inherit}.seg label:has(:focus-visible){outline:3px solid var(--focus);outline-offset:3px}
+.tool .rng{--track:var(--line);--fill:var(--ink);--thumb:var(--ink);--tb:var(--bg);--tr:4px;--th:4px}.sq{font:800 1.75rem/1 var(--display);letter-spacing:-.03em}
+.out{background:var(--sheet);color:#fff;border-radius:6px;padding:28px 20px 24px;--soft:#d5e0ff}@media(min-width:900px){.out{padding:40px;position:sticky;top:24px}}
+.out .sum{font:850 clamp(2.25rem,10.4vw,3.75rem)/1 var(--display);letter-spacing:-.045em;margin:10px 0 6px;font-variant-numeric:tabular-nums}.out p{color:var(--soft)}
+.bar{display:flex;gap:2px;height:44px;margin:28px 0 16px}.bar i{display:block;transition:flex-grow .35s cubic-bezier(.2,.8,.2,1);min-width:3px}.key li{display:grid;grid-template-columns:16px 1fr auto;gap:10px;align-items:center;padding:9px 0 7px;border-bottom:1px solid rgba(255,255,255,.22);font-variant-numeric:tabular-nums}.key i{width:14px;height:14px;margin-top:-3px}
+.out .btn{width:100%;margin-top:24px;background:#fff;color:#12357f}.out :focus-visible{outline-color:#fff}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the builder, prices and weeks are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="2.6" aria-hidden="true"><path d="M4 29V14L17 4l13 10v15z"/><path d="M4 19.500h26M17 19.500V29" stroke-width="1.6"/></svg><span data-biz>Oxbow Build</span></a>
+  <nav class="nav" aria-label="Main"><a href="./">What we build</a><a href="budget.html" aria-current="page">Budget</a></nav><a class="btn small" href="#book" data-book="Site visit">Site visit</a><span data-theme-slot></span></div></header>
+<main id="main">
+<section class="pg"><div class="wrap"><h1>Rough it out.</h1><p class="lead">Three answers, one honest range. The real price comes after we have been to your house.</p>
+<div class="tool"><form id="f">
+<fieldset class="q seg-w"><legend>What are you building?</legend><div class="seg"><label><input type="radio" name="k" value="add" checked>Room addition<small>new foundation and roof</small></label><label><input type="radio" name="k" value="kit">Kitchen<small>same walls, all new</small></label><label><input type="radio" name="k" value="deck">Porch or deck<small>outside, on footings</small></label><label><input type="radio" name="k" value="floor">Whole floor<small>down to the studs</small></label></div></fieldset>
+<div class="q"><label for="s">How big?</label><p class="sq"><output id="so" for="s"></output> sq ft</p><input class="rng" id="s" type="range" min="80" max="900" step="10" value="280"><p style="color:var(--soft)" id="like"></p></div>
+<fieldset class="q"><legend>How should it feel?</legend><div class="seg" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label><input type="radio" name="q" value="0">Simple</label><label><input type="radio" name="q" value="1" checked>Nice</label><label><input type="radio" name="q" value="2">Special</label></div><p style="color:var(--soft);margin-top:10px" id="qn"></p></fieldset></form>
+<div class="out"><p>Most jobs like this land between</p><p class="sum" id="sum" style="color:#fff" aria-live="polite"></p><p id="wk"></p><div class="bar" id="bar" aria-hidden="true"></div><ul class="key" id="key"></ul><a class="btn" id="go" href="#book" data-book="Site visit">Book a site visit</a></div></div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><h2>Built once.</h2><p><a href="tel:+15550100145"><span data-tel>(555) 010-0145</span></a><br>Yard: 31 Quarry Road, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Oxbow Build</span></p></div></footer>
+<dialog id="book" data-days="12345" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a site visit</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><p class="note" data-extra hidden style="margin:0 0 16px"></p><label class="f">What are you planning?<select name="what"><option>Site visit</option><option>Room addition</option><option>Kitchen</option><option>Porch or deck</option><option>Whole floor</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>8 am</option><option>10 am</option><option>1 pm</option><option>4 pm</option></select></label></div>
+  <label class="f">Address of the house<input name="addr" autocomplete="street-address" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book the visit</button><p class="note">This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">See you there</h3><p style="margin:8px 0 20px"><span data-echo></span>. If you have old plans of the house, put them on the table.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script>
+(function(){'use strict';var $=function(i){return document.getElementById(i)},C=['#ffffff','#a9c4ff','#6f98f5','#ff8a5c','#0b2a75'];
+var K={add:{n:'Room addition',r:[230,310,430],b:18000,w:[11,.018],p:[['Foundation and frame',.31],['Roof, siding, windows',.24],['Wiring, plumbing, heat',.17],['Inside finish',.2],['Permits and clean-up',.08]],x:[80,900]},kit:{n:'Kitchen',r:[210,320,520],b:9000,w:[6,.022],p:[['Cabinets and counters',.41],['Appliances',.15],['Wiring and plumbing',.19],['Floor, tile, paint',.17],['Permits and clean-up',.08]],x:[80,400]},deck:{n:'Porch or deck',r:[48,72,115],b:3500,w:[2,.006],p:[['Footings and frame',.36],['Boards',.31],['Rails and stairs',.2],['Lights and stain',.06],['Permits and clean-up',.07]],x:[80,600]},floor:{n:'Whole floor',r:[120,175,260],b:15000,w:[11,.012],p:[['Walls and structure',.22],['Wiring, plumbing, heat',.29],['Kitchen and bath',.25],['Floors, doors, paint',.17],['Permits and clean-up',.07]],x:[300,900]}};
+var Q=['Stock sizes, solid basics, paint you can touch up.','Better windows, wood where your hands go, tile you picked.','Drawn for you: built-ins, stone, big glass.'],last='';
+function step(v){var r=v>=100000?5000:v>=20000?1000:500;return Math.round(v/r)*r}
+function go(){var f=$('f').elements,k=K[f.k.value],q=+f.q.value,s=$('s');if(last!==f.k.value){last=f.k.value;s.min=k.x[0];s.max=k.x[1];if(+s.value>k.x[1]||+s.value<k.x[0])s.value=Math.round((k.x[0]+k.x[1])/20)*10}var a=+s.value,m=k.b+k.r[q]*a,lo=step(m*.88),hi=step(m*1.18),w=Math.round(k.w[0]+k.w[1]*a+q);
+site.fill&&site.fill(s);$('so').textContent=a;$('like').textContent='About '+Math.round(Math.sqrt(a*1.4))+' by '+Math.round(Math.sqrt(a/1.4))+' ft'+(a<130?', one good bedroom':a<220?', a two-car parking space':a<420?', a big family room':a<650?', a small apartment':', a whole starter home')+'.';$('qn').textContent=Q[q];
+$('sum').textContent=site.usd(lo)+' to '+site.usd(hi);$('wk').textContent='and take '+w+' to '+(w+Math.max(1,Math.round(w*.25)))+' weeks.';
+var b=$('bar'),y=$('key');if(!b.children.length)C.forEach(function(c){var i=document.createElement('i');i.style.background=c;b.append(i);var l=document.createElement('li'),j=document.createElement('i');j.style.background=c;l.append(j,document.createElement('span'),document.createElement('span'));y.append(l)});
+k.p.forEach(function(p,i){b.children[i].style.flexGrow=p[1]*100;y.children[i].children[1].textContent=p[0];y.children[i].children[2].textContent='~'+site.usd(step(m*p[1]))});
+$('go').setAttribute('data-with','Your rough budget: '+k.n+', '+a+' sq ft, '+site.usd(lo)+' to '+site.usd(hi)+'.')}
+$('f').addEventListener('input',go);$('f').addEventListener('submit',function(e){e.preventDefault()});document.addEventListener('DOMContentLoaded',go);go()})();
+</script></body></html>

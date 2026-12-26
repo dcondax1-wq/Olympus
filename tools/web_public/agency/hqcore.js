@@ -36,7 +36,7 @@ export function normData(d) {
   const r = isObj(d.rates) ? d.rates : {}, sites = {};
   if (isObj(d.sites)) for (const [k, v] of Object.entries(d.sites)) if (ID.test(k) && /^f\/[a-z0-9]+\/$/.test(v)) sites[k] = v;
   const churn = num(r.churn), dials = num(r.dials_per_client), days = num(r.working_days);
-  return { packages, deposit_pct: pos(d.deposit_pct, 100) || 50, sites, site_count: pos(d.site_count, 1e6) || 0, no_upfront: isObj(d.no_upfront) ? pos(d.no_upfront.monthly, 1e5) || 0 : 0,
+  return { packages, deposit_pct: pos(d.deposit_pct, 100) || 50, sites, site_count: pos(d.site_count, 1e6) || 0,
     rates: { churn: churn != null && churn >= 0 && churn < 1 ? churn : 0, dials: dials > 0 ? dials : 0, days: days > 0 ? days : 20 } };
 }
 export function pkg(data, id) { return data.packages.find((p) => p.id === id || p.name === id) || data.packages[0] || null; }
@@ -136,36 +136,54 @@ export function followLeads(state, marks, leads, data, today) {
   }
   return s;
 }
-/** the clients he keeps on other agency pages: the client desk ({list: [project]}, never a sample) and Offers ({clients}) */
-export function elsewhere({ desk, offers, data }) {
-  const out = new Map(), put = (name, d) => { const k = str(name, 80).toLowerCase(); if (k && !out.has(k)) out.set(k, { town: '', trade: '', pkg: '', setup: 0, stage: 'won', dep: true, ...d, name: str(name, 80) }); };
-  (isObj(desk) && Array.isArray(desk.list) ? desk.list : []).forEach((c, i) => {
-    if (!isObj(c) || !isObj(c.intake) || c.sample || c.intake.sample) return;
-    const no = c.pay === 'no_upfront', p = data.packages.find((x) => x.id === c.pkg), done = isObj(c.done) ? c.done : {};
-    put(c.intake.name, { id: 'desk-' + i, town: str(c.intake.town, 40), trade: str(c.intake.trade, 40), setup: no || !p ? 0 : p.setup, monthly: no ? data.no_upfront : p ? p.monthly : 0, t: YMD.test(c.made) ? c.made : '', won: YMD.test(c.made) ? c.made : '', dep: !!done.deposit || no, from: 'desk' });
-  });
-  (isObj(offers) && Array.isArray(offers.clients) ? offers.clients : []).forEach((c, i) => {
-    if (isObj(c) && c.active !== false) put(c.name, { id: 'offers-' + i, monthly: pos(c.monthly, 1e5) || 0, t: YMD.test(c.start) ? c.start : '', from: 'offers' });
-  });
-  return out;
-}
 
 // ------------------------------------------------------------------------------------------------ the pipeline
 const year = (d) => d.setup + 12 * d.monthly;
-export function pipeline({ bot, decisions, deals, offers, desk, data }) {
-  const D = isObj(decisions) ? decisions : {}, S = normDeals(deals).deals, by = Object.fromEntries(STAGES.map((s) => [s.id, []]));
-  const more = elsewhere({ desk, offers, data });
+/** The closing room's deals and the client desk's clients, as plain rows. A sample never counts. */
+export function normDesk(raw, book) {
+  const out = [], P = isObj(book) && Array.isArray(book.packages) ? book.packages : [];
+  for (const p of (isObj(raw) && Array.isArray(raw.list) ? raw.list : [])) {
+    if (!isObj(p) || !isObj(p.intake) || p.sample || p.intake.sample || !str(p.intake.name) || !ID.test(String(p.id))) continue;
+    const k = P.find((x) => x.id === p.pkg) || P[0], up = p.pay === 'no_upfront' && isObj(book.no_upfront), done = isObj(p.done) ? p.done : {}; if (!k) continue;
+    out.push({ id: 'desk-' + p.id, desk: String(p.id), name: str(p.intake.name, 80), town: str(p.intake.town, 40), trade: str(p.intake.trade, 40), pkg: k.id, setup: up ? 0 : k.setup, monthly: up ? book.no_upfront.monthly : k.monthly, stage: 'won',
+      t: YMD.test(p.made) ? p.made : '', won: YMD.test(p.made) ? p.made : '', dep: YMD.test(done.deposit), paying: YMD.test(done.live) || (up && YMD.test(done.deposit)), from: 'desk' });
+  }
+  return out;
+}
+export function normClose(raw, data) {
+  const out = [];
+  for (const d of (isObj(raw) && Array.isArray(raw.deals) ? raw.deals : [])) {
+    if (!isObj(d) || !isObj(d.data) || d.data.sample || !str(d.data.name) || !ID.test(String(d.id)) || d.status === 'yes') continue;
+    const p = pkg(data, str(d.data.package, 20)); if (!p) continue;
+    out.push({ id: 'close-' + d.id, name: str(d.data.name, 80), town: str(d.data.town, 40), trade: str(d.data.trade, 40), pkg: p.id, setup: p.setup, monthly: p.monthly, stage: d.status === 'no' ? 'lost' : YMD.test(d.sent) ? 'prop' : 'talk', t: YMD.test(d.sent) ? d.sent : '', from: 'close' });
+  }
+  return out;
+}
+/** the same business on two pages: the same name (dots, spaces and capitals do not matter), and no other town */
+const flat = (s) => str(s, 80).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+export function sameShop(a, b) { const x = flat(a.town), y = flat(b.town); return !!flat(a.name) && flat(a.name) === flat(b.name) && (!x || !y || x.startsWith(y) || y.startsWith(x)); }
+/** One business, one row, its dollars once. Who knows best comes first: the client desk, a client typed here, Offers, then the closing room or his own entry
+    (whichever is further along), then the nightly list. Every page that knows clients joins here and nowhere else. */
+export function pipeline({ bot, decisions, deals, offers, data, desk, close }) {
+  const D = isObj(decisions) ? decisions : {}, S = normDeals(deals).deals, by = Object.fromEntries(STAGES.map((s) => [s.id, []])), all = [];
+  const add = (d) => { if (all.some((x) => sameShop(x, d))) return; all.push(d); by[d.stage].push(d); };
+  const rank = { lost: 0, call: 1, talk: 2, prop: 3, won: 4 }, own = Object.entries(S).map(([id, d]) => ({ id, ...d })).sort((a, b) => rank[b.stage] - rank[a.stage]);
+  (desk || []).forEach(add);
+  own.filter((d) => d.stage === 'won').forEach(add);
+  (isObj(offers) && Array.isArray(offers.clients) ? offers.clients : []).forEach((c, i) => {
+    if (isObj(c) && c.active !== false && str(c.name)) add({ id: 'offers-' + i, name: str(c.name, 80), town: '', trade: '', pkg: '', setup: 0, monthly: pos(c.monthly, 1e5) || 0, stage: 'won', t: YMD.test(c.start) ? c.start : '', dep: true, from: 'offers' });
+  });
+  for (const c of close || []) {
+    const o = own.find((d) => sameShop(d, c));
+    if (o && c.stage !== 'lost' && rank[o.stage] >= rank[c.stage]) continue;                       // his own entry is as far: it stays
+    add(o ? { ...c, setup: o.setup, monthly: o.monthly, pkg: o.pkg || c.pkg, next: o.next, note: o.note } : c);
+  }
+  own.forEach((d) => { if (d.stage !== 'won') add(d); });
   for (const q of (bot ? bot.queue : [])) {
     if (S[q.id] || (isObj(D[q.id]) && (D[q.id].s === 'approve' || D[q.id].s === 'skip'))) continue;
     const p = pkg(data, q.pkg);
-    by.decide.push({ ...q, stage: 'decide', setup: p ? p.setup : 0, monthly: p ? p.monthly : 0 });
+    add({ ...q, stage: 'decide', setup: p ? p.setup : 0, monthly: p ? p.monthly : 0 });
   }
-  for (const [id, d] of Object.entries(S)) {                     // one shop counts once: a client on another page is a client here too
-    const k = d.name.toLowerCase(), m = more.get(k);
-    if (m && d.stage !== 'won') continue;
-    more.delete(k); by[d.stage].push({ id, ...d });
-  }
-  by.won.push(...more.values());
   const due = (a, b) => (a.next || '9999') < (b.next || '9999') ? -1 : (a.next || '9999') > (b.next || '9999') ? 1 : year(b) - year(a);
   for (const k of ['call', 'talk', 'prop']) by[k].sort(due);
   const rows = STAGES.map((s) => ({ ...s, items: by[s.id].map((d) => ({ ...d, year: year(d) })), n: by[s.id].length, usd: by[s.id].reduce((a, d) => a + year(d), 0) }));
@@ -175,7 +193,8 @@ export function money(pipe, today) {
   const won = pipe.by.won.items, month = today.slice(0, 7), mrr = won.reduce((a, d) => a + d.monthly, 0);
   const setup = won.filter((d) => (d.won || '').slice(0, 7) === month).reduce((a, d) => a + d.setup, 0);
   const warm = pipe.by.talk.n + pipe.by.prop.n;
-  return { mrr, setup, clients: won.length, warm, open: pipe.by.call.usd + pipe.by.talk.usd + pipe.by.prop.usd };
+  const later = won.filter((d) => d.from === 'desk' && !d.paying).reduce((a, d) => a + d.monthly, 0);   // signed, not live yet: the client desk counts it from launch day
+  return { mrr, ...(later ? { later } : {}), setup, clients: won.length, warm, open: pipe.by.call.usd + pipe.by.talk.usd + pipe.by.prop.usd };
 }
 
 // ------------------------------------------------------------------------------------------------ what he did (one line per call / proposal / client)
@@ -216,6 +235,8 @@ export function road({ mrr, perMonth, p, churn, goal, months }) {
 export function canCall(dow, hour) { return dow >= 1 && dow <= 5 && hour < 17; }
 const nextCallDay = (dow, hour) => (dow === 5 && hour >= 17) || dow === 6 || dow === 0 ? 'Monday' : 'tomorrow';
 
+/** opens the closing room on this very business (after the #: it never leaves the phone) */
+export const closeTail = (d) => (d.from === 'close' ? '#open=' + encodeURIComponent(d.id.slice(6)) : '#from=' + encodeURIComponent(JSON.stringify({ name: d.name, city: d.town || '', trade: String(d.trade || '').replace(/_/g, ' '), package: d.pkg || '' })));
 export function moves({ pipe, bot, data, sections, offersSummary, today, dow, hour }) {
   const out = [], add = (score, kind, m) => out.push({ score, kind, mins: 10, ...m }), B = pipe.by, open = canCall(dow, hour);
   const link = (id) => { const s = findSection(sections, id); return s && s.live ? s.href : ''; };
@@ -228,7 +249,7 @@ export function moves({ pipe, bot, data, sections, offersSummary, today, dow, ho
   for (const d of B.won.items) if (!d.dep && d.setup) add(96, 'dep', { id: 'dep-' + d.id, text: `Collect the deposit from ${d.name}`, why: `${usd(d.setup * data.deposit_pct / 100)}, ${data.deposit_pct}% of the setup fee, before any work starts.`, go: 'Open it', deal: d.id });
   if (offersSummary && offersSummary.next && /^Chase|open invoices/.test(offersSummary.next)) add(94, 'invoice', { id: 'invoice', text: offersSummary.next, why: 'From your Offers page.', go: 'Open Offers', href: link('offers') });
   for (const d of B.prop.items) if (!d.next && d.t && daysBetween(d.t, today) >= 2) add(86, 'prop', { id: 'prop-' + d.id, text: `Follow up with ${d.name}`, why: `Your price has been with them ${plural(daysBetween(d.t, today), 'day')}. ` + worth(d), go: 'Open it', deal: d.id });
-  for (const d of B.talk.items) if (!d.next) add(82, 'talk', { id: 'talk-' + d.id, text: `Send ${d.name} a proposal`, why: worth(d), mins: 15, go: link('offers') ? 'Write the proposal' : 'Open it', href: link('offers'), deal: d.id });
+  for (const d of B.talk.items) if (!d.next) add(82, 'talk', { id: 'talk-' + d.id, text: `Send ${d.name} a proposal`, why: worth(d), mins: 15, go: link('close') ? 'Write the proposal' : 'Open it', href: link('close') ? link('close') + closeTail(d) : '', deal: d.id });
   B.call.items.filter((d) => !d.next).slice(0, 2).forEach((d, i) => add((open ? 78 : 38) - i, 'call' + i, { id: 'call-' + d.id, text: `Call ${d.name}`, why: open ? worth(d) : `Shops pick up on weekdays: call ${nextCallDay(dow, hour)}. ` + worth(d), mins: 5, go: 'Open it', deal: d.id }));
   if (B.decide.n) {
     const n = Math.min(5, B.decide.n), one = B.decide.items[0];

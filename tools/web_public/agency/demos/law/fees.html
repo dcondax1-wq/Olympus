@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fees · Alder Finch Law (sample site)</title>
+<meta name="description" content="Sample fees of a made-up law office: fixed prices for wills, contracts and letters, and when it runs by the hour.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffffff">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230c1a14'/%3E%3Cpath d='M7 21h18' stroke='%238ff0b6' stroke-width='6'/%3E%3Cpath d='M7 11h18' stroke='%23fff' stroke-width='2.4'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/familjen-grotesk-var.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.pg{padding:32px 0 72px}.pg .lead{margin-top:16px}
+.fee{margin-top:40px;border-top:2px solid var(--ink)}.fee li{padding:28px 0;border-bottom:1px solid var(--line);display:grid;gap:6px 32px;scroll-margin-top:20px}.fee b{font:600 clamp(2rem,9vw,2.75rem)/1 var(--display);letter-spacing:-.04em}.fee p{color:var(--soft);max-width:34em}.fee .not{font-size:.9375rem}
+@media(min-width:900px){.fee li{grid-template-columns:4fr 6fr 2.4fr}.fee b{grid-column:3;grid-row:1/3;text-align:right}.fee h3{grid-row:1/3}.fee p{grid-column:2}}
+.fee li:target h3{background:linear-gradient(var(--mark),var(--mark)) 0 76%/100% 38% no-repeat;width:max-content;max-width:100%}
+.hr{background:var(--tint)}.hr .wrap{display:grid;gap:28px}@media(min-width:900px){.hr .wrap{grid-template-columns:1fr 1fr;gap:80px}}.hr li{padding:14px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:16px}.hr li b{font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the office, fees and letters are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Alder Finch</span></a>
+  <nav class="nav" aria-label="Main"><a href="./">Office</a><a href="letter.html">Your letter</a><a href="fees.html" aria-current="page">Fees</a></nav>
+  <span data-theme-slot></span><a class="btn small" href="tel:+15550100134">Call</a></div></header>
+<main id="main">
+<section class="pg"><div class="wrap"><h1>You know the fee before we start.</h1><p class="lead">Most of what we do has one price. If yours does not, you get a written range first and a call before we pass the middle of it.</p>
+<ul class="fee"><li><h3>First call</h3><p>Twenty minutes with a lawyer, and an email after it.</p><b>$0</b></li>
+<li id="letter"><h3>Answer to a letter</h3><p>We read it, explain it, and write the reply on our letterhead.</p><p class="not">Not included: anything filed in court.</p><b>$240</b></li>
+<li id="contract"><h3>Contract check</h3><p>Up to 20 pages. You get one page back: normal, not normal, ask for this.</p><p class="not">Not included: talking to the other side. That is $180 more.</p><b>$320</b></li>
+<li id="will"><h3>Will, one person</h3><p>Two meetings, the will, a health directive and a power of attorney, signed with witnesses here.</p><p class="not">Not included: trusts and property abroad.</p><b>$650</b></li>
+<li><h3>Wills, a couple</h3><p>The same, for both of you, written to fit together.</p><b>$980</b></li></ul>
+<div class="acts" style="margin-top:32px"><a class="btn" href="#book" data-book="First call">Book the first call</a></div></div></section>
+<section class="hr"><div class="wrap"><div><h2>When it runs by the hour</h2><p class="lead" style="margin-top:16px">Court cases and custody can't have one price. The other side has a say in how long they take.</p></div><ul><li>Lawyer, per hour<b>$260</b></li><li>Paralegal, per hour<b>$95</b></li><li>Calls under five minutes<b>$0</b></li><li>Copies, stamps, parking<b>$0</b></li><li>Court filing fees<b>at cost</b></li></ul></div></section>
+</main>
+<footer class="foot"><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Alder Finch</span></p><p><a href="tel:+15550100134"><span data-tel>(555) 010-0134</span></a><br>8 Mill Street, <span data-city>Millbrook</span></p><p>This page is general information, not legal advice. Reading it, or sending us a message, does not make us your lawyers. Deadlines depend on your state and your papers.</p></div></footer>
+<dialog id="book" data-days="12345" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a first call</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">About<select name="what"><option>First call</option><option>A letter with a deadline</option><option>A will</option><option>A contract</option><option>Family matter</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>9 am</option><option>11 am</option><option>2 pm</option><option>4 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book the call</button><p class="note">Please leave the details for the call itself. This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">We'll call you</h3><p style="margin:8px 0 20px"><span data-echo></span>. Have the papers and the envelope near you.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+</body></html>

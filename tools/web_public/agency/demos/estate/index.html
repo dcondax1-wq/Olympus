@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-own="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -12,10 +12,11 @@
      agent, 555 number. The 3D walk-through (scene.js, the flat made in code) loads after the page has drawn; without WebGL the floor plan
      stays and the room buttons still highlight each room. -->
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232f5d50'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-t',t)}catch(e){}</script>
 <style>
 :root { --bg: #fbfaf7; --ink: #1d1b18; --soft: #57524a; --card: #ffffff; --line: rgba(29, 27, 24, .12); --line-strong: rgba(29, 27, 24, .35);
   --accent: #2f5d50; --on-accent: #ffffff; --accent-text: #2f5d50; --stage: linear-gradient(#e9eef0, #f6f3ec); --map-bg: #ece8df; --radius: 999px;
-  --display: "Didot", "Bodoni 72", "Playfair Display", Georgia, serif; }
+  --display: -apple-system, system-ui, "Segoe UI", sans-serif; }
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .facts div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 8px; text-align: center; }
 .facts b { display: block; font: 700 1.125rem/1.2 -apple-system, system-ui, sans-serif; }
@@ -24,13 +25,14 @@
 .stage .hl { fill: #2f5d50; opacity: .18; }
 .agent { display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; }
 .agent .av { width: 56px; height: 56px; border-radius: 50%; background: #2f5d50; color: #fff; display: grid; place-items: center; font: 700 1.25rem/1 system-ui; }
+html[data-t="dark"] { --bg: #141715; --ink: #f3f1ec; --soft: #bdb8ae; --card: #1f2321; --line: rgba(243, 241, 236, .16); --line-strong: rgba(243, 241, 236, .42); --accent: #33705f; --accent-text: #8fcbb8; color-scheme: dark; }
 </style>
-<link rel="stylesheet" href="../demo.css?v=d6">
-<script src="../demo.js?v=d6" defer></script>
+<link rel="stylesheet" href="../demo.css?v=d7">
+<script src="../demo.js?v=d7" defer></script>
 <script src="../../../olympus/lazy3d.js?v=l2" data-src="scene.js?v=e1" data-near="#stage" data-event="demo3d" defer></script>
 </head>
 <body>
-<div class="demo-strip"><span data-strip>Demo site · fictional listing</span><a href="../">All demos</a></div>
+<div class="demo-strip"><span data-strip>Demo site · fictional listing</span><a href="../../launch/work.html">All samples</a></div>
 
 <header class="site-head"><div class="wrap">
   <a class="logo" href="#top" aria-label="Willow Row Realty, top of page">
@@ -44,11 +46,11 @@
     <p class="eyebrow">For sale · Riverside district</p>
     <h1>Unit 4B, Willow Row Lofts</h1>
     <p class="ask">$649,000</p>
-    <div class="facts"><div><b>2</b><span>beds</span></div><div><b>1.5</b><span>baths</span></div><div><b>1,180</b><span>sq ft</span></div><div><b>32 m²</b><span>terrace</span></div></div>
+    <div class="facts"><div><b>2</b><span>beds</span></div><div><b>1.5</b><span>baths</span></div><div><b>1,180</b><span>sq ft</span></div><div><b>345</b><span>sq ft terrace</span></div></div>
     <p class="lead">Walk through every room from your phone: tap a room, look around, then book the viewing that matters.</p>
 
     <div class="show">
-    <div id="stage" class="stage" style="--stage-ratio: 4 / 3.4" role="img" aria-label="The flat in 3D. Tap a room below to walk in; drag sideways to look around.">
+    <div id="stage" class="stage" style="--stage-ratio: 4 / 3.4" role="img" aria-label="The loft in 3D. Tap a room below to walk in; drag sideways to look around.">
       <svg class="pic" viewBox="0 0 400 340" aria-hidden="true">
         <rect width="400" height="340" fill="#eef1f1"/>
         <g transform="translate(30 40)">
@@ -67,11 +69,11 @@
       <span class="tag3d">3D</span><span class="hint">Drag sideways to look around</span>
     </div>
     <div class="picks" data-group="room" role="group" aria-label="Walk to a room">
-      <button class="pick" type="button" data-value="overview" aria-pressed="false" data-note="The whole flat from above: 1,180 sq ft on one level, light from three sides">Overview</button>
-      <button class="pick" type="button" data-value="living" aria-pressed="true" data-note="Living room · 6 x 4.5 m, oak floor, floor-to-ceiling glass to the terrace">Living</button>
-      <button class="pick" type="button" data-value="kitchen" aria-pressed="false" data-note="Kitchen · quartz island for 3, gas hob, walk-in pantry">Kitchen</button>
-      <button class="pick" type="button" data-value="bedroom" aria-pressed="false" data-note="Main bedroom · king size with room to spare, built-in wardrobes">Bedroom</button>
-      <button class="pick" type="button" data-value="terrace" aria-pressed="false" data-note="Terrace · 32 m², south-facing, river view at sunset">Terrace</button>
+      <button class="pick" type="button" data-value="overview" aria-pressed="false" data-note="The whole loft from above: 1,180 sq ft on one level, light from three sides">Overview</button>
+      <button class="pick" type="button" data-value="living" aria-pressed="true" data-note="Living room · 20 x 15 ft, oak floor, floor-to-ceiling glass to the terrace">Living</button>
+      <button class="pick" type="button" data-value="kitchen" aria-pressed="false" data-note="Kitchen · quartz island for 3, gas cooktop, walk-in pantry">Kitchen</button>
+      <button class="pick" type="button" data-value="bedroom" aria-pressed="false" data-note="Main bedroom · king size with room to spare, built-in closets">Bedroom</button>
+      <button class="pick" type="button" data-value="terrace" aria-pressed="false" data-note="Terrace · 345 sq ft, south-facing, river view at sunset">Terrace</button>
     </div>
     <p class="pick-note" data-note-for="room" aria-live="polite"></p>
     </div>
@@ -82,21 +84,21 @@
   </div></section>
 
   <section id="details"><div class="wrap">
-    <p class="eyebrow">The flat</p>
+    <p class="eyebrow">The loft</p>
     <h2>Light, quiet, ready to move in</h2>
     <div class="grid two">
-      <div class="card"><h3>Inside</h3><p>Open-plan living and kitchen, oak floors, underfloor heating, 2.9 m ceilings, a guest WC and a rain shower in the main bath.</p></div>
-      <div class="card"><h3>Building</h3><p>Converted 1920s warehouse, lift, bike store, one parking space. HOA $310/month. Pets welcome.</p></div>
+      <div class="card"><h3>Inside</h3><p>Open-plan living and kitchen, oak floors, underfloor heating, 9.5 ft ceilings, a half bath for guests and a rain shower in the main bath.</p></div>
+      <div class="card"><h3>Building</h3><p>Converted 1920s warehouse, elevator, bike room, one parking space. HOA $310/month. Pets welcome.</p></div>
     </div>
   </div></section>
 
   <section id="reviews"><div class="wrap">
-    <p class="eyebrow" data-reviews>Reviews</p>
-    <h2>Buyers on the agent</h2>
+    <p class="eyebrow" data-reviews>Your real reviews go here</p>
+    <h2>What buyers say</h2>
     <div class="reviews">
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"We walked through three flats in 3D on the train and only viewed the one we bought."</p><span class="who">Hannah &amp; Leo (sample review)</span></article>
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"Sold our place in 9 days. The virtual tour got twice the viewing requests."</p><span class="who">Rob D. (sample review)</span></article>
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"Clear, quick and honest. Every question answered the same day."</p><span class="who">Mei L. (sample review)</span></article>
+      <article class="card review slot"><p>A real review goes here, word for word, about finding or selling a home.</p><span class="who">Your customer's first name (empty slot)</span></article>
+      <article class="card review slot"><p>A second one, from a customer who had a question or a problem first.</p><span class="who">Your customer's first name (empty slot)</span></article>
+      <article class="card review slot"><p>A third, the newest. We never write, edit or buy reviews.</p><span class="who">Your customer's first name (empty slot)</span></article>
     </div>
   </div></section>
 
@@ -118,7 +120,7 @@
     </div>
   </div></section>
 
-  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Willow Row Realty</span> <span data-fict>(a fictional agency and property)</span>.</p><p>Demo website built by Olympus Agency: listings people can walk through.</p></div></footer>
+  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Willow Row Realty</span> <span data-fict>(a fictional agency and property)</span>.</p><p>Sample website: a listing people can walk through.</p></div></footer>
 </main>
 
 <nav class="dock" aria-label="Quick actions"><a class="btn ghost" href="tel:+15550100163">Call</a><a class="btn primary" href="#book" data-book="In-person viewing">Book a viewing</a></nav>

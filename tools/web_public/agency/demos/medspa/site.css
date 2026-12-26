@@ -1,0 +1,13 @@
+/* Halden: clinical, calm, exact. Porcelain and deep water green, a thin humanist sans, hairlines like a measuring scale. */
+@font-face{font-family:Tenor;src:url(../fonts/tenor-sans.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Figtree;font-weight:300 900;src:url(../fonts/figtree-var.woff2) format("woff2");font-display:swap}
+:root{--bg:#f4f8f7;--ink:#10302f;--soft:#4b6867;--line:#cfdddb;--edge:#7d9a98;--card:#fff;--accent:#0f4f4c;--on-accent:#fff;--tint:#e4eeec;--display:Tenor,Optima,"Gill Sans",sans-serif;--body:Figtree,"Helvetica Neue",Arial,sans-serif;--dw:400;--r:2px;--sr:2px;--focus:#0f7a74}
+[data-t=dark]{--bg:#0b1b1b;--ink:#e6f1ef;--soft:#9db8b5;--line:#233b3a;--edge:#64827f;--card:#122828;--accent:#a9dcd4;--on-accent:#08201f;--tint:#102524;--focus:#a9dcd4}
+h1{font-size:clamp(2.7rem,11.4vw,5rem);line-height:1;letter-spacing:-.035em}[data-t=dark] h1{font-weight:400}h2{font-size:clamp(2rem,7.8vw,3.9rem);line-height:1.06;letter-spacing:-.025em}h3{font:600 1.1875rem/1.3 var(--body);letter-spacing:-.005em}
+.head .wrap{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;padding-top:12px}.logo{margin-right:auto;font:400 1.625rem/1 var(--display);letter-spacing:-.01em;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.nav{order:9;width:100%;display:flex;gap:24px;border-top:1px solid var(--line);margin-top:8px}.nav a{min-height:46px;display:flex;align-items:center;text-decoration:none;color:var(--soft)}.nav a[aria-current]{color:var(--ink);box-shadow:inset 0 2px var(--ink)}
+@media(hover:hover){.nav a:hover{color:var(--ink)}}@media(min-width:800px){.nav{order:0;width:auto;margin:0 16px 0 0;border:0}.nav a[aria-current]{box-shadow:inset 0 -1.5px var(--ink)}.head .wrap{padding-block:16px}}
+.small{min-height:44px;padding:8px 16px;font-size:.9375rem}.btn{font-weight:600}
+section{padding:72px 0}@media(min-width:800px){section{padding:128px 0}}
+.lead{font-size:1.1875rem;line-height:1.55;max-width:32em;color:var(--soft)}.acts{display:flex;flex-wrap:wrap;gap:12px}
+.foot{border-top:1px solid var(--line);padding:48px 0 calc(48px + env(safe-area-inset-bottom,0px));color:var(--soft)}.foot .wrap{display:grid;gap:20px}.foot a{display:inline-flex;min-height:44px;align-items:center;color:var(--ink)}@media(min-width:800px){.foot .wrap{grid-template-columns:1fr 1fr 2fr;gap:48px}}

@@ -673,7 +673,8 @@ def hashtags(p: dict, pack: dict, brand: dict, season: str, seed: int) -> list[s
     else:
         kt = KIND_TAG.get(p["kind"]) or []
         if kt:
-            out.append(kt[p["n"] % len(kt)])
+            t = kt[p["n"] % len(kt)]
+            out.append("#ProTip" if t == "#TipTuesday" and not str(p.get("weekday") or "").startswith("Tue") else t)
     out.append(GENERAL_TAGS[p["n"] % len(GENERAL_TAGS)])
     res = []
     for t in out:

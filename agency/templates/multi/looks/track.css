@@ -1,0 +1,13 @@
+:root{--dw:700;--dt:-.05em;--dl:1.08;--mark:10px}
+.hero h1{font-size:clamp(2.1rem,4.6vw,3.9rem)}h2{font-size:clamp(1.6rem,3.2vw,2.5rem)}
+.pagehead h1{font-size:clamp(2.1rem,5.4vw,4.2rem)}
+.svc h3,.svc h2,h3{font-family:var(--body);letter-spacing:-.02em}.towns{font-size:clamp(1.3rem,3.2vw,2.2rem)}
+.tr{border-top:2px solid var(--hero-ink);transform:skewY(-3deg)}
+.tr li{display:grid;grid-template-columns:3.2rem 1fr 6.2rem;align-items:center;gap:.75rem;min-height:clamp(46px,6vw,64px);border-bottom:2px solid var(--hero-ink)}
+.tr b{font:700 .95rem/1 var(--display);letter-spacing:-.03em}.tr small{font-size:.9375rem;font-weight:600;text-align:right;white-space:nowrap}
+.lane{position:relative;height:100%}
+.lane i{position:absolute;top:22%;bottom:22%;border-radius:6px;background:color-mix(in srgb,var(--hero-ink) 34%,transparent);transform-origin:0 50%;animation:run .7s cubic-bezier(.2,.7,.2,1) both}
+.tr .today .lane i{background:var(--hero-accent)}.tr .today b,.tr .today small{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.tr li:nth-child(2) i{animation-delay:.05s}.tr li:nth-child(3) i{animation-delay:.1s}.tr li:nth-child(4) i{animation-delay:.15s}.tr li:nth-child(5) i{animation-delay:.2s}.tr li:nth-child(6) i{animation-delay:.25s}.tr li:nth-child(7) i{animation-delay:.3s}
+@keyframes run{from{transform:scaleX(0)}}
+.direct .big:not(.mail){font-size:clamp(1.4rem,2.6vw,2rem)}

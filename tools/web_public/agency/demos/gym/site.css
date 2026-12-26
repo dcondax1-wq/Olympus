@@ -1,0 +1,21 @@
+/* Ironfold: chalk, black rubber and the colours of competition plates. Square corners, heavy type. */
+@font-face{font-family:Dela;src:url(../fonts/dela-gothic-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Archivo;font-weight:100 900;src:url(../fonts/archivo-var.woff2) format("woff2");font-display:swap}
+:root{--bg:#f0f1ee;--ink:#121315;--soft:#53575d;--line:#cfd2cd;--edge:#8c918e;--card:#fff;--accent:#c8171f;--on-accent:#fff;--hot:#b8141b;--blue:#1746c9;--green:#147a3d;--display:Dela,Impact,"Arial Black",sans-serif;--body:Archivo,"Helvetica Neue",Arial,sans-serif;--dw:400;--r:3px;--sr:4px;--floor:#17181b}
+[data-t=dark]{--bg:#111214;--ink:#f1f2ee;--soft:#a9adb1;--line:#303338;--edge:#6b7076;--card:#1b1d20;--accent:#e02a31;--hot:#ff6b6f;--blue:#7da0ff;--green:#5fcf8b;--floor:#0b0c0e}
+h1{font-size:clamp(2.9rem,13.6vw,8.4rem);line-height:.94;letter-spacing:-.035em}
+h2{font-size:clamp(1.9rem,7.4vw,4rem);line-height:1;letter-spacing:-.03em}h3{font:750 1.25rem/1.2 var(--body);letter-spacing:-.01em}
+.head{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:2px solid var(--ink)}
+.head .wrap{display:flex;align-items:center;gap:6px 24px;flex-wrap:wrap;padding-block:8px 0}
+.logo{display:flex;align-items:center;gap:10px;min-height:44px;font:400 1.125rem/1 var(--display);text-decoration:none;margin-right:auto;letter-spacing:-.02em}.logo svg{width:32px;height:32px}
+.nav{order:9;width:100%;display:flex;gap:22px}.nav a{min-height:44px;display:inline-flex;align-items:center;font-weight:650;font-size:.9375rem;text-decoration:none;border-bottom:4px solid transparent}
+.nav a[aria-current]{border-color:var(--accent)}
+@media(hover:hover){.nav a:hover{border-color:var(--edge)}}
+@media(min-width:800px){.nav{order:0;width:auto}.head .wrap{padding-block:8px}.nav a{border-width:3px}}
+section{padding:72px 0}@media(min-width:800px){section{padding:112px 0}}
+.lead{font-size:1.1875rem;line-height:1.45;max-width:34em}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.foot{background:var(--floor);color:#d9dbd8;padding:56px 0 calc(40px + env(safe-area-inset-bottom,0px))}.foot a{color:#fff}.foot .wrap{display:grid;gap:24px}.foot .big{font:400 clamp(2rem,9vw,5rem)/1 var(--display);letter-spacing:-.03em;color:#fff}
+@media(min-width:800px){.foot .wrap{grid-template-columns:2fr 1fr 1fr}}
+.foot p{max-width:30em}.foot a[href^=tel]{display:inline-flex;min-height:44px;align-items:center}
+.small{min-height:44px;padding:8px 16px;font-size:.9375rem}
