@@ -32,3 +32,8 @@ The four 2026 GDP releases use `kalshi_edge_C` (evening prices, no 72 h) until t
 
 ## Added after the first table, before its own first run (17:30): 2 more variants, 40 in all
 - **N (2)** nowcast NEWS instead of its level: the nowcast's own odds on a strike moved 10c or more between 168 h and 72 h, or between 72 h and 24 h before the close: buy the side it moved to, at the ask at 72 h / 24 h. If the crowd is slow to read a new nowcast this must show, even when the nowcast's level is biased. All six ladders together. Same pass rule, luck bar over all 40.
+
+## Frozen for the future (18:22), not passed, not a bet
+Best of the 40, still under the luck bar: **three days before a release (72 h before the close) buy NO on the strike nearest 50c**, spread 6c or less, hold to the end. It is gone by the evening before, which speaks against it.
+Nothing about it may change. It is scored only on releases after 2026-12-26 (`results.json`, `lead.since_frozen`); refresh with `harvest.py new`, then `study.py`. Verdict after 60 new release days: keep only if the 95% range is above zero.
+N (nowcast news) had no bets: the inflation nowcast does not move in the last week before a release, and GDP rarely moves 10c on a strike in two or three days. It counts in the 40, it proves nothing.

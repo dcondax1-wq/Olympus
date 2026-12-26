@@ -9,6 +9,7 @@ NY = ZoneInfo("America/New_York"); MON = "JAN FEB MAR APR MAY JUN JUL AUG SEP OC
 FAM = {"KXCPI": "cpi_mm", "KXCPICORE": "core_mm", "KXCPIYOY": "cpi_yy", "KXCPICOREYOY": "core_yy", "KXPCECORE": "corepce_mm", "KXGDP": "gdp"}
 CHECK, NEW = "2026-01-01", "2026-11-14"
 MAXSPREAD = .06
+LEAD, FROZEN = "S 72h middle no", "2026-12-27"      # best of all variants, not passed: scored from here on, never changed
 
 
 def fee(p):                                        # one contract, up to the next $0.0001 (the same rule as kx.fee)
@@ -248,10 +249,10 @@ def main():
         x["pass"] = bool(a and c and x["pick"]["per$"] > 0 and x["check"]["per$"] > 0 and x["check_new"].get("lo", -1) > 0 and x["all"]["t"] > lb); tab[k] = x
     sh, mv = shape(rows)
     res = {"made": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "markets": len(rows), "releases": len({r["e"] for r in rows}), "first": min(r["day"] for r in rows), "last": max(r["day"] for r in rows), "value_and_result_disagree": bad,
-           "variants": len(Vs), "luck_bar_t": lb, "passed": [k for k, x in tab.items() if x["pass"]], "pooled": pooled(Vs, rows, V), "nowcast_miss": {f: {h: [round(v, 4) for v in e] for h, e in V["_err"][f].items()} for f in FAM.values()}, "accuracy": info, "table": tab, "ladder_width_12h": sh, "average_move_cents": mv}
+           "variants": len(Vs), "luck_bar_t": lb, "passed": [k for k, x in tab.items() if x["pass"]], "lead": {"rule": LEAD, "all": tab[LEAD]["all"], "since_frozen": stat([b for b in Vs[LEAD] if b["day"] >= FROZEN]), "same_rule_12h": tab["S 12h middle no"]["all"]}, "pooled": pooled(Vs, rows, V), "nowcast_miss": {f: {h: [round(v, 4) for v in e] for h, e in V["_err"][f].items()} for f in FAM.values()}, "accuracy": info, "table": tab, "ladder_width_12h": sh, "average_move_cents": mv}
     json.dump(res, open(os.path.join(HERE, "results.json"), "w"), indent=1)
-    keep = [(k, b) for k, B in Vs.items() if k[0] in "MN" for b in B]
-    json.dump({"note": "every nowcast bet of the test, buy at the ask, hold to the end; day = New York release day", "bets": [{"rule": k, "ticker": b["t"], "side": b["side"], "time_utc": dt.datetime.fromtimestamp(b["ts"], dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "price": b["p"], "fee": b["fee"], "result": "won" if b["won"] else "lost", "day": b["day"], "nowcast": b["now"]} for k, b in sorted(keep, key=lambda x: -x[1]["ts"])[:1500]]}, open(os.path.join(HERE, "bets.json"), "w"), separators=(",", ":"))
+    keep = [(k, b) for k, B in Vs.items() if k[0] in "MN" or k == LEAD for b in B]
+    json.dump({"note": "every nowcast bet of the test and every bet of the best other rule (S 72h middle no), buy at the ask, hold to the end; day = New York release day", "bets": [{"rule": k, "ticker": b["t"], "side": b["side"], "time_utc": dt.datetime.fromtimestamp(b["ts"], dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "price": b["p"], "fee": b["fee"], "result": "won" if b["won"] else "lost", "day": b["day"], **({"nowcast": b["now"]} if "now" in b else {})} for k, b in sorted(keep, key=lambda x: -x[1]["ts"])[:1500]]}, open(os.path.join(HERE, "bets.json"), "w"), separators=(",", ":"))
     print({k: res[k] for k in ("markets", "releases", "first", "last", "variants", "luck_bar_t", "passed", "nowcast_miss")}, "disagree", len(bad), bad[:8])
     for k, x in tab.items(): print(f"{k:26}", *(f"{p}: {x[p].get('per$', 0):+.3f} n{x[p]['n']}" for p in ("all", "pick", "check", "new")), f"t {x['all'].get('t')} [{x['check_new'].get('lo')},{x['check_new'].get('hi')}]")
     for k, x in info.items(): print(k, x)

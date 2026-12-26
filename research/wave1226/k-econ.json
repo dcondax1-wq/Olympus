@@ -4,7 +4,7 @@
  "summary": "Nothing to earn on US releases yet: 40 rules tested, 0 passed; the price beats the public nowcasts. New: a calendar of the next releases with what each ladder says.",
  "items": [
   {
-   "t": "Buying what the public nowcast calls 5c too cheap, evening before the release, six ladders together: -2.1% per $1 (range -16.1% to +12.2%), 367 bets on 74 release days. No edge.",
+   "t": "Buying what the public nowcast calls 5c too cheap, evening before the release, six ladders together: -1.7% per $1 (range -15.2% to +12.2%), 379 bets on 79 release days. No edge.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
@@ -14,7 +14,12 @@
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "GDP against the Atlanta Fed's GDPNow: price error 0.140, nowcast error 0.167 (lower is better) on 8 releases; betting the nowcast -23.6% per $1 (range -80.7% to +73.9%), 19 bets on 8 release days.",
+   "t": "GDP against the Atlanta Fed's GDPNow: price error 0.130, nowcast error 0.149 (lower is better) on 12 releases; betting the nowcast -3.6% per $1 (range -52.9% to +53.4%), 28 bets on 11 release days.",
+   "k": "test",
+   "p": "research/kalshi26/k-econ/results.json"
+  },
+  {
+   "t": "Core PCE against the Cleveland Fed nowcast: price error 0.126, nowcast error 0.268 (lower is better) on 13 releases; betting the nowcast +17.3% per $1 (range -63.5% to +97.8%), 13 bets on 10 release days.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
@@ -34,49 +39,59 @@
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "Prices that moved 5c or more a week before the number, followed at 72 h: +16.5% per $1 (range -2.1% to +34.9%), 118 bets on 48 release days; 2026 only +19.8%.",
+   "t": "Prices that moved 5c or more a week before the number, followed at 72 h: +16.7% per $1 (range -1.1% to +34.4%), 122 bets on 50 release days; 2026 only +19.8%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "The same in the last three days, followed the evening before: -9.5% per $1 (range -26.2% to +6.4%), 226 bets on 85 release days; 2026 only -9.3%.",
+   "t": "The same in the last three days, followed the evening before: -9.9% per $1 (range -25.9% to +5.6%), 232 bets on 87 release days; 2026 only -9.3%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "The same, bet against: +4.0% per $1 (range -25.4% to +36.9%), 226 bets on 85 release days; 2026 only +4.8%.",
+   "t": "The same, bet against: +4.4% per $1 (range -23.7% to +35.1%), 232 bets on 87 release days; 2026 only +4.8%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "Betting that the next surprise goes the same way as the last: -1.4% per $1 (range -12.5% to +9.6%), 318 bets on 181 release days; 2026 only -0.4%.",
+   "t": "Betting that the next surprise goes the same way as the last: -0.4% per $1 (range -11.1% to +10.3%), 332 bets on 189 release days; 2026 only -0.7%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "Selling every outcome at 10c or less the evening before: -0.8% per $1 (range -2.5% to +0.8%), 768 bets on 184 release days; 2026 only -0.7%.",
+   "t": "Selling every outcome at 10c or less the evening before: -0.7% per $1 (range -2.4% to +0.8%), 799 bets on 190 release days; 2026 only -0.6%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "Buying every favorite at 85 to 97c the evening before: -3.0% per $1 (range -5.8% to -0.3%), 660 bets on 180 release days; 2026 only -1.7%.",
+   "t": "Buying every favorite at 85 to 97c the evening before: -2.7% per $1 (range -5.5% to -0.1%), 676 bets on 188 release days; 2026 only -1.7%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "Buying 'above' on the middle strike three days before: -25.4% per $1 (range -40.3% to -10.8%), 166 bets on 110 release days; 2026 only -20.5%.",
+   "t": "Buying 'above' on the middle strike three days before: -26.8% per $1 (range -41.3% to -12.2%), 173 bets on 114 release days; 2026 only -20.0%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "Buying 'not above' on the middle strike three days before: +12.4% per $1 (range -0.9% to +25.6%), 166 bets on 110 release days; 2026 only +8.5%.",
+   "t": "Buying 'not above' on the middle strike three days before: +13.5% per $1 (range +0.4% to +26.1%), 173 bets on 114 release days; 2026 only +8.2%.",
    "k": "test",
    "p": "research/kalshi26/k-econ/results.json"
   },
   {
-   "t": "40 ways to bet US releases were counted on 461 releases (3,735 markets, 2021-07-12 to 2026-12-23). 0 passed. Best was 'S 72h middle no' with t 1.82; luck alone reaches 3.06.",
+   "t": "40 ways to bet US releases were counted on 479 releases (3,844 markets, 2021-07-12 to 2026-12-23). 0 passed. Best was 'S 72h middle no' with t 2.04; luck alone reaches 2.76.",
    "k": "result",
    "p": "research/kalshi26/k-econ/results.json"
+  },
+  {
+   "t": "Best lead, not proof: three days before a release, buy NO on the strike nearest 50c: +13.5% per $1 (range +0.4% to +26.1%), 173 bets on 114 release days. The evening before, the same rule makes -0.1%, and 40 tries give a t of 2.76 by luck against its 2.04. Frozen today, scored only on new releases.",
+   "k": "result",
+   "p": "research/kalshi26/k-econ/PREREG.md"
+  },
+  {
+   "t": "The public inflation nowcast stops moving about a week before the number: in 90 of 90 CPI strikes checked it was the same 7 days and 3 days before, so there is no fresh news in it to trade.",
+   "k": "found",
+   "p": "research/kalshi26/k-econ/vintages.py"
   },
   {
    "t": "Placebo: the nowcast of the release BEFORE, same rule: -10.5% per $1 (range -22.3% to +2.2%), 434 bets on 61 release days.",

@@ -31,10 +31,10 @@ def test_price_is_the_ask_and_the_fee_is_in():
 def test_files_agree():
     r = json.load(open(os.path.join(D, "results.json"))); b = json.load(open(os.path.join(D, "bets.json")))["bets"]
     assert r["variants"] == 40 == len(r["table"]) and not r["value_and_result_disagree"] and 0 < len(b) <= 1500
-    assert sum(x["all"]["n"] for k, x in r["table"].items() if k[0] in "MN") == len(b)
+    assert sum(x["all"]["n"] for k, x in r["table"].items() if k[0] in "MN" or k == study.LEAD) == len(b)
     for x in b:
         lim = x["time_utc"][:10]
-        assert x["nowcast"][0] <= lim <= x["day"] and 0 < x["price"] < 1 and x["result"] in ("won", "lost")
+        assert x.get("nowcast", [""])[0] <= lim <= x["day"] and 0 < x["price"] < 1 and x["result"] in ("won", "lost")
     c = json.load(open(os.path.join(D, "calendar.json")))["releases"]
     assert len(c) >= 7 and all(x["release_ny"] and x["name"] and x["says"] for x in c)
     for x in c:
