@@ -75,8 +75,12 @@ def run():
                              usd100_mean_without_best=None if len(back) < 2 else round((sum(back) - max(back)) / (len(back) - 1), 2),
                              ended_ahead=sum(b > 100 for b in back))
         out[how] = dict(pools=len(ps), first_look=c, after=res)
+    path, fam = os.path.join(loader.root(), "summary.json"), famous()
+    if fam is None and os.path.exists(path):                # a fresh copy has no price bars: keep the last famous-coin numbers
+        with open(path, encoding="utf-8") as f:
+            fam = json.load(f).get("famous")
     d = dict(at=int(now), note="Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). "
-             "The lists are different samples: never add them together.", lists=out, famous=famous())
-    with open(os.path.join(loader.root(), "summary.json"), "w", encoding="utf-8", newline="\n") as f:
+             "The lists are different samples: never add them together.", lists=out, famous=fam)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(d, f, indent=1)
     return d

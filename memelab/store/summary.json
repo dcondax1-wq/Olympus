@@ -1,5 +1,5 @@
 {
- "at": 1798328595,
+ "at": 1798328657,
  "note": "Only coins with 100 USD or more in the pool at the first look are followed. usd100 = what 100 USD became after costs (memelab/costs.py). The lists are different samples: never add them together.",
  "lists": {
   "base_v2_chain": {
@@ -400,12 +400,12 @@
  },
  "famous": {
   "n": 77,
-  "usd100_median": 7.26,
-  "usd100_mean": 46.2,
-  "usd100_mean_without_best": 26.81,
+  "usd100_median": 7.22,
+  "usd100_mean": 45.92,
+  "usd100_mean_without_best": 26.65,
   "ended_ahead": 4,
   "beat_bitcoin": 8,
-  "bitcoin_median": 74.82,
+  "bitcoin_median": 74.37,
   "best": "DOGE",
   "median_from_high": -0.9843,
   "down_95_or_more": 64,
