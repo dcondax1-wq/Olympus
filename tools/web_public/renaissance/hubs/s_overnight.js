@@ -26,6 +26,12 @@ export function count(N, ix) {
 /** 95% range of a share (Wilson) */
 export function range(p, n) { const z = 1.96, d = 1 + z * z / n, m = (p + z * z / 2 / n) / d, r = z * Math.sqrt(p * (1 - p) / n + z * z / 4 / n / n) / d; return [m - r, m + r]; }
 
+/** the day's range after the 250 nights whose own range was most like r (all in usual days): [quarter, middle, three quarters] */
+export function dayAfter(N, r, k = 250) {
+  const v = N.r.map((x, i) => [Math.abs(x - r * 100), i]).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => N.k[x[1]] / 100).sort((a, b) => a - b), at = (q) => { const p = q * (v.length - 1), i = Math.floor(p); return v[i] + (v[Math.min(v.length - 1, i + 1)] - v[i]) * (p - i); };
+  return [at(0.25), at(0.5), at(0.75)];
+}
+
 const S = { side: 1, pts: 0, paint: null };
 const bar = (id, k, w, v, u, c) => { const d = document.createElement('div'); d.innerHTML = '<span></span><span class="dw-tr"><i></i></span><span></span>'; d.children[0].textContent = k; const i = d.querySelector('i'); i.style.width = H.clamp(w, 0, 100) + '%'; if (c) i.style.setProperty('--c', 'var(' + c + ')'); if (u != null) { const e = document.createElement('u'); e.style.left = H.clamp(u, 0, 100) + '%'; d.children[1].appendChild(e); } d.children[2].textContent = v; document.getElementById(id).appendChild(d); };
 
@@ -55,7 +61,18 @@ function sheet(D) {
   const last = D.nights.g[D.nights.g.length - 1] / 100; S.set(last); S.last = last;
 }
 
+function sizer(D) {
+  const inp = document.getElementById('nr'), U = D.typ_pts, five = (x) => H.int(Math.round(x * U / 5) * 5); let p = 0;
+  const set = (x, w) => { p = H.clamp(x, 1, 5000); if (w !== false) inp.value = String(Math.round(p)); const q = dayAfter(D.nights, p / U); put('dayPts', five(q[1]) + ' point day'); put('dayMid', 'half: ' + five(q[0]) + ' to ' + five(q[2])); };
+  const step = (d) => set(Math.round(p / 25) * 25 + d * 25);
+  document.getElementById('nDn').addEventListener('click', () => step(-1)); document.getElementById('nUp').addEventListener('click', () => step(1));
+  inp.addEventListener('focus', () => inp.select()); inp.addEventListener('change', () => set(p)); inp.addEventListener('input', () => { const v = parseFloat(inp.value.replace(',', '.')); if (isFinite(v) && v > 0) set(v, false); });
+  set(D.nights.r[D.nights.r.length - 1] / 100 * U);
+}
+
 function words(D) {
+  sizer(D);
+  const wk = D.weekend; put('wkLine', 'The weekend is no different: Monday gaps closed ' + Math.round(wk.mon.fill) + ' in 100 (' + wk.mon.n + ' weekends), the other nights ' + Math.round(wk.rest.fill) + '.');
   put('span', H.int(D.n) + ' nights to ' + H.md(D.to) + ', ' + D.to.slice(0, 4));
   const B = D.buckets, nm = ['Under 0.1', '0.1 to 0.25', '0.25 to 0.5', '0.5 to 1', 'Over 1 day'], b = B[4];
   put('fillLine', 'Small ones do, big ones mostly do not, and that is size, not magic: a near line gets touched more. Only past half a usual day is there a small extra pull: ' + Math.round(b.fill) + ' in 100 against ' + Math.round(b.coin) + ' for gaps over a full day, on ' + b.n + ' nights.');
@@ -64,7 +81,7 @@ function words(D) {
   const z = D.size, q = ['Quietest nights', 'Quiet', 'Loud', 'Loudest nights'];
   put('sizeLine', 'Yes, this one is real. After the loudest quarter of nights the day ran ' + z.day[3].toFixed(2) + ' of its usual size, after the quietest ' + z.day[0].toFixed(2) + '. It held in every year since ' + z.years[0][0] + '.');
   z.day.forEach((v, i) => bar('size', q[i], v / 1.5 * 100, v.toFixed(2) + 'x day', 1 / 1.5 * 100));
-  put('sizeN', 'The line is a usual day. Checked on ' + z.check.n + ' later days, each judged only from the nights before it: the night explains ' + Math.round(z.check.explains) + '% of why one day is bigger than another. Useful for size, silent on direction.');
+  put('sizeN', 'The line is a usual day. Checked on ' + z.check.n + ' later days, each judged only from the nights before it: the night explains ' + Math.round(z.check.explains) + '% of why one day is bigger than another. The half-of-days range above held ' + Math.round(z.check.middle) + ' of 100 of those days; 50 would be perfect. Useful for size, silent on direction.');
   const E = D.edges; put('edgeLine', 'Nearly every day breaks one end of the night: only ' + Math.round(E.none) + ' in 100 stay inside. But ' + Math.round(E.both) + ' in 100 break both, so the first break is not the answer.');
   bar('edge', 'One end', E.one, Math.round(E.one) + '%', E.one_other); bar('edge', 'Both ends', E.both, Math.round(E.both) + '%', E.both_other); bar('edge', 'Neither', E.none, Math.round(E.none) + '%', E.none_other);
   { const p = document.createElement('p'); p.className = 'dw-dim'; p.textContent = 'The line is the same count with a different day put after each night: ' + H.int(E.n) + ' days.'; document.getElementById('edge').after(p); }

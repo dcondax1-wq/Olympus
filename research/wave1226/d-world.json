@@ -59,6 +59,16 @@
    "p": "renaissance/hubs/overnight.html"
   },
   {
+   "t": "Type how far the night went from high to low, get how big the day usually is: tested on 962 later days, the range that should hold half of them held about 47 in 100",
+   "k": "new",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
+   "t": "Weekend gaps are nothing special: 60 in 100 closed on Mondays (225), 61 on other days (987)",
+   "k": "test",
+   "p": "renaissance/hubs/overnight.html"
+  },
+  {
    "t": "Nights added up to +23.6% and days to +8.8% since Nov 2021, but the range around an average night includes zero",
    "k": "test",
    "p": "renaissance/hubs/overnight.html"

@@ -11,6 +11,7 @@ body.fk .hub-card :is(.dw-sec, .dw-chips, .dw-gap) { font-family: "Inter", syste
 :is(.dw-chips, .dw-seg) button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
 .dw-gap { display: flex; align-items: center; gap: 12px; min-height: 48px; margin-top: 8px; }
 .dw-gap label { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dw-say { flex: 1 1 0; min-width: 0; } .dw-sec p.dw-say { margin: 0; } .dw-say b { display: block; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--hub-acc-ink); } .dw-say span { display: block; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
 .dw-seg { display: inline-flex; gap: 4px; }
 .dw-seg button { min-width: 56px; padding: 0 8px; }
 .dw-step { display: inline-flex; align-items: center; flex: 0 0 auto; border: 1px solid var(--hub-hair2); border-radius: 22px; }

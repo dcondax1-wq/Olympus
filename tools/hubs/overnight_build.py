@@ -9,6 +9,7 @@ Writes nq/hubs/overnight.json.
            no pull back to the close does both equally often.
   edges    the overnight high and low: broken one, both, none, next to the same count with another day's path put on that night.
   size     quiet night, small day? The day's range by how big the night was, checked walk-forward against "always the average day".
+  weekend  the gap over the weekend against the other nights.
   fade     the gap as a bet, on paper: toward the close from 9:30 with an equal stop. Before costs, with its range.
   hold     all nights added up against all days added up, by year, with a bootstrap range on the average night. Nothing bought, no costs.
 
@@ -103,16 +104,18 @@ def size(T: dict) -> dict:
     b = np.digitize(night, cut)
     yr = np.array([d.year for d in T["days"]])
     rk = lambda v: np.argsort(np.argsort(v))
-    err0, err1 = [], []
+    err0, err1, mid = [], [], []
     for i in range(250, len(night)):                               # each day sized only from the nights before it
         A = np.c_[np.ones(i), np.log(night[:i])]
         k = np.linalg.lstsq(A, np.log(day[:i]), rcond=None)[0]
         err1.append((np.log(day[i]) - k[0] - k[1] * np.log(night[i])) ** 2)
         err0.append((np.log(day[i]) - np.log(day[:i]).mean()) ** 2)
+        a, z = np.quantile(day[:i][np.argsort(np.abs(night[:i] - night[i]), kind="stable")[:250]], [0.25, 0.75])      # the page's own count
+        mid.append(a <= day[i] <= z)
     return {"cut": [round(float(x), 3) for x in cut], "day": [round(float(np.median(day[b == k])), 2) for k in range(4)], "n": [int((b == k).sum()) for k in range(4)],
             "rank": round(float(np.corrcoef(rk(night), rk(day))[0, 1]), 2),
             "years": [[int(y), round(float(np.corrcoef(rk(night[yr == y]), rk(day[yr == y]))[0, 1]), 2)] for y in np.unique(yr)],
-            "check": {"n": len(err0), "explains": p1(1 - np.mean(err1) / np.mean(err0))}}
+            "check": {"n": len(err0), "explains": p1(1 - np.mean(err1) / np.mean(err0)), "middle": p1(np.mean(mid))}}
 
 
 def hold(T: dict) -> dict:
@@ -121,6 +124,16 @@ def hold(T: dict) -> dict:
     r = lambda v: [round(x, 3) for x in W.ci(v, np.mean)]
     return {"rows": rows, "night": round(float(T["gap"].sum()), 1), "day": round(float(T["day"].sum()), 1), "night_avg": round(float(T["gap"].mean()), 3), "night_ci": r(T["gap"]),
             "day_avg": round(float(T["day"].mean()), 3), "day_ci": r(T["day"]), "night_up": p1((T["gap"] > 0).mean()), "day_up": p1((T["day"] > 0).mean())}
+
+
+def weekend(T: dict) -> dict:
+    """Friday's close to Monday 9:30 against the other nights: size of the gap, how often it closed, and the fair coin of each"""
+    out, a = {}, np.abs(T["gap"]) / T["typ"]
+    mon = np.array([d.dayofweek == 0 for d in T["days"]])
+    for k, q in (("mon", mon), ("rest", ~mon)):
+        f = T["t"][q] >= 0
+        out[k] = {"n": int(q.sum()), "gap": round(float(np.median(a[q])), 2), "fill": p1(f.mean()), "ci": wilson(int(f.sum()), int(q.sum())), "coin": p1((T["on"][q] >= np.abs(T["gap"][q])).mean())}
+    return out
 
 
 def fade(T: dict, g, least: float = 0.5) -> dict:
@@ -169,9 +182,10 @@ def build(path: str | None = None) -> dict:
     return {
         "id": "overnight", "asof_et": str(T["days"][-1].date()), "from": str(T["days"][0].date()), "to": str(T["days"][-1].date()), "n": n,
         "source": "NQ futures, 5-minute bars (own files)", "typ_pts": round(float(np.median(last_dr)) * price / 100), "typ_n": 20,
-        "nights": {"d": [str(d.date()) for d in T["days"][-ROPE:]], "g": q(T["gap"] / T["typ"]), "b": q(T["back"] / T["typ"]), "o": q(T["on"] / T["typ"]), "t": [int(x) for x in T["t"]], "c": q(T["day"] / T["typ"])},
+        "nights": {"d": [str(d.date()) for d in T["days"][-ROPE:]], "g": q(T["gap"] / T["typ"]), "b": q(T["back"] / T["typ"]), "o": q(T["on"] / T["typ"]), "t": [int(x) for x in T["t"]], "c": q(T["day"] / T["typ"]),
+                   "r": q((T["nu"] + T["nd"]) / T["typ"]), "k": q(T["dr"] / T["typ"])},
         "rope": rope(T, g), "fill": p1(fill.mean()), "fill_ci": wilson(int(fill.sum()), n), "coin": p1((T["on"] >= np.abs(T["gap"])).mean()),
-        "t_med": int(np.median(T["t"][fill])) * 5, "gap_med": round(float(np.median(np.abs(T["gap"]) / T["typ"])), 3), "buckets": B, "edges": edges(T), "size": size(T), "hold": hold(T), "fade": fade(T, g),
+        "t_med": int(np.median(T["t"][fill])) * 5, "gap_med": round(float(np.median(np.abs(T["gap"]) / T["typ"])), 3), "buckets": B, "edges": edges(T), "size": size(T), "hold": hold(T), "fade": fade(T, g), "weekend": weekend(T),
         "headline": "After a gap as big as a usual day, NQ came back to yesterday's close %.0f times in 100; it went just as far the other way %.0f." % (big["fill"], big["coin"]),
         "notes": ["The gap is the 9:30 open against the 4 PM close before; futures trade all night, so it is a night's move, not an empty space.", "Contract-change nights, holidays and half days are left out."],
     }

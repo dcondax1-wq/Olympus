@@ -88,7 +88,7 @@ def test_table_by_hand():
 def test_overnight_file():
     d = load("overnight")
     N = d["nights"]
-    assert d["n"] >= 1000 and all(len(N[k]) == d["n"] for k in "gbotc") and len(N["d"]) == len(d["rope"]) == 250
+    assert d["n"] >= 1000 and all(len(N[k]) == d["n"] for k in "gbotcrk") and len(N["d"]) == len(d["rope"]) == 250
     assert all(len(r) == 44 for r in d["rope"]) and sum(b["n"] for b in d["buckets"]) == d["n"]
     g, b, o, t = (np.array(N[k]) for k in "gbot")
     assert abs(100 * (t >= 0).mean() - d["fill"]) < 0.06 and ((b >= np.abs(g) - 1) | (t < 0)).all()            # closed = went back at least as far as the gap
@@ -97,6 +97,7 @@ def test_overnight_file():
     assert np.abs(r[:, 30] - g[-250:]).max() <= 1                                                           # the thread is at the gap at 9:30
     for x in d["buckets"]:
         assert x["ci"][0] <= x["fill"] <= x["ci"][1]
+    assert 42 < d["size"]["check"]["middle"] < 58 and d["weekend"]["mon"]["n"] + d["weekend"]["rest"]["n"] == d["n"]
     assert d["fade"]["ci"][0] < d["fade"]["avg"] < d["fade"]["ci"][1]
 
 
