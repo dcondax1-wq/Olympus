@@ -13,7 +13,10 @@ $Here = $PSScriptRoot; $StateFile = Join-Path $Here 'state.json'; $Bak = Join-Pa
 function Say([string]$T, [string]$C = 'Gray') { Write-Host ('  ' + $T) -ForegroundColor $C }
 function Prop($O, [string]$N) { if ($null -eq $O) { return $null }; $p = $O.PSObject.Properties[$N]; if ($null -eq $p) { return $null }; return $p.Value }
 $S = @{ links = @(); regs = @(); moves = @(); folder = ''; arrow = '' }
-if (Test-Path -LiteralPath $StateFile) { try { $j = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($k in @('links', 'regs', 'moves')) { $v = Prop $j $k; if ($null -ne $v) { $S[$k] = @($v | Where-Object { $null -ne $_ }) } }; $S.folder = [string](Prop $j 'folder'); $S.arrow = [string](Prop $j 'arrow') } catch { } }
+if (Test-Path -LiteralPath $StateFile) { try { $j = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($k in @('links', 'regs', 'moves')) { $v = Prop $j $k; if ($null -ne $v) { $S[$k] = @($v | Where-Object { $null -ne $_ }) } }; $S.folder = [string](Prop $j 'folder'); $S.arrow = [string](Prop $j 'arrow') } catch {
+    # keep the unreadable file: the next save would write over the only record of the old desktop
+    $keep = $StateFile + '.unreadable-' + (Get-Date -Format 'yyyyMMdd-HHmmss'); try { Copy-Item -LiteralPath $StateFile -Destination $keep -Force -ErrorAction Stop } catch { $keep = $StateFile }
+    Say ('The record of your old desktop could not be read. Kept as ' + $keep + '; send it to Claude.') 'Red'; if ($Undo) { exit 1 } } }
 function Save-State { $S | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath $StateFile -Encoding UTF8 }
 
 # first match wins; the names are the ones on his desktop and taskbar
@@ -65,9 +68,11 @@ if ($Undo) {
     $adm = @(); foreach ($l in $S.links) { if ((Test-Path -LiteralPath $l.bak) -and (Test-Path -LiteralPath $l.file)) { try { Copy-Item -LiteralPath $l.bak -Destination $l.file -Force -ErrorAction Stop } catch { $adm += $l } } }
     if (($adm.Count -or $S.arrow) -and -not $Public) { try { Start-Process powershell.exe -Verb RunAs -Wait -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $PSCommandPath + '"'), '-Undo', '-Public', '-NoRestart') -ErrorAction Stop } catch { Say 'A few shared shortcuts keep the new logo, because Windows did not get its Yes.' } }
     if ($Public) { if ($S.arrow -eq 'none') { Remove-ItemProperty -LiteralPath $ShIc -Name '29' -Force -ErrorAction SilentlyContinue } elseif ($S.arrow) { Set-ItemProperty -LiteralPath $ShIc -Name '29' -Value $S.arrow }; exit 0 }
-    foreach ($r in $S.regs) { $n = $r.name; if (-not $n) { $n = '(default)' }; try { if ($r.had) { New-ItemProperty -LiteralPath $r.path -Name $n -Value $r.old -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null } else { Remove-ItemProperty -LiteralPath $r.path -Name $n -Force -ErrorAction Stop } } catch { } }
-    foreach ($m in $S.moves) { if ((Test-Path -LiteralPath $m.to) -and -not (Test-Path -LiteralPath $m.from)) { try { Move-Item -LiteralPath $m.to -Destination $m.from -ErrorAction Stop } catch { } } }
+    $bad = 0
+    foreach ($r in $S.regs) { $n = $r.name; if (-not $n) { $n = '(default)' }; try { if ($r.had) { New-ItemProperty -LiteralPath $r.path -Name $n -Value $r.old -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null } else { Remove-ItemProperty -LiteralPath $r.path -Name $n -Force -ErrorAction SilentlyContinue } } catch { $bad++ } }
+    foreach ($m in $S.moves) { if ((Test-Path -LiteralPath $m.to) -and -not (Test-Path -LiteralPath $m.from)) { try { Move-Item -LiteralPath $m.to -Destination $m.from -ErrorAction Stop } catch { $bad++ } } }
     if ($S.folder) { $ini = Join-Path $S.folder 'desktop.ini'; Remove-Item -LiteralPath $ini -Force -ErrorAction SilentlyContinue; if ((Test-Path -LiteralPath $S.folder) -and -not (Get-ChildItem -LiteralPath $S.folder -Force -ErrorAction SilentlyContinue)) { Remove-Item -LiteralPath $S.folder -Force -ErrorAction SilentlyContinue } }
+    if ($bad) { Say ("$bad things could not be put back (a file may be open). Close your programs, then open 'Old desktop back' in the Start menu again.") 'Red'; Restart-Bar; if (-not $NoRestart) { Start-Sleep -Seconds 8 }; exit 1 }
     Remove-Item -LiteralPath $StartLnk, $UndoLnk, $StateFile -Force -ErrorAction SilentlyContinue; Restart-Bar; Say 'Done: the old desktop is back.' 'Green'; if (-not $NoRestart) { Start-Sleep -Seconds 4 }; exit 0
 }
 if ($Public) {
@@ -86,7 +91,7 @@ $n = 0; foreach ($f in @(Get-ChildItem -LiteralPath $Desk -File -ErrorAction Sil
     if ($f.Extension -notmatch '(?i)^\.(jpe?g|png|gif|webp|heic|bmp|tiff?|svg|mp4|mov|avi|mkv|wmv|m4v|webm|mp3|wav|m4a|flac|aac|pdf|docx?|xlsx?|pptx?|rtf|odt)$' -or $f.Name -match '(?i)^(OLYMPUS|LE_)' -or $f.FullName -eq $wall -or $f.LastWriteTime -gt (Get-Date).AddDays(-1)) { continue }
     if (-not (Test-Path -LiteralPath $Files)) { New-Item -ItemType Directory -Path $Files -Force | Out-Null }
     $to = Join-Path $Files $f.Name; $k = 2; while (Test-Path -LiteralPath $to) { $to = Join-Path $Files ($f.BaseName + ' (' + $k + ')' + $f.Extension); $k++ }
-    try { Move-Item -LiteralPath $f.FullName -Destination $to -ErrorAction Stop; $S.moves = @($S.moves) + @([pscustomobject]@{ from = $f.FullName; to = $to }); $n++ } catch { }
+    try { Move-Item -LiteralPath $f.FullName -Destination $to -ErrorAction Stop; $S.moves = @($S.moves) + @([pscustomobject]@{ from = $f.FullName; to = $to }); Save-State; $n++ } catch { }
 }
 if (Test-Path -LiteralPath $Files -PathType Container) { $ini = Join-Path $Files 'desktop.ini'; if (-not (Test-Path -LiteralPath $ini)) { Set-Content -LiteralPath $ini -Value @('[.ShellClassInfo]', ('IconResource=' + (Join-Path $Here 'ico\files.ico') + ',0')) -Encoding Unicode; (Get-Item -LiteralPath $ini -Force).Attributes = 'Hidden, System'; $d = Get-Item -LiteralPath $Files; $d.Attributes = $d.Attributes -bor [IO.FileAttributes]::ReadOnly; $S.folder = $Files } }
 Save-State; if ($n) { Say ("$n loose files are now in My files") 'Green' }

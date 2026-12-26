@@ -36,7 +36,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) { Write-Host '  [FIX] python not found: the email task was not set up.'; exit 1 }

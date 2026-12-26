@@ -33,6 +33,7 @@ timers changed. Only if you once typed the optional `schtasks ... RUN_MONEY.bat`
 | `BACKUP_SETUP.bat` | `tools\bat\BACKUP_SETUP.bat` | menu 12 |
 | `BOTS_BACK.bat` | `tools\bat\BOTS_BACK.bat` | menu M -> 7 |
 | `BOT_LITE.bat` | `tools\bat\BOT_LITE.bat` | menu M -> 22 |
+| `BIG_CLEAN.bat` (new, owner 12-25) | `tools\bat\BIG_CLEAN.bat` | - (double-click it: one window lists what can go, nothing is removed before the button) |
 | `CLEAN_PC.bat` | `tools\bat\CLEAN_PC.bat` | menu M -> 19 |
 | `CLEAN_STORAGE.bat` | `tools\bat\CLEAN_STORAGE.bat` | menu 14 |
 | `MAKE_ROOM.bat` | `tools\bat\MAKE_ROOM.bat` | menu 15 |

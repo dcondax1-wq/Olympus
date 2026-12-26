@@ -204,12 +204,125 @@
    "p": "scripts/, tools/bat/"
   },
   {
-   "t": "A fast test keeps these rules for every double-click file (22 checks)",
+   "t": "A fast test keeps these rules for every double-click file (29 checks)",
    "k": "test",
    "p": "tests/test_w26_q_pc.py"
+  },
+  {
+   "t": "The line to paste in ONE_TIME_SETUP.md opened a file that moved and pulled from the retired account; it runs the right file now",
+   "k": "fix",
+   "p": "docs/ONE_TIME_SETUP.md"
+  },
+  {
+   "t": "PC_CARE said 'done' after Administrator was refused; now it says the power plan is not done and what to click",
+   "k": "fix",
+   "p": "scripts/pc_care.ps1"
+  },
+  {
+   "t": "UNDO_PC_TUNE counted as undone when the Administrator part never ran; now red, and it names the right file",
+   "k": "fix",
+   "p": "scripts/pc_care.ps1"
+  },
+  {
+   "t": "Undoing the PC tune got stuck for ever when the old power plan was gone; it now goes to Balanced",
+   "k": "fix",
+   "p": "scripts/pc_tune.ps1"
+  },
+  {
+   "t": "Undoing got stuck on a setting that was already gone; it counts as undone now",
+   "k": "fix",
+   "p": "scripts/pc_tune.ps1, scripts/pc_care.ps1"
+  },
+  {
+   "t": "A damaged undo file was written over, so the old settings were lost; it is kept aside now (PC care, deep tune, makeover, new desktop)",
+   "k": "fix",
+   "p": "scripts/pc_care.ps1, pc_tune.ps1, pc_makeover.ps1, desk/desk.ps1"
+  },
+  {
+   "t": "The weekly care and indexing tasks were deleted before the new ones were made; a refusal left nothing. Now replaced in one step",
+   "k": "fix",
+   "p": "scripts/pc_tune.ps1, scripts/pc_care.ps1"
+  },
+  {
+   "t": "CLEAN_PC said start-up programs and settings were off without knowing; a refusal is no longer counted",
+   "k": "fix",
+   "p": "scripts/clean_pc.ps1"
+  },
+  {
+   "t": "The PC_KIT for the main PC said ready when a file did not copy, and named a folder that is not in it",
+   "k": "fix",
+   "p": "scripts/clean_pc.ps1"
+  },
+  {
+   "t": "One-time setup said Windows Update is paused even when Windows refused; now red with the steps by hand",
+   "k": "fix",
+   "p": "scripts/one_time_setup.ps1, scripts/setup_dedicated_pc.ps1"
+  },
+  {
+   "t": "PC MAKEOVER counted 'speed' as done when PC care failed; its undo said all put back when some were not, and threw the undo file away",
+   "k": "fix",
+   "p": "scripts/pc_makeover.ps1"
+  },
+  {
+   "t": "'Old desktop back' said Done and deleted its record even when files could not be moved back; now it says how many and keeps the record",
+   "k": "fix",
+   "p": "scripts/desk/desk.ps1"
+  },
+  {
+   "t": "A power cut while tidying the desktop lost the record of moved files; it is saved after each file now",
+   "k": "fix",
+   "p": "scripts/desk/desk.ps1"
+  },
+  {
+   "t": "One bad date in the saved news file stopped the desktop widgets at every sign-in",
+   "k": "fix",
+   "p": "scripts/desk/widgets.ps1"
+  },
+  {
+   "t": "Clean my PC showed 'Partly' and 'Not changed' in green; now red",
+   "k": "fix",
+   "p": "scripts/big_clean.ps1"
+  },
+  {
+   "t": "Clean my PC and MAKE ROOM had no log when their folder could not be made; they fall back to the temp folder now",
+   "k": "fix",
+   "p": "scripts/big_clean.ps1, scripts/make_room.ps1"
+  },
+  {
+   "t": "12 set-up scripts could give a background task the empty Microsoft Store python: task made, nothing ever ran",
+   "k": "fix",
+   "p": "scripts/*_task.ps1, install_autostart.ps1, publish_nq.ps1, live_link.ps1"
+  },
+  {
+   "t": "The OLYMPUS menu went back in silence when Python was the empty Store one; now the red line",
+   "k": "fix",
+   "p": "scripts/olympus_menu.ps1"
+  },
+  {
+   "t": "UNDO_LIVE_LINK said the private link is off without checking; now red when it is still on",
+   "k": "fix",
+   "p": "scripts/live_link.ps1"
+  },
+  {
+   "t": "SETUP_EVERYTHING told him to open another file in the middle of the phone-link step; it says press Enter here again",
+   "k": "fix",
+   "p": "scripts/setup_everything.ps1"
+  },
+  {
+   "t": "FIX_CLOCK_OFF counted as fine when Windows refused to put a time setting back",
+   "k": "fix",
+   "p": "scripts/fix_clock.ps1"
+  },
+  {
+   "t": "BIG_CLEAN was missing from the list of double-click files (2 of the 4 failing menu checks pass now)",
+   "k": "fix",
+   "p": "docs/BAT_FILES.md, tests/test_bat_menu.py"
   }
  ],
- "wire": [],
+ "wire": [
+  "tools/web_public/sw.js: cache le-public-v431 -> le-public-v432 (python tools/bump_versions.py --apply at landing; pc/STATUS.bat, PC_CARE.bat, CLEAN_STORAGE.bat, pc_status.ps1, pc_care.ps1 changed)",
+  "engine/trade_home.py, after Monday 12-28 4:00 PM ET: git apply research/wave26/q-pc/trade_home_big_clean.patch (menu M gets number 56, Clean my PC; then docs/BAT_FILES.md row: menu M -> 56)"
+ ],
  "left": [
   "Nothing was run on a real Windows (static checks only): the first real run of MOVE_BOT, PC_SETUP --undo and MONEY_INBOX is the proof."
  ]

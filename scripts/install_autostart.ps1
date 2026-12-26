@@ -25,7 +25,7 @@ if (-not $User) { $User = "$env:USERDOMAIN\$env:USERNAME" }
 
 if (-not $Python) {
     $cmd = Get-Command python -ErrorAction SilentlyContinue
-    if ($cmd) { $Python = $cmd.Source }
+    if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) { throw "python not found; pass -Python C:\path\to\python.exe" }
 if ($Python -like '*\WindowsApps\*') { Write-Warning "python resolves to the Microsoft Store alias ($Python); pass -Python with the real python.exe" }

@@ -49,7 +49,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) {
@@ -119,12 +119,9 @@ $principal = New-ScheduledTaskPrincipal -UserId $User -LogonType Interactive -Ru
 $desc = "Kalshi numbers to the phone (Jarvis), read-only, over the PC's SSH helper. Fallback until the bot's server publishes by itself. Installed $(Get-Date -Format 'yyyy-MM-dd HH:mm') from $Root"
 $task = New-ScheduledTask -Action $action -Trigger $logon -Settings $settings -Principal $principal -Description $desc
 
-if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) {
-    Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false
-}
 try {
     Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
-    Start-ScheduledTask -TaskName $TaskName
+    Start-ScheduledTask -TaskName $TaskName -ErrorAction Stop
 } catch {
     Write-Host "[FIX] could not create the task: $($_.Exception.Message)"
     exit 1

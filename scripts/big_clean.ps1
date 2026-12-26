@@ -46,7 +46,7 @@ if (-not $Quiet -and -not $Elevated -and -not (Test-Admin)) {
 }
 
 $OutDir = Join-Path (Join-Path (Join-Path $Prof 'AppData\Local') 'Olympus') 'big_clean'
-try { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null } catch { $OutDir = $env:TEMP }
+try { New-Item -ItemType Directory -Path $OutDir -Force -ErrorAction Stop | Out-Null } catch { $OutDir = $env:TEMP }
 $Log = Join-Path $OutDir ('big_clean-' + (Get-Date -Format 'yyyyMMdd-HHmm') + '.txt')
 function Note([string]$T) { try { Add-Content -LiteralPath $Log -Value ((Get-Date -Format 'HH:mm:ss') + '  ' + $T) -Encoding UTF8 } catch { }; if (-not $ListOnly) { Write-Host ('  ' + $T) } }
 function GB([double]$B) { if ($B -ge 1GB) { return ('{0:N1} GB' -f ($B / 1GB)) }; if ($B -ge 1MB) { return ('{0:N0} MB' -f ($B / 1MB)) }; return '' }
@@ -352,9 +352,9 @@ try { $done | ForEach-Object { $_.Name } | Set-Content -LiteralPath (Join-Path $
 if (-not $NoDeep -and @($todo | Where-Object { $_.Kind -eq 'junk' }).Count) {
     Tell 'Clearing junk (5 to 20 minutes)'; $ok = $false; $cs = Get-Script 'clean_storage.ps1'; if ($cs) { $ok = Run-Script $cs @('-Yes', '-Extras') 30 }
     & powercfg.exe /h off 2>&1 | Out-Null; if (-not $env:LE_T_NODISM) { Tell 'Clearing old Windows updates'; $p = Start-Process -FilePath 'dism.exe' -ArgumentList '/Online /Cleanup-Image /StartComponentCleanup /Quiet' -WindowStyle Hidden -PassThru; [void](Wait-For { $p.HasExited } 1500) }
-    Add-Line 'Junk' $(if ($ok) { 'Cleared' } else { 'Partly' }) '#FF6EE7A8'
+    Add-Line 'Junk' $(if ($ok) { 'Cleared' } else { 'Partly' }) $(if ($ok) { '#FF6EE7A8' } else { '#FFFF9A9D' })
 }
-if (-not $NoDeep) { Tell 'Freeing memory'; $pc = Get-Script 'pc_care.ps1'; $ok = $false; if ($pc) { $ok = Run-Script $pc @('-Yes') 15 }; Add-Line 'Programs that start by themselves' $(if ($ok) { 'Turned off' } else { 'Not changed' }) '#FF6EE7A8' }
+if (-not $NoDeep) { Tell 'Freeing memory'; $pc = Get-Script 'pc_care.ps1'; $ok = $false; if ($pc) { $ok = Run-Script $pc @('-Yes') 15 }; Add-Line 'Programs that start by themselves' $(if ($ok) { 'Turned off' } else { 'Not changed' }) $(if ($ok) { '#FF6EE7A8' } else { '#FFFF9A9D' }) }
 $F1 = Get-Facts; $freed = [Math]::Max([int64]0, $F1.free - $F0.free)
 Note ('RESULT freed ' + (GB $freed) + '; free now ' + (GB $F1.free) + '; removed ' + $done.Count + '; left ' + $left.Count + '; memory free ' + (GB $F0.ramfree) + ' -> ' + (GB $F1.ramfree) + '; memory slots used ' + $F1.used + ' of ' + $F1.slots + '; ' + (Get-MemAdvice $F1))
 @{ t = (Get-Date).ToString('s'); freed_gb = [Math]::Round($freed / 1GB, 1); free_gb = [Math]::Round($F1.free / 1GB, 1); removed = $done.Count; left = @($left | ForEach-Object { $_.Name }); ram_gb = [Math]::Round($F1.ram / 1GB, 1); slots = $F1.slots; slots_used = $F1.used; memory = (Get-MemAdvice $F1) } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $OutDir 'last.json') -Encoding UTF8

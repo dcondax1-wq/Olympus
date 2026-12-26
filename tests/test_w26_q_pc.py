@@ -116,6 +116,26 @@ def main() -> int:
         two = [text(f"{d}{bt}.bat") for d in ("tools/bat/", "tools/web_public/pc/")]
         check(f"{bt}.bat: pins the script it downloads and passes its options on", all(h in t and "-File $t %*" in t for t in two)
               and raw(f"scripts/{ps}.ps1") == raw(f"tools/web_public/pc/{ps}.ps1"))
+    # ---- undo and failure paths
+    bad = [f"{f}:{i}" for f in PS1 for i, ln in enumerate(text(f).split("\n"), 1)
+           if re.search(r"\$cmd\) \{ \$Python = \$cmd\.Source \}", ln)]
+    check("ps1: a background task never gets the empty Microsoft Store python", not bad, bad)
+    und = {"scripts/pc_care.ps1", "scripts/pc_tune.ps1", "scripts/pc_makeover.ps1", "scripts/desk/desk.ps1"}
+    check("undo files: an unreadable one is kept aside, never written over", all(".unreadable-" in text(f) for f in und))
+    r = text("scripts/pc_care.ps1")
+    check("pc_care: a refused Administrator window is red, in the care and in the undo", "$script:SysOk = $false" in r
+          and "is NOT put back yet" in r and "Only your account's part is done" in r)
+    r = text("scripts/pc_tune.ps1")
+    check("pc_tune undo: an old power plan that is gone falls back to Balanced", "$b = $BaseBalanced" in r)
+    bad = [ln.strip()[:120] for ln in text("scripts/one_time_setup.ps1").split("\n")
+           if "Set-ItemProperty -Path $" in ln and "-ErrorAction" not in ln]
+    check("one_time_setup: a refused Windows Update setting is red, not [OK]", not bad, bad)
+    check("ONE_TIME_SETUP.md: the pasted line runs a file that exists", "\\tools\\bat\\ONE_TIME_SETUP.bat" in text("docs/ONE_TIME_SETUP.md")
+          and "; .\\ONE_TIME_SETUP.bat" not in text("docs/ONE_TIME_SETUP.md"))
+    r = text("scripts/setup_everything.ps1")
+    said = [ln for ln in text("scripts/live_link.ps1").split("\n") if re.search(r"(?<!UNDO_)LIVE_LINK\.bat again", ln)]
+    check("setup_everything: rewrites live_link's 'open that file again' lines (the file now lives in tools\\bat)", said
+          and all("double-click tools\\bat\\LIVE_LINK.bat again" in ln for ln in said) and "(tools\\\\bat\\\\)?LIVE_LINK" in r)
     print(f"\n{sum(RES)}/{len(RES)} passed")
     return 0 if all(RES) else 1
 

@@ -161,20 +161,29 @@ function Test-PagefileTooSmall([bool]$Auto, [int]$MaxMB) { if ($Auto) { return $
 
 # ------------------------------------------------------------------ the state file (written before every change)
 $Changes = New-Object System.Collections.ArrayList
+$StateBad = $false
 function Load-State {
+    $script:StateBad = $false
     $Changes.Clear()
     if (-not (Test-Path -LiteralPath $StateFile)) { return }
     try {
         $o = (Get-Content -LiteralPath $StateFile -Raw -ErrorAction Stop) | ConvertFrom-Json
         foreach ($c in @(P $o 'changes')) { if ($null -ne $c) { [void]$Changes.Add($c) } }
-    } catch { Say 'FIX' "The undo file could not be read: $StateFile ($($_.Exception.Message))" }
+    } catch {
+        $why = $_.Exception.Message
+        # keep the unreadable file: the next save would write over the only record of the old settings
+        $keep = "$StateFile.unreadable-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+        try { Copy-Item -LiteralPath $StateFile -Destination $keep -Force -ErrorAction Stop } catch { $keep = $StateFile }
+        $script:StateBad = $true
+        Say 'FIX' "The undo file could not be read. Kept as $keep; send it to Claude ($why)"
+    }
 }
 function Save-State {
     if ($DryRun) { return }
     try {
         if (-not (Test-Path -LiteralPath $StateDir)) { New-Item -ItemType Directory -Path $StateDir -Force | Out-Null }
         $o = [pscustomobject]@{ v = 2; computer = "$env:COMPUTERNAME"; saved = (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'); changes = @($Changes) }
-        Set-Content -LiteralPath $StateFile -Value ($o | ConvertTo-Json -Depth 6) -Encoding UTF8
+        Set-Content -LiteralPath $StateFile -Value ($o | ConvertTo-Json -Depth 6) -Encoding UTF8 -ErrorAction Stop
     } catch { Say 'FIX' "The undo file could not be written: $($_.Exception.Message)" }
 }
 function Find-Change([string]$Id) { foreach ($c in $Changes) { if ((P $c 'Id') -eq $Id) { return $c } }; return $null }
@@ -473,11 +482,10 @@ function Install-Helpers([string]$TuneKind) {
         $act = New-ScheduledTaskAction -Execute $ps -Argument $kArgs
         $existed = [bool](Get-ScheduledTask -TaskName $KeeperTask -ErrorAction SilentlyContinue)
         Add-Change "task|$KeeperTask" 'task' @{ Target = $KeeperTask; Existed = $existed }
-        if ($existed) { Unregister-ScheduledTask -TaskName $KeeperTask -Confirm:$false -ErrorAction SilentlyContinue }
         $desc = 'Liquidity Engine: NinjaTrader / the bot first, background apps last. Never closes anything. Undo: tools\bat\UNDO_PC_TUNE.bat'
         try {       # S4U: runs as you with no window at all
             $pr = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
-            Register-ScheduledTask -TaskName $KeeperTask -InputObject (New-ScheduledTask -Action $act -Trigger @($daily, $logon) -Settings $set -Principal $pr -Description $desc) -ErrorAction Stop | Out-Null
+            Register-ScheduledTask -Force -TaskName $KeeperTask -InputObject (New-ScheduledTask -Action $act -Trigger @($daily, $logon) -Settings $set -Principal $pr -Description $desc) -ErrorAction Stop | Out-Null
         } catch {
             # Interactive runs in your session: wrap in tools\bat\hidden.vbs so the 15-min run never flashes a console
             $vbsSrc = Join-Path (Split-Path -Parent (Split-Path -Parent $PSCommandPath)) 'tools\bat\hidden.vbs'
@@ -487,7 +495,7 @@ function Install-Helpers([string]$TuneKind) {
                       $act = New-ScheduledTaskAction -Execute (Join-Path $env:WINDIR 'System32\wscript.exe') -Argument ("//B //Nologo `"$vbs`" `"$ps`" " + $kArgs) } catch { }
             }
             $pr = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
-            Register-ScheduledTask -TaskName $KeeperTask -InputObject (New-ScheduledTask -Action $act -Trigger @($daily, $logon) -Settings $set -Principal $pr -Description $desc) -ErrorAction Stop | Out-Null
+            Register-ScheduledTask -Force -TaskName $KeeperTask -InputObject (New-ScheduledTask -Action $act -Trigger @($daily, $logon) -Settings $set -Principal $pr -Description $desc) -ErrorAction Stop | Out-Null
         }
         Say 'OK' "${KeeperTask}: every 15 min, NinjaTrader$(if (-not $Standalone) { ' + the bot' }) first, background apps last (never closes anything)"
     } catch { Say 'SKIP' "$KeeperTask not added: $($_.Exception.Message)" }
@@ -498,8 +506,7 @@ function Install-Helpers([string]$TuneKind) {
         $pr = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
         $existed = [bool](Get-ScheduledTask -TaskName $CareTask -ErrorAction SilentlyContinue)
         Add-Change "task|$CareTask" 'task' @{ Target = $CareTask; Existed = $existed }
-        if ($existed) { Unregister-ScheduledTask -TaskName $CareTask -Confirm:$false -ErrorAction SilentlyContinue }
-        Register-ScheduledTask -TaskName $CareTask -InputObject (New-ScheduledTask -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'Liquidity Engine weekly care (Sunday). Never weekdays 01:15-16:05 ET while trading. Undo: tools\bat\UNDO_PC_TUNE.bat') -ErrorAction Stop | Out-Null
+        Register-ScheduledTask -Force -TaskName $CareTask -InputObject (New-ScheduledTask -Action $act -Trigger $tr -Settings $set -Principal $pr -Description 'Liquidity Engine weekly care (Sunday). Never weekdays 01:15-16:05 ET while trading. Undo: tools\bat\UNDO_PC_TUNE.bat') -ErrorAction Stop | Out-Null
         Say 'OK' "${CareTask}: Sundays 11:00 (Windows temp, component store, Defender quick scan, low priority)"
     } catch { Say 'SKIP' "$CareTask not added: $($_.Exception.Message)" }
 }
@@ -516,6 +523,7 @@ function Undo-One($C) {
                 New-ItemProperty -Path $t -Name $n -Value $v -PropertyType $ty -Force -ErrorAction Stop | Out-Null
                 return "$t\$n back to $b"
             }
+            if (-not (Reg-Read $t $n).Existed) { return "$t\$n was already gone" }
             Remove-ItemProperty -Path $t -Name $n -ErrorAction Stop
             return "$t\$n removed (it was not set before)"
         }
@@ -525,6 +533,7 @@ function Undo-One($C) {
             return "$t back to $b"
         }
         'power' {
+            if (-not $b -or (Run-Powercfg @('/list')).Out -notmatch [regex]::Escape("$b")) { $b = $BaseBalanced }     # the old plan is gone: Balanced
             $r = Run-Powercfg @('/setactive', $b); if ($r.Code -ne 0) { throw "powercfg /setactive ${b}: code $($r.Code)" }
             if (-not $ex) { [void](Run-Powercfg @('/delete', $t)) }
             return "power plan back to $b$(if (-not $ex) { "; '$PlanName' deleted" })"
@@ -547,6 +556,7 @@ function Undo-One($C) {
 function Invoke-Undo {
     Head "UNDO DEEP TUNE$(if ($DryRun) { ' - DRY RUN: shows what would be put back' })"
     Load-State
+    if ($StateBad) { return 1 }
     if ($Changes.Count -eq 0) { Say 'OK' "Nothing to undo (no $StateFile)"; return 0 }
     $left = New-Object System.Collections.ArrayList
     $all = @($Changes); [array]::Reverse($all)

@@ -148,7 +148,7 @@ def main() -> int:
           and "Winlogon" not in ps)
 
     # ------------------------------------------------------------------ docs
-    check("docs: the one-liner does git pull and runs tools/bat/ONE_TIME_SETUP.bat", re.search(r"git pull --ff-only origin main; \.\\ONE_TIME_SETUP\.bat", doc)
+    check("docs: the one-liner runs tools\\bat\\ONE_TIME_SETUP.bat (it updates by itself), no git line of its own", doc.count("; .\\tools\\bat\\ONE_TIME_SETUP.bat") == 1 and "git pull" not in doc
           and "Get-ScheduledTask LiquidityEngine" in doc)
     check("docs: UAC Yes, hidden phrase, Enter = Sim101, NinjaTrader 3 clicks, Autologon, Chrome Remote Desktop",
           all(x in doc for x in ("Yes", "hidden", "Sim101", "Connect on startup", "Autologon", "remotedesktop.google.com")))

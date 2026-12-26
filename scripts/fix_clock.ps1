@@ -113,6 +113,7 @@ if ($Off) {
         Write-Host '  [OK] Windows time settings are back to the Windows defaults (the time service stays on).'
     } catch {
         Write-Host ('  [FIX] Could not put a time setting back: ' + $_.Exception.Message)
+        exit 1
     }
     exit 0
 }

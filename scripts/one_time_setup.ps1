@@ -125,14 +125,14 @@ function Invoke-AdminPart([string]$User, [string]$Py) {
     Step "c. Windows Update: no restart while the bot trades"
     try {
         $ux = 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
-        if (-not (Test-Path $ux)) { New-Item -Path $ux -Force | Out-Null }
+        if (-not (Test-Path $ux)) { New-Item -Path $ux -Force -ErrorAction Stop | Out-Null }
         # active hours 00:00-18:00 New York time (18 h, the most Windows allows), in this PC's own clock
         $etZone = [TimeZoneInfo]::FindSystemTimeZoneById('Eastern Standard Time')
         $d0 = [DateTime]::SpecifyKind((Get-Date).Date, 'Unspecified')
         $ahStart = [TimeZoneInfo]::ConvertTimeToUtc($d0, $etZone).ToLocalTime().Hour
         $ahEnd = [TimeZoneInfo]::ConvertTimeToUtc($d0.AddHours(18), $etZone).ToLocalTime().Hour
-        Set-ItemProperty -Path $ux -Name ActiveHoursStart -Value $ahStart -Type DWord
-        Set-ItemProperty -Path $ux -Name ActiveHoursEnd -Value $ahEnd -Type DWord
+        Set-ItemProperty -Path $ux -Name ActiveHoursStart -Value $ahStart -Type DWord -ErrorAction Stop
+        Set-ItemProperty -Path $ux -Name ActiveHoursEnd -Value $ahEnd -Type DWord -ErrorAction Stop
         Set-ItemProperty -Path $ux -Name SmartActiveHoursState -Value 0 -Type DWord -ErrorAction SilentlyContinue
         Set-ItemProperty -Path $ux -Name IsExpedited -Value 0 -Type DWord -ErrorAction SilentlyContinue        # "Get me up to date" off
         # pause updates for 35 days (the most Windows allows from Settings; afterwards it installs, then you can pause again)
@@ -140,12 +140,12 @@ function Invoke-AdminPart([string]$User, [string]$Py) {
         $until = $from.AddDays(35)
         $inv = [Globalization.CultureInfo]::InvariantCulture      # ':' stays ':' whatever the PC's language
         $f = $from.ToString('yyyy-MM-ddTHH:mm:ssZ', $inv); $u = $until.ToString('yyyy-MM-ddTHH:mm:ssZ', $inv)
-        foreach ($n in @('PauseUpdatesStartTime', 'PauseFeatureUpdatesStartTime', 'PauseQualityUpdatesStartTime')) { Set-ItemProperty -Path $ux -Name $n -Value $f -Type String }
-        foreach ($n in @('PauseUpdatesExpiryTime', 'PauseFeatureUpdatesEndTime', 'PauseQualityUpdatesEndTime')) { Set-ItemProperty -Path $ux -Name $n -Value $u -Type String }
+        foreach ($n in @('PauseUpdatesStartTime', 'PauseFeatureUpdatesStartTime', 'PauseQualityUpdatesStartTime')) { Set-ItemProperty -Path $ux -Name $n -Value $f -Type String -ErrorAction Stop }
+        foreach ($n in @('PauseUpdatesExpiryTime', 'PauseFeatureUpdatesEndTime', 'PauseQualityUpdatesEndTime')) { Set-ItemProperty -Path $ux -Name $n -Value $u -Type String -ErrorAction Stop }
         # no forced restart while you are signed in (the automatic sign-in keeps you signed in)
         $au = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU'
-        if (-not (Test-Path $au)) { New-Item -Path $au -Force | Out-Null }
-        Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DWord
+        if (-not (Test-Path $au)) { New-Item -Path $au -Force -ErrorAction Stop | Out-Null }
+        Set-ItemProperty -Path $au -Name NoAutoRebootWithLoggedOnUsers -Value 1 -Type DWord -ErrorAction Stop
         Say-Ok ("Windows Update paused until {0:yyyy-MM-dd}; active hours 00:00-18:00 ET (= {1}:00-{2}:00 on this PC); no automatic restart while signed in" -f $until.ToLocalTime(), $ahStart, $ahEnd)
     } catch { Say-Fix "Windows Update settings: $($_.Exception.Message). By hand: Settings > Windows Update > Pause updates (5 weeks) and Active hours" }
 

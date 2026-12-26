@@ -120,17 +120,25 @@ function Broadcast-Change([string]$What) {
 
 # ------------------------------------------------------------------ the undo file
 function New-State { [pscustomobject]@{ v = 1; t = (Get-Date).ToString('s'); reg = @(); wallpaper = $null; display = @(); moves = @() } }
+$StateBad = $false
 function Load-State {
+    $script:StateBad = $false
     if (-not (Test-Path -LiteralPath $StateFile)) { return (New-State) }
     try {
         $s = Get-Content -LiteralPath $StateFile -Raw -Encoding UTF8 | ConvertFrom-Json
         return [pscustomobject]@{ v = 1; t = $s.t; reg = @($s.reg | Where-Object { $_ }); wallpaper = $s.wallpaper;
                                   display = @($s.display | Where-Object { $_ }); moves = @($s.moves | Where-Object { $_ }) }
-    } catch { return (New-State) }
+    } catch {   # keep the unreadable file: the next save would write over the only record of the old settings
+        $keep = $StateFile + '.unreadable-' + (Get-Date -Format 'yyyyMMdd-HHmmss')
+        try { Copy-Item -LiteralPath $StateFile -Destination $keep -Force -ErrorAction Stop } catch { $keep = $StateFile }
+        $script:StateBad = $true
+        Say 'FIX' ('The undo file could not be read. Kept as ' + $keep + '; send it to Claude.')
+        return (New-State)
+    }
 }
 function Save-State {
     if ($DryRun) { return }
-    try { $script:State | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $StateFile -Encoding UTF8 } catch { Say '..' ('Could not write the undo file: ' + $_.Exception.Message) }
+    try { $script:State | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $StateFile -Encoding UTF8 -ErrorAction Stop } catch { Say '..' ('Could not write the undo file: ' + $_.Exception.Message) }
 }
 $State = Load-State
 
@@ -404,6 +412,8 @@ function Invoke-Undo {
     Head 'Undo PC makeover'
     if (-not (Test-Path -LiteralPath $StateFile)) { Say 'OK' 'Nothing to undo (no makeover on this account)'; return }
     $s = Load-State
+    if ($StateBad) { $script:UndoLeft = 1; return }
+    $bad = 0
     $mv = @($s.moves); [array]::Reverse($mv); $back = 0
     foreach ($m in $mv) {
         if ((Test-Path -LiteralPath $m.to) -and -not (Test-Path -LiteralPath $m.from)) {
@@ -420,16 +430,16 @@ function Invoke-Undo {
         try {
             if ($r.existed) { New-ItemProperty -LiteralPath $r.path -Name $r.name -Value $r.v -PropertyType $r.kind -Force -ErrorAction Stop | Out-Null }
             else { Remove-ItemProperty -LiteralPath $r.path -Name $r.name -ErrorAction SilentlyContinue }
-        } catch { Say '..' ('Could not put back ' + $r.name + ': ' + $_.Exception.Message) }
+        } catch { $bad++; Say 'FIX' ('Could not put back ' + $r.name + ': ' + $_.Exception.Message) }
     }
-    if (@($s.reg).Count) { Say 'OK' ([string]@($s.reg).Count + ' settings put back') }
+    if (@($s.reg).Count) { Say 'OK' ([string](@($s.reg).Count - $bad) + ' of ' + @($s.reg).Count + ' settings put back') }
     if ($s.wallpaper) {
         try {
-            if ($s.wallpaper.style) { Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name 'WallpaperStyle' -Value $s.wallpaper.style }
-            if ($s.wallpaper.tile) { Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name 'TileWallpaper' -Value $s.wallpaper.tile }
+            if ($s.wallpaper.style) { Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name 'WallpaperStyle' -Value $s.wallpaper.style -ErrorAction Stop }
+            if ($s.wallpaper.tile) { Set-ItemProperty -LiteralPath 'HKCU:\Control Panel\Desktop' -Name 'TileWallpaper' -Value $s.wallpaper.tile -ErrorAction Stop }
             if ($HaveWin) { [void][OlyWin]::SpiStr(0x0014, 0, [string]$s.wallpaper.path, 3) }
             Say 'OK' 'Old wallpaper back'
-        } catch { }
+        } catch { $bad++; Say 'FIX' ('Old wallpaper not put back: ' + $_.Exception.Message) }
     }
     if ($HaveWin) {
         $fs = (Reg-Get 'HKCU:\Control Panel\Desktop' 'FontSmoothing').v
@@ -439,8 +449,10 @@ function Invoke-Undo {
         }
     }
     Broadcast-Change 'ImmersiveColorSet'
-    try { Move-Item -LiteralPath $StateFile -Destination ($StateFile + '.undone-' + (Get-Date -Format 'yyyyMMdd-HHmm')) -Force } catch { }
+    $script:UndoLeft = $bad
+    if (-not $bad) { try { Move-Item -LiteralPath $StateFile -Destination ($StateFile + '.undone-' + (Get-Date -Format 'yyyyMMdd-HHmm')) -Force -ErrorAction Stop } catch { } }
     Restart-Explorer
+    if ($bad) { Say 'FIX' ([string]$bad + ' setting(s) could not be put back (above). The undo file is kept: run tools\bat\UNDO_PC_MAKEOVER.bat again.'); return }
     Say 'OK' 'PC makeover undone. Speed settings from PC care: tools\bat\UNDO_PC_TUNE.bat.'
 }
 
@@ -449,7 +461,8 @@ Write-Host ''
 Write-Host '  ==== PC MAKEOVER: faster, sharper, darker, tidier ====' -ForegroundColor Cyan
 Write-Host '  NinjaTrader and the bot keep running; nothing is deleted; tools\bat\UNDO_PC_MAKEOVER.bat puts it all back.' -ForegroundColor Gray
 if ($DryRun) { Write-Host '  DRY RUN: nothing will change.' -ForegroundColor Yellow }
-if ($Undo) { Invoke-Undo; exit 0 }
+$UndoLeft = 0
+if ($Undo) { Invoke-Undo; if ($UndoLeft) { exit 1 }; exit 0 }
 
 $OpenDisplay = $false
 Head 'Before'
@@ -463,7 +476,7 @@ if (-not $NoSpeed) {
     elseif ($DryRun) { Say '..' 'Would run PC care with -Yes (power plan, startup apps, background apps, animations off)' }
     else {
         Say '..' 'PC care runs now (Windows may ask Yes once for the power plan).'
-        try { & powershell -NoProfile -ExecutionPolicy Bypass -File $care -Yes; $Done.Add('speed (PC care)') } catch { Say '..' ('PC care stopped: ' + $_.Exception.Message) }
+        try { & powershell -NoProfile -ExecutionPolicy Bypass -File $care -Yes; if ($LASTEXITCODE -eq 0) { $Done.Add('speed (PC care)') } else { Say 'FIX' 'PC care did not finish: double-click tools\bat\PC_CARE.bat on its own.' } } catch { Say '..' ('PC care stopped: ' + $_.Exception.Message) }
     }
 }
 Invoke-Text
@@ -476,13 +489,13 @@ Head 'After'
 Start-Sleep -Seconds 2
 $after = Snap
 Show-Snap $after 'After'
-if ($after.upDays -ge 7) { $Tips.Add('This PC has run ' + $after.upDays + ' days without a restart: restart it Saturday (BOTS_BACK.bat brings NinjaTrader and the bots back).') }
+if ($after.upDays -ge 7) { $Tips.Add('This PC has run ' + $after.upDays + ' days without a restart: restart it Saturday (tools\bat\BOTS_BACK.bat brings NinjaTrader and the bots back).') }
 if ($after.ramUsed -ge 85) {
     $hog = $after.top | Where-Object { $_.n -notmatch '^(NinjaTrader|python|pythonw|System|Memory Compression|explorer|dwm)$' } | Select-Object -First 1
     if ($hog) { $Tips.Add('Memory is ' + $after.ramUsed + '% full; the biggest extra program is ' + $hog.n + ' (' + $hog.gb + ' GB): close it while trading.') }
 }
 $nt = $after.top | Where-Object { $_.n -eq 'NinjaTrader' } | Select-Object -First 1
-if ($nt -and $nt.gb -ge 3) { $Tips.Add('NinjaTrader uses ' + $nt.gb + ' GB: close chart tabs you do not watch, or fewer days to load (NO_CHART_MODE.bat keeps the bot fed with no chart).') }
+if ($nt -and $nt.gb -ge 3) { $Tips.Add('NinjaTrader uses ' + $nt.gb + ' GB: close chart tabs you do not watch, or fewer days to load (tools\bat\NO_CHART_MODE.bat keeps the bot fed with no chart).') }
 if ($after.gpuDriverDays -ge 730) { $Tips.Add('The graphics driver is ' + [int]($after.gpuDriverDays / 365) + ' years old: Windows Update > Advanced options > Optional updates.') }
 foreach ($t in $Tips) { Say 'TIP' $t }
 
