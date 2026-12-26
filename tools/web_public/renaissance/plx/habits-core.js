@@ -171,14 +171,15 @@ export function compare(days, yes, val) {
 export function together(habits, log, checks, doneCount, today) {
   const from = addDays(today, -LOOK_BACK), days = []; for (let d = from; d < today; d = addDays(d, 1)) days.push(d);   // today is not over: it never counts
   const c = (d) => checks[d] || {}, rows = [];
+  const tasks = days.filter((d) => doneCount[d]).length >= MIN_N ? (d) => doneCount[d] || 0 : () => null;   // almost no finished tasks written down: nothing to compare
   const used = (d) => !!(checks[d] || doneCount[d] || (log[d] && Object.keys(log[d]).length));   // a day he never opened the planner says nothing
   rows.push({ id: 'sleep-energy', what: 'energy', label1: `Slept ${SLEEP_LINE} h or more`, label0: `Slept under ${SLEEP_LINE} h`, ...compare(days, (d) => (c(d).sleep == null ? null : c(d).sleep >= SLEEP_LINE), (d) => c(d).energy) });
-  rows.push({ id: 'sleep-tasks', what: 'tasks', label1: `Slept ${SLEEP_LINE} h or more`, label0: `Slept under ${SLEEP_LINE} h`, ...compare(days, (d) => (c(d).sleep == null ? null : c(d).sleep >= SLEEP_LINE), (d) => doneCount[d] || 0) });
+  rows.push({ id: 'sleep-tasks', what: 'tasks', label1: `Slept ${SLEEP_LINE} h or more`, label0: `Slept under ${SLEEP_LINE} h`, ...compare(days, (d) => (c(d).sleep == null ? null : c(d).sleep >= SLEEP_LINE), tasks) });
   for (const h of habits.filter((x) => !x.archived).slice(0, 12)) {
     const st = startOf(h, log, today), yes = (d) => (d < st || !used(d) ? null : did(log, d, h.id)), w = { label1: `Days with ${h.name}`, label0: 'Days without' };
     rows.push({ id: h.id + '-energy', h: h.id, what: 'energy', ...w, ...compare(days, yes, (d) => c(d).energy) });
     rows.push({ id: h.id + '-sleep', h: h.id, what: 'sleep', ...w, ...compare(days, yes, (d) => c(addDays(d, 1)).sleep) });   // the night after: written the next morning
-    rows.push({ id: h.id + '-tasks', h: h.id, what: 'tasks', ...w, ...compare(days, yes, (d) => doneCount[d] || 0) });
+    rows.push({ id: h.id + '-tasks', h: h.id, what: 'tasks', ...w, ...compare(days, yes, tasks) });
   }
   const ready = rows.filter((r) => r.ready); for (const r of ready) r.clear = r.p < 0.05 / ready.length && Math.abs(r.diff) > 0;
   const size = { energy: 1, sleep: 1, tasks: 1.5 };

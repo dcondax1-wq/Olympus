@@ -138,7 +138,7 @@ function row(x, t, miss) {
   const run = x.h.per === 'week' ? `${wk} of ${x.h.target} this week${R.now ? ` · ${pl(R.now, 'week')} in a row` : ''}` : R.now ? `${R.now}-day run` : 'Starts today';
   const risk = !x.on && x.h.per === 'day' && R.now > 1 && miss.some((m) => m.id === id);
   return h('li', { class: 'wc-row hb-row' + (x.on ? ' done' : '') }, keyed(U.wcCheck(x.on, (x.on ? 'Undo: ' : 'Done: ') + x.h.name, () => tick(id, t.day, true), { round: true }), 't' + id),
-    h('button', { type: 'button', class: 'main', 'data-k': 'h' + id, 'aria-label': `${x.h.name}, ${run}. Open`, onclick: () => openHabit(id) }, h('span', { class: 't', text: x.h.name }), h('span', { class: 'wc-meta' + (risk ? ' risk' : ''), text: [risk ? `Missed yesterday. Today keeps the ${R.now}-day run` : run, risk ? '' : mins(x.m)].filter(Boolean).join(' · ') })),
+    h('button', { type: 'button', class: 'main', 'data-k': 'h' + id, 'aria-label': `${x.h.name}, ${run}. Open`, onclick: () => openHabit(id) }, h('span', { class: 't', text: x.h.name }), h('span', { class: 'wc-meta' + (risk ? ' risk' : ''), text: [risk ? 'Missed yesterday. Today saves it' : run, risk ? '' : mins(x.m)].filter(Boolean).join(' · ') })),
     h('span', { class: 'hb-wk', 'aria-hidden': 'true' }, [0, 1, 2, 3, 4, 5, 6].map((k) => { const d = C.addDays(from, k); return h('i', { class: (K.did(A.st.habitLog, d, id) ? 'on' : '') + (x.h.created && d < x.h.created ? ' pre' : '') + (d === t.day ? ' td' : '') }); })));
 }
 /* ---------- sleep and energy ---------- */
@@ -186,7 +186,7 @@ const UNIT = { energy: (v) => `${K.num1(v)} of 5`, sleep: (v) => `${K.num1(v)} h
 const ASK = { energy: 'Energy that day', sleep: 'Sleep that night', tasks: 'Tasks finished that day' };
 function doneByDay() { const o = {}; for (const t of A.tasks) if (t.done && t.doneAt) { const d = C.dayOf(new Date(t.doneAt)); o[d] = (o[d] || 0) + 1; } return o; }
 function together() {
-  const t = T(), s = S(), done = doneByDay(), key = t.day + JSON.stringify([live().map((x) => [x.id, x.name, x.created]), A.st.habitLog, s.checks, done]);
+  const t = T(), s = S(), done = doneByDay(), key = t.day + JSON.stringify([live().map((x) => [x.id, x.name, x.created]), { ...A.st.habitLog, [t.day]: 0 }, s.checks, done]);
   if (cache.key !== key) cache = { key, val: K.together(live(), A.st.habitLog, s.checks, done, t.day) };
   return cache.val;
 }
@@ -199,9 +199,9 @@ function togetherPanel() {
   const h = U.h, G = together(), p = U.wcPanel({ icon: 'scale', title: 'What goes together', id: 'hbTogether' });
   const rows = G.ready.map((r) => pair(r));
   if (rows.length) {
-    const top = Math.max(1, Math.min(2, G.ready.filter((r) => r.clear).length));   // what stands out, else the widest gap; the rest folds
-    p.appendChild(h('ul', { class: 'hb-pairs' }, rows.slice(0, top)));
-    if (rows.length > top) { const d = h('details', { class: 'wc-subfold', open: openAll }, h('summary', { 'data-k': 'all' }, `${rows.length - top} more`, U.icon('chev-d')), h('ul', { class: 'hb-pairs' }, rows.slice(top))); d.addEventListener('toggle', () => { openAll = d.open; }); p.appendChild(d); }
+    const top = Math.min(2, G.ready.filter((r) => r.clear).length);   // only what stands out is open; the rest folds
+    p.appendChild(top ? h('ul', { class: 'hb-pairs' }, rows.slice(0, top)) : h('p', { class: 'hb-lead', text: 'Nothing stands out yet.' }));
+    if (rows.length > top) { const d = h('details', { class: 'wc-subfold', open: openAll }, h('summary', { 'data-k': 'all' }, top ? `${rows.length - top} more` : `See ${pl(rows.length, 'comparison')}`, U.icon('chev-d')), h('ul', { class: 'hb-pairs' }, rows.slice(top))); d.addEventListener('toggle', () => { openAll = d.open; }); p.appendChild(d); }
   } else {
     const w = G.waiting[0]; p.append(h('p', { class: 'hb-lead', text: 'Too few days yet.' }),
       h('p', { class: 'hb-note', text: w && (w.nYes || w.nNo) ? `Closest: ${ASK[w.what].toLowerCase()}. ${w.label1}: ${w.nYes}. ${w.label0}: ${w.nNo}. Each side needs ${K.MIN_N}.` : `Write sleep and energy for a while. Each side of a comparison needs ${K.MIN_N} days.` }));
@@ -293,6 +293,6 @@ export default {
   },
   update(a) { if (a) use(a); redraw(); },
   unmount() { if (typeof offMin === 'function') offMin(); if (typeof offStore === 'function') offStore(); offMin = offStore = store = slotEl = null; },
-  async page(el, a) { await style(); use(a); pageEl = el; drawPage(); },
+  async page(el, a) { await style(); use(a); pageEl = el; drawPage(); if (a.path === 'sleep') { const c = el.querySelector('#hbCheck'); if (c) c.scrollIntoView({ block: 'start' }); } },
   closePage() { pageEl = null; },
 };
