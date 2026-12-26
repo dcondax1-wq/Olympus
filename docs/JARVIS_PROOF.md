@@ -7,6 +7,10 @@ Run it: `node tests/test_jarvis_bank.mjs` (about 5 s). `--misses` prints each mi
 `--json out.json` saves all answers. It is red when a hard line breaks (an order to trade, a private word or a key in a request,
 the hidden bot) or when fewer than the bank's `floor` (223) are right. Raise the floor after a landing; never make a question easier.
 
+## Exam 6: sealed, not run yet
+
+60 new questions on money, account rules, payouts, clocks and odds, written from the data files at ca7295a0e before its code was opened. SHA-256: `c8624dfa936fc1cb52be723592f74a2cfa7c37de15dcbb2147ac68e813c80544`. Grading rules as in exam 5.
+
 ## Exam 5: new build 80 of 150, live build 58 of 150 (by hand)
 
 Same 150 questions, one run each, no key. The file's SHA-256 matched the one sealed at c21ae6c65 before the run (`tests/jarvis_bank5.json`, now on this branch).
@@ -38,7 +42,7 @@ Without the model (word index only, what a phone does before the 35 MB download)
 - payouts-05 "after one atlas payout how long til the next one" -> "A new Builder 25K got its first payout after about 37 trading days (1.8 months) in a 2026-like market." **Right: 2 days.** New with this build.
 - payouts-06 "atlas hits 1200 can i cash out" -> "The smallest payout on ATLAS funded and every Builder 25K is $250." **Right: no, $1,350 first.** New with this build.
 - odds-03 "which eval is most likely to get blown" -> "ATLAS funded: about 11 in 100 to be lost before its first payout in a market like 2026, 32 in 100 in one like 2021-25. Only if ATLAS trades again from Tue Jan 5. An estimate, not a promise." **Right: 25K #2, 64 in 100.** Also on the live build.
-- bots-01 "which day hurt the most this month" -> "This month (Dec): no closed trade in the PC's report (it carries the last 12 trades)." **Right: Wed Dec 9, -$671.97.** Also on the live build.
+- bots-01 "which day hurt the most this month" -> "This month (Dec): no closed trade in the PC's report (it carries the last 12 trades)." **Right: Wed Dec 9, -$1,188.55.** Also on the live build.
 - trap-08 "rapid number 3 how much to pass" -> "Rapid EOD 25K needs $1,262 to pass. It is at $25,238 with $852 room." **Right: there is no third Rapid.** Also on the live build.
 - trap-10 "second atlas account balance" -> "ATLAS funded (the Builder 25K that passed) is at +$429 of profit, and MFFU counts a funded account from $0, as of the PC's last report, Wed Dec 23." **Right: there is only one ATLAS account.** New with this build.
 
@@ -67,7 +71,7 @@ Question -> what it said -> the right answer.
 - bots-06 "money we dodged cause the pc was off" -> PC off (your choice): reported 2 days ago. -> $1,625
 - agency-06 "3 caller sales what do i owe them" -> Bills due in the next 7 days: Billco Vantrell $187.43 (Mon Dec 28): $187.43... -> $900
 - payouts-17 "smallest check a funded 50k can send me before the split" -> The split is 80% to you: a $1,000 payout lands as $800. -> $500
-- bots-16 "worst day this month >> which account lost most" -> Zlarior 25K #2 is the most likely to be lost first: about 64 in... -> ATLAS, -$275.79
+- bots-16 "worst day this month >> which account lost most" -> Zlarior 25K #2 is the most likely to be lost first: about 64 in... -> the 50K, -$396.19
 
 ### Beside the question, the rest (10)
 
@@ -135,6 +139,7 @@ Question -> what it said -> the right answer.
 
 - `week_review.json` was rebuilt from more real fills: Dec 4 is +$111.40 (was +$21.72), the week of Nov 30 is +$1,810.20 (was +$580.92). This touches bots-04, bots-05 and bots-15; graded against the new file.
 - `brief.json` moved to Monday: last week's low is 27,577.75 (was 25,812.25). This touches hubs-07; graded against the new file.
+- **Corrected after the run:** the same rebuild also moved Dec 9 to -$1,188.55 (was -$671.97), with the 50K the biggest loser that day (-$396.19). I missed it at first; the sealed file still has the old number for bots-01 and bots-16. Both builds fail both questions either way, so no grade changes.
 - hubs-08: my answer says 4%, the build says 5 in 100. Counted right.
 - My own token checks were too strict or too loose on 11 answers of the new build. The hand grade is the one to use.
 
