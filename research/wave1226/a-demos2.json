@@ -1,6 +1,6 @@
 {
  "lane": "a-demos2",
- "done": false,
+ "done": true,
  "summary": "Six more sample sites to show a prospect (gym, law office, contractor, pet groomer, med spa, bakery), 14 pages, each with one thing to touch.",
  "items": [
   {
@@ -117,6 +117,11 @@
    "t": "Checks for the 14 pages: no invented reviews, no outside files, at most 109 kB first load, readable colours in both modes, links that exist",
    "k": "test",
    "p": "tests/test_w26_a_demos2.py"
+  },
+  {
+   "t": "Tried the numbers behind the tools: plates, plan costs, budget ranges, grooming prices, oven times and event dates at set clocks and choices",
+   "k": "result",
+   "p": "tools/web_public/agency/demos/"
   }
  ],
  "wire": [
