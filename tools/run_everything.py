@@ -72,6 +72,20 @@ def code_info(sha) -> dict:
         return {}
 
 
+def back_after_off(today: str, off_days, heard: str | None = None) -> bool:
+    """The bot has not run since a planned-off stretch: he stopped it himself before it, so BOTS_BACK.bat would start it NOT armed
+    (docs/BOTS_BACK.md) and no account would get its keep-alive: START_BOT.bat is the click (rehearsal of Mon 12-28, wave 12-26).
+    True when an off day lies in the 2 days before `today`, or anywhere between the PC's last post (`heard`) and today."""
+    try:
+        t = dt.date.fromisoformat(today)
+        lo = t - dt.timedelta(days=2)
+        if heard:
+            lo = min(lo, max(dt.date.fromisoformat(heard), t - dt.timedelta(days=30)))
+        return any(lo <= dt.date.fromisoformat(str(d)[:10]) < t for d in off_days or [])
+    except (TypeError, ValueError):
+        return False
+
+
 def _d(x) -> dict:
     return x if isinstance(x, dict) else {}
 
@@ -177,6 +191,8 @@ def _check(post, now, off_days, hide, code=None) -> dict:
         out["pc"] = f"PC SILENT, {heard}"
         need("pc", "the PC is not posting")
         out["next"], out["then"] = clicks[0], clicks[1:]
+        if back_after_off(today, off_days, dt.datetime.fromtimestamp(int(t), ET).date().isoformat() if age is not None else None):
+            out["next"] = "Turn the PC on, then " + CLICK["start"][0].lower() + CLICK["start"][1:]
         return out
 
     rp, pc = _d(L.get("reporter")), _d(L.get("pc"))
@@ -207,7 +223,9 @@ def _check(post, now, off_days, hide, code=None) -> dict:
             out.pop("lit_paused", None)
     except Exception:  # noqa: BLE001
         pass
-    stopped = "bot stopped" in off and "bot server down" not in off      # the server answers, the bot stays off: his Stop
+    # the server answers and the bot stays off = his Stop; so is a bot that has not run since his days off
+    stopped = bool(off) and (("bot stopped" in off and "bot server down" not in off) or
+                             ("bot server down" in off and back_after_off(today, off_days)))
     for o in off:
         need("connect" if o == "NinjaTrader disconnected" else "start" if stopped else "bot", o)
 

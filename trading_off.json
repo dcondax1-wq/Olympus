@@ -1,0 +1,6 @@
+{
+ "set": "2026-12-22T05:30",
+ "until": "2027-01-05",
+ "keepalive": true,
+ "why": "Owner 2026-12-22: no trades at all, only the 7-day keep-alive. The PC's own pause file (data/entry_pause.json) can be lost in a power cut; this copy comes with every update (engine/entry_pause.py standing()). Change or remove it only on the owner's own words; renewing the pause = change this date too."
+}

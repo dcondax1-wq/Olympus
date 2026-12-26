@@ -1468,9 +1468,10 @@ def _hand_note(key) -> str:
             f"python -X utf8 -m engine.keepalive --traded {key}).")
 
 
-def _final_refusal(bot, st, C, a, key, now, why, out, Q, force: bool = False):
+def _final_refusal(bot, st, C, a, key, now, why, out, Q, force: bool = False, after: int | None = None):
     """The last attempt of the day failed (or the window ran out with the keep-alive blocked: force): tell the owner to place
-    it by hand (once a day; when ntfy does not take it, retried every ALERT_RETRY_S until the hand-trade time)."""
+    it by hand (once a day; when ntfy does not take it, retried every ALERT_RETRY_S until the hand-trade time).
+    after = the ET minute the bot's other keep-alives are closed by: a hand trade before it could sit opposite one of them (a hedge)."""
     if not force and int(a.get("tries") or 0) < MAX_TRIES and in_window(now + RETRY_S) and fits(now + RETRY_S, C["hold_s"]):
         return                                           # a retry is still possible today
     day = trading_day(now)
@@ -1479,7 +1480,8 @@ def _final_refusal(bot, st, C, a, key, now, why, out, Q, force: bool = False):
     e = _et(now)
     until = _dt.datetime(e.year, e.month, e.day, hb // 60, hb % 60, tzinfo=ET).timestamp()
     p = {"key": k, "code": "keepalive", "title": f"Keep-alive on {a.get('label') or key} did not go through",
-         "body": f"{str(why)[:160]}. Place 1 MNQ by hand on this account before {_hm(hb)} ET (in and out, about "
+         "body": f"{str(why)[:160]}. Place 1 MNQ by hand on this account "
+                 f"{f'between {_hm(after)} and' if after and _mod(now) < after < hb else 'before'} {_hm(hb)} ET (BUY 1, then close it, about "
                  f"-{money(EXPECTED_COST)}). {_hand_note(key)}"}
     row = {"key": key, "do": "refused_alert"}
     if _queue(Q, st, bot, "problem", p, now, row=row, once=True, until=until):
@@ -1557,14 +1559,30 @@ def _plan_all(bot, st, C, T, now, px, bar_t, out, Q, book=None) -> bool:
     busy_any = any(a.get("phase") in ACTIVE for a in acc.values())
     today = trading_day(now)
     cover = []
+    # wave 12-26: the account whose MFFU clock ran longest goes first. The window holds about 7 trades one after the other; a bot that
+    # came up at 15:46 took the 50K (last day tomorrow) and left a funded account (last day TODAY) without one.
+    L = []
     for g in T:
+        if _plan_id(g) is None:
+            continue
+        try:
+            days, start = account_days(bot, g, C, now)
+            first = last_of(days, start)[0] or "9999"
+        except Exception as e:  # noqa: BLE001  (reading them all up front must never let ONE unreadable account stop the other four)
+            _note(bot, st, g["key"], f"its trade days could not be read ({e.__class__.__name__})", now)
+            w = window(today)                              # not in `cover`: the plain 7-day alert keeps warning about it too
+            if C["accounts"].get(g["key"]) is True and w and w[0] <= _mod(now) < hand_by(today) and not fits(now + POLL_S, C["hold_s"]):
+                dirty = True
+                _final_refusal(bot, st, C, {"label": g["label"], "tries": MAX_TRIES}, g["key"], now,
+                               "the bot could not read when this account last traded, so it left it alone (MFFU's limit: 7 days)",
+                               out, Q, force=True, after=exit_by(today))
+            continue
+        L.append((first, len(L), g, days, start))
+    for _, _, g, days, start in sorted(L, key=lambda x: x[:2]):
         key = g["key"]
         on = C["accounts"].get(key) is True
         pid = _plan_id(g)
-        if pid is None:
-            continue
         sim = bool(getattr(g["adapter"], "sim", False)) and is_real(bot)
-        days, start = account_days(bot, g, C, now)
         dirty = _remember(st, key, g.get("_exact")) or dirty      # the fill days outlive a restart
         a = acc.get(key) or {}
         last, never = last_of(days, start)
@@ -1580,6 +1598,8 @@ def _plan_all(bot, st, C, T, now, px, bar_t, out, Q, book=None) -> bool:
             continue
         P = plan(last, now, lead=C["lead_sessions"])
         P.update(never=never, start=start)
+        if on and not sim and a.get("phase") not in ACTIVE:
+            dirty = _missed(bot, st, C, g, a, last, now, out, Q) or dirty
         if not (P["due"] or P["eve"]):
             continue
         sd = _stood_down(bot, g, now)
@@ -1663,6 +1683,31 @@ def _plan_all(bot, st, C, T, now, px, bar_t, out, Q, book=None) -> bool:
         busy_any = True
         dirty = True
     return _set_cover(st, cover, now) or dirty
+
+
+def _missed(bot, st, C, g, a, last, now, out, Q) -> bool:
+    """wave 12-26: today was this account's keep-alive day and none can come any more (the bot came up too late, or the other
+    accounts used the window up), and nobody had said so: the day after the window plan() already names the NEXT session, so a
+    funded account on MFFU's last day passed in silence. Tells the owner once to trade it by hand while that is still possible
+    (the same alert key as a refusal: never two for one account and day). Places nothing."""
+    key, day = g["key"], trading_day(now)
+    w = window(day)
+    if not w or _et(now).date().isoformat() != day or not may_trade_today(C, key, day):
+        return False
+    k = f"ka:refused:{key}:{day}"
+    if not (w[0] <= _mod(now) < hand_by(day)) or fits(now, C["hold_s"]) or k in st["sent"] \
+            or any(isinstance(x, dict) and x.get("k") == k for x in st.get("retry") or []):       # told already, with its real reason
+        return False
+    m0 = _dt.datetime.combine(_date(day), _dt.time(0), ET).timestamp()
+    P = plan(last, m0, lead=C["lead_sessions"])            # this morning's plan (now the window reads as over)
+    if not P["due"] or _stood_down(bot, g, now):
+        return False
+    left = (_date(P["hard"]) - _date(day)).days
+    why = (f"no time left in today's window ({_hm(w[0])}-{_hm(w[1])} ET) and MFFU's last day for this account is "
+           + ("TODAY" if left == 0 else f"{_date(P['hard']):%a %m-%d}" if left > 0 else f"over ({P['hard']})"))
+    n = len(out)
+    _final_refusal(bot, st, C, {**a, "label": g["label"], "tries": MAX_TRIES}, key, now, why, out, Q, force=True, after=exit_by(day))
+    return len(out) > n
 
 
 def may_trade_today(C, key, today) -> bool:
