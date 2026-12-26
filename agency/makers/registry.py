@@ -2,6 +2,7 @@
 
 One line per service: id -> (its own command, or None; our maker). When agency/<module>.py understands --intake, deliver runs that command
 (`python -m agency.<module> --intake FILE --out DIR`) and uses our maker only when the module is missing or fails, and says so in the table.
+Ads, email and local search use the specialists' builders through agency/makers/specialists.py (Node), with our own page as the cover.
 To plug in another lane's tool: put its module name in the first place. Nothing else changes.
 """
 from __future__ import annotations
@@ -10,20 +11,20 @@ import json
 import os
 
 from agency import HERE, ROOT
-from agency.makers import papers, talk, web
+from agency.makers import papers, specialists, talk, web
 
 FILE = os.path.join(ROOT, "tools", "web_public", "agency", "ops", "services.json")
 MAKERS = {
     "proposal": ("proposal", papers.proposal),
     "website": ("build_site", web.website),
     "care": (None, papers.care),
-    "seo": ("seo", web.seo),
+    "seo": (None, specialists.seo),
     "google": (None, web.google),
     "reviews": ("reviews", talk.reviews),
     "calls": (None, talk.calls),
     "social": ("social", talk.social),
-    "ads": ("ads", talk.ads),
-    "email": ("email", talk.email),
+    "ads": (None, specialists.ads),
+    "email": (None, specialists.email),
     "brand": (None, web.brand),
     "portal": (None, papers.portal),
 }

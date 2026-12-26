@@ -150,6 +150,8 @@ def check(raw: dict, folder: str = ".") -> tuple:
     if raw.get("photos") is not None and not isinstance(raw["photos"], list):
         bad.append('"photos" should be a list, like ["van.jpg", "team.jpg"].')
     words = " ".join([str(raw.get("tagline") or ""), str(raw.get("about") or "")] + [" ".join(s) for s in services_of(raw.get("services"))])
+    for s in raw.get("services") if isinstance(raw.get("services"), list) else []:        # their longer text and price go on the website too
+        words += " " + " ".join(map(str, s.values() if isinstance(s, dict) else s if isinstance(s, (list, tuple)) else [s]))
     m = MADE_UP.search(words)
     if m:
         bad.append(f'The text says "{m.group(0)}". Real praise stays on their Google page, not in text we write. Reword it.')
@@ -209,6 +211,7 @@ class Job:
         if self.address and self.town.lower() in self.address.lower():          # the intake form writes the whole address in one box
             self.address_line = self.address
         self.owner, self.review_url, self.google_url = t("owner_name"), t("google_review_url"), t("google_url")
+        self.trade_word, self.you, self.mail, self.more, self.google_desc = self.trade_text.lower(), "", None, [], ""      # set by deliver and the specialists
         self.facebook, self.instagram, self.color = t("facebook"), t("instagram"), color_of(raw) or self.trade["accent"]
         self.own_color, self.mark_svg = bool(color_of(raw)), ""
         self.book = PB.load()
