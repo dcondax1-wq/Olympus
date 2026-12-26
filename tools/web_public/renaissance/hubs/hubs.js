@@ -386,7 +386,7 @@ function fold(S) {
   /* the 3D view re-centres in whatever room the sheet leaves (also when a line wraps or a list opens); never measured inside a frame */
   /* the round JARVIS button follows the card's top edge (12-26): it loads late and only looks when told */
   let jt = 0; const orb = () => { clearTimeout(jt); jt = setTimeout(() => { if (W.JARVIS_ANY && W.JARVIS_ANY.place) W.JARVIS_ANY.place(); }, 340); };
-  if (W.ResizeObserver) new ResizeObserver(orb).observe(c);
+  if (W.ResizeObserver) new ResizeObserver(() => { if (W.JARVIS_ANY && W.JARVIS_ANY.card) W.JARVIS_ANY.card(c); else orb(); }).observe(c);
   let looks = 0; const wait = setInterval(() => { if ((W.JARVIS_ANY && W.JARVIS_ANY.place && W.HUB && W.HUB.ready) || ++looks > 40) { clearInterval(wait); orb(); setTimeout(orb, 1200); } }, 400);
   if (W.ResizeObserver) new ResizeObserver(() => { if (S.built && S.renderer) { room(S, true); if (S.still) draw(S, S.t, 0); } }).observe(c);
 }

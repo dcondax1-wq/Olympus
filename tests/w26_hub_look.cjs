@@ -63,10 +63,13 @@ function orb(when) {
         await p.waitForTimeout(2000); const err = await p.evaluate(() => (window.HUB && window.HUB.error) || ''); if (err) faults.push('HUB.error ' + err);
         const st = path.join(shots || path.join(ROOT, 'scratch'), id + '-' + name + '.jpg'); const buf = await p.screenshot({ type: 'jpeg', quality: 80 }); if (shots) fs.writeFileSync(st, buf);
         faults.push(...await p.evaluate(audit));
-        await p.waitForTimeout(700); faults.push(...await p.evaluate(orb, 'closed'));
+        await p.waitForTimeout(700); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await p.evaluate(orb, 'closed'));
         const f = await p.evaluate(() => window.HUB && window.HUB.frames);
         const opened = await p.evaluate(() => { const c = document.querySelector('.hub-more, .hub-sheet button[aria-expanded="false"], .fk-open'); if (c) c.click(); return !!c; });
-        if (opened) { await p.waitForTimeout(1400); faults.push(...await p.evaluate(orb, 'open'));
+        if (opened) {      // the whole way up, not one moment of it; then at rest
+          for (let k = 0; k < 14; k++) { faults.push(...(await p.evaluate(orb, 'opening')).filter((x) => / on the card/.test(x))); await p.waitForTimeout(150); }
+          let top = null; for (let k = 0; k < 12; k++) { const n = await p.evaluate(() => { const c = document.querySelector('.hub-card'); return c ? Math.round(c.getBoundingClientRect().top) : 0; }); if (n === top) break; top = n; await p.waitForTimeout(400); }
+          await p.waitForTimeout(900); await p.waitForFunction(() => { const h = document.getElementById('jarvis-any'); return h && !h.hasAttribute('data-away'); }, null, { timeout: 6000 }).catch(() => {}); faults.push(...await p.evaluate(orb, 'open'));
           if (shots) await p.screenshot({ path: path.join(shots, id + (name === 'phone-dark' ? '-open.jpg' : '-' + name + '-open.jpg')), type: 'jpeg', quality: 80 }); }
         console.log(`${id} ${name}: ${faults.length ? 'FAULT ' + [...new Set(faults)].join('; ') : 'ok'} (ready ${ready} ms, frames ${f})`);
       } catch (e) { faults.push('open: ' + e.message.slice(0, 160)); console.log(`${id} ${name}: FAULT ${faults.join('; ')}`); }

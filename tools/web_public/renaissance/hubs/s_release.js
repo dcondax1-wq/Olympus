@@ -41,7 +41,7 @@ const hub = {
   one({ r }) {
     const n = nextRelease(r.next); if (!n) { hub.oneK = 'Usual'; if (window.HUB) window.HUB.oneK = 'Usual'; return r.headline; }
     const y = r.study[n[1]].years.slice(-1)[0], pts = Math.round(y[2] / 100 * r.level / 5) * 5, ex = ahead(r, n[0], n[1]);
-    return LONG[n[1]] + ', ' + dname(n[0]) + ' ' + H.md(n[0]) + ' at ' + TIME[n[1]] + ' ET.' + (ex ? ' The crowd expects ' + ex + '.' : '') + ' This year NQ usually moved about ' + pts + ' points in the first 5 minutes.';
+    return LONG[n[1]] + ', ' + dname(n[0]) + ' ' + H.md(n[0]) + ' at ' + TIME[n[1]] + ' ET.' + (ex ? ' The crowd expects ' + ex + '.' : '') + ' This year NQ usually stood about ' + pts + ' points from the news price after 5 minutes.';
   },
   async data() { const r = await json('../../nq/hubs/release.json').catch(() => { throw new Error('the release days did not load. Check the signal and open this page again.'); }); return { r, E: r.events.map((e) => ({ k: e[0], d: e[1], m5: e[2], h1: e[3], day: e[4], c: e[5], path: e[6], s: e[7], sc: e[8] })) }; },
   text({ r, E }) {
