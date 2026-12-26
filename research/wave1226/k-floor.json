@@ -1,0 +1,12 @@
+{"lane":"k-floor","done":false,"summary":"Kalshi Lab opens on an agency floor: one desk a strategy, honest dollars a week, today's paper bets and the road to a proven edge. Today it says plainly: 0 settled bets, no proven edge.",
+"items":[
+{"t":"A 3D trading floor built from the page's own data: a desk for each strategy, the lamp burns when it is in the scanner, steps show how strong the proof is, the screen shows its tested result, the wall has 100 bulbs for 100 settled paper bets (0 lit tonight)","k":"new","p":"kalshilab/#/floor"},
+{"t":"Board ranked by honest dollars a week with a $100 / $1,000 switch; reads data/ranking.json when the captain's file is there and says 'not worked out yet' until then","k":"new","p":"kalshilab/#/floor"},
+{"t":"Tap a desk: its real paper record, past test with its range and bet count, longest losing run, why it might work and what would close it","k":"new","p":"kalshilab/#/floor/metals_clock"},
+{"t":"Today on paper: each bet with price paid, our chance, last scanned price and the reason; with no bet it says so and names the next clock test in New York time, skipping holidays","k":"new","p":"kalshilab/#/floor"},
+{"t":"The road to a proven edge: five gates from the risk policy (1 bet, 30 events, 100 bets, low end above zero, beats the market price), then the owner's decision","k":"new","p":"kalshilab/#/floor"},
+{"t":"What 100 bets of 2% could do to $100, $1,000 or his own balance if the past test was right, half right or luck; simulated on the phone and labelled so","k":"new","p":"kalshilab/#/floor"},
+{"t":"Live odds cannot be read by our page: Kalshi answers browsers only from its own site (403 for others, recorded in this repo 11-01). The page shows the recorded odds with their age and links to the live price instead","k":"found","p":"kalshilab/#/floor"},
+{"t":"The opportunity report now has a link to that market's live price on Kalshi","k":"new","p":"kalshilab/#/scan"}],
+"wire":[],
+"left":["No strategy is proven: 0 settled paper bets. The floor fills by itself when the paper engine runs.","The kalshi.com market links were not opened tonight (no Kalshi requests from this lane)."]}

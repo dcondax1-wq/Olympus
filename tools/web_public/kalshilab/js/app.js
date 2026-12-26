@@ -1,11 +1,12 @@
-/* KALSHI LAB, the page. Six views by hash (#/overview ...), one sheet for the full report (#/scan/<id>). Reads files, sends nothing. */
+/* KALSHI LAB, the page. Seven views by hash (#/floor ...), one sheet for a full report (#/scan/<id>) or a desk (#/floor/<id>). Reads files, sends nothing. */
 import * as M from './model.js?v=1';
 import * as C from './charts.js?v=1';
+import * as L from './floor.js?v=1';
 const { h, s } = C, { pct, cents, usd, int, num, first, arr } = M;
 const $ = q => document.querySelector(q);
-const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims'];
+const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims', 'ranking'];
 const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/';
-const VIEWS = [['overview', 'Overview'], ['scan', 'Scanner'], ['results', 'Results'], ['risk', 'Risk'], ['simulate', 'Simulate'], ['evidence', 'Evidence']];
+const VIEWS = [['floor', 'Floor'], ['overview', 'Overview'], ['scan', 'Scanner'], ['results', 'Results'], ['risk', 'Risk'], ['simulate', 'Simulate'], ['evidence', 'Evidence']];
 const D = { files: {}, ui: { dec: 'ALL', strat: '', by: 'best', q: '', all: false }, sim: { p: 60, c: 52, keep: 50, kelly: 25, bets: 200, together: 1 } };
 
 /* ---- reading */
@@ -85,6 +86,8 @@ const gaugeKey = span => h('p', 'gkey', h('span', '', h('i', 'be'), 'Break-even 
 
 /* ---- views */
 const V = {};
+const ctx = { D, row, spanOf, gaugeKey, link, kv, bal, go, draw: () => draw() };
+V.floor = () => L.view(ctx);
 V.overview = () => {
   const [t, d] = verdict(), a = D.acc, o = [];
   const hero = h('section', 'hero', h('div', 'h-v', h('h2', '', t), h('p', '', d)));
@@ -273,35 +276,40 @@ function reportText(o) {
   const n = { '': '', Pricing: 'PRICING', Risk: 'RISK', Evidence: 'EVIDENCE', 'How to do it': 'EXECUTION' }, bar = '━'.repeat(28);
   return [bar, 'KALSHI OPPORTUNITY REPORT', bar, '', 'Market: ' + o.title, ...report(o).flatMap(([t, rows]) => [...(n[t] ? ['', n[t], ''] : []), ...rows.map(r => `${r[0]}: ${r[1] ?? 'Not recorded'}`)]), '', 'FINAL DECISION', '', o.decision === 'PAPER' ? 'PAPER TRADE' : o.decision, bar].join('\n');
 }
-const sheet = $('#sheet'); let back = null;
+const sheet = $('#sheet'); let back = null; const shut = () => go(cur === 'floor' ? 'floor' : 'scan');
+const unfold = () => { if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0; };
+function openDesk(d) {
+  const x = h('button', 'x', '\u00d7'), t = h('h2', '', d.title); x.type = 'button'; x.setAttribute('aria-label', 'Close the desk'); x.addEventListener('click', shut); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', '');
+  sheet.replaceChildren(h('div', 'sh desk-s', h('div', 's-top', h('div', '', t, h('p', '', d.sub)), x), d.body)); unfold();
+}
 function openSheet(o) {
-  const x = h('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close the report'); x.addEventListener('click', () => go('scan'));
+  const x = h('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close the report'); x.addEventListener('click', shut);
   const cp = h('button', 'btn ghost', 'Copy the report'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(reportText(o)); cp.textContent = 'Copied'; } catch (e) { cp.textContent = 'Copying is blocked here'; } });
   const t = h('h2', '', o.title); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', ''); const why = txt(first(o.raw, 'reason', 'reasoning', 'why'));
   const say = { PAPER: 'Paper trade it', TRADE: 'Trade', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
   sheet.replaceChildren(h('div', 'sh', h('div', 's-top', h('div', '', t, h('p', '', [o.contract, o.side === '–' ? null : buy(o.side) + ' at ' + cents(o.price, 1)].filter(Boolean).join(', '))), x),
     h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + (o.set ? ' per $1 after costs' : ' a contract after costs')), why ? h('p', '', why.charAt(0).toUpperCase() + why.slice(1)) : null),
-    C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How to do it' ? 'prose' : 'list'))), cp));
-  if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0;
+    C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How to do it' ? 'prose' : 'list'))), L.liveLink(o), cp));
+  unfold();
 }
-sheet.addEventListener('cancel', e => { e.preventDefault(); go('scan'); });
-sheet.addEventListener('click', e => { if (e.target === sheet) go('scan'); });
+sheet.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+sheet.addEventListener('click', e => { if (e.target === sheet) shut(); });
 
 /* ---- frame */
 const nav = $('#nav'); for (const [id, t] of VIEWS) { const a = h('a', '', t); a.href = '#/' + id; a.dataset.v = id; nav.append(a); }
 let cur = null;
 function draw() {
-  const m = /^#\/([a-z]+)(?:\/(.+))?$/.exec(location.hash), v = m && V[m[1]] ? m[1] : 'overview', main = $('#main'), fresh = cur !== v, y = scrollY, f = document.activeElement && document.activeElement.id;
-  for (const a of nav.children) { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  const m = /^#\/([a-z]+)(?:\/(.+))?$/.exec(location.hash), v = m && V[m[1]] ? m[1] : 'floor', main = $('#main'), fresh = cur !== v, y = scrollY, f = document.activeElement && document.activeElement.id;
+  for (const a of nav.children) { if (a.dataset.v === v) { a.setAttribute('aria-current', 'page'); if (fresh) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); }
   D.now = Date.now(); main.className = 'v-' + v; main.replaceChildren(...V[v]()); cur = v;
   scrollTo(0, fresh ? 0 : y); if (f && main.querySelector('#' + CSS.escape(f))) main.querySelector('#' + CSS.escape(f)).focus({ preventScroll: true });
   const st = D.files.state; $('#sys').replaceChildren(h('b', '', 'Real orders are off'), h('span', '', D.at !== null ? 'Engine wrote ' + M.ago(D.at, D.now) : st ? 'No time in the engine file' : 'Engine has not run yet'));
-  let id = null; try { id = m && v === 'scan' && m[2] ? decodeURIComponent(m[2]) : null; } catch (e) { /* a broken link */ }
-  const o = id && D.opps.find(q => q.id === id);
-  if (o) openSheet(o); else if (sheet.open) { sheet.close(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
+  let id = null; try { id = m && (v === 'scan' || v === 'floor') && m[2] ? decodeURIComponent(m[2]) : null; } catch (e) { /* a broken link */ }
+  const o = id && (v === 'floor' ? L.desk(ctx, id) : D.opps.find(q => q.id === id));
+  if (o) (v === 'floor' ? openDesk : openSheet)(o); else if (sheet.open) { sheet.close(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
 }
 let ready = false;
-addEventListener('hashchange', () => { if (!ready) return; const m = /^#\/scan(\/.+)?$/.exec(location.hash); if (m && cur === 'scan') { const y = scrollY; draw(); scrollTo(0, y); } else draw(); });
+addEventListener('hashchange', () => { if (!ready) return; const m = /^#\/(scan|floor)(\/.+)?$/.exec(location.hash); if (m && cur === m[1]) { const y = scrollY; draw(); scrollTo(0, y); } else draw(); });
 const refresh = () => load(() => { ready = true; const a = document.activeElement; if (sheet.open || (cur === 'simulate') || (a && /INPUT|SELECT/.test(a.tagName))) return; draw(); });
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) refresh(); });
