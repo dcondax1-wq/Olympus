@@ -94,7 +94,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d17').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d18').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -425,7 +425,7 @@ A.plan = async (q, o) => {
     const P = day === today ? plannerDayOf(o, today) : null, pev = P ? P.ev.slice(0, 6).map((e) => `${e.allDay ? 'All day' : hm12(e.start)}: ${e.title}`) : [];
     const seen = {}, ev = evOn(day), tk = tasksOn(day).concat(day === today ? T.filter((t) => t.status === 'today' && t.due !== day).map((t) => t.text) : [], P ? P.tasks : [])
       .filter((x) => { const k = x.toLowerCase(); return seen[k] ? false : (seen[k] = true); });
-    const k7 = m && m.k7 && (m.k7.hard === day || m.k7.act === day) ? [`7-day rule: ${m.k7.hard === day ? 'last day to trade ' + m.k7.names.join(', ') : 'keep-alive trades if still quiet'}`] : [];
+    const k7 = m && m.k7 && (m.k7.hard === day || m.k7.act === day) ? [`7-day rule: ${m.k7.hard === day ? 'last day to trade ' + arr(m.k7.dueNames || m.k7.names).join(', ') : 'keep-alive trades if still quiet'}`] : [];
     const newsKnown = !!(W && W.raw && isObj(W.raw.news) && Array.isArray(W.raw.news.events));      // "no news" only from a loaded calendar
     const parts = [pev.length ? pev.join('; ') + '.' : '', tk.length ? `Tasks: ${tk.join('; ')}.` : 'No tasks due.', ev.length ? `News: ${ev.join('; ')}.` : newsKnown ? 'No high-impact news.' : '']
       .concat(k7.map((x) => x + '.')).filter(Boolean);

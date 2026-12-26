@@ -238,6 +238,25 @@ const wide = (age) => RL.model({ home: {}, lite: { t: NOW - age, pc: { running: 
 const near = HUD.dataOf(wide(60)).arcs.find((a) => a.k === 'n'), far = HUD.dataOf(wide(13 * 3600)).arcs.find((a) => a.k === 'n');
 check('i. a fresh report shows its open window; a 13 h old one never does', near.label === 'WINDOW OPEN' && far.label === 'NEXT' && !/open until/.test(far.sub), { near, far });
 
+// j. 12-26: "when do i have to start the bot" was answered "Off, by your choice": the keep-alive deadline, in his words, and nothing else
+const NW = await import(pathToFileURL(path.join(WEB, 'jarvis', 'now.js')).href);
+const kinds = { 'when do i have to start the bot': 'when', 'when does the bot need to be on monday': 'when', 'when should i start the bot': 'when', 'what happens if i miss monday': 'miss', 'what if i forget to start the bot': 'miss',
+  'which accounts are at risk monday': 'risk', 'do i need to turn the pc on this weekend': 'before', 'how long do i leave the pc on': 'stay', 'when can i turn the pc off': 'stay',
+  'when did the bot start': '', 'how do i start the bot': '', 'start the bot': '', 'when does trading come back': '', 'is the bot on': '', 'what happens if i miss a stop': '', 'when does the bot stop trading': '', 'do i have work monday': '', 'which account is closest to blowing up': '', 'what happens if i miss a payment': '' };
+const off = Object.keys(kinds).filter((q) => NW.dueKind(q) !== kinds[q]).map((q) => [q, NW.dueKind(q)]);
+check('j. the keep-alive deadline is found in every wording and takes no other question', !off.length, off);
+const FILES = { 'business/goals.json': { updated: '2026-12-26', week: [{ date: '2026-12-28', what: 'Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase', why: 'MFFU can close an account after 7 days without a trade.' },
+    { date: '2026-12-31', what: 'Leave the PC and bot on until Thursday 4 PM ET', why: "Monday's trades start a new 7 days." }], hold: { until: '2027-01-05' } }, 'pc_off.json': { days: ['2026-12-26', '2026-12-27'] },
+  'nq/week_review.json': { weeks: [{ clock: [{ name: 'ATLAS 25K', last_fill: '2026-12-21', hard: '2026-12-28' }, { name: 'Rapid EOD 25K', last_fill: '2026-12-21', hard: '2026-12-28' }, { name: 'rapid2', last_fill: '2026-12-22', hard: '2026-12-29' }] }] } };
+const N1 = (day, files) => NW.createNow({ get: async (p) => (files || FILES)[p] || null, live: async () => null, now: () => Date.parse(day + 'T17:00:00Z'), storage: { getItem: () => null } });
+const say = async (q, day, files) => ((await N1(day || '2026-12-26', files).ask(q)) || {}).text || '';
+const w1 = await say('when do i have to start the bot'), w2 = await say('do i need to turn the pc on this weekend'), w3 = await say('what happens if i miss monday'), w4 = await say('how long do i leave the pc on');
+check('j. it names the day, the hour, only the accounts due that day, and no click of his', /^Mon Dec 28, before 3:15 PM ET\.\n2 accounts need a trade by Mon Dec 28: ATLAS 25K and Rapid EOD 25K\. Last day Tue Dec 29: Rapid EOD 25K #2\./.test(w1) && /^No, not before Mon Dec 28\./.test(w2) && /^MFFU can close ATLAS 25K and Rapid EOD 25K\./.test(w3) && /^Leave the PC and bot on until Thursday 4 PM ET\./.test(w4)
+  && ![w1, w2, w3, w4].some((t) => /START_BOT|phrase|double-click|rapid2|\barm\b/i.test(t)), [w1, w2, w3, w4]);
+check('j. after the deadlines, or with no clock on file, it says nothing (the order below answers)', !(await say('when do i have to start the bot', '2027-01-02')) && !(await say('when do i have to start the bot', '2026-12-26', {})));
+const k7 = RL.model({ home: {}, lite: null, money: null, dec: null, news: null, off: { days: [] }, board: null, bars: [], feedOk: true, review: FILES['nq/week_review.json'], now: Date.parse('2026-12-26T17:00:00Z') }).k7;
+check('j. the live model names who is due first, in words', !k7 || (k7.dueNames.join() === 'ATLAS 25K,Rapid EOD 25K' && k7.names.includes('Rapid EOD 25K #2')), k7);
+
 const ok = results.filter(Boolean).length;
 console.log(`\n${ok}/${results.length} passed`);
 process.exit(ok === results.length ? 0 : 1);

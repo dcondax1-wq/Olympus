@@ -19,8 +19,8 @@
  * No outside host: this site's own files and this phone's storage. A missing file is said to be missing, never guessed.
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
-import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=8';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=4';
+import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=9';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=5';
 import { createFacts, RAPID25 } from './reach-facts.js?v=1';
 import { canon, createKnow, fits as why } from './know.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
@@ -111,6 +111,7 @@ const T = [
   ['brainview', 'data', 'Brain view', 'renaissance/brainview.html', ['brain view', 'brainview', '3d brain', 'brain sphere', 'obsidian page'], ['brain'], ['nq/hubs/brain_summary.json'], 'every note as a glowing 3D sphere, with the newest things learned'],
   // JARVIS
   ['jarvis', 'jarvis', 'JARVIS', 'renaissance/more.html', ['jarvis page', 'jarvis tab'], ['jarvis', 'more'], ['renaissance/databrain.json'], 'ask anything, by voice or text'],
+  ['super', 'jarvis', 'Supercomputer', 'renaissance/super.html', ['supercomputer', 'super computer', 'full screen jarvis', 'jarvis full screen', 'big screen jarvis'], ['supercomputer'], ['renaissance/databrain.json'], 'JARVIS full screen: talk to it, it types the answer, and it reads your Obsidian notes on this device'],
   ['night', 'jarvis', 'Night report', 'renaissance/night.html', ['night report', 'night shift report', 'overnight report', 'what the night shift did'], ['night'], ['board/board.json', 'business/goals.json', 'business/decisions.json'], 'what the night shift did, the accounts, the next dates and what waits for a yes'],
   ['settings', 'jarvis', 'All settings', 'settings/', ['all settings', 'settings page', 'app settings'], ['settings', 'preferences', 'options'], [], 'looks, alerts and the PC link'],
   ['widget', 'jarvis', 'iPhone widget', 'widget/', ['iphone widget', 'home screen widget', 'widget page', 'phone widget', 'lock screen widget'], ['widget'], ['board/board.json'], 'puts your accounts on the iPhone Home Screen: 3 steps, free, about 2 minutes'],
@@ -530,6 +531,7 @@ export function createReachPack(opts) {
       const [r, j] = await Promise.all([con('what have we learned', 'Brain view'), get('nq/hubs/brain_summary.json')]); if (r.nodata) return gone('the Brain view', 'nq/hubs/brain_summary.json');
       return { text: r.text, facts: { notes: j.total, areas: arr(j.areas).map((a) => ({ area: a.label, notes: a.n, new_this_week: a.new7 })), newest: arr(j.newest).slice(0, 5).map((x) => ({ day: x.day, what: x.text })), lessons: arr(j.lessons).map((x) => x.text) }, from: r.from, ms: from('', j.asof).ms };
     },
+    super: () => R.jarvis(),
     async jarvis() {
       const j = await get('renaissance/databrain.json'), c = arr(obj(j).cards).find((x) => x.id === 'search');
       return { text: `That is me. I can open, read, search and compare all ${PAGES.length} pages of Olympus${c ? `, and search ${n0(arr(c.big)[0])} saved documents` : ''}. Ask by voice or text.`, facts: { pages: PAGES.length, areas: Object.values(AREAS), documents: c ? arr(c.big)[0] : null, document_kinds: c ? c.line : null }, ...from('The page map', c && c.asof) };

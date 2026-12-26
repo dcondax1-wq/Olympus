@@ -141,11 +141,11 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=21').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=22').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=4'), import('./connect.js?v=8'), import('./answers.js?v=18')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=5'), import('./connect.js?v=9'), import('./answers.js?v=19')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }

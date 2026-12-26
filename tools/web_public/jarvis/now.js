@@ -74,7 +74,19 @@ export function dayIn(q0, today) {
   return '';
 }
 const OTHER = '\\b(agency|leads?|clients?|websites?|kalshi|planner|gym|birthday|shift|bills?|rent|email|remind|reminder|remember|note|weather|gamma|hub|scout|spiders?|backtests?|research|tested)\\b';
+// 12-26: "when do i have to start the bot" was answered "Off, by your choice": the keep-alive deadline, in every wording (when to start, how long it stays on,
+// what a missed day costs, which accounts it is about, whether anything is needed before it). -> 'when' | 'stay' | 'miss' | 'risk' | 'before' | ''
+const PCBOT = '(?:pc|computer|bots?)';
+export function dueKind(q0) {
+  const q = N(q0); if (has(q, '\\b(was|were|did|last|yesterday|page|chart|rules?|trade again|trading again|back to trading)\\b')) return '';
+  if (has(q, `\\b(how long|until when|till when)\\b.*\\b${PCBOT}\\b`) && has(q, '\\b(leave|keep|stay|on|running|run)\\b') || has(q, `\\bwhen (can|do|should|could) i (turn|shut|switch) (the |my )?${PCBOT}? ?(it )?(back )?(off|down)\\b`)) return 'stay';
+  if (has(q, '\\bwhat (happens|if)\\b.*\\b(miss|forget|skip|dont|do not|late|not on|not home|cant)\\b') && (has(q, `\\b(keep ?-?alives?|start|turn|${PCBOT})\\b`) || !!dayIn(q, '2026-01-01')) && !has(q, '\\b(stop|target|payment|shift|class|call)\\b')) return 'miss';
+  if (has(q, `\\b(when|what time|by when|what day|how early)\\b.*\\b(start|turn|switch|put|have|need|needs|be|must)\\b.*\\b${PCBOT}\\b`) && !has(q, '\\b(off|down|stop|update|clean|restart|trade|trading|enter)\\b') || has(q, `\\b(when|what time|by when)\\b.*\\b${PCBOT} (has to|have to|needs? to|must|should|got to) (be )?(on|back|start|running|run)\\b`) || has(q, `\\b(when|what time|by when)\\b.*\\b(does|do|should|must) (the |my )?${PCBOT} (need|have|be|start)\\b`) && !has(q, '\\b(off|trade|trading|enter)\\b')) return 'when';
+  if (has(q, `\\b(do i (need|have) to|should i|must i)\\b.*\\b(turn|start|switch|have|put)\\b.*\\b${PCBOT}\\b`) && has(q, '\\b(today|tonight|tomorrow|(this )?weekend|saturday|sunday)\\b') && !has(q, '\\boff\\b')) return 'before';
+  return has(q, '\\b(accounts?|evals?|which|who)\\b') && has(q, '\\b(at risk|risk|expires?|close[sd]?|lose|need (a )?trades?|due)\\b') && has(q, `\\b(${WDAYS.join('|')})\\b`) && !accountsIn(q).length ? 'risk' : '';
+}
 const INTENTS = [
+  ['due', (q) => !!dueKind(q)],
   ['hands', (q) => has(q, '\\b(how (do|can|should) i|help me|can you|please|should i|let me|i want to|can i) .*\\b(re-?arm|arm|go live|start the bot|turn (the bot|trading|it) (back )?on|unpause|resume)\\b') || has(q, '^ (please )?(arm|re-?arm|start|unpause|resume) (the |my )?(bots?|atlas|zlarior|trading|accounts?)\\b') || has(q, '\\b(live )?phrase\\b')
     || has(q, '\\b(change|raise|lower|increase|decrease|reduce|double|halve|bump|cut) .*\\b(size|sizing|contracts?|micros?|minis?|risk)\\b') || has(q, '\\b(place|make|take|put on|enter) (a|an|one|the)? ?(trade|order)\\b') && !has(q, '\\b(did|does|will|when|why|which)\\b') || has(q, '^ (please )?(buy|sell|short|long|go long|go short) (\\d+ )?(nq|mnq|now|micros?)\\b')],
   ['buy', (q) => has(q, '\\b(should|can|do) (i|we) .*\\b(buy|get|add|need)\\b.*\\b(eval|evals|account|accounts|50 ?k|25 ?k|rapid)\\b')],
@@ -83,7 +95,7 @@ const INTENTS = [
   ['keep', (q) => has(q, '\\b(keep ?-?alives?|7 ?-?days?|seven days?|inactiv\\w*)\\b') && !has(q, '\\b(what is|whats|explain) (the|a) (7|seven|inactiv)') || has(q, '\\b(lose|losing|close|closed|safe)\\b.*\\b(holidays?|christmas|new years?|break)\\b') || has(q, '\\b(has|have|need|needs) (to|a) trade\\b.*\\b(next|by|first)\\b')],
   ['danger', (q) => has(q, '\\b(danger|risky|riskiest|weakest|tightest|lowest|least|smallest|worst|closest to (losing|the floor|blowing|dying)|about to (lose|blow)|in trouble|needs? care|careful)\\b') && has(q, '\\b(account|accounts|room|which|one|eval)\\b') || has(q, '\\b(is|are) (my|the)? ?.*\\b(safe|ok|okay|in danger|in trouble|at risk)\\b') && accountsIn(q).length > 0],
   ['next', (q) => has(q, '\\b(next|upcoming|important) (big |important |key )?(dates?|deadlines?|steps?|thing)\\b') || has(q, '\\bwhat (dates?|deadlines?)\\b') || has(q, '\\b(whats|what is) (the )?plan\\b|\\bplan for (january|jan|next week|the week|trading)\\b') || has(q, '\\bwhats next\\b')],
-  ['day', (q) => (has(q, '\\b(what do i (do|need)|what should i do|what happens|whats happening|whats on|anything|do i need|what do we do)\\b')) && !!dayIn(q, '2026-01-01') && !has(q, '\\b(news|market)\\b')],
+  ['day', (q) => (has(q, '\\b(what do i (do|need|have to)|what should i do|what happens|whats happening|whats on|anything|do i need|what do we do)\\b')) && !!dayIn(q, '2026-01-01') && !has(q, '\\b(news|market)\\b')],
   ['cut', (q) => has(q, '\\bpayouts?\\b') && has(q, '\\b(i|we) (keep|get)\\b|\\bmy (cut|share)\\b|\\bdoes mffu (take|keep)\\b') && !has(q, '\\b(when|how many)\\b')],
   ['claude', (q) => has(q, '\\bclaude\\b') && has(q, '\\b(change|changed|changes|do|did|done|fix|fixed|build|built|work|worked|new)\\b')],
   ['payout', (q) => has(q, '\\b(payouts?|get paid|pays? (me )?out|first money)\\b') && has(q, '\\b(when|next|first|how (far|close|long|soon)|closest)\\b') && !has(q, '\\b(rules?|split|minimum|maximum|max|taxe?s?|after)\\b')],
@@ -192,6 +204,12 @@ export function createNow(opts) {
       const wh = /\bat (\d{1,2}:\d\d [AP]M ET)/.exec(next ? next.why : '');
       const c = W.clock[0], cut = (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what) || [])[1];
       return reply('keep', `${c && c.date === w.date ? `${needs(c)}\nNeeds the bot on${cut ? ` before ${cut}` : ''}. ${CLICK}` : `${dayName(w.date)}: ${planLine(w).replace(/^[a-z]/, (x) => x.toUpperCase())}.`}\n${d.length ? 'Last day before MFFU can close an account:\n' + d.map((x) => `${x.day}: ${x.who}`).join('\n') : 'MFFU can close an account after 7 days without a trade.'}${next ? `\nThe one after: ${dayName(next.date)}${wh ? ', ' + wh[1] : ''}, by the bot itself if the PC is on.` : ''}`, from.goals(W), ['goals', 'mffu']); },
+    due: (W, q) => { const k = dueKind(q), c = W.clock.filter((x) => x.date && x.date >= W.today); if (!c.length || !k) return null; const w = W.week.find((x) => x.date === c[0].date && !x.auto), cut = w && (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what) || [])[1], by = `${c[0].day}${cut ? `, before ${cut}` : ''}`;
+      const who = `${needs(c[0]).replace(/\.$/, '')}: ${names(c[0].names)}.`, then = c[1] ? `Last day ${c[1].day}: ${names(c[1].names)}.` : '', st = W.week.find((x) => /\bleave the pc\b/i.test(x.what)), stay = st ? `${dot(st.what)}` : '', src = from.goals(W), ln = ['goals', 'mffu'];
+      if (k === 'stay') return st ? reply('due', `${stay}\n${planWhy(st)}`, src, ln) : null;
+      if (k === 'miss') { const f = W.rows.find((x) => x.funded && c[0].names.some((n) => /atlas/i.test(n))); return reply('due', `MFFU can close ${names(c[0].names)}.\nThey allow 7 days without a trade, and ${c[0].day} is the last one for ${c[0].names.length === 1 ? 'it' : 'them'}.${f ? ` ATLAS is your funded one (${usd(f.bal, true)}).` : ''}${then ? '\n' + then : ''}\nSo have the bot on by ${by}.`, src, ln); }
+      if (k === 'risk') return reply('due', `${who}\n${then ? then + '\n' : ''}MFFU can close an account after 7 days without a trade. The bot places it if it is on${cut ? ` before ${cut}` : ''}.`, src, ln);
+      return reply('due', `${k === 'before' && c[0].date > W.today ? `No, not before ${c[0].day}.\nThen have the PC and bot on${cut ? ` before ${cut}` : ''}` : by}.\n${who}${then ? ' ' + then : ''}${stay ? '\n' + stay : ''}\n${CLICK}`, src, ln); },
     danger: (W, q) => { const ks = accountsIn(q), rs = W.rows.filter((r) => r.room != null && (!ks.length || ks.includes(r.key))).sort((x, y) => x.room / x.max - y.room / y.max); if (!rs.length) return null; const r = rs[0];
       const head = rs.length > 1 ? `${r.name} is the tightest: ${usd(r.room)} of its ${usd(r.max)} room left.` : `${r.name} has ${usd(r.room)} of its ${usd(r.max)} room left${r.room / r.max < 0.35 ? ': tight' : r.room / r.max < 0.6 ? ': about half' : ''}.`;
       return reply('danger', `${head}${rs.length > 1 ? '\nThen ' + rs.slice(1).map((x) => `${x.name} ${usd(x.room)} of ${usd(x.max)}`).join(', ') + '.' : ''}${W.paused ? `\n${pauseShort(W)} Only the keep-alive trades (1 micro) run until then.` : ''}`, from.acct(W), ['mffu']); },

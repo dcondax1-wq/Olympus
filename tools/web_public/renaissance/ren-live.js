@@ -242,7 +242,8 @@ export function model(raw, nowS) {
     // day-1222-f-truth: the keep-alive acts 15:33 ET on a full day (engine/keepalive FULL_WINDOW), only on the accounts whose act day it is;
     // the first deadline counts only the accounts due that day (was: every account, e.g. '5 need a trade by Mon 28' with 3 due Tue 29)
     const actN = act ? k7.filter((a) => String(a.act || '') === act || (!a.act && String(a.hard) <= hard)).length : 0;
-    out.k7 = { n: k7.length, due, hard, act, on: k7.every((a) => a.on), names: k7.map((a) => String(a.nm || '')) };
+    const nm7 = (a) => (/^rapid ?#? ?2$/i.test(String(a.nm || '')) ? 'Rapid EOD 25K #2' : String(a.nm || ''));
+    out.k7 = { n: k7.length, due, hard, act, on: k7.every((a) => a.on), names: k7.map(nm7), dueNames: k7.filter((a) => String(a.hard) <= hard).map(nm7) };
     if (act && act >= today) ev.push({ date: act, time: '15:33', at: '3:33 PM', title: `7-day keep-alive: ${actN} account${actN === 1 ? '' : 's'} trade 1 micro if still quiet`, kind: 'own' });
     ev.push({ date: hard, time: '16:00', at: 'by close', title: `7-day rule deadline (${due} account${due === 1 ? '' : 's'})`, kind: 'own' });
   } else out.k7 = null;
