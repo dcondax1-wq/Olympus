@@ -96,3 +96,18 @@
     if (e.persisted) { mark(PAGE); go(); try { W.dispatchEvent(new Event('oly:return')); } catch (x) { /* */ } }
   });
 })();
+/* a page with its own Back (Bots HQ, MFFU center, the data hubs) opened from a tile on a home screen: Back goes to that screen, and says so.
+   nq/ and the other rooms get the same from chrome.js. */
+(function () {
+  var NAMES = { home: 'Home', trading: 'Trading', data: 'Data', more: 'JARVIS', planner: 'Planner', money: 'Money', agency: 'Agency', personal: 'Personal' }, m = null;
+  try { var u = new URL(document.referrer); m = u.origin === location.origin && /\/renaissance\/(home|trading|data|more|planner|money|agency|personal)\.html$/.exec(u.pathname); } catch (e) { return; }
+  if (!m) return;
+  function fix() {
+    var a = document.querySelector('a.back[href$="trading.html"], a.hub-back[href$="data.html"]');
+    if (!a || a.getAttribute('href').split('/').pop() === m[1] + '.html') return;
+    a.href = a.getAttribute('href').replace(/[a-z]+\.html$/, m[1] + '.html');
+    if (a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Back to ' + NAMES[m[1]]);
+    var t = a.lastChild; if (t && t.nodeType === 3 && t.data.trim()) t.data = NAMES[m[1]];
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
+})();
