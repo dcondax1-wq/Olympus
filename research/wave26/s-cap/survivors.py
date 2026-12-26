@@ -44,14 +44,14 @@ def sized(B, sig, mode, sym="NQ"):
 
 
 def skip30(L, frac, days, paths=4000, seed=26):
-    """Funded 25K from $429 / floor -$117, ATLAS trades one by one, 20% of the room a trade, at least 1 micro; frac = the skip limit (None = today)."""
+    """Funded 25K, example start: +$400 with $500 of room (round numbers, not his account). ATLAS trades one by one, 20% of the room a trade, at least 1 micro; frac = the skip limit (None = today)."""
     rng = np.random.default_rng(seed)
     by = {d: [(r.risk_pts * 2 + 3.9, r.pts * 2 - 2.9) for r in g.itertuples()] for d, g in L.groupby("day")}
     cal = [by.get(d, []) for d in pd.bdate_range(L["day"].min(), L["day"].max())]
     lost = paid = stuck = 0
     usd = 0.0
     for _ in range(paths):
-        bal, peak, got, cyc, best, k, idle = 429.0, 883.0, 0, 429.0, 0.0, 0, 0
+        bal, peak, got, cyc, best, k, idle = 400.0, 900.0, 0, 400.0, 0.0, 0, 0
         while k < days and bal is not None:
             s = int(rng.integers(0, len(cal)))
             for j in range(5):

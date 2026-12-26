@@ -196,90 +196,90 @@
   "2021-25": {
    "18 days": {
     "today": {
-     "first_payout%": 9,
+     "first_payout%": 8,
      "stuck%": 11,
-     "lost%": 28,
-     "usd_to_him": 23
+     "lost%": 31,
+     "usd_to_him": 22
     },
     "30% limit": {
-     "first_payout%": 8,
-     "stuck%": 41,
+     "first_payout%": 7,
+     "stuck%": 45,
      "lost%": 0,
-     "usd_to_him": 22
+     "usd_to_him": 20
     }
    },
    "126 days": {
     "today": {
-     "first_payout%": 24,
+     "first_payout%": 23,
      "stuck%": 1,
      "lost%": 86,
-     "usd_to_him": 266
+     "usd_to_him": 242
     },
     "30% limit": {
-     "first_payout%": 18,
+     "first_payout%": 17,
      "stuck%": 90,
      "lost%": 0,
-     "usd_to_him": 193
+     "usd_to_him": 181
     }
    }
   },
   "2026 Jan-Jun": {
    "18 days": {
     "today": {
-     "first_payout%": 50,
-     "stuck%": 2,
-     "lost%": 6,
-     "usd_to_him": 277
+     "first_payout%": 48,
+     "stuck%": 1,
+     "lost%": 7,
+     "usd_to_him": 265
     },
     "30% limit": {
-     "first_payout%": 48,
-     "stuck%": 7,
+     "first_payout%": 44,
+     "stuck%": 9,
      "lost%": 0,
-     "usd_to_him": 261
+     "usd_to_him": 246
     }
    },
    "126 days": {
     "today": {
-     "first_payout%": 91,
+     "first_payout%": 90,
      "stuck%": 0,
      "lost%": 10,
-     "usd_to_him": 3038
+     "usd_to_him": 3010
     },
     "30% limit": {
-     "first_payout%": 94,
-     "stuck%": 5,
+     "first_payout%": 93,
+     "stuck%": 6,
      "lost%": 0,
-     "usd_to_him": 3078
+     "usd_to_him": 3046
     }
    }
   },
   "2026 Jul-Dec": {
    "18 days": {
     "today": {
-     "first_payout%": 37,
+     "first_payout%": 34,
      "stuck%": 3,
-     "lost%": 10,
-     "usd_to_him": 115
+     "lost%": 12,
+     "usd_to_him": 105
     },
     "30% limit": {
-     "first_payout%": 30,
-     "stuck%": 9,
+     "first_payout%": 24,
+     "stuck%": 11,
      "lost%": 0,
-     "usd_to_him": 98
+     "usd_to_him": 78
     }
    },
    "126 days": {
     "today": {
-     "first_payout%": 81,
+     "first_payout%": 79,
      "stuck%": 0,
-     "lost%": 22,
-     "usd_to_him": 2250
+     "lost%": 23,
+     "usd_to_him": 2188
     },
     "30% limit": {
-     "first_payout%": 69,
-     "stuck%": 30,
+     "first_payout%": 66,
+     "stuck%": 33,
      "lost%": 0,
-     "usd_to_him": 1760
+     "usd_to_him": 1631
     }
    }
   }
