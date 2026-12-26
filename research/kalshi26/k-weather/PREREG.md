@@ -59,3 +59,7 @@ Not carried although positive somewhere: C high 12h 6c (4 bets in FIT), all late
 Variants counted so far: A 8, A2 16, B 12, B2 2, C 20, C2 2 x 2, C3 2, F 8, G 3 = **75**. Bar for FINAL: 5% / 8 carried = p under 0.00625 one-sided; for the whole hunt 5% / 75.
 9. / 10. (added at the same moment, only FINAL can test it because only its candles hold trade prices) G as a resting order: YES at the best bid at 19:00, open until 08:00, filled only if a later hour traded
    BELOW it (at least a tick through); no maker fee in these series; spread 1F or less and 2F or less = 2 variants. Total counted: **77**, carried 10, bar p under 0.005.
+- 17:34 (FINAL still not downloaded) `robust_g.py` on May 26 - Nov 9 shows a slope, not one lucky cell: buying the favourite high bucket the evening before earned about +6c on 1F-spread days, +1c at 2F, -3c at 3F,
+  -5c at 4F+, at every hour from 15:00 to midnight. So, frozen now for FINAL, with one **primary test**:
+  - **PRIMARY:** slope of the favourite's profit (bought at the ask at 19:00, fee in) on the blend spread (1, 2, 3, 4+), highs; one-sided, days redrawn; p under 0.05 and the 1F group above zero after costs = confirmed.
+  - I: NO on the favourite when the spread is 4F+, at 19:00, 00:00 and 08:00 = 3 variants; G 1F YES at 15:00, 21:00 and 00:00 = 3 variants. Total counted: **83**, plus the primary slope test.

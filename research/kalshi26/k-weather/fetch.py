@@ -1,6 +1,7 @@
 """Everything the study reads. Raw files stay outside the repo (~/.cache/kweather).  python fetch.py wx|kalshi
 Weather from the Iowa Environmental Mesonet (free, no key); Kalshi only through the shared `kx` clock."""
 import calendar, csv, datetime as dt, gzip, io, json, os, re, sys, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.expanduser("~/.cache/kweather"); os.makedirs(OUT, exist_ok=True)
 sys.path[:0] = ["/home/user/kshare", os.path.join(HERE, "..", "..", "kalshi_edge_C")]
 from mos_fetch import STATIONS
@@ -43,20 +44,24 @@ T0 = calendar.timegm((2026, 11, 11, 6, 0, 0)); T1 = calendar.timegm((2026, 12, 2
 def candles(ms, lo_of, hi_of, per, cap=9500):
     """fills m['k'] = [[end, bid, ask, volume, low, high]]; neighbours in time share a request"""
     import kx
-    ms = sorted(ms, key=hi_of); i = n = 0
+    ms = sorted(ms, key=hi_of); i = 0; jobs = []
     while i < len(ms):
         lo, hi, j = lo_of(ms[i]), hi_of(ms[i]), i + 1
         while j < len(ms) and j - i < 100:
             a, b = min(lo, lo_of(ms[j])), max(hi, hi_of(ms[j]))
             if (b - a) / (60 * per) * (j - i + 1) > cap: break
             lo, hi, j = a, b, j + 1
-        d = kx.get("markets/candlesticks", market_tickers=",".join(m["t"] for m in ms[i:j]), start_ts=int(lo), end_ts=int(hi), period_interval=per); n += 1
+        jobs.append((ms[i:j], lo, hi)); i = j
+    print("requests", len(jobs), flush=True)
+    def one(job):
+        part, lo, hi = job; d = kx.get("markets/candlesticks", market_tickers=",".join(m["t"] for m in part), start_ts=int(lo), end_ts=int(hi), period_interval=per)
         by = {x["market_ticker"]: x["candlesticks"] for x in (d or {}).get("markets", [])}
-        for m in ms[i:j]:
+        for m in part:
             m["k"] = [[c["end_period_ts"], f(c["yes_bid"].get("close_dollars")), f(c["yes_ask"].get("close_dollars")), f(c.get("volume_fp")) or 0,
                        f(c["price"].get("low_dollars")), f(c["price"].get("high_dollars"))] for c in by.get(m["t"], [])]
-        i = j
-    print("requests", n, flush=True); return ms
+        print(time.strftime("%H:%M:%S"), "candles", len(part), flush=True)
+    with ThreadPoolExecutor(4) as p: list(p.map(one, jobs))
+    return ms
 
 
 MAIN = "NY CHI MIA AUS LAX DEN PHIL TSFO TPHX TATL TSEA TBOS TDAL TDC TLV THOU TMIN TOKC TNOLA TSATX".split()
@@ -67,9 +72,8 @@ SETS = dict(high=["KXHIGH" + c for c in MAIN], abroad=["KXHIGHCRKSI", "KXHIGHCRJ
 def kalshi(which):
     """the shared clock gives each lane only a few requests a minute: the most useful group first, each group saved on its own"""
     import kx
-    ms = []
-    for s in SETS[which]:
-        cur = None
+    def listing(s):
+        ms, cur = [], None
         while True:
             q = dict(series_ticker=s, status="settled", limit=1000, min_close_ts=T0, max_close_ts=T1)
             if cur: q["cursor"] = cur
@@ -81,6 +85,8 @@ def kalshi(which):
             cur = d.get("cursor")
             if not cur or len(d.get("markets", [])) < 1000: break
         print(time.strftime("%H:%M:%S"), s, len(ms), flush=True)
+        return ms
+    with ThreadPoolExecutor(4) as p: ms = sum(p.map(listing, SETS[which]), [])
     json.dump(ms, open(f"{OUT}/list_{which}.json", "w"))
     candles(ms, lambda m: m["ct"] - 32 * 3600, lambda m: m["ct"], 60)
     with gzip.open(f"{OUT}/hourly_{which}.json.gz", "wt") as o: json.dump(ms, o)

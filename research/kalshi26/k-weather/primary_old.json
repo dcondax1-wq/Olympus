@@ -1,0 +1,162 @@
+{
+"PRIMARY slope 19:00": {
+"n": 1965,
+"days": 163,
+"cents_per_F": -3.91,
+"ci": [
+-6.65,
+-1.16
+],
+"p": 0.0022
+},
+"favourite yes 19:00 spread 1F": {
+"n": 305,
+"days": 145,
+"won": 0.6459,
+"price": 0.5646,
+"cents": 6.45,
+"roi": 0.111,
+"ci": [
+0.0106,
+0.2105
+],
+"p0": 0.0151,
+"worst_streak": 5,
+"worst_fall": 3.51
+},
+"favourite yes 19:00 spread 2F": {
+"n": 1041,
+"days": 162,
+"won": 0.5456,
+"price": 0.5173,
+"cents": 1.14,
+"roi": 0.0213,
+"ci": [
+-0.0333,
+0.0765
+],
+"p0": 0.2215,
+"worst_streak": 7,
+"worst_fall": 16.5
+},
+"favourite yes 19:00 spread 3F": {
+"n": 466,
+"days": 144,
+"won": 0.4678,
+"price": 0.4791,
+"cents": -2.78,
+"roi": -0.0561,
+"ci": [
+-0.1526,
+0.038
+],
+"p0": 0.8806,
+"worst_streak": 10,
+"worst_fall": 15.69
+},
+"favourite yes 19:00 spread 4+F": {
+"n": 153,
+"days": 93,
+"won": 0.4314,
+"price": 0.4622,
+"cents": -4.7,
+"roi": -0.0982,
+"ci": [
+-0.2541,
+0.0505
+],
+"p0": 0.8987,
+"worst_streak": 7,
+"worst_fall": 7.63
+},
+"G calm favourite 15:00, spread 1F or less": {
+"n": 313,
+"days": 143,
+"won": 0.6422,
+"price": 0.5544,
+"cents": 7.09,
+"roi": 0.124,
+"ci": [
+0.0244,
+0.2226
+],
+"p0": 0.008,
+"worst_streak": 5,
+"worst_fall": 3.83
+},
+"G calm favourite 21:00, spread 1F or less": {
+"n": 329,
+"days": 144,
+"won": 0.6626,
+"price": 0.5657,
+"cents": 8.02,
+"roi": 0.1377,
+"ci": [
+0.0386,
+0.2353
+],
+"p0": 0.0039,
+"worst_streak": 5,
+"worst_fall": 5.6
+},
+"G calm favourite 00:00, spread 1F or less": {
+"n": 336,
+"days": 146,
+"won": 0.6577,
+"price": 0.5779,
+"cents": 6.32,
+"roi": 0.1064,
+"ci": [
+0.0117,
+0.1943
+],
+"p0": 0.0141,
+"worst_streak": 4,
+"worst_fall": 6.72
+},
+"I wild favourite no 19:00, spread 4F+": {
+"n": 153,
+"days": 93,
+"won": 0.5686,
+"price": 0.5563,
+"cents": -0.37,
+"roi": -0.0065,
+"ci": [
+-0.1306,
+0.1228
+],
+"p0": 0.5258,
+"worst_streak": 5,
+"worst_fall": 5.91
+},
+"I wild favourite no 00:00, spread 4F+": {
+"n": 145,
+"days": 96,
+"won": 0.6207,
+"price": 0.5483,
+"cents": 5.62,
+"roi": 0.0996,
+"ci": [
+-0.0351,
+0.2268
+],
+"p0": 0.0715,
+"worst_streak": 5,
+"worst_fall": 3.08
+},
+"I wild favourite no 08:00, spread 4F+": {
+"n": 93,
+"days": 66,
+"won": 0.5806,
+"price": 0.4847,
+"cents": 8.05,
+"roi": 0.1609,
+"ci": [
+-0.0224,
+0.3508
+],
+"p0": 0.0425,
+"worst_streak": 5,
+"worst_fall": 2.71
+}
+}
