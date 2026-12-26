@@ -275,15 +275,32 @@ function place(S, tags, cam) {
         if (a.x < b.x + b.g.w && b.x < a.x + a.g.w && a.y < b.y + b.g.h + 3 && a.y + a.g.h > b.y) { a.y = b.y + b.g.h + 3; moved = true; }
       }
     }
+    /* a phone: the round buttons over the card (JARVIS, Labels, a page's own) are keep-out boxes: a label there slides to the free side, or waits */
+    a.hid = false;
+    for (const k of S.w < 900 ? buttons(S) : []) {
+      if (!(a.x < k.r && a.x + a.g.w > k.l && a.y < k.b && a.y + a.g.h > k.t)) continue;
+      const nx = k.l > S.w / 2 ? k.l - a.g.w - 2 : k.r + 2, free = nx >= 16 && nx + a.g.w <= S.w - 16 && Math.abs(nx - a.x) < 90
+        && !on.some((b) => b !== a && nx < b.x + b.g.w && b.x < nx + a.g.w && a.y < b.y + b.g.h && a.y + a.g.h > b.y);
+      if (free) a.x = nx; else a.hid = true;
+    }
     a.g.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px,0)';
   }
   /* day-1219-hubfix: the 'drag to turn' hint is a keep-out box while it shows: a tag that would sit under it waits (fades) until it goes */
   const hb = hintBox(S);
   for (const g of tags) {
     const a = on.find((o) => o.g === g);
-    const under = !!(hb && a && a.x < hb.r && a.x + g.w > hb.l && a.y < hb.b && a.y + g.h > hb.t);
+    const under = !!(a && a.hid) || !!(hb && a && a.x < hb.r && a.x + g.w > hb.l && a.y < hb.b && a.y + g.h > hb.t);
     if (under !== !!g.under) { g.el.classList.toggle('is-under', under); g.under = under; }
   }
+}
+/* the buttons that float over the scene on a phone, measured at most twice a second (they follow the card's top edge) */
+function buttons(S) {
+  const now = performance.now(); if (S.bt && now - S.bt.t < 500) return S.bt.r;
+  const out = [], any = DOC.getElementById('jarvis-any'), root = W.JARVIS_ANY && W.JARVIS_ANY.root, sheet = DOC.querySelector('.hub-sheet');
+  const add = (e) => { if (!e || !e.getBoundingClientRect) return; const r = e.getBoundingClientRect(); if (r.width > 20 && r.width < 220 && r.height > 20 && r.height < 90 && getComputedStyle(e).visibility !== 'hidden') out.push({ l: r.left - 2, r: r.right + 2, t: r.top - 2, b: r.bottom + 2 }); };
+  const deep = any && any.shadowRoot || (root && root.querySelector ? root : null); if (deep) deep.querySelectorAll('button').forEach(add); else add(any);
+  if (sheet) for (const e of sheet.children) if (e.tagName === 'BUTTON') add(e);
+  S.bt = { t: now, r: out }; return out;
 }
 /* the hint's box (6 px margin) while it is showing, else null; measured once per layout */
 function hintBox(S) {
@@ -451,7 +468,8 @@ export function scrub(o) {
     if (walks) walk(); else if (o.on) o.on(st.i, false);
   });
   try { btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* shown */ }
-  const stats = c.querySelector('.hub-stats'); if (stats) c.insertBefore(box, stats); else c.appendChild(box);
+  const stats = c.querySelector('.hub-stats'); const at = stats || c.querySelector('.dc-box') || c.querySelector('.hub-nav');
+  if (at && at.parentNode === c) c.insertBefore(box, at); else c.appendChild(box);      // never under the bar with the hub arrows
   show(st.i); setBtn();
   return {
     get held() { return st.held; },
