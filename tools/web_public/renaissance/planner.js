@@ -56,7 +56,7 @@ function parse(hash) {
 }
 const hashOf = (route, sub) => '#' + route + (sub ? '/' + sub : '');
 /* the parts of plx/ that took over an older screen: while the part is on and works its page opens, otherwise the old screen does */
-const TAKES = { focus: 'focus', habits: 'habits' };
+const TAKES = { focus: 'focus', habits: 'habits', reviews: 'review' };
 const partOn = (id) => { try { return window.OlyPlx.parts().some((x) => x.id === id && x.on && x.page && !x.broke); } catch (e) { return false; } };
 /** part('auto/2026-12-28') opens that part's page; false when it is off, broken or not here (the caller then opens its own) */
 function part(path) { if (!partOn(String(path).split('/')[0])) return false; window.OlyPlx.go('x/' + path); return true; }

@@ -105,17 +105,19 @@ html.dw-on .wc-fab, html.dw-on .wc-undo { opacity: 0; pointer-events: none; }
 html[data-pl="today"].dw-top .wc-undo { right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px)); }
 html.un-said body:has(#toast:not([hidden])) .wc-undo { visibility: hidden; }
 
-/* the suggested focus: the words left, yes / not now right (wave 12-26) */
-html[data-pl="today"] body.pl.wc .dw-focus .wc-sug { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; row-gap: 2px; align-items: center; margin: 0; padding: 0 0 10px; }
-.wc .dw-focus .wc-sug :is(.k, b, .why) { grid-column: 1; }
-.wc .dw-focus .wc-sug .why { font-size: 14px; color: var(--wc-text2); }
-.wc .dw-focus .wc-sug .wc-btns { grid-column: 2; grid-row: 1 / span 3; flex-wrap: nowrap; gap: 0; margin: 0; align-items: center; }
-.wc .dw-focus .wc-sug .x { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); } .wc .dw-focus .wc-sug .x svg { width: 18px; height: 18px; }
+/* the suggested focus: play | the words | yes, and 'not now' in the corner (wave 12-26) */
+html[data-pl="today"] body.pl.wc .dw-focus .wc-sug { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 12px; row-gap: 0; align-items: center; margin: 0; padding: 0 0 6px; }
+.wc .dw-focus .wc-sug .k { grid-column: 1 / -1; line-height: 32px; } .wc .dw-focus .wc-sug :is(b, .why) { grid-column: 2; }
+.wc .dw-focus .wc-sug b { align-self: end; } .wc .dw-focus .wc-sug .why { align-self: start; font-size: 14px; color: var(--wc-text2); }
+.wc .dw-focus .wc-sug .dw-play { grid-row: 2 / span 2; grid-column: 1; }
+.wc .dw-focus .wc-sug .wc-btns { grid-column: 3; grid-row: 2 / span 2; margin: 0; }
+.wc .dw-focus .wc-sug .x { position: absolute; top: -6px; right: -10px; width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); } .wc .dw-focus .wc-sug .x svg { width: 18px; height: 18px; }
+.dw-focus.set { display: flex; align-items: center; gap: 12px; } .dw-focus.set .dw-f { flex: 1; min-width: 0; padding-bottom: 6px; }
+.dw-play { flex: none; width: 44px; height: 44px; display: grid; place-items: center; padding: 0 0 0 2px; border: 0; border-radius: 50%; background: var(--wc-blue); color: var(--wc-on-blue); cursor: pointer; transition: transform .16s; } .dw-play svg { width: 20px; height: 20px; fill: currentColor; } .dw-play:active { transform: scale(.94); }
 html[data-pl="today"] #view > .wc-panel { padding-top: 26px; }
 .wc .wc-later { gap: 6px; } .wc .wc-later button { padding: 0 9px; font-size: 14px; }
 .wc .wc-later { flex-wrap: wrap; align-items: center; margin-top: 8px; padding-top: 10px; } .wc .wc-later > span { flex: 0 0 auto; margin-right: 2px; color: var(--wc-text2); font-weight: 500; }
 html[data-pl="today"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
 html[data-pl="today"] .dw { height: clamp(470px, 57svh, 620px); }
-.wc .dw-focus .wc-sug .why { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; }
 html[data-pl="today"] body.pl.wc .dw-foot { margin-top: 14px; }
 html[data-pl="today"] body.pl.wc #view .wc-subfold > summary { border-top: 0; }

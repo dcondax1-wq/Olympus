@@ -12,7 +12,7 @@ import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.j
 import { dateBar, newHabit } from './wcweek.js?v=9';
 import { heroCard } from './wchero.js?v=6';
 import { ribbon, placeNext } from './wcribbon.js?v=4';
-import { dawn, slotCard } from './wcdawn.js?v=6';
+import { dawn, slotCard, offered } from './wcdawn.js?v=6';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -131,9 +131,13 @@ function nextCard(day, T) {
 function focusPanel(day, T, sug) {
   /* the first line of Top 3 (home wave 12-25): the one outcome over the three */
   const f = C.dayFocusOf(A.st, day), p = h('div', { id: 'wcFocus', class: 'dw-focus', role: 'group', 'aria-label': 'Focus' });
-  if (f) p.appendChild(h('button', { type: 'button', class: 'dw-f', onclick: () => editFocus(day), 'aria-label': `Focus: ${f}. Edit` }, h('span', { class: 'k', text: 'Focus' }), h('b', { class: 'wc-focus', text: f })));
+  /* 25 minutes on it, one tap: the focus part's page, else the older timer */
+  const play = (id, text) => (day === T.day ? h('button', { type: 'button', class: 'dw-play', 'aria-label': 'Start 25 min: ' + text, title: 'Start 25 min', onclick: () => { if (id && A.part && A.part('focus/' + id)) return; if (!id && A.part && A.part('focus')) return; A.go('more/focus', id ? { task: id } : {}); } }, icon('play')) : null);
+  const same = f ? A.tasks.find((t) => !t.done && t.text === f) : null;
+  if (f) p.append(play(same ? same.id : '', f) || '', h('button', { type: 'button', class: 'dw-f', onclick: () => editFocus(day), 'aria-label': `Focus: ${f}. Edit` }, h('span', { class: 'k', text: 'Focus' }), h('b', { class: 'wc-focus', text: f })));
+  if (f) p.classList.add('set');
   if (sug && !f && !dismissed.has(day + '|f|' + sug.task)) {
-    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, h('span', { class: 'k', text: 'Suggested focus' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.split(' · ').slice(0, 2).join(', ') }),
+    p.appendChild(h('div', { class: 'wc-sug', role: 'group', 'aria-label': 'Suggested focus' }, play(sug.task, sug.text), h('span', { class: 'k', text: 'Suggested focus' }), h('b', { text: sug.text }), h('span', { class: 'why', text: 'Why: ' + sug.why.split(' · ').slice(0, 2).join(', ') }),
       h('div', { class: 'wc-btns' }, h('button', { type: 'button', class: 'x', onclick: () => { dismissed.add(day + '|f|' + sug.task); A.render(); }, 'aria-label': 'Not now: ' + sug.text, title: 'Not now' }, icon('x')),
         wcBtn('Accept', () => { const u = snap(); C.setDayFocus(A.st, day, sug.text); commit('Focus set', u); }))));
   } else if (!f) p.appendChild(wcEmpty(day === T.day ? 'Pick your one thing for today.' : 'Pick the one thing for this day.', 'Set focus', () => editFocus(day)));
@@ -219,8 +223,8 @@ function checklist(day, T, D) {
   if (!all.length) p.appendChild(wcEmpty(`No tasks for ${isT ? 'today' : md(day)}.`, 'Add task', () => addTaskFor(day)));
   else {
     /* a long list says each task once: the ones that already stand on the day above (with their own tick box) wait behind one line */
-    const onDay = (t) => !C.isOverdue(t, T.day) && ((t.due === day && t.time) || (t.block && t.block.day === day)), above = D.open.length > 4 ? D.open.filter(onDay) : [];
-    const MAX = 6, open = above.length ? D.open.filter((t) => !onDay(t)) : D.open, all6 = showAllFor === day, first = all6 ? open : open.slice(0, MAX);
+    const onDay = (t) => !C.isOverdue(t, T.day) && ((t.due === day && t.time) || (t.block && t.block.day === day)), card = day >= T.day ? offered(day, T) : '', said = (t) => onDay(t) || t.id === card, above = D.open.length > 4 ? D.open.filter(said) : [];
+    const MAX = 6, open = above.length ? D.open.filter((t) => !said(t)) : D.open, all6 = showAllFor === day, first = all6 ? open : open.slice(0, MAX);
     if (first.length) p.appendChild(h('ul', { class: 'wc-list' }, first.map(row)));
     if (open.length > MAX && !all6) p.appendChild(h('button', { type: 'button', class: 'wc-more', onclick: () => { showAllFor = day; A.render(); } }, `Show ${open.length - MAX} more`));
     if (above.length) { const d = h('details', { class: 'wc-subfold', open: aboveOpen || null }, h('summary', {}, `${above.length} on your day above`, icon('chev-d')), h('ul', { class: 'wc-list' }, above.map(row))); d.addEventListener('toggle', () => { aboveOpen = d.open; }); p.appendChild(d); }

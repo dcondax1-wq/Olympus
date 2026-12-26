@@ -748,3 +748,7 @@ html[data-route="x"] body.pl.wc .dw-foot { display: none !important; }
 html[data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
 #jarvis-any { --y: var(--wc-jy, 0px) !important; } html:not(.wc-jok) #jarvis-any:not([data-open]), html.wc-jhide #jarvis-any:not([data-open]) { visibility: hidden; }
 .wc-ph .side.rb-tip { margin: 0 0 0 auto; font-size: var(--wc-fs-small); white-space: nowrap; }
+/* the end of a page: its two quiet lines keep left, so Add and JARVIS have their own column beside them */
+body.pl.wc .dw-foot { padding-right: 72px; }
+html[data-pl] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 50px); }
+html[data-pl][data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
