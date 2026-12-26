@@ -214,3 +214,10 @@ main#app .ag-card .note { font-size: 0.9375rem; }
 /* 12-26: every card lit from above, the day cells keep one line at 13 px */
 .day .dv{letter-spacing:-.03em;white-space:nowrap}
 .ag-card,.acct,.stat{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 30px rgba(0,0,0,.22)}
+/* 12-26: five accounts leave no hole: the last one takes the free cells */
+@media (max-width: 559px) { #acctStrip > .dk-acct:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 560px) {
+  #acctStrip:has(> .dk-acct:nth-child(5):last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  #acctStrip:has(> .dk-acct:nth-child(5):last-child) > .dk-acct { grid-column: span 2; }
+  #acctStrip:has(> .dk-acct:nth-child(5):last-child) > .dk-acct:nth-child(n+4) { grid-column: span 3; }
+}

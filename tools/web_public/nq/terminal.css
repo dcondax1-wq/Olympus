@@ -255,3 +255,5 @@ canvas { display: block; }
 }
 @media (min-width: 821px) and (max-width: 1279px) { .tq-app { grid-template-columns: minmax(0, 1fr) 320px; } .tq-qgrid { grid-template-columns: repeat(8, 190px); overflow-x: auto; } }
 @media (min-width: 2200px) { .tq-app { grid-template-rows: auto minmax(0, 1fr) 200px 170px; } }
+/* 12-26: iPad upright: all four size filters fit beside the title */
+@media (min-width: 821px) and (max-width: 1000px) { .tq-tape .tq-filt button { min-width: 0; padding: 0 5px; letter-spacing: -.02em; } .tq-tape .tq-filt { gap: 0; } .tq-tape .tq-ph { gap: 4px; padding-inline: 8px; } }

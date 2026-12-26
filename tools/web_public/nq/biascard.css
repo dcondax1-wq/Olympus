@@ -31,3 +31,4 @@
 .bm-chip i{flex:none;width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:rgba(75,175,241,.09);border:1px solid rgba(75,175,241,.2);font-size:17px;line-height:1}
 .bm-chip div{line-height:1.4}
 .bm-chip em{min-width:78px;text-align:center}
+.bm-emo{display:inline-block}
