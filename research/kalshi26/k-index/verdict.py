@@ -73,7 +73,7 @@ def main():
         pool[name] = dict(model=S.stat(real), other_days_width=S.stat(fake), fresh_only=S.stat([x for x in real if x["bl"] == "F"])); print("pooled", name, pool[name])
     if S.FRESH:
         iso = lambda t: S.dt.datetime.fromtimestamp(t, S.dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"); rows, seen = [], set()
-        order = [k for s in ("KXNASDAQ100", "KXINX") for k in (f"E {s} 2 fade 3-10c",)] + [o["rule"] for o in out] + [k for k in V if k.endswith(" 3c all")] + [k for k in V if k[0] in "GF"]
+        order = ["F KXINXU 0.05% 8c"] + [k for s in ("KXNASDAQ100", "KXINX") for k in (f"E {s} 2 fade 3-10c",)] + [o["rule"] for o in out] + [k for k in V if k.endswith(" 3c all")] + [k for k in V if k[0] in "GF"]
         for k in dict.fromkeys(order):
             for x in sorted(V[k], key=lambda x: -x["at"]):
                 key = (x["t"], x["side"], x["at"])
