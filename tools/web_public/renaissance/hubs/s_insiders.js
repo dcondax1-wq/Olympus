@@ -4,7 +4,7 @@
  * the red bands are when. Data: nq/hubs/insiders.json. No names of people, no dollar amounts: the source this page can read has neither. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, filmed, sheet } from './filmkit.js?v=2';
-import { $, el, day, mon, made, list, follow, luck, svg } from './s_shortkit.js?v=1';
+import { $, el, day, mon, made, list, follow, luck, svg, rested } from './s_shortkit.js?v=1';
 
 const DAY = 864e5, D0 = (s) => Date.parse(s + 'T12:00:00Z'), iso = (t) => new Date(t).toISOString().slice(0, 10), n0 = (x) => x.toLocaleString('en-US');
 const SW = 11.6, SD = 8, TH = 0.3, GX = 19, GZ = 17.5;
@@ -89,7 +89,7 @@ const hub = {
     const picks = () => order.map((o) => ({ o, at: () => V(o.x, Math.max(1, o.now.n * TH * 0.55), o.z), kick: 'Reports to ' + day(iso(now()), true).slice(4), title: o.name + ' (' + o.id + ')', color: o.now.b ? '#4FE0B0' : '#FF8E97',
       rows: [['Sales', String(o.now.s)], ['Purchases', String(o.now.b)], ['Pay, tax, gifts, other', String(o.now.n - o.now.s - o.now.b)], ['People who sold', String(o.now.who)], ['Latest sale', o.now.last ? day(o.now.last) : 'none']],
       note: o.y.s ? Math.round(100 * o.y.plan / o.y.s) + '% of its sales in 12 months mention a plan set in advance.' : 'No sale reported in 12 months.' }));
-    let grown = ctx.still ? 1 : 0, want = 0;
+    let grown = ctx.still || rested() ? 1 : 0, want = 0;
     const B = {
       scene, camera, target: V(0, Math.min(14, tall * 0.28), 0), tags, picks,
       onPick(it) { want = it ? 1 : 0; if (it) at.value.set(it.o.x, it.o.z); if (ctx.still) sel.value = want; },

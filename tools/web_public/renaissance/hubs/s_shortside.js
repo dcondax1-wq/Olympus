@@ -4,9 +4,9 @@
  * of the 15 biggest names. Needles are sprung: a new day swings them there. The slider walks 1,500 trading days. Data: nq/hubs/shortside.json. Nothing here is typed in. */
 import { boot, json, put, H, THREE } from './hubs.js?v=8';
 import { GLSL, NOISE, noiseTile, polish, filmed, sheet } from './filmkit.js?v=2';
-import { $, el, day, made, follow, luck, shorten, svg } from './s_shortkit.js?v=1';
+import { $, el, day, made, follow, luck, shorten, svg, rested } from './s_shortkit.js?v=1';
 
-const LOOK = 252, SWEEP = 4.18879;           // 240 degrees from 0 to 100%
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, LOOK = 252, SWEEP = 4.18879;           // 240 degrees from 0 to 100%
 const p1 = (x) => (x / 10).toFixed(1) + '%', p0 = (x) => Math.round(x / 10) + '%';
 const place = (x, u) => { const d = x - u; return Math.abs(d) < 15 ? 'about usual' : Math.abs(d / 10).toFixed(1) + ' points ' + (d > 0 ? 'above' : 'below') + ' usual'; };
 
@@ -121,7 +121,7 @@ const hub = {
     ctx.scrub({ label: 'Walk through the days', n: d.days.length, value: d.n, walk: true, fmt: (i) => day(d.days[i]).slice(4) + ' ' + String(d.days[i]).slice(0, 4), on: (i) => { cur = i; aim(); label(); words(d, i); if (ctx.still) ctx.redraw(); } });
     const picks = () => dials.filter((b) => b.s != null).map((b) => ({ at: () => V(b.x, b.y, b.R * 0.1), kick: day(d.days[cur], true), title: b.id === 'big' ? 'Average of the 15 biggest names' : d.names[b.id] + ' (' + b.id.replace('QQQ', 'Nasdaq-100') + ')', color: '#8FE3FF',
       rows: [['Sold short, off-exchange', p1(b.s)], ['Usual', b.u == null ? '' : p1(b.u)], ['Against usual', b.u == null ? '' : place(b.s, b.u)], ...openRow(d, b.id, cur)] }));
-    const T0 = V(0, 0, 0); let age = 0;
+    const T0 = V(0, 0, 0), rest = rested(); let age = 0; if (rest) { age = 9; for (const b of dials) b.n = b.to; }
     const B = {
       scene, camera, target: T0, tags: [tU], picks,
       update(t, dt, cam) {
@@ -129,7 +129,7 @@ const hub = {
         const c = cam.position, L = c.length(), yaw = 0.62 * Math.sin(Math.atan2(c.x, c.z)), pi = Math.asin(H.clamp(c.y / L, -1, 1)); c.set(L * Math.cos(pi) * Math.sin(yaw), L * Math.sin(pi), L * Math.cos(pi) * Math.cos(yaw)); cam.lookAt(T0); cam.updateMatrixWorld();
         const calm = ctx.still || !dt; age += dt; dials.forEach((b, i) => {
           const to = calm || age > 0.25 + i * 0.035 ? b.to : 0;                                     // the opening: the wall wakes dial by dial, once
-          if (calm) { b.n = to; b.v = 0; } else { let left = Math.min(dt, 0.1); while (left > 0) { const h = Math.min(left, 1 / 120); b.v += ((to - b.n) * 150 - b.v * 15) * h; b.n += b.v * h; left -= h; } }      // a sprung needle: a little past, and back
+          if (calm || (rest && REDUCED)) { b.n = to; b.v = 0; } else { let left = Math.min(dt, 0.1); while (left > 0) { const h = Math.min(left, 1 / 120); b.v += ((to - b.n) * 150 - b.v * 15) * h; b.n += b.v * h; left -= h; } }      // a sprung needle: a little past, and back
           const k = calm ? 1 : 1 - Math.exp(-dt * 8), U = b.U; U.uV.value = H.clamp(b.n, 0, 1); U.uN.value = b.n; U.uU.value = b.u == null ? -1 : (U.uU.value < 0 ? b.u / 1000 : U.uU.value + (b.u / 1000 - U.uU.value) * k);
           b.need.rotation.z = -(b.n - 0.5) * SWEEP; lit.value[i] += (b.hot - lit.value[i]) * k; U.uLit.value = lit.value[i];
         });

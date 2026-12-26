@@ -1,5 +1,7 @@
 /* Short side + Insiders (wave 12-26, d-short): the words, rows and small charts both pages share. Data goes in as text, never as markup. */
 const D = document;
+/** true when this page's opening has played in this app open, or motion is reduced: show it finished */
+export const rested = () => { try { return !!(window.OlyOnce && window.OlyOnce.instant) || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 export const $ = (id) => D.getElementById(id);
 export const el = (tag, cls, text) => { const e = D.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];

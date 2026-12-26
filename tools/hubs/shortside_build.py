@@ -5,7 +5,7 @@
 Two free official FINRA files, no key:
   daily     cdn.finra.org/equity/regsho/daily/CNMSshvolYYYYMMDD.txt     shares sold short / all shares, trades reported to FINRA
   twice a month  cdn.finra.org/equity/otcmarket/biweekly/shrtYYYYMMDD.csv    short positions still open (settlement dates)
-The JSON is its own memory: a nightly run reads the last file and fetches only the days it does not have (at most 15 daily files and 4 position files);
+The JSON is its own memory: a nightly run reads the last file and fetches only the days it does not have (about 3 weeks back from the newest one it holds);
 --backfill goes back to 2021-01-04. --offline or no answer: the last good file stays, exit 0.
 "What NQ did next" uses data/NQ_1d.csv only (NQ futures); every bucket has its count and the plain base rate beside it.
 """
@@ -250,7 +250,9 @@ def load(path: str) -> dict:
 
 
 def refresh(store: dict, today: dt.date, backfill: bool, fetch=get) -> int:
-    want = [d for d in weekdays(START if backfill else today - dt.timedelta(days=21), today) if d.isoformat() not in store["d"]]
+    last = dt.date.fromisoformat(max(store["d"])) if store["d"] else today       # a machine that was off for a month catches up
+    since = START if backfill else min(today, last) - dt.timedelta(days=21)
+    want = [d for d in weekdays(since, today) if d.isoformat() not in store["d"]]
     got = 0
 
     def day(d):
@@ -269,7 +271,7 @@ def refresh(store: dict, today: dt.date, backfill: bool, fetch=get) -> int:
                 store["d"][d.isoformat()] = {t: x[0] for t, x in p.items()}
                 store["v"][d.isoformat()] = {t: round(x[1]) for t, x in p.items()}
                 got += 1
-        todo = [c for c in settle_dates(START if backfill else today - dt.timedelta(days=62), today) if not any(x.isoformat() in store["o"] for x in c)]
+        todo = [c for c in settle_dates(START if backfill else since - dt.timedelta(days=41), today) if not any(x.isoformat() in store["o"] for x in c)]
         for d, p in ex.map(pos, todo):
             if len(p) >= 10:
                 store["o"][d.isoformat()] = {t: list(x) for t, x in p.items()}
