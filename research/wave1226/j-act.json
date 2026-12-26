@@ -289,6 +289,21 @@
    "p": "tools/web_public/jarvis/timer-ring.js"
   },
   {
+   "t": "\"Add Dune to it\" and \"take Heat off\" go to the list he just used",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Log $40 gas, $12 lunch and $8 parking\" makes three entries; \"timers for 5, 10 and 15 minutes\" makes three timers",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Plan my day, set a timer and read my list\" does all three; before, all but the first were dropped without a word",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
    "t": "Finish or move every open task at once",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"
