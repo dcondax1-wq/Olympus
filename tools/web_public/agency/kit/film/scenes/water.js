@@ -22,14 +22,14 @@ vec3 bed(vec2 x){ vec3 c = uB; if (uV.x > .01) { vec2 q = x * uV.x * 1.6, g = ab
   vec2 e = vec2(.05, 0.); float lap = (H(x+e.xy) + H(x-e.xy) + H(x+e.yx) + H(x-e.yx) - 4.*H(x)) / (e.x*e.x);
   return c * (.5 + 1.1 * min(caus(x), 1.6) + clamp(-lap * .55, -.45, 1.6) * uC); }
 float body(vec3 q, float a){ float t = a * uT * .5, up = .78 * sin(PI * sat((t - .22) / .85)) * step(.22, t), y = q.y - H(q.xz), r = length(q.xz);
-  float col = r - mix(.17, .045, sat(q.y / max(up, .01))) ; col = max(col * .8, q.y - up); float d = up > .01 ? -log(exp(-14.*y) + exp(-14.*col)) / 14. : y;
+  float col = r - .034 - .20 * exp(-max(y, 0.) * 7.) * sat(up * 3.); col = max(col * .8, q.y - up); { float bl = length(q - vec3(0., up, 0.)) - .075 * smoothstep(.0, .5, up), hh = sat(.5 + .5 * (bl - col) / .09); col = mix(bl, col, hh) - .09 * hh * (1. - hh); } float d = up > .01 ? -log(exp(-14.*y) + exp(-14.*col)) / 14. : y;
   float b = t < .5 ? 9. : 1.5 * sin(PI * sat((t - .5) / 1.05)); if (b > .02 && b < 5.) d = min(d, length(q - vec3(0., b * .78, 0.)) - .085);
   float fall = (1. - a) * uT * .5; if (fall < .75) { float yy = .02 + 1.1 * fall + 4.2 * fall * fall; d = min(d, length((q - vec3(0., yy, 0.)) * vec3(1., .92, 1.)) - .125); } return d; }
 vec3 film(vec2 p){
   vec3 ro = vec3(0., 1.95, 3.7), ww = normalize(vec3(0., .1, 0.) - ro), uu = normalize(cross(ww, vec3(0., 1., 0.))), vv = cross(uu, ww), rd = normalize(p.x*uu + p.y*vv + 2.5*ww);
   rd.y = min(rd.y, -.04); float a = fract(uP * 2.), t = -ro.y / rd.y; vec3 q = ro + rd * t, n = N(q.xz); bool solid = false;
   vec2 dv = rd.xz, w = ro.xz; float tc = -dot(w, dv) / dot(dv, dv), miss = length(w + dv * tc);
-  if (miss < .5) { float s = max(0., tc - 1.1); for (int i = 0; i < 56; i++) { vec3 z = ro + rd * s; float d = body(z, a); if (d < .002) { t = s; solid = z.y > .035 + H(z.xz); break; } s += d * .7; if (s > tc + 3.) break; }
+  if (miss < .55) { float s = max(0., tc - 1.1); for (int i = 0; i < 56; i++) { vec3 z = ro + rd * s; float d = body(z, a); if (d < .002) { t = s; solid = z.y > .035 + H(z.xz); break; } s += d * .7; if (s > tc + 3.) break; }
     if (solid) { q = ro + rd * t; vec2 e = vec2(.004, 0.); float b = body(q, a); n = normalize(vec3(body(q + e.xyy, a) - b, body(q + e.yxy, a) - b, body(q + e.yyx, a) - b)); } }
   float fr = .02 + .98 * pow(1. - sat(dot(n, -rd)), 5.); vec3 rf = reflect(rd, n), re = refract(rd, n, .75);
   float dep = solid ? .75 + q.y : .7; vec2 fl = q.xz + re.xz / max(.25, -re.y) * dep; vec3 c = bed(fl) * mix(uC, uB, .35) * exp(-dep * (1. - uB) * .35);

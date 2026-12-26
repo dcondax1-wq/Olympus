@@ -1,0 +1,162 @@
+{
+ "lane": "a-film",
+ "done": false,
+ "summary": "A film studio for the agency: 17 looping films drawn in code for 19 trades, which he can put his client's words on, save as a clip or a 15 second reel on his phone, or show as a full-screen sample site.",
+ "items": [
+  {
+   "t": "New film: A drop falls, the crown jumps, rings bend the tiles and the light on the floor",
+   "k": "new",
+   "p": "agency/kit/film/scenes/water.js"
+  },
+  {
+   "t": "New film: A cup, a bowl or a green tea with steam climbing through the light",
+   "k": "new",
+   "p": "agency/kit/film/scenes/steam.js"
+  },
+  {
+   "t": "New film: A turning brake rotor with a painted caliper, a saw blade, an iron weight plate",
+   "k": "new",
+   "p": "agency/kit/film/scenes/steel.js"
+  },
+  {
+   "t": "New film: Morning sun through leaves moving over oak, walnut, ash, cedar and herringbone boards",
+   "k": "new",
+   "p": "agency/kit/film/scenes/wood.js"
+  },
+  {
+   "t": "New film: Chocolate, tomato sauce, cream or berry being poured and turning",
+   "k": "new",
+   "p": "agency/kit/film/scenes/cocoa.js"
+  },
+  {
+   "t": "New film: Filament bulbs on cords with the room out of focus behind",
+   "k": "new",
+   "p": "agency/kit/film/scenes/bulbs.js"
+  },
+  {
+   "t": "New film: A clean ring of gas flames for heating and cooling",
+   "k": "new",
+   "p": "agency/kit/film/scenes/flame.js"
+  },
+  {
+   "t": "New film: An open fire with logs that glow and sparks that climb",
+   "k": "new",
+   "p": "agency/kit/film/scenes/embers.js"
+  },
+  {
+   "t": "New film: Wet grass at first light with wind passing through",
+   "k": "new",
+   "p": "agency/kit/film/scenes/grass.js"
+  },
+  {
+   "t": "New film: Cloth breathing in slow air, for med spa, dentist and law",
+   "k": "new",
+   "p": "agency/kit/film/scenes/silk.js"
+  },
+  {
+   "t": "New film: Water beading on fresh paint while a strip of light travels over it",
+   "k": "new",
+   "p": "agency/kit/film/scenes/beads.js"
+  },
+  {
+   "t": "New film: Hard rain on slate and clay roofs up to the ridge",
+   "k": "new",
+   "p": "agency/kit/film/scenes/rain.js"
+  },
+  {
+   "t": "New film: A barber pole in glass and chrome that never stops",
+   "k": "new",
+   "p": "agency/kit/film/scenes/pole.js"
+  },
+  {
+   "t": "New film: Soap bubbles with a window reflected in every one",
+   "k": "new",
+   "p": "agency/kit/film/scenes/bubbles.js"
+  },
+  {
+   "t": "New film: One stroke of a paint roller up a wall, wet behind it",
+   "k": "new",
+   "p": "agency/kit/film/scenes/paint.js"
+  },
+  {
+   "t": "New film: A glazed doughnut with sprinkles, turning",
+   "k": "new",
+   "p": "agency/kit/film/scenes/donut.js"
+  },
+  {
+   "t": "New film: A warm house in falling snow for heating and winter offers",
+   "k": "new",
+   "p": "agency/kit/film/scenes/snow.js"
+  },
+  {
+   "t": "Film studio: pick one of 19 trades, tap one of 8 cuts, see it with the client's own words on it",
+   "k": "new",
+   "p": "agency/kit/film/index.html"
+  },
+  {
+   "t": "Save the clip: the phone makes an mp4 that loops without a seam (reel, post, square, wide); nothing is uploaded",
+   "k": "new",
+   "p": "agency/kit/film/export.js"
+  },
+  {
+   "t": "15 second reel: three cuts, three headlines and a last card with name, call to action and phone or website",
+   "k": "new",
+   "p": "agency/kit/film/export.js"
+  },
+  {
+   "t": "Save a picture of any cut in the same four shapes",
+   "k": "new",
+   "p": "agency/kit/film/index.html"
+  },
+  {
+   "t": "Show it as a site: a full-screen sample page with the shop's name, their trade and three films, to turn around and show an owner; marked as a sample",
+   "k": "new",
+   "p": "agency/kit/film/hero.html"
+  },
+  {
+   "t": "Save the site file: one film as one file of 19 KB or less plus four lines to paste, instead of several MB of video",
+   "k": "new",
+   "p": "agency/kit/film/pack.js"
+  },
+  {
+   "t": "57 headlines and 19 one-line drafts, checked by a test for claims (no years, ratings, licences, prices, hours)",
+   "k": "new",
+   "p": "agency/kit/film/trades.js"
+  },
+  {
+   "t": "Words never sit on a moving picture: the words' side of every film is one flat colour, pixel for pixel the same through the loop, in all 74 looks",
+   "k": "test",
+   "p": "tests/test_w26_a-film.mjs"
+  },
+  {
+   "t": "All 74 looks measured for a jump at the loop point: two (the iron plates) had one and were fixed, none left",
+   "k": "fix",
+   "p": "agency/kit/film/scenes/steel.js"
+  },
+  {
+   "t": "The film stops off screen and in a hidden tab, lowers its own sharpness when a phone is slow, and shows one still when Reduce Motion is on",
+   "k": "new",
+   "p": "agency/kit/film/film.js"
+  },
+  {
+   "t": "Own mp4 writer, no library: 60 of 60 test frames decode in ffmpeg, size and speed correct",
+   "k": "test",
+   "p": "agency/kit/film/mp4.js"
+  },
+  {
+   "t": "Ready clips and pictures of all 17 films for posts, made by one command on the PC",
+   "k": "new",
+   "p": "tools/film_export.mjs"
+  }
+ ],
+ "wire": [
+  "tools/web_public/agency/index.html (a-hq / captain): a card 'Film studio' -> kit/film/index.html, line: 'Looping films with the client's own words, saved on this phone'",
+  "renaissance/rooms.js (lead): agency room 'Film studio' -> agency/kit/film/index.html",
+  "demo sites and the factory can use a film with: node tools/web_public/agency/kit/film/pack.js <scene> > film-<scene>.js, then <film-hero scene look>",
+  "sw.js: nothing needed offline first; the cache number is bumped by tools/bump_versions.py at landing (left untouched here)"
+ ],
+ "left": [
+  "Speed on a real iPhone 16 Pro is not measured: this machine has no graphics chip. The film lowers its own sharpness if a phone cannot hold the frame rate",
+  "Saving video through the iPhone share sheet is built to the Safari rules but was only run in Chromium"
+ ]
+}

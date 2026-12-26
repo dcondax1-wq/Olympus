@@ -10,12 +10,12 @@
    screen or the tab is hidden, it lowers its own resolution when a phone cannot hold the frame rate, "reduce motion" gives one still frame,
    and without WebGL2 the poster (or the plain colour) stays. Words never sit on a moving picture: `calm` fades the text side to a flat colour. */
 
-export const SCENES = ['water', 'steam', 'steel', 'wood', 'cocoa', 'bulbs', 'flame', 'embers', 'grass', 'silk', 'beads', 'rain', 'pole', 'bubbles'];
+export const SCENES = ['water', 'steam', 'steel', 'wood', 'cocoa', 'bulbs', 'flame', 'embers', 'grass', 'silk', 'beads', 'rain', 'pole', 'bubbles', 'paint', 'donut', 'snow'];
 
 const HEAD = `#version 300 es
 precision highp float; precision highp int;
 out vec4 O;
-uniform vec2 uR, uF; uniform float uP, uZ, uCalm, uT;
+uniform vec2 uR, uF; uniform float uP, uZ, uCalm, uT; uniform int uS;
 uniform vec3 uA, uB, uC, uL; uniform vec4 uV;
 const float PI = 3.14159265, TAU = 6.2831853;
 float sat(float x){ return clamp(x, 0., 1.); }
@@ -41,13 +41,13 @@ vec3 film(vec2 p);
 const FOOT = `
 void main(){
   float m = min(uR.x, uR.y); vec2 uv = gl_FragCoord.xy / uR;
-  vec2 p = (gl_FragCoord.xy * 2. - uR) / m;
-  vec3 c = film((p - uF) / uZ);
-  c *= 1. - .22 * dot(uv - .5, uv - .5) * 2.;
-  c = pow(tone(c), vec3(1. / 2.2));
+  float w = uCalm <= 0. ? 0. : uR.x > uR.y * 1.15 ? smoothstep(.70, .43, uv.x) : smoothstep(.47, .66, uv.y); vec3 c = vec3(0.);
+  if (w < 1.) {                                       /* the quiet side costs nothing */
+    for (int s = 0; s < uS; s++) { vec2 j = uS == 1 ? vec2(0.) : uS == 2 ? vec2(float(s) - .5) * .5 : vec2(s == 0 ? .375 : s == 1 ? -.375 : s == 2 ? .125 : -.125, s == 0 ? .125 : s == 1 ? -.125 : s == 2 ? -.375 : .375);
+      vec3 k = film(((gl_FragCoord.xy + j) * 2. - uR) / m / uZ - uF / uZ); k *= 1. - .22 * dot(uv - .5, uv - .5) * 2.; c += pow(tone(k), vec3(1. / 2.2)); }
+    c /= float(uS); }
   if (uCalm > 0.) {                                   /* the words' side: one flat colour, nothing moves there */
-    vec3 flat_ = pow(tone(uA * .55), vec3(1. / 2.2)); float w = uR.x > uR.y * 1.15 ? smoothstep(.70, .43, uv.x) : smoothstep(.47, .66, uv.y);
-    c = mix(c, flat_, w * uCalm);
+    vec3 flat_ = pow(tone(uA * .55), vec3(1. / 2.2));     c = mix(c, flat_, w * uCalm);
   }
   O = vec4(c + (h2(gl_FragCoord.xy) - .5) / 200., 1.);
 }`;
@@ -66,7 +66,7 @@ function compile(gl, scene) {
   const vs = mk(gl.VERTEX_SHADER, '#version 300 es\nin vec2 q;void main(){gl_Position=vec4(q,0.,1.);}'), fs = mk(gl.FRAGMENT_SHADER, source(scene));
   const pr = gl.createProgram(); gl.attachShader(pr, vs); gl.attachShader(pr, fs); gl.bindAttribLocation(pr, 0, 'q'); gl.linkProgram(pr);
   if (!gl.getProgramParameter(pr, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(scene.id + ': ' + (gl.getShaderInfoLog(fs) || gl.getProgramInfoLog(pr)));
-  const u = {}; for (const k of ['uR', 'uF', 'uP', 'uZ', 'uCalm', 'uT', 'uA', 'uB', 'uC', 'uL', 'uV']) u[k] = gl.getUniformLocation(pr, k);
+  const u = {}; for (const k of ['uR', 'uF', 'uP', 'uZ', 'uCalm', 'uT', 'uS', 'uA', 'uB', 'uC', 'uL', 'uV']) u[k] = gl.getUniformLocation(pr, k);
   gl.deleteShader(vs); gl.deleteShader(fs);
   return { pr, u };
 }
@@ -91,7 +91,7 @@ export function createPainter(canvas) {
       const own = (calm ? (wide ? fr.wide : fr.tall) : (tall ? fr.fullTall : fr.full)) || [0, 0, 1];
       gl.viewport(0, 0, w, h); gl.useProgram(g.pr);
       gl.uniform2f(u.uR, w, h); gl.uniform2f(u.uF, base[0] + own[0] + (o.x || 0), base[1] + own[1] + (o.y || 0));
-      gl.uniform1f(u.uZ, own[2] * (look.zoom || 1) * (o.zoom || 1)); gl.uniform1f(u.uP, ((P % 1) + 1) % 1); gl.uniform1f(u.uCalm, calm); gl.uniform1f(u.uT, scene.loop);
+      gl.uniform1f(u.uZ, own[2] * (look.zoom || 1) * (o.zoom || 1)); gl.uniform1f(u.uP, ((P % 1) + 1) % 1); gl.uniform1f(u.uCalm, calm); gl.uniform1f(u.uT, scene.loop); gl.uniform1i(u.uS, o.samples || 1);
       gl.uniform3fv(u.uA, hex(look.c[0])); gl.uniform3fv(u.uB, hex(look.c[1])); gl.uniform3fv(u.uC, hex(look.c[2])); gl.uniform3fv(u.uL, hex(look.c[3]));
       gl.uniform4fv(u.uV, look.v || [0, 0, 0, 0]);
       gl.drawArrays(gl.TRIANGLES, 0, 3); return true;

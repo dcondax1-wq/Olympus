@@ -7,11 +7,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0d10">
 <meta name="color-scheme" content="dark">
-<script src="../../../renaissance/theme.js?v=10"></script>
-<!-- The page he turns around and shows a shop owner: their name, their trade, three films, no word about who made it. A sample, and it says so once. -->
+<!-- The page he turns around and shows a shop owner: their name, their trade, three films, no word about who made it. A sample, and it says so once.
+     A film, so it stays dark in both themes; and it loads nothing of ours (no theme button, no assistant). -->
 <style>
-:root { --paper: #0b0d10; --ink: #fff; --soft: rgba(255,255,255,.82); --thm-ink: #fff; --thm-line: rgba(255,255,255,.35); --thm-bg: rgba(8,10,14,.35); }
-:root[data-theme="light"] { --paper: #f7f8fa; }
+:root { --paper: #0b0d10; --ink: #fff; --soft: rgba(255,255,255,.82); }
 *, *::before, *::after { box-sizing: border-box; } html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: #fff; font: 400 17px/1.5 "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; overflow-x: hidden; }
 header { position: absolute; inset: 0 0 auto; z-index: 3; display: flex; align-items: center; gap: 16px; padding: calc(12px + env(safe-area-inset-top, 0px)) clamp(20px, 5vw, 72px) 0; min-height: 68px; }
@@ -27,7 +26,7 @@ p { margin: 20px 0 0; max-width: 30em; color: var(--soft); font-size: clamp(1.06
 </style>
 </head>
 <body>
-<header><b id="biz"></b><span class="tag">Sample page</span><span data-theme-slot></span></header>
+<header><b id="biz"></b><span class="tag">Sample page</span></header>
 <main id="main"></main>
 <script type="module">
 import './film.js?v=1';
