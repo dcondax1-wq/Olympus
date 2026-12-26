@@ -212,7 +212,7 @@ function planFact(now) {
   return TASKS[0] ? cap(TASKS[0].text) : b === 'over' ? 'Nothing more today' : 'Nothing planned yet';
 }
 async function loadPlan() {
-  try { if (PC || !(localStorage.getItem('ren.planner.v2') || localStorage.getItem('ren.planner.tasks'))) return; PC = await import('./plancore.js'); render(); } catch (e) { /* the first task of today still shows */ }
+  try { if (PC || !(localStorage.getItem('ren.planner.v2') || localStorage.getItem('ren.planner.tasks'))) return; PC = await import('./plancore.js?v=6'); render(); } catch (e) { /* the first task of today still shows */ }
 }
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 /* the tile's ONE fact, in plain words, from the same band the wallet shows */

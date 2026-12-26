@@ -645,7 +645,7 @@ function openForm(id, on) {
   else { f.reset(); delete f.dataset.edit; if (FORM_WORDS[id]) $('button[type=submit]', f).textContent = FORM_WORDS[id][0]; }
 }
 D.addEventListener('click', (e) => {
-  const o = e.target.closest && e.target.closest('[data-open]'); if (o) { const f = D.getElementById(o.dataset.open); openForm(o.dataset.open, f.hidden); if (o.dataset.open === 'fShift') shiftKind(); return; }
+  const o = e.target.closest && e.target.closest('[data-open]'); if (o) { const f = D.getElementById(o.dataset.open); if (!f) return;   /* JARVIS's own button also carries data-open */ openForm(o.dataset.open, f.hidden); if (o.dataset.open === 'fShift') shiftKind(); return; }
   const c = e.target.closest && e.target.closest('[data-cancel]'); if (c) { const f = c.closest('form'); openForm(f.id, false); if (f.id === 'fShift') shiftKind(); }
 });
 const F = (id) => D.getElementById(id);
