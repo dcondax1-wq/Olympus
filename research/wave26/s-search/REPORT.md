@@ -1,7 +1,7 @@
 # Machine search on NQ: 287,928 simple rules. Does anything beat luck?
 
 **Answer: nothing to trade.** 0 of the 20 best rules pass. The search did find one weak, real-looking habit (NQ tends to keep going the way it is already going), but every honest way
-of trading it forward made between -$185 and $115 a month at $250 a trade, with drawdowns of $1,500 to $20,000. **No yes / no card. Nothing live changes.**
+of trading it forward made between -$185 and $158 a month at $250 a trade, with drawdowns of $1,500 to $20,000. **No yes / no card. Nothing live changes.**
 
 Rules of the test were pushed before the first run (`PREREG.md`, commit 5ace6e25); later looks are labelled and each has its plan written before its run.
 All money: $250 a trade, $1.90 a micro + 1 tick each way, flat by 15:55 ET, simulated on 5-minute bars.
@@ -52,7 +52,19 @@ Best rule picked on recent history, then traded the next half year, 7 half years
 | everything before | $328 | $42 | 4 of 7 |
 
 The book of 20 says the same: -$85 / $11 / $50 / $107. None is good enough to trade (bar: 6 of 7). **Six months of data is not enough to pick a strategy**, and LIT was picked on six months (2026 Jan-Jun).
-With only 7 half years, the order of the rows is a strong hint, not a proof.
+
+Tested again with a fresh pick every month (42 months, July 2023 to December 2026), 90% range in brackets:
+
+| Picked on | Best rule: promised -> delivered | Book of 20: promised -> delivered |
+|---|---|---|
+| last 6 months | $1,292 -> -$23 (-$194 to $149) | $1,158 -> **-$135** (-$202 to -$66) |
+| last 12 months | $880 -> -$67 (-$265 to $141) | $803 -> -$8 (-$62 to $45) |
+| last 19 months | $693 -> -$4 (-$180 to $163) | $667 -> $51 (-$15 to $116) |
+| everything before | $474 -> $158 (-$68 to $443) | $552 -> $124 (**$21 to $226**) |
+
+- **Shown:** a backtest's promise mostly disappears, whatever the look-back, and the gap is biggest after short tuning.
+- **Shown for the book of 20:** six months is worse than 19 months by $186 a month ($102 to $270). **Not shown for a single best rule:** that difference is $19 and could be zero.
+- The book picked on all past data is the only one whose range stays above zero. It is $124 a month from 20 rules at $12.50 each: smaller than one MNQ contract allows, so it can't be traded on his accounts.
 
 ## What this cannot say
 - With 3.4 years of data the joint test finds a true $1,000 a month edge (at $250 a trade) 64% of the time and a $500 one 16% of the time. "Not found" is not "there is nothing small".
@@ -63,5 +75,5 @@ With only 7 half years, the order of the rows is a strong hint, not a proof.
 ## Watch it for free
 The 20 rules are frozen in `top20.json`. `python -X utf8 tools/wave26/search_forward.py` scores them on days after 2026-12-23. Even if the $1,043 were true it would take about 485 trading days (two years) to tell. Paper only.
 
-Re-run: `python -X utf8 tools/wave26/search_run.py` (7 min), `search_checks.py calib|gross|reverse|within|book`, `search_attack.py splits|fills|vote|voteplus|lookback`. Test: `tests/test_w26_s-search.py`.
+Re-run: `python -X utf8 tools/wave26/search_run.py` (7 min), `search_checks.py calib|gross|reverse|within|book`, `search_attack.py splits|fills|vote|voteplus|lookback|monthly`. Test: `tests/test_w26_s-search.py`.
 Pictures: `research/design/wave-1226/s-search/`.

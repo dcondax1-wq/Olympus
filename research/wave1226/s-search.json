@@ -1,6 +1,6 @@
 {
  "lane": "s-search",
- "done": false,
+ "done": true,
  "summary": "A machine tried 287,928 simple NQ rules: none of the 20 best passes on months it never saw, and the best tradable version made -$11 a month when re-picked honestly, so there is nothing to trade.",
  "items": [
   {
@@ -36,6 +36,11 @@
   {
    "t": "Tuning on the last 6 months promised $1,544 a month and delivered -$185 (2 of 7 half years positive); all past data promised $328 and delivered $42",
    "k": "found",
+   "p": "research/wave26/s-search/REPORT.md"
+  },
+  {
+   "t": "Same question re-tested with a new pick every month for 42 months: a book of 20 rules tuned on 6 months promised $1,158 a month and delivered -$135; 6 months is worse than 19 months by $186 a month (range $102 to $270). For a single best rule the difference is not proven",
+   "k": "test",
    "p": "research/wave26/s-search/REPORT.md"
   },
   {
