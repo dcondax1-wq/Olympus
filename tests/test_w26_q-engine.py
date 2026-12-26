@@ -7,6 +7,7 @@ Sim names, temp files; no network, no real account, data/ is never written.
 """
 from __future__ import annotations
 
+import re
 import datetime as dt
 import json
 import os
@@ -282,11 +283,11 @@ def r13_status_tells_what_is_open(tmp):
         s = f(b)
         check("R13", f"{f.__name__}: ATLAS in a trade is not answered as flat", "flat" not in s and "ATLAS has a trade open" in s, s)
         s = f(mk(state={"position": pos}))
-        check("R13", f"{f.__name__}: a trade only in the model (entries paused, never sent) is not told as open", "flat" in s and "3" not in s, s)
+        check("R13", f"{f.__name__}: a trade only in the model (entries paused, never sent) is not told as open", "flat" in s and "3" not in re.sub(r"version \S+", "", s), s)   # the version can hold a 3
         s = f(mk(_open_routed=int(WED)))
         check("R13", f"{f.__name__}: a sent trade the model does not show (ATLAS on the same account) is not flat", "flat" not in s, s)
         s = f(mk(state={"position": pos}, _open_routed=int(WED)))
-        check("R13", f"{f.__name__}: a real one still is", "flat" not in s and "3" in s, s)
+        check("R13", f"{f.__name__}: a real one still is", "flat" not in s and "3" in re.sub(r"version \S+", "", s), s)
 
 
 # ---------------------------------------------------------------------- the bot
