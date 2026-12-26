@@ -2,6 +2,7 @@
 // (720 x 794, the size hub_posters.py makes) for the wall, search and Flip through. A fresh browser holds nothing of his, so no picture can.
 //   node tools/hubs/posters_missing.mjs              every hub page without a picture
 //   node tools/hubs/posters_missing.mjs web,mood     these, again
+// (other lanes on this machine: flock -w 900 /tmp/olympus_browser.lock node tools/hubs/posters_missing.mjs)
 // then: python -X utf8 tools/hubs/wall_build.py --sync   (small copies + wall.json)
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url'; import { execSync } from 'node:child_process';
 const WEB = path.join(path.dirname(path.dirname(path.dirname(fileURLToPath(import.meta.url)))), 'tools/web_public'), HUBS = path.join(WEB, 'renaissance/hubs');

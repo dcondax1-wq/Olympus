@@ -112,6 +112,16 @@
    "t": "A hit rate on the wall never appears without what it is measured against. Market mood's 53 in 100 had lost its \"on any day it is 54\"; now it says only what is known",
    "k": "fix",
    "p": "tools/hubs/wall_build.py"
+  },
+  {
+   "t": "Tried with all 56 hubs pushed so far merged: every one has a shelf, a picture and a true line, and the page is still complete after 2.1 seconds (66 files, 1.4 MB). Ten hubs nobody had planned got their shelf, words and facts",
+   "k": "new",
+   "p": "renaissance/data.html"
+  },
+  {
+   "t": "When most of the wall is new the word New is left off (44 of 56 would have worn it); the picker still lists them",
+   "k": "fix",
+   "p": "renaissance/data.html"
   }
  ],
  "wire": [
