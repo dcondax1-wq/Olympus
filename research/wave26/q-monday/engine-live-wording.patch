@@ -1,0 +1,13 @@
+diff --git a/engine/live.py b/engine/live.py
+index db5d69cd..4337d550 100644
+--- a/engine/live.py
++++ b/engine/live.py
+@@ -2958,6 +2958,8 @@ class LiveBot:
+                     todays = [t for t in res["trades"] if t.get("day") == trading_day(now)]
+                 pnl = sum(t["pnl"] for t in todays)
+                 lines = [f"📊 {sym} end of day {day}", f"Trades: {len(todays)} · P&L ${pnl:+,.0f}"]
++                if todays and self._lit_paused is not None and self.state.get("model") == "lit":   # wave 12-26: shadow, never his money
++                    lines[1] = f"LIT is paused: 0 real trades. On paper it would have made ${pnl:+,.0f} ({len(todays)} trade{'s' if len(todays) != 1 else ''})"
+                 lines += [f"{'L' if t['dir'] == 1 else 'S'} {t.get('grade', '')} {t['trigger']} → {t['exit_reason']} {t['pnl_r']:+.2f}R" for t in todays]
+                 lines.append(f"Model now: {self.state.get('model_state')}")
+                 self._log("daily", "\n".join(lines))

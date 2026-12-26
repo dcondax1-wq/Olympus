@@ -1,0 +1,40 @@
+{
+ "lane": "q-monday",
+ "done": false,
+ "summary": "Monday's keep-alive day rehearsed in simulation: started in time, all five accounts get their trade for about -$19 in total (90 in 100 days between -$74 and +$48, worst -$115).",
+ "items": [
+  {
+   "t": "Started before 3:33 PM, the simulated bot kept 5 of 5 accounts alive, one 1-MNQ trade at a time, flat after, and the pause let no strategy trade through",
+   "k": "test",
+   "p": "tools/rehearse_monday.py"
+  },
+  {
+   "t": "Bot up too late (3:46 PM): it trades the 50K first (last day Tuesday) and leaves the Rapid EOD 25K (last day Monday) without a trade. Patch written, not landed",
+   "k": "found",
+   "p": "engine/keepalive.py"
+  },
+  {
+   "t": "When the time runs out, or the bot comes up at 3:50 PM, nobody tells him that an account got no trade, even on its last day. Patch written, not landed",
+   "k": "found",
+   "p": "engine/keepalive.py"
+  },
+  {
+   "t": "The end-of-day line shows a paused bot's practice result as if it was real money ('Trades: 1, P&L $-221' with no trade taken). Patch written, not landed",
+   "k": "found",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "What five keep-alives cost, on 247 recorded days: average -$19, 90 in 100 between -$74 and +$48, worst possible -$114.50; 36 in 100 of the trades hit their $20 stop (assumes 1 tick entry cost, stop first when a minute touches both)",
+   "k": "result",
+   "p": "data/NQ_1m.csv 15:33-15:43 ET, 2025-12-29 to 2026-12-22"
+  }
+ ],
+ "wire": [
+  "research/wave26/q-monday/engine.patch: the account with the oldest last trade goes first, and a missed keep-alive is told by phone. Live bot code: needs the lead's review, after hours and flat only",
+  "research/wave26/q-monday/engine-live-wording.patch: the end-of-day line says '0 real trades' while LIT is paused. Live bot code: needs the lead's review, after hours and flat only"
+ ],
+ "left": [
+  "Until the patch lands, watch on Monday: the bot must be on and armed before 3:15 PM. If it comes up after 3:38 PM, or any account shows no 'Keep-alive closed' message by 3:50 PM, trade 1 MNQ in and out by hand before 4:05 PM on that account, ATLAS 25K and Rapid EOD 25K first (last day Monday).",
+  "Simulation only: the price is Monday Dec 21 moved one week; his real PC, NinjaTrader login and MFFU connection are not proven."
+ ]
+}
