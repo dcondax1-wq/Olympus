@@ -44,3 +44,13 @@ only if time allows. Part A looks up results for 60 random markets a page instea
 Machine-wide speed fell to about 0.4 requests a second, so: (1) the typical queue now comes from tonight's full listing (8,068 best bids in markets that traded in the last day), not from 100 books;
 (2) part B uses the moments whose page was already fetched (23 days, spread by the calendar, stops at any point), and part A the same pages; (3) reward books: 500 markets (100 random, the rest the most
 promising by pot and thin book), so the best-use number is an optimist's number and the random 100 give the average.
+
+## Third change before any result was seen (18:02 ET)
+Part D follows the best price and the size shown there (plain listing, 100 markets in one cheap request) instead of full books: the size ahead can only be corrected for cancels while my price is still the best one.
+Part C reads 800 full books: 150 random reward markets (the honest average) + the most promising ones (the optimist's best use).
+
+## Added 18:06 ET, after the first look at part C (books only) and before any trade tape or later book was read
+The first books say $100 could collect about $120 a day before fills: too good to believe, so it gets its own test. The orders are frozen as of the first books and never re-picked:
+(1) the same orders scored on every later book tonight (does the share hold?); (2) the public trades of the 3 days before and of tonight: how often a bid at that price, behind the size shown, would have been filled
+within a day; every filled contract counts as a TOTAL loss of its price (the hardest case) and, softer, at the later bid; (3) the same sum on the 150 random reward markets;
+(4) believed only if (reward x share kept) minus fills is positive on the random set too. Nobody has seen a real payout: that stays an open point.

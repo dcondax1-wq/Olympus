@@ -75,13 +75,15 @@ def main():
     if w == "results":
         tks = sorted({k for t in MO for k in sample(t)} | {k for _, g in picks(half) for k in g}); f = OUT + "/markets.json"
         M = json.load(open(f)) if os.path.exists(f) else {}
-        need = [x for x in tks if x not in M]
+        first = [k for _, g in picks(half) for k in g]                      # the simulator's markets before part A's
+        need = [x for x in dict.fromkeys(first + tks) if x not in M]
         for i in range(0, len(need), 100):
             for m in (kx.get("markets", tickers=",".join(need[i:i + 100]), limit=100) or {}).get("markets", []): M[m["ticker"]] = {k: m.get(k) for k in KEEP}
             json.dump(M, open(f, "w")); print(i, len(need), len(M), flush=True)
     if w == "orders":                                    # moments in random order: any stopping point is a random set of moments
         from concurrent.futures import ThreadPoolExecutor
         P = [p for p in picks(half) if p[1]]; random.Random(3).shuffle(P)
+        if len(sys.argv) > 3: P.reverse()                 # a second worker from the other end
 
         def one(p):
             t, tks = p
