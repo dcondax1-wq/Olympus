@@ -178,6 +178,8 @@ def read(p, r, at, feed, times, sol, old):
 def looks(workers=5, budget=600, newest_first=True):
     """Fill missing looks. Order: first look for all, then 1 hour, 6 hours, 1 day. What is left out when time ends is left out at random."""
     end, ps, n, miss = time.time() + budget, loader.pools(HOW), 0, 0
+    sol_ones = curves([p["address"] for p in ps])
+    ps = [p for p in ps if p["address"] in sol_ones]         # priced in another coin: no USD value, so no use asking
     feed = chain.crawl(1)
     times, by = [x[0] for x in feed], loader.snaps_by_pool()
     sol = chain.Sol(times[0], times[-1])
@@ -223,6 +225,8 @@ def curves(addresses):
 def now_looks():
     """How every sampled launch stands right now, 90 curves a call; graduates are looked up at DexScreener."""
     ps, t = loader.pools(HOW), int(time.time())
+    if chain.fresh({p["id"] for p in ps}):
+        return 0, 0
     sol, out, grads = chain.Sol(t - 7200, t), [], []
     got = curves([p["address"] for p in ps])
     t, px = int(time.time()), sol.at(time.time())

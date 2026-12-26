@@ -1,6 +1,6 @@
 # What happens if you buy brand new coins
 
-Made 2026-12-26 23:42 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
+Made 2026-12-26 23:43 UTC. Recorded on public chains; money is simulated with the shared cost model at $100. Paper only.
 
 **The typical buyer loses. Base, without one robot maker's pools: of 224 coins that held $100 or more when 5 minutes old, 91 in 100 were dead a day later. $100 became $0.00 at the median, $12 to $18 on average ($2.20 to $8.64 without the best 5% of coins). Ethereum: of 148 coins that held $100 or more when 5 minutes old, 83 in 100 were dead a day later. $100 became $0.00 at the median, $82 to $95 on average ($6.42 to $20 without the best 5% of coins). Solana's biggest launch site: one minute after birth only 14 in 100 of 241 coins had even $100 in the pool; a day later 1 in 100. Solana coins that did reach a real pool (241): $100 became $7.09 after one hour at the median, $65 on average.**
 
@@ -406,13 +406,17 @@ No price for 48 of these births at the first look (paid for in a coin we cannot 
 
 | bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
-| when first seen, 1 hour | 34 | 6% (0 to 19) | 21% (8 to 37) | 0% (0 to 10) | 74% (57 to 88) | 50 (89% (81 to 95)) | **$0.00** to $6.93 | $9.92 to $14 | $7.77 to $12 | $6.56 to $11 |
+| when first seen, 1 hour | 79 | 3% (0 to 9) | 14% (6 to 23) | 1% (0 to 7) | 82% (72 to 91) | 5 (83% (74 to 91)) | **$0.00** to $3.00 | $5.84 to $9.58 | $4.89 to $8.67 | $3.35 to $7.29 |
 | when first seen, 1 day | 14 | too few to say | | | | | | | | |
 | when first seen, 7 days | 33 | 3% (0 to 15) | 0% (0 to 10) | 0% (0 to 10) | 97% (85 to 100) | 51 (99% (94 to 100)) | **$0.00** to $0.00 | $1.22 to $2.12 | $0.00 to $0.92 | $0.00 to $0.43 |
 
 Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 535 of 667 at first sight.
 
-Other sizes (when first seen, 1 hour): $25 becomes $0.00 to $4.41 median, $3.88 to $6.25 mean; $100 becomes $0.00 to $6.93 median, $9.92 to $14 mean; $500 becomes $0.00 to $7.85 median, $19 to $25 mean. The $100 mean's 95% range: $4.54 to $17.
+Other sizes (when first seen, 1 hour): $25 becomes $0.00 to $2.27 median, $2.25 to $4.48 mean; $100 becomes $0.00 to $3.00 median, $5.84 to $9.58 mean; $500 becomes $0.00 to $3.29 median, $12 to $17 mean. The $100 mean's 95% range: $2.72 to $9.17.
+
+| money in the pool at the buy | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| $100 to $1,000, 1 hour later | 51 | 2% (0 to 10) | 10% (4 to 21) | 0% (0 to 7) | 88% (77 to 96) | 2 (89% (77 to 96)) | **$0.00** to $0.33 | $4.31 to $7.46 | $3.47 to $6.68 | $1.87 to $5.22 |
 
 Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $100 to $1,000, $5,000 to $20,000.
 
@@ -420,18 +424,26 @@ Fewer than 30 coins, too few to say (trading at the start): under $1,000 an hour
 
 | chain | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
 |---|---|---|---|---|---|---|---|---|---|---|
-| solana, 1 hour later | 34 | 6% (0 to 19) | 21% (8 to 37) | 0% (0 to 10) | 74% (57 to 88) | 50 (89% (81 to 95)) | **$0.00** to $6.93 | $9.92 to $14 | $7.77 to $12 | $6.56 to $11 |
+| solana, 1 hour later | 79 | 3% (0 to 9) | 14% (6 to 23) | 1% (0 to 7) | 82% (72 to 91) | 5 (83% (74 to 91)) | **$0.00** to $3.00 | $5.84 to $9.58 | $4.89 to $8.67 | $3.35 to $7.29 |
 | solana, 7 days later | 33 | 3% (0 to 15) | 0% (0 to 10) | 0% (0 to 10) | 97% (85 to 100) | 51 (99% (94 to 100)) | **$0.00** to $0.00 | $1.22 to $2.12 | $0.00 to $0.92 | $0.00 to $0.43 |
 
 Fewer than 30 coins, too few to say (chain): solana.
 
 ## Price site's new pools list, all chains
 
-158 births, 4 random moments, born May 16 to Dec 26. 0 could not be read at all. Bias: A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. It began tonight: 1 day and 7 days are not known yet.
+167 births, 5 random moments, born May 16 to Dec 26. 0 could not be read at all. Bias: A price site shows a pool only after it has seen it, so coins that died in their first minutes are partly missing: real odds are worse than this list. It began tonight: 1 day and 7 days are not known yet.
 
-No price for 31 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
+No price for 34 of these births at the first look (paid for in a coin we cannot price, or the node did not answer; the busiest coins are the hardest to read). They are not in the shares below.
 
-Too few coins with $100 in the pool to give their odds yet: first sight, 1 hour: 29; first sight, 1 day: 0; first sight, 7 days: 0 (30 needed). 46 of 127 had under $100 in the pool at first sight: that is the main result.
+| bought, then waited | n | up | down | down 90%+ | dead | unknown (dead share if they all are) | $100: median | mean | mean without the best coin | without the best 5% |
+|---|---|---|---|---|---|---|---|---|---|---|
+| when first seen, 1 hour | 44 | 11% (5 to 24) | 41% (28 to 56) | 0% (0 to 8) | 48% (34 to 62) | 43 (74% (49 to 100)) | **$57** to $57 | $64 to $64 | $49 to $49 | $43 to $43 |
+| when first seen, 1 day | 0 | too few to say | | | | | | | | |
+| when first seen, 7 days | 0 | too few to say | | | | | | | | |
+
+Left out of these rows because the pool held under $100 at the buy (nobody else was there, or nothing could be bought): 46 of 167 at first sight.
+
+Other sizes (when first seen, 1 hour): $25 becomes $15 to $15 median, $16 to $16 mean; $100 becomes $57 to $57 median, $64 to $64 mean; $500 becomes $171 to $171 median, $274 to $274 mean. The $100 mean's 95% range: - to -.
 
 Fewer than 30 coins, too few to say (money in the pool at the buy): $1,000 to $5,000, $100 to $1,000, $20,000 to $100,000, $5,000 to $20,000, over $100,000.
 

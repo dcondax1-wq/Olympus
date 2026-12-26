@@ -15,7 +15,7 @@ from memelab.data import net, store
 DS, SRC = "https://api.dexscreener.com", "dexscreener"
 AGES = [600, 1800, 3600, 2 * 3600, 6 * 3600, 86400, 3 * 86400, 7 * 86400]      # looks after first sight
 CHAINS = {"solana", "base", "bsc", "ethereum"}
-CAP = {"launch": 900, "profile": 250, "boosted": 150, "takeover": 60, "new_pools": 300, "big": 40}     # new pools per UTC day and list, so the store stays small
+CAP = {"launch": 60, "profile": 30, "boosted": 30, "takeover": 10, "new_pools": 40, "big": 20}     # new pools per UTC day and list, so the store stays small (the first evening ran with 900 launches)
 LISTS = [("boosted", DS + "/token-boosts/latest/v1"), ("boosted", DS + "/token-boosts/top/v1"), ("profile", DS + "/token-profiles/latest/v1"),
          ("takeover", DS + "/community-takeovers/latest/v1")]
 BIG = {"WIF": "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm", "BONK": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", "POPCAT": "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr",
@@ -105,7 +105,8 @@ def again(now=None, slack=0.5):
             continue
         ls = by.get(p["id"], [])
         t0 = ls[0]["t"] if ls else p["first_seen"]
-        if any(t0 + a <= now <= t0 + a * (1 + slack) and not any(t0 + a <= s["t"] for s in ls) for a in AGES):
+        tiny = bool(ls) and ls[0]["liq"] is not None and ls[0]["liq"] < loader.DEAD_LIQ       # never held money: no reason to look for a week
+        if any((a <= 3600 or not tiny) and t0 + a <= now <= t0 + a * (1 + slack) and not any(t0 + a <= s["t"] for s in ls) for a in AGES):
             due.setdefault(p["chain"], []).append(p)
     n = 0
     for chain, ps in due.items():
