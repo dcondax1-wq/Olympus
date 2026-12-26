@@ -1,12 +1,12 @@
 ---
 tags:
   - zeus/trade
-  - bot/lit
+  - bot/atlas
   - src/live
   - result/loss
   - cause/turned
 type: "trade"
-bot: "LIT"
+bot: "ATLAS"
 src: "live"
 date: "2026-12-22"
 time: "04:10"
@@ -17,14 +17,15 @@ r: -1.05
 pnl: -85.9
 result: "loss"
 account: "zlarior"
+member: "MACD"
 cause: "turned"
 span: "Nov 2026 on"
 ---
 
-# LIT long · 2026-12-22 04:10 ET
+# ATLAS long · 2026-12-22 04:10 ET
 
 > [!failure] -$86 · -1.05R · STOP · live
-> [[Zlarior (LIT)]] · [[Day 2026-12-22|2026-12-22]] · [[Week 2026-W52|2026-W52]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
+> [[ATLAS]] · [[Day 2026-12-22|2026-12-22]] · [[Week 2026-W52|2026-W52]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
 
 ## The trade
 
@@ -53,6 +54,7 @@ span: "Nov 2026 on"
 
 ## Links
 
-- Strategy: [[Zlarior (LIT)]]
+- Strategy: [[ATLAS]]
+- Member: [[ATLAS member MACD (macd_sweep)|MACD]]
 - Account: [[Account Zlarior]]
 - [[ZEUS Trades]] · [[ZEUS Lessons]] · [[ZEUS Home]]

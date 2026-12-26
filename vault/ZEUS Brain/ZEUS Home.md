@@ -28,8 +28,8 @@ type: "home"
 ## Real trades (live + paper)
 
 > [!money] 38 trades · +$204
-> [[Trade 2026-12-22 0410 LIT long live 2|2026-12-22 04:10 LIT live]]: -$86 (never)
-> [[Trade 2026-12-22 0410 LIT long live|2026-12-22 04:10 LIT live]]: -$86 (turned)
+> [[Trade 2026-12-22 0410 ATLAS long live 2|2026-12-22 04:10 ATLAS live]]: -$86 (never)
+> [[Trade 2026-12-22 0410 ATLAS long live|2026-12-22 04:10 ATLAS live]]: -$86 (turned)
 > [[Trade 2026-12-21 0320 ATLAS short live 3|2026-12-21 03:20 ATLAS live]]: -$99 (never)
 > [[Trade 2026-12-21 0320 ATLAS short live 2|2026-12-21 03:20 ATLAS live]]: -$99 (never)
 > [[Trade 2026-12-21 0320 ATLAS short live|2026-12-21 03:20 ATLAS live]]: -$99 (never)
@@ -53,7 +53,7 @@ _2026 losing trades (backtests at account size + paper + live), one main reason 
 ## Markets, findings, business
 
 - [[ZEUS Markets]]: 90 Scout facts (8 sources), 13 Data hubs
-- [[ZEUS Findings]]: 230 finder-loop findings over 29 days
+- [[ZEUS Findings]]: 231 finder-loop findings over 29 days
 - [[ZEUS Business]]: 5 money machines, the agency, 39 decisions
 
 ## The parts of Olympus

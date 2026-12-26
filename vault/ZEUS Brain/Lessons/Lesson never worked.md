@@ -46,13 +46,13 @@ _Backtests with costs in: LIT at its live size, ATLAS at $250 a trade, BLITZ at 
 | [[Month 2026-09\|2026-09]] | 24 | -$3,995 | ATLAS, BLITZ, LIT |
 | [[Month 2026-10\|2026-10]] | 10 | -$2,519 | ATLAS, BLITZ, LIT |
 | [[Month 2026-11\|2026-11]] | 2 | -$282 | ATLAS |
-| [[Month 2026-12\|2026-12]] | 12 | -$1,571 | ATLAS, LIT |
+| [[Month 2026-12\|2026-12]] | 12 | -$1,571 | ATLAS |
 
 ## Examples
 
 ### Newest
 
-- [[Trade 2026-12-22 0410 LIT long live 2|2026-12-22 04:10 LIT]] -$86 (live)
+- [[Trade 2026-12-22 0410 ATLAS long live 2|2026-12-22 04:10 ATLAS]] -$86 (live)
 - [[Trade 2026-12-21 0320 ATLAS short live 3|2026-12-21 03:20 ATLAS]] -$99 (live)
 - [[Trade 2026-12-21 0320 ATLAS short live 2|2026-12-21 03:20 ATLAS]] -$99 (live)
 - [[Trade 2026-12-21 0320 ATLAS short live|2026-12-21 03:20 ATLAS]] -$99 (live)
