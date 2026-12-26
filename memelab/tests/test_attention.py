@@ -108,6 +108,17 @@ class Trades(unittest.TestCase):
             self.assertEqual(t["n"], len(days))
 
 
+class Answer(unittest.TestCase):
+    def test_words_follow_the_numbers(self):
+        from memelab.attention.report import answer
+        a = {"clean_before": dict(pct=33, base_pct=11, diff_range=[10, 35])}
+        self.assertIn("no sign that it comes before", answer(dict(after=True, before=False), a, 0))
+        self.assertIn("no order", answer(dict(after=False, before=False), a, 0))
+        a["clean_before"]["diff_range"] = [-3, 35]
+        self.assertIn("no order", answer(dict(after=True, before=False), a, 0))
+        self.assertIn("needs weeks on paper", answer(dict(after=True, before=True), a, 1))
+
+
 class Written(unittest.TestCase):
     def test_count_of_tests_matches_the_rules(self):
         R = S.rules()

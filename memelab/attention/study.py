@@ -346,3 +346,34 @@ def load_coins(views):
             v = {d: x for d, x in v.items() if d < v2}
         out[s] = Coin(s, b, m["dead"], m.get("close_only", False), v)
     return out
+
+
+def added_after(coins, evs, R):
+    """Not in rules.json: two checks written after the first results, to read them right.
+    clean_before = the 3 days that END the day before the jump, so the jump day itself is out.
+    twins = the 3 days after a view jump beside the 3 days after the 10 days of the same coin with the most alike move that day and no jump."""
+    S, out = R["shares"], {}
+    big = lambda c, a, b: abs(c.close(b) / c.close(a) - 1)
+    hit, base, wk, h2, tw, w2, same, moved = [], [], [], [], [], [], [], []
+    for s, d, _ in evs:
+        c = coins[s]
+        near = {x[1] + k for x in evs if x[0] == s for k in range(-3, 4)}
+        ds = [k for k in range(c.first + 4, c.last - 3) if k not in near and np.isfinite(c.v[k - c.first])]
+        q = big(c, d - 4, d - 1)
+        if np.isfinite(q):
+            p = np.array([big(c, k - 4, k - 1) for k in ds])
+            hit.append(100.0 * (q >= S["move"])), base.append(100 * float((p[np.isfinite(p)] >= S["move"]).mean())), wk.append(week(d))
+        day0, q = big(c, d - 1, d), big(c, d, d + 3)
+        if np.isfinite(day0):
+            m = np.array([big(c, k - 1, k) for k in ds])
+            same.append(100.0 * (day0 >= .10)), moved.append(100 * float((m[np.isfinite(m)] >= .10).mean()))
+            if np.isfinite(q):
+                near10 = sorted((abs(x - day0), k) for x, k in zip(m, ds) if np.isfinite(x))[:10]
+                a = [big(c, k, k + 3) for _, k in near10]
+                h2.append(100.0 * (q >= S["move"])), tw.append(100 * float(np.mean([x >= S["move"] for x in a if np.isfinite(x)]))), w2.append(week(d))
+    r = lambda x: round(float(np.mean(x)))
+    b = R["range"]
+    out["clean_before"] = dict(n=len(hit), pct=r(hit), base_pct=r(base), diff_range=boot(np.subtract(hit, base), wk, b["draws"], b["seed"]))
+    out["jump_day"] = dict(n=len(same), pct=r(same), base_pct=r(moved), words="days with a move of 10% or more")
+    out["twins"] = dict(n=len(h2), pct=r(h2), twin_pct=r(tw), diff_range=boot(np.subtract(h2, tw), w2, b["draws"], b["seed"]))
+    return out
