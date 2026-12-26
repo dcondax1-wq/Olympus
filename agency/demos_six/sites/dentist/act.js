@@ -26,7 +26,8 @@ if (mouth) {
     $$('.feels button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.feel === feel));
     const f = FEEL[feel]; $('.soon').textContent = f.soon; $('.could').textContent = f.could; $('.first').textContent = f.first;
     const go = $('.tell .btn'), urgent = feel === 'throb' || feel === 'chip';
-    go.textContent = urgent ? 'Call (555) 010-0142' : 'Book a visit'; go.href = urgent ? 'tel:+15550100142' : 'book.html' + location.search;
+    const line = $('.sheet a[href^="tel:"], footer a[href^="tel:"]');
+    go.textContent = urgent ? 'Call ' + line.textContent.replace(/^Call\s*/, '').trim() : 'Book a visit'; go.href = urgent ? line.href : 'book.html' + location.search;
     const say = [tooth && label(tooth), feel && $(`[data-feel="${feel}"]`).textContent.toLowerCase()].filter(Boolean).join(': ');
     if (say) carry(say);
   }

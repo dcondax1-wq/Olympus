@@ -173,7 +173,7 @@ def seo(job, out) -> str:
     where = ["Google Business Profile", "Bing Places", "Apple Business Connect", "Facebook page", "Yelp", "Nextdoor", "The town's chamber of commerce", "The state license lookup, if your trade has one"]
     body = (S.sec("Words to be found for", "<p>What people nearby type. There are no search counts here: we have not measured them.</p>" + S.table(["Phrase", "Page", "When"], [(r[0], r[1], r[3]) for r in rows[:16]])
                   + (f'<p class="soft" style="margin-top:16px">{len(rows) - 16} more in <a href="word-map.csv">word-map.csv</a>.</p>' if len(rows) > 16 else ""), f"{len(rows)} phrases")
-            + S.sec("One page, one question", "".join(S.copy(n, f"{t}\n{d}", f"{base}{sl + '/' if sl else ''}") for n, sl, t, d in pages), "First line: the title. Second line: the text Google may show under it.")
+            + S.sec("One page, one question", "".join(S.copy(n, f"{t}\n{d}", f"{base}{sl + '/' if sl else ''}") for n, sl, t, d in pages), "The pages to have in the end, one for each question. First line: the title. Second line: the text Google may show under it. Not on your site yet? Until then, use the words on the page that covers it.")
             + S.sec("Before a town page", "<p>A town page needs something true about that town: a job done there, the drive time, a local rule. With nothing to say, one line on the home page is better.</p>")
             + S.sec("Same name, same number", S.copy("Use exactly this everywhere", f"{job.name}\n{job.address_line}\n{job.phone}" + (f"\n{job.url}" if job.url else "")) + S.checks(where, "w"))
             + S.sec("For the website's code", '<p>Search engines read your facts from <a href="schema.json">schema.json</a>. It holds only what you told us.</p>')

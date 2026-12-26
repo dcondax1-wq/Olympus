@@ -34,7 +34,7 @@ if (hoursEl) {
 
 // their own name on the sample: ?biz=Name&town=Town&phone=5551234567
 const ask = new URLSearchParams(location.search), clean = (v, n) => (v || '').replace(/[<>{}]/g, '').trim().slice(0, n);
-const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town'), 30), tel = clean(ask.get('phone'), 20).replace(/[^\d+() -]/g, '');
+const biz = clean(ask.get('biz') || ask.get('name'), 40), town = clean(ask.get('town') || ask.get('city'), 30), tel = clean(ask.get('phone') || ask.get('tel'), 20).replace(/[^\d+() -]/g, '');
 if (biz) {
   $$('[data-biz]').forEach((e) => { e.textContent = biz; });
   if ($('.sample')) $('.sample').textContent = `A sample made for ${biz}. The prices, hours and wording are examples.`;
@@ -105,7 +105,8 @@ if (mouth) {
     $$('.feels button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.feel === feel));
     const f = FEEL[feel]; $('.soon').textContent = f.soon; $('.could').textContent = f.could; $('.first').textContent = f.first;
     const go = $('.tell .btn'), urgent = feel === 'throb' || feel === 'chip';
-    go.textContent = urgent ? 'Call (555) 010-0142' : 'Book a visit'; go.href = urgent ? 'tel:+15550100142' : 'book.html' + location.search;
+    const line = $('.sheet a[href^="tel:"], footer a[href^="tel:"]');
+    go.textContent = urgent ? 'Call ' + line.textContent.replace(/^Call\s*/, '').trim() : 'Book a visit'; go.href = urgent ? line.href : 'book.html' + location.search;
     const say = [tooth && label(tooth), feel && $(`[data-feel="${feel}"]`).textContent.toLowerCase()].filter(Boolean).join(': ');
     if (say) carry(say);
   }

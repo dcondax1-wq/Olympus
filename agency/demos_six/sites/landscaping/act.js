@@ -13,7 +13,7 @@ if (plot) {
     ['Tired, unless you planned for it', 'Most gardens sag here. Grasses and coneflowers are why ours don\'t.', ['Check watering, not guess it', 'Order bulbs for spring', 'Leave the seed heads for birds']],
     ['The best month to plant', 'Warm soil, cool air, more rain. Roots get a head start on next year.', ['Move and divide big clumps', 'Seed the thin parts of the lawn', 'Plant trees and shrubs']],
     ['Color, one last time', 'We choose trees for this month as much as for spring.', ['Leaves off the lawn, onto the beds', 'Bulbs in the ground', 'Last feed for the lawn']],
-    ['Put it to bed', 'The grasses go copper and hold their shape until the snow.', ['Drain hoses and outside taps', 'Wrap young trunks', 'Sharpen everything']],
+    ['Put it to bed', 'The grasses go copper and hold their shape until the snow.', ['Drain hoses and outdoor faucets', 'Wrap young trunks', 'Sharpen everything']],
     ['Lights, berries, frost', 'Five warm lights do more than fifty bright ones.', ['Light the tree from below', 'Cut holly for the door', 'Walk round and plan the spring']]];
   // where each picture is at its fullest
   const KEYS = [['winter', .4], ['spring', 3.6], ['summer', 6.4], ['autumn', 9.8], ['winter', 12.4]], SKY = { light: { winter: [221, 230, 240], spring: [245, 222, 230], summer: [214, 233, 206], autumn: [247, 219, 200] }, dark: { winter: [22, 32, 46], spring: [46, 27, 38], summer: [16, 40, 26], autumn: [52, 28, 18] } };
