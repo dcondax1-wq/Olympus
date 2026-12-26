@@ -497,9 +497,6 @@ def test_exported_files_have_the_agreed_shape(tmp_path, monkeypatch):
     assert c["scanned"] == {"events": 1, "markets": 4, "books": 4} and all(set(need) <= set(o) for o in c["opportunities"])
     p = g("paper.json")
     assert {"positions", "trades", "equity", "byStrategy", "byCategory", "stats"} <= set(p) and len(p["positions"]) >= 1
-<<<<<<< HEAD
-    assert g("strategies.json")["strategies"] and g("calib.json")["source"] in ("history", "none")
-=======
     assert g("strategies.json")["strategies"] and g("calib.json")["bins"] == []
     (tmp_path / "research").mkdir()
     (tmp_path / "research" / "strategies.json").write_text('{"strategies":[{"id":"one","rank":1,"level":2,"verdict":"v"},{"id":"idea","rank":2,"level":0}]}')
@@ -525,7 +522,6 @@ def test_a_market_outside_the_list_can_still_be_traded(tmp_path):
     assert lb.trade()[1] == 1 and not lb.events
     lb.export()
     assert not (tmp_path / "out" / "scan.json").exists() and (tmp_path / "out" / "paper.json").exists()
->>>>>>> refs/tmp/night-1225-k-engine
 
 
 def test_metrics_say_nothing_when_there_is_nothing():

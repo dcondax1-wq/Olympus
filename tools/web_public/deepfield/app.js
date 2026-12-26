@@ -35,10 +35,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 // ------------------------------------------------------------------ the frame
 const link = (id, name, key) => h('a.nav', { href: '#/' + id, 'data-id': id, title: `${name}  (g ${key})` }, icon(id), h('span', name));
 const MARK = () => { const s = h('svg', { viewBox: '0 0 28 28', width: 26, height: 26, 'aria-hidden': 'true' }); s.classList.add('mark');
-  // one bright star with its spikes, and the faint ones around it that only a long look finds
-  s.append(h('path', { d: 'M15.5 3.500c.5 7 1.5 8.7 8.5 9.5-7 .8-8 2.5-8.5 9.5-.5-7-1.5-8.7-8.5-9.5 7-.8 8-2.5 8.5-9.500z', fill: 'currentColor' }));
-  for (const [x, y, r, a] of [[5.5, 6, 1.1, 1], [23.5, 21.5, 1.3, 1], [7.5, 21.5, 1.5, 1], [3.5, 14.5, .8, 0], [24.5, 5.5, .8, 0], [15, 25.5, .8, 0]]) s.append(h('circle', { cx: x, cy: y, r, fill: a ? 'var(--accent)' : 'currentColor', opacity: a ? 1 : .55 }));
-  return s; };
+const dot = (cx, cy, r, o, c = 'currentColor') => h('circle', { cx, cy, r, fill: c, opacity: o });                 // the edges of a long exposure, far points faint, one found
+  s.append(h('path', { d: 'M4 9.500V6a2 2 0 0 1 2-2h3.500M18.5 4H22a2 2 0 0 1 2 2v3.500M24 18.500V22a2 2 0 0 1-2 2h-3.500M9.5 24H6a2 2 0 0 1-2-2v-3.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round' }), dot(9.6, 18, 1.5, 0.75), dot(18.6, 18.4, 1, 0.5), dot(10, 10.2, 1, 0.45), dot(16.4, 11.8, 2.6, 1, 'var(--accent)')); return s; };
 
 const view = h('main#view', { tabindex: -1 });
 const crumbs = h('div.crumb');

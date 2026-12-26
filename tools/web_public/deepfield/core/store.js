@@ -7,8 +7,8 @@
 //   store.table()                       sessions.json + features.json as {cols, rows, features, col(id), row(date), get(row,id)} or null
 // Private things stay in localStorage / IndexedDB. Nothing here sends anything anywhere.
 import { toMs } from './ui.js';
-const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/tools/web_public/deepfield/data/';
 const BASE = new URL('../data/', import.meta.url).href;
+const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/tools/web_public/' + BASE.split('/').slice(-3).join('/');      // the same folder, whatever it is called
 export const FILES = {
   status: 'The engine: state, last run, counts', briefing: 'Morning briefing', experiments: 'The last 400 experiments', strategies: 'Strategy library',
   queue: 'Research queue', journal: 'Research journal', skeptic: 'The Skeptic', unknown: 'The Unknown', regimes: 'Market regimes', similar: 'Similar days',

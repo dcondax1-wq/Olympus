@@ -5,9 +5,9 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'web_public'), require = createRequire(import.meta.url);
+const WEB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'web_public'), DIR = 'deepfield', require = createRequire(import.meta.url);
 const { chromium } = (() => { try { return require('playwright'); } catch (e) { return require('/opt/node22/lib/node_modules/playwright'); } })();
-const N = await import('../tools/web_public/deepfield/core/norm.js');
+const N = await import(`../tools/web_public/${DIR}/core/norm.js`);
 let bad = 0; const ok = (name, c, why = '') => { if (!c) bad++; console.log((c ? '[PASS] ' : '[FAIL] ') + name + (c ? '' : '  ' + JSON.stringify(why))); };
 
 // ------------------------------------------------------------------ made-up fixtures
@@ -37,8 +37,8 @@ ok('an experiment row without a result does not break', N.exp({ id: 'x' }).res.v
 
 // ------------------------------------------------------------------ the real page in a browser
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' }; let mode = 'fix';
-const srv = createServer(async (q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), m = /^\/deepfield\/data\/(\w+)\.json$/.exec(u); if (m) { const j = mode === 'fix' && FIX[m[1]]; s.writeHead(j ? 200 : 404, { 'content-type': 'application/json' }); s.end(j ? JSON.stringify(j) : ''); return; } try { const f = path.join(WEB, u.endsWith('/') ? u + 'index.html' : u); if (!f.startsWith(WEB)) throw 0; const b = await readFile(f); s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(b); } catch (e) { s.writeHead(404); s.end(); } });
-await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const URL0 = `http://127.0.0.1:${srv.address().port}/deepfield/`, b = await chromium.launch();
+const srv = createServer(async (q, s) => { const u = decodeURIComponent(q.url.split('?')[0]), m = new RegExp(`^/${DIR}/data/(\\w+)\\.json$`).exec(u); if (m) { const j = mode === 'fix' && FIX[m[1]]; s.writeHead(j ? 200 : 404, { 'content-type': 'application/json' }); s.end(j ? JSON.stringify(j) : ''); return; } try { const f = path.join(WEB, u.endsWith('/') ? u + 'index.html' : u); if (!f.startsWith(WEB)) throw 0; const b = await readFile(f); s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(b); } catch (e) { s.writeHead(404); s.end(); } });
+await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const URL0 = `http://127.0.0.1:${srv.address().port}/${DIR}/`, b = await chromium.launch();
 const open = async (w, h, scheme) => { const c = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: w < 500 ? 2 : 1, isMobile: w < 500, hasTouch: w < 500, reducedMotion: 'reduce' }); await c.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort()); await c.addInitScript((s) => { try { localStorage.setItem('ren.theme', s); } catch (e) { /* */ } }, scheme); const p = await c.newPage(); p.errs = []; p.on('pageerror', (e) => p.errs.push(e.message)); p.go = async (r) => { await p.evaluate((x) => { location.hash = x; }, '#/' + r); await p.waitForTimeout(450); }; await p.goto(URL0); await p.waitForTimeout(1300); return p; };
 const wide = async (p) => p.evaluate(() => { const v = document.querySelector('#view'); return Math.max(v.scrollWidth - v.clientWidth, document.documentElement.scrollWidth - innerWidth); });
 const IDS = ['command', 'analyst', 'lab', 'lab?tab=ask', 'lab?tab=queue', 'lab/e1', 'library', 'library/s1', 'evolution', 'skeptic', 'market', 'memory', 'replay', 'unknown', 'graph', 'journal', 'inbox', 'datacenter', 'settings'], OWN = /^(command|lab|library|datacenter|settings)/;
@@ -56,6 +56,7 @@ const calm = await open(1440, 900, 'dark'); await calm.waitForTimeout(400);
 ok('an old "running" file is not shown as running', /Idle/.test(await calm.innerText('.top')) && !/Engine\s+Running/.test(top) && !/a job from five hours ago/.test(t), top);
 ok('Command Center shows findings, briefing, regime, changes', /wide nights/.test(t) && /quiet night/.test(t) && /calm drift/.test(t) && /night fade rejected/.test(t) && /1,234/.test(t));
 ok('a pattern with a known reason, or one that faded, is not called a discovery', !/known story|faded thing/.test(t)); ok('the briefing says what is missing and what kind of fact each line is', /range line/.test(t) && /estimate/.test(t) && await desk.locator('.cc-brief li', { hasText: 'FIXTURE gap' }).count() === 1);
+ok('on screen it is called Deep Field', /Deep Field/.test(await desk.innerText('.side')) && await desk.title() === 'Deep Field', await desk.title());
 ok('text from files is never markup', !(await desk.evaluate(() => window.pwned)) && !(await phone.evaluate(() => window.pwned)));
 await desk.keyboard.press('g'); await desk.keyboard.press('s'); await desk.waitForTimeout(300); ok('g then s opens the library', /#\/library/.test(desk.url()), desk.url());
 await desk.keyboard.press('Control+k'); await desk.waitForTimeout(200); await desk.keyboard.type('dead idea'); await desk.keyboard.press('Enter'); await desk.waitForTimeout(400); ok('Ctrl K finds an experiment', /#\/lab\/e2/.test(desk.url()), desk.url());
