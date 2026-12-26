@@ -309,6 +309,21 @@
    "p": "tools/web_public/jarvis/act.js"
   },
   {
+   "t": "\"Move the first one to monday\" and \"push it to monday\" point at what he was just shown",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Block off 2 hours sunday for the gym\", \"did i finish the roofer call\", \"whats at 2 tomorrow\", and common typos are understood",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "The next bill, what comes out on a day, and his pinned notes, from his own Personal page (never when it has a passcode)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
    "t": "Finish or move every open task at once",
    "k": "new",
    "p": "tools/web_public/jarvis/act.js"
