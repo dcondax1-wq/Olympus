@@ -141,6 +141,9 @@ def build(wt: dict, px: dict, nq: dict, src: dict) -> dict:
         if c:
             i = max(c)[1]
             lead[i] = lead.get(i, 0) + 1
+    # when one of them moved 3% or more: did NQ go the same way, and by more than that company's own pull?
+    big = [(x["p"][i], x["pts"]) for x in show for i in range(len(top)) if x["m"][i] is not None and abs(x["m"][i]) >= 3]
+    jump = {"n": len(big), "more": sum(p * q > 0 and abs(q) > abs(p) for p, q in big)}
     w15 = round(sum(c["w"] for c in top), 1)
     g, l = [m for m in month if m["pts"] > 0][:2], [m for m in month if m["pts"] < 0][-1:]
     one = f"15 companies are about {w15:.0f}% of NQ. In the last {len(mon)} sessions " + " and ".join(f"{top[m['i']]['name']} (+{m['pts']} points)" for m in g) + " pulled up hardest"
@@ -148,7 +151,7 @@ def build(wt: dict, px: dict, nq: dict, src: dict) -> dict:
     return {"id": "engine", "asof": r["d"], "built": dt.datetime.now(UTC).isoformat(timespec="seconds"), "headline": one,
             "source": "Weights: QQQ fund holdings, " + md(wt["asof"]) + ". Company prices: Kraken tokenized shares, daily, midnight UTC. NQ: futures bars at the same minute.",
             "weights_asof": wt["asof"], "w15": w15, "cos": [{k: c[k] for k in ("t", "name", "w", "in") if k in c} for c in top], "days": show,
-            "month": month, "month_n": len(mon), "lead": sorted(([i, n] for i, n in lead.items()), key=lambda x: -x[1]), "fit": fit,
+            "month": month, "month_n": len(mon), "lead": sorted(([i, n] for i, n in lead.items()), key=lambda x: -x[1]), "fit": fit, "jump": jump,
             "last": {"sum": round(tot, 1), "rest": round(r["pts"] - tot, 1), "top": have[:3]},
             "breadth": breadth(rows, [c["t"] for c in top]), "sources": src,
             "px": {t: {d: v for d, v in q.items() if d >= days[-min(len(days), SHOW + 2)]} for t, q in px.items()}}

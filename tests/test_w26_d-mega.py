@@ -64,6 +64,10 @@ def test_pages():
     for h in ("engine", "titans"):
         s = open(os.path.join(WEB, "renaissance", "hubs", h + ".html"), encoding="utf-8").read()
         assert "data-theme-slot" in s and "What it cannot tell you" in s and "Source:" in s and not re.search(r"https?://", s)
+    html = open(os.path.join(WEB, "renaissance", "hubs", "engine.html"), encoding="utf-8").read()      # every id the script fills is on the page
+    js = open(os.path.join(WEB, "renaissance", "hubs", "s_engine.js"), encoding="utf-8").read()
+    for i in set(re.findall(r"getElementById\('(\w+)'\)", js)):
+        assert f'id="{i}"' in html, i
 
 
 if __name__ == "__main__":
