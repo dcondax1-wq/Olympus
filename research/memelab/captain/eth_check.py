@@ -6,19 +6,20 @@ from memelab import costs
 U = [json.loads(l) for l in open(sys.argv[1])]
 
 
-def back(a, b, tax=0.0, usd=100, ahead=0.0):
+def back(a, b, tax=0.0, usd=100, ahead=0.0, buytax=0.0):
     """ahead = the buy fills this much higher and the sell this much lower: somebody trades in front of you."""
     if not a["liq"] or a["liq"] < 100 or not a["price"]:
         return None
     if not b["price"] or not b["liq"] or b["liq"] < 100:
         return 0.0
     fee = max(a.get("fee") if a.get("fee") is not None else .01, b.get("fee") or 0)
-    r = costs.pool_round_trip(usd, a["liq"], a["price"] * (1 + ahead), b["liq"], b["price"] * (1 - ahead), fee, "ethereum", 0, tax)
+    r = costs.pool_round_trip(usd, a["liq"], a["price"] * (1 + ahead), b["liq"], b["price"] * (1 - ahead), fee, "ethereum", buytax, tax)
     return min(r["back"], b["liq"] / 2)
 
 
 def row(name, v):                       # v = [(moment, back)]
     b = sorted(x for _, x in v)
+    assert b, name
     g = collections.defaultdict(list)
     for m, x in v:
         g[m].append(x)
@@ -38,8 +39,9 @@ def row(name, v):                       # v = [(moment, back)]
 out = []
 at = lambda u, sec: next((l for l in u["looks"] if abs(l["t"] - u["pool"]["created"] - sec) < 30), None)
 for wait in (60, 300):
-    for end in (3600, 7200):            # nearest looks: 1 and 2 hours after birth, so the hold is a little under
-        for name, kw, keep in (("all", {}, None), ("real pool cash only (v2, v3)", {}, "x"), ("5% sell tax", {"tax": .05}, None), ("traded ahead of by 3% each way", {"ahead": .03}, None), ("both", {"tax": .05, "ahead": .03}, None)):
+    for end in (3900, 7500):            # looks exist at 65 and 125 minutes after birth
+        for name, kw, keep in (("all", {}, None), ("real pool cash only (v2, v3)", {}, "x"), ("5% sell tax", {"tax": .05}, None), ("traded ahead of by 3% each way", {"ahead": .03}, None), ("both", {"tax": .05, "ahead": .03}, None),
+                               ("real pool cash only, 10% tax each way (an assumption)", {"tax": .1, "buytax": .1}, "x"), ("real pool cash only, 20% tax each way (an assumption)", {"tax": .2, "buytax": .2}, "x")):
             v = []
             for u in U:
                 if keep and u["pool"]["dex"] == "uniswap-v4":
