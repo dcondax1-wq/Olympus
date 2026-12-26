@@ -2,12 +2,14 @@
  "kind": "tested",
  "source": "Coinbase daily candles",
  "made": "2026-12-26",
- "note": "survivor list, still worse than bitcoin",
+ "note": "survivor list, still worse than bitcoin. Bought on the second day on Coinbase, held to the last closed day. SHIB cost about 8 times more on Coinbase than on Binance that day: about $43 at the Binance price",
  "n": 18,
  "ended_up": 0,
  "beat_btc": 0,
  "median_back_100": 5.54,
  "mean_back_100": 8.15,
+ "btc_median_back_100": 50.12,
+ "median_days": 744.0,
  "btc_mean_back_100": 61.26,
  "rows": [
   {
