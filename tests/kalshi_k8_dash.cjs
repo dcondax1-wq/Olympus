@@ -66,7 +66,7 @@ const card = (st, k8, u) => ({ kind: 'kalshi_live_pub', v: 1, st, net: 0, f: 0, 
   const T = (p, sel) => p.evaluate((s) => { const e = document.querySelector(s); return e ? e.innerText : null; }, sel);
   const geo = (p) => p.evaluate(() => { const W = innerWidth, de = document.documentElement, e = document.getElementById('k8s'), r = e.getBoundingClientRect();
     const cut = [...e.querySelectorAll('li, dd, span, b, p')].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline').length;
-    return { side: de.scrollWidth <= de.clientWidth, gutter: r.left >= 15.5 && r.right <= W - 15.5, cut }; });
+    return { side: de.scrollWidth <= de.clientWidth, gutter: r.left >= 15.5 && r.right <= W - 15.5, cut, who: [...e.querySelectorAll("li, dd, span, b, p")].filter((x) => x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== "inline").map((x) => x.id + "." + x.className + ":" + x.textContent.slice(0, 60) + " " + x.scrollWidth + "/" + x.clientWidth) }; });
   const shot = async (p, name, at) => {
     if (!SHOTS) return;
     await p.evaluate((sel) => { const e = document.querySelector(sel) || document.getElementById('k8s'); const top = sel === '#k8s' || sel === '#k8d'; e.scrollIntoView({ block: top ? 'start' : 'end' }); window.scrollBy(0, top ? -12 : 12); }, at || '#k8s');
@@ -248,8 +248,8 @@ const card = (st, k8, u) => ({ kind: 'kalshi_live_pub', v: 1, st, net: 0, f: 0, 
       return { on: window.KALSHI_FX.on, after: h.getBoundingClientRect().top >= top.getBoundingClientRect().bottom - 1, h: Math.round(h.getBoundingClientRect().height), px, gold,
         role: h.getAttribute('role'), label: h.getAttribute('aria-label') }; });
     fx.bg = await p.evaluate(PAGE_BG);
-    step('fx1. the orb hero sits right AFTER the K8 today card (140 px, kept from the first paint), runs after load (KALSHI_FX.on), draws (lit pixels), role img + a label',
-      fx.on && fx.after && fx.h === 140 && fx.px > 200 && fx.role === 'img' && /K8/.test(fx.label), fx);
+    step('fx1. the orb hero sits right AFTER the K8 today card (240 px on a phone, kept from the first paint), runs after load (KALSHI_FX.on), draws (lit pixels), role img + a label',
+      fx.on && fx.after && fx.h === 240 && fx.px > 200 && fx.role === 'img' && /K8/.test(fx.label), fx);
     step('fx2. OLYMPUS NIGHT: a black page, no gold on the K8 cards (borders / text / backgrounds; gold only as small accents)', !fx.gold && nightBlack(fx.bg), fx);
     await p.waitForTimeout(1600);
     const nq = await p.evaluate(() => ({ kit: !!window.OLYMPUS_NQFX, nq: !!(window.KALSHI_FX && window.KALSHI_FX.nq), seen: sessionStorage.getItem('kalshi.fx.seen'), pnl: document.getElementById('k8top-pnl').textContent }));
