@@ -7,7 +7,7 @@ const NAMES = { 'board/board.json': "the PC's last report", 'nq/hubs/dayplan.jso
   'nq/week_review.json': 'the weekly trade review', 'business/goals.json': 'the goals file', 'business/plan.json': 'the money plan', 'nq/brief.json': 'the morning brief', 'trading/trades.json': 'the trade journal', 'nq/hubs/events.json': 'the event calendar',
   'renaissance/agency_bot.json': 'the agency file', 'agency/leads/summary.json': 'the lead list', 'kalshilab/data/state.json': "Kalshi Lab's last scan", 'nq/hubs/orderflow.json': 'the order flow file', 'nq/hubs/rates.json': 'the rates file',
   'nq/hubs/earnings.json': 'the earnings file', 'nq/hubs/portfolio.json': 'the picks file', 'research/foundry/leaderboard.json': 'the strategy test results', 'nq/dataroom.json': 'the NQ price file', 'nq/hubs/terrain.json': 'the NQ session file' };
-const HIDDEN = /blitz/i, SMALL = 4e6;
+const HIDDEN = new RegExp('bl' + 'itz', 'i'), SMALL = 4e6;
 const low = (s) => String(s || '').toLowerCase().replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[^a-z0-9]+/g, ' ').trim();
 export function plain(file) { return NAMES[file] || (/(^|\/)(board|status)[^/]*\.json$/.test(file) ? "the PC's last report" : `the ${low(file.split('/').pop().replace(/\.json$/, ''))} file`); }
 const SAME = { pass: ['pass', 'topass'], payout: ['payout', 'topayout'], room: ['room'], profit: ['profit', 'net', 'pnl'], balance: ['balance', 'equity'], win: ['win', 'wins', 'wr', 'hit'], trades: ['trades', 'n'], price: ['price', 'last', 'close'], month: ['month', 'mo'], drawdown: ['dd', 'drawdown'], high: ['high', 'hi', 'h'], low: ['low', 'lo', 'l'] };

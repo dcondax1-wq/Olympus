@@ -59,9 +59,9 @@ export function cutOf(n) {
 /* a follow-up that only makes sense after his own last answer -> what to do with it | null */
 const EARN = /^t_(?:choose|goal|client|first|nosale|stop)$/;
 export function followUp(n, l) {
-  if (!l || !l.kind) return null; const k = l.kind === 'r_compare' ? 't_accts' : l.kind, q0 = n.replace(/^ (?:(?:ok|okay|so|and|but|well|alright) )+/, ' '), q = l.topic ? q0.replace(` ${l.topic} `, ' it ') : q0;
+  if (!l || !l.kind) return null; const k = l.kind === 'r_compare' ? 't_accts' : l.kind, q0 = n.replace(/^ (?:(?:ok|okay|so|and|but|well|alright) )+/, ' '), nm = (/\b(lit|zlarior|atlas)\b/i.exec(String(l.q || '')) || [])[1], q1 = l.topic ? q0.replace(` ${l.topic} `, ' it ') : q0, q = nm ? q1.replace(new RegExp(` ${/atlas/i.test(nm) ? 'atlas' : '(?:lit|zlarior)'} `), ' it ') : q1;
   if (k === 't_next' && /^ (?:how long (?:will|does|would) (?:that|it|this) take|how (?:much time|many minutes)(?: is (?:that|it))?|is (?:that|it) (?:quick|long)) $/.test(q)) return 'long';
-  if (k === 't_research' && l.topic && /^ (?:should (?:i|we) use (?:it|that|this)|(?:does|did) (?:it|that) work|is (?:it|that) worth (?:it|using|trying)|can (?:i|we) use (?:it|that)|what does (?:that|it|this) mean(?: for (?:me|us))?|so what) $/.test(q)) return 'use';
+  if (k === 't_research' && l.topic && /^ (?:should (?:i|we) use (?:it|that|this)|(?:does|did) (?:it|that) work|is (?:it|that) worth (?:it|using|trying)|can (?:i|we) use (?:it|that)|what does (?:that|it|this) mean(?: for (?:me|us))?|so what) $/.test(q)) return /\b(?:lit|zlarior|atlas)\b/i.test(l.topic) ? 'leave' : 'use';
   const t = /^ (?:(?:and|or) )?(?:what about|how about|and|now|same for|same with) (?:the |my )?([a-z0-9 ]{3,30}?) $/.exec(n), w = t && t[1].trim();
   if (w && k === 't_research' && l.topic && !/^(?:that|this|it|now|then|why|when|how|you|me|today|tomorrow|last week|this week|yesterday|.*(?:account|50k|25k|rapid|agency).*)$/.test(w)) return `research:${w}`;
   if (w && /^(?:lit|zlarior)$/.test(w) && /^t_(?:luck|bots|research|cut)$/.test(k)) return 'lit';

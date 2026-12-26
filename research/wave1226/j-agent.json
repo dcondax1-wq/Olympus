@@ -1,6 +1,6 @@
 {
 "lane": "j-agent",
-"done": false,
+"done": true,
 "summary": "JARVIS now thinks through big questions without a key: it reads several pages, compares them, shows each step and ends in one choice with its reason.",
 "items": [
 {
@@ -95,5 +95,9 @@
 }
 ],
 "wire": [],
-"left": []
+"left": [
+"Banks 4 and 5 (hard, oddly typed questions) still sit at about 70% and 65% for JARVIS as a whole; none of those misses is a thinking answer.",
+"\"Is that normal\" after \"why is LIT losing\" shows the 50K account instead of an answer; it works after the weekly and ATLAS answers.",
+"\"How many yes per call\" is a guess (1 in 34) until about 30 real calls are logged; every agency $ per hour rests on it."
+]
 }

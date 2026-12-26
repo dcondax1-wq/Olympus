@@ -95,7 +95,7 @@ const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
   place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
-  host.dataset.mode = place; R.dataset.jm = place;
+  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : 'Ask anything';
   if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }
@@ -172,7 +172,7 @@ function planner() {                                                // today's o
 }
 function draw() {
   let h = null, qs = []; try { h = headOf(W, N, model()); qs = questionsOf(W, N, window.JPAGE ? window.JPAGE.asked() : []); } catch (e) { /* the page's own three stay */ }
-  if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: SAY.label }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
+  if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: '' }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
   if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
   else { delete host.dataset.said; const b = H.data ? H.data.boot : '', i = b.indexOf('. '); line.textContent = i > 0 ? b.slice(0, i + 1) : 'Ask me anything.'; sub.textContent = b || 'Your accounts, the bots, payouts, dates and your day.'; }

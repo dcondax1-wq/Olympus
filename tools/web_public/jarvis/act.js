@@ -28,7 +28,7 @@
 import { etDay, dayName, needs, safe, askTodos, CLICK } from './now.js?v=6';
 import { createMemStore, hasSecret, MEM_KEY } from './memstore.js';
 import { tokens, fuzzyEq } from './router.js';
-import { createMore, readMore, durWords, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=1';
+import { createMore, readMore, durWords, readDur, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=1';
 import { compose, tweak, kindOf } from './drafts.js?v=1';
 
 export const PENDING_MS = 180000;
@@ -178,7 +178,9 @@ const VERB = "(?:(?:text|email) (?:the |my )?\\w+ (?:to|that|saying|about)|move|
 const FREE = /^(?:note|journal|log|remember|draft|write|text|email|message|tell|jot|make a note|take a note|add a note|add (?:a line )?to my)\b/i;
 /** one verb for several: "log $40 gas, $12 lunch and $8 parking", "timers for 5, 10 and 15 minutes", "a timer for 5 minutes and another for 10" */
 function many(t) {
-  let m; if (/^(?:gimme|gimmie) /i.test(t)) t = t.replace(/^\S+ /, 'give me ');
+  let m; t = t.replace(/^(?:rem+b?e?r|rember|remeber|remmember|remid|remind) me\b/i, 'remind me').replace(/\b(?:tomorow|tommorow|tommorrow|tomorro|tmrw|tmr|2moro)\b/ig, 'tomorrow').replace(/\bwe(?:n|dn|nd)e?sday\b/ig, 'wednesday').replace(/\btu?e?sday\b/ig, 'tuesday').replace(/\bth(?:rus|ur|urs)day\b/ig, 'thursday').replace(/\bsat[ue]rday\b/ig, 'saturday');
+  if ((m = /^(?:scratch|scrap|ditch|nix|lose|drop) (?:the |that )(.{2,50}?) (?:one|thing|task|event)$/i.exec(t))) t = 'delete ' + m[1];
+  if (/^(?:gimme|gimmie) /i.test(t)) t = t.replace(/^\S+ /, 'give me ');
   t = t.replace(/\$? ?(\d+(?:\.\d+)?) (?:plus|and|with) (?:an? )?(\d{1,2})(?:%| percent) tip\b/i, (_, a, p) => ` $${(Math.round(a * (100 + +p)) / 100).toFixed(2).replace(/\.00$/, '')}`);
   /* the Planner repeats one weekday at a time: two weekdays are two events, one yes */
   if ((m = /^(?:(?:add|schedule|put) )?(?:a |an |my )?(.{2,40}?) every ((?:(?:mon|tues|wednes|thurs|fri|satur|sun)days?(?:\s*,\s*(?:and )?|\s+and\s+))+(?:mon|tues|wednes|thurs|fri|satur|sun)days?)( (?:at|from) .+)?$/i.exec(t)) && !/^remind\b/i.test(t)) t = m[2].match(/\w+days?/gi).map((d) => `add ${m[1]} every ${d.replace(/s$/i, '')}${m[3] || ''}`).join(', ');
@@ -221,6 +223,8 @@ export function readStep(seg0, P, today) {
   if ((!d || d.v === 'remember') && (m = /^(?:don'?t|do not) (?:let me )?forget (?:to |about |the )?(.+)$/i.exec(seg))) { const w = readWhen(m[1], P, today); if (w.t && w.rest) return readStep1('remind me to ' + m[1], P, today) || d; }
   if (d) return d;
   if ((m = /^put (?:my |the |a |an )?(.{2,50}?) on ((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?|(?:next )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow)$/i.exec(seg))) return NOTPLAN.test(m[1]) ? null : readStep1(`add event ${m[1]} ${m[2]}`, P, today);
+  /* "block off 2 hours sunday for the gym": the day and the length are known, the start is asked */
+  if ((m = /^block (?:off |out )?((?:an?|one|two|three|four|five|\d{1,2}(?:\.5)?)(?: and a half)? hours?|half an hour|\d{1,3} min(?:ute)?s?) (?:on )?(.*?\S) ?(?:for|to) (?:the |my )?(.{2,60})$/i.exec(seg))) { const x = readStep1(`add event ${m[3]} ${m[2]}`, P, today), D = readDur(m[1]); if (x && x.v === 'add' && D) return { ...x, sched: true, block: true, w: { ...x.w, dur: Math.round(D.ms / 60e3) } }; }
   /* no verb at all: "dentist monday at 2", "gym every tuesday at 6pm", "work friday 9 to 5" (a day and a time, a few words, nothing about markets) */
   if (seg.split(' ').length > 12 || ASKY.test(seg) || /\?/.test(seg0)) return null;
   const w = readWhen(seg, P, today); if (!w.t || !(w.day || w.rec) || !w.rest || w.rest.split(' ').length > 5 || NOTPLAN.test(w.rest) || /\d/.test(w.rest) || new RegExp(`^${VERB}`, 'i').test(seg)) return null;
@@ -533,7 +537,7 @@ export function createActPack(opts) {
     }
     if (!hm) {
       if (w.vague && (e.needTime || !w.day)) throw new Ask(w.day ? 'What time today?' : e.whenQ || 'When?', 'when');
-      if (e.needTime) throw new Ask(day ? `What time ${P.dayWordLc(day, today)}?` : e.whenQ || 'When?', 'when');
+      if (e.needTime) throw new Ask(day ? `${title ? `"${cap(title).slice(0, 60)}": ` : ""}What time ${P.dayWordLc(day, today)}?` : e.whenQ || 'When?', 'when');
       return { day: day || e.day || '', hm: '', end: '', rec };
     }
     if (!day) { day = e.day || today; if (!e.day && P.toMin(hm) <= S.min) day = P.addDays(today, 1); }
@@ -594,7 +598,7 @@ export function createActPack(opts) {
           const t = P.makeTask({ text: title, due: r.day || '', time: r.hm, recur: r.rec || null, est: d.w.dur || null, prio: d.prio || 0, status: r.day ? '' : 'today' }, T);
           return { k: 'put', path: 'task:' + t.id, item: t, ref: { k: 'task', id: t.id }, say: `Add the task "${title}", ${tkWhen(S, t)}${r.rec ? ', ' + recWords(S, r.rec) : ''}`, title: title + (r.hm ? ` (${P.fmtTime(r.hm)})` : '') };
         }
-        if (d.sched && d.w.day && !d.w.t && !d.w.part && !d.allDay) throw new Ask(`What time ${P.dayWordLc(d.w.day, S.today)}?`, 'when', [{ label: 'All day', words: ['all day', 'whole day', 'no time'], set: { allDay: true } }]);
+        if (d.sched && d.w.day && !d.w.t && !d.w.part && !d.allDay) throw new Ask(d.block ? `"${title}", ${durWords(d.w.dur * 60e3)}: what time ${P.dayWordLc(d.w.day, S.today)}?` : `What time ${P.dayWordLc(d.w.day, S.today)}?`, 'when', [{ label: 'All day', words: ['all day', 'whole day', 'no time'], set: { allDay: true } }]);
         const r = when(S, d.w, { title, whenQ: `When is "${title}"?`, needTime: !d.w.day && !d.w.rec });
         const rep = repeatOf(r.rec, r.day, P);
         if (!rep) throw new Stop('The Planner repeats an event every day, weekday, week, 2 weeks, month or year. Say one weekday at a time. Nothing was changed.');
@@ -612,6 +616,7 @@ export function createActPack(opts) {
         else if (d.by.d) { day = P.addDays(cur.day, d.by.d); hm = cur.hm; }
         else { if (!cur.hm) throw new Ask(`"${name}" has no time yet. Move it to when?`, 'when'); const q = new Date(wall(cur.day, cur.hm)); q.setMinutes(q.getMinutes() + d.by.m); day = P.dayOf(q); hm = `${pad(q.getHours())}:${pad(q.getMinutes())}`; }
         if (day < S.today || (hm && wall(day, hm) <= T)) throw new Ask(`${hm ? P.fmtTime(hm) + ' ' : ''}${P.dayWordLc(day, S.today)} has already passed. Move "${name}" to when?`, 'when');
+        if (day === cur.day && (hm || '') === (cur.hm || '') && !d.newEnd && (hit.k !== 'task' || x.due)) throw new Stop(`"${name}" is already there, ${P.dayWordLc(day, S.today)}${hm ? ' at ' + P.fmtTime(hm) : ''}. Nothing was changed.`);
         const nx = clone(x), was = hit.k === 'event' ? evWhen(S, x, hit.occ) : hit.k === 'task' ? tkWhen(S, x) : msWhen(S, x.at);
         if (hit.k === 'rem') { nx.at = wall(day, hm); nx.fired = 0; return { k: 'swap', path: 'rem:' + x.id, was: x, item: nx, ref: { k: 'rem', id: x.id }, say: `Move the reminder "${name}" from ${was} to ${msWhen(S, nx.at)}`, title: name }; }
         if (hit.k === 'task') { noClash(S, d, day, hm, '', x.id); P.moveTasks([nx], [nx.id], day, T); nx.time = hm; return { k: 'swap', path: 'task:' + x.id, was: x, item: nx, ref: { k: 'task', id: x.id }, say: `Move the task "${name}" from ${was} to ${tkWhen(S, nx)}`, title: name + (hm ? ` (${P.fmtTime(hm)})` : '') }; }
@@ -707,7 +712,7 @@ export function createActPack(opts) {
       default: { const op = await more.build(S, d); if (op) return op; throw new Stop('I cannot do that one.'); }
     }
   }
-  const more = createMore({ Stop, Ask, picked, find, missing, guard, when, at, evWhen, tkWhen, msWhen, shiftsFrom, wall, nowMs, usd, uid, LINK, tokens, fuzzyEq, clone, rand: o.rand });
+  const more = createMore({ Stop, Ask, picked, find, missing, guard, when, at, evWhen, tkWhen, msWhen, shiftsFrom, wall, nowMs, usd, uid, LINK, tokens, fuzzyEq, clone, rand: o.rand, billsNext: (S) => arr(S.per && S.per.bills).filter((b) => okBill(S.P, b)).map((b) => ({ b, day: nextBill(S.P, b, S.today) })).filter((x) => x.day >= S.today).sort((a, b) => a.day.localeCompare(b.day)) });
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const STALE = () => new Stop('That changed since I asked, so I left it alone. Nothing was changed. Say it again and I will use what is there now.');
   /* the change itself, on a copy; a target that moved or vanished between the question and the "yes" stops everything */
@@ -845,6 +850,18 @@ export function createActPack(opts) {
   function moneyDay(goals, day) { const w = arr(obj(goals).week).find((x) => isObj(x) && x.date === day && /7 days without a trade|keep-alive/i.test(`${x.what} ${x.why}`)); if (!w) return null; const c = /before (\d{1,2}:\d\d [AP]M) ET/.exec(w.what || ''); return { what: `MFFU 7-day deadline${c ? ` (${c[1]} ET)` : ''}`, hm: c ? HM12(c[1]) : '', cut: c ? c[1] : '' }; }
 
   /** his open tasks, counted and read out (nothing is changed) */
+  /* the things he was just shown: "move the first one to monday"; "what's due tomorrow" with one thing there, then "push it to monday" */
+  let seen = null; const NTH = { first: 0, '1st': 0, top: 0, second: 1, '2nd': 1, third: 2, '3rd': 2, fourth: 3, '4th': 3, fifth: 4, '5th': 4 };
+  const ACTS = '(?:move|push|bump|reschedule|delay|postpone|finish|complete|delete|remove|cancel|mark|check off|cross off|scratch|rename|do)';
+  function pointed(text) {
+    if (!seen || nowMs() - seen.at > 600e3) return text; let m; const put1 = (i, name) => (name ? text.slice(0, i[0]) + name + text.slice(i[1]) : text);
+    if ((m = new RegExp(`^(${ACTS} )(?:off )?(the (first|1st|top|second|2nd|third|3rd|fourth|4th|fifth|5th|last|\\d)(?: (?:one|thing|task|item))?|(?:number|#) ?(\\d))(?= |$)`, 'i').exec(text))) { const k = (m[3] || m[4]).toLowerCase(), n = k === 'last' ? seen.l.length - 1 : k in NTH ? NTH[k] : +k - 1; return put1([m[0].length - m[2].length, m[0].length], seen.l[n]); }
+    if (seen.l.length === 1 && (m = new RegExp(`^(${ACTS} )(it|that|that one|this one)(?= |$)`, 'i').exec(text))) return put1([m[0].length - m[2].length, m[0].length], seen.l[0]); return text;
+  }
+  async function look(text) {                                        // he asked about one day: with exactly one thing there, "it" is that thing
+    const m = /\b(tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i.exec(text); if (!m || !/^(?:what|anything|do i|is there|show)/i.test(text)) return;
+    const S = await load(), P = S.P, day = readWhen(m[1], P, S.today).day; if (!day) return; const l = S.tasks.filter((x) => !x.done && x.due === day).map((x) => x.text).concat(P.expand(S.st.events, day, day).filter((e) => !e.id.startsWith('pws')).map((e) => e.title)); seen = l.length === 1 ? { at: nowMs(), l } : null;
+  }
   async function openList() {
     const S = await load(), P = S.P; if (S.bad.planner) return err('list', 'Your saved Planner could not be read. Open the Planner to look at it.');
     const t = S.tasks.filter((x) => !x.done).sort(P.sortTasks), td = S.asst.todos.filter((x) => !x.done), n = t.length + td.length, from = 'The Planner on this phone';
@@ -853,6 +870,7 @@ export function createActPack(opts) {
       .concat(S.asst.reminders.filter((r) => !r.fired && r.at > nowMs() && r.at < nowMs() + 7 * 864e5).map((r) => { const q = new Date(r.at); return { k: `${P.dayOf(q)}${pad(q.getHours())}:${pad(q.getMinutes())}`, id: r.id, t: `reminder, ${r.text}, ${msWhen(S, r.at)}` }; })).sort((a, b) => a.k.localeCompare(b.k)).filter((x, i, l) => l.findIndex((y) => y.id === x.id) === i);
     const next = soon.length ? `Coming up: ${soon.slice(0, 3).map((x) => x.t).join('; ')}${soon.length > 3 ? `; and ${soon.length - 3} more this week` : ''}.` : '';
     if (!n) return reply('list', next ? `No open tasks. ${next}` : 'Your list is empty.', { from, links: [LINK.planner] });
+    seen = { at: nowMs(), l: t.map((x) => x.text).concat(td.map((x) => x.text)) };
     const rows = t.map((x) => `${x.text}${more.openItems(x).length ? `: ${more.openItems(x).slice(0, 6).map((c) => c.text).join(', ')}${more.openItems(x).length > 6 ? '…' : ''}` : ''}${P.isOverdue(x, S.today) ? ` (overdue, ${P.dayWordLc(x.due, S.today)})` : P.isToday(x, S.today) ? ' (today)' : x.due ? ` (${P.dayWordLc(x.due, S.today)})` : ''}`).concat(td.map((x) => x.text));
     return reply('list', `${n} ${n === 1 ? 'thing' : 'things'} on your list:\n${rows.slice(0, 8).map((x, i) => `${i + 1}. ${x}`).join('\n')}${n > 8 ? `\nand ${n - 8} more.` : ''}${next ? '\n' + next : ''}`, { say: `${n} ${n === 1 ? 'thing' : 'things'} on your list. First: ${dot(rows[0])}`, from, links: [LINK.planner] });
   }
@@ -1004,6 +1022,7 @@ export function createActPack(opts) {
       const o1 = obj(d.w), m = { ...o1, bad: '', vague: false, ...(w.rel ? { rel: w.rel, t: null, day: '' } : {}), ...(w.day ? { day: w.day } : {}), ...(w.t ? { t: w.t, t2: w.t2, mid: false, rel: 0 } : {}), ...(w.mid ? { mid: true, t: null } : {}), ...(w.part ? { part: w.part } : {}), ...(w.rec ? { rec: w.rec } : {}), any: true };
       return upd({ w: m, by: null });
     }
+    if (d.v === 'draft' && q.field === 'text' && /^(?:(?:hey|hi|hello)\b.{8,}|(?:can|could|should|are) we\b.+)/i.test(t)) return upd({ text: str(text, 2000) });      // a question for the person he writes to
     if (await drafts(text).then((x) => x && x.list && x.list[0].v !== 'finish')) return null;                                  // a new ask, not an answer
     if (/\?$/.test(text.trim()) || /^(?:plan|show|open|give|play|read|check|what|when|how|why|who|where|is|are|do|does|did|can|should)\b/i.test(t)) return null;
     if (q.field === 'dur') { const x = readMore('set a timer for ' + text.replace(/^(?:for|make it|like|about) /i, ''), (y) => readWhen(y, P, S.today), P, S.today); return x && x.v === 'timer' && x.ms ? upd({ ms: x.ms, label: d.label || x.label }) : null; }
@@ -1017,24 +1036,26 @@ export function createActPack(opts) {
   const hush = (r) => { if (!r || (r.intent === 'act_know' && !arr(r.items).some((x) => x.private || OWN.has(x.id)))) return r; return { ...r, private: true, result: { shown: '[shown to him]' } }; };
   const OWN = new Set(['bill', 'event', 'reminder', 'tasks']);
   const ask = async (text, env) => hush(await ask1(text, env));
+  const asks0 = (x) => isQuestion(x);
   async function ask1(text0, env) {
     let text = saidAs(str(text0, 900)); const t = plain(text); if (!text || (GOTO.test(text) && !question)) return null; live();
     if (YES.test(t) && !(question && question.options.some((x) => x.yes))) {
       if (pending && pending.cut) { pending.cut = false; pending.at = nowMs(); return reply('confirm', `You asked me something else in between, so to be sure:\n${pending.summary}\nYes or no?`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv }); }
-      if (pending) return confirm(); if (lapsed) return late(); if (!question) return null;
+      seen = null; if (pending) return confirm(); if (lapsed) return late(); if (!question) return null;
       return reply('ask', `I still need this first: ${question.text}`, { private: !!question.priv, ask: { field: question.field, options: question.options.map((x) => x.label) } });
     }
     if (NO.test(t)) { const c = cancel(); return c; }
     /* right after a draft: "make it shorter", "add the price", "add that I'm free Tuesday", "turn it into an email" */
     const L = lastDraft; lastDraft = null; if (L && nowMs() - L.at < 600e3 && !question) { const n = tweak(L, text); if (n) return draft({ v: 'draft', ready: true, kind: n.kind, to: L.to, text: n.body, subject: n.subject, topic: L.topic, aboutText: L.about, said: n.note || '' }); }
     if (question && question.drafts[question.i].v === 'draft' && TRADE.test(text) && !/^(?:say|tell)\b/i.test(text)) { question = null; return null; }   // an order in place of the message: never written down, the hard lines answer
+    if (question && question.drafts[question.i].v === 'draft' && question.field === 'text' && ELSE.test(plain(text))) { question = null; return null; }      // a new question of his is not the words of the message
     if (question) { const l = await answer(text); if (l) { const raw = question.raw; question = null; return alone1(l[0]) && l[0].v !== 'draft' ? doDrafts(l, raw, env) : l[0].v === 'draft' ? draft({ ...l[0], text: l[0].text.replace(/^(?:(?:to )?say|saying|that says|tell (?:him|her|them))(?: that)? /i, '') }) : propose(l, raw); } }
     if (pending && /^(?:yes|yeah|yep|ok|okay|sure)\b.{0,3}\b(?:and|but|also|to|for|plus|except)\b/i.test(text)) return reply('confirm', `Just "yes" saves this, "no" drops it:\n${pending.summary}\nThe rest you can say after.`, { pending: { token: pending.token, id: pending.token, summary: pending.summary, steps: pending.steps }, private: pending.priv });
     const am = pending && pending.ops.length === 1 && pending.src && /^(?:no,? |actually,? |wait,? )*(?:make it|change it to|do|at|instead at)\s+(.+?)(?: instead)?$/i.exec(text);
     if (am) { const P = await planner(), w = readWhen(am[1], P, P.dayOf(new Date(nowMs()))), d = pending.src; if (w.any && !w.rest && d.w) { pending = null; const r = await propose([{ ...d, w: { ...d.w, ...(w.t ? { t: w.t, t2: w.t2, rel: 0, mid: false } : {}), ...(w.day ? { day: w.day } : {}), ...(w.rel ? { rel: w.rel } : {}), any: true } }], text); if (pending) pending.src = d; return r; } }
     { const x = /^(pause|resume|stop|cancel|restart) (?:the )?(.{2,30})$/i.exec(text); if (x && readTimers().l.some((y) => y.label && plain(y.label) === plain(x[2]))) text += ' timer'; }   // "pause pizza"
     if (/^how long has it been$|^(?:how long|what) (?:is|does) it (?:at|say)(?: now)?$/i.test(t) && arr(readTimers().z.watch).length) text = 'how long on the stopwatch';
-    text = more.onIt(text);                                          // "add Dune to it", "take Dune off": the list he just used
+    if (asks0(text)) await look(text); else text = pointed(more.onIt(text));                                          // "add Dune to it", "take Dune off": the list he just used
     const D = await drafts(text), asks = isQuestion(text);
     if (asks && !(D && !D.fail && D.list.every((d) => READS.has(d.v, d)))) { if (pending) pending.cut = true; return null; }
     if (!D || D.fail) { if (D && D.fail && VERBED.test(D.fail)) return err('stop', `I did not understand this part: "${D.fail}". Nothing was changed. Say it one step at a time.`); if (pending) pending.cut = true; return null; }
@@ -1071,6 +1092,7 @@ export function createActPack(opts) {
   const PICK = [['know_now', /\b(?:know|needs? me|urgent|attention|due|deadline|right now)\b/], ['plan_day', /\bplan\b.*\b(?:day|today|tomorrow)\b|\borgani[sz]e\b/], ['act_steps', /\b(?:and|then|,)\s+(?:move|add|remind|delete|finish|cancel)\b/], ['act_remind', /\bremind|\balarm\b|\breminder/], ['act_move', /\b(?:move|reschedule|push|postpone|delay)\b/], ['act_finish', /\b(?:done|finish(?:ed)?|complete[d]?|check off)\b/], ['act_delete', /\b(?:delete|remove|cancel)\b/],
     ['act_personal', /\b(?:bills?|rent|shifts?|paid|birthday|subscription)\b/], ['act_draft', /\b(?:draft|write|text|email|message|reply)\b/], ['act_note', /\b(?:notes?|journal|jot|write down)\b/], ['act_goal', /\b(?:goal|focus)\b/], ['act_remember', /\b(?:remember|forget)\b/], ['act_undo', /\b(?:undo|revert|take (?:it|that) back)\b/], ['act_share', /\b(?:copy|share)\b/], ['act_add', /\b(?:add|schedule|put|book|task|event|appointment|calendar)\b/]];
   const pick = (text) => { const t = String(text || '').toLowerCase(); return PICK.filter(([, rx]) => rx.test(t)).map((x) => x[0]).slice(0, 5); };
+  const ELSE = /^(?:any (?:big )?news|what(?:'?s| is| are| moved| happened)? (?!time\b).*\b(?:my|nq|market|news|accounts?|atlas|zlarior|bots?|trading)\b|how (?:are|is|much|many|do|did|close|far)\b.*\b(?:my|nq|atlas|zlarior|accounts?|bots?|trading|payout)\b|(?:show|open|brief) (?:me|my)\b|is the (?:market|bot)\b|good (?:night|morning)$)/i;
   function match(text1) { try { const text = saidAs(str(text1, 900)), t = plain(text); if (GOTO.test(text) && !question) return false; if ((pending || question || lapsed) && (YES.test(t) || NO.test(t))) return true; if (question) return true; if (!PM) return !isQuestion(text) && pick(text).length > 0; const asks = isQuestion(text), today = PM.dayOf(new Date(nowMs())); return splitSteps(text).some((s) => { const d = readStep(s, PM, today); return !!d && !d.soft && (!asks || READS.has(d.v, d)); }); } catch (_) { return false; } }
 
   /** the timers that ran out, each once: { id, text, at, late, timer: true } */

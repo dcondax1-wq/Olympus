@@ -1,29 +1,143 @@
-{"lane":"j-voice","done":false,"summary":"JARVIS now has three real voices you can hear and pick, whispers at night, reads numbers like a person, and you can steer him while he talks.","items":[
-{"t":"Voice page: hear George, Michael and Heart at once, drawn from their own sound, and pick one for every page","k":"new","p":"jarvis/voice.html"},
-{"t":"The JARVIS page, the supercomputer and JARVIS on every page used only the phone's plain voice; the good voice lived on the retired screen. Now they all use the picked one","k":"fix","p":"jarvis/tts.js"},
-{"t":"First word: a ready-made \"Okay.\" or \"Let's see.\" goes to the speaker in 1 to 6 ms while the real answer is still being made (measured in a desktop browser, not on an iPhone)","k":"new","p":"jarvis/voices/"},
-{"t":"Night voice: soft and breathy from 10 PM to 7 AM, or a full whisper. Whispered test lines in all three voices were still written down with the right words by a speech recogniser","k":"new","p":"jarvis/voice-whisper.js"},
-{"t":"Say \"go on\" after cutting in: he starts again at the sentence he was in","k":"new","p":"jarvis/voice-mode.js"},
-{"t":"Say \"say that again\" or \"say that again slower\"","k":"new","p":"jarvis/voice-mode.js"},
-{"t":"Say \"slower\", \"faster\", \"whisper\", \"normal voice\", \"use Michael's voice\"","k":"new","p":"jarvis/voice-mode.js"},
-{"t":"Long thinking is no longer silence: one \"One moment.\" after 1.8 seconds, one more after 9","k":"new","p":"jarvis/voice-engines.js"},
-{"t":"Numbers read right: \"9:30-11:00 AM\" was said \"nine thirty-eleven\"","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"\"63¢\" and Kalshi prices are said in cents","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"\"$1,025 / $2,000\" was said \"or\"; now \"out of\"","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"Phone numbers are read digit by digit, not as \"eight hundred and twenty-eight to five hundred\"","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"\"by 1/5\" is January the fifth, not \"one out of five\"","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"24/7, Q3, YoY, Mon-Fri, 10Y, EMA20, S M T, file names, grades and \"= \" are said the way a person says them","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"\"You have $599\" was said \"You've five hundred...\"; fixed","k":"fix","p":"jarvis/speech-text.js"},
-{"t":"A long answer cut by the page now ends at its last whole sentence, never mid-word","k":"fix","p":"jarvis/tts.js"},
-{"t":"The very first tap could silence the clip it had just started; fixed in both players","k":"fix","p":"jarvis/neural-voice.js, jarvis/voice-engines.js"},
-{"t":"Small sounds when the talk starts, when he has your words and when it ends; off with one switch","k":"new","p":"jarvis/voice-sounds.js"},
-{"t":"Until the real voice is downloaded, the phone's closest voice follows the pick (UK man, US man, US woman)","k":"new","p":"jarvis/voice-studio.js"},
-{"t":"An answer he already made is replayed at once, and a briefing can be made ahead in the real voice","k":"new","p":"jarvis/voice-studio.js"},
-{"t":"Esc stops him on a computer","k":"new","p":"jarvis/tts.js"},
-{"t":"The real voice makes 1 second of speech in about 2.5 seconds on this test computer's browser, so slow devices still use the phone's voice for long answers","k":"found","p":"jarvis/voice.html"}
-],"wire":[
+{
+"lane": "j-voice",
+"done": true,
+"summary": "JARVIS now has three real voices you can hear and pick, whispers at night, reads numbers like a person, and you can steer him while he talks.",
+"items": [
+{
+"t": "Voice page: hear George, Michael and Heart at once, drawn from their own sound, and pick one for every page",
+"k": "new",
+"p": "jarvis/voice.html"
+},
+{
+"t": "The JARVIS page, the supercomputer and JARVIS on every page used only the phone's plain voice; the good voice lived on the retired screen. Now they all use the picked one",
+"k": "fix",
+"p": "jarvis/tts.js"
+},
+{
+"t": "First word: a ready-made \"Okay.\" or \"Let's see.\" goes to the speaker in 1 to 6 ms while the real answer is still being made (measured in a desktop browser, not on an iPhone)",
+"k": "new",
+"p": "jarvis/voices/"
+},
+{
+"t": "Night voice: soft and breathy from 10 PM to 7 AM, or a full whisper. Whispered test lines in all three voices were still written down with the right words by a speech recogniser",
+"k": "new",
+"p": "jarvis/voice-whisper.js"
+},
+{
+"t": "Say \"go on\" after cutting in: he starts again at the sentence he was in",
+"k": "new",
+"p": "jarvis/voice-mode.js"
+},
+{
+"t": "Say \"say that again\" or \"say that again slower\"",
+"k": "new",
+"p": "jarvis/voice-mode.js"
+},
+{
+"t": "Say \"slower\", \"faster\", \"whisper\", \"normal voice\", \"use Michael's voice\"",
+"k": "new",
+"p": "jarvis/voice-mode.js"
+},
+{
+"t": "Long thinking is no longer silence: one \"One moment.\" after 1.8 seconds, one more after 9",
+"k": "new",
+"p": "jarvis/voice-engines.js"
+},
+{
+"t": "\"How are my accounts?\" was read as one run-on line (\"room ATLAS funded\"); each account is now its own sentence",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "Numbers read right: \"9:30-11:00 AM\" was said \"nine thirty-eleven\"",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "\"63¢\" and Kalshi prices are said in cents",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "\"$1,025 / $2,000\" was said \"or\"; now \"out of\"",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "Phone numbers are read digit by digit, not as \"eight hundred and twenty-eight to five hundred\"",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "\"by 1/5\" is January the fifth, not \"one out of five\"",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "24/7, Q3, YoY, Mon-Fri, 10Y, EMA20, S M T, file names, grades and \"= \" are said the way a person says them",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "\"You have $599\" was said \"You've five hundred...\"; fixed",
+"k": "fix",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "A long answer cut by the page now ends at its last whole sentence, never mid-word",
+"k": "fix",
+"p": "jarvis/tts.js"
+},
+{
+"t": "The very first tap could silence the clip it had just started; fixed in both players",
+"k": "fix",
+"p": "jarvis/neural-voice.js, jarvis/voice-engines.js"
+},
+{
+"t": "Small sounds when the talk starts, when he has your words and when it ends; off with one switch",
+"k": "new",
+"p": "jarvis/voice-sounds.js"
+},
+{
+"t": "Until the real voice is downloaded, the phone's closest voice follows the pick (UK man, US man, US woman)",
+"k": "new",
+"p": "jarvis/voice-studio.js"
+},
+{
+"t": "An answer he already made is replayed at once, and a briefing can be made ahead in the real voice",
+"k": "new",
+"p": "jarvis/voice-studio.js"
+},
+{
+"t": "Esc stops him on a computer",
+"k": "new",
+"p": "jarvis/tts.js"
+},
+{
+"t": "The real voice makes 1 second of speech in about 2.5 seconds on this test computer's browser, so slow devices still use the phone's voice for long answers",
+"k": "found",
+"p": "jarvis/voice.html"
+},
+{
+"t": "12 lines made by George and written down by a speech recogniser: money, times, prices and dates came back right; \"R\" was heard as \"hour\"",
+"k": "test",
+"p": "jarvis/speech-text.js"
+},
+{
+"t": "109 fast checks for the voice; the older voice tests still pass (45 speech, 47 voice screen, 27 talk, 115 conversation)",
+"k": "test",
+"p": "tests/test_w26_j_voice.mjs"
+}
+],
+"wire": [
 "renaissance/more.html settings (j-room): <a href=\"../jarvis/voice.html\">Voice: George, Michael or Heart</a>",
 "renaissance/super.html top bar (j-super): <a class=\"ib only-d\" href=\"../jarvis/voice.html\">Voices</a>",
 "jarvis/sw.js SHELL: './voice.html', './voice.css?v=1', './voice-page.js?v=1', './voice-studio.js', './voice-whisper.js', './voice-sounds.js', './voices/clips.json?v=1', './voices/george.bin?v=1' and a new CACHE number (tools/bump_versions.py --apply does it)",
 "j-watch, when a briefing text is known and he already has the real voice: import('../jarvis/voice-studio.js').then((m) => m.studio().premake(text))"
-],"left":["Not heard on a real iPhone: speed of the real voice there is unknown until the Voice page measures it","The real voice is a 117 MB download he starts himself; the download site limits busy networks (it answered 429 once here)","On an iPhone with no AI key, cutting in needs a tap (an iPhone rule)"]}
+],
+"left": [
+"Not heard on a real iPhone: speed of the real voice there is unknown until the Voice page measures it",
+"The real voice is a 117 MB download he starts himself; the download site limits busy networks (it answered 429 once here)",
+"On an iPhone with no AI key, cutting in needs a tap (an iPhone rule)"
+]
+}

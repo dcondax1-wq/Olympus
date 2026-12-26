@@ -1,6 +1,6 @@
 // MY MEMORY (memory.html, 12-26): what JARVIS keeps, to see, search, edit and forget. All words come from ../jarvis/recall.js (this device); no request carries one, nothing is logged.
 import { createRecall } from '../jarvis/recall.js?v=1';
-import { understand, dayOf, dayPlus } from '../jarvis/memstore.js';
+import { understand, dayOf, dayPlus, noDay } from '../jarvis/memstore.js';
 
 const R = createRecall({}), $ = (id) => document.getElementById(id), W = window;
 const el = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; };
@@ -17,19 +17,21 @@ function lead() {
   if (late.length) line.textContent = late.length === 1 ? 'One promise is late' : `${late.length} promises are late`;
   else if (now.length) line.textContent = now.length === 1 ? 'One promise is due today' : `${now.length} promises are due today`;
   else if (mine.length) line.textContent = `${n1(mine.length, 'open promise')}, none late`; else line.textContent = `${n1(L.length, 'thing')} remembered`;
-  sub.textContent = one ? `${one.text.replace(/[.]$/, '')}. ${cap(due(one))}.` : mine.length ? 'None of them has a day yet. Tap one to give it a day.' : 'No open promises. You are square with everyone.';
+  sub.textContent = one ? `${noDay(one).replace(/[.]$/, '')}. ${cap(due(one))}.` : mine.length ? 'None of them has a day yet. Tap one to give it a day.' : 'No open promises. You are square with everyone.';
 }
 const due = (p) => (p.due < today() ? `late, it was for ${R.dw(p.due)}` : `due ${R.dw(p.due)}`);
 
 /* ------------------------------------------------------------------ his people as lights. Real counts only; drawn once, then still */
 const SLOT = [[.2, .16], [.8, .14], [.8, .86], [.19, .88], [.5, .08], [.5, .93], [.88, .5], [.12, .52]];
 let sky = null;
+// the first name; with an initial when two share it; the whole name is in the list and for a screen reader
+const short = (n, l) => { const w = cap(n).split(' '), two = l.filter((p) => p.name.toLowerCase().split(' ')[0] === n.toLowerCase().split(' ')[0]).length > 1 && w[1]; const s = w[0].length > 12 ? w[0].slice(0, 11) + '…' : w[0]; return two ? `${s} ${w[1][0]}.` : s; };
 function people() {
   const S = $('mmSky'), first = (p) => Math.min(...p.items.map((x) => x.t || 0)), l = P.slice(0, SLOT.length).sort((a, b) => first(a) - first(b));      // a place of his own for everyone: nobody jumps when a promise is kept
   S.hidden = $('mmKey').hidden = l.length < 3; if (l.length < 3) { sky = null; return; }       // one or two people are a list, not a picture
   const box = $('mmP'), had = box.contains(document.activeElement) ? document.activeElement.dataset.p : null; box.textContent = '';
   const w = S.clientWidth, h = S.clientHeight, you = { x: w / 2, y: h * .5 }; $('mmYou').style.left = you.x + 'px'; $('mmYou').style.top = you.y + 'px';
-  sky = { you, w, h, pts: l.map((p, i) => { const x = w * SLOT[i][0], y = h * SLOT[i][1], b = btn('', cap(p.name).slice(0, 16), () => { who = who === p.name ? '' : p.name; kind = ''; draw(); }); b.dataset.p = p.name; b.style.left = x + 'px'; b.style.top = y + 'px'; b.setAttribute('aria-pressed', String(who === p.name)); b.setAttribute('aria-label', `${cap(p.name)}: ${n1(p.items.length, 'thing')}${p.open ? `, ${n1(p.open, 'open promise')}` : ''}`); box.append(b); if (had === p.name) b.focus(); return { x, y, n: p.items.length, open: p.open, age: (Date.now() - p.last) / 864e5, on: who === p.name, i, tw: b.offsetWidth }; }) };
+  sky = { you, w, h, pts: l.map((p, i) => { const x = w * SLOT[i][0], y = h * SLOT[i][1], b = btn('', short(p.name, l), () => { who = who === p.name ? '' : p.name; kind = ''; draw(); }); b.dataset.p = p.name; b.style.left = x + 'px'; b.style.top = y + 'px'; b.setAttribute('aria-pressed', String(who === p.name)); b.setAttribute('aria-label', `${cap(p.name)}: ${n1(p.items.length, 'thing')}${p.open ? `, ${n1(p.open, 'open promise')}` : ''}`); box.append(b); if (had === p.name) b.focus(); return { x, y, n: p.items.length, open: p.open, age: (Date.now() - p.last) / 864e5, on: who === p.name, i, tw: b.offsetWidth }; }) };
   const go = !(W.OlyOnce && W.OlyOnce.seen('memory.sky')) && !REDUCED.matches; if (!go) { paint(1); return; } if (W.OlyOnce) W.OlyOnce.mark('memory.sky'); const t0 = performance.now(); (function f(t) { const k = Math.min(1, Math.max(0, (t - t0) / 760)); paint(1 - (1 - k) ** 3); if (k < 1) requestAnimationFrame(f); })(t0);
 }
 function paint(k) {
@@ -48,7 +50,7 @@ function paint(k) {
 function group(x) { const T = today(), d = dayOf(x.t || 0); if (!x.t) return 'Earlier'; if (d === T) return 'Today'; if (d === dayPlus(T, -1)) return 'Yesterday'; if (d > dayPlus(T, -7)) return 'The last 7 days'; const m = new Date(x.t); return m.toLocaleDateString('en-US', { month: 'long', ...(m.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) }); }
 function meta(x) { const l = []; if (x.kind === 'promise') { if (x.done) l.push(`Kept ${R.dw(dayOf(x.done))}`); else if (x.due) l.push([x.due <= today(), cap(due(x))]); else l.push('No day yet'); if (x.dir === 'in' && x.done) l.push('Promised to you'); } else l.push((KINDS.find((k) => k[0] === x.kind) || KINDS[3])[1]); if (x.who && !new RegExp('\\b' + x.who.split(' ')[0].replace(/[^\w\u00c0-\u024f -]/g, '') + '\\b', 'i').test(x.text)) l.push(cap(x.who)); if (x.src === 'planner') l.push('From your Planner'); else if (x.t && x.kind !== 'promise' && group(x) !== 'Today' && group(x) !== 'Yesterday') l.push(R.dw(dayOf(x.t))); return l; }
 function row(x) {
-  const li = el('li', 'mm-r'), t = btn('mm-t', null, () => open(x)), b = el('b', '', x.text), s = el('small'); if (x.done) li.dataset.done = '1';
+  const li = el('li', 'mm-r'), t = btn('mm-t', null, () => open(x)), b = el('b', '', noDay(x)), s = el('small'); if (x.done) li.dataset.done = '1';
   meta(x).forEach((m, i) => { if (i) s.append(' · '); if (Array.isArray(m)) s.append(m[0] ? el('i', '', m[1]) : m[1]); else s.append(m); }); t.append(b, s);
   if (x.kind === 'promise' && x.src !== 'planner') { const c = btn('mm-c', null, () => tick(x)); c.setAttribute('role', 'checkbox'); c.setAttribute('aria-checked', String(!!x.done)); c.setAttribute('aria-label', `Kept: ${x.text}`); const o = el('span'); o.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'; c.append(o); li.append(c); }
   li.append(t); return li;
