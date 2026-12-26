@@ -85,7 +85,7 @@ try:
               and "cannot reach" not in r1["text"] and "$" in r1["text"], r1)
         r2 = p.evaluate(ASK, "what is 12 times 7")
         check("b. a brain-only question (the assistant's maths) is answered on this page: the brain is live here", "84" in r2["text"], r2)
-        hist = p.evaluate("[...document.querySelectorAll('#hist li b')].map((b) => b.textContent)")
+        hist = p.evaluate("[...document.querySelectorAll('.jthread .tk-h b')].map((b) => b.textContent)")
         check("b. the earlier answers list grows (the last answer on screen, the one before it listed)", hist[:1] == ["how are my accounts"], hist)
         p.click("#ansX")   # 12-25, the command room: the first questions come back when the answer is closed
         p.click("#brief")
