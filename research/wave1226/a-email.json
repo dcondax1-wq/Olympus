@@ -1,0 +1,73 @@
+{
+ "lane": "a-email",
+ "done": false,
+ "summary": "A new service you can hand a local shop: ready email and text campaigns for 12 trades, changed on your phone, checked, and saved as one pack. Nothing is sent from it.",
+ "items": [
+  {
+   "t": "New page Campaigns: pick one of 12 trades and get a full set of email and text campaigns for that shop",
+   "k": "new",
+   "p": "agency/email/index.html"
+  },
+  {
+   "t": "243 messages written one by one (144 emails, 99 texts): welcome, quote follow-up, win back, seasonal (4 seasons), reminder, thank you. No invented claims, prices or reviews in them",
+   "k": "new",
+   "p": "agency/email/copy.js"
+  },
+  {
+   "t": "12 posters drawn in code, one per trade, reframed for each flow and with snow, petals, sun or leaves in the seasonal emails. No stock photos",
+   "k": "new",
+   "p": "agency/email/art.js"
+  },
+  {
+   "t": "Visual editor: tap any part of the email to change it, move it, copy it, delete it or add a paragraph, list, button or photo, with undo",
+   "k": "new",
+   "p": "agency/email/email.js"
+  },
+  {
+   "t": "One place for the business details, button color, logo, one true line and an offer with an end date: every message picks them up",
+   "k": "new",
+   "p": "agency/email/email.js"
+  },
+  {
+   "t": "Checks before hand-over: postal address, way out, honest subject, texts only 8 am to 8 pm and only with written consent, no offer next to a review request, risky claims marked",
+   "k": "new",
+   "p": "agency/email/mailcore.js"
+  },
+  {
+   "t": "Lines that are only true for some shops (for example 'you have outside tables') must be ticked with the client first, or the pack says sample",
+   "k": "new",
+   "p": "agency/email/copy.js"
+  },
+  {
+   "t": "Text counter: shows when a text would be billed as two. All 99 texts fit in one with a short shop name",
+   "k": "new",
+   "p": "agency/email/mailcore.js"
+  },
+  {
+   "t": "Save the pack: approval page for the client, emails for Mailchimp, Klaviyo, Brevo or by hand, drafts for Mail and Outlook, texts, pictures, schedule and a one-page how-to",
+   "k": "new",
+   "p": "agency/email/mailcore.js"
+  },
+  {
+   "t": "The same pack from one client file on the command line, so the agency machine can make it",
+   "k": "new",
+   "p": "agency/email/cli.mjs"
+  },
+  {
+   "t": "11 automatic tests cover the words, the legal lines, the checks, the zip and that the page cannot send anything",
+   "k": "test",
+   "p": "tests/test_w26_a-email.mjs"
+  }
+ ],
+ "wire": [
+  "renaissance/rooms.js, Agency area: a tile 'Campaigns' -> ../agency/email/index.html",
+  "agency cockpit (a-hq, agency.html services): link 'Email + texts' -> ../agency/email/index.html",
+  "agency/deliver.py (a-ops): run ['node','tools/web_public/agency/email/cli.mjs', client_json, out_dir] for the email service",
+  "no sw.js precache needed (opened on demand; about 140 KB of its own files)"
+ ],
+ "left": [
+  "Not tested inside real Gmail, Outlook or Apple Mail: that needs a real send, which he does himself",
+  "No price in the price book yet for this service: a price is his decision",
+  "The rules lines are plain-words help from the FTC guide and law-firm summaries, not legal advice"
+ ]
+}
