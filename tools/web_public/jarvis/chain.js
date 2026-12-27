@@ -873,7 +873,9 @@ export function createJarvis(opts) {
   function setPlanToAi(on) { try { (o.storage || localStorage).setItem('jarvis.plan2ai', on === true ? '1' : '0'); } catch (_) { /* stays off */ } coreC = null; return status(); }
   // the reminders whose time came (act.js, each once): the page asks on open and every 30 s
   function due() { try { const a = packs.find((p) => p.id === 'act'); const l = a && typeof a.due === 'function' ? a.due() : null; return Array.isArray(l) ? l : []; } catch (_) { return []; } }
-  const J = { ready, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  /** everything his first question needs, read while he is still typing (the sheet on every page calls it when it opens) */
+  const warm = async () => { try { await ready; await packsP; const R = reachP(); await Promise.all([Now ? within(Now.world(), 6000) : null, R && typeof R.prep === 'function' ? within(R.prep(), 6000) : null, within(meanP, 6000).then((M) => (M && M.read ? M.read().then(() => M.answer('how are my accounts')) : null))]); } catch (_) { /* the question reads it itself */ } };
+  const J = { ready, warm, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }

@@ -143,9 +143,10 @@ export function createNow(opts) {
     cache[path] = { at: Date.now(), p }; p.then((v) => { if (!v) delete cache[path]; }); return p;
   };
   // the page's live model (renaissance/ren-live.js), when it is there: the PC's own report beats every file while it is fresh
+  let first = null;                                                // one wait for the first report, shared: warming up and his first question do not wait twice
   const live = typeof o.live === 'function' ? o.live : async () => {
     const R = typeof window !== 'undefined' ? window.REN : null; if (!R) return null;
-    if (!(R.last && R.last.m)) await new Promise((ok) => { try { addEventListener('ren:data', ok, { once: true }); } catch (_) { /* */ } setTimeout(ok, 2500); });
+    if (!(R.last && R.last.m)) await (first = first || new Promise((ok) => { try { addEventListener('ren:data', ok, { once: true }); } catch (_) { /* */ } setTimeout(ok, 2500); }));
     return R.last && R.last.m ? R.last.m : null;
   };
   const storage = () => { try { return o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); } catch (_) { return null; } };
