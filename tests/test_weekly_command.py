@@ -82,7 +82,7 @@ def static():
           and hrefs == ["daily", "weekly", "goals", "tasks", "more"] and navl == ["Today", "Week", "Goals", "Later", "More"], (hrefs, navl))
     check("a. ONE bottom bar: the site's 6-tab bar (Planner current) and no other tab bar or <li><a> list (the department nav is plain links); the botlight pill once; ren-live.js + planner.js?v= module",
           h.count('class="tabbar"') == 1 and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h and h.count("data-botlight") == 1
-          and 'src="ren-live.js"' in h and re.search(r'<script type="module" src="planner\.js\?v=\d+"', h))
+          and re.search(r'src="ren-live\.js(\?v=\w+)?"', h) and re.search(r'<script type="module" src="planner\.js\?v=\d+"', h))
     css = read("wc.css")
     lb = re.search(r"\n:root\[data-theme\] body\.pl\.wc, body\.pl\.wc \{(.*?)\n\}", css, re.S)    # the light block (the default)
     db = re.search(r'\n:root\[data-theme="dark"\] body\.pl\.wc \{(.*?)\n\}', css, re.S)          # the dark block (owner 2026-12-17)
