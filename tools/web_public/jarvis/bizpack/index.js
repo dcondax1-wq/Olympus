@@ -93,7 +93,7 @@ export function createBizPack(opts) {
     const L = hit[0], r = rank(f, { now: clock(), storage, rules: await get(FILES.rules) }), i = r.list.findIndex((x) => x.id === L.id), mark = i < 0 ? markOf(L, readLS(storage, MARKS), readLS(storage, CALLS)) : '';
     if (i < 0) return R('one', mark === 'dnc' ? `${L.name} asked you not to call. Leave them out.` : `${L.name} in ${L.town}: you already marked them ${{ won: 'won', lost: 'not interested', called: 'called' }[mark] || 'done'}.`, { links: [LEADS], private: true });
     last = { list: r.list, i, at: clock() }; const b = brief(r.list[i], await get(FILES.offers), clock());
-    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.phone}. ${b.when}\nWhy: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}. Ask: "${b.first}"\n${b.check}`, { from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'Practice the call'], private: !!r.list[i].talking, result: b });
+    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}.\n${b.phone}. ${b.when}\nWhy: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}. Ask: "${b.first}"\n${b.check}`, { from: source(f), links: [ROOM, LEADS], apps: [{ href: b.tel, label: `Call ${b.name}` }], follow: ['Draft an email for them', 'Practice the call'], private: !!r.list[i].talking, result: b });
   }
   async function quoteOf(q, a) {
     const B = await theBook(); if (!B.ok) return noBook(); const said = a && arr(a.items).length ? arr(a.items).filter((i) => B.get(i)) : itemsIn(q), ids = said.length || a || !tradeIn(q) ? said : ['starter'], Q = quote(B, ids);
