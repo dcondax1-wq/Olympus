@@ -41,7 +41,7 @@ var raf=0,last=0;function kick(){if(!raf&&seen)raf=requestAnimationFrame(tick)}
 function tick(now){raf=0;var dt=Math.min(.05,(now-last)/1000||.016);last=now;
  if(!held){ang+=vel*dt;trav+=Math.abs(vel)*dt;vel*=Math.exp(-dt*1.15);
   /* like the real one, it comes to rest facing you */
-  if(trav>75&&Math.abs(vel)<110&&!calm){var home=24+360*Math.round((ang-24)/360),d=home-ang;vel+=d*dt*3.2-vel*dt*1.6;if(Math.abs(d)<.6&&Math.abs(vel)<3){vel=0;ang=home}}else if(Math.abs(vel)<2)vel=0}
+  if(trav>75&&Math.abs(vel)<110&&!calm){var home=24+360*Math.round((ang-24)/360),d=home-ang;vel+=d*dt*3.2-vel*dt*1.6;if(Math.abs(d)<.6&&Math.abs(vel)<3){vel=0;ang=home;grip.setAttribute('aria-valuenow',24)}}else if(Math.abs(vel)<2)vel=0}
  var to=setWake();wake+=(to-wake)*(1-Math.exp(-dt*2.6));if(Math.abs(to-wake)<.001)wake=to;
  still.style.setProperty('--awake',wake.toFixed(3));still.dataset.awake=wake>.7?1:0;
  if(live){var f=nearest(ang);if(f>=0&&f!==drawn){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,frames[f]);if(drawn<0)gl.uniform1f(U.ready,1);drawn=f}

@@ -1,0 +1,42 @@
+{
+ "done": true,
+ "summary": "Two sample sites: Hollis (barber, turn the chair and the shop wakes up) and Corner Table Dental (dentist, tap the food you stopped eating). All pictures rendered by us from CC0 models; no people.",
+ "files": [
+  "tools/web_public/agency/demos/chair/",
+  "tools/web_public/agency/demos/smile/",
+  "research/design/agency-1226/shots/body/"
+ ],
+ "sizes": {
+  "chair": {
+   "until_load_kb": 212,
+   "with_all_60_chair_frames_kb": 2483,
+   "folder_kb": 3164
+  },
+  "smile": {
+   "until_load_kb": 180,
+   "after_9s_kb": 794,
+   "folder_kb": 1328
+  }
+ },
+ "checked": [
+  "simulated phone (390 wide, 1.2 MB/s, CPU slowed 2x): main picture at about 0.35 s (chair) and 0.40 s (smile), layout shift 0.0001 and 0.002",
+  "no sideways scroll at 390, 402, 820, 1440, 1920",
+  "all 60 chair frames answer 200, one full drag is smooth and the chair settles facing you",
+  "chair without WebGL and both with reduced motion at 390",
+  "keyboard: chair turns with arrows, food opens with Enter and closes with Escape",
+  "no outside requests, no dead in-page links",
+  "test_no_gold 9/9 and test_no_greek_theme passed; the browser part of test_no_gold was SKIPPED (wants playwright 1.63.0)"
+ ],
+ "weak": [
+  "not tried on a real phone; smoothness was only seen in software rendering",
+  "chair: the first screen is 212 KB, but all chair frames stream in right after it, 2.5 MB in total, over the 1.5 MB limit if the lead counts them",
+  "chair: with reduced motion the chair stays where you leave it, so it can end up facing away",
+  "before/after and review slots are labeled placeholders until a real client supplies photos"
+ ],
+ "wire": [
+  "demos/index.html and summary.json: add chair and smile (each has demo.json, phone.jpg, wide.jpg)",
+  "they are meant to replace demos/barber and demos/dentist (and medspa); I did not touch the old folders",
+  "sw.js / build_web_dashboard.py if demos are listed there"
+ ],
+ "owner": []
+}
