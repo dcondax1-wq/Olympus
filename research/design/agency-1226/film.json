@@ -19,8 +19,8 @@
   "shop-3.0s-1206x2622.jpg": 360294
  },
  "checked": [
-  "All 168 pictures are there; 24 of them spread over the film and the last seconds looked at by eye: even camera, no jump seen",
-  "The automatic check gives 60 remarks: 24 'jump' while the camera is fastest, 31 'not black' and 3 'light edge' while the lit shop fills the picture, 2 brightness steps around the ring and the shop light coming on",
+  "All 168 pictures are there; 29 of them spread over the film and the last seconds looked at by eye: even camera, no jump seen",
+  "The automatic check gives 60 remarks: 24 'jump' while the camera is fastest, 31 'not black' and 2 'light edge' (mostly while the lit shop fills the picture), 3 small brightness steps at 1.9 to 2.3 s as the shop comes into view",
   "Rain and wet road repeat every 8 s without a seam (tested on pairs of pictures), so the page can go on where the film ends",
   "No-gold and no-Greek-theme tests passed earlier tonight; the browser part of the no-gold test was skipped (Python playwright missing)"
  ],
