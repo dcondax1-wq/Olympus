@@ -3,10 +3,11 @@
 // agency/nightly/export.py from agency/nightly/looks.py. Nothing is invented: a fact nobody gave shows as an open place in the preview and is
 // left out of the live site; build() refuses the live site while something it needs is missing. tests/test_agency_golive.py
 import { parseHours, clock, DAYS, phoneDigits, emailOk, needsProof, slug } from '../intake/intakecore.js?v=1';
+import { flagHome, flagMissing, flagClaims, FLAG_SUB } from './flagcore.js?v=1';
 
 export const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LONG = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const PLACE_LOOKS = { asks: ['first', 'second'], comb: ['second'], table: ['first', 'second'], poster: ['first', 'second'], dial: ['second'], swatch: ['second'], seasons: ['second'] };   // pictures in the look itself that a photo of theirs can take over
+const PLACE_LOOKS = { asks: ['first', 'second'], comb: ['second'], table: ['first', 'second'], poster: ['first', 'second'], dial: ['second'], 'dash-claret': ['second'], swatch: ['second'], seasons: ['second'] };   // pictures in the look itself that a photo of theirs can take over
 export const PLACE_NAMES = { first: 'the big picture at the top', second: 'the picture lower on the first page' };
 
 /** plumber, "Heating and cooling", "auto repair" ... -> the look's trade, or '' (then the 12-look site maker does it) */
@@ -18,7 +19,8 @@ export function tradeOf(t) {
 /** which look this client gets: the one of their draft, else the first one of their trade */
 export function lookOf(it, words) {
   const trade = tradeOf(it.trade), w = words.trades[trade]; if (!w) return null;
-  const s = it.site || {}; return { trade, look: w.looks.includes(s.look) ? s.look : w.looks[0], seed: Math.abs(parseInt(s.seed, 10) || 0) % 6 };
+  const s = it.site || {}; if ((w.flags || []).includes(s.look)) return { trade, look: s.look, seed: 0 };                          // a flagship draft
+  return { trade, look: w.looks.includes(s.look) ? s.look : w.looks[0], seed: Math.abs(parseInt(s.seed, 10) || 0) % 6 };
 }
 export const placesOf = (look) => PLACE_LOOKS[look] || [];
 
@@ -63,17 +65,18 @@ export function build(it, tpl, words, o = {}) {
   const live = !!o.live, L = lookOf(it, words), W = words.trades[L.trade], S = it.site || {}, kit = o.kit || '', miss = missing(it);
   if (L.look === 'table' && !(o.photos || []).some((p) => p && p.src)) miss.push('a photo of their own room');      // the example room is somebody else's
   // a draft in a flagship look (agency/nightly/flag.py): the finished site must be that look, never quietly an older one
-  if (/^(flood|house|dash|decks|storm|smile|chair|gloss)-/.test(S.look || '')) miss.push('the finished site in the look of their draft (it has to be made by hand from the draft)');
+  if (/-/.test(S.look || '') && L.look !== S.look) throw new Error(`The draft they said yes to has the look ${S.look}. The finished site in that look is not there yet for this trade, and another look would not be what they said yes to.`);
+  const FL = !!tpl.scene; if (FL) miss.push(...flagMissing(it, tpl));
   if (live && it.sample) throw new Error('This is a made-up example. It can never be built as a live site.');
   if (live && miss.length) throw new Error('Not ready to go live. Still missing: ' + miss.join(', ') + '.');
-  const claims = live ? needsProof([it.tagline, S.headline, it.about, ...(it.services || []).flat(), ...(S.words || []).map((x) => x[1])].join(' ')) : [];
+  const claims = live ? needsProof([it.tagline, S.headline, it.about, ...(it.services || []).flat(), ...(S.words || []).map((x) => x[1]), ...flagClaims(S)].filter(Boolean).join(' ')) : [];
   if (claims.length && !S.proof_ok) throw new Error(`Check first and tick it: the text says "${claims[0].trim()}".`);
   const d10 = phoneDigits(it.phone), phone = it.phone || 'your number', used = new Set(), photos = (o.photos || []).filter((p) => p && p.src), at = (pl) => photos.find((p) => p.place === pl), places = placesOf(L.look);
   let rest = photos.filter((p) => !places.includes(p.place)); const taken = Object.fromEntries(places.map((p) => [p, at(p)]));
   if (places.includes('first') && L.look === 'table' && !taken.first && rest.length) { taken.first = rest[0]; rest = rest.slice(1); }
   if (places.includes('second') && !taken.second && rest.length > (W.visit ? 0 : 1)) { taken.second = rest[0]; rest = rest.slice(1); }
   const v = L.seed, root = tpl.roots[v], where = [it.town, it.state].filter(Boolean).join(', '), towns = (it.areas || []).filter((t) => t.toLowerCase() !== String(it.town).toLowerCase());
-  const plumbHeat = L.trade === 'hvac' && /plumb/i.test(it.name), one = plumbHeat ? 'Plumbing and heating' : W.one;
+  const plumbHeat = L.trade === 'hvac' && /plumb/i.test(it.name), one = S.one ? S.one : plumbHeat ? 'Plumbing and heating' : W.one;
   const svc = (it.services && it.services.length ? it.services : plumbHeat ? W.services.slice(0, 2).concat(words.trades.plumbing.services.slice(0, 2)) : W.services);
   const k = (f) => { used.add(f); return kit + f; };
   const own = (p, cls, hero) => `<picture class="${cls || ''}"${p.place ? ` data-f="photo:${p.place}"` : ''}><img src="${esc(p.src)}" alt="${esc(p.alt || 'Work by ' + it.name)}" width="${p.w || 1200}" height="${p.h || 800}" ${hero ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'}></picture>`;
@@ -97,7 +100,7 @@ export function build(it, tpl, words, o = {}) {
   const V = { name: esc(it.name), town: esc(it.town), state: esc(it.state), phone10: d10, phone: esc(phone), one: esc(one), near, hours, gallery: gal, menu: live ? 'Ask us on the phone what is good today.' : esc(W.price || ''), services: svc.map((s) => `<li><h3>${esc(s[0])}</h3>${s[1] ? `<p>${esc(s[1])}</p>` : ''}</li>`).join(''), faq: faq.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('') };
   const F = { pic, flat, slot, h1: (t) => (S.headline ? esc(S.headline) : t), fit: (lo, hi, per) => { const w = it.name.split(/\s+/); return `min(clamp(${lo}px,${Math.min(26, per / Math.max(5, ...w.map((x) => x.length))).toFixed(2)}vw,${hi}px),${Math.round(66 / Math.min(5, Math.max(2, w.length)))}svh)`; } };
   const fill = (t) => t.replace(/\[\[if:nophoto\]\]([\s\S]*?)\[\[\/if\]\]/g, (_, x) => (live || photos.length ? '' : x)).replace(/\[\[if:nofirst\]\]([\s\S]*?)\[\[\/if\]\]/g, (_, x) => (taken.first ? '' : x)).replace('<div class="hero">', (h) => (L.look === 'table' && taken.first ? '<div class="hero" style="--dim:.9">' : h)).replace(/\[\[(\w+)(?::([^\]]*))?\]\]/g, (m, n, a) => (a !== undefined && F[n] ? F[n](...a.split('|')) : n in V ? V[n] : m)).replace(/\[\[h1\|([\s\S]*?)\]\]/g, (_, t) => F.h1(t));
-  const css = fill(tpl.css.replace('[[root]]', root)).replace(/url\(\.\.\/kit\/(fonts\/[\w-]+\.woff2)\)/g, (_, f) => `url(${k(f)})`) + CSS;
+  const css = FL ? tpl.faces.replace(/\[\[k:([^\]]+)\]\]/g, (_, f) => k(f)) + root + FLAG_SUB + CSS : fill(tpl.css.replace('[[root]]', root)).replace(/url\(\.\.\/kit\/(fonts\/[\w-]+\.woff2)\)/g, (_, f) => `url(${k(f)})`) + CSS;
   const swaps = (S.words || []).filter((x) => x[0]).map(([a, b]) => [esc(a), esc(b)]);
   const reword = (h) => (swaps.length ? h.replace(/>([^<]+)</g, (m, t) => '>' + swaps.reduce((x, [a, b]) => x.split(a).join(b), t) + '<') : h);   // words between tags only, never inside one
   const dom = it.domain ? `https://${it.domain}/` : '', pages = [['index.html', 'Home'], ['services.html', 'Services'], ['about.html', 'About'], ...(rv ? [['reviews.html', 'Reviews']] : []), ['contact.html', 'Contact']];
@@ -108,22 +111,24 @@ export function build(it, tpl, words, o = {}) {
   const until = says && S.notice_until ? "(function(){var n=document.querySelector('.tellnow'),d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);if(n&&t>n.dataset.until)n.remove()})();" : '';
   const ld = { '@context': 'https://schema.org', '@type': { plumbing: 'Plumber', hvac: 'HVACBusiness', electrical: 'Electrician', roofing: 'RoofingContractor', painting: 'HousePainter', auto: 'AutoRepair', remodel: 'GeneralContractor', dental: 'Dentist', salon: 'HairSalon', barber: 'HairSalon', restaurant: 'Restaurant' }[L.trade] || 'LocalBusiness', name: it.name, telephone: d10 ? '+1' + d10 : undefined, url: dom || undefined,
     address: { '@type': 'PostalAddress', streetAddress: it.address || undefined, addressLocality: it.town, addressRegion: it.state || undefined, postalCode: it.zip || undefined }, areaServed: [it.town, ...towns], openingHours: it.hours && parseHours(it.hours) ? it.hours.split(/;\s*/).filter((x) => !/off|closed/.test(x)) : undefined };
-  const page = (file, title, desc, body, js = '') => {
+  const note = live ? '' : `<p class="note">Draft made for ${esc(it.name)}, not their official site yet.${it.sample ? ' This business is made up.' : ''}</p>`;
+  const page = (file, title, desc, body, js = '', fl = null) => {
     const pre = tpl.fonts.map((f) => `<link rel="preload" as="font" type="font/woff2" href="${k(`fonts/${f}.woff2`)}" crossorigin>`).join('');
     const h = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 ${live && file !== 'thanks.html' && file !== '404.html' ? '' : '<meta name="robots" content="noindex,nofollow,noarchive">'}<meta name="referrer" content="${live ? 'strict-origin-when-cross-origin' : 'no-referrer'}"><meta name="generator" content="agency-live ${L.look}">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}">${live && dom && file !== '404.html' ? `<link rel="canonical" href="${dom}${file === 'index.html' ? '' : file}">` : ''}<link rel="icon" href="favicon.svg" type="image/svg+xml">
-${pre}<style>${css}</style>${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head><body data-look="${L.look}">
-${live ? '' : `<p class="note">Draft made for ${esc(it.name)}, not their official site yet.${it.sample ? ' This business is made up.' : ''}</p>`}${says}
-<main>${body}</main>${foot}${d10 ? `<div class="bar">${call}</div>` : ''}
+${pre}${fl ? `${fl.head}<style>${tpl.faces.replace(/\[\[k:([^\]]+)\]\]/g, (_, f) => k(f))}${root}${fl.css}</style>` : `<style>${css}</style>`}${file === 'index.html' ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}</head><body data-look="${L.look}">
+${fl ? fl.body : `${note}${says}
+<main>${body}</main>${foot}${d10 ? `<div class="bar">${call}</div>` : ''}`}
 ${js || until ? `<script>${js}${until}</script>` : ''}</body></html>
 `; return reword(h); };
   const sub = (file, title, desc, body) => page(file, `${title}, ${it.name}`, desc, `<header class="sub w"><a href="index.html">${o.logo ? `<img class="logo" src="${esc(o.logo)}" alt="${esc(it.name)}">` : esc(it.name)}</a><nav aria-label="Page">${nav(file)}</nav></header><div class="pg w">${body}</div>`);
   const inTown = `${one} in ${where}`, files = {};
-  const homeBody = fill(tpl.bodies[tpl.bv[v]]).replace(/<header class="top">([\s\S]*?)<nav aria-label="Page">[\s\S]*?<\/nav>/, (_, b) => `<header class="top links">${o.logo && L.look !== 'poster' ? `<img class="logo" src="${esc(o.logo)}" alt="${esc(it.name)}">` : b}<nav aria-label="Page">${nav('index.html')}</nav>`)
+  const home = FL ? flagHome(it, tpl, { live, esc, k, svc, hours, hoursLine: ol, map, rv, second: taken.second, gal: gal.replace('<section', '<section class="fgal"'), towns, photos, phone, d10, foot, says, note, logo: o.logo || '', where: faq.find((q) => /^Where /.test(q[0]))[1] }) : null;
+  const homeBody = FL ? '' : fill(tpl.bodies[tpl.bv[v]]).replace(/<header class="top">([\s\S]*?)<nav aria-label="Page">[\s\S]*?<\/nav>/, (_, b) => `<header class="top links">${o.logo && L.look !== 'poster' ? `<img class="logo" src="${esc(o.logo)}" alt="${esc(it.name)}">` : b}<nav aria-label="Page">${nav('index.html')}</nav>`)
     .replace('<ul class="srv">', '<ul class="srv" data-f="services">').replace(/<a class="big"/, '<a class="big" data-f="phone"').replace(/<section class="([^"]*)" id="call">/, '<section class="$1" id="call" data-f="call">');
-  files['index.html'] = page('index.html', `${it.name}, ${inTown.charAt(0).toLowerCase() + inTown.slice(1)}`, it.tagline ? `${it.tagline}. ${it.name}, ${where}.` : `${it.name}: ${one.toLowerCase()} in ${where}. Call ${phone}.`, homeBody, tpl.js);
+  files['index.html'] = page('index.html', `${it.name}, ${inTown.charAt(0).toLowerCase() + inTown.slice(1)}`, it.tagline ? `${it.tagline}. ${it.name}, ${where}.` : `${it.name}: ${one.toLowerCase()} in ${where}. Call ${phone}.`, homeBody, tpl.js, home);
   files['services.html'] = sub('services.html', 'Services', `${andList(svc.map((s) => s[0]))} in ${where}.`, `<h1>What we do</h1><ul class="pl" data-f="services">${svc.map((s) => `<li><h2>${esc(s[0])}</h2><p>${esc(s[1] || '')}</p></li>`).join('')}</ul><p style="margin-top:36px">Not on the list? Call and ask.</p>${call}`);
   const about = String(it.about || '').split(/\n+/).filter(Boolean);
   files['about.html'] = sub('about.html', 'About', `About ${it.name} in ${where}.`, `<h1>About us</h1><div class="cols"><div data-f="about">${it.tagline ? `<p style="font-size:24px;line-height:1.35">${esc(it.tagline)}${/[.!?]$/.test(it.tagline) ? '' : '.'}</p>` : ''}${about.map((p) => `<p>${esc(p)}</p>`).join('') || open('Two or three sentences about you go here: who you are and how you work.') || `<p>${esc(it.name)} works in ${esc(where)}.</p>`}</div><div>${W.visit ? `<h2 style="margin-top:0">Where we are</h2><p class="ad" data-f="address">${map}</p>${towns.length ? `<p data-f="areas">People come to us from ${esc(andList([it.town, ...towns]))}.</p>` : ''}` : `<h2 style="margin-top:0">Where we work</h2><p data-f="areas">${esc(andList([it.town, ...towns]))}.</p>`}<h2>Hours</h2>${hours}</div></div>`);
@@ -138,7 +143,7 @@ ${js || until ? `<script>${js}${until}</script>` : ''}</body></html>
   files['favicon.svg'] = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="${c}"/><text x="32" y="44" font-family="Arial,sans-serif" font-size="36" font-weight="700" text-anchor="middle" fill="${onC}">${esc((it.name.match(/[A-Za-z0-9]/) || ['A'])[0].toUpperCase())}</text></svg>\n`;
   files['robots.txt'] = live ? `User-agent: *\nAllow: /\n${dom ? `Sitemap: ${dom}sitemap.xml\n` : ''}` : 'User-agent: *\nDisallow: /\n';
   if (live && dom) files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${[...pages.map((x) => x[0]), 'privacy.html'].map((f) => `<url><loc>${esc(dom)}${f === 'index.html' ? '' : f}</loc></url>`).join('')}</urlset>\n`;
-  files['_headers'] = `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; form-action 'self'; frame-ancestors 'self'; base-uri 'self'\n${live ? '' : '  X-Robots-Tag: noindex\n'}`;
+  files['_headers'] = `/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'self'; frame-ancestors 'self'; base-uri 'self'\n${live ? '' : '  X-Robots-Tag: noindex\n'}`;
   return { files, kit: [...used].sort(), missing: miss, nice: niceToHave(it, photos), look: L.look, trade: L.trade, seed: v, slug: slug(it.name) };
 }
 /** which of the six colour sets a draft page wears (its published list does not say) */

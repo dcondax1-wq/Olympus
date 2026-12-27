@@ -1,5 +1,6 @@
 """FROM YES TO LIVE, on the computer. Offline, free, nothing is sent, nobody is contacted.
 
+    python -m agency.golive start m9a5uc93 client.json     after a yes to a nightly draft: the client file, in the look and words of that draft, and what to ask them
     python -m agency.golive build client.json              after a yes: every paper + the finished website in the look of their draft, checked on 3 screens,
                                                            and (when nothing is missing) the live version, ready to drag onto the host
     python -m agency.golive change client.json "Saturday 9 to 1. New phone 301 555 0177"        what it understood, with before and after pictures
@@ -16,6 +17,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -102,6 +104,36 @@ def build(path: str, out: str = "", raw=None, today=None, say=print) -> dict:
             say(f"READY TO GO LIVE: {res['live']}")
         say(f"Look at it: {os.path.join(out, 'index.html')}\nYour run sheet: {os.path.join(you, 'run-sheet.html')}")
     return res
+
+
+def start(code: str, path: str, web="", proven=None, say=print) -> int:
+    """a nightly draft -> the client file. Only what the draft already says; everything else stays empty and is asked."""
+    from agency.nightly import proof as PR
+    from agency.nightly import run as R
+    if os.path.exists(path):
+        say(f"{path} is already there. Nothing was written over.")
+        return 1
+    web = web or R.WEB
+    with open(os.path.join(web, "nightly", "data.json"), encoding="utf-8") as f:
+        it = next((i for i in json.load(f)["items"] if i["code"] == code), None)
+    page = os.path.join(web, "f", code, "index.html")
+    if not it or not os.path.isfile(page):
+        say(f"There is no draft {code}.")
+        return 1
+    with open(page, encoding="utf-8") as f:
+        tel = re.search(r'href="tel:\+1(\d{10})"', f.read())[1]
+    p = next((r for r in PR.load(proven) if r["id"] == it["id"]), {})
+    trade = {"flood": "plumber", "house": "plumbing and heating" if "plumb" in it["name"].lower() else "heating and cooling", "dash": "auto repair"}.get(it["look"].split("-")[0]) or it["trade"]
+    own = {k: p[k] for k in ("hero", "ways", "ways_head", "faq", "last", "makes", "makes_head", "one") if p.get(k)}
+    raw = {"name": it["name"], "trade": trade, "phone": f"({tel[:3]}) {tel[3:6]}-{tel[6:]}", "email": "", "address": "", "town": it["town"], "state": "MD", "zip": "", "domain": "", "hours": p.get("hours") or "", "services": p.get("services") or [],
+           "areas": [it["town"]], "about": "", "photos": [], "package": "starter", "site": {"look": it["look"], "draft": code, **own, "license": "", "prices": [], "promises_ok": False}}
+    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(raw, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+    say(f"Client file: {path}\nAsk them:\n  - the email for messages, the street address, the web address\n  - are the hours and the services right, and which towns do they serve\n  - do they agree with every promise on the page (then set promises_ok to true): " + "; ".join(x[0] for x in own.get("ways") or [])
+        + "\n  - only if they want them on the page: prices, a license number, photos, reviews word for word\nThen: python -m agency.golive build " + path)
+    return 0
 
 
 def log_file(path: str) -> str:
@@ -292,7 +324,7 @@ def rehearse(keep="", say=print) -> dict:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m agency.golive", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("build", "change", "photo", "care", "rehearse"))
+    ap.add_argument("what", choices=("start", "build", "change", "photo", "care", "rehearse"))
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--out", default="")
     ap.add_argument("--place", default="more", choices=("first", "second", "more", "logo"))
@@ -300,10 +332,12 @@ def main(argv=None) -> int:
     ap.add_argument("--yes", action="store_true")
     ap.add_argument("--keep", default="")
     a = ap.parse_args(argv)
-    need = {"build": 1, "change": 2, "photo": 2, "care": 1, "rehearse": 0}[a.what]
+    need = {"start": 2, "build": 1, "change": 2, "photo": 2, "care": 1, "rehearse": 0}[a.what]
     if len(a.rest) < need:
         ap.error("the client file is missing" if not a.rest else "say what to change")
     try:
+        if a.what == "start":
+            return start(a.rest[0], a.rest[1])
         if a.what == "build":
             r = build(a.rest[0], a.out)
             return 1 if r["bad"] or r["lost"] else 0

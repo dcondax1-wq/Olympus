@@ -256,7 +256,6 @@
    "docs/AGENCY_BOT.md"
   ],
   "weak": [
-   "The finished paid site in a flagship look is not automatic: go-live now stops and says so instead of giving the client an older look. That is the next job before a client pays.",
    "Hair salon, restaurant, electrician, painter and landscaper have no flagship sample yet and keep the older looks.",
    "The five new trades' looks were checked with made-up shops, no real one yet. The barber page jumped once in a while on the computer view (0.087, limit 0.05), not in the last runs; the cause was not found. The check throws such a draft away.",
    "Nobody has tried the drafts on a real phone; all checks ran in a browser on the server.",
@@ -268,5 +267,42 @@
    "Put `python -m agency.nightly.hold <built folder>` into every publish, right after the build: it takes all nightly drafts without the owner's yes out of the copy (also the 10 pages this machine made in f/). His yes: `python -m agency.nightly.run decide \"yes <code>\"`. Until this line is wired, nothing stops a publish by itself."
   ],
   "computer_fix": "Smith & Son: header stays on the dark pad; Alford: smaller headline, 40 px of air. Looked at at 1280x720, 1470x800, 1440x856, 1920x950."
+ },
+ "part_five": {
+  "done": true,
+  "summary": "The paid site now comes out in the very look of the flagship draft, for the plumber (flood), heating (house) and car (dash) looks. A yes becomes a client file, the missing answers are listed in plain words, and the finished folder has the real number, title, local business data, 404 page and privacy page, and only the files it uses.",
+  "how": [
+   "python -m agency.golive start <draft code> <client.json>   (keeps the words of the draft, lists what to ask)",
+   "python -m agency.golive build <client.json>",
+   "python -m agency.golive change <client.json> \"Saturday 9 to 1\" --yes",
+   "or on the phone: Agency, From yes to live"
+  ],
+  "files": [
+   "tools/web_public/agency/live/flagcore.js (new), sitecore.js, changecore.js, live.js, row.js, looks/ (8 new, made by agency/nightly/export.py)",
+   "tools/web_public/agency/intake/intakecore.js",
+   "agency/golive/, agency/deliver.py",
+   "tests/test_agency_golive.py",
+   "docs/AGENCY_BOT.md"
+  ],
+  "pictures": [
+   "research/design/agency-1226/shots/engine/paid-phone.jpg",
+   "research/design/agency-1226/shots/engine/paid-computer.jpg"
+  ],
+  "checked": [
+   "Made-up shops: 7 of the 8 looks built as a paid site and opened on four screens, no fault; the first page weighs 406 to 652 KB on a phone. flood-pink is built and checked by the test, not opened in a browser.",
+   "Long name, own headline, logo, own photos, a closed-day line and an unfinished preview.",
+   "The phone path in a browser: yes, change, approve, promises ticked, site saved as one file.",
+   "The five real shops: nothing was built to keep; each stops until the shop has answered."
+  ],
+  "asks": "Before it goes live the shop must say yes to every promise on its page. Three of the five drafts also need the weekend hours (C&C, Foreign Auto, Smith & Son), the two car shops the street address, Foreign Auto its list of makes and Alford its heating work in their own words.",
+  "weak": [
+   "Not opened on a real phone and not on a real host; only in a browser on the server, with the site's own security rules on.",
+   "The big picture at the top is the scene; a photo of theirs goes under Our work or, for the red dash, in place of the repair bay.",
+   "The other flagship looks (roof, dentist, barber, deck, detailing) still stop at go-live."
+  ],
+  "wire": [
+   "The phone needs tools/web_public/agency/f/kit/{flood,house,dash,fonts}/ on the published copy for its preview and for saving the site. The kit holds no shop name.",
+   "New file live/flagcore.js and changed live/*.js: refresh the offline copy (sw.js) as usual."
+  ]
  }
 }

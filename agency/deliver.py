@@ -138,6 +138,8 @@ def make_one(job: Job, svc: dict, folder: str, you: str) -> dict:
             return res
         except G.Problem as e:
             shutil.rmtree(folder, ignore_errors=True)
+            if "-" in str(job.raw["site"]["look"]):                         # a flagship draft: never quietly another site
+                return {**res, "state": "not made", "by": "agency.golive", "note": str(e)}
             job.warnings.append(f"The website has another look than the draft they saw: {e}.")
     if R.module_ready(name) and job.path:
         os.makedirs(folder, exist_ok=True)

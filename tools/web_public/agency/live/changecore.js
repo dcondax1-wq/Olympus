@@ -108,6 +108,9 @@ function one(s, it, o) {
   if ((m = /\b(headline|big (?:text|words|line)|title at the top|main (?:text|line|title)|top (?:text|line))\b.*?(?:\bto\b|:|\bsays?\b|\bbe\b|\bread\b)\s*:?\s*(.+)$/i.exec(s))) { const was = S.headline || 'the words of the draft', v = quoted(trim(m[2]) === m[2].trim() ? m[2] : m[2].trim().replace(/^["\u201c]|["\u201d]$/g, '')).slice(0, 90); S.headline = v; return chg('Big words at the top', was, v, 'headline', text(v)); }
   if ((m = /\babout(?: us)?(?: text| page| section)?\s*(?:\bto\b|:|\bshould (?:say|read)\b|\bsays?\b)\s*:?\s*(.{12,})$/i.exec(s))) { const was = it.about, v = quoted(m[1]).slice(0, 1200); it.about = v; return chg('About text', was, v, 'about', text(v)); }
   if ((m = /\b(?:tagline|slogan|short line)\b.*?(?:\bto\b|:|\bsays?\b)\s*:?\s*(.+)$/i.exec(s))) { const was = it.tagline, v = quoted(m[1]).slice(0, 120); it.tagline = v; return chg('Short line', was, v, 'about', text(v)); }
+  // a flagship look: the license line, and a price that stands on the first page (the heater choices, the yearly check)
+  if ((m = /\blicen[sc]e(?: (?:number|line|no\.?))?\s*(?:\bis(?: now)?\b|\bto\b|:|#)\s*:?\s*(.+)$/i.exec(s)) && /\d/.test(m[1])) { const was = S.license, v = quoted(trim(m[1])).slice(0, 80); S.license = v; return chg('License line', was, v, 'address', 'Look the number up before this goes live.'); }
+  if (/\$\s?\d/.test(s) && o.labels.length) { const n = words(t.replace(/\$[\s\d,.]+/g, ' ')), k = o.labels.find((l) => { const w = words(l); return w.length && w.every((x) => n.includes(x)); }); if (k) { const v = `${/\b(from|starts?|starting)\b/.test(t) ? 'From ' : ''}${/\$\s?\d[\d,]*(?:\.\d\d)?/.exec(s)[0].replace(/\s/g, '')}`, was = ((S.prices || []).find((x) => x[0] === k) || [])[1]; S.prices = (S.prices || []).filter((x) => x[0] !== k).concat([[k, v]]); return chg('Price: ' + k, was, v, ''); } }
   // the price of one service
   if ((m = /\$\s?(\d[\d,]*(?:\.\d\d)?)/.exec(s))) {
     const i = svcIndex(it, t.replace(m[0], ' ').replace(/\b(price|cost|costs|starts?|from|at|is|now|change|to|of|for|set|make|per|hour|fee)\b/g, ' ')); if (i < 0) return null;
@@ -146,7 +149,7 @@ function one(s, it, o) {
 
 /** the whole message. page = the words that stand on the site now (so "change X to Y" can be checked) */
 export function read(text, intake, o = {}) {
-  const next = toIntake(JSON.parse(JSON.stringify(intake))), done = [], left = [], need = [], opt = { today: o.today || new Date().toISOString().slice(0, 10), page: o.page || '' }; next.site = next.site || {};
+  const next = toIntake(JSON.parse(JSON.stringify(intake))), done = [], left = [], need = [], opt = { today: o.today || new Date().toISOString().slice(0, 10), page: o.page || '', labels: ['Repair it', 'Same size, new tank', 'A bigger one'].filter((l) => (o.page || '').includes(l)).concat(/A short visit before/.test(o.page || '') ? ['Yearly check'] : []) }; next.site = next.site || {};
   for (const s of split(text)) {
     const before = JSON.stringify(next); let r = null; try { r = one(s, next, opt); } catch { r = null; }
     if (r && r.photo) need.push({ ...r, said: s }); else if (r && r.full) { left.push(r.full); } else if (r) done.push({ ...r, said: s }); else { Object.assign(next, JSON.parse(before)); left.push(s); }

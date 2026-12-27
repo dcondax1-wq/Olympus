@@ -79,6 +79,39 @@ def main() -> int:
             ok(f"{look}: the preview keeps the draft line, the live site has no open place, no example words and every link inside works",
                pre.count("not their official site") == len(a["pages"]) and pre.count("noindex") >= len(a["pages"]) and not re.search(r'class="slot"|not their official|Example picture|\[\[|undefined|made up', live) and live.count("noindex") == 2
                and all(os.path.exists(os.path.join(t, look + "-live", h.lstrip("/"))) for h in set(re.findall(r'(?:href|src|srcset)="(?!https?:|tel:|#|data:)([^"]+)"', live))) and 'data-netlify="true"' in live and not re.search("[\u2013\u2014]", live))
+        # the flagship looks (flood, house, dash): the very draft they said yes to, as the paid site
+        base = {**{k: v for k, v in shop.items() if k not in ("sample", "_note")}, "domain": "shop.test", "address": "14 Example Lane", "photos": []}
+        flags = [(lk, k) for k, xs in export.FLAGS.items() for lk in xs]
+        for lk, k in flags:
+            y = {**base, "trade": {"plumbing": "plumber", "hvac": "heating and cooling", "auto": "auto repair"}[k], "site": {"look": lk, "promises_ok": True, "last": "Is it dripping now?"}}
+            a = G.make({**y, "sample": True}, f"{t}/{lk}", t)
+            b = G.make(y, f"{t}/{lk}-live", t, live=True)
+            pre, live = ("".join(open(f"{t}/{d}/{f}", encoding="utf-8").read() for f in a["pages"]) for d in (lk, lk + "-live"))
+            home = open(f"{t}/{lk}-live/index.html", encoding="utf-8").read()
+            words = re.sub(r"<(style|script)[\s\S]*?</\1>|<[^>]+>", " ", live).replace("It goes where", "")
+            on_disk = {os.path.relpath(os.path.join(d, f), f"{t}/{lk}-live").replace(os.sep, "/") for d, _, fs in os.walk(f"{t}/{lk}-live") for f in fs}
+            ok(f"{lk}: same look, no draft line, no open place, own number, title, business data, 404 and privacy; only files of this scene",
+               b["look"] == lk and pre.count("not their official site") == len(a["pages"]) and live.count("noindex") == 2 and not re.search(r"\b(?:goes?|gets put) here\b|not their official|\[\[|undefined|made up", words, re.I) and "Is it dripping now?" in home
+               and "tel:+1" + re.sub(r"\D", "", y["phone"])[-10:] in home and y["name"] + "," in re.search("<title>(.*?)</title>", home)[1] and "application/ld+json" in home and 'rel="canonical" href="https://shop.test/"' in home
+               and {"404.html", "privacy.html", "sitemap.xml", f"{lk.split('-')[0]}/page.js"} <= on_disk and not [f for f in on_disk if "/" in f and f.split("/")[0] not in ("fonts", lk.split("-")[0])]
+               and all(h.lstrip("/") in on_disk for h in set(re.findall(r'(?:href|src|srcset)="(?!https?:|tel:|#|data:)([^"]+)"', live))) and not re.search("[\u2013\u2014]", words), [b["pages"], sorted(on_disk)[:40]])
+        fl = lambda **f: {**base, "trade": "plumber", **f, "site": {"look": "flood-blue", "promises_ok": True, **f.get("site", {})}}  # noqa: E731
+        for f, why in ((fl(site={"promises_ok": False}), "their yes to what the page promises"), (fl(services=[["Heating", "Your heating work goes here, in your own words."]]), "their own words instead of"), (fl(services=[]), "the services"), (fl(hours=""), "opening hours"),
+                       (fl(site={"license": "licensed"}), "the number in the license line"), (fl(trade="auto repair", address="", site={"look": "dash-olive"}), "street address"), (fl(sample=True), "made-up"), (fl(trade="barber", site={"look": "chair-oxblood"}), "is not there yet")):
+            try:
+                G.make(f, t + "/no", live=True)
+                ok(f"flagship stops: {why}", False)
+            except G.Problem as e:
+                ok(f"flagship stops with a plain sentence: {why}", why in str(e), str(e))
+        c = G.node("change", {"intake": fl(), "text": 'Our license number is MD 00000. Same size, new tank from $1,450. Change "You hear the price first" to "The price comes first". New phone 301 555 0177. Saturday 9 to 1', "today": "2026-12-27"})
+        G.make(c["next"], t + "/chg", t, live=True)
+        h = open(t + "/chg/index.html", encoding="utf-8").read()
+        ok("the change desk edits the flagship site: license, price, words, phone, hours", not c["left"] and all(x in h for x in ("License MD 00000", "<b>From $1,450</b>", "The price comes first", "tel:+13015550177", "9 am to 1 pm")) and "You hear the price first" not in h and "flood/water.js" in h, [c["left"], [x in h for x in ("License MD 00000", "<b>From $1,450</b>", "The price comes first", "tel:+13015550177", "9 am to 1 pm", "You hear the price first", "flood/water.js")]])
+        h = open(t + "/flood-blue-live/index.html", encoding="utf-8").read()
+        ok("prices, license and reviews nobody gave are left out, not made up", "$" not in re.sub(r"<(style|script)[\s\S]*?</\1>", "", h) and "licen" not in h.lower() and "What people say" not in h)
+        from agency.nightly import proof as PR
+        P5 = [r for r in PR.load() if re.match("flood|house|dash", r.get("look", ""))]
+        ok("each of the real drafts in these looks has a finished look waiting", all(any(os.path.exists(os.path.join(LIVE, "looks", f"{r['look']}-{x}.json")) for x in ("plumbing", "hvac", "auto")) for r in P5) and P5)
         for f, why in (({}, "made-up"), ({"sample": None, "email": ""}, "email"), ({"sample": None, "hours": "Mo-Fr 08:00-17:00"}, "every day"), ({"sample": None, "domain": "shop.test", "about": "Licensed and insured."}, "proof"), ({"sample": None, "trade": "restaurant", "site": {}}, "own room")):
             try:
                 G.make({k: v for k, v in {**shop, "domain": "shop.test", **f}.items() if v is not None}, t + "/no", live=True)

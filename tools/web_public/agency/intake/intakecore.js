@@ -170,9 +170,14 @@ export function toIntake(f) {
 /** what the site itself remembers (live/sitecore.js): the look of the draft they said yes to, a headline, a notice, changed words, real reviews */
 export function cleanSite(x) {
   if (!x || typeof x !== 'object') return null; const o = {}, pairs = (v, n, a, b) => (Array.isArray(v) ? v : []).filter(Array.isArray).map((r) => [line(r[0], a), line(r[1], b)]).filter((r) => r[0]).slice(0, n);
-  if (/^[a-z]{3,12}$/.test(x.look || '')) o.look = x.look; if (Number.isInteger(+x.seed) && +x.seed >= 0) o.seed = +x.seed % 6; if (/^[a-z2-9]{8}$/.test(x.draft || '')) o.draft = x.draft;
+  if (/^[a-z]{3,12}(-[a-z]{2,10})?$/.test(x.look || '')) o.look = x.look; if (Number.isInteger(+x.seed) && +x.seed >= 0) o.seed = +x.seed % 6; if (/^[a-z2-9]{8}$/.test(x.draft || '')) o.draft = x.draft;
   for (const [k, n] of [['headline', 90], ['notice', 140]]) { const v = line(x[k], n); if (v) o[k] = v; } if (/^\d{4}-\d\d-\d\d$/.test(x.notice_until || '')) o.notice_until = x.notice_until;
   const w = pairs(x.words, 30, 300, 300), r = pairs(x.reviews, 6, 600, 60).filter((y) => y[1]); if (w.length) o.words = w; if (r.length) o.reviews = r; if (x.proof_ok) o.proof_ok = true;
+  // a flagship look (live/flagcore.js): their own words from the draft, prices if they want them, a license line only if they give it, their yes to the promises
+  for (const [k, n] of [['last', 90], ['ways_head', 90], ['makes_head', 60], ['one', 60], ['license', 80]]) { const v = line(x[k], n); if (v) o[k] = v; }
+  for (const [k, n, a, b] of [['hero', 2, 40, 40], ['ways', 4, 90, 240], ['faq', 6, 120, 500], ['prices', 8, 60, 160]]) { const v = pairs(x[k], n, a, b); if (v.length) o[k] = v; }
+  if (Array.isArray(x.hero) && x.hero.length === 2 && x.hero.every((y) => typeof y === 'string')) o.hero = x.hero.map((y) => line(y, 60));
+  const mk = (Array.isArray(x.makes) ? x.makes : []).map((y) => line(y, 30)).filter(Boolean).slice(0, 24); if (mk.length) o.makes = mk; if (x.promises_ok === true) o.promises_ok = true;
   return Object.keys(o).length ? o : null;
 }
 

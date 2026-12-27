@@ -32,7 +32,7 @@ at 30); your sent / replied / won marks live where you record them (the PC).
 **Flagship looks (2026-12-27).** A proven shop gets the full scene of its trade by itself, two or three versions each, so two shops of one trade never look alike:
 plumber = turn the valve, the water drains; heating = the cold house warms up; car repair = turn the key, the lights explain themselves; roofer = lay the shingles before the rain;
 dentist = tap what you stopped eating; barber = turn the chair; deck builder = pull the tape; car detailer = slide the light. Code: `flag.py`, `flag_more.py`; files `agency/f/kit/<scene>/`.
-A hair salon, restaurant, electrician, painter, landscaper still get an older look (no flagship sample yet). The finished paid site in a flagship look is NOT automatic yet: go-live stops and says so.
+A hair salon, restaurant, electrician, painter, landscaper still get an older look (no flagship sample yet). The finished paid site is automatic for the flood, house and dash looks (below). For the other flagship looks go-live stops and says so.
 
 **No public address before his yes (2026-12-27).** A draft with a real shop's name is only a file until the owner says yes to that shop, in his own words:
 `python -m agency.nightly.run decide "yes <code>"` ("keep" is not a yes). Every publish runs `python -m agency.nightly.hold <built folder>` first: it takes all other nightly drafts,
@@ -85,6 +85,7 @@ After a yes, ONE client file becomes the finished site in the very look of the d
 | Who stands where and the one next thing | the row "From yes to live" on the Agency page (`agency/live/row.js`, reads the client desk on his phone only) |
 | "Change my hours", "swap this photo" in plain words, before and after, approve, take back | `agency/live/?client=<id>` (made-up shop: `?example=1`) |
 | The finished site as a zip for the host | the same page, "Save the finished site" (only when nothing is missing) |
+| Client file from a yes to a flagship draft: brings the draft's words, lists what to ask | `python -m agency.golive start <code> <client.json>` |
 | The same on a computer, checked page by page | `python -m agency.golive build <client.json>` |
 | One change on a computer | `python -m agency.golive change <client.json> "Saturday 9 to 1" --yes` |
 | The monthly care page | `python -m agency.golive care <client.json> --month 2027-01` |
@@ -95,6 +96,10 @@ A client file never goes into the repo: keep it in `data/agency/` (git-ignored).
 an essential is missing (phone, email, town, services, hours for every day, web address; for a restaurant a photo of its own room), or when a
 sentence claims something unproven (licensed, insured, best) until he ticks that he saw the proof. The looks are drawn once, in
 `agency/nightly/looks.py`; after any change there run `python -m agency.nightly.export`. Test: `python -X utf8 -m tests.test_agency_golive`.
+
+Flagship looks (flood = plumber, house = heating, dash = car shop): `live/flagcore.js` fills the draft of `agency/nightly/flag.py` (same export). In the client file under `site`:
+`promises_ok` (true only after they agreed to every promise on the page; the phone has a tick for it), and only if they want them `prices` ([["Same size, new tank", "From $1,450"]], also `Repair it`, `A bigger one`, `Yearly check`),
+`license`, `reviews`, `makes`, `hero`, `ways`, `faq`, `last`. What nobody gave is left out; what the site needs stops it with a sentence. A sentence with "goes here" never goes live.
 
 ## What one run does
 
