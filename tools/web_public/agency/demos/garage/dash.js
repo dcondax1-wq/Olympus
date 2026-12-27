@@ -17,9 +17,9 @@
     'vec3 lin(vec4 c){return pow(c.rgb,vec3(2.2));}' +
     'vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}' +
     'void main(){vec2 u=(vec2(q.x,1.-q.y)-.5)*cover+.5+shift;vec3 A=lin(texture2D(amb,u));' +
-    'vec2 b=(u-box.xy)/(box.zw-box.xy);if(b.x>.004&&b.x<.996&&b.y>.004&&b.y<.996){A=mix(lin(texture2D(k0,b)),lin(texture2D(k1,b)),kf);}' +
+    'vec2 b=(u-box.xy)/(box.zw-box.xy);if(b.x>.004&&b.x<.996&&b.y>.004&&b.y<.996){vec2 f=min(b,1.-b);A=mix(A,mix(lin(texture2D(k0,b)),lin(texture2D(k1,b)),kf),smoothstep(.0,.16,f.x)*smoothstep(.0,.12,f.y));}' +
     'vec3 D=lin(texture2D(dial,u));vec3 c=A*gA+lin(texture2D(street,u))*gS+D*gD;' +
-    'c+=lin(texture2D(l0,u))*gL0.x+lin(texture2D(l1,u))*gL0.y+lin(texture2D(l2,u))*gL0.z+lin(texture2D(l3,u))*gL1.x+lin(texture2D(l4,u))*gL1.y+lin(texture2D(l5,u))*gL1.z;' +
+    'vec3 W=lin(texture2D(l0,u))*gL0.x+lin(texture2D(l1,u))*gL0.y+lin(texture2D(l2,u))*gL0.z+lin(texture2D(l3,u))*gL1.x+lin(texture2D(l4,u))*gL1.y+lin(texture2D(l5,u))*gL1.z;c+=W;' +
     'c+=lin(texture2D(c0,u))*gC0+lin(texture2D(c1,u))*gC1;' +
     // the needle, in the plane of the dial: x to the right, y up, 1 = the rim
     'vec2 e=u-dc;float det=dr.x*dt.y-dr.y*dt.x;vec2 p=vec2(e.x*dt.y-e.y*dt.x,dr.x*e.y-dr.y*e.x)/det;' +
@@ -27,7 +27,7 @@
     'vec2 ps=p-vec2(.022,-.034);vec2 rs=vec2(dot(ps,n),dot(ps,vec2(-n.y,n.x)));float px=.0045;' +
     'float w=mix(.024,.0085,clamp((r.x+.15)/.98,0.,1.));float m=(1.-smoothstep(w-px,w+px,abs(r.y)))*smoothstep(-.20,-.19,r.x)*(1.-smoothstep(.825,.835,r.x));' +
     'float ws=mix(.03,.014,clamp((rs.x+.15)/.98,0.,1.));float sh=(1.-smoothstep(ws-.012,ws+.02,abs(rs.y)))*smoothstep(-.22,-.18,rs.x)*(1.-smoothstep(.81,.85,rs.x));sh=max(sh,1.-smoothstep(.07,.115,length(ps)));' +
-    'float R=length(p);if(R<1.02){c*=1.-.62*sh;' +
+    'm*=1.-smoothstep(.03,.16,max(W.r,W.g));float R=length(p);if(R<1.02){c*=1.-.62*sh;' +
     'vec3 red=vec3(.95,.055,.025)*(.030+.62*gD)*(.72+.5*smoothstep(-w,w,r.y));c=mix(c,red,m);c+=vec3(.9,.05,.02)*.05*gD*exp(-abs(r.y)*26.)*smoothstep(-.1,.2,r.x)*(1.-smoothstep(.8,.9,r.x));' +
     'float cap=1.-smoothstep(.078,.078+px*1.6,R);vec3 cc=vec3(.012,.014,.015)+vec3(.05,.07,.075)*smoothstep(-.08,.08,p.y+p.x*-.4)*(.35+gD);cc+=vec3(.20,.24,.25)*smoothstep(.060,.074,R)*(.12+.6*gD)*(.4+.6*smoothstep(-.07,.07,p.y));c=mix(c,cc,cap);}' +
     'c=pow(film(c),vec3(1./2.2));float g=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);gl_FragColor=vec4(c+(g-.5)/120.,1.);}';
@@ -68,7 +68,7 @@
     gl.viewport(0, 0, cv.width, cv.height); set('amb', 0, X('amb')); set('street', 1, X('street')); set('dial', 2, X('dial')); LAMPS.forEach(function (n, i) { set('l' + i, 3 + i, X('l_' + n)); });
     var c = Math.max(0, Math.min(6.999, S.car)), ci = Math.floor(c), cf = c - ci; set('c0', 9, X('s' + ci)); set('c1', 10, X('s' + (ci + 1)));
     var kp = [0, 7, 14, 21, 28, 35, 42, 49, 56, 62], a = Math.max(0, Math.min(61.99, S.key)), ki = 0; while (ki < 8 && kp[ki + 1] <= a) ki++; var kf = (a - kp[ki]) / (kp[ki + 1] - kp[ki]); set('k0', 11, tex[o.length + ki]); set('k1', 12, tex[o.length + ki + 1]);
-    var ex = 1.7; gl.uniform1f(P.kf, kf); gl.uniform1f(P.gA, 4.6 * ex * G('amb')); gl.uniform1f(P.gS, .62 * ex * G('street')); gl.uniform1f(P.gD, S.dial * .62 * G('dial'));
+    var ex = 1.7; gl.uniform1f(P.kf, kf); gl.uniform1f(P.gA, 5.6 * ex * G('amb')); gl.uniform1f(P.gS, .36 * ex * G('street')); gl.uniform1f(P.gD, S.dial * .62 * G('dial'));
     var L = LAMPS.map(function (n) { return S.lamp[n] * .95 * G('l_' + n); }); gl.uniform3f(P.gL0, L[0], L[1], L[2]); gl.uniform3f(P.gL1, L[3], L[4], L[5]);
     var cg = S.carGain * 1.5 * G('s0'); gl.uniform1f(P.gC0, cg * (1 - cf)); gl.uniform1f(P.gC1, cg * cf);
     var g = meta.geo; gl.uniform4f(P.box, meta.box[0], meta.box[1], meta.box[2], meta.box[3]); gl.uniform2f(P.dc, g.c[0], g.c[1]); gl.uniform2f(P.dr, g.r[0] - g.c[0], g.r[1] - g.c[1]); gl.uniform2f(P.dt, g.t[0] - g.c[0], g.t[1] - g.c[1]);
