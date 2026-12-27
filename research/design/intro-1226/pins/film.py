@@ -135,4 +135,4 @@ if __name__ == '__main__':
         fps, F = int(A[4]), A[6]; os.makedirs(F, exist_ok=True)
         for n in range(int(round(10.2 * fps))):
             q = f'{F}/{n:04d}.png'
-            if not os.path.exists(q): shoot(n / fps, int(A[2]), int(A[3]), int(A[5]), W + '/tmp.png', fps, wide); os.replace(W + '/tmp.png', q)
+            if not os.path.exists(q): shoot(n / fps, int(A[2]), int(A[3]), int(A[5]), W + '/tmp.png', max(fps, 24), wide); os.replace(W + '/tmp.png', q)
