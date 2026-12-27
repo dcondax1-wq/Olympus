@@ -97,7 +97,7 @@ def website(job, out) -> str:
 def build_website(job, out, s) -> str:
     files = B.render(s, "final", 3, job.url)
     pics = [(job.raw["logo"], "logo")] if job.raw.get("logo") else []
-    pics += [(p, f"photo-{i}") for i, p in enumerate(job.raw.get("photos") or [], 1)]
+    pics += [(p.get("src") if isinstance(p, dict) else p, f"photo-{i}") for i, p in enumerate(job.raw.get("photos") or [], 1)]
     pics = [(p, n + os.path.splitext(p)[1].lower()) for p, n in pics]
     for p, n in pics:
         os.makedirs(os.path.join(out, "img"), exist_ok=True)

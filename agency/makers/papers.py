@@ -117,6 +117,20 @@ def invoice(job, out):
     S.put(out, "invoice-deposit-draft.html", S.page(job, "First invoice, draft", body, h1="First month" if mo else "Deposit", lede=f"The first payment for {job.package['name']}, so the work can start." if mo else f"The first half of {job.package['name']}, so the work can start."))
 
 
+def invoice_launch(job, out):
+    """The second half, ready for launch day (dress rehearsal 2026-12-27: only the deposit was there). Nothing upfront = no second half."""
+    t, a = terms(job), job.agency
+    if t["only_monthly"]:
+        return
+    due = t["invoice"]["due_days"]
+    body = ('<div class="btns np"><button class="btn p" type="button" data-print>Print or save as PDF</button></div>'
+            + S.sec("Draft", f'<p>Not sent and not a demand for payment. It becomes an invoice when you give it a number and send it on launch day, before the site goes live.</p><p>Bill to: <b>{E(job.name)}</b>, {E(job.address_line)}</p>'
+                             f'<p>From: <b>{E(a["name"] or "_______________")}</b>{", " + E(a["postal_address"]) if a["postal_address"] else ""}</p><p>Due: on launch day. {due} days at the latest.</p>')
+            + S.sec("What for", S.table(["Line", "Amount"], [[f"{job.package['name']}: the rest, {100 - t['pct']}% of {t['setup']}", t["rest"]], [H_("<b>To pay now</b>"), H_(f"<b>{t['rest']}</b>")]], num=(1,))
+                    + f'<p class="soft" style="margin-top:16px">From the next month: {t["monthly"]} a month, {E(t["term"])}.' + (f' If Maryland tax applies, {job.book["md_sales_tax_pct"]}% is added as its own line.' if job.state == "MD" else "") + "</p>"))
+    S.put(out, "invoice-launch-draft.html", S.page(job, "Launch invoice, draft", body, h1="Launch day", lede=f"The second half of {job.package['name']}. When it has arrived, the site goes live."))
+
+
 def go_live(job) -> list:
     dom = job.domain or "their domain"
     return ["Netlify: open app.netlify.com/drop and drag the website folder onto it. Or Cloudflare Pages: Workers and Pages, Create, Pages, Upload assets.",

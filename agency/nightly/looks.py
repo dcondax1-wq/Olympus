@@ -21,9 +21,12 @@ from agency.nightly import words as W
 
 LOOKS = ("storm", "dial", "asks", "switch", "pencil", "seasons", "poster", "swatch")
 E = lambda s: html.escape(str(s or ""), quote=True)  # noqa: E731
+TPL = False      # True while agency/nightly/export.py writes the same looks as templates for the finished client sites ([[name]] and so on)
 
 
 def pic(name, alt="", cls="", hero=False):
+    if TPL:
+        return f"[[pic:{name}|{E(alt)}|{cls}|{int(hero)}]]"
     a = f'alt="{E(alt)}"' if alt else 'alt=""'
     pr = 'fetchpriority="high"' if hero else 'loading="lazy" decoding="async"'
     return (f'<picture class="{cls}"><source media="(max-aspect-ratio: 4/5)" srcset="../kit/img/{name}-p.webp" width="720" height="1200">'
@@ -31,6 +34,8 @@ def pic(name, alt="", cls="", hero=False):
 
 
 def flat(name, alt=""):
+    if TPL:
+        return f"[[flat:{name}|{E(alt)}]]"
     return f'<img src="../kit/img/{name}-w.webp" width="1440" height="900" alt="{E(alt)}" loading="lazy" decoding="async">'
 
 
@@ -62,10 +67,14 @@ input[type=range]{position:absolute;opacity:0;pointer-events:none;width:1px;heig
 
 
 def rows(items, tag="li"):
+    if isinstance(items, str):
+        return items
     return "".join(f"<{tag}><h3>{E(a)}</h3><p>{E(b)}</p></{tag}>" for a, b in items)
 
 
 def hours(b, none="Hours go here. Tell us when you answer the phone."):
+    if TPL:
+        return "[[hours]]"
     if not b.get("week"):
         return f'<p class="slot">{E(none)}</p>'
     t = lambda m: f"{(m // 60 - 1) % 12 + 1}{':%02d' % (m % 60) if m % 60 else ''} {'am' if (m // 60) % 24 < 12 else 'pm'}"  # noqa: E731
@@ -74,6 +83,8 @@ def hours(b, none="Hours go here. Tell us when you answer the phone."):
 
 
 def faq(T, b):
+    if TPL:
+        return "[[faq]]"
     q = T["faq"] + [("Where do you work?", f"In {b['town']} and the towns around it" + (f": {', '.join(b['towns'][:5])}. " if b["towns"] else ". ") + "Not sure if you are too far out? Call and ask."),
                     ("What does it cost to ask?", f"A phone call costs nothing. {b['name']} can put the price of a first visit here, so nobody has to wonder.")]
     return "".join(f"<details{' open' if i == 0 else ''}><summary>{E(a)}</summary><p>{E(z)}</p></details>" for i, (a, z) in enumerate(q))
@@ -98,8 +109,10 @@ def top(b, links=(("Services", "#services"), ("Prices", "#prices"), ("Questions"
 
 def fit(name, lo, hi, per):
     """a font size that keeps the longest word on one line and a long name on few lines: vw by the longest word"""
+    if TPL:
+        return f"[[fit:{lo}|{hi}|{per}]]"
     longest = max((len(w) for w in name.split()), default=8)
-    return f"clamp({lo}px,{min(26, per / max(5, longest)):.2f}vw,{hi}px)"
+    return f"min(clamp({lo}px,{min(26, per / max(5, longest)):.2f}vw,{hi}px),{round(66 / min(5, max(2, len(name.split()))))}svh)"
 
 
 # ------------------------------------------------------------------------------------------------ the looks: (css, body, js)
@@ -127,7 +140,7 @@ h2{font-weight:900;text-transform:uppercase;font-size:clamp(44px,7vw,104px);line
 
 
 def end(b, line, cls="end"):
-    near = f"<p style=\"max-width:44ch\">We work in {E(b['town'])}" + (f", {E(', '.join(b['towns'][:7]))}" if b["towns"] else "") + " and close by.</p>"
+    near = "[[near]]" if TPL else f"<p style=\"max-width:44ch\">We work in {E(b['town'])}" + (f", {E(', '.join(b['towns'][:7]))}" if b["towns"] else "") + " and close by.</p>"
     return f'<section class="{cls}" id="call"><div class="w"><h2>{E(line)}</h2><a class="big" href="tel:+1{b["phone10"]}">{E(b["phone"])}</a><div class="two" style="margin-top:28px">{near}<div>{hours(b)}</div></div></div></section>'
 
 
