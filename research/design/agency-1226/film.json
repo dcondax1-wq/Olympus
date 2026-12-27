@@ -1,0 +1,48 @@
+{
+ "done": false,
+ "summary": "New Agency opening: draft finished (7 s, 402x874, 24 pictures a second, no sound). A drop falls in a puddle, the camera pulls up past a real bar and ends high over the wet street. The 20-second film, the page pictures and the full-size opening are NOT made: on hold until the owner picks the street.",
+ "files": [
+  "research/design/agency-1226/shots/film/opening-draft.mp4",
+  "research/design/agency-1226/shots/film/opening-last-1206x2622.jpg",
+  "research/design/agency-1226/shots/film/opening-sheet.jpg",
+  "research/design/agency-1226/shots/film/shop-1.8s-1206x2622.jpg",
+  "research/design/agency-1226/shots/film/shop-2.5s-1206x2622.jpg",
+  "research/design/agency-1226/shots/film/shop-3.0s-1206x2622.jpg",
+  "tools/films/street/"
+ ],
+ "sizes": {
+  "opening-draft.mp4": 3088432,
+  "opening-last-1206x2622.jpg": 353161,
+  "opening-sheet.jpg": 317747,
+  "shop-1.8s-1206x2622.jpg": 253243,
+  "shop-2.5s-1206x2622.jpg": 353443,
+  "shop-3.0s-1206x2622.jpg": 360294
+ },
+ "checked": [
+  "All 168 pictures are there; 24 of them spread over the film and the last seconds looked at by eye: even camera, no jump seen",
+  "The automatic check gives 60 remarks: 24 'jump' while the camera is fastest, 31 'not black' and 3 'light edge' while the lit shop fills the picture, 2 brightness steps around the ring and the shop light coming on",
+  "Rain and wet road repeat every 8 s without a seam (tested on pairs of pictures), so the page can go on where the film ends",
+  "No-gold and no-Greek-theme tests passed earlier tonight; the browser part of the no-gold test was skipped (Python playwright missing)"
+ ],
+ "weak": [
+  "The draft does not show the two changes for the final: shop light a touch warmer, lower third of the last picture 13 percent brighter. They are in the kit and were seen only on small single pictures",
+  "The lower third of the draft's last picture is almost black on a phone (that is what the second change is for)",
+  "Around 1.8 s the picture is soft because the camera is at its fastest",
+  "The film has not been watched on a real phone",
+  "20-second film: written, but with the new shop only one tiny picture was rendered; never seen in motion or with its sound",
+  "The melt into the Agency page is not tested: the page still has the old street's pictures",
+  "final.sh was only run at a tiny size; 5 to 6 hours on one machine is an estimate, the new shop may make it longer"
+ ],
+ "wire": [
+  "Nothing to wire yet. After the owner's yes, in this order:",
+  "1. Full-size opening: bash tools/films/street/final.sh 0 1 (two machines: '0 2' and '1 2', then 'join 2'); computer: SIZE=1920x1000 NAME=opening-wide in front",
+  "2. Page pictures: tools/films/street/hero.py OUT tall and wide makes hs-agency-street/wide (.webp, .mp4), hs-agency-glow/wide-glow.webp and tall.json/wide.json",
+  "3. Replace those files in tools/web_public/renaissance/assets and raise their ?v= in renaissance/agencybot.js",
+  "4. In agencybot.js put tall.json into GLOW and wide.json into GLOW_WIDE, both cut to the same length (15 dark windows tall, 17 wide; today 30)",
+  "5. With 15 windows one window stands for about two answers, so 'Each answer lights a window' in agencybot.js needs softer words",
+  "6. Swap the film that plays when Agency opens (renaissance/intros)"
+ ],
+ "owner": [
+  "Is this the street you want for the Agency? Watch opening-draft.mp4 (7 seconds)."
+ ]
+}
