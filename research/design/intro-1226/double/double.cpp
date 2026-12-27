@@ -148,7 +148,7 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
         for(long i=0;i<N;i++) one(g[i],P[omp_get_thread_num()],false); } }
     // ------------------------ all grains as points
     float pw=1-cw; bool fly=t2>T0; float fr_=front(t); if(fly) oc.make(C.x,C.z,C.y,1.05f*max(FX,1-FX)*W/C.f+.06f,W/2,1024,fr_); E*=mix(2.5f,1,S(10.5f,16.5f,pr))*(1-.32f*S(4.05f,4.3f,t)*(1-S(4.45f,4.95f,t))); float base=E*px*px*7000.f; bool fine=N<=65536; float sunl=mix(SUM+1.2f,SUM-7.5f,SS((t-7.45f)/1.75f)); float br=1+.012f*sinf(t*2.1f);
-    float thr=1+.62f*S(3.5f,4.7f,t); float g1=S(5.3f,7.4f,t),amb=mix(1.f,.62f,S(7.6f,8.8f,t)); const float GL=getenv("GL")?atof(getenv("GL")):8.5f; float mE=px*px*powf(2.f,24-LV)*(wide?.75f:1.f);
+    float thr=1+.62f*S(3.5f,4.7f,t); float g1=S(5.3f,7.4f,t),amb=mix(1.f,.62f,S(7.6f,8.8f,t)); const float GL=getenv("GL")?atof(getenv("GL")):8.5f; float mE=px*px*powf(2.f,24-LV)*(wide?2.1f:1.f);
     if(pw>0){
     #pragma omp parallel for schedule(dynamic,1)
     for(long bk=0;bk<(N+4095)/4096;bk++){ const int BN=4096; Pic&O=P[omp_get_thread_num()]; long i0=bk*4096; int m=min((long)BN,N-i0); alignas(64) float X[2][BN],Y[2][BN],Z[2][BN],L[BN],SE[2][BN]; const float*q0=&Q0[4*i0],*q1=&Q1[4*i0];
@@ -168,7 +168,7 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
         }
         float d0=Z[0][i]-C.z,d1=Z[1][i]-D.z; if(d0<.16f||d1<.16f) continue; float i0_=1/d0,i1_=1/d1; float x0=C.sx+C.f*(X[0][i]-C.x)*i0_,y0=C.sy-C.f*(Y[0][i]-C.y)*i0_,x1=D.sx+D.f*(X[1][i]-D.x)*i1_,y1=D.sy-D.f*(Y[1][i]-D.y)*i1_; if(max(x0,x1)<-150||min(x0,x1)>W+150||max(y0,y1)<-150||min(y0,y1)>H+150) continue;
         if(fly&&d0>8){ float k=(X[0][i]-C.x)*i0_,s=(Y[0][i]-C.y)*i0_; float o=oc.at(k,Z[0][i]-.10f); al=S(-.006f,-.0005f,s-o); if(al<=0) continue; }
-        float far_=fly&&SE[0][i]>0?S(.35f,.95f,SE[0][i]):0; float dk=fly?mix(1,mix(.012f,1,powf(1-S(.37f,.62f,y0/H),1.3f)),S(6.6f,8.4f,t)*far_):1; float ps=dk*mix(min(12.f,powf(sd*i0_,1.6f)),1,far_); __m128 col=_mm_setr_ps(cr*I,cg*I,cb*I,0)*_mm_set1_ps(ps*al*S(.16f,.5f,d0)); float r=min(260.f*px,ap*C.f*fabsf(i0_-1/zf)); r=sqrtf(r*r+powf(r0*.8f*C.f*i0_,2)*(1-far_)); float dx=x1-x0,dy=y1-y0,len=sqrtf(dx*dx+dy*dy); int M=min(56,1+(int)(len/max(1.15f,r*.45f))); if(M==1){ dab(O,x0+dx*.5f,y0+dy*.5f,r,col,fine); continue; } col=col*_mm_set1_ps(1.f/M); float j=h1(g*31); for(int k=0;k<M;k++){ float s=(k+j)/M; dab(O,x0+dx*s,y0+dy*s,r,col,fine); } } } }
+        float far_=fly&&SE[0][i]>0?S(.35f,.95f,SE[0][i]):0; float dk=fly?mix(1,mix(.012f,1,powf(1-S(wide?.50f:.37f,wide?.98f:.62f,y0/H),1.3f)),S(6.6f,8.4f,t)*far_):1; float ps=dk*mix(min(12.f,powf(sd*i0_,1.6f)),1,far_); __m128 col=_mm_setr_ps(cr*I,cg*I,cb*I,0)*_mm_set1_ps(ps*al*S(.16f,.5f,d0)); float r=min(260.f*px,ap*C.f*fabsf(i0_-1/zf)); r=sqrtf(r*r+powf(r0*.8f*C.f*i0_,2)*(1-far_)); float dx=x1-x0,dy=y1-y0,len=sqrtf(dx*dx+dy*dy); int M=min(56,1+(int)(len/max(1.15f,r*.45f))); if(M==1){ dab(O,x0+dx*.5f,y0+dy*.5f,r,col,fine); continue; } col=col*_mm_set1_ps(1.f/M); float j=h1(g*31); for(int k=0;k<M;k++){ float s=(k+j)/M; dab(O,x0+dx*s,y0+dy*s,r,col,fine); } } } }
     // ------------------------ together, glow, film curve
     for(int l=0;l<NL;l++){ size_t n=P[0].b[l].size();
       #pragma omp parallel for simd
