@@ -34,7 +34,7 @@
   "390x844, 402x874, 820x1180, 1440x900, 1920x1080: no page errors, no missing files, no outside requests, no dead in-page links, no sideways scroll, layout shift 0.001 or less, no small buttons",
   "Storm: reduced motion, and 3D switched off: a still picture and a crossfade, the form still answers",
   "Decks: reduced motion, and the tape by keyboard",
-  "Forms send nothing and say so on storm",
+  "Forms send nothing, and both say so",
   "Smoothness at 390 wide with drawing done by the processor, no graphics chip: storm with rain about 42 frames a second (middle frame 17 ms, slowest 5% 33 ms or more), decks 60. Page script takes 0.2 ms a frame",
   "tests/test_no_gold.py --static 9/9, tests/test_no_greek_theme.py passes"
  ],
