@@ -21,7 +21,7 @@ html.gt3d-on #arenas .g-arena .g-aic { background: transparent !important; borde
 .mv3d-bar i { display: block; width: 60%; border-radius: 6px 6px 2px 2px; background: linear-gradient(180deg, #b3b6b9, #7a7d80); }
 .mv3d-bar.f i { background: linear-gradient(180deg, #a8f0b6, #77db89); }
 .mv3d-bar.near { border-color: #4baff1; }
-.mv3d-bar b { font-size: .8125rem; font-variant-numeric: tabular-nums; }
+.mv3d-bar b { font-size: .8125rem; white-space: nowrap; letter-spacing: -.045em; margin: 0 -8px; font-variant-numeric: tabular-nums; }
 .mv3d-bar small { font-size: .6875rem; color: #c9cdd3; text-align: center; }
 
 /* Kalshi: the K8 orb (kalshi/k8orb3d.js) takes over kalshi.js's 2D orb canvas */

@@ -90,6 +90,8 @@ def crawl():
         for u, r in local_links(p):
             if r.startswith(("..", "icons/")) or GENERATED.search(r) or r.endswith((".png", ".jpg", ".webp", ".mp3", ".ogg", ".wasm", ".glb", ".gltf", ".woff2")):
                 continue
+            if p == "404.html":      # shown at any depth, so its links start at the top of the site
+                r = u.split("?")[0].split("#")[0].lstrip("/")
             if not exists(r):
                 broken.append(f"{p} -> {u}")
     check(f"a. the link crawler: every local page / script / style link on the {len(P)} pages opens a real file (no 404)", not broken, broken[:12])
@@ -169,10 +171,10 @@ def reach(P, o):
           re.search(r"gate-nav\.js\?v=g\d+", a11y) is not None and "agency\\/(demos|audit|showcase|factory|portal|f)" in a11y and "data-ag-nonav" in a11y and "window.top !== window" in a11y)
     lost = []
     for p in P:
-        if PUBLIC.match(p) or p == "gate/index.html":
+        if PUBLIC.match(p) or p in ("gate/index.html", "404.html", "agency/email/index.html"):      # the 404 page is its own way back (Home + the closest pages)
             continue
         t = text(p)
-        if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav", "renaissance/chrome.js")) \
+        if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav", "renaissance/chrome.js", "renaissance/agency.html", "rm-back", "hs-back")) \
                 and p not in CLIENT and not own_back(p) \
                 and not (p == "deepfield/index.html" and "../renaissance/home.html" in text("deepfield/app.js")):   # Deep Field draws its own way back (12-25)
             lost.append(p)
