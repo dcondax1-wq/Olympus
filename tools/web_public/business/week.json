@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-26 12:43 ET",
+ "built": "2026-12-26 19:06 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 26 1:23 ET",
+ "pc": "PC: no report reached the cloud",
  "accounts": [
   {
    "key": "zlarior",
@@ -155,6 +155,7 @@
   {
    "name": "Zlarior",
    "trades": 0,
+   "fills": 0,
    "pf": null,
    "usd": 0,
    "win_pct": null,
@@ -170,12 +171,12 @@
    "exp_usd_week": 613.0,
    "plan_usd_month": 2656.0,
    "verdict": "paused",
-   "why": "Trading is off until Jan 5 (your call).",
-   "fills": 0
+   "why": "Trading is off until Jan 5 (your call)."
   },
   {
    "name": "ATLAS",
    "trades": 2,
+   "fills": 5,
    "pf": 0.0,
    "usd": -468.5,
    "win_pct": 0,
@@ -191,8 +192,7 @@
    "exp_usd_week": 115.0,
    "plan_usd_month": 500.0,
    "verdict": "paused",
-   "why": "-$469 before the pause. Trading is off until Jan 5 (your call).",
-   "fills": 5
+   "why": "-$469 before the pause. Trading is off until Jan 5 (your call)."
   }
  ],
  "light": {
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 200,
+  "n": 83,
   "items": [
-   "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
-   "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "JARVIS answers when the bot has to be on (the keep-alive deadline) in every wording; finder round...",
-   "Monday's checklist says when the PC keeps dying without a clean shutdown; finder round 12-26 09:31...",
-   "Site data as published 12-26 morning",
-   "Weekly review: every real fill from the trade log, by the strategy that fired it; the funded...",
-   "Learning journal stops dropping lessons every night; My Accounts balances follow the PC's last...",
-   "JARVIS money answers: evals never pay, LIT's real total, Black Friday, no trade counted twice;..."
+   "Top 100: the phone comes from the call list on the live site (the town lists stay private)",
+   "Wave 12-26: home screens, 46 new hubs, Agency, JARVIS, Planner, Kalshi lab, Meme Coin Lab, quality",
+   "Cards and night jobs after the 12-26 strategy tests: the 30% skip on ATLAS's funded account is now...",
+   "Monday keep-alive: the most urgent account goes first, a missed one is told; \"no trades at all\"...",
+   "Wave 12-26 strategy: 27 teams, 710,000 machine rules, nothing earned a change; honest ATLAS and...",
+   "Rule pages: 22-minute confirmation, 40% room cap, any trade count, trading off, one home, docs index",
+   "Wave 12-26: fourth round, fresh eyes on every group before it lands",
+   "Wave 12-26: third round, the leads that could mean dollars, and 12 more hubs"
   ]
  },
  "next": {
@@ -230,14 +230,15 @@
    }
   ],
   "decisions": [
-   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
+   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat and follow its window...",
    "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
    "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
    "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
-   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
+   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat",
+   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase"
   ],
   "steps": [
-   "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC and follow its window",
+   "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
    "Leave the PC and bot on until Thursday 4 PM ET"
   ]
  },
@@ -367,16 +368,7 @@
   "cause": "never",
   "lesson": "It never worked: a clean 1R loss, the normal cost of the setup. Only worth a look if 3 or more in a row."
  },
- "kalshi": {
-  "src": "PC status post (card)",
-  "mode": "paper",
-  "loss_used": 0.0,
-  "loss_stop": 13.75,
-  "last": "WWLWWLWWWW",
-  "bets_total": 55,
-  "won_pct": 65,
-  "line": "K8 (paper): $0 of the $13.75 weekly loss stop used; last 10 bets WWLWWLWWWW; 55 bets so far, 65% won."
- },
+ "kalshi": null,
  "calendar": [
   {
    "date": "2026-12-28",
@@ -422,18 +414,30 @@
  ],
  "weekend": [
   {
+   "id": "buy-light-atlas",
+   "question": "The 'stop buying evals' light: let it look at ATLAS's paper trades instead of LIT's?",
+   "usd_month": 0.0,
+   "src": "Decide card"
+  },
+  {
+   "id": "gap-rule-paper",
+   "question": "Keep the first-hour gap rule on paper for up to two years?",
+   "usd_month": 0.0,
+   "src": "Decide card"
+  },
+  {
    "id": "atlas-funded-skip-30",
    "question": "ATLAS funded 25K: skip a trade when even 1 contract would risk more than 30% of the room (today it always takes 1)?",
-   "usd_month": -3.0,
+   "usd_month": -32.0,
    "src": "Decide card"
   }
  ],
  "missing": [
-  "PC live numbers: last report Dec 26 1:23 ET"
+  "PC live numbers: the PC has not reported here"
  ],
  "sources": {
-  "trades": "PC status post, trade log",
+  "trades": "trade log",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 26 1:23 ET"
+  "board_pc": null
  }
 }
