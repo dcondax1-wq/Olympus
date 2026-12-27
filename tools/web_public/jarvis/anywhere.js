@@ -1,11 +1,5 @@
-/* JARVIS ON EVERY PAGE (owner 2026-12-25). Loaded by renaissance/theme.js after the page is idle. This file = the round button and the sheet
- * (with anywhere.css and renaissance/jarvis-mini.js, the small machine, under 12 KB); on the tap: anywhere-ask.js (what he answers) and
- * anywhere-stage.js (the slice of the command room). No numbers and no network here.
- * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), point(), root }
- *   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
- *   point(x, y): tap any number (anywhere-point.js, loaded then); also a finger held on a number. busy = that is on, the button stays away
- *   sel = the words he had marked when he opened it. At rest the button draws nothing.
- *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
+/* JARVIS ON EVERY PAGE: the round button and the sheet. Loaded by renaissance/theme.js when the page is idle. How it works, what it exposes
+ * (window.JARVIS_ANY) and why the header is short: docs/JARVIS_ANYWHERE.md. Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
   var W = window, D = document, H = D.documentElement;
