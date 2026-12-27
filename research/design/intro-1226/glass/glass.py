@@ -171,7 +171,7 @@ def material(name):
     # light that runs in the glass edges down from the tip; what stays lit is fine
     d = M('SUBTRACT', 0.0, sep.outputs['Z']); w = M('SUBTRACT', d, pul); head = M('EXPONENT', M('MULTIPLY', M('MULTIPLY', w, w), -1.4)); tail = M('MULTIPLY', M('LESS_THAN', w, 0.0), M('EXPONENT', M('MULTIPLY', w, .55))); ridge = at('ridge').outputs['Fac']
     em = M('MULTIPLY', M('MULTIPLY', M('ADD', head, M('ADD', M('MULTIPLY', tail, .22), M('MULTIPLY', M('LESS_THAN', w, 0.0), .045))), M('MULTIPLY', edge, ridge)), lit); e = b.inputs['Emission Color']; e.default_value = (.62, .84, 1, 1); L.new(em, b.inputs['Emission Strength'])
-    hide = M('MULTIPLY', edge, M('LESS_THAN', time, born)); fz = N.new('ShaderNodeMapRange'); fz.interpolation_type = 'SMOOTHERSTEP'; fz.inputs[1].default_value = -1.8; fz.inputs[2].default_value = -9.6; fz.inputs[3].default_value = 0; fz.inputs[4].default_value = .9997; L.new(sep.outputs['Z'], fz.inputs[0])
+    hide = M('MULTIPLY', edge, M('LESS_THAN', time, born)); fz = N.new('ShaderNodeMapRange'); fz.interpolation_type = 'SMOOTHERSTEP'; fz.inputs[1].default_value = -1.8; fz.inputs[2].default_value = -17 if cw else -9.6; fz.inputs[3].default_value = 0; fz.inputs[4].default_value = .9997; L.new(sep.outputs['Z'], fz.inputs[0])
     far = N.new('ShaderNodeMapRange'); far.interpolation_type = 'SMOOTHSTEP'; [setattr(far.inputs[i], 'default_value', v) for i, v in ((1, 9), (2, 27), (3, 0), (4, .92))]; L.new(sep.outputs['Y'], far.inputs[0]); hide = M('MAXIMUM', hide, M('MULTIPLY', far.outputs[0], val('deep')))
     dark = M('MAXIMUM', hide, M('MULTIPLY', fz.outputs[0], fog)); bl = N.new('ShaderNodeEmission'); bl.inputs[1].default_value = 0; ms = N.new('ShaderNodeMixShader'); L.new(dark, ms.inputs[0]); L.new(b.outputs[0], ms.inputs[1]); L.new(bl.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], out.inputs[0]); return m, U
 
@@ -189,7 +189,7 @@ def build(w, h, spp, wide=False):
     lay = np.concatenate([S.A, S.A, S.A, np.zeros((S.N, 2, 2))], 1) + S.p0[:, None, [0, 2]]; attr('rest', np.dstack([lay, np.repeat(S.rnd[:, None] * 9, n, 1)]), ty='FLOAT_VECTOR', f='vector')
     x, y = S.p1[:, 0], S.p1[:, 1] - TOP[1]; rr = np.hypot(x, y); an = np.arctan2(y, x) + .20 * np.sin(rr * .55 + 1) + .09 * np.sin(rr * 1.7) - .19; rg = np.maximum.reduce([np.exp(-((an + c) / w)**2) for c, w in ((1.95, .10), (.42, .10), (2.95, .10))]); attr('ridge', np.repeat(np.maximum(rg, .05), n))
     dob, dkeys = two('dust', S.dust(0), np.arange(3 * S.dn).reshape(-1, 3), cy.metal('dust', (.8, .9, 1), .25)); cam = cy.camera(30, .3)
-    if wide: cam.data.shift_x = -.16
+    if wide: cam.data.shift_x, cam.data.shift_y = -.16 * w / h, .03
     L_ = dict(  # the room: long strips with a reason; [object, watts at the screen, in the slow time, at the summit]
         key=cy.strip((-21, 24, 10), (0, 34, -4), 3.0, 26, 1, (.86, .94, 1)), rim=cy.strip((15, 47, 10), (0, 34, -4), 2.0, 26, 1, (.62, .82, 1)), top=cy.strip((-3, 45, 15), (0, 34, -3), 16, 1.6, 1, (.9, .96, 1)), low=cy.strip((13, 12, 4), (0, 34, -5), 7, 16, 1, (.30, .55, 1)),
         a=cy.strip((-8, 8, 5), (0, 12, 0), .7, 16, 1, (.85, .94, 1)), b=cy.strip((9, 16, -2), (0, 12, 0), .5, 18, 1, (.55, .78, 1)), c=cy.strip((0, 30, 11), (0, 10, 0), 14, .8, 1, (.9, .96, 1)))
