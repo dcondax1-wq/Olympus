@@ -51,6 +51,7 @@ export function cutOf(n) {
   if (!/ (?:atlas|lit|zlarior) /.test(n) || /^ is /.test(n) || / (?:today|yesterday|last|this week|account|payout|balance|floor|room|news|rules?) /.test(n)) return null;
   if (/ (?:winners?|winning trades|wins|losers?|losing trades|good trades|bad trades) .*(?:in common|share|alike|similar|same|look like)| what (?:kind|type|sort) of (?:trades?|setups?|days?) (?:does|do|is|suits?|works? for) |when does (?:atlas|lit|zlarior) (?:work|win|do)|where does (?:atlas|lit|zlarior) (?:make|win|lose|get)/.test(n)) return 'all';
   if (/ (?:longs?|shorts?|buys?|sells?|long or short|direction) /.test(n) && / (?:longs?|buys?) .*(?:shorts?|sells?) |(?:shorts?|sells?) .*(?:longs?|buys?) |which (?:way|direction) /.test(n)) return 'side';
+  if (/ (?:my |s |atlass? )?best day /.test(n) && !/ (?:which|week|weekday|to trade|for|does) /.test(n)) return null;   // the biggest $ day of the account (talk.js atlasbest), not the weekday
   if (/ (?:which|what|best|worst|better) .*(?:weekdays?|days? of the week|day) /.test(n) && / (?:best|worst|better|strongest|weakest|most) /.test(n)) return 'day';
   if (/ (?:which|what|best|worst) .*(?:hours?|times?(?: of (?:the )?day)?|session) /.test(n) && / (?:best|worst|better|strongest|weakest|most) /.test(n)) return 'hour';
   if (/ (?:which|what|best|worst) .*(?:setups?|signals?|patterns?|entr(?:y|ies)) /.test(n) && / (?:best|worst|better|strongest|weakest|most) /.test(n)) return 'setup';

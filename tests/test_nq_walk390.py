@@ -89,13 +89,13 @@ def part_b():
     from tools import roi_build as RB
     R = json.load(open(os.path.join(NQ, "roi.json"), encoding="utf-8"))
     lo, hi = sum(x["usd"] for x in RB.SPENT), sum(x.get("usd_hi", x["usd"]) for x in RB.SPENT)
-    check("b. ROI spend = today's 6 accounts at the owner's prices: $91.80 + $63 + 3 x $97.20 + $43 (or $63) = $489.40-$509.40 (was 1 Rapid: "
+    check("b. ROI spend = his 5 accounts at the prices he confirmed on Dec 21: $91.80 + $63 + 2 x $97.20 + $43 = $392.20 (was 1 Rapid: "
           "net overstated by $194.40); roi.json carries it",
-          len(RB.SPENT) == 6 and round(lo, 2) == 489.40 and round(hi, 2) == 509.40 and len(R.get("spent") or []) == 6
-          and R.get("spent_lo") == 489.40 and R.get("spent_hi") == 509.40, (lo, hi, R.get("spent_lo"), R.get("spent_hi")))
-    check("b. MFFU's sim-funded slots count FUNDED accounts only (an eval uses none): 6 held, 1 funded (ATLAS 25K) -> 1 of 5 used, "
+          len(RB.SPENT) == 5 and round(lo, 2) == 392.20 and round(hi, 2) == 392.20 and len(R.get("spent") or []) == 5
+          and R.get("spent_lo") == 392.20 and R.get("spent_hi") == 392.20, (lo, hi, R.get("spent_lo"), R.get("spent_hi")))
+    check("b. MFFU's sim-funded slots count FUNDED accounts only (an eval uses none): 5 held, 1 funded (ATLAS 25K) -> 1 of 5 used, "
           "a best next buy still named; never 'every slot is in use'",
-          RB.held() == (6, {"mffu_builder_25k": 1}) and RB.USED_TOTAL == 1 and R.get("held") == 6 and R.get("funded") == 1
+          RB.held() == (5, {"mffu_builder_25k": 1}) and RB.USED_TOTAL == 1 and R.get("held") == 5 and R.get("funded") == 1
           and R.get("slots") == {"used": 1, "cap": 5} and isinstance(R.get("best"), dict) and "last free" not in R["best"]["line"]
           and "slot you can fund is in use" not in AK.read(os.path.join(NQ, "roi.js")), (RB.held(), R.get("slots"), R.get("best")))
     css = AK.read(os.path.join(NQ, "market.css"))
