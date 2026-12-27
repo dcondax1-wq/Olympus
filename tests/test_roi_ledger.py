@@ -78,7 +78,7 @@ def part_a():
     prices = {a["usd"] for a in doc["accounts"]} | {a.get("usd_hi") for a in doc["accounts"] if a.get("usd_hi")} | {a.get("usd_lo") for a in doc["accounts"] if a.get("usd_lo")}
     check("a. the owner's real prices only (never list prices)", prices <= REAL_PRICES, prices)
     t = doc["total_usd"]
-    check("a. ledger total = roi.json 'spent' ($392.20-$412.20, the same 5 accounts: + Rapid EOD 25K #2 from 2026-12-03; #3 was never bought, owner 12-07)", len(doc["accounts"]) == len(roi["spent"]) and t["lo"] == roi["spent_lo"] and t["hi"] == roi["spent_hi"], t)
+    check("a. ledger total = roi.json 'spent' ($392.20, confirmed by the owner Dec 21, the same 5 accounts: + Rapid EOD 25K #2 from 2026-12-03; #3 was never bought, owner 12-07)", len(doc["accounts"]) == len(roi["spent"]) and t["lo"] == roi["spent_lo"] == 392.20 and t["hi"] == roi["spent_hi"] == 392.20, t)
     idx = AK.read(os.path.join(NQ, "index.html"))
     i = idx.index('id="moreCard"')
     check("a. the NQ page: ONE 'Accounts ROI' door in the More card", idx.count('href="roi.html#ledger"') == 1 and 'href="roi.html#ledger"' in idx[i:idx.index("</section>", i)])
@@ -90,18 +90,18 @@ def part_b():
     o = node(doc, lite(), roi)
     rows = {r["lane"]: r for r in o.get("L", {}).get("rows", [])}
     at = rows.get("ATLAS 25K", {})
-    check("b. 5 rows by lane name; ATLAS funded: cost $43-$63, $0 paid, funded profit $883 (NT), if paid out $706.40 (80%)",
-          len(rows) == 5 and at.get("stage") == "funded" and at["cost"] == {"lo": 43, "hi": 63} and at.get("paid") == 0 and at.get("funded") == 883
+    check("b. 5 rows by lane name; ATLAS funded: cost $43 (confirmed Dec 21), $0 paid, funded profit $883 (NT), if paid out $706.40 (80%)",
+          len(rows) == 5 and at.get("stage") == "funded" and at["cost"] == {"lo": 43, "hi": 43} and at.get("paid") == 0 and at.get("funded") == 883
           and at.get("fsrc") == "nt" and at.get("ifPaid") == 706.4, at)
-    check("b. ATLAS cash net -$63 to -$43 = ROI -100%; evals have no funded profit", at["net"] == {"lo": -63, "hi": -43} and at["roi"] == {"lo": -100, "hi": -100}
+    check("b. ATLAS cash net -$43 = ROI -100%; evals have no funded profit", at["net"] == {"lo": -43, "hi": -43} and at["roi"] == {"lo": -100, "hi": -100}
           and rows["Zlarior 50K"]["funded"] is None and rows["Zlarior 50K"]["ifPaid"] == 0, (at["net"], at["roi"]))
     T = o["L"]["total"]
-    check("b. totals: 5 accounts, cost $392.20-$412.20 (the file's real total range), net = -cost, if paid out +$706.40 -> +$294.20 to +$314.20",
-          T["n"] == 5 and T["cost"] == {"lo": 392.2, "hi": 412.2} and T["net"] == {"lo": -412.2, "hi": -392.2} and T["ifPaid"] == 706.4
-          and T["netIf"] == {"lo": 294.2, "hi": 314.2}, T)
+    check("b. totals: 5 accounts, cost $392.20 (the five purchases he confirmed), net = -cost, if paid out +$706.40 -> +$314.20",
+          T["n"] == 5 and T["cost"] == {"lo": 392.2, "hi": 392.2} and T["net"] == {"lo": -392.2, "hi": -392.2} and T["ifPaid"] == 706.4
+          and T["netIf"] == {"lo": 314.2, "hi": 314.2}, T)
     check("b. a reset adds its price to the account's cost", o["reset"]["cost"] == {"lo": 183.6, "hi": 183.6} and o["reset"]["resets"] == 1, o["reset"])
     pa = {r["lane"]: r for r in o["paid"]["rows"]}["ATLAS 25K"]
-    check("b. an $800 payout paid = cash: ATLAS net +$737 to +$757, ROI 1170%-1760%", pa["net"] == {"lo": 737, "hi": 757} and pa["roi"] == {"lo": 1170, "hi": 1760}, pa)
+    check("b. an $800 payout paid = cash: ATLAS net +$757, ROI 1760%", pa["net"] == {"lo": 757, "hi": 757} and pa["roi"] == {"lo": 1760, "hi": 1760}, pa)
     check("b. buy next = the PC's fleet line (with slots), else roi.json's best, else an honest 'not sent'",
           o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] == "roi"
           and "Rapid EOD 50K" in o["nofl"]["text"] and o["none"]["src"] is None, (o["fl"], o["nofl"]))

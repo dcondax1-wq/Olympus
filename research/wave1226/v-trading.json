@@ -1,1 +1,64 @@
-{"lane": "v-trading", "done": false, "summary": "", "items": [], "wire": [], "left": []}
+{
+ "lane": "v-trading",
+ "done": true,
+ "summary": "The trading, account and money pages agree: five accounts, $921 to ATLAS's first payout, trading off until Jan 5.",
+ "items": [
+  {
+   "t": "ATLAS's Dec 2 trade now shows the account's own result, about -$1. The +$676 was only the bot's own book: the stop had been moved to break-even by hand.",
+   "k": "fix",
+   "p": "trading/trades.json"
+  },
+  {
+   "t": "First payout is $921 away ($250 at $1,350) on every page. No page says $1,352, $923 or 158% any more; the best day is left to the MFFU dashboard.",
+   "k": "fix",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "NQ Trading shows the five balances of the last report after about 2 seconds. It said 'No PC numbers yet' five times when the PC's report was slow.",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "The old Trading page shows the last report for all five accounts and says trading is off until Jan 5. It showed blanks and 'No orders until Sunday'.",
+   "k": "fix",
+   "p": "trading/index.html"
+  },
+  {
+   "t": "The Rapid 30% rule is no longer put on the Builder accounts.",
+   "k": "fix",
+   "p": "trading/index.html"
+  },
+  {
+   "t": "'0% lost' for the funded ATLAS is hidden: that number cannot be proven.",
+   "k": "fix",
+   "p": "nq/payouts.html"
+  },
+  {
+   "t": "Monday's to-do no longer asks you to type your phrase, and the manual says at the top that trading is off.",
+   "k": "fix",
+   "p": "hub/manual.html"
+  },
+  {
+   "t": "The vault on My MFFU Accounts is readable on a phone, and shows plain bars when 3D is not available.",
+   "k": "fix",
+   "p": "business/mffu.html"
+  },
+  {
+   "t": "The ATLAS trade list does not add up to its $429: the Nov 20, Nov 30 and Dec 1 fills never reached the list. The balance is the truth.",
+   "k": "found",
+   "p": "trading/index.html"
+  },
+  {
+   "t": "Five accounts, balances, room and dollars to go agree on the trading, account and money pages checked.",
+   "k": "test",
+   "p": "renaissance/mffu.html"
+  }
+ ],
+ "wire": [
+  "bump_versions: nq/nq.js, trading/trading.js, trading/tradingcore.js, trading/trades.json readers, pc_feed.js, business/mffumodel.js, business/mffucenter.js, business/vault3d.js, olympus/stage3d.css, renaissance/hqcore.js, nq/payouts.js, nq/payoutscore.js"
+ ],
+ "left": [
+  "The PC's own payout tracker (engine/) still holds the $676 day, so its payout push would wait for $1,352.",
+  "business/pass.json still says 'type your live phrase': it is pinned to engine/pass_protocol.py."
+ ]
+}

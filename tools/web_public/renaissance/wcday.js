@@ -12,7 +12,7 @@ import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.j
 import { dateBar, newHabit } from './wcweek.js?v=9';
 import { heroCard } from './wchero.js?v=6';
 import { ribbon, placeNext } from './wcribbon.js?v=4';
-import { dawn, slotCard, offered } from './wcdawn.js?v=6';
+import { dawn, slotCard, offered } from './wcdawn.js?v=7';
 
 const md = (d) => `${C.WD[C.dow(d)]}, ${C.MON[Number(d.slice(5, 7)) - 1]} ${Number(d.slice(8))}`;
 const dismissed = new Set();   // suggestions he waved away (this visit only)
@@ -26,7 +26,7 @@ const spanC = (x) => {
 };
 const range = (a, b) => `${C.fmtTime(a)} – ${C.fmtTime(b)}`;
 const botName = () => { try { return (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'; } catch (e) { return 'Zlarior'; } };
-let botsOpen = false, ideasOpen = false, aboveOpen = false, showAllFor = '', railFor = '';   // the day whose full task list he opened (this visit only)
+let botsOpen = null, ideasOpen = false, aboveOpen = false, showAllFor = '', railFor = '';   // the day whose full task list he opened (this visit only)
 
 /** the tasks of a day: today = the Today list (overdue first) + what he finished today; another day = what is due or pinned there */
 export function dayTasks(day, T) {
@@ -98,6 +98,7 @@ const unbooked = (day, T) => A.tasks.filter((t) => {
   const b = t.block && t.block.day === day ? C.toMin(t.block.end || t.block.start) : null;
   return b == null || (day === T.day && b <= T.min);
 });
+const BIG = () => !!window.matchMedia && matchMedia('(min-width: 700px)').matches;   // planner-wide.css
 export function renderDaily(root) {
   const T = now(); if (!C.validDay(A.day || '')) A.day = T.day;
   const day = A.day, focus = A.sub === 'focus';
@@ -108,15 +109,19 @@ export function renderDaily(root) {
   if (focus) { focusDay(root, day, T); return; }
   const it = itemsFor(day, { today: true }), D = dayTasks(day, T), top = C.dayTop3(A.st, A.tasks, day);
   const fsug = day >= T.day ? C.suggestFocus(A.st, unbooked(day, T), day, C.dayFocusOf(A.st, day)) : null;
+  /* big screens: three columns (planner-wide.css). Left the next thing and Top 3, middle the day, right Tasks, the bots and the parts of the evening */
+  const big = BIG(), page = root, col = (k) => page.appendChild(h('div', { class: 'dw-col ' + k }));
+  const L = big ? col('l') : page, M = big ? col('m') : page, R = big ? col('r') : page;
   dawn(day, T, it.timed, nextCard(day, T), bar);   // the horizon over the page (planner.html #wcDawn): his blocks on the hours, the sun at now
-  if (day >= T.day) root.appendChild(slotCard(day, T));   // the one next thing: the next free block, or the hour he picked on the horizon
-  const isT = day === T.day, put = (n) => { if (isT) root.appendChild(slot(n)); };   // the parts of plx/ speak about today, so they show on today only
-  put('today-top');
-  root.appendChild(top3Panel(day, T, top, fsug));
-  put('today-mid');
-  root.appendChild(schedule(day, T, it));   // the day ribbon
-  put('today-end');   // before Tasks, never after them
-  root.appendChild(checklist(day, T, D));   // the last section of Today (owner 2026-12-14: nothing invented after it)
+  if (day >= T.day) L.appendChild(slotCard(day, T));   // the one next thing: the next free block, or the hour he picked on the horizon
+  const isT = day === T.day, put = (n, to) => { if (isT) to.appendChild(slot(n)); };   // the parts of plx/ speak about today, so they show on today only
+  put('today-top', L);
+  L.appendChild(top3Panel(day, T, top, fsug));
+  put('today-mid', L);
+  const sch = schedule(day, T, it); M.appendChild(sch);   // the day ribbon
+  if (big) { R.appendChild(checklist(day, T, D)); const bots = sch.lastElementChild; if (bots && bots.matches('.wc-botsw')) { if (botsOpen === null && T.min < 1020) bots.open = true; R.appendChild(h('section', { class: 'wc-panel dw-bots' }, bots)); } put('today-end', R); return; }
+  put('today-end', R);   // before Tasks, never after them
+  R.appendChild(checklist(day, T, D));   // the last section of Today (owner 2026-12-14: nothing invented after it)
 }
 
 /** the words over the horizon: what is on now (until when) or next (how soon); on another day, the first thing of that day */
@@ -198,7 +203,7 @@ function schedule(day, T, it) {
     missed ? wcBtn(`Re-plan missed (${missed})`, () => (A.part && A.part('auto/' + T.day)) || openReplan(), 'soft', 'refresh') : null,
     wcBtn('Block view', () => A.go('daily/focus'), 'ghost', 'calendar', { 'aria-label': 'Block view of ' + md(day) }));
   /* an empty day is one line, not thirteen blank hours: a tap opens the ribbon to add into */
-  if (!rows.length && railFor !== day) {
+  if (!rows.length && railFor !== day && !(BIG() && (day > T.day || (isT && T.min < 1080)))) {   // a big screen has room for the hours, while there are hours left
     const W = C.dayWindow(A.st.prefs || {}), z = isT && T.min >= W.sleep ? 1440 : W.sleep;
     p.appendChild(day < T.day ? h('p', { class: 'wc-meta', text: 'Nothing was planned.' }) : h('button', { type: 'button', class: 'dw-open', onclick: () => { railFor = day; A.render(); } },
       h('b', { text: isT ? `Free until ${z === 1440 ? 'midnight' : C.fmtTime(C.toHm(z)).replace(':00', '')}` : 'Free all day' }), h('span', { text: 'Show the hours' }), icon('chev-d')));

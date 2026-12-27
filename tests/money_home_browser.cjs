@@ -6,7 +6,7 @@ const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
 const check = (n, ok, d) => OUT.push([n, !!ok, ok ? '' : JSON.stringify(d === undefined ? null : d).slice(0, 500)]);
 const now = (over) => ({ v: 1, updated: '2026-12-25T09:00:00-05:00', hold: { until: '2027-01-05' },
   now: [['ATLAS (Builder 25K)', '$429 profit (MFFU counts from $0), $546.04 of room. First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. [PC last report, Dec 23 15:11 ET]', 'funded']],
-  week: [{ date: '2026-12-28', what: 'Monday, before 3:15 PM ET: x', why: 'MFFU can close an account after 7 days without a trade. Last day Mon Dec 28.' }],
+  week: [{ date: '2026-12-28', what: 'Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment): x', why: 'MFFU can close an account after 7 days without a trade. Last day Mon Dec 28.' }],
   ladder: [{ id: 'atlas_funded', date: '2026-11-17', status: 'done' }, { id: 'pay1', status: 'next', what: 'First payout: fixture', detail: 'x. If ATLAS trades again from Jan 5: about 39 in 100 to get there by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one; account lost first: 11 and 32 in 100.' }], ...over });
 const TRUTH = { v: 1, asof: '2026-12-25T09:00:00', realized: { state: 'ok', total: 700, items: [{ date: '2026-12-02', usd: 700 }] },
   spent: { state: 'ok', confirmed_total: 120, items: [{ date: '2026-12-03', what: 'Fixture eval', usd: 120 }], drafts: [{ date: '2026-12-04', what: 'Fixture draft eval', usd: 55.5 }], draft_total: 55.5, questions: [] },
@@ -30,7 +30,7 @@ async function main(br) {
   const [s, url] = await serve({ '/business/goals.json': now(), '/nq/week_review.json': WEEK, '/money/truth.json': TRUTH }), p = await phone(br, { calm: true });
   await p.goto(url); await p.waitForTimeout(700);
   const h = { k: await T(p, 'hK'), n: await T(p, 'hNum'), s: await T(p, 'hSub'), nT: await T(p, 'nT') };
-  check('b. hero: $921 to go, $429 of $1,350, $250 comes out, $200 is his; the next date under it', h.n === '$921 to go' && /\$429 of \$1,350/.test(h.s) && /\$250 comes out and \$200 is yours/.test(h.s) && h.nT === '2 accounts need a trade by Dec 28' && await T(p, 'nS') === 'Needs the bot on before 3:15 PM ET.', h);
+  check('b. hero: $921 to go, $429 of $1,350, $250 comes out, $200 is his; the next date under it', h.n === '$921 to go' && /\$429 of \$1,350/.test(h.s) && /\$250 comes out and \$200 is yours/.test(h.s) && h.nT === '2 accounts need a trade by Dec 28' && await T(p, 'nS') === 'Start the bot by 2:45 PM ET.', h);
   check('b. the slider starts at its own pace ($429 over the weeks since Nov 17) and counts trading days from Jan 5', await T(p, 'wkDate') === 'Mon Mar 22' && await T(p, 'wkUsd') === '$85' && /if trading restarts Jan 5$/.test(await T(p, 'wkIf')), [await T(p, 'wkDate'), await T(p, 'wkUsd')]);
   check('b. the tested odds stand under the date, above the slider and the tab bar; the lose-first number is in the fold', (await Promise.all(['odJ0', 'odJ1', 'odL0', 'odL1'].map((i) => T(p, i)))).join() === '39,9,11,32' && await T(p, 'odBox') === 'Tested chance of a payout by Jan 31: 39 in 100 in a market like 2026, 9 in 100 like 2021-25' && await p.evaluate(() => { const q = (i) => document.getElementById(i).getBoundingClientRect(); return q('odBox').top >= q('wkDate').bottom - 1 && q('odBox').bottom <= q('wk').top + 1 && q('wk').bottom <= document.querySelector('.tabbar').getBoundingClientRect().top; }), await T(p, 'odBox'));
   const b0 = await p.locator('#wk').boundingBox(), l0 = await lit(p);

@@ -180,7 +180,9 @@ def diff():
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_SYSTEM": os.devnull}
     with tempfile.TemporaryDirectory() as d:
         def g(*a):
-            subprocess.run(["git", "-C", d, "-c", "user.name=Claude", "-c", "user.email=noreply@anthropic.com", *a], check=True, capture_output=True, env=env)
+            r = subprocess.run(["git", "-C", d, "-c", "user.name=Claude", "-c", "user.email=noreply@anthropic.com", *a], capture_output=True, text=True, env=env)
+            if r.returncode:      # say why: the bare exit code hid it
+                raise RuntimeError(f"git {a[0]}: {r.stderr.strip()[:300]}")
 
         def put(rel, text):
             p = os.path.join(d, *rel.split("/"))

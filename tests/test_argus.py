@@ -504,7 +504,9 @@ def t_pc_report():
     src = open(os.path.join(ROOT, "tools", "pc_report.py"), encoding="utf-8").read()
     i_keeper = src.find('if not a.dry_run and a.by != "keeper":')
     i_rec = src.find("_ag.maybe_recover(")
-    i_fin = src.find("    finally:\n        run_unlock(lk)\n    if not a.quiet:\n        print(card_text(rec[\"card\"]))")
+    # the end of main's full run: the hang alarm is cancelled, then the run lock is given back, then the card is printed
+    m_fin = re.search(r"\n    finally:\n(?:        if hang is not None:\n            hang\.cancel\(\)\n)?        run_unlock\(lk\)\n    if not a\.quiet:\n        print\(card_text\(rec\[\"card\"\]\)\)", src)
+    i_fin = m_fin.start() if m_fin else -1
     check("h. maybe_recover runs only in main's full run, after the dead-man, never from the keeper's tick, inside the run lock",
           0 < i_keeper < i_rec < i_fin and src.count("maybe_recover(") == 1, (i_keeper, i_rec, i_fin))
     check("h. --card / --dry-run never write ARGUS's record (argus_write=not dry; gather's default False)",

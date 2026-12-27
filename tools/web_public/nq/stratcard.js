@@ -40,10 +40,18 @@
     box.appendChild(g);
     if (j.verdict) box.appendChild(el('p', 'sh-vd', 'Verdict: ' + String(j.verdict).slice(0, 80)));
     var a = el('a', 'sh-a', 'Full audit ›'); a.href = '../aegis/audit.html'; box.appendChild(a);
-    box.hidden = false;
+    box.style.removeProperty('display'); box.hidden = false;
+  }
+  /* no card today: give back the space index.html holds for it now, not when its 9 s timer ends (the page jumped 549 px under his thumb);
+     what is on the screen stays where it is */
+  function release() {
+    var n = box.nextElementSibling, above = box.getBoundingClientRect().bottom <= 0, y = n ? n.getBoundingClientRect().top : 0;
+    box.style.setProperty('display', 'none', 'important');
+    var by = n ? n.getBoundingClientRect().top - y : 0;
+    if (above && Math.abs(by) > 1) window.scrollBy({ top: by, behavior: 'instant' });
   }
   get('../aegis/data/health.json').then(function (j) {
     if (ok(j)) return draw(j, false);
-    return get('../aegis/data/health.fixture.json').then(function (f) { if (ok(f)) draw(f, true); });
+    return get('../aegis/data/health.fixture.json').then(function (f) { if (ok(f)) draw(f, true); else release(); });
   });
 })();

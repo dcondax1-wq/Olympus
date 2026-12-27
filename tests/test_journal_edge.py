@@ -326,7 +326,7 @@ def test_page():
                   any("build-up" in g for g in d["grp"]) and any("London box" in g for g in d["grp"]) and "pays the most per trade" in d["grpLine"] and d["heat"] >= 5 * 8
                   and any("Most trades start at" in x for x in d["heatLines"]), (d["grp"], d["grpLine"], d["heatLines"]))
             check("c. MAE / MFE: the meaning line, 4 lines in $ at the real size, 120 dots, the last 10 trades; equity: the curve, the deepest drawdown and 3 dated drawdowns",
-                  d["mae"][0].startswith("MAE = how far") and re.search(r"\$\d+ a trade", d["mae"][0]) and len(d["mae"]) == 5 and d["dots"] == 120 and d["list"] == 10 and d["eq"] == 1 and "Deepest drawdown" in d["eqLine"] and d["dd"] == 3, (d["mae"], d["dots"], d["eqLine"]))
+                  d["mae"][0].startswith("Each dot is a trade: across, how far it went against you") and re.search(r"\$\d+ a trade", d["mae"][0]) and len(d["mae"]) == 5 and d["dots"] == 120 and d["list"] == 10 and d["eq"] == 1 and "Deepest drawdown" in d["eqLine"] and d["dd"] == 3, (d["mae"], d["dots"], d["eqLine"]))
             AK.shot(p, "edge-390-zlarior")
             t = AK.taps(p)
             check("c. every tap target >= 44 x 44 px, no sideways scroll, Jarvis's corner free, no console error, nothing off the site (ntfy answered by the stub)",
@@ -343,7 +343,7 @@ def test_page():
             p.wait_for_timeout(250)
             r = p.evaluate(READ)
             check("c. Real: one row per signal from the feed, the summary splits real money from the paper twin and says it is too few to judge",
-                  r["pressed"][1] == "Real" and "Real money:" in r["sum"] and "Too few trades to judge" in r["sum"] and "PC's live feed" in r["src"], (r["sum"], r["src"]))
+                  r["pressed"][1] == "Real" and re.match(r"Real MFFU accounts \(evaluations and sim funded\): \d+ trades?, ", r["sum"]) and "Paper twin: " in r["sum"] and "is not money" in r["sum"] and "Too few trades to judge" in r["sum"] and "PC's live feed" in r["src"], (r["sum"], r["src"]))
             prefs = p.evaluate("() => localStorage.getItem('journal.edge.v1')")
             check("c. the view is remembered on this phone only (journal.edge.v1 = bot / set / grouping)", json.loads(prefs) == {"bot": "ATLAS", "set": "real", "by": "session"}, prefs)
             ctx.close()

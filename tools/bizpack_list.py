@@ -107,7 +107,7 @@ def has_site():
 
 
 def portal():
-    """-> ({phones still on the caller list}, checked against the registry?, date). No list = nobody."""
+    """-> ({ids, phones still on the caller list}, checked against the registry?, date). No list = nobody."""
     try:
         d = json.load(open(PORTAL, encoding='utf-8'))
     except (OSError, ValueError):
@@ -168,8 +168,6 @@ def build():
 
 if __name__ == '__main__':
     j = build()
-    if not j['n']:                  # no town files or no caller list on this machine: keep what is there, never an empty list
-        raise SystemExit('[FIX] nothing to write: the town files or agency/portal/calllist.json are missing')
     with open(OUT, 'w', encoding='utf-8', newline='\n') as f:
         head = {k: v for k, v in j.items() if k != 'leads'}
         f.write(json.dumps(head, ensure_ascii=False)[:-1] + ', "leads": [\n' + ',\n'.join(json.dumps(r, ensure_ascii=False) for r in j['leads']) + '\n]}\n')

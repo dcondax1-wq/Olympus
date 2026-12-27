@@ -18,7 +18,7 @@
 .bar h1 .ic { width: 18px; height: 18px; color: var(--muted); }
 
 /* ---------- the wall: pick a trade ---------- */
-.wall { max-width: 1240px; margin: 0 auto; padding: 0 16px calc(var(--safe-b) + 48px); }
+.wall { max-width: 1240px; margin: 0 auto; padding: 0 16px calc(var(--safe-b) + 88px); }   /* 88: a free place for the JARVIS button under the last posters */
 .wall .lede { padding: 16px 0 24px; max-width: 640px; }
 .wall h2 { margin: 0; font-size: 34px; line-height: 1.06; font-weight: 700; letter-spacing: -.03em; text-wrap: balance; }
 .wall .lede p { margin: 12px 0 0; font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 46ch; }

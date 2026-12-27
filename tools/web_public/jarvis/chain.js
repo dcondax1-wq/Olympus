@@ -39,7 +39,7 @@ const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), ne
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
 export const PATHS = { data: './data.js', answers: './answers.js?v=20', biz: './biz.js?v=b23', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
   plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=11', fixit: './fixit.js?v=12', now: './now.js?v=7', agent: './agent.js?v=5',
-  book: './book.js?v=5', meaning: './meaning.js?v=3', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
+  book: './book.js?v=5', meaning: './meaning.js?v=4', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
   talk: './talk.js?v=2' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
@@ -470,8 +470,12 @@ export function createJarvis(opts) {
   }
 
   let calm = [];                                                  // now.js chips while the PC is off / trading is paused
+  // Dec 2, 2026: the bot booked +$676.20 on ATLAS's funded account, NinjaTrader showed -$1 (the stop was moved by hand; bots.js has the note). The trade log still
+  // holds the bot's number, so every sum that contains that trade is said with the broker's word next to it.
+  const DEC2 = /\$(?:676(?:\.\d+)?|2,367|2,035|3,027|1,014(?:\.\d+)?|186\.81|187|2\.35)(?![\d,])/, DEC2_LINE = 'Bot\'s book: on Dec 2 it wrote +$676 for the funded account, but NinjaTrader showed -$1 (the stop was moved by hand).';
   function norm(r, src) {
     let [text, from] = splitSource(str(safe(r && r.text), 2400), r && r.from);
+    if (DEC2.test(text) && /atlas|funded|long on Wed Dec 2|all accounts/i.test(text) && src !== 'act' && src !== 'vault' && text.indexOf('NinjaTrader showed') < 0) text += '\n' + DEC2_LINE;
     if (!from && src === 'answers') from = FROM[r && r.intentId] || '';
     if (!from && r && r.smart) from = 'The AI brain, not your files';
     else if (!from && src === 'brain' && r && r.intent === 'market') from = 'CME market hours and holidays';

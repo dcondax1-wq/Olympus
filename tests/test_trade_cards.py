@@ -16,6 +16,11 @@ import tempfile
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
 
+# the bus saves by writing a new file and swapping it in: given os.devnull it replaced /dev/null itself on Linux (as root), and every
+# later program on the machine read or wrote a plain file there
+_TMP = tempfile.TemporaryDirectory(prefix="trade_cards_")
+SCRATCH, SCRATCH_LOG = os.path.join(_TMP.name, "bus.json"), os.path.join(_TMP.name, "bus_log.json")
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
@@ -129,7 +134,7 @@ def t_bus(card):
         ev = {"kind": "entry", "key": "k1", "account": "Zlarior 50K", "side": "LONG", "qty": 2, "price": 25500, "stop": 25480,
               "target": 25560, "risk": 80, "gain": 240, "t": ET0, "photo": card["photo"], "legend": card["legend"],
               "more": card["why"] + "\n" + card["extra"]}
-        r = AB.deliver(ev, cfg=cfg, path=os.devnull, log_path=os.devnull)
+        r = AB.deliver(ev, cfg=cfg, path=SCRATCH, log_path=SCRATCH_LOG)
         AB.drain(30)
         ph = [c for c in calls if c[0] == "sendPhoto"]
         # day-tgpretty: the SHORT text first (the alert never waits for a picture), then the chart on its own thread
@@ -143,14 +148,14 @@ def t_bus(card):
         check("the picture's caption: one line, the colour legend", "mint = target" in cap and "\n" not in cap.strip(), cap)
         calls.clear()
         http.fail = True
-        r2 = AB.deliver({**ev, "key": "k2"}, cfg=cfg, path=os.devnull, log_path=os.devnull)
+        r2 = AB.deliver({**ev, "key": "k2"}, cfg=cfg, path=SCRATCH, log_path=SCRATCH_LOG)
         AB.drain(30)
         check("sendPhoto refused -> the text still went (receipt from sendMessage)", r2.get("ok") and [c[0] for c in calls] == ["sendMessage", "sendPhoto"],
               [c[0] for c in calls])
         calls.clear()
         http.fail = False
         r3 = AB.deliver({**ev, "key": "k3", "photo": None, "photo_fn": lambda: (_ for _ in ()).throw(RuntimeError("chart crash"))},
-                        cfg=cfg, path=os.devnull, log_path=os.devnull)
+                        cfg=cfg, path=SCRATCH, log_path=SCRATCH_LOG)
         AB.drain(30)
         check("a chart that crashes: the text went, no picture, nothing raised", r3.get("ok") and [c[0] for c in calls] == ["sendMessage"],
               [c[0] for c in calls])

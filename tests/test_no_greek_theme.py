@@ -45,6 +45,7 @@ for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "mon
 ALLOW[("renaissance/home5.css", "purple")] = "RETIRED 12-19 (nothing loads it; kept until the file goes): the 5-card Home (owner 2026-12-17 night: 'a home page with like 5 cards'): Neon purple lines / accent only; cards black / white"
 ALLOW[("renaissance/portfolio.css", "purple")] = "the Portfolio page (owner 2026-12-21): neon purple lines / glow / accent on black cards (white in light mode)"
 ALLOW[("renaissance/pfcard.css", "purple")] = "Home's Portfolio card (owner 2026-12-21): the wallet's card design in the Home / money neon purple"
+ALLOW[("renaissance/money-wide.css", "purple")] = "Money on a big screen: the coin's violet glow on a black hero, lines and hover edge (same 2026-12-17 pick as money-hud.css); page black, cards near black / white"
 SURFACE_TOKEN = re.compile(r"--(bg|page|surface|card|s1|pz-card)", re.I)
 # words that are Greek but are a brand or a bot name, not an old app title
 ALLOW_TITLES = {

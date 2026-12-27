@@ -52,7 +52,7 @@ def static():
     h = read("planner.html")
     check("a. planner.html: data-ag-nonav, charset, viewport-fit=cover, base.css + plan.css + wc.css, body t-zen pl wc, ren-live.js + planner.js modules, the 6-tab bar (+ Data; Planner current)",
           re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and h.find('href="base.css') < h.find('href="plan.css') < h.find('href="wc.css')
-          and 'class="t-zen pl wc"' in h and 'src="ren-live.js"' in h and 'src="planner.js?v=' in h and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h)
+          and 'class="t-zen pl wc"' in h and re.search(r'src="ren-live\.js(\?v=\w+)?"', h) and 'src="planner.js?v=' in h and h.count('<li><a href="') == 6 and '<a href="planner.html" aria-current="page">' in h)
     for rel in MINE:
         t = read(rel)
         hosts = sorted(set(u for u in re.findall(r"https?://[^\s\"'`)<>]+", t) if not u.startswith(FONTS) and u != SVGNS))

@@ -10,6 +10,7 @@ Same free renderer family as `../ascent` (ISPC + C++ + Python, no paid tool, no 
 | `planner.py` + `dawn.ispc` | a night planet | first light; 24 hour marks come on along the horizon | none (the planet is made up) |
 | `week.py` + `week.ispc` | seven glass columns on black water | a wave of light runs through the week; it ends, without a fade, on the Personal page's own picture | none (the page pours his real levels in live) |
 | `street.py` + `street.ispc` | a hill street of small shops after rain | one shop opens, the whole street lights, then every window goes out: lamps only | none |
+| `street_wide.py` (same street, wide camera) | the Agency hero from 700 px up | still, loop and window lights: `street_wide.py still\|loop\|glow <assets> [work]` | none |
 | `money.py` + `coin.ispc` | a struck coin | it turns once, stands, one light crosses the engraving | none |
 
 1. `bash build.sh` (first time it also runs `../ascent/setup.sh`), then `export OUT=/some/scratch/folder`.

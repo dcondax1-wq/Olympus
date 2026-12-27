@@ -14,6 +14,10 @@ import { addAt, endOf, times } from './wcribbon.js?v=4';
 const LIMB = -19.6467 * Math.PI / 180, PITCH = -18.2893 * Math.PI / 180, TANX = 0.18777, EDGE_V = -0.023697, STEP_AZ = 0.8 * Math.PI / 180;
 const PIC_W = 402, PIC_H = 660, EDGE_UP = 112, FRAMES = 193, FPS = 30;
 const SNAP = 30, V = '1';
+/* 700 px and wider (planner-wide.css): the same lens across the whole window (dawnwide.sh). There the edge stands a fixed height over the hero's foot and
+   the marks keep a hand's size, so a wide window gets a wider day, not a bigger one. planner-wide.css .hs-view repeats footOf() */
+const BIG = window.matchMedia ? matchMedia('(min-width: 700px)') : { matches: false };
+const footOf = (w) => (BIG.matches ? 132 + w * .02 : EDGE_UP * w / PIC_W), zOf = (w) => (BIG.matches ? Math.min(1.7, 1.15 + w / 5000) : w / PIC_W), pic = () => 'assets/hs-planner-' + (BIG.matches ? 'wide-' : '');
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const calm = () => { try { return root.classList.contains('oly-off') || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return true; } };
@@ -25,7 +29,7 @@ const short = (m) => at(m).replace(':00', '');
 export function edge(m, w, hh, up) {
   const a = (m / 60 - 11.5) * STEP_AZ, e = LIMB + (up || 0) * Math.PI / 180, x = Math.cos(e) * Math.sin(a), y = Math.sin(e), z = Math.cos(e) * Math.cos(a);
   const d = y * Math.sin(PITCH) + z * Math.cos(PITCH), v = (y * Math.cos(PITCH) - z * Math.sin(PITCH)) / d - EDGE_V, s = w / (2 * TANX);
-  return [w / 2 + (x / d) * s, hh - EDGE_UP * w / PIC_W - v * s];
+  return [w / 2 + (x / d) * s, hh - footOf(w) - v * s];
 }
 /** the minute under a finger at x: the inverse of edge() along the horizon */
 export function minuteAt(x, w) {
@@ -140,14 +144,14 @@ function film() {
   v.addEventListener('error', () => { v.remove(); S.vid = null; S.ready = false; });
   $('dwView').insertBefore(v, S.view.canvas);
   /* the whole file first (1.7 MB): a phone can wind it to any minute without asking the network, also from the app's own cache */
-  fetch(`assets/hs-planner-day.mp4?v=${V}`).then((r) => { if (!r.ok) throw new Error('film'); return r.blob(); }).then((b) => {
+  fetch(`${pic()}day.mp4?v=${V}`).then((r) => { if (!r.ok) throw new Error('film'); return r.blob(); }).then((b) => {
     v.src = URL.createObjectURL(b.type === 'video/mp4' ? b : new Blob([b], { type: 'video/mp4' })); v.load();
     /* an iPhone loads a paused film only after it was asked to play once */
     const p = v.play(); if (p && p.catch) p.then(go, () => { /* low power: winding works once the data is in, else the still stays */ });
   }).catch(() => { v.remove(); S.vid = null; });
 }
 function still(m) {
-  const n = nameOf(m), src = `assets/hs-planner-${n}.webp?v=${V}`; if (!S.still || S.still.dataset.n === n) return;
+  const n = nameOf(m), src = `${pic()}${n}.webp?v=${V}`; if (!S.still || S.still.dataset.n === n) return;
   S.still.dataset.n = n; S.still.src = src;
 }
 const colours = {};
@@ -161,7 +165,7 @@ function draw(c, w, hh, t, dt) {
   /* the sun follows its goal: with the thumb at once, home again in about a second */
   const d = S.goal - S.sun, k = S.scrub != null ? 1 - Math.exp(-dt * 26) : 1 - Math.exp(-dt * 4.2);
   if (Math.abs(d) > 0.5) { S.sun = calm() ? S.goal : S.sun + d * (k || 0); wind(); if (S.vid === null || !S.ready) still(S.sun); }
-  const z = w / PIC_W, isT = S.day === T.day, P = S.scrub || S.pick;
+  const z = zOf(w), isT = S.day === T.day, P = S.scrub || S.pick;
   /* the hour he is choosing: a beam standing on the horizon */
   if (P && !P.past) {
     const [x0, y0] = edge(P.s, w, hh), [x1, y1] = edge(P.e, w, hh), top = 96 * z, g = c.createLinearGradient(0, y0 - top, 0, y0);
@@ -254,6 +258,8 @@ export function dawn(day, T, list, say, bar) {
     if (sweep) S.sun = 720;
     const v = $('dwView'); S.still = v.querySelector('img') || v.appendChild(h('img', { alt: '', decoding: 'async' })); still(S.sun);
     S.view = window.HS ? window.HS.view(v, { draw }) : { redraw() {} }; wire(); film();
+    /* the window crossed 700 px (an iPad turned, a window pulled wider): the other picture, the other layout */
+    if (BIG.addEventListener) BIG.addEventListener('change', () => { if (S.vid) S.vid.remove(); S.vid = null; S.ready = false; S.still.dataset.n = ''; still(S.sun); film(); A.render(); });
   } else if (!S.ready) still(S.goal);
   slider(); S.view.redraw();
 }

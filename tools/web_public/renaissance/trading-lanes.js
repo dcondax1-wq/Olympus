@@ -35,16 +35,17 @@ export function clocksOf(lite, review, nowS) {
   return Object.values(by).map((c) => { let n = 0; for (let d = today; d <= c.hard; d = add(d, 1)) if (trades(d) && !(d === today && etParts(now).min >= 1020)) n += 1; return { ...c, left: gap(today, c.hard), sessions: n }; })
     .sort((a, b) => a.hard.localeCompare(b.hard) || ORDER.indexOf(a.key) - ORDER.indexOf(b.key));
 }
-/* engine/keepalive.py trades 3:33 to 3:48 PM ET on a full day, so 3:15 PM is the last safe moment to have the bot on. CME half days close earlier: no time then. */
+/* engine/keepalive.py trades 3:33 to 3:48 PM ET on a full day, so 3:15 PM is the last moment to start the bot; starting can take 32 minutes, so he reads 2:45 PM. CME half days close earlier: no time then. */
 const HALF = ['2027-01-18', '2027-02-15', '2027-03-26', '2027-05-31', '2027-06-18', '2027-07-05', '2027-09-06', '2027-11-25', '2027-11-26', '2028-01-17'];
-export const botOnBy = (d) => (trades(d) && !HALF.includes(d) ? 'Needs the bot on before 3:15 PM ET.' : 'Needs the bot on.');
+export const botOnBy = (d, nowS) => { if (!trades(d) || HALF.includes(d)) return 'Needs the bot on.'; const e = num(nowS) == null ? null : etParts(nowS), n = e && e.ymd === d ? e.min : 0;
+  return n >= 915 ? 'The last moment to start the bot was 3:15 PM ET.' : n >= 885 ? 'Bot not on yet? Start it now: 3:15 PM ET is the last moment.' : 'Start the bot by 2:45 PM ET.'; };
 const list = (a) => (a.length < 2 ? a.join('') : a.length > 3 ? `${a.length} accounts` : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 export function aliveOf(clocks, nowS, bot) {
   if (!clocks.length) return { head: 'No 7-day clock in the report yet', sub: 'The calendar fills in with the next report.', big: '', unit: '', lvl: 'none', note: '' };
   const f = clocks[0], due = clocks.filter((c) => c.hard === f.hard), who = list(due.map((c) => nameOf(c.key, bot)));
   if (f.left < 0) return { head: `${who}: 7 days were up ${dayWord(f.hard)}`, sub: 'No newer trade is in the report. The MFFU center has the account.', big: '', unit: '', lvl: 'bad', note: '' };
   const one = f.sessions === 1 && f.left > 0 ? `${dayWord(f.hard)} is the only market day left for ${who}.` : '';
-  return { head: `${due.length === 1 ? '1 account needs' : due.length + ' accounts need'} a trade by ${dayWord(f.hard)}`, sub: `${due.map((c) => nameOf(c.key, bot)).join(', ')}. ${botOnBy(f.hard)}`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
+  return { head: `${due.length === 1 ? '1 account needs' : due.length + ' accounts need'} a trade by ${dayWord(f.hard)}`, sub: `${due.map((c) => nameOf(c.key, bot)).join(', ')}. ${botOnBy(f.hard, num(nowS) || Date.now() / 1000)}`, big: f.left === 0 ? 'Today' : String(f.left), unit: f.left === 0 ? '' : f.left === 1 ? 'day' : 'days', lvl: f.left <= 1 ? 'warn' : 'ok', note: one };
 }
 export function lanesOf(m, board, nowS, bot) {
   const now = num(nowS) || Date.now() / 1000, rows = {}, out = [];

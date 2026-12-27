@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-26 19:06 ET",
+ "built": "2026-12-26 19:30 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 83,
+  "n": 78,
   "items": [
+   "Dec 2 on the funded account: the true -$1 and what the bot's book said, together again; the week...",
+   "Every home screen fills a tablet and a computer; the last test fixes; start the bot by 2:45 PM",
+   "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
+   "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Site data as published 19:08 ET",
    "Top 100: the phone comes from the call list on the live site (the town lists stay private)",
    "Wave 12-26: home screens, 46 new hubs, Agency, JARVIS, Planner, Kalshi lab, Meme Coin Lab, quality",
-   "Cards and night jobs after the 12-26 strategy tests: the 30% skip on ATLAS's funded account is now...",
-   "Monday keep-alive: the most urgent account goes first, a missed one is told; \"no trades at all\"...",
-   "Wave 12-26 strategy: 27 teams, 710,000 machine rules, nothing earned a change; honest ATLAS and...",
-   "Rule pages: 22-minute confirmation, 40% room cap, any trade count, trading off, one home, docs index",
-   "Wave 12-26: fourth round, fresh eyes on every group before it lands",
-   "Wave 12-26: third round, the leads that could mean dollars, and 12 more hubs"
+   "Cards and night jobs after the 12-26 strategy tests: the 30% skip on ATLAS's funded account is now..."
   ]
  },
  "next": {
@@ -230,15 +230,14 @@
    }
   ],
   "decisions": [
-   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat and follow its window...",
+   "Start the bot for the keep-alive trades (Mon Dec 28, by 2:45 PM ET; before 3:15 PM ET is the last moment): On the PC: double-click...",
    "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
    "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
    "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
-   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat",
-   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase"
+   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
   ],
   "steps": [
-   "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
+   "Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC...",
    "Leave the PC and bot on until Thursday 4 PM ET"
   ]
  },

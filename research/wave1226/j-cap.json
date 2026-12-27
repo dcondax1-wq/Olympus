@@ -24,7 +24,7 @@
    "p": "tools/web_public/jarvis/chain.js"
   },
   {
-   "t": "A trade copied to several accounts counts once everywhere: LIT 4 trades, -$992;",
+   "t": "A trade copied to several accounts counts once everywhere: LIT 4 trades, -$992; ATLAS 11 trades, +$2,035 in the bot's book.",
    "k": "fix",
    "p": "tools/web_public/jarvis/coach/coach.js"
   },
@@ -39,7 +39,7 @@
    "p": "tools/web_public/renaissance/jarvis-home.js"
   },
   {
-   "t": "Name any of the shops on the call list (\"call Century Auto Service\") and he gives why, the best hour and the first question; then \"draft an email for them\".",
+   "t": "Name any of the 120 shops on the call list (\"call Caples\") and he gives why, the best hour and the first question; then \"draft an email for them\".",
    "k": "new",
    "p": "tools/web_public/jarvis/bizpack/index.js"
   },
@@ -54,7 +54,7 @@
    "p": "tools/bizpack_list.py"
   },
   {
-   "t": "Dec 2 told with the broker's number: ATLAS's funded account lost $1 that day, not +$676. The trade data was corrected at landing.",
+   "t": "Dec 2: the bot's book has +$676 for ATLAS's funded account, NinjaTrader showed -$1. Every total with that trade now says so.",
    "k": "found",
    "p": "tools/web_public/jarvis/chain.js"
   },
@@ -87,16 +87,6 @@
    "t": "Eight question banks: 1,489 of 1,587 right before the last fixes (no numbers, Dec 2 note), no safety rule broken. The two hard banks: 110 and 101 of 150.",
    "k": "result",
    "p": "tests/test_jarvis_bank.mjs"
-  },
-  {
-   "t": "The first answer on any page came after 7.6 s; now 2.7 s if he types for 5 s, and 0.13 s after that. JARVIS gets ready when the sheet opens.",
-   "k": "found",
-   "p": "tools/web_public/jarvis/anywhere-ask.js"
-  },
-  {
-   "t": "The Sales room picture runs edge to edge on a tablet.",
-   "k": "fix",
-   "p": "tools/web_public/jarvis/bizpack/room.css"
   }
  ],
  "wire": [
@@ -107,9 +97,10 @@
   "at landing: python tools/bump_versions.py --apply --base origin/pc"
  ],
  "left": [
-  "WRONG NUMBER, trading: nq/strats/lit.json Live (real) still shows LIT 7 trades, -$1,164 on pc; it counts ATLAS's Dec 22 trade. The trade file gives LIT 4 trades, -$992.",
   "The caller list (agency/portal/calllist.json) has no Do Not Call stamp, so JARVIS shows no numbers. They come back by themselves after a registry download, dnc_scrub --stamp and dnc_scrub on the PC. The Leads and caller pages still show unchecked numbers.",
   "tests.test_dnc_scrub part d is red on pc too: its made-up download date is now older than 31 days.",
+  "FALSE CLAIM, agency: tools/web_public/agency/callscript.json line 16 has him say \"most of my clients had one too\" on a call. He has 0 clients. Take it out (agency lane's file, not touched here).",
+  "WRONG NUMBER, trading: nq/strats/lit.json Live (real) counts the Dec 22 ATLAS trade (-$171.80) as LIT: it shows 7 trades, -$1,164. True: 4 trades, -$992. JARVIS says it right; the strategy page does not.",
   "Without an AI key he still misses many first-time wordings: about 1 in 4 of my last 35 new questions, and about 1 in 3 in the hard banks 4 and 5.",
   "Nothing was tried on a real iPhone: voice, microphone and the speed of the 3D are proven only in a computer browser.",
   "29 older Python browser suites could not run here (the Python browser package is not installed): run them before landing. The Node browser suites ran and pass.",

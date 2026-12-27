@@ -3,14 +3,15 @@
  "rows": [
   {
    "file": "chain.jsonl",
-   "lines": 1,
+   "lines": 2,
    "first": 1798326424,
-   "last": 1798326424,
+   "last": 1798328415,
    "events": {
-    "start": 1
+    "start": 1,
+    "rule": 1
    },
    "wrong": [],
-   "saved_versions": 1,
+   "saved_versions": 2,
    "rewritten": 0,
    "sold": 0,
    "dead": 0,
@@ -20,24 +21,27 @@
   },
   {
    "file": "live.jsonl",
-   "lines": 61,
+   "lines": 103,
    "first": 1798326298,
-   "last": 1798327909,
+   "last": 1798330383,
    "events": {
     "start": 1,
-    "slot": 4,
-    "signal": 2,
-    "decide": 25,
-    "miss": 21,
-    "buy": 4,
-    "mark": 4
+    "slot": 7,
+    "signal": 4,
+    "decide": 41,
+    "miss": 36,
+    "buy": 5,
+    "mark": 6,
+    "rule": 1,
+    "sell": 1,
+    "crowd": 1
    },
    "wrong": [],
-   "saved_versions": 3,
+   "saved_versions": 4,
    "rewritten": 0,
-   "sold": 0,
+   "sold": 1,
    "dead": 0,
-   "net": 0,
+   "net": -6.94,
    "still_open": 4,
    "verdict": "holds"
   }

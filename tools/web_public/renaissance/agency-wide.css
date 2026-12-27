@@ -1,0 +1,105 @@
+/* AGENCY ON BIG SCREENS (iPad, MacBook, PC). Linked with media="(min-width: 700px)": the phone never reads a rule of it. Same idea as
+   home-wide.css: --hs-gut is the page's margin, so the hero words, the cards and the lists share the same two edges (1320 px at most).
+   The picture is the street drawn again for a wide screen (tools/films/intros/street_wide.py; agencybot.js picks it from 700 px up). */
+html[data-hs="agency"] .m-shell { display: block; max-width: none; padding: 0; }
+html[data-hs="agency"] .m-side { display: none; }                               /* no rail: the same bottom bar as every other home screen */
+html[data-hs="agency"] body.t-modern .tabbar { display: block; }
+html[data-hs="agency"] .hs.ab-page { --hs-gut: max(36px, calc((100vw - 1320px) / 2)); --aw-h: clamp(380px, calc(100svh - 422px), 920px); --aw-gap: 16px;
+  position: relative; isolation: isolate; width: auto; max-width: none; padding-bottom: 112px; overflow-x: clip;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--aw-gap); }
+.ab-page > * { grid-column: 1 / -1; }
+
+/* ---------- the street, edge to edge; it melts into the page, and its two lights (lamp blue, shop rose) run on below it ---------- */
+html[data-hs="agency"] .hs-hero { height: var(--aw-h); }
+html[data-hs="agency"] .hs-view[data-film] { inset: 0; height: auto; min-height: 0; transform: none; transition: none; }
+html[data-hs="agency"] .hs-view > img, html[data-hs="agency"] .hs-view > video { object-position: 50% 62%; }
+html[data-hs="agency"] .hs-view::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgba(0,3,12,.72), rgba(0,3,12,.52) 24%, transparent 43%), linear-gradient(to bottom, rgba(0,3,12,.45), transparent 110px); }
+html[data-hs="agency"]:not([data-scheme="light"]) .hs-hero { background: none; }
+html[data-hs="agency"]:not([data-scheme="light"]) .hs-hero::after { display: none; }
+html[data-hs="agency"]:not([data-scheme="light"]) .hs-view { -webkit-mask-image: linear-gradient(to bottom, #000 58%, rgba(0,0,0,.55) 80%, transparent); mask-image: linear-gradient(to bottom, #000 58%, rgba(0,0,0,.55) 80%, transparent); }
+html[data-hs="agency"]:not([data-scheme="light"]) .ab-page::before { content: ""; position: absolute; z-index: -1; left: 0; right: 0; top: calc(var(--aw-h) - 340px); height: 900px; pointer-events: none;
+  background: radial-gradient(46% 50% at 82% 42%, rgba(255,138,120,.17), transparent), radial-gradient(56% 50% at 42% 40%, rgba(74,124,214,.22), transparent); }
+html[data-hs="agency"][data-scheme="light"] .hs-hero::after { height: 46%; background: linear-gradient(to bottom, transparent, rgba(0,2,10,.3) 45%, rgba(0,2,10,.62)); }
+.ab-page .hs-top { top: 18px; }
+html[data-hs="agency"] .ab-page .hs-say { right: auto; width: min(52vw, 660px); bottom: clamp(30px, 6svh, 88px); }
+html[data-hs="agency"] .ab-page .hs-line { font-size: clamp(38px, 4.2vw, 68px); line-height: 1.04; letter-spacing: -.034em; margin: 10px 0 14px !important; }
+.ab-page .hs-k { font-size: 17px; } .ab-page .hs-sub { font-size: 18px; }
+
+/* ---------- the shop on the left, Agency HQ and JARVIS on the right; both columns end on the same line ---------- */
+html[data-hs] .ab-page .ab-deck { grid-column: 1; grid-row: 2 / span 2; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; margin: 20px 0 0 var(--hs-gut); padding: 0; overflow: visible; }
+.ab-page .ab-card { min-height: 216px; padding: 24px 26px 22px; }
+.ab-page .ab-card-n { font-size: 30px; margin: 6px 0 10px !important; }
+.ab-page .ab-card-w { font-size: 17px; max-width: 46ch; }
+.ab-page .ab-stamp { top: 22px; } .ab-page .ab-stamp:is(.yes, .no) { right: 24px; }
+.ab-page .ab-acts { margin-top: var(--aw-gap); gap: 12px; }
+.ab-page .ab-hint { grid-row: 3; text-align: left; padding-left: 26px; }
+.ab-page > .ab-hq { grid-column: 2; grid-row: 2; margin: 20px var(--hs-gut) 0 0; padding: 0; display: grid; }
+.ab-page > .m-ai { grid-column: 2; grid-row: 3; margin: var(--aw-gap) var(--hs-gut) 0 0; padding: 18px 26px 24px; display: flex; flex-direction: column; justify-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
+.ab-page .ab-hq > .hs-row { position: relative; padding: 20px 64px 20px 26px; min-height: 104px; align-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
+.ab-page .ab-hq b { font: 600 22px/1.25 var(--hs-disp); letter-spacing: -.02em; }
+.ab-page .ab-hq small { font-size: 16px; }
+.ab-page .ab-hq > .hs-row::after { content: ""; position: absolute; right: 30px; top: 50%; width: 10px; height: 10px; border: solid var(--hs-acc); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+.ab-page .m-ask input { background: var(--hs-bg); }
+.ab-page .m-ask input:focus { background: var(--hs-bg); }
+.ab-page .m-chip, .ab-page .m-chip:hover { background: var(--hs-bg); }
+.ab-page > #ab-ready-sec { grid-row: 4; }
+.ab-page > #ab-live { grid-row: 1; }
+.ab-page .hs-sec:not(.ab-hq, .m-ai) { padding-top: 48px; }
+.ab-page .hs-h h2 { font-size: 24px; }
+
+/* after the first yes: the shops to call side by side */
+.ab-page .ab-more, .ab-page .ab-export .hs-btn { display: flex; width: 340px; max-width: 100%; margin-left: auto; margin-right: auto; }
+@media (min-width: 1000px) {
+  .ab-page .ab-calls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--aw-gap); }
+  .ab-page .ab-call, .ab-page .ab-call:first-child { padding: 14px 20px 20px; border: 0; border-radius: var(--hs-r); background: var(--hs-fill2); align-content: start; }
+  .ab-page .ab-call .ab-res .hs-btn { background: var(--hs-bg); } .ab-page .ab-call .ab-res .hs-btn[aria-pressed="true"] { background: var(--hs-acc); }
+}
+
+/* ---------- what he would sell: the whole row ---------- */
+.ab-page .ab-shows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--aw-gap); margin: 0; padding: 0; overflow: visible; }
+.hs .ab-show { aspect-ratio: 4 / 5; padding: 20px; }
+.ab-page .ab-show b { font-size: 22px; } .ab-page .ab-show span { font-size: 16px; }
+
+/* ---------- the business: two even columns, the page list under them ---------- */
+.ab-page .ab-folds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(36px, 4vw, 64px); align-items: start; grid-auto-flow: row dense; }
+.ab-page .ab-folds > .hs-fold[open] { grid-column: 1 / -1; }      /* an open list takes the whole row, in two columns: no hole beside it */
+.ab-page .ab-folds > .hs-fold:not(:last-child)::details-content { columns: 2; column-gap: clamp(36px, 4vw, 64px); }
+.ab-page .ab-folds :is(li, .hs-row, .m-offer) { break-inside: avoid; } .ab-page .ab-folds .ab-h3 { break-after: avoid; } .ab-page :is(#pipe-h, .ab-queue ~ .ab-h3) { break-before: column; margin-top: 4px; }
+.ab-page .ab-folds > .hs-h, .ab-page .ab-folds > .hs-fold:last-child { grid-column: 1 / -1; }
+.ab-page .ab-folds > .hs-fold:nth-of-type(2) { border-top: 0; }
+.ab-page .ab-pages { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(36px, 4vw, 64px); }
+.ab-page .ab-pages > :nth-child(2) { border-top: 0; }
+.ab-page .ab-foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 28px !important; }
+
+/* ---------- a mouse gets an answer: a light edge, colour only (owner 12-13: nothing on this page moves by itself) ---------- */
+.ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai, .ab-show) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+html[data-scheme="light"] .ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai) { box-shadow: inset 0 0 0 1px rgba(10,14,24,.07); }
+.ab-page .ab-show::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; }
+@media (hover: hover) {
+  .ab-page :is(.ab-hq > .hs-row, .ab-show::after, .ab-show, .hs-btn, .m-chip) { transition: box-shadow .2s linear, filter .2s linear, transform .16s var(--hs-ease); }
+  .ab-page .ab-hq > .hs-row:hover { box-shadow: inset 0 0 0 1.5px var(--hs-acc), 0 18px 60px -30px var(--hs-acc); }
+  .ab-page .ab-show:hover::after { box-shadow: inset 0 0 0 1.5px var(--hs-acc); }
+  .ab-page .ab-show:hover { box-shadow: 0 18px 60px -26px var(--hs-acc); }
+  .ab-page .hs-btn:not(:disabled):hover, .ab-page .m-chip:hover { filter: brightness(1.12); }
+  .ab-page .hs-fold > summary:hover, .ab-page .ab-pages .hs-row:hover b { color: var(--hs-acc); }
+}
+@media (prefers-reduced-motion: reduce) { .ab-page * { transition: none !important; } }
+
+/* a short laptop screen: both buttons stay above the bottom bar */
+@media (max-height: 800px) {
+  .ab-page .ab-card { min-height: 176px; padding: 16px 24px 14px; } .ab-page .ab-card-n { font-size: 26px; margin: 3px 0 6px !important; }
+  html[data-hs="agency"] .hs.ab-page { --aw-h: clamp(340px, calc(100svh - 366px), 920px); --aw-gap: 12px; }
+  html[data-hs] .ab-page .ab-deck, .ab-page > .ab-hq { margin-top: 12px; }
+  .ab-page .ab-hq > .hs-row { min-height: 84px; padding-top: 14px; padding-bottom: 14px; }
+  .ab-page > .m-ai { padding-top: 10px; padding-bottom: 14px; } .ab-page .m-ai .hs-h { margin-bottom: 8px; } .ab-page .m-ai h2 { font-size: 20px; }
+}
+
+/* ---------- an upright iPad: the street in the middle, the words under it, cards two by two ---------- */
+@media (max-width: 999px) {
+  html[data-hs="agency"] .hs.ab-page { --aw-h: clamp(500px, 56svh, 720px); }
+  html[data-hs="agency"] .hs-view > img, html[data-hs="agency"] .hs-view > video { object-position: 56% 62%; }
+  html[data-hs="agency"] .hs-view::after { background: linear-gradient(to top, rgba(0,3,12,.7), transparent 62%), linear-gradient(to bottom, rgba(0,3,12,.45), transparent 110px); }
+  html[data-hs="agency"] .ab-page .hs-say { width: auto; right: var(--hs-gut); bottom: 32px; }
+  .ab-page .ab-shows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hs .ab-show { aspect-ratio: 5 / 4; }
+}
