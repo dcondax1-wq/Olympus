@@ -1,290 +1,249 @@
 <!doctype html>
-<html lang="en" data-theme-default="light">
+<html lang="en" data-theme-default="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Demo sites</title>
-<meta name="description" content="Seventeen sample websites for local businesses (fictional): dentist, heating, barber, auto repair, landscaping, cafe, gym, law office, contractor, pet groomer, med spa, bakery, roofer, car detailer, restaurant, real estate, shed builder. Open one on your phone in front of the owner.">
+<title>Sample sites</title>
+<meta name="description" content="Sample websites for local businesses. Every business here is made up. Open one on your phone in front of the owner.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#f6f7fb">
+<meta name="theme-color" content="#000000">
 <meta name="color-scheme" content="light dark">
 <script src="../../renaissance/theme.js?v=14"></script>
-<!-- prices: the research team's offers.json (day-archive 3110fc34, 2026-11-20): starter site $1,500 + $79/mo, before / after add-on $900 + $29/mo,
-     phone-scan 3D tour $500 a scan + $25/mo, configurator-lite $3,500 + $99/mo.
-     AGENCY demos gallery (agency/demos/index.html, day-web-demos 2026-11-20): the owner opens this on his phone in front of a prospect.
-     Each card = a real one-page site for a FICTIONAL business, what it shows, what to say in 10 seconds, and what it sells for.
-     "Client mode" hides the prices and the pitch lines (remembered on this phone). No 3D on this page: the pictures are stills of each demo. -->
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236259d9'/%3E%3C/svg%3E">
+<!-- THE SAMPLE GALLERY (agency wave 12-26, lane showcase). The cards and the row of trades are written by tools/agency_demos_build.py from every
+     demos/<name>/demo.json: never edit them here. One sample is one screen: the picture moves (show.js), a tap opens the real site.
+     "Hide prices" (id client) takes prices and pitch lines away before he hands the phone over; remembered on this phone. -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23b4391f'/%3E%3C/svg%3E">
+<script>try { if (localStorage.getItem('agency.demos.client') === '1') document.documentElement.classList.add('client'); } catch (e) { /* private mode */ }</script>
+<link rel="stylesheet" href="demo.css?v=d7">
+<link rel="stylesheet" href="show.css?v=1">
 <style>
-/* day-skin-money: the owner's demos index wears the website-business look (renaissance/modern.css, Mercury): grey-blue page, white cards,
-   indigo accent, the Inter sans (the demo sites themselves keep their own looks) */
-:root { --bg: #f6f7fb; --ink: #171a2b; --soft: #626a80; --card: #ffffff; --line: #e5e7ef; --line-strong: #d5d8e4;
-  --accent: #6259d9; --on-accent: #ffffff; --accent-text: #4c43c4; --display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: light; }
-:root[data-theme="dark"] { --bg: #0d0e14; --ink: #ecedf3; --soft: #a2a7b8; --card: #16171f; --line: #2a2c38; --line-strong: #62677a; --accent: #6b63dd; --accent-text: #aba5f6; color-scheme: dark; }
-.bar1 { display: flex; align-items: center; justify-content: space-between; min-height: 48px; }
-.demo .shot { transition: opacity .1s; } .demo .shot:active, .back:active { opacity: .7; }
-.more { margin: 28px 0 -4px; font-size: 1.25rem; }
-body { padding-bottom: 24px; font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
-.top h1 { font-weight: 700; letter-spacing: -.02em; }
-.demo { box-shadow: 0 1px 2px rgba(23, 26, 43, .04), 0 8px 24px -12px rgba(23, 26, 43, .10); }
-.top { padding: calc(20px + env(safe-area-inset-top, 0px)) 0 8px; }
-.back { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-text); font-weight: 600; text-decoration: none; }
-.mode { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; margin-top: 14px; padding: 6px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; font-size: .9375rem; }
-.mode input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #8b91a5; position: relative; flex: none; cursor: pointer; }
+/* the Agency tab's own look (renaissance/hs.css): black or white, one coral accent, the pictures carry the color */
+:root { --bg: #000; --ink: #f5f7fb; --soft: #b4bdcc; --card: #151922; --line: rgba(255,255,255,.14); --accent: #ff8a78; --on-accent: #2a0700; --accent-text: #ff8a78; --radius: 26px; --rm-ink: #f5f7fb;
+  --display: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: dark; }
+:root[data-theme="light"] { --bg: #fff; --ink: #0a0c11; --soft: #474f5e; --card: #eceef3; --line: rgba(10,14,24,.14); --accent: #b4391f; --on-accent: #fff; --accent-text: #b4391f; --rm-ink: #0a0c11; color-scheme: light; }
+html { scroll-padding-top: 72px; }
+body { padding-bottom: 40px; font-family: var(--display); overflow-x: clip; }
+.wrap { width: min(1320px, 100%); padding: 0 20px; }
+.top { padding: calc(20px + env(safe-area-inset-top, 0px)) 0 0; }
+.back { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.bar1 { min-height: 56px; }
+h1 { margin-top: 12px; font-size: clamp(2.25rem, 1.5rem + 3.4vw, 4rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.02; }
+.lead { margin-top: 12px; font-size: 1.0625rem; line-height: 1.45; color: var(--soft); max-width: 46ch; }
+.mode { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; margin-top: 16px; border-top: 1px solid var(--line); font-size: 1rem; cursor: pointer; }
+.mode input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; margin: 0; border-radius: 16px; background: #7c8596; position: relative; flex: none; cursor: pointer; }
 .mode input::after { content: ""; position: absolute; left: 3px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; }
 .mode input:checked { background: var(--accent); } .mode input:checked::after { transform: translateX(20px); }
 .mode input:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
-.demos { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 18px; }
-@media (min-width: 760px) { .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.demo { display: grid; background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
-.demo .shot { display: block; aspect-ratio: 560 / 476; background: #000; }
-.demo .shot img { width: 100%; height: 100%; object-fit: cover; }
-.demo .in { padding: 16px; display: grid; gap: 10px; }
-.demo .kind { font: 600 .9375rem/1.3 "Inter", system-ui, sans-serif; color: var(--accent-text); }
-.demo h2 { font-size: 1.5rem; }
-.demo .what { color: var(--soft); font-size: .9375rem; }
-.sell { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-.sell div { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
-.sell b { display: block; font: 700 1.25rem/1.2 "Inter", system-ui, -apple-system, sans-serif; }
-.sell span { color: var(--soft); font-size: .8125rem; }
-.pitch { font-size: .9375rem; border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; }
-.pitch em { display: block; font-style: normal; font: 600 .8125rem/1.4 system-ui; color: var(--soft); }
-.demo .btn { width: 100%; }
+/* the row of trades stays at the top while he looks for the right one */
+.trades { position: sticky; top: 0; z-index: 10; margin: 0 -20px; background: var(--bg); }
+.trades div { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: calc(8px + env(safe-area-inset-top, 0px)) 20px 8px; }
+.trades div::-webkit-scrollbar { display: none; }
+.trades a { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 22px; background: var(--card); font-size: 1rem; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.trades a[aria-current] { background: var(--ink); color: var(--bg); }
+.demos { display: grid; gap: 44px; grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+.demo { display: grid; align-content: start; gap: 16px; }
+.demo .shot { aspect-ratio: 390 / 640; border-radius: 26px; box-shadow: 0 0 0 1px var(--line); }
+.demo .in { display: grid; gap: 6px; }
+.demo h2 { font-size: 1.5rem; font-weight: 650; letter-spacing: -.02em; }
+.demo .what { font-size: 1.0625rem; line-height: 1.42; }
+.demo .cost { color: var(--soft); font-size: 1rem; } .demo .cost span { color: var(--ink); font-weight: 600; }
+.pitch { margin-top: 6px; font-size: 1.0625rem; line-height: 1.45; } .pitch em { display: block; font-style: normal; font-size: .9375rem; color: var(--accent-text); font-weight: 600; }
 html.client .owner-only { display: none !important; }
-.how { margin-top: 26px; }
-.how ol { margin: 10px 0 0; padding-left: 20px; color: var(--soft); font-size: .9375rem; }
-.how li + li { margin-top: 6px; }
-.fine { margin-top: 20px; }
-.theirs { margin-top: 26px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 16px; }
-.theirs-form { display: grid; gap: 12px; margin-top: 14px; }
-.theirs-form .fine { margin: 0; min-height: 1.5em; }
+.fold { margin-top: 48px; border-top: 1px solid var(--line); } .fold + .fold { margin-top: 0; }
+.fold summary { display: flex; align-items: center; justify-content: space-between; min-height: 64px; font-size: 1.125rem; font-weight: 600; cursor: pointer; list-style: none; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid var(--soft); border-width: 0 2px 2px 0; transform: translateY(-3px) rotate(45deg); }
+.fold[open] summary::after { transform: translateY(2px) rotate(225deg); }
+.fold > :not(summary) { max-width: 620px; } .fold > p { color: var(--soft); }
+.fold ol { margin: 0 0 24px; padding-left: 22px; font-size: 1.0625rem; } .fold li + li { margin-top: 8px; }
+.theirs-form { display: grid; gap: 14px; margin: 14px 0 28px; } .theirs-form .fine { min-height: 1.5em; }
+.fine { font-size: .9375rem; color: var(--soft); } .made-up { margin-top: 28px; }
+@media (min-width: 760px) {
+  .wrap { padding: 0 36px; } .trades { margin: 0 -36px; } .trades div { padding-left: 36px; padding-right: 36px; }
+  .mode { max-width: 420px; }
+  .demos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 24px; margin-top: 16px; }
+  .demo .shot { aspect-ratio: 1280 / 800; }
+  .demo:first-child, .demo:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .demo:is(:first-child, :last-child:nth-child(even)) .in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; } .demo:is(:first-child, :last-child:nth-child(even)) .pitch { grid-column: 2; grid-row: 1 / span 3; margin: 0; }
+  .demo:first-child h2 { font-size: 2rem; }
+}
+@media (hover: hover) { .shot { transition: box-shadow .2s linear; } .demo .shot:hover { box-shadow: 0 0 0 2px var(--accent); } }
 </style>
-<script>try { if (localStorage.getItem('agency.demos.client') === '1') document.documentElement.classList.add('client'); } catch (e) { /* private mode */ }</script>
-<link rel="stylesheet" href="demo.css?v=d7">
 <link rel="stylesheet" href="../rooms.css?v=1">
 </head>
 <body>
 <main class="wrap">
   <div class="top">
     <div class="bar1 rm-bar rm-in"><a class="back rm-back owner-only" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></div>
-    <h1>Hand them your phone.</h1>
-    <p class="lead soft" style="margin-top:10px">Seventeen sample sites for local shops. Open one and let the owner touch the picture. Every business here is made up.</p>
-    <label class="mode"><span>Client mode: hide prices and pitch lines</span><input type="checkbox" id="client"></label>
+    <h1>Hand them your&nbsp;phone.</h1>
+    <p class="lead">Find their trade, tap the picture, let them play. Every business here is made up.</p>
+    <label class="mode"><span>Hide prices and what to say</span><input type="checkbox" id="client"></label>
+  </div>
+  <nav class="trades" aria-label="Trades"><div>
+<!-- trades:start -->
+      <a href="#s-cafe">Cafe</a>
+      <a href="#s-hvac">Heating</a>
+      <a href="#s-roofer">Roofer</a>
+      <a href="#s-detailer">Detailer</a>
+      <a href="#s-landscaping">Landscaping</a>
+      <a href="#s-dentist">Dentist</a>
+      <a href="#s-barber">Barber</a>
+      <a href="#s-autorepair">Auto repair</a>
+      <a href="#s-restaurant">Restaurant</a>
+      <a href="#s-gym">Gym</a>
+      <a href="#s-groomer">Pet groomer</a>
+      <a href="#s-contractor">Contractor</a>
+      <a href="#s-medspa">Med spa</a>
+      <a href="#s-bakery">Bakery</a>
+<!-- trades:end -->
+  </div></nav>
+  <div class="demos">
+<!-- samples:start -->
+    <article class="demo" id="s-cafe">
+      <a class="shot" href="cafe/" data-show="cafe" data-film-phone="cards/cafe-phone.mp4" data-film-wide="cards/cafe-wide.mp4" aria-label="Open Blue Tile Coffee, the cafe or coffee shop sample"><picture><source media="(min-width: 760px)" srcset="cards/cafe-wide.webp"><img src="cards/cafe-phone.webp" alt="" fetchpriority="high" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Cafe or coffee shop</h2>
+        <p class="what">Pour your own latte art, then order ahead.</p>
+        <p class="cost owner-only"><span data-price="cafe.setup">$1,500</span> to build, <span data-price="cafe.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>They play with the cup, then they come in to show you. No chain gives them that.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-hvac">
+      <a class="shot" href="hvac/" data-show="hvac" data-film-phone="cards/hvac-phone.mp4" data-film-wide="cards/hvac-wide.mp4" aria-label="Open Cold Creek Heating &amp; Air, the heating and cooling sample"><picture><source media="(min-width: 760px)" srcset="cards/hvac-wide.webp"><img src="cards/hvac-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Heating and cooling</h2>
+        <p class="what">Turn the thermostat and see why one room stays cold.</p>
+        <p class="cost owner-only"><span data-price="hvac.setup">$1,500</span> to build, <span data-price="hvac.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>Everyone has one cold room. This shows them why, with your number right under it.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-roofer">
+      <a class="shot" href="roofer/" data-show="roofer" data-film-phone="cards/roofer-phone.mp4" data-film-wide="cards/roofer-wide.mp4" aria-label="Open Northgable Roofing, the roofer sample"><picture><source media="(min-width: 760px)" srcset="cards/roofer-wide.webp"><img src="cards/roofer-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Roofer</h2>
+        <p class="what">Drag the storm off the roof.</p>
+        <p class="cost owner-only"><span data-price="roofer.setup">$1,500</span> to build, <span data-price="roofer.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>One extra roof can pay for this. Homeowners drag the storm off, pick their shingle here, then call you.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-detailer">
+      <a class="shot" href="detailer/" data-show="detailer" data-film-phone="cards/detailer-phone.mp4" data-film-wide="cards/detailer-wide.mp4" aria-label="Open Glossworks Detail Studio, the car detailer sample"><picture><source media="(min-width: 760px)" srcset="cards/detailer-wide.webp"><img src="cards/detailer-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Car detailer</h2>
+        <p class="what">Rub the dull paint until it shines.</p>
+        <p class="cost owner-only"><span data-price="detailer.setup">$1,500</span> to build, <span data-price="detailer.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>Your Instagram shows the shine. This turns that shine into bookings, with the price on the page.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-landscaping">
+      <a class="shot" href="landscaping/" data-show="landscaping" data-film-phone="cards/landscaping-phone.mp4" data-film-wide="cards/landscaping-wide.mp4" aria-label="Open Long Meadow Gardens, the landscaper sample"><picture><source media="(min-width: 760px)" srcset="cards/landscaping-wide.webp"><img src="cards/landscaping-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Landscaper</h2>
+        <p class="what">Slide through the year and watch one garden change.</p>
+        <p class="cost owner-only"><span data-price="landscaping.setup">$1,500</span> to build, <span data-price="landscaping.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>They see the whole year in one slide, so you are not selling one cut, you are selling the year.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-dentist">
+      <a class="shot" href="dentist/" data-show="dentist" data-film-phone="cards/dentist-phone.mp4" data-film-wide="cards/dentist-wide.mp4" aria-label="Open Harbor Street Dental, the dentist sample"><picture><source media="(min-width: 760px)" srcset="cards/dentist-wide.webp"><img src="cards/dentist-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Dentist</h2>
+        <p class="what">Tap the tooth that hurts and see what happens next.</p>
+        <p class="cost owner-only"><span data-price="dentist.setup">$1,500</span> to build, <span data-price="dentist.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>People with a sore tooth look at night. This lets them point at it and ask for a visit before you open.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-barber">
+      <a class="shot" href="barber/" data-show="barber" data-film-phone="cards/barber-phone.mp4" data-film-wide="cards/barber-wide.mp4" aria-label="Open Fourth Chair, the barber shop sample"><picture><source media="(min-width: 760px)" srcset="cards/barber-wide.webp"><img src="cards/barber-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Barber shop</h2>
+        <p class="what">Drag the clippers and shave the headline clean.</p>
+        <p class="cost owner-only"><span data-price="barber.setup">$1,500</span> to build, <span data-price="barber.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>They pick the cut on the bus and book the chair before they get off.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-autorepair">
+      <a class="shot" href="autorepair/" data-show="autorepair" data-film-phone="cards/autorepair-phone.mp4" data-film-wide="cards/autorepair-wide.mp4" aria-label="Open Bay Four Auto, the auto repair shop sample"><picture><source media="(min-width: 760px)" srcset="cards/autorepair-wide.webp"><img src="cards/autorepair-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Auto repair shop</h2>
+        <p class="what">Pull a brake apart and see what each part costs.</p>
+        <p class="cost owner-only"><span data-price="autorepair.setup">$1,500</span> to build, <span data-price="autorepair.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>People fear the garage bill. This shows them what they pay for, so they call you and not the chain.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-restaurant">
+      <a class="shot" href="restaurant/" data-show="restaurant" data-film-phone="cards/restaurant-phone.mp4" data-film-wide="cards/restaurant-wide.mp4" aria-label="Open Lantern &amp; Thyme, the restaurant sample"><picture><source media="(min-width: 760px)" srcset="cards/restaurant-wide.webp"><img src="cards/restaurant-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Restaurant</h2>
+        <p class="what">Carry a lantern across the table and light up dinner.</p>
+        <p class="cost owner-only"><span data-price="restaurant.setup">$1,500</span> to build, <span data-price="restaurant.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>Your customers decide on their phone. This lets them see the dish and book before they&#x27;ve left the sofa.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-gym">
+      <a class="shot" href="gym/" data-show="gym" data-film-phone="cards/gym-phone.mp4" data-film-wide="cards/gym-wide.mp4" aria-label="Open Ironfold Strength, the gym or trainer sample"><picture><source media="(min-width: 760px)" srcset="cards/gym-wide.webp"><img src="cards/gym-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Gym or trainer</h2>
+        <p class="what">Load the bar and watch it bend.</p>
+        <p class="cost owner-only"><span data-price="gym.setup">$1,500</span> to build, <span data-price="gym.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>People decide on a gym at night, on the phone. This books the first session before you are awake.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-groomer">
+      <a class="shot" href="groomer/" data-show="groomer" data-film-phone="cards/groomer-phone.mp4" data-film-wide="cards/groomer-wide.mp4" aria-label="Open Suds &amp; Scruff, the pet groomer sample"><picture><source media="(min-width: 760px)" srcset="cards/groomer-wide.webp"><img src="cards/groomer-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Pet groomer</h2>
+        <p class="what">Rub the mud off the dog, then dry and trim him.</p>
+        <p class="cost owner-only"><span data-price="groomer.setup">$1,500</span> to build, <span data-price="groomer.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>Nobody closes a page with a muddy dog on it. By the time he is clean, they have your prices.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-contractor">
+      <a class="shot" href="contractor/" data-show="contractor" data-film-phone="cards/contractor-phone.mp4" data-film-wide="cards/contractor-wide.mp4" aria-label="Open Oxbow Build, the contractor or remodeler sample"><picture><source media="(min-width: 760px)" srcset="cards/contractor-wide.webp"><img src="cards/contractor-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Contractor or remodeler</h2>
+        <p class="what">Slide week by week and watch the addition go up.</p>
+        <p class="cost owner-only"><span data-price="contractor.setup">$1,500</span> to build, <span data-price="contractor.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>They see week nine before week one. That is the question every homeowner asks you first.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-medspa">
+      <a class="shot" href="medspa/" data-show="medspa" data-film-phone="cards/medspa-phone.mp4" data-film-wide="cards/medspa-wide.mp4" aria-label="Open Halden, the med spa sample"><picture><source media="(min-width: 760px)" srcset="cards/medspa-wide.webp"><img src="cards/medspa-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Med spa</h2>
+        <p class="what">See how deep each treatment works.</p>
+        <p class="cost owner-only"><span data-price="medspa.setup">$1,500</span> to build, <span data-price="medspa.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>It answers the scary question first, calmly. Then they talk to your nurse.</p>
+      </div>
+    </article>
+    <article class="demo" id="s-bakery">
+      <a class="shot" href="bakery/" data-show="bakery" data-film-phone="cards/bakery-phone.mp4" data-film-wide="cards/bakery-wide.mp4" aria-label="Open Third Rise, the bakery sample"><picture><source media="(min-width: 760px)" srcset="cards/bakery-wide.webp"><img src="cards/bakery-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Bakery</h2>
+        <p class="what">Bake a loaf, then see what is still warm.</p>
+        <p class="cost owner-only"><span data-price="bakery.setup">$1,500</span> to build, <span data-price="bakery.month">$79</span> a month</p>
+        <p class="pitch owner-only"><em>Say in ten seconds</em>Saturday sells out by noon. Let people reserve on Friday night, and you know how much to bake.</p>
+      </div>
+    </article>
+<!-- samples:end -->
   </div>
 
-  <div class="demos">
-    <article class="demo">
-      <a class="shot" href="dentist/" aria-label="Open the dentist demo"><img src="dentist/thumb.jpg" width="560" height="476" alt="The dentist sample: a row of white teeth you can tap" loading="eager"></a>
-      <div class="in">
-        <span class="kind">Dentist · orthodontist · clinic</span>
-        <h2>Harbor Street Dental</h2>
-        <p class="what">Tap the tooth that hurts. See what it could be, how soon to come in and what the first visit costs.</p>
-        <div class="sell owner-only"><div><b data-price="dentist.setup">$1,500</b><span>Starter site</span></div><div><b data-price="dentist.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"People with a sore tooth look at night. This lets them point at it and ask for a visit before you open."</p>
-        <a class="btn primary" href="dentist/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="hvac/" aria-label="Open the hvac demo"><img src="hvac/thumb.jpg" width="560" height="476" alt="The heating sample: a house cut open, every room with its temperature" loading="eager"></a>
-      <div class="in">
-        <span class="kind">Heating · cooling · plumbing</span>
-        <h2>Cold Creek Heating &amp; Air</h2>
-        <p class="what">Turn the thermostat, watch every room, and see why one is always too cold.</p>
-        <div class="sell owner-only"><div><b data-price="hvac.setup">$1,500</b><span>Starter site</span></div><div><b data-price="hvac.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Everyone has one cold room. This shows them why, with your number right under it."</p>
-        <a class="btn primary" href="hvac/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="barber/" aria-label="Open the barber demo"><img src="barber/thumb.jpg" width="560" height="476" alt="The barber sample: clippers and a haircut to build" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Barber · hair salon</span>
-        <h2>Fourth Chair</h2>
-        <p class="what">Drag the clippers, build the cut, and walk in knowing what to say.</p>
-        <div class="sell owner-only"><div><b data-price="barber.setup">$1,500</b><span>Starter site</span></div><div><b data-price="barber.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"They pick the cut on the bus and book the chair before they get off."</p>
-        <a class="btn primary" href="barber/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="autorepair/" aria-label="Open the auto repair demo"><img src="autorepair/thumb.jpg" width="560" height="476" alt="The auto repair sample: a brake taken apart into its pieces" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Auto repair · tires · brakes</span>
-        <h2>Bay Four Auto</h2>
-        <p class="what">Pull a brake apart, see every part, what it does and what it costs before saying yes.</p>
-        <div class="sell owner-only"><div><b data-price="autorepair.setup">$1,500</b><span>Starter site</span></div><div><b data-price="autorepair.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"People fear the garage bill. This shows them what they pay for, so they call you and not the chain."</p>
-        <a class="btn primary" href="autorepair/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="landscaping/" aria-label="Open the landscaping demo"><img src="landscaping/thumb.jpg" width="560" height="476" alt="The landscaping sample: one garden through the seasons" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Landscaper · lawn care · tree work</span>
-        <h2>Long Meadow Gardens</h2>
-        <p class="what">Slide through the year and watch one garden change in every season.</p>
-        <div class="sell owner-only"><div><b data-price="landscaping.setup">$1,500</b><span>Starter site</span></div><div><b data-price="landscaping.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"They see the whole year in one slide, so you are not selling one cut, you are selling the year."</p>
-        <a class="btn primary" href="landscaping/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="cafe/" aria-label="Open the cafe demo"><img src="cafe/thumb.jpg" width="560" height="476" alt="The cafe sample: a cup of coffee waiting for latte art" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Cafe · coffee shop · juice bar</span>
-        <h2>Blue Tile Coffee</h2>
-        <p class="what">Pour your own latte art, save it, and show it at the counter.</p>
-        <div class="sell owner-only"><div><b data-price="cafe.setup">$1,500</b><span>Starter site</span></div><div><b data-price="cafe.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"They play with the cup, then they come in to show you. No chain gives them that."</p>
-        <a class="btn primary" href="cafe/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="gym/" aria-label="Open the gym demo"><img src="gym/thumb.webp" width="560" height="476" alt="The gym sample: a barbell in a rack with blue plates" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Gym · studio · personal trainer</span>
-        <h2>Ironfold Strength</h2>
-        <p class="what">Slide the weight: the right plates load themselves and the bar bends. Warm-up sets, a live timetable, a price finder.</p>
-        <div class="sell owner-only"><div><b data-price="gym.setup">$1,500</b><span>Starter site</span></div><div><b data-price="gym.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"People decide on a gym at night, on the phone. This lets them load the bar and book the first session before you are awake."</p>
-        <a class="btn primary" href="gym/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="law/" aria-label="Open the law demo"><img src="law/thumb.webp" width="560" height="476" alt="The law sample: a legal paragraph that has turned into one plain sentence" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Law office · accountant · insurance</span>
-        <h2>Alder Finch Law</h2>
-        <p class="what">A legal clause turns into one plain sentence, using its own words. Then: what did you get in the mail, and what does help cost?</p>
-        <div class="sell owner-only"><div><b data-price="law.setup">$1,500</b><span>Starter site</span></div><div><b data-price="law.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"People call the lawyer they understand. Your site would show that in five seconds, with your fees on the page."</p>
-        <a class="btn primary" href="law/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="contractor/" aria-label="Open the contractor demo"><img src="contractor/thumb.webp" width="560" height="476" alt="The contractor sample: a house addition standing on its own blueprint" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Contractor · remodeler · deck builder</span>
-        <h2>Oxbow Build</h2>
-        <p class="what">Slide through 16 weeks and an addition goes up on its own plan, stud by stud. A budget tool gives an honest range.</p>
-        <div class="sell owner-only"><div><b data-price="contractor.setup">$1,500</b><span>Starter site</span></div><div><b data-price="contractor.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"They see week nine before week one, and they arrive with a budget. You stop driving to jobs that were never going to happen."</p>
-        <a class="btn primary" href="contractor/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="groomer/" aria-label="Open the groomer demo"><img src="groomer/thumb.webp" width="560" height="476" alt="The groomer sample: a shaggy, muddy dog looking at you" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Pet groomer · dog daycare · vet</span>
-        <h2>Suds &amp; Scruff</h2>
-        <p class="what">Wash, dry and trim a muddy dog with a finger. Then size, coat and visit give one price.</p>
-        <div class="sell owner-only"><div><b data-price="groomer.setup">$1,500</b><span>Starter site</span></div><div><b data-price="groomer.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Hand them the phone and let them wash the dog. Nobody puts that down, and the price of their own dog is one tap away."</p>
-        <a class="btn primary" href="groomer/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="medspa/" aria-label="Open the medspa demo"><img src="medspa/thumb.webp" width="560" height="476" alt="The medspa sample: a cut through the skin with its layers" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Med spa · skin studio · dermatologist</span>
-        <h2>Halden Skin Studio</h2>
-        <p class="what">See how deep each treatment works, what it feels like and what it costs. Counts back from an event date.</p>
-        <div class="sell owner-only"><div><b data-price="medspa.setup">$1,500</b><span>Starter site</span></div><div><b data-price="medspa.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Your clients ask the same six questions. This answers them calmly, without a before and after photo."</p>
-        <a class="btn primary" href="medspa/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="bakery/" aria-label="Open the bakery demo"><img src="bakery/thumb.webp" width="560" height="476" alt="The bakery sample: a loaf of bread, just out of the oven" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Bakery · café · restaurant</span>
-        <h2>Third Rise</h2>
-        <p class="what">Drag to bake a loaf. What is still warm right now, and an order page that knows when each thing leaves the oven.</p>
-        <div class="sell owner-only"><div><b data-price="bakery.setup">$1,500</b><span>Starter site</span></div><div><b data-price="bakery.month">$79/mo</b><span>care plan</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Saturday sells out by noon. Let people reserve on Friday night, and you know how much to bake."</p>
-        <a class="btn primary" href="bakery/">Open the demo</a>
-      </div>
-    </article>
-  </div>
-  <h2 class="more">With before and after pictures</h2>
-  <div class="demos">
-    <article class="demo">
-      <a class="shot" href="roofer/" aria-label="Open the roofer demo"><img src="roofer/thumb.jpg" width="560" height="476" alt="The roofer sample: a storm-worn roof on one side of a red chalk line, a new roof on the other" loading="eager"></a>
-      <div class="in">
-        <span class="kind">Roofer · contractor · remodeler</span>
-        <h2>Northgable Roofing</h2>
-        <p class="what">Drag the red line and the storm comes off the roof. Pick a shingle, see it on the house, book a free check.</p>
-        <div class="sell owner-only"><div><b data-price="roofer.setup">$2,400</b><span>site $1,500 + before / after $900</span></div><div><b data-price="roofer.month">$108/mo</b><span>care $79 + new roof pairs $29</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"One extra roof can pay for this. Homeowners drag the storm off, pick their shingle here, then call you."</p>
-        <a class="btn primary" href="roofer/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="detailer/" aria-label="Open the car detailer demo"><img src="detailer/thumb.jpg" width="560" height="476" alt="The detailer sample: a red hood, dull and scratched on one side, polished with water beads on the other" loading="eager"></a>
-      <div class="in">
-        <span class="kind">Car detailer · dealer · wrap shop</span>
-        <h2>Glossworks Detail Studio</h2>
-        <p class="what">Rub the dull paint with a finger until it shines. Three packages with prices, book a bay.</p>
-        <div class="sell owner-only"><div><b data-price="detailer.setup">$2,400</b><span>site $1,500 + before / after $900</span></div><div><b data-price="detailer.month">$108/mo</b><span>care $79 + new car pairs $29</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Your Instagram shows the shine. This turns that shine into bookings, with the price on the page."</p>
-        <a class="btn primary" href="detailer/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="restaurant/" aria-label="Open the restaurant demo"><img src="restaurant/thumb.jpg" width="560" height="476" alt="The restaurant sample: a pizza on a dark wooden table, lit by a lantern" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Restaurant · café · bakery</span>
-        <h2>Lantern &amp; Thyme</h2>
-        <p class="what">Carry the lantern across the table and the light moves over dinner. Tonight's menu, hours, book a table.</p>
-        <div class="sell owner-only"><div><b data-price="restaurant.setup">$1,500</b><span>starter site</span></div><div><b data-price="restaurant.month">$79/mo</b><span>care plan: hosting + menu updates</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Your customers decide on their phone. This lets them see the dish and book before they've left the sofa."</p>
-        <a class="btn primary" href="restaurant/">Open the demo</a>
-      </div>
-    </article>
-  </div>
-  <h2 class="more">Two more, in 3D</h2>
-  <div class="demos">
-    <article class="demo">
-      <a class="shot" href="estate/" aria-label="Open the real estate demo"><img src="estate/thumb.jpg" width="560" height="476" alt="The real estate sample: a flat seen from above in 3D" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Real estate · venue · rentals</span>
-        <h2>Willow Row Lofts</h2>
-        <p class="what">Walk room to room in 3D from the listing: from above, then living, kitchen, bedroom and terrace.</p>
-        <div class="sell owner-only"><div><b data-price="estate.setup">$500</b><span>per phone-scan 3D tour</span></div><div><b data-price="estate.listing">$25/mo</b><span>hosting per tour</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"I scan your space with a phone; buyers walk through it on the train and only book the viewings they mean."</p>
-        <a class="btn primary" href="estate/">Open the demo</a>
-      </div>
-    </article>
-    <article class="demo">
-      <a class="shot" href="shed/" aria-label="Open the shed builder demo"><img src="shed/thumb.jpg" width="560" height="476" alt="The shed builder sample: a red shed in 3D with the price beside it" loading="lazy"></a>
-      <div class="in">
-        <span class="kind">Sheds · pergolas · carports · trailers</span>
-        <h2>Cedar Hollow Sheds</h2>
-        <p class="what">Pick size, roof, colour and extras: the shed and its price change as you tap, and the build goes with the quote.</p>
-        <div class="sell owner-only"><div><b data-price="shed.setup">$3,500</b><span>configurator-lite</span></div><div><b data-price="shed.month">$99/mo</b><span>hosting + price updates</span></div></div>
-        <p class="pitch owner-only"><em>Say in 10 seconds</em>"Your customers price their own shed at 10 pm and send you the build."</p>
-        <a class="btn primary" href="shed/">Open the demo</a>
-      </div>
-    </article>
-  </div>
-
-  <section class="theirs owner-only" aria-labelledby="theirsH"><h2 id="theirsH">Make it theirs</h2>
-    <p class="soft" style="margin-top:6px;font-size:.9375rem">Type the prospect's name: the demo opens with their name, town and number in it. Nothing is saved or sent; it is all in the link.</p>
+  <details class="fold owner-only" id="theirsBox"><summary>Put their name on one</summary>
+    <p>Type the shop's name. The sample opens with their name, town and number in it. Nothing is saved or sent; it is all in the link.</p>
     <form id="theirs" class="theirs-form">
       <label class="field">Business name<input name="biz" maxlength="40" autocomplete="off" placeholder="e.g. Rosa's Pizzeria" required></label>
       <div class="two-col"><label class="field">Town<input name="city" maxlength="30" autocomplete="off" placeholder="e.g. Springfield"></label>
         <label class="field">Their phone<input name="tel" type="tel" maxlength="16" autocomplete="off" placeholder="555 010 0199"></label></div>
-      <label class="field">Demo<select name="demo"><option value="roofer">Roofer · contractor</option><option value="detailer">Detailer · dealer</option><option value="restaurant">Restaurant · café</option><option value="estate">Real estate · venue</option><option value="shed">Sheds · builders</option></select></label>
+      <label class="field">Demo<select name="demo"><option value="roofer">Roofer · contractor</option><option value="detailer">Detailer · dealer</option><option value="restaurant">Restaurant · café</option></select></label>
       <div class="two-col"><button class="btn primary" type="submit">Open their demo</button><button class="btn ghost" type="button" id="copy">Copy the link</button></div>
       <p class="fine" id="copied" role="status" aria-live="polite"></p>
     </form>
-  </section>
-
-  <section class="how owner-only"><h2>How to use it in a pitch</h2>
+  </details>
+  <details class="fold owner-only"><summary>How to use it in a shop</summary>
     <ol><li>Open the sample closest to their trade before you walk in.</li>
-      <li>Hand them the phone on the picture: "drag it". Let them play for 10 seconds; say nothing.</li>
-      <li>Tap "Book" so they see the request land, then: "This, with your name and your own photos."</li></ol></section>
-  <p class="fine soft">Sample sites. The businesses, people, reviews, addresses and 555 phone numbers are made up.</p>
+      <li>Hand them the phone and say "drag it". Let them play for ten seconds. Say nothing.</li>
+      <li>Then: "This, with your name and your own photos."</li></ol></details>
+  <p class="fine made-up">Sample sites. The businesses, people, prices, addresses and 555 phone numbers are made up.</p>
 </main>
 <script>(function () { var f = document.getElementById('theirs'), out = document.getElementById('copied'); if (!f) return;
   function link() { var q = new URLSearchParams(); ['biz', 'city', 'tel'].forEach(function (k) { var v = f.elements[k].value.trim(); if (v) q.set(k, v); });
@@ -295,5 +254,11 @@ html.client .owner-only { display: none !important; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, no); else no(); }); })();</script>
 <script>(function () { var c = document.getElementById('client'), h = document.documentElement; if (!c) return; c.checked = h.classList.contains('client');
   c.addEventListener('change', function () { h.classList.toggle('client', c.checked); try { localStorage.setItem('agency.demos.client', c.checked ? '1' : '0'); } catch (e) { /* private mode */ } }); })();</script>
+<script src="show.js?v=1"></script>
+<script>(function () {   /* the trade he is looking at is marked in the row, and the row follows */
+  var links = Array.from(document.querySelectorAll('.trades a')), now = null; if (!('IntersectionObserver' in window)) return;
+  function mark(id) { links.forEach(function (a) { var on = a.getAttribute('href') === '#' + id; if (on) { if (now === a) return; now = a; a.setAttribute('aria-current', 'true'); var r = a.parentNode; r.scrollTo({ left: a.offsetLeft - r.offsetLeft - parseFloat(getComputedStyle(r).paddingLeft) }); } else a.removeAttribute('aria-current'); }); }
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); }); }, { rootMargin: '-35% 0px -60% 0px' });
+  document.querySelectorAll('.demo').forEach(function (d) { io.observe(d); }); })();</script>
 </body>
 </html>

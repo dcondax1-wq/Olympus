@@ -1,0 +1,47 @@
+/* THE AGENCY TAB, wave 12-26 (lane showcase): the road to the first client, the slot for the new websites, the samples as moving pictures.
+   Loaded after agencybot.css and hs.css; the sizes for iPad and computer are at the end (agency-wide.css places the blocks). */
+
+/* ---------- the road: four steps, one lit ---------- */
+.ab-road { padding: 10px var(--hs-gut) 4px; display: grid; gap: 10px; }
+.ab-road-h { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 400 15px/1.3 var(--hs-font); color: var(--hs-ink2); }
+.ab-road-h b { font-weight: 600; color: var(--hs-ink); }
+.ab-road ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; list-style: none; margin: 0; padding: 0; }
+.hs .ab-road a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; border-radius: 23px; background: var(--hs-fill2); font: 500 15px/1 var(--hs-font); color: var(--hs-ink); }
+.ab-road i { font: 600 15px/1 var(--hs-font); color: var(--hs-ink2); }
+.hs .ab-road a[aria-current] { background: var(--hs-acc); color: var(--hs-on-acc); font-weight: 600; }
+.ab-road a[aria-current] i { color: inherit; }
+.ab-road a.done i { color: var(--hs-acc); }
+.ab-road a:focus-visible { outline: 2px solid var(--hs-ink); outline-offset: 2px; }
+html[data-scheme="light"] .ab-road { padding-top: 16px; }
+
+/* ---------- the slot: 5 new websites ready ---------- */
+.ab-fresh { padding: 12px var(--hs-gut) 6px; }
+
+/* ---------- the samples: one large picture at a time, the next one looking in ---------- */
+.ab-samples { scroll-margin-top: 20px; }
+.ab-deck { scroll-margin-top: 90px; }
+.ab-shows { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 var(--hs-gut); margin: 0 calc(-1 * var(--hs-gut)); padding: 2px var(--hs-gut); min-height: 560px; scrollbar-width: none; }
+.ab-shows::-webkit-scrollbar { display: none; }
+.ab-one { flex: 0 0 min(76vw, 320px); scroll-snap-align: start; display: block; }
+.ab-one .shot { aspect-ratio: 390 / 640; border-radius: var(--hs-r); box-shadow: 0 0 0 1px var(--hs-line); }
+.ab-one b { display: block; margin-top: 14px; font: 600 20px/1.2 var(--hs-disp); letter-spacing: -.02em; }
+.ab-one span { display: block; margin-top: 3px; font: 400 16px/1.38 var(--hs-font); color: var(--hs-ink2); }
+.ab-page .ab-go { position: relative; margin-top: 18px; padding-right: 28px; border-top: 1px solid var(--hs-line); border-bottom: 1px solid var(--hs-line); }
+.ab-page .ab-go::after { content: ""; position: absolute; right: 4px; top: 50%; width: 8px; height: 8px; border: solid var(--hs-ink3); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+
+@media (min-width: 700px) {
+  .ab-page .ab-road-h { font-size: 17px; }
+  .hs.ab-page .ab-road a:not([aria-current]) { background: var(--hs-bg); }
+  .ab-page .ab-one:first-child :is(img, video) { object-position: 0 0; }
+  .ab-page .ab-shows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; margin: 0; padding: 0; min-height: 0; overflow: visible; }
+  .ab-page .ab-one .shot { aspect-ratio: 1280 / 800; }
+  .ab-page .ab-one:first-child { grid-column: 1 / span 2; grid-row: 1 / span 2; display: flex; flex-direction: column; }
+  .ab-page .ab-one:first-child .shot { flex: 1 1 auto; aspect-ratio: auto; }          /* the best one: as tall as the two beside it */
+  .ab-page .ab-one:first-child b { font-size: 26px; }
+  .ab-page .ab-one:nth-child(n + 10) { display: none; }                                /* three whole rows; the rest is one tap away */
+}
+@media (min-width: 700px) and (max-width: 999px) {
+  .ab-page .ab-shows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ab-page .ab-one:first-child { grid-row: auto; } .ab-page .ab-one:first-child .shot { aspect-ratio: 1280 / 800; }
+}
+@media (hover: hover) { .ab-one .shot:hover { box-shadow: 0 0 0 2px var(--hs-acc); } }
