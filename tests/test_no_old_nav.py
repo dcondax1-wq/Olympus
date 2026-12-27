@@ -47,11 +47,11 @@ def read(rel):
 
 
 # the folders of the current app (olympus/gate-nav.js KEEP) and the old navigation shells
-KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research|deepfield|kalshilab|memelab)$")   # oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22, deepfield/ + kalshilab/ since 12-25
+KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research|deepfield|kalshilab|memelab)$")   # oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22, deepfield/ + kalshilab/ since 12-25, memelab/ since 12-26
 # the current tool pages that wear the new frame (renaissance/chrome.js): the KEEP folders but renaissance/ itself (its own frame), the
 # old JARVIS shell, aether/ (a 3D view) and the public client pages (agency demos, audits, showcase, factory, the caller portal)
 FRAMED = re.compile(r"^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$")
-PUBLIC = re.compile(r"^agency/(demos|audit|showcase|factory|portal|f|launch|intake)/")
+PUBLIC = re.compile(r"^agency/((demos|audit|showcase|factory|portal|f|launch|intake|ads)/|(reviews/show|seo/(report|sample)|kit/film/hero|leads/audit)\.html)")   # the same list as chrome.js PUBLIC
 # a full-screen view the owner holds up to a shop owner (always dark, no tab bar): not the frame, but its own way back is checked
 SHOW = {"agency/melt.html": "/renaissance/agency.html"}
 SHELLS = re.compile(r"^(gate|hub|atlas|omega|world)$")
@@ -189,6 +189,10 @@ FRAME = r"""() => {
   const back = document.querySelector('[data-oc="top"] a[data-oc="back"]');
   return {
     off: document.documentElement.hasAttribute('data-oc-off'),
+    // a tool page with its own top row (<html data-oc-own="area">, 12-26): its own visible way back + the light / dark button, and the same bar
+    own: document.documentElement.getAttribute('data-oc-own') || '',
+    ownBack: ([...document.querySelectorAll('a[href]')].filter((a) => { const r = a.getBoundingClientRect(); return !a.closest('nav.oc-tabbar') && r.height > 0 && r.top < 110 && /\/renaissance\/[a-z]+\.html$/.test(a.href.split(/[?#]/)[0]); })[0] || {}).href || '',
+    ownThm: vis('[data-theme-slot] #thm-btn'),
     top: !!document.querySelector('[data-oc="top"]'), back: back ? back.href : '',
     thm: !!document.querySelector('[data-oc="top"] [data-theme-slot] #thm-btn'),
     tab: !!document.querySelector('nav.oc-tabbar[data-oc="tabbar"]'),
@@ -296,7 +300,10 @@ with AK.browser() as br:
             framed_pages.append(short(norm(fin)))
             back_ok = frame["back"].startswith(origin + "/renaissance/") and frame["back"].endswith(".html")
             tabs_ok = frame["tabs"] == ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"]
-            if not (frame["top"] and back_ok and frame["thm"] and frame["tab"] and tabs_ok):
+            if frame["own"]:
+                if not (frame["ownBack"].startswith(origin + "/renaissance/") and frame["ownThm"] and frame["tab"] and tabs_ok and not frame["top"]):
+                    no_frame.append(f"{short(norm(fin))}: own row: back={short(frame['ownBack']) if frame['ownBack'] else ''} button={frame['ownThm']} tabbar={frame['tab']} tabs={tabs_ok}")
+            elif not (frame["top"] and back_ok and frame["thm"] and frame["tab"] and tabs_ok):
                 no_frame.append(f"{short(norm(fin))}: top={frame['top']} back={short(frame['back'])} button={frame['thm']} tabbar={frame['tab']} tabs={tabs_ok}")
         for link in got["links"]:
             why = old_screen(link, HOST)
@@ -319,7 +326,7 @@ with AK.browser() as br:
     check("b. no reachable page shows the old frame (NQ dock, floating PC pill, seal, Ask ring, 'Go to', breadcrumb, Tour)", not old_frame, old_frame[:10])
     print("   new frame on:", " ".join(sorted(set(framed_pages))))
     check(f"b. every current tool page reached ({len(set(framed_pages))}) wears the new frame: back into renaissance/, the light / dark button, the tab bar",
-          len(set(framed_pages)) >= 15 and not no_frame, no_frame[:10] or len(set(framed_pages)))
+          len(set(framed_pages)) >= 15 and not no_frame, no_frame[:20] or len(set(framed_pages)))
     for must in ("/nq/alerts.html", "/nq/brains.html", "/nq/market.html", "/nq/orderflow.html", "/nq/payouts.html", "/journal/", "/kalshi/",
                  "/ledger/", "/business/taxes.html", "/settings/"):
         # (a page may add its own ?query on load, e.g. nq/brains.html?s=lit: the path counts)

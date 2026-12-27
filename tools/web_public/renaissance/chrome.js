@@ -10,7 +10,7 @@
  * (olympus/olympus.js), the breadcrumb, "Go to" and the "Main copy" chips (olympus/gate-nav.js), the AGORA shell's back row and
  * compact bar (olympus/agora-ui.js); an old in-page "← NQ" / "← Olympus" / "← Business" back link is folded into the top row.
  * Loaded by those shared scripts (so every page that used them changes at once) and directly by the pages the Home lists:
- *     <script src="../renaissance/chrome.js?v=14" defer></script>      (+ chrome.css in <head>: no jump at first paint)
+ *     <script src="../renaissance/chrome.js?v=15" defer></script>      (+ chrome.css in <head>: no jump at first paint)
  * A page may name its area: <html data-oc-area="money"> (trading | money | jarvis | planner | agency | home), the scheme it was drawn in:
  * <html data-oc-base="light"> (the Modern / Weekly Command skins are found by themselves); <html data-oc-off> opts out (the NQ lab frame).
  * Never inside a frame, never on a Renaissance page (they carry their own), never on the public client pages (agency demos, audits,
@@ -33,8 +33,8 @@
   if (framed) html.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: the host's frame (chrome.css: no tab bar room, no lift)
   // three Renaissance pages were drawn without the bottom bar (t-feel 12-25): they get the bar only, their own top row stays. Asked for by
   // feel.js. Home (its cards are the switcher), the films and the full-screen 3D views keep none.
-  var BARE = { 'renaissance/personal.html': 'home', 'renaissance/portfolio.html': 'home', 'renaissance/night.html': 'jarvis' }[path];
-  if (!BASE || framed || (top === 'renaissance' && !BARE) || PUBLIC.test(path) || html.hasAttribute('data-oc-off')) { W.OlyChrome = { on: false }; return; }
+  var BARE = { 'renaissance/personal.html': 'home', 'renaissance/portfolio.html': 'home', 'renaissance/night.html': 'jarvis' }[path] || html.getAttribute('data-oc-own');   // <html data-oc-own="agency">: a tool page with its own back link and light / dark button (12-26): the bottom bar only
+  if (!BASE || framed || (top === 'renaissance' && !BARE) || (PUBLIC.test(path) && !html.getAttribute('data-oc-own')) || html.hasAttribute('data-oc-off')) { W.OlyChrome = { on: false }; return; }
 
   // the area of a folder: [area, back label, back page (renaissance/), tab id]
   var AREA = {
@@ -82,7 +82,7 @@
     if (html.getAttribute('data-oc-base') === 'light' && !html.hasAttribute('data-theme-default')) html.setAttribute('data-theme-default', 'light');   // until the owner taps: as drawn
     html.setAttribute('data-theme-own', '');   // these pages style data-theme for their own look (agora, kalshi): theme.js sets data-scheme only
     if (d.querySelector('script[src*="renaissance/theme.js"]')) return;
-    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=12'; (d.head || html).appendChild(s);
+    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=13'; (d.head || html).appendChild(s);
   }
   function backIcon() {
     var s = d.createElementNS(SVG, 'svg'), p = d.createElementNS(SVG, 'path');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme-default="light">
+<html data-oc-own="agency" lang="en" data-theme-default="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,9 +8,11 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F7FB">
 <title>Site maker</title>
-<script src="../../renaissance/theme.js?v=12"></script>
+<script src="../../renaissance/theme.js?v=13"></script>
 <link rel="stylesheet" href="make.css?v=1">
 <link rel="stylesheet" href="../rooms.css?v=1">
+<link rel="stylesheet" href="../../renaissance/chrome.css?v=5">
+<script src="../../renaissance/chrome.js?v=15" defer></script><!-- the bottom tab bar; the page keeps its own top row -->
 </head>
 <body>
 <header class="wrap top rm-bar"><a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></header>
@@ -59,6 +61,6 @@
 </dialog>
 <dialog id="pastebox" aria-labelledby="h-paste"><form method="dialog"><h3 id="h-paste">Paste an intake</h3><textarea id="paste-t" rows="8" aria-label="Intake text"></textarea><p class="note" id="paste-e" role="alert"></p><div class="row"><button class="b p" id="paste-ok" value="ok">Use it</button><button class="b" value="no">Cancel</button></div></form></dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script type="module" src="make.js?v=1"></script>
+<script type="module" src="make.js?v=2"></script>
 </body>
 </html>

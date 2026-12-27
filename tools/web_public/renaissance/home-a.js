@@ -269,7 +269,12 @@ function build() {
   const all = $('#wall'), R = (W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []; let n = 0;
   R.forEach((r) => {
     const d = el('details', 'hs-fold'), s = el('summary', null, r.name); s.appendChild(el('small', null, String(r.items.length))); d.id = 'pages-' + r.id; d.appendChild(s);
-    r.items.forEach((it) => { const x = row(it.href, it.t, it.d); if (isNew(it)) $('b', x).appendChild(el('span', 'ha-new', 'New')); d.appendChild(x); n += 1; });
+    /* a big area is sorted in groups (rooms.js "g"): the first one is open, each other one is a line with its count, one tap away */
+    let g = r.items[0] && r.items[0].g, into = d;
+    r.items.forEach((it) => {
+      if (it.g !== g) { g = it.g; const k = r.items.filter((q) => q.g === g).length, gs = el('summary', null, g); gs.appendChild(el('small', null, String(k)));
+        into = el('details', 'ha-grp'); into.dataset.g = r.id + '/' + g; into.appendChild(gs); d.appendChild(into); }
+      const x = row(it.href, it.t, it.d); if (isNew(it)) $('b', x).appendChild(el('span', 'ha-new', 'New')); into.appendChild(x); n += 1; });
     all.appendChild(d); FOLDS[r.id] = d;
   });
   $('#walln').textContent = plural(n, 'page');
@@ -375,8 +380,8 @@ const hit = (hay, w) => hay.includes(w) || (w.length > 3 && /s$/.test(w) && hay.
 function search() {
   const q = norm(find.value).trim(), was = D.body.classList.contains('ha-searching'); D.body.classList.toggle('ha-searching', !!q); res.textContent = ''; res.hidden = !q; if (!q) return;
   const words = q.split(/\s+/), hits = [];
-  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hit(hay, w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
-  hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, r.name + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
+  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name + ' ' + (it.g || '')); if (words.every((w) => hit(hay, w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
+  hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, (it.g && it.g !== 'Start here' ? it.g : r.name) + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
   if (!hits.length) res.appendChild(el('p', 'hs-quiet', 'Nothing called "' + find.value.trim() + '". Try a word like chart, payout or tasks.'));
   if (!was) W.scrollTo({ top: $('.ha-find').getBoundingClientRect().top + W.scrollY - 64, behavior: 'auto' });
 }
@@ -398,10 +403,10 @@ D.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 /* Back returns to the same place */
 const KEY = 'oly.home.place';
-W.addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ y: W.scrollY, q: find.value, open: IDS.filter((id) => FOLDS[id] && FOLDS[id].open) })); } catch (e) { /* */ } });
+W.addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ y: W.scrollY, q: find.value, open: IDS.filter((id) => FOLDS[id] && FOLDS[id].open), grp: [...D.querySelectorAll('.ha-grp[open]')].map((x) => x.dataset.g) })); } catch (e) { /* */ } });
 function restore() {
   let p = null; try { if (performance.getEntriesByType('navigation')[0].type === 'back_forward') p = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* the top */ }
-  if (!p) return; (p.open || []).forEach((id) => { if (FOLDS[id]) FOLDS[id].open = true; }); if (p.q) { find.value = p.q; search(); } requestAnimationFrame(() => W.scrollTo(0, p.y || 0));
+  if (!p) return; (p.open || []).forEach((id) => { if (FOLDS[id]) FOLDS[id].open = true; }); D.querySelectorAll('.ha-grp').forEach((x) => { if ((p.grp || []).includes(x.dataset.g)) x.open = true; }); if (p.q) { find.value = p.q; search(); } requestAnimationFrame(() => W.scrollTo(0, p.y || 0));
 }
 
 function dateLine() { put($('#wdate'), mdy(etParts(Date.now() / 1000).ymd)); }

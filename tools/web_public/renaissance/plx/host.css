@@ -70,3 +70,8 @@
 @media (prefers-reduced-motion: reduce) { .wc .plx-mod.opened { animation: none; } }
 /* a part's own page has its own buttons: the planner's Add would lie over them */
 body.wc:has(#view > .wc-x) .wc-fab { display: none; }
+
+/* one folded part alone on its line looks like every other fold of the page (.wc-fold): same corner, same size of words */
+.wc [data-plx] > .plx-fold:only-child .plx-line { min-height: 60px; padding: 8px var(--wc-pad); gap: var(--wc-s3); border-radius: var(--wc-r); }
+.wc [data-plx] > .plx-fold:only-child .plx-line b { font-size: var(--wc-fs-panel); line-height: 24px; font-weight: 650; }
+.wc .plx-line > svg:first-child { width: 20px; height: 20px; color: var(--wc-blue-i); flex: none; }

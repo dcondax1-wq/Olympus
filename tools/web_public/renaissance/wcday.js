@@ -9,7 +9,7 @@ import * as C from './plancore.js?v=7';
 import { A, h, now, save, commit, snap, sheet, toast, icon, ico, openTask, toggleDone,
   wcPanel, wcCheck, wcNum, wcBar, wcProg, wcChip, wcBtn, wcEmpty, slot, textSheet, lsGet, lsSet, CAT_ICON, catColor, whereOf } from './planui.js?v=9';
 import { itemsFor, openItem, openEvent, openPlan, openReplan } from './plancal.js?v=11';
-import { dateBar, newHabit } from './wcweek.js?v=9';
+import { dateBar, newHabit } from './wcweek.js?v=10';
 import { heroCard } from './wchero.js?v=6';
 import { ribbon, placeNext } from './wcribbon.js?v=4';
 import { dawn, slotCard, offered } from './wcdawn.js?v=7';

@@ -16,8 +16,8 @@ import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, fi
 import { renderCal, openEvent, openItem } from './plancal.js?v=11';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=9';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=9';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=9';
-import { renderDaily } from './wcday.js?v=14';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=10';
+import { renderDaily } from './wcday.js?v=15';
 import { gestures, arm } from './wcgest.js?v=4';
 
 /* ------------------------------------------------------------------ routes */
@@ -132,7 +132,7 @@ function deptTitle(id) {
 const X = { host: undefined, id: '', el: null, info: null, from: '#daily' };
 function hostCall(fn, ...a) { try { const f = X.host && X.host[fn]; return typeof f === 'function' ? f(...a) : undefined; } catch (e) { console.warn('Planner parts: ' + fn, e); return undefined; } }
 function loadHost() {
-  import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
+  import('./plx/host.js?v=2').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
     import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   // ahead of time: the tap itself opens it, so the iPhone keyboard comes up
     hostCall('start', { C, ui: UI, A, go, toast, sheet, render, cold: X.cold }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
     /* opened straight on #more/focus, /habits or /reviews: the part's page takes over as soon as the list of parts is here */
