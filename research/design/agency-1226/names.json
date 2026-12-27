@@ -1,0 +1,611 @@
+{
+ "checked": "2026-12-26 23:37 ET",
+ "how": {
+  "com": "Verisign registry (RDAP), each name asked twice; 404 = no record = free at that minute. The shop checkout has the last word (a few free names are sold at a higher price).",
+  "used": "Two web searches per name, exact words. A search cannot prove that nobody uses a name.",
+  "phone": "Judged by ear rules (spelling traps, sound-alikes, length), not tested on people.",
+  "not_checked": [
+   "Maryland business register (free search, 2 minutes, before you pay for anything)",
+   "US trademark register (free search at uspto.gov)",
+   "Instagram and Facebook names"
+  ],
+  "pool": "485 addresses asked, 248 free"
+ },
+ "dropped": [
+  {
+   "name": "Big Shop Dog",
+   "why": "Shop Dog Marketing builds websites for auto repair shops",
+   "source": "https://shopdogmarketing.com/"
+  },
+  {
+   "name": "Big Green Sign",
+   "why": "The Big Green Sign Company, LLC makes highway signs in Georgia",
+   "source": "https://www.city-data.com/business-entities/GA/THE-BIG-GREEN-SIGN-COMPANY-LLC-12098405-GA.html"
+  },
+  {
+   "name": "Three Ladders",
+   "why": "Three Ladders Marketing exists near Seattle",
+   "source": "https://threeladdersmarketing.com/"
+  },
+  {
+   "name": "Red Porch",
+   "why": "Red Porch Agency makes websites",
+   "source": "https://trends.builtwith.com/agency/Red-Porch-Agency"
+  },
+  {
+   "name": "Bright Red Barn",
+   "why": "Red Barn Media Group sells marketing to contractors",
+   "source": "https://fieldedge.com/?p=47329"
+  }
+ ],
+ "names": [
+  {
+   "name": "Main & Bright",
+   "score": 9.0,
+   "why": "Every town has a Main Street, so it fits a roofer, a dentist and a restaurant alike. Says what you do: make the shop on Main the bright one.",
+   "com": "mainandbright.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Main & Rose, branding agency, Denver",
+     "source": "https://clutch.co/profile/main-rose-0",
+     "risk": "low: other word, other state"
+    },
+    {
+     "who": "Might & Main, design agency",
+     "source": "https://www.dexigner.com/directory/detail/28166",
+     "risk": "low"
+    },
+    {
+     "who": "mainbright.com belongs to someone (no page opened)",
+     "source": "https://rdap.verisign.com/com/v1/domain/mainbright.com",
+     "risk": "low: a caller who forgets 'and' lands there"
+    }
+   ],
+   "phone": "Three plain words, spelled as said. Sounds like 'merry and bright', which helps it stick. Say 'main AND bright, all one word dot com'.",
+   "verdict": "top 8",
+   "rank": 1
+  },
+  {
+   "name": "Handsome Truck",
+   "score": 8.8,
+   "why": "Contractors love their trucks. It makes them grin, and nobody forgets it. The strongest name for the trades, a little less natural for a dentist.",
+   "com": "handsometruck.com",
+   "com_free": true,
+   "used_by": [],
+   "phone": "Two clear words. The one spelling trap is 'handsom'; handsomtruck.com is free too.",
+   "verdict": "top 8",
+   "rank": 2
+  },
+  {
+   "name": "Proud Ladder",
+   "score": 8.4,
+   "why": "Every trade owns a ladder, and proud is how they feel about good work. Also a quiet picture for climbing up.",
+   "com": "proudladder.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Only throw-away code folders on GitHub, no business",
+     "source": "https://github.com/uxbenitatarr/proud-ladder",
+     "risk": "none"
+    },
+    {
+     "who": "Ladder Creative LLC, web and print design, Colorado",
+     "source": "https://laddercreative.com/",
+     "risk": "low: shares one word, same trade"
+    },
+    {
+     "who": "Blue Ladders Web Design, Philadelphia",
+     "source": "https://www.designrush.com/agency/profile/blue-ladders-web-design",
+     "risk": "low to middle: shares one word, same trade, about 150 miles away"
+    }
+   ],
+   "phone": "Clear, short, spelled as said.",
+   "verdict": "top 8",
+   "rank": 3
+  },
+  {
+   "name": "They Ring First",
+   "score": 8.3,
+   "why": "It is the whole promise in three words: when someone needs a roofer, yours is the phone that rings first.",
+   "com": "theyringfirst.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Ring Ring Marketing, for funeral homes",
+     "source": "https://www.ringringmarketing.com/",
+     "risk": "low: shares one word"
+    }
+   ],
+   "phone": "Easy words. Said fast, 'they' can sound like 'the', so take theringfirst.com as well (free). As a company name it needs a beat: 'We're called They Ring First.'",
+   "verdict": "top 8",
+   "rank": 4
+  },
+  {
+   "name": "Tall Red Sign",
+   "score": 8.1,
+   "why": "You see a tall red sign from the highway. The agency's site already is a shop sign with one red light, so nothing has to be redrawn.",
+   "com": "tallredsign.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Red Sign Company, sign maker, Hobbs, New Mexico",
+     "source": "https://www.yellowpages.com/hobbs-nm/mip/red-sign-company-500244505",
+     "risk": "low: far away, makes real signs"
+    }
+   ],
+   "phone": "Three short words, no spelling trap.",
+   "verdict": "top 8",
+   "rank": 5
+  },
+  {
+   "name": "Good Looking Shop",
+   "score": 7.9,
+   "why": "A compliment every owner wants to hear. Works for a salon, a garage or a deli.",
+   "com": "goodlookingshop.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Good Looking Design, web design agency (Brighton, England listing)",
+     "source": "https://evolve.siliconbrighton.com/partners/good-looking-design",
+     "risk": "middle: same trade, two of three words, other country"
+    }
+   ],
+   "phone": "Very easy. Some will write 'good lookin'; goodlookinshop.com is free.",
+   "verdict": "top 8",
+   "rank": 6
+  },
+  {
+   "name": "Hammer & Sign",
+   "score": 7.8,
+   "why": "Two things you can hold. Tells a tradesman you speak their language and you hang their name up high.",
+   "com": "hammerandsign.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Hammer Sign Services, Inc., sign maker, Dallas, Texas",
+     "source": "https://www.buzzfile.com/business/Hammer-Sign-Services,-Inc.-214-317-9278",
+     "risk": "low to middle: close words, makes real signs, far away"
+    }
+   ],
+   "phone": "Clear. Risk: some will think you make wooden signs, so say 'we do websites' right after.",
+   "verdict": "top 8",
+   "rank": 7
+  },
+  {
+   "name": "Mailbox & Main",
+   "score": 7.7,
+   "why": "Sounds like directions in a small town: friendly, local, trusted. Good for shops and restaurants.",
+   "com": "mailboxandmain.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Mailbox Merchants, mail advertising, Portland, Oregon",
+     "source": "https://clutch.co/profile/mailbox-merchants",
+     "risk": "low"
+    },
+    {
+     "who": "Mizzen+Main, a clothing brand that sounds alike",
+     "source": "https://www.postpilot.com/case-studies/mizzen-main-outersignal",
+     "risk": "low: other trade"
+    }
+   ],
+   "phone": "Clear and spelled as said. 'Mailbox' may make people think of flyers or email.",
+   "verdict": "top 8",
+   "rank": 8
+  },
+  {
+   "name": "Handsome Barn",
+   "score": 7.4,
+   "why": "Frederick County is barn country. Warm and a little funny.",
+   "com": "handsomebarn.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Handsome Hollow, a barn wedding place in the Catskills",
+     "source": "https://www.handsomehollow.com/",
+     "risk": "low: other trade"
+    }
+   ],
+   "phone": "Clear; same 'handsom' trap.",
+   "verdict": "good, but Handsome Truck is stronger",
+   "rank": 9
+  },
+  {
+   "name": "Tall Ladder Studio",
+   "score": 7.2,
+   "why": "Easy picture, right for roofers.",
+   "com": "tallladderstudio.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Ladder Creative LLC, web and print design, Colorado",
+     "source": "https://laddercreative.com/",
+     "risk": "low to middle"
+    },
+    {
+     "who": "TALL Creative Studios, video",
+     "source": "https://theorg.com/org/tall-creative-studios",
+     "risk": "low"
+    }
+   ],
+   "phone": "Easy to say, bad to write: three L's in a row in the address.",
+   "verdict": "Proud Ladder does it better",
+   "short_com": "tallladder.com is free too",
+   "rank": 10
+  },
+  {
+   "name": "Junkyard Bright",
+   "score": 7.1,
+   "why": "Nobody else sounds like it. Great for garages and detailers.",
+   "com": "junkyardbright.com",
+   "com_free": true,
+   "used_by": [],
+   "phone": "Clear.",
+   "verdict": "too rough for a dentist or a med spa",
+   "rank": 11
+  },
+  {
+   "name": "Booked Until June",
+   "score": 7.0,
+   "why": "The result every contractor wants.",
+   "com": "bookeduntiljune.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Common phrase, no company found",
+     "source": "https://ludwig.guru/s/fully+booked+until",
+     "risk": "low"
+    },
+    {
+     "who": "BOOKED & BUSY AGENCY, trademark filing",
+     "source": "https://trademarks.justia.com/986/08/booked-busy-98608881.html",
+     "risk": "low"
+    }
+   ],
+   "phone": "Easy, but people write until, till and til. And in May it stops making sense.",
+   "verdict": "reads like a promise you would have to keep",
+   "rank": 12
+  },
+  {
+   "name": "Loud Hammer Studio",
+   "score": 7.0,
+   "why": "Strong, short, sounds like a job site.",
+   "com": "loudhammerstudio.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Someone took loudhammer.com on Dec 2, 2026",
+     "source": "https://rdap.verisign.com/com/v1/domain/loudhammer.com",
+     "risk": "middle to high: somebody may be opening under this name right now"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "was a favorite until that",
+   "short_com": "loudhammer.com is taken",
+   "rank": 13
+  },
+  {
+   "name": "Main Street Loud",
+   "score": 6.9,
+   "why": "Small town and noise in one.",
+   "com": "mainstreetloud.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Several agencies named LOUD, for example in Calgary",
+     "source": "https://techbehemoths.com/company/loud-marketing",
+     "risk": "middle: crowded word in this trade"
+    }
+   ],
+   "phone": "Clear, though the order feels turned around.",
+   "verdict": "crowded word",
+   "rank": 14
+  },
+  {
+   "name": "Orange Truck Studio",
+   "score": 6.8,
+   "why": "Color plus truck sticks after one call.",
+   "com": "orangetruckstudio.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "The Orange Studio, marketing, Amsterdam",
+     "source": "https://www.theorangestudio.com/",
+     "risk": "middle: two of three words, same trade"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "too many 'Orange' agencies",
+   "short_com": "orangetruck.com is taken",
+   "rank": 15
+  },
+  {
+   "name": "Loud Barn Studio",
+   "score": 6.8,
+   "why": "Odd in a good way, local.",
+   "com": "loudbarnstudio.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Red Barn Studio is a very common name, for example",
+     "source": "https://www.redbarnstudioaz.com/",
+     "risk": "low"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "sounds like a music place",
+   "short_com": "loudbarn.com is taken",
+   "rank": 16
+  },
+  {
+   "name": "Sign & Ladder",
+   "score": 6.7,
+   "why": "A sign and the ladder to hang it.",
+   "com": "signandladder.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Ladder safety sign sellers fill the search",
+     "source": "https://www.mysafetysign.com/ladder-safety-signs",
+     "risk": "low: but hard to be found"
+    }
+   ],
+   "phone": "'Sign and ladder' runs together when said fast.",
+   "verdict": "hard to find on Google",
+   "rank": 17
+  },
+  {
+   "name": "Neon Ladder",
+   "score": 6.6,
+   "why": "Bright picture, great logo.",
+   "com": "neonladder.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Neon, web design, Toronto",
+     "source": "https://clutch.co/profile/neon-0",
+     "risk": "middle"
+    },
+    {
+     "who": "Neon Ambition, marketing, Austin",
+     "source": "https://neonambition.com/locations/digital-marketing-agency-austin/web-design-development/",
+     "risk": "middle"
+    },
+    {
+     "who": "A song by the band Sleepover",
+     "source": "https://bandsleepover.bandcamp.com/track/neon-ladder",
+     "risk": "none"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "many agencies start with Neon",
+   "rank": 18
+  },
+  {
+   "name": "Big Yellow Sign",
+   "score": 6.5,
+   "why": "The easiest name here to remember.",
+   "com": "bigyellowsign.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Big Yellow Signs, sign maker, Glendale, Arizona",
+     "source": "https://www.mapquest.com/us/arizona/big-yellow-signs-377744925",
+     "risk": "high: the same name plus one letter"
+    }
+   ],
+   "phone": "Perfect.",
+   "verdict": "already used by a sign maker, and yellow is near the gold you do not want",
+   "rank": 19
+  },
+  {
+   "name": "Sunny Side of Main",
+   "score": 6.4,
+   "why": "Friendly and small town.",
+   "com": "sunnysideofmain.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Sunnyside on Main, cafe, Creedmoor, North Carolina",
+     "source": "https://www.yelp.com/biz/sunnyside-on-main-deli-and-cafe-creedmoor",
+     "risk": "low to middle: other trade"
+    }
+   ],
+   "phone": "Easy but long.",
+   "verdict": "sounds like breakfast",
+   "rank": 20
+  },
+  {
+   "name": "Striped Awning",
+   "score": 6.3,
+   "why": "Every old shop front has one.",
+   "com": "stripedawning.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Awning sellers fill the search",
+     "source": "https://awntech.com/collections/striped-awnings",
+     "risk": "middle: hard to be found"
+    }
+   ],
+   "phone": "Fine to say; 'awning' is hard to spell for many.",
+   "verdict": "spelling and search both work against it",
+   "rank": 21
+  },
+  {
+   "name": "Rings All Day",
+   "score": 6.2,
+   "why": "The phone rings all day.",
+   "com": "ringsallday.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "ALLDAYRING, jewelry",
+     "source": "https://matildadept.com/en-us/collections/alldayring",
+     "risk": "low"
+    },
+    {
+     "who": "Everly Rings uses 'All Day, Every Day'",
+     "source": "https://everlyrings.com/",
+     "risk": "low"
+    }
+   ],
+   "phone": "Clear, but 'rings' can mean jewelry.",
+   "verdict": "people think of jewelry",
+   "rank": 22
+  },
+  {
+   "name": "Barn & Bell",
+   "score": 6.1,
+   "why": "Local and warm.",
+   "com": "barnandbell.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Barn & Belle, a music duo, Netherlands",
+     "source": "https://www.facebook.com/Barnbelle/",
+     "risk": "low"
+    },
+    {
+     "who": "Barn & Bale, LLC, home decor, Florida",
+     "source": "https://www.facebook.com/barnandbalellc/",
+     "risk": "low"
+    }
+   ],
+   "phone": "'Bell' and 'Belle' sound the same.",
+   "verdict": "three look-alikes",
+   "rank": 23
+  },
+  {
+   "name": "Proud Truck",
+   "score": 6.0,
+   "why": "Short, for the trades.",
+   "com": "proudtruck.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Several Proud Trucking companies, one in Marydel, Maryland",
+     "source": "https://www.dispatchff.com/carriers/dot-04414127",
+     "risk": "middle: people think you haul freight"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "sounds like a trucking company",
+   "rank": 24
+  },
+  {
+   "name": "Lamp & Hammer",
+   "score": 5.8,
+   "why": "Light and work.",
+   "com": "lampandhammer.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Arm & Hammer sounds nearly the same",
+     "source": "https://en.wikipedia.org/wiki/Arm_%26_Hammer",
+     "risk": "high: famous brand, sound-alike"
+    }
+   ],
+   "phone": "Heard as 'Arm & Hammer' by almost everyone.",
+   "verdict": "too close to a famous brand",
+   "rank": 25
+  },
+  {
+   "name": "Hometown Halo",
+   "score": 5.7,
+   "why": "Local and good.",
+   "com": "hometownhalo.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Halo Lighting WV, holiday lights, West Virginia",
+     "source": "https://halolightingwv.com/",
+     "risk": "low to middle"
+    },
+    {
+     "who": "Halo Branded Solutions, a large marketing goods company",
+     "source": "https://www.cbinsights.com/company/halo-branded-solutions",
+     "risk": "middle"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "sounds like a charity; big Halo already in marketing",
+   "rank": 26
+  },
+  {
+   "name": "Marquee Block",
+   "score": 5.6,
+   "why": "Theater sign over the street.",
+   "com": "marqueeblock.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Marquee Marketers, New York",
+     "source": "https://clutch.co/profile/marquee-marketers",
+     "risk": "middle"
+    },
+    {
+     "who": "Rental firms for 'marquee block letters'",
+     "source": "https://marqueeglow.ca/block-marquee-letters/",
+     "risk": "middle"
+    }
+   ],
+   "phone": "'Marquee' is hard to spell.",
+   "verdict": "spelling, and a crowded word",
+   "rank": 27
+  },
+  {
+   "name": "Copper Bell Studio",
+   "score": 5.5,
+   "why": "Old shop door bell.",
+   "com": "copperbellstudio.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "The Copper Bell, candles, Canada",
+     "source": "https://thecopperbell.ca/pages/about",
+     "risk": "middle: a living brand"
+    }
+   ],
+   "phone": "Clear.",
+   "verdict": "pretty, says nothing",
+   "short_com": "copperbell.com is taken",
+   "rank": 28
+  },
+  {
+   "name": "Toast of Main",
+   "score": 5.4,
+   "why": "The one everybody on Main Street talks about.",
+   "com": "toastofmain.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Toast, the restaurant cash register company",
+     "source": "https://pos.toasttab.com/blog/on-the-line/restaurant-website-design-company",
+     "risk": "high: restaurants know Toast, and it writes about restaurant websites"
+    }
+   ],
+   "phone": "Heard as food.",
+   "verdict": "every restaurant will mix it up",
+   "rank": 29
+  },
+  {
+   "name": "Truck & Bell",
+   "score": 5.2,
+   "why": "Two solid things.",
+   "com": "truckandbell.com",
+   "com_free": true,
+   "used_by": [
+    {
+     "who": "Bell Truck & Auto Repair, Baltimore, Maryland",
+     "source": "https://consumerdatastandards.com/b-companies/bell-truck-auto-repair-corporate-office.html",
+     "risk": "middle: same words, Maryland"
+    }
+   ],
+   "phone": "Sounds like 'Taco Bell' on a bad line.",
+   "verdict": "a Maryland garage has nearly this name",
+   "rank": 30
+  }
+ ]
+}
