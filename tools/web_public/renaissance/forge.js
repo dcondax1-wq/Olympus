@@ -37,6 +37,8 @@
    network play, also a skipped one, never while it plays; the worker leaves these files alone): the next open starts at once.
    Video refused (Low Power Mode): the film's last 5.6 s (the river, the landing and the summit) as an animated image; his first touch then starts the real film, with its
    sound, where the image is (a touch may start a video in Low Power Mode). Slow line and no saved copy: 6 s to start, else Home.
+   THE NAME (12-27, owner: "make the intro better so it shows like Olympus's name"): from second 5.8 a storm of crystals builds OLYMPUS behind
+   the summit, the sunrise lights it, the wind takes it by second 10.0 (scene code: research/design/intro-1227-name/).
    FILM -> PAGE (12-27): Home's top picture IS the film's last picture (number 611), same size, same place on every screen (home-a.css
    counts the same 'cover' the film uses), and the wind goes on blowing in its loop. The cover melts away over it, nothing jumps.
    NO LIGHT EDGES (owner 12-18 PM: "glitchy sometimes with white bars on the top or bottom"): while it plays the page behind is black, the
@@ -47,12 +49,13 @@
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, W = window;
   if (!el) return;
   var WIDE = false; try { WIDE = !!(W.matchMedia && matchMedia('(min-aspect-ratio: 1/1)').matches); } catch (e) {}   /* the same line as the page's own css */
-  var STD = WIDE ? 'assets/olympus-intro-wide.mp4?v=1' : 'assets/olympus-intro.mp4?v=8', TEN = WIDE ? 'assets/olympus-intro-wide-hevc.mp4?v=1' : 'assets/olympus-intro-hevc.mp4?v=1';
-  var FILM = STD, ANIM = WIDE ? 'assets/olympus-cascade-anim-wide.webp?v=1' : 'assets/olympus-cascade-anim.webp?v=5', BOX = 'le-film-v1';
+  var STD = WIDE ? 'assets/olympus-intro-wide.mp4?v=2' : 'assets/olympus-intro.mp4?v=9', TEN = WIDE ? 'assets/olympus-intro-wide-hevc.mp4?v=2' : 'assets/olympus-intro-hevc.mp4?v=2';
+  var FILM = STD, ANIM = WIDE ? 'assets/olympus-cascade-anim-wide.webp?v=2' : 'assets/olympus-cascade-anim.webp?v=6', BOX = 'le-film-v1';
   var OLD = ['assets/olympus-cascade.mp4?v=1', 'assets/olympus-cascade.mp4?v=2', 'assets/olympus-cascade-anim.webp?v=1', 'assets/olympus-reel.mp4?v=1',
     'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3', 'assets/olympus-intro.mp4?v=4',
     'assets/olympus-intro.mp4?v=5', 'assets/olympus-intro.mp4?v=6', 'assets/olympus-intro.mp4?v=7', 'assets/olympus-intro-hdr.mp4?v=1', 'assets/olympus-cascade-anim.webp?v=2',
-    'assets/olympus-cascade-anim.webp?v=3', 'assets/olympus-cascade-anim.webp?v=4', 'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
+    'assets/olympus-cascade-anim.webp?v=3', 'assets/olympus-cascade-anim.webp?v=4', 'assets/olympus-song.m4a?v=1', 'assets/olympus-intro.mp4?v=8', 'assets/olympus-intro-hevc.mp4?v=1',
+    'assets/olympus-intro-wide.mp4?v=1', 'assets/olympus-intro-wide-hevc.mp4?v=1', 'assets/olympus-cascade-anim.webp?v=5', 'assets/olympus-cascade-anim-wide.webp?v=1'];   /* saved copies these files replaced */
   var FILM_END = 6.52, END_S = 10.1, SONG_S = 10.2, ANIM_S = 5.6, ANIM_AT = 4.6, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, AWAY_MS = 10 * 60 * 1000, CUT_S = 3, MOVE_MS = 20000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
