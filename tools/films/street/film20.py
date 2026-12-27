@@ -69,7 +69,7 @@ def lights(t):
 def picture(t, out, fps=24):
     a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = cy.shoot(pose, t, tmp, .5, fps); pose(t); bpy.context.view_layer.update(); M = np.array(cam.matrix_world); ty = 12 / cam.data.lens; tx = ty * W / H; q, z = post.read(tmp)
     L = [(p, np.array([.42, .68, 1.0]) * .013, .02, None) for p in S.LAMPS] + [(s['fr'](np.array([[0, .3, 1.9]]))[0], np.array(s['col']) * .005 * v, .5, s['N']) for s, v in zip(S.SH, a) if v > .01]
-    if t < CUT: fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55; q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5)
+    if t < CUT: fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55; q = post.ground(q, z, M, tx, ty, S.LAMPS, t); q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.8)
     fd = ss(-.1, 1.0, t) * (1 - ss(19.45, 19.95, t)); post.finish(q, t, fd, 1.6).save(out + '.png'); os.replace(out + '.png', out); os.remove(tmp); return k
 if __name__ == '__main__':
     A = sys.argv

@@ -4,7 +4,7 @@ so a film can end on the page's own view. x right, y up the hill, z up, metres. 
   light(i, a)  a 0..1        lamps, window, sign and room of shop i
   up(i, k, a)                window k upstairs"""
 import json, math, os, bpy, numpy as np
-import cy
+import cy, goods as G
 HERE = os.path.dirname(os.path.abspath(__file__))
 HILL, B1, B2, HALF = .0019, -.0068, .000062, 2.5
 mid = lambda z: B1 * z * z + B2 * z**3
@@ -67,8 +67,25 @@ def _mats():
         if bs: m.set(m.b.inputs['Normal'], m.bump(m.n('TexNoise', Scale=38.0, Detail=5.0).outputs[0], bs))
         if name == 'iron': m.b.inputs['Metallic'].default_value = .7
         M[name] = m.m
-    m = N('glass'); tr = m.n('BsdfTransparent'); tr.inputs[0].default_value = (.93, .96, .97, 1); gl = m.n('BsdfGlossy'); gl.inputs['Roughness'].default_value = .015; ge = m.n('NewGeometry'); dt = m.n('VectorMath', operation='DOT_PRODUCT'); m.set(dt.inputs[0], ge.outputs['Normal']); m.set(dt.inputs[1], ge.outputs['Incoming']); F = m.math('MULTIPLY_ADD', m.math('POWER', m.math('SUBTRACT', 1.0, m.math('ABSOLUTE', dt.outputs['Value'])), 5.0), .9, .045)   # not the Fresnel node: from behind it turns into a mirror
+    m = N('glass'); tr = m.n('BsdfTransparent'); tr.inputs[0].default_value = (.93, .96, .97, 1); gl = m.n('BsdfGlossy'); gl.inputs['Roughness'].default_value = .015; ge = m.n('NewGeometry'); dt = m.n('VectorMath', operation='DOT_PRODUCT'); m.set(dt.inputs[0], ge.outputs['Normal']); m.set(dt.inputs[1], ge.outputs['Incoming']); F = m.math('MULTIPLY_ADD', m.math('POWER', m.math('SUBTRACT', 1.0, m.math('ABSOLUTE', dt.outputs['Value'])), 5.0), .9, .075)   # not the Fresnel node: from behind it turns into a mirror
     mx = m.n('MixShader'); m.set(mx.inputs[0], F); m.set(mx.inputs[1], tr.outputs[0]); m.set(mx.inputs[2], gl.outputs[0]); m.set(m.o.inputs[0], mx.outputs[0]); M['glass'] = m.m
+    for name, lo, k in (('tint', .05, .9),):              # bottle glass: thin, darker where one looks along the wall
+        m = N(name); ge = m.n('NewGeometry'); dt = m.n('VectorMath', operation='DOT_PRODUCT'); m.set(dt.inputs[0], ge.outputs['Normal']); m.set(dt.inputs[1], ge.outputs['Incoming']); c = m.math('MAXIMUM', m.math('ABSOLUTE', dt.outputs['Value']), .08); ga = m.n('Gamma'); m.set(ga.inputs[0], m.col()); m.set(ga.inputs[1], m.math('MINIMUM', m.math('DIVIDE', .55, c), 5.0))
+        tr = m.n('BsdfTransparent'); m.set(tr.inputs[0], ga.outputs[0]); gl = m.n('BsdfGlossy'); gl.inputs['Roughness'].default_value = .03; mx = m.n('MixShader'); m.set(mx.inputs[0], m.math('MULTIPLY_ADD', m.math('POWER', m.math('SUBTRACT', 1.0, c), 5.0), k, lo)); m.set(mx.inputs[1], tr.outputs[0]); m.set(mx.inputs[2], gl.outputs[0]); m.set(m.o.inputs[0], mx.outputs[0]); M[name] = m.m
+    m = N('liq'); m.set(m.b.inputs['Base Color'], m.col()); m.b.inputs['Transmission Weight'].default_value = 1; m.b.inputs['Roughness'].default_value = .02; m.b.inputs['IOR'].default_value = 1.25; M['liq'] = m.m; M['water'] = cy.glass('water_', ior=1.33)
+    for name, ro, me, bs, sc_ in (('paper', .75, 0, .0002, 300.0), ('cap', .3, 0, 0, 1), ('dry', .8, 0, .003, 120.0), ('steel', .22, 1, 0, 1), ('hide', .42, 0, .0008, 90.0), ('plaster', .7, 0, .0012, 26.0)):
+        m = N(name); m.b.inputs['Roughness'].default_value = ro; m.b.inputs['Metallic'].default_value = me; m.set(m.b.inputs['Base Color'], m.col())
+        if bs: m.set(m.b.inputs['Normal'], m.bump(m.n('TexNoise', Vector=m.n('NewGeometry').outputs['Position'], Scale=sc_, Detail=4.0).outputs[0], bs))
+        if name == 'plaster': mu = m.n('Mix', data_type='RGBA', blend_type='MULTIPLY'); mu.inputs[0].default_value = 1; m.set(mu.inputs[6], m.col()); m.set(mu.inputs[7], m.ramp(m.n('TexNoise', Vector=m.n('NewGeometry').outputs['Position'], Scale=1.1, Detail=5.0).outputs[0], .3, .7, .72, 1.0)); m.set(m.b.inputs['Base Color'], mu.outputs[2])
+        M[name] = m.m
+    for name in ('wood', 'top', 'floor'):                 # grain along the plank; dark stone with veins; worn boards
+        m = N(name); mp = m.n('Mapping', Vector=m.n('UVMap').outputs[0]) if name != 'top' else None
+        if mp: mp.inputs['Scale'].default_value = (1.6, 34, 1) if name == 'wood' else (1.2, 26, 1)
+        ns = m.n('TexNoise', Vector=mp.outputs[0] if mp else m.n('NewGeometry').outputs['Position'], Scale=1.6 if mp else 5.0, Detail=7.0, Distortion=.6 if mp else 2.0).outputs[0]; mu = m.n('Mix', data_type='RGBA', blend_type='MULTIPLY'); mu.inputs[0].default_value = 1; m.set(mu.inputs[6], m.col()); m.set(mu.inputs[7], m.ramp(ns, .32, .68, .45, 1.35) if mp else m.ramp(ns, .5, .56, .8, 1.5)); m.set(m.b.inputs['Base Color'], mu.outputs[2])
+        if name == 'floor': br = m.n('TexBrick', Vector=m.n('UVMap').outputs[0], Scale=1.0); [setattr(br.inputs[k], 'default_value', v) for k, v in {'Mortar Size': .003, 'Brick Width': 1.7, 'Row Height': .14, 'Color1': (1, 1, 1, 1), 'Color2': (.6, .6, .6, 1), 'Mortar': (.1, .1, .1, 1)}.items()]; m2 = m.n('Mix', data_type='RGBA', blend_type='MULTIPLY'); m2.inputs[0].default_value = 1; m.set(m2.inputs[6], mu.outputs[2]); m.set(m2.inputs[7], br.outputs[0]); m.set(m.b.inputs['Base Color'], m2.outputs[2])
+        m.set(m.b.inputs['Roughness'], m.ramp(ns, .3, .7, .22, .48) if mp else .12); m.set(m.b.inputs['Normal'], m.bump(ns, .0006)) if mp else None; M[name] = m.m
+    for k, f in enumerate(G.PHOTOS):                      # our own sample pictures as quiet black and white prints
+        m = N(f'photo{k}'); im = m.n('TexImage'); im.image = bpy.data.images.load(os.path.abspath(G.DEMO + f)); uv = m.n('UVMap'); mp = m.n('Mapping', Vector=uv.outputs[0]); w_, h_ = im.image.size; q = .78 * h_ / w_; mp.inputs['Scale'].default_value = (min(q, 1), min(1 / q, 1), 1); mp.inputs['Location'].default_value = ((1 - min(q, 1)) / 2, (1 - min(1 / q, 1)) / 2, 0); m.set(im.inputs[0], mp.outputs[0]); hs = m.n('HueSaturation', Saturation=.22, Value=.62); m.set(hs.inputs['Color'], im.outputs[0]); m.set(m.b.inputs['Base Color'], hs.outputs[0]); m.b.inputs['Roughness'].default_value = .5; M[f'photo{k}'] = m.m
     m = N('lit'); e = m.n('Emission'); oi = m.n('ObjectInfo'); m.set(e.inputs[0], oi.outputs['Color']); m.set(e.inputs[1], m.math('MULTIPLY', oi.outputs['Alpha'], 1.0)); m.set(m.o.inputs[0], e.outputs[0]); m.m.cycles.emission_sampling = 'NONE'; M['lit'] = m.m
     # a window upstairs: a curtain's folds and a lamp somewhere behind it
     m = N('home'); e = m.n('Emission'); oi = m.n('ObjectInfo'); u = m.n('UVMap'); sp = m.n('SeparateXYZ', Vector=u.outputs[0]); f = m.math('SINE', m.math('MULTIPLY', sp.outputs[0], 52.0)); g = m.math('MULTIPLY_ADD', f, .16, .84)
@@ -90,6 +107,7 @@ def _mats():
     m.set(m.b.inputs['Base Color'], br.outputs[0]); m.set(m.b.inputs['Roughness'], m.ramp(ns, .36, .62, .05, .28)); m.set(m.b.inputs['Normal'], m.bump(m.math('MULTIPLY_ADD', br.outputs[1], -1.0, m.math('MULTIPLY', m.n('TexNoise', Vector=geo, Scale=70.0, Detail=4.0).outputs[0], .22)), .006)); M['walk'] = m.m
     return M
 SH, UP, B, M, CLEAR = [], {}, {}, {}, set()
+HI = {0, 1, 2, 3, 4, 5, 7, 30, 31, 32, 33}               # shops that are ever seen from near
 def lamp_obj(name, bat, colr): o = bat.done(); o.color = (*colr, 0); return o
 def _ground():
     def sheet(name, mat, us, dz, z0=-24.0, z1=130.0, n=620):
@@ -147,48 +165,45 @@ def _shop(i, p, kind, tone):
         for q in range(n): x0 = -w + .06 + (2 * w - .12) * q / n; x1 = -w + .06 + (2 * w - .12) * (q + 1) / n; B['cloth'].box(fr, x0, x1, .05, 1.15, 3.40, 3.415, st[q % 2], .52); B['cloth'].box(fr, x0, x1 - .01, 1.145, 1.157, 2.62 + .03 * (q % 2), 2.845, st[q % 2])
         for x in (-w + .1, w - .1): k.tube(fr, (x, .05, 2.75), (x, 1.14, 2.83), .012, None, (.3, .32, .35))
     # inside
-    q = B['goods']; dep = 4.2; wc = [(.42, .42, .42), (.20, .24, .28), (.42, .30, .28), (.34, .36, .37)][int(rnd * 41) % 4]; q.box(fr, -w + T, w - T, -dep, -.1, -.02, .02, (.10, .085, .080)); q.box(fr, -w + T, w - T, -dep - .1, -dep, 0, 3.4, wc); q.box(fr, -w + T, w - T, -dep, -.12, 3.40, 3.46, (.5, .5, .5))
+    q = B['plaster']; dep = 4.2; hi = i in HI; n = 28 if hi else 9; wc = [(.17, .175, .185), (.075, .095, .115), (.17, .115, .11), (.12, .13, .14)][int(rnd * 41) % 4]; pn = tuple(np.array(pt) * 1.3 + .018); W_ = B['wood']
+    B['floor'].box(fr, -w + T, w - T, -dep, -.1, -.02, .02, (.075, .055, .050)); q.box(fr, -w + T, w - T, -dep - .1, -dep, 0, 3.4, wc); q.box(fr, -w + T, w - T, -dep, -.12, 3.40, 3.46, (.16, .16, .17)); [W_.box(fr, -w + T, w - T, y - .07, y + .07, 3.27, 3.40, (.045, .032, .030)) for y in (-.7, -1.75, -2.8, -3.85)]
     for x in (-w + T, w - T - .02): q.box(fr, x, x + .02, -dep, -.12, 0, 3.4, wc)
-    PAL = [(.42, .42, .43), (.24, .035, .035), (.035, .06, .10), (.03, .03, .035), (.17, .18, .20), (.05, .09, .10), (.30, .20, .19), (.50, .50, .52), (.02, .025, .03)]
-    wood = (.13, .075, .055)
-    def shelf(x0, x1, y0, y1, zz, dens=1.0):
-        q.box(fr, x0, x1, y0, y1, zz - .035, zz, wood); x = x0 + .05
-        while x < x1 - .12:
-            r = g.uniform(.035, .075); h = g.uniform(.14, .34); c = PAL[g.integers(len(PAL))]; y = (y0 + y1) / 2 + g.uniform(-.04, .04)
-            if g.random() < dens:
-                if g.random() < .55: q.tube(fr, (x + r, y, zz), (x + r, y, zz + h * .68), r, None, c, 9); q.tube(fr, (x + r, y, zz + h * .68), (x + r, y, zz + h), r * .5, r * .3, c, 9)
-                else: q.box(fr, x, x + 2 * r, y - r, y + r, zz, zz + h, c)
-            x += 2 * r + g.uniform(.015, .09)
-    for zz in (.95, 1.45, 1.95, 2.45): shelf(-w + .5, w - .5, -dep + .02, -dep + .34, zz)
-    for e in (-1, 1):                                   # the side walls: frames, a rail, small shelves
-        X = e * (w - T - .03); lo, hi = min(X, X - e * .035), max(X, X - e * .035)
-        for y in (-.75, -1.55, -2.35, -3.15): z = 1.35 + .12 * g.random(); hh = g.uniform(.45, .75); q.box(fr, lo, hi, y - .27, y + .27, z, z + hh, (.03, .03, .035)); q.box(fr, lo - .004, hi + .004, y - .23, y + .23, z + .05, z + hh - .05, PAL[g.integers(len(PAL))]); q.box(fr, lo - .006, hi + .006, y - .10, y + .12, z + .14, z + hh * .6, PAL[g.integers(len(PAL))])
-        q.box(fr, lo, hi, -dep, -.15, 0, .95, tuple(np.array(pt) * 1.5 + .02)); q.box(fr, lo - .01, hi + .01, -dep, -.15, .95, .99, (.35, .35, .36)); q.box(fr, lo - .008, hi + .008, -dep, -.15, 2.55, 2.59, wood)
+    G.shelves(B, fr, g, -w + .5, w - .5, -dep + .02, -dep + .36, (.95, 1.42, 1.89, 2.36), n)
+    for e in (-1, 1):                                   # the side walls: panelling with a rail, framed photographs above it
+        X = e * (w - T - .02); at = lambda a_, b_: (min(X - e * a_, X - e * b_), max(X - e * a_, X - e * b_)); t.box(fr, *at(0, .012), -dep, -.15, 0, .98, pn); t.box(fr, *at(0, .045), -dep, -.15, .98, 1.02, pn); t.box(fr, *at(0, .03), -dep, -.15, 0, .14, pn)
+        for y in np.arange(-dep + .3, -.2, .52): t.box(fr, *at(0, .026), y - .035, y + .035, .14, .98, pn)
+        for u, (y, z, a_, b_) in enumerate(((-.78, 1.42, .50, .64), (-1.50, 1.36, .56, .74), (-2.22, 1.42, .46, .60), (-2.90, 1.50, .40, .50))): G.frame(B, fr, e, X, y, z, a_, b_, i + u + (e > 0) * 3)
     if kind == 'counter':
-        clear = i in CLEAR
-        q.box(fr, a0 + .2, a1 - .2, -2.6, -1.9, 0, 1.02, wood); (t if i in CLEAR else q).box(fr, a0 + .12, a1 - .12, -2.68, -1.82, 1.02, 1.07, (.012, .013, .016) if i in CLEAR else (.45, .45, .46))
-        if not clear: shelf(a0 + .3, a1 - .3, -2.5, -2.1, 1.10, .5)
-        for x in np.arange(a0 + .5, a1 - .3, .75): k.tube(fr, (x, -1.45, 0), (x, -1.45, .72), .025, None, (.4, .4, .42)); q.tube(fr, (x, -1.45, .72), (x, -1.45, .79), .17, .17, (.25, .04, .04), 14)
+        clear = i in CLEAR; G.counter(B, fr, a0 + .2, a1 - .2, n, clear)
+        if not clear: G.glassware(B, fr, g, a0 + .2, a1 - .2, -2.2, 1.07, n)
+        for x in np.arange(a0 + .5, a1 - .3, .72): G.stool(B, fr, x + g.uniform(-.03, .03), -1.42 + g.uniform(-.03, .03), n + 4)
     elif kind == 'tables':
-        for x in np.arange(a0 + .55, a1 - .2, 1.35):
-            for y in (-1.0, -2.6): k.tube(fr, (x, y, 0), (x, y, .74), .03, None, (.3, .3, .32)); q.tube(fr, (x, y, .74), (x, y, .77), .38, .38, (.5, .5, .5), 20); [q.box(fr, x + e * .55 - .19, x + e * .55 + .19, y - .19, y + .19, .44, .48, wood) or q.box(fr, x + e * .72 - .02, x + e * .72 + .02, y - .19, y + .19, .48, .92, wood) for e in (-1, 1)]; q.tube(fr, (x, y, .77), (x, y, .95), .035, .02, PAL[g.integers(7)], 9)
-    shelf(a0 + .08, a1 - .08, -.52, -.16, .62 if kind != 'tables' else .60, .75 if kind != 'tables' else .35)
-    pend = Batch('pend', M['lit'])
-    for x in np.linspace(a0 + .45, a1 - .35, 3 if w > 2.5 else 2):
-        for y in (-1.15,): k.tube(fr, (x, y, 3.4), (x, y, 2.62), .006, None, (.05, .05, .05), 6); k.tube(fr, (x, y, 2.64), (x, y, 2.50), .03, .15, (.03, .03, .035), 16); pend.ball(fr, (x, y, 2.485), .062, n=14)
-    pend.box(fr, -w + .6, w - .6, -dep + .38, -dep + .41, 2.80, 2.83); pend = lamp_obj('pend', pend, WHITE)
+        for x in np.arange(a0 + .65, a1 - .2, 1.65):
+            for y in (-1.15, -2.6): G.table(B, fr, g, x, y, n)
+    else:                                               # a long table in the middle with a few things on it
+        W_.box(fr, a0 + .3, a1 - .3, -2.6, -1.8, .80, .85, (.075, .048, .042)); [W_.box(fr, x - .03, x + .03, y - .03, y + .03, 0, .80, (.06, .04, .036)) for x in (a0 + .4, a1 - .4) for y in (-2.5, -1.9)]; G.row(B, fr, g, a0 + .4, a1 - .4, -2.5, -2.0, .85, n, .8, close=2.5)
+    W_.box(fr, a0, a1, -.54, -.13, .575, .60, (.07, .046, .040)); G.row(B, fr, g, a0 + .10, a1 - .10, -.48, -.20, .60, n, .5 if kind != 'tables' else .25, close=3.0)
+    if hi and i not in CLEAR: G.wet(B, fr, g, a0, a1, .62, 3.0, 1300)
+    pend = Batch('pend', M['lit']); bulbs = np.linspace(a0 + .45, a1 - .35, 3 if w > 2.5 else 2)
+    for x in bulbs: k.tube(fr, (x, -1.15, 3.4), (x, -1.15, 2.66), .005, None, (.02, .02, .02), 6); G.lathe(B['paint'], fr, (x, -1.15, 0), [(.018, 2.70), (.022, 2.64), (.022, 2.64), (.05, 2.62), (.10, 2.575), (.135, 2.50), (.14, 2.47), (.14, 2.47), (.134, 2.47), (.095, 2.565), (.045, 2.61), (0, 2.615)], (.016, .017, .02), n); pend.ball(fr, (x, -1.15, 2.515), .042, n=14)
+    pend.box(fr, -w + .6, w - .6, -dep + .42, -dep + .435, 2.845, 2.853); W_.box(fr, -w + .5, w - .5, -dep + .40, -dep + .455, 2.853, 2.88, (.03, .022, .02)); pend = lamp_obj('pend', pend, WHITE)
     sign = Batch('sign', M['lit']); sign.box(fr, -w * .62, w * .62, .115, .135, 3.245, 3.275); sign = lamp_obj('sign', sign, tone); k.box(fr, -w * .62, w * .62, .07, .115, 3.235, 3.285, (.02, .02, .02))
     ls = []
-    for x in (a0 + (a1 - a0) * .5,):
-        l = bpy.data.lights.new('room', 'AREA'); l.shape = 'RECTANGLE'; l.size = (a1 - a0) * .85; l.size_y = 1.6; l.color = WHITE; l.energy = 0; o = cy._link(bpy.data.objects.new('room', l)); a = fr(np.array([[x, -1.7, 3.3]]))[0]; cy._aim(o, a, a - np.array([0, 0, 1]) + NN * .12, math.atan2(sn, cs)); o.visible_camera = o.visible_glossy = False; ls.append(l)
+    def lamp(kind_, size, y_, at_, z_, e_, x=(a0 + a1) / 2, sy=.05):   # the room: a soft fill, a strip that grazes the shelves, the bulbs
+        l = bpy.data.lights.new('room', kind_); l.color = WHITE; l.energy = 0; l['e'] = float(e_); o = cy._link(bpy.data.objects.new('room', l)); A = fr(np.array([[x, y_, z_]]))[0]; o.visible_camera = o.visible_glossy = False; ls.append(l)
+        if kind_ == 'AREA': l.shape = 'RECTANGLE'; l.size = size; l.size_y = sy; cy._aim(o, A, fr(np.array([[x, at_[0], at_[1]]]))[0], math.atan2(sn, cs) if at_[0] == y_ - .001 else 0)
+        else: l.shadow_soft_size = size; o.location = A
+    lamp('AREA', (a1 - a0) * .85, -1.7, (-1.5, 0), 3.25, 120, sy=1.4); lamp('AREA', 2 * w - 1.2, -dep + .47, (-dep + .2, 1.5), 2.84, 60, 0)
+    if hi: [lamp('AREA', 2 * w - 1.2, -dep + .07, (-dep + .03, z - .35), z + .43, 5.5, 0, sy=.02) for z in (.95, 1.42, 1.89, 2.36)]
+    for x in bulbs: lamp('POINT', .045, -1.15, None, 2.44, 190 / len(bulbs), x)
     SH.append(dict(i=i, fr=fr, C=C, N=NN, R=R, w=w, H=H, tone=tone, rooms=ls, pend=pend, sign=sign, door=dx, win=(a0, a1)))
 def light(i, a, sign=None, col=None):
     s = SH[i]; c = col or s['col']; s['pend'].color = (*c, 22 * a); s['sign'].color = (*s['tone'], 9 * (a if sign is None else sign))
-    for l in s['rooms']: l.energy = 210 * a; l.color = c; l.id_data.update_tag()
+    for l in s['rooms']: l.energy = l['e'] * a; l.color = c; l.id_data.update_tag()
 def up(i, k, a): o = UP[(i, k)]; o.color = (*o.color[:3], .85 * a)
 def build(w, h, spp=48, extra=(), limit=30, look=0):
-    sc = cy.scene(w, h, spp, bounces=5); SH.clear(); UP.clear(); M.clear(); M.update(_mats()); B.clear(); sc.cycles.transparent_max_bounces = 12; sc.cycles.use_light_tree = True; sc.cycles.sample_clamp_indirect = 3; sc.cycles.sample_clamp_direct = 30
-    for n, bv in (('brick', 0), ('stone', .010), ('paint', .006), ('iron', 0), ('goods', 0), ('cloth', 0), ('glass', 0)): B[n] = Batch(n, M[n], bv)
+    sc = cy.scene(w, h, spp, bounces=5); SH.clear(); UP.clear(); M.clear(); M.update(_mats()); B.clear(); sc.cycles.transparent_max_bounces = 28; sc.cycles.use_light_tree = True; sc.cycles.sample_clamp_indirect = 3; sc.cycles.sample_clamp_direct = 30
+    for n, bv in (('brick', 0), ('stone', .010), ('paint', .006), ('iron', 0), ('goods', 0), ('cloth', 0), ('glass', 0), ('tint', 0), ('liq', 0), ('water', 0), ('paper', 0), ('cap', 0), ('dry', 0), ('steel', 0), ('hide', 0), ('plaster', 0), ('wood', .003), ('top', .006), ('floor', 0), *((f'photo{k}', 0) for k in range(len(G.PHOTOS)))): B[n] = Batch(n, M[n], bv)
     _ground(); _lamps(); tones = [CORAL, ICE, COOL, CORAL, COOL, CORAL, ICE]
     for i, p in enumerate(PLAN[:limit] + list(extra)): _shop(i, p, ('counter', 'tables', 'shelves')[(i * 7 + 1) % 3] if i != 1 else 'counter', tones[(i * 5 + 5) % 7]); SH[i]['col'] = [ROSE, WHITE, COOL, ROSE, WHITE][i % 5]
     for b in B.values(): b.done()
