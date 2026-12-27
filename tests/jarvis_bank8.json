@@ -4548,7 +4548,7 @@
 "area": "accounts",
 "q": "how much did atlas make this month",
 "right": [
-"=18[67]"
+"=490"
 ],
 "answer": "",
 "file": "trading/trades.json",
