@@ -1,0 +1,42 @@
+"""The Agency's opening film, "One drop": python opening.py still T out.png W H SPP | film OUTFOLDER W H SPP FPS part of"""
+import sys, os, math, time, numpy as np, bpy
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cy, set as S, post
+from mathutils import Matrix
+DUR = 7.0; ss = cy.smooth
+END, ENDT, FOV1 = np.array([.2, -16.0, 8.6]), np.array([-2.6, 40.0, -6.7]), 49.0
+def setup(w, h, spp):
+    global cam, DROP, SHOP, ORDER, bead; sc = S.build(w, h, spp); cam = cy.camera(35, 2.0); cam.data.sensor_height = 24; SHOP = S.SH[1]; f = lambda x, y, z: SHOP['fr'](np.array([[x, y, z]], float))[0]
+    p = f(-.5, 3.9, 0); DROP = np.array([p[0], p[1], S.HILL * p[1]**2 - .002]); S.drop(DROP, 0); g = np.random.default_rng(8)
+    d = [(np.linalg.norm(s['C'][:2] - SHOP['C'][:2]), s['i']) for s in S.SH]; ORDER = {i: 1.05 if i == 1 else 2.55 + 2.35 * (k / len(d))**.8 + g.uniform(-.08, .08) for k, (_, i) in enumerate(sorted(d))}
+    b = S.Batch('bead', cy.glass('water', ior=1.33)); b.ball(lambda L: L, (0, 0, 0), .013, n=20, m=12); bead = b.done(); cy.moving.append(bead)
+    global RIM, MOON; RIM = cy.strip(DROP - SHOP['N'] * 3.2 + SHOP['R'] * 1.0 + np.array([0, 0, 1.9]), DROP, 1.6, .35, 1, (.55, .78, 1)); RIM.visible_camera = RIM.visible_glossy = False
+    b = S.Batch('moon', S.M['lit']); v = DROP - (DROP + 0); a = f(-.50, 5.05, .42 - SHOP['C'][2] + DROP[2]); r = (DROP - a) * [1, 1, -1]; b.ball(lambda L: L, DROP + r / np.linalg.norm(r) * 3.0, .085, n=32, m=20); MOON = S.lamp_obj('moon', b, (.80, .91, 1)); MOON.visible_camera = MOON.visible_diffuse = False
+    return sc
+def pose(t):
+    f = lambda x, y, z: SHOP['fr'](np.array([[x, y, z]], float))[0]
+    a = f(-.50, 5.05, .42 - SHOP['C'][2] + DROP[2]); b = f(-.45, 7.4, 1.5); k = ss(1.2, 5.9, t); e = min(t, 1.6) * .05
+    p0 = a + (DROP - a) * e; p1 = b
+    m = ss(1.0, 3.6, t); p = p0 + (p1 - p0) * m * (1 - k) ; p = p * (1 - k) + END * k + np.array([-1.2, 0, .5]) * math.sin(math.pi * k)**2
+    u = ss(1.25, 3.3, t); at = (DROP + (SHOP['N'] * -.10)) * (1 - u) + f(0, 0, 1.9) * u; v = ss(2.4, 5.8, t); at = at * (1 - v) + ENDT * v
+    far = np.linalg.norm(f(0, 0, 1.5) - p); near = np.linalg.norm(DROP - p); cy.aim(cam, p, at, 0, near + (far * .97 - near) * ss(1.0, 2.2, t)); fov = 46 + (FOV1 - 46) * k; cam.data.lens = 12 / math.tan(math.radians(fov) / 2); cam.data.dof.aperture_fstop = 1.6 + 2.4 * k
+    h = 4.9 * (T0 - t)**2 + 1.2 * (T0 - t) if t < T0 else -1; bead.location = DROP + np.array([0, 0, h])
+T0 = .62
+def lights(t):
+    out = []; RIM.data.energy = 26 * ss(0, .5, t) * (1 - ss(1.1, 2.4, t)); MOON.color[3] = 14 * ss(.02, .45, t) * (1 - ss(1.5, 2.3, t))
+    for s in S.SH: i = s['i']; a = ss(ORDER[i], ORDER[i] + (.7 if i == 1 else .45), t); S.light(i, a); out.append(a)
+    g = np.random.default_rng(12)
+    for (i, k) in S.UP: r = g.random(); q = g.uniform(.1, .9); S.up(i, k, (ss(ORDER[i] + q, ORDER[i] + q + .4, t) * g.uniform(.45, 1)) if r < .42 else 0)
+    S.drop(DROP, t - T0); return out
+def picture(t, out, fps=24):
+    a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = cy.shoot(pose, t, tmp, .5, fps); pose(t); bpy.context.view_layer.update(); M = np.array(cam.matrix_world); ty = 12 / cam.data.lens; tx = ty * W / H; q, z = post.read(tmp)
+    L = [(p, np.array([.42, .68, 1.0]) * .013, .02, None) for p in S.LAMPS] + [(s['fr'](np.array([[0, .3, 1.9]]))[0], np.array(s['col']) * .005 * v, .5, s['N']) for s, v in zip(S.SH, a) if v > .01]
+    fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55; q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5 * ss(1.2, 2.6, t)); post.finish(q, t, ss(-.05, .45, t), 1.5).save(out + '.png'); os.replace(out + '.png', out); os.remove(tmp); return k
+if __name__ == '__main__':
+    A = sys.argv
+    if A[1] == 'still': setup(int(A[4]), int(A[5]), int(A[6])); [print(t, round(picture(float(t), A[3].replace('%', t))), 's', flush=True) for t in A[2].split(',')]
+    else:
+        D, w, h, spp, fps, i0, of = A[2], *map(int, A[3:9]); os.makedirs(D, exist_ok=True); setup(w, h, spp)
+        for i in range(i0, round(DUR * fps), of):
+            f = f'{D}/{i:04d}.png'
+            if not os.path.exists(f): print(i, round(picture(i / fps, f), 1), flush=True)

@@ -1,0 +1,3 @@
+#!/bin/bash
+# quiet Blender: bash run.sh script.py args...
+"$HOME/bl/bin/python" "$@" 2>&1 | grep --line-buffered -v -E "^Fra:|^Saved|^Time:|^ *Time|CUEW|^$|render +\|"
