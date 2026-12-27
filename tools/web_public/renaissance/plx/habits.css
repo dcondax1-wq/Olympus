@@ -147,3 +147,6 @@
 .plx-habits .hb-steps select { flex: 0 0 auto; width: 96px; min-height: 44px; font-size: 16px; }
 @media (prefers-reduced-motion: reduce) { .plx-habits .hb-dot.just i { animation: none; } .plx-habits * { transition: none; } }
 .plx-habits #hbCheck { scroll-margin-top: 96px; }   /* #x/habits/sleep lands below the sticky bar */
+
+/* on Today the parts are open sections between hairlines, not cards: the habits line is one too (wave 12-26, home pass) */
+html[data-pl="today"] .plx-habits .hb-line { padding: 0; background: none; border: 0; border-block: 1px solid var(--wc-hair); border-radius: 0; box-shadow: none; }

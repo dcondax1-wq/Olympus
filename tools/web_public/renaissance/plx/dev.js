@@ -3,7 +3,7 @@
 /* the planner's own copies, at the versions planner.js uses today */
 const src = await (await fetch('../planner.js', { cache: 'no-store' })).text(), at = (f) => import(`../${f}?v=${new RegExp(f.replace('.', '\\.') + '\\?v=(\\w+)').exec(src)[1]}`);
 const C = await at('plancore.js'), ui = await at('planui.js');
-import * as host from './host.js?v=1';
+import * as host from './host.js?v=2';
 import { sample } from './dev-data.js?v=1';
 const { h, clear, A } = ui, q = new URLSearchParams(location.search), DEV = window.PLX_DEV, H = document.documentElement, $ = (id) => document.getElementById(id);
 const want = (q.get('m') || 'sample').split(',').map((s) => s.trim()).filter((s) => /^[a-z][a-z0-9-]*$/.test(s)), data = ['empty', 'huge'].includes(q.get('data')) ? q.get('data') : 'normal';

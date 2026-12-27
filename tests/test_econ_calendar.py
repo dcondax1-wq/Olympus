@@ -184,7 +184,7 @@ def part_c():
               and v["right"] <= v["vw"] + 1 and not v["over"] and not v["small"] and not v["sends"], v)
         check(f"c. {k}: no NaN / undefined / null", not re.search(r"NaN|undefined|null", v["text"]), v["text"])
     e = out["empty-390"]
-    check("c. no event today: plain sentence + next big one", "No US market news" in e["empty"] and "FOMC" in e["next"] and e["items"] == 0, e)
+    check("c. no event today: plain sentence + next big one", "No US market news" in e["empty"] and "Fed rate decision" in e["next"] and e["items"] == 0, e)
     check("c. calendar missing: strip stays hidden", out["missing-390"]["hidden"], out["missing-390"])
 
 

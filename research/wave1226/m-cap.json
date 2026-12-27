@@ -24,7 +24,7 @@
    "p": "research/memelab/captain/eth_check.py"
   },
   {
-   "t": "A separate sample of tonight's new coins: 65 of 65 on BNB chain dead after an hour, no chain with an average above $100",
+   "t": "A separate sample of tonight's new coins: 130 of 131 on BNB chain dead after an hour, no chain with an average above $100",
    "k": "test",
    "p": "research/memelab/captain/pool_check.json"
   },
@@ -49,6 +49,6 @@
  ],
  "left": [
   "branch night-1226-m-data still holds the bulk price files (97 files) in its public history; the merged branch does not. Do not merge that branch; delete it if wanted",
-  "1-day and 7-day odds for coins met tonight; BNB chain past one hour; sell taxes; no closed paper trade yet"
+  "1-day and 7-day odds for coins met tonight; BNB chain past one hour; sell taxes; only 1 closed paper trade so far (random pick, -$6.94 simulated)"
  ]
 }

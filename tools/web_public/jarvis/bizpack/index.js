@@ -6,7 +6,7 @@
 // PRIVATE: his practice, his marks and his own name are read and kept on this phone only (private: true, never to an AI). Nothing is ever called, sent or booked:
 // a phone number is a button he taps, a draft is words he copies.
 import { FILES, N, arr, obj, num, usd, usd2, str, plural, list, cap, reader, readLS, writeLS } from './core.js?v=1';
-import { rank, brief, markOf, MARKS, CALLS, tradeIn, townIn, TRADES, source, kindWord, callTime, HANDOFF, handoff } from './leads.js?v=1';
+import { rank, brief, markOf, MARKS, CALLS, tradeIn, townIn, TRADES, source, kindWord, callTime, HANDOFF, handoff } from './leads.js?v=2';
 import { book, itemsIn, quote, goal, priceWords, OBJECTIONS, objectionIn, answerTo, draft, draftKind, DRAFTS, me, leftWords } from './sell.js?v=1';
 import { OWNERS, LEVELS, ownerIn, startCall, say, score, hangUp, grade, ENDS } from './owner.js?v=1';
 
@@ -75,7 +75,7 @@ export function createBizPack(opts) {
     if (!top.length) return R('who', `Nobody${trade ? ` in ${TRADES[trade].many}` : ''}${town ? ` in ${town}` : ''} is on the short list${r.hid.called ? ', and you already called some' : ''}. All the leads are on the Leads page.`, { links: [LEADS] });
     last = { list: r.list, i: 0, at: now }; const b = brief(top[0], offers, now), rest = top.slice(1, 3);
     const lead = r.list[0].talking ? `Call ${b.name} in ${b.town} back first: you already talked.` : `Call ${b.name} in ${b.town} first${trade || town ? '' : ', the hottest on your list'}: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}.`;
-    return R('who', `${lead} ${b.when} ${b.phone}.\nAsk: "${b.first}" Offer the ${b.offer}${b.setup != null ? `, ${usd(b.setup)} + ${usd(b.monthly)} a month` : ''}.${rest.length ? `\nThen: ${list(rest.map((x) => `${x.name} (${x.kind.toLowerCase()}, ${x.town})`))}.` : ''}\n${b.check}`,
+    return R('who', `${lead} ${b.when} ${b.number}\nAsk: "${b.first}" Offer the ${b.offer}${b.setup != null ? `, ${usd(b.setup)} + ${usd(b.monthly)} a month` : ''}.${rest.length ? `\nThen: ${list(rest.map((x) => `${x.name} (${x.kind.toLowerCase()}, ${x.town})`))}.` : ''}\n${b.check}`,
       { say: `${lead} ${b.when} Ask: ${b.first}`, from: source(f), links: [ROOM, LEADS], follow: ['Why them?', 'Draft a voicemail for them', 'Practice the call'], visual: { kind: 'steps', title: 'Call in this order', data: { items: top.map((x) => ({ t: `${x.name}, ${x.town}`, done: false })) }, from: source(f) }, steps: ['Read the call list', 'Left out who you called and who said stop', 'Checked the calling hours'], private: Object.values(r.hid).some(Boolean) || !!r.list[0].talking,
         result: { first: b, then: top.slice(1).map((x) => ({ name: x.name, town: x.town, kind: x.kind, why: x.why[0] })), left: r.list.length, order_rule: f.rule } });
   }
@@ -83,7 +83,7 @@ export function createBizPack(opts) {
     const l = fresh(); if (!l) return who(q); const n = N(q), nth = NTH.find(([rx]) => rx.test(n)); l.i = nth ? nth[1] : / next one /.test(n) ? l.i + 1 : l.i; l.at = clock();
     const x = l.list[l.i]; if (!x) return R('one', 'That was the last one on this list.', { links: [LEADS] });
     const f = await get(FILES.calls), b = brief(x, await get(FILES.offers), clock());
-    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.why.map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join('; ')}. ${b.when} ${b.phone}.\nShow them: ${b.show}.${b.proof ? `\nProof: ${b.proof}` : ''}\n${b.check}`, { say: `${b.name}, ${b.kind.toLowerCase()} in ${b.town}. ${b.why.slice(0, 2).join('. ')}. ${b.when}`, from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'The next one', 'Practice the call'], result: b });
+    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.why.map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w)).join('; ')}. ${b.when} ${b.number}\nShow them: ${b.show}.${b.proof ? `\nProof: ${b.proof}` : ''}\n${b.check}`, { say: `${b.name}, ${b.kind.toLowerCase()} in ${b.town}. ${b.why.slice(0, 2).join('. ')}. ${b.when}`, from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'The next one', 'Practice the call'], result: b });
   }
   /** "tell me about Caples Car Care", "the number for ...", "call ...": one business of the call list by name. A first name alone is never matched: it may be a friend. */
   async function named(q) {
@@ -93,7 +93,7 @@ export function createBizPack(opts) {
     const L = hit[0], r = rank(f, { now: clock(), storage, rules: await get(FILES.rules) }), i = r.list.findIndex((x) => x.id === L.id), mark = i < 0 ? markOf(L, readLS(storage, MARKS), readLS(storage, CALLS)) : '';
     if (i < 0) return R('one', mark === 'dnc' ? `${L.name} asked you not to call. Leave them out.` : `${L.name} in ${L.town}: you already marked them ${{ won: 'won', lost: 'not interested', called: 'called' }[mark] || 'done'}.`, { links: [LEADS], private: true });
     last = { list: r.list, i, at: clock() }; const b = brief(r.list[i], await get(FILES.offers), clock());
-    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}: ${b.phone}. ${b.when}\nWhy: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}. Ask: "${b.first}"\n${b.check}`, { from: source(f), links: [ROOM, LEADS], follow: ['Draft an email for them', 'Practice the call'], private: !!r.list[i].talking, result: b });
+    return R('one', `${b.name}, ${b.kind.toLowerCase()} in ${b.town}.\n${b.number} ${b.when}\nWhy: ${b.why[0].charAt(0).toLowerCase() + b.why[0].slice(1)}. Ask: "${b.first}"\n${b.check}`, { from: source(f), links: [ROOM, LEADS], apps: b.tel ? [{ href: b.tel, label: `Call ${b.name}` }] : [], follow: ['Draft an email for them', 'Practice the call'], private: !!r.list[i].talking, result: b });
   }
   async function quoteOf(q, a) {
     const B = await theBook(); if (!B.ok) return noBook(); const said = a && arr(a.items).length ? arr(a.items).filter((i) => B.get(i)) : itemsIn(q), ids = said.length || a || !tradeIn(q) ? said : ['starter'], Q = quote(B, ids);

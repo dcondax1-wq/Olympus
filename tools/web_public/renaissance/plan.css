@@ -337,7 +337,7 @@ html.theme-fade body.pl, html.theme-fade body.pl *, html.theme-fade body.pl *::b
 .pl .swatches { display: flex; gap: 6px; flex-wrap: wrap; }
 .pl .swatches button { width: 44px; height: 44px; border-radius: 12px; border: 2px solid transparent; background: var(--c); }
 .pl .swatches button[aria-pressed="true"] { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--surface); }
-.pl .swatches button.none { background: var(--surface2); color: var(--muted); font-size: 12px; }
+.pl .swatches button.none { background: var(--surface2); color: var(--muted); font-size: 13px; }
 
 /* ---------- plan / re-plan proposals ---------- */
 .pl .prop { list-style: none; margin: 0; padding: 0; }

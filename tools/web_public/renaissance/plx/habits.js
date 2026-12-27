@@ -26,7 +26,7 @@ function use(a) {
 /** the part's own css, once */
 let styled = null;
 const style = () => styled || (styled = new Promise((ok) => {
-  const href = new URL('habits.css?v=1', import.meta.url).href; if ([...document.styleSheets].some((x) => x.href === href)) { ok(); return; }
+  const href = new URL('habits.css?v=2', import.meta.url).href; if ([...document.styleSheets].some((x) => x.href === href)) { ok(); return; }
   const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; l.onload = l.onerror = () => ok(); document.head.appendChild(l);
 }));
 /* ---------- writing ---------- */

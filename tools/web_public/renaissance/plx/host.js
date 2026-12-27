@@ -118,9 +118,10 @@ function savePrefs(p) { prefs = X.normPrefs(p); prefsStore.set(prefs); fill(); b
 const isOpen = (rec, i) => { const v = prefs.open[rec.key]; return v == null ? (rec.mod.fold == null ? i === 0 : !rec.mod.fold) : v; };
 function setOpen(rec, open) { prefs = X.normPrefs({ ...prefs, open: { ...prefs.open, [rec.key]: open } }); prefsStore.set(prefs); stop(rec); clear(rec.el); rec.state = 'new'; fill(); const b = rec.el.querySelector('button, a[href], input'); if (b) b.focus({ preventScroll: true }); if (open) rec.el.classList.add('opened'); }
 const short = (s) => (s.length <= 24 ? s : '');   // a tile shows a whole thought or only the name, never half a sentence
+const FOLD_ICON = { goals: 'target', habits: 'leaf', focus: 'clock', review: 'pen', auto: 'layers', remind: 'phone' };   // the same marks the More page uses
 function fold(rec) {
   rec.state = 'fold'; rec.ac = new AbortController(); rec.api = makeApi(rec.mod, rec.slot, rec.el, rec.ac.signal); rec.el.classList.remove('opened'); rec.el.classList.add('plx-fold'); rec.el.style.minHeight = '';
-  rec.say = h('small', { text: short(rec.mod.line) }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
+  rec.say = h('small', { text: short(rec.mod.line) }); clear(rec.el).appendChild(h('button', { type: 'button', class: 'plx-line', 'aria-expanded': 'false', onclick: () => setOpen(rec, true) }, FOLD_ICON[rec.mod.id] ? ui.ico(FOLD_ICON[rec.mod.id]) : null, h('span', {}, h('b', { text: rec.mod.title }), rec.say), ui.ico('chev-d')));
   getCode(rec.mod).p.then(() => glance(rec), () => {});
 }
 function glance(rec) {
@@ -330,7 +331,7 @@ let COLD = ''; try { COLD = new URL(performance.getEntriesByType('navigation')[0
 new MutationObserver(() => bus.emit('theme', { dark: H.dataset.theme === 'dark' })).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ------------------------------------------------------------------ start */
-if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./host.css?v=1', HERE).href; l.dataset.plxCss = ''; D.head.appendChild(l); }
+if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./host.css?v=2', HERE).href; l.dataset.plxCss = ''; D.head.appendChild(l); }
 const LKEY = 'plx.manifest';
 async function manifest() {
   if (DEV && DEV.manifest) return DEV.manifest;

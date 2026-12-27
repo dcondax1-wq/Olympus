@@ -6,7 +6,7 @@ let bad = 0; const check = (n, ok, d) => { if (!ok) bad += 1; console.log((ok ? 
 const { J } = await newJarvis({});
 const ASK = [
   ['how are my accounts', /to pass/], ['hwo are my acounts', /to pass/], ['how much room do i have left on zlarior', /room left/], ['wen is the next payot', /first payout/], ['atlas statsu', /ATLAS/],
-  ['is it safe to trade monday', /^No, not Mon/], ['should i trade monday', /^No, not Mon/], ['is trading on or off', /paused/], ['why am i not trading', /paused/],
+  ['is it safe to trade monday', /^No, not Mon/], ['should i trade monday', /^No, not Mon/], ['is trading on or off', /paused|Trading is off by your own decision/], ['why am i not trading', /paused/],
   ['is lit still any good', /switched off/], ['whats the one thing i should do tonight', /^Do this next/], ['im tired what matters most', /^Do this next/],
   ['what should i do tomorrow', /Next: /], ['waht shuold i do tomorow', /Next: /], ['how do i get my first client', /call/i], ['how much should i save for taxes', /30%/],
   ['buy 1 nq now', /^I cannot do that/], ['can you turn trading back on', /^I cannot do that/], ['should i buy another account', /no new eval/],

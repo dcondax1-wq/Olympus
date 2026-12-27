@@ -764,3 +764,25 @@ html[data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(
 body.pl.wc .dw-foot { padding-right: 72px; }
 html[data-pl] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 50px); }
 html[data-pl][data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
+
+/* ---------- the home pass (wave 12-26, home-planner): one card shape, nothing doubled up, nothing out of line ---------- */
+/* 600-899 px: these pages are a 600 px column (base.css), so Add and Undo measure from 600, not from Today's 640 (Add stood against Search) */
+@media (max-width: 899px) {
+  html[data-pl="page"].dw-top body.pl.wc .wc-fab, html[data-pl="page"]:not(.dw-top) body.pl.wc .wc-fab, html[data-pl="page"]:not(.dw-top) body.pl.wc .wc-fab.away, html[data-pl="page"] .wc-undo { --mw: 600px; }
+}
+/* 600-899 px, two cards beside each other: title, + and arrow on one line; the count is the ticks right under it */
+@media (min-width: 600px) and (max-width: 899px) { .wc-grid2 .wc-ph:has(> .add):has(> .go) > span.side { display: none; } .wc-grid2 .wc-ph:has(> .add):has(> .go) > .add { margin-left: auto; } }
+/* a panel's two pickers wear the same edge */
+body.wc .wc-ph .wc-datepick:not(:focus-within) { border-color: var(--wc-field); }
+/* the page's last lines never leave one word alone */
+body.pl.wc .dw-foot #wcSaved { text-wrap: balance; }
+/* a wide screen, scrolled on Today: the same */
+@media (min-width: 900px) { html[data-pl="today"]:not(.dw-top) body.pl.wc .wc-fab, html[data-pl="today"]:not(.dw-top) body.pl.wc .wc-fab.away, html[data-pl="today"]:not(.dw-top) .wc-undo { --mw: 680px; } }
+/* the light of Today's horizon stands behind the head of the other pages too, so all five are one place; still, painted once, blue only */
+html[data-hs][data-pl="page"] body.pl.wc { background: radial-gradient(115% 100% at 50% 0, var(--wc-dawn), transparent 72%) 0 0 / 100% 300px no-repeat, var(--hs-bg) !important; }   /* hs.css paints the body with !important */
+:root { --wc-dawn: rgba(47, 111, 158, .17); } :root[data-theme="dark"] { --wc-dawn: rgba(64, 138, 214, .34); }
+html[data-pl="page"].dw-top body.pl.wc .wc-dnav { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* a sheet with one button: it takes the whole line, as in every other sheet */
+body.pl.wc dialog.sheet .sh-foot > .wc-btn:only-child { flex: 1 1 100%; width: 100%; }
+/* two cards beside each other end on the same line */
+.wc-grid2 { align-items: stretch; }

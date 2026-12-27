@@ -303,3 +303,6 @@
 /* Later: the day over its tasks, close together */
 .wd-page .wd-grp { margin-top: 0; padding: var(--wc-s2) 0 0; }
 .wd-task .wd-tm { margin-top: -2px; }
+
+/* no milestones yet is one line: it takes the whole width under the next actions, never a small card beside a hole */
+.wd-g2:has(> .wd-one) > * { grid-column: 1 / -1; }

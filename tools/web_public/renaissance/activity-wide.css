@@ -1,0 +1,27 @@
+/* ACTIVITY ON BIG SCREENS (iPad, MacBook, PC): the 30 days over the full width, the list in two columns under it. From 700 px up only;
+   the phone never reads a rule of it. */
+@media (min-width: 700px) {
+  body[data-page="activity"] main.page { max-width: none; padding-left: max(72px, calc((100vw - 1320px) / 2)); padding-right: max(72px, calc((100vw - 1320px) / 2)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 24px; align-items: center; position: relative; isolation: isolate; }
+  body[data-page="activity"] main.page > * { grid-column: 1 / -1; min-width: 0; }
+  body[data-page="activity"] .t-display { font-size: clamp(40px, 3.6vw, 60px); letter-spacing: -.034em; line-height: 1.04; }
+  body[data-page="activity"] #aLead { min-height: 0; font-size: 16px; max-width: 78ch; }
+
+  .a-days { --h: clamp(96px, 13svh, 170px); padding: 26px 28px 20px; }
+  .a-days h2 { font-size: 26px; letter-spacing: -.024em; } .a-days p { font-size: 15px; margin-top: 4px; }
+  .a-bars { margin: 22px 0 10px; }
+  .a-bars::before { left: -28px; right: -28px; }
+  .a-day i { max-width: clamp(16px, 1.7vw, 30px); border-radius: 7px 7px 2px 2px; transition: filter .18s; } .a-day.dn i { border-radius: 2px 2px 7px 7px; }
+  .a-day::before { width: 4px; height: 4px; margin: -2px; }
+  .a-ends { font-size: 14px; }
+
+  body[data-page="activity"] main.page > .a-filt { grid-column: 1; } body[data-page="activity"] main.page > #aCount { grid-column: 2; font-size: 15px; }
+  .a-filt > summary { padding: 0 24px; min-height: 52px; font-size: 15px; }
+  .a-fb { padding: 6px 24px 20px; }
+
+  /* the list: two columns that fill evenly, a day is never cut in half */
+  body[data-page="activity"] #aFeed { display: block; columns: 2; column-gap: 24px; }
+  body[data-page="activity"] #aFeed > * { break-inside: avoid; display: flex; margin: 0 0 20px; }
+  body[data-page="activity"] #aFeed > .empty2 { column-span: all; }
+}
+@media (min-width: 700px) and (hover: hover) { .a-bars button.a-day:hover i { filter: brightness(1.22); } }
+@media (prefers-reduced-motion: reduce) { .a-day i { transition: none; } }

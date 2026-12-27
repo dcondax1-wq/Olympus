@@ -277,8 +277,8 @@ function lift() { try { const O = window.OLYMPUS; if (O && typeof O.ready === 'f
 function vault3d() {
   setTimeout(() => {
     const d = document, l = d.createElement('link'), a = d.createElement('script');
-    l.rel = 'stylesheet'; l.href = '../olympus/stage3d.css?v=4'; d.head.appendChild(l);
-    a.src = '../olympus/stage3d.js?v=p1'; a.onload = a.onerror = () => { const b = d.createElement('script'); b.src = 'vault3d.js?v=3'; d.body.appendChild(b); };
+    l.rel = 'stylesheet'; l.href = '../olympus/stage3d.css?v=5'; d.head.appendChild(l);
+    a.src = '../olympus/stage3d.js?v=p1'; a.onload = a.onerror = () => { const b = d.createElement('script'); b.src = 'vault3d.js?v=4'; d.body.appendChild(b); };
     d.body.appendChild(a);
   }, 250);
 }

@@ -289,7 +289,8 @@ def combo_rows() -> dict:
 
 REAL_DAYS = [   # what NinjaTrader really paid where the bot's book differs or the fill never reached the cloud (12-26, research/handoff/2026-12-07/weird/REPORT.md)
     # Dec 2: the owner moved the funded account's stop to breakeven, out at -$1; the bot booked the model's +$676.20 target (every other account hit it; "sr" = the signal's own R, what the bot-health light judges)
-    {"ak": "atlas25f", "t": 1796196600, "set": {"usd": -1.0, "r": -0.01, "k": "BE", "x": 27258.0, "sr": 7.77}},
+    {"ak": "atlas25f", "t": 1796196600, "set": {"usd": -1.0, "r": -0.01, "k": "BE", "x": 27258.0, "sr": 7.77, "book": 676.2,
+     "note": "Stop moved to breakeven by hand: the account made about -$1. The bot's own book said +$676.20."}},
     # Nov 20: the funded account's best day, never uploaded (balance $25,401.38 that day = -$112.80 + $514.18)
     {"ak": "atlas25f", "t": 1795164300, "add": {"acct": "atlas", "ak": "atlas25f", "an": "ATLAS funded 25K", "bot": "ATLAS", "day": "2026-11-20", "e": 26380.75,
      "hm": "03:45", "id": "live.atlas25f.2026-11-20_0345_short_ema", "k": "TARGET", "m": "EMA", "odeon": None, "q": 1, "r": 6.63, "risk": 77.5, "s": 26419.5,

@@ -121,3 +121,9 @@ html.fl-on, html.fl-on body { overflow: hidden; }
 }
 @media (hover: none) { .wl-star { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .wl-day, .wl-t .wl-pic, .wl-flip { transition: none; } }
+
+/* "Short side" is a board of 18 small gauges: words never lie on it. The card shows its two big dials, and the words stand under them on black */
+.wl-day[data-id="shortside"] .wl-pic { bottom: auto; height: 47%; }
+.wl-day[data-id="shortside"] .wl-pic img { inset: 0 auto auto 50%; width: auto; height: 258%; max-width: none; aspect-ratio: 480 / 529; transform: translateX(-50%); }
+.wl-day[data-id="shortside"] .wl-pic::after { background: linear-gradient(transparent 84%, black); }
+.wl-day[data-id="shortside"] .wl-day-t b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }

@@ -44,7 +44,7 @@
   {
    "date": "2026-12-28",
    "when": "Dec 28",
-   "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
+   "what": "Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC and follow its window",
    "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
    "status": "later"
   },
@@ -52,7 +52,7 @@
    "date": "2026-12-31",
    "when": "Dec 31",
    "what": "Leave the PC and bot on until Thursday 4 PM ET",
-   "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.",
+   "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. If the PC is off then, the last day for all 5 accounts is Mon Jan 4, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work).",
    "status": "later"
   },
   {
@@ -158,7 +158,7 @@
   ]
  ],
  "decisions": [
-  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+  "Start the bot for the keep-alive trades (Mon Dec 28, by 2:45 PM ET; before 3:15 PM ET is the last moment): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
   "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
   "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",

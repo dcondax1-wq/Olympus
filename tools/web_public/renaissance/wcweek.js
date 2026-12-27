@@ -76,7 +76,7 @@ export function addWeeklyGoal(ws0) {
 }
 export function editPriorities(ws0) {
   const ws = ws0 || C.weekStart(A.day || now().day), P = C.weekPlan(A.st, ws).priorities;
-  textSheet('Priorities (This Week)', [0, 1, 2].map((i) => ({ k: 'p' + i, label: `Priority ${i + 1}`, value: P[i].text, max: 140, placeholder: i === 0 ? 'The one outcome that matters most' : 'An important outcome, not a small task' })), (v) => {
+  textSheet('Priorities (this week)', [0, 1, 2].map((i) => ({ k: 'p' + i, label: `Priority ${i + 1}`, value: P[i].text, max: 140, placeholder: i === 0 ? 'The one outcome that matters most' : 'An important outcome, not a small task' })), (v) => {
     const u = snap(), W = C.weekRef(A.st, ws);
     W.priorities = [0, 1, 2].map((i) => { const t = C.clip(v['p' + i], 140), old = W.priorities[i]; return { text: t, done: !!t && t === old.text && old.done }; });
     W.at = Date.now(); commit('Priorities saved', u);

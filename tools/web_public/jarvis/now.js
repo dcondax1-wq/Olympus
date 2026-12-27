@@ -131,6 +131,17 @@ export function oddsOf(goals, key) {
 /** a plan line without a click that is Claude's to give */
 const planLine = (w) => { const t = String(w.what || '').trim(); if (!HANDS(t) && !/\.bat\b/i.test(t)) return t; const i = t.indexOf(': '); return `${i > 0 ? t.slice(0, i).replace(/^[A-Z][a-z]+day, /, '') : 'Keep-alive day'}: have the PC on and ask Claude for the next click`; };
 const names = (l) => (l.length > 1 ? l.slice(0, -1).join(', ') + ' and ' + l[l.length - 1] : l[0] || '');
+/** WHEN TO START THE BOT (12-26): starting can take up to 32 minutes and the keep-alive trades run 3:33 to 3:48 PM ET, so he reads "by 2:45 PM ET". `cut` = the
+ *  plan's own "before 3:15 PM ET", the last moment that can still work: every "is it over" still goes by the cut. date + ms: only on the day itself the words turn
+ *  to "now", then to "too late". -> { at, by, full, line, late, over } */
+export function botStart(cut, date, ms) {
+  const m = /(\d{1,2}):(\d\d) ([AP])M/.exec(String(cut || '')); if (!m) return { at: '', by: '', full: '', line: 'The bot has to be on for it.', late: false, over: false };
+  const c = (+m[1] % 12 + (m[3] === 'P' ? 12 : 0)) * 60 + +m[2], a = c - 30, at = `${Math.floor(a / 60) % 12 || 12}:${String(a % 60).padStart(2, '0')} ${a >= 720 ? 'PM' : 'AM'} ET`, last = `${m[0]} ET`;
+  let n = -1; if (date && num(ms) != null && etDay(ms) === date) { const h = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(ms)).split(':'); n = +h[0] * 60 + +h[1]; }
+  if (n >= c) return { at, by: `too late now, ${last} was the last moment`, full: `too late now, ${last} was the last moment`, line: `The last moment to start the bot was ${last}.`, late: false, over: true };
+  if (n >= a) return { at, by: `now, ${last} is the last moment`, full: `now, ${last} is the last moment that can still work`, line: `Bot not on yet? Start it now: ${last} is the last moment.`, late: true, over: false };
+  return { at, by: `by ${at}`, full: `by ${at}; ${last} is the last moment that can still work`, line: `Start the bot by ${at}.`, late: false, over: false };
+}
 /** one day of W.clock -> "2 accounts need a trade by Mon Dec 28." (the wave's words) */
 export const needs = (c) => `${c.names.length} account${c.names.length === 1 ? ' needs' : 's need'} a trade by ${c.day}.`;
 const dot = (s) => (/[.!?]$/.test(s) ? s : s + '.');
@@ -144,9 +155,10 @@ export function createNow(opts) {
     cache[path] = { at: Date.now(), p }; p.then((v) => { if (!v) delete cache[path]; }); return p;
   };
   // the page's live model (renaissance/ren-live.js), when it is there: the PC's own report beats every file while it is fresh
+  let first = null;                                                // one wait for the first report, shared: warming up and his first question do not wait twice
   const live = typeof o.live === 'function' ? o.live : async () => {
     const R = typeof window !== 'undefined' ? window.REN : null; if (!R) return null;
-    if (!(R.last && R.last.m)) await new Promise((ok) => { try { addEventListener('ren:data', ok, { once: true }); } catch (_) { /* */ } setTimeout(ok, 2500); });
+    if (!(R.last && R.last.m)) await (first = first || new Promise((ok) => { try { addEventListener('ren:data', ok, { once: true }); } catch (_) { /* */ } setTimeout(ok, 2500); }));
     return R.last && R.last.m ? R.last.m : null;
   };
   const storage = () => { try { return o.storage || (typeof localStorage !== 'undefined' ? localStorage : null); } catch (_) { return null; } };
@@ -206,13 +218,13 @@ export function createNow(opts) {
     keep: (W, q) => { const w = W.week.find((x) => /keep-alive|7 days/i.test(`${x.what} ${x.why}`)); if (!w) return null; const d = W.clock.length ? W.clock.map((x) => ({ day: x.day, who: names(x.names) })) : lastDays(W), next = W.week.find((x) => x.date > w.date && /keep-alive/i.test(x.why));
       const wh = /\bat (\d{1,2}:\d\d [AP]M ET)/.exec(next ? next.why : '');
       const c = W.clock[0], cut = (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what) || [])[1];
-      return reply('keep', `${c && c.date === w.date ? `${needs(c)}\nNeeds the bot on${cut ? ` before ${cut}` : ''}. ${CLICK}` : `${dayName(w.date)}: ${planLine(w).replace(/^[a-z]/, (x) => x.toUpperCase())}.`}\n${d.length ? 'Last day before MFFU can close an account:\n' + d.map((x) => `${x.day}: ${x.who}`).join('\n') : 'MFFU can close an account after 7 days without a trade.'}${next ? `\nThe one after: ${dayName(next.date)}${wh ? ', ' + wh[1] : ''}, by the bot itself if the PC is on.` : ''}`, from.goals(W), ['goals', 'mffu']); },
-    due: (W, q) => { const k = dueKind(q), c = W.clock.filter((x) => x.date && x.date >= W.today); if (!c.length || !k) return null; const w = W.week.find((x) => x.date === c[0].date && !x.auto), cut = w && (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what) || [])[1], by = `${c[0].day}${cut ? `, before ${cut}` : ''}`;
+      return reply('keep', `${c && c.date === w.date ? `${needs(c)}\n${botStart(cut, w.date, W.t).line} ${CLICK}` : `${dayName(w.date)}: ${planLine(w).replace(/^[a-z]/, (x) => x.toUpperCase())}.`}\n${d.length ? 'Last day before MFFU can close an account:\n' + d.map((x) => `${x.day}: ${x.who}`).join('\n') : 'MFFU can close an account after 7 days without a trade.'}${next ? `\nThe one after: ${dayName(next.date)}${wh ? ', ' + wh[1] : ''}, by the bot itself if the PC is on.` : ''}`, from.goals(W), ['goals', 'mffu']); },
+    due: (W, q) => { const k = dueKind(q), c = W.clock.filter((x) => x.date && x.date >= W.today); if (!c.length || !k) return null; const w = W.week.find((x) => x.date === c[0].date && !x.auto), cut = w && (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what) || [])[1], B = botStart(cut, c[0].date, W.t), by = `${c[0].day}${cut ? `, ${B.full}` : ''}`;
       const who = `${needs(c[0]).replace(/\.$/, '')}: ${names(c[0].names)}.`, then = c[1] ? `Last day ${c[1].day}: ${names(c[1].names)}.` : '', st = W.week.find((x) => /\bleave the pc\b/i.test(x.what)), stay = st ? `${dot(st.what)}` : '', src = from.goals(W), ln = ['goals', 'mffu'];
       if (k === 'stay') return st ? reply('due', `${stay}\n${planWhy(st)}`, src, ln) : null;
-      if (k === 'miss') { const f = W.rows.find((x) => x.funded && c[0].names.some((n) => /atlas/i.test(n))); return reply('due', `MFFU can close ${names(c[0].names)}.\nThey allow 7 days without a trade, and ${c[0].day} is the last one for ${c[0].names.length === 1 ? 'it' : 'them'}.${f ? ` ATLAS is your funded one (${usd(f.bal, true)}).` : ''}${then ? '\n' + then : ''}\nSo have the bot on by ${by}.`, src, ln); }
-      if (k === 'risk') return reply('due', `${who}\n${then ? then + '\n' : ''}MFFU can close an account after 7 days without a trade. The bot places it if it is on${cut ? ` before ${cut}` : ''}.`, src, ln);
-      return reply('due', `${k === 'before' && c[0].date > W.today ? `No, not before ${c[0].day}.\nThen have the PC and bot on${cut ? ` before ${cut}` : ''}` : by}.\n${who}${then ? ' ' + then : ''}${stay ? '\n' + stay : ''}\n${CLICK}`, src, ln); },
+      if (k === 'miss') { const f = W.rows.find((x) => x.funded && c[0].names.some((n) => /atlas/i.test(n))); return reply('due', `MFFU can close ${names(c[0].names)}.\nThey allow 7 days without a trade, and ${c[0].day} is the last one for ${c[0].names.length === 1 ? 'it' : 'them'}.${f ? ` ATLAS is your funded one (${usd(f.bal, true)}).` : ''}${then ? '\n' + then : ''}\nSo have the bot on: ${by}.`, src, ln); }
+      if (k === 'risk') return reply('due', `${who}\n${then ? then + '\n' : ''}MFFU can close an account after 7 days without a trade. The bot places it if it is on.${cut ? ` ${B.line}` : ''}`, src, ln);
+      return reply('due', `${k === 'before' && c[0].date > W.today ? `No, not before ${c[0].day}.\nThen have the PC and bot on${cut ? ` ${B.full}` : ''}` : by}.\n${who}${then ? ' ' + then : ''}${stay ? '\n' + stay : ''}\n${CLICK}`, src, ln); },
     danger: (W, q) => { const ks = accountsIn(q), rs = W.rows.filter((r) => r.room != null && (!ks.length || ks.includes(r.key))).sort((x, y) => x.room / x.max - y.room / y.max); if (!rs.length) return null; const r = rs[0];
       const head = rs.length > 1 ? `${r.name} is the tightest: ${usd(r.room)} of its ${usd(r.max)} room left.` : `${r.name} has ${usd(r.room)} of its ${usd(r.max)} room left${r.room / r.max < 0.35 ? ': tight' : r.room / r.max < 0.6 ? ': about half' : ''}.`;
       return reply('danger', `${head}${rs.length > 1 ? '\nThen ' + rs.slice(1).map((x) => `${x.name} ${usd(x.room)} of ${usd(x.max)}`).join(', ') + '.' : ''}${W.paused ? `\n${pauseShort(W)} Only the keep-alive trades (1 micro) run until then.` : ''}`, from.acct(W), ['mffu']); },

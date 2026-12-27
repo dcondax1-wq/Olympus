@@ -50,7 +50,7 @@
    "id": "habits",
    "title": "Habits",
    "line": "Routines, runs, sleep and energy",
-   "src": "./habits.js?v=119141082",
+   "src": "./habits.js?v=11172562",
    "slots": [
     "today-mid"
    ],

@@ -218,6 +218,8 @@ def browser():
                 pg.goto(base + "/nq/dol.html", wait_until="domcontentloaded")
                 pg.wait_for_function("document.getElementById('asof').textContent.indexOf('Loading') < 0", timeout=20000)
                 pg.wait_for_timeout(300)
+                # the cards slide in: a 44 px button measured in mid-slide reads 43.99, so the sizes are taken once the slide has ended
+                pg.wait_for_function("() => document.getAnimations().every((a) => a.playState !== 'running' || a.effect.getComputedTiming().endTime === Infinity)", timeout=20000)
                 o = pg.evaluate(read)
                 if not missing:
                     pg.click(".pool.sell:not(.dim) >> nth=0")

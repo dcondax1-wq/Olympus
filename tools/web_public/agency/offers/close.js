@@ -182,6 +182,7 @@ function deskCard(d) {
 function follow() {
   if (!named()) return el('div', { class: 'empty' }, el('h2', { text: 'No client yet' }), el('p', { class: 'sub', text: 'Start with a talk. The follow-ups write themselves from it.' }), el('div', { class: 'acts' }, el('button', { class: 'btn main', type: 'button', text: 'Start a client', onclick: () => { need(); q = 0; go('talk'); } })));
   const d = deal(), rows = C.plan(d, m().followups, today()), next = rows.find((r) => r.state !== 'done'), mail = d.data.email;
+  const b = brand(), hole = !d.data.sample && d.status !== 'no' && (C.brandMissing(b) || !b.postal);   // a made-up phone or an empty address must never reach a client
   const say = { today: 'Today', late: 'Due since ', done: 'Done', wait: 'After you send', later: '' };
   const head = d.status === 'yes' ? 'They said yes' : d.status === 'no' ? 'They said no. Stop here.' : !d.sent ? 'Send it, then mark it sent' : next && next.state !== 'later' ? 'One to send today' : next ? 'Next one: ' + C.shortDay(next.when) : 'All follow-ups done';
   const set = (s) => async () => {
@@ -190,10 +191,11 @@ function follow() {
     save(); draw(); window.scrollTo(0, 0);
   };
   const body = (f) => el('div', {}, el('div', { class: 'mail' }, el('b', { text: f.subject }), f.body),
-    el('div', { class: 'acts' }, C.validMail(mail) && !d.data.sample && !d.data.no_email ? el('a', { class: 'btn' + (f === next && f.state !== 'later' ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
-      el('button', { class: 'btn', type: 'button', text: 'Copy', onclick: () => copy(f.subject + '\n\n' + f.body) }),
+    el('div', { class: 'acts' }, hole ? null : C.validMail(mail) && !d.data.sample && !d.data.no_email ? el('a', { class: 'btn' + (f === next && f.state !== 'later' ? ' main' : ''), href: 'mailto:' + encodeURIComponent(mail) + '?subject=' + encodeURIComponent(f.subject) + '&body=' + encodeURIComponent(f.body), text: 'Open in my mail' }) : null,
+      hole ? null : el('button', { class: 'btn', type: 'button', text: 'Copy', onclick: () => copy(f.subject + '\n\n' + f.body) }),
       el('button', { class: 'btn', type: 'button', text: f.state === 'done' ? 'Not sent after all' : 'I sent it', onclick: () => { if (f.state === 'done') { delete d.done[f.id]; if (f.id === 'send') d.sent = ''; } else { d.done[f.id] = 1; if (f.id === 'send') d.sent = today(); } save(); draw(); } })));
   return el('div', {}, el('h2', { text: head }), d.status === 'yes' && deskCard(d), el('p', { class: 'sub', text: d.status === 'no' ? 'One thank you, then never again unless they write to you.' : d.data.no_email ? 'They asked for no more emails. Call them, or hand the papers over in person.' : 'You send every message yourself. Email only: a text needs their yes first. A no ends it.' }),
+    hole && el('div', { class: 'sec' }, el('h3', { text: 'One thing before you send' }), el('p', { class: 'sub', text: 'Your name, phone, email and postal address go at the end of every message. They stay on this phone.' }), meForm()),
     el('ol', { class: 'plan' }, rows.map((f) => el('li', {}, el('div', { class: 'h' }, el('b', { text: f.label }), el('span', { class: 'when ' + f.state, text: f.state === 'late' ? say.late + C.shortDay(f.when) : say[f.state] || C.shortDay(f.when) })),
       f === next ? body(f) : el('details', {}, el('summary', { text: 'Read it' }), body(f))))),
     el('div', { class: 'acts' }, el('button', { class: 'btn', type: 'button', 'aria-pressed': String(d.status === 'yes'), text: d.status === 'yes' ? 'Undo the yes' : 'They said yes', onclick: set('yes') }), el('button', { class: 'btn', type: 'button', 'aria-pressed': String(d.status === 'no'), text: d.status === 'no' ? 'Undo the no' : 'They said no', onclick: set('no') })));

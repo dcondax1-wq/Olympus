@@ -1,0 +1,70 @@
+/* TRADING ON BIG SCREENS (iPad, laptop, PC). Loaded only from 700 px up: the phone never reads a rule of it.
+   The session's ridge of light runs edge to edge (trading-hero.js draws it for this width); below it two even columns that end together,
+   then Everything in one row. One light: the ridge's ice blue, falling from the picture onto the page. */
+@media (min-width: 700px) {
+  /* 88 px: the JARVIS button has its own margin, never on a panel, never on words */
+  .hs.tr { --hs-gut: max(88px, calc((100vw - 1320px) / 2)); --tw-gap: 20px; position: relative; max-width: none; padding-bottom: 132px;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto; }
+  .tr > .hs-hero { grid-column: 1 / -1; height: clamp(500px, 64svh, 900px); }
+  .tr .hs-view[data-film] { inset: 0; height: 100%; min-height: 0; transform: none; }
+  .tr .hs-view > :is(.tr-win, .tr-edge, .tr-dot) { left: 0; top: 0; width: 100%; height: 100%; }
+  .tr .hs-view > :is(img, video) { display: none; }
+  .tr .hs-hero::after { height: 22%; }
+  .tr .hs-top { top: 18px; }
+  .tr .hs-say[data-top] { top: 84px; right: auto; width: min(60vw, 640px); }
+  /* the words stand in calm dark, however bright the ridge behind them */
+  .tr .hs-say::before { content: ""; position: absolute; z-index: -1; inset: -90px -160px -70px -60vw; background: radial-gradient(closest-side at 70% 50%, rgba(0,0,0,.72), rgba(0,0,0,.45) 55%, transparent); pointer-events: none; }
+  .tr .hs-k { font-size: 17px; }
+  .tr .hs-num { font-size: clamp(76px, 7.4vw, 124px); margin: 6px 0 10px -.04em !important; }
+  .tr .hs-num.is-none { font-size: 40px; }
+  .tr .hs-sub { font-size: 18px; max-width: none; text-wrap: balance; }
+  .tr .tr-ridge { top: 38%; bottom: 0; }
+  .tr .tr-ax { left: 42px; right: 42px; bottom: 24px !important; font-size: 14px; }
+
+  /* the ridge's light falls onto the page */
+  .tr::before { content: ""; position: absolute; z-index: 0; left: 0; right: 0; top: clamp(500px, 64svh, 900px); height: 760px; pointer-events: none;
+    background: radial-gradient(56% 50% at 50% 50%, color-mix(in srgb, var(--hs-acc) 15%, transparent), transparent); }
+  html[data-scheme="light"] .tr::before { opacity: .5; }
+  .tr > * { position: relative; z-index: 1; }
+
+  .tr #alive { display: contents; }
+  .tw-floor, .tw-days { position: relative; margin: 0 var(--hs-gut); padding: 22px 26px 18px; border-radius: var(--hs-r); background: linear-gradient(180deg, color-mix(in srgb, var(--hs-ink) 6.5%, var(--hs-bg)), color-mix(in srgb, var(--hs-ink) 3.5%, var(--hs-bg)));
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--hs-ink) 9%, transparent), 0 24px 60px rgba(0, 0, 0, .22); z-index: 1; }
+  .tr > .hs-next { margin: 24px var(--hs-gut) 0; margin-top: 24px !important; padding: 16px 26px; }
+  .tw-floor, .tw-days { margin-top: var(--tw-gap); }
+  .tr .hs-h h2 { font-size: 24px; }
+  .tw-floor .hs-h { margin: 0 0 4px; }
+  /* five accounts share the panel's whole height, so both columns end on one line */
+  .tw-floor { display: flex; flex-direction: column; } .tw-floor .tr-lanes { flex: 1; display: flex; flex-direction: column; justify-content: space-between; } .tw-floor #twOthers { display: contents; }
+  .tw-days { display: flex; flex-direction: column; }
+  .tw-days .hs-fold { border: 0; } .tw-days .hs-fold > summary { min-height: 44px; font: 600 24px/1.2 var(--hs-disp); letter-spacing: -.02em; }
+  .tw-days [data-botlight] { margin-top: auto; }
+
+  .tr #more { grid-column: 1 / -1; display: grid; gap: var(--tw-gap); padding: 40px var(--hs-gut) 0; }
+  .tr #more .hs-h { margin: 0; }
+  .tr #more .hs-tiles { gap: var(--tw-gap); }
+  .tr #more .hs-tile { aspect-ratio: auto; min-height: 292px; padding: 20px 22px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-acc) 12%, transparent); }
+  .tr .hs-tile b { font-size: 22px; } .tr .hs-tile span { font-size: 15px; }
+  .tr .tr-folds { margin: 0; } .tr #more .tr-fine { margin: 0; }
+  .tr-folds .hs-fold[open]::details-content { max-height: 300px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--hs-ink3) transparent; }
+}
+@media (min-width: 1000px) {
+  .hs.tr { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; }
+  .tr > .hs-next { grid-column: 1; grid-row: 2; margin-right: calc(var(--tw-gap) / 2); }
+  .tw-days { grid-column: 1; grid-row: 3; margin-right: calc(var(--tw-gap) / 2); }
+  .tw-floor { grid-column: 2; grid-row: 2 / span 2; margin-top: 24px; margin-left: calc(var(--tw-gap) / 2); }
+  .tr #more { grid-row: 4; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tr #more .hs-h, .tr #more .tr-fine { grid-column: 1 / -1; }
+  .tr #more .hs-tiles { grid-column: span 2; }
+}
+/* a mouse gets an answer: a light edge, the picture leans in. Only transform and opacity move */
+@media (min-width: 700px) and (hover: hover) {
+  .tw-floor::after, .tw-days::after, .tr .hs-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-acc) 48%, transparent), inset 0 1px 28px color-mix(in srgb, var(--hs-acc) 9%, transparent); }
+  .tw-floor:hover::after, .tw-days:hover::after, .tr .hs-tile:hover::after { opacity: 1; }
+  .tr .hs-next:hover { filter: brightness(1.06); }
+  .tr-folds summary:hover, .tw-list a:hover b { color: var(--hs-acc); }
+}
+@media (min-width: 700px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tw-floor::after, .tw-days::after, .tr .hs-tile::after { transition: opacity .25s linear; }
+  .tr .hs-tile > img { transition: transform .5s var(--hs-ease); } .tr .hs-tile:hover > img { transform: scale(1.045); }
+}

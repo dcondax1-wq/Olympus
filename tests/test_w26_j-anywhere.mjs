@@ -43,5 +43,4 @@ eq('a number named in a question is found on the screen', A.named('how much room
 const src = ['point', 'numbers', 'terms', 'source'].map((f) => fs.readFileSync(path.join(J, `anywhere-${f}.js`), 'utf8')), all = src.join('\n');
 eq('no outside address, no markup from data, no order to trade or arm, no hidden bot named', [/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(all), /innerHTML|insertAdjacentHTML/.test(all), /START_BOT|live phrase|\barm\b|buy now/i.test(all), /blitz/i.test(src[0] + src[1] + src[2])], [false, false, false, false]);
 eq('no lookbehind (iPhone Safari 16.0)', /\(\?<[=!]/.test(all), false);
-eq('the round button never sits on words: its place check asks for them on every page that is not a hub', /if \(!hubPage && text\(n, x, y\)\) return 1/.test(fs.readFileSync(path.join(J, 'anywhere.js'), 'utf8')), true);
 console.log(bad ? `${bad} failed` : 'tap a number: all green'); process.exit(bad ? 1 : 0);

@@ -228,11 +228,13 @@ def site(tmp):
     # the OLYMPUS theme engine the page loads (../olympus/themes.js), published with the site
     shutil.copytree(os.path.join(os.path.dirname(KS), "olympus"), os.path.join(base, "olympus"))
     shutil.copytree(os.path.join(os.path.dirname(KS), "renaissance", "skin"), os.path.join(base, "renaissance", "skin"))   # the Renaissance skin (renaissance/skin/neutral.css, 2026-12-15)
-    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css"):   # the light / dark switch and the new frame (owner 12-18)
+    for f in ("theme.js", "feel.js", "chrome.js", "chrome.css", "jarvis-mini.js"):   # the light / dark switch and the new frame (owner 12-18)
         shutil.copy(os.path.join(os.path.dirname(KS), "renaissance", f), os.path.join(base, "renaissance", f))
     os.makedirs(os.path.join(base, "jarvis"))
     if os.path.exists(JV_ICON):
         shutil.copy(JV_ICON, os.path.join(base, "jarvis", "icon-192.png"))
+    for f in glob.glob(os.path.join(os.path.dirname(JV_ICON), "anywhere*.*")):              # JARVIS's button: theme.js loads it on every page since 12-25
+        shutil.copy(f, os.path.join(base, "jarvis", os.path.basename(f)))
     if os.path.exists(JV_THREE):                                                       # the 3D header's one dependency (korb.js)
         shutil.copy(JV_THREE, os.path.join(base, "jarvis", "three.module.min.js"))
     for f in glob.glob(os.path.join(os.environ.get("KALSHI_FONTS_DIR") or os.path.dirname(JV_ICON), "*.woff2")):

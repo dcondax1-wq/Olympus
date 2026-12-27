@@ -1,0 +1,117 @@
+/* DATA ON BIG SCREENS (iPad, MacBook, PC). Linked with media="(min-width:700px)", so a phone never reads a rule of it. Same idea as home-wide.css:
+   --hs-gut is the page's margin, so the hero's words, the news, the three pictures, the bar and the posters all share the same two edges.
+   84 px at least: the round JARVIS button (56 px, 24 from the edge) then always rests in the margin, never on words.
+   The wave draws itself again for every width (data-field.js); here it only gets the room. */
+html[data-hs="data"] .hs.dt-page { --hs-gut: max(84px, calc((100vw - 1320px) / 2)); --dw-gap: 16px; position: relative; max-width: none; padding-bottom: 128px; }
+
+/* 1. the hero, edge to edge */
+html[data-hs="data"] .dt-page .hs-hero { height: clamp(540px, 72svh, 980px); background: black; }
+.dt-page .hs-view { -webkit-mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); mask-image: linear-gradient(to right, transparent, black 5%, black 95%, transparent); }
+.dt-page .hs-top { top: 18px; }
+.dt-page .dt-what-is { top: 74px; font-size: 15px; }
+.dt-page .hs-say { bottom: clamp(20px, 4svh, 44px); }
+.dt-page .hs-k { font-size: 17px; }
+.dt-page .hs-line { font-size: clamp(38px, 4.2vw, 64px); line-height: 1.04; letter-spacing: -.034em; margin: 8px 0 12px !important; }
+.dt-page .hs-sub { font-size: 18px; max-width: 56ch; }
+.dt-page .dt-words { min-height: 0; }
+.dt-page .dt-rail { font-size: 15px; margin-bottom: 8px !important; }
+.dt-page .dt-open930 { left: calc(48.2% - .036 * var(--hs-gut)); font-size: 14px; }   /* the crest stands at 48.2 % of the screen, whatever the margin */
+
+/* light runs from the picture into the page */
+html[data-hs="data"] .dt-page::before { content: ""; position: absolute; z-index: 1; left: 0; right: 0; top: calc(clamp(540px, 72svh, 980px) - 300px); height: 760px; pointer-events: none; background: radial-gradient(closest-side, rgba(74, 128, 255, .13), rgba(74, 128, 255, .07) 45%, rgba(74, 128, 255, .02) 75%, transparent); }
+html[data-hs="data"][data-scheme="light"] .dt-page::before { z-index: 0; top: clamp(540px, 72svh, 980px); height: 420px; background: radial-gradient(56% 100% at 50% 0, rgba(74, 128, 255, .16), transparent 74%); }
+.dt-page > :not(.hs-hero, .lx-bar) { position: relative; z-index: 1; } .dt-page > .lx-bar { z-index: 5; }
+
+/* 2. a small tablet: news and the lines side by side, then the three */
+html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 28px; align-items: start; }
+.dt-page > * { grid-column: 1 / -1; }
+.dt-page > .hs-hero { grid-row: 1; }
+.dt-page > #dtNews { grid-column: 1; grid-row: 2 / span 6; padding-right: 0; }
+.dt-page > :is(#dtNext, #lxBrief, #wlSoon, #dtBell, #dtFacts) { grid-column: 2; margin-left: 0; padding-left: 0; }
+.dt-page > #dtNext { grid-row: 2; margin-top: 34px; }
+.dt-page > #lxBrief { grid-row: 3; } .dt-page > #wlSoon { grid-row: 4; } .dt-page > #dtBell { grid-row: 5; } .dt-page > #dtFacts { grid-row: 6; margin-top: 0; }
+.dt-page > #lxBrief .hs-fold { border-top: 0; }
+.dt-page .hs-h h2 { font-size: 24px; }
+.dt-page > :is(#wlSoon, #dtFacts) .hs-fold, .dt-page > #dtFacts, .dt-page > #wlSoon .hs-fold { border-top: 1px solid var(--hs-line); border-bottom: 0 !important; }
+.dt-page .hs-fold > summary > span { flex: none; white-space: nowrap; }
+/* an open line scrolls inside itself, so it never leaves the other half of the page empty; in a column the question stands over its answer */
+.dt-page > :is(#lxBrief, #wlSoon) .hs-fold[open]::details-content, .dt-page > #dtFacts[open]::details-content { max-height: 400px; overflow-y: auto; padding-right: 14px; scrollbar-width: thin; scrollbar-color: var(--hs-ink3) transparent; }
+#lxBrief .lx-q { display: block; } #lxBrief .lx-q h3 { padding-top: 0; font-size: 14px; } #lxBrief .lx-a b { font-size: 20px; }
+.dt-page .hs-fold > summary > small { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the three: the pictures carry it */
+#wlThreeL { grid-template-columns: 1.7fr 1fr; grid-template-rows: 1fr 1fr; gap: var(--dw-gap); }
+#wlThreeL li:first-child { grid-column: 1; grid-row: 1 / span 2; }
+#wlThreeL li:first-child .wl-day { min-height: 448px; }
+#wlThreeL li .wl-day { min-height: 216px; }
+#wlThreeL li:first-child b { font-size: clamp(28px, 2.2vw, 34px); }
+.wl-day-t b { font-size: 18px; } #wlThreeL li:first-child .wl-day-t { padding: 24px; } .wl-day-t { padding: 18px 20px; }
+
+/* 3. the bar and the posters */
+.dt-page .lx-bar { margin-top: 48px; }
+.dt-page .lx-bar-in { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); align-items: center; gap: 18px; }
+.dt-page .lx-bar .ix-chips { margin: 0; padding: 0; }
+.wl-top h2 { font-size: 34px; }
+.wl-bar { grid-template-columns: minmax(0, 320px) auto; justify-content: start; }
+#wlShelves { display: block; }
+.wl-s { padding-top: 52px; }
+.wl-s h3 { font-size: 24px; } .wl-s-h { margin-bottom: 16px; } .wl-s-h p { font-size: 15px; }
+.ix .wl-all { display: none; }
+/* every row is full from edge to edge and every picture is as tall as the next: 60 parts to a row, and the last rows share what is left over
+   (9 hubs = 5 + 4, 11 = 6 + 5), so a shelf never ends in a hole */
+.wl-row, .wl-s[data-whole] .wl-row { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 28px 0; overflow: visible; margin: 0 calc(var(--dw-gap) / -2) !important; padding: 0 !important; }
+.wl-row > li { --n: 10; grid-column: span var(--n); padding: 0 calc(var(--dw-gap) / 2); }
+.wl-row .wl-pic { aspect-ratio: auto; height: clamp(196px, 16.4vw, 236px); }
+.wl-star { right: calc(var(--dw-gap) / 2); }
+
+/* 4. depth: a poster lifts and its edge catches its own light. Only transform and opacity move */
+.wl-row .wl-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, white 9%, transparent); pointer-events: none; }
+.wl-day::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, white 9%, transparent); pointer-events: none; }
+.wl-t::before { content: ""; position: absolute; z-index: -1; left: 10%; right: 10%; top: 30px; height: clamp(166px, 14vw, 206px); border-radius: 50%; background: radial-gradient(closest-side, var(--c), transparent); opacity: 0; pointer-events: none; }
+.wl-row > li { isolation: isolate; }
+@media (hover: hover) {
+  .wl-t:hover .wl-pic::after, .wl-day:hover::after { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 75%, white); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .wl-t .wl-pic { transition: transform .32s var(--hs-ease); } .wl-t::before { transition: opacity .32s linear; }
+  .wl-pic > img { transition: transform .6s var(--hs-ease); }
+  .wl-t:hover .wl-pic { transform: translateY(-6px); } .wl-t:hover::before { opacity: .38; }
+  .wl-t:active .wl-pic { transform: scale(.98); }
+  .wl-t:hover .wl-pic > img, .wl-day:not([data-id="shortside"]):hover .wl-pic > img { transform: scale(1.045); }
+  .wl-day { transition: transform .32s var(--hs-ease); } .wl-day:hover { transform: translateY(-4px); } .wl-day:active { transform: scale(.99); }
+}
+
+/* four to six in a row */
+@media (min-width: 1000px) {
+  .wl-row > li:first-child:nth-last-child(-n+4), .wl-row > li:first-child:nth-last-child(-n+4) ~ li,
+  .wl-row > li:nth-child(6n+1):nth-last-child(4), .wl-row > li:nth-child(6n+1):nth-last-child(4) ~ li,
+  .wl-row > li:nth-child(6n+1):nth-last-child(7), .wl-row > li:nth-child(6n+1):nth-last-child(7) ~ li,
+  .wl-row > li:nth-child(6n+1):nth-last-child(8), .wl-row > li:nth-child(6n+1):nth-last-child(8) ~ li { --n: 15; }
+  .wl-row > li:nth-child(6n+1):nth-last-child(5), .wl-row > li:nth-child(6n+1):nth-last-child(5) ~ li,
+  .wl-row > li:nth-child(6n+1):nth-last-child(9), .wl-row > li:nth-child(6n+1):nth-last-child(9) ~ li { --n: 12; }
+  .wl-row > li:nth-child(6n+1):nth-last-child(9) ~ li:nth-last-child(-n+4) { --n: 15; }
+  .wl-row > li:nth-child(6n+1):nth-last-child(7) ~ li:nth-last-child(-n+3) { --n: 20; }
+
+  /* roomier lines, so the left column carries its height */
+  .dt-page > #dtNews { align-self: stretch; display: flex; flex-direction: column; } #dtNewsL { flex: 1; display: grid; grid-auto-rows: 1fr; }
+  #dtNews .hs-row { min-height: 84px; align-content: center; } #dtNews .hs-row b { font-size: 19px; } #dtNews .hs-row small { font-size: 15px; } #dtNews .hs-row em { font-size: 22px; letter-spacing: -.02em; }
+  .dt-page > :is(#lxBrief, #wlSoon, #dtFacts) .hs-fold > summary, .dt-page > #dtFacts > summary { min-height: 72px; font-size: 18px; }
+  #wlThreeL li:first-child .wl-day { min-height: 432px; }
+
+  /* the news and the lines on the left, the three on the right, and both columns end on the same line */
+  html[data-hs="data"] .hs.dt-page { grid-template-columns: calc(var(--hs-gut) + (100vw - 2 * var(--hs-gut)) * .38) minmax(0, 1fr); grid-template-rows: auto 1fr repeat(5, auto); column-gap: clamp(36px, 4vw, 56px); }
+  .dt-page > #dtNews { grid-row: 2; padding-left: var(--hs-gut); }
+  .dt-page > :is(#dtNext, #lxBrief, #wlSoon, #dtBell, #dtFacts) { grid-column: 1; margin-left: var(--hs-gut); margin-right: 0; padding-right: 0; }
+  .dt-page > #dtNext { grid-row: 3; margin-top: 20px; } .dt-page > #lxBrief { grid-row: 4; padding-top: 16px; } .dt-page > #wlSoon { grid-row: 5; } .dt-page > #dtBell { grid-row: 6; } .dt-page > #dtFacts { grid-row: 7; }
+  .dt-page > #lxBrief .hs-fold { border-top: 1px solid var(--hs-line); }
+  .dt-page > #wlThree { grid-column: 2; grid-row: 2 / span 6; padding-left: 0; }
+}
+/* a tablet: three or four in a row */
+@media (max-width: 999px) {
+  .wl-row > li { --n: 15; }
+  .wl-row > li:nth-child(4n+1):nth-last-child(3), .wl-row > li:nth-child(4n+1):nth-last-child(3) ~ li,
+  .wl-row > li:nth-child(4n+1):nth-last-child(6), .wl-row > li:nth-child(4n+1):nth-last-child(6) ~ li,
+  .wl-row > li:nth-child(4n+1):nth-last-child(9), .wl-row > li:nth-child(4n+1):nth-last-child(9) ~ li,
+  .wl-row > li:first-child:nth-last-child(-n+2), .wl-row > li:first-child:nth-last-child(-n+2) ~ li { --n: 20; }
+  .wl-row > li:first-child:nth-last-child(5), .wl-row > li:first-child:nth-last-child(5) ~ li { --n: 12; }
+}

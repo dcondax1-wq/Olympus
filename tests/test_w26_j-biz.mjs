@@ -36,5 +36,5 @@ ok(talk('gus', ['hi this is sam i build websites is this a good time', 'ok sorry
 { const s = mem(); const c = startCall('ray', { book }); say(c, good('Ray')[0]); hangUp(c); for (let i = 0; i < 120; i++) keep(s, c, score(c), now() + i); ok(history(s).length <= 100, 'log capped at ' + history(s).length); ok(JSON.stringify(s.m).indexOf('Sam') < 0, 'no spoken words stored'); ok(progress(history(s)).best >= 0, 'progress'); }
 // public files: no emails, real phones only from the list, no gold, no lookbehind
 const dir = new URL('jarvis/bizpack/', W); for (const f of readdirSync(dir).filter((x) => /\.(js|json|html|css)$/.test(x))) { const t = readFileSync(new URL(f, dir), 'utf8'); ok(!/[\w.]+@[\w-]+\.(com|net|org)/.test(t), f + ' has no email'); ok(!/\(\?<[=!]/.test(t), f + ' no lookbehind'); ok(!/innerHTML/.test(t), f + ' no innerHTML'); ok(!/https?:\/\/(?!www\.w3\.org)/.test(t) || f.endsWith('.json'), f + ' no outside address'); }
-const L = J('jarvis/bizpack/calllist.json'); ok((L.leads || L.list || []).length === 120, '120 leads');
+const L = J('jarvis/bizpack/calllist.json'); ok((L.leads || L.list || []).length === L.n && L.n >= 100, 'the call list holds as many shops as it says: ' + L.n);
 console.log(`j-biz: ${n - bad}/${n} passed`); process.exit(bad ? 1 : 0);
