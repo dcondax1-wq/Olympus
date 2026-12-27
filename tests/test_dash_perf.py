@@ -244,8 +244,10 @@ def browser(shots=False):
     rr = out["real-390"]
     check("c. no big layout jump: the placeholders at mount hold about the final height (here no PC feed / kit: within 300 px; the real page with kit + PC feed measured 5 px)", rr["h0"] > 1000 and abs(rr["h1"] - rr["h0"]) <= 300, (rr["h0"], rr["h1"]))
     r = out["real-390"]
+    with open(os.path.join(ROOT, "tools", "web_public", "trading", "trades.json"), encoding="utf-8") as f:   # 'small sample' shows under 30 closed live trades (x-perf.js MIN_N), not after
+        live_n = sum(t.get("src") == "live" for t in json.load(f)["trades"])
     check("c. real feeds: no DEMO chip, a real net $, every part, the early-read line, sources with age",
-          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == 1 and "small sample" in r["text"] and "updated " in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
+          not r["demo"] and re.match(r"^[+\u2212]?\$[\d,.]+$", r["big"] or "") and r["parts"] == parts and r["early"] == (1 if live_n < 30 else 0) and ("small sample" in r["text"]) == (live_n < 30) and "updated " in r["foot"], (r["demo"], r["big"], r["parts"], r["foot"]))
     n = out["nodata-390"]
     check("c. no live files: falls back to the fixture and says the live files did not load", n["demo"] and "did not load" in n["demo"][0], n["demo"])
 

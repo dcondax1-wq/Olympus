@@ -237,9 +237,10 @@ def part_d_browser():
                     atlas: (document.getElementById('f-atlas') || {}).textContent || '', body: document.body.textContent,
                     funded: document.getElementById('funded').textContent })""")
                 if board:
-                    check("d. 390: no PC post -> the last PC report, labelled 'Last PC report Dec 17, 7:56 PM' and read only; ATLAS $532 of the $1,350 line, NOT YET, the missing days named; 2 eval cards",
-                          o["chip"] == "Last PC report Dec 17, 7:56 PM" and "No live PC post right now" in o["hero"] and "Dec 17, 7:56 PM" in o["hero"] and o["f"] == 1 and o["e"] == 2
-                          and "$532" in o["atlas"] and "$1,350" in o["atlas"] and "NOT YET" in o["atlas"] and "Not in the last PC report: days traded this cycle, the best day" in o["atlas"]
+                    check("d. 390: no PC post -> the last PC report, labelled 'Last PC report Dec 17, 7:56 PM' and read only; ATLAS $532 of the $1,350 line, NOT YET, the best day and what it asks for; 2 eval cards",
+                          o["chip"] == "Last PC report Dec 17, 7:56 PM" and "The bot is off: last PC report, Dec 17, 7:56 PM" in o["hero"]
+                          and "Best day $676" in o["hero"] and "half the profit or less" in o["hero"] and "$1,352" in o["hero"]      # 2 x $676: MFFU's 50% rule and o["f"] == 1 and o["e"] == 2
+                          and "$532" in o["atlas"] and "$1,350" in o["atlas"] and "NOT YET" in o["atlas"] and "127%" in o["atlas"]                    # $676 of $532
                           and "after the 1st trade" not in o["atlas"], o)
                     check("d. 390: never the hidden bot, an account id or a row from the future; taps >= 44 px, no sideways scroll, nothing off the site, no console error",
                           not re.search(r"BLITZ|acct_|Clock ahead|planned|MFFU(EV|SF)\d", o["body"]) and not AK.taps(p) and AK.no_sideways(p) and not off and not errs,
