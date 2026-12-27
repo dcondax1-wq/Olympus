@@ -16,7 +16,7 @@ function place(){view=lay();var k=view.k;
  aim(open);cur.x=to.x;cur.y=to.y;cur.s=to.s;draw()}
 function aim(k){if(!k){to.x=view.x;to.y=view.y;to.s=1;return}var f=F[k],w=S.clientWidth,h=S.clientHeight,phone=getComputedStyle(card).left==='0px';
  var px=(f.u-U0)*view.k,py=(V1-f.v)*view.k,s=phone?Math.min(2.3,w*.86/(R*1.5*view.k)):Math.min(2.6,h*.86/(R*1.75*view.k));
- to.s=s;to.x=w*(phone?.5:.70)-px*s;to.y=h*(phone?.27:.52)-py*s;to.x=Math.min(0,Math.max(w-view.pw*s,to.x));to.y=Math.min(0,Math.max(h-view.ph*s,to.y))}
+ to.s=s;to.x=w*(phone?.5:.70)-px*s;to.y=h*(phone?.3:.53)-py*s;to.x=Math.min(0,Math.max(w-view.pw*s,to.x));to.y=Math.min(0,Math.max(h-view.ph*s,to.y))}
 function draw(){W.style.transform='translate3d('+(cur.x+look.x)+'px,'+(cur.y+look.y)+'px,0) scale('+cur.s+')';W.style.setProperty('--un',1/cur.s)}
 /* a heavy spring: the camera arrives, it does not jump */
 var raf=0,last=0,want={x:0,y:0};function go(){if(!raf){last=performance.now();raf=requestAnimationFrame(step)}}
@@ -29,17 +29,19 @@ S.addEventListener('pointermove',function(e){if(calm)return;var r=S.getBoundingC
  want.x=limit(x,S.clientWidth-view.pw*to.s-to.x,-to.x);want.y=limit(y,S.clientHeight-view.ph*to.s-to.y,-to.y);go()});
 S.addEventListener('pointerleave',function(){want.x=want.y=0;go()});
 
-function patch(k,i){var id='p'+k+i,p=document.getElementById(id);if(p)return Promise.resolve(p);p=new Image();p.id=id;p.className='patch';p.dataset.k=k;p.alt='';p.draggable=false;p.src='img/'+k+i+'.webp';var f=F[k],q=view.k;p.style.left=(f.u-R-U0)*q+'px';p.style.top=(V1-f.v-R)*q+'px';p.style.width=p.style.height=2*R*q+'px';W.insertBefore(p,document.querySelector('.steam'));return(p.decode?p.decode():Promise.resolve()).then(function(){return p},function(){return p})}
+/* three layers of close-ups: the wide ones under everything while you look, and a tight one for each thing you bit, which stays */
+function patch(k,i,tight){var id='p'+k+i+(tight?'t':''),p=document.getElementById(id);if(p)return Promise.resolve(p);p=new Image();p.id=id;p.className='patch '+(tight?'tight '+k:'wide');p.dataset.k=k;p.alt='';p.draggable=false;p.src='img/'+k+i+'.webp';var f=F[k],q=view.k;p.style.left=(f.u-R-U0)*q+'px';p.style.top=(V1-f.v-R)*q+'px';p.style.width=p.style.height=2*R*q+'px';W.insertBefore(p,document.querySelector('.steam'));return(p.decode?p.decode():Promise.resolve()).then(function(){return p},function(){return p})}
 function fade(p,ms,a){if(calm)ms=0;p.animate([{opacity:getComputedStyle(p).opacity},{opacity:a}],{duration:ms,fill:'forwards',easing:'ease-out'})}
 var from;
 function show(k){from=document.activeElement;open=k;S.classList.add('zoomed');want.x=want.y=0;aim(k);if(calm){cur.x=to.x;cur.y=to.y;cur.s=to.s;draw()}else go();
  var f=F[k];card.querySelector('h2').textContent=f.t;card.querySelector('.why').textContent=f.y;card.querySelector('.fix').textContent=f.f;card.querySelector('.cost').textContent=f.c;card.hidden=true;void card.offsetWidth;card.hidden=false;card.focus({preventScroll:true});
- var a=patch(k,0),b=patch(k,1);a.then(function(p){if(!seen[k])fade(p,420,1)});b.then(function(p){setTimeout(function(){if(open!==k&&seen[k])return;var bite=k==='apple'||k==='cake';fade(p,bite?90:900,1);if(k==='tea')hot=0;if(bite&&!calm&&!seen[k]){vel.x+=(Math.random()<.5?-1:1)*46;vel.y+=88;go()}seen[k]=1;document.querySelector('.food[data-k='+k+']').classList.add('done')},calm||seen[k]?0:1050)})}
-function back(){open=null;S.classList.remove('zoomed');card.hidden=true;aim(null);if(calm){cur.x=to.x;cur.y=to.y;cur.s=to.s;draw()}else go();var n=Object.keys(seen).length;if(n===4){document.querySelector('.say h1').textContent='That\u2019s breakfast back.';document.querySelector('.say p').textContent='All four are ordinary, and all four can be fixed.'}if(from&&from.focus)from.focus({preventScroll:true})}
+ if(!seen[k])patch(k,0).then(function(p){if(open===k)fade(p,420,1)});
+ Promise.all([patch(k,1),patch(k,1,true)]).then(function(ps){setTimeout(function(){if(open!==k)return;var bite=k==='apple'||k==='cake',ms=seen[k]?420:bite?90:900;ps.forEach(function(p){fade(p,ms,1)});if(k==='tea')hot=0;if(bite&&!calm&&!seen[k]){vel.x+=(Math.random()<.5?-1:1)*46;vel.y+=88;go()}seen[k]=1;document.querySelector('.food[data-k='+k+']').classList.add('done')},calm||seen[k]?0:1050)})}
+function back(){document.querySelectorAll('.patch.wide').forEach(function(p){if(+getComputedStyle(p).opacity>0)fade(p,500,0)});open=null;S.classList.remove('zoomed');card.hidden=true;aim(null);if(calm){cur.x=to.x;cur.y=to.y;cur.s=to.s;draw()}else go();var n=Object.keys(seen).length;if(n===4){document.querySelector('.say h1').textContent='That\u2019s breakfast back.';document.querySelector('.say p').textContent='All four are common, and a dentist sees them every day.'}if(from&&from.focus)from.focus({preventScroll:true})}
 document.querySelectorAll('.food').forEach(function(b){b.type='button';b.onclick=function(){show(b.dataset.k)}});
 document.querySelector('.back').onclick=back;addEventListener('keydown',function(e){if(e.key==='Escape'&&open)back()});
 addEventListener('resize',place);place();
-addEventListener('load',function(){setTimeout(function(){var ks=Object.keys(F),i=0;(function n(){if(i<8){var k=ks[i>>1],j=i&1;i++;patch(k,j).then(n)}})()},600)});
+addEventListener('load',function(){setTimeout(function(){var ks=Object.keys(F),i=0;(function n(){if(i<8){var k=ks[i>>1],j=i&1;i++;patch(k,j).then(n)}else ks.forEach(function(k){patch(k,1,true)})})()},600)});
 
 /* steam off the tea, until you drink it */
 var hot=1;(function(){var c=document.querySelector('.steam');if(calm)return;var g,u,on=false,id=0;
@@ -51,5 +53,5 @@ var hot=1;(function(){var c=document.querySelector('.steam');if(calm)return;var 
  var heat=1;function fr(t){id=0;if(!on||!g)return;var w=Math.min(420,c.clientWidth*1.3|0),q=Math.min(640,c.clientHeight*1.3|0);if(c.width!==w||c.height!==q){c.width=w;c.height=q;g.viewport(0,0,w,q)}heat+=(hot-heat)*.03;g.uniform1f(u.T,t/1000);g.uniform1f(u.H,heat);g.drawArrays(g.TRIANGLES,0,3);if(heat>.01||hot)id=requestAnimationFrame(fr)}
  addEventListener('load',function(){new IntersectionObserver(function(e){on=e[0].isIntersecting;if(on){if(!g)start();if(!id)id=requestAnimationFrame(fr)}}).observe(c)})})();
 
-var line=document.querySelector('.line');document.querySelectorAll('.when button').forEach(function(b,i,all){b.setAttribute('aria-pressed','false');b.onclick=function(){all.forEach(function(z){z.setAttribute('aria-pressed',z===b)});line.textContent='Say: \u201cI\u2019d like a first visit, '+b.dataset.w+'.\u201d'}});
+var line=document.querySelector('.said');document.querySelectorAll('.when button').forEach(function(b,i,all){b.setAttribute('aria-pressed','false');b.onclick=function(){all.forEach(function(z){z.setAttribute('aria-pressed',z===b)});line.textContent='Say: \u201cI\u2019d like a first visit, '+b.dataset.w+'.\u201d'}});
 })();

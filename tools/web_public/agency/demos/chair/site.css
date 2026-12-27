@@ -42,7 +42,7 @@ p{margin:0 0 1em;max-width:58ch;text-wrap:pretty}a{color:inherit}img{display:blo
 .steam{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .towel ol{list-style:none;margin:0;padding:0;display:grid;gap:20px;max-width:46ch}.towel li{color:#bccac3}.towel b{display:block;font:400 30px/1.05 Condensed,serif;color:#fff}
 
-.mirrors{padding:clamp(72px,10vw,150px) var(--pad);background-color:#0a261e;background-image:linear-gradient(rgba(3,10,8,.1),rgba(3,10,8,.72)),url(img/tile.webp);background-size:auto,760px}
+.mirrors{padding:clamp(72px,10vw,150px) var(--pad);background-color:#0a261e;background-image:linear-gradient(rgba(3,10,8,.1),rgba(3,10,8,.72)),url(img/tile.webp);background-size:auto,cover;background-position:center}
 .mirrors h2{max-width:15ch}.pair{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:clamp(18px,3.4vw,56px);margin-top:56px;align-items:end}
 figure{margin:0}.glass{aspect-ratio:3/4;border-radius:50% 50% 4px 4px/37% 37% 4px 4px;display:grid;place-items:center;text-align:center;padding:24% 13% 10%;background:linear-gradient(112deg,#24302d,#5b6a67 38%,#879592 46%,#48544f 58%,#1a2421);box-shadow:0 0 0 3px #1a1511,0 0 0 11px #4c4038,0 0 0 13px #15110e,0 34px 60px rgba(0,0,0,.6)}
 .glass p{margin:0;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.6);font-weight:500}.wide .glass p{font-size:clamp(17px,1.5vw,22px)}figcaption{padding:30px 0 0;font:400 28px/1 Condensed,serif;text-align:center}
@@ -77,3 +77,5 @@ details{border-top:1px solid #aeb0a6}details:last-child{border-bottom:1px solid 
  .pair{grid-template-columns:1fr 1fr;gap:26px}.wide{grid-column:1/-1}.wide .glass{aspect-ratio:1.25;border-radius:4px;padding:10%}.glass p{font-size:15px}.find{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hint svg{animation:none}}
+[hidden]{display:none!important}
+@media(min-width:950px){.book .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:clamp(40px,7vw,130px)}.book .in>*{grid-column:1}.book .line{grid-column:2;grid-row:1/4;align-self:center;font-size:clamp(40px,4.6vw,78px);margin:0}.book .acts,.book .note{grid-column:2}.book .acts{margin-top:28px;grid-row:4}.book .note{grid-row:5}}
