@@ -7,7 +7,7 @@
 //   createTalk({ now, storage, clock }) -> { hear(text, { ask, last, ai }) -> Promise<null | { to } | reply> }
 //     ask(q) -> the text another rule answers (for a line inside an answer), last = the reply before, ai = a key is on (soft lines step aside)
 // Plain ES2020, no lookbehind, no DOM. Test: tests/test_w26_j_brain.mjs + tests/jarvis_bank8.json.
-import { accountsIn, dayIn, dayName, etDay, sentences } from './now.js?v=6';
+import { accountsIn, dayIn, dayName, etDay, sentences, botStart } from './now.js?v=6';
 import { MEM_KEY } from './memstore.js';
 import { simpleFor } from './explain.js';
 
@@ -552,7 +552,7 @@ export function createTalk(o0) {
   const tasks = () => arr(store('ren.planner.tasks')).filter((x) => isObj(x) && x.text && !x.done);
   const myGoals = () => arr(obj(store('ren.planner.v2')).goals).filter((g) => isObj(g) && g.title && !g.done && !g.archived);
   const nextStep = (W) => { const w = W.week.find((x) => x.date >= W.today && !x.auto && !/^leave/i.test(x.what)) || W.week[0]; if (!w) return ''; const cut = /\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what), names = arr(W.clock).filter((c) => c.date === w.date).map((c) => c.names.join(' and '))[0];
-    return names ? `${dayName(w.date)}${cut ? `, before ${cut[1]}` : ''}: bot on for the keep-alive trades (${names}).` : `${dayName(w.date)}: ${String(w.what).split(/[,;]/)[0].replace(/START_BOT\S*/g, 'the bot').slice(0, 90)}.`; };
+    return names ? `${dayName(w.date)}${cut ? `, ${botStart(cut[1], w.date, W.t).by}` : ''}: bot on for the keep-alive trades (${names}).` : `${dayName(w.date)}: ${String(w.what).split(/[,;]/)[0].replace(/START_BOT\S*/g, 'the bot').slice(0, 90)}.`; };
   const tasksText = (l) => l.slice(0, 4).map((x) => String(x.text).slice(0, 80)).join('; ') + (l.length > 4 ? ` and ${l.length - 4} more` : '');
 
   const A = {
