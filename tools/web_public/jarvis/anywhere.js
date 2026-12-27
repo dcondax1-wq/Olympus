@@ -50,7 +50,7 @@
     host.setAttribute('data-l', H.getAttribute('data-scheme') === 'light' ? '1' : '0');
   }
 
-  /* ---- the place: bottom right, above the tab bar; up to the first free spot when it would cover a control, a chart or a map; else away */
+  /* ---- the place: bottom right, above the tab bar; up to the first free spot when it would cover a control, words, a chart or a map; else away */
   var CTRL = 'a[href],button,input,select,textarea,summary,label,canvas,video,iframe,[onclick],[role=button],[role=tab],[role=switch],[role=slider],[contenteditable=true],[draggable=true],.hub-sheet';
   function wordsIn(n, x, y) {
     for (var c = n.firstChild; c; c = c.nextSibling) {
@@ -60,8 +60,14 @@
     }
     return false;
   }
+  function text(n, x, y) {   // the words of n itself, and of the small parts in it (a point grid can fall between two lines)
+    if (wordsIn(n, x, y)) return true;
+    var l = n.getElementsByTagName('*'), i; if (l.length > 40) return false;
+    for (i = 0; i < l.length; i++) if (wordsIn(l[i], x, y)) return true;
+    return false;
+  }
   function under(x, y) {   // 0 free, 1 a control, 2 a sheet or a film of the page's own lies over everything
-    var seen = [], i, j, k, l, n, c, r, vw = W.innerWidth, vh = W.innerHeight;
+    var seen = [], i, j, k, l, n, c, r, vw = W.innerWidth, vh = W.innerHeight, hubPage = /\bhub\b/.test(D.body.className);
     for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
       l = D.elementsFromPoint(x + 1 + i * 18, y + 1 + j * 18); k = l[0] === host ? 1 : 0; n = l[k];
       if (!n || seen.indexOf(n) >= 0) continue; seen.push(n);
@@ -70,6 +76,7 @@
         r = c.getBoundingClientRect();
         if (c.tagName !== 'A' || r.width < 200 || r.height < 84 || n !== c && /^(svg|path|img)$/i.test(n.tagName) || wordsIn(n, x, y)) return 1;   // a big card that is a link: only its empty edge
       }
+      if (!hubPage && text(n, x, y)) return 1;   // 12-26 (Money home): never on a number or on words either
       for (c = n; c && c !== H; c = c.parentElement) {
         if (!/^hub-/.test(c.className) && c.id !== 'crawl' && getComputedStyle(c).position === 'fixed') { r = c.getBoundingClientRect(); if (r.width > vw * .6 && r.height > vh * .3) return 2; }
       }

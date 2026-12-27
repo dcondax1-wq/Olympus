@@ -27,6 +27,7 @@ const OUT = '(withdraw|cash ?out|take (some |any |my |the |out )*(money|cash|pro
 
 /* the same question, in the words a rule already answers. [pattern on bare(q), the question] */
 const SAME = [
+  [/^how much( money)? (have|has|did) (i|we|the bots?|trading)( ever)? (made|make|earned|earn)( me| us)?( so far)?( from| with| by)?( trading| the bots?)?( so far)?$/, 'how much have i made'],
   [/^(what time|when|how early|by when) (do|should|must) (i|we) (need|have|turn|get|start) (to (have|turn on|start) )?the (bots?|pc)( on| running| up)?( on)?( monday| tuesday| this week)?$/, 'keep alive'],
   [/^how much (money )?do i have( in total| altogether| overall| in all)?( in (my|the) accounts)?$|^(whats|what is) my total balance$/, 'whats my balance'],
   [/^(what|whats|anything) (happens|happening|going on|is happening)( on)? (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)$/, (m) => `what do i have ${m[4]}`],
@@ -443,6 +444,7 @@ const ASK = [
   ['date', (t) => /^(whats|what) (day|date|the date|todays date|the day)( is)?( it)?( today| is today)?$/.test(t)],
   ['safest', (t) => /^(which|whats|what) (account |one )?(is )?(my |the )?(safest|strongest|healthiest)( account| one)?$/.test(t)],
   ['losetomorrow', (t) => /^how much (can|could|might|will) i lose (today|tomorrow|this week|monday|on monday|next week)$/.test(t)],
+  ['atlasbest', (t) => !/\b(of the week|weekday|to trade|time of|rapid|eval|50k)\b|^(whats|what is|explain|how does) (the )?(consistency|50 ?%|best ?-?day)/.test(t) && ((/\bbest[ -]?day\b/.test(t) && /\b(atlas(s|es)?|funded)\b/.test(t)) || (/\b(50 ?%|(50 percent|best[ -]?day|consistency)\b)/.test(t) && /\b(block(s|ed|ing)?|stop(s|ped|ping)?|hold(s|ing)?|hurt(s|ing)?|over|too big|too high|ok(ay)?|met|broke|breaking)\b/.test(t) && /\b(payout|rule|day)\b/.test(t)))],
   ['bestday', (t) => /^(whats|what was|when was|which was) (my |our |the )?(best|worst|biggest|green(est)?) (trading )?(day|loss|win|losing day|winning day)( ever| so far| this month| this year)?$/.test(t)],
   ['when_atlas', (t) => /^(when|what day) did (i|we|atlas|you) pass( atlas| the atlas( eval)?| the 25k| the eval)?$|^when did atlas (get funded|become funded|pass)$/.test(t)],
   ['when_buy', (t) => /^(when|what day) did (i|we) (buy|get|start) (the |my )?(50k|atlas|25k( #?2)?|rapids?( #?\d)?|first eval|evals?|accounts?)$/.test(t)],
@@ -932,6 +934,7 @@ export function createTalk(o0) {
     async date(W) { return { text: `${new Date(W.today + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.`, from: '' }; },
     async safest(W) { const l = W.rows.filter((r) => r.room != null).sort((a, b) => b.room / b.max - a.room / a.max); return l.length ? { text: `${l[0].name}: ${usd(l[0].room)} of its ${usd(l[0].max)} room is left. ${l[1] ? `Then ${l[1].name}, ${usd(l[1].room)}.` : ''}\nThe one to worry about is ${l[l.length - 1].name}, ${usd(l[l.length - 1].room)}.`, from: asOf(W), links: links('mffu') } : null; },
     async losetomorrow(W, t) { return W.paused ? { text: `Almost nothing: ${paused(W).replace(/\.$/, '').replace(/^T/, 't')}. Only the keep-alive trades run, 1 micro each and out again, a few dollars at most.\nThe strategies themselves can lose $0 until then.`, from: goalsFrom(W), links: links('goals') } : null; },
+    async atlasbest() { return { text: 'The first payout opens at $1,350, as long as your best day is $675 or less: MFFU wants no day above half the profit.\nThe best day MFFU counts is on your MFFU dashboard. Check it there before you ask for the payout.', from: 'MFFU rules on file', links: links('payouts') }; },
     async bestday(W, t) { const f = await fills(), worst = /\b(worst|loss|losing)\b/.test(t), mon = /month/.test(t) ? W.today.slice(0, 7) : '', by = {}; f.l.filter((x) => !mon || String(x.day).startsWith(mon)).forEach((x) => { by[x.day] = (by[x.day] || 0) + x.usd; }); const l = Object.entries(by).sort((a, b) => (worst ? a[1] - b[1] : b[1] - a[1])); if (!l.length) return null;
       return { text: `${usd(l[0][1], true)} on ${dayName(l[0][0])}${l[1] ? `, then ${usd(l[1][1], true)} on ${dayName(l[1][0])}` : ''}: all accounts together, real trades.\nTrades you closed by hand may be missing from that file.`, from: `Trade file, ${l.length} trading days to ${dayName(f.to)}`, links: links('trading') }; },
     async when_atlas(W) { const g = arr(W.goals.ladder).find((x) => obj(x).id === 'atlas_funded'); return g ? { text: `${dayName(g.date)}: ATLAS passed its 25K eval at $26,946.10 (it needed $26,500) and became funded.`.replace('$26,946.10', (/(\$[\d,.]+\d)/.exec(g.detail) || ['', '$26,500'])[1]), from: goalsFrom(W), links: links('mffu') } : null; },
