@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-26",
+ "made": "2026-12-27",
  "rows": [
   {
    "key": "mffu_builder_50k",
@@ -62,6 +62,17 @@
      "lost": null,
      "no_pay": 89.0
     }
+   },
+   "checked": {
+    "old": [
+     0.72,
+     1.06
+    ],
+    "mix": [
+     1.48,
+     2.06
+    ],
+    "pays": 7
    },
    "break_even_months": 1.6
   },
@@ -126,6 +137,17 @@
      "no_pay": 94.0
     }
    },
+   "checked": {
+    "old": [
+     0.38,
+     0.6
+    ],
+    "mix": [
+     0.83,
+     1.24
+    ],
+    "pays": 7
+   },
    "break_even_months": 1.8
   },
   {
@@ -188,6 +210,17 @@
      "lost": null,
      "no_pay": 97.8
     }
+   },
+   "checked": {
+    "old": [
+     null,
+     1.01
+    ],
+    "mix": [
+     null,
+     1.63
+    ],
+    "pays": null
    },
    "break_even_months": 2.7
   },
@@ -252,6 +285,17 @@
      "no_pay": 91.8
     }
    },
+   "checked": {
+    "old": [
+     null,
+     1.63
+    ],
+    "mix": [
+     null,
+     2.84
+    ],
+    "pays": null
+   },
    "break_even_months": 2.2
   }
  ],
@@ -298,11 +342,14 @@
  },
  "src": "research/plans/results.json + research/badcase/results.json + research/evalroi/rapid50_y25.json (1,000 runs each, real engine)",
  "consfix": "Builder runs predate the 2026-11-26 pass-count fix: their pass % / $ are slightly low (0.1-2.2 points, $4-145 a slot)",
+ "checked": {
+  "asof": "2026-12-26",
+  "src": "research/wave26/s-prop + s-cap/prop_fills.py"
+ },
  "best": {
-  "key": "mffu_rapid_eod_50k",
-  "name": "Rapid EOD 50K",
-  "price": 165.0,
-  "line": "Best next buy: a Rapid EOD 50K at $165.00 (4 free funded slots of MFFU's 5). In a 2026-like market it returns about $54 per $1 of fees, $13,100 in 6 months, first payout in about 2.2 months. In a 2025-like market it loses about $303 in 6 months, so buy it only while LIT is trading like 2026.",
-  "card": "Decide the 'plan-rapid50k-max2-rebuys' card first (the fleet plan's #1 move)"
+  "key": null,
+  "head": "Buy no eval now",
+  "short": "If the market is like 2021-25, $1 of fees brings back about $0.72 to $1.06 on a 50K and $0.38 to $0.60 on a 25K.",
+  "line": "Your rule: no new eval until one is lost. If the market is like 2021-25, every $1 of fees brings back about $0.72 to $1.06 on a Builder 50K and $0.38 to $0.60 on a Builder 25K. If 1 week in 10 is like 2026, about $1.48 to $2.06 and $0.83 to $1.24. If you do lose one, the Builder 50K at $91.80 held up best."
  }
 }

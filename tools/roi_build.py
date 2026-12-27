@@ -14,6 +14,10 @@ Note: the stored Builder runs predate big-consfix (a Builder pass from a loss wa
 a slot low (research/writeups/consfix-2026-11-26.md); said on the page.
 
     python -X utf8 tools/roi_build.py          -> tools/web_public/nq/roi.json
+
+CHECKED (2026-12-27): the page led with "$54 back per $1 of fees" from the November runs (a market exactly like Jul-Oct 2026, 1 tick a fill).
+The strategy night of 12-26 re-tested the Builders at the fills the bot really gets (research/wave26/s-cap/prop_fills.py): $0.72 to $1.06 per $1
+on the 50K and $0.38 to $0.60 on the 25K in a market like 2021-25. The pages show THESE numbers; the November rows stay in the file as history.
 """
 from __future__ import annotations
 
@@ -45,8 +49,6 @@ def held(path: str = LEDGER) -> tuple[int, dict]:
 HELD, FUNDED = held()
 
 
-def free_words(n: int) -> str:
-    return "your last free funded slot" if n == 1 else f"{n} free funded slots of MFFU's {TOTAL_CAP}"
 PLANS = [  # key, name, owner's real price, MFFU sim-funded cap, how many of today's accounts are FUNDED on it (the ledger's stages)
     ("mffu_builder_50k", "Builder 50K", 91.80, 1, FUNDED.get("mffu_builder_50k", 0)),
     ("mffu_builder_25k", "Builder 25K", 63.00, 2, FUNDED.get("mffu_builder_25k", 0)),
@@ -55,6 +57,26 @@ PLANS = [  # key, name, owner's real price, MFFU sim-funded cap, how many of tod
 ]
 TOTAL_CAP, USED_TOTAL = 5, sum(FUNDED.values())     # MFFU: 5 sim-funded in all; used = funded accounts only (evals use none)
 SESSIONS_A_MONTH = 21
+# "ever pays" in 100 evals (like 2021-25) and the Rapids' $ back per $1: research/wave26/s-prop/REPORT.md, both at 1 tick
+# a fill, so the truth is LOWER: the page says "at most" / "less than". The Builders' $ come from prop_fills.json (real fills, a range).
+EVER_PAYS = {"mffu_builder_50k": 7, "mffu_builder_25k": 7}
+RAPID_CAP = {"mffu_rapid_eod_25k": (1.01, 1.63), "mffu_rapid_eod_50k": (1.63, 2.84)}   # like 2021-25, 1 week in 10 like 2026
+REAL_FILLS = (2.0, 3.85)   # the two measured fill costs, $ a micro on top of 1 tick (s-fillcost: 4 to 8 ticks); $5.00 is only a stress row
+FILLS_PLAN = {"mffu_builder_50k": "B50", "mffu_builder_25k": "B25"}
+
+
+def checked(key: str, fills: list) -> dict:
+    """{old: [lo, hi], mix: [lo, hi], pays: n | None}: $ back per $1 of fees; lo None = only an upper limit is known"""
+    if key in RAPID_CAP:
+        o, m = RAPID_CAP[key]
+        return {"old": [None, o], "mix": [None, m], "pays": None}
+
+    def at(market):
+        v = sorted(r["back_per_fee"] for r in fills if r["plan"] == FILLS_PLAN[key] and r["market"] == market and r["extra_usd_a_micro"] in REAL_FILLS)
+        return [v[0], v[-1]]
+    return {"old": at("2021-25"), "mix": at("+10% 2026"), "pays": EVER_PAYS[key]}
+
+
 SPENT = [  # what the owner paid for today's accounts (docs/ACCOUNT_RULES.md, STATE.md); earlier failed evals are not recorded anywhere
     {"name": "Zlarior Builder 50K eval", "usd": 91.80, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Zlarior Builder 25K #2 eval", "usd": 63.00, "src": "docs/ACCOUNT_RULES.md"},
@@ -87,6 +109,7 @@ def build() -> dict:
     rank = _j("research", "plans", "results.json")["rows"]
     bad = _j("research", "badcase", "results.json")["plans"]
     r50 = _j("research", "evalroi", "rapid50_y25.json")
+    fills = _j("research", "wave26", "s-cap", "prop_fills.json")
     rows = []
     for key, name, price, cap, used in PLANS:
         R = rank[key]
@@ -96,9 +119,7 @@ def build() -> dict:
         free = max(0, min(cap - used, TOTAL_CAP - USED_TOTAL))
         g = M["H2"]
         rows.append({"key": key, "name": name, "price": price, "cap": cap, "used": used, "free": free,
-                     "markets": M, "break_even_months": g["first_pay_months"] if g and (g["net6"] or 0) > 0 else None})
-    buy = [r for r in rows if r["free"] > 0]
-    best = max(buy, key=lambda r: r["markets"]["H2"]["net6"]) if buy else None
+                     "markets": M, "checked": checked(key, fills), "break_even_months": g["first_pay_months"] if g and (g["net6"] or 0) > 0 else None})
     spent_lo = round(sum(x["usd"] for x in SPENT), 2)
     spent_hi = round(sum(x.get("usd_hi", x["usd"]) for x in SPENT), 2)
     out = {"v": 1, "made": dt.date.today().isoformat(), "rows": rows, "spent": SPENT, "spent_lo": spent_lo, "spent_hi": spent_hi,
@@ -106,13 +127,17 @@ def build() -> dict:
            "markets": {"H2": "2026 Jul-Oct-like (the fair test)", "H1": "2026 Jan-Jun-like (good)", "REF": "2021-25 mix", "Y25": "2025-like"},
            "src": "research/plans/results.json + research/badcase/results.json + research/evalroi/rapid50_y25.json (1,000 runs each, real engine)",
            "consfix": "Builder runs predate the 2026-11-26 pass-count fix: their pass % / $ are slightly low (0.1-2.2 points, $4-145 a slot)"}
-    if best:
-        g, b = best["markets"]["H2"], best["markets"]["Y25"] or best["markets"]["REF"]
-        out["best"] = {"key": best["key"], "name": best["name"], "price": best["price"],
-                       "line": (f"Best next buy: a {best['name']} at ${best['price']:,.2f} ({free_words(TOTAL_CAP - USED_TOTAL)}). In a 2026-like market it returns "
-                                f"about ${g['per_dollar']:,.0f} per $1 of fees, ${g['net6']:,} in 6 months, first payout in about {g['first_pay_months']} months. "
-                                f"In a 2025-like market it loses about ${-b['net6']:,} in 6 months, so buy it only while LIT is trading like 2026."),
-                       "card": "Decide the 'plan-rapid50k-max2-rebuys' card first (the fleet plan's #1 move)" if best["key"] == "mffu_rapid_eod_50k" else ""}
+    c = {r["key"]: r["checked"] for r in rows}
+    b50, b25 = c["mffu_builder_50k"], c["mffu_builder_25k"]
+
+    def d(v):
+        return f"${v[0]:.2f} to ${v[1]:.2f}"
+    out["checked"] = {"asof": "2026-12-26", "src": "research/wave26/s-prop + s-cap/prop_fills.py"}
+    out["best"] = {"key": None, "head": "Buy no eval now",   # owner 12-21: "No more evals until we blow one"
+                   "short": f"If the market is like 2021-25, $1 of fees brings back about {d(b50['old'])} on a 50K and {d(b25['old'])} on a 25K.",
+                   "line": (f"Your rule: no new eval until one is lost. If the market is like 2021-25, every $1 of fees brings back about {d(b50['old'])} on a "
+                            f"Builder 50K and {d(b25['old'])} on a Builder 25K. If 1 week in 10 is like 2026, about {d(b50['mix'])} and {d(b25['mix'])}. "
+                            "If you do lose one, the Builder 50K at $91.80 held up best.")}
     return out
 
 

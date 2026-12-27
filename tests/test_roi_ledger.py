@@ -5,7 +5,7 @@
   a. static: textContent only, GET only, no storage, no outside address; ledger = lane names only (no MFFU / NinjaTrader id), the
      owner's real prices only ($91.80 / $63 / $43 / $97.20 / $165), its cost range = roi.json "spent" (the two never drift); one More door
   b. core (node): cost range with the unknown $43 / $63 25K, resets add to the cost, payouts paid ("pt") are the only cash, the funded
-     profit x split is "if paid out" only, net + ROI; buy next = the PC's fleet line "fl", else roi.json's best
+     profit x split is "if paid out" only, net + ROI; buy next = his rule (roi.json: buy no eval now) before the PC's fleet line "fl"
   c. browser 390 x 844 and 1440 x 900: ledger rows, live buy-next line, the existing eval-economics page still draws; taps >= 44 px,
      no sideways scroll, nothing off the site, no console error
 """
@@ -102,9 +102,9 @@ def part_b():
     check("b. a reset adds its price to the account's cost", o["reset"]["cost"] == {"lo": 183.6, "hi": 183.6} and o["reset"]["resets"] == 1, o["reset"])
     pa = {r["lane"]: r for r in o["paid"]["rows"]}["ATLAS 25K"]
     check("b. an $800 payout paid = cash: ATLAS net +$757, ROI 1760%", pa["net"] == {"lo": 757, "hi": 757} and pa["roi"] == {"lo": 1760, "hi": 1760}, pa)
-    check("b. buy next = the PC's fleet line (with slots), else roi.json's best, else an honest 'not sent'",
-          o["fl"]["src"] == "fleet" and "Rapid EOD 50K" in o["fl"]["text"] and o["fl"]["slots"] == "4/5" and o["nofl"]["src"] == "roi"
-          and "Rapid EOD 50K" in o["nofl"]["text"] and o["none"]["src"] is None, (o["fl"], o["nofl"]))
+    check("b. buy next = his rule 'Buy no eval now' even when the PC still sends its old fleet line (12-27), else an honest 'not sent'",
+          all(o[k]["src"] == "rule" and "Buy no eval now" in o[k]["text"] and "Rapid" not in o[k]["text"] and o[k]["slots"] is None for k in ("fl", "nofl"))
+          and o["none"]["src"] is None, (o["fl"], o["nofl"]))
     check("b. no ledger = empty totals, no throw", o["empty"]["n"] == 0)
 
 
@@ -122,12 +122,12 @@ def part_c():
                 ctx, p, errs, seen, off = AK.page(br, origin, w=w, h=h, mock={"json?poll=1": TA.ndjson(core, exts)})
                 p.add_init_script(f"Date.now = () => {TA.NOW * 1000};")
                 p.goto(f"{origin}/nq/roi.html#ledger")
-                p.wait_for_function("document.querySelectorAll('#ledger .lg-row').length === 5 && /fleet plan/.test(document.getElementById('ledger').textContent)"
+                p.wait_for_function("document.querySelectorAll('#ledger .lg-row').length === 5 && /Buy no eval now/.test(document.getElementById('ledger').textContent)"
                                     " && window.NQ_ROI && window.NQ_ROI.ready()", timeout=60000, polling=250)
                 o = p.evaluate("""() => ({ txt: document.getElementById('ledger').textContent, plans: document.querySelectorAll('#plans .rp').length,
                     best: document.getElementById('best').textContent })""")
-                check(f"c. {name}: 6 ledger rows (ATLAS FUNDED $883 NT), the live fleet buy-next line, the eval-economics cards still drawn",
-                      "ATLAS 25K" in o["txt"] and "FUNDED" in o["txt"] and "$883 NT" in o["txt"] and "Funded slots planned: 4/5" in o["txt"] and o["plans"] >= 4
+                check(f"c. {name}: 6 ledger rows (ATLAS FUNDED $883 NT), 'Buy no eval now' (never the PC's old 'buy a Rapid' line), the eval-economics cards still drawn",
+                      "ATLAS 25K" in o["txt"] and "FUNDED" in o["txt"] and "$883 NT" in o["txt"] and "Funded slots planned" not in o["txt"] and "buy a Rapid" not in o["txt"] and o["plans"] >= 4
                       and "You hold 5 accounts (1 funded)" in o["best"] and "in use" not in o["best"], (o["txt"][:300], o["plans"]))
                 check(f"c. {name}: no account id on the page", not re.search(r"MFFU(EV|SF)\d|\b\d{6,}\b", o["txt"]))
                 check(f"c. {name}: taps >= 44 px, no sideways scroll, nothing off the site, no console error",

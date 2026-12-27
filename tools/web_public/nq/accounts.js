@@ -299,13 +299,12 @@ function render() {
   drawBiz(M.biz);
   const en = $('estNote'); if (en) en.textContent = M.hold ? `Made before the pause. Their dates are on hold until ${M.hold}.` : 'Payout replays, the next buy, 12 months. Not a promise.';
   handsBox(A.handsSteps(M.lite, t));
-  const rc = $('roiCard');                                         // day-evalroi: the best next money move -> roi.html
+  const rc = $('roiCard');                                         // day-evalroi: what an eval really brings back -> roi.html
   if (rc) {
     rc.textContent = '';
     const b = S.roi && S.roi.best;
     rc.hidden = !b;
-    if (b) rc.append(el('span', 'rc-k', M.hold ? 'Eval economics · nothing to buy while trading is off' : 'Eval economics · best next money move'), el('b', null, `${M.hold ? 'Best value later: ' : ''}${b.name} at $${Number(b.price).toFixed(2)}`),
-      el('span', 'rc-l', String(b.line || '').replace(/^Best next buy: .*?\(([^)]*)\)\.\s*/, '$1. ')), el('span', 'rc-go', 'Every account type, $ per $1, payback ›'));
+    if (b) rc.append(el('span', 'rc-k', 'Eval economics'), el('b', null, String(b.head || 'Buy no eval now')), el('span', 'rc-l', String(b.short || b.line || '')), el('span', 'rc-go', 'Every account type, $ back per $1 ›'));
   }
   if (!S.ready) tiltOn();
   S.ready = true;

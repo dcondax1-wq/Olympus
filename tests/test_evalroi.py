@@ -2,9 +2,9 @@
 
     python -X utf8 -m tests.test_evalroi [--static]
 
-  a. roi.json = tools/roi_build.build() from the stored sims (same rows, same best); the owner's REAL prices ($91.80 / $63 / $97.20 / $165,
-     never list); MFFU slots: only the Rapid EOD 25K / 50K have a free funded slot today; best next buy = the free plan with the most
-     2026-like $ (Rapid EOD 50K), its line names the 2025-like loss; every plan loses money in a 2025-like market (the caveat is true)
+  a. roi.json = tools/roi_build.build() from the stored sims; the owner's REAL prices ($91.80 / $63 / $97.20 / $165, never list); MFFU slots;
+     the CHECKED numbers (12-26, the fills the bot really gets): the 50K brings back $0.72-$1.06 per $1 and the 25K $0.38-$0.60 in a market
+     like 2021-25; the line says buy no eval now and never repeats November's "$54 per $1" (12-27: that claim was live and untrue)
   b. roicore (node): $ per $1 good / bad, payback months, the slot line; earned = the PC's funded trackers' "pt" (none = "no payout
      recorded yet", never $0 made up as a payout); spent = $295.00-$315.00 (one 25K's price not recorded: a range, not a guess)
   c. browser 390 x 844: roi.html shows the best move, spent / paid / net, 4 plan cards, the caveat; taps >= 44 px, no sideways scroll,
@@ -40,8 +40,13 @@ def part_a():
           "Builder 50K 1 free, Builder 25K 1, Rapid EOD 25K 3, Rapid EOD 50K 3; 1 of 5 used",
           [P[n]["free"] for n in ("Builder 50K", "Builder 25K", "Rapid EOD 25K", "Rapid EOD 50K")] == [1, 1, 3, 3] and F["slots"] == {"used": 1, "cap": 5})
     b = F["best"]
-    check("a. best next buy = the free plan with the most 2026-like $ (Rapid EOD 50K); the line names its 2025-like loss and the card to decide",
-          b["key"] == "mffu_rapid_eod_50k" and "2025-like market it loses" in b["line"] and "plan-rapid50k" in b["card"], b)
+    C = {n: P[n]["checked"] for n in P}
+    check("a. checked: 50K $0.72-$1.06 per $1 like 2021-25 ($1.48-$2.06 with 1 week in 10 like 2026), 25K $0.38-$0.60 ($0.83-$1.24); the Rapids only have "
+          "an upper limit", C["Builder 50K"]["old"] == [0.72, 1.06] and C["Builder 50K"]["mix"] == [1.48, 2.06] and C["Builder 25K"]["old"] == [0.38, 0.6]
+          and C["Builder 25K"]["mix"] == [0.83, 1.24] and all(C[n]["old"][0] is None and C[n]["pays"] is None for n in ("Rapid EOD 25K", "Rapid EOD 50K")), C)
+    check("a. the line says buy no eval now, with his rule and the true $; no $54, no '6 months' promise, no plan named as the next buy",
+          b["key"] is None and b["head"] == "Buy no eval now" and "no new eval until one is lost" in b["line"] and "$0.72 to $1.06" in b["line"] + b["short"]
+          and not any(w in b["line"] + b["short"] for w in ("$54", "6 months", "Best next buy", "Rapid")), b)
     check("a. the caveat is true: every plan's 6-month net is negative in a 2025-like market (and positive in a 2026-like one)",
           all(r["markets"]["Y25"]["net6"] < 0 < r["markets"]["H2"]["net6"] for r in F["rows"]), [(r["name"], r["markets"]["Y25"]["net6"]) for r in F["rows"]])
 
@@ -62,15 +67,17 @@ console.log(JSON.stringify({ none: { e: none.earnedText, spent: none.spent.text,
 """)
     R = {r["name"]: r for r in o["none"]["rows"]}
     z = R["Builder 50K"]
-    check("b. a plan card: $38 per $1 (2026-like) vs $0.29 (2025-like), payback at the first payout ~1.6 months, its funded slot free (the 50K is an eval)",
-          z["goodPer"] == 37.78 and z["badPer"] == 0.29 and any("about 1.6 months" in l for l in z["lines"]) and z["slot"] == "1 free MFFU slot"
-          and z["verdict"] == "+EV only in a 2026-like market", z)
-    check("b. Rapid EOD 50K: a free slot (only ATLAS is funded), $54 per $1 in a 2026-like market", R["Rapid EOD 50K"]["free"] and R["Rapid EOD 50K"]["goodPer"] == 54.18, R["Rapid EOD 50K"])
+    check("b. a plan card shows the checked numbers, never November's $38: $0.72 to $1.06, at most 7 in 100 ever pay, 1 free slot",
+          z["oldText"] == "$0.72 to $1.06" and z["mixText"] == "$1.48 to $2.06" and any("at most 7 in 100" in l for l in z["lines"])
+          and z["slot"] == "1 free MFFU slot" and z["verdict"].startswith("About breaks even at best") and "goodPer" not in z, z)
+    check("b. the 25K loses money like 2021-25 (red); a Rapid says 'less than' and 'not proven'",
+          R["Builder 25K"]["lvl"] == "bad" and "Loses money" in R["Builder 25K"]["verdict"] and R["Rapid EOD 50K"]["oldText"] == "less than $1.63"
+          and "Not proven" in R["Rapid EOD 50K"]["verdict"] and R["Rapid EOD 50K"]["free"], (R["Builder 25K"], R["Rapid EOD 50K"]))
     check("b. spent so far = $392 (5 accounts, the purchases he confirmed on Dec 21); no tracker = 'none recorded yet'; net = -$392.20",
           o["none"]["spent"] == "$392" and o["none"]["e"] == "none recorded yet" and o["none"]["net"] == {"lo": -392.2, "hi": -392.2}, o["none"])
     check("b. paid to you = the trackers' pt ($800 from 1 payout -> net +$407.80); a tracker with 0 payouts = '$0 so far'",
           o["paid"]["e"] == "$800 from 1 payout" and o["paid"]["net"] == {"lo": 407.8, "hi": 407.8} and o["zero"].startswith("$0 so far"), (o["paid"], o["zero"]))
-    check("b. the honest caveat names the 2025-like market", "2025-like" in o["cav"] and "loses money" in o["cav"])
+    check("b. the caveat: nobody knows the next market, do not plan on the higher number, LIT is paused", "do not plan on the higher number" in o["cav"] and "LIT is paused" in o["cav"])
 
 
 def part_c():
@@ -92,10 +99,10 @@ def part_c():
             p.wait_for_timeout(300)
             o = p.evaluate("""() => ({ best: document.getElementById('best').textContent, plans: document.querySelectorAll('.rp').length,
                 bestCard: (document.querySelector('.rp.best h2') || {}).textContent, so: document.getElementById('sofar').textContent, cav: document.getElementById('caveat').textContent })""")
-            check("c. roi.html 390: 'You hold 5 accounts (1 funded)', the best move (Rapid EOD 50K), spent on today's 5 accounts $392, "
-                  "4 plan cards (the best one marked), the caveat",
-                  "You hold 5 accounts (1 funded). If you buy again" in o["best"] and "Rapid EOD 50K" in o["best"] and o["plans"] == 4
-                  and o["bestCard"] == "Rapid EOD 50K" and "Spent on today's 5 accounts" in o["so"] and "$392" in o["so"] and "$412" not in o["so"] and "2025-like" in o["cav"], o)
+            check("c. roi.html 390: 'You hold 5 accounts (1 funded)', 'Buy no eval now', spent on today's 5 accounts $392, "
+                  "4 plan cards (none marked as a buy), the caveat",
+                  "You hold 5 accounts (1 funded)." in o["best"] and "Buy no eval now" in o["best"] and "$54" not in o["best"] and o["plans"] == 4
+                  and not o["bestCard"] and "Spent on today's 5 accounts" in o["so"] and "$392" in o["so"] and "$412" not in o["so"] and "do not plan" in o["cav"], o)
             check("c. roi.html: taps >= 44 px, no sideways scroll, no text under 12 px, nothing off the site, no console error",
                   not AK.taps(p) and AK.no_sideways(p) and not p.evaluate(SMALL) and not off and not errs, (AK.taps(p)[:3], p.evaluate(SMALL)[:3], off[:2], errs[:2]))
             if "--shots" in sys.argv:
@@ -106,8 +113,8 @@ def part_c():
             p.goto(f"{origin}/nq/accounts.html?at={at}")
             p.wait_for_function("window.NQ_ACCOUNTS && window.NQ_ACCOUNTS.ready()", timeout=60000)
             c = p.evaluate("() => { const a = document.getElementById('roiCard'); return a ? { hidden: a.hidden, href: a.getAttribute('href'), t: a.textContent } : null; }")
-            check("c. Accounts: the eval economics card links to roi.html with the best next buy", c and not c["hidden"] and c["href"] == "roi.html"
-                  and "Rapid EOD 50K at $165.00" in c["t"] and not errs, c)
+            check("c. Accounts: the eval economics card links to roi.html and says buy no eval now, with the true $", c and not c["hidden"] and c["href"] == "roi.html"
+                  and "Buy no eval now" in c["t"] and "$0.72 to $1.06" in c["t"] and "$54" not in c["t"] and not errs, c)
             ctx.close()
     finally:
         srv.shutdown()

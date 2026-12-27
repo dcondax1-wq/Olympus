@@ -51,8 +51,10 @@ export function ledger(doc, lite) {
   return { rows, total };
 }
 
-/** the fleet plan's line (PC "fl": {s, n, sl}) or roi.json's best buy; never an id */
+/** his rule first (roi.json best.key null = buy no eval now, 12-27), else the fleet plan's line (PC "fl": {s, n, sl}); never an id */
 export function buyNext(lite, roi) {
+  const r = isObj(roi) && isObj(roi.best) ? roi.best : null;
+  if (r && r.key === null && r.head) return { src: 'rule', text: `${r.head}: no new eval until one is lost.`, slots: null };
   const fl = isObj(lite) && isObj(lite.fl) ? lite.fl : null;
   if (fl && typeof fl.s === 'string' && fl.s.trim()) return { src: 'fleet', text: fl.s.slice(0, 200), slots: typeof fl.sl === 'string' ? fl.sl : null };
   const b = isObj(roi) && isObj(roi.best) ? roi.best : null;

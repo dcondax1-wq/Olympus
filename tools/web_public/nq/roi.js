@@ -25,29 +25,27 @@ function holdText(M) {
 function render() {
   const M = C.model(S.roi, S.lite);
   const best = $('best'); best.textContent = '';
-  if (M.best) {
-    best.append(el('p', 'rb-k', 'Best next money move'), el('p', 'rb-line', `${holdText(M)} If you buy again, ${M.best.name ? 'a ' + M.best.name : 'the card below'} is the best value.`), el('p', 'rb-card', M.best.line));
-    if (M.best.card) best.appendChild(el('p', 'rb-card', String(M.best.card).replace(/Decide the '[^']+' card first \(the fleet plan's #1 move\)/, 'First decide the fleet plan (its card on the Decide page is the #1 move).')));   // day-appqa: no internal card ids
-  } else best.appendChild(el('p', 'rb-line', `${holdText(M)} Next buy: after the next pass.`));
+  if (M.best && M.best.line) best.append(el('p', 'rb-k', 'Next eval'), el('p', 'rb-line', String(M.best.head || 'Buy no eval now')), el('p', 'rb-card', `${holdText(M)} ${M.best.line}`));
+  else best.appendChild(el('p', 'rb-line', `${holdText(M)} Buy no eval now.`));
   const so = $('sofar'); so.textContent = '';
   const cell = (k, v, cls) => { const d = el('div', 'sf-cell'); d.append(el('span', null, k), el('b', cls || null, v)); return d; };
   so.append(cell(M.spent && M.spent.items.length ? `Spent on today's ${M.spent.items.length} account${M.spent.items.length === 1 ? '' : 's'}` : 'Spent on your accounts', M.spent ? M.spent.text : 'not recorded'), cell('Paid to you so far', M.earnedText, M.earned.usd > 0 ? 'ok' : ''),
     cell('Net so far', M.net ? `${C.usd(M.net.lo, true)}${M.net.hi !== M.net.lo ? ' to ' + C.usd(M.net.hi, true) : ''}` : '-', M.net && M.net.hi > 0 ? 'ok' : 'bad'));
   const list = $('plans'); list.textContent = '';
   for (const r of M.rows) {
-    const a = el('article', 'rp ' + r.lvl + (M.best && M.best.key === r.key ? ' best' : '')); a.id = 'roi-' + r.key;
+    const a = el('article', 'rp ' + r.lvl); a.id = 'roi-' + r.key;
     const h = el('div', 'rp-head'); h.append(el('h2', null, r.name), el('b', 'rp-price', r.priceText));
     a.appendChild(h);
     const big = el('div', 'rp-big');
-    const b1 = el('div', 'rp-per good'); b1.append(el('b', null, r.goodPer === null ? '-' : `$${r.goodPer >= 10 ? Math.round(r.goodPer) : r.goodPer.toFixed(2)}`), el('span', null, 'per $1, 2026-like'));
-    const b2 = el('div', 'rp-per badm'); b2.append(el('b', null, r.badPer === null ? '-' : `$${r.badPer.toFixed(2)}`), el('span', null, 'per $1, 2025-like'));
+    const b1 = el('div', 'rp-per'); b1.append(el('b', null, r.oldText), el('span', null, 'back per $1, market like 2021-25'));
+    const b2 = el('div', 'rp-per'); b2.append(el('b', null, r.mixText), el('span', null, 'back per $1, 1 week in 10 like 2026'));
     big.append(b1, b2); a.appendChild(big);
     const ul = el('ul', 'rp-lines'); for (const l of r.lines) ul.appendChild(el('li', null, l)); a.appendChild(ul);
     a.append(el('p', 'rp-slot' + (r.free ? ' free' : ''), r.slot), el('p', 'rp-verdict', r.verdict));
     list.appendChild(a);
   }
   $('caveat').textContent = M.caveat;
-  $('src').textContent = `From ${M.src}. Simulated ${M.made}. ${M.consfix}. Your real prices (CLUB), never list prices. Estimates, not a promise.`;
+  $('src').textContent = `From ${M.src}, ${M.made}. Your real prices, never list prices. Simulated, not a promise.`;
   S.ready = true;
 }
 
