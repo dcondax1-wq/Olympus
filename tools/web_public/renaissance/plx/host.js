@@ -331,7 +331,7 @@ let COLD = ''; try { COLD = new URL(performance.getEntriesByType('navigation')[0
 new MutationObserver(() => bus.emit('theme', { dark: H.dataset.theme === 'dark' })).observe(H, { attributes: true, attributeFilter: ['data-theme'] });
 
 /* ------------------------------------------------------------------ start */
-if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./host.css?v=1', HERE).href; l.dataset.plxCss = ''; D.head.appendChild(l); }
+if (!D.querySelector('link[data-plx-css]')) { const l = D.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./host.css?v=2', HERE).href; l.dataset.plxCss = ''; D.head.appendChild(l); }
 const LKEY = 'plx.manifest';
 async function manifest() {
   if (DEV && DEV.manifest) return DEV.manifest;

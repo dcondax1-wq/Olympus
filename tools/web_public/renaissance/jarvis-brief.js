@@ -5,7 +5,7 @@
  *   headOf(W, night, M) -> { line, sub } | null      the one sentence over the rings (null = the live greeting stays)
  *   questionsOf(W, night, asked) -> [{ q, why }]     three, the most pressing first; one he already asked makes room for the next
  * He is never told to arm, start the bot, change a size or place an order: every line goes through now.js safe(). Test: tests/test_jarvis_brief.mjs. */
-import { safe, dayName, needs } from '../jarvis/now.js?v=6';
+import { safe, dayName, needs, botStart } from '../jarvis/now.js?v=7';
 export const WPS = 2.75, LIMIT = 56;                                   // words a second at JARVIS's pace; 56 words = 20 seconds
 const arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const usd = (v) => (num(v) == null ? '' : '$' + Math.round(Math.abs(v)).toLocaleString('en-US'));
@@ -31,17 +31,17 @@ export function nextHis(W, night) {
   if (!W) return null;
   const clocks = arr(W.clock).map((c) => dated(W, c)), now = etHm(W.t), over = (date, cut) => date === W.today && !!now && now >= cut, cutOf = (w) => (/\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(String(w.what)) || [])[1] || '';
   const w = arr(W && W.week).find((x) => !x.auto && x.date >= W.today && !over(x.date, hmOf(cutOf(x)) || '99')), k = clocks.find((c) => c.date && !over(c.date, '16:00') && !(w && w.date <= c.date) && !arr(W.week).some((x) => x.date === c.date && over(x.date, hmOf(cutOf(x)) || '99')));
-  if (k) return { date: k.date, day: k.day, t: '', clock: k, by: '', keep: true };
+  if (k) return { date: k.date, day: k.day, t: '', clock: k, by: '', ms: W.t, keep: true };
   if (!w) return null;
   const day = dayName(w.date), d = arr(night && night.dates).find((x) => x.day === day), c = clocks.find((x) => x.date === w.date);
-  return { date: w.date, day, t: d ? d.t : '', clock: c || null, by: cutOf(w), keep: /7 days|keep-alive/i.test(`${w.what} ${w.why}`) };
+  return { date: w.date, day, t: d ? d.t : '', clock: c || null, by: cutOf(w), ms: W.t, keep: /7 days|keep-alive/i.test(`${w.what} ${w.why}`) };
 }
 /** his Planner tasks due on that day (this phone only); a page can hand them in as W.tomorrow */
 function dueOn(day) { try { const l = JSON.parse((typeof localStorage !== 'undefined' && localStorage.getItem('ren.planner.tasks')) || '[]'); return arr(l).filter((x) => x && x.text && !x.done && x.due === day).map((x) => String(x.text).slice(0, 80)); } catch (_) { return []; } }
 const dayAfter = (d) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); };
 
 /** the wave's shared words: the BOT has to be on by then (the keep-alive itself trades later) */
-const botOn = (n) => `Needs the bot on${n.by ? ` before ${n.by}` : ''}.`, due = (n) => `${needs(n.clock)} ${botOn(n)}`;
+const botOn = (n) => (n.by ? botStart(n.by, n.date, n.ms).line : 'Needs the bot on.'), due = (n) => `${needs(n.clock)} ${botOn(n)}`;
 
 export function briefOf(W, night, M, tasks) {
   if (!W || (!arr(W.rows).length && !arr(W.week).length)) return null;

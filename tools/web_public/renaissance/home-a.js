@@ -29,7 +29,14 @@ const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /* 2026-12-28 -> Mon Dec 28 */
 const mdy = (ymd) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '').replace(/ /g, '\u00a0');
-/** by = the owner to-do's own time for that day, '3:15 PM ET'
+/* 3:15 PM ET in the to-do = the last moment to start the bot; starting can take 32 minutes, so he reads half an hour earlier. min = minutes of the New York day,
+   given on the last day itself: from 2:45 it says now, from 3:15 it is over */
+function startBy(by, min) {
+  const x = /^(\d{1,2}):(\d{2}) ([AP])M/.exec(by), c = (+x[1] % 12 + (x[3] === 'P' ? 12 : 0)) * 60 + +x[2], a = c - 30, nb = (s) => s.replace(/(\d) ([AP]M) (ET)/g, '$1\u00a0$2\u00a0$3');
+  if (min >= c) return nb(`The last moment to start the bot was ${by}.`);
+  return nb(min >= a ? `Bot not on yet? Start it now: ${by} is the last moment.` : `Start the bot by ${Math.floor(a / 60) % 12 || 12}:${String(a % 60).padStart(2, '0')} ${a >= 720 ? 'PM' : 'AM'} ET.`);
+}
+/** by = the owner to-do's own last moment for that day, '3:15 PM ET'
     -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
 function nowLine(m, tasks, bot, by, past) {
   const T = Array.isArray(tasks) ? tasks : [], B = bot || 'Zlarior';
@@ -42,16 +49,16 @@ function nowLine(m, tasks, bot, by, past) {
     return { t: who, s: 'See the entry, stop and target', href: '../nq/live.html', area: 'trading', tone: '' };
   }
   const nyDay = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
-  const left = k7 && k7.hard ? Math.round((Date.parse(k7.hard + 'T12:00:00Z') - Date.parse(nyDay + 'T12:00:00Z')) / 864e5) : null, need = k7 && (k7.due || k7.n);
+  const left = k7 && k7.hard ? Math.round((Date.parse(k7.hard + 'T12:00:00Z') - Date.parse(nyDay + 'T12:00:00Z')) / 864e5) : null, need = k7 && (k7.due || k7.n), hm = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleTimeString('en-GB', { timeZone: 'America/New_York' }).split(':'), min = left === 0 ? +hm[0] * 60 + +hm[1] : 0;
   if (left === 0 && past) return { t: `${n1(need, 'account')} needed a trade today`, s: `The PC was silent at ${by.replace(/ /g, '\u00a0')}, the last time to start the bot. See the accounts.`, href: 'mffu.html', area: 'trading', tone: 'bad' };
   /* a silent PC on a deadline day: the deadline is the news, the silence is the reason */
-  if (pc.state === 'down' && !pc.planned && (left === 0 || left === 1)) return { t: `${n1(need, 'account')} need${need === 1 ? 's' : ''} a trade ${left ? 'tomorrow' : 'today'}`, s: `The PC is silent.${by ? ` The bot must be on before ${by.replace(/ /g, '\u00a0')}.` : ''}`, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
+  if (pc.state === 'down' && !pc.planned && (left === 0 || left === 1)) return { t: `${n1(need, 'account')} need${need === 1 ? 's' : ''} a trade ${left ? 'tomorrow' : 'today'}`, s: `The PC is silent.${by ? ' ' + startBy(by, min) : ''}`, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
   if (pc.state === 'down' && !pc.planned) return { t: pc.label || 'PC silent', s: pc.sub || 'No word from the PC', href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
   if (at && num(at.toGo) != null && at.toGo <= 0) return { t: 'ATLAS can ask for its first payout', s: 'See the payout line', href: '../nq/payouts.html', area: 'money', tone: '' };
   if (k7 && k7.hard) {
     if (left <= 4) {
       const c = k7.due || k7.n;
-      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? `Needs the bot on before ${by.replace(/ /g, '\u00a0')}.` : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
+      return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? startBy(by, min) : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
     }
   }
   if (T.length) return task();
@@ -189,7 +196,7 @@ function dotLevel(id) {
 
 const daysTo = (ymd) => Math.round((Date.parse(ymd + 'T12:00:00Z') - Date.parse(etParts(Date.now() / 1000).ymd + 'T12:00:00Z')) / 864e5);
 /* the to-do that belongs to the 7-day deadline gives its time of day; without one no time is said */
-const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? /before (\d.*)$/.exec(x.by)[1] : ''; };
+const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? (/before (\d{1,2}:\d\d [AP]M ET)/.exec(x.by) || [])[1] || '' : ''; };
 /* [{ d: last day, n: accounts }]: the PC post's own clocks first, the week file (nq/week_review.json) for accounts the post does not carry (as ren-live.js) */
 let WK = [];
 const k7Past = () => { const x = /^(\d{1,2}):(\d{2}) ([AP])M/.exec(k7By()), e = etParts(Date.now() / 1000); return !!(x && M.pc && M.pc.state === 'down' && M.k7.hard === e.ymd && e.min >= (+x[1] % 12 + (x[3] === 'P' ? 12 : 0)) * 60 + +x[2]); };
@@ -262,7 +269,12 @@ function build() {
   const all = $('#wall'), R = (W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []; let n = 0;
   R.forEach((r) => {
     const d = el('details', 'hs-fold'), s = el('summary', null, r.name); s.appendChild(el('small', null, String(r.items.length))); d.id = 'pages-' + r.id; d.appendChild(s);
-    r.items.forEach((it) => { const x = row(it.href, it.t, it.d); if (isNew(it)) $('b', x).appendChild(el('span', 'ha-new', 'New')); d.appendChild(x); n += 1; });
+    /* a big area is sorted in groups (rooms.js "g"): the first one is open, each other one is a line with its count, one tap away */
+    let g = r.items[0] && r.items[0].g, into = d;
+    r.items.forEach((it) => {
+      if (it.g !== g) { g = it.g; const k = r.items.filter((q) => q.g === g).length, gs = el('summary', null, g); gs.appendChild(el('small', null, String(k)));
+        into = el('details', 'ha-grp'); into.dataset.g = r.id + '/' + g; into.appendChild(gs); d.appendChild(into); }
+      const x = row(it.href, it.t, it.d); if (isNew(it)) $('b', x).appendChild(el('span', 'ha-new', 'New')); into.appendChild(x); n += 1; });
     all.appendChild(d); FOLDS[r.id] = d;
   });
   $('#walln').textContent = plural(n, 'page');
@@ -284,10 +296,10 @@ function upcoming(x) {
   if (!M) return;
   const y0 = etParts(Date.now() / 1000).ymd, MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   /* the 7-day clocks, one row per last day (never 'fires by itself': that reads as handled while the bot is off), then the big news */
-  const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: M && M.k7 && c.d === M.k7.hard && by ? (k7Past() ? `Last time to start the bot was ${by}` : `Bot on before ${by}`) : 'Bot on that day', at: '', href: 'mffu.html' }));
+  const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: M && M.k7 && c.d === M.k7.hard && by ? startBy(by, M.k7.hard === y0 ? etParts(Date.now() / 1000).min : 0).replace(/\.$/, '') : 'Bot on that day', at: '', href: 'mffu.html' }));
   (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: fed(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
   todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
-    const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
+    const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(String(o.by || '').split(';')[0]), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
     let y = +y0.slice(0, 4), d = `${y}-${String(mo + 1).padStart(2, '0')}-${q[2].padStart(2, '0')}`; if (daysTo(d) < -180) { y += 1; d = y + d.slice(4); } if (daysTo(d) < 0) return;
     L.push({ d, t: o.what, s: o.why || 'From your plan', at: q[3] || '', href: '../business/plan.html#decide' }); });
   const top = L.filter((e) => /^\d{4}-/.test(e.d || '')).sort((a, b) => a.d.localeCompare(b.d)).slice(0, 3), sig = JSON.stringify(top); if (sig === upSig) return; upSig = sig;
@@ -368,8 +380,8 @@ const hit = (hay, w) => hay.includes(w) || (w.length > 3 && /s$/.test(w) && hay.
 function search() {
   const q = norm(find.value).trim(), was = D.body.classList.contains('ha-searching'); D.body.classList.toggle('ha-searching', !!q); res.textContent = ''; res.hidden = !q; if (!q) return;
   const words = q.split(/\s+/), hits = [];
-  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hit(hay, w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
-  hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, r.name + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
+  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name + ' ' + (it.g || '')); if (words.every((w) => hit(hay, w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
+  hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, (it.g && it.g !== 'Start here' ? it.g : r.name) + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
   if (!hits.length) res.appendChild(el('p', 'hs-quiet', 'Nothing called "' + find.value.trim() + '". Try a word like chart, payout or tasks.'));
   if (!was) W.scrollTo({ top: $('.ha-find').getBoundingClientRect().top + W.scrollY - 64, behavior: 'auto' });
 }
@@ -391,10 +403,10 @@ D.addEventListener('pointerdown', (e) => {
 }, { passive: true });
 /* Back returns to the same place */
 const KEY = 'oly.home.place';
-W.addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ y: W.scrollY, q: find.value, open: IDS.filter((id) => FOLDS[id] && FOLDS[id].open) })); } catch (e) { /* */ } });
+W.addEventListener('pagehide', () => { try { sessionStorage.setItem(KEY, JSON.stringify({ y: W.scrollY, q: find.value, open: IDS.filter((id) => FOLDS[id] && FOLDS[id].open), grp: [...D.querySelectorAll('.ha-grp[open]')].map((x) => x.dataset.g) })); } catch (e) { /* */ } });
 function restore() {
   let p = null; try { if (performance.getEntriesByType('navigation')[0].type === 'back_forward') p = JSON.parse(sessionStorage.getItem(KEY) || 'null'); } catch (e) { /* the top */ }
-  if (!p) return; (p.open || []).forEach((id) => { if (FOLDS[id]) FOLDS[id].open = true; }); if (p.q) { find.value = p.q; search(); } requestAnimationFrame(() => W.scrollTo(0, p.y || 0));
+  if (!p) return; (p.open || []).forEach((id) => { if (FOLDS[id]) FOLDS[id].open = true; }); D.querySelectorAll('.ha-grp').forEach((x) => { if ((p.grp || []).includes(x.dataset.g)) x.open = true; }); if (p.q) { find.value = p.q; search(); } requestAnimationFrame(() => W.scrollTo(0, p.y || 0));
 }
 
 function dateLine() { put($('#wdate'), mdy(etParts(Date.now() / 1000).ymd)); }

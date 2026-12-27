@@ -279,12 +279,11 @@
   {
    "name": "ATLAS's Builder 25K eval (now funded)",
    "usd": 43.0,
-   "usd_hi": 63.0,
-   "src": "CLAUDE.md '25K $63 / $43': one 25K was $43, which one is not recorded"
+   "src": "the owner confirmed it on 2026-12-21 (business/decisions.json confirm-purchases)"
   }
  ],
  "spent_lo": 392.2,
- "spent_hi": 412.2,
+ "spent_hi": 392.2,
  "slots": {
   "used": 1,
   "cap": 5

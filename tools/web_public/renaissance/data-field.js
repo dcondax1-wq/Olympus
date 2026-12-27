@@ -74,7 +74,7 @@ export async function field(cv, data, opt) {
   let stale = true;                                                                                  // measured only when the box changed, never every frame
   function size() {
     if (!stale) return; stale = false;
-    const r = cv.parentElement.getBoundingClientRect(), d = Math.min(W.devicePixelRatio || 1, P && P.tier === 'lite' && !opt.sharp ? 2 : 3);
+    const r = cv.parentElement.getBoundingClientRect(), d0 = Math.min(W.devicePixelRatio || 1, P && P.tier === 'lite' && !opt.sharp ? 2 : 3), d = r.width < 700 ? d0 : Math.max(1, Math.min(d0, Math.sqrt(5.2e6 / (r.width * r.height || 1))));   // a big screen: at most 5 million points, so it stays 60 a second
     if (!r.width || (r.width === w && r.height === h && d === dpr)) return;
     w = r.width; h = r.height; dpr = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d);
     for (const o of T) { g.deleteTexture(o.x); g.deleteFramebuffer(o.f); }
@@ -82,7 +82,7 @@ export async function field(cv, data, opt) {
     T = [target(cv.width, cv.height), target(...q(4)), target(...q(4)), target(...q(12)), target(...q(12))];
   }
   // film = 1: where the film's camera stands in its last lit picture (low in the frame, wide, the 9:30 crest right of the middle), 0: at home
-  const mix1 = (a, b) => a + (b - a) * film, pose = () => [mix1(h * .225, h * .5), mix1(base, h * 1.46), mix1(Math.min(165, base * .46), h * .42), .055];
+  const mix1 = (a, b) => a + (b - a) * film, pose = () => [mix1(h * .225, h * .5), mix1(base, h * 1.46), mix1(Math.min(w < 700 ? 165 : 300, base * .46), h * .42), .055];
   const S = (k) => 1 / Math.max(.12, 1 + k * pose()[3]);
   function pass(p, to, src, set) {
     g.useProgram(p.p); g.bindFramebuffer(g.FRAMEBUFFER, to ? to.f : null); g.viewport(0, 0, to ? to.w : cv.width, to ? to.h : cv.height);

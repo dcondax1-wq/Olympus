@@ -7,7 +7,7 @@
 //   createTalk({ now, storage, clock }) -> { hear(text, { ask, last, ai }) -> Promise<null | { to } | reply> }
 //     ask(q) -> the text another rule answers (for a line inside an answer), last = the reply before, ai = a key is on (soft lines step aside)
 // Plain ES2020, no lookbehind, no DOM. Test: tests/test_w26_j_brain.mjs + tests/jarvis_bank8.json.
-import { accountsIn, dayIn, dayName, etDay, sentences } from './now.js?v=6';
+import { accountsIn, dayIn, dayName, etDay, sentences, botStart } from './now.js?v=7';
 import { MEM_KEY } from './memstore.js';
 import { simpleFor } from './explain.js';
 
@@ -28,7 +28,7 @@ const OUT = '(withdraw|cash ?out|take (some |any |my |the |out )*(money|cash|pro
 /* the same question, in the words a rule already answers. [pattern on bare(q), the question] */
 const SAME = [
   [/^(what time|when|how early|by when) (do|should|must) (i|we) (need|have|turn|get|start) (to (have|turn on|start) )?the (bots?|pc)( on| running| up)?( on)?( monday| tuesday| this week)?$/, 'keep alive'],
-  [/^how much (money )?do i have( in total| altogether| overall| in all)?( in (my|the) accounts)?$|^(whats|what is) my total balance$/, 'whats my balance'],
+  [/^how much do i have( in total| altogether| overall| in all| in (my|the) accounts)$/, 'whats my balance'],
   [/^(what|whats|anything) (happens|happening|going on|is happening)( on)? (monday|tuesday|wednesday|thursday|friday|saturday|sunday|tomorrow)$/, (m) => `what do i have ${m[4]}`],
   [/^(is there|do i have|whats|what is|show me) (a |the |my |todays )?lesson( for)?( today)?$/, 'teach me something about trading'],
   [/^what (did|have) (we|you|claude) (build|built|make|made|add|added|change|changed|do|done)( tonight| today| lately| this week)?$/, 'whats new on olympus'],
@@ -48,6 +48,7 @@ const SAME = [
   [/^(whats|what is|give me|tell me) (the )?(one|1) thing (i should|to|i can) do (tonight|today|now|this evening|this morning)$/, 'what should i do next'],
   [/^what happened in the news( today| yesterday| this week)?$/, 'what is the news today'],
   [/^how (do|can|would) i (get|become) (better|good) (at|with) (sales|selling|cold calls?|calling|cold calling)$/, '@bettersales'],
+  [/^how much( money)? (have|has|did) (i|we|the bots?|trading)( ever)? (made|make|earned|earn)( me| us)?( so far)?( from| with| by)?( trading| the bots?)?( so far)?$/, 'how much have i made'],
   // 12-26 the captain's day with him: these had an unlabelled backtest, a promise, or no answer at all
   [/^(how much|what) ((money )?(will|can|could|would|might|am) (i|we) (going to |gonna |likely |realistically )?(make|earn)|(can|could|should) (i|we) (realistically )?expect( to (make|earn))?)( from trading)?( next month| in january| this month)?$/, '@nextmonth'],
   [/^i (feel|am feeling|m feeling) (like )?(shit|crap|garbage|bad|awful|terrible|horrible|sick)( about (losing|this|it|trading|the losses|my losses|money))?$|^i (hate|cant stand|am sick of) losing( money)?$|^am i (a )?(bad|terrible|shit) (trader|at (this|trading))$|^am i good enough( at (this|trading)| for this)?$/, '@down'],
@@ -443,6 +444,7 @@ const ASK = [
   ['date', (t) => /^(whats|what) (day|date|the date|todays date|the day)( is)?( it)?( today| is today)?$/.test(t)],
   ['safest', (t) => /^(which|whats|what) (account |one )?(is )?(my |the )?(safest|strongest|healthiest)( account| one)?$/.test(t)],
   ['losetomorrow', (t) => /^how much (can|could|might|will) i lose (today|tomorrow|this week|monday|on monday|next week)$/.test(t)],
+  ['atlasbest', (t) => !/\b(of the week|weekday|to trade|time of|rapid|eval|50k)\b|^(whats|what is|explain|how does) (the )?(consistency|50 ?%|best ?-?day)/.test(t) && ((/\bbest[ -]?day\b/.test(t) && /\b(atlas(s|es)?|funded)\b/.test(t)) || (/\b(50 ?%|(50 percent|best[ -]?day|consistency)\b)/.test(t) && /\b(block(s|ed|ing)?|stop(s|ped|ping)?|hold(s|ing)?|hurt(s|ing)?|over|too big|too high|ok(ay)?|met|broke|breaking)\b/.test(t) && /\b(payout|rule|day)\b/.test(t)))],
   ['bestday', (t) => /^(whats|what was|when was|which was) (my |our |the )?(best|worst|biggest|green(est)?) (trading )?(day|loss|win|losing day|winning day)( ever| so far| this month| this year)?$/.test(t)],
   ['when_atlas', (t) => /^(when|what day) did (i|we|atlas|you) pass( atlas| the atlas( eval)?| the 25k| the eval)?$|^when did atlas (get funded|become funded|pass)$/.test(t)],
   ['when_buy', (t) => /^(when|what day) did (i|we) (buy|get|start) (the |my )?(50k|atlas|25k( #?2)?|rapids?( #?\d)?|first eval|evals?|accounts?)$/.test(t)],
@@ -550,7 +552,7 @@ export function createTalk(o0) {
   const tasks = () => arr(store('ren.planner.tasks')).filter((x) => isObj(x) && x.text && !x.done);
   const myGoals = () => arr(obj(store('ren.planner.v2')).goals).filter((g) => isObj(g) && g.title && !g.done && !g.archived);
   const nextStep = (W) => { const w = W.week.find((x) => x.date >= W.today && !x.auto && !/^leave/i.test(x.what)) || W.week[0]; if (!w) return ''; const cut = /\bbefore (\d{1,2}:\d\d [AP]M ET)/.exec(w.what), names = arr(W.clock).filter((c) => c.date === w.date).map((c) => c.names.join(' and '))[0];
-    return names ? `${dayName(w.date)}${cut ? `, before ${cut[1]}` : ''}: bot on for the keep-alive trades (${names}).` : `${dayName(w.date)}: ${String(w.what).split(/[,;]/)[0].replace(/START_BOT\S*/g, 'the bot').slice(0, 90)}.`; };
+    return names ? `${dayName(w.date)}${cut ? `, ${botStart(cut[1], w.date, W.t).by}` : ''}: bot on for the keep-alive trades (${names}).` : `${dayName(w.date)}: ${String(w.what).split(/[,;]/)[0].replace(/START_BOT\S*/g, 'the bot').slice(0, 90)}.`; };
   const tasksText = (l) => l.slice(0, 4).map((x) => String(x.text).slice(0, 80)).join('; ') + (l.length > 4 ? ` and ${l.length - 4} more` : '');
 
   const A = {
@@ -932,6 +934,9 @@ export function createTalk(o0) {
     async date(W) { return { text: `${new Date(W.today + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}.`, from: '' }; },
     async safest(W) { const l = W.rows.filter((r) => r.room != null).sort((a, b) => b.room / b.max - a.room / a.max); return l.length ? { text: `${l[0].name}: ${usd(l[0].room)} of its ${usd(l[0].max)} room is left. ${l[1] ? `Then ${l[1].name}, ${usd(l[1].room)}.` : ''}\nThe one to worry about is ${l[l.length - 1].name}, ${usd(l[l.length - 1].room)}.`, from: asOf(W), links: links('mffu') } : null; },
     async losetomorrow(W, t) { return W.paused ? { text: `Almost nothing: ${paused(W).replace(/\.$/, '').replace(/^T/, 't')}. Only the keep-alive trades run, 1 micro each and out again, a few dollars at most.\nThe strategies themselves can lose $0 until then.`, from: goalsFrom(W), links: links('goals') } : null; },
+    async atlasbest() { const T = obj(await get('trading/trades.json')), by = {}; for (const x of arr(T.trades)) if (obj(x).src === 'live' && x.ak === 'atlas25f' && x.day > '2026-11-17' && num(x.usd) != null) by[x.day] = (by[x.day] || 0) + x.usd;
+      const d = Object.keys(by).sort((a, b) => by[b] - by[a])[0]; if (!d || by[d] <= 0) return null; const best = Math.round(by[d]), need = Math.round(by[d] * 2), ok = need <= 1350, u = (v) => '$' + v.toLocaleString('en-US');
+      return { text: `ATLAS's best day since it was funded is +${u(best)}, on ${new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '')}.\n${ok ? `The 50% rule does not hold up the first payout: a ${u(best)} day is fine from ${u(need)} of profit, and the payout opens at $1,350.` : `MFFU wants it at half the profit or less, so the first payout opens at ${u(need)}, not $1,350.`}`, from: 'Trade file, ATLAS funded · MFFU rules on file', links: links('payouts') }; },
     async bestday(W, t) { const f = await fills(), worst = /\b(worst|loss|losing)\b/.test(t), mon = /month/.test(t) ? W.today.slice(0, 7) : '', by = {}; f.l.filter((x) => !mon || String(x.day).startsWith(mon)).forEach((x) => { by[x.day] = (by[x.day] || 0) + x.usd; }); const l = Object.entries(by).sort((a, b) => (worst ? a[1] - b[1] : b[1] - a[1])); if (!l.length) return null;
       return { text: `${usd(l[0][1], true)} on ${dayName(l[0][0])}${l[1] ? `, then ${usd(l[1][1], true)} on ${dayName(l[1][0])}` : ''}: all accounts together, real trades.\nTrades you closed by hand may be missing from that file.`, from: `Trade file, ${l.length} trading days to ${dayName(f.to)}`, links: links('trading') }; },
     async when_atlas(W) { const g = arr(W.goals.ladder).find((x) => obj(x).id === 'atlas_funded'); return g ? { text: `${dayName(g.date)}: ATLAS passed its 25K eval at $26,946.10 (it needed $26,500) and became funded.`.replace('$26,946.10', (/(\$[\d,.]+\d)/.exec(g.detail) || ['', '$26,500'])[1]), from: goalsFrom(W), links: links('mffu') } : null; },

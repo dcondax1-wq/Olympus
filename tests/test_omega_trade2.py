@@ -51,9 +51,9 @@ def nemesis():
 # ------------------------------------------------------------------------------------------------ a. static
 def test_static():
     h = read("hades.html")
-    check("a. hades.html: data-ag-nonav, kit.css + module hades.js, theme-color #07060B, robots noindex, perf.js before the kit",
+    check("a. hades.html: data-ag-nonav, kit.css + module hades.js, theme-color #04070a (the near-black of 12-26), robots noindex, perf.js before the kit",
           "data-ag-nonav" in h and 'href="kit.css' in h and re.search(r'<script type="module" src="hades\.js', h)
-          and re.search(r'name="theme-color" content="#07060B"', h, re.I) and 'name="robots" content="noindex"' in h and h.find("perf.js") < h.find("kit.css"))
+          and re.search(r'name="theme-color" content="#04070a"', h, re.I) and 'name="robots" content="noindex"' in h and h.find("perf.js") < h.find("kit.css"))
     js = read("hades.js")
     check("a. hades.js imports ./kit.js + ./hadesdata.js and reads only omega/data/nemesis.json",
           "from './kit.js'" in js and "from './hadesdata.js'" in js and re.findall(r"getJSON\('([^']+)'", js) == ["omega/data/nemesis.json"], re.findall(r"getJSON\('([^']+)'", js))

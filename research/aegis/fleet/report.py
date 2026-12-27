@@ -252,8 +252,8 @@ def md(T):
 
 START_LINE = ("Start state from the PC's status feed (Dec 9-10 ET): 50K eval $51,565, floor $50,079 and ATLAS 25K +$635, floor $24,883 "
               "(both from NinjaTrader); 25K #2 $25,454, floor $24,914 (room $540, was estimated $572); Rapid $25,256, floor $24,376 "
-              "(room $880, est. $887); Rapid #2 $24,892, floor $24,012 (room $880, est. $892). ATLAS 25K payout cycle: its first $250 "
-              "comes at $1,350; the best day and the day count are on the MFFU dashboard.")
+              "(room $880, est. $887); Rapid #2 $24,892, floor $24,012 (room $880, est. $892). ATLAS 25K payout cycle: best day $514 "
+              "(Nov 20; the bot booked +$676 on Dec 2, NinjaTrader paid -$1), so its first $250 opens at $1,350 (the 50% best-day rule is met from $1,028).")
 
 
 def stress_line(D):

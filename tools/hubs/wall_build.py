@@ -338,7 +338,7 @@ def f_shortside():
     now, rk, day = d["r"][n][-1] / 10, d["rk"][n], str(d["days"][-1])
     out = {"fact": f"{d['names'][n]}: {now:.0f}% of off-exchange trades were short, usual is {d['usual'][n] / 10:.0f}%", "d": d["asof"], "spark": [x for x in d["big"][-60:] if x is not None], "sparkOf": "Short share of the biggest names"}
     if rk >= 95 or rk <= 5:
-        out["sig"] = [{"s": 66, "d": f"{day[:4]}-{day[4:6]}-{day[6:]}", "t": f"Off-exchange short selling in {'the ' if n == 'QQQ' else ''}{d['names'][n]} was {'the highest' if rk == 100 else 'the lowest' if rk == 0 else ('higher' if rk >= 95 else 'lower') + f' than on {max(rk, 100 - rk)}% of days'} in a year"}]
+        out["sig"] = [{"s": 66, "d": f"{day[:4]}-{day[4:6]}-{day[6:]}", "t": f"{n} off-exchange shorting: {'highest in a year' if rk == 100 else 'lowest in a year' if rk == 0 else f'top {100 - rk}% of the year' if rk >= 95 else f'bottom {rk}% of the year'}"}]
     return out
 
 

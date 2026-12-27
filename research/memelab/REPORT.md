@@ -44,8 +44,8 @@ about 96 minutes and then the pool was emptied. **It looks like bait:** a script
 5. **Scams around the coin.** The FBI counted $11.37 billion of crypto losses reported for 2025. SEC staff say meme coin buyers are not protected by the federal securities laws. Sources: `memelab/guard/rules.json`.
 
 ## The captain's checks
-- **My own sample of tonight's new coins** (`captain/pool_check.json`, method written before the one-hour looks): one hour later the middle $100 was about $70 on Solana (395 coins, best case: most are still on the launch curve
-  and show no pool money), $86 on Base (34), $0 on BNB chain (65 of 65 dead). No average above $100. The Solana and Base middles are milder than the lanes': one evening, one hour, other coins and a kinder count.
+- **My own sample of tonight's new coins** (`captain/pool_check.json`, method written before the one-hour looks): one hour later the middle $100 was about $68 on Solana (859 coins, best case: most are still on the launch curve
+  and show no pool money), $86 on Base (65), $0 on BNB chain (130 of 131 dead). No average above $100. The Solana and Base middles are milder than the lanes': one evening, one hour, other coins and a kinder count.
 - **The Ethereum plus** redone with my own sums on both samples (`captain/eth_check*.json`).
 - **Fixed on the way:** exchange fee raised from 0.6% to 0.9% a side; a coin that only left one exchange was counted as dead (it was the biggest winner); an exchange token was taken out of the list; middle is now compared with
   middle; the checker no longer sounds clean when nobody tested a sale.

@@ -1,0 +1,68 @@
+/* THE PLANNER ON BIG SCREENS (iPad, MacBook, PC): Today only. planner.html loads it from 700 px up; a phone never reads a rule of it.
+   --hs-gut is the page's margin, the same formula as Home's: the words over the sky, the tabs, the columns and the header's buttons share the same two edges.
+   The wide sky is its own picture (tools/films/intros/dawnwide.sh); footOf() in wcdawn.js and .hs-view here name the same height of the planet's edge. */
+@media (min-width: 700px) {
+  html[data-pl="today"] body.pl.wc { --hs-gut: max(36px, calc((100vw - max(1480px, 68vw)) / 2)); }
+  html[data-pl="today"] body.pl.wc .page { max-width: none; padding-bottom: calc(var(--tab-h) + var(--safe-b) + 56px); }
+
+  /* the sky: the picture is as wide as the window, its horizon 132 px + 2 % of the width over the foot */
+  html[data-pl="today"] .hs-hero.dw { height: clamp(568px, 64svh, 900px); }
+  .dw .hs-view > img, .dw .hs-view > video { aspect-ratio: 402 / 300; margin-bottom: calc(132px - 18.8955%); }
+  html[data-pl="today"] .hs-hero.dw::after { height: 72px; }
+  /* one even shade from the left edge: the words stay clear at sunrise too */
+  .dw::before { inset: 0; height: auto; background: linear-gradient(to right, rgba(2, 6, 18, .74), rgba(2, 6, 18, .6) 30%, transparent 66%), linear-gradient(to bottom, rgba(0, 0, 0, .5), transparent 34%); }
+
+  /* the words stand on the gutter, low in the sky, over the marks of the hours */
+  .hs .dw-say { top: auto; right: auto; width: min(860px, 58vw); bottom: calc(132px + 2vw + 84px); }
+  .hs .dw .hs-k { font-size: 17px; } .hs .dw .hs-sub { font-size: 18px; } .hs .dw :is(.hs-k, .hs-sub) { color: #EDF2FC; }
+  .hs .dw .hs-line { font-size: clamp(38px, 4.2vw, 64px); line-height: 1.05; letter-spacing: -.034em; margin: 8px 0 10px !important; }
+  .dw .wh svg { width: 18px; height: 18px; }
+  .dw-drag { bottom: 84px; height: calc(2vw + 132px); }
+  .dw-days { padding: 18px 0 14px; } .wc .dw-days .wc-datebar.named { margin: 0 calc(var(--hs-gut) - 12px); }
+
+  /* header, tabs, Add and Undo on the same edges */
+  html[data-pl="today"] .wc .wc-head { top: 18px; }
+  html[data-pl="today"] .wc .wc-head .wc-acts { margin: 0; } html[data-pl="today"] .wc .wc-head .thm-slot { transform: none; }
+  html[data-pl="today"] .wc .wc-dnav { top: 74px; left: calc(var(--hs-gut) - 16px); right: auto; padding: 0; display: flex; gap: 4px; }
+  html[data-pl="today"] .wc .wc-dnav a { padding: 0 18px; font-size: 16px; }
+  html[data-pl="today"].dw-top body.pl.wc .wc-fab { top: 20px; right: calc(var(--hs-gut) + 96px); }
+  html.dw-top[data-pl="today"] .wc-undo { top: 20px; right: calc(var(--hs-gut) + 144px); }
+  html[data-pl="today"]:not(.dw-top) body::before { padding-left: var(--hs-gut); padding-right: var(--hs-gut); }
+  html[data-pl="today"]:not(.dw-top) body.pl.wc .wc-fab { right: var(--hs-gut); } html[data-pl="today"]:not(.dw-top) .wc-undo { right: calc(var(--hs-gut) + 48px); }
+
+  /* the page: columns of one width with one gap, and the light of the horizon falling on their top */
+  html[data-pl="today"] body.pl.wc #view { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; padding: 24px var(--hs-gut) 0; }
+  html[data-pl="today"] #view::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 420px; pointer-events: none; background: radial-gradient(62% 100% at 50% 0, rgba(74, 124, 236, .2), transparent); }
+  html[data-pl="today"][data-scheme="light"] #view::before { background: radial-gradient(62% 100% at 50% 0, rgba(42, 85, 201, .11), transparent); }
+  .dw-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  /* two columns (an upright iPad): the third one lies under them, Tasks beside the bots and the evening's card */
+  .dw-col.r { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto; }
+  .dw-col.r:has([data-plx] .plx-mod:not(:empty, [hidden])) > #wcChecklist { grid-row: 1 / span 2; } .dw-col.r > :not(#wcChecklist) { grid-column: 2; }
+  .dw-col > [data-plx]:not(:has(.plx-mod:not(:empty, [hidden]))) { display: none; }   /* a part with nothing to say leaves no second gap */
+  .hs .dw-col > .hs-next.dw-slot { margin: 0; padding: 18px 18px 18px 22px; min-height: 96px; border-radius: 24px; }
+
+  html[data-pl="today"] body.pl.wc #view .dw-col > .wc-panel { position: relative; margin: 0; padding: 20px 22px 22px; border-radius: 24px; background: var(--hs-fill); }
+  html[data-pl="today"][data-scheme="light"] body.pl.wc #view .dw-col > .wc-panel { background: #fff; box-shadow: 0 0 0 1px rgba(10, 14, 24, .07), 0 18px 40px -26px rgba(16, 38, 104, .35); }
+  /* the parts (reminders, habits, close the day) are cards of the same family */
+  html[data-pl="today"] body.pl.wc #view .dw-col [data-plx] :is(.wc-panel, .plx-entry) { border-radius: 24px; background: var(--hs-fill); }
+  html[data-pl="today"] body.pl.wc #view .dw-col [data-plx] .wc-panel { padding: 18px 22px 20px; }
+  html[data-pl="today"][data-scheme="light"] body.pl.wc #view .dw-col [data-plx] :is(.wc-panel, .plx-entry) { background: #fff; }
+  .dw-col > :is(#wcTop3, #wcSched, #wcChecklist) { flex: 1 0 auto; }   /* the lists take what is left, so the columns end together */
+  html[data-pl="today"] body.pl.wc #view .dw-bots { padding: 10px 22px 14px; } html[data-pl="today"] body.pl.wc #view .dw-bots > details { margin: 0; padding: 0; border: 0; }
+  .wc .dw-col .rb-tip { display: none; }   /* the hint is for a thumb on a phone */
+  html[data-pl="today"] body.pl.wc .dw-foot { margin: 22px var(--hs-gut) 0; }
+}
+/* upright: a tall sky, so the words go up into the dark, clear of the sun */
+@media (min-width: 700px) and (max-width: 999px) { .hs .dw-say { top: 144px; bottom: auto; width: auto; right: var(--hs-gut); } }
+@media (min-width: 1000px) {
+  html[data-pl="today"] body.pl.wc #view { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dw-col.r { grid-column: auto; display: flex; }
+}
+/* a mouse gets an answer: a line of light on the card's edge. Only opacity moves */
+@media (min-width: 700px) {
+  .dw-col > :is(.wc-panel, .dw-slot) { position: relative; }
+  .dw-col > :is(.wc-panel, .dw-slot)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; box-shadow: inset 0 1px 0 rgba(190, 212, 255, .55), inset 0 0 0 1px rgba(150, 184, 255, .3); transition: opacity .25s linear; }
+  html[data-scheme="light"] .dw-col > .wc-panel::after { box-shadow: inset 0 0 0 1px rgba(42, 85, 201, .42); }
+}
+@media (min-width: 700px) and (hover: hover) { .dw-col > :is(.wc-panel, .dw-slot):hover::after { opacity: 1; } }
+@media (min-width: 700px) and (prefers-reduced-motion: reduce) { .dw-col > *::after { transition: none; } }

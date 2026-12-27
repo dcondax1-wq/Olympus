@@ -56,7 +56,7 @@
  ],
  "wire": [],
  "left": [
-  "Test 3 (one single fact, new coins only) has no 30-minute answer yet. Its collector stops by itself at 19:25 if this machine keeps it running; then: python -m memelab.safe.evaluate --run /tmp/claude-0/s/056595489816/scratchpad/run --run3 /tmp/claude-0/s/056595489816/scratchpad/run3 --write",
+  "Test 3 (much trading for its pool, new coins only) is done: 61% right pairs on 223 coins (95% range 53% to 68%), the mark was 65%: not met. Do not rerun evaluate --write on this sample: it counts coins that never got a one-hour look as missed",
   "The score is weak: highest points do not die most often. No new weights without a new written-down test on new coins",
   "m-desk: serve copies of memelab/safe/{score.js,facts.js,rules.json} and research/memelab/safe.json; call checkCoin(address, rules). Coin names are strangers' text: textContent only, no links to coins",
   "One evening, brand-new coins, one hour ahead: nothing is known about older coins or later days. python -m memelab.safe.collect and evaluate can run it again",

@@ -191,13 +191,13 @@ await at([2027, 10, 6, 20, 0], 'remind me tomorrow at 9am to call', (S) => S.rem
 /* ---------------------------------------------------------------- 6. what needs him right now */
 const FILES = {
   'nq/week_review.json': { built: '2026-12-24 20:57 ET', weeks: [{ clock: [{ name: 'ATLAS 25K', last_fill: '2026-12-21', hard: '2026-12-28' }, { name: 'rapid2', last_fill: '2026-12-22', hard: '2026-12-29' }, { name: 'Blitz 25K', last_fill: '2026-12-21', hard: '2026-12-28' }] }] },
-  'business/goals.json': { week: [{ date: '2026-12-28', what: 'Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase', why: 'MFFU can close an account after 7 days without a trade.' }] },
+  'business/goals.json': { week: [{ date: '2026-12-28', what: 'Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC and follow its window', why: 'MFFU can close an account after 7 days without a trade.' }] },
   'board/board.json': { accounts: [{ key: 'atlas', stage: 'funded', balance: 25429, src_t: 1798056694 }], events: [] },
   'nq/news_week.json': { events: [{ date: '2026-12-30', time: '14:00', title: 'FOMC minutes' }] },
   'business/decisions.json': { updated: '2026-12-25', todo: [{ what: 'ATLAS back on Jan 5, yes or no?', ask: true, by: 'Sun Jan 3, 11 AM ET', why: 'No answer = the pause is renewed.', until: '2027-01-05' }, { what: 'Turn on phone alerts', by: 'any time' }], items: [{ status: 'no', question: 'Old one?' }] },
 };
 {
-  const S = phone(FILES); let r = await S.act.knowNow(); check('deadlines that cost money first', r.items.map((x) => x.id).join() === 'clock,clock,question' && /1 account needs a trade by Mon Dec 28: ATLAS 25K/.test(r.text) && /before 3:15 PM ET/.test(r.items[0].by) && /Rapid EOD 25K #2/.test(r.items[1].what), r.text);
+  const S = phone(FILES); let r = await S.act.knowNow(); check('deadlines that cost money first', r.items.map((x) => x.id).join() === 'clock,clock,question' && /1 account needs a trade by Mon Dec 28: ATLAS 25K/.test(r.text) && /by 2:45 PM ET; 3:15 PM ET is the last moment/.test(r.items[0].by) && /Rapid EOD 25K #2/.test(r.items[1].what), r.text);
   check('no doubled full stops', !/[?!.]\.(?:\s|$)/.test(r.text), r.text);
   check('never the click, the phrase or the hidden bot', !/START_BOT|phrase|blitz/i.test(JSON.stringify(r)), r.text); check('each one has a reason, a deadline and a source', r.items.every((x) => x.what && x.why && x.by && x.from), r.items);
   await S.say('add a bill: rent 1450 on Dec 27', 'yes', 'add gym at 6pm', 'yes', 'add task invoice', 'yes'); r = await S.say('what should I know right now'); check('ranked: money by date, today, tasks; five at most', r.items.map((x) => x.id).join() === 'bill,clock,clock,event,question' || r.items.map((x) => x.id).join() === 'bill,clock,clock,event,tasks', r.items.map((x) => x.id)); check('the bill never reaches the model', r.private && !/rent|1,450/i.test(JSON.stringify(r.result)), r.result);

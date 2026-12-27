@@ -1,11 +1,4 @@
-/* THE SMALL MACHINE (owner 2026-12-25, the command room): the same light rings around the same glass core as renaissance/jarvis-room.js, drawn
- * with canvas 2D: the 56 px button and the sheet (jarvis/anywhere*.js), tools/jarvis_deep/. No WebGL, no network, no numbers.
- *   JARVIS_MINI.mount(el, { size, calm }) -> m      a canvas inside el; size in CSS px (default: el's own width)
- *   m.set('idle'|'listen'|'think'|'answer'|'speak'|'alert'|'hard')     eased, any order, any time
- *   m.level(0..1)   his voice or JARVIS's       m.wake()   one slow turn, then still       m.free()
- * BATTERY: at rest nothing runs at all (no frame loop, no CSS animation). A turn lasts about 3 s and ends by itself; it never runs while hidden
- * or off the screen; 30 frames a second when small. Reduce Motion (or calm): one still picture per state.
- * The geometry (radii, tilt, gimbals) is the room's own, so the two look like one thing. Test: tests/test_jarvis_anywhere.py */
+/* THE SMALL MACHINE of the JARVIS button: canvas 2D, nothing runs at rest. The notes: docs/JARVIS_ANYWHERE.md. Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
   var W = window, D = document, TAU = Math.PI * 2;
