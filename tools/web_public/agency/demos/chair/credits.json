@@ -1,0 +1,67 @@
+{
+ "pictures": "Rendered for this sample in Blender (Cycles). No photographs of people, no stock photos.",
+ "models_and_textures": [
+  {
+   "name": "BarberShopChair_01",
+   "source": "https://polyhaven.com/a/BarberShopChair_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "ornate_mirror_01",
+   "source": "https://polyhaven.com/a/ornate_mirror_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "industrial_wall_sconce",
+   "source": "https://polyhaven.com/a/industrial_wall_sconce",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "wall_clock",
+   "source": "https://polyhaven.com/a/wall_clock",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "CashRegister_01",
+   "source": "https://polyhaven.com/a/CashRegister_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "wooden_broom",
+   "source": "https://polyhaven.com/a/wooden_broom",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "dark_wood",
+   "source": "https://polyhaven.com/a/dark_wood",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "marble_01",
+   "source": "https://polyhaven.com/a/marble_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "urban_street_03",
+   "source": "https://polyhaven.com/a/urban_street_03",
+   "license": "CC0 1.0 (Poly Haven)"
+  }
+ ],
+ "fonts": [
+  {
+   "name": "Stint Ultra Expanded",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1, see OFL.txt"
+  },
+  {
+   "name": "Stint Ultra Condensed",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1, see OFL.txt"
+  },
+  {
+   "name": "Libre Franklin",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1, see OFL.txt"
+  }
+ ]
+}

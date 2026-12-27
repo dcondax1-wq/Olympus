@@ -1,0 +1,57 @@
+{
+ "pictures": "Rendered for this sample in Blender (Cycles). No photographs of people, no stock photos.",
+ "models_and_textures": [
+  {
+   "name": "food_apple_01",
+   "source": "https://polyhaven.com/a/food_apple_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "strawberry_chocolate_cake",
+   "source": "https://polyhaven.com/a/strawberry_chocolate_cake",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "croissant",
+   "source": "https://polyhaven.com/a/croissant",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "lemon",
+   "source": "https://polyhaven.com/a/lemon",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "tea_set_01",
+   "source": "https://polyhaven.com/a/tea_set_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "pachira_aquatica_01",
+   "source": "https://polyhaven.com/a/pachira_aquatica_01",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "rough_linen",
+   "source": "https://polyhaven.com/a/rough_linen",
+   "license": "CC0 1.0 (Poly Haven)"
+  },
+  {
+   "name": "symmetrical_garden_02",
+   "source": "https://polyhaven.com/a/symmetrical_garden_02",
+   "license": "CC0 1.0 (Poly Haven)"
+  }
+ ],
+ "fonts": [
+  {
+   "name": "Young Serif",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1, see OFL.txt"
+  },
+  {
+   "name": "Figtree",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1, see OFL.txt"
+  }
+ ]
+}
