@@ -70,3 +70,5 @@ details{background:var(--linen);border-radius:10px;margin-bottom:10px}summary{cu
 [hidden]{display:none!important}
 @media(min-width:950px) and (min-aspect-ratio:19/20){.card{background:#fbfcff;color:var(--ink);padding:clamp(30px,3.2vw,56px);width:min(38vw,600px);rotate:-.7deg;box-shadow:-20px 34px 50px -8px rgba(0,14,56,.5)}.card h2{font-size:clamp(30px,3.2vw,54px)}.card .cost{color:var(--cloth)}}
 @media(min-width:950px){.nervous{height:clamp(640px,100svh,1100px);min-height:0;grid-template-rows:100%;overflow:hidden}.nervous .copy{background:rgba(8,30,19,.95)}}
+figure img{width:100%;height:auto;filter:drop-shadow(-18px 28px 22px rgba(20,50,110,.38))}figcaption small{display:block;font:400 16px/1.4 Figtree,sans-serif;color:#33425f;margin:8px auto 0;max-width:24ch}
+@media(max-width:949px),(max-aspect-ratio:19/20){.thumb{transition:background .25s}.thumb.solid{background:#fff;box-shadow:0 -1px 0 #c5d2ea}.thumb.solid a{box-shadow:none}.thumb.solid a:first-child{background:var(--sky)}}

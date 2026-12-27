@@ -54,4 +54,6 @@ var hot=1;(function(){var c=document.querySelector('.steam');if(calm)return;var 
  addEventListener('load',function(){new IntersectionObserver(function(e){on=e[0].isIntersecting;if(on){if(!g)start();if(!id)id=requestAnimationFrame(fr)}}).observe(c)})})();
 
 var line=document.querySelector('.said');document.querySelectorAll('.when button').forEach(function(b,i,all){b.setAttribute('aria-pressed','false');b.onclick=function(){all.forEach(function(z){z.setAttribute('aria-pressed',z===b)});line.textContent='Say: \u201cI\u2019d like a first visit, '+b.dataset.w+'.\u201d'}});
+/* the bar at the thumb is glass over the picture and solid over words */
+new IntersectionObserver(function(e){document.querySelector('.thumb').classList.toggle('solid',!e[0].isIntersecting)},{rootMargin:'-90% 0px 0px 0px'}).observe(document.querySelector('.still'));
 })();

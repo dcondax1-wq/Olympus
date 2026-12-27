@@ -91,4 +91,6 @@ size();
  cp.onclick=function(){var ok=function(){cp.textContent='Copied'};if(navigator.clipboard)navigator.clipboard.writeText(msg()).then(ok,function(){});}})();
 
 var lamp=document.querySelector('.lamp');lamp.onclick=function(){var on=lamp.getAttribute('aria-pressed')!=='true';lamp.setAttribute('aria-pressed',on);lamp.querySelector('span').textContent=on?'Last one out gets the light':'Good night. See you at nine.'};
+/* the bar at the thumb is glass over the picture and solid over words */
+new IntersectionObserver(function(e){document.querySelector('.thumb').classList.toggle('solid',!e[0].isIntersecting)},{rootMargin:'-90% 0px 0px 0px'}).observe(document.querySelector('.stage'));
 })();
