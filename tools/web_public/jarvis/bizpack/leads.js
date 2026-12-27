@@ -38,13 +38,16 @@ export function markOf(L, marks, calls) {
   return '';
 }
 /** The businesses he may call, best first. o = { trade, town, now (ms), storage, rules } */
+/** numbers may be dialed only from a list checked against the Do Not Call registry in the last 31 days */
+export const dialable = (file, now) => { const f = obj(file), d = Date.parse(`${f.dnc_date}T12:00:00Z`); return f.dnc === 'scrubbed' && d > 0 && now - d < 31 * 864e5; };
 export function rank(file, o) {
+  const dial = dialable(file, o.now);
   const marks = readLS(o.storage, MARKS), calls = readLS(o.storage, CALLS), all = arr(obj(file).leads), hid = { dnc: 0, won: 0, lost: 0, called: 0 }, out = [];
   all.forEach((L) => {
     if (o.trade && L.trade !== o.trade || o.town && L.town !== o.town) return;
     const m = markOf(L, marks, calls); if (hid[m] != null) { hid[m]++; return; }
     const w = o.rules ? windowStatus({ state: L.state, city: L.town, trade: obj(TRADES[L.trade]).rule || 'other' }, o.now, o.rules, null) : null;
-    out.push({ ...L, talking: m === 'talking', when: w ? w.code : '', next: w && w.next ? w.next.start : 0, ends: w && w.next ? w.next.end : 0 });
+    out.push({ ...L, phone: dial ? L.phone : '', talking: m === 'talking', when: w ? w.code : '', next: w && w.next ? w.next.start : 0, ends: w && w.next ? w.next.end : 0 });
   });
   const open = (x) => (x.when === 'best' ? 1 : 0), any = out.some(open);      // somebody whose good hours are open now goes first; at night the order is the points
   out.sort((a, b) => (b.talking - a.talking) || (any ? open(b) - open(a) : 0) || (b.pts - a.pts) || (a.next - b.next) || (a.name < b.name ? -1 : 1));
@@ -54,12 +57,12 @@ export const callTime = (x, now) => (x.when === 'best' ? 'Now is a good time.' :
 /** One business as a caller's card: who, why, when, the first question, what to offer. Only facts of the file. */
 export function brief(L, offers, now) {
   const T = TRADES[L.trade] || {}, p = arr(obj(offers).packages).find((x) => x.id === T.offer) || {};
-  return { id: L.id, name: L.name, town: L.town, kind: L.kind, phone: L.phone, tel: 'tel:+1' + String(L.phone).replace(/\D/g, '').slice(-10), why: arr(L.why), when: callTime(L, now), first: T.ask || '', show: T.win || '',
+  return { id: L.id, name: L.name, town: L.town, kind: L.kind, phone: L.phone || '', tel: L.phone ? 'tel:+1' + String(L.phone).replace(/\D/g, '').slice(-10) : '', number: L.phone ? `${L.phone}.` : 'No number here yet: the list still has to be checked against the Do Not Call registry.', why: arr(L.why), when: callTime(L, now), first: T.ask || '', show: T.win || '',
     offer: p.name || '', setup: num(p.price), monthly: num(p.monthly), points: L.pts, proof: L.proof || '',
     check: L.site === 'down' ? 'Open their site on your phone first: it may be back.' : 'Search the name on Google first: the map can miss a website.' };
 }
 /** the same hand-over as the Leads page: the call page opens with this business and its script */
-export const handoff = (L) => JSON.stringify({ leads: [{ id: L.id, name: L.name, phone: L.phone, city: L.town, state: L.state, trade: obj(TRADES[L.trade]).rule || 'other', category: L.kind, notes: `From the call list: ${arr(L.why).join('. ')}.` }] });
+export const handoff = (L) => JSON.stringify({ leads: [{ id: L.id, name: L.name, phone: L.phone || '', city: L.town, state: L.state, trade: obj(TRADES[L.trade]).rule || 'other', category: L.kind, notes: `From the call list: ${arr(L.why).join('. ')}.` }] });
 export const source = (file) => `The call list, map data checked ${day(obj(file).as_of) || 'on an unknown day'}`;
 export const ruleLine = (file) => str(obj(file).rule, 300);
 export const kindWord = (t) => cap(obj(TRADES[t]).many || 'businesses');

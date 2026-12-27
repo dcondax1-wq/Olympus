@@ -4,6 +4,8 @@
 
 Why a small file: his phone never loads 4 MB to answer "who do I call". Only facts of the town files (agency/leads/towns/*.json,
 OpenStreetMap + Overture); no email, no note, nothing he typed. The points are RULES (POINTS below), an order to call in, never odds of a sale.
+Do not call: only businesses still on the caller list (agency/portal/calllist.json, after agency/dnc_scrub.py) are kept. A phone number is written
+only when that list says "scrubbed"; dnc_scrub rebuilds this file each time, so a number that left the list cannot come back through JARVIS.
 Left out: a working site, no phone, a chain (the same name in 3 or more towns, or a known brand), do-not-contact (agency/suppress.txt),
 trades a small website does not fit. Hours, his marks and "do not call" are checked again on the phone at the moment he asks (leads.js).
 """
@@ -16,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'tools', 'web_public', 'agency', 'leads', 'towns')
 OUT = os.path.join(ROOT, 'tools', 'web_public', 'jarvis', 'bizpack', 'calllist.json')
 MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split()
+PORTAL = os.path.join(ROOT, 'tools', 'web_public', 'agency', 'portal', 'calllist.json')
 KEEP, PER_TRADE, PER_TOWN = 120, 14, 30
 
 # (trade id, plain name, points for the size of one job, the words that find it in the category or the name)
@@ -94,8 +97,22 @@ def suppressed():
     return {re.sub(r'\D', '', r)[-10:] or r.lower() for r in rows if r}
 
 
+def portal():
+    """-> ({ids, phones still on the caller list}, checked against the registry?, date). No list = nobody."""
+    try:
+        d = json.load(open(PORTAL, encoding='utf-8'))
+    except (OSError, ValueError):
+        d = {}
+    on = set()
+    for r in d.get('leads') or []:
+        on.add(re.sub(r'\D', '', str(r.get('phone') or ''))[-10:])
+    on.discard('')
+    return on, d.get('dnc') == 'scrubbed' and bool(d.get('dnc_date')), str(d.get('dnc_date') or '')
+
+
 def build():
     rows, towns = [], {}
+    on, checked, dnc_date = portal()
     for f in sorted(glob.glob(os.path.join(SRC, '*.json'))):
         for x in json.load(open(f, encoding='utf-8')).get('leads', []):
             rows.append(x)
@@ -104,7 +121,7 @@ def build():
     for x in rows:
         phone, web = re.sub(r'\D', '', x.get('phone') or '')[-10:], x.get('web') or {}
         key = re.sub(r'\W+', ' ', x['name'].lower()).strip()
-        if len(phone) != 10 or web.get('verdict') not in ('none', 'site_down') or phone in no or key in no or phone in seen:
+        if len(phone) != 10 or web.get('verdict') not in ('none', 'site_down') or phone not in on or phone in no or key in no or phone in seen:
             continue
         if CHAINS.search(x['name']) or re.search(r'suppl(y|ies)|distribut|nutrition', x['name'], re.I) or len(towns[key]) > 2:
             continue
@@ -131,8 +148,11 @@ def build():
         kept.append(r)
         if len(kept) >= KEEP:
             break
+    if not checked:
+        for r in kept:
+            r.pop('phone', None)
     dates = sorted({r['checked'] for r in kept if r['checked']})
-    return {'v': 1, 'kind': 'jarvis-call-list', 'as_of': dates[-1] if dates else '', 'read': len(rows), 'fit': pool, 'n': len(kept),
+    return {'v': 1, 'kind': 'jarvis-call-list', 'as_of': dates[-1] if dates else '', 'read': len(rows), 'fit': pool, 'n': len(kept), 'dnc': 'scrubbed' if checked else 'unchecked', 'dnc_date': dnc_date,
             'rule': 'Points order the calls: site down 40 or no site 28, size of one job 8 to 25, hours 6, address 5, Facebook 4, near Frederick 4 to 6. They are not odds of a sale.',
             'credit': 'Data (c) OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL)', 'leads': kept}
 
