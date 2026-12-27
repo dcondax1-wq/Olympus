@@ -7,7 +7,7 @@ import bpy, cy
 from mathutils import Vector, Matrix
 from relief import relief
 TAU = 2 * math.pi; rng = np.random.default_rng(5); A = sys.argv[1:]; W, H, SPP = int(A[2]), int(A[3]), int(A[4]); WIDE = W > H
-sc = cy.scene(W, H, spp=SPP, bounces=5, exposure=0.0); sc.cycles.adaptive_threshold = .015 if A[0] == 'still' else .03
+sc = cy.scene(W, H, spp=SPP, bounces=5, exposure=.25); sc.cycles.adaptive_threshold = .015 if A[0] == 'still' else .03
 
 sc.render.threads_mode = 'FIXED'; sc.render.threads = int(os.environ.get('TH', 4))
 # ---------- materials: black, graphite, steel, white, ice blue, one deep blue ----------
@@ -166,11 +166,11 @@ i = np.arange(SP - 1)[:, None] * 4; f = np.concatenate([np.stack([i[:, 0] + a, i
 x, top, inn, V, Z, U = relief(); ny, nx = Z.shape; T1, T0 = .62, 0.; rows = [np.stack([x, top, np.full(nx, T0)], 1), np.stack([x, top, np.full(nx, T1 - .13)], 1), np.stack([x, inn, np.full(nx, T1)], 1)]
 body = np.stack([np.broadcast_to(x, V.shape), V, T1 + Z], -1)[::-1]; v = np.concatenate([np.stack(rows), body]).reshape(-1, 3); R_ = 3 + ny; i, j = np.meshgrid(np.arange(R_ - 1), np.arange(nx - 1), indexing='ij'); f = np.stack([i * nx + j, (i + 1) * nx + j, (i + 1) * nx + j + 1, i * nx + j + 1], -1).reshape(-1, 4)
 rock = cy.metal('rock', (.105, .115, .13), .2, aniso=.7); n, l = nd(rock); at = n.new('ShaderNodeAttribute'); at.attribute_name = 'grain'; o3 = n.new('ShaderNodeTexCoord').outputs['Object']; worn(n, l, o3, rock, .11, .24)
-sy = n.new('ShaderNodeSeparateXYZ'); l.new(o3, sy.inputs[0]); mr = n.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -5.5; mr.inputs['From Max'].default_value = 1.5; mr.inputs['To Min'].default_value = .012; mr.inputs['To Max'].default_value = .17; mr.interpolation_type = 'SMOOTHSTEP'; l.new(sy.outputs[1], mr.inputs[0]); hs = n.new('ShaderNodeCombineColor'); l.new(math_(n, l, 'MULTIPLY', mr.outputs[0], .92), hs.inputs[0]); l.new(mr.outputs[0], hs.inputs[1]); l.new(math_(n, l, 'MULTIPLY', mr.outputs[0], 1.10), hs.inputs[2]); l.new(hs.outputs[0], n['Principled BSDF'].inputs['Base Color'])
+sy = n.new('ShaderNodeSeparateXYZ'); l.new(o3, sy.inputs[0]); mr = n.new('ShaderNodeMapRange'); mr.inputs['From Min'].default_value = -4.2; mr.inputs['From Max'].default_value = 3.6; mr.inputs['To Min'].default_value = .012; mr.inputs['To Max'].default_value = .27; mr.interpolation_type = 'SMOOTHSTEP'; l.new(sy.outputs[1], mr.inputs[0]); hs = n.new('ShaderNodeCombineColor'); l.new(math_(n, l, 'MULTIPLY', mr.outputs[0], .92), hs.inputs[0]); l.new(mr.outputs[0], hs.inputs[1]); l.new(math_(n, l, 'MULTIPLY', mr.outputs[0], 1.10), hs.inputs[2]); l.new(hs.outputs[0], n['Principled BSDF'].inputs['Base Color'])
 g1 = noise(n, l, comb(n, l, math_(n, l, 'MULTIPLY', at.outputs['Fac'], 85.), math_(n, l, 'MULTIPLY', noise(n, l, o3, .6, 1), 3.), 0.), 1., 4, .7); bump(n, l, rock, g1, .0035)
 edge = polished('edge', (.74, .80, .87), .06, .13); n, l = nd(edge); s = n.new('ShaderNodeSeparateXYZ'); l.new(n.new('ShaderNodeTexCoord').outputs['Object'], s.inputs[0]); glow_ = n.new('ShaderNodeValue'); run = n.new('ShaderNodeValue'); lit = n.new('ShaderNodeValue')
-q = math_(n, l, 'SUBTRACT', math_(n, l, 'ABSOLUTE', s.outputs[0]), run.outputs[0]); head = math_(n, l, 'EXPONENT', math_(n, l, 'MULTIPLY', math_(n, l, 'MULTIPLY', q, q), -9.)); tail = math_(n, l, 'MULTIPLY', math_(n, l, 'LESS_THAN', q, 0.), math_(n, l, 'EXPONENT', math_(n, l, 'MULTIPLY', q, .55)))
-em = math_(n, l, 'MULTIPLY', math_(n, l, 'ADD', math_(n, l, 'MULTIPLY', head, 5.), math_(n, l, 'MULTIPLY', tail, .9)), lit.outputs[0]); em = math_(n, l, 'ADD', em, glow_.outputs[0]); b = n['Principled BSDF']; b.inputs['Emission Color'].default_value = (.62, .84, 1., 1); l.new(em, b.inputs['Emission Strength'])
+q = math_(n, l, 'SUBTRACT', math_(n, l, 'ABSOLUTE', s.outputs[0]), run.outputs[0]); head = math_(n, l, 'EXPONENT', math_(n, l, 'MULTIPLY', math_(n, l, 'MULTIPLY', q, q), -9.)); tail = math_(n, l, 'MULTIPLY', math_(n, l, 'LESS_THAN', q, 0.), math_(n, l, 'EXPONENT', math_(n, l, 'MULTIPLY', q, .22)))
+em = math_(n, l, 'MULTIPLY', math_(n, l, 'ADD', math_(n, l, 'MULTIPLY', head, 5.), math_(n, l, 'MULTIPLY', tail, .9)), lit.outputs[0]); em = math_(n, l, 'ADD', em, glow_.outputs[0]); nz = n.new('ShaderNodeMapRange'); nz.inputs['From Min'].default_value = .35; nz.inputs['From Max'].default_value = .65; nz.inputs['To Min'].default_value = .25; nz.inputs['To Max'].default_value = 1.5; l.new(noise(n, l, s.outputs[0].node.inputs[0].links[0].from_socket, 1.7, 3, .6), nz.inputs[0]); em = math_(n, l, 'MULTIPLY', em, nz.outputs[0]); b = n['Principled BSDF']; b.inputs['Emission Color'].default_value = (.62, .84, 1., 1); l.new(em, b.inputs['Emission Strength'])
 bridge = cy.mesh('summit', v, f, None, False); me = bridge.data; [me.materials.append(m) for m in (rock, edge, flank)]; mi = np.zeros(len(f), np.int32); mi[:nx - 1] = 2; mi[nx - 1:2 * (nx - 1)] = 1; me.polygons.foreach_set('material_index', mi); sm = np.zeros(len(f), bool); sm[:2 * (nx - 1)] = True; me.polygons.foreach_set('use_smooth', sm)
 a = me.attributes.new('grain', 'FLOAT', 'POINT'); a.data.foreach_set('value', np.concatenate([np.zeros(3 * nx), U[::-1].ravel()]).astype(np.float32)); PIV = Vector((7.2, -11.5, 0)); BZ = 4.42; cy.moving.append(bridge)
 
@@ -180,29 +180,30 @@ L['back'] = cy.strip((-3., 17, 9.5), (0, -2, 1.5), 9, 1.2, 900, ICE)
 L['left'] = cy.strip((-13, -2, 8.5), (0, -2, 2), 22, .8, 800, (.86, .94, 1), roll=math.pi / 2)
 L['right'] = cy.strip((13, -4, 6.0), (0, -4, 2), 18, .35, 260, (.55, .78, 1), roll=math.pi / 2)
 L['key'] = cy.strip((-9.5, 10, 13), (0, 1.5, 5), 10, 1.6, 900, (.9, .96, 1))
-L['rimL'] = cy.strip((-13, 11, 5.6), (0, 2, 5), 9, 1.6, 520, (.86, .94, 1)); L['rimR'] = cy.strip((14, 10, 5.4), (0, 2, 5), 7, 1.0, 330, (.50, .76, 1))
+L['rimL'] = cy.strip((-13, 11, 5.6), (0, 2, 5), 9, 1.6, 1100, (.86, .94, 1)); L['rimR'] = cy.strip((14, 10, 5.4), (0, 2, 5), 7, 1.0, 750, (.50, .76, 1))
 L['top'] = cy.strip((-5, 6, 26), (0, 1, 0), 10, 2.0, 700, (.9, .96, 1), roll=.5)
 L['low'] = cy.strip((M0[0] - 1.6, M0[1] + 1.9, 2.3), (*M0, .6), 1.6, .10, 45, ICE)
+L['front'] = cy.strip((4.5, .2, 5.6), (-.3, -4.5, .5), 4, .5, 300, ICE)
 base = {k: o.data.energy for k, o in L.items()}
 
 # ---------- the clock ----------
 cam = cy.camera(lens=26); S = cy.smooth
-CP = cy.Path([0, 1.3, 2.6, 3.6, 4.4, 5.2, 6.4, 7.8, 9.0, 10.4], [(M0[0] + .10, M0[1] - .62, .98), (M0[0] * .8, M0[1] - 1.0, 1.42), (-.05, -9.6, 1.95), (.10, -6.2, 2.05), (.12, -3.6, 4.3), (.05, -2.6, 13.0), (0, -1.6, 21.5), (0, -1.35, 25.0), (0, -1.3, 25.8), (0, -1.3, 26.1)])
-CT = cy.Path([0, 1.3, 2.6, 3.6, 4.4, 5.2, 6.4, 7.8, 9.0, 10.4], [(M0[0], M0[1], .64), (M0[0] * .5, M0[1] + 1.6, .85), (0, -5.5, 1.25), (0, -.6, 1.15), (0, 1.0, 1.7), (0, 1.0, 2.5), (0, .15, 4.0), (0, -.25, 4.6), (0, -.25, 4.6), (0, -.25, 4.6)])
-FO = cy.Path([0, 1.3, 2.6, 3.6, 4.4, 5.2, 6.4, 10.4], [.72, 2.0, 4.6, 7.5, 7.6, 10.5, 17.2, 21.4]); AP = cy.Path([0, 1.3, 2.6, 3.6, 4.6, 6.4, 10.4], [.011, .022, .035, .04, .05, .05, .05]); RO = cy.Path([0, 2.0, 3.6, 5.2, 10.4], [.20, -.10, .05, 0, 0])
+CP = cy.Path([0, 1.3, 2.6, 3.6, 4.2, 5.2, 6.4, 7.8, 9.0, 10.4], [(M0[0] + .10, M0[1] - .62, .98), (M0[0] * .8, M0[1] - .8, 1.42), (-.05, -9.0, 1.95), (.10, -4.7, 2.35), (.12, -3.4, 7.2), (.05, -2.2, 17.5), (0, -.9, 20.6), (0, -.45, 21.8), (0, -.3, 22.2), (0, -.3, 22.35)])
+CT = cy.Path([0, 1.3, 2.6, 3.6, 4.2, 5.2, 6.4, 7.8, 9.0, 10.4], [(M0[0], M0[1], .64), (M0[0] * .5, M0[1] + 1.6, .85), (0, -5.0, 1.25), (0, 1.0, 1.3), (0, 2.2, 1.8), (0, 1.0, 3.0), (0, .8, 4.2), (0, .80, 4.6), (0, .80, 4.6), (0, .80, 4.6)])
+FO = cy.Path([0, 1.3, 2.6, 3.6, 4.2, 5.2, 6.4, 10.4], [.72, 2.0, 4.6, 7.0, 7.8, 12.8, 16.1, 17.5]); AP = cy.Path([0, 1.3, 2.6, 3.6, 4.6, 6.4, 10.4], [.011, .022, .035, .04, .05, .05, .05]); RO = cy.Path([0, 2.0, 3.6, 5.2, 10.4], [.20, -.10, .05, 0, 0])
 def pose(t):
     for o, a0, sp in turn: o.rotation_mode = 'QUATERNION'; o.rotation_quaternion = Matrix.Rotation((a0 + sp * t + math.pi) % TAU - math.pi, 3, 'Z').to_quaternion()
     ph = 1.15 * math.sin(TAU * t / 2.6 + .4); balance.rotation_mode = 'QUATERNION'; balance.rotation_quaternion = Matrix.Rotation(ph, 3, 'Z').to_quaternion(); spring.data.vertices.foreach_set('co', spring_co(ph).ravel()); spring.data.update()
-    k = S(3.70, 5.68, t); ang = -1.3 * (1 - k); lift = 1.3 * (1 - S(5.6, 6.8, t)) + .35 * (1 - S(7.45, 7.82, t)); bridge.rotation_mode = 'QUATERNION'; M = Matrix.Translation(PIV) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Translation(-PIV); bridge.rotation_quaternion = M.to_quaternion(); bridge.location = M.to_translation() + Vector((0, 0, BZ + lift)); bridge.hide_render = t < 3.7
-    lit.outputs[0].default_value = 0; run.outputs[0].default_value = -.6 + 9.5 * S(7.5, 9.4, t) ** .8; lit.outputs[0].default_value = S(7.70, 7.9, t) * (1 - .45 * S(8.8, 10.2, t))
-    glow_.outputs[0].default_value = .0 + .5 * S(4.2, 5.0, t) * (1 - S(5.7, 6.8, t))
-    p, a = Vector(CP(t)), Vector(CT(t)); cam.data.lens = 26; cy.aim(cam, p, a, RO(t), focus=FO(t)); up = S(3.9, 5.2, t)
+    k = S(3.65, 5.62, t); ang = -1.3 * (1 - k); lift = 1.3 * (1 - S(5.6, 6.8, t)) + .35 * (1 - S(7.45, 7.82, t)); bridge.rotation_mode = 'QUATERNION'; M = Matrix.Translation(PIV) @ Matrix.Rotation(ang, 4, 'Z') @ Matrix.Translation(-PIV); bridge.rotation_quaternion = M.to_quaternion(); bridge.location = M.to_translation() + Vector((0, 0, BZ + lift)); bridge.hide_render = t < 3.7
+    lit.outputs[0].default_value = 0; run.outputs[0].default_value = -.6 + 9.5 * S(7.5, 9.4, t) ** .8; lit.outputs[0].default_value = S(7.70, 7.9, t) * (1 - .25 * S(8.8, 10.2, t))
+    glow_.outputs[0].default_value = .0 + .32 * S(4.2, 5.0, t) * (1 - S(5.7, 6.8, t))
+    p, a = Vector(CP(t)), Vector(CT(t)); cam.data.lens = 26; cy.aim(cam, p, a, RO(t), focus=FO(t)); up = S(3.8, 5.1, t)
     cam.data.dof.aperture_fstop = cam.data.lens * 1e-3 / (2 * AP(t))
     if WIDE: cam.data.shift_x = -.16 * up * W / H; cam.data.shift_y = -.03 * up
-    fade = S(-.1, .9, t); E = dict(back=(1 - .6 * up), left=1.0, right=1 - .4 * up, key=.1 + .9 * up, top=.1 + .35 * up, rimL=S(4.2, 5.2, t), rimR=S(4.2, 5.2, t), low=1 - S(1.2, 3., t))
+    fade = S(-.1, .9, t); E = dict(back=.75 - .35 * up, front=S(1.9, 3.2, t) * (1 - S(4.0, 4.8, t)), left=.8 - .2 * up, right=1 - .4 * up, key=.1 + .9 * up, top=.1 + .35 * up, rimL=S(4.0, 5.0, t), rimR=S(4.0, 5.0, t), low=1 - S(1.2, 3., t))
     for key, e in E.items(): L[key].data.energy = base[key] * max(e * (fade if key != 'low' else S(0, .5, t) * .8 + .2), 0)
 if os.environ.get('CROP'): sc.render.use_border = sc.render.use_crop_to_border = True; sc.render.border_min_x, sc.render.border_max_x, sc.render.border_min_y, sc.render.border_max_y = map(float, os.environ['CROP'].split(','))
 if __name__ == '__main__':
     if A[0] == 'still':
-        for t in map(float, A[5:]): print(t, round(cy.shoot(pose, t, f'{A[1]}{t:05.2f}.png', .5, 24), 1), 's', flush=True)
-    else: cy.film(pose, 0, 10.2, int(A[5]), A[1], (int(A[6]), int(A[7])) if len(A) > 6 else (0, 1))
+        for t in map(float, A[5:]): print(t, round(cy.shoot(pose, t, f'{A[1]}{t:05.2f}.png', .35, 24), 1), 's', flush=True)
+    else: cy.film(pose, 0, 10.2, int(A[5]), A[1], (int(A[6]), int(A[7])) if len(A) > 6 else (0, 1), .35)

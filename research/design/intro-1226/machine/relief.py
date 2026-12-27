@@ -30,7 +30,7 @@ def relief(nx=1700, ny=1700, half=9.5, tip=4.6, base=-13.5, b=.13, seed=11, cach
     spur(T, .10, 7.2, .10, 1); spur(T + (-.0, -.02), -.42, 5.4, .02, 1)
     for i in np.linspace(9, len(left) - 30, 9).astype(int): spur(left[i], rng.uniform(-.30, .12), rng.uniform(3.6, 5.8), -.02, 2)
     for i in np.linspace(12, len(right) - 30, 9).astype(int): spur(right[i], rng.uniform(-.12, .30), rng.uniform(3.6, 5.8), -.02, 2)
-    for c in np.linspace(-8.5, 8.5, 8): spur(np.array([c + rng.normal(0, .3), -5.2 + rng.normal(0, .8)]), rng.uniform(-.3, .3), 5.5, -.42, 2)
+    for c in np.linspace(-8.5, 8.5, 8): spur(np.array([c + rng.normal(0, .3), -5.2 + rng.normal(0, .8)]), rng.uniform(-.3, .3), 5.5, -.62, 2)
     print(len(segs), 'pieces'); v = np.linspace(0, 1, ny)[:, None]; V = (base + (inn - base) * v); X = np.broadcast_to(x, V.shape); Z = np.full(V.shape, -9.); U = np.zeros(V.shape); sl = .40
     for x0, y0, x1, y1, a, c in segs:
         m = 1.6; i0, i1 = np.searchsorted(x, [min(x0, x1) - m, max(x0, x1) + m])
