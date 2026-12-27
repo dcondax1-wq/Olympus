@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-26 23:49 ET",
+ "built": "2026-12-27 00:58 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 26 23:34 ET",
+ "pc": "PC last reported Dec 27 0:43 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 108,
+  "n": 114,
   "items": [
+   "One intro per app open, and every data hub on one page (Today / All hubs)",
+   "Live chart day file: the usual day range by quarter hour, for the Clock tool",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
-   "The live chart is on the dashboard: Home's Chart button and Trading open it, levels refresh before...",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Site data as published 23:52 ET",
+   "The live chart is on the dashboard: Home's Chart button and Trading open it, levels refresh before...",
    "Agency wave tonight: the order for eight lanes, first names",
-   "Chart look: the owner picked The analyst, all five charts now built in it",
-   "Chart looks: private page with three live looks, pick asked",
-   "Agency bot 2026-12-26",
-   "Finder round 12-26 21:31 ET: ledger line"
+   "Chart look: the owner picked The analyst, all five charts now built in it"
   ]
  },
  "next": {
@@ -444,6 +444,6 @@
  "sources": {
   "trades": "PC status post, trade log",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 26 23:34 ET"
+  "board_pc": "Dec 27 0:43 ET"
  }
 }
