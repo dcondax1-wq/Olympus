@@ -11,7 +11,7 @@
   const day = (d) => (d ? MN[+d.slice(5, 7) - 1] + ' ' + (+d.slice(8, 10)) : 'none');
   const usd2 = (v) => (v == null || !Number.isFinite(+v) ? '-' : '$' + (+v).toLocaleString('en-US', { minimumFractionDigits: Math.round(+v) === +v ? 0 : 2, maximumFractionDigits: 2 }));
   const pct = (v) => (v == null ? '-' : (+v).toLocaleString('en-US', { maximumFractionDigits: 1 }) + '%');
-  const MKTS = [['H2', 'Jul-Oct 2026 (fair)'], ['H1', 'Jan-Jun 2026 (good)'], ['REF', '2021-25 (bad)']];
+  const MKTS = [['H2', 'Like Jul-Oct 2026'], ['H1', 'Like Jan-Jun 2026'], ['REF', 'Like 2021-25']];
   const BYKEY = { H2: 'jul_oct', H1: 'jan_jun', REF: 'y2021_25' };
   const ORDER = ['A25', 'N25', 'Z50', 'R25', 'R2'];
   const STAGE = { funded: ['ok', 'funded'], eval: ['warn', 'eval'], 'buy tonight': ['info', 'buy tonight'] };
@@ -154,7 +154,7 @@
     $('aoH').textContent = 'ATLAS alone from ' + day(AO.from);
     seg($('aoMkt'), AO.markets, mkt, (k) => { mkt = k; try { localStorage.setItem('plan.mkt', k); } catch (e) { /* no storage */ } draw(); });
     const big = $('aoBig'); big.textContent = usd(r.usd_month); big.appendChild(el('small', null, ' a month'));
-    $('aoNote').textContent = 'Average over 6 months if you say yes to ATLAS. After MFFU\'s cut, no new evals bought. ' + usd(r.net_month) + ' a month is left after the 30% tax pot.';
+    $('aoNote').textContent = 'Average over 6 months if you say yes to ATLAS and the market is like the one picked above. The middle run is lower: ' + usd(r.p50_6m / 6) + ' a month. After MFFU\'s cut, no new evals bought. ' + usd(r.net_month) + ' a month is left after the 30% tax pot.';
     kv($('aoSum'), [['6 months in all: bad 10 in 100 / middle / good 10 in 100', usd(r.p10_6m) + ' / ' + usd(r.p50_6m) + ' / ' + usd(r.p90_6m)],
       ['Any payout by Jan 31', pct(r.pay_jan) + (mkt !== 'REF' && AO.rows.H1 && AO.rows.H2 ? ' (Jan-Jun and Jul-Dec 2026 together: the 39 in 100 above)' : '')], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
     const box = $('aoAcc'); box.textContent = '';

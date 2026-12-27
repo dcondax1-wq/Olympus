@@ -93,18 +93,19 @@ def part_setup():
 
 
 def part_arenas():
-    """owner 2026-11-20 17:00 ET: I want like 6 arenas, that is it, then a separate area for the smaller stuff"""
+    """owner 2026-11-20 17:00 ET: I want like 6 arenas ... (12-19: 8 areas; the page itself now sends people to renaissance/home.html)"""
     g = open(os.path.join(WEB, "gate", "index.html"), encoding="utf-8").read()
     ar = re.findall(r'<div class="g-arena" data-arena="([a-z]+)"', g)
-    check("o. Home: exactly 6 arenas in this order: Cities, Kalshi, NQ Bot, Jarvis, Websites, Business", ar == ["cities", "kalshi", "nq", "jarvis", "agency", "business"], ar)
+    check("o. old Home: exactly 8 areas in this order, and it opens renaissance/home.html", ar == ["nq", "money", "markets", "kalshi", "jarvis", "data", "agency", "else"]
+          and "renaissance/home.html" in g.split("</head>")[0], ar)
     vis = [m for m in re.findall(r'<section class="([^"]+)"[^>]*?( hidden)?>', g)]
     shown = [c for c, h in vis if not h]
     check("o. Home: the arenas, then ONE 'Everything else' area (the old app grid, doors and hubs hidden: still in the page for search / A to Z)",
           g.index('id="arenas"') < g.index('id="elseSec"') and 'id="elseH">Everything else</h2>' in g and "g-quick" not in shown and "g-four" not in shown and "g-hubs" not in shown
           and g.index('id="q"') < g.index('id="arenas"'), shown)
     TEN = ["planner", "trading", "ledger", "board", "hera", "inbox", "widget", "dionysus", "helios", "settings"]
-    check("o. Business arena links the Planner at its top; Everything else = the 10 he uses (Planner ... Settings), then one 'See all apps (A to Z)' button",
-          'class="g-asub" data-to="planner/index.html"' in g and re.findall(r'<a class="g-eapp" data-to="([a-z]+)/', g) == TEN
+    check("o. Everything else = the 10 he uses (Planner ... Settings), then one 'See all apps (A to Z)' button",
+          re.findall(r'<a class="g-eapp" data-to="([a-z]+)/', g) == TEN
           and 'id="elseAll" data-to="gate/index.html#az" href="gate/index.html#az">See all apps (A to Z)</a>' in g)
     gj = open(os.path.join(WEB, "gate", "gate.js"), encoding="utf-8").read()
     check("o. the Strategy forge (prometheus) is off the Home: in gate.js's Home-only hidden list (search, A to Z, pins); its page stays",

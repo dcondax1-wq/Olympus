@@ -11,15 +11,15 @@
  "markets": [
   [
    "H2",
-   "Jul-Dec 2026 (fair)"
+   "Like Jul-Dec 2026"
   ],
   [
    "H1",
-   "Jan-Jun 2026 (good)"
+   "Like Jan-Jun 2026"
   ],
   [
    "REF",
-   "2021-25 (bad)"
+   "Like 2021-25"
   ]
  ],
  "rows": {

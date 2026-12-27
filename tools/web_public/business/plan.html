@@ -74,6 +74,7 @@
   <!-- 2026-12-25: while trading is on hold the page shows the plan he really has: ATLAS alone (atlas_only.json, tools/money/atlas_only.py) -->
   <section class="ag-card card" id="ao" aria-labelledby="aoH" hidden>
     <h2 id="aoH">ATLAS alone from Jan 5</h2>
+    <p id="aoPlan"><b>Plan on $0 in January.</b> ATLAS is not proven yet. The numbers below are what past markets would have paid, not what to expect.</p>
     <div class="seg" id="aoMkt" role="group" aria-label="Market"></div>
     <p class="hero" id="aoBig">-</p>
     <p class="note" id="aoNote"></p>
@@ -144,7 +145,7 @@
   <p class="note" id="foot"></p>
 </main>
 <script src="decide.js?v=9"></script>
-<script src="plan.js?v=6"></script>
+<script src="plan.js?v=7"></script>
 <script src="../olympus/asof.js?v=2" defer></script><script src="ninety.js?v=1"></script>
 <script>(function () { var d = document.documentElement, t0 = Date.now();   /* show the cards once plan.js and decide.js are done (or 8 s) */
   (function check() { var P = window.MONEY_PLAN, D = window.DECIDE; if ((P && P.ok != null && D && D.last) || Date.now() - t0 > 8000) { d.removeAttribute('data-oly-veil'); return; } setTimeout(check, 100); })(); })();</script>

@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 XT = os.path.join(ROOT, "research", "quant", "x-team", "run.py")
 OUT = os.path.join(ROOT, "tools", "web_public", "business", "atlas_only.json")
 H, JAN, MONTHS, TAX = 126, 18, 6, 0.3
-MARKETS = [["H2", "2026H2", "Jul-Dec 2026 (fair)"], ["H1", "2026H1", "Jan-Jun 2026 (good)"], ["REF", "2021-25", "2021-25 (bad)"]]
+MARKETS = [["H2", "2026H2", "Like Jul-Dec 2026"], ["H1", "2026H1", "Like Jan-Jun 2026"], ["REF", "2021-25", "Like 2021-25"]]
 SHOW = {"ATLAS funded": "ATLAS 25K (funded)", "Zlarior B50": "Zlarior 50K", "Rapid EOD 25K": "Rapid EOD 25K",
         "Rapid EOD 25K #2": "Rapid EOD 25K #2", "Zlarior 25K #2": "Zlarior 25K #2"}
 
