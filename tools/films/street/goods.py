@@ -1,7 +1,7 @@
 """What stands inside the shops: thin glass bottles and jars with a level of liquid, caps and blank labels, planks, a counter, stools, framed pictures, drops on the window.
 Everything goes into the batches of set.py (B); far shops get the same things with fewer corners. No word, no brand."""
 import math, os, numpy as np
-TAU = 2 * math.pi; DEMO = os.path.dirname(os.path.abspath(__file__)) + '/../../web_public/agency/demos/'
+TAU = 2 * math.pi; DEMO = os.environ.get('DEMOS') or os.path.dirname(os.path.abspath(__file__)) + '/../../web_public/agency/demos/'
 PHOTOS = ['landscaping/winter.webp', 'roofer/slate.webp', 'cafe/cup.webp', 'landscaping/summer.webp', 'hvac/house-cold.webp', 'gym/rig.webp']
 def lathe(bat, fr, c, prof, col, n=24, p=2.0, a=(0, TAU), rot=0.0):     # turns a profile [(r, z)]; the same point twice = a sharp edge; p > 2 = square with round corners
     P = np.array(prof, float); full = a[1] - a[0] > 6.28; k = np.linspace(a[0], a[1], n + 1)[:n if full else n + 1]; m = len(k); co, si = np.cos(k), np.sin(k); s = (abs(co)**p + abs(si)**p)**(-1 / p); x, y = co * s, si * s; x, y = x * math.cos(rot) - y * math.sin(rot), x * math.sin(rot) + y * math.cos(rot)
