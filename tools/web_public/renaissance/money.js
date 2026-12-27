@@ -308,13 +308,19 @@ export function lastDay(w, t) {
   return h.length ? { day: h[0], n: h.filter((d) => d === h[0]).length } : null;
 }
 
+/* 3:15 PM ET in the plan = the last moment; starting can take 32 minutes, so he reads half an hour earlier. On the day itself: now, then over. */
+function startLine(cut, d) {
+  const m = /^(\d{1,2}):(\d\d) ([AP])M/.exec(cut || ''); if (!m) return 'Needs the bot on.';
+  const c = (+m[1] % 12 + (m[3] === 'P' ? 12 : 0)) * 60 + +m[2], a = c - 30, h = d === today() ? new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(now() * 1000)).split(':') : [0, 0], n = +h[0] * 60 + +h[1];
+  return n >= c ? `The last moment to start the bot was ${cut}.` : n >= a ? `Bot not on yet? Start it now: ${cut} is the last moment.` : `Start the bot by ${Math.floor(a / 60) % 12 || 12}:${String(a % 60).padStart(2, '0')} ${a >= 720 ? 'PM' : 'AM'} ET.`;
+}
 function road() {
   const P = window.PAYROAD, t = today();
   X = P && G ? P.parse(G) : null;
   document.querySelector('main').classList.remove('mo-wait');       // the plan is here (or did not load): the places kept for it go
   const nx = P && G ? P.next(G, t) : null, m = G && (G.ladder || []).filter((s) => s.status === 'next')[0];
   const ka = lastDay(CLK, t), at = ka && (/before (\d{1,2}:\d\d [AP]M ET)/.exec(((G && G.week) || []).filter((x) => x && x.date === ka.day).map((x) => x.what).join(' ')) || [])[1];
-  if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = `Needs the bot on${at ? ` before ${at}` : ''}.`; }
+  if (ka) { $('nT').textContent = `${ka.n} account${ka.n === 1 ? ' needs' : 's need'} a trade by ${day(ka.day)}`; $('nS').textContent = startLine(at, ka.day); }
   else if (nx) { $('nT').textContent = `Next date: ${day(nx.date, true)}`; $('nS').textContent = nx.text.split(/(?<=\.)\s+/)[0]; }
   $('next').href = ROOT + 'business/goals.html#weekH'; $('next').hidden = !(ka || nx);
   $('when').hidden = !(X && X.togo > 0);
