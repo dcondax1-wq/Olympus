@@ -4,19 +4,19 @@
  * agency.nightly.v1) until he pastes the copied line to Claude. No file or nothing new: the block stays hidden. */
 const KEY = 'agency.nightly.v1';
 const CSS = `
-[data-nightly]{--nb:#fff;--ni:#131722;--nq:#586074;--nl:#d9deea;--ns:#f1f4fa;--na:#1b5fd0;--nd:#fff;color:var(--ni);display:block;margin:0 0 16px;font-size:16px;line-height:1.45;min-width:0}
-[data-scheme=dark] [data-nightly],[data-nightly][data-dark]{--nb:#11151d;--ni:#eef2fa;--nq:#a5afc4;--nl:#2b3342;--ns:#1a202c;--na:#8fc2ff;--nd:#08111f}
+[data-nightly]{--nb:#fff;--ni:#131722;--nq:#586074;--nl:#d9deea;--ns:#f1f4fa;--na:#1b5fd0;--nd:#fff;color:var(--ni);display:block;margin:0;grid-column:1/-1;font-size:16px;line-height:1.45;min-width:0}
+[data-scheme=dark]:not([data-oc-base=light]) [data-nightly],[data-scheme=dark][data-oc-native] [data-nightly]{/* a page chrome.css turns into its negative keeps the light set */--nb:#11151d;--ni:#eef2fa;--nq:#a5afc4;--nl:#2b3342;--ns:#1a202c;--na:#8fc2ff;--nd:#08111f}
 .nw{background:var(--nb);border:1px solid var(--nl);border-radius:22px;padding:18px 0 16px;overflow:hidden}.nw *{box-sizing:border-box}.nw p,.nw h2,.nw h3{margin:0}
 .nw-h{padding:0 18px;display:grid;gap:4px}.nw h2{font-size:clamp(25px,6vw,34px);line-height:1.1;font-weight:750;letter-spacing:-.02em;color:var(--ni)}.nw-q{color:var(--nq);font-size:15px}
-.nw-r{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 18px 6px;scrollbar-width:none;list-style:none;margin:0;overscroll-behavior-x:contain}.nw-r::-webkit-scrollbar{display:none}
-.nw-c{flex:0 0 min(300px,82%);scroll-snap-align:center;display:grid;grid-template-rows:auto 1fr auto;gap:12px;min-width:0}
+.nw .nw-r{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:16px 18px 6px;scrollbar-width:none;list-style:none;margin:0;overscroll-behavior-x:contain}.nw-r::-webkit-scrollbar{display:none}
+.nw-c{flex:0 0 min(300px,86%);scroll-snap-align:center;display:grid;grid-template-rows:auto 1fr auto;gap:12px;min-width:0}
 .nw-p{display:block;position:relative;border-radius:16px;overflow:hidden;background:var(--ns);aspect-ratio:390/600;border:1px solid var(--nl)}.nw-p img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
 .nw-t{display:grid;gap:6px;align-content:start}.nw h3{font-size:19px;line-height:1.2;font-weight:700;color:var(--ni);overflow-wrap:anywhere}.nw-y{font-size:15px;color:var(--ni)}
 .nw-b{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nw button,.nw a.nw-o{font:600 16px/1.1 inherit;font-family:inherit;min-height:46px;border-radius:12px;border:1px solid var(--nl);background:var(--ns);color:var(--ni);display:flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer;padding:0 12px}
 .nw a.nw-o,.nw .nw-go{grid-column:1/-1;background:var(--na);border-color:var(--na);color:var(--nd)}.nw button[aria-pressed=true]{border-color:var(--na);box-shadow:inset 0 0 0 1px var(--na);color:var(--na)}.nw :focus-visible{outline:3px solid var(--na);outline-offset:2px}
 .nw details{border-top:1px solid var(--nl)}.nw summary{cursor:pointer;min-height:46px;display:flex;align-items:center;font-weight:600;font-size:15px;list-style:none;color:var(--ni)}.nw summary::-webkit-details-marker{display:none}.nw summary::after{content:"+";margin-left:auto;font-size:22px;font-weight:400}.nw details[open]>summary::after{content:"\\2212"}
-.nw-s{display:grid;gap:8px;padding:0 0 12px;font-size:16px}.nw-f{padding:10px 18px 0;display:grid;gap:10px}.nw-c.off .nw-p img{opacity:.35}.nw-l{list-style:none;margin:0;padding:0 0 6px;display:grid}.nw-l a{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;color:var(--ni);text-decoration:none;border-top:1px solid var(--nl);font-size:15px}.nw-l span{color:var(--nq);text-align:right}
-@media(min-width:900px){.nw{padding:26px 0 22px}.nw-h,.nw-f{padding-inline:26px}.nw-r{padding:20px 26px 8px;gap:18px}.nw-c{flex-basis:calc((100% - 72px)/5);min-width:236px}.nw-p{aspect-ratio:390/560}}
+.nw-s{display:grid;gap:8px;padding:0 0 12px;font-size:16px}.nw-f{padding:10px 18px 0;display:grid;gap:10px}.nw-c.off .nw-p img{opacity:.35}.nw .nw-l{list-style:none;margin:0;padding:0 0 6px;display:grid}.nw-l a{display:flex;justify-content:space-between;gap:12px;min-height:44px;align-items:center;color:var(--ni);text-decoration:none;border-top:1px solid var(--nl);font-size:15px}.nw-l span{color:var(--nq);text-align:right}
+@media(min-width:900px){.nw{padding:26px 0 22px}.nw-h,.nw-f{padding-inline:26px}.nw .nw-r{padding:20px 26px 8px;gap:18px}.nw-c{flex-basis:calc((100% - 72px)/5);min-width:236px}.nw-p{aspect-ratio:390/560}}
 `;
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const read = () => { try { const d = JSON.parse(localStorage.getItem(KEY) || '{}'); return d && typeof d === 'object' ? d : {}; } catch (_) { return {}; } };

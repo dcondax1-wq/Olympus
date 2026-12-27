@@ -27,17 +27,42 @@ then commits only `tools/web_public/renaissance/agency_bot.json` (the public sum
 bot picks the pipeline up from that public file (the waiting drafts keep their stage, nothing is drafted twice, the queue still stops
 at 30); your sent / replied / won marks live where you record them (the PC).
 
+## Five websites a night (agency/nightly/, 2026-12-26)
+
+| What | Command |
+|---|---|
+| Tonight's candidates (to look up by hand or by a web search first) | `python -m agency.nightly.run pick` |
+| Build, check and publish 5 | `python -m agency.nightly.run make --reject <id>,<id>` |
+| Throw one of tonight's away and build the next best | `python -m agency.nightly.run swap <code> has a site` |
+| Your Keep / Skip taps (the page copies this line for you) | `python -m agency.nightly.run decide "keep <code> skip <code>"` |
+
+It takes the best leads with no website, a dead one or a weak one, one per trade a night, never a name that looks like a person, never a
+business twice, and never one whose likely web address already answers (two public DNS services must say "does not exist"). Eight looks, each
+with one idea only its trade could have: slide the storm off the roof, turn the heat up, tap what is wrong, one switch lights the house, pull
+the drawing off the room, four seasons in one yard, the name wall to wall, tap a color. The words are general trade knowledge: no reviews,
+licences, years or prices are invented; the line on top says it is a draft and not their site.
+
+Every draft is opened on four screens before you see it (small phone, phone on a slow line, tablet, computer): speed, weight, cut-off or
+unreadable text, tap size, the right phone number, no outside address, no broken picture, plain words. One finding = thrown away and the next
+business takes its place.
+
+Nothing piles up: an undecided draft leaves the page after 7 days and is deleted after 120; a skipped one is deleted after 30; **a kept one
+stays, so tap Keep before you show a link to anybody**. New files stop at 9 MB in 7 days (five drafts are about 0.4 MB). The page reads
+`tools/web_public/agency/nightly/data.json` (no phone, email or street); the phone stands only on the draft itself and on the private sheet
+`data/agency_bot/websites.json`. Shared pictures and fonts: `tools/web_public/agency/f/kit/` (all CC0 from Poly Haven or our own renders,
+fonts OFL; sources in `credits.json`; made once by `agency/nightly/photos.py`).
+
 ## What one run does
 
 | Step | What | Source / rule |
 |---|---|---|
-| 1. Leads | Free public sources only | the 16-town list (OpenStreetMap + Overture, `tools/web_leads.py`), the county lists (`tools/web_leads_counties.py`), the newest monthly Overture Maps release (anonymous download once per release, needs `pip install duckdb`). No paid API, no login, no key, no scraping |
+| 1. Leads | Free public sources only, 60 miles around Frederick (since 2026-12-26; `--area` has the smaller ones) | the 16-town list (OpenStreetMap + Overture, `tools/web_leads.py`), the county lists (`tools/web_leads_counties.py`), the newest monthly Overture Maps release (anonymous download once per release, needs `pip install duckdb`). No paid API, no login, no key, no scraping |
 | 2. One row per business | Same id, phone, own website, or the same name within 150 m | |
 | 3. Never contacted | Chains; `agency/suppress.txt`; the caller portal's never-again list; call opt-outs; the National Do Not Call download when the PC has one; anyone you marked `dnc` | a do-not-contact always wins, even over your OK |
-| 4. Website check | Home page only, robots.txt obeyed, 600 KB max, 10 s, cached 30 days | down? not built for phones? slow? not secure? old copyright? no title / description for Google? A timeout is "could not tell", never "down" |
+| 4. Website check | Home page only, robots.txt obeyed, 600 KB max, 10 s, cached 30 days | down? not built for phones? slow? not secure? old copyright? no title / description for Google? A timeout is "could not tell", never "down"; an address that seems gone is only "down" when two public DNS services both say it does not exist |
 | 4b. "No website" double-check | The likely `.com` address of the best no-website leads | counts as their site only when the page shows THEIR phone number (or full name + town) |
-| 5. Score | Trade value first (roofing / HVAC / plumbing high, restaurants low, `tools/lead_value.py`) + no website (best) / site down / weak site + phone / email / storefront / hours + how close to Frederick | ties go to the closer business, never the alphabet |
-| 6. Drafts | 10 new leads a night, never more than 30 waiting | email when the business lists a public email, else a 30-second call opener + voicemail; message 1 under 120 words with one real fact about their business, the price in message 2 (day 4), a short close-out (day 10). The outreach-composer skill's slop test; CAN-SPAM lines; marked NOT READY until your name, agency, email and postal address are in `agency/config.json` |
+| 5. Score | Trade value first (roofing / HVAC / plumbing high, restaurants low, `tools/lead_value.py`) + no website (best) / site down / weak site + phone / email / storefront / hours + how close to Frederick + newly listed this month; less when the map itself is not sure they are still open | ties go to the closer business, never the alphabet |
+| 6. Drafts | 10 new leads a night, never more than 30 waiting; one you did not decide on for 7 days steps back (it may return after 60) so the freshest are on top | email when the business lists a public email, else a 30-second call opener + voicemail; message 1 under 120 words with one real fact about their business, the price in message 2 (day 4), a short close-out (day 10). The outreach-composer skill's slop test; CAN-SPAM lines; marked NOT READY until your name, agency, email and postal address are in `agency/config.json` |
 | 7. Pipeline | new -> drafted -> approved -> sent -> replied -> call -> won / lost (+ skipped, dnc) | the bot only ever drafts; every other step is yours. Each lead carries its next step |
 
 Prices come from the one price book, `agency/pricebook.json`: no website / broken / weak site -> Starter site ($1,500 + $79 a month,
@@ -47,7 +72,7 @@ or $149 a month with nothing upfront); a working site -> Call engine ($500 + $29
 
 | Side | Where | What |
 |---|---|---|
-| Private, git-ignored | `data/agency_bot/` (or `$AGENCY_BOT_HOME`) | `state.json` (the pipeline), `leads.json` (top 300 with phones / emails), `drafts.json`, `today.html` (your approval sheet: every draft as a copy block, tap-to-call links), `site_cache.json` |
+| Private, git-ignored | `data/agency_bot/` (or `$AGENCY_BOT_HOME`) | `state.json` (the pipeline), `leads.json` (the best ones with phones / emails: 300, or `--keep 6000` for the website maker), `drafts.json`, `today.html` (your approval sheet: every draft as a copy block, tap-to-call links), `site_cache.json` |
 | Public | `tools/web_public/renaissance/agency_bot.json` (the Agency tab reads it) | counts, $ totals, offers, the next steps and the top leads by business name, town, trade, public website and score. No phone, email, street, owner name or draft text: every string is checked before the file is written, and the write is refused if anything slips |
 
 ## Your 10 minutes a day
@@ -66,5 +91,5 @@ or $149 a month with nothing upfront); a working site -> Call engine ($500 + $29
 - Sample-site links need a neutral public address (`tools/site_factory_agency.json` `public_base`): until then the drafts offer to
   make a free sample instead of linking one.
 
-Code: `agency/bot.py`. Tests: `python -X utf8 -m tests.test_agency_bot` (offline, fake pages). Data credit: OpenStreetMap
+Code: `agency/bot.py`, `agency/nightly/`. Tests: `python -X utf8 -m tests.test_agency_nightly`, `python -X utf8 -m tests.test_agency_bot` (offline, fake pages). Data credit: OpenStreetMap
 contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL).

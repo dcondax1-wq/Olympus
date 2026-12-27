@@ -690,6 +690,7 @@ AREAS["olympus"].append("compliance_audit")   # day-ascA 2026-12-07: prop-rule c
 AREAS["olympus"].append("perf_budget")   # day-ascA 2026-12-07: phone performance budget (tools/perf_budget.py, research/ops/perf_budget.json)
 
 AREAS["agency"].append("site_factory")   # day-cities3 2026-11-21: Website Factory (tools/site_factory.py -> agency/f/<id>/ + agency/factory/)
+AREAS["agency"].append("agency_nightly") # 2026-12-26: the nightly website maker (agency/nightly/): five checked draft websites a night
 AREAS["agency"].append("factory2")       # day-cities3 2026-11-21: agency launch site, client delivery, first 100 calls
 AREAS["agency"].append("dnc_scrub")      # day-caller2 2026-11-21: the free National DNC scrub before any dial (agency/dnc_scrub.py)
 AREAS["agency"].append("intake_page")      # day-caller2 2026-11-21: the client intake page (mailto only)

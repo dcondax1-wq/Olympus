@@ -3,7 +3,7 @@
  "kind": "agency-nightly",
  "items": [
   {
-   "code": "7fsr4yrk",
+   "code": "3eag4rmb",
    "id": "ovt-7eabfba3-1199-4b82-b7fe-",
    "name": "R J Smith Plumbing & Heating",
    "town": "Frederick",
@@ -13,7 +13,7 @@
    "site": "none",
    "look": "dial",
    "idea": "Turn the heat up",
-   "url": "f/7fsr4yrk/",
+   "url": "f/3eag4rmb/",
    "why": [
     "No website found. People who look for heating and cooling in Frederick on their phone find somebody else.",
     "Newly listed on the map this month",
@@ -35,7 +35,7 @@
    }
   },
   {
-   "code": "ec5cqkbs",
+   "code": "acf6e2wj",
    "id": "ovt-795934c2-9179-479c-9ec6-",
    "name": "GBS Roofing & Home Improvement",
    "town": "Keymar",
@@ -45,7 +45,7 @@
    "site": "none",
    "look": "storm",
    "idea": "Slide the storm off the roof",
-   "url": "f/ec5cqkbs/",
+   "url": "f/acf6e2wj/",
    "why": [
     "No website found. People who look for a roofer in Keymar on their phone find somebody else.",
     "Newly listed on the map this month",
@@ -67,7 +67,7 @@
    }
   },
   {
-   "code": "tqwp47c2",
+   "code": "62b4yfwx",
    "id": "ovt-34265feb-ed40-4261-8258-",
    "name": "Lebo Plumbing",
    "town": "Glen Burnie",
@@ -77,7 +77,7 @@
    "site": "none",
    "look": "asks",
    "idea": "Tap what is wrong, get what to do",
-   "url": "f/tqwp47c2/",
+   "url": "f/62b4yfwx/",
    "why": [
     "No website found. People who look for a plumber in Glen Burnie on their phone find somebody else.",
     "Newly listed on the map this month",
@@ -99,7 +99,7 @@
    }
   },
   {
-   "code": "5juh4bfx",
+   "code": "4dw8fw4y",
    "id": "ovt-0a64b4ed-61ea-46c1-b553-",
    "name": "Green & Son Quality Builders",
    "town": "Waynesboro",
@@ -109,7 +109,7 @@
    "site": "none",
    "look": "pencil",
    "idea": "Pull the drawing off the finished room",
-   "url": "f/5juh4bfx/",
+   "url": "f/4dw8fw4y/",
    "why": [
     "No website found. People who look for remodeling in Waynesboro on their phone find somebody else.",
     "High-ticket trade (roofing): one job pays for the site",
@@ -127,11 +127,11 @@
    "check": {
     "screens": 4,
     "seconds": 0.3,
-    "kb": 420
+    "kb": 421
    }
   },
   {
-   "code": "vskrmqyj",
+   "code": "tnsxjvpx",
    "id": "ovt-cf4c59dd-b09c-42d9-875d-",
    "name": "Sentelle Electric",
    "town": "Jefferson",
@@ -141,7 +141,7 @@
    "site": "none",
    "look": "switch",
    "idea": "One switch lights the house",
-   "url": "f/vskrmqyj/",
+   "url": "f/tnsxjvpx/",
    "why": [
     "No website found. People who look for an electrician in Jefferson on their phone find somebody else.",
     "Newly listed on the map this month",
@@ -199,11 +199,11 @@
  "bytes": [
   [
    "2026-12-27",
-   65396
+   65499
   ],
   [
    "2026-12-27",
-   69883
+   69249
   ],
   [
    "2026-12-27",
@@ -211,14 +211,14 @@
   ],
   [
    "2026-12-27",
-   95182
+   95204
   ],
   [
    "2026-12-27",
    112532
   ]
  ],
- "made": "2026-12-27T05:06:11Z",
+ "made": "2026-12-27T05:08:37Z",
  "day": "2026-12-27",
  "new": 5,
  "headline": "5 new websites ready",

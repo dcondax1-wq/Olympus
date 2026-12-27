@@ -1,0 +1,125 @@
+"""THE NIGHTLY WEBSITE MAKER (agency/nightly/, 2026-12-26): five checked draft websites a night for real shops.
+
+    python -X utf8 -m tests.test_agency_nightly        (about 10 s; no network, no browser: the browser check is stubbed)
+
+a. the words: which names get a draft, every trade x look carries the draft line, stays out of search, asks no other address
+b. one night in a temp folder: do-not-contact wins, person names and used shops are out, failures are deleted, the public file is clean
+c. nothing piles up: undecided steps back, skipped goes after 30 days, kept stays, the weekly size cap holds
+d. the page block: what it shows, the copied line, no sending code, no gold
+"""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from tests import agora_kit as AK  # noqa: E402
+from agency import bot as B  # noqa: E402
+from agency.nightly import looks as LK, run as R, words as W  # noqa: E402
+
+check = AK.check
+DAY = dt.date(2026, 12, 26)
+quiet = lambda *a: None  # noqa: E731
+
+
+def lead(i, name, trade, phone, town="Frederick", **k):
+    return {"id": f"t-{i}", "name": name, "town": town, "trade": trade, "site": "none", "website": "", "score": 150 - i, "why": ["No website: x", "High-ticket trade"],
+            "phone": phone, "email": "", "street": "", "hours": k.pop("hours", ""), "package": {"setup": 1500, "monthly": 79}, "lat": 39.41, "lon": -77.41, "state": "MD", "miles": 1, "conf": .9, **k}
+
+
+def main():
+    # a
+    T = {"Acme Roofing": "roofing", "Joe's Heating & Air": "hvac", "Bay Septic Plumbing": "", "Building Automation Services": "", "Oak Mechanical": "", "Valley Lawn Care": "landscaping"}
+    check("a. the name decides the trade, and what we have no words for gets no draft", all(W.trade_key(n, "HVAC" if v == "" else "") == v for n, v in T.items()), {n: W.trade_key(n, "") for n in T})
+    check("a. phone-book names are passed over", R.odd_name("Socash Painting Ron") and R.odd_name("Smith O Chris Plumbing") and not R.odd_name("Lebo Plumbing") and not R.odd_name("R J Smith Plumbing & Heating"))
+    bad, looks, files = [], set(), set()
+    for t, v in W.TRADES.items():
+        for k in LK.LOOKS if t == "roofing" else v["looks"]:
+            for seed in range(3):
+                if k not in v["looks"] and k not in ("asks", "poster"):
+                    continue
+                h = LK.page({"name": "O'Neil <b>& Sons Roofing", "trade": t, "town": "Frederick", "state": "MD", "phone10": "3015550142", "phone": "(301) 555-0142",
+                             "week": None if seed else [[[480, 1020]]] * 5 + [[], []], "towns": ["Urbana"], "seed": seed}, k)
+                looks.add(k)
+                files |= set(re.findall(r"\.\./(kit/[\w/.-]+)", h))
+                if not ("not their official site" in h and "noindex" in h and "<b>&" not in h and h.count("<h1") == 1 and "tel:+13015550142" in h) or re.search(r"https?://(?!www\.w3\.org/2000/svg)|[\u2013\u2014]", h):
+                    bad.append((t, k, seed))
+    check("a. every look: draft line, out of search, one headline, the shop's number, no other address, no markup from a name", not bad and len(looks) == 8, (bad[:3], looks))
+    miss = [f for f in files if not os.path.exists(os.path.join(R.WEB, "f", f))]
+    cr = json.load(open(os.path.join(R.WEB, "f", "kit", "img", "credits.json")))["photos"]
+    pics = {re.sub(r"-[wp]\.webp$", "", f) for f in os.listdir(os.path.join(R.WEB, "f", "kit", "img")) if f.endswith(".webp")}
+    check("a. every picture and font is there, and every picture has its source and licence", not miss and pics == set(cr) and all(v["license"] == "CC0" for v in cr.values()), (miss, pics ^ set(cr)))
+    # b
+    with tempfile.TemporaryDirectory() as t:
+        P = R.Paths(os.path.join(t, "web"), os.path.join(t, "priv"))
+        os.makedirs(P.f)
+        os.makedirs(P.priv)
+        L = [lead(1, "Never Call Roofing", "roofing", "(301) 555-0101"), lead(2, "Good Roofing", "roofing", "(301) 555-0102"), lead(3, "Mary Miller", "HVAC", "(301) 555-0103"),
+             lead(4, "Warm Heating", "HVAC", "(301) 555-0104", "Urbana", hours="Mo-Fr 08:00-17:00"), lead(5, "Taken Plumbing", "plumbing", "(301) 555-0105"), lead(6, "Broken Electric", "electrical", "(301) 555-0106", "Thurmont"),
+             lead(7, "Second Electric", "electrical", "(301) 555-0107", "Brunswick"), lead(8, "Maybe Painting", "painting", "(301) 555-0108", "Thurmont", conf=.45), lead(9, "Far Lawn Care", "landscaping", "(301) 555-0109", "Middletown")]
+        B.wj(P.leads, {"leads": L, "count": 9})
+        old = (B.blocklists, B.dns_gone, R.judge, R.keep_pictures)
+        B.blocklists = lambda *a, **k: {"ids": set(), "phones": {"3015550101"}, "names": set(), "domains": set(), "registry": None}
+        B.dns_gone = lambda h, ask=None: not h.startswith("takenplumbing")
+
+        def judge(P, items, shots):
+            for i in items:
+                i["check"] = {"screens": 4, "seconds": .4, "kb": 200}
+            return {i["code"]: ["phone: cut off"] if i["name"] == "Broken Electric" else [] for i in items}
+
+        def pictures(P, i, shots):
+            os.makedirs(P.out, exist_ok=True)
+            for x in "pc":
+                open(os.path.join(P.out, f"{i['code']}-{x}.webp"), "wb").write(b"x")
+            return 80_000
+        R.judge, R.keep_pictures = judge, pictures
+        try:
+            got = R.make(P, DAY, 5, say=quiet)
+            names = sorted(i["name"] for i in got)
+            check("b. do-not-contact, person names, unsure and taken shops are out; a failed draft makes room for the next one", names == ["Far Lawn Care", "Good Roofing", "Second Electric", "Warm Heating"], names)
+            check("b. only the good drafts are on disk", sorted(os.listdir(P.f)) == sorted(i["code"] for i in got))
+            raw = open(P.doc).read()
+            check("b. the public file has no phone, email or street, and no private field", "555-01" not in raw and "_phone" not in raw and not B.public_problems({k: v for k, v in json.loads(raw).items() if k != "used"}))
+            check("b. known hours stand on the draft, unknown hours leave a place", "8 am to 5 pm" in open(os.path.join(P.f, next(i["code"] for i in got if i["name"] == "Warm Heating"), "index.html")).read())
+            check("b. the numbers are on the private sheet", "(301) 555-0102" in open(P.sheet).read())
+            again = R.make(P, DAY + dt.timedelta(1), 5, say=quiet)
+            check("b. no shop is ever offered twice", not {i["id"] for i in again} & {i["id"] for i in got}, [i["name"] for i in again])
+            # c
+            a, b, c = (i["code"] for i in got[:3])
+            check("c. his line is understood", R.decide(P, DAY, f"Agency websites: keep {a} skip {b} zzzzzzzz", say=quiet) == 2)
+            check("c. a skipped draft loses its pictures at once, the page waits 30 days", not os.path.exists(os.path.join(P.out, b + "-p.webp")) and os.path.isdir(os.path.join(P.f, b)))
+            d = R.load(P)
+            R.tidy(P, d, DAY + dt.timedelta(31))
+            check("c. after 30 days: skipped gone, kept stays with its pictures, undecided stepped back", not os.path.exists(os.path.join(P.f, b)) and os.path.exists(os.path.join(P.out, a + "-p.webp"))
+                  and os.path.isdir(os.path.join(P.f, c)) and not os.path.exists(os.path.join(P.out, c + "-p.webp")))
+            os.makedirs(os.path.join(P.f, "abcdefgh"))
+            B.wt(os.path.join(P.f, "abcdefgh", "index.html"), "somebody else's page")
+            R.drop(P, "abcdefgh")
+            check("c. it only ever deletes a page it made itself", os.path.isdir(os.path.join(P.f, "abcdefgh")))
+            d = R.load(P)
+            d["bytes"] = [[DAY.isoformat(), R.WEEK_CAP]]
+            B.wj(P.doc, d)
+            check("c. the weekly size cap stops new drafts", R.make(P, DAY, 5, say=quiet) == [])
+        finally:
+            B.blocklists, B.dns_gone, R.judge, R.keep_pictures = old
+    # d
+    js = open(os.path.join(R.WEB, "nightly.js"), encoding="utf-8").read()
+    prog = """import {model} from 'file://%s';const N=Date.parse('2026-12-27T12:00:00Z');const I=(c,day,x)=>({code:c,name:c,day,...x});
+const d={kind:'agency-nightly',day:'2026-12-26',items:[I('aaaaaaaa','2026-12-26'),I('bbbbbbbb','2026-12-26'),I('cccccccc','2026-12-24'),I('dddddddd','2026-12-01'),I('eeeeeeee','2026-12-20',{choice:'keep'}),I('../x','2026-12-26')]};
+const m=model(d,{aaaaaaaa:'keep',bbbbbbbb:'skip'},N);console.log(JSON.stringify([m.n,m.old.length,m.kept.length,m.line,m.head,model({kind:'x'}),model({kind:'agency-nightly',items:[]},{},N).show]))""" % os.path.join(R.WEB, "nightly.js")
+    r = subprocess.run(["node", "--input-type=module", "-e", prog], capture_output=True, text=True)
+    check("d. the block's numbers and the line it copies", r.stdout.strip() == '[2,1,1,"Agency websites: keep aaaaaaaa skip bbbbbbbb","2 new websites ready",null,false]', r.stdout + r.stderr[-300:])
+    check("d. the block sends nothing and writes no markup from data", not re.search(r"method:|sendBeacon|XMLHttpRequest|innerHTML|mailto:|sms:", js) and js.count("fetch(") == 1)
+    src = open(R.__file__, encoding="utf-8").read()
+    check("d. the maker has no sending code", not re.search(r"smtplib|requests\.post|method=.POST|twilio|sendmail", src, re.I))
+    return AK.finish()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

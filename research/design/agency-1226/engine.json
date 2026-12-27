@@ -1,0 +1,99 @@
+{
+ "done": true,
+ "lane": "engine",
+ "summary": "The nightly machine works and ran once for real. It now looks at 60 miles around Frederick (115,474 shops it may call, 41,272 before), found 10 new leads, moved 30 old undecided ones back, and built 5 real draft websites that pass its own check on four screens. A block for the Agency page says '5 new websites ready' with Open, Keep, Skip and the words to say.",
+ "tonight": [
+  {
+   "name": "R J Smith Plumbing & Heating",
+   "town": "Frederick",
+   "trade": "Heating and cooling",
+   "look": "dial",
+   "path": "tools/web_public/agency/f/3eag4rmb/",
+   "phone_first_picture_s": 0.9,
+   "kb": 258
+  },
+  {
+   "name": "GBS Roofing & Home Improvement",
+   "town": "Keymar",
+   "trade": "Roofing",
+   "look": "storm",
+   "path": "tools/web_public/agency/f/acf6e2wj/",
+   "phone_first_picture_s": 0.2,
+   "kb": 150
+  },
+  {
+   "name": "Lebo Plumbing",
+   "town": "Glen Burnie",
+   "trade": "Plumbing",
+   "look": "asks",
+   "path": "tools/web_public/agency/f/62b4yfwx/",
+   "phone_first_picture_s": 0.2,
+   "kb": 136
+  },
+  {
+   "name": "Green & Son Quality Builders",
+   "town": "Waynesboro",
+   "trade": "Remodeling",
+   "look": "pencil",
+   "path": "tools/web_public/agency/f/4dw8fw4y/",
+   "phone_first_picture_s": 0.3,
+   "kb": 421
+  },
+  {
+   "name": "Sentelle Electric",
+   "town": "Jefferson",
+   "trade": "Electrical",
+   "look": "switch",
+   "path": "tools/web_public/agency/f/tnsxjvpx/",
+   "phone_first_picture_s": 0.2,
+   "kb": 326
+  }
+ ],
+ "files": [
+  "agency/bot.py (60 miles, step back, second opinion before 'down', newly listed, map confidence)",
+  "agency/nightly/ (run.py, looks.py, words.py, check.cjs, photos.py)",
+  "tools/web_public/agency/nightly.js (the block)",
+  "tools/web_public/agency/nightly/data.json + 10 small pictures",
+  "tools/web_public/agency/f/<5 codes>/index.html",
+  "tools/web_public/agency/f/kit/ (shared pictures + fonts)",
+  "tools/web_public/renaissance/agency_bot.json (tonight's real run)",
+  "docs/AGENCY_BOT.md",
+  "tests/test_agency_nightly.py, tests/test_site_factory.py (it now knows the night drafts), tests/run_area.py (one line)"
+ ],
+ "sizes": {
+  "kit_once_mb": 5.3,
+  "per_night_mb": 0.4,
+  "cap_per_7_days_mb": 9,
+  "first_view_kb": "136 to 421 on a phone (the limit is 1500)"
+ },
+ "checked": [
+  "5 drafts at 360x740, 390x844 (slow line), 820x1180, 1440x900 by the machine: no finding; looked at by eye at 402x874 and 1920x1080",
+  "all 8 looks pass the same check with a made-up shop",
+  "web search for each of the 5: no website of their own found; one more (a concrete company listed as heating) was rejected",
+  "block at 402x874 and 1440x900, light and dark, no sideways scroll, no script errors",
+  "tests passed: agency_nightly 18/18, agency_bot 51/51, site_factory 28/28, agency_dashboard 23/23, no_gold, no_greek_theme, privacy_sweep. public_build_privacy (whole site): no failure so far, still running at this commit"
+ ],
+ "weak": [
+  "'No website found' is not proof: two address checks and one web search said no. R J Smith, GBS Roofing, Lebo and Sentelle hardly show up online at all, so a number may be old. Green & Son has the strongest sign of life (31 reviews on a review site).",
+  "No opening hours in the map data, so all 5 drafts leave a marked place for them. Services and nearby towns are general and marked as a starting point.",
+  "Pictures are examples from a free library or our own renders, not the shops' work. The old stone house on the electrician look is not a Maryland house.",
+  "Only 8 home and car trades. Dentists, med spas, salons and restaurants have no look yet and are skipped.",
+  "The links live on the owner's own site address. Before he sends one to a shop he needs the neutral address that tools/site_factory_agency.json (public_base) is waiting for.",
+  "His Keep / Skip taps stay on his phone until he pastes the copied line to Claude.",
+  "My slip: I fetched about 500 small previews from StockSnap by script before reading that its rules forbid robots. All deleted, none is used."
+ ],
+ "wire": {
+  "showcase": "Place in tools/web_public/agency/index.html as the first box after the road (before .hq-moves): <section id=\"nightly\" data-nightly></section> and at the end of the body <script type=\"module\" src=\"nightly.js?v=1\"></script>. From another folder: data-nightly=\"../agency/\". Data: agency/nightly/data.json. It hides itself when there is nothing.",
+  "lead": [
+   "Take this branch's tools/web_public/renaissance/agency_bot.json over an older one if they collide (it knows the stepped-back leads).",
+   "If sw.js or the build keeps a file list, agency/nightly.js, agency/nightly/ and agency/f/kit/ must be in the published copy; data.json must not be cached for long.",
+   "The nightly trigger needs WebSearch and node with playwright (both in the cloud container)."
+  ],
+  "JOBS.md section agency-nightly, exact new text": "## agency-nightly (owner 12-26 \"constantly have leads and building websites\"; trigger daily 22:13 ET, before CRONOS publishes at 23:30)\nThe Agency bot finds, checks, scores and drafts, then builds 5 draft websites (docs/AGENCY_BOT.md). It never sends an email or a text, never calls, never signs up, never spends.\n1. `pip install -q duckdb pillow` (without duckdb the repo's lead files are used).\n2. `python -X utf8 tools/agency_bot.py --check 60 --guess 40 --daily 10 --keep 6000` (about 3 minutes, in the background; a dead network or a missing source never stops it).\n3. `python -X utf8 -m agency.nightly.run pick`: tonight's 5 shops. Look each one up ONCE with WebSearch (\"<name>\" <town> <state> website). Put its id on the reject list when a site of its own turns up, when it is closed, when it does another trade than the draft would say, or when it is a big company. No other contact: no form, no email, no call.\n4. `python -X utf8 -m agency.nightly.run make --reject <id>,<id>` (about 1 minute; leave --reject out when all are fine). It checks every draft on four screens and throws away what fails. Fewer than 5 is fine; never repair a draft by hand to get to 5. Look up any NEW name it built the same way; if it has a site: `python -X utf8 -m agency.nightly.run swap <code> has a site`.\n5. Look at the pictures of the new ones (tools/web_public/agency/nightly/<code>-p.webp and -c.webp). Ugly or broken: `swap <code> looks wrong`.\n6. Park anything else it touched (start section), commit ONLY `tools/web_public/renaissance/agency_bot.json`, `tools/web_public/agency/nightly/` and `tools/web_public/agency/f/` (added AND deleted draft folders) as \"Agency bot <ET date>: <n> new websites\" and push with `python tools/ship.py --no-tests`. The writers refuse phones, emails and streets in the two data files; a shop's phone stands only on its own draft page. CRONOS's 23:30 publish carries it to the Agency page.\n7. Shipped or nothing changed: stop without sending anything. Otherwise reply one line `NOT SHIPPED: <why>` + the last 10 lines."
+ },
+ "owner": [
+  "Open the 5 drafts on the Agency page, tap Keep or Skip, then Copy my choices and paste it to Claude.",
+  "Google the name for 10 seconds before a call. The number is on the draft's call button.",
+  "One yes = $1,500 to build + $79 a month (price book)."
+ ]
+}
