@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Olympus Strip Test</title>
+<!-- Publish with capabilities: {"desktop":{},"db":{},"tts":{},"dictation":{},
+     "mcp":{"servers":[{"server":"Claude Code Remote","tools":["list_triggers","fire_trigger"]}]}}. No full-access on purpose. -->
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["overlay","menu-bar","shortcuts","notifications"]}</script>
+<style>
+:root{--bg:#0b1016;--card:#141b24;--ink:#e8f1f8;--dim:#8fa3b5;--line:#2b3a4a;--ice:#7fd4ff}
+:root.light{--bg:#f4f8fb;--card:#fff;--ink:#0f1a24;--dim:#566779;--line:#cbd8e4;--ice:#0a6fa8}
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;color:var(--ink);font:13px/1.45 -apple-system,system-ui,sans-serif}
+#app{background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#bar{display:flex;gap:8px;align-items:center;padding:8px 10px;app-region:drag;-webkit-app-region:drag}
+#bar button,#bar input{app-region:no-drag;-webkit-app-region:no-drag}
+#lamp{width:14px;height:14px;border-radius:50%;background:#66788a;flex:none}
+#lamp.working{background:var(--ice);box-shadow:0 0 10px var(--ice)}
+#lamp.done{background:#3ddc84}#lamp.needs_you{background:#ffb020}#lamp.failed{background:#ff5d5d}
+input{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px 9px}
+button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:9px;padding:6px 10px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+#more{padding:0 10px 10px}
+#row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+#report{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;height:250px;overflow:auto;margin:0;user-select:text}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="bar">
+    <span id="lamp" title="light"></span>
+    <input id="job" placeholder="Type a test job" maxlength="300">
+    <button id="send" disabled>Send</button>
+    <button id="fold">▾</button>
+  </div>
+  <div id="more">
+    <div id="row">
+      <button id="install" hidden>Install as app</button>
+      <button id="strip" disabled>Make it a strip</button>
+      <button id="agent">Check the agent link</button>
+      <button id="notify" disabled>Test a notification</button>
+      <button id="say" disabled>Say "ready"</button>
+      <button id="copy">Copy report</button>
+      <button id="theme">Light / dark</button>
+    </div>
+    <pre id="report"></pre>
+  </div>
+</div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const out = line => { $("report").textContent += line + "\n"; };
+const fail = (what, e) => out(what + ": NO (" + (e?.code || e?.message || e) + ")");
+const TASK = "Olympus Mac test", SERVER = "Claude Code Remote";
+let taskId = null, jobNo = null, desktop = null, mcp = null, db = null;
+const lamp = s => { $("lamp").className = s; };
+
+$("theme").onclick = () => document.documentElement.classList.toggle("light");
+if (matchMedia("(prefers-color-scheme: light)").matches) document.documentElement.classList.add("light");
+$("copy").onclick = () => navigator.clipboard.writeText($("report").textContent).then(() => out("Copied."), e => fail("Copy", e));
+let folded = false;
+$("fold").onclick = async () => {
+  folded = !folded; $("more").hidden = folded; $("fold").textContent = folded ? "▸" : "▾";
+  try { await desktop?.window?.place({ pin: "top_left", height: folded ? 48 : 340 }); } catch (e) { fail("Resize", e); }
+};
+
+if (!window.claude) { out("Open this from Claude, not as a file."); }
+else start();
+
+async function start() {
+  out("OLYMPUS STRIP TEST (nothing here can trade, send mail or touch files)");
+  const use = n => claude.use(n).catch(() => null);
+  desktop = await use("desktop");
+  if (!desktop?.window) {
+    out("Desktop powers: not in this view.");
+    const st = await desktop?.install?.state?.().catch(() => "unavailable");
+    out("Install as app: " + (st || "unavailable"));
+    if (st === "available" || st === "installed") {
+      $("install").hidden = false;
+      if (st === "installed") $("install").textContent = "Open app";
+      $("install").onclick = () => (st === "installed" ? desktop.install.open() : desktop.install.request()).then(r => out("Install: " + r), e => fail("Install", e));
+    }
+  } else await desk();
+
+  db = await use("db");
+  out("Page memory (db): " + (db ? "yes" : "NO"));
+  db?.doc("test/reply").onSnapshot(snap => {
+    if (!snap.exists) return;
+    const d = snap.data();
+    if (jobNo && String(d.job) !== jobNo) return;
+    if (["working", "done", "needs_you", "failed"].includes(d.state)) lamp(d.state);
+    out("Agent says [" + d.state + "]: " + String(d.text || "").slice(0, 600));
+    if (d.state !== "working") { $("send").disabled = !taskId; desktop?.notification?.show({ body: "Agent: " + d.state }).catch(() => {}); }
+  }, e => fail("Reading the answer", e));
+
+  mcp = await use("mcp");
+  out("Connectors from a page: " + (mcp ? "yes (press Check the agent link)" : "NO"));
+  const tts = await use("tts");
+  out("Voice out: " + (tts ? "offered (press Say)" : "not offered in this window"));
+  if (tts) { $("say").disabled = false; $("say").onclick = () => tts.speak("Ready.").then(() => out("Voice out: WORKS"), e => fail("Voice out", e)); }
+  out("Claude dictation: " + ((await use("dictation")) ? "offered" : "not offered here. Use the Mac's own dictation in the box."));
+}
+
+async function desk() {
+  out("Desktop powers: yes (" + await desktop.os.platform().catch(() => "?") + ")");
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0b1016"; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "#7fd4ff"; g.lineWidth = 26; g.beginPath(); g.arc(128, 128, 68, 0, 7); g.stroke();
+  desktop.app.dock.setIcon(c.toDataURL("image/png")).catch(() => {});
+  const states = await desktop.permissions.state().catch(() => ({}));
+  out("Permissions: " + Object.entries(states).map(([k, v]) => k + "=" + v).join(", "));
+  $("strip").disabled = false; $("notify").disabled = false;
+  $("strip").onclick = async () => {
+    try { await desktop.permissions.request(["overlay", "menu-bar", "shortcuts", "notifications"]); } catch (e) { fail("Asking", e); }
+    await strip();
+  };
+  $("notify").onclick = () => desktop.notification.show({ body: "Olympus strip test" }).then(() => out("Notification: sent"), e => fail("Notification", e));
+  if (states.overlay === "granted") await strip();
+}
+
+// Same options every time: different options rebuild the window and reload the page.
+async function strip() {
+  const extra = async (name, fn) => { try { const r = await fn(); out(name + ": " + (r === false ? "NO" : "yes")); } catch (e) { fail(name, e); } };
+  try {
+    const r = await desktop.window.setOptions({ frame: false, transparent: true, alwaysOnTop: true, dragHeight: 0, hasShadow: false, resizable: false, width: 560, height: 340 });
+    out("Floating strip: applied " + r.applied + (r.applied === "next_open" ? " (quit the app and open it again)" : ""));
+  } catch (e) { return fail("Floating strip", e); }
+  await extra("All desktops + over full screen", () => desktop.window.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true }));
+  await extra("Top centre", async () => {
+    const all = await desktop.screen.getAllDisplays();
+    const s = all.find(d => d.internal) || all[0];
+    out("Screens: " + all.length + ". Main: " + s.bounds.width + "x" + s.bounds.height + ", menu bar height " + (s.workArea.y - s.bounds.y));
+    await desktop.window.setBounds({ x: Math.round(s.bounds.x + (s.bounds.width - 560) / 2), y: s.bounds.y });
+    const b = await desktop.window.getBounds();
+    out("Window top ended " + (b.y - s.bounds.y) + " px below the screen top (0 = touching the notch).");
+  });
+  await extra("Menu bar item", () => desktop.tray.set({ title: "Olympus", menu: [{ label: "Show the strip", click: () => desktop.window.show() }] }));
+  await extra("Shortcut Option+Shift+O", () => desktop.globalShortcut.register("Alt+Shift+O", () => desktop.window.show()));
+}
+
+$("agent").onclick = async () => {
+  if (!mcp) return out("Agent link: NO connectors in this view.");
+  try {
+    const r = await mcp.callTool(SERVER, "list_triggers", { limit: 100 });
+    const l = await mcp.listTools(SERVER);
+    const tools = l.servers.flatMap(s => s.tools.map(t => t.name));
+    out("Tools this page got: " + (tools.join(", ") || "none"));
+    out("Can send a job (fire_trigger): " + (tools.includes("fire_trigger") ? "yes" : "NO"));
+    let p = r.payload; if (typeof p === "string") try { p = JSON.parse(p); } catch {}
+    const list = Array.isArray(p) ? p : Object.values(p || {}).find(Array.isArray) || [];
+    taskId = list.find(t => t?.name === TASK)?.id || null;
+    out(taskId ? "Test agent found. Type a job and press Send." : 'No task named "' + TASK + '" yet: Claude makes it first.');
+    $("send").disabled = !(taskId && tools.includes("fire_trigger"));
+  } catch (e) { fail("Agent link", e); }
+};
+
+$("send").onclick = async () => {
+  const text = $("job").value.trim(); if (!text || !taskId) return;
+  jobNo = String(Date.now()); $("send").disabled = true; lamp("working");
+  try {
+    await mcp.callTool(SERVER, "fire_trigger", { trigger_id: taskId, text: "job " + jobNo + ": " + text });
+    out("Sent. Waiting for the agent (watch the light).");
+  } catch (e) { lamp("failed"); $("send").disabled = false; fail("Send", e); }
+};
+$("job").addEventListener("keydown", e => { if (e.key === "Enter" && !$("send").disabled) $("send").click(); });
+</script>
+</body>
+</html>
