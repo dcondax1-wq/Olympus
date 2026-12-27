@@ -14,7 +14,7 @@
  * whatever its words. Then meaning (the model's vectors of the topic lines) plus shared words (know.js: his typos, synonyms). No model = words alone.
  * Accounts and companies are masked in both texts ("the account"), so five accounts share one vector and the slot decides which.
  * The limits were set on tests/jarvis_meaning_tune.json and the book's own wordings, never on the exams. Plain ES2020, no DOM. */
-import { slotsOf, kindOf, plain, createIndex } from './know.js?v=2';
+import { slotsOf, kindOf, plain, createIndex } from './know.js?v=3';
 import { createMoney } from './money.js?v=1';
 
 const arr = (x) => (Array.isArray(x) ? x : []), str = (x) => String(x == null ? '' : x);

@@ -5,7 +5,7 @@
 // createElement(NS). Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=14';
+import * as A from './acctcore.js?v=15';
 import { model as payModel } from './payready.js?v=10';
 
 const $ = (id) => document.getElementById(id);
