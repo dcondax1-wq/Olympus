@@ -41,9 +41,9 @@ def static():
     gone = [r for r in sorted(refs) if not os.path.exists(os.path.normpath(os.path.join(REN, r)))]
     check(f"a. all {len(refs)} files and pages it names exist", len(refs) > 20 and not gone, gone)
     kb = lambda f: os.path.getsize(os.path.join(REN, "assets", f)) / 1024
-    check("a. the hero: picture < 250 KB, loop < 3.5 MB; each tile: picture < 80 KB, loop < 800 KB",
-          kb("hs-home-a.webp") < 250 and kb("hs-home-a.mp4") < 3500 and all(kb(f"hs-home-a-{i}.webp") < 80 and kb(f"hs-home-a-{i}.mp4") < 800 for i in IDS))
-    check("a. the first picture is preloaded and nothing comes from another site, except the Inter font today's Home loads too", any("hs-home-a.webp" in t and "preload" in t for t in re.findall(r"<link[^>]+>", h)) and not re.search(r'(?:src|href)="https?://(?!fonts\.(?:googleapis|gstatic)\.com)', h) and not re.search(r'<script[^>]+https?:', h))
+    check("a. the hero, tall and wide: picture < 250 KB, loop < 6 MB; each tile: picture < 80 KB, loop < 800 KB",
+          all(kb(f"hs-home-peak{w}.webp") < 250 and kb(f"hs-home-peak{w}.mp4") < 6000 for w in ("", "-wide")) and all(kb(f"hs-home-a-{i}.webp") < 80 and kb(f"hs-home-a-{i}.mp4") < 800 for i in IDS))
+    check("a. the first picture is preloaded and nothing comes from another site, except the Inter font today's Home loads too", sum("hs-home-peak" in t and "preload" in t and "media=" in t for t in re.findall(r"<link[^>]+>", h)) == 2 and not re.search(r'(?:src|href)="https?://(?!fonts\.(?:googleapis|gstatic)\.com)', h) and not re.search(r'<script[^>]+https?:', h))
 
 
 def node():

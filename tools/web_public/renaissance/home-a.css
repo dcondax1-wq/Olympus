@@ -4,23 +4,25 @@ html[data-hs="home"] .hs :is(ul, li) { list-style: none; margin: 0; padding: 0; 
 .ha-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ha-i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
-/* the summit: the picture is the top 82 % of the film's own frame, so it sits on the very pixels the film left */
-html[data-hs="home"] .hs-view { --hs-lift: -132px; background: #000; }
-html[data-hs="home"] .hs-view > * { height: 82%; object-position: 50% 0; }
-/* dark only behind the words (a soft pool), so the pink snow stays lit left and right of them; the last strip melts into the page */
-html[data-hs="home"][data-hs] .hs-hero::after, html[data-hs="home"][data-scheme="light"] .hs-hero::after { display: block; height: 20%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.5) 55%, #000); }
-.hs-say::before { content: ""; position: absolute; z-index: -1; inset: -46px -70px -60px -90px; background: radial-gradient(closest-side, rgba(0,0,0,.74), rgba(0,0,0,.66) 45%, rgba(0,0,0,.34) 74%, transparent); pointer-events: none; }
-/* the film's own lettering, small */
+/* the summit (12-27): the film's own last picture on the very pixels the film left, on every screen. --fw x --fh is the film's frame as its
+   'cover' lays it over the screen; tall = the picture is the top 2148 of the 1206 x 2622 frame (716 whole points on a 402 wide iPhone), wide = the whole 16:10 frame */
+html[data-hs="home"] .hs-view { --hs-lift: -124px; --fw: max(100vw, 45.995svh); --fh: calc(var(--fw) * 2.17413); --ph: calc(var(--fw) * 1.781095); background: #000; min-height: 0; }
+@media (min-aspect-ratio: 1/1) { html[data-hs="home"] .hs-view { --fw: max(100vw, 160svh); --fh: calc(var(--fw) / 1.6); --ph: var(--fh); } }
+html[data-hs="home"] .hs-view picture { display: contents; }
+html[data-hs="home"] .hs-view :is(img, video) { position: absolute; inset: auto; left: calc(50vw - var(--fw) / 2); top: calc(50svh - var(--fh) / 2); width: var(--fw); height: var(--ph); max-width: none; object-fit: fill; display: block; }
+/* whole pixels, as the browser lays the film: without this Mac and iPad ticked by half a pixel when the film handed over */
+@supports (top: round(1.5px, 1px)) { html[data-hs="home"] .hs-view :is(img, video) { left: round(calc(50vw - var(--fw) / 2), 1px); top: round(calc(50svh - var(--fh) / 2), 1px); width: round(var(--fw), 1px); height: round(var(--ph), 1px); } }
+html[data-hs="home"][data-hs] .hs-hero::after, html[data-hs="home"][data-scheme="light"] .hs-hero::after { display: block; height: 34%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.55) 50%, #000 94%); }
 .hs-top h1.ha-name { font: 400 15px/1 var(--hs-disp); letter-spacing: .36em; }
 .hs-say .hs-line { max-width: 12em; }
-/* film -> page (home-a.js handOver): the same mountain in the same place; the word glides up to its place, then the sentence */
-.hs-view[data-film] { transition: transform .8s var(--hs-ease), opacity .6s linear; }
-.hs-say, .hs > :not(.hs-hero) { transition: opacity .45s linear, transform .6s var(--hs-ease); }
+/* film -> page (home-a.js handOver): the same mountain in the same place; it glides up and the words rise under it */
+.hs-view[data-film] { transition: transform 1s var(--hs-ease), opacity .6s linear; }
+.hs-say, .hs-top, .hs > :not(.hs-hero) { transition: opacity .5s linear, transform .7s var(--hs-ease); }
 .hs .hs-next:active { transition: transform .16s var(--hs-ease); }
-html.ha-hold .hs-view[data-film] { transform: none; }   /* the page's mountain stays exactly under the film's until the film is gone, then both word and mountain rise */
-html.ha-word .ha-name { opacity: 0; }
+html.ha-hold .hs-view[data-film] { transform: none; }   /* the page's mountain stays exactly under the film's until the film is gone */
+html.ha-hold .hs-hero { overflow: visible; } html.ha-hold .hs-hero::after { opacity: 0; } .hs-hero::after { transition: opacity .7s linear; }
+html.ha-word .hs-top { opacity: 0; }
 html.ha-rest .hs-say, html.ha-rest .hs > :not(.hs-hero) { opacity: 0; transform: translateY(28px); transition: none; }
-.ha-fly { position: fixed; left: 0; top: 0; z-index: 5; margin: 0; white-space: nowrap; color: #F5F7FB; font: 300 40px/1 var(--hs-disp); letter-spacing: .4em; transform-origin: 0 0; pointer-events: none; }
 
 .ha-nx { display: block; margin: 0 !important; }
 .hs-next .ha-i { align-self: center; }

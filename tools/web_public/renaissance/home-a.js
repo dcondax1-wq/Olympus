@@ -331,7 +331,7 @@ function changes() {
 /* ------------------------------------------------------------------ the pictures: the summit, then ONE tile alive at a time */
 function pictures() {
   const HS = W.HS, hero = $('#haHero'); if (!HS) return;
-  HS.view($('#haView'), { loop: 'assets/hs-home-a.mp4?v=2' });
+  HS.view($('#haView'), { loop: W.matchMedia('(min-aspect-ratio: 1/1)').matches ? 'assets/hs-home-peak-wide.mp4?v=1' : 'assets/hs-home-peak.mp4?v=1' });   /* the wind, 10 s, from the film's last picture on */
   if (HS.calm) return;
   const v = D.createElement('video'); v.muted = v.loop = v.playsInline = true; v.preload = 'auto'; v.tabIndex = -1; ['muted', 'playsinline', 'webkit-playsinline'].forEach((k) => v.setAttribute(k, '')); v.setAttribute('aria-hidden', 'true');
   v.addEventListener('playing', () => v.classList.add('is-on'));
@@ -356,16 +356,9 @@ function handOver() {
   let was = false;
   const clear = () => H.classList.remove('ha-word', 'ha-rest', 'ha-hold');
   const land = () => {
-    const h1 = $('#wname'), r = h1.getBoundingClientRect(), w = el('p', 'ha-fly', 'OLYMPUS'); w.setAttribute('aria-hidden', 'true'); D.body.appendChild(w);
-    const done = () => { w.remove(); clear(); };
-    if (W.scrollY > 40 || !w.animate) { done(); return; }
-    const one = w.getBoundingClientRect().width, size = 40 * (W.innerWidth * .735 + 0) / (one - 16); w.style.fontSize = size + 'px';
-    const g = w.getBoundingClientRect(), ls = size * .4, x = (W.innerWidth - (g.width - ls)) / 2, y = W.innerHeight * .742 - g.height / 2, k = (r.width - 5.4) / (g.width - ls);
-    const from = `translate(${x}px, ${y}px)`, to = `translate(${r.left}px, ${r.top + r.height / 2 - g.height * k / 2}px) scale(${k})`;
-    setTimeout(() => H.classList.remove('ha-hold'), 430);   /* the film has melted away: the mountain rises with the word */
-    setTimeout(() => H.classList.remove('ha-rest'), 900);   /* the word is on its way: the sentence and the page come up under it */
-    const A = w.animate([{ transform: from }, { transform: from, offset: .31, easing: 'cubic-bezier(.6,0,.2,1)' }, { transform: to }], { duration: 1400, fill: 'both' });
-    A.onfinish = done; A.oncancel = done; setTimeout(done, 1800);
+    if (W.scrollY > 40) { clear(); return; }
+    setTimeout(() => H.classList.remove('ha-hold'), 430);   /* the film has melted away: the mountain glides up */
+    setTimeout(clear, 760);                                 /* the name, the sentence and the page come up under it */
   };
   const look = () => { const on = H.classList.contains('forge-on'); if (on && !was) H.classList.add('ha-word', 'ha-rest', 'ha-hold'); if (!on && was) { if (RM()) clear(); else land(); } was = on; };
   look(); new MutationObserver(look).observe(H, { attributes: true, attributeFilter: ['class'] });

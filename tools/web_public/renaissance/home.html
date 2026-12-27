@@ -16,7 +16,8 @@
 <meta name="color-scheme" content="dark light">
 <meta name="description" content="Olympus Home: the summit, today in one sentence, the one next thing, then your seven places (Trading, Data, JARVIS, Planner, Money, Agency, Personal) as living pictures, each with one real fact.">
 <title>Olympus HQ</title>
-<link rel="preload" as="image" type="image/webp" href="assets/hs-home-a.webp?v=2" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/hs-home-peak.webp?v=1" media="not all and (min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" type="image/webp" href="assets/hs-home-peak-wide.webp?v=1" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
@@ -33,14 +34,13 @@
 #forge.out{opacity:0;pointer-events:none}
 html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}
 html.forge-on::after{display:none!important}
-@media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}
 </style>
 <link rel="stylesheet" href="home-wide.css?v=2" media="(min-width: 700px)">
 <link rel="stylesheet" href="light-homes.css?v=1">
 </head>
 <!-- HOME = THE MOUNTAIN (owner 2026-12-25 "Put Mountain live", his pick of four; before: the wallet of seven cards, 12-19). The opening film does
-     not end, it becomes the page: its last picture (the mountain, the two rings, the aurora) stays alive on top, the film's word OLYMPUS glides
-     up and becomes the page's name, and today is said over it in one sentence. Then the ONE next thing, search + chart, the bot light, and the
+     not end, it becomes the page (12-27: 'Sixteen million'): its last picture, the real mountain at first light, stays on top with the wind still
+     blowing snow off the summit, and today is said over it in one sentence. Then the ONE next thing, search + chart, the bot light, and the
      seven places as living pictures cut from their own films, each with one real fact. Every page of rooms.js sits in the folds below.
      home.html#data opens Data's fold. home-a.js / home-a.css; pictures: tools/films/home_a. -->
 <body data-page="home">
@@ -48,7 +48,7 @@ html.forge-on::after{display:none!important}
 <script src="forge.js?v=12"></script><!-- the app-open intro, every open (owner 12-18) -->
 <main class="hs" id="main" aria-labelledby="wname">
   <section class="hs-hero" id="haHero" aria-label="Today">
-    <div class="hs-view" id="haView" data-film><img src="assets/hs-home-a.webp?v=2" alt="" width="1206" height="2150" fetchpriority="high"></div>
+    <div class="hs-view" id="haView" data-film><picture><source media="(min-aspect-ratio: 1/1)" srcset="assets/hs-home-peak-wide.webp?v=1" width="2880" height="1800"><img src="assets/hs-home-peak.webp?v=1" alt="" width="1206" height="2148" fetchpriority="high"></picture></div>
     <header class="hs-top"><h1 id="wname" class="ha-name" aria-label="Olympus">OLYMPUS</h1><span class="thm-slot" data-theme-slot></span></header>
     <div class="hs-say" id="haSay" aria-live="polite">
       <p class="hs-k" id="wdate"></p>
