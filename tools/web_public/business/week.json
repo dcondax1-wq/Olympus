@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-27 02:06 ET",
+ "built": "2026-12-27 10:37 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 121,
+  "n": 143,
   "items": [
+   "New opening film and new Home go live (owner: \"Put the new intro and new Home live\"): version tags",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Live chart version 2 with ten tools: right distances while a day plays, a trade won inside its...",
-   "Site data as published 00:58 ET",
-   "One intro per app open, and every data hub on one page (Today / All hubs)",
-   "Live chart day file: the usual day range by quarter hour, for the Clock tool",
-   "Site data as published 23:52 ET",
-   "The live chart is on the dashboard: Home's Chart button and Trading open it, levels refresh before..."
+   "Nav test knows the Terminal page's own black; STATE + ledger for the 9:30 round",
+   "Eval economics tells the truth: buy no eval now, real $ back per $1 of fees (site, accounts card,...",
+   "Money plan: plan on $0 in January stands first, no market called fair; nav test matches the 8...",
+   "Sixteen million: the wide film for Mac, PC and iPad",
+   "Home on the film's exact pixels on every screen; film test for the 10.2 s film"
   ]
  },
  "next": {
@@ -440,7 +440,9 @@
    "src": "Decide card"
   }
  ],
- "missing": [],
+ "missing": [
+  "PC live numbers: last report Dec 27 1:59 ET"
+ ],
  "sources": {
   "trades": "PC status post, trade log",
   "plan_updated": "2026-12-18",
