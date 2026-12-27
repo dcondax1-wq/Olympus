@@ -128,3 +128,6 @@ html[data-pl="today"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var
 html[data-pl="today"] .dw { height: clamp(470px, 57svh, 620px); }
 html[data-pl="today"] body.pl.wc .dw-foot { margin-top: 14px; }
 html[data-pl="today"] body.pl.wc #view .wc-subfold > summary { border-top: 0; }
+/* the light / dark button: round, on the page's edge, like on every other home screen */
+html[data-pl="today"] body.pl.wc .wc-head { --thm-bg: rgba(10, 14, 22, .42); } html[data-pl="today"] .wc .wc-head .thm-slot { transform: translateX(-6px); }
+html[data-pl="today"] .wc .wc-head .wc-acts #thm-btn { border-radius: 22px; }
