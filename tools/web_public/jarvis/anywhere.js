@@ -27,7 +27,7 @@
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
-  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=1';
+  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=2';
   ms.onload = function () { if (W.JARVIS_MINI) { ring.jm = W.JARVIS_MINI.mount(ring, { size: 56 }); ring.setAttribute('data-m', ''); wake(); } };
   function wake() { var n = Date.now(); if (ring.jm && !host.hidden && !host.hasAttribute('data-away') && n - woke > 12000) { woke = n; ring.jm.wake(); } }
   root.appendChild(css); root.appendChild(btn); H.appendChild(host); D.head.appendChild(ms);
