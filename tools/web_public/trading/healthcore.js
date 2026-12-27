@@ -12,7 +12,7 @@
   const fmtR = (v) => (v === null ? '-' : (v > 0 ? '+' : '') + v.toFixed(2) + 'R');
   function usd(v) { const n = num(v); if (n === null) return '-'; const a = '$' + Math.abs(Math.round(n)).toLocaleString('en-US'); return n < 0 && Math.round(n) ? '-' + a : Math.round(n) > 0 ? '+' + a : a; }
 
-  /** the bot's own account: its fill is the signal's R (the copies on the other accounts are the SAME signal) */
+  /** the bot's own account: its fill is the signal's R, or `sr` when a hand-moved stop made the account's own result different (the copies on the other accounts are the SAME signal) */
   const HOME = { lit: 'z50k', atlas: 'atlas25f' };
   /** the bot's real closed trades, newest first: [{t, r, usd, day}], ONE row per signal (12-18: ATLAS's 8 signals were 23 rows, one per
       account it was copied to, so the panel said "last 20 live"). Copies share the entry minute, side and module; the home account's row
@@ -22,7 +22,7 @@
     for (const t of Array.isArray(isObj(file) ? file.trades : null) ? file.trades : []) {
       if (!isObj(t) || String(t.bot).toUpperCase() !== B || !['live', 'real'].includes(t.src) || num(t.r) === null || num(t.t) === null) continue;
       const key = num(t.t) + '|' + String(t.side || '') + '|' + String(t.m || ''), ak = String(t.ak || ''), was = by.get(key);
-      if (!was || (was.ak !== home && ak === home)) by.set(key, { t: num(t.t), r: num(t.r), usd: num(t.usd), day: String(t.day || '').slice(0, 10), ak });
+      if (!was || (was.ak !== home && ak === home)) by.set(key, { t: num(t.t), r: num(t.sr) !== null ? num(t.sr) : num(t.r), usd: num(t.usd), day: String(t.day || '').slice(0, 10), ak });
     }
     return [...by.values()].map((x) => ({ t: x.t, r: x.r, usd: x.usd, day: x.day })).sort((a, b) => b.t - a.t);
   }
