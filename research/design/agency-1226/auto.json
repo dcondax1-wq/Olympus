@@ -3,11 +3,12 @@
   "summary": "Two flagship sample sites. gloss = Low Sun Detail Studio: a whole black car in a dark studio, your finger is the light tube, swirls turn to mirror, then the headlights come on. garage = Plain Answer Auto: turn the ignition key, all warning lights test, one stays on, tap any light for a plain answer.",
   "files": ["tools/web_public/agency/demos/gloss/", "tools/web_public/agency/demos/garage/", "research/design/agency-1226/shots/auto/"],
   "sizes": {
-    "gloss_first_view_kb": "about 0.95 MB: poster 23 to 26 KB, letters 88 KB, the light pictures up to 814 KB after the first paint",
+    "gloss_first_view_kb": "about 0.95 MB: poster 23 to 33 KB, letters 88 KB, the light pictures up to 814 KB after the first paint",
     "garage_first_view_kb": "about 0.4 MB: poster 34 to 39 KB, letters 34 KB, the dash pictures up to 286 KB",
     "lcp_ms_local": "72 to 1264 (gloss), 92 to 684 (garage), on this machine without network delay",
     "layout_shift": "0.001 or less"
   },
+  "lead_notes_done": ["car outline: fixed roof and side light, brighter hood", "small text at least 4.5 to 1 on plain backgrounds, both sites", "gloss: black fade behind the call bar; the garage bar is solid", "reviews and people as one calm line, both sites", "no 404 on either site"],
   "checked": [
     "390x844, 402x874, 820x1180, 1440x900, 1920x1080: first screen, no script errors, no sideways scroll",
     "whole pages looked at: gloss 390, 820, 1440; garage 390, 1440",

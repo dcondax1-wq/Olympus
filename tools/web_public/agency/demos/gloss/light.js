@@ -10,8 +10,8 @@
   var gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]shot/.test(location.search) });
   if (!gl) return; // the still picture stays
   var VIEWS = {
-    w: { from: 6, to: 40, rest: 20.5, dir: [0.905, -0.232], x0: .93, x1: .10, y: .40, focus: [.5, .5] },
-    p: { from: 5, to: 40, rest: 26.5, dir: [0.60, -0.62], x0: .94, x1: .06, y: .47, focus: [.5, .5] }
+    w: { from: 6, to: 40, rest: 20.5, dir: [0.905, -0.232], x0: .93, x1: .10, y: .40, rim: [40, 10, .8, .25], gain: 2.2, focus: [.5, .5] },
+    p: { from: 5, to: 40, rest: 26.5, dir: [0.60, -0.62], x0: .94, x1: .06, y: .47, rim: [40, 10, 1.1, .7], gain: 2.9, focus: [.5, .5] }
   };
   var view, V, meta, tex = {}, prog, wipe, fb = [], cur = 0, N = 48, ready = false, dead = false;
   var t = 8, target = 21, vel = 0, lampOn = 0, lampGoal = 0, seen = new Uint8Array(48), done = false, touched = false, px = .5, py = .5, tube = 0, tubeGoal = 0, introT = -1;
@@ -20,7 +20,7 @@
   // shared: turn the screen point into a picture point (cover) and read strips
   var HEAD = 'precision highp float;varying vec2 q;uniform vec2 cover,shift;uniform sampler2D b0,b1,b2,b3;uniform vec4 w;' +
     'vec2 pic(vec2 p){return (vec2(p.x,1.-p.y)-.5)*cover+.5+shift;}float lin(float v){return pow(v,2.2);}';
-  var CAR = HEAD + 'uniform sampler2D a0,a1,a2,a3,lamps,mask,clean,hair,hair2;uniform vec2 res,tubeA,tubeB;uniform float lamp,ex,tubeOn,sc,dpr;' +
+  var CAR = HEAD + 'uniform sampler2D a0,a1,a2,a3,lamps,mask,clean,hair,hair2,r0,r1;uniform vec2 rim;uniform vec2 res,tubeA,tubeB;uniform float lamp,ex,tubeOn,sc,dpr;' +
     'float mir(vec2 u){return (lin(texture2D(a0,u).r)*w.x+lin(texture2D(a1,u).r)*w.y+lin(texture2D(a2,u).r)*w.z+lin(texture2D(a3,u).r)*w.w);}' +
     'float haz(vec2 u){return (lin(texture2D(b0,u).r)*w.x+lin(texture2D(b1,u).r)*w.y+lin(texture2D(b2,u).r)*w.z+lin(texture2D(b3,u).r)*w.w);}' +
     'vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}' +
@@ -32,7 +32,7 @@
     'vec2 hp=gl_FragCoord.xy/dpr/mix(360.,250.,clamp(dpr-1.,0.,1.));float lines=dot(texture2D(hair,hp),al)+dot(texture2D(hair2,hp),am)+.7*dot(texture2D(hair,hp*1.61+.37),al)+.7*dot(texture2D(hair2,hp*1.61+.37),am);' +
     'float dirty=m*.34+h*(.27+1.75*lines);' +
     'float p=k.r;m=mix(m/(1.+m*5.),m,k.b);float L=mix(m,mix(dirty,m,c),p);' +
-    'vec3 col=vec3(L)*vec3(.965,.985,1.02)*ex;' +
+    'L+=(lin(texture2D(r0,u).r)*rim.x+lin(texture2D(r1,u).r)*rim.y)*k.b;vec3 col=vec3(L)*vec3(.965,.985,1.02)*ex;' +
     'vec3 la=texture2D(lamps,u).rgb;col+=la*la*vec3(2.2)*lamp;' +
     // the tube in your hand
     'float d=seg(gl_FragCoord.xy,tubeA,tubeB)/dpr;float core=1.-smoothstep(1.6,2.8,d);float glow=.20*exp(-d*.10)+.05*exp(-d*.022);col+=(vec3(core*3.)+vec3(.86,.94,1.)*glow)*tubeOn;' +
@@ -108,7 +108,7 @@
   function bind(P, name, unit, x) { if (P.u[name] === undefined) return; gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, x || tex.zero); gl.uniform1i(P.u[name], unit); }
   function strips(P, both) {
     var i0 = Math.floor(t) - 1, w = [], s = 0; for (var i = 0; i < 4; i++) { var d = Math.abs(i0 + i - t), v = Math.max(0, Math.min(1, 1.5 - d)); w.push(v); s += v; }
-    gl.uniform4f(P.u.w, w[0] * 2.2 / s, w[1] * 2.2 / s, w[2] * 2.2 / s, w[3] * 2.2 / s); gl.uniform2f(P.u.cover, cover[0], cover[1]); gl.uniform2f(P.u.shift, shift[0], shift[1]);
+    var g = V.gain / s; gl.uniform4f(P.u.w, w[0] * g, w[1] * g, w[2] * g, w[3] * g); gl.uniform2f(P.u.cover, cover[0], cover[1]); gl.uniform2f(P.u.shift, shift[0], shift[1]);
     for (i = 0; i < 4; i++) { bind(P, 'b' + i, i, tex.b[i0 + i]); if (both) bind(P, 'a' + i, 4 + i, tex.a[i0 + i]); }
   }
   var lenK = 1, last = 0, raf = 0, dirty = true, all = 0, onscreen = true;
@@ -118,7 +118,7 @@
     gl.uniform1f(wipe.u.k, touched ? Math.min(1, dt * 7 + Math.abs(vel) * .05) : 0); gl.uniform1f(wipe.u.all, all); gl.drawArrays(gl.TRIANGLES, 0, 3); cur = 1 - cur;
     // 2. the car
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(prog.p); var u = prog.u; strips(prog, true);
-    bind(prog, 'lamps', 8, tex.lamps); bind(prog, 'mask', 9, tex.mask); bind(prog, 'clean', 10, B.t); bind(prog, 'hair', 11, tex.hair); bind(prog, 'hair2', 12, tex.hair2);
+    bind(prog, 'lamps', 8, tex.lamps); bind(prog, 'mask', 9, tex.mask); bind(prog, 'clean', 10, B.t); bind(prog, 'hair', 11, tex.hair); bind(prog, 'hair2', 12, tex.hair2); bind(prog, 'r0', 13, tex.a[V.rim[0]]); bind(prog, 'r1', 14, tex.a[V.rim[1]]); gl.uniform2f(u.rim, V.rim[2], V.rim[3]); // two faint fixed lights: the roof line and the side
     gl.uniform2f(u.res, cv.width, cv.height); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.ex, view === 'w' ? 2.6 : 2.9); gl.uniform1f(u.lamp, lampOn);
     var L = Math.min(cv.width, cv.height * 1.3) * (view === 'w' ? .30 : .42) * lenK, cx = px * cv.width, cy = (1 - py) * cv.height, dn = Math.hypot(V.dir[0], V.dir[1]), ux = V.dir[0] / dn * L, uy = -V.dir[1] / dn * L;
     gl.uniform2f(u.tubeA, cx - ux, cy - uy); gl.uniform2f(u.tubeB, cx + ux, cy + uy); gl.uniform1f(u.tubeOn, tube); gl.drawArrays(gl.TRIANGLES, 0, 3);
