@@ -1,24 +1,24 @@
 {
  "v": 1,
  "kind": "market-learn-insights",
- "built": "2026-12-20 23:42 UTC",
+ "built": "2026-12-27 23:42 UTC",
  "paper_only": true,
  "note": "What the market taught us. Research only: nothing here changes a live rule. A fix that passes goes to the Decide card.",
  "current": {
-  "for": "2026-12-19",
-  "data_to": "2026-12-18",
+  "for": "2026-12-23",
+  "data_to": "2026-12-22",
   "regime": "trend",
-  "er5": 0.572,
+  "er5": 0.761,
   "prior_day": "normal",
-  "vix": 17.39,
-  "vix_day": "2026-12-18",
-  "vix_band": "VIX 15-20"
+  "vix": 14.82,
+  "vix_day": "2026-12-24",
+  "vix_band": "VIX <15"
  },
  "pillars": {
   "lit": {
    "name": "LIT (Zlarior)",
    "trades": 632,
-   "live_trades": 3,
+   "live_trades": 5,
    "lessons": [
     "LIT (Zlarior) does worse when: the day half used (0.5-0.8 ATR). Avg R 0.491 / 0.455 / -0.123 (Jan-Jun / Jul-Oct / 2021-25, 145 trades), -$11,094 vs a normal trade, z -1.18 (weak)",
     "LIT (Zlarior) does worse when: VIX 15-20. Avg R 0.411 / 0.742 / -0.022 (Jan-Jun / Jul-Oct / 2021-25, 297 trades), -$14,111 vs a normal trade, z -0.89 (weak)",
@@ -61,8 +61,8 @@
      }
     },
     "live": {
-     "losses": 1,
-     "lost_usd": 99,
+     "losses": 3,
+     "lost_usd": 284,
      "share": {
       "news": 0.0,
       "wick": 0.0,
@@ -72,20 +72,20 @@
      }
     }
    },
-   "read": "trending weeks + VIX 15-20: 123 past trades, avg R 0.339 vs 0.161 overall",
+   "read": "trending weeks + VIX <15: 70 past trades, avg R 0.193 vs 0.161 overall",
    "last_fix": null
   },
   "atlas": {
    "name": "ATLAS",
-   "trades": 1288,
-   "live_trades": 2,
+   "trades": 1272,
+   "live_trades": 3,
    "lessons": [
-    "ATLAS does worse when: entries 50-80% into the day's range. Avg R 0.884 / 0.606 / -0.105 (Jan-Jun / Jul-Oct / 2021-25, 376 trades), -$13,641 vs a normal trade, z -1.36 (weak)",
-    "ATLAS does worse when: Tuesdays. Avg R 0.248 / 0.593 / 0.002 (Jan-Jun / Jul-Oct / 2021-25, 290 trades), -$7,171 vs a normal trade, z -0.81 (weak)",
-    "ATLAS does worse when: the day half used (0.5-0.8 ATR). Avg R 0.793 / 0.503 / 0.041 (Jan-Jun / Jul-Oct / 2021-25, 317 trades), -$2,729 vs a normal trade, z -0.29 (weak)",
-    "ATLAS does best when: VIX 15-20 + London 02-05. Avg R 1.698 / 0.95 / 0.439 (Jan-Jun / Jul-Oct / 2021-25, 266 trades), +$29,694 vs a normal trade, z 3.4"
+    "ATLAS does worse when: entries 50-80% into the day's range. Avg R 0.884 / 0.606 / -0.101 (Jan-Jun / Jul-Oct / 2021-25, 371 trades), -$13,045 vs a normal trade, z -1.31 (weak)",
+    "ATLAS does worse when: the day half used (0.5-0.8 ATR). Avg R 0.793 / 0.432 / 0.033 (Jan-Jun / Jul-Oct / 2021-25, 315 trades), -$3,543 vs a normal trade, z -0.38 (weak)",
+    "ATLAS does worse when: NY AM 09:30-11:30. Avg R 0.771 / 0.554 / 0.042 (Jan-Jun / Jul-Oct / 2021-25, 409 trades), -$2,565 vs a normal trade, z -0.25 (weak)",
+    "ATLAS does best when: VIX 15-20 + London 02-05. Avg R 1.72 / 0.95 / 0.473 (Jan-Jun / Jul-Oct / 2021-25, 260 trades), +$30,920 vs a normal trade, z 3.58"
    ],
-   "chance": "1 strong lessons vs 0.6 by chance (p 0.396)",
+   "chance": "2 strong lessons vs 0.6 by chance (p 0.178)",
    "losses": {
     "H1": {
      "losses": 51,
@@ -99,30 +99,30 @@
      }
     },
     "H2": {
-     "losses": 22,
-     "lost_usd": 4746,
+     "losses": 21,
+     "lost_usd": 4478,
      "share": {
       "news": 0.0,
-      "wick": 49.0,
-      "turned": 2.6,
-      "never": 48.4,
+      "wick": 45.9,
+      "turned": 2.8,
+      "never": 51.3,
       "unknown": 0.0
      }
     },
     "2021-25": {
-     "losses": 707,
-     "lost_usd": 171071,
+     "losses": 697,
+     "lost_usd": 168659,
      "share": {
       "news": 0.6,
-      "wick": 44.3,
+      "wick": 43.9,
       "turned": 3.9,
-      "never": 51.2,
+      "never": 51.6,
       "unknown": 0.0
      }
     },
     "live": {
-     "losses": 1,
-     "lost_usd": 99,
+     "losses": 2,
+     "lost_usd": 198,
      "share": {
       "news": 0.0,
       "wick": 0.0,
@@ -132,20 +132,20 @@
      }
     }
    },
-   "read": "trending weeks + VIX 15-20: 246 past trades, avg R 0.445 vs 0.153 overall",
+   "read": "trending weeks + VIX <15: 159 past trades, avg R -0.232 vs 0.152 overall",
    "last_fix": null
   },
   "blitz": {
    "name": "BLITZ",
-   "trades": 2295,
+   "trades": 2296,
    "live_trades": 0,
    "lessons": [
-    "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). Avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25, 283 trades), -$4,592 vs a normal trade, z -2.4",
-    "BLITZ loses when: after a big day + Tuesdays. Avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25, 123 trades), -$2,397 vs a normal trade, z -1.99 (weak)",
-    "BLITZ loses when: trending weeks + NY AM 09:30-11:30. Avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25, 161 trades), -$4,045 vs a normal trade, z -1.93 (weak)",
-    "BLITZ does best when: VIX 20-25 + Thursdays. Avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25, 95 trades), +$2,953 vs a normal trade, z 1.87 (weak)"
+    "BLITZ does worse when: fading the last swing, retrace past 1.0, swing broken + the day half used (0.5-0.8 ATR). Avg R 0.009 / 0.042 / -0.115 (Jan-Jun / Jul-Oct / 2021-25, 283 trades), -$4,583 vs a normal trade, z -2.4",
+    "BLITZ loses when: after a big day + Tuesdays. Avg R -0.017 / -0.238 / -0.115 (Jan-Jun / Jul-Oct / 2021-25, 123 trades), -$2,392 vs a normal trade, z -1.99 (weak)",
+    "BLITZ loses when: trending weeks + NY AM 09:30-11:30. Avg R -0.082 / -0.118 / -0.095 (Jan-Jun / Jul-Oct / 2021-25, 161 trades), -$4,039 vs a normal trade, z -1.93 (weak)",
+    "BLITZ does best when: VIX 20-25 + Thursdays. Avg R 0.309 / 0.342 / 0.166 (Jan-Jun / Jul-Oct / 2021-25, 95 trades), +$2,958 vs a normal trade, z 1.88 (weak)"
    ],
-   "chance": "1 strong lessons vs 1.6 by chance (p 0.802)",
+   "chance": "1 strong lessons vs 1.5 by chance (p 0.723)",
    "losses": {
     "H1": {
      "losses": 98,
@@ -159,13 +159,13 @@
      }
     },
     "H2": {
-     "losses": 99,
-     "lost_usd": 10302,
+     "losses": 100,
+     "lost_usd": 10355,
      "share": {
       "news": 1.7,
-      "wick": 4.5,
-      "turned": 19.6,
-      "never": 74.3,
+      "wick": 4.4,
+      "turned": 20.0,
+      "never": 73.9,
       "unknown": 0.0
      }
     },
@@ -181,7 +181,7 @@
      }
     }
    },
-   "read": "trending weeks + VIX 15-20: 415 past trades, avg R 0.042 vs 0.036 overall",
+   "read": "trending weeks + VIX <15: 184 past trades, avg R -0.061 vs 0.036 overall",
    "last_fix": {
     "key": "blitz|half|st_used=half",
     "kind": "half",
@@ -205,12 +205,11 @@
   }
  },
  "shared": [
-  "LIT (Zlarior) and ATLAS and BLITZ both do worse in the day half used (0.5-0.8 ATR) (z LIT (Zlarior) -1.18, ATLAS -0.29, BLITZ -1.68)",
-  "ATLAS and BLITZ both do worse in Tuesdays (z ATLAS -0.81, BLITZ -1.58)",
-  "LIT (Zlarior) and BLITZ both do better in a big overnight range (z LIT (Zlarior) 0.61, BLITZ 0.92)",
-  "LIT (Zlarior) + ATLAS: 439 days both traded, both lost on 125 (123.1 if unrelated), daily $ correlation 0.292",
+  "LIT (Zlarior) and ATLAS and BLITZ both do worse in the day half used (0.5-0.8 ATR) (z LIT (Zlarior) -1.18, ATLAS -0.38, BLITZ -1.67)",
+  "LIT (Zlarior) and BLITZ both do better in a big overnight range (z LIT (Zlarior) 0.61, BLITZ 0.93)",
+  "LIT (Zlarior) + ATLAS: 439 days both traded, both lost on 124 (122.7 if unrelated), daily $ correlation 0.296",
   "LIT (Zlarior) + BLITZ: 297 days both traded, both lost on 75 (72.7 if unrelated), daily $ correlation 0.007",
-  "ATLAS + BLITZ: 406 days both traded, both lost on 128 (129.6 if unrelated), daily $ correlation 0.004"
+  "ATLAS + BLITZ: 406 days both traded, both lost on 127 (128.5 if unrelated), daily $ correlation 0.009"
  ],
  "phone_line": "Market Learn: 0 fixes tested, 0 passed. Nothing to decide; lessons updated."
 }
