@@ -23,7 +23,7 @@ static int W,H,LV=24; static float FPS;
 // ---------------------------------------------------------------- the clock of the doublings
 static float st[25],du[25]; static void clockinit(){ float t=1.0f,a=.50f; for(int k=1;k<=24;k++){ st[k]=t; du[k]=max(.42f,a*1.75f); t+=a; a*=.845f; } }
 static inline float ek(int k,float t){ return SS((t-st[k])/du[k]); }
-static inline float ES(int k){ return k<13?.62f:k<16?.80f:k<20?.60f:.49f; }
+static inline float ES(int k){ return k<13?.62f:k<19?.76f:.437f; }
 static inline float prog(float t){ float s=0; for(int k=1;k<=24;k++) s+=ek(k,t); return s; }
 // ---------------------------------------------------------------- tree: place (x,y,z) and log brightness of every node, from the root down
 static void tree(int K,float t,VF&A,VF&B){ // result in A, 4 floats a node
@@ -129,9 +129,9 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
     float E=1; for(int k=1;k<=K;k++) E*=mix(.5f,ES(k),ek(k,t)); if(LV<24&&K==LV) for(int k=LV+1;k<=24;k++) E*=2*mix(.5f,ES(k),ek(k,t));
     float r0=.188f*powf(.70f,pr)*mix(1,1.5f,S(1,6,pr)); // radius of a crystal
     // ------------------------ crystals while they are large enough to be seen as such
-    float rs=r0*C.f/sd; float cw=S(1.1f,2.6f,rs/px);
-    if(cw>0&&K<=17){ struct G{V p;float r;int i;}; vector<G> g(N); for(long i=0;i<N;i++){ float x=Q0[4*i],y=Q0[4*i+1],z=Q0[4*i+2]; swarm(n0,x,y,z); g[i]={{x,y,z},r0*(1+.25f*(h1(i*5+K)-.5f)*S(4,7,pr)),(int)i}; } sort(g.begin(),g.end(),[](const G&a,const G&b){return a.p.z>b.p.z||(a.p.z==b.p.z&&a.i>b.i);}); float occ=1-S(4.5f,6.f,pr); float fade=S(.0f,.9f,t); float ci=mix(1.f,2.6f,S(4,11,pr));
-      auto one=[&](const G&q,Pic&O,bool par){ float d=q.p.z-C.z; if(d<.12f) return; float X=C.sx+C.f*(q.p.x-C.x)/d,Y=C.sy-C.f*(q.p.y-C.y)/d,R=q.r*C.f/d,co=ap*C.f*fabsf(1/d-1/zf); if(co>R*3&&N>256) { dab(O,X,Y,co,_mm_setr_ps(.3f,.42f,.5f,0)*_mm_set1_ps(R*R*3.1f*cw*ci),true); return; } float ex=R*1.12f+co+2; if(X+ex<0||Y+ex<0||X-ex>W||Y-ex>H) return;
+    float rs=r0*C.f/sd; float cw=S(1.1f,2.6f,rs/px)*(1-S(7.6f,10.8f,pr));
+    if(cw>0&&K<=17){ struct G{V p;float r;int i;}; vector<G> g(N); for(long i=0;i<N;i++){ float x=Q0[4*i],y=Q0[4*i+1],z=Q0[4*i+2]; swarm(n0,x,y,z); g[i]={{x,y,z},r0*(1+.25f*(h1(i*5+K)-.5f)*S(4,7,pr)),(int)i}; } sort(g.begin(),g.end(),[](const G&a,const G&b){return a.p.z>b.p.z||(a.p.z==b.p.z&&a.i>b.i);}); float occ=1-S(4.5f,6.f,pr); float fade=S(.0f,.9f,t); { float q=1; for(int k=1;k<=K;k++) q*=mix(.5f,1,ek(k,t)); fade*=powf(q,1-occ); } float ci=mix(1.f,5.f,S(3.5f,9.5f,pr));
+      auto one=[&](const G&q,Pic&O,bool par){ float d=q.p.z-C.z; if(d<.12f) return; float X=C.sx+C.f*(q.p.x-C.x)/d,Y=C.sy-C.f*(q.p.y-C.y)/d,R=q.r*C.f/d,co=ap*C.f*fabsf(1/d-1/zf); if(co>R*3&&N>256) { dab(O,X,Y,co,_mm_setr_ps(.3f,.42f,.5f,0)*_mm_set1_ps(R*R*3.1f*cw*ci*fade),true); return; } float ex=R*1.12f+co+2; if(X+ex<0||Y+ex<0||X-ex>W||Y-ex>H) return;
         float a[3]={.4f+.35f*t,.7f+.5f*t,.2f*t}; for(int k=1;k<=K;k++){ int nd=q.i>>(K-k); float e=ek(k,t),s=(nd&1)?1:-1; u32 hs=(nd>>1)*97+k*1013; for(int m=0;m<3;m++) a[m]+=e*s*2.2f*(h1(hs+m*7)-.5f); } float cx=cosf(a[0]),sx=sinf(a[0]),cy=cosf(a[1]),sy=sinf(a[1]),cz=cosf(a[2]),sz=sinf(a[2]);
         V n[16]; int vr=0; for(int j=0;j<16;j++){ V m=PN[vr][j]; m={m.x,m.y*cx-m.z*sx,m.y*sx+m.z*cx}; m={m.x*cy+m.z*sy,m.y,-m.x*sy+m.z*cy}; n[j]={m.x*cz-m.y*sz,m.x*sz+m.y*cz,m.z}; }
         float sc=co>7?co/7:1; float cr=co/sc,Rs=R/sc; int m=(int)ceilf(Rs*1.12f+cr+2),w=2*m+1; vector<float> im(w*w*4,0.f),bl; int ss=Rs>40?3:Rs>6?3:4; float fx=X/sc,fy=Y/sc; int ix=(int)floorf(fx),iy=(int)floorf(fy); int mr=(int)ceilf(Rs*1.12f+1);
@@ -147,8 +147,8 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
         #pragma omp parallel for schedule(dynamic,16)
         for(long i=0;i<N;i++) one(g[i],P[omp_get_thread_num()],false); } }
     // ------------------------ all grains as points
-    float pw=1-cw; bool fly=t2>T0; float fr_=front(t); if(fly) oc.make(C.x,C.z,C.y,1.05f*max(FX,1-FX)*W/C.f+.06f,W/2,1024,fr_); float base=E*px*px*4000.f; bool fine=N<=65536; float sunl=mix(SUM+1.2f,SUM-7.5f,SS((t-7.45f)/1.75f)); float br=1+.012f*sinf(t*2.1f);
-    float thr=1+.62f*S(3.8f,5.2f,t); float g1=S(5.3f,7.4f,t),amb=mix(1.f,.62f,S(7.6f,8.8f,t)); const float GL=getenv("GL")?atof(getenv("GL")):8.5f; float mE=px*px*powf(2.f,24-LV)*(wide?.75f:1.f);
+    float pw=1-cw; bool fly=t2>T0; float fr_=front(t); if(fly) oc.make(C.x,C.z,C.y,1.05f*max(FX,1-FX)*W/C.f+.06f,W/2,1024,fr_); E*=mix(2.5f,1,S(10.5f,16.5f,pr))*(1-.32f*S(4.05f,4.3f,t)*(1-S(4.45f,4.95f,t))); float base=E*px*px*7000.f; bool fine=N<=65536; float sunl=mix(SUM+1.2f,SUM-7.5f,SS((t-7.45f)/1.75f)); float br=1+.012f*sinf(t*2.1f);
+    float thr=1+.62f*S(3.5f,4.7f,t); float g1=S(5.3f,7.4f,t),amb=mix(1.f,.62f,S(7.6f,8.8f,t)); const float GL=getenv("GL")?atof(getenv("GL")):8.5f; float mE=px*px*powf(2.f,24-LV)*(wide?.75f:1.f);
     if(pw>0){
     #pragma omp parallel for schedule(dynamic,1)
     for(long bk=0;bk<(N+4095)/4096;bk++){ const int BN=4096; Pic&O=P[omp_get_thread_num()]; long i0=bk*4096; int m=min((long)BN,N-i0); alignas(64) float X[2][BN],Y[2][BN],Z[2][BN],L[BN],SE[2][BN]; const float*q0=&Q0[4*i0],*q1=&Q1[4*i0];
@@ -182,4 +182,4 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
     // png without packing
     static u32 ct[256]; if(!ct[1]) for(u32 i=0;i<256;i++){u32 q=i;for(int k=0;k<8;k++)q=q&1?0xedb88320u^(q>>1):q>>1;ct[i]=q;} FILE*fo=fopen((fn+".tmp").c_str(),"wb"); auto chunk=[&](const char*ty,const vector<uint8_t>&d){ u32 n=d.size(); uint8_t l[4]={(uint8_t)(n>>24),(uint8_t)(n>>16),(uint8_t)(n>>8),(uint8_t)n}; fwrite(l,1,4,fo); u32 q=~0u; for(int i=0;i<4;i++)q=ct[(q^ty[i])&255]^(q>>8); for(uint8_t x:d)q=ct[(q^x)&255]^(q>>8); q=~q; fwrite(ty,1,4,fo); fwrite(d.data(),1,n,fo); uint8_t e[4]={(uint8_t)(q>>24),(uint8_t)(q>>16),(uint8_t)(q>>8),(uint8_t)q}; fwrite(e,1,4,fo); };
     fwrite("\x89PNG\r\n\x1a\n",1,8,fo); vector<uint8_t> hd={(uint8_t)(W>>24),(uint8_t)(W>>16),(uint8_t)(W>>8),(uint8_t)W,(uint8_t)(H>>24),(uint8_t)(H>>16),(uint8_t)(H>>8),(uint8_t)H,8,2,0,0,0}; chunk("IHDR",hd); vector<uint8_t> z={0x78,1}; z.reserve(raw.size()+raw.size()/60000*5+100); for(size_t i=0;i<raw.size();i+=65535){ u32 n=min((size_t)65535,raw.size()-i); z.push_back(i+n>=raw.size()); z.push_back(n&255);z.push_back(n>>8);z.push_back(~n&255);z.push_back((~n>>8)&255); z.insert(z.end(),raw.begin()+i,raw.begin()+i+n); } u32 a=1,bb=0; for(size_t i=0;i<raw.size();){ size_t e=min(raw.size(),i+5000); for(;i<e;i++){a+=raw[i];bb+=a;} a%=65521;bb%=65521; } u32 ad=bb<<16|a; for(int s=24;s>=0;s-=8) z.push_back(ad>>s); chunk("IDAT",z); chunk("IEND",{}); fclose(fo); rename((fn+".tmp").c_str(),fn.c_str());
-    fprintf(stderr,"%d t=%.2f K=%d %.1fs\n",fr,t,K,omp_get_wtime()-w0); } }
+    fprintf(stderr,"%d t=%.2f K=%d pr=%.1f cw=%.2f %.1fs\n",fr,t,K,pr,cw,omp_get_wtime()-w0); } }
