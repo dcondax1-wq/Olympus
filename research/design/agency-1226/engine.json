@@ -71,7 +71,7 @@
   "all 8 looks pass the same check with a made-up shop",
   "web search for each of the 5: no website of their own found; one more (a concrete company listed as heating) was rejected",
   "block at 402x874 and 1440x900, light and dark, no sideways scroll, no script errors",
-  "tests passed: agency_nightly 18/18, agency_bot 51/51, site_factory 28/28, agency_dashboard 23/23, no_gold, no_greek_theme, privacy_sweep. public_build_privacy (whole site): no failure so far, still running at this commit"
+  "tests passed: agency_nightly 18/18, agency_bot 51/51, site_factory 28/28, agency_dashboard 23/23, no_gold, no_greek_theme, privacy_sweep, public_build_privacy 60/60 (whole site)"
  ],
  "weak": [
   "'No website found' is not proof: two address checks and one web search said no. R J Smith, GBS Roofing, Lebo and Sentelle hardly show up online at all, so a number may be old. Green & Son has the strongest sign of life (31 reviews on a review site).",
