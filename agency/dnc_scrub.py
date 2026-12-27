@@ -120,6 +120,13 @@ def scrub(doc: dict, h=None, today: dt.date | None = None) -> tuple:
     return out, {"ok": True, "removed": len(listed), "held": held, "kept": len(keep), "date": got.isoformat(), "area_codes": sorted(numbers)}
 
 
+def jarvis_list() -> None:
+    """JARVIS's short call list follows this one at once: a number that left here leaves there, and with a stale check it has no numbers."""
+    import subprocess
+    r = subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "bizpack_list.py")], capture_output=True, text=True)
+    print("[OK] JARVIS call list rebuilt" if r.returncode == 0 else "[FIX] JARVIS call list NOT rebuilt: run python -X utf8 tools/bizpack_list.py")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--stamp", action="store_true")
@@ -132,6 +139,8 @@ def main(argv=None) -> int:
     doc = rj(a.list, {}) or {}
     new, rep = scrub(doc)
     wj(a.list, new)
+    if os.path.abspath(a.list) == os.path.abspath(LIST):
+        jarvis_list()
     if not rep["ok"]:
         print(f"[FIX] NOT scrubbed: {rep['why']}. The list now says STALE: callers must not dial until you re-download "
               "(telemarketing.donotcall.gov) and run: python -m agency.dnc_scrub --stamp, then python -m agency.dnc_scrub")

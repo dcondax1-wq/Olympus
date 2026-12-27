@@ -786,3 +786,5 @@ html[data-pl="page"].dw-top body.pl.wc .wc-dnav { background: transparent; -webk
 body.pl.wc dialog.sheet .sh-foot > .wc-btn:only-child { flex: 1 1 100%; width: 100%; }
 /* two cards beside each other end on the same line */
 .wc-grid2 { align-items: stretch; }
+/* the three dots of More weigh as much as the other marks */
+html[data-pl] body.pl.wc .wc-dnav a[data-r="more"] svg, html[data-pl] body.pl.wc .wc-dnav a[data-r="more"] svg path { stroke-width: 3.2; }

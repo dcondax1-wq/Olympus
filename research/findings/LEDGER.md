@@ -7,6 +7,7 @@ WATCH (not actionable yet), REFUTED (checked, not real). Already-known ideas: re
 
 | Date | Finding | $ / risk | Status |
 |---|---|---|---|
+| 2026-12-26 | Finder round 18:30 ET skipped by its own rule: the giant wave (28 cloud sessions, 17 quality lanes) was hunting the same pages; its finds are in research/wave1226/q-*.json | none | SKIPPED, next round 21:30 ET |
 | 2026-12-20 | Quant Terminal (helper) on PC: left ~55% of the chart empty (fixed 56-slot spacing); phone price tags clipped; ORH over the legend, ONL/PDL and POC/countdown overlaps; purple value-area token on a trading page | looks broken on first open | FIXED cf9b447ad (auto-fit spacing, wider phone axis, label/tag de-overlap, steel blue) |
 | 2026-11-26 | PC silent since 14:15 ET (still at 21:31; not the ntfy daily cap - silent after the 19:00 ET reset); old code 75d5a60b9 has no hang guard, no Remote Control folder shared | missed evening ATLAS + Friday half-day trades if the bot is down | OWNER: restart PC + update line, or share the bot folder via Claude desktop Remote Control so Claude can do it; told 18:05 + 19:11 ET |
 | 2026-11-20 | ntfy per-IP daily cap (250) hit 09:45 ET: PC went silent, alerts lost | lost alerts on live days | FIXED 58d8d701 (ext every 3rd run, quota reserve) |
