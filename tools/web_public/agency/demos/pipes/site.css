@@ -1,9 +1,10 @@
 @font-face{font-family:Capra;src:url(caprasimo.woff2) format("woff2");font-display:swap}
+@font-face{font-family:CapraF;src:local("Georgia Bold"),local("Georgia-Bold"),local("DejaVu Serif Bold"),local("Liberation Serif Bold");size-adjust:104%;ascent-override:97%;descent-override:26%;line-gap-override:0%}
 @font-face{font-family:Atk;src:url(atkinson.woff2) format("woff2");font-weight:400 800;font-display:swap}
 :root{--pink:#eab7ab;--blush:#f8e3dc;--red:#c4200f;--deep:#0b4a52;--aqua:#7fd0cb;--ink:#22302f;--pad:clamp(18px,4.5vw,72px)}
 *{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font:400 18px/1.55 Atk,Verdana,sans-serif;color:var(--ink);background:var(--blush);overflow-x:clip}
-h1,h2,.logo,.big b,footer b{font-family:Capra,"Cooper Black",Georgia,serif;font-weight:400}
+h1,h2,.logo,.big b,footer b{font-family:Capra,CapraF,Georgia,serif;font-weight:400}
 h2{font-size:clamp(38px,6.4vw,104px);line-height:.96;letter-spacing:-.02em;text-wrap:balance}h3{font-size:24px;line-height:1.2;font-weight:750}
 p{max-width:56ch;text-wrap:pretty}a{color:inherit}.small{font-size:15.5px}
 :focus-visible{outline:4px solid var(--deep);outline-offset:4px}
@@ -17,8 +18,9 @@ p{max-width:56ch;text-wrap:pretty}a{color:inherit}.small{font-size:15.5px}
 .sample{position:absolute;z-index:3;top:8px;left:0;right:0;max-width:none;text-align:center;font-size:12.5px;color:#4b3630}
 .logo{position:absolute;z-index:3;left:var(--pad);top:26px;font-size:clamp(40px,3.8vw,62px);line-height:1;color:var(--red);text-decoration:none;letter-spacing:-.03em}
 .flood nav{position:absolute;z-index:3;right:var(--pad);top:38px;display:flex;gap:28px;font-weight:600;font-size:17px}.flood nav a{text-decoration:none;padding:8px 0}.flood nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
-h1{position:absolute;z-index:2;left:0;right:0;top:clamp(92px,12.5vh,140px);text-align:center;font-size:clamp(60px,12.2vw,246px);line-height:.86;letter-spacing:-.035em;color:var(--red);pointer-events:none}
+h1{white-space:nowrap;position:absolute;z-index:2;left:0;right:0;top:clamp(92px,12.5vh,140px);text-align:center;font-size:clamp(60px,12.2vw,246px);line-height:.86;letter-spacing:-.035em;color:var(--red);pointer-events:none}
 h1 span{display:block;transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2,1)}h1 .dry{position:absolute;inset:0;opacity:0;transform:translateY(.12em);color:var(--deep);white-space:nowrap;font-size:.82em}
+h1 em{font-style:normal}
 .off h1 .wet{opacity:0;transform:translateY(-.12em)}.off h1 .dry{opacity:1;transform:none}
 .rig{position:absolute;z-index:3;left:0;right:0;bottom:0;height:clamp(220px,34vh,340px);--v:clamp(200px,31vh,310px)}
 .copper{position:absolute;left:0;right:0;top:50%;height:calc(var(--v)*.245);transform:translateY(-50%);background:linear-gradient(#3a1408 0,#7d3517 7%,#e79a70 17%,#ffd9bd 22%,#d97d50 31%,#8a3c1c 52%,#5a220f 74%,#c0663d 90%,#5d2511 100%);box-shadow:0 16px 26px rgba(0,40,45,.35)}
@@ -30,9 +32,9 @@ h1 span{display:block;transition:opacity .7s,transform .9s cubic-bezier(.2,.8,.2
 .note p{background:#fff;border-radius:14px;padding:0 20px;min-height:56px;display:grid;place-items:center;font-weight:700;font-size:19px;line-height:1.2;max-width:22em}
 @media (max-aspect-ratio:1/1){
  .flood nav{display:none}.logo{left:18px;top:24px;font-size:42px}.sample{text-align:right;right:16px;top:12px}
- h1{top:clamp(72px,10svh,130px);font-size:clamp(70px,25vw,220px);line-height:.82}h1 .dry{white-space:normal;font-size:.8em}
+ h1{top:clamp(72px,10svh,130px);font-size:clamp(70px,25vw,220px);line-height:.82}h1 em{display:block}h1 .dry{font-size:.8em}
  .rig{height:clamp(200px,29svh,380px);--v:clamp(180px,26svh,340px)}
- .note{left:14px;right:calc(var(--v) + 18px);display:grid;gap:10px;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none}.note p{font-size:16.5px;padding:8px 12px;min-height:52px;text-align:center}.note .ring{font-size:16px;padding:0 6px;min-height:54px;line-height:1.15;text-align:center;grid-auto-flow:row;gap:0;align-content:center}
+ .note{left:14px;width:min(calc(100% - var(--v) - 32px),300px);display:grid;gap:10px;top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none}.note p{font-size:16.5px;padding:8px 12px;min-height:52px;text-align:center}.note .ring{font-size:16px;padding:0 6px;min-height:54px;line-height:1.15;text-align:center;grid-auto-flow:row;gap:0;align-content:center}
  .copper{top:42%}.valve{top:42%}.note{bottom:12px}
 }
 

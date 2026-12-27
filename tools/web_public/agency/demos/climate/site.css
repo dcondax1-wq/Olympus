@@ -14,12 +14,12 @@ p{max-width:58ch;text-wrap:pretty}
 /* the house */
 .hero{position:relative;height:100svh;min-height:600px;color:#fff;overflow:hidden;background:var(--night)}
 .stage,.still,.still img,.stage canvas{position:absolute;inset:0;width:100%;height:100%}
-.still img{object-fit:cover}.still img+img{transition:opacity .2s}
+.still img{object-fit:cover}.alt{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .stage canvas{opacity:0;transition:opacity .5s}.gl .stage canvas{opacity:1}
 .temps span{position:absolute;font-size:clamp(13px,1.15vw,18px);line-height:1;font-weight:500;font-variant-numeric:tabular-nums;text-shadow:0 0 6px rgba(0,10,25,.9),0 0 2px rgba(0,10,25,.9);transform:translate(0,0)}
 .sample{position:absolute;z-index:3;left:0;right:0;top:0;max-width:none;text-align:center;font-size:12.5px;line-height:24px;background:rgba(5,14,26,.62);color:#dce9f5}
 header{position:absolute;z-index:3;top:24px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px var(--pad)}
-.brand{font-size:23px;font-weight:500;letter-spacing:-.01em;text-decoration:none;line-height:1}
+.brand{font-size:23px;font-weight:500;letter-spacing:-.01em;text-decoration:none;line-height:1;padding:12px 0;margin:-12px 0}
 .brand span{font-weight:400;margin-left:.4em;opacity:.8}
 header nav{display:flex;gap:30px}header nav a{text-decoration:none;font-size:17px;padding:10px 0}header nav a:hover{text-decoration:underline;text-underline-offset:6px}
 h1{position:absolute;z-index:2;left:var(--pad);top:clamp(92px,15.5vh,170px);font-weight:300;font-size:clamp(44px,5.7vw,112px);line-height:.98;letter-spacing:-.035em}

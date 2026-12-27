@@ -55,7 +55,7 @@ void main(){vec2 s=vec2(q.x*res.x,(1.-q.y)*res.y);vec2 u=(s-bx.xy)/bx.zw;u.y=1.-
  for(int i=0;i<6;i++){vec4 r=rb[i];if(w.x>r.x&&w.x<r.y&&w.y>r.z&&w.y<r.w)id=i;}
  bool inh=id>=0&&(id!=4||w.y<roof);if(!inh)id=-1;
  float hot=season*(1.-smoothstep(.0,.9,K));
- vec2 sh=vec2(n(vec2(w.x*3.,w.y*5.-t*1.7))-.5,n(vec2(w.x*4.+7.,w.y*4.-t*1.3))-.5)*.0016*season*(inh?hot:1.);
+ vec2 sh=vec2(n(vec2(w.x*3.,w.y*5.-t*1.7))-.5,n(vec2(w.x*4.+7.,w.y*4.-t*1.3))-.5)*season*(inh?.0009*hot:.0013);
  vec2 uu=u+sh;
  vec3 a=L(texture2D(A,uu).rgb),b=L(texture2D(B,uu).rgb),c=L(texture2D(C,uu).rgb);
  float wm=0.,cl=0.;
@@ -64,7 +64,7 @@ void main(){vec2 s=vec2(q.x*res.x,(1.-q.y)*res.y);vec2 u=(s-bx.xy)/bx.zw;u.y=1.-
  vec3 night=mix(a,b,wm);
  if(inh){float fr=wm*(1.-wm)*4.;night+=vec3(1.,.42,.1)*fr*.055;}
  // July: white hot, then cool
- vec3 jh=c*vec3(1.32,1.12,.84)+vec3(.055,.034,.008);jh=mix(jh,vec3(dot(jh,vec3(.33)))*vec3(1.18,1.02,.8),.22);
+ vec3 jh=c*vec3(1.55,1.18,.74)+vec3(.10,.052,.006);jh=mix(jh,vec3(dot(jh,vec3(.33)))*vec3(1.18,1.02,.8),.22);
  vec3 jc=c*vec3(1.02,1.07,1.12);vec3 jo=c*vec3(1.22,1.14,1.)+.02;
  vec3 jul=inh?mix(jh,jc,cl)+vec3(.12,.42,.75)*cl*(1.-cl)*.5:jo;
  float k=smoothstep(0.,1.,season*1.7-.7*fb(w*.55+3.));
@@ -113,7 +113,7 @@ async function pictures() {
   load('frost.webp').then(i => put(3, i)); put(2, await load(`july-${v}.webp`)); have.july = true
 }
 // no WebGL: the same three pictures, cross-faded
-let plainOn = false; function plain() { if (!plainOn) { plainOn = true; for (const n of ['warm', 'july']) { const i = new Image(); i.alt = ''; i.src = `${n}-${view}.webp`; i.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover'; still.append(i) } } const [, w, j] = still.querySelectorAll('img'); w.style.opacity = clamp(p); j.style.opacity = sm(1, 2, p) }
+let plainOn = false; function plain() { if (!plainOn) { plainOn = true; for (const n of ['warm', 'july']) { const i = new Image(); i.alt = ''; i.src = `${n}-${view}.webp`; i.className = 'alt'; cv.before(i) } } const [w, j] = document.querySelectorAll('.alt'), c = CAM[view], z = p < .02 ? -3 : -.17 + 9.4 * sm(.1, 1, p), y = box.y + box.h * (1 - c.v[0] - c.v[1] * z); w.style.clipPath = `inset(${Math.max(0, y).toFixed(1)}px 0 0 0)`; j.style.opacity = sm(1, 2, p) }
 let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0
 function size() { place(); if (gl) { const k = Math.min(dpr, 2400 / box.W); cv.width = Math.round(box.W * k); cv.height = Math.round(box.H * k); gl.viewport(0, 0, cv.width, cv.height); pictures() } words() }
 let last = 0

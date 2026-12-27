@@ -5,7 +5,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, clamp = (x,
 // cameras from agency/demos_home/pipes.py; f = the plane where the water begins (metres into the room)
 const CAM = { wide: { ar: 1.6, c: [0, -3.6, 1.5], k: 36 / 27, s: .035, f: .62 }, tall: { ar: 1200 / 2160, c: [.62, -3.6, 1.5], k: 36 / 62, s: .17, f: -.06 } }
 const TOP = 1.74, TURNS = 1.6
-let view = 'wide', box = {}, turn = 0, goal = 0, vel = 0, level = calm ? TOP : 1.35, lv = 0, touched = false, visible = true, stir = 0
+let view = 'wide', pipeZ = 0, box = {}, turn = 0, goal = 0, vel = 0, level = calm ? TOP : 1.35, lv = 0, touched = false, visible = true, stir = 0
 const FS = `precision highp float;varying vec2 q;uniform sampler2D I,D,O;uniform vec4 bx;uniform vec2 res,cam;uniform vec3 C;uniform float t,lev,F,stir,run;uniform vec4 ob[5];uniform vec4 oc[5];
 float h(vec2 a){a=fract(a*vec2(123.34,456.21));a+=dot(a,a+45.32);return fract(a.x*a.y);}
 float n(vec2 a){vec2 i=floor(a),f=fract(a);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -62,13 +62,15 @@ async function pictures() {
 let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0
 function size() {
   const W = sec.clientWidth, H = sec.clientHeight; view = W <= H ? 'tall' : 'wide'; const c = CAM[view], w = Math.max(W, H * c.ar), h = w / c.ar; box = { W, H, w, h, x: (W - w) / 2, y: (H - h) / 2 }
+  const top = $('.copper').getBoundingClientRect().top - sec.getBoundingClientRect().top; pipeZ = c.c[2] + ((.5 - (top - box.y) / h) * h / w + c.s) * c.k * (c.f - c.c[1])   // height of the copper pipe, for the duck
   if (gl) { const k = Math.min(dpr, 2200 / W); cv.width = W * k; cv.height = H * k; gl.viewport(0, 0, cv.width, cv.height); pictures() }
 }
 // duck, lemons, bowl, spoon: where across the screen, size in metres, how deep they sit, drift speed, cell in float.webp
+let duckX = -.6
 const T = [[.30, .62, .10, .05, 0, 1], [.62, .17, .0, .09, 1, 1], [.47, .15, .0, -.07, 1, 1], [.80, .50, .03, .04, 0, 0], [.10, .50, .0, -.05, 1, 0]]
 function draw(now) {
   if (!gl || !ready) return; const c = CAM[view], t = calm ? 4 : now / 1000 % 1000, D = c.f - c.c[1], half = D * c.k / 2 * Math.min(1, box.W / box.w), ob = [], oc = [], tall = view === 'tall'
-  T.forEach((o, i) => { let x = o[0] + Math.sin(t * o[3] * 1.7 + i * 2) * .06; if (tall) x = [.27, .70, .54, .86, .12][i] + Math.sin(t * o[3] * 1.7 + i) * .05; const s = o[1] * (tall ? .74 : 1), X = c.c[0] + (x * 2 - 1) * half, f = Math.sin(t * 1.5 + X * 3.1), l = Math.max(level, .05), bob = level > .03 ? 1 : 0; ob.push(X, l + s * (i === 0 ? .30 : i > 2 ? .06 : .0) - o[2] * .3 + bob * .014 * f * (1 + stir * 2), s, bob * (.07 * Math.sin(t * 1.3 + i * 1.7) * (1 + stir * 2) + lv * .1)); oc.push(o[4], o[5], 0, 0) })
+  T.forEach((o, i) => { let x = o[0] + Math.sin(t * o[3] * 1.7 + i * 2) * .06; if (tall) x = [.27, .70, .54, .86, .12][i] + Math.sin(t * o[3] * 1.7 + i) * .05; const s = o[1] * (tall ? .74 : 1); let X = c.c[0] + (x * 2 - 1) * half; const f = Math.sin(t * 1.5 + X * 3.1), l = Math.max(level, .05), land = pipeZ + s * .345, z = l + s * (i === 0 ? .30 : i > 2 ? .06 : .0) - o[2] * .3 + .014 * f * (1 + stir * 2), sits = i === 0 && z < land, bob = level > .03 && !sits ? 1 : 0; if (sits) X = duckX; else if (i === 0) duckX = X; ob.push(X, sits ? land : z, s, bob * (.07 * Math.sin(t * 1.3 + i * 1.7) * (1 + stir * 2) + lv * .1)); oc.push(o[4], o[5], 0, 0) })
   gl.uniform4f(U.bx, box.x, box.y, box.w, box.h); gl.uniform2f(U.res, box.W, box.H); gl.uniform2f(U.cam, c.k, c.s); gl.uniform3f(U.C, ...c.c); gl.uniform1f(U.F, c.f); gl.uniform1f(U.t, t); gl.uniform1f(U.lev, level); gl.uniform1f(U.stir, stir); gl.uniform1f(U.run, clamp(1 - turn * 1.02)); gl.uniform4fv(U.ob, ob); gl.uniform4fv(U.oc, oc); gl.drawArrays(gl.TRIANGLES, 0, 3)
 }
 let raf = 0, last = 0, lastMsg = '', lastF = -1
