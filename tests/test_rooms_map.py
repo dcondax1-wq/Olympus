@@ -38,6 +38,7 @@ NOT_PAGES = {"hub.html", "home.html", "index.html", "_tabbar.html",   # hub.html
              "personal_google_dev.html"}   # the Google sign-in test bench (tests/test_personal_google.py), not a page he opens
 # Detail pages (paths under the site, like the map's files): reached from their parent page, so they need no row of their own.
 KNOWN_DETAIL = {
+    "renaissance/today.html": "the previous Home, replaced by home.html: opened from Home's last line ('Classic view')",
     # Add "renaissance/x.html": "why" here when a page is only ever opened from its parent (the parent must link to it).
     "renaissance/google-setup.html": "the Google setup guide: opened from the Personal page's Google card ('Setup guide', personal_google.js)",
     "agency/melt.html": "their old site melts into the new one: opened from the Agency tab, shown to a client on the phone",
@@ -101,6 +102,17 @@ def static():
           [r.get("id") for r in R] == ORDER and [r.get("name") for r in R] == NAMES, [r.get("id") for r in R])
     bad = [it for _, it in items if not (it.get("t") and it.get("d") and it.get("href")) or len(it.get("d", "")) > 48 or len(it.get("t", "")) > 22]
     check(f"a. every page ({len(items)}) has a name (<= 22 chars), one plain line (<= 48 chars) and a link", items and not bad, bad[:4])
+    # a big area is sorted: more than 12 rows = every row in a group ("g"), the rows of a group stand together, no group over 12, no lonely row
+    unsorted = []
+    for r in R:
+        gs = [it.get("g") for it in r["items"]]; runs = [g for i, g in enumerate(gs) if i == 0 or gs[i - 1] != g]
+        if (len(gs) > 12 and not all(gs)) or (any(gs) and (len(runs) != len(set(runs)) or any(not 2 <= gs.count(g) <= 12 for g in runs))):
+            unsorted.append((r["id"], runs))
+    check("a. an area with more than 12 pages is sorted in groups of 2 to 12, each group in one piece", not unsorted, unsorted)
+    wall = json.load(open(os.path.join(WEB, "nq", "hubs", "wall.json"), encoding="utf-8")); shelf = {x["id"]: x["name"] for x in wall["shelves"]}
+    want = {h["href"].split("/")[-1]: shelf[h["shelf"]] for h in wall["hubs"]}
+    off = [it["t"] for rid, it in items if rid == "data" and it["href"].startswith("hubs/") and it.get("g") != want.get(it["href"].split("/")[-1])]
+    check("a. a hub's group in the menu = its shelf on the Data page", not off, off)
     firsts = {r["id"]: r["items"][0]["href"].split("#")[0] for r in R if r.get("items")}
     check("a. a room's first page is the room itself (Trading = trading.html ... JARVIS = more.html)", firsts == FIRST, firsts)
     check("a. a plain classic script: window.OLY_ROOMS, no import / export, no network, text set as text (no innerHTML)",
