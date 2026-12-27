@@ -1,0 +1,15 @@
+{
+ "done": false,
+ "summary": "",
+ "files": [],
+ "sizes": {},
+ "checked": [],
+ "weak": [],
+ "wire": [
+  "Gallery (demos/index.html, summary.json): add storm/ and decks/ from the demo.json beside each page; demo.json pictures are relative to that folder.",
+  "Retire the old roofer/ card from the gallery: storm/ replaces it. The roofer/ folder itself is untouched.",
+  "tests/test_web_demos.py counts cards and lists demos by name (roofer is in DEMOS, SECOND_PICK and the 'Make it theirs' check), so its numbers must move with the gallery.",
+  "Neither new page reads the 'Make it theirs' name / town / phone settings of the older demos (demo.js)."
+ ],
+ "owner": []
+}
