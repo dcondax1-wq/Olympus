@@ -96,9 +96,13 @@ html[data-hs="jarvis"] .jbell p { grid-column: 1; display: grid; font: 600 17px/
 [data-jm="think"] .rm-stage, [data-jm="answer"] .rm-stage, [data-jm="mon"] .rm-stage { padding-top: var(--top); }
 html.kb[data-jm="answer"] .rm-stage, html.kb[data-jm="mon"] .rm-stage, html.kb[data-jm="think"] .rm-stage { padding-top: calc(var(--head) + var(--vt) + 6px); }
 .jvh .answer, .jvh .mon { position: relative; display: grid; align-content: start; gap: 12px; width: min(100%, 600px); min-height: calc(100svh - var(--top)); margin: 0 auto; padding: 14px var(--hs-gut) calc(var(--dock) + 20px); }
-.jvh .answer::before, .jvh .mon::before { content: ""; position: absolute; z-index: -1; top: -26px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .78) 40px, #000 150px); pointer-events: none; }
+.jvh .answer::before, .jvh .mon::before { content: ""; position: absolute; z-index: -1; top: -26px; bottom: 0; left: 50%; width: 100vw; transform: translateX(-50%); background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .88) 26px, #000 46px); pointer-events: none; }
 .jvh .answer[data-empty="1"] { display: none; } [data-jm="mon"] .answer { display: none; }
-[data-jm="think"] .answer::before { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .7) 60px, #000 170px); }
+[data-jm="think"] .answer::before { background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .88) 26px, #000 46px); }
+/* the words stand on their own black ground (no screen of the room shows through the headline), under one edge of his light; while he works the light runs along it */
+.jvh .answer::after, .jvh .mon::after { content: ""; position: absolute; z-index: 0; top: 0; left: var(--hs-gut); right: var(--hs-gut); height: 1px; background: linear-gradient(to right, transparent, rgba(143, 211, 255, .5) 50%, transparent); pointer-events: none; }
+.jvh .answer[data-busy="1"]::after { height: 2px; background: linear-gradient(to right, transparent, #8FD3FF 50%, transparent); animation: jrun 1.3s cubic-bezier(.45, 0, .55, 1) infinite alternate; }
+@keyframes jrun { from { transform: translateX(-34%) scaleX(.32); } to { transform: translateX(34%) scaleX(.32); } }
 [data-hs="jarvis"] .hs .ansx { position: absolute; z-index: 2; top: 2px; right: 8px; width: 44px; height: 44px; display: grid; place-items: center; color: var(--hs-ink2); }
 html[data-hs="jarvis"] .jvh .q { padding-right: 44px; font: 400 16px/1.4 var(--hs-font); color: #A9D9F7; overflow-wrap: anywhere; } .jvh .answer .jlinks:empty, .jvh .answer .jlinks:has(> [hidden]:only-child) { display: none; }
 .jvh #ansa { font: 400 17px/1.48 var(--hs-font); color: #C6D2EA; white-space: pre-line; overflow-wrap: anywhere; }
@@ -179,4 +183,4 @@ html[data-hs="jarvis"] body .bl-sheet { --bl-bg: #0B1120; --bl-ink: #F4F8FF; --b
 
 @media (max-height: 720px) { html[data-hs="jarvis"] .rm-line { font-size: 26px; } .rm-dock { gap: 11px; } .jvh .lead { font-size: 23px !important; } }
 @media (min-width: 900px) { html[data-hs="jarvis"] { --tab: 96px; } }
-@media (prefers-reduced-motion: reduce) { .jvh .answer.in > *, .talks[open] { animation: none; } .rm > canvas, .rm-say { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .jvh .answer.in > *, .jvh .answer[data-busy="1"]::after, .talks[open] { animation: none; } .rm > canvas, .rm-say { transition: none; } }
