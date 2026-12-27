@@ -178,6 +178,10 @@ def travel(pw):
     f.p.locator(".tabbar a[aria-current]").first.tap()
     f.p.wait_for_function("scrollY < 5", timeout=3000)
     check("b. a tap on the lit tab goes to the top, same page", f.p.evaluate("history.length") == d["n"])
+    fold = f.p.locator("details:not([open])", has=f.p.locator("a[href$='bots.html']")).first      # Bots HQ sits in a closed fold: open it by finger, as he does
+    if fold.count():
+        fold.locator("summary").first.tap()
+        f.p.wait_for_timeout(400)
     f.tap_to("a[href$='bots.html']", "bots.html")
     f.go("nq/market.html")
     f.p.locator(".oc-back").tap()
