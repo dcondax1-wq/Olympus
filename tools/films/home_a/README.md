@@ -2,7 +2,7 @@
 - **Film** "Sixteen million" (owner's pick): renderer + parts on branch `night-1226-intro1`, `research/design/intro-1226/double/` (`intro.cpp`, `master/phone-0..8.mkv` 1206 wide,
   `master/wide-0..8.mkv` 3840x2400, 612 pictures at 60 a second, 10.2 s). Song piece = 11.72 to 21.92 s of the song. The site plays four files: tall and wide, each as H.264 and as 10-bit HEVC
   (`olympus-intro*.mp4`, picked in `renaissance/forge.js`).
-- **Hero loop** (`renaissance/assets/hs-home-peak.mp4`, `-wide.mp4` + `.webp`): the film's own last shot going on: `intro.cpp` pictures 611 to 1210, then `mkloop.py` blends the last 45 into the
+- **Hero loop** (`renaissance/assets/hs-home-peak.mp4`, `-wide.mp4` + `.webp`): the film's own last shot going on: `intro.cpp` pictures 611 to 1210 (tall: the top 2148 rows), then `mkloop.py` blends the last 45 into the
   first ones so the wind closes on itself. The still is picture 611, so film and Home meet without a step.
 - **Mountain** = the measured shape of the Matterhorn (open swissALTI3D heights, `research/design/intro-1226/peak/get.py`); rock, snow and light are drawn by `peak.h`, no photo is used.
   Source: Federal Office of Topography swisstopo. This credit belongs in our documents, never on the film (the owner wants no words on films).

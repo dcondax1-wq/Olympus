@@ -5,11 +5,13 @@ html[data-hs="home"] .hs :is(ul, li) { list-style: none; margin: 0; padding: 0; 
 .ha-i { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* the summit (12-27): the film's own last picture on the very pixels the film left, on every screen. --fw x --fh is the film's frame as its
-   'cover' lays it over the screen; tall = the picture is the top 82 % of the 1206 x 2622 frame, wide = the whole 16:10 frame */
-html[data-hs="home"] .hs-view { --hs-lift: -124px; --fw: max(100vw, 45.995svh); --fh: calc(var(--fw) * 2.17413); --ph: calc(var(--fw) * 1.78275); background: #000; min-height: 0; }
+   'cover' lays it over the screen; tall = the picture is the top 2148 of the 1206 x 2622 frame (716 whole points on a 402 wide iPhone), wide = the whole 16:10 frame */
+html[data-hs="home"] .hs-view { --hs-lift: -124px; --fw: max(100vw, 45.995svh); --fh: calc(var(--fw) * 2.17413); --ph: calc(var(--fw) * 1.781095); background: #000; min-height: 0; }
 @media (min-aspect-ratio: 1/1) { html[data-hs="home"] .hs-view { --fw: max(100vw, 160svh); --fh: calc(var(--fw) / 1.6); --ph: var(--fh); } }
 html[data-hs="home"] .hs-view picture { display: contents; }
 html[data-hs="home"] .hs-view :is(img, video) { position: absolute; inset: auto; left: calc(50vw - var(--fw) / 2); top: calc(50svh - var(--fh) / 2); width: var(--fw); height: var(--ph); max-width: none; object-fit: fill; display: block; }
+/* whole pixels, as the browser lays the film: without this Mac and iPad ticked by half a pixel when the film handed over */
+@supports (top: round(1.5px, 1px)) { html[data-hs="home"] .hs-view :is(img, video) { left: round(calc(50vw - var(--fw) / 2), 1px); top: round(calc(50svh - var(--fh) / 2), 1px); width: round(var(--fw), 1px); height: round(var(--ph), 1px); } }
 html[data-hs="home"][data-hs] .hs-hero::after, html[data-hs="home"][data-scheme="light"] .hs-hero::after { display: block; height: 34%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.55) 50%, #000 94%); }
 .hs-top h1.ha-name { font: 400 15px/1 var(--hs-disp); letter-spacing: .36em; }
 .hs-say .hs-line { max-width: 12em; }

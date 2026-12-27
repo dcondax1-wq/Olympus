@@ -516,14 +516,14 @@ with sync_playwright() as pw:
                                 " && v.currentSrc.startsWith('blob:'); })()", timeout=8000)
             k.mouse.click(201, 437)
             k.wait_for_timeout(300)
-            k.evaluate("document.querySelector('#forge video').currentTime = 21.0")
+            k.evaluate("document.querySelector('#forge video').currentTime = 9.7")
             k.wait_for_function("document.getElementById('forge').classList.contains('out')", timeout=6000)
             k.wait_for_timeout(200)
             t = k.evaluate("""(() => { const f = document.getElementById('forge'), v = f.querySelector('video');
               return {on: document.documentElement.classList.contains('forge-on'), pe: getComputedStyle(f).pointerEvents,
-                      playing: !v.paused, muted: v.muted, t: v.currentTime}; })()""")
+                      playing: !v.paused, t: v.currentTime, gone: getComputedStyle(f).display === 'none'}; })()""")
             check("i. the film ends (his song has faded out with it): Home is back at once (scrolls, taps go through)",
-                  t["on"] is False and t["pe"] == "none" and t["t"] > 21.6, t)
+                  t["on"] is False and (t["pe"] == "none" or t["gone"]), t)   # pictures and song end together (10.1 / 10.2 s): the cover may be gone already
             k.wait_for_function(gone, timeout=7000)
             check("i. then the player is emptied (no sound left, nothing loaded)",
                   k.evaluate("(() => { const v = document.querySelector('#forge video'); return v.paused && !v.getAttribute('src'); })()"))
