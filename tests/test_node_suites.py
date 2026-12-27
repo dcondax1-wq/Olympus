@@ -31,7 +31,7 @@ GROUPS = {
              "test_pantheon_gpu_recovery", "test_prometheus_fallback", "test_jarvis_biz",
              "test_atlas_intro", "test_atlas_standalone_hub",   # night-reds 2026-11-22: were orphans (both green)
              "test_jarvis_globe"],                               # night-globe 2026-12-06: the home's market globe
-    "quality": ["test_jarvis_book", "test_jarvis_meaning", "test_w26_q_accounts", "test_w26_q_home", "test_w26_q_old", "test_w26_q_words"],   # 12-26: were orphans
+    "quality": ["test_jarvis_book", "test_jarvis_meaning", "test_w26_q_accounts", "test_w26_q_home", "test_w26_q_old", "test_w26_q_words", "test_w26_v_trading"],   # 12-26: were orphans
 }
 # not suites: data and helpers that other .mjs tests import, and the page sweep (a browser run of minutes: node tests/test_w26_q_cap.mjs --full)
 HELPERS = {"a_pages_fixtures", "d_biz_fixture", "jarvis_model", "jarvis_world", "test_w26_q_cap"}
