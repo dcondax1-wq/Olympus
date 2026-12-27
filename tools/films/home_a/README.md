@@ -1,4 +1,13 @@
-# Home A "Summit": how its pictures are made
+# Home "Summit": how its pictures are made (since 2026-12-27)
+- **Film** "Sixteen million" (owner's pick): renderer + parts on branch `night-1226-intro1`, `research/design/intro-1226/double/` (`intro.cpp`, `master/phone-0..8.mkv` 1206 wide,
+  `master/wide-0..8.mkv` 3840x2400, 612 pictures at 60 a second, 10.2 s). Song piece = 11.72 to 21.92 s of the song. The site plays four files: tall and wide, each as H.264 and as 10-bit HEVC
+  (`olympus-intro*.mp4`, picked in `renaissance/forge.js`).
+- **Hero loop** (`renaissance/assets/hs-home-peak.mp4`, `-wide.mp4` + `.webp`): the film's own last shot going on: `intro.cpp` pictures 611 to 1210, then `mkloop.py` blends the last 45 into the
+  first ones so the wind closes on itself. The still is picture 611, so film and Home meet without a step.
+- **Mountain** = the measured shape of the Matterhorn (open swissALTI3D heights, `research/design/intro-1226/peak/get.py`); rock, snow and light are drawn by `peak.h`, no photo is used.
+  Source: Federal Office of Topography swisstopo. This credit belongs in our documents, never on the film (the owner wants no words on films).
+
+# Before 2026-12-27 (the pink film's Home, kept for the tiles below)
 - **Hero loop** (`renaissance/assets/hs-home-a.mp4` + `.webp`): `loop_home.sh W H 60 spp name` renders the last picture of the pink film as an 8 s loop that closes on itself
   (rings whole turns, snow whole lives, sky and camera on a sine). It needs the film's renderer from branch `night-1225-film` (`tools/films/ascent`): copy
   `loop_home.py`, `loop_home.sh`, `mount_loop.ispc`, `seam.py` in there, build `mount_loop.ispc` to `libmount_loop.so` the way its build script builds the others.
