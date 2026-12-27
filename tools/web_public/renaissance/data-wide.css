@@ -63,7 +63,6 @@ html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(
 .wl-row > li { --n: 10; grid-column: span var(--n); padding: 0 calc(var(--dw-gap) / 2); }
 .wl-row .wl-pic { aspect-ratio: auto; height: clamp(196px, 16.4vw, 236px); }
 .wl-star { right: calc(var(--dw-gap) / 2); }
-.wl-say { -webkit-line-clamp: 3; }
 
 /* 4. depth: a poster lifts and its edge catches its own light. Only transform and opacity move */
 .wl-row .wl-pic::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px color-mix(in srgb, white 9%, transparent); pointer-events: none; }
