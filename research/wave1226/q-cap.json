@@ -1,20 +1,20 @@
 {
  "lane": "q-cap",
  "done": true,
- "summary": "433 real fixes and additions on the site, docs and tests: every page shows the same five accounts, ATLAS is $921 from its first $250 payout, and the trading pages say plainly that trading is off.",
+ "summary": "441 real fixes and additions on the site, docs and tests: every page shows the same five accounts, ATLAS is $921 from its first $250 payout, and the trading pages say plainly that trading is off.",
  "counts": {
-  "improvements": 433,
+  "improvements": 441,
   "by_kind": {
-   "fix": 417,
+   "fix": 425,
    "new": 16,
-   "test": 59,
+   "test": 60,
    "result": 9,
-   "found": 17,
+   "found": 18,
    "speed": 1
   },
   "raw_in_lane_ledgers": 539,
   "bot_branch": 123,
-  "together": 556
+  "together": 564
  },
  "items": [
   {
@@ -3130,6 +3130,66 @@
    "k": "test",
    "p": "tests/test_w26_q_cap.mjs",
    "lane": "q-cap"
+  },
+  {
+   "t": "ATLAS's Dec 2 trade now shows the account's own result, about -$1. The +$676 was only the bot's own book: the stop had been moved to break-even by hand.",
+   "k": "fix",
+   "p": "trading/trades.json",
+   "lane": "v-trading"
+  },
+  {
+   "t": "First payout is $921 away ($250 at $1,350) on every page. No page says $1,352, $923 or 158% any more; the best day is left to the MFFU dashboard.",
+   "k": "fix",
+   "p": "nq/payouts.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "NQ Trading shows the five balances of the last report after about 2 seconds. It said 'No PC numbers yet' five times when the PC's report was slow.",
+   "k": "fix",
+   "p": "nq/index.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "The old Trading page shows the last report for all five accounts and says trading is off until Jan 5. It showed blanks and 'No orders until Sunday'.",
+   "k": "fix",
+   "p": "trading/index.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "The Rapid 30% rule is no longer put on the Builder accounts.",
+   "k": "fix",
+   "p": "trading/index.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "'0% lost' for the funded ATLAS is hidden: that number cannot be proven.",
+   "k": "fix",
+   "p": "nq/payouts.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "Monday's to-do no longer asks you to type your phrase, and the manual says at the top that trading is off.",
+   "k": "fix",
+   "p": "hub/manual.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "The vault on My MFFU Accounts is readable on a phone, and shows plain bars when 3D is not available.",
+   "k": "fix",
+   "p": "business/mffu.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "The ATLAS trade list does not add up to its $429: the Nov 20, Nov 30 and Dec 1 fills never reached the list. The balance is the truth.",
+   "k": "found",
+   "p": "trading/index.html",
+   "lane": "v-trading"
+  },
+  {
+   "t": "Five accounts, balances, room and dollars to go agree on the trading, account and money pages checked.",
+   "k": "test",
+   "p": "renaissance/mffu.html",
+   "lane": "v-trading"
   }
  ],
  "wire": [

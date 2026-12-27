@@ -179,11 +179,11 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=24').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=25').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=6'), import('./connect.js?v=11'), import('./answers.js?v=20')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=7'), import('./connect.js?v=11'), import('./answers.js?v=20')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }
@@ -359,6 +359,7 @@ export async function start(any, ui, cfg) {
       chips(['What does it mean?', e.moves ? 'What moves it?' : 'Is it good or bad?', 'Where does it come from?']); if (stage()) stage().show(null); face('answer'); timer = setTimeout(() => face('idle'), 2600);
     },
     opened() {
+      if (!onPhone) setTimeout(() => brain().then((J) => J && J.warm && J.warm()), 350);      // after the sheet has slid up: his first answer is ready when he is
       const w = picked(); if (w) chips([`What does “${w}” mean?`].concat(own()));
       ui.page.textContent = page().name; const n = get('jarvis.any.tip.v1', localStorage) || 0;
       if (n < 3 && !ui.note.textContent) { ui.note.textContent = 'New: hold a finger on any number, on any page, and I explain it right there.'; put('jarvis.any.tip.v1', n + 1, localStorage); }

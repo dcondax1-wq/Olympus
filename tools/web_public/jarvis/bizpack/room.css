@@ -56,6 +56,11 @@ html.kb-up .sr-keys, html.kb-up .sr-note { display: none; }
 .sr-line { width: 100%; height: auto; display: block; margin: 4px 0 10px; }
 .sr .hs-next.sr-go + .sr-do { margin: 12px var(--hs-gut) 0; } .sr :focus-visible { outline: 2px solid var(--hs-acc); outline-offset: 3px; } .sr-stage :focus-visible { outline-color: #8FD3FF; }
 
+/* a tablet: the picture goes edge to edge, the words and the list keep one column */
+@media (min-width: 641px) and (max-width: 899px) {
+  .sr.hs { max-width: none; } .sr-side { max-width: 640px; margin: 0 auto; } .sr-stage { border-radius: 0 !important; }
+  html:not(.on-call) .sr-stage .hs-say { left: calc((100% - 640px) / 2 + var(--hs-gut)); right: calc((100% - 640px) / 2 + var(--hs-gut)); }
+}
 @media (min-width: 900px) {
   .sr.hs { max-width: none; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(420px, 1fr); padding-bottom: 0; }
   .sr-stage { position: sticky !important; top: 0; height: 100svh !important; max-height: none; border-radius: 0 !important; } .sr-stage .hs-say { left: 40px; right: 40px; bottom: 48px; } .sr-stage .hs-top { left: 28px; right: 28px; }

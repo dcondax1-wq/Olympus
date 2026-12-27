@@ -3,7 +3,7 @@
 // phone (data-facts.js), before the bell, NQ in numbers, the hubs with one live fact each, the Knowledge Graph (a compact copy of graph.html
 // from the same kgraph.json) and a card per data source (databrain.json, tools/data_brain_build.py). No markup from data (DOM only).
 // Test hook: window.DATAPAGE (ready, cards, graph, heroLit, field, walk).
-import { field } from './data-field.js?v=3';
+import { field } from './data-field.js?v=4';
 import { dayWords, nextThing, hubFacts, snapshot, sessionBefore, changes, numberRows, nice } from './data-facts.js?v=3';
 const $ = (s) => document.querySelector(s);
 const RM = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };

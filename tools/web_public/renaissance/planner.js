@@ -17,7 +17,7 @@ import { renderCal, openEvent, openItem } from './plancal.js?v=11';
 import { renderProjects, openGoal, openProject } from './plangoal.js?v=9';
 import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=9';
 import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=9';
-import { renderDaily } from './wcday.js?v=13';
+import { renderDaily } from './wcday.js?v=14';
 import { gestures, arm } from './wcgest.js?v=4';
 
 /* ------------------------------------------------------------------ routes */
@@ -151,7 +151,7 @@ function xLeave() { if (X.el && (A.route !== 'x' || A.sub !== X.id)) { hostCall(
 
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
-  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js?v=6); the other four keep the plain header
+  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js?v=7); the other four keep the plain header
   if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
   H.dataset.route = A.route;
   const day = C.validDay(A.day || '') ? A.day : now().day;

@@ -25,7 +25,7 @@
 // nothing is read or written), and 'jarvis.undo.secret.v1' (the undo list; the word "secret" keeps it out of every data export).
 // Days and times are the phone's, as in the Planner; MFFU's and the news calendar's are New York's. Plain ES2020, no regex lookbehind.
 
-import { etDay, dayName, needs, safe, askTodos, CLICK } from './now.js?v=6';
+import { etDay, dayName, needs, safe, askTodos, CLICK, botStart } from './now.js?v=7';
 import { createMemStore, hasSecret, MEM_KEY } from './memstore.js';
 import { tokens, fuzzyEq } from './router.js';
 import { createMore, readMore, durWords, readDur, MORE_VERB, TIMER_KEY, MONEY_KEY } from './act-more.js?v=1';
@@ -902,7 +902,7 @@ export function createActPack(opts) {
     const wk = arr(obj(wr).weeks).find((x) => isObj(x) && arr(x.clock).length), days = {};
     for (const c of wk ? wk.clock : []) if (isObj(c) && P.validDay(c.hard) && c.hard >= today && P.daysBetween(today, c.hard) <= 5 && !(String(c.last_fill || '') > today) && !/blitz/i.test(c.name)) (days[c.hard] = days[c.hard] || []).push(CLK[String(c.name).toLowerCase()] || str(c.name, 40));
     for (const d of Object.keys(days)) { const m = moneyDay(goals, d), cut = m && m.hm ? m.hm : '16:00', end = P.etEpoch(d, cut); if (end <= now) continue;
-      add(0, end, { id: 'clock', what: needs({ names: days[d], day: dayName(d) }).replace(/\.$/, '') + `: ${andList(days[d])}`, why: `MFFU can close an account after 7 days without a trade. ${CLICK}`, by: `${dayName(d)}${m && m.cut ? `, before ${m.cut} ET` : ''}`, from: `Week review, ${str(obj(wr).built, 40) || 'no date on it'}` }); }
+      add(0, end, { id: 'clock', what: needs({ names: days[d], day: dayName(d) }).replace(/\.$/, '') + `: ${andList(days[d])}`, why: `MFFU can close an account after 7 days without a trade. ${CLICK}`, by: `${dayName(d)}${m && m.cut ? `, ${botStart(m.cut, d, now).full}` : ''}`, from: `Week review, ${str(obj(wr).built, 40) || 'no date on it'}` }); }
     /* 2. payout steps: only when the balance is really there */
     const at0 = arr(obj(board).accounts).find((a) => isObj(a) && a.key === 'atlas' && a.stage === 'funded' && num(a.balance) != null);
     if (at0) { const bal = at0.balance > 20000 ? at0.balance - 25000 : at0.balance, had = arr(obj(board).events).some((e) => /\bpayout\b.*\b(?:paid|received|approved)\b/i.test(String(obj(e).text))), need = had ? 2100 : 1350;

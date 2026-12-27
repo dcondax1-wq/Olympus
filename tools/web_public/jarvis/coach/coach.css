@@ -12,7 +12,7 @@
 .co-main h1 { margin: 0 0 12px; font-size: 40px; line-height: 1.05; letter-spacing: -.025em; font-weight: 650; color: var(--text); text-wrap: balance; }
 .co-main h2 { margin: 0 0 12px; font-size: 20px; line-height: 1.25; letter-spacing: -.01em; font-weight: 600; color: var(--text); }
 .co-lead { margin: 0; font-size: 20px; line-height: 1.4; color: var(--text); max-width: 34em; text-wrap: pretty; }
-.co-p { margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 38em; }
+.co-p { margin: 12px 0 0; font-size: 16px; line-height: 1.55; color: var(--muted); max-width: 38em; text-wrap: pretty; }
 .co-part { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--hair); }
 .co-part h3 { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--text); }
 .co-part p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); white-space: pre-line; max-width: 38em; }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=12"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -21,7 +21,8 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="emblem.css?v=2">
 <link rel="stylesheet" href="hs.css?v=5">
-<link rel="stylesheet" href="personal.css?v=7">
+<link rel="stylesheet" href="personal.css?v=8">
+<link rel="stylesheet" href="personal-wide.css?v=1" media="(min-width: 700px)">
 <link rel="preload" as="image" href="assets/hs-personal-full.webp?v=1">
 <link rel="stylesheet" href="light-homes.css?v=1">
 </head>
@@ -107,7 +108,7 @@
       </form>
     </section>
 
-    <div class="hs-sec p-rest">
+    <div class="hs-sec p-rest"><div class="p-col">
     <section class="p-fold" id="work" aria-labelledby="workH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="workB"><span class="p-fn" id="workH">Work schedule</span><span class="p-fs" id="pWorkSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="workB" hidden>
@@ -187,6 +188,7 @@
       </div>
     </section>
 
+    </div><div class="p-col">
     <section class="p-fold" id="spots" aria-labelledby="spotsH">
       <h2 class="p-fh"><button class="p-ft" type="button" aria-expanded="false" aria-controls="spotsB"><span class="p-fn" id="spotsH">Where things are</span><span class="p-fs" id="pSpotsSum"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h2>
       <div class="p-fb" id="spotsB" hidden>
@@ -257,14 +259,15 @@
       <p class="p-muted" id="pBkNote" role="status"></p>
       </div>
     </section>
-    </div>
+    </div></div>
     <p class="p-foot" id="pLead"></p>
-    <p class="p-foot">Everything here stays on this phone. Clearing Safari's website data erases it, so keep a backup.</p>
+    <p class="p-foot p-footp">Everything here stays on this phone. Clearing Safari's website data erases it, so keep a backup.</p>
+    <p class="p-foot p-footw" hidden>Everything here stays in this browser, on this device. Clearing its website data erases it, so keep a backup.</p>
   </div>
 </main>
 <div class="p-toast" id="pToast" role="status" aria-live="polite" hidden><span id="pToastT"></span><button type="button" id="pToastU" hidden>Undo</button></div>
 <script src="hs.js?v=2"></script>
-<script type="module" src="personal.js?v=7"></script>
+<script type="module" src="personal.js?v=8"></script>
 <script src="emblem.js?v=2" defer></script>
 </body>
 </html>

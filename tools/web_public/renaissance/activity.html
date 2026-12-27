@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=12"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,6 +58,7 @@ html[data-theme="light"] .a-usd.up { color: #0b6b49; } html[data-theme="light"] 
 @keyframes aHit { from { box-shadow: 0 0 0 2px #a855f7, 0 0 34px -4px #a855f7; } }
 @media (prefers-reduced-motion: reduce) { .a-filt svg { transition: none; } .a-hit > .card { outline: 2px solid currentColor; } }
 </style>
+<link rel="stylesheet" href="activity-wide.css?v=1" media="(min-width: 700px)">
 </head>
 <!-- ACTIVITY CENTER (PROJECT ASCEND 2026-12-09): one feed of meaningful events from the feeds the site already publishes (actcore.js lists
      them). Technical logs stay in diagnostics (nq/pchealth.html). Filters: department, importance, date, status (remembered on this phone). -->

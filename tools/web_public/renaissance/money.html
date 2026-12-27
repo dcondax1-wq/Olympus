@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=12"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@
 <link rel="preload" as="image" href="assets/hs-money-coin.webp" fetchpriority="high">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps -->
 <link rel="stylesheet" href="light-homes.css?v=1">
+<link rel="stylesheet" href="money-wide.css?v=1" media="(min-width:700px)"><!-- iPad, MacBook, PC: the phone never reads it -->
 </head>
 <!-- MONEY, the home screen (home wave 12-25, docs/HOME_WAVE_1225.md). The film's struck coin stays on; the ring of light round it is
      ATLAS's profit on its way to the first payout (business/goals.json through payroad.js PAYROAD.parse). Then: one next date, drag "$ a week"
@@ -80,6 +81,7 @@
 
   <!-- the rest, folded: every number, id and form is inside. A link to money.html#tax (or any id) opens its fold. -->
   <div class="hs-sec" id="folds">
+    <div class="hs-h mw-h" style="display:none"><h2>This month and year</h2></div><!-- only on a big screen (money-wide.css) -->
   <section class="mo-f anchor has-plus" id="bills">
     <button class="mo-plus" type="button" data-add="fRec" aria-label="Add a bill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <details class="hs-fold"><summary><h3>Bills</h3><small class="fv tnum" id="bSum"></small></summary>
@@ -175,7 +177,7 @@
     </details>
   </section>
   </div>
-  <div class="hs-sec">
+  <div class="hs-sec" id="bigger">
     <div class="hs-h"><h2>The bigger picture</h2></div>
   <section class="mo-f anchor" id="road">
     <details class="hs-fold"><summary><h3>The road to the payout</h3><small class="fv tnum" id="vRoad"></small></summary>
@@ -268,6 +270,8 @@
     
     </details>
   </section>
+  </div>
+  <div class="mo-end" style="padding:0 var(--hs-gut)">
     <p class="hs-quiet mo-src" id="lead">Loading your money file…</p>
     <p class="hs-quiet mo-src">Real money comes from your payout and expense files. Draft expenses wait for your yes on the <a href="../ledger/" style="text-decoration:underline">Ledger</a>.</p>
     <div class="mo-light"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line, last -->
@@ -287,7 +291,7 @@
 </nav>
 <script src="hs.js?v=2" defer></script>
 <script src="payroad.js?v=1" defer></script><!-- the road to the first payout; money.js reads PAYROAD.parse / .next -->
-<script type="module" src="money.js?v=13"></script>
+<script type="module" src="money.js?v=14"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="depth.js?v=1" data-depth=".hs-sec" defer></script><!-- depth: 3D settle, no colour (owner 12-18) -->
 </body>

@@ -14,7 +14,7 @@
  * data may carry { label, also: { label, parts } }: both markets are always there, never only the good one.
  * PRIVATE: the Planner's pictures have private: true, stay on this phone, and the AI only gets "[shown to him]". Bills, mail, shifts: never drawn.
  * NQ is daily closes or older, never a live price. Read only. No outside host. ES2020, no lookbehind. Test: tests/test_jarvis_visuals.mjs. */
-import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe } from './now.js?v=6';
+import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe, botStart } from './now.js?v=7';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), r2 = (v) => Math.round(v * 100) / 100;
@@ -224,7 +224,7 @@ export function createVisuals(sources) {
     const t24 = (s) => { const m = /(\d{1,2})(?::(\d\d))? ([AP])M ET/.exec(s); return m ? `${String((+m[1] % 12) + (m[3] === 'P' ? 12 : 0)).padStart(2, '0')}:${m[2] || '00'}` : ''; };
     for (const x of W.week) {
       const keep = /keep-alive|7 days/i.test(`${x.what} ${x.why}`), a = /\bbefore \d{1,2}(:\d\d)? [AP]M ET/.exec(String(x.what)), b = /\b([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}) at (\d{1,2}:\d\d [AP]M ET)/.exec(String(x.why));
-      if (x.date === ymd && a && keep) add(t24(a[0]), 'Keep-alive: the bot has to be on before this');
+      if (x.date === ymd && a && keep) { add(t24(botStart(a[0]).at), 'Keep-alive: start the bot by now'); add(t24(a[0]), 'Keep-alive: the last moment to start the bot'); }
       if (keep && b && b[1] === dayName(ymd)) add(t24(b[2]), 'Keep-alive trade, by the bot itself');
     }
     return { closed, marks: M.sort((a, b) => a.t.localeCompare(b.t)) };

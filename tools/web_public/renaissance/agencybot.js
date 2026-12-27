@@ -60,19 +60,30 @@ const GLOW = [
   [0, 5180, 208, 1004, 636, 492], [0, 2884, 192, 1248, 84, 544], [656, 2884, 108, 1136, 396, 220], [632, 5180, 140, 940, 484, 400],
   [366, 2884, 88, 1152, 200, 148], [276, 2884, 88, 1168, 300, 108],
 ];
-const STREET = { img: null, lv: GLOW.map(() => 0), age: GLOW.map(() => 0), want: -1, c: null, x: null, w: 0, h: 0, raf: 0, last: 0 };
+// From 700 px up the same street is drawn again for the wide shape (tools/films/intros/street_wide.py, agency-wide.css), with its own lights.
+const GLOW_WIDE = [
+  [1264, 0, 232, 576, 1004, 240], [312, 836, 180, 553, 624, 280], [748, 836, 132, 484, 932, 216], [968, 836, 124, 460, 980, 244], [640, 836, 104, 488, 896, 192], [1096, 836, 96, 452, 920, 216],
+  [1092, 0, 92, 608, 788, 80], [1000, 0, 88, 620, 828, 64], [828, 0, 72, 640, 868, 44], [884, 836, 80, 480, 888, 188], [496, 836, 72, 536, 772, 100], [1484, 836, 56, 184, 880, 164],
+  [308, 1416, 52, 48, 880, 184], [0, 1416, 184, 172, 1104, 0], [1196, 836, 284, 280, 1248, 108], [184, 836, 124, 564, 936, 136], [572, 836, 64, 512, 828, 32], [484, 0, 140, 676, 984, 136],
+  [0, 0, 184, 829, 1048, 4], [1188, 0, 72, 588, 808, 48], [1500, 0, 104, 576, 896, 124], [188, 1416, 116, 140, 632, 20], [0, 836, 72, 576, 776, 64], [628, 0, 60, 672, 880, 16],
+  [188, 0, 140, 693, 1012, 140], [332, 0, 148, 693, 636, 140], [904, 0, 92, 640, 884, 56], [76, 836, 104, 572, 924, 132], [764, 0, 60, 648, 796, 48], [692, 0, 68, 652, 848, 36],
+];
+const TALL = { w: 1080, h: 2348, glow: GLOW, still: 'assets/hs-agency-street.webp?v=3', loop: 'assets/hs-agency-street.mp4?v=2', light: 'assets/hs-agency-glow.webp?v=2' };
+const WIDE = { w: 1600, h: 833, glow: GLOW_WIDE, still: 'assets/hs-agency-wide.webp?v=1', loop: 'assets/hs-agency-wide.mp4?v=1', light: 'assets/hs-agency-wide-glow.webp?v=1' };
+const BIG = window.matchMedia('(min-width: 700px)');
+const STREET = { pic: TALL, at: [0.5, 0], img: null, lv: GLOW.map(() => 0), age: GLOW.map(() => 0), want: -1, c: null, x: null, w: 0, h: 0, raf: 0, last: 0 };
 function flick(k) { return k >= 1 ? 1 : k < 0.14 ? 0.55 : k < 0.3 ? 0.08 : k < 0.46 ? 0.8 : k < 0.6 ? 0.3 : 0.3 + 0.7 * (k - 0.6) / 0.4; }   // a shop's tubes coming on
 function paintStreet() {
   const S = STREET, x = S.x;
   if (!S.img || !S.w) return;
-  const k = Math.max(S.w / 1080, S.h / 2348), ox = (S.w - 1080 * k) / 2;
+  const P = S.pic, k = Math.max(S.w / P.w, S.h / P.h), ox = (S.w - P.w * k) * S.at[0], oy = (S.h - P.h * k) * S.at[1];
   x.globalCompositeOperation = 'source-over';
   x.clearRect(0, 0, S.w, S.h);
   x.globalCompositeOperation = 'screen';
-  GLOW.forEach((g, i) => {
+  P.glow.forEach((g, i) => {
     if (S.lv[i] <= 0) return;
     x.globalAlpha = S.lv[i];
-    x.drawImage(S.img, g[0] * 0.75, g[1] * 0.75, g[2] * 0.75, g[3] * 0.75, ox + g[4] * k, g[5] * k, g[2] * k, g[3] * k);
+    x.drawImage(S.img, g[0] * 0.75, g[1] * 0.75, g[2] * 0.75, g[3] * 0.75, ox + g[4] * k, oy + g[5] * k, g[2] * k, g[3] * k);
   });
   x.globalAlpha = 1;
 }
@@ -97,22 +108,29 @@ function stepStreet(n) {
 function startStreet() {
   const box = $('ab-view'), S = STREET;
   if (!window.HS) return;
-  window.HS.view(box, { still: 'assets/hs-agency-street.webp?v=3', loop: 'assets/hs-agency-street.mp4?v=2' });
+  const P = S.pic = BIG.matches ? WIDE : TALL;
+  box.textContent = '';                                      // a window dragged across 700 px, an iPad turned: the other picture
+  window.HS.view(box, { still: P.still, loop: P.loop });
   S.c = h('canvas', { 'aria-hidden': 'true' });
   S.x = S.c.getContext('2d');
   box.append(S.c);
   const size = () => {
     const d = Math.min(3, window.devicePixelRatio || 1);      // a phone's own sharpness; it only draws while a light comes on
+    const pos = getComputedStyle(box.firstChild).objectPosition.split(' ').map((v) => parseFloat(v) / 100);   // the lights sit where the css puts the picture
+    if (pos.length === 2 && pos.every(isFinite)) S.at = pos;
     S.w = box.clientWidth; S.h = box.clientHeight;
     S.c.width = Math.round(S.w * d); S.c.height = Math.round(S.h * d);
     S.x.setTransform(d, 0, 0, d, 0, 0);
     paintStreet();
   };
   size();
-  if (typeof ResizeObserver === 'function') new ResizeObserver(size).observe(box);
+  if (S.ro) S.ro.disconnect();
+  if (typeof ResizeObserver === 'function') { S.ro = new ResizeObserver(size); S.ro.observe(box); }
+  if (!S.live) { S.live = true; BIG.addEventListener('change', startStreet); }
   const im = new Image();
-  im.onload = () => { S.img = im; paintStreet(); };
-  im.src = 'assets/hs-agency-glow.webp?v=2';
+  S.img = null;
+  im.onload = () => { if (S.pic === P) { S.img = im; paintStreet(); } };
+  im.src = P.light;
 }
 function lightStreet(decided, total) {
   const S = STREET, first = S.want < 0;

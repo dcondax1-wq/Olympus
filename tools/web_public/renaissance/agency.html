@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=11"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
+<script src="theme.js?v=12"></script><!-- light / dark (owner 2026-12-17): sets data-theme on the page before the first paint; light until he picks dark anywhere -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -20,12 +20,14 @@
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="modern.css">
 <link rel="stylesheet" href="hs.css?v=5"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="agencybot.css?v=7">
-<link rel="preload" as="image" href="assets/hs-agency-street.webp?v=3" fetchpriority="high">
+<link rel="stylesheet" href="agencybot.css?v=8">
+<link rel="preload" as="image" href="assets/hs-agency-street.webp?v=3" media="(max-width: 699.98px)" fetchpriority="high">
+<link rel="preload" as="image" href="assets/hs-agency-wide.webp?v=1" media="(min-width: 700px)" fetchpriority="high">
 <link rel="stylesheet" href="light-homes.css?v=1">
+<link rel="stylesheet" href="agency-wide.css?v=1" media="(min-width: 700px)"><!-- iPad and computer; the phone never reads it -->
 </head>
 <!-- The agency name lives here only. Change data-agency and every [data-agency-name] follows. -->
-<body class="t-modern" data-agency="Mercury">
+<body class="t-modern" data-agency="Your agency">
 <script src="intro.js?v=6" data-intro="intros/agency-a.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard): The bot's last run, full screen the first time the tab opens after the app starts; tap to skip. The examples: intros/*.html -->
 <div class="m-shell">
 
@@ -56,7 +58,7 @@
         <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
       <div class="hs-say">
-        <p class="hs-k"><span data-agency-name>Mercury</span><span id="ab-pill"></span></p>
+        <p class="hs-k"><span data-agency-name>Your agency</span><span id="ab-pill"></span></p>
         <p class="hs-line" id="ab-line">Marketing for local shops</p>
         <p class="hs-sub" id="ab-sub">Nothing is sent until you say start.</p>
       </div>
@@ -213,7 +215,7 @@
 })();
 </script>
 <script src="hs.js?v=2"></script>
-<script type="module" src="agencybot.js?v=7"></script>
+<script type="module" src="agencybot.js?v=8"></script>
 
 <nav class="tabbar" aria-label="Departments">
   <ul>

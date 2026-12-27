@@ -1,0 +1,69 @@
+/* MONEY ON BIG SCREENS (iPad, MacBook, PC). Linked with media="(min-width:700px)": the phone never reads a rule of it.
+   --hs-gut is the page's margin, so the hero's words and every panel share the same two edges. The picture box keeps the coin
+   picture's own shape (1206 x 1626), so money.js draws its ring on the very same pixels. Its edges are pure black: no cut.
+   With --mw-v = 1.19 x hero height the coin has its centre at .435, its radius .334 and the glass at .766 of the hero. */
+html[data-hs="money"] .hs { --hs-gut: 36px; --mw-h: clamp(440px, 52svh, 70vw); --mw-x: 69%; --mw-gap: 16px;
+  max-width: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--mw-gap); padding: 0 var(--hs-gut) 128px; }
+.hs > * { grid-column: 1 / -1; }
+
+/* the hero, edge to edge */
+html[data-hs="money"] .hs-hero { height: var(--mw-h); margin: 0 calc(-1 * var(--hs-gut)); }
+html[data-hs="money"] .hs-view, html[data-hs="money"].oly-intro-on .hs-view { inset: auto; left: var(--mw-x); top: calc(-.164 * var(--mw-h)); width: calc(1.19 * var(--mw-h)); height: auto; aspect-ratio: 1206 / 1626; margin-left: calc(-.595 * var(--mw-h)); transform: none; }
+html[data-hs="money"] .hs-view::after { display: none; }
+/* its violet light, over the picture (whose black is solid): open in the middle so the metal stays sharp, brightest at the rim, gone long before it can read as a colour of the page; and one low band where the glass catches it */
+html[data-hs="money"] .hs-hero::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background:
+  radial-gradient(64% 9% at var(--mw-x) 76.6%, rgba(150,112,255,.20), rgba(130,84,255,.08) 42%, transparent),
+  radial-gradient(circle at var(--mw-x) 43.5%, transparent calc(.33 * var(--mw-h)), rgba(134,88,255,.26) calc(.345 * var(--mw-h)), rgba(122,74,250,.15) calc(.5 * var(--mw-h)), rgba(110,64,235,.075) calc(.8 * var(--mw-h)), rgba(96,54,215,.034) calc(1.25 * var(--mw-h)), rgba(80,44,190,.012) calc(1.8 * var(--mw-h)), transparent calc(2.5 * var(--mw-h))); }
+html[data-hs="money"] .hs-hero::after { height: 24%; z-index: 0; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.6) 60%, #000); }
+.hs :is(.hs-top, .hs-say) { z-index: 1; } .hs .hs-top { top: 18px; } .hs .hs-top h1 { font-size: 18px; }
+.hs .hs-say { right: auto; width: min(44vw, 620px); bottom: clamp(40px, 9svh, 88px); }
+.hs .hs-k, .hs .hs-sub { font-size: 18px; }
+html[data-hs="money"] .hs .hs-num { font-size: clamp(60px, 7vw, 104px); margin: 10px 0 14px !important; }
+html[data-hs="money"] .hs .hs-line { font-size: clamp(34px, 4vw, 60px); white-space: normal; }
+
+/* the next date: one slim line across */
+.hs > .hs-next { margin: 4px 0 0; padding: 0 24px; min-height: 68px; }
+.hs .hs-next > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; } .hs .hs-next span { margin: 0; font-size: 16px; } html[data-hs="money"] .hs .hs-next b { font-size: 18px; }
+
+/* the panels: two even columns that end together, lit from above like the tiles on Home */
+.hs > .hs-sec { grid-column: auto; padding: 24px 28px; border-radius: var(--hs-r); background: linear-gradient(to bottom, rgba(190,175,255,.055), transparent 180px), var(--hs-fill); box-shadow: inset 0 0 0 1px rgba(190,205,235,.15), inset 0 1px 0 rgba(225,225,255,.16); transition: box-shadow .2s var(--hs-ease); }
+html[data-scheme="light"] .hs > .hs-sec { background: #fff; box-shadow: 0 0 0 1px rgba(10,14,24,.09), 0 1px 2px rgba(10,14,24,.05), 0 18px 34px -24px rgba(10,14,24,.34); }
+.hs > :is(#when, #overview) { display: flex; flex-direction: column; }
+.hs .hs-h h2 { font-size: 24px; } .hs .hs-h { margin-bottom: 12px; }
+.hs .mw-h { display: flex !important; }
+.hs .mo-at { font-size: 17px; } .hs .mo-when h2 { font-size: 44px; } .hs .mo-od { font-size: 16px; max-width: 56ch; }
+.hs .mo-tr { margin-top: auto; } .hs #odds { margin-bottom: -14px; }
+.hs #overview > .mo-cash { margin: auto 0; padding: 12px 0; } .hs #overview .mo-cash b { font-size: 38px; } .hs #overview .mo-cash small { font-size: 16px; } .hs #overview .mo-cash span:not(b span) { font-size: 14px; }
+.hs > :is(#folds, #bigger) { padding-bottom: 10px; }
+/* a long list opens: its panel grows alone, the one beside it keeps its size */
+.hs:has(:is(#folds, #bigger) .hs-fold[open]) > :is(#folds, #bigger), .hs:has(#odds[open]) > :is(#when, #overview) { align-self: start; }
+.hs:has(:is(#folds, #bigger) .hs-fold[open]) > :is(#folds, #bigger) { position: sticky; top: 24px; }   /* the short one stays in view beside the long one */
+.mo-f #fChart { max-width: 420px; }
+
+/* the quiet lines, side by side */
+.hs > .mo-end { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--mw-gap); padding: 8px 0 0 !important; }
+.mo-end > * { padding-left: 28px !important; padding-right: 28px; max-width: 64ch; }
+.mo-end > .mo-light { padding-left: 28px; margin-top: 4px; }
+
+/* while the plan file is on its way: the same places, kept for the new shape */
+.mo-wait #next[hidden] { min-height: 68px; }
+.mo-wait #when[hidden], .mo-wait #overview { min-height: 307px; }
+
+@media (max-width: 999px) {
+  .mo-f .hs-fold > summary > small { font-size: 14px; }
+  .hs > .hs-sec { padding: 20px; } .hs > :is(#folds, #bigger) { padding-bottom: 6px; }
+  .hs .mo-when h2 { font-size: 36px; } .hs #overview .mo-cash b { font-size: 26px; }
+  .mo-end > *, .mo-end > .mo-light { padding-left: 20px !important; }
+  .hs .hs-say { width: 40vw; }
+  .mo-wait #when[hidden], .mo-wait #overview { min-height: 314px; }
+}
+@media (min-width: 1000px) {
+  /* room at both sides: the JARVIS button stands beside the panels, never on their words */
+  html[data-hs="money"] .hs { --hs-gut: max(88px, calc((100vw - 1320px) / 2)); --mw-h: clamp(500px, 64svh, min(900px, 52vw)); --mw-gap: 20px; --mw-x: 68%; }
+}
+@media (hover: hover) {
+  .hs > .hs-sec:hover { box-shadow: inset 0 0 0 1px rgba(195,166,255,.42), inset 0 1px 0 rgba(235,225,255,.34); }
+  html[data-scheme="light"] .hs > .hs-sec:hover { box-shadow: 0 0 0 1px rgba(99,56,214,.38), 0 1px 2px rgba(10,14,24,.05), 0 18px 34px -22px rgba(10,14,24,.4); }
+  .hs .hs-next:hover { filter: brightness(1.06); }
+  .hs-fold > summary:hover h3 { color: var(--hs-acc); }
+}

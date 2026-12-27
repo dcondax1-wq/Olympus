@@ -1,7 +1,7 @@
 """OMEGA brain screens (night-omega-brain 2026-12-08): Prometheus (the 3D brain), Genesis (the discovery lab), Poseidon (the liquidity
 ocean), Reactor (the research engine). tools/web_public/omega/{prometheus,genesis,poseidon,reactor}.* + cortex.js (data) + prometheus-gl.js.
 
-  a. static   each page: data-ag-nonav, kit.css + kit.js (module), theme-color #07060B, robots noindex, perf.js before kit.css;
+  a. static   each page: data-ag-nonav, kit.css + kit.js (module), theme-color #04070a, robots noindex, perf.js before kit.css;
               no hidden bot's name outside the filters that hide it, no 6+ digit number (account ids), no unbought #3 outside the
               filter, no absolute URL (SVG namespace aside), nothing that posts or orders.
   b. model    (in the browser, SAMPLE data, no network) date-only stamps, the private filter + "left out" count, every brain region
@@ -47,9 +47,9 @@ def read(name):
 def test_static():
     for p in PAGES:
         h = read(p + ".html")
-        check(f"a. {p}.html: data-ag-nonav, kit.css + its module, theme-color #07060B, robots noindex, perf.js before kit.css",
+        check(f"a. {p}.html: data-ag-nonav, kit.css + its module, theme-color #04070a, robots noindex, perf.js before kit.css",
               "data-ag-nonav" in h and 'href="kit.css' in h and re.search(r'<script type="module" src="' + p + r'\.js', h)
-              and re.search(r'name="theme-color" content="#07060B"', h, re.I) and 'name="robots" content="noindex"' in h
+              and re.search(r'name="theme-color" content="#04070a"', h, re.I) and 'name="robots" content="noindex"' in h
               and 0 <= h.find("perf.js") < h.find("kit.css") and 'class="o-page' in h and "viewport-fit=cover" in h, p)
         js = read(p + ".js")
         check(f"a. {p}.js imports ./kit.js and boots with its art", "from './kit.js'" in js and re.search(r"boot\(\{\s*art:", js))

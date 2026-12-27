@@ -248,3 +248,4 @@ html[data-hs="personal"] #pTilesEdit { min-width: 44px; min-height: 44px; text-a
 #pApp .p-tog { box-shadow: none; background: var(--hs-fill2); }
 #securityB .p-btn, .p-fb > .p-primary { margin: 12px 0; }
 #pApp .p-tog[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--p-good); }
+.p-col + .p-col > .p-fold:first-child { border-top: 1px solid var(--hs-line); }   /* two columns on a wide screen, one list on the phone */

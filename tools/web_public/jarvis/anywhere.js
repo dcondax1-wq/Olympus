@@ -1,11 +1,5 @@
-/* JARVIS ON EVERY PAGE (owner 2026-12-25). Loaded by renaissance/theme.js after the page is idle. This file = the round button and the sheet
- * (with anywhere.css and renaissance/jarvis-mini.js, the small machine, under 12 KB); on the tap: anywhere-ask.js (what he answers) and
- * anywhere-stage.js (the slice of the command room). No numbers and no network here.
- * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), point(), root }
- *   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
- *   point(x, y): tap any number (anywhere-point.js, loaded then); also a finger held on a number. busy = that is on, the button stays away
- *   sel = the words he had marked when he opened it. At rest the button draws nothing.
- *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
+/* JARVIS ON EVERY PAGE: the round button and the sheet. Loaded by renaissance/theme.js when the page is idle. How it works, what it exposes
+ * (window.JARVIS_ANY) and why the header is short: docs/JARVIS_ANYWHERE.md. Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
   var W = window, D = document, H = D.documentElement;
@@ -33,7 +27,7 @@
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
-  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=1';
+  ms.src = ROOT + 'renaissance/jarvis-mini.js?v=2';
   ms.onload = function () { if (W.JARVIS_MINI) { ring.jm = W.JARVIS_MINI.mount(ring, { size: 56 }); ring.setAttribute('data-m', ''); wake(); } };
   function wake() { var n = Date.now(); if (ring.jm && !host.hidden && !host.hasAttribute('data-away') && n - woke > 12000) { woke = n; ring.jm.wake(); } }
   root.appendChild(css); root.appendChild(btn); H.appendChild(host); D.head.appendChild(ms);
@@ -50,7 +44,7 @@
     host.setAttribute('data-l', H.getAttribute('data-scheme') === 'light' ? '1' : '0');
   }
 
-  /* ---- the place: bottom right, above the tab bar; up to the first free spot when it would cover a control, a chart or a map; else away */
+  /* ---- the place: bottom right, above the tab bar; up to the first free spot; else away */
   var CTRL = 'a[href],button,input,select,textarea,summary,label,canvas,video,iframe,[onclick],[role=button],[role=tab],[role=switch],[role=slider],[contenteditable=true],[draggable=true],.hub-sheet';
   function wordsIn(n, x, y) {
     for (var c = n.firstChild; c; c = c.nextSibling) {
@@ -60,8 +54,8 @@
     }
     return false;
   }
-  function under(x, y) {   // 0 free, 1 a control, 2 a sheet or a film of the page's own lies over everything
-    var seen = [], i, j, k, l, n, c, r, vw = W.innerWidth, vh = W.innerHeight;
+  function under(x, y) {   // 0 free, 1 a control, 2 a sheet or a film of the page's own lies over everything, 3 only words or a card's edge
+    var seen = [], i, j, k, l, n, c, r, w = 0, vw = W.innerWidth, vh = W.innerHeight;
     for (i = 0; i < 4; i++) for (j = 0; j < 4; j++) {
       l = D.elementsFromPoint(x + 1 + i * 18, y + 1 + j * 18); k = l[0] === host ? 1 : 0; n = l[k];
       if (!n || seen.indexOf(n) >= 0) continue; seen.push(n);
@@ -69,12 +63,13 @@
       if (c && !n.closest('.hub-stage,#crawl')) {
         r = c.getBoundingClientRect();
         if (c.tagName !== 'A' || r.width < 200 || r.height < 84 || n !== c && /^(svg|path|img)$/i.test(n.tagName) || wordsIn(n, x, y)) return 1;   // a big card that is a link: only its empty edge
-      }
+        if (r.bottom < y + 58 || r.top > y) w = 3;
+      } else if (!w && wordsIn(n, x, y)) w = 3;
       for (c = n; c && c !== H; c = c.parentElement) {
         if (!/^hub-/.test(c.className) && c.id !== 'crawl' && getComputedStyle(c).position === 'fixed') { r = c.getBoundingClientRect(); if (r.width > vw * .6 && r.height > vh * .3) return 2; }
       }
     }
-    return 0;
+    return w;
   }
   var timer = 0, opened = false, cardTop = null, cardH = 0, still = true;
   function away(on) { host.toggleAttribute('data-away', on); btn.tabIndex = on ? -1 : 0; }
@@ -84,12 +79,12 @@
     if (host.hasAttribute('data-away') && /\bhub\b/.test(D.body.className)) soon(still ? 900 : 220);   // a hub: something passed over its place or the card still moves, look again
   }
   function put() {
-    var f = D.activeElement, y, s = 1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
+    var f = D.activeElement, y, s = 1, w = -1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
     if (/\b(forge-on|oly-intro-on)\b/.test(H.className) || D.fullscreenElement || (f && f.matches('input,textarea,select,[contenteditable=true]'))) return away(true);
     D.querySelectorAll('.tabbar').forEach(function (t) {
       var r = t.getBoundingClientRect(); if (r.height && r.top > vh * .7 && r.top < vh && r.right > x) up = Math.max(up, y0 + 64 - r.top);
     });
-    /* a data hub: above its card, short or tall, More open or shut (the card may still be on its way in, so its box counts, not what lies under a point) */
+    /* a data hub: above its card (by its box: it may still be moving in) */
     var hub = /\bhub\b/.test(D.body.className), card = hub && D.querySelector('.hub-sheet .hub-card');
     if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
     if (card) {
@@ -97,21 +92,25 @@
       if (qt !== cardTop && q.right > x - 4) { cardTop = qt; still = false; return away(true); }   // still growing or shrinking: wait until it stands still
       if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top);
     }
-    for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
-    if (hub) btn.style.transition = 'opacity .2s';   // it appears in its place, it never slides over the card
+    for (y = up; y < vh * (hub ? .8 : .42); y += 8) {   // free of controls, and of words too when such a spot is near
+      s = under(x, y0 - y); if (s === 3) { if (hub) s = 0; else if (w < 0) w = y; }
+      if (!s || s === 2 || (w >= 0 && y > w + 200)) break;
+    }
+    if (s && s !== 2 && w >= 0) { y = w; s = 0; }
+    if (hub) btn.style.transition = 'opacity .2s';   // it never slides over the card
     if (!s) host.style.setProperty('--y', -y + 'px');
     away(!!s); wake();
   }
   if (/\bhub\b/.test(D.body ? D.body.className : '')) { away(true); soon(220); }   // a hub: never seen before it has its place
   A.place = place;
-  A.card = function (c) {   // hubs.js says it the moment a hub's card changes size: out of the way at once, back when it stands still
-    var h = Math.round(c.getBoundingClientRect().height); if (opened || host.hidden || Math.abs(h - cardH) < 3) return;   // a changed word is not a growing card
+  A.card = function (c) {   // a hub's card changes size: out of the way, back when it stands still
+    var h = Math.round(c.getBoundingClientRect().height); if (opened || host.hidden || Math.abs(h - cardH) < 3) return;
     cardH = h;
     if (c.getBoundingClientRect().right > W.innerWidth - 76) away(true);
     soon(280);
   };
   function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
-  W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing is ever covered while the page moves
+  W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing covered while the page moves
   W.addEventListener('resize', function () { soon(); });
   D.addEventListener('click', function (e) { if (!opened && e.target.closest && e.target.closest('.hub-more')) away(true); soon(450); }, true);   // a hub's card is about to grow or shrink
   D.addEventListener('focusin', function () { soon(60); }); D.addEventListener('focusout', function () { soon(300); });
@@ -122,10 +121,10 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=10').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=11').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
-  /* the slice of the room; until it is there (or if it never comes) the words work without it */
+  /* the slice of the room; the words work without it */
   function stage() {
     import(BASE + 'anywhere-stage.js?v=1').then(function (m) {
       if (ui.face.jm) return; ui.face.jm = m.createStage(ui.face, { root: ROOT, calm: W.matchMedia('(prefers-reduced-motion: reduce)').matches });
@@ -175,7 +174,7 @@
     place(); btn.focus({ preventScroll: true });
   }
   A.open = open; A.close = close;
-  /* ---- tap a number, anywhere: a finger held on one (not on a control: those have their own hold), or "Tap a number" in the sheet */
+  /* ---- tap a number: a finger held on one (not on a control), or "Tap a number" in the sheet */
   var pt = null, held = 0;
   A.point = function (x, y) {
     if (!pt) pt = import(BASE + 'anywhere-point.js?v=1').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });

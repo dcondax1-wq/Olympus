@@ -29,7 +29,7 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=6';
+import { safe } from './now.js?v=7';
 import { followOn, sums } from './follow.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -37,10 +37,10 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=20', biz: './biz.js?v=b22', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=11', fixit: './fixit.js?v=12', now: './now.js?v=6', agent: './agent.js?v=4',
-  book: './book.js?v=4', meaning: './meaning.js?v=3', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
-  talk: './talk.js?v=1' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=20', biz: './biz.js?v=b23', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=11', fixit: './fixit.js?v=12', now: './now.js?v=7', agent: './agent.js?v=5',
+  book: './book.js?v=5', meaning: './meaning.js?v=4', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
+  talk: './talk.js?v=2' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -470,8 +470,12 @@ export function createJarvis(opts) {
   }
 
   let calm = [];                                                  // now.js chips while the PC is off / trading is paused
+  // Dec 2, 2026: the bot booked +$676.20 on ATLAS's funded account, NinjaTrader showed -$1 (the stop was moved by hand; bots.js has the note). The trade log still
+  // holds the bot's number, so every sum that contains that trade is said with the broker's word next to it.
+  const DEC2 = /\$(?:676(?:\.\d+)?|2,367|2,035|3,027|1,014(?:\.\d+)?|186\.81|187|2\.35)(?![\d,])/, DEC2_LINE = 'Bot\'s book: on Dec 2 it wrote +$676 for the funded account, but NinjaTrader showed -$1 (the stop was moved by hand).';
   function norm(r, src) {
     let [text, from] = splitSource(str(safe(r && r.text), 2400), r && r.from);
+    if (DEC2.test(text) && /atlas|funded|long on Wed Dec 2|all accounts/i.test(text) && src !== 'act' && src !== 'vault' && text.indexOf('NinjaTrader showed') < 0) text += '\n' + DEC2_LINE;
     if (!from && src === 'answers') from = FROM[r && r.intentId] || '';
     if (!from && r && r.smart) from = 'The AI brain, not your files';
     else if (!from && src === 'brain' && r && r.intent === 'market') from = 'CME market hours and holidays';
@@ -869,7 +873,9 @@ export function createJarvis(opts) {
   function setPlanToAi(on) { try { (o.storage || localStorage).setItem('jarvis.plan2ai', on === true ? '1' : '0'); } catch (_) { /* stays off */ } coreC = null; return status(); }
   // the reminders whose time came (act.js, each once): the page asks on open and every 30 s
   function due() { try { const a = packs.find((p) => p.id === 'act'); const l = a && typeof a.due === 'function' ? a.due() : null; return Array.isArray(l) ? l : []; } catch (_) { return []; } }
-  const J = { ready, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
+  /** everything his first question needs, read while he is still typing (the sheet on every page calls it when it opens) */
+  const warm = async () => { try { await ready; await packsP; const R = reachP(); await Promise.all([Now ? within(Now.world(), 6000) : null, R && typeof R.prep === 'function' ? within(R.prep(), 6000) : null, within(meanP, 6000).then((M) => (M && M.read ? M.read().then(() => M.answer('how are my accounts')) : null))]); } catch (_) { /* the question reads it itself */ } };
+  const J = { ready, warm, meaningReady: () => ready.then(() => meanP), due, setPlanToAi, ask, stop: () => { if (agent) agent.stop(); }, briefing, suggestions, status, setSmart, testKey, forgetKey, KEY_PAGES };
   Object.defineProperty(J, 'vault', { get: vaultOf, enumerable: true });      // the page's Connect Obsidian button: J.ready.then(() => J.vault)
   return J;
 }

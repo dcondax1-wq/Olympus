@@ -26,7 +26,7 @@ function pick(s) {
   for (const b of document.querySelectorAll('#brainChips button')) b.setAttribute('aria-pressed', b.dataset.s === s ? 'true' : 'false');
   for (const a of document.querySelectorAll('#brainGrid > article')) a.dataset.on = a.dataset.s === s ? '1' : '0';
   drawPath();
-  try { history.replaceState(null, '', `?s=${s}`); } catch (_) { /* file:// */ }
+  try { const q = new URLSearchParams(location.search); q.set('s', s); history.replaceState(null, '', '?' + q + location.hash); } catch (_) { /* file:// */ }
 }
 function build() {
   const chips = $('brainChips'), grid = $('brainGrid');

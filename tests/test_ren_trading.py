@@ -54,9 +54,9 @@ def static():
     hero, lanes, nql = read("trading-hero.js"), read("trading-lanes.js"), read("nqline.js")
     check("a. speed: the ridge is drawn once and then only moved (no draw() for the kit's every-frame loop, the picture decoded off the main thread, the work in slices)",
           "HSK().view(el, { still:" in hero and "draw }" not in hero and "createImageBitmap(b)" in hero and "function sliced(" in hero and "clipPath" not in hero, "trading-hero.js")
-    check("a. trading.html: data-ag-nonav, data-hs=trading, charset, viewport-fit=cover, base.css then hs.css then trading.css?v=, names.js + hs.js + ren-live.js (module) + twowords.js?v= (module), early draw",
+    check("a. trading.html: data-ag-nonav, data-hs=trading, charset, viewport-fit=cover, base.css then hs.css then trading.css?v=, names.js + hs.js + ren-live.js?v= (module) + twowords.js?v= (module), early draw",
           re.search(r"<html[^>]*data-ag-nonav", h) and '<meta charset="utf-8">' in h and "viewport-fit=cover" in h and "data-ren-early" in h
-          and 0 < h.find('href="base.css"') < h.find('href="hs.css?v=') < h.find('href="trading.css?v=') and 'data-hs="trading"' in h and h.find('<script src="names.js">') < h.find('<script src="hs.js?v=') < h.find('<script type="module" src="ren-live.js">')
+          and 0 < h.find('href="base.css"') < h.find('href="hs.css?v=') < h.find('href="trading.css?v=') and 'data-hs="trading"' in h and h.find('<script src="names.js">') < h.find('<script src="hs.js?v=') < h.find('<script type="module" src="ren-live.js?v=')
           < h.find('<script type="module" src="twowords.js?v='))
     nav = tab[tab.index('<nav class="tabbar"'):tab.index("</nav>") + 6].replace('<a href="trading.html">', '<a href="trading.html" aria-current="page">')
     check("a. trading.html: the shared 6-tab bar (renaissance/_tabbar.html: + Data) unchanged, Trading the current tab", nav in h and h.count('aria-current="page"') == 1)
@@ -325,8 +325,8 @@ def node_part():
     check("b. 7-day clocks: a stopped bot's post never moves ATLAS's last trade (practice), it only fills in an account the week file lacks; the hidden slot is never listed; soonest first; Monday = the only market day (Fri 12-25 is shut)",
           k["prac"] == [["atlas", "2026-12-21", 3, 1], ["rapid", "2026-12-21", 3, 1], ["lit", "2026-12-22", 4, 2], ["rapid2", "2026-12-22", 4, 2]] and ["atlas", "2026-12-24"] in k["live"], k)
     check("b. the countdown says dates and facts: '2 accounts need a trade by Mon Dec 28', 3 days, who, needs the bot on; last day = Today; past = says so; no clock = says so",
-          k["a"]["head"] == "2 accounts need a trade by Mon Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K, Rapid EOD 25K. Needs the bot on before 3:15 PM ET." and k["a"]["lvl"] == "ok" and k["a"]["note"] == "Mon Dec 28 is the only market day left for ATLAS 25K and Rapid EOD 25K."
-          and k["by"] == ["Needs the bot on before 3:15 PM ET."] + ["Needs the bot on."] * 3 and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
+          k["a"]["head"] == "2 accounts need a trade by Mon Dec 28" and k["a"]["big"] == "3" and k["a"]["sub"] == "ATLAS 25K, Rapid EOD 25K. Start the bot by 2:45 PM ET." and k["a"]["lvl"] == "ok" and k["a"]["note"] == "Mon Dec 28 is the only market day left for ATLAS 25K and Rapid EOD 25K."
+          and k["by"] == ["Start the bot by 2:45 PM ET."] + ["Needs the bot on."] * 3 and k["today"]["big"] == "Today" and k["today"]["lvl"] == "warn" and k["past"]["lvl"] == "bad" and "were up Thu Dec 24" in k["past"]["head"] and k["none"]["lvl"] == "none", k)
     check("b. room in losing trades: the account's own last three real stops ($94.57 on average) -> $274 = about 2; no stops or no room = nothing said; more than 3 = nothing said",
           o["loss"] == [2, None, None, "Room for about 2 losing trades", "Room for less than 1 losing trade", ""], o["loss"])
     L = {x["key"]: x for x in o["lanes"]["last"]}

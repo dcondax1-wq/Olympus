@@ -4,7 +4,7 @@
 // the chart is SVG made with createElementNS. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=14';
+import * as A from './acctcore.js?v=15';
 import * as B from './nqbars.js?v=b5';
 import * as L from './livecore.js?v=6';
 import { pauseFrom } from '../renaissance/bots-path.js?v=2';

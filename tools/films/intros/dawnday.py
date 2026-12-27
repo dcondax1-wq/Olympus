@@ -3,12 +3,13 @@ The sun stands on the mark of its hour: under the edge at night, just over it by
 camera; the hour marks are NOT in it (renaissance/wcdawn.js draws them live, with his blocks).
     python3 dawnday.py sheet W spp out.png 0 6 7 12 18 ...     (hours)
     python3 dawnday.py frames W spp folder [a b]               (16-bit png each)"""
-import sys, planner as PL
+import os, sys, planner as PL
 from kit import *
 T0 = 4.18                                                      # the film's last full picture, before it fades
 RADIUS, PITCH, FOV = PL.RC(T0), PL.EL(T0), PL.FOV(T0)
 STEP = .80                                                     # degrees between two hours, as in the film
 PIC_W, PIC_H, EDGE_UP = 402, 660, 112                          # the picture in phone points, and how far the planet's edge stands above its foot
+if os.environ.get('WIDE'): PIC_H, EDGE_UP = 300, 84            # big screens (planner-wide.css): the same lens across the whole width, less sky, less ground
 LIMB = -math.degrees(math.acos(1 / RADIUS))
 TANX = math.tan(math.radians(FOV) / 2) * 1080 / 2348
 EDGE_V = math.tan(math.radians(LIMB - PITCH))                  # the edge over the film's centre line

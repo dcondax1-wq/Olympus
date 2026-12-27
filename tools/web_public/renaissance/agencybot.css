@@ -16,6 +16,10 @@ html[data-hs="agency"] .hs-view > img, html[data-hs="agency"] .hs-view > video {
 html[data-hs="agency"] .hs-view > canvas { mix-blend-mode: screen; }
 html[data-hs="agency"] .hs-hero::after { height: 25%; background: linear-gradient(to bottom, transparent, rgba(0,0,0,.6) 17%, #000 97%); }
 html[data-hs="agency"][data-scheme="light"] .hs-hero::after { display: block; height: 25%; background: linear-gradient(to bottom, transparent, rgba(0,2,10,.62) 18%, rgba(0,2,10,.72)); }
+/* the kit's round bottom corners, painted in the page's own white: the light layer (canvas, screen blend) over the moving picture ignores a rounded clip and left black corners */
+html[data-hs="agency"][data-scheme="light"] .hs-hero { border-radius: 0; }
+html[data-hs="agency"][data-scheme="light"] .hs-hero::before { content: ""; position: absolute; z-index: 3; left: 0; right: 0; bottom: -1px; height: 29px; pointer-events: none;
+  background: radial-gradient(circle at 28px 0, transparent 27.6px, var(--hs-bg) 28.4px) 0 0 / 28px 29px no-repeat, radial-gradient(circle at 0 0, transparent 27.6px, var(--hs-bg) 28.4px) 100% 0 / 28px 29px no-repeat; }
 html[data-hs="agency"] .hs-say { bottom: 14px; text-shadow: 0 1px 14px rgba(0,0,0,.7); }
 html[data-hs="agency"] .hs-say .hs-k { color: #E3E8F2; }
 html[data-hs="agency"] .hs-line { margin: 2px 0 2px !important; }

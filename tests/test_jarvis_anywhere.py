@@ -20,6 +20,8 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+import browser_lock  # noqa: E402
 WEB = os.path.join(ROOT, "tools", "web_public")
 BAD = []
 
@@ -73,7 +75,8 @@ def static():
     r = subprocess.run(["node", "--input-type=module", "-e", NODE, WEB], capture_output=True, text=True, timeout=30)
     o = json.loads(r.stdout) if r.returncode == 0 else {"error": r.stderr[-600:]}
     check("every page of rooms.js has its words (its own, or its line in the map), or is on the never list", o.get("missing") == [] and o.get("dead") == [], o)
-    check("the never list: his own page, films, full-screen 3D, client pages", sorted(o.get("never") or []) == ["agency/audit/", "agency/demos/", "agency/factory/", "deepfield/", "renaissance/brainview.html",
+    check("the never list: his own page, films, full-screen 3D, client pages", sorted(o.get("never") or []) == ["agency/ads/", "agency/audit/", "agency/demos/", "agency/factory/", "agency/factory/make.html", "agency/portal/desk.html", "deepfield/",
+          "jarvis/bizpack/room.html", "jarvis/coach/", "jarvis/voice.html", "renaissance/brainview.html",
           "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/hubs/giant.html", "renaissance/more.html", "renaissance/observatory.html", "renaissance/super.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
     check("page questions are told from other questions", o.get("ask") == ["explain", "explain", "explain", "changed", "good", "good", None, None, None, None, None], o.get("ask"))
     check("what changed: old and new, only what moved", o.get("diff") == ["Room: $410, now $429"], o.get("diff"))
@@ -83,7 +86,9 @@ def static():
 
 
 def browser():
-    lock = ["flock", "-w", "2400", "/tmp/olympus_browser.lock"] if os.path.exists("/usr/bin/flock") and not os.environ.get("OLY_BROWSER_LOCKED") else []
+    # run_area.py already holds the lock around this suite: asking for it again waited on ourselves for 40 minutes (12-26)
+    mine = os.environ.get("OLY_BROWSER_LOCKED") or browser_lock.held_by_ancestor(browser_lock.DEFAULT)
+    lock = ["flock", "-w", "2400", browser_lock.DEFAULT] if os.path.exists("/usr/bin/flock") and not mine else []
     # one lock for the five parts: they run side by side
     parts = ("phone", "desk", "sheet", "ask", "stage")
     cmd = "; ".join(f"node tests/jarvis_anywhere.cjs {p} & p{i}=$!" for i, p in enumerate(parts)) + "; r=0; " + "; ".join(f"wait $p{i} || r=1" for i in range(len(parts))) + "; exit $r"

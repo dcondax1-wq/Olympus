@@ -58,7 +58,7 @@ def part_a():
     html, css = rd(PAGE, "index.html"), rd(PAGE, "kalshicity.css")
     js = {n: rd(PAGE, n) for n in files if n.endswith(".js")}
     check("a. the kit first (olympus.css, themes.js, olympus.js ?v=o2 with data-app), viewport-fit=cover, theme-color, dark, manifest, icon, apple-touch-icon",
-          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o56" data-app="kalshicity"' in html
+          '<link rel="stylesheet" href="../olympus/olympus.css?v=o9">' in html and 'src="../olympus/themes.js?v=o14"' in html and 'src="../olympus/olympus.js?v=o57" data-app="kalshicity"' in html
           and "viewport-fit=cover" in html and 'name="theme-color"' in html and 'content="dark"' in html and 'rel="manifest" href="manifest.webmanifest"' in html
           and 'rel="icon" href="icon.svg"' in html and 'rel="apple-touch-icon"' in html)
     check("a. no CDN, no outside script / font / image: every src and href is local", not re.search(r'(src|href)="https?://', html) and not any(re.search(r"import[^;]*['\"]https?://", s) for s in js.values()))
@@ -339,7 +339,7 @@ def run_browser():
 
             def ready2d(p, url=base):
                 p.goto(url)
-                p.wait_for_function("document.body.dataset.ready === '1' && window.KC && KC.state().ready && KC.state().atlas", timeout=120000)
+                p.wait_for_function("document.body && document.body.dataset.ready === '1' && window.KC && KC.state().ready && KC.state().atlas", timeout=120000)
 
             def ready(p, url=base):
                 """bar 2026-11-20: the page opens in 2D; the 3D city starts when 'Show the 3D city' is tapped (as a person does)."""
@@ -370,7 +370,7 @@ def run_browser():
                 p.screenshot(path=os.path.join(shots, "kalshicity-2d.png"))
             p.click("[data-view=board]")
             p.wait_for_function("KC.state().view === 'board'")
-            check("c. ...the panels work in 2D before any 3D (the Board opens)", "biggest proven lead" in p.inner_text("#sheet").lower() and not p.errs, p.errs)
+            check("c. ...the panels work in 2D before any 3D (the Board opens)", "biggest lead over the market, looking back" in p.inner_text("#sheet").lower() and "proven" not in p.inner_text("#sheet").lower() and not p.errs, p.errs)
             p.keyboard.press("Escape")
             p.click("#show3d")
             p.wait_for_function("KC.state().scene && KC.state().scene.drawn > 0", timeout=240000)
@@ -388,11 +388,11 @@ def run_browser():
             check("c. opt-in: ticking 'Open in 3D next time' stores it on this phone (localStorage), nothing 3D starts yet",
                   json.loads(p.evaluate("localStorage.getItem('kalshicity.v1')")).get("city3d") is True and st(p)["scene"] is None)
             p.goto(base)
-            p.wait_for_function("document.body.dataset.ready === '1' && KC.state().scene && KC.state().scene.drawn > 0", timeout=240000)
+            p.wait_for_function("document.body && document.body.dataset.ready === '1' && KC.state().scene && KC.state().scene.drawn > 0", timeout=240000)
             check("c. ...the next visit opens straight in 3D (no tap), no errors", not st(p)["atlas"] and not p.errs, p.errs)
             p.reqs.clear()
             p.click("#to2d")
-            p.wait_for_function("document.body.dataset.ready === '1' && window.KC && KC.state().ready && KC.state().atlas", timeout=120000)
+            p.wait_for_function("document.body && document.body.dataset.ready === '1' && window.KC && KC.state().ready && KC.state().atlas", timeout=120000)
             p.wait_for_timeout(800)
             check("c. ...the '2D' chip forgets the choice and reloads on the 2D atlas (no 3D module fetched, no WebGL)",
                   json.loads(p.evaluate("localStorage.getItem('kalshicity.v1')")).get("city3d") is False and st(p)["scene"] is None and not p.evaluate("window.__gl.some((k) => /webgl/.test(k))")
@@ -493,7 +493,7 @@ def run_browser():
             p.wait_for_function("KC.state().sel === '*~*~*~95-97c~*'")
             check("c. ...the Best edge button opens the 95-97c building's card", "95-97c" in p.inner_text("#sheet").lower() and not p.errs, p.errs)
             p.keyboard.press("Escape")
-            for v, words in (("learn", ("Every time the engine re-measures",)), ("board", ("biggest proven lead",)), ("moves", ("Do more", "Stop doing", "Watch")), ("risk", ("Kelly", "Chance of losing half")), ("guide", ("scenery", "Gold windows won"))):
+            for v, words in (("learn", ("Every time the engine re-measures",)), ("board", ("biggest lead over the market, looking back",)), ("moves", ("Looked good", "Stop doing", "Watch", "it can be luck", "no stake")), ("risk", ("Kelly", "Chance of losing half")), ("guide", ("scenery", "Gold windows won"))):
                 p.click(f"[data-view={v}]") if v != "guide" else p.click("#guideBtn")
                 p.wait_for_function(f"KC.state().view === '{v}'")
                 txt = p.inner_text("#sheet")
@@ -662,7 +662,7 @@ def run_browser():
             os.remove(os.path.join(tmp, "nq-dashboard", "kalshicity", "fixture.json"))
             ctx, p = page()
             p.goto(base)
-            p.wait_for_function("document.body.dataset.ready === '1' && window.KC && KC.state().ready", timeout=60000)
+            p.wait_for_function("document.body && document.body.dataset.ready === '1' && window.KC && KC.state().ready", timeout=60000)
             vt = p.inner_text("#vText")
             check("c. bar: no data at all: the verdict card says so in plain words and points to K8; no JS error; no 3D is started", "has no data right now" in vt and "K8" in vt and not p.errs and st(p)["scene"] is None, (vt, p.errs))
             ctx.close()
