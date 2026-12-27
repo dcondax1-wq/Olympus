@@ -91,3 +91,4 @@ footer{display:grid;gap:20px;padding:40px var(--pad) calc(110px + env(safe-area-
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01s!important}}
 .flat .hint{visibility:hidden}.hero.flat{cursor:auto}
 @media(min-width:900px){.water .tag{top:96px}}
+.hero{overflow:clip}

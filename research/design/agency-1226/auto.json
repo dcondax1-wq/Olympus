@@ -1,0 +1,32 @@
+{
+  "done": true,
+  "summary": "Two flagship sample sites. gloss = Low Sun Detail Studio: a whole black car in a dark studio, your finger is the light tube, swirls turn to mirror, then the headlights come on. garage = Plain Answer Auto: turn the ignition key, all warning lights test, one stays on, tap any light for a plain answer.",
+  "files": ["tools/web_public/agency/demos/gloss/", "tools/web_public/agency/demos/garage/", "research/design/agency-1226/shots/auto/"],
+  "sizes": {
+    "gloss_first_view_kb": "about 0.95 MB: poster 23 to 26 KB, letters 88 KB, the light pictures up to 814 KB after the first paint",
+    "garage_first_view_kb": "about 0.4 MB: poster 34 to 39 KB, letters 34 KB, the dash pictures up to 286 KB",
+    "lcp_ms_local": "72 to 1264 (gloss), 92 to 684 (garage), on this machine without network delay",
+    "layout_shift": "0.001 or less"
+  },
+  "checked": [
+    "390x844, 402x874, 820x1180, 1440x900, 1920x1080: first screen, no script errors, no sideways scroll",
+    "whole pages looked at: gloss 390, 820, 1440; garage 390, 1440",
+    "gloss with a real mouse drag and a real touch drag, start to finish; garage with a mouse turn, a tap and the keyboard; the ticket adds up",
+    "reduced motion and no 3D graphics (WebGL off): both still work, garage changes its still picture and lights",
+    "no missing files, no outside requests, no dead links, one h1 each, noindex, 555-01xx phones, nothing is sent",
+    "tests: test_no_gold, test_no_greek_theme, test_web_demos (static part)"
+  ],
+  "weak": [
+    "never seen on a real iPhone; the frame rate was not measured (this machine has no graphics card)",
+    "gloss: the car is one free model (CC BY 4.0), so its maker is named in the footer; that credit must stay",
+    "gloss: the floor light looks soft when enlarged; the swirls are drawn by code over the rendered paint",
+    "garage: at rest the needle runs behind the check engine light and over the 0",
+    "test_web_demos browser part was not run (it checks the old samples only)"
+  ],
+  "wire": [
+    "showcase: list gloss first for detailing (it replaces detailer) and garage for auto repair (it replaces autorepair); both have demo.json with shot-phone.webp and shot-wide.webp",
+    "showcase: update summary.json count when the old two leave the gallery",
+    "lead: if detailer or autorepair are deleted, take them out of DEMOS / NEW in tests/test_web_demos.py and out of tests/test_w26_a_demos1.py / 2.py"
+  ],
+  "owner": []
+}
