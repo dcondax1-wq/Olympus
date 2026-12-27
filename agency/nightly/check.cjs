@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 let pw; try { pw = require('playwright'); } catch (_) { pw = require('/opt/node22/lib/node_modules/playwright'); }
 const [root, jobsFile, outFile] = process.argv.slice(2), jobs = JSON.parse(fs.readFileSync(jobsFile, 'utf8'));
-const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.woff2': 'font/woff2', '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css' };
 const srv = http.createServer((q, s) => {
   const f = path.join(root, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'));
   if (!f.startsWith(path.resolve(root)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { s.writeHead(404); return s.end(); }

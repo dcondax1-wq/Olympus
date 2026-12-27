@@ -11,8 +11,8 @@
    "trade": "Plumbing",
    "trade_key": "plumbing",
    "site": "down",
-   "look": "asks",
-   "idea": "Tap what is wrong, get what to do",
+   "look": "flood-blue",
+   "idea": "Turn the valve, the room drains",
    "url": "f/m9a5uc93/",
    "why": [
     "Their own website ccplumbing.net does not open.",
@@ -32,8 +32,8 @@
    "rank": 100,
    "check": {
     "screens": 4,
-    "seconds": 0.3,
-    "kb": 136
+    "seconds": 0.6,
+    "kb": 530
    }
   },
   {
@@ -45,8 +45,8 @@
    "trade": "Plumbing",
    "trade_key": "plumbing",
    "site": "down",
-   "look": "poster",
-   "idea": "Their name, wall to wall",
+   "look": "flood-clay",
+   "idea": "Turn the valve, the room drains",
    "url": "f/ae4wmqik/",
    "why": [
     "The web address listed for them online opens a gambling page.",
@@ -66,8 +66,8 @@
    "rank": 95,
    "check": {
     "screens": 4,
-    "seconds": 0.3,
-    "kb": 76
+    "seconds": 0.5,
+    "kb": 478
    }
   },
   {
@@ -79,8 +79,8 @@
    "trade": "Auto repair",
    "trade_key": "auto",
    "site": "none",
-   "look": "poster",
-   "idea": "Their name, wall to wall",
+   "look": "dash-claret",
+   "idea": "Turn the key, the warning light explains itself",
    "url": "f/kj6765jz/",
    "why": [
     "No website of their own found, with 95 good reviews and nowhere to send people.",
@@ -100,8 +100,8 @@
    "rank": 90,
    "check": {
     "screens": 4,
-    "seconds": 0.3,
-    "kb": 109
+    "seconds": 0.6,
+    "kb": 418
    }
   },
   {
@@ -113,8 +113,8 @@
    "trade": "Plumbing",
    "trade_key": "plumbing",
    "site": "down",
-   "look": "poster",
-   "idea": "Their name, wall to wall",
+   "look": "house-hot",
+   "idea": "Turn the dial, the cold house warms up",
    "url": "f/dsu936ah/",
    "why": [
     "Their own website says \"Site not found\".",
@@ -134,8 +134,8 @@
    "rank": 85,
    "check": {
     "screens": 4,
-    "seconds": 0.3,
-    "kb": 105
+    "seconds": 0.5,
+    "kb": 451
    }
   },
   {
@@ -278,7 +278,7 @@
    65176
   ]
  ],
- "made": "2026-12-27T06:51:36Z",
+ "made": "2026-12-27T07:54:51Z",
  "day": "2026-12-27",
  "new": 5,
  "headline": "5 new websites ready",

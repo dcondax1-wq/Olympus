@@ -419,6 +419,9 @@ MAKE = {"storm": storm, "dial": dial, "asks": asks, "switch": switch, "pencil": 
 
 
 def page(b: dict, look: str) -> str:
+    from agency.nightly import flag as FL
+    if FL.has(look):                                                               # the flagship look of its trade
+        return FL.page(b, look)
     T = W.TRADES[b["trade"]]
     low = b["name"].lower()
     if b["trade"] == "hvac" and "plumb" in low:                                   # "Plumbing & Heating": both halves of the name

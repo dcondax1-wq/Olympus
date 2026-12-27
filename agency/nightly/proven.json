@@ -12,7 +12,7 @@
    "town": "Kensington",
    "trade_key": "plumbing",
    "rank": 100,
-   "look": "asks",
+   "look": "flood-blue",
    "seed": 0,
    "listing": [
     "https://reviews.birdeye.com/cc-plumbing-166523844867361",
@@ -66,7 +66,23 @@
      "Kitchen water filters",
      "Put in properly, or put right after a try at home."
     ]
-   ]
+   ],
+   "ways_head": "The price comes first. Then the wrench.",
+   "ways": [
+    [
+     "You hear the price before we start",
+     "We look, we say a number, you say yes or no."
+    ],
+    [
+     "You see your choices",
+     "What each one costs and what you get for it. You pick, we do the work."
+    ],
+    [
+     "In, done, swept up",
+     "Quick visits, clean work, and the old parts leave with us."
+    ]
+   ],
+   "last": "Tell us what the water is doing."
   },
   {
    "seen": "2026-12-27",
@@ -79,7 +95,7 @@
    "town": "Germantown",
    "trade_key": "plumbing",
    "rank": 95,
-   "look": "poster",
+   "look": "flood-clay",
    "seed": 0,
    "listing": [
     "https://reviews.birdeye.com/bnh-home-services-llc-172500031013131"
@@ -131,7 +147,33 @@
      "Toilets and everyday repairs",
      "Fixed, with the floor covered and the room left clean."
     ]
-   ]
+   ],
+   "hero": [
+    [
+     "Of course",
+     "it's Sunday."
+    ],
+    [
+     "We work",
+     "Sundays."
+    ]
+   ],
+   "ways_head": "What you can count on",
+   "ways": [
+    [
+     "We come the same day when we can",
+     "Weekends too. Call early and say what you see."
+    ],
+    [
+     "You know what is wrong before we start",
+     "We look, we explain it, you hear the price. Then you decide."
+    ],
+    [
+     "The room is clean when we leave",
+     "The cloth comes up last, with the old parts in it."
+    ]
+   ],
+   "last": "Is something dripping right now?"
   },
   {
    "seen": "2026-12-27",
@@ -147,7 +189,7 @@
    "town": "Frederick",
    "trade_key": "auto",
    "rank": 90,
-   "look": "poster",
+   "look": "dash-claret",
    "seed": 1,
    "one": "Foreign car repair",
    "listing": [
@@ -187,7 +229,7 @@
    "open_question": "Ask \"do you have a website I missed?\" first. If yes, thank them and stop.",
    "not_checked": [
     "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
-    "The newest review is 9 months old. One directory snippet says \"Closed\": it most likely means closed at that hour, but we could not confirm it."
+    "The newest review is 9 months old. We opened the listing again on Dec 27: it says \"closed now, will open tomorrow at 8:00 a.m.\", so it is listed as an open business with normal hours. The call will tell for sure."
    ],
    "services": [
     [
@@ -206,7 +248,28 @@
      "Broken down nearby",
      "Call first. We tell you what to do with the car."
     ]
-   ]
+   ],
+   "makes": [
+    "Lexus",
+    "Subaru",
+    "Hyundai"
+   ],
+   "ways_head": "Why the same car keeps coming back",
+   "ways": [
+    [
+     "You hear it before we do it",
+     "What it needs, why, and what happens if you leave it."
+    ],
+    [
+     "We work with a budget",
+     "Tell us what you can spend. We put the safe things first."
+    ],
+    [
+     "We think in years",
+     "The next visit is planned before the car complains."
+    ]
+   ],
+   "last": "Tell us what you drive."
   },
   {
    "seen": "2026-12-27",
@@ -222,7 +285,7 @@
    "town": "Hampstead",
    "trade_key": "plumbing",
    "rank": 85,
-   "look": "poster",
+   "look": "house-hot",
    "seed": 2,
    "one": "Plumbing and heating",
    "photos": [
@@ -281,6 +344,35 @@
      "Heating",
      "Your heating work goes here, in your own words."
     ]
+   ],
+   "ways_head": "How a visit goes",
+   "ways": [
+    [
+     "Quick when the hot water is gone",
+     "Call early. A cold shower is not a job for next week."
+    ],
+    [
+     "The parts come along",
+     "Say what is on the sticker, and the right heater is on the truck."
+    ],
+    [
+     "We remember who called",
+     "Old customers get the extra trip. That is how you become one."
+    ]
+   ],
+   "faq": [
+    [
+     "No hot water at all. What can I check?",
+     "The breaker or the pilot light, and the floor around the tank. If it is wet, turn off the water going into the heater and call."
+    ],
+    [
+     "Do you do heating too?",
+     "The name says so. Your heating work goes here, in your own words: furnaces, boilers, or both."
+    ],
+    [
+     "I smell gas.",
+     "Leave the house now. Do not touch a light switch on the way. Call the gas company or 911 from outside, then us."
+    ]
    ]
   },
   {
@@ -294,7 +386,7 @@
    "town": "Hagerstown",
    "trade_key": "auto",
    "rank": 80,
-   "look": "asks",
+   "look": "dash-olive",
    "seed": 1,
    "listing": [
     "https://reviews.birdeye.com/smith-son-automotive-156042966915326",
@@ -353,7 +445,23 @@
      "Preventive maintenance",
      "The small visits that save the big ones. We tell you what can wait and what should not."
     ]
-   ]
+   ],
+   "ways_head": "What you can count on",
+   "ways": [
+    [
+     "You get the picture",
+     "What we found, on your phone, before you decide."
+    ],
+    [
+     "Often the same day",
+     "Bring it in early. If it takes longer, you hear that early too."
+    ],
+    [
+     "No work you do not need",
+     "If the car is fine, we say the car is fine."
+    ]
+   ],
+   "last": "Tell us what it does."
   },
   {
    "seen": "2026-12-27",

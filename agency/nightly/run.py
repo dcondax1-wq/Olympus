@@ -5,6 +5,7 @@
     python -m agency.nightly.run swap <code> <why>        throw one of tonight's away and build the next best in its place
     python -m agency.nightly.run decide "keep a b skip c" the owner's choices (the line the page copies for him)
     python -m agency.nightly.run retire                   drafts of shops without proof of life leave the page (files stay)
+    python -m agency.nightly.run redo [codes]             build drafts again under the same address (new look, better facts)
     python -m agency.nightly.run status
 
 It reads data/agency_bot/leads.json (tools/agency_bot.py writes it, private) and writes
@@ -30,6 +31,7 @@ import sys
 import tempfile
 
 from agency import bot as B
+from agency.nightly import flag as FL
 from agency.nightly import looks as LK
 from agency.nightly import proof as PR
 from agency.nightly import words as W
@@ -45,7 +47,7 @@ LABEL = {"roofing": "Roofing", "hvac": "Heating and cooling", "plumbing": "Plumb
          "painting": "Painting", "landscaping": "Landscaping", "auto": "Auto repair", "dental": "Dentist", "salon": "Hair salon", "barber": "Barber", "restaurant": "Restaurant"}
 IDEA = {"storm": "Slide the storm off the roof", "dial": "Turn the heat up", "asks": "Tap what is wrong, get what to do", "switch": "One switch lights the house",
         "pencil": "Pull the drawing off the finished room", "seasons": "Four seasons, one yard", "poster": "Their name, wall to wall", "swatch": "Tap a color, the room changes",
-        "arch": "A two-minute brushing clock made of teeth", "comb": "Comb the hair on the screen", "table": "Pick the hour, the room goes from noon to night"}
+        "arch": "A two-minute brushing clock made of teeth", "flood": "Turn the valve, the room drains", "house": "Turn the dial, the cold house warms up", "dash": "Turn the key, the warning light explains itself", "comb": "Comb the hair on the screen", "table": "Pick the hour, the room goes from noon to night"}
 NEVER = "Nothing was sent. Nobody was called. You decide."
 
 
@@ -148,8 +150,19 @@ def near(P, L) -> list:
     return [k for m, k in sorted(c) if m <= 18][:6]
 
 
+OWN = ("services", "one", "photos", "ways", "ways_head", "hero", "last", "faq", "makes", "tint")      # what a proven record may say on its own page
+
+
+def idea(look):
+    return IDEA[look.split("-")[0]]
+
+
 def look_for(d, L, tonight) -> tuple:
     past = [i["look"] for i in d["items"]]
+    flag = [k for k in FL.looks_for(L["key"])]                                        # the flagship look of the trade, the variant seen longest ago
+    if flag:
+        k = min([k for k in flag if k not in tonight] or flag, key=lambda x: (past.count(x), flag.index(x)))
+        return k, past.count(k)
     ok = [k for k in W.TRADES[L["key"]]["looks"] if k not in tonight] or (list(W.TRADES[L["key"]]["looks"]) if W.TRADES[L["key"]].get("visit") else [k for k in LK.LOOKS if k not in tonight and k in ("asks", "poster")] or ["poster"])
     k = min(ok, key=lambda x: (past.count(x) if x in past else -1, ok.index(x)))
     return k, past.count(k)
@@ -168,20 +181,20 @@ def why_say(L) -> tuple:
     return why, [HELLO, p["fact"], OFFER]
 
 
-def build(P, d, L, tonight_looks, today) -> dict:
-    code = "".join(secrets.choice(ABC) for _ in range(8))
-    while os.path.exists(os.path.join(P.f, code)):
+def build(P, d, L, tonight_looks, today, code="") -> dict:
+    new = not code
+    while not code or (new and os.path.exists(os.path.join(P.f, code))):
         code = "".join(secrets.choice(ABC) for _ in range(8))
     look, seed = look_for(d, L, tonight_looks)
     p = L["proof"]
     look, seed = p.get("look") or look, p.get("seed", seed)
     biz = {"name": L["clean"], "trade": L["key"], "town": L["town"], "state": L.get("state") or "", "phone10": L["phone10"], "phone": B.fmt_phone(L["phone10"]),
-           "week": week(L.get("hours")), "towns": near(P, L), "seed": seed, "proven": True, **{k: p[k] for k in ("services", "one", "photos") if p.get(k)}}
-    os.makedirs(os.path.join(P.f, code))
+           "week": week(L.get("hours")), "towns": near(P, L), "seed": seed, "proven": True, **{k: p[k] for k in OWN if p.get(k)}}
+    os.makedirs(os.path.join(P.f, code), exist_ok=not new)
     B.wt(os.path.join(P.f, code, "index.html"), LK.page(biz, look))
     pk, (why, say) = B.package_for({**L, "verdict": "no_site"}, {"packages": {x["id"]: x for x in (B.rj(os.path.join(B.ROOT, "agency", "pricebook.json")) or {}).get("packages") or []}}), why_say(L)
     return {"code": code, "id": L["id"], "name": L["clean"], "town": L["town"], "state": biz["state"], "trade": LABEL[L["key"]], "trade_key": L["key"], "site": L["site"],
-            "look": look, "idea": IDEA[look], "url": f"f/{code}/", "why": why, "say": say, "setup": pk.get("setup"), "monthly": pk.get("monthly"), "day": today.isoformat(),
+            "look": look, "idea": idea(look), "url": f"f/{code}/", "why": why, "say": say, "setup": pk.get("setup"), "monthly": pk.get("monthly"), "day": today.isoformat(),
             "_phone": biz["phone"], "_phone10": L["phone10"]}
 
 
@@ -357,6 +370,31 @@ def swap(P, today, code, why, say=print):
     return make(P, today, 1, say=say)
 
 
+def redo(P, today, codes=(), say=print) -> list:
+    """build drafts again under the same address (a better look, better facts in proven.json), check them, take new pictures"""
+    d, out = load(P), []
+    shots = tempfile.mkdtemp(prefix="agency-nightly-")
+    ids = {i["id"]: i for i in d["items"] if not codes or i["code"] in codes}
+    for L in candidates(P, {**d, "used": [u for u in d["used"] if u[0] not in ids], "items": [i for i in d["items"] if i["id"] not in ids]}, today):
+        old = ids.get(L["id"])
+        if old:
+            it = build(P, d, L, [], today, code=old["code"])
+            it.update({k: old[k] for k in ("day", "choice", "chosen", "rank") if k in old})
+            out.append((old, it))
+    bad = judge(P, [i for _, i in out], shots)
+    for old, it in out:
+        if bad[it["code"]]:
+            say(f"  NOT GOOD {it['name']}: " + "; ".join(bad[it["code"]][:6]))
+            continue
+        keep_pictures(P, it, shots)
+        d["items"][d["items"].index(old)] = it
+        say(f"  again: {it['name']} ({it['look']}), first picture {it['check']['seconds']} s, {it['check']['kb']} KB")
+    publish(P, d, today)
+    private_sheet(P, [i for _, i in out if not bad[i["code"]]])
+    shutil.rmtree(shots, ignore_errors=True)
+    return [i["code"] for _, i in out if bad[i["code"]]]
+
+
 def retire(P, today, say=print) -> int:
     """drafts of shops without proof leave the page. Their files stay; the shop is marked "not proven" and is not offered again."""
     d, ok = load(P), {r["id"] for r in PR.load(P.proven) if not PR.problems(r, today)}
@@ -389,7 +427,7 @@ def decide(P, today, line, say=print) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m agency.nightly.run", description="five draft websites a night; sends nothing")
-    ap.add_argument("what", choices=("pick", "make", "swap", "decide", "status", "retire"))
+    ap.add_argument("what", choices=("pick", "make", "swap", "decide", "status", "retire", "redo"))
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--n", type=int, default=5)
     ap.add_argument("--reject", default="")
@@ -412,6 +450,8 @@ def main(argv=None) -> int:
         return 0 if len(done) >= a.n or make(P, today, a.n - len(done), rej) else 1
     elif a.what == "swap":
         swap(P, today, a.rest[0], " ".join(a.rest[1:]) or "not a fit")
+    elif a.what == "redo":
+        return 1 if redo(P, today, a.rest) else 0
     elif a.what == "retire":
         retire(P, today)
     elif a.what == "decide":
