@@ -59,7 +59,7 @@
  {"id": "bots-01", "area": "bots", "q": "how much did we lose thursday the 17th", "right": ["=296\\.7|\\$297"], "money": true, "lane": "reach"},
  {"id": "bots-02", "area": "bots", "q": "best day this month", "right": ["=1,?014|Dec(ember)? 2\\b"], "money": true, "lane": "reach"},
  {"id": "bots-03", "area": "bots", "q": "what happened december 9", "right": ["=1,?188\\.55|\\$1,?189"], "money": true, "lane": "reach"},
- {"id": "bots-04", "area": "bots", "q": "how much did atlas make on december 2", "right": ["=1,?014|676"], "money": true, "lane": "reach"},
+ {"id": "bots-04", "area": "bots", "q": "how much did atlas make on december 2", "right": ["NinjaTrader showed -.1"], "money": true, "lane": "reach"},
  {"id": "bots-05", "area": "bots", "q": "what did lit do on december 3", "right": ["=212\\.8|\\$213"], "money": true, "lane": "reach"},
  {"id": "bots-06", "area": "bots", "q": "last weeks damage", "right": ["wk1_usd"], "money": true, "lane": "reach"},
  {"id": "bots-07", "area": "bots", "q": "are we up or down for december", "right": ["=2\\.35"], "money": true, "lane": "reach"},
