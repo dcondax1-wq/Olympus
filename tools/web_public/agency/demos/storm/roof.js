@@ -106,7 +106,7 @@ function plain() { done.src = `p/${view}-lit.webp`; done.hidden = false; done.on
 
 let px = null; const at = e => { const r = pin.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * fit[0] + fit[2], (e.clientY - r.top) / r.height * fit[1] + fit[3]]; };
 const stroke = e => { if (!ready || fin) return; const q = at(e), r = view === 'phone' ? .075 : .09; if (px) { const n = Math.ceil(Math.hypot((q[0] - px[0]) * asp, q[1] - px[1]) / .03); for (let i = 1; i < n; i++) brush(px[0] + (q[0] - px[0]) * i / n, px[1] + (q[1] - px[1]) * i / n, r); } const k = brush(q[0], q[1], r); px = q; lastTouch = now; if (k && e.pointerType === 'touch' && navigator.vibrate) navigator.vibrate(5); };
-pin.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; px = null; stroke(e); });
+pin.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (!gl) return plain(); px = null; stroke(e); });
 pin.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) stroke(e); });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave']) pin.addEventListener(n, () => { px = null; });
 let atBook = false; const bar = () => $('.bar').classList.toggle('on', !visible && !atBook);

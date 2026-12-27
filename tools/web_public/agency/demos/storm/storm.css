@@ -15,7 +15,7 @@ h2{font-size:clamp(1.85rem,4.4vw,4rem)}h3{font-size:1.3rem;line-height:1.2;font-
 .go:hover{background:#0d3fa3}.go:active{transform:translateY(2px)}
 .sample{position:absolute;z-index:6;top:0;left:0;right:0;height:26px;font-size:.8125rem;line-height:26px;text-align:center;color:#dfe8eb;background:rgba(15,22,26,.55)}
 .top{position:absolute;z-index:6;top:26px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:12px var(--pad);color:#fff}
-.mark{display:flex;gap:11px;align-items:center;text-decoration:none;font-weight:700;font-size:1.125rem;line-height:1.1}.mark svg{width:36px;flex:none}.mark small{display:block;font-weight:400;font-size:.875rem;margin-top:2px}
+.mark{display:flex;min-height:44px;gap:11px;align-items:center;text-decoration:none;font-weight:700;font-size:1.125rem;line-height:1.1}.mark svg{width:36px;flex:none}.mark small{display:block;font-weight:400;font-size:.875rem;margin-top:2px}
 .tel{font-weight:700;text-decoration:none;font-size:1.125rem;min-height:48px;display:flex;align-items:center;padding:0 20px;background:#fff;color:var(--ink);border-radius:3px;font-variant-numeric:tabular-nums}
 
 /* hero */
@@ -107,3 +107,4 @@ footer{background:#11181c;color:#c9d4d8;padding:40px var(--pad);display:flex;fle
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important}.hero{height:100vh;height:100svh}}
 p{text-wrap:pretty}
 .cake img{-webkit-mask:linear-gradient(90deg,#000 94%,transparent);mask:linear-gradient(90deg,#000 94%,transparent)}
+.pin:not(.gl) #tally{visibility:hidden}
