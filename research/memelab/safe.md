@@ -99,8 +99,8 @@ Same evening, same kind of coins, 30 minutes on; partial numbers were seen at 18
 
 Much trading for its pool, written down before the first of these coins was met (from 18:19 New York).
 
-- Main, 30 minutes on: no coin has been watched that long yet.
-- Early reading, 15 minutes on (cannot pass): 53% right pairs (95% range 35% to 72%) on 40 coins, 27 died; the danger score on the same coins 54%. 
+- Main, 30 minutes on: 61% right pairs (95% range 53% to 68%) on 223 coins, 124 died; the danger score on the same coins 44%. Pass mark not met. The 74% did not hold up: a weak hint at best. 26 coins could not be read and are left out. Scored at 19:25; tests 1 and 2 above stay as recorded at 18:43, because later coins had no one-hour look.
+- Early reading, 15 minutes on (cannot pass): 56% right pairs (95% range 48% to 63%) on 227 coins, 112 died; the danger score on the same coins 43%.
 
 ## Copied names
 
