@@ -13,6 +13,7 @@ function place(){view=lay();var k=view.k;
  document.querySelectorAll('.food').forEach(function(b){var f=F[b.dataset.k];b.style.cssText='left:'+(f.u-f.w/2-U0)*k+'px;top:'+(V1-f.v-f.h/2)*k+'px;width:'+f.w*k+'px;height:'+f.h*k+'px';b.classList.toggle('done',!!seen[b.dataset.k])});
  document.querySelectorAll('.patch').forEach(function(p){var f=F[p.dataset.k];p.style.left=(f.u-R-U0)*k+'px';p.style.top=(V1-f.v-R)*k+'px';p.style.width=p.style.height=2*R*k+'px'});
  var st=document.querySelector('.steam');st.style.cssText='left:'+(-.0933-.07-U0)*k+'px;top:'+(V1-.215)*k+'px;width:'+.14*k+'px;height:'+.215*k+'px';
+ W.classList.add("set");
  aim(open);cur.x=to.x;cur.y=to.y;cur.s=to.s;draw()}
 function aim(k){if(!k){to.x=view.x;to.y=view.y;to.s=1;return}var f=F[k],w=S.clientWidth,h=S.clientHeight,phone=getComputedStyle(card).left==='0px';
  var px=(f.u-U0)*view.k,py=(V1-f.v)*view.k,s=phone?Math.min(2.3,w*.86/(R*1.5*view.k)):Math.min(2.6,h*.86/(R*1.75*view.k));

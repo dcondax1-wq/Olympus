@@ -36,12 +36,12 @@ function pull(){if(q>=order.length)return;var i=order[q++];image('img/c'+(i<10?'
 function nearest(d){var c=((Math.round(d/360*N)%N)+N)%N;for(var k=0;k<=N/2;k++){var a=(c+k)%N,b=(c-k+N)%N;if(frames[a])return a;if(frames[b])return b}return -1}
 
 function size(){layPoster();var w=still.clientWidth,h=still.clientHeight;if(!w)return;var r=Math.min(devicePixelRatio||1,w<700?2:1.5);cv.width=w*r;cv.height=h*r;var v=shopView(w,h);still.style.setProperty('--cx',(0-v.x)/v.W*100+'%');if(gl){gl.viewport(0,0,cv.width,cv.height);gl.uniform4f(U.V,v.x,v.z,v.W,v.H)}kick()}
-function setWake(){var s=stage.offsetHeight-innerHeight,byScroll=Math.min(1,Math.max(0,(scrollY-20)/(s*.85)));var to=Math.max(byScroll,Math.min(1,trav/290));return to}
+function setWake(){var s=stage.offsetHeight-innerHeight,byScroll=Math.min(1,Math.max(0,(scrollY-20)/(s*.85)));var to=Math.max(byScroll,Math.min(1,trav/190));return to}
 var raf=0,last=0;function kick(){if(!raf&&seen)raf=requestAnimationFrame(tick)}
 function tick(now){raf=0;var dt=Math.min(.05,(now-last)/1000||.016);last=now;
  if(!held){ang+=vel*dt;trav+=Math.abs(vel)*dt;vel*=Math.exp(-dt*1.15);
   /* like the real one, it comes to rest facing you */
-  if(wake>.75&&Math.abs(vel)<110&&!calm){var home=24+360*Math.round((ang-24)/360),d=home-ang;vel+=d*dt*3.2-vel*dt*1.6;if(Math.abs(d)<.6&&Math.abs(vel)<3){vel=0;ang=home}}else if(Math.abs(vel)<2)vel=0}
+  if(trav>75&&Math.abs(vel)<110&&!calm){var home=24+360*Math.round((ang-24)/360),d=home-ang;vel+=d*dt*3.2-vel*dt*1.6;if(Math.abs(d)<.6&&Math.abs(vel)<3){vel=0;ang=home}}else if(Math.abs(vel)<2)vel=0}
  var to=setWake();wake+=(to-wake)*(1-Math.exp(-dt*2.6));if(Math.abs(to-wake)<.001)wake=to;
  still.style.setProperty('--awake',wake.toFixed(3));still.dataset.awake=wake>.7?1:0;
  if(live){var f=nearest(ang);if(f>=0&&f!==drawn){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,frames[f]);if(drawn<0)gl.uniform1f(U.ready,1);drawn=f}
@@ -51,7 +51,7 @@ function tick(now){raf=0;var dt=Math.min(.05,(now-last)/1000||.016);last=now;
 /* ---- your hand on the chair */
 var lx=0,lt=0;
 grip.addEventListener('pointerdown',function(e){held=true;vel=0;lx=e.clientX;lt=e.timeStamp;try{grip.setPointerCapture(e.pointerId)}catch(_){}kick()});
-grip.addEventListener('pointermove',function(e){if(!held)return;var k=300/Math.min(760,still.clientWidth),d=(e.clientX-lx)*k,dt=Math.max(4,e.timeStamp-lt)/1000;ang+=d;trav+=Math.abs(d);vel=vel*.6+Math.max(-620,Math.min(620,d/dt))*.4;lx=e.clientX;lt=e.timeStamp;grip.setAttribute('aria-valuenow',Math.round(((ang%360)+360)%360));kick()});
+grip.addEventListener('pointermove',function(e){if(!held)return;var k=(still.clientWidth<700?400:300)/Math.min(760,still.clientWidth),d=(e.clientX-lx)*k,dt=Math.max(4,e.timeStamp-lt)/1000;ang+=d;trav+=Math.abs(d);vel=vel*.6+Math.max(-620,Math.min(620,d/dt))*.4;lx=e.clientX;lt=e.timeStamp;grip.setAttribute('aria-valuenow',Math.round(((ang%360)+360)%360));kick()});
 function drop(e){if(held&&e.timeStamp-lt>90)vel=0;if(calm)vel=0;held=false;kick()}
 grip.addEventListener('pointerup',drop);grip.addEventListener('pointercancel',drop);
 grip.addEventListener('keydown',function(e){var d={ArrowRight:1,ArrowUp:1,ArrowLeft:-1,ArrowDown:-1}[e.key];if(!d)return;e.preventDefault();if(calm){ang+=d*18;trav+=18}else vel+=d*70;grip.setAttribute('aria-valuenow',Math.round(((ang%360)+360)%360));kick()});
