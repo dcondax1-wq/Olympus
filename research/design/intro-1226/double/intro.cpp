@@ -49,13 +49,13 @@ static V unproj(const Cam&c,float u,float v,float d){ return {c.x+(u*W-c.sx)*d/c
 static float SD(float t){ return mix(1.32f,3.7f,SS((t-.7f)/3.4f)); } // the swarm's distance from the eye
 
 static peak::Cam pcam(const Cam&c){ peak::Cam q; q.o={c.x*MU,(c.y-SUM)*MU,(c.z-ZM)*MU}; q.fx=c.f;q.sx=c.sx;q.sy=c.sy;q.W=W;q.H=H; return q; }
-static float EXPO=.36f,TOP=.90f,FILL=.60f;
+static float EXPO=.47f,TOP=.985f,FILL=.46f,NIGHT=2.9f;
 static inline float mine(float x){ x*=EXPO; x=(x*(2.51f*x+.03f))/(x*(2.43f*x+.59f)+.14f); float d=TOP*powf(cl(x),1/2.2f); float v=powf(d,2.1f),y=.5f*(v+sqrtf(v*v+.048f*v)); return -logf(1-min(y,.995f))/1.05f; } // the photograph's film curve, seen through this film's own curve
 struct Look{ V a,b; float h,ft; }; // in sky light, in the sun (both on the way to the film curve), ragged height (units over the foot), how early it sinks into the dark
 static inline V vv(peak::P p){ return {p.x,p.y,p.z}; }
 static inline float ragged(peak::P p){ return p.y+95*n3(p.x*.0045f,p.y*.0045f,p.z*.0045f)+38*n3(p.x*.017f,p.y*.017f,p.z*.017f); }
 static inline float lumi(V c){ return .25f*c.x+.6f*c.y+.15f*c.z; }
-static inline float footo(V b,peak::P p){ float l=mine(lumi(b)); float q=p.x/(p.z+5000); return .55f*S(.19f,.36f,-q)+.14f*S(.21f,.36f,q)+.13f*(.50f-cl(l*.9f))+.035f*n3(p.x*.003f,p.y*.003f,p.z*.003f); }
+static inline float footo(V b,peak::P p){ float l=mine(lumi(b)); float q=p.x/(p.z+5000); return .50f*S(.10f,.37f,-q)+.34f*S(.09f,.36f,q)+.13f*(.50f-cl(l*.9f))+.035f*n3(p.x*.003f,p.y*.003f,p.z*.003f); }
 struct Grains{ VF x,y,z,h,ft; vector<V> a,b; float area; vector<u32> ridge,face; }; static Grains T;
 static void mountain(const char*dir,const Cam*cs,int nc){ string d=dir; peak::load((d+"/matter_near.npy").c_str(),.5f,(d+"/matter_far.npy").c_str(),2.f); vector<peak::Cam> pc; for(int i=0;i<nc;i++) pc.push_back(pcam(cs[i])); peak::bake(pc.data(),nc);
   Hc.assign((size_t)CN*CN,0);
@@ -74,11 +74,20 @@ static void mountain(const char*dir,const Cam*cs,int nc){ string d=dir; peak::lo
   for(size_t g=0;g<N;g++){ size_t k=ok[(size_t)(g*(double)ok.size()/N)]; u32 i=ord[k]&65535,j=ord[k]>>16; float a=(i+h1(k*3+1))*cell-W*mg,b=(j+h1(k*3+2))*cell; peak::P dd=at(a,b),p=q.o+dd*dt[k]; T.x[g]=p.x/MU;T.y[g]=SUM+p.y/MU;T.z[g]=ZM+p.z/MU; T.a[g]=vv(peak::light(p,dd,1e5f,1,FILL)); T.b[g]=vv(peak::light(p,dd,-1e5f,1,FILL)); T.h[g]=ragged(p); T.ft[g]=footo(T.b[g],p);
     float y=p.y/MU; if(y>-4.5f&&p.z<600){ float e=H/2622.f*5; float wt=S(-4.5f,-.1f,y); if(peak::hit(q.o,at(a-e,b-e),3e4f)<0&&h1(g*5+9)<.10f+.9f*wt*wt*wt) rd[g]=1; else if(y<-.8f&&lumi(T.b[g])>1.2f&&h1(g*5+9)<.02f) rd[g]=2; } }
   for(size_t g=0;g<N;g++) if(rd[g]) (rd[g]==1?T.ridge:T.face).push_back(g); fprintf(stderr,"%zu ridge and %zu face places for the wind\n",T.ridge.size(),T.face.size()); }
-struct Surf{ V a,b; float h,ft,y,d,c; }; // one pixel of the ray marched mountain
-static void surface(const Cam&c,vector<Surf>&I,int sq){ peak::Cam q=pcam(c); I.resize((size_t)W*H);
+static const float T0=4.93f,TD=1.22f; static inline float yn(float y){ return cl(1+(y-SUM)/8.5f); } static inline float tstart(float y,float h){ return T0+.98f*powf(yn(y),1.3f)+.26f*h; }
+static inline float tland(float y){ return tstart(y,.6f)+TD*.93f; }
+static inline float front(float t){ float q=(t-T0-.13f-TD*.80f)/.98f; return q<=0?-1e9f:SUM+8.5f*(powf(cl(q),1/1.3f)-1)+(q>1?9:0); } // how high the mountain already stands
+struct Light{ float t,fr,fa,fb,fk; bool wide; // the light on the rock at one moment
+  Light(float t,bool w):t(t),wide(w){ fr=mix(160,-2900,SS((t-7.45f)/1.9f)); fa=w?.45f:.345f; fb=w?.86f:.575f; fk=mix(.62f,1,S(6.6f,8.7f,t)); }
+  float sun(float h,float y)const{ float m=S(fr-60,fr+70,h); return m+(1-m)*.50f*expf(-max(0.f,t-tland(y))*2.6f); }
+  V operator()(const V&a,const V&b,float h,float ft,float y,float v)const{ float m=S(fr-60,fr+70,h),age=t-tland(y),heat=.50f*expf(-max(0.f,age)*2.6f); float k=m+(1-m)*heat; V c=a*mix(NIGHT,1,m)+(b-a)*k; float u=S(fa,fb,v+ft)*fk; float g=powf(1-u,1.3f); { float e=1-.86f*u; c.x*=e*(1-.22f*u); c.y*=e*(1-.08f*u); c.z*=e; } auto o=[&](float x){ return -logf(1-min(.995f,g*(1-expf(-1.05f*mine(x)))))/1.05f; }; return {o(c.x),o(c.y),o(c.z)}; } };
+struct Surf{ V o; float y,d,c; }; // one pixel of the ray marched mountain
+// every ray gets its light and its film curve before the rays of a pixel are averaged: smooth edges of bright snow against black
+static void surface(const Cam&c,vector<Surf>&I,int sq,const Light&li){ peak::Cam q=pcam(c); I.resize((size_t)W*H);
   #pragma omp parallel for schedule(dynamic,4)
-  for(int j=0;j<H;j++)for(int i=0;i<W;i++){ Surf s{}; float n=sq*sq; s.d=1e9f; for(int k=0;k<sq*sq;k++){ u32 h=j*1000003u+i*7919u+k*104729u; peak::P d=peak::nrm({(i+(k%sq+h1(h))/sq-q.sx)/q.fx,-(j+(k/sq+h1(h+1))/sq-q.sy)/q.fx,1}); float t=peak::hit(q.o,d,3e4f); if(t<0){ if(k==sq&&s.c==0) break; continue; } peak::P p=q.o+d*t; V b=vv(peak::light(p,d,-1e5f,1,FILL)); s.a=s.a+vv(peak::light(p,d,1e5f,1,FILL)); s.b=s.b+b; if(s.c==0||s.c==5){ s.h+=ragged(p); s.ft+=footo(b,p); s.y+=SUM+p.y/MU; } s.d=min(s.d,ZM+p.z/MU-c.z); s.c++; }
-    if(s.c>0){ float m=s.c>5?.5f:1; s.h*=m;s.ft*=m;s.y*=m; s.a=s.a*(1/n);s.b=s.b*(1/n); s.c/=n; } I[(size_t)j*W+i]=s; } }
+  for(int j=0;j<H;j++)for(int i=0;i<W;i++){ Surf s{}; float n=sq*sq,ft=0,v=(j+.5f-OFF)/HS; int nf=0; s.d=1e9f; for(int k=0;k<sq*sq;k++){ u32 h=j*1000003u+i*7919u+k*104729u; peak::P d=peak::nrm({(i+(k%sq+h1(h))/sq-q.sx)/q.fx,-(j+(k/sq+h1(h+1))/sq-q.sy)/q.fx,1}); float t=peak::hit(q.o,d,3e4f); if(t<0){ if(k==sq&&s.c==0) break; continue; }
+      peak::P p=q.o+d*t; float y=SUM+p.y/MU,hh=ragged(p),kk=li.sun(hh,y); s.d=min(s.d,ZM+p.z/MU-c.z); s.y+=y; s.c++; bool f=nf<2; V b{0,0,0},a{0,0,0}; if(f||kk>.004f) b=vv(peak::light(p,d,-1e5f,1,FILL)); if(f){ ft=(ft*nf+footo(b,p))/(nf+1); nf++; } if(kk<.996f) a=vv(peak::light(p,d,1e5f,1,FILL)); else a=b; if(!f&&kk<=.004f) b=a; V L=li(a,b,hh,ft,y,v); s.o=s.o+V{1-expf(-1.05f*L.x),1-expf(-1.05f*L.y),1-expf(-1.05f*L.z)}; }
+    if(s.c>0){ s.y/=s.c; auto g=[&](float x){ return -logf(1-min(x/n,.995f))/1.05f; }; s.o={g(s.o.x),g(s.o.y),g(s.o.z)}; s.c/=n; } I[(size_t)j*W+i]=s; } }
 // ---------------------------------------------------------------- crystal: a small piece of ice, a light inside
 static V PN[4][16]; static float PD[4][16];
 static void crystals(){ for(int v=0;v<4;v++)for(int j=0;j<16;j++){ float z=1-2*(j+.5f)/16,a=j*2.399963f+v; float r=sqrtf(1-z*z); V n=nrm({r*cosf(a)+.55f*(h1(j*31+v*7)-.5f),r*sinf(a)+.55f*(h1(j*37+v*11)-.5f),z+.55f*(h1(j*41+v*13)-.5f)}); PN[v][j]=n; PD[v][j]=.70f+.24f*h1(j*43+v*17); } }
@@ -122,12 +131,6 @@ static Now now(float t,const Cam&c){ Now n; n.t=t; float d=SD(t); n.o=unproj(c,F
 static inline void swarm(const Now&n,float&x,float&y,float&z){ float a=x*n.ca-z*n.sa,b=x*n.sa+z*n.ca; x=a;z=b; float A=n.wa,t=n.wt; { float u=x*.301f+y*.622f+z*.723f,v=x*.900f-y*.436f,w=x*.315f+y*.651f-z*.691f; u*=1+.35f*A; v*=1-.95f*A; w*=1-.50f*A; x=u*.301f+v*.900f+w*.315f; y=u*.622f-v*.436f+w*.651f; z=u*.723f-w*.691f; } // shears one after the other: folds and eddies, nothing is squeezed
   y+=A*.75f*sinf(.80f*z+.9f*t+.4f); x+=A*.60f*sinf(1.15f*y-1.1f*t+1.9f); z+=A*.62f*sinf(1.35f*x+.8f*t); y+=A*.30f*sinf(2.4f*x+1.7f*z-1.3f*t); x+=A*.21f*sinf(3.3f*y-1.6f*z+1.5f*t+.7f); z+=A*.17f*sinf(4.6f*y+2.1f*x-1.9f*t);
   y+=A*.075f*sinf(7.3f*x-3.7f*z+2.3f*t); x+=A*.062f*sinf(9.1f*y+4.3f*z-2.6f*t); x+=n.o.x;y+=n.o.y;z+=n.o.z; }
-static const float T0=4.93f,TD=1.22f; static inline float yn(float y){ return cl(1+(y-SUM)/8.5f); } static inline float tstart(float y,float h){ return T0+.98f*powf(yn(y),1.3f)+.26f*h; }
-static inline float tland(float y){ return tstart(y,.6f)+TD*.93f; }
-static inline float front(float t){ float q=(t-T0-.13f-TD*.80f)/.98f; return q<=0?-1e9f:SUM+8.5f*(powf(cl(q),1/1.3f)-1)+(q>1?9:0); } // how high the mountain already stands
-struct Light{ float t,fr,fa,fb,fk; bool wide; // the light on the rock at one moment
-  Light(float t,bool w):t(t),wide(w){ fr=mix(160,-2900,SS((t-7.45f)/1.9f)); fa=w?.50f:.43f; fb=w?.84f:.74f; fk=mix(.62f,1,S(6.6f,8.7f,t)); }
-  V operator()(const V&a,const V&b,float h,float ft,float y,float v)const{ float m=S(fr-60,fr+70,h),age=t-tland(y),heat=.50f*expf(-max(0.f,age)*2.6f); float k=m+(1-m)*heat; V c=a*mix(1.9f,1,m)+(b-a)*k; float u=S(fa,fb,v+ft)*fk; float g=(1-u)*(1-u); g*=mix(1,1-u,.5f); return {mine(c.x)*g,mine(c.y)*g,mine(c.z)*g}; } };
 int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v[6]),f1=atoi(v[7]),fs=atoi(v[8]); if(c>9) LV=atoi(v[9]); mkdir(v[2],0755); clockinit(); crystals(); bool wide=W>H; HS=wide?min((float)H,W*9/16.f):H; OFF=(H-HS)/2; FX=wide?.66f:.5f; FY=wide?(OFF+.30f*HS)/H:.27f; FL=wide?HS*1.75f:W*2.45f; { Cam cs[4]={cam(5.6f),cam(6.4f),cam(7.4f),cam(10)}; mountain(v[1],cs,4); }
   int nt=omp_get_max_threads(); vector<Pic> P(nt); for(auto&p:P) p.init(); Pic B; B.init(); VF A0,A1,TT; int have=-1; float px=HS*(wide?1.5f:1.f)/2622.f; vector<Surf> sf; float sfz=1e9f; const float SH=.5f/min(FPS,60.f)*(FPS<30?.5f:1);
   vector<int> todo; if(getenv("LIST")){ FILE*q=fopen(getenv("LIST"),"r"); int a; while(fscanf(q,"%d",&a)==1) todo.push_back(a); fclose(q); } else for(int a=f0;a<=f1;a+=fs) todo.push_back(a);
@@ -158,7 +161,7 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
         #pragma omp parallel for schedule(dynamic,16)
         for(long i=0;i<N;i++) one(g[i],P[omp_get_thread_num()],false); } }
     // ------------------------ all grains as points
-    float pw=1-cw; bool fly=t2>T0; float fr_=front(t); Light li(t,wide); bool sur=t>T0+.6f; if(sur&&sfz!=C.z){ surface(C,sf,getenv("SPP")?atoi(getenv("SPP")):4); sfz=C.z; } E*=mix(2.5f,1,S(10.5f,16.5f,pr))*(1-.42f*S(3.95f,4.25f,t)*(1-S(4.4f,4.9f,t))); float base=E*px*px*7000.f; bool fine=N<=65536; 
+    float pw=1-cw; bool fly=t2>T0; float fr_=front(t); Light li(t,wide); bool sur=t>T0+.6f; if(sur&&sfz!=C.z){ surface(C,sf,getenv("SPP")?atoi(getenv("SPP")):4,li); sfz=C.z; } E*=mix(2.5f,1,S(10.5f,16.5f,pr))*(1-.42f*S(3.95f,4.25f,t)*(1-S(4.4f,4.9f,t))); float base=E*px*px*7000.f; bool fine=N<=65536; 
     float thr=1+.80f*S(3.3f,4.5f,t); float gA=T.area*powf((ZM-cam(10).z)/(ZM-C.z),2);
     if(pw>0){
     #pragma omp parallel for schedule(dynamic,1)
@@ -185,7 +188,7 @@ int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v
         float far_=fly&&SE[0][i]>0?S(.20f,.80f,SE[0][i]):0; float ps=mix(min(12.f,powf(sd*i0_,1.6f)),1,far_); __m128 col=_mm_setr_ps(cr*I,cg*I,cb*I,0)*_mm_set1_ps(ps*al*S(.16f,.5f,d0)); float r=min(260.f*px,ap*C.f*fabsf(i0_-1/zf)); r=sqrtf(r*r+powf(r0*.8f*C.f*i0_,2)*(1-far_)); float dx=x1-x0,dy=y1-y0,len=sqrtf(dx*dx+dy*dy); int M=min(56,1+(int)(len/max(1.15f,r*.45f))); if(M==1){ dab(O,x0+dx*.5f,y0+dy*.5f,r,col,fine); continue; } col=col*_mm_set1_ps(1.f/M); float j=h1(g*31); for(int k=0;k<M;k++){ float s=(k+j)/M; dab(O,x0+dx*s,y0+dy*s,r,col,fine); } } } }
     if(sur){ // the rock itself takes over from the grains that have landed
       #pragma omp parallel for schedule(dynamic,8)
-      for(int j=0;j<H;j++)for(int i=0;i<W;i++){ const Surf&q=sf[(size_t)j*W+i]; if(q.c<=0) continue; float tl=tland(q.y),ho=S(tl+.12f,tl+.72f,t); if(ho<=0) continue; V cc=li(q.a,q.b,q.h,q.ft,q.y,(j+.5f-OFF)/HS); float*o=&P[0].b[0][((size_t)(j+4)*P[0].w[0]+i+4)*4]; o[0]+=cc.x*ho;o[1]+=cc.y*ho;o[2]+=cc.z*ho; } }
+      for(int j=0;j<H;j++)for(int i=0;i<W;i++){ const Surf&q=sf[(size_t)j*W+i]; if(q.c<=0) continue; float tl=tland(q.y),ho=S(tl+.12f,tl+.72f,t); if(ho<=0) continue; const V&cc=q.o; float*o=&P[0].b[0][((size_t)(j+4)*P[0].w[0]+i+4)*4]; o[0]+=cc.x*ho;o[1]+=cc.y*ho;o[2]+=cc.z*ho; } }
     // ------------------------ together, glow, film curve
     for(int l=0;l<NL;l++){ size_t n=P[0].b[l].size();
       #pragma omp parallel for simd
