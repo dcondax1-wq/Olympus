@@ -1,0 +1,42 @@
+{
+ "pictures": "Rendered by us in Blender (agency/demos_home/).",
+ "models_textures_skies": {
+  "source": "https://polyhaven.com",
+  "license": "CC0 1.0 (free for any use, no credit required)",
+  "models": [
+   "electric_stove",
+   "vintage_electric_kettle",
+   "pot_enamel_01",
+   "wooden_bowl_01",
+   "lemon",
+   "ceramic_vase_01",
+   "ceramic_vase_03",
+   "wooden_cutting_board",
+   "potted_plant_01",
+   "potted_plant_02",
+   "potted_plant_04",
+   "brass_pot_01",
+   "jug_01",
+   "wall_clock",
+   "painted_wooden_chair_01",
+   "wooden_stool_01",
+   "rubber_boots",
+   "rubber_duck_toy",
+   "wooden_spoon",
+   "wooden_bucket_01",
+   "all_purpose_cleaner"
+  ]
+ },
+ "fonts": [
+  {
+   "name": "Caprasimo",
+   "license": "SIL Open Font License 1.1",
+   "file": "caprasimo-OFL.txt"
+  },
+  {
+   "name": "Atkinson Hyperlegible Next",
+   "license": "SIL Open Font License 1.1",
+   "file": "atkinsonhyperlegiblenext-OFL.txt"
+  }
+ ]
+}

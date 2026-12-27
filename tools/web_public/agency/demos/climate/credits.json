@@ -1,0 +1,60 @@
+{
+ "pictures": "Rendered by us in Blender (agency/demos_home/).",
+ "models_textures_skies": {
+  "source": "https://polyhaven.com",
+  "license": "CC0 1.0 (free for any use, no credit required)",
+  "models": [
+   "sofa_02",
+   "throw_pillows_01",
+   "mid_century_lounge_chair",
+   "modern_coffee_table_01",
+   "wooden_bookshelf_worn",
+   "book_encyclopedia_set_01",
+   "potted_plant_01",
+   "potted_plant_02",
+   "potted_plant_04",
+   "hanging_picture_frame_03",
+   "fancy_picture_frame_01",
+   "tea_set_01",
+   "ceramic_vase_01",
+   "ceramic_vase_03",
+   "electric_stove",
+   "vintage_electric_kettle",
+   "brass_pot_01",
+   "pot_enamel_01",
+   "wooden_bowl_01",
+   "food_pears_asian_01",
+   "lemon",
+   "jug_01",
+   "painted_wooden_chair_01",
+   "wall_clock",
+   "side_table_01",
+   "Ottoman_01",
+   "rubber_duck_toy",
+   "painted_wooden_shelves",
+   "drawer_cabinet",
+   "painted_wooden_nightstand",
+   "wicker_basket_01",
+   "wicker_basket_02",
+   "all_purpose_cleaner",
+   "plastic_bottle_gallon",
+   "cardboard_box_01",
+   "metal_toolbox",
+   "wooden_bucket_01",
+   "vintage_suitcase",
+   "rubber_boots",
+   "wooden_ladder",
+   "Rockingchair_01",
+   "wooden_stool_01",
+   "television_02",
+   "fir_sapling_medium"
+  ]
+ },
+ "fonts": [
+  {
+   "name": "Jost",
+   "license": "SIL Open Font License 1.1",
+   "file": "jost-OFL.txt"
+  }
+ ]
+}
