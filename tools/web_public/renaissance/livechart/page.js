@@ -6,6 +6,10 @@
   if (/\/renaissance\/(home|today)\.html$/.test(from)) { back.href = from.split('/').pop(); back.setAttribute('aria-label', 'Back to Home'); }
   function start(today) {
     if (!window.LIVE || !window.DESK) return;
+    var way = {}, all = today && today.sessions || {};
+    Object.keys(all).forEach(function (d) { if (all[d].way) way[d] = all[d].way; });
+    window.NQ_TODAY = today || undefined;                      /* the day's news list, also when it is empty */
+    window.NQ_USUAL = way;                                     /* the usual day for the Clock tool */
     var L = window.LIVE.create({ today: today, base: '../nq/' }), pc = false;
     try { pc = !!L.link(); } catch (e) { /* no link saved */ }
     window.DESK.more = [{ name: pc ? 'My PC' : 'Connect my PC', note: pc ? 'link settings' : 'live prices', go: function () { location.href = '../nq/pair.html'; } }];

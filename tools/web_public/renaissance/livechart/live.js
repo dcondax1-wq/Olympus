@@ -180,8 +180,12 @@
       const open = D.raw.some((m) => m.steps[m.steps.length - 1].s === 'on'), key = n + ':' + (o5 ? o5.t : 0) + (open && o5 ? ':' + o5.h + ':' + o5.l : ''); if (!bar && key === D._plk) return; D._plk = key;
       const B = D.bars.map((b) => [b.t + D.off, b.o, b.h, b.l, b.c]); if (o5) B.push([o5.t + D.off, o5.o, o5.h, o5.l, o5.c]); if (!B.length) return;
       const T0 = D.bars.length && D.bars[0].t === D.t0 ? D.bars[0].o : D.first; root.DESK_DATA.line[ID] = [T0, Math.round(sess.vix.close / 100 / Math.sqrt(252) * T0 * 1e4) / 1e4, sess.vix.close];
-      const S = PL.session(sess.plan.ctx, B, (O.typ || sess.plan.typ), { now: D.nowT + D.off, ones: D.mins.filter((m) => !m.open).map((m) => [m.t + D.off, m.o, m.h, m.l, m.c]) }); D.raw = S.mock; const f0 = o5 ? o5.t + D.off : 0;
+      const ones = () => D.mins.filter((m) => !m.open).map((m) => [m.t + D.off, m.o, m.h, m.l, m.c]);
+      const S = PL.session(sess.plan.ctx, B, (O.typ || sess.plan.typ), { now: D.nowT + D.off, ones: ones() }); D.raw = S.mock; let at1 = null; const f0 = o5 ? o5.t + D.off : 0;
       const mock = S.mock.map((m) => { const z = m.steps[m.steps.length - 1]; if (z.s === 'on') return { ...m, steps: m.steps.concat({ t: D.tEnd + D.off + 86400, s: 'won', c: 'won.open', x: z.e, usd: 0 }) };   // a running trade has no end yet: far away, so nothing can show it
+        if (o5 && z.t === f0 + 1 && /^(won|lost)$/.test(z.s) && !m.steps.some((q) => q.c === 'on')) {   // opened and over inside this very candle: the planner keeps one step for that moment, so its entry is read from the candle's opening price
+          const sg = m.steps.find((q) => q.c === 'signal'), I = at1 || (at1 = PL.session(sess.plan.ctx, B.slice(0, -1).concat([[f0, o5.o, o5.o, o5.o, o5.o]]), (O.typ || sess.plan.typ), { now: f0 + 1, ones: ones() }).mock), w = I.find((q) => q.kind === m.kind && q.side === m.side && q.steps.some((x) => x.c === 'on' && x.t === z.t) && (!sg || q.steps.some((x) => x.c === 'signal' && x.t === sg.t)));
+          if (w) return { ...m, steps: m.steps.slice(0, -1).concat(w.steps.find((x) => x.c === 'on'), { ...z, t: f0 + BAR }) }; }
         if (o5 && z.t === f0 + 1 && /\.(stop|be|target)$/.test(z.c)) return { ...m, steps: m.steps.slice(0, -1).concat({ ...z, t: f0 + BAR }) }; return m; });   // the record books an exit when that candle ends
       doc.days[ID] = { mock, levels: S.levels }; D._pl = null; D._desk = {}; for (const k of ['ema', 'sr', 'macd']) root.DESK_DATA.record[k][ID].with = null;
       for (const m of mock) { const z = m.steps[m.steps.length - 1], on = m.steps.find((q) => q.c === 'on'); if (!on || z.c === 'won.open' || !/^(won|lost)$/.test(z.s)) continue;

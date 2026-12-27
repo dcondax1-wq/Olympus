@@ -15,7 +15,7 @@
 <!-- THE LIVE CHART (owner 2026-12-26: picked "The analyst", "You can build one", "Put it on tonight"). Read only: it places, sizes and arms nothing.
      Prices: his own PC over his private link (nq/chartdata.js, docs/CHART_LIVE_LINK.md), else the last recorded session from the site's own files.
      No real-time price is ever in the public site. Dark on purpose, like the films. livechart/*.js are packed by tools/livechart_today.py (the day file) and by the lead: edit the sources, not these. -->
-<link rel="stylesheet" href="livechart/look.css?v=1">
+<link rel="stylesheet" href="livechart/look.css?v=2">
 <style>
 :root{--back:64px}
 #back{position:absolute;z-index:5;left:var(--sal);top:var(--sat);width:64px;height:64px;display:grid;place-items:center;color:#a7b0b9}
@@ -36,8 +36,9 @@
 <div id="days" role="listbox" hidden></div>
 <script src="livechart/kit.js?v=1"></script>
 <script src="../nq/chartdata.js?v=3"></script>
-<script src="livechart/live.js?v=1"></script>
-<script src="livechart/desk.js?v=1"></script>
-<script src="livechart/page.js?v=1"></script>
+<script src="livechart/live.js?v=2"></script>
+<script src="livechart/desk.js?v=2"></script>
+<script src="livechart/tools.js?v=1"></script>
+<script src="livechart/page.js?v=2"></script>
 </body>
 </html>
