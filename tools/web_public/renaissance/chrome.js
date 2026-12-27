@@ -33,7 +33,7 @@
   if (framed) html.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: the host's frame (chrome.css: no tab bar room, no lift)
   // three Renaissance pages were drawn without the bottom bar (t-feel 12-25): they get the bar only, their own top row stays. Asked for by
   // feel.js. Home (its cards are the switcher), the films and the full-screen 3D views keep none.
-  var BARE = { 'renaissance/personal.html': 'home', 'renaissance/portfolio.html': 'home', 'renaissance/night.html': 'jarvis' }[path];
+  var BARE = { 'renaissance/personal.html': 'home', 'renaissance/portfolio.html': 'home', 'renaissance/night.html': 'jarvis' }[path] || html.getAttribute('data-oc-own');   // <html data-oc-own="agency">: a tool page with its own back link and light / dark button (12-26): the bottom bar only
   if (!BASE || framed || (top === 'renaissance' && !BARE) || PUBLIC.test(path) || html.hasAttribute('data-oc-off')) { W.OlyChrome = { on: false }; return; }
 
   // the area of a folder: [area, back label, back page (renaissance/), tab id]

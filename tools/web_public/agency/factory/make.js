@@ -9,7 +9,8 @@ let toastT = 0;
 function say(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2600); }
 async function bytes(path) { const r = await fetch(path); if (!r.ok) throw new Error(path); return new Uint8Array(await r.arrayBuffer()); }
 function dataUrl(b, type) { return new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(new Blob([b], { type })); }); }
-function font(f) { if (!fonts.has(f)) fonts.set(f, bytes(`fonts/${f}.woff2`).then((b) => dataUrl(b, 'font/woff2'))); return fonts.get(f); }
+// a font that did not arrive: the look shows in the phone's own letters, and the next drawing asks for it again
+function font(f) { if (!fonts.has(f)) fonts.set(f, bytes(`fonts/${f}.woff2`).then((b) => dataUrl(b, 'font/woff2')).catch(() => { fonts.delete(f); return 'data:,'; })); return fonts.get(f); }
 
 // ---------- one intake -> one site (files + pictures)
 function site(look) { return E.siteFromIntake(intake, look, photos.map(({ src, alt, own_alt, w, h }) => ({ src, alt, own_alt, w, h })), logo ? logo.src : ''); }
