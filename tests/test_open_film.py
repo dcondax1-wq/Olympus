@@ -84,12 +84,13 @@ check("d. sw.js: isFilm covers the film, its animated copy, the intro and the so
 intro = open(os.path.join(WEB, "renaissance", "assets", "olympus-intro.mp4"), "rb").read()
 mv = intro.find(b"mvhd")
 INTRO_S = (int.from_bytes(intro[mv + 20:mv + 24], "big") / max(1, int.from_bytes(intro[mv + 16:mv + 20], "big"))) if mv > 0 else 0
-check("e. the intro file ('Ascent', 12-24): H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 8-32 MB, ~21.9 s",
+check("e. the intro file ('Sixteen million', 12-27): H.264 + his song as its own sound track (AAC), moov before mdat (plays while it downloads), 8-32 MB, 10.2 s",
       b"avc1" in intro and b"mp4a" in intro and 0 < intro.find(b"moov") < intro.find(b"mdat") and 8e6 < len(intro) < 32e6
-      and 21.5 < INTRO_S < 22.5, (len(intro), INTRO_S))
-hdr = open(os.path.join(WEB, "renaissance", "assets", "olympus-intro-hdr.mp4"), "rb").read()
-check("e. the HDR copy for his iPhone's screen: HEVC (hvc1) + the same song, moov before mdat, 8-32 MB",
-      b"hvc1" in hdr and b"mp4a" in hdr and 0 < hdr.find(b"moov") < hdr.find(b"mdat") and 8e6 < len(hdr) < 32e6, len(hdr))
+      and 10.1 < INTRO_S < 10.3, (len(intro), INTRO_S))
+for fn, tag in (("olympus-intro-hevc.mp4", b"hvc1"), ("olympus-intro-wide-hevc.mp4", b"hvc1"), ("olympus-intro-wide.mp4", b"avc1")):
+    f2 = open(os.path.join(WEB, "renaissance", "assets", fn), "rb").read()
+    check(f"e. {fn} (12-27: 10-bit HEVC for Apple screens, H.264 for the rest; tall = phone, wide = Mac and PC): the same song, moov before mdat, 8-45 MB",
+          tag in f2 and b"mp4a" in f2 and 0 < f2.find(b"moov") < f2.find(b"mdat") and 8e6 < len(f2) < 45e6, len(f2))
 song = open(os.path.join(WEB, "renaissance", "assets", "olympus-song.m4a"), "rb").read()
 check("e. the song file (the source of the film's sound track): AAC, moov before mdat, 0.3-1.5 MB",
       b"mp4a" in song and 0 < song.find(b"moov") < song.find(b"mdat") and 3e5 < len(song) < 1.5e6, len(song))
@@ -132,7 +133,7 @@ check("e. forge.js: the one film (its own sound) + its animated copy, three-tap 
       "assets/olympus-intro.mp4?v=" in forge and "olympus-cascade-anim.webp?v=" in forge and "v.muted = false" in forge
       and "AudioContext" not in forge and "createBufferSource" not in forge and "decodeAudioData" not in forge
       and "taps.length >= 3" in forge and "sessionStorage.setItem('ren.forge'" not in forge and "visibilitychange" in forge
-      and "assets/olympus-intro-hdr.mp4?v=" in forge and "(dynamic-range: high)" in forge and "[FILM, STD]" in forge   # HDR first, the standard film as the way back
+      and "assets/olympus-intro-hevc.mp4?v=" in forge and "assets/olympus-intro-wide-hevc.mp4?v=" in forge and "[FILM, STD]" in forge   # 10 bit first, H.264 as the way back
       and "el.addEventListener('click', unlock)" in forge and "W.addEventListener(evs[i], unlock" in forge)   # an iPhone: the cover takes the tap's click
 fs = open(os.path.join(WEB, "renaissance", "fullscreen.js"), encoding="utf-8").read()
 a11y = open(os.path.join(WEB, "olympus", "a11y.js"), encoding="utf-8").read()
@@ -151,8 +152,8 @@ for name, page in (("Home", home), ("classic Home (today.html)", today)):
           "#forge::before{" in css and "top:-160px;bottom:-160px;background:#000" in css
           and "html.forge-on,html.forge-on body{overflow:hidden;background:#000!important}" in css
           and "html.forge-on::after{display:none!important}" in css)
-    check(f"j. {name}: the film fills every phone (no letterbox bars); only a tablet or computer shows all of it",
-          "min-aspect-ratio:1/2" not in css and "@media (min-aspect-ratio:3/4){#forge video,#forge img{object-fit:contain}}" in css)
+    check(f"j. {name}: the film fills every screen, tall or wide (no letterbox bars; 12-27 a computer has its own wide film)",
+          "min-aspect-ratio:1/2" not in css and "object-fit:contain" not in css and "object-fit:cover" in css and "(min-aspect-ratio: 1/1)" in forge)
 check("j. theme.js: the light-mode strip under the clock never covers a full-screen intro (it was the white bar on the black film)",
       'html[data-scheme="light"]:not(.forge-on):not(.oly-intro-on)::after' in theme and 'html[data-scheme="light"]::after' not in theme)
 check("j. theme.js + forge.js: the phone's bar colour is black while the film plays, the page's own colour after it",
@@ -186,7 +187,7 @@ if shutil.which("ffmpeg"):
         mid = sum(fr[FH // 3 * FW:2 * FH // 3 * FW]) / ((2 * FH // 3 - FH // 3) * FW)
         if (top > 170 or bot > 170) and mid < 120:
             edge.append((k / 10, round(top), round(mid), round(bot)))
-    check("j. the film: no light bar at its top or bottom edge in any frame (10 frames a second checked)", nfr > 200 and not edge, (nfr, edge[:5]))
+    check("j. the film: no light bar at its top or bottom edge in any frame (10 frames a second checked)", nfr > 95 and not edge, (nfr, edge[:5]))
     # l. owner 12-19 "nothing is that gold stuff": every film frame (4 a second) through the gold rule of tools/gold_scan.py
     # (hue 38-55 deg, saturation >= 30 %, lightness 35-80 %); the sources (tools/films) draw the core / title / underline in neon purple
     try:

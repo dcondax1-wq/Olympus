@@ -32,7 +32,7 @@ srv.listen(0, '127.0.0.1', async () => {
     say('c. nothing says a trade happens by itself', !/by itself|keep-alive (on|does)/i.test(body));
     const up = await p.locator('#haUpL .hs-row').count(); say('c. Coming up shows two or three rows, or is folded away', up >= 2 && up <= 3 || await p.evaluate(() => document.querySelector('#haUp').hidden), up);
     const v0 = await p.evaluate(vids); await p.evaluate(() => document.querySelector('#card-planner').scrollIntoView({ block: 'center' })); await p.waitForTimeout(1500); const v1 = await p.evaluate(vids);
-    say('c. one video at a time: the summit, then the tile in the middle', v0.join() === 'hs-home-a.mp4' && v1.length === 1 && /^hs-home-a-/.test(v1[0]), [v0, v1]);
+    say('c. one video at a time: the summit, then the tile in the middle', v0.join() === 'hs-home-peak.mp4' && v1.length === 1 && /^hs-home-a-/.test(v1[0]), [v0, v1]);
     await p.fill('#wfind', 'payout'); const n = await p.locator('#wres a').count(); await p.fill('#wfind', 'zzqq'); const none = await p.innerText('#wres'); await p.fill('#wfind', '');
     say('c. find: a word finds pages, nonsense says so, empty closes it', n > 0 && /Nothing called/.test(none) && await p.evaluate(() => document.querySelector('#wres').hidden), [n, none]);
     const d = await p.evaluate(() => WALLET.diffOf({ acc: { A: 400 }, dec: 1, ag: 30 }, { acc: { A: 460, B: 10 }, dec: 2, ag: 28 }).map((x) => x.v)), same = await p.evaluate(() => WALLET.diffOf({ acc: { A: 1 }, dec: 1, ag: 3 }, { acc: { A: 1 }, dec: 1, ag: 3 }).length);

@@ -6,13 +6,13 @@
    Owner 12-18 ~16:00 ET: "I don't hear the sound".
    One file for BOTH Homes (home.html and the classic today.html: <div id="forge"> + this script right after it, parser-blocking).
 
-   ONE FILM WITH HIS SONG IN IT, 'ASCENT' (owner 12-24 ~18:38 ET "Make the intro screen ... better. Higher quality, change the effects,
-   videos and all", 19:12 ET "a little quicker, improved effects and quality"): a spark falls into black water, an avenue of glass candles
-   rises, the orb wakes, a dive through light, and at the song's drop the summit with the name. 21.9 s, 60 fps, 1206 x 2622 = his iPhone 16
-   Pro's own pixels, ray traced by our own renderer (tools/films/ascent). One Olympus part, every shot once, no account, no balance.
-   TWO FILES, one picture: olympus-intro-hdr.mp4 (HEVC 10-bit HLG, for HDR screens) and olympus-intro.mp4 (H.264, every other screen and
-   the fallback).
-   THE SONG IS THE FILM'S OWN SOUND TRACK (it starts two bars into his song, so the drop falls on the summit, and fades out with the last picture):
+   ONE FILM WITH HIS SONG IN IT, 'SIXTEEN MILLION' (owner 12-27 ~00:00 ET, his pick of five: "go with 1, the 16 million, and make sure the
+   mountain looks as real as possible. All the quality is to its maximum tier for both my computer, my MacBook, and my phone. I want all the
+   spacing perfect"): one grain of ice splits 24 times, 16.7 million grains pour down as a river and land as the mountain, first light runs
+   down it, the wind takes snow off the top. 10.2 s, 60 fps, nothing written on it. Before: 'Ascent' (12-24, pink, 21.9 s).
+   TWO SHAPES, each drawn for itself: tall 1206 x 2622 = his iPhone 16 Pro's own pixels (phone, upright iPad), wide 16:10 (Mac, PC, iPad on
+   its side). Each as HEVC 10 bit (no steps in the dark; Apple and most new screens) and H.264 (every other browser and the way back).
+   THE SONG IS THE FILM'S OWN SOUND TRACK (11.72 to 21.92 s of his song: the turn at 5.2 s is the landing, the answer at 7.8 s the first light; it ends with the last picture):
    one file = one clock, and an iPhone plays a video's sound even on silent (the old Web Audio song was muted by the silent switch and
    needed its own touch). The rules an iPhone sets: a page's video may start by itself only without sound, and a touch lets it sound.
    So: the film starts silent by itself; his first touch anywhere turns its sound on where the film is (no restart); a touch on Home
@@ -35,11 +35,10 @@
      its address to itself (no referrer) or an old folder (jarvis/, hub/) is no app open; and not on a back/forward or a reload.
    The phone keeps one saved copy of the film and the stand-in (Cache API 'le-film-v1', read as blob: URLs; the film is saved after a
    network play, also a skipped one, never while it plays; the worker leaves these files alone): the next open starts at once.
-   Video refused (Low Power Mode): the film's last 6.7 s (the drop and the summit) as an animated image; his first touch then starts the real film, with its
+   Video refused (Low Power Mode): the film's last 5.6 s (the river, the landing and the summit) as an animated image; his first touch then starts the real film, with its
    sound, where the image is (a touch may start a video in Low Power Mode). Slow line and no saved copy: 6 s to start, else Home.
-   FILM -> PAGE (12-25, Home = the Mountain): Home's top picture is the film's own summit, same size, same place. The pictures end at END_S
-   (20.8 s) and the cover melts into the page by 21.3 s, before the file itself goes black, so the mountain never goes dark; the animated copy
-   (the film from ANIM_AT on) stops at the same picture. The song plays on to its own end.
+   FILM -> PAGE (12-27): Home's top picture IS the film's last picture (number 611), same size, same place on every screen (home-a.css
+   counts the same 'cover' the film uses), and the wind goes on blowing in its loop. The cover melts away over it, nothing jumps.
    NO LIGHT EDGES (owner 12-18 PM: "glitchy sometimes with white bars on the top or bottom"): while it plays the page behind is black, the
    cover reaches past the screen's edges, the light-mode strip under the clock stays off (theme.js) and the phone's bar colour is black;
    the film fills every phone (no letterbox). Never with Reduce Motion, inside a frame or under automation; ?intro=1 plays it now, ?intro=0 never, ?reel=0 = the opening film
@@ -47,12 +46,14 @@
 (function () {
   var d = document, H = d.documentElement, el = d.getElementById('forge'), q = location.search, W = window;
   if (!el) return;
-  var STD = 'assets/olympus-intro.mp4?v=7', HDRF = 'assets/olympus-intro-hdr.mp4?v=1', FILM = STD, ANIM = 'assets/olympus-cascade-anim.webp?v=4', BOX = 'le-film-v1';
+  var WIDE = false; try { WIDE = !!(W.matchMedia && matchMedia('(min-aspect-ratio: 1/1)').matches); } catch (e) {}   /* the same line as the page's own css */
+  var STD = WIDE ? 'assets/olympus-intro-wide.mp4?v=1' : 'assets/olympus-intro.mp4?v=8', TEN = WIDE ? 'assets/olympus-intro-wide-hevc.mp4?v=1' : 'assets/olympus-intro-hevc.mp4?v=1';
+  var FILM = STD, ANIM = WIDE ? 'assets/olympus-cascade-anim-wide.webp?v=1' : 'assets/olympus-cascade-anim.webp?v=5', BOX = 'le-film-v1';
   var OLD = ['assets/olympus-cascade.mp4?v=1', 'assets/olympus-cascade.mp4?v=2', 'assets/olympus-cascade-anim.webp?v=1', 'assets/olympus-reel.mp4?v=1',
     'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3', 'assets/olympus-intro.mp4?v=4',
-    'assets/olympus-intro.mp4?v=5', 'assets/olympus-intro.mp4?v=6', 'assets/olympus-cascade-anim.webp?v=2', 'assets/olympus-cascade-anim.webp?v=3',
-    'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
-  var FILM_END = 6.52, END_S = 20.8, SONG_S = 21.9, ANIM_S = 5.6, ANIM_AT = 15.2, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, AWAY_MS = 10 * 60 * 1000, CUT_S = 3, MOVE_MS = 20000;
+    'assets/olympus-intro.mp4?v=5', 'assets/olympus-intro.mp4?v=6', 'assets/olympus-intro.mp4?v=7', 'assets/olympus-intro-hdr.mp4?v=1', 'assets/olympus-cascade-anim.webp?v=2',
+    'assets/olympus-cascade-anim.webp?v=3', 'assets/olympus-cascade-anim.webp?v=4', 'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
+  var FILM_END = 6.52, END_S = 10.1, SONG_S = 10.2, ANIM_S = 5.6, ANIM_AT = 4.6, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, AWAY_MS = 10 * 60 * 1000, CUT_S = 3, MOVE_MS = 20000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
   var IOS = false, VOL = false;
@@ -68,8 +69,8 @@
     if (navigator.webdriver && !force) return;
   } catch (e) { return; }
   if (!v) return;
-  try {                              /* an HDR screen (iPhone, MacBook): the 10-bit HDR film; every other screen, and any trouble: the standard one */
-    if (W.matchMedia && matchMedia('(dynamic-range: high)').matches && v.canPlayType('video/mp4; codecs="hvc1.2.4.L150.B0"')) FILM = HDRF;
+  try {                              /* a browser that plays 10-bit HEVC: that copy (no steps in the dark sky); every other one, and any trouble: H.264 */
+    if (v.canPlayType('video/mp4; codecs="hvc1.2.4.L' + (WIDE ? '153' : '150') + '.B0"')) FILM = TEN;
   } catch (e) {}
   function abs(u) { try { return new URL(u, location.href).href; } catch (e) { return u; } }
   function bars() { try { if (W.OlyTheme && W.OlyTheme.paint) W.OlyTheme.paint(); } catch (e) {} }   /* the phone's bar colour: black under the film, the page's after */

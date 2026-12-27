@@ -2,15 +2,11 @@
    One idea: --hs-gut is the page's margin, so hero words, next step, search, tiles and lists all share the same two edges. */
 @media (min-width: 700px) {
   html[data-hs="home"] .hs { --hs-gut: max(36px, calc((100vw - max(1480px, 68vw)) / 2)); max-width: none; padding-bottom: 72px;
-    --hw-h: clamp(520px, 64svh, 900px); --hw-w: min(1500px, max(760px, 74vw)); --hw-x: 60%; }
+    --hw-h: clamp(520px, 70svh, 1100px); }
 
-  /* the summit, edge to edge: the sharp picture beside the words, the same sky carried on softly to both edges */
+  /* the summit: the wide film's last picture, edge to edge (home-a.css counts its place) */
   html[data-hs="home"] .hs-hero { height: var(--hw-h); }
-  html[data-hs="home"] .hs-hero::before { content: ""; position: absolute; z-index: -2; inset: -80px; background: url(assets/hs-home-a.webp?v=2) 50% 58% / cover no-repeat; filter: blur(44px); pointer-events: none; }
-  html[data-hs="home"] .hs-view[data-film] { inset: auto; left: var(--hw-x); top: calc(.36 * var(--hw-h) - .83 * var(--hw-w)); width: var(--hw-w); height: auto; min-height: 0; aspect-ratio: 1206 / 2150; background: none;
-    margin-left: calc(var(--hw-w) / -2); transform: none;
-    -webkit-mask-image: linear-gradient(to right, transparent, rgba(0,0,0,.3) 10%, #000 30%, #000 72%, rgba(0,0,0,.3) 91%, transparent); mask-image: linear-gradient(to right, transparent, rgba(0,0,0,.3) 10%, #000 30%, #000 72%, rgba(0,0,0,.3) 91%, transparent); }
-  html[data-hs="home"] .hs-view > * { height: 100%; }
+  html[data-hs="home"] .hs-view { --hs-lift: calc(var(--fh) * -.09); }
   .hs .hs-top { top: 18px; }
   .hs-top h1.ha-name { font-size: 17px; }
   .hs .hs-say { right: auto; width: min(46vw, 620px); bottom: clamp(36px, 9svh, 88px); }
@@ -53,16 +49,12 @@
 }
 /* words left, mountain right needs room; an upright iPad keeps the mountain in the middle and the words under it */
 @media (min-width: 700px) and (max-width: 999px) {
-  html[data-hs="home"] .hs { --hw-h: clamp(520px, 56svh, 720px); --hw-w: 112vw; --hw-x: 50%; }
-  html[data-hs="home"] .hs-view[data-film] { top: calc(.33 * var(--hw-h) - .83 * var(--hw-w)); }
+  html[data-hs="home"] .hs { --hw-h: clamp(520px, 62svh, 860px); }
+  html[data-hs="home"] .hs-view { --hs-lift: -5svh; }
   html[data-hs="home"] .hs-tiles { grid-template-rows: 300px; }
   .hs .hs-say { width: auto; right: var(--hs-gut); bottom: 32px; }
 }
 @media (min-width: 1000px) {
-  html[data-hs="home"] .hs { --hw-x: 66%; }
-  /* the words stand on one even shade from the left edge, not on a dark patch */
-  .hs .hs-say::before { display: none; }
-  html[data-hs="home"] .hs-hero::before { background: linear-gradient(to right, rgba(0,0,0,.62), rgba(0,0,0,.5) 38%, transparent 68%), url(assets/hs-home-a.webp?v=2) 50% 58% / cover no-repeat; }
   html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(216px, 17.5vw, 300px); }
   .hs .hs-tile[data-id="trading"] { grid-column: span 2; }
 }

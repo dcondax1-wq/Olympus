@@ -326,7 +326,7 @@ def allow_reviewed(f):
         return True
     if f["file"] == "agency/email/art.js" and f["kind"] == "phone":
         return True                           # drawing coordinates ("800 1000 1160"), not a number anyone can call
-    if f["file"] == "renaissance/assets/olympus-intro-hdr.mp4" and f["kind"] == "email" and len(f["value"]) <= 20:
+    if re.fullmatch(r"renaissance/assets/olympus-intro[\w-]*\.mp4", f["file"]) and f["kind"] == "email" and len(f["value"]) <= 20:
         return True                           # 8 bytes of compressed film that happen to look like an address
     # the Website Factory's concept sites (tools/site_factory.py, agency/f/<id>/): each shows ONE business's own public phone and
     # street address (OpenStreetMap listing) so its click-to-call works; never the owner (test_site_factory checks the facts come from the lead)
