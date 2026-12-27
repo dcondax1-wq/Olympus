@@ -2,7 +2,7 @@
  * WEEKLY COMMAND (2026-12-14): plus the Executive Monochrome builders (wcPanel, wcCheck, wcNum, wcBar, wcChip, wcEmpty, wcTabs, wcStrip ...)
  * every Planner module uses, the monochrome icon set, and the routing state (A.route, A.day). The contract: renaissance/WC_UI.md.
  * Text only: every value from the owner or a data file goes in with textContent / value, never as HTML. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 
 export const A = { tasks: [], st: C.blank(), M: null, econ: null, fin: [], paid: null, savedAt: 0, saveOk: true, render: () => {}, go: () => {}, route: 'weekly', sub: '', day: '', openGoal: null, openProject: null };
 
@@ -12,7 +12,7 @@ export const localEpoch = (day, hm) => { const [y, m, d] = day.split('-').map(Nu
 
 /* ------------------------------------------------------------------ storage: localStorage, every access in try/catch */
 export function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+export function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
 export function load() {
   let raw = lsGet(C.TASKS_KEY), list = [];
   if (raw) { try { list = JSON.parse(raw); } catch (e) { lsSet(C.TASKS_KEY + '.bad', raw); list = []; } }
@@ -119,6 +119,15 @@ export function h(tag, p, ...kids) {
   return e;
 }
 export function clear(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+/* THE SLOTS (wave 12-26): the places where the parts of plx/ plug in. One node per name for the whole visit: a redraw puts the SAME node back,
+   so a running timer or a half-typed line inside it lives on. Empty = not there at all (wc.css). plx/host.js fills them. */
+const SLOTS = new Map();
+export const SLOT_NAMES = ['today-top', 'today-mid', 'today-end', 'week-top', 'week-end', 'goals-top', 'goals-end', 'later-top', 'more-top'];
+export function slot(name) {
+  let n = SLOTS.get(name);
+  if (!n) { n = document.createElement('div'); n.className = 'wc-slot'; n.dataset.plx = name; SLOTS.set(name, n); }
+  return n;
+}
 const SVG = 'http://www.w3.org/2000/svg';
 const ICONS = {
   plus: 'M12 5v14M5 12h14', check: 'M5 12.5l4.2 4.2L19 7', x: 'M6 6l12 12M18 6L6 18', back: 'M14.5 6l-6 6 6 6', more: 'M5 12h.01M12 12h.01M19 12h.01',
@@ -176,7 +185,7 @@ export function bar(pct, label) { const b = h('div', { class: 'bar', role: 'prog
 export function savedNote(e) {
   clear(e); e.className = 'saved' + (A.saveOk ? '' : ' bad');
   const t = A.savedAt ? new Date(A.savedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
-  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone${t ? ' at ' + t : ''}, not synced. Back it up in More, Settings.` : 'Could not save on this phone (storage full or private mode): export a backup' }));
+  e.append(icon('phone'), h('span', { text: A.saveOk ? `Saved on this phone only${t ? ', ' + t : ''}. Back it up in Settings.` : 'Could not save on this phone (storage full or private mode): export a backup' }));
 }
 export const savedEl = () => { const e = h('p', { 'data-saved': '' }); savedNote(e); return e; };
 export const money = (v) => (v == null ? '—' : '$' + Math.round(v).toLocaleString('en-US'));
@@ -380,7 +389,7 @@ export function ico(name, size) { const s = icon(name); s.setAttribute('class', 
 export function wcPanel(o) {
   const p = o || {}, ph = h('div', { class: 'wc-ph' });
   if (p.icon) ph.appendChild(ico(p.icon));
-  ph.appendChild(h('h3', {}, h('span', { class: 'tt', text: p.title || '' }), p.q ? h('span', { class: 'q', text: ' ' + p.q }) : null));   // .q drops whole when the column is narrow (wc.css)
+  ph.appendChild(h('h3', { 'aria-level': '2' }, h('span', { class: 'tt', text: p.title || '' }), p.q ? h('span', { class: 'q', text: ' ' + p.q }) : null));   // .q drops whole when the column is narrow (wc.css)
   if (p.side != null) ph.appendChild(typeof p.side === 'string' ? h('span', { class: 'side', text: p.side }) : p.side);
   if (p.add) ph.appendChild(h('button', { type: 'button', class: 'add', 'aria-label': p.addLabel || 'Add', title: p.addLabel || 'Add', onclick: p.add }, ico('plus')));
   if (p.go) {

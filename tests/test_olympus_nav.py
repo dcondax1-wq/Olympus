@@ -66,7 +66,8 @@ def local_links(p: str) -> list:
     for u in LINK.findall(t):
         if re.match(r"^(https?:|mailto:|tel:|sms:|data:|javascript:|blob:|about:|//)", u) or re.search(r"[${}+<>]|'\s*\+|\(", u) or not u.strip():
             continue
-        r = os.path.normpath(os.path.join("" if rooted else base, u)).replace(os.sep, "/")
+        # "/x" = from the top of the site (GitHub Pages serves it at the root): 404.html is shown at any depth, so all its links are written so
+        r = os.path.normpath(os.path.join("" if rooted or u.startswith("/") else base, u.lstrip("/"))).replace(os.sep, "/")
         out.append((u, r))
     return out
 
@@ -135,6 +136,29 @@ def structure():
     return o
 
 
+# seen by a client, not by him (printed papers, the sample film, the two pictures he turns around): our Home button must not be on them
+CLIENT = {"agency/kit/film/hero.html", "agency/offers/paper/agreement-full.html", "agency/offers/paper/agreement.html", "agency/offers/paper/proposal.html", "agency/reviews/show.html",
+          "agency/seo/offer.html", "agency/seo/report.html"}
+
+
+def own_back(p: str, seen=()) -> bool:
+    """the page's own Back / Open Home link (in it, or drawn by the script beside it) ends on Home, a room or a page that has the way home itself"""
+    if p in seen or not exists(p):
+        return False
+    t, d = text(p), os.path.dirname(p)
+    if any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "renaissance/chrome.js")) or p == "renaissance/home.html" or re.match(r"renaissance/[a-z0-9]+\.html$", p):
+        return True
+    own = "".join(text(q) for q in (os.path.normpath(os.path.join(d, u)).replace(os.sep, "/") for u in re.findall(r'<script[^>]*src="([\w-]+\.js)', t)) if exists(q))
+    for tag in re.findall(r"<a [^>]*>", t + own):
+        m = re.search(r'href="([^"$]+)"', tag)
+        if m and re.search(r'class="(back|go)"|aria-label="Back', tag):
+            r = os.path.normpath(os.path.join("" if m[1].startswith("/") else d, m[1].lstrip("/"))).replace(os.sep, "/")
+            r = r if r.endswith(".html") else r + "/index.html"
+            if own_back(r, (*seen, p)):
+                return True
+    return False
+
+
 def reach(P, o):
     g = text("gate/index.html")
     arena_links = set(re.findall(r'data-to="hub/arena\.html\?a=([a-z]+)"', g))
@@ -148,7 +172,9 @@ def reach(P, o):
         if PUBLIC.match(p) or p == "gate/index.html":
             continue
         t = text(p)
-        if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav")):
+        if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav", "renaissance/chrome.js")) \
+                and p not in CLIENT and not own_back(p) \
+                and not (p == "deepfield/index.html" and "../renaissance/home.html" in text("deepfield/app.js")):   # Deep Field draws its own way back (12-25)
             lost.append(p)
     check("c. every Olympus page has the way home (gate-nav directly, or through a11y.js / agora-ui.js) or opts out on purpose", not lost, lost[:12])
     leak = [p for p in P if PUBLIC.match(p) and re.search(r"gate-nav\.js|olympus/a11y\.js|agora-ui\.js", text(p))]
@@ -223,8 +249,10 @@ def browser():
                 gone[u] = o["url"]
                 p.close()
             # 12-18 (owner: no way into an old screen): a group page opens its matching new tab (Trading for the NQ group), the rest Home
-            want = {u: ("/renaissance/trading.html?from=hub" if u == "hub/arena.html?a=nq" else "/" + NEWHOME + "?from=" + u.split("/")[0]) for u in gone}
-            check("d. an old app (Board, Fates, Ares, Help, retired Delphi) opens the new Olympus Home, a group page its new tab, saying where it came from",
+            # 12-26: each old app opens the current page with the same job (gate-nav.js NEWAPP), not just Home
+            want = {"board/": "/business/plan.html?from=board", "fates/": "/business/goals.html?from=fates", "ares/": "/nq/brains.html?from=ares", "hub/help.html": "/" + NEWHOME + "?from=hub",
+                    "hub/arena.html?a=nq": "/renaissance/trading.html?from=hub", "delphi/": "/nq/market.html?from=delphi"}
+            check("d. an old app (Board, Fates, Ares, retired Delphi) opens the current page with the same job, Help the new Home, a group page its new tab, saying where it came from",
                   all(v.startswith(want[u]) for u, v in gone.items()), gone)
             p, o, _ = visit("delphi/?stay=1")
             check("d. ?stay=1 keeps the old page (nothing deleted)", o["url"].startswith("/delphi/"), o["url"])

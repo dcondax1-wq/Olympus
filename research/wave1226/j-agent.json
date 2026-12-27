@@ -1,0 +1,103 @@
+{
+"lane": "j-agent",
+"done": true,
+"summary": "JARVIS now thinks through big questions without a key: it reads several pages, compares them, shows each step and ends in one choice with its reason.",
+"items": [
+{
+"t": "\"What should I do next and why\" picks one thing, says why in $ or by deadline, and names the date not to miss. \"What else?\" gives the next one.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "The deadline is checked against the clock: after 3:15 PM on the last day it asks if the keep-alive trades went in, and when the PC's report is older than 5 days it says it cannot tell instead of \"all fine\".",
+"k": "fix",
+"p": "jarvis/"
+},
+{
+"t": "The talk goes on: \"how long will that take\", \"ok done\", \"should we use it\", \"is that normal\", \"what can we do about it\", \"and the rapid\" are answered from the answer before.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "Under a worked-out answer: \"How I worked it out\", a fold with every step it took. Before, the steps vanished when the answer came.",
+"k": "new",
+"p": "renaissance/more.html"
+},
+{
+"t": "\"Should I turn ATLAS back on\" lays both sides next to each other in your own numbers and leaves the decision to you.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Where do I stand\", \"give me a plan for this week\", \"compare this week with last week\" and \"how long until I make $1,000\" now get a worked-out answer.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Why?\" after any of these says what decided it, what would change it and which pages it read.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Research why LIT is losing\" reads the journal, the LIT autopsy, the tests and the VIX, and says what caused it, what did not and how sure that is.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"What do ATLAS winners have in common\", \"longs or shorts\", \"best weekday\": cuts 175 tested trades and checks each against 1,000 shuffles. Answer today: nothing solid, luck could explain all four.",
+"k": "result",
+"p": "jarvis/"
+},
+{
+"t": "\"What was my best trade and why did it work\": Dec 2, +$2,367; without it all real trades together are -$1,323.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Compare my accounts\" starts with a conclusion: which one matters most, which is weakest, which clock runs out first.",
+"k": "fix",
+"p": "jarvis/"
+},
+{
+"t": "\"Why did we lose this week\" goes loss by loss, checks each against its planned stop and sets the week next to the ones before.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"Research vwap\" (or any idea) gives the verdict of the tests on file with their $ result.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"How do I get to $10,000 a month\", \"is trading worth it\", \"what would it take to pass the 50K\": worked out from your own files, estimates called estimates.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"What should I stop doing\", \"is ATLAS just lucky\", \"what if I lose the 50K\", \"which bot is better\" and \"give me 3 things to do today\" each get a ranked answer with $ and a reason.",
+"k": "new",
+"p": "jarvis/"
+},
+{
+"t": "\"What's working and what's not\", \"is LIT dead\", \"how do I get my first payout\" and \"tell me what to do\" no longer get a one-line balance: they get a worked-out answer.",
+"k": "fix",
+"p": "jarvis/"
+},
+{
+"t": "\"Does VWAP work\", \"is there any strategy that works\": the verdict from the tests on file. 128 ideas tested, none passed every check.",
+"k": "result",
+"p": "jarvis/"
+},
+{
+"t": "\"What if nobody buys a website\": 30 calls with no yes happens 41 times in 100 even if the 1-in-34 guess is right; after 100, change the offer.",
+"k": "new",
+"p": "jarvis/"
+}
+],
+"wire": [],
+"left": [
+"Banks 4 and 5 (hard, oddly typed questions) still sit at about 70% and 65% for JARVIS as a whole; none of those misses is a thinking answer.",
+"\"Is that normal\" after \"why is LIT losing\" shows the 50K account instead of an answer; it works after the weekly and ATLAS answers.",
+"\"How many yes per call\" is a guess (1 in 34) until about 30 real calls are logged; every agency $ per hour rests on it."
+]
+}

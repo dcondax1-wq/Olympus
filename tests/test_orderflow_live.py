@@ -193,7 +193,7 @@ def node():
     R = o["rec"]
     check("c. an older strip -> 'last recorded day · Nov 26' warn + the honest note; no post -> PC offline, Sim 'not reported'",
           R["chip"] == {"text": "last recorded day · Nov 26", "level": "warn"} and "last recorded day (Nov 26" in R["note"] and R["flow"]["dayText"] == "Nov 26"
-          and R["pc"]["state"] == "none" and R["pc"]["level"] == "bad" and not R["sim"]["reported"] and R["sim"]["netText"] == "not reported" and '"ck.og"' in R["sim"]["line"], (R["chip"], R["note"], R["sim"]))
+          and R["pc"]["state"] == "none" and R["pc"]["level"] == "bad" and not R["sim"]["reported"] and R["sim"]["netText"] == "not reported" and "has not sent" in R["sim"]["line"], (R["chip"], R["note"], R["sim"]))
     N = o["none"]
     check("c. no files, no post: no day chip bad, flow ok false, history ok false, nothing made up", not N["flow"]["ok"] and not N["hist"]["ok"] and N["chip"]["level"] == "bad"
           and "No order-flow day" in N["note"] and N["pc"]["text"] == "PC offline: no report yet", N)
@@ -201,7 +201,7 @@ def node():
     check("c. junk inputs never throw and read as no data", not J["flow"]["ok"] and not J["hist"]["ok"] and J["pc"]["state"] == "none", J)
     check("c. PC states: 1 h = stale warn, 3 days = old bad, reporter.t 1 min = ok", o["stale"]["state"] == "stale" and o["stale"]["level"] == "warn"
           and o["old"]["state"] == "old" and "3 days ago" in o["old"]["text"] and o["ok"]["state"] == "ok", (o["stale"], o["old"], o["ok"]))
-    check("c. post without ck.og -> not reported + says the block name", not o["noog"]["reported"] and '"ck.og"' in o["noog"]["line"], o["noog"])
+    check("c. post without ck.og -> not reported + says the PC has not sent it", not o["noog"]["reported"] and "has not sent" in o["noog"]["line"], o["noog"])
     check("c. graduated -> 'ready for your yes'; PF 99 -> 'no loss yet'; runner not seen; -$50", o["grad"]["status"] == "yes" and o["grad"]["statusWord"] == "ready for your yes"
           and o["z"]["pfText"] == "no loss yet" and o["z"]["run"] == "runner not seen" and o["z"]["netText"] == "-$50", (o["grad"], o["z"]))
     g = o["geo"]

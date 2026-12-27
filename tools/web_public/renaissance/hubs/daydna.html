@@ -1,0 +1,59 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Day DNA · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="dheart.css?v=2"><!-- wave 12-26: heartbeat + daydna -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB daydna (wave 12-26, lane d-heart). Data: nq/hubs/daydna.json (tools/hubs/daydna_build.py, NQ futures bars only). -->
+<body class="t-obsidian hub fk hub-daydna" style="--hub-acc: #7FD8FF; --hub-acc-l: #0B6A94">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A double helix, one market day from top to bottom: each ball is how often the high or the low of the day was made at that time"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where" data-k="where">Tap a ball for its number</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">NQ futures · <span data-k="span">since 2021</span></p>
+    <div class="hub-row"><h1>Day DNA</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <div class="dh-chips hub-keep" id="span" role="group" aria-label="Which day"><button type="button" data-v="rth" aria-pressed="true">9:30 to 4</button><button type="button" data-v="full" aria-pressed="false">Full 23 hours</button></div>
+    <div class="dh-chips dh-wd hub-keep" id="wd" role="group" aria-label="Weekday"></div>
+    <p class="hub-cap">The day runs from top to bottom. Blue balls are highs, violet balls are lows: the bigger the ball, the more days made their high or low right there. The thin ring round a ball is its size if every bar went up or down by a coin toss. A ball bigger than its ring is more than luck.</p>
+    <ul class="hub-stats"><li class="c-a"><b data-k="both">—</b><span data-k="bothK">both ends in</span></li><li><b data-k="luck">—</b><span data-k="luckK">one end in, coin-toss days</span></li><li><b data-k="n">—</b><span data-k="nK">days counted</span></li></ul>
+    <section class="dh-sec"><h2>Will it hold?</h2><p class="dh-dim">Take the time from the slider. How often the high (or low) so far stayed the high of the day.</p>
+      <div class="dh-chips" id="side" role="group" aria-label="High or low"><button type="button" data-v="0" aria-pressed="true">High so far</button><button type="button" data-v="1" aria-pressed="false">Low so far</button></div>
+      <div class="dh-hold" id="hold"></div><p class="dh-dim" data-k="holdN"></p></section>
+    <section class="dh-sec"><h2>Highs and lows by the clock</h2><div class="dh-twin" id="twin"></div></section>
+    <section class="dh-sec"><h2>The last 20 days</h2><p class="dh-dim">Blue = the high, violet = the low.</p><div class="dh-twin" id="last"></div></section>
+    <section class="dh-sec"><h2>Does the weekday matter?</h2><p data-k="wdLine"></p></section>
+    <section class="dh-sec"><h2>What it means for NQ</h2><p data-k="meanLine"></p></section>
+    <section class="dh-sec"><h2>What it cannot tell</h2><p>Which end comes first today, or how far it goes. The early bulge is mostly arithmetic: a path that wanders makes its ends near its start and its finish.</p><p class="dh-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="heartbeat.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Heartbeat</a>
+      <a href="../data.html">All hubs<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_daydna.js?v=2"></script>
+</body>
+</html>

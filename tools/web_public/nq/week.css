@@ -1,6 +1,6 @@
 /* NQ Week in Review (day-weekreview 2026-11-27): OLYMPUS NIGHT: black, cards #121519, violet outlines + glow, gold accents, mint up. 390x844 first. */
-:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: #4baff1; --mint: #77db89; --red: #ff6b7a;
-  --ink: #eef1f5; --dim: #abaeb2; --faint: #818488; color-scheme: dark; }
+:root { --bg: #0f1012; --card: #1a1b1e; --card2: #1a1b1e; --line: #2a2d31; --line2: #34373c; --glow: #7a7d81; --gold: var(--acc-ink, #4baff1); --mint: #77db89; --red: var(--neg-ink, #ff6b7a);
+  --ink: #eef1f5; --dim: #abaeb2; --faint: #9498a0; color-scheme: dark; }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); color: var(--ink); }
 body { font: 15px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; min-height: 100vh; overflow-x: hidden;
@@ -130,3 +130,9 @@ main > div:empty { display: none; }
 .wk-day.win .wk-dot { background: var(--mint); border-color: var(--mint); } .wk-day.loss .wk-dot { background: var(--red); border-color: var(--red); } .wk-day.closed .wk-dot { border-radius: 1px; height: 2px; border-width: 1px; margin: 9px 0; }
 .wk-day.closed, .wk-day.future { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .wk-fold > summary::after, .wk-acc-sum::after { transition: none; } }
+/* 12-26: depth: cards lit from above, the result glows in its own colour, a pressed week answers the finger */
+.wk-hero, .wk-card { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 16px 38px rgba(0, 0, 0, .26); }
+.wk-hero[data-tone="dn"] { background: radial-gradient(90% 70% at 12% 0%, rgba(255, 93, 115, .11), transparent 70%), linear-gradient(180deg, var(--card2), var(--card)); }
+.wk-hero[data-tone="up"] { background: radial-gradient(90% 70% at 12% 0%, rgba(96, 211, 148, .11), transparent 70%), linear-gradient(180deg, var(--card2), var(--card)); }
+.wk-picker button { transition: transform .12s ease-out; } .wk-picker button:active { transform: scale(.98); }
+@media (prefers-reduced-motion: reduce) { .wk-picker button { transition: none; } .wk-picker button:active { transform: none; } }

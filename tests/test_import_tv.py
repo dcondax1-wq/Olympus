@@ -173,7 +173,8 @@ def main():
         check("TradingView's switch rule reproduces every recorded NQ switch (21 rolls, 2021-2026) and says Mon 2026-12-14 "
               "18:00 ET for Dec 2026, Mon 2027-03-15 18:00 ET for Mar 2027",
               all(it.tv_switch_t(*it.parse_code(r["from"])) == r["switch_t"]
-                  for r in json.load(open(os.path.join(ROOT, "data", "NQ_rolls.json")))["rolls"])
+                  for r in json.load(open(os.path.join(ROOT, "data", "NQ_rolls.json")))["rolls"]
+                  if str(r.get("source_at_switch") or "tv").startswith("tv"))      # Dec 2026 on disk is NinjaTrader's own switch (12-11)
               and SW_DEC == at(2026, 12, 14, 18) and it.tv_switch_t(2027, 3) == at(2027, 3, 15, 18))
         check("file names: TradingView default and repo names -> symbol / bar size; micro flagged",
               it.name_info("CME_MINI_NQ1!, 1.csv") == ("NQ", False, 60) and it.name_info("CME_MINI_ES1!, 5 (2).csv") == ("ES", False, 300)

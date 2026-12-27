@@ -468,8 +468,6 @@
   {
    "day": "2026-10-27",
    "src": "paper",
-   "live_entry_adj": 29688.75,
-   "live_stop_adj": 29756.5,
    "live_exit": "STOP",
    "replay_entry": 29688.75,
    "replay_stop": 29756.5,
@@ -480,8 +478,6 @@
   {
    "day": "2026-10-28",
    "src": "live",
-   "live_entry_adj": 30221.75,
-   "live_stop_adj": 30264.25,
    "live_exit": "STOP",
    "replay_entry": 30221.75,
    "replay_stop": 30264.25,
@@ -492,8 +488,6 @@
   {
    "day": "2026-11-16",
    "src": "live",
-   "live_entry_adj": 28076.25,
-   "live_stop_adj": 28012.0,
    "live_exit": "STOP",
    "replay_entry": 28075.5,
    "replay_stop": 28012.0,
@@ -504,8 +498,6 @@
   {
    "day": "2026-12-03",
    "src": "live",
-   "live_entry_adj": 27663.5,
-   "live_stop_adj": 27611.5,
    "live_exit": "STOP",
    "replay_entry": 27663.5,
    "replay_stop": 27611.5,
@@ -516,8 +508,6 @@
   {
    "day": "2026-12-15",
    "src": "live",
-   "live_entry_adj": 26381.67,
-   "live_stop_adj": 26340.75,
    "live_exit": "BE",
    "replay_entry": 26380.25,
    "replay_stop": 26340.75,
@@ -528,8 +518,6 @@
   {
    "day": "2026-10-19",
    "src": "paper",
-   "live_entry_adj": 30040.0,
-   "live_stop_adj": 30090.5,
    "live_exit": "BE",
    "replay_entry": null,
    "replay_stop": null,
@@ -540,8 +528,6 @@
   {
    "day": "2026-12-22",
    "src": "live",
-   "live_entry_adj": 27912.75,
-   "live_stop_adj": 27871.75,
    "live_exit": "STOP",
    "replay_entry": null,
    "replay_stop": null,

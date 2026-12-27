@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-theme-default="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7FB">
+<title>Run the agency</title>
+<meta name="description" content="Which client, which step, how long. The 12 services with their steps, checks and tools.">
+<!-- RUN THE AGENCY (lane a-ops, 2026-12-26). services.json = the 12 services (also read by python -m agency.deliver); opscore.js = the thinking (node-tested);
+     ops.js = the page. Clients stay on this phone: localStorage 'agency.ops.v1'. Prices come from ../offers/offers.json (tested against agency/pricebook.json). Sends nothing. -->
+<script src="../../renaissance/theme.js?v=11"></script>
+<link rel="stylesheet" href="ops.css?v=1">
+<link rel="stylesheet" href="../rooms.css?v=1">
+</head>
+<body>
+<main>
+  <header class="top rm-bar rm-in"><a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></header>
+  <div id="chips" class="chips" role="tablist" aria-label="Clients" hidden></div>
+  <div id="now" aria-live="polite"><p class="mut">Loading the work...</p></div>
+  <section id="all" hidden></section>
+  <section id="lib"></section>
+</main>
+<dialog id="dlg" aria-labelledby="dlgh"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="ops.js?v=1"></script>
+</body>
+</html>

@@ -29,6 +29,7 @@ TAPES = (os.path.join(ROOT, "research", "kalshi_k8_monday", "data", "tape_fresh.
 OUT = os.path.join(ROOT, "tools", "web_public", "kalshi", "k8.json")
 NOISE = os.path.join(ROOT, "research", "kalshi_k8_day", "noise.json")
 FIRST = dt.date(2026, 8, 3)
+FOUND = dt.date(2026, 11, 19)      # the clock was picked by looking at the days before this one: only days from here on test it
 STAKE = 2.5
 DELAY = 20.0
 CODE = {"gold_0530_down": "g5", "silver_0530_down": "s5", "silver_1615_down": "s16", "gold_1700_up": "g17", "silver_1700_up": "s17"}
@@ -119,6 +120,18 @@ def block(rs) -> dict:
             "net_usd": round(sum(r["pnl"] for r in rs), 2)}
 
 
+def since(rs) -> dict:
+    """The honest part: only days after the clock was found. rate_lo / rate_hi = the 95% Wilson range of the win rate."""
+    x = [r for r in rs if r["day"] >= FOUND]
+    b, n = block(x), len(x)
+    lo = hi = None
+    if n:
+        p, z = b["won"] / n, 1.96
+        m, h, q = p + z * z / (2 * n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)), 1 + z * z / n
+        lo, hi = round((m - h) / q, 4), round((m + h) / q, 4)
+    return {"from": str(FOUND), "days": len({r["day"] for r in x}), "rate_lo": lo, "rate_hi": hi, **{k: b[k] for k in ("n", "won", "rate", "avg_c", "fair_c", "net_usd")}}
+
+
 def weeks(rs, k=8) -> list:
     by = {}
     for r in rs:
@@ -137,11 +150,11 @@ def build(T=None, today=None) -> dict:
         last = x[-1] if x else None
         legs.append({"id": L["id"], "code": CODE[L["id"]], "name": L["name"], "live": L["id"] in cfg["live_legs"],
                      "tz": "Europe/London" if L["tz"] == "London" else "America/New_York", "open": "%02d:%02d" % L["open"],
-                     "side": "UP" if L["side"] == "yes" else "DOWN", **b,
+                     "side": "UP" if L["side"] == "yes" else "DOWN", **b, "since": since(x),
                      "last_c": round(100 * last["price"]) if last else None, "last_day": str(last["day"]) if last else None,
                      "last_res": ("W" if last["won"] else "L") if last else None})
     live = [r for r in rs if r["leg"] in cfg["live_legs"]]
-    pool = dict(block(live), weeks=weeks(live))
+    pool = dict(block(live), weeks=weeks(live), since=since(live))
     noise = KA._jread(NOISE, None)
     out = {"v": 1, "kind": "k8_plan", "through": str(rs[-1]["day"]) if rs else None, "first": str(FIRST),
            "about": "Kalshi's PUBLIC results of every K8 window at the bot's +20 s entry, $2.50 bets, fees in: the strategy's health, not our own bets.",

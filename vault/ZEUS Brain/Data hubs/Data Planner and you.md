@@ -3,14 +3,14 @@ tags:
   - zeus/datahubs
   - data/planner
 type: "data-category"
-hubs: 10
+hubs: 12
 live: 2
 ---
 
 # Data: Planner and you
 
 > [!abstract] Time, goals, habits and decisions
-> 10 hubs: 2 live, 7 partly, 1 waiting.
+> 12 hubs: 2 live, 9 partly, 1 waiting.
 
 | Hub | What it shows | State | What it waits for |
 |---|---|---|---|
@@ -24,6 +24,8 @@ live: 2
 | [Decision journal](https://dcondax1-wq.github.io/renaissance/hub.html?id=decisions) | What you decided, why, and how it went | live | - |
 | [Personal development](https://dcondax1-wq.github.io/renaissance/hub.html?id=development) | Skills, study and progress | waiting | What you are learning: add it in the planner |
 | [Daily review](https://dcondax1-wq.github.io/renaissance/hub.html?id=daily-review) | Today, closed properly | live | - |
+| [Life map](https://dcondax1-wq.github.io/renaissance/hub.html?id=lifemap) | Your time, habits and goals as one map | partly | Your own days in the planner on this phone |
+| [Streaks](https://dcondax1-wq.github.io/renaissance/hub.html?id=streaks) | Every good habit as a growing crystal | partly | Your own days in the planner on this phone |
 
 Next to: [[Data Agency]], [[Data Across everything]], [[Data Knowledge]], [[Data Money]]
 

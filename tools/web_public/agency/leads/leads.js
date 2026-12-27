@@ -1,16 +1,18 @@
 // WEB LEADS page (day-web-leads 2026-11-20): reads ./leads.json (tools/web_leads.py, OpenStreetMap), shows a phone list to work through.
 // The owner's marks live in localStorage only; "Call with script" hands the business to ../call.html. Text only via textContent.
+import { doNotContact, blocked, dncWrites } from './top100core.js?v=1';
 const $ = (id) => document.getElementById(id);
 const MARK_KEY = 'agency.leads.status.v1';
 const HANDOFF_KEY = 'agency.calls.handoff.v1';
 const SUM_KEY = 'agency.leads.summary';   // the Agency HQ tile (hub team): {n, label, next, t, pipe {leads, called}}
 const PAGE = 25;
+const never = () => { try { return doNotContact((k) => localStorage.getItem(k)); } catch (_) { return { ids: new Set(), phones: new Set(), names: new Set(), n: 0, broken: ['storage'] }; } };   // every do-not-contact list on this phone: it always wins
 const S = { j: null, marks: {}, shown: PAGE, ready: false };
 // the pipeline (lead 2026-11-20 Website Factory): new (no entry) -> demo ready -> contacted -> replied -> call booked -> won / lost; old marks carry over
-export const STAGES = [['demo', 'Demo ready'], ['contacted', 'Contacted'], ['replied', 'Replied'], ['booked', 'Call booked'], ['won', 'Won'], ['lost', 'Lost']];
+export const STAGES = [['demo', 'Demo ready'], ['contacted', 'Contacted'], ['replied', 'Replied'], ['booked', 'Call booked'], ['won', 'Won'], ['lost', 'Lost'], ['dnc', 'Do not contact']];
 // the SAME key as agency/outreach/ (day-a11y): {id: {s, t}}. Their values are kept as written; shown here as a stage:
 // called -> Contacted, interested -> Replied, no -> Lost, voicemail / emailed -> Contacted, won -> Won, anything unknown -> Contacted.
-const OLD = { called: 'contacted', interested: 'replied', no: 'lost', voicemail: 'contacted', emailed: 'contacted' };
+const OLD = { notinterested: 'dnc', called: 'contacted', interested: 'replied', no: 'lost', voicemail: 'contacted', emailed: 'contacted' };
 export function stageOf(raw) { return !raw ? '' : STAGES.some(([k]) => k === raw) ? raw : OLD[raw] || 'contacted'; }
 export function migrate(m) {                 // keeps every entry with a text status (never rewrites another app's value)
   const out = {};
@@ -25,7 +27,7 @@ const rawLabel = (raw) => (raw && !STAGES.some(([k]) => k === raw) ? ({ called: 
 export function toCsv(leads, marks) {
   const q = (v) => { let t = String(v == null ? '' : v); if (/^[=+\-@]/.test(t)) t = "'" + t; return '"' + t.replace(/"/g, '""') + '"'; };
   const head = ['name', 'town', 'kind', 'phone', 'email', 'address', 'mailable', 'heat', 'score', 'offer', 'stage', 'stage_date', 'osm'];
-  const rows = leads.map((L) => { const m = marks[L.id] || {}; return [L.name, L.town, L.nicheName, L.phone, L.email, L.address, L.mailable ? 'yes' : 'no', L.heat, L.score, L.offer, m.s ? stageName(m.s) + (rawLabel(m.s) ? ' (' + rawLabel(m.s) + ')' : '') : 'New',
+  const rows = leads.map((L) => { const m = marks[L.id] || {}; const no = stageOf(m.s) === 'dnc'; return [L.name, L.town, L.nicheName, no ? '' : L.phone, no ? '' : L.email, no ? '' : L.address, L.mailable ? 'yes' : 'no', L.heat, L.score, L.offer, m.s ? stageName(m.s) + (rawLabel(m.s) ? ' (' + rawLabel(m.s) + ')' : '') : 'New',
     m.t ? new Date(m.t).toISOString().slice(0, 10) : '', L.osm].map(q).join(','); });
   return [head.join(',')].concat(rows).join('\n');
 }
@@ -48,6 +50,7 @@ export function cleanLead(x) {
     town: s(x.town, 40), city: s(x.city, 60), phone: s(x.phone, 20), address: s(x.address, 120), hours: s(x.hours, 80), heat: ['hot', 'warm', 'cold'].includes(x.heat) ? x.heat : 'cold',
     score: Number.isFinite(x.score) ? x.score : 0, why: Array.isArray(x.why) ? x.why.filter((w) => typeof w === 'string').slice(0, 5) : [], offer: s(x.offer, 140),
     trade: s(x.trade, 20), category: s(x.category, 40), email: /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(x.email || '') ? x.email.slice(0, 80) : '',
+    ...(x.web && x.web.verdict === 'has_site' && /^https?:\/\/[a-z0-9.-]+/i.test(x.web.url || '') ? { site: x.web.url.replace(/^https?:\/\/(www\.)?/i, '').split(/[/?#]/)[0].toLowerCase().slice(0, 80), siteDay: s(x.web.checked, 10) } : {}),
     mailable: x.mailable === true, nearest: x.addr_src === 'nearest', osm: /^https:\/\/www\.openstreetmap\.org\/(node|way|relation)\/\d+$/.test(x.osm || '') ? x.osm : '' };
 }
 // the filters (pure): opts = {town, niche, heat ('', 'hot', 'warm'), status ('', 'todo' = new, or a stage), phone (bool)}
@@ -78,12 +81,14 @@ function card(L) {
   const top = h('div', 'lt'); top.appendChild(h('b', 'ln', L.name)); top.appendChild(h('span', 'pill heat ' + L.heat, L.heat === 'hot' ? 'Hot' : L.heat === 'warm' ? 'Warm' : 'Cold')); li.appendChild(top);
   li.appendChild(h('p', 'lk', `${L.nicheName} · ${L.city || L.town}${L.address ? ' · ' + L.address.split(',')[0] : ''}`));
   if (L.address) li.appendChild(h('p', 'la2', (L.mailable ? 'Mailable: ' : 'Address: ') + L.address + (L.nearest ? ' (nearest address on the map: check it)' : '')));
-  if (L.email) { const e = h('p', 'lk'); e.appendChild(h('span', '', 'Email on the map: ')); const a = h('a', '', L.email); a.href = 'mailto:' + L.email; e.appendChild(a); li.appendChild(e); }
-  if (L.why.length) li.appendChild(h('p', 'lw', 'Why: ' + L.why.slice(0, 3).join('; ') + '.'));
-  if (L.offer) li.appendChild(h('p', 'lo', 'Offer: ' + L.offer));
+  if (L.site) { const e = h('p', 'lw', 'Has a website: ' + L.site + ' (seen ' + L.siteDay + '). Do not tell them they have none.'); li.appendChild(e); }
+  if (L.email && !(S.dnc && blocked(L, L, S.dnc))) { const e = h('p', 'lk'); e.appendChild(h('span', '', 'Email on the map: ')); const a = h('a', '', L.email); a.href = 'mailto:' + L.email; e.appendChild(a); li.appendChild(e); }
+  if (L.why.length && !L.site) li.appendChild(h('p', 'lw', 'Why: ' + L.why.slice(0, 3).join('; ') + '.'));
+  if (L.offer && !L.site) li.appendChild(h('p', 'lo', 'Offer: ' + L.offer));
   if (L.hours) li.appendChild(h('p', 'lh', 'Hours on the map: ' + L.hours));
-  const act = h('div', 'la');
-  if (L.phone) {
+  const act = h('div', 'la'), stop = S.dnc && (S.dnc.broken.length > 0 || blocked(L, L, S.dnc));
+  if (stop) act.appendChild(h('span', 'note', S.dnc.broken.length ? 'A do-not-contact list on this phone cannot be read: contact nobody.' : 'Do not contact: on your list. No call, no email.'));
+  else if (L.phone) {
     const call = h('button', 'btn primary', 'Call with script'); call.type = 'button'; call.dataset.act = 'call'; act.appendChild(call);
     const tel = h('a', 'btn', L.phone); tel.href = 'tel:' + L.phone.replace(/[^\d+]/g, ''); tel.setAttribute('aria-label', 'Dial ' + L.name + ' ' + L.phone); act.appendChild(tel);
   } else act.appendChild(h('span', 'note', 'No phone on the map: look it up first.'));
@@ -100,6 +105,7 @@ function card(L) {
 }
 
 function render() {
+  S.dnc = never();
   const leads = S.leads || [], o = opts(), v = pick(leads, S.marks, o), ul = $('list');
   clear(ul);
   for (const L of v.slice(0, S.shown)) ul.appendChild(card(L));
@@ -131,7 +137,8 @@ function bind() {
     if (!sel) return;
     const li = sel.closest('li.lead'), L = (S.leads || []).find((x) => x.id === (li && li.dataset.id));
     if (!L) return;
-    if (sel.value) S.marks[L.id] = { s: sel.value, t: Date.now() }; else delete S.marks[L.id];
+    if (sel.value === 'dnc') { try { for (const [k, v] of Object.entries(dncWrites((x) => localStorage.getItem(x), L, L, Date.now()))) localStorage.setItem(k, v); } catch (_) { /* said below */ } S.marks = readMarks(); }
+    else if (sel.value) S.marks[L.id] = { s: sel.value, t: Date.now() }; else delete S.marks[L.id];
     saveMarks(); render();
     say(`${L.name}: ${sel.value ? stageName(sel.value) : 'back to New'}. Saved on this phone.`);
   });
@@ -170,15 +177,18 @@ async function boot() {
     S.ready = true; return;
   }
   S.j = j; S.leads = j.leads.map(cleanLead).filter(Boolean);
+  const chk = await getJSON('./checked.json', 4000), sites = chk && chk.kind === 'leads-checked' && chk.sites ? chk.sites : {};      // listings without a website that have one after all
+  for (const L of S.leads) { const f = sites[L.id]; if (f && /^[a-z0-9.-]*$/.test(f.url || '')) { L.site = f.url || 'yes'; L.siteDay = String(f.d || '').slice(0, 10); } }
+  const had = S.leads.filter((L) => L.site).length; S.leads = S.leads.filter((L) => !L.site || (S.marks[L.id] || {}).s);      // this page is for businesses without one; one he already works stays, corrected
   const towns = [...new Set(S.leads.map((L) => L.town).filter(Boolean))].sort(), niches = {};
   for (const L of S.leads) niches[L.niche] = L.nicheName;
   fillSelect($('fTown'), towns.map((t) => [t, t + ', MD']));
   fillSelect($('fNiche'), Object.keys(niches).sort().map((k) => [k, niches[k]]));
   const when = typeof j.fetched === 'string' ? j.fetched.slice(0, 10) : '';
-  $('srcNote').textContent = `${j.demo ? 'EXAMPLE list (made-up businesses): run the finder for real ones. ' : ''}From OpenStreetMap${when ? ', fetched ' + when : ''}.`;
+  $('srcNote').textContent = `${j.demo ? 'EXAMPLE list (made-up businesses): run the finder for real ones. ' : ''}From OpenStreetMap${when ? ', fetched ' + when : ''}.${had ? ` ${had.toLocaleString('en-US')} more are not shown: they have a website.` : ''}`;
   $('srcTowns').textContent = `${(j.towns || []).map((t) => `${t.town}: ${t.leads} of ${t.businesses} businesses have no website${Number.isFinite(t.parts_ok) && Number.isFinite(t.parts) && t.parts_ok < t.parts ? ` (partial: ${t.parts_ok} of ${t.parts} kinds of business answered; run the finder again on the PC)` : ''}`).join('; ')}.`;
   render();
-  say(`${S.leads.length} businesses with no website${towns.length ? ' in ' + (towns.length > 3 ? towns.length + ' towns' : towns.join(', ')) : ''}. Tap Call with script, then set its stage.`);
+  say(`${S.leads.length.toLocaleString('en-US')} businesses with no website${towns.length ? ' in ' + (towns.length > 3 ? towns.length + ' towns' : towns.join(', ')) : ''}. Tap Call with script, then set its stage.`);
   S.ready = true;
 }
 window.WEBLEADS = { S, pick, handoff, cleanLead, valid, migrate, stageOf, toCsv, STAGES, ready: () => S.ready };

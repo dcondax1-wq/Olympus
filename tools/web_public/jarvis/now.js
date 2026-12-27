@@ -21,7 +21,8 @@ const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch
 export const CLICK = 'Ask Claude for the next click.';
 
 /* ------------------------------------------------------------------------------------------------ days (New York) */
-const partsOf = (ms) => { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return p; };
+let ET_FMT = null;   // one formatter for the page: building it is the slow part
+const partsOf = (ms) => { const p = {}; (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = x.value; }); return p; };
 export const etDay = (ms) => { const p = partsOf(ms); return `${p.year}-${p.month}-${p.day}`; };
 const noon = (ymd) => new Date(ymd + 'T12:00:00Z');
 /* a to-do that is itself a question (decisions.json todo with "ask": true): it waits on him like an open card, first because it has a deadline;
@@ -187,6 +188,8 @@ export function createNow(opts) {
   const lastDays = (W) => { const out = []; W.week.forEach((w) => { const rx = /Last day ([A-Z][a-z]{2} [A-Z][a-z]{2} \d{1,2}): ([^.]+)\./g; let m; while ((m = rx.exec(String(w.why)))) out.push({ day: m[1], who: m[2].trim() }); }); return out; };
   const openDec = (W) => arr(W.dec).filter((x) => isObj(x) && x.status === 'open');
   const oddsLine = (W, k) => { const x = oddsOf(W.goals, k); return x ? `${NAME[k]}, ${x.word} by ${x.by}: ${x.good} in 100 in a market like 2026, ${x.bad} in 100 in one like 2021-25${x.lostGood != null ? `. ${k === 'atlas' ? 'Lost first' : 'Lost or too low to trade first'}: ${x.lostGood} and ${x.lostBad} in 100` : ''}.` : ''; };
+  const own = (r, l) => (l.length ? { ...r, private: true } : r);                 // his own planner words are in it: stays on this phone, never on the wall
+  const tasksOn = (d) => { try { const l = JSON.parse((storage() && storage().getItem('ren.planner.tasks')) || '[]'); return arr(l).filter((x) => isObj(x) && x.text && !x.done && x.due === d).map((x) => String(x.text).slice(0, 80)); } catch (_) { return []; } };
   const tasksToday = (W) => { try { const l = JSON.parse((storage() && storage().getItem('ren.planner.tasks')) || '[]'); return arr(l).filter((x) => isObj(x) && x.text && !x.done && x.due && x.due <= W.today).map((x) => String(x.text).slice(0, 80)); } catch (_) { return []; } };
   const EST = 'An estimate from 1,000 test runs, not a promise.';
 
@@ -216,7 +219,10 @@ export function createNow(opts) {
     next: (W) => { const ls = W.week.filter((w) => w.date > W.today || !w.auto); if (!ls.length) return null; const ev = arr(W.news).filter((e) => e.date >= W.today).slice(0, 1).map((e) => ({ date: e.date, t: `${e.title}, ${hm12(e.time)} ET` }));
       const all = ls.map((w) => ({ date: w.date, t: planLine(w) })).concat(ev).sort((x, y) => x.date.localeCompare(y.date));
       return reply('next', all.slice(0, 5).map((x) => `${dayName(x.date)}: ${x.t}`).join('\n'), from.goals(W), ['goals', 'planner']); },
-    day: (W, q) => { const d = dayIn(q, W.today), ws = W.week.filter((x) => x.date === d), ev = arr(W.news).filter((e) => e.date === d); if (!ws.length) return null;
+    day: (W, q) => { const d = dayIn(q, W.today), ws = W.week.filter((x) => x.date === d), ev = arr(W.news).filter((e) => e.date === d), tk = tasksOn(d);
+      if (!ws.length) {                                                          // a day with nothing on the plan: say so and name the next one, never "I cannot see your Planner"
+        const nx = W.week.find((x) => x.date > d && !x.auto) || W.week.find((x) => x.date > d); if (d !== addDays(W.today, 1) || !nx) return null;
+        return own(reply('day', `${dayName(d)}: ${tk.length ? 'in your planner: ' + tk.slice(0, 3).join('; ') : 'nothing is waiting for you'}.${ev.map((e) => ` News: ${e.title}, ${hm12(e.time)} ET.`).join('')}\nNext: ${dayName(nx.date)}, ${dot(planLine(nx))}`, from.goals(W), ['goals', 'planner']), tk); }
       return reply('day', ws.map((w) => `${dayName(d)}: ${dot(planLine(w))}${planWhy(w) ? '\n' + planWhy(w) : ''}`).join('\n') + ev.map((e) => `\nNews: ${e.title}, ${hm12(e.time)} ET.`).join(''), from.goals(W), ['goals', 'planner']); },
     payout: (W, q) => { const r = W.rows.find((x) => x.key === 'atlas'); if (!r) return null; const x = oddsOf(W.goals, 'atlas');
       return reply('payout', `ATLAS is ${usd(r.go)} from its first payout.\nIt shows ${usd(r.bal, true)}; MFFU pays ${usd(FIRST.pays)} at ${usd(FIRST.at)}.${W.paused ? ` No date yet: ${pauseShort(W).replace(/^T/, 't')}` : ''}${x ? ` Chance by ${x.by} if it trades again then: ${x.good} in 100 in a market like 2026, ${x.bad} in one like 2021-25.` : ''}`, from.acct(W), ['mffu', 'goals']); },
@@ -233,7 +239,7 @@ export function createNow(opts) {
       if (tk.length) ls.push(`Planner: ${tk.slice(0, 3).join('; ')}${tk.length > 3 ? ` and ${tk.length - 3} more` : ''}.`);
       if (d.length) ls.push(`${d.length === 1 ? 'One decision is' : d.length + ' decisions are'} waiting: ${String(d[0].question).replace(/\s*\([^)]*\)/g, '')}`);
       if (n) ls.push(`Next: ${dayName(n.date)}, ${dot(planLine(n))}`);
-      return reply('today', ls.join('\n'), from.goals(W), ['decide', 'planner'].slice(d.length ? 0 : 1)); },
+      return own(reply('today', ls.join('\n'), from.goals(W), ['decide', 'planner'].slice(d.length ? 0 : 1)), tk); },
     decide: (W) => { if (!W.dec) return null; const d = openDec(W); if (!d.length) return reply('decide', 'No decision is waiting on you.', 'Decisions', ['decide']);
       const x = d[0]; return reply('decide', `${d.length === 1 ? 'One decision' : d.length + ' decisions'}: ${x.question}\n${x.tell ? `${x.by ? `Tell Claude by ${x.by}.` : 'Tell Claude.'}${x.why ? ' ' + x.why : ''}${d[1] ? `\nAlso: ${d[1].question}` : ''}` : `${x.recommend_why ? x.recommend_why + ' ' : ''}Tap yes, no or later on the card.`}`, `Decisions, ${dayName(String(x.updated || x.added || '').slice(0, 10))}`, ['decide']); },
     real: async (W) => { const T = num(obj(obj(await get('money/truth.json')).realized).total), m = T != null ? [0, usd(T), String(W.today).slice(0, 4)] : /trading paid (\$[\d,]+) in (\d{4})/i.exec(JSON.stringify(arr(W.goals.rules))); if (!m) return null; const r = W.rows.find((x) => x.key === 'atlas');
@@ -268,6 +274,6 @@ export function createNow(opts) {
       dec: x ? { q: safe(x.question), why: safe(x.recommend_why || x.why || ''), n: openDec(W).length } : null, decKnown: !!W.dec,
       notes: W.events.filter((e) => e.kind === 'claude_note').slice(0, 3).map((e) => ({ day: dayName(etDay(e.t * 1000)), t: safe(sentences(String(e.text).replace(/^[\d-]+ ~?[\d:]+ ET: /, ''))[0] || '') })) };
   }
-  return { match, ask, chips, brief, night, world };
+  return { match, ask, chips, brief, night, world, get };
 }
 export default createNow;

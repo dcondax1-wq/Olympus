@@ -1,0 +1,59 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Overnight · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="dworld.css?v=1"><!-- wave 12-26: worldclock + overnight -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB overnight (wave 12-26, lane d-world). Data: nq/hubs/overnight.json (tools/hubs/overnight_build.py, NQ futures bars only). -->
+<body class="t-obsidian hub fk hub-overnight" style="--hub-acc: #5FE3C8; --hub-acc-l: #0A6656">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A sheet of 250 nights: each thread is one night of NQ and the day after it, over a dark water line that is the close before"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Close to open, then the day</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a thread</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">NQ futures · <span data-k="span">five years of nights</span></p>
+    <div class="hub-row"><h1>Overnight</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <div class="dw-gap hub-keep"><span class="dw-seg" role="group" aria-label="Which way did it open"><button type="button" id="up" aria-pressed="true">Up</button><button type="button" id="dn" aria-pressed="false">Down</button></span>
+      <span class="dw-step"><button type="button" id="gDn" aria-label="Smaller gap">−</button><input id="gap" type="text" inputmode="decimal" autocomplete="off" aria-label="Overnight gap in points"><button type="button" id="gUp" aria-label="Bigger gap">+</button></span><label for="gap">points<br>overnight</label></div>
+    <p class="hub-cap">The water is yesterday's 4 PM close. Each thread is one night: it leaves the close on the left, reaches 9:30 at the bright line, then runs through the day to 4 PM. Nights are lined up from the biggest gap up to the biggest gap down. A spark on the water is where the day came back to yesterday's close.</p>
+    <section class="dw-sec"><h2>Nights like this one</h2><p data-k="likeLine"></p><div class="dw-bars" id="like"></div><p class="dw-dim" data-k="likeN"></p></section>
+    <section class="dw-sec"><h2>Do gaps close?</h2><p data-k="fillLine"></p><div class="dw-bars" id="fill"></div><p class="dw-dim">The bar is how often the day came back to yesterday's close. The line on it is how often it went just as far the other way: the fair coin.</p><p class="dw-dim" data-k="wkLine"></p></section>
+    <section class="dw-sec"><h2>As a bet?</h2><p data-k="betLine"></p></section>
+    <section class="dw-sec"><h2>Big night, big day?</h2>
+      <div class="dw-gap"><label for="nr">Night's high<br>to low</label><span class="dw-step"><button type="button" id="nDn" aria-label="Smaller night">−</button><input id="nr" type="text" inputmode="decimal" autocomplete="off" aria-label="The night's range in points"><button type="button" id="nUp" aria-label="Bigger night">+</button></span><p class="dw-say" aria-live="polite"><b data-k="dayPts"></b><span data-k="dayMid"></span></p></div><p data-k="sizeLine"></p><div class="dw-bars" id="size"></div><p class="dw-dim" data-k="sizeN"></p></section>
+    <section class="dw-sec"><h2>The night's high and low</h2><p data-k="edgeLine"></p><div class="dw-bars" id="edge"></div></section>
+    <section class="dw-sec"><h2>Where the points were made</h2><p data-k="holdLine"></p><div class="dw-hold" id="hold"></div><p class="dw-dim" data-k="holdN"></p></section>
+    <section class="dw-sec"><h2>What it cannot tell</h2><p>Why the night moved. A gap on a jobs report and one on nothing are counted the same.</p><p class="dw-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="worldclock.html">World clock<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_overnight.js?v=1"></script>
+</body>
+</html>

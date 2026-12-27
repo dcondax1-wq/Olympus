@@ -12,7 +12,7 @@ export function monthBars(host, rows, o) {
   const opt = o || {}; host.textContent = '';
   const W = opt.w || 340, H = opt.h || 150, padB = 20, padT = 14, n = rows.length || 1, gw = W / n, bw = Math.min(16, gw * 0.28);
   const max = Math.max(1, ...rows.map((r) => Math.max(r.inn || 0, (r.out || 0) + (r.draft || 0))));
-  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opt.label || 'Monthly money in and business costs' }, host);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': opt.label || 'Monthly money in and business costs' }, host);
   const defs = sv('defs', {}, svg), pat = sv('pattern', { id: 'ob2h' + (opt.id || ''), width: '4', height: '4', patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
   sv('rect', { width: '2', height: '4', fill: C.out }, pat);
   const y = (v) => H - padB - (v / max) * (H - padB - padT);
@@ -64,7 +64,7 @@ export function barsWithLine(host, rows, line, o) {
   const opt = o || {}; host.textContent = '';
   const W = 340, H = 130, padB = 20, padT = 16, n = rows.length || 1, gw = W / n, bw = Math.min(22, gw * 0.45);
   const max = Math.max(1, line || 0, ...rows.map((r) => r.v || 0)) * 1.08;
-  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opt.label || '' }, host);
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': opt.label || '' }, host);
   const y = (v) => H - padB - (v / max) * (H - padB - padT);
   sv('line', { x1: 0, x2: W, y1: H - padB + .5, y2: H - padB + .5, class: 'ax' }, svg);
   const tip = el('div', 'tip'); tip.hidden = true; host.appendChild(tip);

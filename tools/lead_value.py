@@ -35,7 +35,7 @@ def trade(L: dict) -> tuple:
     """(value 1-10, label) from the lead's category / kind / name; the niche when nothing matches"""
     text = " ".join(str(L.get(k) or "") for k in ("category", "kind", "name")).lower().replace(" ", "_")
     for rx, v, label in TRADE_VALUE:
-        if re.search(rx, text):
+        if re.search(r"(?<![a-z])(?:" + rx + ")", text):          # at a word start: 'street' is not 'tree', 'provisions' is not 'vision'
             return v, label
     n = str(L.get("niche") or "")
     return NICHE_DEFAULT.get(n, 3), n or "other"

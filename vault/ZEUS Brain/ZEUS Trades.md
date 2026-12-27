@@ -15,7 +15,7 @@ type: "hub"
 | [[Zlarior (LIT)]] | live | 5 | 20% | 0.00 | -$992 |
 | [[Zlarior (LIT)]] | paper | 2 | 0% | 0.00 | -$839 |
 | [[Zlarior (LIT)]] | backtest | 120 | 56% | 4.19 | +$43,820 |
-| [[ATLAS]] | live | 31 | 39% | 1.90 | +$2,035 |
+| [[ATLAS]] | live | 31 | 35% | 1.60 | +$1,358 |
 | [[ATLAS]] | backtest | 175 | 55% | 2.96 | +$67,787 |
 | [[BLITZ (paper)]] | backtest | 329 | 55% | 1.58 | +$7,657 |
 
@@ -51,7 +51,7 @@ type: "hub"
 - [[Trade 2026-12-02 0230 ATLAS long live 4|2026-12-02 02:30 ATLAS]] · live · TARGET · +$1,014
 - [[Trade 2026-12-02 0230 ATLAS long live 3|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
 - [[Trade 2026-12-02 0230 ATLAS long live 2|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
-- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · TARGET · +$676
+- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · STOP (MOVED  · -$1
 - [[Trade 2026-11-18 0450 ATLAS short live|2026-11-18 04:50 ATLAS]] · live · STOP · -$113
 - [[Trade 2026-11-17 0820 ATLAS short live|2026-11-17 08:20 ATLAS]] · live · TARGET · +$1,792
 - [[Trade 2026-11-16 0616 LIT long live|2026-11-16 06:16 LIT]] · live · STOP · -$129

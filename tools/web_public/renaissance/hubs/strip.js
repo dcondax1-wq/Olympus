@@ -24,8 +24,22 @@ export const STRIP_HUBS = {
   scout: { files: ['nq/hubs/crawler.json', 'nq/hubs/brain_summary.json'] },
   earnings: { files: ['nq/hubs/earnings.json'] },
   rates: { files: ['nq/hubs/rates.json'] },
+  // wave 12-26 (quiet: the hub says its own finding, the strip shows only how fresh the file is)
+  heartbeat: { files: ['nq/hubs/nqbeat.json'], quiet: true },
+  daydna: { files: ['nq/hubs/daydna.json'], quiet: true },
+  canyon: { files: ['nq/hubs/canyon.json'], quiet: true },
+  seasons: { files: ['nq/hubs/seasons.json'], quiet: true },
+  engine: { files: ['nq/hubs/engine.json'], quiet: true },
+  headlines: { files: ['nq/hubs/headlines.json'], quiet: true },
+  oddsboard: { files: ['nq/hubs/oddsboard.json'], quiet: true },
+  river: { files: ['nq/hubs/river.json'], quiet: true },
+  opening: { files: ['nq/hubs/opening.json'], quiet: true },
+  web: { files: ['nq/hubs/web.json'], quiet: true },
+  mood: { files: ['nq/hubs/mood.json'], quiet: true },
+  worldclock: { files: ['nq/hubs/worldclock.json'], quiet: true },
+  overnight: { files: ['nq/hubs/overnight.json'], quiet: true },
 };
-const DATE_KEYS = ['data_day', 'asof_et', 'asof', 'built', 'asof_t', 'bars_to', 'day'];
+const DATE_KEYS = ['data_day', 'asof_et', 'asof', 'built', 'asof_t', 'bars_to', 'day', 'to'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DUE_MIN = 20 * 60 + 30;          // a session's files are due once the nightly build has run (it starts 19:25 ET)
@@ -33,6 +47,13 @@ const DUE_MIN = 20 * 60 + 30;          // a session's files are due once the nig
 const BAD = /\$\s?\d|\bbalance|\bprofit|\bpayout|\bdrawdown|\bto pass\b|\bfunded\b|\beval\b|\baccount/i;
 const BOTS = /\b(LIT|ATLAS|Zlarior|Rapid|EMA)\b/;   // the hidden bot is never named here: the public build already scrubs it from the data
 /** a text the strip may show (null when it carries an account word, a $ amount or a bot name) */
+/** a nightly headline in plain words (q-charts 12-26): no ISO dates, no 'in 33 days' counted the night before (the live clock counts), no lean on a 1-point gap */
+export function sayHead(s) {
+  if (!s) return null;
+  const m = /^Dealers lean \w+: ([\d,.]+) \(([^)]*)\) is the most likely visit at (\d+)%, ([\d,.]+) the other way at (\d+)%\. /.exec(s);
+  if (m && Math.abs(m[3] - m[5]) < 5) s = 'No side stands out: ' + m[3] + '% to reach ' + m[1] + ' (' + m[2] + '), ' + m[5] + '% to reach ' + m[4] + '. ' + s.slice(m[0].length);
+  return s.replace(/\(in \d+ days?, /, '(').replace(/\b\d{4}-(\d\d)-(\d\d)\b/g, (_, mo, d) => MON[+mo - 1] + ' ' + +d).replace(/FOMC minutes (\w+ \d+) (\d\d:\d\d) ET/, 'Fed minutes, $1, $2 ET').replace(/ for it in the repo\b/, ' on file');
+}
 export function stripSafe(s) { s = String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); return !s || BAD.test(s) || BOTS.test(s) ? null : s; }
 
 /* ------------------------------------------------------------------ dates (ET wall clock; days as 'YYYY-MM-DD') */
@@ -121,9 +142,10 @@ export async function strip(id) {
   const files = await Promise.all(cfg.files.map((f) => get(ROOT + f)));
   const [scores, today] = cfg.grade ? await Promise.all([get(ROOT + 'nq/hubs/scores.json'), get(ROOT + 'nq/hubs/today_grade.json')]) : [null, null];
   let day = null, head = null;
-  for (const j of files) { if (!day) day = fileDay(j); if (!head && j && typeof j.headline === 'string') head = stripSafe(j.headline); }
+  for (const j of files) { if (!day) day = fileDay(j); if (!head && j && typeof j.headline === 'string') head = sayHead(stripSafe(j.headline)); }
   const one = W.HUB && W.HUB.one;
   if (head && one && head.replace(/\W/g, '') === String(one).replace(/\W/g, '')) head = null;      // the same words are already under the title
+  if (cfg.quiet) head = null;
   const fr = freshness(day);
   const sc = cfg.grade ? score(scores, today, cfg.grade) : null;
 

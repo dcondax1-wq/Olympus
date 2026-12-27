@@ -50,6 +50,11 @@ import time
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 DIR = os.path.join(ROOT, "research", "feed_archive")
 NTFY = "https://ntfy.sh"
 TOPIC = "olympus-nq-status-dec434bd8a54f135"           # public: tools/web_public/status_feed.json

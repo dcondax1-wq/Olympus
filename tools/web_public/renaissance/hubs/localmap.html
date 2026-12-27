@@ -1,0 +1,54 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script>
+<script src="../theme.js?v=11"></script>
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Local map · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="local.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script>
+</head>
+<!-- DATA HUB localmap (wave 12-26, d-local): Maryland at night. One light = one business with a phone and no working website listed.
+     Counts only (nq/hubs/localmap.json, tools/hubs/localmap_build.py): no name, phone or address of a business is in the file. -->
+<body class="t-obsidian hub fk lc has-one hub-localmap" style="--hub-acc: #FF8A78; --hub-acc-l: #B4391F">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Maryland at night in 3D: one light for each business with a phone and no working website, columns where many stand together"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">One light, one business</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn, tap a column</p>
+<section class="hub-sheet" aria-label="Where the best website clients are">
+  <div class="hub-card">
+    <div class="hub-row"><h1>Local map</h1><p class="hub-big"><span data-k="big">0</span><small data-k="bigK">open doors</small></p></div>
+    <p class="hub-one" id="lcOne" aria-live="polite">Loading the map.</p>
+    <div class="lc-chips hub-keep" id="lcChips" role="group" aria-label="Show one trade"></div>
+    <section class="lc-sec"><h2>Best areas to start</h2><p data-k="areasK">Each is about 2.5 miles across. Tap one to fly there.</p><ol class="lc-list" id="lcAreas"></ol></section>
+    <section class="lc-sec"><h2>Trades, side by side</h2><p>Open doors for every 100 businesses of that kind. The line is all trades together.</p><div id="lcTrades"></div></section>
+    <section class="lc-sec"><h2>Counties</h2><p>The same count, all trades. Only counties that were searched in full.</p><div id="lcCounties"></div></section>
+    <section class="lc-sec"><h2>A week to start with</h2><p data-k="plan"></p>
+      <div class="lc-acts"><a class="lc-go is-main" href="../../agency/leads/index.html">Open the lead list</a><a class="lc-go" href="closemath.html">Calls to money</a></div></section>
+    <section class="lc-sec"><h2>What it cannot tell</h2><p data-k="cant"></p><p>Nothing here is about NQ or trading.</p></section>
+    <section class="lc-sec"><h2>Where it comes from</h2><p data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs"><a href="../data.html">All hubs</a><a href="closemath.html">Close math</a></nav>
+  </div>
+</section>
+<script type="module" src="s_localmap.js?v=1"></script>
+</body>
+</html>

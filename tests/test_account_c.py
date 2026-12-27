@@ -250,7 +250,7 @@ def part2():
     days = [d for d in days if pd.Timestamp(d).weekday() < 5 and d >= "2026-01-02"]
     bot, C = make("2026-01-02")
     bot.cfg["acct_c_history"] = False
-    evals = []
+    evals, seen = [], {}                             # seen: every model row of the year (the bot itself keeps only its last 400)
     import numpy as np
     t_start = time.time()
     for d in days:
@@ -265,6 +265,7 @@ def part2():
                 bot._forming = {("NQ", 60): (tb, o1[tb])}
                 bot.state["price"] = o1[tb]
             C.tick(d1, "NQ", now)
+        seen.update({int(r["model_entry_t"]): r for r in C.rows if r.get("model_entry_t") is not None})
         ev = C.eval_view(at_et(d, 16, 30))
         if ev.get("status") in AC.STOP_STATUSES:
             evals.append({"start": C.spec["eval_start"], "end": d, "status": ev["status"], "profit": ev.get("profit"), "session": ev.get("session")})
@@ -273,7 +274,7 @@ def part2():
                 C.spec = AC.normalize({"account": "Sim103", "plan": "builder25k", "eval_start": nxt})
                 C.lock = None
     took = time.time() - t_start
-    rows = [r for r in C.rows if r.get("model_entry_t") is not None]
+    rows = [seen[k] for k in sorted(seen)]
     same = len(rows) == len(ref)
     diffs = []
     for a, b in zip(rows, ref):        # prices within 0.001 pt (the live 5m ATR is summed bar by bar: ~1e-8 of float noise)
@@ -1213,13 +1214,15 @@ def main():
             traceback.print_exc()
             check(f"part {name} raised {e.__class__.__name__}: {e}", False)
     if not quick:
-        for name, fn in (("2", part2), ("9", part9)):
+        def slow(name, fn):
             try:
                 fn()
             except Exception as e:
                 import traceback
                 traceback.print_exc()
                 check(f"part {name} raised {e.__class__.__name__}: {e}", False)
+        from tests.par import run_parts
+        run_parts([lambda: slow("2", part2), lambda: slow("9", part9)], RES)
     n, ok = len(RES), sum(RES)
     print(f"\n{ok}/{n} passed in {time.time() - T0:.0f} s -> {'ALL PASS' if ok == n else 'FAILURES'}")
     return 0 if ok == n else 1

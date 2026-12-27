@@ -47,11 +47,13 @@ def read(rel):
 
 
 # the folders of the current app (olympus/gate-nav.js KEEP) and the old navigation shells
-KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research)$")   # oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22
+KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research|deepfield|kalshilab|memelab)$")   # oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22, deepfield/ + kalshilab/ since 12-25
 # the current tool pages that wear the new frame (renaissance/chrome.js): the KEEP folders but renaissance/ itself (its own frame), the
 # old JARVIS shell, aether/ (a 3D view) and the public client pages (agency demos, audits, showcase, factory, the caller portal)
 FRAMED = re.compile(r"^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$")
 PUBLIC = re.compile(r"^agency/(demos|audit|showcase|factory|portal|f|launch|intake)/")
+# a full-screen view the owner holds up to a shop owner (always dark, no tab bar): not the frame, but its own way back is checked
+SHOW = {"agency/melt.html": "/renaissance/agency.html"}
 SHELLS = re.compile(r"^(gate|hub|atlas|omega|world)$")
 OLD_JS = re.compile(r"/(jarvis/switcher\.js|olympus/doors\.js|jarvis/jfx\.js)$")
 
@@ -203,7 +205,7 @@ def wants_frame(url):
     s = urlsplit(url)
     p = s.path.lstrip("/")
     top = p.partition("/")[0]
-    return bool(FRAMED.match(top)) and not PUBLIC.match(p) and p not in ("jarvis/", "jarvis/index.html")
+    return bool(FRAMED.match(top)) and not PUBLIC.match(p) and p not in SHOW and p not in ("jarvis/", "jarvis/index.html")
 
 srv, origin = AK.serve()
 srv.handle_error = lambda request, client_address: None      # a page closed mid-file (the crawl moves on): no traceback
@@ -284,6 +286,9 @@ with AK.browser() as br:
                 old_js.append(f"{short(u)} loads {short(s)}")
         if got["banner"]:
             banner.append(short(u))
+        way_back = SHOW.get(urlsplit(fin).path.lstrip("/"))
+        if way_back and origin + way_back not in [norm(x) for x in got["links"]]:
+            no_frame.append(f"{short(norm(fin))}: a full-screen view without its own way back to {way_back}")
         olds = [k for k, v in frame["old"].items() if v]
         if olds:
             old_frame.append(f"{short(fin)}: {', '.join(olds)}")
@@ -399,7 +404,7 @@ with AK.browser() as br:
         p.wait_for_function("+(document.getElementById('ans').dataset.n || 0) >= 1", timeout=12000)
         st = p.evaluate("() => ({ n: window.__sr, q: document.getElementById('ansq').textContent, a: document.getElementById('ansa').textContent.trim(), box: document.getElementById('q').value, pressed: document.getElementById('mic').getAttribute('aria-pressed') })")
         check("d. the mic hears a question and answers it like a typed one (no jump to another screen)",
-              st["n"] == 1 and st["q"] == "is the bot running" and st["box"] == "is the bot running" and st["a"] and st["a"] != "Thinking…"
+              st["n"] == 1 and st["q"] == "is the bot running" and st["box"] == "" and st["a"] and st["a"] != "Thinking…"
               and st["pressed"] == "false" and urlsplit(p.url).path == "/renaissance/more.html", st)
     except Exception as e:  # noqa: BLE001
         check("d. the mic hears a question and answers it like a typed one (no jump to another screen)", False, e)

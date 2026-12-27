@@ -20,9 +20,9 @@
 <script>(function () { var d = document.documentElement; try { if (window.top !== window) d.classList.add('framed'); } catch (e) { d.classList.add('framed'); } })();</script>
 <link rel="stylesheet" href="../olympus/olympus.css?v=o9">
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
-<script src="../olympus/quiet-net.js?v=q9"></script>
+<script src="../olympus/quiet-net.js?v=q10"></script>
 <script src="../olympus/themes.js?v=o14"></script>
-<script src="../olympus/olympus.js?v=o55" data-app="kalshicity"></script>
+<script src="../olympus/olympus.js?v=o56" data-app="kalshicity"></script>
 <script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
 <script src="../olympus/fx-core.js?v=f2"></script>
@@ -50,14 +50,14 @@
   <section class="verdict" id="verdict" aria-live="polite">
     <p class="v" id="vText">Reading the city...</p>
     <div class="odds">
-      <div class="odd good"><span class="k">Do more</span><b id="oMore">-</b></div>
+      <div class="odd good"><span class="k">Looked good</span><b id="oMore">-</b></div>
       <div class="odd bad"><span class="k">Stop</span><b id="oStop">-</b></div>
       <div class="odd warn"><span class="k" title="Upper bound for ever losing half the bankroll at this bet size, not a fixed-period forecast">Lose-half bound</span><b id="oRuin">-</b></div>
     </div>
     <button type="button" id="cityInsights" class="city-insights" aria-expanded="false" aria-controls="pair ticker">Open insights <span aria-hidden="true">⌄</span></button>
     <p class="risk-definition">Risk is a lifetime upper bound. Open Risk for the assumptions.</p>
     <div class="pair" id="pair" role="group" aria-label="Best edge so far and worst leak, in dollars">
-      <button type="button" class="pcard good" id="pBest"><span class="k">Best edge so far</span><b id="pBestV">-</b><small id="pBestS">Reading...</small></button>
+      <button type="button" class="pcard good" id="pBest"><span class="k">Best looking back</span><b id="pBestV">-</b><small id="pBestS">Reading...</small></button>
       <button type="button" class="pcard bad" id="pWorst"><span class="k">Worst leak</span><b id="pWorstV">-</b><small id="pWorstS">Reading...</small></button>
     </div>
     <button type="button" class="ticker" id="ticker" aria-label="Open the Lab: the ideas the city is testing"><span class="tk-tag">LAB</span><span class="tk-text" id="tkText">Reading what the city is testing...</span><span class="tk-go" aria-hidden="true">&rsaquo;</span></button>
@@ -106,7 +106,7 @@
     <button type="button" data-view="lessons" aria-pressed="false">Lessons</button>
   </nav>
 </section>
-<script type="module" src="kalshicity.js?v=k30"></script>
+<script type="module" src="kalshicity.js?v=k31"></script>
 <script type="module" src="glossary.js"></script>
 </body>
 </html>

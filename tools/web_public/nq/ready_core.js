@@ -115,7 +115,7 @@
     var today = etDay(nowS), days = tradingDays(OF_FROM, today);
     var simOn = o ? (num(o.on) === 1 || o.on === true) && /^(Sim|Playback)\d+$/.test(String(o.a || 'Sim102'))
                   : !!(l && l.on === true && /^(Sim|Playback)\d+$/.test(String(l.account || '')));
-    var out = { id: 'of', name: 'POSEIDON', what: 'order flow · lane A', reported: !!o, days: days, gateN: OF_GATE.n };
+    var out = { id: 'of', name: 'Order flow', what: 'paper and Sim practice', reported: !!o, days: days, gateN: OF_GATE.n };
     var td = null;
     if (o && typeof o.td === 'string' && o.td && postDay(lite) === today) td = { words: o.td.slice(0, 40), where: 'Sim' };   // og.td = the POST's day (no day key)
     else if (l && l.day === today) {
@@ -128,7 +128,7 @@
     }
     var GATE_TXT = OF_GATE.n + ' Sim trades: PF ' + OF_GATE.pf.toFixed(2) + '+, net above $0, drawdown under $' + OF_GATE.dd.toLocaleString('en-US') + ', fills within ' + OF_GATE.gap + ' ticks; and the full-year check.';
     if (!o) {
-      var lft = ['The PC has not sent POSEIDON\'s graduation numbers yet (status block "ck.og").'];
+      var lft = ['The PC has not sent the order flow bot\'s practice numbers yet.'];
       lft.push(simOn ? 'The Sim practice lane is ON.' : l ? 'The Sim practice lane is OFF.' : 'The Sim practice lane has not reported.');
       lft.push('Then ' + GATE_TXT);
       return Object.assign(out, { status: simOn ? 'sim' : 'paper', statusWord: WORDS[simOn ? 'sim' : 'paper'], f: 0, need: OF_GATE.n,

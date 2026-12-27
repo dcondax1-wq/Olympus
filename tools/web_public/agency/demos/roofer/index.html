@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-own="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M2 16L16 4l14 12v13H2z' fill='%23c2410c'/%3E%3C/svg%3E">
 <link rel="preload" as="image" href="before.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/barlow-condensed-700.woff2" crossorigin>
-<link rel="stylesheet" href="../demo.css?v=d6">
+<link rel="stylesheet" href="../demo.css?v=d7">
+<script>try{var t=localStorage.getItem('site.theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-t',t)}catch(e){}</script>
 <style>
 /* the look: storm slate, clean daylight, and the red chalk line roofers snap across a deck: here it is the line you drag */
 @font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url(../fonts/barlow-condensed-700.woff2) format("woff2"); }
@@ -45,12 +46,14 @@ h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.
 .trust { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 28px; }
 .trust b { display: block; font: 700 2.25rem/1 var(--display); } .trust span { font-size: .875rem; color: var(--soft); }
 @media (min-width: 900px) { .show { grid-row: 1 / span 6 !important; } h1 { padding-top: 6vh; } .reviews { gap: 32px; } }
+html[data-t="dark"] { --bg: #0f1a20; --ink: #eef4f6; --soft: #b3c2c9; --card: #182730; --line: rgba(226, 240, 246, .16); --line-strong: rgba(226, 240, 246, .42); --accent: #c62c22; --accent-text: #ff9d93; --star: #ff9d93; --map-bg: #e9e4da; color-scheme: dark; }
+html[data-t="dark"] .dark { background: #182730; }
 </style>
-<script src="../demo.js?v=d6" defer></script>
+<script src="../demo.js?v=d7" defer></script>
 <script src="../../../olympus/lazy3d.js?v=l2" data-src="scene.js?v=s1" data-near="#stage" data-event="demo3d" defer></script>
 </head>
 <body class="art">
-<div class="demo-strip"><span data-strip>Demo site · fictional roofer</span><a href="../">All demos</a></div>
+<div class="demo-strip"><span data-strip>Demo site · fictional roofer</span><a href="../../launch/work.html">All samples</a></div>
 
 <header class="site-head"><div class="wrap">
   <a class="logo" href="#top" aria-label="Northgable Roofing, top of page">
@@ -74,12 +77,12 @@ h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.
       <div class="picks" data-group="shingle" role="group" aria-label="Pick a shingle color"><button class="pick" type="button" data-value="charcoal" aria-pressed="true" data-note="Charcoal: the safe choice, hides streaks for years"><span class="sw" style="background:#3f4349"></span>Charcoal</button><button class="pick" type="button" data-value="weathered" aria-pressed="false" data-note="Weathered wood: a warm brown blend that suits brick and stone"><span class="sw" style="background:#7d6450"></span>Weathered</button><button class="pick" type="button" data-value="slate" aria-pressed="false" data-note="Slate blue: cool grey-blue, made for white trim"><span class="sw" style="background:#4c6379"></span>Slate</button><button class="pick" type="button" data-value="terracotta" aria-pressed="false" data-note="Red clay: a roof people give directions by"><span class="sw" style="background:#8f3f2d"></span>Red clay</button></div>
       <p class="pick-note" data-note-for="shingle" aria-live="polite"></p>
     </div>
-    <p class="lead" data-sample="Free roof check. Insurance paperwork done for you. Your warranty here (sample text).">Free roof check within 48 hours. We do the insurance paperwork. 25-year workmanship warranty.</p>
+    <p class="lead" data-sample="Free roof check. Insurance paperwork done for you. Your warranty here (sample text).">Free roof check within 48 hours. We do the insurance paperwork. Your warranty goes here.</p>
     <div class="cta">
       <a class="btn primary" href="#book" data-book="Free roof check">Book a free roof check</a>
       <a class="btn ghost" href="tel:+15550100177">Call (555) 010-0177</a>
     </div>
-    <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span><span data-sample="Sample: your star rating here">4.9 from 318 homeowners (sample)</span></p>
+    <p class="rating"><span data-sample="Your star rating here">Your star rating here</span></p>
   </div></section>
 
   <section id="how"><div class="wrap">
@@ -101,16 +104,16 @@ h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.
       <li><b>Gutters</b><em class="price" style="font-style:normal">from $12 a foot</em><span>Seamless, colors to match the trim</span></li>
     </ul>
     <p class="fine" style="margin-top:12px">Sample prices. Yours go here.</p>
-    <div class="trust" data-hide-personal><div><b>1,200+</b><span>roofs done</span></div><div><b>48 h</b><span>to your free check</span></div><div><b>25 yr</b><span>warranty</span></div></div>
+    <div class="trust" data-hide-personal><div><b>0,000</b><span>roofs you have done</span></div><div><b>00 h</b><span>to your free check</span></div><div><b>00 yr</b><span>your warranty</span></div></div>
   </div></section>
 
   <section id="reviews"><div class="wrap">
-    <h2>Homeowners after the storm</h2>
-    <p class="fine" data-reviews style="margin-top:6px">Reviews</p>
+    <h2>What homeowners say</h2>
+    <p class="fine" data-reviews style="margin-top:6px">Your real reviews go here</p>
     <div class="reviews">
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"They showed us the hail hits on a tablet, handled the insurance and finished in one day."</p><span class="who">Kevin M. (sample review)</span></article>
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"We picked the color on this page at the kitchen table. The roof looks exactly like that."</p><span class="who">Linda O. (sample review)</span></article>
-      <article class="card review"><span class="stars" aria-label="5 stars">★★★★★</span><p>"Fair price, no upsell, and the yard was cleaner than before they came."</p><span class="who">James W. (sample review)</span></article>
+      <article class="card review slot"><p>A real review goes here, word for word, about the crew and the clean-up.</p><span class="who">Your customer's first name (empty slot)</span></article>
+      <article class="card review slot"><p>A second one, from a customer who had a question or a problem first.</p><span class="who">Your customer's first name (empty slot)</span></article>
+      <article class="card review slot"><p>A third, the newest. We never write, edit or buy reviews.</p><span class="who">Your customer's first name (empty slot)</span></article>
     </div>
   </div></section>
 
@@ -125,16 +128,16 @@ h2 { font-size: clamp(2.1rem, 8vw, 3rem); line-height: .98; } h3 { font-size: 1.
     <div class="grid two">
       <div class="card"><h3>Quarry Road, <span data-city>Millbrook</span></h3><p>Monday to Saturday, 7 am to 6 pm. Storm line day and night.</p>
         <div class="visit-cta"><a class="btn ghost small" href="https://maps.apple.com/?q=Quarry+Road">Directions</a><a class="btn ghost small" href="tel:+15550100177">(555) 010-0177</a></div></div>
-      <div class="card"><h3>Licensed and insured</h3><p data-sample="Sample: your license number and insurance details here.">State contractor license, $2M liability cover, manufacturer-certified installers.</p></div>
+      <div class="card"><h3>Licensed and insured</h3><p data-sample="Sample: your license number and insurance details here.">Your license number and insurance details go here.</p></div>
     </div>
   </div></section>
 
-  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Northgable Roofing</span> <span data-fict>(a fictional contractor)</span>.</p><p>Sample website by Olympus Agency. The house is our own drawing, not a photo.</p></div></footer>
+  <footer><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Northgable Roofing</span> <span data-fict>(a fictional contractor)</span>.</p><p>Sample website. The house is our own drawing, not a photo.</p></div></footer>
 </main>
 
 <nav class="dock" aria-label="Quick actions"><a class="btn ghost" href="tel:+15550100177">Call</a><a class="btn primary" href="#book" data-book="Free roof check">Free roof check</a></nav>
 
-<dialog id="book" class="sheet" aria-labelledby="bookH"><div class="sheet-in">
+<dialog id="book" class="sheet" data-closed="0" aria-labelledby="bookH"><div class="sheet-in">
   <div class="sheet-head"><h2 id="bookH">Free roof check</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
   <form>
     <label class="field">What do you need?<select name="what"><option>Free roof check</option><option>Storm damage</option><option>Leak repair</option><option>Full new roof</option></select></label>

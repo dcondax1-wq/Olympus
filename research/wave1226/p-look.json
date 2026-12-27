@@ -1,0 +1,71 @@
+{
+ "lane": "p-look",
+ "done": true,
+ "summary": "The planner is shorter on every page, with room for the new parts. Add and Undo stay on top and cover nothing.",
+ "items": [
+  {
+   "t": "Today is 2222 px long instead of 3130, and Week 1862 instead of 2342, with all the new parts on",
+   "k": "result",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "Goals 1470 to 1233, Later 1309 to 1153, More 1837 to 1107",
+   "k": "result",
+   "p": "renaissance/planner.html#goals"
+  },
+  {
+   "t": "A task shows once on Today: what the top card or the day line already shows waits behind one line",
+   "k": "fix",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "A round play button on the focus starts 25 minutes",
+   "k": "new",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "Undo no longer covers Accept or Add milestone: Add and Undo stand in the top row, also from the middle of a long page",
+   "k": "fix",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "The JARVIS button keeps off the words on planner pages, or stays away",
+   "k": "fix",
+   "p": "renaissance/planner.html#more"
+  },
+  {
+   "t": "Week: tasks and deadlines are one list, nothing is said twice",
+   "k": "fix",
+   "p": "renaissance/planner.html#weekly"
+  },
+  {
+   "t": "The time no longer runs into the word beside it on the day line; an empty Milestones card is one line",
+   "k": "fix",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "Nine places where new parts plug in, and a page of its own for each part, with a back link",
+   "k": "new",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "Tests: 8 old checks still expected a white planner; dark is the default since 12-25, so they now expect dark. The two others found an empty list on Week without its buttons: the page was fixed, and rows from the PC report do not count as his own",
+   "k": "test",
+   "p": "tests/test_weekly_command.py"
+  },
+  {
+   "t": "Tests: Focus, Habits, Reviews, Plan and Add are checked twice, with the parts on and with the older screens",
+   "k": "test",
+   "p": "tests/agora_kit.py"
+  },
+  {
+   "t": "Tapped 201 buttons one by one on 8 pages: no error, no dead page",
+   "k": "test",
+   "p": "renaissance/planner.html"
+  }
+ ],
+ "wire": [
+  "Run tools/bump_versions.py once at landing: jarvis/act.js, actions.js, reach.js and jarvis/sw.js carry version numbers of planner files, left alone here"
+ ],
+ "left": []
+}

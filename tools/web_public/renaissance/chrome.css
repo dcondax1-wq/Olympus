@@ -42,7 +42,7 @@
 :root[data-oc]:not(.framed):not([data-oc-framed]) body { padding-bottom: calc(var(--oc-tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important; }
 :root.framed :is(.oc-top, .oc-sub, nav.oc-tabbar) { display: none !important; }
 
-/* ---------------------------------------------------------------- the top row: back to the area's tab, the light / dark button */
+/* -- the top row: back to the area's tab, the light / dark button */
 .oc-top { position: relative; z-index: 45; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; box-sizing: border-box;
   max-width: 760px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 4px) max(12px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px));
   font: 500 15px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--oc-soft); text-align: left; }
@@ -65,7 +65,7 @@
 .oc-sub a[aria-current="page"] { border-color: var(--oc-on); background: var(--oc-chip); color: var(--oc-on) !important; }
 .oc-sub a:focus-visible { outline: 2px solid var(--oc-on); outline-offset: 2px; }
 
-/* ---------------------------------------------------------------- the bottom tab bar (renaissance/_tabbar.html, base.css look) */
+/* -- the bottom tab bar (renaissance/_tabbar.html, base.css look) */
 nav.oc-tabbar { view-transition-name: rn-tabbar; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; box-sizing: border-box; margin: 0;
   padding: 6px 8px calc(env(safe-area-inset-bottom, 0px) + 6px); background: var(--oc-bg); border-top: 1px solid var(--oc-line);
   -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px);
@@ -74,7 +74,7 @@ nav.oc-tabbar ul { list-style: none; margin: 0 auto; padding: 0; max-width: 600p
 nav.oc-tabbar li { margin: 0; padding: 0; list-style: none; }
 nav.oc-tabbar li::before, nav.oc-tabbar li::marker { content: none; }
 nav.oc-tabbar a { height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; box-sizing: border-box;
-  font: 500 11px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
+  font: 500 13px/1.2 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif !important; color: var(--oc-off) !important; border-radius: 14px;
   text-decoration: none !important; background: none !important; border: 0 !important; box-shadow: none !important; letter-spacing: 0; text-transform: none;
   -webkit-tap-highlight-color: transparent; transition: color .18s cubic-bezier(.2, .7, .2, 1); }
 nav.oc-tabbar a svg { width: 24px; height: 24px; display: block; flex: none; }
@@ -102,9 +102,14 @@ nav.oc-tabbar a:focus-visible { outline: 2px solid var(--oc-on); outline-offset:
    AGORA back row, the zoom overview's grid button (a pinch still opens it); nor an old "← NQ" link chrome.js folded */
 :root[data-oc] :is(.nqn-dock, .nqn-float, .nqn-rail, .nqn-pill, .oly-home, .oly-ask-btn, .gn-go, .gn-crumbs, .gn-facts, .gn-row, .ag-appbar, .ag-navback, .zn-fab, [data-oc-folded]) { display: none !important; }
 
-/* ---------------------------------------------------------------- the other scheme: the page as its negative (on screen; paper prints as drawn) */
+/* -- the other scheme: the page as its negative (on screen; paper prints as drawn) */
 @media screen {
   :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { filter: invert(1) hue-rotate(180deg); color-scheme: dark !important; }
+  /* brighter going in = darker coming out: 4.5:1 on the light cards */
+  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] { --acc-ink: #7cc6f7; --neg-ink: #ffa9b5; --warn: #efa76b; --ag-warn: #efa76b; --faint: #a3a7ad; --oc-on: #7cc6f7; --tab-on: #7cc6f7; }
+  /* no blur under a filter: solid bar */
+  :root[data-oc]:not([data-oc-base="light"]):not([data-oc-native])[data-scheme="light"] nav.oc-tabbar { background: #0f1012 !important; }
+  :root[data-oc][data-oc-base="light"]:not([data-oc-native])[data-scheme="dark"] nav.oc-tabbar { background: #fff !important; }
   :root[data-oc][data-oc-base="light"]:not([data-oc-native])[data-scheme="dark"] { filter: invert(1) hue-rotate(180deg); color-scheme: light !important; }
   /* turned back (shown as drawn): pictures, films, canvases, frames, the 3D cards, anything marked data-oc-keep (once: not inside one) */
   :root[data-oc]:not([data-oc-native]):is(:not([data-oc-base="light"])[data-scheme="light"], [data-oc-base="light"][data-scheme="dark"])

@@ -1,0 +1,96 @@
+{
+ "lane": "p-goals",
+ "done": true,
+ "summary": "Every goal in your planner is now a road you can see: how far you are, whether you are on time, and the one next step.",
+ "items": [
+  {
+   "t": "Each goal is a road to the horizon: blue is what is done, a bright line is today, thin lines are the months, dots are milestones, the flag is your date",
+   "k": "new",
+   "p": "planner.html#x/goals"
+  },
+  {
+   "t": "When you are behind, the stretch between you and today turns amber, so you see how much there is to catch up",
+   "k": "new",
+   "p": "planner.html#x/goals"
+  },
+  {
+   "t": "The next step of the goal stays on the screen while you scroll. Tick it there, put it on today, or write one if there is none",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "From today to the finish: what this goal holds today, this week and each month, with the number to stand at by then",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "Cut it into months: fills in an even split from where you are now, you change the words, one tap adds the milestones",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "Goal for this week: one line under the big goal, it shows on your Week page",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "$ goals can follow real numbers on the phone: income you entered in Money, a savings goal, payouts, or the account profit from the PC (always called simulated)",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "A goal like $5,000 a month shows your last 7 months as bars against the line, the best month leads",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "Trading money (payouts, account profit) is shown but never pushed: no behind, no amount a week, no forecast",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "The forecast needs 3 steps over 14 days, gives a range of dates and says what it rests on. With less it says too early instead of guessing",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "What if: slide how much you do a week and see the date you get there",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "All dates on one calendar: every goal and milestone of the next 13 months, so you see where the busy months are",
+   "k": "new",
+   "p": "planner.html#x/goals"
+  },
+  {
+   "t": "Finish it: when everything counted is done, one tap closes the goal and puts it in your wins",
+   "k": "new",
+   "p": "planner.html#x/goals/<goal>"
+  },
+  {
+   "t": "On the Goals page it is one small tile that names the next step. The page is 1,538 px long with it, 1,470 without, the limit is 1,544",
+   "k": "result",
+   "p": "planner.html#goals"
+  },
+  {
+   "t": "Fixed while testing: a goal without a first day counted from 1970 and was called behind. It now starts today and says Just started",
+   "k": "fix",
+   "p": "planner.html#x/goals"
+  },
+  {
+   "t": "44 checks: the numbers on made-up goals, then every button on the page, opening changes nothing in your plan, Undo works",
+   "k": "test",
+   "p": "tests/test_w26_p-goals.mjs"
+  }
+ ],
+ "wire": [
+  "captain, after merging the parts and after bump_versions: python tools/plx_manifest.py --apply",
+  "optional, only if Today has a free half line of tiles: renaissance/plx/goals.js slots: ['goals-top', 'today-end'] (its tile there names the next step; not added because Today is 18 px from its limit)"
+ ],
+ "left": [
+  "Forecasts of numbers you type in yourself start with the day this part first sees them: the planner never kept the old values",
+  "Not tried on a real iPhone, only in Chromium at iPhone size",
+  "With no income entered in Money a $ goal says Not known: it never fills in a number"
+ ]
+}

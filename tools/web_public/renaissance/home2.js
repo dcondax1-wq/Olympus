@@ -5,16 +5,19 @@
  * (fincore.js, this phone's localStorage). Writes text only. Nothing here is a made-up number: a part with no data says what is missing.
  * Simulated (MFFU sim / eval) $ are labeled and never counted as money. */
 import * as F from './fincore.js?v=1';
-import * as A from './actcore.js?v=4';
-import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=3';
-import * as TOP from './home8.js?v=8';
-import { marketOf, SHUT, HALTS } from './nqline.js?v=4';   // the CME closed days + early closes, the same list Trading reads
+import * as A from './actcore.js?v=5';
+import { el, row, list, monthBars, legend, hbars, C } from './ob2ui.js?v=5';
+import * as AG from './agencybotcore.js?v=1';
+import * as TOP from './home8.js?v=9';
+import { marketOf, SHUT, HALTS } from './nqline.js?v=5';   // the CME closed days + early closes, the same list Trading reads
 
 C.out = '#8f97a3';   /* the gray look (owner 2026-12-10): business costs in cool gray beside the emerald money in (this page only) */
 const $ = (id) => document.getElementById(id);
 const E = F.load();
-let M = null, SRC = null, ITEMS = [];
+let M = null, SRC = null, ITEMS = [], AGM = null, WK = [];
 const now = () => Date.now() / 1000;
+/* '2026-12-28' -> 'Mon Dec 28' */
+const dayW = (ymd) => { const d = new Date(ymd + 'T12:00:00Z'); return isFinite(d) ? d.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') : String(ymd); };
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s; };
 /* the planner's one task list (PROJECT MOMENTUM): today = open, not someday / waiting, due today or earlier, on Today, or the first planner's undated items */
 const plannerTasks = () => {
@@ -37,7 +40,7 @@ function money() {
   $('mNetN').textContent = entBizIn ? 'paid + entered revenue − costs' : 'paid − costs, so far';
   $('mOps').textContent = R.has ? F.money(inv.drafts || 0) : '—';
   $('mOpsN').textContent = inv.nDrafts ? `${inv.nDrafts} draft eval fee${inv.nDrafts === 1 ? '' : 's'}, not in any total until you confirm` : 'nothing waiting';
-  $('mAsof').textContent = R.asof ? `money file ${R.asof.slice(0, 10)}` : 'money file not loaded';
+  $('mAsof').textContent = R.asof ? `money file of ${dayW(R.asof.slice(0, 10))}` : 'money file not loaded';
   /* the chart: real money in vs business costs, drafts hatched (never in a total) */
   const six = ov.months.slice(-6), yr = (ym) => ym.slice(0, 4);
   const rows = six.map((m) => ({ label: m.label, inn: m.allIn, out: m.bizCost, draft: m.draft,
@@ -52,6 +55,7 @@ function money() {
   const S = R.sim;
   $('sTot').textContent = S && S.total != null ? F.money(S.total, true) : 'waiting for data';
   if (S) hbars($('sBars'), S.items.map((i) => ({ name: `${i.name}${i.stage === 'funded' ? ' (sim-funded, from $0)' : ' (eval)'}`, v: i.profit, text: F.money(Math.round(i.profit), true) })));
+  if (S) [...$('sBars').children].forEach((r, k) => r.classList.toggle('loss', S.items[k] && S.items[k].profit < 0));   /* a loss never wears the profit colour */
   return { ov, paid, inv, entBizIn };
 }
 
@@ -62,10 +66,11 @@ function draw() {
   if (!M) return;
   const R = window.REN || {}, P = R.priorities ? R.priorities(M) : [];
   const hl = $('hHead'); if (hl) hl.hidden = M.pc.state !== 'down' || M.pc.planned;   /* the one-line fix, only when the bot is down (night-d-intro) */
+  const paused = String((M.ops && M.ops.armed && M.ops.armed.paused) || '').replace(',', '');   /* the owner's pause: nothing 'trades through' the news then */
   /* briefing */
-  list($('hBrief'), (R.brief ? R.brief(M) : []).slice(0, 3), (b) => row({ dept: b.tone === 'warn' ? 'home' : b.tone === 'good' ? 'planner' : 'nq', title: b.t, sub: b.s }), 'Waiting for the PC report.');
+  list($('hBrief'), (R.brief ? R.brief(M) : []).slice(0, 3), (b) => row({ dept: b.tone === 'warn' ? 'home' : b.tone === 'good' ? 'planner' : 'nq', title: b.t.replace(/\bFOMC\b/g, 'Fed'), sub: (paused || M.pc.planned || M.pc.state === 'down') && /trade through/.test(b.s) ? 'Big news · prices can jump' : b.s }), 'Waiting for the PC report.');
   /* bot health */
-  const bots = [{ dept: 'nq', status: M.pc.state === 'down' && !M.pc.planned ? 'problem' : '', title: M.pc.label, sub: M.pc.sub + (M.pc.heardT ? ` · heard ${R.et ? R.et(M.pc.heardT).hm : ''} ET` : ''), href: 'trading.html' }];
+  const bots = [{ dept: 'nq', status: M.pc.state === 'down' && !M.pc.planned ? 'problem' : '', title: M.pc.label, sub: M.pc.sub + (M.pc.heardT ? ` at ${R.et ? R.et(M.pc.heardT).hm : ''} ET` : ''), href: 'trading.html' }];
   M.accounts.slice(0, 3).forEach((a) => bots.push({ dept: 'nq', title: a.bot === 'lit' ? a.name.replace(/^Zlarior/, (window.OLYMPUS_NAMES || {}).bot || 'Zlarior') : a.name,
     sub: `${a.toGo != null ? F.money(Math.round(a.toGo)) + ' ' + a.goalWord : ''}${a.room != null ? ` · ${F.money(Math.round(a.room))} drawdown room` : ''}`, right: a.today != null ? `${F.money(a.today, true)} today` : '', href: 'mffu.html' }));
   if (M.accounts.length > 3) bots.push({ dept: 'nq', title: `+ ${M.accounts.length - 3} more accounts`, sub: 'All in the MFFU center', href: 'mffu.html' });
@@ -80,7 +85,10 @@ function draw() {
     ...tasks.slice(0, 4).map((x) => ({ dept: 'planner', status: x.late ? 'problem' : '', title: x.text, sub: `${x.late ? 'Overdue · ' : ''}${x.time ? x.time + ' · ' : ''}Your task (Planner)`, href: 'planner.html#today' }))];
   list($('hToday'), today, row, 'Nothing scheduled today. Add tasks in the Planner.');
   /* coming up: the bot's calendar + bills you entered, next 7 days */
-  const up = [...M.events.filter((e) => e.dayWord !== 'Today').map((e) => ({ k: e.date + e.time, dept: e.kind === 'own' ? 'nq' : 'planner', title: e.title, sub: `${e.dayWord} · ${e.at}`, href: 'planner.html' })),
+  const own = new Set(M.events.filter((e) => e.kind === 'own').map((e) => e.date)), t0 = F.etDay(t), last7 = {};   /* the later 7-day clocks (nq/week_review.json): the PC post only carries the first one */
+  WK.forEach((c) => { if (c.hard > t0 && !own.has(c.hard)) last7[c.hard] = (last7[c.hard] || 0) + 1; });
+  const up = [...M.events.filter((e) => e.dayWord !== 'Today').map((e) => ({ k: e.date + e.time, dept: e.kind === 'own' ? 'nq' : 'planner', title: e.title.replace(/\bFOMC\b/g, 'Fed'), sub: `${e.date ? dayW(e.date) : e.dayWord} · ${e.at}`, href: e.kind === 'own' ? 'mffu.html' : 'hubs/calendar.html' })),
+    ...Object.keys(last7).filter((d) => (Date.parse(d) - Date.parse(t0)) / 864e5 <= 7).map((d) => ({ k: d + '16:00', dept: 'nq', title: `7-day rule deadline (${last7[d]} account${last7[d] === 1 ? '' : 's'})`, sub: `${dayW(d)} · by close`, href: 'mffu.html' })),
     ...F.upcoming(E, t, 7).filter((b) => b.inDays > 0).map((b) => ({ k: b.due + '09:00', dept: 'home', title: `${b.label} (${F.money(b.usd)})`, sub: `${b.kind} due ${b.due.slice(5)} · entered by you`, href: 'money.html#bills' }))]
     .sort((a, b) => a.k.localeCompare(b.k)).slice(0, 5);
   list($('hNext'), up, row, 'Nothing high-impact in the next 7 days.');
@@ -89,15 +97,17 @@ function draw() {
   const rec = D.filter((d) => d && String(d.status || 'open') === 'open' && d.recommend).sort((a, b) => (b.usd_month || 0) - (a.usd_month || 0)).slice(0, 2);
   list($('hRec'), rec, (d) => row({ dept: 'jarvis', title: `${String(d.recommend).toUpperCase()}: ${cut(d.question, 90)}`, sub: `${d.usd_month ? `~${F.money(d.usd_month)} a month (estimate) · ` : ''}${cut(d.recommend_why, 110)}`, href: '../business/plan.html#decide' }), 'No open recommendations right now.');
   /* recent wins: payouts (real, emerald), winning live trades (sim, silver), strategies gone live */
-  const W = A.wins(ITEMS, t, 30).slice(0, 3);
-  list($('hWins'), W, (x) => row({ dept: x.dept, title: x.title, sub: x.kind === 'trade' ? `${A.when(x.t, t)} · MFFU sim / eval account, not cash` : `${A.when(x.t, t)} · ${x.sub}`, right: x.usd != null ? F.money(Math.round(x.usd), true) : '', rightUp: true, mark: x.kind === 'payout' ? 'pos' : '', href: x.href }), 'No wins in the last 30 days.');
+  const W = A.wins(ITEMS, t, 30).filter((x) => x.kind !== 'trade' || x.usd >= 1).sort((a, b) => (b.kind === 'payout') - (a.kind === 'payout') || (b.usd || 0) - (a.usd || 0)).slice(0, 3);   /* a break-even trade ($0.10) is not a win; biggest first */
+  list($('hWins'), W, (x) => row({ dept: x.dept, title: x.title, sub: x.kind === 'trade' ? `${A.when(x.t, t)} · ${(/ on the (.+?) MFFU /.exec(x.sub) || [])[1] || 'MFFU sim / eval account'}, not cash` : `${A.when(x.t, t)} · ${x.sub}`, right: x.usd != null ? F.money(Math.round(x.usd), true) : '', rightUp: true, mark: x.kind === 'payout' ? 'pos' : '', href: x.href }), 'No wins in the last 30 days.');
   /* Mercury: only what is recorded */
   const cur = F.ymOf(F.etDay(t)), mRev = E.income.filter((i) => i.src === 'mercury' && F.ymOf(i.date) === cur).reduce((a, i) => a + i.usd, 0);
   const mAll = E.income.filter((i) => i.src === 'mercury').reduce((a, i) => a + i.usd, 0);
+const g = AGM && AGM.ok ? AGM : null, cl = g ? g.money.clients : 0, dr = g ? g.pipeline.waiting : 0;   /* the agency bot's own counts (agency_bot.json), never a typed-in line */
   list($('hMerc'), [
-    { dept: 'mercury', title: mRev ? `${F.money(mRev)} revenue this month` : 'No revenue recorded this month', sub: mAll ? `${F.money(mAll)} in all · entered by you` : 'Pre-launch · add agency income on the money center when it comes', href: 'money.html#income' },
-    { dept: 'mercury', title: 'No real leads or clients in Olympus yet', sub: 'The agency page uses a 20-business sample list (not contacted)', href: 'agency.html' },
-    { dept: 'mercury', title: 'Next: replace the sample list with real local leads', sub: 'From the agency plan', href: 'agency.html' },
+    { dept: 'mercury', title: mRev ? `${F.money(mRev)} revenue this month` : 'No revenue recorded this month', sub: mAll ? `${F.money(mAll)} in all · entered by you` : 'Add agency income in the Money center when it comes', href: 'money.html#income' },
+    ...(g ? [{ dept: 'mercury', title: cl ? `${cl} client${cl === 1 ? '' : 's'}` : 'No clients yet', sub: `${g.pipeline.open} leads in the pipeline · counted ${g.madeText}`, href: 'agency.html' },
+      { dept: 'mercury', title: dr ? `${dr} draft${dr === 1 ? '' : 's'} wait for your OK` : 'No draft waits for your OK', sub: 'Nothing is sent before you say yes', href: 'agency.html' }]
+      : [{ dept: 'mercury', title: AGM ? 'The agency bot has no data yet' : 'Reading the agency bot', sub: 'Leads and drafts show here', href: 'agency.html' }]),
   ], row, '');
   /* activity: newest 5 that happened */
   list($('hAct'), ITEMS.filter((x) => x.status !== 'upcoming').slice(0, 5), (x) => row({ dept: x.dept, status: x.status, title: x.title, sub: `${A.when(x.t, t)} · ${A.DEPTS[x.dept]}${x.sim ? ' · sim' : ''}`, right: x.usd != null && x.kind === 'trade' ? F.money(Math.round(x.usd), true) : '', href: x.href }), 'No activity in the feeds yet.');
@@ -111,5 +121,7 @@ try {
   fetch('../pc_off.json').then((r) => (r.ok ? r.json() : null)).then((o) => { if (o && Array.isArray(o.days)) TOP.setCal({ off: o.days }); }).catch(() => { /* the plan stays without the PC-off days */ });
 } catch (e) { /* the first screen keeps its loading text */ }
 A.load().then((s) => { SRC = s; draw(); });
+fetch('agency_bot.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : null)).then((d) => { AGM = AG.buildModel(d); draw(); }).catch(() => { AGM = { ok: false }; draw(); });
+fetch('../nq/week_review.json?t=' + Math.floor(Date.now() / 6e5)).then((r) => (r.ok ? r.json() : null)).then((d) => { const w = ((d && d.weeks) || []).find((x) => x && Array.isArray(x.clock) && x.clock.length); WK = w ? w.clock.filter((c) => c && /^\d{4}-\d{2}-\d{2}$/.test(String(c.hard))) : []; draw(); }).catch(() => { /* the PC post's own deadline only */ });
 try { money(); } catch (e) { /* the page keeps its loading text */ }
 if (M) draw();

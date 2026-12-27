@@ -171,7 +171,7 @@ def pcside():
         ids = [r["id"] for r in d["leads"]]
         cl = next((r for r in d["leads"] if r["id"] == "c"), {})
         check("c. build: chains and the never-again list are left out; a business WITH a website stays, last, on the redesign lane with its address; numbers first, then the best niches",
-              ids == ["a", "f", "d", "c"] and d["skipped"] == {"chain": 1, "has a website": 0, "never again": 1} and cl.get("lane") == "redesign" and cl.get("url") == "https://x.example"
+              ids == ["a", "f", "d", "c"] and d["skipped"] == {"chain": 1, "has a website": 0, "never again": 1, "has a website after all": 0} and cl.get("lane") == "redesign" and cl.get("url") == "https://x.example"
               and d["leads"][0]["lane"] == "no_site" and d["lanes"] == {"no_site": 3, "site_down": 0, "redesign": 1}, (ids, d["skipped"], cl))
         a = d["leads"][0]
         check("c. build: each row has the code, the site path, a clean 10-digit number; the file says public data only",
@@ -273,9 +273,10 @@ def sitecheck():
     def boom(url):
         raise OSError("timeout")
     res = SC.run([{"id": "a", "url": "https://x.example"}, {"id": "b", "url": "ftp://y"}, {"id": "c", "url": "https://z.example"}],
-                 get=lambda u: boom(u) if "x." in u else ("https://z.example/", 200, b'<meta name="viewport">', 0.2))
-    check("c. a site that does not answer is marked down (not scored); a bad address is never fetched; results carry the check date",
-          res["a"]["down"] and res["b"]["down"] and res["c"]["score"] == 0 and res["c"]["checked"], res)
+                 get=lambda u: boom(u) if "x." in u else ("https://z.example/", 200, b'<meta name="viewport">', 0.2), dns=lambda h: True)
+    gone = SC.run([{"id": "a", "url": "https://x.example"}], get=boom, dns=lambda h: False)
+    check("c. a site that does not answer us is 'could not tell', never 'down' (12-26); down needs proof (no such address); a bad address is never fetched; results carry the check date",
+          res["a"].get("unclear") and not res["a"].get("down") and gone["a"]["down"] and res["b"].get("unclear") and res["c"]["score"] == 0 and res["c"]["checked"], res)
 
 
 def dialing_static():
@@ -515,7 +516,7 @@ def twenty():
             p.clock.install(time=1795446000)          # Mon 2026-11-23 10:00 ET
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)[:120]))
-            p.add_init_script("window.open = () => null;")
+            p.add_init_script("window.open = () => null; addEventListener('click', (e) => { if (e.target.closest && e.target.closest('a[href^=\"tel:\"]')) e.preventDefault(); });")   # a tel: link opens a system prompt that swallows the next clicks in this Chromium
             p.goto(f"{origin}/agency/portal/", wait_until="load")
             p.fill("#who", "Ann")
             p.fill("#phrase", "blue river candle")

@@ -1,0 +1,89 @@
+{
+ "lane": "k-floor",
+ "done": true,
+ "summary": "Kalshi Lab opens on an agency floor: one desk a strategy, honest dollars a week, today's paper bets and the road to a proven edge. Today it says plainly: 0 settled bets, no proven edge.",
+ "items": [
+  {
+   "t": "A 3D trading floor built from the page's own data: a desk for each strategy, the lamp burns when it is in the scanner, steps show how strong the proof is, the screen shows its tested result, the wall has 100 bulbs for 100 settled paper bets (0 lit tonight)",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Board ranked by honest dollars a week with a $100 / $1,000 switch; reads data/ranking.json when the captain's file is there and says 'not worked out yet' until then",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Tap a desk: its real paper record, past test with its range and bet count, longest losing run, why it might work and what would close it",
+   "k": "new",
+   "p": "kalshilab/#/floor/metals_clock"
+  },
+  {
+   "t": "Today on paper: each bet with price paid, our chance, last scanned price and the reason; with no bet it says so and names the next clock test in New York time, skipping holidays",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Live odds cannot be read by our page: Kalshi answers browsers only from its own site (403 for others, recorded in this repo 11-01). The page shows the recorded odds with their age and links to the live price instead",
+   "k": "found",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "The opportunity report now has a link to that market's live price on Kalshi",
+   "k": "new",
+   "p": "kalshilab/#/scan"
+  },
+  {
+   "t": "The road to a proven edge: 1 settled bet, 30 events, 100 bets, better than luck, better than the market's own price, and only then the owner's decision. Tonight 0 of 100",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "How big is one bet: 1 contract (about $0.56) on $100, 10 on $1,000, no bet under $100. Works with his own balance, which stays on the phone",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "A simulated year from $100 for the gold and silver clock: about $161 if the past test was right, $123 if half of it is real, $86 if it was luck",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Double or half first, luck or skill (185 bets to know if the test was right, 751 if half is real) and when to stop (44 wins or fewer in 100 bets, or 20% under the best point)",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "The gold and silver clock shows the rebuilt result, +16% per $1 with a range of -4% to +37%, in the captain's words; the older +24% is only kept as 'published before'",
+   "k": "fix",
+   "p": "kalshilab/#/evidence"
+  },
+  {
+   "t": "The coming clock tests are listed with their New York times; a test holds them equal to the engine's own calendar for 120 days",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Next releases: the coming 15 economic reports with New York time, what the price says and the public nowcast beside it, with how old the prices are. A release that is out drops off",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  },
+  {
+   "t": "Paper bets made under an older version of a rule are shown apart on the floor, in the desk's sheet and in Results by strategy, and never count toward the 100",
+   "k": "new",
+   "p": "kalshilab/#/floor"
+  }
+ ],
+ "wire": [
+  "none left if tests/run_area.py already runs w26_k_floor (k-cap merged that)",
+  "kalshilab/export.py paper_json: add \"version\" to `keep`"
+ ],
+ "left": [
+  "No strategy is proven: 0 settled paper bets. The floor fills by itself when the paper engine runs.",
+  "data/ranking.json rates 2 strategies; the board shows 'Not rated' for the rest until a fuller one is copied in.",
+  "docs/kalshilab/EXECUTIVE_SUMMARY.md still says +24%; the page puts the rebuilt figure above it.",
+  "data/econ_calendar.json is a copy of research/kalshi26/k-econ/calendar.json: it needs a fresh copy when release_calendar.py runs again.",
+  "kalshilab/export.py does not write a bet's version into paper.json trades; the page works out the older ones from the counts in byStrategy and the time they were opened (it uses version when it is there).",
+  "The kalshi.com market links were not opened tonight (no Kalshi requests from this lane)."
+ ]
+}

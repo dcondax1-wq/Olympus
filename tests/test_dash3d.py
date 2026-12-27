@@ -6,7 +6,7 @@
 Static: every wired page loads the css + the deferred loader (never three.js eagerly), no public client page carries it, the scenes take three
 from ../jarvis/three.module.min.js only by a dynamic import. Node: freshness / height / pipeline shares / feeds() against stub status cards.
 Browser (390 x 844): Data City (city) draws every live feed, a real tap on a building names it and links its app; the 2D picture on ?d3=flat and on
-LITE (localStorage jfx=low); reduced motion = a still frame; the Websites funnel reads the page's own pipeline numbers; the arena ring = the
+LITE (localStorage jfx=low); reduced motion = a still frame; the arena ring = the
 arena's app count; the header emblem on Settings; Jarvis' home cards move (and do not on reduced motion). No page errors anywhere.
 """
 from __future__ import annotations
@@ -26,9 +26,10 @@ OLY = os.path.join(WEB, "olympus")
 RESULTS: list[bool] = []
 
 WIRED = {   # page -> kind
-    "cities/hub.html": "city", "agency/index.html": "funnel", "hub/arena.html": "ring",
-    "settings/index.html": "emblem", "inbox/index.html": "emblem", "clio/index.html": "emblem", "atlas/index.html": "emblem", "pc/index.html": "emblem",
+    "cities/hub.html": "city", "hub/arena.html": "ring",
+    "inbox/index.html": "emblem", "clio/index.html": "emblem", "atlas/index.html": "emblem",
 }
+# 12-26: the Agency HQ dropped its funnel (it drew zeros, and the owner wants no effects in marketing); its street of shop windows is flat SVG, tests/test_w26_a_hq.py
 CLIENT_DIRS = ["agency/demos", "agency/audit", "agency/showcase", "agency/factory", "agency/portal", "agency/sites", "agency/f", "agency/launch",
                "agency/offers", "agency/outreach", "agency/intake", "agency/leads", "agency/expert"]
 
@@ -225,7 +226,7 @@ def browser():
         n = pg.evaluate("() => document.querySelectorAll('.d3-city .d3f-bld').length")
         check("city flat: one bar per feed, links, no canvas", n > 20 and pg.evaluate("() => !document.querySelector('.d3-city canvas')"), n)
         ctx.close()
-        ctx, pg, errs = page("settings/index.html", scroll=".d3-host", init="try{localStorage.setItem('jfx','low')}catch(e){}")
+        ctx, pg, errs = page("pc/index.html", scroll=".d3-host", init="try{localStorage.setItem('jfx','low')}catch(e){}")
         pg.wait_for_function(ready, timeout=60000)
         L = pg.evaluate("() => OLY_DASH3D.list()")[0]
         check("LITE: the header draws flat (no three.js fetched)", L["mode"] == "flat" and L["why"] == "LITE"
@@ -233,25 +234,13 @@ def browser():
         ctx.close()
 
         # 3 reduced motion: a still frame
-        ctx, pg, errs = page("settings/index.html?d3=3d", scroll=".d3-host", motion="reduce", init="try{localStorage.setItem('jfx','high')}catch(e){}")
+        ctx, pg, errs = page("pc/index.html?d3=3d", scroll=".d3-host", motion="reduce", init="try{localStorage.setItem('jfx','high')}catch(e){}")
         pg.wait_for_function(ready, timeout=60000)
         d0 = pg.evaluate("() => OLY_DASH3D.list()[0].info.drawn")
         pg.wait_for_timeout(1500)
         d1 = pg.evaluate("() => OLY_DASH3D.list()[0].info.drawn")
         mode = pg.get_attribute(".d3-host", "data-d3-mode")
         check("reduced motion: drawn once, still", mode == "still" and d1 == d0 and d0 <= 3, (mode, d0, d1))
-        ctx.close()
-
-        # 4 the Websites funnel reads the page's own pipeline numbers
-        ctx, pg, errs = page("agency/index.html?d3=3d", scroll=".d3-funnel")
-        pg.wait_for_function(ready, timeout=60000)
-        pg.wait_for_timeout(1500)
-        L = pg.evaluate("() => OLY_DASH3D.list()[0]")
-        shown = pg.evaluate("() => ['hqPLeads','hqPCalled','hqPProp','hqPPaid'].map(id => parseInt(document.getElementById(id).textContent.replace(/[^0-9]/g,''), 10))")
-        check("funnel: 3D with the HQ's own numbers", L["mode"] == "3d" and L["info"]["stages"] == shown, (L, shown))
-        check("funnel: leads flow only when there are leads", (L["info"]["flowing"] > 0) == (shown[0] > 0), L["info"])
-        shot(pg, "t-funnel")
-        check("funnel: no page errors", not errs, errs)
         ctx.close()
 
         # 5 the arena ring = the arena's apps; a tap on a card opens that app

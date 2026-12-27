@@ -1,0 +1,148 @@
+{
+ "lane": "a-seo",
+ "done": true,
+ "summary": "A full SEO service he can sell: check a client's page, get a corrected copy, the searches to win, ready page titles, the Google profile words, and a report that prints to PDF.",
+ "items": [
+  {
+   "t": "New SEO service page in five steps: Check, Searches, Pages, Profile, Report. Clients stay on this device only",
+   "k": "new",
+   "p": "agency/seo/"
+  },
+  {
+   "t": "Page check: up to 37 checks with the proof found in the page and the fix in plain words; one score of 100, marked as ours and not Google's",
+   "k": "new",
+   "p": "agency/seo/#check"
+  },
+  {
+   "t": "A corrected copy of the client's page in one tap (title, description, phone layout, business facts, tap to call). It is measured again, never guessed: the made-up sample goes from 29 to 63",
+   "k": "new",
+   "p": "agency/seo/#check"
+  },
+  {
+   "t": "Before and after of what a searcher sees in the results",
+   "k": "new",
+   "p": "agency/seo/#check"
+  },
+  {
+   "t": "Searches as a street: each building is a page, each window a search it answers; mark a page live and its lights go on",
+   "k": "new",
+   "p": "agency/seo/#searches"
+  },
+  {
+   "t": "Real search numbers can be loaded from the client's Search Console file; until then the page says it has none",
+   "k": "new",
+   "p": "agency/seo/#searches"
+  },
+  {
+   "t": "Page plan for 28 trades: titles and descriptions that fit, headline, parts, links, what to ask the client for. Tested for every trade: none too long, none double",
+   "k": "new",
+   "p": "agency/seo/#pages"
+  },
+  {
+   "t": "110 draft answers to questions customers really ask, for the client to check; 47 more are marked 'only they know this' instead of being made up",
+   "k": "new",
+   "p": "agency/seo/#pages"
+  },
+  {
+   "t": "Business facts for Google (schema), sitemap and robots file made from the client's facts, no invented rating or price",
+   "k": "new",
+   "p": "agency/seo/#pages"
+  },
+  {
+   "t": "Google profile checklist: 22 steps with minutes, who does it, and the words ready to paste",
+   "k": "new",
+   "p": "agency/seo/#profile"
+  },
+  {
+   "t": "Client report that prints to PDF: score before and after, search result before and after, what was put right, what each next step adds",
+   "k": "new",
+   "p": "agency/seo/report.html"
+  },
+  {
+   "t": "One command makes the whole client folder (10 files) from the intake file, and can read their home page once",
+   "k": "new",
+   "p": "agency/seo.py"
+  },
+  {
+   "t": "Several saved pages can be checked together: pages that share a title, hidden pages, pages with little to read",
+   "k": "new",
+   "p": "agency/seo/#check"
+  },
+  {
+   "t": "A broken web page could freeze the checker for minutes (one took over 9); the same pages are now read in seconds",
+   "k": "fix",
+   "p": "agency/seo/seocore.js"
+  },
+  {
+   "t": "Speed checks page had no light and dark button and followed only the phone setting; now it has both and reads in plain words",
+   "k": "fix",
+   "p": "agency/audit/"
+  },
+  {
+   "t": "Our own finished multi-page client sites use the same description on all 5 pages, have no share picture and answer one question only. The home page still scores 96 of 100",
+   "k": "found",
+   "p": "agency/build_site.py"
+  },
+  {
+   "t": "Three months of work for each client, from what is really left, with hours for him and plain steps for the client",
+   "k": "new",
+   "p": "agency/seo/#report"
+  },
+  {
+   "t": "A short note to send with the report: the 3 biggest problems, no promises. He sends it himself",
+   "k": "new",
+   "p": "agency/seo/#report"
+  },
+  {
+   "t": "Checks repeated later show month by month in the client's report",
+   "k": "new",
+   "p": "agency/seo/report.html"
+  },
+  {
+   "t": "A client can be saved as an intake file and opened on the PC or another phone, ticks and numbers included",
+   "k": "new",
+   "p": "agency/seo/"
+  },
+  {
+   "t": "Tested: 378 engine checks, every tap from a new client to the printed report, and no accessibility faults on the final pages in light or dark",
+   "k": "test",
+   "p": "tests/test_w26_a_seo.py"
+  },
+  {
+   "t": "The round JARVIS button covers a line of text on the phone when it slides in; it belongs to the JARVIS lane",
+   "k": "found",
+   "p": "renaissance/jarvis-mini.js"
+  },
+  {
+   "t": "A one-page 'what you get' sheet for a prospect, prints on one page: what is in the plan, $500 to start and $299 a month from the price book, what we need, what we do not promise",
+   "k": "new",
+   "p": "agency/seo/offer.html"
+  },
+  {
+   "t": "A client file with wrong or missing facts could stop the SEO page; now anything that is not words, dates or numbers is left out",
+   "k": "fix",
+   "p": "agency/seo/seocore.js"
+  },
+  {
+   "t": "Code hidden in a client file's search numbers could have run on his phone; closed, and tried in a real browser with hostile pages and files: nothing ran",
+   "k": "fix",
+   "p": "agency/seo/seo.js"
+  },
+  {
+   "t": "A page in another language was marked as English in the corrected copy; now it is left alone and the page says the score needs care",
+   "k": "fix",
+   "p": "agency/seo/"
+  }
+ ],
+ "wire": [
+  "tools/web_public/renaissance/rooms.js, agency items, after Audits: { \"t\": \"SEO service\", \"d\": \"Check a client's page, make the report\", \"href\": \"../agency/seo/\", \"added\": \"2026-12-26\" },",
+  "tools/web_public/renaissance/agency.html, Every page list: <a class=\"hs-row\" href=\"../agency/seo/\"><b>SEO service</b><small>Check a client's page, make the report</small></a>",
+  "a-ops, agency/deliver.py: from agency import seo; seo.make(client, os.path.join(out, 'seo'), html=None, agency=agency_name)",
+  "tests/run_area.py: AREAS[\"agency\"].append(\"w26_a_seo\")"
+ ],
+ "left": [
+  "Never used on a real client yet",
+  "The score weights are our judgement, not proven against rankings",
+  "Google changes category names: check each one in the profile"
+ ]
+}

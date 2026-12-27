@@ -1,0 +1,67 @@
+/* The two news hubs (wave 12-26, lane d-news): the Fed's voice + Headlines. Loaded after filmkit.css. The sheet's own parts only. */
+.nv-sec { margin: 24px 0 0; padding: 16px 0 0; border-top: 1px solid var(--hub-hair); }
+.nv-sec h2 { margin: 0 0 8px; font: 600 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; color: var(--hub-ink); }
+.nv-sec h2 em { margin-left: 4px; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; color: var(--hub-dim); }
+.nv-sec p { margin: 0 0 8px; font: 400 14px/21px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); max-width: 62ch; text-wrap: pretty; }
+.nv-sec p b { color: var(--hub-ink); font-weight: 600; }
+.nv-sec .nv-src { font-size: 13px; line-height: 19px; }
+.nv-did { margin: 12px 0 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.nv-did b { font-weight: 500; }
+body.hub { --nv-hot: #FF8E9A; --nv-cool: #7FCFFF; --nv-loud: #FF9DBB; }
+:where(:root[data-theme="light"]) body.hub { --nv-hot: #A81E33; --nv-cool: #0B5C94; --nv-loud: #A81E52; }
+
+/* the statement, word by word */
+.is-hot { color: var(--nv-hot); } .is-cool { color: var(--nv-cool); }
+.fv-text .is-hot, .fv-text .is-cool { font-weight: 600; }
+.nv-sec ins { color: var(--hub-ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.nv-sec ins.is-hot { color: var(--nv-hot); } .nv-sec ins.is-cool { color: var(--nv-cool); }
+.nv-sec del { color: var(--hub-dim); opacity: .85; text-decoration: line-through; text-decoration-thickness: 1px; }
+.nv-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.nv-key > * { font-size: 13px; line-height: 20px; }
+.fv-text p { color: color-mix(in srgb, var(--hub-ink) 82%, transparent); font-size: 15px; line-height: 24px; }
+.fv-text .fv-note { color: var(--hub-dim); font-size: 14px; }
+
+.fv-who { margin: 0; padding: 0; list-style: none; }
+.fv-who li { display: grid; grid-template-columns: minmax(0, 1fr) 120px 40px; align-items: center; column-gap: 12px; padding: 8px 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.fv-who b { font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.fv-who em { grid-column: 1; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.fv-who i { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(var(--hub-hair2), var(--hub-hair2)) 50% 50% / 1px 14px no-repeat, var(--hub-hair); }
+.fv-who i::after { content: ""; position: absolute; top: 0; height: 6px; border-radius: 3px; background: currentColor; }
+.fv-who i.is-hot::after { left: 50%; width: calc(var(--x) * .5%); }
+.fv-who i.is-cool::after { right: 50%; width: calc(var(--x) * -.5%); }
+
+/* the release picker */
+.hl-chips { display: flex; gap: 8px; margin: 8px -16px 0; padding: 0 16px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  -webkit-mask: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 32px), transparent); mask: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 32px), transparent); }
+.hl-chips::-webkit-scrollbar { display: none; }
+.hl-chip { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--hub-hair); background: transparent; color: var(--hub-dim); cursor: pointer;
+  font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; transition: transform .12s ease-out, color .15s, border-color .15s; }
+.hl-chip:active { transform: scale(.96); }
+.hl-chip:focus-visible, .hl-landed a:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -2px; }
+.hl-chip[aria-pressed="true"] { color: var(--hub-acc-ink); border-color: var(--hub-acc-ink); background: color-mix(in srgb, var(--hub-acc) 12%, transparent); }
+
+.hl-next, .hl-landed, .hl-rank { margin: 0; padding: 0; list-style: none; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); }
+.hl-next li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 12px; padding: 8px 0; }
+.hl-next li + li, .hl-landed li + li { border-top: 1px solid var(--hub-hair); }
+.hl-next time { white-space: nowrap; grid-column: 1; grid-row: 2; color: var(--hub-dim); font-size: 13px; }
+.hl-next b { grid-column: 1; grid-row: 1; font-weight: 600; }
+.hl-next span { grid-column: 2; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.hl-next small { grid-column: 2; grid-row: 2; text-align: right; font-size: 13px; color: var(--hub-dim); }
+.hl-next .is-loud { color: var(--nv-loud); font-weight: 600; }
+.hl-landed li { padding: 8px 0; }
+.hl-landed time { display: block; font-size: 13px; color: var(--hub-dim); }
+.hl-landed a { display: block; padding: 10px 0; font-size: 15px; line-height: 24px; color: var(--hub-ink); font-weight: 600; text-decoration: none; text-wrap: pretty; }
+.hl-landed a[href]:hover { text-decoration: underline; }
+.hl-landed p { margin: -4px 0 4px; }
+.hl-rank li { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px; align-items: baseline; gap: 4px 12px; padding: 6px 0; }
+.hl-rank b { font-weight: 500; } .hl-rank span { color: var(--hub-dim); font-size: 13px; font-variant-numeric: tabular-nums; }
+.hl-rank em { font-style: normal; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.hl-rank i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--hub-acc-ink) calc(var(--x) * 100%), var(--hub-hair) 0); position: relative; }
+.hl-rank i::after { content: ""; position: absolute; left: calc(var(--one) * 100%); top: -3px; width: 1px; height: 10px; background: var(--hub-ink); }
+
+/* the fold: on a phone these wait behind More */
+@media (max-width: 899px) { .hub-stats.fv-stats { margin-top: 16px; } }
+body.sheet-open .hub-hint { opacity: 0; }
+/* no 3D or no signal: the still picture sits under the message, and nothing empty shows */
+body.hub-nogl .hub-still { top: 128px; }
+body.nv-nodata :is(.nv-sec, .hub-stats, .hub-big, .hl-chips, .nv-did, .hub-more) { display: none !important; }

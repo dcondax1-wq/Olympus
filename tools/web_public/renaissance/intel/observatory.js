@@ -317,7 +317,7 @@ function start() {
   (async () => {
     const [a, b, c] = await Promise.allSettled([get('registry.json'), get('sources.json'), get('events.json')]);
     if (a.status !== 'fulfilled') { S.err = String(a.reason); document.body.classList.add('is-empty'); $('obEmpty').hidden = false; $('obSum').textContent = 'No map yet'; root.dataset.view = 'empty'; S.ready = true; return; }
-    let rd = null; if (!a.value.demo) try { rd = await reads(a.value, (await import('./core.js?v=1')).default); } catch (e) { S.err = 'core: ' + String(e && e.message || e); }
+    let rd = null; if (!a.value.demo) try { rd = await reads(a.value, (await import('./core.js?v=2')).default); } catch (e) { S.err = 'core: ' + String(e && e.message || e); }
     M = build(a.value, b.status === 'fulfilled' ? b.value : {}, c.status === 'fulfilled' ? c.value : {}, 0, rd);
     $('obDemo').hidden = !M.demo;
     listView(); strip(); labels();
@@ -335,10 +335,11 @@ function start() {
     const N = M.areas; G = { rings: null, one: sky.vao([[new Array(12).fill(0), [4, 4, 4], 1]], 1), hv: sky.vao([[new Array(12).fill(0), [4, 4, 4], 0]], 0), order: [] };
     const rg = [], hs = []; G.pos = N.map(spot);
     N.forEach((a, i) => {
-      const R = rng(100 + i * 17), core = i === 0, per = core ? 8 : 5, n = Math.max(1, Math.ceil(a.hubs.length / per)); let k = 0; a.reach = a.r;
+      const R = rng(100 + i * 17), core = i === 0, full = !core && a.hubs.length > 14, per = core ? 8 : full ? 9 : 5, more = core ? 0 : full ? 3 : 1;   // a world with many hubs: fuller rings, closer together, so it stays inside its own sky
+      let n = 0; for (let left = a.hubs.length; left > 0 || !n; n++) left -= per + more * n; let k = 0; a.reach = a.r;
       for (let q = 0; q < n; q++) {
-        const cnt = Math.min(per + (core ? 0 : q), a.hubs.length - k) || 0; if (cnt <= 0 && q) break;
-        const rad = core ? 1.62 + q * 0.42 : a.r * (1.62 + q * 0.62), az = (q % 2 ? -1 : 1) * (0.42 + R() * 0.25) + (core ? 0.25 : 0), tl = 0.50 + q * 0.18 + R() * 0.2;
+        const cnt = Math.min(per + more * q, a.hubs.length - k) || 0; if (cnt <= 0 && q) break;
+        const rad = core ? 1.62 + q * 0.42 : a.r * (1.62 + q * (full ? 0.3 : 0.62)), az = (q % 2 ? -1 : 1) * (0.42 + R() * 0.25) + (core ? 0.25 : 0), tl = 0.50 + q * 0.18 + R() * 0.2;
         // an orbit seen at an angle: u runs along its long side, w towards the eye
         const u = nrm([Math.cos(az), Math.sin(az), 0.12]), up = nrm(cross([0, 0, 1], u)), w = nrm(add(mul(up, Math.sin(tl)), [0, 0, 1], Math.cos(tl)));
         const A = mul(u, rad), B = mul(w, rad); rg.push(...G.pos[i], i, ...A, 0, ...B, 0, ...a.c, 1); a.reach = Math.max(a.reach, rad);

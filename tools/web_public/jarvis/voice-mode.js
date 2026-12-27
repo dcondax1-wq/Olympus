@@ -654,6 +654,19 @@ export const TOLD_KEY = 'jarvis.talk.told';
 const bare = (t) => String(t || '').toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]+/g, ' ').replace(/\b(jarvis|please|hey|ok|okay|alright|well|um|uh)\b/g, ' ').replace(/\s+/g, ' ').trim();
 export const isBye = (t) => /^((no )?(thanks|thank you|cool|great|good|nope|no|yeah|yes) )?(thats (all|it|everything)|that is (all|it|everything)|that will be all|thatll be all|im (done|good|all set)|we(re| are) done|good ?bye|bye( bye)?|good ?night|see (you|ya)( later)?|stop (listening|talking)|end( (the )?(call|conversation|chat))?|voice mode off|exit voice mode|nothing else)( (for (now|today)|thanks|thank you|bye|good ?night))*$/.test(bare(t));
 export const isHush = (t) => /^(stop|wait|hold on|hang on|quiet|be quiet|shush|shut up|enough|pause|one (second|sec|moment)|never ?mind|cancel)( (stop|wait|it|that))*$/.test(bare(t));
+/** what he may say about the talking itself, any time: "go on", "say that again", "slower", "whisper", "normal voice", "use Michael's voice". '' = a question */
+export function voiceCommand(text) {
+  const t = bare(text).replace(/\b(can you|could you|would you|now|for me)\b/g, ' ').replace(/\s+/g, ' ').trim(); let m;
+  if (/^(go on|continue|keep going|carry on|resume|finish( that| it)?|keep talking)$/.test(t)) return { do: 'goon' };
+  if ((m = /^(?:say (?:that|it) (?:again|once more)|repeat(?: that| it)?|come again|pardon(?: me)?|what did you (?:just )?say|(?:one|once) more(?: time)?|again)(?: (slower|slowly|more slowly))?$/.exec(t))) return { do: 'repeat', slow: !!m[1] };
+  if (/^((speak|talk|go) )?(a (bit|little) )?(slower|more slowly|slow down)( a (bit|little))?$|^(you re|youre|thats|you are) too fast$/.test(t)) return { do: 'speed', by: -0.12 };
+  if (/^((speak|talk|go) )?(a (bit|little) )?(faster|quicker|speed up)( a (bit|little))?$|^(you re|youre|thats|you are) too slow$/.test(t)) return { do: 'speed', by: 0.12 };
+  if (/^(whisper|(start )?whispering|(speak|talk) (quietly|softly|quieter|in a whisper)|(be )?quieter|keep it down|whisper mode( on)?)$/.test(t)) return { do: 'night', to: 'on' };
+  if (/^(stop whispering|(use )?(your )?normal voice|(speak|talk) (up|normally|louder)|louder|whisper mode off|no whisper(ing)?)$/.test(t)) return { do: 'night', to: 'off' };
+  if ((m = /^(?:(?:use|switch to|change to|be|give me|i want|(?:speak|talk) (?:as|like)|change (?:your|the) voice to) )(george|michael|heart)s?( voice)?$/.exec(t))) return { do: 'voice', to: m[1] };
+  if (/^((change|switch)( (your|the))? voice|(use )?(a )?(different|another|next) voice)$/.test(t)) return { do: 'voice', to: '' };
+  return '';
+}
 /** his own voice coming back through the mic: nearly all the words heard are words just spoken */
 export function isEcho(heard, spoken) {
   const h = bare(heard).split(' ').filter(Boolean), s = ' ' + bare(spoken) + ' ';
@@ -787,8 +800,21 @@ export function createConversation(deps) {
     if (cut || talker.busy()) talker.stop();
     if (isBye(text) || (!cut && !took && /^stop$/.test(bare(text)))) { Q.you = text; bye(); return; }
     if (isHush(text)) { ++turn; if (ctl) safe(() => ctl.abort()); ctl = null; Q.you = text; listen(); return; }
+    if (!took && command(text)) return;
     const t = took && carry ? carry + ' ' + text : text; took = false; carry = '';
     think(t);
+  }
+  // about the talking itself: done here at once, no question asked. true = it was one
+  let lastSaid = null;
+  function command(text) {
+    const c = voiceCommand(text), S = d.studio || (talker.studio ? talker.studio() : null), rest = talker.rest ? talker.rest() : null; if (!c) return false;
+    if (c.do === 'goon') { if (!rest) return false; think(text, rest); return true; }
+    if (c.do === 'repeat') { if (!lastSaid) { think(text, { text: "I haven't said anything yet." }); return true; } if (c.slow && S) S.set({ speed: Math.max(0.76, S.get().speed - 0.12) }); think(text, lastSaid); return true; }
+    if (!S) return false;
+    const then = (line) => think(text, rest ? { text: line + ' ' + rest.text, private: rest.private } : { text: line });       // cut in mid-answer: he goes on with it in the new way
+    if (c.do === 'speed') { const v = Math.max(0.76, Math.min(1.36, Math.round((S.get().speed + c.by) * 100) / 100)); S.set({ speed: v }); then(c.by < 0 ? 'Slower it is.' : 'A little faster.'); return true; }
+    if (c.do === 'night') { if (c.to === 'on') S.set({ night: 'on' }); else { S.set({ night: 'auto' }); if (S.quiet()) S.set({ night: 'off' }); } then(c.to === 'on' ? "I'll whisper." : 'Back to my normal voice.'); return true; }
+    const all = ['george', 'michael', 'heart']; S.set({ person: c.to || all[(all.indexOf(S.get().person) + 1) % 3] }); then('This is my voice now.'); return true;
   }
   async function bye() {
     const my = ++turn, s0 = sess; if (ctl) safe(() => ctl.abort()); ctl = null; Q.said = d.byeLine || 'Okay. Tap me any time.'; set('speaking', { line: '' });
@@ -834,11 +860,15 @@ export function createConversation(deps) {
     yield { text: String(t || 'Sorry, something went wrong there. Ask me again.'), private: !!(v && v.private) };
   }
   let endAfter = -1;
-  async function think(text) {
+  // his question; `own` = words he already has (go on, say that again): no brain is asked
+  async function think(text, own) {
     const my = ++turn, s0 = sess; stopRec(); clearTimeout(quietT); if (ctl) safe(() => ctl.abort());
     ctl = new AbortController(); carry = text; Q.you = text; Q.said = ''; spoke = '';
     set('thinking');
-    const words = wordsOf(Promise.resolve().then(() => d.answer(text, { signal: my === turn && ctl ? ctl.signal : undefined })));
+    const src = own ? wordsOf({ text: own.text, private: own.private }) : wordsOf(Promise.resolve().then(() => d.answer(text, { signal: my === turn && ctl ? ctl.signal : undefined })));
+    const full = { text: '', private: false };
+    const words = (async function* () { for await (const x of src) { const t = typeof x === 'string' ? x : x && x.text; full.text += t || ''; if (x && x.private) full.private = true; yield x; } })();
+    if (!own) lastSaid = full;
     const quietMic = !!d.loud && mic.live();
     const r = await talker.speakStream(words, { onstart: () => { if (my !== turn) return; carry = ''; if (quietMic) { mic.close(); session('playback'); } },
       onsentence: (s) => { if (my !== turn) return; spoke += ' ' + s; Q.said = s; if (!barge) set('speaking'); } });

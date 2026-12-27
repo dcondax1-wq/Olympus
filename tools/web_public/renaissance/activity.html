@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=10"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,18 +23,40 @@
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="emblem.css?v=2">
 <style>
+#aLead { min-height: 2lh; } @media (max-width: 520px) { #aLead { min-height: 3lh; } }   /* the sentence is 3 lines on a phone: held from the start, so the list under it never moves */
 .a-filt { padding: 0; overflow: hidden; }
 .a-filt > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px; font-size: 14px; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .a-filt > summary::-webkit-details-marker { display: none; }
 .a-filt > summary:active { opacity: .7; }
 .a-filt > summary:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; border-radius: inherit; }
 .a-fk { color: var(--muted); }
+main .t-over, main .t-cap { font-size: 13px; }   /* nothing under 13 px on a phone */
 .a-filt b { flex: 1; min-width: 0; font-weight: 600; }
 .a-filt svg { width: 18px; height: 18px; flex: none; color: var(--muted); transition: transform .2s ease-out; }
 .a-filt[open] svg { transform: rotate(180deg); }
 .a-fb { gap: 10px; padding: 2px 14px 14px; }
 .a-fb .fl { flex-wrap: wrap; overflow: visible; margin: 0; padding: 2px 0; }
-@media (prefers-reduced-motion: reduce) { .a-filt svg { transition: none; } }
+/* the 30 days as standing bars (12-26): up over the line, down under it, from the trades below; a tap goes to that day */
+.a-days { --h: 58px; padding: 16px 14px 12px; overflow: hidden; position: relative; }
+.a-days h2 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.a-days p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.a-bars { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); height: calc(var(--h) * 2 + 2px); margin: 14px 0 6px; position: relative; perspective: 700px; }
+.a-bars::before { content: ""; position: absolute; left: -14px; right: -14px; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, currentColor 45%, transparent) 15% 85%, transparent); }
+.a-day { position: relative; display: block; min-width: 0; padding: 0; border: 0; background: none; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.a-day::before { content: ""; position: absolute; left: 50%; top: 50%; width: 3px; height: 3px; margin: -1.5px; border-radius: 50%; background: color-mix(in srgb, currentColor 34%, transparent); }
+.a-day i { position: absolute; left: 14%; right: 14%; max-width: 14px; margin: 0 auto; height: calc(var(--v) * var(--h)); border-radius: 4px 4px 1px 1px; bottom: 50%; transform-origin: 50% 100%; --c: #3fd7a0; background: linear-gradient(90deg, color-mix(in srgb, var(--c) 62%, #000), var(--c) 38%, color-mix(in srgb, var(--c) 72%, #fff) 52%, var(--c) 66%, color-mix(in srgb, var(--c) 50%, #000)); box-shadow: 0 0 16px -3px var(--c); }
+.a-day.dn i { --c: #ff6f7d; bottom: auto; top: 50%; border-radius: 1px 1px 4px 4px; transform-origin: 50% 0; }
+.a-day.zero i { --c: #9aa4b5; }
+.a-day:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 6px; }
+.a-ends { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.a-usd { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 15px; }
+.a-usd.up { color: #4fdcaa; } .a-usd.dn { color: #ff8a95; }
+html[data-theme="light"] .a-usd.up { color: #0b6b49; } html[data-theme="light"] .a-usd.dn { color: #b3202f; }
+@media (min-width: 700px) { .a-days { --h: 76px; padding: 20px 22px 16px; } }
+@media (prefers-reduced-motion: no-preference) { .a-days.go .a-day i { animation: aUp .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--n) * 14ms); } .a-hit > .card { animation: aHit .9s ease-out; } }
+@keyframes aUp { from { transform: scaleY(0); } }
+@keyframes aHit { from { box-shadow: 0 0 0 2px #a855f7, 0 0 34px -4px #a855f7; } }
+@media (prefers-reduced-motion: reduce) { .a-filt svg { transition: none; } .a-hit > .card { outline: 2px solid currentColor; } }
 </style>
 </head>
 <!-- ACTIVITY CENTER (PROJECT ASCEND 2026-12-09): one feed of meaningful events from the feeds the site already publishes (actcore.js lists
@@ -53,8 +75,9 @@
   <div data-botlight style="min-height:44px"></div><!-- the bot light (botlight.js, night-botlight) -->
   <section class="stack" style="gap:6px">
     <h1 class="t-display">Activity</h1>
-    <p class="t-small muted" style="margin:0;min-height:2.8em" id="aLead">Loading the feeds…</p>
+    <p class="t-small muted" style="margin:0" id="aLead">Loading the feeds…</p>
   </section>
+  <section class="card a-days" id="aDays" aria-labelledby="aDaysH" hidden><h2 id="aDaysH"></h2><p id="aDaysP"></p><div class="a-bars" id="aBars"></div><div class="a-ends" aria-hidden="true"><span id="aFrom"></span><span>Today</span></div></section>
   <details class="card a-filt" id="aFilt"><!-- 12-25: the feed first; the four filter rows fold into one line that says what is on -->
     <summary><span class="a-fk">Showing</span><b id="aNow">Normal and up, 30 days</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary>
   <div class="stack a-fb" role="group" aria-label="Filters">
@@ -78,10 +101,10 @@
   </ul>
 </nav>
 <script src="names.js"></script>
-<script type="module" src="ren-live.js"></script>
+<script type="module" src="ren-live.js?v=d19"></script>
 <script type="module">
-import * as A from './actcore.js?v=4';
-import { el, row } from './ob2ui.js?v=3';
+import * as A from './actcore.js?v=5';
+import { el, row } from './ob2ui.js?v=5';
 const $ = (id) => document.getElementById(id), KEY = 'ren.activity.filter';
 const OPTS = { dept: [['all', 'All'], ...Object.entries(A.DEPTS)], imp: [['all', 'All'], ['normal', 'Normal and up'], ['high', 'High only']],
   when: [['30d', '30 days'], ['7d', '7 days'], ['today', 'Today'], ['all', 'All time']], status: [['all', 'All'], ...Object.entries(A.STATUS)] };
@@ -97,23 +120,47 @@ const dayLabel = (t, now) => { const f = (x) => new Intl.DateTimeFormat('en-CA',
   return d === td ? 'Today' : d === yd ? 'Yesterday' : new Date(t * 1000).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' }); };
 /** the four filters in words: "Normal and up, 30 days" */
 const nowWords = () => { const w = ['dept', 'imp', 'status', 'when'].filter((k) => F[k] !== 'all').map((k) => OPTS[k].find((o) => o[0] === F[k])[1]); if (F.when === 'all') w.push('All time'); return w.join(', '); };
+const etDay = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t * 1000));
+const money = (u) => (Math.abs(u) < 0.5 ? '' : u > 0 ? '+' : '−') + '$' + Math.round(Math.abs(u)).toLocaleString('en-US');
+/** the last 30 days from the trades in the list: days up and down only, never a total (some fills never reached the list) */
+let barKey = '';
+function days(all, now) {
+  const by = new Map(), box = $('aDays'); for (const x of all) if (x.kind === 'trade' && x.usd != null && x.t <= now) { const d = etDay(x.t), o = by.get(d) || { usd: 0, n: 0 }; o.usd += Math.abs(x.usd) < 0.5 ? 0 : x.usd; o.n += 1; by.set(d, o); }
+  const list = Array.from({ length: 30 }, (_, i) => { const t = now - (29 - i) * 86400; return { t, d: etDay(t), o: by.get(etDay(t)) }; }), on = list.filter((x) => x.o);
+  box.hidden = !on.length; if (!on.length) return; const key = JSON.stringify(list.map((x) => [x.d, x.o])); if (key === barKey) return; const first = !barKey; barKey = key;
+  const top = Math.max(...on.map((x) => Math.abs(x.o.usd)), 1), up = on.filter((x) => x.o.usd > 0.5).length, dn = on.filter((x) => x.o.usd < -0.5).length, fl = on.length - up - dn;
+  $('aDaysH').textContent = `${up} ${up === 1 ? 'day' : 'days'} up, ${dn} down${fl ? `, ${fl} even` : ''}`; $('aDaysP').textContent = 'Trading days, last 30 days. Tap a bar for that day.';
+  $('aFrom').textContent = new Date(list[0].t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
+  const g = $('aBars'); g.textContent = '';
+  list.forEach((x, n) => { const o = x.o, b = el(o ? 'button' : 'span', 'a-day' + (o ? (o.usd < -0.5 ? ' dn' : o.usd > 0.5 ? '' : ' zero') : '')); if (!o) b.setAttribute('aria-hidden', 'true'); else { b.type = 'button'; b.setAttribute('aria-label', `${dayLabel(x.t, now)}: ${money(o.usd)}, ${o.n} ${o.n === 1 ? 'trade' : 'trades'}`);
+    const i = el('i'); i.style.setProperty('--v', String(Math.max(0.07, Math.sqrt(Math.abs(o.usd) / top)).toFixed(3))); b.style.setProperty('--n', n); b.appendChild(i); b.go = () => { const s = document.querySelector(`[data-day="${x.d}"]`); if (!s) return; s.classList.remove('a-hit'); void s.offsetWidth; s.classList.add('a-hit'); setTimeout(() => s.classList.remove('a-hit'), 1200); s.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }; } g.appendChild(b); });
+  /* the bars are thin: a tap anywhere on the chart takes the nearest one (keys land on the bar itself) */
+  g.onclick = (e) => { const bs = [...g.querySelectorAll('button')], own = e.target.closest('button'), mid = (q) => { const k = q.getBoundingClientRect(); return Math.abs(k.left + k.width / 2 - e.clientX); }; const b = own || bs.sort((p, q) => mid(p) - mid(q))[0]; if (b) b.go(); };
+  if (first) { box.classList.add('go'); setTimeout(() => box.classList.remove('go'), 1200); }
+}
+/** a trade's own words without what the page already says once at the top (sim accounts, not cash, the $ on the right) */
+const short = (x) => x.kind !== 'trade' ? x.sub : (/on (\d+) MFFU/.exec(x.sub || '') || [])[1] ? `${/on (\d+) MFFU/.exec(x.sub)[1]} accounts` : ((/on (?:the )(.+?) MFFU/.exec(x.sub || '') || [])[1] || '');
 function draw() {
   $('aNow').textContent = nowWords();
   const now = Date.now() / 1000, all = A.build(SRC || {}, M || {}, now), shown = A.filter(all, F, now);
   const R = window.REN, heard = M && M.pc && M.pc.heardT ? M.pc.heardT : null, mAsof = SRC && SRC.money && SRC.money.asof ? String(SRC.money.asof).slice(0, 10) : '';
   /* as-of stamps (night-d-ops 2026-12-10): when the PC last spoke and which day the money file is from; nothing guessed */
-  const stamp = M ? ` PC: ${heard ? 'last heard ' + (R && R.et ? (now - heard > 72000 ? dayLabel(heard, now) + ' ' : '') + R.et(heard).hm + ' ET' : 'recently') : 'no report yet'}. Money file: ${mAsof || 'not loaded'}.` : '';
-  $('aLead').textContent = SRC || M ? `Trades are on MFFU sim / eval accounts, not cash.${stamp}` : 'Loading the feeds…';
+  const stamp = M ? ` PC: ${heard ? 'last heard ' + (R && R.et ? (now - heard > 72000 ? dayLabel(heard, now) + ' ' : '') + R.et(heard).hm + ' ET' : 'recently') : 'no report yet'}. ${mAsof ? ` Money file: ${dayLabel(Date.parse(mAsof + 'T17:00:00Z') / 1000, now)}.` : ''}` : '';
+  $('aLead').textContent = SRC || M ? `Trades are on MFFU sim / eval accounts, not cash.${stamp}${all.some((x) => x.kind === 'trade') ? ' Some fills are missing here: trust the account balance, not the sum.' : ''}` : 'Loading the feeds…';
   $('aCount').textContent = `${shown.length} of ${all.length} events`;
+  days(all, now);
   const feed = $('aFeed'); feed.textContent = '';
   const up = shown.filter((x) => x.status === 'upcoming').sort((a, b) => a.t - b.t), past = shown.filter((x) => x.status !== 'upcoming');
   const groups = []; if (up.length) groups.push(['Coming up', up]);
   for (const x of past) { const l = dayLabel(x.t, now), g = groups[groups.length - 1]; if (g && g[0] === l) g[1].push(x); else groups.push([l, [x]]); }
-  if (!groups.length) { const p = el('p', 'card empty2', F.dept === 'mercury' ? 'No Mercury activity yet: no real leads, clients or revenue are recorded in Olympus.' : 'Nothing matches these filters.'); feed.appendChild(p); return; }
+  if (!groups.length) { const p = el('p', 'card empty2', F.dept === 'mercury' ? 'No agency activity yet: no real leads, clients or revenue are recorded in Olympus.' : 'Nothing matches these filters.'); feed.appendChild(p); return; }
   for (const [label, items] of groups.slice(0, 40)) {
-    const s = el('section', 'stack'); s.style.gap = '6px'; s.appendChild(el('h2', 't-over muted', label));
+    const s = el('section', 'stack'); s.style.gap = '6px'; if (label !== 'Coming up') s.dataset.day = etDay(items[0].t); s.appendChild(el('h2', 't-over muted', label));
     const c = el('div', 'card rows');
-    items.slice(0, 60).forEach((x) => c.appendChild(row({ dept: x.dept, status: x.status, title: x.title, sub: `${A.when(x.t, now)} · ${A.DEPTS[x.dept]} · ${A.STATUS[x.status]}${x.imp >= 3 ? ' · high' : ''}${x.sub ? ' · ' + x.sub : ''}`, right: x.kind === 'trade' && x.usd != null ? (x.usd > 0 ? '+' : '−') + '$' + Math.round(Math.abs(x.usd)).toLocaleString('en-US') : '', href: x.href })));
+    items.slice(0, 60).forEach((x) => { const trade = x.kind === 'trade' && x.usd != null, more = short(x);
+      const r = row({ dept: x.dept, status: x.status, title: x.title, sub: `${A.when(x.t, now)} · ${A.DEPTS[x.dept]}${x.status === 'done' || x.status === 'upcoming' ? '' : ' · ' + A.STATUS[x.status]}${x.imp >= 3 ? ' · high' : ''}${more ? ' · ' + more : ''}`, right: trade ? money(x.usd) : '', href: x.href });
+      if (trade) for (const q of r.querySelectorAll('*')) if (!q.children.length && q.textContent === money(x.usd)) q.classList.add('a-usd', x.usd > 0.5 ? 'up' : x.usd < -0.5 ? 'dn' : 'even');
+      c.appendChild(r); });
     s.appendChild(c); feed.appendChild(s);
   }
 }

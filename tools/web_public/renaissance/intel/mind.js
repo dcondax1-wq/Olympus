@@ -5,11 +5,11 @@
 //   connections(W) -> { pairs, counts, checked }          "together, not because": rank correlation, shuffles, false-discovery control, both halves
 // PRIVACY: everything read from localStorage stays in this object, in memory, on this phone. Nothing here sends anything anywhere: the only
 // requests are GETs of the site's own files, with no question, name or number of his in the address.
-import * as P from '../plancore.js';
-import * as F from '../fincore.js';
+import * as P from '../plancore.js?v=7';
+import * as F from '../fincore.js?v=1';
 import * as AC from '../../agency/agencycore.js';
 import * as CC from '../../agency/callcore.js';
-import * as OC from '../../agency/offers/offerscore.js';
+import * as OC from '../../agency/offers/offerscore.js?v=2';
 import * as JC from '../../journal/journalcore.js';
 
 export { P, F };

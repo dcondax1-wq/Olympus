@@ -1,0 +1,61 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>The canyon · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="dhistory.css?v=1"><!-- wave 12-26: canyon + seasons -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB canyon (wave 12-26, lane d-history). Data: nq/hubs/canyon.json (tools/hubs/canyon_build.py). Percent below the record only, no closes -->
+<body class="t-obsidian hub fk hub-canyon" style="--hub-acc: #6FD6FF; --hub-acc-l: #0B6A94">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A canyon 55 years long: how deep it is cut at each date is how far the Nasdaq stood below its record"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Every fall since 1971</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a fall</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">Nasdaq Composite · <span data-k="span">every close since 1971</span></p>
+    <div class="hub-row"><h1>The canyon</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <p class="hub-cap">The flat ground is the record. Every fall cuts into it: the deeper the cut, the further below the record, one pale line for every 10%. The river at the bottom is the index itself. The front is today, the far end 1971.</p>
+    <ul class="hub-stats"><li><b data-k="n">—</b><span data-k="nK">falls of 10% or more</span></li><li><b data-k="n20">—</b><span data-k="n20K">of them went past 20%</span></li><li><b data-k="b10">—</b><span data-k="b10K">of all days 10% or more below the record</span></li></ul>
+    <section class="hs-sec"><h2>What would it cost?</h2>
+      <div class="hs-calc"><label>NQ falls</label><span class="hs-step"><button type="button" id="fDn" aria-label="Smaller fall">−</button><output id="fv" aria-live="polite"></output><button type="button" id="fUp" aria-label="Bigger fall">+</button></span><p id="fUsd" aria-live="polite"><b></b><span></span></p></div>
+      <p data-k="costLine"></p><p class="hs-dim" data-k="costN"></p></section>
+    <section class="hs-sec"><h2>Where we are now</h2><p data-k="nowLine"></p><p data-k="halfLine"></p></section>
+    <section class="hs-sec"><h2>How deep does a fall go?</h2><p data-k="ladLine"></p><div class="hs-bars" id="lad"></div><p class="hs-dim" data-k="ladN"></p></section>
+    <section class="hs-sec"><h2>How long to climb out?</h2><p data-k="climb"></p></section>
+    <section class="hs-sec"><h2>One year later</h2><p data-k="aftLine"></p><div class="hs-bars" id="aft"></div><p class="hs-dim" data-k="aftN"></p></section>
+    <section class="hs-sec"><h2>Is the big one just bad luck?</h2><p data-k="luckLine"></p></section>
+    <section class="hs-sec"><h2>Every fall</h2><p class="hs-dim">Tap one to stand in it.</p><div class="hs-list" id="drops"></div><button type="button" class="hs-more" id="dropsAll">Show all</button></section>
+    <section class="hs-sec"><h2>What it means for NQ</h2><p data-k="means"></p></section>
+    <section class="hs-sec"><h2>What it cannot tell</h2><p>When the next fall starts, or how deep it goes. Two of 55 years' falls went past 40%, and two is not a rule. The Composite holds every Nasdaq stock; NQ holds the 100 biggest.</p><p class="hs-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="seasons.html">Seasons<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_canyon.js?v=1"></script>
+</body>
+</html>

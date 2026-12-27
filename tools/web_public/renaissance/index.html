@@ -52,7 +52,7 @@
 <link rel="preload" as="image" href="assets/olympus-peak-wide.jpg" media="(min-width: 900px)">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="obsidian.css">
-<link rel="stylesheet" href="pulse.css?v=5">
+<link rel="stylesheet" href="pulse.css?v=6">
 <link rel="stylesheet" href="emblem.css?v=2">
 </head>
 <body class="t-obsidian night">
@@ -115,15 +115,15 @@
   </div>
 </main>
 <script src="names.js"></script>
-<script type="module" src="ren-live.js?v=d18"></script>
-<script type="module" src="pulse.js?v=3"></script>
+<script type="module" src="ren-live.js?v=d19"></script>
+<script type="module" src="pulse.js?v=4"></script>
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
   try { $("today").textContent = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); } catch (e) {}
   addEventListener("ren:data", function (e) {
     var M = e.detail, R = window.REN, bot = (window.OLYMPUS_NAMES || {}).bot || "Zlarior";
-    var line = M.pc.state === "down" ? M.pc.label + ". At the PC: double-click START_BOT.bat, type your phrase." : M.pc.state === "trade" ? "A bot is in a trade right now." : M.pc.state === "flat" ? "Bots are live and flat." : "Waiting for the PC.";
+    var line = M.pc.state === "down" ? M.pc.label + ". PC health says why and since when." : M.pc.state === "trade" ? "A bot is in a trade right now." : M.pc.state === "flat" ? "Bots are live and flat." : "Waiting for the PC.";
     if (M.pc.state !== "down" && M.lit && M.lit.toGo != null) line = bot + " is " + R.usd0(M.lit.toGo) + " from passing the 50K.";
     $("heroLine").textContent = line;
     $("dBot").textContent = "NQ bot · " + ({ down: "down", flat: "live, flat", trade: "in a trade", none: "no report" }[M.pc.state] || "");

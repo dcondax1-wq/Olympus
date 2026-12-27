@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Film studio</title>
+<meta name="description" content="Looping films for a client's website, reels and posts, drawn on this phone.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0d0e14">
+<meta name="color-scheme" content="light dark">
+<script src="../../../renaissance/theme.js?v=11"></script>
+<link rel="stylesheet" href="studio.css?v=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236259d9'/%3E%3Cpath d='M12 9.5v13l11-6.5z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../../rooms.css?v=1">
+</head>
+<body>
+<header class="top rm-bar">
+  <a class="back rm-back" href="../../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a>
+  <h1 class="rm-t">Film studio</h1>
+  <span data-theme-slot></span>
+</header>
+
+<nav class="trades" id="trades" aria-label="Trade"></nav>
+
+<main>
+  <section class="view" aria-label="The film">
+    <div class="stage" id="stage"><canvas id="film" aria-hidden="true"></canvas><canvas id="words" aria-hidden="true"></canvas><canvas id="reel" aria-hidden="true" hidden></canvas>
+      <p class="off" id="off" hidden></p>
+      <button class="play" id="play" type="button" aria-label="Pause the film"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button></div>
+    <p class="cap"><b id="cutname"></b> <span id="cutinfo"></span></p>
+    <div class="strip" id="strip" role="listbox" aria-label="Eight cuts for this trade"></div>
+  </section>
+
+  <section class="desk" id="desk" aria-label="Make it theirs">
+    <fieldset class="kind" id="kind"><legend>What to make</legend><label><input type="radio" name="kind" value="loop">One loop</label><label><input type="radio" name="kind" value="reel">15 second reel</label></fieldset>
+    <fieldset class="shapes" id="shapes"><legend>Shape</legend></fieldset>
+    <div class="act">
+      <button class="btn primary" id="save" type="button">Save the clip</button>
+      <div class="bar" id="bar" hidden><i id="fill"></i></div>
+      <div class="pair"><button class="btn" id="stillb" type="button">Save a picture</button><a class="btn" id="show" href="hero.html" target="_blank" rel="noopener">Show it as a site</a></div>
+      <button class="link mid" id="allb" type="button">Make 8 pictures for posts</button>
+      <p class="say" id="say" role="status"></p>
+    </div>
+    <details class="fold" id="wfold"><summary>Words on the film</summary>
+      <label for="name">Business name</label><input id="name" autocomplete="off" maxlength="40" placeholder="Leave empty for none">
+      <label for="head">Headline</label><input id="head" autocomplete="off" maxlength="70">
+      <div class="ideas" id="ideas"></div>
+      <p class="claim" id="claim" role="status" hidden></p>
+      <label for="reach">Phone or website, on the last card of the reel</label><input id="reach" autocomplete="off" maxlength="48" placeholder="Leave empty for none">
+      <label for="line">One line</label><textarea id="line" rows="2" maxlength="140"></textarea>
+      <label for="color">Their color</label><div class="tone"><input id="color" type="color"><span id="colornote"></span><button class="link" id="nocolor" type="button" hidden>Remove</button></div>
+      <button class="link" id="nowords" type="button">No words, just the film</button>
+    </details>
+    <details class="fold"><summary>Put it on a client's website</summary>
+      <p>One small file and four lines. The film is drawn live, so there is no video to load and it stays sharp on any screen.</p>
+      <div class="pair"><button class="btn" id="packb" type="button">Save the site file</button><button class="btn" id="copyb" type="button">Copy the four lines</button></div>
+      <p class="fine" id="packinfo"></p>
+    </details>
+    <p class="fine">Everything is made on this device and nothing is uploaded. The headlines are drafts: change anything that is not true for the client.</p>
+  </section>
+</main>
+<script type="module" src="studio.js?v=1"></script>
+</body>
+</html>

@@ -35,9 +35,9 @@
 // Outside hosts: api.groq.com and generativelanguage.googleapis.com only, each with its own key in a header.
 
 import { createProsody, SAMPLES } from './prosody.js';
-import { createSpeaker } from './tts.js';
+import { createSpeaker, voiceCfg, voiceScore } from './tts.js';
 import { speechText, sentences as speechPieces, createSpeechText } from './speech-text.js';
-import { safe as safeHands } from './now.js?v=5';
+import { safe as safeHands } from './now.js?v=6';
 
 export const ENGINE_KEY = 'jarvis.voiceEngine';           // { mode, brand, gvoice, hvoice, kvoice, prosody, conv, numbers }
 export const TTS_KEY = 'jarvis.tts';                       // the older switch: { cloud: bool, voice }
@@ -189,7 +189,7 @@ export function createPlayer(opts) {
     try {
       el.src = SILENCE; el.volume = 0;
       const p = el.play();
-      const done = () => { try { el.pause(); el.volume = 1; } catch (_) { /* ok */ } };
+      const done = () => { if (cur) return; try { el.pause(); el.volume = 1; } catch (_) { /* ok */ } };
       if (p && typeof p.then === 'function') p.then(done, () => { unlocked = false; done(); }); else done();
     } catch (_) { unlocked = false; }
     return unlocked;
@@ -533,12 +533,21 @@ export function createLevels(opts) {
 }
 
 // ------------------------------------------------------------------------------------------------ the talker
+let talkP = null;
+function loadTalkStudio(win) {
+  if (!talkP) talkP = Promise.all([import('./voice-studio.js'), import('./voice-sounds.js')]).then(([a, b]) => { const s = a.studio(); b.createSounds({ studio: s, win }).follow(win); return s; }).catch(() => { talkP = null; return null; });
+  return talkP;
+}
 export function createTalker(opts) {
   const o = opts && typeof opts === 'object' ? opts : {}, win = o.win || (typeof window !== 'undefined' ? window : {});
   const engines = o.engines || null, synth = o.synth !== undefined ? o.synth : win.speechSynthesis || null, AC = o.AudioContext || win.AudioContext || win.webkitAudioContext || null;
   const filter = typeof o.filter === 'function' ? o.filter : safeHands;           // every spoken sentence passes the hard lines first
-  const speaker = o.speaker || (synth ? createSpeaker({ synth, cfg: o.cfg, voices: o.voices, storage: o.storage, prosody: createSpeechText() }) : null);
-  let ctx = null, an = null, buf = null, job = null, held = null, now1 = null, word = 0, lastWho = '';
+  // his picked voice, the night voice, the ready-made first words (voice-studio.js, 2026-12-26); without it everything below works as before
+  let S = o.studio || null;
+  if (!S && o.studio !== false && typeof document !== 'undefined') loadTalkStudio(win).then((x) => { S = x; });
+  const cfg = o.cfg || (() => (S ? S.phoneCfg(safe(() => synth.getVoices() || [], []), voiceScore) : voiceCfg(o.storage)));
+  const speaker = o.speaker || (synth ? createSpeaker({ synth, cfg, voices: o.voices, storage: o.storage, prosody: createSpeechText() }) : null);
+  let ctx = null, an = null, buf = null, job = null, held = null, now1 = null, word = 0, lastWho = '', over = null;
   const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   function context() {
     if (!AC) return null;
@@ -584,13 +593,16 @@ export function createTalker(opts) {
       go();
     });
   }
-  const pickVoice = (u) => (!engines ? null : safe(() => { const d = engines.pick({ len: u.say.length, private: u.private }); return d && u.private && d.id !== 'kokoro' ? (engines.direct ? engines.direct('device') : null) : d; }, null));
+  // the voice he picked, when it is on this phone and quick enough here to talk without holes; else the order below
+  const mine = (u) => (S && S.real() && S.had() && S.nv.rtf() <= 1.3 ? safe(() => S.cloud({ len: u.say.length, text: u.say }), null) : null);
+  const pickVoice = (u) => mine(u) || (!engines ? null : safe(() => { const d = engines.pick({ len: u.say.length, private: u.private }); return d && u.private && d.id !== 'kokoro' ? (engines.direct ? engines.direct('device') : null) : d; }, null));
 
   /** iterator: an async or plain iterable of strings or { text, private }, or one string. on: { onstart(), onsentence(text, i), onvoice(id) }.
       -> { said: [sentences], cut: bool, why } . why: 'blocked' = the phone wants a tap first */
   async function speakStream(iterator, on) {
     stop();
-    const cb = on || {}, me = { done: false, why: '', ctl: new AbortController(), said: [] }, raw = [], made = [];
+    const cb = on || {}, me = { done: false, why: '', ctl: new AbortController(), said: [], cur: null }, raw = [], made = [];
+    me.left = () => [me.cur].concat(made.map((m) => m.u), raw).filter((u) => u && u.show && !u.lead);
     job = me; held = null;
     let inDone = false, makeDone = false, wakes = [], phoneOnly = false;
     const poke = () => { const w = wakes; wakes = []; w.forEach((f) => f()); }, until = async (f) => { while (!me.done && !f()) await new Promise((ok) => wakes.push(ok)); };
@@ -616,12 +628,13 @@ export function createTalker(opts) {
         const u = raw.shift();
         const d0 = phoneOnly ? null : pickVoice(u);
         if (d0 && !first) while (raw.length && raw[0].private === u.private && u.say.length + raw[0].say.length + 1 <= Math.min(d0.maxChars || 200, 200)) { const n = raw.shift(); u.show += ' ' + n.show; u.say += ' ' + n.say; }   // fewer requests: the free plans count them
+        if (first && d0 && d0.lead) { const L = d0.lead.text; try { const c = await decode(await d0.synth(L, {})); if (!me.done) { made.push({ u: { show: '', say: L, lead: true, private: u.private, by: d0.id }, clips: [c] }); poke(); } } catch (_) { /* the answer itself is next */ } }
         first = false;
         let clips = null;
         for (let tries = 0, d = d0; d && tries < 3 && !clips && !me.done; tries++) {
           try {
             const max = Math.max(60, Math.min(d.maxChars || 200, 400)), parts = u.say.length > max ? speechPieces(u.say, { first: max, max }) : [u.say];
-            clips = await Promise.all(parts.map(async (p) => { let t = 0; const blob = await Promise.race([d.synth(p, { signal: me.ctl.signal }), new Promise((x, bad) => { t = setTimeout(() => bad(Object.assign(new Error('slow'), { reason: 'timeout' })), o.timeoutMs || Math.min(d.timeoutMs || 7000, d.id === 'kokoro' ? 30000 : 7000)); })]).finally(() => clearTimeout(t)); return decode(blob); }));
+            clips = await Promise.all(parts.map(async (p) => { let t = 0; const blob = await Promise.race([d.synth(p, { signal: me.ctl.signal }), new Promise((x, bad) => { t = setTimeout(() => bad(Object.assign(new Error('slow'), { reason: 'timeout' })), o.timeoutMs || Math.min(d.timeoutMs || 7000, d.id === 'kokoro' ? 30000 : 7000)); })]).finally(() => clearTimeout(t)); return decode(S && d.id !== 'kokoro' ? await S.shape(blob) : blob); }));
             u.by = d.id;
           } catch (e) { clips = null; if (me.done) return; const n = pickVoice(u); if (!n || n.id === d.id) { phoneOnly = true; d = null; } else d = n; }
         }
@@ -633,6 +646,12 @@ export function createTalker(opts) {
     })();
     // 3. it is said
     let started = false;
+    // long thinking is never dead air: one "Let me check." after 1.8 s without a word, one more after 9 s
+    const waits = o.waitMs === 0 || (!S && o.waitMs === undefined) ? [] : [o.waitMs || 1800, (o.waitMs || 1800) * 5].map((ms, i) => setTimeout(async () => {
+      if (me.done || started || made.length || raw.length || inDone) return;
+      let c = null; if (S && S.real() && S.had()) c = await S.clip(i ? 'Still working on it.' : 'wait').then((b) => S.shape(b)).then((b) => (b ? decode(b) : null)).catch(() => null);
+      if (!me.done && !started && !made.length && !raw.length && !inDone) { made.push({ u: { show: i ? 'Still working on it.' : 'One moment.', lead: true, by: c ? 'kokoro' : 'phone' }, clips: c ? [c] : null }); poke(); }
+    }, ms));
     try {
       for (;;) {
         await until(() => made.length || makeDone);
@@ -641,26 +660,30 @@ export function createTalker(opts) {
         if (held) await held.p;
         if (me.done) break;
         lastWho = clips ? u.by : 'phone';
+        if (u.lead) { if (clips) await playClip(u, clips[0]); else await playPhone(u); if (held) await held.p; continue; }
+        me.cur = u;
         if (!started) { started = true; if (cb.onstart) safe(() => cb.onstart()); }
         if (cb.onvoice) safe(() => cb.onvoice(lastWho));
         if (cb.onsentence) safe(() => cb.onsentence(u.show, me.said.length));
         me.said.push(u.show);
         if (clips) for (const c of clips) { if (me.done) break; await playClip(u, c); if (held) await held.p; } else await playPhone(u);
+        if (!me.done) me.cur = null;
         if (!me.done && (made.length || !makeDone)) await sleep(o.gapMs === undefined ? 90 : o.gapMs);
       }
     } catch (e) { me.why = (e && e.reason) || 'sound'; kill(me); }
+    waits.forEach(clearTimeout);
     const cut = me.done; kill(me);
     if (job === me) job = null;
     void reading; void making;
     return { said: me.said, cut, why: me.why };
   }
-  function kill(me) { if (!me.done) { me.done = true; safe(() => me.ctl.abort()); safe(() => { if (me.src && me.src.return) { const p = me.src.return(); if (p && p.catch) p.catch(() => null); } }); } me.poke(); }
+  function kill(me) { if (!me.done) { me.done = true; const l = me.left ? me.left() : []; over = l.length ? { text: l.map((u) => u.show).join(' '), private: l.some((u) => u.private) } : null; safe(() => me.ctl.abort()); safe(() => { if (me.src && me.src.return) { const p = me.src.return(); if (p && p.catch) p.catch(() => null); } }); } me.poke(); }
   function pause() { if (!job || held) return false; let go; held = { p: new Promise((ok) => { go = ok; }) }; held.go = go; if (now1) now1.pause(); return true; }     // he started talking: silent at once
   function resume() { if (!held) return false; const h = held; held = null; if (now1) now1.resume(); h.go(); return true; }                                          // it was only a noise: goes on from the same word
   function stop() { const me = job, h = held; job = null; held = null; if (me) kill(me); if (now1) now1.stop(); if (h) h.go(); return !!me; }
   const rms = () => { if (!an || !now1 || now1.kind !== 'clip' || held) return 0; an.getFloatTimeDomainData(buf); return rmsOf(buf); };
   return {
-    unlock, speakStream, pause, resume, stop, context, rms,
+    unlock, speakStream, rest: () => over, studio: () => S, pause, resume, stop, context, rms,
     /** 0..1: measured on a made voice; the phone's own voice cannot be measured, so its level follows its words (est() is true) */
     level: () => (held || !now1 ? 0 : now1.kind === 'clip' ? loud(rms()) : 0.3 + 0.5 * Math.exp(-((clock() - word) % 380) / 150)),
     est: () => !!(now1 && now1.kind === 'phone'), speaking: () => !!now1 && !held, busy: () => !!job, voice: () => lastWho,

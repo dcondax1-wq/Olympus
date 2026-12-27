@@ -95,7 +95,7 @@ def load(path: str = PATH) -> dict | None:
     try:
         with open(path, encoding="utf-8") as fh:
             d = json.load(fh)
-        return d if isinstance(d, dict) and isinstance(d.get("until"), (int, float)) else None
+        return d if isinstance(d, dict) and isinstance(d.get("until"), (int, float)) and 0 < float(d["until"]) < 4e9 else None
     except Exception:
         return None
 
@@ -109,14 +109,16 @@ def standing(now, path: str = PATH) -> dict | None:
     Never raises. Only ever blocks."""
     if os.path.normcase(os.path.abspath(path)) != os.path.normcase(os.path.abspath(_REAL)):
         return None
+    if not os.path.exists(OFF_PATH):
+        return None                                # no standing word: the PC's own pause file decides alone, as before
     try:
-        with open(OFF_PATH, encoding="utf-8") as fh:
+        with open(OFF_PATH, encoding="utf-8-sig") as fh:      # -sig: saved once in Notepad / PowerShell it starts with a BOM
             o = json.load(fh)
         since, until = _et_ts(o["set"]), _et_ts(o["until"])
-        if not since <= now < until:
-            return None
-    except Exception:  # noqa: BLE001  (no such word, or not readable: the PC's own pause file decides alone, as before)
-        return None
+    except Exception:  # noqa: BLE001  red team 12-26: the word is there but cut / locked / zero bytes (the same power cut): still off
+        o, since, until = {"keepalive": True}, 0.0, (int(now) // 86400 + 2) * 86400
+    if now >= until or (now < since and time.time() >= since):      # over, or a test / replay of an older day. When the PC's own clock is
+        return None                                # behind his word (a dead battery after a power cut) it is still off
     try:
         with open(os.path.join(os.path.dirname(path), RESUMED), encoding="utf-8") as fh:
             if float(json.load(fh)["t"]) >= since:
@@ -149,6 +151,12 @@ def set_pause(until, now=None, path: str = PATH, src: str = "pc", cid: str | Non
         json.dump(rec, fh, indent=1)
     from .fsutil import replace as _fs_replace   # retried: Windows / OneDrive lock the target a moment
     _fs_replace(tmp, path)
+    try:                                           # red team 12-26: he resumed and then switched everything off again at least as long as the
+        with open(OFF_PATH, encoding="utf-8-sig") as fh:       # standing word: the old resume no longer lifts that word
+            if int(u) >= int(_et_ts(json.load(fh)["until"])):
+                os.remove(os.path.join(os.path.dirname(path), RESUMED))
+    except Exception:  # noqa: BLE001
+        pass
     return {"ok": True, **rec}
 
 
@@ -166,18 +174,22 @@ def clear(path: str = PATH, now=None) -> bool:
     """True when a pause that was still running was lifted (his resume: phone, dashboard, control branch)."""
     now = time.time() if now is None else now
     was = active(now, path=path) is not None
-    try:
-        os.remove(path)
-    except FileNotFoundError:
-        pass
-    if standing(now, path):                        # his resume beats the standing word: it is written down, so a restart knows it too
+    if was:                                        # his resume beats the standing word: written down first, so a restart knows it too
         try:
             with open(os.path.join(os.path.dirname(path), RESUMED), "w", encoding="utf-8") as fh:
                 json.dump({"t": int(now)}, fh)
         except OSError:
             pass
-        return was and standing(now, path) is None
-    return was
+    for i in range(4):                             # Windows: a reader (virus scan, OneDrive) can hold the file a moment
+        try:
+            os.remove(path)
+            break
+        except FileNotFoundError:
+            break
+        except OSError:
+            if i < 3:
+                time.sleep(0.2)
+    return was and active(now, path) is None
 
 
 def problem(bot, now) -> str | None:

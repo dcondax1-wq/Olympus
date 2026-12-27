@@ -1008,7 +1008,7 @@ a.lnk { color: var(--accent-2); text-decoration: underline; text-decoration-colo
      reaches every card, bar, hero and label; the default paints nothing (today's look, byte for byte). Zenith's own light look
      (Settings, le.theme = light) stays its own: no slot is painted while it is on. The <head> paints the engine's last copy at once;
      the engine loads async, never waited on, and repaints. -->
-<script src="olympus/quiet-net.js?v=q9" async></script>
+<script src="olympus/quiet-net.js?v=q10" async></script>
 <script>/* the OLYMPUS look from the first frame (olympus/themes.js FIRST PAINT: the look the dashboard gets, from the engine's copy; not under Zenith's own light mode) */
 (function (P, W) { try {
   var d = document.documentElement, ls = window.localStorage, g = ls.getItem('olympus.theme') || 'agora', m = JSON.parse(ls.getItem('olympus.themeMix') || 'null'), on = [], k;
@@ -1203,12 +1203,12 @@ html[data-oly-scheme="light"] {
 <link rel="stylesheet" href="pillars/hero.css?v=c4" media="print" onload="this.media='all'"><script src="main.js?v=w15n" defer fetchpriority="high"></script>
 <script>addEventListener('load', function () { setTimeout(function () { import('./pillars/hero.js?v=c12e6m').catch(function () {}); }, 600); });</script><!-- day-pillars2: the Four Pillars hero, after the page (not in the eager-JS budget) --><!-- the Zenith app itself (QA Round 7: was a 422 KB inline script; deferred so the skeleton paints first) -->
 <script src="zenith_settle.js?v=6" defer></script><!-- day-arenas DESIGN: Home start-up changes happen behind a still copy of the last frame, shown in one step (no cascade of jumps) -->
-<script type="module">import * as T from "./olympus/truth.js?v=r22"; window.OLYMPUS_TRUTH = T;</script><!-- one source for drawdown / balance / data age (QA round 6) -->
+<script type="module">import * as T from "./olympus/truth.js?v=r23"; window.OLYMPUS_TRUTH = T;</script><!-- one source for drawdown / balance / data age (QA round 6) -->
 <script src="extras.js?v=4" defer fetchpriority="high"></script>
 <script src="hub.js?v=11d" defer fetchpriority="high"></script>
 <script src="more.js?v=q6be" defer></script>
-<script src="pc_feed.js?v=n16" defer></script>
-<script src="live.js?v=5" defer></script>
+<script src="pc_feed.js?v=n17" defer></script>
+<script src="live.js?v=6" defer></script>
 <script src="intel.js?v=1" defer></script>
 <script src="tradepics.js?v=3" defer></script>
 <script src="brain.js?v=b14e6m" defer></script>
@@ -1227,14 +1227,14 @@ html[data-oly-scheme="light"] {
 <script src="clean.js?v=5" defer></script>
 <script src="board.js?v=4" defer></script>
 <script src="real.js?v=4" defer></script>
-<script src="liveview.js?v=8" defer></script>
+<script src="liveview.js?v=9" defer></script>
 <script src="missioncore.js?v=3" defer></script>
 <script src="mission.js?v=2" defer></script>
 <script src="holo.js?v=6e1b6afa" defer></script>
 <script src="blitzcore.js?v=4" defer></script>
 <script src="mindcore.js?v=m10e6m" defer></script>
 <script src="deckcore.js?v=3" defer></script>
-<script src="blitz.js?v=2" defer></script>
+<script src="blitz.js?v=3" defer></script>
 <script src="fleet.js?v=1" defer></script>
 <script src="statuscore.js?v=4" defer></script>
 <script src="polish.js?v=4" defer></script>
@@ -1243,8 +1243,8 @@ html[data-oly-scheme="light"] {
 <script src="zenithcore.js?v=4" defer></script>
 <script src="zenith.js?v=2" defer></script>
 <script src="zenith_hero.js?v=8" defer></script>
-<script src="launcher.js?v=l30" defer></script>
-<script src="olympus/a11y.js?v=a34" defer></script><!-- A11Y K9 (day-arenas DESIGN): focus ring, auto names, text growth -->
+<script src="launcher.js?v=l31" defer></script>
+<script src="olympus/a11y.js?v=a35" defer></script><!-- A11Y K9 (day-arenas DESIGN): focus ring, auto names, text growth -->
 <script src="zenith_money.js?v=5" defer></script>
 <script src="moneynowcore.js?v=q12" defer></script>
 <script src="moneynow.js?v=1" defer></script>
@@ -1254,7 +1254,7 @@ html[data-oly-scheme="light"] {
 <script src="zenith_pages.js?v=1" defer></script>
 <script src="zenith_nq.js?v=5" defer></script>
 <script src="embed.js?v=1" defer></script>
-<script src="olympus/zeus_core.js?v=24" defer></script>
+<script src="olympus/zeus_core.js?v=25" defer></script>
 <script src="olympus/dashfx.js?v=d4" defer></script><script src="zenith_fx.js?v=6" defer></script>
 <script>/* ZEUS (2026-11-18, night-zcard): Home starts with ONE ZEUS card (olympus/zeus_core.js, the same matching as hub/zeus.html): PC reported X min ago
    (red PC SILENT), one line per real account (stage, balance, $ to pass / payout, today's $), the ZEUS edge chip; a tap opens hub/zeus.html.

@@ -1,0 +1,55 @@
+<!doctype html>
+<html data-ag-nonav lang="en" data-hs="planner" data-pl="page">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Workshop · Planner parts</title>
+<!-- THE WORKSHOP for planner parts (wave 12-26, p-host). How to use it: README.md. Everything here runs on made-up data in its own corner of the
+     storage ('plxdev.'): the real planner on this phone is never read and never written from this page. -->
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), P = 'plxdev.', S = Storage.prototype, g = S.getItem, s = S.setItem, r = S.removeItem;
+  /* its own corner of localStorage, before any other script */
+  function mine() { var o = []; for (var i = 0; i < rawLen(); i++) { var k = rawKey(i); if (k && k.indexOf(P) === 0) o.push(k.slice(P.length)); } return o.sort(); }
+  var len = Object.getOwnPropertyDescriptor(S, 'length').get, key = S.key; function rawLen() { return len.call(localStorage); } function rawKey(i) { return key.call(localStorage, i); }
+  var L = localStorage;
+  S.getItem = function (k) { return this === L ? g.call(this, P + k) : g.call(this, k); };
+  S.setItem = function (k, v) { return this === L ? s.call(this, P + k, v) : s.call(this, k, v); };
+  S.removeItem = function (k) { return this === L ? r.call(this, P + k) : r.call(this, k); };
+  S.key = function (i) { return this === L ? (mine()[i] || null) : key.call(this, i); };
+  S.clear = function () { mine().forEach(function (k) { r.call(L, P + k); }); };
+  Object.defineProperty(S, 'length', { configurable: true, get: function () { return this === L ? mine().length : len.call(this); } });
+  window.PLX_CLEAN = function () { mine().forEach(function (k) { if (k !== 'ren.theme') r.call(L, P + k); }); };
+  /* ?now=2026-12-26T09:30 : the page believes it is that time, and the clock runs on from there */
+  var at = q.get('now'), D0 = Date, off = at ? new D0(at).getTime() - D0.now() : 0;
+  if (off && isFinite(off)) { var D1 = function () { var a = arguments; if (!(this instanceof D1)) return new D0(D0.now() + off).toString(); return a.length ? Reflect.construct(D0, a, new.target) : new D0(D0.now() + off); }; D1.prototype = D0.prototype; D1.now = function () { return D0.now() + off; }; D1.parse = D0.parse; D1.UTC = D0.UTC; window.Date = D1; }
+  var log = []; window.PLX_DEV = { log: log, note: function (t, d) { log.push(Object.assign({ type: t }, d)); if (window.PLX_DEV.draw) window.PLX_DEV.draw(); } };
+  window.PLX_DEV.manifest = new Promise(function (ok) { window.PLX_DEV.give = ok; });   /* dev.js answers it; host.js runs first and waits */
+  addEventListener('error', function (e) { log.push({ type: 'console', text: e.message }); });
+})();
+</script>
+<script src="../theme.js?v=11"></script>
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../plan.css?v=6">
+<link rel="stylesheet" href="../wc.css?v=9">
+<link rel="stylesheet" href="../wcdepts.css?v=4">
+<link rel="stylesheet" href="../hs.css?v=5">
+<link rel="stylesheet" href="../wcdawn.css?v=4">
+<link rel="stylesheet" href="dev.css?v=1">
+</head>
+<body class="t-zen pl wc">
+<main class="page" id="main">
+  <header class="wc-head">
+    <div class="wc-ttl"><a class="wc-back" id="wcBack" href="#daily" hidden>Back</a><h1 id="wcTitle">Today</h1><p class="wc-sub" id="wcSub">Workshop: made-up data</p></div>
+    <div class="wc-acts"><span class="thm-slot" data-theme-slot></span></div>
+  </header>
+  <nav class="wc-dnav" id="wcNav" aria-label="Planner">
+    <a href="#daily" data-r="daily">Today</a><a href="#weekly" data-r="weekly">Week</a><a href="#goals" data-r="goals">Goals</a><a href="#tasks" data-r="tasks">Later</a><a href="#more" data-r="more">More</a>
+  </nav>
+  <div class="view" id="view"></div>
+</main>
+<aside class="dv" id="dv" aria-label="Workshop tools"></aside>
+<script type="module" src="dev.js?v=1"></script>
+</body>
+</html>

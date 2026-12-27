@@ -1,0 +1,104 @@
+{
+ "lane": "a-ops",
+ "done": true,
+ "summary": "One client file now makes all 12 services for a client in under 7 seconds, and a new page tells you the next step for each client.",
+ "items": [
+  {
+   "t": "python -m agency.deliver client.json makes 12 numbered folders, one page the client opens, and a separate folder only for you",
+   "k": "new",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "Run the agency: the next step for the client who needs you first, checks before they see anything, time and dollars per package (times are estimates)",
+   "k": "new",
+   "p": "tools/web_public/agency/ops/index.html"
+  },
+  {
+   "t": "Website, brand kit, posts and cards wear one color and one mark; the website decides, or the color in the client file",
+   "k": "fix",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "Your agency name, phone and email come from one place: identity() in agency/config.py; until they are set the pages leave a line to fill in",
+   "k": "new",
+   "p": "agency/config.py"
+  },
+  {
+   "t": "16 social posts now come in 9 layouts for the sample; a photo post cannot be saved without a photo; days of remembrance get no confetti",
+   "k": "fix",
+   "p": "agency/makers/talk.py"
+  },
+  {
+   "t": "Copy buttons and check rows are 48 px; 45 pages from two sample clients audited light and dark, phone and desktop: nothing under 44 px, no sideways scroll",
+   "k": "fix",
+   "p": "agency/makers/shell.py"
+  },
+  {
+   "t": "15 odd or hostile client files tried: wrong ones get a plain sentence, the rest make 12 of 12, no script gets through",
+   "k": "test",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "The steps, times, checks and gates of all 12 services as a document",
+   "k": "new",
+   "p": "docs/agency/OPERATIONS.md"
+  },
+  {
+   "t": "Six of the 12 services (local search, missed calls, social, ads, email, brand kit) are in no package and have no price in the price book, so they show as extras without a price",
+   "k": "found",
+   "p": "agency/pricebook.json"
+  },
+  {
+   "t": "The website tool darkens a bright brand color for its mark (yellow turned olive for the sample cafe)",
+   "k": "found",
+   "p": "agency/multisite.py"
+  },
+  {
+   "t": "The ads, email and search builders now run inside deliver; without node our own version is made and the table says so",
+   "k": "new",
+   "p": "agency/makers/specialists.py"
+  },
+  {
+   "t": "Ads sell only what the client listed, in their words and color (a cafe's lunch had become an ad for office catering)",
+   "k": "fix",
+   "p": "agency/makers/specialists.py"
+  },
+  {
+   "t": "A service's longer text and price in the client file now reach the website; a claim or made-up praise in it is stopped",
+   "k": "fix",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "Client photos reach the website, a nothing-upfront client's first invoice is $149 instead of $750, cards print alone on one page",
+   "k": "fix",
+   "p": "agency/deliver.py"
+  },
+  {
+   "t": "The email builder has no words for plumbers (it would send heating emails), so plumbers get our own version",
+   "k": "found",
+   "p": "agency/makers/specialists.py"
+  },
+  {
+   "t": "The ads estimate page uses assumed figures ($600, $137, $99), so it goes in your own folder, never the client's",
+   "k": "found",
+   "p": "agency/makers/specialists.py"
+  },
+  {
+   "t": "The no gold check fails on 4 files from other lanes: agency/social/props.js, agency/social/look.js, agency/kit/film/scenes/steel.js, steam.js (449 of 450 pass)",
+   "k": "found",
+   "p": "tests/test_no_gold.py"
+  }
+ ],
+ "wire": [
+  "link agency/ops/index.html (Run the agency) from tools/web_public/renaissance/agency.html",
+  "tools/web_public/sw.js: run python tools/bump_versions.py --apply --base origin/pc after the merge",
+  "agency/proposal.py: read the agency's name, phone and email from agency.config.identity()",
+  "run python tools/degold.py on agency/social and agency/kit/film after the merge"
+ ],
+ "left": [
+  "Yes or no: a price for local search, missed calls, social, ads, email and brand kit when sold alone",
+  "Set the agency's name, phone and email in agency/config; until then pages leave a line to fill in",
+  "Ready-made emails (barber type) say things to check with the client before sending",
+  "The phone social tool is not part of deliver: it has no command"
+ ]
+}

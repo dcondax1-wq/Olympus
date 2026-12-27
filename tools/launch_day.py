@@ -73,7 +73,8 @@ def _cell(s: str) -> str:
 
 
 def markdown() -> str:
-    out = [f"# {TITLE} (2026-11-16)", "", INTRO, "", "## Your 3 steps"]
+    old = "> **OLD: a plan for Nov 16. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`."
+    out = [f"# {TITLE} (2026-11-16)", "", old, "", INTRO, "", "## Your 3 steps"]
     out += [f"{i}. {s}" for i, s in enumerate(STEPS, 1)]
     for sec in SECTIONS:
         out += ["", f"## {sec['title']}", "| " + " | ".join(sec["cols"]) + " |", "|" + "---|" * len(sec["cols"])]

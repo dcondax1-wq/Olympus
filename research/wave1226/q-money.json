@@ -1,0 +1,293 @@
+{
+ "lane": "q-money",
+ "done": true,
+ "summary": "Every dollar on the Money pages checked against its source file; the wrong ones fixed: real spend $392.20 (not $135), no payout dates while trading is off, the funded account from $0, one set of estimates.",
+ "items": [
+  {
+   "t": "Ledger said $134.80 spent on 2 evals; it now shows all 5 confirmed purchases, $392.20, each on its real date",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js"
+  },
+  {
+   "t": "Ledger said December cost $0; the Dec 3 purchase ($97.20) is now in it",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js"
+  },
+  {
+   "t": "Ledger asked for /kalshi.json and /money/scoreboard.json on the public site (404 there); it asks for them only on his own addresses",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.js"
+  },
+  {
+   "t": "Ledger's Real total card was blank without the scoreboard file; it now shows paid, spent and net from the confirmed receipts",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.js"
+  },
+  {
+   "t": "Ledger compared him with a money plan from Nov 4 (three bots trading every day); a plan older than 45 days is no longer used",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.js"
+  },
+  {
+   "t": "Payouts and fees card said $135 from a price list on every page that carries it; now the confirmed $392.20, and his own Ledger entries still win",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js"
+  },
+  {
+   "t": "Business promised '$1,600 about Feb 8' and '50K passes about Jan 11' while trading is off; it now says off until Jan 5 and shows ATLAS alone per account",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js"
+  },
+  {
+   "t": "Business showed $2,000 of room on the 50K (real: $1,158.90); that block is gone while on hold",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js"
+  },
+  {
+   "t": "Business told him to buy a Rapid 25K 'now' (bought Nov 19) and a Rapid 50K (he said no)",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js"
+  },
+  {
+   "t": "Business 'Spent so far' came from example data ($198); now the receipts",
+   "k": "fix",
+   "p": "tools/web_public/business/business.js"
+  },
+  {
+   "t": "Business: links to three retired pages removed or pointed straight at the real page",
+   "k": "fix",
+   "p": "tools/web_public/business/index.html"
+  },
+  {
+   "t": "Payday calendar and 'Money in the next 6 months' drew Dec 18 dates that cannot happen while trading is off; on hold they show ATLAS alone per account and per market",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js"
+  },
+  {
+   "t": "My Accounts: $ a month was both bots trading ($1,200 / $500 / ~$1,000 / $456); on hold it is ATLAS alone from the Money plan's file",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.js"
+  },
+  {
+   "t": "Money Truth showed the funded account as $25,429; MFFU counts it from $0, so $429",
+   "k": "fix",
+   "p": "tools/web_public/business/truth.js"
+  },
+  {
+   "t": "Money Truth estimates were from Nov 16 and Dec 7 ($2,441 in 6 months next to $1,126 on the Money plan); both pages now use one file",
+   "k": "fix",
+   "p": "tools/money/truth_build.py"
+  },
+  {
+   "t": "Strategy Lab said edge light GREEN (Nov data) while the nightly check says RED (PF 0.02, data to Dec 23); the newest light wins",
+   "k": "fix",
+   "p": "tools/web_public/business/lab.js"
+  },
+  {
+   "t": "Lab asked for a private file on the public site (404); only on his own addresses now",
+   "k": "fix",
+   "p": "tools/web_public/business/lab.js"
+  },
+  {
+   "t": "The hidden paper bot was named in two public data files; removed",
+   "k": "fix",
+   "p": "tools/web_public/business/lab.json"
+  },
+  {
+   "t": "Lab and week still judged '2-4 trades a week', a rule he dropped on Dec 21",
+   "k": "fix",
+   "p": "tools/weekly_review.py"
+  },
+  {
+   "t": "Week counted copies on several accounts as trades ('5 trades is above 4'); one signal is one trade: 2",
+   "k": "fix",
+   "p": "tools/weekly_review.py"
+  },
+  {
+   "t": "Week said 'on pace for -$2,030 a month' while trading is off; now says there is no pace and why",
+   "k": "fix",
+   "p": "tools/weekly_review.py"
+  },
+  {
+   "t": "Week: -$468.50 read as -$468 in one place and -$469 in another; one rounding",
+   "k": "fix",
+   "p": "tools/weekly_review.py"
+  },
+  {
+   "t": "Week: 'Live now = your PC, 21 h ago' while the PC is off; now 'last reported'",
+   "k": "fix",
+   "p": "tools/web_public/business/week.js"
+  },
+  {
+   "t": "Week: a frozen '11 h ago' in a saved file; now the time of the last report",
+   "k": "fix",
+   "p": "tools/weekly_review.py"
+  },
+  {
+   "t": "Week: a decision that costs money read '-$3 a month' under 'biggest $ first'; now 'a yes costs about $3 a month'",
+   "k": "fix",
+   "p": "tools/web_public/business/week.js"
+  },
+  {
+   "t": "Goals listed a step from Dec 24 as still to come; past days drop off",
+   "k": "fix",
+   "p": "tools/web_public/business/goals.js"
+  },
+  {
+   "t": "Goals dated the Rapid 25K purchase Nov 20; the receipt says Nov 19",
+   "k": "fix",
+   "p": "tools/money/goals_build.py"
+  },
+  {
+   "t": "Goals rule told him to place a trade by hand for the 7-day rule; the bot does the keep-alive",
+   "k": "fix",
+   "p": "tools/money/goals_build.py"
+  },
+  {
+   "t": "Goals rule said a pause button is 'coming'; it exists",
+   "k": "fix",
+   "p": "tools/money/goals_build.py"
+  },
+  {
+   "t": "Money plan said he 'chose to start live at $15 a bet' on Kalshi; it is paper only and paused",
+   "k": "fix",
+   "p": "tools/money/money_plan.py"
+  },
+  {
+   "t": "Money plan: 39 in 100 and 24.9% for the same event without a word why; now explained",
+   "k": "fix",
+   "p": "tools/web_public/business/plan.js"
+  },
+  {
+   "t": "Decide card counted 3 waiting questions as Done; they have their own fold",
+   "k": "fix",
+   "p": "tools/web_public/business/decide.js"
+  },
+  {
+   "t": "Text under 13px on the money pages raised to 13px",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.css"
+  },
+  {
+   "t": "Pipeline page showed Python commands to someone who does not code; plain words now",
+   "k": "fix",
+   "p": "tools/web_public/business/pipeline.html"
+  },
+  {
+   "t": "Two old names off the page titles: 'Strategy Lab' and 'Your trading week'",
+   "k": "fix",
+   "p": "tools/web_public/business/week.html"
+  },
+  {
+   "t": "Work Week told him to check the bots five times a day while trading is off; those checks read paused, and the two PC days for the keep-alive are named",
+   "k": "fix",
+   "p": "tools/web_public/business/schedule.js"
+  },
+  {
+   "t": "Work Week's payout lines were wrong for his accounts: 25K 'half of the 50K' ($1,300) is $1,350 then $2,100; the Rapid line was for a 50K he does not have, now $1,600 on the 25K",
+   "k": "fix",
+   "p": "tools/web_public/business/schedule.html"
+  },
+  {
+   "t": "My Accounts said ATLAS risks up to $250 a trade on the Rapids; he approved $187 on Dec 23",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json"
+  },
+  {
+   "t": "Taxes: the Rapid eval price ($97.20) was missing from the deductible fees",
+   "k": "fix",
+   "p": "tools/web_public/business/taxes.html"
+  },
+  {
+   "t": "More work page said 'Today' and 'Tomorrow' about a list from Nov 17",
+   "k": "fix",
+   "p": "tools/web_public/business/work.json"
+  },
+  {
+   "t": "Checked and right: the $921 to go, the -$117 floor, $1,946 open sim profit, the Mar 22 date at $85 a week, the week's -$469, the tax dates, and the $60,000 tax row worked out again by hand ($16,381)",
+   "k": "test",
+   "p": "tools/web_public/renaissance/money.html"
+  },
+  {
+   "t": "Business linked to a second, older money plan and two retired pages under other names; they point at the current ones",
+   "k": "fix",
+   "p": "tools/web_public/business/index.html"
+  },
+  {
+   "t": "Ledger's account cards: ATLAS read 'planned, not started' and Zlarior read -$100; they now read funded +$429 and +$1,238 from the PC's last report, and all five accounts show their practice profit",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledgercore.js"
+  },
+  {
+   "t": "Ledger's payout calculator had no Rapid EOD plan although he owns two: $500 minimum, no cap, 90% to him, $1,100 buffer, from MFFU's confirmed rules",
+   "k": "new",
+   "p": "tools/ledger_rules.py"
+  },
+  {
+   "t": "Ledger's payout calendar painted 'requested' and 'received' almost the same colour; now blue and green",
+   "k": "fix",
+   "p": "tools/web_public/ledger/ledger.css"
+  },
+  {
+   "t": "Hand-close cost said 'No hand closes yet, $0' although the PC simply never sent it anything; it now says it has no numbers",
+   "k": "fix",
+   "p": "tools/web_public/business/handclose.html"
+  },
+  {
+   "t": "Paper shadow promised its first trades 'after the next close' with no report behind it; the promise is gone",
+   "k": "fix",
+   "p": "tools/web_public/business/shadow.html"
+  },
+  {
+   "t": "Last 'gold line' and 'gold ring' words on the money charts renamed to what the eye sees",
+   "k": "fix",
+   "p": "tools/web_public/business/plan.js"
+  },
+  {
+   "t": "Your accounts now: 'Balance, all $126,946' added ATLAS's profit to four full practice balances; it now shows sim profit: +$1,946, the same as Money Truth",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js"
+  },
+  {
+   "t": "Your accounts now: ATLAS's distance to its payout was blank; it now says $921, the same as the road card above it",
+   "k": "fix",
+   "p": "tools/web_public/business/dashkit.js"
+  },
+  {
+   "t": "Ledger said 'No funded account yet' and four empty tiles while the PC is off, though ATLAS is funded; the cards now show the PC's last report with its date",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js"
+  },
+  {
+   "t": "My Accounts said the Builder 25K pays at 'half the size' of the 50K ($1,300) and Rapid from $1,100; now $250 at $1,350 then $1,000 at $2,100, and $500 at $1,600",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json"
+  },
+  {
+   "t": "My Accounts showed the cost of three accounts as 'paid'; now $91.80, $43 and $63 from the receipts, and Rapid #2's empty payout line says on hold",
+   "k": "fix",
+   "p": "tools/web_public/business/accounts.json"
+  },
+  {
+   "t": "Payouts and fees card led with the second payout and was cut to '$1,671 to ...'; it now leads with $921 to the first payout, the same as the road card, and account names are no longer cut",
+   "k": "fix",
+   "p": "tools/web_public/olympus/pulse.js"
+  },
+  {
+   "t": "Test: every dollar above against its source file (26 checks, no network)",
+   "k": "test",
+   "p": "tests/test_w26_q_money.py"
+  }
+ ],
+ "wire": [
+  "sw.js: bump the cache name at the merge (tools/bump_versions.py does it); this branch leaves sw.js alone",
+  "tools/obsidian_brain.py: rebuild vault/ at the merge (it was already behind on pc; business/accounts.json changed here too)"
+ ],
+ "left": [
+  "Goals, week and accounts carry his keep-alive to-do for Mon Dec 28 ('type your phrase'). It is his own step from STATE.md but reads against wave rule 1: the lead decides",
+  "The pipeline page's savings goal (name and amount) and the tax page's state and county are personal details on a public site: the lead decides",
+  "If a Rapid EOD account is ever funded, the Payouts and fees card (olympus/pulse.js) still uses the Builder 25K payout lines: not needed today, both Rapids are evals",
+  "week.json and lab.json were corrected in place; the PC's next Friday build writes them with the fixed code (the Lab last ran Nov 19)",
+  "The browser halves of the Python tests cannot run here (no Python browser driver); the pages were opened with node instead"
+ ]
+}

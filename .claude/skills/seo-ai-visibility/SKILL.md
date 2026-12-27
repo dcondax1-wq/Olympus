@@ -16,6 +16,8 @@ description: >
 allowed-tools: Read, WebFetch
 ---
 
+> **In this repo only this page was copied.** The `reference/...` and `../../shared/...` files it names are not here. If the `small-business` plugin is installed, use `small-business:seo-ai-visibility` (it has them); if not, work from the steps below.
+
 # SEO and AI Visibility
 
 Make the business findable by search engines and by AI assistants, using open, published standards. Nothing here is a trick.

@@ -16,14 +16,14 @@
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <script src="../olympus/themes.js?v=o14"></script>
 <script src="../olympus/a11y.js" defer></script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
 <style>
   .back { display: inline-block; margin: 4px 0 10px; min-height: 44px; line-height: 44px; }
   .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
   .steps li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; padding-top: 10px; border-top: 1px solid var(--ag-line, #3a3226); }
   .steps li:first-child { border-top: 0; padding-top: 0; }
-  .steps .d { grid-column: 1 / -1; font: 700 12px var(--ag-sans); color: var(--ag-soft, #a8bdcb); letter-spacing: .02em; text-transform: uppercase; }
+  .steps .d { grid-column: 1 / -1; font: 700 13px var(--ag-sans); color: var(--ag-soft, #a8bdcb); letter-spacing: .02em; text-transform: uppercase; }
   .steps .w { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
   .steps .y { grid-column: 1 / -1; font-size: 13px; color: var(--ag-muted, #a89c86); overflow-wrap: anywhere; }
   .steps .pill { align-self: start; }
@@ -61,8 +61,8 @@
     <ol class="steps ladder" id="ladder"></ol>
     <p class="bad" id="bad"></p>
   </details>
-  <details class="ag-card card mfold mdash"><summary><h2>Payday calendar</h2></summary><p class="note" data-hold hidden></p><section class="mdash-in" data-dash="payday" aria-label="Payday calendar"></section></details>
-  <details class="ag-card card mfold mdash"><summary><h2>Money in the next 6 months</h2></summary><p class="note" data-hold hidden></p><section class="mdash-in" data-dash="fan" aria-label="Money in the next 6 months"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Payday calendar</h2></summary><section class="mdash-in" data-dash="payday" aria-label="Payday calendar"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Money in the next 6 months</h2></summary><section class="mdash-in" data-dash="fan" aria-label="Money in the next 6 months"></section></details>
 
 
   <details class="ag-card card mfold" aria-labelledby="rulesH">
@@ -77,9 +77,9 @@
 
   <p class="note" id="foot"></p>
 </main>
-<script src="goals.js?v=1"></script>
-<script src="../widget/olympus-widget.js?v=w6"></script><!-- live accounts: the PC post, else the site copy -->
-<script src="dashkit.js?v=3"></script>
+<script src="goals.js?v=2"></script>
+<script src="../widget/olympus-widget.js?v=w7"></script><!-- live accounts: the PC post, else the site copy -->
+<script src="dashkit.js?v=4"></script>
 <script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

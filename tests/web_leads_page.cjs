@@ -66,7 +66,7 @@ const step = (n, ok, info = '') => steps.push([n, !!ok, String(typeof info === '
     step('after a reload the stage is still there (saved on this phone only): Status = Replied shows the nail salon, its select says Replied',
       names.length === 1 && names[0] === 'Test Nails (fictional)' && (await p.inputValue('li.lead select.stage')) === 'replied', names);
     const st = await p.evaluate(() => [...document.querySelectorAll('li.lead select.stage option')].map((o) => o.textContent));
-    step('the 7 stages: New, Demo ready, Contacted, Replied, Call booked, Won, Lost', JSON.stringify(st) === JSON.stringify(['New', 'Demo ready', 'Contacted', 'Replied', 'Call booked', 'Won', 'Lost']), st);
+    step('the 8 stages: New, Demo ready, Contacted, Replied, Call booked, Won, Lost, Do not contact', JSON.stringify(st) === JSON.stringify(['New', 'Demo ready', 'Contacted', 'Replied', 'Call booked', 'Won', 'Lost', 'Do not contact']), st);
     await p.click('#exportBtn');
     const csv = await p.inputValue('#exportBox');
     step('Export: a CSV with a header, one row per business (4), the stage ("Replied" for the salon, "New" for the others)',

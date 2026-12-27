@@ -10,7 +10,7 @@ Pages repo `dcondax1-wq/dcondax1-wq.github.io` (folder `/home/user/dcondax1-wq.g
 nothing changed. Never touches the bot, live_model*.json or orders.
 
 ```bash
-cd /home/user/olympus
+cd "$(git rev-parse --show-toplevel)"                       # the Olympus checkout (here: /home/user/Olympus)
 python tools/bump_versions.py --check --base origin/pc     # must say "check ok." (else --apply, test, commit first)
 python -X utf8 tools/site_checks.py                         # must say "all fine"
 python tools/apps_list_build.py --check && python tools/jarvis_search_build.py --check | tail -1   # stale = rebuild, commit

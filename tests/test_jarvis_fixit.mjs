@@ -30,8 +30,8 @@ const check = (name, ok, detail) => { results.push(!!ok); console.log((ok ? 'PAS
 const ET = (y, mo, d, h, mi) => Date.UTC(y, mo - 1, d, h + 5, mi) / 1000;      // December: New York = UTC-5
 const MON10 = ET(2026, 12, 21, 10, 0), SUN14 = ET(2026, 12, 20, 14, 0), SAT14 = ET(2026, 12, 19, 14, 0), TUE11 = ET(2026, 12, 22, 11, 0), TUE1630 = ET(2026, 12, 22, 16, 30);
 const OFF = ['2026-12-16', '2026-12-18', '2026-12-19', '2026-12-20'];        // pc_off.json's planned days (the site's copy on 12-20)
-const NT3 = [['6016', 'mffu50k_eval', 'F'], ['6019', 'b25k_2', 'F'], ['6018', 'atlas', 'F']];
-const NT5 = [...NT3, ['6020', 'rapid', 'F'], ['6021', 'rapid2', 'F']];
+const NT3 = [['7316', 'mffu50k_eval', 'F'], ['7350', 'b25k_2', 'F'], ['7338', 'atlas', 'F']];
+const NT5 = [...NT3, ['7361', 'rapid', 'F'], ['6021', 'rapid2', 'F']];
 const addD = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const k7 = (lfs, on) => Object.entries(lfs).map(([id, lf]) => ({ id, nm: { mffu50k_eval: 'Zlarior 50K', b25k_2: 'Zlarior 25K #2', atlas: 'ATLAS 25K funded', rapid: 'Rapid EOD 25K', rapid2: 'Rapid EOD 25K #2' }[id],
   lf, base: 'fill', dl: addD(lf, 6), hard: addD(lf, 7), act: addD(lf, 6), on: on && id in on ? on[id] : true }));
@@ -114,9 +114,9 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
     && k.length === 1 && k[0].level === 'bad' && k[0].who === BOTH && k[0].text.startsWith('7-day rule: ' + BOTH + ' have had no trade since Tue Dec 15')
     && k[0].fix.includes('ask Claude for the next click: they need the keep-alive trade before 4:05 PM ET today') && r.intent === 'fixit'
     && BL.model(BL.slim(post(MON10, { nt: { t: MON10, a: NT3 } })), MON10 - 180, MON10, OFF).lost.join() === 'rapid,rapid2', r.findings);
-  check('b1. the cause and the fix in plain words: Control Center > Connections, the Accounts tab, the light green in 15 min else BOTS_BACK.bat, ask Claude for the next click before 4:05 PM ET today, MFFU\'s last day Tue Dec 22',
+  check('b1. the cause and the fix in plain words: Control Center > Connections, the Accounts tab, the light green in 15 min else ask Claude, ask Claude for the next click before 4:05 PM ET today, MFFU\'s last day Tue Dec 22',
     /^Rapid EOD 25K and Rapid EOD 25K #2 cannot trade: they are armed, but NinjaTrader does not list them/.test(r.text) && r.text.includes('Control Center > Connections')
-    && r.text.includes('Accounts tab') && r.text.includes('BOTS_BACK.bat') && r.text.includes('ask Claude for the next click: they need the keep-alive trade before 4:05 PM ET today (MFFU\'s last day is Tue Dec 22)')
+    && r.text.includes('Accounts tab') && !/BOTS_BACK|START_BOT/.test(r.text) && r.text.includes('ask Claude for the next click: they need the keep-alive trade before 4:05 PM ET today (MFFU\'s last day is Tue Dec 22)')
     && /\n1\. .*\n2\. .*\n3\. /.test(r.text) && r.text.includes('The bot itself is fine (Bot ON, 5/5 armed'), r.text);
   check('b1. $ at stake: 2 evals, $194.40 of fees (the owner\'s Rapid EOD 25K price $97.20 x 2, never the list price)', r.text.includes('At stake: 2 evals, $194.40 of fees') && !r.text.includes('$162'), r.text);
   check('b1. say = a short spoken copy (no $ or > symbols), from = the PC report age + "same checks as the bot light", links = Bots HQ + MFFU center (this site only)',
@@ -160,17 +160,17 @@ check('a. whoOf(): Rapids = both Rapids (+ #3 when it exists), "Rapid #2", ATLAS
 {
   const lite = post(MON10, { t: MON10 - 3 * 3600, reporter: { t: MON10 - 3 * 3600 } });
   const r = await ask(world(MON10, lite), "what's wrong?");
-  check('b3. PC silent 3 h: pc_silent bad first; on, awake, online, signed in to Windows, then BOTS_BACK.bat; no per-account rows from an old report; a request with code pc_silent',
+  check('b3. PC silent 3 h: pc_silent bad first; on, awake, online, signed in to Windows, then ask Claude for the next click (one Monday instruction, 12-26: JARVIS names no file); no per-account rows from an old report; a request with code pc_silent',
     r.findings[0].code === 'pc_silent' && r.findings[0].level === 'bad' && /^The PC has not reported for 3 h \(last heard Mon 7:00 AM ET\)/.test(r.text)
-    && r.text.includes('signed in to Windows') && r.text.includes('BOTS_BACK.bat') && !r.findings.some((f) => /^(acct_ok|nt_missing|not_armed|room_)/.test(f.code))
+    && r.text.includes('signed in to Windows') && r.text.includes('then ask Claude for the next click') && !/BOTS_BACK|START_BOT/.test(r.text) && !r.findings.some((f) => /^(acct_ok|nt_missing|not_armed|room_)/.test(f.code))
     && r.request && r.request.codes.includes('pc_silent') && r.from === 'PC report 3 h ago · same checks as the bot light', r);
 }
 // b4. bot server down
 {
   const lite = post(MON10, { reporter: { server: false, problems: ['bot_down'] }, pc_verdict: { code: 'DOWN' } });
   const r = await ask(world(MON10, lite), 'fix the bot');
-  check('b4. bot server down: bot_down bad, "not answering", fix = at the PC double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server); no account rows',
-    r.findings[0].code === 'bot_down' && r.findings[0].level === 'bad' && r.text.startsWith('The bot server on the PC is not answering') && r.text.includes('1. At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server)')
+  check('b4. bot server down: bot_down bad, "not answering", fix = at the PC ask Claude for the next click (Telegram /restart cannot reach a stopped server); no account rows',
+    r.findings[0].code === 'bot_down' && r.findings[0].level === 'bad' && r.text.startsWith('The bot server on the PC is not answering') && r.text.includes('1. At the PC, ask Claude for the next click (Telegram /restart cannot reach a stopped server)')
     && !r.findings.some((f) => f.code === 'acct_ok') && r.request && r.request.codes[0] === 'bot_down', r);
 }
 // b5. all fine

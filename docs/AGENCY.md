@@ -15,7 +15,7 @@ email, places a call or texts anyone: it prepares the words, you dial and press 
 | Pitch kits | a one-page pitch, an email (CAN-SPAM lines in) and a 70-word, 28-second phone opener for each |
 | Agency page (OLYMPUS) | the 20 leads, Call today, the pipeline with dollars, the plan to $5,000 a month |
 | Prices | Starter site $1,500 + $79 a month (or $149 a month for 12 months, nothing upfront), Call engine $500 + $299 a month (3-month minimum), 3D Signature from $2,500 + $79 a month (one price book: agency/pricebook.json) |
-| The math | 4 new clients a month passes $5,000 a month in month 8 (about 6 calls a working day) |
+| The math (guessed call rates) | 3 new clients a month passes $5,000 a month in month 3 (about 5 calls a working day) at the Nov 21 prices |
 
 Pictures (`docs/shots/agency/`): `templates-8-looks-390.png` (the 8 looks on real Fort Collins businesses), `site-<name>-390.png` /
 `-390-full.png` / `-desktop.png` (the 3 demo sites), `crm-390.png`, `crm-390-lead.png`, `crm-desktop.png` (the Agency page),
@@ -51,21 +51,22 @@ The pitch, storefront, Agency page, money math and the billing kit's proposal / 
 
 Why these numbers: a freelancer charges $1,500-$5,000 for a small-business site and an agency $5,000-$15,000, while do-it-yourself
 builders cost $17-$39 a month. A ready-made one-page site sold the same day sits under the freelancer range on purpose (an easy yes),
-and the monthly plan is in the usual $39-$200 care-plan range. Terms default to "month to month: cancel any time" (`agency.terms`).
+and the monthly plan is in the usual $39-$200 care-plan range. Terms: 12 months, then month to month with 30 days notice (`agency.terms`, same as the price book).
 
 ### The math to $5,000 a month (`python -m agency.money`)
-Average sale $799 to start + $66 a month (mix: 60% Starter, 30% Growth, 10% Pro); care plans lose 3% of clients a month.
+Read again 2026-12-26 after the price change of Nov 21 (the old table, at lower prices, needed 4 clients a month and 8 months). Average sale
+$1,400 to start + $101 a month; care plans lose 3% of clients a month. **An estimate: the call rates are guesses, no sale has proven them.**
 
 | New clients a month | Setup $ a month | Care $ after 6 months | Total in month 6 | Total in month 12 | Months to $5,000 |
 |---|---|---|---|---|---|
-| 2 | $1,598 | $735 | $2,333 | $2,945 | 49 |
-| 3 | $2,397 | $1,102 | $3,499 | $4,418 | 17 |
-| **4** | **$3,196** | **$1,470** | **$4,666** | **$5,890** | **8** |
-| 5 | $3,995 | $1,837 | $5,832 | $7,363 | 4 |
-| 6 | $4,794 | $2,205 | $6,999 | $8,835 | 1 |
+| 2 | $2,800 | $1,125 | $3,925 | $4,861 | 13 |
+| **3** | **$4,200** | **$1,687** | **$5,887** | **$7,292** | **3** |
+| 4 | $5,600 | $2,249 | $7,849 | $9,723 | 1 |
+| 5 | $7,000 | $2,812 | $9,812 | $12,154 | 1 |
+| 6 | $8,400 | $3,374 | $11,774 | $14,584 | 1 |
 
-The pace: 4 clients a month = 16 owners who look at their demo = 32 real conversations = about 128 calls a month, **6 a working day,
-about 6 hours a week**. Most of the $5,000 is new setup fees, so it needs selling every month; care plans alone would need 76 clients.
+The pace: 3 clients a month = 12 owners who look at their demo = 24 real conversations = about 96 calls a month, **about 5 a working day,
+under 5 hours a week**. Most of the $5,000 is new setup fees, so it needs selling every month; care plans alone would need 50 clients.
 The call rates (1 in 4 calls reaches the owner, 1 in 2 conversations agrees to look, 1 in 4 who look buy) are ESTIMATES: replace them
 in `agency/pricing.json` after two weeks of real calls. Costs: card fees about 2.9% + 30 cents a payment, a domain about $15 a year per
 client (bill it to them), Netlify Personal $9 a month once you pass about 20 deploys a month, and taxes (set some aside).
@@ -119,7 +120,9 @@ Re-checked 2026-11-17: Starter sits at the bottom of the one-page freelancer ran
 | Settings (ONE file) | `agency/config.example.json` -> `agency/config.json` (gitignored: an edited tracked file would block the bot's auto-update) | `agency/config.py` |
 | Lead finder | `agency/leads.py`, `osm.py` (Overpass + Nominatim, or an extract file), `audit.py` (site check), `categories.py`, `hours.py`, `agency/suppress.txt` (do not contact) | `python -m agency.leads --city "Fort Collins, CO"` (`--extract FILE.osm.gz`) |
 | Site generator | `agency/build_site.py`, `agency/templates/` (8 looks: studio, bloom, pro, table, clinic, garage, fresh, pulse; `trades.json` = the words) | `python -m agency.build_site --leads FILE --id ID` (`--all-templates`, `--pages 3`, `--final --url`) |
+| SEO service (a client's page checked, corrected copy, searches, page plan, Google profile words, before / after report) | page `tools/web_public/agency/seo/` (engine `seocore.js`), command line `agency/seo.py` + `seo_run.mjs` (Node) | `python -X utf8 -m agency.seo client.json --url https://their-site.com`; test `python -X utf8 -m tests.test_w26_a_seo` |
 | Self-check | `agency/sitecheck.py` | `python -m agency.sitecheck <site folder>` |
+| Multi-page site factory (12-26) | `agency/multisite.py`, `agency/templates/multi/` (12 looks: ticket, blueprint, rings, dial, poster, index, blocks, menu, sign, week, tag, track). Same engine on the phone: `agency/factory/make.html` + `engine.js`; after any template change run `--export-web` | `python -m agency.build_site --intake client.json --out DIR` (`--look ID`, `--all-looks`, `--looks`, `--final`, `--export-web`); test `tests.test_w26_a_factory` |
 | Pitch kit (one-pager, email, phone opener, `short.txt` = walk-in / DM / follow-up) | `agency/pitch.py`, `agency/templates/pitch/` | `python -m agency.pitch --leads FILE --id ID` |
 | Money | `agency/pricing.json` (research + funnel guesses), `agency/money.py` | `python -m agency.money` |
 | The day's batch | `agency/run.py`, `tools/bat/RUN_AGENCY.bat` | `python -m agency.run` |

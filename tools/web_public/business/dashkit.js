@@ -155,13 +155,21 @@
     const m = d.m;
     window.MONEY_DASH.last = m || { accounts: [] };   // night-dash3dA: the 3D vault (vault3d.js) draws the SAME model, never a 2nd read
     try { window.dispatchEvent(new CustomEvent('money:accounts')); } catch (_) { /* old browser */ }
-    const kind = !m ? 'PC OFF' : m.src === 'PC' ? (m.stale ? 'STALE' : 'LIVE') : m.src === 'SITE' ? 'PAPER' : 'CACHED';   // STALE = the PC's post is over 20 min old
+    const kind = !m ? 'PC OFF' : m.src === 'PC' ? (m.stale ? 'STALE' : 'LIVE') : m.src === 'SITE' ? 'PAPER' : m.src === 'REPORT' ? 'LAST REPORT' : 'CACHED';   // STALE = the PC's post is over 20 min old
     head(box, 'Your accounts now', kind, m && m.t ? ago(d.now - m.t) : '', m ? m.pc.label + (m.src === 'PC' ? ' · from your PC' : '') : '');
     if (!m || !m.accounts.length) { empty(box, 'No live numbers while the PC is off. They come back with its next report.'); return; }
     try { if (m.src !== 'CACHED') localStorage.setItem('oly.glance.v1', JSON.stringify(m)); } catch (_) { /* private mode */ }
+    // a funded card without the payout coach's number (a last report): the plan file's own way to the first payout, the number the road card above shows
+    if (m.accounts.some((a) => a.funded && a.to_go == null) && window.PAYROAD) {
+      const X = await fetch('../business/goals.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((G) => (G ? window.PAYROAD.parse(G) : null)).catch(() => null);
+      if (X && okN(X.togo)) for (const a of m.accounts) if (a.funded && a.to_go == null && String(X.name).indexOf(a.name.split(' ')[0]) === 0 && Math.abs(a.balance - X.now) < 1) a.to_go = X.togo;
+    }
+    // practice profit, never the sum of balances: MFFU shows a funded account's profit as its balance, so adding it to full eval balances means nothing
+    const size = (a) => { const k = /(\d+)\s*K/i.exec(String(a.short || a.plan || '')); return k ? +k[1] * 1000 : null; };
+    const prof = m.accounts.map((a) => (!okN(a.balance) ? null : a.funded ? a.balance : size(a) ? a.balance - size(a) : null)), whole = prof.every((x) => x != null);
     tiles(box, [["Today's $", usd(m.today, true), m.today < 0 ? 'neg' : m.today > 0 ? 'pos' : ''],
-      ['Balance, all', usd(m.accounts.reduce((s, a) => s + (okN(a.balance) ? a.balance : 0), 0))],
-      ['Room left, all', usd(m.accounts.reduce((s, a) => s + (okN(a.room) ? a.room : 0), 0))]]);
+      ['Sim profit', whole ? usd(prof.reduce((s, x) => s + x, 0), true) : '\u2014'],
+      ['Room left', usd(m.accounts.reduce((s, a) => s + (okN(a.room) ? a.room : 0), 0))]]);
     const list = el('div', 'dk-accts');
     for (const a of m.accounts) {
       const row = el('div', 'dk-acct');
@@ -175,7 +183,7 @@
       const pct = okN(a.progress) ? Math.round(a.progress * 100) : 0;
       const bar = el('div', 'dk-prog'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuenow', String(pct)); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
       bar.setAttribute('aria-label', a.to_label); const i = el('i'); i.style.setProperty('--w', pct + '%'); bar.appendChild(i); b.appendChild(bar);
-      b.appendChild(el('p', 'dk-sub', usd(a.to_go) + ' ' + a.to_label + ' · room ' + usd(a.room) + (okN(a.mll) ? ' of ' + usd(a.mll) : '') + (a.window ? ' · ' + a.window : '')));
+      b.appendChild(el('p', 'dk-sub', (a.to_go == null && a.funded ? 'payout: see the road above' : usd(a.to_go) + ' ' + a.to_label) + ' · room ' + usd(a.room) + (okN(a.mll) ? ' of ' + usd(a.mll) : '') + (a.window ? ' · ' + a.window : '')));
       row.appendChild(b); list.appendChild(row);
     }
     box.appendChild(list);
@@ -195,7 +203,19 @@
   }
 
   // ESTIMATE: the payout calendar (first payout per account, the middle date + the likely range) on one timeline
+  // trading is off (goals.json hold): the plan's dates ("50K passes Dec 29", "$4,916 a month", a Rapid 50K he said no to) are not his plan.
+  // The card shows what he really has: ATLAS alone from the restart (atlas_only.json), per account, no dates.
+  function held(box, title, H, all) {
+    const r = H.only.rows.H2, A = Object.values(r.accounts || {});
+    head(box, title, 'ESTIMATE', ageOf(H.only.made), 'No dates: trading is off until ' + day(H.until) + ' at the earliest (your call). This is ATLAS alone from then, the average of ' + Number(H.only.n).toLocaleString('en-US') + ' runs of a market like Jul-Dec 2026.');
+    if (all) {
+      table(box, 'All 5 accounts, the 6 months after it restarts', ['Market like', 'A month', 'Bad 10%', 'Middle', 'Good 10%'], (H.only.markets || []).filter((m) => H.only.rows[m[0]]).map(([k, t]) => { const m = H.only.rows[k]; return [String(t), usd(m.usd_month), usd(m.p10_6m), usd(m.p50_6m), usd(m.p90_6m)]; }));
+      return;
+    }
+    table(box, 'In the 6 months after it restarts', ['Account', 'To you', 'Pays at least once'], A.map((a) => [a.name, usd(a.usd_6m), Math.round(a.pay_6m) + ' in 100']));
+  }
   R.payday = function (box, D, mk) {
+    if (D.hold) return held(box, 'Payday calendar', D.hold);
     const P = D.plan;
     if (!P) { empty(box, 'No money plan yet (research/lab/money_plan.json).'); return; }
     const M = (P.by_market || {})[mk || 'H2'] || { accounts: [] };
@@ -229,6 +249,7 @@
 
   // ESTIMATE: the whole fleet's money over the next months, p10 / middle / p90 of 1,000 runs
   R.fan = function (box, D, mk) {
+    if (D.hold) return held(box, 'Money in the next 6 months', D.hold, true);
     const P = D.plan, M = P && (P.by_market || {})[mk || 'H2'];
     if (!M || !M.fleet || !M.fleet.length) { empty(box, 'No fleet plan yet.'); return; }
     head(box, 'Money in the next 6 months', 'ESTIMATE', ageOf(P.built), 'All accounts together, after fees and tax pot, total so far. Line = the middle run; band = 8 in 10 runs.');
@@ -336,7 +357,7 @@
     if (!L || !Array.isArray(L.rows)) { empty(box, 'No Lab data yet.'); return; }
     const rows = L.rows, cnt = {};
     rows.forEach((r) => { cnt[r.status] = (cnt[r.status] || 0) + 1; });
-    head(box, 'Every idea tested', 'BACKTEST', 'run ' + (L.built || '?') + ', data to ' + day(L.data_to), rows.length + ' ideas. An idea passes only if it makes more $ in Jan-Jun AND Jul-Oct 2026, keeps 2-4 trades a week and beats luck.');
+    head(box, 'Every idea tested', 'BACKTEST', 'run ' + (L.built || '?') + ', data to ' + day(L.data_to), rows.length + ' ideas. An idea passes only if it makes more $ in Jan-Jun AND Jul-Oct 2026, holds up on the older years and beats luck.');
     const ORDER = [['ready', 'ready for your yes'], ['shadow', 'paper shadow'], ['testing', 'testing'], ['proposed', 'proposed'], ['adopted', 'adopted'], ['rejected', 'rejected'], ['blocked', 'blocked'], ['parked', 'not built']];
     const bar = el('div', 'dk-stack'); bar.setAttribute('role', 'img'); bar.setAttribute('aria-label', ORDER.filter(([k]) => cnt[k]).map(([k, t]) => t + ' ' + cnt[k]).join(', '));
     for (const [k] of ORDER) if (cnt[k]) { const i = el('i', 's-' + k); i.style.flexGrow = String(cnt[k]); bar.appendChild(i); }
@@ -365,6 +386,11 @@
     if (!boxes.length) return;
     const need = new Set(boxes.map((b) => b.dataset.dash));
     const [D, L] = await Promise.all([[...need].some((k) => k !== 'cockpit' && k !== 'labboard') ? getJSON('dash.json') : null, need.has('labboard') ? getJSON('lab.json') : null]);
+    if (D && (need.has('payday') || need.has('fan'))) {
+      const [G, O] = await Promise.all([getJSON('goals.json'), getJSON('atlas_only.json')]), u = G && G.hold && String(G.hold.until || '');
+      let t = ''; try { t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date()); } catch (_) { t = new Date().toISOString().slice(0, 10); }
+      if (u && u > t && O && O.rows && O.rows.H2) D.hold = { until: u, only: O };
+    }
     for (const b of boxes) {
       const k = b.dataset.dash;
       b.classList.add('dk-card');

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../renaissance/theme.js?v=10"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
+<script src="../renaissance/theme.js?v=11"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
 <title>Money Plan</title>
 <meta name="description" content="Your MFFU accounts tonight, the next 6 months in dollars: the chance each one passes and when, the first payout and how much, the next buy, and what every open decision is worth.">
 <meta name="theme-color" content="#000000">
@@ -19,7 +19,7 @@
 <script src="../olympus/themes.js?v=o14"></script>
 <script>try { window.OLYMPUS_THEMES && OLYMPUS_THEMES.apply('page'); } catch (e) { /* the default look */ }</script><!-- day-arenas: no kit engine on this page, so it paints the chosen look itself (light looks were never applied here) -->
 <script src="../olympus/a11y.js" defer></script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <style>
   /* day-arenas DESIGN 2026-11-20 (layout shift 0.92 on a phone line): the cards are laid out but not drawn until the plan and the Decide
      list have both filled them (or 8 s), so nothing jumps; the title and the status line show at once */
@@ -30,7 +30,7 @@
   .seg { display: flex; flex-wrap: wrap; gap: 6px; }
   .seg + .seg { margin-top: 8px; }
   .seg .btn { min-height: 44px; padding: 0 12px; font-size: 14px; }
-  .seg .btn[aria-pressed="true"] { border-color: var(--ag-gold, #4a96c8); color: var(--ag-gold, #4a96c8); }
+  .seg .btn[aria-pressed="true"] { border-color: var(--acc-ink, var(--ag-gold, #4a96c8)); color: var(--acc-ink, var(--ag-gold, #4a96c8)); }
   .hero { font: 700 44px/1.05 var(--ag-num, var(--ag-sans, system-ui)); font-variant-numeric: tabular-nums; color: var(--ag-gold-hi, #6eb0dc); margin: 6px 0 2px; overflow-wrap: anywhere; }
   .hero small { font-size: 18px; font-weight: 600; color: var(--ag-soft, #a8bdcb); }
   .mid { font: 700 26px/1.15 var(--ag-num, var(--ag-sans, system-ui)); font-variant-numeric: tabular-nums; margin: 4px 0; overflow-wrap: anywhere; }
@@ -38,7 +38,7 @@
   .fan .band { fill: var(--ag-gold, #4a96c8); opacity: .18; }
   .fan .mid2 { fill: none; stroke: var(--ag-gold, #4a96c8); stroke-width: 2.5; }
   .fan .zero { stroke: var(--ag-line, #3a3226); stroke-width: 1; }
-  .fan text { fill: var(--ag-soft, #a8bdcb); font-size: 11px; }
+  .fan text { fill: var(--ag-soft, #a8bdcb); font-size: 13px; }
   .fan .end { fill: var(--ag-text, #e0ebf3); font-weight: 700; }
   ol.buy { margin: 0; padding-left: 20px; } ol.buy li { margin: 8px 0; font-size: 15px; overflow-wrap: anywhere; }
   .acl { display: grid; gap: 12px; }
@@ -47,7 +47,7 @@
   .acl h3 { margin: 0 0 2px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .acl .now { margin: 0 0 6px; font-size: 13px; color: var(--ag-muted, #a89c86); overflow-wrap: anywhere; }
   .acl .usd { font: 700 22px var(--ag-num, var(--ag-sans, system-ui)); font-variant-numeric: tabular-nums; }
-  #ao .seg .btn[aria-pressed="true"] { border-color: var(--ag-gold, #4a96c8) !important; color: var(--ag-gold, #4a96c8) !important; }
+  #ao .seg .btn[aria-pressed="true"] { border-color: var(--ag-gold, #4a96c8) !important; color: var(--acc-ink, var(--ag-gold, #4a96c8)) !important; }
   #ao[hidden], [data-both][hidden] { display: none; } #ao summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
   .dec { display: grid; gap: 10px; }
   .dec article { border-top: 1px solid var(--ag-line, #3a3226); padding-top: 10px; }
@@ -62,7 +62,7 @@
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas DESIGN: the one design layer, loaded last -->
 <link rel="stylesheet" href="../renaissance/payroad.css?v=1">
 <link rel="stylesheet" href="../renaissance/skin/money.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
-<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
+<link rel="stylesheet" href="../renaissance/chrome.css?v=5">
 </head>
 <body>
 <main id="app">
@@ -143,9 +143,9 @@
 
   <p class="note" id="foot"></p>
 </main>
-<script src="decide.js?v=8"></script>
-<script src="plan.js?v=5"></script>
-<script src="../olympus/asof.js?v=1" defer></script><script src="ninety.js?v=1"></script>
+<script src="decide.js?v=9"></script>
+<script src="plan.js?v=6"></script>
+<script src="../olympus/asof.js?v=2" defer></script><script src="ninety.js?v=1"></script>
 <script>(function () { var d = document.documentElement, t0 = Date.now();   /* show the cards once plan.js and decide.js are done (or 8 s) */
   (function check() { var P = window.MONEY_PLAN, D = window.DECIDE; if ((P && P.ok != null && D && D.last) || Date.now() - t0 > 8000) { d.removeAttribute('data-oly-veil'); return; } setTimeout(check, 100); })(); })();</script>
 <script src="../renaissance/payroad.js?v=1" defer></script>

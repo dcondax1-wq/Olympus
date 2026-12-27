@@ -9,10 +9,10 @@
 //   (raw.githubusercontent.com / api.github.com) is never touched or cached;
 // - Jarvis's fonts (../jarvis/*.woff2, the page's @font-face) and its three.js (the 3D header, korb.js) are saved here too and
 //   answered from the copy first, so the page keeps its Orbitron / Rajdhani look and its orb offline.
-const CACHE = 'kalshi-k101';                      // = 'kalshi-' + the ?v= of kalshi.css / kalshi.js (index.html, SHELL): a new version, a new cache
+const CACHE = 'kalshi-k102';                      // = 'kalshi-' + the ?v= of kalshi.css / kalshi.js (index.html, SHELL): a new version, a new cache
 const NAV_WAIT_MS = 3500;
-const SHELL = ['./', './index.html', './kalshi.css?v=k101', './kalshi.js?v=k101', './kfx.js?v=k26', './kit.json', '../olympus/warp.css?v=w5', '../olympus/warp.js?v=w5',
-  '../renaissance/theme.js?v=10', '../renaissance/chrome.css?v=3', '../renaissance/chrome.js?v=12'];   // the light / dark switch + the new frame (owner 12-18), offline too
+const SHELL = ['./', './index.html', './kalshi.css?v=k102', './kalshi.js?v=k102', './kfx.js?v=k26', './kit.json', '../olympus/warp.css?v=w5', '../olympus/warp.js?v=w5',
+  '../renaissance/theme.js?v=11', '../renaissance/chrome.css?v=5', '../renaissance/chrome.js?v=13'];   // the light / dark switch + the new frame (owner 12-18), offline too
 const FONTS = ['../jarvis/orbitron.woff2', '../jarvis/rajdhani-400.woff2', '../jarvis/rajdhani-500.woff2', '../jarvis/rajdhani-600.woff2',
   '../jarvis/rajdhani-700.woff2', '../jarvis/three.module.min.js'];   // + the 3D header's three.js (korb.js): offline, and never a hung fetch
 const FONT_URLS = FONTS.map((f) => new URL(f, self.registration.scope).href);
@@ -61,6 +61,11 @@ self.addEventListener('fetch', (e) => {
   const scope = new URL(self.registration.scope);
   if (req.method === 'GET' && FONT_URLS.indexOf(u.origin + u.pathname) >= 0) {    // Jarvis's fonts: the saved copy first (offline too)
     e.respondWith(caches.match(u.origin + u.pathname).then((hit) => hit || fetch(req).then((r) => store(new Request(u.origin + u.pathname), r))));
+    return;
+  }
+  // the shared look and code outside this folder (olympus/, renaissance/): a versioned file never changes, so the saved copy answers, offline too
+  if (req.method === 'GET' && u.origin === scope.origin && !u.pathname.startsWith(scope.pathname) && req.mode !== 'navigate' && u.searchParams.has('v')) {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((r) => store(req, r))));
     return;
   }
   if (req.method !== 'GET' || u.origin !== scope.origin || !u.pathname.startsWith(scope.pathname)) return;

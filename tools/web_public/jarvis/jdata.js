@@ -85,11 +85,15 @@ export function sourced(value, tags) {
 }
 
 // ------------------------------------------------------------------------------------------------ loading
+// '../home.json' and 'search-index.json' are counted from the jarvis/ folder, wherever JARVIS is standing (q-links 12-26: on the data hubs and the
+// research pages, two folders deep, they pointed at files that do not exist and he had no accounts; on every page but his own he never found
+// his search index). No page (node tests) = the plain name, as before.
+export const siteUrl = (u) => (typeof document !== 'undefined' && typeof u === 'string' && /^(?:\.\.\/|[\w-]+\.json(?:$|\?))/.test(u) ? new URL(u, import.meta.url).href : u);
 async function getJson(fetchFn, url) {
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const tm = ac ? setTimeout(() => ac.abort(), FETCH_MS) : 0;
   try {
-    const r = await fetchFn(url, ac ? { signal: ac.signal, cache: 'no-cache' } : { cache: 'no-cache' });
+    const r = await fetchFn(siteUrl(url), ac ? { signal: ac.signal, cache: 'no-cache' } : { cache: 'no-cache' });
     if (!r || !r.ok) return null;
     const j = await r.json();
     return isObj(j) ? j : null;

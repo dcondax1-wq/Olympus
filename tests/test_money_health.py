@@ -124,8 +124,8 @@ def node():
           f["line"] == "Pass 61% · fail 27% · about 14 trading days · most likely Tue 12/15" and f["sample"] is True and "2,000 runs" in f["src"], f)
     check("n. an account no forecast knows: the gauge, no forecast (nothing made up)", o["evalNone"]["forecast"] is None and o["evalNone"]["text"] == "$1,800 to pass", o["evalNone"])
     g = o["fund"]
-    check("n. sim funded gauge: $1,699 to the $250 first payout (goal balance $2,100 = buffer + the owner's ask), the payday plan's first payout",
-          g["kind"] == "payout" and g["text"] == "$1,699 to the $250 payout" and g["goal"] == 2100 and abs(g["frac"] - 401 / 2100) < 1e-9 and "First payout most likely" in g["forecast"]["line"], g)
+    check("n. sim funded gauge: $949 to the $250 first payout (goal balance $1,350 = buffer + MFFU's minimum; owner 11-23), the payday plan's first payout",
+          g["kind"] == "payout" and g["text"] == "$949 to the $250 payout" and g["goal"] == 1350 and abs(g["frac"] - 401 / 1350) < 1e-9 and "First payout most likely" in g["forecast"]["line"], g)
     check("n. next request: needs 1 more traded day + $849 more profit -> 'Earliest request' with both reasons", g["next"]["text"].startswith("Earliest request: Fri 11/27")
           and "1 more traded day" in g["next"]["text"] and "$849 more profit" in g["next"]["text"], g["next"])
     check("n. next request: payout ready today -> 'Can request $250 today ($200 to you)', the gauge says ready", o["ready"]["next"]["today"] and o["ready"]["next"]["text"] == "Can request $250 today ($200 to you)"
@@ -232,7 +232,7 @@ def browser():
     check("b. My MFFU Accounts: every account card has a gauge (to pass / to payout) and a risk-distance bar", M.get("cards", 0) >= 1 and len(M.get("mv", [])) == M.get("cards")
           and all(m["g"] in ("pass", "payout") and m["t"] and m["f"] for m in M["mv"]), M)
     check("b. My MFFU Accounts: forecasts named (payday plan / forecaster) and a funded account's next request line; no sideways scroll",
-          any("Payday plan" in m["fc"] or "forecaster" in m["fc"] for m in M.get("mv", [])) and (not any(m["g"] == "payout" for m in M.get("mv", [])) or any(m["next"] for m in M["mv"] if m["g"] == "payout"))
+          any("on hold" in m["fc"] or "Payday plan" in m["fc"] or "forecaster" in m["fc"] for m in M.get("mv", [])) and (not any(m["g"] == "payout" for m in M.get("mv", [])) or any(m["next"] or "on hold" in m["fc"] for m in M["mv"] if m["g"] == "payout"))
           and M.get("wide") is False, M)
     T = o.get("health") or {}
     # the words move with the live trades (the node part checks they agree with the study): here the card must draw LIT then ATLAS, each a real word

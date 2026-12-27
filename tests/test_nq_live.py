@@ -193,11 +193,11 @@ def part_b():
         return
     M = out["real"]
     names = [a["name"] for a in M["accounts"]]
-    check("b. real post: the 4 accounts (Zlarior 50K, ATLAS 25K, Rapid EOD 25K, Zlarior 25K #2)",
-          names == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Zlarior 25K #2"], names)
+    check("b. real post: the 5 accounts (Zlarior 50K, ATLAS 25K, both Rapid EOD 25K, Zlarior 25K #2)",
+          names == ["Zlarior 50K", "ATLAS 25K", "Rapid EOD 25K", "Rapid EOD 25K #2", "Zlarior 25K #2"], names)
     A = {a["key"]: a for a in M["accounts"]}
-    check("b. real: ATLAS shows MFFU's +$401 funded and $1,699 to the payout; Zlarior $49,214, room $1,046 of $2,000, $3,786 to pass",
-          A["atlas"]["balance"] == "+$401" and A["atlas"]["goal"]["text"] == "$1,699" and A["zlarior"]["balance"] == "$49,214"
+    check("b. real: ATLAS shows MFFU's +$401 funded and $949 to the first payout ($250 at $1,350, owner 11-23); Zlarior $49,214, room $1,046 of $2,000, $3,786 to pass",
+          A["atlas"]["balance"] == "+$401" and A["atlas"]["goal"]["text"] == "$949" and A["zlarior"]["balance"] == "$49,214"
           and A["zlarior"]["room"] == "$1,046" and A["zlarior"]["roomOf"] == "$2,000" and A["zlarior"]["goal"]["text"] == "$3,786", A)
     check("b. real: Zlarior + Rapid ARMED, ATLAS ON not armed (said in plain words), PC 5 min ago green",
           A["zlarior"]["state"] == "armed" and A["rapid1"]["state"] == "armed" and A["atlas"]["state"] == "on" and M["pc"]["level"] == "ok"

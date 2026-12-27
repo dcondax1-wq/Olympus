@@ -1,0 +1,61 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Trade sky · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="bots.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB tradesky (wave 12-26, d-bots): every trade the day rules made since October 2021 (nq/hubs/tradesky.json, tools/hubs/tradesky_build.py) as
+     star trails over a lake. Way round = the New York clock, way out = the date, trail length = the time held, star size = the result in R. -->
+<body class="t-obsidian hub hub-tradesky fk" style="--hub-acc: #A9C8FF; --hub-acc-l: #2B55A8">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Night sky over a lake: each star trail is one simulated trade, placed by its time of day and date, as long as it was held and as bright as its result"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Simulated trades</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Tap a star · play the five years</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <button type="button" class="bk-act" id="tkBest" aria-pressed="false" hidden></button>
+  <div class="hub-card">
+    <p class="hub-kick">The day rules, replayed · to <span data-k="asof">—</span></p>
+    <div class="hub-row"><h1>Trade sky</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">all tries together</small></p></div>
+    <p class="hub-cap">Every trail is one trade the rules would have made. The way round is the New York clock, 9 AM at the top. The way out is the date: 2021 in the middle, today at the rim. A trail is as long as the trade was held, and its star is as big as the result: ice blue made points, red lost them, grey came out even. The hills are NQ's own monthly closes. 1 R is what one trade risks.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="won">—</b><span>Won</span></li>
+      <li><b data-k="n">—</b><span>Tries</span></li>
+      <li><b data-k="run">—</b><span>Longest wait for a win</span></li>
+    </ul>
+    <section class="bk"><h2>Show one rule at a time</h2><div class="bk-seg" id="tkRule" role="group" aria-label="Which rule"></div><p data-k="rule"></p></section>
+    <section class="bk"><h2>Year by year</h2><p data-k="yr"></p><div class="bk-fill" id="tkYears"></div></section>
+    <section class="bk"><h2>What it means for NQ</h2><p data-k="mean"></p><div class="bk-fill" id="tkHours"></div></section>
+    <section class="bk"><h2>What it cannot tell you</h2><p>What happens next. These are replays on old bars with costs taken off, not real fills. The rules were chosen on January to June 2026, so those months look better than they should. No sizes and no money are shown.</p></section>
+    <section class="bk bk-src"><h2>Source</h2><p data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="graveyard.html">Graveyard<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_tradesky.js?v=2"></script>
+</body>
+</html>

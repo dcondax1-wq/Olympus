@@ -46,6 +46,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -63,9 +64,22 @@ DATA_HUBS = [("gamma", "gamma_build.py"), ("twin_days", "twin_days_build.py"), (
              ("events", "events_build.py"), ("research", "research_build.py"),
              ("liq_walls", "liq_walls_build.py"),
              ("portfolio", os.path.join("..", "money", "portfolio.py"))]   # the Data page's hubs (terrain + vol: one builder, --out picks; events / research: day-1220-hubs-events; liq_walls: day-1220-hubs-liquidity, the walls' touch history from data/NQ_5m.csv)
+_SCRIPT = {"nqbeat": "heartbeat"}      # the hub whose data file has another name than its page (heartbeat.json is the PC's private file)
+DATA_HUBS += [(h, _SCRIPT.get(h, h) + "_build.py") for h in (        # wave 12-26: each lane's own builder; a network one that fails keeps its last good file
+    # from data/ only
+    "skyline", "magnets", "nqbeat", "daydna", "seasons", "river", "opening", "overnight", "worldclock", "tradesky", "graveyard", "evals",
+    # official free sources (web before mood, rates before auctions: they read each other)
+    "bigmoney", "auctions", "economy", "release", "tide", "stress", "web", "mood", "engine", "titans", "canyon", "oddsboard", "fedvoice", "headlines",
+    "shortside", "insiders", "cryptopulse", "dollar", "localmap", "closemath",
+    # second round
+    "expiry", "roundnum", "newbiz", "trades", "margin", "flood", "storm", "bubble", "chips", "power", "wallet", "barrel") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", _SCRIPT.get(h, h) + "_build.py"))]
+DATA_HUBS.append(("wall", "wall_build.py"))          # LAST: the Data page's one small file, read from every hub's own file (no network)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
 LIMITS = {"stocks": 4200, "pull": 1500, "ofrestore": 600, "hub": 900, "grade": 900, "detail": 900, "leaks": 600, "f7": 600}                          # seconds per child
+
+
+KEPT = re.compile(r"last good|kept old", re.I)                                # what the builders print when a source did not answer
 
 
 def _now_et(now=None) -> dt.datetime:
@@ -79,7 +93,8 @@ def run_child(args: list, timeout: int, cwd: str = ROOT) -> dict:
         r = subprocess.run([sys.executable, "-X", "utf8", *args], cwd=cwd, capture_output=True, text=True, timeout=timeout,
                            env={**os.environ, "PYTHONIOENCODING": "utf-8"})
         out = ((r.stdout or "") + (r.stderr or "")).strip().splitlines()
-        return {"ok": r.returncode == 0, "rc": r.returncode, "s": round(time.monotonic() - t0, 1), "tail": out[-1][:160] if out else ""}
+        return {"ok": r.returncode == 0, "rc": r.returncode, "s": round(time.monotonic() - t0, 1), "tail": out[-1][:160] if out else "",
+                "kept_old": True if KEPT.search("\n".join(out)) else None}      # ok, but a source was down: its last good numbers stay
     except subprocess.TimeoutExpired:
         return {"ok": False, "rc": None, "s": timeout, "tail": f"stopped after {timeout} s"}
     except Exception as e:  # noqa: BLE001
@@ -104,6 +119,12 @@ def valid_hub(path: str, hid: str) -> bool:
     except (ValueError, UnicodeDecodeError):
         return False
     return isinstance(d, dict) and bool(d) and d.get("id", hid) == hid
+
+
+def out_args(script: str, path: str) -> list:
+    """["--out", path] for a builder that takes it; a builder with one fixed file (it writes nq/hubs/<id>.json itself) would stop on the flag."""
+    b = _read(os.path.join(HERE, script))
+    return ["--out", path] if b is None or b"--out" in b else []
 
 
 def build_hub(hid: str, hubs_dir: str = HUBS_DIR, runner=None) -> dict:
@@ -281,10 +302,10 @@ def nightly(pull=True, only=None, day=None, hubs_dir: str = HUBS_DIR, runner=Non
     if not only or "datahubs" in only:
         dh = {}
         for hid, script in DATA_HUBS:
-            r = build_hub(hid, hubs_dir, lambda h, script=script: child([os.path.join("tools", "hubs", script), "--out",
-                                                                         os.path.join(hubs_dir, f"{h}.json")], LIMITS["hub"]))
+            r = build_hub(hid, hubs_dir, lambda h, script=script: child([os.path.join("tools", "hubs", script),
+                                                                         *out_args(script, os.path.join(hubs_dir, f"{h}.json"))], LIMITS["hub"]))
             dh[hid] = {k: r.get(k) for k in ("ok", "s", "changed", "kept_old", "tail") if r.get(k) is not None}
-            say(f"data hub {hid}: {'ok' if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
+            say(f"data hub {hid}: {('ok, a source was down: last good numbers kept' if r.get('kept_old') else 'ok') if r['ok'] else 'FAILED, old file kept' if r.get('kept_old') else 'FAILED'} ({r.get('tail')})")
         st["steps"]["datahubs"] = dh
     if (not only or "stocks" in only) and os.path.exists(os.path.join(ROOT, "tools", "stocks", "nightly.py")):
         r = child([os.path.join("tools", "stocks", "nightly.py")], LIMITS["stocks"])   # night-1221-stocklab: stock picks + their proof

@@ -1,0 +1,52 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Economy · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+<link rel="stylesheet" href="macro.css?v=1">
+</head>
+<!-- DATA HUB, wave 12-26 (d-macro): the economy (nq/hubs/economy.json, tools/hubs/economy_build.py) as one shaft with eight cams; a cam outline = five years of one number -->
+<body class="t-obsidian hub hub-economy" style="--hub-acc: #9FD8FF; --hub-acc-l: #0B5A8C">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A tall steel shaft carrying eight cams: jobs, unemployment, inflation, core inflation, spending, industrial output, the whole economy and the Fed rate. The outline of each cam is that number since 2021; a rod rides on it and shows the chosen month."></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Jobs, inflation, growth</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a rod</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><b>BLS, BEA, Federal Reserve</b> · <span data-k="span">latest</span></p>
+    <div class="hub-row"><h1>Economy</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">inflation, 12 months</small></p></div>
+    <p class="hub-cap" data-k="cap"></p>
+    <div class="mc-box"><h2>The eight parts</h2><div id="ecTab"></div><p class="mc-n" data-k="tabN"></p></div>
+    <div class="mc-box"><h2>What comes next</h2><div id="ecNext"></div><p class="mc-n" data-k="nextN"></p></div>
+    <div class="mc-box"><h2>What it means for NQ</h2><p class="mc-p" data-k="means"></p><div id="ecNq"></div><p class="mc-n" data-k="nqN"></p></div>
+    <div class="mc-box"><h2>What it cannot tell</h2><p class="mc-p" data-k="cannot"></p><p class="mc-n" data-k="src"></p></div>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="release.html">Release days<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_economy.js?v=2"></script>
+</body>
+</html>

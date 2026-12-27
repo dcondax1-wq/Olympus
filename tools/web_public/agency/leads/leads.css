@@ -38,3 +38,4 @@ html[data-rs] #app a:not([class]), html[data-rs] main a:not([class]) { color: va
 #srcBox > summary::-webkit-details-marker { display: none; }
 #srcBox > summary::after { content: ""; flex: none; width: 9px; height: 9px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
 #srcBox[open] > summary::after { transform: rotate(-135deg); }
+#topCard a.btn { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 10px; text-decoration: none; color: var(--rs-on-accent, #fff); }

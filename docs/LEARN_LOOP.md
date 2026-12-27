@@ -24,7 +24,7 @@ When a candidate comes: tell Claude **"review the learn candidates"**. Claude re
 3. **Experiments.** `research/learn_queue.json`: ideas written down before their first run, with their cut points picked
    on Jan-Jun 2026 only. One or two a night. Judged by the same gates as every other change (costs in):
    - Zlarior: more $ in Jan-Jun (pick) AND Jul-Oct (check) at the LIT size AND on the eval path, 2-week fails not up,
-     2-4 trades a week, at least 5 / 3 trades changed, and better than the same sizes shuffled at random (200 draws).
+     2-4 trades a week (still in `engine/learn_loop.py` TPW; the owner dropped this limit on 12-21), at least 5 / 3 trades changed, and better than the same sizes shuffled at random (200 draws).
      2021-25 is shown, never a gate.
    - ATLAS: better in Jan-Jun AND Jul-Oct (2-week pass not down, dead evals not up, $ up) and 2021-25 not worse, 2+ signals a week.
    - Every result keeps net $, $ a month and the eval speed (2-week pass / fail, decided in 10, 15-session pass / fail,

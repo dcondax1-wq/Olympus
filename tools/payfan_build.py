@@ -76,6 +76,29 @@ def _sessions_between(a: str, b: str) -> int:
     return n
 
 
+def nt_best(start_day="2026-11-17"):   # the day it was funded
+    """ATLAS's best real day since it was funded: the live rows of trading/trades.json (corrected to NinjaTrader), or None."""
+    try:
+        rows = json.load(open(os.path.join(ROOT, "tools", "web_public", "trading", "trades.json"), encoding="utf-8"))["trades"]
+    except (OSError, ValueError, KeyError):
+        return None
+    by = {}
+    for r in rows:
+        if r.get("src") == "live" and r.get("ak") == "atlas25f" and r["day"] > start_day:
+            by[r["day"]] = round(by.get(r["day"], 0.0) + float(r["usd"]), 2)
+    return max(by.values()) if by else None
+
+
+def first_session(asof: str) -> str:
+    """The fan starts on the first session the bots trade: the day after the balance, or the end of the owner's pause (12-26: it said 'pass Jan 4' inside the pause)."""
+    day = (dt.date.fromisoformat(asof) + dt.timedelta(days=1)).isoformat()
+    try:
+        until = json.load(open(os.path.join(ROOT, "tools", "web_public", "renaissance", "trading_state.json"), encoding="utf-8"))["pause"]["until"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return day
+    return max(day, str(until or day))
+
+
 def live_state(lite=None):
     """{asof, accounts, source} from the PC's live post, or None (no post / bot stopped / nothing usable)."""
     try:
@@ -114,9 +137,11 @@ def live_state(lite=None):
             cp, bd = f.get("cp"), f.get("bd")
             if not (isinstance(cp, (int, float)) and isinstance(bd, (int, float))):
                 continue
+            if abs(float(bd) - 676.2) < 1 and not f.get("pn"):         # 12-26: Dec 2 as the bot booked it; NinjaTrader paid -$1 that day
+                bd, cp = nt_best() or bd, profit
             a["cycle_days"] = [float(bd), round(float(cp) - float(bd), 2)]
-            a["note"] = (f"funded balance ${profit:,.0f} (MFFU shows profit), cycle profit ${cp:,.0f} over {f.get('cd', '?')} days, "
-                         f"best day ${bd:,.0f} (PC post {asof})")
+            a["note"] = (f"funded balance ${profit:,.0f} (MFFU shows profit) (PC post {asof})")
+            # the tracker's best day (bd) is the bot's book, which held a $676 day the account never made (2026-12-02): never printed
         else:
             a["sessions"] = _sessions_between(str(r.get("sd") or asof), asof) if r.get("sd") else 0
             tgt = U.EPLAN[plan]["tgt"]
@@ -292,7 +317,7 @@ def main(argv=None):
     PP = paths(S, a.n)
     BYa, BYl = BL.by_mix(("ATLAS",)), BL.by_mix(("LIT",))
     BYs, _ = F25.by_shared()
-    first = (dt.date.fromisoformat(st["asof"]) + dt.timedelta(days=1)).isoformat()
+    first = first_session(st["asof"])
     dates = calendar(first, H)
     out = {"v": 1, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "asof": st["asof"], "n": a.n,
            "horizon": H, "dates": dates, "market": "2026-like market (blocks of the 2026 Jan-Oct sessions; an estimate, not a promise)",
@@ -309,6 +334,8 @@ def main(argv=None):
         for k in ("first_median_session", "first_p25_session", "first_p75_session", "pass_median_session", "line_min_median_session"):
             if r.get(k):
                 r[k + "_date"] = dates[min(int(r[k]) - 1, H - 1)]
+        if ac["stage"] == "funded" and not r.get("blowup_pct"):
+            r["blowup_pct"] = None        # 0 of n paths is a gap in this small model, not "cannot be lost" (the money plan loses about 1 in 5)
         out["accounts"][nm] = r
         print(nm, {k: v for k, v in r.items() if k not in ("fan", "note", "lines")}, f"({time.time() - t0:.0f}s)", flush=True)
     if not a.no_save:

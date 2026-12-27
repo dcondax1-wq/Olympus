@@ -14,7 +14,7 @@
      holds the parser (deferred scripts still run before the film's module, in order) -->
 <link rel="modulepreload" href="../../jarvis/three.module.min.js" fetchpriority="high">
 <link rel="modulepreload" href="planner-kit.js">
-<link rel="modulepreload" href="../plancore.js">
+<link rel="modulepreload" href="../plancore.js?v=7">
 <link rel="modulepreload" href="../../olympus/three-addons/EffectComposer.js">
 <link rel="modulepreload" href="../../olympus/three-addons/RenderPass.js">
 <link rel="modulepreload" href="../../olympus/three-addons/UnrealBloomPass.js">
@@ -32,7 +32,7 @@
 <body>
 <script type="module">
 import { boot, THREE, K, PAL, THEME, DAY, pxCamera, pxCameraFit, font, baselineIn, drawHeader, fmtTime } from './planner-kit.js';
-import { botWindows } from '../plancore.js';
+import { botWindows } from '../plancore.js?v=7';
 
 const DUR = 4.2, DARK = THEME === 'dark', TAU = Math.PI * 2;
 const botName = (() => { try { return (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior'; } catch (e) { return 'Zlarior'; } })();

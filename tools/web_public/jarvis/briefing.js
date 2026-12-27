@@ -87,7 +87,7 @@ const joinWords = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a
 export function buildBrief(D, opt) {
   const o = isObj(opt) ? opt : {}, d = isObj(D) ? D : {}, hide = !!o.hide;
   const e = etNow(o.now), f = isObj(o.facts) ? o.facts : {};
-  const word = e.h < 12 ? 'Good morning' : e.h < 18 ? 'Good afternoon' : 'Good evening';
+  const word = e.h < 12 ? 'Good morning' : e.h < 17 ? 'Good afternoon' : 'Good evening';
   const lines = [], say = [];
   const add = (k, label, text, speakText) => { lines.push({ k, label, text, say: speakText == null ? said(text) : speakText }); say.push(speakText == null ? said(text) : speakText); };
 

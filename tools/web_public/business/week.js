@@ -6,7 +6,7 @@
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
   const num = (v) => (v == null || v === '' || !Number.isFinite(+v) ? null : +v);
   const usd = (v, sign) => { const x = num(v); if (x == null) return '-'; const s = '$' + Math.abs(x).toLocaleString('en-US', { maximumFractionDigits: 0 }); return x < 0 ? '-' + s : (sign && x > 0 ? '+' + s : s); };
-  const VERDICT = { 'on track': 'ok', ahead: 'ok', behind: 'bad', unknown: '' };
+  const VERDICT = { paused: 'warn', 'on track': 'ok', ahead: 'ok', behind: 'bad', unknown: '' };
   const STAGE = { eval: 'warn', funded: 'ok', passed: 'ok', failed: 'bad', locked: 'warn' };
   const md = (d) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d || '')); if (!m) return String(d || ''); const t = new Date(+m[1], +m[2] - 1, +m[3]); return t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }); };
 
@@ -51,10 +51,10 @@
     top.appendChild(el('span', 'pill' + (VERDICT[s.verdict] ? ' ' + VERDICT[s.verdict] : ''), s.verdict || 'unknown'));
     box.appendChild(top);
     const dl = el('dl', 'kv');
-    const rng = (a) => (Array.isArray(a) && a.length === 2 ? a[0] + ' to ' + a[1] : '-');
+    const rng = (a) => (Array.isArray(a) && a.length === 2 ? Math.min(...a) + ' to ' + Math.max(...a) : '-');
     kv(dl, '$ this week', s.usd == null ? 'unknown' : usd(s.usd, true));
     kv(dl, 'Expected a week', s.exp_usd_week == null ? '-' : 'about ' + usd(s.exp_usd_week) + (s.plan_usd_month ? ' (plan ' + usd(s.plan_usd_month) + ' a month)' : ''));
-    kv(dl, 'Trades', (s.trades == null ? 'unknown' : String(s.trades)) + ' · target ' + s.target);
+    kv(dl, 'Trades', s.trades == null ? 'unknown' : s.trades + (s.fills > s.trades ? ' (on ' + s.fills + ' accounts in all)' : ''));
     kv(dl, 'Trades a week in 2026', rng(s.exp_tpw));
     kv(dl, 'PF this week', s.pf == null ? '-' : String(s.pf));
     kv(dl, 'PF in 2026', rng(s.exp_pf));
@@ -104,8 +104,8 @@
   }
 
   function drawMore(D) {
-    const we = D.weekend || [];
-    list($('weekend'), we.map((c) => (c.usd_month == null ? '$?' : usd(c.usd_month, true)) + ' a month: ' + c.question), 'Nothing waiting on you.');
+    const we = D.weekend || [];   // a card that costs money says so, instead of "-$3 a month" under "biggest $ first"
+    list($('weekend'), we.map((c) => c.question + (c.usd_month == null ? '' : c.usd_month < 0 ? ' A yes costs about ' + usd(-c.usd_month) + ' a month.' : ' A yes adds about ' + usd(c.usd_month) + ' a month.')), 'Nothing waiting on you.');
     const bw = $('bw'); bw.textContent = '';
     if (D.best) bw.appendChild(trade(D.best, 'Best'));
     if (D.worst) bw.appendChild(trade(D.worst, 'Worst'));
@@ -164,12 +164,12 @@
         const box = document.querySelector('#accts .acc[data-key="' + String(r.key).replace(/[^A-Za-z0-9_-]/g, '') + '"]');
         if (!box || r.planOnly || r.balance == null) continue;
         const old = box.querySelector('.live-now'); if (old) old.remove();
-        box.insertBefore(el('p', 'y live-now', 'Live now: ' + r.chip + ' · ' + usd(r.balance) + ' · ' + r.goal + ' (' + r.src + ')'), box.children[1] || null);
+        box.insertBefore(el('p', 'y live-now', (S.pc && !S.pc.silent && !(S.pc.age_s > 1800) ? 'Live now: ' : 'Last seen: ') + r.chip + ' · ' + usd(r.balance) + (/no live balance/.test(r.goal) ? '' : ' · ' + r.goal) + ' (' + r.src + ')'), box.children[1] || null);
       }
-      if (rows.length && S.pc && !S.pc.silent) $('status').textContent += ' Live now = your PC, ' + window.ZEUS_CORE.ago(S.pc.age_s) + '.';
+      if (rows.length && S.pc && !S.pc.silent) $('status').textContent += S.pc.age_s > 1800 ? ' (' + window.ZEUS_CORE.ago(S.pc.age_s) + ').' : '. Live now = your PC, ' + window.ZEUS_CORE.ago(S.pc.age_s) + '.';
     }).catch(() => null);
     if (window.ZEUS_CORE) { go(); return; }
-    const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=24'; sc.async = true; sc.onload = () => { if (window.ZEUS_CORE) go(); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=25'; sc.async = true; sc.onload = () => { if (window.ZEUS_CORE) go(); }; document.head.appendChild(sc);
   }
 
   fetch('week.json', { cache: 'no-cache' })

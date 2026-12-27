@@ -1,5 +1,9 @@
 # OLYMPUS design kit
 
+> **Look rules win over this page (owner 2026-12-15 and 12-19):** no Greek theme (serif, marble, columns, laurels), no gold anywhere, no
+> purple page backgrounds; each area wears its own Renaissance theme, with a light and a dark mode. The rule is in `CLAUDE.md` ("Olympus look"),
+> the checks are `tests/test_no_greek_theme.py`, `tests/test_no_gold.py`, `tests/test_theme_switch.py`. Colours or props below that break it are history.
+
 The nine 3D apps (Data City, Mind, Daphne, Oracle, Odeon, Fates, Hermes, Prometheus, Tyche) were each built by a different
 agent. The kit in `tools/web_public/olympus/` makes them one product without rewriting them. Each app keeps its own colours
 and scene; the kit unifies the structure: type, taps, the orb's corner, loading, quality and the performance rules.

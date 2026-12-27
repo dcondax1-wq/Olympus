@@ -16,6 +16,7 @@ Faster landing (day-quality round 2, 2026-11-20):
              --changed BASE    only the suites that read a file changed since BASE (tests/suite_map.py: imports + path strings; a
                                file no suite maps, or a shared kit file, runs the whole area), the skipped ones are printed with why
              --jobs N          plain suites N at once (default cpus-1); browser suites stay one at a time in their own lane
+             --shard K/N       only every Nth suite, starting at the Kth: one big run split over N machines (wave 12-26)
              --no-lock         do not take /tmp/olympus_browser.lock (--lock PATH, --lock-wait SEC 2400); by default the runner takes it
                                ONLY around each browser suite, so no outer `flock` is needed (an outer one is recognised, no deadlock)
 Safe next to other agents: it runs ONE browser suite at a time, never lists or signals any process but its own child, and the child
@@ -57,7 +58,7 @@ AREAS = {
     "board": ["board", "payout_coach", "bots_back", "live_link", "edge_chip", "zeus_hub", "help_page", "decide"],                                       # night-board 2026-11-17: the Board (docs/BOARD.md)
     "journal": ["journal_edge", "journal_build", "journal_page", "kronos_page", "apollo_page", "kratos_page", "kairos_page", "odeon_page"],   # night-botgap 2026-11-18: the trade-journal apps + Mnemosyne's "The bot's edge"
 }
-AREAS["pc"] += ["w26_trading_off", "w26_q_monday", "keepalive_pause"]   # wave 12-26: his "no trades at all" survives a power cut (trading_off.json), the Monday keep-alive rehearsal
+AREAS["pc"] += ["w26_trading_off", "w26_rt_bot_monday", "w26_q_monday", "keepalive_pause"]   # wave 12-26: his "no trades at all" survives a power cut (trading_off.json), the Monday keep-alive rehearsal
 AREAS["pc"].append("srvflag")   # f1-srvflag 2026-12-02: a running bot never posted as "server down" (tools/pc_report.server_up / ck)
 AREAS["fleet"].append("roomtext")   # f1-roomtext 2026-12-03: extra accounts' shown room / balance follow NinjaTrader
 AREAS["fleet"].append("extra_guards"); AREAS["nq"].append("extra_guards")   # night-1217: extra accounts obey the pause / remote-flatten day / 1m late limit; an account kill lasts its trading day
@@ -67,7 +68,8 @@ AREAS["inventory"] = ["inventory"]   # night-1215-inventory: the permanent syste
 AREAS["pc"] += ["start_api", "launch_checklist", "nt_outgoing", "nt_exec_audit", "selfheal", "ops", "run_switch", "new_accounts", "go",
                 "nt_roll_guard", "broker_balance", "eval_fix", "fsutil", "account_rename", "tick_retention"]
 AREAS["olympus"] += ["d_core", "d_ops", "d_trade", "d_biz"]   # the Data hubs (12-25); node: test_d_mind.mjs, test_observatory.mjs
-AREAS["kalshilab"] = ["kalshilab", "k_edge", "k_dash"]; AREAS["deepfield"] = ["a_engine", "a_market", "a_analyst"]   # node: test_a_shell.mjs, test_a_pages.mjs
+AREAS["memelab"] = ["w26_m_" + x for x in ("cap", "desk", "data", "odds", "safe", "tests", "paper", "attention", "guard")]
+AREAS["kalshilab"] = ["kalshilab", "k_edge", "k_dash", "w26_k_cap", "w26_k-size", "w26_k_red", "w26_k_weather", "w26_k-index", "w26_k-econ", "w26_k-crypto", "w26_k_struct", "w26_k_maker", "w26_k-bias", "w26_k_floor", "w26_v-paper"]; AREAS["deepfield"] = ["a_engine", "a_market", "a_analyst"]   # node: test_a_shell.mjs, test_a_pages.mjs
 AREAS["money"] += ["widget", "money_dash"]      # night-revamp-dash 2026-11-20: the Scriptable widget + Glance page (tools/web_public/widget/)
 AREAS["money"].append("ren_skin")      # day-skin-money 2026-12-15: the Renaissance skin on the old AGORA-shell pages (tools/build_skin.py, tools/web_public/renaissance/skin/)
 AREAS["olympus"].append("olympus_shell")  # night-revamp-main 2026-11-20: the main pages: no sideways scroll, nothing under the bottom bar, keys above the home bar (tools/olympus_shell_audit.py)
@@ -166,6 +168,7 @@ AREAS["olympus"].append("olyfx")       # day-olyfx 2026-12-07: the shared MOTION
 AREAS["olympus"].append("olympus_org") # day-olyorg 2026-12-07: 8 groups, hub/map.html, gate-nav g17 breadcrumbs, OLYMPUS OS boot
 AREAS["olympus"].append("ascend_home") # day-ascend-home 2026-12-09: Obsidian 2.0 Home, money center + Project Freedom, Activity Center (renaissance/)
 AREAS["olympus"].append("ascend_planner")  # day-ascend-planner 2026-12-09: PROJECT MOMENTUM planner (renaissance/planner.html + plan*.js, one task store)
+AREAS["olympus"] += ["w26_p_cap", "w26_p_week", "w26_p_look", "w26_p_auto"]   # wave 12-26: the planner's parts (renaissance/plx/): the group, one whole week by touch, the look, the day plan (browser, ~4 min); node: test_node_suites.py planner
 AREAS["olympus"].append("planner_pro")     # night-planner 2026-12-13: executive Planner + light/dark switch (renaissance/planner.html, plan.css)
 AREAS["olympus"].append("ren_intro")     # night-d-intro 2026-12-10: the opener film (<= 2.2 s, once per launch) + the RIGHT NOW money line + Ops pill (renaissance/pulse.*)
 AREAS["olympus"].append("dash_entry")    # day-w1211-dash-entry 2026-12-11: every way in lands on Home (renaissance/home.html) + iPhone full screen (manifest, hint)
@@ -354,6 +357,7 @@ RETIRED = {"live_dryrun": "the retired 'engine' model (live_model.json runs LIT)
 # row from a missing package is never read as a bot bug. Nothing is skipped: the suites still run and still fail.
 NEEDED = (("fastapi", "requirements.txt (engine/pcdash_api: holidays, live_board, eval_lifecycle, ...)"),
           ("psutil", "requirements.txt (the background worker's nice / priority: poll_speed)"),
+          ("numba", "pip install numba (not in requirements.txt; the fast scalp kernels: the ATLAS funded switches, the scalp suites)"),
           ("matplotlib", "the trade pictures (engine/trade_chart: poll_speed, chart suites)"),
           ("playwright", "the Python browser suites (pip install playwright==<the node playwright's version>)"))
 
@@ -370,7 +374,20 @@ def missing_modules() -> list:
     return out
 
 
+REST_NOT = {"win_scripts": "it starts the PC's Windows scripts: never run on a cloud box (CLAUDE.md)"}
+
+
+def rest_suites() -> list:
+    """`run_area.py rest`: every tests/test_*.py that no area names (267 on 2026-12-26), so a suite can go red without anyone seeing
+    it only until the next `rest` run. Read from the folder: a new suite is in it the day it is written. Not part of `all`."""
+    named = {n.split(":")[0] for v in AREAS.values() for n in v}
+    have = {f[5:-3] for f in os.listdir(os.path.join(ROOT, "tests")) if f.startswith("test_") and f.endswith(".py")}
+    return sorted(have - named - set(RETIRED) - set(REST_NOT))
+
+
 def suites_for(area: str) -> list:
+    if area == "rest":
+        return rest_suites()
     names = []
     for a in (AREAS if area == "all" else [area]):
         for n in AREAS[a]:
@@ -682,7 +699,7 @@ AREAS["agency"].append("leads_overture")  # day-cities3 2026-11-21: Overture web
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("area", nargs="?", choices=sorted(list(AREAS) + ["all"]))
+    ap.add_argument("area", nargs="?", choices=sorted(list(AREAS) + ["all", "rest"]))
     ap.add_argument("--list", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--skip", default="win_scripts", help="suites to leave out, comma list of exact names (default win_scripts: never in a cloud run)")
@@ -693,13 +710,14 @@ def main(argv=None) -> int:
     ap.add_argument("--fast", action="store_true")
     ap.add_argument("--skip-load", type=float, default=0)
     ap.add_argument("--changed", default="", metavar="BASE", help="only the suites that read a file changed since BASE (tests/suite_map.py)")
+    ap.add_argument("--shard", default="", metavar="K/N", help="only every Nth suite of the list, starting at the Kth (one run split over N machines)")
     ap.add_argument("--jobs", type=int, default=max(1, CPUS - 1), help="plain (non-browser) suites at once (default cpus-1; 1 = the old serial run)")
     ap.add_argument("--no-lock", action="store_true", help="do not take the browser lock around browser suites")
     ap.add_argument("--lock", default="/tmp/olympus_browser.lock")
     ap.add_argument("--lock-wait", type=float, default=2400)
     a = ap.parse_args(argv)
     if a.list or not a.area:
-        for k in list(AREAS) + ["all"]:
+        for k in list(AREAS) + ["all", "rest"]:
             print(f"{k:8} {', '.join(suites_for(k))}")
         for n, why in RETIRED.items():
             print(f"RETIRED  {n}: {why}")
@@ -734,6 +752,11 @@ def main(argv=None) -> int:
             for n in plan["run"]:
                 print(f"  run  {n}: reads {plan['why'][n]}", flush=True)
         names = plan["run"]
+    if a.shard:
+        k, n = (int(x) for x in a.shard.split("/"))
+        if not 1 <= k <= n:
+            ap.error("--shard K/N: K from 1 to N")
+        names = sorted(names)[k - 1::n]
     rows = []
     stamp = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
     jobs = max(1, a.jobs)
@@ -956,6 +979,11 @@ AREAS["olympus"].append("planner_ribbon")  # t-planner 12-25: the day ribbon (dr
 
 AREAS["pc"].append("of1m")                 # night-1215-ofdata: engine/of1m (1-minute order flow, OFF) + datafeed "of1m" asks + data_pull --of-harvest
 
+AREAS["olympus"].append("obsidian_pack")   # q-tests 2026-12-26: it sat in no area, so nobody saw it go red (27 notes behind)
+for _a in ("jarvis", "olympus", "nq"):       # q-tests 2026-12-26: the causes behind the ten red suites, checked in under a second
+    AREAS[_a].append("w26_q_tests")
+for _a, _s in (("olympus", "links"), ("olympus", "charts"), ("money", "money"), ("board", "docs"), ("privacy", "privacy")):   # 12-26: the quality lanes' own checks
+    AREAS[_a].append("w26_q_" + _s)
 AREAS["pc"].append("autoupdate_trust")   # security 2026-12-15: the PC only takes code from the trusted repo + release branch
 AREAS["money"].append("payday_night"); AREAS["board"].append("payday_night")   # night-payday 12-15: nightly payday forecast, every PC account on the board, truth pr rows
 
@@ -988,6 +1016,9 @@ AREAS["nq"] += ["chartdata", "chartlink"]   # night-1225-chart-live: the chart's
 # JARVIS to full potential (owner 2026-12-25): the AI with tools, what he asks JARVIS to do, every dashboard by name, pictures, eyes + voice, the button on every page, follow-ups, the exam, the page itself
 AREAS["jarvis"] += ["jarvis_agent", "jarvis_act", "jarvis_reach", "jarvis_anywhere", "jarvis_full"]
 AREAS["olympus"] += ["jarvis_anywhere", "jarvis_full"]
+
+# marketing agency wave 12-26: one client from the intake to the finished files, and each service's own suite. Node: w26_a_node (all the .mjs), browser: node tests/test_w26_a_oneclient.cjs
+AREAS["agency"] += ["w26_a_all", "w26_a_node", "w26_a-sales", "w26_a_demos1", "w26_a_demos2", "w26_a_factory", "w26_a_hq", "w26_a_leads", "w26_a_ops", "w26_a_seo", "w26_a_site", "w26_v_client"]
 
 
 if __name__ == "__main__":

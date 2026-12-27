@@ -13,7 +13,7 @@
   // the old GitHub live.json (branch `live` of the repo below) was on the old, suspended account: on the real site every page got two 404s
   // (dogfood 2026-11-20). It is asked ONLY on a local test server (the browser suites still feed it); the site reads the PC's ntfy post.
   const DEV_ONLY = /^(127\.0\.0\.1|localhost)$/.test(host);
-  const OWNER = /\.github\.io$/.test(host) ? host.split('.')[0] : 'demetrades2000-coder';
+  const OWNER = /\.github\.io$/.test(host) ? host.split('.')[0] : 'dcondax1-wq';
   const REPO = /\.github\.io$/.test(host) && seg && !/\./.test(seg) ? seg : 'nq-dashboard';
   const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/live.json?ref=live`;
   const RAW = `https://raw.githubusercontent.com/${OWNER}/${REPO}/live/live.json`;

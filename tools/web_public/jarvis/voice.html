@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-scheme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JARVIS voice</title>
+<meta name="description" content="Pick how JARVIS sounds: three voices, a night whisper, speed and small sounds. Everything runs on this phone.">
+<!-- THE VOICE PAGE (2026-12-26): three real voices to hear and pick, drawn from their own sound. voice-studio.js keeps the choice for every page. -->
+<script src="../renaissance/theme.js?v=11"></script>
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png?v=j10">
+<link rel="stylesheet" href="voice.css?v=1">
+</head>
+<body>
+<header class="top">
+  <a class="ic" href="../renaissance/more.html" aria-label="Back to JARVIS"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+  <h1>Voice</h1>
+  <span data-theme-slot></span>
+</header>
+<main>
+  <section class="hero" aria-labelledby="who">
+    <h2 id="who">George</h2>
+    <p id="line" class="sub">British. Calm, low, exact.</p>
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <p id="cap" class="cap">Hi, I'm Jarvis. This is how I'll sound when I read your answers out loud.</p>
+    <button id="play" class="main" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playI" d="M8 5v14l11-7z"/></svg><span id="playT">Hear George</span></button>
+  </section>
+  <section class="side">
+    <div class="pick" id="pick" role="radiogroup" aria-label="Pick a voice"></div>
+    <div class="real" id="real">
+      <p id="realT" role="status"></p>
+      <div class="bar" id="bar" hidden><i id="barI"></i></div>
+      <button id="get" class="second" type="button" hidden>Get the real voice</button>
+    </div>
+    <dl class="rows">
+      <div><dt id="lNight">Night voice<small id="nightS"></small></dt><dd class="seg" id="night" role="radiogroup" aria-labelledby="lNight"></dd></div>
+      <div><dt id="lSpeed">Speed</dt><dd class="seg" id="speed" role="radiogroup" aria-labelledby="lSpeed"></dd></div>
+      <div><dt><label for="read">Read answers out loud<small>Only when you ask by voice</small></label></dt><dd><input class="sw" id="read" type="checkbox" role="switch"></dd></div>
+      <div><dt><label for="snd">Small sounds<small>When the talk starts, hears you, ends</small></label></dt><dd><input class="sw" id="snd" type="checkbox" role="switch"></dd></div>
+      <div><dt><label for="opn">Start at once<small>A short "Alright." while the answer is made</small></label></dt><dd><input class="sw" id="opn" type="checkbox" role="switch"></dd></div>
+    </dl>
+    <form id="try" autocomplete="off"><label for="txt">Hear any sentence</label><div><input id="txt" type="text" maxlength="300" enterkeyhint="go" value="The Fed speaks at 2:00 PM, in 45 minutes."><button type="submit" class="second">Say it</button></div><p id="tryS" class="note" role="status"></p></form>
+    <details><summary>What you can say while he talks</summary><ul>
+      <li><b>Stop</b>, then <b>go on</b>: he picks up at the sentence he was in</li><li><b>Say that again</b>, or <b>say that again slower</b></li><li><b>Slower</b>, <b>faster</b>, <b>whisper</b>, <b>normal voice</b></li><li><b>Use Michael's voice</b>, <b>change your voice</b></li><li>Or just talk: he stops and listens</li></ul>
+      <p class="note">These work in "Keep talking, no taps" on the JARVIS page and in Talk on the supercomputer. With no AI key, an iPhone needs a tap to cut in.</p></details>
+  </section>
+</main>
+<script type="module" src="voice-page.js?v=1"></script>
+</body>
+</html>

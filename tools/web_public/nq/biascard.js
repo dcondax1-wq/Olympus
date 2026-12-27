@@ -7,7 +7,10 @@
   var COL = { LONG: '#4baff1', SHORT: '#ff7a93', NEUTRAL: '#7a7d81' };
   var SVG = 'http://www.w3.org/2000/svg';
   function num(v, d) { v = Number(v); return isFinite(v) ? v : d; }
-  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = niceDates(text); return e; }
+  function niceDates(s) { return String(s).replace(/\b(\d{4}-\d\d-\d\d)(?:T[\d:.]+(?:Z|[+-]\d\d:\d\d)?)?/g, function (_, d) { var t = new Date(d + 'T12:00:00Z'); return isNaN(t) ? d : t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', ''); }); }   // "Thu Dec 24", never "2026-12-24"
+  /** a small picture that keeps its own colours when the page turns light (the chrome shows a dark page as its negative) */
+  function emo(t) { var e = el('span', 'bm-emo', t); e.setAttribute('data-oc-keep', ''); return e; }
   function sv(tag, attrs) { var e = document.createElementNS(SVG, tag); for (var k in attrs) e.setAttribute(k, String(attrs[k])); return e; }
   function add(p) { for (var i = 1; i < arguments.length; i++) { var c = arguments[i]; if (c == null) continue; p.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); } return p; }
   /** today's date in New York (YYYY-MM-DD); `at` (ms) for tests */
@@ -31,34 +34,36 @@
     s.appendChild(sv('circle', { cx: 110, cy: 110, r: r + 3, fill: '#fff' }));
     return s;
   }
+  /** 2026-12-23... -> Wed Dec 23 */
+  function dayW(s) { var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(String(s || '')); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '') : '?'; }
   /** the card's nodes (a DocumentFragment) */
   function build(d, full, at) {
     var f = document.createDocumentFragment();
     var b = /^(LONG|SHORT|NEUTRAL)$/.test(d.bias) ? d.bias : 'NEUTRAL', conf = Math.max(0, Math.min(100, num(d.conf, 0)));
     var old = behind(d.day, at);
-    var top = el('div', 'bm-top'), h = el('h2', null, '🧭 BIAS MACHINE'); h.id = 'biasH';
-    add(f, add(top, h, el('span', 'bm-day', 'for ' + String(d.day == null ? '' : d.day))));
+    var top = el('div', 'bm-top'), h = add(el('h2'), emo('🧭'), ' BIAS MACHINE'); h.id = 'biasH';
+    add(f, add(top, h, el('span', 'bm-day', 'for ' + dayW(d.day))));
     if (old) f.appendChild(el('p', 'bm-warn bm-old', 'OLD: this is the bias for ' + d.day + ' (' + old + ' day' + (old === 1 ? '' : 's') + ' ago), not today\'s. The nightly build has not made a new one yet.'));
     f.appendChild(gauge(b, conf));
     add(f, add(el('div', 'bm-call'), el('b', null, b), el('span', null, 'confidence ' + conf + ' of 100')));
     var ul = el('ul', 'bm-chips');
     (Array.isArray(d.reasons) ? d.reasons : []).forEach(function (r) {
       var s = /^(LONG|SHORT|NEUTRAL)$/.test(r && r.says) ? r.says : 'NEUTRAL';
-      var i = el('i', null, EMO[r && r.name] || '🔎'); i.setAttribute('aria-hidden', 'true');
+      var i = el('i', null, EMO[r && r.name] || '🔎'); i.setAttribute('aria-hidden', 'true'); i.setAttribute('data-oc-keep', '');
       var dv = add(el('div'), el('b', null, (r && r.name) || ''), el('br'), String((r && r.why) || ''));
       var em = el('em', null, s); em.dataset.s = s;
       ul.appendChild(add(el('li', 'bm-chip'), i, dv, em));
     });
     f.appendChild(ul);
     var w = d.draw;
-    if (w && isFinite(Number(w.level))) add(f, add(el('p', 'bm-draw'), '🎯 Nearest liquidity: ', el('b', null, (w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US')),
-      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + d.data_through + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
+    if (w && isFinite(Number(w.level))) add(f, add(el('p', 'bm-draw'), emo('🎯'), ' Nearest liquidity: ', el('b', null, (w.name || 'level') + ' ' + Number(w.level).toLocaleString('en-US')),
+      ', ' + num(w.pts, 0) + ' pts ' + String(w.side || '') + ' the ' + (d.data_through ? 'close of ' + dayW(d.data_through) + ' (this card\'s data, not the live price)' : 'last price in this card\'s data') + '.'));   // day-appqa: it is not the live price
     var t = d.track && d.track.last20;
     if (t && num(t.n, 0) > 0) add(f, add(el('p', 'bm-track'), 'Last ' + num(t.days, 20) + ' days: ', el('b', null, num(t.hit, 0) + ' of ' + num(t.n, 0) + ' right'),
       ' (' + (num(t.days, 20) - num(t.n, 0)) + ' days it said neutral or had no data, not counted).'));
     else f.appendChild(el('p', 'bm-track', 'Record: no calls to score yet.'));
-    f.appendChild(el('p', 'bm-warn', '⚠️ Not a trade signal until research proves it.' + (d.placeholder ? ' These are placeholder rules, not researched.' : '')));
-    f.appendChild(el('p', 'bm-foot', 'Data through ' + (d.data_through || '?') + ' · built ' + (d.made || '?')));
+    f.appendChild(add(el('p', 'bm-warn'), emo('⚠️'), ' Not a trade signal until research proves it.' + (d.placeholder ? ' These are placeholder rules, not researched.' : '')));
+    f.appendChild(el('p', 'bm-foot', 'Data through ' + dayW(d.data_through) + ' · built ' + dayW(d.made)));
     if (!full) { var a = el('a', 'bm-more', 'Open the Bias Machine ›'); a.href = 'bias.html'; f.appendChild(a); }
     return f;
   }

@@ -1,0 +1,114 @@
+{
+ "lane": "q-speed",
+ "done": true,
+ "summary": "The three worst freezes (Data, JARVIS, Supercomputer) are about a third or less of what they were in a slowed-down phone test. The NQ desk did not get faster.",
+ "items": [
+  {
+   "t": "Data: longest freeze 618/596 -> 209/201 ms, usable 3320/2922 -> 2552/2444 ms, first paint 460 -> 416 ms in round 1 (2 rounds, final code)",
+   "k": "test",
+   "p": "renaissance/data.html"
+  },
+  {
+   "t": "JARVIS: longest freeze 824 -> 190 ms, usable 2345 -> 2344 ms, first paint 340 -> 320 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/more.html"
+  },
+  {
+   "t": "Supercomputer: longest freeze 851 -> 203 ms, usable 613 -> 511 ms, first paint 276 -> 252 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/super.html"
+  },
+  {
+   "t": "Home: longest freeze 78 -> 81 ms, usable 552 -> 530 ms, first paint 320 -> 288 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/home.html"
+  },
+  {
+   "t": "Trading: longest freeze 117 -> 115 ms, usable 610 -> 678 ms, first paint 332 -> 368 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/trading.html"
+  },
+  {
+   "t": "Money: longest freeze 125 -> 114 ms, usable 819 -> 754 ms, first paint 404 -> 360 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/money.html"
+  },
+  {
+   "t": "Planner: longest freeze 203 -> 187 ms, usable 991 -> 932 ms, first paint 360 -> 360 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "Kalshi: longest freeze 138 -> 128 ms, usable 587 -> 567 ms, first paint 464 -> 412 ms (1 round, first commit)",
+   "k": "test",
+   "p": "kalshi/"
+  },
+  {
+   "t": "NQ desk is not faster: longest freeze 235/238/211 -> 260/261/304 ms and usable 2332/1878/2006 -> 2962/1937/2065 ms in 3 rounds (the first on the first commit)",
+   "k": "test",
+   "p": "nq/"
+  },
+  {
+   "t": "Knowledge graph: longest freeze 404 -> 418 ms, usable 1125 -> 1272 ms, first paint 244 -> 248 ms (1 round, first commit)",
+   "k": "test",
+   "p": "renaissance/graph.html"
+  },
+  {
+   "t": "Taxes: longest freeze 82 -> 147 ms, usable 602 -> 735 ms, first paint 468 -> 492 ms (1 round, first commit)",
+   "k": "test",
+   "p": "business/taxes.html"
+  },
+  {
+   "t": "Activity: longest freeze 79 -> 54 ms, usable 446 -> 424 ms, first paint 312 -> 284 ms (1 round, final code)",
+   "k": "test",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "The JARVIS book was read in one long block; it is now read in short slices, and the date tools are built once instead of hundreds of times",
+   "k": "fix",
+   "p": "jarvis/meaning.js, jarvis/now.js, renaissance/plancore.js"
+  },
+  {
+   "t": "Two scripts (ren-live.js, plancore.js) were loaded twice under two addresses; every page now loads one copy",
+   "k": "fix",
+   "p": "renaissance/ren-live.js, renaissance/plancore.js"
+  },
+  {
+   "t": "The hero films start after the page has loaded (2.5 s at the latest); the films were seen playing on Home and Trading",
+   "k": "fix",
+   "p": "renaissance/hs.js"
+  },
+  {
+   "t": "The order flow body file is 2.63 -> 1.94 MB; every point of the model was compared and is identical",
+   "k": "fix",
+   "p": "renaissance/hubs/giant.html"
+  },
+  {
+   "t": "Activity: the list no longer moves down when the top sentence arrives (layout shift 0.37 -> 0.07, one run each)",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Data Room still picture 171 -> 110 KB, same size on screen",
+   "k": "fix",
+   "p": "renaissance/dataroom/poster.webp"
+  },
+  {
+   "t": "JARVIS in light mode: the bottom bar's words are nearly invisible (pale on pale). Same before this work, not fixed here",
+   "k": "found",
+   "p": "renaissance/more.html"
+  }
+ ],
+ "wire": [
+  "nq/index.html: chrome.css?v=3 -> chrome.css?v=4 (it loads twice today), together with",
+  "kalshi/sw.js precache list: chrome.css?v=3 -> chrome.css?v=4"
+ ],
+ "left": [
+  "NQ desk: slightly slower in all 3 rounds, so it may be a small step back from this branch; cause not found. Its longest blocks are drawing the 3D scene (nq/cinema.js frame, aim, size), and a slow style pass moved from nq/ofstrip.js to jarvis/anywhere.js place()",
+  "Knowledge graph still freezes about 400 ms; not worked on",
+  "All times come from a slowed-down test browser without a graphics chip on a shared machine, 1 or 2 rounds a page; nothing was measured on a real iPhone",
+  "25 of the 40 pages have a before / after; 19 of those ran on the first commit only, not the final code",
+  "Failing with the same count on untouched pc: test_hubs 92/100, test_btn3d 35/37, test_nq_goals 35/36, test_nq_page 70/72, test_nq_story 16/17",
+  "sw.js, jarvis/sw.js and kalshi/sw.js were changed by the version tool only (cache names and tags), not by hand"
+ ]
+}

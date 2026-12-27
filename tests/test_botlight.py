@@ -97,8 +97,8 @@ const o = {
   stale: m(core({ reporter: rep({ problems: ['feed_stale'] }) }), 60), closedStale: m(core({ reporter: rep({ market_open: false, problems: ['feed_stale'] }) }), 60),
   offLate: m(core({ reporter: rep({ nc: 0 }) }), 30 * 60), wait: m(null, 0),
 };
-const nt3 = { t: now, a: [['6016', 'mffu50k_eval', 'F'], ['6019', 'b25k_2', 'F'], ['6018', 'atlas', 'F']] };
-const nt5 = { t: now, a: [...nt3.a, ['6020', 'rapid', 'F'], ['6021', 'rapid2', 'F']] };
+const nt3 = { t: now, a: [['7316', 'mffu50k_eval', 'F'], ['7350', 'b25k_2', 'F'], ['7338', 'atlas', 'F']] };
+const nt5 = { t: now, a: [...nt3.a, ['7361', 'rapid', 'F'], ['6021', 'rapid2', 'F']] };
 o.ntLost = m(B.slim(core({ nt: nt3 })), 180); o.ntAll = m(B.slim(core({ nt: nt5 })), 180);
 o.ntIds = B.slim(core({ nt: nt3 })).nti;
 o.lostRows = B.detail({ core: B.slim(core({ nt: nt3 })), heardT: now - 60, ext: {}, mode: 'live' }, now).rows.filter((r) => /Rapid|ATLAS/.test(r.k)).map((r) => [r.k, r.v, r.lvl]);

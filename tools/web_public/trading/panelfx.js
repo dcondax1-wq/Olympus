@@ -1,17 +1,7 @@
-/* PANEL FX (day-a11y 2026-11-20, owner: "It needs some 3D, it needs some effects"): one small effects layer for Trading, Business and Planner.
- *   <script src="../trading/panelfx.js?v=8" data-look="night" data-burst="1" defer></script>   (it adds panelfx.css itself, after the paint)
- * What it adds, all AFTER the page has painted (first paint unchanged, nothing changes size: no layout shift):
- *   aurora    a soft particle aurora behind the cards (2D canvas, fixed, 1/3 resolution, ~24 fps, pauses in a hidden tab) once the page has loaded
- *             and the phone is idle; reduced motion / Save-Data / a slow line / small memory = one still frame
- *   glass     the cards become glass with a soft cyan glow (panelfx.css, CSS only)
- *   charts    every line chart (svg path / polyline with a stroke and no fill) gets a glow, and the first one a light trail (olympus/nqfx.js)
- *   roll      the big numbers roll up once when they first come into view (NQFX.roll, else our own), ending on exactly the page's text
- *   reveal    cards below the first screen fade + rise in when scrolled to (transform / opacity only)
- *   burst     data-burst="1": a green win burst from the day's P&L when it is a gain (NQFX.win), once a visit
- * Reduced motion: nothing moves (the aurora is one still frame, no roll, no reveal, no burst). DESIGN's olympus/dashfx.js, when the page
- * loads it, takes the cards (glow / tilt / reveal) and this file only keeps the aurora, the charts and the numbers.
- * window.PANELFX = { state(), stop() } is the test hook. No network, no storage.
- */
+/* PANEL FX (2026-11-20, owner: "It needs some 3D, it needs some effects"): one effects layer for Trading, Business and Planner, added after
+ * the page has painted (no layout shift): aurora (2D canvas, one still frame on reduced motion), glass cards (panelfx.css), glowing line charts,
+ * numbers that roll up once, cards that rise in, data-burst="1" = a green win burst once a visit. With olympus/dashfx.js on the page this file
+ * keeps only the aurora, the charts and the numbers. window.PANELFX = { state(), stop() } is the test hook. No network, no storage. */
 (function () {
   'use strict';
   if (window.PANELFX) return;
@@ -158,5 +148,5 @@
   later(start);
   // day-olyfx 2026-12-07: the shared MOTION3D kit (olympus/motion3d.js: cards, bars, system log) on the panelfx pages, after load
   W.addEventListener('load', function () { setTimeout(function () { if (W.OlyM3 || D.querySelector('script[src*="olympus/motion3d.js"]') || !me || !me.src) return;
-    var s = D.createElement('script'); s.src = me.src.replace(/trading\/panelfx\.js[^\/]*$/, 'olympus/motion3d.js?v=5'); s.setAttribute('data-ox', 'noamb'); D.body.appendChild(s); }, 450); });
+    var s = D.createElement('script'); s.src = me.src.replace(/trading\/panelfx\.js[^\/]*$/, 'olympus/motion3d.js?v=6'); s.setAttribute('data-ox', 'noamb'); D.body.appendChild(s); }, 450); });
 })();

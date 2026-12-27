@@ -1,5 +1,7 @@
 # BLITZ goes live on its own 25K
 
+> **OLD: a plan that was never switched on. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 BLITZ (the scalper) trades its own MFFU Builder 25K, next to Zlarior (50K) and ATLAS (25K), and never against them.
 Do this on Sunday evening or on Monday before 11:00 ET (BLITZ's first check of the day).
 

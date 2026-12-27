@@ -235,6 +235,9 @@ def flatten(row):
     return out
 
 
+CONTACT_RX = re.compile(r"(?i)(?:^|[._])(?:phone|tel|mobile|email|mail|addr|address|street)\w*$")   # a contact column is listed, its values never shown
+
+
 def sample_idx(n, cap=SAMPLE_N):
     if n <= cap:
         return list(range(n))
@@ -457,7 +460,7 @@ def card_for(rel, doc, path, kind, name, desc, groups, size, label, others, opts
     cols = infer_columns(rows)
     app = rel.split("/")[0] if "/" in rel else "site"
     keys = [c["k"] for c in cols[:6]]
-    sample = [{k: short(flatten(r).get(k), 40) for k in keys} for r in rows[:2] if isinstance(r, dict)]
+    sample = [{k: short(flatten(r).get(k), 40) for k in keys if not CONTACT_RX.search(k)} for r in rows[:2] if isinstance(r, dict)]
     card = {"id": slug(rel) if first else slug(rel, path), "name": name or auto_name(rel, path, app), "app": app, "district": district_of(app, groups), "url": "../" + rel, "path": path, "kind": kind,
             "desc": desc or auto_desc(rel, path, cols, len(rows), kind, label), "rows": len(rows), "bytes": size, "cols": cols, "sample": sample, "label": label, "source": "site"}
     fr = find_fresh(doc)

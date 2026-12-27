@@ -3,7 +3,7 @@
 //   <section class="ag-card card mfx-card" data-moneyfx="payout">          <- the funded payout goal: 3D vault + an "earliest" ring
 //     <div class="mfx-vault" data-mfx-vault></div><div class="mfx-ring" data-mfx-ring><b data-mfx-pct>0%</b></div>
 //     <p class="note" data-mfx-note>...</p></section>
-//   <script type="module" src="../olympus/moneyfx.js?v=16"></script>
+//   <script type="module" src="../olympus/moneyfx.js?v=17"></script>
 // and may call window.MONEYFX.roll(el) on a number it just wrote (the number rolls up to its own text).
 // Numbers: the PC's last post over home.json (olympus/truth.js), each funded account in MFFU's own terms (pc_feed.js mffuView:
 // balance = profit; goal = the full request at buffer + max; earliest = buffer + min). Effects: DESIGN's kit (olympus/nqfx.js: navy /
@@ -12,7 +12,7 @@
 // day-archive 2026-11-21 (QA: Board LCP / CLS / KB up): NO static imports. The numbers (truth.js, pc_feed.js) load after load + idle,
 // the effects kit (nqfx.js + three.js) only when the card scrolls into view; the card keeps a fixed size from the first paint.
 let T = null;
-const libs = () => Promise.all([import('./truth.js'), import('../pc_feed.js?v=n16')]).then(([t]) => { T = t; return t; });
+const libs = () => Promise.all([import('./truth.js'), import('../pc_feed.js?v=n17')]).then(([t]) => { T = t; return t; });
 
 const later = (fn) => { const run = () => { try { fn(); } catch (_) { /* the page still works */ } }; if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1500 }); else setTimeout(run, 80); };
 const afterLoad = () => new Promise((ok) => { if (document.readyState === 'complete') later(ok); else addEventListener('load', () => later(ok), { once: true }); });
@@ -57,12 +57,16 @@ async function fillPayout(card) {
   let home = null;
   try { const r = await fetch(new URL('../home.json', import.meta.url).href, { cache: 'no-cache' }); home = r.ok ? await r.json() : null; } catch (_) { home = null; }
   if (!home) { if (note) note.textContent = 'No account numbers yet: the site copy did not load. Open again with signal.'; return; }   // never a stuck 'Loading' (QA 2026-11-21)
-  const fed = await T.withPcFeed(home), list = payouts(fed);
+  const fed = await T.withPcFeed(home); let list = payouts(fed), rep = null;
+  if (!list.length) {                                               // the PC is off: its last report still knows the funded account
+    try { const r = await fetch(new URL('../board/board.json', import.meta.url).href, { cache: 'no-cache' }); rep = r.ok ? await r.json() : null; } catch (_) { rep = null; }
+    const F = globalThis.PC_FEED; list = T.reportRows(rep).filter((a) => a.kind === 'funded').map((a) => ({ a, v: F && F.mffuView ? F.mffuView(a) : null })).filter((x) => x.v && x.v.balance != null);
+  }
   if (!list.length) { if (note) note.textContent = 'No funded account yet: the payout vault fills once an eval passes.'; return; }
   const { a, v } = list[0], G = v.goal, E = v.earliest, frac = Math.max(0, Math.min(1, v.balance / G.at)), early = Math.max(0, Math.min(1, v.balance / E.at));
-  const ages = T.agesOf(fed, Date.now() / 1000), age = ages && ages.pc && ages.pc.t ? ` From the PC's report ${ages.pc.words} ago.` : '';
+  const ages = T.agesOf(fed, Date.now() / 1000), age = rep && a.t ? ` From the PC's last report, ${new Date(a.t * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' })}.` : ages && ages.pc && ages.pc.t ? ` From the PC's report ${ages.pc.words} ago.` : '';
   const label = `${usd(v.balance)} of ${usd(G.at)}`;
-  if (note) note.textContent = `${a.name} funded: MFFU shows ${usd(v.balance)}. Goal ${usd(G.ask)} at ${usd(G.at)} (${usd(G.need)} to go); earliest ${usd(E.ask)} at ${usd(E.at)}.${age}`;
+  if (note) note.textContent = `${a.name} funded: MFFU shows ${usd(v.balance)}. First payout ${usd(E.ask)} at ${usd(E.at)}${E.at > v.balance ? ` (${usd(E.at - v.balance)} to go)` : ' (reached)'}, then ${usd(G.ask)} at ${usd(G.at)}.${age}`;
   if (pct) pct.textContent = `${Math.round(early * 100)}%`;
   if (ring) ring.setAttribute('aria-label', `Earliest payout: ${Math.round(early * 100)}% of ${usd(E.at)}`);
   card.dataset.mfxReady = '1';

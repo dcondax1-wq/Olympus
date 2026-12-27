@@ -45,7 +45,7 @@
    "date": "2026-12-28",
    "when": "Dec 28",
    "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
-   "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
+   "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
    "status": "later"
   },
   {
@@ -74,11 +74,11 @@
   },
   {
    "id": "buy_r25",
-   "date": "2026-11-20",
+   "date": "2026-11-19",
    "what": "Buy the Rapid EOD 25K ($97.20 with CLUB)",
-   "detail": "Bought Nov 20 for $97.20. It has traded since.",
+   "detail": "Bought Nov 19 for $97.20 (your receipt); first trades Nov 20.",
    "usd": -97.2,
-   "when": "Nov 20",
+   "when": "Nov 19",
    "status": "done"
   },
   {
@@ -146,15 +146,15 @@
   ],
   [
    "The 7-day rule",
-   "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot pushes \"no trade for 5 days\". Then (and only then) place 1 MNQ in and out by hand. Watch holiday weeks."
+   "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot places a 1-contract keep-alive by itself before the 7 days are up, but only while the PC and the bot are on. Watch holiday weeks."
   ],
   [
    "30% of every payout to the tax pot",
    "The day a payout lands, move 30% to a separate savings account. A payout that lands January to March is due with the Apr 15, 2027 estimated tax payment (Jan 15 covers 2026 money; trading paid $0 in 2026)."
   ],
   [
-   "ZEUS changes: you say yes first",
-   "Claude never changes how ZEUS trades (ZEUS Lab) without asking you. A pause / flatten button for the phone is coming."
+   "Strategy changes: you say yes first",
+   "Claude never changes how the bots trade without asking you. You can stop new entries from your phone with /pause in Telegram."
   ]
  ],
  "decisions": [

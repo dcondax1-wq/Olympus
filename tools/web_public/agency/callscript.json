@@ -13,7 +13,7 @@
   "book": "When could we look at it together for 10 minutes: {day} at 10, or {day} at 2?",
   "objections": [
     { "key": "have_site", "title": "I already have a site", "lines": [
-      "That is great, most of my clients had one too.",
+      "That is great, then people can already find you.",
       "Quick question: when did you last open it on your phone?",
       "I made the preview because {issue}. Let me send you both side by side: if yours is better, you lost one minute." ] },
     { "key": "expensive", "title": "Too expensive", "lines": [
@@ -30,7 +30,7 @@
       "When can I call to hear what you think: {day} afternoon?" ] },
     { "key": "who", "title": "Who are you with?", "lines": [
       "Yes, it is a sales call, I will be honest. I am {me}, I run {myBiz}, a small web studio in {myCity}.",
-      "I build websites for {plural}. I am not a big agency and I am not selling ads or long contracts.",
+      "I build websites for {plural}. It is a small studio, so you deal with me directly.",
       "I made the preview for {biz} before I called, so you can see exactly what you would get." ] },
     { "key": "gatekeeper", "title": "Front desk (gatekeeper)", "lines": [
       "Hi, this is {me} with {myBiz}. Who looks after your website?",
@@ -60,10 +60,21 @@
     "t2": "Hi {contactName}, {me} from {myBiz} here. Did you get a chance to look at the website preview? Happy to change anything: {demoOrOffer}"
   },
   "textFooter": " Reply STOP to opt out.",
+  "noDemo_about": "No preview was made for this business yet (no demo link on the lead): these words are swapped, so nobody is told about a page that does not exist.",
+  "noDemo": [
+    ["I already made a free preview", "I can make a free preview"],
+    ["The preview fixes that: {hook}.", "A preview would show you the difference: {hook}."],
+    ["I made the preview because {issue}. Let me send you both side by side: if yours is better, you lost one minute.", "I called because {issue}. I can make a free preview and send you both side by side: if yours is better, you lost one minute."],
+    ["You can look at the preview first and decide after.", "I make the preview first, and you decide after."],
+    ["I made the preview for {biz} before I called, so you can see exactly what you would get.", "I can make a preview for {biz} first, for free, so you see exactly what you would get."],
+    ["I made a free preview", "I can make a free preview"],
+    [", and I think you will like it.", "."],
+    ["Can I send you the link so you can look at it today?", "I will make it and send you the link."]
+  ],
   "fallback": {
-    "me": "[your name]", "myBiz": "[your business]", "myCity": "your area", "myPhone": "[your number]", "myAddress": "[your postal address]",
+    "me": "[your name]", "myBiz": "[your business]", "myCity": "[your town]", "myPhone": "[your number]", "myAddress": "[your postal address]",
     "contactName": "there", "contactOrOwner": "the owner", "city": "your area", "source": "Google Maps", "day": "tomorrow",
     "demoOrOffer": "(reply to this and I will send you the link)",
-    "priceLine": "It costs less than what one new customer a month brings you."
+    "priceLine": "The price is fixed, and you see it in writing before you decide."
   }
 }

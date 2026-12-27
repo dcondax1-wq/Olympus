@@ -2,7 +2,7 @@
 // kalshi.json), shapes them (cityfeed.js), lays the city out (citylayout.js), draws it (cityscene.js) and writes the words. Text only through
 // textContent (no data ever becomes HTML). Read only: nothing here writes anywhere. window.KC is the test hook.
 import { shape, shapeHyps, cardFreshness, cardBotStatus, cardOf, headlineOf, usd, pct, evf, pts, STATUS_COLOR, STATUS_WORD, ADVICE, etHour, clockLabel, phaseWord, MIN_N,
-  hypOf, hypCardOf, pairOf, tickerLines, changesOf, HYP_COLOR, HYP_WORD, worldBotLabel } from './cityfeed.js?v=bot21';
+  hypOf, hypCardOf, pairOf, tickerLines, changesOf, HYP_COLOR, HYP_WORD, worldBotLabel } from './cityfeed.js?v=bot22';
 import { layout } from './citylayout.js?v=night9';
 import { cityAtlas, edgeCountLabel } from './cityatlas.js?v=skyline9';
 import { districtOptionLabel, districtTitle } from './citynav.js?v=nav1';
@@ -155,7 +155,7 @@ function setNetworkPanel(open) {
 }
 
 // ------------------------------------------------------------------------------------------------ sheets
-const TITLES = { worlds: 'Worlds: city atlas', lab: 'The Lab: ideas being tested', learn: 'What the city learned', board: 'Leaderboard: the best edges', moves: 'Do more · Stop doing', risk: 'Risk and sizing', guide: 'How to read the city', lessons: 'What we learned', history: 'Ask for the full history', card: '' };
+const TITLES = { worlds: 'Worlds: city atlas', lab: 'The Lab: ideas being tested', learn: 'What the city learned', board: 'Leaderboard: the best edges', moves: 'Looked good · Stop doing', risk: 'Risk and sizing', guide: 'How to read the city', lessons: 'What we learned', history: 'Ask for the full history', card: '' };
 
 function edgeRow(e, i, extra) {
   const b = h('button', `row-btn${e.small ? ' grey' : ''}`); b.type = 'button'; b.dataset.id = e.id;
@@ -241,7 +241,7 @@ function worldsView() {
     const top = h('span', 'world-top'); top.append(glyph, h('span','world-count', edgeCountLabel(d.count)));
     const name = h('strong','',districtTitle(d));
     const detail = h('small','',best ? `Strongest observed: ${best.label} · ${evf(best.ev)} per $1` : 'Collecting bets; no tested edge yet');
-    const bands = h('small', 'world-bands', `${band(d.list, Ls.doMore)} do more · ${band(d.list, Ls.watch)} watch · ${band(d.list, Ls.stop)} stop`);
+    const bands = h('small', 'world-bands', `${band(d.list, Ls.doMore)} looked good · ${band(d.list, Ls.watch)} watch · ${band(d.list, Ls.stop)} stop`);
     c.dataset.q = `${districtTitle(d)} ${d.key} ${i === 0 ? 'downtown strategy price band side hour' : (d.key === 'Gold' || d.key === 'Silver' ? 'metals' : d.key === 'Other' ? 'other' : 'crypto')}`.toLowerCase();
     c.append(top,name,detail,bands,h('span','world-action','FLY TO DISTRICT  ↗'));
     c.addEventListener('click', () => {
@@ -263,7 +263,7 @@ function worldsView() {
     const real = list.filter((e) => !e.small && e.ev != null).sort((a, b) => b.ev - a.ev), top = real[0] || list[0];
     const r = h('button', 'world-lab'); r.type = 'button';
     r.append(h('span', 'lab-number', String(list.length)), h('span', 'lab-description', title),
-      h('span', 'lab-verdict', `${band(list, Ls.doMore)} do more · ${band(list, Ls.watch)} watch · ${band(list, Ls.stop)} stop${top && top.ev != null ? ' · tallest ' + evf(top.ev) + ' per $1' : ''}`));
+      h('span', 'lab-verdict', `${band(list, Ls.doMore)} looked good · ${band(list, Ls.watch)} watch · ${band(list, Ls.stop)} stop${top && top.ev != null ? ' · tallest ' + evf(top.ev) + ' per $1' : ''}`));
     r.addEventListener('click', () => onTap(top)); return r;
   };
   const groups = h('div', 'world-labs');
@@ -290,14 +290,14 @@ function worldsView() {
 function boardView() {
   const m = S.model;
   const small = m.edges.filter((e) => e.small && e.size === 1).sort((a, b) => b.n - a.n).slice(0, 6).map((e) => e.id);
-  return [h('p', 'strong', 'The edges with the biggest proven lead over the market (win rate low end minus the market\'s own odds). Tap one to fly to its building.'),
+  return [h('p', 'strong', 'The slices with the biggest lead over the market, looking back (win rate low end minus the market\'s own odds). Tap one to fly to its building.'),
     listOf(m.lists.board.slice(0, 15), (e, i) => edgeRow(e, i), 'No edge has 30 bets yet.'),
     small.length ? h('h3', '', 'Too few bets to rank (grey)') : null, small.length ? listOf(small, (e) => edgeRow(e, null), '') : null];
 }
 function movesView() {
   const m = S.model, L = m.lists;
-  return [h('h3', '', `Do more (${m.counts.doMore})`), h('p', '', 'Proven to beat the odds, and worth a stake. The stake is a quarter of a conservative Kelly, never more.'),
-    listOf(L.doMore, (e, i) => edgeRow(e, i, e.stake ? `stake ${usd(e.stake)}` : ''), 'Nothing is proven strongly enough yet. That is the honest answer for now.'),
+  return [h('h3', '', `Looked good (${m.counts.doMore})`), h('p', '', 'Beat the odds in the old bot\'s bets, picked by looking back over many slices, so it can be luck. Paper only: no stake.'),
+    listOf(L.doMore, (e, i) => edgeRow(e, i, 'paper only'), 'Nothing looks good enough yet. That is the honest answer for now.'),
     h('h3', '', `Stop doing (${m.counts.stop})`), h('p', '', 'Proven to lose money, or losing in every window.'),
     listOf(L.stop, (e, i) => edgeRow(e, i, `lost ${usd(Math.abs(e.pnl || 0))}`), 'Nothing is proven to lose yet.'),
     h('h3', '', `Watch (${m.counts.watch})`), h('p', '', 'Fading, or losing but not yet proven. Do not add size.'),
@@ -317,7 +317,7 @@ function riskView() {
   add('Worst day / best day', `${bk.worstDay == null ? '-' : usd(bk.worstDay)} / ${bk.bestDay == null ? '-' : usd(bk.bestDay)}`);
   const lines = [];
   if (bk.stakeFrac > 0.1) lines.push('Each bet is a big slice of the bankroll. When almost every bet wins, one loss costs as much as many wins; sizing down is the safest change.');
-  if (bk.kellyBook != null && bk.kellyBook <= 0) lines.push('Across everything the bot has done, wins have not beaten the break-even rate after fees. Only the proven edges (Moves) deserve a stake.');
+  if (bk.kellyBook != null && bk.kellyBook <= 0) lines.push('Across everything the bot has done, wins have not beaten the break-even rate after fees. No slice deserves a stake.');
   return [h('p', 'strong', 'Kelly says how much of the bankroll an edge deserves. "Losing half" is an upper bound for the chance the bankroll ever falls to half while betting that size.'), rows,
     ...lines.map((t) => h('p', 'warnbox', t)), h('p', '', 'A what-if on the bot\'s own numbers. It never places or changes an order.')];
 }
@@ -331,9 +331,9 @@ function guideView() {
     lg('#8ca7b9', 'Going up with a crane: a new edge. Crumbling with embers: one that just died.'),
     lg('#9fae68', 'Roads: capital out (cool cars), bets that came back (gold won, red lost). Pink cars are the bot\'s open orders.'),
     lg('#d49759', 'Weather is the last 7 days: clear, overcast, rain, storm. Fog means the bot is paused. Day and night follow New York time.'),
-    lg('#9fae68', 'The scanner (the round button) sweeps the city when the engine learns something new, and the buildings it learned light up. Fireworks mark a new DO MORE edge.'),
+    lg('#9fae68', 'The scanner (the round button) sweeps the city when the engine learns something new, and the buildings it learned light up. Fireworks mark a new slice that looks good (not proof).'),
     lg('#ca785c', 'Neon signs name the tallest edges (flickering = fading, STOP = dead). Lightning means a storm or a high risk of ruin; in rain every glowing building reflects on the street. The note button turns the ambience on.'),
-    lg('#dcaa78', 'The gold beam marks the best proven edge. The red/green lighthouse shows the risk of ruin.'),
+    lg('#dcaa78', 'The gold beam marks the best slice looking back. The red/green lighthouse shows the risk of ruin.'),
     lg('#8ca7b9', 'The Lab, on the outer ring: one small district per idea that might fix the bot, three towers each. Left: what the rule would have added looking back (it was picked after seeing the bets, so this proves nothing). Middle: what it adds on live bets since it was registered. Right, with a crane: how many live bets are collected. Taller means more dollars; a loss is a low stub. Tap the LAB strip for the list.'),
     lg('#dcaa78', 'Best edge so far and Worst leak are the biggest winner and loser (30+ bets), in dollars after fees. A gold beam marks the winner, a red beam the leak. A tower that moved since your last visit grows or shrinks when you open the city.'),
     h('p', 'warnbox', 'Market HQ anchors the connected city. SWITCH DISTRICT moves the camera to a published market; the 40 glowing low-rise satellite wards beyond those districts and the distant skyline are scenery only. Only buildings inside a market district carry edge data.'),
@@ -402,7 +402,7 @@ function selectEdge(id, fly) {
 function card() {
   const m = S.model, bk = m.book, freshness = cardFreshness(m, S.demo), statusLine = cardBotStatus(bk, freshness.sourceVerified, S.demo);
   return { v: 1, name: 'Kalshi City', status: freshness.status,
-    kpis: [{ label: 'Do more', value: String(m.counts.doMore) }, { label: 'Stop', value: String(m.counts.stop) }, { label: 'Ruin risk', value: bk.ruinNow == null ? '-' : pct(bk.ruinNow, 0) }],
+    kpis: [{ label: 'Looked good', value: String(m.counts.doMore) }, { label: 'Stop', value: String(m.counts.stop) }, { label: 'Ruin risk', value: bk.ruinNow == null ? '-' : pct(bk.ruinNow, 0) }],
     lines: [headlineOf(m).slice(0, 120), `${statusLine}. Bankroll ${bk.balance == null ? '-' : dollars(bk.balance)}. Weather: ${m.regime.state}.`.slice(0, 120),
       (({ best, worst }) => `Best ${best ? `${smoney(best.pnl)} ${best.label}` : 'none yet'}; worst leak ${worst ? `${smoney(worst.pnl)} ${worst.label}` : 'none yet'}`.slice(0, 120))(pairOf(m))],
     t: freshness.t, open: '#learn', theme: '#06100f', stale_after: freshness.stale_after };
@@ -428,7 +428,7 @@ function runScan(announce) {
   const L = newLessons(), ids = [...new Set(L.map((x) => x.id))].slice(0, 12), more = [...new Set(L.filter((x) => x.advice === 'do_more').map((x) => x.id))].slice(0, 3);
   S.fw = more; S.fwLeft = 3;
   if (S.scene) { S.scene.scan(ids); if (more.length) S.scene.fireworks(more); }
-  if (announce) toast(more.length ? `New DO MORE edge: ${S.model.byId.get(more[0]).label}` : ids.length ? `The engine learned ${ids.length} thing${ids.length === 1 ? '' : 's'} today` : 'Scan: nothing new today');
+  if (announce) toast(more.length ? `Looked good, not proven: ${S.model.byId.get(more[0]).label}` : ids.length ? `The engine learned ${ids.length} thing${ids.length === 1 ? '' : 's'} today` : 'Scan: nothing new today');
   if (more.length) sfx('rankup');
   return { ids, more };
 }

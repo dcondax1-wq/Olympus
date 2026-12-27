@@ -10,7 +10,7 @@
  * (olympus/olympus.js), the breadcrumb, "Go to" and the "Main copy" chips (olympus/gate-nav.js), the AGORA shell's back row and
  * compact bar (olympus/agora-ui.js); an old in-page "← NQ" / "← Olympus" / "← Business" back link is folded into the top row.
  * Loaded by those shared scripts (so every page that used them changes at once) and directly by the pages the Home lists:
- *     <script src="../renaissance/chrome.js?v=12" defer></script>      (+ chrome.css in <head>: no jump at first paint)
+ *     <script src="../renaissance/chrome.js?v=13" defer></script>      (+ chrome.css in <head>: no jump at first paint)
  * A page may name its area: <html data-oc-area="money"> (trading | money | jarvis | planner | agency | home), the scheme it was drawn in:
  * <html data-oc-base="light"> (the Modern / Weekly Command skins are found by themselves); <html data-oc-off> opts out (the NQ lab frame).
  * Never inside a frame, never on a Renaissance page (they carry their own), never on the public client pages (agency demos, audits,
@@ -29,7 +29,7 @@
   var ROOT = (function () { try { return new W.URL('../', BASE).href; } catch (e) { return ''; } })();                                    // the site root
   var here = W.location.href.indexOf(ROOT) === 0 ? W.location.href.slice(ROOT.length) : '';
   var path = here.split(/[?#]/)[0], top = path.split('/')[0], file = path.slice(path.lastIndexOf('/') + 1);
-  var PUBLIC = /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//;
+  var PUBLIC = /^agency\/((demos|audit|showcase|factory|portal|f|launch|intake|ads)\/|(reviews\/show|seo\/(report|sample)|kit\/film\/hero|leads\/audit)\.html)/;
   if (framed) html.setAttribute('data-oc-framed', '');   // inside JARVIS / a hub: the host's frame (chrome.css: no tab bar room, no lift)
   // three Renaissance pages were drawn without the bottom bar (t-feel 12-25): they get the bar only, their own top row stays. Asked for by
   // feel.js. Home (its cards are the switcher), the films and the full-screen 3D views keep none.
@@ -46,7 +46,7 @@
     home: ['home', 'Home', 'home.html', 'home'],
     data: ['trading', 'Data', 'data.html', 'data']   // the Trading look, the Data tab
   };
-  var FOLDER = { nq: 'trading', journal: 'trading', kalshi: 'trading', kalshilab: 'trading', deepfield: 'trading', pc: 'trading', alerts: 'trading', aegis: 'trading', why: 'trading',
+  var FOLDER = { nq: 'trading', journal: 'trading', kalshi: 'trading', kalshilab: 'trading', memelab: 'trading', deepfield: 'trading', pc: 'trading', alerts: 'trading', aegis: 'trading', why: 'trading',
     ledger: 'money', business: 'money', widget: 'money', settings: 'jarvis', jarvis: 'jarvis', planner: 'planner', agency: 'agency' };
   // a page whose room (rooms.js, the one map) is not its folder's: Back and the lit tab follow the room
   var PAGE = { 'nq/market.html': 'data', 'nq/orderflow.html': 'data', 'nq/orderflow-live.html': 'data', 'nq/payouts.html': 'money', 'research/foundry/': 'trading', 'research/litautopsy/': 'trading' };
@@ -62,7 +62,7 @@
     ['data', 'Data', 'data.html', '<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>']
   ];
   // the NQ pages' own row (what the old dock linked): label, page under nq/, the files that light it
-  var NQ = [['Bots live', 'index.html', ['', 'index.html', 'trading_home.html']], ['Live', 'live.html', ['live.html']], ['Chart', 'index.html#chartCard', []],
+  var NQ = [['Bots live', 'index.html', ['', 'index.html', 'trading_home.html']], ['Live', 'live.html', ['live.html']], ['Chart', 'terminal.html', ['terminal.html']],
     ['Accounts', 'accounts.html', ['accounts.html']], ['Order flow', 'orderflow.html', ['orderflow.html']], ['Brains', 'brains.html', ['brains.html', 'brain.html']],
     ['PC health', 'pchealth.html', ['pchealth.html']]];
   var SVG = 'http://www.w3.org/2000/svg';
@@ -71,7 +71,7 @@
   function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function css() {
     if (d.querySelector('link[href*="renaissance/chrome.css"], link[data-oc-css]')) return;
-    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=4'; l.setAttribute('data-oc-css', '');
+    var l = d.createElement('link'); l.rel = 'stylesheet'; l.href = BASE + 'chrome.css?v=5'; l.setAttribute('data-oc-css', '');
     (d.head || html).appendChild(l);
   }
   // the scheme a page was drawn in: the agency (Modern) and planner (Weekly Command) pages are light, the rest dark (chrome.css shows a
@@ -82,7 +82,7 @@
     if (html.getAttribute('data-oc-base') === 'light' && !html.hasAttribute('data-theme-default')) html.setAttribute('data-theme-default', 'light');   // until the owner taps: as drawn
     html.setAttribute('data-theme-own', '');   // these pages style data-theme for their own look (agora, kalshi): theme.js sets data-scheme only
     if (d.querySelector('script[src*="renaissance/theme.js"]')) return;
-    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=10'; (d.head || html).appendChild(s);
+    var s = d.createElement('script'); s.src = BASE + 'theme.js?v=11'; (d.head || html).appendChild(s);
   }
   function backIcon() {
     var s = d.createElementNS(SVG, 'svg'), p = d.createElementNS(SVG, 'path');
@@ -92,8 +92,12 @@
   }
   function topRow() {
     var row = el('div', 'oc-top'); row.setAttribute('data-oc', 'top');
-    var a = el('a', 'oc-back'); a.href = BASE + A[2]; a.setAttribute('data-oc', 'back'); a.setAttribute('aria-label', 'Back to ' + A[1]);
-    a.appendChild(backIcon()); a.appendChild(el('span', null, A[1]));
+    // opened from a tile on a home screen: back goes to that screen, and says so
+    var up = [A[1], A[2]], m = null;
+    try { m = new URL(d.referrer).origin === location.origin && /\/renaissance\/(home|trading|data|more|planner|money|agency|personal)\.html$/.exec(new URL(d.referrer).pathname); } catch (e) { m = null; }
+    if (m) up = [{ home: 'Home', trading: 'Trading', data: 'Data', more: 'JARVIS', planner: 'Planner', money: 'Money', agency: 'Agency', personal: 'Personal' }[m[1]], m[1] + '.html'];
+    var a = el('a', 'oc-back'); a.href = BASE + up[1]; a.setAttribute('data-oc', 'back'); a.setAttribute('aria-label', 'Back to ' + up[0]);
+    a.appendChild(backIcon()); a.appendChild(el('span', null, up[0]));
     var slot = el('span', 'thm-slot'); slot.setAttribute('data-theme-slot', '');
     row.appendChild(a); row.appendChild(slot);
     return row;

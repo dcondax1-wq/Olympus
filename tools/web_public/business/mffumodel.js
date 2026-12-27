@@ -215,7 +215,7 @@
                       // the coach's 7-day countdown read only accounts.json's told.last_trade (null) while the PC sent lt
                       first_trade: (f && f.ft) || told.first_trade || null, last_trade: (mf && mf.lt) || told.last_trade || null, payouts_n: f && num(f.pn) != null ? num(f.pn) : num(told.payouts_n),
                       eligible_from: f && f.ef ? f.ef : null, room: room.v, first_at_min: !!(f && f.fm) };   // night-payfirst: fm = the small first payout
-      try { const c = ctx.coach.coach(state, pk, ctx.today); out.payout = { c, src: f ? 'PC payout tracker' : 'PLAN (what you told Claude)', t: f ? mfT : null }; } catch (e) { out.payout = null; }
+      try { const c = ctx.coach.coach(state, pk, ctx.today); out.payout = { c, src: f ? 'PC payout tracker' : 'PLAN (what you told Claude)', t: f ? mfT : null, best_unknown: num(state.best_day) == null }; } catch (e) { out.payout = null; }
     }
     out.trades = { n: mf && mf.n != null ? mf.n : null, w: mf && mf.w != null ? mf.w : null, win_pct: mf && mf.n ? Math.round(100 * mf.w / mf.n) : null,
                    best: mf && Array.isArray(mf.bd) ? { day: mf.bd[0], v: num(mf.bd[1]) } : null, worst: mf && Array.isArray(mf.wd) ? { day: mf.wd[0], v: num(mf.wd[1]) } : null,
@@ -238,7 +238,23 @@
     return (isObj(plan) && Array.isArray(plan.accounts) ? plan.accounts : []).filter((a) => isObj(a) && (a.status === 'waiting' || a.status === 'buying') && !/blitz/i.test(String(a.key)));
   }
 
-  const api = { RULES, planKey, liveAccounts, match, card, cards, planned, statusWord, rulesOf, tokens };
+  // q-accounts 12-26: with the PC silent, the payout conditions of a funded account were read as "0 of 2 days", "best day $0" and "no funded
+  // trade yet" although its trades are on file (trading/trades.json, src "live"). first day and days since the account was funded.
+  // The best day stays unknown: that file is the bot's own book and misses fills (it booked +$676 on 2026-12-02 for a trade the account closed
+  // at about -$1, and it lacks the account's real best day), so MFFU's dashboard is the place for it.
+  function fromTrades(plan, file) {
+    const AK = { atlas: 'atlas25f' }, rows = isObj(file) && Array.isArray(file.trades) ? file.trades : null, acc = isObj(plan) && Array.isArray(plan.accounts) ? plan.accounts : null;
+    if (!rows || !acc) return plan;
+    return { ...plan, accounts: acc.map((a) => {
+      const f = isObj(a) && isObj(a.funded) ? a.funded : null, ak = f && AK[a.key];
+      if (!ak || !f.as_of || f.first_trade || num(f.payouts_n) > 0) return a;
+      const by = {}; for (const r of rows) if (isObj(r) && r.src === 'live' && r.ak === ak && r.day > f.as_of && num(r.usd) != null) by[r.day] = r2((by[r.day] || 0) + r.usd);
+      const days = Object.keys(by).sort(); if (!days.length) return a;
+      return { ...a, funded: { ...f, first_trade: days[0], last_trade: days[days.length - 1], cycle_days: days.length, best_day: null, from: 'trades' } };
+    }) };
+  }
+
+  const api = { fromTrades, RULES, planKey, liveAccounts, match, card, cards, planned, statusWord, rulesOf, tokens };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MFFU_MODEL = api;
 })(typeof window !== 'undefined' ? window : globalThis);

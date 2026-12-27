@@ -1,0 +1,819 @@
+{
+ "windows": 18470,
+ "first": "2026-07-31",
+ "last": "2026-12-24",
+ "pick half Aug 3-Oct 2": {
+  "cells": 192,
+  "clocks counted (both sides)": 384,
+  "luck: best z, middle / 95% / 99%": [
+   2.83,
+   3.57,
+   3.92
+  ],
+  "luck: best 3 win rate, middle / 99%": [
+   0.699,
+   0.752
+  ],
+  "legs": {
+   "gold 05:15 DOWN": {
+    "n": 45,
+    "won": 0.711,
+    "z": 2.83,
+    "rank": 5,
+    "chance_best_of_all_is_luck": 0.6495,
+    "mean_move_bp": -7.2
+   },
+   "gold 16:45 UP": {
+    "n": 45,
+    "won": 0.644,
+    "z": 1.94,
+    "rank": 16,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": 1.3
+   },
+   "silver 16:45 UP": {
+    "n": 45,
+    "won": 0.756,
+    "z": 3.43,
+    "rank": 4,
+    "chance_best_of_all_is_luck": 0.1163,
+    "mean_move_bp": 3.86
+   },
+   "silver 05:15 DOWN": {
+    "n": 45,
+    "won": 0.689,
+    "z": 2.53,
+    "rank": 7,
+    "chance_best_of_all_is_luck": 0.9197,
+    "mean_move_bp": -10.16
+   },
+   "silver 16:00 DOWN": {
+    "n": 45,
+    "won": 0.822,
+    "z": 4.32,
+    "rank": 3,
+    "chance_best_of_all_is_luck": 0.0013,
+    "mean_move_bp": -7.29
+   },
+   "gold 16:00 DOWN": {
+    "n": 45,
+    "won": 0.689,
+    "z": 2.53,
+    "rank": 7,
+    "chance_best_of_all_is_luck": 0.9197,
+    "mean_move_bp": -3.93
+   }
+  },
+  "live 3 mean z": 2.73,
+  "live 3 vs best 3 of all": 0.3725,
+  "top 12": [
+   [
+    "silver",
+    "17:00",
+    "UP",
+    43,
+    0.884,
+    5.03
+   ],
+   [
+    "gold",
+    "17:00",
+    "UP",
+    43,
+    0.86,
+    4.73
+   ],
+   [
+    "silver",
+    "16:00",
+    "DOWN",
+    45,
+    0.822,
+    4.32
+   ],
+   [
+    "silver",
+    "16:45",
+    "UP",
+    45,
+    0.756,
+    3.43
+   ],
+   [
+    "gold",
+    "05:00",
+    "UP",
+    45,
+    0.711,
+    2.83
+   ],
+   [
+    "gold",
+    "05:15",
+    "DOWN",
+    45,
+    0.711,
+    2.83
+   ],
+   [
+    "gold",
+    "16:00",
+    "DOWN",
+    45,
+    0.689,
+    2.53
+   ],
+   [
+    "gold",
+    "16:15",
+    "DOWN",
+    45,
+    0.689,
+    2.53
+   ],
+   [
+    "silver",
+    "05:15",
+    "DOWN",
+    45,
+    0.689,
+    2.53
+   ],
+   [
+    "silver",
+    "16:15",
+    "DOWN",
+    45,
+    0.689,
+    2.53
+   ],
+   [
+    "silver",
+    "22:15",
+    "UP",
+    44,
+    0.682,
+    2.41
+   ],
+   [
+    "gold",
+    "18:00",
+    "DOWN",
+    43,
+    0.674,
+    2.29
+   ]
+  ]
+ },
+ "find Aug 3-Nov 18": {
+  "cells": 192,
+  "clocks counted (both sides)": 384,
+  "luck: best z, middle / 95% / 99%": [
+   2.94,
+   3.62,
+   3.92
+  ],
+  "luck: best 3 win rate, middle / 99%": [
+   0.659,
+   0.705
+  ],
+  "legs": {
+   "gold 05:15 DOWN": {
+    "n": 78,
+    "won": 0.769,
+    "z": 4.76,
+    "rank": 2,
+    "chance_best_of_all_is_luck": 0.0,
+    "mean_move_bp": -6.38
+   },
+   "gold 16:45 UP": {
+    "n": 78,
+    "won": 0.705,
+    "z": 3.62,
+    "rank": 6,
+    "chance_best_of_all_is_luck": 0.0635,
+    "mean_move_bp": 2.29
+   },
+   "silver 16:45 UP": {
+    "n": 78,
+    "won": 0.744,
+    "z": 4.3,
+    "rank": 4,
+    "chance_best_of_all_is_luck": 0.0037,
+    "mean_move_bp": 4.39
+   },
+   "silver 05:15 DOWN": {
+    "n": 78,
+    "won": 0.641,
+    "z": 2.49,
+    "rank": 15,
+    "chance_best_of_all_is_luck": 0.9463,
+    "mean_move_bp": -6.81
+   },
+   "silver 16:00 DOWN": {
+    "n": 78,
+    "won": 0.744,
+    "z": 4.3,
+    "rank": 4,
+    "chance_best_of_all_is_luck": 0.0037,
+    "mean_move_bp": -5.92
+   },
+   "gold 16:00 DOWN": {
+    "n": 78,
+    "won": 0.654,
+    "z": 2.72,
+    "rank": 10,
+    "chance_best_of_all_is_luck": 0.7775,
+    "mean_move_bp": -3.27
+   }
+  },
+  "live 3 mean z": 4.23,
+  "live 3 vs best 3 of all": 0.0,
+  "top 12": [
+   [
+    "silver",
+    "17:00",
+    "UP",
+    43,
+    0.884,
+    5.03
+   ],
+   [
+    "gold",
+    "05:15",
+    "DOWN",
+    78,
+    0.769,
+    4.76
+   ],
+   [
+    "gold",
+    "17:00",
+    "UP",
+    43,
+    0.86,
+    4.73
+   ],
+   [
+    "silver",
+    "16:00",
+    "DOWN",
+    78,
+    0.744,
+    4.3
+   ],
+   [
+    "silver",
+    "16:45",
+    "UP",
+    78,
+    0.744,
+    4.3
+   ],
+   [
+    "gold",
+    "16:45",
+    "UP",
+    78,
+    0.705,
+    3.62
+   ],
+   [
+    "silver",
+    "20:45",
+    "DOWN",
+    71,
+    0.676,
+    2.97
+   ],
+   [
+    "silver",
+    "07:00",
+    "UP",
+    78,
+    0.667,
+    2.94
+   ],
+   [
+    "gold",
+    "20:00",
+    "UP",
+    71,
+    0.662,
+    2.73
+   ],
+   [
+    "gold",
+    "05:00",
+    "UP",
+    78,
+    0.654,
+    2.72
+   ],
+   [
+    "gold",
+    "07:30",
+    "DOWN",
+    78,
+    0.654,
+    2.72
+   ],
+   [
+    "gold",
+    "16:00",
+    "DOWN",
+    78,
+    0.654,
+    2.72
+   ]
+  ]
+ },
+ "after Nov 19-Dec 24": {
+  "cells": 182,
+  "clocks counted (both sides)": 364,
+  "luck: best z, middle / 95% / 99%": [
+   2.75,
+   3.53,
+   3.92
+  ],
+  "luck: best 3 win rate, middle / 99%": [
+   0.769,
+   0.85
+  ],
+  "legs": {
+   "gold 05:15 DOWN": {
+    "n": 26,
+    "won": 0.577,
+    "z": 0.78,
+    "rank": 72,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -3.22
+   },
+   "gold 16:45 UP": {
+    "n": 23,
+    "won": 0.783,
+    "z": 2.71,
+    "rank": 6,
+    "chance_best_of_all_is_luck": 0.6717,
+    "mean_move_bp": 4.84
+   },
+   "silver 16:45 UP": {
+    "n": 23,
+    "won": 0.609,
+    "z": 1.04,
+    "rank": 54,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": 3.74
+   },
+   "silver 05:15 DOWN": {
+    "n": 26,
+    "won": 0.5,
+    "z": -0.0,
+    "rank": 154,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -3.82
+   },
+   "silver 16:00 DOWN": {
+    "n": 23,
+    "won": 0.478,
+    "z": -0.21,
+    "rank": 146,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -1.49
+   },
+   "gold 16:00 DOWN": {
+    "n": 23,
+    "won": 0.609,
+    "z": 1.04,
+    "rank": 54,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -3.28
+   }
+  },
+  "live 3 mean z": 1.51,
+  "live 3 vs best 3 of all": 1.0,
+  "top 12": [
+   [
+    "gold",
+    "08:30",
+    "DOWN",
+    26,
+    0.769,
+    2.75
+   ],
+   [
+    "gold",
+    "10:00",
+    "DOWN",
+    26,
+    0.769,
+    2.75
+   ],
+   [
+    "gold",
+    "10:15",
+    "DOWN",
+    26,
+    0.769,
+    2.75
+   ],
+   [
+    "silver",
+    "05:45",
+    "UP",
+    26,
+    0.769,
+    2.75
+   ],
+   [
+    "silver",
+    "10:00",
+    "DOWN",
+    26,
+    0.769,
+    2.75
+   ],
+   [
+    "gold",
+    "16:45",
+    "UP",
+    23,
+    0.783,
+    2.71
+   ],
+   [
+    "silver",
+    "18:30",
+    "DOWN",
+    20,
+    0.8,
+    2.68
+   ],
+   [
+    "gold",
+    "14:30",
+    "UP",
+    24,
+    0.75,
+    2.45
+   ],
+   [
+    "silver",
+    "04:15",
+    "DOWN",
+    20,
+    0.75,
+    2.24
+   ],
+   [
+    "gold",
+    "05:45",
+    "UP",
+    26,
+    0.692,
+    1.96
+   ],
+   [
+    "gold",
+    "09:45",
+    "UP",
+    26,
+    0.692,
+    1.96
+   ],
+   [
+    "gold",
+    "12:30",
+    "UP",
+    26,
+    0.692,
+    1.96
+   ]
+  ]
+ },
+ "newest Dec 7-24": {
+  "cells": 182,
+  "clocks counted (both sides)": 364,
+  "luck: best z, middle / 95% / 99%": [
+   2.71,
+   3.32,
+   3.61
+  ],
+  "luck: best 3 win rate, middle / 99%": [
+   0.857,
+   0.946
+  ],
+  "legs": {
+   "gold 05:15 DOWN": {
+    "n": 14,
+    "won": 0.643,
+    "z": 1.07,
+    "rank": 39,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -6.66
+   },
+   "gold 16:45 UP": {
+    "n": 13,
+    "won": 0.769,
+    "z": 1.94,
+    "rank": 12,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": 0.9
+   },
+   "silver 16:45 UP": {
+    "n": 13,
+    "won": 0.538,
+    "z": 0.28,
+    "rank": 157,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -1.63
+   },
+   "silver 05:15 DOWN": {
+    "n": 14,
+    "won": 0.643,
+    "z": 1.07,
+    "rank": 39,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -10.89
+   },
+   "silver 16:00 DOWN": {
+    "n": 13,
+    "won": 0.308,
+    "z": -1.39,
+    "rank": 36,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": 2.88
+   },
+   "gold 16:00 DOWN": {
+    "n": 13,
+    "won": 0.538,
+    "z": 0.28,
+    "rank": 157,
+    "chance_best_of_all_is_luck": 1.0,
+    "mean_move_bp": -1.56
+   }
+  },
+  "live 3 mean z": 1.1,
+  "live 3 vs best 3 of all": 1.0,
+  "top 12": [
+   [
+    "gold",
+    "12:30",
+    "UP",
+    14,
+    0.929,
+    3.21
+   ],
+   [
+    "silver",
+    "12:30",
+    "UP",
+    14,
+    0.857,
+    2.67
+   ],
+   [
+    "gold",
+    "14:30",
+    "UP",
+    13,
+    0.846,
+    2.5
+   ],
+   [
+    "gold",
+    "00:00",
+    "UP",
+    14,
+    0.786,
+    2.14
+   ],
+   [
+    "gold",
+    "09:15",
+    "UP",
+    14,
+    0.786,
+    2.14
+   ],
+   [
+    "silver",
+    "08:15",
+    "UP",
+    14,
+    0.786,
+    2.14
+   ],
+   [
+    "silver",
+    "09:00",
+    "DOWN",
+    14,
+    0.786,
+    2.14
+   ],
+   [
+    "gold",
+    "03:15",
+    "DOWN",
+    11,
+    0.818,
+    2.11
+   ],
+   [
+    "gold",
+    "04:15",
+    "DOWN",
+    11,
+    0.818,
+    2.11
+   ],
+   [
+    "silver",
+    "04:15",
+    "DOWN",
+    11,
+    0.818,
+    2.11
+   ],
+   [
+    "silver",
+    "18:30",
+    "DOWN",
+    11,
+    0.818,
+    2.11
+   ],
+   [
+    "gold",
+    "14:15",
+    "DOWN",
+    13,
+    0.769,
+    1.94
+   ]
+  ]
+ },
+ "pick Aug 3-Oct 2, then Oct 5-Dec 24": {
+  "the friend's 6 legs": {
+   "clocks": 6,
+   "bets": 342,
+   "won after": 0.652
+  },
+  "the 3 live legs": {
+   "clocks": 3,
+   "bets": 171,
+   "won after": 0.731
+  },
+  "best 3 of the other clocks": {
+   "clocks": 3,
+   "bets": 171,
+   "won after": 0.532
+  },
+  "best 6 of the other clocks": {
+   "clocks": 6,
+   "bets": 324,
+   "won after": 0.522
+  },
+  "best 12 of the other clocks": {
+   "clocks": 12,
+   "bets": 666,
+   "won after": 0.503
+  },
+  "best 25 of the other clocks": {
+   "clocks": 25,
+   "bets": 1402,
+   "won after": 0.494
+  },
+  "all other clocks, their better side": {
+   "clocks": 176,
+   "bets": 9578,
+   "won after": 0.498
+  },
+  "best 6 others, one by one": [
+   [
+    "gold",
+    "05:00",
+    "UP",
+    2.83,
+    0.559
+   ],
+   [
+    "gold",
+    "16:15",
+    "DOWN",
+    2.53,
+    0.571
+   ],
+   [
+    "silver",
+    "16:15",
+    "DOWN",
+    2.53,
+    0.464
+   ],
+   [
+    "silver",
+    "22:15",
+    "UP",
+    2.41,
+    0.468
+   ],
+   [
+    "silver",
+    "07:00",
+    "UP",
+    2.24,
+    0.559
+   ],
+   [
+    "gold",
+    "21:00",
+    "UP",
+    2.11,
+    0.489
+   ]
+  ]
+ },
+ "pick Aug 3-Nov 18, then Nov 19-Dec 24": {
+  "the friend's 6 legs": {
+   "clocks": 6,
+   "bets": 144,
+   "won after": 0.59
+  },
+  "the 3 live legs": {
+   "clocks": 3,
+   "bets": 72,
+   "won after": 0.653
+  },
+  "best 3 of the other clocks": {
+   "clocks": 3,
+   "bets": 66,
+   "won after": 0.439
+  },
+  "best 6 of the other clocks": {
+   "clocks": 6,
+   "bets": 138,
+   "won after": 0.471
+  },
+  "best 12 of the other clocks": {
+   "clocks": 12,
+   "bets": 274,
+   "won after": 0.467
+  },
+  "best 25 of the other clocks": {
+   "clocks": 25,
+   "bets": 582,
+   "won after": 0.479
+  },
+  "all other clocks, their better side": {
+   "clocks": 176,
+   "bets": 4152,
+   "won after": 0.511
+  },
+  "best 6 others, one by one": [
+   [
+    "silver",
+    "20:45",
+    "DOWN",
+    2.97,
+    0.55
+   ],
+   [
+    "silver",
+    "07:00",
+    "UP",
+    2.94,
+    0.423
+   ],
+   [
+    "gold",
+    "20:00",
+    "UP",
+    2.73,
+    0.35
+   ],
+   [
+    "gold",
+    "05:00",
+    "UP",
+    2.72,
+    0.538
+   ],
+   [
+    "gold",
+    "07:30",
+    "DOWN",
+    2.72,
+    0.423
+   ],
+   [
+    "gold",
+    "22:00",
+    "UP",
+    2.49,
+    0.55
+   ]
+  ]
+ }
+}

@@ -1,5 +1,7 @@
 # Bots back without GitHub (2026-11-12)
 
+> **Check the date.** Written Nov 12. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 ## Your 3 steps
 1. **New code on the PC.** Double-click `STOP_BOT.bat`. Put the new code zip (`OLYMPUS_BACKUP_...zip`) and its `.sha256.txt` in Downloads, open the zip, copy `UPDATE_FROM_ZIP.bat` into the bot folder and double-click it (type Y if it asks).
 2. **Double-click `tools/bat/BOTS_BACK.bat`** in the bot folder. It brings the bots back on Sim / paper and ends with six lines. Note the phone alert topic it shows (like `nq-amber-falcon-river-7291`).

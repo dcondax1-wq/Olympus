@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Racks and wires · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="chips.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB "Racks and wires" (night-1226, lane d-chips). Data: nq/hubs/power.json, written by tools/hubs/power_build.py. -->
+<body class="t-obsidian hub fk hub-power" style="--hub-acc: #4FE3A5; --hub-acc-l: #0B7A4B">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A row of server racks, one for each half year since 2014, as tall as the money going into US data centres, with a power line behind them as high as US electricity output"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Power and data centres</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a rack</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick" data-k="kick">US data centres · US electricity</p>
+    <div class="hub-row"><h1>Racks and wires</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">a year going into data centres</small></p></div>
+    <p class="hub-cap">Each rack is half a year, 2014 on the left to now on the right. Taller means more money going into building US data centres: every server in the stack is 2.5 billion dollars a year. A rack is its half year's average, so the newest one can sit below the latest month. The power line behind them is as high as the amount of electricity the US makes.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="wires">—</b><span data-k="wiresK">Electricity made</span></li>
+      <li><b data-k="grid">—</b><span data-k="gridK">Building power supply</span></li>
+      <li><b data-k="price">—</b><span data-k="priceK">Home price per kWh</span></li>
+    </ul>
+    <div class="dc-list" data-k="list" aria-label="The four biggest buyers, latest quarter"></div>
+    <h2 class="dc-h">What it means for NQ</h2>
+    <p class="dc-p" data-k="nq">—</p>
+    <h2 class="dc-h">What it cannot tell you</h2>
+    <p class="dc-p" data-k="cant">This is money being spent on buildings, not the power they use. The national grid figures by hour and by state (EIA) are not connected: that site refuses automated visits. Census changes old months later, so the newest ones can still move.</p>
+    <p class="dc-src" data-k="src"></p>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="chips.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Chips</a>
+      <a href="terrain.html">Market<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_power.js?v=1"></script>
+</body>
+</html>

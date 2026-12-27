@@ -152,12 +152,12 @@ const RANK = { bad: 0, warn: 1, info: 2, ok: 3 };
 const HAND_BY = 16 * 60 + 5;                                                // engine/keepalive HAND_BY: "place 1 MNQ by hand before 16:05 ET"
 const KA_WIN = '3:33-3:48 PM ET';                                           // engine/keepalive FULL_WINDOW (a full CME day)
 const STEP = {
-  restart: 'At the PC, double-click BOTS_BACK.bat (Telegram /restart cannot reach a stopped server). The bot light should turn green within 15 minutes.',
-  pcOn: 'At the PC: make sure it is on, awake, online and signed in to Windows (the reports need a signed-in user), then double-click BOTS_BACK.bat.',
-  ntOpen: 'At the PC: open NinjaTrader and log in, then check its Accounts tab lists every account (BOTS_BACK.bat also opens it and waits for the price bars).',
+  restart: 'At the PC, ask Claude for the next click (Telegram /restart cannot reach a stopped server). The bot light should turn green within 15 minutes.',
+  pcOn: 'At the PC: make sure it is on, awake, online and signed in to Windows (the reports need a signed-in user), then ask Claude for the next click.',
+  ntOpen: 'At the PC: open NinjaTrader and log in, then check its Accounts tab lists every account.',
   ntConnect: 'In NinjaTrader: Control Center > Connections, connect your account logins, then check the Accounts tab lists every account.',
-  bars: 'At the PC, in NinjaTrader: re-add LE_BarFeed on the MNQ 5-minute chart (BOTS_BACK.bat also checks the bars and waits for them).',
-  green: 'The bot light should then turn green within 15 minutes (no "not in NinjaTrader"); if it does not, double-click BOTS_BACK.bat.',
+  bars: 'At the PC, in NinjaTrader: re-add LE_BarFeed on the MNQ 5-minute chart.',
+  green: 'The bot light should then turn green within 15 minutes (no "not in NinjaTrader"); if it does not, ask Claude for the next click.',
   yours: 'If that is on purpose, nothing to do. Arming and switching accounts stay yours at the PC: JARVIS never arms an account.',
   claude: 'Not on purpose? Send this to Claude: it checks the PC report and tells you why (Claude never arms an account either).',
   wait: 'Usually just a slow post. If it is still late in 15 minutes, check the PC is on and online.',
@@ -465,7 +465,7 @@ function profitOf(L, m, id) {
 
 /* ------------------------------------------------------------------------------------------------ the browser's sources */
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d18').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d19').catch(() => null)); return renP; };
 /** the dashboards' live model + its raw sources (home, the PC's lite post, pc_off.json): the page's copy (<= 2 min old), else a fresh load */
 async function defModel() {
   const R = await ren(); if (!R || !R.last) return null;

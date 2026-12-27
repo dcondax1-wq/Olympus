@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-theme-own data-oc data-oc-area="trading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../renaissance/theme.js?v=10"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
+<script src="../renaissance/theme.js?v=11"></script><!-- light / dark + the frame before the first paint (t-feel 12-25) -->
 <title>This PC</title>
 <link rel="icon" href="data:,">
 <meta name="theme-color" content="#000000">
@@ -8,19 +8,19 @@
 /* one clear thing first (STATUS, it only looks); everything else folds (t-bots 2026-12-24) */
 :root{--bg:#0e0f11;--panel:#16181b;--raise:#1b1d20;--ink:#f1f2f4;--soft:#c9cdd3;--mut:#a1a6ae;--gold:#d6dae0;--bronze:#3a3d42;--line:#2a2d31;--serif:Inter, -apple-system, BlinkMacSystemFont, system-ui, Roboto, Arial, sans-serif;color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 19px/1.55 -apple-system,'SF Pro Text',system-ui,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
-  background:radial-gradient(120% 70% at 50% -10%,#1b1d20 0%,var(--bg) 62%) fixed,var(--bg)}
+body{margin:0;min-height:100vh;min-height:100dvh;color:var(--ink);font:400 17px/1.55 -apple-system,'SF Pro Text',system-ui,'Segoe UI',sans-serif;-webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(90% 46% at 50% -8%,rgba(75,175,241,.16) 0%,transparent 70%) no-repeat,var(--bg)}
 .w{max-width:640px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 24px) 16px 64px;display:grid;gap:16px}
 h1{font:600 clamp(28px,8vw,36px)/1.1 var(--serif);margin:0;letter-spacing:.005em;color:var(--ink)}
-h1::after{content:"";display:block;width:56px;height:2px;margin-top:10px;background:linear-gradient(90deg,var(--gold),transparent)}
+h1::after{content:"";display:block;width:72px;height:3px;border-radius:3px;margin-top:12px;background:linear-gradient(90deg,#4baff1,transparent)}
 h2{font:600 22px/1.2 var(--serif);margin:14px 0 0;color:var(--ink)}
 h2 small{display:block;margin-top:4px;font:400 16px/1.4 -apple-system,system-ui,sans-serif;color:var(--mut)}
-.s{background:linear-gradient(180deg,var(--raise),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.s{background:linear-gradient(180deg,var(--raise),var(--panel));border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 14px 34px rgba(0,0,0,.34)}
 .s>b{font:600 21px/1.3 var(--serif)}
 .n{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--gold);color:#0e0f11;font:700 18px -apple-system,system-ui,sans-serif;margin-right:10px;vertical-align:middle}
-a.b{display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#eef0f3,var(--gold));border:1px solid #e6e9ee;color:#0e0f11;font-weight:700;padding:16px;border-radius:14px;text-decoration:none;font-size:21px;margin-top:14px;min-height:56px}
-a.b:active{background:var(--bronze)}
-a{color:var(--gold)}
+a.b{display:grid;place-items:center;text-align:center;background:linear-gradient(180deg,#7cc6f7,#4baff1);border:1px solid #8fd0fa;color:#05121c;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 26px rgba(75,175,241,.24);font-weight:700;padding:16px;border-radius:14px;text-decoration:none;font-size:18px;margin-top:14px;min-height:54px}
+a.b:active{filter:brightness(.92)}
+a{color:#7cc6f7}
 code{display:block;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;word-break:break-all;font:14.5px/1.5 ui-monospace,Menlo,Consolas,monospace;margin-top:8px;color:var(--soft)}
 p{margin:8px 0;color:var(--soft)}b{color:var(--ink)}
 #which{color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(214,218,224,.05)}
@@ -33,14 +33,12 @@ summary:active{opacity:.7}summary:focus-visible,a.b:focus-visible{outline:2px so
 details.s{padding:10px 18px}details.s[open]{padding-bottom:18px}.in{margin-top:8px}.in>summary{font-size:16px;color:var(--soft)}
 a.b{transition:transform .08s ease-out}a.b:active{transform:scale(.98)}
 @media (prefers-reduced-motion:reduce){summary::after,a.b{transition:none}}
-</style><script src="../olympus/gate-nav.js?v=g39" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
-<link rel="stylesheet" href="../olympus/dash3d.css?v=d3"><script src="../olympus/dash3d.js?v=d4" defer></script><!-- night-dash3dB 2026-12-07: the moving 3D header (olympus/dash3d.js kind emblem) -->
-<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
-</head><body><div class="w">
+</style><script src="../olympus/gate-nav.js?v=g40" defer></script><!-- ORGANIZE 2026-11-21: back + Home + arena breadcrumb on every page -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=5">
+</head><body><main class="w">
 <h1>This PC</h1>
-<div class="d3-host" data-dash3d="emblem" data-d3-app="pc" data-d3-name="The PC" data-d3-glyph="&#9881;" role="group" aria-label="The PC page in 3D: its emblem and its status numbers"><div class="d3-stage"></div></div>
 <p id="which"><b>Main PC</b> (bot + NinjaTrader): <b>STATUS</b>, <b>PC care</b>, <b>Clean storage</b>, and <b>Fresh start</b> once. <b>Surface</b> (retired, cooling): <b>Clean storage</b> and <b>PC care</b> only, never Fresh start.</p>
-<div class="s" id="status"><b>Check it first: STATUS (both PCs)</b>
+<div class="s" id="status"><b>Start here: STATUS</b>
 <p>A six line health card and one sentence saying what to do. It only looks: nothing is changed, closed or deleted.</p>
 <a class="b" href="STATUS.bat" download>Download STATUS.bat</a>
 <details class="in"><summary>What it shows</summary><p>Free disk, free memory, whether the bot and NinjaTrader are running, how old the last bar is, and the power plan. Administrator is not needed.</p><p>Double-click it. If Windows says "protected your PC", click <b>More info</b> then <b>Run anyway</b>. On the Surface it shows its own disk, memory and power plan and where the bot runs.</p></details></div>
@@ -65,7 +63,7 @@ a.b{transition:transform .08s ease-out}a.b:active{transform:scale(.98)}
 <details class="s" id="stuck"><summary><span><b>Still stuck?</b><small>Send a photo, or use the PowerShell line</small></span></summary>
 <p>Take a photo of the window and send it to Claude. Or paste this in PowerShell (it runs Fresh start):</p>
 <code id="freshLine">powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://dcondax1-wq.github.io/pc/FRESH_START.ps1 | iex"</code></details>
-</div>
+</main>
 <script>
 /* the one-line command points at this very site (same origin) when it is served from a real address; the old address stays as the visible fallback */
 (function () { try { var c = document.getElementById('freshLine'); if (c && location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname)) c.textContent = c.textContent.replace(/https:\/\/[^ ]*?\/pc\/FRESH_START\.ps1/, new URL('FRESH_START.ps1', location.href).href); } catch (e) { /* keep the fallback */ } })();

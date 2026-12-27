@@ -202,6 +202,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc-ph h3 > .tt { flex: 0 1 auto; min-width: 0; }
 .wc-ph h3 > .q { flex: 0 0 auto; white-space: nowrap; }
 .wc-ph:has(.side) h3 { flex: 1 0 auto; max-width: 100%; }
+@media (min-width: 700px) { .wc-ph:has(> .side):has(> .add):has(> .go) { column-gap: 3px; } }   /* count, + and arrow stay on the title's line in a half-width card (desktop Week) */
 .wc-ph .go, .wc-ph .add { order: 2; }
 .wc-ph .side { order: 3; margin-left: auto; }
 .wc-ph .go, .wc-ph a.go { flex: 0 0 auto; width: 44px; height: 44px; margin: -8px -12px -8px 0; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); border-radius: 10px; }
@@ -211,7 +212,7 @@ body.pl.wc :focus-visible { outline: 2px solid var(--wc-focus-ring); outline-off
 .wc-ph .go:active, .wc-ph .add:active { background: var(--wc-surface2); }
 .wc-ph span.side { flex: 0 0 auto; font-size: var(--wc-fs-meta); color: var(--wc-text2); font-weight: 500; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .wc-ph select.side, .wc-ph .side select { width: auto; min-width: 44px; min-height: 44px; height: 44px; margin: -8px -4px -8px 0; border: 1px solid var(--wc-border); border-radius: 10px; background-color: var(--wc-surface);
-  padding: 0 28px 0 10px; font-size: var(--wc-fs-meta); font-weight: 500; color: var(--wc-text); background-position: calc(100% - 15px) 19px, calc(100% - 10px) 19px; }
+  padding: 0 28px 0 10px; font-size: 16px; font-weight: 500; color: var(--wc-text); background-position: calc(100% - 15px) 19px, calc(100% - 10px) 19px; }
 
 /* ---------- rows (.wc-row): 48 px, hairline separated, names wrap (never cut off) ---------- */
 .wc-list { list-style: none; margin: 0; padding: 0; }
@@ -694,10 +695,22 @@ html.wc-dragging, html.wc-dragging body { cursor: grabbing; -webkit-user-select:
 /* a loose task: put it on the day */
 .wc-put { flex: 0 0 44px; width: 44px; height: 44px; margin-right: -8px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-blue-i); border-radius: 12px; } .wc-put svg { width: 21px; height: 21px; } .wc-put:active { background: var(--wc-blue-l); }
 /* Undo, beside Add for as long as there is something to undo */
-.wc-undo { position: fixed; z-index: 40; right: calc(var(--wc-s4) + env(safe-area-inset-right, 0px) + 100px); bottom: calc(var(--tab-h) + var(--safe-b) + var(--wc-s4)); width: 52px; height: 52px; display: grid; place-items: center; border: 0; border-radius: 26px;
-  background: var(--wc-surface); color: var(--wc-text); box-shadow: 0 0 0 1px var(--wc-field), 0 8px 22px -8px rgba(0, 0, 0, .5); transition: transform .22s var(--ease), opacity .22s var(--ease); }
+.wc-undo { --mw: 640px; --at: 90px; position: fixed; z-index: 40; top: calc(var(--safe-t) + 6px); right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 22px;
+  background: none; color: var(--wc-text); transition: transform .16s var(--ease); }   /* in the header row beside Add; scrolled, at the right end of the bar that stays on top (wave 12-26) */
 .wc-undo[hidden] { display: none; } .wc-undo svg { width: 23px; height: 23px; } .wc-undo:active { transform: scale(.94); }
-.wc-undo.away { transform: translateX(100px); }   /* Add tucks away, Undo takes its corner: it is always there */
+html.dw-top .wc-undo { position: absolute; top: calc(var(--safe-t) + var(--wc-s1) + var(--wc-s2)); right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 138px); }
+html.dw-top[data-route="x"] .wc-undo { right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 90px); }
+@media (min-width: 900px) { html[data-pl="page"] .wc-undo { --mw: 680px; } }
+html.un-on[data-pl="page"] .wc .wc-head .wc-acts { padding-left: 96px; } html.un-on[data-route="x"] .wc .wc-head .wc-acts { padding-left: 48px; }
+html:is([data-route="weekly"], [data-route="goals"], [data-route="tasks"]) .wc .wc-head .wc-sub { white-space: nowrap; }
+/* scrolled: Add and Undo stand at the right end of the bar that stays on top, so both work from the middle of a long page and neither covers a row */
+html:not(.dw-top) body.pl.wc .wc-fab, html:not(.dw-top) body.pl.wc .wc-fab.away { --mw: 640px; position: fixed; top: calc(var(--safe-t) + 6px); bottom: auto; right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad)); width: 44px; min-width: 44px; height: 44px; min-height: 0; padding: 0; justify-content: center;
+  background: none; box-shadow: none; color: var(--wc-text); opacity: 1; transform: none; pointer-events: auto; transition: none; }
+@media (min-width: 900px) { html[data-pl="page"]:not(.dw-top) body.pl.wc .wc-fab { --mw: 680px; } }
+html:not(.dw-top):not([data-route="x"]) .wc-undo { right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 46px); }
+html[data-route="x"] body.pl.wc .wc-fab { display: none; }
+html:not(.dw-top):not([data-route="x"]) .wc .wc-dnav, html.un-on[data-route="x"]:not(.dw-top) .wc .wc-dnav { padding-right: calc(var(--pad) + 46px); }
+html.un-on:not(.dw-top):not([data-route="x"]) .wc .wc-dnav { padding-right: calc(var(--pad) + 92px); }
 body.wc:has(dialog.sheet[open], .rb-new) .wc-undo, body.wc:has(.rb-new) .wc-fab, body.wc:has(.wc-dock) .toast, html.wc-dragging .wc-undo, html.wc-dragging .wc-fab { display: none; }
 body.wc .toast { bottom: calc(var(--tab-h) + var(--safe-b) + 78px); }
 /* Next up, one compact line of light over the ribbon */
@@ -712,3 +725,42 @@ body.wc .toast { bottom: calc(var(--tab-h) + var(--safe-b) + 78px); }
 }
 @keyframes rb-pour { from { transform: scaleY(0); } to { transform: none; } }
 @keyframes rb-bead { from { opacity: 0; transform: scale(.3); } to { opacity: 1; transform: none; } }
+
+/* the slots of plx/ (planui.js slot()): an empty one is not there at all, not even its gap */
+.wc-slot:empty, .wc-slot:not(:has(*)) { display: none }
+.wc-slot { min-width: 0 }
+html[data-pl="today"] #view > .wc-slot { margin: 16px var(--hs-gut) 0 }
+
+/* ---------- simpler, not fuller (wave 12-26, p-look): each thing once, one-line ends, Add in the header ---------- */
+.wc-foot { display: flex; align-items: stretch; margin-top: var(--wc-s1); border-top: 1px solid var(--wc-hair); }
+.wc-foot .wc-more { flex: 1 1 0; min-width: 0; margin: 0 0 calc(var(--wc-s2) * -1); border-top: 0; }
+.wc-foot .wc-more + .wc-more { border-left: 1px solid var(--wc-hair); }
+.wc-also h4 { margin: var(--wc-s3) 0 0; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); font-weight: 650; color: var(--wc-text2); }
+.wc .wc-appt { grid-template-columns: 104px 4px minmax(0, 1fr); min-height: 46px; padding: 4px 0; }
+.wc .wc-appt .cb { margin: 3px 0; } .wc .wc-appt .tx { gap: 0; }
+.wc .wc-dl { min-height: 52px; padding: 6px 0; }
+.wc-ph .side + .add { margin-left: 0; }
+.wc-ph:has(span.side) .add, .wc-ph:has(span.side) .go { order: 4; }
+.rb-it.three b { -webkit-line-clamp: 3; } .rb-it.four b { -webkit-line-clamp: 4; }
+.rb-card .wc-meta .nw { flex: none; }
+/* the page's end: one quiet line on every page, as on Today */
+html[data-pl="page"] body.pl.wc .dw-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 4px 4px 0; }
+html[data-pl="page"] body.pl.wc .dw-foot :is(#wcSaved, .bl-pill) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; color: var(--wc-text2); font-size: var(--wc-fs-meta); font-weight: 400; text-align: left; justify-content: flex-start; }
+html[data-pl="page"] body.pl.wc .dw-foot #wcSaved svg { display: none; } html[data-pl="page"] .dw-foot .bl-w { font-weight: 500; }
+html[data-pl="page"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 28px); }
+/* Add: in the header beside Search at the top of every page, a round button under the thumb once he scrolls */
+html[data-pl="page"] .wc .wc-head { align-items: flex-start; }
+html[data-pl="page"] .wc .wc-head h1 { font-size: 26px; line-height: 34px; margin-top: 4px; }
+html[data-pl="page"] .wc .wc-head .wc-acts { padding-left: 48px; }
+html[data-pl="page"] .wc-fab { width: 56px; height: 56px; padding: 0; justify-content: center; border-radius: 28px; } html[data-pl="page"] .wc-fab span { display: none; }
+html[data-pl="page"].dw-top body.pl.wc .wc-fab { --mw: 640px; position: absolute; top: calc(var(--safe-t) + var(--wc-s1) + var(--wc-s2)); bottom: auto; right: calc(max(0px, (100vw - var(--mw)) / 2) + var(--pad) + 90px); width: 44px; min-width: 44px; height: 44px; min-height: 0; background: none; box-shadow: none; color: var(--wc-text); transition: none; }
+@media (min-width: 900px) { html[data-pl="page"].dw-top body.pl.wc .wc-fab { --mw: 680px; } }
+/* a part's own page (#x/<id>): only the part. The saved note and the bot light belong to the five pages */
+html[data-route="x"] body.pl.wc .dw-foot { display: none !important; }
+html[data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }
+#jarvis-any { --y: var(--wc-jy, 0px) !important; } html:not(.wc-jok) #jarvis-any:not([data-open]), html.wc-jhide #jarvis-any:not([data-open]) { visibility: hidden; }
+.wc-ph .side.rb-tip { margin: 0 0 0 auto; font-size: var(--wc-fs-small); white-space: nowrap; }
+/* the end of a page: its two quiet lines keep left, so Add and JARVIS have their own column beside them */
+body.pl.wc .dw-foot { padding-right: 72px; }
+html[data-pl] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 50px); }
+html[data-pl][data-route="x"] body.pl.wc .page { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 24px); }

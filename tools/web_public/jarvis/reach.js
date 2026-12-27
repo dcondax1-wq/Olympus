@@ -19,10 +19,11 @@
  * No outside host: this site's own files and this phone's storage. A missing file is said to be missing, never guessed.
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
-import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=10';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=5';
-import { createFacts, RAPID25 } from './reach-facts.js?v=1';
-import { canon, createKnow, fits as why } from './know.js?v=1';
+import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=11';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=6';
+import { createFacts, RAPID25 } from './reach-facts.js?v=2';
+import { canon, createKnow, fits as why } from './know.js?v=2';
+import { createThinker } from './think.js?v=1';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
 export const fits = (q, r) => why(q, r) === true;
 
@@ -90,6 +91,7 @@ const T = [
   ['deepfield', 'trading', 'Deep Field', 'deepfield/', ['deep field', 'deepfield', 'nq research hub', 'research app', 'research lab page', 'the skeptic', 'strategy library'], ['deepfield'], ['deepfield/data/status.json'], 'the NQ research hub: every idea tested, what held up, what did not'],
   ['kalshilab', 'trading', 'Kalshi Lab', 'kalshilab/', ['kalshi lab', 'kalshi scanner', 'kalshi system', 'kalshi research'], ['kalshilab'], ['kalshilab/data/state.json'], 'which Kalshi prices beat their costs, paper only'],
   ['kalshi', 'trading', 'Kalshi', 'kalshi/', ['kalshi page', 'kalshi dashboard', 'kalshi bot page', 'prediction markets page'], ['kalshi'], ['kalshi/cloud_paper.json', 'kalshi/k8.json'], 'the Kalshi bot: its clock bets, wins and stops'],
+  ['memelab', 'trading', 'Meme lab', 'memelab/', ['meme lab page', 'meme coins page'], ['meme lab', 'memelab', 'memes'], ['memelab/data/tests.json', 'memelab/data/money.json', 'memelab/data/paper.json'], 'meme coins on paper only: what survives the tests'],
   // Data
   ['data', 'data', 'Data', 'renaissance/data.html', ['data page', 'data tab', 'data dashboard', 'market data page', 'before the bell card'], ['data', 'market data'], ['nq/hubs/bell.json', 'renaissance/databrain.json', 'nq/hubs/index.json'], 'market data, Before the bell and the way into the Data hubs'],
   ['market', 'data', 'Market Brain', 'nq/market.html', ['market brain', 'market brain page', 'day plan page', 'what to expect page'], ['market', 'day plan'], ['nq/hubs/dayplan.json', 'nq/hubs/today_grade.json', 'nq/hubs/scores.json', 'nq/hubs/intermarket.json', 'nq/hubs/edge.json', 'nq/hubs/news.json'], 'what to expect in NQ today: range, highs and lows, trend or rotation, graded nightly'],
@@ -109,6 +111,53 @@ const T = [
   ['rates', 'data', 'Rates & Fed', 'renaissance/hubs/rates.html', ['rates & fed', 'rates and fed', 'rates page', 'rates hub', 'fed page', 'yield curve page', 'bond page', 'treasury page', 'fed redline'], ['rates', 'fed', 'yields', 'yield curve'], ['nq/hubs/rates.json'], 'the Treasury yield curve in 3D, Fed decisions and the redline of the Fed statement'],
   ['graph', 'data', 'Knowledge graph', 'renaissance/graph.html', ['knowledge graph', 'graph page', 'how everything connects'], ['graph'], ['renaissance/databrain.json'], 'every note of Olympus and how they connect'],
   ['brainview', 'data', 'Brain view', 'renaissance/brainview.html', ['brain view', 'brainview', '3d brain', 'brain sphere', 'obsidian page'], ['brain'], ['nq/hubs/brain_summary.json'], 'every note as a glowing 3D sphere, with the newest things learned'],
+  // the hubs of 12-26: each says its own finding (HUB below)
+  ['auctions', 'data', 'Treasury auctions', 'renaissance/hubs/auctions.html', ['treasury auction page', 'auction page'], ['auctions'], ['nq/hubs/auctions.json'], 'who shows up to buy US debt, and what NQ did around 1 PM on those days'],
+  ['barrel', 'data', 'Oil Wednesday', 'renaissance/hubs/barrel.html', ['oil report page', 'oil inventory page'], ['oil wednesday', 'barrel'], ['nq/hubs/barrel.json'], 'the 10:30 oil storage report, and what NQ did after it'],
+  ['bigmoney', 'data', 'Big money', 'renaissance/hubs/bigmoney.html', ['big money page', 'cot page', 'futures positions page'], ['big money', 'cot'], ['nq/hubs/bigmoney.json'], 'who is long and who is short Nasdaq futures each week'],
+  ['bubble', 'data', 'Bubble check', 'renaissance/hubs/bubble.html', ['bubble page', 'nasdaq bubble page'], ['bubble'], ['nq/hubs/bubble.json'], 'the price of the Nasdaq against company profits, next to 2000'],
+  ['canyon', 'data', 'The canyon', 'renaissance/hubs/canyon.html', ['canyon page', 'drawdown page', 'nasdaq drops page'], ['canyon'], ['nq/hubs/canyon.json'], 'every Nasdaq drop since 1971, and the climb out'],
+  ['chips', 'data', 'Chip cycle', 'renaissance/hubs/chips.html', ['chip cycle page', 'chip makers page', 'semiconductor page'], ['chips'], ['nq/hubs/chips.json'], "the chip makers' sales, stock on hand and spending"],
+  ['closemath', 'data', 'Close math', 'renaissance/hubs/closemath.html', ['close math page', 'sales math page'], ['closemath'], ['nq/hubs/closemath.json'], 'from calls to website clients to dollars a month'],
+  ['cryptopulse', 'data', 'Crypto pulse', 'renaissance/hubs/cryptopulse.html', ['crypto pulse page', 'crypto page', 'bitcoin page'], ['crypto', 'bitcoin'], ['nq/hubs/cryptopulse.json'], 'bitcoin and ether against NQ, together or apart', 'H'],
+  ['daydna', 'data', 'Day DNA', 'renaissance/hubs/daydna.html', ['day dna page'], ['daydna'], ['nq/hubs/daydna.json'], 'when the high and the low of the day form'],
+  ['dollar', 'data', 'The dollar', 'renaissance/hubs/dollar.html', ['the dollar page', 'dollar index page'], ['dollar'], ['nq/hubs/dollar.json'], 'the dollar, the yen and oil pulling at NQ', 'H'],
+  ['economy', 'data', 'Economy engine', 'renaissance/hubs/economy.html', ['economy page', 'economy hub'], ['economy'], ['nq/hubs/economy.json'], 'jobs, inflation and growth as one machine'],
+  ['engine', 'data', 'Engine room', 'renaissance/hubs/engine.html', ['engine room page', 'nq weights page'], ['engine room'], ['nq/hubs/engine.json'], 'the 15 biggest stocks that pull NQ, as pistons'],
+  ['evals', 'data', 'Eval machine', 'renaissance/hubs/evals.html', ['eval machine page', 'eval simulator', 'try machine'], ['eval machine'], ['nq/hubs/evals.json'], '10,000 made-up tries at an MFFU eval, with sliders'],
+  ['expiry', 'data', 'Expiry days', 'renaissance/hubs/expiry.html', ['expiry page', 'opex page', 'expiry tower'], ['expiry', 'opex'], ['nq/hubs/expiry.json'], 'expiry, month end and holidays, with luck marked'],
+  ['fedvoice', 'data', 'Fed voice', 'renaissance/hubs/fedvoice.html', ['fed voice page', 'fed speech page'], ['fedvoice'], ['nq/hubs/fedvoice.json'], 'what the central bank says, and how its tone shifts', 'H'],
+  ['flood', 'data', 'Flood of money', 'renaissance/hubs/flood.html', ['money supply page', 'flood page'], ['money supply'], ['nq/hubs/flood.json'], 'money supply and the Nasdaq since 1971'],
+  ['graveyard', 'data', 'The graveyard', 'renaissance/hubs/graveyard.html', ['graveyard page', 'strategy graveyard'], ['graveyard'], ['nq/hubs/graveyard.json'], 'every idea that was tested, and why it died'],
+  ['headlines', 'data', 'Headlines', 'renaissance/hubs/headlines.html', ['headlines page', 'headlines hub'], ['headlines'], ['nq/hubs/headlines.json'], 'official releases and how hard each one hit NQ', 'H'],
+  ['heartbeat', 'data', 'Heartbeat', 'renaissance/hubs/heartbeat.html', ['heartbeat page'], ['heartbeat'], ['nq/hubs/heartbeat.json'], 'the normal move of every minute of the day', 'H'],
+  ['insiders', 'data', 'Insiders', 'renaissance/hubs/insiders.html', ['insiders page', 'insider selling page'], ['insiders'], ['nq/hubs/insiders.json'], 'what bosses buy and sell of their own stock', 'H'],
+  ['lifemap', 'data', 'Life map', 'renaissance/hubs/lifemap.html', ['life map page'], ['lifemap'], [], 'your time, habits and goals as one map'],
+  ['localmap', 'data', 'Local map', 'renaissance/hubs/localmap.html', ['local map page'], ['localmap'], ['nq/hubs/localmap.json'], 'where the best website clients are', 'H'],
+  ['magnets', 'data', 'Price magnets', 'renaissance/hubs/magnets.html', ['price magnets page', 'magnets page'], ['magnets'], ['nq/hubs/magnets.json'], 'old highs, lows and gaps, and the real odds of a visit'],
+  ['margin', 'data', 'Borrowed money', 'renaissance/hubs/margin.html', ['borrowed money page', 'margin debt page'], ['margin debt'], ['nq/hubs/margin.json'], 'how much people borrow to buy stocks'],
+  ['mood', 'data', 'Market mood', 'renaissance/hubs/mood.html', ['market mood page', 'risk on page'], ['market mood'], ['nq/hubs/mood.json'], 'risk on or risk off, with its real hit rate'],
+  ['newbiz', 'data', 'New businesses', 'renaissance/hubs/newbiz.html', ['new businesses page'], ['new businesses'], ['nq/hubs/newbiz.json'], 'where new companies start, by state and week'],
+  ['oddsboard', 'data', 'Odds board', 'renaissance/hubs/oddsboard.html', ['odds board page'], ['oddsboard'], ['nq/hubs/oddsboard.json'], 'what the prediction crowd says comes next'],
+  ['opening', 'data', 'The opening', 'renaissance/hubs/opening.html', ['the opening page', 'first 30 minutes page'], ['opening'], ['nq/hubs/opening.json'], 'the first 30 minutes and what each day became', 'H'],
+  ['overnight', 'data', 'Overnight', 'renaissance/hubs/overnight.html', ['overnight page', 'overnight hub'], ['overnight'], ['nq/hubs/overnight.json'], 'what the day did after a night like this one', 'H'],
+  ['power', 'data', 'Power', 'renaissance/hubs/power.html', ['power page', 'data center page', 'electricity page'], ['power', 'data centers'], ['nq/hubs/power.json'], 'electricity and data centers'],
+  ['release', 'data', 'Release day', 'renaissance/hubs/release.html', ['release day page'], ['release day'], ['nq/hubs/release.json'], 'every CPI, jobs and Fed decision day, and what NQ did'],
+  ['river', 'data', 'The river', 'renaissance/hubs/river.html', ['the river page', 'order river'], ['river'], ['nq/hubs/river.json'], 'contracts bought minus sold, day by day'],
+  ['roundnum', 'data', 'Round numbers', 'renaissance/hubs/roundnum.html', ['round numbers page', 'round number page'], ['round numbers'], ['nq/hubs/roundnum.json'], 'does NQ care about 27,000 or 27,500'],
+  ['seasons', 'data', 'Seasons', 'renaissance/hubs/seasons.html', ['seasons page', 'seasonality page'], ['seasons', 'seasonality'], ['nq/hubs/seasons.json'], 'month, weekday and hour, with luck marked'],
+  ['shortside', 'data', 'Short side', 'renaissance/hubs/shortside.html', ['short side page', 'short volume page'], ['short side', 'short volume'], ['nq/hubs/shortside.json'], 'daily short volume in big tech and QQQ', 'H'],
+  ['skyline', 'data', 'Skyline', 'renaissance/hubs/skyline.html', ['skyline page'], ['skyline'], ['nq/hubs/skyline.json'], 'five years of volume at each price, as a city'],
+  ['storm', 'data', 'Storm history', 'renaissance/hubs/storm.html', ['storm history page'], ['storm history'], ['nq/hubs/storm.json'], '36 years of the VIX as one hurricane'],
+  ['streaks', 'data', 'Streaks', 'renaissance/hubs/streaks.html', ['streaks page', 'habit crystals'], ['streaks'], [], 'every good habit as a growing crystal'],
+  ['stress', 'data', 'Stress', 'renaissance/hubs/stress.html', ['stress page', 'credit stress page'], ['stress'], ['nq/hubs/stress.json'], 'credit and funding strain as cracks in glass', 'H'],
+  ['tide', 'data', 'Tide of money', 'renaissance/hubs/tide.html', ['tide page', 'fed liquidity page'], ['tide'], ['nq/hubs/tide.json'], 'the cash the central bank leaves in the system'],
+  ['titans', 'data', 'Titans', 'renaissance/hubs/titans.html', ['titans page'], ['titans'], ['nq/hubs/titans.json'], 'what big tech sells, keeps and spends'],
+  ['localtrades', 'data', 'Local trades', 'renaissance/hubs/trades.html', ['local trades page'], ['local trades'], ['nq/hubs/trades.json'], 'what 20 local trades earn and how fast they grow'],
+  ['tradesky', 'data', 'Trade sky', 'renaissance/hubs/tradesky.html', ['trade sky page'], ['tradesky'], ['nq/hubs/tradesky.json'], "five years of ATLAS's tested trades as stars"],
+  ['wallet', 'data', 'The shopper', 'renaissance/hubs/wallet.html', ['the shopper page', 'consumer page'], ['shopper'], ['nq/hubs/wallet.json'], 'what Americans save, borrow and pay late'],
+  ['web', 'data', 'The web', 'renaissance/hubs/web.html', ['the web page of markets', 'web of markets'], ['web'], ['nq/hubs/web.json'], 'NQ tied to 12 markets, tight or loose'],
+  ['worldclock', 'data', 'World clock', 'renaissance/hubs/worldclock.html', ['world clock page'], ['worldclock'], ['nq/hubs/worldclock.json'], 'which markets are open, and how far NQ moves'],
   // JARVIS
   ['jarvis', 'jarvis', 'JARVIS', 'renaissance/more.html', ['jarvis page', 'jarvis tab'], ['jarvis', 'more'], ['renaissance/databrain.json'], 'ask anything, by voice or text'],
   ['super', 'jarvis', 'Supercomputer', 'renaissance/super.html', ['supercomputer', 'super computer', 'full screen jarvis', 'jarvis full screen', 'big screen jarvis'], ['supercomputer'], ['renaissance/databrain.json'], 'JARVIS full screen: talk to it, it types the answer, and it reads your Obsidian notes on this device'],
@@ -116,6 +165,10 @@ const T = [
   ['settings', 'jarvis', 'All settings', 'settings/', ['all settings', 'settings page', 'app settings'], ['settings', 'preferences', 'options'], [], 'looks, alerts and the PC link'],
   ['widget', 'jarvis', 'iPhone widget', 'widget/', ['iphone widget', 'home screen widget', 'widget page', 'phone widget', 'lock screen widget'], ['widget'], ['board/board.json'], 'puts your accounts on the iPhone Home Screen: 3 steps, free, about 2 minutes'],
   ['oldhome', 'jarvis', 'Old Home', 'renaissance/today.html', ['old home', 'old homepage', 'previous home', 'timeline page', "today's timeline"], ['timeline'], ['business/goals.json', 'board/board.json'], "the previous Home: today's timeline"],
+  ['salesroom', 'jarvis', 'Sales room', 'jarvis/bizpack/room.html', ['sales room page', 'practice sales call'], ['sales room'], ['jarvis/bizpack/calllist.json'], 'practise a sales call out loud with JARVIS', 'H'],
+  ['coach', 'jarvis', 'Trading coach', 'jarvis/coach/', ['trading coach page', 'trading lessons page'], ['trading coach', 'coach'], [], 'a 3-minute trading lesson a day and a quiz'],
+  ['memory', 'jarvis', 'My memory', 'renaissance/memory.html', ['my memory page', 'jarvis memory page'], ['memory'], [], 'people, promises and plans you told JARVIS, on this phone only'],
+  ['voice', 'jarvis', "JARVIS's voice", 'jarvis/voice.html', ['jarvis voice page', 'voice studio'], ['voice', 'voices'], ['jarvis/voices/clips.json'], 'hear the voices and pick the one you like'],
   // Planner
   ['today', 'planner', 'Today', 'renaissance/planner.html#daily', ['today page', 'daily page', 'daily planner', 'my day page', 'planner page', 'the planner'], ['today', 'planner', 'my day', 'daily', 'agenda'], [], "today's plan, focus, events and tasks"],
   ['thisweek', 'planner', 'This week', 'renaissance/planner.html#weekly', ['this week page', 'weekly page', 'weekly planner', 'week planner', 'planner week', 'weekly command'], ['this week', 'week', 'weekly', 'my week'], ['nq/news_week.json'], 'the week at a glance: tasks, events, weekly goals'],
@@ -136,6 +189,18 @@ const T = [
   ['audits', 'agency', 'Audits', 'agency/audit/', ['audits page', 'website audits', 'site audits', 'audit page', 'website checks'], ['audits', 'audit'], ['agency/audit/audits.json'], "what a lead's site gets wrong"],
   ['callscript', 'agency', 'Call script', 'agency/call.html', ['call script', 'calling script', 'sales script', 'caller page', 'cold call page', 'call page'], ['caller', 'script', 'calls'], ['agency/callscript.json', 'agency/callrules.json'], 'what to say on a call, the objections and the calling hours'],
   ['expert', 'agency', 'Website expert', 'agency/expert/', ['website expert', 'seo expert', 'expert page', 'playbook page', 'website playbook'], ['expert', 'playbook', 'playbooks'], ['agency/expert/playbook.json'], 'answers on websites, prices and SEO'],
+  ['ops', 'agency', 'Run the agency', 'agency/ops/', ['run the agency page', 'agency ops page'], ['agency ops'], ['agency/ops/services.json'], 'the next step for every client, service by service'],
+  ['clients', 'agency', 'Clients', 'agency/portal/desk.html', ['clients page', 'client desk'], ['clients', 'my clients'], ['agency/portal/price.json'], 'each client: the form, the progress page and the report'],
+  ['closing', 'agency', 'Closing room', 'agency/offers/close.html', ['closing room page'], ['closing room'], ['agency/offers/offers.json'], 'from the first question to a signed page'],
+  ['top100', 'agency', 'Top 100 prospects', 'agency/leads/top100.html', ['top 100 page', 'top 100 prospects page', 'top prospects'], ['top 100', 'prospects'], ['agency/leads/top100.json'], 'the best local shops to talk to first', 'H'],
+  ['reviews', 'agency', 'Reviews desk', 'agency/reviews/', ['reviews desk page', 'review cards'], ['reviews', 'reviews desk'], [], "review cards with a QR code for a client's customers, and reply drafts"],
+  ['seo', 'agency', 'SEO service', 'agency/seo/', ['seo service page', 'seo report page'], ['seo', 'seo service'], [], "check a client's page and make the report"],
+  ['campaigns', 'agency', 'Campaigns', 'agency/email/', ['campaigns page', 'email campaigns'], ['campaigns'], [], 'email and text campaigns to copy for 12 trades'],
+  ['social', 'agency', 'Social posts', 'agency/social/', ['social posts page'], ['social', 'social posts'], [], 'a month of posts for a client, ready to use'],
+  ['ads', 'agency', 'Ads service', 'agency/ads/', ['ads service page', 'google ads page', 'facebook ads page'], ['ads', 'ads service'], [], 'Google and Facebook ads from one short brief'],
+  ['film', 'agency', 'Film studio', 'agency/kit/film/', ['film studio page'], ['film studio', 'films'], [], "looping films with the client's own words"],
+  ['makesite', 'agency', 'Make a site', 'agency/factory/make.html', ['make a site page', 'site maker'], ['make a site'], ['agency/factory/samples.json'], 'fill in one form, get twelve website looks', 'H'],
+  ['leadlists', 'agency', 'Lead lists', 'agency/leads/index.html', ['lead lists page'], ['lead lists', 'lead list'], ['agency/leads/summary.json', 'agency/leads/checked.json'], 'local businesses by town, checked by a robot'],
   // Personal: on this phone only
   ['personal', 'personal', 'Personal', 'renaissance/personal.html', ['personal page', 'personal tab', 'personal dashboard'], ['personal'], [], 'your schedule, bills, dates and links, on this phone only', 'P'],
   ['work', 'personal', 'Work schedule', 'renaissance/personal.html#work', ['work schedule', 'work page', 'shifts page', 'shift schedule'], ['work', 'shifts', 'shift'], [], 'your shifts, the next one counting down', 'P'],
@@ -145,15 +210,50 @@ const T = [
   ['backup', 'personal', 'Lock and backup', 'renaissance/personal.html#backup', ['lock and backup', 'lock & backup', 'backup page', 'passcode page', 'passcode lock'], ['backup', 'lock', 'passcode'], [], 'the passcode lock and moving your data to the PC', 'P'],
 ];
 const link = (href, label) => ({ href: SITE + href, label });
+/* the hubs whose data file holds the finding (hub() in the pack). No headline in the file -> the sentence here, from the same numbers the page prints */
+const HUBS = ['auctions', 'barrel', 'bigmoney', 'bubble', 'canyon', 'chips', 'closemath', 'cryptopulse', 'daydna', 'dollar', 'economy', 'engine', 'evals', 'expiry', 'fedvoice', 'flood', 'graveyard', 'headlines', 'heartbeat', 'insiders', 'localmap', 'magnets', 'margin', 'mood', 'newbiz', 'oddsboard', 'opening', 'overnight', 'power', 'release', 'river', 'roundnum', 'seasons', 'shortside', 'skyline', 'storm', 'stress', 'tide', 'titans', 'localtrades', 'tradesky', 'wallet', 'web', 'worldclock'];
+const ymdOf = (v) => { const t = String(v || ''), m = /^(\d{4})(?:-(\d\d))?$/.exec(t); if (m) return new Date(Date.UTC(+m[1], m[2] ? +m[2] : 12, 0)).toISOString().slice(0, 10); if (/^\d{4}-\d\d-\d\d/.test(t)) return t; const d = Date.parse(t); return /[a-z]/i.test(t) && Number.isFinite(d) ? new Date(d).toISOString() : t; };
+const sg1 = (v) => (v > 0 ? '+' : '') + v.toFixed(1), bnT = (v) => (v >= 1000 ? '$' + (v / 1000).toFixed(2) + ' trillion' : '$' + n0(v) + ' billion');
+const SAY = {
+  bubble: (j) => `The Nasdaq costs ${j.now.ratio.toFixed(1)} times its average price for company profits. At the 2000 top it was ${j.then.ratio.toFixed(1)}.`,
+  canyon: (j) => { const l = j.ladder.find((x) => x.at === 10); return `The Nasdaq is ${j.now.d > 0 ? `${j.now.d}% below its record` : 'at its record'}. Since 1971 it fell 10% or more ${l.n} times, and ${l.to['20']} of those went past 20%.`; },
+  chips: (j) => { const k = j.last.days - j.year_ago.days; return `Ten big chip companies sold ${bnT(j.last.sales)} in the latest quarter (${j.last.q}), ${j.last.yoy >= 0 ? 'up' : 'down'} ${n0(Math.abs(j.last.yoy))}% in a year. Unsold stock is ${Math.abs(k) < 5 ? 'steady' : k > 0 ? 'building' : 'shrinking'} at ${n0(j.last.days)} days.`; },
+  evals: (j) => `A simulator of 10,000 made-up tries, no real account. ${j.plans.map((p) => `${p.name}: make ${usd(p.eval.target)} before losing ${usd(p.eval.dd)}`).join('. ')}.`,
+  expiry: (j) => { const l = Object.values(j.kinds), held = l.filter((x) => x.way.v2 === 'real' || x.size.v2 === 'real').length; return held ? `${held} of the ${l.length} kinds of calendar day move NQ beyond luck.` : `None of the ${l.length} kinds of calendar day moves NQ in a way that held up: not expiry, not month end, not holidays.`; },
+  flood: (j) => `There is ${n0(j.now.m2)} times the money of 1971, and the Nasdaq is ${n0(j.now.nq)} times higher. After fast money growth the next year averaged ${sg1(j.followed.rows[3].mean)}%, against ${sg1(j.followed.all.mean)}% normally.`,
+  insiders: (j) => `In the last 12 months insiders at the 15 biggest names reported ${n0(j.total.s)} sales and ${plural(j.total.b, 'purchase')}. That gap is normal: they are paid in stock.`,
+  margin: (j) => `Investors owe their brokers ${bnT(j.now.debt)}, ${j.now.below > 0.5 ? `${n0(j.now.below)}% under the record` : 'a record'}. It grew ${n0(j.now.yoy)}% in a year. The year after 30% growth or more averaged ${sg1(j.followed.rows[3].mean)}% for the Nasdaq.`,
+  newbiz: (j) => `${n0(j.us.now)} filings to start a business in the last four weeks of data${j.us.ago ? `, ${n0(Math.abs(100 * (j.us.now / j.us.ago - 1)))}% ${j.us.now < j.us.ago ? 'fewer' : 'more'} than a year before` : ''}. About ${n0(j.formed.pct)} in 100 had a payroll within a year.`,
+  opening: (j) => `Over ${n0(j.all.n)} full days, NQ closed above its first 30 minutes ${n0(j.all.above.p)} times in 100, inside them ${n0(j.all.inside.p)} and below them ${n0(j.all.below.p)}. The page shows what each kind of open became.`,
+  power: (j) => `The US is putting $${n0(j.dc.now)} billion a year into data centers, ${n0(Math.abs(j.dc.now / j.dc.ago - 1) * 100)}% ${j.dc.now >= j.dc.ago ? 'more' : 'less'} than a year ago. The electricity it makes is ${j.wires.yoy >= 0 ? 'up' : 'down'} ${n0(Math.abs(j.wires.yoy), 1)}%.`,
+  river: (j) => `Over ${n0(j.day.n)} recorded days, the day after a push went the same way ${n0(j.nextDay.same)} times in ${n0(j.nextDay.n)}: a day's bought minus sold did not tell the next day.`,
+  roundnum: (j) => { const h = j.family['500'].hold; return `NQ treats 27,500 like any other price. Round levels held ${n0(h.v * 100)} times in 100, random prices ${n0(h.luck * 100)}.`; },
+  seasons: (j) => { const r = j.say.filter((x) => x.v === 'real'); return `${j.say.length} calendar sayings were checked. ${r.length ? `Held up: ${r.map((x) => x.t).join('; ')}.` : 'None held up.'} The rest were luck, faded or unsure.`; },
+  shortside: (j) => { const b = j.big.filter((x) => x > 0), v = b[b.length - 1]; return `${n0(v / 10)}% of the volume in 15 big tech names was sold short on the last day on file; the average over ${n0(b.length)} days is ${n0(b.reduce((a, x) => a + x, 0) / b.length / 10)}%. A market maker's sale counts as short too, so it is not all bets.`; },
+  storm: (j) => { const o = j.s30.once; return `The VIX last closed at ${j.last} (${String(j.band).toLowerCase()}). After the first close above 30, the Nasdaq was higher a year later ${o.ups} of ${o.y1.n} times (${o.y1.up}%). From any day: ${j.all.y1.up}%.`; },
+  localtrades: (j) => { const by = (k) => j.trades.slice().sort((a, b) => b[k] - a[k])[0], g = by('shops_since19'), w = by('shops_net19'); return `${g.k} grew the most: ${n0(g.shops_since19)}% more shops with staff than in 2019. The most new shops: ${w.k.toLowerCase()}, ${n0(w.shops_net19)} more.`; },
+};
+/* the agency's page-makers: what they do, and the key their work is saved under on this phone */
+const TOOLS = {
+  reviews: ["Makes review cards with a QR code for a client's customers, and drafts replies to reviews for you to read and post yourself.", 'agency.reviews.v1'],
+  seo: ["Checks a client's page for what keeps it off Google and makes the report you can show them.", 'olympus.agency.seo'],
+  campaigns: ['Email and text campaigns for 12 trades. You copy them; nothing is sent from here.', 'agency.email.v1'],
+  social: ['A month of posts for a client, with pictures, ready to download. Nothing is posted from here.', 'agency.social.v1'],
+  ads: ['Google and Facebook ads from one short brief, ready to copy. Nothing is bought from here.', 'agency.ads.v1'],
+  film: ["Short looping films with the client's own words, made on this phone and saved as a video.", 'olympus.agency.film'],
+};
+
 export const PAGES = T.map(([id, area, name, href, strong, weak, files, does, fl]) => ({ id, area, name, href, strong: [name.toLowerCase()].concat(strong), weak, files, does, private: /P/.test(fl || ''), heavy: /H/.test(fl || '') }));
 export const AREAS = { trading: 'Trading', data: 'Data', jarvis: 'JARVIS', planner: 'Planner', money: 'Money', agency: 'Agency', personal: 'Personal' };
 const BY = new Map(PAGES.map((p) => [p.id, p]));
 /* a name that is one everyday word names the page only next to "page" or right after "open" ("what's on today" is not the Today page) */
-const PLAIN = new Set(['trading', 'activity', 'replay', 'alerts', 'kalshi', 'data', 'jarvis', 'today', 'this week', 'tasks', 'goals', 'money', 'payouts', 'ledger', 'taxes', 'agency', 'audits', 'personal', 'bills', 'live trades', 'important dates']);
+const PLAIN = new Set(['trading', 'activity', 'replay', 'alerts', 'kalshi', 'data', 'jarvis', 'today', 'this week', 'tasks', 'goals', 'money', 'payouts', 'ledger', 'taxes', 'agency', 'audits', 'personal', 'bills', 'live trades', 'important dates',
+  'headlines', 'heartbeat', 'insiders', 'overnight', 'power', 'seasons', 'skyline', 'stress', 'streaks', 'titans', 'clients', 'campaigns', 'the opening', 'the dollar', 'the web', 'the river', 'the shopper', 
+  'big money', 'borrowed money', 'release day', 'expiry days', 'round numbers', 'short side', 'local trades', 'new businesses', 'treasury auctions', 'my memory', 'social posts', 'lead lists', 'make a site']);
 
 /* ------------------------------------------------------------------------------------------------ the words of a question */
 export const N = (q) => ' ' + String(q || '').toLowerCase().replace(/[’‘`]/g, "'").replace(/\b(what|who|how|where|when|that|it|here|there)'s\b/g, '$1 is').replace(/([a-z0-9])'s\b/g, '$1').replace(/'/g, '')
-  .replace(/\border ?-?flow\b/g, 'order flow').replace(/[^a-z0-9$%&#+/-]+/g, ' ').replace(/\s+/g, ' ').trim() + ' ';
+  .replace(/\border ?-?flow\b/g, 'order flow').replace(/(\d)\.(?=\d)/g, '$1\u0002').replace(/(^|[^\da-z])\.(?=\d)/g, '$10\u0002').replace(/[^a-z0-9$%&#+/\u0002-]+/g, ' ').replace(/\u0002/g, '.').replace(/\s+/g, ' ').trim() + ' ';      // 0.25 stays 0.25: it once became 25
 const PW = '(pages?|dashboards?|screens?|tabs?|hubs?|sections?)';
 const has = (n, w) => n.indexOf(' ' + N(w).trim() + ' ') >= 0;
 const LEAD = '(please |pls |hey |ok |jarvis |can you |could you |would you |will you |i want to |i wanna |i need to |i would like to |let me |lets |just )*';
@@ -208,7 +308,7 @@ function coOf(n) { const k = Object.keys(CO).find((x) => n.indexOf(' ' + x + ' '
 const ALL5 = ['zlarior', 'atlas', 'fresh25', 'rapid1', 'rapid2'];
 function accountsOfQ(q) {
   const n = N(q);
-  if (/ (all|every|each|5|five) (of )?(my |the )?accounts? /.test(n)) return ALL5.slice();
+  if (/ (all|every|each|5|five) (of )?(my |the )?accounts? | compare (my |the |our )(mffu |prop |trading )?accounts /.test(n)) return ALL5.slice();
   if (/ (two|2|both|the|my) (mffu )?(rapid|rapids) (eod )?(25k )?(accounts|evals|ones|25ks) | rapids /.test(n)) return ['rapid1', 'rapid2'];
   if (/ (two|2|both) zlarior/.test(n)) return ['zlarior', 'fresh25'];
   if (/ (all|my|the) (4 |four )?evals /.test(n)) return ['zlarior', 'fresh25', 'rapid1', 'rapid2'];
@@ -265,7 +365,7 @@ function pageJob(text) {
 const S = (props, req) => ({ type: 'object', properties: props, required: req || [] });
 const STR = (description, extra) => ({ type: 'string', description, ...(extra || {}) });
 export const DEFS = [
-  { name: 'list_dashboards', description: 'Every page of Olympus (63), or those of one area, with what each shows. Use it to find the right page.', parameters: S({ area: STR('One area, or leave out for all.', { enum: Object.keys(AREAS) }) }) },
+  { name: 'list_dashboards', description: 'Every page of Olympus, or those of one area, with what each shows. Use it to find the right page.', parameters: S({ area: STR('One area, or leave out for all.', { enum: Object.keys(AREAS) }) }) },
   { name: 'read_dashboard', description: 'What one page shows right now: exact numbers with source and age. Name it in plain words: "MFFU center", "Liquidity map", "Rates & Fed", "Money plan", "Agency".', parameters: S({ name: STR('The page.'), question: STR('What he wants from it: finds the matching rows too.') }, ['name']) },
   { name: 'search_olympus', description: 'Search all pages, the research write-ups, every tested idea and the calendar. Ranked, each with its page.', parameters: S({ query: STR('A few words.') }, ['query']) },
   { name: 'compare', description: 'Two accounts ("Rapid EOD 25K" and "Rapid EOD 25K #2"), the two strategies ("LIT" and "ATLAS") or two pages side by side, exact numbers.', parameters: S({ a: STR('First.'), b: STR('Second.') }, ['a', 'b']) },
@@ -326,7 +426,7 @@ export function createReachPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the Planner (plancore.js, this phone) */
   async function planner() {
-    const PC = await mod('../renaissance/plancore.js?v=6'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
+    const PC = await mod('../renaissance/plancore.js?v=7'), list = sjson('ren.planner.tasks'), raw = sjson('ren.planner.v2');
     if (!PC) return null;
     const has1 = Array.isArray(list) || isObj(raw), tasks = PC.normTasks(Array.isArray(list) ? list : []), st = PC.normState(raw), t = day();
     return { PC, has: has1, tasks, st, day: t, L: PC.lists(tasks, t) };
@@ -341,6 +441,13 @@ export function createReachPack(opts) {
   };
   const noPlan = (what) => ({ text: `Nothing is saved on the Planner on this phone yet, so ${what}. Open it and add the first one.`, facts: { saved: 0 }, ...PL });
   const names = (l, n) => l.slice(0, n || 5).map((x) => words1(x.text || x.title || x.name, 80));
+
+  const hub = async (id) => {
+    const p = BY.get(id), j = await get(p.files[0]); if (!j) return gone(p.name, p.files[0]);
+    let t = ''; try { t = SAY[id] ? SAY[id](j) : j.headline || j.one || ''; } catch (_) { t = ''; } if (!t || typeof t !== 'string') return null;
+    const at = ymdOf(j.asof || j.asof_et || j.checked || j.to || j.made);
+    return { text: words1(t, 600), facts: { finding: words1(t, 240), data_to: at.slice(0, 10) }, ...from(p.name, at) };
+  };
 
   /* ---------------------------------------------------------------------------------------------- one reader per page
      -> { text (plain words, $ first), facts (small exact JSON), from, ms (the time of the data), private?, nodata?, visual? } */
@@ -466,7 +573,7 @@ export function createReachPack(opts) {
     async vol() {
       const j = await get('nq/hubs/vol.json'); if (!j) return gone('the Volatility weather', 'nq/hubs/vol.json');
       const l = obj(j.latest), f = obj(j.expected);
-      return { text: `VIX ${n0(arr(l.vix)[1], 2)}, VXN ${n0(arr(l.vxn)[1], 2)}: ${obj(j.level).word}. Expect about ${n0(f.pts)} NQ points a day. ${words1(obj(j.term).words)}`, facts: { vix: arr(l.vix)[1], vxn: arr(l.vxn)[1], vix_9_day: arr(l.vix9d)[1], vix_3_month: arr(l.vix3m)[1], word: obj(j.level).word, higher_than_pct_of_days: obj(j.level).pctl, expected_pts: f.pts, days_like_this_range_pts: { low: obj(j.analog).p25, middle: obj(j.analog).p50, high: obj(j.analog).p75, days: obj(j.analog).n }, forecast: arr(j.forecast).map((x) => ({ day: x.d, level: x.level, why: x.why })) }, ...from('Volatility weather (CBOE)', j.asof), visual: { kind: 'gauge', title: 'VXN against every day since 2021', unit: '%', data: { value: obj(j.level).pctl, min: 0, max: 100, words: obj(j.level).word }, from: 'Volatility weather' } };
+      return { text: `VIX ${n0(arr(l.vix)[1], 2)}, VXN ${n0(arr(l.vxn)[1], 2)}: ${obj(j.level).word}. Options price NQ to close about ${n0(f.pts)} points up or down from here next session; top to bottom a day is usually wider. ${words1(obj(j.term).words)}`, facts: { vix: arr(l.vix)[1], vxn: arr(l.vxn)[1], vix_9_day: arr(l.vix9d)[1], vix_3_month: arr(l.vix3m)[1], word: obj(j.level).word, higher_than_pct_of_days: obj(j.level).pctl, expected_pts: f.pts, days_like_this_range_pts: { low: obj(j.analog).p25, middle: obj(j.analog).p50, high: obj(j.analog).p75, days: obj(j.analog).n }, forecast: arr(j.forecast).map((x) => ({ day: x.d, level: x.level, why: x.why })) }, ...from('Volatility weather (CBOE)', j.asof), visual: { kind: 'gauge', title: 'VXN against every day since 2021', unit: '%', data: { value: obj(j.level).pctl, min: 0, max: 100, words: obj(j.level).word }, from: 'Volatility weather' } };
     },
     async calendar() {
       const j = await get('nq/hubs/events.json'), nw = await get('nq/news_week.json'); if (!j && !nw) return gone('the Event clock', 'nq/hubs/events.json');
@@ -606,7 +713,7 @@ export function createReachPack(opts) {
         : { text: `Two eval costs on file: ${a.map((x) => `${usdc(x.price)} for the ${words1(x.name, 50)}`).join(', ')}, ${usdc(cost)} in all. You have typed nothing into the Ledger on this phone yet.`.replace('Two eval costs', plural(a.length, 'eval cost')), facts: { eval_costs: a.map((x) => ({ what: x.name, usd: x.price, day: x.paid })), total_usd: Math.round(cost * 100) / 100, your_prices_usd: Object.fromEntries(Object.values(P).map((x) => [x.name, x.price_owner])) }, ...from('Your real MFFU prices', obj(obj(j).source).built) };
     },
     async taxes() {
-      const B = await mod('./biz.js?v=b21'), pct = B ? B.TAX_PCT : 30, keep = B ? B.SPLIT : 0.8, nx = B ? B.nextTaxDate(day()) : null, mine = 1000 * keep, pot = Math.round(mine * pct / 100);
+      const B = await mod('./biz.js?v=b22'), pct = B ? B.TAX_PCT : 30, keep = B ? B.SPLIT : 0.8, nx = B ? B.nextTaxDate(day()) : null, mine = 1000 * keep, pot = Math.round(mine * pct / 100);
       return { text: `Set ${pct}% of every payout aside. A $1,000 payout is ${usd(mine)} to you, ${usd(pot)} to the tax pot, ${usd(mine - pot)} yours.${nx ? ` Next estimated-tax date: ${dn(nx)}.` : ''} Education, not tax advice.`, facts: { set_aside_pct: pct, example: { payout_usd: 1000, to_you_usd: mine, tax_pot_usd: pot, yours_usd: mine - pot }, next_estimated_tax_date: nx }, from: "The Taxes page's rule and the IRS dates", ms: null, visual: { kind: 'split', title: 'A $1,000 payout', unit: '$', data: { parts: [['MFFU', 1000 - mine], ['Tax pot', pot], ['Yours', mine - pot]] }, from: "The Taxes page's rule" } };
     },
     async agency() {
@@ -640,6 +747,65 @@ export function createReachPack(opts) {
       const f = arr(j.offers);
       return { text: `The website playbook: ${plural(f.length, 'offer')} with prices, ${plural(arr(j.niches).length, 'trade')} and ${plural(arr(j.cards).length, 'how-to card')}. ${f[0] ? `A ${String(f[0].name).toLowerCase()} usually sells for ${usd(f[0].usd_low)} to ${usd(f[0].usd_high)}.` : ''}`, facts: { offers: f.slice(0, 8).map((x) => ({ name: x.name, from_usd: x.usd_low, to_usd: x.usd_high, monthly_from_usd: x.mo_low, days: x.days })), trades: arr(j.niches).map((x) => x.name), cards: arr(j.cards).map((x) => x.title) }, ...from('The website playbook', j.updated) };
     },
+    /* the hubs of 12-26 (HUBS): the finding in the page's own words (headline / one), or the sentence below built from the page's own numbers */
+    ...Object.fromEntries(HUBS.map((id) => [id, () => hub(id)])),
+    async lifemap() {
+      const C = await mod('../renaissance/hubs/lifecore.js?v=1'), d = C && C.read({ getItem: sget }), src = { from: 'Your Planner (this phone)', ms: null, private: !planOpen() }; if (!C) return null;
+      const f = arr(C.findings(C.lifeMap(d, now()))).map((x) => words1(typeof x === 'string' ? x : obj(x).t || obj(x).text || obj(x).say, 200)).filter(Boolean);
+      return { text: f.length ? f.slice(0, 3).join(' ') : 'The Life map draws your time, habits and goals from the Planner on this phone. There is not enough saved yet to draw a line.', facts: { findings: f.length, tasks: arr(d.tasks).length }, ...src };
+    },
+    async streaks() {
+      const C = await mod('../renaissance/hubs/lifecore.js?v=1'), src = { from: 'Your Planner (this phone)', ms: null, private: !planOpen() }; if (!C) return null;
+      const s = obj(C.streaks(C.read({ getItem: sget }), now())), l = arr(s.list);
+      return { text: l.length ? words1(String(C.sayStreaks(s)), 300) : 'No habit is saved on this phone yet. Open Streaks and plant the first one: every day you do it, the crystal grows.', facts: { habits: l.length }, ...src };
+    },
+    async memelab() {
+      const [t, m, k] = await Promise.all([get('memelab/data/tests.json'), get('memelab/data/money.json'), get('memelab/data/paper.json')]); if (!t && !m) return gone('the Meme lab', 'memelab/data/tests.json');
+      return { text: `Paper only, no wallet. ${t ? `${n0(t.passed)} of ${n0(t.tested)} tested ideas passed.` : ''} ${words1(obj(m).answer, 300)} ${k ? `The paper desk has ${usd(k.equity)} of the ${usd(k.start)} it started with.` : ''}`.replace(/ +/g, ' ').trim(), facts: { ideas_tested: obj(t).tested, passed: obj(t).passed, paper_start_usd: obj(k).start, paper_now_usd: obj(k).equity, paper_only: true }, ...from('The Meme lab files', obj(t).made || obj(m).made) };
+    },
+    async salesroom() {
+      const j = await get('jarvis/bizpack/calllist.json'); if (!j) return gone('the Sales room', 'jarvis/bizpack/calllist.json');
+      return { text: `Practise a sales call out loud: JARVIS plays the shop owner and pushes back. ${n0(j.n)} real shops are on the call list to practise for. First: ${arr(j.leads).slice(0, 3).map((x) => `${x.name} (${x.town})`).join(', ')}.`, facts: { shops_on_the_list: j.n, first: arr(j.leads).slice(0, 5).map((x) => ({ name: x.name, town: x.town, trade: x.trade, why: x.why })) }, ...from('The call list', j.as_of) };
+    },
+    async coach() {
+      const L = await mod('./coach/lessons.js'), n = arr(obj(L).LESSONS).length, begun = !!sget('jarvis.coach.v1'); if (!n) return null;
+      return { text: `${n} short trading lessons with a quiz, about 3 minutes a day. ${begun ? 'Your progress is saved on this phone: open it for today\'s lesson.' : 'You have not started on this phone yet: open it for the first lesson.'}`, facts: { lessons: n, started_on_this_phone: begun }, from: 'The Trading coach', ms: null };
+    },
+    async memory() {
+      const n = arr(obj(sjson('jarvis.memory.v1')).items).length;
+      return { text: n ? `JARVIS remembers ${plural(n, 'thing')} you told him, on this phone only. Open My memory to read, change or delete any of them.` : 'Nothing is saved in My memory on this phone yet. Say "remember that ..." and it lands there.', facts: { saved_on_this_phone: n }, from: 'My memory (this phone)', ms: null, private: true };
+    },
+    async voice() {
+      const j = await get('jarvis/voices/clips.json'), v = Object.keys(obj(obj(j).voices)); if (!v.length) return gone("JARVIS's voice", 'jarvis/voices/clips.json');
+      return { text: `${plural(v.length, 'voice')} to hear and pick from: ${v.map((x) => x[0].toUpperCase() + x.slice(1)).join(', ')}. The choice stays on this phone.`, facts: { voices: v }, ...from('The voice list', j.made) };
+    },
+    async ops() {
+      const j = await get('agency/ops/services.json'), l = arr(obj(j).services); if (!l.length) return gone('Run the agency', 'agency/ops/services.json');
+      return { text: `${plural(l.length, 'service')}, each with its steps and the next thing to do per client: ${l.map((x) => x.title).join(', ')}.`, facts: { services: l.map((x) => ({ name: x.title, steps: arr(x.steps).length })) }, from: 'The service list', ms: null };
+    },
+    async clients() {
+      const l = arr(obj(sjson('agency.clients.v1')).list).filter(isObj), real = l.filter((x) => !x.sample).length, p = await get('agency/portal/price.json'), k = obj(obj(p).package);
+      return { text: `${real ? `${plural(real, 'client')} on this phone.` : 'No client is saved on this phone yet.'} Each one gets a form, a progress page and a report.${k.setup ? ` The ${k.name} is ${usd(k.setup)} + ${usd(k.monthly)} a month.` : ''}`, facts: { clients_on_this_phone: real, setup_usd: k.setup, monthly_usd: k.monthly }, from: 'Your client desk (this phone)', ms: null, private: true };
+    },
+    async closing() {
+      const j = await get('agency/offers/offers.json'), k = arr(obj(j).packages); if (!k.length) return gone('the Closing room', 'agency/offers/offers.json');
+      return { text: `Walks a call from the first question to a signed page. The prices it uses: ${k.map((x) => `${x.name} ${usd(x.price)} + ${usd(x.monthly)} a month`).join(', ')}.`, facts: { prices: k.map((x) => ({ name: x.name, setup_usd: x.price, monthly_usd: x.monthly })) }, ...from('The price list', j.as_of) };
+    },
+    async top100() {
+      const j = await get('agency/leads/top100.json'), l = arr(obj(j).leads); if (!l.length) return gone('the Top 100', 'agency/leads/top100.json');
+      return { text: `${plural(l.length, 'shop')} picked out of ${n0(j.looked_at)} checked. Talk to these first: ${l.slice(0, 3).map((x) => `${x.name} in ${x.town} (${first(obj(arr(x.facts)[0]).t)})`).join('; ')}.`, facts: { looked_at: j.looked_at, first: l.slice(0, 8).map((x) => ({ rank: x.rank, name: x.name, town: x.town, trade: x.trade, why: obj(arr(x.facts)[0]).t, offer: obj(x.pkg).name })) }, ...from('The checked lead list', j.checked) };
+    },
+    async makesite() {
+      const j = await get('agency/factory/samples.json'), l = arr(obj(j).samples); if (!l.length) return gone('Make a site', 'agency/factory/samples.json');
+      return { text: `Fill in one form and get twelve website looks for a client. ${plural(l.length, 'made-up client')} to try it with: ${l.map((x) => x.name).slice(0, 4).join(', ')}.`, facts: { looks: 12, samples: l.length }, from: 'The site maker', ms: null };
+    },
+    async leadlists() {
+      const [s, c] = await Promise.all([get('agency/leads/summary.json'), get('agency/leads/checked.json')]); if (!s) return gone('the Lead lists', 'agency/leads/summary.json');
+      const k = obj(obj(c).callers);
+      return { text: `${n0(s.n)} leads found, ${n0(obj(s.pipe).called)} called. ${words1(s.next, 200)}${k.asked ? ` The robot checked ${n0(k.asked)} of them: ${n0(k.has_site)} do have a site after all.` : ''}`, facts: { leads: s.n, called: obj(s.pipe).called, checked: k.asked, have_a_site: k.has_site, next: s.next }, ...from('The lead lists', obj(c).checked || s.t) };
+    },
+    /* the agency's tools: nothing to read but what they make, and whether something is saved here */
+    ...Object.fromEntries(Object.entries(TOOLS).map(([id, [text, key]]) => [id, async () => { const on = !!sget(key); return { text: `${text} ${on ? 'Your last work is saved on this phone.' : 'Nothing is saved on this phone yet.'}`, facts: { tool: true, saved_on_this_phone: on }, from: 'The tool itself (this phone)', ms: null }; }])),
     /* Personal: connect.js reads this phone's card; the answer never goes to an AI provider */
     async personal() {
       const [a, b, c, d] = await Promise.all([con('personal page', 'Personal'), con('when do I work next', 'Personal'), con('what bills are due', 'Personal'), con('important dates', 'Personal')]);
@@ -721,12 +887,13 @@ export function createReachPack(opts) {
   }
 
   /* ---------------------------------------------------------------------------------------------- the six jobs: each -> a reply + `result` for the model */
+  let Think = null;
   const rep = (intent, text, x) => { const t = safe(say1(text)); return { text: t, say: sayOf(t.replace(/\n+/g, ' ')), links: [], intent, from: '', private: false, steps: [], ...(x || {}) }; };
 
   function list(area) {
     const a = AREAS[area] ? area : null, ps = PAGES.filter((p) => !a || p.area === a), by = Object.keys(AREAS).map((k) => [k, PAGES.filter((p) => p.area === k)]);
     return { ...rep('r_list', a ? `${AREAS[a]} has ${plural(ps.length, 'page')}: ${ps.map((p) => p.name).join(', ')}.` : `Olympus has ${PAGES.length} pages in ${by.length} areas.\n${by.map(([k, l]) => `${AREAS[k]} (${l.length}): ${l.map((p) => p.name).join(', ')}`).join('\n')}`, { from: 'The page map', links: a ? ps.slice(0, 3).map((p) => link(p.href, p.name)) : [] }),
-      result: { pages: a ? ps.map((p) => ({ name: p.name, shows: p.does })) : Object.fromEntries(by.map(([k, l]) => [AREAS[k], l.map((p) => p.name)])), count: ps.length } };
+      result: { pages: a && ps.length > 30 ? ps.map((p) => p.name) : a ? ps.map((p) => ({ name: p.name, shows: p.does })) : Object.fromEntries(by.map(([k, l]) => [AREAS[k], l.map((p) => p.name)])), count: ps.length } };
   }
   const unknown = (name) => { const c = rankPages(name).slice(0, 3).map((x) => x.page); return { ...rep('r_unknown', `I have no page called "${words1(name, 60)}".${c.length ? ` Closest: ${c.map((p) => p.name).join(', ')}.` : ' Ask for the list of pages.'}`, { links: c.map((p) => link(p.href, p.name)), from: 'The page map' }), result: { error: 'no such page', closest: c.map((p) => p.name) } }; };
   function open(p, whole) {
@@ -751,6 +918,7 @@ export function createReachPack(opts) {
 
   async function compareAccounts(keys) {
     const W = await world(), rs = keys.map((k) => W.rows.find((r) => r.key === k)).filter(Boolean); if (rs.length < 2) return null;
+    if (rs.length > 2 && Think) { const v = await Think.accounts('r_compare'); if (v) return v; }      // three or more: the verdict first, then the rows
     const x = rs.map((r) => acctRow(W, r)), ls = rs.map(acctLine), ev = rs.filter((r) => !r.funded && r.go != null).sort((a, b) => a.go - b.go), rm = rs.filter((r) => r.room != null).sort((a, b) => b.room - a.room);
     if (ev.length > 1) ls.push(`Closest to passing: ${ev[0].name}, ${usd(ev[1].go - ev[0].go)} less to go than ${ev[1].name}.`);
     if (rm.length > 1) ls.push(`Most room: ${rm[0].name}, ${usd(rm[0].room - rm[rm.length - 1].room)} more than ${rm[rm.length - 1].name}.`);
@@ -888,6 +1056,10 @@ export function createReachPack(opts) {
   /* these readers go to book.js too (chain.js: reachPack.C) */
   const BOOK_C = { get, getText, world, weeks, Q, usd, usd2, n0, dn, plural, first, needs, oddsOf, day, addDays, acctSrc, from, RAPID25, since: (ms) => ago((now() - ms) / 1000),
     reply: (id, r) => { const p = r.page && BY.get(r.page), h = AG_PAGE(id); return rep(id, r.text, { from: words1(r.from || '', 200), private: !!r.private, links: h ? [link(h[0], h[1])] : p ? [link(p.href, 'Open ' + p.name)] : arr(r.links).slice(0, 3), steps: p ? [`Read ${p.name}`] : [] }); } }, know = createKnow(BOOK_C); BOOK_C.know = know;
-  return { C: BOOK_C, id: 'reach', defs: DEFS, pick, run, match, ask, read, search: (q) => search(q), whatsNew, PAGES, know, canon, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
+  /* think.js: the questions that need several pages and a choice ("what should I do next and why", "research why LIT is losing"), asked before the one-page rules */
+  Think = createThinker({ get, world, read, usd, n0, plural, first, sentences, oddsOf, dn, day, from, rep, link, words1, terms, rankPages, findPage, planner, planOpen, accountsIn, acctSrc, Q, N, fit, clean, hidden: HIDDEN, now, onStep: o.onStep });
+  const match1 = (text) => (GUARD.test(N(text)) ? null : Think.match(text)) || match(text);
+  const ask1 = async (text) => { const t = GUARD.test(N(text)) ? null : Think.match(text); if (t) { const r = await Think.ask(text); if (r && r.text) { const { result, ...reply } = r; return reply; } } return match(text) ? ask(text) : null; };
+  return { think: Think.pack(), C: BOOK_C, id: 'reach', defs: DEFS, pick, run, match: match1, ask: ask1, read, search: (q) => search(q), whatsNew, PAGES, know, canon, prep, fits: (q, r) => why(q, { ...r, tradingOn }) === true, why };
 }
 export default createReachPack;

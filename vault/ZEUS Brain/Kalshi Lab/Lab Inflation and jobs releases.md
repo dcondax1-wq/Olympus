@@ -11,13 +11,13 @@ rank: 9
 # Inflation and jobs releases
 
 > [!abstract] Rank 9 · theoretically valid
-> No edge shown.
+> Nothing proven. Not the same as proven worthless: there are few releases a year.
 
 **The idea.** A public nowcast could beat the crowd.
 
 **How.** Compare the nowcast with the ladder a day before.
 
-**What the test says.** Study of Nov 13 in this repo: +5.1% per $1 but anywhere from -18% to +29%, and the nowcast forecasts worse than the price.
+**What the test says.** 12-26: 40 rules on the inflation, jobs and growth releases. Betting the public nowcast lost 2.4% per $1 (360 bets). The best rule made +13.5% on 173 bets, less than luck alone reaches over 40 tries. On inflation the price was closer than the nowcast every time.
 
 | Number | Value |
 |---|---|

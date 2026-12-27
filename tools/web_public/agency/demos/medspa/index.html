@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Halden Skin Studio · med spa (sample site)</title>
+<meta name="description" content="Sample website for a made-up med spa: go down through the skin and see how deep each treatment works, what it feels like and what it costs.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f4f8f7">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f4f4c'/%3E%3Cpath d='M0 12c6-5 10 4 16 0s10-4 16 0' stroke='%23fff' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='21' r='3' fill='%23f0b8ae'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/tenor-sans.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.hero{padding:28px 0 0}.hero .t{display:grid;gap:16px}@media(min-width:900px){.hero{padding:40px 0 0}.hero .t{grid-template-columns:7fr 5fr;gap:48px;align-items:end}.hero{padding-top:24px}}
+.dep{margin-top:28px;position:relative}.skin{position:relative;height:min(52vh,440px);background:#e9c3b6;overflow:hidden}.skin canvas,.skin img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.skin canvas{opacity:0;transition:opacity .4s}.skin.on canvas{opacity:1}
+@media(min-width:900px){.dep{margin-top:20px}.skin{height:min(60vh,560px)}}
+.rule{position:absolute;inset:0;width:min(1160px,100% - 40px);margin-inline:auto;pointer-events:none}
+.rule .ln{position:absolute;left:0;right:0;top:0;height:0;border-top:1.5px solid #10302f;box-shadow:0 1px rgba(255,255,255,.5);transform:translateY(var(--y,20px));transition:transform .55s cubic-bezier(.3,.8,.25,1)}.rule .ln b{position:absolute;right:0;bottom:8px;background:#10302f;color:#fff;font:600 1rem/1 var(--body);padding:9px 12px;font-variant-numeric:tabular-nums}
+.rule .ln.up b{bottom:auto;top:8px}
+.lay{position:absolute;left:0;font:600 .875rem/1.2 var(--body);color:#10302f;background:rgba(255,255,255,.72);padding:4px 8px}
+.pick{padding:24px 0 0}.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-left:1px solid var(--line)}.chips button{min-height:52px;padding:8px 12px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:none;text-align:left;font-weight:550;line-height:1.2;cursor:pointer}.chips [aria-pressed=true]{background:var(--accent);color:var(--on-accent)}
+@media(min-width:900px){.chips{grid-template-columns:repeat(6,1fr)}.chips button{min-height:64px;padding:8px 16px}}
+.info{display:grid;gap:20px;padding:32px 0 0}.info h2{font-size:clamp(1.9rem,7vw,3rem)}.info .d{max-width:34em;margin-top:10px;color:var(--soft)}.info dl{display:grid;grid-template-columns:auto 1fr;border-top:1px solid var(--line)}.info dt,.info dd{padding:12px 0;border-bottom:1px solid var(--line)}.info dt{color:var(--soft);padding-right:24px}.info dd{font-weight:600}
+@media(min-width:900px){.info{grid-template-columns:7fr 5fr;gap:48px;padding-top:48px}}
+.no{background:var(--tint)}.no ul{margin-top:32px;display:grid;gap:0;border-top:1px solid var(--edge)}.no li{padding:20px 0;border-bottom:1px solid var(--line);display:grid;gap:4px 48px}.no p{color:var(--soft);max-width:36em}@media(min-width:900px){.no li{grid-template-columns:5fr 7fr}}
+.vis{margin-top:40px;display:grid;gap:32px}.vis b{display:block;font:400 2.5rem/1 var(--display);margin-bottom:10px;letter-spacing:-.03em}.vis p{color:var(--soft);max-width:26em}.vis>div{position:relative;padding-left:32px}.vis>div::before{content:"";position:absolute;left:0;top:4px;bottom:-32px;width:9px;background:repeating-linear-gradient(var(--edge) 0 1px,transparent 1px 12px);border-left:1.500px solid var(--ink)}.vis>div:last-child::before{bottom:0}@media(min-width:900px){.vis{grid-template-columns:10fr 15fr 7fr;gap:0;margin-top:56px}.vis>div{padding:36px 40px 0 0}.vis>div::before{left:0;right:0;top:0;bottom:auto;width:auto;height:14px;border-left:0;border-top:1.500px solid var(--ink);background:repeating-linear-gradient(90deg,var(--ink) 0 1.500px,transparent 1.500px var(--t,36px))}.vis>div:nth-child(1){--t:10%}.vis>div:nth-child(2){--t:6.6667%}.vis>div:nth-child(3){--t:20%;padding-right:0}}
+.come{border-top:1px solid var(--line)}.come .wrap{display:grid;gap:28px}@media(min-width:900px){.come .wrap{grid-template-columns:1fr 1fr;gap:80px;align-items:end}}.open{margin-top:14px;font-weight:600}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the studio, prices and times are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Halden</span></a><nav class="nav" aria-label="Main"><a href="./" aria-current="page">Depth</a><a href="treatments.html">Treatments and prices</a></nav><a class="btn small" href="#book" data-book="Skin consultation">Book</a><span data-theme-slot></span></div></header>
+<main id="main">
+<section class="hero"><div class="wrap t"><h1>How deep do you want to go?</h1><p class="lead">Every treatment works at one depth of your skin. Pick one and see where. Then talk to a nurse before you book anything.</p></div>
+  <div class="dep"><div class="skin" id="skin" role="img" aria-label="A drawing of the layers of the skin, from the surface down to the muscle. The chosen treatment is shown at the depth where it works."><img data-still="skin.webp" alt="" hidden><noscript><img src="skin.webp" alt=""></noscript><div class="rule"><span class="lay" data-y="3.2">Epidermis</span><span class="lay" data-y="38">Dermis</span><span class="lay" data-y="70">Fat</span><span class="lay" data-y="91">Muscle</span><div class="ln" id="ln"><b id="mm"></b></div></div></div>
+  <div class="wrap pick"><div class="chips" id="chips" role="group" aria-label="Treatment"></div>
+    <div class="info" aria-live="polite"><div><h2 id="nm"></h2><p class="d" id="ds"></p><div class="acts" style="margin-top:20px"><a class="btn" id="bk" href="#book" data-book="Skin consultation">Ask a nurse about it</a></div></div><dl><dt>Works at</dt><dd id="dp"></dd><dt>Feels like</dt><dd id="fl"></dd><dt>After</dt><dd id="af"></dd><dt>From</dt><dd id="pr"></dd></dl></div></div></div>
+</section>
+
+<section><div class="wrap"><h2>Your first visit</h2><div class="vis"><div><b>10 minutes</b><p>Questions first: medicines, allergies, cold sores, sun, pregnancy. Some answers mean not today.</p></div><div><b>15 minutes</b><p>We look at your skin under bright light and say what we see, without a sales sheet in the room.</p></div><div><b>5 minutes</b><p>You get a written plan with prices. Take it home. Nothing is treated on the day unless you ask.</p></div></div></div></section>
+
+<section class="no"><div class="wrap"><h2>When we will say no</h2><ul><li><h3>You are pregnant or nursing</h3><p>No injectables, no peels, no laser. A gentle facial is fine.</p></li><li><h3>You have a fresh tan</h3><p>Laser on tanned skin can burn or leave marks. We wait four weeks.</p></li><li><h3>You want it for Saturday</h3><p>Bruises and redness do not read calendars. Two weeks before an event is our rule.</p></li><li><h3>It would not help</h3><p>If a cream or a skin doctor is the better answer, that is what we will tell you.</p></li></ul></div></section>
+
+<section class="come"><div class="wrap"><div><h2>Quiet door, second floor</h2><p class="lead" style="margin-top:16px">40 Weir Street, <span data-city>Millbrook</span>. Ring once, we come and get you.</p><p class="open" data-hours="[null,null,[10,18],[10,18],[10,20],[10,18],[9,15]]"></p></div><div class="acts"><a class="btn" href="#book" data-book="Skin consultation">Book a consultation, $0</a><a class="btn line" href="tel:+15550100167"><span data-tel>(555) 010-0167</span></a></div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><p>© <span data-year>2026</span> <span data-biz>Halden</span></p><p><a href="tel:+15550100167"><span data-tel>(555) 010-0167</span></a><br>40 Weir Street, <span data-city>Millbrook</span></p><p>General information, not medical advice. Depths are typical figures and differ by person and by part of the face. Results differ too. Medical treatments are done by licensed staff after a consultation.</p></div></footer>
+<dialog id="book" data-days="23456" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a visit</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">What for<select name="what"><option>Skin consultation</option></select></label><div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>10 am</option><option>noon</option><option>2 pm</option><option>4:30 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label><button class="btn">Book the visit</button><p class="note">Please keep health details for the visit itself. This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">We look forward to it</h3><p style="margin:8px 0 20px"><span data-echo></span>. Come without make-up if you can, and bring a list of your medicines.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script src="skin.js?v=1" defer></script>
+</body></html>

@@ -1,10 +1,11 @@
 // THE DATA PAGE'S HALL (docs/projects/DATA.md): the briefing, search, seven ways to look at every hub, and his own headquarters.
 // data.html holds the ten 3D hubs, the Data room and the graph as plain links; this file puts the other rooms around them from registry.json.
 // Everything on screen is text from core.js metrics (source and age on each), never markup from data. Test hook: window.LANDING.
-import core, { AREAS } from './core.js?v=1';
+import core, { AREAS } from './core.js?v=2';
+import { about } from './wall.js?v=1';
 const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
-const VIEWS = [['gallery', 'Gallery'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];
+const VIEWS = [['gallery', 'Hubs'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];
 const PINLESS = ['olympus.changes', 'market.next', 'agency.drafts', 'nq.range', 'data.fresh', 'olympus.decisions'];
 let REG = { categories: [], hubs: [] }, MODS = new Set(), KIT = new Set(), view = 'gallery', turn = 0;
 const by = (id) => REG.hubs.find((x) => x.id === id), low = (s) => (/^(JARVIS|NQ|AI|VIX|VXN|ATLAS|Fed|The ATLAS|Zlarior|Kalshi)/.test(s) ? s : s ? s[0].toLowerCase() + s.slice(1) : s);
@@ -14,9 +15,12 @@ const paint = (el, c) => { el.style.setProperty('--c', c.c); el.style.setPropert
 
 /* ---------------------------------------------------------------- his order: categories, hubs inside one, what is folded */
 const inOrder = (list, order, key = (x) => x.id) => { const at = new Map((order || []).map((id, i) => [id, i])); return list.map((x, i) => [x, at.has(key(x)) ? at.get(key(x)) : 1e4 + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]); };
-const cats = () => inOrder(REG.categories, prefs.get('cats'));
+/** the data hubs first (the wall), then the other rooms; his own order wins (Arrange) */
+const FIRST = ['market', 'knowledge'];
+const cats = () => inOrder(inOrder(REG.categories, FIRST), prefs.get('cats'));
 const hubsOf = (cat) => inOrder(REG.hubs.filter((x) => x.cat === cat), prefs.get('order')[cat]);
-const shut = (id) => prefs.get('shut').includes(id);
+/** with more than a hundred hubs a room is one line until he opens it (12-26); the ones he opened stay open. The wall is never shut */
+const openRooms = () => prefs.get('open') || [], shut = (id) => id !== 'market' && !openRooms().includes(id);
 const move = (ids, id, by1) => { const a = ids.slice(), i = a.indexOf(id), j = i + by1; if (i < 0 || j < 0 || j >= a.length) return a; [a[i], a[j]] = [a[j], a[i]]; return a; };
 
 /* ---------------------------------------------------------------- what a hub says about itself, in one number or one line */
@@ -62,9 +66,15 @@ async function room(cat) {
     wait.length ? h('details', { class: 'hs-fold lx-wait-f' }, h('summary', {}, h('span', { text: `${wait.length} wait for data` }), h('small', { text: `${names.slice(0, 2).join(', ')}` })), h('div', { class: 'lx-list' }, wait)) : null)].filter(Boolean));
 }
 function head(cat) {
-  const n = REG.hubs.filter((x) => x.cat === cat.id).length, b = h('button', { type: 'button', class: 'lx-head', 'aria-expanded': !shut(cat.id), 'aria-controls': `cat-${cat.id}-b` }, h('span', {}, h('h2', { text: cat.name }), h('small', { text: cat.line })), h('em', { text: String(n), 'aria-label': `${n} hubs` }), icon('go'));
-  b.addEventListener('click', () => { const s = prefs.get('shut'), off = !s.includes(cat.id); prefs.set('shut', off ? s.concat(cat.id) : s.filter((x) => x !== cat.id)); $(`cat-${cat.id}`).toggleAttribute('data-shut', off); b.setAttribute('aria-expanded', !off); if (!off && !$(`cat-${cat.id}`).querySelector('.lx-body > *')) fill(cat); });
+  const n = REG.hubs.filter((x) => x.cat === cat.id).length, b = h('button', { type: 'button', class: 'lx-head', 'aria-expanded': String(!shut(cat.id)), 'aria-controls': `cat-${cat.id}-b` }, h('span', {}, h('h2', { text: cat.name }), h('small', { text: cat.line })), h('em', { text: String(n), 'aria-label': `${n} hubs` }), icon('go'));
+  b.addEventListener('click', () => { const s = openRooms(), off = s.includes(cat.id); prefs.set('open', off ? s.filter((x) => x !== cat.id) : s.concat(cat.id)); $(`cat-${cat.id}`).toggleAttribute('data-shut', off); b.setAttribute('aria-expanded', String(!off)); if (!off && !$(`cat-${cat.id}`).querySelector('.lx-lead, .lx-row, .lx-rail')) fill(cat); });
   return b;
+}
+/** a shut room says one number at its right, read only when it comes near the screen; its hubs are plain links already */
+async function peekRoom(cat, sec) {
+  const box = sec.querySelector('.lx-body'); if (!box.childNodes.length) box.append(h('div', { class: 'lx-list' }, hubsOf(cat.id).map((x) => h('a', { class: 'hs-row', href: core.hubHref(x) }, h('b', { text: x.name })))));
+  const at = sec.querySelector('.lx-head em'), go = async () => { const s = await says(hubsOf(cat.id)[0], new Set()); if (s.m && at.isConnected) { at.textContent = s.m.text; at.setAttribute('aria-label', `${s.m.label}: ${s.m.text}`); at.title = s.m.label; } };
+  sec.lxShow = () => go().catch(() => {}); if (eye) eye.observe(sec); else sec.lxShow();
 }
 const fill = (cat) => room(cat).catch((e) => { L.err = L.err || String(e); });
 /** rooms in his order around the ones that are already on the page (the 3D hubs, the graph) */
@@ -77,7 +87,7 @@ async function gallery() {
     sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', cat.name); sec.toggleAttribute('data-shut', shut(cat.id)); hall.append(sec);
   }
   films();
-  for (const cat of cats()) if (cat.id !== 'market' && !shut(cat.id)) await fill(cat);
+  for (const cat of cats()) if (cat.id !== 'market') { if (shut(cat.id)) await peekRoom(cat, $(`cat-${cat.id}`)); else await fill(cat); }
 }
 /** the ten picture tiles in his order: the first four stay out, the rest in the fold */
 function films() { const o = prefs.get('order').market; if (!o) return; const uls = [...document.querySelectorAll('#cat-market .hs-tiles')], li = uls.flatMap((u) => [...u.children]), id = (x) => x.querySelector('a').getAttribute('href').replace(/^hubs\/|\.html$/g, ''), s = inOrder(li, o, id); uls[0].append(...s.slice(0, 4)); uls[1].append(...s.slice(4)); }
@@ -110,11 +120,11 @@ export async function briefing(now = core.io.now()) {
 }
 /** the five questions above; the whole morning / evening read (briefs.js) is one row under them when that file is there */
 async function whole() {
-  if (!KIT.has('briefs')) return; try { const m = (await import('./briefs.js')).default, x = await m.make('now', core); if (x && x.title) $('lxBrief').append(h('a', { class: 'hs-row lx-whole', href: x.href || core.url('renaissance/hub.html?id=briefings') }, h('b', { text: x.title }), h('small', { text: x.lead || '' }), h('em', { text: x.minutes ? `${x.minutes} min` : '' }))); } catch (e) { /* the five questions stand alone */ }
+  if (!KIT.has('briefs')) return; try { const m = (await import('./briefs.js')).default, x = await m.make('now', core); if (x && x.title) $('lxBrief').querySelector('.lx-brief').append(h('a', { class: 'hs-row lx-whole', href: x.href || core.url('renaissance/hub.html?id=briefings') }, h('b', { text: x.title }), h('small', { text: x.lead || '' }), h('em', { text: x.minutes ? `${x.minutes} min` : '' }))); } catch (e) { /* the five questions stand alone */ }
 }
 async function brief() {
-  const b = await briefing(); let own = null; whole();
-  const box = $('lxBriefL'); L.brief = b.items.length; $('lxBriefT').textContent = b.since ? `since ${fmt.ago(b.since)}` : 'last 24 hours';
+  const b = await briefing(), fold = $('lxBrief').querySelector('.lx-brief'); let own = null; fold.addEventListener('toggle', () => whole(), { once: true });   // the long read costs ten more files: only when he opens it
+  const box = $('lxBriefL'); L.brief = b.items.length; $('lxBriefT').textContent = b.since ? `Since ${fmt.ago(b.since)}` : 'The last 24 hours'; $('lxBriefS').textContent = b.items.length ? b.items[0].title : '';
   let q = ''; const groups = [];
   for (const it of b.items) { if (it.q !== q) { q = it.q; own = h('div', { class: 'lx-q', 'data-q': q.split(' ')[0].toLowerCase() }, h('h3', { text: q })); groups.push(own); } own.append(h('a', { class: 'lx-a', href: core.url(it.href) }, h('b', { text: it.title }), it.text ? h('span', { text: it.text }) : null, it.why ? h('small', { text: it.why }) : null)); }
   box.replaceChildren(...groups); if (!groups.length) box.replaceChildren(h('p', { class: 'ix-quiet', text: 'The files did not load. Pull down to try again.' }));
@@ -144,7 +154,7 @@ const DRAW = {
   async arrange(box) {
     const all = () => cats().map((c) => c.id), btn = (l, i, fn, off) => h('button', { type: 'button', class: `ix-x${i === 'down' ? ' lx-down' : ''}`, 'aria-label': l, disabled: off, onclick: fn }, icon('up'));
     const again = (sel) => { box.replaceChildren(); DRAW.arrange(box).then(() => { const f = box.querySelector(`[aria-label="${CSS.escape(sel)}"]`); if (f && !f.disabled) f.focus({ preventScroll: true }); }); dirty = true; };
-    box.append(h('p', { class: 'ix-quiet lx-pad', text: 'Move rooms and hubs, star the ones you use. It is kept on this phone.' }), h('div', { class: 'ix-row-btns' }, h('button', { type: 'button', class: 'ix-btn', text: 'Back to the first order', onclick: () => { prefs.set('cats', []); prefs.set('order', {}); prefs.set('shut', []); again(''); } })));
+    box.append(h('p', { class: 'ix-quiet lx-pad', text: 'Move rooms and hubs, star the ones you use. It is kept on this phone.' }), h('div', { class: 'ix-row-btns' }, h('button', { type: 'button', class: 'ix-btn', text: 'Back to the first order', onclick: () => { prefs.set('cats', []); prefs.set('order', {}); prefs.set('open', []); again(''); } })));
     cats().forEach((cat, i, a) => { const l = hubsOf(cat.id), up = `Move ${cat.name} up`, dn = `Move ${cat.name} down`; box.append(paint(h('section', { class: 'lx-ar' }, h('div', { class: 'lx-ar-h' }, h('h3', { text: cat.name }), btn(up, 'up', () => { prefs.set('cats', move(all(), cat.id, -1)); again(up); }, !i), btn(dn, 'down', () => { prefs.set('cats', move(all(), cat.id, 1)); again(dn); }, i === a.length - 1)),
       l.map((x, j) => { const u = `Move ${x.name} up`, d = `Move ${x.name} down`, go = (k, s) => { prefs.set('order', { ...prefs.get('order'), [cat.id]: move(l.map((y) => y.id), x.id, k) }); again(s); }; return h('div', { class: 'lx-ar-r' }, star(x.id), h('b', { text: x.name }), btn(u, 'up', () => go(-1, u), !j), btn(d, 'down', () => go(1, d), j === l.length - 1)); })), cat)); });
   },
@@ -154,7 +164,8 @@ let dirty = false;
 /** every hub as a light on nine arcs, its real links as lines. Tap one: its name, what it says, its neighbours lit */
 function ecosystem(box) {
   const W = 1000, H = 1000, mid = 500, pos = new Map(), list = cats(), svg = h('svg', { class: 'lx-map', viewBox: `0 0 ${W} ${H}`, role: 'group', 'aria-label': 'Every hub and what it is connected to' }), lines = h('g', {}), dots = h('g', {}), say = h('div', { class: 'lx-map-say', 'aria-live': 'polite' });
-  list.forEach((cat, i) => { const a0 = (i / list.length) * Math.PI * 2 - Math.PI / 2, l = REG.hubs.filter((x) => x.cat === cat.id), w = (Math.PI * 2 / list.length) * 0.84; l.forEach((x, j) => { const ring = j % 3, a = a0 + ((j + .5) / l.length - .5) * w, r = 285 + ring * 72; pos.set(x.id, [mid + Math.cos(a) * r, mid + Math.sin(a) * r, cat]); });
+  const size = list.map((c) => Math.max(5, REG.hubs.filter((x) => x.cat === c.id).length)), whole = size.reduce((a, b) => a + b, 0); let turnAt = -Math.PI / 2 - Math.PI * size[0] / whole;   // a room's arc is as wide as its hubs need
+  list.forEach((cat, i) => { const arc = Math.PI * 2 * size[i] / whole, a0 = turnAt + arc / 2, l = REG.hubs.filter((x) => x.cat === cat.id), w = arc * 0.86; turnAt += arc; l.forEach((x, j) => { const ring = j % 3, a = a0 + ((j + .5) / l.length - .5) * w, r = 285 + ring * 72; pos.set(x.id, [mid + Math.cos(a) * r, mid + Math.sin(a) * r, cat]); });
     const g = paint(h('g', { class: 'lx-m-cat' }), cat), t = h('text', { x: mid + Math.cos(a0) * 178, y: mid + Math.sin(a0) * 178 + 9, 'text-anchor': 'middle', text: cat.name.split(' ')[0] === 'The' ? 'Market' : cat.name.split(' ')[0] }); g.append(t); dots.append(g); });
   const seen = new Set(), near = new Map(); const tie = (a, b) => { const k = [a, b].sort().join('|'); if (seen.has(k) || !pos.has(a) || !pos.has(b)) return; seen.add(k); const [x1, y1, c] = pos.get(a), [x2, y2] = pos.get(b), p = paint(h('path', { d: `M${x1.toFixed(0)} ${y1.toFixed(0)}Q${mid} ${mid} ${x2.toFixed(0)} ${y2.toFixed(0)}`, class: 'lx-m-l' }), c); lines.append(p); for (const [u, v] of [[a, b], [b, a]]) near.set(u, (near.get(u) || []).concat([[v, p]])); };
   for (const x of REG.hubs) for (const y of x.links || []) tie(x.id, y);
@@ -207,7 +218,7 @@ let sTurn = 0;
 async function find(q) {
   const box = $('lxFound'), me = ++sTurn; q = q.trim(); if (!q) { box.hidden = true; box.replaceChildren(); document.body.removeAttribute('data-find'); return; }
   const r = await core.search(q, 40); if (me !== sTurn) return; const T = { hub: 'Hubs', metric: 'Numbers', event: 'What happened', source: 'Sources' }, out = [];
-  for (const [t, l] of Object.entries(T)) { const x = r.filter((y) => y.type === t).slice(0, t === 'hub' ? 8 : 6); if (x.length) out.push(h('h3', { class: 'ix-day', text: l }), h('div', { class: 'ix-rows' }, x.map((y) => { const kids = [h('b', { text: y.title }), h('small', { text: y.sub }), h('em', {}, icon('go'))]; return t === 'metric' ? h('button', { type: 'button', class: 'ix-row', onclick: () => core.source(y.id) }, kids) : y.href ? h('a', { class: 'ix-row', href: y.href }, kids) : h('div', { class: 'ix-row' }, kids.slice(0, 2)); }))); }
+  for (const [t, l] of Object.entries(T)) { const x = r.filter((y) => y.type === t).slice(0, t === 'hub' ? 8 : 6); if (x.length) out.push(h('h3', { class: 'ix-day', text: l }), h('div', { class: 'ix-rows' }, x.map((y) => { const w = t === 'hub' ? about(y.id) : null, kids = [h('b', { text: y.title }), h('small', { text: w ? w.say : y.sub }), h('em', {}, icon('go'))]; if (w && w.img) return h('a', { class: 'ix-row lx-hit', href: y.href, onclick: w.open }, h('img', { src: w.img, alt: '', width: 56, height: 62 }), kids); return t === 'metric' ? h('button', { type: 'button', class: 'ix-row', onclick: () => core.source(y.id) }, kids) : y.href ? h('a', { class: 'ix-row', href: y.href }, kids) : h('div', { class: 'ix-row' }, kids.slice(0, 2)); }))); }
   if (!out.length) out.push(h('div', { class: 'ix-needs' }, h('b', { text: 'Nothing by that name' }), h('p', { text: 'Try one word, like risk, leads or yields.' })));
   out.push(h('div', { class: 'ix-row-btns' }, h('a', { class: 'ix-btn', href: `more.html?q=${encodeURIComponent(q)}`, text: 'Ask JARVIS instead' }))); box.replaceChildren(...out); box.hidden = false; document.body.setAttribute('data-find', '');
 }
@@ -217,7 +228,7 @@ async function start() {
   if (!REG.hubs.length) { $('lxBar').hidden = true; await brief(); L.ready = true; return; }                                         // no registry: the page as it was
   bar.append(...VIEWS.map(([v, l]) => h('button', { type: 'button', class: 'ix-chip', 'data-v': v, 'aria-pressed': false, text: l, onclick: () => { prefs.set('view', v === 'arrange' ? 'gallery' : v); $('lxQ').value = ''; find(''); show(v, true); } })));
   let t = 0; $('lxQ').placeholder = `Search ${REG.hubs.length} hubs`; $('lxQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => find($('lxQ').value), 120); }); $('lxFind').addEventListener('submit', (e) => { e.preventDefault(); find($('lxQ').value); $('lxQ').blur(); });
-  const want = new URLSearchParams(location.search).get('view'); await brief();
-  await gallery(); await show(want || prefs.get('view'), !!want); L.ready = true;
+  const want = new URLSearchParams(location.search).get('view'), read = brief();
+  await gallery(); await read; await show(want || prefs.get('view'), !!want); L.ready = true;
 }
 start().catch((e) => { L.err = String(e && e.stack || e); L.ready = true; });

@@ -110,7 +110,7 @@ def main() -> int:
     check("g. funded = balance - start (ATLAS -$113, never $24,887); evals unchanged ($49,193, $25,000)",
           "-$113" in r["texts"] and "$24,887" not in r["texts"] and "$49,193" in r["texts"] and "$25,000" in r["texts"], r["texts"])
     # widget2 2026-11-20 (owner: "half my home screen ... easily access buttons"): every button is its own link to the right Olympus page
-    want = {"NQ bot": "nq/", "Kalshi": "kalshi/", "Cities": "cities/", "Jarvis": "jarvis/", "Planner": "planner/", "Business": "business/",
+    want = {"NQ bot": "nq/", "Kalshi": "kalshi/", "Data": "renaissance/data.html", "Jarvis": "jarvis/", "Planner": "planner/", "Business": "business/",
             "Websites": "agency/", "Decide": "board/#decide"}
     site = "https://dcondax1-wq.github.io/"
     for fam, names in (("large", list(want)), ("medium", ["NQ bot", "Kalshi", "Jarvis", "Decide"])):
@@ -171,7 +171,7 @@ def main() -> int:
         check(f"e. {f}: title, viewport-fit=cover, night (dark) only", "<title>" in h and "viewport-fit=cover" in h and "content=\"dark\"" in h)
     gh, gj = read(os.path.join(WEB, "glance.html")), read(os.path.join(WEB, "glance.js"))
     check("e. olympus2: Glance loads the payout coach and the site-wide age chip (age.js / age.css) and uses OLY_AGE.chip for the report age",
-          "../business/payoutcoach.js" in gh and "../age.js?v=1" in gh and "../age.css?v=3" in gh and "A.chip(ageEl" in gj)
+          "../business/payoutcoach.js" in gh and "../age.js?v=2" in gh and "../age.css?v=3" in gh and "A.chip(ageEl" in gj)
     print(f"{sum(RES)} passed, {len(RES) - sum(RES)} failed")
     return 0 if all(RES) else 1
 

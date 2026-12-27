@@ -1,0 +1,15 @@
+:root{--dw:400;--dt:0;--dl:1.02;--mark:0}
+.hero h1{font-size:clamp(2.2rem,4.6vw,3.6rem);text-transform:uppercase}
+h2{text-transform:uppercase;font-size:clamp(2.3rem,5.4vw,4rem)}
+.pagehead h1{text-transform:uppercase;font-size:clamp(3rem,10vw,8rem)}
+.hero-in{gap:2rem;min-height:0;padding-top:clamp(1.5rem,4vw,3rem)}
+.o-poster .hero-in{grid-template-columns:minmax(0,1fr)}
+.o-poster .obj{order:-1;container-type:inline-size;width:100%}
+.po{display:grid;grid-template-columns:minmax(0,1fr) 7cqi;gap:3cqi}
+.po-n{display:grid;gap:1.4cqi;min-width:0}
+.po-n span{display:block;font:400 min(calc(88cqi/var(--n)),230px)/1.02 var(--display);text-transform:uppercase;white-space:nowrap;letter-spacing:0}
+.po-s{border-radius:99px;background:repeating-linear-gradient(-45deg,var(--hero-accent) 0 2.4cqi,var(--hero-ink) 2.4cqi 4.8cqi)}
+@media(min-width:900px){.o-poster .hero-in{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:4rem;align-items:end;padding-block:3.5rem}}
+.svc h3,.svc h2{font-size:clamp(1.8rem,4.6vw,3.2rem);text-transform:uppercase}
+.svc li{border-top:3px solid var(--ink)}.svc li:last-child{border-bottom:3px solid var(--ink)}
+.band{background:var(--accent);color:var(--accent-ink);border:0}.band .btn.hot{background:var(--accent-ink);color:var(--accent)}.band .btn.line{color:var(--accent-ink)}

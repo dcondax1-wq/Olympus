@@ -39,7 +39,8 @@ export const PAGES = {
 };
 /* 12-18 (owner: "get rid of all this old stuff ... I don't want anything with it"): every page above is a CURRENT page (the new Olympus or a page
    its Home lists); the old JARVIS screen, the old trades page and the cities are retired. A search hit opens only such a page (hitLink). */
-const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc)$/;   // oracle/ retired 12-18 (Archived)
+const CURRENT = /^(renaissance|nq|journal|ledger|planner|business|settings|kalshi|agency|widget|pc|research|deepfield|kalshilab|memelab|jarvis)$/;   // oracle/ retired 12-18 (Archived)
+const J_ROOMS = /^\/*(coach\/|voice\.html|bizpack\/)/;   // 12-26: of jarvis/ only the rooms on the map; its old screen stays retired
 const link = (id) => (PAGES[id] ? { href: ROOT + PAGES[id][0], label: PAGES[id][1], id } : null);
 
 /* MFFU rules (docs/ACCOUNT_RULES.md, checked 2026-11-20; the owner's real prices; source of truth research/lit/mffu_rules.json) */
@@ -94,7 +95,7 @@ async function getJSON(path, ms) {
   return p;
 }
 let renP = null;
-const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d18').catch(() => null)); return renP; };
+const ren = () => { if (!renP) renP = (typeof window !== 'undefined' && window.REN && window.REN.model ? Promise.resolve(window.REN) : import('../renaissance/ren-live.js?v=d19').catch(() => null)); return renP; };
 /** the dashboards' live model + the raw PC post: the copy the page already holds (<= 2 min old), else a fresh load */
 async function live() {
   const R = await ren(); if (!R || !R.last) return null;
@@ -118,7 +119,7 @@ function withPc(R, W) {
   } catch (e) { return W; }
 }
 let truthP = null;
-const truth = () => { if (!truthP) truthP = import('../olympus/truth.js?v=r22').catch(() => null); return truthP; };
+const truth = () => { if (!truthP) truthP = import('../olympus/truth.js?v=r23').catch(() => null); return truthP; };
 /* every account: the dashboards' rows (Zlarior 50K, ATLAS funded, the PC's fleet) + the PC's other real accounts (truth.extraOf: Zlarior 25K #2) */
 async function accountsAll(W) {
   const base = arr(W && W.m && W.m.accounts), T = await truth();
@@ -355,7 +356,7 @@ A.rules = async (q) => {
   if (has(n, '\\bbuffer\\b')) return done(`The buffer on a ${size} funded account is ${usd(r.buffer)}: it must stay in the account. ${b50 ? '' : 'ATLAS: the first payout needs $1,350 profit ($250 above it).'}`, L);
   if (has(n, '\\bconsistency\\b')) return done('Consistency on funded payouts: your best day must be at most 50% of the cycle\'s profit (not a breach: trade more days). No consistency rule in the Builder eval.', L);
   if (has(n, '\\b(contracts?|minis?|micros?|size)\\b')) return done(`The ${size} allows at most ${r.minis} minis / ${r.micros} micros.`, L);
-  if (has(n, '\\bnews\\b')) return done('Yes: news trading is allowed on the Builder plans (Zlarior, ATLAS). The bots trade through big releases with their normal stop.', L);
+  if (has(n, '\\bnews\\b')) return done('Yes: news trading is allowed on the Builder plans (Zlarior, ATLAS). When they are on, the bots trade through big releases with their normal stop.', L);
   if (has(n, '\\b(flat|close|closed)\\b')) return done(`Everything is auto-closed at ${RULES.flatBy}.`, L);
   if (has(n, '\\bhedg\\w*\\b')) return done('No: hedging is banned. Never long and short the same market (NQ and MNQ count as one) at once, across all your accounts.', L);
   if (has(n, '\\bcopy trad\\w*\\b')) return done('Copy trading is allowed, between your own accounts only.', L);
@@ -397,11 +398,11 @@ A.plan = async (q, o) => {
     const atl = m && m.atlas;
     if (ACC_LIT.test(n) || has(n, '\\bpass\\b')) {
       const lit = m && m.lit;
-      if (has(n, '\\bpass\\b')) return done(`Zlarior 50K needs ${lit ? usd0(lit.toGo) : 'its target'} more to pass. Estimated pass date: ${md(z50.funded_med) || 'unknown'} (middle of 1,000 simulated runs, not a promise).${ageNote(m)}`, link('mffu'), [L]);
-      return done(`Zlarior's first payout: about ${md(z50.first_pay_med) || 'unknown'} (~${usd(z50.first_pay_usd)} to you), once it passes (est. ${md(z50.funded_med)}). Estimates, not a promise.`, link('mffu'), [L]);
+      if (has(n, '\\bpass\\b')) return done(`Zlarior 50K needs ${lit ? usd0(lit.toGo) : 'its target'} more to pass. Estimated pass date: ${md(z50.funded_med) || 'unknown'} (the middle date of the test runs that pass; many never do, so not a promise).${ageNote(m)}`, link('mffu'), [L]);
+      return done(`Zlarior's first payout: about ${md(z50.first_pay_med) || 'unknown'} (~${usd(z50.first_pay_usd)} to you), once it passes (est. ${md(z50.funded_med)}). Only counting the runs that get there, not a promise.`, link('mffu'), [L]);
     }
     const head = atl ? `ATLAS is at ${usd0(atl.profit, true)} (MFFU counts from $0): ${usd0(atl.toGo)} to its first payout ($250 at $1,350), then the max request, $1,000 at $2,100 (${usd0(Math.max(0, 2100 - (atl.profit || 0)))} to go).` : '';
-    return done(`${head} Estimated first payout: ${md(a25.first_pay_med) || 'unknown'} for ATLAS${z50.first_pay_med ? `, ${md(z50.first_pay_med)} for Zlarior 50K` : ''}${z50.funded_med ? ` (it passes ~${md(z50.funded_med)})` : ''}. Estimates, not a promise.${ageNote(m)}`, link('mffu'), [L]);
+    return done(`${head} Estimated first payout: ${md(a25.first_pay_med) || 'unknown'} for ATLAS${z50.first_pay_med ? `, ${md(z50.first_pay_med)} for Zlarior 50K` : ''}${z50.funded_med ? ` (it passes ~${md(z50.funded_med)})` : ''}. Only counting the runs that get there; many do not, so not a promise.${ageNote(m)}`, link('mffu'), [L]);
   }
   if (has(n, '\\b(7 ?day|need to trade|trade by|trade \\w+ by|keep alive|keep-alive|inactiv\\w*|keep (my )?accounts?)\\b') || (has(n, '\\bdeadlines?\\b') && m && m.k7)) {
     const k = m && m.k7;
@@ -550,7 +551,7 @@ A.bots = async (q) => {
     const ks = who ? [who] : ['lit', 'atlas'];
     return done(ks.map((k) => `${nm(k)}: ${cards[k].waiting || 'no word'}`).join(' ') + age, link('bots'));
   }
-  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, double-click BOTS_BACK.bat. A bot you stopped yourself stays off after that: ask Claude for the next click.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? (m.pc.nt === false ? 'NinjaTrader is closed on the PC, so the bots cannot trade until it is open.' : 'The bots are running, live and flat.') : 'No word from the PC yet.';
+  const st = m.pc.state === 'down' && m.pc.planned ? 'PC off today (your choice): the bots are not trading, no alarm.' : m.pc.state === 'down' ? `${m.pc.label}: at the PC, ask Claude for the next click.` : m.pc.state === 'trade' ? 'A bot is in a trade right now.' : m.pc.state === 'flat' ? (m.pc.nt === false ? 'NinjaTrader is closed on the PC, so the bots cannot trade until it is open.' : 'The bots are running, live and flat.') : 'No word from the PC yet.';
   return done(`${st} ${m.ops && m.ops.has ? m.ops.text + '.' : ''} ${armLine()}${age}`.replace(/\s+/g, ' '), L);
 };
 
@@ -563,7 +564,7 @@ A.nq = async (q) => {
   const fmt = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const news = arr(obj(W && W.raw && W.raw.news).events).filter((e) => isObj(e) && e.date), today = etDay(Date.now());
   if (has(n, '\\b(news|high impact|fed|release)\\b')) {
-    if (has(n, '\\btoday\\b')) { const ev = news.filter((e) => e.date === today); return done(ev.length ? `News today: ${ev.map((e) => `${txt(e.title, 60)} at ${hm12(e.time)} ET`).join('; ')}. The bots trade through it with their normal stop.` : 'No high-impact news today.', link('planner')); }
+    if (has(n, '\\btoday\\b')) { const ev = news.filter((e) => e.date === today); return done(ev.length ? `News today: ${ev.map((e) => `${txt(e.title, 60)} at ${hm12(e.time)} ET`).join('; ')}. When the bots are on, they trade through it with their normal stop.` : 'No high-impact news today.', link('planner')); }
     const nowHm = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit' }).format(new Date());
     const nx = news.filter((e) => e.date > today || (e.date === today && String(e.time) >= nowHm)).sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time))[0];
     return done(nx ? `Next high-impact news: ${txt(nx.title, 60)}, ${md(nx.date)} at ${hm12(nx.time)} ET.` : 'No high-impact news on the calendar.', link('planner'));
@@ -588,7 +589,7 @@ A.pc = async (q) => {
   const W = await live(), n = N(q);
   if (!W) return none('No word from the PC yet.', link('bots'));
   const m = W.m, lite = obj(W.raw.lite), rep = obj(lite.reporter), sh = obj(lite.sh), heard = m.pc.heardT ? ago(m.now - m.pc.heardT) : 'never';
-  if (has(n, '\\b(restart|reboot|bots_back|fix)\\b')) return done('At the PC, double-click BOTS_BACK.bat. Telegram /restart only reaches a running server. A bot you stopped yourself stays off after that: ask Claude for the next click.', link('bots'));
+  if (has(n, '\\b(restart|reboot|bots_back|fix)\\b')) return done('At the PC: check it is on and NinjaTrader is logged in, then ask Claude for the next click. Telegram /restart only reaches a running server.', link('bots'));
   if (has(n, '\\b(disk|space|storage|gb)\\b')) return done(num(sh.free) != null ? `The PC has ${sh.free} GB free (bot folder ${sh.bot} GB). ${txt(sh.line, 160)}` : 'The PC report has no disk line.', link('bots'));
   if (has(n, '\\bninjatrader\\b')) return done(rep.nt === true ? (m.pc.age != null && m.pc.age > 20 * 60 ? `At the PC's last report (${heard}) NinjaTrader was connected; it may have changed since.` : `Yes: NinjaTrader is connected (PC report ${heard}).`) : rep.nt === false ? 'No: NinjaTrader is closed on the PC.' : `The PC report does not say (report ${heard}).`, link('bots'));
   if (has(n, '\\b(last report|report|checked in|heard)\\b')) return done(`The PC last reported ${heard}.${m.pc.state === 'down' ? ' ' + m.pc.label + '.' : ''}`, link('bots'));
@@ -618,7 +619,7 @@ async function search(q) {
   const se = await searchP; if (!se) return [];
   try { const S = await import('./search.js'); const pa = S.parseAsk ? S.parseAsk(q) : null; return se.search(pa ? pa.q : q, { n: 3, prefer: pa ? pa.prefer : undefined }) || []; } catch (e) { return []; }
 }
-const hitLink = (h) => { const id = String(h.open || ''); if (!/^[a-z0-9-]{1,40}$/.test(id) || !CURRENT.test(id)) return null; return { href: ROOT + id + '/' + (h.route ? String(h.route).replace(/^[/]+/, '') : ''), label: txt(h.title, 40) }; };
+const hitLink = (h) => { const id = String(h.open || ''); if (!/^[a-z0-9-]{1,40}$/.test(id) || !CURRENT.test(id) || (id === 'jarvis' && !J_ROOMS.test(String(h.route || '')))) return null; return { href: ROOT + id + '/' + (h.route ? String(h.route).replace(/^[/]+/, '') : ''), label: txt(h.title, 40) }; };
 async function fallback(q) {
   const hits = await search(q);
   if (!hits.length) return done('I do not have that one yet. Try "accounts", "what\'s on today", "agency leads", "Kalshi" or "MFFU rules".', link('home'));

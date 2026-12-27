@@ -36,6 +36,7 @@ BIZ = os.path.join(ROOT, "research", "business")
 EXPENSES = os.path.join(BIZ, "expenses.csv")
 DRAFT = os.path.join(BIZ, "expenses_draft.csv")
 PAYOUTS = os.path.join(BIZ, "payouts.csv")
+ATLAS_ONLY = os.path.join(ROOT, "tools", "web_public", "business", "atlas_only.json")
 PAYOUT1 = os.path.join(ROOT, "research", "handoff", "2026-12-07", "payout1", "payout1.json")
 PAYOUT_PLAN = os.path.join(ROOT, "research", "lab", "payout_plan.json")
 OUT = os.path.join(ROOT, "tools", "web_public", "money", "truth.json")
@@ -195,9 +196,21 @@ def _load(p):
         return None
 
 
-def projections(payout1: str = PAYOUT1, payout_plan: str = PAYOUT_PLAN) -> list:
+def projections(payout1: str = PAYOUT1, payout_plan: str = PAYOUT_PLAN, atlas_only: str = ATLAS_ONLY) -> list:
     """a few labelled estimates the pages may quote; every one = ESTIMATE label + source + asof + basis. Never a total."""
     out = []
+    ao = _load(atlas_only)                           # 12-26: the plan he really has (ATLAS alone, after the pause) replaces the older estimates,
+    if isinstance(ao, dict) and isinstance(ao.get("rows"), dict):     # which still said $2,441 in 6 months next to $1,126 on the Money plan
+        row = {m: _f(((((ao["rows"].get(m) or {}).get("accounts") or {}).get("ATLAS funded")) or {}).get("usd_6m")) for m in ("H2", "H1", "REF")}
+        tot = {m: _f((ao["rows"].get(m) or {}).get("usd_month")) for m in ("H2", "H1", "REF")}
+        basis = (f"{ao.get('n')} runs of ATLAS's past trades from the {ao.get('balances')} balances, starting {ao.get('from')} (bad market = 2021-25, "
+                 "good = 2026 Jan-Jun, the middle = 2026 Jul-Dec), after MFFU's cut, before taxes. Not a promise.")
+        if row["H2"] is not None and tot["H2"] is not None:
+            made, sf = str(ao.get("made") or "")[:10] or _mtime_date(atlas_only), _rel(atlas_only)
+            return [{"id": "atlas_6m", "label": "ESTIMATE: ATLAS's funded account pays you in the 6 months after trading restarts", "usd": row["H2"],
+                     "range": {"bad_market": row["REF"], "good_market": row["H1"]}, "basis": basis, "source": sf, "asof": made},
+                    {"id": "fleet_month", "label": "ESTIMATE: All 5 accounts together, $ a month, ATLAS alone", "usd": tot["H2"],
+                     "range": {"bad_market": tot["REF"], "good_market": tot["H1"]}, "basis": basis, "source": sf, "asof": made}]
     p1 = _load(payout1)
     if isinstance(p1, dict) and isinstance(p1.get("rows"), dict):
         made = str(p1.get("made") or "")[:10] or _mtime_date(payout1)
@@ -228,7 +241,7 @@ def build(rows: list | None = None, now: float | None = None, **paths) -> dict:
     rz = realized(paths.get("payouts", PAYOUTS))
     sp = spent(paths.get("expenses", EXPENSES), paths.get("draft", DRAFT))
     op = open_profit(rows, now)
-    pj = projections(paths.get("payout1", PAYOUT1), paths.get("payout_plan", PAYOUT_PLAN))
+    pj = projections(paths.get("payout1", PAYOUT1), paths.get("payout_plan", PAYOUT_PLAN), paths.get("atlas_only", ATLAS_ONLY))
     known = rz["state"] == "ok" and sp["state"] == "ok"
     return {"v": 1, "kind": "olympus-money-truth", "built": int(now), "asof": _iso(now), "stale_after_h": STALE_H,
             "rule": "Four buckets, never added together: paid (realized), spent (purchases), open (sim, not money), projections (ESTIMATES).",

@@ -133,6 +133,8 @@ export const monthlyBurn = (entries) => r2(entries.filter((e) => e.rec && KINDS[
 // ctx = { home: home.json | null, rules: rules.json | null }. Fees come from the OWNER's real prices in rules.json (home.json's price may be a list price); an account the
 // rules file does not know uses home.json's own price. A key is suppressed when the owner hid it, or entered a fee for the same account himself.
 export function autoEntries(ctx, today) {
+  const real = truthEntries(ctx && ctx.truth, today);
+  if (real) return real;                                              // the confirmed purchases win over the price list (it knew 2 of the 5 evals)
   const rules = isObj(ctx && ctx.rules) ? ctx.rules : null, home = isObj(ctx && ctx.home) ? ctx.home : null, out = [];
   const accts = home && isObj(home.goals) ? arr(home.goals.accounts) : home ? arr(home.accounts) : [];
   const seen = new Set();
@@ -149,10 +151,38 @@ export function autoEntries(ctx, today) {
   }
   return out;
 }
+/** money/truth.json (the repo's confirmed purchases and payouts) as AUTO entries, or null when the file is not there / not ok.
+ *  The account id is the site's own (lit50k, atlas25k) where it has one, else one made from the purchase's name. */
+export function truthEntries(T, today) {
+  if (!isObj(T) || T.kind !== 'olympus-money-truth' || !isObj(T.spent) || T.spent.state !== 'ok') return null;
+  const out = [], idOf = (w) => (/^Builder 50K/i.test(w) ? 'lit50k' : /^ATLAS/i.test(w) ? 'atlas25k' : w.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40));
+  for (const i of arr(T.spent.items).filter(isObj)) {
+    const usd = num(i.usd), what = str(i.what, 80).replace(/,? one-time$/i, '').replace(/^([^:]+): (Builder \d+K) eval$/i, '$1 ($2)');
+    if (usd == null || usd <= 0 || !isDate(i.date) || i.date > today || i.status !== 'confirmed') continue;
+    out.push({ key: `auto:buy:${i.date}:${idOf(str(i.what, 80).replace(/,? one-time$/i, ''))}`, kind: 'fee', amount: r2(usd), date: i.date, cat: 'Eval fees', acct: idOf(what), name: what, note: what, auto: true, confirmed: true });
+  }
+  if (isObj(T.realized) && T.realized.state === 'ok') {
+    for (const i of arr(T.realized.items).filter(isObj)) {
+      const usd = num(i.received);
+      if (usd == null || usd <= 0 || !isDate(i.date) || i.date > today) continue;
+      out.push({ key: `auto:payout:${i.date}:${r2(usd)}`, kind: 'payout_in', amount: r2(usd), date: i.date, cat: KINDS.payout_in.cat, acct: 'atlas25k', note: 'Payout that reached the bank', auto: true, confirmed: true });
+    }
+  }
+  return out;
+}
+/** stage and practice profit of each account from money/truth.json (the PC's last report), keyed by the same ids as its purchases; [] when it is not there.
+ *  home.json's goals list is a simulated twin that still says "not started" for the funded ATLAS account, so this one wins. */
+export function truthAccounts(T) {
+  if (!isObj(T) || T.kind !== 'olympus-money-truth' || !isObj(T.open) || T.open.state !== 'ok') return [];
+  const ID = { 'Zlarior': 'lit50k', 'ATLAS': 'atlas25k', 'Rapid EOD 25K': 'rapid-eod-25k-1', 'Rapid EOD 25K #2': 'rapid-eod-25k-2', 'Zlarior 25K #2': 'zlarior-25k-2-builder-25k-' };
+  return arr(T.open.items).filter((i) => isObj(i) && ID[i.name] && num(i.profit) != null).map((i) => ({ id: ID[i.name], stage: str(i.stage, 20), profit: num(i.profit), day: str(i.asof || T.open.asof, 10) }));
+}
 export function merge(state, auto, today) {
   const have = new Set(state.entries.filter((e) => e.kind === 'fee' || e.kind === 'reset' || e.kind === 'activation').map((e) => e.kind + ':' + e.acct));
   const shown = [], suppressed = [];
-  for (const a of auto) (state.hidden.indexOf(a.key) >= 0 || have.has(a.kind + ':' + a.acct) ? suppressed : shown).push(a);
+  // a payout he typed himself (same day and amount) is not counted a second time
+  const typed = (a) => a.kind === 'payout_in' && state.entries.some((e) => e.kind === 'payout_in' && Math.abs(e.amount - a.amount) < 0.01 && e.date === a.date);
+  for (const a of auto) (state.hidden.indexOf(a.key) >= 0 || have.has(a.kind + ':' + a.acct) || typed(a) ? suppressed : shown).push(a);
   return { list: expand(state.entries, today).concat(shown.map((a) => ({ ...a, rid: a.key, id: a.key }))), auto: shown, suppressed };
 }
 

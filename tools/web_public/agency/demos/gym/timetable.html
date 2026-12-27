@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Timetable · Ironfold Strength (sample site)</title>
+<meta name="description" content="Sample timetable of a made-up barbell gym: pick a day and a level, see the coach and the places, book a session.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f0f1ee">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c8171f'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/dela-gothic-one.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+
+.pg{padding:48px 0 0}.pg h1{font-size:clamp(2.6rem,12vw,6.5rem)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:32px;border:2px solid var(--ink)}.days button{min-height:60px;padding:4px 0;border:0;border-left:1px solid var(--line);background:none;font-weight:700;font-size:.9375rem;cursor:pointer;display:grid;place-content:center;gap:2px}.days button:first-child{border:0}.days small{font-weight:500;font-size:.8125rem;color:var(--soft)}
+.days [aria-pressed=true]{background:var(--ink);color:var(--bg)}.days [aria-pressed=true] small{color:inherit}
+.lv{display:flex;gap:8px;margin:20px 0 0;flex-wrap:wrap}.lv button{min-height:44px;padding:0 14px;border:1.5px solid var(--edge);border-radius:3px;background:none;font-weight:600;font-size:.9375rem;cursor:pointer}.lv [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cls{margin-top:32px}.cls li{display:grid;grid-template-columns:6.4rem 1fr auto;gap:4px 14px;align-items:center;padding:18px 0;border-top:1px solid var(--line)}.cls li:first-child{border-top:2px solid var(--ink)}.cls time{white-space:nowrap;font:400 1.125rem/1.1 var(--display);letter-spacing:-.03em;grid-row:span 2;align-self:start;padding-top:2px}.cls p{grid-column:2;color:var(--soft);font-size:.9375rem;line-height:1.4}.cls .btn{grid-column:3;grid-row:1/3}.cls .now{color:var(--hot);font-weight:700}.none{padding:32px 0;border-top:2px solid var(--ink)}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the gym, prices and times are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap">
+  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#c8171f"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="16" cy="16" r="3.6" fill="#fff"/></svg><span data-biz>Ironfold</span></a>
+  <nav class="nav" aria-label="Main"><a href="./">The gym</a><a href="timetable.html" aria-current="page">Timetable</a><a href="prices.html">Prices</a></nav>
+  <a class="btn small" href="#book" data-book="First session">Book</a><span data-theme-slot></span>
+</div></header>
+<main id="main">
+
+<section class="pg"><div class="wrap"><h1>Pick a time.</h1><p class="lead" style="margin-top:20px">Every session is 60 minutes with a coach. Six racks, six people.</p>
+<div class="days" id="days" role="group" aria-label="Day"></div><div class="lv" id="lv" role="group" aria-label="Level"></div></div></section>
+<section style="padding-top:0"><div class="wrap"><ul class="cls" id="cls" aria-live="polite"></ul></div></section>
+</main>
+<footer class="foot"><div class="wrap"><p class="big">See you under the bar.</p><p><a href="tel:+15550100121" data-t><span data-tel>(555) 010-0121</span></a><br>14 Foundry Lane, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Ironfold</span></p></div></footer>
+<dialog id="book" data-days="0123456" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a session</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">What<select name="what"><option>First session</option><option>Group session</option><option>Open gym day pass</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>6 am</option><option>9 am</option><option>noon</option><option>5:30 pm</option><option>7 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book it</button><p class="note">This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">You're on the board</h3><p style="margin:8px 0 20px"><span data-echo></span>. Bring flat shoes and water.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script>
+(function(){'use strict';var N=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],now=new Date(),day=now.getDay(),lv='All',$=function(i){return document.getElementById(i)};
+var K={b:['Barbell basics','New','Squat, press, hinge. Light and slow.'],s:['Strength','Steady','Five sets of five, then one thing you are bad at.'],w:['Weightlifting','Steady','Snatch and clean and jerk, from the blocks.'],h:['Heavy night','Heavy','Singles and doubles. Know your numbers first.'],o:['Open gym','All','No class. A coach is on the floor if you need one.']};
+var T=[[[8,'o'],[10,'b'],[12,'s']],[[6,'s'],[9,'b'],[12,'s'],[17.5,'b'],[19,'h']],[[6,'w'],[9,'s'],[12,'o'],[17.5,'s'],[19,'w']],[[6,'s'],[9,'b'],[12,'s'],[17.5,'b'],[19,'s']],[[6,'w'],[9,'s'],[12,'o'],[17.5,'s'],[19,'h']],[[6,'s'],[9,'b'],[12,'s'],[17.5,'w']],[[7,'s'],[9,'b'],[10.5,'w'],[13,'o']]];
+if(T[day][T[day].length-1][0]<=now.getHours())day=(day+1)%7;
+function hm(t){var h=Math.floor(t),m=(t-h)*60;return (h%12||12)+(m?':'+m:'')+(h<12?' am':' pm')}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function btn(x,on,f,s){var b=el('button','',x);b.type='button';b.setAttribute('aria-pressed',on);if(s)b.append(el('small','',s));b.onclick=f;return b}
+function draw(){var f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.k:null;
+$('days').replaceChildren.apply($('days'),[0,1,2,3,4,5,6].map(function(i){var d=(now.getDay()+i)%7;var x=new Date(now);x.setDate(now.getDate()+(d-now.getDay()+7)%7);var b=btn(N[d],d===day,function(){day=d;draw()},x.getDate());b.dataset.k='d'+d;b.setAttribute('aria-label',x.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}));return b}));
+$('lv').replaceChildren.apply($('lv'),['All','New','Steady','Heavy'].map(function(l){var b=btn(l==='All'?'Everything':l==='New'?'New to it':l,l===lv,function(){lv=l;draw()});b.dataset.k='l'+l;return b}));
+var L=T[day].filter(function(c){return lv==='All'||K[c[1]][1]===lv});
+$('cls').replaceChildren.apply($('cls'),L.length?L.map(function(c){var k=K[c[1]],li=el('li'),past=day===now.getDay()&&c[0]<=now.getHours()+now.getMinutes()/60;li.append(el('time','',hm(c[0])),el('h3','',k[0]),el('p',past&&now.getHours()+now.getMinutes()/60<c[0]+1?'now':'',past?(now.getHours()+now.getMinutes()/60<c[0]+1?'On right now':'Done for today'):k[2]));
+if(!past){var a=el('button','btn small','Book');a.type='button';a.setAttribute('data-book',k[0]+', '+N[day]+' '+hm(c[0]));a.setAttribute('aria-label','Book '+k[0]+' at '+hm(c[0]));li.append(a)}return li}):[el('li','none','Nothing at this level that day. Try another day, or come to open gym.')]);
+if(f){var g=document.querySelector('[data-k="'+f+'"]');if(g)g.focus()}}draw()})();
+</script></body></html>

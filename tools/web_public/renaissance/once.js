@@ -2,7 +2,7 @@
  * Every intro film, reel and entrance animation (cards rising, scan-in, numbers rolling up, a line drawing on) plays at most ONCE per
  * app open. Going back to a page (back button, swipe back, the iPhone's back/forward cache, the tab bar, a return from a hub) shows
  * it finished, at once. One classic script in <head>, before theme.js, NOT deferred (the decision is made before the first paint):
- *   <script src="once.js?v=1"></script>
+ *   <script src="once.js?v=2"></script>
  * window.OlyOnce
  *   first(name)   true the first time `name` is asked for in this app open (then remembered); false after. Storage blocked: true once
  *                 per page load (so a film still plays, and still only once on this page).
@@ -95,4 +95,19 @@
   W.addEventListener('pageshow', function (e) {
     if (e.persisted) { mark(PAGE); go(); try { W.dispatchEvent(new Event('oly:return')); } catch (x) { /* */ } }
   });
+})();
+/* a page with its own Back (Bots HQ, MFFU center, the data hubs) opened from a tile on a home screen: Back goes to that screen, and says so.
+   nq/ and the other rooms get the same from chrome.js. */
+(function () {
+  var NAMES = { home: 'Home', trading: 'Trading', data: 'Data', more: 'JARVIS', planner: 'Planner', money: 'Money', agency: 'Agency', personal: 'Personal' }, m = null;
+  try { var u = new URL(document.referrer); m = u.origin === location.origin && /\/renaissance\/(home|trading|data|more|planner|money|agency|personal)\.html$/.exec(u.pathname); } catch (e) { return; }
+  if (!m) return;
+  function fix() {
+    var a = document.querySelector('a.back[href$="trading.html"], a.hub-back[href$="data.html"]');
+    if (!a || a.getAttribute('href').split('/').pop() === m[1] + '.html') return;
+    a.href = a.getAttribute('href').replace(/[a-z]+\.html$/, m[1] + '.html');
+    if (a.getAttribute('aria-label')) a.setAttribute('aria-label', 'Back to ' + NAMES[m[1]]);
+    var t = a.lastChild; if (t && t.nodeType === 3 && t.data.trim()) t.data = NAMES[m[1]];
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fix); else fix();
 })();

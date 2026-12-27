@@ -9,7 +9,7 @@ Settings: `live_model.json` (copy in `live_model_lit.json`) → `"model": "lit"`
 breakeven + costs ON since 2026-10-20** (rule 11; owner approved). **Scale-in after breakeven is built and safety-reviewed but
 OFF** (`"scale_in": null`) until the owner's Sim101 roundtrip passes (`python -m engine.ninjatrader --sim-roundtrip-add`,
 `docs/DAILY_CHECKLIST.md` "Switch on scale-in"). **Uprisk on 2026-10-25** (owner: "evals: one hit, make it quick"; rule 9,
-`research/writeups/uprisk.md`): eval room cap 80% (40% since: `two_week.room_f` 0.4) and no eval weekly loss stop; funded 60% of the room, at most $1,500, a winner at most $2,000.
+`research/writeups/uprisk.md`): eval room cap 40% (80% until 2026-11-14) and no eval weekly loss stop; funded 60% of the room, at most $1,500, a winner at most $2,000.
 **Owner's order
 (2026-10-18): LIT is the strategy, tuned and judged on 2026 only** (Jan 2 – Oct 16). Picked on Jan–Jun 2026, checked on
 Jul–Oct 2026. 2021–25 is shown as a reference line, never as a gate. The previous strategy (Liquidity Engine, below) keeps
@@ -86,7 +86,7 @@ Every one of these counts as liquidity:
   1. When LIT enters, the target is already known (the VIX band, 1.5R to 8R).
   2. The bot buys enough micros that, if this one trade reaches its target, the eval reaches +$3,000.
   3. Then it caps the size so a full stop-out (stop + 1 tick + commission) stays inside **40% of the room** between the eval
-     balance and the trailing max-loss floor (`two_week.room_f` 0.4, kept to session 80; it was 80% from 2026-10-25), and inside MFFU's
+     balance and the trailing max-loss floor (owner 2026-11-14; 80% from 2026-10-25, 60% before), and inside MFFU's
      **$1,000 soft daily loss**; at most 40 micros, at least 1 (a micro that does not fit is a skip, never forced).
      **No eval weekly loss stop** since 2026-10-25 (it was $1,200 for one day, 2026-10-24).
   - **Uprisk numbers (owner 2026-10-25, `research/writeups/uprisk.md`, Monte Carlo 1,000 starts a half, live rules):**

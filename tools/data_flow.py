@@ -26,6 +26,11 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 WEB = os.path.join(ROOT, "tools", "web_public")
 DOC = os.path.join(ROOT, "docs", "DATA_FLOW.md")
 BEGIN = "<!-- data_flow.py: generated below, do not edit by hand (python -X utf8 tools/data_flow.py --write) -->"
@@ -35,11 +40,15 @@ SKIP_NAMES = {"manifest.json", "package.json", "config.json", "tokenizer.json", 
 HAND = {
     "deepfield/data/skeptic.json": "python -m deepfield run (deepfield/engine/export.py)",
     "kalshilab/data/paper.json": "python -m kalshilab run (kalshilab/store + report)",
+    "nq/strats/atlas.json": "tools/build_strats.py (one file per strategy, the name is built at run time)",
     "renaissance/hubs/giant/brain.json": "copy of research/flowbase/brain.json (order flow study, 12-25)",
     "renaissance/intel/data/trade-events.json": "tools/intel_trade_build.py",
     "renaissance/intel/data/trade-form.json": "tools/intel_trade_build.py",
     "aegis/data/health.fixture.json": "test fixture (the page's demo state)",
     "agency/demos/summary.json": "hand-written agency demo content",
+    "agency/factory/samples.json": "hand-written: 9 made-up clients to try the site maker with",
+    "agency/offers/sample.json": "hand-written: one made-up client for the closing room's practice",
+    "renaissance/hubs/worldland.json": "Natural Earth 1:50m land (public domain), simplified once; it never changes",
     "agency/expert/playbook.json": "hand-written agency content",
     "agency/expert/summary.json": "hand-written agency content",
     "agency/sections.json": "hand-written agency content",

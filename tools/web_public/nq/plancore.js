@@ -128,6 +128,7 @@ export function alerts(home, lite, board, nowS) {
   const out = [], seen = new Set(), push = (r) => { const k = `${Math.round(r.t / 60)}|${r.text.slice(0, 40)}`; if (!r.t || seen.has(k)) return; seen.add(k); out.push(r); };
   const ev = (t, kind, acct, text, src) => {
     if (/blitz/i.test(`${acct} ${text}`)) return;
+    if (/note/.test(kind) && /\b(le-public|jarvis)-v\d|\blane landed\b|\bhubs upgraded\b|\bwave live\b|^Data (stale|fresh)\b/i.test(String(text))) return;   // the builder's own release notes are not alerts
     const [ic, tone] = KIND[kind] || ['info', ''];
     const tx = String(text || ''); push({ t: +t, icon: ICON[ic], tone, kind, acct: ACCT[acct] || '', text: tx.length <= 160 ? tx : tx.slice(0, tx.lastIndexOf(' ', 156)) + '...', src });
   };

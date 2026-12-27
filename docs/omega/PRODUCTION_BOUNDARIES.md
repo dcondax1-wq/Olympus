@@ -7,7 +7,7 @@ and [../CLAUDE_REFERENCE.md](../CLAUDE_REFERENCE.md); this page only applies the
 
 | What | Files | Rule |
 |---|---|---|
-| Live strategy config | `live_model.json`, `live_model_lit.json` (change together), `second_model.json`, `live_model_engine.json` | Only through the LIT / ATLAS change protocol: proof (LIT picked on 2026 Jan-Jun, checked on Jul-Oct; others both 2026 halves and 2021-25; 2-4 trades/week; costs in), the owner's yes, then `python tools/lit_losses.py live` and `python tools/model_versions.py`. Owner-approved sizing: eval `two_week` room_f 0.4 kept to session 80. |
+| Live strategy config | `live_model.json`, `live_model_lit.json` (change together), `second_model.json`, `live_model_engine.json` | Only through the LIT / ATLAS change protocol: proof (LIT picked on 2026 Jan-Jun, checked on Jul-Oct; others both 2026 halves and 2021-25; any trade count, owner 12-21; costs in), the owner's yes, then `python tools/lit_losses.py live` and `python tools/model_versions.py`. Owner-approved sizing: eval `two_week` room_f 0.4 kept to session 80. |
 | Live engine | modules tagged `live` in `tools/module_tags.json` (currently 69; the import closure of `live.py`, `lit_live.py`, `ninjatrader.py`, `second.py`, `account_b.py`, `lit.py`) | Red-team review and `python -X utf8 -m tests.test_lit_live` plus `python -m engine.ninjatrader --selftest` before any landing. |
 | Orders | `engine/ninjatrader.py` (order lines to NinjaTrader), `server.py` | Claude never arms live and never places real orders. The owner types the live phrase himself. |
 | Accounts and rules | `docs/ACCOUNT_RULES.md`, `research/lit/mffu_rules.json` | Change only after a re-read of MFFU's pages (`tools/rules_watch.py` reports changes; nothing changes automatically). |

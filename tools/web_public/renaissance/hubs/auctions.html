@@ -1,0 +1,53 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Treasury auctions · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+<link rel="stylesheet" href="auctions.css?v=1">
+</head>
+<!-- DATA HUB, wave 12-26 (d-cot): Treasury auctions (nq/hubs/auctions.json, tools/hubs/auctions_build.py) as an organ; a pipe = one sale -->
+<body class="t-obsidian hub hub-auctions" style="--hub-acc: #9FD8FF; --hub-acc-l: #0B5A8C">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="An organ of steel pipes, seven towers from the 2-year note to the 30-year bond. A pipe is one sale: its full height is every dollar bid, the dark foot is what was sold."></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Treasury auctions, 1 PM ET</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a pipe</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><b>US Treasury</b> · <span data-k="span">sales</span></p>
+    <div class="hub-row"><h1>Auctions</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">bids for each one sold</small></p></div>
+    <p class="hub-cap" data-k="cap"></p>
+    <div class="dc-box"><h2>NQ around 1 PM</h2><p class="dc-p" data-k="find"></p><div id="auPath"></div><div id="auMin"></div><p class="dc-n" data-k="min"></p><div id="auTab"></div><p class="dc-n" data-k="findN"></p></div>
+    <div class="dc-box"><h2>Next sales</h2><div id="auNext"></div></div>
+    <div class="dc-box"><h2>Latest 1 PM sale of each maturity</h2><div id="auLast"></div></div>
+    <div class="dc-box"><h2>What it means for NQ</h2><p class="dc-p" data-k="means"></p></div>
+    <div class="dc-box"><h2>What it cannot tell</h2><p class="dc-p" data-k="cannot"></p><p class="dc-n" data-k="src"></p></div>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="bigmoney.html">Big money<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_auctions.js?v=2"></script>
+</body>
+</html>

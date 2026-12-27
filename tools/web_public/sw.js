@@ -63,7 +63,7 @@
 // v46 (2026-10-30 night 3, "organized, clean ... shock me"): statuscore.js + polish.js + polish.css (one status bar, the three
 // account cards with eval rings + sparklines, what matters now, the Sunday open card, quick tiles, everything else folded;
 // one section order on every bot tab: Today · Brain · Trades · Results · Rules; Money = real money only; the search palette;
-// the motion system and the once-a-day intro). New cache name so every iPhone refreshes (clean.js?v=3 kept).
+// the motion system and the once-a-day intro). New cache name so every iPhone refreshes (clean.js?v=5 kept).
 // v49 (2026-10-31, Jarvis would not open): this worker covers the whole site, so it stays out of the other apps' folders
 // (jarvis/, planner/: each has its own worker and saved copy) and only ever deletes its own old caches (le-public-*);
 // before, it erased Jarvis's and the Planner's saved copies and stored their pages as Zenith's.
@@ -93,26 +93,46 @@
 // second, liveview, live_panel, main.js subtitles. OTHER_APPS unchanged.
 // v270 (2026-12-08, Project Omega): + 'omega/' + 'research/' (hub.json, now published) in OTHER_APPS (the new Immersive screens: Titan, Capital, Prometheus, ...;
 // network first through the app cache like world/ and brain/).
-const CACHE = 'le-public-v431';
+const CACHE = 'le-public-v432';
 const NAV_WAIT_MS = 3500;
+const APP_WAIT_MS = 2500;   // an app folder's page or file: 2.5 s, then the saved copy (12-26)
+const SOFT_WAIT_MS = 1200;  // a data or code file without a ?v=: the site gets 1.2 s, then the saved copy (12-26)
 const PAGE_WAIT_MS = 2000;   // any other page a person opens: the site gets 2 s, then the saved copy (12-18, below)
 let SLOW_UNTIL = 0;       // the site was just slow (the page waited NAV_WAIT_MS): data.json / home.json then wait 0.4 s, not 3.5 s
 const COPY_CLIENTS = new Map();   // a page (client id) answered from the saved copy -> until when its data.json / home.json are too
 const BADGE = 'le-badge', BADGE_URL = './__badge';
-const OTHER_APPS = ['gate/', 'hub/', 'jarvis/', 'planner/', 'kalshi/', 'datacity/', 'mind/', 'tree/', 'oracle/', 'odeon/', 'fates/', 'hermes/', 'prometheus/', 'tyche/', 'pantheon/', 'olympus/', 'arena/', 'bridge/', 'ares/', 'plutus/', 'athena/', 'forum/', 'labyrinth/', 'argus/', 'nemesis/', 'chronos/', 'hephaestus/', 'cities/', 'kalshicity/', 'settings/', 'inbox/', 'ledger/', 'journal/', 'observatory/', 'atlascity/', 'delphi/', 'pnyx/', 'pc/', 'atlas/', 'hestia/', 'demeter/', 'apollo/', 'hera/', 'dionysus/', 'clio/', 'mint/', 'mintcity/', 'mercury/', 'chrysos/', 'sibyl/', 'oikos/', 'arbiter/', 'stoa/', 'aegis/', 'lyceum/', 'nike/', 'kronos/', 'moirai/', 'epilogue/', 'argo/', 'kratos/', 'pythia/', 'gallery/', 'kairos/', 'compass/', 'pheme/', 'harmonia/', 'helios/', 'ergasterion/', 'archive/', 'pinakes/', 'colosseum/', 'nq/', 'pillars/', 'symposium/', 'herald/', 'polis/', 'agency/', 'business/', 'trading/', 'assets/', 'board/', 'why/', 'widget/', 'warroom/', 'brain/', 'world/', 'omega/', 'research/']; // own folders (own workers or none): never handled or cached here
+const OTHER_APPS = ['gate/', 'hub/', 'jarvis/', 'planner/', 'kalshi/', 'datacity/', 'mind/', 'tree/', 'oracle/', 'odeon/', 'fates/', 'hermes/', 'prometheus/', 'tyche/', 'pantheon/', 'olympus/', 'arena/', 'bridge/', 'ares/', 'plutus/', 'athena/', 'forum/', 'labyrinth/', 'argus/', 'nemesis/', 'chronos/', 'hephaestus/', 'cities/', 'kalshicity/', 'settings/', 'inbox/', 'ledger/', 'journal/', 'observatory/', 'atlascity/', 'delphi/', 'pnyx/', 'pc/', 'atlas/', 'hestia/', 'demeter/', 'apollo/', 'hera/', 'dionysus/', 'clio/', 'mint/', 'mintcity/', 'mercury/', 'chrysos/', 'sibyl/', 'oikos/', 'arbiter/', 'stoa/', 'aegis/', 'lyceum/', 'nike/', 'kronos/', 'moirai/', 'epilogue/', 'argo/', 'kratos/', 'pythia/', 'gallery/', 'kairos/', 'compass/', 'pheme/', 'harmonia/', 'helios/', 'ergasterion/', 'archive/', 'pinakes/', 'colosseum/', 'nq/', 'pillars/', 'symposium/', 'herald/', 'polis/', 'agency/', 'business/', 'trading/', 'assets/', 'board/', 'why/', 'widget/', 'warroom/', 'brain/', 'world/', 'omega/', 'research/', 'aether/', 'deepfield/', 'kalshilab/', 'memelab/']; // own folders (own workers or none): never handled or cached here
 const OWN_WORKER = ['jarvis/', 'kalshi/', 'hub/manual'];   // these folders have their own service worker (a worker a folder registers itself takes over its own scope anyway)
 const APP_CACHE = 'le-apps-v1', APP_MAX = 400;                          // not 'le-public-*': a cache-name bump keeps the apps' last copies
 let APP_TRIM_AT = 0;                                                     // trim the app cache at most every 10 s (not per request)
 const appKey = (req) => { const u = new URL(req.url); u.searchParams.delete('t'); return u.href; };   // a ?t= cache-buster = one copy per file
-const appNetFirst = (req) => fetch(req).then((r) => {
+const appCopy = (req) => caches.open(APP_CACHE).then((c) => c.match(appKey(req)).then((hit) => hit || c.match(req, { ignoreSearch: true })));
+const appNet = (req) => fetch(req).then((r) => {
   if (r && r.ok && r.type === 'basic') { const c = r.clone(); caches.open(APP_CACHE).then((x) => x.put(appKey(req), c).then(() => {
     if (Date.now() < APP_TRIM_AT) return null;
     APP_TRIM_AT = Date.now() + 10e3;
     return x.keys().then((ks) => (ks.length > APP_MAX ? Promise.all(ks.slice(0, ks.length - APP_MAX).map((k) => x.delete(k))) : null));
   })).catch(() => null); }
   return r;
-}, () => caches.open(APP_CACHE).then((c) => c.match(appKey(req)).then((hit) => hit || c.match(req, { ignoreSearch: true })))
-  .then((hit) => (hit ? flagged(hit) : req.mode === 'navigate' ? offlinePage() : Response.error())));
+});
+// 12-26 (q-links): on a weak signal an app page waited for the site without a limit though its copy was on the phone (white screen). With a copy
+// the site now gets APP_WAIT_MS, like every other page; the late answer still refreshes the copy.
+const appNetFirst = async (req) => {
+  const net = appNet(req), late = new Promise((ok) => setTimeout(() => ok('slow'), APP_WAIT_MS));
+  try {
+    const r = await Promise.race([net, late]);
+    if (r !== 'slow') {
+      // a page of an app folder the site answers with 404 (GitHub's white page, mostly while it updates): the last good copy, if there is one
+      if (r && r.status === 404 && req.mode === 'navigate') { const old = await caches.open(APP_CACHE).then((c) => c.match(appKey(req))).catch(() => null); if (old) return flagged(old); /* app404 */ }
+      return r;
+    }
+    const hit = await appCopy(req).catch(() => null);
+    return hit ? flagged(hit) : await net;
+  } catch (_) {
+    const hit = await appCopy(req).catch(() => null);
+    return hit ? flagged(hit) : req.mode === 'navigate' ? offlinePage() : Response.error();
+  }
+};
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png?v=p111030', './icons/apple-touch-icon.png?v=p111030', './icons/icon-512.png?v=p111030', './zenith-icon.webp?v=1'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).catch(() => null)); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
@@ -211,6 +231,22 @@ self.addEventListener('fetch', (e) => {
     }, () => older(req).then((o) => o || Response.error()))));
     return;
   }
+  // 12-26 (q-links): data and code WITHOUT a ?v= (trading_state.json, pc_off.json, edge.json, base.css, ren-live.js ...) were answered from the saved
+  // copy and refreshed behind: every number was one open old, and after an update the new page ran the old code. Now the site gets SOFT_WAIT_MS
+  // (its files sit in the browser's own 10-minute cache, so tab switches stay instant), then the saved copy; a ?m= cache-buster = one copy per file.
+  if (/\.(?:json|m?js|css)$/i.test(url.pathname)) {
+    const one = new URL(url.href); one.searchParams.delete('m');
+    e.respondWith((async () => {
+      const net = fetch(req).then((r) => put(one.href, r));
+      e.waitUntil(net.then(() => null, () => null));
+      const hit = await caches.match(one.href);
+      try {
+        const r = await (hit ? Promise.race([net, new Promise((ok) => setTimeout(() => ok(null), SOFT_WAIT_MS))]) : net);
+        return r && (r.ok || !hit) ? r : hit;
+      } catch (_) { return hit || Response.error(); }
+    })());
+    return;
+  }
   e.respondWith(caches.match(req).then((hit) => {
     const net = fetch(req).then((r) => (r.ok || !hit ? put(req, r) : hit), () => hit || Response.error());
     return hit || net;
@@ -250,6 +286,16 @@ const ackPost = (id) => fetch('./push_relay.json', { cache: 'no-store' }).then((
   { method: 'POST', body: JSON.stringify({ le: 'ack', id, t: Math.round(Date.now() / 1000) }) })).catch(() => null);
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
+  // a planner reminder opens the planner (p-remind 12-26): only a page of the planner, never another address
+  const pg = e.notification.data && e.notification.data.page;
+  if (typeof pg === 'string' && /^renaissance\/planner\.html(\?stay=1)?(#[\w\-/]*)?$/.test(pg)) {
+    const to = new URL('./' + pg, self.registration.scope).href, room = new URL('./renaissance/', self.registration.scope).href;
+    e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((cs) => {
+      const c = cs.find((x) => x.url.startsWith(room));
+      return c ? c.focus().then((w) => (w || c).navigate(to)).catch(() => self.clients.openWindow(to)) : self.clients.openWindow(to);
+    }));
+    return;
+  }
   const ackId = e.notification.data && e.notification.data.ack;
   if (e.action === 'ack' && ackId) { e.waitUntil(ackPost(ackId)); return; }     // "Got it" on the notification itself
   const hash = safeHash(e.notification.data && e.notification.data.url);

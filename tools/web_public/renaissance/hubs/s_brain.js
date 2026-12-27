@@ -9,8 +9,8 @@
  * nq/hubs/research.json (tools/hubs/research_build.py, nightly: public-safe, no $, no names); without it the page works as before.
  * team wave 12-25 (t-hubs-a): photographed, not drawn: five sheets of gas and dust give the disc thickness (the arms are the notes' own three
  * spirals, dust lanes on their inner edge), the core is a warm bulge that no longer burns out, stars are small and sharp. Sparks removed. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { bake, filmed, sheet } from './filmkit.js?v=2';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=10';
+import { bake, filmed, sheet } from './filmkit.js?v=4';
 
 const ARM = { research: 0, decide: 0, trade: 1, day: 2, week: 2, month: 2 };
 const COL = { research: 0x5fe1ff, decide: 0xc6ff5a, trade: 0xff8a6b, day: 0x9db8ff, week: 0xd9e4ff, month: 0xffffff,
@@ -72,7 +72,7 @@ const hub = {
     if (key) key.hidden = !c;
     if (c) for (const k of ['kept', 'testing', 'rejected', 'note']) put('v-' + k, H.int(c[k] || 0));
     if (!rj) { const st = document.querySelector('[data-k="stale"]'); if (st) { st.hidden = false; st.textContent = 'The plain-words findings file is missing: stars show their kind only until tonight\u2019s update.'; } }
-    else { const ageD = (Date.now() - Date.parse(String(rj.asof).slice(0, 10))) / 864e5; const st = document.querySelector('[data-k="stale"]'); if (st && ageD > 2) { st.hidden = false; st.textContent = 'Findings file from ' + H.md(String(rj.asof)) + ' (' + Math.round(ageD) + ' days old).'; } }
+    else { const ageD = Math.round((Date.parse(new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) - Date.parse(String(rj.asof).slice(0, 10))) / 864e5); const st = document.querySelector('[data-k="stale"]'); if (st && ageD > 2) { st.hidden = false; st.textContent = 'Findings file from ' + H.md(String(rj.asof)) + ' (' + Math.round(ageD) + ' days old).'; } }
     put('big', H.int(keep.length)); put('links', H.int(e.length / 2));
     put('research', H.int(keep.filter((n) => n.k === 'research').length));
     const ts = keep.map((n) => n.t).filter((t) => t != null), a = new Date(Math.min(...ts)), b = new Date(Math.max(...ts));
@@ -254,12 +254,15 @@ const hub = {
     /* day-1220: search: typing lights the matching stars (the rest dim); a result opens its card */
     const sIn = document.getElementById('brQ'), sRes = document.getElementById('brRes'), sOut = document.querySelector('[data-k="found"]');
     const txt = keep.map((n) => ((n.f ? (n.f.t || '') + ' ' + (n.f.s || '') : '') + ' ' + ((ctx.safe || ((x) => x))(n.name) || '') + ' ' + (n.f || (ctx.safe || ((x) => x))(n.sum) ? (ctx.safe || ((x) => x))(gist(n.sum)) || '' : '')).toLowerCase());
+    // hubs/brain.html?note=<write-up name> (JARVIS's research answers, q-links 12-26): that one star lights up and its row opens the card
+    const want = (/[?&]note=([\w.%-]+)/.exec(location.search) || [])[1], only = want == null ? -1 : keep.findIndex((n) => n.k === 'research' && n.name === want);
+    let asked = only >= 0;
     const doSearch = () => {
       const q = String(sIn.value || '').trim().toLowerCase();
       sRes.textContent = '';
-      if (q.length < 2) { hl.set(hl0); U.uSearch.value = 0; hlA.needsUpdate = true; if (sOut) sOut.textContent = ''; sRes.hidden = true; ctx.redraw(); return; }
+      if (q.length < 2 && !asked) { hl.set(hl0); U.uSearch.value = 0; hlA.needsUpdate = true; if (sOut) sOut.textContent = ''; sRes.hidden = true; ctx.redraw(); return; }
       const hits = [];
-      for (let i = 0; i < N; i++) { const on = txt[i].includes(q); hl[i] = on ? 1 : 0; if (on) hits.push(i); }
+      for (let i = 0; i < N; i++) { const on = asked ? i === only : txt[i].includes(q); hl[i] = on ? 1 : 0; if (on) hits.push(i); }
       hlA.needsUpdate = true; U.uSearch.value = 1;
       if (sOut) sOut.textContent = hits.length ? H.int(hits.length) + (hits.length === 1 ? ' star' : ' stars') : 'nothing found';
       hits.sort((a, b) => (keep[b].f ? 1 : 0) - (keep[a].f ? 1 : 0) || (keep[b].t || 0) - (keep[a].t || 0));
@@ -275,7 +278,7 @@ const hub = {
       }
       sRes.hidden = !hits.length; ctx.redraw();
     };
-    if (sIn && sRes) { sIn.addEventListener('input', doSearch); sIn.form && sIn.form.addEventListener('submit', (ev) => { ev.preventDefault(); const f = sRes.querySelector('button'); if (f) f.click(); }); }
+    if (sIn && sRes) { sIn.addEventListener('input', () => { asked = false; doSearch(); }); if (asked) { doSearch(); const m = document.querySelector('.hub-more[aria-expanded="false"]'); if (m) m.click(); } sIn.form && sIn.form.addEventListener('submit', (ev) => { ev.preventDefault(); const f = sRes.querySelector('button'); if (f) f.click(); }); }
 
     return filmed({
       scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks,

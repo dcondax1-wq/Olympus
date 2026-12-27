@@ -1,5 +1,7 @@
 # Weekend work for ChatGPT (Sat-Sun, before the Sunday-night launch)
 
+> **OLD: a weekend job list from November. Do not follow these steps now.** What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 How to use: open ONE ChatGPT chat. Paste **Prompt 0** first. Then paste Prompt 1, wait for the full answer, paste Prompt 2, and so on.
 When it says "continue?", type `continue`. When everything is done, ask it: `Put all answers in one message, sections 1-12, nothing left out.`
 Copy that final message into a file (or several messages) and paste it to Claude on Sunday night.

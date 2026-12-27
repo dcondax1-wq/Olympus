@@ -65,7 +65,7 @@
   const BOTS = {
     lit: { key: 'lit', name: 'Zlarior', method: 'LIT · liquidity sweeps', lane: 'lit', strategy: 'Waits for a liquidity sweep, an inducement and a 5-minute shift (CISD); stop 1 tick past the sweep, one target (the VIX band). 1 trade a day, entries 02:00-15:30 ET (STRATEGY.md).' },
     atlas: { key: 'atlas', name: 'ATLAS', method: 'EMA · MACD · S/R', lane: 'atlas', strategy: 'Three members (London EMA pullback, MACD at a sweep, New York S/R reclaim), each in its own hours; one far target.' },
-    rapid: { key: 'rapid', name: 'Rapid accounts', method: 'LIT + ATLAS lanes', lane: null, strategy: 'The Rapid EOD evaluations take the LIT and ATLAS signals (docs/ACCOUNT_RULES.md section 5), with the Rapid rules: best day at most 30% of the profit, at least 4 trading days.' },
+    rapid: { key: 'rapid', name: 'Rapid accounts', method: 'LIT + ATLAS lanes', lane: null, strategy: 'The Rapid EOD evaluations take the LIT and ATLAS signals, with the Rapid rules: best day at most 30% of the profit, at least 4 trading days.' },
   };
 
   // ------------------------------------------------------------------------------------------------ MFFU's rules (the owner's plans)
@@ -83,12 +83,13 @@
   const MAX_PAYOUT = { builder25k: { at: 2100, ask: 1000 }, builder50k: { at: 4100, ask: 2000 } };    // then the max request (docs/ACCOUNT_RULES.md)
   // rule history (research/lit/mffu_rules.json "built" / "changes_2026_11_17" / "rechecked"; docs/ACCOUNT_RULES.md "Last full check")
   const RULE_HISTORY = [
-    { day: '2026-10-18', what: 'Rules file built from MFFU\'s help center (research/lit/mffu_rules.json)' },
+    { day: '2026-10-18', what: 'Rules file built from MFFU\'s help center' },
     { day: '2026-11-17', what: '10 rules confirmed or corrected: 1 eval day minimum, copy trading on your own accounts allowed, 5 sim funded in all, funded floor resets to $100 after the 1st payout, inactivity forfeits sim profits' },
     { day: '2026-11-20', what: 'Every account\'s rules re-checked (Builder 50K / 25K, Rapid EOD 25K with the $500 daily limit)' },
     { day: '2026-11-23', what: 'Daily rule watcher started on the PC (46 rules compared every weekday after 17:05 ET)' },
     { day: '2026-11-26', what: 'Live breach cooldown published: 21 days with no sim trading after a LIVE account breach' },
     { day: '2026-12-02', what: 'Full re-check: 46 of 46 rules unchanged, prices unchanged; the Rapid EOD live path now published' },
+    { day: '2026-12-18', what: 'Daily watch: all 46 rules still match MFFU\'s help center' },
   ];
   const RULES_CHECKED = '2026-12-02';
 
@@ -299,7 +300,7 @@
       if (!isObj(r) || r.src !== 'live') continue; const slug = slugOf(r.ak) || (r.bot === 'ATLAS' && !r.ak ? 'atlas' : !r.ak ? 'z50k' : null);
       if (!slug || NOT_BOUGHT.has(slug) || !botShown(r.bot)) continue;
       const risk = num(r.risk_usd) != null ? num(r.risk_usd) : num(r.risk) != null ? num(r.risk) : null;
-      add({ slug, bot: ACCOUNTS[slug] ? ACCOUNTS[slug].bot : 'lit', t: num(r.t), xt: num(r.xt), side: String(r.side || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG', qty: num(r.q),
+      add({ slug, bot: ACCOUNTS[slug] ? ACCOUNTS[slug].bot : 'lit', sig: String(r.bot || '').toUpperCase() === 'ATLAS' ? 'atlas' : 'lit', t: num(r.t), xt: num(r.xt), side: String(r.side || '').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG', qty: num(r.q),
             entry: num(r.e), stop: num(r.s), target: num(r.tg), exit: num(r.x), kind: String(r.k || '').toUpperCase(), usd: num(r.usd), r: num(r.r), risk, member: String(r.m || ''),
             day: isDay(r.day) ? r.day : null, src: 'history' });
     }
@@ -423,17 +424,24 @@
     if (isObj(L.ck) && isObj(L.ck.need) && L.ck.need.t) out.push({ ok: 'warn', k: 'PC to-do', v: clean(L.ck.need.t, 240) });
     return out;
   }
-  function missed(botKey, review, now) {
+  /** a backtest trade nobody could take: trading paused (the owner's dates; day one from 05:30 ET) or the PC off by choice */
+  function offByChoice(r, pause, offDays) {
+    if (!isObj(r) || !isDay(r.day)) return false;
+    if (isObj(pause) && r.day >= pause.from && r.day < pause.until && (r.day > pause.from || String(r.hm || '') >= '05:30')) return true;
+    return arr(offDays).indexOf(r.day) >= 0;
+  }
+  function missed(botKey, review, now, pause, offDays) {
     const wk = isObj(review) ? arr(review.weeks).find((w) => isObj(w) && w.current) || arr(review.weeks)[0] : null;
     const age = isObj(review) && num(review.built_t) ? now - review.built_t : null;
     if (!wk) return { has: false, age };
     const mine = (id) => { const s = slugOf(id); return s && ACCOUNTS[s] && ACCOUNTS[s].bot === botKey; };
     const tw = arr(wk.twin).filter((x) => isObj(x) && mine(x.id));
-    const rows = [];
-    for (const a of tw) for (const r of arr(a.rows)) if (isObj(r) && (r.status === 'missed' || r.status === 'skipped')) rows.push({ acct: ACCOUNTS[slugOf(a.id)].name, day: r.day, hm: r.hm, side: String(r.side || '').toUpperCase(), twinUsd: num(r.twin_usd), text: clean(r.text, 160), status: r.status });
+    const rows = [], offRows = [];
+    for (const a of tw) for (const r of arr(a.rows)) if (isObj(r) && r.status === 'missed' && offByChoice(r, pause, offDays)) offRows.push({ id: a.id, usd: num(r.twin_usd) || 0 });
+      else if (isObj(r) && (r.status === 'missed' || r.status === 'skipped')) rows.push({ acct: ACCOUNTS[slugOf(a.id)].name, day: r.day, hm: r.hm, side: String(r.side || '').toUpperCase(), twinUsd: num(r.twin_usd), text: clean(r.text, 160), status: r.status });
     const rej = botKey === 'lit' && isObj(wk.rejected) ? { n: num(wk.rejected.replay_n) || 0, why: arr(wk.rejected.why).filter(isObj).map((x) => ({ why: clean(x.why, 40), n: num(x.n) || 0, wouldR: num(x.would) })) } : null;
-    return { has: true, age, label: String(wk.label || ''), expected: tw.reduce((s, a) => s + (num(a.expected) || 0), 0), matched: tw.reduce((s, a) => s + (num(a.matched) || 0), 0),
-             missedN: tw.reduce((s, a) => s + (num(a.missed) || 0), 0), missedUsd: r2(tw.reduce((s, a) => s + (num(a.missed_usd) || 0), 0)), verdicts: tw.map((a) => ({ acct: ACCOUNTS[slugOf(a.id)].name, v: clean(a.verdict, 80) })), rows, rejected: rej };
+    return { has: true, age, label: String(wk.label || ''), expected: tw.reduce((s, a) => s + (num(a.expected) || 0), 0) - offRows.length, offN: offRows.length, matched: tw.reduce((s, a) => s + (num(a.matched) || 0), 0),
+             missedN: Math.max(0, tw.reduce((s, a) => s + (num(a.missed) || 0), 0) - offRows.length), missedUsd: r2(tw.reduce((s, a) => s + (num(a.missed_usd) || 0), 0) - offRows.reduce((s, x) => s + x.usd, 0)), verdicts: tw.map((a) => { const k = offRows.filter((x) => x.id === a.id).length, m = Math.max(0, (num(a.missed) || 0) - k); return { acct: ACCOUNTS[slugOf(a.id)].name, v: k ? (num(a.matched) || 0) + ' of ' + ((num(a.expected) || 0) - k) + ' taken' + (m ? ', ' + m + ' missed' : '') + ' (' + k + ' while off by choice)' : clean(a.verdict, 80) }; }), rows, rejected: rej };
   }
   function botView(key, ctx) {
     const B = BOTS[key]; if (!B) return null;
@@ -453,8 +461,10 @@
       position: open.map((a) => ({ name: a.name, ...a.position })), posKnown: accts.some((a) => a.posKnown),
       last: lastT, risk: { open: open.reduce((s, a) => s + (num(a.position.open) || 0), 0), openN: open.length, today: today.length ? r2(today.reduce((s, x) => s + x, 0)) : null,
         room: room.length ? Math.min(...room) : null, dll: accts.map((a) => ({ name: a.name, dll: a.dll, room: a.room, roomSrc: a.roomSrc })) },
+      // whose setups these accounts really traded: since 11-2026 the ATLAS combo also trades Zlarior's accounts, so an account's $ is not its bot's $
+      signals: ['lit', 'atlas'].map((g) => { const L = tr.filter((x) => x.sig === g && !x.open && x.usd != null); return { sig: g, n: L.length, usd: r2(L.reduce((q, x) => q + x.usd, 0)) }; }).filter((x) => x.n),
       pnl: pnl(tr, ctx.now), stats: stats(tr), freq: freq(tr, ctx.now), trades: tr.slice(0, 20), execution: execution(key, lite), health: health(lite, ctx.feed),
-      missed: missed(key, ctx.review, ctx.now), ref: ref ? ['h1', 'h2'].filter((k) => isObj(ref[k])).map((k) => ({ span: ref[k].from + ' to ' + ref[k].to, perWeek: num(ref[k].per_week), pf: num(ref[k].pf),
+      missed: missed(key, ctx.review, ctx.now, ctx.pause, ctx.offDays), ref: ref ? ['h1', 'h2'].filter((k) => isObj(ref[k])).map((k) => ({ span: ref[k].from + ' to ' + ref[k].to, perWeek: num(ref[k].per_week), pf: num(ref[k].pf),
         win: num(ref[k].win_pct), perMonth: num(ref[k].per_month), dd: num(ref[k].max_dd), trades: num(ref[k].trades) })) : [],
       replayDays: new Set(arr(isObj(ctx.replay) ? ctx.replay.days : null).map((d) => isObj(d) ? d.day : null).filter(isDay)) };
   }
@@ -464,11 +474,19 @@
   }
 
   // ------------------------------------------------------------------------------------------------ 3.8 the MFFU center
-  function payout(a, now) {
+  /** the report carries no day count: the trades on file give a floor (keep-alive days and some fills are not in it). ATLAS counts from its funding */
+  const FUNDED_ON = { atlas: '2026-11-17' };
+  function onFile(trs, slug) {
+    const by = {}; for (const t of arr(trs)) if (t.slug === slug && !t.open && isDay(t.day) && t.usd != null && !(FUNDED_ON[slug] && t.day <= FUNDED_ON[slug])) by[t.day] = r2((by[t.day] || 0) + t.usd);
+    const d = Object.keys(by); return d.length ? { days: d.length } : null;
+  }
+  function payout(a, now, trs) {
+    const F = a.statsKnown ? null : onFile(trs, a.slug);
     if (a.stage !== 'funded') {
       const R = a.rules, need = [];
       if (a.profit != null) need.push({ ok: a.profit >= R.target, k: 'Profit target', v: usd(a.profit) + ' of ' + usd(R.target) });
-      need.push({ ok: a.stats.td >= R.min_days, k: 'Trading days', v: a.stats.td + ' of at least ' + R.min_days });
+      need.push(a.statsKnown ? { ok: a.stats.td >= R.min_days, k: 'Trading days', v: a.stats.td + ' of at least ' + R.min_days }
+        : { ok: F && F.days >= R.min_days ? true : null, k: 'Trading days', v: F ? 'at least ' + F.days + ' (' + R.min_days + ' needed)' : 'not in the last PC report (' + R.min_days + ' needed)' });
       if (R.cons_eval && a.stats.bd && a.profit > 0) { const p = a.stats.bd.v / a.profit; need.push({ ok: p <= R.cons_eval, k: 'Best day <= ' + pct(R.cons_eval) + ' of profit', v: usd(a.stats.bd.v) + ' = ' + pct(p) }); }
       return { kind: 'eval', need, text: a.toGo > 0 ? usd(a.toGo) + ' to pass (' + usd(a.start + R.target) + ' on NinjaTrader)' : 'Target reached: MFFU reviews the pass' };
     }
@@ -477,6 +495,8 @@
     if (first && p != null) need.push({ ok: p >= first.at, k: (f && f.taken ? 'Profit' : 'First payout line'), v: usd(p) + ' of ' + usd(first.at) + ' (' + usd(R.buffer) + ' buffer + ' + usd(R.first_above) + ')' });
     if (f && f.days != null && R.cycle_days) need.push({ ok: f.days >= R.cycle_days, k: 'Traded days this cycle', v: f.days + ' of at least ' + R.cycle_days });
     if (R.cons_funded && f && f.best != null && cyc > 0) { const q = f.best / cyc; need.push({ ok: q <= R.cons_funded, k: 'Best day <= 50% of the cycle', v: usd(f.best) + ' of ' + usd(cyc) + ' = ' + pct(q) + (q > R.cons_funded ? ': ' + usd(r2(f.best / R.cons_funded - cyc)) + ' more on other days' : '') }); }
+    if (!f && F && R.cycle_days) need.push({ ok: F.days >= R.cycle_days ? true : null, k: 'Traded days this cycle', v: 'at least ' + F.days + ' (' + R.cycle_days + ' needed)' });
+    if (!f && R.cons_funded && p > 0) need.push({ ok: null, k: 'Best day <= 50% of the cycle', v: 'check it on your MFFU dashboard' });   // the trades on file are the bot's own book: they miss fills
     if (f && f.from) need.push({ ok: f.from <= etDate(now), k: '48 h after the first funded trade', v: 'from ' + dayText(f.from, true) });
     const ok = need.length && need.every((x) => x.ok);
     return { kind: 'funded', need, ok, taken: f ? f.taken : 0, left: R.max_payouts != null ? R.max_payouts - (f ? f.taken : 0) : null, split: R.split,
@@ -572,7 +592,7 @@
   }
   function mffuView(slug, ctx) {
     const a = arr(ctx.accounts).find((x) => x.slug === slug); if (!a) return null;
-    const pay = payout(a, ctx.now), fee = fees(slug, ctx.money), paid = payoutsPaid(slug, ctx.money);
+    const pay = payout(a, ctx.now, ctx.trades), fee = fees(slug, ctx.money), paid = payoutsPaid(slug, ctx.money);
     const inp = mcInputs(a, ctx);
     const goal = a.stage === 'funded' ? FIRST_PAYOUT[a.plan] : { at: a.rules.target };
     const sim = mc({ rs: inp.rs, riskUsd: inp.risk, perDay: inp.perDay, toGo: a.toGo, room: a.room, mll: a.mll, lockRel: a.profit != null ? a.rules.lock - a.profit : null, seed: 11 });

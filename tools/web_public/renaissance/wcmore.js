@@ -7,14 +7,14 @@
  *   settings                                  day hours, week start, backup / export / import of EVERY planner key, the data sources
  * His new lists (decision log, opportunities, development) live in 'ren.planner.exec' (wctasks.js exec(), wccore.js normExec).
  * No sample data: every empty page is a finished empty state with its add button. Text only (textContent), never HTML from data. */
-import * as C from './plancore.js?v=6';
-import * as W from './wccore.js?v=1';
+import * as C from './plancore.js?v=7';
+import * as W from './wccore.js?v=2';
 import * as F from './fincore.js?v=1';
-import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet } from './planui.js?v=8';
-import { renderCal, econInfo } from './plancal.js?v=10';
-import { renderFocus, renderHabits, renderReview } from './planlife.js?v=8';
-import { renderProjects } from './wcgoals.js?v=6';
-import { wico, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, money0, money2, exec, saveExec, execCommit, execSnap, setExec, dropExecCache, go } from './wctasks.js?v=6';
+import { A, h, clear, now, load, save, commit, snap, sheet, closeAll, repaintSheet, toast, field, select, textSheet, slot } from './planui.js?v=9';
+import { renderCal, econInfo } from './plancal.js?v=11';
+import { renderFocus, renderHabits, renderReview } from './planlife.js?v=9';
+import { renderProjects } from './wcgoals.js?v=7';
+import { wico, panel, check, wbar, chip, meta, wbtn, empty, tabs, page, money0, money2, exec, saveExec, execCommit, execSnap, setExec, dropExecCache, go } from './wctasks.js?v=7';
 
 const botName = () => (window.OLYMPUS_NAMES && window.OLYMPUS_NAMES.bot) || 'Zlarior';
 const T0 = () => now();
@@ -26,11 +26,10 @@ export const DEPT_TITLES = { calendar: 'Calendar', projects: 'Projects', focus: 
 export const DEPT_SUBS = { calendar: 'Day · 3 days · Week · Month · Agenda', projects: 'Outcomes with steps', focus: 'One task, one timer', habits: 'Small things, kept up',
   finance: 'Savings and payout goals', notes: 'Ideas and references', decisions: 'Open questions and your log', reviews: 'Daily and weekly reflection',
   opportunities: 'Your pipeline', analytics: 'From your own entries', growth: 'Skills, courses, books', settings: 'Your day, backup, data' };
-const META = {
-  calendar: ['calendar', 'Every event, deadline and the economic news'], projects: ['folder', 'Milestones, board, decisions, risks, budget'], focus: ['timer', 'A timer on one task; the week counts finished work'],
-  habits: ['leaf', 'Daily or weekly, gentle runs; pick what Week shows'], finance: ['coin', 'Savings goals and the real payout goals'], opportunities: ['bulb', 'Value, chance, stage, next step'],
-  decisions: ['scale', 'The open Decide cards and your decision log'], reviews: ['pen', 'Daily, weekly, morning and evening'], notes: ['note', 'Quick notes with tags'],
-  analytics: ['chart', 'Done per week, on time, focus, habits, goals'], growth: ['book', 'Skills, courses and books with progress'], settings: ['gear', 'Day hours, backup, import, data sources'],
+const META = {   // icon, and the few words that show while there is nothing to count
+  calendar: ['calendar', 'Events and news'], projects: ['folder', 'Milestones, board'], focus: ['timer', 'One task, one timer'], habits: ['leaf', 'Small things, kept up'],
+  finance: ['coin', 'Savings and payouts'], opportunities: ['bulb', 'Your pipeline'], decisions: ['scale', 'Open cards, your log'], reviews: ['pen', 'Day and week'], notes: ['note', 'Quick, with tags'],
+  analytics: ['chart', 'How weeks are going'], growth: ['book', 'Skills and books'], settings: ['gear', 'Your day, backup, import'],
 };
 const GROUPS = [['Plan and execute', ['calendar', 'projects', 'focus', 'habits']], ['Money and business', ['finance', 'opportunities', 'decisions']],
   ['Reflect and grow', ['reviews', 'notes', 'analytics', 'growth']], ['System', ['settings']]];
@@ -39,7 +38,7 @@ const GROUPS = [['Plan and execute', ['calendar', 'projects', 'focus', 'habits']
 function count(id, T) {
   const E = exec();
   switch (id) {
-    case 'calendar': { const n = C.expand(A.st.events, ws(T.day), C.addDays(ws(T.day), 6)).length; return n ? `${n} this week` : ''; }
+    case 'calendar': { const n = C.expand(A.st.events, ws(T.day), C.addDays(ws(T.day), 6)).filter((e) => !e.cont).length; return n ? `${n} this week` : ''; }
     case 'projects': { const n = A.st.projects.filter((p) => p.status === 'active').length; return n ? `${n} active` : ''; }
     case 'focus': { const w = C.focusWeek(A.st.focus, A.tasks, T.day); return A.st.timer ? 'running' : w.mins ? C.fmtDurS(w.mins) + ' this week' : ''; }
     case 'habits': { const H = A.st.habits.filter((x) => !x.archived); if (!H.length) return ''; const d = H.filter((x) => A.st.habitLog[T.day] && A.st.habitLog[T.day][x.id]).length; return `${d} / ${H.length} today`; }
@@ -55,6 +54,7 @@ function count(id, T) {
 }
 export function renderMore(root) {
   root = page(root, 'wd-more');
+  root.appendChild(slot('more-top'));
   const T = T0();
   for (const [g, ids] of GROUPS) {
     const p = panel({ title: g, cls: 'wd-grp-p' });
@@ -62,8 +62,7 @@ export function renderMore(root) {
       const n = count(id, T);
       return h('li', {}, h('button', { type: 'button', class: 'wc-row wd-dept', 'data-dept': id, onclick: () => go('more/' + id) },
         h('span', { class: 'wd-dico' }, wico(META[id][0])),
-        h('span', { class: 'main' }, h('span', { class: 'wd-dt' }, h('span', { class: 't b', text: DEPT_TITLES[id] }), n ? chip(n, 'blue') : null), meta(META[id][1])),
-        wico('chev-r')));
+        h('span', { class: 'main' }, h('span', { class: 'wd-dt' }, h('span', { class: 't b', text: DEPT_TITLES[id] })), n ? h('span', { class: 'wc-meta wd-live', text: n }) : meta(META[id][1]))));
     })));
     root.appendChild(p);
   }
@@ -400,7 +399,7 @@ function deptGrowth(root) {
 /* ------------------------------------------------------------------ Settings: day hours, week start, backup of EVERY planner key, data sources */
 function plannerEntries() {
   const out = [];
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(W.PLANNER_PREFIX)) out.push([k, localStorage.getItem(k)]); } } catch (e) { /* private mode */ }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && (k.startsWith(W.PLANNER_PREFIX) || k.startsWith('olympus.plx.'))) out.push([k, localStorage.getItem(k)]); } } catch (e) { /* private mode */ }
   return out;
 }
 function writeEntries(keys) {
@@ -463,7 +462,7 @@ function deptSettings(root) {
   const M = A.M, ec = econInfo(), R = repoDec();
   const srcRow = (name, state, text) => h('li', { class: 'wc-row' }, h('div', { class: 'main' }, t1(name, true), meta(text)), chip(state[0], state[1]));
   root.appendChild(sec({ title: 'Data sources', icon: 'link' }, h('ul', { class: 'wc-list' },
-    srcRow('This phone', ['saved', 'green'], 'Tasks, plan, reviews, notes, decision log, opportunities, development (ren.planner.*). Never uploaded.'),
+    srcRow('This phone', ['saved', 'green'], 'Tasks, plan, reviews, notes, decision log, opportunities, development (ren.planner.*) and the planner parts (olympus.plx.*). Never uploaded.'),
     srcRow('Live PC report', M ? ['live', 'green'] : ['waiting', 'amber'], M ? 'Account progress for the payout goals and Goals (simulated $).' : 'Not loaded yet: payout goals wait for it.'),
     srcRow('Economic calendar', ec.ok ? ['loaded', 'green'] : ['not loaded', 'amber'], ec.text),
     srcRow('Money truth', M && M.money && M.money.has ? ['loaded', 'green'] : ['not loaded', 'amber'], 'money/truth.json: real payouts, eval costs, net (read only).'),

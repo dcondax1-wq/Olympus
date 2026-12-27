@@ -13,7 +13,7 @@
 // The markup reserves each part's height in pulse.css before data arrives, so filling it in moves nothing (CLS 0).
 import * as T from './truth.js';
 import '../age.js';
-import '../pc_feed.js?v=n16';      // MFFU's own view of an account (PC_FEED.mffuView: a sim-funded account shows balance = profit, day-archive 2026-11-20)          // the site's one data-age format (root age.js, DATA TRUTH) (window.OLY_AGE: "updated 4 min ago", amber / red per kind)
+import '../pc_feed.js?v=n17';      // MFFU's own view of an account (PC_FEED.mffuView: a sim-funded account shows balance = profit, day-archive 2026-11-20)          // the site's one data-age format (root age.js, DATA TRUTH) (window.OLY_AGE: "updated 4 min ago", amber / red per kind)
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const num = T.num;
@@ -69,8 +69,11 @@ export function tradeStats(trades) {
   const last = (live.length ? live : real).slice(-1)[0] || null;
   let streak = null;
   if (real.length) {
-    const sgn = (t) => (t.usd > 0.5 ? 1 : t.usd < -0.5 ? -1 : 0), s0 = sgn(real[real.length - 1]); let n = 0;
-    for (let i = real.length - 1; i >= 0 && sgn(real[i]) === s0; i--) n++;
+    // one signal copied to three accounts is ONE trade in a row, not three (it said 8 losses where 3 signals lost)
+    const sig = new Map();
+    for (const t of real) { const k = [t.bot, t.day, t.hm, t.side].join('|'); sig.set(k, (sig.get(k) || 0) + t.usd); }
+    const sums = [...sig.values()], sgn = (v) => (v > 0.5 ? 1 : v < -0.5 ? -1 : 0), s0 = sgn(sums[sums.length - 1]); let n = 0;
+    for (let i = sums.length - 1; i >= 0 && sgn(sums[i]) === s0; i--) n++;
     streak = { n, kind: s0 > 0 ? 'win' : s0 < 0 ? 'loss' : 'flat' };
   }
   const useReal = real.length >= 20, base = useReal ? real : list.filter((t) => t.src === 'backtest' && t.day >= '2026-01-01');
@@ -87,12 +90,15 @@ export function tradeStats(trades) {
 }
 
 /** Ledger (this phone) -> fees paid and payouts received; the price list when the Ledger is empty */
-export function feesOf(ledgerRaw, rules, accts) {
+export function feesOf(ledgerRaw, rules, accts, truth) {
   let entries = [];
   try { const s = typeof ledgerRaw === 'string' ? JSON.parse(ledgerRaw) : ledgerRaw; if (isObj(s) && Array.isArray(s.entries)) entries = s.entries; } catch (e) { entries = []; }
   const sum = (kinds) => Math.round(entries.filter((e) => isObj(e) && kinds.includes(e.kind) && num(e.amount) != null).reduce((s, e) => s + Math.abs(num(e.amount)), 0) * 100) / 100;
   let fees = sum(['fee', 'reset', 'activation']), payouts = sum(['payout_in']), src = 'your Ledger';
-  if (!entries.length) {
+  const ok = (b) => isObj(truth) && isObj(truth[b]) && truth[b].state === 'ok' ? truth[b] : null, SP = ok('spent'), RE = ok('realized');
+  if (!entries.length && SP && RE && num(SP.confirmed_total) != null && num(RE.total) != null) {   // his confirmed receipts (money/truth.json) beat a price-list guess: it said $135 for 5 evals that cost $392.20
+    fees = num(SP.confirmed_total); payouts = num(RE.total); src = 'your confirmed receipts';
+  } else if (!entries.length) {
     src = 'price list (add yours in Ledger)';
     const R = isObj(rules) && isObj(rules.accounts) ? Object.values(rules.accounts).filter(isObj) : [];
     fees = R.reduce((s, r) => s + (num(r.price) || 0), 0);
@@ -125,15 +131,15 @@ export function botsOf(home, nowS) {
 /** everything the parts show, from the raw files. Never throws. */
 export function model(inp, nowS) {
   const now = num(nowS) ?? Date.now() / 1000, i = isObj(inp) ? inp : {};
-  const home = i.home, accts = accountsList(home), rules = i.rules;
+  const home = i.home, live = accountsList(home), rep = live.length ? [] : T.reportRows(i.board), accts = live.length ? live : rep, rules = i.rules;
   const real = accts.filter((a) => a.room != null || a.balance != null);
-  const today = real.length ? Math.round(real.reduce((s, a) => s + (num(a.today) || 0), 0) * 100) / 100 : null;
+  const today = real.some((a) => num(a.today) != null) ? Math.round(real.reduce((s, a) => s + (num(a.today) || 0), 0) * 100) / 100 : null;
   const tight = real.filter((a) => a.room != null).sort((a, b) => a.room / (a.mll || 1) - b.room / (b.mll || 1))[0] || null;
   const evals = real.filter((a) => a.kind === 'eval' && num(a.toTarget) != null).sort((a, b) => a.toTarget - b.toTarget);
   const funded = real.filter((a) => a.kind === 'funded').map((a) => ({ a, p: payoutOf(a, rules) })).filter((x) => x.p);
   const pay = funded.sort((x, y) => (y.p.ready - x.p.ready) || x.p.need - y.p.need)[0] || null;
   const ages = isObj(home) ? T.agesOf(home, now) : null;
-  return { accts: real, today, tight, pass: evals[0] || null, pay, bots: botsOf(home, now), stats: tradeStats(i.trades), fees: feesOf(i.ledger, rules, real), ages, has: real.length > 0 };
+  return { accts: real, today, tight, pass: evals[0] || null, pay, bots: botsOf(home, now), stats: tradeStats(i.trades), fees: feesOf(i.ledger, rules, real, i.truth), ages, has: real.length > 0, report: rep.length ? rep[0].t : null };
 }
 
 /** the headline for a hero kind: { label, value, sub, tone } */
@@ -159,6 +165,8 @@ function head(title, app, part) {
 function tile(label, value, sub, tone) {
   const t = el('div', 'pu-tile'); t.appendChild(el('span', 'pu-tl', label)); const v = el('span', 'pu-tv' + (tone ? ' ' + tone : ''), value); t.appendChild(v); if (sub != null) t.appendChild(el('span', 'pu-ts', sub)); return t;
 }
+/** the day of the PC's last report, when the cards stand on one (the PC is off) */
+const repDay = (m) => (m.report ? new Date(m.report * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' }) : '');
 const label = (a) => (a ? `${a.name}${a.size && !String(a.name).includes(a.size) ? ' ' + a.size : ''}` : '');
 const toneOf = (v) => (v > 0.5 ? 'good' : v < -0.5 ? 'bad' : '');
 
@@ -169,12 +177,12 @@ export function render(root, m, parts, app) {
     const box = el('div', `pu-part pu-${part}`); box.dataset.part = part;
     if (part === 'strip') {
       const r = m.tight, p = m.pass;
-      box.append(tile('Today', m.today == null ? '-' : usdS(m.today), 'all accounts', toneOf(m.today)),
+      box.append(tile('Today', m.today == null ? '-' : usdS(m.today), m.report ? `Report ${repDay(m)}` : 'all accounts', toneOf(m.today)),
         tile('Drawdown left', r ? usd(r.room) : '-', label(r), r && r.room / r.mll < 0.35 ? 'bad' : ''),
         tile('To pass', p ? usd(Math.max(0, p.toTarget)) : '-', p ? label(p) : 'no eval'));
     } else if (part === 'hero') {
       const h = hero(m, arg || 'room');
-      box.append(el('p', 'pu-hl', h.label), el('p', 'pu-hv ag-num' + (h.tone ? ' ' + h.tone : ''), h.value), el('p', 'pu-hs', h.sub));
+      box.append(el('p', 'pu-hl', h.label), el('p', 'pu-hv ag-num' + (h.tone ? ' ' + h.tone : ''), h.value), el('p', 'pu-hs', m.report && /^(room|pass|payout)$/.test(arg || 'room') ? `Report ${repDay(m)} · ${h.sub}` : h.sub));
     } else if (part === 'accounts') {
       box.appendChild(head('Every account', app, part));
       const ul = el('ul', 'pu-list');
@@ -183,7 +191,7 @@ export function render(root, m, parts, app) {
         const nm = el('span', 'pu-rt', `${a.name}${String(a.name).includes(a.size) ? '' : ' ' + a.size} `); nm.appendChild(el('span', 'pu-badge ' + a.kind, a.kind === 'funded' ? 'Funded' : 'Eval')); main.appendChild(nm);
         const pay = a.kind === 'funded' ? payoutOf(a, m._rules) : null;
         main.appendChild(el('span', 'pu-rs', `Room ${usd(a.room)} of ${usd(a.mll)} · ${a.kind === 'funded' ? (pay ? (pay.ready ? `payout ready ${usd(pay.ask)}` : `payout goal ${usd(pay.goal.need)} to go`) : 'funded') : `${usd(Math.max(0, a.toTarget || 0))} to pass`}`));
-        li.append(main, el('span', 'pu-re ' + toneOf(a.today), usdS(a.today || 0)));
+        li.append(main, el('span', 'pu-re ' + toneOf(a.today), a.today == null ? '-' : usdS(a.today)));
         ul.appendChild(li);
       }
       if (!m.accts.length) ul.appendChild(el('li', 'pu-row pu-empty', 'No account numbers yet: the PC has not reported.'));
@@ -211,7 +219,9 @@ export function render(root, m, parts, app) {
     } else if (part === 'money') {
       box.appendChild(head('Payouts and fees', app, part));
       const g = el('div', 'pu-grid'), x = m.pay, F = m.fees;
-      g.append(tile('Payout goal', x ? (x.p.ready ? usd(x.p.ask) : `${usd(x.p.goal.need)} to go`) : '-', x ? (x.p.ready ? `ready now · ${x.a.name}` : `Goal ${usd(x.p.goal.ask)} at ${usd(x.p.goal.at)} · earliest ${usd(x.p.min)} at ${usd(x.p.line)}`) : 'after an eval passes', x && x.p.ready ? 'good' : ''),
+      const first = x && !x.p.ready && !(F.payouts > 0);              // no payout yet: his rule is MFFU's minimum first, so the way to THAT leads (the same $ as the road card)
+      g.append(first ? tile('To first payout', usd(x.p.need), `${usd(x.p.min)} at ${usd(x.p.line)} profit`)
+        : tile(x && !x.p.ready ? 'To payout goal' : 'Payout goal', x ? (x.p.ready ? usd(x.p.ask) : usd(x.p.goal.need)) : '-', x ? (x.p.ready ? `ready now · ${x.a.name}` : `Goal ${usd(x.p.goal.ask)} at ${usd(x.p.goal.at)} · earliest ${usd(x.p.min)} at ${usd(x.p.line)}`) : 'after an eval passes', x && x.p.ready ? 'good' : ''),
         tile('To you', x && x.p.ready ? usd(x.p.toYou) : '-', '80% split, before tax'),
         tile('Fees paid', usd(F.fees), F.src, 'bad'),
         tile('Net so far', usdS(F.net), `payouts ${usd(F.payouts)}`, toneOf(F.net)));
@@ -235,10 +245,10 @@ let loadP = null;
 export function load(force) {
   if (!loadP || force) {
     loadP = (async () => {
-      const [home, trades, rules] = await Promise.all([getJSON(base + 'home.json'), getJSON(base + 'trading/trades.json'), getJSON(base + 'ledger/rules.json')]);
+      const [home, trades, rules, truth, board] = await Promise.all([getJSON(base + 'home.json'), getJSON(base + 'trading/trades.json'), getJSON(base + 'ledger/rules.json'), getJSON(base + 'money/truth.json'), getJSON(base + 'board/board.json')]);
       let ledger = null; try { ledger = localStorage.getItem('ledger.v1'); } catch (e) { ledger = null; }
       const live = home ? await T.withPcFeed(home) : null;
-      return { home: live, trades, rules, ledger };
+      return { home: live, trades, rules, ledger, truth, board };
     })();
   }
   return loadP;

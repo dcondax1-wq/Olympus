@@ -58,7 +58,7 @@ const snap = { ok: true, server_ms: wed10 * 1000, roots: [
   { root: 'NQ', recorded: true, sym: 'NQ 12-26', sym_src: 'recorder', px: 26500.5, t_ms: wed10 * 1000 - 3000, age_s: 3, chg: 120.25, chg_pct: 0.456, prior: 26380.25, prior_t_ms: U(2026, 12, 8, 21, 59) * 1000, src: 'le_ticks/NQ_2026-12-09.csv', spread_ticks: 1 },
   { root: 'ES', recorded: true, sym: 'ES 12-26', px: 7411.25, t_ms: wed10 * 1000 - 1800000, age_s: 1800, change_why: 'different contracts (ES 12-26 then, ES 03-27 now): not compared' },
   { root: 'CL', recorded: false, sym: 'CL 01-27', sym_src: 'roll rule', why: 'not recorded: the PC\'s tick recorder does not subscribe CL (python -X utf8 -m engine.wsbrain setup adds the Wall Street pack)' } ],
-  book: { ok: true, t_ms: wed10 * 1000 - 2000, age_s: 2, spread_ticks: 1, bid5: 60, ask5: 110, imb5: -0.294, src: 'LE_DepthRec' }, vol: { vix: { date: '2026-12-08', v: 17.1, prev: 18.46, src: 'data/VIX_1d.csv (CBOE)' } } };
+  book: { ok: true, t_ms: wed10 * 1000 - 2000, age_s: 2, spread_ticks: 1, bid5: 60, ask5: 110, imb5: -0.294, src: 'LE_DepthRec' }, vol: { vix: { date: '2027-12-08', v: 17.1, prev: 18.46, src: 'data/VIX_1d.csv (CBOE)' } } };
 const pv = M.rows({ priv: true, snap, snapAt: wed10 * 1000, daily }, wed10);
 out.priv = pv.map((r) => [r.root, r.state, r.px, r.chg || '', r.why ? r.why.slice(0, 40) : '']);
 out.privNQ = pv[0]; out.privES = pv[1];
@@ -156,8 +156,8 @@ def node_checks():
           and "last trade before 17:00 ET" in o["privNQ"]["vs"] and "le_ticks/NQ_2026-12-09.csv" in o["privNQ"]["src"] and "different contracts" in o["privES"]["vs"], str(o["privNQ"]))
     check("a10 the PC not answering: every private row 'off', never the daily close dressed as live", set(o["privOff"]) == {"off"})
     v = {x[0]: x for x in o["vol"]}
-    check("a11 volatility: the PC's fresher VIX close wins (Dec 8 over Dec 3), the term ratio, NQ ATR(14) with its date",
-          v["vix"][1] == "17.10" and v["vix"][2] == "2026-12-08" and "term" in v and v["atr"][1].endswith("pts") and v["atr"][2], str(o["vol"]))
+    check("a11 volatility: the PC's fresher VIX close wins (a newer day than any file), the term ratio, NQ ATR(14) with its date",
+          v["vix"][1] == "17.10" and v["vix"][2] == "2027-12-08" and "term" in v and v["atr"][1].endswith("pts") and v["atr"][2], str(o["vol"]))
     lq = o["liq"]
     check("a12 liquidity: private only; spread, top-5 sizes, imbalance with its time and source", o["liqPub"] == "private" and lq["spread"] == "1 tick" and lq["bid5"] == 60
           and lq["imbText"].startswith("asks") and "LE_DepthRec" in lq["text"], str(lq))

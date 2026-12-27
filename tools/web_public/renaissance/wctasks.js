@@ -5,9 +5,9 @@
  * The kit: line icons, the head row (back, title, + New), panels, rows, checkboxes, bars, tabs, empty states, and the exec store of this
  * phone ('ren.planner.exec', wccore.js normExec; every storage access in try/catch).
  * Text only: every value goes in with textContent (planui h()), never as HTML. */
-import * as C from './plancore.js?v=6';
-import * as W from './wccore.js?v=1';
-import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip } from './planui.js?v=8';
+import * as C from './plancore.js?v=7';
+import * as W from './wccore.js?v=2';
+import { A, h, clear, now, sheet, closeAll, commit, snap, toast, quickAdd, openTask, toggleDone, deptName, projName, goalName, ico, wcPanel, wcCheck, wcBar, wcChip, slot } from './planui.js?v=9';
 
 /* ------------------------------------------------------------------ icons (24 px grid, 1.8 stroke, currentColor) */
 const SVG = 'http://www.w3.org/2000/svg';
@@ -183,6 +183,7 @@ export function renderTasks(root) {
   root.appendChild(tabs(VIEWS.map(([k, l]) => [k, l, count[k]]), q.trim() ? '' : v, (k) => { Pf.list = k; q = ''; commit(''); }, 'Lists'));
   /* quick add: a task with a day goes to that day; an undated one to the list you are on (Upcoming: the Inbox) */
   root.appendChild(h('div', { class: 'wd-qa' }, quickAdd({ status: ADD_TO[v], id: 'wdQa', placeholder: HINT[v] })));
+  root.appendChild(slot('later-top'));
   /* filters: department and priority */
   const sel = (opts, val, on, label) => { const s = h('select', { class: 'wd-sel', 'aria-label': label, onchange: (e) => on(e.target.value) }); for (const [k, l] of opts) { const o = h('option', { value: k }, l); if (k === val) o.selected = true; s.appendChild(o); } return s; };
   const filters = h('div', { class: 'wd-filters' },

@@ -219,3 +219,32 @@ html[data-hs="personal"] #pTilesEdit { min-width: 44px; min-height: 44px; text-a
   html[data-hs="personal"] .hs-hero { height: 640px; }
 }
 @media (prefers-reduced-motion: reduce) { .p-launch:active { transform: none; } .p-ft svg { transition: none; } }
+
+/* inside the folds: the page's own parts (12-26). Filled round buttons like the Add button at the top, soft fields without an edge, air between a button and what it is about */
+.p-fb .p-btn, .p-fb .p-add, .p-fb .p-mini, .p-form .p-btn { border-radius: 22px; background: var(--hs-fill2); box-shadow: none; transition: transform .16s var(--hs-ease), opacity .16s; }
+.p-fb .p-btn, .p-fb .p-add, .p-form .p-btn { padding: 0 18px; }
+.p-fb .p-add { color: var(--hs-acc); }
+.p-fb .p-primary, .p-form .p-primary, .p-fb .p-add[aria-expanded="true"] { background: var(--hs-acc); color: var(--hs-on-acc); }
+.p-fb .p-danger { background: color-mix(in srgb, var(--p-bad) 13%, transparent); color: var(--p-bad); }
+.p-fb .p-btn:active, .p-fb .p-add:active, .p-fb .p-mini:active { transform: scale(.96); opacity: .85; }
+.p-fb .p-form { padding: 16px; border-radius: 22px; background: var(--hs-fill); box-shadow: none; }
+.p-fb .p-field input, .p-fb .p-field select, .p-fb .p-field textarea, .p-fb textarea { border-radius: 16px; background: var(--hs-fill2); background-image: none; box-shadow: none; }
+.p-fb .p-field input:focus, .p-fb .p-field select:focus, .p-fb .p-field textarea:focus, .p-fb textarea:focus { box-shadow: inset 0 0 0 2px var(--hs-acc); outline: none; }
+.p-fb .p-add + * { margin-top: 16px; }
+.p-fb .pg-btn { border-radius: 22px !important; border: 0 !important; background: var(--hs-fill2) !important; color: var(--hs-ink) !important; box-shadow: none !important; }
+.p-fb .pg-btn.pri { background: var(--hs-acc) !important; color: var(--hs-on-acc) !important; }
+.p-fb .pg-btn:active { transform: scale(.96); }
+/* a fold opens with its own weight: the content comes down out of the line he tapped */
+@media (prefers-reduced-motion: no-preference) { .p-fb:not([hidden]) { animation: pfIn .28s var(--hs-ease); } @keyframes pfIn { from { opacity: 0; transform: translateY(-10px); } } }
+@media (prefers-reduced-motion: reduce) { .p-fb .p-btn, .p-fb .p-add, .p-fb .p-mini { transition: none; } }
+.p-fb .pg-card { background: var(--hs-fill); border: 0; border-radius: 22px; box-shadow: none; }
+.p-fb .p-sc.low { color: var(--hs-ink); }
+.p-fb .p-it { text-wrap: balance; }
+.p-fb .p-big { margin-bottom: 14px; }
+.p-seg, .p-days { --p-sep: transparent; }
+.p-seg span, .p-days span { border-radius: 22px; background: var(--hs-fill2); box-shadow: none; transition: background-color .18s, color .18s; }
+.p-seg input:checked + span, .p-days input:checked + span { background: var(--hs-acc); color: var(--hs-on-acc); }
+#pApp .p-mini { border-radius: 22px; background: var(--hs-fill2); box-shadow: none; }
+#pApp .p-tog { box-shadow: none; background: var(--hs-fill2); }
+#securityB .p-btn, .p-fb > .p-primary { margin: 12px 0; }
+#pApp .p-tog[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--p-good); }

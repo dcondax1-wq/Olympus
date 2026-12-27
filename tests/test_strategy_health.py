@@ -223,7 +223,9 @@ def part_round2():
                     json.dump({"n": 1000, "generated": "2026-12-10T04:24:28Z", "rows": {H.FLEET_ROW: {
                         m: {"evals": {"Z50": {"pass21": 70.0 + i, "pass42": 80.0 + i, "fail21": 5.0, "fail42": 9.0, "pass_6mo": 85.0 + i, "med_pass": 7.0}}}
                         for i, m in enumerate(("H1", "H2", "REF"))}}}, fh)
-                full = H.build(use_cache=True, today="2026-12-10", log=lambda *a: None, litbase=lp, archive=d, fleet=fl)
+                doc = PN.repo_json("tools/web_public/trading/trades.json") or {}      # the fills as they stood that morning: later ones hide the archive's days
+                was = {"trades.json": [t for t in doc.get("trades") or [] if t.get("src") == "live" and str(t.get("day")) < "2026-12-08"]}
+                full = H.build(use_cache=True, today="2026-12-10", log=lambda *a: None, litbase=lp, archive=d, fleet=fl, live_sources=was)
                 site = H.site_json(full)
                 contract(site, "health.json with litbase lines + archive trades")
                 cards = {c["label"]: c for c in site["cards"]}

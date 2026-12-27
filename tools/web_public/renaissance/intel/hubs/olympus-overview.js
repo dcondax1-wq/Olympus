@@ -5,18 +5,18 @@ async function parts() {
   const [H, A, S, J, R, home, off, post, C] = await Promise.all([ops('history'), ops('auto'), ops('sources'), ops('jarvis'), ops('research'), site('home.json'), site('pc_off.json'), pcPost(), ops('health')]);
   const p = [], day = today(), planned = !!off && (off.days || []).includes(day);
   const pt = post ? T((post.reporter && post.reporter.t) || post.t) : home && home.live && home.live.pc ? T(home.live.pc.t) : null, fresh = pt && Date.now() - pt < 20 * 60e3;
-  p.push({ id: 'pc', n: 'Trading PC', st: fresh ? 'ok' : planned ? 'off' : 'warn', say: fresh ? 'Reporting' : planned ? 'Off, your choice' : 'Silent', x: pt ? 'Last report ' + ago(pt) : 'No report in the last 12 hours', at: pt, f: 'the PC\'s own status post', to: '../../bots.html' });
+  p.push({ id: 'pc', n: 'Trading PC', st: fresh ? 'ok' : planned ? 'off' : 'warn', say: fresh ? 'Reporting' : planned ? 'Off, your choice' : 'Silent', x: pt ? 'Last report ' + ago(pt) : 'No report in the last 12 hours', at: pt, f: 'From the PC\'s own status post', to: '../../bots.html' });
   const N = A && A.night, bad = N ? N.steps.filter((x) => !x.ok) : [], nt = N && T(N.finished);
-  p.push({ id: 'night', n: 'Night work', st: !N ? 'none' : bad.length ? 'warn' : Date.now() - nt < 30 * 36e5 ? 'ok' : 'warn', say: N ? (bad.length ? `${bad.length} of ${N.steps.length} steps failed` : `All ${N.steps.length} steps worked`) : 'Unknown', x: nt ? 'Finished ' + ago(nt) : '', at: nt, f: 'nq/hubs/index.json', hub: 'automation' });
+  p.push({ id: 'night', n: 'Night work', st: !N ? 'none' : bad.length ? 'warn' : Date.now() - nt < 30 * 36e5 ? 'ok' : 'warn', say: N ? (bad.length ? `${bad.length} of ${N.steps.length} steps failed` : `All ${N.steps.length} steps worked`) : 'Unknown', x: nt ? 'Finished ' + ago(nt) : '', at: nt, f: 'From the night work', hub: 'automation' });
   const b = S && S.bars, bs = b ? b.files.filter((f) => f.status !== 'green') : [];
-  p.push({ id: 'data', n: 'Price data', st: !b ? 'none' : b.status === 'green' ? 'ok' : b.status === 'red' ? 'bad' : 'warn', say: bs.length ? `${bs.length} of ${b.files.length} bar files need a look` : 'Every bar file is clean', x: b ? 'Bars to ' + dDay(b.to) : '', at: b && b.built, f: 'nq/data_health.json', hub: 'data-health' });
+  p.push({ id: 'data', n: 'Price data', st: !b ? 'none' : b.status === 'green' ? 'ok' : b.status === 'red' ? 'bad' : 'warn', say: bs.length ? `${bs.length} of ${b.files.length} bar files need a look` : 'Every bar file is clean', x: b ? 'Bars to ' + dDay(b.to) : '', at: b && b.built, f: 'From the price file check', hub: 'data-health' });
   const wrong = S ? S.facts.filter((f) => !f.same).length : 0;
-  p.push({ id: 'facts', n: 'Do the files agree', st: !S ? 'none' : wrong ? 'warn' : 'ok', say: wrong ? `${pl(wrong, 'old number')} still on file` : 'They agree', x: S ? 'Account numbers compared with the Board' : '', at: S && S.at, f: 'board/board.json', hub: 'data-health' });
+  p.push({ id: 'facts', n: 'Do the files agree', st: !S ? 'none' : wrong ? 'warn' : 'ok', say: wrong ? `${pl(wrong, 'old number')} still on file` : 'They agree', x: S ? 'Account numbers compared with the Board' : '', at: S && S.at, f: '', hub: 'data-health' });
   const e = J && J.exam && J.exam.script;
   p.push({ id: 'jarvis', n: 'JARVIS', st: e ? (e[0] / e[1] < 0.6 ? 'warn' : 'ok') : 'none', say: e ? `${e[0]} of ${e[1]} right on new questions` : 'Not tested', x: 'His last exam', at: J && J.exam_day, f: 'docs/JARVIS_PROOF.md', hub: 'jarvis-performance' });
   const c = R && R.counts;
-  p.push({ id: 'research', n: 'Research', st: 'ok', say: c ? `${c.kept} ideas kept, ${c.rejected} dropped` : 'Unknown', x: c ? `${c.testing} still in test` : '', at: R && R.counts_at, f: 'nq/hubs/research.json', hub: 'research-hq' });
-  p.push({ id: 'site', n: 'This app', st: 'ok', say: C ? `${n0(C.files)} files, ${bytes(C.bytes)}` : 'Unknown', x: C ? `${n0(C.tests)} test files guard it` : '', at: C && C.at, f: 'the site folder', hub: 'system-health' });
+  p.push({ id: 'research', n: 'Research', st: 'ok', say: c ? `${c.kept} ideas kept, ${c.rejected} dropped` : 'Unknown', x: c ? `${c.testing} still in test` : '', at: R && R.counts_at, f: 'From the research list', hub: 'research-hq' });
+  p.push({ id: 'site', n: 'This app', st: 'ok', say: C ? `${n0(C.files)} files, ${bytes(C.bytes)}` : 'Unknown', x: C ? `${n0(C.tests)} test files guard it` : '', at: C && C.at, f: 'Counted in the site folder', hub: 'system-health' });
   return { p, H, A, planned, fresh };
 }
 const go = (ctx, x) => (x.hub ? () => (ctx.go ? ctx.go(x.hub) : null) : null);

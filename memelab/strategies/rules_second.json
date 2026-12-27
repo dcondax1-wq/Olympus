@@ -1,0 +1,38 @@
+{
+ "written": "2026-12-26 about 17:30 New York, AFTER the 12 results on listed coins were seen and BEFORE any rule was run on these coins. Only names, first and last days and the fall from the high (in m-data's index) were seen.",
+ "why": "The first sample is made of coins that still have a pair on a big exchange, so it leans to survivors. m-data found one price a day for memes that never got there or fell off: SafeMoon, Squid Game, Saitama, Libra, Hawk Tuah and others. If a rule only works on the famous ones, this shows it.",
+ "sample": "every coin marked close_only in memelab/store/listed/index.json of branch night-1226-m-data (DefiLlama daily prices). All of them, none left out.",
+ "rules": [
+  "momentum",
+  "breakout",
+  "crash_dip",
+  "trend_dip",
+  "weekend",
+  "bitcoin_weather",
+  "leaders",
+  "exit_trailing"
+ ],
+ "settings": "exactly those in rules.json. The one daily price stands for open, high, low and close. Decided on one day's price, bought at the next day's.",
+ "not_possible": {
+  "volume_burst": "no volume",
+  "bitcoin_lead": "no hours",
+  "new_listing": "the first price is not a listing",
+  "exit_stop_target": "no high and low inside the day"
+ },
+ "costs": "1.5% a side (about 3% a round trip): an estimate for a decentralised pool. Kind: SafeMoon took a 10% tax on each trade and Squid Game buyers could not sell at all.",
+ "size_filter": "none possible (no volume), which also flatters the result",
+ "split": "same date as rules.json",
+ "stopped": "the same: a price that ends while held = $0",
+ "holds_up": "net above $0 per $100 in both halves here too. This sample cannot make a rule pass, it can only take trust away.",
+ "extra_tries": 8,
+ "amendment": {
+  "when": "2026-12-26 about 17:31 New York, after the first run printed impossible numbers (one $100 'Buy the crash' trade worth $1 billion) and before the second run",
+  "found": "the free daily prices hold broken prints: DogeBonk 'fell' 99.9996% for one day and came back, Pitbull and Saitama jump a million times over",
+  "fix": "a price more than 5 times away from the middle of the 11 prices around it is thrown out; a coin that still moves 100 times or more in one step after that is left out and named. This looks a few days ahead to find broken prints; it is a repair of the data, never a signal.",
+  "raw_run": "net per $100 before the repair: momentum 16.54, breakout 16.68, crash_dip 2361643.69, trend_dip -3.41, weekend 86.35, bitcoin_weather 997563.40, leaders -5.05, exit_trailing 45.98"
+ },
+ "amendment_2": {
+  "when": "2026-12-26 about 17:54 New York, with the rerun at the higher exchange fee",
+  "what": "m-data repaired its own file at the source (bad prints out, coins that changed units start after the change, so Pitbull and Saitama are back in) and took Hawk Tuah and Libra out because their series could not be tied to the right coin. This run uses that newer file. Both removed coins crashed, so the sample now leans a little more to the good side. Rules and settings did not change; the 1.5% a side cost did not change."
+ }
+}

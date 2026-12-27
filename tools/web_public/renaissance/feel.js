@@ -86,6 +86,10 @@
     if (nt !== 'back_forward' && api.kind !== 'pop' && api.kind !== 'tab') return;
     var r = (get('oly.y') || {})[KEY], end = Date.now() + 2000, stop = false, t = 0;
     if (!r || r[0] < 8 || Date.now() - r[1] > KEEP) return;
+    // cards that arrive late above his place must not push it down (Money, Agency: 300 to 375 px too low): no scroll anchoring while the page settles
+    var still = function () { H.style.removeProperty('overflow-anchor'); };
+    H.style.setProperty('overflow-anchor', 'none'); setTimeout(still, 2000);
+    ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { W.addEventListener(n, still, { passive: true, capture: true, once: true }); });
     var quit = function () { stop = true; clearTimeout(t); ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { W.removeEventListener(n, quit, true); }); };
     ['touchstart', 'wheel', 'keydown', 'pointerdown'].forEach(function (n) { W.addEventListener(n, quit, { passive: true, capture: true }); });
     var go = function () {   // again while the page still grows (cards drawn from data), until he touches it
@@ -125,7 +129,7 @@
   /* the bottom bar on the Renaissance pages drawn without one (chrome.js, its BARE list) */
   if (/\/renaissance\/(personal|portfolio|night)\.html$/.test(W.location.pathname) && !W.OlyChrome) {
     var self = D.querySelector('script[src*="feel.js"]'), cs = D.createElement('script');
-    cs.src = new URL('./', self ? self.src : W.location.href).href + 'chrome.js?v=12'; (D.head || H).appendChild(cs);
+    cs.src = new URL('./', self ? self.src : W.location.href).href + 'chrome.js?v=13'; (D.head || H).appendChild(cs);
   }
 
   /* ---------------------------------------------------------------- press */

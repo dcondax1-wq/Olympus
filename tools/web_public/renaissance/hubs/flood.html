@@ -1,0 +1,55 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script>
+<script src="../theme.js?v=11"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>The flood · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="leverage.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB flood (wave 12-26, lane d-leverage). Data: nq/hubs/flood.json (tools/hubs/flood_build.py) -->
+<body class="t-obsidian hub fk hub-flood" style="--hub-acc: #5EA8FF; --hub-acc-l: #0B57B0">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A spiral of 56 glass tubes, one for each year: the water in each is the money supply, the light floating in or above it is the Nasdaq"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Money and the Nasdaq since 1971</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a tube</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><span data-k="span"></span></p>
+    <div class="hub-row"><h1>The flood</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <p class="hub-cap">One tube a year, 1971 on the outside, today in the middle. The water is all the money in the US (M2), the light is the Nasdaq, both counted from February 1971. Every line on a tube is a doubling. Purple water: money shrank. A light under the water: the Nasdaq had grown less than the money.</p>
+    <ul class="hub-stats"><li><b data-k="m2x">—</b><span>money since 1971</span></li><li><b data-k="nqx">—</b><span>Nasdaq since 1971</span></li><li><b data-k="px">—</b><span>prices in shops since 1971</span></li></ul>
+    <section class="lv-sec"><h2>Does new money lift the Nasdaq?</h2><p data-k="lift"></p><div class="lv-bars" id="after"></div><p class="lv-dim" data-k="liftN"></p></section>
+    <section class="lv-sec"><h2>When money shrank</h2><p data-k="shrank"></p></section>
+    <section class="lv-sec"><h2>The Nasdaq against the money</h2><p data-k="ratio"></p></section>
+    <section class="lv-sec"><h2>What it means for NQ</h2><p data-k="means"></p></section>
+    <section class="lv-sec"><h2>What it cannot tell</h2><p>What the Nasdaq does this week, month or year. The Fed also corrects old money numbers later, so these are not exactly what people saw at the time.</p><p class="lv-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="margin.html">Margin<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_flood.js?v=1"></script>
+</body>
+</html>

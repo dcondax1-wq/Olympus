@@ -160,8 +160,8 @@ def what_if(feed):
     rp = lambda s: "0%" if not s["ruin"] else f"{s['ruin'] * 100:.0f}%"      # noqa: E731
     if pick:
         out["pick"] = pick["id"]
-        out["recommend"] = (f"The data supports {pick['name'].split(' · ')[0]}: {usd(pick['net'], True)} after fees on the past bets and a {rp(pick)} chance of ruin, "
-                            f"against {usd(base['net'], True)} and {rp(base)} as the bot is. The band was picked after looking at these bets: try it on paper first.")
+        out["recommend"] = (f"Looking back, {pick['name'].split(' · ')[0]} would have done best: {usd(pick['net'], True)} after fees on the past bets and a {rp(pick)} chance of ruin, "
+                            f"against {usd(base['net'], True)} and {rp(base)} as the bot is. The band was picked after looking at these same bets, so this proves nothing: paper only.")
     else:
         out["pick"] = None
         out["recommend"] = "Keep the bot as it is: none of the three rule sets beats it on the past bets with a ruin chance under 5%."

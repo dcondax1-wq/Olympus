@@ -285,7 +285,7 @@ const BOT = { lit: BOTS[0], atlas: BOTS[1], blitz: BOTS[2] };
 })();
 // hidden bots (owner 2026-11-15, dashboard_view.json -> window.OLY_HIDDEN, jarvis/index.html): a hidden BLITZ is left out of
 // every answer; asked about by name, Jarvis says it is hidden and still runs on paper
-const HIDB = () => !!(globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz'));
+const HIDB = () => !globalThis.OLY_HIDDEN || globalThis.OLY_HIDDEN.has('blitz');      // nobody said = hidden
 const ALL = ['lit', 'atlas'].concat(HIDB() ? [] : ['blitz']);
 const BOT_FIX = 'Zenith has the details.';
 
@@ -329,7 +329,7 @@ const labelOf = (c, bot) => `${bot.name} ${sizeOf(c, bot)}`;
 const isOff = (c, bot) => !c || (bot.key === 'blitz' && c.off === true) || num(c.room) == null;
 function offWhy(c, bot) {
   if (bot.key === 'blitz') {
-    if (HIDB()) return 'BLITZ is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.';
+    if (HIDB()) return 'The paper scalper is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.';
     if (!c) return 'BLITZ: no account C card in the live feed yet.';
     return `BLITZ: ${c.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (str(c.status, 60) || 'not reporting')}.`;
   }
@@ -717,7 +717,7 @@ export function createBrain(opts) {
   // night-zask: + "what's trading" (each account -> bot), "trades per week" (../edge.json bots), "health" (edge light + PC age).
   let zeus = isObj(o.zeus) && typeof o.zeus.answer === 'function' ? o.zeus : null, zeusWait = null;
   later(() => { if (!zeus && o.zeus !== false && (o.zeus === true || typeof location !== 'undefined')) {
-    const getJ = (u) => async () => { try { const r = await doFetch(u, { cache: 'no-cache' }); return r && r.ok ? await r.json() : null; } catch (_) { return null; } };
+    const getJ = (u) => async () => { try { const r = await doFetch(typeof document !== 'undefined' ? new URL(u, import.meta.url).href : u, { cache: 'no-cache' }); return r && r.ok ? await r.json() : null; } catch (_) { return null; } };   // from the jarvis/ folder, on any page
     zeusWait = import('./zeus.js').then((m) => { zeus = m.createZeus({ getPlan: getJ('../business/accounts.json'), getBoard: getJ('../board/board.json'), getEdge: getJ('../edge.json'), hidden: HIDB }); })
       .catch(() => null).then(() => { zeusWait = null; });
   } });
@@ -1818,7 +1818,7 @@ export function createBrain(opts) {
     const c = isObj(V.extras.crypto) ? V.extras.crypto : null, names = { BTC: 'Bitcoin', ETH: 'Ethereum', SOL: 'Solana' };
     const want = /\b(bitcoin|btc)\b/.test(q) ? ['BTC'] : /\b(ethereum|eth)\b/.test(q) ? ['ETH'] : /\b(solana|sol)\b/.test(q) ? ['SOL'] : ['BTC', 'ETH', 'SOL'];
     const rows = c ? want.map((k) => [k, isObj(c[k]) ? c[k] : null]).filter((x) => x[1] && num(x[1].usd) != null) : [];
-    if (!rows.length) return { text: 'I have no crypto prices right now, so I will not guess. Your Kalshi bot trades Bitcoin markets: ask "Kalshi positions".', speak: 'I have no crypto prices right now, so I will not guess.', intent: 'missing' };
+    if (!rows.length) return { text: 'I have no crypto prices right now, so I will not guess.', speak: 'I have no crypto prices right now, so I will not guess.', intent: 'missing' };
     const fmt = (v) => '$' + v.toLocaleString('en-US', { maximumFractionDigits: v < 100 ? 2 : 0 });
     const ln = rows.map(([k, x]) => `${names[k]} ${fmt(num(x.usd))}${num(x.chg) != null ? ` (${num(x.chg) >= 0 ? '+' : '−'}${Math.abs(num(x.chg)).toFixed(1)}% in 24 h)` : ''}`);
     const text = ln.join(', ') + (num(c.t) ? ` (${ago(c.t, V.now)}).` : '.');

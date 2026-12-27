@@ -218,7 +218,7 @@ def part_bcd(R):
     check("c. a big loss: a 98c favourite that lost $5.89 is an alert (priority 2.3, 'a 98c favourite lost'); a 60c loss, a $1 loss and a win are not",
           [e["kind"] for e in d["big"]] == ["bigloss"] and "98c favourite lost" in d["big"][0]["text"] and "98 cent favourite" in d["big"][0]["say"] and d["big"][0]["p"] < 2.7 and d["bigNo"] == [0, 0, 0], (d["big"], d["bigNo"]))
     check("c. a new DO MORE / STOP lesson in the learning log is one alert that names the first and counts the rest; the same lessons never twice",
-          [e["kind"] for e in d["lesson"]] == ["lesson"] and "Kalshi learned something new" in d["lesson"][0]["text"] and "more lesson" in d["lesson"][0]["text"] and "Do more" in d["lesson"][0]["say"], d["lesson"])
+          [e["kind"] for e in d["lesson"]] == ["lesson"] and "Kalshi learned something new" in d["lesson"][0]["text"] and "more lesson" in d["lesson"][0]["text"] and "Looked good, not proven" in d["lesson"][0]["say"], d["lesson"])
     check("c. the risk of ruin moving: down from high is good news (ok), up from low is a warning", [(e["kind"], e["level"]) for e in d["ruinDown"]] == [("ruin", "ok")] and [(e["kind"], e["level"]) for e in d["ruinUp"]] == [("ruin", "warn")], (d["ruinDown"], d["ruinUp"]))
     sp = R["sp"]
     check("d. the first look says nothing; a pause while busy is queued and not said; when she is free it is said once, as plain words",
@@ -235,8 +235,8 @@ def part_e(R):
     ok_say = all((a[q]["speak"] or a[q]["say"]) for q in a)
     check("e. every reply has words to say (speak) and the replies are not empty", ok_say and all(a[q]["text"] for q in a), [q for q in a if not (a[q]["speak"] or a[q]["say"])])
     k = a["how is kalshi"]
-    check("e. how is Kalshi: paused, $55.81, this week -$3.30, the weather, 1 to do more and 1 to stop, the risk of ruin; a Kalshi City card that opens kalshicity",
-          k["intent"] == "kalshi_status" and "paused" in k["text"] and "$55.81" in k["text"] and "-$3.30" in k["text"] and "1 edge to do more, 1 to stop" in k["text"] and "chance of losing half" in k["text"]
+    check("e. how is Kalshi: paused, $55.81, this week -$3.30, the weather, 1 looked good and 1 to stop, the risk of ruin; a Kalshi City card that opens kalshicity",
+          k["intent"] == "kalshi_status" and "paused" in k["text"] and "$55.81" in k["text"] and "-$3.30" in k["text"] and "1 slice looked good (not proven), 1 to stop" in k["text"] and "chance of losing half" in k["text"]
           and k["cards"] and k["cards"][0]["open"] == "kalshicity" and "paused" in k["speak"].lower(), k)
     r = a["is the kalshi bot running"]
     check("e. is the Kalshi bot running: No, paused, with its status and how long ago; a running bot says Yes", r["intent"] == "kalshi_running" and r["text"].startswith("No: the Kalshi bot is paused") and "status: Paused" in r["text"]
@@ -245,17 +245,17 @@ def part_e(R):
     check("e. what should I stop on Kalshi: the engine's proven STOP list (XRP, -$106.63 over 192 bets), the watch list, the research's negatives, and 'suggestion, your call'",
           st["intent"] == "kalshi_stop" and "XRP" in st["text"] and "$106.63" in st["text"] and "192 bets" in st["text"] and "Suggestion, your call" in st["text"] and "Suggestion, your call" in st["speak"] and "90-95c" in st["text"], st)
     b = a["what's my best kalshi edge"]
-    check("e. my best Kalshi edge: the engine's DO MORE edge (95-97c, 715 bets), the quarter-Kelly stake, 'thin edge', suggestion, your call",
-          b["intent"] == "kalshi_best" and "95-97c" in b["text"] and "715 bets" in b["text"] and "quarter-Kelly stake" in b["text"] and "Suggestion, your call" in b["text"] and "95-97c" in b["speak"], b)
+    check("e. my best Kalshi edge: the best slice looking back (95-97c, 715 bets), said to be not proven, no stake, 'thin edge', suggestion, your call",
+          b["intent"] == "kalshi_best" and "95-97c" in b["text"] and "715 bets" in b["text"] and "No stake: paper only" in b["text"] and "Kelly" not in b["text"] and "not proven" in b["speak"] and "Suggestion, your call" in b["text"] and "95-97c" in b["speak"], b)
     rk = a["what are the kalshi risks"]
     check("e. the Kalshi risks: the chance of losing half at the average bet (about 100%), the bot paused, the weather, the research's ruin table (1 / 3 / 6 contracts), one loss erases about 50 wins",
           rk["intent"] == "kalshi_risk" and "about 100%" in rk["text"] and "paused" in rk["text"] and "29%" in rk["text"] and "50 wins" in rk["text"] and "smaller bets" in rk["speak"], rk)
     bt = a["how much should I bet"]
-    check("e. how much should I bet: always 'suggestion, your call', the bankroll, the average bet and its share, the research's ruin by size, the Kelly stake of the best edge, 1 to 3 contracts; never an order",
-          bt["intent"] == "kalshi_size" and bt["text"].startswith("Suggestion, your call") and "$55.81" in bt["text"] and "19%" in bt["text"] and "1 to 3 contracts" in bt["text"] and "quarter-Kelly stake" in bt["text"] and "Suggestion, your call" in bt["speak"]
+    check("e. how much should I bet: always 'suggestion, your call', the bankroll, the average bet and its share, the research's ruin by size, $0 of real money because no edge is proven; never an order",
+          bt["intent"] == "kalshi_size" and bt["text"].startswith("Suggestion, your call") and "$55.81" in bt["text"] and "19%" in bt["text"] and "right real bet today is $0" in bt["text"] and "quarter-Kelly" not in bt["text"] and "Zero real dollars" in bt["speak"] and "Suggestion, your call" in bt["speak"]
           and a["how much should i bet on kalshi"]["intent"] == "kalshi_size", bt)
     ln = a["what did kalshi learn today"]
-    check("e. what did Kalshi learn today: the engine's lessons of its day, DO MORE / STOP first, in plain words, with the honest line that it measures the bot's own bets", ln["intent"] == "kalshi_learned" and "Learned:" in ln["text"] and "DO MORE" in ln["text"]
+    check("e. what did Kalshi learn today: the engine's lessons of its day, DO MORE / STOP first, in plain words, with the honest line that it measures the bot's own bets", ln["intent"] == "kalshi_learned" and "Learned:" in ln["text"] and "looked good, not proven" in ln["text"] and "DO MORE" not in ln["text"]
           and "measuring the bot's own bets" in ln["text"] and a["kalshi lessons"]["intent"] == "kalshi_learned", ln)
     al = R["askSet"]
     check("e. the alert switches: off, on, a balance floor of $30 (kept on the phone)", a["turn kalshi alerts off"]["intent"] == "kalshi_alerts" and "off" in a["turn kalshi alerts off"]["text"] and "on" in a["turn kalshi alerts on"]["text"]
@@ -276,7 +276,7 @@ def part_f(R):
     q = R["quick"]
     check("f. Business mode's quick asks: how is Kalshi, best edge, what to stop, risks, how much to bet, what it learned (plus the rest as before)",
           all(x in q for x in ("How is Kalshi?", "What's my best Kalshi edge?", "What should I stop on Kalshi?", "Kalshi risks", "How much should I bet?", "What did Kalshi learn today?", "How close am I to my money goal?", "Plan for more accounts")), q)
-    check("f. the Money tile line: the engine's counts and the ruin risk", R["line"] == "1 do more · 1 stop · ruin risk ~100%", R["line"])
+    check("f. the Money tile line: the engine's counts and the ruin risk", R["line"] == "1 looked good · 1 stop · ruin risk ~100%", R["line"])
     check("f. 'think for me' still answers through the brain", R["thinkAsk"]["intent"] is not None)
 
 
@@ -336,7 +336,7 @@ def part_browser():
             kb = p.evaluate("JSON.parse(localStorage.getItem('jarvis.kalshi.log') || '[]').map((e) => e.kind)")
             check("g. the alert is logged on the phone (jarvis.kalshi.log) and the first look said nothing", "paused" in kb and "lesson" not in kb, kb)
             line = p.evaluate("(document.getElementById('kbLine') || {}).textContent || ''")
-            check("g. the Kalshi tile on the Money cards carries the engine's line (1 do more · 1 stop · ruin risk ~100%)", "do more" in line and "stop" in line and "ruin risk" in line, line)
+            check("g. the Kalshi tile on the Money cards carries the engine's line (1 looked good · 1 stop · ruin risk ~100%)", "looked good" in line and "stop" in line and "ruin risk" in line, line)
             check("g. no page errors, and nothing left the machine", not errs and not outside, (errs, outside[:3]))
             br.close()
     finally:

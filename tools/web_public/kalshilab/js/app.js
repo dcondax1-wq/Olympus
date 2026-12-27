@@ -1,11 +1,13 @@
-/* KALSHI LAB, the page. Six views by hash (#/overview ...), one sheet for the full report (#/scan/<id>). Reads files, sends nothing. */
+/* KALSHI LAB, the page. Seven views by hash (#/floor ...), one sheet for a full report (#/scan/<id>) or a desk (#/floor/<id>). Reads files, sends nothing. */
 import * as M from './model.js?v=1';
 import * as C from './charts.js?v=1';
+import * as L from './floor.js?v=1';
+import * as K from './desks.js?v=1';
 const { h, s } = C, { pct, cents, usd, int, num, first, arr } = M;
 const $ = q => document.querySelector(q);
-const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims'];
+const FILES = ['state', 'scan', 'paper', 'strategies', 'calib', 'sims', 'ranking', 'econ_calendar'];
 const RAW = 'https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/';
-const VIEWS = [['overview', 'Overview'], ['scan', 'Scanner'], ['results', 'Results'], ['risk', 'Risk'], ['simulate', 'Simulate'], ['evidence', 'Evidence']];
+const VIEWS = [['floor', 'Floor'], ['overview', 'Overview'], ['scan', 'Scanner'], ['results', 'Results'], ['risk', 'Risk'], ['simulate', 'Simulate'], ['evidence', 'Evidence']];
 const D = { files: {}, ui: { dec: 'ALL', strat: '', by: 'best', q: '', all: false }, sim: { p: 60, c: 52, keep: 50, kelly: 25, bets: 200, together: 1 } };
 
 /* ---- reading */
@@ -21,7 +23,7 @@ async function load(render) {
 }
 async function summary() {
   if (D.summary) return D.summary;
-  const r = await get('data/summary.md') || await get(RAW + 'docs/kalshilab/EXECUTIVE_SUMMARY.md');
+  const r = await get(RAW + 'docs/kalshilab/EXECUTIVE_SUMMARY.md');
   if (r) D.summary = M.md(await r.text()); return D.summary || null;
 }
 function build() {
@@ -29,14 +31,15 @@ function build() {
   D.at = M.T(st.at); D.scanAt = M.T(F.scan && F.scan.at);
   D.opps = arr(F.scan && F.scan.opportunities).map(o => M.opp(o, now));
   D.positions = arr(p.positions).map(M.trade); D.trades = arr(p.trades).map(M.trade).filter(t => t.pnl !== null);
+  D.trades = K.split(D.trades, p.byStrategy); D.positions = K.split(D.positions, p.byStrategy, true);            // bets under an older version of a rule keep their own name
   D.curve = M.curve(p.equity); D.dd = M.drawdown(D.curve); D.perf = M.perf(D.trades);
   const start = num(a.start) ?? (D.curve[0] ? D.curve[0][1] : null), eq = num(a.equity) ?? (D.curve.length ? D.curve[D.curve.length - 1][1] : null);
   const dep = num(a.deployed) ?? (D.positions.length ? D.positions.reduce((x, t) => x + (t.cost || 0), 0) : null);
   const U = M.policy(st.policy).inPct ? 1 : 100, of = v => v === null || !eq ? null : v / eq * 100, ofs = v => v === null || !start ? null : v / start * 100;
   D.acc = eq === null ? null : { eq, start, growth: start ? (eq / start - 1) * 100 : null, cash: of(num(a.cash)), deployed: of(dep), real: ofs(num(a.realized)), unreal: ofs(num(a.unrealized)),
     dd: D.dd.length ? -D.dd[D.dd.length - 1][1] : num(a.dd) === null ? null : Math.abs(num(a.dd)) * U, maxDd: num(a.maxDd) !== null ? Math.abs(num(a.maxDd)) * U : D.dd.length ? -Math.min(...D.dd.map(x => x[1])) : null };
-  D.strats = arr(F.strategies && F.strategies.strategies).map(x => ({ ...x, lv: M.level(x.level) })).sort((x, y) => (num(x.rank) ?? 99) - (num(y.rank) ?? 99));
-  D.sname = id => { const x = D.strats.find(q => q.id === id); return x ? String(x.name) : id === null ? 'Not labelled' : /[_-]/.test(id) || id === String(id).toLowerCase() ? M.words(id) : String(id); };
+  D.strats = arr(F.strategies && F.strategies.strategies).map(x => K.rebuilt(x, arr(F.ranking && F.ranking.strategies).find(r => r && r.id === x.id))).map(x => ({ ...x, lv: M.level(x.level) })).sort((x, y) => (num(x.rank) ?? 99) - (num(y.rank) ?? 99));
+  D.sname = id => { const was = K.oldName(id); if (was) return D.sname(was) + ', older version'; const x = D.strats.find(q => q.id === id); return x ? String(x.name) : id === null ? 'Not labelled' : /[_-]/.test(id) || id === String(id).toLowerCase() ? M.words(id) : String(id); };
 }
 
 /* ---- his balance: on this phone only */
@@ -52,8 +55,8 @@ const card = (title, note, ...kids) => { const c = h('section', 'card', h('div',
 const wide = c => { c.classList.add('wide'); return c; };
 const empty = (t, d) => h('div', 'empty', h('b', '', t), d ? h('p', '', d) : null);
 const kv = (rows, cls) => h('dl', 'kv ' + (cls || ''), rows.filter(Boolean).map(r => h('div', '', h('dt', '', r[0]), h('dd', r[2] || '', r[1] === null || r[1] === undefined || r[1] === '' ? h('span', 'nil', 'Not recorded') : r[1]))));
-const badge = d => h('span', 'badge ' + d.toLowerCase(), { PAPER: 'Paper trade', WATCH: 'Watch', PASS: 'Pass', TRADE: 'Trade' }[d] || M.words(d));
-const buy = x => x === '–' ? x : x === 'SET' ? 'Buy the set' : 'Buy ' + x;
+const badge = d => h('span', 'badge ' + d.toLowerCase(), { PAPER: 'Paper trade', WATCH: 'Watch', PASS: 'Pass', TRADE: 'Paper trade' }[d] || M.words(d));
+const buy = x => x === '–' ? x : x === 'SET' ? 'The set' : x + ' side';
 const side = x => h('span', 'side-t ' + (x === 'YES' ? 'yes' : x === 'NO' ? 'no' : ''), buy(x));
 const go = to => { location.hash = '#/' + to; };
 const link = (t, to) => { const a = h('a', 'more', t); a.href = '#/' + to; return a; };
@@ -85,6 +88,8 @@ const gaugeKey = span => h('p', 'gkey', h('span', '', h('i', 'be'), 'Break-even 
 
 /* ---- views */
 const V = {};
+const ctx = { D, row, spanOf, gaugeKey, link, kv, bal, balance: () => balance().querySelector('form'), go, draw: () => draw() };
+V.floor = () => L.view(ctx);
 V.overview = () => {
   const [t, d] = verdict(), a = D.acc, o = [];
   const hero = h('section', 'hero', h('div', 'h-v', h('h2', '', t), h('p', '', d)));
@@ -160,15 +165,15 @@ V.results = () => {
   } else o.push(card('Expected against real', null, none('Needs a few settled bets', 'It compares the edge we claimed with what came in.')));
   const rs = D.trades.filter(t => t.cost).map(t => t.pnl / t.cost * 100), H = M.hist(rs);
   o.push(card('What each bet returned', 'Profit as a share of what the bet cost.', H.length ? [C.columns(H, { fmt: v => pct(v, 0), label: 'Return per bet' }), C.table(['Return', 'Bets'], H.map(b => [pct(b.a, 0) + ' to ' + pct(b.b, 0), int(b.n)]))] : none('Needs a few settled bets')));
-  const K = 20, ro = M.rolling(D.trades, K).map(x => [x[0], P(x[1])]), us = M.used([...D.trades, ...D.positions]).map(x => [x[0], P(x[1])]);
+  const LAST = 20, ro = M.rolling(D.trades, LAST).map(x => [x[0], P(x[1])]), us = M.used([...D.trades, ...D.positions]).map(x => [x[0], P(x[1])]);
   o.push(calibCard(none));
   const roS = [{ name: 'Average', color: 'var(--up)', pts: ro }], usS = [{ name: 'In bets', color: 'var(--up)', area: true, base: 0, pts: us }];
-  o.push(card('Is it getting better or worse?', `Average result of the last ${K} bets.`, ro.length > 1 ? [C.line(roS, { fmt: v => pct(v, 2, true), ref: { v: 0 }, min: .02, label: 'Rolling average result' }), C.lineTable(roS, { fmt: v => pct(v, 2, true) })] : none(`Needs more than ${K} settled bets`)),
+  o.push(card('Is it getting better or worse?', `Average result of the last ${LAST} bets.`, ro.length > 1 ? [C.line(roS, { fmt: v => pct(v, 2, true), ref: { v: 0 }, min: .02, label: 'Rolling average result' }), C.lineTable(roS, { fmt: v => pct(v, 2, true) })] : none(`Needs more than ${LAST} settled bets`)),
     card('Money at work', 'Share of the starting account tied up in open bets.', us.length > 1 ? [C.line(usS, { fmt: v => pct(v, 1), step: true, ref: { v: 0 }, label: 'Money in open bets over time' }), C.lineTable(usS, { fmt: v => pct(v, 1) })] : none('No bets opened yet')));
   const grp = (t, file, key) => { let g = M.group(D.trades, key); if (!g.length || (g.length === 1 && g[0].name === 'Not labelled')) g = M.groups(D.files.paper && D.files.paper[file]); g = g.filter(x => x.n !== 0 || x.net);
     return card(t, 'Net profit as a share of the starting account.', g.length ? C.bars(g.map(x => ({ name: key === 'strategy' ? D.sname(x.name) : M.words(x.name), v: P(x.net), text: pct(P(x.net), 2, true), note: x.n !== null ? int(x.n) + (x.n === 1 ? ' bet' : ' bets') : null }))) : none('No settled bets yet')); };
   o.push(grp('By strategy', 'byStrategy', 'strategy'), grp('By kind of market', 'byCategory', 'category'));
-  if (p) o.push(card('Costs and scores', null, kv([['Average win', both(P(p.avgWin), 2, true)], ['Average loss', both(P(p.avgLoss), 2, true)], ['Fees as a share of money used', p.cost ? pct(p.fees / p.cost * 100, 2) : null], ['Slippage paid', p.slip ? both(P(p.slip), 2) : null], ['Separate events', int(p.events)], ...(() => { const f = st.forecast || {}, d = st.drawdown || {}, n = num(st.perEventLo) !== null ? `${pct(P(num(st.perEvent)), 2, true)} (${pct(P(num(st.perEventLo)), 2, true)} to ${pct(P(num(st.perEventHi)), 2, true)})` : null; return [['Average per event, with its 95% range', n], ['Worst 1 in 20 bets, average', num(st.shortfall) === null ? null : both(P(num(st.shortfall)), 2, true)], ['Longest recovery', num(d.recoveryDays) === null ? null : Math.round(d.recoveryDays) + ' days'],
+  if (p) o.push(card('Costs and scores', D.trades.some(t => K.oldName(t.strategy)) ? 'The whole paper account, with the bets under an older version of a rule. By strategy keeps them apart.' : null, kv([['Average win', both(P(p.avgWin), 2, true)], ['Average loss', both(P(p.avgLoss), 2, true)], ['Fees as a share of money used', p.cost ? pct(p.fees / p.cost * 100, 2) : null], ['Slippage paid', p.slip ? both(P(p.slip), 2) : null], ['Separate events', int(p.events)], ...(() => { const f = st.forecast || {}, d = st.drawdown || {}, n = num(st.perEventLo) !== null ? `${pct(P(num(st.perEvent)), 2, true)} (${pct(P(num(st.perEventLo)), 2, true)} to ${pct(P(num(st.perEventHi)), 2, true)})` : null; return [['Average per event, with its 95% range', n], ['Worst 1 in 20 bets, average', num(st.shortfall) === null ? null : both(P(num(st.shortfall)), 2, true)], ['Longest recovery', num(d.recoveryDays) === null ? null : Math.round(d.recoveryDays) + ' days'],
     ['Orders that filled', num(st.fillRate) === null ? null : pct(st.fillRate * 100, 0)], ['Forecast error (Brier, lower is better)', num(f.brier) !== null ? (+f.brier).toFixed(3) : p.brier === null ? null : p.brier.toFixed(3)], ['Same score for the market price', num(f.brierMarket) === null ? null : (+f.brierMarket).toFixed(3)], ['Log loss', num(f.logLoss) === null ? null : (+f.logLoss).toFixed(3)]].filter(r => r[1] !== null); })()], 'list')));
   if (D.trades.length) { const l = [...D.trades].sort((x, y) => (y.settled || 0) - (x.settled || 0)).slice(0, 6);
     o.push(card('Latest settled bets', null, h('ul', 'tl', l.map(t => h('li', '', h('div', '', h('b', '', t.title), h('small', '', [t.contract, t.side && t.side + ' at ' + cents(t.price), t.settled && C.day(t.settled)].filter(Boolean).join(', '))), h('span', tone(t.pnl), pct(P(t.pnl), 2, true))))))); }
@@ -236,7 +241,7 @@ V.evidence = () => {
     if (fr.length) o.push(wide(card('Did it make money in the tests?', 'Tested on past markets, after costs: profit per $1 bet. If the bar touches 0%, it could be luck.', C.forest(fr, { label: 'Tested profit per dollar with its 95% range' }), C.table(['Idea', 'Per $1', '95% range'], fr.map(r => [r.name, pct(r.v, 1, true), pct(r.lo, 0, true) + ' to ' + pct(r.hi, 0, true)])))));
     o.push(h('section', 'strats wide', S.map(strat)));
   } else o.push(wide(card('Strategies', null, empty('No strategies rated yet', 'Each idea gets a level from 0 to 5 here, with the test behind it.'))));
-  const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')), at = o.findIndex(x => x.classList.contains('strats')); o.splice(at < 0 ? o.length : at, 0, wide(card('Research summary', 'Written by the research side of this project.', box)));
+  const box = h('div', 'sum', h('p', 'quiet', 'Reading the summary.')), at = o.findIndex(x => x.classList.contains('strats')); o.splice(at < 0 ? o.length : at, 0, wide(card('Research summary', 'Written by the research side of this project.', ...S.filter(q => q.check).map(q => h('p', 'note', `Newer than this summary. ${q.name}: ${q.check}`)), box)));
   summary().then(b => { box.replaceChildren(...(b && b.length ? sumNodes(b) : [empty('Not written yet', 'The answers to the ten questions show here after the first research run.')])); });
   return o;
 };
@@ -263,45 +268,50 @@ function report(o) {
   const conf = (cl === 'all' ? 'The whole likely range beats break-even.' : cl === 'some' ? 'Part of the likely range still loses.' : cl === 'none' ? 'Our estimate does not beat break-even.' : '') + (o.level !== null ? ' ' + lev(o.level) + '.' : '');
   return [
     ['', [['Contract', o.contract || o.ticker], ['Direction', o.side === '–' ? null : buy(o.side)], ...(o.set ? [['What the set is', arr(r.legs).map(g => `${g.side} ${String(g.ticker || '').replace(String(o.ticker) + '-', '')} at ${cents(num(g.price), 1)}`).join(', ') || null], ['The set always pays at least', usd(o.pays)]] : []), ['Strategy', D.sname(o.strategy)], ['Price read', D.scanAt !== null ? C.stamp(D.scanAt) : null], ['Closes', o.closes ? C.stamp(o.closes) : null], ['Who decides the result', x('source', 'resolution')]]],
-    ['Pricing', [['Price to buy now', cents(o.price, 1) + U], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Return on what it costs', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
+    ['Pricing', [['Price at the scan', cents(o.price, 1) + U], ['Our estimate', cents(o.fair, 1)], ['Likely range', o.lo === null || o.hi === null ? null : cents(o.lo, 1) + ' to ' + cents(o.hi, 1)], ['Break-even chance', o.breakeven === null ? null : pct(o.breakeven * 100)], ['Edge before costs', o.gross === null ? null : cents(o.gross, 1, true)], ['Fee', o.fee === null ? null : cents(o.fee, 2)], ['Slippage', o.slip === null ? null : cents(o.slip, 2)], ['Edge after costs', cents(o.net, 1, true), tone(o.net)], ['Return on what it costs', o.roi === null ? null : pct(o.roi, 1, true), tone(o.roi)]]],
     ['Risk', [['Share of the account to risk', o.riskPct ? both(o.riskPct, 2) : 'None'], [o.set ? 'Sets for your balance' : 'Contracts for your balance', !o.riskPct ? 'None' : bal() ? (q === 0 ? `None: one ${o.set ? 'set' : 'contract'} is over the budget` : int(q)) : 'Type your balance on Overview'], ['Most you can lose', o.maxLoss === null ? null : usd(o.maxLoss * o.pays) + ' ' + o.unit], ['Most you can win', o.maxGain === null ? null : (o.maxGain > 0 ? usd(o.maxGain * o.pays) + ' ' + o.unit : 'Nothing: it costs more than it pays')], ['Account in bets after this', a && a.deployed !== null && o.riskPct !== null ? both(a.deployed + o.riskPct) : null], ['What holds the size down', o.riskPct ? null : x('limit')], ['Tied to open bets', same.length ? same.length + ' on the same event' : kin.length ? kin.length + ' from the same strategy' : 'None'], ['Time to the result', M.until(o.settles, D.now)], [o.set ? 'Sets on offer' : 'Contracts on offer', o.liq === null ? null : int(o.liq)]]],
-    ['Evidence', [['Why the price may be wrong', x('why')], ['What supports it', x('evidence')], ['Model', x('model')], ['What would make it fail', x('fails')], ['Data age', D.scanAt !== null ? M.ago(D.scanAt, D.now) : null], ['Confidence', conf.trim()]]],
-    ['How to do it', [['Never pay more than', o.maxPrice === null ? null : cents(o.maxPrice, 1)], ['Order type', x('order')], ['Cancel if', x('cancel')], ['Look again if', x('reassess') || 'The price or the forecast changes, or the scan is over an hour old'], ['Way out', x('exit') || 'Hold to the result']]],
+    ['Evidence', [['Why the price may be wrong', x('why')], ['Rebuilt since', ((D.strats.find(q => q.id === o.strategy) || {}).check) || null], ['What supports it', x('evidence')], ['Model', x('model')], ['What would make it fail', x('fails')], ['Data age', D.scanAt !== null ? M.ago(D.scanAt, D.now) : null], ['Confidence', conf.trim()]]],
+    ['How the paper desk fills it', [['Never pay more than', o.maxPrice === null ? null : cents(o.maxPrice, 1)], ['Order type', x('order')], ['Cancel if', x('cancel')], ['Look again if', x('reassess') || 'The price or the forecast changes, or the scan is over an hour old'], ['Way out', x('exit') || 'Hold to the result']]],
   ];
 }
 function reportText(o) {
-  const n = { '': '', Pricing: 'PRICING', Risk: 'RISK', Evidence: 'EVIDENCE', 'How to do it': 'EXECUTION' }, bar = '━'.repeat(28);
-  return [bar, 'KALSHI OPPORTUNITY REPORT', bar, '', 'Market: ' + o.title, ...report(o).flatMap(([t, rows]) => [...(n[t] ? ['', n[t], ''] : []), ...rows.map(r => `${r[0]}: ${r[1] ?? 'Not recorded'}`)]), '', 'FINAL DECISION', '', o.decision === 'PAPER' ? 'PAPER TRADE' : o.decision, bar].join('\n');
+  const n = { '': '', Pricing: 'PRICING', Risk: 'RISK', Evidence: 'EVIDENCE', 'How the paper desk fills it': 'PAPER FILL' }, bar = '━'.repeat(28);
+  return [bar, 'KALSHI OPPORTUNITY REPORT', 'Paper only. Not advice to bet. No idea here has a proven edge.', bar, '', 'Market: ' + o.title, ...report(o).flatMap(([t, rows]) => [...(n[t] ? ['', n[t], ''] : []), ...rows.map(r => `${r[0]}: ${r[1] ?? 'Not recorded'}`)]), '', 'FINAL DECISION', '', o.decision === 'PAPER' || o.decision === 'TRADE' ? 'PAPER TRADE' : o.decision, bar].join('\n');
 }
-const sheet = $('#sheet'); let back = null;
+const sheet = $('#sheet'); let back = null; const shut = () => go(cur === 'floor' ? 'floor' : 'scan');
+const unfold = () => { if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0; };
+function openDesk(d) {
+  const x = h('button', 'x', '\u00d7'), t = h('h2', '', d.title); x.type = 'button'; x.setAttribute('aria-label', 'Close the desk'); x.addEventListener('click', shut); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', '');
+  sheet.replaceChildren(h('div', 'sh desk-s', h('div', 's-top', h('div', '', t, h('p', '', d.sub)), x), d.body)); unfold();
+}
 function openSheet(o) {
-  const x = h('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close the report'); x.addEventListener('click', () => go('scan'));
+  const x = h('button', 'x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close the report'); x.addEventListener('click', shut);
   const cp = h('button', 'btn ghost', 'Copy the report'); cp.type = 'button'; cp.addEventListener('click', async () => { try { await navigator.clipboard.writeText(reportText(o)); cp.textContent = 'Copied'; } catch (e) { cp.textContent = 'Copying is blocked here'; } });
   const t = h('h2', '', o.title); t.id = 'sheet-t'; t.tabIndex = -1; t.setAttribute('autofocus', ''); const why = txt(first(o.raw, 'reason', 'reasoning', 'why'));
-  const say = { PAPER: 'Paper trade it', TRADE: 'Trade', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
+  const say = { PAPER: 'Paper trade it', TRADE: 'Paper trade it', WATCH: 'Watch it, do not bet', PASS: 'Pass' }[o.decision] || o.decision;
   sheet.replaceChildren(h('div', 'sh', h('div', 's-top', h('div', '', t, h('p', '', [o.contract, o.side === '–' ? null : buy(o.side) + ' at ' + cents(o.price, 1)].filter(Boolean).join(', '))), x),
     h('div', 's-dec ' + o.decision.toLowerCase(), h('strong', '', o.closed ? 'Closed' : say), h('span', tone(o.net), cents(o.net, 1, true) + (o.set ? ' per $1 after costs' : ' a contract after costs')), why ? h('p', '', why.charAt(0).toUpperCase() + why.slice(1)) : null),
-    C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How to do it' ? 'prose' : 'list'))), cp));
-  if (!sheet.open) { back = document.activeElement; sheet.showModal(); } sheet.scrollTop = 0;
+    C.ruler(o), ...report(o).map(([n, rows]) => h('section', '', n ? h('h3', '', n) : null, kv(rows, n === 'Evidence' || n === 'How the paper desk fills it' ? 'prose' : 'list'))), L.liveLink(o), cp));
+  unfold();
 }
-sheet.addEventListener('cancel', e => { e.preventDefault(); go('scan'); });
-sheet.addEventListener('click', e => { if (e.target === sheet) go('scan'); });
+sheet.addEventListener('cancel', e => { e.preventDefault(); shut(); });
+sheet.addEventListener('click', e => { if (e.target === sheet) shut(); });
 
 /* ---- frame */
 const nav = $('#nav'); for (const [id, t] of VIEWS) { const a = h('a', '', t); a.href = '#/' + id; a.dataset.v = id; nav.append(a); }
 let cur = null;
 function draw() {
-  const m = /^#\/([a-z]+)(?:\/(.+))?$/.exec(location.hash), v = m && V[m[1]] ? m[1] : 'overview', main = $('#main'), fresh = cur !== v, y = scrollY, f = document.activeElement && document.activeElement.id;
-  for (const a of nav.children) { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+  const m = /^#\/([a-z]+)(?:\/(.+))?$/.exec(location.hash), v = m && V[m[1]] ? m[1] : 'floor', main = $('#main'), fresh = cur !== v, y = scrollY, f = document.activeElement && document.activeElement.id;
+  for (const a of nav.children) { if (a.dataset.v === v) { a.setAttribute('aria-current', 'page'); if (fresh) nav.scrollLeft = a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2; } else a.removeAttribute('aria-current'); }
   D.now = Date.now(); main.className = 'v-' + v; main.replaceChildren(...V[v]()); cur = v;
   scrollTo(0, fresh ? 0 : y); if (f && main.querySelector('#' + CSS.escape(f))) main.querySelector('#' + CSS.escape(f)).focus({ preventScroll: true });
   const st = D.files.state; $('#sys').replaceChildren(h('b', '', 'Real orders are off'), h('span', '', D.at !== null ? 'Engine wrote ' + M.ago(D.at, D.now) : st ? 'No time in the engine file' : 'Engine has not run yet'));
-  let id = null; try { id = m && v === 'scan' && m[2] ? decodeURIComponent(m[2]) : null; } catch (e) { /* a broken link */ }
-  const o = id && D.opps.find(q => q.id === id);
-  if (o) openSheet(o); else if (sheet.open) { sheet.close(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
+  let id = null; try { id = m && (v === 'scan' || v === 'floor') && m[2] ? decodeURIComponent(m[2]) : null; } catch (e) { /* a broken link */ }
+  const o = id && (v === 'floor' ? L.desk(ctx, id) : D.opps.find(q => q.id === id));
+  if (o) (v === 'floor' ? openDesk : openSheet)(o); else if (sheet.open) { sheet.close(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
 }
 let ready = false;
-addEventListener('hashchange', () => { if (!ready) return; const m = /^#\/scan(\/.+)?$/.exec(location.hash); if (m && cur === 'scan') { const y = scrollY; draw(); scrollTo(0, y); } else draw(); });
+addEventListener('hashchange', () => { if (!ready) return; const m = /^#\/(scan|floor)(\/.+)?$/.exec(location.hash); if (m && cur === m[1]) { const y = scrollY; draw(); scrollTo(0, y); } else draw(); });
 const refresh = () => load(() => { ready = true; const a = document.activeElement; if (sheet.open || (cur === 'simulate') || (a && /INPUT|SELECT/.test(a.tagName))) return; draw(); });
 refresh(); setInterval(() => { if (!document.hidden) refresh(); }, 180000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && ready) refresh(); });

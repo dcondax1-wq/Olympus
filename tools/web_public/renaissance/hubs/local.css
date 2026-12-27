@@ -1,0 +1,73 @@
+/* The two website-agency hubs (wave 12-26, d-local): localmap (Maryland at night, one light per business) and closemath (calls raining
+   through three gates into twelve months). Loaded after filmkit.css; only what these two need. 4 / 8 / 12 / 16 / 24 spacing, 13 px floor. */
+body.lc { --lc-solid: #090B0F; --lc-line: rgba(255, 255, 255, .14); --lc-fill: rgba(255, 255, 255, .09); }
+:where(:root[data-theme="light"]) body.lc { --lc-solid: #FFFFFF; --lc-line: rgba(16, 19, 24, .16); --lc-fill: rgba(16, 19, 24, .08); }
+body.lc { --hub-acc-ink: var(--hub-acc); }
+:where(:root[data-theme="light"]) body.lc { --hub-acc-ink: var(--hub-acc-l); }
+body.lc .hub-card { background: var(--lc-solid); }
+body.lc .hub-one b { display: inline; margin: 0; font: inherit; font-weight: 600; color: var(--hub-acc-ink); }
+body.lc .hub-row { align-items: flex-start; }
+body.lc .hub-big { color: var(--hub-ink); }
+body.lc.sheet-open .hub-card { background: var(--lc-solid); }
+
+/* chips: which trade the lights show */
+.lc-chips { display: flex; gap: 8px; margin: 12px -16px 0; padding: 0 16px 4px; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; }
+.lc-chips::-webkit-scrollbar { display: none; }
+.lc-chip { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid var(--lc-line); background: transparent; color: var(--hub-ink);
+  font: 500 14px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .15s ease-out, transform .12s ease-out; }
+.lc-chip[aria-pressed="true"], .lc-seg button[aria-pressed="true"] { background: var(--hub-ink); border-color: var(--hub-ink); color: var(--lc-solid); }
+.lc-chip:active, .lc-seg button:active, .lc-go:active { transform: scale(.97); }
+.lc-chip:focus-visible, .lc-seg button:focus-visible, .lc-go:focus-visible, .lc-place:focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }
+@media (min-width: 900px) { .lc-chips { flex-wrap: wrap; overflow: visible; } }
+
+/* sections behind More */
+.lc-sec { margin-top: 24px; }
+.lc-sec h2 { margin: 0; font: 600 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); letter-spacing: -.01em; }
+.lc-sec p { margin: 4px 0 0; font: 400 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); text-wrap: pretty; }
+.lc-list { margin: 8px 0 0; padding: 0; list-style: none; }
+.lc-place { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 48px; padding: 4px 0; border: 0; border-top: 1px solid var(--lc-line);
+  background: none; color: var(--hub-ink); text-align: left; font: 500 15px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
+.lc-list li:first-child .lc-place { border-top: 0; }
+.lc-place i { font-style: normal; color: var(--hub-dim); }
+.lc-bar { display: grid; grid-template-columns: 124px minmax(0, 1fr) 32px; align-items: center; gap: 8px; min-height: 32px; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.lc-bar u { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--lc-fill); text-decoration: none; }
+.lc-bar u::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--v) * 100%); border-radius: 4px; background: var(--hub-dim); }
+.lc-bar.is-on u::before { background: var(--hub-acc-ink); }
+.lc-bar u::after { content: ""; position: absolute; top: -4px; bottom: -4px; left: calc(var(--b) * 100%); width: 2px; background: var(--hub-ink); }
+.lc-bar em { font-style: normal; text-align: right; }
+.lc-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.lc-go { display: inline-flex; align-items: center; justify-content: center; flex: 1 1 140px; min-height: 48px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--lc-line); background: transparent; color: var(--hub-ink);
+  font: 600 15px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; text-decoration: none; cursor: pointer; }
+.lc-go.is-main { background: var(--hub-ink); color: var(--lc-solid); border-color: var(--hub-ink); }
+
+/* closemath: which plan, then the sliders */
+.lc-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 12px; padding: 4px; border-radius: 14px; background: var(--lc-fill); }
+.lc-seg button { min-height: 44px; padding: 0 4px; border: 0; border-radius: 10px; background: transparent; color: var(--hub-ink); font: 500 13px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; cursor: pointer; }
+.lc-sl { display: block; margin-top: 8px; }
+.lc-sl > span { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.lc-sl output { color: var(--hub-ink); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.lc-sl small { display: block; font: 400 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-dim); }
+.lc-sl input { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: -4px 0 -6px; background: transparent; cursor: pointer; font-size: 16px; touch-action: pan-y; }
+.lc-sl input::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--hub-acc-ink) var(--p, 0%), var(--hub-hair2) var(--p, 0%)); }
+.lc-sl input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--hub-hair2); }
+.lc-sl input::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--hub-acc-ink); }
+.lc-sl input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border: 0; border-radius: 50%; background: var(--hub-ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .4); }
+.lc-sl input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: var(--hub-ink); }
+.lc-sl input:focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: -8px; border-radius: 22px; }
+.lc-tab { width: 100%; margin-top: 8px; border-collapse: collapse; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.lc-tab th { font-weight: 500; color: var(--hub-dim); text-align: right; padding: 8px 0; font-size: 13px; vertical-align: bottom; }
+.lc-tab td { padding: 8px 0; border-top: 1px solid var(--lc-line); text-align: right; }
+.lc-tab :is(th, td):first-child { text-align: left; }
+.lc-tab tr.is-on td { font-weight: 700; }
+body.lc .hub-tag { font: 500 13px/16px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; }
+body.lc .hub-tag span { padding: 4px 8px; border: 0; border-radius: 8px; background: rgba(4, 6, 10, .78); }
+body.lc .hub-tag::before { width: 4px; height: 4px; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .lc-chip, .lc-go, .lc-seg button { transition: none; } }
+.lc-go[hidden] { display: none; }
+.lc-tab th + th { padding-left: 12px; width: 84px; }
+.lc-tab td + td { padding-left: 12px; }
+@media (prefers-reduced-motion: reduce) { .lc-chip:active, .lc-go:active, .lc-seg button:active { transform: none; } }
+.lc-acts:has(> .lc-go[hidden]:only-child) { display: none; }
+/* the data never arrived: one sentence and the way out, no empty lists */
+body.lc-none .hub-card > :not(.hub-row, .hub-one, .hub-nav) { display: none !important; }
+body.lc-none .hub-one { margin-bottom: 12px; }

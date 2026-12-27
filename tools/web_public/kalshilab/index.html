@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="../renaissance/theme.js?v=10"></script><!-- light / dark, before the CSS: no flash -->
+<script src="../renaissance/theme.js?v=11"></script><!-- light / dark, before the CSS: no flash -->
 <title>Kalshi Lab</title>
 <meta name="description" content="Kalshi Lab: which prediction market prices look wrong after costs, the paper account, the risk and the evidence. Paper only.">
 <meta name="theme-color" content="#0b121b">
@@ -16,10 +16,12 @@
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <!-- KALSHI LAB (night-1225-k-dash, docs/projects/PLAN.md section 1). Read only: it shows the files the paper engine writes (data/*.json,
      and the newer copy from the repo) and can send nothing anywhere. The balance he types stays on this phone (localStorage
-     'kalshilab.equity') and only turns percents into dollars. js/model.js = numbers, js/charts.js = drawings, js/app.js = the page. -->
-<link rel="stylesheet" href="../renaissance/chrome.css?v=4">
-<link rel="stylesheet" href="kalshilab.css?v=1">
-<link rel="modulepreload" href="js/model.js?v=1"><link rel="modulepreload" href="js/charts.js?v=1">
+     'kalshilab.equity') and only turns percents into dollars. js/model.js = numbers, js/charts.js = drawings, js/app.js = the page.
+     The floor (night-1226-k-floor): js/floor.js = the view, js/desks.js = its numbers, js/scene.js = its 3D picture, data/ranking.json when it exists. -->
+<link rel="stylesheet" href="../renaissance/chrome.css?v=5">
+<link rel="stylesheet" href="kalshilab.css?v=2">
+<link rel="stylesheet" href="floor.css?v=1">
+<link rel="modulepreload" href="js/model.js?v=1"><link rel="modulepreload" href="js/charts.js?v=1"><link rel="modulepreload" href="js/size.js?v=1"><link rel="modulepreload" href="js/desks.js?v=1"><link rel="modulepreload" href="js/floor.js?v=1">
 </head>
 <body>
 <div class="app">
@@ -32,7 +34,7 @@
 </div>
 <dialog id="sheet" aria-labelledby="sheet-t"></dialog>
 <noscript>This page needs JavaScript to read the scan files.</noscript>
-<script type="module" src="js/app.js?v=1"></script>
-<script src="../renaissance/chrome.js?v=12" defer></script>
+<script type="module" src="js/app.js?v=2"></script>
+<script src="../renaissance/chrome.js?v=13" defer></script>
 </body>
 </html>

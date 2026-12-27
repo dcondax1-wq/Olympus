@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=10"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,10 +22,11 @@
 <link rel="stylesheet" href="obsidian.css">
 <link rel="stylesheet" href="ob2.css">
 <link rel="stylesheet" href="payroad.css?v=1">
-<link rel="stylesheet" href="hs.css?v=4">
-<link rel="stylesheet" href="money-hs.css?v=5">
+<link rel="stylesheet" href="hs.css?v=5">
+<link rel="stylesheet" href="money-hs.css?v=6">
 <link rel="preload" as="image" href="assets/hs-money-coin.webp" fetchpriority="high">
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps -->
+<link rel="stylesheet" href="light-homes.css?v=1">
 </head>
 <!-- MONEY, the home screen (home wave 12-25, docs/HOME_WAVE_1225.md). The film's struck coin stays on; the ring of light round it is
      ATLAS's profit on its way to the first payout (business/goals.json through payroad.js PAYROAD.parse). Then: one next date, drag "$ a week"
@@ -34,7 +35,7 @@
      MFFU sim profit and ESTIMATES keep their own places and never reach a total or Freedom. -->
 <body class="t-obsidian ob2" data-page="money">
 <script src="intro.js?v=6" data-intro="intros/film.html?f=money" data-intro-id="money"></script><!-- the tab's film (owner 2026-12-25 "I love those new dashboard intros replace all of those"): full screen once per app open; player: intros/film.html -->
-<main class="hs">
+<main class="hs mo-wait">
   <header class="hs-hero" id="hero">
     <div class="hs-view" id="coin" aria-hidden="true"></div>
     <div class="hs-top">
@@ -268,7 +269,7 @@
     </details>
   </section>
     <p class="hs-quiet mo-src" id="lead">Loading your money file…</p>
-    <p class="hs-quiet mo-src">Real money comes from your payout and expense files. Draft expenses wait for your yes on the <a href="../ledger/">Ledger</a>.</p>
+    <p class="hs-quiet mo-src">Real money comes from your payout and expense files. Draft expenses wait for your yes on the <a href="../ledger/" style="text-decoration:underline">Ledger</a>.</p>
     <div class="mo-light"><div data-botlight style="min-height:44px"></div></div><!-- the bot light (botlight.js): one quiet line, last -->
   </div>
 </main>
@@ -284,9 +285,9 @@
     <li><a href="data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/></svg><span>Data</span><i class="dot"></i></a></li>
   </ul>
 </nav>
-<script src="hs.js?v=1" defer></script>
+<script src="hs.js?v=2" defer></script>
 <script src="payroad.js?v=1" defer></script><!-- the road to the first payout; money.js reads PAYROAD.parse / .next -->
-<script type="module" src="money.js?v=12"></script>
+<script type="module" src="money.js?v=13"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="depth.js?v=1" data-depth=".hs-sec" defer></script><!-- depth: 3D settle, no colour (owner 12-18) -->
 </body>

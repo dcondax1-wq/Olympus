@@ -18,7 +18,7 @@
    "next": "Balance $51,238 (PC last report, Dec 23 15:11 ET): $1,762 to pass, $1,158.90 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "$1,200",
-   "cost": "paid"
+   "cost": "$91.80 (CLUB)"
   },
   {
    "key": "atlas",
@@ -35,7 +35,7 @@
    "next": "Funded since Nov 17 night. MFFU shows profit as the balance: $429 (PC last report, Dec 23 15:11 ET), $546.04 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($921 to go), then the full $1,000 at $2,100 (5 sim payouts)",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call); then about 39 in 100 for the first payout by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one",
    "usd_month": "$500",
-   "cost": "paid",
+   "cost": "$43",
    "funded": {
     "as_of": "2026-11-17",
     "balance": null,
@@ -57,7 +57,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "status": "live",
-   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
+   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $187 a trade once trading is back on)",
    "next": "Trading since Nov 20 (DLL version: $500 daily loss = a pause for the day). PC last report, Dec 23 15:11 ET: $1,262 to pass, $852.42 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "~$1,000",
@@ -73,8 +73,9 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "status": "live",
-   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $250 a trade)",
+   "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $187 a trade once trading is back on)",
    "next": "Bought Dec 3, started Dec 4. PC last report, Dec 23 15:11 ET: $1,614 to pass, $866.14 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
+   "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "cost": "$97.20 (CLUB)"
   },
   {
@@ -90,12 +91,12 @@
    "next": "Pass: $1,500 profit, $1,000 max loss. Started Nov 18. PC last report, Dec 23 15:11 ET: $1,345 to pass, $273.82 of room",
    "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
    "usd_month": "$456",
-   "cost": "paid",
+   "cost": "$63 (CLUB)",
    "match": "builder25k"
   }
  ],
  "decisions": [
-  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+  "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
   "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
   "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
@@ -109,7 +110,7 @@
   ],
   [
    "Builder 25K",
-   "Pass: make $1,500. Max loss $1,000. Funded: same rules at half the size."
+   "Pass: make $1,500. Max loss $1,000. Funded: first payout $250 at $1,350 profit (your rule), then $1,000 at $2,100; no single day may be half of it; you keep 80%."
   ],
   [
    "Rapid EOD 50K",
@@ -117,7 +118,7 @@
   ],
   [
    "Rapid EOD 25K",
-   "Pass: make $1,500 in at least 4 days; no single day over 30% of it. Max loss $1,000 from your best close, 2 minis / 20 micros, flat by 4:10 PM ET. Funded: payouts every day after $1,100 profit, $500 min, then $250 profit between payouts; you keep 90%; no open trade 2 min before and after big news (CPI, jobs, Fed)."
+   "Pass: make $1,500 in at least 4 days; no single day over 30% of it. Max loss $1,000 from your best close, 2 minis / 20 micros, flat by 4:10 PM ET. Funded: first payout $500 at $1,600 profit ($1,100 buffer + $500), then every day once you made $250 more, $500 min; you keep 90%; no open trade 2 min before and after big news (CPI, jobs, Fed)."
   ]
  ],
  "about_pc": "pc = the PC's own ids of this account (accounts / board cards in the PC feed). Pages and tools/board.py match live numbers by these ids or the Name, never by plan size."

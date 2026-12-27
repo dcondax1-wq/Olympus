@@ -26,15 +26,23 @@ def main():
     for k, a in data["accounts"].items():
         f = a["fan"]
         check(f"{k}: fan 10<=50<=90 and 60 long", len(f["p50"]) == 60 and all(x <= y <= z for x, y, z in zip(f["p10"], f["p50"], f["p90"])))
-        check(f"{k}: blow-up is a percent", 0 <= a["blowup_pct"] <= 100)
+        if a["stage"] == "funded":
+            check(f"{k}: a funded account never claims a 0% chance to be lost (null = not worked out)", a["blowup_pct"] is None or 0 < a["blowup_pct"] <= 100, a["blowup_pct"])
+        else:
+            check(f"{k}: blow-up is a percent", 0 <= a["blowup_pct"] <= 100)
     at = data["accounts"]["ATLAS 25K"]
-    check("ATLAS: median first payout late Dec / early Jan (research/writeups/payout-ready ~Dec 21-28)", "2026-12-15" <= at["first_median_session_date"] <= "2027-01-08", at["first_median_session_date"])
+    pause = json.load(open(os.path.join(NQ, "..", "renaissance", "trading_state.json"), encoding="utf-8"))["pause"]["until"]
+    check("ATLAS: the $1,350 line is reached after the owner's pause, within 6 weeks of it (was pinned to Dec 21-28, before the pause)",
+          data["dates"][0] >= pause and pause <= at["line_min_median_session_date"] <= "2027-02-16", (data["dates"][0], at["line_min_median_session_date"]))
+    st = json.load(open(os.path.join(NQ, "payfan_state.json"), encoding="utf-8"))["accounts"]["ATLAS 25K"]
+    check("ATLAS: best day $514.18 (Nov 20), and the cycle adds up to the balance", st["cycle_days"][0] == 514.18 and abs(sum(st["cycle_days"]) - st["profit"]) < 0.01, st)
     js = os.path.join(NQ, "payfan.js").replace("\\", "/")
     code = f"import('file://{js}').then(m=>{{const d=JSON.parse(require('fs').readFileSync('{os.path.join(NQ, 'payfan.json').replace(chr(92), '/')}','utf8'));" \
-           "const h=m.cards(d);console.log(JSON.stringify({h,n:m.nice('2026-12-23'),u:m.usd(-1234.4),e:m.cards(null)}))}).catch(e=>{console.log('ERR '+e.stack);process.exit(1)})"
+           "const h=m.cards(d);console.log(JSON.stringify({h,n:m.nice('2026-12-23'),u:m.usd(-1234.4),e:m.cards(null),p:m.heldUntil({pause:{from:'2026-12-22',until:'2027-01-05'}},'2026-12-26'),q:m.heldUntil({pause:{from:'2026-12-22',until:'2027-01-05'}},'2027-01-05'),k:m.html(m.heldNodes('2027-01-05'))}))}).catch(e=>{console.log('ERR '+e.stack);process.exit(1)})"
     r = subprocess.run(["node", "-e", code], capture_output=True, text=True, timeout=60)
     check("node renders", r.returncode == 0, r.stdout + r.stderr)
     o = json.loads(r.stdout.strip().splitlines()[-1])
+    check("the pause holds the fan (no pass / payout date while trading is off), and it ends by itself", o["p"] == "2027-01-05" and o["q"] == "" and "On hold until Jan 5" in o["k"] and "%" not in o["k"], (o["p"], o["q"], o["k"]))
     h = o["h"]
     check("3 cards, 3 svgs", h.count("class=\"pf-card\"") == 3 and h.count("<svg") == 3)
     check("helpers", o["n"] == "Dec 23" and o["u"] == "-$1,234" and o["e"] == "")

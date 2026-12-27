@@ -5,11 +5,11 @@
 .er-k { display: flex; justify-content: space-between; gap: 8px; margin: 0 0 4px; font: 500 13px/18px var(--hub-mono); letter-spacing: .12em; text-transform: uppercase; color: var(--hub-dim); }
 .er-w { color: var(--hub-acc-ink); white-space: nowrap; }
 .er-band { display: grid; grid-template-columns: repeat(13, minmax(0, 1fr)); gap: 2px; height: 22px; }
-.er-band i { position: relative; border-radius: 3px; background: color-mix(in srgb, var(--hub-acc) calc(6% + 84% * var(--h, 0)), transparent);
+.er-band i { position: relative; border-radius: 3px; background: color-mix(in srgb, var(--hub-acc) calc(6% + 50% * var(--h, 0)), transparent);
   box-shadow: 0 0 calc(10px * var(--h, 0)) color-mix(in srgb, var(--hub-acc) 70%, transparent); }
 .er-band i.now { outline: 1px solid var(--hub-hair2); outline-offset: 1px; }
 .er-band i b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 600 13px/1 var(--hub-mono); color: #fff; letter-spacing: 0; }
-:where(:root[data-theme="light"]) .er-band i b { color: #fff; }
+:root[data-theme="light"] .er-band i b { color: #101318; }
 .er-bandk { display: flex; white-space: nowrap; gap: 6px; justify-content: space-between; margin: 3px 0 0; font: 500 13px/18px var(--hub-mono); letter-spacing: .06em; color: var(--hub-faint); }
 .er-chip .d { font: 500 13px/18px var(--hub-mono); letter-spacing: .02em; color: var(--hub-dim); white-space: nowrap; }
 .er-card { margin: 0; }

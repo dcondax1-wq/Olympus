@@ -16,9 +16,9 @@
      (engine/tickstream.py, /api/next/ticks/*), the book from engine/depthstream.py (/api/next/depth/*), both same origin over the owner's
      private Tailscale link. On the public site the page makes NO request at all (CME licence): it shows the notice and the research results
      embedded below. Rules in oflab.js (pure, node-tested). textContent only. Nothing here trades. -->
-<link rel="stylesheet" href="mkt.css?v=3">
-<link rel="stylesheet" href="poseidon-lab.css?v=3">
-<script src="oflab.js?v=1"></script>
+<link rel="stylesheet" href="mkt.css?v=4">
+<link rel="stylesheet" href="poseidon-lab.css?v=4">
+<script src="oflab.js?v=2"></script>
 <script type="application/json" id="labResearch">
 {"t": "2026-12-09", "headline": "None has passed. Order flow is research only: nothing here trades.",
  "rows": [
@@ -49,7 +49,7 @@
   <section class="card off" id="labOff" hidden>
     <h2>Order flow only on your private PC link</h2>
     <p>Every NQ print and the top-10 book are real-time CME data: they travel only from your PC to your own phone over Tailscale. This public page asks nothing and shows none of it.</p>
-    <details><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;color:#4baff1;font-weight:600">How to open it on your PC</summary>
+    <details><summary style="min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--acc-ink, #4baff1);font-weight:600">How to open it on your PC</summary>
     <p>Open your PC link (the one from <code>LIVE_LINK.bat</code>) and add <code>/site/nq/poseidon-lab.html</code> at the end. Tailscale must be on.</p></details>
     <p class="sub">The research results below are past studies (no market data).</p>
   </section>
@@ -154,6 +154,6 @@
   </section>
   <footer class="foot"><p>Paper research only: nothing here trades, sizes or arms a bot.</p></footer>
 </main>
-<script src="poseidon-lab.js?v=5"></script>
+<script src="poseidon-lab.js?v=6"></script>
 </body>
 </html>

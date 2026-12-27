@@ -1,0 +1,240 @@
+{
+ "lane": "q-a11y",
+ "done": true,
+ "summary": "I checked all 69 pages in dark and light, on phone and computer: small text, pale colours, small buttons and screen-reader names went from 560 problems to a handful, plus light-mode fixes the old check could not see.",
+ "items": [
+  {
+   "t": "The tab bar labels (Home, Trading, Planner, Agency, JARVIS, Data) grew from 11 to 13 px on every page",
+   "k": "fix",
+   "p": "renaissance/chrome.css"
+  },
+  {
+   "t": "Light mode: the page's words showed through the tab bar on the trading, Kalshi and journal pages. The bar is solid now",
+   "k": "fix",
+   "p": "renaissance/chrome.css"
+  },
+  {
+   "t": "JARVIS in light mode: the tab names were pale grey on white (1.5:1, unreadable). The bar is dark there now, like the page",
+   "k": "fix",
+   "p": "renaissance/jarvis-home.css"
+  },
+  {
+   "t": "Light mode: blue links and labels on grey cards were too pale (3.6 to 4.3:1). Darker blue now, 4.5:1 or more",
+   "k": "fix",
+   "p": "nq, kalshi, journal, business pages"
+  },
+  {
+   "t": "Light mode: losses and warnings in red were 2.4 to 3.2:1 on grey cards. Darker red now",
+   "k": "fix",
+   "p": "nq/accounts.html, nq/, journal/"
+  },
+  {
+   "t": "Deep Field: all small grey text was 3.6:1 in dark mode, now above 4.5:1; the green and red tags in light mode too",
+   "k": "fix",
+   "p": "deepfield/"
+  },
+  {
+   "t": "Deep Field: text of 11 to 12.5 px is 13 px",
+   "k": "fix",
+   "p": "deepfield/"
+  },
+  {
+   "t": "Deep Field on a phone: seven buttons were too small to tap well (as little as 21 px wide). All 44 px now, and the full-screen button moved to the title row",
+   "k": "fix",
+   "p": "deepfield/"
+  },
+  {
+   "t": "Deep Field: every room has a title a screen reader can say, and the row list and chart divider are described properly",
+   "k": "fix",
+   "p": "deepfield/"
+  },
+  {
+   "t": "NQ desk: about 180 pieces of text were under 13 px (stops, targets, account names, pills). All 13 px now",
+   "k": "fix",
+   "p": "nq/"
+  },
+  {
+   "t": "NQ desk: with VoiceOver or a keyboard you could land inside the closed account sheet. It is skipped until it opens",
+   "k": "fix",
+   "p": "nq/index.html, nq/cinema.js"
+  },
+  {
+   "t": "NQ desk: past days in the December calendar and the dimmed goal tiles were too faint to read",
+   "k": "fix",
+   "p": "nq/december.css, nq/nqgoals.css"
+  },
+  {
+   "t": "NQ desk: two sections were both announced as Today; the live view has its own name",
+   "k": "fix",
+   "p": "nq/index.html"
+  },
+  {
+   "t": "Quant terminal on a computer: headings, DOM notes, levels and session numbers were 10 to 12 px, now 13 px",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "Quant terminal: event names were cut to 35 px (FOMC minu...). They wrap now",
+   "k": "fix",
+   "p": "nq/terminal.css"
+  },
+  {
+   "t": "Quant terminal: the five panel buttons now say which one is on, and the page has a title and main area",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "Replay trainer: page title and main area added; the Long button reads better in light mode",
+   "k": "fix",
+   "p": "nq/trainer.html"
+  },
+  {
+   "t": "Order flow: skipped trades and rejected rules were faded to 3.3:1, now full strength",
+   "k": "fix",
+   "p": "nq/orderflow.css"
+  },
+  {
+   "t": "Order flow: the footprint can be scrolled with the keyboard, and the evidence list is read in order",
+   "k": "fix",
+   "p": "nq/ofstrip.js, nq/orderflow.js"
+  },
+  {
+   "t": "PC health: the coloured dots are read out as pictures with their state",
+   "k": "fix",
+   "p": "nq/pchealth.js"
+  },
+  {
+   "t": "Bot brains: headings follow in order",
+   "k": "fix",
+   "p": "nq/brainview.js"
+  },
+  {
+   "t": "Market Brain: a level name was cut on the phone (RTH close, gap-fill level). It wraps now",
+   "k": "fix",
+   "p": "nq/market.css"
+  },
+  {
+   "t": "Quant terminal at 1440 wide: the replay slider ran off the right edge. The top bar fits now",
+   "k": "fix",
+   "p": "nq/terminal.css"
+  },
+  {
+   "t": "Market Brain: faded levels and grey notes read at 4.5:1",
+   "k": "fix",
+   "p": "nq/market.css"
+  },
+  {
+   "t": "Knowledge graph: 45 pieces of grey text were 4.4:1 and 15 were under 13 px. Fixed both",
+   "k": "fix",
+   "p": "renaissance/graph.css"
+  },
+  {
+   "t": "Knowledge graph: Labels and Motion were announced as tabs. Only the five views are now",
+   "k": "fix",
+   "p": "renaissance/graph.html"
+  },
+  {
+   "t": "Old Home: 37 pieces of text were 10.5 to 12.5 px, now 13 px",
+   "k": "fix",
+   "p": "renaissance/today.html"
+  },
+  {
+   "t": "Old Home and Money: the bars in the 6-month chart can be reached by VoiceOver one by one",
+   "k": "fix",
+   "p": "renaissance/ob2ui.js"
+  },
+  {
+   "t": "Activity: department names, day headings and sources went from 11-12 px to 13 px",
+   "k": "fix",
+   "p": "renaissance/activity.html"
+  },
+  {
+   "t": "Planner: panel headings follow in order for a screen reader; the task picker is 16 px, so the iPhone does not zoom in",
+   "k": "fix",
+   "p": "renaissance/planner.html"
+  },
+  {
+   "t": "Data page: the button that folds the market hubs said nothing about open or closed. It does now",
+   "k": "fix",
+   "p": "renaissance/intel/landing.js"
+  },
+  {
+   "t": "Data page: a darker shade under the title of the Data room picture",
+   "k": "fix",
+   "p": "renaissance/data.css"
+  },
+  {
+   "t": "Data room: the scene area scrolls with the keyboard",
+   "k": "fix",
+   "p": "renaissance/dataroom.html"
+  },
+  {
+   "t": "Data hubs: green and blue figures in Twin days and Rates were 4.2 to 4.4:1 in light mode, darker now",
+   "k": "fix",
+   "p": "renaissance/hubs/"
+  },
+  {
+   "t": "Earnings radar: the small numbers on the busy-week bars were 2 to 3.7:1. The bars are calmer and the numbers dark in light mode",
+   "k": "fix",
+   "p": "renaissance/hubs/earnings.css"
+  },
+  {
+   "t": "MFFU center: the last-report time is 13 px and account names are proper headings",
+   "k": "fix",
+   "p": "renaissance/mffu.html"
+  },
+  {
+   "t": "Trading: each bot's section is announced by its account name, not only by its state",
+   "k": "fix",
+   "p": "renaissance/trading.html"
+  },
+  {
+   "t": "Money plan: a card with old numbers was faded to 55 % and hard to read. It is grey with its date, at full strength",
+   "k": "fix",
+   "p": "olympus/asof.js"
+  },
+  {
+   "t": "Taxes: four fields were 15 px, which makes the iPhone zoom in on tap. 16 px now",
+   "k": "fix",
+   "p": "business/taxes.html"
+  },
+  {
+   "t": "Strategy tests: profits carry a plus sign, not only green, and the wide tables scroll with the keyboard",
+   "k": "fix",
+   "p": "research/foundry/"
+  },
+  {
+   "t": "Website expert: the green 3D sells tags were 4.0:1, darker now",
+   "k": "fix",
+   "p": "agency/expert/"
+  },
+  {
+   "t": "Call script: the lead lines and goal labels went from 12 to 13 px",
+   "k": "fix",
+   "p": "agency/call.html"
+  },
+  {
+   "t": "Kalshi: the paper-test note and the done rows are not faded any more",
+   "k": "fix",
+   "p": "kalshi/kalshi.css"
+  },
+  {
+   "t": "Kalshi Lab: the Risk tab was 38 px wide, now 44",
+   "k": "fix",
+   "p": "kalshilab/"
+  },
+  {
+   "t": "New check: one command opens all 69 pages in dark and light on phone and computer, and measures text, taps, names, focus and contrast (from the real pixels too)",
+   "k": "new",
+   "p": "tools/a11y/rooms_sweep.cjs"
+  }
+ ],
+ "wire": [],
+ "left": [
+  "Site factory: the preview frames log one browser error (service worker blocked in a sandboxed frame). Seen, not fixed",
+  "Only what is on screen or behind a fold was checked. Pop-up sheets, dialogs and the inner rooms of Deep Field were not opened one by one",
+  "Labels drawn inside the charts on a computer are still 9 to 11 px (canvas text in the quant terminal)",
+  "Checked in Chromium, not on a real iPhone or with VoiceOver itself",
+  "The version tool changed cache names in sw.js, jarvis/sw.js, kalshi/sw.js and a tag in olympus.js: let the captain run it again after the merge"
+ ]
+}

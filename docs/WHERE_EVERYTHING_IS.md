@@ -27,6 +27,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Deep Field - NQ research: every idea tested, what held up - ../deepfield/
 - Kalshi Lab - which Kalshi prices beat their costs, paper only - ../kalshilab/
 - Kalshi - the Kalshi bot - ../kalshi/
+- Meme lab - meme coins on paper: what survives the tests - ../memelab/
 
 ## Data
 - Data - market data and the data hubs - data.html
@@ -47,6 +48,52 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Rates & Fed - the yield curve in 3D, Fed dates - hubs/rates.html
 - Knowledge graph - how everything connects - graph.html
 - Brain view - every note as a glowing 3D sphere - brainview.html
+- Treasury auctions - who shows up to buy US debt, and NQ around 1 PM - hubs/auctions.html
+- Oil Wednesday - the 10:30 oil report, and what NQ did after it - hubs/barrel.html
+- Big money - who is long and short Nasdaq futures each week - hubs/bigmoney.html
+- Bubble check - the Nasdaq against profits, next to 1999 - hubs/bubble.html
+- The canyon - every Nasdaq drop since 1971, and the climb out - hubs/canyon.html
+- Chip cycle - chip makers' sales, stock on hand and spending - hubs/chips.html
+- Close math - from calls to clients to dollars a month - hubs/closemath.html
+- Crypto pulse - bitcoin and ether against NQ, together or apart - hubs/cryptopulse.html
+- Day DNA - when the high and the low of the day form - hubs/daydna.html
+- The dollar - the dollar, the yen and oil pulling at NQ - hubs/dollar.html
+- Economy engine - jobs, inflation and growth as one machine - hubs/economy.html
+- Engine room - the 15 biggest stocks that pull NQ, as pistons - hubs/engine.html
+- Eval machine - 10,000 tries at an MFFU eval, with sliders - hubs/evals.html
+- Expiry days - expiry, month end and holidays, luck marked - hubs/expiry.html
+- Fed voice - what the Fed says, and how its tone shifts - hubs/fedvoice.html
+- Flood of money - money supply and the Nasdaq since 1971 - hubs/flood.html
+- The graveyard - every idea that was tested, and why it died - hubs/graveyard.html
+- Headlines - official releases and how hard each one hit NQ - hubs/headlines.html
+- Heartbeat - the normal move of every minute of the day - hubs/heartbeat.html
+- Insiders - what bosses buy and sell of their own stock - hubs/insiders.html
+- Life map - your time, habits and goals as one map - hubs/lifemap.html
+- Local map - where the best website clients are - hubs/localmap.html
+- Price magnets - old highs, lows and gaps, and the real odds - hubs/magnets.html
+- Borrowed money - how much people borrow to buy stocks - hubs/margin.html
+- Market mood - risk on or risk off, with its real hit rate - hubs/mood.html
+- New businesses - where new companies start, by state and week - hubs/newbiz.html
+- Odds board - what the Kalshi crowd says comes next - hubs/oddsboard.html
+- The opening - the first 30 minutes and what each day became - hubs/opening.html
+- Overnight - what the day did after a night like this one - hubs/overnight.html
+- Power - electricity and data centers - hubs/power.html
+- Release day - every CPI, jobs and Fed day, and what NQ did - hubs/release.html
+- The river - bought minus sold, day by day - hubs/river.html
+- Round numbers - does NQ care about 27,000 or 27,500? - hubs/roundnum.html
+- Seasons - month, weekday and hour, luck marked - hubs/seasons.html
+- Short side - daily short volume in big tech and QQQ - hubs/shortside.html
+- Skyline - five years of volume at each price, as a city - hubs/skyline.html
+- Storm history - 36 years of the VIX as one hurricane - hubs/storm.html
+- Streaks - every good habit as a growing crystal - hubs/streaks.html
+- Stress - credit and funding strain as cracks in glass - hubs/stress.html
+- Tide of money - the cash the Fed leaves in the system - hubs/tide.html
+- Titans - what big tech sells, keeps and spends - hubs/titans.html
+- Local trades - what 20 local trades earn and how fast they grow - hubs/trades.html
+- Trade sky - five years of ATLAS's tested trades as stars - hubs/tradesky.html
+- The shopper - what Americans save, borrow and pay late - hubs/wallet.html
+- The web - NQ tied to 12 markets, tight or loose - hubs/web.html
+- World clock - which markets are open, and how far NQ moves - hubs/worldclock.html
 
 ## JARVIS
 - JARVIS - ask anything, by voice or text - more.html
@@ -56,6 +103,10 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - iPhone widget - your accounts on the phone's Home Screen - ../widget/
 - Old Home - the previous Home: today's timeline and panels - today.html
 - JARVIS Deep (outside the site: in the Claude app) - big questions and strategy, free on your Claude plan; linked from the JARVIS page's Tools
+- Sales room - practice a sales call out loud with JARVIS - ../jarvis/bizpack/room.html
+- Trading coach - A 3-minute lesson a day and a quiz - ../jarvis/coach/
+- My memory - people, promises and plans you told JARVIS - memory.html
+- JARVIS's voice - hear the voices and pick the one you like - ../jarvis/voice.html
 
 ## Planner
 - Today - today's plan and focus - planner.html#daily
@@ -79,6 +130,18 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Audits - what a lead's site gets wrong - ../agency/audit/
 - Call script - what to say on a call - ../agency/call.html
 - Website expert - answers on sites and SEO - ../agency/expert/
+- Run the agency - the next step for every client - ../agency/ops/
+- Clients - each client: form, progress page, report - ../agency/portal/desk.html
+- Closing room - from the first question to a signed page - ../agency/offers/close.html
+- Top 100 prospects - the best local shops to talk to first - ../agency/leads/top100.html
+- Reviews desk - review cards with a QR code, reply drafts - ../agency/reviews/
+- SEO service - check a client's page, make the report - ../agency/seo/
+- Campaigns - email and text campaigns for 12 trades - ../agency/email/
+- Social posts - A month of posts for a client, ready to use - ../agency/social/
+- Ads service - google and Facebook ads from one short brief - ../agency/ads/
+- Film studio - looping films with the client's own words - ../agency/kit/film/
+- Make a site - fill in one form, get twelve website looks - ../agency/factory/make.html
+- Lead lists - local businesses by town, checked by a robot - ../agency/leads/index.html
 
 ## Personal
 - Personal - your schedule, bills, dates, links (saved on this device only) - personal.html

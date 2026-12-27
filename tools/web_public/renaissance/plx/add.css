@@ -1,0 +1,88 @@
+/* PLANNER ADD (p-add): the add sheet and #x/add. Colours, type and sizes only from wc.css tokens, so light and dark follow by themselves. */
+.plx-add { display: flex; flex-direction: column; gap: var(--wc-s4); color: var(--wc-text); min-width: 0; }
+.plx-add.page { padding: 0; }   /* the word "page" also names the whole planner page: no second margin */
+.plx-add .pa-card { display: flex; flex-direction: column; gap: var(--wc-s4); }
+body.wc:has(.plx-add.page) .wc-fab { display: none; }   /* this page is the add box */
+.plx-add.main .pa-rest .pa-link { margin-top: var(--wc-s1); }
+.plx-add p, .plx-add h3, .plx-add ul { margin: 0; padding: 0; }
+.plx-add button { font: inherit; }
+.plx-add button:focus-visible, .plx-add label.wc-btn:focus-within { outline: 2px solid var(--wc-focus-ring); outline-offset: 2px; }
+
+/* the box: the first thing to see */
+.plx-add .pa-box { display: flex; align-items: flex-end; gap: var(--wc-s1); border: 1.5px solid var(--wc-field); border-radius: 14px; background: var(--wc-surface); padding: 4px 4px 4px 14px; }
+.plx-add .pa-box:focus-within { border-color: var(--wc-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--wc-blue) 18%, transparent); }
+.pl .plx-add .pa-box textarea.pa-in { flex: 1 1 auto; width: auto; min-width: 0; border: 0 !important; background: none !important; box-shadow: none !important; outline: none !important; resize: none; padding: 10px 0; min-height: 46px; font: inherit; font-size: 18px; line-height: 26px; color: var(--wc-text); overflow-y: auto; }
+.plx-add ::placeholder { color: var(--wc-text2); opacity: 1; }
+.plx-add .pa-mic, .plx-add .pa-ico { flex: 0 0 auto; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--wc-text2); }
+.plx-add .pa-mic svg, .plx-add .pa-ico svg { width: 20px; height: 20px; }
+.plx-add .pa-mic.on { background: var(--wc-red-l); color: var(--wc-red-t); }
+
+/* the sheet keeps one height, so the box never moves under his thumb while the chips come and go; Add stays above the phone's keyboard */
+.pl dialog.sheet:has(.plx-add.main) { height: min(90vh, 90dvh); }
+@media (min-width: 640px) { .pl dialog.sheet:has(.plx-add.main) { height: min(660px, 90vh); } }
+
+/* what was understood */
+.plx-add .pa-saw { display: flex; flex-direction: column; gap: var(--wc-s3); }
+.plx-add .pa-title { font-size: 20px; line-height: 26px; font-weight: 650; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.plx-add .pa-chips { display: flex; flex-wrap: wrap; gap: var(--wc-s2); }
+.plx-add .pa-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 22px; background: var(--wc-blue-l); color: var(--wc-blue-t); font-size: var(--wc-fs-meta); line-height: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.plx-add .pa-chip[aria-expanded="true"] { border-color: var(--wc-blue); }
+.plx-add .pa-chip.guess { background: none; border: 1px dashed var(--wc-field); }
+.plx-add .pa-chip.offer { background: none; border: 1px solid var(--wc-border); color: var(--wc-text2); font-weight: 500; }
+.plx-add .pa-chip.offer i { font-style: normal; font-size: 17px; }
+.plx-add .pa-chip.still { background: var(--wc-surface2); color: var(--wc-text2); font-weight: 500; }
+.plx-add .pa-many { margin: 0; padding: 0 0 0 26px; font-size: var(--wc-fs-row); line-height: 30px; font-weight: 600; overflow-wrap: anywhere; }
+.plx-add .pa-many li::marker { color: var(--wc-text2); font-weight: 500; }
+.plx-add .pa-where, .plx-add .pa-said { font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
+.plx-add .pa-said { color: var(--wc-green-t); font-weight: 600; }
+.plx-add .pa-warn { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--wc-s3); padding: 2px 4px 2px 14px; min-height: 48px; border-radius: 12px; background: var(--wc-amber-l); color: var(--wc-amber-t); font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); font-weight: 600; }
+.plx-add .pa-warn span { padding: 10px 0; }
+.plx-add .pa-warn button { min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+
+/* one chip opened */
+.plx-add .pa-edit { display: flex; flex-direction: column; gap: var(--wc-s3); padding: var(--wc-s3); border-radius: 14px; background: var(--wc-surface2); }
+.plx-add .pa-pick { display: flex; flex-wrap: wrap; gap: var(--wc-s2); }
+.plx-add .pa-pick button { min-height: 44px; padding: 0 14px; border: 1px solid var(--wc-border); border-radius: 12px; background: var(--wc-surface); color: var(--wc-text); font-size: var(--wc-fs-meta); font-weight: 550; }
+.plx-add .pa-pick button[aria-pressed="true"] { background: var(--wc-blue); border-color: var(--wc-blue); color: var(--wc-on-blue); }
+.plx-add .pa-pick.col { flex-direction: column; } .plx-add .pa-pick.col button { text-align: left; padding: 10px 14px; overflow-wrap: anywhere; }
+.plx-add .pa-f { display: flex; flex-direction: column; gap: 6px; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
+.plx-add .pa-f input, .plx-add .pa-r input[type=text], .plx-add .pa-edit textarea, .plx-add .pa-src textarea, .plx-add .pa-f textarea { width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid var(--wc-field); border-radius: 10px; background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: 16px; line-height: 24px; }
+.plx-add .pa-back, .plx-add .pa-link { align-self: flex-start; min-height: 44px; padding: 0 4px; border: 0; background: none; color: var(--wc-blue-t); font-size: var(--wc-fs-meta); font-weight: 600; text-align: left; overflow-wrap: anywhere; }
+.plx-add .pa-link.bad { color: var(--wc-red-t); }
+
+/* the six kinds */
+.plx-add .pa-kinds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wc-s2); }
+.plx-add .pa-kinds button { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 6px; border: 1px solid var(--wc-border); border-radius: 12px; background: none; color: var(--wc-text2); font-size: var(--wc-fs-meta); font-weight: 550; }
+.plx-add .pa-kinds svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.plx-add .pa-kinds button[aria-pressed="true"] { border-color: var(--wc-blue); background: var(--wc-blue-l); color: var(--wc-blue-t); font-weight: 650; }
+.plx-add .pa-go, .plx-add .pa-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--wc-s2) var(--wc-s3); }
+.plx-add .pa-go .wc-btn, .plx-add .pa-foot .wc-btn { flex: 1 1 140px; min-height: 48px; }
+.plx-add .wc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; }
+.plx-add .wc-btn:disabled { opacity: 1; background: var(--wc-surface2); color: var(--wc-text2); border-color: transparent; }
+
+/* the quiet rows, the lists */
+.plx-add .pa-rest { display: flex; flex-direction: column; border-top: 1px solid var(--wc-hair); }
+.plx-add .pa-tool { display: flex; align-items: center; gap: var(--wc-s3); min-height: 60px; padding: var(--wc-s2) 0; border: 0; border-bottom: 1px solid var(--wc-hair); background: none; color: var(--wc-text); text-align: left; }
+.plx-add .pa-tool:last-child { border-bottom: 0; }
+.plx-add .pa-tool svg { width: 22px; height: 22px; flex: 0 0 auto; color: var(--wc-blue-i); }
+.plx-add .pa-tool b, .plx-add .pa-rt b { display: block; font-size: var(--wc-fs-row); line-height: var(--wc-lh-row); font-weight: 600; overflow-wrap: anywhere; }
+.plx-add .pa-tool small, .plx-add .pa-rt small { display: block; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); overflow-wrap: anywhere; }
+.plx-add .pa-rows { list-style: none; }
+.plx-add .pa-r { display: flex; align-items: flex-start; gap: var(--wc-s1); border-bottom: 1px solid var(--wc-hair); padding: 4px 0; }
+.plx-add .pa-r:last-child { border-bottom: 0; }
+.plx-add .pa-rt { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 10px 0; border: 0; background: none; color: inherit; text-align: left; }
+.plx-add .pa-r.off .pa-rt b { color: var(--wc-text2); font-weight: 500; }
+.plx-add .pa-rt small.pa-note { color: var(--wc-amber-t); }
+.plx-add .pa-tick { flex: 0 0 auto; width: 44px; height: 44px; margin-left: -10px; display: grid; place-items: center; border: 0; background: none; }
+.plx-add .pa-tick i { width: 22px; height: 22px; display: grid; place-items: center; border: 1.5px solid var(--wc-box); border-radius: 6px; color: transparent; }
+.plx-add .pa-tick svg { width: 16px; height: 16px; stroke-width: 3; }
+.plx-add .pa-tick.on i { background: var(--wc-blue); border-color: var(--wc-blue); color: var(--wc-on-blue); }
+.plx-add .pa-line { display: flex; align-items: center; gap: var(--wc-s1); font-size: var(--wc-fs-row); } .plx-add .pa-line.sp { justify-content: space-between; }
+.plx-add .pa-put { display: flex; flex-direction: column; gap: var(--wc-s2); font-size: var(--wc-fs-meta); color: var(--wc-text2); padding-bottom: var(--wc-s2); }
+.plx-add .pa-part { display: flex; flex-direction: column; gap: var(--wc-s3); } .plx-add .pa-part + .pa-part { border-top: 1px solid var(--wc-hair); padding-top: var(--wc-s5); }
+.plx-add .pa-part h3 { font-size: var(--wc-fs-panel); line-height: var(--wc-lh-title); font-weight: 650; }
+.plx-add .pa-list .pa-where { padding: 4px 0; }
+/* long lists: the button stays in reach */
+.pl dialog.sheet .plx-add .pa-list + .pa-foot:not(:empty), .pl dialog.sheet .plx-add .pa-rows ~ .pa-foot { position: sticky; bottom: calc(-18px - env(safe-area-inset-bottom, 0px)); background: var(--wc-surface); padding: var(--wc-s3) 0 calc(var(--wc-s3) + env(safe-area-inset-bottom, 0px)); margin-bottom: -18px; border-top: 1px solid var(--wc-hair); }
+@media (max-width: 359px) { .plx-add .pa-kinds { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.plx-add.plx-add > :empty, .plx-add .pa-card > :empty { display: none; }

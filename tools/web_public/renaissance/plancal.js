@@ -2,12 +2,12 @@
  * names the page): the calendar (day, 3 days, week, month, agenda), events, and the planning sheets (plan my day, re-plan missed).
  * Calendars: his own (work, business, personal, fitness, trading) + read-only ones from real sources: economic news (the bot's high-impact
  * US calendar, nq/news_week.json), the NQ cash session (trading hours), deadlines (his tasks / projects / goals + the MFFU 7-day rule). */
-import * as C from './plancore.js?v=6';
-import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=8';
+import * as C from './plancore.js?v=7';
+import { A, h, clear, now, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, repaintSheet, commit, save, snap, openTask, toast, localEpoch, icon, lsGet } from './planui.js?v=9';
 
 const COLOR = (k) => `var(--c-${k})`;
 const off = (cal) => A.st.prefs.calsOff.includes(cal);
-let cur = '', mSel = '';
+let cur = '', mSel = '', curOf = '';   // curOf = the today the calendar was last drawn on
 
 /* ------------------------------------------------------------------ the real outside sources */
 export function econInfo() {
@@ -20,7 +20,7 @@ function econOn(day) {
   for (const e of E.events) {
     if (!e || !C.validDay(e.date) || !C.hmOk(e.time)) continue;
     const L = C.etToLocal(e.date, e.time); if (L.day !== day) continue;
-    out.push({ start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: String(e.title || '').slice(0, 120), cal: 'economic', kind: 'econ', sub: `${C.fmtTime(e.time)} New York · high impact · bots trade through it`, info: e });
+    out.push({ start: L.time, end: C.toHm(C.toMin(L.time) + 30), title: String(e.title || '').replace(/^FOMC\b/, 'Fed').slice(0, 120), cal: 'economic', kind: 'econ', sub: `${C.fmtTime(e.time)} New York · big news · prices can jump`, info: e });
   }
   return out;
 }
@@ -48,21 +48,25 @@ function googleEvents() {
 const lday = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const lhm = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 function googleOn(day) {
-  const timed = [], allDay = [];
+  const timed = [], allDay = [], G = { title: '', cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' };
   for (const e of googleEvents()) {
     if (e.ad) { if (C.validDay(e.s) && C.validDay(e.e) && e.s <= day && e.e > day) allDay.push({ title: e.t, cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' }); continue; }
-    const s = new Date(e.s), en = new Date(e.e); if (isNaN(s) || isNaN(en) || lday(s) !== day) continue;
+    const s = new Date(e.s), en = new Date(e.e); if (isNaN(s) || isNaN(en)) continue;
+    if (lday(s) < day && lday(en) >= day && (lday(en) > day || lhm(en) > '00:00')) { timed.push({ ...G, title: e.t, start: '00:00', end: lday(en) === day ? lhm(en) : '23:59', cont: true }); continue; }   // it began the day before
+    if (lday(s) !== day) continue;
     timed.push({ start: lhm(s), end: lday(en) === day && en > s ? lhm(en) : lday(en) === day ? C.toHm(Math.min(1439, C.toMin(lhm(s)) + 30)) : '23:59', title: e.t, cal: 'google', kind: 'google', sub: 'From your Google calendar (read only)' });
   }
   return { timed, allDay };
 }
+/** the clock shows it at this time that day: 2:30 AM on the night the clocks go forward does not exist and rings at 3:30 */
+const real = (day, hm) => lhm(new Date(localEpoch(day, hm)));
 /** everything on a day: { timed: [...], allDay: [...] }. opts.today: the Today screen (task due dates stay in its lists, fixed blocks shown) */
 export function itemsFor(day, opts) {
   const o = opts || {}, T = now(), timed = [], allDay = [], st = A.st;
   for (const e of C.expand(st.events, day, day)) {
     if (off(e.cal)) continue;
-    const it = { id: e.id, occ: day, title: e.title, cal: e.cal, kind: 'event', color: e.color, loc: e.loc, sub: [e.loc, e.repeat !== 'none' ? '↻' : '', e.remind ? `reminder ${C.REMINDS.find((r) => r[0] === e.remind)[1]}` : ''].filter(Boolean).join(' · '), busy: true };
-    if (e.start) timed.push({ ...it, start: e.start, end: e.end || C.toHm(C.toMin(e.start) + 60) }); else allDay.push(it);
+    const it = { id: e.id, occ: e.from || day, cont: !!e.cont, ends: e.ends || '', title: e.title, cal: e.cal, kind: 'event', color: e.color, loc: e.loc, sub: [e.loc, e.repeat !== 'none' ? '↻' : '', e.remind ? `reminder ${C.REMINDS.find((r) => r[0] === e.remind)[1]}` : ''].filter(Boolean).join(' · '), busy: true };
+    if (e.start) { const s = real(day, e.start), z = e.end ? real(day, e.end) : C.toHm(Math.min(1439, C.toMin(s) + 60)); timed.push({ ...it, start: s, end: z > s ? z : C.toHm(Math.min(1439, C.toMin(s) + 30)) }); } else allDay.push(it);
   }
   if (o.fixed !== false) for (const f of C.fixedOn(st.prefs.fixed, day)) timed.push({ start: C.toHm(f.s), end: f.e >= 1440 ? '23:59' : C.toHm(f.e), title: f.label, kind: 'fixed', cal: 'fixed', bg: true, busy: true, sub: 'fixed commitment' });
   if (!off('google')) { const g = googleOn(day); timed.push(...g.timed); allDay.push(...g.allDay); }
@@ -76,7 +80,7 @@ export function itemsFor(day, opts) {
     if (!o.today) for (const t of A.tasks) if (!t.done && t.due === day && !t.time) allDay.push({ title: `Due: ${t.text}`, cal: 'deadlines', kind: 'task', id: t.id });
   }
   for (const t of A.tasks) {
-    if (t.due === day && t.time && !(t.done && !o.today)) timed.push({ id: t.id, start: t.time, end: C.toHm(Math.min(1439, C.toMin(t.time) + (t.est || st.prefs.defEst))), title: t.text, kind: 'task', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'task' });
+    if (t.due === day && t.time && !(t.done && !o.today)) timed.push({ id: t.id, start: real(day, t.time), end: C.toHm(Math.min(1439, C.toMin(real(day, t.time)) + (t.est || st.prefs.defEst))), title: t.text, kind: 'task', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'task' });
     else if (t.block && t.block.day === day && (!t.done || o.today)) timed.push({ id: t.id, start: t.block.start, end: t.block.end, title: t.text, kind: 'block', cal: 'personal', done: t.done, busy: true, sub: t.done ? 'done' : 'planned block (yours to move)', missed: !t.done && (day < T.day || (day === T.day && C.toMin(t.block.end) <= T.min)) });
   }
   timed.sort((a, b) => a.start.localeCompare(b.start) || (a.bg ? -1 : 1));
@@ -90,10 +94,10 @@ export function openItem(it) {
   if (it.kind === 'fixed') return A.go('settings');
   sheet(it.title, (b) => {
     b.appendChild(h('p', { class: 'lead', text: `${C.fmtTime(it.start)} (your phone's time) · ${it.sub || ''}` }));
-    if (it.kind === 'google') b.appendChild(h('p', { class: 'src', text: 'From your own Google Calendar, read only. Connect on the Personal page; the title and time are kept on this phone for one hour.' }), h('a', { class: 'btn soft', href: 'personal.html' }, 'Open Personal'));
+    if (it.kind === 'google') b.append(h('p', { class: 'src', text: 'From your own Google Calendar, read only. Connect on the Personal page; the title and time are kept on this phone for one hour.' }), h('a', { class: 'btn soft', href: 'personal.html' }, 'Open Personal'));
     if (it.kind === 'econ') b.appendChild(h('p', { class: 'src', text: econInfo().text }));
     if (it.kind === 'market') b.appendChild(h('p', { class: 'src', text: 'Shown so you can plan around the session. It does not block your free time: the bots trade on their own.' }));
-    if (it.kind === 'k7') b.appendChild(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
+    if (it.kind === 'k7') b.append(h('p', { class: 'src', text: 'From the live PC report (renaissance/ren-live.js). Open the MFFU center for the accounts.' }), h('a', { class: 'btn soft', href: 'mffu.html' }, 'Open the MFFU center'));
   });
 }
 
@@ -112,13 +116,14 @@ export function openEvent(id, preset, occ) {
     b.appendChild(h('div', { class: 'f2' }, field('Calendar', f.cal), field('Date', f.day)));
     f.all = h('input', { type: 'checkbox', checked: !d.start });
     f.start = h('input', { type: 'time', value: d.start || '09:00' }); f.end = h('input', { type: 'time', value: d.end || '10:00' });
-    const times = h('div', { class: 'f2', hidden: !d.start }, field('Starts', f.start), field('Ends', f.end));
+    const nxt = h('span', { class: 'ev-next', 'aria-live': 'polite' }), times = h('div', { class: 'f2', hidden: !d.start }, field('Starts', f.start), field('Ends', f.end), nxt);
+    const over = () => { nxt.textContent = f.start.value && f.end.value && f.end.value < f.start.value ? 'Ends the next day' : ''; }; over(); f.start.addEventListener('input', over); f.end.addEventListener('input', over);
     f.all.addEventListener('change', () => { times.hidden = f.all.checked; });
-    b.appendChild(h('label', { class: 'ck' }, f.all, 'All day'), times);
+    b.append(h('label', { class: 'ck' }, f.all, 'All day'), times);
     f.repeat = select(C.REPEATS, d.repeat); f.until = h('input', { type: 'date', value: d.until });
     const until = field('Repeat until (optional)', f.until); until.hidden = d.repeat === 'none';
     f.repeat.addEventListener('change', () => { until.hidden = f.repeat.value === 'none'; });
-    b.appendChild(h('div', { class: 'f2' }, field('Repeat', f.repeat), field('Reminder', (f.remind = select(C.REMINDS, d.remind)))), until);
+    b.append(h('div', { class: 'f2' }, field('Repeat', f.repeat), field('Reminder', (f.remind = select(C.REMINDS, d.remind)))), until);
     b.appendChild(h('p', { class: 'hint', text: 'Reminders show while the Planner is open on this phone (in-page, and as a notification if you allow alerts in More, Settings). There is no server push yet.' }));
     f.loc = h('input', { type: 'text', maxlength: '120', value: d.loc, placeholder: 'Address, room or link' }); b.appendChild(field('Location', f.loc));
     f.note = h('textarea', { rows: '3', maxlength: '1000', value: d.note }); b.appendChild(field('Notes', f.note));
@@ -132,7 +137,7 @@ export function openEvent(id, preset, occ) {
       const o = { ...d, title: f.title.value, cal: f.cal.value, day: f.day.value, start: f.all.checked ? '' : f.start.value, end: f.all.checked ? '' : f.end.value, repeat: f.repeat.value, until: f.until.value,
         remind: Number(f.remind.value), loc: f.loc.value, note: f.note.value, color, after: f.after.value, id: old ? old.id : '' };
       if (!o.title.trim()) { f.title.focus(); toast('Give it a title'); return; }
-      if (o.start && o.end && o.end <= o.start) { toast('The end is before the start'); return; }
+      if (o.start && o.end === o.start) { toast('It ends when it starts: pick another end'); return; }
       const e = C.normEvent(o); if (!e) { toast('Pick a valid date'); return; }
       const undo = snap();
       if (old) A.st.events = A.st.events.map((x) => (x.id === old.id ? e : x)); else A.st.events.push(e);
@@ -271,9 +276,9 @@ function agendaView(root, T) {
   root.appendChild(box);
 }
 export function renderCal(root, o) {
-  const T = now(), P = A.st.prefs; if (!cur) cur = T.day;
+  const T = now(), P = A.st.prefs; if (!cur || (cur === curOf && T.day !== curOf)) cur = mSel = T.day; curOf = T.day;   // it stood on today and midnight passed: today again
   const v = P.calView;
-  const acts = h('div', { class: 'row nowrap' }, btn('Plan my day', () => openPlan(cur >= T.day && cur <= C.addDays(T.day, 1) ? cur : T.day), 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), o && o.bare ? 'pri' : 'soft'));
+  const acts = h('div', { class: 'row nowrap' }, btn('Plan my day', () => { const d = cur >= T.day ? cur : T.day; if (!(A.part && A.part('auto/' + d))) openPlan(d <= C.addDays(T.day, 1) ? d : T.day); }, 'ghost'), btn('+ Event', () => openEvent(null, { day: cur }), o && o.bare ? 'pri' : 'soft'));
   root.appendChild(o && o.bare ? h('div', { class: 'wd-acts end' }, acts) : h('div', { class: 'sec-h' }, h('h2', { class: 'view-t', text: 'Calendar' }), acts));
   root.appendChild(seg([['day', 'Day'], ['3day', '3 days'], ['week', 'Week'], ['month', 'Month'], ['agenda', 'Agenda']], v, (x) => { P.calView = x; save(); A.render(); }, 'Calendar view'));
   const step = v === 'day' ? 1 : v === '3day' ? 3 : v === 'week' ? 7 : v === 'agenda' ? 30 : 0;
@@ -286,7 +291,7 @@ export function renderCal(root, o) {
   for (const c of C.CALS) { const on = !off(c.id), sw = h('span', { class: 'sw' }); sw.style.background = COLOR(c.id); pills.appendChild(h('button', { type: 'button', 'aria-pressed': String(on), onclick: () => { P.calsOff = on ? [...P.calsOff, c.id] : P.calsOff.filter((x) => x !== c.id); save(); A.render(); } }, sw, c.label)); }
   root.appendChild(h('details', { class: 'sub' }, h('summary', {}, 'Calendars', h('span', { class: 'n', text: `${C.CALS.length - P.calsOff.length} of ${C.CALS.length} shown` })), pills));
   if (v === 'month') monthView(root, T); else if (v === 'agenda') agendaView(root, T); else gridView(root, days, T, v === 'week');
-  if (v === 'day' && cur === T.day) { const miss = C.missedBlocks(A.tasks, T.day, T.min); if (miss.length) root.appendChild(h('div', { class: 'gentle' }, h('span', { text: `${miss.length} planned block${miss.length === 1 ? '' : 's'} missed.` }), btn('Re-plan', openReplan, 'soft'))); }
+  if (v === 'day' && cur === T.day) { const miss = C.missedBlocks(A.tasks, T.day, T.min); if (miss.length) root.appendChild(h('div', { class: 'gentle' }, h('span', { text: `${miss.length} planned block${miss.length === 1 ? '' : 's'} missed.` }), btn('Re-plan', () => (A.part && A.part('auto/' + T.day)) || openReplan(), 'soft'))); }
   const cf = days.flatMap((d) => C.afterConflicts(A.st.events, d)); if (cf.length) root.appendChild(h('p', { class: 'chip warn', text: cf[0].text }));
   const E = econInfo(), covers = E.to && (days[days.length - 1] || cur) > E.to;
   root.appendChild(h('p', { class: 'src', text: `${E.text}${covers ? ' Days after that show no news yet.' : ''} Trading: the NQ cash session (the thin strip on the right in the grid). Deadlines: your tasks, projects and goals, and the MFFU 7-day rule from the live PC report. Your own events are saved on this phone.` }));

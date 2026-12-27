@@ -375,7 +375,7 @@ body.hub-crawl .hub-where { line-height: 17px; }
 .cr-ans li b, .cr-ans li time { font-size: 12px; }
 .cr-ans li small, .cr-vwhere, .cr-recl div span, .cr-vrh span { font-size: 13px; line-height: 18px; }
 .cr-obnum b { text-shadow: none; }
-.cr-obnum span, .cr-obcard h3, .cr-obfh h3, .cr-obsk, .cr-vlh { font-size: 12px; letter-spacing: .06em; }
+.cr-obnum span, .cr-obcard h3, .cr-obfh h3, .cr-obsk, .cr-vlh { font-size: 13px; letter-spacing: .06em; }
 .cr-oblessons i { box-shadow: inset 0 0 0 1.5px var(--cr-violet); }
 .cr-vtabs button[aria-pressed="true"], .cr-obread[aria-pressed="true"], .cr-ico[aria-pressed="true"], .cr-recl li.is-best { box-shadow: none; }
 .cr-vfacts .is-got button::before { box-shadow: none; }
@@ -399,6 +399,8 @@ body.hub-crawl .hub-strip.is-head .hub-fresh { font: 500 13px/17px var(--hub-mon
 .cr-one { margin: 0; width: 100%; max-width: 560px; box-sizing: border-box; font: 500 15px/21px Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--cr-head); }
 .cr-one b { font: 600 13px/21px var(--hub-mono); margin-right: 6px; }
 .cr-one[hidden] { display: none; }
+@media (max-width: 899px) { .cr-hud > .cr-one { padding-right: 68px; text-align: left; text-wrap: pretty; } }   /* the JARVIS button floats here: the sentence wraps beside it */
+body.hub-crawl .hub-back { font-size: 14px; letter-spacing: 0; text-transform: none; }
 .cr-b, .cr-speed button, body.hub-crawl .w3-b3d, body.hub-crawl .cr-grb, .cr-pill { font-size: 14px; font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: 0; }
 .cr-pillrow { flex-wrap: nowrap; }
 .cr-pillrow > *, .cr-hud .cr-row > .cr-b { flex: 1 1 0; }
@@ -451,3 +453,4 @@ body.cr-open.cr-hive .cr-hud { background: linear-gradient(180deg, transparent 0
 .cr-tl input, .cr-tlx { min-height: 44px; }
 .hub-strip.is-head.has-means .hub-fresh { position: relative; }
 .hub-strip.is-head.has-means .hub-fresh::after { content: ""; position: absolute; inset: -14px 0; }   /* a 44 px tap on a 17 px line */
+@media (max-width: 480px) { .cr-ob-b { justify-content: center; overflow: hidden; } .cr-ob-c { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%) scale(1.3); opacity: .38; } .cr-ob-t { position: relative; align-items: center; } }   /* the crystal glows behind its words: both fit a third of a phone */

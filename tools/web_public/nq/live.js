@@ -4,10 +4,10 @@
 // the chart is SVG made with createElementNS. Sends nothing, stores nothing. ?at=<ISO time> pins the clock (tests and screenshots only).
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
-import * as A from './acctcore.js?v=13';
-import * as B from './nqbars.js?v=b4';
+import * as A from './acctcore.js?v=14';
+import * as B from './nqbars.js?v=b5';
 import * as L from './livecore.js?v=6';
-import { pauseFrom } from '../renaissance/bots-path.js?v=1';
+import { pauseFrom } from '../renaissance/bots-path.js?v=2';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, bars: null, off: [], feed: null, model: null, ready: false, loaded: false, polls: 0, barsAt: 0, seen: new Set(), fresh: new Map(), seenOnce: false };
@@ -46,7 +46,8 @@ const signCls = (v) => (L.num(v) === null || Math.round(v) === 0 ? '' : v > 0 ? 
 function cards(t) {
   const home = S.home || {}, F = window.PC_FEED;
   const Q = window.HQ_CORE, lite = Q && S.board ? Q.realPost(S.lite, S.board, null, t) : S.lite;   // a stopped bot's paper book gives way to the last real report (the same numbers as Accounts)
-  const h = lite && F && F.homeOver ? F.homeOver(home, lite, t, window.PAYOUT_COACH || null) : home;
+  const old = lite && Q && Q.paperPost(lite) && home && home.live && home.live.pc;   // the last report is older than the site file's heartbeat: homeOver() would drop its balances
+  const h = lite && F && F.homeOver ? F.homeOver(old ? { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } } : home, lite, t, window.PAYOUT_COACH || null) : home;
   try {
     const et = L.et(t);
     return A.build(D.accounts(h, S.biz, t), K7.rows(lite, t), { lite, biz: S.biz, payday: S.payday, nowS: t, today: K7.tradingDay(t), minuteET: et ? +et.hm.slice(0, 2) * 60 + +et.hm.slice(3) : null, etDate: et && et.day }).cards;
@@ -184,9 +185,40 @@ function drawAccounts(M) {
   $('acctSum').textContent = M.health.paused ? `${M.accounts.length} accounts · paused until ${M.health.paused.label}` : M.accounts.every((a) => a.state === 'unknown') ? `${M.accounts.length} accounts` : `${armed} of ${M.accounts.length} armed`;
 }
 
+// q-trading 12-26: with no post, the week / month table was five rows of "-" although every real fill is published (../trading/trades.json)
+const AK = { 'zlarior 50k': 'z50k', 'atlas 25k': 'atlas25f', 'rapid eod 25k': 'rapid25', 'rapid eod 25k #2': 'rapid2', 'zlarior 25k #2': 'z25k2' };
+/** the file's own caveat (money.by_account.unlisted): some fills never reached it, and the balance is the truth. '' = nothing missing */
+function fileGap(file) {
+  const B = file && file.money && file.money.by_account, d = (v) => (v < 0 ? '-$' : '+$') + Math.abs(Math.round(v)).toLocaleString('en-US');
+  const L = Object.values(B || {}).filter((m) => m && typeof m.unlisted === 'number' && Math.abs(m.unlisted) >= 50 && typeof m.pc_usd === 'number' && m.pc_t);
+  if (!L.length) return '';
+  const day = new Date(Math.max(...L.map((m) => m.pc_t)) * 1000).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric' });
+  return `Some fills never reached this list, so its totals can be off; the balances are the truth. By balance on ${day}: ${L.map((m) => `${m.name} ${d(m.pc_usd)} (this list ${d(m.usd)})`).join(', ')}.`;
+}
+const fills = () => (S.file && Array.isArray(S.file.trades) ? S.file.trades : []).filter((r) => r && r.src === 'live' && Number.isFinite(r.usd));
+const dayWord = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }).replace(',', '');
+function onFile(name) {
+  const ak = AK[String(name || '').toLowerCase()], all = fills(); if (!ak || !all.length) return null;
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), d = new Date(today + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  const mon = d.toISOString().slice(0, 10), sum = (f) => Math.round(all.filter((r) => r.ak === ak && f(r)).reduce((q, r) => q + r.usd, 0) * 100) / 100;
+  return { week: sum((r) => r.day >= mon), month: sum((r) => String(r.day).slice(0, 7) === today.slice(0, 7)) };
+}
+const lastDay = () => { const f = fills().map((r) => r.day).sort(); return f.length ? dayWord(f[f.length - 1]) : '-'; };
+function lastSignals() {
+  const m = {}; for (const r of fills().sort((a, b) => a.t - b.t)) { const o = m[r.bot], same = o && o.t === Math.floor(r.t / 60); m[r.bot] = same ? { ...o, usd: o.usd + r.usd, n: o.n + 1 } : { t: Math.floor(r.t / 60), day: dayWord(r.day), side: String(r.side), usd: r.usd, n: 1 }; }
+  return m;
+}
+
 function drawSetups(M) {
   const box = $('setups'); box.textContent = '';
-  if (!M.setups.length) { box.appendChild(el('p', 'lv-note', S.lite ? 'The PC\'s report has no setup words yet.' : '')); }
+  if (!M.setups.length) {
+    const P = pauseFrom(S.ts, Date.now() / 1000), last = P && lastSignals();
+    if (P) for (const [id, name] of [['LIT', 'Zlarior'], ['ATLAS', 'ATLAS']]) {
+      const w = el('div', 'lv-setup'), h = el('div', 'lv-sh'); h.append(el('b', null, `${name} · paused until ${String(P.label).replace(',', '')}`)); w.appendChild(h);
+      const x = last[id]; if (x) w.appendChild(el('p', 'lv-meta', `Last trade ${x.day}: ${x.side.toLowerCase()}, ${L.usd(x.usd, true)} on ${x.n} account${x.n > 1 ? 's' : ''}`));
+      box.appendChild(w);
+    } else box.appendChild(el('p', 'lv-note', S.lite ? 'The PC\'s report has no setup words yet.' : 'Not known until the PC reports.'));
+  }
   for (const s of M.setups) {
     const w = el('div', 'lv-setup'); w.dataset.bot = s.id;
     const h = el('div', 'lv-sh'), n = el('span', 'lv-n', s.n === null ? '?' : String(s.n)); n.appendChild(el('small', null, `/${s.of}`));
@@ -206,7 +238,7 @@ function drawSetups(M) {
 
 function drawToday(M) {
   const ol = $('today'); ol.textContent = '';
-  if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : 'Not known yet.'));
+  if (!M.today.length) ol.appendChild(el('li', 'empty', S.lite ? 'No trade yet today.' : pauseFrom(S.ts, Date.now() / 1000) ? 'None: the bots are paused.' : 'Not known yet.'));
   for (const t of M.today) {
     const li = el('li'); li.dataset.open = t.open ? '1' : '0';
     if (t.nofill) {   // day-appqa: the PC lists an order with no fill price (a hand-placed one?): say so, claim no side
@@ -222,15 +254,17 @@ function drawToday(M) {
   }
   const s = $('todaySum'); s.textContent = M.today.some((t) => !t.open) ? L.usd(M.todayUsd, true) : ''; s.className = 'lv-tsum ' + signCls(M.todayUsd);
   const tb = $('per').tBodies[0]; tb.textContent = '';
-  let partial = false;
+  let partial = false, filed = false;
   for (const a of M.accounts) {
+    const f = a.week === null || a.month === null ? onFile(a.name) : null;
+    if (f) { filed = true; if (a.week === null) a.week = f.week; if (a.month === null) a.month = f.month; }
     const tr = el('tr');
     tr.append(el('td', null, a.name), el('td', signCls(a.week), a.week === null ? '-' : L.usd(a.week, true)),
       el('td', signCls(a.month), a.month === null ? '-' : (a.monthPartial ? '≥ ' : '') + L.usd(a.month, true)));
     if (a.monthPartial) partial = true;
     tb.appendChild(tr);
   }
-  $('perNote').textContent = 'Week = the PC\'s own number when it sends one, else the closed trades in its report; month = the closed trades in its report' + (partial ? ' (≥: the report keeps each account\'s newest 4, so there may be more).' : '.');
+  $('perNote').textContent = filed ? `The real trades on file, up to ${lastDay()}. The 1-micro keep-alive trades are not in it. ${fileGap(S.file)}` : 'Week = the PC\'s own number when it sends one, else the closed trades in its report; month = the closed trades in its report' + (partial ? ' (≥: the report keeps each account\'s newest 4, so there may be more).' : '.');
 }
 
 // ------------------------------------------------------------------------------------------------ night-nq-live 2026-11-27
@@ -336,6 +370,16 @@ function drawJournal(M) {
   const ol = $('jr'), st = $('streak'); ol.textContent = ''; st.textContent = '';
   const J = M.journal, K = M.streak;
   $('jrCount').textContent = J.length ? `last ${J.length}` : '';
+  if (!J.length && fills().length) {   // no post: the newest signals on file, one line each with every account's $ added up
+    const m = new Map(); for (const r of fills()) { const k = `${r.bot}|${r.side}|${Math.floor(r.t / 60)}`, o = m.get(k); m.set(k, o ? { ...o, usd: o.usd + r.usd, n: o.n + 1 } : { t: r.t, bot: r.bot, side: r.side, day: r.day, usd: r.usd, n: 1 }); }
+    const rows = [...m.values()].sort((a, b) => b.t - a.t).slice(0, 8); $('jrCount').textContent = `last ${rows.length}`;
+    for (const t of rows) {
+      const li = el('li'), top = el('div', 'lv-jt'), mm = el('div', 'lv-jm'); li.dataset.sign = t.usd > 1 ? 'up' : t.usd < -1 ? 'down' : '';
+      top.append(el('span', 'lv-side ' + (t.side === 'LONG' ? 'long' : 'short'), t.side), el('span', 'n', t.bot === 'LIT' ? 'Zlarior' : t.bot), el('b', 'u ' + signCls(Math.abs(t.usd) < 1 ? 0 : t.usd), L.usd(t.usd, true)));
+      mm.appendChild(el('span', null, `${dayWord(t.day)} · ${t.n} account${t.n > 1 ? 's, added up' : ''}`)); li.append(top, mm); ol.appendChild(li);
+    }
+    $('jrNote').textContent = 'Real MFFU trades on file, newest first. Your ratings are in the Trade journal.'; return;
+  }
   if (!J.length) ol.appendChild(el('li', 'empty', S.lite ? 'No closed trade in the PC\'s report yet.' : 'Not known yet.'));
   if (K.count) {
     const chip = (cls, big, small) => { const d = el('div', 'lv-sk ' + cls); d.append(el('b', null, big), el('small', null, small)); st.appendChild(d); };
@@ -380,6 +424,7 @@ async function load(first, force) {
     const [home, biz, payday, board, ts] = await Promise.all([getJSON('../home.json'), getJSON('../business/accounts.json'), getJSON('../business/payday.json'), getJSON('../board/board.json'), getJSON('../renaissance/trading_state.json')]);
     S.board = board; S.ts = ts; S.home = home; S.biz = biz; S.payday = payday;
     render();
+    getJSON('../trading/trades.json').then((f) => { S.file = f; render(); });   // the real fills on file: week / month and the last trade while the PC sends none
   }
   const wantBars = first || Date.now() - S.barsAt > BARS_MS - 1000;
   const [lite, bars] = await Promise.all([getPost(force), wantBars ? getBars() : Promise.resolve(undefined)]);

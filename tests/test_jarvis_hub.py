@@ -233,6 +233,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 def serve(root):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=root))
+    srv.handle_error = lambda request, client_address: None      # a page closed mid-file: not an error, no traceback in the report
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     return srv
 
@@ -1284,6 +1285,7 @@ def sw_view(active="home"):
 SW_HOME, SW_DC = sw_view("home"), sw_view("datacity")
 SW_NAMES_HOME = [NX_LABEL.get(i, next((a["name"] for a in _REG["apps"] if a["id"] == i), i).upper()) for i in SW_HOME["order"]]
 SW_ON = [i for i in SW_HOME["order"] if i in ON_SITE]
+DC_NAME = next(a["name"] for a in _REG["apps"] if a["id"] == "datacity")       # apps.js says it (Combo City since 12-20)
 SW_DC_LIT = "daily" if "datacity" in _REG["sw"]["first"] else "more"        # the open Data City's group chip
 MONEY_FIRST = next(a["id"] for a in SORTED_APPS if a["group"] == "money")       # the first MONEY app: the group chip glides its card to the middle
 # each tile's colour: its accent in apps.js as "r,g,b" (read, never typed: the AGORA accents of 2026-11, commit 45637b2, replaced the old neon)
@@ -1319,7 +1321,7 @@ def run_olympus(br, url):
           (g["heads"], [(i, t.get(i, {}).get("acr"), ACR[i]) for i in ACR if t.get(i, {}).get("acr") != ACR[i]][:6]))
     check("p. live status on the tiles: Data City from its jarvis.json (19,942 · 25 pass the noise guard), NQ BOT and KALSHI from the shell's own feeds",
           t["datacity"]["v"] == "19,942" and "25 pass the noise guard" in t["datacity"]["s"] and t["zenith"]["name"] == "NQ BOT" and t["zenith"]["v"].startswith("+$")
-          and t["kalshi"]["v"] and "Data City" in t["datacity"]["label"], g["tiles"])
+          and t["kalshi"]["v"] and DC_NAME in t["datacity"]["label"], {k: (t[k]["name"], t[k]["v"], t[k]["s"]) for k in ("datacity", "zenith", "kalshi")})
     check("p. an app whose folder is not on the site (Mind, Daphne): 'Not on the site yet', dimmed, never an error",
           t["mind"]["soon"] and t["tree"]["soon"] and "Not on the site yet" in t["mind"]["s"] and t["mind"]["v"] == "SOON" and not t["datacity"]["soon"], g["tiles"])
     check("p. the OLYMPUS apps are tiles, not cards: the project cards stay Zenith and Kalshi (the Planner is a tile since it joined apps.js)", g["cards"] == ["zenith", "kalshi"], g["cards"])
@@ -2103,6 +2105,9 @@ def run_intro(br, url):
 
 
 def main():
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]          # one or more parts by name (to work on a fix); none = the whole suite
+    if only:
+        print("ONLY " + ", ".join(only) + ": not the whole suite")
     part_a()
     part_intro_files()
     tmp = tempfile.mkdtemp(prefix="le_jarvis_")
@@ -2115,16 +2120,17 @@ def main():
         from playwright.sync_api import sync_playwright
         with sync_playwright() as pw:
             br = launch(pw)
-            run_a(br, host + variants["A"])
-            run_b(br, host + variants["B"])
-            for f in PARTS:
-                run_missing(br, host + variants["D" + f], f)
-            run_c(br, host + variants["C"])
-            run_look(br, host + variants["C"])
-            run_switcher(br, host + variants["C"])
-            run_olympus(br, host + variants["C"])
-            run_system(br, host + variants["C"])
-            run_intro(br, host + variants["C"])
+            for name, fn, v in (("a", run_a, "A"), ("b", run_b, "B"), ("missing", None, ""), ("c", run_c, "C"), ("look", run_look, "C"),
+                                ("switcher", run_switcher, "C"), ("olympus", run_olympus, "C"), ("system", run_system, "C"), ("intro", run_intro, "C")):
+                if only and name not in only:
+                    continue
+                t0 = time.time()
+                if name == "missing":
+                    for f in PARTS:
+                        run_missing(br, host + variants["D" + f], f)
+                else:
+                    fn(br, host + variants[v])
+                print(f"   ({name}: {time.time() - t0:.0f} s)", flush=True)
             br.close()
     finally:
         srv.shutdown()

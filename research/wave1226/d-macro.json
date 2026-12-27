@@ -1,0 +1,102 @@
+{
+ "lane": "d-macro",
+ "done": true,
+ "summary": "Two new data hubs: the economy as one machine of eight cams, and every inflation, jobs and Fed day since late 2021 as a burst of what NQ really did. The real finding: a cooler inflation number than the crowd expected sent NQ up in the first 5 minutes 16 of 16 times, a hotter one down 12 of 14; after that the news is spent, so it explains the jump and is no way to make money later in the day.",
+ "items": [
+  {
+   "t": "New hub Economy: jobs, unemployment, inflation, core inflation, spending, factory output, the whole economy and the Fed rate as eight cams on one shaft; press play and it turns through the months since 2021",
+   "k": "new",
+   "p": "renaissance/hubs/economy.html"
+  },
+  {
+   "t": "New hub Release days: 164 inflation reports, jobs reports and Fed decisions since Oct 2021, each a thread of what NQ did from the second of the news to 4 PM; tap one for the numbers",
+   "k": "new",
+   "p": "renaissance/hubs/release.html"
+  },
+  {
+   "t": "What the crowd expected before 62 inflation and 44 jobs reports, rebuilt from Kalshi's public prices, next to the figure as first printed: the forecast history no free official source has",
+   "k": "new",
+   "p": "tools/hubs/release_crowd.json"
+  },
+  {
+   "t": "The surprise sets NQ's first 5 minutes: inflation cooler than expected = up 16 of 16, hotter = up 2 of 14 (57 reports since Nov 2021, luck under 1 in 1,000; usual 46%); jobs weaker = up 9 of 13, stronger = 7 of 18 (41 reports, luck 0.01). Same picture at every cut-off tried from 0.02 to 0.10, and on ES where it has bars (cooler 5 of 5 up, hotter 1 of 3)",
+   "k": "result",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "After the first 5 minutes the surprise says nothing dependable about the rest of the day (luck 0.46 inflation, 0.06 core, 0.05 jobs)",
+   "k": "result",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "Pick Inflation or Jobs and the threads turn and line up from cooler to hotter than expected, blue to coral; the sentence on top changes to that report's finding",
+   "k": "new",
+   "p": "renaissance/hubs/release.html"
+  },
+  {
+   "t": "The page opens with the next release, its time and what the crowd expects now (Jan 8 jobs report: +73k on Dec 26)",
+   "k": "new",
+   "p": "renaissance/hubs/release.html"
+  },
+  {
+   "t": "First 5 minutes after the news, usual NQ move against other days at the same time: inflation 0.41% (7.2 times, 61 reports), jobs 0.29% (5.1 times, 61), Fed 0.24% (4.7 times, 42); under 1 in 4,000 by luck",
+   "k": "result",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "The first 5 minutes do not tell the rest of the day: NQ goes on the same way to 4 PM on 52% of inflation days, 45% of jobs days, 48% of Fed days (other days 50%)",
+   "k": "result",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "An hour after inflation reports NQ was higher 67% of the time (61 reports, usual 46%), but the average move was -0.04% because the drops were bigger, and it was the best of 33 looks: nothing to trade",
+   "k": "result",
+   "p": "nq/hubs/release.json"
+  },
+  {
+   "t": "Lower inflation, faster job growth or lower unemployment does not lead to a better NQ month: 3 questions written down first, luck 0.64, 0.88 and 0.81",
+   "k": "result",
+   "p": "nq/hubs/economy.json"
+  },
+  {
+   "t": "The 46 release dates of 2021 to 2023 that the repo had without an official proof were checked against the White House budget office's own schedules: all 46 right",
+   "k": "found",
+   "p": "tools/hubs/release_dates.json"
+  },
+  {
+   "t": "The news calendar has no row for the inflation report of Oct 14 2026; the new hub adds it from the recorded week calendar",
+   "k": "found",
+   "p": "data/news/events.csv"
+  },
+  {
+   "t": "Fast test: official dates, shutdown months, no look-ahead in the price before the news, no money or bot words",
+   "k": "test",
+   "p": "tests/test_w26_d-macro.py"
+  },
+  {
+   "t": "Fading the first jump after a core inflation surprise FAILED its test: 16 of 22 days since 2023 (seen first), but 3 of 6 in the 2022 reports fetched after the test was written down (average +0.05%). Only 6 reports, so a small test; the rule was more than half",
+   "k": "rejected",
+   "p": "nq/hubs/release.json"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/release_crowd.py  (4 to 6 small Kalshi requests, right before release_build.py)",
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/release_build.py  (after rates_build.py and crawler_build.py: it reads their files)",
+  "tools/hubs/nightly.py, step datahubs: python -X utf8 tools/hubs/economy_build.py  (after crawler_build.py, which makes the one daily BLS request)",
+  "data.html tile: hubs/economy.html | Economy | Jobs, inflation and growth as one machine | colour #9FD8FF | poster-economy.jpg",
+  "data.html tile: hubs/release.html | Release days | What NQ did after every inflation, jobs and Fed day | colour #7CE9FF | poster-release.jpg",
+  "renaissance/hubs/strip.js STRIP_HUBS: do NOT add economy or release (monthly data): both pages show their own date"
+ ],
+ "left": [
+  "The forecasts are a betting crowd's, from Nov 2021 (inflation, thin before mid 2022), Jul 2022 (core) and Apr 2023 (jobs), not the bank survey the news quotes",
+  "Jobs, spending and growth figures are today's revised ones, not what the screen said that morning"
+ ],
+ "prereg": {
+  "written": "2026-12-26 17:58 ET, before any report older than Dec 2022 was fetched",
+  "test": "Older Kalshi inflation markets (reports Nov 2021 to Dec 2022), same rules, no change to steps or times",
+  "q1": "Headline cooler by 0.05+ = NQ up after 5 minutes, hotter = down",
+  "q2": "Core surprise of 0.05+: from 5 minutes to 4 PM NQ goes against the surprise's first push, on more than half of the days and on average",
+  "verdict": "The lead stays only if q2 holds in the older reports on both counts; otherwise the page says it failed",
+  "answer": "q1 held: cooler 4 of 4 up, hotter 1 of 5 up. q2 failed: 3 of 6 days, average +0.05% (core markets only start with the June 2022 report). The page says it failed."
+ }
+}

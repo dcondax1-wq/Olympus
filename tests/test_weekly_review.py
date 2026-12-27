@@ -1,4 +1,4 @@
-"""ZEUS this week (tools/weekly_review.py -> tools/web_public/business/week.json, page business/week.html + week.js, 2026-11-18):
+"""Your trading week (tools/weekly_review.py -> tools/web_public/business/week.json, page business/week.html + week.js, 2026-11-18):
 the week window, per-account $ / trades / win % / best day vs the consistency rule / to pass or payout, Zlarior + ATLAS vs the
 2026 expectation (on track / behind / ahead), the code changes, next week's news days + early closes + decisions, the honest pace
 line, graceful "what is missing" with no live data, the board event "Weekly review ready", the Friday ops hook, the generated-file
@@ -111,15 +111,15 @@ def part_a():
     check("a. a plan row that says live (the Rapid EOD 25K, since 12-18) stays in the week with no balance (the PC has not reported it): no $ made up",
           "rapid1" in acc and acc["rapid1"].get("end") is None and not acc["rapid1"].get("usd_week") and acc["rapid1"].get("src") == "PLAN", acc.get("rapid1"))
     st = {s["name"]: s for s in doc["strategies"]}
-    check("a. strategies: Zlarior and ATLAS, each with trades vs the 2-4 target, PF, $ and the 2026 numbers",
-          set(st) == {"Zlarior", "ATLAS"} and st["Zlarior"]["trades"] == 4 and st["Zlarior"]["target"] == "2-4 a week"
+    check("a. strategies: Zlarior and ATLAS, each with trades (any count is fine, owner 12-21: no target), PF, $ and the 2026 numbers",
+          set(st) == {"Zlarior", "ATLAS"} and st["Zlarior"]["trades"] == 4 and "target" not in st["Zlarior"]
           and st["Zlarior"]["pf"] == 2.75 and st["ATLAS"]["pf"] == "no loss"
           and all(isinstance(s["exp_tpw"], list) and isinstance(s["exp_pf"], list) for s in st.values()), st)
     check("a. verdicts: on track / behind / ahead only", all(s["verdict"] in ("on track", "behind", "ahead") for s in st.values()), st)
     bad = W.build(now=FRI, board=fake_board(), rows=[ex("2026-11-17", -300.0)])
     sb = {s["name"]: s for s in bad["strategies"]}
-    check("a. behind: a losing week and fewer than 2 trades say so in plain words",
-          sb["Zlarior"]["verdict"] == "behind" and "-$300" in sb["Zlarior"]["why"] and "target 2-4" in sb["Zlarior"]["why"], sb["Zlarior"])
+    check("a. behind: a losing week says so in plain words; too few trades never does (owner 12-21)",
+          sb["Zlarior"]["verdict"] == "behind" and "-$300" in sb["Zlarior"]["why"] and "target" not in sb["Zlarior"]["why"], sb["Zlarior"])
     big = W.build(now=FRI, board=fake_board(), rows=[ex("2026-11-17", 1500.0, acct="atlas", bot="atlas"),
                                                      ex("2026-11-18", 600.0, acct="atlas", bot="atlas")])
     check("a. ahead: far above the expected $ a week", {s["name"]: s for s in big["strategies"]}["ATLAS"]["verdict"] == "ahead",
@@ -210,8 +210,8 @@ def part_a():
     html, js = read(BIZ, "week.html"), read(BIZ, "week.js")
     heads = ["The pace", "Accounts", "Zlarior and ATLAS vs 2026", "What changed in the code", "Next week"]
     pos = [html.find(">" + h + "<") for h in heads]
-    check("a. page: one screen titled ZEUS this week, sections in order", "<title>ZEUS this week</title>" in html
-          and ">ZEUS this week<" in html and all(p > 0 for p in pos) and pos == sorted(pos), dict(zip(heads, pos)))
+    check("a. page: one screen titled Your trading week, sections in order", "<title>Your trading week</title>" in html
+          and ">Your trading week<" in html and all(p > 0 for p in pos) and pos == sorted(pos), dict(zip(heads, pos)))
     check("a. page: no innerHTML / outerHTML / insertAdjacentHTML / document.write / eval",
           not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function", js))
     check("a. page: phone first (viewport, AGORA theme, business.css, back link, only same-site scripts)",
@@ -236,7 +236,7 @@ def part_a():
           len(lr) > 30 and {x["acct"] for x in lr} <= {"zlarior", "fresh25", "atlas", "rapid1", "rapid2"} and {x["bot"] for x in lr} == {"atlas", "zlarior"})
     raw = read(BIZ, "week.json")
     wj = json.loads(raw)
-    check("a. week.json in the repo is a built review", wj.get("title") == "ZEUS this week" and isinstance(wj.get("accounts"), list)
+    check("a. week.json in the repo is a built review", wj.get("title") == "Your trading week" and isinstance(wj.get("accounts"), list)
           and isinstance(wj.get("strategies"), list) and wj.get("pace", {}).get("line"))
     low = raw.lower()
     check("a. no private details in week.json (emails, account numbers, the owner's handle, a 'kind' key the privacy scan reads)",

@@ -74,3 +74,22 @@ html[data-hs="home"] .ha-bot .bl-pill .bl-w { font-weight: 500; }
 html[data-hs="home"][data-scheme="light"] .hs-hero::after { background: linear-gradient(to bottom, transparent, rgba(0,0,0,.45)); }
 .ha-body .hs-h a { min-width: 44px; min-height: 44px; }
 @media (max-width: 359px) { .ha-find { gap: 8px; } .hs .ha-chart { padding: 0 13px; gap: 6px; } .ha-find label { padding-left: 13px !important; padding-right: 6px !important; gap: 7px !important; } }
+
+/* the seven places read as one set: the same hairline and corner on every tile, a touch brighter along the top where the light falls */
+html[data-hs="home"] .hs-tile::after { content: ""; position: absolute; z-index: 3; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(190,205,235,.2), inset 0 1px 0 rgba(225,235,255,.22); transition: box-shadow .16s var(--hs-ease); }
+html[data-hs="home"] .hs-tile:active::after { box-shadow: inset 0 0 0 1.5px rgba(225,235,255,.55); }
+.ha-places { padding-top: 12px !important; }
+/* the last note: even lines, its link on a line of its own */
+html[data-hs="home"] .ha-foot { line-height: 1.5; }
+html[data-hs="home"] .ha-foot a { display: flex; width: max-content; }
+/* fold arrows end exactly on the hairline (the turned square is 2 px wider than its box) */
+html[data-hs="home"] .hs-fold > summary::after { margin-right: 2px; }
+/* depth that you cause: as you scroll, the mountain leaves slower than the words in front of it. Runs off the main thread, still when you are */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-hs="home"] .hs-view > * { animation: ha-depth linear both; animation-timeline: scroll(root); animation-range: 0 560px; }
+    @keyframes ha-depth { to { translate: 0 72px; } }
+  }
+}
+/* row arrows line up with the fold arrows above them */
+html[data-hs="home"] .hs-fold .hs-row > .ha-i:last-child { margin-right: -5px; }

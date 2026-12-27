@@ -39,17 +39,17 @@ const dot = (cx, cy, r, o, c = 'currentColor') => h('circle', { cx, cy, r, fill:
   s.append(h('path', { d: 'M4 9.500V6a2 2 0 0 1 2-2h3.500M18.5 4H22a2 2 0 0 1 2 2v3.500M24 18.500V22a2 2 0 0 1-2 2h-3.500M9.5 24H6a2 2 0 0 1-2-2v-3.5', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.7, 'stroke-linecap': 'round' }), dot(9.6, 18, 1.5, 0.75), dot(18.6, 18.4, 1, 0.5), dot(10, 10.2, 1, 0.45), dot(16.4, 11.8, 2.6, 1, 'var(--accent)')); return s; };
 
 const view = h('main#view', { tabindex: -1 });
-const crumbs = h('div.crumb');
+const crumbs = h('div.crumb'), pageH1 = h('h1.sr-h1', 'Deep Field');   // the page's name for a screen reader (the crumb is hidden on a phone)
 const clock = h('b.num'), session = h('span'), engine = h('button.pill', { type: 'button', onclick: () => go('datacenter') }), dataPill = h('button.pill', { type: 'button', onclick: () => go('datacenter') }), tape = h('button.tape', { type: 'button', title: 'NQ futures', onclick: () => go('command') });
 const askIn = h('input', { type: 'text', id: 'ask-in', autocomplete: 'off', enterkeyhint: 'send', placeholder: 'Ask anything about NQ', 'aria-label': 'Ask the analyst about NQ' });
-const askBar = h('form.ask', { onsubmit: (e) => { e.preventDefault(); const t = askIn.value.trim(); if (t) { askIn.value = ''; askIn.blur(); ask(t); } } }, icon('analyst'), askIn, h('kbd.wide', '/'), h('button.ask-go', { type: 'submit', 'aria-label': 'Ask' }, icon('send')));
+const askBar = h('form.ask', { onsubmit: (e) => { e.preventDefault(); const t = askIn.value.trim(); if (t) { askIn.value = ''; askIn.blur(); ask(t); } else askIn.focus(); } }, icon('analyst'), askIn, h('kbd.wide', '/'), h('button.ask-go', { type: 'submit', 'aria-label': 'Ask' }, icon('send')));
 const side = h('nav.side', { 'aria-label': 'Pages' }, h('a.brand', { href: '#/command' }, MARK(), h('span', h('b', 'Deep Field'), h('small', 'NQ research'))),
   h('div.side-l', PAGES.map(([g, ps]) => h('div.side-g', h('p', g), ps.map((p) => link(...p))))),
   h('div.side-f', h('a.nav', { href: '../renaissance/home.html' }, icon('back'), h('span', 'Olympus')), h('button.nav.fold', { type: 'button', title: 'Fold the menu  ([)', onclick: () => foldSide() }, icon('side'), h('span', 'Fold'))));
 const top = h('header.top', h('a.brand.narrow', { href: '#/command', 'aria-label': 'Deep Field, Command Center' }, MARK(), h('b', 'Deep Field')), crumbs, tape, h('div.top-r', engine, dataPill, h('div.clock', clock, session), h('button.sq.wide', { type: 'button', 'aria-label': 'Find anything', title: 'Find anything  (Ctrl K)', onclick: () => palette() }, icon('search')), h('span.slot', { 'data-theme-slot': '' })));
 const TAB = [['command', 'Desk'], ['lab', 'Lab'], ['analyst', 'Ask'], ['library', 'Library']];
 const tabs = h('nav.tabs', { 'aria-label': 'Main pages' }, TAB.map(([id, n]) => h('a', { href: '#/' + id, 'data-id': id }, icon(id, 22), h('span', n))), h('button', { type: 'button', 'data-id': 'menu', 'aria-haspopup': 'dialog', onclick: () => menu() }, icon('menu', 22), h('span', 'Menu')));
-$('#app').replaceChildren(side, h('div.work', top, view, askBar), tabs);
+$('#app').replaceChildren(side, h('div.work', pageH1, top, view, askBar), tabs);
 
 function foldSide(v) { const f = v == null ? !document.body.classList.contains('folded') : v; document.body.classList.toggle('folded', f); if (v == null) store.set('folded', f); }
 foldSide(!!store.get('folded', innerWidth < 1180));
@@ -99,14 +99,14 @@ function parse() {
   return { id: TITLE[parts[0]] ? parts[0] : 'command', path: TITLE[parts[0]] ? parts.slice(1) : [], query: Object.fromEntries(new URLSearchParams(q || '')) };
 }
 let expP = null;
-const exp = () => { if (!expP) expP = import('./core/exp.js').catch(() => { expP = null; return null; }); return expP; };
+const exp = () => { if (!expP) expP = import('./core/exp.js?v=1').catch(() => { expP = null; return null; }); return expP; };
 let resP = null;
 const research = () => { if (!resP) resP = import('./core/research.js').then((m) => m.default || m.research).catch(() => { resP = null; return null; }); return resP; };
 async function leave() { const c = cur; cur = { id: null, page: null, offs: [], ctx: null }; c.offs.splice(0).forEach((f) => { try { f(); } catch (e) { console.error(e); } }); try { if (c.page && c.page.unmount) await c.page.unmount(); } catch (e) { console.error(e); } }
 async function route() {
   const r = parse(), me = ++turn; close();
   document.querySelectorAll('[data-id]').forEach((a) => { const on = a.dataset.id === r.id || (a.dataset.id === 'menu' && !TAB.some((t) => t[0] === r.id)); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  crumbs.textContent = TITLE[r.id]; document.title = r.id === 'command' ? 'Deep Field' : TITLE[r.id] + ' \u00b7 Deep Field';
+  crumbs.textContent = pageH1.textContent = TITLE[r.id]; document.title = r.id === 'command' ? 'Deep Field' : TITLE[r.id] + ' \u00b7 Deep Field';
   document.body.dataset.page = r.id;
   if (cur.id === r.id && cur.page && cur.page.update) { Object.assign(cur.ctx, { path: r.path, query: r.query }); cur.page.update(cur.ctx); return; }
   await leave(); if (me !== turn) return;

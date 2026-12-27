@@ -8,7 +8,7 @@
  *   offUntil(days, nowS)    -> 'Mon, Dec 28' : the first day after today that is not in pc_off.json ('' when today is not in it)
  *   pauseOf(m, state, nowS) -> { until, label, ka, lit } or null: the PC's own pause when it is talking, else trading_state.json
  * Pure: runs in node (tests/test_ren_trading.py). Also read by Home (home2.js) and the NQ desk (nq/nqrest.js). */
-import { etParts } from './home8.js?v=8';
+import { etParts } from './home8.js?v=9';
 
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
@@ -33,7 +33,7 @@ export function marketOf(nowS) {
   const eve = addDays(e.ymd, i), when = i === 0 ? 'at 6:00 PM' : `${WD3[wdOf(eve)]} 6:00 PM`;
   let hol = ''; for (let k = 0; k <= i + 1 && !hol; k += 1) { const d = addDays(e.ymd, k); if (SHUT.includes(d)) hol = NAMES[d.slice(5)] || 'the holiday'; }
   if (!hol && HALTS[e.ymd]) hol = 'the holiday';
-  const why = hol ? `Closed for ${hol}` : i > 0 ? 'Closed for the weekend' : 'Closed for the daily break';
+  const why = hol ? `Closed for ${hol}` : i > 0 || wdOf(e.ymd) % 6 === 0 ? 'Closed for the weekend' : 'Closed for the daily break';
   return { open: false, words: `${why}. Reopens ${when}.` };
 }
 

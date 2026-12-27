@@ -34,7 +34,7 @@ async function getJSON(url, ms = 8000) {
 let feedLib = null;
 /** the PC's ntfy status (../pc_feed.js, the same file and version the Trading page loads), or null; never throws, ~3 s at most */
 function pcFeed() {
-  if (!feedLib) feedLib = window.PC_FEED ? Promise.resolve(window.PC_FEED) : new Promise((res) => { try { const sc = document.createElement('script'); sc.src = '../pc_feed.js?v=n16'; sc.async = true; sc.onload = () => res(window.PC_FEED || null); sc.onerror = () => res(null); document.head.appendChild(sc); } catch (_) { res(null); } });
+  if (!feedLib) feedLib = window.PC_FEED ? Promise.resolve(window.PC_FEED) : new Promise((res) => { try { const sc = document.createElement('script'); sc.src = '../pc_feed.js?v=n17'; sc.async = true; sc.onload = () => res(window.PC_FEED || null); sc.onerror = () => res(null); document.head.appendChild(sc); } catch (_) { res(null); } });
   return feedLib.then((F) => (F && F.fetchLatest ? Promise.race([F.fetchLatest({ feedUrl: '../status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 3000))]) : null)).catch(() => null);
 }
 
@@ -68,7 +68,7 @@ function renderPick() {
   let note;
   if (S.set === 'real') {
     const n = realBot().length, lt = S.lite && S.lite.reporter ? S.lite.reporter.t : null;
-    note = `Real MFFU trades and the paper twin, one row per signal (${n} for ${name()}): the site's files${S.trading && S.trading.upto && S.trading.upto.live_lit ? ` (to ${C.dayWord(S.trading.upto.live_lit, true)})` : ''} and ${S.lite ? `the PC's live feed (${ago(nowS() - (lt || S.lite.t))})` : 'no PC feed right now'}.`;
+    note = `Real MFFU trades and the paper twin, one row per signal (${n} for ${name()}): the site's files${S.trading && S.trading.upto && S.trading.upto[S.bot === 'LIT' ? 'live_lit' : 'live_atlas'] ? ` (to ${C.dayWord(S.trading.upto[S.bot === 'LIT' ? 'live_lit' : 'live_atlas'], true)})` : ''} and ${S.lite ? `the PC's live feed (${ago(nowS() - (lt || S.lite.t))})` : 'no PC feed right now'}.`;
   } else if (e && e.sources) {
     const up = S.bot === 'LIT' ? e.upto && e.upto.lit : e.upto && e.upto.atlas;
     note = `${C.str(e.sources[key], 260)} Data to ${C.dayWord(up, true)}; list built ${C.dayWord(String(e.built || '').slice(0, 10), true)}.`;
@@ -87,10 +87,14 @@ function renderSummary(rows) {
   if (!s.n) { $('sumLine').textContent = `No ${name()} trades in this set yet.`; return; }
   if (S.set === 'real') {
     const re = C.stats(rows.filter((x) => x.src === 'live')), pa = C.stats(rows.filter((x) => x.src === 'paper'));
-    $('sumLine').textContent = `Real money: ${re.n} trade${re.n === 1 ? '' : 's'}, ${C.both(re.net, re.netR)}. Paper twin: ${pa.n} trade${pa.n === 1 ? '' : 's'}, ${C.both(pa.net, pa.netR)} (paper runs its own size and is not money). Too few trades to judge the edge; the backtest sets show it.`;
+    $('sumLine').textContent = `Real MFFU accounts (evaluations and sim funded): ${re.n} trade${re.n === 1 ? '' : 's'}, ${C.both(re.net, re.netR)}. Paper twin: ${pa.n} trade${pa.n === 1 ? '' : 's'}, ${C.both(pa.net, pa.netR)} (paper runs its own size and is not money).${re.n ? ' Some fills never reached the trade list, so the account balance is the truth.' : ''} Too few trades to judge the edge; the backtest sets show it.`;
     return;
   }
   $('sumLine').textContent = `In the backtest ${name()} made ${C.both(s.exp, s.expR)} a trade at ${s.perWeek} trades a week${mo != null ? `: about ${C.moneyS(mo)} a month at ${C.money(s.risk || 0)} a trade` : ''}. Expectancy = the average result of one trade; SQN above 2 is a good system, above 3 an excellent one.`;
+  // the tiles above are the whole of 2026: the last 40 sessions (../edge.json, tools/edge_health.py, re-run daily) can look very different
+  const n4 = S.now40 && S.now40.bots && S.now40.bots[S.bot === 'LIT' ? 'lit' : 'atlas'];
+  cap($('sumLine'), 'nowCap', n4 && Number.isFinite(n4.usd_month) ? `Lately it is ${n4.usd_month < 0 ? 'losing' : n4.light === 'GREEN' ? 'as good' : 'weaker'}: over the last ${n4.sessions} sessions (to ${C.dayWord(n4.to)}) ${S.set === 'real' ? 'its' : 'the same'} backtest ${n4.usd_month < 0 ? 'lost' : 'made'} ${C.money(Math.abs(n4.usd_month))} a month on ${n4.n} trades, $${n4.pf.toFixed(2)} won for each $1 lost.` : '');
+  $('nowCap').classList.toggle('low', !!n4 && n4.usd_month < 0); $('nowCap').hidden = !n4;
 }
 
 function renderRun() {
@@ -100,6 +104,10 @@ function renderRun() {
   const room = card && typeof card.room === 'number' ? card.room : null;
   const W = C.streakLines(st, name(), k, room);
   $('runHead').textContent = W.head; $('runHead').dataset.level = st.level;
+  if (st.current) {   // his run mixes real and paper trades: say how many were paper
+    const run = []; for (const x of real.slice().reverse()) { const o = C.outcome(x.r); if (o === 'W') break; if (o === 'L') run.push(x); }
+    const n = run.filter((x) => x.src !== 'live').length; if (n) W.lines.unshift(`${n} of those ${run.length} ${n === 1 ? 'was a paper trade' : 'were paper trades'}: no account lost it.`);
+  }
   const L = $('runLines'); clear(L); for (const x of W.lines) L.appendChild(h('li', '', x));
   const svg = $('runBars'); clear(svg);
   const R = C.runs(hist.map((x) => C.outcome(x.r))), top = Math.max(st.longestAll || 0, st.longest || 0, st.current, 1), cnt = [];
@@ -108,11 +116,11 @@ function renderRun() {
   cnt.forEach((c, i) => {
     const x = 10 + i * (bw + 4), hh = c ? Math.max(2, (c / mx) * 58) : 0, isCur = st.current === i + 1;
     svg.appendChild(sv('rect', { x, y: 66 - hh, width: bw, height: hh, rx: 3, fill: isCur ? '#4baff1' : 'rgba(224, 145, 138, .75)' }));
-    svg.appendChild(sv('text', { x: x + bw / 2, y: 80, 'text-anchor': 'middle', fill: '#d0d3d7', 'font-size': 10 }, String(i + 1)));
-    if (c) svg.appendChild(sv('text', { x: x + bw / 2, y: 62 - hh, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 9 }, String(c)));
+    svg.appendChild(sv('text', { x: x + bw / 2, y: 80, 'text-anchor': 'middle', fill: '#d0d3d7', 'font-size': 13 }, String(i + 1)));
+    if (c) svg.appendChild(sv('text', { x: x + bw / 2, y: 62 - hh, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 13 }, String(c)));
   });
-  if (st.current > top) svg.appendChild(sv('text', { x: 330, y: 20, 'text-anchor': 'end', fill: '#4baff1', 'font-size': 11 }, `now: ${st.current}`));
-  svg.appendChild(sv('text', { x: 10, y: 94, fill: '#b9bcc0', 'font-size': 10 }, 'Losing runs, backtest 2021-26: how often each length came. Gold = now.'));
+  if (st.current > top) svg.appendChild(sv('text', { x: 330, y: 20, 'text-anchor': 'end', fill: '#4baff1', 'font-size': 13 }, `now: ${st.current}`));
+  cap(svg, 'runCap', `How often each length of losing run came in the backtest, 2021-26.${st.current ? ' Blue = now.' : ''}`);
 }
 
 function renderFills() {
@@ -130,11 +138,11 @@ function renderFills() {
   }
   $('fillHead').textContent = "The PC checks every real fill, but it does not send the results to the phone yet.";
   for (const x of ['What it checks on every trade: the micros NinjaTrader filled, the stop in place at the broker, entry and stop slippage over 2 ticks, the bracket prices, costs above plan, an entry that never filled.',
-    'A problem already reaches you at once as a phone alert; this card fills in by itself once the PC sends its checks (one line on the PC side, for the lead).', C.COSTS_LINE]) L.appendChild(h('li', '', x));
+    'A problem already reaches you at once as a phone alert; this card fills in by itself once the PC sends its checks.', C.COSTS_LINE]) L.appendChild(h('li', '', x));
   const last = realBot().filter((x) => x.src === 'live').slice(-4).reverse();
   for (const x of last) {
-    const li = h('li', x.usd >= 0 ? 'up' : 'dn'); li.appendChild(h('span', 'nm', `${C.dayWord(x.day)} ${x.hm} ${x.side}${x.qty ? ` · ${x.qty} micro${x.qty === 1 ? '' : 's'}` : ''}`));
-    li.appendChild(h('span', 'v ' + sign(x.usd), C.both(x.usd, x.r))); li.appendChild(h('span', 'meta', `${x.exit === 'STOP' ? 'Stop' : x.exit === 'TARGET' ? 'Target' : x.exit} · real account · fill check on the PC only`)); R.appendChild(li);
+    const li = h('li', Math.abs(x.usd) < 1 ? '' : x.usd > 0 ? 'up' : 'dn'); li.appendChild(h('span', 'nm', `${C.dayWord(x.day)} ${x.hm} ${x.side}${x.qty ? ` · ${x.qty} micro${x.qty === 1 ? '' : 's'}` : ''}`));
+    li.appendChild(h('span', 'v ' + sign(Math.abs(x.usd) < 1 ? 0 : x.usd), C.both(x.usd, x.r))); li.appendChild(h('span', 'meta', `${x.exit === 'STOP' ? 'Stop' : x.exit === 'TARGET' ? 'Target' : x.exit === 'BE' ? 'Break-even' : x.exit} · real account · fill check on the PC only`)); R.appendChild(li);
   }
   $('fillNote').textContent = last.length ? `The newest real ${name()} trades from the PC's feed and the site's files.` : `No real ${name()} trade in the feed right now.`;
 }
@@ -147,41 +155,47 @@ function renderGroups(rows) {
     const li = h('li', g.exp > 0 ? 'up' : g.exp < 0 ? 'dn' : ''), nm = h('span', 'nm', g.label);
     if (g.holds) nm.appendChild(h('span', 'badge ' + g.holds, g.holds === 'both' ? 'both 2026 halves +' : g.holds === 'mixed' ? 'one half only' : 'both halves -'));
     li.appendChild(nm); li.appendChild(h('span', 'v ' + sign(g.exp), `${C.moneyS(g.exp)} (${C.rWord(g.expR)})`));
-    li.appendChild(h('span', 'meta', `${g.n} trades · ${g.winPct == null ? '-' : g.winPct + '% wins'} · PF ${C.pfWord(g.pf)} · total ${C.moneyS(g.net)}${g.enough ? '' : ' · under 5 trades: no claim'}`));
+    li.appendChild(h('span', 'meta', `${g.n} trade${g.n === 1 ? '' : 's'} · ${g.winPct == null ? '-' : g.winPct + '% wins'} · PF ${C.pfWord(g.pf)} · total ${C.moneyS(g.net)}${g.enough ? '' : ' · under 5 trades: no claim'}`));
     U.appendChild(li);
   }
+}
+
+/** a chart's own words under it, at reading size (they were 9 to 10 px inside the drawing) */
+function cap(svg, id, text) {
+  let p = document.getElementById(id); if (!p) { p = h('p', 'hint', ''); p.id = id; svg.parentNode.insertBefore(p, svg.nextSibling); }
+  p.textContent = text;
 }
 
 function renderHeat(rows) {
   const H = C.heat(rows), svg = $('heat'); clear(svg);
   const x0 = 34, y0 = 16, cw = (338 - x0) / H.hours.length, ch = 23;
-  H.hours.forEach((hr, i) => { if (H.hours.length <= 16 || i % 2 === 0) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: 11, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 9.5 }, String(hr))); });
+  H.hours.forEach((hr, i) => { if (H.hours.length <= 16 || i % 2 === 0) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: 11, 'text-anchor': 'middle', fill: '#b9bcc0', 'font-size': 13 }, String(hr))); });
   H.cells.forEach((row, d) => {
-    svg.appendChild(sv('text', { x: 0, y: y0 + d * ch + ch / 2 + 4, fill: '#d0d3d7', 'font-size': 11 }, C.DAYS[d]));
+    svg.appendChild(sv('text', { x: 0, y: y0 + d * ch + ch / 2 + 4, fill: '#d0d3d7', 'font-size': 13 }, C.DAYS[d]));
     row.forEach((c, i) => {
       const a = c.enough && H.max ? 0.18 + 0.72 * Math.min(1, Math.abs(c.usd) / H.max) : 0;
       const fill = !c.n ? 'rgba(255,255,255,.03)' : !c.enough ? 'rgba(255,255,255,.10)' : c.usd >= 0 ? `rgba(119, 219, 137, ${a.toFixed(2)})` : `rgba(224, 145, 138, ${a.toFixed(2)})`;
       svg.appendChild(sv('rect', { x: x0 + i * cw + 1, y: y0 + d * ch + 1, width: Math.max(1, cw - 2), height: ch - 2, rx: 3, fill }));
-      if (c.n && cw >= 16) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: y0 + d * ch + ch / 2 + 3.5, 'text-anchor': 'middle', fill: c.enough ? '#e6e9ed' : '#9ea1a5', 'font-size': 9 }, String(c.n)));
+      if (c.n && cw >= 16) svg.appendChild(sv('text', { x: x0 + i * cw + cw / 2, y: y0 + d * ch + ch / 2 + 3.5, 'text-anchor': 'middle', fill: c.enough ? '#e6e9ed' : '#9ea1a5', 'font-size': 13 }, String(c.n)));
     });
   });
-  svg.appendChild(sv('text', { x: x0, y: 147, fill: '#b9bcc0', 'font-size': 9.5 }, 'Hour, New York (24 h) · number = trades · colour = $ (3+)'));
+  cap(svg, 'heatCap', 'Across: the hour in New York (24 h). The number is how many trades; green or red is their $, from 3 trades up.');
   const L = $('heatLines'); clear(L);
   if (!H.n) { L.appendChild(h('li', '', 'No trades in this set yet.')); return; }
   if (H.best) L.appendChild(h('li', '', `Best: ${C.cellWord(H.best)}.`));
   if (H.worst && H.worst !== H.best) L.appendChild(h('li', '', `Weakest: ${C.cellWord(H.worst)}.`));
-  if (H.busy.length) L.appendChild(h('li', '', `Most trades start at ${H.busy.map(C.hourWord).join(', ')} New York time: the hours to be at the desk (MFFU wants the trader there).`));
+  if (H.busy.length) L.appendChild(h('li', '', `Most trades start at ${H.busy.map(C.hourWord).join(', ')} New York time.`));
 }
 
 function renderMae(rows) {
   const E = C.excursion(rows), D = dollarsAt(rows), L = $('maeLines'); clear(L);
-  L.appendChild(h('li', '', `MAE = how far a trade went against you before it ended; MFE = how far it went your way. Dollars ${D.word}.`));
+  L.appendChild(h('li', '', `Each dot is a trade: across, how far it went against you before it ended; up, how it ended. Dollars ${D.word}.`));
   for (const x of C.excursionLines(E, D.k)) L.appendChild(h('li', '', x));
   const svg = $('maeDots'); clear(svg);
-  const x0 = 30, x1 = 334, y0 = 8, y1 = 150, rMin = -1.6, rMax = 6.5, Y = (r) => y1 - ((Math.max(rMin, Math.min(rMax, r)) - rMin) / (rMax - rMin)) * (y1 - y0), X = (m) => x0 + Math.max(0, Math.min(1, m)) * (x1 - x0);
+  const x0 = 34, x1 = 334, y0 = 8, y1 = 150, rMin = -1.6, rMax = 6.5, Y = (r) => y1 - ((Math.max(rMin, Math.min(rMax, r)) - rMin) / (rMax - rMin)) * (y1 - y0), X = (m) => x0 + Math.max(0, Math.min(1, m)) * (x1 - x0);
   svg.appendChild(sv('line', { x1: x0, x2: x1, y1: Y(0), y2: Y(0), stroke: 'rgba(255,255,255,.25)', 'stroke-dasharray': '3 3' }));
-  for (const [r, t] of [[6, '+6R'], [3, '+3R'], [0, '0'], [-1, '-1R']]) svg.appendChild(sv('text', { x: 0, y: Y(r) + 3.5, fill: '#b9bcc0', 'font-size': 9.5 }, t));
-  for (const [m, t] of [[0, '0'], [0.5, '0.5R'], [1, '1R = stop']]) svg.appendChild(sv('text', { x: X(m), y: 165, 'text-anchor': m === 1 ? 'end' : m === 0 ? 'start' : 'middle', fill: '#b9bcc0', 'font-size': 9.5 }, t));
+  for (const [r, t] of [[6, '+6R'], [3, '+3R'], [0, '0'], [-1, '-1R']]) svg.appendChild(sv('text', { x: 0, y: Y(r) + 3.5, fill: '#b9bcc0', 'font-size': 13 }, t));
+  for (const [m, t] of [[0, '0'], [0.5, '0.5R'], [1, '1R = stop']]) svg.appendChild(sv('text', { x: X(m), y: 165, 'text-anchor': m === 1 ? 'end' : m === 0 ? 'start' : 'middle', fill: '#b9bcc0', 'font-size': 13 }, t));
   for (const x of rows) {
     if (x.mae == null || x.r == null) continue;
     const o = C.outcome(x.r);
@@ -206,13 +220,13 @@ function renderEquity(rows) {
   const D = dollarsAt(rows), x0 = 4, x1 = 336, top = 6, mid = 106, bot = 150;
   if (cv.n >= 2) {
     const lo = Math.min(0, ...cv.pts.map((p) => p.cum)), hi = Math.max(1, ...cv.pts.map((p) => p.cum)), dlo = Math.min(-1, cv.maxDD);
-    const X = (i) => x0 + (i / (cv.n - 1)) * (x1 - x0), Y = (v) => mid - 6 - ((v - lo) / (hi - lo)) * (mid - 6 - top), YD = (v) => mid + 6 + (v / dlo) * (bot - mid - 6);
+    const X = (i) => x0 + (i / (cv.n - 1)) * (x1 - x0), Y = (v) => mid - 10 - ((v - lo) / (hi - lo)) * (mid - 10 - top), YD = (v) => mid + 10 + (v / dlo) * (bot - mid - 10);
     svg.appendChild(sv('line', { x1: x0, x2: x1, y1: Y(0), y2: Y(0), stroke: 'rgba(255,255,255,.2)', 'stroke-dasharray': '3 3' }));
-    svg.appendChild(sv('polyline', { points: cv.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.cum).toFixed(1)}`).join(' '), fill: 'none', stroke: '#e0918a', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
+    svg.appendChild(sv('polyline', { points: cv.pts.map((p) => `${X(p.i).toFixed(1)},${Y(p.cum).toFixed(1)}`).join(' '), fill: 'none', stroke: '#4baff1', 'stroke-width': 1.8, 'stroke-linejoin': 'round' }));
     svg.appendChild(sv('polygon', { points: `${X(0).toFixed(1)},${YD(0).toFixed(1)} ` + cv.pts.map((p) => `${X(p.i).toFixed(1)},${YD(p.dd).toFixed(1)}`).join(' ') + ` ${X(cv.n - 1).toFixed(1)},${YD(0).toFixed(1)}`, fill: 'rgba(224, 145, 138, .45)', stroke: 'none' }));
-    svg.appendChild(sv('text', { x: x0, y: mid + 2, fill: '#b9bcc0', 'font-size': 9.5 }, `${C.dayWord(cv.pts[0].day, true)}`));
-    svg.appendChild(sv('text', { x: x1, y: mid + 2, 'text-anchor': 'end', fill: '#b9bcc0', 'font-size': 9.5 }, `${C.dayWord(cv.pts[cv.n - 1].day, true)}`));
-    svg.appendChild(sv('text', { x: x1, y: bot + 9, 'text-anchor': 'end', fill: '#b9bcc0', 'font-size': 9.5 }, `drawdown under the last high (deepest ${C.moneyS(cv.maxDD)})`));
+    svg.appendChild(sv('text', { x: x0, y: mid + 5, fill: '#b9bcc0', 'font-size': 13 }, `${C.dayWord(cv.pts[0].day, true)}`));
+    svg.appendChild(sv('text', { x: x1, y: mid + 5, 'text-anchor': 'end', fill: '#b9bcc0', 'font-size': 13 }, `${C.dayWord(cv.pts[cv.n - 1].day, true)}`));
+    cap(svg, 'eqCap', `Top: the running total. Below: how far it sat under its last high (deepest ${C.moneyS(cv.maxDD)}).`);
   }
   const sc = D.k && cv.maxDDR ? ` At ${C.money(D.k)} a trade that deepest drawdown is about ${C.moneyS(cv.maxDDR * D.k)}.` : '';
   $('eqLine').textContent = !cv.n ? `No ${name()} trades in this set yet.`
@@ -235,7 +249,7 @@ function render() {
 }
 
 async function start() {
-  const [edge, trading, odeon] = await Promise.all([getJSON('./edge.json'), getJSON('../trading/trades.json'), getJSON('../odeon/trades_lite.json').then((x) => x || getJSON('../odeon/trades.json'))]);   // the slim copy first (dogfood 2026-11-20)
+  const [edge, trading, odeon, now40] = await Promise.all([getJSON('./edge.json'), getJSON('../trading/trades.json'), getJSON('../odeon/trades_lite.json').then((x) => x || getJSON('../odeon/trades.json')), getJSON('../edge.json')]); S.now40 = now40;   // the slim copy first (dogfood 2026-11-20)
   S.edge = edge; S.trading = trading; S.odeon = odeon;
   S.rows = C.rowsFrom(edge);
   S.real = C.realRows(trading, odeon, null, nowS());

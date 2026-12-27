@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{{title_tag}}</title>
+<style>{{{css}}}:root{--client:{{client_color}}}</style>
+</head>
+<body>
+{{#mark}}<p class="mark">{{.}}</p>
+{{/mark}}<main>
+<div class="page">
+<div class="from"><b>{{agency}}</b><span>Proposal, {{date}}</span></div>
+<div class="hero">
+<div>
+<h1>{{title}}</h1>
+<p class="lead">{{lead}}</p>
+<dl class="facts">{{#facts}}<dt>{{k}}</dt><dd>{{v}}</dd>{{/facts}}</dl>
+</div>
+<figure style="margin:0">
+<div class="phone"><div class="screen"><div class="s-top"><small>{{biz}}</small><b>{{sketch_line}}</b><span class="s-call">{{sketch_call}}</span></div><ul class="s-list">{{#sketch}}<li>{{k}}<span>{{v}}</span></li>{{/sketch}}</ul></div></div>
+<figcaption class="cap">A sketch of your first screen</figcaption>
+</figure>
+</div>
+<section><h2>What you get</h2>
+<ul class="inc">{{#includes}}<li><b>{{k}}</b><span>{{v}}</span></li>{{/includes}}</ul></section>
+</div>
+<div class="page">
+<section style="margin-top:0"><h2>{{pay_h}}</h2>
+<div class="pays">{{#pays}}<div class="pay"><h3>{{h}}</h3><p class="big">{{big}} <small>{{per}}</small></p><ul>{{#lines}}<li>{{.}}</li>{{/lines}}</ul></div>{{/pays}}</div>
+{{#fine}}<p class="fine">{{.}}</p>
+{{/fine}}</section>
+<section><h2>How it goes</h2>
+<ol class="steps">{{#steps}}<li><b>{{k}}</b><span>{{v}}</span></li>{{/steps}}</ol>
+<p class="fine">{{clock}}</p></section>
+<section><h2>What we need from you</h2>
+<ul class="need">{{#need}}<li{{#got}} class="got"{{/got}}><i class="box"></i><div><b>{{k}}</b><span>{{v}}</span></div></li>{{/need}}</ul>
+<p class="fine">A filled box means we already have it.</p></section>
+<section><h2>To go ahead</h2>
+<ol class="next">{{#next}}<li><span>{{.}}</span></li>{{/next}}</ol></section>
+<section><p class="honest">{{honest}}</p></section>
+<p class="foot">{{foot}}</p>
+</div>
+</main>
+<button class="mode" type="button" onclick="var d=document.documentElement,k=d.dataset.mode||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');d.dataset.mode=k==='dark'?'light':'dark'">Light / dark</button>
+</body>
+</html>

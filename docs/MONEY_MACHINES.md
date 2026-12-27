@@ -98,7 +98,7 @@ one thing on the weakest gig. Start on Fiverr (free); add Upwork Plus only after
 | | **Main Street Growth** (`local_growth`) | **The Eval Journal** (`eval_journal`) |
 |---|---|---|
 | For | local business owners | traders in prop-firm evaluations |
-| Makes money by | sending owners to the agency's free website check (one client = B1's Starter $499 + $49/mo) | the eval tracker product ($17), later disclosed affiliate links, sponsored posts once it has an audience |
+| Makes money by | sending owners to the agency's free website check (one client = the Starter site, $1,500 + $79/mo since Nov 21) | the eval tracker product ($17), later disclosed affiliate links, sponsored posts once it has an audience |
 | Plan | 30 posts from Mon 2026-11-16, 11:45 ET; Thanksgiving, Black Friday, Small Business Saturday and holiday-hours posts land on their days | 30 posts from Mon 2026-11-16, 07:30 ET (before the open); a holiday-week post on 11-23 |
 | Look | AGORA ivory (light) | AGORA night (dark) |
 | Hard rules | no ranking promises; examples labelled; honest-review advice only | education only; every caption ends with the risk line; numbers only in "Example only" posts; no results, profits, passes, payouts or signals; a paid link starts the caption with "Ad" |

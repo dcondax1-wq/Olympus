@@ -275,7 +275,7 @@
       try { if (window.top !== window) return; } catch (e) { return; }
       var path = location.pathname || '';
       if (/\/gate\/(index\.html)?$/.test(path) || /\/agency\/(demos|audit|showcase|factory|portal|f)\//.test(path)) return;
-      var s = document.createElement('script'); s.src = new URL('gate-nav.js?v=g39', navSrc).href;
+      var s = document.createElement('script'); s.src = new URL('gate-nav.js?v=g40', navSrc).href;
       (document.head || root).appendChild(s);
     } catch (e) { /* the page works without it */ }
   }
@@ -288,7 +288,7 @@
       var go = function () {
         var add = function () {
           if (window.OLYMPUS_BTN3D || document.querySelector('script[src*="btn3d.js"]')) return;
-          var s = document.createElement('script'); s.src = new URL('btn3d.js?v=b1p', navSrc).href;   // a script added by code is async already
+          var s = document.createElement('script'); s.src = new URL('btn3d.js?v=b4', navSrc).href;   // a script added by code is async already
           (document.head || root).appendChild(s);
         };
         if (window.requestIdleCallback) window.requestIdleCallback(add, { timeout: 1500 }); else setTimeout(add, 200);

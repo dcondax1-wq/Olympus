@@ -1,0 +1,105 @@
+/* FOCUS (w26 p-focus): the one line in a slot, the page x/focus (the planner's look, light and dark), and the full-screen timer, which
+   stays dark in both. Colours: --wc-* only; the timer screen names its own night values once, at the top of .plx-focus. */
+[data-plx-mod="focus"][hidden] { display: none; }
+[data-plx-mod="focus"] .fx-line { display: flex; align-items: center; min-height: 56px; border-radius: 28px; background: var(--wc-surface); border: 1px solid var(--wc-border); }
+[data-plx-mod="focus"] .fx-go { flex: 1 1 auto; min-width: 0; min-height: 56px; display: flex; align-items: center; gap: var(--wc-s3); padding: 4px var(--wc-s2) 4px 7px; border: 0; background: none; color: var(--wc-text); font: inherit; text-align: left; cursor: pointer; border-radius: 28px; }
+[data-plx-mod="focus"] .fx-w { min-width: 0; display: block; }
+[data-plx-mod="focus"] .fx-w small, [data-plx-mod="focus"] .fx-w b { display: block; overflow-wrap: anywhere; }
+[data-plx-mod="focus"] .fx-w small { font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-w b { font-size: 16px; line-height: 20px; font-weight: 600; }
+[data-plx-mod="focus"] .fx-w.flow { font-size: 15px; line-height: 20px; } [data-plx-mod="focus"] .fx-w.flow small, [data-plx-mod="focus"] .fx-w.flow b { display: inline; font-size: 15px; line-height: 20px; } /* a long name runs on after the words: still two lines */
+[data-plx-mod="focus"] .tnum { font-variant-numeric: tabular-nums; }
+[data-plx-mod="focus"] .fx-dot { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--wc-blue); color: var(--wc-on-blue); }
+[data-plx-mod="focus"] .fx-ico { flex: 0 0 auto; width: 48px; height: 48px; margin-right: 4px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); border-radius: 50%; cursor: pointer; }
+:is([data-plx-mod="focus"], .plx-focus) .fx-s { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: 0 0 auto; }
+:is([data-plx-mod="focus"], .plx-focus) .fx-s.fat { stroke-width: 3; } :is([data-plx-mod="focus"], .plx-focus) .fx-s.full { fill: currentColor; }
+[data-plx-mod="focus"] .fx-arc { flex: 0 0 auto; width: 40px; height: 40px; transform: rotate(-90deg); fill: none; stroke-width: 2.6; }
+[data-plx-mod="focus"] .fx-arc .bg { stroke: var(--wc-track); } [data-plx-mod="focus"] .fx-arc .fg { stroke: var(--wc-blue-i); stroke-linecap: round; }
+[data-plx-mod="focus"] button:focus-visible, [data-plx-mod="focus"] input:focus-visible { outline: 3px solid var(--wc-focus-ring); outline-offset: 2px; }
+
+/* the page */
+[data-plx-mod="focus"] .fx-page { width: 100%; box-sizing: border-box; max-width: 640px; margin: 0 auto; padding: var(--wc-s3) 0 120px; display: grid; gap: var(--wc-s6); }
+[data-plx-mod="focus"] .fx-set { display: grid; gap: var(--wc-s4); min-width: 0; }
+[data-plx-mod="focus"] .fx-set h2 { margin: 0; font-size: 26px; line-height: 32px; font-weight: 650; letter-spacing: -.02em; color: var(--wc-text); }
+[data-plx-mod="focus"] .fx-picks { border-top: 1px solid var(--wc-hair); }
+[data-plx-mod="focus"] .fx-pick { width: 100%; min-height: 60px; display: flex; align-items: center; gap: var(--wc-s3); padding: 10px 2px; border: 0; border-bottom: 1px solid var(--wc-hair); background: none; color: var(--wc-text); font: inherit; text-align: left; cursor: pointer; }
+[data-plx-mod="focus"] .fx-pick i { flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--wc-field); box-sizing: border-box; }
+[data-plx-mod="focus"] .fx-pick[aria-checked="true"] i { border: 7px solid var(--wc-blue); }
+[data-plx-mod="focus"] .fx-pick span { min-width: 0; overflow-wrap: anywhere; }
+[data-plx-mod="focus"] .fx-pick b { display: block; font-size: var(--wc-fs-row); line-height: 24px; font-weight: 500; } [data-plx-mod="focus"] .fx-pick[aria-checked="true"] b { font-weight: 650; }
+[data-plx-mod="focus"] .fx-pick small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-sel, [data-plx-mod="focus"] .fx-aim { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--wc-field); background: var(--wc-surface); color: var(--wc-text); font: inherit; font-size: 16px; }
+[data-plx-mod="focus"] .fx-aim::placeholder { color: var(--wc-text2); opacity: 1; }
+[data-plx-mod="focus"] .fx-lens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--wc-s2); }
+[data-plx-mod="focus"] .fx-len { min-height: 68px; padding: 8px 2px; border-radius: 16px; border: 1px solid var(--wc-border); background: var(--wc-surface); color: var(--wc-text); font: inherit; cursor: pointer; }
+[data-plx-mod="focus"] .fx-len b { display: block; font-size: 22px; line-height: 28px; font-weight: 600; font-variant-numeric: tabular-nums; } [data-plx-mod="focus"] .fx-len:last-child[aria-checked="false"] b { font-size: 17px; }
+[data-plx-mod="focus"] .fx-len small { display: block; font-size: var(--wc-fs-small); line-height: 18px; color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-len[aria-checked="true"] { background: var(--wc-blue-l); border-color: var(--wc-blue-i); box-shadow: inset 0 0 0 1px var(--wc-blue-i); }
+[data-plx-mod="focus"] .fx-len[aria-checked="true"] small, [data-plx-mod="focus"] .fx-len[aria-checked="true"] b { color: var(--wc-blue-t); }
+[data-plx-mod="focus"] .fx-fit { margin: 0; font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-b.pri { width: 100%; min-height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 29px; background: var(--wc-blue); color: var(--wc-on-blue); font: inherit; font-size: 18px; font-weight: 650; cursor: pointer; }
+[data-plx-mod="focus"] .fx-b.pri:active, [data-plx-mod="focus"] .fx-line:active { transform: scale(.985); }
+[data-plx-mod="focus"] .fx-none { margin: 0; color: var(--wc-text2); font-size: var(--wc-fs-meta); line-height: var(--wc-lh-meta); }
+[data-plx-mod="focus"] .fx-num { display: grid; gap: var(--wc-s5); padding-top: var(--wc-s5); border-top: 1px solid var(--wc-border); }
+[data-plx-mod="focus"] .fx-two { display: grid; grid-template-columns: 1fr 1fr; gap: var(--wc-s5); }
+[data-plx-mod="focus"] .fx-two small { display: block; font-size: var(--wc-fs-meta); line-height: 20px; color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-two b { display: block; font-size: 34px; line-height: 42px; font-weight: 600; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } [data-plx-mod="focus"] .fx-two b.dim { color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-two p, [data-plx-mod="focus"] .fx-src { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--wc-text2); }
+[data-plx-mod="focus"] .fx-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+[data-plx-mod="focus"] .fx-week > div { display: grid; grid-template-rows: 18px 72px 20px; gap: 4px; justify-items: center; }
+[data-plx-mod="focus"] .fx-week em { font-style: normal; font-size: 13px; line-height: 18px; white-space: nowrap; color: var(--wc-text); font-variant-numeric: tabular-nums; }
+[data-plx-mod="focus"] .fx-week u { width: 100%; max-width: 36px; height: 72px; border-bottom: 1px solid var(--wc-border); display: flex; align-items: flex-end; text-decoration: none; }
+[data-plx-mod="focus"] .fx-week i { width: 100%; height: 100%; transform: scaleY(var(--v, 0)); transform-origin: bottom; background: var(--wc-blue-i); }
+[data-plx-mod="focus"] .fx-week span { font-size: 13px; line-height: 20px; color: var(--wc-text2); } [data-plx-mod="focus"] .fx-week .now span { color: var(--wc-text); font-weight: 650; }
+[data-plx-mod="focus"] .fx-fold { margin-top: calc(var(--wc-s4) * -1); }
+[data-plx-mod="focus"] .fx-past { padding: 10px 0; border-top: 1px solid var(--wc-hair); overflow-wrap: anywhere; } [data-plx-mod="focus"] .fx-past b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; } [data-plx-mod="focus"] .fx-past small { display: block; font-size: 14px; line-height: 20px; color: var(--wc-text2); }
+:is([data-plx-mod="focus"], .plx-focus) .fx-sw { width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+:is([data-plx-mod="focus"], .plx-focus) .fx-sw b { display: block; font-size: 16px; line-height: 22px; font-weight: 600; } :is([data-plx-mod="focus"], .plx-focus) .fx-sw small { display: block; font-size: 14px; line-height: 20px; color: var(--wc-text2); }
+:is([data-plx-mod="focus"], .plx-focus) .fx-sw > i { flex: 0 0 auto; width: 50px; height: 30px; border-radius: 15px; background: var(--wc-field); position: relative; transition: background-color .15s; } :is([data-plx-mod="focus"], .plx-focus) .fx-sw > i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .18s cubic-bezier(.2, .7, .2, 1); }
+:is([data-plx-mod="focus"], .plx-focus) .fx-sw[aria-checked="true"] > i { background: var(--wc-blue); } :is([data-plx-mod="focus"], .plx-focus) .fx-sw[aria-checked="true"] > i::after { transform: translateX(20px); }
+
+/* the full screen: black, always */
+html.fx-open { overflow: hidden; }
+dialog.plx-focus { --wc-text: #ECEEF1; --wc-text2: #A6ADB6; --wc-field: #666D76; --wc-blue: #3B7BB0; --wc-blue-t: #8EC1EC; --wc-surface2: #15181C; --wc-border: #2B2F34; --wc-focus-ring: #8EC1EC;
+  position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; box-sizing: border-box; background: #000; color: var(--wc-text); color-scheme: dark; overflow: hidden auto; overscroll-behavior: contain;
+  font-family: var(--wc-font); font-size: 17px; line-height: 24px; -webkit-tap-highlight-color: transparent; }
+dialog.plx-focus[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 100%; }
+dialog.plx-focus::backdrop { background: #000; }
+.plx-focus button { font: inherit; color: inherit; cursor: pointer; } .plx-focus button:focus-visible, .plx-focus input:focus-visible { outline: 3px solid var(--wc-focus-ring); outline-offset: 2px; }
+.plx-focus .fx-top { position: relative; z-index: 1; display: flex; justify-content: space-between; padding: calc(env(safe-area-inset-top, 0px) + 8px) 12px 0; }
+.plx-focus .fx-tb { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border: 0; background: none; border-radius: 24px; font-size: 16px; color: var(--wc-text2); }
+.plx-focus .fx-stage { position: relative; min-height: 300px; display: grid; place-items: center; container-type: size; overflow-x: clip; }
+.plx-focus .fx-ring { position: absolute; left: 50%; top: 50%; width: min(126cqw, 136cqh, 700px); height: min(126cqw, 136cqh, 700px); transform: translate(-50%, -50%); pointer-events: none; }
+.plx-focus .fx-in { position: relative; text-align: center; }
+.plx-focus .fx-clock, .plx-focus .fx-big { font-size: clamp(64px, 19vw, 92px); line-height: 1; font-weight: 300; letter-spacing: -.04em; font-variant-numeric: tabular-nums; color: #fff; } .plx-focus .fx-clock.long { font-size: clamp(48px, 14vw, 72px); }
+.plx-focus .fx-big { font-size: clamp(44px, 13vw, 66px); font-weight: 400; }
+.plx-focus .fx-ends { margin: 12px 0 0; font-size: 15px; line-height: 20px; color: var(--wc-text2); }
+.plx-focus .fx-low { position: relative; width: 100%; max-width: 520px; margin: 0 auto; box-sizing: border-box; padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 20px); display: grid; gap: 20px; }
+.plx-focus .fx-what { text-align: center; } .plx-focus .fx-what h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: #fff; overflow-wrap: anywhere; text-wrap: balance; } .plx-focus .fx-what p { margin: 6px 0 0; text-wrap: balance; font-size: 15px; line-height: 21px; color: var(--wc-text2); overflow-wrap: anywhere; }
+.plx-focus .fx-ctl { display: grid; grid-template-columns: 1fr 1.35fr 1fr; gap: 10px; } .plx-focus .fx-ctl.two { grid-template-columns: 1fr 1fr; }
+.plx-focus .fx-b { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; border: 1px solid var(--wc-border); border-radius: 26px; background: var(--wc-surface2); font-size: 16px; font-weight: 600; }
+.plx-focus .fx-b.main { background: #ECEEF1; border-color: #ECEEF1; color: #0B0C0E; } .plx-focus .fx-b:active { transform: scale(.98); }
+.plx-focus .fx-b.txt { min-height: 44px; border: 0; background: none; color: var(--wc-blue-t); padding: 0 10px; font-size: 15px; }
+.plx-focus .fx-park { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin: 0; } .plx-focus .fx-park .fx-b { min-width: 76px; }
+.plx-focus input[type="text"] { width: 100%; min-width: 0; box-sizing: border-box; min-height: 52px; padding: 0 18px; border-radius: 26px; border: 1px solid var(--wc-field); background: #0B0D10; color: #fff; font: inherit; font-size: 16px; } .plx-focus input::placeholder { color: var(--wc-text2); opacity: 1; }
+.plx-focus .fx-parked { grid-column: 1 / -1; margin: 0; min-height: 20px; font-size: 14px; line-height: 20px; text-align: center; color: var(--wc-text2); }
+.plx-focus .fx-ans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .plx-focus .fx-ans p { grid-column: 1 / -1; margin: 0; text-align: center; font-size: 15px; color: var(--wc-text2); } .plx-focus .fx-ans [aria-pressed="true"] { background: #16324A; border-color: var(--wc-blue-t); color: #D6EBFC; }
+.plx-focus .fx-why span { display: block; margin: 0 0 6px 18px; font-size: 15px; line-height: 20px; color: var(--wc-text2); }
+.plx-focus .fx-ticked { min-height: 52px; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; } .plx-focus .fx-ticked svg { color: #7BC794; }
+.plx-focus .fx-bh { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .plx-focus .fx-bh p { margin: 0; font-size: 15px; color: var(--wc-text2); }
+.plx-focus .fx-th { display: flex; align-items: center; min-height: 48px; border-top: 1px solid var(--wc-border); font-size: 16px; line-height: 22px; } .plx-focus .fx-th > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; padding: 6px 0; } .plx-focus .fx-ico { width: 44px; height: 44px; display: grid; place-items: center; border: 0; background: none; color: var(--wc-text2); }
+.plx-focus .fx-small { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; margin-top: -8px; } .plx-focus .fx-small .fx-b { color: var(--wc-text2); font-weight: 500; }
+.plx-focus .fx-pop { position: absolute; z-index: 3; top: calc(env(safe-area-inset-top, 0px) + 60px); right: 12px; width: min(340px, calc(100% - 24px)); box-sizing: border-box; padding: 16px; display: grid; gap: 12px; border-radius: 24px; border: 1px solid #3A3E44; background: #101317; box-shadow: 0 24px 60px rgba(0, 0, 0, .7); }
+.plx-focus .fx-snds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .plx-focus .fx-snds button:first-child { grid-column: 1 / -1; } .plx-focus .fx-snds [aria-checked="true"] { background: #16324A; border-color: var(--wc-blue-t); color: #D6EBFC; }
+.plx-focus .fx-vol { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; } .plx-focus .fx-vol input { flex: 1; min-width: 0; height: 44px; accent-color: var(--wc-blue-t); }
+.plx-focus .fx-note { position: absolute; left: 50%; bottom: 40%; transform: translateX(-50%); margin: 0; padding: 12px 18px; border-radius: 22px; background: #2A2D32; font-size: 15px; white-space: nowrap; }
+/* nobody touches it: only the clock, the task and the ring stay */
+.plx-focus .fx-top, .plx-focus .fx-ctl, .plx-focus .fx-park { transition: opacity .25s; } .plx-focus.quiet .fx-top, .plx-focus.quiet .fx-ctl, .plx-focus.quiet .fx-park { opacity: 0; pointer-events: none; transition-duration: 1.2s; }
+@media (min-width: 900px) { .plx-focus .fx-clock { font-size: 104px; } .plx-focus .fx-clock.long { font-size: 84px; } .plx-focus .fx-low { padding-bottom: 36px; } }
+@media (max-height: 700px) { .plx-focus .fx-stage { min-height: 230px; } .plx-focus .fx-clock { font-size: 60px; } .plx-focus .fx-big { font-size: 44px; } }
+@media (prefers-reduced-motion: reduce) { .plx-focus *, .fx-sw * { transition: none !important; } }
+/* a phone on its side: the ring left, the words and buttons right */
+@media (max-height: 480px) and (min-width: 600px) {
+  dialog.plx-focus[open] { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  .plx-focus .fx-top { grid-column: 1 / -1; } .plx-focus .fx-stage { min-height: 0; } .plx-focus .fx-low { align-self: center; gap: 14px; padding-bottom: 12px; }
+}

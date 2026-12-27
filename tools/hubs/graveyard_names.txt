@@ -1,0 +1,400 @@
+# plain names for graveyard_build.py: key (graveyard_build.key of the entry), family, cause, name | why it died. '=' = leave out (written down twice)
+552b945906 ss C The last ten minutes and the closing imbalance | Going with the 3:50 PM bar barely moved before costs and lost after them.
+1bab7507c4 fl L Big tech stocks as a lead for NQ | The 15 biggest stocks move with NQ in the same five minutes, not before it.
+226c252766 fi W Level reclaims without their weakest level
+364ab6bb09 ml L Machine learning on order flow | Order flow added nothing to what price alone already said.
+e789c02c37 fl L 23 order flow rules on bitcoin and ether | The same setups without the flow line did just as well.
+d797792c7d ml L An AI reading order flow, blind | Right 48 times in 100: a coin.
+de9b329cd3 lv C Fade or follow every swept level | A swept level comes back in 30 minutes as often as any random price.
+9f98b79cfc fi L Spotting a good sweep before the entry | None of 12 traits held in both periods.
+6aca3c4f4b fl C Order book signals, second by second | The best effect was a small part of what it costs to trade.
+c25082e338 mk C ES leads NQ
+45f3dc4327 ca C Closing and calendar rules
+0ca7e272eb br C Buy a strong bar at the high | It went on 50.8 times in 100. It needed about 52 to pay for itself.
+8946740783 ex W Limit order first, then market | In the direction we enter, it saved almost nothing.
+8b6af8eee2 fl C Order flow signals in China futures
+73c0a1efd1 sz W Extra strategies for a faster start in January
+de6164a1de fi W The level reclaim rule on its own
+9cd57057e4 fi C Playbook leans as intraday rules
+f99287eef3 ex W Textbook exits for each rule, version A | They cut short the few big days that pay for the rest.
+ad6aa0f375 ex W Textbook exits for each rule, version B | They cut short the few big days that pay for the rest.
+8aaa59d584 ex W Textbook exits, one rule at a time
+78664037a4 vo L Fear gauge rules on VIX and VXN | VIX tells how big the day gets, not which way.
+e838d08aa2 fi O Switching rules by market type
+6251776511 fi W Pausing after a volatility shock
+d7d2da34b3 ss O Afternoon trade toward the late extreme
+65da7a8d80 ss C Afternoon drift with the day
+1eb95f5d15 br O Lunch range break after 1:30 PM
+71bd37cf16 ss C First half hour points the afternoon
+3c1a9118b7 ss C Going with a big day into the close
+1bd125183f ss O The afternoon trade on Thursdays only
+ba421acc7c ss O A new high or low at lunch runs on
+532cbc71ac mr C Taylor's three-day cycle, held over
+0c451c5bb2 mr O Taylor's three-day cycle, one day
+5aebec46de tr C Raschke's first cross, 15 minutes
+8c08b7808b tr O Raschke's first cross, 1 hour
+5c30bfe6f7 tr F Holy Grail pullback, 1 hour | About one trade every four months: too rare to judge.
+028954fbfa mr O Turtle Soup on daily bars
+398ac23542 mr F Turtle Soup Plus One on daily bars
+245ea1f1ac ss L London's direction carried into New York
+fc81bbb3da br C Full gap and go
+9ba5639058 mr C Partial gap fill
+0f269e6fb5 mr O Overnight move reverses in the day
+df67c6b99f br O Opening drive or fade after a big night | Strong until 2025, then the first half of 2026 gave it back.
+c7ca91887e mr C Oops! by Larry Williams
+b3942bd53b lv C The overnight high or low as the target
+5263495a50 nw F Retail sales day range break
+c5a3ca7794 nw L ISM 10 AM range break
+69055077ed nw F The day after the Fed
+75e22b40b8 nw O Release hour range break
+0af12f9c00 nw O The day rules only on event days
+b0253210ef mk C NQ against ES at the overnight extremes
+4b75bddac3 fi W 16 sit-out rules from professional traders
+9b9fa758b3 fi W Playbook rules as extra filters
+e43a5b1b89 br O Asia box break in London
+c7cf2695cf mr O Half-way pullback of the London move
+3f3452d0ce tr L London trend into the New York open
+7712582770 br C The first hour of London, break and go
+b25fd16d32 br O Asia box break, with ES agreeing
+daa21ff93a mr O London pullback, with ES agreeing
+09c8da95fa tr L London trend, with ES agreeing
+4982fed956 br C First hour of London, with ES agreeing
+122431a40a ss L London into New York, with ES agreeing
+85caf3c717 tr C The Turtles' 20-day system, by session
+125b6e3217 tr C The Turtles' 55-day system, by session
+75db4f8d44 tr F Clenow's trend system, by session
+4cea38f816 tr O Supertrend on daily bars, by session
+785c35169d tr C Supertrend on 4-hour bars, by session
+69e7d9b831 tr O Supertrend on 1-hour bars, by session
+e2c957a27f tr O The Turtles' rules on 4-hour bars, by session
+90865f25b9 br L Williams volatility breakout, one session
+ecf466b177 br O Narrowest day in seven, next session
+2e3c512f58 br O Narrowest day in four, next session
+d074ac83f7 br O Inside day plus narrow day, next session
+ca855d1c2f tr C Keltner's 10-day rule, one session
+7408b4fbec tr O Average range channel, one session
+94c2074889 br O Williams volatility breakout, held over
+d44f21edd9 br O Narrowest day in seven, held three days
+c7b58d3883 br O Narrowest day in four, held three days
+7333028cb8 br O Inside day plus narrow day, held three days
+8fecf0979f tr C Keltner's 10-day rule
+bc1477e568 tr O Average range channel on daily bars
+92e0c41fa7 tr T The Turtles' 20-day system, held for days
+32b1970b94 tr T The Turtles' 55-day system, held for days
+d818b73fe9 tr T Clenow's trend system, held for days
+3b3eb86e0b tr T Supertrend on daily bars, held for days
+769a173da8 tr T Supertrend on 4-hour bars, held for days
+5e21e525e5 tr T Supertrend on 1-hour bars, held for days
+4f8cc76c4c tr T The Turtles' rules on 4-hour bars, held for days
+a59347518a ss C The momentum turn rule in Asia hours
+0ca2d224d1 ss C The trend pullback rule in the New York morning
+a489787582 ss T The trend pullback rule in Asia hours | The rule's own code does not look at those hours.
+7c013014b4 ca O Turn of the month
+cf0ce44ad9 ca F The day before a holiday
+3ff697c4c6 ca L The first half of the month | Random days did as well: NQ simply went up.
+3e5aa01143 ca F Month-end dash for cash
+aaaa699edd ca L New moon, full moon | Yes, somebody published it. No, it does not work.
+29c2947354 tr C VWAP pullback on a trend day
+3a4f08185b mr C Fade the outer VWAP band
+280ded2b6f lv L Break of the VWAP from yesterday's extreme
+c7c73c17bd lv C Bounce at the VWAP from yesterday's extreme
+5726609073 lv L Break of the VWAP from the overnight extreme
+7a3aef91cf lv C Bounce at the VWAP from the overnight extreme
+7db234d44c mr T Connors' two-day RSI and friends | They need holding overnight, and our rules are flat by 4 PM.
+4d1e321acd ml L A model that calls the next day | Its score was exactly a coin flip.
+2159bdccc7 ml L A stronger model that calls the next day | Its score was exactly a coin flip.
+d612e28efe ml O A model that calls the next hour
+7d3bf5f187 ml C A stronger model that calls the next hour
+947eda204c ml W A model that picks which day trades to take | Fourth time the idea was turned down.
+9c9ce2e5c7 fl C Intraday momentum with dealer gamma
+5dca4812a4 mk C Pairs and cross-market spreads
+aec9e17b17 lv C The 80% rule of market profile
+6ef58fff43 lv O Acceptance inside the value area
+53e6e85d90 lv F The busiest price as a magnet
+c487bdc53a lv O Filling the single prints
+c848d98d94 lv O Repair of a poor high or low
+cdc2f73067 br L Open drive
+30206d48e4 br O Open, test, drive
+a727d23b92 mr O Open, rejection, reverse
+22df742869 br O A narrow first hour breaks out
+936bd18315 mr O A wide first hour holds the day
+9e2fd6e083 mr O Overnight inventory correction
+367660e1f9 mr C Ten published fades of VWAP and bands
+cc86f9f0d4 nw L Long on every big release day
+5b70b9c0f5 vo O Long when the fear curve flips
+2c93e461ad vo O Long when fear is overpriced
+0a4dc4c426 ss L The night after a down day | Mostly the plain fact that NQ drifts up overnight.
+82fde9642d ca O Sell in May, buy at Halloween
+1412a594d9 tr F Holy Grail pullback, 15 minutes
+9eadcaeead tr F Holy Grail on daily bars, one day
+1baae567fb tr C ADX gapper
+1cc7187b83 br C Momentum Pinball
+2c7bd7bbe3 br O Raschke's trend day after the first hour
+d7ec305b76 tr L Elder's triple screen, intraday | Two thirds of all it made came in one month of 2022.
+b5afd2fa48 ic L Silver Bullet, 10 to 11 AM
+a70850e165 ic C The ICT 2022 model
+adfda081c2 ic C Judas swing at the New York open
+2cb16ba59c ic O Power of Three
+214b5e805a ic O London killzone reversal
+16cb84d749 ic C NQ and ES disagree in the killzones
+13546dde6a ic O Change of delivery after a sweep
+6e6ef2e538 ic F Turtle Soup, 20 days
+9da307ddd8 ic O Turtle Soup at yesterday's high and low
+6b38c022bc ic O New York reversal of the London high or low
+3f50448182 br O Fisher's opening range A trade | The nearest miss of its group. It still lost on ES.
+d6857b10e4 br O Dual Thrust
+7507aa7089 br L Fisher's failed A trade
+1385d535e8 br O The famous 5-minute opening range break
+e56e58092b br C London opening range break
+4757cd5f03 br C First 5-minute candle break, tested again
+da002f3782 fl F Eleven textbook order flow strategies
+963e2d10c7 fi W Skip sweeps of minor levels
+3cf77df18e ic O Textbook liquidity rules, no tuning
+4bad5efbc6 ic O Textbook liquidity rules, early entry
+da0db5273d ic C Textbook liquidity rules, no big-picture bias
+8090bdc6c1 fi W The sweep rules with a 4-hour bias
+4c36431ea2 vo P Overnight long when one-day fear is high, on ES | It agrees with the NQ version, so it is the same bet twice. On paper watch.
+9ba3673ae2 mk C The sweep rules on ES | Turned down for the fourth time.
+7f60388999 mk C The day rules on ES
+e32e6bda9c ca P Witching weeks and other structural flows
+008eadf33b br O Range break on forecast big days | Knowing a big day comes does not tell you which way.
+4da87905e7 mr L Failed-break fade on forecast quiet days
+bbf64e575b nw O The drift before the Fed | Worked to 2025, lost both halves of 2026. Eight a year is too few.
+3d87f55262 mk C Fade NQ's overnight gap to ES
+8f66e9e0af vo O One-day fear as a day direction
+1ea0c71447 fi L 20 market gauges as filters | The rules do not care about any gauge we have.
+f131706b63 fi L Old results blamed on adjusted prices | The price fix changed little. It was not the reason.
+696ab53c2d fi W An alarm that spots a fading edge
+94090fa8bb fi L 2026 works because costs shrank | Costs fell too little to explain it.
+339358c27d vo L Volatility as the reason 2026 works
+f30626c572 fi L Old results blamed on coarse data
+6bc47ca6b5 mk C The sweep rules on ES, a dry run
+ca2fb01e22 sz W More tries at once in January
+1642def1c1 sz W The day rules at full size next to the sweep rules
+0e06fb241e sz W The sweep rules alone
+4d4996c20f nw W Both rule sets on every event day
+18ffec00a3 nw C Four event-day strategies
+92d0b24ceb fi O Eight near misses in one book | Together they still lost a test period.
+fe98fedace fi W Rules that switch themselves off when cold
+009fd3cec6 br O Multi-day range break and eleven more
+2c18a0889c mx L The last untested NQ ideas: dark pools, Ichimoku, Heikin-Ashi
+df4962dab1 lv F Market profile excess on real time profiles
+5152c2e74b lv F Dalton's spike and next-day setups
+17948d5387 nw L Drift before the 10 AM releases | The paper that found it ends in 2014.
+0e0179ad14 mk T Momentum on NQ and ES together | Two stock indexes are one bet.
+b0d13c9e12 sz W Minis instead of micros to save costs | A small saving. Costs are not what kills an idea.
+d785516809 sz W Pause or shrink in a slump
+ab1cfe7f01 mk W ES as a second market for both rule sets | ES copies the NQ trade at three times the cost.
+b0c28bcadc ss W One extra session a day
+795e57e058 ss C Five published intraday edges
+125f2db3c0 sz W Different size for the day rules
+413f9bafd2 sz W The day rules in more places at once
+4605766ce9 lv O Seven auction market setups
+e9ba469ee2 fi C Twelve fades with a market-type gate
+21f45dbbac ex W One second chance after a stop
+f10dc27ca6 fi P A shield for bad markets | It gives up too much in good markets. On paper watch.
+028a311cb5 fi L What losing sweep trades have in common | At the entry, losers look like winners.
+20546df50e fi W What losing day trades have in common
+514333d90d fi W Trend filters on both rule sets | The good trades go against the trend, so the filter removes them.
+c0bcd2d039 fi W Level filters on both rule sets
+e30b3702d4 ex W Eight ways to lock in a gain
+2c9bff3e07 ml L A model that spots the losers early
+babe6c3d75 mr C Sweeps, drives and fades at any hour
+5b2b675bad tr C Averages, momentum and levels at any hour
+ec441207c0 ss C More hours and more levels
+f3675e4fa7 sz W Faster sizing on new tries
+165866846c fi W Skip or halve trades with small stops
+566ed77cc9 nw W Sit out jobs, inflation and Fed days
+12c66bd5d1 ss F No entries in the first five minutes
+774a4d96f4 fi W Skip far targets late in the day
+204e6aff3d fi F Skip a sweep against a clean move | It fired 2 times in 641 trades.
+695930e8ac fl F Keep only sweeps with exhausted flow
+b1c7a1597a ex W Breakeven at +1 R on the first-hour flow trade
+5d4845fcef fi W First-hour flow without quiet nights
+6bd412b276 fi W First-hour flow with a strong close only
+4365ac441e fi F First-hour flow with all three changes
+d5b6c878cb ss F Momentum turn, not on the opening bar
+039e4c2fbf fi W Momentum turn without the deepest sweeps
+44f2974066 fi W Momentum turn with a build-up first
+5f7c2c9e17 sz W Trade only while the last 20 were up | It sat out the trades that paid.
+d0305e3e3b sz W Half risk after three losses
+d48c63e5ba sz W Stop for the day once it is up
+b5a8de45bf sz W Size to land exactly on the target
+6c44e39936 sz W Less size when both rule sets are in
+e3d101f25b sz W Half risk near the finish line
+380fcfbc99 fi W Market-type gates, round two
+286701d836 fi L The sweep rules taken apart
+0e599958e2 br P 47 opening range breaks | One is on paper watch: it hangs on a single setting.
+916d1b461e mx L 66 textbook ideas in eight groups
+074c2e65ea fl W Order flow as a filter | The sweep rules win when flow is against them.
+487cc3f323 mr F Weird days: a very wide first move
+c2ae81fa56 mr F Weird days: fade a wide night
+dbf60f6ac6 br P The opening drive, picked again blind
+ea2c87795a br L The first 15 minutes decide the day
+fc1c242b1c ml L A brain that names tomorrow's market type | Right 52% of the time. Always saying "range" is right 56%.
+cb98f84a62 ml W Skip the sweep trades the model likes least
+b92f6f90fb ml W Size sweep trades by the model's odds
+d2bc544a4e fi W Skip sweeps against both biases
+77ae149860 sz W Size sweeps by the morning bias
+e31c18ef47 fi W Skip sweeps when the day has no room left
+a9bc735c0d sz W Half size when the day has no room left
+caa5f2f660 ml W Skip the day trades the model likes least
+14b404fa90 ml W Size day trades by the model's odds
+60d8053cd5 fi W Skip day trades against a strong bias
+7df3cae03a sz W Size day trades by the morning bias
+28590dce7f fi W Skip day trades when the day has no room
+351747f286 sz W Half-size day trades when the day has no room
+250c751c3e nw F Day rules out during the release hour
+5e30d9da35 nw W No day trades on release dates
+735706defb nw W Day rules out for the whole release day
+fe790bc9cf nw F Sweep rules out during the release hour | It would not have removed one trade in 2026.
+3e19e16912 nw F No New York sweeps on release dates
+56e0f6cba7 nw W Sweep rules out for the whole release day
+71d83c3213 lv O Afternoon run at equal highs or lows
+5216fb52e1 lv F Afternoon draw to a level
+c6f57093f8 lv F Late-morning draw to a level
+afbb6d8482 mr O Late-morning exhaustion sweep
+9a7266cb56 mr O Afternoon exhaustion sweep
+331d211218 mr F Sunday gap back to Friday's close
+ccb72980b0 sz W Two positions at the same time
+39b29c69c9 sz W A different plan with an end-of-day limit
+7a83692fcf sz W One loss limit for everything together
+ba4b883556 ss W Asia hours for the sweep rules
+27ea5103cc fl W Order flow entries and exits on both
+cbe8a1b524 ex W A learned map of where price is drawn | Twelve exits built on it. All sold the big days early.
+417aa40d63 ex W An exit that learns
+a12dee0820 ex W Targets at liquidity pools instead of R
+3e099ee4c4 ex W Fixed targets at 2, 3 and 4 R | Far targets pay for the reversals.
+e34afaaa0f mx L A night of twelve agents hunting
+9d39dfae03 mk C The day rules on ES as an extra stream
+165cb3097f lv L VWAP reclaim in the morning
+eb9fe705fd lv L Back into the value area
+21e3290c79 mr L Fade a one-sided night
+21e5b3d60c mk L NQ and ES split at the open
+02c4aa8e37 br L Sweep, then three pushes
+43fa246361 ca L Monday's weekend gap
+05e14373ff ca L Month-end fund flows
+3a1a90ad66 br O Midday range break
+1381589a4e mr P Stop hunts in Asia, checked again
+0922fc6131 ex W Breakeven and locks for the momentum turn
+74487cb880 br W Breakouts for very wild weeks
+65ff057290 nw F The second move after news
+889959ed7f ex W A target that is touched but not filled
+951d988e7e fi W 16 settings nudged up and down
+64e806d7e8 nw L The news-day playbook
+f94ebd0b74 fi W 13 small gate changes, re-tested nightly
+2d9df23495 fi W Twelve changes to a fast paper idea
+e61ff0e009 mk W Wide-stop sweeps on ES
+90cfaf8f91 fi C A fast paper idea rebuilt eight ways
+90ebd99e3e fi T Naming the day type early | Knowing it helps a lot. It cannot be known in time.
+5dd184d55d ex W Five finer entries on 1-minute bars
+efe9f7b524 mx L 56,160 machine-made ideas, by family
+1e7f677f54 mx L 38,880 machine-made ideas
+62236fe803 sz T The same rules without a firm behind them
+67a752d793 sz W A smaller fixed size after passing
+907f7f1c93 sz W A plan for a bad market
+a5f7d75ce2 ss W No time windows at all | The windows add points. Keep them.
+ccccc55a34 ss L Cutting the dead hours
+316bfe4593 vo F Sweeps in high fear and a falling market
+3a613b5644 fi W Every stored run in one book
+d0225c1989 tr C Expansion and retracement | A quiet market does not lead to a big move in NQ.
+d62d20a86f ex W Stops, targets and time, 19 mixes
+80bed7ce6e ml L The weekly learner's first trial
+fa38563bb9 mx C 17 institutional ideas
+9ee0425e7b fi W Looser rules for more trades
+6a297ea8da fl L 128 cross-market triggers
+3fab25bd02 ml W Model-based size and re-entry
+163f9d3293 ca L 174 calendar and money-flow timings
+5af31c8b34 br O 14 shapes of the New York session
+5270d7df30 fi W Market-type guard, round three
+04c1aecf0a fi W Five new ideas for the sweep rules
+5b1b0a769c fi W The day rules at real fill costs
+ec4f7eace2 ex F Faster fills for the day rules
+03dceef2e4 sz W Levers for a faster first month
+648160d536 tr C 16 popular classic strategies
+a8fda207d8 fi W Two batches of ideas for the sweep rules
+f68ab51edc fi W 14 ideas for the day rules
+0ef3053707 fi W Eight more ideas for the fast paper one
+5cdd35ef37 mx F The hunt for a third strategy
+016b59ac4a fi W Trade like a calm person: seven warnings | Some of the best trades broke the warnings.
+b07c528212 fi L What winners and losers share | 18 patterns held. Shuffled data gave 15.
+8d5c4544e9 sz W Two tries running side by side
+15b11a1894 sz W Protective rules after passing
+e147b77c4a fi W Ten lab ideas for the sweep rules
+f6dc82982f fl W Thin volume areas
+4fe9402247 fl W Order flow guessed from bars
+fde2301340 fi W 29 new members for the day rules
+5800d02916 mx C 354 new strategy cells
+d89b4ebb06 fi L Market gauges as an early warning
+38475e23cd fi W Market-type guard, round one
+cad5549447 mx C 22 famous published strategies | The best ones hold overnight, and lost in the second half.
+723361e1fd fi W Switch off after a cold run | No better than switching off at random.
+8640208ded ml W Re-learning the settings every few months | The bad years were the market, not the knobs.
+e612d8e654 ex W Exits built around plan rules
+7472ac72cd ic C Published smart-money models as taught
+1c201e57a4 ic C Smart-money range and NQ against ES
+d0222ccdf6 mx L 92 confluences and 6 daily biases
+63fe8e1c66 ex C Fixed 10 to 15 point stops | Normal noise takes them out.
+5c23c2e8eb ex W Three other target rules
+fb27769f08 fi F Second sweeps and build-ups as filters
+e2e51f85dd fi W Skip everything after a cold streak | It paused for 14 weeks.
+aaf4284959 =
+b70750c15d fi W The day rules get priority
+d8b84ee54b fi W A full report's worth of sweep ideas
+f9d70c79b4 fi L 75 higher-timeframe confluences
+b9948da9b0 ex W Exit on a violent reversal
+c87e2774d9 br L A strategy that zigs when ours zag
+742dfdbf96 sz P When to ask for the money
+16b690726b fi W The fast paper idea, traded like a person
+686414eaea ex W 101 ways to manage by structure
+6435bd9be7 sz W One trade a day after passing
+ce9b995183 sz W Trend-day size for fast trades
+c95204b77a fi W 190 versions of the sweep rules
+9cc31227ca sz W Giving up early and starting again
+0c964125a4 fi W 29 deep looks at the day rules
+56b3ffebe9 ml F A search tree of strategies
+eae175fe6a mx C Seven new families, 140 versions
+6fd5f7a35b mk W Same rules, more markets and sessions
+88654fd520 ex W 28 versions with other stops
+8a414c3bab fi W 28 more looks inside the sweep rules
+75bc2db97c ex W 31 smarter entries
+7213b0e817 sz W Size by market type
+7decdf01f9 ml W The learning loop's first night
+22c11a27ee mk F Kalshi: the best conditions
+c5b5075823 mk L Kalshi: a better edge
+321d69c58f ex W Deep limits and nine more
+f593fe8e9c ca F Holidays, contract rolls and Fed windows
+897e5c8280 sz W Which rules fit the end-of-day plan
+c130b21fe2 sz W Thirteen books in one place
+e0ea2997c2 sz W Spreading over a second plan
+ac38d0eed4 ic W Popular smart-money strategies as taught
+c79a733e74 sz W Fast trades with an end-of-day limit
+c1bfdc8824 ic L Every popular smart-money idea, turned around
+36bc9f0345 ic W Every popular smart-money idea, round two
+739b779a98 sz W 18 ways to size a try
+545e4a27f7 ex W Wider stops for wild weeks
+48816637fd sz W Bigger size on the larger plan
+69b3b7e46f fi W Trade grades from A+ to C
+df8a4911e2 sz W Every mix for the fastest first month
+4b3e935d38 fi L A machine for the morning bias
+790e31135b fi W The morning bias as a filter | Sweeps fade the night as well with the bias as against it.
+f2c0ed9e38 ss W Different size in London and pre-market
+659c8ab616 sz W Size and timing across everything
+e9d8cd590b sz W Small-room sizing
+99546ab5c4 sz W A cap on every signal
+fdbad87633 tr P Trend ideas behind a market-type gate
+1dd866a670 sz W Slow down near the floor
+f866451aa2 fl L No demand, no supply | Change one setting and it loses.
+62af28272a br P First-hour break with the gap
+fdd404de99 mx T Every strategy judged by speed
+d0f46a6c18 br P Opening range break as its author trades it
+29ad31d923 br W First-hour break with the author's exits
+7602728354 br P The opening drive, 2 R target | Good for years, but 2026 leans on three trades.
+5d321da6ca tr C Trend-day pullback as Brooks trades it
+1f25b564c1 mr C Back to value, the authors' way
+e094ba30d4 mr C Gap trades the authors' way
+755522b752 ic F Sweep, push and fair value gap
+7a9e9ebb8f mr C Raschke's setups with her own exits
+b5eb224465 mr C Overnight corrections the authors' way
+6ae809f392 ml L An AI reading charts at 10 AM, blind | It did better than a coin once, then not after 2025.
+dba8292206 sz W Taking turns instead of all at once

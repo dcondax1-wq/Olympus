@@ -218,8 +218,14 @@ def health_block(h):
 
 def lit_setups(st):
     x = (((st or {}).get("pillars") or {}).get("lit") or {}).get("setups")
-    if not isinstance(x, dict):
-        return None
+    if not isinstance(x, dict):              # engine/market_learn writes brain_state.json afresh and drops the block: the learner's own file has it
+        if ROOT not in sys.path:
+            sys.path.insert(0, ROOT)
+        from tools.lit_setups_learn import brain_room
+        try:
+            x = brain_room(_load(SETUPS))
+        except (KeyError, TypeError):        # no file yet, or one of another shape
+            return None
     return {"data_end": _s(x.get("data_end"), 10) or None, "setups": x.get("setups"), "taken": x.get("taken"),
             "funnel": [{"step": int(f[0]), "why": _s(f[1], 40), "n": int(f[2])} for f in (x.get("funnel") or []) if isinstance(f, list) and len(f) == 3],
             "costs_most": [_s(v, 120) for v in (x.get("costs_most") or [])][:3], "earns_most": [_s(v, 120) for v in (x.get("earns_most") or [])][:3],

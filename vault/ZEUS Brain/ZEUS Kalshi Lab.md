@@ -18,15 +18,15 @@ Last full scan: 17,107 events, 165,224 markets, 389 order books, 72 ideas priced
 
 | # | Strategy | Proof | Net per $1 | Likely range | Verdict |
 |---|---|---|---|---|---|
-| 1 | [[Lab Gold and silver clock\|Gold and silver clock]] | out-of-sample supported | +23.6% | +3.9% to +44.0% | Best lead we have. Paper only: the newest stretch alone still includes zero, and it fails on the sister metals. |
-| 2 | [[Lab Sets that must add up\|Sets that must add up]] | historically supported | - | - | Real but tiny. The scanner watches it because it costs nothing to look. |
+| 1 | [[Lab Gold and silver clock\|Gold and silver clock]] | historically supported | +21.0% | +1.0% to +41.0% | Best lead we have, not proven. If the test repeats, about $1.30 a week on $100 and about $13 on $1,000. We count half until it is proven. ... |
+| 2 | [[Lab Sets that must add up\|Sets that must add up]] | historically supported | - | - | Real but tiny. On Dec 26 no set was under its payout after fees in 14,201 events, but that scan ran out of time and was one look on a ... |
 | 3 | [[Lab The answer is already half public\|The answer is already half public]] | historically supported | +4.4% | +2.2% to +6.0% | Third to research: the reason is good, the proof is thin. |
 | 4 | [[Lab Against the weather forecast, with resting orders\|Against the weather forecast, with resting orders]] | theoretically valid | +1.2% | -1.1% to +3.5% | Not proven: the range includes zero. The best use of weather data we found, worth recording on paper once the engine can rest orders. |
 | 5 | [[Lab Resting orders instead of buying\|Resting orders instead of buying]] | theoretically valid | -3.1% | -3.6% to -2.6% | No edge from resting blindly. Only useful to enter a bet that is already good. |
 | 6 | [[Lab Weather forecast against the price\|Weather forecast against the price]] | speculative | -14.9% | -18.9% to -11.1% | Tested twice, loses twice. Kept only as a measuring stick. |
 | 7 | [[Lab Cheap longshots cost too much\|Cheap longshots cost too much]] | theoretically valid | -0.6% | -6.7% to +4.2% | A reason never to buy longshots, not a way to earn. |
 | 8 | [[Lab Near-certain contracts, held for weeks\|Near-certain contracts, held for weeks]] | historically supported | +1.6% | - | Watch only. Needs about 3,000 bets to prove. |
-| 9 | [[Lab Inflation and jobs releases\|Inflation and jobs releases]] | theoretically valid | +5.1% | -18.0% to +29.0% | No edge shown. |
+| 9 | [[Lab Inflation and jobs releases\|Inflation and jobs releases]] | theoretically valid | +5.1% | -18.0% to +29.0% | Nothing proven. Not the same as proven worthless: there are few releases a year. |
 | 10 | [[Lab Sportsbook consensus against Kalshi\|Sportsbook consensus against Kalshi]] | theoretically valid | - | - | Open question. Needs data we do not pay for. |
 | 11 | [[Lab Watching the thermometer during the day\|Watching the thermometer during the day]] | speculative | -42.8% | - | Rejected. |
 | 12 | [[Lab S&P and Nasdaq ranges against futures\|S&P and Nasdaq ranges against futures]] | speculative | -5.7% | -33.6% to +26.9% | Rejected. |
@@ -35,7 +35,7 @@ Last full scan: 17,107 events, 165,224 markets, 389 order books, 72 ideas priced
 ## The questions that matter
 
 - Where is the most promising potential edge? The gold and silver clock: three 15-minute bets a weekday. Nothing else we tested is ahead.
-- What evidence supports it? 69 settled windows after it was found: 65% won at 53c, +24% per $1 after fees (range +4% to +44%).
+- What evidence supports it? 71 tested windows since we found it, $2.50 a bet: 65% won at 53.6c, +$33.81, +21% per $1 after fees (range +1% to +41%). Counted at equal contracts the range includes zero (+16%, -4% to +37%), so it is not proven. Worth about $1.30 a week on $100 if it repeats.
 - What evidence is missing? Our own recorded fills, and a reason. The newest 14 trading days alone still include zero (-7% to +52%), and the same clock did nothing on platinum, palladium and copper (+0.8%).
 - What is the largest threat to profitability? Costs. Buying at the ask without an edge loses 4.3% in temperature markets, and prices already know the public forecasts. For the clock: others copying it.
 - What can we automate immediately? Scanning, pricing with exact fees, paper bets, settling and the record. The clock needs a run at 05:12 and 16:42 ET. Live orders stay off.

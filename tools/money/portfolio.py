@@ -703,8 +703,8 @@ def build(fixture=False, signals_path=None, factors_path=None, hubs_dir=HUBS, da
         "picks": out, "watching": wl[:12], "closed": out_closed[:20], "track": track, "curve": curve,
         "grades": grades, "lessons": [no_dollars(x) for x in ((doc or {}).get("lessons") or [])][:5] + ctx.get("lessons", [])[:2],
         "context": ctx["context"][:5], "hubs_used": ctx["used"],
-        "method": (f"A spider counts only with {MIN_N}+ graded calls and a hit rate of {int(MIN_HIT * 100)}%+ that beats its own base rate; a "
-                   "stock-lab factor only with the verdict 'works'. Conviction = the backers' weighted hit rate x how much record backs them; a pick "
+        "method": (f"A spider counts only with {MIN_N}+ graded calls, right {int(MIN_HIT * 100)}%+ of the time and more often than chance; a "
+                   "stock-lab factor only with the verdict 'works'. Conviction = how often its backers were right, weighed by how long their record is; a pick "
                    f"needs {MIN_CONV}+. Suggested weight = conviction x {W_PER_CONV}, at most {int(CAP_W)}% of an investing account. Stop = 2x the "
                    "usual move over the first 10 sessions (4-15%), target = 2x the stop, buy within about 3/4 of a usual day's move of the entry close. "
                    "Every pick is followed on paper at its weight with end-of-day closes, against QQQ (NQ futures until QQQ closes come). We never place orders."),

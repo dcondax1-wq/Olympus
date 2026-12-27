@@ -1,5 +1,7 @@
 # Rapid EOD 50K: day-one playbook ("max 2 re-buys", card plan-rapid50k-max2-rebuys)
 
+> **Check the date.** Planning page from Nov 22; this account is not one of the five we have. What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 Paper / planning doc (2026-11-22). Nothing here arms anything: you type the live phrase yourself at START BOT. Rules: MFFU help
 center, read 2026-11-22 (research/lit/mffu_rules.json `rapid_eod_50k.live_rules_2026_11_22`); bot numbers: engine/rapid.py.
 

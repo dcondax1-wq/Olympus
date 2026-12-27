@@ -15,7 +15,7 @@ entries are routed once, in order, one position at a time, and both exits are ro
 Labor Day early close, a Sunday-evening entry on Presidents' Day (13:00 halt: lit._next_bar_same_day now treats
 18:00-24:00 as before the halt, so the 1m CISD is routed at once instead of a minute late). Fixed 2026-10-22 ("PC route: fixed" in the write-up): the guards / NinjaTrader gate follow the CME
 trading day when all_hours is on, and lit.candidates no longer skips the forming day before its 50th bar (22:10 ET), which
-made the bot see a 20:41 Asia entry 79 min late. One process.
+made the bot see a 20:41 Asia entry 79 min late. The replays run side by side (tests/par.py).
 """
 from __future__ import annotations
 
@@ -33,6 +33,7 @@ import pandas as pd  # noqa: E402
 from engine import lit_live  # noqa: E402
 from engine.data import load, load_ltf  # noqa: E402
 from tests import test_lit_live as TL  # noqa: E402
+from tests.par import PROCS, chunks, fork_map  # noqa: E402
 from tools import lit_more_entries as X  # noqa: E402
 
 VARIANTS = {"asia_slot": "asiaslotn_rr3_x1.0", "lonny_c120": "lonny_c120_x1.0"}
@@ -78,28 +79,48 @@ def main():
     b1 = b1.slice(int(np.searchsorted(b1.t, int(df5["time"].min()))), len(b1))
     V = X.variants()
     ok = True
-    for lab, vn in VARIANTS.items():
-        P = {k: v for k, v in V[vn].items()}
+    days = "--days" in sys.argv
+
+    def refs(vn):
+        P = dict(V[vn])
         REF = [t for t in X.run(P) if t["day"] >= "2026-01-01"]
-        r = day_end(P, REF, sess, df5, b1)
-        n2 = sum(1 for c in collections.Counter(t["day"] for t in REF).values() if c >= 2)
-        print(f"{lab}: day-end replay {r['identical']}/{r['want']} trades identical (entries {r['entries']}, missing {len(r['missing'])}, "
-              f"extra {len(r['extra'])}); {n2} days with 2 trades", flush=True)
-        if not r["ok"]:
-            print("  ", r)
-        ok &= r["ok"]
-        if "--days" in sys.argv:
-            continue
         by_day = collections.defaultdict(list)
         for t in REF:
             by_day[t["day"]].append(t)
+        return P, REF, by_day
+    R = {lab: refs(vn) for lab, vn in VARIANTS.items()}
+    jobs = []                                    # every replay stands alone: a stretch of day-ends, or one bot on its sessions
+    for lab, (P, REF, by_day) in R.items():
+        jobs += [("days", lab, tuple(c)) for c in chunks(sess, 2 * PROCS)]
         groups = BOT_SESSIONS.get(lab)
         if groups is None:
             two = [d for d, v in sorted(by_day.items()) if len(v) >= 2 and d >= "2026-08-17"][:2]
             groups = [tuple(two)] if two else []
-        for g in groups:
-            b = TL.bot_replay(P, by_day, tuple(g), lm_extra={"guards": {"max_per_day": 2}})
-            print(f"  LiveBot (paper, guards max 2 a day) on {list(g)}: entries {b['entries_ok']}/{b['want']} exits {b['exits_ok']}/{b['want']}, "
+        jobs += [("bot", lab, tuple(g)) for g in ([] if days else groups)]
+
+    def one(j):
+        what, lab, arg = j
+        P, REF, by_day = R[lab]
+        if what == "bot":
+            return TL.bot_replay(P, by_day, arg, lm_extra={"guards": {"max_per_day": 2}})
+        return day_end(P, [t for t in REF if t["day"] in set(arg)], arg, df5, b1)
+    order = sorted(jobs, key=lambda j: j[0] != "bot")              # the bot runs are the long ones: they start first
+    res = dict(zip(order, fork_map(one, order)))
+    for lab, (P, REF, by_day) in R.items():
+        rs = [res[j] for j in jobs if j[:2] == ("days", lab)]
+        r = {k: sum(x[k] for x in rs) for k in ("want", "entries", "identical")}
+        r.update({k: [y for x in rs for y in x[k]][:10] for k in ("missing", "extra", "exit_differs")})
+        # every backtest trade must be in one of the stretches (a trade on a day outside the sessions = not replayed = not OK)
+        r["ok"] = all(x["ok"] for x in rs) and r["want"] == len(REF)
+        n2 = sum(1 for c in collections.Counter(t["day"] for t in REF).values() if c >= 2)
+        print(f"{lab}: day-end replay {r['identical']}/{len(REF)} trades identical (entries {r['entries']}, missing {len(r['missing'])}, "
+              f"extra {len(r['extra'])}); {n2} days with 2 trades", flush=True)
+        if not r["ok"]:
+            print("  ", r)
+        ok &= r["ok"]
+        for j in [j for j in jobs if j[:2] == ("bot", lab)]:
+            b = res[j]
+            print(f"  LiveBot (paper, guards max 2 a day) on {list(j[2])}: entries {b['entries_ok']}/{b['want']} exits {b['exits_ok']}/{b['want']}, "
                   f"extra {b['extra']}, not routed {b['not_routed']}, errors {b['errors']}, route delay {b['entry_route_delay_s']} s",
                   flush=True)
             ok &= bool(b["ok"]) and b["want"] > 0

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme-default="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../renaissance/theme.js?v=11"></script>
+<title>Closing room</title>
+<meta name="description" content="Owner only: the questions to ask, the offer, the proposal and the agreement, the follow-ups and an objection trainer. Nothing is sent from this page.">
+<meta name="theme-color" content="#f4f6fa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- THE CLOSING ROOM (wave 12-26, a-sales). closecore.js = the pure half (twin of agency/proposal.py, tests/test_w26_a-sales.py), close.js = the page,
+     closing.json = every word, book.json = the prices (made from agency/pricebook.json), paper/ = the client papers. What he types stays on this phone
+     (localStorage 'agency.close.v1'). It sends nothing: the share sheet and his own mail app do, when he taps. -->
+<link rel="stylesheet" href="paper/fonts.css?v=1">
+<link rel="stylesheet" href="close.css?v=1">
+<link rel="stylesheet" href="../rooms.css?v=1">
+</head>
+<body>
+<header class="top rm-bar rm-close">
+  <a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a>
+  <h1 class="rm-t">Closing room</h1>
+  <span data-theme-slot></span>
+</header>
+<nav class="tabs" role="tablist" aria-label="Closing room" id="tabs">
+  <button role="tab" id="t-talk" data-t="talk" aria-controls="main" aria-selected="true">Talk</button>
+  <button role="tab" id="t-offer" data-t="offer" aria-controls="main" aria-selected="false" tabindex="-1">Offer</button>
+  <button role="tab" id="t-papers" data-t="papers" aria-controls="main" aria-selected="false" tabindex="-1">Papers</button>
+  <button role="tab" id="t-follow" data-t="follow" aria-controls="main" aria-selected="false" tabindex="-1">Follow up</button>
+  <button role="tab" id="t-practice" data-t="practice" aria-controls="main" aria-selected="false" tabindex="-1">Practice</button>
+</nav>
+<main id="main" role="tabpanel" tabindex="-1" aria-labelledby="t-talk"><p class="wait">Opening...</p></main>
+<p class="toast" id="toast" role="status" aria-live="polite"></p>
+<script type="module" src="close.js?v=1"></script>
+</body>
+</html>

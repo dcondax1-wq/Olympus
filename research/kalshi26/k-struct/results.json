@@ -1,0 +1,862 @@
+{
+ "kalshi_look": {
+  "events": 12164,
+  "markets": 77175,
+  "utc_from": 1798323222.2086446,
+  "utc_to": 1798328033.347214,
+  "counts": {
+   "V1 events": 8551,
+   "V1 sets": 8212,
+   "V1 within 1c": 17,
+   "YES on all listed under $1 (not proven, somebody else can win)": 154,
+   "V1 skipped: several can win": 2230,
+   "V1b top-N events": 45,
+   "V1b fullest, sum of bids over N x100": -1,
+   "V3 ladders": 3163,
+   "V3 contracts": 36996,
+   "V7 pair KXXRP/KXXRPD": 3,
+   "V7 ladders": 18,
+   "V7 contracts": 3706,
+   "V7 pair KXSOLE/KXSOLD": 3,
+   "V7 pair KXHYPE/KXHYPED": 3,
+   "V7 pair KXETH/KXETHD": 3,
+   "V7 pair KXBTC/KXBTCD": 3,
+   "V7 pair KXBNB/KXBNBD": 3,
+   "V6 games": 128,
+   "V6 contracts": 1424,
+   "V5 path pairs": 9200,
+   "V5 path pairs quoted": 40,
+   "placebo pairs that look like gaps": 0,
+   "V5 path closest BTC": -0.0121,
+   "V5 path closest ETH": -0.0347,
+   "V5 path closest SOL": -0.0227,
+   "V5 path closest XRP": -0.0334,
+   "V4/5 chains": 258,
+   "V4/5 contracts": 833,
+   "V4/5 pairs": 1043
+  },
+  "found": [
+   {
+    "v": "V1",
+    "edge": 0.22928,
+    "pay": 2,
+    "event": "KXTRDBAN-25DEC31",
+    "title": "Will a Congressional stock trading ban become law by December 31, 2026?",
+    "legs": [
+     {
+      "ticker": "KXTRDBAN-25DEC31-27",
+      "side": "NO",
+      "px": 0.998
+     },
+     {
+      "ticker": "KXTRDBAN-25DEC31-29",
+      "side": "NO",
+      "px": 0.35
+     },
+     {
+      "ticker": "KXTRDBAN-25DEC31-28JUL01",
+      "side": "NO",
+      "px": 0.39
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2029-01-21T04:59:00Z",
+    "cr": null
+   },
+   {
+    "v": "V1",
+    "edge": 0.13764,
+    "pay": 5,
+    "event": "KXNFLLADDERREC-26DEC27JACDAL",
+    "title": "Parker Washington Receptions Ladder",
+    "legs": [
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27JACDAL-JACPWASHINGTON11",
+      "side": "NO",
+      "px": 0.74
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27JACDAL-JACBTUTEN33",
+      "side": "NO",
+      "px": 0.9
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27JACDAL-JACBTHOMAS7",
+      "side": "NO",
+      "px": 0.93
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27JACDAL-DALJWILLIAMS33",
+      "side": "NO",
+      "px": 0.87
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27JACDAL-DALGPICKENS3",
+      "side": "NO",
+      "px": 0.73
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27JACDAL-DALCLAMB88",
+      "side": "NO",
+      "px": 0.63
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2026-12-30T01:20:00Z",
+    "cr": null
+   },
+   {
+    "v": "V1",
+    "edge": 0.12311,
+    "pay": 9,
+    "event": "KXNFLTSPEC-27DEN",
+    "title": "The Denver Pro Football Team records 8+ sacks in a single game?",
+    "legs": [
+     {
+      "ticker": "KXNFLTSPEC-27DEN-SACK8",
+      "side": "NO",
+      "px": 0.96
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-RHARVEY12R75R75",
+      "side": "NO",
+      "px": 0.98
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-PY450",
+      "side": "NO",
+      "px": 0.97
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-PTS0",
+      "side": "NO",
+      "px": 0.97
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-PSURTAIN2INT2",
+      "side": "NO",
+      "px": 0.97
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-PBRYANT13RY125",
+      "side": "NO",
+      "px": 0.13
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-JWADDLE17RY175",
+      "side": "NO",
+      "px": 0.97
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-CSUTTON14RY150",
+      "side": "NO",
+      "px": 0.97
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-BNIX10RTD2",
+      "side": "NO",
+      "px": 0.96
+     },
+     {
+      "ticker": "KXNFLTSPEC-27DEN-BNIX10PTD5",
+      "side": "NO",
+      "px": 0.97
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2027-01-18T15:00:00Z",
+    "cr": null
+   },
+   {
+    "v": "V1",
+    "edge": 0.05641,
+    "pay": 5,
+    "event": "KXNFLFFPTSLADDER-26DEC27JACDAL",
+    "title": "Trevor Lawrence fantasy scalar ladder",
+    "legs": [
+     {
+      "ticker": "KXNFLFFPTSLADDER-26DEC27JACDAL-JACTLAWRENCE16",
+      "side": "NO",
+      "px": 0.79
+     },
+     {
+      "ticker": "KXNFLFFPTSLADDER-26DEC27JACDAL-JACPWASHINGTON11",
+      "side": "NO",
+      "px": 0.83
+     },
+     {
+      "ticker": "KXNFLFFPTSLADDER-26DEC27JACDAL-DALJWILLIAMS33",
+      "side": "NO",
+      "px": 0.83
+     },
+     {
+      "ticker": "KXNFLFFPTSLADDER-26DEC27JACDAL-DALGPICKENS3",
+      "side": "NO",
+      "px": 0.84
+     },
+     {
+      "ticker": "KXNFLFFPTSLADDER-26DEC27JACDAL-DALDPRESCOTT4",
+      "side": "NO",
+      "px": 0.8
+     },
+     {
+      "ticker": "KXNFLFFPTSLADDER-26DEC27JACDAL-DALCLAMB88",
+      "side": "NO",
+      "px": 0.79
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2026-12-30T01:20:00Z",
+    "cr": null
+   },
+   {
+    "v": "V3",
+    "edge": 0.0066,
+    "pay": 1,
+    "event": "KXGOVTCUTS-28",
+    "title": "Will government spending decrease by $750 billion before 2028?",
+    "legs": [
+     {
+      "ticker": "KXGOVTCUTS-28-250",
+      "side": "YES",
+      "px": 0.013
+     },
+     {
+      "ticker": "KXGOVTCUTS-28-1000",
+      "side": "NO",
+      "px": 0.978
+     }
+    ],
+    "note": "",
+    "flag_unknown": false,
+    "close": "2029-03-31T15:00:00Z",
+    "cr": null
+   },
+   {
+    "v": "V7",
+    "edge": 0.00367,
+    "pay": 1,
+    "event": "KXSOLE-26DEC2618",
+    "title": "SOL price on Dec 26, 2026?",
+    "legs": [
+     {
+      "ticker": "KXSOLE-26DEC2618-B59.625",
+      "side": "YES",
+      "px": 0.17
+     },
+     {
+      "ticker": "KXSOLD-26DEC2618-T59.7499",
+      "side": "YES",
+      "px": 0.75
+     },
+     {
+      "ticker": "KXSOLD-26DEC2618-T59.4999",
+      "side": "NO",
+      "px": 0.05
+     }
+    ],
+    "note": "KXSOLE+KXSOLD",
+    "flag_unknown": false,
+    "close": "2026-12-26T23:00:00Z",
+    "cr": null
+   },
+   {
+    "v": "V1",
+    "edge": 0.01195,
+    "pay": 4,
+    "event": "KXNFLLADDERREC-26DEC27SFKC",
+    "title": "George Kittle Receptions Ladder",
+    "legs": [
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27SFKC-SFGKITTLE85",
+      "side": "NO",
+      "px": 0.72
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27SFKC-SFCMCCAFFREY23",
+      "side": "NO",
+      "px": 0.79
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27SFKC-KCTKELCE87",
+      "side": "NO",
+      "px": 0.75
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27SFKC-KCRRICE4",
+      "side": "NO",
+      "px": 0.81
+     },
+     {
+      "ticker": "KXNFLLADDERREC-26DEC27SFKC-KCKWALKER9",
+      "side": "NO",
+      "px": 0.86
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2026-12-29T21:25:00Z",
+    "cr": null
+   },
+   {
+    "v": "V5",
+    "edge": 0.00212,
+    "pay": 1,
+    "event": "KXIMPEACH-29",
+    "title": "Will the President be impeached before Jan 20, 2029?",
+    "legs": [
+     {
+      "ticker": "KXIMPEACH-29-JAN20",
+      "side": "YES",
+      "px": 0.71
+     },
+     {
+      "ticker": "KXIMPEACH-29-JAN01",
+      "side": "NO",
+      "px": 0.26
+     }
+    ],
+    "note": "If the U.S. House of Representatives has passed a bill impeaching the President of the United States after Issuance and before # (ET), then the market resolves to Yes.",
+    "flag_unknown": false,
+    "close": "2029-01-20T15:00:00Z",
+    "cr": null
+   },
+   {
+    "v": "V1",
+    "edge": 0.00364,
+    "pay": 3,
+    "event": "KXTSAXMASPEAKDAY-26",
+    "title": "Will December 28 be the busiest day for Christmas air travel?",
+    "legs": [
+     {
+      "ticker": "KXTSAXMASPEAKDAY-26-26DEC28",
+      "side": "NO",
+      "px": 0.97
+     },
+     {
+      "ticker": "KXTSAXMASPEAKDAY-26-26DEC27",
+      "side": "NO",
+      "px": 0.22
+     },
+     {
+      "ticker": "KXTSAXMASPEAKDAY-26-26DEC26",
+      "side": "NO",
+      "px": 0.99
+     },
+     {
+      "ticker": "KXTSAXMASPEAKDAY-26-26DEC23",
+      "side": "NO",
+      "px": 0.79
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2027-01-04T15:00:00Z",
+    "cr": null
+   },
+   {
+    "v": "V1",
+    "edge": 0.00736,
+    "pay": 10,
+    "event": "KXVENEZUELALEADER-26DEC31",
+    "title": "Will Vladimir Padrino L\u00f3pez be the head of state of Venezuela on Dec 31, 2026?",
+    "legs": [
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-RGRE",
+      "side": "NO",
+      "px": 0.999
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-NMAD",
+      "side": "NO",
+      "px": 0.014
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-MRUB",
+      "side": "NO",
+      "px": 0.999
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-MCM",
+      "side": "NO",
+      "px": 0.996
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-JROD",
+      "side": "NO",
+      "px": 0.999
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-JGUA",
+      "side": "NO",
+      "px": 0.999
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-EGON",
+      "side": "NO",
+      "px": 0.998
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-DRON",
+      "side": "NO",
+      "px": 0.999
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-DROD",
+      "side": "NO",
+      "px": 0.989
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-DJT",
+      "side": "NO",
+      "px": 0.999
+     },
+     {
+      "ticker": "KXVENEZUELALEADER-26DEC31-DFIG",
+      "side": "NO",
+      "px": 0.999
+     }
+    ],
+    "note": "",
+    "flag_unknown": true,
+    "close": "2026-12-31T14:59:00Z",
+    "cr": null
+   }
+  ],
+  "mid_price_false_gaps": {
+   "V2": 32,
+   "V3": 195,
+   "V7": 10,
+   "V1": 168,
+   "V4": 1,
+   "V5": 1,
+   "V6": 2
+  },
+  "placebo_wrong_way_round": 8399
+ },
+ "champion_chains": {
+  "counts": {
+   "pairs": 383,
+   "pairs quoted": 217,
+   "within 1c": 0,
+   "conference sums": 2
+  },
+  "gaps": [],
+  "closest": [
+   [
+    -0.0121,
+    "KXNHL",
+    "KXNHLWEST",
+    "SJ",
+    0.01,
+    0.02,
+    "KXNHL-27-SJ",
+    "KXNHLWEST-27-SJ"
+   ],
+   [
+    -0.0121,
+    "KXNHL",
+    "KXNHLWEST",
+    "ANA",
+    0.01,
+    0.02,
+    "KXNHL-27-ANA",
+    "KXNHLWEST-27-ANA"
+   ],
+   [
+    -0.0121,
+    "KXNHL",
+    "KXNHLEAST",
+    "BOS",
+    0.01,
+    0.02,
+    "KXNHL-27-BOS",
+    "KXNHLEAST-27-BOS"
+   ],
+   [
+    -0.0121,
+    "KXNBA",
+    "KXNBAWEST",
+    "DAL",
+    0.01,
+    0.02,
+    "KXNBA-27-DAL",
+    "KXNBAWEST-27-DAL"
+   ],
+   [
+    -0.016,
+    "KXNFLNFCEAST",
+    "KXNFLPLAYOFF",
+    "WAS",
+    0.04,
+    0.05,
+    "KXNFLNFCEAST-27-WAS",
+    "KXNFLPLAYOFF-27-WAS"
+   ],
+   [
+    -0.0173,
+    "KXNFLNFCEAST",
+    "KXNFLPLAYOFF",
+    "NYG",
+    0.94,
+    0.95,
+    "KXNFLNFCEAST-27-NYG",
+    "KXNFLPLAYOFF-27-NYG"
+   ],
+   [
+    -0.0227,
+    "KXSB",
+    "KXNFLNFCCHAMP",
+    "NYG",
+    0.01,
+    0.03,
+    "KXSB-27-NYG",
+    "KXNFLNFCCHAMP-27-NYG"
+   ],
+   [
+    -0.0241,
+    "KXNBA",
+    "KXNBAWEST",
+    "GSW",
+    0.02,
+    0.04,
+    "KXNBA-27-GSW",
+    "KXNBAWEST-27-GSW"
+   ],
+   [
+    -0.0334,
+    "KXSB",
+    "KXNFLAFCCHAMP",
+    "NE",
+    0.01,
+    0.04,
+    "KXSB-27-NE",
+    "KXNFLAFCCHAMP-27-NE"
+   ],
+   [
+    -0.0334,
+    "KXNHL",
+    "KXNHLWEST",
+    "STL",
+    0.01,
+    0.04,
+    "KXNHL-27-STL",
+    "KXNHLWEST-27-STL"
+   ],
+   [
+    -0.0334,
+    "KXNHL",
+    "KXNHLWEST",
+    "LA",
+    0.01,
+    0.04,
+    "KXNHL-27-LA",
+    "KXNHLWEST-27-LA"
+   ],
+   [
+    -0.0334,
+    "KXNHL",
+    "KXNHLEAST",
+    "BUF",
+    0.01,
+    0.04,
+    "KXNHL-27-BUF",
+    "KXNHLEAST-27-BUF"
+   ],
+   [
+    -0.0334,
+    "KXNBA",
+    "KXNBAWEST",
+    "POR",
+    0.01,
+    0.04,
+    "KXNBA-27-POR",
+    "KXNBAWEST-27-POR"
+   ],
+   [
+    -0.0334,
+    "KXNBA",
+    "KXNBAEAST",
+    "TOR",
+    0.01,
+    0.04,
+    "KXNBA-27-TOR",
+    "KXNBAEAST-27-TOR"
+   ],
+   [
+    -0.0334,
+    "KXNBA",
+    "KXNBAEAST",
+    "CLE",
+    0.01,
+    0.04,
+    "KXNBA-27-CLE",
+    "KXNBAEAST-27-CLE"
+   ]
+  ]
+ },
+ "polymarket_look": {
+  "counts": {
+   "events": 13254,
+   "markets": 90938,
+   "one-winner events": 2890,
+   "every-NO sets": 2636,
+   "every-YES sets": 279,
+   "chains by date": 573,
+   "chain pairs": 8237,
+   "chains steps": 225
+  }
+ },
+ "gap_life": {
+  "Kalshi alone": {
+   "sets_looked_at_in_the_real_books": 4,
+   "with_a_gap_at_first_look": 3,
+   "later": {
+    "3-8 min": "2 of 3 still there",
+    "8-15 min": "2 of 3 still there",
+    "15-25 min": "2 of 3 still there",
+    "25-40 min": "2 of 3 still there",
+    "40-70 min": "1 of 2 still there"
+   },
+   "median_profit_first_look": 0.74
+  },
+  "Kalshi against Polymarket": {
+   "sets_looked_at_in_the_real_books": 37,
+   "with_a_gap_at_first_look": 34,
+   "later": {
+    "1-3 min": "10 of 10 still there",
+    "3-8 min": "25 of 25 still there",
+    "8-15 min": "22 of 22 still there",
+    "15-25 min": "22 of 22 still there",
+    "25-40 min": "22 of 22 still there",
+    "40-70 min": "22 of 22 still there"
+   },
+   "median_profit_first_look": 1.13
+  },
+  "Polymarket alone": {
+   "sets_looked_at_in_the_real_books": 18,
+   "with_a_gap_at_first_look": 6,
+   "later": {
+    "1-3 min": "6 of 6 still there",
+    "8-15 min": "6 of 6 still there",
+    "15-25 min": "5 of 6 still there",
+    "25-40 min": "5 of 6 still there",
+    "40-70 min": "6 of 6 still there"
+   },
+   "median_profit_first_look": 0.13
+  }
+ },
+ "near_gaps_watched": {
+  "NEAR:KXNEXTSPEAKER-31": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0025
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0025
+   }
+  ],
+  "NEAR:KXNUMSHUTDOWNS-27JAN01": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0091
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0091
+   }
+  ],
+  "NEAR:KXRATECUTCOUNT-26DEC31": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0024
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0024
+   }
+  ],
+  "NEAR:KXGOLDVSSILVER-26DEC31": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0028
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0028
+   }
+  ],
+  "NEAR:KXEMERCUTS-26": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0024
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0024
+   }
+  ],
+  "NEAR:KXNCAAMBGAME-26DEC29UTRGVARK": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0028
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0028
+   }
+  ],
+  "NEAR:KXNCAAMBGAME-26DEC29SEAILL": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0014
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0014
+   }
+  ],
+  "NEAR:KXNCAAMBGAME-26DEC29DSURUTG": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0014
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0014
+   }
+  ],
+  "NEAR:KXHMONTHRANGE-26DEC": [
+   {
+    "utc": 1798326009,
+    "one_set": null
+   },
+   {
+    "utc": 1798328452,
+    "one_set": null
+   }
+  ],
+  "NEAR:KXNCAAMBGAME-26DEC29HCUOKST": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0028
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0028
+   }
+  ],
+  "NEAR:KXHOWMANYSPEAKERHOUSE-27JAN": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0025
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0025
+   }
+  ],
+  "NEAR:KXLLM1-26DEC31": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0062
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0062
+   }
+  ],
+  "NEAR:KXSENATEPAD-28": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0027
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0027
+   }
+  ],
+  "NEAR:KXPRESSTATE-NY-28": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0073
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0073
+   }
+  ],
+  "NEAR:KXPRESSTATE-CT-28": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0079
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0079
+   }
+  ],
+  "NEAR:KXNCAAWBGAME-26DEC28MORGODU": [
+   {
+    "utc": 1798326009,
+    "one_set": -0.0054
+   },
+   {
+    "utc": 1798328452,
+    "one_set": -0.0054
+   }
+  ]
+ },
+ "match": {
+  "pairs": 20429,
+  "close": 1048,
+  "same_date": 489,
+  "price_gap": 115
+ },
+ "unknown_flags": 7434,
+ "live_hourly_crypto": {
+  "reads": 52,
+  "with_gap": 0
+ },
+ "past_minutes_crypto": {
+  "BTC": {
+   "closes_checked": 27,
+   "minutes": 1620,
+   "minutes_with_gap": 8,
+   "gaps_of_1c_or_more": 0,
+   "largest_gap": 0.0098,
+   "longest_minutes_in_a_row": 1
+  },
+  "ETH": {
+   "closes_checked": 9,
+   "minutes": 540,
+   "minutes_with_gap": 0,
+   "gaps_of_1c_or_more": 0,
+   "largest_gap": 0,
+   "longest_minutes_in_a_row": 0
+  }
+ },
+ "past_minutes_index_close": {
+  "KXINX": {
+   "closes_checked": 3,
+   "minutes": 180,
+   "minutes_with_gap": 0,
+   "gaps_of_1c_or_more": 0,
+   "largest_gap": 0,
+   "longest_minutes_in_a_row": 0
+  },
+  "KXNASDAQ100": {
+   "closes_checked": 2,
+   "minutes": 120,
+   "minutes_with_gap": 0,
+   "gaps_of_1c_or_more": 0,
+   "largest_gap": 0,
+   "longest_minutes_in_a_row": 0
+  }
+ }
+}

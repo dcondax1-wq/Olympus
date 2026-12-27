@@ -1,7 +1,7 @@
 // OLYMPUS SETTINGS page (ES module): the controls over this phone's Olympus keys (settingscore.js has the rules), the storage manager,
 // the health shortcuts and the first-run tour. Text only through textContent; no network at all (a settings page must work offline);
 // keys and tokens are never read for display, exported, imported or cleared. window.SETTINGS is the test hook.
-import * as C from './settingscore.js?v=s13';
+import * as C from './settingscore.js?v=s14';
 
 const O = window.OLYMPUS || null, T = window.OLYMPUS_THEMES || null;
 const $ = (id) => document.getElementById(id);
@@ -21,7 +21,7 @@ function paintLite() {
   const lite = fxNow() === 'low' || fxNow() === 'off' || mq('(prefers-reduced-motion: reduce)');
   if (lite) root.setAttribute('data-lite', '1'); else root.removeAttribute('data-lite');
   $('lite').hidden = !lite;
-  $('lite').textContent = fxNow() === 'off' || mq('(prefers-reduced-motion: reduce)') ? 'STILL' : 'LITE';
+  $('lite').textContent = fxNow() === 'off' || mq('(prefers-reduced-motion: reduce)') ? 'Still' : 'Battery';
 }
 
 // ------------------------------------------------------------------------------------------------ tabs
@@ -88,7 +88,7 @@ const preview = (() => {
     }
     g.globalAlpha = 1;
     if (lv === 'off') { g.fillStyle = 'rgba(255,255,255,.55)'; g.font = '600 12px sans-serif'; g.textAlign = 'center'; g.fillText('Still: nothing moves', w / 2, hgt / 2 + 4); }
-    const tag = (lv === 'low' ? 'BATTERY · LITE' : lv === 'off' ? 'STILL' : lv === 'ultra' ? 'ULTRA 4K' : lv.toUpperCase()) + ' · ' + n + ' motes';
+    const tag = (lv === 'low' ? 'Battery' : lv === 'off' ? 'Still' : lv === 'ultra' ? 'Ultra 4K' : 'High') + (n ? ' · ' + n + ' dots' : '');
     if ($('fxTag').textContent !== tag) $('fxTag').textContent = tag;      // perf v2: a DOM write only when it changes (it ran 30 times a second)
   }
   // perf v2 (2026-11-14): the preview moves only while it is on screen and someone is using the page (a touch, a key, a scroll, or the first
@@ -223,7 +223,7 @@ function soundTest() {
   const s = SFX(); let said = 'Played the success cue';
   try {
     if (!s) said = 'The sound kit did not load';
-    else { if (s.unlock) s.unlock(); if (s.state && s.state().muted) said = 'Sounds are switched off above'; else if (s.sound && !s.sound()) said = 'Silent: Auto stays quiet in LITE, reduced motion and battery saver. Choose On to hear it'; else if (!s.play('success')) said = 'Silent: this browser has no sound yet'; }
+    else { if (s.unlock) s.unlock(); if (s.state && s.state().muted) said = 'Sounds are switched off above'; else if (s.sound && !s.sound()) said = 'Silent: Auto stays quiet on Battery quality, with reduced motion and battery saver. Choose On to hear it'; else if (!s.play('success')) said = 'Silent: this browser has no sound yet'; }
   } catch (_) { said = 'Silent: this browser has no sound'; }
   $('soundTestNote').textContent = said;
 }
@@ -306,10 +306,11 @@ function renderRecords() {
   let where = ''; try { where = location.origin; } catch (_) { where = ''; }
   $('addrNow').textContent = 'This phone is saving under: ' + (where || 'this site') + ' (' + rep.present + ' of your records here, ' + C.fmtBytes(rep.bytes) + ').';
   for (const r of rep.rows) {
+    if (!r.present && C.CURRENT_KEYS.indexOf(r.key) < 0) continue;
     const li = h('li'); li.setAttribute('data-key', r.key); li.setAttribute('data-present', r.present ? '1' : '0');
     li.appendChild(h('b', null, r.app));
     li.appendChild(h('small', 'about', r.what));
-    li.appendChild(h('small', null, r.present ? r.key + ' · ' + C.fmtBytes(r.bytes) : r.key + ' · not used yet'));
+    li.appendChild(h('small', null, r.present ? C.fmtBytes(r.bytes) + ' saved' : 'Nothing saved yet'));
     ul.appendChild(li);
   }
 }

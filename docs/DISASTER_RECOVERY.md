@@ -1,5 +1,8 @@
 # OLYMPUS disaster recovery: how to get EVERYTHING back (written 2026-11-08 after the GitHub account was suspended)
 
+> **Check the date.** From 2026-11-08. Since then: the one home is `dcondax1-wq/Olympus` branch `pc`, the site is GitHub Pages (`docs/DATA_FLOW.md`),
+> the crypto Kalshi bot on the Oracle server is retired (`docs/KALSHI.md`), and the PC is rebuilt with SETUP_EVERYTHING + RESTORE_NEW_PC (`docs/HANDS_FREE.md`).
+
 Read this first if the repo, the site, the bots' reporting or an account is gone. Everything below needs only files you already hold.
 
 ## What lives where (and what depends on what)

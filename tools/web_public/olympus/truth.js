@@ -174,7 +174,7 @@ function loadPcFeed() {
   if (!pcFeedP) {
     pcFeedP = new Promise((res) => {
       try {
-        const s = document.createElement('script'); s.src = new URL('../pc_feed.js?v=n16', import.meta.url).href; s.async = true;
+        const s = document.createElement('script'); s.src = new URL('../pc_feed.js?v=n17', import.meta.url).href; s.async = true;
         s.onload = () => res(window.PC_FEED || null); s.onerror = () => res(null); document.head.appendChild(s);
       } catch (e) { res(null); }
     });
@@ -192,4 +192,20 @@ export async function withPcFeed(home) {
     // the PC's own account list rides along (extraOf reads it: Zlarior 25K #2 is not a board card), only when it is the newer word
     return out !== home && Array.isArray(lite.accounts) ? { ...out, pc_accounts: lite.accounts, pc_accounts_t: num(lite.t) } : out;
   } catch (e) { return home; }
+}
+
+/** board/board.json (the numbers of the PC's last report) -> rows in the accountsOf shape, for the days the PC is off and home.json has no account at all.
+ *  today is null (a last report has no "today"), src 'report', t = when the PC sent it. Junk -> []. */
+export function reportRows(b) {
+  const out = [];
+  for (const a of Array.isArray(obj(b).accounts) ? b.accounts : []) {
+    if (!isObj(a) || a.status !== 'live' || !/^(eval|funded)$/.test(String(a.stage)) || num(a.balance) == null) continue;
+    const m = /(\d+)\s*k\b/i.exec(String(a.plan || '')); if (!m) continue;
+    const size = m[1] + 'K', start = +m[1] * 1000, mll = size === '50K' ? 2000 : 1000, funded = a.stage === 'funded', balance = num(a.balance), tb = num(a.target_balance);
+    const target = tb != null && tb > start ? tb - start : size === '50K' ? 3000 : 1500, atlas = a.key === 'atlas';
+    out.push({ key: a.key === 'zlarior' ? 'lit' : String(a.key), id: String(a.key), name: String(a.name || a.key).slice(0, 40), bot: atlas ? 'ATLAS' : 'LIT', size, has: true, room: num(a.room) == null ? null : Math.max(0, Math.min(mll, num(a.room))),
+      mll, balance, floor: num(a.floor), start, today: null, week: null, dll: null, dllUsed: 0, toTarget: funded ? null : num(a.to_pass), target, profit: balance - start, kind: funded ? 'funded' : 'eval', status: 'last report',
+      paper: false, t: num(a.src_t), src: 'report' });
+  }
+  return out;
 }

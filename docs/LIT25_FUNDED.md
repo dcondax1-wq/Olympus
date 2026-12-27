@@ -1,5 +1,8 @@
 # Zlarior on the funded 25K (OFF until you say)
 
+> **Check the date.** From 2026-11-17. Step 1 is done: ATLAS has been on the funded 25K since then. The switch itself (step 2) is off unless you turned it on: `python -X utf8 -m engine.lit25 --status`.
+> What is live or paused now: the first hard rule in `CLAUDE.md`, then `STATE.md`.
+
 ATLAS's 25K showed **$26,946.10** on 2026-11-17 (target $26,500): the eval passed and MFFU locked it.
 This switch lets Zlarior (LIT) trade the new **funded** 25K next to ATLAS. It is **OFF**.
 

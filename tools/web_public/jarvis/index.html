@@ -27,8 +27,8 @@
   if (h || !sa || sessionStorage.getItem('olympus.home.v1')) return;
   sessionStorage.setItem('olympus.home.v1', '1'); location.replace('../renaissance/home.html');
 } catch (e) { /* stay */ } })();</script>
-<script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p3';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
-<script src="../renaissance/theme.js?v=10"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
+<script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/perf.js?v=p4';document.head.appendChild(s)})</script><!-- day-olyperf: OlyPerf after load (eager-JS budget); the globe + frame probe use it -->
+<script src="../renaissance/theme.js?v=11"></script><!-- the light / dark switch (owner 2026-12-17): ONE choice for the whole app (localStorage 'ren.theme'), on <html data-scheme> before the first paint (parser-blocking, before every stylesheet); JARVIS keeps its own data-theme (data-theme-own). After the launch guard (the first script: tests.test_home_six) and the perf.js loader (before the first external script: tests.test_oly_perf) -->
 <title>Jarvis</title>
 <meta name="description" content="J.A.R.V.I.S.: your assistant and the home screen for all your projects. Switch between Jarvis and Zenith in one tap, plus the Planner, Kalshi and the rest.">
 <meta name="theme-color" content="#000000">
@@ -148,10 +148,10 @@ window.addEventListener('error', function (e) {
      page) was remembered for up to 6 h and Jarvis kept saying "not connected" after the bot published. A tap (Refresh) asks at once too.
      async: the file lives in ../olympus/, outside Jarvis's worker, so its saved copy cannot answer for it; a blocking tag made a slow
      network hold the whole start one more round trip (6-12 s). A fetch before it arrives is just one real try, as before quiet-net. -->
-<script src="../olympus/quiet-net.js?v=q9" data-fresh="site:kalshi.json" async></script>
+<script src="../olympus/quiet-net.js?v=q10" data-fresh="site:kalshi.json" async></script>
 <!-- the PC feed (night A sync): the bots' numbers straight from the PC (ntfy, tools/pc_report.py), the same feed the Gate, the hubs and Zenith use;
      data.js lays it over live.json when it is newer. Async: never waited on by the start (a slow network must not hold Jarvis); the next refresh uses it. -->
-<script src="../pc_feed.js?v=n16" id="pcFeedJs" async></script>
+<script src="../pc_feed.js?v=n17" id="pcFeedJs" async></script>
 <script src="../olympus/themes.js?v=o14" id="olyThemesJs" async></script>
 <script src="../olympus/sfx.js?v=s5" id="olySfxJs" async></script>
 <script src="../olympus/a11y.js" async></script>
@@ -1518,10 +1518,10 @@ ready.vault = Promise.all([load('obsidian', './obsidian.js', (m) => typeof m.cre
     addTodos: (list) => { let n = 0; for (const t of list || []) if (assistant && assistant.addTodo) { assistant.addTodo(t); n++; } return n; },       // "pull my tasks from Obsidian" (memory.js; asks first)
     todos: () => (assistant ? assistant.todos() : []) }); } return vault; }).catch(() => null);
 // the business answers (biz.js, day-jarvis 2026-11-20): accounts, trades, room, payout, news, to-do, Kalshi from the real feeds, before the brain
-ready.biz = load('biz', './biz.js?v=b21', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
+ready.biz = load('biz', './biz.js?v=b22', (m) => typeof m.ask === 'function' && typeof m.match === 'function');
 // the dashboards' answers (night-jarvis 2026-12-13, answers.js): the same files Trading / MFFU / Planner / Agency / Money read, the exact number
 // and a one-tap "Open <page>" link, asked FIRST for what they own; unsure = the search index's top hits instead of "I don't know"
-ready.answers = load('answers', './answers.js?v=19', (m) => typeof m.createAnswers === 'function');
+ready.answers = load('answers', './answers.js?v=20', (m) => typeof m.createAnswers === 'function');
 let jAns = null;
 // the Planner's day through Jarvis's own reader (data.js plannerDay: its 'planner.today.v1' summary when it is today's, else what the Planner
 // saved / synced), so "what's on today" says the same day whichever of answers.js and the brain answers
@@ -2564,7 +2564,7 @@ function fallbackBrain({ getFacts }) {
     // "how's blitz", "blitz room" ...: BLITZ alone; otherwise every account
     const onlyBz = /\bblitz\b/.test(q) && !/\b(zlarior|atlas|bots|all)\b/.test(q);
     const bz = v && v.blitz, bzOff = bz && (bz.off || bz.room == null);
-    const bzWhy = () => (globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz') ? 'BLITZ is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.' : bz ? `BLITZ: ${bz.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (bz.status || 'not reporting')}.` : 'BLITZ: no account C card in the live feed yet.');
+    const bzWhy = () => (globalThis.OLY_HIDDEN && globalThis.OLY_HIDDEN.has('blitz') ? 'The paper scalper is hidden for now (only Zlarior and ATLAS are shown): it still runs on paper on the PC, never routed.' : bz ? `BLITZ: ${bz.off ? 'account C is off on the PC (paper only until its own 25K is set up)' : 'its eval is ' + (bz.status || 'not reporting')}.` : 'BLITZ: no account C card in the live feed yet.');
     const pick = (lit, atl, blz) => (onlyBz ? [blz || bzWhy()] : [lit, atl, blz]).filter(Boolean).join('\n');
     if (/\b(room|floor|drawdown|max loss)\b/.test(q)) {
       if (!v) return need();
@@ -3926,9 +3926,9 @@ if ('serviceWorker' in navigator) {
 <script type="module" src="./backdrop.js?v=b12"></script>
 <script type="module" src="./portal.js?v=p4"></script>
 <script src="./welcome.js?v=w3" defer></script>
-<script type="module" src="./transitions.js?v=t10"></script>
-<script type="module" src="./briefing.js?v=r4"></script>
-<script src="../olympus/zeus_core.js?v=24" defer></script>
+<script type="module" src="./transitions.js?v=t11"></script>
+<script type="module" src="./briefing.js?v=r5"></script>
+<script src="../olympus/zeus_core.js?v=25" defer></script>
 <script src="../olympus/doors.js?v=d16" defer></script>
 <script type="module" src="./home-cards.js?v=hc4"></script>
 <script src="./home-motion.js?v=m3" defer></script><!-- night-dash3dB 2026-12-07: the home cards float, lean and flip in 3D (no extra WebGL) -->
@@ -3938,7 +3938,7 @@ if ('serviceWorker' in navigator) {
   var go = function () { import('./globe.js?v=g1p').catch(function () { /* no globe: the card keeps its painted planet */ }); };
   window.addEventListener('load', function () { (window.requestIdleCallback || function (f) { setTimeout(f, 200); })(go, { timeout: 2000 }); });
 })();</script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';s.dataset.page='jarvis';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- olyfx -->
 <script>addEventListener('load',function(){var s=document.createElement('script');s.src='../olympus/meter.js';document.head.appendChild(s)})</script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings), after load: eager-JS budget -->
 </body>
 </html>

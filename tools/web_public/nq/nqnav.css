@@ -3,7 +3,7 @@
  * .nqn-tab rules stay for the v5 lab frame (x-frame.js). Every motion is off under prefers-reduced-motion. */
 :root {
   --nqn-bg: rgba(15, 16, 18, .82); --nqn-card: #1a1b1e; --nqn-line: #2a2d31; --nqn-line2: rgba(255, 255, 255, .12); --nqn-glow: #a7acb3;
-  --nqn-gold: #4baff1; --nqn-mint: #77db89; --nqn-red: #e0918a; --nqn-text: #eef0f3; --nqn-dim: #a7acb3;
+  --nqn-gold: var(--acc-ink, #4baff1); --nqn-mint: #77db89; --nqn-red: var(--neg-ink, #e0918a); --nqn-text: #eef0f3; --nqn-dim: #a7acb3;
   --nqnav-h: calc(60px + env(safe-area-inset-bottom, 0px));
 }
 

@@ -111,7 +111,7 @@
     if (!k) { box.textContent = 'No Kalshi data in this plan.'; dl.textContent = ''; return; }
     box.textContent = k.status + '. Not counted in any number above. Proven only after ' + k.proof_bar + '.';
     const m = Array.isArray(k.month_if_held) ? k.month_if_held : [];
-    kv(dl, [['If it holds up, at ' + usd(k.bet) + ' a bet', (m.length ? usd(m[0]) + '-' + usd(m[1]) + ' a month' : '-') + ' (past weeks: ' + usd(k.week_in_sample) + ' a week, the last 4 weeks ' + usd(k.week_last4) + ')'],
+    kv(dl, [['If it held up, at ' + usd(k.bet) + ' a bet', (m.length ? usd(m[0]) + '-' + usd(m[1]) + ' a month' : '-') + ' (past weeks: ' + usd(k.week_in_sample) + ' a week, the last 4 weeks ' + usd(k.week_last4) + ')'],
       ['Normal bad stretch', usd(k.deepest_dip) + ' (worst day ' + usd(k.worst_day) + ', the newest week ' + usd(k.newest_week) + ')'],
       ['Keep in the Kalshi account', 'at least ' + usd(k.bankroll)]]);
     hook.k8 = true;
@@ -156,7 +156,7 @@
     const big = $('aoBig'); big.textContent = usd(r.usd_month); big.appendChild(el('small', null, ' a month'));
     $('aoNote').textContent = 'Average over 6 months if you say yes to ATLAS. After MFFU\'s cut, no new evals bought. ' + usd(r.net_month) + ' a month is left after the 30% tax pot.';
     kv($('aoSum'), [['6 months in all: bad 10 in 100 / middle / good 10 in 100', usd(r.p10_6m) + ' / ' + usd(r.p50_6m) + ' / ' + usd(r.p90_6m)],
-      ['Any payout by Jan 31', pct(r.pay_jan)], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
+      ['Any payout by Jan 31', pct(r.pay_jan) + (mkt !== 'REF' && AO.rows.H1 && AO.rows.H2 ? ' (Jan-Jun and Jul-Dec 2026 together: the 39 in 100 above)' : '')], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
     const box = $('aoAcc'); box.textContent = '';
     for (const [, a] of A) {
       const s = el('section'); s.appendChild(el('h3', null, a.name)); s.appendChild(el('p', 'usd', usd(a.usd_6m) + ' in 6 months'));
@@ -213,7 +213,7 @@
     kalshi(D.kalshi_k8);
     // the running total + month by month
     fan(F.months);
-    $('fanNote').textContent = 'Gold line = the middle case; band = bad 10 in 100 to good 10 in 100. Every account trades the same signals, so a bad stretch hits all of them at once.';
+    $('fanNote').textContent = 'Bright line = the middle case; band = bad 10 in 100 to good 10 in 100. Every account trades the same signals, so a bad stretch hits all of them at once.';
     const tb = $('mon').tBodies[0]; tb.textContent = '';
     F.months.forEach((r, i) => {
       const tr = el('tr');
@@ -225,7 +225,7 @@
     });
     $('foot').textContent = 'ESTIMATE from ' + D.n + ' simulated 6-month runs a market, every account on the same days, from tonight\'s balances. '
       + '2026 markets made money; the 2021-25 market made about $0 (most evals never pass), so treat the 2026 numbers as the good case. '
-      + 'Every number assumes the PC trades every weekday. Rebuilt by ' + (D.built_by || 'tools/money/money_plan.py') + '. Not tax advice.';
+      + 'Every number assumes the PC trades every weekday. Not tax advice.';
     $('status').textContent = (D.hold ? 'ON HOLD: trading is off (your call) and LIT is paused. The numbers below assume both bots trading. ' : '') + 'Plan made ' + day(D.date) + ' from tonight\'s balances: ' + (D.now || []).filter((r) => r.balance != null).map((r) => r.name + ' ' + usd(r.balance)).join(', ') + '.';
     atlasOnly();
     Object.assign(hook, { ok: true, mkt, five, hero: F.cash_m });

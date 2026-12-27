@@ -7,7 +7,7 @@
  * the front with how far today sits above / below it and how often a reading like today's flipped within a week; the run of days in
  * today's regime glows (the streak); the sheet says in plain words what dealers do today, the next-day NQ range after similar readings
  * (gamma.json next_range, NQ futures bars) and the dark-pool index 5-day vs 20-day average (gamma.json dix). */
-import { boot, json, put, H, THREE } from './hubs.js?v=8';
+import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { studio, Grade, backdrop, mirror, RIPPLE } from './film.js?v=1';
 
 const W = 7.5, D = 20;               // field width (x) and depth (z: days)

@@ -1,0 +1,50 @@
+/* Economy + Release days (wave 12-26, d-macro): the words behind More. Space and hairlines group, no boxes in boxes. */
+body.hub { --mc-f: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --mc-up: #7CE9FF; --mc-dn: #FF9A8F; }
+:where(:root[data-theme="light"]) body.hub { --mc-up: #0B5A8C; --mc-dn: #A8291B; }
+.mc-box { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--hub-hair); }
+.mc-box h2 { margin: 0 0 8px; font: 600 16px/22px var(--mc-f); letter-spacing: -.01em; color: var(--hub-ink); }
+.mc-p { margin: 0; font: 400 14px/21px var(--mc-f); color: var(--hub-ink); max-width: 62ch; text-wrap: pretty; }
+.mc-n { margin: 8px 0 0; font: 400 13px/19px var(--mc-f); color: var(--hub-dim); max-width: 64ch; }
+.mc-t { width: 100%; border-collapse: collapse; margin-top: 12px; font: 500 13px/18px var(--mc-f); font-variant-numeric: tabular-nums; color: var(--hub-ink); }
+.mc-t th { font-weight: 500; color: var(--hub-dim); text-align: right; padding: 0 0 6px 8px; vertical-align: bottom; }
+.mc-t td { text-align: right; padding: 8px 0 8px 8px; border-top: 1px solid var(--hub-hair); }
+.mc-t :is(th, td):first-child { text-align: left; padding-left: 0; }
+.mc-t small { display: block; font-size: 13px; font-weight: 400; color: var(--hub-dim); }
+.mc-t .up { color: var(--mc-up); } .mc-t .dn { color: var(--mc-dn); }
+.mc-k { display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--k); }
+.mc-sp { display: block; width: 84px; height: 24px; margin-left: auto; overflow: visible; }
+.mc-sp path { fill: none; stroke: var(--hub-ink); stroke-width: 1.5; stroke-linejoin: round; } .mc-sp circle { fill: var(--hub-acc-ink); }
+/* the filter: one row, the whole width, 44 px */
+.mc-seg { display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 12px; background: var(--hub-hair); }
+.mc-seg button { flex: 1; min-height: 44px; padding: 0 4px; border: 0; border-radius: 8px; background: none; color: var(--hub-dim); font: 500 14px/18px var(--mc-f); cursor: pointer; }
+.mc-seg button[aria-pressed="true"] { background: var(--hub-ink); color: #0A0C10; }
+:where(:root[data-theme="light"]) .mc-seg button[aria-pressed="true"] { color: #FFFFFF; }
+.mc-seg button:focus-visible { outline: 2px solid var(--hub-acc-ink); outline-offset: 2px; }
+/* how long it stays fast */
+.mc-c { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
+.mc-c text { font: 500 14.5px/1 var(--mc-f); fill: var(--hub-dim); } .mc-c text.hot { fill: var(--hub-ink); font-weight: 600; }
+.mc-c rect { fill: var(--hub-hair2); } .mc-c rect.hot { fill: var(--hub-acc-ink); } .mc-c line { stroke: var(--hub-dim); stroke-width: 1; stroke-dasharray: 3 3; }
+/* 3D labels: name small, number big; no chip border */
+.hub-tag:has(.mc-tag)::before { display: none; }
+.hub-tag:has(.mc-tag) > span { padding: 0; border: 0; background: none; }
+.hub-tag span.mc-tag { display: block; padding: 2px 8px; border: 0; border-radius: 8px; background: rgba(2, 6, 10, .6); letter-spacing: 0; text-transform: none; }
+.mc-tag b { display: block; font: 600 17px/20px var(--mc-f); letter-spacing: -.01em; color: #F4F6F8; font-variant-numeric: tabular-nums; }
+.mc-tag i { display: block; font: 500 13px/16px var(--mc-f); letter-spacing: 0; color: var(--tag-c); }
+.mc-tag.is-s b { font: 500 13px/16px var(--mc-f); }
+body.hub-nogl:not(.has-one) .mc-box { display: none; }   /* nothing loaded: no empty headings */
+@media (max-width: 899px) { body.hub.sheet-open .hub-card { background: #0A0C10; } :where(:root[data-theme="light"]) body.hub.sheet-open .hub-card { background: #FFFFFF; } }
+.mc-nm { white-space: nowrap; } .mc-t small, .mc-t td:not(:first-child) { white-space: nowrap; } .mc-t td:first-child small { white-space: normal; }
+@media (max-width: 899px) { body.has-fold .hub-card:not(.is-open) .mc-leg { display: none; } }   /* folded: the labels in the 3D view say it */
+.mc-leg { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 8px 0 0; font: 400 13px/19px var(--mc-f); color: var(--hub-dim); }
+body.hub-nogl .hub-fallback { box-sizing: border-box; inset: 84px 16px auto; margin: 0 auto; width: max-content; max-width: min(340px, calc(100vw - 32px)); padding: 12px 16px; border-radius: 12px; background: rgba(2, 6, 10, .88); color: #F4F6F8; font: 500 14px/20px var(--mc-f); letter-spacing: 0; text-transform: none; }
+.mc-gap { margin-top: 16px; }
+/* a short phone (iPhone SE): one line per label so all eight stand at their rods, and the whole folded sheet with its buttons fits */
+@media (max-width: 899px) and (max-height: 700px) {
+  body.hub-economy .hub-tag span.mc-tag { display: flex; align-items: baseline; gap: 6px; padding: 0 6px; }
+  body.hub-economy .hub-tag span.mc-tag > * { font-size: 13px; line-height: 20px; }
+  body.hub .hub-scrub-k { display: none; }
+  body.has-fold .hub-card { padding-top: 10px; }
+  body.has-fold .hub-card:not(.is-open) { max-height: 56vh; }
+  body.hub .hub-scrub { margin-top: 4px; }
+  body.hub .hub-one { margin-top: 4px; }
+}

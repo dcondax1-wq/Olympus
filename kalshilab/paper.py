@@ -9,7 +9,7 @@ import time
 
 from . import risk
 from .api import ApiError
-from .base import num
+from .base import num, when
 from .scanner import legs_of, price_it, public
 
 
@@ -61,11 +61,11 @@ class Paper:
 
     # ------------------------------------------------------------ write
     def record(self, sigs, at):
-        """New PAPER / WATCH signals, once a day each, before anything is known about the result."""
+        """New PAPER / WATCH signals, once a day each, before anything is known about the result. A rule on trial writes its skipped windows too."""
         seen = {(r["sig"]["id"], r["at"][:10], r["sig"]["decision"]) for r in self.led.kind("signal")}
         n = 0
         for s in sigs:
-            if s["decision"] != "PASS" and (s["id"], at[:10], s["decision"]) not in seen:
+            if (s["decision"] != "PASS" or s.get("test")) and (s["id"], at[:10], s["decision"]) not in seen:
                 self.led.add("signal", at, sig=public(s))
                 n += 1
         return n
@@ -87,27 +87,44 @@ class Paper:
             z = risk.size(s, pf, pol)
             n = min(s["qty"], z["count"])
             x = fills = None
-            if n < 1:
+            if s.get("until") and ctx.now > when(s["until"]):
+                n, why = 0, "too late: the bet's time was over"
+            elif n < 1:
                 why = z["limit"]
             while n >= 1:
                 x, fills = price_it(s, ctx, n, self.cfg["paper"]["depth_share"], None if s.get("legs") else s["maxPrice"])
-                if x and x["net"] >= pol["min_net_edge"]:
+                if x and (s.get("test") or x["net"] >= pol["min_net_edge"]):
                     break
                 why, x = fills if x is None else "the edge was gone on the second look", None
                 n //= 2
             if x is None:
                 missed += 1
                 if (s["id"], at[:10]) not in missed_today:
-                    self.led.add("miss", at, sid=s["id"], strategy=s["strategy"], why=why)
+                    more = {"stuck": round(self.stuck(s, ctx, min(s["qty"], z["count"])), 4)} if s.get("legs") else {}
+                    self.led.add("miss", at, sid=s["id"], strategy=s["strategy"], why=why, **more)
                 continue
             cost, fee = sum(f.cost + f.fee for f in fills), sum(f.fee for f in fills)
             legs = [{"ticker": g["ticker"], "side": g["side"].upper(), "avg": round(f.avg, 6), "fee": round(f.fee, 6)} for g, f in zip(legs_of(s), fills)]
             self.led.add("open", at, pos=f"P{len(self.led.rows)}", sid=s["id"], strategy=s["strategy"], level=s["level"], event=s["event"], group=s["group"],
                          category=s["category"], title=s["title"], contract=s["contract"], side=s["side"], qty=n, legs=legs, payout=pay, cost=round(cost, 6),
-                         fee=round(fee, 6), slip=round((x["avg"] - s["price"]) * n * pay, 6), fair=round(s["fair"], 6), lo=round(s["lo"], 6), ev=round(x["net"] * n * pay, 6), settles=s["settles"])
+                         fee=round(fee, 6), slip=round((x["avg"] - s["price"]) * n * pay, 6), fair=round(s["fair"], 6), lo=round(s["lo"], 6), ev=round(x["net"] * n * pay, 6), settles=s["settles"], **({"version": s["version"]} if s.get("version") else {}))
+            for g, f in zip(legs_of(s), fills):
+                ctx.books[g["ticker"]].take(g["side"], f.levels)
             pf.add(s, cost)
             opened += 1
         return opened, missed
+
+    def stuck(self, s, ctx, n):
+        """What a missed set would really have cost: the legs that were still there are bought, then sold again at the bids, fees both ways.
+        Written down, not taken from the paper account: Kalshi has no all-or-nothing order over several markets."""
+        lost = 0.0
+        for g in s["legs"]:
+            bk, ev = ctx.books.get(g["ticker"]), ctx.by_market.get(g["ticker"], (None, None))[1]
+            f = bk.walk(g["side"], n, g.get("limit"), self.cfg["paper"]["depth_share"]) if bk and ev else None
+            if f and f.count:
+                back, fee = bk.sale(g["side"], f.count), ctx.fees(ev)
+                lost += f.cost - back + float(fee.order_fee(f.levels)) + (float(fee.order_fee([(round(back / f.count, 4), f.count)], sell=True)) if back else 0.0)
+        return lost
 
     def settle(self, api, at):
         """Close what Kalshi has finalized, and write down how every recorded forecast came out. Voids pay Kalshi's own settlement value."""
@@ -116,7 +133,7 @@ class Paper:
         watch = {}
         for r in self.led.kind("signal"):
             s = r["sig"]
-            if s["side"] != "SET" and s["id"] not in done and s["id"] not in watch:
+            if s["side"] != "SET" and s["id"] not in done and (s["id"] not in watch or (watch[s["id"]].get("price") is None and s.get("price") is not None)):   # skipped first, priced later: score the price
                 watch[s["id"]] = s
         need = {g["ticker"] for p in st["open"].values() for g in p["legs"]} | {s["ticker"] for s in watch.values() if str(s.get("closes") or "")[:19] <= at[:19]}
         if not need:
@@ -138,11 +155,11 @@ class Paper:
         for sid, s in watch.items():
             if s["ticker"] in val:
                 v = val[s["ticker"]]
-                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s["price"], won=v if s["side"].upper() == "YES" else round(1 - v, 4))
+                self.led.add("outcome", at, sid=sid, strategy=s["strategy"], category=s.get("category"), fair=s["fair"], price=s.get("price"), mid=s.get("mid"), **({"version": s["version"]} if s.get("version") else {}), won=v if s["side"].upper() == "YES" else round(1 - v, 4))
         return n
 
     def mark(self, ctx, at):
-        """Value open positions at what they could be sold for now (the bid; nobody bidding = zero)."""
+        """Value open positions at what they could be sold for now (the bids, as deep as they go; nobody bidding = zero)."""
         st = self.state()
         tick = [g["ticker"] for p in st["open"].values() for g in p["legs"]]
         val, blind = 0.0, 0
@@ -152,7 +169,7 @@ class Paper:
             except ApiError:
                 blind = 1
             for p in st["open"].values():
-                one = sum((ctx.books[g["ticker"]].bid(g["side"]) or 0.0) for g in p["legs"] if g["ticker"] in ctx.books)
+                one = sum(ctx.books[g["ticker"]].sale(g["side"], p["qty"]) for g in p["legs"] if g["ticker"] in ctx.books) / p["qty"]
                 self.marks[p["pos"]] = one
                 val += p["qty"] * one
         if blind:                                        # no prices: do not write a wrong number into the record

@@ -1,0 +1,36 @@
+/* The Voice page (jarvis/voice.html). Black and ice blue like the JARVIS room; its own light side. One scale: 4 8 12 16 24 32 48. */
+:root { --bg: #000; --ink: #F4F8FF; --ink2: #B9C6E0; --line: rgba(143, 211, 255, .2); --fill: #0B1120; --acc: #8FD3FF; --on: #03141F; --rest: #33506B; --bad: #FF9AA6;
+  --thm-ink: var(--ink); --thm-line: transparent; --thm-bg: transparent; --f: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; color-scheme: dark; }
+:root[data-scheme="light"] { --bg: #FFF; --ink: #0A1420; --ink2: #46566B; --line: rgba(10, 60, 100, .18); --fill: #EEF5FA; --acc: #0B6394; --on: #FFF; --rest: #A9C3D6; --bad: #B3261E; color-scheme: light; }
+* { box-sizing: border-box; } [hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 16px/1.45 var(--f); -webkit-text-size-adjust: 100%; padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 48px); }
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; } button, input { font: inherit; color: inherit; } button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--acc); outline-offset: 3px; }
+.top { position: sticky; top: 0; z-index: 3; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 4px) 8px 4px; background: var(--bg); }
+.top h1 { text-align: center; font-size: 17px; font-weight: 600; } .ic { display: grid; place-items: center; width: 48px; height: 48px; color: inherit; }
+svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } .main svg { fill: currentColor; stroke: none; }
+main { max-width: 1120px; margin: 0 auto; padding: 0 20px; display: grid; gap: 32px; }
+.hero { text-align: center; padding-top: 16px; } .hero h2 { font-size: 48px; line-height: 1.05; letter-spacing: -.03em; font-weight: 650; } .sub { margin-top: 8px; color: var(--ink2); }
+#wave { display: block; width: calc(100% + 40px); margin: 16px -20px 0; height: 168px; }
+.cap { min-height: 4.2em; max-width: 34ch; margin: 12px auto 0; font-size: 18px; line-height: 1.4; text-wrap: balance; color: var(--ink); } .cap span { color: var(--ink2); transition: color .14s linear; } .cap span.on { color: var(--ink); }
+.main { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 200px; height: 52px; margin-top: 12px; padding: 0 28px 0 22px; border: 0; border-radius: 26px; background: var(--acc); color: var(--on); font-weight: 600; font-size: 17px; }
+.main:active, .second:active { transform: scale(.97); } .main, .second { transition: transform .14s ease-out; }
+.side { display: grid; gap: 24px; align-content: start; min-width: 0; }
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pick button { min-width: 0; padding: 12px 8px 10px; border: 1.5px solid var(--line); border-radius: 16px; background: none; font-weight: 600; } .pick canvas { display: block; width: 100%; height: 32px; margin-bottom: 8px; }
+.pick small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; color: var(--ink2); }
+.pick [aria-checked="true"] { border-color: var(--acc); background: var(--fill); }
+.pick button { display: flex; flex-direction: column; align-items: center; } .real { display: grid; gap: 12px; } .real p, .note { color: var(--ink2); font-size: 15px; } .real p b { color: var(--ink); font-weight: 600; } .real p[data-bad="1"] { color: var(--bad); }
+.second { min-height: 48px; padding: 0 20px; border: 1.5px solid var(--acc); border-radius: 24px; background: none; color: var(--acc); font-weight: 600; }
+.bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; } .bar i { display: block; height: 100%; background: var(--acc); transform: scaleX(0); transform-origin: 0 0; transition: transform .25s linear; }
+.rows { border-top: 1px solid var(--line); } .rows > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.rows small { display: block; color: var(--ink2); font-size: 13px; line-height: 1.35; } .rows dd { flex: none; }
+.seg { display: flex; padding: 2px; border-radius: 14px; background: var(--fill); } .seg button { min-width: 52px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 12px; background: none; color: var(--ink2); font-size: 15px; } .seg [aria-checked="true"] { background: var(--acc); color: var(--on); font-weight: 600; }
+.sw { appearance: none; -webkit-appearance: none; position: relative; width: 64px; height: 44px; margin: 0; background: none; cursor: pointer; } .sw::before { content: ""; position: absolute; inset: 6px 4px; border-radius: 16px; background: var(--rest); transition: background-color .16s linear; }
+.sw::after { content: ""; position: absolute; top: 9px; left: 7px; width: 26px; height: 26px; border-radius: 13px; background: #FFF; transition: transform .18s ease-out; } .sw:checked::before { background: var(--acc); } .sw:checked::after { transform: translateX(24px); } [data-scheme="dark"] .sw:checked::after { background: #03141F; }
+.rows label { cursor: pointer; }
+form label { display: block; margin-bottom: 8px; font-weight: 600; } form div { display: flex; gap: 8px; } form input { flex: 1; min-width: 0; height: 48px; padding: 0 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--fill); font-size: 16px; } .note { margin-top: 8px; }
+summary { min-height: 44px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; font-weight: 600; list-style: none; } summary::-webkit-details-marker { display: none; } summary::after { content: "+"; font-size: 22px; font-weight: 400; color: var(--acc); } details[open] summary::after { content: "\2212"; }
+details li { list-style: none; padding: 8px 0; color: var(--ink2); } details li b { color: var(--ink); font-weight: 600; }
+@media (min-width: 900px) { main { grid-template-columns: 1.1fr 1fr; gap: 80px; padding: 24px 48px; } .hero { position: sticky; top: 88px; align-self: start; padding-top: 24px; } .hero h2 { font-size: 72px; } #wave { width: 100%; margin: 24px 0 0; height: 240px; } .cap { font-size: 20px; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

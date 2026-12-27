@@ -17,9 +17,10 @@ const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const px = (v) => (num(v) === null ? '-' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pts = (v) => `${Math.round(Math.abs(v)).toLocaleString('en-US')} pts`;
 const usd = (v) => (num(v) === null ? '' : `${v < 0 ? '-' : '+'}$${Math.round(Math.abs(v)).toLocaleString('en-US')}`);
+let ET_FMT = null;   // one formatter for the page: building it is the slow part
 function et(tS) {
   try {
-    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(tS * 1000)).map((x) => [x.type, x.value]));
+    const p = Object.fromEntries((ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })).formatToParts(new Date(tS * 1000)).map((x) => [x.type, x.value]));
     return { day: `${p.year}-${p.month}-${p.day}`, m: +p.hour * 60 + +p.minute, hm: `${p.hour}:${p.minute}` };
   } catch (_) { const d = new Date(tS * 1000); return { day: d.toISOString().slice(0, 10), m: d.getUTCHours() * 60 + d.getUTCMinutes(), hm: d.toISOString().slice(11, 16) }; }
 }
@@ -120,7 +121,7 @@ function logMoments(rows) {
       if (P.kind === 'thought' && /^(box|level)/i.test(String(r[2] || ''))) continue;      // the level book's housekeeping, not a story line
       out.push({ t, ...P, tag: 'PC' });
     } else if (bot === 'atlas') out.push({ t, emoji: '🤖', kind: 'atlas', tone: 'calm', title: 'ATLAS', text, short: '', level: null, tag: 'PC' });
-    else if (bot === 'of') out.push({ t, emoji: '📊', kind: 'of', tone: 'calm', title: 'POSEIDON · order flow (paper)', text, short: '', level: null, tag: 'PC' });
+    else if (bot === 'of') out.push({ t, emoji: '📊', kind: 'of', tone: 'calm', title: 'Order flow (paper)', text, short: '', level: null, tag: 'PC' });
   }
   return out;
 }

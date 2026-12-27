@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Order for pickup · Third Rise (sample site)</title>
+<meta name="description" content="Sample order page of a made-up bakery: pick bread and pastry, a pickup day and time that match the oven, and see the total.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e6eef3">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23b8143c'/%3E%3Cpath d='M6 20c0-7 4-10 10-10s10 3 10 10z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/bagel-fat-one.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+.pg{padding:24px 0 72px}.pg .lead{margin-top:12px;color:var(--soft)}.or{display:grid;grid-template-columns:minmax(0,1fr);gap:40px;margin-top:28px}@media(min-width:900px){.or{grid-template-columns:7fr 5fr;gap:72px;align-items:start}}
+.day{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:4px 20px;scrollbar-width:none}.day::-webkit-scrollbar{display:none}.day button{flex:none;min-height:60px;min-width:76px;border:0;border-radius:20px;background:var(--card);font-weight:700;cursor:pointer;line-height:1.2}.day small{display:block;font-weight:450;font-size:.875rem;color:var(--soft)}.day [aria-pressed=true]{background:var(--ink);color:var(--bg)}.day [aria-pressed=true] small{color:inherit}
+.it{margin-top:24px;border-top:2px solid var(--ink)}.it li{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:2px 16px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line)}.it .pic{grid-row:1/3;width:56px}.it .pic svg{display:block;width:100%}.it .half{width:28px;overflow:hidden;justify-self:center}.it .half svg{width:56px;max-width:none}.it h3{align-self:end}.it p{align-self:start;color:var(--soft);font-size:.9375rem;line-height:1.4}.it b{font-weight:650;color:var(--ink)}.st{display:flex;align-items:center;grid-row:1/3;grid-column:3;background:var(--card);border-radius:99px}.st button{width:46px;height:46px;border:0;border-radius:50%;background:none;font-size:1.5rem;line-height:1;cursor:pointer}.st button:last-child{background:var(--accent);color:var(--on-accent)}.st output{min-width:1.6em;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}.st.z output,.st.z button:first-child{display:none}
+.bag{background:var(--card);border-radius:28px;padding:28px 24px}@media(min-width:900px){.bag{position:sticky;top:24px;padding:36px}}.bag h2{font-size:2.25rem}.bag ul{margin:18px 0}.bag li{display:flex;justify-content:space-between;gap:16px;padding:9px 0;font-variant-numeric:tabular-nums}.tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:14px;margin-bottom:20px;font-weight:700}.tot b{font:400 2.5rem/1 var(--display)}.bag .btn{width:100%}.why{color:var(--soft);font-size:.9375rem;margin-top:12px;line-height:1.45}
+.go{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;margin-top:20px;width:100%;justify-content:space-between;box-shadow:0 8px 24px rgba(8,15,22,.35)}@media(min-width:900px){.go{display:none}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the bakery, prices and times are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap"><a class="logo" href="./"><span data-biz>Third Rise</span></a><nav class="nav" aria-label="Main"><a href="./">Today</a><a href="order.html" aria-current="page">Order</a></nav><span data-theme-slot></span></div></header>
+<main id="main">
+<section class="pg"><div class="wrap"><h1>Save me one.</h1><p class="lead">Order by 8 pm, pick up from the next morning. Pay at the counter.</p><div class="or"><div><h2 class="sr">Pickup day</h2><div class="day" id="day" role="group" aria-label="Pickup day"></div><ul class="it" id="it"></ul><button class="btn go" type="button" id="jump" hidden><span id="jn"></span><span>See the bag</span></button></div>
+<div class="bag" id="bag"><h2>Your bag</h2><p id="empty" style="margin-top:12px;color:var(--soft)">Nothing in it yet. The country loaf is a good start.</p><ul id="ls"></ul><div id="fin" hidden><p class="tot"><span>Total</span><b id="tot"></b></p><label class="f">Pick up at<select id="tm"></select></label><button class="btn" type="button" id="ok">Reserve it</button></div><p class="why" id="why"></p></div></div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><h2>See you at seven.</h2><p><a href="tel:+15550100156"><span data-tel>(555) 010-0156</span></a><br>5 Orchard Street, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Third Rise</span><br>Everything here is made near wheat, milk, eggs, nuts and sesame.</p></div></footer>
+<script>
+(function(){'use strict';var $=function(i){return document.getElementById(i)},now=new Date(),day=null,Q={},I=[['Country loaf','Wheat and rye, 20-hour rise',9,6.75],['Half a country loaf','For one or two',5,6.75],['Butter croissant','Three folds, two days',4.5,7.25],['Cinnamon knot','Milk dough, soft middle',4.75,8],['Seeded rye','Dense, sour, keeps a week',10,9.5],['Baguette','Best the same day',4,11],['Focaccia','Olive oil, salt, whatever is ripe',6,15.5]];
+var H=[[7,13],null,[6.75,16],[6.75,16],[6.75,16],[6.75,17],[6.75,17]],D=[];for(var i=now.getHours()>=20?2:1;D.length<6;i++){var x=new Date(now);x.setDate(x.getDate()+i);if(H[x.getDay()])D.push(x)}
+function hm(t){var h=Math.floor(t),m=Math.round((t-h)*60);return (h%12||12)+':'+('0'+m).slice(-2)+(h<12?' am':' pm')}function el(t,c,s){var e=document.createElement(t);if(c)e.className=c;if(s!=null)e.textContent=s;return e}function m(n){return '$'+n.toFixed(2)}
+function can(it){return it[3]<H[day.getDay()][1]-.4}
+function days(){$('day').replaceChildren.apply($('day'),D.map(function(d){var b=el('button','',d.toLocaleDateString('en-US',{weekday:'short'}));b.type='button';b.append(el('small','',d.toLocaleDateString('en-US',{month:'short',day:'numeric'})));b.setAttribute('aria-pressed',d===day);b.onclick=function(){day=d;days();items();bag();$('day').children[D.indexOf(d)].focus({preventScroll:true})};return b}))}
+function items(){$('it').replaceChildren.apply($('it'),I.map(function(it,k){var l=el('li'),art=document.createElement('i'),ok=can(it),p=el('p'),n=Q[k]||0;art.className='pic'+(k===1?' half':'');art.innerHTML='<svg viewBox="0 0 80 76" aria-hidden="true"><use href="bread.svg#'+(it[0].split(' ').pop().toLowerCase())+'"/></svg>';l.append(art,el('h3','',it[0]));p.append(el('b','',m(it[2])),document.createTextNode(ok?'. From '+hm(it[3])+'. '+it[1]:'. Not baked on '+day.toLocaleDateString('en-US',{weekday:'long'})+'s'));l.append(p);if(ok){var s=el('div','st'+(n?'':' z')),a=el('button','','\u2212'),o=el('output','',n),b=el('button','','+');a.type=b.type='button';a.setAttribute('aria-label','One '+it[0]+' less');b.setAttribute('aria-label','Add one '+it[0]);var set=function(v){Q[k]=Math.max(0,Math.min(24,v));o.textContent=Q[k];s.classList.toggle('z',!Q[k]);if(!Q[k])b.focus();bag()};a.onclick=function(){set((Q[k]||0)-1)};b.onclick=function(){set((Q[k]||0)+1)};s.append(a,o,b);l.append(s)}return l}))}
+function bag(){var L=I.map(function(it,k){return [it,Q[k]||0]}).filter(function(a){return a[1]&&can(a[0])}),t=L.reduce(function(s,a){return s+a[0][2]*a[1]},0),c=L.reduce(function(s,a){return s+a[1]},0),h=H[day.getDay()],from=L.reduce(function(s,a){return Math.max(s,a[0][3])},h[0]),last=L.filter(function(a){return a[0][3]===from})[0];
+$('empty').hidden=!!c;$('fin').hidden=!c;$('jump').hidden=!c;$('ls').replaceChildren.apply($('ls'),L.map(function(a){var l=el('li');l.append(el('span','',a[1]+' × '+a[0][0]),el('span','',m(a[0][2]*a[1])));return l}));$('tot').textContent=m(t);$('jn').textContent=c+(c===1?' item, ':' items, ')+m(t);
+var keep=$('tm').value,o=[];for(var q=Math.ceil(from*4)/4;q<h[1]-.2;q+=.5)o.push(hm(q));$('tm').replaceChildren.apply($('tm'),o.map(function(v){return new Option(v,v)}));if(o.indexOf(keep)>=0)$('tm').value=keep;
+$('why').textContent=c&&from>h[0]?'From '+hm(from)+', because that is when the '+last[0][0].toLowerCase()+' comes out.':'Made near wheat, milk, eggs, nuts and sesame.'}
+$('jump').onclick=function(){$('bag').scrollIntoView({behavior:site.calm?'auto':'smooth'})};
+$('ok').onclick=function(){$('bag').replaceChildren(el('h2','','Saved.'),el('p','',"We'll have it ready on "+day.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+' at '+$('tm').value+'. '+$('tot').textContent+' at the counter.'),el('p','why','This is a sample: nothing was sent.'));$('bag').children[1].style.marginTop='12px';$('jump').hidden=true;$('bag').tabIndex=-1;$('bag').focus()};
+day=D[0];days();items();bag()})();
+</script></body></html>

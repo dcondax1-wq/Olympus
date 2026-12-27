@@ -14,7 +14,7 @@
  * whatever its words. Then meaning (the model's vectors of the topic lines) plus shared words (know.js: his typos, synonyms). No model = words alone.
  * Accounts and companies are masked in both texts ("the account"), so five accounts share one vector and the slot decides which.
  * The limits were set on tests/jarvis_meaning_tune.json and the book's own wordings, never on the exams. Plain ES2020, no DOM. */
-import { slotsOf, kindOf, plain, createIndex } from './know.js?v=1';
+import { slotsOf, kindOf, plain, createIndex } from './know.js?v=2';
 import { createMoney } from './money.js?v=1';
 
 const arr = (x) => (Array.isArray(x) ? x : []), str = (x) => String(x == null ? '' : x);
@@ -86,19 +86,21 @@ export function createMeaning(o) {
   const vec = new Map();                                             // masked topic text -> its vector
   if (o.vecs) for (const [k, v] of o.vecs) vec.set(k, v);
   const shapeOf = (t) => { let s = shapes.get(t); if (!s) { s = shape(t); shapes.set(t, s); } return s; };
+  /* reading the book is 0.2 s of work on a computer, close to 1 s on a phone: on a page it is done in slices of about 12 ms, so a tap or a typed letter in between is answered at once */
+  const PAGE = typeof document !== 'undefined'; let slice = 0; const tired = () => PAGE && Date.now() - slice > 12, breath = () => new Promise((ok) => setTimeout(ok)).then(() => { slice = Date.now(); });
   async function read() {
     if (L.length && Date.now() - at < 60e3) return L; if (busy) return busy;
     busy = (async () => {
       if (o.asks && !ASK) { try { const j = await within(o.asks(), 4000); ASK = (j && j.ask) || {}; } catch (_) { ASK = {}; } }      // the everyday ways to ask for a topic (meaning-ask.json)
       let l = null; try { l = await o.book.lines(now()); } catch (_) { l = null; } if (!Array.isArray(l) || !l.length) { busy = null; return L; }
-      const out = [], groups = new Map();
+      const out = [], groups = new Map(); slice = Date.now();
       for (const x of l) {
-        if (!x || !x.topic || !x.say) continue; const texts = [x.topic].concat(arr(x.also)).filter(Boolean).slice(0, 6).map((t) => shapeOf(str(t))), S = texts[0].S;
+        if (!x || !x.topic || !x.say) continue; if (tired()) await breath(); const texts = [x.topic].concat(arr(x.also)).filter(Boolean).slice(0, 6).map((t) => shapeOf(str(t))), S = texts[0].S;
         const acct = x.acct ? [].concat(x.acct) : S.a.length ? S.a : S.any25 ? (/rapid/i.test(x.topic) ? ['rapid1', 'rapid2'] : ['atlas', 'fresh25']) : [], key = texts.map((t) => t.text).join('|'); let g = groups.get(key);
         if (!g) { const more = arr(ASK && ASK[texts[0].text]).map((t) => shapeOf(str(t))); const own = texts.length; if (more.length) texts.push(...more); g = { own, i: groups.size, id: 'g' + groups.size, kind: 'text', phr: texts.map((t) => t.text), sides: sidesOf(x.topic), texts }; groups.set(key, g); }
         out.push({ line: x, g, acct, co: S.co, ev: S.ev, y: S.y, r50: S.r50, sides: x.pol ? { [x.pol]: 1 } : g.sides, core: S.core, monthIn: monthIn(x) });
       }
-      const G = [...groups.values()]; X = createIndex(G); G.forEach((g) => { g.w = g.phr.map((p) => X.words(p)); });
+      const G = [...groups.values()]; if (PAGE) await breath(); const XN = createIndex(G); if (PAGE) await breath(); for (const g of G) { g.w = g.phr.map((p) => XN.words(p)); if (tired()) await breath(); } X = XN;
       const df = new Map(); G.forEach((g) => { const s = new Set(); g.w.forEach((w) => w.forEach((k) => s.add(k))); s.forEach((k) => df.set(k, (df.get(k) || 0) + 1)); }); X.known = (k) => df.has(k); X.idf = (k) => (df.has(k) ? Math.log(1 + G.length / df.get(k)) : 3);
       L = out; L.groups = G; at = Date.now(); busy = null; if (embed) fill(); return L;
     })(); return busy;

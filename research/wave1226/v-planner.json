@@ -1,0 +1,87 @@
+{
+ "lane": "v-planner",
+ "done": true,
+ "summary": "I lived one made-up week in the planner and fixed 11 faults, the biggest being that an event's start and end time could not be seen or changed.",
+ "items": [
+  {
+   "t": "The event form did not show the start, end and repeat-until fields: the time of an event could not be seen or changed there. Back.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plancal.js"
+  },
+  {
+   "t": "A shift past midnight (10 PM to 6 AM) lost its end. It now keeps 6 AM on Today, the week, the calendar and in reminders, stands on both days once, and the hero says 'until 6:00 AM'.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plancore.js"
+  },
+  {
+   "t": "The same for shifts from Personal and for Google events that began the day before.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/personal.js"
+  },
+  {
+   "t": "'every mon wed fri' lost its Friday.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plx/add-core.js"
+  },
+  {
+   "t": "'8pm to midnight' became noon; 'tonight' after 8 PM was planned in the past.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plx/add-core.js"
+  },
+  {
+   "t": "A repeating task ticked and unticked stood there twice.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plancore.js"
+  },
+  {
+   "t": "A task of yesterday ticked just after midnight jumped over today's one, and did not count when closing the day. Until 4 AM it now belongs to the evening before.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plancore.js"
+  },
+  {
+   "t": "A must-do typed on a missed day was gone the next morning. It is offered again for 7 days until added or put away.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/wcday.js"
+  },
+  {
+   "t": "When the phone woke up, day and time could be old for up to 30 seconds. Right at once now; half a typed line is not thrown away at midnight.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/planner.js"
+  },
+  {
+   "t": "The calendar left open on today stayed on yesterday after midnight.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/plancal.js"
+  },
+  {
+   "t": "On the night the clocks go forward, a 2:30 AM task was shown at an hour that does not exist and one hour too far away. It shows 3:30 with the right countdown.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/wchero.js"
+  },
+  {
+   "t": "A link into a part (#x/review/week, #x/add?text=...) lost what came after its name; found here and in the group lane, whose version is kept.",
+   "k": "found",
+   "p": "tools/web_public/renaissance/plx/host.js"
+  },
+  {
+   "t": "One made-up week: 30 tasks, 4 events and 2 habits typed in, one missed day, midnights, the clock change, reloads, a new phone and no signal: nothing lost, nothing double, 0 page errors.",
+   "k": "test",
+   "p": "tests/test_w26_v-planner.mjs"
+  },
+  {
+   "t": "Two tabs open at once keep each other's tasks; the November clock change is right too (tried by hand, not in the test).",
+   "k": "result",
+   "p": "tools/web_public/renaissance/planner.html"
+  }
+ ],
+ "wire": [
+  "tools/web_public/jarvis/sw.js: precache ../renaissance/plancore.js at the tag the pages load (?v=7), or run python tools/bump_versions.py --apply at landing; site_checks shows this 1 fault until then",
+  "tools/web_public/sw.js: new CACHE name at landing (bump_versions does it)",
+  "optional, tools/web_public/sw.js, the req.mode === 'navigate' branch: const copy = (await caches.match(req)) || (await caches.match(req, { ignoreSearch: true })); so a page opened with another ?query still opens without signal"
+ ],
+ "left": [
+  "The first visit on a new phone is not saved for use without signal; from the second opening on it works (tested with the real worker on a local address, not on an iPhone).",
+  "The Plan my day list still says 2:30 AM for a task set in the hour that is skipped in March; Today says 3:30.",
+  "Nothing tried on a real iPhone or with a real Google calendar."
+ ]
+}

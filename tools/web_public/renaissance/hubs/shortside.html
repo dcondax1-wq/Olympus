@@ -1,0 +1,57 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Short side · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="s_shortkit.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB shortside (wave 12-26, lane d-short). Every number comes from nq/hubs/shortside.json (tools/hubs/shortside_build.py). -->
+<body class="t-obsidian hub hub-shortside fk sk" style="--hub-acc: #8FE3FF; --hub-acc-l: #0B5F86">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A wall of gauges, one for each name: the needle shows the share of the day's off-exchange trading that was sold short, a notch shows its usual share"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Big tech and QQQ</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a gauge</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <div class="hub-row"><h1>Short side</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+
+    <p class="sk-p sk-lead">Each gauge is one stock. The needle points at the part of that day's off-exchange trading that was sold short, the white notch is what is usual for that name. The big gauge is the plain average of 15 of the biggest names; a blue light marks the three furthest from their usual.</p>
+    <p class="sk-p" style="margin-top:12px">Off-exchange means trades that dealers report to FINRA. What trades on Nasdaq or the NYSE itself is not in this number.</p>
+    <section class="sk-sec"><h2>What it means for NQ</h2><p class="sk-p" id="skMeans"></p></section>
+    <section class="sk-sec"><h2>Six years, week by week</h2><div id="skHist"></div></section>
+    <section class="sk-sec"><h2>Each name on this day</h2><p class="sk-p">Bar: share of that day's off-exchange trading that was sold short. Mark: usual for that name over the year before.</p><div id="skNames"></div></section>
+    <section class="sk-sec"><h2>Short positions still open</h2><p class="sk-p">Counted twice a month. Days to close: how many normal days of trading it would take to buy it all back.</p><div id="skOpen"></div></section>
+    <section class="sk-sec"><h2>What NQ did next</h2><p class="sk-p">By the plain average of 15 of the biggest names.</p><div id="skNext"></div><p class="sk-p" style="margin-top:24px">By the Nasdaq-100 fund QQQ alone.</p><div id="skNextQ"></div></section>
+    <section class="sk-sec"><h2>What it cannot tell you</h2><p class="sk-p">It cannot tell a bet from a service. A market maker who sells you shares he does not have yet is counted as a short seller and usually buys them back minutes later, so 40 to 50% is a normal day and a high number is not fear. It covers only trades reported to FINRA's facilities, away from the exchanges, so it says nothing about short selling on the exchanges. The day's file comes out after the close.</p></section>
+    <p class="sk-src" id="skSrc"></p>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="rates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Rates</a>
+      <a href="insiders.html">Insiders<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_shortside.js?v=2"></script>
+</body>
+</html>

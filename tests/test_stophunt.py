@@ -32,9 +32,12 @@ def main(quick=False):
         st, rows = SH.one(g, spec)
         rows = [r for r in rows if r["day"] >= "2021-11-01"]
         stored = json.load(open(os.path.join(SH.OUT, nm + ".json"), encoding="utf-8"))["trades"]
+        end = max(r["entry_t"] for r in stored)                # bars that came after the stored run make new trades: counted, not compared
+        newer = [r for r in rows if r["entry_t"] > end]
+        rows = [r for r in rows if r["entry_t"] <= end]
         same = [(r["entry_t"], r["exit_t"], r["dir"], r["pnl_usd"]) for r in rows] == \
                [(r["entry_t"], r["exit_t"], r["dir"], r["pnl_usd"]) for r in stored]
-        print(f"{nm}: {len(rows)} trades, reproduce stored:", "OK" if same else "FAIL")
+        print(f"{nm}: {len(rows)} trades (+{len(newer)} since the stored run), reproduce stored:", "OK" if same else "FAIL")
         ok &= same
         n, k, diffs = SH.lookahead(spec, rows, n=3 if quick else 10, seed=5)
         print(f"{nm}: look-ahead on cut data {k}/{n}", "OK" if k == n else f"FAIL {diffs[:2]}")

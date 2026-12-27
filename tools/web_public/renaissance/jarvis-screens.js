@@ -8,13 +8,15 @@
  * nq/hubs/{vol,gamma,liquidity,events}.json, nq/brief.json, renaissance/agency_bot.json, agency/{leads,demos}/summary.json.
  * PRIVATE: the Planner is read from this phone's own storage and only drawn; it is never sent. Personal is a closed lock: nothing of it is read here.
  * Trading is his call: no monitor invites a trade. Ink: red = pale ice, green = grid behind the glass, blue = violet. Test: tests/test_jarvis_room.cjs */
-import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=5';
+import { createNow, etDay, dayName, safe } from '../jarvis/now.js?v=6';
+import { paintHolo } from '../jarvis/viz/holo.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []), num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 const SITE = new URL('../', import.meta.url).href, lerp = (a, b, t) => a + (b - a) * t, cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), seq = (t, i, n, s = .55) => { const x = cl((t - (n > 1 ? i / (n - 1) : 0) * (1 - s)) / s); return x * x * (3 - 2 * x); };
 export const fmt = (v, unit = '', sign = false) => { const n = num(v); if (n == null) return '-'; const a = Math.abs(Math.round(n * 100) / 100), s = a.toLocaleString('en-US', Number.isInteger(a) ? {} : { minimumFractionDigits: unit === '$' ? 2 : 0, maximumFractionDigits: 2 }); return (n < 0 && a ? '-' : sign && a ? '+' : '') + (unit === '$' ? '$' : '') + s + (unit === '%' ? '%' : ''); };
 const usd = (v, sign) => fmt(num(v) == null ? null : Math.round(v), '$', sign), md = (ymd) => dayName(ymd).replace(/^\S+ /, ''), hm12 = (s) => { const m = /^(\d{1,2}):(\d\d)/.exec(String(s || '')); return m ? `${+m[1] % 12 || 12}:${m[2]} ${+m[1] < 12 ? 'AM' : 'PM'}` : ''; };
-const etClock = (ms) => new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }).format(new Date(ms)), etMin = (ms) => { const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach((x) => { p[x.type] = +x.value; }); return p.hour * 60 + p.minute; };
+const CLOCK_FMT = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }), MIN_FMT = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });   // built once: building one is the slow part
+const etClock = (ms) => CLOCK_FMT.format(new Date(ms)), etMin = (ms) => { const p = {}; MIN_FMT.formatToParts(new Date(ms)).forEach((x) => { p[x.type] = +x.value; }); return p.hour * 60 + p.minute; };
 const plusDay = (ymd, n) => new Date(Date.parse(ymd + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10), daysTo = (a, b) => Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5), inDays = (n) => (n <= 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`);
 const ink = (g) => window.ROOM.ink(g);
 
@@ -103,8 +105,8 @@ function drawBots(g, w, h, t, d, big) {
 /* ------------------------------------------------------------------ 8 News and events */
 function drawNews(g, w, h, t, d, big) {
   const I = ink(g); if (!d || !d.list.length) return empty(I, w, h, big ? 'News and events' : 'News', d ? 'No big US news on the calendar for now.' : 'The calendar did not load.', big);
-  if (big) { head(I, w, 'News and events', 'New York time', true); rows(I, d.list.slice(0, 5).map((e) => ({ a: e.title.replace(/ \([^)]*\)/g, ''), b: `${md(e.date)}, ${hm12(e.time)}` })), 18, 44, w - 36, h - 88, t, { z: 15 }); foot(I, w, h, d.from); return; }
-  const e = d.list[0]; head(I, w, 'News', inDays(e.n)); I.wrap(e.title, w - 30, 18, 600, 2).forEach((s, i) => I.text(s, 15, 62 + i * 21, 18, 'r', 1, 600, 'left', w - 30)); I.text(`${dayName(e.date)}, ${hm12(e.time)}`, 15, 106, 13, 'r', .72, 500, 'left', w - 30); const y = h - 40, X = (n) => 18 + cl(n / 30) * (w - 36); I.line([16, y, w - 16, y], 'r', .4, 1); for (let i = 0; i <= 30; i += 5) I.line([X(i), y - 3, X(i), y + 3], 'r', .4, 1); d.list.forEach((q, i) => { if (q.n > 30) return; I.dot(X(q.n), y, i ? 3 : 4.6, i ? 'b' : 'r', 1); if (!i) I.ring(X(q.n), y, 8, 0, 7, 'r', .6, 1); }); I.text('today', 15, y + 21, 12, 'r', .5); I.text('30 days', w - 15, y + 21, 12, 'r', .5, 500, 'right');
+  if (big) { head(I, w, 'News and events', 'New York time', true); rows(I, d.list.slice(0, 5).map((e) => ({ a: e.title.replace(/ \([^)]*\)/g, '').replace(/^FOMC\b/, 'Fed'), b: `${md(e.date)}, ${hm12(e.time)}` })), 18, 44, w - 36, h - 88, t, { z: 15 }); foot(I, w, h, d.from); return; }
+  const e = d.list[0]; head(I, w, 'News', inDays(e.n)); I.wrap(e.title.replace(/^FOMC\b/, 'Fed'), w - 30, 18, 600, 2).forEach((s, i) => I.text(s, 15, 62 + i * 21, 18, 'r', 1, 600, 'left', w - 30)); I.text(`${dayName(e.date)}, ${hm12(e.time)}`, 15, 106, 13, 'r', .72, 500, 'left', w - 30); const y = h - 40, X = (n) => 18 + cl(n / 30) * (w - 36); I.line([16, y, w - 16, y], 'r', .4, 1); for (let i = 0; i <= 30; i += 5) I.line([X(i), y - 3, X(i), y + 3], 'r', .4, 1); d.list.forEach((q, i) => { if (q.n > 30) return; I.dot(X(q.n), y, i ? 3 : 4.6, i ? 'b' : 'r', 1); if (!i) I.ring(X(q.n), y, 8, 0, 7, 'r', .6, 1); }); I.text('today', 15, y + 21, 12, 'r', .5); I.text('30 days', w - 15, y + 21, 12, 'r', .5, 500, 'right');
 }
 
 /* ------------------------------------------------------------------ 9 Personal: a closed lock. Nothing of it is read here */
@@ -142,7 +144,7 @@ function reader(o = {}) {
       return { data: { rows: L, asof: pcAt(W) }, say: `${L.length} accounts. ${T ? `${T.name} is the tightest, with ${usd(T.room)} of its ${usd(T.max)} room left.` : ''}`.trim(), from: W.acct ? 'The PC, live' : `The PC's last report, ${pcAt(W).replace(/^PC, /, '')}` }; },
     async planner() {
       const st = storage(), rd = (k) => { try { return JSON.parse((st && st.getItem(k)) || 'null'); } catch (_) { return null; } }, tk = rd('ren.planner.tasks'), raw = rd('ren.planner.v2'), t0 = today(); if (!Array.isArray(tk) && !isObj(raw)) return { data: null, say: 'Your Planner has nothing on this phone yet.' };
-      const P = o.plancore || await import('./plancore.js'), T = P.normTasks(arr(tk)), S = P.normState(raw), days = [], next = [], m0 = etMin(now()); for (let i = 0; i < 7; i++) { const d = plusDay(t0, i), s = P.todaySummary(T, S, i ? Date.parse(d + 'T17:00:00Z') : now()), wd = i ? dayName(d).slice(0, 3) : 'Today'; const own = P.todaySummary([], P.normState(null), i ? Date.parse(d + 'T17:00:00Z') : now()).events.map((e) => e.title), ev = arr(s.events).filter((e) => !own.includes(e.title)), todo = arr(s.tasks).filter((x) => !x.done && (i ? x.due === d : true)); days.push({ label: i ? `${wd} ${+d.slice(8)}` : 'Today', n: ev.length + todo.length, late: i ? 0 : todo.filter((x) => x.due && x.due < t0).length });
+      const P = o.plancore || await import('./plancore.js?v=7'), T = P.normTasks(arr(tk)), S = P.normState(raw), days = [], next = [], m0 = etMin(now()); for (let i = 0; i < 7; i++) { const d = plusDay(t0, i), s = P.todaySummary(T, S, i ? Date.parse(d + 'T17:00:00Z') : now()), wd = i ? dayName(d).slice(0, 3) : 'Today'; const own = P.todaySummary([], P.normState(null), i ? Date.parse(d + 'T17:00:00Z') : now()).events.map((e) => e.title), ev = arr(s.events).filter((e) => !own.includes(e.title)), todo = arr(s.tasks).filter((x) => !x.done && (i ? x.due === d : true)); days.push({ label: i ? `${wd} ${+d.slice(8)}` : 'Today', n: ev.length + todo.length, late: i ? 0 : todo.filter((x) => x.due && x.due < t0).length });
         for (const e of ev) { const m = /^(\d\d):(\d\d)$/.exec(e.start || ''); if (!i && m && +m[1] * 60 + +m[2] < m0) continue; next.push({ title: e.title, when: `${wd}${m ? ` ${hm12(e.start)}` : ''}` }); } for (const x of todo) next.push({ title: x.title, when: !i && x.due && x.due < t0 ? 'Late' : wd }); }
       const c = days.reduce((a, x) => a + x.n, 0); return { data: { today: dayName(t0), days, next: next.slice(0, 6) }, say: c ? `${c} ${c === 1 ? 'thing' : 'things'} in the next 7 days, ${days[0].n} today.` : 'Nothing in your Planner for the next 7 days.', from: 'Your Planner, on this phone' };
     },
@@ -158,7 +160,7 @@ function reader(o = {}) {
       return { data: { state: safe(state), lines: L, asof: pcAt(W) }, say: safe(`${n.pauseText || state + '.'} ${n.offText || ''}${k && k.date ? ` MFFU needs a trade on ${k.names.join(' and ')} by ${k.day}.` : ''}`.trim()), from: `Goals page, the Board · ${asOf(W.goals.updated)}` };
     },
     async news() { const [A, E] = await Promise.all([get('nq/news_week.json'), get('nq/hubs/events.json')]); if (!A && !E) return { data: null, say: 'The news calendar did not load.' }; const t = today(), hm = now(), L = arr(obj(A).events).filter(isObj).slice(); arr(obj(E).events).filter((e) => isObj(e) && e.impact === 'high').forEach((e) => { if (!L.some((x) => x.date === e.date && x.time === e.time)) L.push(e); }); const mi = (s) => +String(s).slice(0, 2) * 60 + +String(s).slice(3, 5), S = L.filter((e) => /^\d{4}-\d\d-\d\d$/.test(e.date) && (e.date > t || e.date === t && mi(e.time) >= etMin(hm))).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`)).slice(0, 6).map((e) => ({ date: e.date, time: String(e.time), title: String(e.title).slice(0, 60), n: daysTo(t, e.date) })), from = `News calendar · ${asOf(obj(A).built || obj(E).asof)}`;
-      return { data: { list: S, from }, say: S.length ? `Next big news: ${S[0].title}, ${dayName(S[0].date)} at ${hm12(S[0].time)} New York time.` : 'No big US news on the calendar for now.', from }; },
+      return { data: { list: S, from }, say: S.length ? `Next big news: ${S[0].title.replace(/^FOMC\b/, 'Fed')}, ${dayName(S[0].date)} at ${hm12(S[0].time)} New York time.` : 'No big US news on the calendar for now.', from }; },
     async personal() { return { data: { locked: true }, say: 'Personal is locked. It stays on this phone.', from: 'This phone' }; },
   };
   return R;
@@ -178,11 +180,14 @@ export function attach(room, o = {}) {
 }
 export default screens;
 
+const hue3 = (h, a) => (h === 1 ? `rgba(0,0,255,${a})` : h === 2 ? `rgba(0,255,0,${a})` : h === 3 ? `rgba(96,255,40,${a})` : `rgba(255,0,0,${a})`);
 /* ------------------------------------------------------------------ any answer's picture, in the room's ink. Numbers come in whole and are never counted up */
 const minOf = (s) => { const m = /^(\d{1,2}):(\d\d)$/.exec(String(s || '')); return m ? +m[1] * 60 + +m[2] : null; }, unitOf = (u) => (u === '$' || u === '%' ? u : '');
 export function paint(g, w, h, t, v) {
   const I = ink(g), d = obj(v && v.data), u = unitOf(v && v.unit), P = 18, W = w - 2 * P; if (!v || !v.kind) return false; const T = I.wrap(v.title || '', W, 18, 600, 2); T.forEach((s, i) => I.text(s, P, 31 + i * 22, 18, 'r', 1, 600, 'left', W)); const y0 = 31 + (T.length - 1) * 22 + 14, y1 = h - 36, H = y1 - y0;
   const list = (n) => Math.max(1, Math.min(n, Math.floor(H / 25))), rest = (n, k) => { const s = n > k ? `and ${n - k} more` : ''; more = s ? I.width(s, 15) + 14 : 0; if (s) I.text(s, w - P, h - 13, 15, 'r', .8, 500, 'right'); }; let more = 0;
+  /* as a hologram where there is room for it (jarvis/viz/); a shape it does not know, or a pane too low, is drawn flat as before */
+  let holo = null; if (H >= 92) { try { holo = paintHolo(I, g, hue3, v, P, y0, W, H, t); } catch (_) { holo = null; } } if (holo) { if (holo.more) rest(holo.more, 0); foot(I, w, h, v.from, more); return true; }
   const ok = shape(); if (ok) foot(I, w, h, v.from, more); return ok;
   function shape() {
   switch (v.kind) {

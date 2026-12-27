@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-oc-area="trading"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<script src="../../renaissance/theme.js?v=10"></script><!-- the light / dark switch, before the CSS: no flash -->
+<script src="../../renaissance/theme.js?v=11"></script><!-- the light / dark switch, before the CSS: no flash -->
 <title>Strategy Foundry</title>
 <meta name="theme-color" content="#07090c">
 <style>
@@ -36,7 +36,7 @@ a{color:var(--ice)}
 summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}summary:active,#more:active{opacity:.6}summary:focus-visible,#more:focus-visible{outline:2px solid var(--ice);outline-offset:-2px}
 #more{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ice);font:inherit;font-weight:600;cursor:pointer}
 </style>
-<script src="../../olympus/gate-nav.js?v=g39" defer></script><!-- the way home + the Renaissance frame (research/ is a current app since 12-22) -->
+<script src="../../olympus/gate-nav.js?v=g40" defer></script><!-- the way home + the Renaissance frame (research/ is a current app since 12-22) -->
 </head><body>
 <header><div class="t"><h1>Strategy Foundry</h1>
 <div class="note">Research only. Published strategies tested with their book parameters, no tuning. $ per 1 micro, costs in ($1.90 + 1 tick a side).</div></div>
@@ -78,10 +78,10 @@ summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}summar
     return Object.keys(o).map(function (k) { return k + ' ' + txt(o[k]); }).join(', ');
   }
   function periods(r) {
-    var h = '<div class="wrap"><table><tr><th>Period</th><th>Trades</th><th>/wk</th><th>PF</th><th>Net</th><th>$/mo</th><th>Max DD</th><th>Win</th></tr>';
+    var h = '<div class="wrap" tabindex="0" role="group" aria-label="Results by period, scroll sideways"><table><tr><th>Period</th><th>Trades</th><th>/wk</th><th>PF</th><th>Net</th><th>$/mo</th><th>Max DD</th><th>Win</th></tr>';
     (r.periods || []).forEach(function (p) {
       h += '<tr><td>' + esc(p.name) + '</td><td>' + esc(p.trades) + '</td><td>' + esc(p.per_week) + '</td><td>' + esc(p.pf) +
-        '</td><td class="' + cls(p.net) + '">' + usd(p.net) + '</td><td>' + usd(p.usd_month) + '</td><td>' + usd(p.max_dd) +
+        '</td><td class="' + cls(p.net) + '">' + (p.net > 0 ? '+' : '') + usd(p.net) + '</td><td>' + usd(p.usd_month) + '</td><td>' + usd(p.max_dd) +
         '</td><td>' + (p.win_pct == null ? '' : esc(p.win_pct) + '%') + '</td></tr>';
     });
     return h + '</table></div>';
@@ -103,7 +103,7 @@ summary{touch-action:manipulation;-webkit-tap-highlight-color:transparent}summar
     var why = isSurv ? '<span class="tag">SURVIVOR</span>' : '<span class="tag">' + esc((r.failed || []).length) + ' failed</span>';
     var first = !isSurv && r.first_fail ? '<p class="note">First rule failed: <b>' + esc(rules[r.first_fail] || r.first_fail) + '</b> (' + esc((r.rules[r.first_fail] || {}).why) + ')</p>' : '';
     return '<details class="card' + (isSurv ? ' s' : '') + '"' + (isSurv ? ' open' : '') + '><summary><span class="n">' + esc(r.name) +
-      '</span><span class="k">2021-25 <span class="' + cls(r.net_2125) + '">' + usd(r.net_2125) + '</span><br>PF ' + esc(r.pf_2125 == null ? '?' : r.pf_2125) +
+      '</span><span class="k">2021-25 <span class="' + cls(r.net_2125) + '">' + (r.net_2125 > 0 ? '+' : '') + usd(r.net_2125) + '</span><br>PF ' + esc(r.pf_2125 == null ? '?' : r.pf_2125) +
       '</span>' + why + '</summary><div class="body">' + first + '<div class="chips">' + chips + '</div>' + periods(r) +
       '<dl class="kv">' + kv.map(function (p) { return '<dt>' + esc(p[0]) + '</dt><dd>' + esc(p[1] == null || p[1] === '' ? '-' : p[1]) + '</dd>'; }).join('') + '</dl></div></details>';
   }

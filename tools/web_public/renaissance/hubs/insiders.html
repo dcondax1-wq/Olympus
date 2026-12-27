@@ -1,0 +1,57 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Insiders · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="s_shortkit.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB insiders (wave 12-26, lane d-short). Every number comes from nq/hubs/insiders.json (tools/hubs/insiders_build.py). -->
+<body class="t-obsidian hub hub-insiders fk sk" style="--hub-acc: #FF8E97; --hub-acc-l: #A52A39">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Fifteen stacks of glass sheets on a black table: every sheet is one insider filing of the last year, red is a sale"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">The 15 big names</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a stack</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <div class="hub-row"><h1>Insiders</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+
+    <p class="sk-p sk-lead">Each sheet of glass is one report by a boss, director or big owner about their own stock, oldest at the bottom. Red is a sale, green is a purchase with their own money, grey is everything else: stock pay, shares held back for tax, gifts.</p>
+    <section class="sk-sec"><h2>What it means for NQ</h2><p class="sk-p" id="skMeans"></p></section>
+    <section class="sk-sec"><h2>Louder than usual now</h2><p class="sk-p">Sales in the last 30 days against that company's own average month.</p><div id="skLoud"></div></section>
+    <section class="sk-sec"><h2>Six years of sales, month by month</h2><div id="skHist"></div></section>
+    <section class="sk-sec"><h2>Each company, last 12 months</h2><p class="sk-p">Tap a name for its filings on sec.gov.</p><div id="skNames"></div></section>
+    <section class="sk-sec"><h2>Who bought</h2><div id="skBuys"></div></section>
+    <section class="sk-sec"><h2>What NQ did next</h2><div id="skNext"></div></section>
+    <section class="sk-sec"><h2>What it cannot tell you</h2><p class="sk-p">It cannot tell you how many dollars were sold or why. The size sits inside each filing, on a server that does not let programs read it, so this page counts filings and never guesses an amount. A sale is read from the filing's own words, so a trade whose text does not say it was a sale is counted as grey. Bosses are paid in stock and sell for taxes, houses and planned dates.</p></section>
+    <p class="sk-src" id="skSrc"></p>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="shortside.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Short side</a>
+      <a href="terrain.html">Terrain<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_insiders.js?v=2"></script>
+</body>
+</html>

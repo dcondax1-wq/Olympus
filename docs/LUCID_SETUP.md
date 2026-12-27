@@ -12,7 +12,7 @@ until you do the steps below. Claude never arms it and never places a real order
 | News | allowed on LucidPro | trades through news like on the Builder |
 | Flat by | 4:45 PM ET | LIT is flat by 3:55 PM |
 | Hedging | **banned, also across accounts and across firms** | one rule over every account at every firm: never long on one and short on another |
-| Inactive | a trade netting at least $1 every 30 days, else the account is deleted | LIT trades 2-4 times a week; the NQ page's 7-day clock shows Lucid's 30 days |
+| Inactive | a trade netting at least $1 every 30 days, else the account is deleted | LIT has traded about 2-4 times a week (when it is not paused); the NQ page's 7-day clock shows Lucid's 30 days |
 | Funded payouts | 90% to you; $500 profit a cycle; biggest day at most 40% of the cycle; $2,000 then $2,500 max; buffer $52,100 | funded size: 60% of the room, at most $800 at risk, a winner at most $1,500 |
 | Accounts | 10 evals, 5 funded per household | the add refuses more |
 

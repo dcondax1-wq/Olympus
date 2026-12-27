@@ -130,9 +130,10 @@ export function parseWindow(text) {
   return null;
 }
 /** New York's date and minute at an instant (ms) */
+let ET_FMT = null;   // one formatter for the page: building it is the slow part
 export function etAt(ms) {
   try {
-    const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(ms));
+    const p = (ET_FMT = ET_FMT || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })).formatToParts(new Date(ms));
     const g = (k) => (p.find((x) => x.type === k) || {}).value, date = `${g('year')}-${g('month')}-${g('day')}`;
     if (validDay(date)) return { date, min: (Number(g('hour')) % 24) * 60 + Number(g('minute')) };
   } catch (e) { /* no Intl time zones: below */ }
@@ -311,7 +312,7 @@ export function normTask(t, used) {
     project: idOk(t.project), goal: idOk(t.goal), deps: arr(t.deps).map(idOk).filter(Boolean).slice(0, 12),
     recur: normRecur(t.recur), checklist: normCheck(t.checklist), status, stage: t.stage === 'doing' ? 'doing' : 'todo',
     energy: ['high', 'med', 'low'].includes(t.energy) ? t.energy : '', note: clipMulti(t.note, MAX.note), waitFor: clip(t.waitFor, 80),
-    block: normBlock(t.block), top: validDay(t.top) ? t.top : '',
+    block: normBlock(t.block), top: validDay(t.top) ? t.top : '', prev: idOk(t.prev),
     history: arr(t.history).filter((h) => isObj(h) && num(h.t)).slice(-MAX.hist).map((h) => ({ t: h.t, a: clip(h.a, 16), d: clip(h.d, 80) })),
   };
 }
@@ -337,24 +338,35 @@ export function makeTask(p, nowMs) {
   if (t) hist(t, 'created', '', nowMs);
   return t;
 }
+/** before 4 AM a tick of yesterday's task still belongs to yesterday (plx/reviewcore.js closes the day the same way) */
+export const lateTick = (due, ms) => { const d = new Date(ms); return !!due && d.getHours() < 4 && due < dayOf(d); };
 /** done: records when; a repeating task leaves its done copy in the history and gets its next date (never in the past) */
 export function complete(tasks, id, nowMs, today) {
   const t = tasks.find((x) => x.id === id); if (!t || t.done) return { task: t || null, next: null };
   t.done = true; t.doneAt = nowMs; t.stage = 'todo'; hist(t, 'done', '', nowMs);
+  if (lateTick(t.due, nowMs)) today = addDays(dayOf(new Date(nowMs)), -1);   // ticked just after midnight: that was yesterday's, today's is still to come
   let next = null;
   if (t.recur) {
     let d = nextDue(t.recur, t.due || today), guard = 0;
     while (d && d <= today && guard++ < 800) d = nextDue(t.recur, d);
     if (d) {
       next = normTask({ ...t, id: newId('t'), done: false, doneAt: 0, created: nowMs, due: d, block: null, top: '', actual: null, history: [],
-        checklist: t.checklist.map((c) => ({ ...c, done: false })), status: '' });
+        checklist: t.checklist.map((c) => ({ ...c, done: false })), status: '', prev: t.id });
       hist(next, 'repeat', `from ${t.due || today}`, nowMs);
       tasks.push(next);
     }
   }
   return { task: t, next };
 }
-export function reopen(tasks, id, nowMs) { const t = tasks.find((x) => x.id === id); if (t && t.done) { t.done = false; t.doneAt = 0; hist(t, 'reopened', '', nowMs); } return t; }
+/** not done after all. A repeat's next date, made by the tick, goes away again (else the task would stand there twice); when he already worked on that one
+ *  (moved, planned, ticked, edited), it stays and carries the repeat alone */
+export function reopen(tasks, id, nowMs) {
+  const t = tasks.find((x) => x.id === id); if (!t || !t.done) return t;
+  t.done = false; t.doneAt = 0; hist(t, 'reopened', '', nowMs);
+  const k = t.recur ? tasks.findIndex((x) => x.prev === id) : -1;
+  if (k >= 0) { if (!tasks[k].done && tasks[k].history.length <= 1) tasks.splice(k, 1); else t.recur = null; }
+  return t;
+}
 /** move tasks to a day ('' = no date); a planned block is cleared, the old date kept in the history */
 export function moveTasks(tasks, ids, toDay, nowMs) {
   const S = new Set(ids); let n = 0;
@@ -462,7 +474,43 @@ function monthDay(mo, d, today) {
   const y = Number(today.slice(0, 4)); if (mo < 0 || d < 1 || d > daysInMonth(y, mo + 1)) return '';
   const s = `${y}-${pad(mo + 1)}-${pad(d)}`; return s >= today ? s : `${y + 1}-${pad(mo + 1)}-${pad(Math.min(d, daysInMonth(y + 1, mo + 1)))}`;
 }
-/** natural language -> task fields. today 'YYYY-MM-DD', nowMin (minutes since midnight, or null). opts.status = the status of an undated task. */
+/* four readings shared by parseQuick and the Add box (plx/add-core.js), so every add field and JARVIS read them alike. s always starts and ends with a space */
+const SHORTD = 'sun|mon|tues?|wed|thu(?:rs?)?|fri|sat', AMOUNT = '(?:an?|half|\\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty|quarter)';
+/** "in 20 min", "in an hour and a half", "20 minutes from now" -> { s, due, time }: a moment, never a length. ms = the exact now (right over midnight and a clock change);
+ *  without it the given minute, and with no minute (JARVIS, a field on another day) the phone's own clock */
+export function fromNow(s, today, nowMin, ms) {
+  let due = '', time = '';
+  const at = (k) => {
+    if (!(k > 0) || k > 60 * 72) return false;
+    if (ms == null && nowMin > 0) { const t = nowMin + k; due = addDays(today, Math.floor(t / 1440)); time = toHm(t); return true; }
+    const n = nowOf(new Date((ms != null ? ms : Date.now()) + k * 60000)); due = n.day; time = toHm(n.min); return true;
+  };
+  const N = (w) => (/^an?$/i.test(w) ? 1 : Number(w)), take = (re, k) => { s = s.replace(re, (...m) => (at(k(...m)) ? ' ' : m[0])).replace(/ {2,}/g, ' '); };
+  take(/ in (?:an? )?half(?: an?)? hour(?= )/gi, () => 30); take(/ in (?:a )?quarter of an hour(?= )/gi, () => 15);
+  take(/ in an hour and a half(?= )/gi, () => 90); take(/ in (\d{1,2}) and a half hours(?= )/gi, (_, h) => Number(h) * 60 + 30);
+  take(/ in (an?|\d{1,2}(?:\.\d{1,2})?) ?(?:h|hr|hrs|hours?)(?: (?:and )?(\d{1,2}) ?(?:m|mins?|minutes?))?(?: from now)?(?= )/gi, (_, h, m) => Math.round(N(h) * 60) + Number(m || 0));
+  take(/ in (an?|\d{1,3}) ?(?:m|mins?|minutes?)(?: from now)?(?= )/gi, (_, m) => N(m));
+  take(/ (\d{1,3}) ?(?:mins?|minutes?) from now(?= )/gi, (_, m) => Number(m)); take(/ (an|\d{1,2}) ?(?:hours?|hrs?) from now(?= )/gi, (_, h) => N(h) * 60);
+  return { s, due, time };
+}
+/** a short weekday is a day when a time stands next to it or it ends the sentence ("call Joe fri 3pm"); "sat down" and "sun cream" stay words */
+export function shortDays(s) {
+  const full = (d) => WDL[wdOf(d)].toLowerCase(), led = (all, i) => /(?:^| |,)(?:every|other|last|and|next|on|this|by|or|,)$/i.test(all.slice(0, i)) || /,$/.test(all.slice(0, i));   // read elsewhere
+  return s.replace(new RegExp(` (${SHORTD}),? (?=(?:at |by |from )?(?:\\d{1,2}(?::\\d\\d)?(?: ?(?:am|pm))|\\d{1,2}:\\d\\d|at \\d|noon|midnight|morning|afternoon|evening|night))`, 'gi'), (m0, d, i, all) => (led(all, i) ? m0 : ` on ${full(d)} `))
+    .replace(new RegExp(` ((?:at )?\\d{1,2}(?::\\d\\d)? ?(?:am|pm)|\\d{1,2}:\\d\\d) (${SHORTD})(?= )`, 'gi'), (_, t, d) => ` ${t} on ${full(d)}`)
+    .replace(/ (mon|tues?|wed|thu|thurs?|fri) $/i, (m0, d, i, all) => (led(all, i) ? m0 : ` on ${full(d)} `));
+}
+/** "tonight at 9": the part of the day (half = 'am' / 'pm') settles an hour written without one */
+export function halfDay(s, half) {
+  const mk = (m0, h, m) => (Number(h) < 1 || Number(h) > 11 ? m0 : ` ${Number(h)}:${m || '00'}${half}`);
+  return half ? s.replace(/ at (\d{1,2})(?::(\d\d))?(?= )(?! ?[ap]\.?m)/gi, mk).replace(/ (\d{1,2}):(\d\d)(?= )(?! ?[ap]\.?m)/gi, mk) : s;
+}
+/** "check in tomorrow": the little word belongs to the verb, not to the date ("check in 20 min" and "move on monday" do not) */
+export function keepVerb(raw, text) {
+  const v = new RegExp(`\\b(?:(check|log|sign|clock|turn|hand|fill|move|drop|stop|swing) (in)(?! ${AMOUNT}\\b(?!.* from (?:now|today)))|(log|sign|clock|turn|move) (on)(?! (?:${SHORTD}|${MRE.slice(1, -1)}|the|\\d)[a-z]*\\b)|(drop|stop|swing) (by))\\b`, 'i').exec(raw);
+  const a = v && (v[1] || v[3] || v[5]), b = v && (v[2] || v[4] || v[6]); return v && new RegExp(`\\b${a}$`, 'i').test(text) ? `${text} ${b}` : text;
+}
+/** natural language -> task fields. today 'YYYY-MM-DD', nowMin (minutes since midnight, or null). opts.status = the status of an undated task, opts.ms = the exact now. */
 export function parseQuick(input, today, nowMin, opts) {
   const o = opts || {}, raw = String(input || '').replace(/\s+/g, ' ').trim().slice(0, 300);
   const r = { text: '', due: '', time: '', est: null, prio: 0, tags: [], ctx: [], dept: '', recur: null, project: '', status: '' };
@@ -482,6 +530,7 @@ export function parseQuick(input, today, nowMin, opts) {
     const f = /^da/.test(U) ? 'day' : /^we/.test(U) ? 'week' : /^mo/.test(U) ? 'month' : 'year';
     r.recur = { f, n: n2 ? Number(n2) : other ? 2 : 1 };
   });
+  s = ` ${s.trim().replace(/\s+/g, ' ')} `; const soon = fromNow(s, today, nowMin, o.ms); s = shortDays(soon.s); s = halfDay(s, / tonight /i.test(s) ? 'pm' : '');
   take(/\ssomeday(?=\s)/gi, () => { r.status = 'someday'; });
   take(/\s(?:the\s+)?day\s+after\s+tomorrow(?=\s)/gi, () => { r.due = addDays(today, 2); });
   /* a time range needs am/pm or a colon ("2-3" in "chapters 2-3" stays text) */
@@ -508,7 +557,7 @@ export function parseQuick(input, today, nowMin, opts) {
   take(/\sin\s+(\d{1,3}|a|an|one|two|three|four|five|six|seven|ten)\s+(day|days|week|weeks|month|months)(?=\s)/gi, (_, n, u) => {
     const k = NUMW[n.toLowerCase()] || Number(n); r.due = /^m/i.test(u) ? addMonths(today, k) : addDays(today, /^w/i.test(u) ? 7 * k : k);
   });
-  take(/\s(today|tonight|eod)(?=\s)/gi, (_, w) => { r.due = today; if (/tonight/i.test(w) && !r.time) r.time = '20:00'; });
+  take(/\s(today|tonight|eod)(?=\s)/gi, (_, w) => { r.due = today; if (/tonight/i.test(w) && !r.time && !(nowMin >= 1200)) r.time = '20:00'; });   // after 8 PM: tonight, without an hour that has passed
   take(/\s(tomorrow|tmr|tmrw)(?=\s)/gi, () => { r.due = addDays(today, 1); });
   take(/\snext\s+week(?=\s)/gi, () => { r.due = addDays(weekStart(today), 7); });
   take(/\snext\s+month(?=\s)/gi, () => { const [y, m] = today.split('-').map(Number); r.due = m === 12 ? `${y + 1}-01-01` : `${y}-${pad(m + 1)}-01`; });
@@ -521,15 +570,17 @@ export function parseQuick(input, today, nowMin, opts) {
     if (P === 'next') { r.due = addDays(addDays(weekStart(today), 7), (want + 6) % 7); return; }
     let k = (want - dow(today) + 7) % 7; if (k === 0 && P !== 'this') k = 7; r.due = addDays(today, k);
   });
+  let leap = 0; if (r.recur && r.recur.f === 'year') take(/\s(?:on\s+)?(?:feb(?:ruary)?\.?\s+29(?:th)?|29(?:th)?\s+(?:of\s+)?feb(?:ruary)?)(?=\s)/gi, () => { const y = Number(today.slice(0, 4)), v = addMonths(`${y}-02-01`, 0, 29); leap = 29; r.due = v >= today ? v : addMonths(v, 12, 29); });   // a year without one: Feb 28
+  if (soon.due) { r.due = soon.due; r.time = soon.time; }
   if (r.recur) {
-    r.recur = normRecur({ ...r.recur, dom: r.recur.f === 'month' || r.recur.f === 'year' ? Number((r.due || today).slice(8)) : undefined });
+    r.recur = normRecur({ ...r.recur, dom: r.recur.f === 'month' || r.recur.f === 'year' ? leap || Number((r.due || today).slice(8)) : undefined });
     if (!r.due || (r.recur.f === 'month' && r.recur.dom)) r.due = firstDue(r.recur, today);   // "every month on the 1st": the next 1st, not next year's
     if (r.recur.f === 'week' && !r.recur.wd.length) r.recur.wd = [dow(r.due)];
   }
   if (r.time && !r.due) r.due = nowMin != null && toMin(r.time) <= nowMin ? addDays(today, 1) : today;
   let text = s.replace(/\s+/g, ' ').trim();
   for (let k = 0; k < 3; k++) text = text.replace(/\s+(at|on|by|for|in|from|due|every)$/i, '').replace(/^(at|on|by)\s+/i, '');
-  r.text = clip(text || raw, MAX.text);
+  r.text = clip(text ? keepVerb(raw, text) : raw, MAX.text);
   if (!r.due && !r.status) r.status = o.status != null ? o.status : 'inbox';
   return r;
 }
@@ -549,12 +600,14 @@ export function normEvent(e, used) {
   if (!isObj(e)) return null;
   const title = clip(e.title, MAX.text); if (!title || !validDay(e.day)) return null;
   let id = idOk(e.id); if (!id || (used && used.has(id))) id = newId('e'); if (used) used.add(id);
-  const start = hmOk(e.start) ? e.start : '', end = start && hmOk(e.end) && e.end > start ? e.end : '';
+  const start = hmOk(e.start) ? e.start : '', end = start && hmOk(e.end) && e.end !== start ? e.end : '';   // an end before the start = it ends the next day (a night shift 22:00-06:00)
   return { id, title, cal: CALS.some((c) => c.own && c.id === e.cal) ? e.cal : 'personal', day: e.day, start, end,
     repeat: REPEATS.some((x) => x[0] === e.repeat) ? e.repeat : 'none', until: validDay(e.until) && e.until >= e.day ? e.until : '',
     ex: arr(e.ex).filter(validDay).slice(-400), remind: REMINDS.some((x) => x[0] === e.remind) ? e.remind : 0,
     loc: clip(e.loc, 120), note: clipMulti(e.note, 1000), color: ['', 'sage', 'slate', 'lilac', 'apricot', 'ochre', 'rose'].includes(e.color) ? e.color : '', after: idOk(e.after) };
 }
+/** the day of the month a repeat falls on: the 29th to the 31st land on the last day of a shorter month (the same rule as addMonths) */
+const onDom = (first, day) => { const [y, m, d] = day.split('-').map(Number); return d === Math.min(Number(first.slice(8)), daysInMonth(y, m)); };
 export function occursOn(ev, day) {
   if (!validDay(day) || day < ev.day || (ev.until && day > ev.until) || ev.ex.includes(day)) return false;
   switch (ev.repeat) {
@@ -562,20 +615,28 @@ export function occursOn(ev, day) {
     case 'weekdays': { const w = dow(day); return w >= 1 && w <= 5; }
     case 'weekly': return daysBetween(ev.day, day) % 7 === 0;
     case 'biweekly': return daysBetween(ev.day, day) % 14 === 0;
-    case 'monthly': return day.slice(8) === ev.day.slice(8);
-    case 'yearly': return day.slice(5) === ev.day.slice(5);
+    case 'monthly': return onDom(ev.day, day);
+    case 'yearly': return day.slice(5, 7) === ev.day.slice(5, 7) && onDom(ev.day, day);
     default: return day === ev.day;
   }
 }
-/** every occurrence between from and to (inclusive), each { ...event, occ: day } sorted by day and time */
+/** it runs past midnight (22:00 to 06:00, or 20:00 to 00:00) */
+export const overnight = (e) => !!(e && e.start && e.end && e.end < e.start);
+/** every occurrence between from and to (inclusive), each { ...event, occ: day } sorted by day and time. One that runs past midnight comes as two pieces, so
+ *  every reader sees each day right: { end: '23:59', ends: its real end } on its own day and { start: '00:00', cont: true, from: its own day } on the next */
 export function expand(events, from, to) {
   const out = []; let d = from, n = 0;
-  while (d <= to && n++ < 400) { for (const e of events) if (occursOn(e, d)) out.push({ ...e, occ: d }); d = addDays(d, 1); }
+  const late = events.filter((e) => overnight(e) && e.end !== '00:00');
+  while (d <= to && n++ < 400) {
+    for (const e of events) if (occursOn(e, d)) out.push(overnight(e) ? { ...e, occ: d, end: e.start === '23:59' ? '' : '23:59', ends: e.end } : { ...e, occ: d });
+    if (late.length) { const y = addDays(d, -1); for (const e of late) if (occursOn(e, y)) out.push({ ...e, occ: d, start: '00:00', cont: true, from: y }); }
+    d = addDays(d, 1);
+  }
   return out.sort((a, b) => (a.occ + (a.start || '00:00')).localeCompare(b.occ + (b.start || '00:00')));
 }
 /** "starts after" links: an occurrence that begins before the event it follows has ended that day */
 export function afterConflicts(events, day) {
-  const occ = expand(events, day, day), byId = new Map(occ.map((e) => [e.id, e])), out = [];
+  const occ = expand(events, day, day).filter((e) => !e.cont), byId = new Map(occ.map((e) => [e.id, e])), out = [];
   for (const e of occ) { const a = e.after && byId.get(e.after); if (a && e.start && (a.end || a.start) && e.start < (a.end || a.start)) out.push({ id: e.id, after: a.id, text: `${e.title} starts before ${a.title} ends` }); }
   return out;
 }
@@ -583,6 +644,7 @@ export function afterConflicts(events, day) {
 export function dueReminders(events, tasks, lastMs, nowMs, localEpoch) {
   const out = [], d0 = dayOf(new Date(lastMs - 864e5)), d1 = dayOf(new Date(nowMs + 864e5 * 1.1));
   for (const e of expand(events.filter((x) => x.remind > 0 && x.start), d0, d1)) {
+    if (e.cont) continue;
     const at = localEpoch(e.occ, e.start) - e.remind * 60000; if (at > lastMs && at <= nowMs) out.push({ key: `e:${e.id}:${e.occ}`, title: e.title, when: `${fmtTime(e.start)}${e.loc ? ' · ' + e.loc : ''}` });
   }
   for (const t of tasks) if (!t.done && t.due && t.time) { const at = localEpoch(t.due, t.time); if (at > lastMs && at <= nowMs) out.push({ key: `t:${t.id}:${t.due}`, title: t.text, when: `now · ${fmtTime(t.time)}` }); }
@@ -895,7 +957,7 @@ export function normDayPlan(d) {
   if (!isObj(d)) return null;
   const o = blankDay();
   o.focus = clip(d.focus, 140);
-  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '' })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
+  o.top3 = slot3(d.top3, (p) => ({ ...prioItem(p), task: isObj(p) ? idOk(p.task) : '', ...(isObj(p) && p.off === true ? { off: true } : {}) })).map((p) => (p.text ? p : { text: '', done: false, task: '' }));
   o.at = num(d.at) || 0;
   return o.focus || o.top3.some((p) => p.text) ? o : null;
 }
@@ -974,6 +1036,13 @@ export function waitingOpen(st, tasks) {
   return a.concat(b).sort((x, y) => (x.due || '9999').localeCompare(y.due || '9999') || (x.since || '').localeCompare(y.since || ''));
 }
 export const winsOfWeek = (st, ws) => { const we = addDays(ws, 6); return st.wins.filter((w) => w.day >= ws && w.day <= we).sort((a, b) => a.day.localeCompare(b.day)); };
+/** must-dos he typed on the last seven days (a line of their own, not a task) and never ticked: offered again on the next day, else they are gone
+ *  with the page. A line he wrote again later, made a task of, or put away ({ off }) is not offered; the newest day comes first */
+export function leftMustDos(st, tasks, day) {
+  const key = (s) => String(s || '').trim().toLowerCase(), seen = new Set(tasks.map((t) => key(t.text)).concat(dayPlan(st, day).top3.map((p) => key(p.text)))), out = [];
+  for (let k = 1; k <= 7; k++) { const d = addDays(day, -k); dayPlan(st, d).top3.forEach((p, i) => { const x = key(p.text); if (!x || seen.has(x)) return; seen.add(x); if (!p.done && !p.off && !p.task) out.push({ day: d, slot: i, text: p.text }); }); }
+  return out;
+}
 /** the day's top three: what he set (a line, or a task linked to it), then tasks he pinned to that day; never more than three */
 export function dayTop3(st, tasks, day) {
   const byId = byIdMap(tasks), P = dayPlan(st, day), out = [], used = new Set();

@@ -1,0 +1,280 @@
+{
+ "lane": "q-charts",
+ "done": true,
+ "summary": "The chart, order flow, replay and market pages now show the newest numbers in plain words, and fit a computer screen.",
+ "items": [
+  {
+   "t": "The dealer-gamma card showed November 19 (-0.9 bn, 'moves get amplified'). It now reads the last close: +5.1 bn on Dec 24, dealers calm the moves.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "The price-target card used levels from Dec 2. It now shows the next likely prices from last night's file with their chance.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "On a computer the speed slider and clock ran off the right edge and the tab bar covered the panels. Everything fits at 1440x900.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "The bot line said LIT was reading the Asia range while trading is off. It now says trading is paused until Tue Jan 5, your decision.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "The swing card said 'waits for calmer swings' on a calm day. It now gives the size: a 5-minute candle moves about 24.8 points, 25.5 is normal.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "Chart letters were 8.5 to 11 px. All are 13 px or more, and price names no longer print over each other.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "Weekend clock says when the market opens again; dates and level results are in plain words.",
+   "k": "fix",
+   "p": "nq/terminal.html"
+  },
+  {
+   "t": "The main sentence was cut mid-word and full of file shorthand. It now reads whole, with points and dollars spelled out.",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "The gap line gave the wrong day for the 27,818 close. It now says which session that close was for.",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "The headline said 'dealers lean lower' on 49% against 48%. A gap under 5 points now reads 'no side stands out'.",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "Fed minutes had a code name (FOMC_MIN) and a half sentence after it. Both are plain words now.",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "Level names were cut on the phone; they are shorter and say 'points'.",
+   "k": "fix",
+   "p": "nq/market.html"
+  },
+  {
+   "t": "The page opened on one lonely candle at 6:05 PM. It now opens just before the first thing a bot did, with the chart filled.",
+   "k": "fix",
+   "p": "nq/replay.html"
+  },
+  {
+   "t": "200 story lines used shorthand (ATR, CISD, step numbers). They now say what happened, like 'the turn candle was too small'.",
+   "k": "fix",
+   "p": "nq/replay.html"
+  },
+  {
+   "t": "Notes said 'vs the twin's 1; gap MISSED'. They now say: real account no trade, the replayed rules took 1, the real account missed it.",
+   "k": "fix",
+   "p": "nq/replay.html"
+  },
+  {
+   "t": "Three stray buttons at the bottom (Desk, Brain, Replay) are gone; the top row already does that.",
+   "k": "fix",
+   "p": "nq/replay.html"
+  },
+  {
+   "t": "The footprint used half its height for prices from the morning. Its scale now fits the candles on screen and follows a swipe.",
+   "k": "fix",
+   "p": "nq/orderflow.html"
+  },
+  {
+   "t": "A skipped trade said 'flow said no (busy)'. The real reason was that the bot was already in a trade; it says so now.",
+   "k": "fix",
+   "p": "nq/orderflow.html"
+  },
+  {
+   "t": "The coloured line under each level ran through its price; losses were hard to read in light mode. Both fixed.",
+   "k": "fix",
+   "p": "nq/orderflow.html"
+  },
+  {
+   "t": "Buttons on a computer were 34 px and the day label was cut. They are 44 px and the label is whole.",
+   "k": "fix",
+   "p": "nq/trainer.html"
+  },
+  {
+   "t": "About 25 texts were 10 to 12.5 px; all are 13 px or more.",
+   "k": "fix",
+   "p": "nq/markets.html"
+  },
+  {
+   "t": "File names and computer dates are gone from every card; each still says where the number comes from and its day.",
+   "k": "fix",
+   "p": "nq/markets.html"
+  },
+  {
+   "t": "It called the fear gauge 'elevated' and the weather 'calm' on the same card. One word now, from the same file.",
+   "k": "fix",
+   "p": "renaissance/hubs/vol.html"
+  },
+  {
+   "t": "'Expected move today' showed on a Saturday. It names the next trading day, and days already over are dropped.",
+   "k": "fix",
+   "p": "renaissance/hubs/vol.html"
+  },
+  {
+   "t": "'Most likely to trade at 27,883 next' was 49% against 48%. It now says no side has the edge.",
+   "k": "fix",
+   "p": "renaissance/hubs/liquidity.html"
+  },
+  {
+   "t": "The card said 32 days in one line and 33 in the next. The live clock is the only count now.",
+   "k": "fix",
+   "p": "renaissance/hubs/earnings.html"
+  },
+  {
+   "t": "Computer dates left the hub headlines; the 'Right x of y' chip is a full-size tap; weak colours in light mode are readable on Rates, Twins and Earnings.",
+   "k": "fix",
+   "p": "renaissance/hubs/"
+  },
+  {
+   "t": "On the phone the 'For NQ' sentence was cut behind the JARVIS button. It wraps now.",
+   "k": "fix",
+   "p": "renaissance/hubs/scout.html"
+  },
+  {
+   "t": "A fast check that these pages read tonight's files and stay in plain words.",
+   "k": "test",
+   "p": "tests/test_w26_q_charts.py"
+  },
+  {
+   "t": "Old checks that asked for colours the app no longer uses were brought up to date.",
+   "k": "test",
+   "p": "tests/"
+  },
+  {
+   "t": "Market discoveries: 47 findings were headed by odds like '7.29e-19'. Each now says what was found, whether newer days agree, and how many days were counted.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/market-discoveries.js"
+  },
+  {
+   "t": "Source lines name the source in words ('the official release dates') instead of file paths, on the trading, JARVIS and Olympus hubs.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_names.js"
+  },
+  {
+   "t": "Trading behavior: 'the misses saved $342' did not match the rows under it. It now says which misses it leaves out.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/trading-behavior.js"
+  },
+  {
+   "t": "NQ market hub: names the newest price on file (28,074.75, Dec 23) next to the last official close.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/nq-market.js"
+  },
+  {
+   "t": "Data health: '1 session(s) with holes' and 'NQ 5m vs NQ 1m resampled' are plain sentences.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/data-health.js"
+  },
+  {
+   "t": "JARVIS command on a computer: three thin columns became two readable ones.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/ops.css"
+  },
+  {
+   "t": "Small samples in the trading hubs were too faint to read. Only the bar is dimmed now, not the words.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css"
+  },
+  {
+   "t": "Chart page, volume column: the bars ran under the numbers on a computer.",
+   "k": "fix",
+   "p": "nq/terminal.js"
+  },
+  {
+   "t": "Order flow live no longer shows the inside name of a missing status block.",
+   "k": "fix",
+   "p": "nq/oflivecore.js"
+  },
+  {
+   "t": "Brain hub counted the age of its findings one day too high.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_brain.js"
+  },
+  {
+   "t": "JARVIS learning: 'avg R 1.128 / 0.868 / 0.142' is now a sentence with the three periods named.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/jarvis-learning.js"
+  },
+  {
+   "t": "The unknown: '0.02 won for each $1' now has its dollar sign on both numbers.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/unknown.js"
+  },
+  {
+   "t": "Risk: the purple fan of simulated quarters is blue, like the rest of Trading.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/_trade.css"
+  },
+  {
+   "t": "Knowledge graph notes no longer end in a code file name.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/knowledge-graph.js"
+  },
+  {
+   "t": "Robot tapped 196 buttons on the seven chart pages: none dead, no error, no broken link.",
+   "k": "result",
+   "p": "tools/button_robot.py"
+  },
+  {
+   "t": "Market terrain: gold numbers, pill and opening-range line are ice blue now.",
+   "k": "fix",
+   "p": "renaissance/hubs/terrain.html"
+  },
+  {
+   "t": "Market terrain: the expected move said 'today' on a Saturday. It names the day it was made for.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_terrain.js"
+  },
+  {
+   "t": "Scout: one open call was called 'the spiders lean down'. It now says it is one call and says little.",
+   "k": "fix",
+   "p": "renaissance/hubs/s_grades.js"
+  },
+  {
+   "t": "Scout: '1568 Olympus knows' ran out of its button. It reads '1,568 findings' and fits.",
+   "k": "fix",
+   "p": "renaissance/hubs/scout.html"
+  },
+  {
+   "t": "The Markets check had a price older than today's file and failed by itself. It uses a newer one.",
+   "k": "test",
+   "p": "tests/test_nq_markets.py"
+  },
+  {
+   "t": "Olympus overview: file paths under each part are gone; it says in words where the number is from.",
+   "k": "fix",
+   "p": "renaissance/intel/hubs/olympus-overview.js"
+  },
+  {
+   "t": "The Scout's 3D web check failed when a single coarse look missed the thin stars. It now looks up to five times; the web itself draws.",
+   "k": "test",
+   "p": "tests/test_data_hubs.py"
+  }
+ ],
+ "wire": [
+  "renaissance/chrome.js line 65: the 'Chart' chip opens index.html#chartCard and never lights up on the chart page. Use ['Chart', 'terminal.html', ['terminal.html']]",
+  "renaissance/chrome.css line 77: the tab bar labels are 11px; the rule is 13px",
+  "renaissance/intel/judge.js line 76: Anomalies, Executive and Briefings print 'ES_1d.csv: 2 sessions behind'. Use bad[0].file.replace('.csv','').replace('_1d',' daily prices').replace('_5m',' 5-minute prices').replace('_1m',' 1-minute prices')",
+  "renaissance/intel/judge.js lines 74 and 76: evidence dates show as 2026-12-23. Wrap E.data_to and H.to in P.dayShort()",
+  "renaissance/data.html line 165: the Market terrain tile is still gold. Use --hub-c:#8CCBF5;--hub-cl:#0A5E96"
+ ],
+ "left": [
+  "The small market globe on Market Brain is drawn by olympus/motion3d.js: 12px label, cut at the end",
+  "The public file brain/learn.json still carries the hidden paper bot's name; the pages cover it, the file does not. Its builder should rename it.",
+  "Deep Field opened inside its hub has 12px labels; its page belongs to another lane.",
+  "Market data ends Dec 23, 3:10 PM: the pages say so, new bars come when the PC sends them."
+ ]
+}

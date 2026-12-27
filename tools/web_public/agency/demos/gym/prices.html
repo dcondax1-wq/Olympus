@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Prices · Ironfold Strength (sample site)</title>
+<meta name="description" content="Sample prices of a made-up barbell gym: day pass, eight sessions, everything. Pick how often you will really come and see what costs least.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f0f1ee">
+<script src="../site.js?v=1"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23c8171f'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/dela-gothic-one.woff2" crossorigin>
+<link rel="stylesheet" href="../site.css?v=1">
+<link rel="stylesheet" href="site.css?v=1">
+<style>
+
+.pg{padding:48px 0 0}.pg h1{font-size:clamp(2.6rem,12vw,6.5rem)}
+.ask{margin-top:40px;background:var(--floor);color:#fff;padding:28px 20px;border-radius:4px;--track:#4a4e54;--fill:#e8353c;--thumb:#e02a31;--th:6px;--tr:3px}.ask .q{font:750 1.25rem/1.25 var(--body)}.ask output{font:400 clamp(2rem,9vw,3.6rem)/1 var(--display);letter-spacing:-.03em;display:block;margin:18px 0 8px}.ask p{color:#cfd2d0}
+@media(min-width:800px){.ask{padding:44px 48px}}
+.pr{margin-top:56px}.pr li{display:grid;grid-template-columns:1fr auto;gap:4px 20px;padding:24px 0;border-top:1px solid var(--line);align-items:baseline}.pr li:first-child{border-top:2px solid var(--ink)}.pr b{font:400 1.75rem/1 var(--display);letter-spacing:-.03em}.pr small{font:500 .9375rem/1 var(--body);letter-spacing:0;color:var(--soft)}.pr p{grid-column:1/-1;color:var(--soft);max-width:34em}.pr li.best h3::after{content:"Costs least for you";display:block;width:max-content;margin-top:8px;background:var(--accent);color:#fff;font:650 .8125rem/1 var(--body);padding:6px 8px;border-radius:2px;letter-spacing:0;vertical-align:2px}
+.qa{display:grid;gap:32px}@media(min-width:800px){.qa{grid-template-columns:repeat(2,1fr);gap:40px 80px}}.qa p{color:var(--soft);margin-top:6px;max-width:34em}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="strip"><span data-strip>Sample site: the gym, prices and times are made up.</span><a href="../../launch/work.html">All samples</a></div>
+<header class="head"><div class="wrap">
+  <a class="logo" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#c8171f"/><circle cx="16" cy="16" r="11.5" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="16" cy="16" r="3.6" fill="#fff"/></svg><span data-biz>Ironfold</span></a>
+  <nav class="nav" aria-label="Main"><a href="./">The gym</a><a href="timetable.html">Timetable</a><a href="prices.html" aria-current="page">Prices</a></nav>
+  <a class="btn small" href="#book" data-book="First session">Book</a><span data-theme-slot></span>
+</div></header>
+<main id="main">
+
+<section class="pg"><div class="wrap"><h1>Pay for what you lift.</h1>
+<div class="ask"><label class="q" for="n">How many times a week will you really come?</label><input class="rng" id="n" type="range" min="1" max="7" value="2" style="margin-top:12px"><output id="ans" for="n"></output><p id="why"></p></div>
+<ul class="pr" id="pr"><li data-p="day"><h3>Day pass</h3><b>$18</b><p>One visit, class or open gym. Chalk included.</p></li><li data-p="eight"><h3>Eight a month</h3><b>$96 <small>/ month</small></b><p>Any eight sessions. Two left over roll into next month.</p></li><li data-p="all"><h3>Everything</h3><b>$139 <small>/ month</small></b><p>Every class, every open gym hour, and a check-in with your coach each month.</p></li><li><h3>First session</h3><b>$0</b><p>Forty minutes, one to one. You leave with your starting weights.</p></li></ul>
+<div class="acts" style="margin-top:28px"><a class="btn" href="#book" data-book="First session">Start with the free one</a></div></div></section>
+<section><div class="wrap qa"><div><h3>Is there a contract?</h3><p>No. It runs month to month. Email or tell the desk before the 25th and it stops.</p></div><div><h3>Can I pause it?</h3><p>Yes, up to three months a year. Holidays, injuries, new babies.</p></div><div><h3>Do I need special shoes?</h3><p>Flat ones. Socks are fine for deadlifts.</p></div><div><h3>Is there a sign-up fee?</h3><p>No fee to join and none to leave.</p></div></div></section>
+</main>
+<footer class="foot"><div class="wrap"><p class="big">See you under the bar.</p><p><a href="tel:+15550100121" data-t><span data-tel>(555) 010-0121</span></a><br>14 Foundry Lane, <span data-city>Millbrook</span></p><p>© <span data-year>2026</span> <span data-biz>Ironfold</span></p></div></footer>
+<dialog id="book" data-days="0123456" class="sheet" aria-labelledby="bh"><div class="in"><div class="top"><h2 id="bh">Book a session</h2><button class="x" type="button" data-close aria-label="Close">×</button></div>
+  <form><label class="f">What<select name="what"><option>First session</option><option>Group session</option><option>Open gym day pass</option></select></label>
+  <div class="two"><label class="f">Day<input type="date" name="day" required></label><label class="f">Time<select name="time"><option>6 am</option><option>9 am</option><option>noon</option><option>5:30 pm</option><option>7 pm</option></select></label></div>
+  <label class="f">Name<input name="name" autocomplete="name" required></label><label class="f">Phone<input name="tel" type="tel" autocomplete="tel" required></label>
+  <button class="btn">Book it</button><p class="note">This is a sample: nothing is sent.</p></form>
+  <div class="done" hidden><h3 tabindex="-1">You're on the board</h3><p style="margin:8px 0 20px"><span data-echo></span>. Bring flat shoes and water.</p><button class="btn" type="button" data-close>Done</button><p class="note">Sample: nothing was sent.</p></div></div></dialog>
+<script>
+(function(){'use strict';var n=document.getElementById('n');function go(){var v=+n.value,m=v*4.33,c={day:m*18,eight:96+Math.max(0,m-8)*18,all:139},best=Object.keys(c).sort(function(a,b){return c[a]-c[b]})[0];
+document.getElementById('ans').textContent=v+(v===1?' time':' times')+', '+site.usd(c[best])+' a month';document.getElementById('why').textContent={day:'Day passes cost least at that pace.',eight:'Eight a month covers it'+(m>8.5?', plus a day pass here and there':'')+'. That is about '+site.usd(c.eight/m)+' a visit.',all:'Everything is cheapest. That is about '+site.usd(139/m)+' a visit.'}[best];n.setAttribute('aria-valuetext',v+' a week');
+document.querySelectorAll('#pr li').forEach(function(l){l.classList.toggle('best',l.dataset.p===best)})}n.addEventListener('input',go);go()})();
+</script></body></html>

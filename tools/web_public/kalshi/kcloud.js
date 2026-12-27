@@ -39,9 +39,16 @@
     if (!d) { $('kcloud-age').textContent = 'no cloud runs yet'; return; }
     var L = d.live_legs || {}, A = d.all_legs || {}, st = d.stops || {};
     $('kcloud-age').textContent = d.updated_et ? 'updated ' + d.updated_et : '';
-    $('kcloud-sum').textContent = 'Real-money legs: ' + (L.bets || 0) + ' bets, ' + (L.won || 0) + ' won, ' + money(L.net_usd)
-      + ' · all legs: ' + (A.bets || 0) + ' bets, ' + money(A.net_usd)
+    $('kcloud-sum').textContent = 'K8 on paper, its main bets: ' + (L.bets || 0) + ' bets, ' + (L.won || 0) + ' won, ' + money(L.net_usd)
+      + ' · with the paper-only ones: ' + (A.bets || 0) + ' bets, ' + money(A.net_usd)
       + (st.killed ? ' · STOPPED: ' + (st.kill_words || 'a stop was hit') : '');
+    var n = Number(L.bets) || 0, w = Number(L.won) || 0, av = Number(((st.avg_price || {}).avg)), f = $('kcloud-luck');
+    if (f && n && av > 0 && av < 1) {                /* could it be luck: the 95% (Wilson) range of the win rate against the break-even */
+      var p = w / n, z = 1.96, m = p + z * z / (2 * n), h = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)), q = 1 + z * z / n;
+      var lo = (m - h) / q, hi = (m + h) / q, need = av + 0.07 * av * (1 - av);
+      f.textContent = 'Needs ' + Math.round(need * 100) + '% wins to break even. ' + w + ' of ' + n + ' fits a true rate from ' + Math.round(lo * 100) + '% to ' + Math.round(hi * 100) + '%'
+        + (lo <= need ? ': this can be luck.' : ': better than luck so far, on few bets.');
+    }
     var ul = $('kcloud-l');
     ul.textContent = '';
     var last = (d.rows[d.rows.length - 1] || {}).day || '';

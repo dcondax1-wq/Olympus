@@ -102,7 +102,8 @@ def build(web: str = WEB, out: str = LIST) -> dict:
     codes = rj(os.path.join(ROOT, "tools", "site_factory_codes.json"), {}) or {}
     nev, rows, seen = never_ids(), [], set()
     found = (rj(os.path.join(home(), "portal_log.json"), {}) or {}).get("phones") or {}   # numbers callers found on Google Maps by hand
-    skip = {"chain": 0, "has a website": 0, "never again": 0}
+    skip = {"chain": 0, "has a website": 0, "never again": 0, "has a website after all": 0}
+    online = leadsfile.has_site(web)                 # the website checks (agency.leads_top): the page never shows them, so they are not counted either
     scores = (rj(SCORES, {}) or {}).get("scores") or {}
     # the National Do Not Call list (owner step: the FTC's free download for up to 5 area codes, saved as
     # %USERPROFILE%\.olympus\dnc_scrub.json {"listed": ["3015550100", ...], "checked": ["301", "240", ...]}): a number in a checked area code is
@@ -126,6 +127,9 @@ def build(web: str = WEB, out: str = LIST) -> dict:
             continue
         if lid in nev:
             skip["never again"] += 1
+            continue
+        if lid in online:
+            skip["has a website after all"] += 1
             continue
         rows.append({"id": lid, "name": str(L["name"]).strip()[:80], "phone": digits(L.get("phone")) or digits(found.get(lid)), "town": str(L.get("town") or L.get("city") or "")[:40],
                      "state": str(L.get("state") or "MD")[:2].upper(), "niche": str(f.get("niche") or L.get("niche") or "other")[:20],
@@ -152,7 +156,7 @@ def build(web: str = WEB, out: str = LIST) -> dict:
     have = {r["id"] for r in rows}
     for fn in ("first100.json", "next500.json"):
         for r in (rj(os.path.join(web, "portal", fn), {}) or {}).get("leads") or []:
-            if not isinstance(r, dict) or not r.get("county") or r.get("id") in have or r.get("id") in nev:
+            if not isinstance(r, dict) or not r.get("county") or r.get("id") in have or r.get("id") in nev or r.get("id") in online:
                 continue
             have.add(r["id"])
             lane = r.get("lane") if r.get("lane") in ("no_site", "site_down") else "no_site"

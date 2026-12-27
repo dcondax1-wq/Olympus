@@ -259,7 +259,7 @@ def part_c(room, now):
                           "CANDIDATE" in o["verdict"] and len(cmp) == 2 and "won" in cmp[0] and "1 MNQ" in cmp[0] and "real days" in o["verChip"], (o["verdict"], cmp))
                 elif name.startswith("recorded"):
                     check(f"c. {name}: the last recorded day, its paper rows tagged PAPER, no NOW line (no live price)",
-                          o["state"] == "recorded" and room["day"] in o["chip"] and o["trades"] == len(room["rows"]) and o["paper"] == sum(1 for r in room["rows"] if r["taken"])
+                          o["state"] == "recorded" and f"{int(room['day'][8:])} · " in o["chip"] and o["trades"] == len(room["rows"]) and o["paper"] == sum(1 for r in room["rows"] if r["taken"])
                           and not o["now"], o)
                 else:
                     check("c. empty-390: the honest empty state ('no order-flow day yet', verdict not scored yet)",

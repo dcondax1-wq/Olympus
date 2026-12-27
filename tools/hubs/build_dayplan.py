@@ -102,12 +102,12 @@ def _item(piece, f, sc):
     if f["kind"] == "range":
         q = f["q"] if edge else f["clim"]
         v = f"{q[1]:.0f} pts (${q[1] * M.MNQ_PER_PT:,.0f}/MNQ), middle half {q[0]:.0f}-{q[2]:.0f}"
-        why = (f"model beats the 60-day range by {100 * sk:.0f}% (pinball, out-of-sample)" if edge
+        why = (f"closer than the 60-day average by {100 * sk:.0f}% on days it had not seen" if edge
                else "no edge: last-60-day range shown")
         return {"k": k, "v": v, "why": why}
     if f["kind"] == "bin":
         if edge:
-            return {"k": k, "v": _ppct(f["p"]), "why": f"usual {_pct(f['base'])}; model Brier {100 * sk:+.0f}% better (out-of-sample)"}
+            return {"k": k, "v": _ppct(f["p"]), "why": f"usual {_pct(f['base'])}; {100 * sk:.0f}% closer than the usual number on days it had not seen"}
         return {"k": k, "v": f"no edge (usual {_pct(f['base'])})", "why": "model did not beat the base rate in every span"}
     i = int(np.argmax(f["base"]))
     return {"k": k, "v": f"no edge (most often {M.TIME_BUCKETS[i][0]}, {_pct(f['base'][i])})",
@@ -154,14 +154,14 @@ def _stats(sc):
     for piece, r in sc.items():
         last = r["spans"].get("2026 Jul-Nov", {})
         if r["kind"] == "range":
-            v = (f"{'EDGE' if r['edge'] else 'no edge'}: pinball {100 * r['skill_all']:+.0f}% vs 60-day range; "
+            v = (f"{'EDGE' if r['edge'] else 'no edge'}: error {abs(100 * r['skill_all']):.0f}% {'smaller' if r['skill_all'] >= 0 else 'bigger'} than the 60-day average; "
                  f"typical miss {last.get('mae50', 0):.0f} vs {last.get('mae50_base', 0):.0f} pts (Jul-Nov)")
         elif r["kind"] == "bin":
-            v = (f"{'EDGE' if r['edge'] else 'no edge'}: Brier {100 * r['skill_all']:+.0f}% vs base rate; "
-                 f"hit {_pct(last.get('hit', 0))} vs {_pct(last.get('hit_base', 0))} naive (Jul-Nov)")
+            v = (f"{'EDGE' if r['edge'] else 'no edge'}: error {abs(100 * r['skill_all']):.0f}% {'smaller' if r['skill_all'] >= 0 else 'bigger'} than the usual answer; "
+                 f"right {_pct(last.get('hit', 0))} vs {_pct(last.get('hit_base', 0))} (Jul-Nov)")
         else:
-            v = (f"{'EDGE' if r['edge'] else 'no edge'}: log loss {100 * r['skill_all']:+.0f}% vs base rates; "
-                 f"top bucket right {_pct(last.get('hit', 0))} vs {_pct(last.get('hit_base', 0))} (Jul-Nov)")
+            v = (f"{'EDGE' if r['edge'] else 'no edge'}: error {abs(100 * r['skill_all']):.0f}% {'smaller' if r['skill_all'] >= 0 else 'bigger'} than the usual answer; "
+                 f"top pick right {_pct(last.get('hit', 0))} vs {_pct(last.get('hit_base', 0))} (Jul-Nov)")
         out.append({"k": f"{r['name']} ({'01:55' if r['cut'] == 'L' else '09:25'})", "v": v, "n": r["n"]})
     return out
 
@@ -220,7 +220,7 @@ def build(asof=None, bars=None, oos_cache=None) -> dict:
     stale = (a - cutdt).total_seconds() > 36 * 3600
     head = _headline(cut, day, fc, sc)
     if stale:
-        head = f"Latest data is {day.isoformat()} (no newer bars here). " + head
+        head = f"Latest data is {day.isoformat()} (nothing newer on file). " + head
     hub = {
         "id": "dayplan", "title": "Day plan: what to expect",
         "asof": cutdt.isoformat(),

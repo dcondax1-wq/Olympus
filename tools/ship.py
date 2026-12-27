@@ -108,6 +108,9 @@ BUILDERS = (("tools/build_brain_hub.py", "tools/web_public/cities/brain-data.jso
             ("tools/kgraph_build.py", "tools/web_public/renaissance/kgraph.json"),        # Knowledge Graph (from vault/, after vault_sync)
             ("tools/data_brain_build.py", "tools/web_public/renaissance/databrain.json"),  # the Data tab's source counts
             ("tools/dataroom_build.py", "tools/web_public/nq/dataroom.json"),              # the Data room's bars, sessions, levels
+            ("tools/obsidian_pack.py", "tools/web_public/mind/starter/starter_pack.json"),  # the starter vault follows library.json, the rules, the write-ups
+            ("tools/obsidian_pack.py", "tools/web_public/mind/starter/starter_pack.js"),    # (one build writes all three; q-tests 12-26: it was 27 notes behind)
+            ("tools/obsidian_pack.py", "tools/web_public/mind/starter/manifest.json"),
             ("tools/threads_build.py", "tools/web_public/nq/threads.json"))                # the Data tab's session threads (after dataroom_build)
 SITE_REL = "tools/web_public"
 FIXTURE_RX = re.compile(r"(^|/)[\w-]*fixture\.json$")

@@ -1,0 +1,58 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Release days · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+<link rel="stylesheet" href="macro.css?v=1">
+</head>
+<!-- DATA HUB, wave 12-26 (d-macro): every CPI, jobs report and Fed day (nq/hubs/release.json, tools/hubs/release_build.py) as one burst; a thread = what NQ really did after one release -->
+<body class="t-obsidian hub hub-release" style="--hub-acc: #7CE9FF; --hub-acc-l: #0B5A8C">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A burst of light threads from one point. Each thread is one release since 2021: it runs outward with time and bends up or down with NQ. Three fans: inflation reports, jobs reports, Fed decisions."></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Inflation, jobs, Fed</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a thread</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick"><b>NQ after the news</b> · <span data-k="span">latest</span></p>
+    <div class="hub-row"><h1>Release days</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">releases measured</small></p></div>
+    <p class="hub-cap" data-k="cap"></p>
+    <div id="rlSeg" class="hub-keep"></div>
+    <div class="mc-box"><h2>The surprise</h2><p class="mc-p" data-k="sur"></p><div id="rlSur"></div><p class="mc-p mc-gap" data-k="lead"></p><p class="mc-n" data-k="surN"></p></div>
+    <div class="mc-box"><h2>How far NQ goes</h2><div id="rlMove"></div><p class="mc-n" data-k="moveN"></p></div>
+    <div class="mc-box"><h2>How long it stays fast</h2><div id="rlCalm"></div><p class="mc-n" data-k="calmN"></p></div>
+    <div class="mc-box"><h2>Can you tell which way?</h2><p class="mc-p" data-k="way"></p><div id="rlWay"></div><p class="mc-n" data-k="wayN"></p></div>
+    <div class="mc-box"><h2>By what the report said</h2><div id="rlWhat"></div><p class="mc-n" data-k="whatN"></p></div>
+    <div class="mc-box"><h2>Year by year</h2><div id="rlYear"></div></div>
+    <div class="mc-box"><h2>Next releases</h2><div id="rlNext"></div></div>
+    <div class="mc-box"><h2>What it means for NQ</h2><p class="mc-p" data-k="means"></p></div>
+    <div class="mc-box"><h2>What it cannot tell</h2><p class="mc-p" data-k="cannot"></p><p class="mc-n" data-k="src"></p></div>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="economy.html">Economy<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_release.js?v=1"></script>
+</body>
+</html>

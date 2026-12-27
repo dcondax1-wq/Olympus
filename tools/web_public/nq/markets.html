@@ -16,10 +16,10 @@
      from the owner's PC over his private Tailscale link (engine/marketsnap.py, GET /api/next/markets/snapshot, same origin). On the public
      site the page shows daily closes of complete sessions (nq/markets_daily.json), the calendar and the clocks: no real-time CME figure.
      Every figure names its source and age; a market the PC does not record says "not connected" and what it needs. textContent only. -->
-<link rel="stylesheet" href="mkt.css?v=3">
-<script src="mktcore.js?v=1"></script>
-<script defer src="../pc_feed.js?v=n16"></script><script defer src="nqfeed.js?v=3"></script><!-- the PC report's age (data health only) -->
-<script src="../olympus/gate-nav.js?v=g39" defer></script><!-- the way home (Home > group > page) + Go to, like the other NQ pages -->
+<link rel="stylesheet" href="mkt.css?v=4">
+<script src="mktcore.js?v=2"></script>
+<script defer src="../pc_feed.js?v=n17"></script><script defer src="nqfeed.js?v=3"></script><!-- the PC report's age (data health only) -->
+<script src="../olympus/gate-nav.js?v=g40" defer></script><!-- the way home (Home > group > page) + Go to, like the other NQ pages -->
 <!-- NQ Summit look (day-skin-trading 2026-12-15): the Summit skin, last, so this page matches the Trading tab (no outside address:
      Inter where the phone has it, else the system sans) -->
 <link rel="stylesheet" href="summit.css">
@@ -42,31 +42,31 @@
   </section>
 
   <section class="card" aria-labelledby="sessH">
-    <h2 id="sessH">Sessions <span class="tag">clock</span></h2>
-    <p class="sub">The bot’s session boxes, New York time. CME holidays are not known here: a holiday shows as open.</p>
+    <h2 id="sessH">Sessions</h2>
+    <p class="sub">The bot’s session boxes, New York time. A CME holiday still shows as open here.</p>
     <div class="sess" id="mkSess"></div>
   </section>
 
   <section class="card" aria-labelledby="insH">
-    <h2 id="insH">Futures <span class="tag" data-k="obs">observed</span></h2>
+    <h2 id="insH">Futures </h2>
     <p class="sub" id="insSub">Price, change and freshness of each market, with its source.</p>
     <div class="ins" id="mkRows"></div>
   </section>
 
   <section class="card" aria-labelledby="volH">
-    <h2 id="volH">Volatility <span class="tag" data-k="obs">observed</span></h2>
-    <p class="sub">Daily closes: CBOE indexes and NQ’s own true range. Context, not a signal.</p>
+    <h2 id="volH">Volatility </h2>
+    <p class="sub">Daily closes. How big the moves are, not which way they go.</p>
     <div class="tiles" id="mkVol"></div>
   </section>
 
   <section class="card" aria-labelledby="liqH">
-    <h2 id="liqH">Liquidity <span class="tag" data-k="obs">observed</span></h2>
+    <h2 id="liqH">Liquidity </h2>
     <div class="tiles" id="mkLiq"></div>
     <p class="src" id="mkLiqSrc"></p>
   </section>
 
   <section class="card" aria-labelledby="calH">
-    <h2 id="calH">High-impact calendar <span class="tag">next 7 days</span></h2>
+    <h2 id="calH">Big US releases <span class="tag">next 7 days</span></h2>
     <ul class="ev" id="mkCal"></ul>
     <p class="src" id="mkCalSrc"></p>
   </section>
@@ -83,16 +83,16 @@
 
   <section class="card links" aria-label="More">
     <a class="btn" href="rtchart.html">NQ ticks (live chart)</a>
-    <a class="btn" href="poseidon-lab.html">POSEIDON lab</a>
+    <a class="btn" href="poseidon-lab.html">Order flow lab</a>
     <a class="btn" href="market.html">Market Brain</a>
   </section>
 
   <footer class="foot">
     <p class="status" id="mkStatus" role="status" aria-live="polite"></p>
     <p>Real-time CME prices travel only from your PC to your own phone (Tailscale). The public site shows daily closes of finished sessions only.</p>
-    <p>Display only: nothing here trades, sizes or arms a bot.</p>
+    <p>Only for reading: nothing here trades.</p>
   </footer>
 </main>
-<script src="markets.js?v=2"></script>
+<script src="markets.js?v=3"></script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // BUSINESS page (ES module): reads ./business.json (the PC's own, tools/biz_publish.py) else ./fixture.json (DEMO), and ../home.json (the
 // published evals) for the payout plan (businesscore.planPayouts = engine/payout_plan.py). Sends nothing. The ONE money place (2026-11-16).
-import * as C from './businesscore.js?v=6';
+import * as C from './businesscore.js?v=7';
 
 const $ = (id) => document.getElementById(id);
 const KEY = 'business.week.v1';
@@ -91,14 +91,19 @@ function tick(ticks, key, text, onChange) {
 function renderDoor(doc, ticks) {
   const X = doc.x;
   const plan = doc.livePlan || X.trading;
-  const S = C.summary(doc, plan, X.costs);
+  const S = C.summary(doc, plan, X.costs), H = doc.onHold, T = doc.truth;
   const dl = $('door'); dl.textContent = '';
-  kv(dl, 'First trading payout to you', S.firstPayout);
-  kv(dl, 'Once funded, all accounts', S.funded);
-  if (plan && plan.funded_month_with_4) kv(dl, 'With the Rapid EOD 50K too', `${C.money(plan.funded_month_with_4)} a month`);
+  if (H) {                                  // trading is off: the dates and "$1,600 about Feb 8" of the both-bots plan are not his plan any more
+    kv(dl, 'Trading', `off until ${H.day}`);
+    if (H.month != null) kv(dl, 'After that: ATLAS alone, 5 accounts', `~${C.money(H.month)} a month`);
+  } else {
+    kv(dl, 'First trading payout to you', S.firstPayout);
+    kv(dl, 'Once funded, all accounts', S.funded);
+  }
+  if (!H && plan && plan.funded_month_with_4) kv(dl, 'With the Rapid EOD 50K too', `${C.money(plan.funded_month_with_4)} a month`);
   kv(dl, 'Side work by month 3', S.business);
-  kv(dl, 'Spent so far (evals)', S.spent);
-  kv(dl, 'Real money in so far', S.real);
+  kv(dl, 'Spent so far (evals)', T && T.spent != null ? `${C.money2(T.spent)}${T.n ? ` (${T.n} evals bought)` : ''}` : S.spent);
+  kv(dl, 'Real money in so far', T && T.paid != null ? `${C.money(T.paid)} in payouts` : S.real);
 
   const mv = $('moves'); mv.textContent = '';
   const demo = doc.state.kind === 'demo';
@@ -117,6 +122,20 @@ function renderDoor(doc, ticks) {
   mcount();
 
   const tr = $('trade'); tr.textContent = '';
+  if (H) {
+    $('tradeSrc').textContent = 'on hold'; $('tradeSrc').className = 'pill warn'; $('acct4').textContent = ''; const sn = $('slowNote'); if (sn) sn.hidden = true;
+    tr.appendChild(h('p', 'lead', `Trading is off until ${H.day} at the earliest (your call), so there are no payout dates. If ATLAS trades alone again from then, the 6 months after it look like this:`));
+    for (const a of H.accounts) {
+      const box = h('div', 'acct'), row = h('div', 'row'), d2 = h('dl', 'kv');
+      row.appendChild(h('h3', '', a.name)); box.appendChild(row);
+      kv(d2, 'To you in 6 months, on average', C.money(a.usd_6m));
+      kv(d2, 'Pays you at least once', `${Math.round(a.pay_6m)} in 100`);
+      if (a.lost_6m != null) kv(d2, 'Lost, or too low to trade', `${Math.round(a.lost_6m)} in 100`);
+      box.appendChild(d2); tr.appendChild(box);
+    }
+    const p = h('p', 'note', `${H.basis} `), l = h('a', '', 'Good and bad markets: Money plan'); l.href = 'plan.html'; p.appendChild(l); tr.appendChild(p);
+    return;
+  }
   $('tradeSrc').textContent = doc.livePlan ? 'your evals' : (plan && plan.demo ? 'DEMO evals' : 'plan');
   $('tradeSrc').className = `pill ${doc.livePlan ? 'ok' : 'warn'}`;
   if (!plan || !plan.accounts.length) tr.appendChild(h('p', 'note', 'No eval running yet, so no dates.'));
@@ -247,6 +266,8 @@ function renderProp(p) {
     el.hidden = false; el.textContent = Number.isFinite(built) ? 'Account numbers as of ' + new Date(built).toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', hour: 'numeric', minute: '2-digit' }) + ' ET (cloud copy, ' + u + ' old). A live PC report is newer.' : 'No accounts file: the numbers above are blank, not zero.';
   } catch (_) { /* no stamp */ }
   doc.livePlan = accts.length ? C.planPayouts(accts, C.localDay(new Date())) : null;
+  const [goals, only, truth] = await Promise.all([getJSON('./goals.json'), getJSON('./atlas_only.json'), getJSON('../money/truth.json')]);
+  doc.onHold = C.onHold(goals, only, C.localDay(new Date())); doc.truth = C.truthMoney(truth);
   render(doc);
   READY = true; lift();
 })().catch((e) => { READY = true; lift(); try { $('status').textContent = 'Something went wrong: ' + (e && e.message ? e.message : e); } catch (_) { /* no status line */ } });
@@ -256,8 +277,8 @@ function lift() { try { const O = window.OLYMPUS; if (O && typeof O.ready === 'f
 function vault3d() {
   setTimeout(() => {
     const d = document, l = d.createElement('link'), a = d.createElement('script');
-    l.rel = 'stylesheet'; l.href = '../olympus/stage3d.css?v=3'; d.head.appendChild(l);
-    a.src = '../olympus/stage3d.js?v=1'; a.onload = a.onerror = () => { const b = d.createElement('script'); b.src = 'vault3d.js?v=2'; d.body.appendChild(b); };
+    l.rel = 'stylesheet'; l.href = '../olympus/stage3d.css?v=4'; d.head.appendChild(l);
+    a.src = '../olympus/stage3d.js?v=p1'; a.onload = a.onerror = () => { const b = d.createElement('script'); b.src = 'vault3d.js?v=3'; d.body.appendChild(b); };
     d.body.appendChild(a);
   }, 250);
 }

@@ -7,11 +7,13 @@ type: "family"
 
 # Research family: second
 
-> [!abstract] 8 write-ups
-> finding 2, info 1, rejected 3, research 2
+> [!abstract] 10 write-ups
+> finding 2, info 1, rejected 5, research 2
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-26 | [[range-forecast-2026-12-26\|NQ range forecast]] | rejected |
+| 2026-12-26 | [[atlas-days-2026-12-26\|ATLAS sit-out days]] | rejected |
 | 2026-12-25 | [[atlas-levels-2026-12-25\|ATLAS levels]] | rejected |
 | 2026-11-20 | [[skeptic-live-patches-2026-11-20\|Skeptic check of the two live sizing patches]] | research |
 | 2026-11-20 | [[skeptic-atlas-streak-2026-11-20\|Skeptic check of Decide card atlas-funded-streak-1micro]] | research |

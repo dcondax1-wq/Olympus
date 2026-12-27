@@ -20,7 +20,7 @@ button, input, select { font: inherit; color: inherit; } button { cursor: pointe
 .brand { display: flex; align-items: baseline; gap: 12px; padding: 4px 0 8px; }
 .brand h1 { font-size: 22px; font-weight: 700; letter-spacing: -.02em; } .brand p { font-size: 13px; color: var(--ice); border: 1px solid var(--line); border-radius: 6px; padding: 1px 8px; }
 #nav { position: sticky; top: 0; z-index: 20; background: var(--bg); display: grid; grid-template-columns: .98fr .92fr .82fr .54fr .96fr .98fr; border-bottom: 1px solid var(--line); }
-#nav a { min-height: 44px; display: grid; place-items: center; color: var(--ink2); text-decoration: none; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+#nav a { min-height: 44px; min-width: 44px; display: grid; place-items: center; color: var(--ink2); text-decoration: none; font-size: 13.5px; font-weight: 500; letter-spacing: -.01em; border-bottom: 2px solid transparent; margin-bottom: -1px; }
 #nav a[aria-current] { color: var(--ink); font-weight: 650; border-color: var(--ice); }
 
 .side { display: contents; } .oc-top { max-width: 1320px !important; }
@@ -67,7 +67,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-
 .sels { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } select { appearance: none; -webkit-appearance: none; min-height: 44px; min-width: 0; width: 100%; font-size: 16px; padding: 0 34px 0 14px; border-radius: 10px; border: 1px solid var(--line); text-overflow: ellipsis;
   background: var(--card) no-repeat right 13px center / 11px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%238198ad' stroke-width='2'/%3E%3C/svg%3E"); }
 
-.cv { position: relative; width: 100%; } .cv svg { display: block; touch-action: pan-y; } .grid { stroke: var(--gr); } .ax { fill: var(--ax); font-size: 12px; font-variant-numeric: tabular-nums; } .lb { fill: var(--ink); font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; } .ref { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; } .cur { stroke: var(--ink2); }
+.cv { position: relative; width: 100%; } .cv svg { display: block; touch-action: pan-y; } .grid { stroke: var(--gr); } .ax { fill: var(--ax); font-size: 13px; font-variant-numeric: tabular-nums; } .lb { fill: var(--ink); font-size: 13px; font-weight: 550; font-variant-numeric: tabular-nums; } .ref { stroke: var(--ink2); stroke-width: 1.5; stroke-dasharray: 6 4; } .cur { stroke: var(--ink2); }
 .ln { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .ring { stroke: var(--card); stroke-width: 2; } .hero .ring { stroke: var(--bg); } .wh { stroke: var(--mut); stroke-width: 1.5; } .fan-o { fill: var(--fan-o); } .fan-i { fill: var(--fan-i); }
 .zero { stroke: var(--ink2); stroke-width: 1.5; } .card select { margin-bottom: 14px; } .card select.world { max-width: 520px; display: block; } .hn { margin-top: 10px; } .r-be { stroke: var(--ink); stroke-width: 2; } .r-stem { stroke: var(--mut); } .r-px { stroke: var(--ink); stroke-width: 5; } .sp-o { stroke: var(--fan-i); stroke-width: 6; stroke-linecap: round; } .sp-i { stroke: var(--up); stroke-width: 12; stroke-linecap: round; } .nm-halo { paint-order: stroke; stroke: var(--card); stroke-width: 5px; }
 .tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--card2); border: 1px solid var(--line); border-radius: 9px; padding: 8px 11px; font-size: 13px; min-width: 128px; z-index: 3; box-shadow: 0 6px 20px var(--shade); } .tip b { display: block; font-weight: 600; margin-bottom: 3px; white-space: nowrap; } .tip div { display: flex; align-items: center; gap: 7px; } .tip span { color: var(--ink2); } .tip i { font-style: normal; margin-left: auto; padding-left: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; } .tip em { width: 10px; height: 3px; border-radius: 2px; }
@@ -109,3 +109,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; padding-
   .v-scan .opp-h { display: grid; grid-template-columns: minmax(0, 2.2fr) 104px minmax(120px, 1.5fr) 82px 64px 78px 92px; column-gap: 18px; color: var(--mut); font-size: 13px; padding: 4px 0 10px; } .opp-h span:nth-child(n+4) { text-align: right; } .opp-h span:nth-child(3) { text-align: center; } .opp-h + .opp { border-top: 1px solid var(--line); }
   .v-scan .opps small:is(.o-e small, .o-x small, .o-w small) { display: none; }
 }
+
+/* 2026-12-26 (home-labs): cards lie on the page with a lit top edge; the tab line starts where the text does */
+.card { box-shadow: inset 0 1px 0 rgba(200, 225, 250, .06), 0 1px 2px rgba(0, 0, 0, .25), 0 12px 28px -18px rgba(0, 0, 0, .6); }
+:root[data-scheme="light"] .card { box-shadow: 0 1px 2px rgba(13, 27, 41, .06), 0 12px 28px -18px rgba(13, 27, 41, .22); }
+.o-t small { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }   /* a long bet name takes two lines, not a cut */

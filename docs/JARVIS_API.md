@@ -150,7 +150,7 @@ vm.setPtt(true|false)  vm.pttDown()  vm.pttUp()  vm.stats()  // adds { ptt, hold
 import { statusText, isIOS, PTT_KEY, defaultPtt, shouldFallBack } from './voice-mode.js';
 ```
 
-The voice screen is AGORA (serif title, marble panels, gold and terracotta, sentence-case words, no glow); the 3D core inside it keeps its own colours.
+(Look as of Nov 10; the look rules in `CLAUDE.md` win: no Greek theme, no gold.) The voice screen was AGORA (serif title, marble panels, gold and terracotta, sentence-case words, no glow); the 3D core inside it keeps its own colours.
 With the Classic Jarvis look on (`html[data-jlook=classic]`) it is the old violet screen (`voice-classic.js`: `CLASSIC_VM_CSS`, `CLASSIC_SPEC`).
 
 ## ZEUS today (`zeus.js`, night-voice 2026-11-18)

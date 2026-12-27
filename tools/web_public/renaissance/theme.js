@@ -131,6 +131,9 @@
     + 'html.thm-now,html.thm-now *,html.thm-now *::before,html.thm-now *::after{transition:none!important}'
     + '::view-transition{pointer-events:none}'
     + '::view-transition-group(rn-tabbar){animation-duration:0s;z-index:2}'
+    + (/\/renaissance\/home\.html$/.test(L.pathname) ? '::view-transition-group(rn-tabbar){display:none}' : '')   // Home has no bar: the old one is gone at once, no grey smear
+    // the big picture moves with its page: as a picture of its own it lay over the headline and the search bar until the slide ended
+    + '.hs-hero>.hs-view{view-transition-name:none!important}'
     // a page shown as its negative (chrome.css): the held bar's picture is taken without that filter
     + ':root[data-oc]:not([data-oc-native]):is(:not([data-oc-base="light"])[data-scheme="light"],[data-oc-base="light"][data-scheme="dark"])::view-transition-new(rn-tabbar){filter:invert(1) hue-rotate(180deg)}';
   if (!calm) {
@@ -173,9 +176,9 @@
     } catch (e) { /* */ }
   }
   var base = (D.currentScript && D.currentScript.src) || L.href;
-  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=12', true);
-  load('feel.js?v=8', api.kind === 'pop' || api.kind === 'tab');
+  if (H.hasAttribute('data-oc') && !D.body) load('chrome.js?v=13', true);
+  load('feel.js?v=9', api.kind === 'pop' || api.kind === 'tab');
   /* JARVIS on every page (jarvis/anywhere.js, which keeps the list of pages without him): after the load, in an idle moment */
-  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=9'); }, { timeout: 3000 }); }, 700); }
+  function ask() { setTimeout(function () { (W.requestIdleCallback || setTimeout)(function () { load('../jarvis/anywhere.js?v=10'); }, { timeout: 3000 }); }, 700); }
   if (D.readyState === 'complete') ask(); else W.addEventListener('load', ask);
 })();

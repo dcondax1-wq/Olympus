@@ -374,6 +374,7 @@ READ_ONLY = {
     "research/night-1215/ofnew/entries.json": "research ledger (cloud); engine/of_new.py reads it (load_entries)",
     "research/night-1215/ofnew/entries2.json": "research ledger (cloud); engine/of_new2.py reads it",
     "tools/web_public/business/pass.json": "site file (cloud: python -m engine.pass_protocol --site); the PC report only reads the module",
+    "trading_off.json": "his standing \"no trades\" word (Claude, cloud); engine/entry_pause.py only opens it to read",
     "scripts/argus_task.ps1": "task script the PC runs (engine/report_keeper.py installs it)",
     "scripts/report_guard_task.ps1": "task script the PC runs (engine/report_keeper.py installs it)",
 }

@@ -27,6 +27,7 @@ FX = os.path.join(ROOT, "tests", "fixtures", "truth")
 SITE = os.path.join(FX, "site")
 POST = os.path.join(FX, "pc_post.json")
 RES = []
+W.TC.HUBS = []      # the frozen site is of 2026-11-20, before the data hubs: its missing hub files are no problem of that day (part a2 checks them)
 
 
 def check(name, cond, info=""):
@@ -51,6 +52,10 @@ def main():
     # ------------------------------------------------------------------ a
     check("a. the summary line is first and counts the problems", cur[0]["k"] == "watch" and "to look at" in cur[0]["txt"]
           and cur[0]["lvl"] == "warn", cur[0])
+    W.TC.HUBS = ["nq/hubs/index.json"]
+    miss = [x for x in W.items(run(now)) if "nq/hubs/index.json did not load" in x["txt"]]
+    W.TC.HUBS = []
+    check("a2. a data hub file missing on the site = one bad line", len(miss) == 1 and miss[0]["lvl"] == "bad", miss)
     check("a. PC report 10 min old: fine (ok)", K.get("pc", {}).get("lvl") == "ok" and K["pc"]["txt"] == "PC report 10 min old: fine", K.get("pc"))
     Fv = dict(F, post=dict(F["post"], pc_verdict={"code": "DOWN", "label": "BOT DOWN", "level": "bad"}, pc=dict(F["post"].get("pc") or {}, position=False)))
     pv = W._pc_item(Fv, now)

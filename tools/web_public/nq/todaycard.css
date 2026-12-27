@@ -1,7 +1,7 @@
 /* TODAY command card (f2-command 2026-12-03, todaycard.js). OLYMPUS NIGHT: black, card #121519, violet outline #2f3236 / #3c3f43 +
    glow #7a7d81, gold #4baff1 accents, mint #77db89. Effects (the dashfx / nqfx kit's language): a glow pulse on the LIVE dot, the
    room bars fill by transform (no reflow); prefers-reduced-motion: nothing moves. Taps >= 44 px, no sideways scroll at 390 px. */
-.tdc { --tdc-v: #7a7d81; --tdc-g: #4baff1; --tdc-m: #77db89; --tdc-a: #24a1f5; --tdc-r: #ef4444; --tdc-t: #e8ebef; --tdc-mu: #9fa2a6;
+.tdc { --tdc-v: #7a7d81; --tdc-g: var(--acc-ink, #4baff1); --tdc-m: #77db89; --tdc-a: #24a1f5; --tdc-r: #ef4444; --tdc-t: #e8ebef; --tdc-mu: #9fa2a6;
   position: relative; isolation: isolate; margin: 10px 0 12px; padding: 14px 14px 10px; border-radius: 18px; color: var(--tdc-t);
   background: radial-gradient(120% 60% at 50% -15%, rgba(122, 125, 129, .16), transparent 62%), linear-gradient(180deg, #121519, #050408);
   border: 1px solid #2f3236; box-shadow: 0 0 0 1px rgba(0, 0, 0, .35) inset, 0 12px 32px -16px rgba(0, 0, 0, .55);
@@ -9,7 +9,7 @@
 .tdc[data-todo="red"] { border-color: rgba(239, 68, 68, .55); }
 .tdc-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .tdc-h h2 { margin: 0; font-size: 20px; letter-spacing: .04em; text-transform: uppercase; color: var(--tdc-g); text-shadow: none; }
-.tdc-age { font-size: 12.5px; padding: 3px 9px; border-radius: 999px; border: 1px solid #3c3f43; color: var(--tdc-mu); white-space: nowrap; }
+.tdc-age { font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1px solid #3c3f43; color: var(--tdc-mu); white-space: nowrap; }
 .tdc-age.bad { color: #fff; border-color: var(--tdc-r); background: rgba(239, 68, 68, .18); }
 
 .tdc-do { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 10px 0 8px; padding: 8px 12px; border-radius: 12px;
@@ -30,7 +30,7 @@ a.tdc-do::after { content: '›'; margin-left: auto; color: var(--tdc-mu); font-
 .tdc-a { min-width: 0; }
 .tdc-at { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
 .tdc-an { font-size: 15.5px; }
-.tdc-st { font-size: 11px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; border: 1px solid #3c3f43; color: var(--tdc-mu); }
+.tdc-st { font-size: 13px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 999px; border: 1px solid #3c3f43; color: var(--tdc-mu); }
 .tdc-st.live { color: var(--tdc-m); border-color: rgba(119, 219, 137, .5); }
 .tdc-st.unarmed { color: #fff; border-color: var(--tdc-r); background: rgba(239, 68, 68, .2); }
 .tdc-goal { margin-left: auto; font-size: 13.5px; font-weight: 700; color: var(--tdc-g); font-variant-numeric: tabular-nums; }
@@ -45,13 +45,13 @@ a.tdc-do::after { content: '›'; margin-left: auto; color: var(--tdc-mu); font-
 .tdc-bar.amber .tdc-fill { background: linear-gradient(90deg, #a85710, var(--tdc-a)); box-shadow: none; }
 .tdc-bar.red .tdc-fill { background: linear-gradient(90deg, #8a1c1c, var(--tdc-r)); box-shadow: none; }
 .tdc-bar.none .tdc-fill { background: #55585c; box-shadow: none; }
-.tdc-room { margin: 0; font-size: 12.5px; color: var(--tdc-mu); font-variant-numeric: tabular-nums; }
+.tdc-room { margin: 0; font-size: 13px; color: var(--tdc-mu); font-variant-numeric: tabular-nums; }
 .tdc-a.red .tdc-room { color: #ffb4b4; } .tdc-a.amber .tdc-room { color: #ffc99a; }
 
 .tdc-m { margin: 8px 0 0; font-size: 14px; line-height: 1.4; } .tdc-m b { color: var(--tdc-g); font-weight: 700; } .tdc-m.dim { color: var(--tdc-mu); }
 .tdc-win.open b { color: var(--tdc-m); }
 .tdc-mk { margin-top: 4px; padding-top: 4px; border-top: 1px solid rgba(47, 50, 54, .6); }
-.tdc-honest { margin: 6px 0 0; font-size: 12px; color: var(--tdc-mu); }
+.tdc-honest { margin: 6px 0 0; font-size: 13px; color: var(--tdc-mu); }
 .tdc-go { display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; font-size: 14px; font-weight: 700; color: #b4b7bb; text-decoration: none; }
 
 @media (prefers-reduced-motion: reduce) {

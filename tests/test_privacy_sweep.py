@@ -16,6 +16,7 @@ landing.
 """
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
@@ -33,11 +34,13 @@ EMAIL_OK = {"demo.owner@gmail.com", "jane.doe@gmail.com",           # a calendar
             "zorblax.trader@gmail.com"}                               # test_deadman h1: the fake user the deadman mask must hide
 PATH_OK = {                                                          # kind -> path prefixes where a match is not the owner's
     "email": ("tools/web_public/olympus/three-addons/",),            # a vendored library's author line
-    "phone": ("tests/test_agency", "money_machines/fonts/", "research/design/icon_concepts/", "tests/fixtures/money_import/"),
+    "phone": ("tests/test_agency", "money_machines/fonts/", "research/design/icon_concepts/", "tests/fixtures/money_import/",
+              "tools/web_public/jarvis/bizpack/calllist.json"),   # 12-26: a cut of the public lead list (checked in test_w26_v-private)
     # (the agency lead lists - research/web_leads, agency/, tools/web_public/agency - hold public business numbers: not scanned)
     # tests of the agency leads, glyph / icon coordinates, a fake card statement's merchant line
 }
 WEBMAIL = r"(?:gmail|googlemail|yahoo|ymail|outlook|hotmail|icloud|aol|protonmail|proton|live|msn)\.(?:com|me|co\.uk)"
+CALL_LIST = "tools/web_public/jarvis/bizpack/calllist.json"           # the same public shops, for JARVIS: check f2 holds it to the lead lists
 OWNER_HANDLES = ("demetrades2000", "dcondax1")                       # public GitHub handles: an email starting with one is the owner's
 
 # (kind, git-grep PCRE prefilter, exact Python pattern, the group holding the value)
@@ -147,7 +150,7 @@ def scan_rules() -> dict:
     """kind -> ['path: kind masked-value'] (the value itself is never printed). Two git greps: the whole tree for every rule but the
     public business lead lists, then those lists for keys / hooks only (their emails and phones are the businesses' own)."""
     found: dict = {}
-    leads = ("research/web_leads/", "tools/web_public/agency/", "agency/")
+    leads = ("research/web_leads/", "tools/web_public/agency/", "agency/", CALL_LIST)
     rows = grep("|".join(f"(?:{pre})" for k, pre, _rx, _g in RULES if k != "phone"), exclude=leads)
     rows += grep([pre for k, pre, _rx, _g in RULES if k == "phone"][0], exclude=leads)
     rows += grep("|".join(f"(?:{pre})" for k, pre, _rx, _g in RULES if k not in ("phone", "email")), include=leads)
@@ -243,6 +246,15 @@ def main() -> int:
     else:
         print("[SKIP] e. no git author name with a space in this checkout's history")
     check("f. no phone number outside the public business lead lists", not found.get("phone"), found.get("phone", [])[:8])
+    digits = lambda t: {re.sub(r"\D", "", m)[-10:] for m in re.findall(r"\+?1?[ -]?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}", t)}     # noqa: E731
+    pub, d = set(), os.path.join(ROOT, "tools", "web_public", "agency", "leads")
+    for base, _dirs, names in os.walk(d):
+        for n in (x for x in names if x.endswith(".json")):
+            with open(os.path.join(base, n), encoding="utf-8") as fh:
+                pub |= digits(fh.read())
+    with open(os.path.join(ROOT, CALL_LIST), encoding="utf-8") as fh:
+        extra = {re.sub(r"\D", "", str(x.get("phone") or ""))[-10:] for x in json.load(fh)["leads"]} - {""} - pub
+    check("f2. JARVIS's call list holds only shops that are on the public lead lists", not extra, f"{len(extra)} numbers of its own")
     bad = RES.count(False)
     print(f"\n{len(RES) - bad}/{len(RES)} passed")
     return 1 if bad else 0

@@ -63,15 +63,15 @@ html.ox-full .ox-in .ox-dot .ox-dotp { animation: ox-dotp 2.2s ease-in-out 4; } 
 .ox-tick { display: flex; align-items: center; gap: 8px; box-sizing: border-box; height: 34px; padding: 0 0 0 10px; border-radius: 12px; overflow: hidden;
   border: 1px solid #2f3235; background: linear-gradient(180deg, #0e1114, #04070a); box-shadow: 0 2px 0 #15181b, 0 10px 24px -14px rgba(122, 125, 128, .6); color: #e7eaed;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-.ox-tl { flex: 0 0 auto; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: #4baff1; }
+.ox-tl { flex: 0 0 auto; font: 800 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; color: var(--acc-ink, #4baff1); }
 .ox-tl::before { content: ''; display: inline-block; width: 6px; height: 6px; margin-right: 6px; border-radius: 50%; background: #77db89; box-shadow: 0 0 6px #77db89; vertical-align: 1px; }
 .ox-tv { position: relative; flex: 1 1 auto; min-width: 0; height: 100%; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 22px), transparent); }
 .ox-tt { display: inline-flex; align-items: center; gap: 22px; height: 100%; white-space: nowrap; padding-left: 10px; }
 @keyframes ox-marq { 0% { transform: translate3d(0, 0, 0); } 100% { transform: translate3d(-50%, 0, 0); } }
-.ox-ti { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c8cb; }
+.ox-ti { font: 600 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c8cb; }
 .ox-ti time { margin-right: 6px; color: #929598; }
-.ox-ti.up { color: #9be8a9; } .ox-ti.dn { color: #ff9aa8; } .ox-ti.trade { font-weight: 800; } .ox-ti.pc { color: #4baff1; }
+.ox-ti.up { color: #9be8a9; } .ox-ti.dn { color: #ff9aa8; } .ox-ti.trade { font-weight: 800; } .ox-ti.pc { color: var(--acc-ink, #4baff1); }
 .ox-ti::before { content: '>'; margin-right: 6px; color: #7a7d80; }
 .ox-ti.none { color: #929598; font-style: italic; padding: 4px 8px; } .ox-ti.none::before { content: none; }
 html.ox-lite .ox-tv, html.ox-off .ox-tv { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
@@ -115,16 +115,16 @@ html.ox-off .ox-tiltc, body.oly-off .ox-tiltc { transform: none; transition: non
 .ox-ekg { background: repeating-linear-gradient(90deg, rgba(122, 125, 128, .12) 0 1px, transparent 1px 16px), linear-gradient(180deg, #090c0f, #050308); }
 .ox-eklab { position: absolute; z-index: 1; left: 6px; top: 5px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
   padding: 3px 7px; border-radius: 7px; background: rgba(3, 6, 9, .8);   /* the label sits on a dark plate: a spike never runs through the words */
-  font: 600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c8cb; text-shadow: 0 1px 2px #000; }
-.ox-eklab b { letter-spacing: .1em; font-size: 12px; color: #77db89; }
-.ox-ekg[data-state="slow"] .ox-eklab b { color: #4baff1; } .ox-ekg[data-state="dead"] .ox-eklab b { color: #ff5d73; }
+  font: 600 13px/1.2 ui-monospace, SFMono-Regular, Menlo, monospace; color: #c5c8cb; text-shadow: 0 1px 2px #000; }
+.ox-eklab b { letter-spacing: .1em; font-size: 13px; color: #77db89; }
+.ox-ekg[data-state="slow"] .ox-eklab b { color: var(--acc-ink, #4baff1); } .ox-ekg[data-state="dead"] .ox-eklab b { color: #ff5d73; }
 .ox-cklab { position: absolute; left: 168px; right: 10px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 4px; pointer-events: none;
   font: 600 12px/1.3 ui-monospace, SFMono-Regular, Menlo, monospace; color: #929598; }
-.ox-cklab b { font-size: 17px; color: #4baff1; letter-spacing: .02em; } .ox-cklab .on { color: #77db89; font-weight: 800; } .ox-cklab .bw { color: #c5c8cb; }
+.ox-cklab b { font-size: 17px; color: var(--acc-ink, #4baff1); letter-spacing: .02em; } .ox-cklab .on { color: #77db89; font-weight: 800; } .ox-cklab .bw { color: #c5c8cb; }
 @media (max-width: 359px) { .ox-cklab { left: 150px; } }
 .ox-gllab { position: absolute; left: 10px; right: 10px; bottom: 7px; display: flex; gap: 8px; align-items: baseline; pointer-events: none;
-  font: 600 12px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; color: #929598; text-shadow: 0 1px 2px #000; }
-.ox-gllab b { flex: 0 0 auto; color: #4baff1; letter-spacing: .1em; font-size: 12px; } .ox-gllab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  font: 600 13px/1.25 ui-monospace, SFMono-Regular, Menlo, monospace; color: #929598; text-shadow: 0 1px 2px #000; }
+.ox-gllab b { flex: 0 0 auto; color: var(--acc-ink, #4baff1); letter-spacing: .1em; font-size: 13px; } .ox-gllab span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ox-burst { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 2147483000; }
 .ox-btag { position: fixed; left: 50%; top: 30%; z-index: 2147483001; transform: translate(-50%, 0); padding: 10px 16px; border-radius: 999px; pointer-events: none;
   font: 800 14px/1 system-ui, sans-serif; color: #1a1205; background: linear-gradient(180deg, #8ad0ff, #4baff1); box-shadow: 0 0 30px rgba(75, 175, 241, .7); animation: ox-btag 3.2s ease-out both; }
@@ -167,7 +167,7 @@ html.ox-off .ox-ekstrip, body.oly-off .ox-ekstrip { animation: none !important; 
 .ox-varc { fill: none; stroke: #4baff1; stroke-width: 5; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(75, 175, 241, .55)); }
 .ox-vhub { transform-box: view-box; transform-origin: 32px 32px; }
 .ox-vhub circle { fill: #0c0f12; stroke: rgba(122, 125, 128, .7); stroke-width: 1.2; } .ox-vhub line { stroke: rgba(122, 125, 128, .8); stroke-width: 1.4; stroke-linecap: round; }
-.ox-vp { position: absolute; inset: 0; display: grid; place-items: center; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: #4baff1; pointer-events: none; }
+.ox-vp { position: absolute; inset: 0; display: grid; place-items: center; font: 800 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--acc-ink, #4baff1); pointer-events: none; }
 .ox-vn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12px/1.2 system-ui, sans-serif; color: #e7eaed; }
 .ox-vd small { font: 600 12px/1.1 ui-monospace, Menlo, monospace; color: #929598; }
 .ox-vd.full .ox-varc { stroke: #77db89; filter: drop-shadow(0 0 5px rgba(119, 219, 137, .8)); } .ox-vd.full .ox-vp { color: #77db89; }

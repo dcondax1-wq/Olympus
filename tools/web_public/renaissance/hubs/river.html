@@ -1,0 +1,56 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Order river · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="driver.css?v=1"><!-- wave 12-26: river + opening -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB river (wave 12-26, lane d-river). Data: nq/hubs/river.json (tools/hubs/river_build.py, recorded NQ order flow, derived numbers only). -->
+<body class="t-obsidian hub fk hub-river" style="--hub-acc: #45D9C8; --hub-acc-l: #0B6F64">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A river through the recorded days: it bends right when buyers push and left when sellers push, and it falls when NQ falls"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Bought minus sold</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a day</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">NQ futures · <span data-k="span">recorded days</span></p>
+    <div class="hub-row"><h1>Order river</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <p class="hub-cap">Each day flows toward you, the newest in front. The river bends right while buyers push and left while sellers push. Its height is the price of NQ, so a waterfall is a real drop. White water is a quarter hour faster than usual for its time of day. A wide river is a busy day.</p>
+    <ul class="hub-stats"><li class="c-a"><b data-k="net">—</b><span data-k="netK">net contracts</span></li><li><b data-k="nq">—</b><span>NQ, open to close</span></li><li><b data-k="vol">—</b><span>contracts traded</span></li></ul>
+    <section class="dr-sec"><h2 data-k="dayT">The day</h2><div class="dr-day"><canvas id="dayC" role="img" aria-label="The picked day: net contracts and price"></canvas></div><ul class="dr-key"><li style="--dr-c: var(--dr-acc)"><i></i>bought minus sold</li><li style="--dr-c: var(--hub-ink)"><i></i>NQ</li></ul><p data-k="dayLine"></p></section>
+    <section class="dr-sec"><h2>Does price follow the push?</h2><p data-k="sameLine"></p><div class="dr-bars" id="same"></div><p class="dr-dim" data-k="sameN"></p></section>
+    <section class="dr-sec"><h2>Does the push tell you what comes next?</h2><p data-k="nextLine"></p><div class="dr-bars" id="next"></div><p class="dr-dim" data-k="nextN"></p></section>
+    <section class="dr-sec"><h2>Days against the current</h2><p class="dr-dim">The strongest pushes that price ignored. Tap one to go there.</p><div class="dr-grid" id="odd"></div></section>
+    <section class="dr-sec"><h2>What it means for NQ</h2><p>A strong push helps the bar you are in, not the bar after it. Being long "because buyers are in control today" had no edge in these days: the day's total and the day's price are two different things.</p></section>
+    <section class="dr-sec"><h2>What it cannot tell</h2><p data-k="cant"></p><p class="dr-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="opening.html">First 30 min<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_river.js?v=2"></script>
+</body>
+</html>

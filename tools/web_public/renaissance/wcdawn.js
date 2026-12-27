@@ -5,10 +5,10 @@
  *   drag          along the horizon: the sun goes with the thumb, the words say what is there; let go on a free hour = plan it (slotCard)
  *   slotCard      the one next thing: the next free block and the task that fits it best, one tap fills it
  * Storage only through planui commit(): the same task fields the ribbon writes, every change can be undone. */
-import * as C from './plancore.js?v=6';
-import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=8';
-import { openItem } from './plancal.js?v=10';
-import { addAt, endOf, times } from './wcribbon.js?v=3';
+import * as C from './plancore.js?v=7';
+import { A, h, now, commit, snap, toast, icon, clear } from './planui.js?v=9';
+import { openItem } from './plancal.js?v=11';
+import { addAt, endOf, times } from './wcribbon.js?v=4';
 
 /* the camera of dawnday.py (print them there when it changes) */
 const LIMB = -19.6467 * Math.PI / 180, PITCH = -18.2893 * Math.PI / 180, TANX = 0.18777, EDGE_V = -0.023697, STEP_AZ = 0.8 * Math.PI / 180;
@@ -100,6 +100,8 @@ function put(t, slot) {
 }
 
 /* ------------------------------------------------------------------ the one next thing, under the horizon */
+/** the task the card over the page offers right now ('' = none): the lists under it need not say it again */
+export function offered(day, T) { const s = S.pick && S.pick.day === day ? null : nextFree(day, T), t = s && fits(s, T)[0]; return (t && t.id) || ''; }
 export function slotCard(day, T) {
   const p = S.pick && S.pick.day === day ? S.pick : null, slot = p || nextFree(day, T);
   const box = (tone, ...kids) => h('div', { class: 'hs-next dw-slot' + (p ? ' open' : ''), id: 'wcSlot', 'data-tone': tone || null, role: 'group', 'aria-label': 'Plan an hour' }, kids);

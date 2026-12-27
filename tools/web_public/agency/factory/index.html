@@ -8,7 +8,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#F6F7FB">
 <title>Site Factory</title>
-<script src="../../renaissance/theme.js?v=10"></script>
+<script src="../../renaissance/theme.js?v=11"></script>
 <style>:root{--bg:#f6f7fb;--card:#fff;--ink:#171a2b;--mut:#5b6379;--line:#dfe2ec;--edge:#b8becd;--on:#171a2b;--onink:#fff;--ok:#11643f;--warn:#8a4b00;--warnbg:#fff3ec;color-scheme:light}
 :root[data-theme=dark]{--bg:#0d0e14;--card:#16171f;--ink:#ecedf3;--mut:#a2a7b8;--line:#2a2c38;--edge:#62677a;--on:#ecedf3;--onink:#16171f;--ok:#7dd3a5;--warn:#f4b27c;--warnbg:#26211e;color-scheme:dark}
 *{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
@@ -28,12 +28,14 @@ display:inline-flex;align-items:center;justify-content:center;-webkit-tap-highli
 .r{display:flex;gap:8px;margin-top:auto}.r>*{flex:1}.u{font-size:.8125rem;line-height:1.4;color:var(--mut);overflow-wrap:anywhere}#more{width:100%;margin-top:14px;min-height:50px}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);background:var(--on);color:var(--onink);
 padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .15s}.toast.on{opacity:1}</style>
+<link rel="stylesheet" href="../rooms.css?v=1">
 </head>
 <body>
 <main>
-<div class="top"><a class="back" href="../../renaissance/agency.html">‹ Agency</a><span data-theme-slot></span></div>
+<div class="top rm-bar rm-in"><a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></div>
 <h1>Site factory</h1>
 <p class="sub">A ready sample site for every local business without one. Nothing is sent from here: you open a site, check it, and send its link yourself when you start.</p>
+<p class="sub"><a href="make.html" style="display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:600">Make a full site for a client: 12 looks</a></p>
 <input id="q" type="search" placeholder="Search a name or town" aria-label="Search a name or town">
 <div class="bar" role="group" aria-label="Filter by trade"><button type="button" data-n="all" aria-pressed="true">All</button><button type="button" data-n="ready" aria-pressed="false">Ready to send</button><button type="button" data-n="auto" aria-pressed="false">Auto</button><button type="button" data-n="beauty" aria-pressed="false">Salon / beauty</button><button type="button" data-n="food" aria-pressed="false">Restaurant / food</button><button type="button" data-n="gym" aria-pressed="false">Gym / fitness</button><button type="button" data-n="health" aria-pressed="false">Health</button><button type="button" data-n="pro" aria-pressed="false">Professional services</button><button type="button" data-n="retail" aria-pressed="false">Retail</button><button type="button" data-n="services" aria-pressed="false">Local services</button><button type="button" data-n="trades" aria-pressed="false">Trades / contractor</button></div>
 <span id="n" role="status">Loading the list</span>

@@ -1,0 +1,358 @@
+{
+ "lane": "j-act",
+ "done": true,
+ "summary": "JARVIS now does over 50 more everyday things on this phone: timers, lists, money entries, habits, planner fixes and messages ready to send, several in one sentence, each one easy to undo.",
+ "items": [
+  {
+   "t": "Asking for his list right after adding an appointment said it was empty; now it names what is coming up in the next 7 days",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Undo that\" takes the last change back in one step (within 10 minutes, untouched since), and \"redo\" puts it back; before it asked yes or no again",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Undo\" while an offer still waits drops that offer; before it offered to undo an older change",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Text my boss that I'm late\" was addressed to \"Boss that\"; the name is read right now",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "Timers by voice or text: \"set a timer for 10 minutes\", with a name, up to 12 at once",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Time left on any timer",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Pause and resume a timer",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Add or take minutes off a running timer, or start it over",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Cancel one timer or all of them, and undo brings them back",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Stopwatch: start, stop, read, reset",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Focus session timer that names the work (25 minutes when he gives no length)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Log $40 on gas\" goes to his own Money page (this phone only); before it offered a journal note",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Money spent yesterday, last Friday or on a date lands on that day",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Business spending is marked business",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Log income: work, tips, a client",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"How much did I spend this month / on gas / last week\" from his own entries, with bars",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Biggest expense and income this month",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Change or delete a logged expense",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Savings goals: start one, add to it, ask how it is going (no money is ever moved)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Eval fees are not logged twice: the money file already counts them",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Add milk and eggs to my list\" makes a grocery list with two things; before it was one task named \"Milk and eggs\"",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Any named list (packing, gifts, movies), kept in the Planner as a checklist",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"We need eggs and bread\" and \"got the milk\" work without naming the list",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Read, clear, or delete a list, and take one thing off",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Add call mom and pay the electrician to my list\" makes two tasks",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Habits: add one (daily or some times a week) and check it off",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "What habits are left today, and the run on each",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Stop tracking a habit, history kept",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Rename a task, event or reminder",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Set a task's priority",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Say how long a task takes, so Plan my day fits it",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Add steps to a task",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Put a note on an event or task",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Open a finished task again",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Put a task away in Someday",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Swap the times of two things",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Copy an event or task to another day",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Clear an evening or a whole day of events (work shifts and tasks stay)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Am I free tomorrow at 6\" and \"when am I free today\"",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"When is the dentist\" from his own Planner, with his note on it",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "What he got done today or this week",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "What is overdue, and the one line that moves it",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "A waiting-on list: who owes him what, and since when",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Log a win and read this week's wins",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Set, read and check off the day's top three",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Log focus time and hear this week's total",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Snooze a reminder that just rang",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Read today's or yesterday's notes and journal",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Flip a coin, roll dice, pick a number, or pick one of several",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Call Sam\" finds the number he told JARVIS once (he presses call)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "A text to a saved person opens Messages with the number filled in",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Write a text to a barber about a website\" gives a message ready to send, for 17 kinds of business; before it was \"quick question about a website\"",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/drafts.js"
+  },
+  {
+   "t": "Ready drafts for price, follow up, review request, invoice, running late, sick, day off, shift swap, reschedule, cancel, thanks, sorry, repair",
+   "k": "new",
+   "p": "tools/web_public/jarvis/drafts.js"
+  },
+  {
+   "t": "Change a draft by talking: shorter, friendlier, more formal, add the price, add that ..., turn it into an email",
+   "k": "new",
+   "p": "tools/web_public/jarvis/drafts.js"
+  },
+  {
+   "t": "\"Asking if he wants to come over\" becomes \"Do you want to come over?\"",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "Prices in drafts are checked against the price book by a test",
+   "k": "test",
+   "p": "tools/web_public/jarvis/drafts.js"
+  },
+  {
+   "t": "While a timer runs, a line over the ask box counts it down and chimes at the end, with a Stop button",
+   "k": "new",
+   "p": "tools/web_public/jarvis/timer-ring.js"
+  },
+  {
+   "t": "\"Add Dune to it\" and \"take Heat off\" go to the list he just used",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "\"Log $40 gas, $12 lunch and $8 parking\" makes three entries; \"timers for 5, 10 and 15 minutes\" makes three timers",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Plan my day, set a timer and read my list\" does all three; before, all but the first were dropped without a word",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "Plans with no verb: \"dentist monday at 2\", \"gym every tuesday and thursday at 6pm\", \"work friday 9 to 5\"",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Move the first one to monday\" and \"push it to monday\" point at what he was just shown",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "\"Block off 2 hours sunday for the gym\", \"did i finish the roofer call\", \"whats at 2 tomorrow\", and common typos are understood",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "The next bill, what comes out on a day, and his pinned notes, from his own Personal page (never when it has a passcode)",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act-more.js"
+  },
+  {
+   "t": "Finish or move every open task at once",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "Several things in one sentence: a timer starts at once and the saves share one yes and one undo",
+   "k": "new",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "One damaged saved file (Personal) made JARVIS fail on every ask; it now answers and leaves that file alone",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "43 kinds of save tested: undo puts the phone back exactly as it was, redo brings the change again",
+   "k": "test",
+   "p": "tests/test_w26_j-act.mjs"
+  },
+  {
+   "t": "11,264 asks against damaged and full storage: no crash, and it never says saved when it was not",
+   "k": "result",
+   "p": "tools/web_public/jarvis/act.js"
+  }
+ ],
+ "wire": [
+  "tools/web_public/jarvis/chain.js, in norm(): the apps filter /^(sms|mailto):/i becomes /^(sms|mailto|tel):/i (then \"call Sam\" shows a Call button; today the number shows with Copy)"
+ ],
+ "left": [
+  "A timer rings only while the page is open: an iPhone web page cannot ring when the phone is locked, and the answer says so"
+ ]
+}

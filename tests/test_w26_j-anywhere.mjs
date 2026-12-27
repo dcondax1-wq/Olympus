@@ -1,0 +1,46 @@
+/* Lane j-anywhere (2026-12-26): tap any number. The pure half (node, under a second, no network): what counts as a number, what it means, when a
+   verdict is allowed, how much luck is in it, and which file it comes from. The browser half: tests/jarvis_anywhere_point.cjs
+     node tests/test_w26_j-anywhere.mjs */
+import fs from 'fs'; import path from 'path'; import { fileURLToPath, pathToFileURL } from 'url';
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), J = path.join(ROOT, 'tools/web_public/jarvis'), mod = (f) => import(pathToFileURL(path.join(J, f)).href);
+const N = await mod('anywhere-numbers.js'), T = await mod('anywhere-terms.js'), S = await mod('anywhere-source.js'), A = await mod('anywhere-ask.js');
+let bad = 0; const eq = (name, got, want) => { const ok = JSON.stringify(got) === JSON.stringify(want); console.log((ok ? '[PASS] ' : '[FAIL] ') + name + (ok ? '' : `   got ${JSON.stringify(got)} want ${JSON.stringify(want)}`)); if (!ok) bad++; };
+const p = (s) => N.parse(s).map((x) => `${x.raw}:${x.kind}`).join(' ');
+eq('dates are one thing, not three numbers', [p('Paused until Tue Jan 5'), p('2026-10-28 · Wed 03:43 ET · -1.03R'), p('last day Mon 12-28'), p('Wed 23 Dec NY: 5 Marlins'), p('paper Dec 23: 1 trade')], ['Tue Jan 5:date', '2026-10-28:date 03:43 ET:clock -1.03R:r', 'Mon 12-28:date', 'Wed 23 Dec:date 5:count', 'Dec 23:date 1:count']);
+eq('names are not numbers', [p('Q3 NQ1! P6 3D'), p('Rapid EOD 25K #2')], ['', '25K:name 2:name']);
+eq('a range is not a minus', p('9:30-10:00, 8 to 80 points'), '9:30:clock 10:00:clock 8:count 80 points:count');
+eq('money, signs, thousands', N.parse('−$1,204.50 and $1.2M and +3.4%').map((x) => x.n), [-1204.5, 1200000, 3.4]);
+const x = (value, label, head, line, prose) => { const q = N.parse(value)[0]; return { value, n: q.n, unit: q.unit, kind: q.kind, label, head: head || '', line: line || `${label} ${value}`, prose: !!prose, full: label }; };
+const j = (...a) => { const v = T.judge(x(...a)); return v ? v.w + ' ' + v.t : null; };
+eq('room: against the plan\'s own max loss', [j('$1,159', 'room to floor', 'Zlarior 50K'), j('$274', 'low room', 'Zlarior 25K #2'), j('$274', 'room', 'ATLAS')], ['watch Fair: 58% of the $2,000 this plan starts with.', 'bad Tight: 27% of the $1,000 this plan starts with.', null]);
+eq('a balance beside the word room gets no verdict', j('$51,238', '$1,159 room', 'Zlarior 50K'), null);
+eq('to pass: the way done, and an account under its start', [j('$1,262', 'to pass', 'Rapid EOD 25K'), j('$1,614', 'to pass', 'Rapid EOD 25K #2')], ['info 16% of the way: $238 made of the $1,500 this plan needs.', 'watch Not started: this plan needs $1,500, and the account is $114 under its start.']);
+eq('profit factor: only a real one', [j('0.79', 'PF'), j('1.35', 'PF'), j('+0.2R', 'trapped, PF 1.61'), j('1.0', 'PF')], ['bad Below 1.00: it lost money.', 'info Above break-even: $135 won for every $100 lost.', null, 'watch Break-even: it made what it lost.']);
+eq('VIX: today, not an old peak', [j('14.82', 'VIX'), j('35.89', 'VIX 30-day high')], ['good Calm: under 15.', null]);
+eq('few trades are called few; a day in a list is left alone', [j('15', 'Trades', 'Risk cap'), j('2', 'trades', 'Tue, Dec 22')], ['watch Very few: treat every result here as luck until there are more.', null]);
+eq('no verdict without a rule', [j('$4,000', 'net'), j('28,075', 'NQ'), j('41', 'things')], [null, null, null]);
+const lk = (...a) => { const v = T.luck(x(...a)); return v && [v.n, v.lo, v.hi]; };
+eq('luck: Wilson\'s 95% range for 9 of 12 (47 to 91) and 49% of 94', [lk('9', 'Day forecasts right', '', '9 of 12 right'), lk('49%', 'right', '', 'right 49% of 94')], [[12, 47, 91], [94, 39, 59]]);
+eq('luck: not for a figure that is not a rate of those cases', [lk('54%', 'normal', '', '8 of 13 were WITH the trend (2026 normal 54%) and 11 of 13 won'), lk('+14%', 'better', '', '+14% better on 1,068 days won'), lk('$429', 'made', '', '$429 of $1,350 won')], [null, null, null]);
+eq('share: what is missing', T.share(x('$429', 'ATLAS', '', '$429 of $1,350')).t, '$429 of $1,350 is 32%. $921 to go.');
+eq('share: never for pages, fractions or dates', [T.share(x('2', 'Hub', '', 'Hub 2 / 10')), T.share(x('1', 'day', '', 'about 59 1/2 years')), T.share(x('0', 'x', '', '0 of 6'))], [null, null, null]);
+const t = (...a) => (T.term(x(...a)) || {}).id || null;
+eq('in a sentence only the words beside it count', [t('$429', '', '', 'ATLAS has $429, needs $921 to go', 1), t('$921', '', '', 'ATLAS has $429, needs $921 to go', 1)], [null, 'topayout']);
+eq('a chance is never called a level', [t('64%', 'the overnight high gets taken'), t('73%', 'gap fill'), t('27,585', 'Overnight low')], ['visit', 'gapfill', 'pdh']);
+eq('whole words come before number labels', ['eval', 'sell-side liquidity', 'MNQ', 'drawdown'].map((w) => T.word(w).name), ['Eval', 'Liquidity', 'MNQ, the micro', T.word('worst drawdown').name]);
+eq('a word nearby is not a meaning: the kind of number has to fit', [T.term({ kind: 'count', value: '2', n: 2, unit: '', label: 'Room', head: '', line: 'Room for about 2 losing trades' })?.id || null, T.term({ kind: 'money', value: '$11,179', n: 11179, unit: '$', label: 'PF 1.21', head: '', line: '' })?.id || null, T.term({ kind: 'count', value: '+18.5 pts', n: 18.5, unit: 'pts', label: 'Prev day high', head: '', line: '' }).id], [null, null, 'dist']);
+eq('words he can tap', ['VIX', 'Profit factor', 'Room left', 'Tuesday lunch'].map((w) => (T.word(w) || {}).id || null), ['vix', 'pf', 'room', null]);
+eq('compare: difference and times; different kinds refused', [T.compare(x('$546', 'room', 'ATLAS'), x('$1,159', 'room', 'Zlarior')).t, T.compare(x('$546', 'room'), x('62%', 'won')).ok], ['$613 apart. $1,159 is the higher one, 2.1 times as much.', false]);
+const board = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/web_public/board/board.json'), 'utf8')), acc = board.accounts.find((a) => a.room), money = '$' + Math.round(acc.room).toLocaleString('en-US');
+const hit = S.seek(board, x(money, 'room', acc.name));
+eq('source: his room is found in the PC\'s report, at the right place', [!!hit && hit.score >= 3.5, /accounts\.\d+\.room$/.test(hit && hit.path)], [true, true]);
+eq('source: a number that is not there is not claimed', S.seek({ a: 5, b: { c: 17 } }, x('$123,456', 'room', 'ATLAS')), null);
+eq('source: a small number needs its words', S.seek({ rows: [3, 3, 3, 3], z: { q: 3 } }, x('3', 'days left')).score < 3.5, true);
+eq('source: the time is when the PC spoke, not when the cloud copied it', S.stamp({ t: 1798250036, accounts: [{ room: 1, src_t: 1798056694 }] }, null, 'accounts.0.room'), 1798056694000);
+eq('questions about the number he tapped', ['is it good?', 'What moves it?', 'where does it come from?', 'What does it mean?', 'How are my accounts?', 'when is the next big news'].map(A.aboutIt), ['good', 'moves', 'from', 'what', null, null]);
+eq('questions about the screen', ['what is on my screen', 'what do you see on this page', 'tap a number', 'Explain this page', 'How are my accounts?'].map(A.deictic), ['screen', 'screen', 'point', 'explain', null]);
+eq('a number named in a question is found on the screen', A.named('how much room does ATLAS have here', [{ label: 'ATLAS 25K: room left', value: '$546' }, { label: 'Zlarior 50K: room left', value: '$1,159' }, { label: 'ATLAS 25K: balance', value: '$429' }]).map((q) => q.value), ['$546']);
+const src = ['point', 'numbers', 'terms', 'source'].map((f) => fs.readFileSync(path.join(J, `anywhere-${f}.js`), 'utf8')), all = src.join('\n');
+eq('no outside address, no markup from data, no order to trade or arm, no hidden bot named', [/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(all), /innerHTML|insertAdjacentHTML/.test(all), /START_BOT|live phrase|\barm\b|buy now/i.test(all), /blitz/i.test(src[0] + src[1] + src[2])], [false, false, false, false]);
+eq('no lookbehind (iPhone Safari 16.0)', /\(\?<[=!]/.test(all), false);
+console.log(bad ? `${bad} failed` : 'tap a number: all green'); process.exit(bad ? 1 : 0);

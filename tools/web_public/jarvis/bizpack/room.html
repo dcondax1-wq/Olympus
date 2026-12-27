@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-ag-nonav data-hs="jarvis" lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../renaissance/theme.js?v=11"></script>
+<link rel="apple-touch-icon" href="../apple-touch-icon.png?v=j10">
+<meta name="theme-color" content="#000000">
+<meta name="robots" content="noindex">
+<title>Sales room</title>
+<link rel="stylesheet" href="../../renaissance/base.css">
+<link rel="stylesheet" href="../../renaissance/hs.css?v=5">
+<link rel="stylesheet" href="room.css?v=1">
+<link rel="preload" as="image" href="door.webp?v=1" fetchpriority="high">
+</head>
+<body>
+<main class="hs sr" id="app" data-at="pick">
+  <section class="hs-hero sr-stage" id="stage" aria-label="The practice call">
+    <div class="hs-view" aria-hidden="true"><img src="door.webp?v=1" alt="" id="still"><canvas id="door"></canvas></div>
+    <header class="hs-top">
+      <a class="hs-back" id="back" href="../../renaissance/more.html" aria-label="Back to JARVIS"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></a>
+      <h1 id="top">Sales room</h1>
+      <span class="sr-time" id="time" hidden>0:00</span>
+      <span data-theme-slot id="slot"></span>
+    </header>
+    <div class="hs-say" id="say">
+      <p class="hs-k" id="kick">Practice before you dial</p>
+      <p class="hs-line" id="line" aria-live="polite">Ray picks up. What do you say?</p>
+      <p class="hs-sub" id="sub">A friendly roofer, on a job. Made up.</p>
+    </div>
+    <div class="sr-call" id="call" hidden>
+      <p class="sr-me" id="mine" hidden></p>
+      <p class="sr-tip" id="tip" hidden></p>
+      <form class="sr-type" id="type" hidden><label class="sr-vh" for="words">What you say</label><input id="words" type="text" autocomplete="off" enterkeyhint="send" placeholder="Type what you would say"><button class="hs-btn" data-main type="submit" id="sendB">Say it</button></form>
+      <div class="sr-keys">
+        <button class="sr-key" type="button" id="keysB" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.500" y="6" width="19" height="12" rx="3"/><path d="M6.500 10h.01M10.200 10h.01M13.800 10h.01M17.500 10h.01M8.500 14h7"/></svg><span>Type</span></button>
+        <button class="sr-mic" type="button" id="micB" data-on="0"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/></svg><span id="micT">Tap and talk</span></button>
+        <button class="sr-key" type="button" id="endB" data-end><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14.500c0-1 .3-1.900 1-2.500 4.600-3.700 11.400-3.700 16 0 .7.600 1 1.500 1 2.500v1.200c0 .8-.7 1.400-1.500 1.200l-3-.6a1.300 1.300 0 0 1-1-1.200v-1.700a11 11 0 0 0-7 0v1.700c0 .6-.4 1.100-1 1.200l-3 .6c-.8.200-1.500-.4-1.500-1.200Z"/></svg><span>End call</span></button>
+      </div>
+      <p class="sr-note" id="note" role="status"></p>
+    </div>
+  </section>
+
+  <div class="sr-side">
+    <div id="pick">
+      <button class="hs-next sr-go" type="button" id="go"><span class="sr-gt"><b id="goT">Call Ray</b><span id="goS">Out loud. About two minutes.</span></span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.500 3.500h3l1.500 4-2 1.500a12 12 0 0 0 6 6l1.500-2 4 1.500v3a2 2 0 0 1-2.200 2A17 17 0 0 1 4.500 5.700a2 2 0 0 1 2-2.200Z"/></svg></button>
+      <section class="hs-sec"><div class="hs-h"><h2>Who picks up</h2></div><div class="sr-list" id="people" role="radiogroup" aria-label="Who picks up"></div></section>
+      <section class="hs-sec" id="real" hidden><div class="hs-h"><h2>Then call for real</h2><a href="../../agency/leads/">All leads</a></div><div id="leads"></div><p class="hs-quiet" id="leadsN"></p></section>
+      <section class="hs-sec">
+        <details class="hs-fold" id="drillF"><summary>Answer their pushback<small id="drillN"></small></summary><div id="drill"></div></details>
+        <details class="hs-fold" id="logF" hidden><summary>Your scores<small id="logN"></small></summary><div id="log"></div></details>
+        <details class="hs-fold"><summary>How it works</summary><p class="hs-quiet sr-how">The people are made up. The door is their mood: it opens as they trust you. The score is a checklist of what good callers do, not a prediction of sales. Your words and scores stay on this phone. When you talk, your phone's own dictation turns speech into text, and that may use Apple's or Google's servers. Type instead to keep it all here.</p></details>
+      </section>
+    </div>
+    <div id="result" hidden></div>
+  </div>
+</main>
+<script type="module" src="room.js?v=1"></script>
+</body>
+</html>

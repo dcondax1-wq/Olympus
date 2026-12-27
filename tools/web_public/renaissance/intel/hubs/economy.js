@@ -1,5 +1,5 @@
 // 25 ECONOMIC INTELLIGENCE: the calendar as a line of days, then what NQ really did at every past release, the rates picture and the big reports ahead.
-import { hub, h, s, sect, nums, kind, source, link, sg, tone, date, wday, chart, sc, seg, lines, bars, int, within, none, probe } from './_trade.js?v=1';
+import { hub, h, s, sect, nums, kind, source, link, sg, tone, date, wday, chart, sc, seg, lines, bars, int, within, none, probe } from './_trade.js?v=2';
 const EV = 'nq/hubs/events.json', RA = 'nq/hubs/rates.json', EA = 'nq/hubs/earnings.json', CR = 'nq/hubs/crawler.json';
 const today = () => new Date(Date.now() - 5 * 36e5).toISOString().slice(0, 10), away = (d) => { const n = Math.round((Date.parse(d) - Date.parse(today())) / 864e5); return n === 0 ? 'today' : n === 1 ? 'tomorrow' : `in ${n} days`; };
 const mon = (ym) => date(ym + '-01').replace(' 1', ''), FR = { '1/4': '.25', '1/2': '.5', '3/4': '.75' }, rate = (t) => String(t).replace(/%/g, '').replace(/(\d+)-(\d\/\d)/g, (m, a, b) => a + FR[b]).split(' to ').map((x) => x.trim() + '%').join(' to ');

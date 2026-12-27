@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme-default="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../renaissance/theme.js?v=11"></script>
+<title>Reviews · Agency</title>
+<meta name="description" content="Review cards with a real QR code, reply drafts, the 2-day reply clock, a monthly score and the missed-call text-back plan. Nothing here sends anything.">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../icon.svg">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- AGENCY · REVIEWS (a-reviews 2026-12-26). core.js = times, score, wording rules, text-back maths; replies.js = drafts without AI; cards.js + qr.js = the
+     printed cards; reviews.js = this page; show.html = the page to turn round to a shop owner. Everything typed stays on this phone
+     (localStorage 'agency.reviews.v1'). It sends nothing: he copies, prints and posts himself. Prices come from ../offers/offers.json. -->
+<link rel="stylesheet" href="reviews.css?v=1">
+<script type="module" src="reviews.js?v=1"></script>
+<link rel="stylesheet" href="../rooms.css?v=1">
+</head>
+<body>
+<div id="app">
+  <header class="top rm-bar rm-in">
+    <a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 8 12l6.5 7"/></svg><span>Agency</span></a>
+    <h1 class="rm-t">Reviews</h1>
+    <span data-theme-slot></span>
+  </header>
+  <div class="who" id="who"></div>
+  <nav class="tabs" id="tabs" aria-label="Reviews sections"></nav>
+  <main id="view" tabindex="-1"><p class="soft">Opening...</p></main>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print" aria-hidden="true"></div>
+</body>
+</html>

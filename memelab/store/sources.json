@@ -1,0 +1,38 @@
+{
+ "base-chain": {
+  "at": 1798328525,
+  "note": "public node with full history, read only: random new Uniswap v2 pairs",
+  "ok": true,
+  "url": "https://base-rpc.publicnode.com"
+ },
+ "dexscreener": {
+  "at": 1798328525,
+  "note": "pool prices, volume; its liquidity for pump.fun pools counts about 1,000 USD that is not there (corrected here); the paid lists are adverts, not a fair sample",
+  "ok": true,
+  "url": "https://api.dexscreener.com"
+ },
+ "geckoterminal": {
+  "at": 1798328525,
+  "note": "newest pools and 1-minute bars; refuses often (429), asked slowly",
+  "ok": true,
+  "url": "https://api.geckoterminal.com/api/v2"
+ },
+ "listed": {
+  "at": 1798328525,
+  "note": "80 coins (3 to compare with), 2 stopped trading; also Coinbase, Kraken, DefiLlama. Typed by hand from coins findable in Dec 2026, so it leans to coins that got famous. Left out: Hawk Tuah, Libra, Ben (no series we could tie to the right coin)",
+  "ok": true,
+  "url": "https://data-api.binance.vision"
+ },
+ "rugcheck": {
+  "at": 1798328525,
+  "note": "newest Solana coins, evening of 12-26: 3697 seen; the first 900 with a pool were written down, the rest not followed (our own limit)",
+  "ok": true,
+  "url": "https://api.rugcheck.xyz/v1/stats/new_tokens"
+ },
+ "solana-chain": {
+  "at": 1798328525,
+  "note": "public nodes, read only (also solana-rpc.publicnode.com, solana.api.pocket.network, solana-mainnet.gateway.tatum.io): random graduates and random launches",
+  "ok": true,
+  "url": "https://api.mainnet-beta.solana.com"
+ }
+}

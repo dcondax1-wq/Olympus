@@ -81,7 +81,7 @@ def problems(ps: list) -> list:
 
 
 def markdown(ps: list) -> str:
-    L = ["# Listing kit: the 5 digital products, ready to upload (generated)", "",
+    L = ["# Listing kit: the 8 digital products, ready to upload (generated)", "",
          "Made by `python -m money_machines.products.listing_kit` from each product's own listing (no new claims). Nothing is uploaded",
          "for you: you make the free accounts and press Publish. Sales are ESTIMATES: expect 0-10 a month per product until an Instagram",
          "bio or search sends buyers.", "",
@@ -90,7 +90,7 @@ def markdown(ps: list) -> str:
         n = p["net"]
         keep = " / ".join(f"${v:,.2f}" for v in n.values()) if n else "-"
         L.append(f"| {p['name'].split(':')[0].split('(')[0].strip()} | ${p['price_usd']:,.0f} | {keep} | `{p['zip']}` | {p['sales_month_est']} |")
-    L += ["", "## Step 1: make the 5 zips (PC, 1 minute)", "", "```", "python -m money_machines.products.build_all --zip", "```",
+    L += ["", "## Step 1: make the 8 zips (PC, 1 minute)", "", "```", "python -m money_machines.products.build_all --zip", "```",
           "They land in `money_machines/out/products/`. Plain Python, no browser needed.", "", "## Step 2: where to list (all free to start)", ""]
     for s in SHOPS:
         L.append(f"**{s['name']}** ({s['url']}): {s['cost']}.")
@@ -114,7 +114,7 @@ def markdown(ps: list) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="One listing kit for the 5 digital products (uploads nothing).")
+    ap = argparse.ArgumentParser(description="One listing kit for the 8 digital products (uploads nothing).")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args(argv)
     ps = products()

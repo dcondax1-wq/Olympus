@@ -1,0 +1,4135 @@
+{
+ "A": {
+  "trades": 17896,
+  "no_result_file": 5248,
+  "settled_share": 0.993,
+  "all": {
+   "n": 17896,
+   "days": 41,
+   "cents": 0.54,
+   "lo": -2.77,
+   "hi": 3.52,
+   "price": 0.53,
+   "won": 0.536,
+   "first": [
+    10979,
+    1.31
+   ],
+   "second": [
+    6917,
+    -0.67
+   ]
+  },
+  "settled_only": {
+   "n": 17765,
+   "days": 41,
+   "cents": 0.61,
+   "lo": -2.73,
+   "hi": 3.62,
+   "price": 0.53,
+   "won": 0.536,
+   "first": [
+    10907,
+    1.36
+   ],
+   "second": [
+    6858,
+    -0.59
+   ]
+  },
+  "by_size": 3.7,
+  "group": {
+   "crypto": {
+    "n": 11046,
+    "days": 41,
+    "cents": 0.05,
+    "lo": -4.75,
+    "hi": 4.36,
+    "price": 0.542,
+    "won": 0.543,
+    "first": [
+     6241,
+     0.95
+    ],
+    "second": [
+     4805,
+     -1.12
+    ]
+   },
+   "markets": {
+    "n": 1679,
+    "days": 32,
+    "cents": -2.37,
+    "lo": -6.05,
+    "hi": 1.15,
+    "price": 0.517,
+    "won": 0.494,
+    "first": [
+     1174,
+     -1.16
+    ],
+    "second": [
+     505,
+     -5.16
+    ]
+   },
+   "politics+rest": {
+    "n": 45,
+    "days": 16,
+    "cents": 1.82,
+    "lo": -8.92,
+    "hi": 14.48,
+    "price": 0.511,
+    "won": 0.529,
+    "first": [
+     25,
+     -1.92
+    ],
+    "second": [
+     20,
+     6.5
+    ]
+   },
+   "sports": {
+    "n": 4948,
+    "days": 40,
+    "cents": 2.4,
+    "lo": -1.38,
+    "hi": 6.48,
+    "price": 0.506,
+    "won": 0.531,
+    "first": [
+     3433,
+     2.53
+    ],
+    "second": [
+     1515,
+     2.11
+    ]
+   },
+   "talk": {
+    "n": 55,
+    "days": 23,
+    "cents": 2.33,
+    "lo": -9.91,
+    "hi": 14.87,
+    "price": 0.452,
+    "won": 0.475,
+    "first": [
+     34,
+     7.68
+    ],
+    "second": [
+     21,
+     -6.33
+    ]
+   },
+   "weather": {
+    "n": 123,
+    "days": 25,
+    "cents": 8.89,
+    "lo": -1.02,
+    "hi": 19.55,
+    "price": 0.57,
+    "won": 0.659,
+    "first": [
+     72,
+     13.15
+    ],
+    "second": [
+     51,
+     2.88
+    ]
+   }
+  },
+  "band": {
+   "15-50c": {
+    "n": 5221,
+    "days": 41,
+    "cents": 6.82,
+    "lo": -6.41,
+    "hi": 18.77,
+    "price": 0.338,
+    "won": 0.407,
+    "first": [
+     3283,
+     5.56
+    ],
+    "second": [
+     1938,
+     8.96
+    ]
+   },
+   "50-85c": {
+    "n": 6136,
+    "days": 41,
+    "cents": -2.42,
+    "lo": -14.86,
+    "hi": 9.9,
+    "price": 0.662,
+    "won": 0.638,
+    "first": [
+     3614,
+     1.7
+    ],
+    "second": [
+     2522,
+     -8.32
+    ]
+   },
+   "over 85c": {
+    "n": 3700,
+    "days": 40,
+    "cents": -5.76,
+    "lo": -17.98,
+    "hi": 3.02,
+    "price": 0.94,
+    "won": 0.883,
+    "first": [
+     2220,
+     -10.98
+    ],
+    "second": [
+     1480,
+     2.06
+    ]
+   },
+   "under 15c": {
+    "n": 2839,
+    "days": 40,
+    "cents": 3.62,
+    "lo": -4.21,
+    "hi": 15.34,
+    "price": 0.062,
+    "won": 0.098,
+    "first": [
+     1862,
+     7.72
+    ],
+    "second": [
+     977,
+     -4.17
+    ]
+   }
+  },
+  "side": {
+   "no": {
+    "n": 9806,
+    "days": 41,
+    "cents": 8.36,
+    "lo": 1.23,
+    "hi": 15.5,
+    "price": 0.455,
+    "won": 0.539,
+    "first": [
+     6530,
+     9.38
+    ],
+    "second": [
+     3276,
+     6.32
+    ]
+   },
+   "yes": {
+    "n": 8090,
+    "days": 41,
+    "cents": -8.93,
+    "lo": -19.94,
+    "hi": 1.79,
+    "price": 0.621,
+    "won": 0.531,
+    "first": [
+     4449,
+     -10.54
+    ],
+    "second": [
+     3641,
+     -6.97
+    ]
+   }
+  },
+  "resting_at_2c_or_less": {
+   "n": 637,
+   "days": 35,
+   "cents": -0.42,
+   "lo": -1.27,
+   "hi": 0.98,
+   "price": 0.01,
+   "won": 0.006,
+   "first": [
+    424,
+    -0.22
+   ],
+   "second": [
+    213,
+    -0.81
+   ]
+  },
+  "cells": {
+   "crypto|under 15c|yes": {
+    "n": 125,
+    "days": 23,
+    "cents": -4.43,
+    "lo": -6.79,
+    "hi": -2.53,
+    "price": 0.061,
+    "won": 0.017,
+    "first": [
+     58,
+     -3.8
+    ],
+    "second": [
+     67,
+     -4.98
+    ]
+   },
+   "crypto|under 15c|no": {
+    "n": 1580,
+    "days": 26,
+    "cents": 5.13,
+    "lo": -7.01,
+    "hi": 25.99,
+    "price": 0.059,
+    "won": 0.11,
+    "first": [
+     939,
+     10.97
+    ],
+    "second": [
+     641,
+     -3.44
+    ]
+   },
+   "crypto|15-50c|yes": {
+    "n": 1261,
+    "days": 27,
+    "cents": -6.96,
+    "lo": -30.01,
+    "hi": 16.96,
+    "price": 0.328,
+    "won": 0.258,
+    "first": [
+     1052,
+     -4.71
+    ],
+    "second": [
+     209,
+     -18.25
+    ]
+   },
+   "crypto|15-50c|no": {
+    "n": 1855,
+    "days": 37,
+    "cents": 22.36,
+    "lo": -6.67,
+    "hi": 43.38,
+    "price": 0.334,
+    "won": 0.558,
+    "first": [
+     878,
+     30.2
+    ],
+    "second": [
+     977,
+     15.32
+    ]
+   },
+   "crypto|50-85c|yes": {
+    "n": 2108,
+    "days": 37,
+    "cents": -18.36,
+    "lo": -46.39,
+    "hi": 11.31,
+    "price": 0.662,
+    "won": 0.478,
+    "first": [
+     659,
+     -31.68
+    ],
+    "second": [
+     1449,
+     -12.3
+    ]
+   },
+   "crypto|50-85c|no": {
+    "n": 1638,
+    "days": 32,
+    "cents": 11.02,
+    "lo": -6.24,
+    "hi": 25.89,
+    "price": 0.682,
+    "won": 0.792,
+    "first": [
+     1390,
+     11.35
+    ],
+    "second": [
+     248,
+     9.22
+    ]
+   },
+   "crypto|over 85c|yes": {
+    "n": 2188,
+    "days": 29,
+    "cents": -8.98,
+    "lo": -29.25,
+    "hi": 5.21,
+    "price": 0.945,
+    "won": 0.856,
+    "first": [
+     1102,
+     -18.8
+    ],
+    "second": [
+     1086,
+     0.99
+    ]
+   },
+   "crypto|over 85c|no": {
+    "n": 291,
+    "days": 30,
+    "cents": 1.92,
+    "lo": -2.61,
+    "hi": 5.02,
+    "price": 0.949,
+    "won": 0.969,
+    "first": [
+     163,
+     0.6
+    ],
+    "second": [
+     128,
+     3.59
+    ]
+   },
+   "markets|under 15c|yes": {
+    "n": 152,
+    "days": 15,
+    "cents": -1.28,
+    "lo": -7.92,
+    "hi": 6.67,
+    "price": 0.066,
+    "won": 0.053,
+    "first": [
+     99,
+     -0.51
+    ],
+    "second": [
+     53,
+     -2.72
+    ]
+   },
+   "markets|under 15c|no": {
+    "n": 136,
+    "days": 13,
+    "cents": -3.64,
+    "lo": -8.9,
+    "hi": 3.7,
+    "price": 0.058,
+    "won": 0.022,
+    "first": [
+     104,
+     -2.42
+    ],
+    "second": [
+     32,
+     -7.62
+    ]
+   },
+   "markets|15-50c|yes": {
+    "n": 210,
+    "days": 21,
+    "cents": -10.56,
+    "lo": -28.91,
+    "hi": 13.21,
+    "price": 0.387,
+    "won": 0.281,
+    "first": [
+     144,
+     -8.24
+    ],
+    "second": [
+     66,
+     -15.61
+    ]
+   },
+   "markets|15-50c|no": {
+    "n": 280,
+    "days": 21,
+    "cents": -15.07,
+    "lo": -25.85,
+    "hi": 1.37,
+    "price": 0.317,
+    "won": 0.166,
+    "first": [
+     191,
+     -14.54
+    ],
+    "second": [
+     89,
+     -16.21
+    ]
+   },
+   "markets|50-85c|yes": {
+    "n": 287,
+    "days": 22,
+    "cents": 1.44,
+    "lo": -18.21,
+    "hi": 21.66,
+    "price": 0.658,
+    "won": 0.672,
+    "first": [
+     180,
+     2.31
+    ],
+    "second": [
+     107,
+     -0.02
+    ]
+   },
+   "markets|50-85c|no": {
+    "n": 253,
+    "days": 22,
+    "cents": 2.85,
+    "lo": -17.29,
+    "hi": 21.55,
+    "price": 0.618,
+    "won": 0.646,
+    "first": [
+     186,
+     5.13
+    ],
+    "second": [
+     67,
+     -3.49
+    ]
+   },
+   "markets|over 85c|yes": {
+    "n": 163,
+    "days": 10,
+    "cents": 5.97,
+    "lo": 1.07,
+    "hi": 10.28,
+    "price": 0.928,
+    "won": 0.988,
+    "first": [
+     140,
+     6.6
+    ],
+    "second": [
+     23,
+     2.13
+    ]
+   },
+   "markets|over 85c|no": {
+    "n": 198,
+    "days": 11,
+    "cents": 5.3,
+    "lo": -0.0,
+    "hi": 8.8,
+    "price": 0.932,
+    "won": 0.985,
+    "first": [
+     130,
+     4.68
+    ],
+    "second": [
+     68,
+     6.47
+    ]
+   },
+   "sports|under 15c|yes": {
+    "n": 337,
+    "days": 32,
+    "cents": 4.47,
+    "lo": -5.2,
+    "hi": 19.46,
+    "price": 0.068,
+    "won": 0.113,
+    "first": [
+     250,
+     8.85
+    ],
+    "second": [
+     87,
+     -8.13
+    ]
+   },
+   "sports|under 15c|no": {
+    "n": 472,
+    "days": 33,
+    "cents": 3.23,
+    "lo": -5.45,
+    "hi": 17.65,
+    "price": 0.069,
+    "won": 0.102,
+    "first": [
+     384,
+     5.05
+    ],
+    "second": [
+     88,
+     -4.72
+    ]
+   },
+   "sports|15-50c|yes": {
+    "n": 541,
+    "days": 33,
+    "cents": -0.39,
+    "lo": -11.1,
+    "hi": 10.25,
+    "price": 0.34,
+    "won": 0.337,
+    "first": [
+     356,
+     -7.62
+    ],
+    "second": [
+     185,
+     13.51
+    ]
+   },
+   "sports|15-50c|no": {
+    "n": 1007,
+    "days": 36,
+    "cents": 9.59,
+    "lo": -4.08,
+    "hi": 22.57,
+    "price": 0.355,
+    "won": 0.452,
+    "first": [
+     633,
+     5.08
+    ],
+    "second": [
+     374,
+     17.24
+    ]
+   },
+   "sports|50-85c|yes": {
+    "n": 385,
+    "days": 33,
+    "cents": -8.15,
+    "lo": -24.05,
+    "hi": 10.43,
+    "price": 0.626,
+    "won": 0.545,
+    "first": [
+     160,
+     10.68
+    ],
+    "second": [
+     225,
+     -21.54
+    ]
+   },
+   "sports|50-85c|no": {
+    "n": 1406,
+    "days": 37,
+    "cents": 4.83,
+    "lo": -4.16,
+    "hi": 13.22,
+    "price": 0.657,
+    "won": 0.706,
+    "first": [
+     1004,
+     7.59
+    ],
+    "second": [
+     402,
+     -2.08
+    ]
+   },
+   "sports|over 85c|yes": {
+    "n": 226,
+    "days": 29,
+    "cents": -8.75,
+    "lo": -24.85,
+    "hi": 4.5,
+    "price": 0.937,
+    "won": 0.85,
+    "first": [
+     186,
+     -11.55
+    ],
+    "second": [
+     40,
+     4.25
+    ]
+   },
+   "sports|over 85c|no": {
+    "n": 574,
+    "days": 31,
+    "cents": -3.93,
+    "lo": -13.5,
+    "hi": 4.14,
+    "price": 0.923,
+    "won": 0.885,
+    "first": [
+     460,
+     -6.84
+    ],
+    "second": [
+     114,
+     7.85
+    ]
+   }
+  }
+ },
+ "B": {
+  "orders": 336,
+  "markets": 117,
+  "settled": 0.872,
+  "H1 join": {
+   "orders": 226,
+   "fill_odds": {
+    "x0.25": 0.673,
+    "x1": 0.646,
+    "x4": 0.624,
+    "through": 0.571
+   },
+   "hold": {
+    "x1": {
+     "n": 146,
+     "days": 28,
+     "cents": -3.72,
+     "lo": -6.84,
+     "hi": -0.65,
+     "price": 0.475,
+     "won": 0.438,
+     "first": [
+      94,
+      -4.23
+     ],
+     "second": [
+      52,
+      -2.79
+     ]
+    },
+    "x0.25": {
+     "n": 152,
+     "days": 28,
+     "cents": -2.96,
+     "lo": -5.69,
+     "hi": -0.23,
+     "price": 0.482,
+     "won": 0.453,
+     "first": [
+      97,
+      -3.28
+     ],
+     "second": [
+      55,
+      -2.39
+     ]
+    },
+    "x4": {
+     "n": 141,
+     "days": 28,
+     "cents": -4.35,
+     "lo": -7.59,
+     "hi": -1.18,
+     "price": 0.475,
+     "won": 0.432,
+     "first": [
+      91,
+      -5.78
+     ],
+     "second": [
+      50,
+      -1.74
+     ]
+    },
+    "through": {
+     "n": 129,
+     "days": 28,
+     "cents": -3.71,
+     "lo": -6.3,
+     "hi": -1.36,
+     "price": 0.464,
+     "won": 0.427,
+     "first": [
+      80,
+      -4.88
+     ],
+     "second": [
+      49,
+      -1.8
+     ]
+    }
+   },
+   "placebo": {
+    "n": 226,
+    "days": 28,
+    "cents": 0.88,
+    "lo": -0.32,
+    "hi": 1.72,
+    "price": 0.503,
+    "won": 0.512,
+    "first": [
+     146,
+     0.83
+    ],
+    "second": [
+     80,
+     0.97
+    ]
+   },
+   "exit30": {
+    "n": 146,
+    "days": 28,
+    "cents": -3.52,
+    "lo": -5.43,
+    "hi": -1.85,
+    "price": 0.475,
+    "won": 0.438,
+    "first": [
+     94,
+     -4.56
+    ],
+    "second": [
+     52,
+     -1.64
+    ]
+   },
+   "life5": {
+    "n": 110,
+    "days": 26,
+    "cents": -2.38,
+    "lo": -6.62,
+    "hi": 1.87,
+    "price": 0.468,
+    "won": 0.445,
+    "first": [
+     68,
+     -4.08
+    ],
+    "second": [
+     42,
+     0.38
+    ]
+   },
+   "after": {
+    "m1": {
+     "n": 146,
+     "days": 28,
+     "cents": -1.8,
+     "lo": -2.65,
+     "hi": -0.97,
+     "price": 0.475,
+     "won": 0.438,
+     "first": [
+      94,
+      -1.85
+     ],
+     "second": [
+      52,
+      -1.7
+     ]
+    },
+    "m5": {
+     "n": 146,
+     "days": 28,
+     "cents": -1.16,
+     "lo": -2.85,
+     "hi": 0.51,
+     "price": 0.475,
+     "won": 0.438,
+     "first": [
+      94,
+      -3.07
+     ],
+     "second": [
+      52,
+      2.29
+     ]
+    },
+    "m30": {
+     "n": 146,
+     "days": 28,
+     "cents": -2.59,
+     "lo": -4.46,
+     "hi": -0.96,
+     "price": 0.475,
+     "won": 0.438,
+     "first": [
+      94,
+      -3.69
+     ],
+     "second": [
+      52,
+      -0.6
+     ]
+    }
+   },
+   "wait_min": 0.7
+  },
+  "H2 sell long shots": {
+   "orders": 33,
+   "fill_odds": {
+    "x0.25": 0.515,
+    "x1": 0.394,
+    "x4": 0.364,
+    "through": 0.303
+   },
+   "hold": {
+    "x1": {
+     "n": 13,
+     "days": 9,
+     "cents": -7.01,
+     "lo": -24.38,
+     "hi": 10.6,
+     "price": 0.916,
+     "won": 0.846,
+     "first": [
+      10,
+      -10.52
+     ],
+     "second": [
+      3,
+      4.7
+     ]
+    },
+    "x0.25": {
+     "n": 17,
+     "days": 12,
+     "cents": -4.06,
+     "lo": -18.95,
+     "hi": 9.26,
+     "price": 0.919,
+     "won": 0.878,
+     "first": [
+      11,
+      -8.84
+     ],
+     "second": [
+      6,
+      4.68
+     ]
+    },
+    "x4": {
+     "n": 12,
+     "days": 8,
+     "cents": -8.08,
+     "lo": -26.87,
+     "hi": 10.93,
+     "price": 0.914,
+     "won": 0.833,
+     "first": [
+      9,
+      -12.34
+     ],
+     "second": [
+      3,
+      4.7
+     ]
+    },
+    "through": {
+     "n": 10,
+     "days": 7,
+     "cents": -10.6,
+     "lo": -30.18,
+     "hi": 12.8,
+     "price": 0.906,
+     "won": 0.8,
+     "first": [
+      8,
+      -14.89
+     ],
+     "second": [
+      2,
+      6.55
+     ]
+    }
+   },
+   "placebo": {
+    "n": 33,
+    "days": 18,
+    "cents": -1.34,
+    "lo": -11.18,
+    "hi": 6.78,
+    "price": 0.918,
+    "won": 0.905,
+    "first": [
+     19,
+     -2.27
+    ],
+    "second": [
+     14,
+     -0.06
+    ]
+   },
+   "exit30": {
+    "n": 13,
+    "days": 9,
+    "cents": -4.13,
+    "lo": -18.58,
+    "hi": 7.92,
+    "price": 0.916,
+    "won": 0.846,
+    "first": [
+     10,
+     -6.03
+    ],
+    "second": [
+     3,
+     2.21
+    ]
+   },
+   "life5": {
+    "n": 9,
+    "days": 7,
+    "cents": -1.33,
+    "lo": -21.7,
+    "hi": 14.01,
+    "price": 0.902,
+    "won": 0.889,
+    "first": [
+     7,
+     -3.16
+    ],
+    "second": [
+     2,
+     5.05
+    ]
+   },
+   "after": {
+    "m1": {
+     "n": 13,
+     "days": 9,
+     "cents": 0.32,
+     "lo": -1.41,
+     "hi": 2.35,
+     "price": 0.916,
+     "won": 0.846,
+     "first": [
+      10,
+      -0.49
+     ],
+     "second": [
+      3,
+      3.03
+     ]
+    },
+    "m5": {
+     "n": 13,
+     "days": 9,
+     "cents": -5.69,
+     "lo": -21.14,
+     "hi": 4.71,
+     "price": 0.916,
+     "won": 0.846,
+     "first": [
+      10,
+      -8.31
+     ],
+     "second": [
+      3,
+      3.03
+     ]
+    },
+    "m30": {
+     "n": 13,
+     "days": 9,
+     "cents": -3.59,
+     "lo": -18.15,
+     "hi": 8.34,
+     "price": 0.916,
+     "won": 0.846,
+     "first": [
+      10,
+      -5.42
+     ],
+     "second": [
+      3,
+      2.53
+     ]
+    }
+   },
+   "wait_min": 0.7
+  },
+  "H3 improve": {
+   "orders": 110,
+   "fill_odds": {
+    "x1": 0.7
+   },
+   "hold": {
+    "x1": {
+     "n": 77,
+     "days": 25,
+     "cents": -2.68,
+     "lo": -5.86,
+     "hi": 0.36,
+     "price": 0.478,
+     "won": 0.452,
+     "first": [
+      47,
+      -3.67
+     ],
+     "second": [
+      30,
+      -1.13
+     ]
+    }
+   },
+   "placebo": {
+    "n": 110,
+    "days": 27,
+    "cents": 1.31,
+    "lo": 0.5,
+    "hi": 2.32,
+    "price": 0.485,
+    "won": 0.498,
+    "first": [
+     66,
+     1.84
+    ],
+    "second": [
+     44,
+     0.5
+    ]
+   },
+   "exit30": {
+    "n": 77,
+    "days": 25,
+    "cents": -4.18,
+    "lo": -6.87,
+    "hi": -2.11,
+    "price": 0.478,
+    "won": 0.452,
+    "first": [
+     47,
+     -5.09
+    ],
+    "second": [
+     30,
+     -2.75
+    ]
+   },
+   "life5": {
+    "n": 63,
+    "days": 24,
+    "cents": -0.4,
+    "lo": -4.47,
+    "hi": 3.52,
+    "price": 0.494,
+    "won": 0.49,
+    "first": [
+     39,
+     -0.48
+    ],
+    "second": [
+     24,
+     -0.25
+    ]
+   },
+   "after": {
+    "m1": {
+     "n": 77,
+     "days": 25,
+     "cents": -2.96,
+     "lo": -4.68,
+     "hi": -1.25,
+     "price": 0.478,
+     "won": 0.452,
+     "first": [
+      47,
+      -3.37
+     ],
+     "second": [
+      30,
+      -2.33
+     ]
+    },
+    "m5": {
+     "n": 77,
+     "days": 25,
+     "cents": -2.52,
+     "lo": -5.03,
+     "hi": -0.49,
+     "price": 0.478,
+     "won": 0.452,
+     "first": [
+      47,
+      -4.46
+     ],
+     "second": [
+      30,
+      0.52
+     ]
+    },
+    "m30": {
+     "n": 77,
+     "days": 25,
+     "cents": -2.84,
+     "lo": -5.55,
+     "hi": -0.79,
+     "price": 0.478,
+     "won": 0.452,
+     "first": [
+      47,
+      -3.93
+     ],
+     "second": [
+      30,
+      -1.13
+     ]
+    }
+   },
+   "wait_min": 0.5
+  },
+  "cells": {
+   "join|sports|under 15c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": -6.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.065,
+    "won": 0.0,
+    "first": [
+     1,
+     -11.0
+    ],
+    "second": [
+     1,
+     -2.0
+    ]
+   },
+   "join|sports|under 15c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -9.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.095,
+    "won": 0.0,
+    "first": [
+     1,
+     -13.0
+    ],
+    "second": [
+     1,
+     -6.0
+    ]
+   },
+   "join|sports|15-50c|yes": {
+    "n": 10,
+    "days": 9,
+    "cents": 2.33,
+    "lo": -41.46,
+    "hi": 61.72,
+    "price": 0.375,
+    "won": 0.4,
+    "first": [
+     8,
+     -2.21
+    ],
+    "second": [
+     2,
+     20.5
+    ]
+   },
+   "join|sports|15-50c|no": {
+    "n": 5,
+    "days": 5,
+    "cents": -17.69,
+    "lo": -45.9,
+    "hi": 54.0,
+    "price": 0.376,
+    "won": 0.2,
+    "first": [
+     2,
+     3.78
+    ],
+    "second": [
+     3,
+     -32.0
+    ]
+   },
+   "join|sports|50-85c|yes": {
+    "n": 4,
+    "days": 4,
+    "cents": 39.89,
+    "lo": 28.0,
+    "hi": 47.56,
+    "price": 0.6,
+    "won": 1.0,
+    "first": [
+     1,
+     47.56
+    ],
+    "second": [
+     3,
+     37.33
+    ]
+   },
+   "join|sports|50-85c|no": {
+    "n": 12,
+    "days": 11,
+    "cents": -5.16,
+    "lo": -60.35,
+    "hi": 40.45,
+    "price": 0.633,
+    "won": 0.583,
+    "first": [
+     10,
+     -2.3
+    ],
+    "second": [
+     2,
+     -19.5
+    ]
+   },
+   "join|sports|over 85c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": 10.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.895,
+    "won": 1.0,
+    "first": [
+     1,
+     14.0
+    ],
+    "second": [
+     1,
+     7.0
+    ]
+   },
+   "join|sports|over 85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -98.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.98,
+    "won": 0.0,
+    "first": [
+     2,
+     -98.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|crypto|under 15c|yes": {
+    "n": 3,
+    "days": 3,
+    "cents": -12.0,
+    "lo": -13.0,
+    "hi": -11.0,
+    "price": 0.12,
+    "won": 0.0,
+    "first": [
+     3,
+     -12.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|crypto|under 15c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -7.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.075,
+    "won": 0.0,
+    "first": [
+     1,
+     -14.0
+    ],
+    "second": [
+     1,
+     -1.0
+    ]
+   },
+   "join|crypto|15-50c|yes": {
+    "n": 4,
+    "days": 4,
+    "cents": 17.5,
+    "lo": -40.0,
+    "hi": 75.0,
+    "price": 0.325,
+    "won": 0.5,
+    "first": [
+     4,
+     17.5
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|crypto|15-50c|no": {
+    "n": 5,
+    "days": 5,
+    "cents": -35.2,
+    "lo": -49.0,
+    "hi": -20.33,
+    "price": 0.352,
+    "won": 0.0,
+    "first": [
+     2,
+     -32.0
+    ],
+    "second": [
+     3,
+     -37.33
+    ]
+   },
+   "join|crypto|50-85c|yes": {
+    "n": 4,
+    "days": 4,
+    "cents": 36.75,
+    "lo": 20.0,
+    "hi": 50.0,
+    "price": 0.633,
+    "won": 1.0,
+    "first": [
+     2,
+     33.0
+    ],
+    "second": [
+     2,
+     40.5
+    ]
+   },
+   "join|crypto|50-85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -66.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.665,
+    "won": 0.0,
+    "first": [
+     2,
+     -66.5
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|crypto|over 85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": 13.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.87,
+    "won": 1.0,
+    "first": [
+     1,
+     13.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|markets|under 15c|yes": {
+    "n": 5,
+    "days": 5,
+    "cents": -8.0,
+    "lo": -12.2,
+    "hi": -3.48,
+    "price": 0.08,
+    "won": 0.0,
+    "first": [
+     4,
+     -7.75
+    ],
+    "second": [
+     1,
+     -9.0
+    ]
+   },
+   "join|markets|under 15c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -7.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.07,
+    "won": 0.0,
+    "first": [
+     2,
+     -7.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|markets|15-50c|yes": {
+    "n": 9,
+    "days": 8,
+    "cents": -2.11,
+    "lo": -42.34,
+    "hi": 45.49,
+    "price": 0.354,
+    "won": 0.333,
+    "first": [
+     7,
+     7.71
+    ],
+    "second": [
+     2,
+     -36.5
+    ]
+   },
+   "join|markets|15-50c|no": {
+    "n": 11,
+    "days": 9,
+    "cents": -1.91,
+    "lo": -35.19,
+    "hi": 52.69,
+    "price": 0.292,
+    "won": 0.273,
+    "first": [
+     6,
+     -0.17
+    ],
+    "second": [
+     5,
+     -4.0
+    ]
+   },
+   "join|markets|50-85c|yes": {
+    "n": 10,
+    "days": 8,
+    "cents": 6.8,
+    "lo": -50.14,
+    "hi": 31.82,
+    "price": 0.732,
+    "won": 0.8,
+    "first": [
+     4,
+     2.75
+    ],
+    "second": [
+     6,
+     9.5
+    ]
+   },
+   "join|markets|50-85c|no": {
+    "n": 6,
+    "days": 5,
+    "cents": 2.0,
+    "lo": -48.7,
+    "hi": 49.0,
+    "price": 0.647,
+    "won": 0.667,
+    "first": [
+     4,
+     -17.0
+    ],
+    "second": [
+     2,
+     40.0
+    ]
+   },
+   "join|markets|over 85c|no": {
+    "n": 5,
+    "days": 5,
+    "cents": 8.18,
+    "lo": 2.38,
+    "hi": 13.2,
+    "price": 0.917,
+    "won": 0.999,
+    "first": [
+     4,
+     7.95
+    ],
+    "second": [
+     1,
+     9.1
+    ]
+   },
+   "join|weather|under 15c|yes": {
+    "n": 3,
+    "days": 3,
+    "cents": -11.33,
+    "lo": -14.0,
+    "hi": -7.0,
+    "price": 0.113,
+    "won": 0.0,
+    "first": [
+     2,
+     -10.5
+    ],
+    "second": [
+     1,
+     -13.0
+    ]
+   },
+   "join|weather|under 15c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -4.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.04,
+    "won": 0.0,
+    "first": [
+     1,
+     -1.0
+    ],
+    "second": [
+     1,
+     -7.0
+    ]
+   },
+   "join|weather|15-50c|yes": {
+    "n": 3,
+    "days": 3,
+    "cents": -27.0,
+    "lo": -29.0,
+    "hi": -24.0,
+    "price": 0.27,
+    "won": 0.0,
+    "first": [
+     3,
+     -27.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|weather|15-50c|no": {
+    "n": 3,
+    "days": 3,
+    "cents": 35.67,
+    "lo": -18.0,
+    "hi": 70.0,
+    "price": 0.31,
+    "won": 0.667,
+    "first": [
+     2,
+     26.0
+    ],
+    "second": [
+     1,
+     55.0
+    ]
+   },
+   "join|weather|50-85c|yes": {
+    "n": 5,
+    "days": 5,
+    "cents": -44.4,
+    "lo": -68.0,
+    "hi": 11.18,
+    "price": 0.644,
+    "won": 0.2,
+    "first": [
+     3,
+     -35.33
+    ],
+    "second": [
+     2,
+     -58.0
+    ]
+   },
+   "join|weather|50-85c|no": {
+    "n": 3,
+    "days": 3,
+    "cents": -1.0,
+    "lo": -52.0,
+    "hi": 29.0,
+    "price": 0.677,
+    "won": 0.667,
+    "first": [
+     3,
+     -1.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|weather|over 85c|yes": {
+    "n": 3,
+    "days": 3,
+    "cents": 4.0,
+    "lo": 1.0,
+    "hi": 9.0,
+    "price": 0.96,
+    "won": 1.0,
+    "first": [
+     2,
+     1.5
+    ],
+    "second": [
+     1,
+     9.0
+    ]
+   },
+   "join|weather|over 85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": 1.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.99,
+    "won": 1.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     1.0
+    ]
+   },
+   "join|talk|under 15c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -9.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.09,
+    "won": 0.0,
+    "first": [
+     1,
+     -9.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|talk|15-50c|yes": {
+    "n": 4,
+    "days": 4,
+    "cents": 5.25,
+    "lo": -41.0,
+    "hi": 68.0,
+    "price": 0.343,
+    "won": 0.395,
+    "first": [
+     1,
+     68.0
+    ],
+    "second": [
+     3,
+     -15.67
+    ]
+   },
+   "join|talk|15-50c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -40.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.4,
+    "won": 0.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -40.0
+    ]
+   },
+   "join|talk|50-85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -2.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.55,
+    "won": 0.53,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -2.0
+    ]
+   },
+   "join|talk|over 85c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": 0.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.9,
+    "won": 0.905,
+    "first": [
+     2,
+     0.5
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|talk|over 85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": 4.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.96,
+    "won": 1.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     4.0
+    ]
+   },
+   "join|politics+rest|under 15c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -2.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.02,
+    "won": 0.0,
+    "first": [
+     1,
+     -2.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "join|politics+rest|under 15c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -2.2,
+    "lo": null,
+    "hi": null,
+    "price": 0.031,
+    "won": 0.009,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -2.2
+    ]
+   },
+   "join|politics+rest|15-50c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -18.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.23,
+    "won": 0.05,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -18.0
+    ]
+   },
+   "join|politics+rest|over 85c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": 1.9,
+    "lo": null,
+    "hi": null,
+    "price": 0.968,
+    "won": 0.987,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     1.9
+    ]
+   },
+   "join|politics+rest|over 85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": 8.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.92,
+    "won": 1.0,
+    "first": [
+     1,
+     8.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|sports|under 15c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": -7.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.075,
+    "won": 0.0,
+    "first": [
+     1,
+     -12.0
+    ],
+    "second": [
+     1,
+     -3.0
+    ]
+   },
+   "improve|sports|15-50c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": -44.22,
+    "lo": null,
+    "hi": null,
+    "price": 0.44,
+    "won": 0.0,
+    "first": [
+     2,
+     -44.22
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|sports|15-50c|no": {
+    "n": 5,
+    "days": 5,
+    "cents": -18.69,
+    "lo": -46.9,
+    "hi": 53.0,
+    "price": 0.386,
+    "won": 0.2,
+    "first": [
+     2,
+     2.78
+    ],
+    "second": [
+     3,
+     -33.0
+    ]
+   },
+   "improve|sports|50-85c|yes": {
+    "n": 4,
+    "days": 4,
+    "cents": 38.89,
+    "lo": 27.0,
+    "hi": 46.56,
+    "price": 0.61,
+    "won": 1.0,
+    "first": [
+     1,
+     46.56
+    ],
+    "second": [
+     3,
+     36.33
+    ]
+   },
+   "improve|sports|50-85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": 44.78,
+    "lo": null,
+    "hi": null,
+    "price": 0.55,
+    "won": 1.0,
+    "first": [
+     2,
+     44.78
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|sports|over 85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": 7.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.93,
+    "won": 1.0,
+    "first": [
+     1,
+     7.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|crypto|under 15c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -14.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.14,
+    "won": 0.0,
+    "first": [
+     1,
+     -14.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|crypto|15-50c|yes": {
+    "n": 3,
+    "days": 3,
+    "cents": 31.33,
+    "lo": -41.0,
+    "hi": 74.0,
+    "price": 0.353,
+    "won": 0.667,
+    "first": [
+     3,
+     31.33
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|crypto|15-50c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -34.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.34,
+    "won": 0.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -34.0
+    ]
+   },
+   "improve|crypto|50-85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -67.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.675,
+    "won": 0.0,
+    "first": [
+     2,
+     -67.5
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|markets|under 15c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": -4.7,
+    "lo": null,
+    "hi": null,
+    "price": 0.047,
+    "won": 0.0,
+    "first": [
+     2,
+     -4.7
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|markets|under 15c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -13.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.13,
+    "won": 0.0,
+    "first": [
+     1,
+     -13.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|markets|15-50c|yes": {
+    "n": 7,
+    "days": 7,
+    "cents": -18.71,
+    "lo": -46.51,
+    "hi": 33.03,
+    "price": 0.33,
+    "won": 0.143,
+    "first": [
+     5,
+     -11.2
+    ],
+    "second": [
+     2,
+     -37.5
+    ]
+   },
+   "improve|markets|15-50c|no": {
+    "n": 6,
+    "days": 5,
+    "cents": -1.33,
+    "lo": -44.14,
+    "hi": 61.0,
+    "price": 0.347,
+    "won": 0.333,
+    "first": [
+     3,
+     21.33
+    ],
+    "second": [
+     3,
+     -24.0
+    ]
+   },
+   "improve|markets|50-85c|yes": {
+    "n": 7,
+    "days": 6,
+    "cents": 5.43,
+    "lo": -57.67,
+    "hi": 42.53,
+    "price": 0.66,
+    "won": 0.714,
+    "first": [
+     3,
+     -20.67
+    ],
+    "second": [
+     4,
+     25.0
+    ]
+   },
+   "improve|markets|50-85c|no": {
+    "n": 5,
+    "days": 5,
+    "cents": 12.0,
+    "lo": -46.3,
+    "hi": 48.0,
+    "price": 0.68,
+    "won": 0.8,
+    "first": [
+     3,
+     -6.0
+    ],
+    "second": [
+     2,
+     39.0
+    ]
+   },
+   "improve|markets|over 85c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": 15.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.85,
+    "won": 1.0,
+    "first": [
+     1,
+     15.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|markets|over 85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": 5.4,
+    "lo": null,
+    "hi": null,
+    "price": 0.945,
+    "won": 0.998,
+    "first": [
+     2,
+     5.4
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|weather|under 15c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -14.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.14,
+    "won": 0.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -14.0
+    ]
+   },
+   "improve|weather|under 15c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -8.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.08,
+    "won": 0.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -8.0
+    ]
+   },
+   "improve|weather|15-50c|yes": {
+    "n": 3,
+    "days": 3,
+    "cents": 4.67,
+    "lo": -30.0,
+    "hi": 59.0,
+    "price": 0.287,
+    "won": 0.333,
+    "first": [
+     3,
+     4.67
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|weather|15-50c|no": {
+    "n": 3,
+    "days": 3,
+    "cents": 34.67,
+    "lo": -19.0,
+    "hi": 69.0,
+    "price": 0.32,
+    "won": 0.667,
+    "first": [
+     2,
+     25.0
+    ],
+    "second": [
+     1,
+     54.0
+    ]
+   },
+   "improve|weather|50-85c|yes": {
+    "n": 4,
+    "days": 4,
+    "cents": -40.75,
+    "lo": -69.0,
+    "hi": 19.0,
+    "price": 0.657,
+    "won": 0.25,
+    "first": [
+     3,
+     -36.33
+    ],
+    "second": [
+     1,
+     -54.0
+    ]
+   },
+   "improve|weather|50-85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": -17.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.67,
+    "won": 0.5,
+    "first": [
+     2,
+     -17.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|weather|over 85c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": 8.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.92,
+    "won": 1.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     8.0
+    ]
+   },
+   "improve|weather|over 85c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": 14.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.86,
+    "won": 1.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     14.0
+    ]
+   },
+   "improve|talk|under 15c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -10.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.1,
+    "won": 0.0,
+    "first": [
+     1,
+     -10.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   },
+   "improve|talk|15-50c|yes": {
+    "n": 2,
+    "days": 2,
+    "cents": -18.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.445,
+    "won": 0.265,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     2,
+     -18.0
+    ]
+   },
+   "improve|talk|15-50c|no": {
+    "n": 1,
+    "days": 1,
+    "cents": -41.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.41,
+    "won": 0.0,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     1,
+     -41.0
+    ]
+   },
+   "improve|talk|50-85c|no": {
+    "n": 2,
+    "days": 2,
+    "cents": 19.5,
+    "lo": null,
+    "hi": null,
+    "price": 0.53,
+    "won": 0.725,
+    "first": [
+     0,
+     null
+    ],
+    "second": [
+     2,
+     19.5
+    ]
+   },
+   "improve|talk|over 85c|yes": {
+    "n": 1,
+    "days": 1,
+    "cents": -8.0,
+    "lo": null,
+    "hi": null,
+    "price": 0.89,
+    "won": 0.81,
+    "first": [
+     1,
+     -8.0
+    ],
+    "second": [
+     0,
+     null
+    ]
+   }
+  },
+  "cells_looked_at": 108,
+  "carried": {}
+ },
+ "made": "2026-12-26T23:41:16+00:00",
+ "C": {
+  "pots": {
+   "programs": 8412,
+   "live": 8412,
+   "usd_day_all": 177441,
+   "books_read": 800,
+   "books_paying_now": 619
+  },
+  "$100 today": {
+   "parked": 99.91,
+   "usd_day_before_fills": 120.31,
+   "pct_day": 120.42,
+   "markets": 12,
+   "orders": 12,
+   "parked_by_price": {
+    "1c": 89.92,
+    "2-14c": 9.99,
+    "15-49c": 0,
+    "50c+": 0
+   }
+  },
+  "$100 from Dec 31 (no $1 minimum)": {
+   "parked": 99.91,
+   "usd_day_before_fills": 120.31,
+   "pct_day": 120.42,
+   "markets": 12,
+   "orders": 12,
+   "parked_by_price": {
+    "1c": 89.92,
+    "2-14c": 9.99,
+    "15-49c": 0,
+    "50c+": 0
+   }
+  },
+  "$100 behind the best bid only": {
+   "parked": 99.92,
+   "usd_day_before_fills": 117.92,
+   "pct_day": 118.01,
+   "markets": 12,
+   "orders": 12,
+   "parked_by_price": {
+    "1c": 89.92,
+    "2-14c": 10.0,
+    "15-49c": 0,
+    "50c+": 0
+   }
+  },
+  "$100 no 10% cap": {
+   "parked": 99.9,
+   "usd_day_before_fills": 120.95,
+   "pct_day": 121.07,
+   "markets": 10,
+   "orders": 10,
+   "parked_by_price": {
+    "1c": 84.96,
+    "2-14c": 14.94,
+    "15-49c": 0,
+    "50c+": 0
+   }
+  },
+  "$1000 today": {
+   "parked": 999.94,
+   "usd_day_before_fills": 494.53,
+   "pct_day": 49.46,
+   "markets": 49,
+   "orders": 50,
+   "parked_by_price": {
+    "1c": 302.7,
+    "2-14c": 494.6,
+    "15-49c": 202.64,
+    "50c+": 0
+   }
+  },
+  "$1000 from Dec 31 (no $1 minimum)": {
+   "parked": 999.94,
+   "usd_day_before_fills": 494.54,
+   "pct_day": 49.46,
+   "markets": 51,
+   "orders": 52,
+   "parked_by_price": {
+    "1c": 302.2,
+    "2-14c": 495.1,
+    "15-49c": 202.64,
+    "50c+": 0
+   }
+  },
+  "$1000 behind the best bid only": {
+   "parked": 999.95,
+   "usd_day_before_fills": 379.86,
+   "pct_day": 37.99,
+   "markets": 50,
+   "orders": 51,
+   "parked_by_price": {
+    "1c": 618.2,
+    "2-14c": 261.81,
+    "15-49c": 119.94,
+    "50c+": 0
+   }
+  },
+  "$1000 no 10% cap": {
+   "parked": 999.84,
+   "usd_day_before_fills": 498.86,
+   "pct_day": 49.89,
+   "markets": 46,
+   "orders": 48,
+   "parked_by_price": {
+    "1c": 239.7,
+    "2-14c": 609.54,
+    "15-49c": 150.6,
+    "50c+": 0
+   }
+  },
+  "$100 from 150 random markets": {
+   "parked": 98.94,
+   "usd_day_before_fills": 26.56,
+   "markets": 11
+  },
+  "$1000 from 150 random markets": {
+   "parked": 999.92,
+   "usd_day_before_fills": 114.65,
+   "markets": 23
+  },
+  "$100 crowd": {
+   "parked": 99.98,
+   "usd_day_before_fills": 64.26,
+   "pct_day": 64.27,
+   "markets": 14,
+   "orders": 14,
+   "parked_by_price": {
+    "1c": 95.0,
+    "2-14c": 4.98,
+    "15-49c": 0,
+    "50c+": 0
+   }
+  },
+  "$100 crowd from Dec 31": {
+   "parked": 100.0,
+   "usd_day_before_fills": 64.27,
+   "pct_day": 64.27,
+   "markets": 15,
+   "orders": 15,
+   "parked_by_price": {
+    "1c": 97.0,
+    "2-14c": 3.0,
+    "15-49c": 0,
+    "50c+": 0
+   }
+  },
+  "$1000 crowd": {
+   "parked": 999.7,
+   "usd_day_before_fills": 256.77,
+   "pct_day": 25.69,
+   "markets": 42,
+   "orders": 42,
+   "parked_by_price": {
+    "1c": 714.0,
+    "2-14c": 235.78,
+    "15-49c": 49.92,
+    "50c+": 0
+   }
+  },
+  "$1000 crowd from Dec 31": {
+   "parked": 999.95,
+   "usd_day_before_fills": 256.88,
+   "pct_day": 25.69,
+   "markets": 50,
+   "orders": 50,
+   "parked_by_price": {
+    "1c": 715.0,
+    "2-14c": 234.75,
+    "15-49c": 50.2,
+    "50c+": 0
+   }
+  }
+ },
+ "C2": {
+  "100|today": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.2,
+    "reward": 354.76,
+    "net_if_every_order_is_filled_worthless_at_the_end": 254.85,
+    "net_if_that_happens_halfway": 77.47
+   },
+   "usd_day_without_the_3_best_markets": 68.64,
+   "parked": 99.91,
+   "usd_day_first": 120.31,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 12,
+     "usd_day": 111.84,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 6,
+     "markets": 12,
+     "usd_day": 114.34,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 9,
+     "markets": 12,
+     "usd_day": 117.4,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 12,
+     "markets": 12,
+     "usd_day": 113.25,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 15,
+     "markets": 12,
+     "usd_day": 151.39,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 17,
+     "markets": 12,
+     "usd_day": 150.71,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 20,
+     "markets": 12,
+     "usd_day": 150.51,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 23,
+     "markets": 12,
+     "usd_day": 145.48,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 26,
+     "markets": 12,
+     "usd_day": 145.09,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 29,
+     "markets": 12,
+     "usd_day": 145.11,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 32,
+     "markets": 12,
+     "usd_day": 145.4,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 35,
+     "markets": 12,
+     "usd_day": 144.43,
+     "same_at_first": 120.31
+    }
+   ],
+   "orders": 12,
+   "orders_with_3_days_of_trades": 12,
+   "cost_of_those": 99.91,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 4,
+     "usd_lost_if_worthless": 30.04
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 11.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.98,
+    "at_the_later_bid": -0.44
+   }
+  },
+  "100|from Dec 31 (no $1 minimum)": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.2,
+    "reward": 354.76,
+    "net_if_every_order_is_filled_worthless_at_the_end": 254.85,
+    "net_if_that_happens_halfway": 77.47
+   },
+   "usd_day_without_the_3_best_markets": 68.64,
+   "parked": 99.91,
+   "usd_day_first": 120.31,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 12,
+     "usd_day": 111.84,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 6,
+     "markets": 12,
+     "usd_day": 114.34,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 9,
+     "markets": 12,
+     "usd_day": 117.4,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 12,
+     "markets": 12,
+     "usd_day": 113.25,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 15,
+     "markets": 12,
+     "usd_day": 151.39,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 17,
+     "markets": 12,
+     "usd_day": 150.71,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 20,
+     "markets": 12,
+     "usd_day": 150.51,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 23,
+     "markets": 12,
+     "usd_day": 145.48,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 26,
+     "markets": 12,
+     "usd_day": 145.09,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 29,
+     "markets": 12,
+     "usd_day": 145.11,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 32,
+     "markets": 12,
+     "usd_day": 145.4,
+     "same_at_first": 120.31
+    },
+    {
+     "minutes_later": 35,
+     "markets": 12,
+     "usd_day": 144.43,
+     "same_at_first": 120.31
+    }
+   ],
+   "orders": 12,
+   "orders_with_3_days_of_trades": 12,
+   "cost_of_those": 99.91,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 4,
+     "usd_lost_if_worthless": 30.04
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 11.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.98,
+    "at_the_later_bid": -0.44
+   }
+  },
+  "100|behind the best bid only": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.2,
+    "reward": 353.17,
+    "net_if_every_order_is_filled_worthless_at_the_end": 253.25,
+    "net_if_that_happens_halfway": 76.67
+   },
+   "usd_day_without_the_3_best_markets": 66.24,
+   "parked": 99.92,
+   "usd_day_first": 117.92,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 12,
+     "usd_day": 109.36,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 6,
+     "markets": 12,
+     "usd_day": 111.86,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 9,
+     "markets": 12,
+     "usd_day": 114.91,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 12,
+     "markets": 12,
+     "usd_day": 110.76,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 15,
+     "markets": 12,
+     "usd_day": 148.9,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 17,
+     "markets": 12,
+     "usd_day": 148.21,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 20,
+     "markets": 12,
+     "usd_day": 151.48,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 23,
+     "markets": 12,
+     "usd_day": 149.68,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 26,
+     "markets": 12,
+     "usd_day": 149.01,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 29,
+     "markets": 12,
+     "usd_day": 149.03,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 32,
+     "markets": 12,
+     "usd_day": 149.6,
+     "same_at_first": 117.92
+    },
+    {
+     "minutes_later": 35,
+     "markets": 12,
+     "usd_day": 148.1,
+     "same_at_first": 117.92
+    }
+   ],
+   "orders": 12,
+   "orders_with_3_days_of_trades": 12,
+   "cost_of_those": 99.92,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 4,
+     "usd_lost_if_worthless": 30.04
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 11.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 0,
+    "usd_lost_if_worthless": 0.0,
+    "at_the_later_bid": 0.0
+   }
+  },
+  "100|crowd": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 2.5,
+    "reward": 127.77,
+    "net_if_every_order_is_filled_worthless_at_the_end": 27.79,
+    "net_if_that_happens_halfway": -36.09
+   },
+   "usd_day_without_the_3_best_markets": 32.06,
+   "parked": 99.98,
+   "usd_day_first": 64.26,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 14,
+     "usd_day": 59.81,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 6,
+     "markets": 14,
+     "usd_day": 58.05,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 9,
+     "markets": 14,
+     "usd_day": 57.96,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 12,
+     "markets": 14,
+     "usd_day": 55.24,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 15,
+     "markets": 14,
+     "usd_day": 91.45,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 17,
+     "markets": 14,
+     "usd_day": 87.18,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 20,
+     "markets": 14,
+     "usd_day": 93.83,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 23,
+     "markets": 14,
+     "usd_day": 91.94,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 26,
+     "markets": 14,
+     "usd_day": 93.83,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 29,
+     "markets": 14,
+     "usd_day": 92.42,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 32,
+     "markets": 14,
+     "usd_day": 90.63,
+     "same_at_first": 64.26
+    },
+    {
+     "minutes_later": 35,
+     "markets": 14,
+     "usd_day": 90.14,
+     "same_at_first": 64.26
+    }
+   ],
+   "orders": 14,
+   "orders_with_3_days_of_trades": 14,
+   "cost_of_those": 99.98,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 1,
+     "usd_lost_if_worthless": 0.04
+    },
+    "2": {
+     "orders": 1,
+     "usd_lost_if_worthless": 10.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.74,
+    "at_the_later_bid": -1.74,
+    "reward_same_minutes": 1.85
+   }
+  },
+  "100|crowd from Dec 31": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 2.5,
+    "reward": 129.65,
+    "net_if_every_order_is_filled_worthless_at_the_end": 29.65,
+    "net_if_that_happens_halfway": -35.17
+   },
+   "usd_day_without_the_3_best_markets": 32.08,
+   "parked": 100.0,
+   "usd_day_first": 64.27,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 15,
+     "usd_day": 59.86,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 6,
+     "markets": 15,
+     "usd_day": 58.08,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 9,
+     "markets": 15,
+     "usd_day": 58.04,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 12,
+     "markets": 15,
+     "usd_day": 55.32,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 15,
+     "markets": 15,
+     "usd_day": 91.62,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 17,
+     "markets": 15,
+     "usd_day": 87.38,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 20,
+     "markets": 15,
+     "usd_day": 93.99,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 23,
+     "markets": 15,
+     "usd_day": 91.42,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 26,
+     "markets": 15,
+     "usd_day": 93.44,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 29,
+     "markets": 15,
+     "usd_day": 91.99,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 32,
+     "markets": 15,
+     "usd_day": 90.13,
+     "same_at_first": 64.27
+    },
+    {
+     "minutes_later": 35,
+     "markets": 15,
+     "usd_day": 89.98,
+     "same_at_first": 64.27
+    }
+   ],
+   "orders": 15,
+   "orders_with_3_days_of_trades": 15,
+   "cost_of_those": 100.0,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 1,
+     "usd_lost_if_worthless": 0.04
+    },
+    "2": {
+     "orders": 1,
+     "usd_lost_if_worthless": 10.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.74,
+    "at_the_later_bid": -1.74
+   }
+  },
+  "1000|today": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.2,
+    "reward": 1292.24,
+    "net_if_every_order_is_filled_worthless_at_the_end": 292.3,
+    "net_if_that_happens_halfway": -353.82
+   },
+   "usd_day_without_the_3_best_markets": 382.1,
+   "parked": 999.94,
+   "usd_day_first": 494.53,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 49,
+     "usd_day": 484.53,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 6,
+     "markets": 49,
+     "usd_day": 469.61,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 9,
+     "markets": 49,
+     "usd_day": 468.9,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 12,
+     "markets": 49,
+     "usd_day": 454.18,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 15,
+     "markets": 49,
+     "usd_day": 480.86,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 17,
+     "markets": 49,
+     "usd_day": 466.43,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 20,
+     "markets": 49,
+     "usd_day": 470.64,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 23,
+     "markets": 49,
+     "usd_day": 476.08,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 26,
+     "markets": 49,
+     "usd_day": 469.66,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 29,
+     "markets": 49,
+     "usd_day": 456.34,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 32,
+     "markets": 49,
+     "usd_day": 453.63,
+     "same_at_first": 494.53
+    },
+    {
+     "minutes_later": 35,
+     "markets": 49,
+     "usd_day": 450.07,
+     "same_at_first": 494.53
+    }
+   ],
+   "orders": 50,
+   "orders_with_3_days_of_trades": 48,
+   "cost_of_those": 880.21,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 14,
+     "usd_lost_if_worthless": 133.02
+    },
+    "2": {
+     "orders": 11,
+     "usd_lost_if_worthless": 150.34
+    },
+    "3": {
+     "orders": 4,
+     "usd_lost_if_worthless": 119.86
+    }
+   },
+   "tonight": {
+    "orders_filled": 2,
+    "usd_lost_if_worthless": 3.72,
+    "at_the_later_bid": -2.18
+   }
+  },
+  "1000|from Dec 31 (no $1 minimum)": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.1,
+    "reward": 1292.5,
+    "net_if_every_order_is_filled_worthless_at_the_end": 292.56,
+    "net_if_that_happens_halfway": -353.69
+   },
+   "usd_day_without_the_3_best_markets": 382.11,
+   "parked": 999.94,
+   "usd_day_first": 494.54,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 51,
+     "usd_day": 484.54,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 6,
+     "markets": 51,
+     "usd_day": 469.62,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 9,
+     "markets": 51,
+     "usd_day": 468.91,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 12,
+     "markets": 51,
+     "usd_day": 454.21,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 15,
+     "markets": 51,
+     "usd_day": 480.87,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 17,
+     "markets": 51,
+     "usd_day": 466.45,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 20,
+     "markets": 51,
+     "usd_day": 470.66,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 23,
+     "markets": 51,
+     "usd_day": 476.09,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 26,
+     "markets": 51,
+     "usd_day": 469.67,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 29,
+     "markets": 51,
+     "usd_day": 456.35,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 32,
+     "markets": 51,
+     "usd_day": 453.59,
+     "same_at_first": 494.54
+    },
+    {
+     "minutes_later": 35,
+     "markets": 51,
+     "usd_day": 450.03,
+     "same_at_first": 494.54
+    }
+   ],
+   "orders": 52,
+   "orders_with_3_days_of_trades": 50,
+   "cost_of_those": 880.21,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 14,
+     "usd_lost_if_worthless": 133.02
+    },
+    "2": {
+     "orders": 11,
+     "usd_lost_if_worthless": 150.34
+    },
+    "3": {
+     "orders": 4,
+     "usd_lost_if_worthless": 119.86
+    }
+   },
+   "tonight": {
+    "orders_filled": 2,
+    "usd_lost_if_worthless": 3.72,
+    "at_the_later_bid": -2.18
+   }
+  },
+  "1000|behind the best bid only": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.0,
+    "reward": 920.08,
+    "net_if_every_order_is_filled_worthless_at_the_end": -79.87,
+    "net_if_that_happens_halfway": -539.91
+   },
+   "usd_day_without_the_3_best_markets": 270.03,
+   "parked": 999.95,
+   "usd_day_first": 379.86,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 50,
+     "usd_day": 366.7,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 6,
+     "markets": 50,
+     "usd_day": 356.68,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 9,
+     "markets": 50,
+     "usd_day": 346.23,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 12,
+     "markets": 50,
+     "usd_day": 336.88,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 15,
+     "markets": 50,
+     "usd_day": 357.86,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 17,
+     "markets": 50,
+     "usd_day": 365.09,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 20,
+     "markets": 50,
+     "usd_day": 396.34,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 23,
+     "markets": 50,
+     "usd_day": 393.96,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 26,
+     "markets": 50,
+     "usd_day": 382.55,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 29,
+     "markets": 50,
+     "usd_day": 381.97,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 32,
+     "markets": 50,
+     "usd_day": 379.05,
+     "same_at_first": 379.86
+    },
+    {
+     "minutes_later": 35,
+     "markets": 50,
+     "usd_day": 380.0,
+     "same_at_first": 379.86
+    }
+   ],
+   "orders": 51,
+   "orders_with_3_days_of_trades": 46,
+   "cost_of_those": 863.08,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 8,
+     "usd_lost_if_worthless": 66.44
+    },
+    "2": {
+     "orders": 7,
+     "usd_lost_if_worthless": 59.21
+    },
+    "3": {
+     "orders": 2,
+     "usd_lost_if_worthless": 33.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.74,
+    "at_the_later_bid": -1.74
+   }
+  },
+  "1000|crowd": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 2.6,
+    "reward": 518.89,
+    "net_if_every_order_is_filled_worthless_at_the_end": -480.81,
+    "net_if_that_happens_halfway": -740.25
+   },
+   "usd_day_without_the_3_best_markets": 161.8,
+   "parked": 999.7,
+   "usd_day_first": 256.77,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 34,
+     "usd_day": 224.88,
+     "same_at_first": 232.39
+    },
+    {
+     "minutes_later": 6,
+     "markets": 34,
+     "usd_day": 222.55,
+     "same_at_first": 232.39
+    },
+    {
+     "minutes_later": 9,
+     "markets": 34,
+     "usd_day": 215.24,
+     "same_at_first": 232.39
+    },
+    {
+     "minutes_later": 12,
+     "markets": 34,
+     "usd_day": 211.71,
+     "same_at_first": 232.39
+    },
+    {
+     "minutes_later": 15,
+     "markets": 42,
+     "usd_day": 248.14,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 17,
+     "markets": 42,
+     "usd_day": 249.75,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 20,
+     "markets": 42,
+     "usd_day": 277.53,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 23,
+     "markets": 42,
+     "usd_day": 288.8,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 26,
+     "markets": 42,
+     "usd_day": 291.42,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 29,
+     "markets": 42,
+     "usd_day": 285.31,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 32,
+     "markets": 42,
+     "usd_day": 280.83,
+     "same_at_first": 256.77
+    },
+    {
+     "minutes_later": 35,
+     "markets": 42,
+     "usd_day": 282.4,
+     "same_at_first": 256.77
+    }
+   ],
+   "orders": 42,
+   "orders_with_3_days_of_trades": 42,
+   "cost_of_those": 999.7,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 4,
+     "usd_lost_if_worthless": 12.29
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 37.0
+    },
+    "3": {
+     "orders": 1,
+     "usd_lost_if_worthless": 7.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.74,
+    "at_the_later_bid": -1.74
+   }
+  },
+  "1000|crowd from Dec 31": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 2.5,
+    "reward": 519.79,
+    "net_if_every_order_is_filled_worthless_at_the_end": -480.16,
+    "net_if_that_happens_halfway": -740.06
+   },
+   "usd_day_without_the_3_best_markets": 161.91,
+   "parked": 999.95,
+   "usd_day_first": 256.88,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 36,
+     "usd_day": 224.52,
+     "same_at_first": 232.05
+    },
+    {
+     "minutes_later": 6,
+     "markets": 36,
+     "usd_day": 222.19,
+     "same_at_first": 232.05
+    },
+    {
+     "minutes_later": 9,
+     "markets": 36,
+     "usd_day": 214.77,
+     "same_at_first": 232.05
+    },
+    {
+     "minutes_later": 12,
+     "markets": 36,
+     "usd_day": 211.23,
+     "same_at_first": 232.05
+    },
+    {
+     "minutes_later": 15,
+     "markets": 50,
+     "usd_day": 248.04,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 17,
+     "markets": 50,
+     "usd_day": 249.82,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 20,
+     "markets": 50,
+     "usd_day": 277.67,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 23,
+     "markets": 50,
+     "usd_day": 289.06,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 26,
+     "markets": 50,
+     "usd_day": 291.74,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 29,
+     "markets": 50,
+     "usd_day": 285.78,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 32,
+     "markets": 50,
+     "usd_day": 281.48,
+     "same_at_first": 256.88
+    },
+    {
+     "minutes_later": 35,
+     "markets": 50,
+     "usd_day": 283.05,
+     "same_at_first": 256.88
+    }
+   ],
+   "orders": 50,
+   "orders_with_3_days_of_trades": 44,
+   "cost_of_those": 994.69,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 4,
+     "usd_lost_if_worthless": 12.29
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 37.0
+    },
+    "3": {
+     "orders": 1,
+     "usd_lost_if_worthless": 7.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 1,
+    "usd_lost_if_worthless": 1.74,
+    "at_the_later_bid": -1.74
+   }
+  },
+  "100|crowd, random 150 markets": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.0,
+    "reward": 48.72,
+    "net_if_every_order_is_filled_worthless_at_the_end": -51.27,
+    "net_if_that_happens_halfway": -75.63
+   },
+   "usd_day_without_the_3_best_markets": 7.29,
+   "parked": 100.0,
+   "usd_day_first": 15.85,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 6,
+     "usd_day": 12.61,
+     "same_at_first": 12.61
+    },
+    {
+     "minutes_later": 6,
+     "markets": 10,
+     "usd_day": 15.03,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 9,
+     "markets": 10,
+     "usd_day": 12.88,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 12,
+     "markets": 10,
+     "usd_day": 12.94,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 15,
+     "markets": 10,
+     "usd_day": 14.83,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 17,
+     "markets": 10,
+     "usd_day": 13.94,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 20,
+     "markets": 10,
+     "usd_day": 15.52,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 23,
+     "markets": 10,
+     "usd_day": 14.47,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 26,
+     "markets": 10,
+     "usd_day": 14.14,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 29,
+     "markets": 10,
+     "usd_day": 13.1,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 32,
+     "markets": 10,
+     "usd_day": 15.28,
+     "same_at_first": 15.85
+    },
+    {
+     "minutes_later": 35,
+     "markets": 10,
+     "usd_day": 14.19,
+     "same_at_first": 15.85
+    }
+   ],
+   "orders": 10,
+   "orders_with_3_days_of_trades": 10,
+   "cost_of_those": 99.99,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 1,
+     "usd_lost_if_worthless": 7.22
+    },
+    "2": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 0,
+    "usd_lost_if_worthless": 0.0,
+    "at_the_later_bid": 0.0
+   }
+  },
+  "100|random 150 markets": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.1,
+    "reward": 91.85,
+    "net_if_every_order_is_filled_worthless_at_the_end": -7.09,
+    "net_if_that_happens_halfway": -53.02
+   },
+   "usd_day_without_the_3_best_markets": 11.13,
+   "parked": 98.94,
+   "usd_day_first": 26.56,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 8,
+     "usd_day": 23.6,
+     "same_at_first": 23.6
+    },
+    {
+     "minutes_later": 6,
+     "markets": 11,
+     "usd_day": 25.5,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 9,
+     "markets": 11,
+     "usd_day": 23.45,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 12,
+     "markets": 11,
+     "usd_day": 24.54,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 15,
+     "markets": 11,
+     "usd_day": 24.21,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 17,
+     "markets": 11,
+     "usd_day": 23.45,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 20,
+     "markets": 11,
+     "usd_day": 24.61,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 23,
+     "markets": 11,
+     "usd_day": 23.87,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 26,
+     "markets": 11,
+     "usd_day": 23.69,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 29,
+     "markets": 11,
+     "usd_day": 22.83,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 32,
+     "markets": 11,
+     "usd_day": 23.42,
+     "same_at_first": 26.56
+    },
+    {
+     "minutes_later": 35,
+     "markets": 11,
+     "usd_day": 23.2,
+     "same_at_first": 26.56
+    }
+   ],
+   "orders": 11,
+   "orders_with_3_days_of_trades": 11,
+   "cost_of_those": 98.94,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 2,
+     "usd_lost_if_worthless": 15.22
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 20.0
+    },
+    "3": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    }
+   },
+   "tonight": {
+    "orders_filled": 0,
+    "usd_lost_if_worthless": 0.0,
+    "at_the_later_bid": 0.0
+   }
+  },
+  "1000|crowd, random 150 markets": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.1,
+    "reward": 218.79,
+    "net_if_every_order_is_filled_worthless_at_the_end": -775.95,
+    "net_if_that_happens_halfway": -885.34
+   },
+   "usd_day_without_the_3_best_markets": 36.39,
+   "parked": 994.74,
+   "usd_day_first": 68.22,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 6,
+     "usd_day": 41.54,
+     "same_at_first": 41.55
+    },
+    {
+     "minutes_later": 6,
+     "markets": 14,
+     "usd_day": 63.11,
+     "same_at_first": 67.14
+    },
+    {
+     "minutes_later": 9,
+     "markets": 14,
+     "usd_day": 59.23,
+     "same_at_first": 67.14
+    },
+    {
+     "minutes_later": 12,
+     "markets": 14,
+     "usd_day": 62.47,
+     "same_at_first": 67.14
+    },
+    {
+     "minutes_later": 15,
+     "markets": 15,
+     "usd_day": 78.19,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 17,
+     "markets": 15,
+     "usd_day": 74.72,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 20,
+     "markets": 15,
+     "usd_day": 82.88,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 23,
+     "markets": 15,
+     "usd_day": 73.91,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 26,
+     "markets": 15,
+     "usd_day": 69.41,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 29,
+     "markets": 15,
+     "usd_day": 69.79,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 32,
+     "markets": 15,
+     "usd_day": 76.54,
+     "same_at_first": 68.22
+    },
+    {
+     "minutes_later": 35,
+     "markets": 15,
+     "usd_day": 80.69,
+     "same_at_first": 68.22
+    }
+   ],
+   "orders": 15,
+   "orders_with_3_days_of_trades": 15,
+   "cost_of_those": 994.74,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 2,
+     "usd_lost_if_worthless": 14.22
+    },
+    "2": {
+     "orders": 0,
+     "usd_lost_if_worthless": 0.0
+    },
+    "3": {
+     "orders": 1,
+     "usd_lost_if_worthless": 0.35
+    }
+   },
+   "tonight": {
+    "orders_filled": 0,
+    "usd_lost_if_worthless": 0.0,
+    "at_the_later_bid": 0.0
+   }
+  },
+  "1000|random 150 markets": {
+   "to_the_end_of_each_program": {
+    "days_left_average": 3.5,
+    "reward": 421.44,
+    "net_if_every_order_is_filled_worthless_at_the_end": -578.49,
+    "net_if_that_happens_halfway": -789.21
+   },
+   "usd_day_without_the_3_best_markets": 82.54,
+   "parked": 999.92,
+   "usd_day_first": 114.65,
+   "later": [
+    {
+     "minutes_later": 3,
+     "markets": 8,
+     "usd_day": 51.35,
+     "same_at_first": 51.35
+    },
+    {
+     "minutes_later": 6,
+     "markets": 23,
+     "usd_day": 110.23,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 9,
+     "markets": 23,
+     "usd_day": 106.49,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 12,
+     "markets": 23,
+     "usd_day": 111.26,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 15,
+     "markets": 23,
+     "usd_day": 110.26,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 17,
+     "markets": 23,
+     "usd_day": 109.9,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 20,
+     "markets": 23,
+     "usd_day": 113.38,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 23,
+     "markets": 23,
+     "usd_day": 108.98,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 26,
+     "markets": 23,
+     "usd_day": 106.38,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 29,
+     "markets": 23,
+     "usd_day": 108.67,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 32,
+     "markets": 23,
+     "usd_day": 107.88,
+     "same_at_first": 114.65
+    },
+    {
+     "minutes_later": 35,
+     "markets": 23,
+     "usd_day": 109.53,
+     "same_at_first": 114.65
+    }
+   ],
+   "orders": 25,
+   "orders_with_3_days_of_trades": 25,
+   "cost_of_those": 999.92,
+   "filled_per_day_back": {
+    "1": {
+     "orders": 5,
+     "usd_lost_if_worthless": 26.09
+    },
+    "2": {
+     "orders": 2,
+     "usd_lost_if_worthless": 20.0
+    },
+    "3": {
+     "orders": 2,
+     "usd_lost_if_worthless": 1.32
+    }
+   },
+   "tonight": {
+    "orders_filled": 0,
+    "usd_lost_if_worthless": 0.0,
+    "at_the_later_bid": 0.0
+   }
+  }
+ },
+ "D": {
+  "snapshots": 9,
+  "markets": 17,
+  "orders": 56,
+  "minutes_watched": 23.7,
+  "median_queue": 691.94,
+  "fill_odds": 0.714,
+  "fill_odds_if_nobody_cancels": 0.714,
+  "wait_min": 2.4,
+  "m1": {
+   "n": 31,
+   "markets": 13,
+   "cents": -1.77
+  },
+  "m5": {
+   "n": 27,
+   "markets": 11,
+   "cents": 0.84
+  },
+  "m30": {
+   "n": 14,
+   "markets": 11,
+   "cents": -5.38
+  },
+  "spread_cents": 1.5,
+  "by_group": {
+   "crypto": {
+    "orders": 6,
+    "fill_odds": 0.833,
+    "median_queue": 75.19999999999999
+   },
+   "markets": {
+    "orders": 4,
+    "fill_odds": 1.0,
+    "median_queue": 77.94
+   },
+   "sports": {
+    "orders": 44,
+    "fill_odds": 0.659,
+    "median_queue": 1450.975
+   },
+   "weather": {
+    "orders": 2,
+    "fill_odds": 1.0,
+    "median_queue": 91.005
+   }
+  }
+ }
+}

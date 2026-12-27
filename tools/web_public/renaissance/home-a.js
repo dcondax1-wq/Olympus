@@ -3,8 +3,8 @@
  * tiles (one video at a time), 'Since you last looked' and the folds with every page of rooms.js.
  * Text from data goes in as text only. window.WALLET keeps its shape for the tests and links: { ready, ids, card, open, close, state }. */
 import * as AG from './agencybotcore.js?v=1';
-import { marketOf, priceOf } from './nqline.js';
-import { etParts } from './home8.js?v=8';
+import { marketOf, priceOf } from './nqline.js?v=5';
+import { etParts } from './home8.js?v=9';
 
 const W = window, D = document, H = D.documentElement;
 const $ = (s, r) => (r || D).querySelector(s);
@@ -31,7 +31,7 @@ const n1 = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 const mdy = (ymd) => new Date(ymd + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short', month: 'short', day: 'numeric' }).replace(',', '').replace(/ /g, '\u00a0');
 /** by = the owner to-do's own time for that day, '3:15 PM ET'
     -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
-function nowLine(m, tasks, bot, by) {
+function nowLine(m, tasks, bot, by, past) {
   const T = Array.isArray(tasks) ? tasks : [], B = bot || 'Zlarior';
   const task = () => { const x = T[0]; return { t: String(x.text), s: T.length > 1 ? `First of ${T.length} tasks for today` : 'Your task for today', href: 'planner.html#daily', area: 'planner', tone: '' }; };
   if (!m || !m.pc) return T.length ? task() : null;
@@ -41,11 +41,15 @@ function nowLine(m, tasks, bot, by) {
     const who = o ? `${o.bot === 'lit' ? B : o.who || 'A bot'} is ${o.side ? o.side + ' now' : 'in a trade'}` : 'A bot is in a trade';
     return { t: who, s: 'See the entry, stop and target', href: '../nq/live.html', area: 'trading', tone: '' };
   }
+  const nyDay = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const left = k7 && k7.hard ? Math.round((Date.parse(k7.hard + 'T12:00:00Z') - Date.parse(nyDay + 'T12:00:00Z')) / 864e5) : null, need = k7 && (k7.due || k7.n);
+  if (left === 0 && past) return { t: `${n1(need, 'account')} needed a trade today`, s: `The PC was silent at ${by.replace(/ /g, '\u00a0')}, the last time to start the bot. See the accounts.`, href: 'mffu.html', area: 'trading', tone: 'bad' };
+  /* a silent PC on a deadline day: the deadline is the news, the silence is the reason */
+  if (pc.state === 'down' && !pc.planned && (left === 0 || left === 1)) return { t: `${n1(need, 'account')} need${need === 1 ? 's' : ''} a trade ${left ? 'tomorrow' : 'today'}`, s: `The PC is silent.${by ? ` The bot must be on before ${by.replace(/ /g, '\u00a0')}.` : ''}`, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
   if (pc.state === 'down' && !pc.planned) return { t: pc.label || 'PC silent', s: pc.sub || 'No word from the PC', href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
   if (at && num(at.toGo) != null && at.toGo <= 0) return { t: 'ATLAS can ask for its first payout', s: 'See the payout line', href: '../nq/payouts.html', area: 'money', tone: '' };
   if (k7 && k7.hard) {
-    const days = Math.round((Date.parse(k7.hard + 'T12:00:00Z') - (num(m.now) || Date.now() / 1000) * 1000) / 864e5);
-    if (days <= 4) {
+    if (left <= 4) {
       const c = k7.due || k7.n;
       return { t: `${n1(c, 'account')} need${c === 1 ? 's' : ''} a trade by ${mdy(k7.hard)}`, s: !k7.on ? 'Keep-alive is off.' : by ? `Needs the bot on before ${by.replace(/ /g, '\u00a0')}.` : 'Needs the bot on that day.', href: 'mffu.html', area: 'trading', tone: '' };
     }
@@ -188,6 +192,7 @@ const daysTo = (ymd) => Math.round((Date.parse(ymd + 'T12:00:00Z') - Date.parse(
 const k7By = () => { const h = M && M.k7 && M.k7.hard, x = h && TODO.find((o) => o.until === h && /before \d/.test(o.by || '')); return x ? /before (\d.*)$/.exec(x.by)[1] : ''; };
 /* [{ d: last day, n: accounts }]: the PC post's own clocks first, the week file (nq/week_review.json) for accounts the post does not carry (as ren-live.js) */
 let WK = [];
+const k7Past = () => { const x = /^(\d{1,2}):(\d{2}) ([AP])M/.exec(k7By()), e = etParts(Date.now() / 1000); return !!(x && M.pc && M.pc.state === 'down' && M.k7.hard === e.ymd && e.min >= (+x[1] % 12 + (x[3] === 'P' ? 12 : 0)) * 60 + +x[2]); };
 const k7Key = (s) => { const n = String(s || '').toLowerCase(); return /atlas/.test(n) ? 'atlas' : /rapid/.test(n) ? (/#\s*2|rapid\s*2/.test(n) ? 'rapid2' : 'rapid') : /25k/.test(n) ? 'b25k_2' : 'lit'; };
 function clocksOf(post, week, today) {
   const A = new Map(), put7 = (nm, h) => { const k = k7Key(nm); if (!A.has(k) && /^\d{4}-\d{2}-\d{2}$/.test(String(h)) && h >= today) A.set(k, h); }, by = {};
@@ -212,7 +217,7 @@ function planFact(now) {
   return TASKS[0] ? cap(TASKS[0].text) : b === 'over' ? 'Nothing more today' : 'Nothing planned yet';
 }
 async function loadPlan() {
-  try { if (PC || !(localStorage.getItem('ren.planner.v2') || localStorage.getItem('ren.planner.tasks'))) return; PC = await import('./plancore.js'); render(); } catch (e) { /* the first task of today still shows */ }
+  try { if (PC || !(localStorage.getItem('ren.planner.v2') || localStorage.getItem('ren.planner.tasks'))) return; PC = await import('./plancore.js?v=7'); render(); } catch (e) { /* the first task of today still shows */ }
 }
 const cap = (s) => { const t = String(s || ''); return t.charAt(0).toUpperCase() + t.slice(1); };
 /* the tile's ONE fact, in plain words, from the same band the wallet shows */
@@ -266,8 +271,9 @@ const put = (e, t) => { if (e && e.textContent !== t) e.textContent = t; };
 let slow = false;
 function render() {
   const nowS = Date.now() / 1000, say = sayLine(M, nowS, marketOf(nowS));
+  if (!M && slow && /^Reading/.test(say.s)) say.s = 'No report yet. It fills in when the phone is online.';   /* never 'reading' for ever */
   put($('#haLine'), say.t); put($('#haSub'), say.s);
-  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By()) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
+  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By(), k7Past()) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
   const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
   IDS.forEach((id) => { const T = TILES[id]; if (!T) return; const f = factOf(id); put(T.f, f); T.a.setAttribute('aria-label', META[id].name + ': ' + f); });
   upcoming(x); changes();
@@ -278,7 +284,7 @@ function upcoming(x) {
   if (!M) return;
   const y0 = etParts(Date.now() / 1000).ymd, MON = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ');
   /* the 7-day clocks, one row per last day (never 'fires by itself': that reads as handled while the bot is off), then the big news */
-  const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: by ? `Bot on before ${by}` : 'Bot on that day', at: '', href: 'mffu.html' }));
+  const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: M && M.k7 && c.d === M.k7.hard && by ? (k7Past() ? `Last time to start the bot was ${by}` : `Bot on before ${by}`) : 'Bot on that day', at: '', href: 'mffu.html' }));
   (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: fed(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
   todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
     const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(o.by || ''), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
@@ -356,10 +362,13 @@ function handOver() {
 /* ------------------------------------------------------------------ find anything */
 const find = $('#wfind'), res = $('#wres');
 const norm = (s) => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '');
+/* his words -> the words on the pages; a plural finds the singular */
+const ALSO = { news: 'release', calendar: 'release planner', fed: 'rates', backtest: 'strategies', backtests: 'strategies', test: 'strategies', password: 'passwords', login: 'passwords', shift: 'shifts', job: 'schedule', loss: 'losing', losses: 'losing', eval: 'prop', evals: 'prop', drawdown: 'prop', payday: 'payout', stock: 'stocks', price: 'chart', client: 'leads', clients: 'leads', customer: 'leads', help: 'ask', voice: 'voice', todo: 'tasks', todos: 'tasks', reminder: 'tasks', cost: 'expenses', spending: 'expenses', dark: 'looks', light: 'looks', theme: 'looks', sound: 'settings', vix: 'vix', volatility: 'volatility' };
+const hit = (hay, w) => hay.includes(w) || (w.length > 3 && /s$/.test(w) && hay.includes(w.slice(0, -1))) || (Object.hasOwn(ALSO, w) && ALSO[w].split(' ').some((x) => hay.includes(x)));
 function search() {
   const q = norm(find.value).trim(), was = D.body.classList.contains('ha-searching'); D.body.classList.toggle('ha-searching', !!q); res.textContent = ''; res.hidden = !q; if (!q) return;
   const words = q.split(/\s+/), hits = [];
-  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hay.includes(w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
+  ((W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []).forEach((r) => r.items.forEach((it) => { const t = norm(it.t), hay = norm(it.t + ' ' + it.d + ' ' + r.name); if (words.every((w) => hit(hay, w))) hits.push({ r, it, s: t.startsWith(words[0]) ? 0 : t.includes(words[0]) ? 1 : 2 }); }));
   hits.sort((a, b) => a.s - b.s).slice(0, 30).forEach(({ r, it }) => { const a = row(it.href, it.t, r.name + ' \u00b7 ' + it.d); a.dataset.id = r.id; res.appendChild(a); });
   if (!hits.length) res.appendChild(el('p', 'hs-quiet', 'Nothing called "' + find.value.trim() + '". Try a word like chart, payout or tasks.'));
   if (!was) W.scrollTo({ top: $('.ha-find').getBoundingClientRect().top + W.scrollY - 64, behavior: 'auto' });
@@ -368,8 +377,9 @@ find.addEventListener('input', search);
 find.addEventListener('keydown', (e) => { if (e.key === 'Escape') { find.value = ''; search(); } if (e.key === 'Enter') { const a = $('a', res); if (a) { e.preventDefault(); location.href = a.href; } } });
 
 /* ------------------------------------------------------------------ home.html#data = Data's pages, open */
-const fromHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return FOLDS[h] ? h : null; };
-function open(id, quiet) { const d = FOLDS[id]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); }
+/* home.html#map (the old map and the old hub send him here) = the list of every page */
+const fromHash = () => { const h = (location.hash || '').slice(1).toLowerCase(); return FOLDS[h] || h === 'map' ? h : null; };
+function open(id, quiet) { if (id === 'map') { $('#haAll').scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); return; } const d = FOLDS[id]; if (!d) return; d.open = true; d.scrollIntoView({ block: 'start', behavior: quiet || RM() ? 'auto' : 'smooth' }); }
 const state = () => IDS.find((id) => FOLDS[id] && FOLDS[id].open) || null;
 W.addEventListener('hashchange', () => { const h = fromHash(); if (h) open(h); });
 

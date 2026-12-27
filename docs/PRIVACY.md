@@ -1,5 +1,8 @@
 # Privacy (2026-11-14)
 
+> **Check the date.** Written when the site was a private Netlify page. The phone site is now public (https://dcondax1-wq.github.io), and so is
+> this repo: read "anyone with the link" below as "anyone". The stricter rule is in `CLAUDE.md` ("No secrets") and always wins.
+
 What private data the system holds, where it lives and who can see it. Three settings keep it that way.
 
 ## Your 3 settings (keep them)

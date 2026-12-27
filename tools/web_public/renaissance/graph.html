@@ -15,9 +15,9 @@
      drawn with WebGL (three r160). Data: kgraph.json (tools/kgraph_build.py: positions precomputed, the phone never runs the layout). -->
 <link rel="preload" href="kgraph.json" as="fetch" crossorigin>
 <link rel="modulepreload" href="../jarvis/three.module.min.js">
-<link rel="stylesheet" href="graph.css?v=6">
+<link rel="stylesheet" href="graph.css?v=7">
 <link rel="stylesheet" href="emblem.css?v=2">
-<script src="once.js?v=1"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
 </head>
 <body>
 <div class="kg" id="kg">
@@ -38,13 +38,13 @@
     <button class="kg-icon kg-only-phone" type="button" id="kgTreeBtn" aria-label="Groups and display" aria-controls="kgLeft" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h9M5 18h12"/><circle cx="18" cy="12" r="1.6"/></svg></button>
   </header>
 
-  <nav class="kg-tabs" id="kgTabs" role="tablist" aria-label="Views">
+  <nav class="kg-tabs" id="kgTabs" aria-label="Views"><div role="tablist" aria-label="Views" style="display:contents">
     <button type="button" role="tab" data-view="all" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="17" r="2.4"/><path d="M7.6 8.2 10.6 15M16.6 7.5 13.3 15M8 7h8"/></svg>Graph</button>
     <button type="button" role="tab" data-view="hubs" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5M5.6 5.6l3.3 3.3M15.1 15.1l3.3 3.3M5.6 18.4l3.3-3.3M15.1 8.9l3.3-3.3"/></svg>Hubs</button>
     <button type="button" role="tab" data-view="recent" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>Recent</button>
     <button type="button" role="tab" data-view="trades" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18 9 12l4 3 7-9"/></svg>Trades</button>
     <button type="button" role="tab" data-view="research" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3.5h5M10.5 3.5v6L5 18.5a1.5 1.5 0 0 0 1.3 2.2h11.4a1.5 1.5 0 0 0 1.3-2.2l-5.5-9v-6"/></svg>Research</button>
-    <span class="kg-spacer"></span>
+    </div><span class="kg-spacer"></span>
     <span class="kg-tools kg-only-desk">
       <button type="button" class="kg-tool" data-act="labels" aria-pressed="true">Labels</button>
       <button type="button" class="kg-tool" data-act="motion" aria-pressed="true">Motion</button>

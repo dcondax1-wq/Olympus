@@ -15,6 +15,11 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 
 TAG = re.compile(r"(\?v=)([A-Za-z0-9_.-]+)|\b(le-public-v|le-shell-next-v|jarvis-v|kalshi-)([A-Za-z0-9_.]+)")
 OPEN, MID, CLOSE, BASE = "<<<<<<<", "=======", ">>>>>>>", "|||||||"

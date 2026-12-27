@@ -35,7 +35,7 @@ function day({ S, now, H, J }) {
   // 1. how the day looks (Helios' lookOf), or the clock alone
   let m = null;
   if (H && typeof H.build === 'function') { try { m = H.build({ events: S.pythia, home: S.home, money: S.money, lyceum: null }, now); } catch (_) { m = null; } }
-  const p = J.etParts(now), hello = m ? m.slot.hello : p.h < 12 ? 'Good morning' : p.h < 18 ? 'Good afternoon' : 'Good evening';
+  const p = J.etParts(now), hello = m ? m.slot.hello : p.h < 12 ? 'Good morning' : p.h < 17 ? 'Good afternoon' : 'Good evening';
   if (m && haveCal) { L.push(`${hello}. ${H.lookWords(m.look)}. ${m.look.why}`); names.push('pythia'); }
   else L.push(`${hello}. I don't have the risk calendar (pythia/events.json), so I cannot say how the day looks.`);
   // 2. today's result, 3. drawdown
@@ -65,7 +65,7 @@ function day({ S, now, H, J }) {
   if (kt) names.push(isObj(S.kalshi) ? 'kalshi' : 'kalshiEdges');
   // 6. what to do first (Helios' actions, the same rules as Compass)
   const a = m && m.actions && m.actions[0];
-  L.push(a ? `Do first: ${a.title}${/[.!?]$/.test(a.title) ? '' : '.'} ${first(a.why)}${a.usd && first(a.why).indexOf('$') < 0 ? ` About ${both(a.usd)} at stake (an estimate).` : ''}` : 'Do first: nothing needs you. Letting the bots work is the plan.');
+  L.push(a ? `Do first: ${a.title}${/[.!?]$/.test(a.title) ? '' : '.'} ${first(a.why)}${a.usd && first(a.why).indexOf('$') < 0 ? ` About ${both(a.usd)} at stake (an estimate).` : ''}` : 'Do first: nothing needs you right now.');
   return { lines: L, names, say: [L[0], L[1], L[2], L[5]].join(' '), plan: m ? m.plan : '' };
 }
 
@@ -76,7 +76,8 @@ function kalshi({ S, now, J, KB }) {
   if (!sn || !sn.ok) return null;
   const k = (v, sign) => KB.usd(v, sign) || '$0.00', R = (v) => (sn.stakeAvg && J.num(v) != null ? ` (${J.rtxt(v / sn.stakeAvg, true)}, 1R = the ${k(sn.stakeAvg)} average bet)` : '');
   const names = (f ? ['kalshi'] : []).concat(e ? ['kalshiEdges'] : []), L = [];
-  L.push(`Kalshi bot: ${sn.paused ? 'paused' : sn.running ? 'running' : 'status unknown'}${sn.mode ? ', ' + sn.mode + ' money' : ''}${sn.live ? '' : ". This is the engine's copy: the live feed is not answering"}.`);
+  const tg = !sn.live && typeof J.srcTag === 'function' ? J.srcTag(S, f ? 'kalshi' : 'kalshiEdges', now) : null, dy = tg && tg.ms != null ? Math.floor((now - tg.ms) / 864e5) : 0, age = dy >= 2 ? dy + ' days' : '';      // 12-26: 53-day-old numbers were read out as today's
+  L.push(`Kalshi bot: ${sn.paused ? 'paused' : sn.running ? 'running' : 'status unknown'}${sn.mode ? ', ' + sn.mode + ' money' : ''}${sn.live ? '' : `. This is the engine's copy: the live feed is not answering${age ? `, and it is ${age} old` : ''}`}.`);
   L.push(sn.balance != null ? `Balance ${k(sn.balance)}; today ${sn.today != null ? k(sn.today, true) + R(sn.today) : 'not known'}.` : "Balance: I don't have it.");
   L.push(`This week ${sn.week != null ? k(sn.week, true) : 'not known'}; all time ${sn.total != null ? k(sn.total, true) : 'not known'}${e && isObj(e.book) && J.num(e.book.bets_total) != null ? ` over n=${e.book.bets_total} bets` : ''}.`);
   const pos = (f ? f.positions : e && isObj(e.book) ? e.book.positions : []) || [], open = pos.filter(isObj), sum = open.reduce((a, p) => a + (J.num(p.pnl) || 0), 0);
@@ -84,7 +85,7 @@ function kalshi({ S, now, J, KB }) {
   const bad = e && Array.isArray(e.edges) ? e.edges.filter((x) => isObj(x) && x.size === 1 && J.num(x.pnl) != null && x.pnl < 0 && (J.num(x.n) || 0) >= 30).sort((a, b) => a.pnl - b.pnl).slice(0, 2) : [];
   L.push(!e ? 'Losing bet kinds: the engine file is not loaded.' : bad.length ? 'Losing bet kinds (30+ bets, after fees): ' + bad.map((x) => `${J.str(x.label, 40)} ${k(x.pnl, true)} over n=${x.n}`).join('; ') + '.' : 'Losing bet kinds: none with 30 or more bets.');
   const stop = sn.stop || [];
-  L.push(sn.paused ? 'Do first: the bot is paused, so no new bets. Check why on the PC before anything else.' : stop.length ? `Do first: the engine says STOP on ${stop.length} bet ${stop.length === 1 ? 'kind' : 'kinds'} (${stop.slice(0, 2).map((x) => x.label).join(', ')}). A suggestion: it changes nothing by itself.` : 'Do first: nothing needs you. Suggestions only; no bet is placed from here.');
+  L.push(sn.paused ? 'Do first: nothing. The bot is paused, so it places no new bets.' : stop.length ? `Do first: the engine says STOP on ${stop.length} bet ${stop.length === 1 ? 'kind' : 'kinds'} (${stop.slice(0, 2).map((x) => x.label).join(', ')}). A suggestion: it changes nothing by itself.` : 'Do first: nothing needs you. Suggestions only; no bet is placed from here.');
   return { lines: L, names, say: [L[0], L[1], L[3], L[5]].join(' ') };
 }
 

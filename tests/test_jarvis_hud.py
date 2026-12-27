@@ -120,7 +120,7 @@ def reduced(br, origin):
     p.wait_for_timeout(1500)
     b = p.evaluate(READ)
     check("c. reduced motion: the HUD holds still (motion off, no new frames in 1.5 s), the boot line shown whole at once",
-          a["motion"] == "off" and b["frames"] == a["frames"] and a["boot"].endswith("All systems online."), [a, b])
+          a["motion"] == "off" and b["frames"] == a["frames"] and (a["boot"].endswith("All systems online.") or (a["boot"].endswith(".") and b["boot"] == a["boot"])), [a, b])   # 12-26: when something matters today the watch's line stands there
     check("c. reduced motion: 0 page errors", not errs, errs[:3])
     ctx.close()
 
@@ -157,8 +157,8 @@ def more(br, origin):
     # ?q= from the Agency tab's AI Assistant box: asked at once, the address cleaned
     ctx, p, errs, off = TA.open_page(br, origin, "/renaissance/more.html?q=how%20many%20hot%20leads")
     p.wait_for_function("+(document.getElementById('ans').dataset.n || 0) >= 1", timeout=30000)
-    r = p.evaluate("({ q: document.getElementById('q').value, a: document.getElementById('ansa').textContent, url: location.href, links: [...document.querySelectorAll('#ansLinks a')].map((a) => a.href) })")
-    check("d. more.html?q=...: asked at once (the question in the box, the answer: 82 hot leads, Open Leads), the address cleaned",
+    r = p.evaluate("({ q: document.getElementById('ansq').textContent, a: document.getElementById('ansa').textContent, url: location.href, links: [...document.querySelectorAll('#ansLinks a')].map((a) => a.href) })")
+    check("d. more.html?q=...: asked at once (the question over the answer, the answer: 82 hot leads, Open Leads), the address cleaned",
           r["q"] == "how many hot leads" and re.search(r"\b82\b", r["a"]) and "?q=" not in r["url"] and r["url"].endswith("/renaissance/more.html") and any("agency/leads/" in h for h in r["links"]), r)
     p.evaluate("window.scrollTo(0, document.getElementById('ans').getBoundingClientRect().top + scrollY - 260)")
     shot(p, "answer_more_leads")

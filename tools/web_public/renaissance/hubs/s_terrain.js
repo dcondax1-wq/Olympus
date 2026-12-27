@@ -10,8 +10,8 @@
  * team wave 12-25 (t-hubs-a): a real mountain range. Eroded slopes under each crest (the crest itself stays the exact closes), the key light's
  * own shadows and the sky's occlusion worked out once from the height field, snow on what faces up, mist in the valleys. The key levels are
  * snow lines on the rock in place of glass planes; the camera stands across the range so the newest session reads left to right. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './filmkit.js?v=2';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, NOISE, noiseTile, polish, lines, segs, filmed, sheet, labelsOn } from './filmkit.js?v=4';
 
 const WX = 150, GAP = 46, SIG = 17, F = 6, RISE = 64;
 const SIDE = { buy: '#5EE6D0', sell: '#FF7A8C', mid: '#EAF0F4' };
@@ -66,7 +66,7 @@ export function sheetExtras(tv, ses) {
   const age = ageDays(tv.built), old = age != null && age >= 4;
   put('exp', isFinite(ex.pts) ? '±' + H.int(ex.pts) + ' pts' : '—');
   const wdn = ex.for ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(ex.for + 'T12:00:00Z').getUTCDay()] : '';
-  put('expK', ex.for && ex.for > sd ? 'Expected ' + wdn : 'Expected today');
+  put('expK', ex.for && ex.for !== sd ? 'Expected ' + wdn : 'Expected today');
   const box = DOC.getElementById('tvNorms'), row = DOC.getElementById('tvNormsRow'), N = tv.norms || [], L = tv.latest || {};
   if (!box || !row || N.length !== 5) return;
   const today = (L.wd || '').slice(0, 3), top = Math.max(1, ...N.map((n) => n.p75 || 0), L.range || 0) * 1.06, Y = (v) => (30 - Math.min(1, v / top) * 29).toFixed(2);
@@ -386,12 +386,12 @@ const hub = {
       if (ih >= 0) pole(ih, S0.hh[ih], true, 'Overnight high', '#D8F1FF', [['Price', H.pts(S0.hh[ih])], ['When', etT(S0.t[ih])], ['From last', ((S0.hh[ih] - d.last) >= 0 ? '+' : '−') + H.pts(Math.abs(S0.hh[ih] - d.last)) + ' pts']], 'The highest price from 6 PM to 9:30 AM ET, before New York opened.');
       if (il >= 0) pole(il, S0.ll[il], false, 'Overnight low', '#D8F1FF', [['Price', H.pts(S0.ll[il])], ['When', etT(S0.t[il])], ['From last', ((S0.ll[il] - d.last) >= 0 ? '+' : '−') + H.pts(Math.abs(S0.ll[il] - d.last)) + ' pts']], 'The lowest price from 6 PM to 9:30 AM ET, before New York opened.');
       if (o0 >= 0) {
-        const xa = xOf(S0.t[o0]), xb = xOf(S0.t[o1] + 300), ya = yOf(ol), yb = yOf(oh), z = zOf(0), c = new THREE.Color(0xffb46a);
+        const xa = xOf(S0.t[o0]), xb = xOf(S0.t[o1] + 300), ya = yOf(ol), yb = yOf(oh), z = zOf(0), c = new THREE.Color(0x8ccbf5);
         const lm = lines(segs([xa, ya, z, xb, ya, z, xb, yb, z, xa, yb, z], true), c, 1.6, { depthTest: false }); lm.mesh.renderOrder = 4; scene.add(lm.mesh);
         const fm = new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0, side: THREE.DoubleSide, depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending });
         const fb = new THREE.Mesh(new THREE.PlaneGeometry(Math.max(0.6, xb - xa), Math.max(0.4, yb - ya)), fm); fb.position.set((xa + xb) / 2, (ya + yb) / 2, z); fb.renderOrder = 3; scene.add(fb);
-        const g = { el: ctx.tag('<b>Opening range</b> <i>' + H.int(oh - ol) + ' pts</i>', '#FFB46A', 'r'), p: new THREE.Vector3(xa - 1, yb + 1.5, z), hide: true, own: true }; tags.push(g);
-        picks.push({ p: new THREE.Vector3((xa + xb) / 2, yb, z), kick: 'Opening range · ' + H.md(S0.day), title: '9:30 to 10:00 AM ET', color: '#FFB46A',
+        const g = { el: ctx.tag('<b>Opening range</b> <i>' + H.int(oh - ol) + ' pts</i>', '#8CCBF5', 'r'), p: new THREE.Vector3(xa - 1, yb + 1.5, z), hide: true, own: true }; tags.push(g);
+        picks.push({ p: new THREE.Vector3((xa + xb) / 2, yb, z), kick: 'Opening range · ' + H.md(S0.day), title: '9:30 to 10:00 AM ET', color: '#8CCBF5',
           rows: [['High', H.pts(oh)], ['Low', H.pts(ol)], ['Size', H.pts(oh - ol) + ' pts']], note: 'The first half hour of New York. A break above or below it often sets the day\'s direction.' });
         flags.push({ lm, fm, dot: null, g, box: true });
       }

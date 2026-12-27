@@ -1,4 +1,4 @@
-# Listing kit: the 5 digital products, ready to upload (generated)
+# Listing kit: the 8 digital products, ready to upload (generated)
 
 Made by `python -m money_machines.products.listing_kit` from each product's own listing (no new claims). Nothing is uploaded
 for you: you make the free accounts and press Publish. Sales are ESTIMATES: expect 0-10 a month per product until an Instagram
@@ -15,7 +15,7 @@ bio or search sends buyers.
 | Prop Eval Rules Explained | $7 | $6.15 / $5.30 / $5.88 | `prop_eval_rules_explained_v1.0.zip` | 0-10 |
 | Prop Trader Bundle | $29 | $26.41 / $24.46 / $25.79 | `prop_trader_bundle_v1.0.zip` | 0-5 |
 
-## Step 1: make the 5 zips (PC, 1 minute)
+## Step 1: make the 8 zips (PC, 1 minute)
 
 ```
 python -m money_machines.products.build_all --zip

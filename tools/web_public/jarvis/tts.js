@@ -41,6 +41,10 @@
 // short first one), `queueAll` (every piece asked for at once: the worker is never idle), `timeoutFor(i, piece)` (how long he may stay
 // silent waiting for that piece before the iPhone voice says the rest) and a clip's `dur` (ms, so the words light up across it).
 // `prosody.raw` = the natural layer reads the raw text (speech-text.js: "-$113" -> "minus a hundred and thirteen dollars").
+// 2026-12-26: createSpeaker({}) with no voice handed in (the JARVIS page, the supercomputer, JARVIS on every page) now asks the voice studio
+// (voice-studio.js, loaded on its own so this file stays import-free): the words a person says, the real voice when it is on this phone, a
+// ready-made "Right." so the first word never waits, the night voice, his speed. No studio within 1.5 s (offline, old file; only the first answer of a page can wait at all): the phone's voice
+// as before. A cut answer (the pages hand over at most 600 characters) ends at its last whole sentence. Esc stops him and tells the page.
 // iPhone Safari 16: plain ES2020, no regex lookbehind.
 
 export const CFG_KEY = 'jarvis.voiceCfg';           // { voice, rate, pitch } (the shell's Voice sheet)
@@ -207,16 +211,31 @@ function parkMs(e) {
   if (e.status === 401 || e.status === 403) return 600000;
   return 0;
 }
+// an answer cut at a page's limit is never said to the middle of a word: back to its last whole sentence (when that keeps most of it)
+export function wholeSentences(input) {
+  const s = String(input == null ? '' : input);
+  if (s.length < 380 || /[.!?)"'\]\s]$/.test(s)) return s;
+  const m = /^[\s\S]*[.!?](?=\s)/.exec(s);
+  return m && m[0].length > s.length * 0.4 ? m[0] : s;
+}
+let studioP = null;
+const loadStudio = () => { if (!studioP) { for (const p of [import('./speech-text.js'), import('./neural-voice.js'), import('./voice-whisper.js')]) p.catch(() => null); studioP = import('./voice-studio.js').then((m) => m.studio()).catch(() => { studioP = null; return null; }); } return studioP; };
+const STUDIO_MS = 1500, SPEAKERS = [];
+let esc = false;
+const escOnce = () => { if (esc || typeof window === 'undefined' || !window.addEventListener) return; esc = true; window.addEventListener('keydown', (e) => { if (e.key === 'Escape') SPEAKERS.forEach((f) => safe(f)); }); };
 export function createSpeaker(opts) {
   const o = opts && typeof opts === 'object' ? opts : {};
+  const auto = o.studio !== undefined ? !!o.studio : !('cloud' in o) && !('prosody' in o) && !('cfg' in o) && typeof document !== 'undefined';
+  let S = o.studio && typeof o.studio === 'object' ? o.studio : null, SP = null;
+  if (auto && !S) SP = loadStudio().then((x) => { S = x; return x; });
   const synth = o.synth !== undefined ? o.synth : (typeof speechSynthesis !== 'undefined' ? speechSynthesis : null);
   const own = () => safe(() => (synth ? synth.getVoices() || [] : []), []);
   const voices = () => { const l = typeof o.voices === 'function' ? safe(() => o.voices() || [], []) : []; return l.length ? l : own(); };   // the caller's list, else ask again
-  const cfg = () => { try { return Object.assign({}, DEFAULTS, typeof o.cfg === 'function' ? o.cfg() || {} : voiceCfg()); } catch (_) { return Object.assign({}, DEFAULTS); } };
+  const cfg = () => { try { return Object.assign({}, DEFAULTS, typeof o.cfg === 'function' ? o.cfg() || {} : S ? S.phoneCfg(voices(), voiceScore) : voiceCfg()); } catch (_) { return Object.assign({}, DEFAULTS); } };
   // { key, voice, id?, maxChars?, synth?(text, { signal, voice }) -> Promise<Blob> } | null.  Without synth: Groq's Orpheus with the key.
-  const cloudCfg = (ctx) => { try { return typeof o.cloud === 'function' ? o.cloud(ctx) : null; } catch (_) { return null; } };
-  const pro = () => { try { const p = typeof o.prosody === 'function' ? o.prosody() : o.prosody; return p && typeof p === 'object' && (typeof p.enabled !== 'function' || p.enabled()) ? p : null; } catch (_) { return null; } };
-  const player = () => { try { const p = typeof o.player === 'function' ? o.player() : o.player; return p && typeof p.play === 'function' ? p : null; } catch (_) { return null; } };
+  const cloudCfg = (ctx) => { try { return typeof o.cloud === 'function' ? o.cloud(ctx) : S ? S.cloud(ctx) : null; } catch (_) { return null; } };
+  const pro = () => { try { const p = typeof o.prosody === 'function' ? o.prosody() : o.prosody || (S ? S.prosody : null); return p && typeof p === 'object' && (typeof p.enabled !== 'function' || p.enabled()) ? p : null; } catch (_) { return null; } };
+  const player = () => { try { const p = typeof o.player === 'function' ? o.player() : o.player || (S ? S.player : null); return p && typeof p.play === 'function' ? p : null; } catch (_) { return null; } };
   const doFetch = (...a) => (typeof o.fetch === 'function' ? o.fetch : fetch)(...a);
   const mult = (m, k) => (m && Number.isFinite(+m[k]) && +m[k] > 0 ? +m[k] : 1);
   let cur = null, cancelT = 0;
@@ -240,7 +259,7 @@ export function createSpeaker(opts) {
       const k = i++, u = new SpeechSynthesisUtterance(chunks[k]), off = offs[k], it = items[k];
       const v = bestVoice(voices(), c.voice || savedVoiceName(o.storage));     // read each time: the iPhone's list comes late
       if (v) { u.voice = v; u.lang = v.lang || 'en-GB'; } else u.lang = 'en-GB';    // no list yet: the phone's default British voice
-      u.rate = num(rate * mult(it, 'rate'), 0.5, 2, rate); u.pitch = num(pitch * mult(it, 'pitch'), 0.5, 2, pitch); u.volume = 1;
+      u.rate = num(rate * mult(it, 'rate'), 0.5, 2, rate); u.pitch = num(pitch * mult(it, 'pitch'), 0.5, 2, pitch); u.volume = num(c.volume, 0, 1, 1);
       const rateK = u.rate;
       let ended = false, started = false;
       const end = () => {
@@ -307,6 +326,7 @@ export function createSpeaker(opts) {
     const sized = [];                                 // a piece over the voice's limit is cut at a space
     for (const pt of parts) { let s = pt.text; while (s.length > maxc) { let i = s.lastIndexOf(' ', maxc); if (i < 20) i = maxc; sized.push({ text: s.slice(0, i), pause: 0 }); s = s.slice(i).trim(); } if (s) sized.push({ text: s, pause: pt.pause }); }
     parts = sized;
+    if (cc.lead && cc.lead.text) parts.unshift({ text: cc.lead.text, pause: cc.lead.pause || 0, lead: true });      // a ready-made "Right." while the first words are made
     const fetchOne = (input) => doFetch(CLOUD.url, { method: 'POST', headers: { Authorization: 'Bearer ' + cc.key, 'content-type': 'application/json' }, signal: h.signal || undefined,
       body: JSON.stringify({ model: CLOUD.model, voice: CLOUD.voices.includes(cc.voice) ? cc.voice : CLOUD.voices[0], input, response_format: 'wav' }) })
       .then(async (r) => {
@@ -327,12 +347,12 @@ export function createSpeaker(opts) {
       const blob = await timed(next, tmoFor(i, parts[i].text));
       if (h.done) return;
       if (i + 1 < parts.length) next = all ? all[i + 1] : guard(one(parts[i + 1].text));       // the next piece is made while this one plays
-      const off = text.indexOf(parts[i].text.slice(0, 12), at);
-      at = (off < 0 ? at : off) + parts[i].text.length;
+      const lead = !!parts[i].lead, off = lead ? 0 : text.indexOf(parts[i].text.slice(0, 12), at);
+      if (!lead) at = (off < 0 ? at : off) + parts[i].text.length;
       if (i === 0 && h.onengine) safe(() => h.onengine(cc.id || 'groq'));
       if (i === 0 && h.onstart) h.onstart();
-      if (h.onboundary) h.onboundary(off < 0 ? 0 : off);
-      ticks(h, parts[i].text, off < 0 ? 0 : off, blob && +blob.dur);       // the words light up across the clip (its length is known)
+      if (h.onboundary && !lead) h.onboundary(off < 0 ? 0 : off);
+      if (!lead) ticks(h, parts[i].text, off < 0 ? 0 : off, blob && +blob.dur);       // the words light up across the clip (its length is known)
       await Promise.race([playBlob(blob, h), h.cancelP]);
       clearTicks(h);
       if (h.done) return;
@@ -345,18 +365,22 @@ export function createSpeaker(opts) {
     }
     h.finish();
   }
-  function speak(input, cb) {
+  function speak(input0, cb) {
     cancel();
+    const input = wholeSentences(input0), asked = typeof performance !== 'undefined' ? performance.now() : Date.now();
     const c = cb && typeof cb === 'object' ? cb : {};
-    const pr = pro();
     const shown = cleanSpeech(input);                 // what a caption shows (and what speak() returns); the natural layer may say it in other words ("5 PM" -> "five P M")
-    let text = shown;
+    let text = shown, items = [];
+    const toShown = (i) => (text === shown || !text.length ? i : Math.max(0, Math.min(shown.length, Math.round((+i || 0) * shown.length / text.length))));     // a spoken-text offset -> the caption's
+    const ready = () => {
+    const pr = pro();
     if (pr && typeof pr.prepare === 'function') text = safe(() => pr.prepare(pr.raw ? input : shown), shown) || shown;     // speech-text.js reads the raw text ("-$113")
     if (text && !/[.!?]$/.test(text)) text += '.';
-    const toShown = (i) => (text === shown || !text.length ? i : Math.max(0, Math.min(shown.length, Math.round((+i || 0) * shown.length / text.length))));     // a spoken-text offset -> the caption's
-    let items = pr && typeof pr.plan === 'function' ? safe(() => pr.plan(text, { max: 180, phrases: false }), null) : null;
+    items = pr && typeof pr.plan === 'function' ? safe(() => pr.plan(text, { max: 180, phrases: false }), null) : null;
     if (!items || !items.length) items = speechChunks(text).map((x) => ({ text: x }));
-    const h = { done: false, onstart: c.onstart, onboundary: typeof c.onboundary === 'function' ? (i) => c.onboundary(toShown(i)) : null, onstall: c.onstall, onengine: c.onengine, audio: null, ctl: null, signal: null, parts: null, played: 0,
+    };
+    const by = { id: 'phone' };
+    const h = { done: false, onstart: () => { if (S && S.first) S.first((typeof performance !== 'undefined' ? performance.now() : Date.now()) - asked, by.id); if (typeof c.onstart === 'function') c.onstart(); }, onboundary: typeof c.onboundary === 'function' ? (i) => c.onboundary(toShown(i)) : null, onstall: c.onstall, onengine: (id) => { by.id = id; if (typeof c.onengine === 'function') c.onengine(id); }, audio: null, ctl: null, signal: null, parts: null, played: 0,
       finish() { if (h.done) return; h.done = true; clearTimeout(h.timer); clearTimeout(h.wd); clearTicks(h); if (cur === h) cur = null; if (!h.stalled && typeof c.onend === 'function') c.onend(); } };
     h.cancelP = new Promise((ok) => { h.wake = ok; });
     if (typeof AbortController !== 'undefined') { h.ctl = new AbortController(); h.signal = h.ctl.signal; }
@@ -369,8 +393,12 @@ export function createSpeaker(opts) {
       h.wake();
       if (synth) hardCancel();
     };
+    h.stop = () => { if (h.done) return; const f = c.onend; h.cancel(); if (typeof f === 'function') safe(() => f()); };       // stopped by him, not by a newer answer: the page rests
     cur = h;
-    if (!items.length) { setTimeout(() => h.finish(), 0); return { text: shown, cancel: h.cancel }; }
+    const go = () => {
+    if (h.done) return;
+    ready();
+    if (!items.length) { setTimeout(() => h.finish(), 0); return; }
     const cc = cloudCfg({ len: text.length, text }), id = cc && (cc.id || 'groq');
     const usePhone = (rest) => { if (h.done) return; if (synth && typeof SpeechSynthesisUtterance !== 'undefined') { try { phone(text, rest || items, h); } catch (_) { h.finish(); } } else h.finish(); };
     if (cc && cc.key && !(parked[id] > Date.now())) {
@@ -386,10 +414,15 @@ export function createSpeaker(opts) {
         }
       });
     } else usePhone();
+    };
+    // the studio is asked for when the speaker is made (the tap on the mic); an answer that beats it waits a moment, never longer
+    if (SP && !S) Promise.race([SP, new Promise((ok) => setTimeout(ok, STUDIO_MS))]).then(go, go); else go();
     return { text: shown, cancel: h.cancel };
   }
   function cancel() { if (cur) cur.cancel(); cur = null; }
-  return { speak, cancel, get speaking() { return !!cur; }, prime: () => primeSpeech(synth), voice: () => bestVoice(voices(), cfg().voice || savedVoiceName(o.storage)),
+  function stop() { const h = cur; if (h) h.stop(); return !!h; }
+  if (auto) { SPEAKERS.push(stop); escOnce(); }
+  return { speak, cancel, stop, get speaking() { return !!cur; }, prime: () => primeSpeech(synth), voice: () => bestVoice(voices(), cfg().voice || savedVoiceName(o.storage)),
     parked: (id) => Math.max(0, (parked[id || 'groq'] || 0) - Date.now()), unpark: (id) => { delete parked[id || 'groq']; } };
 }
 export default createSpeaker;

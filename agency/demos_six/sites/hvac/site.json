@@ -1,0 +1,9 @@
+{"name": "Cold Creek Heating & Air", "schema": "HVACBusiness", "phone": "(555) 010-0163", "street": "210 Creek Lane", "town": "Your Town",
+ "hours": [null, [7, 18], [7, 18], [7, 18], [7, 18], [7, 18], [8, 14]],
+ "color": ["#e9eef0", "#10181c"], "font": "anybody.woff2", "preload": ["house-mild.webp"],
+ "sample": "Sample site. This company is made up: your name, prices and hours go here.",
+ "cta": ["book.html", "Get someone out"], "pages": [["index.html", "Every room"], ["repair.html", "No heat? No cool?"], ["replace.html", "Repair or replace"], ["book.html", "Get someone out"]],
+ "foot": "Furnaces, air conditioners and heat pumps. A person picks up the phone, evenings too.",
+ "mark": "<svg viewBox='0 0 32 32' aria-hidden='true'><path d='M3 9c5 0 5 5 10.500 5S19 9 24 9' fill='none' stroke='var(--hot)' stroke-width='4.500' stroke-linecap='round'/><path d='M8 21c5 0 5 5 10.500 5S24 21 29 21' fill='none' stroke='var(--cold)' stroke-width='4.500' stroke-linecap='round'/></svg>",
+ "icon": "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='#10181c'/><path d='M5 12c5 0 5 4 9 4s4-4 9-4' fill='none' stroke='#ff6a45' stroke-width='4' stroke-linecap='round'/><path d='M9 21c5 0 5 4 9 4s4-4 9-4' fill='none' stroke='#5aa9ff' stroke-width='4' stroke-linecap='round'/></svg>",
+ "form": {"what": "What's wrong?", "choices": ["No heat", "No cool air", "One room is always off", "A strange noise or smell", "A price for a new system", "Yearly tune-up"], "about": "What have you noticed?", "button": "Ask for a visit", "after": "We call within the hour while we're open. If you smell gas, leave the house and call the gas company first."}}

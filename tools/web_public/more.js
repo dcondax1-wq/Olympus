@@ -103,7 +103,7 @@
     store.set('more.notify', p);
     try { const c = await caches.open('le-badge'); await c.put(PREF_URL, new Response(JSON.stringify(p), { headers: { 'content-type': 'application/json' } })); } catch { }
   }
-  const CLOUD_RUN = 'https://github.com/demetrades2000-coder/nq-liquidity-engine/actions/workflows/cloud-monitor.yml';
+  const CLOUD_RUN = 'https://github.com/dcondax1-wq/nq-liquidity-engine/actions/workflows/cloud-monitor.yml';
   function notifyCard() {
     const P = prefs(), perm = 'Notification' in window ? Notification.permission : 'unsupported';
     return `<div class="card" id="moNotify"><div class="card-h"><h3>${icon('alerts')}Notification kinds</h3>${chip(perm === 'granted' ? 'allowed' : perm === 'denied' ? 'blocked' : perm === 'unsupported' ? 'not available' : 'not allowed yet', perm === 'granted' ? 'good' : perm === 'denied' ? 'bad' : '')}</div>

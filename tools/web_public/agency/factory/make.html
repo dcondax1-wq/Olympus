@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-theme-default="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F6F7FB">
+<title>Site maker</title>
+<script src="../../renaissance/theme.js?v=11"></script>
+<link rel="stylesheet" href="make.css?v=1">
+<link rel="stylesheet" href="../rooms.css?v=1">
+</head>
+<body>
+<header class="wrap top rm-bar"><a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Agency</a><span data-theme-slot></span></header>
+<main class="wrap">
+<div class="intro"><h1>Site maker</h1><p class="sub">One client form in, a finished website out. Pick a look, open it, save it as one file.</p></div>
+<div class="cols">
+<section class="who" aria-labelledby="h-who">
+<h2 id="h-who">Whose site?</h2>
+<div class="chips" id="samples" role="group" aria-label="Made-up clients to try"></div>
+<p class="note" id="who-note"></p>
+<details id="formbox"><summary>Client details</summary>
+<form id="form" autocomplete="off">
+<label>Business name<input name="name" required></label>
+<label>Trade<input name="trade" list="trades" placeholder="plumber, dentist, bakery"></label><datalist id="trades"></datalist>
+<div class="two"><label>Phone<input name="phone" inputmode="tel"></label><label>Email<input name="email" inputmode="email"></label></div>
+<label>Street address<input name="address"></label>
+<div class="three"><label>Town<input name="town"></label><label>State<input name="state" maxlength="2"></label><label>Zip<input name="zip" inputmode="numeric"></label></div>
+<label>Opening hours<input name="hours" placeholder="Mon-Fri 8am-5pm, Sat 9am-12pm"><small id="hours-ok"></small></label>
+<label>Headline<input name="tagline" placeholder="What makes people call"></label>
+<label>About, in their words<textarea name="about" rows="4"></textarea></label>
+<label>Services, one per line<textarea name="services" rows="6" placeholder="Leak repair | Find it, fix it | Longer text for its own page | $90"></textarea><small>Name | one line | longer text | price. Only the name is needed. A longer text gives the service its own page.</small></label>
+<label>Towns served<textarea name="areas" rows="2" placeholder="Frederick, Walkersville"></textarea></label>
+<label>Real reviews, one per line<textarea name="reviews" rows="3" placeholder="What they wrote | Their name | Google"></textarea><small>Word for word, with the name. Lines without a name are left out.</small></label>
+<div class="two"><label>Web address<input name="domain" inputmode="url"></label><label>License number<input name="license"></label></div>
+<label>Online booking link<input name="booking_url" inputmode="url" placeholder="https://"></label>
+<div class="two"><label class="pick">Their color<span class="color"><input type="color" name="color" value="#1f6b3a" aria-label="Their color"><button type="button" class="b" id="nocolor">Use the look's own</button></span></label>
+<label class="pick">Logo<input type="file" id="logo" accept="image/*"></label></div>
+<label class="pick">Photos of their work (up to 6)<input type="file" id="photos" accept="image/*" multiple><small id="ph-note">Made smaller on this phone. Kept until you close the page.</small></label>
+</form>
+<div class="row"><button type="button" class="b" id="clear">Start empty</button><button type="button" class="b" id="paste">Paste an intake</button></div>
+</details>
+<div class="ask" id="ask" hidden><h3>Still to ask</h3><ul></ul></div>
+</section>
+<section class="wall" aria-labelledby="h-wall"><div class="wallhead"><h2 id="h-wall">12 looks</h2><p id="wall-note" role="status"></p></div><div class="grid" id="grid"></div></section>
+</div>
+</main>
+<dialog id="view" aria-label="The website">
+<div class="vbar"><button type="button" class="b x" id="close" aria-label="Back to the looks">‹</button><div class="vname"><b id="v-look"></b><label class="sr" for="v-page">Page</label><select id="v-page"></select></div>
+<div class="seg" role="group" aria-label="Screen"><button type="button" data-w="phone" aria-pressed="true">Phone</button><button type="button" data-w="desk" aria-pressed="false">Computer</button></div>
+<button type="button" class="b p" id="save">Save site</button></div>
+<div class="stage" id="stage"></div>
+<div class="sheet" id="sheet" role="group" aria-labelledby="s-h" hidden><div class="shead"><h3 id="s-h">Save this site</h3><button type="button" class="b x" id="s-no" aria-label="Close">&times;</button></div><p id="s-text" class="note"></p>
+<button type="button" class="opt" id="s-prev"><b>Preview, to show the client</b><span>A bar says it is a preview. Hidden from search. The form sends nothing.</span></button>
+<button type="button" class="opt" id="s-live"><b>Live website</b><span id="s-live-t"></span></button>
+<button type="button" class="opt" id="s-intake"><b>Client file</b><span>Their facts in one file. The rest of their kit is made from it.</span></button></div>
+</dialog>
+<dialog id="pastebox" aria-labelledby="h-paste"><form method="dialog"><h3 id="h-paste">Paste an intake</h3><textarea id="paste-t" rows="8" aria-label="Intake text"></textarea><p class="note" id="paste-e" role="alert"></p><div class="row"><button class="b p" id="paste-ok" value="ok">Use it</button><button class="b" value="no">Cancel</button></div></form></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script type="module" src="make.js?v=1"></script>
+</body>
+</html>

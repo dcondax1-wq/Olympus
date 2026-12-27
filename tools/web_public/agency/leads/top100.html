@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme-default="light">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../../renaissance/theme.js?v=11"></script>
+<title>Top 100 prospects</title>
+<meta name="description" content="The 100 best local businesses to talk to next, ranked by checked facts with their dates.">
+<meta name="theme-color" content="#f6f7fb">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="../call-icon.svg">
+<!-- TOP 100 (wave 12-26, a-leads). Reads top100.json (python -m agency.leads_check, then agency.leads_top: points only from dated facts). Phone and
+     address are NOT in that file: they come from towns/<town>.json when a page opens. Stages and do-not-contact stay on this phone. Sends nothing. -->
+<link rel="stylesheet" href="top100.css?v=1">
+<link rel="stylesheet" href="../rooms.css?v=1">
+</head>
+<body>
+<header class="bar rm-bar rm-top"><a class="back rm-back" href="../../renaissance/agency.html"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Agency</a><span data-theme-slot></span></header>
+<main id="app">
+  <h1>Top 100 prospects</h1>
+  <p class="lead" id="lead" role="status" aria-live="polite">Loading the list...</p>
+  <section class="next" id="next" aria-label="Your next move" hidden></section>
+  <div class="alert" id="alert" role="alert" hidden></div>
+  <section aria-labelledby="listH" id="listBox" hidden>
+    <div class="lh"><h2 id="listH">The list</h2><span id="count"></span></div>
+    <div class="chips" id="kinds" role="group" aria-label="Show"></div>
+    <div class="sel"><label>Trade<select id="fTrade"><option value="">All trades</option></select></label><label>Town<select id="fTown"><option value="">All towns</option></select></label></div>
+    <ol class="rows" id="rows"></ol>
+    <button type="button" class="btn wide" id="more" hidden>Show 20 more</button>
+  </section>
+  <section class="folds" id="folds" hidden>
+    <details><summary>How the points work</summary><div id="how"></div></details>
+    <details><summary>Who was left out, and why</summary><div id="out"></div></details>
+    <details><summary>Do not contact</summary><div id="dnc"></div></details>
+  </section>
+  <p class="foot"><a href="./">All leads in 16 towns</a></p>
+  <p class="foot small" id="credit"></p>
+</main>
+<script type="module" src="top100.js?v=1"></script>
+</body>
+</html>

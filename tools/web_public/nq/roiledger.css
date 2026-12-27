@@ -7,9 +7,9 @@
 .lg-row.fund { border-color: #77db89; box-shadow: none; }
 .lg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .lg-head h3 { margin: 0; font-size: 17px; color: #eef1f5; }
-.lg-stage { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid #3c3f43; color: #4baff1; }
+.lg-stage { font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; border: 1px solid #3c3f43; color: var(--acc-ink, #4baff1); }
 .lg-row.fund .lg-stage { color: #000; background: #77db89; border-color: #77db89; }
 .lg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .lg-kv { padding: 6px 8px; border-radius: 10px; background: #0f1012; border: 1px solid #2f3236; min-width: 0; }
 .lg-kv span { display: block; font-size: 12px; color: #9fa2a6; } .lg-kv b { display: block; font-size: 14px; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-.lg-kv b.ok { color: #77db89; } .lg-kv b.bad { color: #ff5d6c; }
+.lg-kv b.ok { color: #77db89; } .lg-kv b.bad { color: var(--neg-ink, #ff5d6c); }

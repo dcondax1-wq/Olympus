@@ -10,7 +10,7 @@
   function usd(v, sign) {
     var x = num(v);
     if (x === null) return '-';
-    var s = '$' + Math.abs(Math.round(x)).toLocaleString('en-US');
+    var s = '$' + Math.round(Math.abs(x)).toLocaleString('en-US');
     if (sign === false) return (x < 0 ? '-' : '') + s;
     return (x < 0 ? '-' : '+') + s;
   }
@@ -71,8 +71,8 @@
         { k: 'Trades', v: String(t.n || 0), e: '🎯' },
         t.flat ? { k: 'Won / lost / BE', v: (t.wins || 0) + ' / ' + (t.losses || 0) + ' / ' + t.flat, e: '⚖️' } : { k: 'Won / lost', v: (t.wins || 0) + ' / ' + (t.losses || 0), e: '⚖️' },
         (num(t.be_saved) || 0) >= 1 ? { k: 'Break-even saved', v: usd(t.be_saved, false), e: '🛡️' } : null,
-        { k: 'Setups said no', v: String(t.setups_rejected || 0), e: '🚫' },
-        { k: 'Twin trades missed', v: String(t.missed || 0), e: (t.missed ? '⚠️' : '✅') }
+        { k: 'Setups skipped', v: String(t.setups_rejected || 0), e: '🚫' },
+        { k: 'Backtest trades missed', v: String(t.missed || 0), e: (t.missed ? '⚠️' : '✅') }
       ].filter(Boolean),
       grade: w.grade || null
     };
@@ -105,13 +105,13 @@
     return '';
   }
 
-  var STATUS = { matched: { e: '✅', t: 'taken' }, missed: { e: '❌', t: 'missed' }, skipped: { e: '↪️', t: 'skipped by design' }, open: { e: '⏳', t: 'pending' }, extra: { e: '➕', t: 'extra' } };
+  var STATUS = { matched: { e: '✅', t: 'taken' }, missed: { e: '❌', t: 'missed' }, skipped: { e: '↪️', t: 'skipped by design' }, off: { e: '⏸️', t: 'off by choice' }, open: { e: '⏳', t: 'pending' }, extra: { e: '➕', t: 'extra' } };
   function twinStatus(s) { return STATUS[s] || { e: '•', t: String(s || '') }; }
 
   function rejectedEmpty(w) {
     var rj = (w && w.rejected) || {};
     if (rj.replay_n || (rj.live && rj.live.length)) return '';
-    return 'No setups formed this week, or the twin file for it is not in the repo yet.';
+    return 'No setups formed this week, or its replay has not been made yet.';
   }
   function whyBar(rows) {
     var mx = 0;
@@ -154,6 +154,53 @@
     return doc;
   }
 
+  // q-accounts 12-26: what the owner switched off himself is not a miss. PAUSE_HM = when his 12-22 pause began (CLAUDE.md: 05:30 ET).
+  var PAUSE_HM = '05:30';
+  function byChoice(row, ts, off) {
+    var p = ts && ts.pause, d = row && row.day;
+    if (!d) return '';
+    if (p && d >= p.from && d < p.until && (d > p.from || String(row.hm || '') >= PAUSE_HM)) return 'trading was paused (your choice)';
+    return ((off && off.days) || []).indexOf(d) >= 0 ? 'the PC was off (your choice)' : '';
+  }
+  /** ts = renaissance/trading_state.json, off = pc_off.json, board = board/board.json (each may be null: then nothing changes). Safe to run twice. */
+  function honest(doc, ts, off, board) {
+    ((doc && doc.weeks) || []).forEach(function (w) {
+      if (w.honest) return; w.honest = true;
+      var t = w.totals || {}, n = 0;
+      (w.twin || []).forEach(function (a) {
+        var k = 0;
+        (a.rows || []).forEach(function (r) {
+          var why = r.status === 'missed' ? byChoice(r, ts, off) : '';
+          if (!why) { if (r.status === 'missed') r.text = String(r.text).replace(/; (audit says missed|no audit row explains it: check the PC log)\.$/, '. No reason on file.'); return; }
+          k++; r.status = 'off'; r.text = 'Not taken: ' + why + '. The backtest had ' + usd(r.twin_usd) + ' at its own size.';
+        });
+        if (!k) return;
+        a.missed = Math.max(0, (a.missed || 0) - k); a.off = k; n += k;
+        a.verdict = (a.matched || 0) + ' of ' + ((a.expected || 0) - k) + ' backtest trades taken' + (a.missed ? ', ' + a.missed + ' missed' : '') + ' (' + k + ' while off by choice)';
+      });
+      if (n) { t.missed = Math.max(0, (t.missed || 0) - n); t.twin_trades = Math.max(0, (t.twin_trades || 0) - n); t.off = n; }
+      var paused = ts && ts.pause && w.current && (w.days || []).some(function (d) { return d.d >= ts.pause.from && d.d < ts.pause.until; });
+      ((w.grade && w.grade.rows) || []).forEach(function (r) {
+        if (r.k === 'Bot = backtest' && n && / taken$/.test(r.v)) { r.v = (t.twin_trades - t.missed) + ' of ' + t.twin_trades + ' taken'; r.t = t.missed ? t.missed + ' were missed with the bots on. ' + n + ' more came while trading was off by choice: not counted.' : 'Every backtest trade was taken while the bots were on.'; }
+        if (r.k === 'Setups') r.t = String(r.t).replace(/LIT aims for 2-4 a week\.\s*/, 'A quiet week is fine: the bots trade only when a setup is there.');
+        if (r.k === 'Money') r.v = t.n ? usd(t.usd) : '$0';
+        if (r.k === 'Armed + 7-day clock' && paused) { r.k = '7-day clock'; r.v = 'keep-alive on'; r.t = 'Trading is off until ' + dayName(ts.pause.until) + '. Only the 1-micro keep-alive trade keeps each account open, with the PC and the bot on.'; }
+      });
+      if (paused && w.grade && /fix the cause/.test(w.grade.say || '')) w.grade.say = t.missed ? 'Some backtest trades were missed before the pause. Nothing to do while trading is off.' : 'Trading is off by choice.';
+      if (t.n && num(t.usd) !== null) w.headline = String(w.headline || '').replace(/[-+]?\$[\d,]+(?= net)/, usd(t.usd));
+      // the account card: the last report NinjaTrader's own numbers reached (a stopped bot's post holds its paper copy's balance)
+      if (w.current) (w.accounts || []).forEach(function (a) {
+        var id = { z50k: 'mffu50k_eval', z25k2: 'b25k_2', atlas25: 'atlas', rapid25: 'rapid', rapid2: 'rapid2' }[a.id];
+        var b = id && ((board && board.accounts) || []).filter(function (x) { return x.pc && x.pc.indexOf(id) >= 0 && num(x.balance) !== null; })[0];
+        if (!b) { if (a.now && a.id === 'z50k') delete a.now; return; }
+        var fund = b.stage === 'funded', prof = b.balance - 25000;
+        a.now = { balance: b.balance, profit: fund ? prof : null, room: b.room, to_target: fund ? Math.max(0, 1350 - prof) : b.to_pass, t: b.src_t };
+      });
+    });
+    return doc;
+  }
+  function dayName(d) { var x = new Date(d + 'T12:00:00Z'); return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][x.getUTCDay()] + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][x.getUTCMonth()] + ' ' + x.getUTCDate(); }
+
   function gradeView(g) {
     if (!g) return { empty: true, rows: [], letter: '-', emoji: '', say: 'No grade without a week.', note: '' };
     return { empty: false, letter: g.letter, emoji: g.emoji, say: g.say, rows: g.rows || [], note: g.note || '' };
@@ -161,5 +208,5 @@
 
   return { rel: rel, mondayOf: mondayOf, usd: usd, r: r, tone: tone, plural: plural, age: age, pick: pick, pickerRows: pickerRows, dayDots: dayDots, hero: hero, accountLine: accountLine,
            cardTitle: cardTitle, cardWhen: cardWhen, cardPrices: cardPrices, cardTag: cardTag, twinStatus: twinStatus, rejectedEmpty: rejectedEmpty, whyBar: whyBar,
-           payoutPct: payoutPct, clockRows: clockRows, real: real, gradeView: gradeView };
+           payoutPct: payoutPct, clockRows: clockRows, real: real, honest: honest, byChoice: byChoice, dayName: dayName, gradeView: gradeView };
 });

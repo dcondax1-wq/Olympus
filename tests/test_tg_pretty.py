@@ -277,6 +277,8 @@ def t_legacy():
 
 def main():
     tmp = tempfile.mkdtemp(prefix="tgpretty_")
+    from engine import entry_pause as EP
+    EP.OFF_PATH = os.path.join(tmp, "no_trading_off.json")   # his real standing pause (trading_off.json, 12-26) adds its own line to a day recap: not this test's texts
     t_format()
     t_bus(tmp)
     t_preview()

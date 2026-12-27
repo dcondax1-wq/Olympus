@@ -1,0 +1,60 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>The first 30 minutes · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="driver.css?v=1"><!-- wave 12-26: river + opening -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB opening (wave 12-26, lane d-river). Data: nq/hubs/opening.json (tools/hubs/opening_build.py, NQ futures bars only, derived numbers). -->
+<body class="t-obsidian hub fk hub-opening" style="--hub-acc: #58C7FF; --hub-acc-l: #0A6699">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A flower of light with five petals: every full trading day is one strand, from 9:30 AM in the middle to 4 PM at the rim, above the glass when NQ was higher than at 10 AM"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">One strand, one day</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a strand end</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">NQ futures · <span data-k="span">full days</span></p>
+    <div class="hub-row"><h1>First 30 minutes</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <div class="dr-kinds hub-keep" id="kinds" role="group" aria-label="Kind of open"><button type="button" data-kind="0" aria-pressed="false" style="--dr-c: var(--dr-k0)"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M4 20L32 4"/></svg>Straight up</button><button type="button" data-kind="1" aria-pressed="false" style="--dr-c: var(--dr-k1)"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M4 4L32 20"/></svg>Straight down</button><button type="button" data-kind="2" aria-pressed="false" style="--dr-c: var(--dr-k2)"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M4 10L14 20L32 4"/></svg>Turned up</button><button type="button" data-kind="3" aria-pressed="false" style="--dr-c: var(--dr-k3)"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M4 14L14 4L32 20"/></svg>Turned down</button><button type="button" data-kind="4" aria-pressed="false" style="--dr-c: var(--dr-k4)"><svg viewBox="0 0 36 24" aria-hidden="true"><path d="M4 12L11 5L18 18L25 7L32 12"/></svg>No winner</button></div>
+    <p class="hub-cap">Every strand is one day. It starts at 9:30 in the middle, passes the glass at 10 AM and runs out to 4 PM at the rim. Above the glass = higher than at 10 AM. Each petal is one kind of open, as wide as it is common, its days sorted from the worst finish to the best.</p>
+    <ul class="hub-stats"><li><b data-k="above">—</b><span>closed above the opening range</span></li><li><b data-k="inside">—</b><span>closed inside it</span></li><li><b data-k="below">—</b><span>closed below it</span></li></ul>
+    <section class="dr-sec"><h2 data-k="kindT">This kind</h2><p data-k="kindWhat"></p><div class="dr-bars" id="what"></div><ul class="dr-key"><li><i class="m"></i>a coin toss from the same 10 AM spot</li></ul><p class="dr-dim" data-k="kindN"></p></section>
+    <section class="dr-sec"><h2>How big can the day get?</h2>
+      <div class="dr-ask"><label for="sz">First 30 min moved</label><span class="dr-step"><button type="button" id="szDn" aria-label="Smaller opening">−</button><input id="sz" type="text" inputmode="decimal" autocomplete="off" aria-label="Points from low to high in the first 30 minutes"><button type="button" id="szUp" aria-label="Bigger opening">+</button></span><label for="sz">pts</label></div>
+      <p data-k="szLine"></p><p class="dr-dim" data-k="szN"></p></section>
+    <section class="dr-sec"><h2>Is there money in following it?</h2><p data-k="moLine"></p><div class="dr-bars" id="money"></div><p class="dr-dim" data-k="moN"></p></section>
+    <section class="dr-sec"><h2>The best one, tried again</h2><p data-k="leLine"></p><div class="dr-bars" id="lead"></div><p class="dr-dim" data-k="leN"></p></section>
+    <section class="dr-sec"><h2>Does it hold over time?</h2><p data-k="hoLine"></p><div class="dr-bars" id="hold"></div><p class="dr-dim" data-k="hoN"></p></section>
+    <section class="dr-sec"><h2 data-k="oneT">The picked day</h2><p data-k="oneLine2"></p></section>
+    <section class="dr-sec"><h2>What it cannot tell</h2><p>Which way today goes. It counts days, it does not know the news, and a kind of open is only known at 10 AM, when part of the move is already gone.</p><p class="dr-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="river.html">Order river<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_opening.js?v=1"></script>
+</body>
+</html>

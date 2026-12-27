@@ -1,0 +1,89 @@
+{
+ "v": 1,
+ "modules": [
+  {
+   "id": "add",
+   "title": "Add anything",
+   "line": "Type or say it, paste a list, bring in a calendar file",
+   "src": "./add.js?v=197543081",
+   "slots": [],
+   "order": 5,
+   "page": true
+  },
+  {
+   "id": "focus",
+   "title": "Focus",
+   "line": "One task, one timer, full screen",
+   "src": "./focus.js?v=124943013",
+   "slots": [
+    "today-mid"
+   ],
+   "order": 10,
+   "page": true,
+   "fold": false
+  },
+  {
+   "id": "auto",
+   "title": "Plan",
+   "line": "Your tasks, placed around your day",
+   "src": "./auto.js?v=154811720",
+   "slots": [
+    "week-top"
+   ],
+   "order": 20,
+   "page": true,
+   "fold": false
+  },
+  {
+   "id": "goals",
+   "title": "Goal roads",
+   "line": "What to do today to reach each goal",
+   "src": "./goals.js?v=62684301",
+   "slots": [
+    "goals-top"
+   ],
+   "order": 20,
+   "page": true,
+   "fold": true
+  },
+  {
+   "id": "habits",
+   "title": "Habits",
+   "line": "Routines, runs, sleep and energy",
+   "src": "./habits.js?v=119141082",
+   "slots": [
+    "today-mid"
+   ],
+   "order": 50,
+   "page": true,
+   "fold": false
+  },
+  {
+   "id": "review",
+   "title": "Review",
+   "line": "Close the day, read your week, see your year",
+   "src": "./review.js?v=223844778",
+   "slots": [
+    "today-end"
+   ],
+   "order": 80,
+   "page": true,
+   "hours": [
+    17,
+    3
+   ]
+  },
+  {
+   "id": "remind",
+   "title": "Reminders",
+   "line": "Alarms, lock screen, move to another device",
+   "src": "./remind.js?v=75366744",
+   "slots": [
+    "today-top"
+   ],
+   "order": 90,
+   "page": true,
+   "fold": false
+  }
+ ]
+}

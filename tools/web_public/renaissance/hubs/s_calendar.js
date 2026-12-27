@@ -7,8 +7,8 @@
  * live (real seconds). Look: black glass dial, mint metal, cool white light. Focal point: the next big moon.
  * team wave 12-25 (t-hubs-a): a watch you could pick up. A sunray-brushed black dial under a studio light, a polished bezel, cut metal markers
  * and lacquered balls on steel posts, every one of them casting its own soft shadow. The radar sweep, ripples and halos are gone. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=8';
-import { GLSL, WVERT, polish, filmed, sheet } from './filmkit.js?v=2';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=10';
+import { GLSL, WVERT, polish, filmed, sheet } from './filmkit.js?v=4';
 
 const R = 7, DAY = 86400e3;
 const ETP = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', weekday: 'short' });
@@ -24,7 +24,7 @@ function etMs(date, time) {
   return t;
 }
 const iso = (p) => p.year + '-' + String(p.month).padStart(2, '0') + '-' + String(p.day).padStart(2, '0');
-const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '');
+const short = (s) => String(s || '').replace(/\s*\([^)]*\)\s*$/, '').replace(/^FOMC\b/, 'Fed').replace(/^Non-Farm Payrolls$/, 'Jobs report');
 const clock = (time) => { const [h, m] = String(time || '0:0').split(':').map(Number); return ((h + 11) % 12 + 1) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const wd = (date) => { const [y, m, d] = date.split('-').map(Number); return WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]; };

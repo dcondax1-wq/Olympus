@@ -1,0 +1,75 @@
+/* HOME ON BIG SCREENS (iPad, MacBook, PC). Everything sits inside one media query of 700 px and wider: the phone never reads a rule of it.
+   One idea: --hs-gut is the page's margin, so hero words, next step, search, tiles and lists all share the same two edges. */
+@media (min-width: 700px) {
+  html[data-hs="home"] .hs { --hs-gut: max(36px, calc((100vw - max(1480px, 68vw)) / 2)); max-width: none; padding-bottom: 72px;
+    --hw-h: clamp(520px, 64svh, 900px); --hw-w: min(1500px, max(760px, 74vw)); --hw-x: 60%; }
+
+  /* the summit, edge to edge: the sharp picture beside the words, the same sky carried on softly to both edges */
+  html[data-hs="home"] .hs-hero { height: var(--hw-h); }
+  html[data-hs="home"] .hs-hero::before { content: ""; position: absolute; z-index: -2; inset: -80px; background: url(assets/hs-home-a.webp?v=2) 50% 58% / cover no-repeat; filter: blur(44px); pointer-events: none; }
+  html[data-hs="home"] .hs-view[data-film] { inset: auto; left: var(--hw-x); top: calc(.36 * var(--hw-h) - .83 * var(--hw-w)); width: var(--hw-w); height: auto; min-height: 0; aspect-ratio: 1206 / 2150; background: none;
+    margin-left: calc(var(--hw-w) / -2); transform: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, rgba(0,0,0,.3) 10%, #000 30%, #000 72%, rgba(0,0,0,.3) 91%, transparent); mask-image: linear-gradient(to right, transparent, rgba(0,0,0,.3) 10%, #000 30%, #000 72%, rgba(0,0,0,.3) 91%, transparent); }
+  html[data-hs="home"] .hs-view > * { height: 100%; }
+  .hs .hs-top { top: 18px; }
+  .hs-top h1.ha-name { font-size: 17px; }
+  .hs .hs-say { right: auto; width: min(46vw, 620px); bottom: clamp(36px, 9svh, 88px); }
+  .hs .hs-say .hs-line { font-size: clamp(38px, 4.2vw, 68px); line-height: 1.04; letter-spacing: -.034em; margin: 10px 0 14px !important; max-width: 11em; }
+  .hs .hs-k { font-size: 17px; } .hs .hs-sub { font-size: 18px; }
+
+  /* one row: the next step, search, chart */
+  html[data-hs="home"] .hs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 16px; align-items: start; }
+  .hs > .hs-hero, .hs > .ha-res, .hs > .ha-body { grid-column: 1 / -1; }
+  .hs > .hs-next { grid-column: 1; margin: 20px 0 0 var(--hs-gut); padding: 14px 18px 14px 22px; min-height: 76px; }
+  .hs > .ha-find { grid-column: 2; margin: 20px var(--hs-gut) 0 0; align-items: stretch; height: 76px; }
+  .hs .ha-find :is(.ha-box, .ha-chart) { height: auto; border-radius: var(--hs-r); }
+  .hs .ha-box { padding: 0 22px; } .hs .ha-chart { padding: 0 26px; }
+
+  /* tiles: Trading wide, six around it, no gap left */
+  html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 236px; gap: 16px; }
+  .hs .hs-tile, .hs .hs-tile[data-id="trading"] { aspect-ratio: auto; padding: 20px; }
+  .hs .hs-tile b { font-size: 22px; }
+  .hs .ha-places { padding-top: 16px !important; }
+
+  /* two even columns: what is coming on the left, every page on the right */
+  .ha-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; column-gap: clamp(36px, 5vw, 96px); padding: 0 var(--hs-gut); align-items: start; }
+  .ha-searching .ha-body { display: none; }
+  .ha-body > * { grid-column: 1; }
+  .hs .ha-body > .hs-sec { padding-left: 0; padding-right: 0; padding-top: 44px; }
+  .ha-body > .ha-places { grid-column: 1 / -1; grid-row: 1; }
+  .ha-body > #haAll { grid-column: 2; grid-row: 2 / span 5; }
+  /* an open list scrolls inside itself, so 64 pages never leave the other half empty */
+  .hs #wall .hs-fold[open]::details-content { max-height: 432px; overflow-y: auto; overscroll-behavior: auto; padding-right: 14px; scrollbar-width: thin; scrollbar-color: var(--hs-ink3) transparent; }
+  html[data-hs="home"] .ha-body > .ha-bot { margin: 20px 0 0; }
+  .ha-body > .ha-foot { padding: 14px 0 0; max-width: 52ch; }
+  .hs .hs-h h2 { font-size: 24px; }
+  .hs .ha-body .hs-h { align-items: center; min-height: 44px; }
+  .hs .ha-foot a { display: flex; width: max-content; }
+  .hs .hs-tile[data-id="trading"] > :is(img, video) { object-position: 50% 8%; }
+}
+@media (min-width: 700px) and (max-width: 819px) {   /* a small tablet: the next step on its own line, search under it */
+  .hs > .hs-next, .hs > .ha-find { grid-column: 1 / -1; margin-left: var(--hs-gut); margin-right: var(--hs-gut); }
+  .hs > .ha-find { margin-top: 12px; height: 56px; }
+}
+/* words left, mountain right needs room; an upright iPad keeps the mountain in the middle and the words under it */
+@media (min-width: 700px) and (max-width: 999px) {
+  html[data-hs="home"] .hs { --hw-h: clamp(520px, 56svh, 720px); --hw-w: 112vw; --hw-x: 50%; }
+  html[data-hs="home"] .hs-view[data-film] { top: calc(.33 * var(--hw-h) - .83 * var(--hw-w)); }
+  html[data-hs="home"] .hs-tiles { grid-template-rows: 300px; }
+  .hs .hs-say { width: auto; right: var(--hs-gut); bottom: 32px; }
+}
+@media (min-width: 1000px) {
+  html[data-hs="home"] .hs { --hw-x: 66%; }
+  /* the words stand on one even shade from the left edge, not on a dark patch */
+  .hs .hs-say::before { display: none; }
+  html[data-hs="home"] .hs-hero::before { background: linear-gradient(to right, rgba(0,0,0,.62), rgba(0,0,0,.5) 38%, transparent 68%), url(assets/hs-home-a.webp?v=2) 50% 58% / cover no-repeat; }
+  html[data-hs="home"] .hs-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: clamp(216px, 17.5vw, 300px); }
+  .hs .hs-tile[data-id="trading"] { grid-column: span 2; }
+}
+/* a mouse gets an answer: the picture leans in. Only transform moves */
+@media (min-width: 700px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .hs-tile > :is(img, video, canvas) { transition: transform .5s var(--hs-ease), opacity .4s linear; }
+  .hs-tile:hover > :is(img, video, canvas) { transform: scale(1.045); }
+  .hs .hs-next:hover, .hs .ha-chart:hover { filter: brightness(1.08); }
+  .hs-row:is(a):hover b, .hs-fold > summary:hover { color: var(--hs-acc); }
+}

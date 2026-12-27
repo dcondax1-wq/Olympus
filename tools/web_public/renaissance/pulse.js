@@ -54,10 +54,12 @@ function paint(P, cached, why) {
   root.setAttribute('data-state', cached ? 'cached' : 'live');
   /* today */
   const tv = P.today.v;
-  text('pzToday', tv == null ? '—' : usd(tv, true));
+  const rest = tv == null && P.bots.state === 'off';   /* his own PC-off day: nothing is being waited for */
+  root.toggleAttribute('data-rest', rest);
+  text('pzToday', rest ? 'No trades' : tv == null ? '—' : usd(tv, true));
   const tm = $('pzTodayMk'); if (tm) tm.className = 'pmk' + (tv == null ? '' : tv > 0.5 ? ' up' : tv < -0.5 ? ' dn' : ' flat');
   const n = P.today.n != null ? P.today.n : P.accts, nw = `${n} account${n === 1 ? '' : 's'}`, op = num(P.today.open) || 0;
-  text('pzTodayS', tv == null ? (C ? 'waiting' : 'waiting for the PC report') : C ? (Math.round(op) ? `${usd(op, true)} open` : nw)
+  text('pzTodayS', rest ? (C ? 'PC off' : 'the PC is off today') : tv == null ? (C ? 'waiting' : 'waiting for the PC report') : C ? (Math.round(op) ? `${usd(op, true)} open` : nw)
     : Math.round(op) ? `incl. ${usd(op, true)} open · ${nw} · MFFU sim` : `${nw}${P.today.src === 'nt' ? ' in NinjaTrader' : ''} · MFFU sim, not cash`);
   /* bots */
   const st = P.bots.state;
@@ -74,7 +76,7 @@ function paint(P, cached, why) {
   const o = $('ops');
   if (o) {
     o.setAttribute('data-lvl', P.ops.has ? P.ops.level : 'wait');
-    text('opsT', P.ops.has ? P.ops.text : 'waiting for the PC report');
+    text('opsT', P.ops.has ? P.ops.text : P.bots.state === 'off' ? 'resting, the PC is off today' : 'waiting for the PC report');
     o.setAttribute('aria-label', `Ops health: ${P.ops.has ? P.ops.text : 'waiting for the PC report'}. Open Bots HQ.`);
   }
   /* the source line */

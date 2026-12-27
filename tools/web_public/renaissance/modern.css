@@ -394,6 +394,7 @@ body.t-modern ::selection { background: var(--accent2); }
 
 /* NO EFFECTS on the Agency (owner 12-13 night: "The marketing I don't want effects"): nothing moves, fades in, lifts or glows;
    hover only changes a colour. The page-to-page cross-fade (base.css) is the one shared motion, held to 160 ms. */
+.t-modern video { transition: none !important; }   /* the head picture starts moving without a fade */
 .t-modern *, .t-modern *::before, .t-modern *::after { animation: none !important; }
 .t-modern .rise { opacity: 1; transform: none; }
 

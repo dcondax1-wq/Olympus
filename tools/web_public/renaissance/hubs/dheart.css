@@ -1,0 +1,64 @@
+/* Wave 12-26, lane d-heart: the parts of NQ heartbeat and Day DNA that no other hub has. The sheet, the type and the light / dark colours come
+   from hubs.css, calm.css and filmkit.css. */
+body.fk .hub-card :is(.dh-sec, .dh-chips, .dh-check, .dh-strip) { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+.hub-heartbeat, .hub-daydna { --dh-lo: #C79BFF; --dh-acc: var(--hub-acc); --dh-track: rgba(255, 255, 255, .1); }
+:where(:root[data-theme="light"]) :is(.hub-heartbeat, .hub-daydna) { --dh-lo: #6B2FB8; --dh-acc: var(--hub-acc-l); --dh-track: rgba(16, 19, 24, .1); }
+.dh-strip { margin-top: 4px; }
+.dh-strip canvas { display: block; width: 100%; height: 72px; touch-action: none; cursor: ew-resize; border-radius: 8px; }
+.dh-strip canvas:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.dh-check { display: flex; align-items: center; gap: 8px; min-height: 48px; margin-top: 4px; }
+.dh-check label { font-size: 14px; line-height: 20px; color: var(--hub-dim); white-space: nowrap; }
+.dh-step { display: inline-flex; align-items: center; flex: 0 0 auto; border: 1px solid var(--hub-hair2); border-radius: 22px; }
+.dh-step button { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hub-ink); font: 500 20px/1 "Inter", system-ui, sans-serif; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.dh-step button:active { transform: scale(.92); }
+.dh-step input { width: 44px; height: 44px; padding: 0; border: 0; background: none; color: var(--hub-ink); text-align: center; font: 600 16px/1 "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.dh-step :is(button, input):focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -2px; border-radius: 22px; }
+.dh-check p { margin: 0; min-width: 0; }
+.dh-check p b { display: block; font-size: 15px; line-height: 20px; color: var(--dh-acc); font-weight: 600; }
+.dh-check p span { display: block; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dh-sec { margin-top: 24px; }
+.dh-sec h2 { margin: 0 0 4px; font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; color: var(--hub-ink); }
+.dh-sec p { margin: 0 0 8px; font-size: 14px; line-height: 20px; color: var(--hub-ink); max-width: 60ch; }
+.dh-sec p.dh-dim { font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dh-chips { display: flex; gap: 8px; margin-top: 8px; }
+.dh-chips button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0 4px; border-radius: 12px; border: 1px solid var(--hub-hair); background: none; color: var(--hub-dim); font: 500 14px/1 "Inter", system-ui, sans-serif; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+.dh-chips button[aria-pressed="true"] { color: var(--hub-ink); border-color: var(--hub-acc-ink); background: color-mix(in srgb, var(--hub-acc) 14%, transparent); font-weight: 600; }
+.dh-chips button:active, .dh-beats button:active { transform: scale(.97); }
+.dh-chips button:focus-visible, .dh-beats button:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
+.dh-wd { gap: 4px; }
+.dh-bars, .dh-hold, .dh-twin { display: grid; gap: 8px; margin: 8px 0; font-size: 13px; line-height: 18px; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.dh-bars > div, .dh-hold > div { display: grid; grid-template-columns: 104px minmax(0, 1fr) 92px; align-items: center; gap: 8px; }
+.dh-bars span:last-child, .dh-hold span:last-child { text-align: right; }
+.dh-tr { position: relative; height: 12px; border-radius: 4px; background: var(--dh-track); }
+.dh-tr i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--dh-acc); }
+.dh-tr u { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--hub-ink); }
+.dh-beats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.dh-beats button { min-height: 52px; padding: 6px 12px; text-align: left; border-radius: 12px; border: 1px solid var(--hub-hair); background: none; color: var(--hub-ink); font: 600 14px/20px "Inter", system-ui, sans-serif; cursor: pointer; }
+.dh-beats span { display: block; font-weight: 400; font-size: 13px; line-height: 18px; color: var(--hub-dim); }
+.dh-years { display: grid; gap: 4px; margin: 8px 0; font-size: 13px; line-height: 18px; color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.dh-years div { display: grid; grid-template-columns: 40px minmax(0, 1fr) 72px; gap: 8px; align-items: center; }
+.dh-years svg { display: block; width: 100%; height: 32px; }
+.dh-years path { fill: var(--dh-acc); }
+.dh-years span:last-child { text-align: right; color: var(--hub-dim); }
+.dh-twin svg { display: block; width: 100%; height: auto; overflow: visible; }
+.dh-twin .h { fill: var(--dh-acc); } .dh-twin .l { fill: var(--dh-lo); } .dh-twin .u { stroke: var(--hub-ink); stroke-width: 1.5; fill: none; }
+.dh-twin text { font: 500 13px "Inter", system-ui, sans-serif; fill: var(--hub-dim); } .dh-twin .on { fill: var(--hub-ink); font-weight: 600; }
+.dh-ride { position: absolute; left: 16px; top: -52px; min-height: 44px; padding: 0 20px; border-radius: 22px; pointer-events: auto; cursor: pointer; border: 0; color: #14070B; background: var(--hub-acc); font: 600 14px/1 "Inter", system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+.dh-ride:active { transform: scale(.97); }
+.dh-ride:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.dh-ride[hidden] { display: none; }
+@media (max-width: 899px) { body.sheet-open .dh-ride { display: none; } }
+@media (min-width: 900px) { .dh-ride { position: fixed; top: auto; left: auto; right: 112px; bottom: 24px; } }
+.hub-heartbeat .hub-scrub :is(.hub-scrub-k, output) { display: none; }      /* the strip under it says the time */
+@media (min-width: 900px) { body.fk:is(.hub-heartbeat, .hub-daydna) .hub-card .hub-kick { margin: 0 0 4px; } }
+.dh-hold > div { grid-template-columns: 84px minmax(0, 1fr) 84px; }
+/* inside the artery: words on solid ground, nothing to turn */
+body.is-riding :is(.hub-where, .hub-hint, .fk-lab) { visibility: hidden; }
+body.fk.is-riding .hub-card, body.fk.is-riding .hub-back { background: var(--fk-solid); }
+/* no data file yet: the name, the reason and the way back, no dead buttons */
+body.dh-nodata .hub-card > :not(.hub-row, .hub-nav, .hub-kick), body.dh-nodata .hub-big { display: none !important; }
+body.hub-nogl.fk:not(.hub-nodata) .hub-fallback { padding-top: 72px; font: 500 14px/20px "Inter", system-ui, sans-serif; }
+body.hub-nogl.fk .hub-still { top: calc(env(safe-area-inset-top, 0px) + 120px); height: 40vh; }
+body.dh-nodata .hub-still { opacity: .35; }
+@media (min-width: 900px) { body:is(.hub-heartbeat, .hub-daydna) .fk-lab { right: 96px; } .dh-ride { right: 192px; } }      /* the JARVIS button has the corner */
+.dh-twin .g { stroke: var(--dh-track); stroke-width: 1; } .dh-twin .k { stroke: var(--hub-dim); stroke-width: 1.5; }

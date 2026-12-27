@@ -6,7 +6,7 @@
 // the page is open. The chart: TradingView Lightweight Charts 5.2.1 (Apache-2.0), vendored in vendor/ (no CDN: it works offline),
 // loaded after the page. Its own module and card: a failure here never touches the rest of the NQ page. Text only through textContent.
 // Read only: it sends nothing, stores nothing, places nothing. window.NQCHART is the test hook. ?acct=z50k opens on one account.
-import * as B from './nqbars.js?v=b4';
+import * as B from './nqbars.js?v=b5';
 import * as L from './lcmodel.js?v=1e6';
 import * as PT from './pricetruth.js?v=1';  // day-ascend-chart: one contract, each figure's own time (docs/NQ_PRICE_TRUTH.md)
 
@@ -47,7 +47,7 @@ function loadLib() {
 }
 // ------------------------------------------------------------------------------------------------ the card
 /** day-strats: a strategy room (strat.html sets window.NQ_STRAT) shows only its bot's accounts, 'All <name>' first */
-const STRAT_BOT = { lit: 'LIT', atlas: 'ATLAS' }, STRAT_NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'POSEIDON' };
+const STRAT_BOT = { lit: 'LIT', atlas: 'ATLAS' }, STRAT_NAME = { lit: 'Zlarior', atlas: 'ATLAS', blitz: 'BLITZ', poseidon: 'Order flow' };
 function stratChips(m) {
   const b = STRAT_BOT[S.strat]; if (!S.strat) return m.chips;
   if (!b) return [];
@@ -556,9 +556,9 @@ function whyAt(p) {
   const cand = [];
   const near = (x, y, r, text, head) => { if (x == null || y == null) return; const d = Math.hypot(x - p.point.x, y - p.point.y); if (d <= r) cand.push({ d, text, head }); };
   for (const w of [...(m.sweeps || []), ...(Lv.sweeps || [])]) near(X(w.time), Y(w.price), 22, `${w.label || 'A level'} was swept at ${at(w.time)} ET: price ran ${w.side > 0 ? 'above' : 'below'} it to ${B.px(w.price)} and closed back ${w.side > 0 ? 'under' : 'over'} it. That grab of stops is what Zlarior waits for before it looks for a ${w.side > 0 ? 'short' : 'long'}.`, '🧹 Swept');
-  for (const a of Lv.absorb || []) near(X(a.time), Y(a.price), 22, `POSEIDON (order flow) at ${a.label} (${B.px(a.price)}), ${at(a.time)} ET: the ${a.side > 0 ? 'buyers' : 'sellers'} who ran it got absorbed (${a.read}). Lane A fades that.`, '🧲 Absorbed');
+  for (const a of Lv.absorb || []) near(X(a.time), Y(a.price), 22, `Order flow at ${a.label} (${B.px(a.price)}), ${at(a.time)} ET: the ${a.side > 0 ? 'buyers' : 'sellers'} who ran it got absorbed (${a.read}). Lane A fades that.`, '🧲 Absorbed');
   for (const x of m.markers || []) near(X(x.time), Y(x.price != null ? x.price : (m.candles.find((c) => c.time === x.time) || {}).close), 20, (x.why || x.text || 'Our trade') + ` (${at(x.time)} ET)`, x.kind === 'exit' ? '💰 Exit' : '🚀 Entry');
-  for (const l of Lv.levels || []) { const y = Y(l.price); if (y != null && Math.abs(y - p.point.y) <= 10) cand.push({ d: Math.abs(y - p.point.y) + 8, head: '📏 ' + l.label, text: `${l.label} at ${B.px(l.price)}: a level ${l.src === 'of' ? 'POSEIDON, the order-flow room' : l.src === 'atlas' ? 'ATLAS' : 'Zlarior'} watches.${l.read ? ' Read: ' + l.read + '.' : ''}${l.src === 'lit' && Lv.why && Lv.why.lit ? ' Zlarior: ' + Lv.why.lit : ''}` }); }
+  for (const l of Lv.levels || []) { const y = Y(l.price); if (y != null && Math.abs(y - p.point.y) <= 10) cand.push({ d: Math.abs(y - p.point.y) + 8, head: '📏 ' + l.label, text: `${l.label} at ${B.px(l.price)}: a level ${l.src === 'of' ? 'Order flow, the order-flow room' : l.src === 'atlas' ? 'ATLAS' : 'Zlarior'} watches.${l.read ? ' Read: ' + l.read + '.' : ''}${l.src === 'lit' && Lv.why && Lv.why.lit ? ' Zlarior: ' + Lv.why.lit : ''}` }); }
   if (Lv.halt) { let x = X(Lv.halt.time); if (x != null && Math.abs(x - p.point.x) <= 14) cand.push({ d: 30, head: '📰 Halt', text: Lv.halt.text + ': the bots stop new trades before it and are flat at it.' }); }
   cand.sort((a, b) => a.d - b.d);
   showWhy(cand[0] || null);
@@ -635,8 +635,8 @@ function ofStrip(f) {
       try { S.chart.setCrosshairPosition(c.close, c.time, S.series); legend(c); } catch (e) { /* the strip says it */ } } }); };
   if (window.OFSTRIP) return go();
   if (S.stripLoad) return; S.stripLoad = true;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=3', import.meta.url).href; document.head.appendChild(l);
-  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=1', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = new URL('./ofstrip.css?v=4', import.meta.url).href; document.head.appendChild(l);
+  const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./ofstrip.js?v=2', import.meta.url).href; t.onload = go; t.onerror = () => { box.remove(); hd.remove(); }; document.head.appendChild(t);
 }
 async function fpPoll() {
   if (document.hidden) return;
@@ -686,7 +686,7 @@ function render() {
 
 function css() {
   if ($('chartCss')) return;
-  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=5', import.meta.url).href; document.head.appendChild(l);
+  const l = document.createElement('link'); l.id = 'chartCss'; l.rel = 'stylesheet'; l.href = new URL('./chart.css?v=6', import.meta.url).href; document.head.appendChild(l);
 }
 async function boot() {
   css();

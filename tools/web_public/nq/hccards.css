@@ -1,15 +1,15 @@
 /* night-holdclose 2026-12-07: Hold or close? / Payout countdown / Missed $ (hccards.js). Black, violet glow, gold, mint; 390 px first. */
-.hc{--hc-v:#7a7d81;--hc-g:#4baff1;--hc-m:#77db89;--hc-r:#ff7b7b;display:block;box-sizing:border-box;margin:14px 0;padding:16px;border-radius:18px;
+.hc{--hc-v:#7a7d81;--hc-g:var(--acc-ink, #4baff1);--hc-m:#77db89;--hc-r:#ff7b7b;display:block;box-sizing:border-box;margin:14px 0;padding:16px;border-radius:18px;
   background:radial-gradient(120% 90% at 100% 0%,rgba(122, 125, 129, .16),transparent 60%),#050307;border:1px solid rgba(122, 125, 129, .38);
   box-shadow:0 0 0 1px rgba(0, 0, 0, .08) inset,0 10px 40px rgba(0, 0, 0, .16);color:#e9ecf0;overflow:hidden}
 .hc[hidden]{display:none}
 .hc-h{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
 .hc-h h2{margin:0;font-size:19px;letter-spacing:.01em}
-.hc-chip{font-size:12px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:#c7cace;white-space:nowrap}
+.hc-chip{font-size:13px;font-weight:700;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.16);color:#c7cace;white-space:nowrap}
 .hc-chip.live{border-color:var(--hc-v);color:#fff;box-shadow:0 0 12px rgba(0, 0, 0, .55)}
 .hc-chip.up{color:var(--hc-m);border-color:rgba(119,219,137,.5)}.hc-chip.dn{color:var(--hc-r);border-color:rgba(255,123,123,.5)}
 .hc-month{margin:0 0 10px;font-weight:700;color:var(--hc-g)}.hc-month.dn{color:var(--hc-r)}
-.hc-n{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:#a1a4a8}
+.hc-n{margin:8px 0 0;font-size:13px;line-height:1.45;color:#a1a4a8}
 .hc-fact{margin:8px 0 0;font-size:14px;line-height:1.45;color:#dee1e5}
 .hc-tr{margin:10px 0 0;padding:12px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
 .hc-trh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}

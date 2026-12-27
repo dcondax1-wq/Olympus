@@ -197,7 +197,7 @@ import(process.argv[3]).then((D) => {
         P0 = json.load(open(os.path.join(FX, "pc_post.json"), encoding="utf-8"))
         P0.setdefault("life", {}).setdefault("acc", {}).update({"rapid": {"label": "Rapid EOD 25K", "stage": "eval", "bal": 25230.58},
                                                                  "rapid2": {"label": "Rapid EOD 25K #2", "stage": "eval", "bal": 24888.86}})
-        P0["nt"] = {"t": P0["reporter"]["t"], "a": [["6016", "mffu50k_eval", "F", None, None, None, None]]}
+        P0["nt"] = {"t": P0["reporter"]["t"], "a": [["7316", "mffu50k_eval", "F", None, None, None, None]]}
         P0["k7"] = {"a": [{"id": "rapid", "lf": "2026-12-15", "base": "fill", "hard": "2026-12-22"},
                           {"id": "rapid2", "base": "start"}]}
         pf = os.path.join(td, "post.json")

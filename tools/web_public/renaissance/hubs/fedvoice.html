@@ -1,0 +1,72 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>The Fed's voice · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="newsvoice.css?v=1"><!-- wave 12-26 d-news: the two news hubs -->
+<script src="../../olympus/perf.js?v=p4"></script>
+</head>
+<body class="t-obsidian hub fk hub-fedvoice" style="--hub-acc: #FF7F8E; --hub-acc-l: #A81E33">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A stack of rings, one for each Fed statement since 2019. Wide red rings ask for higher rates, narrow blue ones for lower rates."></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">The Fed's words</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to read around · tap a dot</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <div class="hub-row"><h1>The Fed's voice</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK"></small></p></div>
+    <p class="nv-did"><b data-k="did"></b></p>
+    <ul class="hub-stats fv-stats">
+      <li><b data-k="rate">—</b><span>Rate set that day</span></li>
+      <li><b data-k="vote">—</b><span>Votes for, against</span></li>
+      <li><b data-k="nq">—</b><span>NQ, first 30 minutes</span></li>
+    </ul>
+    <section class="nv-sec" aria-label="The statement word by word">
+      <h2>Word by word <em data-k="stDay"></em></h2>
+      <p class="nv-key"><span class="is-hot">asks for higher rates</span><span class="is-cool">asks for lower rates</span><ins>new</ins><del>taken out</del></p>
+      <div id="fvText" class="fv-text"></div>
+    </section>
+    <section class="nv-sec" aria-label="What it means for NQ">
+      <h2>What it means for NQ</h2>
+      <p data-k="nqline"></p><p data-k="nqtone"></p><p data-k="fwd"></p>
+      <p>Next Fed decision: <b data-k="next">—</b> ET.</p>
+    </section>
+    <section class="nv-sec" aria-label="Who sounds how">
+      <h2>Who sounds how <em>last 12 months</em></h2>
+      <ul id="fvWho" class="fv-who"></ul>
+    </section>
+    <section class="nv-sec" aria-label="How to read it">
+      <h2>How to read it</h2>
+      <p>Each ring is one statement, 2019 at the bottom, the newest on top. A wide ring asks for higher rates, a narrow one for lower rates. Slide to open any statement; its own sentences stand in the gap, and a drag turns to the rest. The dots around it are speeches; one with fewer than 12 such words, like a welcome or a talk on bank rules, is left out.</p>
+      <p>What it cannot tell: what the Fed will do next, or which way NQ goes. It counts words. It does not understand a joke, a chart or a press conference.</p>
+      <p class="nv-src"><span data-k="method"></span> Source: <span data-k="src"></span>. Newest statement: <span data-k="asof"></span>.</p>
+    </section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="rates.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Rates</a>
+      <a href="headlines.html">Headlines<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_fedvoice.js?v=2"></script>
+</body>
+</html>

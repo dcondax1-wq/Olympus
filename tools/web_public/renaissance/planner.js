@@ -8,21 +8,22 @@
  * placeholder and the rest keeps working. One bottom bar only: the global Olympus tab bar (restyled on this page); the Add button above it.
  * Reads: his entries on this phone (plancore.js keys), the live model from ren-live.js ('ren:data'), nq/news_week.json (the economic
  * calendar), his Money savings goals (fincore.js). Writes: only this phone's storage (planui.js). No sample data anywhere. */
-import * as C from './plancore.js?v=6';
+import * as C from './plancore.js?v=7';
 import * as F from './fincore.js?v=1';
+import * as UI from './planui.js?v=9';
 import { A, h, $, clear, now, load, save, backup, commit, snap, btn, iconBtn, field, select, seg, sheet, closeSheet, closeAll, toast, icon, ico, quickAdd, savedEl, savedNote, localEpoch, openTask, publishToday, undoLast, undoTop,
-  wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=8';
-import { renderCal, openEvent, openItem } from './plancal.js?v=10';
-import { renderProjects, openGoal, openProject } from './plangoal.js?v=8';
-import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=8';
-import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=8';
-import { renderDaily } from './wcday.js?v=12';
-import { gestures, arm } from './wcgest.js?v=3';
+  wcPanel, wcBtn, wcEmpty, textSheet, lsGet } from './planui.js?v=9';
+import { renderCal, openEvent, openItem } from './plancal.js?v=11';
+import { renderProjects, openGoal, openProject } from './plangoal.js?v=9';
+import { renderFocus, renderHabits, renderReview, tick, focusTask } from './planlife.js?v=9';
+import { renderWeekly, addWeeklyGoal, editPriorities, addWin, addWaiting, addTaskSheet, editWin, editWaiting } from './wcweek.js?v=9';
+import { renderDaily } from './wcday.js?v=13';
+import { gestures, arm } from './wcgest.js?v=4';
 
 /* ------------------------------------------------------------------ routes */
 const MAIN = {
   daily: { title: 'Today', sub: '' }, weekly: { title: 'This week', sub: '' }, tasks: { title: 'Later', sub: 'Everything not for today' },
-  goals: { title: 'Goals', sub: 'What the days and weeks add up to' }, more: { title: 'More', sub: 'Calendar, projects, habits, money, notes, settings' },
+  goals: { title: 'Goals', sub: 'What it all adds up to' }, more: { title: 'More', sub: 'Everything else, one tap away' },
 };
 const FOCUSDAY = { title: 'Day blocks', sub: '' };
 /** the header of Today / Week follows the selected day: 'Today' | 'Tomorrow' | 'Yesterday' | 'Friday'; 'This week' | 'Next week' | 'Week of Dec 21' */
@@ -49,24 +50,34 @@ function parse(hash) {
   if (OLD[k]) k = OLD[k];
   const [r, s] = k.split('/');
   if (r === 'daily') return { route: 'daily', sub: s === 'focus' ? 'focus' : '' };
+  if (r === 'x') return /^[a-z0-9][a-z0-9_-]{0,40}$/.test(s || '') ? { route: 'x', sub: s } : { route: 'more', sub: '' };   // a part's own page (plx/)
   if (r === 'more') return { route: 'more', sub: DEPT_IDS.includes(s) ? s : '' };
   return { route: MAIN[r] ? r : 'daily', sub: '' };
 }
 const hashOf = (route, sub) => '#' + route + (sub ? '/' + sub : '');
+/* the parts of plx/ that took over an older screen: while the part is on and works its page opens, otherwise the old screen does */
+const TAKES = { focus: 'focus', habits: 'habits', reviews: 'review' };
+const partOn = (id) => { try { return window.OlyPlx.parts().some((x) => x.id === id && x.on && x.page && !x.broke); } catch (e) { return false; } };
+/** part('auto/2026-12-28') opens that part's page; false when it is off, broken or not here (the caller then opens its own) */
+function part(path) { if (!partOn(String(path).split('/')[0])) return false; window.OlyPlx.go('x/' + path); return true; }
+A.part = part;
+/* a part's address may say more (#x/auto/week, #x/add?text=pay rent): it stays, so a reload and a shared link open the same thing */
+const longer = (want) => want.startsWith('#x/') && (location.hash.startsWith(want + '/') || location.hash.startsWith(want + '?'));
 let entering = false;
 /** go('weekly' | 'daily' | 'daily/focus' | 'tasks' | 'goals' | 'more' | 'more/<dept>' | an old name, params) */
 export function go(k, params) {
-  const r = parse(k);
+  const r = parse(k), tk = r.route === 'more' && TAKES[r.sub];
+  if (tk && !(params && params.old) && part(tk + (params && params.task ? '/' + params.task : ''))) return;
   if (r.route === 'more' && r.sub === 'focus' && params && params.task) { try { focusTask(params.task); } catch (e) { /* the focus module changed */ } }
   if (params && params.day && C.validDay(params.day)) A.day = params.day;
   else if (r.route === 'daily' && A.route !== 'daily') A.day = now().day;   // the Today tab always opens on today (a link to a day passes { day })
   entering = r.route !== A.route || r.sub !== A.sub;
+  if (r.route === 'x' && A.route !== 'x') X.from = hashOf(A.route, A.sub);   // the way back from a part's page
   A.route = r.route; A.sub = r.sub;
   const want = hashOf(r.route, r.sub);
-  if (location.hash !== want) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
+  if (location.hash !== want && !longer(want)) { try { history.replaceState(null, '', want); } catch (e) { location.hash = want; } }
   render(); window.scrollTo({ top: 0, behavior: 'instant' });
   const fab = $('wcAdd'); if (fab) fab.classList.remove('away');
-  const ub = $('wcUndo'); if (ub) ub.classList.remove('away');
 }
 A.go = go;
 
@@ -74,13 +85,13 @@ A.go = go;
 const MODS = {}, LOADED = {};
 /* plain quoted URLs, so tools/bump_versions.py bumps them together with the static imports of the same files (wcmore.js / wcgoals.js import
    './wctasks.js?v=N'): ONE tag per module, else a phone keeps an old copy or loads a second one (night 12-17) */
-const MOD_URL = { 'wctasks.js': './wctasks.js?v=6', 'wcgoals.js': './wcgoals.js?v=6', 'wcmore.js': './wcmore.js?v=8' };
+const MOD_URL = { 'wctasks.js': './wctasks.js?v=7', 'wcgoals.js': './wcgoals.js?v=7', 'wcmore.js': './wcmore.js?v=9' };
 function mod(name) {
   if (!MODS[name]) MODS[name] = import(MOD_URL[name]).then((m) => { LOADED[name] = m; return m; }).catch((e) => { LOADED[name] = null; console.warn('Planner: ' + name + ' did not load', e); return null; });
   return MODS[name];
 }
 function placeholder(root, what) {
-  root.appendChild(h('section', { class: 'wc-panel wc-placeholder' }, h('div', { class: 'wc-ph' }, ico('info'), h('h3', { text: what })),
+  root.appendChild(h('section', { class: 'wc-panel wc-placeholder' }, h('div', { class: 'wc-ph' }, ico('info'), h('h3', { 'aria-level': '2', text: what })),
     wcEmpty(`${what} is not available on this phone right now (it did not load). Your entries are safe on this phone; reload to try again.`, 'Back to Today', () => go('daily'))));
 }
 /** draw from a lazily loaded module: drawn now when it is ready, else a short loading line and a re-render when it arrives */
@@ -110,19 +121,49 @@ function deptTitle(id) {
   return { title: typeof t === 'string' && t ? t : (DEPT_DEF[id] || [id])[0], sub: typeof s === 'string' && s ? s : (DEPT_DEF[id] || ['', '', ''])[2] };
 }
 
+/* ------------------------------------------------------------------ the parts of plx/ (wave 12-26): small features that plug into the slots
+ * What this page needs from plx/host.js (every one optional, checked before the call; nothing here breaks when the file is missing):
+ *   start({ C, ui, A, go, toast, sheet, render })  once, before the first scan
+ *   scan(root)       after every redraw: mount what belongs in root's [data-plx] nodes that is not mounted yet, update() the rest. The nodes are
+ *                    the same objects for the whole visit (planui.js slot()), taken out and put back by a redraw, so mount only once
+ *   page(id, el)     fill the empty el with the part's own page (#x/<id>) and return { title, line } (or a promise of it), or false when there is no such part.
+ *                    Called once per visit of the page; a redraw keeps el
+ *   leave(id, el)    he left that page (stop what should not run on) */
+const X = { host: undefined, id: '', el: null, info: null, from: '#daily' };
+function hostCall(fn, ...a) { try { const f = X.host && X.host[fn]; return typeof f === 'function' ? f(...a) : undefined; } catch (e) { console.warn('Planner parts: ' + fn, e); return undefined; } }
+function loadHost() {
+  import('./plx/host.js?v=1').then((m) => { X.host = m.default && typeof m.default === 'object' ? { ...m.default, ...m } : m; }).catch(() => { X.host = null; }).then(() => {
+    import('./plx/add.js?v=1').then((m) => { ADD = m; }).catch(() => {});   // ahead of time: the tap itself opens it, so the iPhone keyboard comes up
+    hostCall('start', { C, ui: UI, A, go, toast, sheet, render, cold: X.cold }); hostCall('scan', $('view')); if (A.route === 'x') { X.id = ''; render(); }
+    /* opened straight on #more/focus, /habits or /reviews: the part's page takes over as soon as the list of parts is here */
+    const at = A.route === 'more' ? A.sub : ''; let n = 0;
+    const take = () => { if (!TAKES[at] || A.route !== 'more' || A.sub !== at || /^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName)) return; if (!part(TAKES[at]) && ++n < 30) setTimeout(take, 100); }; take();
+  });
+}
+function xPage(root) {
+  if (X.id === A.sub && X.el) { if (X.el.parentNode !== root) { clear(root); root.appendChild(X.el); } return; }
+  clear(root); if (X.host === undefined) { root.appendChild(h('p', { class: 'wc-meta', style: 'padding:12px 2px', text: 'Loading…' })); return; }
+  X.id = A.sub; X.info = null; const el = X.el = h('div', { class: 'wc-x wc-stack' }), id = X.id; root.appendChild(el);
+  const none = () => { if (X.el !== el) return; clear(el); el.appendChild(wcEmpty('This part is not on this phone yet. Everything you saved is safe.', 'Back to Today', () => go('daily'))); };
+  Promise.resolve(hostCall('page', id, el)).then((r) => { if (X.el !== el) return; if (!r) { if (!el.firstChild) none(); return; } X.info = r; head(); }, none);
+}
+function xLeave() { if (X.el && (A.route !== 'x' || A.sub !== X.id)) { hostCall('leave', X.id, X.el); X.el = null; X.id = ''; X.info = null; } }
+
 /* ------------------------------------------------------------------ header + nav + the view */
 function head() {
-  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js); the other four keep the plain header
+  const td = A.route === 'daily' && A.sub !== 'focus', H = document.documentElement;   // Today wears the horizon (planner.html #wcDawn, wcdawn.js?v=6); the other four keep the plain header
   if ((H.dataset.pl === 'today') !== td) { H.dataset.pl = td ? 'today' : 'page'; $('main').classList.toggle('hs', td); if (window.OlyTheme && window.OlyTheme.paint) window.OlyTheme.paint(); }
+  H.dataset.route = A.route;
   const day = C.validDay(A.day || '') ? A.day : now().day;
   const d = A.route === 'daily' ? (A.sub === 'focus' ? { title: FOCUSDAY.title, sub: dayHead(day).title === 'Today' ? 'Today · ' + C.dayLong(day) : C.dayLong(day) } : { title: dayHead(day).title, sub: C.dayShort(day) })
-    : A.route === 'weekly' ? weekHead(day) : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
-  $('wcTitle').textContent = d.title; $('wcSub').textContent = d.sub || '';
+    : A.route === 'weekly' ? weekHead(day) : A.route === 'x' ? { title: (X.info && X.info.title) || A.sub[0].toUpperCase() + A.sub.slice(1).replace(/[-_]/g, ' '), sub: '' } : A.route === 'more' && A.sub ? deptTitle(A.sub) : MAIN[A.route];
+  $('wcTitle').textContent = d.title; clear($('wcSub')); { const m = td && /^(\S+ )(\S+ )(\d+)$/.exec(d.sub || ''); if (m) $('wcSub').append(m[1], h('span', { class: 'mo', text: m[2] }), m[3]); else $('wcSub').textContent = d.sub || ''; }   // the month steps aside while Undo stands in the row
   const bk = $('wcBack'), toDay = A.route === 'daily' && A.sub === 'focus';
-  bk.hidden = !((A.route === 'more' && A.sub) || toDay);
-  bk.setAttribute('href', toDay ? '#daily' : '#more'); if (bk.lastChild) bk.lastChild.textContent = toDay ? 'Today' : 'More';
+  const from = A.route === 'x' ? parse(X.from) : null, up = toDay ? ['#daily', 'Today'] : from && from.route !== 'x' ? [X.from, from.sub && from.route === 'more' ? deptTitle(from.sub).title : from.route === 'weekly' ? 'Week' : MAIN[from.route].title] : ['#more', 'More'];
+  bk.hidden = !((A.route === 'more' && A.sub) || toDay || A.route === 'x');
+  bk.setAttribute('href', up[0]); if (bk.lastChild) bk.lastChild.textContent = up[1];
   try { document.title = `${d.title} · Olympus`; } catch (e) { /* ok */ }
-  document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === A.route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.querySelectorAll('#wcNav a').forEach((a) => { if (a.dataset.r === (A.route === 'x' ? 'more' : A.route)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   navInd();
 }
 /** the nav's sliding indicator (day-1218-planner): one soft pill under the current destination that glides there (transform only, wc.css);
@@ -138,14 +179,30 @@ function navInd(still) {
   ind.style.width = a.offsetWidth + 'px'; ind.style.height = a.offsetHeight + 'px'; ind.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
   if (!glide) { ind.classList.add('on'); requestAnimationFrame(() => requestAnimationFrame(() => ind.classList.add('glide'))); }
 }
+/* the round JARVIS button (jarvis/anywhere.js looks for a spot free of controls): on these pages of words it also stays off the words. The first
+   spot up the right edge with nothing of the page under it, else it is not there (JARVIS is in the tab bar too) */
+let jarT = 0;
+const jarSoon = (ms) => { clearTimeout(jarT); jarT = setTimeout(jar, ms || 380); };
+function jar() {
+  const host = $('jarvis-any'), b = host && host.shadowRoot && host.shadowRoot.querySelector('.b'), H = document.documentElement; if (!b || host.hasAttribute('data-open') || A.drag) return;
+  const cs = getComputedStyle(b), base = innerHeight - parseFloat(cs.bottom) - 56, x0 = H.clientWidth - parseFloat(cs.right) - 60, x1 = x0 + 64, R = [], seen = (e) => (e.checkVisibility ? e.checkVisibility() : !!e.offsetParent);   // not what lies in a closed fold
+  const take = (r) => { if (r.width && r.height && r.right > x0 && r.left < x1 && r.bottom > 0 && r.top < innerHeight) R.push([r.top, r.bottom]); };
+  document.querySelectorAll('.tabbar, .wc-fab:not(.away), .wc-undo:not([hidden]):not(.away), .toast, #main :is(button, a, input, select, summary, svg)').forEach((e) => { if (seen(e)) take(e.getBoundingClientRect()); });
+  const w = document.createTreeWalker($('main'), NodeFilter.SHOW_TEXT); while (w.nextNode()) { const n = w.currentNode; if (!n.data.trim() || !seen(n.parentElement)) continue; const g = document.createRange(); g.selectNodeContents(n); for (const r of g.getClientRects()) take(r); }
+  let y = 0; while (y < 150 && R.some(([a, z]) => a < base - y + 66 && z > base - y - 10)) y += 8;
+  const ok = y < 150; if (ok) H.style.setProperty('--wc-jy', -y + 'px'); H.classList.toggle('wc-jhide', !ok);
+  if (!H.classList.contains('wc-jok')) setTimeout(() => H.classList.add('wc-jok'), 520);   // the first time it goes to its spot unseen: it never slides up over the tab bar
+}
 function render() {
   if (A.drag) { A.drag.late = true; return; }   // never redraw under his thumb: the drop draws
   head();
-  const root = $('view'), y = window.scrollY; clear(root);
+  const root = $('view'), y = window.scrollY, had = document.activeElement, inSlot = had && had.closest && had.closest('[data-plx]');
+  xLeave(); if (A.route !== 'x') clear(root);
   root.classList.toggle('wc-dense', A.route === 'weekly' || A.route === 'daily');   // a hook for Today / Week (rows are 48 px everywhere since night 12-17)
   if (entering) { entering = false; root.classList.add('enter'); setTimeout(() => root.classList.remove('enter'), 600); }   // the sections rise in turn (wc.css, 30 ms apart)
   try {
-    if (A.route === 'weekly') renderWeekly(root);
+    if (A.route === 'x') xPage(root);
+    else if (A.route === 'weekly') renderWeekly(root);
     else if (A.route === 'daily') renderDaily(root);
     else if (A.route === 'tasks') lazy(root, 'wctasks.js', 'Tasks', (m) => (typeof m.renderTasks === 'function' ? m.renderTasks(root) : false));
     else if (A.route === 'goals') lazy(root, 'wcgoals.js', 'Goals', (m) => (typeof m.renderGoals === 'function' ? m.renderGoals(root) : false));
@@ -157,10 +214,11 @@ function render() {
     console.error(e); clear(root);
     root.appendChild(wcEmpty('This part could not be drawn: ' + (e && e.message ? e.message : 'error') + '. Your entries are safe on this phone.', 'Back to Today', () => go('daily')));
   }
-  arm(root);
+  arm(root); if (X.host) hostCall('scan', root);
+  if (inSlot && had.isConnected && document.activeElement !== had) { try { had.focus({ preventScroll: true }); } catch (e) { /* gone */ } }   // he was typing in a part: the redraw put it back
   head();   // a lazily loaded department may name itself
   const sv = $('wcSaved'); if (sv) savedNote(sv); else root.appendChild(savedEl());   // the page's one "Saved on this phone" note, under the view
-  window.scrollTo({ top: y, behavior: 'instant' });
+  window.scrollTo({ top: y, behavior: 'instant' }); jarSoon();
 }
 A.render = render;
 
@@ -193,7 +251,12 @@ function openSearch() {
 }
 
 /* ------------------------------------------------------------------ quick create: task, event, weekly goal, priority, win, waiting-on */
+let ADD = null;
 function openCreate() {
+  if (ADD && partOn('add')) {   // one box that reads plain sentences (plx/add.js); the six kinds below stay the way in without it
+    const d = A.day || now().day, ws = C.weekStart(d);
+    try { ADD.openAdd({ C, ui: UI }, d, { full: { event: (p) => openEvent(null, { day: p.due || d, start: p.time }), priority: () => editPriorities(ws), goal: () => addWeeklyGoal(ws), win: () => addWin(), waiting: () => addWaiting() } }); return; } catch (e) { console.warn('Planner: Add', e); closeAll(); }
+  }
   const T = now(), day = A.day || T.day;
   const items = [
     ['checkbox', 'Task', 'Type it the way you talk: "call Joe fri 3pm"', () => addTaskSheet()],
@@ -278,22 +341,24 @@ function boot() {
   try { A.fin = (F.load().goals || []); } catch (e) { A.fin = []; }
   A.openGoal = A.openGoal || ((id) => openGoal(id)); A.openProject = A.openProject || ((id) => openProject(id));
   A.day = now().day;
+  X.cold = location.hash;   // the whole address (#x/auto/week), before the next line shortens it
   const r = parse(location.hash); A.route = r.route; A.sub = r.sub;
-  if (location.hash !== hashOf(r.route, r.sub)) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
+  if (location.hash !== hashOf(r.route, r.sub) && !longer(hashOf(r.route, r.sub))) { try { history.replaceState(null, '', hashOf(r.route, r.sub)); } catch (e) { /* file:// */ } }
   $('wcSearch').addEventListener('click', openSearch);
   $('wcAdd').addEventListener('click', openCreate);
-  const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
+  const und = $('wcUndo'); A.onUndo = (x) => { und.hidden = !x; document.documentElement.classList.toggle('un-on', !!x); if (A.route !== 'daily') navInd(true); und.setAttribute('aria-label', x ? 'Undo: ' + x.label : 'Undo'); };
   A.onUndo(undoTop()); und.addEventListener('click', () => { undoLast(); });
   gestures($('view'));
-  /* the Add button tucks away while he scrolls down (it never covers the row he is reaching for) and comes back when he scrolls back up a
-     little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
+  /* 'away' = he is reading down the page: Add stands small in the bar on top (wc.css, wave 12-26). It ends when he scrolls back up a little, near the top, at the end of the page, or when it gets the keyboard focus. The anchor moves with the scroll in the current
      direction and the state flips only after 48 px down / 24 px up, so slow scrolling works too. */
   const fab = $('wcAdd'); let anchor = window.scrollY || 0;
-  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); $('wcUndo').classList.toggle('away', on); } anchor = window.scrollY || 0; };
+  const setAway = (on) => { if (fab.classList.contains('away') !== on) { fab.classList.toggle('away', on); } anchor = window.scrollY || 0; };
   fab.addEventListener('focus', () => setAway(false));
-  const top = () => document.documentElement.classList.toggle('dw-top', (window.scrollY || 0) < 40); top();   // Today: where Add sits (wcdawn.css)
+  const top = () => { const H = document.documentElement, was = H.classList.contains('dw-top'), on = (window.scrollY || 0) < 40; H.classList.toggle('dw-top', on); if (was !== on && H.dataset.pl === 'page') navInd(true); }; top();   // Today: where Add sits (wcdawn.css)
+  new MutationObserver(() => jarSoon(260)).observe($('main'), { childList: true, subtree: true });   // a part changed what it shows
+  [2500, 5000, 9000].forEach((ms) => setTimeout(() => jarSoon(), ms));   // it comes when the page is idle
   addEventListener('scroll', () => {
-    top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
+    document.documentElement.classList.add('wc-jhide'); jarSoon(); top(); const y = window.scrollY || 0, away = fab.classList.contains('away');
     if (y < 40 || y + innerHeight >= document.documentElement.scrollHeight - 160) { if (away) setAway(false); anchor = y; return; }
     if (!away) { if (y - anchor > 48) setAway(true); else if (y < anchor) anchor = y; }
     else if (anchor - y > 24) setAway(false); else if (y > anchor) anchor = y;
@@ -311,8 +376,8 @@ function boot() {
      reads the store again before he can change anything (a stale copy would otherwise be saved over what the other page wrote) */
   addEventListener('pageshow', (e) => { if (e.persisted) { load(); render(); } });
   /* the message after a change already carries Undo: the round button waits until it is gone (wcdawn.css) */
-  new MutationObserver(() => { const b = document.querySelector('#toast button'); document.documentElement.classList.toggle('un-said', !!b && b.textContent === 'Undo'); }).observe(document.body, { childList: true });
-  render();
+  new MutationObserver(() => { if ($('jarvis-any') && !document.documentElement.classList.contains('wc-jok')) jarSoon(700); const b = document.querySelector('#toast button'); document.documentElement.classList.toggle('un-said', !!b && b.textContent === 'Undo'); }).observe(document.body, { childList: true });
+  render(); loadHost();
   /* the other departments warm up in the background once the landing page is drawn (they are small; no request leaves this site) */
   setTimeout(() => { mod('wctasks.js'); mod('wcgoals.js'); mod('wcmore.js'); }, 900);
   getJSON('../pc_off.json').then((j) => { A.pcOff = j && Array.isArray(j.days) ? j.days : []; if (A.route === 'daily' && calm()) render(); });
@@ -326,11 +391,15 @@ function boot() {
   setInterval(() => { try { tick(); } catch (e) { /* the focus module changed */ } }, 1000);
   setInterval(reminders, 20000);
   let lastDay = now().day, lastMin = -1;
-  setInterval(() => {
+  const turn = () => {
     const T = now();
-    if (T.day !== lastDay) { if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
+    const f = document.activeElement, mid = f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.value && $('view').contains(f);   // half a line typed at midnight is not thrown away
+    if (T.day !== lastDay) { if (mid) return; if (A.day === lastDay) A.day = T.day; lastDay = T.day; publishToday(); render(); return; }
     if (A.route === 'daily' && T.min !== lastMin && calm()) { lastMin = T.min; if (T.min % 5 === 0 || (!A.sub && window.scrollY < 500)) render(); }   // every minute while the horizon shows the time   // the now-marker and Next Up stay true
-  }, 30000);
+  };
+  setInterval(turn, 30000);
+  /* the phone froze this page in his pocket: the day and the time are right the moment it is back, not half a minute later (he may tap at once) */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) turn(); }); addEventListener('focus', turn);
   window.PLANNER = { ready: () => true, A, C, go };
 }
 boot();

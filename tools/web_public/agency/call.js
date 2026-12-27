@@ -271,6 +271,11 @@ function renderOutcomes(L, b) {
       const x = h('button', 'btn' + (k === 'won' ? ' good' : ''), label); x.type = 'button'; x.dataset.out = k; x.disabled = lock;
       x.addEventListener('click', () => outcome(k)); more.appendChild(x);
     }
+    if (!lock) {   // the closing room (offers/close.html): a plain link; the business rides behind the #, which never leaves this phone
+      const r = h('a', 'btn', 'Make the proposal'); r.id = 'toRoom';
+      r.href = 'offers/close.html#from=' + encodeURIComponent(JSON.stringify({ name: L.name, contact: L.contact, phone: C.prettyPhone(L.phone), email: L.email, city: L.city, state: L.state, zip: L.zip, website: L.website, trade: L.category || L.trade, noEmail: !!L.emailOptOut, sample: C.isFictional(L.phone) }));
+      more.appendChild(r);
+    }
   }
 }
 

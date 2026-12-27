@@ -1315,7 +1315,7 @@
     const base = out.sets[0], ok = out.sets.slice(1).filter((x) => x.net > base.net && x.ruin != null && x.ruin <= 0.05);
     const pick = ok.length ? ok.reduce((a, b) => (b.net > a.net ? b : a)) : null, rp = (x) => (!x.ruin ? '0%' : Math.round(x.ruin * 100) + '%');
     out.pick = pick ? pick.id : null;
-    out.recommend = pick ? `The data supports ${pick.name.split(' · ')[0]}: ${usdA(pick.net, true)} after fees on the past bets and a ${rp(pick)} chance of ruin, against ${usdA(base.net, true)} and ${rp(base)} as the bot is. The band was picked after looking at these bets: try it on paper first.`
+    out.recommend = pick ? `Looking back, ${pick.name.split(' · ')[0]} would have done best: ${usdA(pick.net, true)} after fees on the past bets and a ${rp(pick)} chance of ruin, against ${usdA(base.net, true)} and ${rp(base)} as the bot is. The band was picked after looking at these same bets, so this proves nothing: paper only.`
       : 'Keep the bot as it is: none of the three rule sets beats it on the past bets with a ruin chance under 5%.';
     return out;
   }
@@ -1461,10 +1461,12 @@
   // s $ a bet, td [bets, won, net] today, l last 10 'WLW..', wk / dd [$ used, stop], wr [bets, % won], lp loop). Without it: the $55 rule
   // + the next window computed here (weekdays: London 10:15 = gold DOWN, 16:45 ET = gold + silver UP; Thanksgiving/early closes skip the evening).
   const K8 = { nx: null, tm: 0 };
+  let NY_DAY = null;
+  const TZ_FMT = {};   // one formatter a time zone: building it is the slow part
   function tzEpoch(y, mo, d, h, mi, tz) {            // the epoch (ms) of a wall time in a time zone, no library
     let g = Date.UTC(y, mo, d, h, mi);
     for (let k = 0; k < 2; k++) {
-      const p = {}; for (const x of new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(g))) p[x.type] = +x.value || 0;
+      const p = {}; for (const x of (TZ_FMT[tz] = TZ_FMT[tz] || new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })).formatToParts(new Date(g))) p[x.type] = +x.value || 0;
       g += Date.UTC(y, mo, d, h, mi) - Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute);
     }
     return g;
@@ -1474,7 +1476,7 @@
     try {
       for (let a = 0; a < 9; a++) {
         const t = new Date(now + a * 86400000), p = {};
-        for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(t)) p[x.type] = x.value;
+        for (const x of (NY_DAY = NY_DAY || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })).formatToParts(t)) p[x.type] = x.value;
         if (p.weekday === 'Sat' || p.weekday === 'Sun') continue;
         const y = +p.year, mo = +p.month - 1, d = +p.day, iso = `${p.year}-${p.month}-${p.day}`;
         const c = [];
@@ -1519,10 +1521,10 @@
     const s = Math.round((W.t + 20000 - now) / 1000);
     const hh = Math.floor(Math.max(0, s) / 3600), mm = Math.floor((Math.max(0, s) % 3600) / 60), ss = Math.max(0, s) % 60;
     const pad = (v) => String(v).padStart(2, '0');
-    const names = W.legs.map((L) => L.n).join(' + ');
-    big.textContent = s > 0 ? `${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}` : 'betting now';
-    if (lab) lab.textContent = s > 0 ? `Next live bet: ${names}` : `In the window: ${names}`;
-    if (at) at.textContent = `${W.today ? 'today' : W.D.wd + ' ' + W.D.md} ${k8HM(W.t)} ET (the bot buys at +20 s; results at ${k8HM(W.t + 900000)} ET)`;
+    const names = W.legs.map((L) => L.n).join(' + '), isLv = !!(KLV.j && KLV.j.st === 'live');
+    big.textContent = s > 0 ? `${hh ? hh + ':' : ''}${pad(mm)}:${pad(ss)}` : isLv ? 'betting now' : 'recording now';
+    if (lab) lab.textContent = s > 0 ? `${isLv ? 'Next live bet' : 'Next paper bet'}: ${names}` : `In the window: ${names}`;
+    if (at) at.textContent = `${W.today ? 'today' : W.D.wd + ' ' + W.D.md} ${k8HM(W.t)} ET (${isLv ? 'the bot buys' : 'written down, no money,'} at +20 s; results at ${k8HM(W.t + 900000)} ET)`;
     const st = KLV.j && KLV.j.st, live = st === 'live', left = k8Left(), cost = k8Cost();
     const fit = Math.max(0, Math.floor(Math.min(left[0][1], left[1][1], left[2][1]) / cost + 1e-9));
     const used = num(arr(K8D.k && K8D.k.td)[0]) || 0, slots = Math.max(0, 3 - (W.today ? used : 0));
@@ -1536,11 +1538,11 @@
       : will <= 0 ? `<p class="k8d-w stop"><b>It will NOT bet:</b> ${fit <= 0 ? 'a stop is reached (no $2.50 bet fits in the $ left below)' : 'today\'s 3 bets are used'}.</p>`
         : `<p class="k8d-w live"><b>At ${esc(k8HM(W.t))}:20 ET it buys ${will < n ? will + ' of ' : ''}${esc(names)}</b>: ${W.legs.map((L) => (L.n.indexOf('DOWN') >= 0 ? 'NO' : 'YES')).join(' / ')}, about 4-6 contracts each at up to 70¢, at most $2.50 a bet (+ 7-9¢ fee). It skips a bet if the price is over 70¢ or a stop would be passed. A push comes when it is in, and one with the result.</p>`;
     const legs = W.legs.map((L) => {
-      const f = fair[L.c], p = num(f.last_c), fc = num(f.fair_c), ed = p != null && fc != null ? Math.round(fc) - Math.round(p) : null;
+      const f = fair[L.c], p = num(f.last_c), fc = k8Since(f).fair, ed = p != null && fc != null ? Math.round(fc) - Math.round(p) : null;
       return `<li data-leg="${esc(L.c)}"><span>${esc(L.n)}</span><span>last ${esc(k8c(p))} · fair ${esc(k8c(fc))}${ed == null ? '' : ` · <b class="${ed > 0 ? 'k8-g' : 'k8-r'}">${ed > 0 ? '+' : ed < 0 ? MINUS : ''}${Math.abs(ed)}¢</b>`}</span></li>`;
     }).join('');
     const rows = left.map(([t, l, s]) => `<div><dt>${esc(t)}</dt><dd class="${l < cost ? 'red' : l < 2 * cost ? 'hot' : ''}">${esc(usd(l))} <i>of ${esc(usd(s))}</i></dd></div>`).join('');
-    x.innerHTML = what + `<ul class="k8d-l" id="k8d-legs">${legs}</ul><p class="krw-f">Last = what Kalshi takers paid at +20 s on the leg's last day${K8D.j && typeof K8D.j.through === 'string' ? ' (Kalshi numbers through ' + esc(K8D.j.through.slice(5, 10)) + ')' : ' (no Kalshi numbers on this site yet)'}; fair = where the bet breaks even (its win rate minus the fee).</p>`
+    x.innerHTML = what + `<ul class="k8d-l" id="k8d-legs">${legs}</ul><p class="krw-f">Last = what Kalshi takers paid at +20 s on the leg's last day${K8D.j && typeof K8D.j.through === 'string' ? ' (Kalshi numbers through ' + esc(K8D.j.through.slice(5, 10)) + ')' : ' (no Kalshi numbers on this site yet)'}; fair = where the bet breaks even (its win rate since the clock was found, minus the fee).</p>`
       + `<p class="k8w-h">Left before each stop</p><dl class="krw-g k8d-s" id="k8d-s">${rows}</dl>`
       + `<p class="krw-f" id="k8d-fit">Room for <b>${esc(fmtN(fit))}</b> more $2.50 bet${fit === 1 ? '' : 's'} before the tightest stop${W.today ? `; ${esc(fmtN(slots))} of today's 3 left` : ''}.</p>`;
   }
@@ -1608,9 +1610,9 @@
     if (ag) { const a = j ? rwAge({ updated: j.u }) : null, t = !a ? 'not published yet: no PC data' : sil ? `PC silent: last news ${a.s}` : st === 'stopped' && j.why ? `stopped: ${String(j.why).slice(0, 40)} · ${a.s}` : `PC data ${a.s}`; if (ag.textContent !== t) { ag.textContent = t; ag.className = 'k8t-age' + (!a || a.old || st === 'stopped' ? ' old' : a.quiet ? ' quiet' : ''); } }
     const W = k8NextLive(now), nx = $('#k8top-next');
     if (nx) {
-      let t = 'Next: no live window this week';
+      let t = 'Next: no window this week';
       if (W) { const s = Math.round((W.t + 20000 - now) / 1000), hh = Math.floor(Math.max(0, s) / 3600), mm = Math.floor((Math.max(0, s) % 3600) / 60), ss = Math.max(0, s) % 60;
-        t = `Next: ${W.legs.map((L) => L.n).join(' + ')} · ${W.today ? '' : W.D.wd + ' '}${k8HM(W.t)} ET · ${s > 0 ? `in ${hh ? hh + ':' : ''}${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : 'betting now'}`; }
+        t = `Next: ${W.legs.map((L) => L.n).join(' + ')} · ${W.today ? '' : W.D.wd + ' '}${k8HM(W.t)} ET · ${s > 0 ? `in ${hh ? hh + ':' : ''}${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : st === 'live' ? 'betting now' : 'recording now'}`; }
       if (nx.textContent !== t) nx.textContent = t;
     }
     const R = k8Rows(now), day = k8Day(now).md, lg = arr(k.lg).filter(Array.isArray);
@@ -1785,9 +1787,10 @@
         o: m && +m[1] < 24 && +m[2] < 60 ? [+m[1], +m[2]] : L.o, x });
     });
   }
+  let K8_DAY = null;
   function k8Day(ms) {                               // the New York date of a moment
     const p = {};
-    for (const x of new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' }).formatToParts(new Date(ms))) p[x.type] = x.value;
+    for (const x of (NY_DAY = NY_DAY || new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' })).formatToParts(new Date(ms))) p[x.type] = x.value;
     return { y: +p.year, mo: +p.month - 1, d: +p.day, iso: `${p.year}-${p.month}-${p.day}`, wd: p.weekday, md: `${p.month}-${p.day}` };
   }
   const k8HM = (ms) => { try { return new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'America/New_York', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }); } catch (_) { return ''; } };
@@ -1831,22 +1834,35 @@
     });
   }
   const k8c = (x) => (x == null ? '–' : Math.round(x) + '¢');
+  // the break-even price of a leg from the days AFTER the clock was found (k8.json `since`, tools/kalshi_k8_feed.py): the months it was
+  // found in were picked for winning, so their win rate is not a test. An old file without `since` = its whole record, and it says so
+  function k8Since(x) {
+    const s = isObj(x) && isObj(x.since) && num(x.since.fair_c) != null ? x.since : null;
+    if (s) return { fair: num(s.fair_c), txt: `won ${fmtN(num(s.won) || 0)} of ${fmtN(num(s.n) || 0)} since it was found` };
+    return { fair: num(x && x.fair_c), txt: num(x && x.n) ? `won ${fmtN(num(x.won) || 0)} of ${fmtN(num(x.n))}, the months it was found in included` : '' };
+  }
+  function k8Luck() {                                // one plain line: how the three bets did since the find, and whether that can be luck
+    const s = K8D.j && isObj(K8D.j.pool) && isObj(K8D.j.pool.since) ? K8D.j.pool.since : null;
+    if (!s || !num(s.n) || num(s.rate_lo) == null || num(s.avg_c) == null) return '';
+    const need = num(s.avg_c) + 100 * (num(s.rate) || 0) - (num(s.fair_c) || 0), lo = num(s.rate_lo) * 100, hi = num(s.rate_hi) * 100;
+    return `<p class="krw-f" id="k8s-luck">Since the clock was found (${esc(String(s.from || '').slice(5, 10))}): won ${fmtN(num(s.won))} of ${fmtN(num(s.n))}, needs ${Math.round(need)}% to break even, true rate somewhere from ${Math.round(lo)}% to ${Math.round(hi)}%. ${lo <= need ? 'It can still be luck.' : 'Better than luck so far, on few bets.'}</p>`;
+  }
   function k8Price(now) {                            // per live leg: paid today (our bet) or Kalshi's last price at +20 s, vs the break-even (fair) price
     const W = k8Rows(now), day = k8Day(now).md, lg = arr(K8D.k && K8D.k.lg);
     const rows = k8Legs().filter((L) => L.live).map((L) => {
       let mine = null;
       for (const b of lg) if (Array.isArray(b) && b[0] === L.c && b[1] === day && num(b[3]) != null) mine = b;
-      const paid = mine ? num(mine[3]) : num(L.x.last_c), fair = num(L.x.fair_c);
+      const paid = mine ? num(mine[3]) : num(L.x.last_c), sn = k8Since(L.x), fair = sn.fair;
       if (fair == null) return '';
       const r = W && W.rows.filter((x) => x.L.c === L.c)[0], ed = paid == null ? null : Math.round(fair) - Math.round(paid);
       const from = mine ? 'our bet today' : L.x.last_day ? `Kalshi, ${String(L.x.last_day).slice(5, 10)}` : 'Kalshi';
       return `<li data-leg="${esc(L.c)}"><span>${esc(L.n)} ${esc(r ? k8HM(r.t) : '')} <i>${esc(from)}</i></span>`
-        + `<span>paid ${esc(k8c(paid))} · fair ${esc(k8c(fair))}${ed == null ? '' : ` · <b class="${ed > 0 ? 'k8-g' : 'k8-r'}">edge ${ed > 0 ? '+' : ed < 0 ? MINUS : ''}${Math.abs(ed)}¢</b>`}</span></li>`;
+        + `<span>paid ${esc(k8c(paid))} · fair ${esc(k8c(fair))}${ed == null ? '' : ` · <b class="${ed > 0 ? 'k8-g' : 'k8-r'}">gap ${ed > 0 ? '+' : ed < 0 ? MINUS : ''}${Math.abs(ed)}¢</b>`}</span>${sn.txt ? `<i class="k8p-n">${esc(sn.txt)}</i>` : ''}</li>`;
     }).filter(Boolean);
     if (!rows.length) return '';
     const th = K8D.j && typeof K8D.j.through === 'string' ? K8D.j.through.slice(0, 10) : '';
     return `<div class="k8p" id="k8s-pf"><p class="k8w-h">Price vs fair (fair = where the bet breaks even after the fee)</p><ul>${rows.join('')}</ul>`
-      + `<p class="krw-f">Fair prices from Kalshi's public results${th ? ' through ' + esc(th) : ''}, not our bets.</p></div>`;
+      + `<p class="krw-f">Fair prices from Kalshi's public results${th ? ' through ' + esc(th) : ''}, not our bets. A handful of bets each: a gap can be luck.</p>${k8Luck()}</div>`;
   }
   function k8Log(now) {                              // the last 5 bets in plain words, newest first
     const lg = K8D.k && Array.isArray(K8D.k.lg) ? K8D.k.lg.filter(Array.isArray) : null;
@@ -1878,7 +1894,7 @@
     const W = R.win * 100, C = R.creep * 100;
     const lv = (x, bad, watch) => (x == null ? -1 : bad(x) ? 2 : watch(x) ? 1 : 0);
     const a = [lv(r30, (x) => x < W, (x) => x < W + 5), lv(r60, (x) => x < W, (x) => x < W + 5), lv(p30, (x) => x > C, (x) => x > C - 5)];
-    const worst = Math.max.apply(null, a), V = ['Healthy', 'Watch', 'OFF line crossed'][worst], vc = ['ok', 'watch', 'off'][worst];
+    const worst = Math.max.apply(null, a), V = ['Above the stop line', 'Watch', 'OFF line crossed'][worst], vc = ['ok', 'watch', 'off'][worst];
     const lc = ['ok', 'watch', 'off'], row = (t, v, i, line) => `<span>${t}</span><b class="${a[i] < 0 ? '' : lc[a[i]]}">${v}</b><span>${line}</span>`;
     const pc = (x) => (x == null ? 'not enough yet' : Math.round(x) + '%');
     const why = worst === 2 ? (a[2] === 2 ? ' Paying too much: the edge is gone at these prices.' : ' Winning too little.') + (src.startsWith('our') ? ` The bot switches itself OFF${num(arr(K8D.k.wr)[0]) != null && num(arr(K8D.k.wr)[0]) < R.after ? ` once it has ${fmtN(R.after)} bets` : ''}.` : '')

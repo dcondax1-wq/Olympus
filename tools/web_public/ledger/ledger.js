@@ -55,6 +55,7 @@ function knownAccounts() {
 // their fee too, at the owner's price for that plan (rules.json plans), so the Ledger's net matches Hera and the money cards ($197.80, not $134.80)
 function extraFees(today) {
   const out = [];
+  if (C.truthEntries(S.truth, today)) return out;      // the confirmed purchases already have every eval
   for (const a of S.extra || []) {
     const plan = S.rules && S.rules.plans ? S.rules.plans[a.size === '50K' ? 'builder_50k' : 'builder_25k'] : null, price = plan ? C.num(plan.price_owner) : null;
     if (price == null || price <= 0 || (S.rules && S.rules.accounts && S.rules.accounts[a.id])) continue;
@@ -63,8 +64,10 @@ function extraFees(today) {
   return out;
 }
 function recalc() {
-  const today = S.today, auto = C.autoEntries({ home: S.home, rules: S.rules }, today).concat(extraFees(today)), merged = C.merge(S.st, auto, today);
+  const today = S.today, auto = C.autoEntries({ home: S.home, rules: S.rules, truth: S.truth }, today).concat(extraFees(today)), merged = C.merge(S.st, auto, today);
   let list = merged.list, feed = S.feed, known = knownAccounts();
+  for (const a of auto) if (a.name && a.kind === 'fee' && !known.some((x) => x.id === a.acct)) known.push({ id: a.acct, name: a.name, stage: 'eval', profit: null, status: '' });
+  for (const t of C.truthAccounts(S.truth)) { const k = known.find((x) => x.id === t.id); if (k) { k.stage = t.stage; k.profit = t.profit; k.status = ''; k.day = t.day; if (t.stage === 'funded') k.name = k.name.replace(' eval (', ' funded ('); } }
   S.demo = S.st.entries.length === 0 && merged.auto.length === 0 && !feed && !!S.fixture;
   if (S.demo) {
     const fx = S.fixture, off = (o) => C.addDays(today, o);
@@ -86,7 +89,7 @@ function planCheck(rv) {
   rows.id = id;
   const msg = h('p', demo || rv.state === 'before' ? '' : 'strong', demo ? 'These are example numbers, so the plan check waits for your own entries.' : rv.verdict);
   msg.id = 'planCheckMsg';
-  const head = h('p', 'strong', `Expected vs actual cash so far this year (the Money plan starts ${rv.start})`); head.id = 'planCheckHead';
+  const head = h('p', 'strong', `Expected vs actual cash so far this year (the Money plan starts ${rv.start.replace(/^(\d{4})-(\d\d)-(\d\d)$/, (z, y, m, d) => ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][m - 1] + " " + Number(d))})`); head.id = 'planCheckHead';
   return [head, rows, msg];
 }
 function beText(be) {
@@ -109,7 +112,7 @@ function renderHero() {
   const sc = S.scene;
   if (sc) {
     sc.set({ net: t.net });
-    $('coinNote').textContent = t.net > 0 ? `${sc.coins()} coins in the vault: 1 coin = $${sc.unit()}.` : 'No coins: the vault is empty while your net is at or below zero.';
+    $('coinNote').textContent = t.net > 0 ? `${sc.coins()} coins in the vault: 1 coin = $${sc.unit()}.` : 'The vault fills once more has come in than gone out.';
   } else $('coinNote').textContent = '';
 }
 
@@ -130,6 +133,14 @@ function snapCard(m, t) {
 /** the Scoreboard (2026-11-13): the site's money/scoreboard.json (tools/money_scoreboard.py) = every money source in one place, read only, with ages */
 function scoreCard() {
   const v = SB.view(S.score, Date.now() / 1000), title = 'Every money source, in real $';
+  if (!v.ok && S.truth) {                                       // the published money file has the same four numbers, never added together
+    const T = S.truth, okv = (b, k) => (b && b.state === 'ok' ? C.num(b[k]) : null), m = (x) => (x == null ? 'waiting' : C.money(x));
+    const net = okv(T.net, 'usd'), open = okv(T.open, 'total');
+    const c = foldCard(title, m(net), h('p', 'strong', 'Only real cash counts here. Practice profit is shown but never added in.'),
+      kv([['Paid to you', m(okv(T.realized, 'total')), ''], ['Spent on evals', m(okv(T.spent, 'confirmed_total')), ''], ['Net real money', m(net), net < 0 ? 'neg' : 'pos'], ['Practice account profit (not money)', m(open), '']]),
+      h('p', '', `From the confirmed purchase and payout files, built ${String(T.asof || '').slice(0, 10) || 'date unknown'}.`));
+    c.id = 'score'; return c;
+  }
   if (!v.ok) { const c = foldCard(title, 'not here yet', h('p', '', v.text)); c.id = 'score'; return c; }
   const tile = (x) => { const d = h('div', 'snapt'); d.append(h('span', 'ag-cap', x.k), h('b', 'ag-money ' + x.cls, x.v), h('small', 'ag-cap', x.note)); return d; };
   const grid = h('div', 'snap'); grid.append(...v.tiles.map(tile));
@@ -180,7 +191,7 @@ function overView() {
     const ul = h('ul', 'list');
     for (const a of m.auto) {
       const li = h('li'), row = h('div', 'erow'); row.style.gridTemplateColumns = 'minmax(0,1fr) auto';
-      const tt = h('div', 't'); tt.append(document.createTextNode(`${a.note.split(' (')[0]}: ${C.money(-a.amount)}`), h('small', '', `${a.date} · from the site, confirm the date`));
+      const tt = h('div', 't'); tt.append(document.createTextNode(`${a.note.split(' (')[0]}: ${C.money(-a.amount)}`), h('small', '', a.confirmed ? `${a.date} · confirmed` : `${a.date} · from the site, confirm the date`));
       const bt = h('div', 'row2'); bt.style.marginTop = '0';
       const keep = h('button', 'btn sm gold', 'Keep'); keep.type = 'button'; keep.dataset.act = 'keep'; keep.dataset.key = a.key;
       const hide = h('button', 'btn sm', 'Not mine'); hide.type = 'button'; hide.dataset.act = 'hide'; hide.dataset.key = a.key;
@@ -197,7 +208,7 @@ function acctView() {
   for (const a of m.accounts) {
     const e = h('article', 'card'); e.setAttribute('data-oly-fx', 'glassSpecular');
     const head = h('h2', '', acctName(a.id)); e.append(head);
-    const chips = h('p'); chips.append(Object.assign(h('span', `chip ${a.payback === 'paid back' ? 'ok' : a.payback === 'partly paid back' ? 'warn' : a.payback === 'no cost yet' ? 'info' : 'bad'}`, a.payback.toUpperCase())));
+    const chips = h('p'); chips.append(Object.assign(h('span', `chip ${a.payback === 'paid back' ? 'ok' : a.payback === 'partly paid back' ? 'warn' : a.payback === 'no cost yet' ? 'info' : 'bad'}`, (a.payback === 'not yet' ? 'not paid back yet' : a.payback).toUpperCase())));
     if (a.stage) chips.append(document.createTextNode(' '), h('span', 'chip info', `${a.stage}${a.status ? ' · ' + a.status : ''}`.toUpperCase()));
     e.append(chips);
     const rows = [['Cost to date', C.money(-a.cost), a.cost ? 'neg' : 'dim'], a.fees ? ['  eval fees', C.money(-a.fees), 'dim'] : null, a.resets ? ['  resets', C.money(-a.resets), 'dim'] : null, a.activation ? ['  activation', C.money(-a.activation), 'dim'] : null, a.expenses ? ['  expenses', C.money(-a.expenses), 'dim'] : null,
@@ -209,7 +220,7 @@ function acctView() {
     rows.push(['Net so far', C.moneyS(a.net), sign(a.net), 'tot']);
     e.append(kv(rows));
     if (a.id === 'kalshi' && a.kalshi) e.append(h('p', '', a.kalshi.basis === 'balance' ? 'Result = balance + what you took out - what you put in.' : a.kalshi.basis === 'bot' ? 'No deposits recorded, so this is the bot\'s own total P&L from its public feed. Add your deposits and withdrawals for the real result.' : 'No Kalshi data yet.'));
-    if (a.sim != null && a.id !== 'kalshi') e.append(h('p', '', `Simulated eval P&L ${C.moneyS(a.sim)}: performance on the account, not cash. Cash is what MFFU pays you.`));
+    if (a.sim != null && a.id !== 'kalshi') e.append(h('p', '', `Practice profit ${C.moneyS(a.sim)}${((k) => (k && k.day ? ` (PC report, ${new Date(k.day + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })})` : ''))(m.known.find((x) => x.id === a.id))}: performance on the account, not cash. Cash is what MFFU pays you.`));
     if (a.togo > 0 && a.cost > 0) e.append(h('p', 'strong', `${C.money(a.togo)} to pay back.`));
     out.push(e);
   }
@@ -276,7 +287,7 @@ function cashView() {
   const nav = h('div', 'mnav'), prev = h('button', 'btn sm', '‹'), next = h('button', 'btn sm', '›'), lab = h('b', '', `${C.monthName(cm).replace("'", '20')}`.replace(/(\w{3}) 20(\d\d)/, (a, b, c) => `${b} 20${c}`));
   prev.type = 'button'; prev.dataset.act = 'cal'; prev.dataset.d = '-1'; prev.setAttribute('aria-label', 'Previous month'); next.type = 'button'; next.dataset.act = 'cal'; next.dataset.d = '1'; next.setAttribute('aria-label', 'Next month'); nav.append(prev, lab, next);
   const pc = card('Payout calendar', nav, calGrid(cm, m), h('div', 'legend', null));
-  const lg2 = pc.lastChild; for (const [c, l] of [['rgba(96, 173, 224,.6)', 'requested'], ['rgba(96, 173, 224,.6)', 'received'], ['rgba(75, 122, 153,.8)', 'a repeating cost is due']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); lg2.append(s); }
+  const lg2 = pc.lastChild; for (const [c, l] of [['rgba(96, 173, 224,.6)', 'requested'], ['rgba(74, 170, 120,.75)', 'received'], ['rgba(75, 122, 153,.8)', 'a repeating cost is due']]) { const s = h('span'); const i = h('i'); i.style.background = c; s.append(i, document.createTextNode(l)); lg2.append(s); }
   if (pay.pending.length) pc.append(kv(pay.pending.map((p) => [`${acctName(p.acct)} · asked ${p.date}`, `${C.money(p.amount)} · waiting ${p.waiting} day${p.waiting === 1 ? '' : 's'}`, p.waiting > 7 ? 'neg' : ''])), h('p', '', 'MFFU\'s payout time is not in the rulebook, so Ledger only shows how long each request has waited. Check your MFFU dashboard if it feels long.'));
   else pc.append(h('p', '', pay.requested.length ? 'No payout is waiting: every request has a matching payout received.' : 'No payout requested yet.'));
   const plans = pay.plans;
@@ -287,8 +298,8 @@ function cashView() {
     const upd = () => { const r = C.payoutMath(inp.value, plans[+sel.value]); res.textContent = r ? `Request ${C.money(r.request)} → you receive about ${C.money(r.receive)} (${Math.round(r.split * 100)}% split, ${C.money(r.kept)} stays with MFFU).${r.warn ? ' ' + r.warn : ''}` : 'Type an amount to see what you would receive.'; };
     inp.addEventListener('input', upd); sel.addEventListener('change', upd);
     const ir = h('div', 'input-row'); ir.append(sel, inp);
-    pc.append(h('h3', '', 'MFFU payout rules'), kv(plans.flatMap((p) => [[`${p.name}: request`, `${C.money(p.min, 0)} to ${C.money(p.max, 0)}`], [`${p.name}: split`, `${Math.round(p.split * 100)}% to you`], [`${p.name}: cycle`, `every ${p.cycle_days} days, at most ${p.max_payouts} sim payouts`], [`${p.name}: buffer`, `${C.money(p.buffer, 0)} above start`]])), ir, res,
-      h('p', '', 'Rules are MFFU\'s as read from its help pages on 2026-10-18 (one-time plans). They change: check MFFU before you request.'));
+    pc.append(h('h3', '', 'MFFU payout rules'), kv(plans.flatMap((p) => [[`${p.name}: request`, p.max == null ? `${C.money(p.min, 0)} or more, no cap` : `${C.money(p.min, 0)} to ${C.money(p.max, 0)}`], [`${p.name}: split`, `${Math.round(p.split * 100)}% to you`], [`${p.name}: cycle`, `every ${p.cycle_days === 1 ? 'day' : p.cycle_days + ' days'}, ${p.max_payouts == null ? 'no limit on how many' : `at most ${p.max_payouts} sim payouts`}`], [`${p.name}: buffer`, `${C.money(p.buffer, 0)} above start`]])), ir, res,
+      h('p', '', 'Rules are MFFU\'s as read from its help pages (Builder Oct 18, Rapid Nov 22; one-time plans). They change: check MFFU before you request.'));
   }
   out.push(pc);
   return out;
@@ -515,9 +526,14 @@ async function main() {
   const p = new URLSearchParams(location.search), t = p.get('today');
   if (t && C.isDate(t)) S.today = t;
   S.st = store.read();
-  const [home, rules, feed, fixture, roadmap, score] = await Promise.all([getJSON('../home.json'), getJSON('rules.json'), getFeed(7000), getJSON('fixture.json'), getJSON('../plutus/roadmap.json'), getJSON('../money/scoreboard.json')]);
+  // the Kalshi feed and the scoreboard are only on the PC's own copy (never published: they answered 404 on every open of the public site)
+  const own = /^(localhost|127\.|10\.|192\.168\.|100\.)|\.ts\.net$/.test(location.hostname) || p.get('own') === '1';
+  const [home, rules, feed, fixture, roadmap, score, truth] = await Promise.all([getJSON('../home.json'), getJSON('rules.json'), own ? getFeed(7000) : null, getJSON('fixture.json'), getJSON('../plutus/roadmap.json'), own ? getJSON('../money/scoreboard.json') : null, getJSON('../money/truth.json')]);
+  S.truth = truth && truth.kind === 'olympus-money-truth' ? truth : null;
   S.score = SB.ok(score) ? score : null;     // the Scoreboard card (read only); without the file the card says so
-  S.roadmap = C.roadmapOk(roadmap) ? roadmap : null;       // the Money plan (read only); without it the tracker is as before
+  const planAge = roadmap && C.isDate(roadmap.updated) ? (Date.parse(S.today) - Date.parse(roadmap.updated)) / 864e5 : 0;
+  S.roadmap = C.roadmapOk(roadmap) && planAge <= 45 ? roadmap : null;      // a plan older than 45 days is not "what you should have by now" (Nov 4's: three bots trading every day)
+  // the Money plan (read only); without it the tracker is as before
   S.home = home && typeof home === 'object' ? home : null; S.rules = rules && rules.plans ? rules : null; S.fixture = fixture && Array.isArray(fixture.entries) ? fixture : null;
   S.feed = feed && feed.kind === 'kalshi' ? feed : null;
   { const el = document.getElementById('asof'); if (el) el.textContent = S.home ? asOf(S.home.built, 'Accounts file') + ' Entries are the ones saved on this phone.' : 'No accounts file loaded: only what you entered on this phone.'; }

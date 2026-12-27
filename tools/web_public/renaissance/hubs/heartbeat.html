@@ -1,0 +1,63 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>NQ heartbeat · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3"><!-- night-1222-d-data: the calm layer (decongested sheet, one ambient effect) -->
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="dheart.css?v=2"><!-- wave 12-26: heartbeat + daydna -->
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB heartbeat (wave 12-26, lane d-heart). Data: nq/hubs/nqbeat.json (tools/hubs/heartbeat_build.py, NQ futures bars only). -->
+<body class="t-obsidian hub fk hub-heartbeat" style="--hub-acc: #FF4D6D; --hub-acc-l: #B3123A">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A ring-shaped artery, one full market day around: its width at each minute is how far NQ usually travels in that minute"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where" data-k="where">One day, every minute</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap the artery</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">NQ futures · <span data-k="span">one year of minutes</span></p>
+    <div class="hub-row"><h1>NQ heartbeat</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <div class="dh-strip hub-keep"><canvas id="ecg" tabindex="0" role="slider" aria-label="Minute of the day"></canvas></div>
+    <div class="dh-check hub-keep">
+      <label for="mv">A bar of</label>
+      <span class="dh-step"><button type="button" id="mvDn" aria-label="Smaller bar">−</button><input id="mv" type="text" inputmode="decimal" autocomplete="off" aria-label="Points your bar moved"><button type="button" id="mvUp" aria-label="Bigger bar">+</button></span>
+      <p id="verdict" aria-live="polite"><b></b><span></span></p>
+    </div>
+    <p class="hub-cap">The artery is one market day, clockwise from 6 PM to 5 PM New York time. The bright core is the usual size of that minute (high minus low), the glass around it the size only 1 minute in 10 beats. The cells run as fast as price does. The thin rings inside are 2021 to 2026, one year each.</p>
+    <ul class="hub-stats"><li class="c-a"><b data-k="usd">—</b><span data-k="usdK">one normal minute, 1 micro</span></li><li><b data-k="p90">—</b><span data-k="p90K">1 in 10 goes past</span></li><li><b data-k="late">—</b><span data-k="lateK">last 20 sessions</span></li></ul>
+    <section class="dh-sec"><h2>How long does a stop last?</h2>
+      <div class="dh-check"><label for="st">A stop of</label><span class="dh-step"><button type="button" id="stDn" aria-label="Closer stop">−</button><input id="st" type="text" inputmode="decimal" autocomplete="off" aria-label="Stop distance in points"><button type="button" id="stUp" aria-label="Wider stop">+</button></span><p id="stUsd"><b></b><span></span></p></div>
+      <div class="dh-bars" id="stop"></div><p data-k="stopLine"></p><p class="dh-dim" data-k="stopN"></p></section>
+    <section class="dh-sec"><h2>After a fast minute</h2><p data-k="aftLine"></p><div class="dh-bars" id="aft"></div><p class="dh-dim" data-k="aftN"></p></section>
+    <section class="dh-sec"><h2>The minutes that beat</h2><p class="dh-dim">Each one stands above the 20 minutes around it. Tap one to go there.</p><div class="dh-beats" id="beats"></div></section>
+    <section class="dh-sec"><h2>Same heart every year?</h2><p data-k="yrLine"></p><div class="dh-years" id="years"></div></section>
+    <section class="dh-sec"><h2>What it cannot tell</h2><p>Which way price goes. Only how far it usually travels. It has no news calendar: on a release day 8:30 AM is far bigger than its normal.</p><p class="dh-dim" data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="daydna.html">Day DNA<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_heartbeat.js?v=2"></script>
+</body>
+</html>

@@ -21,7 +21,7 @@ export default {
     const full = h('button.sq', { type: 'button', 'aria-label': 'Chart full screen', title: 'Full screen  (f)', onclick: () => chart && chart.full() }, icon('expand'));
     const chartP = h('section.panel.flush.cc-nq', { 'aria-label': 'NQ chart' }, h('header.panel-h', h('h2', 'NQ futures'), when, h('div.cc-tools', gh, lv, tfs, full)), box);
     const rail = h('section.panel.flush.cc-rail', { 'aria-label': 'Market read' }, h('header.panel-h', h('h2', 'Market read'), h('span.panel-n'), h('a.panel-m', { href: '#/market' }, 'Open', icon('right', 14))), h('div.rail-b', h('div.sk')));
-    const split = h('div.split', { role: 'separator', tabindex: 0, 'aria-orientation': 'vertical', 'aria-label': 'Drag to resize the chart', title: 'Drag to resize, double-click to reset' });
+    const split = h('div.split', { role: 'separator', tabindex: 0, 'aria-valuenow': 50, 'aria-valuemin': 0, 'aria-valuemax': 100, 'aria-orientation': 'vertical', 'aria-label': 'Drag to resize the chart', title: 'Drag to resize, double-click to reset' });
     const topRow = h('div.cc-top', chartP, split, rail);
     const sec = (id, title, o) => { const b = h('div.panel-b', h('div.sk')), n = h('span.panel-n'); const s = h('section.panel.flush.cc-' + id, { 'aria-label': title }, h('header.panel-h', h('h2', title), n, o ? h('a.panel-m', { href: o[1] }, o[0], icon('right', 14)) : null), b); return { s, b, n }; };
     const found = sec('found', 'Overnight Discoveries', ['Journal', '#/journal']), brief = sec('brief', 'Intelligence Briefing'), act = sec('act', 'Research Activity', ['Lab', '#/lab']), chg = sec('chg', 'What Changed', ['Library', '#/library']);
@@ -76,7 +76,7 @@ function market(el, c, gh) {
     if (days.length >= 3) {
       const ret = days.map((x) => T.get(x.row, 'ret_atr')), up = ret.filter((x) => x > 0).length, rg = days.map((x) => T.get(x.row, 'rth_rng_atr')).filter(isNum).sort((a, b) => a - b), all = N.measure(T, { f: 'up', stat: 'prob' }, T.rows);
       out.push(h('div.rail-s', h('div.row-m', 'Most similar days', h('a', { href: '#/memory' }, 'overlay and compare')), h('p.row-s', h('b.num', `${up} of ${days.length}`), ` closed above the open (${fmt.pct(all.val)} on any day). `, rg.length ? `Middle range ${fmt.num(rg[rg.length >> 1], 2)} ATR.` : ''),
-        h('div.sim', { role: 'list' }, days.slice(0, 5).map((x) => { const v = T.get(x.row, 'ret_atr'); return h('a.rowx', { href: '#/memory/' + x.day, role: 'listitem' }, h('span', fmt.date(x.day, true)), h('b.num.t-' + (v >= 0 ? 'up' : 'down'), fmt.signed(v, 2) + ' ATR')); })), h('p.row-m', src ? `The engine\u2019s closest older days, judged ${sq.when || 'at the open'}. ` : 'Worked out on this device. ', `${days.length} days is a small sample.`)));
+        h('div.sim', days.slice(0, 5).map((x) => { const v = T.get(x.row, 'ret_atr'); return h('a.rowx', { href: '#/memory/' + x.day }, h('span', fmt.date(x.day, true)), h('b.num.t-' + (v >= 0 ? 'up' : 'down'), fmt.signed(v, 2) + ' ATR')); })), h('p.row-m', src ? `The engine\u2019s closest older days, judged ${sq.when || 'at the open'}. ` : 'Worked out on this device. ', `${days.length} days is a small sample.`)));
     }
   }
   if (c.ev.length) out.push(h('div.rail-s', h('div.row-m', 'Next events, New York time'), h('div.sim', c.ev.map((e) => h('div', h('span', { title: e.src || '' }, e.title), h('b.num', { style: { color: 'var(--mute)' } }, fmt.date(e.date).replace(/^\w+, /, '') + ' ' + (e.time || '')))))));

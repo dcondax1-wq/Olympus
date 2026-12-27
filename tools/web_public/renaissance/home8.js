@@ -77,8 +77,8 @@ export function todayOf(m) {
 /** the banner pill: how many accounts are armed (ops() from ren-live.js: the PC's own "ar" block) */
 export function pill(m) {
   const o = m && m.ops;
+  if (m && m.pc && m.pc.planned) return { text: 'PC off (your choice)', lvl: 'idle' };   // a planned PC-off day is calm, never red, and never 'no report'
   if (!m || !m.has || !o || !o.has) return { text: 'No report yet', lvl: 'wait' };
-  if (m.pc && m.pc.planned) return { text: 'PC off (your choice)', lvl: 'idle' };   // a planned PC-off day is calm, never red
   if (o.bot && !o.bot.ok) return { text: o.bot.text, lvl: 'bad' };
   const a = o.armed || {};
   if (a.paused) return { text: `Paused until ${a.paused}`, lvl: 'ok' };   // day-1222-f-truth: the owner's entry pause
@@ -118,7 +118,7 @@ export function nowCard(m, P, nowS, bot) {
   const j = (...xs) => xs.filter(Boolean).join(' · ');
   if (!m || (!m.has && st === 'none')) return { title: 'Waiting for the PC report', sub: j(hol, px) || 'Nothing heard from the PC yet', tone: 'wait' };
   if (st === 'down' && pc.planned) return { title: 'PC off (your choice)', sub: 'No trades today', tone: 'idle' };
-  if (st === 'down') return { title: String(pc.label || 'Bot down').replace(/ on the PC$/, ''), sub: pc.code === 'DOWN' ? 'At the PC: double-click START_BOT.bat, type your phrase' : 'Check the PC is on and the bot is running', tone: 'bad' };
+  if (st === 'down') return { title: String(pc.label || 'Bot down').replace(/ on the PC$/, ''), sub: pc.code === 'DOWN' ? 'At the PC: double-click START_BOT.bat' : 'Check that the PC is on', tone: 'bad' };
   if (st === 'trade') {
     const o = (Array.isArray(m.trades) ? m.trades : []).find((x) => x && x.open);
     const who = o ? `${o.bot === 'lit' ? bot || 'Zlarior' : o.who || 'A bot'} ${o.side || ''}`.trim() : '';
@@ -142,7 +142,7 @@ function newsNear(m, P) {
     const t = /^(\d{1,2}):(\d{2})$/.exec(String(e && e.time || ''));
     if (!e || e.kind !== 'news' || e.date !== P.ymd || !t) continue;
     const d = Number(t[1]) * 60 + Number(t[2]) - P.min;
-    if (d >= -10 && d <= 60) return `${String(e.title).replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} at ${e.at || e.time} · bots trade through it`;
+    if (d >= -10 && d <= 60) return `${String(e.title).replace(/\s*\(.*\)$/, '').replace(/ \+ projections/, '')} at ${e.at || e.time} · ${m.pc && (m.pc.planned || m.pc.state === 'down') || m.ops && m.ops.armed && m.ops.armed.paused ? 'prices can jump' : 'bots trade through it'}`;
   }
   return '';
 }
@@ -215,7 +215,8 @@ function paintPill(p, cached) {
 function paintToday(P, v, cached) {
   text($('h8T'), P.title);
   text($('h8Today'), usdC(v, true));
-  text($('h8TodayW'), P.mode === 'today' ? 'so far' : 'today');
+  text($('h8TodayW'), num(v) == null ? 'no result today' : P.mode === 'today' ? 'so far' : 'today');
+  const h8v = $('h8Today'); if (h8v) h8v.hidden = num(v) == null;
   const s = $('h8Sofar'); if (s) s.classList.toggle('cached', !!cached);
 }
 

@@ -1,6 +1,6 @@
 {
  "v": 1,
- "title": "ZEUS this week",
+ "title": "Your trading week",
  "built": "2026-12-26 12:43 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
@@ -155,7 +155,6 @@
   {
    "name": "Zlarior",
    "trades": 0,
-   "target": "2-4 a week",
    "pf": null,
    "usd": 0,
    "win_pct": null,
@@ -170,13 +169,13 @@
    "exp_src": "backtest_live.json (2026 Jul-Oct / Jan-Jun)",
    "exp_usd_week": 613.0,
    "plan_usd_month": 2656.0,
-   "verdict": "behind",
-   "why": "0 trades (target 2-4)"
+   "verdict": "paused",
+   "why": "Trading is off until Jan 5 (your call).",
+   "fills": 0
   },
   {
    "name": "ATLAS",
-   "trades": 5,
-   "target": "2-4 a week",
+   "trades": 2,
    "pf": 0.0,
    "usd": -468.5,
    "win_pct": 0,
@@ -191,8 +190,9 @@
    "exp_src": "edge_health.json (40-session medians, 2026)",
    "exp_usd_week": 115.0,
    "plan_usd_month": 500.0,
-   "verdict": "behind",
-   "why": "-$468 this week; 5 trades is above 4 a week"
+   "verdict": "paused",
+   "why": "-$469 before the pause. Trading is off until Jan 5 (your call).",
+   "fills": 5
   }
  ],
  "light": {
@@ -230,21 +230,21 @@
    }
   ],
   "decisions": [
-   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat, type your phrase",
+   "Start the bot for the keep-alive trades (Mon Dec 28, before 3:15 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
    "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
    "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
    "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
    "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
   ],
   "steps": [
-   "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
+   "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC and follow its window",
    "Leave the PC and bot on until Thursday 4 PM ET"
   ]
  },
  "pace": {
-  "usd_month": -2030.0,
-  "line": "On pace for -$2,030 a month (estimate: this week's -$468 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
-  "basis": "this week"
+  "usd_month": null,
+  "basis": "hold",
+  "line": "No pace: trading is off until Jan 5 (your call). This week's trades came to -$469 on the practice accounts, all before the pause. That is not cash: only a payout is."
  },
  "twins": {
   "to": "2026-12-23",
@@ -429,7 +429,7 @@
   }
  ],
  "missing": [
-  "PC live numbers: last report Dec 26 1:23 ET (11 h ago)"
+  "PC live numbers: last report Dec 26 1:23 ET"
  ],
  "sources": {
   "trades": "PC status post, trade log",

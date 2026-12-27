@@ -29,6 +29,10 @@ from zoneinfo import ZoneInfo
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+try:
+    import engine  # noqa: E402,F401  (engine/__init__ installs engine.nowindow: git never opens a console on the PC)
+except ImportError:
+    pass
 
 ET = ZoneInfo("America/New_York")
 OUTD = os.path.join(ROOT, "research", "aegis", "litbase")

@@ -16,9 +16,9 @@
 <link rel="preconnect" href="https://ntfy.sh" crossorigin><!-- speed: the PC live line (../pc_feed.js -> ntfy.sh) skips its DNS + TLS wait -->
 <link rel="stylesheet" href="../olympus/olympus.css?v=o9">
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
-<script defer src="../olympus/perf.js?v=p3"></script><script src="../olympus/themes.js?v=o14" defer></script><!-- nothing on this page paints a look with it before the first frame (only a11y.js hooks it): never render-blocking -->
+<script defer src="../olympus/perf.js?v=p4"></script><script src="../olympus/themes.js?v=o14" defer></script><!-- nothing on this page paints a look with it before the first frame (only a11y.js hooks it): never render-blocking -->
 <script src="../olympus/a11y.js" defer></script>
-<link rel="stylesheet" href="business.css?v=9">
+<link rel="stylesheet" href="business.css?v=10">
 <link rel="stylesheet" href="dashkit.css?v=2fg"><!-- night-revamp-dash: the Money charts + live cards (dashkit.js) -->
 <style>
   .acc { display: grid; gap: 12px; }
@@ -30,7 +30,7 @@
   .acc dd { margin: 0; overflow-wrap: anywhere; }
   .bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; margin: 8px 0 4px; }
   .bar > i { display: block; height: 100%; background: var(--oly-accent, #4a96c8); }
-  .st { font-size: .75rem; padding: 2px 8px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
+  .st { font-size: 13px; padding: 2px 8px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
   .st.live { color: #9fcf8a; } .st.buying { color: #5aaae0; } .st.waiting { color: #a9a9b3; }
   .row2 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   ol.dec { margin: 0; padding-left: 20px; } ol.dec li { margin: 6px 0; }
@@ -55,7 +55,7 @@
   <p id="status" class="note" role="status" aria-live="polite">Loading...</p>
   <section class="ag-card card" data-payroad="lite" aria-label="The road to your first payout"></section>
   <section class="ag-card card" data-dash="cockpit" aria-label="Your accounts now (live)"></section>
-  <details class="ag-card card mfold mdash"><summary><h2>Payday calendar</h2></summary><p class="note" data-hold hidden></p><section class="mdash-in" data-dash="payday" aria-label="Payday calendar"></section></details>
+  <details class="ag-card card mfold mdash"><summary><h2>Payday calendar</h2></summary><section class="mdash-in" data-dash="payday" aria-label="Payday calendar"></section></details>
 
   <p class="note"><a href="mffu.html">My accounts (MFFU view) &rarr;</a> each account the way MFFU shows it.</p>
   <section class="ag-card card" aria-labelledby="sumH">
@@ -76,15 +76,15 @@
   </details>
   <p class="note" id="foot"></p>
 </main>
-<script src="../pc_feed.js?v=n16"></script><!-- after the content (was in <head>: render-blocking); still before the page scripts that read it -->
+<script src="../pc_feed.js?v=n17"></script><!-- after the content (was in <head>: render-blocking); still before the page scripts that read it -->
 <script src="payoutcoach.js?v=4"></script>
 <script src="payoutcard.js?v=4"></script>
-<script src="mffumodel.js?v=9"></script>
+<script src="mffumodel.js?v=10"></script>
 <script src="accounts.js?v=11e6m"></script>
-<script src="../widget/olympus-widget.js?v=w6"></script><!-- live accounts: the PC post, else the site copy -->
-<script src="dashkit.js?v=3"></script>
+<script src="../widget/olympus-widget.js?v=w7"></script><!-- live accounts: the PC post, else the site copy -->
+<script src="dashkit.js?v=4"></script>
 <script src="../olympus/nqfx.js?v=n9" defer></script>
-<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=5';s.dataset.page='business-accounts';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- the motion kit (rolling numbers), loaded on its own since 2026-12-15 -->
+<script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';s.dataset.page='business-accounts';s.dataset.ox='noamb';document.body.appendChild(s)},400)})</script><!-- the motion kit (rolling numbers), loaded on its own since 2026-12-15 -->
 <script src="../renaissance/payroad.js?v=1" defer></script>
 </body>
 </html>

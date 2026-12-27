@@ -98,6 +98,8 @@ const RX = [
   ['next', /\b(which account|what('s| is) next for|focus on|closest to (pass|a payout|payout)|trades next)\b/],
   ['monthpnl', /^(?!.*\b(calls?|leads?|clients?|spen[dt]|spending|bills?|shifts?|tasks?)\b).*\b(this month|month so far|(how much|what) (did|have) (i|we) (make|made|earn|earned) (this|in) (the )?month)\b/],
   ['mode', /\b(armed|live or paper|paper or live|real money|(is|are) (zlarior|atlas|it|the bots?) (trading )?(live|on paper))\b/],
+  // the agency brain (12-26, jarvis/bizpack/): who to call and why, a quote for several things, pushback, drafts, a practice call. No answer there = 'web' below.
+  ['sell', /\b(who|which \w+) (should|do|can) i (call|pitch)( first| next| today)?\b|\bcall list\b|\b(practi[cs]e|role ?play|rehearse)\b.*\b(call|calls|calling|pitch|selling|owner)\b|\bdrill me\b.*\bobjections?\b|\b(what if|when|if) (they|he|she|someone|the owner) (says?|tells?)\b|\bquote\b.*\b(starter|site|website|call engine|3d|google|text ?back)\b|\bhow many (clients|sites|websites) (for|to|do i need)\b|\bdraft\b.*\b(lead|prospect|client|voicemail|follow ?-?up|cold)\b/],
   // the website business (team web-expert 2026-11-20): agency/expert/playbook.json, the same file the Expert page reads
   ['web', /\b(3d (site|website|web)|immersive (site|website|web)|websites?|web ?design|web studio|agency|cold call(s|ing)?|my prospects?|local seo|seo|google business profile|gbp|care plan)\b|\bwhat (do|should) i say to an? \w+|\b(price|pricing|charge|quote) (a |for a |my )?(site|website|3d)\b|\bbest (niche|trade)s?\b|\bobjections?\b/],
   ['pc', /\b(when did the pc (last )?(report|check)|pc last report(ed)?|last report(ed)?|is zeus (running|on)|is (the|my) (pc|computer|bot|bots|ninjatrader|server|system) (ok|on|running|alive|up|working|fine|healthy)|(pc|computer|system) (ok|status|health)|(ninjatrader|nt) (ok|on|connected|running)|disk space|is the pc on)\b/],
@@ -276,7 +278,7 @@ A.accounts = async (deps, nowD) => {
 async function chartOpen(deps) {                                   // the chart feed's open trades (the PC's "-bars" ntfy post), or null
   try {
     const st = await getFile('status', deps); if (!st || !isObj(st.j)) return null;
-    const B = await import('../nq/nqbars.js?v=b4');
+    const B = await import('../nq/nqbars.js?v=b5');
     const f = (deps && deps.fetch) || fetch;
     for (const u of B.feedUrls(st.j)) {
       const ctl = typeof AbortController === 'function' ? new AbortController() : null, tm = setTimeout(() => ctl && ctl.abort(), FETCH_MS);
@@ -460,7 +462,7 @@ A.bots = async (deps, nowD, text) => {
   const label = last ? 'Last week' : week ? 'This week' : 'Today';
   const lines = [];
   if (done.length || open.length) lines.push(`${label}: ${plural(real.length, 'closed trade')}${real.length ? ` for ${usd(sum, true)}` : ''}${done.length > real.length ? ` (+ ${done.length - real.length} paper)` : ''}${open.length ? `, ${open.length} still open` : ''}.`);
-  else lines.push(`${label}: no trades${last ? '' : ' yet'}. Quiet days are normal; the plan is 2 to 4 trades a week.`);
+  else lines.push(`${label}: no trades${last ? '' : ' yet'}. Quiet days are normal.`);
   for (const t of open.slice(-2)) lines.push(tradeLine(t, et.ymd));
   for (const t of done.slice(-5)) lines.push(tradeLine(t, et.ymd));
   if (!last) {
@@ -478,7 +480,7 @@ A.pc = async (deps, nowD) => {
   const lines = [];
   const fresh = age <= 25 * 60, rep = R && R.reporter, pc = R && R.pc;
   if (!fresh) lines.push(`Not sure: the PC's last report is ${ageWords(age)}. It reports every 15 minutes while it is on, so it may be off, asleep or offline.`);
-  else if (rep && rep.server === false) lines.push('The PC is on but the bot server is not answering. Restart the bot on the PC (START BOT).');
+  else if (rep && rep.server === false) lines.push('The PC is on but the bot server is not answering. At the PC, ask Claude for the next click.');
   else if (pc && pc.running === false) lines.push('The PC reported, but the bot is not running.');
   else lines.push(`Yes: the PC reported ${ageWords(age)} and the bot is running${rep && rep.nt === true ? ', NinjaTrader connected' : rep && rep.nt === false ? ', but NinjaTrader is NOT connected' : ''}.`);
   const vd = (isObj(L && L.verdict) && L.verdict.label) || (R && R.verdict && R.verdict.label);
@@ -517,7 +519,7 @@ export const TAX_PCT = 30, SPLIT = 0.8;
 A.payoutnow = async (deps, nowD) => {
   const L = await freshLive(deps);
   const raw = L && isObj(L.raw) ? L.raw : null;
-  const [feed, coach] = await Promise.all([deps.feed ? deps.feed : loadScript('../pc_feed.js?v=n16', 'PC_FEED'), deps.coach ? deps.coach : loadScript('../business/payoutcoach.js', 'PAYOUT_COACH')]);
+  const [feed, coach] = await Promise.all([deps.feed ? deps.feed : loadScript('../pc_feed.js?v=n17', 'PC_FEED'), deps.coach ? deps.coach : loadScript('../business/payoutcoach.js?v=4', 'PAYOUT_COACH')]);
   const funded = accountsOf(L).filter((a) => a.stage === 'funded');
   if (!funded.length) return { text: 'No funded account on the PC report right now, so no payout to ask for yet. Say "first payout" for the dates.', src: liveSrc(L, +nowD) };
   const lines = [];
@@ -598,7 +600,7 @@ A.pass = async (deps, nowD, text) => {
 // ------------------------------------------------------------------------------------------------ the money set (lead QA 2026-11-21)
 // docs/ACCOUNT_RULES.md (source research/lit/mffu_rules.json, checked 2026-11-20): the rules Jarvis says out loud
 const ACCT_OF = (who) => ['Zlarior 25K #2', 'Zlarior 50K', 'ATLAS 25K'].find((n) => String(who || '').startsWith(n)) || String(who || '');   // a trade's account (ATLAS ones carry their member)
-const RULES_DATE = 'MFFU rules checked 2026-11-20 (docs/ACCOUNT_RULES.md).';
+const RULES_DATE = 'MFFU rules checked Nov 20, 2026, on MFFU\'s help pages.';
 A.acctrules = async (deps, nowD, text) => {
   const q = String(text || '').toLowerCase(), lines = [];
   if (/contract|minis|micros|size/.test(q)) {
@@ -709,12 +711,20 @@ A.web = async (deps, nowD, text) => {
     'Ask me "what do I say to a roofer", "how do I price a 3D site", "best niche for 3D", or diagnose a prospect in 5 taps on Agency > Expert.'].join('\n'), src };
 };
 
+// the agency brain ('sell', 12-26): jarvis/bizpack/index.js, loaded when a question needs it. A practice call opens in its own room (this door cannot hold one).
+let packP = null;
+A.sell = async (deps, nowD, text) => {
+  let P = deps && deps.bizpack; if (!P) { packP = packP || import('./bizpack/index.js?v=1').then((m) => m.createBizPack({ ...(deps && deps.storage !== undefined ? { storage: deps.storage } : {}) })).catch(() => { packP = null; return null; }); P = await packP; }
+  const r = P ? await P.ask(text, { hold: false }) : null; if (!r || r.nodata) return A.web(deps, nowD, text);
+  return { text: r.text, speak: r.say, src: r.from ? `Source: ${r.from}.` : 'Source: the agency brain, on this phone.', links: r.links, copy: r.copy, private: r.private, follow: r.follow, visual: r.visual };
+};
+
 // ------------------------------------------------------------------------------------------------ the Market Brain ('market', brain-page 2026-12-02)
 // "what should I expect today" / "what's the bias": 2-3 sentences from nq/hubs/*.json through the same core as the page (nq/marketcore.js)
 async function marketCore(deps) {
   if (deps && deps.market) return deps.market;
   if (globalThis.MarketCore) return globalThis.MarketCore;
-  try { const m = await import(new URL('../nq/marketcore.js?v=2', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
+  try { const m = await import(new URL('../nq/marketcore.js?v=4', import.meta.url).href); return globalThis.MarketCore || (m && (m.default || m)) || null; } catch (_) { return null; }
 }
 A.market = async (deps, nowD) => {
   const [M, ix] = await Promise.all([marketCore(deps), getFile('hubs', deps)]);
@@ -734,6 +744,7 @@ export async function answer(id, deps = {}, text = '') {
   try { r = await fn(deps, nowD, text); } catch (e) { if (deps && deps.debug) throw e; r = { text: 'I could not read that just now. Try again in a moment.', src: 'Source: error reading the feeds.' }; }
   if (!r) return null;                                               // not this module's question after all: the brain answers
   const text2 = `${r.text}\n${r.src}`;
-  return { text: text2, speak: r.text, intent: 'biz_' + id, src: r.src, offline: /offline/.test(r.src || '') };
+  const more = {}; ['links', 'copy', 'private', 'follow', 'visual'].forEach((k) => { if (r[k]) more[k] = r[k]; });          // 'sell' brings buttons, words to copy, a picture
+  return { ...more, text: text2, speak: r.speak || r.text, intent: 'biz_' + id, src: r.src, offline: /offline/.test(r.src || '') };
 }
 export async function ask(text, deps = {}) { const id = match(text); return id ? answer(id, deps, text) : null; }

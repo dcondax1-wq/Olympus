@@ -35,6 +35,7 @@ export const tier = () => (Q.get('tier') || (P() && P().tier) || 'full');
 /* ------------------------------------------------------------------------------------------------ small helpers (H) */
 /* the hidden paper bot's names: the Data room's ONE hide filter (never a label; listed in the public-site hide test's CODE_BASELINE) */
 const HIDE_RX = /blitz|acct_c/i;
+const ET_FMT = {};   // building a formatter is the slow part: each kind once
 export const H = {
   clamp: (x, a, b) => Math.max(a, Math.min(b, x)),
   lerp: (a, b, k) => a + (b - a) * k,
@@ -50,7 +51,7 @@ export const H = {
   int(x) { if (x == null || !isFinite(x)) return '—'; return Math.round(x).toLocaleString('en-US'); },
   pct(x, d = 0) { if (x == null || !isFinite(x)) return '—'; return (x * 100).toFixed(d) + '%'; },
   /** ET clock text of a unix time: "2:05 PM" */
-  et(t, withDay) { try { return new Date(t * 1000).toLocaleString('en-US', Object.assign({ timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }, withDay ? { weekday: 'short', month: 'short', day: 'numeric' } : {})); } catch (e) { return ''; } },
+  et(t, withDay) { const k = withDay ? 'day' : 'time'; try { return (ET_FMT[k] = ET_FMT[k] || new Intl.DateTimeFormat('en-US', Object.assign({ timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }, withDay ? { weekday: 'short', month: 'short', day: 'numeric' } : {}))).format(new Date(t * 1000)); } catch (e) { return ''; } },
   color: (hex) => new THREE.Color(hex),
   /** true for a lane the site never shows (the hidden paper bot): the one place that knows its names, so scenes never write them */
   hidden: (k) => HIDE_RX.test(String(k == null ? '' : k)),
@@ -200,7 +201,7 @@ export async function loadData() {
      counts, odds and the market instead; MFFU Center, Money and Trading show the accounts. */
   D.live = null; D.accounts = [];
   try {
-    const R = await import('../ren-live.js');
+    const R = await import('../ren-live.js?v=d19');
     let first = null;                                       // the PC's report, in before its bars
     const raw = await Promise.race([R.load((x) => { first = x; }), new Promise((r) => setTimeout(() => r(first), 2500))]);   // PC off (nights, holidays): never hold a black screen for it
     if (raw) {

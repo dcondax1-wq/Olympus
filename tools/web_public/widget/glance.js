@@ -42,13 +42,13 @@
     body.append(nm, el('div', 'bal num', W.usd(c.balance)));
     const g = el('div', 'kv3');
     if (c.badge !== 'REPORT') g.append(kv('today', W.usd(c.today, true), sgn(c.today))); else g.style.gridTemplateColumns = 'repeat(2, minmax(0, 1fr))';
-    g.append(kv(c.to_go == null && c.funded ? 'to payout' : c.to_label, c.to_go == null && c.funded ? 'see NQ' : W.usd(c.to_go), 'gold'), kv('room left', W.usd(c.room), c.room_frac != null && c.room_frac < 0.35 ? 'down' : ''));
+    g.append(kv(c.to_go == null && c.funded ? 'to payout' : c.to_label, c.to_go == null && c.funded ? 'see Payouts' : W.usd(c.to_go), 'gold'), kv('room left', W.usd(c.room), c.room_frac != null && c.room_frac < 0.35 ? 'down' : ''));
     body.append(g);
     const b = el('div', 'bar'); b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', c.to_label);
     const pct = c.progress != null ? Math.round(c.progress * 100) : 0;
     b.setAttribute('aria-valuenow', String(pct)); b.setAttribute('aria-valuemin', '0'); b.setAttribute('aria-valuemax', '100');
     const i = el('i'); i.style.setProperty('--w', pct + '%'); b.append(i);
-    body.append(b, el('p', 'wait', (c.progress != null ? pct + '% of the way ' + c.to_label.replace('to ', 'to the ') + '. ' : '') + cap(c.window || c.waiting || '')));
+    body.append(b, el('p', 'wait', (c.under ? W.usd(c.under) + ' under its start. ' : c.progress != null ? pct + '% of the way ' + c.to_label.replace('to ', 'to the ') + '. ' : '') + cap(c.window || c.waiting || '')));
     row.append(body);
     return row;
   }
@@ -70,21 +70,21 @@
     $('kIn').textContent = k ? 'in ' + (k.in_s < 3600 ? Math.max(1, Math.round(k.in_s / 60)) + ' min' : Math.round(k.in_s / 3600) + ' h') : '';
     const kp = d.kpaper;
     const kb = d.kbal;   // cities3: the Kalshi bot's real balance + today when kalshi.json has them
-    $('kPaper').textContent = (kb ? 'Balance $' + kb.balance.toFixed(2) + (kb.today != null ? ', today ' + W.usd(kb.today, true) : '') + (kb.age_s != null ? ' (' + W.ago(kb.age_s) + ')' : '') + '. ' : '') + (kp ? 'Paper rewards so far: ' + W.usd(kp.net, true) + (kp.per100 != null ? ' (' + kp.per100.toFixed(2) + ' $ a day per $100)' : '') + (kp.t ? ', updated ' + W.ago(now - kp.t) : '') : 'Paper rewards: no numbers yet.');
+    $('kPaper').textContent = (kb ? 'Balance $' + kb.balance.toFixed(2) + (kb.today != null ? ', today ' + W.usd(kb.today, true) : '') + (kb.age_s != null ? ' (' + W.ago(kb.age_s) + ')' : '') + '. ' : '') + (kp ? 'Paper rewards so far: ' + W.usd(kp.net, true) + (kp.per100 != null ? ' ($' + kp.per100.toFixed(2) + ' a day per $100)' : '') + (kp.t ? ', updated ' + W.ago(now - kp.t) : '') : 'No fresh paper result this week.');
     const A = window.OLY_AGE, ageEl = $('age');   // olympus2: the site-wide data-age chip (age.js) when it is there
     if (A && A.chip && m.t) { A.chip(ageEl, now - m.t, m.src === 'PC' ? 'pc' : 'daily'); ageEl.id = 'age'; ageEl.textContent = (m.src === 'PC' || m.src === 'REPORT' ? 'PC report ' : m.src === 'SITE' ? 'Site copy ' : 'Saved copy ') + ageEl.textContent; }
     else ageEl.textContent = (m.src === 'PC' || m.src === 'REPORT' ? 'PC posted ' : m.src === 'SITE' ? 'Site built ' : 'Saved ') + (m.t ? W.ago(now - m.t) : '—');
-    $('upd').textContent = 'Checked ' + new Date(now * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    $('upd').textContent = 'Checked ' + new Date(now * 1000).toLocaleTimeString('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: '2-digit' }) + ' ET';
     $('app').setAttribute('aria-busy', 'false');
   }
 
   // the PC is quiet (off by choice, paused): its last report on the Board, through JARVIS's own reader (../jarvis/now.js), with its date
   async function report() {
-    const n = await (await import('../jarvis/now.js?v=5')).createNow({ live: () => null }).night();
+    const n = await (await import('../jarvis/now.js?v=6')).createNow({ live: () => null }).night();
     if (!n.rows.length) return null;
     return { src: 'REPORT', stale: true, rest: n.off, t: Math.max(...n.rows.map((r) => r.t || 0)) || null, today: null, asOf: n.asOf,
       pc: { label: n.off ? 'PC off (your choice)' : 'PC quiet', level: n.off ? 'rest' : 'warn', model: [n.offText, n.pauseText].filter(Boolean).join(' ') },
-      accounts: n.rows.map((r) => ({ name: r.name.replace(' funded', ''), badge: 'REPORT', funded: r.funded, balance: r.balance, today: null, to_go: r.go, to_label: r.funded ? 'to payout' : 'to pass', room: r.room, room_frac: r.frac, waiting: '',
+      accounts: n.rows.map((r) => ({ name: r.name.replace(' funded', ''), badge: 'REPORT', funded: r.funded, balance: r.balance, today: null, to_go: r.go, to_label: r.funded ? 'to payout' : 'to pass', room: r.room, room_frac: r.frac, waiting: '', under: !r.funded && r.balance < (r.max === 2000 ? 50000 : 25000) ? (r.max === 2000 ? 50000 : 25000) - r.balance : 0,
         progress: r.funded ? Math.max(0, Math.min(1, r.balance / (r.balance + r.go))) : Math.max(0, Math.min(1, 1 - r.go / (r.max === 2000 ? 3000 : 1500))) })) };
   }
   async function refresh() {

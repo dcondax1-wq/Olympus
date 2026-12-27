@@ -18,7 +18,7 @@
  * ren.planner.backup (the planner's export shape). An unreadable planner save is never overwritten.
  * window.PERSONAL = { ready, data, nextShift, syncPlanner, setPasscode, removePasscode, lock, unlock, exportBackup, importBackup } for the tests. */
 
-import { parseQuick } from './personal_quick.js?v=2';
+import { parseQuick } from './personal_quick.js?v=3';
 
 const W = window, D = document;
 const $ = (s, r) => (r || D).querySelector(s);
@@ -199,15 +199,15 @@ function shiftWords(o, nowMs) {
 }
 function shiftSummary(sh) {
   const days = sh.kind === 'once' ? fmtDay(sh.date) : sh.days.length === 5 && [1, 2, 3, 4, 5].every((d) => sh.days.includes(d)) ? 'Mon to Fri' : [1, 2, 3, 4, 5, 6, 0].filter((d) => sh.days.includes(d)).map((d) => WD[d]).join(', ');
-  return { t: `${days} · ${fmtTime(sh.start)} to ${fmtTime(sh.end)}`, d: (sh.kind === 'once' ? 'One day' : 'Every week') + (sh.place ? ' · ' + sh.place : '') + (sh.planner ? ' · in the Planner' : '') };
+  return { t: `${days}\u00a0· ${`${fmtTime(sh.start)} to ${fmtTime(sh.end)}`.replace(/ /g, '\u00a0')}`, d: (sh.kind === 'once' ? 'One day' : 'Every week') + (sh.place ? ' · ' + sh.place : '') + (sh.planner ? ' · in the Planner' : '') };
 }
 /** the planner events for the shifts (the planner's own event shape, calendar 'work') */
 function plannerEvents(shifts) {
   const out = [];
   for (const sh of shifts) {
     if (!sh.planner) continue;
-    const title = clip('Work' + (sh.place ? ' · ' + sh.place : ''), 200), end = sh.end > sh.start ? sh.end : '';
-    const note = 'From Personal (your work schedule): edit or remove it there.' + (end ? '' : ` Ends ${fmtTime(sh.end)} the next day.`);
+    const title = clip('Work' + (sh.place ? ' · ' + sh.place : ''), 200), end = sh.end !== sh.start ? sh.end : '';   // an end before the start = the next day (plancore.js overnight)
+    const note = 'From Personal (your work schedule): edit or remove it there.' + (sh.end > sh.start ? '' : ` Ends ${fmtTime(sh.end)} the next day.`);
     const base = { title, cal: 'work', start: sh.start, end, until: '', ex: [], remind: 0, loc: sh.place, note, color: '', after: '', source: 'personal' };
     if (sh.kind === 'once') out.push({ id: `${MARK}${sh.id}d`, day: sh.date, repeat: 'none', ...base });
     else for (const w of sh.days) {
@@ -366,12 +366,14 @@ function renderTry(on) {
 
 /* ------------------------------------------------------------------ the week ahead: seven glass columns, his days as light in them */
 let weekPick = '', GL = null;
+/** hours on the clock: two shifts that overlap (the weekly one and a short holiday one) count the shared hours once */
+const hoursOf = (list) => { let sum = 0, end = 0; for (const o of [...list].sort((a, b) => a.s - b.s)) { if (o.e > end) { sum += o.e - Math.max(o.s, end); end = o.e; } } return sum / 36e5; };
 /** one day of the next seven: { day, shifts, hours, bills, dates, late, level 0..1 }. The light is his hours (12 h of work fills a column); each bill or date
  *  floats on it as one thin bright layer; an overdue bill stays in today's column, red, until it is paid */
 function weekDays(t) {
   const occ = occurrences(S.shifts, epoch(t, '00:00'), 7), bills = billRows(t), dates = dateRows(t), out = [];
   for (let i = 0; i < 7; i++) {
-    const day = addDays(t, i), shifts = occ.filter((o) => o.day === day), hours = shifts.reduce((a, o) => a + (o.e - o.s) / 36e5, 0);
+    const day = addDays(t, i), shifts = occ.filter((o) => o.day === day), hours = hoursOf(shifts);
     const b = bills.filter((r) => r.due === day), d = dates.filter((r) => r.d === day), late = i ? [] : bills.filter((r) => r.inDays < 0);
     out.push({ day, shifts, hours, bills: b, dates: d, late, level: Math.min(1, hours / 12) });
   }
@@ -645,7 +647,7 @@ function openForm(id, on) {
   else { f.reset(); delete f.dataset.edit; if (FORM_WORDS[id]) $('button[type=submit]', f).textContent = FORM_WORDS[id][0]; }
 }
 D.addEventListener('click', (e) => {
-  const o = e.target.closest && e.target.closest('[data-open]'); if (o) { const f = D.getElementById(o.dataset.open); openForm(o.dataset.open, f.hidden); if (o.dataset.open === 'fShift') shiftKind(); return; }
+  const o = e.target.closest && e.target.closest('[data-open]'); if (o) { const f = D.getElementById(o.dataset.open); if (!f) return;   /* JARVIS's own button also carries data-open */ openForm(o.dataset.open, f.hidden); if (o.dataset.open === 'fShift') shiftKind(); return; }
   const c = e.target.closest && e.target.closest('[data-cancel]'); if (c) { const f = c.closest('form'); openForm(f.id, false); if (f.id === 'fShift') shiftKind(); }
 });
 const F = (id) => D.getElementById(id);

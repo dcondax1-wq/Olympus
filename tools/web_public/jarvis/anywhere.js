@@ -1,9 +1,10 @@
 /* JARVIS ON EVERY PAGE (owner 2026-12-25). Loaded by renaissance/theme.js after the page is idle. This file = the round button and the sheet
  * (with anywhere.css and renaissance/jarvis-mini.js, the small machine, under 12 KB); on the tap: anywhere-ask.js (what he answers) and
  * anywhere-stage.js (the slice of the command room). No numbers and no network here.
- * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), root }
+ * window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), point(), root }
  *   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
- *   At rest the button draws nothing: one slow turn when it comes back into view, then still.
+ *   point(x, y): tap any number (anywhere-point.js, loaded then); also a finger held on a number. busy = that is on, the button stays away
+ *   sel = the words he had marked when he opened it. At rest the button draws nothing.
  *   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
@@ -14,7 +15,7 @@
     /^$/, /^(gate|hub|jarvis)\//,                                                                        // the opening film, the old doors, JARVIS
     /^renaissance\/(|(more|super)\.html|dataroom(\.html|\/.*)|brainview\.html|graph\.html|(intros|preview)\/.*)$/,   // his page, films, full-screen 3D
     /^deepfield\//, /^renaissance\/(hub|observatory|hubs\/giant)\.html$/,                                              // their own ask bar / full-screen 3D (12-25)
-    /^agency\/(demos|audit|showcase|factory|portal|f|launch|intake)\//                                   // what a client may see (chrome.js PUBLIC)
+    /^agency\/((demos|audit|showcase|factory|portal|f|launch|intake|ads)\/|(reviews\/show|seo\/(report|sample)|kit\/film\/hero|leads\/audit)\.html)/                                   // what a client may see (chrome.js PUBLIC)
   ];
   function clean(p) { return String(p).split(/[?#]/)[0].replace(/index\.html$/, ''); }
   function never(p) { p = clean(p); return NEVER.some(function (r) { return r.test(p); }); }
@@ -28,7 +29,7 @@
   var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
-  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=2'; css.onload = function () { host.hidden = false; look(); place(); };
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=3'; css.onload = function () { host.hidden = false; look(); place(); };
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
@@ -75,24 +76,44 @@
     }
     return 0;
   }
-  var timer = 0, opened = false;
+  var timer = 0, opened = false, cardTop = null, cardH = 0, still = true;
   function away(on) { host.toggleAttribute('data-away', on); btn.tabIndex = on ? -1 : 0; }
   function place() {
-    if (opened || host.hidden) return;
+    if (opened || A.busy || host.hidden) return;
+    still = true; put();
+    if (host.hasAttribute('data-away') && /\bhub\b/.test(D.body.className)) soon(still ? 900 : 220);   // a hub: something passed over its place or the card still moves, look again
+  }
+  function put() {
     var f = D.activeElement, y, s = 1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
     if (/\b(forge-on|oly-intro-on)\b/.test(H.className) || D.fullscreenElement || (f && f.matches('input,textarea,select,[contenteditable=true]'))) return away(true);
     D.querySelectorAll('.tabbar').forEach(function (t) {
       var r = t.getBoundingClientRect(); if (r.height && r.top > vh * .7 && r.top < vh && r.right > x) up = Math.max(up, y0 + 64 - r.top);
     });
-    for (y = up; y < vh * .42; y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
+    /* a data hub: above its card, short or tall, More open or shut (the card may still be on its way in, so its box counts, not what lies under a point) */
+    var hub = /\bhub\b/.test(D.body.className), card = hub && D.querySelector('.hub-sheet .hub-card');
+    if (card && !(W.HUB && W.HUB.ready) && performance.now() < 15000) return away(true);   // not before the card has its place
+    if (card) {
+      var q = card.getBoundingClientRect(), qt = Math.round(q.top);
+      if (qt !== cardTop && q.right > x - 4) { cardTop = qt; still = false; return away(true); }   // still growing or shrinking: wait until it stands still
+      if (q.height && q.right > x - 4 && q.top < y0 + 64) up = Math.max(up, y0 + 68 - q.top);
+    }
+    for (y = up; y < vh * (hub ? .8 : .42); y += 8) { s = under(x, y0 - y); if (s !== 1) break; }
+    if (hub) btn.style.transition = 'opacity .2s';   // it appears in its place, it never slides over the card
     if (!s) host.style.setProperty('--y', -y + 'px');
     away(!!s); wake();
   }
+  if (/\bhub\b/.test(D.body ? D.body.className : '')) { away(true); soon(220); }   // a hub: never seen before it has its place
   A.place = place;
+  A.card = function (c) {   // hubs.js says it the moment a hub's card changes size: out of the way at once, back when it stands still
+    var h = Math.round(c.getBoundingClientRect().height); if (opened || host.hidden || Math.abs(h - cardH) < 3) return;   // a changed word is not a growing card
+    cardH = h;
+    if (c.getBoundingClientRect().right > W.innerWidth - 76) away(true);
+    soon(280);
+  };
   function soon(ms) { clearTimeout(timer); timer = setTimeout(place, ms || 180); }
   W.addEventListener('scroll', function (e) { if (e.target === D && !opened) { away(true); soon(); } }, { passive: true, capture: true });   // nothing is ever covered while the page moves
   W.addEventListener('resize', function () { soon(); });
-  D.addEventListener('click', function () { soon(450); }, true);
+  D.addEventListener('click', function (e) { if (!opened && e.target.closest && e.target.closest('.hub-more')) away(true); soon(450); }, true);   // a hub's card is about to grow or shrink
   D.addEventListener('focusin', function () { soon(60); }); D.addEventListener('focusout', function () { soon(300); });
   D.addEventListener('fullscreenchange', function () { soon(60); });
   if (W.ResizeObserver) new ResizeObserver(function () { soon(); }).observe(D.body);
@@ -101,7 +122,7 @@
   /* ---- the sheet */
   var ui = null, mind = null, y1 = 0, was = false;
   function brain() {
-    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=9').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
+    if (!mind) mind = import(BASE + 'anywhere-ask.js?v=10').then(function (m) { return m.start(A, ui, { base: BASE, root: ROOT }); });
     return mind.catch(function () { mind = null; ui.a.textContent = 'I could not load. Check the signal and try again.'; ui.box.hidden = false; return null; });
   }
   /* the slice of the room; until it is there (or if it never comes) the words work without it */
@@ -128,22 +149,6 @@
     stage();
     ui.form.addEventListener('submit', function (e) { e.preventDefault(); var q = ui.input.value.trim(); if (q) { ui.input.value = ''; brain().then(function (m) { if (m) m.ask(q); }); } });
     ui.mic.addEventListener('click', function () { brain().then(function (m) { if (m) m.mic(); }); });
-    drag($('.m'));
-  }
-  /* it follows the finger down; past a third or a flick it closes. The page behind never scrolls. */
-  function drag(mid) {
-    var y0, x0, t0, d, on;
-    ui.w.addEventListener('touchstart', function (e) { var t = e.touches[0]; y0 = t.clientY; x0 = t.clientX; t0 = e.timeStamp; d = 0; on = 0; }, { passive: true });
-    ui.w.addEventListener('touchmove', function (e) {
-      var t = e.touches[0], dy = t.clientY - y0, inside = mid.contains(e.target) && mid.scrollHeight > mid.clientHeight;
-      if (!on) on = inside && (dy < 0 || mid.scrollTop > 0) ? 2 : Math.abs(t.clientX - x0) > Math.abs(dy) ? 0 : 1;
-      if (on === 2) return;
-      e.preventDefault(); if (on !== 1) return;
-      d = Math.max(0, dy); ui.s.style.transition = 'none'; ui.s.style.transform = 'translate3d(0,calc(var(--k, 0px) + ' + d + 'px),0)';
-    }, { passive: false });
-    var end = function (e) { if (on !== 1) return; on = 0; ui.s.style.transition = ui.s.style.transform = ''; if (d > ui.s.offsetHeight / 3 || d > 24 && d / (e.timeStamp - t0) > .5) close(); };
-    ui.w.addEventListener('touchend', end); ui.w.addEventListener('touchcancel', end);
-    ui.w.addEventListener('wheel', function (e) { if (!mid.contains(e.target) || mid.scrollHeight <= mid.clientHeight) e.preventDefault(); }, { passive: false });
   }
   /* the iPhone keyboard: the sheet stands on top of it */
   var vv = W.visualViewport;
@@ -156,8 +161,8 @@
   function open() {
     if (opened) return;
     if (!ui) build();
-    opened = true; y1 = W.scrollY; was = D.body.inert; D.body.inert = true;
-    fit(); ui.w.offsetWidth; host.setAttribute('data-open', ''); ui.s.focus({ preventScroll: true });   // offsetWidth: the first frame is the closed one
+    A.sel = String(W.getSelection()); opened = true; y1 = W.scrollY; was = D.body.inert; D.body.inert = true;
+    fit(); ui.w.offsetWidth; host.setAttribute('data-open', ''); ui.s.focus({ preventScroll: true });
     if (ui.face.jm) ui.face.jm.open();
     brain().then(function (m) { if (m && opened) m.opened(); });
   }
@@ -170,6 +175,20 @@
     place(); btn.focus({ preventScroll: true });
   }
   A.open = open; A.close = close;
+  /* ---- tap a number, anywhere: a finger held on one (not on a control: those have their own hold), or "Tap a number" in the sheet */
+  var pt = null, held = 0;
+  A.point = function (x, y) {
+    if (!pt) pt = import(BASE + 'anywhere-point.js?v=1').then(function (m) { return m.start(A, { root: ROOT, sheet: function () { if (!ui) build(); return brain(); } }); });
+    return pt.then(function (p) { return x == null ? p.on() : p.at(x, y); }, function () { pt = null; });
+  };
+  if (!/planner|terminal|replay|trainer|^kalshi\/$/.test(path)) D.addEventListener('touchstart', function (e) {
+    var t = e.touches[0], n = e.target, txt = n.textContent || '', c, off; clearTimeout(held);
+    if (A.busy || opened || e.touches[1] || txt.length > 300 || !/\d/.test(txt) || (c = n.closest(CTRL)) && (!/^(A|BUTTON|SUMMARY)$/.test(c.tagName) || c.offsetWidth < 200 || c.offsetHeight < 60)) return;
+    n.style.webkitUserSelect = n.style.userSelect = 'none'; if (c) c.style.webkitTouchCallout = 'none';
+    held = setTimeout(function () { off(); A.point(t.clientX, t.clientY); }, 430);
+    off = function (m) { if (m && m.type === 'touchmove' && Math.hypot(m.touches[0].clientX - t.clientX, m.touches[0].clientY - t.clientY) < 9) return; clearTimeout(held); n.style.webkitUserSelect = n.style.userSelect = ''; ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { W.removeEventListener(k, off, true); }); };
+    ['touchmove', 'touchend', 'touchcancel'].forEach(function (k) { W.addEventListener(k, off, { passive: true, capture: true }); });
+  }, { passive: true });
   btn.addEventListener('pointerdown', function () { if (!ui) build(); brain(); }, { passive: true });   // he answers sooner: loading starts with the finger
   btn.addEventListener('click', open);
   W.addEventListener('keydown', function (e) { if (opened && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); } }, true);

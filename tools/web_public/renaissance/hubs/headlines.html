@@ -1,0 +1,75 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Headlines · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="newsvoice.css?v=1"><!-- wave 12-26 d-news: the two news hubs -->
+<script src="../../olympus/perf.js?v=p4"></script>
+</head>
+<body class="t-obsidian hub fk hub-headlines" style="--hub-acc: #7EF0C8; --hub-acc-l: #0F7660">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Rows of glowing domes on a dark plain. Each dome is one official release; the taller the dome, the wider NQ swung in the first five minutes."></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where" data-k="where">Official releases</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a dome</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <div class="hub-row"><h1>Headlines</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK"></small></p></div>
+    <div class="hl-chips hub-keep" id="hlChips" role="group" aria-label="Pick a release"></div>
+    <ul class="hub-stats">
+      <li><b data-k="s1">—</b><span>High to low</span></li>
+      <li><b data-k="s2">—</b><span>One in ten is bigger</span></li>
+      <li><b data-k="s3">—</b><span>The next hour</span></li>
+    </ul>
+    <section class="nv-sec" aria-label="Coming up">
+      <h2>Coming up <em>New York time</em></h2>
+      <ul id="hlNext" class="hl-next"></ul>
+    </section>
+    <section class="nv-sec" aria-label="Just landed">
+      <h2>Just landed <em>in their own words</em></h2>
+      <ul id="hlLanded" class="hl-landed"></ul>
+    </section>
+    <section class="nv-sec" aria-label="How loud each release is">
+      <h2>Loudest to quietest <em>first 5 minutes</em></h2>
+      <ol id="hlRank" class="hl-rank"></ol>
+    </section>
+    <section class="nv-sec" aria-label="What it means for NQ">
+      <h2>What it means for NQ</h2>
+      <p data-k="mean"></p><p data-k="est"></p><p data-k="go"></p><p data-k="base"></p>
+    </section>
+    <section class="nv-sec" aria-label="How to read it">
+      <h2>How to read it</h2>
+      <p>Every dome is one official release, from 2021 on the left to now on the right. Its height is how far NQ travelled from high to low in the first 5 minutes, measured against a normal day at that same time. Green: NQ was higher after those 5 minutes. Pink: lower. Each row is one kind of release, the loudest in front.</p>
+      <p>"High to low" is the whole swing. The net move, where NQ stands after the 5 minutes, is smaller: tap a dome for both. "About N points" is the middle of the last 8 releases of that kind.</p>
+      <p>What it cannot tell: which way NQ will go, or whether a number beats what people expected (there is no free, official record of the forecasts). When two releases share a minute, the bigger one gets the dome.</p>
+      <p class="nv-src"><span data-k="method"></span> Source: <span data-k="src"></span>. Newest release measured: <span data-k="asof"></span>.</p>
+    </section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="fedvoice.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Fed voice</a>
+      <a href="calendar.html">Calendar<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_headlines.js?v=2"></script>
+</body>
+</html>

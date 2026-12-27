@@ -19,11 +19,11 @@ export const moodLabel = (k) => (MOODS.find((m) => m[0] === k) || [0, ''])[1];
 
 // ------------------------------------------------------------------------------------------------ numbers and words
 const fin = (v) => v !== null && v !== undefined && v !== '' && Number.isFinite(+v);
-export const money = (v) => (fin(v) && Math.round(v) !== 0 ? (v < 0 ? '-' : '+') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US') : '$0');
+export const money = (v) => { const a = fin(v) ? Math.round(Math.abs(v)) : 0; return a ? (v < 0 ? '-' : '+') + '$' + a.toLocaleString('en-US') : '$0'; };   // -468.5 reads -$469, as on the week page
 export const plainMoney = (v) => '$' + Math.abs(Math.round(+v || 0)).toLocaleString('en-US');
 export const pad2 = (x) => String(x).padStart(2, '0');
 
-const SRC = { real: 'MFFU eval', paper: 'paper', backtest: 'replay', demo: 'demo' };
+const SRC = { real: 'MFFU eval', live: 'real, MFFU', paper: 'paper', backtest: 'replay', demo: 'demo' };
 let etf = null;
 /** 'Wed 03:43 ET' for an epoch second (America/New_York; a fixed -5 h label if the browser has no time zones) */
 export function etLabel(t) {
@@ -55,6 +55,19 @@ export function normTrades(raw, n = 30) {
   return out.slice(0, Math.max(1, n));
 }
 export const srcLabel = (s) => SRC[s] || s;
+/** ../trading/trades.json live rows (real MFFU fills) -> one card per decision: a signal copied to 3 accounts is rated once, its $ added up.
+ *  known = trades already in the list (Odeon's real ones keep their id, so a rating given earlier stays). Backtest / paper rows are never read. */
+export function liveTrades(file, known) {
+  const m = new Map(), have = new Set((known || []).filter((t) => t.src === 'real').map((t) => Math.floor(t.t / 60)));
+  for (const x of Array.isArray(file?.trades) ? file.trades : []) {
+    if (!x || x.src !== 'live' || !fin(x.t) || !fin(x.usd) || have.has(Math.floor(x.t / 60)) || !/^(LIT|ATLAS)$/.test(x.bot || '')) continue;
+    const k = x.bot + Math.floor(x.t / 60), o = m.get(k);
+    if (o) { o.usd = Math.round((o.usd + +x.usd) * 100) / 100; o.qty += fin(x.q) ? Math.round(+x.q) : 0; o.accts.push(String(x.an || '')); continue; }
+    m.set(k, { id: `live.${x.day}_${String(x.hm || '').replace(':', '')}_${x.bot.toLowerCase()}`, day: x.day, t: +x.t, side: /short/i.test(x.side || '') ? 'SHORT' : 'LONG', qty: fin(x.q) ? Math.round(+x.q) : 0,
+      usd: +x.usd, r: fin(x.r) ? +x.r : null, src: 'live', label: x.bot === 'LIT' ? 'Zlarior' : 'ATLAS', accts: [String(x.an || '')] });
+  }
+  return [...m.values()].filter((t) => ID_RE.test(t.id) && /^\d{4}-\d{2}-\d{2}$/.test(t.day)).sort((a, b) => b.t - a.t);
+}
 
 // ------------------------------------------------------------------------------------------------ the store (this phone only)
 export const emptyStore = () => ({ v: 1, entries: {}, rule: null, checks: [], demoSeeded: false });
@@ -179,7 +192,7 @@ export function weekly(trades, store) {
   const last = trades.reduce((m, t) => (t.day > m ? t.day : m), ''), from = mondayOf(last), to = addDays(from, 6);
   const wk = trades.filter((t) => t.day >= from && t.day <= to), ins = insights(wk, store);
   const wins = wk.filter((t) => t.usd > 0).length;
-  const lines = [`Week of ${from}: ${wk.length} trade${wk.length === 1 ? '' : 's'}, ${money(ins.net)} in all (${wins} won), ${ins.rated} of ${wk.length} rated.`];
+  const lines = [`Week of ${new Date(from + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}: ${wk.length} trade${wk.length === 1 ? '' : 's'}, ${money(ins.net)} in all (${wins} won), ${ins.rated} of ${wk.length} rated.`];
   const I = ins.byRating.interfered, P = ins.byRating.plan;
   if (I.n) lines.push(`You interfered ${I.n} time${I.n === 1 ? '' : 's'}: ${money(I.usd)}.${P.n ? ` Following the plan: ${money(P.usd)} (${P.n}).` : ''}`);
   else if (P.n) lines.push(`You followed the plan on ${P.n} trade${P.n === 1 ? '' : 's'}: ${money(P.usd)}.`);

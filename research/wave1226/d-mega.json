@@ -1,0 +1,55 @@
+{
+ "lane": "d-mega",
+ "done": true,
+ "summary": "Two new data hubs: the 15 companies that pull NQ as an engine, and what big tech sells, keeps and spends as towers with foundations.",
+ "items": [
+  {
+   "t": "Engine room: 15 glass cylinders, one per giant, over a plate that is NQ. Piston width = share of the index, stroke = its move, glow = the points it pulled. A slider walks 60 sessions",
+   "k": "new",
+   "p": "renaissance/hubs/engine.html"
+  },
+  {
+   "t": "Titans: a cutaway of 13 giants. Height = a year of sales, lit floors = what they kept, glowing foundations = what they spent on building. A slider walks 2017 to 2026",
+   "k": "new",
+   "p": "renaissance/hubs/titans.html"
+  },
+  {
+   "t": "The index weights were a year old: the Earnings radar said its 8 giants are 50% of NQ; they are 38.8%. New weights in, checked by shares x price, and the Earnings page rebuilt",
+   "k": "fix",
+   "p": "tools/hubs/ndx_weights.json"
+  },
+  {
+   "t": "The pistons follow the real index: over 59 sessions the 14 with a price went the same way as NQ on 55, correlation 0.97, about 170 points a day off",
+   "k": "test",
+   "p": "tools/hubs/engine_build.py"
+  },
+  {
+   "t": "A narrow rise (NQ up, fewer than half of the giants up) is no warning: NQ was up the next day 14 of 29 times against 174 of 330 on any day. A broad rise: 45 of 77. Both are luck-sized",
+   "k": "result",
+   "p": "renaissance/hubs/engine.html"
+  },
+  {
+   "t": "13 giants sold $3.96 trillion in a year, kept $1.17 trillion and put $725 billion into buildings and chips, up 80% in a year",
+   "k": "result",
+   "p": "renaissance/hubs/titans.html"
+  },
+  {
+   "t": "'What if one jumps?': pick a company, slide the move, see the NQ points. Of the 259 times one giant moved 3% or more in 60 sessions, NQ went the same way and further 229 times",
+   "k": "new",
+   "p": "renaissance/hubs/engine.html"
+  }
+ ],
+ "wire": [
+  "tools/hubs/nightly.py DATA_HUBS: (\"engine\", \"engine_build.py\") and (\"titans\", \"titans_build.py\"), about 25 s each",
+  "tools/web_public/renaissance/hubs/strip.js STRIP_HUBS: engine: { files: ['nq/hubs/engine.json'] }, titans: { files: ['nq/hubs/titans.json'] },",
+  "landing / registry: engine = 'Engine room', 'The 15 companies that pull NQ, and how many points each one pulled'; titans = 'Titans', 'What big tech sells, keeps and spends, from its own filings'",
+  "after each index rebalance (third Friday of Mar, Jun, Sep, Dec): refresh tools/hubs/ndx_weights.json",
+  "tools/hubs/hub_posters.py HUBS: add \"engine\", \"titans\" (their view is lower on the page: clip from y 110)"
+ ],
+ "left": [
+  "Walmart has no free price, so its piston rests",
+  "SpaceX and Anthropic have no full year of filings yet, so Titans leaves them out",
+  "Company prices come from Kraken's tokenized shares, not the exchange; thin on quiet days",
+  "Not tried on a real iPhone"
+ ]
+}

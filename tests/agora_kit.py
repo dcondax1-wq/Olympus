@@ -93,8 +93,8 @@ def static_kit(app, name, reads=(), storage=None, allow_urls=()):
     check(f"a. the files: {', '.join(names)}", all(os.path.isfile(os.path.join(d, n)) for n in names), [n for n in names if not os.path.isfile(os.path.join(d, n))])
     html, js, core, css = (read(os.path.join(d, n)) for n in ("index.html", f"{app}.js", f"{app}core.js", f"{app}.css"))
     lines = html.splitlines()
-    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o55" in ln), -1)
-    check(f'a. the kit: olympus.css?v=o9, agora.css after it, themes.js, olympus.js?v=o55 data-app="{app}", the intro tag on the very next line',
+    i = next((n for n, ln in enumerate(lines) if "../olympus/olympus.js?v=o56" in ln), -1)
+    check(f'a. the kit: olympus.css?v=o9, agora.css after it, themes.js, olympus.js?v=o56 data-app="{app}", the intro tag on the very next line',
           html.index("../olympus/olympus.css?v=o9") < html.index("../olympus/agora.css") < html.index(f"{app}.css") and "../olympus/themes.js?v=o14" in html
           and f'data-app="{app}"' in lines[i] and (lines[i + 1].strip() == INCLUDE or (lines[i + 1].startswith("<script>") and "'../olympus/intro-app.js?v=i17'" in "".join(lines[i + 1:i + 4])))   # fix-nqbudget (12-21): or the inline loader on the next line that adds the same intro-app.js?v=i17 only when the film will play
           and html.count("intro-app.js") == 1, lines[i:i + 2])
@@ -238,6 +238,10 @@ def is_status_feed(u):
     """the status topic, or its chart twin <topic>-bars (the NQ page's live chart, tools/pc_report.py le-bars; the same public data class)"""
     pre = status_feed_prefix()
     return bool(pre) and (u.startswith(pre) or u.startswith(pre[:-1] + "-bars/"))
+
+
+# the planner's parts that took over an older screen (renaissance/planner.js TAKES, ADD) switched off: that screen is the way back, so its checks keep running (12-26)
+PLANNER_OLD = {"olympus.plx.host": json.dumps({"off": ["add", "auto", "focus", "habits", "review"]})}
 
 
 def page(br, origin, w=390, h=844, reduced=False, lite=False, storage=None, mock=None):

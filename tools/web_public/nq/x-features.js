@@ -15,7 +15,7 @@ export async function accountsApi(src) {
   if (W.NQX && W.NQX.accounts && W.NQX.accounts.build) return (XA = W.NQX.accounts);
   let u = src || null;
   try { const sl = document.querySelector('[data-nqx="accounts"][data-src]'); if (!u && sl) u = sl.getAttribute('data-src'); } catch (_) { /* no frame */ }
-  XA = await import(new URL(u || './x-accounts.js?v=53', import.meta.url).href);
+  XA = await import(new URL(u || './x-accounts.js?v=54', import.meta.url).href);
   return XA;
 }
 
@@ -250,7 +250,7 @@ export function next(W, ton) {
   const off = tiles.find((T) => T.has && T.armed && T.armed.state === 'off');
   if (off) return { kind: 'arm', head: `${off.name} is OFF`, usd: null, hero: 'OFF', name: off.name, why: 'An account that is off cannot earn. START BOT and your phrase arm it.', pct: null, ageS: num(off.source && off.source.ageS) };
   const tn = ton && arr(ton.slots).find((x) => x.found && x.armed === 'off');
-  if (tn) return { kind: 'tonight', head: `Arm ${tn.name}`, usd: null, name: tn.name, hero: `${tn.n}/${tn.of}`, why: `${tn.name} is added but OFF: type your phrase at START (the bot waits until flat).`, pct: Math.round((tn.n / tn.of) * 100), ageS: tn.ageS };
+  if (tn) return { kind: 'tonight', head: `Arm ${tn.name}`, usd: null, name: tn.name, hero: `${tn.n}/${tn.of}`, why: `${tn.name} is added but OFF: the bot does not trade it.`, pct: Math.round((tn.n / tn.of) * 100), ageS: tn.ageS };
   const near = (rows) => rows.filter((r) => r.left !== null && r.left > 0).sort((a, b) => a.left - b.left)[0] || null;
   const f = near(P.filter((r) => r.funded));
   if (f) return { kind: 'payout', head: `${usd(f.left)} more on ${f.name}`, usd: f.left, name: f.name, ask: f.ask,

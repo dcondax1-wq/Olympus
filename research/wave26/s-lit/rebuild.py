@@ -100,7 +100,11 @@ def main():
                  "both_median_risk_pts_1m_5m": [float(np.median([X[k]["risk_pts"] for k in both])) for X in (k1, k5)]}
     out["one_min_vs_five_min"] = g
     # bot trades (public d-review file) against the replay: ticks and R only
-    rows = [r for r in csv.DictReader(open("research/discretion/d-review/trades_labeled.csv", encoding="utf-8")) if r["bot"] == "LIT" and r["src"] != "backtest"]; lv = []
+    # the bot trades file is private (out of the public repo since 12-26): without it this one comparison is left out, and said so
+    fills = "research/discretion/d-review/trades_labeled.csv"
+    if not os.path.exists(fills):
+        out["live_vs_replay"] = None; return out                          # rebuild.json (made with the file) is not overwritten
+    rows = [r for r in csv.DictReader(open(fills, encoding="utf-8")) if r["bot"] == "LIT" and r["src"] != "backtest"]; lv = []
     for r in rows:
         d = 1 if r["side"].upper().startswith("L") else -1; c = [t for t in T if t["day"] == r["day"] and t["dir"] == d]
         x = {"src": r["src"], "day": r["day"], "exit": r["exit"], "R": float(r["R"]) if r["R"] else None, "matched": bool(c)}

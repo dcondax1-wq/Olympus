@@ -1,0 +1,51 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script>
+<script src="../theme.js?v=11"></script>
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Streaks · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="life.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script>
+</head>
+<!-- STREAKS (wave 12-26, d-life). Every habit in his planner as a crystal: one layer a day, a forgiven miss is a dark layer, old runs stand beside it. A tick here is the planner's own tick (lifecore.js). Private: nothing leaves the phone. -->
+<body class="t-obsidian hub fk has-one hub-streaks" style="--hub-acc: #8BF0FF; --hub-acc-l: #0B6A7A">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A dark cave floor with one crystal for each habit. A taller crystal is a longer run, each layer is one day, a dark layer is a missed day that was forgiven, the small shards beside it are earlier runs"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Only on this phone</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a crystal</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <div class="hub-row"><h1 id="lfTitle">Streaks</h1><p class="hub-big"><span id="lfBig"></span><small id="lfBigK"></small></p></div>
+    <p class="hub-one" id="lfOne" aria-live="polite"></p>
+    <div class="lf-ticks hub-keep" id="lfTicks" role="group" aria-label="Today"></div>
+    <div class="lf-act hub-keep" id="lfAct"></div>
+    <div class="lf-panel" id="lfPanel"></div>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="lifemap.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Life map</a>
+      <a href="../data.html">All hubs<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_streaks.js?v=1"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 /* MARKET BRAIN (brain-page 2026-12-02). OLYMPUS NIGHT: black, cards #121519, violet outlines + #7a7d81 glow, gold #4baff1 accents, mint #77db89 up. */
-:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:#4baff1;--mint:#77db89;--red:#ff6b81;--fg:#eef0f3;--mut:#a7acb3;--grey:#8f9297}
+:root{--bg:#0f1012;--card:#1a1b1e;--card2:#1a1b1e;--line:#2a2d31;--line2:#34373c;--glow:#7a7d81;--gold:var(--acc-ink, #4baff1);--mint:#77db89;--red:var(--neg-ink, #ff6b81);--fg:#eef0f3;--mut:#a7acb3;--grey:#a3a7ad}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%;overflow-x:hidden}
 body{background:#0f1012}
@@ -8,7 +8,7 @@ main{max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 1
 .back{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line2);color:var(--fg);text-decoration:none;font-weight:600;background:rgba(26,27,30,.58);box-shadow:0 0 12px rgba(0, 0, 0, .3)}
 h1{font-size:24px;margin:0;font-weight:600;letter-spacing:-.01em}
 h1 b{color:inherit}
-h2{margin:0 0 6px;font-size:12px;font-weight:600;color:#8c9199;text-transform:uppercase;letter-spacing:.2em}
+h2{margin:0 0 6px;font-size:12px;font-weight:600;color:#a3a7ad;text-transform:uppercase;letter-spacing:.2em}
 h3{margin:0;font-size:16px}
 .card{position:relative;padding:14px 16px;border-radius:18px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.5),0 0 16px rgba(0, 0, 0, .14);margin-bottom:14px;animation:rise .45s ease both;min-width:0}
 .sub{margin:0 0 10px;color:var(--mut);font-size:14px}
@@ -60,7 +60,7 @@ p.stale{margin:0 0 6px;padding:6px 10px;border-radius:10px;background:rgba(241,1
 .lv.old{opacity:.55}
 .lp{font-weight:800;font-variant-numeric:tabular-nums;font-size:14px}
 .lm{min-width:0;font-size:13px;line-height:1.2}
-.lm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lm b{display:block;font-size:14px;overflow-wrap:anywhere}
 .lm span{display:block;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lt{position:relative;height:10px;border-radius:99px;background:#0f1012;overflow:hidden}
 .lt i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:var(--glow);box-shadow:0 0 10px rgba(0, 0, 0, .9)}
@@ -101,17 +101,17 @@ p.stale{margin:0 0 6px;padding:6px 10px;border-radius:10px;background:rgba(241,1
 /* brain-live 2026-12-02: Brain now spans the page; the end-of-day grade card */
 @media (min-width:980px){.bn{grid-column:1/-1}}
 .gsay{margin:0 0 10px;font-size:18px;font-weight:800;overflow-wrap:anywhere}
-.gsay.good{color:#77db89}.gsay.meh{color:#4baff1}.gsay.bad{color:#ff6b81}.gsay.none{color:#a0a3a7;font-weight:600;font-size:15px}
+.gsay.good{color:#77db89}.gsay.meh{color:var(--acc-ink, #4baff1)}.gsay.bad{color:var(--neg-ink, #ff6b81)}.gsay.none{color:#a0a3a7;font-weight:600;font-size:15px}
 .glist{display:grid;gap:8px}
 .grow{border:1px solid #2f3236;border-radius:12px;background:#0f1012;min-width:0}
 .grow summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:0 12px;cursor:pointer;list-style:none}
 .grow summary::-webkit-details-marker{display:none}
-.gnum{color:#4baff1;font-weight:800;font-variant-numeric:tabular-nums}
+.gnum{color:var(--acc-ink, #4baff1);font-weight:800;font-variant-numeric:tabular-nums}
 .gn{margin:0 12px 8px;color:#a0a3a7;font-size:13px}
 .gi{display:flex;gap:8px;margin:0 12px 8px;font-size:14px;overflow-wrap:anywhere;min-width:0}
-.gi .gm{font-weight:900}.gi.hit .gm{color:#77db89}.gi.miss .gm{color:#ff6b81}
+.gi .gm{font-weight:900}.gi.hit .gm{color:#77db89}.gi.miss .gm{color:var(--neg-ink, #ff6b81)}
 
-.stamp{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mint)}.stamp.old{color:#ff8a8a;border:1px solid rgba(255,107,129,.5);border-radius:10px;padding:6px 10px;background:rgba(255,107,129,.08)}
+.stamp{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mint)}.stamp.old{color:var(--neg-ink, #ff8a8a);border:1px solid rgba(255,107,129,.5);border-radius:10px;padding:6px 10px;background:rgba(255,107,129,.08)}
 
 
 /* ---- t-dataroom 2026-12-25: one hero, then the ladder, then rows. No box inside a box, nothing under 13 px, old = grey (never red or orange) ---- */
@@ -131,7 +131,7 @@ main .hero h2{font-size:15px;line-height:20px;color:var(--gold);letter-spacing:0
 .ladder.ladder{padding:0;border:0;border-radius:0;background:none;gap:0}
 .lv.lv{min-height:48px;padding:6px 0 6px 10px;border-radius:0;border-left-width:3px;grid-template-columns:80px minmax(0,1fr) 44px 38px;border-bottom:1px solid var(--line)}
 .ladder:not(.all) .lv.far{display:none}
-.lv.old{opacity:.7}
+.lv.old{opacity:.9}
 .lp{font-size:15px;font-weight:600}.lm b{font-weight:600}
 .lt{height:6px;background:var(--line)}
 .lt i{box-shadow:none}
@@ -181,3 +181,5 @@ body[data-market="closed"] .bn .bn-ph{display:none}
 body[data-market="closed"] .say::before{content:"The brain's last read: ";color:var(--fg);font-weight:600}
 main .chips .chip.chip{margin:0;padding:0!important}
 main .chips .chip::before{content:none}
+/* q-charts 12-26: rounding left these a hair under 44 px */
+.lvall,.more summary,.grow summary{min-height:46px}

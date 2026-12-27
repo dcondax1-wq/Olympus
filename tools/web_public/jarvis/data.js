@@ -22,7 +22,7 @@
 //   extras      the old Jarvis add-ons: BTC / ETH / SOL from CoinGecko's public price API (CORS open, no key; cached 5 min),
 //               the verse and the quote of the day (bundled here, so they work offline).
 
-export const OWNER = 'demetrades2000-coder';
+export const OWNER = 'dcondax1-wq';
 export const REPO = 'nq-dashboard';
 export const URLS = {
   liveApi: `https://api.github.com/repos/${OWNER}/${REPO}/contents/live.json?ref=live`,
@@ -50,10 +50,12 @@ export const usd2 = (v, sign) => {
 export const ago = (t) => { if (!t) return ''; const s = Math.max(0, Date.now() / 1000 - +t); return s < 90 ? 'just now' : s < 3600 ? Math.round(s / 60) + ' min ago' : s < 86400 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' d ago'; };
 export const hm = (s) => { if (!s) return ''; const [h, m] = String(s).split(':').map(Number); if (!Number.isFinite(h)) return ''; return `${((h + 11) % 12) + 1}:${String(m || 0).padStart(2, '0')}${h < 12 ? ' AM' : ' PM'}`; };
 
+// counted from the jarvis/ folder, not from the page he stands on (q-links 12-26: two folders deep the PC's status and Kalshi were never found)
+const siteUrl = (u) => (typeof document !== 'undefined' && typeof u === 'string' && u.startsWith('../') ? new URL(u, import.meta.url).href : u);
 async function get(url, opts) {                  // fetch with a time limit (a phone on a bad signal can hang for minutes)
   const ac = typeof AbortController === 'function' ? new AbortController() : null;
   const t = ac ? setTimeout(() => ac.abort(), FETCH_MS) : 0;
-  try { return await fetch(url, ac ? { ...opts, signal: ac.signal } : opts); } finally { clearTimeout(t); }
+  try { return await fetch(siteUrl(url), ac ? { ...opts, signal: ac.signal } : opts); } finally { clearTimeout(t); }
 }
 
 // ------------------------------------------------------------------------------------------------ change events
@@ -359,11 +361,14 @@ function kalshiFetch(force) {
     try {
       if (pcMayCarryKalshi()) { try { await (L.busy || Promise.resolve()); await pcFeedReady(); } catch (_) { /* the PC feed is optional */ } }
       if (!force && pcHasKalshi()) { K.state = 'waiting'; K.n404++; K.at = Date.now(); K.busy = null; emit('kalshi'); return; }
+      // not published (the usual case): asked once per app open, not once per page he walks through (q-links 12-26: a 404 on every page)
+      await null;                            // K.busy is set before it is cleared below
+      if (!force && typeof sessionStorage !== 'undefined') { let gone = 0; try { gone = +sessionStorage.getItem('jarvis.k404') || 0; } catch (_) { gone = 0; } if (Date.now() - gone < 6 * 3600e3) { K.state = 'waiting'; K.n404++; K.at = Date.now(); K.busy = null; emit('kalshi'); return; } }
       let lr = null, lj = null;             // this site's own copy (pc_publish puts the feed next to the pages); HTML or junk = not published
       try { lr = await get(URLS.kalshiLocal + '?t=' + Math.floor(Date.now() / 60000), { cache: 'no-cache' }); } catch (_) { lr = null; }
       if (lr && lr.ok) { try { const x = await lr.json(); if (x && typeof x === 'object' && !Array.isArray(x)) lj = x; } catch (_) { lj = null; } }
       if (lj) { K.j = lj; K.state = 'ok'; K.n404 = 0; LS.set('jarvis.lastKalshi', lj); }
-      else if (lr && (lr.ok || lr.status === 404)) { K.state = 'waiting'; K.n404++; }
+      else if (lr && (lr.ok || lr.status === 404)) { K.state = 'waiting'; K.n404++; try { if (typeof sessionStorage !== 'undefined') sessionStorage.setItem('jarvis.k404', String(Date.now())); } catch (_) { /* private mode */ } }
       else K.state = 'error';                // no answer / a server error: NO SIGNAL
     } catch (_) { K.state = 'error'; }
     K.at = Date.now(); K.busy = null;

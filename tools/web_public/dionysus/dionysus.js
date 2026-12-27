@@ -69,7 +69,7 @@ function renderScan() {
   const block = (title, cls, items, empty) => { const d = h('div', 'sblock ' + cls); d.appendChild(h('h3', '', title)); const ul = h('ul', 'plain');
     for (const x of items) ul.appendChild(h('li', '', C.edgeLine(x))); if (!items.length) ul.appendChild(h('li', 'note', empty)); d.appendChild(ul); box.appendChild(d); };
   block('Worth a paper test', 'more', hl.more, 'Nothing stands out.'); block('Worth avoiding', 'stop', hl.stop, 'Nothing stands out.'); block('Keep watching', 'watch', hl.watch, 'Nothing yet.');
-  if (hl.edges != null) box.appendChild(h('p', 'note', `${hl.edges} kinds of bet checked, ${hl.proven} look proven. Looking back, not a promise.`));
+  if (hl.edges != null) box.appendChild(h('p', 'note', `${hl.edges} kinds of bet checked, ${hl.proven} of them with 30 or more bets. With that many looked at, a few good ones are luck. Looking back, not a promise.`));
 }
 
 function renderK8() {                       // K8 today: the site's ../kalshi/k8.json (Kalshi's public results); absent = the panel hides
@@ -84,11 +84,11 @@ function renderK8() {                       // K8 today: the site's ../kalshi/k8
     const v = $('k8Verdict'); v.textContent = 'no numbers'; v.className = 'pill';
     return;
   }
-  $('k8Note').textContent = `Kalshi's public results${k.through ? ' through ' + k.through : ''}, not our bets. Fair = the price where the bet breaks even after the fee.`;
+  $('k8Note').textContent = `Kalshi's public results${k.through ? ' through ' + k.through : ''}, not our bets. Fair = the price where the bet breaks even after the fee.${k.luck ? ' ' + k.luck : ''}`;
   const ul = $('k8Legs'); clear(ul);
   for (const L of k.legs) {
     const li = h('li', 'k8leg'); li.appendChild(h('b', '', `${L.at ? L.at + ' ET ' : ''}${L.name}`));
-    li.appendChild(h('span', 'note', `fair ${L.fair == null ? '–' : L.fair + '¢'}${L.rate == null ? '' : ` · won ${Math.round(L.rate * 100)}%${L.n ? ' of ' + L.n : ''}`}`));
+    li.appendChild(h('span', 'note', `fair ${L.fair == null ? '–' : L.fair + '¢'}${L.rate == null ? '' : ` · won ${Math.round(L.rate * 100)}%${L.n ? ' of ' + L.n : ''}${L.since ? ' since it was found' : ''}`}`));
     const wl = h('span', 'k8wl'); L.last10.split('').forEach((c, i, a) => wl.appendChild(h('i', (c === 'W' ? 'w' : 'l') + (L.winToday && i === a.length - 1 ? ' today' : ''), c)));
     if (L.winToday) { li.dataset.win = 'today'; li.dataset.usd = String(L.winUsd || 0); } if (!L.last10) wl.appendChild(h('span', 'note', 'no results yet'));
     li.appendChild(wl); ul.appendChild(li);

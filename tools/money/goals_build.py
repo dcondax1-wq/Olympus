@@ -55,9 +55,9 @@ MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's
 WEEK = [
     {"date": "2026-12-24", "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
      "why": "No trades until Tue Jan 5 (your call). Every account is flat.", "done": False, "auto": True},
-    {"date": "2026-12-28", "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC, type your phrase",
+    {"date": "2026-12-28", "what": "Monday, before 3:15 PM ET: double-click START_BOT.bat on the PC and follow its window",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
-            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
+            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
     {"date": "2026-12-31", "what": "Leave the PC and bot on until Thursday 4 PM ET",
      "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. "
             "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, before 3:15 PM ET.", "done": False},
@@ -80,13 +80,13 @@ RULES = [
      "The bot sizes every trade to the room left. A hand trade can break the max loss or the best-day rule and end the account. "
      "To stop, use STOP BOT."],
     ["The 7-day rule",
-     "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot pushes "
-     "\"no trade for 5 days\". Then (and only then) place 1 MNQ in and out by hand. Watch holiday weeks."],
+     "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot places a "
+     "1-contract keep-alive by itself before the 7 days are up, but only while the PC and the bot are on. Watch holiday weeks."],
     ["30% of every payout to the tax pot",
      "The day a payout lands, move 30% to a separate savings account. A payout that lands January to March is due with the "
      "Apr 15, 2027 estimated tax payment (Jan 15 covers 2026 money; trading paid $0 in 2026)."],
-    ["ZEUS changes: you say yes first",
-     "Claude never changes how ZEUS trades (ZEUS Lab) without asking you. A pause / flatten button for the phone is coming."],
+    ["Strategy changes: you say yes first",
+     "Claude never changes how the bots trade without asking you. You can stop new entries from your phone with /pause in Telegram."],
 ]
 
 
@@ -211,7 +211,7 @@ def _ladder_money(M: dict, is_, payouts_n: int, has_plan, rows: dict | None = No
     ev = lambda k: (A.get(k) or {}).get("eval") or {}                    # noqa: E731
     n25, z50, r25 = ev("N25"), ev("Z50"), ev("R25")
     wk = next((w for w in WEEK if w.get("id") == "buy_r25"), None)
-    buy_r25 = wk["date"] if wk else "2026-11-20"      # bought that day
+    buy_r25 = wk["date"] if wk else "2026-11-19"      # bought that day (research/business/expenses.csv); first traded Nov 20
     names = M.get("names") or {}
     first = min(("A25", "N25", "Z50", "R25"), key=lambda k: (A.get(k) or {}).get("first_pay") or "9999")
     keep = ASK25 * SPLIT * (1 - TAX)
@@ -545,7 +545,7 @@ def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds:
             else:
                 m["detail"] = "Only after that account passes and is funded. No date until trading is back on."
         elif m["id"] == "buy_r25":
-            m = {**m, "detail": "Bought Nov 20 for $97.20. It has traded since."}
+            m = {**m, "detail": "Bought Nov 19 for $97.20 (your receipt); first trades Nov 20."}
         L.append(m)
     order = {"pay1": 0}
     bad = ("If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout and can lose an account. Your rule caps the cost: "

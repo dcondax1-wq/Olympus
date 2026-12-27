@@ -4,7 +4,7 @@ renaissance/wctasks.js + wcgoals.js + wcmore.js + wccore.js (pure) + wcdepts.css
 
     python -X utf8 -m tests.test_wc_depts          (about 3 min; the browser part under the lock when run by tests/run_area.py)
 
-a. static: the four modules and the sheet exist, planner.html links wcdepts.css?v=3, no markup from data (no innerHTML / outerHTML /
+a. static: the four modules and the sheet exist, planner.html links wcdepts.css?v=4, no markup from data (no innerHTML / outerHTML /
    insertAdjacentHTML), every storage access sits on a try line, none of the new files names the hidden bot, the sheet keeps to the
    monochrome tokens (no serif, no 3D, no glow), wccore.js imports nothing (pure).
 b. node, wccore.js: normExec drops odd rows, clips text, caps every list (decisions 300, opportunities 300, development 200, options 6),
@@ -76,7 +76,7 @@ def static():
     if not all(have.values()):
         return
     html = read("planner.html")
-    check("a. planner.html links wcdepts.css?v=3 after wc.css (the lead wires it)", 'href="wcdepts.css?v=3"' in html and html.find("wc.css?v=") < html.find("wcdepts.css?v=3"),
+    check("a. planner.html links wcdepts.css?v=4 after wc.css (the lead wires it)", 'href="wcdepts.css?v=4"' in html and html.find("wc.css?v=") < html.find("wcdepts.css?v=4"),
           re.findall(r'href="[^"]*\.css[^"]*"', html))
     js = {f: read(f) for f in MINE if f.endswith(".js")}
     bad = {f: n for f, s in js.items() for n in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write") if n in s}
@@ -265,8 +265,20 @@ def browser():
                 p.locator("#sheet").get_by_role("button", name=label, exact=True).first.click()
                 p.wait_for_timeout(500)
 
-            # 1. a new phone: every route
+            # 0. a new phone with the parts on (12-26): the three departments a part took over open its page
             ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, storage=None, mock={TB.TOPIC: feed})
+            took = []
+            for r, to, title in (("more/focus", "#x/focus", "Focus"), ("more/habits", "#x/habits", "Habits"), ("more/reviews", "#x/review", "Review")):
+                opened(p, r)
+                x = (p.evaluate("() => location.hash"), p.evaluate("() => document.getElementById('wcTitle').textContent"), AK.no_sideways(p), AK.taps(p)[:4], bool(view_text(p).strip()), list(errs))
+                errs.clear()
+                if x != (to, title, True, [], True, []):
+                    took.append((r, x))
+            check("c. a new phone, parts on: #more/focus, #more/habits and #more/reviews open the part's page with its title, 0 errors, no sideways scroll, taps >= 44 px", not took, took)
+            ctx.close()
+
+            # 1. a new phone: every route
+            ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, storage=AK.PLANNER_OLD, mock={TB.TOPIC: feed})   # the parts pages have their own suites; the pin that they open is below
             rows = []
             for r in ["tasks", "goals", "more"] + ["more/" + x for x in DEPTS]:
                 opened(p, r)
@@ -395,7 +407,7 @@ def browser():
             ctx.close()
 
             # 4. entries + the FIXTURE PC report: Later, the reference-05 overview and the payout goals
-            ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, storage=fixture(), mock={TB.TOPIC: feed})
+            ctx, p, errs, seen, off = AK.page(br, origin, w=390, h=844, storage={**fixture(), **AK.PLANNER_OLD}, mock={TB.TOPIC: feed})
             opened(p, "tasks")
             lt = p.evaluate("""() => ({ tabs: [...document.querySelectorAll('.wd-tabs button')].map((b) => b.dataset.v),
               on: (document.querySelector('.wd-tabs button[aria-pressed="true"]') || {}).dataset?.v || '',

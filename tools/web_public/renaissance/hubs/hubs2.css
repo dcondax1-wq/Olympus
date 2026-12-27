@@ -26,7 +26,7 @@
 .rt-red:empty { display: none; }
 .rt-red ins { text-decoration: none; color: #2FD47F; background: rgba(47, 212, 127, 0.12); border-radius: 3px; padding: 0 2px; }
 .rt-red del { color: #FF6B76; text-decoration: line-through; text-decoration-thickness: 1.5px; }
-:where(:root[data-theme="light"]) .rt-red ins { color: #0B7A40; background: rgba(11, 122, 64, 0.1); }
+:where(:root[data-theme="light"]) .rt-red ins { color: #086234; background: rgba(11, 122, 64, 0.1); }
 :where(:root[data-theme="light"]) .rt-red del { color: #B3162A; }
 .rt-red b { color: var(--hub-ink); font-weight: 600; }
 

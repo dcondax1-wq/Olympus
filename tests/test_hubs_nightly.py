@@ -139,7 +139,13 @@ def main() -> int:
                      "twin_days_build.py", "crawler_build.py", "spider_calls.py", "bell_build.py", "earnings_build.py", "rates_build.py",
                      "terrain_vol_build.py", "terrain_vol_build.py", "events_build.py", "research_build.py", "liq_walls_build.py",
                      "portfolio.py",
+                     *[s for _h, s in N.DATA_HUBS[13:]],   # wave 12-26's hubs, the wall last
                      *(["nightly.py", "portfolio.py"] if os.path.exists(os.path.join(ROOT, "tools", "stocks", "nightly.py")) else [])], log)   # 4c stock lab, then Spider Picks again
+        new = [h for h, _s in N.DATA_HUBS]
+        check("a. the wall reads every hub's file, so it is built last; mood after web, auctions after rates; each hub once",
+              new[-1] == "wall" and len(set(new)) == len(new) and new.index("rates") < new.index("auctions") and new.index("web") < new.index("mood"), new)
+        check("a. a builder with one fixed file is never given --out",
+              N.out_args("wall_build.py", "x") == [] and N.out_args("rates_build.py", "x") == ["--out", "x"])
         check("g. the Data hubs' files (gamma, twin days, the crawler, earnings, rates) are rebuilt into the hubs folder",
               st["steps"]["datahubs"]["gamma"]["ok"] and json.load(open(os.path.join(hd, "gamma.json")))["id"] == "gamma"
               and st["steps"]["datahubs"]["twin_days"]["ok"] and st["steps"]["datahubs"]["crawler"]["ok"] and st["steps"]["datahubs"]["bell"]["ok"]

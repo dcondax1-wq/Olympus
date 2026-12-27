@@ -43,7 +43,7 @@
     const top = el('div', 'th-top' + (ready ? ' ready' : ''));
     top.appendChild(el('div', 'th-k', ready ? 'Ready to ask MFFU' : 'To the first payout'));
     const big = el('div', 'th-big tnum', bigV == null ? '-' : H.usd(bigV)); top.appendChild(big);
-    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the PC post yet' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask now: you keep 80% (' + H.usd((ready === 'max' ? mx.ask : first.ask) * 0.8) + ')' : 'the line is ' + H.usd(first.at))));
+    top.appendChild(el('div', 'th-sub', !known ? 'profit not in the last PC report' : 'profit now ' + H.usd(p) + ' · ' + (ready ? 'ask now: you keep 80% (' + H.usd((ready === 'max' ? mx.ask : first.ask) * 0.8) + ')' : 'the line is ' + H.usd(first.at))));
     s.appendChild(top);
 
     const y = (v) => TH.zero - Math.max(0, Math.min(1, v / mx.at)) * (TH.zero - TH.top);
@@ -148,7 +148,7 @@
     if (ctx.accounts.length) {
       const L = G.lead(ctx.accounts, ctx.now), ld = el('div', 'ag-lead'); ld.appendChild(el('b', '', L.t)); if (L.s) ld.appendChild(el('span', '', L.s)); s0.appendChild(ld);
       const gl = el('div', 'ag-list');
-      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
+      ctx.accounts.forEach((a, i) => gl.appendChild(G.card(a, ctx.now, { tag: 'h2', href: '?a=' + a.slug, onOpen: () => { show(a.slug); scrollTo(0, 0); }, move: mv, i })));
       s0.appendChild(gl); s0.appendChild(el('p', 'ag-src', G.source(ctx.accounts, ctx.feed)));
     } else s0.appendChild(el('p', 'empty2', 'Accounts appear when the PC reports.'));
     const s1 = card(A); U.head(s1, 'Money', U.badge('sim', 'sim / eval'));
@@ -163,16 +163,16 @@
 
     exposureCard(B, ctx, F.exposure);
     clocksCard(B, ctx, F.clocks, 'Keep-alive clocks (7 days)');
-    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED));
+    const s5 = fold(B, 'MFFU rule history', 'Last full check ' + H.dayText(H.RULES_CHECKED) + ' · all still matched ' + H.dayText(H.RULE_HISTORY[H.RULE_HISTORY.length - 1].day));
     timeline(s5, H.RULE_HISTORY.slice().reverse());
-    s5.appendChild(el('p', 'note', 'Source: docs/ACCOUNT_RULES.md and research/lit/mffu_rules.json (MFFU\'s help center, each value with its link). The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
+    s5.appendChild(el('p', 'note', 'Source: MFFU\'s help center, each value with its link. The PC re-reads 46 rules every weekday and pushes one alert if MFFU changes one.'));
   }
 
   function exposureCard(col, ctx, X) {
     const s = fold(col, 'Same trade, many accounts', X.signals ? X.shared + ' of ' + X.signals + ' signals went to 2 or more accounts' : 'How often accounts win and lose together');
     s.appendChild(el('p', 'note', 'Every account trades NQ (MNQ micros) and one signal is often copied to several accounts: a bad day hits them together.'));
     const t = el('div', 'tiles');
-    U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'NinjaTrader rows not in the post');
+    U.tile(t, 'Open now', !X.known ? 'unknown' : X.openN ? (X.long ? X.long + ' long' : '') + (X.long && X.short ? ' · ' : '') + (X.short ? X.short + ' short' : '') : 'all flat', '', X.known ? X.openN + ' of ' + X.accounts + ' accounts in a trade' : 'not in the last PC report');
     U.tile(t, 'Shared signals', X.signals ? X.shared + ' of ' + X.signals : '-', '', X.maxAccts ? 'up to ' + X.maxAccts + ' accounts at once' : '');
     s.appendChild(t);
     if (X.worst) s.appendChild(el('p', 'note', 'Worst shared signal: ' + H.dayText(H.etDate(X.worst.t), true) + ' ' + X.worst.side.toLowerCase() + ' on ' + X.worst.n + ' accounts, ' + H.usd(X.worst.usd, true) + ' together (sim).'));
@@ -217,7 +217,7 @@
       ['Minimum days', a.stage === 'funded' ? (R.cycle_days ? R.cycle_days + ' traded days a payout cycle' : 'not stated: check MFFU') : R.min_days + ' trading day' + (R.min_days === 1 ? '' : 's')],
       ['Payouts', R.family === 'rapid' ? 'daily, ' + H.usd(R.pay_min) + ' minimum, no maximum, above the ' + H.usd(R.buffer) + ' buffer' : H.usd(R.pay_min) + '-' + H.usd(R.pay_max) + ' a request, above the ' + H.usd(R.buffer) + ' buffer'],
       ['Split / count', Math.round(R.split * 100) + '% to you · ' + (R.max_payouts ? R.max_payouts + ' sim payouts, then live' : 'payout count: check MFFU')],
-      ['News', a.stage === 'funded' && !R.news_funded ? 'flat, no orders 2 min before to 2 min after Tier-1 news' : 'allowed'],
+      ['News', a.stage === 'funded' && !R.news_funded ? 'flat, no orders 2 min before to 2 min after big US news' : 'allowed'],
       ['Inactivity', '7 calendar days with no trade = can be closed'],
       ['Price you paid', H.usd(R.price, false, true) + ' one-time (your price; see the fees below for this account)'],
     ];
@@ -233,7 +233,7 @@
     thermo(A, a);
     const s1 = fold(A, 'Every number', 'Floor, daily loss, best and worst day', U.badge('sim', a.stage === 'funded' ? 'sim funded' : 'eval'));
     const big = el('div', 'tiles');
-    U.tile(big, a.stage === 'funded' ? 'MFFU balance' : 'Balance', mffuBal(a), a.stage === 'funded' && a.profit != null ? H.tone(a.profit) : '', a.balance ? (a.stage === 'funded' ? 'counts from $0 · ' : '') + a.balance.src : 'not in the PC post');
+    U.tile(big, a.stage === 'funded' ? 'MFFU balance' : 'Balance', mffuBal(a), a.stage === 'funded' && a.profit != null ? H.tone(a.profit) : '', a.balance ? (a.stage === 'funded' ? 'counts from $0 · ' : '') + a.balance.src : 'not in the last PC report');
     U.tile(big, a.stage === 'funded' ? 'To the first payout' : 'To pass', a.toGo == null ? '-' : H.usd(a.toGo), 'gold', a.goal ? 'line ' + H.usd(a.goal) + (a.stage === 'funded' ? ' profit' : ' profit target') : '');
     s1.appendChild(big);
     prog(s1, a.progress, Math.round((a.progress || 0) * 100) + '% ' + goalWord(a));
@@ -241,12 +241,12 @@
     U.kv(s1, [
       ['Profit so far', a.profit == null ? '-' : H.usd(a.profit, true), H.tone(a.profit)],
       ['Drawdown limit', H.usd(R.mll) + ' trailing (end of day)'],
-      ['Floor', a.floor == null ? 'not in the PC post: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(R.start + a.floor) + (a.stage === 'funded' ? ' (MFFU: ' + H.usd(a.floor, true) + ')' : '') + (a.locked ? ' · locked' : '')],
+      ['Floor', a.floor == null ? 'not in the last PC report: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(R.start + a.floor) + (a.stage === 'funded' ? ' (MFFU: ' + H.usd(a.floor, true) + ')' : '') + (a.locked ? ' · locked' : '')],
       ['Cushion left', a.room == null ? 'unknown: check MFFU' : (a.roomSrc === 'closes' ? 'about ' : '') + H.usd(a.room), a.room != null && a.room < 300 ? 'warn' : ''],
       ['Daily loss limit', a.dll ? H.usd(a.dll.v) + (a.dll.used != null ? ' · used ' + H.usd(a.dll.used) + ' today' : '') : 'none'],
-      ['Today', a.today == null ? 'not in the PC post' : H.usd(a.today, true) + ' (' + a.todaySrc + ')', H.tone(a.today)],
-      ['Trading days', !a.statsKnown ? 'not in the PC post' : a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
-      ['Best / worst day', (a.stats.bd ? H.usd(a.stats.bd.v, true) + ' ' + H.dayText(a.stats.bd.day) : '-') + ' / ' + (a.stats.wd ? H.usd(a.stats.wd.v, true) + ' ' + H.dayText(a.stats.wd.day) : '-')],
+      ['Today', a.today == null ? 'not in the last PC report' : H.usd(a.today, true) + ' (' + a.todaySrc + ')', H.tone(a.today)],
+      ['Trading days', !a.statsKnown ? 'not in the last PC report' : a.stats.td + (a.stats.sd ? ' since ' + H.dayText(a.stats.sd) : '')],
+      ['Best / worst day', !a.stats.bd && !a.stats.wd ? 'not in the last PC report' : (a.stats.bd ? H.usd(a.stats.bd.v, true) + ' ' + H.dayText(a.stats.bd.day) : '-') + ' / ' + (a.stats.wd ? H.usd(a.stats.wd.v, true) + ' ' + H.dayText(a.stats.wd.day) : '-')],
     ]);
     if (roomFrac != null) { prog(s1, roomFrac, 'Cushion ' + Math.round(roomFrac * 100) + '% of the drawdown limit', 'room'); s1.appendChild(el('p', 'note', 'Cushion bar: ' + Math.round(roomFrac * 100) + '% of the ' + H.usd(R.mll) + ' drawdown limit left (red = near the floor).')); }
     s1.appendChild(el('p', 'src', (a.roomSrc === 'pc' ? 'Floor and cushion from the bot\'s own card' : a.roomSrc === 'last' ? 'Floor and cushion from the last PC report' : a.roomSrc === 'closes' ? '"About": read from the PC\'s last ' + a.stats.eq.length + ' end-of-day closes; an older higher close would lift the floor, so MFFU\'s cushion can be smaller' : '') + ' · ' + ctx.feed.text));
@@ -268,6 +268,7 @@
       const sb = el('div', 'stackbar'); sb.setAttribute('role', 'img'); sb.setAttribute('aria-label', 'ESTIMATE: ' + H.pct(M.pass) + ' reach the line, ' + H.pct(M.fail) + ' hit the floor first, ' + H.pct(M.open) + ' still going after ' + M.days + ' trading days');
       for (const [c, f] of [['p', M.pass], ['f', M.fail], ['o', M.open]]) { const i = el('i', c); i.style.width = (f * 100).toFixed(1) + '%'; sb.appendChild(i); }
       s3.appendChild(sb);
+      if (H.etDate(Date.now() / 1000) < '2027-01-05') s3.appendChild(el('p', 'note', 'Trading is paused until Jan 5: these chances count trading days, so the clock is stopped.'));
       const lg = el('div', 'legend');
       for (const [c, txt] of [['p', 'reach ' + (a.stage === 'funded' ? 'the payout line' : 'the target') + ' ' + H.pct(M.pass)], ['f', 'hit the floor first ' + H.pct(M.fail)], ['o', 'still going ' + H.pct(M.open)]]) {
         const sp = el('span'); sp.appendChild(el('i', c)); sp.appendChild(document.createTextNode(txt)); lg.appendChild(sp);   // the dot's colour = hq.css .legend i.p/.f/.o (light / dark)
@@ -298,9 +299,9 @@
     if (v.history.length) timeline(s6, v.history); else s6.appendChild(el('p', 'empty2', 'No dates published for this account yet.'));
     const d = el('details', 'more'); d.appendChild(el('summary', '', 'Rule history (all MFFU accounts)')); timeline(d, H.RULE_HISTORY.slice().reverse()); s6.appendChild(d);
 
-    const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED));
+    const s7 = fold(B, R.label + ' rules', 'Checked ' + H.dayText(H.RULES_CHECKED) + ', all still matched ' + H.dayText(H.RULE_HISTORY.reduce((d, x) => (x.day > d ? x.day : d), H.RULES_CHECKED)));
     U.kv(s7, rulesRows(a));
-    s7.appendChild(el('p', 'note', 'From docs/ACCOUNT_RULES.md (MFFU\'s help center). Anything not listed there: check MFFU.'));
+    s7.appendChild(el('p', 'note', 'From MFFU\'s help center. Anything not listed there: check MFFU.'));
 
     const s8 = card(B); U.head(s8, 'Recent trades', U.badge('sim', 'sim'));
     if (!v.trades.length) s8.appendChild(el('p', 'empty2', 'No trade on record for this account yet.'));

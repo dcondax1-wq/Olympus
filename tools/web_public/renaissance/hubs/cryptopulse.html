@@ -1,0 +1,62 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=11"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Crypto pulse · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="cross.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB cryptopulse (wave 12-26, d-crypto): bitcoin and ether circling NQ (nq/hubs/cryptopulse.json, tools/hubs/cryptopulse_build.py). Distance from the star = how little their last
+     30 days match NQ. One lap = one year; the older laps sink below. -->
+<body class="t-obsidian hub hub-cryptopulse fk" style="--hub-acc: #FF8A9A; --hub-acc-l: #B3243C">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Bitcoin and ether as two bodies circling the NQ star: near when their last 30 days moved in step with NQ, far when they went their own way. One lap is one year, older years sink below"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Bitcoin, ether and NQ</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · play to go back</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick">4 PM to 4 PM New York · to <span data-k="asof">—</span></p>
+    <div class="hub-row"><h1>Crypto pulse</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">bitcoin with NQ</small></p></div>
+    <p class="hub-cap">The star is NQ. Bitcoin and ether circle it, one lap a year. Close to the star means the last 30 days moved in step with NQ. Far out means they went their own way. Older years sink below. Bright grains are days they moved the same way.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="same">—</b><span>Days same way</span></li>
+      <li><b data-k="usual">—</b><span>Usual match</span></li>
+      <li><b data-k="beta">—</b><span>Bitcoin per 1% NQ</span></li>
+    </ul>
+    <section class="xk"><h2>What it means for NQ</h2><p data-k="mean1"></p><div id="cpWeek"></div><p data-k="mean2"></p></section>
+    <section class="xk"><h2>Every weekend since 2021</h2><p>Across: bitcoin while NQ was closed. Up and down: where NQ opened on Sunday. Bright dots are weekends bitcoin moved 3% or more.</p><div id="cpPlot" class="xk-plot"></div></section>
+    <section class="xk"><h2>Who moves first?</h2><p data-k="lead"></p><div id="cpLead"></div></section>
+    <section class="xk"><h2>Year by year</h2><p>How closely each year's daily moves matched NQ.</p><div id="cpYears"></div></section>
+    <section class="xk"><h2>When bitcoin moves 5% in a day</h2><p data-k="mean3"></p><div id="cpBig"></div></section>
+    <section class="xk"><h2>What it cannot tell you</h2><p data-k="cant"></p></section>
+    <section class="xk xk-src"><h2>Source</h2><p data-k="src"></p></section>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="../data.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>All hubs</a>
+      <a href="dollar.html">Dollar pull<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_cryptopulse.js?v=1"></script>
+</body>
+</html>

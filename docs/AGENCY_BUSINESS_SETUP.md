@@ -103,6 +103,10 @@ Kalshi); it holds totals only, never client names. Payment set-up (Stripe links,
 
 ## 8. The 30-day plan to the first $1,000 MRR
 
+> **Prices changed on 2026-11-21** (`agency/pricebook.json`): Starter $1,500 + $79 a month, Call engine $500 + $299 a month. So $1,000 a month is now
+> **4 Call engine clients** (4 x $299 = $1,196) or 13 Starter care plans, not 7 clients at $149. The call rates below are still guesses; at 0.5 clients
+> per 100 dials, 4 clients = about 800 dials. The $149 numbers below are the old plan.
+
 **The target:** $1,000 of monthly recurring revenue = **7 clients on Growth ($149)**, or 11 on Starter ($99), or a mix (for
 example 3 Growth + 3 Starter + 1 Pro = $993). At about $38 of card fees a month, that is roughly $960 a month to you before
 your own costs and taxes.

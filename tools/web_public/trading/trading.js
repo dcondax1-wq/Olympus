@@ -1,12 +1,9 @@
 // TRADING page (ES module): every trade in one place. Reads ./trades.json (tools/trading_export.py), ../home.json (+ the PC's 15-minute feed via olympus/truth.js),
-// ../ledger/rules.json, ../business/accounts.json and ./fixture.json (DEMO, never blank). Read only: it sends nothing and keeps nothing. Text only through textContent /
-// createElementNS. window.TRADING is the test hook. ?demo=1 = the example; ?src=live|paper|backtest and ?bot=LIT|ATLAS open on that filter; ?month=2026-10 on that month;
-// ?acct=z25k2 opens LIVE on one account. LIVE rows per account: trades.json (the PC's data branch, tools/trading_export.py) + the PC's 15-minute ntfy feed
-// (../pc_feed.js: board_trades + "at", read here once per refresh, used for trades only while it is fresh: C.feedRows).
+import { pauseOf } from '../renaissance/nqline.js?v=5';
 import * as C from './tradingcore.js?v=5e7';
 import * as T from '../olympus/truth.js';
 import * as DK from '../nq/nqdesk.js?v=19e6m';
-import * as NB from '../nq/nqbars.js?v=b4';
+import * as NB from '../nq/nqbars.js?v=b5';
 import * as PR from '../nq/payready.js?v=10';
 import * as LK from './leakcard.js?v=1';   // e5-leakcard: the leak ledger card (./leaks.json)
 import * as MG from './merged.js?v=1';     // round 3: Odeon reels + the Why study as cards   // nqdash3 round 2: payout readiness per funded account   // the PC's chart post (le-bars): an open trade's stop as it is now and the last price   // nqdash3: the accounts strip (the same cards as the NQ page)
@@ -37,14 +34,18 @@ const nowS = () => Math.floor(Date.now() / 1000);
 let feedLib = null;
 function loadFeedLib() {
   if (window.PC_FEED) return Promise.resolve(window.PC_FEED);
-  if (!feedLib) feedLib = new Promise((res) => { try { const sc = document.createElement('script'); sc.src = '../pc_feed.js?v=n16'; sc.async = true; sc.onload = () => res(window.PC_FEED || null); sc.onerror = () => res(null); document.head.appendChild(sc); } catch (_) { res(null); } });
+  if (!feedLib) feedLib = new Promise((res) => { try { const sc = document.createElement('script'); sc.src = '../pc_feed.js?v=n17'; sc.async = true; sc.onload = () => res(window.PC_FEED || null); sc.onerror = () => res(null); document.head.appendChild(sc); } catch (_) { res(null); } });
   return feedLib;
 }
 async function withFeed(home) {
   try {
     const F = await loadFeedLib(); if (!F) return home;
-    const lite = await Promise.race([F.fetchLatest({ feedUrl: '../status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 3000))]);
+    let lite = await Promise.race([F.fetchLatest({ feedUrl: '../status_feed.json' }), new Promise((r) => setTimeout(() => r(null), 3000))]);
+    // no live report: the last real one (../board/board.json through ../nq/nqreal.js, the same truth as the Accounts page), never five
+    const RL = window.NQ_REAL;
+    if (RL) { await Promise.race([RL.ready, new Promise((r) => setTimeout(r, 3000))]); lite = RL.of(lite); S.lastReal = RL.last || null; }
     if (!lite) return home;
+    if (RL && RL.last && home && home.live && home.live.pc) { home = { ...home, live: { ...home.live, pc: { ...home.live.pc, t: 0 } } }; S.home0 = home; }
     S.lite = lite;
     // the numbers go through overlayHome (as truth.js does); the trades come in through C.feedRows (fresh feeds only, per account)
     const noTrades = { ...lite, board: lite.board && typeof lite.board === 'object' ? { ...lite.board, trades: undefined } : lite.board };
@@ -68,13 +69,12 @@ function renderBanner() {
   $('bannerTitle').textContent = L.head;
   $('banner').dataset.level = L.stale ? 'bad' : L.silent ? 'warn' : 'ok';
   $('bannerText').textContent = L.stale
-    ? `The PC has not reported for ${L.age != null ? C.ageWords(L.age) : 'a while'}. Everything marked LIVE stops on that day; the bots may still be trading, this page just is not hearing from them.`
+    ? `The PC has not reported for ${L.age != null ? C.ageWords(L.age) : 'a while'}. Everything marked LIVE stops on that day${S.pause && !S.demo ? `. Trading is off until ${S.pause.label} (your choice).` : '; the bots may still be trading, this page just is not hearing from them.'}`
     : L.silent ? 'The PC reported in the last 36 hours, but not in the last 20 minutes.' : 'The PC reported in the last 20 minutes.';
   S.live = L;
 }
 function kv(dl, k, v, cls) { dl.appendChild(h('dt', '', k)); dl.appendChild(h('dd', cls || '', v)); }
 // night-feedsA 2026-11-18: the Today cards = EVERY real account, the same as the ZEUS card: the two bot cards + the PC's other accounts
-// (truth.js extraOf: Zlarior 25K #2), and a funded account shows its payout line (the ZEUS card's words) instead of a "to pass" it does not have
 function extraAccts() {
   const ho = S.view && S.view.home;
   if (!ho || S.demo) return [];
@@ -87,21 +87,22 @@ function zeusRows() {                       // olympus/zeus_core.js (the ZEUS ca
   zeusP = new Promise((res) => {
     const go = () => { try { window.ZEUS_CORE.fetchAll().then((d) => res(window.ZEUS_CORE.summary(d).rows || []), () => res([])); } catch (_) { res([]); } };
     if (window.ZEUS_CORE) { go(); return; }
-    try { const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=24'; sc.async = true; sc.onload = () => (window.ZEUS_CORE ? go() : res([])); sc.onerror = () => res([]); document.head.appendChild(sc); } catch (_) { res([]); }
+    try { const sc = document.createElement('script'); sc.src = '../olympus/zeus_core.js?v=25'; sc.async = true; sc.onload = () => (window.ZEUS_CORE ? go() : res([])); sc.onerror = () => res([]); document.head.appendChild(sc); } catch (_) { res([]); }
   });
   return zeusP;
 }
-function payLine(key) { const r = (S.zrows || []).find((x) => x && x.key === key && x.cls === 'funded'); return r ? r.goal : ''; }
+function payLine(key) { const r = (S.zrows || []).find((x) => x && x.key === key && x.cls === 'funded'); return r ? String(r.goal || '').replace(/^Payout · /, '') : ''; }
 function renderToday() {
   const clk = C.flatClock(nowS());
-  $('clock').textContent = `${clk.hm ? clk.hm + ' ET now. ' : ''}${clk.text}`;
+  const P = S.demo ? null : S.pause;          // his own pause beats the market's hours: "no orders until Sunday" was wrong while trading is off to Jan 5
+  $('clock').textContent = `${clk.hm ? clk.hm + ' ET now. ' : ''}${P ? clk.text.replace(/ No orders until /, ' It opens ') : clk.text}${P ? ` Trading is off until ${P.label} (your choice); only the 1-MNQ keep-alive trades.` : ''}`;
   $('clock').dataset.open = clk.open ? '1' : '0';
   const box = $('accts'); clear(box);
   for (const c of C.todayCards(S.A, S.rows, S.view.home, nowS())) {
     const card = h('article', 'acct'); card.dataset.bot = c.bot;
     card.appendChild(h('h3', '', `${c.name} `)).appendChild(h('small', '', `MFFU ${c.size}`));
     const dl = h('dl', 'kv');
-    kv(dl, c.dayWord, c.today == null ? (c.has ? '$0' : '-') : C.moneyS(c.today), c.today > 0.5 ? 'pos' : c.today < -0.5 ? 'neg' : '');
+    if (S.lastReal) kv(dl, 'Today', '-'); else kv(dl, c.dayWord, c.today == null ? (c.has ? '$0' : '-') : C.moneyS(c.today), c.today > 0.5 ? 'pos' : c.today < -0.5 ? 'neg' : '');
     kv(dl, 'Open trade', c.open ? `${c.open.side}${c.open.usd != null ? ', ' + C.moneyS(c.open.usd) : ''}` : 'None');
     kv(dl, 'Room left', c.room == null ? '-' : C.money(c.room) + ' of ' + C.money(c.mll));
     const funded = !S.demo && (S.A[c.bot === 'LIT' ? 'lit' : 'atlas'] || {}).kind === 'funded';
@@ -114,7 +115,7 @@ function renderToday() {
     const card = h('article', 'acct'); card.dataset.bot = x.bot; card.dataset.acct = x.id;
     card.appendChild(h('h3', '', `${x.name} `)).appendChild(h('small', '', `MFFU ${x.size} ${x.kind === 'funded' ? 'funded' : 'eval'}`.trim()));
     const dl = h('dl', 'kv');
-    kv(dl, 'Today', C.moneyS(x.today), x.today > 0.5 ? 'pos' : x.today < -0.5 ? 'neg' : '');
+    if (S.lastReal) kv(dl, 'Today', '-'); else kv(dl, 'Today', C.moneyS(x.today), x.today > 0.5 ? 'pos' : x.today < -0.5 ? 'neg' : '');
     kv(dl, 'Room left', x.room == null ? '-' : C.money(x.room) + ' of ' + C.money(x.mll));
     if (x.kind === 'funded') kv(dl, 'Payout', payLine(x.id) || 'Funded: no target to pass');
     else kv(dl, 'To pass', x.toTarget == null ? '-' : x.toTarget <= 0 ? 'Target reached' : C.money(x.toTarget));
@@ -122,7 +123,7 @@ function renderToday() {
     box.appendChild(card);
   }
   if (!S.demo && !S.zrows && !S.zwait) { S.zwait = true; zeusRows().then((rows) => { S.zrows = rows; if (rows.length) renderToday(); }); }
-  $('todaySrc').textContent = S.demo ? 'Example numbers (fixture.json), not real.' : S.ages ? `Source: LIVE, home.json from the PC. ${S.ages.line}` : 'Source: no home.json loaded, so no account numbers.';
+  $('todaySrc').textContent = S.demo ? 'Example numbers (fixture.json), not real.' : S.lastReal ? `Source: the PC's last report, ${window.NQ_REAL.date(S.lastReal)}. Not live.` : S.ages ? `Source: LIVE, home.json from the PC. ${S.ages.line}` : 'Source: no home.json loaded, so no account numbers.';
 }
 
 // ------------------------------------------------------------------------------------------------ the filters
@@ -219,7 +220,6 @@ function renderLiveStats() {
   }
   tbl.appendChild(body); box.appendChild(tbl);
   // night-1217: trades.json carries the PC's own number per eval account (tools/trading_export.pc_truth: NinjaTrader balance - the
-  // eval's start, as of its post). The cloud never gets every fill (combo-lane fills, hand closes), so a list that misses real $ says so
   const BA = (S.view && S.view.file && S.view.file.money && S.view.file.money.by_account) || {};
   for (const a of L) {
     const m = BA[a.k];
@@ -263,10 +263,9 @@ function renderRules() {
     const dl = h('dl', 'kv');
     kv(dl, 'Profit so far', C.moneyS(a.profit));
     kv(dl, 'Days traded (LIVE)', String(a.days));
-    kv(dl, 'Best day (LIVE)', a.best && a.best.usd > 0.5 ? `${C.moneyS(a.best.usd)} (${C.dayLabel(a.best.day)})` : 'No green day yet');
+    if (!a.funded) kv(dl, 'Best day (LIVE)', a.best && a.best.usd > 0.5 ? `${C.moneyS(a.best.usd)} (${C.dayLabel(a.best.day)})` : 'No green day yet');
     card.appendChild(dl);
-    const v1 = h('p', 'verdict', `Builder funded (50%): ${a.builder.text}`); v1.dataset.ok = String(a.builder.ok); card.appendChild(v1);
-    const v2 = h('p', 'verdict', `Rapid EOD (30%): ${a.rapid.text}`); v2.dataset.ok = String(a.rapid.ok); card.appendChild(v2);
+    const v1 = h('p', 'verdict', `${a.funded ? 'Payout rule (50%)' : 'Not a rule in this evaluation. Once funded (50%)'}: ${a.builder.text}`); v1.dataset.ok = String(a.builder.ok); card.appendChild(v1);
     card.appendChild(h('p', 'lead small', a.pass));
     if (a.payout) card.appendChild(h('p', 'lead small', a.payout));
     if (a.backtest) card.appendChild(h('p', 'note', a.backtest));
@@ -341,7 +340,6 @@ function closeSheet() {
 }
 
 // ------------------------------------------------------------------------------------------------ start
-// ------------------------------------------------------------------------------------------------ 9. deep dive (../nqdeep.js, night-nqdash2 2026-11-20)
 function renderDeep() {
   const K = window.NQ_DEEP; if (!K || !$('deep')) return;
   const R = C.pick(S.rows, F()), t = K.core.tag(R, nowS()), D = K.draw;
@@ -434,7 +432,6 @@ function render() {
   try { if (O && O.ready) O.ready(); } catch (_) { /* the veil lifts by itself */ }
 }
 // no layout jump (night-polish 2026-11-20): trading.css holds the status line and the banner at their usual height and keeps the cards under them unseen
-// until the first draw, and keeps the ZEUS edge chip's place until it has drawn (or given up); here they are let go
 function settleBoxes() {
   const root = document.documentElement, chip = $('zeusEdge');
   root.classList.add('tr-drawn');
@@ -445,11 +442,16 @@ function settleBoxes() {
   try { new MutationObserver((m, ob) => { if (chip.childElementCount) { ob.disconnect(); done(); } }).observe(chip, { childList: true }); } catch (_) { done(); return; }
   setTimeout(done, 6000);                     // no edge data after 6 s (edge_chip.js waits up to ~4 s for the PC feed): the chip's place goes
 }
+// his pause (../renaissance/trading_state.json), read by the same rule as every other Trading page (../renaissance/nqline.js pauseOf)
+async function loadPause() {
+  try { const st = await getJSON('../renaissance/trading_state.json'); S.pause = pauseOf({}, st, nowS()) || null; if (S.ready) renderToday(); } catch (_) { S.pause = null; }
+  if (S.ready) renderBanner();
+}
 async function refresh() {
   if (S.forced || document.hidden) return;
   const raw = await getJSON('../home.json'), home = await withFeed(raw);
   if (home) S.home = home;
-  if (raw) S.home0 = raw;
+  if (raw && !S.lastReal) S.home0 = raw;
   { const c = await fetchChart(); if (c) S.chart = c; }
   render();
 }
@@ -469,6 +471,7 @@ async function boot() {
   S.fixture = fx; S.file = file; S.home = home; S.home0 = home; S.rules = rules; S.biz = biz;
   S.nqfx = (!file || S.forced) ? await getJSON('../nq/fixture.json') : null;
   render();
+  if (!S.forced) loadPause();
   if (!S.forced) fetchChart().then((c) => { if (c) { S.chart = c; renderAccts(); } });
   if (!S.forced) withFeed(home).then((hm) => { if ((hm !== home || S.lite) && !S.forced) { S.home = hm || S.home; render(); } });
   setInterval(() => { if (!document.hidden) { renderBanner(); renderToday(); } }, 60000);

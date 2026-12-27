@@ -52,7 +52,8 @@ function etOff(day) {   // New York's offset on that day: the second Sunday of M
   const x = mo * 100 + d; return x >= 300 + nth(3, 2) && x < 1100 + nth(11, 1) ? '-04:00' : '-05:00';
 }
 /** today, 'YYYY-MM-DD', in New York (the market's and the owner's day) */
-core.today = (ms) => { const t = new Date(ms ?? core.io.now()); try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
+let DAY_FMT = null;   // building a formatter is the slow part (0.1 ms and more on a phone): one for the page
+core.today = (ms) => { const t = new Date(ms ?? core.io.now()); try { return (DAY_FMT = DAY_FMT || new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' })).format(t); } catch (e) { return t.toISOString().slice(0, 10); } };
 core.addDays = (day, n) => { const [y, m, d] = day.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
 core.gap = (a, b) => Math.round((Date.parse(b.slice(0, 10)) - Date.parse(a.slice(0, 10))) / DAY);
 core.dayOf = (iso) => (iso && iso.length > 10 ? core.today(Date.parse(iso)) : iso || '');
@@ -168,7 +169,7 @@ function phoneEvents() {
 }
 
 /* ---------------------------------------------------------------- sources: how fresh every file is */
-const PHONE = [['ren.planner.v2', 'Planner', 'planner'], ['ren.planner.tasks', 'Planner tasks', 'planner'], ['ren.money.v1', 'Money entries', 'money'], ['ren.personal.v1', 'Personal', 'planner'], ['agency.crm.v1', 'Agency list', 'agency'], ['agency.calls.v1', 'Agency calls', 'agency'], ['agency.offers.v1', 'Agency offers', 'agency'], ['argo.goals.v1', 'Goals', 'planner'], ['journal.v1', 'Trade journal', 'trading'], ['jarvis.assistant.v1', 'JARVIS memory', 'jarvis']];
+const PHONE = [['ren.planner.v2', 'Planner', 'planner'], ['ren.planner.tasks', 'Planner tasks', 'planner'], ['ren.money.v1', 'Money entries', 'money'], ['ren.personal.v1', 'Personal', 'planner'], ['agency.crm.v1', 'Agency list', 'agency'], ['agency.hq.deals.v1', 'Agency deals', 'agency'], ['agency.clients.v1', 'Agency clients', 'agency'], ['agency.calls.v1', 'Agency calls', 'agency'], ['agency.offers.v1', 'Agency offers', 'agency'], ['argo.goals.v1', 'Goals', 'planner'], ['journal.v1', 'Trade journal', 'trading'], ['jarvis.assistant.v1', 'JARVIS memory', 'jarvis']];
 core.PHONE = PHONE;
 /** [{ id, name, area, at, maxH, state: 'fresh' | 'aging' | 'old' | 'none', age (hours), path, by, note, private }]. The state is worked out NOW from the file's own date */
 core.sources = async () => {

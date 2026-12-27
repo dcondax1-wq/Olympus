@@ -2,7 +2,7 @@
  "v": 1,
  "kind": "caller-portal-list",
  "list": "first-100",
- "built": "2026-11-22",
+ "built": "2026-12-26",
  "count": 100,
  "note": "public map data only; ranked: hot, open in calling hours, trade, storefront. A person dials; never an auto-dialer. Lanes: no_site (we built you one) / site_down (your website is down). Leads with a working site are not here (agency/leads/redesign.json).",
  "credit": "Data (c) OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL), overturemaps.org",
@@ -10,34 +10,6 @@
   "no phone": 411
  },
  "leads": [
-  {
-   "id": "ovt-23d85960-38f8-4138-bb6d-",
-   "name": "Roof Solutions , LLC",
-   "phone": "4109378068",
-   "town": "Aberdeen",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Roofing",
-   "code": "AB-14",
-   "site": "f/22vzyrf2/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Harford County",
-   "lane": "site_down",
-   "opener": "Your old web address roofsolutionsplus.com now shows a 'for sale' page, so people who look you up online find nothing. We built you a fresh site. It's free to look at. Can I email you the link?",
-   "proof": "Your site roofsolutionsplus.com didn't load: the address is now listed for sale. Checked Sun 11-22 1:59am ET.",
-   "reason": "for_sale",
-   "src": "overture",
-   "rank": 1
-  },
   {
    "id": "ovt-3e67ad36-e8cf-40f0-b8e9-",
    "name": "Thomas Air Conditioning Services",
@@ -64,7 +36,7 @@
    "proof": "Your site thomasacservices.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 2
+   "rank": 1
   },
   {
    "id": "ovt-393f1815-ea26-46f3-a290-",
@@ -92,7 +64,7 @@
    "proof": "Your site aconstructionandhomeimprovementscompany.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 3
+   "rank": 2
   },
   {
    "id": "ovt-7f598688-1e0f-48bd-9ae8-",
@@ -120,7 +92,7 @@
    "proof": "Your site branzellplumbing.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 4
+   "rank": 3
   },
   {
    "id": "ovt-25e92b40-3e6d-4fd4-95ea-",
@@ -148,7 +120,7 @@
    "proof": "Your site maximushvac.com didn't load: the address is now listed for sale. Checked Sun 11-22 1:59am ET.",
    "reason": "for_sale",
    "src": "overture",
-   "rank": 5
+   "rank": 4
   },
   {
    "id": "ovt-2c38d7ac-5816-4451-bc04-",
@@ -176,7 +148,7 @@
    "proof": "Your site apolloservices.biz didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 6
+   "rank": 5
   },
   {
    "id": "ovt-82e0a6e7-8f2a-44e1-8c85-",
@@ -204,7 +176,7 @@
    "proof": "Your site roofingbybollinger.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 7
+   "rank": 6
   },
   {
    "id": "ovt-f94958e1-765a-409b-9289-",
@@ -232,7 +204,7 @@
    "proof": "Your site correlliroofingllc.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 8
+   "rank": 7
   },
   {
    "id": "ovt-90564611-9e16-406e-8dd7-",
@@ -260,7 +232,7 @@
    "proof": "Your site dmvbuildingservices.co didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 9
+   "rank": 8
   },
   {
    "id": "ovt-bc228bde-bf13-4c2d-8812-",
@@ -288,7 +260,7 @@
    "proof": "Your site exteriorexpertsmd.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 10
+   "rank": 9
   },
   {
    "id": "ovt-310a5a0d-6c60-4679-89e4-",
@@ -316,7 +288,7 @@
    "proof": "Your site fitzmechanicalbaltimore.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 11
+   "rank": 10
   },
   {
    "id": "ovt-521c72f8-3e6b-4f55-8a21-",
@@ -344,7 +316,7 @@
    "proof": "Your site get-it-done-home-services.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 12
+   "rank": 11
   },
   {
    "id": "ovt-e23d6c4a-aba3-4572-9374-",
@@ -372,35 +344,7 @@
    "proof": "Your site baltimoregutterspainting.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 13
-  },
-  {
-   "id": "ovt-226261c8-3c7e-4fb3-8b57-",
-   "name": "Jefferson's Home Solutions",
-   "phone": "4108494866",
-   "town": "Baltimore",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "HVAC service",
-   "code": "BA-228",
-   "site": "f/es53yvxj/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: HVAC",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "HVAC",
-   "county": "Baltimore County",
-   "lane": "site_down",
-   "opener": "Your old web address jshomesolutions.com now shows a 'for sale' page, so people who look you up online find nothing. We built you a fresh site. It's free to look at. Can I email you the link?",
-   "proof": "Your site jshomesolutions.com didn't load: the address is now listed for sale. Checked Sun 11-22 1:59am ET.",
-   "reason": "for_sale",
-   "src": "overture",
-   "rank": 14
+   "rank": 12
   },
   {
    "id": "ovt-737e9d4f-6ba8-4736-93cd-",
@@ -428,7 +372,7 @@
    "proof": "Your site jimsplumbingbaltimore.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 15
+   "rank": 13
   },
   {
    "id": "ovt-cc546e41-1f33-48d0-a35a-",
@@ -456,35 +400,7 @@
    "proof": "Your site kelbieroofing.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 16
-  },
-  {
-   "id": "ovt-40a96cfc-5070-4a16-b1b4-",
-   "name": "Mitchell Plumbing & Heating",
-   "phone": "4103449320",
-   "town": "Baltimore",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Plumbing",
-   "code": "BA-56",
-   "site": "f/e5hudxyx/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: HVAC",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "HVAC",
-   "county": "Baltimore County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site mitchellplumbingandheating.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "not_found",
-   "src": "overture",
-   "rank": 17
+   "rank": 14
   },
   {
    "id": "ovt-578989c7-6230-44dc-8e4b-",
@@ -512,7 +428,7 @@
    "proof": "Your site ozoneheatingandair.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 18
+   "rank": 15
   },
   {
    "id": "ovt-0a4edc2b-b992-4073-9788-",
@@ -540,7 +456,7 @@
    "proof": "Your site precisionheattreating.biz didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 19
+   "rank": 16
   },
   {
    "id": "ovt-fafdce28-3333-4490-a30d-",
@@ -568,7 +484,7 @@
    "proof": "Your site royaltyroofingmd.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 20
+   "rank": 17
   },
   {
    "id": "ovt-09a6953f-131d-4962-bd59-",
@@ -596,7 +512,7 @@
    "proof": "Your site sdsmechanical.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 21
+   "rank": 18
   },
   {
    "id": "ovt-0a25ee0b-5af3-475c-96b2-",
@@ -624,35 +540,7 @@
    "proof": "Your site sealcoteroofing.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 22
-  },
-  {
-   "id": "ovt-1d565e65-3ae7-42ac-873c-",
-   "name": "Tin Roof",
-   "phone": "4438738137",
-   "town": "Baltimore",
-   "state": "MD",
-   "niche": "food",
-   "kind": "Pub",
-   "code": "BA-22",
-   "site": "f/kzmsca79/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Baltimore City",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site tinroofbaltimore.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "not_found",
-   "src": "overture",
-   "rank": 23
+   "rank": 19
   },
   {
    "id": "ovt-5b8d1d7c-6a2c-458d-a046-",
@@ -680,7 +568,7 @@
    "proof": "Your site williammcdermottroofing.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 24
+   "rank": 20
   },
   {
    "id": "ovt-d994bc1a-5d1b-4ccf-a210-",
@@ -708,7 +596,7 @@
    "proof": "Your site yourhvacspecialist.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 25
+   "rank": 21
   },
   {
    "id": "ovt-d4c11276-01ba-4a48-8be9-",
@@ -736,7 +624,7 @@
    "proof": "Your site blevinsheatingandcooling.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 26
+   "rank": 22
   },
   {
    "id": "ovt-e5058fa2-153d-43a4-9943-",
@@ -764,7 +652,7 @@
    "proof": "Your site championhvacservices.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 27
+   "rank": 23
   },
   {
    "id": "ovt-090f3dcb-bf2a-4226-9ea5-",
@@ -792,7 +680,7 @@
    "proof": "Your site beltsvilleheatingandac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 28
+   "rank": 24
   },
   {
    "id": "ovt-4aeb85bf-f01f-4f98-ad0b-",
@@ -820,35 +708,7 @@
    "proof": "Your site emjcontractors.net didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 29
-  },
-  {
-   "id": "ovt-0786286c-0479-4179-9975-",
-   "name": "Home Visions",
-   "phone": "3019374663",
-   "town": "Beltsville",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Roofing",
-   "code": "BE-46",
-   "site": "f/dg2e76n3/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Prince George's County",
-   "lane": "site_down",
-   "opener": "Your old web address homevisionsinc.com now shows a 'for sale' page, so people who look you up online find nothing. We built you a fresh site. It's free to look at. Can I email you the link?",
-   "proof": "Your site homevisionsinc.com didn't load: the address is now listed for sale. Checked Sun 11-22 1:59am ET.",
-   "reason": "for_sale",
-   "src": "overture",
-   "rank": 30
+   "rank": 25
   },
   {
    "id": "ovt-433f6859-58dd-4f2b-9e63-",
@@ -876,7 +736,7 @@
    "proof": "Your site rdbeancommercialroofingmd.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 31
+   "rank": 26
   },
   {
    "id": "ovt-207ca97c-12da-4ae3-aef0-",
@@ -904,35 +764,7 @@
    "proof": "Your site sensaairhvac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 32
-  },
-  {
-   "id": "ovt-21722f63-9bf6-4c22-b462-",
-   "name": "Anissa Maroof, M.d.",
-   "phone": "3017857110",
-   "town": "Bethesda",
-   "state": "MD",
-   "niche": "health",
-   "kind": "Psychiatry",
-   "code": "BE-5",
-   "site": "f/ghz7a5me/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Montgomery County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site dranissamaroof.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "dns_gone",
-   "src": "overture",
-   "rank": 33
+   "rank": 27
   },
   {
    "id": "ovt-3ec802f0-41a8-4950-8bb0-",
@@ -960,7 +792,7 @@
    "proof": "Your site bethesdasheetmetal.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 34
+   "rank": 28
   },
   {
    "id": "ovt-15a23ad2-b6fc-482a-a6bf-",
@@ -988,7 +820,7 @@
    "proof": "Your site servicemasterpcs.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 35
+   "rank": 29
   },
   {
    "id": "ovt-40dcbb03-a60d-4118-9d47-",
@@ -1016,7 +848,7 @@
    "proof": "Your site arearoofingandsiding.net didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 36
+   "rank": 30
   },
   {
    "id": "ovt-f15be6aa-b860-4f98-abf7-",
@@ -1044,7 +876,7 @@
    "proof": "Your site mpdcontractors.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 37
+   "rank": 31
   },
   {
    "id": "ovt-87dedba5-b6cc-4a0b-9145-",
@@ -1072,35 +904,7 @@
    "proof": "Your site nulookhomedesign.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 38
-  },
-  {
-   "id": "ovt-bf9fe578-ed60-4e6d-8489-",
-   "name": "R & C Roofing",
-   "phone": "4106703850",
-   "town": "Columbia",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Roofing",
-   "code": "CO-592",
-   "site": "f/93ffhzqp/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Howard County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site rcroofingmd.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "not_found",
-   "src": "overture",
-   "rank": 39
+   "rank": 32
   },
   {
    "id": "ovt-27a44d70-5e51-4ef4-a8d8-",
@@ -1128,7 +932,7 @@
    "proof": "Your site renewhomedesigns.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "server_error",
    "src": "overture",
-   "rank": 40
+   "rank": 33
   },
   {
    "id": "ovt-949e67e8-d448-4d73-8aa0-",
@@ -1156,7 +960,7 @@
    "proof": "Your site ridgelineroofer.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 41
+   "rank": 34
   },
   {
    "id": "ovt-af1181b8-60de-49fa-9b3b-",
@@ -1184,7 +988,7 @@
    "proof": "Your site rswamerica.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 42
+   "rank": 35
   },
   {
    "id": "ovt-9d6defe8-016f-4d3d-bfc3-",
@@ -1212,7 +1016,7 @@
    "proof": "Your site wjcontractingdc.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 43
+   "rank": 36
   },
   {
    "id": "ovt-bb094822-04b8-4c77-bd74-",
@@ -1240,7 +1044,7 @@
    "proof": "Your site kalaniconstruction.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 44
+   "rank": 37
   },
   {
    "id": "ovt-4d3c2a67-2b8f-42ae-8b16-",
@@ -1268,7 +1072,7 @@
    "proof": "Your site kithandkincontractors.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 45
+   "rank": 38
   },
   {
    "id": "ovt-69fc0b34-b05f-4209-874b-",
@@ -1296,7 +1100,7 @@
    "proof": "Your site marylandclimatecontrol.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 46
+   "rank": 39
   },
   {
    "id": "ovt-4168d725-fad7-4677-8b31-",
@@ -1324,7 +1128,7 @@
    "proof": "Your site residentialroofingllc.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 47
+   "rank": 40
   },
   {
    "id": "ovt-ebb5fc1f-b971-4452-85e4-",
@@ -1352,7 +1156,7 @@
    "proof": "Your site allamericanaircondition.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 48
+   "rank": 41
   },
   {
    "id": "ovt-40164ad0-6306-411c-8004-",
@@ -1380,7 +1184,7 @@
    "proof": "Your site chrisnormileroofing.com didn't load: the address now shows a parked page from the domain company. Checked Sun 11-22 1:59am ET.",
    "reason": "parked",
    "src": "overture",
-   "rank": 49
+   "rank": 42
   },
   {
    "id": "ovt-dd8ca3b4-12ea-473e-b4d4-",
@@ -1408,35 +1212,7 @@
    "proof": "Your site americanheatandair.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "server_error",
    "src": "overture",
-   "rank": 50
-  },
-  {
-   "id": "ovt-e5445bb5-867f-44d5-88cc-",
-   "name": "WaterVale Geo Heating and Cooling",
-   "phone": "4108790292",
-   "town": "Fallston",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "HVAC service",
-   "code": "FA-12",
-   "site": "f/ygp7zu53/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: HVAC",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "HVAC",
-   "county": "Harford County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site watervalegeothermal.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "server_error",
-   "src": "overture",
-   "rank": 51
+   "rank": 43
   },
   {
    "id": "ovt-29d43953-a81f-40be-a707-",
@@ -1464,7 +1240,7 @@
    "proof": "Your site roofingoncall.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 52
+   "rank": 44
   },
   {
    "id": "ovt-6169e6e7-0ee0-4a84-a5e7-",
@@ -1492,35 +1268,7 @@
    "proof": "Your site blacksunrestoration.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 53
-  },
-  {
-   "id": "ovt-f5f5a515-3cd5-4d07-8a77-",
-   "name": "Snell Plumbing, Heating & Air Conditioning",
-   "phone": "3014595888",
-   "town": "Fulton",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "HVAC service",
-   "code": "FU-1",
-   "site": "f/fxh2zzex/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: HVAC",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "HVAC",
-   "county": "Howard County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site timsnellplumbingheatac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "dns_gone",
-   "src": "overture",
-   "rank": 54
+   "rank": 45
   },
   {
    "id": "ovt-6a88fb70-ea2f-411a-b7f6-",
@@ -1548,7 +1296,7 @@
    "proof": "Your site diceresidential.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 55
+   "rank": 46
   },
   {
    "id": "ovt-9aedcdd5-948e-48d0-b759-",
@@ -1576,7 +1324,7 @@
    "proof": "Your site elioshomeimprovement.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 56
+   "rank": 47
   },
   {
    "id": "ovt-c50f023c-9017-44ab-b618-",
@@ -1604,7 +1352,7 @@
    "proof": "Your site hvacprecision.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "server_error",
    "src": "overture",
-   "rank": 57
+   "rank": 48
   },
   {
    "id": "ovt-1210bee3-1464-4971-86de-",
@@ -1632,35 +1380,7 @@
    "proof": "Your site kwmechanicalhvac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 58
-  },
-  {
-   "id": "ovt-973fecbc-dbc1-47a1-a950-",
-   "name": "Mario Bro Heating and Cooling",
-   "phone": "3013256018",
-   "town": "Gaithersburg",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "HVAC service",
-   "code": "GA-894",
-   "site": "f/dd585yxb/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: HVAC",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "HVAC",
-   "county": "Montgomery County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site mariobrohvac.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "server_error",
-   "src": "overture",
-   "rank": 59
+   "rank": 49
   },
   {
    "id": "ovt-043cc3ed-0cfc-4301-93cd-",
@@ -1688,7 +1408,7 @@
    "proof": "Your site russellroofinggaithersburg.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 60
+   "rank": 50
   },
   {
    "id": "ovt-6db46bdc-9267-4cb2-b422-",
@@ -1716,7 +1436,7 @@
    "proof": "Your site santyandsonshvac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 61
+   "rank": 51
   },
   {
    "id": "ovt-6903dc4d-d694-402a-a3fc-",
@@ -1744,7 +1464,7 @@
    "proof": "Your site bairnecessities.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 62
+   "rank": 52
   },
   {
    "id": "ovt-6153e02c-95dc-4289-b3d7-",
@@ -1772,7 +1492,7 @@
    "proof": "Your site donhoffacker.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 63
+   "rank": 53
   },
   {
    "id": "ovt-8e733ca1-95d8-4a0d-b2f4-",
@@ -1800,7 +1520,7 @@
    "proof": "Your site senecacreekhomepro.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 64
+   "rank": 54
   },
   {
    "id": "ovt-bc84485e-6b79-4de4-b93d-",
@@ -1828,7 +1548,7 @@
    "proof": "Your site longgreenheatingandac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 65
+   "rank": 55
   },
   {
    "id": "ovt-19918619-46cd-4376-a751-",
@@ -1856,7 +1576,7 @@
    "proof": "Your site kelbieroofing.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 66
+   "rank": 56
   },
   {
    "id": "ovt-924181e6-e78a-461b-9aed-",
@@ -1884,7 +1604,7 @@
    "proof": "Your site kelbieroofing.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 67
+   "rank": 57
   },
   {
    "id": "ovt-5280b33a-bad0-4ae4-b965-",
@@ -1912,7 +1632,7 @@
    "proof": "Your site alfordplumbingandheating.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 68
+   "rank": 58
   },
   {
    "id": "ovt-02177b3a-9dfa-4c0c-9016-",
@@ -1940,7 +1660,7 @@
    "proof": "Your site alfordplumbingandheating.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 69
+   "rank": 59
   },
   {
    "id": "ovt-96ee465e-5f47-4fe2-b233-",
@@ -1968,7 +1688,7 @@
    "proof": "Your site rittenhouseenergyservices.net didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 70
+   "rank": 60
   },
   {
    "id": "ovt-82adc25a-d682-4fc4-8fba-",
@@ -1996,7 +1716,7 @@
    "proof": "Your site gwmurkheatair.rheemdealer.net didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 71
+   "rank": 61
   },
   {
    "id": "ovt-a7ed0bd3-a069-45db-b61c-",
@@ -2024,7 +1744,7 @@
    "proof": "Your site meccoinc.net didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 72
+   "rank": 62
   },
   {
    "id": "ovt-7660caa5-19a4-42bf-bfcf-",
@@ -2052,7 +1772,7 @@
    "proof": "Your site airinnovationusa.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 73
+   "rank": 63
   },
   {
    "id": "ovt-a83fba5a-061d-489a-9ad1-",
@@ -2080,35 +1800,7 @@
    "proof": "Your site billmyersheatingandcooling.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 74
-  },
-  {
-   "id": "ovt-74a51f57-d60d-4964-8f8b-",
-   "name": "Cooke & Associates, Inc",
-   "phone": "3013179200",
-   "town": "Laurel",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Waterproofing",
-   "code": "LA-7",
-   "site": "f/kgk6cke8/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Prince George's County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site cookefloodvent.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "dns_gone",
-   "src": "overture",
-   "rank": 75
+   "rank": 64
   },
   {
    "id": "ovt-712e1de7-5413-44dd-bd86-",
@@ -2136,91 +1828,7 @@
    "proof": "Your site theevergreenplumbingcompany.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 76
-  },
-  {
-   "id": "ovt-c8e9dc50-4b45-4807-ad63-",
-   "name": "Mr Basement",
-   "phone": "4106366290",
-   "town": "Linthicum Heights",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Waterproofing",
-   "code": "LI-9",
-   "site": "f/2wm5aebr/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Anne Arundel County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site mymrbasement.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "timeout",
-   "src": "overture",
-   "rank": 77
-  },
-  {
-   "id": "ovt-e0f1d669-582e-4977-94d2-",
-   "name": "Storm Waterproofing LLC",
-   "phone": "4436188147",
-   "town": "Linthicum Heights",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Damage restoration",
-   "code": "LI-11",
-   "site": "f/2jzn2z59/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Anne Arundel County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site stormwaterproofingmd.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "not_found",
-   "src": "overture",
-   "rank": 78
-  },
-  {
-   "id": "ovt-4d1f0fa3-39a7-416d-93e2-",
-   "name": "Mitchell Plumbing & Heating",
-   "phone": "4103449320",
-   "town": "Middle River",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Plumbing",
-   "code": "MI-32",
-   "site": "f/34dgkztt/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: HVAC",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "HVAC",
-   "county": "Baltimore County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site mitchellplumbingandheating.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "not_found",
-   "src": "overture",
-   "rank": 79
+   "rank": 65
   },
   {
    "id": "ovt-81d24ecd-25a4-43ed-9610-",
@@ -2248,7 +1856,7 @@
    "proof": "Your site threeriversroofingmd.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 80
+   "rank": 66
   },
   {
    "id": "ovt-d2a7fa2d-f115-404c-be35-",
@@ -2276,7 +1884,7 @@
    "proof": "Your site hawkinshouses.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 81
+   "rank": 67
   },
   {
    "id": "ovt-f67d0b29-7461-4de1-a418-",
@@ -2304,7 +1912,7 @@
    "proof": "Your site vansantinc.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 82
+   "rank": 68
   },
   {
    "id": "ovt-51f156b1-a7d1-41a5-b503-",
@@ -2332,7 +1940,7 @@
    "proof": "Your site vansantservices.com didn't load: browsers show a security warning (its certificate is broken). Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "ssl",
    "src": "overture",
-   "rank": 83
+   "rank": 69
   },
   {
    "id": "ovt-b4ffae7e-a2df-4368-b915-",
@@ -2360,7 +1968,7 @@
    "proof": "Your site fivekconstruction.net didn't load: browsers show a security warning (its certificate is broken). Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "ssl",
    "src": "overture",
-   "rank": 84
+   "rank": 70
   },
   {
    "id": "ovt-f8ec0bf6-d704-4bae-81d3-",
@@ -2388,7 +1996,7 @@
    "proof": "Your site roofcontractordc.com didn't load: browsers show a security warning (its certificate is broken). Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "ssl",
    "src": "overture",
-   "rank": 85
+   "rank": 71
   },
   {
    "id": "ovt-f1ddf0fb-14da-49c3-b194-",
@@ -2416,7 +2024,7 @@
    "proof": "Your site amchvacmec.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 86
+   "rank": 72
   },
   {
    "id": "ovt-a9feb2aa-90dc-4188-a478-",
@@ -2444,7 +2052,7 @@
    "proof": "Your site baltimoreroofingpros.com didn't load: it never answered. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "timeout",
    "src": "overture",
-   "rank": 87
+   "rank": 73
   },
   {
    "id": "ovt-1a64d6f8-5961-4a1f-80f0-",
@@ -2472,7 +2080,7 @@
    "proof": "Your site betterhomesolutionsmd.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 88
+   "rank": 74
   },
   {
    "id": "ovt-ab8e74c4-df47-484d-a45d-",
@@ -2500,7 +2108,7 @@
    "proof": "Your site premierwindows.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 89
+   "rank": 75
   },
   {
    "id": "ovt-0edefd35-56c8-46dd-9132-",
@@ -2528,7 +2136,7 @@
    "proof": "Your site claddaghworks.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 90
+   "rank": 76
   },
   {
    "id": "ovt-22bb62a6-79e6-4cb3-b4ea-",
@@ -2556,7 +2164,7 @@
    "proof": "Your site xpressexteriordesign.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 91
+   "rank": 77
   },
   {
    "id": "ovt-d8eadb7b-5881-4164-8295-",
@@ -2584,7 +2192,7 @@
    "proof": "Your site amsheetmetalheatingandac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 92
+   "rank": 78
   },
   {
    "id": "ovt-3f31190e-992f-40c4-8afa-",
@@ -2612,7 +2220,7 @@
    "proof": "Your site crwindowsinc.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 93
+   "rank": 79
   },
   {
    "id": "ovt-b55e1610-f793-4d62-ae7a-",
@@ -2640,7 +2248,7 @@
    "proof": "Your site tiffanyrenovationsmd.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 94
+   "rank": 80
   },
   {
    "id": "ovt-28750ad3-eac0-4d03-98ef-",
@@ -2668,7 +2276,7 @@
    "proof": "Your site abbottbrothersplumbingheating.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 95
+   "rank": 81
   },
   {
    "id": "ovt-4c708d3e-4014-4261-aaa5-",
@@ -2696,35 +2304,7 @@
    "proof": "Your site alphahvac1.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
    "src": "overture",
-   "rank": 96
-  },
-  {
-   "id": "ovt-da381de7-f05e-4ed1-bcb2-",
-   "name": "ROI Construction Anne Arundel",
-   "phone": "3013103561",
-   "town": "Riva",
-   "state": "MD",
-   "niche": "trades",
-   "kind": "Roofing",
-   "code": "RI-3",
-   "site": "f/9ghq38ah/",
-   "heat": "hot",
-   "score": 133,
-   "open_weekdays": 0,
-   "why": [
-    "high-ticket trade: roofing",
-    "website is down",
-    "hot lead",
-    "storefront address"
-   ],
-   "trade": "roofing",
-   "county": "Anne Arundel County",
-   "lane": "site_down",
-   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
-   "proof": "Your site annearundelroofer.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
-   "reason": "server_error",
-   "src": "overture",
-   "rank": 97
+   "rank": 82
   },
   {
    "id": "ovt-a5bb3d6f-7769-4afa-aef7-",
@@ -2752,7 +2332,7 @@
    "proof": "Your site 1stplaceair.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 98
+   "rank": 83
   },
   {
    "id": "ovt-3b2489ec-d6dc-41a1-b7b2-",
@@ -2780,7 +2360,7 @@
    "proof": "Your site customroofingandrestoration.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "dns_gone",
    "src": "overture",
-   "rank": 99
+   "rank": 84
   },
   {
    "id": "ovt-a6656ce4-e076-411a-b27b-",
@@ -2807,6 +2387,426 @@
    "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
    "proof": "Your site grimberg.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
    "reason": "not_found",
+   "src": "overture",
+   "rank": 85
+  },
+  {
+   "id": "ovt-ba39ec6d-5956-4fd2-9156-",
+   "name": "Great American Gutter & Painting Llc",
+   "phone": "4437823980",
+   "town": "Rosedale",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "RO-917",
+   "site": "f/7guyw7f4/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Baltimore County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site seamlessguttersmd.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 86
+  },
+  {
+   "id": "ovt-e52f0503-a0fb-4068-b3b0-",
+   "name": "Dmv Exteriors",
+   "phone": "8443687663",
+   "town": "Sandy Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "SA-1",
+   "site": "f/gcn9sv7s/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site dmvexteriors.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "server_error",
+   "src": "overture",
+   "rank": 87
+  },
+  {
+   "id": "ovt-bc41c4b1-78b9-4ad9-8283-",
+   "name": "Affordable Heating & Cooling",
+   "phone": "4104656120",
+   "town": "Severn",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "HVAC service",
+   "code": "SE-8",
+   "site": "f/ks7rkdjy/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Anne Arundel County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site affordableheatcool.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 88
+  },
+  {
+   "id": "ovt-d84c39af-d8d5-434f-aa74-",
+   "name": "Millersville Roofing & Guttering",
+   "phone": "4105510577",
+   "town": "Severn",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "SE-11",
+   "site": "f/td7a5f6g/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Anne Arundel County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site millersvilleroofing.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 89
+  },
+  {
+   "id": "ovt-7f58c91c-d976-44a6-bb7e-",
+   "name": "Borchers Mechanical Services Inc.",
+   "phone": "3017414387",
+   "town": "Silver Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "HVAC service",
+   "code": "SI-12",
+   "site": "f/b8u8h6e5/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site borchersmechanical.info didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 90
+  },
+  {
+   "id": "ovt-69cb9e00-4b28-48d4-80f0-",
+   "name": "Denchfield Roofing Corporation",
+   "phone": "3012707663",
+   "town": "Silver Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "SI-10",
+   "site": "f/s5vmh7kb/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site denchfieldroofing.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "not_found",
+   "src": "overture",
+   "rank": 91
+  },
+  {
+   "id": "ovt-b6992da4-e911-4aed-9585-",
+   "name": "Dynamic Heating and Air Conditioning.L.L.C",
+   "phone": "3018793855",
+   "town": "Silver Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "HVAC service",
+   "code": "SI-18",
+   "site": "f/enew9n26/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site dynamichac.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 92
+  },
+  {
+   "id": "ovt-927deee0-7094-43cd-aa99-",
+   "name": "Horizon Star Roofing",
+   "phone": "2408838408",
+   "town": "Silver Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "SI-15",
+   "site": "f/4ua5ysxw/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site horizonstarroofing.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 93
+  },
+  {
+   "id": "ovt-252fad47-ecd0-4872-93e0-",
+   "name": "J H Peterson Plumbing",
+   "phone": "3015853006",
+   "town": "Silver Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "HVAC service",
+   "code": "SI-5",
+   "site": "f/mag66q2v/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site jhpetersonplumbing.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 94
+  },
+  {
+   "id": "ovt-0d73e38c-366c-489f-bef5-",
+   "name": "TopLine Roofing",
+   "phone": "3012572373",
+   "town": "Silver Spring",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "SI-2",
+   "site": "f/jvbaqjzk/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Montgomery County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site toplineroofingpro.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 95
+  },
+  {
+   "id": "ovt-76c49af1-0eb8-4810-a811-",
+   "name": "Roofing Unlimited Inc",
+   "phone": "4105015793",
+   "town": "Sparrows Point",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "SP-4",
+   "site": "f/jdwfxbtz/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Baltimore County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site roofingunlimitedmd.com didn't load: it shows 'page not found'. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "not_found",
+   "src": "overture",
+   "rank": 96
+  },
+  {
+   "id": "ovt-797a00dc-ff26-4a96-89d6-",
+   "name": "Fleming Petroleum Service",
+   "phone": "4107950230",
+   "town": "Sykesville",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "HVAC service",
+   "code": "SY-7",
+   "site": "f/2xsv6dkq/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Carroll County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site flemingoil.com didn't load: it shows a server error. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "server_error",
+   "src": "overture",
+   "rank": 97
+  },
+  {
+   "id": "ovt-5e24e8b5-14b8-45c6-8d9f-",
+   "name": "Practical Plumbing & Heating Services LLC.",
+   "phone": "4105526203",
+   "town": "Sykesville",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Plumbing",
+   "code": "SY-3",
+   "site": "f/fc5s4tnj/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Carroll County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site practicalplumber.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 98
+  },
+  {
+   "id": "ovt-c84d7107-0307-4373-af34-",
+   "name": "Tl Contracting Services",
+   "phone": "2403756495",
+   "town": "Temple Hills",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "HVAC service",
+   "code": "TE-3",
+   "site": "f/5m59yqau/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: HVAC",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "HVAC",
+   "county": "Prince George's County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site tlcontractingservices.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
+   "src": "overture",
+   "rank": 99
+  },
+  {
+   "id": "ovt-2529ae1e-a8b3-4b10-a5ea-",
+   "name": "Planit Remodeling",
+   "phone": "4435853535",
+   "town": "Timonium",
+   "state": "MD",
+   "niche": "trades",
+   "kind": "Roofing",
+   "code": "TI-1",
+   "site": "f/9yz8j7pa/",
+   "heat": "hot",
+   "score": 133,
+   "open_weekdays": 0,
+   "why": [
+    "high-ticket trade: roofing",
+    "website is down",
+    "hot lead",
+    "storefront address"
+   ],
+   "trade": "roofing",
+   "county": "Baltimore County",
+   "lane": "site_down",
+   "opener": "I tried your website and it didn't load for me, so we built you a fresh one. It's free to look at. Can I email you the link?",
+   "proof": "Your site planitremodeling.com didn't load: the address no longer points anywhere. Checked Sun 11-22 1:01am and 1:53am ET.",
+   "reason": "dns_gone",
    "src": "overture",
    "rank": 100
   }

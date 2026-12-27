@@ -4,7 +4,7 @@ import research from '../core/research.js';
 import * as A from '../core/analyst.js?v=1';
 import { keepCsv } from '../core/import.js?v=1';
 import { open } from '../core/mem.js?v=1';
-import { aiSpec, hasAi } from '../core/ai.js?v=1';
+import { aiSpec, hasAi } from '../core/ai.js?v=2';
 
 const KIND = { fact: 'Fact', estimate: 'Estimate', idea: 'Idea', unknown: 'Not known' };
 let ui, h, fill, C = null, T = null, els = {}, busy = false, turn = 0;
@@ -87,7 +87,7 @@ const page = { id: 'analyst', title: 'Analyst',
     els.state = h('span'); els.now = h('p.an-now'); els.nums = h('div.stats'); els.msg = h('p', { role: 'status' }); els.table = h('p');
     for (const k of ['finds', 'last', 'queue', 'asks']) els[k] = h('div');
     const fileIn = h('input', { type: 'file', accept: '.csv,.txt,text/csv,text/plain', onchange: () => { const f = fileIn.files[0]; bring(f).then(() => { fileIn.value = ''; }); } }), rm = h('button.btn.sm', { type: 'button', onclick: () => wipe(rm) }, 'Remove my imported bars');
-    fill(el, h('div.an', h('div', h('form.an-ask', { onsubmit: (e) => { e.preventDefault(); const t = els.in.value.trim(); if (t) ask(t); } }, ui.icon('analyst'), els.in, els.send),
+    fill(el, h('div.an', h('div', h('form.an-ask', { onsubmit: (e) => { e.preventDefault(); const t = els.in.value.trim(); if (t) ask(t); else els.in.focus(); } }, ui.icon('analyst'), els.in, els.send),
       h('div.an-tips', { role: 'group', 'aria-label': 'Example questions' }, A.EXAMPLES.map((x) => h('button', { type: 'button', onclick: () => ask(x) }, x))), els.out),
     h('aside.an-side', ui.panel('Research on this phone', { cls: 'an-live', note: null, tools: els.state }, els.now, els.nums, els.sw), ui.panel('Held up so far', { cls: 'flush' }, els.finds), ui.panel('Newest tests', { cls: 'flush' }, els.last), ui.panel('Waiting to be tested', { cls: 'flush' }, els.queue), ui.panel('Your questions', { cls: 'flush' }, els.asks),
       ui.panel('Your own data', { cls: 'an-imp', id: 'import' }, els.table, h('p', 'Add a CSV of 1-minute or 5-minute NQ bars (time, open, high, low, close, volume). It stays on this phone.'), h('label.btn', fileIn, 'Choose a CSV file'), els.msg, h('button.btn.sm', { type: 'button', onclick: save }, 'Save a copy of my research'), rm))));

@@ -5,8 +5,8 @@
 // Data (GET only, same as the NQ chart): ../status_feed.json, the PC's status post (../pc_feed.js fetchLatest: ext "at" + board.trades),
 // the chart posts of the last 12 h (nqbars.js feedUrls, signed lines only when the feed pins a key) and, for an older day,
 // replay/<day>.json (the theater's bars). Text only through textContent; no storage; nothing here trades. Hook: window.NQTRADES.
-import * as L from './livecore.js?v=3e6';
-import * as B from './nqbars.js?v=b4';
+import * as L from './livecore.js?v=6';
+import * as B from './nqbars.js?v=b5';
 import * as C from './replaycore.js?v=1';
 
 const $ = (id) => document.getElementById(id);
@@ -61,7 +61,7 @@ function drawList() {
   const box = $('tList'); clear(box);
   $('tradeCard').classList.toggle('none', !S.sigs.length); $('tJump').hidden = !S.sigs.length;
   if (!S.sigs.length) {
-    box.appendChild(h('p', 'rnone', S.why === 'offline' ? 'Could not reach the PC\'s feed right now: try again in a minute.'
+    box.appendChild(h('p', 'rnone', S.why === 'offline' ? 'The PC has not sent its trades, so there is nothing to replay here yet.'
       : 'None in the PC\'s feed right now. The next real trade shows up here by itself.'));
     return;
   }
@@ -243,7 +243,7 @@ async function boot() {
   S.sigs = C.group(rowsOf(lite, joinPosts(posts)));
   S.why = !lite && !posts.length ? 'offline' : '';
   const t = lite && +lite.t ? +lite.t : null;
-  $('tAge').textContent = t ? `PC feed ${L.ago(nowS() - t)}` : 'PC feed: none';
+  $('tAge').textContent = t ? `From the PC ${L.ago(nowS() - t)}` : 'PC is quiet';
   const want = new URLSearchParams(location.search).get('trade');
   S.sig = S.sigs.find((x) => x.id === want) || S.sigs[0] || null;
   drawList();

@@ -1,12 +1,36 @@
 {
- "v": 1,
- "note": "Website Business HQ (hq.js): which sections are live. live:false shows 'Being built' on its tile (no dead link). summary_file:true = the HQ also reads <slice>/summary.json (same shape as localStorage agency.<slice>.summary). The lead sets these when landing the day-web-* branches.",
+ "v": 2,
+ "note": "Agency HQ: the one way in to every agency page (hq.js draws it). To switch a page on: set its live to true (href must exist; tests/test_w26_a_hq.py checks). live:false shows the row calmly as 'Not ready yet', never as a link. summary_file:true = the HQ also reads <href>summary.json ({n, label, next, t}). A page may also write localStorage 'agency.<id>.summary' in the same shape.",
+ "groups": [
+  {"id": "win", "title": "Get clients"},
+  {"id": "make", "title": "Make the work"},
+  {"id": "keep", "title": "Keep clients"}
+ ],
  "sections": {
-  "expert": {"live": true, "summary_file": false},
-  "leads": {"live": true, "summary_file": false},
-  "audit": {"live": true, "summary_file": false},
-  "demos": {"live": true, "summary_file": false},
-  "showcase": {"live": true, "summary_file": false},
-  "offers": {"live": true, "summary_file": false}
+  "top100": {"group": "win", "title": "Top 100", "line": "The best shops to call, and why", "href": "leads/top100.html", "live": true, "summary_file": false},
+  "leads": {"group": "win", "title": "Leads", "line": "Every local shop on the list", "href": "leads/", "live": true, "summary_file": true},
+  "call": {"group": "win", "title": "Call helper", "line": "What to say, and what to answer", "href": "call.html", "live": true, "summary_file": false},
+  "outreach": {"group": "win", "title": "Emails and scripts", "line": "Drafts you copy and send yourself", "href": "outreach/", "live": true, "summary_file": false},
+  "close": {"group": "win", "title": "Closing room", "line": "Talk, offer, proposal, agreement, practice", "href": "offers/close.html", "live": true, "summary_file": false},
+  "offers": {"group": "win", "title": "Offers and proposals", "line": "Packages side by side, invoices", "href": "offers/", "live": true, "summary_file": false},
+  "melt": {"group": "win", "title": "Before and after", "line": "Type their name, drag, show them", "href": "melt.html", "live": true, "summary_file": false},
+  "make": {"group": "make", "title": "Site maker", "line": "One client form in, a finished site out", "href": "factory/make.html", "live": true, "summary_file": false},
+  "desk": {"group": "keep", "title": "Clients", "line": "Every client, the next step, the report", "href": "portal/desk.html", "live": true, "summary_file": false},
+  "factory": {"group": "make", "title": "Site factory", "line": "Ready samples for shops without a site", "href": "factory/", "live": true, "summary_file": false},
+  "demos": {"group": "make", "title": "Demo sites", "line": "Samples to show on your phone", "href": "demos/", "live": true, "summary_file": true},
+  "film": {"group": "make", "title": "Film studio", "line": "Moving scenes for a client's front page", "href": "kit/film/", "live": true, "summary_file": false},
+  "audit": {"group": "make", "title": "Website check", "line": "What a shop's site gets wrong", "href": "audit/", "live": true, "summary_file": true},
+  "seo": {"group": "make", "title": "Google search", "line": "Keywords, page plan, a before and after report", "href": "seo/", "live": true, "summary_file": false},
+  "social": {"group": "make", "title": "Social studio", "line": "A month of posts for one shop", "href": "social/", "live": true, "summary_file": false},
+  "ads": {"group": "make", "title": "Ads", "line": "Ad sets, budget and break-even", "href": "ads/", "live": true, "summary_file": false},
+  "reviews": {"group": "make", "title": "Reviews", "line": "Request cards and reply drafts", "href": "reviews/", "live": true, "summary_file": false},
+  "email": {"group": "make", "title": "Email and text campaigns", "line": "Welcome, follow-up and win-back drafts", "href": "email/", "live": true, "summary_file": false},
+  "intake": {"group": "keep", "title": "Client form", "line": "Everything you need from a new client", "href": "intake/", "live": true, "summary_file": false},
+  "ops": {"group": "keep", "title": "How each job is done", "line": "Steps, checklist and time per service", "href": "ops/", "live": true, "summary_file": false},
+  "portal": {"group": "keep", "title": "Caller side", "line": "The list and script for someone who calls for you", "href": "portal/", "live": true, "summary_file": false},
+  "expert": {"group": "keep", "title": "Ask the expert", "line": "Answers on sites, prices and search", "href": "expert/", "live": true, "summary_file": false},
+  "launch": {"group": "win", "title": "Agency website", "line": "Services, prices, contact", "href": "launch/", "live": true, "summary_file": false},
+  "showcase": {"group": "win", "title": "Showcase", "line": "The 3D version of your site", "href": "showcase/", "live": true, "summary_file": false},
+  "linkmaker": {"group": "win", "title": "Link maker", "line": "Your site with their name on it", "href": "showcase/make.html", "live": true, "summary_file": false}
  }
 }
