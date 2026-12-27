@@ -21,7 +21,7 @@ def pose(t):
     u = ss(1.25, 3.3, t); at = (DROP + (SHOP['N'] * -.10)) * (1 - u) + f(0, 0, 1.9) * u; v = ss(2.4, 5.8, t); at = at * (1 - v) + ENDT * v
     far = np.linalg.norm(f(0, 0, 1.5) - p); near = np.linalg.norm(DROP - p); cy.aim(cam, p, at, 0, near + (far * .97 - near) * ss(1.0, 2.2, t)); fov = 46 + (FOV1 - 46) * k; cam.data.lens = 12 / math.tan(math.radians(fov) / 2); cam.data.dof.aperture_fstop = 1.6 + 2.4 * k
     h = 4.9 * (T0 - t)**2 + 1.2 * (T0 - t) if t < T0 else -1; bead.location = DROP + np.array([0, 0, h])
-T0 = .62
+T0, HOLD = .62, 6.3
 def lights(t):
     out = []; RIM.data.energy = 26 * ss(0, .5, t) * (1 - ss(1.1, 2.4, t)); MOON.color[3] = 14 * ss(.02, .45, t) * (1 - ss(1.5, 2.3, t))
     for s in S.SH: i = s['i']; a = ss(ORDER[i], ORDER[i] + (.7 if i == 1 else .45), t); S.light(i, a); out.append(a)
@@ -29,9 +29,14 @@ def lights(t):
     for (i, k) in S.UP: r = g.random(); q = g.uniform(.1, .9); S.up(i, k, (ss(ORDER[i] + q, ORDER[i] + q + .4, t) * g.uniform(.45, 1)) if r < .42 else 0)
     S.drop(DROP, t - T0); return out
 def picture(t, out, fps=24):
-    a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = cy.shoot(pose, t, tmp, .5, fps); pose(t); bpy.context.view_layer.update(); M = np.array(cam.matrix_world); ty = 12 / cam.data.lens; tx = ty * W / H; q, z = post.read(tmp)
+    a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = 0
+    if t >= HOLD:                                       # the last picture: nothing moves but the rain, so all of these share one clean render (no flicker)
+        tmp = os.path.join(os.path.dirname(out), f'hold-{W}.exr')
+        if not os.path.exists(tmp): n = sc.cycles.samples; sc.cycles.samples = n * 2; k = cy.shoot(pose, HOLD, tmp + '.tmp.exr', 0, fps); os.replace(tmp + '.tmp.exr', tmp); sc.cycles.samples = n
+    else: k = cy.shoot(pose, t, tmp, .5, fps)
+    pose(t); bpy.context.view_layer.update(); M = np.array(cam.matrix_world); ty = 12 / cam.data.lens; tx = ty * W / H; q, z = post.read(tmp)
     L = [(p, np.array([.42, .68, 1.0]) * .013, .02, None) for p in S.LAMPS] + [(s['fr'](np.array([[0, .3, 1.9]]))[0], np.array(s['col']) * .005 * v, .5, s['N']) for s, v in zip(S.SH, a) if v > .01]
-    fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55; q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5 * ss(1.2, 2.6, t)); post.finish(q, t, ss(-.05, .45, t), 1.5).save(out + '.png'); os.replace(out + '.png', out); os.remove(tmp); return k
+    fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55; q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5 * ss(1.2, 2.6, t)); post.finish(q, t, ss(-.05, .45, t), 1.5).save(out + '.png'); os.replace(out + '.png', out); t >= HOLD or os.remove(tmp); return k
 if __name__ == '__main__':
     A = sys.argv
     if A[1] == 'still': setup(int(A[4]), int(A[5]), int(A[6])); [print(t, round(picture(float(t), A[3].replace('%', t))), 's', flush=True) for t in A[2].split(',')]

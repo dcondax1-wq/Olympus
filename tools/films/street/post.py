@@ -6,12 +6,12 @@ def read(f):
     ch = {k: v for p in OpenEXR.File(f, separate_channels=True).parts for k, v in p.channels.items()}; g = lambda e: ch[[k for k in ch if k.endswith(e)][0]].pixels.astype(np.float32); return np.stack([g('Combined.R'), g('Combined.G'), g('Combined.B')], 2), np.minimum(g('Depth.V' if any(k.endswith('Depth.V') for k in ch) else 'Depth.Z'), 400.)
 def rays(M, tanx, tany, W, H): x, y = np.meshgrid((np.arange(W) + .5) / W * 2 - 1, 1 - (np.arange(H) + .5) / H * 2); d = np.stack([x * tanx, y * tany, -np.ones_like(x)], 2); n = np.linalg.norm(d, axis=2); return d @ np.asarray(M)[:3, :3].T / n[..., None], n
 def mist(M, tanx, tany, W, H, z, lights, haze=(.0002, .0006, .0018), dens=.012):
-    z = median_filter(z, 3); s = 2; d, n = rays(M, tanx, tany, W // s, H // s); zz = z[::s, ::s][:H // s, :W // s]; o = np.asarray(M)[:3, 3]; t = zz; k = np.exp(-t * dens); A = np.asarray(haze) * (1 - k)[..., None]
+    z = median_filter(z, max(3, round(H / 130) | 1)); s = 2; d, n = rays(M, tanx, tany, W // s, H // s); zz = z[::s, ::s][:H // s, :W // s]; o = np.asarray(M)[:3, 3]; t = zz; k = np.exp(-t * dens); A = np.asarray(haze) * (1 - k)[..., None]
     for p, c, soft, nrm in lights:
         L = np.asarray(p) - o; b = d @ L; h = np.sqrt(np.maximum(L @ L - b * b, soft)); g = (np.arctan((t - b) / h) + np.arctan(b / h)) / h
         if nrm is not None: q = d * np.minimum(np.maximum(b, 0), t)[..., None] - L; g = g * np.clip((q @ np.asarray(nrm)) * .7 + .25, 0, 1)
         A = A + g[..., None] * np.asarray(c)
-    up = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((W, H), Image.BICUBIC)); return np.stack([up(A[..., i]) for i in range(3)], 2), np.exp(-z * dens)
+    A = np.stack([gaussian_filter(A[..., i], H * .0008) for i in range(3)], 2); up = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((W, H), Image.BICUBIC)); return np.stack([up(A[..., i]) for i in range(3)], 2), gaussian_filter(np.exp(-z * dens), H * .0012)
 def rain(img, z, M, tanx, tany, lamps, t, n=9000, sh=1 / 48, amp=1.0, seed=6, ground=None):
     H, W = z.shape; g = np.random.default_rng(seed); M = np.asarray(M); o = M[:3, 3]; v = g.uniform(6.5, 8.5, n); c = o + -M[:3, 2] * 9; box = np.array([18., 26., 14.]); P = g.uniform(0, 1, (n, 3)) * box; P[:, 2] -= v * t; P[:, 0] += .35 * t; lo = c - box / 2; P = lo + (P - lo) % box
     e = np.zeros(n)

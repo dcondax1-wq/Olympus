@@ -10,7 +10,10 @@ def near():                                             # four more buildings cl
     for s, z, w, fl, r in ((-1, 9.7, 3.0, 2, .31), (-1, 3.4, 3.2, 1, .77), (1, 15.6, 3.1, 1, .55), (1, 8.9, 3.3, 2, .13)):
         th = math.atan(S.slope(z)); ex, ez = S.mid(z) + s * math.cos(th) * (S.HALF + 2.6), z - s * math.sin(th) * (S.HALF + 2.6); q = th - s * S.TWIST * .5 if hasattr(S, 'TWIST') else th - s * .21; nx, nz = -s * math.cos(q), s * math.sin(q); out.append([ex - nx * 4, S.HILL * z * z, ez - nz * 4, nz, -nx, w, 4.6 + 2.75 * fl + .5, 4.0, 0, r, 0, 0.0])
     return out
-FLY = [(33, 0, 1.2, 3.8), (30, 5, 3.2, 5.6), (32, 2, 4.7, 6.9), (0, 1, 5.9, 8.0), (1, 4, 6.9, 8.9), (3, 3, 7.7, 9.6)]            # shop, page, leaves, arrives
+FLY = [(33, 0, 1.0, 3.4), (30, 5, 4.0, 6.4), (32, 2, 6.3, 8.2), (0, 1, 7.1, 8.9), (1, 4, 7.8, 9.4), (3, 3, 8.4, 10.0)]            # shop, page, leaves, arrives
+WIDE = FLY
+FLYT = [(1, 0, 1.0, 3.4), (0, 5, 4.0, 6.4), (3, 2, 6.3, 8.2), (5, 1, 7.1, 8.9), (2, 4, 7.8, 9.4), (7, 3, 8.4, 10.0)]     # on a phone: other shops, the camera turns to each
+CPT = cy.Path([0, 4.2, 6.8, 10.0, 15.0], [(-1.5, 5.5, 1.25), (-.9, 9.6, 1.45), (-1.0, 7.6, 1.9), (-.8, 3.0, 3.6), (.1, -5.0, 6.8)]); CTT = cy.Path([0, 2.2, 4.3, 6.7, 7.3, 9.6, 12.0, 15.0], [(1.0, 23, 2.6), (1.35, 23, 2.6), (1.5, 23, 2.6), (-5.0, 16.4, 2.4), (-4.7, 17.2, 2.4), (-.7, 30, 3.0), (-2.6, 32, 2.4), (-3.6, 32, 1.2)])
 CP = cy.Path([0, 4.5, 9.5, 15.0], [(.75, -8.5, 1.15), (.35, -4.6, 1.45), (.15, -2.2, 2.9), (.5, -5.0, 6.6)]); CT = cy.Path([0, 4.5, 9.5, 15.0], [(-.3, 14, 2.2), (-.5, 15, 2.35), (-1.5, 20, 2.6), (-4.2, 30, 2.6)])
 def img(name, f, k=1.0):
     m = bpy.data.materials.new(name); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); A = t.nodes.new; i = A('ShaderNodeTexImage'); i.image = bpy.data.images.load(os.path.abspath(f)); u = A('ShaderNodeUVMap'); u.uv_map = 'uv'; t.links.new(u.outputs[0], i.inputs[0]); e = A('ShaderNodeEmission'); t.links.new(i.outputs[0], e.inputs[0]); oi = A('ShaderNodeObjectInfo'); mu = A('ShaderNodeMath'); mu.operation = 'MULTIPLY'; mu.inputs[1].default_value = k
@@ -26,10 +29,10 @@ def slab(name, w, h, r, y0, y1, mat, bev=0):
     if bev: b = o.modifiers.new('b', 'BEVEL'); b.width = bev; b.segments = 4; b.limit_method = 'ANGLE'; b.angle_limit = 1.0
     return o
 def setup(w, h, spp):
-    global cam, PAGES, PH, SCR, ON, TALL, SHOP, BASE, PL; TALL = h > w; S.CLEAR.add(1); sc = S.build(w, h, spp, near()); cam = cy.camera(35, 2.0); f = lambda s, x, y, z: S.SH[s]['fr'](np.array([[x, y, z]], float))[0]; PAGES = []
+    global cam, PAGES, PH, SCR, ON, TALL, SHOP, BASE, PL; TALL = h > w; globals().update(FLY=FLYT, CP=CPT, CT=CTT) if TALL else None; S.CLEAR.add(1); sc = S.build(w, h, spp, near()); cam = cy.camera(35, 2.0); f = lambda s, x, y, z: S.SH[s]['fr'](np.array([[x, y, z]], float))[0]; PAGES = []
     for s, p, a, b in FLY:
         W0 = S.SH[s]; x0, x1 = W0['win']; W = x1 - x0 + .1; o = plane('page', 1.28, .96, img(f'page{p}', f'{PG}/{p}.png', .75 if p in (1, 2) else 1.35)); o.visible_shadow = False; o.rotation_mode = 'QUATERNION'; cy.moving.append(o); l = bpy.data.lights.new('pl', 'AREA'); l.shape = 'RECTANGLE'; l.energy = 0; lo = cy._link(bpy.data.objects.new('pl', l)); lo.visible_camera = lo.visible_glossy = False; lo.rotation_mode = 'QUATERNION'
-        l.color = [(.5, .7, 1), (.95, .85, 1), (.9, .95, 1), (.5, .6, 1), (.8, 1, .92), (.5, .72, 1)][p]; PAGES.append(dict(o=o, l=lo, a=a, b=b, s=s, end=f(s, (x0 + x1) / 2, .10, 1.80), n=W0['N'], k=min(W / 1.28, 2.42 / .96), side=1 if s in (33, 32, 1, 3) else -1))
+        l.color = [(.5, .7, 1), (.95, .85, 1), (.9, .95, 1), (.5, .6, 1), (.8, 1, .92), (.5, .72, 1)][p]; PAGES.append(dict(o=o, l=lo, a=a, b=b, s=s, end=f(s, (x0 + x1) / 2, .10, 1.80), n=W0['N'], k=min(W / 1.28, 2.42 / .96), side=1 if s in (33, 32, 1, 3, 5, 7) else -1))
     g = np.random.default_rng(4); far = sorted((s['C'][1], s['i']) for s in S.SH if s['i'] not in [q[0] for q in FLY]); ON.clear(); ON.update({q[0]: q[3] + .35 for q in FLY}); ON.update({i: 9.7 + 2.6 * k / len(far) + g.uniform(-.1, .1) for k, (_, i) in enumerate(far)})
     # the phone, on the counter of shop 1
     SHOP = S.SH[1]; a0, a1 = SHOP['win']; BASE = f(1, (a0 + a1) / 2 + .1, -2.28, 1.072); body = cy.metal('body', (.10, .11, .13), .28); gl, b = cy._mat('front'); b.inputs['Base Color'].default_value = (.002, .002, .003, 1); b.inputs['Roughness'].default_value = .03
@@ -46,7 +49,9 @@ def setup(w, h, spp):
 ON = {}
 def place(o, p, q, s=1.0): o.location = p; o.rotation_quaternion = q; o.scale = (s, s, s)
 def pagepose(p, t):
-    u = min(max((t - p['a']) / (p['b'] - p['a']), 0), 1); e = u * u * (3 - 2 * u); c = np.array(CP(p['a'])); s = p['side']; A = c + np.array([s * (.9 if TALL else 2.6), .6, .35]); B = c + np.array([-s * (.2 if TALL else 1.1), 8.0, 1.25]); D = p['end'] + p['n'] * 2.4 + np.array([0, 0, .25]); E = p['end']
+    u = min(max((t - p['a']) / (p['b'] - p['a']), 0), 1); e = u * u * (3 - 2 * u); c = np.array(CP(p['a'])); s = p['side']; A = c + np.array([s * (.9 if TALL else 2.6), .6, .35]); B = c + np.array([-s * (.2 if TALL else 1.1), 8.0, 1.25])
+    if TALL: d = p['end'] - c; m = np.linalg.norm(d); d = d / m; q = np.array([d[1], -d[0], 0]); A = c - d * .4 - q * s * .8 + np.array([0, 0, .25]); B = c + d * m * .42 - q * s * .5 + np.array([0, 0, .55])
+    D = p['end'] + p['n'] * 2.4 + np.array([0, 0, .25]); E = p['end']
     x = (1 - e)**3 * A + 3 * (1 - e)**2 * e * B + 3 * (1 - e) * e * e * D + e**3 * E; r = ss(.35, .97, u); n = np.array([0, -1, 0]) * (1 - r) + p['n'] * r + np.array([s * -.35, 0, .10]) * math.sin(math.pi * u); return x, quat(n), .62 + (p['k'] - .62) * ss(.30, 1, u)
 def ring(t):                                            # two rings: 16.0 to 17.2 and 18.2 to 19.4
     return max((ss(a, a + .06, t) * (1 - ss(a + 1.15, a + 1.25, t)) for a in (16.0, 18.2)))
@@ -54,7 +59,7 @@ def pose(t):
     for p in PAGES: place(p['o'], *pagepose(p, t))
     v = ring(t); j = .0011 * v * math.sin(2 * math.pi * 27 * t); q = quat(-SHOP['N'] * math.cos(.2) + np.array([0, 0, math.sin(.2)])) @ Quaternion((0, 1, 0), .010 * v * math.sin(2 * math.pi * 27 * t + 1)); c = BASE + np.array([0, 0, .0885]) + SHOP['N'] * .004 + SHOP['R'] * j
     for o in PH[:3]: place(o, c, q)
-    if t < CUT: p, a = CP(t), CT(t); cy.aim(cam, p, a, 0, 13.0); cam.data.lens = 12 / math.tan(math.radians(52 if TALL else 38) / 2); cam.data.dof.aperture_fstop = 1.2
+    if t < CUT: p, a = CP(t), CT(t); cy.aim(cam, p, a, 0, 13.0); cam.data.lens = 12 / math.tan(math.radians(52 - 5 * (1 - ss(7, 11, t)) if TALL else 38) / 2); cam.data.dof.aperture_fstop = 1.2
     else:
         k = ss(CUT - 1.5, 20.6, t); d = (.62 if TALL else .60) - .13 * k; p = c - SHOP['N'] * d + SHOP['R'] * ((.02 if TALL else -.10) + .05 * k) + np.array([0, 0, .055 - .02 * k]); a = c + SHOP['R'] * (0 if TALL else -.055) + np.array([0, 0, .004]); cy.aim(cam, p, a, 0, float(np.linalg.norm(c - p))); cam.data.lens = 12 / math.tan(math.radians(33 if TALL else 25) / 2); cam.data.dof.aperture_fstop = 2.0
 def lights(t):
@@ -63,7 +68,7 @@ def lights(t):
     g = np.random.default_rng(12)
     for (i, k) in S.UP: r = g.random(); q = g.uniform(.2, 1.4); S.up(i, k, (ss(ON[i] + q, ON[i] + q + .4, t) * g.uniform(.45, 1)) if r < .42 else 0)
     for p in PAGES:
-        a = ss(p['a'], p['a'] + .5, t) * (1 - ss(p['b'] + .55, p['b'] + 1.5, t)); p['o'].color = (1, 1, 1, a); p['o'].hide_render = a <= 0; x, q, k = pagepose(p, t); l = p['l'].data; l.size, l.size_y = 1.28 * k, .96 * k; l.energy = 34 * a * k; p['l'].location = x + np.array(q @ Vector((0, -.03, 0))); p['l'].rotation_quaternion = q @ Quaternion((1, 0, 0), math.pi / 2)
+        a = ss(p['a'], p['a'] + .12, t) * (1 - ss(p['b'] + .55, p['b'] + 1.5, t)); p['o'].color = (1, 1, 1, a); p['o'].hide_render = a <= 0; x, q, k = pagepose(p, t); l = p['l'].data; l.size, l.size_y = 1.28 * k, .96 * k; l.energy = 34 * a * k; p['l'].location = x + np.array(q @ Vector((0, -.03, 0))); p['l'].rotation_quaternion = q @ Quaternion((1, 0, 0), math.pi / 2)
     on = ss(15.95, 16.15, t); SCR[0].color = (on * 1.0, 1, 1, 1); PL.data.energy = .10 * on; c = PH[0].location; q = quat(-SHOP['N']); PL.rotation_mode = 'QUATERNION'; PL.location = BASE + np.array([0, 0, .0885]) - SHOP['N'] * .006; PL.rotation_quaternion = q @ Quaternion((1, 0, 0), math.pi / 2); DR.hide_render = t < CUT; return out
 def picture(t, out, fps=24):
     a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = cy.shoot(pose, t, tmp, .5, fps); pose(t); bpy.context.view_layer.update(); M = np.array(cam.matrix_world); ty = 12 / cam.data.lens; tx = ty * W / H; q, z = post.read(tmp)
