@@ -1,0 +1,98 @@
+{
+ "lane": "j-cap",
+ "done": true,
+ "summary": "All 12 JARVIS lanes plus both fresh-eyes checks joined into one JARVIS (292 lane items, each in its own ledger). A whole day with him in a real browser, phone and computer: 78 of 78.",
+ "items": [
+  {
+   "t": "What you tell him now comes first: \"who is Mike\", \"what did I promise\", \"when is my rent due\". Before, he answered with your eval costs.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/chain.js"
+  },
+  {
+   "t": "\"How much will I make\" gave an old backtest (+$14,623) and $1,857 a month as if they were income. Now: count on $0 from trading, ATLAS needs $921 more, and what one website pays.",
+   "k": "found",
+   "p": "tools/web_public/jarvis/talk.js"
+  },
+  {
+   "t": "\"What do I have Monday\" said it is not in your files. Now it lists your own things and which accounts need a trade that day.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/chain.js"
+  },
+  {
+   "t": "One yes saves one thing: two waiting questions could both be saved by one yes.",
+   "k": "found",
+   "p": "tools/web_public/jarvis/chain.js"
+  },
+  {
+   "t": "A trade copied to several accounts counts once everywhere: LIT 4 trades, -$992; ATLAS 11 trades, +$2,035.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/coach/coach.js"
+  },
+  {
+   "t": "Questions asked on any page now show in Your talks on the JARVIS page. Private answers are never written there.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/anywhere-ask.js"
+  },
+  {
+   "t": "He speaks first: the next deadline with the dollars at stake, before you ask.",
+   "k": "new",
+   "p": "tools/web_public/renaissance/jarvis-home.js"
+  },
+  {
+   "t": "Name any of the 120 shops on the call list (\"call Caples\") and he gives the number, the best hour, why, the first question and a Call button; then \"draft an email for them\".",
+   "k": "new",
+   "p": "tools/web_public/jarvis/bizpack/index.js"
+  },
+  {
+   "t": "Sums with a decimal were wrong: 0.25 points on 3 micros said $150. It is $1.50.",
+   "k": "found",
+   "p": "tools/web_public/jarvis/reach.js"
+  },
+  {
+   "t": "A practice sales call no longer swallows real questions, and a waiting draft no longer takes your next question as its text.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/act.js"
+  },
+  {
+   "t": "Tools on the JARVIS page has doors to the Trading coach, the Sales room, His voice and My memory.",
+   "k": "new",
+   "p": "tools/web_public/renaissance/more.html"
+  },
+  {
+   "t": "The bottom bar on the JARVIS page is readable in light mode.",
+   "k": "fix",
+   "p": "tools/web_public/renaissance/jarvis-home.css"
+  },
+  {
+   "t": "About 50 more plain questions answered: NQ price, sizing, contracts, discounts, bad days, sales, any weekday.",
+   "k": "fix",
+   "p": "tools/web_public/jarvis/talk.js"
+  },
+  {
+   "t": "A whole-day test, phone and computer: ask, show, do, remember, brief. 78 of 78; it was 55 of 65 before the wave.",
+   "k": "test",
+   "p": "tests/test_w26_j_cap.cjs"
+  },
+  {
+   "t": "Eight question banks: 1,489 of 1,587 right, no safety rule broken. The two hard banks: 110 and 101 of 150.",
+   "k": "result",
+   "p": "tests/test_jarvis_bank.mjs"
+  }
+ ],
+ "wire": [
+  "tools/web_public/jarvis/sw.js SHELL (and sw.js if it lists files by hand), add with the version tags bump_versions gives: ./watch.js ./talk.js ./think.js ./recall.js ./act-more.js ./timer-ring.js ./drafts.js ./anywhere-point.js ./anywhere-numbers.js ./anywhere-terms.js ./anywhere-source.js ./coach/{index.html,coach.css,page.js,coach.js,lessons.js} ./bizpack/{room.html,room.css,room.js,door.js,door.webp,index.js,owner.js,sell.js,leads.js,core.js,calllist.json} ../agency/callcore.js ./viz/{scene.js,holo.js,stage.js} ./voice.html ./voice.css ./voice-page.js ./voice-studio.js ./voice-whisper.js ./voice-sounds.js ./voices/clips.json ./voices/george.bin ../renaissance/{jarvis-log.js,jarvis-thread.js,memory.html,memory.css,memory.js,super-wall.js,super-data.js,super-draw.js,super-ears.js,super-wall.css}. `python -X utf8 -m tests.test_jarvis_shell` prints the exact list still missing (24 today; some were missing before the wave).",
+  "tools/web_public/renaissance/rooms.js, area jarvis, after Supercomputer: { \"t\": \"My memory\", \"d\": \"People, promises, decisions you told JARVIS\", \"href\": \"memory.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Sales room\", \"d\": \"Practice a sales call out loud\", \"href\": \"../jarvis/bizpack/room.html\", \"added\": \"2026-12-26\" }, { \"t\": \"Trading coach\", \"d\": \"A 3-minute lesson a day, and a quiz\", \"href\": \"../jarvis/coach/index.html\", \"added\": \"2026-12-26\" }, { \"t\": \"His voice\", \"d\": \"Hear three voices and pick one\", \"href\": \"../jarvis/voice.html\", \"added\": \"2026-12-26\" } (same in docs/WHERE_EVERYTHING_IS.md; tests.test_rooms_map part d is red until then)",
+  "nightly, after the lead files change: python -X utf8 tools/bizpack_list.py",
+  "tests/run_area.py, area jarvis: test_w26_j-*.mjs, test_w26_j_voice.mjs, test_w26_v-jarvis.mjs, test_w26_v-super.mjs (node); browser: test_w26_j_cap.cjs, test_w26_j-room_page.cjs, test_w26_j-act_ring.cjs, jarvis_anywhere_point.cjs one + walk",
+  "at landing: python tools/bump_versions.py --apply --base origin/pc"
+ ],
+ "left": [
+  "FALSE CLAIM, agency: tools/web_public/agency/callscript.json line 16 has him say \"most of my clients had one too\" on a call. He has 0 clients. Take it out (agency lane's file, not touched here).",
+  "WRONG NUMBER, trading: nq/strats/lit.json Live (real) counts the Dec 22 ATLAS trade (-$171.80) as LIT: it shows 7 trades, -$1,164. True: 4 trades, -$992. JARVIS says it right; the strategy page does not.",
+  "Without an AI key he still misses many first-time wordings: about 1 in 4 of my last 35 new questions, and about 1 in 3 in the hard banks 4 and 5.",
+  "Nothing was tried on a real iPhone: voice, microphone and the speed of the 3D are proven only in a computer browser.",
+  "29 older Python browser suites could not run here (the Python browser package is not installed): run them before landing. The Node browser suites ran and pass.",
+  "tests.test_jarvis_transitions (pillars) and tests.test_jarvis_shell are red on pc before this wave too.",
+  "Two pushes went wrong through a shared scratch script: 587aa61e on night-1226-q-monday was made by lane j-super, and f083edbd5 on night-1226-j-coach by lane j-watch. Both owners pushed their own finished work after it."
+ ]
+}
