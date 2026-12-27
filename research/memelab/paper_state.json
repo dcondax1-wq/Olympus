@@ -1,5 +1,5 @@
 {
- "at": 1798328516,
+ "at": 1798330383,
  "simulated": true,
  "ok": true,
  "note": "Simulated money. No real trade was made, and nothing here can make one. The money at the top is the first desk's; every desk has its own simulated $1000.",
@@ -23,7 +23,7 @@
    "dead": 0,
    "unknown": 0,
    "open": 0,
-   "missed": 0,
+   "missed": 1,
    "stopped": false,
    "cash": 1000.0,
    "equity": 1000.0,
@@ -51,6 +51,10 @@
     [
      1798328516,
      1000.0
+    ],
+    [
+     1798330383,
+     1000.0
     ]
    ],
    "groups": {
@@ -77,20 +81,20 @@
    "why": "The control: coins drawn by lot from those born one to seven days ago on the same chain. If the first desk cannot beat this, being new is not the reason.",
    "tag": null,
    "book": "live",
-   "trades": 0,
-   "net": 0,
-   "net_tax10": 0,
-   "median": null,
-   "mean": null,
-   "without_best": null,
+   "trades": 1,
+   "net": -6.94,
+   "net_tax10": -11.01,
+   "median": -6.94,
+   "mean": -6.94,
+   "without_best": 0.0,
    "ahead": 0,
    "dead": 0,
    "unknown": 0,
    "open": 3,
-   "missed": 27,
+   "missed": 35,
    "stopped": false,
-   "cash": 925.0,
-   "equity": 1000.0,
+   "cash": 918.06,
+   "equity": 993.06,
    "equity_line": [
     [
      1798326298,
@@ -115,6 +119,10 @@
     [
      1798328516,
      1000.0
+    ],
+    [
+     1798330383,
+     993.06
     ]
    ],
    "groups": {
@@ -124,8 +132,8 @@
      "ahead": 0
     },
     "others": {
-     "trades": 0,
-     "net": 0,
+     "trades": 1,
+     "net": -6.94,
      "ahead": 0
     },
     "not_read_yet": {
@@ -179,6 +187,10 @@
     [
      1798328516,
      1000.0
+    ],
+    [
+     1798330383,
+     1000.0
     ]
    ]
   },
@@ -201,7 +213,7 @@
    "missed": 0,
    "stopped": false,
    "cash": 0.0,
-   "equity": 980.5,
+   "equity": 981.47,
    "equity_line": [
     [
      1798326298,
@@ -226,6 +238,10 @@
     [
      1798328516,
      980.5
+    ],
+    [
+     1798330383,
+     981.47
     ]
    ]
   },
@@ -273,6 +289,10 @@
     [
      1798328516,
      1000.0
+    ],
+    [
+     1798330383,
+     1000.0
     ]
    ]
   },
@@ -319,6 +339,10 @@
     ],
     [
      1798328516,
+     1000.0
+    ],
+    [
+     1798330383,
      1000.0
     ]
    ]
@@ -378,20 +402,6 @@
  "open": [
   {
    "desk": "random",
-   "coin": "ethereum:0x215c8715b500bbd4bad9d55f3c1c860112efc0f5",
-   "symbol": "0x215c8715",
-   "chain": "ethereum",
-   "t": 1798326419,
-   "bought": 1798326419,
-   "usd": 25,
-   "price": 4.904041228828356e-07,
-   "pool_usd": 79813.53077521814,
-   "delay_s": 73,
-   "simulated": true,
-   "state": "open"
-  },
-  {
-   "desk": "random",
    "coin": "ethereum:0x74dcd0c4948ddd2d3da198a6fa53b27ff230af8c",
    "symbol": "0x74dcd0c4",
    "chain": "ethereum",
@@ -419,6 +429,20 @@
    "state": "open"
   },
   {
+   "desk": "random",
+   "coin": "ethereum:0x29b01825433be51180d216f2c7162482f9d46ba6",
+   "symbol": "0x29b01825",
+   "chain": "ethereum",
+   "t": 1798330367,
+   "bought": 1798330367,
+   "usd": 25,
+   "price": 0.00335959698452764,
+   "pool_usd": 2922.5622728319117,
+   "delay_s": 63,
+   "simulated": true,
+   "state": "open"
+  },
+  {
    "desk": "bitcoin",
    "coin": "BTC",
    "symbol": "BTC",
@@ -433,7 +457,27 @@
    "state": "open"
   }
  ],
- "closed": [],
+ "closed": [
+  {
+   "desk": "random",
+   "coin": "ethereum:0x215c8715b500bbd4bad9d55f3c1c860112efc0f5",
+   "symbol": "0x215c8715",
+   "chain": "ethereum",
+   "t": 1798330079,
+   "bought": 1798326419,
+   "usd": 25,
+   "price": 4.904041228828356e-07,
+   "pool_usd": 79813.53077521814,
+   "delay_s": 73,
+   "simulated": true,
+   "sold": 1798330079,
+   "back": 18.06,
+   "value": 18.06,
+   "pnl": -6.94,
+   "dead": false,
+   "why": "time: one hour"
+  }
+ ],
  "limits": {
   "start_usd": 1000,
   "max_usd_a_coin": 25,
@@ -460,8 +504,8 @@
  "operator_rule": "Written before the first coin trade was closed. After a coin trade is closed, the buyers of the coin's first hour are read (memelab/odds/crowd.py). A coin is operator-run when it has 10 or more buyers and at least half of them also bought another coin in this ledger (a wallet in more than half of all coins, and in more than 3, is a shared doorway and does not count). Both groups are counted apart. The label is worked out again from all coins in the ledger at each run, so an early coin can get it later. It never changes what is bought or sold.",
  "ledger": {
   "live": {
-   "lines": 76,
-   "head": "2697e868e78d237ae4744c7bccca66664bc55f325d5845bd58838eee81a9f9fb"
+   "lines": 103,
+   "head": "11c3c9551661de4d2ba30eaf05dca587e306de7b40be430af2aa6fa99779a927"
   },
   "chain": {
    "lines": 2,
