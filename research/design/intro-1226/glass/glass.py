@@ -95,13 +95,13 @@ class World:
     def __init__(s):
         big = shatter(); mt = summit(); mt.sort(key=lambda m: -m[3]); N = s.N = len(mt); nb = s.nb = len(big); assert N > nb + 500, (N, nb)
         pick = rng.choice(int(nb * 2.2), nb, replace=False); rest = np.setdiff1d(np.arange(N), pick); rng.shuffle(rest); mt = [mt[i] for i in np.r_[pick, rest]]
-        s.A = np.zeros((N, K, 2)); s.p0 = np.zeros((N, 3)); s.born = np.full((N, K), 9.); segs = []
+        s.A = np.zeros((N, K, 2)); s.p0 = np.zeros((N, 3)); s.born = np.full((N, K), 9.); s.her = np.zeros((N, K)); segs = []
         for i, (p, e) in enumerate(big):
             if np.sum(p[:, 0] * np.roll(p[:, 1], -1) - p[:, 1] * np.roll(p[:, 0], -1)) < 0: p = p[::-1]; e = (e[::-1][1:] + e[::-1][:1])
             o, k = ring(p)
             if len(p) <= K:
                 r = np.linalg.norm(o - IMP, axis=1); b = np.array([crack_time(e[x][0], r[y], e[x][1]) if e[x][0] < 3 else 9 for y, x in enumerate(k)])
-                first = np.r_[True, k[1:] != k[:-1]]; b = np.where(first, np.maximum(b, np.roll(b, 1)), b)
+                s.her[i] = [e[x][0] == 0 for x in k]; first = np.r_[True, k[1:] != k[:-1]]; b = np.where(first, np.minimum(b, np.roll(b, 1)), b)
             else: b = np.full(K, 1.6)
             o = wave(o); c = o.mean(0); s.A[i], s.p0[i], s.born[i] = o - c, (c[0], 0, c[1]), b; segs.append((o, r))
         allp = np.concatenate([o for o, _ in segs]); allp = allp[np.linalg.norm(allp - IMP, axis=1) < rng.exponential(3.2, len(allp)) + .2]; m = N - nb
@@ -127,7 +127,7 @@ class World:
         P = pf + (s.p1 - pf) * e[:, None] + s.arc * (np.sin(math.pi * e) * (1 - e))[:, None]; q = slerp(mul(aa(s.ax, s.om * .9 * np.sin(math.pi * e)), qf), s.q1, e); q /= np.linalg.norm(q, axis=1, keepdims=True); f = sm(.0, .8, e)[:, None, None]
         cp = POS(t); dl = P[:, [0, 2]] - cp[[0, 2]]; ll = np.linalg.norm(dl, axis=1, keepdims=True) + .05; P[:, [0, 2]] += dl / ll * 1.5 * np.exp(-ll / 1.1) * np.exp(-((P[:, 1:2] - cp[1] - 1.5) / 3.2)**2) * float(sm(2.6, 4.0, t))   # nothing hits the lens
         o = s.A * (1 - f) + s.B * f; g = np.linalg.norm(o, axis=2); fly = sm(0, .25, t - s.rel); seen = np.where(s.small, sm(-.01, .05, t - s.rel), 1.)[:, None, None]; o = o * seen
-        gap = (.0016 + .0060 * sm(1.35, 2.15, t) * np.exp(-s.r * .22)[:, None]) * s.wid * sm(-.02, .10, t - s.born) * (1 - fly)[:, None]; o = o * (1 - np.clip(gap / (g + 1e-6), 0, .5))[..., None]
+        gap = (.0016 + .0060 * sm(1.35, 2.15, t) * np.exp(-s.r * .22)[:, None]) * s.wid * sm(-.02, .10, t - s.born) + .0032 * s.her * sm(0, .12, t - s.born) * np.exp(-s.r * .2)[:, None]; gap = np.where(s.small[:, None], 0, gap - .022 * (1 - sm(-.03, .01, t - s.born))) * (1 - fly)[:, None]; o = o * (1 - np.clip(gap / (g + 1e-6), -.1, .5))[..., None]
         ln = np.maximum(g * seen[..., 0], 1e-6); bv = np.minimum((s.bv0[:, None] * np.where(s.small, .06, 1)[:, None]) * (1 - f[..., 0]) + (.007 + .010 * s.size[:, None]) * f[..., 0], ln * .3); th = ((.25 + .75 * fly) * s.th0 * (1 - f[:, 0, 0]) + s.th1 * f[:, 0, 0])[:, None] * seen[..., 0]
         inn = o * (1 - bv / ln)[..., None]; z = np.zeros((s.N, K)); c = np.zeros((s.N, 1, 3)); cb = c.copy(); cb[:, 0, 2] = -th[:, 0]; tl = 1 - .16 * f
         V = np.concatenate([np.dstack([inn, z]), np.dstack([o, z - bv * .8]), np.dstack([o * tl, z - bv * .8 - th]), c, cb - np.array([0, 0, 1.]) * bv[:, :1, None] * .8], 1)
@@ -163,15 +163,16 @@ def material(name):
     edge = M('MINIMUM', kind, 1.0); side = M('SUBTRACT', M('MAXIMUM', kind, 1.0), 1.0); bev = M('SUBTRACT', edge, side)
     def noise(sc, det, rough=.55): n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = sc; n.inputs['Detail'].default_value = det; n.inputs['Roughness'].default_value = rough; L.new(rest, n.inputs['Vector']); return n.outputs['Fac']
     n1, n2, n3 = noise(1.3, 3), noise(9, 5, .7), noise(2.6, 2)
-    L.new(mix(edge, mix(mtn, (.30, .35, .42), (.0035, .0045, .0065)), mix(side, (.80, .90, 1.0), (.22, .36, .54))), b.inputs['Base Color']); L.new(M('ADD', M('MULTIPLY', edge, M('SUBTRACT', 1.0, M('MULTIPLY', side, .35))), M('MULTIPLY', M('SUBTRACT', 1.0, edge), M('MULTIPLY', M('SUBTRACT', 1.0, mtn), .9))), b.inputs['Metallic']); L.new(M('SUBTRACT', 2.7, M('MULTIPLY', mtn, .8)), b.inputs['IOR'])
+    L.new(mix(edge, mix(mtn, (.30, .35, .42), (.0035, .0045, .0065)), mix(side, (.80, .90, 1.0), mix(val('tu'), (.22, .36, .54), (.045, .075, .12)))), b.inputs['Base Color']); L.new(M('ADD', M('MULTIPLY', edge, M('SUBTRACT', 1.0, M('MULTIPLY', side, .35))), M('MULTIPLY', M('SUBTRACT', 1.0, edge), M('MULTIPLY', M('SUBTRACT', 1.0, mtn), .9))), b.inputs['Metallic']); L.new(M('SUBTRACT', 2.7, M('MULTIPLY', mtn, .8)), b.inputs['IOR'])
     smudge = M('MULTIPLY', M('SMOOTHSTEP' if False else 'POWER', n2, 3.0), .35); fr = M('ADD', M('ADD', .012, M('MULTIPLY', smudge, .25)), M('MULTIPLY', mtn, M('ADD', .05, M('MULTIPLY', n2, .20)))); L.new(M('ADD', fr, M('ADD', M('MULTIPLY', bev, .10), M('MULTIPLY', side, .30))), b.inputs['Roughness'])
     wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'RINGS'; wv.inputs['Scale'].default_value = 1.1; wv.inputs['Distortion'].default_value = 5; wv.inputs['Detail'].default_value = 3; L.new(rest, wv.inputs['Vector'])   # shell-shaped waves of broken glass
     h = M('ADD', M('MULTIPLY', n1, M('ADD', .0006, M('MULTIPLY', mtn, .13))), M('ADD', M('MULTIPLY', M('MULTIPLY', wv.outputs['Fac'], mtn), .035), M('MULTIPLY', M('MULTIPLY', n2, M('ADD', side, M('MULTIPLY', mtn, .35))), .05)))
     bp = N.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 1; bp.inputs['Distance'].default_value = 1; L.new(h, bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     # light that runs in the glass edges down from the tip; what stays lit is fine
     d = M('SUBTRACT', 0.0, sep.outputs['Z']); w = M('SUBTRACT', d, pul); head = M('EXPONENT', M('MULTIPLY', M('MULTIPLY', w, w), -1.4)); tail = M('MULTIPLY', M('LESS_THAN', w, 0.0), M('EXPONENT', M('MULTIPLY', w, .55))); ridge = at('ridge').outputs['Fac']
-    em = M('MULTIPLY', M('MULTIPLY', M('ADD', head, M('MULTIPLY', tail, .16)), M('MULTIPLY', edge, ridge)), lit); e = b.inputs['Emission Color']; e.default_value = (.62, .84, 1, 1); L.new(em, b.inputs['Emission Strength'])
+    em = M('MULTIPLY', M('MULTIPLY', M('ADD', head, M('ADD', M('MULTIPLY', tail, .22), M('MULTIPLY', M('LESS_THAN', w, 0.0), .045))), M('MULTIPLY', edge, ridge)), lit); e = b.inputs['Emission Color']; e.default_value = (.62, .84, 1, 1); L.new(em, b.inputs['Emission Strength'])
     hide = M('MULTIPLY', edge, M('LESS_THAN', time, born)); fz = N.new('ShaderNodeMapRange'); fz.interpolation_type = 'SMOOTHERSTEP'; fz.inputs[1].default_value = -1.8; fz.inputs[2].default_value = -9.6; fz.inputs[3].default_value = 0; fz.inputs[4].default_value = .9997; L.new(sep.outputs['Z'], fz.inputs[0])
+    far = N.new('ShaderNodeMapRange'); far.interpolation_type = 'SMOOTHSTEP'; [setattr(far.inputs[i], 'default_value', v) for i, v in ((1, 9), (2, 27), (3, 0), (4, .92))]; L.new(sep.outputs['Y'], far.inputs[0]); hide = M('MAXIMUM', hide, M('MULTIPLY', far.outputs[0], val('deep')))
     dark = M('MAXIMUM', hide, M('MULTIPLY', fz.outputs[0], fog)); bl = N.new('ShaderNodeEmission'); bl.inputs[1].default_value = 0; ms = N.new('ShaderNodeMixShader'); L.new(dark, ms.inputs[0]); L.new(b.outputs[0], ms.inputs[1]); L.new(bl.outputs[0], ms.inputs[2]); L.new(ms.outputs[0], out.inputs[0]); return m, U
 
 def build(w, h, spp, wide=False):
@@ -184,9 +185,9 @@ def build(w, h, spp, wide=False):
         return o, [x.data for x in o.data.shape_keys.key_blocks]
     obj, keys = two('glass', S.verts(0), F, m); me = obj.data
     def attr(name, data, dom='POINT', ty='FLOAT', f='value'): a = me.attributes.new(name, ty, dom); a.data.foreach_set(f, np.asarray(data, np.float32).ravel())
-    attr('kind', kind, 'FACE'); attr('rnd', np.repeat(S.rnd, n)); b = np.concatenate([S.born, S.born, S.born, np.zeros((S.N, 2))], 1); attr('born', b)
+    attr('kind', kind, 'FACE'); attr('rnd', np.repeat(S.rnd, n)); S.born[S.nb:] = -1; b = np.concatenate([S.born, S.born, S.born, np.zeros((S.N, 2))], 1); attr('born', b)
     lay = np.concatenate([S.A, S.A, S.A, np.zeros((S.N, 2, 2))], 1) + S.p0[:, None, [0, 2]]; attr('rest', np.dstack([lay, np.repeat(S.rnd[:, None] * 9, n, 1)]), ty='FLOAT_VECTOR', f='vector')
-    x, y = S.p1[:, 0], S.p1[:, 1] - TOP[1]; an = np.arctan2(y, x); rg = np.maximum.reduce([np.exp(-((an + c) / w)**2) for c, w in ((1.95, .16), (.42, .13), (2.95, .13))]); attr('ridge', np.repeat(np.maximum(rg, .05), n))
+    x, y = S.p1[:, 0], S.p1[:, 1] - TOP[1]; rr = np.hypot(x, y); an = np.arctan2(y, x) + .20 * np.sin(rr * .55 + 1) + .09 * np.sin(rr * 1.7) - .19; rg = np.maximum.reduce([np.exp(-((an + c) / w)**2) for c, w in ((1.95, .10), (.42, .10), (2.95, .10))]); attr('ridge', np.repeat(np.maximum(rg, .05), n))
     dob, dkeys = two('dust', S.dust(0), np.arange(3 * S.dn).reshape(-1, 3), cy.metal('dust', (.8, .9, 1), .25)); cam = cy.camera(30, .3)
     if wide: cam.data.shift_x = -.16
     L_ = dict(  # the room: long strips with a reason; [object, watts at the screen, in the slow time, at the summit]
@@ -196,20 +197,20 @@ def build(w, h, spp, wide=False):
     P5 = pictures()
     for i in range(24):                                    # a dome of his pictures behind us: only the mirrors see it
         p = P5[(i * 2 + (i > 11)) % 5]; q = 3.9; az, el = (i % 12 - 5.5) * .47 + (.2 if i > 11 else 0), .52 if i > 11 else -.52; R0 = 17; me2 = cy.mesh('pic', (lambda C, X, Y: np.array([C - X * q - Y * q * 2.17, C + X * q - Y * q * 2.17, C + X * q + Y * q * 2.17, C - X * q + Y * q * 2.17]))(np.array([R0 * math.sin(az) * math.cos(el), 8 - R0 * math.cos(az) * math.cos(el), R0 * math.sin(el)]), np.array([math.cos(az), math.sin(az), 0]), np.array([-math.sin(az) * math.sin(el), math.cos(az) * math.sin(el), math.cos(el)])), [[0, 1, 2, 3]]); uv = me2.data.uv_layers.new(); uv.data.foreach_set('uv', [1, 0, 0, 0, 0, 1, 1, 1]); mt = bpy.data.materials.new('pic'); mt.use_nodes = True; T = mt.node_tree; T.nodes.clear(); im = T.nodes.new('ShaderNodeTexImage'); im.image = bpy.data.images.load(p); e = T.nodes.new('ShaderNodeEmission'); o = T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(im.outputs[0], e.inputs[0]); T.links.new(e.outputs[0], o.inputs[0]); me2.data.materials.append(mt); me2.visible_camera = me2.visible_diffuse = me2.visible_shadow = False; pics.append(e.inputs[1])
-    q = 26; g = cy.mesh('light behind', [[-q, 0, -q], [q, 0, -q], [q, 0, q], [-q, 0, q]], [[0, 1, 2, 3]]); mt = bpy.data.materials.new('behind'); mt.use_nodes = True; T = mt.node_tree; T.nodes.clear(); tc = T.nodes.new('ShaderNodeTexCoord'); ln = T.nodes.new('ShaderNodeVectorMath'); ln.operation = 'DISTANCE'; ln.inputs[1].default_value = (IMP[0], 0, IMP[1]); T.links.new(tc.outputs['Object'], ln.inputs[0]); dv = T.nodes.new('ShaderNodeMath'); dv.operation = 'DIVIDE'; T.links.new(ln.outputs['Value'], dv.inputs[0]); sq = T.nodes.new('ShaderNodeMath'); sq.operation = 'POWER'; T.links.new(dv.outputs[0], sq.inputs[0]); sq.inputs[1].default_value = 1.6; ex = T.nodes.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1; T.links.new(sq.outputs[0], ex.inputs[0]); xp = T.nodes.new('ShaderNodeMath'); xp.operation = 'EXPONENT'; T.links.new(ex.outputs[0], xp.inputs[0]); mu = T.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; T.links.new(xp.outputs[0], mu.inputs[0]); e = T.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (.27, .50, 1, 1); T.links.new(mu.outputs[0], e.inputs[1]); o = T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(e.outputs[0], o.inputs[0]); g.data.materials.append(mt); glow = (g, dv.inputs[1], mu.inputs[1])
+    q = 26; g = cy.mesh('light behind', [[-q, 0, -q], [q, 0, -q], [q, 0, q], [-q, 0, q]], [[0, 1, 2, 3]]); mt = bpy.data.materials.new('behind'); mt.use_nodes = True; T = mt.node_tree; T.nodes.clear(); tc = T.nodes.new('ShaderNodeTexCoord'); ln = T.nodes.new('ShaderNodeVectorMath'); ln.operation = 'DISTANCE'; ln.inputs[1].default_value = (IMP[0], 0, IMP[1]); T.links.new(tc.outputs['Object'], ln.inputs[0]); dv = T.nodes.new('ShaderNodeMath'); dv.operation = 'DIVIDE'; T.links.new(ln.outputs['Value'], dv.inputs[0]); sq = T.nodes.new('ShaderNodeMath'); sq.operation = 'POWER'; T.links.new(dv.outputs[0], sq.inputs[0]); sq.inputs[1].default_value = 1.6; ex = T.nodes.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1; T.links.new(sq.outputs[0], ex.inputs[0]); xp = T.nodes.new('ShaderNodeMath'); xp.operation = 'EXPONENT'; T.links.new(ex.outputs[0], xp.inputs[0]); mu = T.nodes.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; T.links.new(xp.outputs[0], mu.inputs[0]); e = T.nodes.new('ShaderNodeEmission'); e.inputs[0].default_value = (.36, .60, 1, 1); T.links.new(mu.outputs[0], e.inputs[1]); o = T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(e.outputs[0], o.inputs[0]); g.data.materials.append(mt); glow = (g, dv.inputs[1], mu.inputs[1])
 
-POS = cy.Path([0, 1.9, 3.2, 4.4, 5.2, 6.4, 7.8, 10.2], [(0, -D, 0), (0, -D, 0), (.25, -6.2, .1), (.75, -.6, .2), (.8, .9, .2), (.25, -1.0, -5.0), (0, -.2, -6.6), (0, .35, -6.75)])
+POS = cy.Path([0, 1.9, 3.2, 4.4, 5.2, 6.4, 7.8, 10.2], [(0, -D, 0), (0, -D, 0), (.30, -5.4, .1), (1.0, 1.9, .3), (1.05, 4.0, .3), (.35, -.4, -5.0), (0, -.2, -6.6), (0, .35, -6.75)])
 AT = cy.Path([0, 1.9, 3.2, 4.4, 5.2, 6.4, 7.8, 10.2], [(0, 0, 0), (0, 0, 0), (.1, 9, .1), (-.3, 15, .5), (-.2, 20, .2), (0, 33, -5.2), (0, 34, -6.35), (0, 34, -6.35)])
-ROLL = cy.Path([0, 2.0, 3.4, 4.8, 6.2, 10.2], [0, 0, .05, .10, 0, 0]); FOC = cy.Path([0, 2, 2.6, 3.4, 4.4, 5.1, 5.75, 10.2], [D, D, 12.5, 10.5, 8.5, 10, 34, 34]); FST = cy.Path([0, 2.0, 3.2, 4.8, 5.4, 10.2], [.5, .5, .28, .34, .75, .30])
+ROLL = cy.Path([0, 2.0, 3.4, 4.8, 6.2, 10.2], [0, 0, .07, .17, 0, 0]); FOC = cy.Path([0, 2, 2.6, 3.4, 4.4, 5.1, 5.75, 10.2], [D, D, 12.5, 9.5, 6.5, 8, 30, 34]); FST = cy.Path([0, 2.0, 3.2, 4.8, 5.4, 10.2], [.5, .5, .42, .8, 1.4, .30])
 def pose(t):
     cy.aim(cam, POS(t), AT(t), ROLL(t), FOC(t)); cam.data.dof.aperture_fstop = max(FST(t), .05)
 def still_state(t):                                        # all that does not need motion blur
-    U['time'].default_value = t; f = float(sm(5.5, 6.6, t)) * .72; U['mtn'].default_value = f; U['fog'].default_value = float(sm(6.2, 7.7, t)); U['pulse'].default_value = -2 + 15 * float(sm(7.72, 9.1, t)) if t > 7.7 else -9; U['lit'].default_value = 5.0 * float(sm(7.7, 7.85, t))
+    U['time'].default_value = t; f = float(sm(5.5, 6.6, t)) * .72; U['mtn'].default_value = f; U['tu'].default_value = float(sm(5.05, 5.5, t)); U['deep'].default_value = 1 - float(sm(5.15, 5.75, t)); U['fog'].default_value = float(sm(6.2, 7.7, t)); U['pulse'].default_value = -1.2 + 12 * (1 - (1 - min((t - 7.7) / 1.5, 1))**2) if t > 7.7 else -9; U['lit'].default_value = 9.0 * float(sm(7.7, 7.85, t))
     sl = float(sm(2.1, 2.7, t)) * (1 - float(sm(5.4, 6.3, t))); fin = float(sm(5.15, 6.0, t)); 
     for k, x, y in (('key', .10, 1), ('rim', .3, 1), ('top', .2, 1), ('low', 0, 1)): L_[k].data.energy = POWER[k] * (x * sl + y * fin * (2.0 + .8 * float(sm(5.2, 5.8, t)) * (1 - float(sm(6.3, 7.6, t))))) + .001
     for k in 'abc': L_[k].data.energy = POWER[k] * sl + .001
-    for p in pics: p.default_value = 6.5 * float(sm(2.3, 3.0, t)) * (1 - float(sm(5.2, 5.9, t)))
-    g, wid, st = glow; x = max(t - 2.12, 0); g.location = (0, .085 + 90 * x * x / (x + .5), 0); wid.default_value = 1.2 + 3.2 * float(sm(.8, 2.1, t)) + 3 * x; st.default_value = 1.9 * float(sm(.40, .55, t)) * (.55 + .45 * float(sm(1.2, 2.1, t))) * float(1 - .86 * sm(2.12, 2.34, t)) * float(1 - sm(2.3, 3.5, t)); g.hide_render = st.default_value < 1e-3
+    for p in pics: p.default_value = 5.5 * float(sm(2.3, 3.0, t)) * (1 - float(sm(5.2, 5.9, t)))
+    g, wid, st = glow; x = max(t - 2.12, 0); g.location = (0, .085 + 90 * x * x / (x + .5), 0); wid.default_value = 3.4 + 1.2 * float(sm(.8, 2.1, t)) + 3 * x; st.default_value = 2.3 * float(sm(.40, .50, t)) * (1.5 - .5 * float(sm(1.2, 1.9, t))) * float(1 - .86 * sm(2.12, 2.34, t)) * float(1 - sm(2.3, 3.5, t)); g.hide_render = st.default_value < 1e-3
 POWER = dict(key=9000, rim=5000, top=1500, low=500, a=1500, b=1500, c=1500)
 def shoot(t, out, fps=24, shutter=.5):
     still_state(t); h = shutter / fps / 2
