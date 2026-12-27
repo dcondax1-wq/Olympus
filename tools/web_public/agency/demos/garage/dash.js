@@ -86,12 +86,14 @@
   function later(ms, f) { timers.push(setTimeout(f, ms)); }
   function lamps(names) { LAMPS.forEach(function (n) { S.lampGoal[n] = names.indexOf(n) >= 0 ? 1 : 0; }); wake(); }
   function ignite() {
-    if (S.on) return; S.on = true; S.keyGoal = 62; hero.classList.add('on'); keyBtn.setAttribute('aria-pressed', 'true'); wake();
+    if (S.on) return; S.on = true; S.keyGoal = 62; hero.classList.add('on'); still(true); keyBtn.setAttribute('aria-pressed', 'true'); wake();
     lamps(LAMPS); S.needleGoal = calm ? 0 : 118; later(620, function () { S.needleGoal = 0; wake(); });
     ['tyre', 'battery', 'temp', 'oil', 'brake'].forEach(function (n, i) { later((calm ? 300 : 1750) + i * 170, function () { S.lampGoal[n] = 0; wake(); }); });
     later(calm ? 500 : 2900, function () { hero.classList.add('asked'); show('engine'); });
   }
-  function off() { S.on = false; S.keyGoal = 0; timers.forEach(clearTimeout); timers = []; lamps([]); S.needleGoal = 0; hero.classList.remove('on', 'asked'); keyBtn.setAttribute('aria-pressed', 'false'); LAMPS.forEach(function (n) { spots[n].setAttribute('aria-expanded', 'false'); }); wake(); }
+  // no WebGL: the still picture changes from key off to key on
+  function still(on) { if (!dead) return; var i = hero.querySelector('picture img'), s = hero.querySelector('picture source'), n = on ? 'clear-' : 'dash-'; i.src = n + 'w.webp'; s.srcset = n + 'p.webp'; }
+  function off() { S.on = false; still(false); S.keyGoal = 0; timers.forEach(clearTimeout); timers = []; lamps([]); S.needleGoal = 0; hero.classList.remove('on', 'asked'); keyBtn.setAttribute('aria-pressed', 'false'); LAMPS.forEach(function (n) { spots[n].setAttribute('aria-expanded', 'false'); }); wake(); }
   function show(n) {
     lamps([n]); var src = document.querySelector('#lights [data-light="' + n + '"]'), box = document.getElementById('answer'); if (!src || !box) return;
     ['h3', '.drive', '.why'].forEach(function (s) { box.querySelector(s).textContent = src.querySelector(s).textContent; }); box.dataset.level = src.dataset.level;

@@ -10,8 +10,8 @@
   var gl = cv.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: /[?&]shot/.test(location.search) });
   if (!gl) return; // the still picture stays
   var VIEWS = {
-    w: { from: 6, to: 40, rest: 20.5, dir: [0.905, -0.232], x0: .93, x1: .10, focus: [.5, .5] },
-    p: { from: 5, to: 40, rest: 26.5, dir: [0.60, -0.62], x0: .94, x1: .06, focus: [.5, .5] }
+    w: { from: 6, to: 40, rest: 20.5, dir: [0.905, -0.232], x0: .93, x1: .10, y: .40, focus: [.5, .5] },
+    p: { from: 5, to: 40, rest: 26.5, dir: [0.60, -0.62], x0: .94, x1: .06, y: .47, focus: [.5, .5] }
   };
   var view, V, meta, tex = {}, prog, wipe, fb = [], cur = 0, N = 48, ready = false, dead = false;
   var t = 8, target = 21, vel = 0, lampOn = 0, lampGoal = 0, seen = new Uint8Array(48), done = false, touched = false, px = .5, py = .5, tube = 0, tubeGoal = 0, introT = -1;
@@ -28,9 +28,9 @@
     'void main(){vec2 u=pic(q);float m=mir(u);vec3 k=texture2D(mask,u).rgb;float c=smoothstep(.12,.8,texture2D(clean,q).r);' +
     'float h=haz(u);vec2 e=vec2(.012,.012*res.x/res.y);vec2 g=vec2(haz(u+vec2(e.x,0.))-haz(u-vec2(e.x,0.)),-(haz(u+vec2(0.,e.y))-haz(u-vec2(0.,e.y))));' +
     'g/=max(length(g),1e-5);vec2 s=vec2(-g.y,g.x);' +                                   // scratches light up along circles around the light
-    'vec4 al=abs(vec4(s.x,dot(s,vec2(.7071,.7071)),s.y,dot(s,vec2(-.7071,.7071))));vec4 am=abs(vec4(dot(s,vec2(.9239,.3827)),dot(s,vec2(.3827,.9239)),dot(s,vec2(-.3827,.9239)),dot(s,vec2(-.9239,.3827))));al=pow(al,vec4(22.));am=pow(am,vec4(22.));' +
-    'vec2 hp=gl_FragCoord.xy/dpr/330.;float lines=dot(texture2D(hair,hp),al)+dot(texture2D(hair2,hp),am)+.7*dot(texture2D(hair,hp*1.61+.37),al)+.7*dot(texture2D(hair2,hp*1.61+.37),am);' +
-    'float dirty=m*.34+h*(.24+2.5*lines);' +
+    'vec4 al=abs(vec4(s.x,dot(s,vec2(.7071,.7071)),s.y,dot(s,vec2(-.7071,.7071))));vec4 am=abs(vec4(dot(s,vec2(.9239,.3827)),dot(s,vec2(.3827,.9239)),dot(s,vec2(-.3827,.9239)),dot(s,vec2(-.9239,.3827))));al=pow(al,vec4(12.));am=pow(am,vec4(12.));' +
+    'vec2 hp=gl_FragCoord.xy/dpr/mix(360.,250.,clamp(dpr-1.,0.,1.));float lines=dot(texture2D(hair,hp),al)+dot(texture2D(hair2,hp),am)+.7*dot(texture2D(hair,hp*1.61+.37),al)+.7*dot(texture2D(hair2,hp*1.61+.37),am);' +
+    'float dirty=m*.34+h*(.27+1.75*lines);' +
     'float p=k.r;m=mix(m/(1.+m*5.),m,k.b);float L=mix(m,mix(dirty,m,c),p);' +
     'vec3 col=vec3(L)*vec3(.965,.985,1.02)*ex;' +
     'vec3 la=texture2D(lamps,u).rgb;col+=la*la*vec3(2.2)*lamp;' +
@@ -55,14 +55,14 @@
     var Z = 512, out = new Uint8Array(Z * Z * 4), seed = 7 + half * 900, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (var k = 0; k < 4; k++) {
       var c = document.createElement('canvas'); c.width = c.height = Z; var g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, Z, Z); g.lineCap = 'round';
-      for (var i = 0; i < 1500; i++) {
-        var a = (k + half / 2) * Math.PI / 4 + (R() - .5) * .42, x = R() * Z, y = R() * Z, len = 8 + R() * R() * 46, bend = (R() - .5) * 9, dx = Math.cos(a) * len / 2, dy = -Math.sin(a) * len / 2;
-        g.strokeStyle = 'rgba(255,255,255,' + (.07 + Math.pow(R(), 5) * .8).toFixed(2) + ')'; g.lineWidth = .4 + R() * .45;
-        for (var ox = -1; ox < 2; ox++) for (var oy = -1; oy < 2; oy++) { var X = x + ox * Z, Y = y + oy * Z; if (X < -40 || X > Z + 40 || Y < -40 || Y > Z + 40) continue; g.beginPath(); g.moveTo(X - dx, Y - dy); g.quadraticCurveTo(X + bend * Math.sin(a), Y + bend * Math.cos(a), X + dx, Y + dy); g.stroke(); }
+      for (var i = 0; i < 620; i++) {
+        var a = (k + half / 2) * Math.PI / 4 + (R() - .5) * .75, x = R() * Z, y = R() * Z, len = 30 + R() * R() * 150, bend = (R() - .5) * 16, dx = Math.cos(a) * len / 2, dy = -Math.sin(a) * len / 2;
+        g.strokeStyle = 'rgba(255,255,255,' + (.10 + Math.pow(R(), 5) * .55).toFixed(2) + ')'; g.lineWidth = .4 + R() * .3;
+        for (var ox = -1; ox < 2; ox++) for (var oy = -1; oy < 2; oy++) { var X = x + ox * Z, Y = y + oy * Z; if (X < -95 || X > Z + 95 || Y < -95 || Y > Z + 95) continue; g.beginPath(); g.moveTo(X - dx, Y - dy); g.quadraticCurveTo(X + bend * Math.sin(a), Y + bend * Math.cos(a), X + dx, Y + dy); g.stroke(); }
       }
       var d = g.getImageData(0, 0, Z, Z).data; for (var j = 0; j < Z * Z; j++) out[j * 4 + k] = d[j * 4];
     }
-    var x2 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, Z, Z, 0, gl.RGBA, gl.UNSIGNED_BYTE, out); par(true); return x2;
+    var x2 = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, x2); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, Z, Z, 0, gl.RGBA, gl.UNSIGNED_BYTE, out); par(true); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); return x2;
   }
   function pictures(buf, need) { // [u32 head length][head json][pictures one after another]
     var hl = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), at = 4 + hl, list = head.n.map(function (n) { var b = new Blob([new Uint8Array(buf, at, n)], { type: 'image/webp' }); at += n; return b; });
@@ -111,7 +111,7 @@
     gl.uniform4f(P.u.w, w[0] * 2.2 / s, w[1] * 2.2 / s, w[2] * 2.2 / s, w[3] * 2.2 / s); gl.uniform2f(P.u.cover, cover[0], cover[1]); gl.uniform2f(P.u.shift, shift[0], shift[1]);
     for (i = 0; i < 4; i++) { bind(P, 'b' + i, i, tex.b[i0 + i]); if (both) bind(P, 'a' + i, 4 + i, tex.a[i0 + i]); }
   }
-  var last = 0, raf = 0, dirty = true, all = 0, onscreen = true;
+  var lenK = 1, last = 0, raf = 0, dirty = true, all = 0, onscreen = true;
   function draw(dt) {
     // 1. the paint under the light gets polished
     var A = fb[cur], B = fb[1 - cur]; gl.useProgram(wipe.p); gl.bindFramebuffer(gl.FRAMEBUFFER, B.f); gl.viewport(0, 0, B.w, B.h); strips(wipe, false); bind(wipe, 'old', 4, A.t); bind(wipe, 'tot', 5, tex.tot);
@@ -120,7 +120,7 @@
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, cv.width, cv.height); gl.useProgram(prog.p); var u = prog.u; strips(prog, true);
     bind(prog, 'lamps', 8, tex.lamps); bind(prog, 'mask', 9, tex.mask); bind(prog, 'clean', 10, B.t); bind(prog, 'hair', 11, tex.hair); bind(prog, 'hair2', 12, tex.hair2);
     gl.uniform2f(u.res, cv.width, cv.height); gl.uniform1f(u.dpr, dpr); gl.uniform1f(u.ex, view === 'w' ? 2.6 : 2.9); gl.uniform1f(u.lamp, lampOn);
-    var L = Math.min(cv.width, cv.height * 1.3) * (view === 'w' ? .30 : .42), cx = px * cv.width, cy = (1 - py) * cv.height, dn = Math.hypot(V.dir[0], V.dir[1]), ux = V.dir[0] / dn * L, uy = -V.dir[1] / dn * L;
+    var L = Math.min(cv.width, cv.height * 1.3) * (view === 'w' ? .30 : .42) * lenK, cx = px * cv.width, cy = (1 - py) * cv.height, dn = Math.hypot(V.dir[0], V.dir[1]), ux = V.dir[0] / dn * L, uy = -V.dir[1] / dn * L;
     gl.uniform2f(u.tubeA, cx - ux, cy - uy); gl.uniform2f(u.tubeB, cx + ux, cy + uy); gl.uniform1f(u.tubeOn, tube); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   function loop(now) {
@@ -129,12 +129,14 @@
     else { // the tube has weight: it follows the hand a little late and settles without a bounce
       var a = slow ? (target - t) * 5 - vel * 4.6 : (target - t) * 90 - vel * 19; vel += a * dt; t += vel * dt; t = Math.max(1.01, Math.min(N - 3.01, t));
     }
+    if (!touched) { tubeGoal = 1; park(); }
     tube += (tubeGoal - tube) * Math.min(1, dt * 9); lampOn += (lampGoal - lampOn) * Math.min(1, dt * (lampGoal ? 5 : 3));
     if (touched) { seen[Math.round(t)] = 1; if (!done) check(); }
     if (done && all < 1) all = Math.min(1, all + dt * .5);
     draw(dt);
     if (onscreen && (introT >= 0 || Math.abs(target - t) > .01 || Math.abs(vel) > .01 || Math.abs(tube - tubeGoal) > .01 || Math.abs(lampOn - lampGoal) > .01 || (done && all < 1) || holding)) raf = requestAnimationFrame(loop);
   }
+  function park() { px = V.x0 - (V.x0 - V.x1) * (t - V.from) / (V.to - V.from); py = V.y; } // before the first touch the tube hangs where its light falls
   function wake() { if (!raf && ready && onscreen) { last = performance.now(); raf = requestAnimationFrame(loop); } }
   var holding = false, settle = 0, slow = false;
   function check() {
@@ -142,7 +144,7 @@
     hero.style.setProperty('--done', (n / span).toFixed(3));
     if (n / span > .94) finish();
   }
-  function finish() { done = true; lampGoal = 1; hero.style.setProperty('--done', 1); var i = document.querySelector('.hint span'); if (i) i.textContent = i.dataset.after; if (!holding && tubeGoal === 0) calmDown(); hero.classList.add('done'); var h = document.getElementById('after'); if (h) h.removeAttribute('aria-hidden'); }
+  function finish() { done = true; lampGoal = 1; hero.style.setProperty('--done', 1); var i = document.querySelector('.hint span'); if (i) i.textContent = i.dataset.after; if (!holding) { tubeGoal = 0; calmDown(); } hero.classList.add('done'); var h = document.getElementById('after'); if (h) h.removeAttribute('aria-hidden'); }
   function move(e) {
     var r = cv.getBoundingClientRect(); px = (e.clientX - r.left) / r.width; py = (e.clientY - r.top) / r.height;
     slow = false; if (!touched) { touched = true; vel = 0; hero.classList.add('held'); }
@@ -151,12 +153,12 @@
   hero.addEventListener('pointerdown', function (e) { if (e.target.closest('a,button')) return; holding = true; tubeGoal = 1; move(e); });
   hero.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse' || holding) { tubeGoal = e.target.closest('a,button') ? 0 : 1; move(e); } });
   function calmDown() { if (done) { clearTimeout(settle); settle = setTimeout(function () { slow = true; target = V.rest + 4; wake(); }, 700); } }
-  function up(e) { if (!holding) return; holding = false; if (e.pointerType !== 'mouse') { tubeGoal = 0; calmDown(); } wake(); }
-  addEventListener('pointerup', up); addEventListener('pointercancel', up); hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { tubeGoal = 0; calmDown(); wake(); } });
+  function up(e) { if (!holding) return; holding = false; if (e.pointerType !== 'mouse' && done) { tubeGoal = 0; calmDown(); } wake(); }
+  addEventListener('pointerup', up); addEventListener('pointercancel', up); hero.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && done) { tubeGoal = 0; calmDown(); wake(); } });
   hero.addEventListener('keydown', function (e) { if (e.target !== cv) return; var d = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? 2 : e.key === 'ArrowRight' || e.key === 'ArrowDown' ? -2 : 0; if (!d) return; e.preventDefault(); touched = true; hero.classList.add('held'); target = Math.max(V.from, Math.min(V.to, target + d)); wake(); });
   new IntersectionObserver(function (es) { onscreen = es[0].isIntersecting; if (onscreen) wake(); }).observe(hero);
   var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (!ready) return; if (pick() !== view) { location.reload(); return; } var w = hero.clientWidth; if (Math.round(w * dpr) === cv.width && Math.abs(hero.clientHeight * dpr - cv.height) < 4) return; size(); wake(); }, 160); });
   cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); dead = true; hero.classList.remove('lit'); });
-  window.LowSun = { set: function (o) { if (o.t !== undefined) { target = t = o.t; vel = 0; introT = -1; } if (o.clean !== undefined) { all = o.clean; done = o.clean >= 1; } if (o.lamp !== undefined) lampOn = lampGoal = o.lamp; if (o.tube) { tube = tubeGoal = 1; px = o.tube[0]; py = o.tube[1]; } else tube = tubeGoal = 0; draw(0); }, ready: function () { return ready; }, rest: function () { return V.rest; }, state: function () { return { t: t, done: done, lamp: lampOn }; } };
-  load().catch(function (e) { dead = true; if (window.console) console.warn('light: the still picture stays', e && e.message); });
+  window.LowSun = { set: function (o) { if (o.t !== undefined) { target = t = o.t; vel = 0; introT = -1; } if (o.clean !== undefined) { all = o.clean; done = o.clean >= 1; } if (o.lamp !== undefined) lampOn = lampGoal = o.lamp; if (o.tube) { tube = tubeGoal = 1; px = o.tube[0]; py = o.tube[1]; } else if (o.park) { tube = tubeGoal = 1; park(); lenK = o.park; px = (px - .5) * lenK + .5; } else tube = tubeGoal = 0; draw(0); }, ready: function () { return ready; }, rest: function () { return V.rest; }, state: function () { return { t: t, done: done, lamp: lampOn }; } };
+  load().catch(function (e) { dead = true; hero.classList.add('flat'); if (window.console) console.warn('light: the still picture stays', e && e.message); });
 })();
