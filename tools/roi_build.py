@@ -60,7 +60,7 @@ SPENT = [  # what the owner paid for today's accounts (docs/ACCOUNT_RULES.md, ST
     {"name": "Zlarior Builder 25K #2 eval", "usd": 63.00, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Rapid EOD 25K eval", "usd": 97.20, "src": "docs/ACCOUNT_RULES.md"},
     {"name": "Rapid EOD 25K #2 eval", "usd": 97.20, "src": "bought 2026-12-03 (the lead: the same $97.20 as the 1st)"},
-    {"name": "ATLAS's Builder 25K eval (now funded)", "usd": 43.00, "usd_hi": 63.00, "src": "CLAUDE.md '25K $63 / $43': one 25K was $43, which one is not recorded"},
+    {"name": "ATLAS's Builder 25K eval (now funded)", "usd": 43.00, "src": "the owner confirmed it on 2026-12-21 (business/decisions.json confirm-purchases)"},
 ]
 
 
