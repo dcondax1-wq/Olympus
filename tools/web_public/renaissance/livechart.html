@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>Live chart</title>
+<meta name="description" content="NQ candle by candle: what was bought and sold at every price, and what ATLAS waits for. Live from your own PC, else the last recorded session.">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="../nq/icon.svg">
+<link rel="manifest" href="../manifest.webmanifest">
+<!-- THE LIVE CHART (owner 2026-12-26: picked "The analyst", "You can build one", "Put it on tonight"). Read only: it places, sizes and arms nothing.
+     Prices: his own PC over his private link (nq/chartdata.js, docs/CHART_LIVE_LINK.md), else the last recorded session from the site's own files.
+     No real-time price is ever in the public site. Dark on purpose, like the films. livechart/*.js are packed by tools/livechart_today.py (the day file) and by the lead: edit the sources, not these. -->
+<link rel="stylesheet" href="livechart/look.css?v=1">
+<style>
+:root{--back:64px}
+#back{position:absolute;z-index:5;left:var(--sal);top:var(--sat);width:64px;height:64px;display:grid;place-items:center;color:#a7b0b9}
+#back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#back:focus-visible{outline:1px solid #7f97ab;outline-offset:-10px}
+.no3d{position:absolute;inset:45% 24px auto;text-align:center;font:400 14px/20px Inter,sans-serif;color:#a7b0b9}.no3d a{color:#eef4f9}
+</style>
+</head>
+<body>
+<a id="back" href="trading.html" aria-label="Back to Trading"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5 7.5 12l7 7"/></svg></a>
+<canvas id="gl" aria-label="NQ chart, every recorded trade"></canvas>
+<canvas id="ink"></canvas>
+<section id="head"><div id="price">&nbsp;</div><div id="chg">&nbsp;</div></section>
+<section id="when"><div id="clock">&nbsp;</div><button id="day" type="button" aria-haspopup="listbox">&nbsp;</button><div id="mock">Mock-up. Trading is off.</div></section>
+<section id="said"><p id="s1"></p><p id="s2"></p><p id="s3"></p></section>
+<section id="atlas"><p id="a1"><b id="a1u"></b><span id="a1t"></span></p><p id="a2"></p><p id="a3"></p></section><p id="a4"></p>
+<section id="ctl"><button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path id="ico" d="M8.5 5.5 18.5 12 8.5 18.5Z"/></svg></button><button id="fast" type="button" aria-label="Speed: normal">1×</button><canvas id="line" aria-label="The day, drag to move in time"></canvas><button id="deep" type="button">Depth</button></section>
+<div id="days" role="listbox" hidden></div>
+<script src="livechart/kit.js?v=1"></script>
+<script src="../nq/chartdata.js?v=3"></script>
+<script src="livechart/live.js?v=1"></script>
+<script src="livechart/desk.js?v=1"></script>
+<script src="livechart/page.js?v=1"></script>
+</body>
+</html>

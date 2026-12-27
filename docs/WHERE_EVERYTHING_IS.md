@@ -10,6 +10,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 ## Trading
 **Live**
 - Trading - live bots and the NQ price - trading.html
+- Live chart - NQ with the bot's plan drawn on it, live from the PC when connected - livechart.html
 - Bots HQ - why each bot trades or waits - bots.html
 - Live trades - each bot's open trade: entry, stop, target - ../nq/live.html
 - NQ desk - both bots live, from your PC - ../nq/
@@ -21,7 +22,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Account details - each account's 7-day clock and P&L calendar - ../nq/accounts.html
 
 **Charts and replay**
-- NQ chart - THE one chart (Quant Terminal): candles, footprint, DOM, tape - ../nq/terminal.html
+- Order flow chart - the Quant Terminal: footprint, DOM, tape - ../nq/terminal.html
 - Replay - watch a trading day play back, decision by decision - ../nq/replay.html
 - Replay trainer - call past NQ sessions bar by bar, scored in $, with LIT's real trades as a quiz - ../nq/trainer.html
 

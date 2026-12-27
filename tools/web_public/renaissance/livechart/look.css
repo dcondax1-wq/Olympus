@@ -1,0 +1,66 @@
+@font-face{font-family:Inter;src:url(inter-var.woff2) format("woff2");font-weight:100 900;font-display:block}
+@font-face{font-family:JBM;src:url(jbmono-var.woff2) format("woff2");font-weight:100 800;font-display:block}
+/* the same font's plain round zero: the one with a dot inside reads as an 8 when small */
+@font-face{font-family:JBM;src:url(data:font/woff2;base64,d09GMgABAAAAAAOcABMAAAAACIQAAAM5AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhQbIBwqP0hWQVIqBmA/U1RBVIFiJyYANC9qEQgKZH0wgS4BNgIkAwYLBgAEIAWFZgcgG0YHCI7UVnNJCMLiIB7+0fvv9zlJLvKgDPRhV5JbsgJLYfXf1XQfdmYcBeY28MQrkVA8mshdIWQ84vNcTm9izw8bvzallEbR2jQmh9tuDcMDqnxZ27LCbQlY5pmujygti3URcWLC8tkGgVFAyGXUFlpD7NceLhFVQtcBMfcGNpJ2YheSjoZ4OEXYoIF3jVGBSYEEZR7v+6nI2/NYwAHn3xMnIxd7AckQQADA/vsAXrOVrYqVq9+jWBmbISA3yE+wlkoIA4nGEOvJa3jB8YHzriQVHyFM28AuDkbxPDzmeQkRzgRngvuQEGkx7sNyJEQRm2E5cTIgkVHGvcTJQLyBhKjiP+IN8lgE9vIl8lj2D6foF2s1/gBthdwyTJZNxmNOgkCA0H/Na94/6uOHfnnmjz9h0sy2W1n/siqqQKJAoxBolNZCqRTYquuOqO5tAcsmpdDoq/sbAwNxb8FhIQIvcBCJxYHDKIjNvq6OkriXGImK+I8YjR75EjEWfYq1iHEhus4ESFAisRa2BJSAnB4/7fHBBxG47sMPR57vvy+vfe+9o+/4cPY/qB/vyfz3Nx3uc87mTq7167nTQ7a+/U6qDWq580xtWijvU+6Xb41Cfs+RgBU+tT1fXofA/temSXtd6zX2udZecO0a/fEpFTDet+yfP53/LFfP4Yban7f6/4brym55W1c3zlTDdnnn009/Mcuz18ei2XX7y6c3XLvGst++UwG/LTNoFjqbgX++4v41utaWYzdcV1XDum1XXN+saP+vh5Wtt15kl797E/f/rq0XbX0DgdyhXPOmhe0pRPH/QVH8BJ++8/hD8OPR2/4d27Upv0NPguDf1PNYrJgJQSYCxJ7Hh7QWL6NWzfhFIcqhsBDLk8YtjAhGbYIwsANSYw8UaocbywyyYk8ke+y56Jt2KQa2cD2GdvEialv5BSO2i/kYtU0cTIw54lqM2ymex4TR+OHWk+r4x/5YjjoLSaSxJRxEp9HNsXguBcmywRLxBI4lgRq03DkoDSMCY6cRFkPkUtXpFAwy6cgUEQpfpyJpki+rp+TrqU/QlhN3pQEr7kf91rAzua5/7XGQFCKaqAWo+Lqz5BAA) format("woff2");font-weight:100 800;font-display:block;unicode-range:U+30}
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--w:#eef4f9;--t1:#a7b0b9;--t2:#737c86;--t3:#4c545d}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#000;color:var(--t1);-webkit-text-size-adjust:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+body{position:fixed;inset:0;font:400 13px/18px Inter,system-ui,sans-serif;font-feature-settings:"tnum" 1,"cv11" 0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;left:0;top:0;display:block}
+#ink{pointer-events:none}
+section{position:absolute}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:inherit;letter-spacing:inherit}
+button:focus-visible{outline:1px solid #7f97ab;outline-offset:3px}
+#price{font:380 32px/34px JBM,monospace;letter-spacing:-.052em;color:var(--w);font-variant-ligatures:none}
+#chg{font:400 11px/15px Inter,sans-serif;color:var(--t2);margin-top:2px;white-space:nowrap}
+#when{text-align:right;font:400 11px/15px Inter,sans-serif;color:var(--t2);white-space:nowrap}
+#clock{font:420 12px/17px JBM,monospace;letter-spacing:-.02em;color:#c9d3dc;font-variant-ligatures:none}
+#day{color:var(--t1);position:relative}
+#day::before{content:"";position:absolute;inset:-14px -14px -12px -24px}
+#said p,#atlas p{text-wrap:balance}
+#s1,#a1{font:430 14px/18px Inter,sans-serif;color:var(--w);letter-spacing:-.006em}
+#s2,#a2,#a3{font:400 13px/17px Inter,sans-serif;color:var(--t1);margin-top:1px;letter-spacing:-.004em}
+#a3{color:var(--t2)}
+#s3{font:400 11.5px/16px Inter,sans-serif;color:var(--t2);margin-top:3px}
+#said.brief{display:flex;flex-direction:column}
+#said.brief #s1{order:2;margin-top:5px}
+#said.brief #s2{margin-top:0}
+#s1,#said:not(.brief) #s2{transition:opacity .13s linear}
+body.fly #s1,body.fly #said:not(.brief) #s2{opacity:0;transition-duration:.07s}
+#a1{white-space:nowrap}
+#a1u{font:390 25px/28px JBM,monospace;letter-spacing:-.05em;font-variant-ligatures:none}
+#a1.usd #a1t{font:400 13px/17px Inter,sans-serif;color:var(--t1);margin-left:9px}
+#ctl{height:44px}
+#play{position:absolute;left:0;top:0;width:44px;height:44px}
+#play svg{position:absolute;left:10px;top:10px}
+#play path{fill:none;stroke:#d7e2eb;stroke-width:1;stroke-linejoin:miter}
+#line{touch-action:none;cursor:ew-resize}
+#deep{position:absolute;right:0;top:0;height:44px;font:420 12px/44px Inter,sans-serif;color:var(--t1);padding:0 0 0 12px}
+#deep.on{color:var(--w)}
+#fast{position:absolute;left:42px;top:0;width:32px;height:44px;text-align:center;font:400 11px/44px JBM,monospace;color:var(--t2)}
+#fast.on{color:var(--w)}
+#a4{position:absolute;font:400 12px/16px Inter,sans-serif;color:var(--t2);text-wrap:pretty}
+#s2.rec{font-size:12px;line-height:16px;color:var(--t2);white-space:nowrap}
+#a1.stack #a1t{display:block;margin-left:0;margin-top:1px}
+#head{cursor:pointer}
+#day{white-space:pre-line;text-align:inherit}
+body.old #price{color:var(--t2)}
+/* the days: rows between hairlines, no box */
+#days{position:absolute;z-index:5;background:#000;padding:2px 0 0 16px;min-width:214px;font:400 13px/18px Inter,sans-serif}
+#days button{display:flex;justify-content:space-between;gap:24px;width:100%;padding:13px 0;color:var(--t1);background:linear-gradient(#232a31,#232a31) 0 100%/100% .5px no-repeat}
+#days i{font:400 12px/18px JBM,monospace;letter-spacing:-.02em;color:var(--t2)}
+#days button[aria-selected=true]{color:var(--w)}
+#days p{padding:10px 0 12px;font-size:11px;line-height:15px;color:var(--t2);max-width:214px}
+
+/* no WebGL 2: one clean still picture and one line */
+body.still > :not(figure) { display: none }
+body.still figure { position: fixed; inset: 0; margin: 0; display: grid; grid-template-rows: 1fr auto; background: #000 }
+body.still picture, body.still img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: contain }
+body.still figcaption { padding: 6px 16px calc(12px + env(safe-area-inset-bottom)); text-align: center; color: #8d97a1; font: 400 13px/1.4 Inter, system-ui, sans-serif }
+
+body.now #play,body.now #fast{opacity:.35}
+body.side #s2.rec{white-space:normal}
+body.empty #ctl,body.empty #mock{visibility:hidden}
+#days.bare{padding-bottom:4px}
+body.two #clock{display:none}
+@media (max-width:379px){body.back #price{font-size:28px}}

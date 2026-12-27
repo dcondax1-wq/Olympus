@@ -190,6 +190,10 @@ def main(argv=None):
     out = os.path.join(WORK, "out")
     shutil.rmtree(out, ignore_errors=True)
     os.makedirs(out, exist_ok=True)
+    try:                                              # the live chart's levels for the next session (15 s, no network); a failure keeps the last good file
+        subprocess.run([sys.executable, "-X", "utf8", os.path.join(ROOT, "tools", "livechart_today.py")], cwd=ROOT, capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        pass
     env = dict(os.environ, LE_DASH_BUILD="1")   # the cloud build refreshes business/dash.json (never on the PC: tools/build_web_dashboard.py)
     r = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "pc_publish.py"), "--work", WORK, "--provider", "folder",
                         "--folder", out, "--force", "--strict"], cwd=ROOT, text=True, capture_output=True, env=env)

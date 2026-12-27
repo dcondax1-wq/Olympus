@@ -185,7 +185,7 @@ def reach(P, o):
           re.search(r"gate-nav\.js\?v=g\d+", a11y) is not None and "agency\\/(demos|audit|showcase|factory|portal|f)" in a11y and "data-ag-nonav" in a11y and "window.top !== window" in a11y)
     lost = []
     for p in P:
-        if PUBLIC.match(p) or CLIENT.match(p) or p in ("gate/index.html", "404.html"):      # the 404 page is its own way back (Home + the closest pages)
+        if PUBLIC.match(p) or p in CLIENT or p in ("gate/index.html", "404.html"):      # the 404 page is its own way back (Home + the closest pages)
             continue
         if p in OWNBACK and re.search(OWNBACK[p][1], text(OWNBACK[p][0])):
             continue
@@ -195,7 +195,7 @@ def reach(P, o):
                 and not (p == "deepfield/index.html" and "../renaissance/home.html" in text("deepfield/app.js")):   # Deep Field draws its own way back (12-25)
             lost.append(p)
     check("c. every Olympus page has the way home (gate-nav directly, or through a11y.js / agora-ui.js) or opts out on purpose", not lost, lost[:12])
-    leak = [p for p in P if (PUBLIC.match(p) or CLIENT.match(p)) and re.search(r"gate-nav\.js|olympus/a11y\.js|agora-ui\.js", text(p))]
+    leak = [p for p in P if (PUBLIC.match(p) or p in CLIENT) and re.search(r"gate-nav\.js|olympus/a11y\.js|agora-ui\.js", text(p))]
     check("c. the public client pages never load Olympus navigation", not leak, leak)
 
 

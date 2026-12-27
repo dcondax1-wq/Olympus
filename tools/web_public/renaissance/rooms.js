@@ -15,6 +15,7 @@
   var ROOMS = /*ROOMS*/[
     { "id": "trading", "name": "Trading", "items": [
       { "t": "Trading", "d": "Live bots and the NQ price", "href": "trading.html", "g": "Live", "live": true },
+      { "t": "Live chart", "d": "NQ with the bot's plan drawn on it", "href": "livechart.html", "g": "Live", "live": true, "added": "2026-12-27" },
       { "t": "Bots HQ", "d": "Why each bot trades or waits", "href": "bots.html", "g": "Live", "live": true },
       { "t": "Live trades", "d": "Each bot's trade now: entry, stop, target", "href": "../nq/live.html", "g": "Live", "live": true },
       { "t": "NQ desk", "d": "Both bots live, from your PC", "href": "../nq/", "g": "Live", "live": true },
@@ -22,7 +23,7 @@
       { "t": "Alerts", "d": "The last 50 bot notices", "href": "../nq/alerts.html", "g": "Live" },
       { "t": "MFFU center", "d": "Every prop account: progress and payouts", "href": "mffu.html", "g": "Accounts", "live": true },
       { "t": "Account details", "d": "Each account: 7-day clock, P&L calendar", "href": "../nq/accounts.html", "g": "Accounts" },
-      { "t": "NQ chart", "d": "The one chart: candles, footprint, DOM, tape", "href": "../nq/terminal.html", "g": "Charts and replay", "added": "2026-12-21" },
+      { "t": "Order flow chart", "d": "Footprint, DOM, tape and the quant strip", "href": "../nq/terminal.html", "g": "Charts and replay", "added": "2026-12-21" },
       { "t": "Replay", "d": "Watch a trading day play back", "href": "../nq/replay.html", "g": "Charts and replay", "added": "2026-12-19" },
       { "t": "Replay trainer", "d": "Call past sessions bar by bar, scored in $", "href": "../nq/trainer.html", "g": "Charts and replay", "added": "2026-12-21" },
       { "t": "Bot brains", "d": "Every rule each bot checks, live", "href": "../nq/brains.html", "g": "Strategy lab" },
