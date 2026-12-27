@@ -195,4 +195,9 @@ def build(w, h, spp=48, extra=(), limit=30, look=0):
     wn = sc.world.node_tree.nodes['Background']; wn.inputs[0].default_value = (.20, .42, 1, 1); wn.inputs[1].default_value = .0045
     r = sc.render; r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'ZIP'; sc.view_layers[0].use_pass_z = True
     return sc
+def near():                                             # four more buildings close to the camera (as in tools/films/intros/street_wide.py)
+    out = []
+    for s, z, w, fl, r in ((-1, 9.7, 3.0, 2, .31), (-1, 3.4, 3.2, 1, .77), (1, 15.6, 3.1, 1, .55), (1, 8.9, 3.3, 2, .13)):
+        th = math.atan(slope(z)); ex, ez = mid(z) + s * math.cos(th) * (HALF + 2.6), z - s * math.sin(th) * (HALF + 2.6); q = th - s * .21; nx, nz = -s * math.cos(q), s * math.sin(q); out.append([ex - nx * 4, HILL * z * z, ez - nz * 4, nz, -nx, w, 4.6 + 2.75 * fl + .5, 4.0, 0, r, 0, 0.0])
+    return out
 def drop(p, t): n = M['road'].node_tree.nodes; [setattr(n['drop'].inputs[k], 'default_value', float(p[k])) for k in range(3)]; n['time'].outputs[0].default_value = max(0.0, t)

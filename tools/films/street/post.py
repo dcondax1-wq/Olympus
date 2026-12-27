@@ -12,13 +12,14 @@ def mist(M, tanx, tany, W, H, z, lights, haze=(.0002, .0006, .0018), dens=.012):
         if nrm is not None: q = d * np.minimum(np.maximum(b, 0), t)[..., None] - L; g = g * np.clip((q @ np.asarray(nrm)) * .7 + .25, 0, 1)
         A = A + g[..., None] * np.asarray(c)
     A = np.stack([gaussian_filter(A[..., i], H * .0008) for i in range(3)], 2); up = lambda a: np.asarray(Image.fromarray(a.astype(np.float32)).resize((W, H), Image.BICUBIC)); return np.stack([up(A[..., i]) for i in range(3)], 2), gaussian_filter(np.exp(-z * dens), H * .0012)
+# falls a whole number of times in 8 s, so a loop of the page can go on where a film ends (with a still camera)
 def rain(img, z, M, tanx, tany, lamps, t, n=9000, sh=1 / 48, amp=1.0, seed=6, ground=None):
-    H, W = z.shape; g = np.random.default_rng(seed); M = np.asarray(M); o = M[:3, 3]; v = g.uniform(6.5, 8.5, n); c = o + -M[:3, 2] * 9; box = np.array([18., 26., 14.]); P = g.uniform(0, 1, (n, 3)) * box; P[:, 2] -= v * t; P[:, 0] += .35 * t; lo = c - box / 2; P = lo + (P - lo) % box
+    H, W = z.shape; g = np.random.default_rng(seed); M = np.asarray(M); o = M[:3, 3]; v = 14 * g.integers(4, 6, n) / 8.0; c = o + -M[:3, 2] * 9; box = np.array([18., 26., 14.]); P = g.uniform(0, 1, (n, 3)) * box; P[:, 2] -= v * t; lo = c - box / 2; P = lo + (P - lo) % box
     e = np.zeros(n)
     for L in lamps: e += 1 / (.5 + ((P - np.asarray(L))**2).sum(1))**1.1
     k = e > .03; P, e, v = P[k], np.minimum(e[k], 1.2), v[k]; S = 48
     for j in range(S):
-        Q = P + np.stack([.35 * np.ones(len(P)), 0 * v, -v], 1) * (sh * (j / S - .5)); q = (Q - o) @ M[:3, :3]; d = -q[:, 2]; ok = d > .6; x = (q[:, 0] / np.maximum(d, .1) / tanx * .5 + .5) * W - .5; y = (.5 - q[:, 1] / np.maximum(d, .1) / tany * .5) * H - .5; X, Y = np.floor(x).astype(int), np.floor(y).astype(int); ok &= (X >= 0) & (Y >= 0) & (X < W - 1) & (Y < H - 1); X, Y, fx, fy, a, D = X[ok], Y[ok], (x - np.floor(x))[ok], (y - np.floor(y))[ok], e[ok], d[ok]; vis = D < z[Y, X]; a = a * vis * amp * np.minimum(1, (H / 874) * 1.6 / D * 4) / S * 6
+        Q = P + np.stack([.0 * v, 0 * v, -v], 1) * (sh * (j / S - .5)); q = (Q - o) @ M[:3, :3]; d = -q[:, 2]; ok = d > .6; x = (q[:, 0] / np.maximum(d, .1) / tanx * .5 + .5) * W - .5; y = (.5 - q[:, 1] / np.maximum(d, .1) / tany * .5) * H - .5; X, Y = np.floor(x).astype(int), np.floor(y).astype(int); ok &= (X >= 0) & (Y >= 0) & (X < W - 1) & (Y < H - 1); X, Y, fx, fy, a, D = X[ok], Y[ok], (x - np.floor(x))[ok], (y - np.floor(y))[ok], e[ok], d[ok]; vis = D < z[Y, X]; a = a * vis * amp * np.minimum(1, (H / 874) * 1.6 / D * 4) / S * 6
         for u, w_, f in ((0, 0, (1 - fx) * (1 - fy)), (1, 0, fx * (1 - fy)), (0, 1, (1 - fx) * fy), (1, 1, fx * fy)): np.add.at(img, (Y + w_, X + u), (a * f)[:, None] * np.array([.55, .78, 1.0]))
     return img
 def bloom(a, k=.10):

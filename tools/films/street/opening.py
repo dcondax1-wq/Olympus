@@ -6,7 +6,9 @@ from mathutils import Matrix
 DUR = 7.0; ss = cy.smooth
 END, ENDT, FOV1 = np.array([.2, -16.0, 8.6]), np.array([-2.6, 40.0, -6.7]), 49.0
 def setup(w, h, spp):
-    global cam, DROP, SHOP, ORDER, bead; sc = S.build(w, h, spp); cam = cy.camera(35, 2.0); cam.data.sensor_height = 24; SHOP = S.SH[1]; f = lambda x, y, z: SHOP['fr'](np.array([[x, y, z]], float))[0]
+    global END, ENDT, FOV1, cam, DROP, SHOP, ORDER, bead; sc = S.build(w, h, spp, S.near() if w > h else ()); cam = cy.camera(35, 2.0)
+    if w > h: END, ENDT, FOV1 = np.array([.9, -7.5, 5.6]), np.array([-5.6, 24.0, 1.9]), 36.0       # the page's wide picture
+    cam.data.clip_end = 1000; cam.data.sensor_height = 24; SHOP = S.SH[1]; f = lambda x, y, z: SHOP['fr'](np.array([[x, y, z]], float))[0]
     p = f(-.5, 3.9, 0); DROP = np.array([p[0], p[1], S.HILL * p[1]**2 - .002]); S.drop(DROP, 0); g = np.random.default_rng(8)
     d = [(np.linalg.norm(s['C'][:2] - SHOP['C'][:2]), s['i']) for s in S.SH]; ORDER = {i: 1.05 if i == 1 else 2.55 + 2.35 * (k / len(d))**.8 + g.uniform(-.08, .08) for k, (_, i) in enumerate(sorted(d))}
     b = S.Batch('bead', cy.glass('water', ior=1.33)); b.ball(lambda L: L, (0, 0, 0), .013, n=20, m=12); bead = b.done(); cy.moving.append(bead)
@@ -19,7 +21,7 @@ def pose(t):
     p0 = a + (DROP - a) * e; p1 = b
     m = ss(1.0, 3.6, t); p = p0 + (p1 - p0) * m * (1 - k) ; p = p * (1 - k) + END * k + np.array([-1.2, 0, .5]) * math.sin(math.pi * k)**2
     u = ss(1.25, 3.3, t); at = (DROP + (SHOP['N'] * -.10)) * (1 - u) + f(0, 0, 1.9) * u; v = ss(2.4, 5.8, t); at = at * (1 - v) + ENDT * v
-    far = np.linalg.norm(f(0, 0, 1.5) - p); near = np.linalg.norm(DROP - p); cy.aim(cam, p, at, 0, near + (far * .97 - near) * ss(1.0, 2.2, t)); fov = 46 + (FOV1 - 46) * k; cam.data.lens = 12 / math.tan(math.radians(fov) / 2); cam.data.dof.aperture_fstop = 1.6 + 2.4 * k
+    far = np.linalg.norm(f(0, 0, 1.5) - p); near = np.linalg.norm(DROP - p); cy.aim(cam, p, at, 0, near + (far * .97 - near) * ss(1.0, 2.2, t)); f0 = 46 if FOV1 > 40 else 34; fov = f0 + (FOV1 - f0) * k; cam.data.lens = 12 / math.tan(math.radians(fov) / 2); cam.data.dof.aperture_fstop = 1.6 + 2.4 * k
     h = 4.9 * (T0 - t)**2 + 1.2 * (T0 - t) if t < T0 else -1; bead.location = DROP + np.array([0, 0, h])
 T0, HOLD = .62, 6.3
 def lights(t):
@@ -28,6 +30,11 @@ def lights(t):
     g = np.random.default_rng(12)
     for (i, k) in S.UP: r = g.random(); q = g.uniform(.1, .9); S.up(i, k, (ss(ORDER[i] + q, ORDER[i] + q + .4, t) * g.uniform(.45, 1)) if r < .42 else 0)
     S.drop(DROP, t - T0); return out
+def look(q, z, M, tx, ty, a, t, fps=24, wet=True, grain=.006):       # light to picture: mist, rain, film curve
+    H, W = z.shape; L = [(p, np.array([.42, .68, 1.0]) * .013, .02, None) for p in S.LAMPS] + [(s['fr'](np.array([[0, .3, 1.9]]))[0], np.array(s['col']) * .005 * v, .5, s['N']) for s, v in zip(S.SH, a) if v > .01]
+    fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55
+    if wet: q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5 * ss(1.2, 2.6, t))
+    return post.finish(q, t, ss(-.05, .45, t), 1.5, grain=grain)
 def picture(t, out, fps=24):
     a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = 0
     if t >= HOLD:                                       # the last picture: nothing moves but the rain, so all of these share one clean render (no flicker)
@@ -35,8 +42,7 @@ def picture(t, out, fps=24):
         if not os.path.exists(tmp): n = sc.cycles.samples; sc.cycles.samples = n * 2; k = cy.shoot(pose, HOLD, tmp + '.tmp.exr', 0, fps); os.replace(tmp + '.tmp.exr', tmp); sc.cycles.samples = n
     else: k = cy.shoot(pose, t, tmp, .5, fps)
     pose(t); bpy.context.view_layer.update(); M = np.array(cam.matrix_world); ty = 12 / cam.data.lens; tx = ty * W / H; q, z = post.read(tmp)
-    L = [(p, np.array([.42, .68, 1.0]) * .013, .02, None) for p in S.LAMPS] + [(s['fr'](np.array([[0, .3, 1.9]]))[0], np.array(s['col']) * .005 * v, .5, s['N']) for s, v in zip(S.SH, a) if v > .01]
-    fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55; q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5 * ss(1.2, 2.6, t)); post.finish(q, t, ss(-.05, .45, t), 1.5).save(out + '.png'); os.replace(out + '.png', out); t >= HOLD or os.remove(tmp); return k
+    look(q, z, M, tx, ty, a, t, fps).save(out + '.png'); os.replace(out + '.png', out); t >= HOLD or os.remove(tmp); return k
 if __name__ == '__main__':
     A = sys.argv
     if A[1] == 'still': setup(int(A[4]), int(A[5]), int(A[6])); [print(t, round(picture(float(t), A[3].replace('%', t))), 's', flush=True) for t in A[2].split(',')]

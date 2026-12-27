@@ -5,11 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import cy, set as S, post
 from mathutils import Matrix, Quaternion, Vector
 DUR, CUT = 20.0, 15.0; ss = cy.smooth; PG = os.environ.get('PAGES', 'pages')
-def near():                                             # four more buildings close to the camera (as in tools/films/intros/street_wide.py)
-    out = []
-    for s, z, w, fl, r in ((-1, 9.7, 3.0, 2, .31), (-1, 3.4, 3.2, 1, .77), (1, 15.6, 3.1, 1, .55), (1, 8.9, 3.3, 2, .13)):
-        th = math.atan(S.slope(z)); ex, ez = S.mid(z) + s * math.cos(th) * (S.HALF + 2.6), z - s * math.sin(th) * (S.HALF + 2.6); q = th - s * S.TWIST * .5 if hasattr(S, 'TWIST') else th - s * .21; nx, nz = -s * math.cos(q), s * math.sin(q); out.append([ex - nx * 4, S.HILL * z * z, ez - nz * 4, nz, -nx, w, 4.6 + 2.75 * fl + .5, 4.0, 0, r, 0, 0.0])
-    return out
+near = S.near
 FLY = [(33, 0, 1.0, 3.4), (30, 5, 4.0, 6.4), (32, 2, 6.3, 8.2), (0, 1, 7.1, 8.9), (1, 4, 7.8, 9.4), (3, 3, 8.4, 10.0)]            # shop, page, leaves, arrives
 WIDE = FLY
 FLYT = [(1, 0, 1.0, 3.4), (0, 5, 4.0, 6.4), (3, 2, 6.3, 8.2), (5, 1, 7.1, 8.9), (2, 4, 7.8, 9.4), (7, 3, 8.4, 10.0)]     # on a phone: other shops, the camera turns to each
