@@ -53,7 +53,7 @@ _2026 losing trades (backtests at account size + paper + live), one main reason 
 ## Markets, findings, business
 
 - [[ZEUS Markets]]: 90 Scout facts (8 sources), 13 Data hubs
-- [[ZEUS Findings]]: 238 finder-loop findings over 30 days
+- [[ZEUS Findings]]: 239 finder-loop findings over 30 days
 - [[ZEUS Business]]: 5 money machines, the agency, 41 decisions
 
 ## The parts of Olympus
@@ -62,7 +62,7 @@ _2026 losing trades (backtests at account size + paper + live), one main reason 
 - [[ZEUS Data hubs]]: 130 hubs, 91 live
 - [[ZEUS Deep Field]]: 4,248 NQ rules tried, none proven
 - [[ZEUS Order flow]]: 587 graded findings, 8 proven
-- [[ZEUS Kalshi Lab]]: 13 strategies tested on paper, none proven
+- [[ZEUS Kalshi Lab]]: 17 strategies tested on paper, none proven
 
 ## Strategies and bots
 

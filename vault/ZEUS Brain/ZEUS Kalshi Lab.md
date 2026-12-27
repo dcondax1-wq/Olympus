@@ -3,8 +3,8 @@ tags:
   - zeus/kalshilab
   - market/kalshi
 type: "part"
-date: "2026-12-26"
-strategies: 13
+date: "2026-12-27"
+strategies: 17
 ---
 
 # Kalshi Lab
@@ -23,6 +23,7 @@ Last full scan: 17,107 events, 165,224 markets, 389 order books, 72 ideas priced
 | 3 | [[Lab The answer is already half public\|The answer is already half public]] | historically supported | +1.0% | -1.5% to +3.5% | Not proven: the range includes zero. |
 | 4 | [[Lab Against the weather forecast, with resting orders\|Against the weather forecast, with resting orders]] | theoretically valid | +1.2% | -1.1% to +3.5% | Not proven: the range includes zero. The best use of weather data we found, worth recording on paper once the engine can rest orders. |
 | 5 | [[Lab Resting orders instead of buying\|Resting orders instead of buying]] | theoretically valid | -3.1% | -3.6% to -2.6% | No edge from resting blindly: you are filled just before the price turns. Kalshi's reward money might pay for it, but no payment was ever ... |
+| 6 | [[Lab Linked events that must agree\|Linked events that must agree]] | historically supported | - | - | Watch only: almost nothing to take. |
 | 6 | [[Lab Weather forecast against the price\|Weather forecast against the price]] | speculative | -14.9% | -18.9% to -11.1% | Tested twice, loses twice. Kept only as a measuring stick. |
 | 7 | [[Lab Cheap longshots cost too much\|Cheap longshots cost too much]] | theoretically valid | -0.6% | -6.7% to +4.2% | A reason never to buy longshots, not a way to earn. |
 | 8 | [[Lab Near-certain contracts, held for weeks\|Near-certain contracts, held for weeks]] | speculative | -2.6% | -12.9% to +1.8% | Dead. One loss eats about 60 wins. |
@@ -31,6 +32,9 @@ Last full scan: 17,107 events, 165,224 markets, 389 order books, 72 ideas priced
 | 11 | [[Lab Watching the thermometer during the day\|Watching the thermometer during the day]] | speculative | -42.8% | - | Rejected. |
 | 12 | [[Lab S&P and Nasdaq ranges against futures\|S&P and Nasdaq ranges against futures]] | speculative | -5.7% | -33.6% to +26.9% | Rejected. |
 | 13 | [[Lab 15-minute crypto\|15-minute crypto]] | speculative | -9.0% | -14.0% to -4.0% | Avoid. |
+| - | [[Lab Said it before\|Said it before]] | speculative | - | - |  |
+| - | [[Lab S&P and Nasdaq against five years of moves\|S&P and Nasdaq against five years of moves]] | speculative | - | - | Watched, never sized. |
+| - | [[Lab Calm-day favourite (temperature)\|Calm-day favourite (temperature)]] | speculative | - | - |  |
 
 ## The questions that matter
 

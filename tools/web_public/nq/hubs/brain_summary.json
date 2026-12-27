@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-25T21:04:02-05:00",
- "total": 1573,
+ "total": 1577,
  "areas": [
   {
    "id": "markets",
@@ -18,7 +18,7 @@
   {
    "id": "research",
    "label": "Research",
-   "n": 440,
+   "n": 444,
    "new7": 66
   },
   {
@@ -37,7 +37,7 @@
  "newest": [
   {
    "area": "research",
-   "text": "The finder loop logged 6 entries: 4 fixed.",
+   "text": "The finder loop logged 7 entries: 5 fixed.",
    "from": "Finder loop ledger",
    "day": "2026-12-26"
   },
@@ -122,5 +122,5 @@
    "day": "2026-12-25"
   }
  ],
- "headline": "Olympus' brain: 1,573 linked notes, 98 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
+ "headline": "Olympus' brain: 1,577 linked notes, 98 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
 }
