@@ -1,0 +1,72 @@
+/* The move detective. Every rule starts with .m-detect (the frame puts it on the panel). Phone panel, always whole: 46 px arrows and the answer, then the clue chips, then what a clue proves */
+.m-detect{padding:0!important}
+.m-detect .top{position:sticky;top:0;z-index:4;display:flex;align-items:stretch;background:#000;height:46px}
+.m-detect .top::after{content:"";position:absolute;left:0;right:0;top:100%;height:9px;background:linear-gradient(#000,rgba(0,0,0,0));pointer-events:none;opacity:0}
+.m-detect.moved .top::after{opacity:1}
+.m-detect .nav{width:64px;flex:none;display:flex;align-items:center;justify-content:flex-start;gap:1px;padding:0 4px;color:var(--ice);font-size:13.5px;font-weight:640}
+.m-detect .nav:last-child{justify-content:flex-end}
+.m-detect .nav svg{flex:none}
+.m-detect .nav:disabled{opacity:.28}
+.m-detect .ans{flex:1;min-width:0;display:block;text-align:center;padding-top:5px;white-space:nowrap}
+.m-detect .ans b{display:block;font-size:14.5px;line-height:18px;font-weight:660;letter-spacing:-.1px;color:#f4faff}
+.m-detect .ans span{display:block;font-size:13px;line-height:17px;color:#c3d4e8}
+.m-detect .chips{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));align-items:center;gap:3px;padding:0 6px;height:var(--ch,66px)}
+.m-detect .chips button{position:relative;display:flex;flex-direction:column;align-items:center;min-width:0;height:62px;padding:4px 2px 0;text-align:center;border-radius:11px;transition:background .18s}
+.m-detect .chips .on{background:rgba(130,205,255,.13);box-shadow:inset 0 0 0 1px rgba(166,225,255,.42)}
+.m-detect .chips b{display:block;font-size:15px;line-height:19px;font-weight:690;letter-spacing:-.2px;color:#eaf4ff;white-space:nowrap}
+.m-detect .chips .up b,.m-detect .chips .up i{color:var(--buy)}
+.m-detect .chips .dn b,.m-detect .chips .dn i{color:#ff9b8c}
+.m-detect .chips i{display:block;width:46px;height:3px;margin:1px auto 3px;border-radius:2px;color:#cfe0f2;background:linear-gradient(90deg,currentColor calc(var(--w)*100%),rgba(150,185,220,.22) 0)}
+.m-detect .chips i.no{background:none}
+.m-detect .chips span{display:block;font-size:13px;line-height:15px;font-weight:520;color:#c6d6e8;text-wrap:balance}
+.m-detect .proof{min-height:var(--rest,68px);padding:0 14px;font-size:13px;line-height:17px;color:#c3d4e8;text-wrap:pretty}
+.m-detect small{display:block;font-size:13px;line-height:17px;color:var(--soft)}
+.m-detect h3{font-size:15px;line-height:20px;font-weight:660;color:#eef6ff;margin:0}
+.m-detect .next{padding:12px 14px 2px;border-top:1px solid var(--hair)}
+.m-detect .next h3{margin-bottom:7px}
+.m-detect .bar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-bottom:10px;font-size:14px;line-height:18px}
+.m-detect .bar span{color:#dbe8f7}
+.m-detect .bar b{font-weight:660}
+.m-detect .bar i{grid-column:1/3;height:5px;border-radius:3px;background:linear-gradient(90deg,rgba(150,185,220,.17) calc(50% - 1px),rgba(230,242,255,.8) 0 calc(50% + 1px),rgba(150,185,220,.17) 0);position:relative}
+.m-detect .bar i u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#7f98b4}
+.m-detect .bar.a i u{background:#a6e1ff;box-shadow:0 0 10px rgba(100,200,255,.7)}
+.m-detect .bar small{display:inline;margin-left:8px}
+.m-detect .next p{font-size:13px;line-height:18px;color:var(--soft);text-wrap:pretty}
+.m-detect .next .did{margin-top:6px;font-size:14px;color:#eef6ff;font-weight:600}
+.m-detect .back{display:block;width:calc(100% - 28px);margin:12px 14px;height:46px;border-radius:12px;font-size:14px;font-weight:620;color:#dff1ff;background:#0b1622;box-shadow:inset 0 0 0 1px rgba(166,225,255,.22)}
+.m-detect .cases{padding:0 14px}
+.m-detect .cap{display:flex;justify-content:space-between;font-size:13px;line-height:18px;height:20px;color:var(--soft)}
+.m-detect .cases button{position:relative;display:grid;grid-template-columns:78px 1fr auto;align-items:center;width:100%;height:44px;text-align:left;font-size:14px;border-top:1px solid rgba(160,205,245,.10)}
+.m-detect .cases b{font-weight:620;color:#eef6ff}
+.m-detect .cases em{font-style:normal;font-weight:640}
+.m-detect .cases .up em{color:var(--buy)}
+.m-detect .cases .dn em{color:var(--sell)}
+@media (hover:hover){.m-detect .nav:hover{color:#fff}.m-detect .clues button:hover span,.m-detect .cases button:hover span,.m-detect .chips button:hover span{color:#fff}.m-detect .tower{cursor:pointer}}
+@media (min-width:900px){
+.m-detect{padding:12px 20px 0!important;display:flex;flex-direction:column}
+.m-detect>*{flex:none}
+.m-detect .top{position:static;height:48px;margin:0 -10px 8px}
+.m-detect .nav{width:74px;font-size:14px;padding:0}
+.m-detect .top::after{display:none}
+.m-detect .ans{padding-top:3px}
+.m-detect .ans b{font-size:19px;line-height:24px}
+.m-detect .ans span{font-size:14px;line-height:19px}
+.m-detect h3{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:19px}
+.m-detect h3 small{font-weight:500}
+.m-detect .tower{display:block;width:100%;height:clamp(190px,24.5vh,300px);margin:4px 0 10px}
+.m-detect .clues{list-style:none;padding:0;margin:2px 0 8px}
+.m-detect .clues li{border-top:1px solid rgba(160,205,245,.09)}
+.m-detect .clues li:first-child{border:0}
+.m-detect .clues button{display:flex;width:100%;min-height:44px;padding:5px 0;align-items:center;text-align:left;gap:12px}
+.m-detect .clues b{flex:0 0 78px;font-size:15px;line-height:17px;font-weight:680;color:#e6f2ff;white-space:nowrap}
+.m-detect .clues .up b{color:var(--buy)}
+.m-detect .clues .dn b{color:var(--sell)}
+.m-detect .clues i{display:block;height:3px;margin-top:3px;border-radius:2px;background:linear-gradient(90deg,currentColor calc(var(--w)*100%),rgba(150,185,220,.18) 0)}
+.m-detect .clues span{flex:1;font-size:14px;line-height:18px;color:#e3eefb;text-wrap:pretty}
+.m-detect .clues small{margin-top:4px}
+.m-detect .clues .on button{align-items:flex-start}
+.m-detect .next{padding:8px 0 0}
+.m-detect .foot{position:sticky;bottom:0;margin-top:auto;background:linear-gradient(rgba(0,0,0,0),#000 12px);padding:14px 0 14px}
+.m-detect .back{width:100%;margin:0}
+.m-detect .cases{padding:0}
+.m-detect .cap{height:26px;padding-top:2px}}

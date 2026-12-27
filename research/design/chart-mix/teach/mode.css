@@ -1,0 +1,62 @@
+/* The day teacher. Phone first: a rail of moments, the words, two step buttons. Desktop: the same, larger, with the list of the film. */
+body.on-teach #tf{display:none}
+.m-teach{display:flex;flex-direction:column}
+.m-teach [hidden]{display:none!important}
+.m-teach .rail{display:flex;flex:none;height:44px;margin:-6px -14px 0;position:relative}
+.m-teach .rail button{flex:1;min-width:44px;height:44px;position:relative;display:grid;place-items:center}
+.m-teach .rail button::before{content:"";position:absolute;left:0;right:0;top:21px;height:2px;background:rgba(166,215,255,.2)}
+.m-teach .rail button:first-child::before{left:50%}.m-teach .rail button:last-child::before{right:50%}
+.m-teach .rail .done::before{background:rgba(166,225,255,.75)}.m-teach .rail .on::before{background:linear-gradient(90deg,rgba(166,225,255,.75) 50%,rgba(166,215,255,.2) 50%)}
+.m-teach .rail i{position:relative;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px;line-height:1;color:#b7c7dc;background:#04080f;border:1.5px solid rgba(166,215,255,.32);transition:background .25s,color .25s,box-shadow .25s}
+.m-teach .rail .done i{color:#eaf6ff;border-color:rgba(166,225,255,.85)}
+.m-teach .rail .on i,.m-teach .rail .lit i{color:#02060c;background:#f3faff;border-color:#fff;box-shadow:0 0 16px 2px rgba(120,205,255,.6)}
+.m-teach .rail .dots{width:38px;border-radius:13px;grid-template-columns:repeat(3,6px);gap:4px;justify-content:center}
+.m-teach .rail u{width:6px;height:6px;border-radius:50%;background:rgba(166,215,255,.42)}.m-teach .rail u.yes{background:#f3faff}.m-teach .rail .on u{background:rgba(4,20,36,.3)}.m-teach .rail .on u.yes{background:#02060c}
+.m-teach .now{display:flex;flex:none;gap:8px;margin-top:4px;align-items:flex-start}
+.m-teach .words{flex:1;min-width:0}
+.m-teach h3{font-size:16.5px;line-height:21px;font-weight:660;letter-spacing:-.1px;color:#f5faff;text-wrap:balance}
+.m-teach .big h3{font-size:24px;line-height:27px;font-weight:720;letter-spacing:-.4px;color:#a6e1ff}
+.m-teach .at{font-size:14px;line-height:18.5px;color:#c6d5e7;margin-top:2px;text-wrap:pretty;transition:opacity .5s}
+.m-teach .at.late{opacity:0;transition:none}
+.m-teach .at b{color:#fff;font-weight:650}
+.m-teach .step{display:flex;flex:none;gap:6px;margin-right:-4px}
+.m-teach .step button{width:46px;height:46px;border-radius:12px;background:rgba(150,205,255,.09);display:grid;place-items:center}
+.m-teach .step button::before{content:"";width:9px;height:9px;border:solid #e9f6ff;border-width:0 2px 2px 0;transform:translateX(-2px) rotate(-45deg)}
+.m-teach .step button[data-a=back]::before{transform:translateX(2px) rotate(135deg)}
+.m-teach .step button:active,.m-teach .ans button:active{background:rgba(150,205,255,.22)}
+.m-teach .quiz{flex:none;margin-top:2px}
+.m-teach .quiz h3{font-size:15.5px;line-height:19.5px;min-height:39px}
+.m-teach .quiz .fin{min-height:0;margin-top:6px}
+.m-teach.told .quiz h3{display:none}
+.m-teach .ans{display:flex;gap:8px;margin:7px 0}
+.m-teach .ans button{flex:1;min-height:48px;border-radius:12px;background:rgba(150,205,255,.1);border:1px solid rgba(166,215,255,.28);font-size:14.5px;line-height:17px;font-weight:620;padding:4px 6px;color:#f3faff}
+.m-teach .ans .yes{background:#dff3ff;color:#02060c;border-color:#fff;box-shadow:0 0 22px rgba(120,205,255,.45)}.m-teach .ans .no{border-color:rgba(255,139,123,.8);color:#ffc4ba}.m-teach .ans .rest{color:#93a6be;border-color:rgba(166,215,255,.16)}
+.m-teach .why{display:flex;gap:10px;align-items:center}.m-teach .why p{flex:1;margin:0}.m-teach .why button{flex:none;height:46px;min-width:66px;border-radius:12px;background:#dff3ff;color:#02060c;font-weight:660;font-size:14.5px}
+.m-teach .list{display:none}
+.phone .m-teach .plans{display:none}
+.m-teach .plans{flex:none;list-style:none;padding:8px 0 4px;margin:8px 0 0;border-top:1px solid rgba(160,205,245,.14)}
+.m-teach .plans button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;border-radius:10px;padding:3px 8px;color:#eef6ff}
+.m-teach .plans button>small{flex:none;width:68px}.m-teach .plans span{flex:1;min-width:0}.m-teach .plans b{display:block;font-size:14px;line-height:18px;font-weight:600}.m-teach .plans small{display:block;font-size:13px;line-height:16px;color:#a9bad0}.m-teach .plans .on{background:rgba(140,205,255,.16)}
+.m-teach .how{display:none;align-self:flex-start;flex:none;height:44px;margin-top:4px;font-size:14px;font-weight:600;color:#a6e1ff}.m-teach .how.show{display:block}
+.m-teach.ruled{overflow:visible!important}
+.m-teach .rule{position:absolute;left:0;right:0;bottom:0;min-height:100%;background:#03070d;border-top:1px solid rgba(166,225,255,.45);box-shadow:0 -14px 44px 6px rgba(40,130,220,.28);padding:16px 14px 10px;font-size:14.5px;line-height:20px;color:#c6d5e7;z-index:5}
+.m-teach .rule b{color:#fff;font-size:16.5px;font-weight:660}.m-teach .rule ul{padding-left:18px;margin:8px 0 12px}.m-teach .rule li{margin:0 0 6px}.m-teach .rule li::marker{color:#a6e1ff}.m-teach .rule button{height:46px;padding:0 20px;border-radius:12px;background:rgba(150,205,255,.13);font-weight:620;font-size:14.5px}
+.m-teach.tight .rail{height:34px;margin-top:-5px}.m-teach.tight .rail button{margin:-5px 0}.m-teach.tight .rail i{width:23px;height:23px}.m-teach.tight .rail .dots{width:36px}
+.m-teach.tight .now{margin-top:1px}.m-teach.tight h3{font-size:15px;line-height:18px}.m-teach.tight .big h3{font-size:21px;line-height:23px}.m-teach.tight .at{font-size:13.5px;line-height:17px;margin-top:0}
+.m-teach.tight .step button{width:44px;height:44px}.m-teach.tight .how{display:none}.m-teach.tight.lesson .rail,.m-teach.tight.quizzing .rail,.m-teach.tiny .rail{display:none}
+.m-teach.tight .quiz h3{min-height:0}.m-teach.tight .ans{margin:5px 0}.m-teach.tight .ans button{min-height:44px}.m-teach.tight.told .ans{display:none}.m-teach.tight .why{margin-top:5px}.m-teach.tight .why button{height:44px}
+@media (min-width:900px){
+.m-teach .rail{display:none}.m-teach .now{flex-direction:column;gap:0;min-height:206px;margin-top:0}.m-teach .quiz{min-height:206px;margin-top:0}
+.m-teach .words{flex:none;width:100%}.m-teach .step{margin:auto 0 12px;width:100%;gap:8px}.m-teach .step button{flex:1}
+.m-teach h3{font-size:21px;line-height:26px}.m-teach .at{font-size:15px;line-height:21px;margin-top:5px}.m-teach .big h3{font-size:32px;line-height:38px}.m-teach .quiz h3{font-size:18px;line-height:24px}.m-teach.told .quiz h3{display:block}
+.m-teach .ans{margin:12px 0}.m-teach .ans button{min-height:52px;font-size:15px}
+.m-teach .list{display:block;flex:none;list-style:none;padding:9px 0 5px;margin:0;border-top:1px solid rgba(160,205,245,.14)}
+.m-teach.quizzing .list,.m-teach.planned .list{display:none}
+.m-teach .list button{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;text-align:left;border-radius:10px;padding:3px 10px 3px 6px;color:#93a6be}
+.m-teach .list i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:650;border:1.5px solid rgba(166,215,255,.28);color:#b7c7dc}
+.m-teach .list span{flex:1;min-width:0}.m-teach .list b{display:block;font-size:14.5px;line-height:18px;font-weight:600}.m-teach .list small{display:block;font-size:13px;line-height:16px;color:#93a6be}.m-teach .list em{flex:none;font-style:normal;font-size:14px;line-height:18px;font-weight:650;color:#dff1ff;text-align:right}.m-teach .list em small{font-weight:500}
+.m-teach .list .done{color:#eef6ff}.m-teach .list .done i{border-color:rgba(166,225,255,.85);color:#fff}.m-teach .list .on{background:rgba(140,205,255,.12)}.m-teach .list .on i{background:#f3faff;color:#02060c;border-color:#fff;box-shadow:0 0 16px 2px rgba(120,205,255,.55)}
+.m-teach .les i{border-radius:9px}.m-teach .plans{margin:0;padding:9px 0 5px}.m-teach .plans b{font-size:14.5px}
+.m-teach .how{display:block;margin-top:auto}.m-teach .rule{top:0;border:0;box-shadow:none;background:#000;padding:16px 20px;font-size:15px;line-height:21px}.m-teach .rule b{font-size:21px;line-height:26px}.m-teach .rule li{margin-bottom:9px}
+}
+@media (min-width:900px) and (hover:hover){.m-teach .list button:hover,.m-teach .plans button:hover{background:rgba(140,205,255,.08)}.m-teach .step button:hover{background:rgba(150,205,255,.18)}}

@@ -1,0 +1,45 @@
+/* What happens next. Every rule starts with .m-next. Mint = went past, slate = came back */
+.m-next{--past:#7df5c0;--back:#b6c9da;font-size:14px;line-height:18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 15px),transparent);mask-image:linear-gradient(#000 calc(100% - 15px),transparent)}
+.m-next [hidden],.m-next[hidden]{display:none!important}
+.m-next .fan{display:flex;flex-direction:column}
+.m-next .tri{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr) minmax(0,1.12fr)}
+.m-next .tri>div+div{border-left:1px solid var(--hair);padding-left:8px}
+.m-next .tri h4{font-size:13px;line-height:16px;font-weight:600;color:var(--soft);white-space:nowrap}
+.m-next .tri p{height:29px;line-height:30px;white-space:nowrap}
+.m-next .tri b{font-size:29px;font-weight:680;letter-spacing:-.7px;color:var(--past)}
+.m-next .tri i{font-style:normal;font-size:13px;font-weight:600;margin-left:4px;color:var(--past)}
+.m-next .tri small{display:block;font-size:13px;line-height:16px;letter-spacing:-.1px;color:var(--soft);white-space:nowrap}
+.m-next .tri .f{font-size:.6em;letter-spacing:-.2px}
+.m-next .tri .on h4{color:#fff}.m-next .tri .few b{color:#dbe7f5}
+.m-next .tri .rb b,.m-next .tri .rb i{color:#a5dcc6}.m-next .tri .rb.on b,.m-next .tri .rb.on i{color:var(--past)}
+.m-next .tri .tb h4{color:#fff}.m-next .tri .tb b,.m-next .tri .tb i{color:#fff}
+.m-next .vd{margin-top:7px;display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.m-next .vd b{font-size:17px;line-height:21px;font-weight:680;color:#fff;letter-spacing:-.2px}.m-next .vd span{font-size:13.5px;line-height:18px;color:#d3e0ef}
+.m-next .usd{font-size:13.5px;line-height:18px;color:#d3e0ef;white-space:nowrap}
+.m-next .chips{display:flex;gap:8px;margin:1px -2px 0}
+.m-next .chips button{height:44px;flex:1 1 auto;min-width:0;display:grid;place-items:center;font-size:13.5px;font-weight:600;color:#cfe2f5;white-space:nowrap}
+.m-next .chips span{display:block;width:100%;height:32px;line-height:30px;padding:0 8px;border:1px solid rgba(166,215,255,.28);border-radius:16px;text-align:center;transition:background .18s,color .18s,border-color .18s}
+.m-next .chips [aria-pressed=true] span{background:#dff3ff;border-color:#dff3ff;color:#04101c}
+.m-next .qt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-1px 0 6px}
+.m-next.quiet .qt{margin:-4px 0 0;min-height:46px}
+.m-next .qt b{display:block;font-size:15px;line-height:19px;font-weight:660;letter-spacing:-.1px;color:#fff;white-space:nowrap}.m-next .qt span{display:block;font-size:13px;line-height:17px;color:#c9d8e9}
+.m-next .nx{flex:none;height:44px;padding:0 15px;border-radius:22px;border:1px solid rgba(166,225,255,.5);font-size:14px;font-weight:640;color:#eef8ff;background:rgba(120,200,255,.09);white-space:nowrap}
+.m-next .lv{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:45px;text-align:left;border-top:1px solid var(--hair);padding:3px 0}
+.m-next .lv span{display:block;min-width:0;white-space:nowrap}.m-next .lv .r{flex:none;text-align:right}
+.m-next .lv b{display:block;font-size:14px;line-height:18px;font-weight:620;color:#eef6ff}.m-next .lv small{display:block;font-size:13px;line-height:17px;color:var(--soft)}
+.m-next .lv em{display:block;font-style:normal;font-size:13px;line-height:18px;color:var(--soft)}.m-next .lv strong{font-size:14px;font-weight:640;color:#e3f6ee}
+.m-next .lv u{text-decoration:none;font-weight:620}.m-next .lv u.p{color:var(--past)}.m-next .lv u.b{color:#dbe5f2}
+.m-next .lv.on{background:linear-gradient(90deg,rgba(130,205,255,.13),rgba(130,205,255,0));box-shadow:inset 2px 0 0 #a6e1ff;padding-left:9px}
+.m-next h3{font-size:13px;line-height:17px;font-weight:600;color:var(--soft);margin:16px 0 4px}
+.m-next p.t{font-size:13.5px;line-height:19px;color:#c9d8e9;text-wrap:pretty}.m-next p.touch{margin-top:12px}.m-next p.t:last-child{padding-bottom:26px}
+/* the small button on the chart: an older hour that still runs, or the way back */
+.m-next.mchip{-webkit-mask-image:none;mask-image:none;position:absolute;z-index:3;height:44px;padding:0 4px;display:grid;align-items:center;color:#e6f3ff;font-size:13.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.m-next.mchip span{display:block;height:32px;line-height:30px;padding:0 13px;border-radius:16px;border:1px solid rgba(166,225,255,.45);background:rgba(3,10,18,.92);white-space:pre}
+.m-next.mchip.two span{height:42px;padding:3px 12px;border-radius:12px;font-size:13px;line-height:17px;text-align:left}
+/* a short phone: the filters stay in sight, the verdict comes after them */
+@media (max-width:899px) and (max-height:779px){.m-next .chips{order:1;margin-top:2px}.m-next .vd{order:2;margin-top:4px}.m-next .usd{order:3}}
+@media (min-width:900px){
+.m-next .tri h4{line-height:18px}.m-next .tri p{height:40px;line-height:42px}.m-next .tri b{font-size:31px;letter-spacing:-.9px}.m-next .tri small{line-height:18px}
+.m-next .vd{margin-top:14px}.m-next .vd b{font-size:21px;line-height:26px}.m-next .vd span{line-height:20px}.m-next .usd{font-size:13.5px;line-height:20px;margin-top:2px;letter-spacing:-.05px}.m-next .chips{margin-top:8px}
+.m-next .qt{margin:12px 0 6px}.m-next.quiet .qt{margin:0 0 4px}.m-next .qt span{font-size:13.5px;line-height:18px}.m-next .lv{min-height:44px}}
+@media (hover:hover){.m-next .lv:hover{background:rgba(140,205,255,.07)}.m-next .nx:hover,.m-next .chips button:hover span{border-color:rgba(190,232,255,.8)}}

@@ -1,0 +1,56 @@
+/* The frame. Black page, ice accent. Every rule of a mode starts with .m-<id> and lives in its own file. */
+:root{--ice:#a6e1ff;--buy:#8fdcff;--sell:#ff8b7b;--ink:#eef6ff;--soft:#b7c7dc;--dim:#93a6be;--hair:rgba(160,205,245,.14);--plate:#060a11}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font:500 14px/1.36 -apple-system,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+#app{position:fixed;inset:0;display:grid;grid-template:"head" auto "line" auto "chart" minmax(55.2vh,1fr) "ctl" 48px "panel" minmax(96px,176px) "tabs" auto / minmax(0,1fr);padding-top:max(env(safe-area-inset-top),6px)}
+@supports (height:1dvh){#app{grid-template-rows:auto auto minmax(55.2dvh,1fr) 48px minmax(96px,176px) auto}}
+#head{grid-area:head;position:relative;height:52px;padding:2px 14px 0}
+#pxl{height:30px;white-space:nowrap}#px{font-size:27px;line-height:30px;font-weight:660;letter-spacing:-.55px}#chg{margin-left:9px;font-size:14px;font-weight:600;color:#9fe3ff}#chg.dn{color:#ffa294}
+#when{font-size:13px;line-height:17px;color:var(--soft);white-space:nowrap}
+#dayb{position:absolute;right:6px;top:-3px;height:36px;padding:6px 8px 0;font-size:15px;font-weight:620;color:#dff1ff}
+#dayb::before{content:"";position:absolute;inset:-4px 0 -6px}
+#dayb i{display:inline-block;width:6px;height:6px;border:solid var(--ice);border-width:0 1.7px 1.7px 0;transform:translate(6px,-3px) rotate(45deg);margin-right:7px}
+#note{position:absolute;right:14px;top:32px;font-size:13px;line-height:17px;color:var(--soft)}
+#line{grid-area:line;height:43px;padding:2px 14px 0;font-size:15px;line-height:19px;font-weight:520;color:#f3f9ff;overflow:hidden;text-wrap:pretty}
+#line.long{font-size:13.5px;line-height:17px;padding-top:3px}
+#chart{grid-area:chart;position:relative;min-height:0;min-width:0}
+#ctl{grid-area:ctl;display:flex;align-items:center;padding:0 6px 0 2px;border-bottom:1px solid var(--hair)}
+#play{width:46px;height:46px;display:grid;place-items:center;flex:none}
+#play::before{content:"";border:solid transparent;border-width:8px 0 8px 13px;border-left-color:#f3f9ff;margin-left:3px}
+#play.on::before{border:0;width:13px;height:15px;margin:0;border-left:4px solid #f3f9ff;border-right:4px solid #f3f9ff}
+#scrub{flex:1;min-width:60px;height:46px;touch-action:none;outline-offset:-2px}#mini{width:100%;height:100%;display:block}
+#speed,#tf{height:46px;min-width:52px;padding:0 6px;font-size:13px;font-weight:600;color:#d5e8fb;flex:none}
+#panel{grid-area:panel;position:relative;min-height:0;min-width:0;overflow:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 14px 6px}
+#panel::-webkit-scrollbar{display:none}
+#tabs{grid-area:tabs;display:flex;border-top:1px solid var(--hair);padding-bottom:max(calc(env(safe-area-inset-bottom) - 10px),0px);background:#000}
+#tabs button{flex:1;height:48px;font-size:13.5px;font-weight:600;color:var(--dim);position:relative;transition:color .18s}
+#tabs button.on{color:#fff}#tabs button::before{content:"";position:absolute;left:22%;right:22%;top:-1px;height:2px;border-radius:2px;background:var(--ice);box-shadow:0 0 10px 1px rgba(120,205,255,.75),0 6px 22px 4px rgba(90,180,255,.28);opacity:0;transition:opacity .22s}#tabs button.on::before{opacity:1}
+#menu{position:absolute;right:8px;top:calc(max(env(safe-area-inset-top),6px) + 40px);z-index:9;width:min(330px,92vw);background:#070c14;border:1px solid rgba(166,215,255,.24);border-radius:14px;padding:6px;box-shadow:0 22px 60px #000,0 0 0 1px #000}
+#menu button{display:block;width:100%;min-height:52px;text-align:left;padding:7px 12px;border-radius:9px}#menu b{font-size:15px;font-weight:620}#menu small{display:block;font-size:13px;line-height:17px;color:var(--soft)}#menu .on{background:rgba(140,205,255,.12)}
+button:focus-visible,#scrub:focus-visible{outline:2px solid var(--ice);outline-offset:-3px;border-radius:9px}
+@media (hover:hover){#tabs button:hover,#speed:hover,#tf:hover,#dayb:hover{color:#fff}#menu button:hover{background:rgba(140,205,255,.09)}}
+/* short screens: the same phone inside Safari or another app (about 402x700) */
+@media (max-width:899px) and (max-height:779px){
+#app{grid-template-rows:auto auto minmax(55.2vh,1fr) 44px minmax(96px,176px) auto}
+@supports (height:1dvh){#app{grid-template-rows:auto auto minmax(55.2dvh,1fr) 44px minmax(96px,176px) auto}}
+#head{height:47px}#px{font-size:25px;line-height:26px}#pxl{height:26px}#when{line-height:16px}#note{top:26px}#dayb{top:-5px}#line{height:39px;padding-top:0}#tabs button{height:44px}#panel{padding-top:6px;padding-bottom:4px}}
+/* the same tight layout when the page was opened from the home screen: the clock and the home bar take their part (frame.js sets .low by the free height) */
+.low.phone #app{grid-template-rows:auto auto minmax(55.2vh,1fr) 44px minmax(96px,176px) auto}
+@supports (height:1dvh){.low.phone #app{grid-template-rows:auto auto minmax(55.2dvh,1fr) 44px minmax(96px,176px) auto}}
+.low.phone #head{height:47px}.low.phone #px{font-size:25px;line-height:26px}.low.phone #pxl{height:26px}.low.phone #when{line-height:16px}.low.phone #note{top:26px}.low.phone #dayb{top:-5px}.low.phone #line{height:39px;padding-top:0}.low.phone #tabs button{height:44px}.low.phone #panel{padding-top:6px;padding-bottom:4px}
+@media (min-width:900px){
+#app{grid-template:"head tabs note" 60px "line line panel" 46px "chart chart panel" minmax(0,1fr) "ctl ctl panel" 56px / 236px minmax(0,1fr) 404px;padding-top:0}
+#head{height:60px;padding:8px 0 0 22px}#pxl{height:27px}#px{font-size:25px;line-height:27px}#when{line-height:18px}
+#dayb{position:fixed;right:18px;top:8px;height:44px;padding:0 10px;z-index:3}#note{position:fixed;right:176px;top:21px}
+#tabs{border:0;justify-content:center;background:none}#tabs button{flex:none;height:60px;min-width:104px;font-size:15px}#tabs button::before{top:auto;bottom:0}
+#line{height:46px;padding:6px 22px 0;font-size:18px;line-height:26px;border-top:1px solid var(--hair)}#line.long{font-size:15px;line-height:19px;padding-top:4px}
+#ctl{border:0;border-top:1px solid var(--hair);padding:0 14px 0 10px}#play,#scrub,#speed,#tf{height:54px}#speed,#tf{min-width:70px;font-size:14px}
+#panel{border-left:1px solid var(--hair);border-top:1px solid var(--hair);padding:16px 20px;grid-row:2/5}#menu{top:52px;right:16px}}
+/* a phone held sideways (frame.js sets .side): chart left, the five names and the panel right */
+.side.phone #app{grid-template:"head tabs" 47px "line panel" auto "chart panel" minmax(0,1fr) "ctl panel" 42px / minmax(0,1fr) var(--pw,354px);padding:env(safe-area-inset-top) env(safe-area-inset-right) max(calc(env(safe-area-inset-bottom) - 12px),0px) env(safe-area-inset-left)}
+.side.phone #tabs{border:0;border-left:1px solid var(--hair);padding:0 4px}.side.phone #tabs button{height:47px;font-size:13px}.side.phone #tabs button::before{top:auto;bottom:0;left:14%;right:14%}
+.side.phone #panel,.side.phone #panel.open{position:relative!important;inset:auto;width:402px;height:calc(100%/var(--pz,.88));transform:scale(var(--pz,.88));transform-origin:0 0;overflow:auto;border:0;border-left:1px solid var(--hair);border-top:1px solid var(--hair);border-radius:0;background:none;box-shadow:none;-webkit-mask-image:none;mask-image:none;animation:none;padding:12px 14px}
+.side.phone .m-desk .tape ul,.side.phone .m-desk:not(.open) .tape ul{display:block;margin-top:4px}.side.phone .m-desk .more{pointer-events:none;color:var(--soft)}.side.phone .m-desk .more::after{display:none}
+.side.phone #ctl{border:0;border-top:1px solid var(--hair)}.side.phone #ctl #play,.side.phone #scrub,.side.phone #speed,.side.phone #tf{height:42px}
+.side.phone #menu{right:calc(var(--pw,354px) + 8px);top:calc(env(safe-area-inset-top) + 42px);max-height:calc(100% - 60px);overflow:auto}
