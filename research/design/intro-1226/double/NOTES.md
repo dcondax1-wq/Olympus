@@ -9,3 +9,11 @@
 7. The checker's remark "does not follow from its neighbours" between 3.2 and 5.8 s is fast motion: mean brightness has no step there.
 9. Weak: seen at true pixels the grains between 5.5 and 6.0 s cross each other like confetti.
 10. Weak: straight vertical grooves on the lit face; the snow plume starts with a flat upper edge at the summit.
+
+# intro.cpp: the chosen film with the measured mountain (this is the one to render)
+1. Data: in `../peak` run get.py as its README says; `matter_near.npy` and `matter_far.npy` go into one folder, PEAKDIR, together with nothing else.
+2. Build: `g++ -std=c++17 -Ofast -march=native -mprefer-vector-width=512 -fopenmp -o intro intro.cpp -lz`.
+3. Run: `PEAK_CACHE=phone.lit ./intro PEAKDIR phone 1206 2622 60 0 611 1` and `PEAK_CACHE=wide.lit ./intro PEAKDIR wide 3840 2400 60 0 611 1`. One light cache per format, never shared between phone and wide. Finished pictures are skipped, `FIRST LAST STEP` shares the work, `LIST=file` takes picture numbers from a file.
+4. Exact last picture: number 611. Camera at the end (still from 9.4 s): 0, -450, -5000 m from the summit, looking level along +z, no turn. Focal length in pixels: phone W * 2.45 = 2954.7; wide 1.75 * (W * 9/16) = 3780. Tip at phone 50 % / 27 %, wide 66 % / 30 % of the 16:9 middle part.
+5. Knobs: `EXPO`, `FILL`, in `Light` the fade of the foot (`fa`, `fb`) and the way of the sun (`fr`), `T0`, `TD`, `tstart` the landing, the block "spindrift" the wind.
+6. Heights: swissALTI3D, Source: Federal Office of Topography swisstopo (docs only, never on the film).
