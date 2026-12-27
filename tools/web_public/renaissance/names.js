@@ -1,6 +1,6 @@
 /* One place for the names the owner is still choosing. Change here, every screen follows.
    "me" (what Olympus calls the owner) is kept ONLY on this phone (localStorage), never in the published site. */
-window.OLYMPUS_NAMES = { bot: "Zlarior", agency: "Mercury", me: "" };
+window.OLYMPUS_NAMES = { bot: "Zlarior", agency: "Your agency", me: "" };
 (function () {
   var n = window.OLYMPUS_NAMES;
   try { var sb = localStorage.getItem("olympus.bot"); if (sb) n.bot = sb; var sa = localStorage.getItem("olympus.agency"); if (sa) n.agency = sa; var sm = localStorage.getItem("olympus.me"); if (sm) n.me = sm; } catch (e) {}
