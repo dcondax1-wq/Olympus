@@ -28,6 +28,6 @@ def bloom(a, k=.10):
         o += w * (np.stack([np.asarray(Image.fromarray(q[..., i].astype(np.float32)).resize((W, H), Image.BICUBIC)) for i in range(3)], 2) if s > 1 else q)
     return a * (1 - k) + o * k
 def curve(x):                                               # filmic, colours whiten only when very bright, black stays black
-    m = x.max(2, keepdims=True); x = x + np.maximum(m - 1.6, 0) * .10; x = np.maximum(x - .0012, 0); y = x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14); return np.clip(y, 0, 1) ** (1 / 2.2)
+    m = x.max(2, keepdims=True); x = x + np.maximum(m - 1.6, 0) * .10; l = x.mean(2, keepdims=True); k = np.exp(-l / .10); x = x * (1 - k * np.array([.34, .20, -.10])); x = np.maximum(x - np.array([.0042, .0034, .0018]), 0); y = x * (2.51 * x + .03) / (x * (2.43 * x + .59) + .14); return np.clip(y, 0, 1) ** (1 / 2.2)
 def finish(a, t, fade=1.0, expo=1.0, grain=.006, vig=.22):
     H, W = a.shape[:2]; a = bloom(a * expo); y, x = np.mgrid[0:H, 0:W]; r = ((x / W - .5)**2 + (y / H - .5)**2) * 2; a = a * (1 - vig * r)[..., None] * fade; c = curve(a); g = np.random.default_rng(int(t * 1000) + 5); c = c + g.normal(0, grain, (H, W, 1)) * np.clip(c.mean(2, keepdims=True) * 6, .0, 1); return Image.fromarray(np.uint8(np.clip(c, 0, 1) * 255 + g.uniform(0, 1, c.shape)).clip(0, 255) if False else np.uint8(np.clip(c * 255 + .5, 0, 255)))

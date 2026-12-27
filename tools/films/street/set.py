@@ -109,7 +109,7 @@ def _lamps():
         g = z - 4.3; k = B['iron']; c = (.03, .032, .036); k.tube(I, (x, y, g), (x, y, g + .55), .115, .085, c, 12); k.tube(I, (x, y, g + .55), (x, y, g + .60), .11, .11, c, 12); k.tube(I, (x, y, g + .6), (x, y, z - .22), .052, .038, c, 12); k.tube(I, (x, y, z - .24), (x, y, z - .15), .05, .12, c, 14); k.tube(I, (x, y, z + .13), (x, y, z + .20), .11, .02, c, 14)
         for q in (1.0, 3.1): k.tube(I, (x, y, g + q), (x, y, g + q + .05), .062, .062, c, 12)
         b = Batch('globe', M['lit']); b.ball(I, (x, y, z), .15, n=20, m=12); o = lamp_obj('globe', b, (.86, .94, 1)); o.color[3] = 26; o.visible_shadow = False
-        l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 170; l.color = (.62, .81, 1); l.shadow_soft_size = .15; q = bpy.data.objects.new('lamp', l); q.location = (x, y, z); cy._link(q)
+        l = bpy.data.lights.new('lamp', 'POINT'); l.energy = 170; l.color = (.50, .74, 1); l.shadow_soft_size = .15; q = bpy.data.objects.new('lamp', l); q.location = (x, y, z); cy._link(q)
 def _shop(i, p, kind, tone):
     cx, h0, cyy, cs, sn, w, H, hd, _, rnd, gb, awn = p; R, NN, C = np.array([cs, sn, 0]), np.array([-sn, cs, 0]), np.array([cx, cyy, h0 + .15]); g = np.random.default_rng(100 + i)
     fr = lambda L: C + L[:, :1] * R + (L[:, 1:2] + hd) * NN + L[:, 2:] * [0, 0, 1]         # y = 0 is the front
