@@ -62,7 +62,7 @@ async function one(b, base, j, [vn, w, h, mobile]) {
   if (vn === 'phone') { if (r.lcp > 2500) bad.push('slow first picture: ' + r.lcp + ' ms'); if (first > 1.5e6) bad.push('heavy: ' + Math.round(first / 1024) + ' KB'); }
   if (r.cls > .05) bad.push('the page jumps: ' + r.cls);
   // every picture lower down really loads
-  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } }); await p.waitForTimeout(vn === 'phone' ? 900 : 250);
+  await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } }); await p.evaluate(() => { for (const i of document.images) i.loading = 'eager'; }); await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(vn === 'phone' ? 500 : 150);
   const dead = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length); if (dead) bad.push(dead + ' pictures did not load');
   if (process.env.FULL && j.shots) { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: path.join(j.shots, vn + '-full.jpg'), type: 'jpeg', quality: 70, fullPage: true }); }
   await c.close(); return { view: vn, bad: [...new Set(bad)], lcp: r.lcp, kb: Math.round(first / 1024), cls: r.cls, text: vn === 'phone' ? r.text : undefined };

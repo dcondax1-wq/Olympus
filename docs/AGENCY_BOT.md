@@ -29,6 +29,14 @@ at 30); your sent / replied / won marks live where you record them (the PC).
 
 ## Five websites a night (agency/nightly/, 2026-12-26)
 
+**Flagship looks (2026-12-27).** A proven shop gets the full scene of its trade by itself, two or three versions each, so two shops of one trade never look alike:
+plumber = turn the valve, the water drains; heating = the cold house warms up; car repair = turn the key, the lights explain themselves; roofer = lay the shingles before the rain;
+dentist = tap what you stopped eating; barber = turn the chair; deck builder = pull the tape; car detailer = slide the light. Code: `flag.py`, `flag_more.py`; files `agency/f/kit/<scene>/`.
+A hair salon, restaurant, electrician, painter, landscaper still get an older look (no flagship sample yet). The finished paid site in a flagship look is NOT automatic yet: go-live stops and says so.
+
+**Call list (2026-12-27).** `python -m agency.nightly.callgate` (runs by itself after every build of the list or the drafts): only a proven shop has a draft link and may be a call
+for today. All others stay on the list, marked `unproven`, and the caller page says "look them up first".
+
 **Proof of life first (2026-12-27).** No draft and no call without a record in `agency/nightly/proven.json`: a public listing with 10+ reviews, 4.3+ stars, a review from the last
 12 months, the trade in the listing's own words, no working website of their own, no chain, no money complaint, looked at in the last 60 days. Fewer shops pass = fewer drafts.
 

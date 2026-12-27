@@ -29,7 +29,7 @@ FRAUD = re.compile(r"\bscam|\bfraud|took (?:my|our|the) (?:money|deposit)|never 
 TRADE_WORDS = {  # what the listing itself must say (its category or its customers), not the map
     "roofing": r"roof|shingle", "hvac": r"heat(?!er)|furnace|cooling|air condition|hvac|boiler|heat pump", "plumbing": r"plumb|water heater|faucet|drain|toilet|pipe|leak",
     "electrical": r"electric|outlet|breaker|panel|wiring", "remodel": r"remodel|kitchen|bathroom|basement|addition", "painting": r"paint", "landscaping": r"lawn|landscap|mow|garden|patio",
-    "auto": r"auto repair|\bcar\b|vehicle|mechanic|brake|oil change", "dental": r"dent|teeth", "salon": r"hair|salon", "barber": r"barber|haircut", "restaurant": r"restaurant|food|menu"}
+    "auto": r"auto repair|\bcar\b|vehicle|mechanic|brake|oil change", "decks": r"deck|porch", "detailing": r"detail|polish|ceramic|car wash", "dental": r"dent|teeth", "salon": r"hair|salon", "barber": r"barber|haircut", "restaurant": r"restaurant|food|menu"}
 SITE_OK = ("none", "facebook_only", "down")     # what "no website of their own" may mean; "down" = theirs does not open
 
 
@@ -85,11 +85,11 @@ def leads(pool: list, today: dt.date, path=None, calls=None) -> list:
     for r in load(path):
         if problems(r, today):
             continue
-        L = by.get(r["id"]) or more.get(r["id"])
+        L = next((d[i] for d in (by, more) for i in (r["id"], *(r.get("also") or [])) if i in d), None)        # the same shop can be on the map twice
         if not L or not B.phone10(L.get("phone")):
             continue
         site = "down" if r["own_site"] == "down" else "none"
-        out.append({"why": [], "state": "MD", "website": "", "email": "", **{k: v for k, v in L.items() if k not in ("site", "hours", "trade", "why")}, "phone10": B.phone10(L["phone"]), "clean": r["name"], "town": r.get("town") or L["town"],
+        out.append({"why": [], "state": "MD", "website": "", "email": "", **{k: v for k, v in L.items() if k not in ("site", "hours", "trade", "why")}, "id": r["id"], "phone10": B.phone10(L["phone"]), "clean": r["name"], "town": r.get("town") or L["town"],
                     "key": r["trade_key"], "site": site, "hours": r.get("hours") or "", "rank": int(r.get("rank") or 0), "proof": r})
     return sorted(out, key=lambda x: -x["rank"])
 

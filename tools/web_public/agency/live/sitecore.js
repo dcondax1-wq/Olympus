@@ -62,6 +62,8 @@ const CSS = `
 export function build(it, tpl, words, o = {}) {
   const live = !!o.live, L = lookOf(it, words), W = words.trades[L.trade], S = it.site || {}, kit = o.kit || '', miss = missing(it);
   if (L.look === 'table' && !(o.photos || []).some((p) => p && p.src)) miss.push('a photo of their own room');      // the example room is somebody else's
+  // a draft in a flagship look (agency/nightly/flag.py): the finished site must be that look, never quietly an older one
+  if (/^(flood|house|dash|decks|storm|smile|chair|gloss)-/.test(S.look || '')) miss.push('the finished site in the look of their draft (it has to be made by hand from the draft)');
   if (live && it.sample) throw new Error('This is a made-up example. It can never be built as a live site.');
   if (live && miss.length) throw new Error('Not ready to go live. Still missing: ' + miss.join(', ') + '.');
   const claims = live ? needsProof([it.tagline, S.headline, it.about, ...(it.services || []).flat(), ...(S.words || []).map((x) => x[1])].join(' ')) : [];

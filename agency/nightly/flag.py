@@ -3,6 +3,7 @@
   flood   plumber   a room under water: turn the valve with your thumb and it drains (sample "Ebb")
   dash    cars      a dashboard: turn the key and the warning lights explain themselves (sample "Plain Answer Auto")
   house   heating   a cold house cut open: turn the thermostat and it warms up room by room (sample "Northroom")
+  decks, storm (roofs), smile (dentists), chair (barbers), gloss (detailers): flag_more.py
 
 page(biz, look) -> one small HTML file; the scene (pictures, shader, fonts) is shared in tools/web_public/agency/f/kit/<scene>/.
 Every sentence is general trade knowledge or what the shop's own listing shows (biz["services"], biz["ways"]); prices, reviews, licences and
@@ -20,21 +21,22 @@ FONT = {"shoulders": ("big-shoulders-display", "100 900"), "hanken": ("hanken-gr
 
 
 def face(k):
-    f, w = FONT[k]
-    return f"@font-face{{font-family:'{k}';src:url(../kit/fonts/{f}.woff2) format('woff2');font-weight:{w};font-display:swap}}"
+    """a key of FONT, or (family as the kit's css calls it, file, weights, more)"""
+    n, f, w, more = (k + ("",))[:4] if isinstance(k, tuple) else (k, *FONT[k], "")
+    return f"@font-face{{font-family:'{n}';src:url(../kit/fonts/{f}.woff2) format('woff2');font-weight:{w};{more}font-display:swap}}"
 
 
-def shell(b, T, look, var, css, hero, body, js, d, t, scene, pre="", bg="#fff"):
+def shell(b, T, look, var, css, hero, body, js, d, t, scene, pre="", bg="#fff", bar=""):
     """head, the line that says whose draft it is, and the thumb button: the same on every flagship draft"""
     where = b["town"] + (", " + b["state"] if b.get("state") else "")
-    fonts = "".join(f'<link rel="preload" as="font" type="font/woff2" href="../kit/fonts/{FONT[k][0]}.woff2" crossorigin>' for k in dict.fromkeys((d, t)))
+    fonts = "".join(f'<link rel="preload" as="font" type="font/woff2" href="../kit/fonts/{f}.woff2" crossorigin>' for f in dict.fromkeys(k[1] if isinstance(k, tuple) else FONT[k][0] for k in (d, t)))
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer"><meta name="generator" content="agency-nightly {look}"><meta name="theme-color" content="{bg}">
 <title>{E(b['name'])}, {E(T['one'].lower())} in {E(where)}</title><meta name="description" content="Draft website for {E(b['name'])}, {E(T['one'].lower())} in {E(where)}."><link rel="icon" href="data:,">
 {fonts}{pre}<link rel="stylesheet" href="../kit/{scene}/{scene}.css"><style>{"".join(face(k) for k in dict.fromkeys((d, t)))}{css}</style>{js}</head><body data-look="{look}" data-var="{var}">
 <div class="fold" id="top"><p class="note">Draft made for {E(b['name'])}, not their official site.</p>{hero}</div>
-<main>{body}</main><a class="thumb ring call" href="tel:+1{b['phone10']}">Call {E(b['phone'])}</a></body></html>
+<main>{body}</main>{bar or f'<a class="thumb ring call" href="tel:+1{b["phone10"]}">Call {E(b["phone"])}</a>'}</body></html>
 """
 
 
@@ -167,9 +169,9 @@ DASH = {
                    css=root(day="#edebed", ink="#2a0d14", soft="#62484f", rule="#cbbdc1", hot="#8f1328", on="#fff", hot2="#f0a3ad", bar="#1c070c", deep="#0c0406", dark="#2b0a12", lit="#f8f0f1", top="#f8f0f1", line="rgba(248,240,241,.25)", wash="#8f1328", washi="#fff", card="rgba(16,5,8,.9)", cardi="#f8f0f1", card2="#fff", soon="#ffb84d", stop="#ff8575", stopink="#a81a12", spot="rgba(248,240,241,.8)", arc="#f8f0f1", r="30px", cr="4px", ls="-.02em", d="'tenor',Optima,sans-serif", t="'familjen',system-ui,sans-serif")
                    + ".hero::before{content:'';position:absolute;z-index:1;inset:0 0 auto;height:30%;background:linear-gradient(rgba(12,4,6,.86),rgba(12,4,6,.45) 60%,transparent);pointer-events:none}.answer .call,header .call{background:#f8f0f1;color:#2a0d14}"),
     # an American pickup at sunset, olive and cream
-    "olive": dict(d="archivo", t="archivo", lights="deck", order=("msgs", "noise", "lights", "does", "ways", "said", "ask"), hero=("That light again?", "Here is what it means."), hint="Turn<br>the key", bg="#4c5a2a",
+    "olive": dict(d="archivo", t="archivo", lights="deck", order=("msgs", "noise", "lights", "does", "ways", "said", "ask"), hero=("That light again?", "Here is why."), hint="Turn<br>the key", bg="#4c5a2a",
                   alt="The dashboard of an old pickup at sunset, olive green and cream, with a white dial, a row of warning lights and a key in the lock",
-                  css=root(day="#f1f2e6", ink="#23260f", soft="#54573f", rule="#c6c9ac", hot="#b8400f", on="#fff", bar="#23260f", deep="#4c5a2a", dark="#3b461f", lit="#f8f7ea", top="#23260f", line="rgba(248,247,234,.28)", wash="#e9d3a6", washi="#23260f", card="#fffdf4", cardi="#23260f", card2="#fffef8", soon="#8a4b00", stop="#a92311", stopink="#a92311", spot="#fff", arc="#23260f", sr="8px", r="8px", cr="16px", hw=800, ls="-.035em", d="'archivo',system-ui,sans-serif", t="'archivo',system-ui,sans-serif")),
+                  css=root(day="#f1f2e6", ink="#23260f", soft="#54573f", rule="#c6c9ac", hot="#b8400f", on="#fff", bar="#23260f", deep="#4c5a2a", dark="#3b461f", lit="#f8f7ea", top="#23260f", line="rgba(248,247,234,.28)", wash="#e9d3a6", washi="#23260f", card="#fffdf4", cardi="#23260f", card2="#fffef8", soon="#8a4b00", stop="#a92311", stopink="#a92311", spot="#fff", arc="#23260f", sr="8px", r="8px", cr="16px", hw=800, ls="-.035em", d="'archivo',system-ui,sans-serif", t="'archivo',system-ui,sans-serif") + ".hero h1{color:#23260f}@media(max-aspect-ratio:1/1){.hero h1{top:9.8%}}@media(min-aspect-ratio:1/1){.hero header{color:#f8f7ea}.hero h1{top:auto;bottom:clamp(28px,7.5vh,90px);width:auto;white-space:nowrap}.hero h1 .q{font-size:min(6vw,13vh)}.hero h1 .a{padding-left:calc(min(35vw,480px) + 3vw);font-size:min(4.2vw,10vh)}}"),
 }
 LIGHTS = [("engine", "soon", "Check engine", "Steady: drive it, and come in this week. Blinking: ease off and call.", "Usually a sensor, a spark plug or a loose gas cap."),
           ("tyre", "soon", "Tire pressure", "Drive slowly to the next air pump. Fill to the number on the door sticker.", "A cold morning, or a nail."),
@@ -219,9 +221,14 @@ def dash(b, T, var):
 SCENES = {"flood": (flood, FLOOD), "house": (house, HOUSE), "dash": (dash, DASH)}
 TRADE = {"plumbing": [("flood", k) for k in FLOOD], "hvac": [("house", k) for k in ("snow", "pine", "hot")], "auto": [("dash", k) for k in ("claret", "olive")]}
 
+from agency.nightly import flag_more as MORE  # noqa: E402 - needs the frame above
+SCENES.update(MORE.SCENES)
+TRADE.update(MORE.TRADE)
+
 
 def has(look: str) -> bool:
-    return look.split("-")[0] in SCENES
+    s, _, v = look.partition("-")                                                  # "storm" alone is the older look, "storm-slate" the flagship one
+    return s in SCENES and v in SCENES[s][1]
 
 
 def looks_for(trade: str) -> list:
@@ -231,5 +238,5 @@ def looks_for(trade: str) -> list:
 def page(b: dict, look: str) -> str:
     scene, var = look.split("-", 1)
     T = {**W.TRADES[b["trade"]], **{k: b[k] for k in ("services", "one") if b.get(k)}}
-    css, hero, body, js, d, t, pre, bg = SCENES[scene][0](b, T, var)
-    return shell(b, T, look, var, css, hero, body, js, d, t, scene, pre, bg)
+    css, hero, body, js, d, t, pre, bg, *bar = SCENES[scene][0](b, T, var)
+    return shell(b, T, look, var, css, hero, body, js, d, t, scene, pre, bg, *bar)

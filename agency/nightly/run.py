@@ -44,8 +44,8 @@ SKIP_DAYS = 30         # a skipped one is deleted after 30 days
 OLD_DAYS = 120         # an undecided one is deleted after 120 days (say "keep" for every draft you show somebody)
 ABC = "abcdefghijkmnpqrstuvwxyz23456789"
 LABEL = {"roofing": "Roofing", "hvac": "Heating and cooling", "plumbing": "Plumbing", "electrical": "Electrical", "remodel": "Remodeling",
-         "painting": "Painting", "landscaping": "Landscaping", "auto": "Auto repair", "dental": "Dentist", "salon": "Hair salon", "barber": "Barber", "restaurant": "Restaurant"}
-IDEA = {"storm": "Slide the storm off the roof", "dial": "Turn the heat up", "asks": "Tap what is wrong, get what to do", "switch": "One switch lights the house",
+         "painting": "Painting", "landscaping": "Landscaping", "auto": "Auto repair", "decks": "Decks", "detailing": "Car detailing", "dental": "Dentist", "salon": "Hair salon", "barber": "Barber", "restaurant": "Restaurant"}
+IDEA = {"storm-slate": "Lay the shingles before the rain", "storm-red": "Lay the shingles before the rain", "decks": "Pull the tape, the deck grows", "smile": "Tap the food, hear what the tooth is saying", "chair": "Spin the chair, the shop wakes up", "gloss": "Slide the light, find the swirls", "storm": "Slide the storm off the roof", "dial": "Turn the heat up", "asks": "Tap what is wrong, get what to do", "switch": "One switch lights the house",
         "pencil": "Pull the drawing off the finished room", "seasons": "Four seasons, one yard", "poster": "Their name, wall to wall", "swatch": "Tap a color, the room changes",
         "arch": "A two-minute brushing clock made of teeth", "flood": "Turn the valve, the room drains", "house": "Turn the dial, the cold house warms up", "dash": "Turn the key, the warning light explains itself", "comb": "Comb the hair on the screen", "table": "Pick the hour, the room goes from noon to night"}
 NEVER = "Nothing was sent. Nobody was called. You decide."
@@ -154,7 +154,7 @@ OWN = ("services", "one", "photos", "ways", "ways_head", "hero", "last", "faq", 
 
 
 def idea(look):
-    return IDEA[look.split("-")[0]]
+    return IDEA.get(look) or IDEA[look.split("-")[0]]
 
 
 def look_for(d, L, tonight) -> tuple:
@@ -426,6 +426,15 @@ def decide(P, today, line, say=print) -> int:
 
 
 def main(argv=None) -> int:
+    rc = work(argv)
+    a = list(sys.argv[1:] if argv is None else argv)
+    if a[:1] and a[0] in ("make", "swap", "redo", "retire", "decide") and "--web" not in a:
+        from agency.nightly import callgate                      # the caller's list shows the drafts of tonight, and no others
+        callgate.main()
+    return rc
+
+
+def work(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m agency.nightly.run", description="five draft websites a night; sends nothing")
     ap.add_argument("what", choices=("pick", "make", "swap", "decide", "status", "retire", "redo"))
     ap.add_argument("rest", nargs="*")

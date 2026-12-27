@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tests import agora_kit as AK  # noqa: E402
 from agency import bot as B  # noqa: E402
-from agency.nightly import looks as LK, proof as PR, run as R, words as W  # noqa: E402
+from agency.nightly import callgate as CG, flag as FL, looks as LK, proof as PR, run as R, words as W  # noqa: E402
 
 check = AK.check
 DAY = dt.date(2026, 12, 26)
@@ -62,6 +62,20 @@ def main():
     cr = json.load(open(os.path.join(R.WEB, "f", "kit", "img", "credits.json")))["photos"]
     pics = {re.sub(r"-[wp]\.webp$", "", f) for f in os.listdir(os.path.join(R.WEB, "f", "kit", "img")) if f.endswith(".webp")}
     check("a. every picture and font is there, and every picture has its source and licence", not miss and pics == set(cr) and all(v["license"] == "CC0" for v in cr.values()), (miss, pics ^ set(cr)))
+    # a2: the flagship looks (flag.py, flag_more.py)
+    bad, trades = [], {}
+    for sc, (fn, vs) in FL.SCENES.items():
+        for v in vs:
+            t = next(k for k, x in FL.TRADE.items() if (sc, v) in x)
+            h = LK.page({"name": "O'Neil <b>& Sons", "trade": t, "town": "Frederick", "state": "MD", "phone10": "3015550142", "phone": "(301) 555-0142", "week": None, "towns": [], "seed": 0}, f"{sc}-{v}")
+            trades.setdefault(sc, []).append(v)
+            text = re.sub(r"<(style|script)[\s\S]*?</\1>|<[^>]+>", " ", h)
+            gone = [f for f in set(re.findall(r"\.\./(kit/[\w/.-]+\.\w+)", h)) if not os.path.exists(os.path.join(R.WEB, "f", f))]
+            own = re.search(r"https?://(?!www\.w3\.org/2000/svg)[^\s\"')]+", h)
+            say = re.search(r"\$\s?\d|\bfree\b|(?<!Are you )licensed|insured|warrant|guarantee|\d+ years of|since (19|20)\d\d|\d stars|five.star", text, re.I)
+            if gone or say or (own and "creativecommons.org" not in own[0] and "sketchfab.com" not in own[0]) or "<b>&" in h or h.count("<h1") != 1 or "noindex" not in h or "not their official site" not in h or "tel:+13015550142" not in h or "real Google reviews go here" not in h:
+                bad.append((sc, v, gone, say and say[0], own and own[0]))
+    check("a. the flagship looks: draft line, out of search, reviews left open, no price, licence or promise we cannot know, every file there", not bad and len(trades) == 8 and all(len(v) > 1 for v in trades.values()), (bad, trades))
     # b
     with tempfile.TemporaryDirectory() as t:
         P = R.Paths(os.path.join(t, "web"), os.path.join(t, "priv"))
@@ -142,6 +156,18 @@ def main():
     page = '{"@type":"LocalBusiness","name":"Good Roofing","url":"https://x/1","aggregateRating":{"ratingValue":4.8,"reviewCount":40},"address":{"streetAddress":"1 A St"}},{"@type":"LocalBusiness","name":"Thin Roofing","url":"https://x/2","aggregateRating":{"ratingValue":5,"reviewCount":3},"address":{"streetAddress":"2 A St"}}'
     got = PR.match([{**x, "town": "frederick"} for x in PR.parse_list(page)], [lead(2, "Good Roofing", "roofing", "(301) 555-0102"), lead(3, "Thin Roofing", "roofing", "(301) 555-0103")])
     check("c. the finder keeps only shops with enough good reviews, and never writes the proof file", [x["name"] for x in got] == ["Good Roofing"] and "wj(FILE" not in open(PR.__file__).read(), got)
+    # the call list: only a proven shop has a draft link and may be a call for today
+    calls = json.load(open(PR.CALLS, encoding="utf-8"))["leads"]
+    ok = [x for x in calls if x.get("proven")]
+    check("c. call list: a link only with proof, everybody else marked and never hot", ok and all(os.path.exists(os.path.join(R.WEB, x["site"], "index.html")) and x["site"] in {i["url"] for i in live["items"]} for x in ok)
+          and not [x["id"] for x in calls if not x.get("proven") and (x.get("site") or x.get("heat") == "hot" or not x.get("unproven") or "built you" in str(x.get("opener")))], [x["id"] for x in ok])
+    r0 = real[0]
+    doc = CG.gate({"leads": [{"id": "z", "name": "Nobody Knows", "site": "f/abcdefgh/", "heat": "hot", "phone": "3015550100"}, {"id": r0["id"], "name": r0["name"], "phone": "3015550199"}]}, dt.date.fromisoformat(r0["seen"]))["leads"]
+    check("c. the gate itself: proven first with its draft, the other loses link and heat", doc[0]["id"] == r0["id"] and doc[0]["proven"] and doc[0]["site"] and doc[1] == {"id": "z", "name": "Nobody Knows", "heat": "warm", "phone": "3015550100", "unproven": 1}, doc)
+    core = """import * as P from 'file://%s';const c={dialsLeft:9};const u={id:'z',lane:'no_site',unproven:1,phone:'3015550100',site:'f/abcdefgh/',town:'Frederick',name:'Z'};
+console.log(JSON.stringify([/built you/.test(P.opener(u)+P.pitch(u,'A','B')+JSON.stringify(P.scripts(u,'A',{}))),P.siteUrl(u,'https://x/'),/built you/.test(P.opener({...u,unproven:0}))]))""" % os.path.join(R.WEB, "portal", "portalcore.js")
+    r = subprocess.run(["node", "--input-type=module", "-e", core], capture_output=True, text=True)
+    check("c. the caller page never says we built a site for a shop nobody proved", r.stdout.strip() == '[false,"",true]', r.stdout + r.stderr[-300:])
     # d
     js = open(os.path.join(R.WEB, "nightly.js"), encoding="utf-8").read()
     prog = """import {model} from 'file://%s';const N=Date.parse('2026-12-27T12:00:00Z');const I=(c,day,x)=>({code:c,name:c,day,...x});

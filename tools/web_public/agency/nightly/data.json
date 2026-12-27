@@ -147,8 +147,8 @@
    "trade": "Auto repair",
    "trade_key": "auto",
    "site": "none",
-   "look": "asks",
-   "idea": "Tap what is wrong, get what to do",
+   "look": "dash-olive",
+   "idea": "Turn the key, the warning light explains itself",
    "url": "f/zrbk4t6i/",
    "why": [
     "No website of their own found, only a Facebook page.",
@@ -168,8 +168,8 @@
    "rank": 80,
    "check": {
     "screens": 4,
-    "seconds": 0.3,
-    "kb": 207
+    "seconds": 0.5,
+    "kb": 404
    }
   }
  ],
@@ -278,7 +278,7 @@
    65176
   ]
  ],
- "made": "2026-12-27T07:54:51Z",
+ "made": "2026-12-27T08:15:50Z",
  "day": "2026-12-27",
  "new": 5,
  "headline": "5 new websites ready",

@@ -62,6 +62,14 @@ TRADES = {
         "calls": [("It squeals when I brake", "That is often the pads telling you. Do not wait for grinding."), ("The engine light is on", "Steady: come this week. Blinking: stop driving and call."),
                   ("It will not start", "Do the lights work? Tell us that on the phone. It says a lot."), ("It pulls to one side", "Check tire pressure first. If it still pulls, come by.")],
         "faq": [("Will you call before you do extra work?", "That is how it should be. Say on the first call that you want to approve every step."), ("Can I wait there?", "For small jobs often yes. Ask when you book.")]},
+    "decks": {"one": "Deck builder", "looks": ("poster", "asks"), "photos": ("garden-house", "sun-room", "garden-wall"), "head": ("Step outside. Stay there.", "Your yard, with a floor."), "ask": "Tell us about the yard",
+        "services": [("New decks", "Drawn to your yard, on footings that stay put."), ("New boards on an old frame", "If the frame is sound, only the top has to change."), ("Steps and railings", "Wide enough to sit on, solid enough to lean on."), ("Repairs", "Soft boards, loose posts, a rail that moves. Better now than at the next party.")],
+        "calls": [("A board gave way", "Keep everyone off that spot and look at the ones around it. Then call."), ("The railing moves", "Do not lean on it, and tell your guests. A loose post is a repair, not a new deck."), ("It is grey and rough", "That is the surface. Press a key into the wood: if it stays hard, it may only need care."), ("I want a new one", "Measure from the door to where you want to sit. That is enough for a first talk.")],
+        "faq": [("Do I need a permit?", "For most decks joined to a house, yes. The county decides."), ("When is a good time to call?", "Before spring. Everybody else calls in April.")]},
+    "detailing": {"one": "Car detailing", "looks": ("poster", "asks"), "photos": ("bay", "shop-door", "lift"), "head": ("Remember the first day you had it?", "Clean is a color too."), "ask": "Tell us about the car",
+        "services": [("Hand wash and inside", "Seats, mats, dash, glass, and the places you stopped looking at."), ("Polishing", "Swirls and light scratches leveled out of the clear coat."), ("Protection", "Wax, sealant or a coating, so the next wash is easier."), ("Wheels and trim", "Brake dust off, black plastic black again.")],
+        "calls": [("Something was spilled", "Blot it, do not rub. Tell us what it was and when."), ("It smells", "Say of what. Smoke, milk and dog need different work."), ("I am selling it", "Say when the first buyer comes."), ("There is a scratch", "Run a fingernail over it. If the nail catches, polishing alone may not take it out.")],
+        "faq": [("How long does it take?", "It depends on the car and the job. Ask when you book, and plan to be without it."), ("Do you come to me?", "Call and ask. Say if there is water and a power outlet.")]},
     # ---- people come to these ("visit"): the words say where to find them, not where they drive
     "dental": {"one": "Dentist", "visit": True, "looks": ("arch",), "photos": (), "head": ("Two minutes. Brush along.", "Brush with us. Two minutes."), "ask": "Tell us which tooth",
         "services": [("Checkups and cleaning", "A look at every tooth, a proper clean, and what to watch until next time."), ("Fillings and crowns", "What is broken, what your choices are, and what each one means."),
@@ -107,11 +115,11 @@ SUB = [  # what the NAME says wins over the map's category; None = we do not hav
      r"drywall|plaster|stucco|carpent|handyman|clean|junk|moving|movers|pest", None),
     (r"pets?\b|dogs?\b|groom|nails?\b|lash|tann|denture lab", None), (r"dentist|dental|orthodont", "dental"), (r"barber", "barber"), (r"hair|salon", "salon"), (r"restaurant|diner\b|bistro|pizz|steakhouse|taqueria|trattoria|grill\b", "restaurant"),
     (r"roof", "roofing"), (r"heat|cool|hvac|air cond|furnace|refrigerat", "hvac"), (r"plumb|drain", "plumbing"), (r"electric", "electrical"),
-    (r"paint", "painting"), (r"landscap|lawn|garden|yard|turf", "landscaping"), (r"mechanical", None), (r"auto|motor|mechanic|car care|garage|transmission|brake", "auto"),
+    (r"paint", "painting"), (r"landscap|lawn|garden|yard|turf", "landscaping"), (r"mechanical", None), (r"\bdecks?\b|decking", "decks"), (r"detailing|detailers?\b|ceramic coat", "detailing"), (r"auto|motor|mechanic|car care|garage|transmission|brake", "auto"),
     (r"remodel|renovat|kitchen|bath|home improvement|construction|contract|build|improvement", "remodel"),
 ]
 CATS = [(r"dentist|dental", "dental"), (r"barber", "barber"), (r"hair_?dress|hair_salon", "salon"), (r"restaurant", "restaurant"), (r"roof", "roofing"), (r"hvac|heating|air_condition", "hvac"), (r"plumb", "plumbing"), (r"electrician|electrical", "electrical"), (r"paint", "painting"),
-        (r"landscap|lawn", "landscaping"), (r"auto_repair|automotive_repair|car_repair|mechanic", "auto"), (r"remodel|kitchen|bathroom|general_contractor|home_improvement|contractor", "remodel")]
+        (r"landscap|lawn", "landscaping"), (r"deck_builder", "decks"), (r"detailing", "detailing"), (r"auto_repair|automotive_repair|car_repair|mechanic", "auto"), (r"remodel|kitchen|bathroom|general_contractor|home_improvement|contractor", "remodel")]
 
 
 def says_it(name: str) -> bool:
