@@ -15,9 +15,12 @@ export function notes() {
 }
 export const ctxFor = (r, N, rules, contact) => ({ mark: N.marks[r.id], touches: N.touches[r.id], contact, dnc: N.dnc, rules, nowMs: nowMs() });
 const towns = {};
-export async function contactOf(r) {                                    // phone / address / hours from the town list that is already on the site
-  const f = C.townFile(r.town); towns[f] = towns[f] || json('./' + f, 12000); const j = await towns[f];
-  return j ? (j.leads || []).find((x) => x && x.id === r.id) || {} : null;
+const tel = (p) => { const d = String(p || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''); return d.length === 10 ? `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}` : String(p || ''); };
+export async function contactOf(r) {                                    // phone / address / hours from the town list; the live site keeps those lists off, so there the call list gives the phone
+  const f = C.townFile(r.town), mine = (j) => j && (j.leads || []).find((x) => x && x.id === r.id);
+  if (!towns.none) { towns[f] = towns[f] || json('./' + f, 12000); const j = await towns[f], x = mine(j); if (x) return x; if (!j) towns.none = 1; }
+  towns.calls = towns.calls || json('../portal/calllist.json', 15000); const c = await towns.calls, y = mine(c);
+  return y ? { ...y, phone: tel(y.phone) } : c ? {} : null;
 }
 export function saveMark(id, stage, name) {
   const m = obj(C.MARK_KEY); if (stage) m[id] = { ...(m[id] || {}), s: stage, t: Date.now(), n: name }; else delete m[id];
