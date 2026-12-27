@@ -353,7 +353,7 @@ function renderToday() {
   for (const x of rest) box.appendChild(h('div', { class: 'p-up' }, h('a', { href: x.href }, h('b', { text: x.name }), h('small', { text: x.line }), h('em', { class: x.tone || '', text: x.right })), x.kind === 'bill' && x.tone ? paidBtn(x, 'p-mini') : null));
   if (G.live && !locked) box.appendChild(h('div', { class: 'p-up' }, h('a', { href: '#google' }, h('b', { text: G.unread == null ? 'Google Calendar' : `${G.unread} unread` }), h('small', { text: G.nextEvent ? 'Next: ' + clip(G.nextEvent, 60) : 'No events soon' }))));
   $('#pUp').hidden = !box.firstChild;
-  renderTry(!locked && !all.length && !S.notes.length);
+  renderTry(!locked && ((!all.length && !S.notes.length) || W.matchMedia('(min-width: 700px)').matches));   /* a big screen has the room to keep the three examples */
 }
 /* an empty phone: three things to try, named and never shown as if they were his. A tap puts the words in the box; he changes them and adds */
 const TRY = [['a shift', 'Work Fri 9-5'], ['a bill', 'Rent 1450 the 1st'], ['a date', 'Passport Mar 3']];
@@ -422,11 +422,32 @@ let slid = false;
  *  the camera's (tools/films/intros/week.py), in units of a 402 px wide picture. */
 function glass(el) {
   const V = W.HS; if (!V || !el) return null;
-  const C = Array.from({ length: 7 }, (_, i) => { const s = 1 - .34 * i / 6; return { x: 46 + 51.6 * i, s, half: 20.7 * s, in: 14.6 * s, top: 232 - 128 * s, foot: 232 + 89 * s, base: 232 + 104 * s }; });
+  const C = Array.from({ length: 7 }, (_, i) => { const s = 1 - .34 * i / 6; return { x: 46 + 51.6 * i, s, half: 20.7 * s, in: 14.6 * s, top: 232 - 128 * s, foot: 232 + 89 * s, base: 232 + 104 * s, o: 46 + 51.6 * i }; });   /* o: where it stands on the screen; on a phone that is where the camera has it */
+  const WIDE = W.matchMedia('(min-width: 700px)');
   const IW = 402, PH = 874, IH = 640, HOR = 232, lv = new Array(7).fill(0), al = new Array(7).fill(1), ly = new Array(7).fill(0); let nl = new Array(7).fill(0), late = nl.slice(), to = lv.slice(), sel = -1, dirty = true, L = null, T = null, first = true, img = new Image(), ok = false;
   img.decoding = 'async'; img.onload = () => { ok = true; dirty = true; view.redraw(); };
-  const geo = (w, H) => { const k = Math.max(w / IW, H / PH); return { k, ox: (w - IW * k) / 2 }; };
-  const disc = (g, c, y, d, fill, glow, th) => { const rx = c.in * d, ry = Math.max(.7, c.in * Math.abs(HOR - y) / 500) * d; g.save(); g.shadowColor = glow; g.shadowBlur = 9 * d; g.fillStyle = fill; g.beginPath(); g.ellipse(c.x * d, y * d, rx, ry + th * d, 0, 0, 7); g.fill(); g.restore(); };
+  /** phone: the picture as it was filmed. From 700 px up the seven tubes are set out again over the wide hero (personal-wide.css): beside the
+   *  words on a computer, above them on an upright iPad. Same tubes, same scale both ways, only the space between them grows. */
+  const geo = (w, H) => {
+    if (!WIDE.matches) { const k = Math.max(w / IW, H / PH); C.forEach((c) => { c.o = c.x; }); return { k, ox: (w - IW * k) / 2, oy: 0, ow: IW, pitch: 51.6 }; }
+    const side = w >= 1000, gut = $('#pSay').offsetLeft || 36, top = side ? .12 : .11, k = (side ? .66 : .42) * H / 232, a = side ? Math.max(w * .37, gut + 330 + Math.max(0, w - 1440) * .15) : gut + 24 * k, b = w - (side ? Math.max(60, gut * .5) : gut) - 20 * k;
+    C.forEach((c, i) => { c.o = (a + (b - a) * i / 6) / k; }); return { k, ox: 0, oy: top * H - 104 * k, ow: w / k, pitch: (b - a) / 6 / k, words: side ? a - 21 * k - 28 - gut : 0 };
+  };
+  /** the empty glass for the wide hero, drawn once per size: the picture's own background carried to both edges, then each tube with its reflection */
+  let G = null, gk = '';
+  function backdrop(w, H, m) {
+    const im = el.querySelector('img'), dp = Math.min(2, W.devicePixelRatio || 1), key = [w, H, dp].join(); if (!WIDE.matches || !im || !im.naturalWidth || key === gk) return; gk = key;
+    if (!G) { G = D.createElement('canvas'); G.setAttribute('aria-hidden', 'true'); el.insertBefore(G, el.firstChild); }
+    G.width = Math.round(w * dp); G.height = Math.round(H * dp); const g = G.getContext('2d'), sx = im.naturalWidth / IW, q = D.createElement('canvas'), z = q.getContext('2d'), hw = 30; g.setTransform(dp, 0, 0, dp, 0, 0); g.imageSmoothingQuality = 'high';
+    g.drawImage(im, 393 * sx, 0, 7 * sx, im.naturalHeight, 0, m.oy, w, PH * m.k);
+    q.width = Math.ceil(hw * 2 * m.k * dp); q.height = Math.ceil(PH * m.k * dp);
+    for (const c of C) {
+      z.globalCompositeOperation = 'source-over'; z.clearRect(0, 0, q.width, q.height); z.drawImage(im, (c.x - hw) * sx, 0, hw * 2 * sx, im.naturalHeight, 0, 0, q.width, q.height);
+      z.globalCompositeOperation = 'destination-in'; const e = z.createLinearGradient(0, 0, q.width, 0), f = Math.max(.12, (hw - c.half * 1.08) / (hw * 2)); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(f, '#000'); e.addColorStop(1 - f, '#000'); e.addColorStop(1, 'rgba(0,0,0,0)'); z.fillStyle = e; z.fillRect(0, 0, q.width, q.height);
+      g.drawImage(q, (c.o - hw) * m.k, m.oy, hw * 2 * m.k, PH * m.k);
+    }
+  }
+  const disc = (g, c, y, d, fill, glow, th) => { const rx = c.in * d, ry = Math.max(.7, c.in * Math.abs(HOR - y) / 500) * d; g.save(); g.shadowColor = glow; g.shadowBlur = 9 * d; g.fillStyle = fill; g.beginPath(); g.ellipse(c.o * d, y * d, rx, ry + th * d, 0, 0, 7); g.fill(); g.restore(); };
   /** the bills and dates of a day: thin plates of light over his hours, the overdue ones red and lowest */
   function layers(g, c, i, d, y) {
     const n = Math.ceil(ly[i] - .02), gap = 8.5 * c.s;
@@ -439,13 +460,16 @@ function glass(el) {
   }
   function build(d) {   /* the light at its present levels, at the canvas's own sharpness */
     const g = L.getContext('2d'), q = T.getContext('2d'), sx = img.naturalWidth / IW; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, L.width, L.height);
+    if (L.ow !== IW) C.forEach((c, i) => {   /* wide: every filled day also lights the air around it */
+      if (lv[i] < .02) return; const R = 150 * d, v = g.createRadialGradient(c.o * d, 215 * d, 0, c.o * d, 215 * d, R); v.addColorStop(0, `rgba(40,214,196,${(.2 * lv[i] * al[i]).toFixed(3)})`); v.addColorStop(.45, `rgba(24,150,150,${(.07 * lv[i] * al[i]).toFixed(3)})`); v.addColorStop(1, 'rgba(10,90,96,0)'); g.fillStyle = v; g.fillRect(c.o * d - R, 215 * d - R, 2 * R, 2 * R);
+    });
     C.forEach((c, i) => {
       if (lv[i] < .004) { layers(g, c, i, d, c.foot); return; }
       const y = c.foot - lv[i] * (c.foot - c.top), mir = 2 * c.base - y, x0 = c.x - 25.8, y0 = Math.max(0, y - 18), y1 = Math.min(IH, mir + 16), cw = 51.6 * d, ch = (y1 - y0) * d;
       q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, T.width, T.height);
       q.drawImage(img, x0 * sx, y0 * sx, 51.6 * sx, (y1 - y0) * sx, 0, 0, cw, ch); q.globalCompositeOperation = 'destination-in';
       const fade = (ga, a, b) => { const v = q.createLinearGradient(...ga); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(a, '#000'); v.addColorStop(b, '#000'); v.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = v; q.fillRect(0, 0, cw, ch); };
-      const at = (yy) => Math.min(1, Math.max(0, (yy - y0) / (y1 - y0))), hw = c.in * d, px0 = x0 * d, py0 = y0 * d, cx = cw / 2;
+      const at = (yy) => Math.min(1, Math.max(0, (yy - y0) / (y1 - y0))), hw = c.in * d, px0 = (c.o - 25.8) * d, py0 = y0 * d, cx = cw / 2;
       fade([0, 0, 0, ch], Math.min(.49, at(y + 34)), Math.max(.5, at(mir - 34))); g.globalAlpha = al[i] * Math.min(1, lv[i] / .05);
       /* outside the tube the glow has no edge at all; inside it the light ends sharp at its surface */
       const tube = (inside) => { g.save(); g.beginPath(); if (!inside) g.rect(px0, py0, cw, ch); g.rect(px0 + cx - hw, y * d, hw * 2, (mir - y) * d); g.clip('evenodd'); g.drawImage(T, 0, 0, cw, ch, px0, py0, cw, ch); g.restore(); };
@@ -457,8 +481,8 @@ function glass(el) {
     g.globalAlpha = 1;
   }
   function draw(x, w, H, t, dt) {
-    const { k, ox } = geo(w, H), d = Math.min(3, k * Math.min(3, W.devicePixelRatio || 1));
-    if (!L || Math.abs(L.d - d) > .01) { L = D.createElement('canvas'); L.d = d; L.width = Math.ceil(IW * d); L.height = Math.ceil(IH * d); T = D.createElement('canvas'); T.width = Math.ceil(52 * d); T.height = L.height; dirty = true; }
+    const m = geo(w, H), { k, ox, oy, ow } = m, d = Math.min(3, k * Math.min(3, W.devicePixelRatio || 1)); backdrop(w, H, m);
+    if (!L || Math.abs(L.d - d) > .01 || L.ow !== ow) { L = D.createElement('canvas'); L.d = d; L.ow = ow; L.width = Math.ceil(ow * d); L.height = Math.ceil(IH * d); T = D.createElement('canvas'); T.width = Math.ceil(52 * d); T.height = L.height; dirty = true; }
     if (!ok) return;
     for (let i = 0; i < 7; i++) {
       const a = sel < 0 || sel === i ? 1 : .42, e = V.calm ? 1 : 1 - Math.exp(-dt * 4.2);
@@ -467,20 +491,21 @@ function glass(el) {
       if (Math.abs(a - al[i]) > .01) { al[i] += (a - al[i]) * (V.calm ? 1 : 1 - Math.exp(-dt * 12)); dirty = true; }
     }
     if (dirty) { build(d); dirty = false; }
-    x.drawImage(L, 0, 0, L.width, L.height, ox, 0, IW * k, IH * k);
+    x.drawImage(L, 0, 0, L.width, L.height, ox, oy, ow * k, IH * k);
     if (V.calm) return;
     x.globalCompositeOperation = 'lighter';   /* sparks rising through the light */
     for (let i = 0; i < 7; i++) if (lv[i] > .1) for (let j = 0; j < 4; j++) {
-      const c = C[i], p = (t * (.07 + .017 * j) + i * .37 + j * .271) % 1, y = c.foot - p * lv[i] * (c.foot - c.top), px = c.x + Math.sin(t * .5 + i * 2 + j * 2.4) * c.half * .5, f = Math.sin(Math.PI * p) * al[i] * .8;
-      x.fillStyle = `rgba(190,255,240,${(f * .22).toFixed(3)})`; x.beginPath(); x.arc(ox + px * k, y * k, 2.6 * k * c.s, 0, 7); x.fill(); x.fillStyle = `rgba(240,255,252,${f.toFixed(3)})`; x.beginPath(); x.arc(ox + px * k, y * k, .9 * k * c.s, 0, 7); x.fill();
+      const c = C[i], p = (t * (.07 + .017 * j) + i * .37 + j * .271) % 1, y = c.foot - p * lv[i] * (c.foot - c.top), px = c.o + Math.sin(t * .5 + i * 2 + j * 2.4) * c.half * .5, f = Math.sin(Math.PI * p) * al[i] * .8;
+      x.fillStyle = `rgba(190,255,240,${(f * .22).toFixed(3)})`; x.beginPath(); x.arc(ox + px * k, y * k + oy, 2.6 * k * c.s, 0, 7); x.fill(); x.fillStyle = `rgba(240,255,252,${f.toFixed(3)})`; x.beginPath(); x.arc(ox + px * k, y * k + oy, .9 * k * c.s, 0, 7); x.fill();
     }
     x.globalCompositeOperation = 'source-over';
   }
-  const view = V.view(el, { still: 'assets/hs-personal-full.webp?v=1', loop: 'assets/hs-personal-full.mp4?v=1', draw });
+  const view = V.view(el, { still: 'assets/hs-personal-full.webp?v=1', loop: WIDE.matches ? '' : 'assets/hs-personal-full.mp4?v=1', draw });
+  { const im = el.querySelector('img'); if (im) im.addEventListener('load', () => view.redraw()); }
   img.src = 'assets/hs-personal-light.webp?v=1';
   function place() {   /* the seven buttons stand exactly on their columns */
-    const box = $('#pWeek'), r0 = box.getBoundingClientRect(), r = el.getBoundingClientRect(), { k, ox } = geo(r.width, r.height);
-    [...box.children].forEach((b, i) => { const c = C[i], lx = r.left - r0.left + ox + (c.x - 25.8) * k, y0 = (c.top - 14) * k; b.style.left = lx + 'px'; b.style.width = 51.6 * k + 'px'; b.style.top = y0 + 'px'; b.style.height = 350 * k + 40 - y0 + 'px'; });
+    const box = $('#pWeek'), r0 = box.getBoundingClientRect(), r = el.getBoundingClientRect(), { k, ox, oy, pitch, words } = geo(r.width, r.height), foot = WIDE.matches ? 52 : 40; $('#pSay').style.width = words ? words + 'px' : '';   /* the words end before the first tube */
+    [...box.children].forEach((b, i) => { const c = C[i], lx = r.left - r0.left + ox + (c.o - pitch / 2) * k, y0 = (c.top - 14) * k + oy; b.style.left = lx + 'px'; b.style.width = pitch * k + 'px'; b.style.top = y0 + 'px'; b.style.height = 350 * k + oy + foot - y0 + 'px'; });
   }
   try { new ResizeObserver(place).observe(el); } catch (e) { W.addEventListener('resize', place); }
   return { place, set(days, i) {
