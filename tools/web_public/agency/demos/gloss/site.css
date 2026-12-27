@@ -90,3 +90,4 @@ footer{display:grid;gap:20px;padding:40px var(--pad) calc(110px + env(safe-area-
 @media(min-width:900px){.thumb{top:0;bottom:auto;display:flex;justify-content:flex-end;padding:10px var(--pad);transform:translateY(-110%)}.thumb::before{content:"Low Sun";margin-right:auto;align-self:center;font:500 1.125rem/1 var(--wide);font-stretch:150%;letter-spacing:-.05em}.thumb a{min-height:46px;padding:0 28px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01s!important}}
 .flat .hint{visibility:hidden}.hero.flat{cursor:auto}
+@media(min-width:900px){.water .tag{top:96px}}
