@@ -11,7 +11,7 @@
 <link rel="preload" as="font" type="font/woff2" href="f/sgx.woff2" crossorigin>
 <link rel="preload" as="image" href="p/phone-bare.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
 <link rel="preload" as="image" href="p/wide-bare.webp" media="(min-aspect-ratio: 1001/1000)" fetchpriority="high">
-<link rel="stylesheet" href="storm.css?v=1">
+<link rel="stylesheet" href="storm.css?v=2">
 </head>
 <body>
 <p class="sample">Sample site. Gale & Daughters is an invented company.</p>
@@ -31,7 +31,7 @@
     <canvas id="roof" aria-hidden="true"></canvas>
     <div class="say">
       <h1><span class="a">Put the roof<br>back on.</span><span class="b" aria-hidden="true">Dry<br>by dark.</span></h1>
-      <p class="how"><span class="a">Drag across the boards. Beat the rain.</span><span class="b">That is the whole idea. Now let us do yours.</span></p>
+      <p class="how"><span class="a">Drag across the boards. Beat the rain.</span><span class="b">The roof is on and the house is dry. Now let us do yours.</span></p>
     </div>
     <div class="count">
       <p id="tally" aria-live="off"><b id="n">0</b> <span id="of"></span></p>
@@ -118,11 +118,7 @@
 <section class="said">
   <div class="in">
     <h2>What the neighbors say</h2>
-    <div class="slots">
-      <p>Your reviews go here. Three is plenty, with the street name if they allow it.</p>
-      <p>Your second review goes here. The one about the cleanup sells best.</p>
-      <p>Your license and insurance numbers go here, where people look for them.</p>
-    </div>
+    <p class="real">Your real Google reviews go here. We never write them for you.</p>
   </div>
 </section>
 
@@ -160,8 +156,8 @@
   </div>
 </section>
 </main>
-<footer><p><b>Gale & Daughters Roofing</b><br>(301) 555-0142, every day, 6 to 9</p><p>Sample site. The company, the number and the town views are invented.</p></footer>
+<footer><p><b>Gale & Daughters Roofing</b><br>(301) 555-0142, every day, 6 to 9<br>Your license and insurance numbers go here</p><p>Sample site. The company, the number and the town views are invented.</p></footer>
 <nav class="bar" aria-label="Call or book"><a href="tel:+13015550142">Call now</a><a class="go" href="#book">Book a roof check</a></nav>
-<script src="roof.js?v=1" defer></script>
+<script src="roof.js?v=2" defer></script>
 </body>
 </html>
