@@ -89,7 +89,7 @@ def _mats():
     br.inputs['Color1'].default_value = (.034, .036, .042, 1); br.inputs['Color2'].default_value = (.022, .024, .029, 1); br.inputs['Mortar'].default_value = (.01, .01, .012, 1); geo = m.n('NewGeometry').outputs['Position']; ns = m.n('TexNoise', Vector=geo, Scale=1.3, Detail=6.0).outputs[0]
     m.set(m.b.inputs['Base Color'], br.outputs[0]); m.set(m.b.inputs['Roughness'], m.ramp(ns, .36, .62, .05, .28)); m.set(m.b.inputs['Normal'], m.bump(m.math('MULTIPLY_ADD', br.outputs[1], -1.0, m.math('MULTIPLY', m.n('TexNoise', Vector=geo, Scale=70.0, Detail=4.0).outputs[0], .22)), .006)); M['walk'] = m.m
     return M
-SH, UP, B, M = [], {}, {}, {}
+SH, UP, B, M, CLEAR = [], {}, {}, {}, set()
 def lamp_obj(name, bat, colr): o = bat.done(); o.color = (*colr, 0); return o
 def _ground():
     def sheet(name, mat, us, dz, z0=-24.0, z1=130.0, n=620):
@@ -165,7 +165,9 @@ def _shop(i, p, kind, tone):
         for y in (-.75, -1.55, -2.35, -3.15): z = 1.35 + .12 * g.random(); hh = g.uniform(.45, .75); q.box(fr, lo, hi, y - .27, y + .27, z, z + hh, (.03, .03, .035)); q.box(fr, lo - .004, hi + .004, y - .23, y + .23, z + .05, z + hh - .05, PAL[g.integers(len(PAL))]); q.box(fr, lo - .006, hi + .006, y - .10, y + .12, z + .14, z + hh * .6, PAL[g.integers(len(PAL))])
         q.box(fr, lo, hi, -dep, -.15, 0, .95, tuple(np.array(pt) * 1.5 + .02)); q.box(fr, lo - .01, hi + .01, -dep, -.15, .95, .99, (.35, .35, .36)); q.box(fr, lo - .008, hi + .008, -dep, -.15, 2.55, 2.59, wood)
     if kind == 'counter':
-        q.box(fr, a0 + .2, a1 - .2, -2.6, -1.9, 0, 1.02, wood); q.box(fr, a0 + .12, a1 - .12, -2.68, -1.82, 1.02, 1.07, (.45, .45, .46)); shelf(a0 + .3, a1 - .3, -2.5, -2.1, 1.10, .5)
+        clear = i in CLEAR
+        q.box(fr, a0 + .2, a1 - .2, -2.6, -1.9, 0, 1.02, wood); (t if i in CLEAR else q).box(fr, a0 + .12, a1 - .12, -2.68, -1.82, 1.02, 1.07, (.012, .013, .016) if i in CLEAR else (.45, .45, .46))
+        if not clear: shelf(a0 + .3, a1 - .3, -2.5, -2.1, 1.10, .5)
         for x in np.arange(a0 + .5, a1 - .3, .75): k.tube(fr, (x, -1.45, 0), (x, -1.45, .72), .025, None, (.4, .4, .42)); q.tube(fr, (x, -1.45, .72), (x, -1.45, .79), .17, .17, (.25, .04, .04), 14)
     elif kind == 'tables':
         for x in np.arange(a0 + .55, a1 - .2, 1.35):
