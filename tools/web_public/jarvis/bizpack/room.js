@@ -1,9 +1,9 @@
 // THE SALES ROOM (12-26): pick who picks up, talk out loud, get a score and one fix. The brain is index.js + owner.js (rules, on this phone); the picture is
 // door.js (his mood is how far the door stands open). Speech: the phone's own dictation and voices. Text goes in by textContent only.
-import { createBizPack, history, keep, progress } from './index.js?v=1';
+import { createBizPack, history, keep, progress } from './index.js?v=2';
 import { OWNERS, LEVELS, startCall, say, score, hangUp, grade, ENDS } from './owner.js?v=1';
 import { OBJECTIONS, answerTo } from './sell.js?v=1';
-import { brief } from './leads.js?v=1';
+import { brief } from './leads.js?v=2';
 import { FILES, obj, readLS, writeLS, day } from './core.js?v=1';
 import { mountDoor } from './door.js?v=1';
 
