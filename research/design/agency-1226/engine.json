@@ -95,5 +95,59 @@
   "Open the 5 drafts on the Agency page, tap Keep or Skip, then Copy my choices and paste it to Claude.",
   "Google the name for 10 seconds before a call. The number is on the draft's call button.",
   "One yes = $1,500 to build + $79 a month (price book)."
- ]
+ ],
+ "part_two": {
+  "done": true,
+  "summary": "From yes to live, proved with a made-up plumber: 9 of 9 steps in about a minute on the computer. One client file in; out come the finished 7-page site in the very look of the draft they said yes to, the proposal, both invoice drafts, the run sheet, the live version as a zip, a change request and the monthly care page.",
+  "broke_and_fixed": [
+   "The finished site had another look than the draft they said yes to. Now the draft's look and colours carry over.",
+   "There was no way to make a client's change. Now: agency/live/, plain words, before and after, approve, take back.",
+   "No invoice for the second half on launch day. Now a draft with the price-book amount.",
+   "The live version was put together by hand. Now one tap or one command, and it refuses while something is missing or unproven.",
+   "The monthly care page was written by hand. Now it is made from a fresh check and the change list.",
+   "A yes to a draft led nowhere. Now one tap in the row makes the client."
+  ],
+  "files": [
+   "agency/golive/",
+   "agency/nightly/export.py, looks.py, words.py, photos.py, run.py",
+   "tools/web_public/agency/live/",
+   "tools/web_public/agency/intake/intakecore.js (one new field: site)",
+   "agency/deliver.py, agency/makers/{job,papers,web}.py",
+   "tools/web_public/agency/f/kit/ (4 more pictures, 3 more fonts)",
+   "docs/AGENCY_BOT.md",
+   "tests/test_agency_golive.py"
+  ],
+  "new_looks": {
+   "arch": "dentist: a mouth of teeth is a two-minute brushing clock",
+   "comb": "salon and barber: hair you can comb with a finger, color or cut",
+   "table": "restaurant: say how many and when, the room goes from noon to night, the call button is under it"
+  },
+  "wire": {
+   "row": "tools/web_public/agency/index.html: <section id=\"live\" data-live></section> right before Today's 3 moves (.hq-moves), and at the end of the body <script type=\"module\" src=\"live/row.js?v=1\"></script>. From another folder: data-live=\"../agency/\". It never hides: with no client it says how it starts.",
+   "published copy": "agency/live/ (with looks/*.json) and the new files in agency/f/kit/ must be in it. If sw.js or the build keeps a file list, add them.",
+   "JOBS.md, new section agency-golive, exact text": "## agency-golive (only when the owner pastes or uploads a client file; never on a timer)\nSave the file as data/agency/<name>/client.json (git-ignored, never commit it), then `python -X utf8 -m agency.golive build data/agency/<name>/client.json`. It makes every paper and the finished site, opens each page on three screens and writes the live zip when nothing is missing. A change he pastes: `python -X utf8 -m agency.golive change <file> \"<their words>\"`, look at the before and after pictures, then the same with --yes. A wish it cannot read (\"make it warmer\") is yours to do in the client file. First of the month: `care <file> --month YYYY-MM`. Send him the files. Never send anything to the client, never put a site online, never publish a client's data.\nAfter any change in agency/nightly/looks.py or words.py: `python -m agency.nightly.export`."
+  },
+  "checked": [
+   "dress rehearsal 9 of 9",
+   "agency_golive 46/46, agency_nightly 18/18, agency_bot 51/51, w26_a_ops 659/659, w26_a_all 10/10, no_gold, no_greek_theme, pricebook, public_build_privacy (whole site)",
+   "all 11 looks as draft and as live site; the 3 new ones on phone, small phone, tablet and computer",
+   "change desk and row at 402x874 and 1440x900, light and dark, no script errors, no sideways scroll; photo kept after a reload; zip saved; the client's link opened"
+  ],
+  "weak": [
+   "Wishes about taste (warmer, more modern) are handed back word for word: Claude does those.",
+   "The lead list has almost no dentists, salons or restaurants (2 dentists in 6,000): it ranks home trades first because they pay more. The new looks serve a client of that kind now, the nightly run only when such leads are let in.",
+   "Pictures do not fit into the link for the client. He shows those on his phone.",
+   "The clients and their photos live in the browser of one device. The backup on the client desk holds the client, not the photos; 'Save the client file for Claude' holds both.",
+   "A bakery, gym or law office has no look here yet: the row sends him to the older site maker."
+  ],
+  "his_hands": [
+   "The call and the yes",
+   "Send the proposal, take the deposit and the last payment",
+   "The client's email, hours, address and own photos",
+   "Buy or point the web address, in the client's name",
+   "Drop the zip on the host and send one test message through the form",
+   "See the proof before a page says licensed or insured",
+   "Agency name, phone and email once in agency/config.json, and a neutral address for the links"
+  ]
+ }
 }

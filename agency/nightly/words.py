@@ -62,6 +62,39 @@ TRADES = {
         "calls": [("It squeals when I brake", "That is often the pads telling you. Do not wait for grinding."), ("The engine light is on", "Steady: come this week. Blinking: stop driving and call."),
                   ("It will not start", "Do the lights work? Tell us that on the phone. It says a lot."), ("It pulls to one side", "Check tire pressure first. If it still pulls, come by.")],
         "faq": [("Will you call before you do extra work?", "That is how it should be. Say on the first call that you want to approve every step."), ("Can I wait there?", "For small jobs often yes. Ask when you book.")]},
+    # ---- people come to these ("visit"): the words say where to find them, not where they drive
+    "dental": {"one": "Dentist", "visit": True, "looks": ("arch",), "photos": (), "head": ("Two minutes. Brush along.", "Brush with us. Two minutes."), "ask": "Tell us which tooth",
+        "services": [("Checkups and cleaning", "A look at every tooth, a proper clean, and what to watch until next time."), ("Fillings and crowns", "What is broken, what your choices are, and what each one means."),
+                     ("Children", "The first visit is mostly looking around and counting teeth."), ("Toothache", "Call and say where it hurts and since when. We look for the soonest time.")],
+        "calls": [("A tooth hurts", "Call, even if it comes and goes. Say which side, since when, and whether cold or biting makes it worse."), ("A tooth got knocked out", "Keep it moist, in milk if you have some, and call right away. Do not scrub it."),
+                  ("My face is swollen and I feel sick", "Do not wait for us. Go to the emergency room or call 911, above all if it is hard to breathe or swallow."), ("I have not been in years", "You are not the only one. Say it on the phone, so the first visit gets enough time.")],
+        "steps": [("Call", "Say what you need and which days suit you."), ("We look", "The first visit is for looking and talking. Ask everything."), ("You decide", "You get the plan and the price first. Nothing starts before your yes.")],
+        "price": "You hear what it costs before anything starts. If there is more than one way to treat a tooth, ask for the price of each, on paper.",
+        "faq": [("What should I bring?", "A list of the medicines you take, your insurance card if you have one, and older X-rays if you can get them."), ("Do you take my insurance?", "Have the card in your hand when you call, and ask before the visit. Plans change every year.")]},
+    "salon": {"one": "Hair salon", "visit": True, "mode": "color", "looks": ("comb",), "photos": ("mirror-room",), "head": ("Run your fingers through it.", "Touch it. Then change it."), "ask": "Tell us about your hair",
+        "services": [("Cut and style", "We talk first, then wash, then cut. You leave knowing how to do it yourself."), ("Color", "Roots, highlights, or something new. We look at what is in your hair now before we mix."),
+                     ("Blowouts and updos", "For the day itself, or for no reason at all."), ("Care", "For hair that is dry, tired, or has been through a lot of color.")],
+        "calls": [("I want a big change", "Bring three photos: two you love and one you do not want."), ("I colored it at home", "Say so on the phone. It changes the plan and the time we need."),
+                  ("I have an event", "Call early with the date and the hour you have to leave."), ("Only a trim", "Good. Say how many inches, and show us with your fingers.")],
+        "steps": [("Call", "Say what you have in mind and which days suit you."), ("We talk", "Before the scissors: what you like, what your hair does, how much time you have in the morning."), ("You decide", "You hear the price before we start.")],
+        "price": "Length and color change the price, so ask for yours. You hear it before we start, not at the end.",
+        "faq": [("How long does color take?", "Often two to three hours, longer for a big change. Ask when you book, so you do not have to rush."), ("Should I wash my hair before I come?", "Come as you are. Tell us what you used in the last weeks."), ("What if I have to cancel?", "Call as soon as you know. Somebody else is waiting for that hour, and we find you a new one.")]},
+    "barber": {"one": "Barber", "visit": True, "mode": "length", "looks": ("comb",), "photos": ("mirror-room",), "head": ("How short today?", "How much comes off?"), "ask": "Tell us how short",
+        "services": [("Haircuts", "Scissors, clippers, or both. Say the number, or show a photo."), ("Beards", "Shaped, lined up, evened out."),
+                     ("Hot towel shaves", "Lean back. It takes as long as it takes."), ("Children", "A quick hand and no rush. Bring something to look at.")],
+        "calls": [("I do not know the number", "Show us with your fingers how long the top should be. That is enough."), ("It grew out", "Say how many weeks. We see the old line and find it again."),
+                  ("I want something new", "Bring a photo of someone with hair like yours."), ("Today, if you can", "Call before you drive. We tell you honestly how long the wait is.")],
+        "steps": [("Call", "Ask for a time, or how long the wait is."), ("Sit down", "Say how short. We ask before we go shorter."), ("Look", "Front, sides, back. We fix what you see before you stand up.")],
+        "price": "Ask what a cut costs when you call. If you want the beard or a shave done too, ask for that price as well. You hear it before we start.",
+        "faq": [("Do I need an appointment?", "Call and ask how today looks. Early in the week is usually calmer than the end of it."), ("How often should I come?", "A short cut keeps its shape for a few weeks. Longer hair can wait longer."), ("What if I am late?", "Call. A few minutes we can usually move around. If it is more, we find you the next open chair."), ("Can I bring my son and get mine done too?", "Yes. Say so when you call, so there is time for both.")]},
+    "restaurant": {"one": "Restaurant", "visit": True, "looks": ("table",), "photos": ("room-day", "room-window"), "head": ("What time are you hungry?", "Your table. Your time."), "ask": "Call and ask for your table",
+        "services": [("Lunch and dinner", "Sit down, we bring the menu. Ask what is good today."), ("Takeout", "Call, say what you want, pick it up warm."),
+                     ("Groups and parties", "Birthdays, teams, the whole family. Tell us how many and we move the tables."), ("Catering", "Our food at your place. Call early and tell us the date.")],
+        "calls": [("Someone has an allergy", "Tell us on the phone, and again at the table. Then the kitchen knows twice."), ("We are a big group", "Call a few days before. A table for twelve does not appear by itself."),
+                  ("We are running late", "Call. Then we know you are still coming."), ("It is a birthday", "Say so when you book. The rest is our business.")],
+        "steps": [("Call", "Say how many, which day and what time."), ("We write it down", "Your name goes in the book. If the time is full, we tell you the next one."), ("Come hungry", "Your table is ready.")],
+        "price": "The menu with prices goes here, as text you can read on a phone, not as a file you have to download.",
+        "faq": [("Can we bring children?", "Tell us when you book, and ask for a high chair if you need one."), ("Can I order by phone?", "Call and ask. Have the list ready, say your name, and ask when to pick it up."), ("What if our plans change?", "Call as soon as you know, even an hour before. Then somebody else gets the table, and you get one the next time.")]},
 }
 
 STEPS = [("Call", "Say what is wrong or what you want, in your own words."), ("We look", "We come and see it, and tell you what we find."), ("You decide", "You get the price in writing. Nothing starts before your yes.")]
@@ -72,11 +105,12 @@ SUB = [  # what the NAME says wins over the map's category; None = we do not hav
      r"holding|staffing|training|manufactur|distribut|equipment|crane|excavat|demolition|trucking|towing|tire|glass|solar|alarm|security|appliance|sheet metal|paving|asphalt|welding|steel|insulation|garage door|window|"
      r"floor|carpet|tile|cabinet|granite|marble|counter|fence|fencing|iron|rail|stair|locksmith|disaster|restoration|environmental|elevator|sprinkler|fire|sewer|water treat|well drill|weather ?proof|waterproof|masonry|concrete|brick|stone|"
      r"drywall|plaster|stucco|carpent|handyman|clean|junk|moving|movers|pest", None),
+    (r"pets?\b|dogs?\b|groom|nails?\b|lash|tann|denture lab", None), (r"dentist|dental|orthodont", "dental"), (r"barber", "barber"), (r"hair|salon", "salon"), (r"restaurant|diner\b|bistro|pizz|steakhouse|taqueria|trattoria|grill\b", "restaurant"),
     (r"roof", "roofing"), (r"heat|cool|hvac|air cond|furnace|refrigerat", "hvac"), (r"plumb|drain", "plumbing"), (r"electric", "electrical"),
     (r"paint", "painting"), (r"landscap|lawn|garden|yard|turf", "landscaping"), (r"mechanical", None), (r"auto|motor|mechanic|car care|garage|transmission|brake", "auto"),
     (r"remodel|renovat|kitchen|bath|home improvement|construction|contract|build|improvement", "remodel"),
 ]
-CATS = [(r"roof", "roofing"), (r"hvac|heating|air_condition", "hvac"), (r"plumb", "plumbing"), (r"electrician|electrical", "electrical"), (r"paint", "painting"),
+CATS = [(r"dentist|dental", "dental"), (r"barber", "barber"), (r"hair_?dress|hair_salon", "salon"), (r"restaurant", "restaurant"), (r"roof", "roofing"), (r"hvac|heating|air_condition", "hvac"), (r"plumb", "plumbing"), (r"electrician|electrical", "electrical"), (r"paint", "painting"),
         (r"landscap|lawn", "landscaping"), (r"auto_repair|automotive_repair|car_repair|mechanic", "auto"), (r"remodel|kitchen|bathroom|general_contractor|home_improvement|contractor", "remodel")]
 
 

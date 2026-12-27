@@ -54,7 +54,7 @@ def files() -> dict:
         out = {f"{lk}-{t}.json": one(lk, t) for t, w in W.TRADES.items() for lk in w["looks"]}
     finally:
         LK.TPL = False
-    out["words.json"] = {"trades": {t: {"one": w["one"], "looks": list(w["looks"]), "faq": w["faq"], "services": w["services"]} for t, w in W.TRADES.items()}}
+    out["words.json"] = {"trades": {t: {"one": w["one"], "looks": list(w["looks"]), "faq": w["faq"], "services": w["services"], **({"visit": True, "price": w["price"]} if w.get("visit") else {})} for t, w in W.TRADES.items()}}
     return {k: json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n" for k, v in out.items()}
 
 

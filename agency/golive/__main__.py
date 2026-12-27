@@ -57,7 +57,7 @@ def with_look(raw: dict, look: str = "", seed: int = 0) -> dict:
 def trade_key(trade: str) -> str:
     from agency.nightly import words as W
     t = trade.lower()
-    return next((k for s, k in (("roof", "roofing"), ("heat", "hvac"), ("cool", "hvac"), ("hvac", "hvac"), ("plumb", "plumbing"), ("electric", "electrical"), ("paint", "painting"), ("landscap", "landscaping"), ("lawn", "landscaping"),
+    return next((k for s, k in (("dentist", "dental"), ("dental", "dental"), ("barber", "barber"), ("hair", "salon"), ("salon", "salon"), ("restaurant", "restaurant"), ("roof", "roofing"), ("heat", "hvac"), ("cool", "hvac"), ("hvac", "hvac"), ("plumb", "plumbing"), ("electric", "electrical"), ("paint", "painting"), ("landscap", "landscaping"), ("lawn", "landscaping"),
                                 ("auto", "auto"), ("mechanic", "auto"), ("remodel", "remodel"), ("contractor", "remodel")) if s in t and k in W.TRADES), "")
 
 

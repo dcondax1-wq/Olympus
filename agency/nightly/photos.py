@@ -4,6 +4,7 @@ public API is open to tools and commercial use (polyhaven.com/our-api, read 2026
 picture; the nightly run never downloads photos.
 
     python -m agency.nightly.photos <folder for the big 360 files> [<folder with the renders>]
+    python -m agency.nightly.photos <folder for the big 360 files> --only room-day,mirror-room      (adds these, leaves the others alone)
 """
 from __future__ import annotations
 
@@ -31,6 +32,9 @@ SHOTS = {
  "green-wall": ("photo_studio_loft_hall", -62, -2, 84, -50, 1.08, 1.0),
 
     "sun-room": ("lebombo", 66, -6, 90, 60, 1.05, .9),
+    # one dining room at noon and at night, turned so table and fireplace sit in the same place; and a bright room with a mirror
+    "room-day": ("warm_restaurant", -146, -7, 84, -152, 1.0, .9), "room-night": ("warm_restaurant_night", -154.5, -7, 84, -160.5, .8, .62), "room-window": ("warm_restaurant", -8, -6, 84, -2, 1.0, .95),
+    "mirror-room": ("brown_photostudio_01", -52, -4, 84, -62, 1.08, .9),
 }
 # a sign with a name on it is painted over with the stone beside it: (left, top, right, bottom, how far to the left the stone is taken)
 PATCH = {("hvac-hearth", "w"): (292, 416, 365, 452, 76), ("hvac-hearth", "p"): (279, 566, 338, 597, 60)}
@@ -73,12 +77,13 @@ def main(argv):
     import numpy as np
     from PIL import Image, ImageEnhance, ImageOps, ImageFilter
     Image.MAX_IMAGE_PIXELS = None
-    big, ren = argv[0], argv[1] if len(argv) > 1 else ""
+    only = argv[argv.index("--only") + 1].split(",") if "--only" in argv else []
+    big, ren = argv[0], argv[1] if len(argv) > 1 and not only else ""
     os.makedirs(OUT, exist_ok=True)
-    for f in os.listdir(OUT):
+    for f in [] if only else os.listdir(OUT):
         if f.endswith((".webp", ".json")):
             os.remove(os.path.join(OUT, f))
-    credits = {}
+    credits = json.load(open(os.path.join(OUT, "credits.json"), encoding="utf-8"))["photos"] if only else {}
 
     def save(im, name, cut):
         im = im.filter(ImageFilter.UnsharpMask(1.0, 35, 3))
@@ -90,6 +95,8 @@ def main(argv):
 
     cache = {}
     for name, (sc, yaw, pitch, fov, yawp, br, sat) in SHOTS.items():
+        if only and name not in only:
+            continue
         if sc not in cache:
             cache.clear()
             cache[sc] = np.asarray(Image.open(scene(sc, big)).convert("RGB"))
@@ -115,7 +122,7 @@ def main(argv):
         save(im.crop((x, 0, x + w, 1000)).resize((720, 1200), Image.LANCZOS), name, "p")
         credits[name] = {"source": "our own Blender render with Poly Haven models and textures", "license": "CC0"}
     # the pencil version of a finished room (the "drawing becomes the kitchen" look)
-    for name in ("kitchen", "wood-kitchen"):
+    for name in () if only else ("kitchen", "wood-kitchen"):
         for cut in ("w", "p"):
             g = ImageOps.grayscale(Image.open(os.path.join(OUT, f"{name}-{cut}.webp")))
             g = g.filter(ImageFilter.MedianFilter(3))

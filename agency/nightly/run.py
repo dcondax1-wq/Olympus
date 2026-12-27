@@ -40,9 +40,10 @@ SKIP_DAYS = 30         # a skipped one is deleted after 30 days
 OLD_DAYS = 120         # an undecided one is deleted after 120 days (say "keep" for every draft you show somebody)
 ABC = "abcdefghijkmnpqrstuvwxyz23456789"
 LABEL = {"roofing": "Roofing", "hvac": "Heating and cooling", "plumbing": "Plumbing", "electrical": "Electrical", "remodel": "Remodeling",
-         "painting": "Painting", "landscaping": "Landscaping", "auto": "Auto repair"}
+         "painting": "Painting", "landscaping": "Landscaping", "auto": "Auto repair", "dental": "Dentist", "salon": "Hair salon", "barber": "Barber", "restaurant": "Restaurant"}
 IDEA = {"storm": "Slide the storm off the roof", "dial": "Turn the heat up", "asks": "Tap what is wrong, get what to do", "switch": "One switch lights the house",
-        "pencil": "Pull the drawing off the finished room", "seasons": "Four seasons, one yard", "poster": "Their name, wall to wall", "swatch": "Tap a color, the room changes"}
+        "pencil": "Pull the drawing off the finished room", "seasons": "Four seasons, one yard", "poster": "Their name, wall to wall", "swatch": "Tap a color, the room changes",
+        "arch": "A two-minute brushing clock made of teeth", "comb": "Comb the hair on the screen", "table": "Pick the hour, the room goes from noon to night"}
 NEVER = "Nothing was sent. Nobody was called. You decide."
 
 
@@ -163,7 +164,7 @@ def near(P, L) -> list:
 
 def look_for(d, L, tonight) -> tuple:
     past = [i["look"] for i in d["items"]]
-    ok = [k for k in W.TRADES[L["key"]]["looks"] if k not in tonight] or [k for k in LK.LOOKS if k not in tonight and k in ("asks", "poster")] or ["poster"]
+    ok = [k for k in W.TRADES[L["key"]]["looks"] if k not in tonight] or (list(W.TRADES[L["key"]]["looks"]) if W.TRADES[L["key"]].get("visit") else [k for k in LK.LOOKS if k not in tonight and k in ("asks", "poster")] or ["poster"])
     k = min(ok, key=lambda x: (past.count(x) if x in past else -1, ok.index(x)))
     return k, past.count(k)
 

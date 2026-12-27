@@ -8,6 +8,9 @@
   seasons  landscaper   four seasons, one yard
   poster   auto shop    the name as big as the garage door
   swatch   painter      tap a colour, the wall changes
+  arch     dentist      a mouth of teeth is a two-minute brushing clock
+  comb     salon/barber hair hangs down the screen: comb it, colour it (salon) or cut it (barber)
+  table    restaurant   say how many and when: the room goes from noon to night, and the call button carries the sentence
 
 page(biz, look) -> one HTML file: inline CSS + JS, pictures and fonts from ../kit/ only, works without JS, with reduced motion and with
 a keyboard. biz: name, trade (words.TRADES key), town, state, phone10, phone, week (hours or None), towns (nearby), seed.
@@ -19,7 +22,7 @@ import re
 
 from agency.nightly import words as W
 
-LOOKS = ("storm", "dial", "asks", "switch", "pencil", "seasons", "poster", "swatch")
+LOOKS = ("storm", "dial", "asks", "switch", "pencil", "seasons", "poster", "swatch", "arch", "comb", "table")
 E = lambda s: html.escape(str(s or ""), quote=True)  # noqa: E731
 TPL = False      # True while agency/nightly/export.py writes the same looks as templates for the finished client sites ([[name]] and so on)
 
@@ -85,6 +88,9 @@ def hours(b, none="Hours go here. Tell us when you answer the phone."):
 def faq(T, b):
     if TPL:
         return "[[faq]]"
+    if T.get("visit"):
+        q = T["faq"] + [("Where are you?", f"In {b['town']}. The exact address goes here, with a link that opens the map."), ("What does it cost to ask?", "A phone call costs nothing.")]
+        return "".join(f"<details{' open' if i == 0 else ''}><summary>{E(a)}</summary><p>{E(z)}</p></details>" for i, (a, z) in enumerate(q))
     q = T["faq"] + [("Where do you work?", f"In {b['town']} and the towns around it" + (f": {', '.join(b['towns'][:5])}. " if b["towns"] else ". ") + "Not sure if you are too far out? Call and ask."),
                     ("What does it cost to ask?", f"A phone call costs nothing. {b['name']} can put the price of a first visit here, so nobody has to wonder.")]
     return "".join(f"<details{' open' if i == 0 else ''}><summary>{E(a)}</summary><p>{E(z)}</p></details>" for i, (a, z) in enumerate(q))
@@ -140,7 +146,7 @@ h2{font-weight:900;text-transform:uppercase;font-size:clamp(44px,7vw,104px);line
 
 
 def end(b, line, cls="end"):
-    near = "[[near]]" if TPL else f"<p style=\"max-width:44ch\">We work in {E(b['town'])}" + (f", {E(', '.join(b['towns'][:7]))}" if b["towns"] else "") + " and close by.</p>"
+    near = "[[near]]" if TPL else f"<p style=\"max-width:44ch\">You find us in {E(b['town'])}. The address and the parking go here.</p>" if W.TRADES[b["trade"]].get("visit") else f"<p style=\"max-width:44ch\">We work in {E(b['town'])}" + (f", {E(', '.join(b['towns'][:7]))}" if b["towns"] else "") + " and close by.</p>"
     return f'<section class="{cls}" id="call"><div class="w"><h2>{E(line)}</h2><a class="big" href="tel:+1{b["phone10"]}">{E(b["phone"])}</a><div class="two" style="margin-top:28px">{near}<div>{hours(b)}</div></div></div></section>'
 
 
@@ -297,7 +303,119 @@ section,.end{transition:background .6s,color .6s}.call{border-radius:60px}.hero 
     return css, body, js
 
 
-MAKE = {"storm": storm, "dial": dial, "asks": asks, "switch": switch, "pencil": pencil, "seasons": seasons, "poster": poster, "swatch": swatch}
+def arch(b, T, v):
+    from math import atan2, cos, degrees, pi, sin
+    pal = [("#fff6f2", "#3a0f23", "#ff8d80", "#ffb3a7"), ("#f3fbf9", "#0d3036", "#59cdb9", "#8fe0d1"), ("#f6f6ff", "#1c1f4d", "#8fa4ff", "#b6c4ff")][v % 3]
+    css = fonts(("F", "familjen-grotesk", "400 700")) + f":root{{--bg:{pal[0]};--ink:{pal[1]};--hot:{pal[1]};--on:#fff;--gum:{pal[2]};--soft:{pal[3]};--nb:{pal[1]};--d:'F',sans-serif;--t:'F',sans-serif}}" + BASE + """
+.hero{background:var(--gum);grid-template-rows:auto 1fr}.top{position:relative}.say{display:grid;gap:18px;align-content:start;padding:6px 0 26px}.say h1{font-weight:700;font-size:clamp(42px,6.4vw,104px);letter-spacing:-.045em;line-height:.94;max-width:9ch}
+.mouth{position:relative;width:min(100%,56svh,700px);margin-inline:auto;aspect-ratio:1/1}.mouth svg{display:block;width:100%;height:100%;overflow:visible}.mouth rect{fill:#e9d9a4;transition:fill .5s,transform .5s cubic-bezier(.2,1.6,.4,1);transform-box:fill-box;transform-origin:center}.mouth rect.on{fill:#fff;transform:scale(1.09)}
+.mid{position:absolute;inset:27% 24%;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;color:#fff}.clock{font-weight:700;font-size:clamp(60px,10svh,116px);line-height:.9;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.mid button{appearance:none;border:0;border-radius:60px;background:#fff;color:var(--ink);font-weight:700;min-height:50px;padding:0 26px}.where{font-weight:500;font-size:17px;line-height:1.25;min-height:2.5em;max-width:12ch;display:grid;align-content:center;text-wrap:balance}
+.call{border-radius:60px}h2{font-weight:700;letter-spacing:-.04em;line-height:.98;font-size:clamp(36px,5.4vw,76px)}.srv{list-style:none;padding:0;margin-top:44px;display:grid}.srv li{padding:24px 0;border-top:2px solid var(--ink);display:grid;gap:6px}.srv h3{font-size:clamp(26px,2.6vw,38px);letter-spacing:-.03em}.srv p{font-size:19px;max-width:46ch}
+.gum{background:var(--soft)}.two{display:grid;gap:36px}.now{list-style:none;padding:0;display:grid;gap:12px;margin-top:40px}.now li{background:#fff;border-radius:12px 12px 44px 44px;padding:28px 28px 34px}.now h3{font-size:24px;letter-spacing:-.02em;margin-bottom:8px}
+.steps{list-style:none;padding:0;display:grid;gap:26px}.steps h3{font-size:32px;letter-spacing:-.03em}.slot{border-radius:16px}.end{background:var(--ink);color:#fff}.end .slot{border-color:#ffffff66}.big{letter-spacing:-.05em}
+@media(min-width:900px){.top{position:absolute}.hero{grid-template-rows:1fr;height:min(calc(100svh - 34px),1000px)}.say{grid-template-columns:1fr 1fr;align-items:center;align-content:center;padding:84px 0 24px;gap:40px}.mouth{width:min(100%,82svh)}.tx{display:grid;gap:30px;justify-items:start}.srv li{grid-template-columns:1fr 1fr;align-items:baseline}.two{grid-template-columns:1fr 1fr;gap:72px}.now{grid-template-columns:1fr 1fr;gap:18px}}
+@media(max-width:899.98px){.say{align-content:space-evenly}.say h1{max-width:12ch}.tx p{display:none}}"""
+    # the mouth: 28 teeth on two arches, big ones at the back
+    size = [44, 38, 40, 42, 44, 52, 50]                                             # from the middle to the back
+    teeth = []
+    for low in (0, 1):
+        half, a = [], .5 * size[0]
+        for i, w in enumerate(size):
+            half.append(a)
+            a += (w + (size[i + 1] if i < 6 else 0)) / 2 + 7
+        for side in (-1, 1):
+            for i, w in enumerate(size):
+                t = side * half[i] / (a + 6) * (pi / 2 * .93)                       # 0 = middle of the row, +-90 degrees = the corner of the mouth
+                x, y = 300 + 238 * sin(t), 300 - 252 * cos(t)
+                r = degrees(atan2(238 * sin(t) * 1.0, 252 * cos(t)))
+                h = (76, 70, 74, 66, 62, 60, 56)[i]
+                if low:
+                    y, r = 600 - y, 180 - r
+                teeth.append((low, side, i, f'<g transform="rotate({r:.1f} {x:.1f} {y:.1f})"><rect x="{x - w / 2:.1f}" y="{y - h / 2:.1f}" width="{w}" height="{h}" rx="15"/></g>'))
+    order = sorted(teeth, key=lambda q: (q[0], (q[1] * (q[2] + .5)) * (1 if not q[0] else -1)))     # upper left to upper right, lower right to lower left: once around
+    svg = '<svg viewBox="0 0 600 600" aria-hidden="true"><ellipse cx="300" cy="300" rx="288" ry="298" fill="var(--soft)"/><ellipse cx="300" cy="300" rx="226" ry="240" fill="var(--ink)"/>' + "".join(q[3] for q in order) + "</svg>"
+    body = f"""<div class="hero">{top(b)}<div class="say w"><div class="tx"><h1>{E(T['head'][v % 2])}</h1><p style="font-size:20px;max-width:34ch">Press start and brush until every tooth is white. Everything after that is our job.</p><a class="call" href="tel:+1{b['phone10']}">Call {E(b['phone'])}</a></div>
+<div class="mouth">{svg}<div class="mid"><span class="clock" id="cl" role="timer">2:00</span><span class="where" id="wh" aria-live="polite">Outside, inside, on top</span><button type="button" id="go">Start</button></div></div></div></div>
+<section id="services"><div class="w"><h2>And the part you cannot do at home</h2><ul class="srv">{rows(T['services'])}</ul></div></section>
+<section class="gum"><div class="w"><h2>What people call about</h2><ul class="now">{rows(T['calls'])}</ul></div></section>
+<section><div class="w two"><h2>Your first visit</h2><ol class="steps">{rows(T['steps'])}</ol></div></section>
+<section id="prices" style="padding-top:0"><div class="w two"><div><h2>The price comes first</h2><p style="margin-top:22px;font-size:21px;max-width:42ch">{E(T['price'])}</p></div><p class="slot">Your reviews go here, word for word, with a link to where people wrote them.</p></div></section>
+<section class="gum" id="questions"><div class="w two"><h2>Before you come</h2><div>{faq(T, b)}</div></div></section>
+{end(b, T['ask'] + '.')}"""
+    js = ("(function(){var r=[].slice.call(document.querySelectorAll('.mouth rect')),c=document.getElementById('cl'),w=document.getElementById('wh'),g=document.getElementById('go'),n=r.length,on=0,t0=0,last='',W=['Top left','Top right','Bottom right','Bottom left'];"
+          "function lit(k){r.forEach(function(x,i){x.classList.toggle('on',i<k)})}function say(s){if(s!==last){last=s;w.textContent=s}}function show(s){c.textContent=Math.floor(s/60)+':'+('0'+s%60).slice(-2)}"
+          "function tick(){if(!on)return;var s=(Date.now()-t0)/1000;if(s>=120){on=0;lit(n);show(0);say('Done. Same again tonight.');g.textContent='Again';return}show(Math.ceil(120-s));lit(Math.floor(s/120*n)+1);say(W[Math.floor(s/30)]);setTimeout(tick,200)}"
+          "g.addEventListener('click',function(){demo=0;if(on){on=0;g.textContent='Start';lit(0);show(120);say('Outside, inside, on top');return}on=1;t0=Date.now();g.textContent='Stop';tick()});"
+          "var demo=1;if(matchMedia('(prefers-reduced-motion:reduce)').matches){lit(n);return}var i=0;setTimeout(function f(){if(!demo)return;lit(++i);if(i<n)setTimeout(f,70)},700)})();")
+    return css, body, js
+
+
+def comb(b, T, v):
+    cut = T["mode"] == "length"
+    pal = [("#f7efe9", "#2a1712", "#8c2f1b"), ("#eef0ea", "#1c231b", "#3d5a2c"), ("#f5edf1", "#2b1220", "#8a1f56")][v % 3] if not cut else [("#e9e4da", "#191512", "#a3341c"), ("#e3e7e6", "#101d22", "#0f5e74"), ("#ece7dc", "#17190f", "#4d5f14")][v % 3]
+    css = fonts(("K", "krona-one", "400"), ("F", "figtree", "300 900")) + f":root{{--bg:{pal[0]};--ink:{pal[1]};--hot:{pal[2]};--on:#fff;--nb:{pal[1]};--d:'K',sans-serif;--t:'F',sans-serif}}" + BASE + """
+.hero{grid-template-rows:minmax(0,1fr) auto;touch-action:pan-y}.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}.hero::before{content:"";position:absolute;inset:0 0 44%;background:repeating-linear-gradient(90deg,#5a3626 0 3px,#6f4531 3px 5px,#4a2a1d 5px 8px)}.hero.ok::before{display:none}
+.top{z-index:4;color:#fff;background:linear-gradient(180deg,#000b,#0000);padding-bottom:44px}.top b{font-size:clamp(18px,1.7vw,24px);line-height:1.2}.say{position:relative;z-index:3;grid-row:2;padding:0 0 26px;display:grid;gap:18px;pointer-events:none}.say>*,.say a,.say button{pointer-events:auto}.say h1{font-weight:400;font-size:clamp(33px,5.2vw,84px);letter-spacing:-.045em;line-height:1.02;max-width:13ch}
+.chips{display:flex;gap:10px;flex-wrap:wrap}.chips button{appearance:none;border:0;border-radius:50%;width:52px;height:52px;padding:0;box-shadow:inset 0 0 0 2px #fff,0 0 0 1px #0003}.chips button[aria-pressed=true]{box-shadow:inset 0 0 0 3px #fff,0 0 0 4px var(--ink)}.chips.w3 button{width:auto;height:52px;border-radius:60px;padding:0 22px;font-weight:700;background:transparent;box-shadow:inset 0 0 0 2px var(--ink)}.chips.w3 button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.call{border-radius:60px}h2{font-weight:400;letter-spacing:-.045em;font-size:clamp(29px,4vw,58px);line-height:1.08;max-width:18ch}.srv{list-style:none;padding:0;margin-top:44px;display:grid;gap:40px}.srv li{padding-left:22px;border-left:6px solid var(--hot)}.srv h3{font-weight:400;font-size:clamp(21px,1.9vw,27px);letter-spacing:-.03em;margin-bottom:10px}.srv p{font-size:19px;max-width:40ch}
+.ink{background:var(--ink);color:var(--bg)}.two{display:grid;gap:36px}.two>img{width:100%;height:100%;min-height:300px;max-height:640px;object-fit:cover}.two>div:only-child{grid-column:1/-1}.now{list-style:none;padding:0;display:grid;gap:30px;margin-top:40px}.now h3{font:700 23px/1.25 var(--t);margin-bottom:6px}.steps{list-style:none;padding:0;display:grid;gap:26px;margin-top:34px}.steps h3{font-weight:400;font-size:23px;letter-spacing:-.03em;margin-bottom:4px}
+.end{background:var(--hot);color:#fff}.end .slot{border-color:currentColor}.big{font-weight:400;letter-spacing:-.06em;font-size:clamp(29px,7.4vw,108px)}
+@media(min-width:900px){.hero{height:min(calc(100svh - 34px),1000px)}.low{grid-template-columns:1fr auto;align-items:end;gap:40px;padding-bottom:36px}.act{display:flex;gap:24px;align-items:center}.srv,.now{grid-template-columns:1fr 1fr;gap:44px 72px}.two{grid-template-columns:1fr 1fr;gap:72px;align-items:center}.two>div:only-child .steps{grid-template-columns:repeat(3,1fr);gap:48px}}"""
+    C = [("Dark brown", 18, 34, 17), ("Copper", 16, 66, 38), ("Honey", 36, 54, 56), ("Silver", 210, 6, 70), ("Cherry", 344, 62, 30)]
+    if cut:
+        opts = '<div class="chips w3" role="group" aria-label="How short">' + "".join(f'<button type="button" aria-pressed="{"true" if i == 0 else "false"}" data-l="{n}">{t}</button>' for i, (t, n) in enumerate((("Long", 100), ("Shorter", 62), ("Short", 36)))) + "</div>"
+    else:
+        opts = '<div class="chips" role="group" aria-label="Pick a hair color">' + "".join(f'<button type="button" aria-label="{n}" aria-pressed="{"true" if i == v % 3 else "false"}" data-h="{h},{s},{q}" style="background:hsl({h} {s}% {q}%)"></button>' for i, (n, h, s, q) in enumerate(C)) + "</div>"
+    start = C[0] if cut else C[v % 3]
+    body = f"""<div class="hero" data-hair="{start[1]},{start[2]},{start[3]}"><canvas aria-hidden="true"></canvas>{top(b)}<div class="say w low"><h1>{E(T['head'][v % 2])}</h1><div class="act">{opts}<a class="call" href="tel:+1{b['phone10']}">Call {E(b['phone'])}</a></div></div></div>
+<section id="services"><div class="w"><h2>What we do</h2><ul class="srv">{rows(T['services'])}</ul></div></section>
+<section class="ink"><div class="w two">{flat('mirror-room', 'Example picture: a bright room with a mirror')}<div><h2>{'From the door to the mirror' if cut else 'Before the scissors'}</h2><ol class="steps">{rows(T['steps'])}</ol></div></div></section>
+<section><div class="w"><h2>Say it on the phone</h2><ul class="now">{rows(T['calls'])}</ul></div></section>
+<section id="prices" style="padding-top:0"><div class="w two"><div><h2>What it costs</h2><p style="margin-top:22px;font-size:20px;max-width:42ch">{E(T['price'])}</p></div><p class="slot">Your price list goes here, and your reviews, word for word.</p></div></section>
+<section class="ink" id="questions"><div class="w two" style="align-items:start"><h2>Good to know</h2><div>{faq(T, b)}</div></div></section>
+{end(b, T['ask'] + '.')}"""
+    js = ("(function(){var h=document.querySelector('.hero'),c=h.querySelector('canvas'),x=c.getContext('2d'),R=matchMedia('(prefers-reduced-motion:reduce)').matches,H=h.dataset.hair.split(',').map(Number),T=H.slice(),W,Y,D,S=[],F=[],cut=1,to=1,px=-1,py=0,vx=0,raf=0,last=0;if(!x)return;h.classList.add('ok');"
+          "function rnd(i){var s=Math.sin(i*127.1)*43758.5453;return s-Math.floor(s)}"
+          "function size(){D=Math.min(2,devicePixelRatio||1);W=h.clientWidth;Y=h.querySelector('.say').offsetTop;c.width=W*D;c.height=h.clientHeight*D;var n=Math.round(W/(W<700?2.1:3.2));S=[];for(var i=0;i<n;i++){var r=rnd(i),q=rnd(i+999);S.push({x:(i+.5)/n*W+(q-.5)*6,l:.93+r*.07,w:1.6+q*3.4,s:r,b:0,v:0})}S.sort(function(a,z){return a.s*7%1-z.s*7%1});S.forEach(function(s,i){if(i<n*.42){s.w=W<700?8:12;s.l*=.965;s.u=1}});draw()}"
+          "function draw(){x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,c.height/D);x.lineCap='round';var L=(Y-26)*cut;S.forEach(function(s){var l=L*s.l,g=(s.s-.5)*22;x.strokeStyle='hsl('+(H[0]+(s.s-.5)*8)+' '+H[1]+'% '+Math.max(4,H[2]*(s.u?.62:1)+g*(H[2]>50?.9:.6))+'%)';x.lineWidth=s.w;x.beginPath();x.moveTo(s.x,-8);x.bezierCurveTo(s.x+s.b*.05,l*.35,s.x+s.b*.45+Math.sin(s.s*9)*7,l*.7,s.x+s.b,l);x.stroke()});F.forEach(function(f){x.strokeStyle=f.c;x.lineWidth=f.w;x.beginPath();x.moveTo(f.x,f.y);x.lineTo(f.x+Math.sin(f.a)*f.l,f.y+Math.cos(f.a)*f.l);x.stroke()})}"
+          "function step(t){raf=0;var dt=Math.min(2.2,(t-last)/16.7||1);last=t;var m=0,a=h.clientHeight;S.forEach(function(s){var f=-s.b*.02;if(px>=0){var d=s.x+s.b*Math.min(1,py/Math.max(1,Y*cut))-px,z=Math.exp(-d*d/5200);f+=z*vx*.13}s.v=(s.v+f*dt)*Math.pow(.93,dt);s.b+=s.v*dt;m=Math.max(m,Math.abs(s.v)+Math.abs(s.b)*.02)});vx*=.8;for(var i=0;i<3;i++){var e=T[i]-H[i];H[i]+=e*.09*dt;if(Math.abs(e)>.4)m=9}"
+          "F=F.filter(function(f){f.v+=.55*dt;f.y+=f.v*dt;f.a+=f.r*dt;return f.y<a});if(F.length)m=9;draw();if(m>.06||Math.abs(vx)>.1)go()}function go(){if(!raf){raf=requestAnimationFrame(step)}}function wake(){if(R)return draw();if(!raf){last=performance.now();go()}}"
+          "function mv(e){var b=h.getBoundingClientRect(),n=e.clientX-b.left;if(px>=0)vx+=Math.max(-60,Math.min(60,n-px));px=n;py=e.clientY-b.top;if(py<Y&&!R)wake()}h.addEventListener('pointermove',mv);h.addEventListener('pointerleave',function(){px=-1});h.addEventListener('pointerup',function(e){if(e.pointerType!=='mouse')px=-1});h.addEventListener('pointercancel',function(){px=-1});"
+          "[].forEach.call(h.querySelectorAll('.chips button'),function(k){k.addEventListener('click',function(){[].forEach.call(k.parentNode.children,function(y){y.setAttribute('aria-pressed',y===k)});if(k.dataset.h){T=k.dataset.h.split(',').map(Number);if(R)H=T.slice()}else{var n=k.dataset.l/100,o=cut;cut=n;if(n<o&&!R)S.forEach(function(s,i){if(i%2)return;var L=(Y-26)*s.l;F.push({x:s.x+s.b*n/o,y:L*n,l:L*(o-n)*(.5+s.s*.5),a:0,r:(s.s-.5)*.07,v:s.s*2,w:s.w,c:'hsl('+H[0]+' '+H[1]+'% '+Math.max(4,H[2]+(s.s-.5)*14)+'%)'})})}wake()})});"
+          "size();var ow=innerWidth;addEventListener('resize',function(){if(innerWidth!==ow){ow=innerWidth;size()}});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(size);if(!R)setTimeout(function(){S.forEach(function(s){s.v+=7*Math.sin(s.x/W*3.1)+2*s.s});wake()},900)})();")
+    return css, body, js
+
+
+def table(b, T, v):
+    pal = [("#fbf8f1", "#22301f", "#b3401f"), ("#f7f7f4", "#1b2733", "#96283c"), ("#fbf6f0", "#33201a", "#256247")][v % 3]
+    css = fonts(("N", "tenor-sans", "400"), ("F", "figtree", "300 900")) + f":root{{--bg:{pal[0]};--ink:{pal[1]};--hot:{pal[2]};--on:#fff;--nb:#1c120c;--d:'N',sans-serif;--t:'F',sans-serif}}" + BASE + """
+.hero{--k:0;background:#1c120c;color:#fff;grid-template-rows:1fr auto}.hero .in{opacity:var(--k)}.hero::before{content:"";position:absolute;z-index:1;inset:0;background:#c98a55;mix-blend-mode:multiply;opacity:calc(var(--k)*var(--dim,0))}.hero::after{content:"";position:absolute;z-index:1;inset:0;background:linear-gradient(180deg,#000a 0,#0000 32%,#0000 100%)}.say::before{content:"";position:absolute;z-index:-1;inset:-120px -50vw -40px;background:linear-gradient(180deg,#0000,#000b 45%,#000b)}.top{z-index:5}.top b{font-size:clamp(22px,2.1vw,31px);font-weight:400}
+.say{position:relative;z-index:3;grid-row:2;padding:0 0 18px;display:grid;gap:18px}.say h1{font-weight:400;font-size:clamp(36px,5.6vw,88px);letter-spacing:-.03em;line-height:1;max-width:11ch;text-shadow:0 2px 24px #0009}
+.slip{background:var(--bg);color:var(--ink);padding:18px 18px 20px;display:grid;gap:14px;border-radius:4px}.slip output{font:400 clamp(25px,2.5vw,36px)/1.12 var(--d);display:block;min-height:2.24em}.line{display:flex;align-items:center;gap:10px}.line>span{font-weight:600;flex:1}.line button{appearance:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--ink);background:none;font-size:25px;line-height:1;padding:0}.line b{min-width:1.6em;text-align:center;font-size:23px;font-variant-numeric:tabular-nums}.slip select{font:600 17px/1 var(--t);color:inherit;background:none;border:1.5px solid var(--ink);border-radius:60px;min-height:48px;padding:0 16px;flex:0 1 190px;min-width:0}
+.slip input[type=range]{position:relative;opacity:1;pointer-events:auto;width:100%;height:46px;appearance:none;-webkit-appearance:none;background:none;margin:0}.slip input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#e9c46a,#d9772b 62%,#33203c)}.slip input::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#e9c46a,#d9772b 62%,#33203c)}.slip input::-webkit-slider-thumb{-webkit-appearance:none;width:38px;height:38px;margin-top:-16px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}.slip input::-moz-range-thumb{width:32px;height:32px;border-radius:50%;background:var(--ink);border:4px solid var(--bg);box-shadow:0 0 0 1.5px var(--ink)}
+.call{border-radius:4px}h2{font-weight:400;letter-spacing:-.03em;font-size:clamp(35px,5vw,74px)}.srv{list-style:none;padding:0;margin-top:44px;display:grid;gap:34px}.srv h3{font-weight:400;font-size:clamp(27px,2.6vw,38px);margin-bottom:8px}.srv p{font-size:19px;max-width:40ch}.two{display:grid;gap:36px}.wide img{width:100%;height:clamp(300px,52vw,720px);object-fit:cover}
+.ink{background:var(--ink);color:var(--bg)}.ink .slot{border-color:#ffffff66}.now{list-style:none;padding:0;display:grid;gap:28px;margin-top:40px}.now h3{font:700 22px/1.25 var(--t);margin-bottom:6px}.steps{list-style:none;padding:0;display:grid;gap:26px}.steps h3{font-weight:400;font-size:31px;margin-bottom:4px}.end{background:var(--hot);color:#fff}.end .slot{border-color:currentColor}.big{font-weight:400;letter-spacing:-.045em}
+@media(min-width:900px){.hero{height:min(calc(100svh - 34px),1000px)}.low{grid-template-columns:1fr 410px;align-items:end;padding-bottom:40px}.slip{padding:26px;gap:18px}.srv,.now{grid-template-columns:1fr 1fr;gap:44px 72px}.two{grid-template-columns:1fr 1fr;gap:72px}}"""
+    night = pic("room-night", "", "in", True)
+    if TPL:
+        night = "[[if:nofirst]]" + night + "[[/if]]"
+    times = "11 am, 11:30 am, 12 pm, 12:30 pm, 1 pm, 1:30 pm, 2 pm, 2:30 pm, 3 pm, 3:30 pm, 4 pm, 4:30 pm, 5 pm, 5:30 pm, 6 pm, 6:30 pm, 7 pm, 7:30 pm, 8 pm, 8:30 pm, 9 pm"
+    body = f"""<div class="hero">{pic('room-day', 'A table laid for four by the fireplace', 'out', True)}{night}{top(b, (("Food", "#services"), ("Menu", "#prices"), ("Questions", "#questions"), ("Call", "#call")))}
+<div class="say w low"><h1>{E(T['head'][v % 2])}</h1><div class="slip"><output id="say" aria-live="polite">Table for 2, 7 pm</output><div class="line"><span>People</span><button type="button" id="less" aria-label="One less">&minus;</button><b id="n">2</b><button type="button" id="more" aria-label="One more">+</button></div><div class="line"><label for="day" style="font-weight:600;flex:1">Day</label><select id="day"><option>Today</option><option>Tomorrow</option></select></div><input type="range" id="hour" min="0" max="20" value="16" data-t="{times}" aria-label="Time" aria-valuetext="7 pm"><a class="call" href="tel:+1{b['phone10']}">Call {E(b['phone'])}</a></div></div></div>
+<section id="services"><div class="w"><h2>Eat here, or take it home</h2><ul class="srv">{rows(T['services'])}</ul></div></section>
+<div class="wide">{flat('room-window', 'Example picture. A photo of your own room goes here')}</div>
+<section><div class="w two"><h2>How you get your table</h2><ol class="steps">{rows(T['steps'])}</ol></div></section>
+<section class="ink" id="prices"><div class="w two"><h2>The menu</h2><div><p style="font-size:21px;max-width:42ch;margin-bottom:28px">{'[[menu]]' if TPL else E(T['price'])}</p><p class="slot">Your reviews go here, word for word, with a link to where people wrote them.</p></div></div></section>
+<section><div class="w"><h2>Tell us before you come</h2><ul class="now">{rows(T['calls'])}</ul></div></section>
+<section id="questions" style="padding-top:0"><div class="w two"><h2>Asked at the door</h2><div>{faq(T, b)}</div></div></section>
+{end(b, T['ask'] + '.')}"""
+    js = ("(function(){var h=document.querySelector('.hero'),$=function(i){return document.getElementById(i)},o=$('say'),n=2,d=$('day'),r=$('hour'),t=r.dataset.t.split(', '),go=0,w=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],k=new Date().getDay();for(var i=2;i<7;i++){var p=document.createElement('option');p.textContent=w[(k+i)%7];d.appendChild(p)}"
+          "function light(v){h.style.setProperty('--k',Math.max(0,Math.min(1,(v-9)/7)).toFixed(3))}function s(){var v=+r.value;light(v);r.setAttribute('aria-valuetext',t[v]);$('n').textContent=n;o.textContent='Table for '+n+', '+(d.selectedIndex<2?d.value.toLowerCase():d.value)+' at '+t[v].replace(' ','\u00a0')}"
+          "r.addEventListener('input',function(){go=1;s()});d.addEventListener('change',s);$('less').addEventListener('click',function(){n=Math.max(1,n-1);s()});$('more').addEventListener('click',function(){n=Math.min(20,n+1);s()});r.addEventListener('pointerdown',function(){go=1});s();if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;light(3);var a;requestAnimationFrame(function f(q){if(go)return;a=a||q;var z=Math.min(1,Math.max(0,(q-a-700)/2600));z=z*z*(3-2*z);light(3+13*z);if(z<1)requestAnimationFrame(f)})})();")
+    return css, body, js
+
+
+MAKE = {"storm": storm, "dial": dial, "asks": asks, "switch": switch, "pencil": pencil, "seasons": seasons, "poster": poster, "swatch": swatch, "arch": arch, "comb": comb, "table": table}
 
 
 def page(b: dict, look: str) -> str:

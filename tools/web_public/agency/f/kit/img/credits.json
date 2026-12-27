@@ -127,6 +127,26 @@
    "source": "https://polyhaven.com/a/kiara_interior",
    "license": "CC0",
    "made": "a pencil drawing made from our crop"
+  },
+  "room-day": {
+   "source": "https://polyhaven.com/a/warm_restaurant",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "room-night": {
+   "source": "https://polyhaven.com/a/warm_restaurant_night",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "room-window": {
+   "source": "https://polyhaven.com/a/warm_restaurant",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "mirror-room": {
+   "source": "https://polyhaven.com/a/brown_photostudio_01",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
   }
  }
 }

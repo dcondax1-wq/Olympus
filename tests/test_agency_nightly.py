@@ -35,7 +35,8 @@ def lead(i, name, trade, phone, town="Frederick", **k):
 
 def main():
     # a
-    T = {"Acme Roofing": "roofing", "Joe's Heating & Air": "hvac", "Bay Septic Plumbing": "", "Building Automation Services": "", "Oak Mechanical": "", "Valley Lawn Care": "landscaping"}
+    T = {"Acme Roofing": "roofing", "Joe's Heating & Air": "hvac", "Bay Septic Plumbing": "", "Building Automation Services": "", "Oak Mechanical": "", "Valley Lawn Care": "landscaping",
+         "Willow Street Dental": "dental", "Juniper Hair Salon": "salon", "North Bend Barber Shop": "barber", "Copper Pan Restaurant": "restaurant", "Lucky Dog Grooming Salon": "", "Lotus Nails Salon": "", "Restaurant Supply Co": ""}
     check("a. the name decides the trade, and what we have no words for gets no draft", all(W.trade_key(n, "HVAC" if v == "" else "") == v for n, v in T.items()), {n: W.trade_key(n, "") for n in T})
     check("a. phone-book names are passed over", R.odd_name("Socash Painting Ron") and R.odd_name("Smith O Chris Plumbing") and not R.odd_name("Lebo Plumbing") and not R.odd_name("R J Smith Plumbing & Heating"))
     bad, looks, files = [], set(), set()
@@ -50,7 +51,7 @@ def main():
                 files |= set(re.findall(r"\.\./(kit/[\w/.-]+)", h))
                 if not ("not their official site" in h and "noindex" in h and "<b>&" not in h and h.count("<h1") == 1 and "tel:+13015550142" in h) or re.search(r"https?://(?!www\.w3\.org/2000/svg)|[\u2013\u2014]", h):
                     bad.append((t, k, seed))
-    check("a. every look: draft line, out of search, one headline, the shop's number, no other address, no markup from a name", not bad and len(looks) == 8, (bad[:3], looks))
+    check("a. every look: draft line, out of search, one headline, the shop's number, no other address, no markup from a name", not bad and looks == set(LK.LOOKS), (bad[:3], looks))
     miss = [f for f in files if not os.path.exists(os.path.join(R.WEB, "f", f))]
     cr = json.load(open(os.path.join(R.WEB, "f", "kit", "img", "credits.json")))["photos"]
     pics = {re.sub(r"-[wp]\.webp$", "", f) for f in os.listdir(os.path.join(R.WEB, "f", "kit", "img")) if f.endswith(".webp")}

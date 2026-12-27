@@ -68,17 +68,18 @@ def main() -> int:
 
     # the finished site
     with tempfile.TemporaryDirectory() as t:
-        for i, (trade, look) in enumerate((("roofer", "storm"), ("hvac", "dial"), ("plumber", "asks"), ("electrician", "switch"), ("contractor", "pencil"), ("landscaping", "seasons"), ("auto repair", "poster"), ("painter", "swatch"))):
-            x = {**shop, "trade": trade, "site": {"look": look, "seed": i}}
-            a = G.make(x, f"{t}/{look}")
+        shutil.copyfile(os.path.join(ROOT, "tools", "web_public", "agency", "f", "kit", "img", "room-window-w.webp"), os.path.join(t, "room.webp"))
+        for i, (trade, look) in enumerate((("roofer", "storm"), ("hvac", "dial"), ("plumber", "asks"), ("electrician", "switch"), ("contractor", "pencil"), ("landscaping", "seasons"), ("auto repair", "poster"), ("painter", "swatch"), ("dentist", "arch"), ("salon", "comb"), ("restaurant", "table"))):
+            x = {**shop, "trade": trade, "site": {"look": look, "seed": i}, "photos": ["room.webp"] if look == "table" else []}
+            a = G.make(x, f"{t}/{look}", t)
             y = {k: v for k, v in x.items() if k not in ("sample", "_note")}
             y["domain"] = "shop.test"
-            G.make(y, f"{t}/{look}-live", live=True)
+            G.make(y, f"{t}/{look}-live", t, live=True)
             pre, live = ("".join(open(f"{t}/{d}/{f}", encoding="utf-8").read() for f in a["pages"]) for d in (look, look + "-live"))
             ok(f"{look}: the preview keeps the draft line, the live site has no open place, no example words and every link inside works",
                pre.count("not their official site") == len(a["pages"]) and pre.count("noindex") >= len(a["pages"]) and not re.search(r'class="slot"|not their official|Example picture|\[\[|undefined|made up', live) and live.count("noindex") == 2
                and all(os.path.exists(os.path.join(t, look + "-live", h.lstrip("/"))) for h in set(re.findall(r'(?:href|src|srcset)="(?!https?:|tel:|#|data:)([^"]+)"', live))) and 'data-netlify="true"' in live and not re.search("[\u2013\u2014]", live))
-        for f, why in (({}, "made-up"), ({"sample": None, "email": ""}, "email"), ({"sample": None, "hours": "Mo-Fr 08:00-17:00"}, "every day"), ({"sample": None, "domain": "shop.test", "about": "Licensed and insured."}, "proof")):
+        for f, why in (({}, "made-up"), ({"sample": None, "email": ""}, "email"), ({"sample": None, "hours": "Mo-Fr 08:00-17:00"}, "every day"), ({"sample": None, "domain": "shop.test", "about": "Licensed and insured."}, "proof"), ({"sample": None, "trade": "restaurant", "site": {}}, "own room")):
             try:
                 G.make({k: v for k, v in {**shop, "domain": "shop.test", **f}.items() if v is not None}, t + "/no", live=True)
                 ok(f"no live site: {why}", False)

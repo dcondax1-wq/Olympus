@@ -37,9 +37,10 @@ at 30); your sent / replied / won marks live where you record them (the PC).
 | Your Keep / Skip taps (the page copies this line for you) | `python -m agency.nightly.run decide "keep <code> skip <code>"` |
 
 It takes the best leads with no website, a dead one or a weak one, one per trade a night, never a name that looks like a person, never a
-business twice, and never one whose likely web address already answers (two public DNS services must say "does not exist"). Eight looks, each
+business twice, and never one whose likely web address already answers (two public DNS services must say "does not exist"). Eleven looks, each
 with one idea only its trade could have: slide the storm off the roof, turn the heat up, tap what is wrong, one switch lights the house, pull
-the drawing off the room, four seasons in one yard, the name wall to wall, tap a color. The words are general trade knowledge: no reviews,
+the drawing off the room, four seasons in one yard, the name wall to wall, tap a color, a mouth that is a two-minute brushing clock (dentist), hair you can comb, color
+or cut (salon, barber), a table where the light follows the hour (restaurant). The words are general trade knowledge: no reviews,
 licences, years or prices are invented; the line on top says it is a draft and not their site.
 
 Every draft is opened on four screens before you see it (small phone, phone on a slow line, tablet, computer): speed, weight, cut-off or
@@ -51,6 +52,26 @@ stays, so tap Keep before you show a link to anybody**. New files stop at 9 MB i
 `tools/web_public/agency/nightly/data.json` (no phone, email or street); the phone stands only on the draft itself and on the private sheet
 `data/agency_bot/websites.json`. Shared pictures and fonts: `tools/web_public/agency/f/kit/` (all CC0 from Poly Haven or our own renders,
 fonts OFL; sources in `credits.json`; made once by `agency/nightly/photos.py`).
+
+## From yes to live (agency/golive/ + tools/web_public/agency/live/, 2026-12-27)
+
+After a yes, ONE client file becomes the finished site in the very look of the draft they liked. Nothing is sent and nothing goes online by itself.
+
+| What | Where |
+|---|---|
+| Who stands where and the one next thing | the row "From yes to live" on the Agency page (`agency/live/row.js`, reads the client desk on his phone only) |
+| "Change my hours", "swap this photo" in plain words, before and after, approve, take back | `agency/live/?client=<id>` (made-up shop: `?example=1`) |
+| The finished site as a zip for the host | the same page, "Save the finished site" (only when nothing is missing) |
+| The same on a computer, checked page by page | `python -m agency.golive build <client.json>` |
+| One change on a computer | `python -m agency.golive change <client.json> "Saturday 9 to 1" --yes` |
+| The monthly care page | `python -m agency.golive care <client.json> --month 2027-01` |
+| All papers too (proposal, both invoices, run sheet) | `python -m agency.deliver <client.json>` |
+| The dress rehearsal with a made-up shop, lead to care, about a minute | `python -X utf8 -m agency.golive rehearse` |
+
+A client file never goes into the repo: keep it in `data/agency/` (git-ignored). A site is refused as "live" when it is a made-up shop, when
+an essential is missing (phone, email, town, services, hours for every day, web address; for a restaurant a photo of its own room), or when a
+sentence claims something unproven (licensed, insured, best) until he ticks that he saw the proof. The looks are drawn once, in
+`agency/nightly/looks.py`; after any change there run `python -m agency.nightly.export`. Test: `python -X utf8 -m tests.test_agency_golive`.
 
 ## What one run does
 
