@@ -75,14 +75,14 @@ def field(t):
         q = np.maximum(t - 5.17 - .055 * RAD - .07 * J2, 0); r = 1 - np.exp(-4.0 * q) * (np.cos(3.5 * q) + 4.0 / 3.5 * np.sin(3.5 * q)); h += MT * r
         fast = np.maximum(np.exp(-4.0 * q) * np.sin(3.5 * q) * (4.0**2 / 3.5 + 3.5), 0) * MT; e += .13 * np.minimum(fast, 14) * (J2 > .55)          # the fast ones shine
     if t > 7.3:
-        g = (t - 7.8) * 5.2; dcy = np.exp(-max(t - 7.8, 0) / .8); ring = np.exp(-((RAD - g) / .16)**2) * (t > 7.7) * (RAD > .02)
-        h += .15 * ring * dcy; e += 9 * ring * dcy; stay = np.where(RAD < g, 1, 0) * np.exp(-np.maximum(t - 7.8 - RAD / 5.2, 0) / 1.6); e += CREST * (1.1 + 3 * stay) * ss(-.1, .4, g - RAD)
+        g = (t - 7.8) * 5.2; dcy = np.exp(-max(t - 7.8, 0) / .6) * (1 - float(ss(8.25, 8.75, t))); ring = np.exp(-((RAD - g) / .16)**2) * (t > 7.7) * (RAD > .02)
+        h += .15 * ring * dcy; e += 9 * ring * dcy; stay = np.where(RAD < g, 1, 0) * np.exp(-np.maximum(t - 7.8 - RAD / 5.2, 0) / 1.6); late = float(ss(8.5, 9.6, t)); e += CREST * (1 - late * (1 - ss(3.0, 6.2, MT))) * (1.1 + 3 * stay) * ss(-.1, .4, g - RAD)
         e += 7 * float(ss(7.45, 7.85, t)) * np.exp(-(RAD / .07)**2) * (.8 + .2 * np.cos(2.2 * (t - 7.85)))
     return h.astype(np.float32), e.astype(np.float32)
 def halo(e, t): return (float(.03 + .97 * ss(1.8, 4.2, t)) * .16 * gaussian_filter(e, 1.6) + .16 * gaussian_filter(e, 6) + .10 * gaussian_filter(e, 22)).astype(np.float32)
 
 # ---------- camera and light
-def lead(t): return np.mean([at_head(max(t + q, 0)) for q in np.linspace(-.8, .8, 33)], 0)   # where the wave is, without its zigzag
+def lead(t): return np.mean([at_head(max(t + q, 0)) for q in np.linspace(-1.0, .55, 33)], 0)   # where the wave is, without its zigzag
 KN = [0, .9, 1.9, 2.8, 3.8, 5.2]; OFF = Path(KN, [(-.20, -.76), (-.25, -.95), (-.36, -1.35), (-.46, -2.0), (-.6, -3.4), (-.6, -5.5)]); ZL = Path(KN + [6.7, 8.8, 10.2], np.log([.165, .215, .34, .86, 3.3, 9.4, 9.6, 8.2, 8.1])); FL = Path(KN + [6.7, 8.8, 10.2], np.log([.78, .97, 1.40, 2.2, 4.9, 11.2, 15.5, 18.9, 19.0]))
 KT = [0, 1.7, 3.6, 5.1, 5.9, 6.9, 8.8, 10.2]
 POS = Path(KT, [(-2, -4, 0), (-1.8, -4.2, 0), (-.75, -5.0, 4.0), (.1, -6.9, 9.6), (.8, -11.8, 9.8), (1.7, -14.5, 9.6), (2.5, -18.8, 8.2), (2.6, -19.0, 8.1)])
@@ -102,13 +102,13 @@ def lights(t):
     o = float(ss(1.2, 4.2, t)); g = lead(t); pool = (g[0] * (1 - o), g[1] * (1 - o) - 1.2 * o, .05 + 1.8 * o, 1.0 + 4.6 * o)
     m = float(ss(1.9, 4.0, t))                          # close up: large soft boxes low around the needles, as for a photograph of a watch; from above: long strips
     if m < 1:
-        q = on * (1 - m); c = np.array((-1.55, -2.6, 0)); z = c + (0, 0, 0)
+        q = on * (1 - m) * (1 - .62 * float(ss(1.2, 2.2, t))); c = np.array((-1.55, -2.6, 0)); z = c + (0, 0, 0)
         L += [strip(c + (-1.9, 2.6, 1.0), z, .7, 1.1, 6.0 * q, ICE, pool=pool), strip(c + (2.9, .9, 1.5), z, .25, 2.0, 12 * q, (.78, .90, 1), pool=pool), strip(c + (-2.8, -1.2, .9), z, 1.0, .5, 3.0 * q, COLD, pool=pool)]
-    on *= m
+    on *= m * (.42 + .30 * float(ss(3.4, 4.8, t)))
     if up < 1 and m > 0:
         L += [strip((-9, 13, 7), (0, -2, 0), 14, .7, 34 * on * (1 - up), ICE, pool=pool), strip((8, 6, 9), (0, -2, 0), .7, 9, 24 * on * (1 - up), (.80, .91, 1), pool=pool), strip((-14, -5, 4), (-1, -3, 0), 9, .5, 14 * on * (1 - up), COLD, pool=pool)]
     if up > 0:
-        z = (2.6, 6.4); L += [strip((-14, -7, 8.8), (0, 0, 5), 5.0, 7, 44 * up, (.90, .95, 1), z=z), strip((12, 9, 9.5), (0, 0, 5), 3.0, 9, 46 * up, ICE, z=z), strip((9, -14, 17), (0, 0, 5), 7, 1.0, 1.6 * up, COLD, z=(3.2, 7))]
+        q = float(ss(8.5, 9.6, t)); z = (2.6 + .5 * q, 6.4 + .2 * q); L += [strip((-14, -7, 8.8), (0, 0, 5), 5.0, 7, 44 * up, (.90, .95, 1), z=z), strip((12, 9, 9.5), (0, 0, 5), 3.0, 9, 46 * up, ICE, z=z), strip((9, -14, 17), (0, 0, 5), 7, 1.0, 1.6 * up, COLD, z=(3.2, 7))]
     return L
 
 # ---------- one picture
