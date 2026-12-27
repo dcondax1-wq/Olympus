@@ -423,7 +423,10 @@ def page(b: dict, look: str) -> str:
     low = b["name"].lower()
     if b["trade"] == "hvac" and "plumb" in low:                                   # "Plumbing & Heating": both halves of the name
         T = {**T, "one": "Plumbing and heating", "services": T["services"][:2] + W.TRADES["plumbing"]["services"][:2]}
+    T = {**T, **{k: b[k] for k in ("services", "one", "photos") if b.get(k)}}          # a proven shop: what its own listing shows, not the trade in general
     css, body, js = MAKE[look](b, T, int(b.get("seed") or 0))
+    if b.get("proven"):
+        body = body.replace("Your reviews go here, word for word", "Your real Google reviews go here, word for word")
     pre = "".join(f'<link rel="preload" as="font" type="font/woff2" href="../kit/fonts/{f}.woff2" crossorigin>' for f in re.findall(r"kit/fonts/([\w-]+)\.woff2", css))
     where = b["town"] + (", " + b["state"] if b.get("state") else "")
     return f"""<!doctype html>

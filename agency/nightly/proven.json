@@ -1,0 +1,485 @@
+{
+ "about": "Shops with proof of life. agency/nightly/proof.py reads this; no record here = no draft and no call. Figures as seen on the listing that day.",
+ "shops": [
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-34bef515-f5f2-4c94-8659-",
+   "name": "C&C Plumbing",
+   "town": "Kensington",
+   "trade_key": "plumbing",
+   "rank": 100,
+   "look": "asks",
+   "seed": 0,
+   "listing": [
+    "https://reviews.birdeye.com/cc-plumbing-166523844867361",
+    "https://www.checkbook.org/md/kensington/plumbers/c-and-c-plumbing/ytxju"
+   ],
+   "stars": 4.8,
+   "reviews": 63,
+   "newest": "2026-10-28",
+   "newest_as_shown": "a month ago",
+   "second_source": "Consumers' Checkbook: 38 ratings, 95% \"superior\", newest comment Oct 2, 2026",
+   "trade_seen": [
+    "skilled plumbers",
+    "replaced a water heater",
+    "galvanized pipe replaced with copper",
+    "kitchen water filter",
+    "shower fixtures, faucets and toilets"
+   ],
+   "own_site": "down",
+   "site_name": "ccplumbing.net",
+   "site_note": "ccplumbing.net gave no answer in November and again on Dec 27 (it times out). No other address found.",
+   "praise": [
+    "fair price, and the price that was quoted",
+    "explain the choices and what each one costs",
+    "clean work, quick visits",
+    "a water heater swapped in under two hours"
+   ],
+   "reason": "Their own website ccplumbing.net does not open.",
+   "fact": "I tried to open ccplumbing.net and it never loads, so anyone who looks you up hits a dead page.",
+   "hours": "Mo-Fr 08:00-16:00",
+   "best_hour": "Monday to Friday 8:15 to 9:00, before the crew is out. They close at 4.",
+   "place": "Office address on Knowles Ave, about 45 minutes from Frederick (our estimate).",
+   "open_question": "Type ccplumbing.net into your phone right before you call. If it opens that day, do not say it is down.",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
+    "Whether the number is a landline."
+   ],
+   "services": [
+    [
+     "Water heaters",
+     "The old one out, the new one in, and ready for the inspection."
+    ],
+    [
+     "Pipes",
+     "Old galvanized lines and weeping joints replaced with copper."
+    ],
+    [
+     "Faucets, showers and toilets",
+     "Repaired, or swapped for new ones."
+    ],
+    [
+     "Kitchen water filters",
+     "Put in properly, or put right after a try at home."
+    ]
+   ]
+  },
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-61eac262-42c6-4f66-a1d9-",
+   "name": "BNH Home Services",
+   "town": "Germantown",
+   "trade_key": "plumbing",
+   "rank": 95,
+   "look": "poster",
+   "seed": 0,
+   "listing": [
+    "https://reviews.birdeye.com/bnh-home-services-llc-172500031013131"
+   ],
+   "stars": 5.0,
+   "reviews": 181,
+   "newest": "2026-12-20",
+   "newest_as_shown": "6 days ago",
+   "second_source": "",
+   "trade_seen": [
+    "a plumbing emergency",
+    "installed a water heater",
+    "found the source of a bathroom leak",
+    "a local plumber"
+   ],
+   "own_site": "down",
+   "site_name": "bnhhomeservicesllc.com",
+   "site_note": "bnhhomesvcsllc.com no longer exists. bnhhomeservicesllc.com, the address a directory still gives for them, opens a foreign online casino. No other address found.",
+   "praise": [
+    "comes the same day, even on a weekend",
+    "protects the floor and leaves the place clean",
+    "says what is wrong before starting",
+    "fair price"
+   ],
+   "reason": "The web address listed for them online opens a gambling page.",
+   "fact": "I looked you up, and the web address a directory lists for you opens a gambling page, not your business.",
+   "hours": "Mo-Fr 06:00-19:00; Sa 06:00-17:00; Su 06:00-19:00",
+   "best_hour": "Weekdays 12:00 to 1:00, between jobs. They list seven days a week, but keep Sunday free of sales calls.",
+   "place": "The address looks like a home, not a shop. About 30 minutes from Frederick (our estimate).",
+   "open_question": "Open bnhhomeservicesllc.com yourself before you call. We cannot prove they ever owned it, so say \"listed for you\", not \"your site\".",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
+    "The number may be a cell phone: dial it by hand, never text first."
+   ],
+   "services": [
+    [
+     "Urgent calls",
+     "A leak or a toilet that will not wait until Monday."
+    ],
+    [
+     "Bathroom leaks",
+     "Find the source first, then open only what has to be opened."
+    ],
+    [
+     "Water heaters",
+     "A new one put in, the old one gone."
+    ],
+    [
+     "Toilets and everyday repairs",
+     "Fixed, with the floor covered and the room left clean."
+    ]
+   ]
+  },
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-6e5ca75b-a011-4eb9-b61f-",
+   "also": [
+    "ovt-96ec2982-d2b1-4170-b417-"
+   ],
+   "name": "Foreign Auto Excellence",
+   "town": "Frederick",
+   "trade_key": "auto",
+   "rank": 90,
+   "look": "poster",
+   "seed": 1,
+   "one": "Foreign car repair",
+   "listing": [
+    "https://reviews.birdeye.com/foreign-auto-excellence-inc-156040662006765"
+   ],
+   "stars": 4.8,
+   "reviews": 95,
+   "newest": "2026-02-28",
+   "newest_as_shown": "9 months ago",
+   "second_source": "",
+   "trade_seen": [
+    "Auto Repair in Frederick",
+    "has taken the same car there for years",
+    "oil change",
+    "honest mechanics"
+   ],
+   "own_site": "none",
+   "ruled_out": [
+    "foreignautoexcellence.com",
+    "foreignautoexcellence.net",
+    "foreignauto.com",
+    "foreignauto.net",
+    "faemd.com"
+   ],
+   "site_note": "No website found: one search for the shop, one for its name with other review sites, and the likely addresses. foreignauto.com is another business; faemd.com is an empty parked page.",
+   "praise": [
+    "people come back for years",
+    "explain the work before doing it",
+    "work with a budget",
+    "helped a family that broke down nearby"
+   ],
+   "reason": "No website of their own found, with 95 good reviews and nowhere to send people.",
+   "fact": "You have 4.8 stars from 95 reviews, and I could not find a website for the shop.",
+   "hours": "Mo-Fr 08:00-17:00",
+   "best_hour": "Tuesday to Thursday 10:00 to 11:30, after the morning drop-offs.",
+   "place": "A real shop on Tilco Drive in Frederick, about 10 minutes away.",
+   "open_question": "Ask \"do you have a website I missed?\" first. If yes, thank them and stop.",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
+    "The newest review is 9 months old. One directory snippet says \"Closed\": it most likely means closed at that hour, but we could not confirm it."
+   ],
+   "services": [
+    [
+     "Foreign makes",
+     "Lexus, Subaru, Hyundai and others. Your full list of makes goes here."
+    ],
+    [
+     "Regular service",
+     "Oil changes and the visits that keep a car running for years."
+    ],
+    [
+     "Finding the fault",
+     "We look, we explain what it needs, then you decide."
+    ],
+    [
+     "Broken down nearby",
+     "Call first. We tell you what to do with the car."
+    ]
+   ]
+  },
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-02177b3a-9dfa-4c0c-9016-",
+   "also": [
+    "ovt-5280b33a-bad0-4ae4-b965-"
+   ],
+   "name": "Alford Plumbing & Heating",
+   "town": "Hampstead",
+   "trade_key": "plumbing",
+   "rank": 85,
+   "look": "poster",
+   "seed": 2,
+   "one": "Plumbing and heating",
+   "photos": [
+    "boiler",
+    "bath",
+    "wrench"
+   ],
+   "listing": [
+    "https://reviews.birdeye.com/alford-plumbing-heating-166942725321081",
+    "https://www.bestprosintown.com/md/hampstead/alford-plumbing-and-heating-/"
+   ],
+   "stars": 4.9,
+   "reviews": 119,
+   "newest": "2026-01-28",
+   "newest_as_shown": "10 months ago",
+   "second_source": "",
+   "trade_seen": [
+    "Plumbing & Heating",
+    "came quickly after a water heater died",
+    "water heater and expansion tank replaced"
+   ],
+   "own_site": "down",
+   "site_name": "alfordplumbingandheating.com",
+   "site_note": "alfordplumbingandheating.com shows \"Site not found: this site is not published\" (in November and again on Dec 27). No other address found; alfordplumbing.com is a company in Tennessee.",
+   "praise": [
+    "quick when the hot water is gone",
+    "arrives with everything needed",
+    "always professional",
+    "goes out of the way for old customers"
+   ],
+   "reason": "Their own website says \"Site not found\".",
+   "fact": "I opened alfordplumbingandheating.com and it only says \"Site not found\".",
+   "hours": "Mo-Su 07:00-22:00",
+   "best_hour": "Weekdays 8:00 to 9:00.",
+   "place": "1916 Hanover Pike per the listing. About 55 minutes from Frederick (our estimate): farther than you asked for.",
+   "open_question": "A second directory shows another Hampstead address. Ask which one belongs on the site.",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
+    "The newest review is 10 months old, close to our limit of 12.",
+    "What heating work they do: only their name says heating, so the draft leaves a place for it."
+   ],
+   "services": [
+    [
+     "Water heaters",
+     "No hot water? A new one, with the parts already on the truck."
+    ],
+    [
+     "Expansion tanks",
+     "Checked, and replaced when they are done."
+    ],
+    [
+     "Plumbing repairs",
+     "The usual trouble in a house, looked at and fixed."
+    ],
+    [
+     "Heating",
+     "Your heating work goes here, in your own words."
+    ]
+   ]
+  },
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-4bca8ecf-6531-4303-b6d1-",
+   "name": "Smith & Son Automotive",
+   "town": "Hagerstown",
+   "trade_key": "auto",
+   "rank": 80,
+   "look": "asks",
+   "seed": 1,
+   "listing": [
+    "https://reviews.birdeye.com/smith-son-automotive-156042966915326",
+    "https://surecritic.com/reviews/smith-and-son-automotive"
+   ],
+   "stars": 5.0,
+   "reviews": 81,
+   "newest": "2026-08-28",
+   "newest_as_shown": "3 months ago",
+   "second_source": "SureCritic: 4.9 from 154 older reviews; the shop no longer uses that service",
+   "trade_seen": [
+    "Auto Repair in Hagerstown",
+    "tire noise found the same day",
+    "bent tail pipe fixed",
+    "coolant trouble fixed for a traveler",
+    "repairs and preventive maintenance"
+   ],
+   "own_site": "facebook_only",
+   "ruled_out": [
+    "smithsonautomotive.com",
+    "smithsonautomotive.net",
+    "smithandsonautomotive.com",
+    "smithandsonautomotive.net"
+   ],
+   "site_note": "Only a Facebook page is linked. No website found in the search or under the likely addresses.",
+   "praise": [
+    "honest about what the car does not need",
+    "sends pictures of what they found",
+    "often done the same day",
+    "fair price"
+   ],
+   "reason": "No website of their own found, only a Facebook page.",
+   "fact": "You have 5 stars from 81 reviews, and all I could find is a Facebook page, no website.",
+   "hours": "Mo-Fr 07:30-17:00",
+   "best_hour": "Tuesday to Thursday 10:00 to 11:30, after the morning drop-offs.",
+   "place": "A real shop on Greencastle Pike, about 35 minutes from Frederick (our estimate).",
+   "open_question": "An older profile calls them a NAPA AutoCare Center. Ask if that is still true before it goes on the site.",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
+    "Facebook was not opened (it wants a sign-in)."
+   ],
+   "services": [
+    [
+     "Noises and vibration",
+     "Tires, exhaust, whatever it is. We look until we find it, and can send you pictures."
+    ],
+    [
+     "Exhaust",
+     "A tail pipe that is bent, loose or rusted through. Sometimes it is a small fix, and then we say so."
+    ],
+    [
+     "Cooling system",
+     "Running hot or losing coolant, at home or on the way through Hagerstown. Stop early and call."
+    ],
+    [
+     "Preventive maintenance",
+     "The small visits that save the big ones. We tell you what can wait and what should not."
+    ]
+   ]
+  },
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-21778706-bcf4-4292-96f4-",
+   "name": "Minivan Maintenance",
+   "town": "Rockville",
+   "trade_key": "auto",
+   "rank": 60,
+   "spare": true,
+   "listing": [
+    "https://reviews.birdeye.com/minivan-maintenance-149367952103628"
+   ],
+   "stars": 5.0,
+   "reviews": 23,
+   "newest": "2026-10-28",
+   "newest_as_shown": "a month ago",
+   "second_source": "Consumers' Checkbook: 72 ratings, 97% \"superior\", newest Sep 30, 2026",
+   "trade_seen": [
+    "Auto Repair in Rockville",
+    "engine repair, brakes, A/C, auto electrical",
+    "repair shop for vans and other cars"
+   ],
+   "own_site": "down",
+   "site_name": "minivanmaintenance.com",
+   "site_note": "minivanmaintenance.com now sends you to a gambling site. We could not prove the address was theirs.",
+   "praise": [
+    "trusted with the big jobs for decades",
+    "explains every option, no pressure",
+    "fixes more than minivans"
+   ],
+   "reason": "The address with their name opens a gambling site.",
+   "fact": "The web address with your name on it, minivanmaintenance.com, opens a gambling site.",
+   "hours": "Mo-Fr 08:00-17:00",
+   "best_hour": "Tuesday to Thursday 10:00 to 11:30.",
+   "place": "A real shop on East Gude Drive, about 40 minutes from Frederick (our estimate).",
+   "open_question": "Ask if that address was ever theirs.",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened."
+   ],
+   "services": [
+    [
+     "Engine repair",
+     "Find the reason first, then talk about the repair."
+    ],
+    [
+     "Brakes",
+     "Checked, explained and done."
+    ],
+    [
+     "Air conditioning",
+     "Cold air again before the summer trip."
+    ],
+    [
+     "Auto electrical",
+     "Lights, starting, charging and the faults that come and go."
+    ]
+   ]
+  },
+  {
+   "seen": "2026-12-27",
+   "site_checked": "2026-12-27",
+   "chain": false,
+   "complaints": [],
+   "state": "MD",
+   "id": "ovt-fe30e17f-4a1d-4bc7-9b33-",
+   "name": "JES Electric",
+   "town": "Manchester",
+   "trade_key": "electrical",
+   "rank": 55,
+   "spare": true,
+   "listing": [
+    "https://reviews.birdeye.com/jes-electric-llc-167479467603882"
+   ],
+   "stars": 5.0,
+   "reviews": 30,
+   "newest": "2026-07-28",
+   "newest_as_shown": "4 months ago",
+   "second_source": "",
+   "trade_seen": [
+    "electrical system upgraded in a 100-year-old house",
+    "new receptacles, recessed lights, smart lighting"
+   ],
+   "own_site": "none",
+   "ruled_out": [
+    "jeselectric.com",
+    "jeselectric.net",
+    "jeselectricllc.com",
+    "jeselectricmd.com"
+   ],
+   "site_note": "No website found in one search and under the likely addresses.",
+   "praise": [
+    "rewired a whole old house",
+    "lighting done with care"
+   ],
+   "reason": "No website of their own found.",
+   "fact": "You have 5 stars from 30 reviews, and I could not find a website for you.",
+   "hours": "Mo-Fr 07:00-17:00; Sa 09:00-14:00",
+   "best_hour": "Weekdays 12:00 to 1:00.",
+   "place": "The address looks like a home. About an hour from Frederick (our estimate).",
+   "open_question": "Two addresses are listed (Manchester and Hampstead). Ask which is right.",
+   "not_checked": [
+    "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
+    "Only one review could be read in full."
+   ],
+   "services": [
+    [
+     "Old houses",
+     "The electrical system brought up to date, room by room."
+    ],
+    [
+     "Outlets and new lines",
+     "Added where you need them."
+    ],
+    [
+     "Lighting",
+     "Recessed lights, sconces, chandeliers, in and out."
+    ],
+    [
+     "Smart lighting",
+     "Set up so everybody in the house can use it."
+    ]
+   ]
+  }
+ ]
+}

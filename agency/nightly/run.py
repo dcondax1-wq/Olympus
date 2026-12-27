@@ -1,9 +1,10 @@
-"""THE NIGHTLY WEBSITE MAKER: from the bot's best leads to "5 new websites ready" on the Agency page.
+"""THE NIGHTLY WEBSITE MAKER: from proven shops to "5 new websites ready" on the Agency page.
 
     python -m agency.nightly.run pick                     tonight's candidates (names, towns, ids) for a quick web search
     python -m agency.nightly.run make [--reject id,id]    build, check and publish 5 (a rejected business is never offered again)
     python -m agency.nightly.run swap <code> <why>        throw one of tonight's away and build the next best in its place
     python -m agency.nightly.run decide "keep a b skip c" the owner's choices (the line the page copies for him)
+    python -m agency.nightly.run retire                   drafts of shops without proof of life leave the page (files stay)
     python -m agency.nightly.run status
 
 It reads data/agency_bot/leads.json (tools/agency_bot.py writes it, private) and writes
@@ -11,7 +12,7 @@ It reads data/agency_bot/leads.json (tools/agency_bot.py writes it, private) and
   tools/web_public/agency/nightly/data.json            what the page shows: no phone, no email, no street
   tools/web_public/agency/nightly/<code>-p.webp, -c.webp   the two small pictures
   data/agency_bot/websites.json                        the private twin with the phone numbers
-NOTHING here sends, calls, signs up or pays. Rules: a do-not-contact list always wins; no business twice; no draft for a name that looks like a
+NOTHING here sends, calls, signs up or pays. Rules: only shops with PROOF OF LIFE (agency/nightly/proof.py, proven.json), fewer if fewer pass; a do-not-contact list always wins; no business twice; no draft for a name that looks like a
 person; a draft that fails any check is deleted, not repaired; at most 9 MB of new files in 7 days.
 """
 from __future__ import annotations
@@ -30,6 +31,7 @@ import tempfile
 
 from agency import bot as B
 from agency.nightly import looks as LK
+from agency.nightly import proof as PR
 from agency.nightly import words as W
 
 WEB = os.path.join(B.ROOT, "tools", "web_public", "agency")
@@ -52,6 +54,7 @@ class Paths:
         self.web, self.priv = web, priv
         self.f, self.out = os.path.join(web, "f"), os.path.join(web, "nightly")
         self.doc, self.leads, self.sheet = os.path.join(self.out, "data.json"), os.path.join(priv, "leads.json"), os.path.join(priv, "websites.json")
+        self.proven = PR.FILE
 
 
 def load(P) -> dict:
@@ -81,31 +84,19 @@ def odd_name(n: str) -> bool:
 
 
 def candidates(P, d, today, reject=(), limit=4000) -> list:
+    """only shops with PROOF OF LIFE (agency/nightly/proof.py): a phone and a place on the map are not a reason to call anybody"""
     pool = (B.rj(P.leads) or {}).get("leads") or []
     used = {x[0] for x in d["used"]} | set(reject)
     names = {B.name_key(x[2]) for x in d["used"] if len(x) > 2}
-    old = set(B.rj(B.FACTORY_IDS, {}) or {})                                    # a draft from the first website factory already exists
     blocks, state = B.blocklists(), B.rj(os.path.join(P.priv, "state.json")) or {}
-    recent = {}
-    for i in d["items"]:
-        n = days(i["day"], today)
-        if n <= 3:
-            recent[i["trade_key"]] = max(recent.get(i["trade_key"], 0), 10 - 3 * n)     # last night's trades wait a little
     out = []
-    for L in pool:
-        if L["id"] in used or L["id"] in old or L.get("site") not in ("none", "down", "weak") or not L.get("phone"):
+    for L in PR.leads(pool, today, P.proven):
+        ids = {L["id"], *(L["proof"].get("also") or [])}
+        if ids & used or B.name_key(L["clean"]) in names or B.excluded({**L, "also": list(ids)}, blocks, state):
             continue
-        L = {**L, "phone10": B.phone10(L["phone"])}
-        if B.excluded(L, blocks, state) or ((state.get("leads") or {}).get(L["id"]) or {}).get("stage") in ("lost", "skipped", "won", "dnc"):
+        if any(((state.get("leads") or {}).get(i) or {}).get("stage") in ("lost", "skipped", "won", "dnc") for i in ids):
             continue
-        name, key = W.clean_name(L["name"]), W.trade_key(L["name"], L.get("trade"))
-        if not key or not W.says_it(L["name"]) or B.person_like(L["name"]) or odd_name(name) or B.name_key(name) in names:
-            continue
-        if (L.get("conf") or 1) < .6 or L["phone10"][:3] in ("800", "888", "877", "866", "855", "844", "833") or not re.fullmatch(r"[A-Za-z .'\-]{3,24}", L.get("town") or ""):
-            continue
-        s = L["score"] - recent.get(key, 0) + (12 if L["site"] == "down" else 0)
-        out.append({**L, "clean": name, "key": key, "rank": s})
-    out.sort(key=lambda x: (-x["rank"], x.get("miles") or 99, x["id"]))
+        out.append(L)
     return out[:limit]
 
 
@@ -113,9 +104,12 @@ def name_taken(L) -> str:
     """'' = no website found under their likely addresses. A living address we cannot rule out counts as 'maybe theirs': next business please."""
     if L["site"] != "none":
         return ""
+    known = set((L.get("proof") or {}).get("ruled_out") or [])                 # looked at by hand: another business, or an empty page
     full = [x[:-4] for x in B.guess_domains(L["clean"])[:2]]
     town = re.sub(r"[^a-z]", "", L["town"].lower())
     for h in [f + e for f in full for e in (".com", ".net")] + [f + town + ".com" for f in full[:1]]:
+        if h in known:
+            continue
         gone = B.dns_gone(h)
         if gone is not True:
             return h if gone is False else "could not look up " + h
@@ -123,29 +117,21 @@ def name_taken(L) -> str:
 
 
 def choose(P, d, today, reject, n, say=print, have=()) -> list:
-    """the n best: one per trade and look a night, at most two per town, and no address of theirs that already answers"""
-    pool = candidates(P, d, today, reject)
-    best, taken = {}, {x["key"] for x in have}
-    for _ in range(5):                                                          # a few of every trade still open, looked up side by side
-        block = []
-        for L in pool:
-            if L["key"] not in taken and L["key"] not in best and sum(b["key"] == L["key"] for b in block) < 3:
-                block.append(L)
-        if not block:
-            break
-        with cf.ThreadPoolExecutor(8) as ex:
-            found = list(ex.map(name_taken, block))
-        for L, h in zip(block, found):
-            pool.remove(L)
-            if h:
-                say(f"  passed over {L['clean']} ({L['town']}): {h}" + (" exists, maybe theirs" if " " not in h else ""))
-            else:
-                best.setdefault(L["key"], L)
+    """the n best proven shops, at most two per town, and no address of theirs that already answers"""
     out, towns = [], [x["town"] for x in have]
-    for L in sorted(best.values(), key=lambda x: -x["rank"]):
-        if len(out) < n and towns.count(L["town"]) < 2:
-            out.append(L)
-            towns.append(L["town"])
+    for L in candidates(P, d, today, reject):
+        if len(out) >= n:
+            break
+        if towns.count(L["town"]) >= 2:
+            continue
+        h = name_taken(L)
+        if h:
+            say(f"  passed over {L['clean']} ({L['town']}): {h}" + (" exists, maybe theirs" if " " not in h else ""))
+            continue
+        out.append(L)
+        towns.append(L["town"])
+    if len(out) < n:
+        say(f"  only {len(out)} of {n}: no other shop has proof of life. More: python -m agency.nightly.proof find <towns>")
     return out
 
 
@@ -169,20 +155,17 @@ def look_for(d, L, tonight) -> tuple:
     return k, past.count(k)
 
 
+HELLO = "Hi, this is [your name], I build websites for local shops. This is a sales call, can I have twenty seconds?"      # docs/COLD_CALLING_RULES.md part 9
+OFFER = "I already made you a first page, want to see it?"
+
+
 def why_say(L) -> tuple:
-    nm, town, one = L["clean"], L["town"], W.TRADES[L["key"]]["one"].lower()
-    why = [w for w in L["why"] if "email" not in w.lower() and not w.startswith("A phone") and "fully sure" not in w][:3]
-    if L["site"] == "down":
-        first = "I tried to open your website and it did not load for me."
-    elif L["site"] == "weak":
-        first = "I looked at your website and wrote down what makes it hard to use on a phone."
-    else:
-        first = f"I looked for a website for {nm} and could not find one."
-    say = [f"Hi, is this {nm}? I am a web designer here in the area.", first + " So I made a first draft, just to show you what it could be. It is free to look at.",
-           "Can I send you the link? If you do not like it, I delete it."]
-    if L["site"] == "none":
-        why[0:1] = [f"No website found. People who look for {one if one[-1] == 'g' else 'a' + ('n' if one[0] in 'aeiou' else '') + ' ' + one} in {town} on their phone find somebody else."]
-    return why, say
+    p = L["proof"]
+    why = [p["reason"], f"{p['stars']} stars from {p['reviews']} reviews, the newest {p.get('newest_as_shown') or p['newest']} (looked up {p['seen']})."]
+    why += ["People praise: " + ", ".join(p["praise"][:3]) + "."] if p.get("praise") else []
+    why += ["Best hour: " + p["best_hour"]] if p.get("best_hour") else []
+    why += ["Before you call: " + p["open_question"]] if p.get("open_question") else []
+    return why, [HELLO, p["fact"], OFFER]
 
 
 def build(P, d, L, tonight_looks, today) -> dict:
@@ -190,11 +173,13 @@ def build(P, d, L, tonight_looks, today) -> dict:
     while os.path.exists(os.path.join(P.f, code)):
         code = "".join(secrets.choice(ABC) for _ in range(8))
     look, seed = look_for(d, L, tonight_looks)
+    p = L["proof"]
+    look, seed = p.get("look") or look, p.get("seed", seed)
     biz = {"name": L["clean"], "trade": L["key"], "town": L["town"], "state": L.get("state") or "", "phone10": L["phone10"], "phone": B.fmt_phone(L["phone10"]),
-           "week": week(L.get("hours")), "towns": near(P, L), "seed": seed}
+           "week": week(L.get("hours")), "towns": near(P, L), "seed": seed, "proven": True, **{k: p[k] for k in ("services", "one", "photos") if p.get(k)}}
     os.makedirs(os.path.join(P.f, code))
     B.wt(os.path.join(P.f, code, "index.html"), LK.page(biz, look))
-    pk, (why, say) = L.get("package") or {}, why_say(L)
+    pk, (why, say) = B.package_for({**L, "verdict": "no_site"}, {"packages": {x["id"]: x for x in (B.rj(os.path.join(B.ROOT, "agency", "pricebook.json")) or {}).get("packages") or []}}), why_say(L)
     return {"code": code, "id": L["id"], "name": L["clean"], "town": L["town"], "state": biz["state"], "trade": LABEL[L["key"]], "trade_key": L["key"], "site": L["site"],
             "look": look, "idea": IDEA[look], "url": f"f/{code}/", "why": why, "say": say, "setup": pk.get("setup"), "monthly": pk.get("monthly"), "day": today.isoformat(),
             "_phone": biz["phone"], "_phone10": L["phone10"]}
@@ -372,6 +357,21 @@ def swap(P, today, code, why, say=print):
     return make(P, today, 1, say=say)
 
 
+def retire(P, today, say=print) -> int:
+    """drafts of shops without proof leave the page. Their files stay; the shop is marked "not proven" and is not offered again."""
+    d, ok = load(P), {r["id"] for r in PR.load(P.proven) if not PR.problems(r, today)}
+    out = [i for i in d["items"] if i["id"] not in ok and i.get("choice") != "keep"]
+    for i in out:
+        d["items"].remove(i)
+        d.setdefault("not_proven", []).append({"code": i["code"], "name": i["name"], "day": today.isoformat(), "note": "not proven"})
+        for u in d["used"]:
+            if u[0] == i["id"]:
+                u[3:] = ["not proven"]
+        say(f"  off the page, files kept: {i['name']} (not proven)")
+    publish(P, d, today)
+    return len(out)
+
+
 def decide(P, today, line, say=print) -> int:
     d, mode, n = load(P), "", 0
     by = {i["code"]: i for i in d["items"]}
@@ -389,7 +389,7 @@ def decide(P, today, line, say=print) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m agency.nightly.run", description="five draft websites a night; sends nothing")
-    ap.add_argument("what", choices=("pick", "make", "swap", "decide", "status"))
+    ap.add_argument("what", choices=("pick", "make", "swap", "decide", "status", "retire"))
     ap.add_argument("rest", nargs="*")
     ap.add_argument("--n", type=int, default=5)
     ap.add_argument("--reject", default="")
@@ -405,13 +405,15 @@ def main(argv=None) -> int:
         return 2
     if a.what == "pick":
         for L in choose(P, load(P), today, rej, a.n):
-            print(f"{L['id']}  {L['clean']}  |  {L['town']} {L.get('state') or ''}  |  {LABEL[L['key']]}  |  site: {L['site']}  |  score {L['score']}")
+            print(f"{L['id']}  {L['clean']}  |  {L['town']}  |  {LABEL[L['key']]}  |  site: {L['site']}  |  {L['proof']['stars']} from {L['proof']['reviews']}")
     elif a.what == "make":
         d = load(P)
         done = [i for i in d["items"] if i["day"] == today.isoformat() and i.get("choice") != "skip"]
         return 0 if len(done) >= a.n or make(P, today, a.n - len(done), rej) else 1
     elif a.what == "swap":
         swap(P, today, a.rest[0], " ".join(a.rest[1:]) or "not a fit")
+    elif a.what == "retire":
+        retire(P, today)
     elif a.what == "decide":
         return 0 if decide(P, today, " ".join(a.rest)) else 1
     else:

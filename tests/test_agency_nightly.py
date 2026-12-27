@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tests import agora_kit as AK  # noqa: E402
 from agency import bot as B  # noqa: E402
-from agency.nightly import looks as LK, run as R, words as W  # noqa: E402
+from agency.nightly import looks as LK, proof as PR, run as R, words as W  # noqa: E402
 
 check = AK.check
 DAY = dt.date(2026, 12, 26)
@@ -31,6 +31,12 @@ quiet = lambda *a: None  # noqa: E731
 def lead(i, name, trade, phone, town="Frederick", **k):
     return {"id": f"t-{i}", "name": name, "town": town, "trade": trade, "site": "none", "website": "", "score": 150 - i, "why": ["No website: x", "High-ticket trade"],
             "phone": phone, "email": "", "street": "", "hours": k.pop("hours", ""), "package": {"setup": 1500, "monthly": 79}, "lat": 39.41, "lon": -77.41, "state": "MD", "miles": 1, "conf": .9, **k}
+
+
+def proof(L, key, **k):
+    say = {"roofing": "new roof", "hvac": "furnace fixed", "plumbing": "a plumber", "electrical": "electric panel", "painting": "painted", "landscaping": "lawn care"}[key]
+    return {"id": L["id"], "name": L["name"], "town": L["town"], "trade_key": key, "trade_seen": [say], "listing": ["https://example.com/x"], "stars": 4.8, "reviews": 40, "newest": "2026-11-01", "seen": "2026-12-20", "site_checked": "2026-12-20",
+            "own_site": "none", "chain": False, "complaints": [], "praise": ["on time"], "hours": L["hours"], "reason": "No website found.", "fact": "I could not find a website for you.", "services": [["A", "x."], ["B", "y."], ["C", "z."]], "rank": L["score"], **k}
 
 
 def main():
@@ -64,7 +70,20 @@ def main():
         L = [lead(1, "Never Call Roofing", "roofing", "(301) 555-0101"), lead(2, "Good Roofing", "roofing", "(301) 555-0102"), lead(3, "Mary Miller", "HVAC", "(301) 555-0103"),
              lead(4, "Warm Heating", "HVAC", "(301) 555-0104", "Urbana", hours="Mo-Fr 08:00-17:00"), lead(5, "Taken Plumbing", "plumbing", "(301) 555-0105"), lead(6, "Broken Electric", "electrical", "(301) 555-0106", "Thurmont"),
              lead(7, "Second Electric", "electrical", "(301) 555-0107", "Brunswick"), lead(8, "Maybe Painting", "painting", "(301) 555-0108", "Thurmont", conf=.45), lead(9, "Far Lawn Care", "landscaping", "(301) 555-0109", "Middletown")]
-        B.wj(P.leads, {"leads": L, "count": 9})
+        L += [lead(10, "Nobody Knows Plumbing", "plumbing", "(301) 555-0110", "Myersville"), lead(11, "Old Reviews Roofing", "roofing", "(301) 555-0111", "Myersville")]
+        B.wj(P.leads, {"leads": L, "count": 11})
+        keys = {"roofing": "roofing", "HVAC": "hvac", "plumbing": "plumbing", "electrical": "electrical", "painting": "painting", "landscaping": "landscaping"}
+        P.proven = os.path.join(t, "proven.json")
+        pr = {x["name"]: proof(x, keys[x["trade"]]) for x in L if x["name"] not in ("Mary Miller", "Maybe Painting", "Nobody Knows Plumbing")}
+        pr["Old Reviews Roofing"]["newest"] = "2025-10-01"
+        B.wj(P.proven, {"shops": list(pr.values())})
+        good, no = pr["Good Roofing"], lambda **k: PR.problems({**pr["Good Roofing"], **k}, DAY)
+        check("b. proof of life: a proven shop passes, an unknown one does not", PR.problems(good, DAY) == [] and PR.problems(None, DAY) and PR.problems({}, DAY))
+        weak = {"few reviews": no(reviews=9), "4.2 stars": no(stars=4.2), "old": no(newest="2025-12-25"), "future": no(newest="2027-01-05"), "stale look": no(seen="2026-10-01"), "other trade": no(trade_seen=["kitchens"]), "has a site": no(own_site="yes"),
+                "site unchecked": no(site_checked=""), "chain": no(chain=True), "chain name": no(name="Jiffy Lube"), "chain unchecked": no(chain=None), "complaint": no(complaints=["took a deposit"]), "complaints unchecked": no(complaints=None), "fraud words": no(praise=["took my money"]),
+                "no listing": no(listing=[]), "no services": no(services=[])}
+        check("b. every single weak point is enough for a no", all(len(v) == 1 for v in weak.values()), {k: v for k, v in weak.items() if len(v) != 1})
+        check("b. exactly on the line passes", no(reviews=10, stars=4.3, newest="2025-12-26") == [])
         old = (B.blocklists, B.dns_gone, R.judge, R.keep_pictures)
         B.blocklists = lambda *a, **k: {"ids": set(), "phones": {"3015550101"}, "names": set(), "domains": set(), "registry": None}
         B.dns_gone = lambda h, ask=None: not h.startswith("takenplumbing")
@@ -84,6 +103,8 @@ def main():
             got = R.make(P, DAY, 5, say=quiet)
             names = sorted(i["name"] for i in got)
             check("b. do-not-contact, person names, unsure and taken shops are out; a failed draft makes room for the next one", names == ["Far Lawn Care", "Good Roofing", "Second Electric", "Warm Heating"], names)
+            check("b. the call starts with who is calling and that it is a sales call, then the fact, then the offer", all(i["say"][0].startswith("Hi, this is [your name]") and "This is a sales call" in i["say"][0] and i["say"][1] == "I could not find a website for you." and i["say"][2] == R.OFFER and len(i["say"]) == 3 for i in got))
+            check("b. a proven draft shows the services of its own listing and asks for the real Google reviews", all("<h3>A</h3>" in h and "Your reviews go here" not in h and ("Your real Google reviews go here" in h or "Your own yards go here" in h) for h in (open(os.path.join(P.f, i["code"], "index.html")).read() for i in got)))
             check("b. only the good drafts are on disk", sorted(os.listdir(P.f)) == sorted(i["code"] for i in got))
             raw = open(P.doc).read()
             check("b. the public file has no phone, email or street, and no private field", "555-01" not in raw and "_phone" not in raw and not B.public_problems({k: v for k, v in json.loads(raw).items() if k != "used"}))
@@ -104,11 +125,23 @@ def main():
             R.drop(P, "abcdefgh")
             check("c. it only ever deletes a page it made itself", os.path.isdir(os.path.join(P.f, "abcdefgh")))
             d = R.load(P)
+            one = next(i for i in d["items"] if not i.get("choice"))
+            B.wj(P.proven, {"shops": [x for x in pr.values() if x["id"] != one["id"]]})
+            R.retire(P, DAY, say=quiet)
+            d = R.load(P)
+            check("c. a shop that lost its proof leaves the page, its file stays, and it is marked", one["code"] not in [i["code"] for i in d["items"]] and os.path.isdir(os.path.join(P.f, one["code"])) and d["not_proven"][-1]["code"] == one["code"] and next(u for u in d["used"] if u[0] == one["id"])[3] == "not proven")
             d["bytes"] = [[DAY.isoformat(), R.WEEK_CAP]]
             B.wj(P.doc, d)
             check("c. the weekly size cap stops new drafts", R.make(P, DAY, 5, say=quiet) == [])
         finally:
             B.blocklists, B.dns_gone, R.judge, R.keep_pictures = old
+    real = PR.load()
+    check("c. every shop on file passes today's gate", real and not [r["name"] for r in real if PR.problems(r, dt.date.fromisoformat(r["seen"]))])
+    live = json.load(open(os.path.join(R.WEB, "nightly", "data.json")))
+    check("c. nothing on the page without proof", {i["id"] for i in live["items"]} <= {r["id"] for r in real})
+    page = '{"@type":"LocalBusiness","name":"Good Roofing","url":"https://x/1","aggregateRating":{"ratingValue":4.8,"reviewCount":40},"address":{"streetAddress":"1 A St"}},{"@type":"LocalBusiness","name":"Thin Roofing","url":"https://x/2","aggregateRating":{"ratingValue":5,"reviewCount":3},"address":{"streetAddress":"2 A St"}}'
+    got = PR.match([{**x, "town": "frederick"} for x in PR.parse_list(page)], [lead(2, "Good Roofing", "roofing", "(301) 555-0102"), lead(3, "Thin Roofing", "roofing", "(301) 555-0103")])
+    check("c. the finder keeps only shops with enough good reviews, and never writes the proof file", [x["name"] for x in got] == ["Good Roofing"] and "wj(FILE" not in open(PR.__file__).read(), got)
     # d
     js = open(os.path.join(R.WEB, "nightly.js"), encoding="utf-8").read()
     prog = """import {model} from 'file://%s';const N=Date.parse('2026-12-27T12:00:00Z');const I=(c,day,x)=>({code:c,name:c,day,...x});

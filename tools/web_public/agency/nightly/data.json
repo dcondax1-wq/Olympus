@@ -3,163 +3,173 @@
  "kind": "agency-nightly",
  "items": [
   {
-   "code": "3eag4rmb",
-   "id": "ovt-7eabfba3-1199-4b82-b7fe-",
-   "name": "R J Smith Plumbing & Heating",
-   "town": "Frederick",
-   "state": "MD",
-   "trade": "Heating and cooling",
-   "trade_key": "hvac",
-   "site": "none",
-   "look": "dial",
-   "idea": "Turn the heat up",
-   "url": "f/3eag4rmb/",
-   "why": [
-    "No website found. People who look for heating and cooling in Frederick on their phone find somebody else.",
-    "Newly listed on the map this month",
-    "High-ticket trade (HVAC): one job pays for the site"
-   ],
-   "say": [
-    "Hi, is this R J Smith Plumbing & Heating? I am a web designer here in the area.",
-    "I looked for a website for R J Smith Plumbing & Heating and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
-    "Can I send you the link? If you do not like it, I delete it."
-   ],
-   "setup": 1500,
-   "monthly": 79,
-   "day": "2026-12-27",
-   "rank": 156,
-   "check": {
-    "screens": 4,
-    "seconds": 0.9,
-    "kb": 258
-   }
-  },
-  {
-   "code": "acf6e2wj",
-   "id": "ovt-795934c2-9179-479c-9ec6-",
-   "name": "GBS Roofing & Home Improvement",
-   "town": "Keymar",
-   "state": "MD",
-   "trade": "Roofing",
-   "trade_key": "roofing",
-   "site": "none",
-   "look": "storm",
-   "idea": "Slide the storm off the roof",
-   "url": "f/acf6e2wj/",
-   "why": [
-    "No website found. People who look for a roofer in Keymar on their phone find somebody else.",
-    "Newly listed on the map this month",
-    "High-ticket trade (roofing): one job pays for the site"
-   ],
-   "say": [
-    "Hi, is this GBS Roofing & Home Improvement? I am a web designer here in the area.",
-    "I looked for a website for GBS Roofing & Home Improvement and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
-    "Can I send you the link? If you do not like it, I delete it."
-   ],
-   "setup": 1500,
-   "monthly": 79,
-   "day": "2026-12-27",
-   "rank": 154,
-   "check": {
-    "screens": 4,
-    "seconds": 0.2,
-    "kb": 150
-   }
-  },
-  {
-   "code": "62b4yfwx",
-   "id": "ovt-34265feb-ed40-4261-8258-",
-   "name": "Lebo Plumbing",
-   "town": "Glen Burnie",
+   "code": "m9a5uc93",
+   "id": "ovt-34bef515-f5f2-4c94-8659-",
+   "name": "C&C Plumbing",
+   "town": "Kensington",
    "state": "MD",
    "trade": "Plumbing",
    "trade_key": "plumbing",
-   "site": "none",
+   "site": "down",
    "look": "asks",
    "idea": "Tap what is wrong, get what to do",
-   "url": "f/62b4yfwx/",
+   "url": "f/m9a5uc93/",
    "why": [
-    "No website found. People who look for a plumber in Glen Burnie on their phone find somebody else.",
-    "Newly listed on the map this month",
-    "High-ticket trade (HVAC): one job pays for the site"
+    "Their own website ccplumbing.net does not open.",
+    "4.8 stars from 63 reviews, the newest a month ago (looked up 2026-12-27).",
+    "People praise: fair price, and the price that was quoted, explain the choices and what each one costs, clean work, quick visits.",
+    "Best hour: Monday to Friday 8:15 to 9:00, before the crew is out. They close at 4.",
+    "Before you call: Type ccplumbing.net into your phone right before you call. If it opens that day, do not say it is down."
    ],
    "say": [
-    "Hi, is this Lebo Plumbing? I am a web designer here in the area.",
-    "I looked for a website for Lebo Plumbing and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
-    "Can I send you the link? If you do not like it, I delete it."
+    "Hi, this is [your name], I build websites for local shops. This is a sales call, can I have twenty seconds?",
+    "I tried to open ccplumbing.net and it never loads, so anyone who looks you up hits a dead page.",
+    "I already made you a first page, want to see it?"
    ],
    "setup": 1500,
    "monthly": 79,
    "day": "2026-12-27",
-   "rank": 150,
+   "rank": 100,
    "check": {
     "screens": 4,
-    "seconds": 0.2,
+    "seconds": 0.3,
     "kb": 136
    }
   },
   {
-   "code": "4dw8fw4y",
-   "id": "ovt-0a64b4ed-61ea-46c1-b553-",
-   "name": "Green & Son Quality Builders",
-   "town": "Waynesboro",
-   "state": "PA",
-   "trade": "Remodeling",
-   "trade_key": "remodel",
-   "site": "none",
-   "look": "pencil",
-   "idea": "Pull the drawing off the finished room",
-   "url": "f/4dw8fw4y/",
+   "code": "ae4wmqik",
+   "id": "ovt-61eac262-42c6-4f66-a1d9-",
+   "name": "BNH Home Services",
+   "town": "Germantown",
+   "state": "MD",
+   "trade": "Plumbing",
+   "trade_key": "plumbing",
+   "site": "down",
+   "look": "poster",
+   "idea": "Their name, wall to wall",
+   "url": "f/ae4wmqik/",
    "why": [
-    "No website found. People who look for remodeling in Waynesboro on their phone find somebody else.",
-    "High-ticket trade (roofing): one job pays for the site",
-    "A real storefront"
+    "The web address listed for them online opens a gambling page.",
+    "5.0 stars from 181 reviews, the newest 6 days ago (looked up 2026-12-27).",
+    "People praise: comes the same day, even on a weekend, protects the floor and leaves the place clean, says what is wrong before starting.",
+    "Best hour: Weekdays 12:00 to 1:00, between jobs. They list seven days a week, but keep Sunday free of sales calls.",
+    "Before you call: Open bnhhomeservicesllc.com yourself before you call. We cannot prove they ever owned it, so say \"listed for you\", not \"your site\"."
    ],
    "say": [
-    "Hi, is this Green & Son Quality Builders? I am a web designer here in the area.",
-    "I looked for a website for Green & Son Quality Builders and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
-    "Can I send you the link? If you do not like it, I delete it."
+    "Hi, this is [your name], I build websites for local shops. This is a sales call, can I have twenty seconds?",
+    "I looked you up, and the web address a directory lists for you opens a gambling page, not your business.",
+    "I already made you a first page, want to see it?"
    ],
    "setup": 1500,
    "monthly": 79,
    "day": "2026-12-27",
-   "rank": 146,
+   "rank": 95,
    "check": {
     "screens": 4,
     "seconds": 0.3,
-    "kb": 421
+    "kb": 76
    }
   },
   {
-   "code": "tnsxjvpx",
-   "id": "ovt-cf4c59dd-b09c-42d9-875d-",
-   "name": "Sentelle Electric",
-   "town": "Jefferson",
+   "code": "kj6765jz",
+   "id": "ovt-6e5ca75b-a011-4eb9-b61f-",
+   "name": "Foreign Auto Excellence",
+   "town": "Frederick",
    "state": "MD",
-   "trade": "Electrical",
-   "trade_key": "electrical",
+   "trade": "Auto repair",
+   "trade_key": "auto",
    "site": "none",
-   "look": "switch",
-   "idea": "One switch lights the house",
-   "url": "f/tnsxjvpx/",
+   "look": "poster",
+   "idea": "Their name, wall to wall",
+   "url": "f/kj6765jz/",
    "why": [
-    "No website found. People who look for an electrician in Jefferson on their phone find somebody else.",
-    "Newly listed on the map this month",
-    "High-ticket trade (electrical): one job pays for the site"
+    "No website of their own found, with 95 good reviews and nowhere to send people.",
+    "4.8 stars from 95 reviews, the newest 9 months ago (looked up 2026-12-27).",
+    "People praise: people come back for years, explain the work before doing it, work with a budget.",
+    "Best hour: Tuesday to Thursday 10:00 to 11:30, after the morning drop-offs.",
+    "Before you call: Ask \"do you have a website I missed?\" first. If yes, thank them and stop."
    ],
    "say": [
-    "Hi, is this Sentelle Electric? I am a web designer here in the area.",
-    "I looked for a website for Sentelle Electric and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
-    "Can I send you the link? If you do not like it, I delete it."
+    "Hi, this is [your name], I build websites for local shops. This is a sales call, can I have twenty seconds?",
+    "You have 4.8 stars from 95 reviews, and I could not find a website for the shop.",
+    "I already made you a first page, want to see it?"
    ],
    "setup": 1500,
    "monthly": 79,
    "day": "2026-12-27",
-   "rank": 144,
+   "rank": 90,
    "check": {
     "screens": 4,
-    "seconds": 0.2,
-    "kb": 326
+    "seconds": 0.3,
+    "kb": 109
+   }
+  },
+  {
+   "code": "dsu936ah",
+   "id": "ovt-02177b3a-9dfa-4c0c-9016-",
+   "name": "Alford Plumbing & Heating",
+   "town": "Hampstead",
+   "state": "MD",
+   "trade": "Plumbing",
+   "trade_key": "plumbing",
+   "site": "down",
+   "look": "poster",
+   "idea": "Their name, wall to wall",
+   "url": "f/dsu936ah/",
+   "why": [
+    "Their own website says \"Site not found\".",
+    "4.9 stars from 119 reviews, the newest 10 months ago (looked up 2026-12-27).",
+    "People praise: quick when the hot water is gone, arrives with everything needed, always professional.",
+    "Best hour: Weekdays 8:00 to 9:00.",
+    "Before you call: A second directory shows another Hampstead address. Ask which one belongs on the site."
+   ],
+   "say": [
+    "Hi, this is [your name], I build websites for local shops. This is a sales call, can I have twenty seconds?",
+    "I opened alfordplumbingandheating.com and it only says \"Site not found\".",
+    "I already made you a first page, want to see it?"
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 85,
+   "check": {
+    "screens": 4,
+    "seconds": 0.3,
+    "kb": 105
+   }
+  },
+  {
+   "code": "zrbk4t6i",
+   "id": "ovt-4bca8ecf-6531-4303-b6d1-",
+   "name": "Smith & Son Automotive",
+   "town": "Hagerstown",
+   "state": "MD",
+   "trade": "Auto repair",
+   "trade_key": "auto",
+   "site": "none",
+   "look": "asks",
+   "idea": "Tap what is wrong, get what to do",
+   "url": "f/zrbk4t6i/",
+   "why": [
+    "No website of their own found, only a Facebook page.",
+    "5.0 stars from 81 reviews, the newest 3 months ago (looked up 2026-12-27).",
+    "People praise: honest about what the car does not need, sends pictures of what they found, often done the same day.",
+    "Best hour: Tuesday to Thursday 10:00 to 11:30, after the morning drop-offs.",
+    "Before you call: An older profile calls them a NAPA AutoCare Center. Ask if that is still true before it goes on the site."
+   ],
+   "say": [
+    "Hi, this is [your name], I build websites for local shops. This is a sales call, can I have twenty seconds?",
+    "You have 5 stars from 81 reviews, and all I could find is a Facebook page, no website.",
+    "I already made you a first page, want to see it?"
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 80,
+   "check": {
+    "screens": 4,
+    "seconds": 0.3,
+    "kb": 207
    }
   }
  ],
@@ -173,27 +183,57 @@
   [
    "ovt-7eabfba3-1199-4b82-b7fe-",
    "2026-12-27",
-   "R J Smith Plumbing & Heating"
+   "R J Smith Plumbing & Heating",
+   "not proven"
   ],
   [
    "ovt-795934c2-9179-479c-9ec6-",
    "2026-12-27",
-   "GBS Roofing & Home Improvement"
+   "GBS Roofing & Home Improvement",
+   "not proven"
   ],
   [
    "ovt-34265feb-ed40-4261-8258-",
    "2026-12-27",
-   "Lebo Plumbing"
+   "Lebo Plumbing",
+   "not proven"
   ],
   [
    "ovt-0a64b4ed-61ea-46c1-b553-",
    "2026-12-27",
-   "Green & Son Quality Builders"
+   "Green & Son Quality Builders",
+   "not proven"
   ],
   [
    "ovt-cf4c59dd-b09c-42d9-875d-",
    "2026-12-27",
-   "Sentelle Electric"
+   "Sentelle Electric",
+   "not proven"
+  ],
+  [
+   "ovt-34bef515-f5f2-4c94-8659-",
+   "2026-12-27",
+   "C&C Plumbing"
+  ],
+  [
+   "ovt-61eac262-42c6-4f66-a1d9-",
+   "2026-12-27",
+   "BNH Home Services"
+  ],
+  [
+   "ovt-6e5ca75b-a011-4eb9-b61f-",
+   "2026-12-27",
+   "Foreign Auto Excellence"
+  ],
+  [
+   "ovt-02177b3a-9dfa-4c0c-9016-",
+   "2026-12-27",
+   "Alford Plumbing & Heating"
+  ],
+  [
+   "ovt-4bca8ecf-6531-4303-b6d1-",
+   "2026-12-27",
+   "Smith & Son Automotive"
   ]
  ],
  "bytes": [
@@ -216,13 +256,65 @@
   [
    "2026-12-27",
    112532
+  ],
+  [
+   "2026-12-27",
+   48409
+  ],
+  [
+   "2026-12-27",
+   44025
+  ],
+  [
+   "2026-12-27",
+   54120
+  ],
+  [
+   "2026-12-27",
+   70700
+  ],
+  [
+   "2026-12-27",
+   65176
   ]
  ],
- "made": "2026-12-27T05:08:37Z",
+ "made": "2026-12-27T06:51:36Z",
  "day": "2026-12-27",
  "new": 5,
  "headline": "5 new websites ready",
  "never": "Nothing was sent. Nobody was called. You decide.",
  "credit": "Business data (c) OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL)",
- "leads": 115474
+ "leads": 115474,
+ "not_proven": [
+  {
+   "code": "3eag4rmb",
+   "name": "R J Smith Plumbing & Heating",
+   "day": "2026-12-27",
+   "note": "not proven"
+  },
+  {
+   "code": "acf6e2wj",
+   "name": "GBS Roofing & Home Improvement",
+   "day": "2026-12-27",
+   "note": "not proven"
+  },
+  {
+   "code": "62b4yfwx",
+   "name": "Lebo Plumbing",
+   "day": "2026-12-27",
+   "note": "not proven"
+  },
+  {
+   "code": "4dw8fw4y",
+   "name": "Green & Son Quality Builders",
+   "day": "2026-12-27",
+   "note": "not proven"
+  },
+  {
+   "code": "tnsxjvpx",
+   "name": "Sentelle Electric",
+   "day": "2026-12-27",
+   "note": "not proven"
+  }
+ ]
 }

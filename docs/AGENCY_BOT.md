@@ -29,6 +29,17 @@ at 30); your sent / replied / won marks live where you record them (the PC).
 
 ## Five websites a night (agency/nightly/, 2026-12-26)
 
+**Proof of life first (2026-12-27).** No draft and no call without a record in `agency/nightly/proven.json`: a public listing with 10+ reviews, 4.3+ stars, a review from the last
+12 months, the trade in the listing's own words, no working website of their own, no chain, no money complaint, looked at in the last 60 days. Fewer shops pass = fewer drafts.
+
+| What | Command |
+|---|---|
+| Who passes, and why not | `python -X utf8 -m agency.nightly.proof` |
+| Find shops worth a closer look (private list, not proof yet) | `python -X utf8 -m agency.nightly.proof find frederick,hagerstown` |
+| Take drafts without proof off the page (files stay) | `python -m agency.nightly.run retire` |
+
+Then open the listing, search once for a website, and add the shop to `proven.json` by hand.
+
 | What | Command |
 |---|---|
 | Tonight's candidates (to look up by hand or by a web search first) | `python -m agency.nightly.run pick` |
