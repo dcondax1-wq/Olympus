@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-26 20:58 ET",
+ "built": "2026-12-26 23:49 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC: no report reached the cloud",
+ "pc": "PC last reported Dec 26 23:34 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 86,
+  "n": 108,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
+   "The live chart is on the dashboard: Home's Chart button and Trading open it, levels refresh before...",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "JARVIS button: half off the edge where only words are left on a phone; chart look rules in STATE",
-   "Feel test: Bots HQ sits in a closed fold on Trading, open it by finger before the tap",
-   "Five charts and the work report written down; site data as published 19:53 ET",
-   "Wave 12-26 written down: what is live, held and settled; the Do Not Call check rebuilds JARVIS's...",
-   "Site data as published 19:42 ET",
-   "The last hand-ins of the wave: the bottom bar on thirteen new tool pages, Every page in folded..."
+   "Agency wave tonight: the order for eight lanes, first names",
+   "Chart look: the owner picked The analyst, all five charts now built in it",
+   "Chart looks: private page with three live looks, pick asked",
+   "Agency bot 2026-12-26",
+   "Finder round 12-26 21:31 ET: ledger line"
   ]
  },
  "next": {
@@ -367,7 +367,16 @@
   "cause": "never",
   "lesson": "It never worked: a clean 1R loss, the normal cost of the setup. Only worth a look if 3 or more in a row."
  },
- "kalshi": null,
+ "kalshi": {
+  "src": "PC status post (card)",
+  "mode": "paper",
+  "loss_used": 0.0,
+  "loss_stop": 13.75,
+  "last": "WWLWWLWWWW",
+  "bets_total": 55,
+  "won_pct": 65,
+  "line": "K8 (paper): $0 of the $13.75 weekly loss stop used; last 10 bets WWLWWLWWWW; 55 bets so far, 65% won."
+ },
  "calendar": [
   {
    "date": "2026-12-28",
@@ -431,12 +440,10 @@
    "src": "Decide card"
   }
  ],
- "missing": [
-  "PC live numbers: the PC has not reported here"
- ],
+ "missing": [],
  "sources": {
-  "trades": "trade log",
+  "trades": "PC status post, trade log",
   "plan_updated": "2026-12-18",
-  "board_pc": null
+  "board_pc": "Dec 26 23:34 ET"
  }
 }
