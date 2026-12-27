@@ -6,16 +6,28 @@ type: "decisions"
 
 # ZEUS Decisions
 
-> [!question] 1 open
+> [!question] 3 open
 > Answer on the Decide card (Business app). A yes means Claude tests it; nothing live changes without proof.
 
 ## Open
 
 > [!question] ATLAS funded 25K: skip a trade when even 1 contract would risk more than 30% of the room (today it always takes 1)?
-> **Why:** Test planned before the run, on the bot's real size code (research/foundry/s-size-live/RESULT.md): almost the same payout odds, far fewer lost accounts.
-> **Impact:** To Jan 29, first payout / account lost in 100: today 55/8, 26/10, 9/32 (Jan-Jun, Jul-Dec, 2021-25 like); with the 30% limit 53/0, 22/0, 9/5. Costs about $3 a month on average over 6 months.
+> **Why:** Tested again on Dec 26, account by account: the limit does not save the account, it mostly freezes it. With little room left almost every trade is skipped and the money just sits there.
+> **Impact:** In three kinds of market (2021-25, Jan-Jun 2026, Jul-Dec 2026 like). Money to you in 6 months: today $242 / $3,010 / $2,188, with the limit $181 / $3,046 / $1,631. First payout in the first month, in 100: today 8 / 48 / 34, with the limit 7 / 44 / 24. Account lost in the first month: today 31 / 7 / 12, with the limit 0, but 45 / 9 / 11 sit frozen.
 > Added 2026-12-24 · id `atlas-funded-skip-30`
 > Card: [[Decide atlas-funded-skip-30|open the card note]]
+
+> [!question] The 'stop buying evals' light: let it look at ATLAS's paper trades instead of LIT's?
+> **Why:** LIT stays off, so a light that waits for LIT can stay red for ever. ATLAS is the only strategy that would trade.
+> **Impact:** $0: only a light on a page. It buys nothing and changes no trade.
+> Added 2026-12-26 · id `buy-light-atlas`
+> Card: [[Decide buy-light-atlas|open the card note]]
+
+> [!question] Keep the first-hour gap rule on paper for up to two years?
+> **Why:** The best new rule of the night: trade the first-hour break in the direction of the morning gap. Two outside checks rebuilt it from zero and got the same trades.
+> **Impact:** On paper about $249 a month at 1 micro, worst drop $1,469. It was the best of about 300 tries, so luck is still possible (6 to 16 in 100).
+> Added 2026-12-26 · id `gap-rule-paper`
+> Card: [[Decide gap-rule-paper|open the card note]]
 
 ## Yes
 

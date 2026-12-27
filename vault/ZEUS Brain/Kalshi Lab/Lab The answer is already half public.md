@@ -11,19 +11,19 @@ rank: 3
 # The answer is already half public
 
 > [!abstract] Rank 3 · historically supported
-> Third to research: the reason is good, the proof is thin.
+> Not proven: the range includes zero.
 
 **The idea.** Some markets close after most of their number is out (weekly counts, weekly averages), and small traders are slow to finish the sum.
 
 **How.** Buy the late favourite at 80 to 98c when the rest cannot change it.
 
-**What the test says.** Study of Nov 17 in this repo: +4.4% per $1 on the newer half (+2.2% to +6.0%, 110 bets, 1 loss), but -1.3% on the older half. Not repeated tonight.
+**What the test says.** All 275 bets together: about +1% per $1 (-1.5% to +3.5%). The newer half alone looked like +4.4%, the older half lost 1.3%.
 
 | Number | Value |
 |---|---|
-| Bets | 110 |
-| Net per $1 after fees | +4.4% |
-| Likely range | +2.2% to +6.0% |
+| Bets | 275 |
+| Net per $1 after fees | +1.0% |
+| Likely range | -1.5% to +3.5% |
 
 **What kills it.** A revision or a counting rule nobody read.
 **Risk.** One loss takes back 20 to 30 wins.

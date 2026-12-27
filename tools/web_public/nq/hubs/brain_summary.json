@@ -1,7 +1,7 @@
 {
  "v": 1,
  "asof": "2026-12-25T21:04:02-05:00",
- "total": 1570,
+ "total": 1573,
  "areas": [
   {
    "id": "markets",
@@ -12,7 +12,7 @@
   {
    "id": "trading",
    "label": "Trading",
-   "n": 1021,
+   "n": 1022,
    "new7": 12
   },
   {
@@ -24,7 +24,7 @@
   {
    "id": "business",
    "label": "Business",
-   "n": 48,
+   "n": 50,
    "new7": 0
   },
   {
@@ -122,5 +122,5 @@
    "day": "2026-12-25"
   }
  ],
- "headline": "Olympus' brain: 1,570 linked notes, 98 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
+ "headline": "Olympus' brain: 1,573 linked notes, 98 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
 }

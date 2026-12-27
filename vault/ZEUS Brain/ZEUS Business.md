@@ -7,7 +7,7 @@ type: "business"
 # ZEUS Business
 
 > [!abstract] Money beyond the trading bots
-> 5 money machines · 8 more-work ideas · 20 agency leads · 1 open decisions
+> 5 money machines · 8 more-work ideas · 20 agency leads · 3 open decisions
 
 ## Money machines (docs/MONEY_MACHINES.md)
 
@@ -21,6 +21,6 @@ type: "business"
 
 - [[More work]]: 8 ranked ideas
 - [[Agency]]: the website agency
-- [[ZEUS Decisions]]: 1 open of 39
+- [[ZEUS Decisions]]: 3 open of 41
 
 Back to [[ZEUS Home]]

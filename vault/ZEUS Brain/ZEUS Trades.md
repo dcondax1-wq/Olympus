@@ -7,7 +7,7 @@ type: "hub"
 
 # ZEUS Trades
 
-> [!money] 662 trade notes
+> [!money] 663 trade notes
 > Every published trade (live, paper, backtest at the account's size) + the 2026 backtests of the loss anatomy. Losers carry reason codes (see the lessons).
 
 | Bot | Source | Trades | Won | PF | Net $ |
@@ -15,7 +15,7 @@ type: "hub"
 | [[Zlarior (LIT)]] | live | 5 | 20% | 0.00 | -$992 |
 | [[Zlarior (LIT)]] | paper | 2 | 0% | 0.00 | -$839 |
 | [[Zlarior (LIT)]] | backtest | 120 | 56% | 4.19 | +$43,820 |
-| [[ATLAS]] | live | 31 | 35% | 1.60 | +$1,358 |
+| [[ATLAS]] | live | 32 | 38% | 1.83 | +$1,872 |
 | [[ATLAS]] | backtest | 175 | 55% | 2.96 | +$67,787 |
 | [[BLITZ (paper)]] | backtest | 329 | 55% | 1.58 | +$7,657 |
 
@@ -51,7 +51,8 @@ type: "hub"
 - [[Trade 2026-12-02 0230 ATLAS long live 4|2026-12-02 02:30 ATLAS]] · live · TARGET · +$1,014
 - [[Trade 2026-12-02 0230 ATLAS long live 3|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
 - [[Trade 2026-12-02 0230 ATLAS long live 2|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
-- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · STOP (MOVED  · -$1
+- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · BE · -$1
+- [[Trade 2026-11-20 0345 ATLAS short live|2026-11-20 03:45 ATLAS]] · live · TARGET · +$514
 - [[Trade 2026-11-18 0450 ATLAS short live|2026-11-18 04:50 ATLAS]] · live · STOP · -$113
 - [[Trade 2026-11-17 0820 ATLAS short live|2026-11-17 08:20 ATLAS]] · live · TARGET · +$1,792
 - [[Trade 2026-11-16 0616 LIT long live|2026-11-16 06:16 LIT]] · live · STOP · -$129

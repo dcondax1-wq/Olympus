@@ -17,7 +17,7 @@ rank: 9
 
 **How.** Compare the nowcast with the ladder a day before.
 
-**What the test says.** 12-26: 40 rules on the inflation, jobs and growth releases. Betting the public nowcast lost 2.4% per $1 (360 bets). The best rule made +13.5% on 173 bets, less than luck alone reaches over 40 tries. On inflation the price was closer than the nowcast every time.
+**What the test says.** 12-26: 40 rules on the inflation, jobs and growth releases. Betting the public nowcast made -0.8% per $1 (395 bets, -14.4% to +12.9%). The best rule made +13.5% on 183 bets, less than luck alone reaches over 40 tries. On inflation the price was closer than the nowcast every time.
 
 | Number | Value |
 |---|---|
