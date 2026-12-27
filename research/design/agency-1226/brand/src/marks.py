@@ -1,0 +1,12 @@
+# each mark: 64 x 64, F = main shapes, A = accent shapes. Holes are real holes, so one color works.
+MARKS={
+"main":dict(F='<path d="M5 59V24h13l14 16 14-16h13v35H47V43L32 59 17 43v16Z"/>',A='<circle cx="32" cy="15" r="10.500"/>'),
+"truck":dict(F='<path fill-rule="evenodd" d="M18 5h28c4 0 6.500 2 7.500 6l2 9c2.500 1.500 3.500 4 3.500 7v26H5V27c0-3 1-5.500 3.500-7l2-9c1-4 3.500-6 7.500-6ZM19 11c-1.500 0-2.300.7-2.700 2.200L14.500 21h35l-1.800-7.800C47.300 11.700 46.500 11 45 11ZM15 26.500a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400ZM49 26.500a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400ZM32 36.500c-3.500-5-10.500-4.500-12.500.5-1.300 3.300-5 4-8 2.500 2 8.500 16 10.500 20.500 3 4.500 7.500 18.500 5.500 20.500-3-3 1.500-6.700.8-8-2.500-2-5-9-5.500-12.500-.5Z"/><path d="M8 55h11v6H8zM45 55h11v6H45z"/>',A=''),
+"ladder":dict(F='<path fill-rule="evenodd" d="M9 4h7v8h13V4h11a16 16 0 0 1 0 32h-4v24h-7V46H16v14H9ZM16 18.500v8h13v-8ZM16 33v6.500h13V33ZM36 11.500v17h4a8.500 8.500 0 0 0 0-17Z"/>',A=''),
+"ring":dict(F='<path d="M27.500 7H38v50H27V21.500l-7.500 4.500V13.500Z"/>',A='<g fill="none" stroke="currentColor" stroke-width="5.500" stroke-linecap="round"><path d="M45.500 27a16 16 0 0 1 0 18M53.500 20.500a27 27 0 0 1 0 31M18.500 33.500a16 16 0 0 0 0 10.500M10.500 23a27 27 0 0 0 0 28"/></g>'),
+"sign":dict(A='<path fill-rule="evenodd" d="M9 3h46a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4ZM15 13.500v7h34v-7Z"/>',F='<path d="M27 34h10v27H27z"/>'),
+"shop":dict(A='<path d="M10 4h44l7 17v2a6 6 0 0 1-11.600 2A6 6 0 0 1 38 25a6 6 0 0 1-12 0 6 6 0 0 1-11.400 0A6 6 0 0 1 3 23v-2Z"/>',F='<path fill-rule="evenodd" d="M9 34h46v26H9ZM22.500 36.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM41.500 36.500a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM23 53c4 4.500 14 4.500 18 0Z"/><circle cx="25" cy="42" r="3.400"/><circle cx="44" cy="42" r="3.400"/>'),
+"hammer":dict(F='<path d="M4 6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3h41a3 3 0 0 1 3 3v2a3 3 0 0 1-3 3H18v5c0 7-4 12-11 15 2-5 0-9-3-12Z"/><path d="M29 18.500h4v8h-4zM51 18.500h4v8h-4z"/>',A='<path d="M27 28h30a4 4 0 0 1 4 4v24a4 4 0 0 1-4 4H27a4 4 0 0 1-4-4V32a4 4 0 0 1 4-4Z"/>'),
+"mail":dict(F='<path fill-rule="evenodd" d="M3 60V27a11.500 11.500 0 0 1 23 0v33ZM8.500 28v5.500h12V28ZM29 60V27a11.500 11.500 0 0 1 23 0v33ZM34.500 28v5.500h12V28Z"/>',A='<path d="M54.500 5H63v11h-3.500v24h-5Z"/>'),
+}
+INSET=dict(main=5,truck=5,ladder=9,ring=5,sign=5,shop=3,hammer=4,mail=3)

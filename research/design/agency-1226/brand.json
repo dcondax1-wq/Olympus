@@ -1,0 +1,10 @@
+{
+ "done": true,
+ "summary": "30 names checked (names.json) and the best 8 as real brands on one page to pick from. My pick: Main & Bright, because it fits every trade. Boldest for contractors: Handsome Truck.",
+ "files": ["research/design/agency-1226/names.json", "research/design/agency-1226/brand/index.html", "research/design/agency-1226/brand/logos/ (96 SVG: 8 names x mark, wide, stack, side x color, black, white; letters are outlines)", "research/design/agency-1226/brand/src/ (how it was made)", "research/design/agency-1226/shots/brand/"],
+ "sizes": {"brand/index.html": "1.6 MB, everything inside, no outside request"},
+ "checked": ["every .com asked twice at the Verisign registry, last time 2026-12-26 23:37 ET", "two web searches per name", "page at 390, 402, 820, 1440, 1920: no script error, no sideways scroll, no broken picture, tap targets 44 px or more; light and dark at 390 and 1440", "tests/test_no_gold --static and tests/test_no_greek_theme pass (they do not read this research page itself)"],
+ "weak": ["Not checked: the Maryland business register, the US trademark register, Instagram / Facebook names", "Phone sound judged by ear rules, not tried on people", "The van is a drawing, not a photo", "The Pick button's copy was only seen in its fallback (it shows the line to send); the real clipboard needs an https page", "The front pages are pictures of the real launch page with name, logo, colors, type and headline swapped; launch/ itself is unchanged"],
+ "wire": ["Show brand/index.html to him as a private page", "After his pick: put the name, logo and colors into agency/launch (brand.css, header logo, 'Your Studio') and every paper that says Not ready to send"],
+ "owner": ["Pick one of the 8", "Type it into the free Maryland business search", "Buy the .com ($11 to $12 a year); Maryland trade name $25 for 5 years. Nothing was registered or bought"]
+}
