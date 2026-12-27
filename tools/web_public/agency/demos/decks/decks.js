@@ -13,7 +13,7 @@ const near = i => { for (let d = 0; d <= N; d++) { if (frames[i - d]) return fra
 function paint() {
   ctx.setTransform(R, 0, 0, R, 0, 0); const f = cur / MAX * N, i = Math.floor(f + 1e-6), k = f - i, a = near(i), c = near(Math.min(N, i + 1)); if (!a) return;
   const put = (im, al) => { ctx.globalAlpha = al; ctx.drawImage(im, fit[0], fit[1], fit[2], fit[3]); };
-  put(a, 1); if (k > .55 && c && c !== a) put(c, Math.min(1, (k - .55) / .4)); ctx.globalAlpha = 1;
+  put(a, 1); if (k > .8 && c && c !== a) put(c, Math.min(1, (k - .8) / .18)); ctx.globalAlpha = 1;
   if (!tape) return;
   // the blade
   const dusk = cur / MAX, n = Math.max(1, Math.ceil(cur * 4)); ctx.beginPath(); const L = [], Q = []; for (let j = 0; j <= n; j++) { const e = edge(Math.min(cur, j / 4)); L.push(e[0]); Q.push(e[1]); }
@@ -25,13 +25,13 @@ function paint() {
 function place() { if (!tape) return; const e = edge(cur), k = v === 'phone' ? .74 + .3 * cur / MAX : .62 + .42 * cur / MAX; knob.style.transform = `translate(${(e[0][0] + e[1][0]) / 2}px,${(e[0][1] + e[1][1]) / 2}px) scale(${k.toFixed(3)})`; const f = Math.round(cur); feet.textContent = f + ' ft'; knob.setAttribute('aria-valuenow', f); knob.setAttribute('aria-valuetext', f + ' feet'); let c = CAPS[0][1]; for (const [a, t] of CAPS) if (cur >= a) c = t; if (cap.textContent !== c) cap.textContent = c; }
 let last = 0; function tick(ms) { raf = 0; const dt = Math.min(.05, (ms - last) / 1000 || .016); last = ms; if (!seen) return; const d = want - cur; cur = Math.abs(d) < .01 ? want : cur + d * (1 - Math.exp(-dt * (held ? 18 : 6))); if (cur !== shown) { paint(); place(); shown = cur; } if (cur !== want) raf = requestAnimationFrame(tick); }
 const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
-const to = f => { want = Math.min(MAX, Math.max(0, f)); wake(); };
+const to = f => { want = Math.min(MAX, Math.max(0, f)); if (!held) want = Math.round(want / MAX * N) / N * MAX; wake(); }; // at rest the deck stands on a whole frame, never between two
 function nearest(x, y) { let best = 0, bd = 1e9; for (let f = 0; f <= MAX; f += .1) { const e = edge(f), d = Math.hypot((e[0][0] + e[1][0]) / 2 - x, ((e[0][1] + e[1][1]) / 2 - y) * 1.4); if (d < bd) { bd = d; best = f; } } return best; }
 const xy = e => { const r = pin.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; let off = [0, 0];
 const grab = (el, e) => { if (!tape) return; held = touched = true; knob.classList.remove('idle'); el.setPointerCapture(e.pointerId); const p = xy(e), c = edge(cur); off = [(c[0][0] + c[1][0]) / 2 - p[0], (c[0][1] + c[1][1]) / 2 - p[1]]; };
 knob.addEventListener('pointerdown', e => { e.stopPropagation(); grab(knob, e); });
 pin.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) grab(pin, e); }); // with a mouse the whole yard pulls; a finger on the yard scrolls, and that pulls too
-for (const el of [knob, pin]) { el.addEventListener('pointermove', e => { if (held) { const p = xy(e); to(nearest(p[0] + off[0], p[1] + off[1])); } }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { held = false; }); }
+for (const el of [knob, pin]) { el.addEventListener('pointermove', e => { if (held) { const p = xy(e); to(nearest(p[0] + off[0], p[1] + off[1])); } }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { if (held) { held = false; to(want); } }); }
 knob.addEventListener('keydown', e => { const k = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1, PageDown: 4, PageUp: -4 }[e.key]; if (k) { e.preventDefault(); touched = true; to(Math.round(want) + k); } if (e.key === 'End' || e.key === 'Home') { e.preventDefault(); touched = true; to(e.key === 'End' ? MAX : 0); } });
 let ls = 0; addEventListener('scroll', () => { const r = hero.offsetHeight - pin.offsetHeight; if (r < 40 || held) return; const down = scrollY > ls; ls = scrollY; const f = Math.min(1, scrollY / r * 1.2) * MAX; if (down && f > want) { touched = true; to(f); } }, { passive: true });
 let atBook = false; const bar = () => $('.bar').classList.toggle('on', !seen && !atBook);
