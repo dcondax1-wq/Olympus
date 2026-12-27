@@ -20,7 +20,7 @@ T=K[:,0]; lz=PI(T,np.log(K[:,1])); lx=PI(T,np.log(K[:,2])); sy=PI(T,K[:,3]); pit
 sm=lambda f,t,w=.16:sum(f(min(max(t+w*o,0),10.2))*g for o,g in zip((-1.5,-1,-.5,0,.5,1,1.5),(.06,.12,.2,.24,.2,.12,.06)))
 def ss(a,b,x): t=min(1,max(0,(x-a)/(b-a))); return t*t*(3-2*t)
 # lightning: start, x, y, z, strength, radius, strokes
-FL=[(1.05,-95,-70,6,.8,24),(1.62,40,95,6,.65,21),(2.12,-60,62,7,.9,20),(2.45,70,-55,6,.8,17),(2.75,38,-1,6,2.6,4.6),(3.05,24,9,7,3.2,4.2),(3.42,15,1.5,8,3.0,4.0),(3.85,22,-8,7,3.4,3.6),(4.12,14,-1.5,9,3.2,2.8),(4.44,12.2,3.2,9.4,1.7,1.7),(4.82,9.8,-2.2,6.6,1.5,1.5),(6.55,-74,-24,7,2.6,6.),(7.85,-76,-27,7.5,3.2,6.5),(8.05,-70,-21,6.5,2.0,5.),(9.35,-78,-26,7,1.3,6.)]
+FL=[(1.05,-95,-70,6,.8,24),(1.62,40,95,6,.65,21),(2.12,-60,62,7,.9,20),(2.45,70,-55,6,.8,17),(2.75,38,-1,6,2.6,4.6),(3.05,24,9,7,3.2,4.2),(3.42,15,1.5,8,3.0,4.0),(3.85,22,-8,7,3.4,3.6),(4.12,14,-1.5,9,3.2,2.8),(4.44,12.2,3.2,9.4,1.5,1.5),(4.80,10.6,-3.4,7.4,.55,1.2),(6.55,-74,-24,7,1.3,6.),(7.85,-76,-27,7.5,1.6,6.5),(8.05,-70,-21,6.5,1.0,5.),(9.35,-78,-26,7,.6,6.)]
 def stroke(q): return 0 if q<0 else ss(0,.035,q)*(math.exp(-q*9)+(.75*math.exp(-(q-.13)*11) if q>.13 else 0)+(.35*math.exp(-(q-.29)*7) if q>.29 else 0))
 def cam(t,W,H):
     c=Cam(); c.W,c.H,c.t=W,H,t; z,D,y=math.exp(sm(lz,t)),math.exp(sm(lx,t)),sm(sy,t); c.px,c.py,c.pz=D,y,z; p,ro=math.radians(sm(pit,t)),math.radians(sm(rol,t)); wide=W>H; c.foc=W/2/math.tan(math.radians(20)) if not wide else H*.90; e=ss(5.3,6.9,t); tip=math.atan2(4.75-z,D)-math.atan((.20 if wide else .23)*H/c.foc); p=p*(1-e)+tip*e
@@ -42,7 +42,7 @@ def picture(t,name):
         c,fl=cam(max(0,t+((s+.5)/SPP-.5)*.5/min(FPS,30)),W,H); L_=lambda j:L.row(C.byref(c),C.byref(M),fl.ctypes.data_as(PF),j,s,A[j].ctypes.data_as(PF)); list(pool.map(L_,range(H),chunksize=4)); [stars(cam(max(0,t+((s+(q+.5)/4)/SPP-.5)*.5/min(FPS,30)),W,H)[0],W,H,S,.25/SPP) for q in range(4)]
     A/=SPP; x=A[...,:3]+S*A[...,3:]*14; x*=ss(-.02,.35,t)
     sc=W/1206 if W<H else H/1440; ds=max(1,round(4*sc)); y=x[:H//ds*ds,:W//ds*ds].reshape(H//ds,ds,W//ds,ds,3).mean((1,3)); bl=sum(g*np.stack([N.gaussian_filter(y[...,k],q*sc*4/ds/4) for k in range(3)],-1) for q,g in ((6,.05),(22,.035),(80,.022))); bl=np.stack([N.zoom(bl[...,k],(H/bl.shape[0],W/bl.shape[1]),order=1) for k in range(3)],-1); x=x*.92+bl
-    x*=2.3; l=x@np.array([.2126,.7152,.0722],np.float32); x=np.maximum(0,x-.0035); m=lambda q:(q*(2.51*q+.03))/(q*(2.43*q+.59)+.14); x=m(x*.62)
+    x*=2.3; l=x@np.array([.2126,.7152,.0722],np.float32); x=np.maximum(0,x-.0085); m=lambda q:(q*(2.51*q+.03))/(q*(2.43*q+.59)+.14); x=m(x*.62)
     yy,xx=np.mgrid[:H,:W]; vg=1-.30*np.clip((((xx/W-.5)*1.25)**2+((yy/H-.45)*1.15)**2)*2,0,1); g=np.random.default_rng(int(t*1000)).normal(size=(H,W,1)); x=np.clip(x*vg[...,None],0,1)**(1/2.2)*255; x=x+g*(1.1+1.6*np.sqrt(x/255)*(1-x/255))
     f=f'{OUT}/{name}.png'; Image.fromarray(np.clip(x+.5,0,255).astype('u1')).save(f+'.tmp.png'); os.replace(f+'.tmp.png',f); print(name,round(t,2),round(time.time()-t0,1),'s',flush=True)
 a=sys.argv[7:] 
