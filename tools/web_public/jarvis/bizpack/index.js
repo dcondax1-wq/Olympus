@@ -6,7 +6,7 @@
 // PRIVATE: his practice, his marks and his own name are read and kept on this phone only (private: true, never to an AI). Nothing is ever called, sent or booked:
 // a phone number is a button he taps, a draft is words he copies.
 import { FILES, N, arr, obj, num, usd, usd2, str, plural, list, cap, reader, readLS, writeLS } from './core.js?v=1';
-import { rank, brief, markOf, MARKS, CALLS, tradeIn, townIn, TRADES, source, kindWord, callTime, HANDOFF, handoff } from './leads.js?v=1';
+import { rank, brief, markOf, MARKS, CALLS, tradeIn, townIn, TRADES, source, kindWord, callTime, HANDOFF, handoff } from './leads.js?v=2';
 import { book, itemsIn, quote, goal, priceWords, OBJECTIONS, objectionIn, answerTo, draft, draftKind, DRAFTS, me, leftWords } from './sell.js?v=1';
 import { OWNERS, LEVELS, ownerIn, startCall, say, score, hangUp, grade, ENDS } from './owner.js?v=1';
 
