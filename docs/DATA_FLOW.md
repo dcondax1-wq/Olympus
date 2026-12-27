@@ -347,7 +347,7 @@ JARVIS brain (`tools/web_public/jarvis/connect.js`) loads, with its builder: `py
 | `renaissance/intel/registry.json` | `tools/obsidian_parts.py`, `tools/intel_build.py` | - | jarvis/reach.js, renaissance/intel/core.js, renaissance/intel/observatory.js +1 |
 | `renaissance/intel/sources.json` | `tools/intel_build.py` | - | renaissance/intel/core.js, renaissance/intel/landing.js, renaissance/intel/metrics.js +1 |
 | `renaissance/kgraph.json` | `tools/kgraph_build.py` | - | renaissance/brainview.html, renaissance/brainview.js, renaissance/data.js +8 |
-| `renaissance/trading_state.json` | `tools/intel_build.py`, `tools/payfan_build.py` | cloud night: tools/learn_night.py | business/mffu.js, jarvis/book.js, jarvis/reach-facts.js +10 |
+| `renaissance/trading_state.json` | `tools/intel_build.py`, `tools/payfan_build.py` | cloud night: tools/learn_night.py | business/mffu.js, jarvis/book.js, jarvis/reach-facts.js +11 |
 | `research/foundry/leaderboard.json` | `tools/hubs/graveyard_build.py`, `research/foundry/s-gatecheck/gatecheck.py`, `tools/foundry/run.py` | cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | jarvis/anywhere-source.js, jarvis/book.js, jarvis/know.js +8 |
 | `research/hub.json` | `tools/research_hub.py`, `tools/world_build.py` | cloud night: tools/learn_night.py; cloud runner: research/runner/JOBS.md (Claude scheduled jobs) | cities/world/ow-main.js, jarvis/book.js, jarvis/reach-facts.js +11 |
 | `sibyl/fixture.json` | `tools/jarvis_search_build.py`, `tools/olympus_map_build.py`, `tools/pinakes_build.py` | site publish: tools/build_web_dashboard.py | cities/athens-villages.js, sibyl/sibyl.js |
