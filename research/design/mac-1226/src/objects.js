@@ -1,13 +1,13 @@
 // Three live objects made of hairlines with real depth: a tide of price, a tower of plates that lines itself up, a small city.
 function Crew(c){const g=c.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true});if(!g)return{draw(){}};
  const VS=`attribute vec4 p;attribute vec4 q;uniform float kind,t,work,done,found,yaw,pitch,asp,pt,lift;varying float b;varying float hot;
- float tide(vec2 v){float a=t*.35;float h=.34*sin(v.x*3.1+a+v.y*1.3)+.2*sin(v.x*7.3-a*1.7+v.y*3.7)+.11*sin(v.x*15.+v.y*9.+a*2.1)+.05*sin(v.x*37.+v.y*13.-a*3.);return h*(.62+.5*work)+.16;}
+ float tide(vec2 v){float a=t*.35;float h=.34*sin(v.x*3.1+a+v.y*1.3)+.2*sin(v.x*7.3-a*1.7+v.y*3.7)+.11*sin(v.x*15.+v.y*9.+a*2.1)+.05*sin(v.x*37.+v.y*13.-a*3.);return h*(.8+.5*work)+.2;}
  void main(){vec3 v;b=1.;hot=0.;float cy=cos(yaw),sy=sin(yaw);
   if(kind<.5){float r=length(p.xz);float f=smoothstep(1.,.35,r);float h=tide(p.xz)*f;v=vec3(p.x,p.y>.5?h-.12:-.7,p.z);float s=fract(t*.32)*2.6-1.3;float w=exp(-pow((p.x-s)*7.,2.))*work;b=(.13+.95*clamp(h*1.35,0.,1.))*smoothstep(1.,.86,r)+w*.9*smoothstep(1.,.9,r);hot=clamp(w+h*.6,0.,1.);}
-  else if(kind<1.5){float k=q.x;float tw=(1.-done)*(.95+.25*sin(t*.4))*(k-.5)*2.+work*.55*sin(t*2.2-k*6.);float c=cos(tw),s=sin(tw);float sc=.56*(1.+work*.10*sin(t*1.5+k*9.));vec2 z=p.xz*sc;v=vec3(z.x*c-z.y*s,(k-.5)*1.72,z.x*s+z.y*c);float na=q.y+tw+yaw;b=.16+.84*pow(max(0.,cos(na-2.35)),2.)*(.55+.45*k)+.12*q.z;float s2=exp(-pow((k-fract(t*.45))*14.,2.))*work;b+=s2*.8;hot=s2+.4*b;}
+  else if(kind<1.5){float k=q.x;float tw=(1.-done)*(.95+.25*sin(t*.349066))*(k-.5)*2.+work*.55*sin(t*2.2-k*6.);float c=cos(tw),s=sin(tw);float sc=.56*(1.+work*.10*sin(t*1.5+k*9.));vec2 z=p.xz*sc;v=vec3(z.x*c-z.y*s,(k-.5)*1.5+.06,z.x*s+z.y*c);float na=q.y+tw+yaw;b=.16+.84*pow(max(0.,cos(na-2.35)),2.)*(.55+.45*k)+.12*q.z;float s2=exp(-pow((k-fract(t*.45))*14.,2.))*work;b+=s2*.8;hot=s2+.4*b;}
   else{v=vec3(p.x,p.y-.34,p.z);b=q.x;hot=0.;if(q.y>.5){float k=clamp(found-(q.y-1.),0.,1.);k=k*k*(3.-2.*k);v.y=mix(q.z,q.z+.62+.22*fract(q.y*.618),p.y>.5?k:0.)-.34;b=k*(p.y>.5?1.:.25);hot=1.;}else{float s=length(p.xz)-fract(t*.4)*1.3;b+=work*.9*exp(-pow(s*9.,2.))*q.w;}}
   v=vec3(v.x*cy-v.z*sy,v.y+lift,v.x*sy+v.z*cy);float cp=cos(pitch),sp=sin(pitch);v=vec3(v.x,v.y*cp-v.z*sp,v.y*sp+v.z*cp);float d=5.2-v.z;b*=mix(.5,1.12,smoothstep(-1.,1.,v.z));
-  gl_Position=vec4(v.x*4.1/asp,v.y*4.1,(d-5.2)*.45*d+.0,d);gl_PointSize=pt;}`;
+  gl_Position=vec4(v.x*4.5/asp,v.y*4.5,(d-5.2)*.45*d+.0,d);gl_PointSize=pt;}`;
  const FS=`precision mediump float;uniform vec3 tint;uniform float amt,isp;varying float b;varying float hot;void main(){float a=clamp(b,0.,1.)*amt;if(isp>.5){float r=length(gl_PointCoord-.5)*2.;a*=smoothstep(1.,.0,r)*smoothstep(1.,.2,r)*1.4;}vec3 c=mix(tint*.82,vec3(1.),clamp(hot*.55+max(0.,b-.8),0.,.85));gl_FragColor=vec4(c*a,a);}`;
  const P=g.createProgram();[[g.VERTEX_SHADER,VS],[g.FRAGMENT_SHADER,FS]].forEach(([k,s])=>{const o=g.createShader(k);g.shaderSource(o,s);g.compileShader(o);if(!g.getShaderParameter(o,g.COMPILE_STATUS))console.error(g.getShaderInfoLog(o));g.attachShader(P,o)});g.bindAttribLocation(P,0,'p');g.bindAttribLocation(P,1,'q');g.linkProgram(P);g.useProgram(P);
  const U={};['kind','t','work','done','found','yaw','pitch','asp','pt','lift','tint','amt','isp'].forEach(n=>U[n]=g.getUniformLocation(P,n));

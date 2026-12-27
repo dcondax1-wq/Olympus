@@ -23,7 +23,7 @@ static inline float hitb(V o,V d,V a,V b,V*n){float tx1=(a.x-o.x)/d.x,tx2=(b.x-o
 typedef struct{float t;V n;int id;float dif,spec,rough;V em;}H;
 static H scene(V o,V d){H h;h.t=1e9f;h.id=-1;h.em=v(0,0,0);V n;
  for(int i=0;i<nb;i++){float t=hitb(o,d,bx[i].a,bx[i].b,&n);if(t<h.t){h.t=t;h.n=n;h.id=i;h.dif=bx[i].dif;h.spec=bx[i].spec;h.rough=bx[i].rough;h.em=bx[i].em;}}
- if(d.y<0){float t=-o.y/d.y;if(t>1e-4f&&t<h.t){V p=add(o,mul(d,t));if(p.z<WZ){h.t=t;h.n=v(0,1,0);h.id=100;h.dif=.035f;h.spec=1;h.rough=.035f;h.em=v(0,0,0);
+ if(d.y<0){float t=-o.y/d.y;if(t>1e-4f&&t<h.t){V p=add(o,mul(d,t));if(p.z<WZ){h.t=t;h.n=v(0,1,0);h.id=100;h.dif=.035f;h.spec=1;h.rough=.0075f;h.em=v(0,0,0);
    float gx=fabsf(p.x/1.575f-floorf(p.x/1.575f+.5f))*1.575f,gz=fabsf(p.z/1.575f-floorf(p.z/1.575f+.5f))*1.575f;if(gx<.004f||gz<.006f){h.spec=.05f;h.dif=.01f;}}}}
  if(d.y>0){float t=(5.2f-o.y)/d.y;if(t>1e-4f&&t<h.t){h.t=t;h.n=v(0,-1,0);h.id=101;h.dif=.05f;h.spec=0;h.em=v(0,0,0);}}
  if(d.z>0){float t0=(WZ-RD-o.z)/d.z,t1=(WZ-o.z)/d.z;if(t0<1e-4f)t0=1e-4f;if(t0<h.t&&t1>0){float x0=o.x+d.x*t0,x1=o.x+d.x*t1;int i0=(int)floorf(x0/RP),i1=(int)floorf(x1/RP),s=i1>=i0?1:-1;
@@ -42,13 +42,13 @@ static V trace(V o,V d,R*r){V T=v(1,1,1),C=v(0,0,0);int sp=1;
   if(k>2){float m=fmaxf(T.x,fmaxf(T.y,T.z));if(rnd(r)>m*4+.05f)break;T=mul(T,1/fminf(1,m*4+.05f));}}
  return C;}
 int main(int c,char**a){int W=atoi(a[1]),HH=atoi(a[2]),N=atoi(a[3]);V z0=v(0,0,0);
- V col[3]={v(.30f,.66f,1),v(.80f,.90f,1),v(.62f,.52f,1)};
+ V col[3]={v(.16f,.52f,1),v(.74f,.88f,1),v(.46f,.34f,1)};
  for(int i=0;i<3;i++){float x=(i-1)*3.15f;V e=col[i];
   box(x-1.42f,.92f,0,x+1.42f,.95f,1.1f,.03f,1,.05f,z0);              // top
   box(x-1.42f,0,.02f,x-1.395f,.92f,1.08f,.03f,1,.06f,z0);box(x+1.395f,0,.02f,x+1.42f,.92f,1.08f,.03f,1,.06f,z0); // sides
-  box(x-1.36f,.905f,.03f,x+1.36f,.911f,.038f,0,0,0,mul(e,9));         // light under the front edge
+  box(x-1.36f,.905f,.03f,x+1.36f,.911f,.038f,0,0,0,mul(e,4.2f));         // light under the front edge
   box(x-1.36f,1.21f,.55f,x+1.36f,2.98f,.565f,0,0,0,mul(e,.05f));     // the glass itself, faint
-  box(x-1.36f,1.198f,.548f,x+1.36f,1.203f,.553f,0,0,0,mul(e,5));}
+  box(x-1.36f,1.198f,.548f,x+1.36f,1.203f,.553f,0,0,0,mul(e,2.6f));}
  box(-9,.02f,WZ-.32f,9,.032f,WZ-.30f,0,0,0,v(5.f,7.f,10.f));        // wall washed from the floor
  box(-9,5.1f,WZ-.75f,9,5.112f,WZ-.73f,0,0,0,v(9.f,12.f,17.f));
  box(-9,0,WZ-.40f,9,.075f,WZ-.385f,.02f,1,.1f,z0);box(-9,5.0f,WZ-.80f,9,5.2f,WZ-.785f,.02f,0,.1f,z0);

@@ -15,4 +15,4 @@ mount(S,K){const D=desktop(S,K),O=olympus(S,K,146,92,1220,800);notch(S);D.right.
   const n=t>12.7&&t<16.9?'1':'2';tx(no,n);const nk=spring(t-12.7,.35,.7);op(no,1,0,t>12.7&&t<13.6?(1-nk)*-7:0);
   const s=typed(Q,t,3.4,19),snt=t>5.8;tx(at,snt?'':s);op(ph,s&&!snt?0:1);const wd=at._.w===at._.tx?at._.v:(at._.w=at._.tx,at._.v=at.offsetWidth);op(car,t>3.1&&t<5.8?1:0,20+wd+1,0);op(ex,s&&!snt&&t<5.8?.0:1);
   WI.forEach((e,i)=>{if(i){op(e,1-pd,0,0)}const p=i?spring(t-12.35,.1,.9)-spring(t-12.5,.2,.9):0;st(e.b,{transform:`scale(${(1-.05*p).toFixed(3)})`,background:i&&t>12.35&&t<13?'#f0ecff':'transparent',color:i&&t>12.35&&t<13?'#0b0716':'#eef2f7'})});
-  mk.forEach((e,i)=>op(e,i===2&&t>5.9&&t<8.4?.55+.45*Math.cos((t-5.9)*0):1));O.dim(.45*c);cu(t,[[0,960,470],[.75,1258,18,1.65],[2.5,1190,640],[11.2,1470,41+4+288+100+40+46+24,12.35],[13.6,1250,18,14.95],[15.7,1100,420]])}}});
+  mk.forEach((e,i)=>op(e,i===2&&t>5.9&&t<8.4?.55+.45*Math.cos((t-5.9)*0):1));O.dim(.45*c);cu(t,[[0,960,470],[.75,1258,18,1.65],[2.5,1190,640],[11.2,1470,41+4+288+100+40+46+24,12.35],[13.6,1250,18,14.95],[15.7,960,470]])}}});
