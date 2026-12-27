@@ -55,7 +55,7 @@ struct Look{ V a,b; float h,ft; }; // in sky light, in the sun (both on the way 
 static inline V vv(peak::P p){ return {p.x,p.y,p.z}; }
 static inline float ragged(peak::P p){ return p.y+95*n3(p.x*.0045f,p.y*.0045f,p.z*.0045f)+38*n3(p.x*.017f,p.y*.017f,p.z*.017f); }
 static inline float lumi(V c){ return .25f*c.x+.6f*c.y+.15f*c.z; }
-static inline float footo(V b,peak::P p){ float l=mine(lumi(b)); return .13f*(.50f-cl(l*.9f))+.035f*n3(p.x*.003f,p.y*.003f,p.z*.003f); }
+static inline float footo(V b,peak::P p){ float l=mine(lumi(b)); float q=p.x/(p.z+5000); return .55f*S(.19f,.36f,-q)+.14f*S(.21f,.36f,q)+.13f*(.50f-cl(l*.9f))+.035f*n3(p.x*.003f,p.y*.003f,p.z*.003f); }
 struct Grains{ VF x,y,z,h,ft; vector<V> a,b; float area; vector<u32> ridge,face; }; static Grains T;
 static void mountain(const char*dir,const Cam*cs,int nc){ string d=dir; peak::load((d+"/matter_near.npy").c_str(),.5f,(d+"/matter_far.npy").c_str(),2.f); vector<peak::Cam> pc; for(int i=0;i<nc;i++) pc.push_back(pcam(cs[i])); peak::bake(pc.data(),nc);
   Hc.assign((size_t)CN*CN,0);
@@ -126,7 +126,7 @@ static const float T0=4.93f,TD=1.22f; static inline float yn(float y){ return cl
 static inline float tland(float y){ return tstart(y,.6f)+TD*.93f; }
 static inline float front(float t){ float q=(t-T0-.13f-TD*.80f)/.98f; return q<=0?-1e9f:SUM+8.5f*(powf(cl(q),1/1.3f)-1)+(q>1?9:0); } // how high the mountain already stands
 struct Light{ float t,fr,fa,fb,fk; bool wide; // the light on the rock at one moment
-  Light(float t,bool w):t(t),wide(w){ fr=mix(160,-2900,SS((t-7.45f)/1.9f)); fa=w?.53f:.43f; fb=w?.90f:.74f; fk=mix(.62f,1,S(6.6f,8.7f,t)); }
+  Light(float t,bool w):t(t),wide(w){ fr=mix(160,-2900,SS((t-7.45f)/1.9f)); fa=w?.50f:.43f; fb=w?.84f:.74f; fk=mix(.62f,1,S(6.6f,8.7f,t)); }
   V operator()(const V&a,const V&b,float h,float ft,float y,float v)const{ float m=S(fr-60,fr+70,h),age=t-tland(y),heat=.50f*expf(-max(0.f,age)*2.6f); float k=m+(1-m)*heat; V c=a*mix(1.9f,1,m)+(b-a)*k; float u=S(fa,fb,v+ft)*fk; float g=(1-u)*(1-u); g*=mix(1,1-u,.5f); return {mine(c.x)*g,mine(c.y)*g,mine(c.z)*g}; } };
 int main(int c,char**v){ W=atoi(v[3]);H=atoi(v[4]);FPS=atof(v[5]); int f0=atoi(v[6]),f1=atoi(v[7]),fs=atoi(v[8]); if(c>9) LV=atoi(v[9]); mkdir(v[2],0755); clockinit(); crystals(); bool wide=W>H; HS=wide?min((float)H,W*9/16.f):H; OFF=(H-HS)/2; FX=wide?.66f:.5f; FY=wide?(OFF+.30f*HS)/H:.27f; FL=wide?HS*1.75f:W*2.45f; { Cam cs[4]={cam(5.6f),cam(6.4f),cam(7.4f),cam(10)}; mountain(v[1],cs,4); }
   int nt=omp_get_max_threads(); vector<Pic> P(nt); for(auto&p:P) p.init(); Pic B; B.init(); VF A0,A1,TT; int have=-1; float px=HS*(wide?1.5f:1.f)/2622.f; vector<Surf> sf; float sfz=1e9f; const float SH=.5f/min(FPS,60.f)*(FPS<30?.5f:1);
