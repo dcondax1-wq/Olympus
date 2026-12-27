@@ -1,8 +1,8 @@
 {
  "v": 1,
  "kind": "agency-bot",
- "made": "2026-12-26T03:15:28Z",
- "day": "2026-12-26",
+ "made": "2026-12-27T03:15:05Z",
+ "day": "2026-12-27",
  "version": "1.0",
  "area": {
   "id": "frederick",
@@ -25,46 +25,46 @@
   {
    "id": "overture",
    "label": "Overture Maps, newest monthly release (overturemaps.org)",
-   "rows": 48018,
+   "rows": 47834,
    "as_of": "2026-12-16"
   }
  ],
  "pool": {
-  "found": 58619,
-  "businesses": 41818,
-  "duplicates": 16801,
+  "found": 58435,
+  "businesses": 41702,
+  "duplicates": 16733,
   "excluded": {
    "no way to reach them": 420,
    "chain": 10
   },
-  "eligible": 41388,
+  "eligible": 41272,
   "site": {
-   "none": 28001,
-   "down": 225,
-   "weak": 13,
-   "dated": 22,
-   "ok": 114,
-   "unknown": 13013
+   "none": 27885,
+   "down": 243,
+   "weak": 31,
+   "dated": 51,
+   "ok": 525,
+   "unknown": 12537
   },
   "trades": {
-   "remodeling / trades": 7782,
-   "professional": 4776,
-   "retail": 3865,
-   "beauty": 3805,
-   "auto": 3454,
-   "restaurant / food": 3411,
-   "health (medical-adjacent)": 2967,
-   "home services": 2923,
-   "health": 2859,
-   "dental": 1897,
-   "landscaping": 1079,
-   "fitness": 770
+   "remodeling / trades": 7828,
+   "professional": 4828,
+   "retail": 3901,
+   "beauty": 3801,
+   "restaurant / food": 3446,
+   "auto": 3441,
+   "home services": 2936,
+   "health (medical-adjacent)": 2935,
+   "health": 2885,
+   "dental": 1826,
+   "landscaping": 914,
+   "fitness": 768
   },
   "checked_tonight": {
    "tried": 60,
-   "up": 2,
-   "down": 41,
-   "unclear": 17,
+   "up": 4,
+   "down": 55,
+   "unclear": 1,
    "guessed": {
     "tried": 40,
     "found": 2
