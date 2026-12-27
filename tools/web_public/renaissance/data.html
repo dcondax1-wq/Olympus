@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script src="once.js?v=2"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
 <script src="theme.js?v=14"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon: Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="data.css?v=17">
 <link rel="stylesheet" href="intel/core.css?v=1"><!-- the intelligence hubs' shared look (docs/projects/DATA.md) -->
 <link rel="stylesheet" href="intel/landing.css?v=2">
-<link rel="stylesheet" href="intel/wall.css?v=2"><!-- the way in to every data hub (lane d-wall 12-26) -->
+<link rel="stylesheet" href="intel/wall.css?v=3"><!-- the way in to every data hub (lane d-wall 12-26) -->
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
 .dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
@@ -41,7 +41,7 @@ html.oly-intro-on::after { display: none !important; }
 .dt-intro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
 </style>
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
-<link rel="stylesheet" href="data-wide.css?v=1" media="(min-width:700px)"><!-- iPad, MacBook, PC: the phone never reads it -->
+<link rel="stylesheet" href="data-wide.css?v=2" media="(min-width:700px)"><!-- iPad, MacBook, PC: the phone never reads it -->
 <link rel="stylesheet" href="light-homes.css?v=1">
 </head>
 <!-- DATA, the home screen (h-data 2026-12-25, docs/HOME_WAVE_1225.md). The Data film ends on a field of threads, one per real NQ session;
@@ -110,6 +110,29 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
       <a class="dt-ask" href="more.html" aria-label="Ask JARVIS about the data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
       <span class="thm-slot" data-theme-slot></span>
     </header>
+    <!-- TWO TABS (owner 12-27: "when I go into data, we need an easy way to see all of the hubs"): Today = the film's field, the news, the three
+         for today; All hubs = search, topics and every hub in one picture grid. The last one he used opens next time; back from a hub = the
+         same tab, the same spot. Without a script both are on the page, one under the other. -->
+    <nav class="dt-tabs" id="dtTabs" aria-label="Data" hidden><button type="button" data-go="today">Today</button><button type="button" data-go="hubs">All hubs <i id="dtTabN"></i></button></nav>
+    <script>
+    (function () {
+      var B = document.body, box = document.getElementById('dtTabs'), q = new URLSearchParams(location.search), at = null, inside = false, tab = '';
+      function get(s, k) { try { return JSON.parse(s.getItem(k)); } catch (e) { return null; } }
+      try { var r = new URL(document.referrer); inside = r.origin === location.origin && /\/renaissance\/(hubs\/[\w-]+|hub|dataroom|graph|brainview|observatory)\.html$/.test(r.pathname); } catch (e) {}
+      try { inside = inside || performance.getEntriesByType('navigation')[0].type === 'back_forward'; } catch (e) {}
+      if (inside) at = get(sessionStorage, 'dt.at');
+      if (q.get('view') || q.get('flip') != null || q.get('tab') === 'hubs' || location.hash === '#all') tab = 'hubs'; else if (location.hash) tab = 'today';
+      if (!tab) tab = (at && at.tab) || get(localStorage, 'dt.tab') || 'today';
+      function go(t, jump) {
+        tab = D.tab = t === 'hubs' ? 'hubs' : 'today'; B.setAttribute('data-tab', tab); var b = box.children; for (var i = 0; i < b.length; i++) b[i].setAttribute('aria-pressed', String(b[i].getAttribute('data-go') === tab));
+        if (jump) { try { localStorage.setItem('dt.tab', JSON.stringify(tab)); } catch (e) {} scrollTo(0, 0); dispatchEvent(new Event('resize')); }
+      }
+      var D = window.DTAB = { tab: '', go: go, y: at && at.tab === tab ? at.y : 0, pick: at && at.tab === tab ? at.pick || '' : '' };
+      box.hidden = false; go(tab); if (D.y) try { history.scrollRestoration = 'manual'; } catch (e) {}
+      box.addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) go(b.getAttribute('data-go'), true); });
+      addEventListener('pagehide', function () { try { sessionStorage.setItem('dt.at', JSON.stringify({ tab: tab, y: Math.round(scrollY), pick: (window.WALL && WALL.shelf) || '' })); } catch (e) {} });
+    })();
+    </script>
     <p class="dt-what-is">How much NQ traded, 2:30 AM to 5 PM</p>
     <div class="hs-say" id="dtSay">
       <span class="dt-open930" aria-hidden="true">9:30 AM</span>
@@ -178,10 +201,9 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
        below are plain links, there without a script; intel/landing.js puts the other rooms around them, in his order. -->
   <div class="ix lx-bar" id="lxBar"><div class="lx-bar-in">
     <form class="lx-find" id="lxFind" role="search"><svg class="ix-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5a6 6 0 100 12 6 6 0 000-12zM16 16l4 4"/></svg><input type="search" id="lxQ" placeholder="Search" aria-label="Search every hub, number and event" autocomplete="off" enterkeyhint="search"></form>
-    <div class="ix-chips" id="lxViews" role="group" aria-label="Ways to look"></div>
+    <div class="ix-chips" id="wlChips" role="group" aria-label="Which hubs"></div>
   </div></div>
   <div class="ix lx-found" id="lxFound" aria-live="polite" hidden></div>
-  <div class="ix lx-yours" id="lxYours" role="group" aria-label="Your favorites and last places" hidden></div>
   <div class="ix lx-view" id="lxView" hidden></div>
   <div class="lx-hall" id="lxHall">
 
@@ -190,11 +212,7 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
   <!-- THE WALL (intel/wall.js): every hub on its shelf. Once it is drawn the plain links below step aside (wall.css); without a script or without
        its file they are the way in, as before. -->
   <div class="ix wl wl-top" id="wlTop" hidden>
-    <div class="wl-top-h"><h2>Data hubs</h2><span id="wlN"></span></div>
-    <div class="wl-bar">
-      <label class="wl-sel"><select id="wlPick" aria-label="Which hubs"></select><svg class="ix-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></label>
-      <button type="button" class="wl-flip" id="wlFlip">Flip through</button>
-    </div>
+    <div class="wl-top-h"><h2 id="wlH">Every hub</h2><span id="wlN"></span><button type="button" class="wl-flip" id="wlFlip">Flip through</button></div>
     <div id="wlShelves"></div>
   </div>
   <!-- the giant (owner 12-25): the largest picture on the page -->
@@ -228,7 +246,16 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
   </section>
   </div>
 
-  <section class="hs-sec" aria-label="Sources">
+  <!-- the quieter ways to look at the same hubs, under the grid: his own page, numbers only, what happened, the map, his order -->
+  <section class="ix lx-ways" id="lxWays" aria-labelledby="lxWaysH">
+    <h2 id="lxWaysH">Other ways to look</h2>
+    <div class="ix-chips" id="lxViews" role="group" aria-label="Ways to look"></div>
+    <div class="lx-yours" id="lxYours" role="group" aria-label="Your favorites and last places" hidden></div>
+  </section>
+
+  <button type="button" class="dt-all" id="dtAll" hidden><b>All hubs</b><span id="dtAllN">Every hub in one place</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+
+  <section class="hs-sec" id="dtSrc" aria-label="Sources">
   <details class="hs-fold dt-hold" id="dtHold">
     <summary><span id="dtSrcH">Sources</span><small id="dtSrcN"></small></summary>
     <p class="hs-quiet" id="dtHoldN"></p>
@@ -260,8 +287,8 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
 <script src="hud.js?v=5" defer></script>
 <script src="hs.js?v=2" defer></script>
 <script type="module" src="data.js?v=12"></script>
-<script type="module" src="intel/wall.js?v=1"></script>
-<script type="module" src="intel/landing.js?v=2"></script>
+<script type="module" src="intel/wall.js?v=2"></script>
+<script type="module" src="intel/landing.js?v=3"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

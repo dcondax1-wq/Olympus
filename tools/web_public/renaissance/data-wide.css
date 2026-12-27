@@ -48,15 +48,25 @@ html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(
 .wl-day-t b { font-size: 18px; } #wlThreeL li:first-child .wl-day-t { padding: 24px; } .wl-day-t { padding: 18px 20px; }
 
 /* 3. the bar and the posters */
-.dt-page .lx-bar { margin-top: 48px; }
+.dt-page .lx-bar { margin-top: 8px; }
 .dt-page .lx-bar-in { display: grid; grid-template-columns: minmax(200px, 300px) minmax(0, 1fr); align-items: center; gap: 18px; }
 .dt-page .lx-bar .ix-chips { margin: 0; padding: 0; }
 .wl-top h2 { font-size: 34px; }
-.wl-bar { grid-template-columns: minmax(0, 320px) auto; justify-content: start; }
 #wlShelves { display: block; }
 .wl-s { padding-top: 52px; }
 .wl-s h3 { font-size: 24px; } .wl-s-h { margin-bottom: 16px; } .wl-s-h p { font-size: 15px; }
-.ix .wl-all { display: none; }
+/* ALL HUBS on a computer (owner 12-27 "an easy way to see all of the hubs"): one unbroken grid, so all 58 stand on about one MacBook screen; the
+   chips pick a topic, and one topic keeps its large pictures (the rows below) */
+#wlShelves[data-all] { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 20px 14px; padding-top: 20px; }
+#wlShelves[data-all] :is(.wl-s, .wl-row) { display: contents; }
+#wlShelves[data-all] :is(.wl-s-h, .wl-s[data-s="fav"]) { display: none; }
+#wlShelves[data-all] .wl-row > li { grid-column: auto; padding: 0; }
+#wlShelves[data-all] .wl-row .wl-pic { height: auto; aspect-ratio: 1 / 1; }
+#wlShelves[data-all] .wl-t::before { top: 12px; height: 110px; }
+#wlShelves[data-all] .wl-star { right: 0; }
+#wlShelves[data-all] .wl-t b { font-size: 14px; }
+@media (max-width: 1199px) { #wlShelves[data-all] { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
+@media (max-width: 999px) { #wlShelves[data-all] { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 20px 12px; } }
 /* every row is full from edge to edge and every picture is as tall as the next: 60 parts to a row, and the last rows share what is left over
    (9 hubs = 5 + 4, 11 = 6 + 5), so a shelf never ends in a hole */
 .wl-row, .wl-s[data-whole] .wl-row { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 28px 0; overflow: visible; margin: 0 calc(var(--dw-gap) / -2) !important; padding: 0 !important; }

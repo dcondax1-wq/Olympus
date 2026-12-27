@@ -2,7 +2,7 @@
  * Every intro film, reel and entrance animation (cards rising, scan-in, numbers rolling up, a line drawing on) plays at most ONCE per
  * app open. Going back to a page (back button, swipe back, the iPhone's back/forward cache, the tab bar, a return from a hub) shows
  * it finished, at once. One classic script in <head>, before theme.js, NOT deferred (the decision is made before the first paint):
- *   <script src="once.js?v=2"></script>
+ *   <script src="once.js?v=3"></script>
  * window.OlyOnce
  *   first(name)   true the first time `name` is asked for in this app open (then remembered); false after. Storage blocked: true once
  *                 per page load (so a film still plays, and still only once on this page).
@@ -91,6 +91,9 @@
     if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', function () { frames(1500); });
     W.addEventListener('load', function () { frames(1500); });
   }
+  /* he moves inside the app: the page he leaves notes the moment ('oly.move'), so Home knows it was not just opened (forge.js). An app put
+     away or closed is hidden first, so it leaves no note. */
+  W.addEventListener('pagehide', function () { try { if (d.visibilityState !== 'hidden' && ss) ss.setItem('oly.move', String(Date.now())); } catch (e) { /* */ } });
   /* back from the phone's back/forward cache: the page is as he left it; anything the page restarts now ends at once */
   W.addEventListener('pageshow', function (e) {
     if (e.persisted) { mark(PAGE); go(); try { W.dispatchEvent(new Event('oly:return')); } catch (x) { /* */ } }

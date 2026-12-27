@@ -22,16 +22,17 @@
    Android, a computer) it plays with the song from the first frame.
    NOTHING IS WRITTEN ON IT: three quick taps skip it (each within 0.45 s, all within 1 s), with no message; Escape on a keyboard.
 
-   WHEN IT PLAYS = EVERY TIME HE OPENS THE APP (12-18 fix; was "once per launch" by sessionStorage + "again after 30 min away", and an
-   iPhone usually RESUMES a Home Screen app instead of reloading it, or restores it with its old session, so he saw no intro):
-   - the page comes back on screen after 1+ s away (Home Screen icon, app switcher, screen unlocked), or it was cut short by
-     the app going away: it plays again;
+   WHEN IT PLAYS = ONCE PER APP OPEN (owner 12-27 ~00:35 ET: "if I go back, I don't want the intro to play. The intro should only play
+   when for the first time I open the app ... After I click on something once, it shouldn't pop up again until I close the app and go
+   back in"; before: again after 1+ s away, so a look at another app replayed it):
+   - the page comes back on screen after 10+ min away (AWAY_MS, the same rule as fullscreen.js: that is a new open, every film may play
+     once more), or the app went away in the film's first 3 s;
    - a page load that is an app start: no referrer / another site / an old start page that forwards here (jarvis/, the site root,
      hub/, atlas/), a start the other pages send here (sessionStorage 'ren.launch', set by fullscreen.js and olympus/a11y.js when they
      open Home for a fresh launch or after 10+ min away), or iOS reopening this page after it was put away on Home (localStorage
      'ren.forge.st' says it was hidden, not left, 1+ s ago);
-   - NOT when he moves inside the app (Trading -> Home: a referrer from this site, the last thing Home did was leave), and not on a
-     back/forward, or a reload inside a minute.
+   - NOT when he moves inside the app: every page notes the moment it is left (once.js, sessionStorage 'oly.move'), so a page that keeps
+     its address to itself (no referrer) or an old folder (jarvis/, hub/) is no app open; and not on a back/forward or a reload.
    The phone keeps one saved copy of the film and the stand-in (Cache API 'le-film-v1', read as blob: URLs; the film is saved after a
    network play, also a skipped one, never while it plays; the worker leaves these files alone): the next open starts at once.
    Video refused (Low Power Mode): the film's last 6.7 s (the drop and the summit) as an animated image; his first touch then starts the real film, with its
@@ -51,7 +52,7 @@
     'assets/olympus-reel.mp4?v=2', 'assets/olympus-intro.mp4?v=1', 'assets/olympus-intro.mp4?v=2', 'assets/olympus-intro.mp4?v=3', 'assets/olympus-intro.mp4?v=4',
     'assets/olympus-intro.mp4?v=5', 'assets/olympus-intro.mp4?v=6', 'assets/olympus-cascade-anim.webp?v=2', 'assets/olympus-cascade-anim.webp?v=3',
     'assets/olympus-song.m4a?v=1'];   /* saved copies these files replaced */
-  var FILM_END = 6.52, END_S = 20.8, SONG_S = 21.9, ANIM_S = 5.6, ANIM_AT = 15.2, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, BACK_MS = 1000;
+  var FILM_END = 6.52, END_S = 20.8, SONG_S = 21.9, ANIM_S = 5.6, ANIM_AT = 15.2, FADE_IN = 2.2, FADE_OUT = 0.9, WAIT_MS = 6000, IMG_WAIT_MS = 6000, AWAY_MS = 10 * 60 * 1000, CUT_S = 3, MOVE_MS = 20000;
   var ST = 'ren.forge.st';
   var force = /[?&]intro=1(&|$)/.test(q), noReel = /[?&]reel=0(&|$)/.test(q);
   var IOS = false, VOL = false;
@@ -245,12 +246,14 @@
     var nav = '';
     try { var ne = performance.getEntriesByType('navigation')[0]; nav = ne ? ne.type : ''; } catch (e) {}
     var away = s && s.t ? Date.now() - s.t : Infinity;
-    if (s && s.s === 'hidden' && away >= BACK_MS) return true;          /* iOS reopened this page after it was put away */
-    if (nav === 'back_forward' || (nav === 'reload' && away < 60e3)) return false;   /* back inside the app / a quick reload */
+    var moved = 0; try { moved = +sessionStorage.getItem('oly.move') || 0; } catch (e) {}
+    if (moved && Date.now() - moved < MOVE_MS) return false;            /* he left another page of this app just now, whatever its address says */
+    if (s && s.s === 'hidden' && away >= AWAY_MS) return true;          /* iOS reopened this page after it was put away for long */
+    if (nav === 'back_forward' || (nav === 'reload' && away < AWAY_MS)) return false;   /* back inside the app / a reload */
     var own = false;                 /* came from a page of this app (an old start page that only forwards a person here does not count) */
     try {
       var r = new URL(d.referrer || '');
-      own = r.origin === location.origin && !/^\/(?:index\.html)?$/.test(r.pathname) && !/\/(?:jarvis|hub|atlas)\//.test(r.pathname);
+      own = r.origin === location.origin && !/^\/(?:index\.html)?$/.test(r.pathname) && !/\/(?:jarvis|hub|atlas)\/(?:index\.html)?$/.test(r.pathname);
     } catch (e) { own = false; }
     return !own;                     /* no referrer / another site / an old start page = the app was just opened */
   }
@@ -265,13 +268,14 @@
   d.addEventListener('visibilitychange', function () {
     if (d.hidden) {
       if (!leaving) { hiddenAt = Date.now(); note('hidden'); }
-      if (!done) { cut = true; end('cut'); } else if (tail) finish();   /* away: silent now */
+      if (!done) { cut = (now() || 0) < CUT_S; end('cut'); } else if (tail) finish();   /* away: silent now */
       return;
     }
     if (leaving) return;
-    var back = cut || (hiddenAt && Date.now() - hiddenAt >= BACK_MS);
+    var again = hiddenAt && Date.now() - hiddenAt >= AWAY_MS, back = cut || again;
     cut = false; hiddenAt = 0; note('shown');
-    if (back) play();                /* the app opened again (Home Screen icon, app switcher, unlocked), or the intro was cut: again */
+    if (again && W.OlyOnce) W.OlyOnce.reset();   /* a new open: the dashboards' films may play once more too */
+    if (back) play();                /* 10+ min away, or he never saw it (cut in its first seconds): again */
   });
   /* ---- the dashboards' films (owner 12-25; intros/film.html): once Home is quiet, the phone saves the five of them one by one, so a
      tapped tab starts its film at once. Once per new cut (raise the number here AND in intros/film.html V); a phone that refused video

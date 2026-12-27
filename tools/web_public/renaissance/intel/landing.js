@@ -2,7 +2,7 @@
 // data.html holds the ten 3D hubs, the Data room and the graph as plain links; this file puts the other rooms around them from registry.json.
 // Everything on screen is text from core.js metrics (source and age on each), never markup from data. Test hook: window.LANDING.
 import core, { AREAS } from './core.js?v=2';
-import { about } from './wall.js?v=1';
+import { about } from './wall.js?v=2';
 const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
 const VIEWS = [['gallery', 'Hubs'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];
@@ -209,7 +209,8 @@ async function show(v, jump) {
   if (v === 'gallery') { box.replaceChildren(); if (dirty) { dirty = false; for (const s of document.querySelectorAll('.lx-head')) s.remove(); await gallery(); } } else { const b = h('div', { class: 'lx-in' }); await DRAW[v](b); if (me !== turn) return; box.replaceChildren(b); }
   if (me !== turn) return;
   const row = $('lxViews'), chip = row.querySelector('[aria-pressed="true"]'); if (chip) row.scrollLeft += chip.getBoundingClientRect().left - row.getBoundingClientRect().left - 60;
-  if (jump) { const up = $('lxBar').previousElementSibling.getBoundingClientRect().bottom; scrollTo({ top: scrollY + up + 40, behavior: 'instant' }); }   // the bar is sticky: measure what stands before it
+  if (v === 'gallery') $('lxHall').after($('lxWays')); else box.before($('lxWays'));                                                                  // looking another way: the row stands over it, so the way back is in sight
+  if (jump) scrollTo({ top: 0, behavior: 'instant' });
   L.view = v;
 }
 
@@ -227,7 +228,8 @@ async function start() {
   const bar = $('lxViews'); REG = await core.registry(); const src = await core.json('renaissance/intel/sources.json'); MODS = new Set((src && src.mods) || []); KIT = new Set((src && src.kit) || []); L.hubs = REG.hubs.length;
   if (!REG.hubs.length) { $('lxBar').hidden = true; await brief(); L.ready = true; return; }                                         // no registry: the page as it was
   bar.append(...VIEWS.map(([v, l]) => h('button', { type: 'button', class: 'ix-chip', 'data-v': v, 'aria-pressed': false, text: l, onclick: () => { prefs.set('view', v === 'arrange' ? 'gallery' : v); $('lxQ').value = ''; find(''); show(v, true); } })));
-  let t = 0; $('lxQ').placeholder = `Search ${REG.hubs.length} hubs`; $('lxQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => find($('lxQ').value), 120); }); $('lxFind').addEventListener('submit', (e) => { e.preventDefault(); find($('lxQ').value); $('lxQ').blur(); });
+  let t = 0; $('lxQ').placeholder = 'Search every hub and page'; $('lxQ').addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => find($('lxQ').value), 120); }); $('lxFind').addEventListener('submit', (e) => { e.preventDefault(); find($('lxQ').value); $('lxQ').blur(); });
+  document.addEventListener('wall:choose', () => { $('lxQ').value = ''; find(''); if (view !== 'gallery') { prefs.set('view', 'gallery'); show('gallery'); } });
   const want = new URLSearchParams(location.search).get('view'), read = brief();
   await gallery(); await read; await show(want || prefs.get('view'), !!want); L.ready = true;
 }

@@ -31,7 +31,7 @@ e. THE INTRO (owner 12-18): the file is H.264 1080 x 2348 + his song as its own 
 f. page loads as on his phone (no automation flag): a fresh open (no referrer) plays it, on Home and on the classic Home; a move
    inside the app (a referrer from this site) does not; an old start page (jarvis/) or the old opener (renaissance/index.html with no
    referrer) does; 'ren.launch' (fullscreen.js / olympus/a11y.js opening Home for a fresh launch or after 10+ min away) does, once;
-   iOS reopening Home after it was put away (ren.forge.st hidden) does; a quick reload does not.
+   the app closed and opened again does, iOS reopening Home after 10+ min away does (ren.forge.st hidden); a reload does not (owner 12-27).
 g. iPhone: the film starts by itself, silent, no Web Audio ever; his first touch turns the film's own sound on in place; the next
    intro on the open page starts WITH the song by itself; a touch on Home (no intro on) readies the player the same way.
 h. Low Power Mode (video refused until a touch): the animated copy first, his first touch starts the real film, with its sound.
@@ -307,7 +307,8 @@ with sync_playwright() as pw:
       window.__shift += sec * 1e3; window.__hid = false; document.dispatchEvent(new Event('visibilitychange'));
       return !document.getElementById('forge').hidden; }"""
     check("c. back after a 0.4 s blink: no intro", r.evaluate(away, 0.4) is False)
-    check("c. back after 2 s (the app opened again from the Home Screen): the intro plays again", r.evaluate(away, 2) is True)
+    check("c. back after 2 s or 5 min in another app: no intro (owner 12-27: once per app open)", r.evaluate(away, 2) is False and r.evaluate(away, 300) is False)
+    check("c. back after 11 min (a new open): the intro plays again", r.evaluate(away, 11 * 60) is True)
     r.wait_for_function(gone, timeout=14000)
     check("c. and gives Home back after it", True)
     check("c. back after 31 min: the intro plays again", r.evaluate(away, 31 * 60) is True)
@@ -411,7 +412,8 @@ with sync_playwright() as pw:
             ("the old opener with no referrer (an old icon): plays", ("renaissance/index.html",), True),
             ("the old opener from a page of the app (a Home link): no intro",
              ("renaissance/index.html", base + "renaissance/today.html"), False),
-            ("iOS reopening Home after it was put away (hidden 5 s ago): plays", ("renaissance/home.html", IN_APP, HID), True),
+            ("the app closed and opened again at once (hidden 5 s ago, no referrer): plays", ("renaissance/home.html", None, HID), True),
+            ("iOS reopening Home after 11 minutes away: plays", ("renaissance/home.html", IN_APP, HID.replace("- 5000", "- 660000")), True),
             ("Home was left for another page and opened from it: no intro", ("renaissance/home.html", IN_APP, LEFT), False)):
         up, _ = opened(*args)
         check(f"f. {label}", up is want, up)
@@ -451,7 +453,7 @@ with sync_playwright() as pw:
             for _ in range(3):
                 g.mouse.click(201, 437); g.wait_for_timeout(110)
             g.wait_for_function(gone, timeout=2500)
-            check("g. iPhone: the next intro (the app opened again) starts WITH his song by itself", g.evaluate(away, 2) is True
+            check("g. iPhone: the next intro (the app opened again) starts WITH his song by itself", g.evaluate(away, 11 * 60) is True
                   and g.wait_for_function(playing, timeout=8000) is not None and g.evaluate(vstate)["muted"] is False, g.evaluate(vstate))
         except Exception as x:  # noqa: BLE001
             check("g. iPhone: silent start, a touch turns the film's sound on, the next intro has it by itself", False, x)
@@ -470,7 +472,7 @@ with sync_playwright() as pw:
             g.wait_for_timeout(250)
             still = g.url.endswith("home.html?intro=1&reel=0")
             check("g. iPhone: no touch in the intro, one touch on Home (no intro on) readies the player: the next intro has his song",
-                  still and g.evaluate(away, 2) is True and g.wait_for_function(playing, timeout=8000) is not None
+                  still and g.evaluate(away, 11 * 60) is True and g.wait_for_function(playing, timeout=8000) is not None
                   and g.evaluate(vstate)["muted"] is False, (pt, g.url, g.evaluate(vstate)))
         except Exception as x:  # noqa: BLE001
             check("g. iPhone: a touch on Home readies the player for the next intro", False, x)

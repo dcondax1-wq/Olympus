@@ -1,5 +1,6 @@
 // THE WALL (lane d-wall 12-26): the way in to every data hub. Reads one small file (nq/hubs/wall.json) and draws, in this order: the three that
-// matter today with the reason, then every hub on its shelf, a picture and one live fact each. A favorite star on every tile, a shelf picker,
+// matter today with the reason (the Today tab), then every hub in one picture grid under its topic (the All hubs tab, owner 12-27: "an easy way to
+// see all of the hubs"): names only, three beside each other on a phone. A topic's chip shows that topic with one live fact each and a favorite star,
 // "Flip through" (one hub at a time, full screen, the real 3D view running), and on a computer the real view inside the tile while the mouse
 // rests on it. Text only, never markup from data. The ten plain links in data.html stay for a phone without a script. Test hook: window.WALL.
 import core from './core.js?v=2';
@@ -81,18 +82,17 @@ function drawSoon() {
 /* ---------------------------------------------------------------- the shelves */
 const shelfOf = (id) => wall.hubs.filter((x) => x.shelf === id);
 function shelf(id, name, line, list, whole) {
-  const more = !whole && list.length > 2 && id !== 'fav' ? h('button', { type: 'button', class: 'wl-all', text: `All ${list.length}`, 'aria-label': `All ${list.length} hubs: ${name}`, onclick: () => choose(id, true) }) : null;
-  const el = h('section', { class: 'wl-s', 'data-s': id, 'data-whole': whole, 'aria-label': name }, h('div', { class: 'wl-s-h' }, h('div', {}, h('h3', { text: name }), line ? h('p', { text: line }) : null), more), h('ul', { class: 'wl-row' }, list.map(tile))); el.style.setProperty('--span', String(Math.max(2, Math.min(6, list.length)))); return el;
+  const el = h('section', { class: 'wl-s', 'data-s': id, 'data-whole': whole, 'aria-label': name }, h('div', { class: 'wl-s-h' }, h('div', {}, h('h3', { text: name }), line ? h('p', { text: line }) : null)), h('ul', { class: 'wl-row' }, list.map(tile))); el.style.setProperty('--span', String(Math.max(2, Math.min(8, list.length)))); return el;
 }
 function mine() {   // favorites first, there only when he has some
   const at = $('wlShelves'), old = at.querySelector('[data-s="fav"]'), fav = prefs.get('fav').map((id) => wall.hubs.find((x) => x.id === id)).filter(Boolean);
   if (old) old.remove(); if (fav.length && !pick) at.prepend(shelf('fav', 'Your favorites', '', fav)); options();
 }
 function options() {
-  const s = $('wlPick'), fav = prefs.get('fav').filter((id) => wall.hubs.some((x) => x.id === id)).length, fresh = wall.hubs.filter((x) => isNew(x, now)).length, moved = wall.hubs.filter(changed).length, o = [['', `All ${wall.hubs.length} hubs`]];
-  if (moved) o.push(['moved', `Changed since you looked (${moved})`]);
-  if (fav) o.push(['fav', `Favorites (${fav})`]); if (fresh) o.push(['new7', `New this week (${fresh})`]); for (const x of wall.shelves) o.push([x.id, `${x.name} (${shelfOf(x.id).length})`]);
-  s.replaceChildren(...o.map(([v, t]) => h('option', { value: v, text: t }))); s.value = o.some((x) => x[0] === pick) ? pick : '';
+  const s = $('wlChips'), fav = prefs.get('fav').filter((id) => wall.hubs.some((x) => x.id === id)).length, fresh = wall.hubs.filter((x) => isNew(x, now)).length, moved = wall.hubs.filter(changed).length, o = [['', 'All']];
+  if (fav) o.push(['fav', 'Favorites']); if (moved) o.push(['moved', `Changed ${moved}`]); for (const x of wall.shelves) o.push([x.id, x.name]); if (fresh && fresh * 3 < wall.hubs.length) o.push(['new7', `New ${fresh}`]);
+  s.replaceChildren(...o.map(([v, t]) => h('button', { type: 'button', class: 'ix-chip', 'data-s': v, 'aria-pressed': String(v === pick), text: t, onclick: () => choose(v, true) })));
+  const on = s.querySelector('[aria-pressed="true"]'); if (on && s.clientWidth) s.scrollLeft += on.getBoundingClientRect().left - s.getBoundingClientRect().left - 60;
 }
 export function choose(id, jump) {
   pick = id; W.shelf = id; const at = $('wlShelves'), x = wall.shelves.find((s) => s.id === id);
@@ -102,7 +102,8 @@ export function choose(id, jump) {
   else if (x) at.replaceChildren(shelf(id, x.name, x.line, shelfOf(id), true));
   else { pick = W.shelf = ''; at.replaceChildren(...wall.shelves.map((s) => shelf(s.id, s.name, s.line, shelfOf(s.id)))); }
   if (pick) at.append(h('button', { type: 'button', class: 'ix-btn wl-back', text: `Back to all ${wall.hubs.length} hubs`, onclick: () => choose('', true) }));
-  mine(); if (jump) $('wlTop').scrollIntoView({ block: 'start', behavior: 'instant' });
+  at.toggleAttribute('data-all', !pick); mine(); $('wlH').textContent = pick ? 'Hubs' : 'Every hub'; $('wlN').textContent = String(pick ? at.querySelectorAll('.wl-t').length : wall.hubs.length);
+  if (jump) { document.dispatchEvent(new Event('wall:choose')); scrollTo({ top: 0, behavior: 'instant' }); }
 }
 
 /* ---------------------------------------------------------------- flip through: one hub at a time, full screen, its real view running */
@@ -133,9 +134,11 @@ export const about = (id) => { const x = wall && wall.hubs.find((y) => y.id === 
 async function start() {
   wall = await core.json('nq/hubs/wall.json'); if (!wall || !wall.hubs || !wall.hubs.length) { document.body.removeAttribute('data-wall'); W.ready = true; return; }                  // no file: the plain links stay
   W.hubs = wall.hubs.length; drawThree(); drawSoon(); choose('');
-  $('wlN').textContent = String(wall.hubs.length); $('wlPick').addEventListener('change', (e) => choose(e.target.value)); $('wlFlip').addEventListener('click', () => flip());
+  const tab = window.DTAB; $('dtTabN').textContent = String(wall.hubs.length); $('dtAllN').textContent = `${wall.hubs.length} hubs on one page`; $('dtAll').hidden = false; $('dtAll').addEventListener('click', () => tab.go('hubs', true));
+  if (tab && tab.pick) choose(tab.pick); $('wlFlip').addEventListener('click', () => flip());
   $('wlTop').hidden = false; document.body.setAttribute('data-wall', '');   // set again: a slow network may have brought the plain links back
   core.on('prefs', () => { for (const b of document.querySelectorAll('.wl-star')) b.setAttribute('aria-pressed', prefs.isFav(b.dataset.id)); });
+  if (tab && tab.y) { const y = tab.y, put = () => scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(put); setTimeout(() => { if (Math.abs(scrollY - y) > 4 && !W.moved) put(); }, 400); addEventListener('touchstart', () => { W.moved = 1; }, { once: true, passive: true }); }   // back from a hub: the same spot
   addEventListener('pagehide', stopLive); document.addEventListener('visibilitychange', () => { if (document.hidden) stopLive(); });
   addEventListener('pageshow', (e) => { if (e.persisted) { now = etNow(); drawThree(); drawSoon(); choose(pick); } });                                  // back from a hub: the clock moved, what he opened steps back
   if (new URLSearchParams(location.search).get('flip') != null) flip(new URLSearchParams(location.search).get('flip')); W.ready = true;
