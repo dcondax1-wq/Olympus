@@ -147,6 +147,8 @@ function renderRoad(m) {
   const of = m.ok && m.offers.find((o) => o.setup && o.monthly);
   setText('road-h', m.ok && m.money.clients ? 'Your next client' : 'Your first client');
   setText('road-usd', of ? C.money(of.setup) + ' + ' + C.money(of.monthly) + ' a month' : '');
+  const call = document.querySelector('#ab-road [data-step="call"]');      // his own yes list first, else the hundred best
+  if (call) call.setAttribute('href', yes.length ? '#ab-ready-sec' : '../agency/leads/top100.html');
   let before = true;
   document.querySelectorAll('#ab-road [data-step]').forEach((a) => {
     const here = a.getAttribute('data-step') === now;

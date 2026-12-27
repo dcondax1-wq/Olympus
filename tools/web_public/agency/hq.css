@@ -37,11 +37,11 @@ main#app .hq-sub { margin-top: 8px; font: 400 1.0625rem/1.4 var(--ag-sans); colo
 .hq-view .lit .wall { fill: #262a4a; stroke: #5d58a0; } .hq-view .lit .glass { fill: url(#hqLit); stroke: none; } .hq-view .lit .sign { fill: var(--glow); } .hq-view .lit .door { fill: #8f86e6; } .hq-view .lit .flat { fill: #6f68b8; }
 .hq-view .warm .glass { fill: #5a5490; stroke: var(--glow); } .hq-view .warm .sign { fill: #5a5490; } .hq-view .warm .pool { opacity: .3; }
 .hq-view .next .glass, .hq-view .next .door { stroke: var(--glow); stroke-width: 1.2; } .hq-view .next .sign { fill: var(--glow); opacity: .8; }
-.hq-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-height: 64px; }
-.hq-picks button { display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 8px 4px; border-radius: 16px; border: 1px solid #2a3150; background: #0e1221; color: var(--ink); text-align: center; }
-.hq-picks b { font: 600 .9375rem/1.2 var(--ag-sans); } .hq-picks small { font: 400 .8125rem/1.2 var(--ag-sans); color: var(--ink2); }
-.hq-picks button[aria-pressed="true"] { border-color: var(--glow); background: #1d1b3a; } .hq-picks button[aria-pressed="true"] small { color: var(--lit); }
-.hq-picks button:focus-visible { outline: 2px solid var(--lit); outline-offset: 2px; }
+.hq-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; min-height: 64px; margin: 4px 0 12px; }
+.hq-picks button { display: grid; align-content: center; gap: 2px; min-height: 64px; padding: 8px 4px; border-radius: 16px; border: 1px solid var(--ag-line); background: var(--ag-s2); color: var(--ag-text); text-align: center; }
+.hq-picks b { font: 600 .9375rem/1.2 var(--ag-sans); } .hq-picks small { font: 400 .8125rem/1.2 var(--ag-sans); color: var(--ag-soft); }
+.hq-picks button[aria-pressed="true"] { border: 2px solid var(--ag-gold); padding: 7px 3px; }
+.hq-picks button:focus-visible { outline: 2px solid var(--ag-text); outline-offset: 2px; }
 
 /* no signal: no empty boxes */
 .no-prices :is(.hq-view, .hq-picks, .hq-chart, .hq-range, #hqPlanIf, #hqPlanNote) { display: none !important; }
@@ -115,7 +115,7 @@ a.hq-row { background: var(--ag-s2); margin-bottom: 6px; } a.hq-row::after { con
 .hq-team small { display: block; margin-top: 2px; font: 400 .875rem/1.4 var(--ag-sans); color: var(--ag-soft); }
 .hq-team .btn { flex: none; padding: 0 12px; }
 
-.hq-one { display: grid; gap: 8px; border-top: 1px solid var(--ag-line); padding: 14px 0 4px; } main#app .hq-one h3 { margin: 0; font: 600 1.0625rem/1.25 var(--ag-sans); color: var(--ag-text); }
+.hq-one { border-top: 1px solid var(--ag-line); padding: 6px 0 0; } .hq-one > * + * { margin-top: 8px !important; } .hq-one summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font: 600 1.0625rem/1.25 var(--ag-sans); color: var(--ag-text); }
 .hq-cmd { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; } .hq-cmd code { padding: 12px; border-radius: 12px; background: var(--ag-s2); color: var(--ag-text); font: 500 .875rem/1.45 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
 /* the six tabs read 13 px here (chrome.css says 11 px for every page: see the lane's wire line) */
 html nav.oc-tabbar ul a { font-size: 13px !important; }
@@ -148,7 +148,7 @@ main#app .hq-in .hq-fold { border-radius: 16px; } .hq-in .card { padding-left: 0
   html body .oc-top { max-width: 1120px; padding-left: 10px; padding-right: 16px; }   /* the back link and the light/dark button on the cards' edges */
   .hq { grid-column: 1 / -1; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; } .hq-col { gap: 20px; }
   main#app .hq-box-card { padding: 24px 24px 20px; } .hq-street { grid-column: 1 / -1; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: 1fr auto; gap: 16px 32px; padding: 32px; }
-  .hq-view { grid-column: 2; grid-row: 1 / 3; margin: 0; align-items: center; } .hq-picks { grid-column: 1; }
+  .hq-view { grid-column: 2; grid-row: 1 / 3; margin: 0; align-items: center; }
   .hq-big b { font-size: 4.5rem; } main#app .hq-sub { font-size: 1.1875rem; }
   #app > .hq-crm { grid-column: 1 / -1; } .hq-crm[open] > .hq-in { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .hq-toast { bottom: 100px; }
