@@ -1,0 +1,27 @@
+*{box-sizing:border-box;margin:0}
+html,body{background:#000;color:#eef2f7;font-family:Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
+.frame{position:relative;overflow:hidden;background:#000}
+.stage{position:absolute;left:0;top:0;width:1512px;height:982px;transform-origin:0 0;--h:1px;--ice:#7cc8ff;--bld:#e6edf5;--biz:#b4a5ff;--need:#ff74c4;--ink:#f3f6fa;--mid:#a3adba;--low:#76818f;font-size:15px;line-height:1.45;color:var(--ink);letter-spacing:-.006em;user-select:none;-webkit-user-select:none}
+.stage *{position:absolute}
+.stage .f,.stage .f *{position:relative}
+.stage span,.stage b,.stage i{position:static;font-style:normal}
+.lid{left:-11px;top:-11px;right:-11px;bottom:-11px;border-radius:21px 21px 5px 5px;background:#040506;box-shadow:0 0 0 var(--h) #2b3036}
+.screen{inset:0;overflow:hidden;border-radius:11px 11px 0 0;background:#030406}
+.flush .lid{display:none}.flush .screen{border-radius:0}
+.mono{font-family:JBM,ui-monospace,monospace;font-feature-settings:"tnum","zero" 0;letter-spacing:-.02em}
+.bar{left:0;right:0;top:0;height:33px;font-size:13px;line-height:33px;color:#dfe5ec;letter-spacing:0}
+.bar>div{top:0;white-space:nowrap}
+.notch{left:663px;top:0;width:186px;height:32px;background:#000;border-radius:0 0 9px 9px}
+.notch:after{content:"";position:absolute;left:90px;top:11px;width:7px;height:7px;border-radius:9px;background:radial-gradient(circle at 40% 35%,#1d2c48 0,#0a0f1a 45%,#030406 75%)}
+.win{border-radius:11px;background:#000;box-shadow:0 0 0 var(--h) rgba(255,255,255,.17),0 30px 80px rgba(0,0,0,.8);overflow:hidden}
+.win .tl{top:15px;width:11px;height:11px;border-radius:9px;background:#34393f}
+.edge{border-radius:inherit;inset:0;pointer-events:none;padding:var(--h);background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.10) 32%,rgba(255,255,255,.07) 70%,rgba(255,255,255,.16));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.glass{border-radius:14px;background:linear-gradient(180deg,#0c0f13,#06080a 40%,#040507);box-shadow:0 24px 70px rgba(0,0,0,.75),0 2px 8px rgba(0,0,0,.6)}
+.hr{height:var(--h);background:rgba(255,255,255,.13)}
+.t0{white-space:nowrap}
+.w{display:inline-block;white-space:pre;opacity:0}
+.car{width:calc(var(--h)*2);background:var(--ice)}
+.cur{left:0;top:0;width:18px;height:24px;z-index:90}
+canvas{display:block}
+.ex{font-size:12px;color:var(--low);letter-spacing:0}
+svg{overflow:visible}

@@ -1,0 +1,8 @@
+html{scroll-snap-type:y mandatory;scrollbar-width:none}html::-webkit-scrollbar{display:none}body{overflow-x:hidden}
+section{height:100vh;height:100svh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;overflow:hidden}
+section header{padding:22px 40px 14px;display:flex;align-items:baseline;gap:20px}
+h2{font-size:26px;line-height:32px;font-weight:600;letter-spacing:-.028em;white-space:nowrap}
+section p{font-size:17px;line-height:26px;color:#a3adba;letter-spacing:-.008em;text-wrap:pretty}
+section .frame{flex:1;min-height:0}
+@media(max-width:759px){section header{display:block;padding:calc(env(safe-area-inset-top,0px) + 18px) 20px 14px}h2{font-size:30px;line-height:36px;margin-bottom:5px}section p{line-height:24px}}
+@media(max-height:480px){section header{padding:10px 20px 6px}h2{font-size:18px;line-height:24px}section p{font-size:14px;line-height:20px}}
