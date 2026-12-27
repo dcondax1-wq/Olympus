@@ -1,0 +1,106 @@
+"""What a draft website says, per trade. General trade knowledge only: no licence, no years, no reviews, no prices, no promise that
+only the owner can make. The line at the top of every draft says the services, towns and pictures are a starting point."""
+from __future__ import annotations
+
+import re
+
+# key: (label, the one line for the first screen, services (name, one sentence), questions, calls = what people call about (short, what to do now), photo captions)
+TRADES = {
+    "roofing": {"one": "Roofer", "looks": ("storm", "poster"), "photos": ("roof-clear", "tile-edge", "street"),
+        "head": ("The storm passes. Your roof has to stay.", "A dry house starts at the top."), "ask": "Tell us about the roof",
+        "services": [("Leaks and repairs", "Find where the water gets in, fix that spot, and check what is around it."), ("New roofs", "Old layers off, the wood underneath checked, new shingles on."),
+                     ("Storm damage", "Missing shingles, bent flashing, branches. We look and show you what we see."), ("Gutters and edges", "Water has to leave the roof somewhere. Make sure it is not your wall.")],
+        "calls": [("There is a wet spot on the ceiling", "Put a bucket under it, take a photo, and call. The leak is often higher up than the spot."), ("Shingles are in the yard", "Do not climb up. Take a photo from the ground and call us."),
+                  ("The roof is old", "Tell us roughly how old and what kind. We can look before it leaks."), ("The gutter overflows", "Often a clog, sometimes a wrong slope. Both are quick to see.")],
+        "faq": [("How do I know if I need a repair or a new roof?", "Someone has to look. One bad spot on a sound roof is a repair. Many bad spots on an old roof usually is not."), ("Can you work in winter?", "Yes on dry days, depending on the material. Urgent leaks can be covered until the weather allows the real repair.")]},
+    "hvac": {"one": "Heating and cooling", "looks": ("dial", "asks"), "photos": ("boiler", "hvac-hearth", "loft-window"),
+        "head": ("Cold house? Turn it up.", "Warm by tonight starts with a call."), "ask": "Tell us what it is doing",
+        "services": [("Heating repair", "No heat, strange noise, or a burner that starts and stops. We find the reason first."), ("Cooling repair", "Warm air, ice on the line, or a unit that never rests."),
+                     ("New systems", "The right size for the house, with the choices laid out side by side."), ("Yearly check", "Filters, burner, drain and controls, before the first cold night.")],
+        "calls": [("No heat at all", "Check the thermostat batteries and the breaker once. If it still will not start, call."), ("It runs but the house stays cold", "Look at the filter. If it is grey and thick, change it. If that does not help, call."),
+                  ("It makes a new noise", "Turn it off if it bangs or smells burnt, and call. A hum can usually wait a day."), ("I smell gas", "Leave the house first. Then call 911 or the gas company from outside. Call us after that.")],
+        "faq": [("Repair it or replace it?", "It depends on the age, the part and the cost of the repair. Ask for both numbers before you decide."), ("How often should it be checked?", "Heating once before winter and cooling once before summer is a good habit.")]},
+    "plumbing": {"one": "Plumber", "looks": ("asks", "poster"), "photos": ("wrench", "bath", "boiler"),
+        "head": ("What is the water doing?", "Water where it should not be?"), "ask": "Tell us what you see",
+        "services": [("Leaks and pipes", "Under the sink, behind the wall, in the basement. Find it, stop it, fix it."), ("Drains", "Slow, smelly or fully blocked. Cleared, and the cause looked at."),
+                     ("Water heaters", "Repair, or a new one in the right size for the house."), ("Kitchens and baths", "Faucets, toilets, showers and the lines behind them.")],
+        "calls": [("Water is running and will not stop", "Turn the main shutoff clockwise. It is usually where the pipe enters the house. Then call."), ("The drain is blocked", "Stop running water. Skip the chemicals, they can harm the pipe. Call."),
+                  ("No hot water", "Check the breaker or the pilot light. If the tank is leaking, turn its water off."), ("The toilet keeps running", "Close the small valve behind it until we come.")],
+        "faq": [("Where is my main shutoff?", "Most often in the basement or near the water meter, where the pipe enters the house. Find it today, before you need it."), ("Do I need to be home?", "Someone should be there to show us the problem and hear what we found.")]},
+    "electrical": {"one": "Electrician", "looks": ("switch", "asks"), "photos": ("old-board", "house-night", "kitchen"),
+        "head": ("Every light in the house. On.", "One switch. The whole house."), "ask": "Tell us what is not working",
+        "services": [("Repairs", "Dead outlets, breakers that trip, lights that flicker. We look for the cause."), ("Panels", "An old or full panel replaced, with room for what comes next."),
+                     ("Lighting", "Inside, outside, under the cabinets, along the path."), ("Car chargers and new lines", "A line of its own for a charger, a range, a hot tub or a workshop.")],
+        "calls": [("A breaker keeps tripping", "Unplug what is on that line and reset it once. If it trips again, leave it off and call."), ("An outlet is warm or smells burnt", "Turn that breaker off and do not use the outlet. Call."),
+                  ("Half the house is dark", "Look outside first: if the street is dark too, call the power company. If not, call us."), ("I want more light", "Send a photo of the room and tell us what you do there.")],
+        "faq": [("Can I keep my old panel?", "Often yes, if it is sound and has room. Someone has to open it and look."), ("Will the power be off during the work?", "For some jobs, part of the day. You should know when before the work starts.")]},
+    "remodel": {"one": "Remodeling", "looks": ("pencil", "poster"), "photos": ("kitchen", "shell", "wood-kitchen"),
+        "head": ("From the first line to the finished room.", "You draw it in your head. We build it."), "ask": "Tell us about the room",
+        "services": [("Kitchens", "Layout, cabinets, counters, light. In that order."), ("Bathrooms", "Dry walls first, then everything you see."),
+                     ("Basements and additions", "More room without moving out of the street you like."), ("Repairs and finish work", "Doors, trim, floors and the list that never gets done.")],
+        "calls": [("I have an idea and no plan", "Good. Tell us what bothers you about the room now."), ("I have drawings", "Bring them. We tell you what they mean in time and work."),
+                  ("Someone started and left", "Take photos of everything open. We look before we promise."), ("Just one small job", "Tell us. Small jobs are how people get to know us.")],
+        "faq": [("How long does a kitchen take?", "It depends on the size and on what is ordered. Ask for a plan with dates before the first cabinet comes down."), ("Can we live in the house?", "Usually yes. We agree on the dusty weeks before we start.")]},
+    "painting": {"one": "Painter", "looks": ("swatch", "pencil"), "photos": ("green-wall", "sun-room", "street"),
+        "head": ("Same room. New color.", "Pick a color. See the room change."), "ask": "Tell us about the rooms",
+        "services": [("Rooms and ceilings", "Holes filled, edges taped, floors covered. Then color."), ("Outside walls and trim", "Wash, scrape, prime, paint. In dry weather."),
+                     ("Cabinets and doors", "A new color costs less than a new kitchen."), ("Small repairs first", "Cracks, dents and stains fixed before the paint goes on.")],
+        "calls": [("One room", "Tell us the size and the color it is now."), ("The whole house", "We walk through it once together and write it down."),
+                  ("The outside is peeling", "Take a photo of the worst side. It is usually the one facing the weather."), ("I cannot choose a color", "Paint three big squares and look at them in the evening.")],
+        "faq": [("Who moves the furniture?", "Ask before the day. Small things out, big things to the middle and covered is the usual way."), ("How long until I can use the room?", "Often the same evening. Leave the windows open a little.")]},
+    "landscaping": {"one": "Landscaping", "looks": ("seasons", "poster"), "photos": ("lawn-beds", "garden-house", "maple"),
+        "head": ("A yard for every month of the year.", "Good yards are made in every season."), "ask": "Tell us about the yard",
+        "services": [("Mowing and edges", "A clean line where the grass stops."), ("Beds and planting", "Plants that fit your light and your soil, not just the photo."),
+                     ("Paths, walls and patios", "Stone that stays where it was put."), ("Clean-ups", "Spring and fall, leaves and storm branches.")],
+        "calls": [("I want it looked after", "Tell us the size and how often. We come and see it once."), ("I want it changed", "Tell us what you want to see from the kitchen window."),
+                  ("Water stands on the lawn", "Take a photo after rain. That tells us the most."), ("A tree looks bad", "Stay out from under it and call.")],
+        "faq": [("When should I plant?", "Early spring and fall are kind to roots here. Summer planting needs a lot of water."), ("Do you come every week?", "In the growing months most lawns want it. We agree on a rhythm that fits yours.")]},
+    "auto": {"one": "Auto repair", "looks": ("poster", "asks"), "photos": ("lift", "bay", "shop-door"),
+        "head": ("Hear a noise? Bring it in.", "It made that noise again."), "ask": "Tell us what the car is doing",
+        "services": [("Brakes", "Pads, rotors, lines. We show you the worn part."), ("Engine lights", "Read the code, then find the reason behind it."),
+                     ("Tires and suspension", "Shaking, pulling, uneven wear."), ("Service", "Oil, filters, fluids, belts. On time, written down.")],
+        "calls": [("It squeals when I brake", "That is often the pads telling you. Do not wait for grinding."), ("The engine light is on", "Steady: come this week. Blinking: stop driving and call."),
+                  ("It will not start", "Do the lights work? Tell us that on the phone. It says a lot."), ("It pulls to one side", "Check tire pressure first. If it still pulls, come by.")],
+        "faq": [("Will you call before you do extra work?", "That is how it should be. Say on the first call that you want to approve every step."), ("Can I wait there?", "For small jobs often yes. Ask when you book.")]},
+}
+
+STEPS = [("Call", "Say what is wrong or what you want, in your own words."), ("We look", "We come and see it, and tell you what we find."), ("You decide", "You get the price in writing. Nothing starts before your yes.")]
+STEPS_SHOP = [("Call", "Say what the car is doing and since when."), ("We look", "Bring it in. We check it and show you what we find."), ("You decide", "You get the price first. Nothing starts before your yes.")]
+
+SUB = [  # what the NAME says wins over the map's category; None = we do not have words for it, so no draft
+    (r"automation|parts|overhead|door|truck|septic|storage|duct clean|chimney|pool|sign|supply|supplies|wholesale|rental|school|union|local \d|association|institute|insurance|consult|engineer|architect|inspection|real ?estate|propert(?:y|ies)|"
+     r"holding|staffing|training|manufactur|distribut|equipment|crane|excavat|demolition|trucking|towing|tire|glass|solar|alarm|security|appliance|sheet metal|paving|asphalt|welding|steel|insulation|garage door|window|"
+     r"floor|carpet|tile|cabinet|granite|marble|counter|fence|fencing|iron|rail|stair|locksmith|disaster|restoration|environmental|elevator|sprinkler|fire|sewer|water treat|well drill|weather ?proof|waterproof|masonry|concrete|brick|stone|"
+     r"drywall|plaster|stucco|carpent|handyman|clean|junk|moving|movers|pest", None),
+    (r"roof", "roofing"), (r"heat|cool|hvac|air cond|furnace|refrigerat", "hvac"), (r"plumb|drain", "plumbing"), (r"electric", "electrical"),
+    (r"paint", "painting"), (r"landscap|lawn|garden|yard|turf", "landscaping"), (r"mechanical", None), (r"auto|motor|mechanic|car care|garage|transmission|brake", "auto"),
+    (r"remodel|renovat|kitchen|bath|home improvement|construction|contract|build|improvement", "remodel"),
+]
+CATS = [(r"roof", "roofing"), (r"hvac|heating|air_condition", "hvac"), (r"plumb", "plumbing"), (r"electrician|electrical", "electrical"), (r"paint", "painting"),
+        (r"landscap|lawn", "landscaping"), (r"auto_repair|automotive_repair|car_repair|mechanic", "auto"), (r"remodel|kitchen|bathroom|general_contractor|home_improvement|contractor", "remodel")]
+
+
+def says_it(name: str) -> bool:
+    """does the name itself say the trade? The nightly run only builds for these: a map category alone is too often wrong."""
+    return any(k and re.search(r"(?<![a-z])(?:" + rx + ")", str(name or "").lower()) for rx, k in SUB)
+
+
+def trade_key(name: str, category: str) -> str:
+    """'' = no draft. The name must fit: a map category alone puts septic firms under heating."""
+    low = str(name or "").lower()
+    said = [k for rx, k in SUB if re.search(r"(?<![a-z])(?:" + rx + ")", low)]
+    if None in said:
+        return ""
+    if said:
+        return said[0]
+    cat = str(category or "").lower().replace(" ", "_")
+    return next((k for rx, k in CATS if re.search(rx, cat)), "")
+
+
+def clean_name(name: str) -> str:
+    n = re.sub(r"[^\w\s&'’.,\-/]", "", str(name or ""), flags=re.UNICODE)
+    n = re.sub(r"[,\s]+(?:llc|l\.l\.c\.?|inc|inc\.|incorporated|corp|corp\.|co|ltd|contr)\.?$", "", n.strip(), flags=re.I)
+    n = re.sub(r"\s+", " ", n).strip(" ,.-")
+    if n.isupper() and len(n) > 5 or n.islower():
+        n = " ".join(w if len(w) <= 3 and w.isupper() and w not in ("AND", "THE", "AIR", "ALL", "NEW", "SON") else w.capitalize() for w in n.split())
+    return n.replace("Hvac", "HVAC").replace(" And ", " and ")

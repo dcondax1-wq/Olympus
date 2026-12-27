@@ -1,0 +1,228 @@
+{
+ "v": 1,
+ "kind": "agency-nightly",
+ "items": [
+  {
+   "code": "7fsr4yrk",
+   "id": "ovt-7eabfba3-1199-4b82-b7fe-",
+   "name": "R J Smith Plumbing & Heating",
+   "town": "Frederick",
+   "state": "MD",
+   "trade": "Heating and cooling",
+   "trade_key": "hvac",
+   "site": "none",
+   "look": "dial",
+   "idea": "Turn the heat up",
+   "url": "f/7fsr4yrk/",
+   "why": [
+    "No website found. People who look for heating and cooling in Frederick on their phone find somebody else.",
+    "Newly listed on the map this month",
+    "High-ticket trade (HVAC): one job pays for the site"
+   ],
+   "say": [
+    "Hi, is this R J Smith Plumbing & Heating? I am a web designer here in the area.",
+    "I looked for a website for R J Smith Plumbing & Heating and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
+    "Can I send you the link? If you do not like it, I delete it."
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 156,
+   "check": {
+    "screens": 4,
+    "seconds": 0.9,
+    "kb": 258
+   }
+  },
+  {
+   "code": "ec5cqkbs",
+   "id": "ovt-795934c2-9179-479c-9ec6-",
+   "name": "GBS Roofing & Home Improvement",
+   "town": "Keymar",
+   "state": "MD",
+   "trade": "Roofing",
+   "trade_key": "roofing",
+   "site": "none",
+   "look": "storm",
+   "idea": "Slide the storm off the roof",
+   "url": "f/ec5cqkbs/",
+   "why": [
+    "No website found. People who look for a roofer in Keymar on their phone find somebody else.",
+    "Newly listed on the map this month",
+    "High-ticket trade (roofing): one job pays for the site"
+   ],
+   "say": [
+    "Hi, is this GBS Roofing & Home Improvement? I am a web designer here in the area.",
+    "I looked for a website for GBS Roofing & Home Improvement and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
+    "Can I send you the link? If you do not like it, I delete it."
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 154,
+   "check": {
+    "screens": 4,
+    "seconds": 0.2,
+    "kb": 150
+   }
+  },
+  {
+   "code": "tqwp47c2",
+   "id": "ovt-34265feb-ed40-4261-8258-",
+   "name": "Lebo Plumbing",
+   "town": "Glen Burnie",
+   "state": "MD",
+   "trade": "Plumbing",
+   "trade_key": "plumbing",
+   "site": "none",
+   "look": "asks",
+   "idea": "Tap what is wrong, get what to do",
+   "url": "f/tqwp47c2/",
+   "why": [
+    "No website found. People who look for a plumber in Glen Burnie on their phone find somebody else.",
+    "Newly listed on the map this month",
+    "High-ticket trade (HVAC): one job pays for the site"
+   ],
+   "say": [
+    "Hi, is this Lebo Plumbing? I am a web designer here in the area.",
+    "I looked for a website for Lebo Plumbing and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
+    "Can I send you the link? If you do not like it, I delete it."
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 150,
+   "check": {
+    "screens": 4,
+    "seconds": 0.2,
+    "kb": 136
+   }
+  },
+  {
+   "code": "5juh4bfx",
+   "id": "ovt-0a64b4ed-61ea-46c1-b553-",
+   "name": "Green & Son Quality Builders",
+   "town": "Waynesboro",
+   "state": "PA",
+   "trade": "Remodeling",
+   "trade_key": "remodel",
+   "site": "none",
+   "look": "pencil",
+   "idea": "Pull the drawing off the finished room",
+   "url": "f/5juh4bfx/",
+   "why": [
+    "No website found. People who look for remodeling in Waynesboro on their phone find somebody else.",
+    "High-ticket trade (roofing): one job pays for the site",
+    "A real storefront"
+   ],
+   "say": [
+    "Hi, is this Green & Son Quality Builders? I am a web designer here in the area.",
+    "I looked for a website for Green & Son Quality Builders and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
+    "Can I send you the link? If you do not like it, I delete it."
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 146,
+   "check": {
+    "screens": 4,
+    "seconds": 0.3,
+    "kb": 420
+   }
+  },
+  {
+   "code": "vskrmqyj",
+   "id": "ovt-cf4c59dd-b09c-42d9-875d-",
+   "name": "Sentelle Electric",
+   "town": "Jefferson",
+   "state": "MD",
+   "trade": "Electrical",
+   "trade_key": "electrical",
+   "site": "none",
+   "look": "switch",
+   "idea": "One switch lights the house",
+   "url": "f/vskrmqyj/",
+   "why": [
+    "No website found. People who look for an electrician in Jefferson on their phone find somebody else.",
+    "Newly listed on the map this month",
+    "High-ticket trade (electrical): one job pays for the site"
+   ],
+   "say": [
+    "Hi, is this Sentelle Electric? I am a web designer here in the area.",
+    "I looked for a website for Sentelle Electric and could not find one. So I made a first draft, just to show you what it could be. It is free to look at.",
+    "Can I send you the link? If you do not like it, I delete it."
+   ],
+   "setup": 1500,
+   "monthly": 79,
+   "day": "2026-12-27",
+   "rank": 144,
+   "check": {
+    "screens": 4,
+    "seconds": 0.2,
+    "kb": 326
+   }
+  }
+ ],
+ "used": [
+  [
+   "ovt-864a45db-9fd6-4415-8a49-",
+   "2026-12-27",
+   "",
+   "rejected"
+  ],
+  [
+   "ovt-7eabfba3-1199-4b82-b7fe-",
+   "2026-12-27",
+   "R J Smith Plumbing & Heating"
+  ],
+  [
+   "ovt-795934c2-9179-479c-9ec6-",
+   "2026-12-27",
+   "GBS Roofing & Home Improvement"
+  ],
+  [
+   "ovt-34265feb-ed40-4261-8258-",
+   "2026-12-27",
+   "Lebo Plumbing"
+  ],
+  [
+   "ovt-0a64b4ed-61ea-46c1-b553-",
+   "2026-12-27",
+   "Green & Son Quality Builders"
+  ],
+  [
+   "ovt-cf4c59dd-b09c-42d9-875d-",
+   "2026-12-27",
+   "Sentelle Electric"
+  ]
+ ],
+ "bytes": [
+  [
+   "2026-12-27",
+   65396
+  ],
+  [
+   "2026-12-27",
+   69883
+  ],
+  [
+   "2026-12-27",
+   48256
+  ],
+  [
+   "2026-12-27",
+   95182
+  ],
+  [
+   "2026-12-27",
+   112532
+  ]
+ ],
+ "made": "2026-12-27T05:06:11Z",
+ "day": "2026-12-27",
+ "new": 5,
+ "headline": "5 new websites ready",
+ "never": "Nothing was sent. Nobody was called. You decide.",
+ "credit": "Business data (c) OpenStreetMap contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL)",
+ "leads": 115474
+}
