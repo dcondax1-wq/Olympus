@@ -24,7 +24,7 @@ async function ctx(br, opt, theme) {
 const there = (p, ms) => p.waitForFunction(() => window.JARVIS_ANY && JARVIS_ANY.root && !JARVIS_ANY.root.host.hidden, null, { timeout: ms || 20000 });
 /* the controls the button lies over, worked out from their rectangles (not with the button's own way of looking) */
 const OVER = () => {
-  const h = JARVIS_ANY.root.host; if (h.hasAttribute('data-away')) return null;
+  const h = JARVIS_ANY.root.host; if (h.hasAttribute('data-away') || getComputedStyle(JARVIS_ANY.root.querySelector('.b')).visibility === 'hidden') return null;   // the Planner hides him itself (wc.css) where its words are
   const b = JARVIS_ANY.root.querySelector('.b').getBoundingClientRect(), out = [];
   if (b.right > document.documentElement.clientWidth || b.bottom > innerHeight || b.left < 0 || b.width !== 56) out.push('off the screen');
   document.querySelectorAll('a[href],button,input,select,textarea,summary,canvas,video,iframe,[role=button],[role=tab],[role=slider]').forEach((e) => {
@@ -46,7 +46,7 @@ async function walk(br, b, opt, name) {
       await p.addInitScript(() => { window.__ls = 0; new PerformanceObserver((l) => l.getEntries().forEach((e) => (e.sources || []).forEach((s) => { if (s.node && s.node.id === 'jarvis-any') window.__ls++; }))).observe({ type: 'layout-shift', buffered: true }); });
       try {
         await p.goto(b + pg, { waitUntil: 'load' });
-        const never1 = /^(agency\/(demos|factory|audit)\/|deepfield\/|renaissance\/(more|super|dataroom|brainview|graph|observatory|hubs\/giant)\.html)/.test(pg);
+        const never1 = /^(agency\/(demos|factory|audit|ads)\/|agency\/portal\/desk\.html|jarvis\/(coach\/|voice\.html|bizpack\/room\.html)|deepfield\/|renaissance\/(more|super|dataroom|brainview|graph|observatory|hubs\/giant)\.html)/.test(pg);
         if (never1) { await p.waitForTimeout(1600); if (await p.evaluate(() => !!document.getElementById('jarvis-any'))) fail.push(pg + ': the button is on a page of the never list'); never.push(pg); continue; }
         await there(p); await p.waitForTimeout(500);
         const files = asked.filter((f) => /anywhere/.test(f)).sort().join();
