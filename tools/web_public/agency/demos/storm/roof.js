@@ -13,7 +13,7 @@ vec3 sky(sampler2D s,vec2 u,float sp){float d=clamp((hor-u.y)/hor,0.,1.);vec2 w=
  float a=fract(t*.045),b=fract(t*.045+.5);vec2 lim=vec2(.002,.998);
  vec3 x=texture2D(s,clamp(u-w*(a-.5),lim.x,lim.y)).rgb,y=texture2D(s,clamp(u-w*(b-.5),lim.x,lim.y)).rgb;return mix(x,y,abs(a-.5)*2.);}
 void main(){vec3 a=texture2D(A,v).rgb,b=texture2D(B,v).rgb;vec4 m=texture2D(M,v);float d=distance(v*vec2(asp,1.),win*vec2(asp,1.));
- float l=smoothstep(0.,1.,lit*2.2-d*1.2);
+ float l=smoothstep(0.,1.,lit*2.7-d*1.2);
  float wet=(1.-l)*(1.-m.g);float run=pow(n(vec2(v.x*150.,v.y*7.-t*.5)),5.)*smoothstep(hor+.12,hor+.4,v.y);
  vec3 c=a+run*wet*vec3(.10,.13,.15);
  c+=c*flash*(.55+.8*m.g);
@@ -23,7 +23,7 @@ void main(){vec3 a=texture2D(A,v).rgb,b=texture2D(B,v).rgb;vec4 m=texture2D(M,v)
  gl_FragColor=vec4(c,1.);}`;
 const VT = 'attribute vec2 p;attribute vec2 uv;attribute vec2 k;varying vec2 v;varying vec2 q;uniform vec4 fit;void main(){vec2 s=(p-fit.zw)/fit.xy;v=uv;q=k;gl_Position=vec4(s.x*2.-1.,1.-s.y*2.,0.,1.);}';
 const FT = `precision highp float;varying vec2 v;varying vec2 q;uniform sampler2D B,C,M;uniform float lit,flash,asp;uniform vec2 win;void main(){float m=texture2D(M,v).r;if(q.y<0.){gl_FragColor=vec4(.02,.03,.035,q.x*m);return;}
- vec3 c=texture2D(B,v).rgb;c+=c*(flash*.55+q.y*.5);if(lit>0.){float d=distance(v*vec2(asp,1.),win*vec2(asp,1.));c=mix(c,texture2D(C,v).rgb,smoothstep(0.,1.,lit*2.2-d*1.2));}gl_FragColor=vec4(c,q.x*m);}`;
+ vec3 c=texture2D(B,v).rgb;c+=c*(flash*.55+q.y*.5);if(lit>0.){float d=distance(v*vec2(asp,1.),win*vec2(asp,1.));c=mix(c,texture2D(C,v).rgb,smoothstep(0.,1.,lit*2.7-d*1.2));}gl_FragColor=vec4(c,q.x*m);}`;
 const FR = `precision highp float;varying vec2 v;uniform float t,wet,asp,hor,px;${NOISE}
 float rain(vec2 u,float w,float len,float sp,float th){u.x+=u.y*.09;float c=floor(u.x/w);float o=h(vec2(c,9.));u.y=u.y/len-t*sp*(.8+.5*h(vec2(c,3.)))+o*50.;float r=floor(u.y);vec2 f=vec2(fract(u.x/w),fract(u.y));float k=h(vec2(c,r));float x=.15+.7*h(vec2(k,c));
  return step(.62,k)*smoothstep(th,0.,abs(f.x-x)*w)*smoothstep(0.,.5,f.y)*smoothstep(1.,.92,f.y);}
@@ -109,7 +109,9 @@ const stroke = e => { if (!ready || fin) return; const q = at(e), r = view === '
 pin.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; px = null; stroke(e); });
 pin.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure) stroke(e); });
 for (const n of ['pointerup', 'pointercancel', 'pointerleave']) pin.addEventListener(n, () => { px = null; });
-new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) wake(); $('.bar').classList.toggle('on', !visible); }).observe(pin);
+let atBook = false; const bar = () => $('.bar').classList.toggle('on', !visible && !atBook);
+new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) wake(); bar(); }).observe(pin);
+new IntersectionObserver(es => { atBook = es[0].isIntersecting; bar(); }, { rootMargin: '0px 0px -25% 0px' }).observe($('#book'));
 document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); });
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (tallQ.matches !== (view === 'phone')) { location.reload(); return; } if (gl) size(); }, 120); });
 start();
