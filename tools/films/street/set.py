@@ -10,6 +10,7 @@ HILL, B1, B2, HALF = .0019, -.0068, .000062, 2.5
 mid = lambda z: B1 * z * z + B2 * z**3
 slope = lambda z: 2 * B1 * z + 3 * B2 * z * z
 PLAN = json.load(open(HERE + '/plan.json'))['shops']
+WARM = (1, .84, .77)                                    # shop light: a touch warmer than the street, never yellow
 WHITE, COOL, CORAL, ICE, ROSE = (1, .94, .93), (.78, .89, 1), (1, .27, .27), (.36, .66, 1), (1, .44, .44)
 LAMPS = []
 for i, z in enumerate(np.arange(9, 105, 13.0)):
@@ -205,7 +206,7 @@ def build(w, h, spp=48, extra=(), limit=30, look=0):
     sc = cy.scene(w, h, spp, bounces=5); SH.clear(); UP.clear(); M.clear(); M.update(_mats()); B.clear(); sc.cycles.transparent_max_bounces = 28; sc.cycles.use_light_tree = True; sc.cycles.sample_clamp_indirect = 3; sc.cycles.sample_clamp_direct = 30
     for n, bv in (('brick', 0), ('stone', .010), ('paint', .006), ('iron', 0), ('goods', 0), ('cloth', 0), ('glass', 0), ('tint', 0), ('liq', 0), ('water', 0), ('paper', 0), ('cap', 0), ('dry', 0), ('steel', 0), ('hide', 0), ('plaster', 0), ('wood', .003), ('top', .006), ('floor', 0), *((f'photo{k}', 0) for k in range(len(G.PHOTOS)))): B[n] = Batch(n, M[n], bv)
     _ground(); _lamps(); tones = [CORAL, ICE, COOL, CORAL, COOL, CORAL, ICE]
-    for i, p in enumerate(PLAN[:limit] + list(extra)): _shop(i, p, ('counter', 'tables', 'shelves')[(i * 7 + 1) % 3] if i != 1 else 'counter', tones[(i * 5 + 5) % 7]); SH[i]['col'] = [ROSE, WHITE, COOL, ROSE, WHITE][i % 5]
+    for i, p in enumerate(PLAN[:limit] + list(extra)): _shop(i, p, ('counter', 'tables', 'shelves')[(i * 7 + 1) % 3] if i != 1 else 'counter', tones[(i * 5 + 5) % 7]); SH[i]['col'] = [ROSE, WARM, COOL, ROSE, WARM][i % 5]
     for b in B.values(): b.done()
     wn = sc.world.node_tree.nodes['Background']; wn.inputs[0].default_value = (.20, .42, 1, 1); wn.inputs[1].default_value = .0045
     r = sc.render; r.image_settings.media_type = 'MULTI_LAYER_IMAGE'; r.image_settings.file_format = 'OPEN_EXR_MULTILAYER'; r.image_settings.color_depth = '16'; r.image_settings.exr_codec = 'ZIP'; sc.view_layers[0].use_pass_z = True

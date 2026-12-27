@@ -23,7 +23,7 @@ def pose(t):
     u = ss(1.25, 3.3, t); at = (DROP + (SHOP['N'] * -.10)) * (1 - u) + f(0, 0, 1.9) * u; v = ss(2.4, 5.8, t); at = at * (1 - v) + ENDT * v
     far = np.linalg.norm(f(0, 0, 1.5) - p); near = np.linalg.norm(DROP - p); cy.aim(cam, p, at, 0, near + (far * .97 - near) * ss(1.0, 2.2, t)); f0 = 46 if FOV1 > 40 else 34; fov = f0 + (FOV1 - f0) * k; cam.data.lens = 12 / math.tan(math.radians(fov) / 2); cam.data.dof.aperture_fstop = 1.6 + 2.4 * k
     h = 4.9 * (T0 - t)**2 + 1.2 * (T0 - t) if t < T0 else -1; bead.location = DROP + np.array([0, 0, h])
-T0, HOLD = .62, 6.3
+T0, HOLD, LIFT = .62, 6.3, .20
 def lights(t):
     out = []; RIM.data.energy = 26 * ss(0, .5, t) * (1 - ss(1.1, 2.4, t)); MOON.color[3] = 14 * ss(.02, .45, t) * (1 - ss(1.5, 2.3, t))
     for s in S.SH: i = s['i']; a = ss(ORDER[i], ORDER[i] + (.7 if i == 1 else .45), t); S.light(i, a); out.append(a)
@@ -34,6 +34,7 @@ def look(q, z, M, tx, ty, a, t, fps=24, wet=True, grain=.006):       # light to 
     H, W = z.shape; L = [(p, np.array([.42, .68, 1.0]) * .013, .02, None) for p in S.LAMPS] + [(s['fr'](np.array([[0, .3, 1.9]]))[0], np.array(s['col']) * .005 * v, .5, s['N']) for s, v in zip(S.SH, a) if v > .01]
     fog, tr = post.mist(M, tx, ty, W, H, z, L); q = q * tr[..., None] + fog * .55
     if wet: q = post.ground(q, z, M, tx, ty, S.LAMPS, t, amp=ss(2.0, 4.2, t)); q = post.rain(q, z, M, tx, ty, S.LAMPS, t, sh=.5 / fps, amp=.5 * ss(1.2, 2.6, t) + .7 * ss(3.2, 5.5, t))
+    y = np.linspace(0, 1, H)[:, None, None]; q = q * (1 + LIFT * ss(4.0, 6.0, t) * np.clip((y - .55) / .25, 0, 1))        # the near road, lighter at the end: on a phone it went to plain black
     return post.finish(q, t, ss(-.05, .45, t), 1.5, grain=grain)
 def picture(t, out, fps=24):
     a = lights(t); sc = bpy.context.scene; r = sc.render; W, H = r.resolution_x, r.resolution_y; tmp = out + '.exr'; k = 0
