@@ -90,7 +90,7 @@ AT = Path(KT, [(-1.7, -2.8, 0), (-1.2, -2.6, 0), (-.1, -1.5, 0), (0, -.8, .3), (
 FOV = Path(KT, [.135, .19, .36, .39, .385, .335, .28, .278]); LENS = Path(KT, [.0055, .010, .022, .03, .03, .03, .035, .035])
 def cam(t, wide=False):
     p, a = POS(t), AT(t); near = 1 - float(ss(1.7, 3.4, t)); m = 1 - float(ss(2.0, 4.6, t)); g = lead(t); p = m * (g + (*OFF(t), 0)) + (1 - m) * p; a = m * g + (1 - m) * a; br = near * breath(p[0], p[1], t); p[2] = np.exp(ZL(t)[0]) + br; a = a + (0, 0, br); f = a - p; di = np.linalg.norm(f); f /= di; r = np.cross(f, (0, 0, 1)); r /= np.linalg.norm(r); u = np.cross(r, f); tv = FOV(t)[0]
-    if wide: k = float(ss(4.2, 8, t)); tv *= 1 - .20 * k; f = f - r * (.32 * k * tv * 16 / 9) - u * (.03 * tv * k); f /= np.linalg.norm(f); r = np.cross(f, (0, 0, 1)); r /= np.linalg.norm(r); u = np.cross(r, f)
+    if wide: k = float(ss(4.2, 8, t)); tv *= 1 - .20 * k; f = f - r * (.32 * k * tv * 16 / 9) + u * (.15 * tv * k); f /= np.linalg.norm(f); r = np.cross(f, (0, 0, 1)); r /= np.linalg.norm(r); u = np.cross(r, f)
     return Cam(D3(*p), D3(*r), D3(*u), D3(*f), tv, np.exp(FL(t)[0]), LENS(t)[0])
 def strip(c, at, w, h, power, rgb=(1, 1, 1), roll=0, z=(-99, -98), pool=(0, 0, 98, 99)):
     c, at = np.array(c, float), np.array(at, float); n = at - c; n /= np.linalg.norm(n); a = np.cross(n, (0, 0, 1)); a = np.array((1., 0, 0)) if np.linalg.norm(a) < 1e-3 else a / np.linalg.norm(a); b = np.cross(n, a)
