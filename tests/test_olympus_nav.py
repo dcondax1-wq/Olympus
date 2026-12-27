@@ -29,6 +29,21 @@ FAILS: list = []
 N = [0]
 SKIP_DIRS = {"node_modules", "three-addons", "f", "towns"}
 PUBLIC = re.compile(r"^agency/(demos|audit|showcase|factory|portal|f|launch|intake)/")   # + launch / intake: client-facing (2026-11-21)
+# 12-26: what a client sees, or a paper / sample site that a tool reads as text (the same list as chrome.js PUBLIC, plus those templates): no Olympus link
+CLIENT = re.compile(r"^agency/(offers/paper/[^/]+|reviews/show|seo/(report|sample)|kit/film/hero)\.html$")
+# 12-26 pages that draw their own way back: page -> (the file that draws it, the link). A page here must really have it.
+OWNBACK = {
+    "404.html": ("404.html", r'href="/renaissance/home\.html"'),
+    "jarvis/voice.html": ("jarvis/voice.html", r'<a [^>]*href="\.\./renaissance/more\.html" aria-label="Back'),
+    "agency/ads/index.html": ("agency/ads/index.html", r'<a class="back" href="\.\./index\.html"'),
+    "agency/social/index.html": ("agency/social/index.html", r'<a class="back" href="\.\./index\.html"'),
+    "agency/kit/film/index.html": ("agency/kit/film/index.html", r'<a class="back" href="\.\./\.\./index\.html"'),
+    "agency/email/index.html": ("agency/email/email.js", r'<a class="b" href="\.\./\.\./renaissance/agency\.html" aria-label="Back to Agency"'),
+    "agency/leads/top100.html": ("agency/leads/top100.html", r'<a class="back" href="\.\./"'),
+    "agency/leads/audit.html": ("agency/leads/audit.html", r'<a class="back" href="top100\.html"'),
+    **{f"agency/{x}": (f"agency/{x}", r'<a class="back" href="\.\./\.\./renaissance/agency\.html"') for x in ("offers/close.html", "ops/index.html", "reviews/index.html", "seo/index.html")},
+    "agency/seo/offer.html": ("agency/seo/seoview.js", r'<a href="\./#report">‹ Back</a>'),
+}
 LINK = re.compile(r"""(?:href|src|data-to)\s*=\s*["']([^"'#?]+?)(?:[?#][^"']*)?["']""")
 
 
@@ -66,7 +81,7 @@ def local_links(p: str) -> list:
     for u in LINK.findall(t):
         if re.match(r"^(https?:|mailto:|tel:|sms:|data:|javascript:|blob:|about:|//)", u) or re.search(r"[${}+<>]|'\s*\+|\(", u) or not u.strip():
             continue
-        r = os.path.normpath(os.path.join("" if rooted else base, u)).replace(os.sep, "/")
+        r = os.path.normpath(u.lstrip("/") or "." if u.startswith("/") else os.path.join("" if rooted else base, u)).replace(os.sep, "/")   # "/x" = from the top of the site
         out.append((u, r))
     return out
 
@@ -84,7 +99,7 @@ def crawl():
     P = pages()
     broken = []
     for p in P:
-        if PUBLIC.match(p):
+        if PUBLIC.match(p) or p == "agency/seo/sample.html":      # the made-up OLD website the SEO check is shown on: its dead links are the lesson
             continue
         for u, r in local_links(p):
             if r.startswith(("..", "icons/")) or GENERATED.search(r) or r.endswith((".png", ".jpg", ".webp", ".mp3", ".ogg", ".wasm", ".glb", ".gltf", ".woff2")):
@@ -145,14 +160,16 @@ def reach(P, o):
           re.search(r"gate-nav\.js\?v=g\d+", a11y) is not None and "agency\\/(demos|audit|showcase|factory|portal|f)" in a11y and "data-ag-nonav" in a11y and "window.top !== window" in a11y)
     lost = []
     for p in P:
-        if PUBLIC.match(p) or p == "gate/index.html":
+        if PUBLIC.match(p) or CLIENT.match(p) or p == "gate/index.html":
+            continue
+        if p in OWNBACK and re.search(OWNBACK[p][1], text(OWNBACK[p][0])):
             continue
         t = text(p)
         if not any(k in t for k in ("gate-nav.js", "a11y.js", "agora-ui.js", "data-ag-nonav", "renaissance/chrome.js")) \
                 and not (p == "deepfield/index.html" and "../renaissance/home.html" in text("deepfield/app.js")):   # Deep Field draws its own way back (12-25)
             lost.append(p)
     check("c. every Olympus page has the way home (gate-nav directly, or through a11y.js / agora-ui.js) or opts out on purpose", not lost, lost[:12])
-    leak = [p for p in P if PUBLIC.match(p) and re.search(r"gate-nav\.js|olympus/a11y\.js|agora-ui\.js", text(p))]
+    leak = [p for p in P if (PUBLIC.match(p) or CLIENT.match(p)) and re.search(r"gate-nav\.js|olympus/a11y\.js|agora-ui\.js", text(p))]
     check("c. the public client pages never load Olympus navigation", not leak, leak)
 
 
@@ -203,8 +220,8 @@ def browser():
             frame_js = """() => ({ back: (document.querySelector('[data-oc=back]') || {}).href || '', home: (document.querySelector('nav.oc-tabbar a') || {}).href || '',
               crumbs: [...document.querySelectorAll('[data-gn=crumbs], [data-gn=go]')].some((e) => e.getClientRects().length && getComputedStyle(e).display !== 'none'),
               wide: Math.max(document.documentElement.scrollWidth, document.body ? document.body.scrollWidth : 0) - innerWidth })"""
-            framed = {}
-            for u, area in (("pc/", "trading"), ("widget/", "money"), ("kalshi/", "trading"), ("ledger/", "money"), ("journal/", "trading")):
+            framed = {}      # the widget is in the JARVIS room (rooms.js, 12-26): Back goes there
+            for u, area in (("pc/", "trading"), ("widget/", "more"), ("kalshi/", "trading"), ("ledger/", "money"), ("journal/", "trading")):
                 p, _, errs = visit(u, wait="nav.oc-tabbar a")
                 o = p.evaluate(frame_js)
                 framed[u] = o
