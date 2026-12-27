@@ -1,0 +1,5 @@
+{"credits": [
+  {"what": "Car model, repainted black, logos and plate removed, re-lit and rendered in Blender", "title": "Car Concept", "by": "Eric Chadwick, Darmstadt Graphics Group GmbH (from a public domain model by Unity Fan)", "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept", "license": "CC BY 4.0", "license_url": "https://creativecommons.org/licenses/by/4.0/", "files": ["light-w.bin", "light-p.bin", "car-w.webp", "car-p.webp", "door-before.webp", "door-after.webp", "wheel-before.webp", "wheel-after.webp", "rear-w.webp", "rear-p.webp"]},
+  {"what": "Water pictures", "by": "made for this sample", "files": ["beads.webp", "bare.webp"]},
+  {"what": "Lettering", "title": "Anybody, Albert Sans", "license": "SIL Open Font License 1.1", "files": ["anybody.woff2", "albert.woff2", "OFL.txt"]}
+]}
