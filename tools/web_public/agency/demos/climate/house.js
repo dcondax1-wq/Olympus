@@ -74,7 +74,7 @@ void main(){vec2 s=vec2(q.x*res.x,(1.-q.y)*res.y);vec2 u=(s-bx.xy)/bx.zw;u.y=1.-
  float path=min(min(mix(9.,abs(w.x+3.1)*.03,max(dt,dp)),mix(9.,.1+(w.y+.5)*.075,dr)),min(mix(9.,.33+abs(w.x)*.05,d1),mix(9.,.55+abs(w.x)*.04,d2)));
  float dm=max(max(max(dt,dr),max(d1,d2)),dp),pulse=.65+.35*sin(path*60.-t*3.2);
  float dh=smoothstep(path,path+.07,T-.02)*(1.-smoothstep(1.02,1.2,p)),dc=smoothstep(path,path+.07,K-.0);
- col+=dm*(vec3(1.,.36,.06)*dh*.34+vec3(.1,.5,1.)*dc*.3)*pulse;
+ float lu=dot(col,vec3(.3,.5,.2));col+=dm*(vec3(1.,.36,.06)*dh*(.08+4.*min(lu,.3))+vec3(.1,.5,1.)*dc*(.05+.7*min(lu,.45)))*pulse;
  // air lifting out of the vents while a room is changing
  for(int i=1;i<6;i++){vec3 v=rv[i];vec2 e=w-v.yz;if(e.y>0.&&e.y<2.2&&id==i){float wd=.16+e.y*.42;float g=exp(-e.x*e.x/(wd*wd))*smoothstep(2.2,.2,e.y);float st=pow(fb(vec2(e.x*3.2/(.4+e.y),e.y*1.5-t*.95)+float(i)*9.),2.2)*3.;
   float on=smoothstep(v.x-.01,v.x+.05,T)*(1.-smoothstep(v.x+.22,v.x+.5,T)*.75)*(1.-smoothstep(1.,1.15,p)),oc=smoothstep(v.x-.01,v.x+.05,K)*(1.-smoothstep(v.x+.22,v.x+.6,K)*.6);
@@ -82,7 +82,7 @@ void main(){vec2 s=vec2(q.x*res.x,(1.-q.y)*res.y);vec2 u=(s-bx.xy)/bx.zw;u.y=1.-
  // breath over the beds while it is cold
  if(id==5||id==3){for(int j=0;j<3;j++){vec2 o=j==0?vec2(2.05,3.72):j==1?vec2(-2.62,3.68):vec2(-1.76,3.68);float ph=fract(t*.23+float(j)*.37);vec2 e=w-o-vec2(ph*.34,ph*.62);float r=.07+ph*.32;float a0=exp(-dot(e,e)/(r*r))*smoothstep(0.,.12,ph)*(1.-ph)*(1.-ph);col+=vec3(.62,.78,.95)*a0*(.25+.9*fb(w*7.-vec2(0.,t*.4)))*.42*(1.-wm)*(1.-k);}}
  // chimney
- {vec2 e=w-vec2(2.1,9.62);if(e.y>0.){float x=e.x-e.y*.35-(fb(vec2(e.y*.8-t*.35,3.))-.5)*e.y*1.1;float wd=.18+e.y*.28;float g=exp(-x*x/(wd*wd))*smoothstep(0.,.25,e.y)*exp(-e.y*.42);col=mix(col,vec3(.30,.38,.5),g*fb(vec2(e.x*1.6,e.y*1.6-t*.7))*.85*smoothstep(.02,.16,T)*(1.-season));}}
+ {vec2 e=w-vec2(1.96,9.34);if(e.y>0.){float x=e.x-e.y*.35-(fb(vec2(e.y*.8-t*.35,3.))-.5)*e.y*1.1;float wd=.18+e.y*.28;float g=exp(-x*x/(wd*wd))*smoothstep(0.,.25,e.y)*exp(-e.y*.42);col=mix(col,vec3(.30,.38,.5),g*fb(vec2(e.x*1.6,e.y*1.6-t*.7))*.85*smoothstep(.02,.16,T)*(1.-season));}}
  // snow: three depths, never indoors
  float ins=inh?0.:1.;if(w.y<-.05||(abs(w.x)<4.62&&w.y<5.4))ins=0.;
  if(ins>0.&&season<1.){float fl=0.;for(int i=0;i<3;i++){float z=1.+float(i)*.75;vec2 g=vec2(w.x*.95/z*2.2+sin(t*.35+w.y*.5/z+float(i))*.35+t*.12,w.y*1./z*2.2+t*(.75-.13*float(i))*1.5/z);g*=1.+float(i)*.5;vec2 ce=floor(g),f=fract(g)-.5;vec2 of=(vec2(h(ce+float(i)*17.),h(ce+31.+float(i)))-.5)*.7;float r=.035+.05*h(ce+5.);fl+=smoothstep(r,r*.25,length(f-of))*step(.45,h(ce+77.))*(.85-.2*float(i));}col=mix(col,vec3(.72,.82,.95),clamp(fl,0.,1.)*.62*(1.-season));}
