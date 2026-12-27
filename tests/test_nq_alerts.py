@@ -164,7 +164,7 @@ def browser():
     for a in p["at"]["a"]:
         a["tr"] = [[x + shift if isinstance(x, int) and x > 10 ** 9 else x for x in r] for r in a["tr"]]
     p["brd"]["ev"] = [[e[0] + shift] + e[1:] for e in p["brd"]["ev"]]
-    runs = [("full-390", 390, 844, p), ("none-390", 390, 844, None), ("full-1440", 1440, 900, p)]
+    runs = [("full-390", 390, 844, p), ("none-390", 390, 844, None), ("rest-390", 390, 844, None), ("full-1440", 1440, 900, p)]
     read = """() => { const q = (s) => [...document.querySelectorAll(s)];
       const small = q('a,button').filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.height < 44 || r.width < 44); }).map((e) => e.textContent.trim().slice(0, 30));   // find-site-taps 2026-12-02: the footer links too (were 16 px tall)
       return { side: document.documentElement.scrollWidth - document.documentElement.clientWidth, bg: getComputedStyle(document.body).backgroundColor,
@@ -173,6 +173,7 @@ def browser():
         chips: q('#chips .chip').map((c) => [c.dataset.f, c.getAttribute('aria-pressed'), c.querySelector('span').textContent]),
         empty: !document.getElementById('empty').hidden, small, text: document.body.innerText }; }"""
     out = {}
+    OFF = [time.strftime("%Y-%m-%d", time.gmtime(t + d * 86400)) for d in (-1, 0, 1)]
     try:
         with sync_playwright() as pw:
             br = BK.launch(pw)
@@ -185,6 +186,8 @@ def browser():
                 pg.add_init_script("window.__LITE__ = " + json.dumps(lite) + ";")
                 pg.route("**/pc_feed.js", lambda route: route.fulfill(content_type="text/javascript",
                          body=pc_feed + "\n;window.PC_FEED.fetchLatest=function(){return Promise.resolve(window.__LITE__);};"))
+                # the days he switched the PC off are a file: here only rest-390 has today in it, so the answer does not depend on the date of the run
+                pg.route("**/pc_off.json*", lambda route: route.fulfill(content_type="application/json", body=json.dumps({"v": 1, "days": OFF if name.startswith("rest") else []})))
                 pg.route("**/ntfy.sh/**", lambda route: route.fulfill(status=200, content_type="application/x-ndjson", body=""))   # no history: the post alone
                 pg.goto(base + "/nq/alerts.html", wait_until="domcontentloaded")
                 pg.wait_for_function("document.getElementById('say').textContent.indexOf('Loading') < 0", timeout=20000)
@@ -208,7 +211,7 @@ def browser():
             ctx.close()
     finally:
         srv.shutdown()
-    for k in ("full-390", "none-390", "full-1440"):
+    for k in ("full-390", "none-390", "rest-390", "full-1440"):
         v = out[k]
         check(f"c. {k}: no sideways scroll, no page error, GET only, taps >= 44 px, NQ Summit background #0f1012",
               v["side"] <= 0 and not v["errs"] and not v["sends"] and not v["small"] and "rgb(15, 16, 18)" in v["bg"], (v["side"], v["errs"], v["sends"], v["small"], v["bg"]))
@@ -225,6 +228,8 @@ def browser():
     check("c. reload: the filter + the notices kept on the phone", ["problems", "true", "2"] in f["again"]["chips"] and len(f["again"]["rows"]) == 2, f["again"]["chips"])
     n = out["none-390"]
     check("c. no report: 'No notices from the PC yet.', empty note, no rows", n["say"] == "No notices from the PC yet." and n["empty"] and not n["rows"], (n["say"], n["empty"]))
+    n = out["rest-390"]
+    check("c. no report on a day he switched the PC off: 'Quiet: the PC is off today, your choice.', no rows", n["say"] == "Quiet: the PC is off today, your choice." and n["empty"] and not n["rows"], (n["say"], n["empty"]))
     check("c. NQ home: the Alerts center button is >= 44 px tall", out["home"]["h"] >= 44 and out["home"]["w"] > 0, out["home"])
 
 
