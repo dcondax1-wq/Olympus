@@ -1,5 +1,5 @@
-/* JARVIS ON EVERY PAGE: the round button and the sheet. Loaded by renaissance/theme.js when the page is idle. How it works, what it exposes
- * (window.JARVIS_ANY) and why the header is short: docs/JARVIS_ANYWHERE.md. Test: tests/test_jarvis_anywhere.py */
+/* JARVIS ON EVERY PAGE: the round button and the sheet. Loaded by renaissance/theme.js when the page is idle.
+ * docs/JARVIS_ANYWHERE.md, tests/test_jarvis_anywhere.py */
 (function () {
   'use strict';
   var W = window, D = document, H = D.documentElement;
@@ -23,7 +23,7 @@
   var host = el('div'), root = A.root = host.attachShadow({ mode: 'open' }), css = el('link'), btn = el('button', 'b'), ring = el('i', 'face');
   host.id = 'jarvis-any'; host.setAttribute('data-oc-keep', '');   // chrome.css: shown as drawn on a page that is its own negative
   host.hidden = true;                                              // until the stylesheet is there
-  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=3'; css.onload = function () { host.hidden = false; look(); place(); };
+  css.rel = 'stylesheet'; css.href = BASE + 'anywhere.css?v=4'; css.onload = function () { host.hidden = false; look(); place(); };
   btn.type = 'button'; btn.setAttribute('aria-label', 'Ask JARVIS about this page'); btn.setAttribute('aria-haspopup', 'dialog');
   btn.appendChild(ring); A.face(ring, 'idle');
   var ms = el('script'), woke = 0;   // the small machine; without it the plain ring of anywhere.css stays
@@ -79,7 +79,7 @@
     if (host.hasAttribute('data-away') && /\bhub\b/.test(D.body.className)) soon(still ? 900 : 220);   // a hub: something passed over its place or the card still moves, look again
   }
   function put() {
-    var f = D.activeElement, y, s = 1, w = -1, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
+    var f = D.activeElement, y, s = 1, w = -1, z = 0, up = 0, vh = W.innerHeight, cs = getComputedStyle(btn), x = H.clientWidth - parseFloat(cs.right) - 56, y0 = vh - parseFloat(cs.bottom) - 56;
     if (/\b(forge-on|oly-intro-on)\b/.test(H.className) || D.fullscreenElement || (f && f.matches('input,textarea,select,[contenteditable=true]'))) return away(true);
     D.querySelectorAll('.tabbar').forEach(function (t) {
       var r = t.getBoundingClientRect(); if (r.height && r.top > vh * .7 && r.top < vh && r.right > x) up = Math.max(up, y0 + 64 - r.top);
@@ -96,9 +96,9 @@
       s = under(x, y0 - y); if (s === 3) { if (hub) s = 0; else if (w < 0) w = y; }
       if (!s || s === 2 || (w >= 0 && y > w + 200)) break;
     }
-    if (s && s !== 2 && w >= 0) { y = w; s = 0; }
+    if (s && s !== 2 && w >= 0) { y = w; s = 0; z = hub || x > 700 ? 0 : 44; }
     if (hub) btn.style.transition = 'opacity .2s';   // it never slides over the card
-    if (!s) host.style.setProperty('--y', -y + 'px');
+    if (!s) { host.style.setProperty('--y', -y + 'px'); host.style.setProperty('--x', z + 'px'); }
     away(!!s); wake();
   }
   if (/\bhub\b/.test(D.body ? D.body.className : '')) { away(true); soon(220); }   // a hub: never seen before it has its place

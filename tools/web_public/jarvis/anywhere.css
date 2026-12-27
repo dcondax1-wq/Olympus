@@ -1,4 +1,4 @@
-/* JARVIS on every page: the button and the sheet (shadow root of anywhere.js), in the look of the command room. */
+/* JARVIS on every page: the button and the sheet (shadow root of anywhere.js) */
 :host { all: initial; position: fixed; inset: 0; z-index: 55; pointer-events: none; --a: #7cc4ff; --bg: #000; --t: #f3f5f8; --m: #a3a9b4; --e: rgba(255,255,255,.14); --c: rgba(255,255,255,.07); --sp: cubic-bezier(.32,.72,0,1);
   font: 400 16px/1.45 -apple-system, BlinkMacSystemFont, Inter, "Segoe UI", sans-serif; color: var(--t); }
 :host([data-open]) { z-index: 2147482000; }
@@ -9,7 +9,7 @@
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
 .b { position: fixed; pointer-events: auto; right: max(16px, env(safe-area-inset-right)); bottom: calc(env(safe-area-inset-bottom) + 16px); width: 56px; height: 56px; border-radius: 50%;
-  background: radial-gradient(#0a0d20, #020308 74%); box-shadow: 0 0 0 1px rgba(143,211,255,.26), 0 6px 22px rgba(0,0,0,.45); display: grid; place-items: center; transform: translate3d(0, var(--y, 0), 0); transition: opacity .2s, transform .32s var(--sp); }
+  background: radial-gradient(#0a0d20, #020308 74%); box-shadow: 0 0 0 1px rgba(143,211,255,.26), 0 6px 22px rgba(0,0,0,.45); display: grid; place-items: center; transform: translate3d(var(--x, 0), var(--y, 0), 0); transition: opacity .2s, transform .32s var(--sp); }
 :host([data-l="1"]) .b { box-shadow: 0 0 0 1px rgba(8,20,48,.5), 0 5px 16px rgba(10,24,56,.3); }
 .b .face { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--a); transition: transform .16s; }
 .b .face[data-m] { width: 56px; height: 56px; border: 0; overflow: hidden; }

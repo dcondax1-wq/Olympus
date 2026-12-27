@@ -11,7 +11,7 @@ anywhere-stage.js (the slice of the command room). No numbers and no network her
 window.JARVIS_ANY = { never(path), path, face(el, state), open(), close(), place(), point(), root }
   face(el, state): the machine in el, states idle | listen | think | answer | speak | alert. el.jm = what draws it (the small machine or the stage).
   point(x, y): tap any number (anywhere-point.js, loaded then); also a finger held on a number. busy = that is on, the button stays away
-  sel = the words he had marked when he opened it. At rest the button draws nothing.
+  sel = the words he had marked when he opened it. No spot without words near the corner: it slides half off the right edge (28 px stay), so it never sits on a line being read. At rest the button draws nothing.
   NEVER: the one list of pages without him (films, full-screen 3D, client pages, his own page). Test: tests/test_jarvis_anywhere.py
 ```
 

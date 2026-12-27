@@ -26,7 +26,8 @@ const there = (p, ms) => p.waitForFunction(() => window.JARVIS_ANY && JARVIS_ANY
 const OVER = () => {
   const h = JARVIS_ANY.root.host; if (h.hasAttribute('data-away') || getComputedStyle(JARVIS_ANY.root.querySelector('.b')).visibility === 'hidden') return null;   // the Planner hides him itself (wc.css) where its words are
   const b = JARVIS_ANY.root.querySelector('.b').getBoundingClientRect(), out = [];
-  if (b.right > document.documentElement.clientWidth || b.bottom > innerHeight || b.left < 0 || b.width !== 56) out.push('off the screen');
+  const over = Math.round(b.right) - document.documentElement.clientWidth, tuck = innerWidth < 700 && over === 28;   // no spot without words on a phone: half of it off the edge
+  if ((over > 0 && !tuck) || b.bottom > innerHeight || b.left < 0 || b.width !== 56) out.push('off the screen');
   document.querySelectorAll('a[href],button,input,select,textarea,summary,canvas,video,iframe,[role=button],[role=tab],[role=slider]').forEach((e) => {
     if (e.closest('.hub-stage') || e.id === 'crawl') return;
     const r = e.getBoundingClientRect(), x0 = Math.max(r.left, b.left), x1 = Math.min(r.right, b.right), y0 = Math.max(r.top, b.top), y1 = Math.min(r.bottom, b.bottom);
