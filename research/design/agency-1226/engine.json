@@ -158,27 +158,27 @@
    {
     "name": "C&C Plumbing",
     "draft": "tools/web_public/agency/f/m9a5uc93/",
-    "picture": "research/design/agency-1226/shots/engine/five-c-c-plumbing.jpg"
+    "picture": "research/design/agency-1226/shots/engine/cc-phone.jpg"
    },
    {
     "name": "BNH Home Services",
     "draft": "tools/web_public/agency/f/ae4wmqik/",
-    "picture": "research/design/agency-1226/shots/engine/five-bnh-home-services.jpg"
+    "picture": "research/design/agency-1226/shots/engine/bnh-phone.jpg"
    },
    {
     "name": "Foreign Auto Excellence",
     "draft": "tools/web_public/agency/f/kj6765jz/",
-    "picture": "research/design/agency-1226/shots/engine/five-foreign-auto-excellence.jpg"
+    "picture": "research/design/agency-1226/shots/engine/foreign-phone.jpg"
    },
    {
     "name": "Alford Plumbing & Heating",
     "draft": "tools/web_public/agency/f/dsu936ah/",
-    "picture": "research/design/agency-1226/shots/engine/five-alford-plumbing-heating.jpg"
+    "picture": "research/design/agency-1226/shots/engine/alford-phone.jpg"
    },
    {
     "name": "Smith & Son Automotive",
     "draft": "tools/web_public/agency/f/zrbk4t6i/",
-    "picture": "research/design/agency-1226/shots/engine/five-smith-son-automotive.jpg"
+    "picture": "research/design/agency-1226/shots/engine/smith-phone.jpg"
    }
   ],
   "weak": [
@@ -190,6 +190,80 @@
   "wire": [
    "portal/calllist.json still links these shops to their older drafts (KE-1, GE-238, FR-360, HA-408, HA-420, HA-197); the new ones are in nightly/data.json.",
    "calllist.json itself is not gated: most of its 4,929 shops have no proof of life."
+  ]
+ },
+ "part_four": {
+  "done": true,
+  "summary": "The five proven shops are rebuilt on the flagship scenes, each with its own look. The machine now gives every proven plumber, heating, car, roofing, dentist, barber, deck and detailing shop a flagship draft by itself. The call list only shows a draft link for a proven shop.",
+  "shops": [
+   {
+    "name": "C&C Plumbing",
+    "draft": "tools/web_public/agency/f/m9a5uc93/",
+    "look": "flood-blue",
+    "pictures": [
+     "research/design/agency-1226/shots/engine/cc-phone.jpg",
+     "research/design/agency-1226/shots/engine/cc-phone-after.jpg",
+     "research/design/agency-1226/shots/engine/cc-computer.jpg"
+    ]
+   },
+   {
+    "name": "BNH Home Services",
+    "draft": "tools/web_public/agency/f/ae4wmqik/",
+    "look": "flood-clay",
+    "pictures": [
+     "research/design/agency-1226/shots/engine/bnh-phone.jpg",
+     "research/design/agency-1226/shots/engine/bnh-phone-after.jpg",
+     "research/design/agency-1226/shots/engine/bnh-computer.jpg"
+    ]
+   },
+   {
+    "name": "Alford Plumbing & Heating",
+    "draft": "tools/web_public/agency/f/dsu936ah/",
+    "look": "house-hot",
+    "pictures": [
+     "research/design/agency-1226/shots/engine/alford-phone.jpg",
+     "research/design/agency-1226/shots/engine/alford-phone-after.jpg",
+     "research/design/agency-1226/shots/engine/alford-computer.jpg"
+    ]
+   },
+   {
+    "name": "Foreign Auto Excellence",
+    "draft": "tools/web_public/agency/f/kj6765jz/",
+    "look": "dash-claret",
+    "pictures": [
+     "research/design/agency-1226/shots/engine/foreign-phone.jpg",
+     "research/design/agency-1226/shots/engine/foreign-phone-after.jpg",
+     "research/design/agency-1226/shots/engine/foreign-computer.jpg"
+    ]
+   },
+   {
+    "name": "Smith & Son Automotive",
+    "draft": "tools/web_public/agency/f/zrbk4t6i/",
+    "look": "dash-olive",
+    "pictures": [
+     "research/design/agency-1226/shots/engine/smith-phone.jpg",
+     "research/design/agency-1226/shots/engine/smith-phone-after.jpg",
+     "research/design/agency-1226/shots/engine/smith-computer.jpg"
+    ]
+   }
+  ],
+  "new_looks_picture": "research/design/agency-1226/shots/engine/looks-phone.jpg",
+  "files": [
+   "agency/nightly/flag.py, flag_more.py, callgate.py, scenes/",
+   "tools/web_public/agency/f/kit/{flood,house,dash,decks,storm,smile,chair,gloss}/",
+   "agency/portal.py, tools/web_public/agency/portal/portalcore.js, calllist.json",
+   "tests/test_agency_nightly.py",
+   "docs/AGENCY_BOT.md"
+  ],
+  "weak": [
+   "The finished paid site in a flagship look is not automatic: go-live now stops and says so instead of giving the client an older look. That is the next job before a client pays.",
+   "Hair salon, restaurant, electrician, painter and landscaper have no flagship sample yet and keep the older looks.",
+   "The five new trades' looks were checked with made-up shops, no real one yet. The barber page jumped once in a while on the computer view (0.087, limit 0.05), not in the last runs; the cause was not found. The check throws such a draft away.",
+   "Nobody has tried the drafts on a real phone; all checks ran in a browser on the server."
+  ],
+  "wire": [
+   "The published copy must carry agency/f/kit/ with .bin and .json files.",
+   "tools/web_public/agency/portal/calllist.json: take this branch's file; after any rebuild it gates itself (python -m agency.nightly.callgate)."
   ]
  }
 }

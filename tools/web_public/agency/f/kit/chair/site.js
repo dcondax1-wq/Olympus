@@ -33,7 +33,7 @@ function image(src){return new Promise(function(ok,no){var i=new Image();i.decod
 /* first the few it shows by itself, then a coarse round; the ones between wait for the first sign of a person (keeps the first view light) */
 var frames=new Array(N),order=[5,6,7,8,9,4],q=0,first;
 [10,5,2,1].forEach(function(s){for(var i=0;i<N;i+=s)if(order.indexOf(i)<0)order.push(i);if(s===10)first=order.length});
-var awake=new Promise(function(r){['pointerdown','pointermove','keydown','scroll','touchstart'].forEach(function(n){addEventListener(n,r,{once:true,passive:true})})});
+var awake=new Promise(function(r){['pointerdown','keydown','scroll','touchstart'].forEach(function(n){addEventListener(n,r,{once:true,passive:true})})});
 function pull(){if(q>=order.length)return;if(q>=first&&!pull.go)return awake.then(function(){pull.go=1;pull()});var i=order[q++];image(KIT+'c'+(i<10?'0':'')+i+'.webp').then(function(im){frames[i]=im;kick();pull()},pull)}
 function nearest(d){var c=((Math.round(d/360*N)%N)+N)%N;for(var k=0;k<=N/2;k++){var a=(c+k)%N,b=(c-k+N)%N;if(frames[a])return a;if(frames[b])return b}return -1}
 

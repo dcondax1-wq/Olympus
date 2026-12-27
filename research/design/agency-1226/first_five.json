@@ -43,7 +43,7 @@
     "Whether the number is a landline."
    ],
    "draft": "tools/web_public/agency/f/m9a5uc93/",
-   "picture": "research/design/agency-1226/shots/engine/five-c-c-plumbing.jpg"
+   "picture": "research/design/agency-1226/shots/engine/cc-phone.jpg"
   },
   {
    "name": "BNH Home Services",
@@ -79,7 +79,7 @@
     "The number may be a cell phone: dial it by hand, never text first."
    ],
    "draft": "tools/web_public/agency/f/ae4wmqik/",
-   "picture": "research/design/agency-1226/shots/engine/five-bnh-home-services.jpg"
+   "picture": "research/design/agency-1226/shots/engine/bnh-phone.jpg"
   },
   {
    "name": "Foreign Auto Excellence",
@@ -112,10 +112,10 @@
    "open_question": "Ask \"do you have a website I missed?\" first. If yes, thank them and stop.",
    "could_not_check": [
     "We read the newest reviews on the page, not all of them. The Better Business Bureau file and the licence were not opened.",
-    "The newest review is 9 months old. One directory snippet says \"Closed\": it most likely means closed at that hour, but we could not confirm it."
+    "The newest review is 9 months old. Opened again on 12-27: the listing says closed at this hour, will open tomorrow at 8:00 a.m., so it is open for business there."
    ],
    "draft": "tools/web_public/agency/f/kj6765jz/",
-   "picture": "research/design/agency-1226/shots/engine/five-foreign-auto-excellence.jpg"
+   "picture": "research/design/agency-1226/shots/engine/foreign-phone.jpg"
   },
   {
    "name": "Alford Plumbing & Heating",
@@ -153,7 +153,7 @@
     "What heating work they do: only their name says heating, so the draft leaves a place for it."
    ],
    "draft": "tools/web_public/agency/f/dsu936ah/",
-   "picture": "research/design/agency-1226/shots/engine/five-alford-plumbing-heating.jpg"
+   "picture": "research/design/agency-1226/shots/engine/alford-phone.jpg"
   },
   {
    "name": "Smith & Son Automotive",
@@ -190,7 +190,7 @@
     "Facebook was not opened (it wants a sign-in)."
    ],
    "draft": "tools/web_public/agency/f/zrbk4t6i/",
-   "picture": "research/design/agency-1226/shots/engine/five-smith-son-automotive.jpg"
+   "picture": "research/design/agency-1226/shots/engine/smith-phone.jpg"
   }
  ],
  "spares": [

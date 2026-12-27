@@ -23,7 +23,7 @@ async function one(b, base, j, [vn, w, h, mobile]) {
   cdp.on('Network.loadingFinished', (e) => { bytes += e.encodedDataLength; });
   if (vn === 'phone') { await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 70, downloadThroughput: 9e6 / 8, uploadThroughput: 1e6 / 8 }); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 2 }); }
   await p.addInitScript(() => { window.__l = 0; window.__c = 0; new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__l = e.startTime; }).observe({ type: 'largest-contentful-paint', buffered: true });
-    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__c += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) { window.__c += e.value; if (e.value > .02) window.__w = e.sources.map((q) => q.node && (q.node.className || q.node.id || q.node.nodeName)).join(' ').slice(0, 60); } }).observe({ type: 'layout-shift', buffered: true }); });
   await p.goto(base + j.path, { waitUntil: 'load', timeout: 20000 }); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(3700);
   const first = bytes;
   if (j.shots && (vn === 'phone' || vn === 'computer')) await p.screenshot({ path: path.join(j.shots, vn + '.jpg'), type: 'jpeg', quality: 80 });
@@ -56,14 +56,14 @@ async function one(b, base, j, [vn, w, h, mobile]) {
       if (k < (big ? 3 : 4.5)) { out.push('hard to read (' + k.toFixed(1) + '): ' + (e.textContent || '').trim().slice(0, 30)); break; } }
     const txt = [...document.body.children].filter((e) => e.tagName !== 'SCRIPT').map((e) => e.textContent).join(' '); for (const w of ['undefined', 'None', 'NaN', '{', '}', 'lorem', '[object', ' ,', '..']) if (txt.includes(w)) out.push('broken words: ' + w);
     if (txt.replace(/\s+/g, ' ').length < 1800) out.push('too thin'); 
-    return { out, lcp: Math.round(window.__l), cls: +window.__c.toFixed(3), text: txt };
+    return { out, lcp: Math.round(window.__l), cls: +window.__c.toFixed(3), who: window.__w || '', text: txt };
   }, { j });
   bad.push(...r.out);
   if (vn === 'phone') { if (r.lcp > 2500) bad.push('slow first picture: ' + r.lcp + ' ms'); if (first > 1.5e6) bad.push('heavy: ' + Math.round(first / 1024) + ' KB'); }
-  if (r.cls > .05) bad.push('the page jumps: ' + r.cls);
+  if (r.cls > .05) bad.push('the page jumps: ' + r.cls + ' ' + r.who);
   // every picture lower down really loads
   await p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += innerHeight * .8) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)); } }); await p.evaluate(() => { for (const i of document.images) i.loading = 'eager'; }); await p.waitForFunction(() => [...document.images].every((i) => i.complete), null, { timeout: 9000 }).catch(() => {}); await p.waitForTimeout(vn === 'phone' ? 500 : 150);
-  const dead = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth).length); if (dead) bad.push(dead + ' pictures did not load');
+  const dead = await p.evaluate(() => [...document.images].filter((i) => !i.naturalWidth && (i.getAttribute('src') || i.srcset || !i.hidden)).length); if (dead) bad.push(dead + ' pictures did not load');
   if (process.env.FULL && j.shots) { await p.evaluate(() => scrollTo(0, 0)); await p.screenshot({ path: path.join(j.shots, vn + '-full.jpg'), type: 'jpeg', quality: 70, fullPage: true }); }
   await c.close(); return { view: vn, bad: [...new Set(bad)], lcp: r.lcp, kb: Math.round(first / 1024), cls: r.cls, text: vn === 'phone' ? r.text : undefined };
 }
