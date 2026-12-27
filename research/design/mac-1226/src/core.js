@@ -16,7 +16,7 @@ const say=(e,t,a,per=.045)=>{e.ws.forEach((w,i)=>{const k=spring(t-a-i*per,.42,.
 const cv=(p,x,y,w,h,K,css='')=>{const c=el(p,'',`left:${x}px;top:${y}px;width:${w}px;height:${h}px;${css}`,null,'canvas');c.width=Math.round(w*K);c.height=Math.round(h*K);c.g=c.getContext('2d');c.K=K;c.W=w;c.H=h;return c};
 // three marks, one per agent: ticks of a tape, a set square, a place on a map
 const MARK=[`<path d="M3.5 5v8M8.5 2v13M13.5 7v5"/>`,`<path d="M2.5 14.5v-12h12M6.5 14.5h8v-8"/>`,`<circle cx="8.5" cy="8.5" r="6"/><path d="M8.5 5.5v6M5.5 8.5h6"/>`];
-const COL=['#7cc8ff','#e6edf5','#b4a5ff'],NAME=['Trading desk','Builder','Business'];
+const COL=['#7cc8ff','#e6edf5','#b4a5ff'],NAME=['Guard','Builder','Sales'];
 const mark=(p,i,x,y,s=17,css='')=>el(p,'',`left:${x}px;top:${y}px;width:${s}px;height:${s}px;${css}`,`<svg style="position:absolute;inset:0" width="${s}" height="${s}" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.2">${MARK[i]}</svg>`);
 // one light: a hollow ring at rest, an arc that travels while working, a full point when done, pink when it needs him
 const light=(p,i,x,y,r=5)=>{const R=r+3,e=el(p,'',`left:${x-R}px;top:${y-R}px;width:${2*R}px;height:${2*R}px`,`<svg style="position:absolute;inset:0" width="${2*R}" height="${2*R}" fill="none"><circle cx="${R}" cy="${R}" r="${r}" stroke="${COL[i]}" stroke-width="1" opacity=".42"/><circle cx="${R}" cy="${R}" r="${r}" stroke="${COL[i]}" stroke-width="1.5" stroke-dasharray="${r*1.9} 99" stroke-linecap="round"/><circle cx="${R}" cy="${R}" r="${r-2}" fill="${COL[i]}"/><circle cx="${R}" cy="${R}" r="${r-1}" fill="#ff74c4"/></svg>`);
