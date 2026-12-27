@@ -101,7 +101,7 @@ html[data-hs="trading"][data-scheme="light"] .hs-next { margin-top: 12px; }
 .tr .hs-next .keep { position: absolute; inset: 0; width: 100%; height: 100%; } .keep rect { fill: transparent; pointer-events: all; }
 .tr .hs-next:not([data-tone]) { background: linear-gradient(176deg, #86D7FF, #63C7FF 42%, #45AFF0); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 20px 44px -22px rgba(74,168,246,.75); }
 html[data-hs="trading"][data-scheme="light"] .tr .hs-next:not([data-tone]) { background: linear-gradient(176deg, #0F72BA, #0A66A8 45%, #08568F); box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 16px 30px -18px rgba(10,70,120,.7); }
-@media (max-width: 479px) { .tr #twState, .tr-calfold > p:last-child { padding-right: 52px; } }
+@media (max-width: 479px) { .tr :is(#twState, .tr-fine), .tr-calfold > p:last-child { padding-right: 52px; } }
 .tr-lanes > section.tr-lane { padding: 11px 0 9px; } .tr-lanes .tw-bot.is-calm .tw-why { margin: -11px 0 -10px; padding: 11px 0 10px; } .tr-lanes section .tw-money { padding: 0; min-height: 44px; }
 .tr-track.is-thin .pt { box-shadow: 0 0 18px 4px color-mix(in srgb, var(--hs-warn) 60%, transparent); }
 .tr .hs-tile::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(150,205,255,.1), inset 0 1px 0 rgba(190,228,255,.26); }
