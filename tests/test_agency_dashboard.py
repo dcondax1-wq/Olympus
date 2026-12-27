@@ -52,7 +52,7 @@ def static():
           'action="more.html" method="get"' in html and 'id="ask" name="q"' in html and html.count('class="m-chip"') == 2 and "Who should I call first?" in html)
     check("a. the bot light (one 44 px placeholder + botlight.js), names.js, the agency name in one place (data-agency + [data-agency-name])",
           html.count("<div data-botlight") == 1 and 'style="min-height:44px"' in html and html.count('<script src="botlight.js?v=') == 1
-          and '<script src="names.js"></script>' in html and 'data-agency="Mercury"' in html and "data-agency-name" in html)
+          and '<script src="names.js"></script>' in html and 'data-agency="Your agency"' in html and "data-agency-name" in html)
     nav = html[html.index('<nav class="tabbar"'):html.index("</nav>", html.index('<nav class="tabbar"'))]
     check("a. the tab bar: 6 tabs, Agency current", re.findall(r'<li><a href="([^"]+)"', nav) == ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"]
           and '<a href="agency.html" aria-current="page">' in nav)
