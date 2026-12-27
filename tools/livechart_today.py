@@ -10,6 +10,7 @@ Who reads what (renaissance/livechart/kit.js and desk.js, 2026-12-27):
   week     last week's high and low (ok = no day of it is missing)                                                                                     reader.js levels pwh / pwl (the desk does not draw them)
   vix      the VIX close before the session                                                                             desk_logic.js DESK_DATA.line: the goal line of the day
   record   ATLAS's three setups before this session, one micro, at real fills                                           desk_logic.js DESK_DATA.record. oldSum / newSum: live.js adds today's own trade by them
+  way      {n, day, by}: how far NQ usually travels in a day, by quarter hour since 6 PM, median of 60 whole sessions   page.js hands it to the Clock tool (window.NQ_USUAL)
   plan     {ctx, typ}: what planner_core.js needs to follow ATLAS's rules on running bars (tools/mockups_build.py)      planner_core.js session(), as its live() does
   news     the day's planned news [New York wall second, title, impact]                                                 model.js
   vol      the usual volume of each 5 minutes, median of the 20 sessions before. NOTHING reads it today. It is in MICRO contracts (the file holds MNQ since Oct 16, data/SEAMS.md),
@@ -39,6 +40,16 @@ def usual(five, s):
     old = sorted(x for x in five.sess.unique() if x < s); a, b = five[five.sess.isin(old[-60:])], five[five.sess.isin(old[-20:])]
     r = (a.high - a.low).groupby(a.m).agg(["median", "size"]).reindex(range(SLOTS)); v = b.volume.groupby(b.m).agg(["median", "size"]).reindex(range(SLOTS))
     return num(r["median"].where(r["size"] >= 30)), num(v["median"].where(v["size"] >= 10))
+
+def way(five, s):
+    """how far NQ usually travels in a day (high minus low since 6 PM) after each quarter hour: median of the 60 whole sessions before. The Clock tool reads it; no price of a single day is in it"""
+    r = []
+    for x in sorted((x for x in five.sess.unique() if x < s), reverse=True):
+        a = five[five.sess == x]
+        if len(a) >= 260: a = a.set_index("m"); r.append((a.high.cummax() - a.low.cummin()).reindex(range(SLOTS)).ffill().iloc[2::3].tolist())
+        if len(r) == 60: break
+    if len(r) < 30: return None
+    by = [statistics.median(v) for v in zip(*r)]; return dict(n=len(r), day=round(by[-1]), by=[round(v) for v in by])
 
 def before(five, day, cal):
     """the session before and last week, and whether the file really holds that session to its close"""
@@ -80,7 +91,7 @@ def vix(root, day):
 def session(root, five, MB, H, day, cal):
     NY = MB.NY; t0 = int(dt.datetime.combine(dt.date.fromisoformat(day) - dt.timedelta(days=1), dt.time(18, 0), NY).timestamp()); d5 = five[five.time < t0]; med, vol = usual(d5, sid(day)); prev, week = before(d5, day, cal); R = {k: [x for x in v if x[0] < day] for k, v in H.items()}
     ctx = MB.context(d5[["time", "open", "high", "low", "close", "volume"]].reset_index(drop=True), day, t0); ctx["tail"] = MB.small_tail(ctx["tail"])
-    return dict(day=day, name=name(day), t0=t0, asof=int(d5.time.max()) + 300, prev=prev, week=week, med=med, vol=vol, vix=vix(root, day), news=news(root, day), record=record(R, day), plan=dict(day=day, asof=ctx["asof"], typ={k: MB.usual(v) for k, v in R.items()}, ctx=ctx))
+    return dict(day=day, name=name(day), t0=t0, asof=int(d5.time.max()) + 300, prev=prev, week=week, med=med, vol=vol, way=way(d5, sid(day)), vix=vix(root, day), news=news(root, day), record=record(R, day), plan=dict(day=day, asof=ctx["asof"], typ={k: MB.usual(v) for k, v in R.items()}, ctx=ctx))
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("--root", default=os.path.dirname(HERE)); ap.add_argument("--day"); ap.add_argument("--now", type=float); ap.add_argument("--out", default=os.path.join(HERE, "web_public", "renaissance", "livechart", "today.json")); A = ap.parse_args()
