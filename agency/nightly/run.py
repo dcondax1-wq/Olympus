@@ -379,7 +379,7 @@ def redo(P, today, codes=(), say=print) -> list:
         old = ids.get(L["id"])
         if old:
             it = build(P, d, L, [], today, code=old["code"])
-            it.update({k: old[k] for k in ("day", "choice", "chosen", "rank") if k in old})
+            it.update({k: old[k] for k in ("day", "choice", "chosen", "yes", "rank") if k in old})
             out.append((old, it))
     bad = judge(P, [i for _, i in out], shots)
     for old, it in out:
@@ -414,10 +414,13 @@ def decide(P, today, line, say=print) -> int:
     d, mode, n = load(P), "", 0
     by = {i["code"]: i for i in d["items"]}
     for t in re.findall(r"[a-z2-9]+", line.lower()):
-        if t in ("keep", "skip"):
+        if t in ("keep", "skip", "yes"):
             mode = t
         elif mode and t in by:
-            by[t]["choice"], by[t]["chosen"] = mode, today.isoformat()
+            by[t]["choice"], by[t]["chosen"] = "keep" if mode == "yes" else mode, today.isoformat()
+            by[t].pop("yes", None)
+            if mode == "yes":                                     # the owner's yes to this shop: only now may the draft get a public address (hold.py)
+                by[t]["yes"] = today.isoformat()
             n += 1
     tidy(P, d, today)
     publish(P, d, today)

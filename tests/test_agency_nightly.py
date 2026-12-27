@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tests import agora_kit as AK  # noqa: E402
 from agency import bot as B  # noqa: E402
-from agency.nightly import callgate as CG, flag as FL, looks as LK, proof as PR, run as R, words as W  # noqa: E402
+from agency.nightly import callgate as CG, flag as FL, hold as HO, looks as LK, proof as PR, run as R, words as W  # noqa: E402
 
 check = AK.check
 DAY = dt.date(2026, 12, 26)
@@ -168,6 +168,28 @@ def main():
 console.log(JSON.stringify([/built you/.test(P.opener(u)+P.pitch(u,'A','B')+JSON.stringify(P.scripts(u,'A',{}))),P.siteUrl(u,'https://x/'),/built you/.test(P.opener({...u,unproven:0}))]))""" % os.path.join(R.WEB, "portal", "portalcore.js")
     r = subprocess.run(["node", "--input-type=module", "-e", core], capture_output=True, text=True)
     check("c. the caller page never says we built a site for a shop nobody proved", r.stdout.strip() == '[false,"",true]', r.stdout + r.stderr[-300:])
+    # no public address before the owner's yes
+    with tempfile.TemporaryDirectory() as t:
+        a = os.path.join(t, "agency")
+        page = '<meta name="generator" content="agency-nightly flood-blue">'
+        for c, h in (("aaaaaaaa", page), ("bbbbbbbb", page), ("cccccccc", page), ("dddddddd", "<p>an older page</p>")):
+            os.makedirs(os.path.join(a, "f", c))
+            open(os.path.join(a, "f", c, "index.html"), "w").write(h)
+        os.makedirs(os.path.join(a, "nightly")), os.makedirs(os.path.join(a, "portal"))
+        for c in ("aaaaaaaa", "bbbbbbbb"):
+            open(os.path.join(a, "nightly", c + "-p.webp"), "w").close()
+        doc = {"kind": "agency-nightly", "items": [{"code": "aaaaaaaa", "yes": "2026-12-27", "choice": "keep"}, {"code": "bbbbbbbb", "choice": "keep"}]}
+        B.wj(os.path.join(a, "nightly", "data.json"), doc)
+        B.wj(os.path.join(a, "portal", "calllist.json"), {"leads": [{"id": "1", "site": "f/aaaaaaaa/"}, {"id": "2", "site": "f/bbbbbbbb/"}]})
+        gone = HO.strip(t, os.path.join(a, "nightly", "data.json"))
+        left = B.rj(os.path.join(a, "portal", "calllist.json"))["leads"]
+        check("c. a draft without the owner's yes never leaves in a built copy, not even an unlisted one; keep is not a yes", gone == ["bbbbbbbb", "cccccccc"] and sorted(os.listdir(os.path.join(a, "f"))) == ["aaaaaaaa", "dddddddd"]
+              and [x for x in os.listdir(os.path.join(a, "nightly")) if x.endswith("webp")] == ["aaaaaaaa-p.webp"] and [i["code"] for i in B.rj(os.path.join(a, "nightly", "data.json"))["items"]] == ["aaaaaaaa"] and left == [{"id": "1", "site": "f/aaaaaaaa/"}, {"id": "2"}], gone)
+        try:
+            HO.strip(os.path.join(ROOT, "tools", "web_public"))
+            check("c. the hold never touches the repo itself", False)
+        except ValueError:
+            check("c. the hold never touches the repo itself", True)
     # d
     js = open(os.path.join(R.WEB, "nightly.js"), encoding="utf-8").read()
     prog = """import {model} from 'file://%s';const N=Date.parse('2026-12-27T12:00:00Z');const I=(c,day,x)=>({code:c,name:c,day,...x});

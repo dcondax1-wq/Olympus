@@ -34,6 +34,10 @@ plumber = turn the valve, the water drains; heating = the cold house warms up; c
 dentist = tap what you stopped eating; barber = turn the chair; deck builder = pull the tape; car detailer = slide the light. Code: `flag.py`, `flag_more.py`; files `agency/f/kit/<scene>/`.
 A hair salon, restaurant, electrician, painter, landscaper still get an older look (no flagship sample yet). The finished paid site in a flagship look is NOT automatic yet: go-live stops and says so.
 
+**No public address before his yes (2026-12-27).** A draft with a real shop's name is only a file until the owner says yes to that shop, in his own words:
+`python -m agency.nightly.run decide "yes <code>"` ("keep" is not a yes). Every publish runs `python -m agency.nightly.hold <built folder>` first: it takes all other nightly drafts,
+their pictures and their links out of the built copy.
+
 **Call list (2026-12-27).** `python -m agency.nightly.callgate` (runs by itself after every build of the list or the drafts): only a proven shop has a draft link and may be a call
 for today. All others stay on the list, marked `unproven`, and the caller page says "look them up first".
 

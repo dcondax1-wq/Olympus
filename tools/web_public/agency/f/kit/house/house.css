@@ -22,7 +22,7 @@ header{position:absolute;z-index:3;top:6px;left:0;right:0;display:flex;justify-c
 .brand{font-size:clamp(23px,2vw,30px);font-weight:var(--bw,500);min-height:44px;display:flex;align-items:center;letter-spacing:-.01em;text-decoration:none;line-height:1;padding:12px 0;margin:-12px 0}
 .brand span{font-weight:400;margin-left:.4em;opacity:.8}
 header nav{display:flex;gap:30px}header nav a{text-decoration:none;font-size:17px;padding:10px 0}header nav a:hover{text-decoration:underline;text-underline-offset:6px}
-h1{position:absolute;z-index:2;left:var(--pad);top:clamp(76px,13vh,150px);font-weight:var(--h1,300);font-size:clamp(44px,5.7vw,112px);line-height:.98;letter-spacing:-.035em}
+h1{position:absolute;z-index:2;left:var(--pad);top:clamp(76px,13vh,150px);font-weight:var(--h1,300);font-size:clamp(40px,4.6vw,90px);line-height:.98;letter-spacing:-.035em}
 h1 span{display:block;transition:opacity .6s}h1 .s{position:absolute;left:0;top:0;white-space:nowrap;opacity:0;color:#142a3f}
 .sum h1 .w{opacity:0}.sum h1 .s{opacity:1}.sum header,.sum header{color:#142a3f}
 .ctl{position:absolute;z-index:3;left:var(--pad);bottom:clamp(14px,2.4vh,34px);display:flex;align-items:center;gap:28px}

@@ -59,6 +59,9 @@
   }
   function place() { // where the picture's points land on this screen
     var w = hero.clientWidth, h = hero.clientHeight, A = w / h, B = meta.w / meta.h; cover = A > B ? [1, B / A] : [A / B, 1]; shift = [0, A > B ? .02 : 0];
+    // a short wide window: the dark pad stays under the header and the key stays in view; the plain sides stretch
+    if (meta.fit && innerWidth >= innerHeight) { var see = Math.max(Math.min(1, B / A), meta.fit.see); cover = [see * A / B, see]; shift = [0, meta.fit.top - .5 + see / 2]; if (cover[0] < 1 && see < 1 && A < B) { cover = [A / B, 1]; shift = [0, 0]; }
+      if (dead) { var im = hero.querySelector('picture img').style; im.position = 'absolute'; im.objectFit = 'fill'; im.width = 100 / cover[0] + '%'; im.height = 100 / cover[1] + '%'; im.left = -(.5 + shift[0] - cover[0] / 2) / cover[0] * 100 + '%'; im.top = -(.5 + shift[1] - cover[1] / 2) / cover[1] * 100 + '%'; } }
     var at = function (p) { return [((p[0] - .5 - shift[0]) / cover[0] + .5) * w, ((p[1] - .5 - shift[1]) / cover[1] + .5) * h]; }, g = meta.geo, R = Math.abs(at(g.r)[0] - at(g.c)[0]);
     LAMPS.forEach(function (n) { var p = at(g.icons[n]), s = Math.max(42, R * (meta.spot || .27)); var e = spots[n]; e.style.left = p[0] - s / 2 + 'px'; e.style.top = p[1] - s / 2 + 'px'; e.style.width = e.style.height = s + 'px'; });
     var k = at(g.key), ks = Math.abs(at(g.keyr)[0] - k[0]) / .4 * (meta.keysize || 1.5); ks = Math.max(110, ks); keyBtn.style.left = k[0] - ks / 2 + 'px'; keyBtn.style.top = k[1] - ks * .62 + 'px'; keyBtn.style.width = keyBtn.style.height = ks + 'px'; keyC = [k[0], k[1] - ks * .1];
@@ -96,7 +99,7 @@
   }
   // no WebGL: the still picture changes from key off to key on
   function still(on) { if (!dead) return; var i = hero.querySelector('picture img'), s = hero.querySelector('picture source'), n = KIT + DASH + (on ? '-on-' : '-'); i.src = n + 'w.webp'; s.srcset = n + 'p.webp'; }
-  function flat() { dead = true; hero.classList.add('flat'); LAMPS.forEach(function (n) { spots[n].innerHTML = '<svg aria-hidden="true"><use href="#s-' + n + '"/></svg>'; }); }
+  function flat() { dead = true; if (meta) place(); hero.classList.add('flat'); LAMPS.forEach(function (n) { spots[n].innerHTML = '<svg aria-hidden="true"><use href="#s-' + n + '"/></svg>'; }); }
   function off() { S.on = false; still(false); S.keyGoal = 0; timers.forEach(clearTimeout); timers = []; lamps([]); S.needleGoal = 0; hero.classList.remove('on', 'asked'); keyBtn.setAttribute('aria-pressed', 'false'); LAMPS.forEach(function (n) { spots[n].setAttribute('aria-expanded', 'false'); }); wake(); }
   function show(n) {
     lamps([n]); var src = document.querySelector('#lights [data-light="' + n + '"]'), box = document.getElementById('answer'); if (!src || !box) return;

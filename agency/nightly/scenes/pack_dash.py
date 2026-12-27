@@ -59,7 +59,7 @@ def main(src, name, views):
         ma, md, ml = (float(np.percentile(np.concatenate([x.reshape(-1) for x in xs]), q)) for xs, q in (([L["amb"], *K], 99.93), ([L["dial"]], 99.95), ([L[k] for k in ORDER[2:]], 99.98)))
         ml = max(ml, 3.1)                                            # the lamps are small: never clip them
         out = [enc(L[k], {"a": ma, "d": md, "l": ml}[k[0]], 84 if k == "amb" else 76 if k == "dial" else 66) for k in ORDER] + [enc(x, ma, 82) for x in K]
-        head = {"w": geo["w"], "h": geo["h"], "order": ORDER, "box": geo["box"], "geo": geo["geo"], "n": [len(x) for x in out], "gain": {"amb": round(ma, 4), "dial": round(md, 4), "lamp": round(ml, 4)}, "needle": NEEDLE, "shade": SHADE, "spot": SPOT}
+        head = {"w": geo["w"], "h": geo["h"], "order": ORDER, "box": geo["box"], "geo": geo["geo"], "n": [len(x) for x in out], "gain": {"amb": round(ma, 4), "dial": round(md, 4), "lamp": round(ml, 4)}, "needle": NEEDLE, "shade": SHADE, "spot": SPOT, **({"fit": {"top": .006, "see": .9}} if v == "w" else {})}
         h = json.dumps(head, separators=(",", ":")).encode()
         open(f"{KIT}/{name}-{v}.bin", "wb").write(struct.pack("<I", len(h)) + h + b"".join(out))
         e = L["l_engine"]
