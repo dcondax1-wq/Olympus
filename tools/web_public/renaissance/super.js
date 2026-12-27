@@ -54,7 +54,7 @@ async function ask(q, o) {
   const my = ++seq; B.classList.add('asked');
   asked.unshift(q); ai = -1; $('sugg').hidden = true; $('out').hidden = false; if (HALL.lift) HALL.lift(1); $('q0').textContent = '> ' + q; $('from').hidden = $('acts').hidden = true; $('save').hidden = true; pr++; $('a0').textContent = ''; $('a0').append(el('span', 'cur')); $('a0').classList.add('done'); set('thinking'); HALL.kick(); light([]);
   let r = null; try { await brain(); const j = J(), E = window.JARVIS_ANSWERS; const go = async () => (j ? await j.ask(q, { voice: !!op.voice }) : E ? await E.ask(q) : null); r = await go();
-    if (my === seq && r && /^(no_answer|unknown)$/.test(r.intent || '') && performance.now() < 9e4) { const x = await go(); if (x && x.text && !/^(no_answer|unknown)$/.test(x.intent || '')) r = x; } } catch (_) { r = r || null; }   // just opened, a slow feed: his files may not have been in yet, so look once more before saying no
+    if (my === seq && r && /^(no_answer|unknown)$/.test(r.intent || '') && performance.now() < 9e4) { const x = await Promise.race([go(), new Promise((k) => setTimeout(k, 8e3))]); if (x && x.text && !/^(no_answer|unknown)$/.test(x.intent || '')) r = x; } } catch (_) { r = r || null; }   // just opened, a slow feed: his files may not have been in yet, so look once more before saying no
   if (my !== seq) return null;
   const rs = SW && r && !r.private ? SW.rescue(q, r.text) : null; if (rs) r = Object.assign({}, r, { text: rs.text, say: rs.text.split('\n')[0], from: rs.from });   // a screen knows it
   if (r && r.text && SW && B.dataset.view === 'wall') { const t = SW.forWall(r); if (t !== r.text) r = { text: t || 'That answer is private, so it stays off the wall. Leave the wall and ask again.' }; }
