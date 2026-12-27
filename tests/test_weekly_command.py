@@ -119,7 +119,7 @@ def static():
     check("a. the shell: the departments load by dynamic import of plain quoted URLs (MOD_URL, bumped by tools/bump_versions.py with the static imports: ONE ?v per module), a placeholder when missing; old hashes redirect (today, cal, review, settings)",
           "import(MOD_URL[name])" in pj and sorted(dyn) == ["wcgoals", "wcmore", "wctasks"] and all(len(v) == 1 for v in every.values()) and re.search(r"today:\s*'daily'", pj)
           and re.search(r"cal:\s*'more/calendar'", pj) and re.search(r"review:\s*'more/reviews'", pj), (dyn, every))
-    check("a. Daily ends with the task checklist (owner 2026-12-14: nothing invented after it)", re.search(r"root\.appendChild\(checklist\([^)]*\)\);\s*//[^\n]*\n\}", js["wcday.js"]) is not None)
+    check("a. Daily ends with the task checklist (owner 2026-12-14: nothing invented after it)", re.search(r"R\.appendChild\(checklist\([^)]*\)\);\s*//[^\n]*\n\}", js["wcday.js"]) is not None)
     check("a. WC_UI.md: the module contract names the routes, the exact imports and the class names", all(x in read("WC_UI.md") for x in ("#more/", "plancore.js?v=", ".wc-panel", "renderTasks")))
 
 
