@@ -14,7 +14,7 @@ var FS='precision highp float;varying vec2 v;uniform sampler2D pl,ch;uniform vec
 'void main(){vec2 p=V.xy+v*V.zw;vec2 a=vec2((p.x+2.8)/4.6,(2.8-p.y)/3.4);'+
 'vec3 L=dec(texture2D(pl,vec2(a.x,a.y*.5)).rgb,1.6),W=dec(texture2D(pl,vec2(a.x,.5+a.y*.5)).rgb,3.);'+
 'vec2 c=vec2((p.x+1.)/2.,(1.62-p.y)/2.04);if(ready>.5&&c.x>0.&&c.x<1.&&c.y>0.&&c.y<1.){vec2 e=min(c,1.-c);float m=smoothstep(0.,.045,min(e.x,e.y));vec2 cc=vec2(c.x,clamp(c.y,.002,.998));L=mix(L,dec(texture2D(ch,vec2(cc.x,cc.y*.5)).rgb,1.6),m);W=mix(W,dec(texture2D(ch,vec2(cc.x,.5+cc.y*.5)).rgb,3.),m);}'+
-'float g=smoothstep(0.,1.,wk*1.75-.75*a.x);g*=g*(1.6-.6*g);vec3 col=L*mix(2.7,.95,wk)+W*g*.92;'+
+'float g=smoothstep(0.,1.,wk*1.75-.75*a.x);g*=g*(1.6-.6*g);vec3 col=L*mix(2.7,.95,wk)+W*g*vec3(1.12,1.,.87);'+
 /* light standing in the air under the lamp */
 'vec2 d=p-vec2(0.,2.17);if(d.y<0.){float w=.27-d.y*.62;float k=smoothstep(w,w*.15,abs(d.x))*exp(d.y*.95);float f=.55+.9*fbm(vec2(p.x*2.2,p.y*1.6-T*.05)+vec2(T*.03,0.));col+=vec3(1.,.72,.44)*k*f*mix(.024,.007,wk);'+
 'vec2 q=p*13.+vec2(sin(T*.11)*1.2,-T*.16);vec2 i=floor(q);float r=h2(i);vec2 o=fract(q)-.5-.32*vec2(sin(T*.3+r*40.),cos(T*.23+r*70.));col+=vec3(1.,.8,.55)*k*step(.72,r)*smoothstep(.055,.0,length(o))*(.5+.5*sin(T*.8+r*30.))*mix(.30,.08,wk);}'+
@@ -39,7 +39,9 @@ function size(){layPoster();var w=still.clientWidth,h=still.clientHeight;if(!w)r
 function setWake(){var s=stage.offsetHeight-innerHeight,byScroll=Math.min(1,Math.max(0,(scrollY-20)/(s*.85)));var to=Math.max(byScroll,Math.min(1,trav/290));return to}
 var raf=0,last=0;function kick(){if(!raf&&seen)raf=requestAnimationFrame(tick)}
 function tick(now){raf=0;var dt=Math.min(.05,(now-last)/1000||.016);last=now;
- if(!held){ang+=vel*dt;trav+=Math.abs(vel)*dt;vel*=Math.exp(-dt*1.15);if(Math.abs(vel)<2)vel=0}
+ if(!held){ang+=vel*dt;trav+=Math.abs(vel)*dt;vel*=Math.exp(-dt*1.15);
+  /* like the real one, it comes to rest facing you */
+  if(wake>.75&&Math.abs(vel)<110&&!calm){var home=24+360*Math.round((ang-24)/360),d=home-ang;vel+=d*dt*3.2-vel*dt*1.6;if(Math.abs(d)<.6&&Math.abs(vel)<3){vel=0;ang=home}}else if(Math.abs(vel)<2)vel=0}
  var to=setWake();wake+=(to-wake)*(1-Math.exp(-dt*2.6));if(Math.abs(to-wake)<.001)wake=to;
  still.style.setProperty('--awake',wake.toFixed(3));still.dataset.awake=wake>.7?1:0;
  if(live){var f=nearest(ang);if(f>=0&&f!==drawn){gl.activeTexture(gl.TEXTURE1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,frames[f]);if(drawn<0)gl.uniform1f(U.ready,1);drawn=f}
