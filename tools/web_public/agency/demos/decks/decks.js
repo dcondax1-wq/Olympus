@@ -40,9 +40,10 @@ new IntersectionObserver(es => { atBook = es[0].isIntersecting; bar(); }, { root
 let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => { if (tall.matches !== (v === 'phone')) return location.reload(); size(); }, 120); });
 (async () => {
   const [st, tp] = await Promise.all([load(b + 'start.webp'), fetch(b + 'tape.json').then(r => r.json())]); frames[0] = st; tape = tp; size(); if (!calm) knob.classList.add('idle');
-  // coarse first, then the frames between, so an early pull already works
-  const order = []; for (const s of [6, 3, 1]) for (let i = N; i > 0; i -= s) if (!order.includes(i)) order.push(i);
-  let q = 0; const work = async () => { while (q < order.length) { const i = order[q++]; try { frames[i] = await load(i === N ? b + 'end.webp' : `${b}${String(i * STEP).padStart(2, '0')}.webp`); shown = -1; if (cur !== want || i / N * MAX - cur < 1) wake(); } catch (e) {} } };
+  // every third frame first, so an early pull already works; the ones between wait for the first sign of a person (keeps the first view light)
+  const order = []; let coarse = 0; for (const s of [6, 3, 1]) { for (let i = N; i > 0; i -= s) if (!order.includes(i)) order.push(i); if (s === 3) coarse = order.length; }
+  const awake = new Promise(r => { for (const n of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart']) addEventListener(n, r, { once: true, passive: true }); });
+  let q = 0; const work = async () => { while (q < order.length) { if (q >= coarse) await awake; if (q >= order.length) return; const i = order[q++]; try { frames[i] = await load(i === N ? b + 'end.webp' : `${b}${String(i * STEP).padStart(2, '0')}.webp`); shown = -1; if (cur !== want || i / N * MAX - cur < 1) wake(); } catch (e) {} } };
   setTimeout(() => { if (!touched && !calm && scrollY < 10) to(4.3); }, 1300); await Promise.all([work(), work(), work(), work()]);
 })();
 
