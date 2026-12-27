@@ -317,8 +317,8 @@ def browser():
                     bars = p.evaluate(BARS)
                     check(f"c. EMPTY {route} {w}x{hh}: title '{title}', 0 errors, no sideways scroll, taps >= 44 px, only local requests (+ Google Fonts)",
                           bars["title"] == title and not pe and side and not tp and not [u for u in off if not u.startswith(FONTS)], (bars["title"], pe[:3], tp[:4], side, off[:3]))
-                    check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: black since the dark default of 12-25, the kit's accent on the active tab), no other fixed bar at the bottom; the nav marks the destination",
-                          bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] == "rgba(0, 0, 0, 0.9)" and bars["on"] == "rgb(207, 224, 255)"
+                    check(f"c. EMPTY {route} {w}x{hh}: ONE bottom bar (the site's tab bar: solid black since 12-26, the kit's accent on the active tab), no other fixed bar at the bottom; the nav marks the destination",
+                          bars["tabbars"] == 1 and not bars["fixedLow"] and bars["bg"] == "rgb(0, 0, 0)" and bars["on"] == "rgb(207, 224, 255)"
                           and len(bars["nav"]) == 5 and bars["nav"][0 if route.startswith("daily") else 1].endswith("*"), bars)
                     empty = p.evaluate("""(ids) => ids.map((id) => { const e = document.getElementById(id); return [id, !!e, !!(e && e.querySelector('.wc-empty button, .wc-btn, .wc-more')),
                       e ? [...e.querySelectorAll('.wc-row:not(.sug), .wc-appt, .wc-dl, .wc-hab')].filter((x) => !(x.closest('li[data-src="PC report"]') && /PC report/.test(x.textContent))).length : -1]; })""",
