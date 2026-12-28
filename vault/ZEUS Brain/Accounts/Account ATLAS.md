@@ -22,7 +22,7 @@ stage: "funded"
 | To pass | - |
 | Target balance | - |
 | Locked | no |
-| Numbers from | PC last report |
+| Numbers from | PC live |
 
 ## Plan
 

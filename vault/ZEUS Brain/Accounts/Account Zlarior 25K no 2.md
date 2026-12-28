@@ -18,11 +18,11 @@ stage: "eval"
 | Stage | eval |
 | Status | live |
 | Balance | $25,155 |
-| Room left | $274 |
+| Room left | $273 |
 | To pass | $1,345 |
 | Target balance | $26,500 |
 | Locked | no |
-| Numbers from | PC last report |
+| Numbers from | PC live |
 
 ## Plan
 

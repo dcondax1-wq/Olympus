@@ -18,7 +18,7 @@ type: "home"
 | [[Account ATLAS\|ATLAS]] | MFFU Builder 25K (funded) | funded | $25,429 | $546 | - |
 | [[Account Rapid EOD 25K\|Rapid EOD 25K]] | MFFU Rapid EOD 25K | eval | $25,238 | $852 | $1,262 |
 | [[Account Rapid EOD 25K no 2\|Rapid EOD 25K #2]] | MFFU Rapid EOD 25K | eval | $24,886 | $866 | $1,614 |
-| [[Account Zlarior 25K no 2\|Zlarior 25K #2]] | MFFU Builder 25K | eval | $25,155 | $274 | $1,345 |
+| [[Account Zlarior 25K no 2\|Zlarior 25K #2]] | MFFU Builder 25K | eval | $25,155 | $273 | $1,345 |
 
 ## This week
 
