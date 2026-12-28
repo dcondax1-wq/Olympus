@@ -1,4 +1,4 @@
-"""After the main run (added 2026-12-28 11:03 ET, not in PREREG.md, never picked from): is the loss made by the strict fill rule or by our speed? python diag.py DATADIR"""
+"""After the main run (added 2026-12-28 about 11:01 ET, not in PREREG.md, never picked from): is the loss made by the strict fill rule or by our speed? python diag.py DATADIR"""
 import sys, glob, os, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import sim

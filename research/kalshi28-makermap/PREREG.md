@@ -1,4 +1,4 @@
-# Where do waiting orders make money on Kalshi? Rules written before any result (Mon 2026-12-28, about 11:10 ET; the commit time is the proof)
+# Where do waiting orders make money on Kalshi? Rules written before any result (Mon 2026-12-28, 11:01 ET; the commit time is the proof)
 
 Why: `research/kalshi28-quoter` shows that on the 15-minute coin markets the side that waits loses to faster traders (every version, worse with every second of delay). The winners also quote in weather, sports,
 elections, awards. This maps who pays whom, by kind of market, on real public trades. Paper only.
