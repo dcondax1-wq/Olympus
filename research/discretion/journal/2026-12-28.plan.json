@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-28",
+ "written_at_et": "2026-12-28 08:45",
+ "read": "Stand aside. I cannot see this morning's market: the PC stopped posting at 03:56 ET, so the London low/high, the full overnight range and the price now are unknown to me, and the bar file still ends 12-23 15:10 ET (last 28,074.75, at that day's high 28,075.75), so Thursday's half day is missing too. What the PC did post: overnight price 27,965 to 28,008 between about 02:30 and 03:56 ET, a sweep low at 27,862.0 around 02:10 ET, and the bot noted that Friday's (12-24, last session's) low was taken. So price was a little under Wednesday's close, not a big gap, on a holiday-week Monday. No Tier-1 news today (next: FOMC minutes Wed 12-30 14:00 ET). VIX 14.82, VXN 20.14, both calm. Size: the range guess for today is 185-474 points for the cash session (usual 497). Known levels: 28,075.75 (12-23 high so far), 28,342.50 (prior-week high), 28,000 round, 27,862 (overnight sweep low), 27,585.25 (12-23 low). What would have changed my mind: live bars at 09:15 with a real overnight high/low and Thursday's range; then a first-touch fade at the overnight high or low (rejects about 50%, truly breaks about 25%) would be a fair paper trade.",
+ "bias": "stand_aside",
+ "expected_rth_range_pts": [
+  185,
+  475
+ ],
+ "max_trades": 0,
+ "trades": []
+}
