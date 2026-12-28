@@ -55,6 +55,8 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    Then `python -X utf8 research/foundry/s-gate-rescore/forward3/run.py` (night-1223: the 4 CG-1 passes IBX s-ibext, PBIB playbook IB 12-14,
    COMBOA s-combo book A, PBOD playbook open-drive flat VIX; sha-frozen, trades from 2026-12-23 on; paper only). After any
    `tools/foundry/run.py` run, re-run `python -X utf8 research/foundry/s-gate-rescore/build_board.py` (it restores the CG-1 column).
+   Then `python -X utf8 research/noise27/forward.py` (night 12-27: the published noise-area day trade on NQ, 1 MNQ, real-fill costs, one frozen hash, counts from 2026-12-28 ->
+   research/noise27/forward.json + FORWARD.md; ~10 s; paper only; exit 2 = same as above). Say its one line in every reply.
    Then `python -X utf8 research/foundry/s-ibext-fwd/forward/run.py` (night-1223 s-ibext-fwd: the first CG-1 pass, IB extension in the gap's
    direction, 3 frozen hashes, trades from 2026-12-23 on; decide at 40 trades: net > 0, PF >= 1.15, placebo side AND time p < 0.10; early reject
    at -$2,000 after 20; ~1.7 trades/wk; ~20 s; paper only; exit 2 = same as above).
