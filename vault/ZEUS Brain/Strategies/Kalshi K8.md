@@ -35,6 +35,9 @@ key: "k8"
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-28 Who earns by waiting on Kalshi
+> 2026-12-28 Who earns by waiting on Kalshi (`research/kalshi28-makermap/`, 368,000 sampled public trades Nov 18 - Dec 26, 1,871 series, 32 groups by kind and price, rules first): about 0 everywhere. The one group over the bar, 80-99c favourites in 15-minute currency and Treasury yield markets, failed on every window since Nov 20 (`research/kalshi28-fx15/RESULT.md`, 19,267 windows): resting at the bid -1.42c a contract (14,367 bets), paying the ask -1.51c, underdogs worse. Luck of a small sample.
+
 > [!failure]- 2026-12-28 Quoting both sides of Kalshi's 15-minute coin markets with our own ...
 > 2026-12-28 Quoting both sides of Kalshi's 15-minute coin markets with our own fair price (`research/kalshi28-quoter/RESULT.md`, 302 real BTC / ETH / SOL / XRP markets Nov 20 - Dec 27, every public trade, 48 versions, rules first): 48 of 48 lose in both halves, -0.6c to -6.3c a contract in the second; our price was as good as the market's, speed decides (BTC -1.42c at 3 s, -0.63c at 1 s, -0.06c with no delay). A speed race we do not win.
 

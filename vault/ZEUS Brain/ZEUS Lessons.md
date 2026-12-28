@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-434 entries from docs/TESTED_AND_REJECTED.md, newest first.
+435 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-28 Who earns by waiting on Kalshi** · [[Kalshi K8]]
 - **2026-12-28 Quoting both sides of Kalshi's 15-minute coin markets with our own ...** · [[Kalshi K8]]
 - **2026-12-28 Bitcoin 15-minute, a model trained on 5 years of windows against ...** · [[Kalshi K8]]
 - **2026-12-26 s-truth, is ATLAS's edge real: UNPROVEN** · [[ATLAS]]
