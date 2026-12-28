@@ -560,15 +560,17 @@ NT_POS_FRESH_S = 4 * 86400       # a NinjaTrader position file this old is a lef
 
 def nt_open(folder, now: float) -> str | None:
     """NinjaTrader's OWN word (outgoing/<inst>_<acct>_Position.txt, written by NinjaTrader, not by the hung bot): a LONG / SHORT
-    on any account = a trade is open. No account name in the answer. Never raises."""
+    on any real account = a trade is open (NinjaTrader's own Sim accounts do not count). No account name in the answer. Never raises."""
     if not folder:
         return None
     try:
-        from .ninjatrader import parse_position
+        from .ninjatrader import is_sim, parse_position
         og = os.path.join(folder, "outgoing")
         for n in sorted(os.listdir(og)):
             if not n.lower().endswith("_position.txt"):
                 continue
+            if is_sim(n[:-len("_position.txt")].rsplit("_", 1)[-1]):
+                continue                             # night-1227: fake money (Sim101 ...) never holds back the real accounts' restart
             p = os.path.join(og, n)
             try:
                 if now - os.path.getmtime(p) > NT_POS_FRESH_S:

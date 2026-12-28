@@ -1,5 +1,5 @@
 """Noise band practice (night-1227): one published day-trading rule traded with FAKE money on a NinjaTrader SIMULATION account, to
-measure what a real entry and a real stop cost. OFF by default. Its own process, switch, KILL file, adapter state and order log.
+measure what a real entry and a real stop cost. Switched on once by itself on a free Sim account (seed). Its own process, switch, KILL file, adapter state and order log.
 
 THE RULE (frozen: rule P of research/noise27/forward.py = tools/div_search.run_na; tests/test_noise_lane.py holds this file to it
 trade for trade). NQ 5-minute bars, full regular sessions only. sigma of a bar = the average over the last 14 full sessions of
@@ -10,12 +10,13 @@ resting at the broker; every later half-hour check moves it to the new level, on
 
 SIMULATION ONLY: engine.ninjatrader.is_sim is asked when the switch file is read (load_cfg) and again inside the one function that hands
 an order file to NinjaTrader (_adapter_class -> _write_oif). Nothing in the file, the command line or the code turns that off.
-THE PAUSE: this lane does not look at the owner's entry pause (data/entry_pause.json) or trading_off.json and never writes them. Those
+THE PAUSE: this lane trades on while the owner's entry pause (data/entry_pause.json) or trading_off.json holds, and never writes them. Those
 stop the real accounts; this is fake money. That decision is made here and only here. Its own stops: --sim off, the KILL file
 data/noise_lane_kill (closes the trade), and the phone FLATTEN of the practice lanes (closes the trade, nothing new that day).
 KEEP-ALIVE: 15:25-15:52 ET belongs to the real accounts' keep-alive orders. No entry after the 15:00 check; in that window only the
 15:30 check's stop move goes out (until 15:32), everything else waits for 15:52 (_write_oif refuses it).
-ONE LANE PER SIM ACCOUNT: refused while another practice lane is switched on for the same account or any process holds its lock.
+ONE LANE PER SIM ACCOUNT: refused while another practice lane is switched on for the same account (unless the owner's pause keeps that
+lane from trading), has a trade open on it, or any process holds its lock.
 
 Per trade it keeps (data/noise_lane_state.json, older ones data/noise_lane_trades.jsonl): the signal bar's close (time, price), decided_t, sent_t, ack_t, fill_t, fill_px,
 open_next (the next 5m open = the price the paper log assumes), slip_ticks (+ = worse than it), every stop move, the stop's fill price
@@ -58,6 +59,9 @@ MAX_GAPS = 3                            # sessions the PC may have missed inside
 MOVE_TRIES = 3
 FAR = 0.15                              # the adapter wants a target with every stop: 15% away, never meant to fill
 QUIET = (15 * 3600 + 25 * 60, 15 * 3600 + 32 * 60, 15 * 3600 + 52 * 60)     # from, last stop move, until (seconds of the ET day)
+SEED_NAME, NO_SEED = "noise_lane_seed.json", "noise_lane_seed_off"     # switched on once by itself; the second file = never
+OTHERS = (("of_lane.json", "the order-flow practice lane", "Sim102", "ninjatrader_state_oflane.json"),      # switch, words, its default account, its trades
+          ("blitz_lane.json", "another practice lane", "Sim101", _B.NT_STATE_NAME))
 COSTS = (4, 2)                          # ticks the paper log adds: entry vs the next 5m open, stop vs its price (forward.py usd)
 
 
@@ -80,12 +84,15 @@ def load_cfg(root: str = ROOT) -> dict:
 
 
 def busy(account, folder: str, root: str = ROOT) -> str | None:
-    """Who else uses this Sim account (plain words), else None. A check that cannot be made = busy."""
-    a, out = str(account).strip().lower(), []
-    for n, who, dflt in (("of_lane.json", "the order-flow practice lane", "Sim102"), ("blitz_lane.json", "another practice lane", "Sim101")):
+    """Who else uses this Sim account (plain words), else None. A check that cannot be made = busy. While the owner's entry pause holds,
+    the other practice lanes open nothing (they obey it), so a lane that is only SET to the account does not count; one with a trade does."""
+    a, out, held = str(account).strip().lower(), [], bool(_B.paused(root))
+    for n, who, dflt, st in OTHERS:
         c = _rj(_p(root, "data", n))
-        if isinstance(c, dict) and c.get("on") is True and str(c.get("account") or dflt).strip().lower() == a:
+        if isinstance(c, dict) and c.get("on") is True and str(c.get("account") or dflt).strip().lower() == a and not held:
             out.append(f"{who} is set to {account}")
+        elif str(_nt_account(root, st) or "").strip().lower() == a:
+            out.append(f"{who} has a trade open on {account}")
     try:
         out += _B._lock_held(account, folder)
     except Exception as e:  # noqa: BLE001
@@ -119,6 +126,31 @@ def set_switch(on: bool, account: str | None = None, root: str = ROOT) -> tuple[
         return True, (f"{NAME} is ON for {acct} (fake money, 1 MNQ). It starts by itself on weekdays at 9:25 AM ET, looks every half hour "
                       "from 10:00 to 15:00 ET and is flat at 15:55 ET.")
     return True, f"{NAME} is OFF: no new trades. An open practice trade keeps its stop and still closes at 15:55 ET."
+
+
+def free_account(root: str = ROOT, nd: str | None = None, now=None) -> str | None:
+    """A NinjaTrader Sim account that is listed right now and that nobody uses; one no other practice lane is set to comes first."""
+    from . import broker_balance as BB
+    nd = nd or _folder(load_cfg(root))
+    r = BB.read(nd, now=now)
+    names = [n for n, x in (r.get("rows") or {}).items() if x.get("fresh") and n.lower().startswith("sim") and not sim_problem(n)]
+    set_to = {str(c.get("account") or d).strip().lower() for f, _w, d, _s in OTHERS for c in [_rj(_p(root, "data", f))] if isinstance(c, dict)}
+    return next((n for n in sorted(names, key=lambda n: (n.lower() in set_to, n)) if not busy(n, nd, root)), None)
+
+
+def seed(now, root: str = ROOT, nd: str | None = None) -> str | None:
+    """Owner 2026-12-27 ("Have a strategy ready by tomorrow morning for each"; he never types commands): switched ON ONCE by itself, fake
+    money only, when it was never set up. An OFF is never overridden (the switch file exists then); data/noise_lane_seed_off or
+    LE_NOISELANE_SEED=0 = never. No free Sim account = nothing written, asked again 5 minutes later."""
+    if os.environ.get("LE_NOISELANE_SEED") == "0" or any(os.path.exists(_p(root, "data", n)) for n in (NO_SEED, SEED_NAME, CFG_NAME, KILL_NAME)):
+        return None
+    acct = free_account(root, nd, now)
+    if not acct:
+        return None
+    _wj(_p(root, "data", SEED_NAME), {"t": int(now), "account": acct})
+    _wj(_p(root, "data", CFG_NAME), {"on": True, "account": acct, **({"nt_folder": nd} if nd else {}),
+                                     "set_at": _et(now).strftime("%Y-%m-%d %H:%M ET") + " (by itself)"}, indent=1)
+    return acct
 
 
 def _sod(now) -> int:
@@ -322,10 +354,10 @@ def _open_trades(S) -> list:
     return [t for t in S["trades"] if t["status"] in OPEN]
 
 
-def _nt_account(root) -> str | None:
-    """The account of an open bracket in the lane's own adapter file (a restart), else None."""
+def _nt_account(root, name: str = NT_STATE_NAME) -> str | None:
+    """The account of an open bracket in an adapter file (default: the lane's own, after a restart), else None."""
     from .ninjatrader import OPEN_STATUSES
-    s = _rj(_p(root, "data", NT_STATE_NAME)) or {}
+    s = _rj(_p(root, "data", name)) or {}
     return s.get("account") if any(isinstance(x, dict) and x.get("status") in OPEN_STATUSES for x in s.get("legs") or []) else None
 
 
@@ -632,16 +664,27 @@ def loop(root: str = ROOT, clock=time.time, sleep=time.sleep, tick_fn=None, max_
         lk.close()
 
 
-def kick(now, root: str = ROOT, popen=None) -> str | None:
+def tiny(root: str = ROOT) -> dict | None:
+    """The practice run in ~90 B for the PC's own post (key "nb"): on, trades filled, entry ticks (average, worst), stop ticks, $, error."""
+    if not isinstance(_rj(_p(root, "data", CFG_NAME)), dict):
+        return None
+    done, S = [t for t in all_trades(root) if t.get("filled")], load_state(root)
+    e, s = ([t[k] for t in done if t.get(k) is not None] for k in ("slip_ticks", "stop_slip_ticks"))
+    return {"on": int(load_cfg(root)["on"]), "n": len(done), "e": round(sum(e) / len(e), 1) if e else None, "w": max(e) if e else None,
+            "s": round(sum(s) / len(s), 1) if s else None, "u": round(sum(t.get("pnl") or 0 for t in done)),
+            "x": sum(t.get("status") == "refused" for t in S["trades"]), "d": (S.get("day") or "")[5:],
+            "er": int(bool((_rj(_p(root, "data", RUN_NAME)) or {}).get("err")))}
+
+
+def kick(now, root: str = ROOT, popen=None, nd: str | None = None) -> str | None:
     """Start the runner when it is due (engine/ops_checks.noise_lane_kick, every 5 min): weekdays 09:25-15:05 ET while switched on, any
     time until 16:55 ET while a practice trade is open; never twice. None / a word = what it did."""
-    c = _rj(_p(root, "data", CFG_NAME))
-    if not isinstance(c, dict):
-        return "off"                                     # never set up: nothing imported, nothing read
     e = _et(now)
     mod = e.hour * 60 + e.minute
     if e.weekday() >= 5 or not 565 <= mod < 1015:
         return None
+    if not isinstance(_rj(_p(root, "data", CFG_NAME)), dict) and (mod >= 905 or not seed(now, root, nd)):
+        return "off"                                     # never set up, and no free Sim account to start on
     cfg = load_cfg(root)
     if not (_nt_account(root) or _open_trades(load_state(root))):
         if cfg["refused"] or not cfg["on"] or killed(root):
@@ -662,7 +705,7 @@ def kick(now, root: str = ROOT, popen=None) -> str | None:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(prog="engine.noise_lane", description=f"{NAME}: a NinjaTrader SIMULATION account only (OFF by default)")
+    ap = argparse.ArgumentParser(prog="engine.noise_lane", description=f"{NAME}: a NinjaTrader SIMULATION account only (switched on once by itself, --sim off stops it for good)")
     ap.add_argument("cmd", nargs="?", choices=("status", "loop"), default="status")
     ap.add_argument("--sim", choices=("on", "off", "status"))
     ap.add_argument("--account")

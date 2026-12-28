@@ -464,6 +464,11 @@ def part_c():
         check("c. ... the switch refuses it too; another Sim account is fine", not ok and "busy" in msg and L.set_switch(True, "Sim103", rig.root)[0], msg)
         json.dump({"on": True}, open(rig.p("of_lane.json"), "w"))
         check("c. ... the order-flow lane's default account counts", not L.set_switch(True, "Sim102", rig.root)[0])
+        json.dump({"until": time.time() + 86400, "label": "x", "keepalive": True}, open(rig.p("entry_pause.json"), "w"))
+        check("c. ... while the owner's pause holds, a lane that is only set to it does not count", L.busy("Sim101", rig.nd, rig.root) is None
+              and L.busy("Sim102", rig.nd, rig.root) is None, (L.busy("Sim101", rig.nd, rig.root), L.busy("Sim102", rig.nd, rig.root)))
+        json.dump({"account": "Sim101", "legs": [{"status": "protected"}]}, open(rig.p("ninjatrader_state_blitzlane.json"), "w"))
+        check("c. ... but one with a trade open on it does", "trade open" in (L.busy("Sim101", rig.nd, rig.root) or ""), L.busy("Sim101", rig.nd, rig.root))
     if os.name == "nt":
         return                                             # (the lock below is taken the POSIX way)
     with tempfile.TemporaryDirectory() as td:              # another process holds NinjaTrader's lock of that account
@@ -534,6 +539,44 @@ def part_c_errors():
         check("c. never started twice", L.kick(at("2026-12-10", 11, 1), rig.root, popen=bad) == "starting")
         os.remove(rig.p(L.CFG_NAME))
         check("c. never set up = off", L.kick(at("2026-12-10", 11, 1), rig.root, popen=bad) == "off" and L.load_cfg(rig.root)["on"] is False)
+
+
+def part_seed():
+    """Switched on once by itself: only on a listed, free Sim account, never over an OFF, never twice."""
+    from engine import broker_balance as BB
+    real, now, started = BB.read, at("2026-12-29", 9, 26), []
+    names = {"n": [REAL_NAMES[0], "SIM-MFFU-1", "Playback101"]}
+    BB.read = lambda folder=None, now=None, **k: {"ok": True, "rows": {n: {"fresh": n != "Sim109"} for n in names["n"]}}
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            rig = Rig(td)
+            for f in (L.CFG_NAME, L.SEED_NAME):
+                if os.path.exists(rig.p(f)):
+                    os.remove(rig.p(f))
+
+            def k(t=now):
+                for f in (L.START_NAME, L.RUN_NAME):
+                    if os.path.exists(rig.p(f)):
+                        os.remove(rig.p(f))
+                return L.kick(t, rig.root, popen=lambda a, **kw: started.append(a), nd=rig.nd)
+            check("s. real accounts and look-alikes only: never switched on, nothing written", k() == "off" and not os.path.exists(rig.p(L.CFG_NAME))
+                  and not os.path.exists(rig.p(L.SEED_NAME)) and not started and L.tiny(rig.root) is None)
+            names["n"] += ["Sim109", "Sim101", "Sim102"]
+            json.dump({"on": True, "account": "Sim101"}, open(rig.p("blitz_lane.json"), "w"))
+            check("s. after 15:05 or on a weekend: not today", k(at("2026-12-29", 15, 6)) == "off" and k(at("2027-01-02", 11)) is None and not started)
+            open(rig.p(L.NO_SEED), "w").close()
+            check("s. the 'never' file holds", k() == "off")
+            os.remove(rig.p(L.NO_SEED))
+            check("s. a free listed Sim account: on by itself, and started", k() == "started" and L.load_cfg(rig.root)["on"] is True
+                  and L.load_cfg(rig.root)["account"] == "Sim102" and len(started) == 1, L.load_cfg(rig.root))
+            t = L.tiny(rig.root)
+            check("s. the PC's post gets numbers only, small", t["on"] == 1 and t["n"] == 0 and len(json.dumps(t)) < 130 and "Sim" not in json.dumps(t), t)
+            L.set_switch(False, root=rig.root)
+            check("s. switched off stays off", k() == "off" and L.load_cfg(rig.root)["on"] is False)
+            os.remove(rig.p(L.CFG_NAME))
+            check("s. never switched on by itself twice", k() == "off" and not os.path.exists(rig.p(L.CFG_NAME)))
+    finally:
+        BB.read = real
 
 
 # ------------------------------------------------------------------------------------------------ d. + e.
@@ -635,7 +678,7 @@ def part_d():
 
 def main() -> int:
     quick = "--quick" in sys.argv
-    for f in (part_b, part_c, part_c_errors, part_d):
+    for f in (part_b, part_c, part_c_errors, part_seed, part_d):
         f()
     part_a(quick)
     bad = [n for n, ok in RES if not ok]
