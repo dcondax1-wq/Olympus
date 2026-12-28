@@ -45,9 +45,10 @@ srv.listen(0, '127.0.0.1', async () => {
   };
   const plan = async () => {
     const p = await page(); await p.clock.install({ time: new Date('2026-12-28T10:00:00-05:00') });
-    await p.route('**/business/decisions.json*', async (r) => { const x = await r.fetch(), j = await x.json(); j.todo = [{ id: 't', ask: true, what: 'ATLAS back on, yes or no?' }].concat(j.todo || []); await r.fulfill({ response: x, json: j }); });   // the owner's real list may have no open question await p.goto(url + '?intro=0'); await p.waitForTimeout(1200);
+    await p.route('**/business/decisions.json*', (r) => r.fulfill({ json: { v: 1, updated: '2026-12-27', items: [], todo: [{ id: 't', ask: true, what: 'ATLAS back on, yes or no?', by: 'Sun Jan 3', until: '2027-01-05' }] } }));   // the owner's real list may have no open question
+    await p.goto(url + '?intro=0'); await p.waitForFunction(() => window.WALLET && WALLET.ready(), null, { timeout: 20000, polling: 200 }); await p.waitForTimeout(1200);
     const f = () => p.evaluate(() => [WALLET.card('planner').fact, WALLET.card('trading').fact]), empty = await f(), set = (ev, tk) => p.evaluate(([e, t]) => { localStorage.setItem('ren.planner.v2', JSON.stringify({ kind: 'olympus-planner', v: 2, events: e })); localStorage.setItem('ren.planner.tasks', JSON.stringify(t)); }, [ev, tk]);
-    const D = '2026-12-28', go = async () => { await p.reload(); await p.waitForTimeout(1500); return (await f())[0]; };
+    const D = '2026-12-28', go = async () => { await p.reload(); await p.waitForFunction(() => window.WALLET && WALLET.ready(), null, { timeout: 20000, polling: 200 }); await p.waitForTimeout(1200); return (await f())[0]; };
     await set([{ id: 'a', title: 'Early', day: D, start: '08:00', end: '09:00' }, { id: 'b', title: 'Gym', day: D, start: '11:30', end: '12:30' }], [{ text: 'Call the bank' }]); const next = await go();
     await set([{ id: 'a', title: 'Work', day: '2026-12-21', start: '09:30', end: '12:00', repeat: 'weekly' }], []); const on = await go();
     await set([{ id: 'a', title: 'Early', day: D, start: '08:00', end: '09:00' }], []); const over = await go(); await set([], [{ text: 'call the bank' }]); const task = await go();

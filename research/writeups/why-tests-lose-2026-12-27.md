@@ -24,7 +24,7 @@ Rules that did better in 2021-25 did a little better in Jul-Oct 2026 (rank corre
 1. **Stop hunting chart patterns.** No new price-only rule searches; the shelf is empty and each extra try raises the bar for the rest.
 2. **ATLAS only, on practice.** Signals stamped with the live price at that second, so the real fill cost is in. Real accounts stay on keep-alive.
 3. **An exam written before the first trade:** 60 practice trades from the start day, average at least +0.30R ($75 per $250) after real fills.
-   A dead edge passes 11 in 100 times, the Jul-Dec 2026 pace passes 90 in 100, a half-as-good edge 48 in 100. About 13 trades a month = 4 to 5 months.
+   A dead edge passes 11 in 100 times, the Jul-Dec 2026 pace passes 90 in 100, a half-as-good edge 48 in 100. 13 to 19 trades a month (Jul-Oct and Jan-Jun 2026) = 3 to 5 months.
    Stop early at -15R. Passing gives the owner a yes/no card, never an automatic restart.
 4. **Fix the fills first:** every account's order in the same second, none late. The one late order on Dec 22 moved the average from about 4 to 8 ticks.
 5. **One new kind of information:** order flow from the owner's own NinjaTrader data. 23 rules are frozen, one look each. Honest odds: low
