@@ -13,10 +13,10 @@
  "todo": [
   {
    "id": "pc-on-1231",
-   "what": "Leave the PC and bot on",
-   "by": "until Thu Dec 31, 4 PM ET",
-   "do": "Nothing to click",
-   "why": "The next keep-alive fires by itself Thu 3:33 PM ET.",
+   "what": "Turn the PC and the bot back on",
+   "by": "by Thu Dec 31, 2:45 PM ET",
+   "do": "On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
+   "why": "The PC has been silent since Mon 3:56 AM ET. With it on, the next keep-alive trades run by themselves Thu 3:33 PM ET.",
    "until": "2026-12-31"
   },
   {

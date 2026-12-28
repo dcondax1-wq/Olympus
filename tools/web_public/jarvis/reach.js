@@ -19,7 +19,7 @@
  * No outside host: this site's own files and this phone's storage. A missing file is said to be missing, never guessed.
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
-import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=11';
+import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=12';
 import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=8';
 import { createFacts, RAPID25 } from './reach-facts.js?v=4';
 import { canon, createKnow, fits as why } from './know.js?v=4';

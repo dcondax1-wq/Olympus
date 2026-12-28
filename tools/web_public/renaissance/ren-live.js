@@ -107,6 +107,10 @@ export function ops(lite, pc, nowS) {
 const WHY = { TARGET: 'target hit', STOP: 'stopped out', BE: 'break-even', TIME: 'time exit', EOD: 'flat by the close', FLAT: 'flat by the close', MANUAL: 'closed by hand', 'HAND CLOSE': 'closed by hand', KILL: 'kill switch', DLL: 'daily loss limit' };
 function why(x) { const k = String(x || '').toUpperCase(); if (/moved by hand/i.test(String(x))) return 'stop moved by hand'; return WHY[k] || (k ? k.toLowerCase() : 'closed'); }
 
+/** a board row the PC itself reported. 'PC live' = live when the copy was published: the copy stays on the site for hours, so on this page it is a
+ *  last report with its own time too (12-28: Home said 'last heard 3 d ago' and lost two balances while the PC had posted that morning) */
+export const pcRow = (b) => /^PC (live|last report)$/.test(String(obj(b).src));
+
 /** raw = { home, lite, money, dec, news, off, board, bars, feedOk }, nowS -> everything the screens show (off = pc_off.json: the planned PC-off days;
  *  board = board/board.json: the PC's last report; review = nq/week_review.json: the 7-day clocks a stopped bot's post leaves out) */
 export function model(raw, nowS) {
@@ -121,14 +125,14 @@ export function model(raw, nowS) {
   const pcT = Math.max(num(lite && lite.t) || 0, num(ages.pc.t) || 0) || null;
   // 12-18: a cloud SILENT verdict's t is when the cloud checked, never a PC contact (Trading read 'PC report 2 min ago' with the PC off since
   // the night before); the published board copy (board/board.json, the PC's last report per account, src_t) is a real heard time
-  const boardT = Math.max(0, ...arr(obj(R.board).accounts).map((a) => (obj(a).src === 'PC last report' ? num(obj(a).src_t) || 0 : 0)).filter((t) => t <= now + 600));
+  const boardT = Math.max(0, ...arr(obj(R.board).accounts).map((a) => (pcRow(a) ? num(obj(a).src_t) || 0 : 0)).filter((t) => t <= now + 600));
   const heardT = Math.max(pcT || 0, num(obj(obj(lite).reporter).t) || 0, v.code === 'SILENT' ? 0 : num(v.t) || 0, boardT || 0) || null;
   const position = lp.position != null ? lp.position : pc.position;
   const open = arr(obj(h.board).trades).filter((x) => x && x.open);
   let state = 'none', label = 'No PC report yet', sub = 'The PC has not reported';
   if (v.code === 'DOWN' || v.code === 'SILENT' || v.code === 'OFF' || (heardT && now - heardT > 2 * 3600)) {
     state = 'down'; label = v.code === 'DOWN' ? 'Bot down on the PC' : v.code === 'OFF' ? 'Bot off' : 'PC silent';
-    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()) : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
+    sub = `${v.label ? v.label.toLowerCase().replace(/^\w/, (c) => c.toUpperCase()).replace(/\bpc\b/gi, 'PC') : 'No word'}${heardT ? ' · last heard ' + ago(now - heardT) : ''}`;
   } else if (open.length || (position && position !== false)) { state = 'trade'; label = 'In a trade'; sub = 'Live on the PC'; }
   else if (pcT && pausedOf(lite, now)) { const ep = pausedOf(lite, now); state = 'flat'; label = `Paused until ${ep.label}`; sub = 'No new trades (your call)' + (ep.ka === true ? ' · keep-alive on' : ''); }
   else if (pcT) { state = 'flat'; label = 'Live · flat'; sub = String(lp.model_state || pc.model_state || 'Scanning for a setup'); }
@@ -149,7 +153,7 @@ export function model(raw, nowS) {
   /* 12-25: a STOPPED bot (or the paper adapter) posts its paper twin's balance and room, never the account's (same test as renaissance/hqcore.js
      paperPost and tools/board.py): then the PC's last real report below speaks for Zlarior 50K and ATLAS */
   const paper = isObj(obj(lite).pc) && (lp.running === false || String(lp.adapter || '').toLowerCase() === 'paper');
-  const lastRows = arr(obj(R.board).accounts).filter((b) => obj(b).src === 'PC last report' && num(b.balance) != null && num(b.src_t) != null && now - b.src_t <= 10 * 86400 && b.src_t <= now + 600);
+  const lastRows = arr(obj(R.board).accounts).filter((b) => pcRow(b) && num(b.balance) != null && num(b.src_t) != null && now - b.src_t <= 10 * 86400 && b.src_t <= now + 600);
   const lastRep = (id) => lastRows.some((b) => b.key === (id === 'lit' ? 'zlarior' : id));
   out.accounts = accountsOf(h, lite).filter((a) => !(paper && (a.id === 'lit' || a.id === 'atlas') && lastRep(a.id)));
   /* 12-18 (PC off for the weekend: Trading and Home read '-' while the MFFU page showed the numbers): no live numbers for Zlarior 50K /
@@ -157,7 +161,7 @@ export function model(raw, nowS) {
      src 'PC last report' + asOf, only when under 10 days old. Live numbers always win (a row already there is never replaced). */
   for (const b of arr(obj(R.board).accounts)) {
     const k = String(obj(b).key || ''), bal = num(obj(b).balance), srcT = num(obj(b).src_t), id = k === 'zlarior' ? 'lit' : k === 'atlas' ? 'atlas' : '';
-    if (!id || obj(b).src !== 'PC last report' || bal == null || srcT == null || now - srcT > 10 * 86400 || srcT > now + 600 || out.accounts.some((a) => a.id === id)) continue;
+    if (!id || !pcRow(b) || bal == null || srcT == null || now - srcT > 10 * 86400 || srcT > now + 600 || out.accounts.some((a) => a.id === id)) continue;
     const lab = { src: 'PC last report', srcT, asOf: et(srcT).md }, room = num(b.room);
     if (id === 'lit') {
       const p = Math.round((bal - 50000) * 100) / 100, go = num(b.to_pass);

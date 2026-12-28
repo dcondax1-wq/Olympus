@@ -49,7 +49,7 @@ export function aliveOf(clocks, nowS, bot) {
 }
 export function lanesOf(m, board, nowS, bot) {
   const now = num(nowS) || Date.now() / 1000, rows = {}, out = [];
-  for (const b of arr(obj(board).accounts)) { const k = BOARD[obj(b).key]; if (k && b.src === 'PC last report' && num(b.src_t) && b.src_t <= now + 600 && now - b.src_t < 10 * 86400) rows[k] = b; }
+  for (const b of arr(obj(board).accounts)) { const k = BOARD[obj(b).key]; if (k && /^PC (live|last report)$/.test(String(b.src)) && num(b.src_t) && b.src_t <= now + 600 && now - b.src_t < 10 * 86400) rows[k] = b; }
   for (const k of ORDER) {
     const a = arr(obj(m).accounts).find((x) => x && x.id === k), b = rows[k]; if (!a && !b) continue;
     const fund = k === 'atlas', live = a && !a.asOf, togo = a ? num(a.toGo) : num(b.to_pass), profit = a ? num(a.profit) : num(b.balance) == null ? null : b.balance - (k === 'lit' ? 50000 : 25000);

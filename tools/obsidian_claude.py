@@ -2,7 +2,7 @@
 obsidian as a whole"). ZEUS Brain/ is what Olympus knows; Claude/ is what Claude did, what is open and what the owner decided.
 
     python tools/obsidian_claude.py read                      a new chat starts here: Claude Home, the last 2 log days, his new notes
-    python tools/obsidian_claude.py log "what was done" [--title "..."] [--next "..."] [--ask "question for him"] [--decided "his words"]
+    python tools/obsidian_claude.py log "what was done" [--title "..."] [--next "..."] [--ask "question for him"] [--decided "his words"] [--answered "words of an open question | another"]
                                                               one entry (ET time) in Claude/Log/<day>.md, with [[links]]; Claude Home updated
     python tools/obsidian_claude.py ask "words"               search the whole vault: the best 5 notes, a few lines each
     python tools/obsidian_claude.py state                     STATE.md's 12 top entries -> Claude/State now.md
@@ -155,7 +155,7 @@ def add_entry(d: str, e: dict, wrote: list) -> str:
         old = "\n".join([front("log", day), f"# What Claude did, {day_words(day)}", "", f"Back to {OB.link(HOME)}{dn}", ""])
     title = re.sub(r"[\[\]]", "", OB.oneline(OB.scrub(e.get("title") or ""), 90)) or OB.oneline(re.sub(r"[\[\]]", "", OB.scrub(e["what"])), 70)
     block = [f"## {e['time']} ET · {title}", "", clean(e["what"])]
-    for k, w in (("decided", "Owner decided"), ("ask", "Open question"), ("next", "Next")):
+    for k, w in (("decided", "Owner decided"), ("answered", "Answered"), ("ask", "Open question"), ("next", "Next")):
         if e.get(k):
             block += ["", f"**{w}:** {OB.oneline(clean(e[k], k != "decided"), 900)}"]
     text = "\n".join(block)
@@ -187,17 +187,23 @@ def waiting(root: str) -> list:
     return [OB.oneline(OB.unlink_md(re.sub(r"^\s*(?:[-*]|\d+\.) ", "", x)), 260) for x in sec.splitlines() if re.match(r"^\s*(?:[-*]|\d+\.) ", x)][:6]
 
 
+def plain(s: str) -> str:
+    """A line without its links and signs, small letters: how an answer finds its question."""
+    return " ".join(re.findall(r"[a-z0-9]+", re.sub(r"\[\[(?:[^\]|]*\|)?([^\]]*)\]\]", r"\1", str(s or "")).lower()))
+
+
 def home(d: str, root: str, wrote: list):
     names = titles(d)
     days = log_days(d)
-    rows, asks, decided = [], [], []
+    rows, asks, decided, closed = [], [], [], []      # days run newest first: an answer closes the questions of its own day and before
     for day in days:
         t = OB.read_text(os.path.join(d, LOGS, day + ".md"))
         ln = f"[[{LOGS}/{day}|{day_words(day)}]]"
         if len(rows) < HOME_DAYS:
             heads = re.findall(r"^## \d\d:\d\d ET · (.+)$", t, re.M)
             rows.append(f"- {ln}: " + "; ".join(heads[:12]) + (f"; and {len(heads) - 12} more" if len(heads) > 12 else ""))
-        asks += [f"- {x} ({ln})" for x in lines_of(t, "Open question")]
+        closed += [w for x in lines_of(t, "Answered") for w in map(plain, x.split(" | ")) if len(w) > 5]
+        asks += [f"- {x} ({ln})" for x in lines_of(t, "Open question") if not any(w in plain(x) for w in closed)]
         decided += [f"- {x} ({ln})" for x in lines_of(t, "Owner decided")]
     items = [i for i in ((OB.read_json(os.path.join(root, "tools", "web_public", "business", "decisions.json"), {}) or {}).get("items") or []) if isinstance(i, dict)]
     card = {i: f"Decide {i}" for i in (str(x.get("id")) for x in items)}
@@ -312,14 +318,14 @@ def write(entry=None, state: bool = False, repo_dir=None, no_push: bool = False,
     return {"ok": False, "why": why}
 
 
-def log(what: str, title: str = "", next_: str = "", ask_: str = "", decided: str = "", day: str = "", time: str = "", **kw) -> dict:
+def log(what: str, title: str = "", next_: str = "", ask_: str = "", decided: str = "", day: str = "", time: str = "", answered: str = "", **kw) -> dict:
     t = now_et()
     day = day if re.match(r"^20\d\d-\d\d-\d\d$", day or "") else t.strftime("%Y-%m-%d")
     time = time if re.match(r"^\d\d:\d\d$", time or "") else t.strftime("%H:%M")
     if not str(what or "").strip():
         kw.get("say", print)("obsidian claude: nothing to log")
         return {"ok": False, "why": "empty"}
-    return write({"day": day, "time": time, "what": what, "title": title, "next": next_, "ask": ask_, "decided": decided}, **kw)
+    return write({"day": day, "time": time, "what": what, "title": title, "next": next_, "ask": ask_, "decided": decided, "answered": answered}, **kw)
 
 
 # ------------------------------------------------------------------------------------------------ read + ask
@@ -441,7 +447,7 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Claude's side of the private Obsidian vault: read, log, ask, state")
     ap.add_argument("cmd", choices=["read", "log", "ask", "state"])
     ap.add_argument("text", nargs="*", help="log: what was done; ask: the words to look for")
-    for o in ("title", "next", "ask", "decided", "day", "time"):
+    for o in ("title", "next", "ask", "decided", "answered", "day", "time"):
         ap.add_argument("--" + o, default="", dest="ask_" if o == "ask" else o)
     ap.add_argument("--repo-dir", default="", help="a checkout of the vault repo (default: the cache clone)")
     ap.add_argument("--no-push", action="store_true", help="write only: no commit, no push")
@@ -454,7 +460,7 @@ def main(argv=None) -> int:
     elif a.cmd == "state":
         write(state=True, repo_dir=rd, no_push=a.no_push)
     else:
-        log(text, a.title, a.next, a.ask_, a.decided, a.day, a.time, repo_dir=rd, no_push=a.no_push)
+        log(text, a.title, a.next, a.ask_, a.decided, a.day, a.time, a.answered, repo_dir=rd, no_push=a.no_push)
     return 0
 
 

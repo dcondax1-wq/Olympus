@@ -70,7 +70,9 @@ const fb = (bd) => { const m = R.model({ home: cloud, board: bd }, NOW); return 
   atlas: m.atlas && { profit: m.atlas.profit, toGo: m.atlas.toGo, room: m.atlas.room, asOf: m.atlas.asOf }, money: TW.moneyOf('lit', m).map((x) => x.v + ' ' + x.k).join(' · '),
   amoney: TW.moneyOf('atlas', m).map((x) => x.v + ' ' + x.k).join(' · ') }; };
 const acc = (t, src) => [{ key: 'zlarior', balance: 51456.04, room: 1376.94, to_pass: 1543.96, stage: 'eval', src, src_t: t }, { key: 'atlas', balance: 25532.06, room: 649.1, to_pass: null, stage: 'funded', src, src_t: t }];
-out.fb = { last: fb({ accounts: acc(NOW - 15 * 3600, 'PC last report') }), old: fb({ accounts: acc(NOW - 11 * 86400, 'PC last report') }), typed: fb({ accounts: acc(NOW - 3600, 'accounts.json') }) };
+out.fb = { last: fb({ accounts: acc(NOW - 15 * 3600, 'PC last report') }), old: fb({ accounts: acc(NOW - 11 * 86400, 'PC last report') }), typed: fb({ accounts: acc(NOW - 3600, 'accounts.json') }), live: fb({ accounts: acc(NOW - 15 * 3600, 'PC live') }) };
+const mc3 = R.model({ home: { live: { pc: { t: NOW - 3 * 86400 }, pc_verdict: cloud.live.pc_verdict } }, board: { accounts: acc(NOW - 15 * 3600, 'PC live') } }, NOW);
+out.agedLive = { sub: mc3.pc.sub, heard: Math.round((NOW - mc3.pc.heardT) / 3600) };
 out.cloudSilent = { sub: mc.pc.sub, heard: Math.round((NOW - mc.pc.heardT) / 3600), age: TW.ageOf(mc, NOW), plainSub: mc2.pc.sub, plainAge: TW.ageOf(mc2, NOW), plainLabel: mc2.pc.label };
 out.down = pick(R.model({ home: { live: { pc: { t: NOW - 60 }, pc_verdict: { code: 'DOWN', label: 'Bot down', t: NOW - 60 } } }, off: { days: [day] } }, NOW));
 const core = { reporter: {}, pc: { running: false }, ar: { lit: [1, 1] } };
@@ -125,6 +127,8 @@ def node_part() -> None:
           and fb["last"]["lit"]["src"] == "PC last report" and fb["last"]["lit"]["asOf"] == "Dec 18" and fb["last"]["atlas"]["asOf"] == "Dec 18", fb["last"])
     check("b. the fallback never uses a copy over 10 days old or one not from the PC's report (typed accounts.json lines)",
           fb["old"]["lit"] is None and fb["old"]["atlas"] is None and fb["typed"]["lit"] is None and fb["typed"]["atlas"] is None, (fb["old"], fb["typed"]))
+    check("b. 12-28: a copy published while the PC was live ('PC live') is the last report once it is hours old: same numbers, and 'last heard' is its time (Home said '3 d ago')",
+          fb["live"] == fb["last"] and o["agedLive"]["heard"] == 15 and o["agedLive"]["sub"] == "PC silent · last heard 15 h ago", (fb["live"], o["agedLive"]))
     check("b. live numbers always win: the fallback only fills a missing Zlarior / ATLAS row",
           "out.accounts.some((a) => a.id === id)" in read(os.path.join(REN, "ren-live.js")))
     check("b. a day not in the list keeps the alarm", od["label"] == "PC silent" and not od["planned"], od)

@@ -18,7 +18,7 @@
 import { etParts, usd0, usdC, todayOf, pill } from './home8.js?v=9';
 import { pauseOf } from './nqline.js?v=5';
 import { drawHero, wireRidge } from './trading-hero.js?v=5';
-import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=5';
+import { clocksOf, lanesOf, paintAlive, paintOthers, track, asOfWords, isPractice, leftWords, lossesOf, thinWords } from './trading-lanes.js?v=6';
 
 export const WORDS = ['Wait', 'Watch', 'Ready', 'In', 'Done'];
 export const STALE_S = 30 * 60;               // the PC posts every 15 min: quiet for 30 min = not fresh (pc_feed.js boardOver)
@@ -182,7 +182,7 @@ export function othersOf(m, bot) {
 /** no live rows: the same accounts from the PC's last report (board/board.json, the copy the MFFU page falls back on), each with its date */
 export function lastOthers(board, bot, nowS) {
   const now = num(nowS) || Date.now() / 1000;
-  return (board && Array.isArray(board.accounts) ? board.accounts : []).filter((a) => a && !/^(zlarior|atlas)$/.test(String(a.key)) && a.src === 'PC last report' && num(a.to_pass) != null && num(a.src_t) && a.src_t <= now + 600 && now - a.src_t < 10 * 86400)
+  return (board && Array.isArray(board.accounts) ? board.accounts : []).filter((a) => a && !/^(zlarior|atlas)$/.test(String(a.key)) && /^PC (live|last report)$/.test(String(a.src)) && num(a.to_pass) != null && num(a.src_t) && a.src_t <= now + 600 && now - a.src_t < 10 * 86400)
     .map((a) => ({ name: String(a.name || a.key).replace(/^Zlarior/, bot || 'Zlarior').slice(0, 32), go: a.to_pass > 0 ? `${usd0(a.to_pass)} to pass` : 'At target',
       pl: `${num(a.room) == null ? '' : usd0(a.room) + ' room, '}${new Date(a.src_t * 1000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })} report` }));
 }

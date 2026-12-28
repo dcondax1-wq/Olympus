@@ -121,6 +121,15 @@ def main() -> int:
         allc = show("Claude/Log/2026-12-24.md") + show("Claude/Claude Home.md")
         check("d. scrub: no email, key or account id in the log or on Claude Home", "[email]" in allc and not re.search(r"owner\.private|ghp_abc|123456789|sk-abc", allc), allc)
 
+        # 12-28: an answered question leaves the open list (his Home still asked things he had answered days before)
+        OC.log("Asked", day="2026-12-23", time="09:00", ask_="Which look for ATLAS, 1 or 2?", root=src, say=q)
+        OC.log("Asked more", day="2026-12-23", time="09:30", ask_="Which color?", root=src, say=q)
+        had = show("Claude/Claude Home.md").split("## What you decided")[0]
+        OC.log("He picked", day="2026-12-24", time="09:00", answered="which look for ATLAS | something never asked", root=src, say=q)
+        now = show("Claude/Claude Home.md").split("## What you decided")[0]
+        check("e. an answered question leaves 'Open questions', the others stay, the day's log keeps it", "Which look for" in had and "Which look for" not in now and "Which color?" in now and "Keep it?" in now
+              and "Which look for" in show("Claude/Log/2026-12-23.md") and "**Answered:** " in show("Claude/Log/2026-12-24.md"), now)
+
         # e
         OC.log("An old day", day="2026-12-20", time="08:00", root=src, say=q)
         rs = OC.write(state=True, root=src, say=q)
