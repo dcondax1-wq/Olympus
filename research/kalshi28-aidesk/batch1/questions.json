@@ -1,0 +1,272 @@
+[
+ {
+  "n": 1,
+  "ticker": "KXFEDDECISION-27JAN-H25",
+  "question": "Will the Federal Reserve Hike rates by 25bps at their January 2027 meeting?",
+  "yes_means": "Hike 25bps",
+  "rules": "If the Federal Reserve does a Hike of 25bps on January 27, 2027, then the market resolves to Yes.",
+  "more_rules": "The outcomes are mutually exclusive: at most one can resolve to Yes. For example, a 50-basis-point hike resolves \u201cHike more than 25 bps\u201d to Yes and \u201cHike 25 bps\u201d to No.\n\nIf the scheduled FOMC meeting is canceled and does not occur on its scheduled date, \u201cFed maintains rate\u201d resolves to Yes and all other outcomes resolve to No.",
+  "settles_about": "2027-01-27"
+ },
+ {
+  "n": 2,
+  "ticker": "KXHEGSETHOUT-26APR-27FEB01",
+  "question": "Will Pete Hegseth be out as Secretary of Defense before Feb 1, 2027?",
+  "yes_means": "Before Feb 1, 2027",
+  "rules": "If Pete Hegseth leaves as Secretary of Defense after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "Pete Hegseth must have an actual departure date and vacate the role within the time period.\n\nIf the person leaves the role due to death (i.e., if the person dies while holding the role), all contracts on the person may resolve to the last fair price as determined in the sole discretion of the Exchange. Temporary leaves of absence, suspensions, or recusals do not constitute leaving, resigning from, or retiring from the role unless the individual formally and permanently ceases to hold the position. If the person vacates the role and then re-occupies the role, the contract may settle on the initial vacation of the role.\n\nFor \"leave,\" cessation of holding the role qualifies, including resignati",
+  "settles_about": "2027-02-08"
+ },
+ {
+  "n": 3,
+  "ticker": "KXLUTNICKOUT-26SEP-27FEB01",
+  "question": "Will Howard Lutnick be out as Commerce Secretary before Feb 1, 2027?",
+  "yes_means": "Before Feb 1, 2027",
+  "rules": "If Howard Lutnick leaves as Commerce Secretary after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "Howard Lutnick must have an actual departure date and vacate the role within the time period.\n\nTemporary leaves of absence, suspensions, or recusals do not constitute leaving, resigning from, or retiring from the role unless the individual formally and permanently ceases to hold the position. If the person vacates the role and then re-occupies the role, the contract shall settle on the initial vacation of the role.\n\nFor \"leave,\" cessation of holding the role qualifies, including resignation, retirement, removal, expulsion, expiration of term without renewal, recall, or other means by which the individual no longer occupies the role. This includes both voluntary and involuntary early departur",
+  "settles_about": "2027-02-01"
+ },
+ {
+  "n": 4,
+  "ticker": "KXIMPEACH-27-FEB01",
+  "question": "Will the President be impeached before Feb 1, 2027?",
+  "yes_means": "Before Feb 1, 2027",
+  "rules": "If the U.S. House of Representatives has passed a bill impeaching the President of the United States after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "",
+  "settles_about": "2027-02-01"
+ },
+ {
+  "n": 5,
+  "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+  "question": "Will Mike Waltz be out as Ambassador to the United Nations before 2027?",
+  "yes_means": "Mike Waltz",
+  "rules": "If Mike Waltz leaves as Ambassador to the United Nations after Issuance and before 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "Mike Waltz must have an actual departure date by vacating the role within the time period. \n\nIf the person leaves the role due to death (i.e., if the person dies while holding the role), all contracts on the person may resolve to the last fair price as determined in the sole discretion of the Exchange. Temporary leaves of absence, suspensions, or recusals do not constitute leaving, resigning from, or retiring from the role unless the individual formally and permanently ceases to hold the position. If the person vacates the role and then re-occupies the role, the contract may settle on the initial vacation of the role.\n\nFor \"leave,\" cessation of holding the role qualifies, including resignati",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 6,
+  "ticker": "KXMEASLES-26-10000",
+  "question": "Will there be more than 10000 measles cases in 2026?",
+  "yes_means": "Above 10000",
+  "rules": "If the number of measles in 2026 is above 10000, then the market resolves to Yes.",
+  "more_rules": "",
+  "settles_about": "2026-12-31"
+ },
+ {
+  "n": 7,
+  "ticker": "KXCPIYOY-26DEC-T3.3",
+  "question": "Will the rate of CPI inflation be above 3.3% for the year ending in December 2026?",
+  "yes_means": "Above 3.3%",
+  "rules": "If the Consumer Price Index (CPI) increases by more than 3.3% in the twelve months ending December 2026 (as represented by the one-decimal place value reported by the Bureau of Labor Statistics), then the market resolves to Yes.",
+  "more_rules": "In the case of a delay in data caused by a federal government shutdown impacting the reliability of the Source Agency, the market\u2019s latest Expiration Date will be extended to the sooner of the release of the Underlying or six months after the end of the government shutdown",
+  "settles_about": "2027-01-13"
+ },
+ {
+  "n": 8,
+  "ticker": "KXTRUMPAPPROVALBELOW-26DEC31-36",
+  "question": "Will Donald Trump's approval rating be below 36% during Dec 2025 to Dec 2026 according to VoteHub?",
+  "yes_means": "Below 36%",
+  "rules": "If Donald Trump's average approval rating during Dec 11, 2025 to Dec 31, 2026 as reported by VoteHub is below 36%, then the market resolves to Yes.",
+  "more_rules": "In order to fulfill the Payout Criterion, the threshold need only be met once during the period.",
+  "settles_about": "2027-01-07"
+ },
+ {
+  "n": 9,
+  "ticker": "KXCPICORE-26DEC-T0.1",
+  "question": "Will CPI Core rise more than 0.1% in December?",
+  "yes_means": "Above 0.1%",
+  "rules": "If the seasonally adjusted Consumer Price Index for All Urban Consumers: All Items less Food and Energy for December 2026, as published by the Bureau of Labor Statistics, increases by above 0.1%, then the market resolves to Yes.",
+  "more_rules": "Please note that the value of the Underlying is the single-decimal value reported by the BLS.\n\nIn the case of a delay in data caused by a federal government shutdown impacting the reliability of the Source Agency, the market\u2019s latest Expiration Date will be extended to the sooner of the release of the Underlying or six months after the end of the government shutdown.",
+  "settles_about": "2027-01-13"
+ },
+ {
+  "n": 10,
+  "ticker": "KXIRONMAN-27JAN01",
+  "question": "Robert Downey Jr. back as Iron Man by 2027?",
+  "yes_means": "By Jan 1, 2027",
+  "rules": "If Robert Downey Jr. reprises his role as Iron Man in a Marvel feature film by Dec 31, 2026, then the market resolves to Yes.",
+  "more_rules": "Archival footage does not count.",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 11,
+  "ticker": "KXRT-CHI-60",
+  "question": "Children of Blood and Bone Rotten Tomatoes score?",
+  "yes_means": "Above 60",
+  "rules": "If Children of Blood and Bone has a Tomatometer score of above 60 on Jan 18, 2027 at 10:00 AM ET, then the market resolves to Yes.",
+  "more_rules": "The \"Fresh!\" and \"Certified Fresh!\" subtitles are meant for illustrative purposes only. The Tomatometer score must be above the strike value to resolve as YES (for example, a score of 75 would resolve \"Above 75\" as No.) The market will be determined the Monday after wide release at 10:00 AM ET.\n\nThis market and these products have not been endorsed by Rotten Tomatoes. Any references to Rotten Tomatoes or any associated marks are descriptive only and do not indicate an endorsement of this product or any affiliation between Rotten Tomatoes and Kalshi.",
+  "settles_about": "2027-01-18"
+ },
+ {
+  "n": 12,
+  "ticker": "KXBBSINGLE-27JAN09ALL-1T2",
+  "question": "Will \"All I Want for Christmas Is You\" rank No. 1\u20132 on Billboard Hot 100?",
+  "yes_means": "Rank 1 to 2",
+  "rules": "If \"All I Want for Christmas Is You\" by Mariah Carey ranks between No. 1 and No. 2, inclusive, on the Billboard Hot 100 for the chart dated Jan 9, 2027, then the market resolves to Yes.",
+  "more_rules": "Kalshi is not affiliated, associated, authorized, endorsed by, or in any way officially connected with the Billboard. All trademarks, logos, and brand names are the property of their respective owners.",
+  "settles_about": "2027-01-05"
+ },
+ {
+  "n": 13,
+  "ticker": "KXCHIPBILLOUTCOME-27-NOSIG",
+  "question": "Will it be reported by any of the Source Agencies that the Export Controls Modernization Act of 2026 becomes law without Donald Trump's signature before Feb 1, 2027?",
+  "yes_means": "Becomes law without signature",
+  "rules": "If the Export Controls Modernization Act of 2026 becomes law without Donald Trump's signature after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "The Export Controls Modernization Act of 2026 is S. 6088 of the 119th Congress.\n\n\"Vetoed\" means Trump returns the bill to Congress with his objections, including after Congress adjourns. It counts even if Congress later overrides the veto, and even if it is also called a pocket veto.\n\"Becomes law without signature\" means the bill becomes law because Trump neither signs nor returns it within the 10 days (Sundays excepted) the Constitution allows. Becoming law through a veto override does NOT count.\n\"Pocket veto\" means the bill does not become law because Trump does not sign it and the adjournment of Congress prevents its return. A bill Trump returns to Congress with his objections does NOT co",
+  "settles_about": "2027-02-01"
+ },
+ {
+  "n": 14,
+  "ticker": "KXCBDECISIONCANADA-27JAN27-H25",
+  "question": "Will the Bank of Canada hike 1-25bps at the January monetary policy meeting?",
+  "yes_means": "Hike 1-25bps",
+  "rules": "If the Bank of Canada takes the action of hike 1-25bps at its January monetary policy meeting, then the market resolves to Yes.",
+  "more_rules": "The market resolves based on the official policy rate decision announced by the central bank. For central banks with multiple policy rates, only changes to the primary policy rate count. If the meeting is cancelled or delayed past the expiration date, markets for \"Maintain current rate\" resolve to Yes and all others resolve to No. Emergency rate changes between scheduled meetings do not affect resolution of contracts tied to scheduled meetings.",
+  "settles_about": "2027-01-27"
+ },
+ {
+  "n": 15,
+  "ticker": "KXBILLS-ROTOR",
+  "question": "Will legislation that mandates expanded adoption of ADS-B \u201cOut\u201d aircraft tracking technology become law before Jan 1, 2027?",
+  "yes_means": "ROTOR Act",
+  "rules": "If legislation that mandates expanded adoption of ADS-B \u201cOut\u201d aircraft tracking technology has become law after Issuance and before Jan 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "Clarification (04/17/26): 'FISA Section 702 reauthorization (2 years)' (KXBILLS-FISA) resolves to Yes only if FISA Section 702 is reauthorized for exactly two years, as in the provided example (Public Law 118-49). A reauthorization for any other duration would not qualify.\n\nClarification (05/11/26): To be clear, legislation that appropriates funds for security adjustments and upgrades relating to the East Wing Modernization Project, a project that includes the construction of a presidential ballroom, constitutes legislation that \"authorizes funding for construction of a presidential ballroom,\" even if the funds are restricted to security elements of that construction.\n\nClarification (12/23/2",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 16,
+  "ticker": "KXCPI-26DEC-T-0.1",
+  "question": "Will CPI rise more than -0.1% in December 2026?",
+  "yes_means": "Above -0.1%",
+  "rules": "If the Consumer Price Index (CPI) increases by more than -0.1% in December 2026, as reported to one decimal place, then the market resolves to Yes.",
+  "more_rules": "Please note: the Expiration Value is the single-decimal value published at the Source Agency. In the case of a delay in data caused by a federal government shutdown impacting the reliability of the Source Agency, the market\u2019s latest Expiration Date will be extended to the sooner of the release of the Underlying or six months after the end of the government shutdown.",
+  "settles_about": "2027-01-13"
+ },
+ {
+  "n": 17,
+  "ticker": "KXSPACEXCOUNT-26B-141",
+  "question": "How many launches will SpaceX have in 2026?",
+  "yes_means": "Above 141",
+  "rules": "If SpaceX has more than 141 launches in 2026, then the market resolves to Yes.",
+  "more_rules": "",
+  "settles_about": "2026-12-31"
+ },
+ {
+  "n": 18,
+  "ticker": "KXFISAEXTEND-26JUN-27",
+  "question": "Will legislation that reauthorizes FISA Section 702 authority become law before Jan 1, 2027?",
+  "yes_means": "Before Jan 1, 2027",
+  "rules": "If legislation that reauthorizes FISA Section 702 authority has become law after Issuance and before Jan 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": " ",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 19,
+  "ticker": "KXSONGRELEASE-27JAN01-FRA",
+  "question": "Will Frank Ocean release a new song 2026?",
+  "yes_means": "Frank Ocean",
+  "rules": "If Frank Ocean releases a new song in 2026, then the market resolves to Yes.",
+  "more_rules": "The market resolves based on public availability on Spotify under the artist's official discography. For markets specifying \"new song\" or \"new music,\" the release must be an original composition first released during the time period. Re-recordings (unless in a new language), remasters, radio edits, clean/explicit versions of existing tracks, remixes, live versions, acoustic versions, instrumentals, demos, alternative takes, or reproductions of songs already on Spotify do not qualify as \"new.\" Songs released in a new language count as new releases. Cosmetic changes like title edits, artwork updates, or re-uploads of the same audio do not constitute new releases. If a release is withdrawn afte",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 20,
+  "ticker": "KXNYCASKRENT-27JAN31-T4000",
+  "question": "Will New York City\u2019s median asking rent for December 2026 be above $4,000?",
+  "yes_means": "Above $4,000",
+  "rules": "If StreetEasy reports that New York City\u2019s median asking rent for December 2026 is above $4,000, then the market resolves to Yes.",
+  "more_rules": "The Underlying is the NYC \u2192 Rentals \u2192 Median asking rent value published by StreetEasy for December 2026. This metric reflects asking rents for rental listings, not rents on executed leases or an average of monthly rents during 2026.",
+  "settles_about": "2027-02-07"
+ },
+ {
+  "n": 21,
+  "ticker": "KXMATCHACT-26NOV",
+  "question": "Will the MATCH Act become law before Jan 3, 2027?",
+  "yes_means": "Yes",
+  "rules": "If the MATCH Act has become law after Issuance and before Jan 3, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "For the purposes of this Contract, the MATCH Act refers to the Multilateral Alignment of Technology Controls on Hardware Act. It may be any vehicle, including a larger legislative package containing the MATCH Act's provisions that require the United States to seek equivalent export controls from allied countries and to extend United States controls to covered semiconductor manufacturing equipment exported to countries of concern from allied supplier countries that do not adopt equivalent controls. A package that only expands controls on United States-made equipment and requires talks with allies does NOT count.",
+  "settles_about": "2027-01-03"
+ },
+ {
+  "n": 22,
+  "ticker": "KXFED-27JAN-T4.25",
+  "question": "Will the upper bound of the federal funds rate be above 4.25% following the Fed's Jan 27, 2027 meeting?",
+  "yes_means": "Above 4.25%",
+  "rules": "If the upper bound of the target federal funds rate published on the Federal Reserve's official website is greater than 4.25% following the Federal Reserve's Jan 27, 2027 meeting, then the market resolves to Yes.",
+  "more_rules": "This market will expire the first 2:05 PM ET following the release of a Federal Reserve statement for their Jan 27, 2027 meeting or one week following the last day of that meeting.",
+  "settles_about": "2027-01-27"
+ },
+ {
+  "n": 23,
+  "ticker": "KXCABUILDPERMITS-27JAN27-T110000",
+  "question": "Will California\u2019s total number of new privately owned housing units authorized by building permits in 2026 be above 110,000?",
+  "yes_means": "Above 110,000",
+  "rules": "If California\u2019s total number of new privately owned housing units authorized by building permits in calendar year 2026 is above 110,000, then the market resolves to Yes.",
+  "more_rules": "The Underlying is the calendar-year total number of housing units authorized, not the number of permit documents issued. It includes units in single-family and multifamily structures.\n\nResolution uses the first U.S. Census Bureau state-level release containing complete January\u2013December 2026 data; subsequent revisions do not affect resolution.",
+  "settles_about": "2027-02-03"
+ },
+ {
+  "n": 24,
+  "ticker": "KXRUBIOANNOUNCEOUT-26OCT-27FEB01",
+  "question": "Will Marco Rubio be out as Secretary of State before Feb 1, 2027?",
+  "yes_means": "Before Feb 1, 2027",
+  "rules": "If Marco Rubio leaves (or announces he will leave) as Secretary of State after Issuance and before Feb 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "This market resolves based on when the departure is publicly announced or officially communicated, regardless of the effective date.\n\nLeaving only another role, such as National Security Advisor, does not count. Being considered for or named to another position, or announcing a campaign for office, does not count unless the announcement states or clearly communicates that Marco Rubio will cease to be Secretary of State. A departure that takes effect at the end of the current presidential term on Jan 20, 2029 does not count, including a statement that he will serve until then, that he will not serve in the next administration, or that he will take another office beginning then.\n\nIf the person",
+  "settles_about": "2027-02-08"
+ },
+ {
+  "n": 25,
+  "ticker": "KXVETOCOUNT-27JAN-2",
+  "question": "Will Trump veto at least 2 bills before Jan 1, 2027?",
+  "yes_means": "At least 2",
+  "rules": "If President Trump vetoes at least 2 bills or resolutions after Issuance and before Jan 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "A \u201cpocket veto\u201d is encompassed within the Payout Criterion.",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 26,
+  "ticker": "KXCEONKE-01JAN28-01FEB27",
+  "question": "Will Elliott Hill leave as Nike CEO before Feb 1, 2027?",
+  "yes_means": "Before Feb 1, 2027",
+  "rules": "If the CEO of NIKE, Inc. has announced, or it has been announced on their behalf, that they have left their position as CEO after issuance and before Feb 1, 2027, then the market resolves to Yes.",
+  "more_rules": "The CEO covered by this event is Elliott Hill, the CEO of NIKE, Inc. at issuance. The CEO must actually leave their position; announcing a future departure alone does not qualify. The departure must be announced by the CEO or on their behalf after issuance and before the specified date. \"Before\" excludes the specified calendar date. Each deadline is evaluated independently, so more than one market can resolve to Yes.",
+  "settles_about": "2027-02-01"
+ },
+ {
+  "n": 27,
+  "ticker": "KXHIVISITORS-27JAN31-T9.6",
+  "question": "Will Hawaii\u2019s total visitor arrivals for 2026 be above 9.6 million?",
+  "yes_means": "Above 9.6 million",
+  "rules": "If Hawaii\u2019s total visitor arrivals for calendar year 2026 are above 9.6 million, then the market resolves to Yes.",
+  "more_rules": "The Underlying is total statewide visitor arrivals for calendar year 2026, including visitors arriving by air and visitors arriving aboard out-of-state cruise ships, as reported by the State of Hawaii. It does not use visitor days, average daily census, airport passenger throughput, or arrivals to an individual island. Visitors who fly to Hawaii to board a cruise ship are already included in air arrivals and are not separately added again.\n\nResolution uses the first publication containing complete January\u2013December 2026 data; subsequent revisions do not affect resolution. DBEDT\u2019s 2025 total, for example, was 9,642,991 = 9,493,213 by air + 149,778 by cruise ship.",
+  "settles_about": "2027-02-07"
+ },
+ {
+  "n": 28,
+  "ticker": "KXCHINACARBAN-26NOV",
+  "question": "Will legislation banning Chinese connected cars become law before Jan 1, 2027?",
+  "yes_means": "Yes",
+  "rules": "If legislation banning Chinese connected cars has become law after Issuance and before Jan 1, 2027 (ET), then the market resolves to Yes.",
+  "more_rules": "A qualifying law is legislation that prohibits the importation, manufacture, sale or other introduction into U.S. commerce of whole passenger vehicles made in, designed in or supplied from China, or tied to Chinese-owned or Chinese-controlled companies, as the law defines them. A law that directs a federal agency to impose such a prohibition also counts. It may also cover other countries. It may be a larger package, such as a defense authorization act, whose text as enacted contains a qualifying provision. A qualifying law still counts if the ban starts later, phases in or allows exceptions for used vehicles, testing, repairs or particular automakers, as long as it still bars covered Chinese",
+  "settles_about": "2027-01-01"
+ },
+ {
+  "n": 29,
+  "ticker": "KXSPACEXSTARSHIP-17-27FEB01",
+  "question": "Will SpaceX launch another Starship before Feb 1, 2027?",
+  "yes_means": "Before Feb 1, 2027",
+  "rules": "If SpaceX launches Starship flight test number 17 After issuance and before Feb 1, 2027, then the market resolves to Yes.",
+  "more_rules": "For the purpose of this market, the launch date is the calendar date on which liftoff occurred, measured in the local timezone of the launch site, as publicly confirmed by SpaceX",
+  "settles_about": "2027-02-08"
+ },
+ {
+  "n": 30,
+  "ticker": "KXLAUNCHES-27JAN-13",
+  "question": "How many launches will all U.S.-licensed commercial operators combined have in December 2026?",
+  "yes_means": "Above 13",
+  "rules": "If all U.S.-licensed commercial operators combined have Above 13 launches in December 2026, then the market resolves to Yes.",
+  "more_rules": "If the Source Agency records the date of liftoff in a different time zone, the Exchange will convert to Eastern Time for purposes of allocating the launch to the time period. Please see full rules for more details. ",
+  "settles_about": "2027-01-08"
+ }
+]
