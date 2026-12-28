@@ -45,3 +45,8 @@ Dec 10 2025 (32,181 up to Nov 19 2026) with each minute's bid, ask, high and low
 - A rule passes with a gain above 0 and a one-sided p under 0.025 (whole days redrawn). Shown beside: each month, the push size 2c+ / 3c+, random side, flipped side, the quote one minute later, half a cent of slippage.
 - Quotes are fetched in a random order, so an unfinished download is still a fair sample. The result is read once, when the download has ended.
 - **What it would pay** is told in dollars at 10 contracts a bet, with the worst drop. A pass goes to live paper first. A fail closes Bitcoin 15-minute guessing for us.
+
+**Amendment to the big exam (12-28, 11:35 ET, 361 windows fetched, no result looked at).** Kalshi's archive gives about one window a second, so 26,205 windows would take six hours or more. Rule 1 cannot bet on a window whose
+push stays under 0.078 at every minute (at 50c the bet needs 1c margin + 1.75c fee + 0.5c half spread = a push of 0.081; at other prices more), and the push is known from Bitcoin's own prices, before any Kalshi quote. So: all windows
+with a push of 0.078 or more somewhere from 14 to 2 minutes left are fetched first, in random order, with every fifth request a random one of the others. The exam is read once: when the first group is complete, or on what is there
+at 3:30 PM ET today, whichever comes first. Rule 2 counts both groups with weights that restore their true shares.

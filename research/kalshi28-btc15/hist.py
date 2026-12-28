@@ -1,7 +1,11 @@
 """python hist.py LIST OUT  -> every KXBTC15M window of Kalshi's archive before Sep 18 2026, minute bid / ask / low / high, random order, resumable (public GET only)"""
 import sys, os, json, random, datetime as D
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "kalshi27-combos")); import kget
-kget.GAP = 0.09; f = lambda x: float(x) if x not in (None, "") else None; R = [r for r in json.load(open(sys.argv[1])) if r[1] < 1789689600]; random.Random(28).shuffle(R); O = sys.argv[2]; done = {json.loads(l)["t"] for l in open(O)} if os.path.exists(O) else set()
+kget.GAP = 0.8; f = lambda x: float(x) if x not in (None, "") else None; R = [r for r in json.load(open(sys.argv[1])) if r[1] < 1789689600]; random.Random(28).shuffle(R); O = sys.argv[2]
+import numpy as np
+z = np.load(os.path.join(os.path.dirname(O), "push2.npz")); big = set(z["close"][np.abs(z["push"]) >= .078].astype(int).tolist()); A, B = [r for r in R if int(r[1]) in big], [r for r in R if int(r[1]) not in big]; R = []   # amendment: windows Rule 1 can bet on first, every 5th request one of the others
+while A or B: R += A[:4] + B[:1] if A else B; A, B = A[4:], (B[1:] if A else [])
+print("can bet", len(big & {int(r[1]) for r in R}), "of", len(R), flush=True); json.dump(sorted(big), open(os.path.join(os.path.dirname(O), "big.json"), "w")); done = {json.loads(l)["t"] for l in open(O)} if os.path.exists(O) else set()
 with open(O, "a") as fh:
     for i, (t, c, res, k) in enumerate(R):
         if t in done: continue
