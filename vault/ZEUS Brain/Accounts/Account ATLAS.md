@@ -10,7 +10,7 @@ stage: "funded"
 # ATLAS
 
 > [!money] MFFU Builder 25K (funded) · funded
-> Funded since Nov 17 night. MFFU shows profit as the balance: $429 (PC last report, Dec 23 15:11 ET), $546.04 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($921 to go), then the full $1,000 at $2,100 (5 sim payouts)
+> Funded since Nov 17 night. MFFU shows profit as the balance: $429.18 (PC last report, Dec 28 3:56 ET), $546.22 of room. Payouts: 1st = MFFU's minimum, $250 at $1,350 ($920.82 to go), then the full $1,000 at $2,100 (5 sim payouts)
 
 |  |  |
 |---|---|
@@ -27,7 +27,7 @@ stage: "funded"
 ## Plan
 
 - **bots**: ATLAS
-- **payout**: on hold: trading is off until Jan 5 at the earliest (your call); then about 39 in 100 for the first payout by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one
+- **payout**: on hold: trading is off until you say so; on all January it would be about 39 in 100 for the first payout by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one
 - **usd_month**: $500
 - **cost**: $43
 

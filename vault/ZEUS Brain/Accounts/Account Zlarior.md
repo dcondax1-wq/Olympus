@@ -10,7 +10,7 @@ stage: "eval"
 # Zlarior
 
 > [!money] MFFU Builder 50K · eval
-> Balance $51,238 (PC last report, Dec 23 15:11 ET): $1,762 to pass, $1,158.90 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on
+> Balance $51,238.28 (PC last report, Dec 28 3:56 ET): $1,761.72 to pass, $1,159.18 of room above the floor ($50,079.10). The live card shows today's numbers whenever the PC is on
 
 |  |  |
 |---|---|
@@ -27,7 +27,7 @@ stage: "eval"
 ## Plan
 
 - **bots**: Zlarior only (eval). Once funded: Zlarior + ATLAS
-- **payout**: on hold: trading is off until Jan 5 at the earliest (your call)
+- **payout**: on hold: trading is off until you say so
 - **usd_month**: $1,200
 - **cost**: $91.80 (CLUB)
 
