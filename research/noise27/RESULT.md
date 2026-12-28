@@ -12,8 +12,8 @@
 | all, at the worst fills (8 in, 4 out) | 1,449 | +13,195 | 215 | 1.20 | -2,697 |
 
 **For it:** every calendar year positive, also at the worst fills. t 2.7. Random entries with the same days, stops and exits do as well 2 times in 1,000 (2021-25 and all; H1 2026 and the newest weeks alone: 32% and 29%, too short to say).
-All 54 neighbour settings make money in 2021-25, 52 of 54 since Oct 17; in Jan-Jun 2026 only 22 of 54. A second person coded it apart and got +$17,474 at 4 ticks a fill (1,224 trades). The authors report NQ 2007-2024 with Sharpe 1.23; an outside log has 2020-2026 positive every year.
-**Against it:** loses on ES (-$1,404 per MES Apr 2025 - Dec 2026, stop floor scaled); outside tests have the Dow and gold failing and NQ 2010-17 flat to negative. Two in three trades lose. Without the 20 best of 1,449 trades it makes nothing.
+All 54 neighbour settings make money in 2021-25, 52 of 54 since Oct 17; in Jan-Jun 2026 only 22 of 54. A second person coded it apart and got +$17,474 at 4 ticks a fill (1,224 trades). The authors report NQ 2007-2024 with Sharpe 1.23; an outside log (ripbacktest.com, one NQ, 1,504 trades, Jan 2020 - Sep 2026) is positive every year, PF 1.28, and its author calls it "a candidate, not a proof".
+**Against it:** loses on ES (-$1,404 per MES Apr 2025 - Dec 2026, stop floor scaled); outside tests have the Dow and gold failing and NQ 2010-17 flat to negative. Two in three trades lose. The outside log's worst drop on closed trades was $44,648 per NQ = about $4,465 per MNQ, almost twice ours. Without the 20 best of 1,449 trades it makes nothing.
 Orders 5 minutes late keep only 40% of the money. At $250 risk a trade the newest weeks lost $885 while 1 micro made $1,406: size it at 1 micro, not by the stop.
 **On the accounts (1 micro, one year, 2,000 paths, `accts.py`; the same trades with no edge in brackets):** Builder 50K passes 73 in 100 (34); in a market like 2025-26 56 (31); median 72 days. Rapid 25K 43 (13), Rapid #2 35 (8), Builder 25K #2 27 (12). Funded ATLAS 25K gets a payout 46 (21).
 Average money out per year on the 50K about $460; the middle path still pays $0, because a year is short.

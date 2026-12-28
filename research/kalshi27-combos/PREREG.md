@@ -37,3 +37,11 @@ which is what the public totals say too. Then the sizes were looked at (small ti
 - m = 3, 5, 10, 15, 20%. The m with the most profit per ticket-dollar locked on even days (200 fills or more) is picked, then checked once on odd days, then once on Dec 21-26 (still unread).
 - Pass = odd days above zero, all days' 95% day-range above zero, Dec 21-26 above zero. Also shown: is the fair price right on average (all combos), and is it still right on the bets we would win (the winner's curse).
 - Known tilt: the price on record is the LAST trade. If a combo traded again after its legs moved up, this test hands us that bet at our old price, so it leans against us.
+
+**Part 2 result, 2026-12-27 ~23:02 ET:** NOT a pass. 11,097 combos priced. The fair price is right almost to the decimal (fair 3.4c -> came in 3.4c, 7.2c -> 7.2c, 14.5c -> 13.1c, 28.5c -> 28.4c) and buyers paid 5.1c / 10.3c / 18.1c / 34.1c for them.
+But on the bets our offer would win: small tickets at the picked +5%: even days +8.8%, odd days +0.2% per $1 locked, range -0.8%..+9.2%. All sizes at +5%: +1.9% / +1.5%, range -0.3%..+3.6%. The further the paid price is above fair, the
+worse for us (+20%: fair 10.7c came in 13.6c) = the known tilt written above: a price paid long after the combo was made, when its legs had already moved.
+
+**Part 3, written ~23:04 ET before any first price was read (second and last try at this question):** the same test with the FIRST price instead of the last one: the opening price of the first traded minute, only if that is within 5 minutes
+of creation (public 1-minute history of the combo itself), size = contracts traded in that minute. Everything else as in part 2 (fair from the last full minute before creation, 5-40c, m = 3, 5, 10, 15, 20%, 200 fills, even days pick, odd days check,
+then Dec 21-26 once). Same pass rule. If it fails, the parlay seller is closed as "real for the fast desks, not for us".

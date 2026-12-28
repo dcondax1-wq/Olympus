@@ -573,6 +573,8 @@
   2021-24, placebo p 0.007 in 2026, daily corr with LIT ~0) but NOT a prop strategy alone (MFFU eval p10 <= 22%, funded
   $13-117/mo: 27% winners, 18-23R drawdowns vs the 50% best-day rule and the $2,000 floor). Only as a small add-on on LIT's
   funded accounts (3-4% of the room, <= $150, never while LIT holds): +$54-83/mo per 50K in 2026, +$7-12 in 2021-25; paper only.
+  **Re-opened 2026-12-27 (`research/noise27/RESULT.md`): the paper's own rule at a FLAT 1 MNQ, not sized by the stop, fills 4 ticks worse in / 2 out: +$17,264 since Oct 2021 (~$281/mo), PF 1.27, every
+  calendar year positive, 54 of 54 neighbour settings positive in 2021-25, random-entry p 0.002. Fails on ES / Dow / gold; 7 in 10 trades lose; worst drop $2,355 (outside log ~$4,465). Paper log from 12-28, practice lane next. NOT live.**
 - **Payout / eval mechanics (2026-10-26, `payout-policy.md`, `eval-cost.md`):** ask line $1,000 / $2,000 vs $1,500,
   cons_aware, stack payout reserves (cap a month) and pre-buying the next eval at the 4th payout: see the write-ups before
   redoing. Eval: keeping two_week after session 10 (`two_week_until` 999) is the one change that held in H1, H2 and 2021-25
