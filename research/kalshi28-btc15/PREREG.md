@@ -26,3 +26,12 @@ its last day, hour, weekday, minutes left. Trained on windows closing before Jan
 - Placebo: the same bets with results drawn from Kalshi's own middle price.
 
 **4. After it:** a pass runs live on paper, frozen, before any talk of money. A fail is written to `docs/TESTED_AND_REJECTED.md`. Anything added later is marked "added after".
+
+## Added after the exam (Mon 12-28, about 11:30 ET). The six versions failed; the check block has been looked at, so nothing below can "pass" on it: a yes here only earns a live paper run on new days
+What we saw: Kalshi's price is better than the model at every minute, yet between 14 and 7 minutes left a blend gives the model weight 0.1 - 0.26 in both blocks, and bets it picks do 1 - 2c better than random ones: less than fee
+plus spread (about 1.9c). Two follow-ups, one version each:
+- **A. Drift.** The level (who is ahead now) is Kalshi's best skill, so leave it to Kalshi. Train only the PUSH: expected move from now to the settlement average, in units of the volatility still to come, on the same windows
+  (before 2026, stopped on Jan - Aug 2026), same inputs. Our chance = Kalshi's middle price moved by that push. One line: result minus middle price against the push, by minutes left
+  14-11 / 10-7 / 6-2, both blocks. Bets: first minute from 14 to 2 where chance - ask - fee > 1c.
+- **B. Patient buying (makers pay no fee here).** Same signal; rest a buy at Kalshi's best bid on our side for one minute, 14 to 7 minutes left, when our chance is 1c or more above that price. Filled only if a trade in the next minute
+  printed at least 1c through our price (Kalshi's minute high / low). One fill a window. Control: the same resting buys with the push's sign flipped, and with no signal.
