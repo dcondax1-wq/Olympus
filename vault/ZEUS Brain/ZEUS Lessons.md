@@ -71,7 +71,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-430 entries from docs/TESTED_AND_REJECTED.md, newest first.
+431 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-26 s-truth, is ATLAS's edge real: UNPROVEN** · [[ATLAS]]
 - **2026-12-26 WAVE s-decay pausing ATLAS on an alarm** · [[ATLAS]]
@@ -448,6 +448,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 - **The owner's LIT Complete Report** · [[Zlarior (LIT)]] · [[lit-playbook|LIT playbook]], [[lit-report-tests|LIT report tests]]
 - **LIT studies of 2026-10-18/19** · [[Zlarior (LIT)]] · [[lit-adv-audit-smt|LIT advanced report ch.7 audit]], [[lit-adv-continuation|LIT advanced report ch2-4]], [[lit-adv-management|LIT advanced management]], [[lit-all-hours|LIT all hours]]
 - **Reversal exits after the first live trade** · [[lit-reversal-exit|LIT reversal exits]]
+- **Selling Kalshi parlays / combos** · [[50K combo]], [[Kalshi K8]]
 - **Diversifier search** · [[diversifier-search|A strategy uncorrelated with LIT]]
 - **Payout / eval mechanics** · [[eval-cost|Cheaper evals]], [[payout-policy|Funded-phase money from the payout rules]]
 - **BLITZ on its own 25K, "like a person"** · [[Zlarior (LIT)]], [[ATLAS]], [[BLITZ (paper)]] · [[blitz-25k|BLITZ on its own MFFU Builder 25K]]

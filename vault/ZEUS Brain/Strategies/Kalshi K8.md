@@ -35,6 +35,9 @@ key: "k8"
 
 ## Tested and rejected
 
+> [!failure]- Selling Kalshi parlays / combos
+> 60,002 real parlays: buyers lose 19c per $1 (10c by money), the seller side wins on both halves of the days. But our own offer (legs' fair price +3 to +20%) wins only the bets the fast desks avoid: picked +5% = +5.6% even days, -4.3% odd days per $1 locked. The first price is just 4-7% above fair. Closed; same-game parlays not tested.
+
 > [!failure]- Kalshi K8 most profitable conditions
 > 0 win; the live set (gold DOWN 05:15, gold + silver UP 16:45, <= 70c, every weekday) stays: +$96.59 / +$132.72 / +$18.93. Leg sets (30; PICK winner g5+s5+s16+s17 +$141 -> CHECK +$65, silver 05:15 51% / 33% won), weekday (20; skip Fri -> CHECK +$120), ask caps 50-65c / floors 40-45c (6), 24 h volatility terciles (2), 24 h / 5-day trend with/against (4), holiday-adjacent / month ends / bond holidays (3), cheaper of the 16:45 pair (1): none better in both halves. Near-miss, not wired: drop gold 05:15 on Fridays (8 of 18 won; +$4.6 both halves, +$7.4 forward, 7% luck among 15 cells, ~+$2/month).
 > Write-ups: [[kalshi-k8-conditions-2026-12-07|K8 on its most profitable conditions]]
