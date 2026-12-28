@@ -1,104 +1,142 @@
 {
  "v": 1,
- "t": 1796762490,
+ "t": 1798425474,
  "items": [
   {
-   "t": 1796762490,
+   "t": 1798425474,
    "lvl": "bad",
    "k": "watch",
-   "txt": "Claude checked at 3:41 PM ET: 1 thing to look at",
+   "txt": "Claude checked at 9:37 PM ET: 7 things to look at",
    "src": "claude"
   },
   {
-   "t": 1796762490,
+   "t": 1798425474,
    "lvl": "bad",
+   "k": "k7",
+   "txt": "7-day clock: atlas last day Dec 28 (TODAY) (+1 more), keep-alive ON",
+   "src": "claude"
+  },
+  {
+   "t": 1798425474,
+   "lvl": "bad",
+   "k": "landed:learn",
+   "txt": "Nightly learning never landed on pc (none since Dec 25): the 20:47 ET job is not shipping",
+   "src": "claude"
+  },
+  {
+   "t": 1798425474,
+   "lvl": "warn",
    "k": "pc",
-   "txt": "PC says BOT DOWN (flat, no open trade): restart the bot on the PC (GO_LIVE_EVAL.bat + your phrase)",
+   "txt": "PC says: bot stopped: paper numbers. Accounts show the last live balances",
    "src": "claude"
   },
   {
-   "t": 1796762490,
+   "t": 1798425474,
+   "lvl": "warn",
+   "k": "rd",
+   "txt": "PC says before 02:00 ET: Bot is not running. Fix: Dashboard > Start (on your eval account).",
+   "src": "claude"
+  },
+  {
+   "t": 1798425474,
+   "lvl": "warn",
+   "k": "feed:PC status post|Zlarior K is not in the PC's report (pl",
+   "txt": "Zlarior 50K: not in the PC's report yet",
+   "src": "claude"
+  },
+  {
+   "t": 1798425474,
+   "lvl": "warn",
+   "k": "feed:PC status post|ATLAS K is not in the PC's report (plan",
+   "txt": "ATLAS 25K: not in the PC's report yet",
+   "src": "claude"
+  },
+  {
+   "t": 1798425474,
+   "lvl": "warn",
+   "k": "feed:stale",
+   "txt": "6 site files not refreshed: payday, nq/hubs/closemath.json, nq/hubs/cryptopulse.json, nq/hubs/dayplan.json, nq/hubs/d...",
+   "src": "claude"
+  },
+  {
+   "t": 1798425474,
    "lvl": "info",
-   "k": "acct:z50k",
-   "txt": "Zlarior 50K: $1,073 to pass, room $1,847",
+   "k": "acct:zlarior",
+   "txt": "Zlarior: $1,762 to pass, room $1,159",
    "src": "claude"
   },
   {
-   "t": 1796762490,
+   "t": 1798425474,
    "lvl": "info",
    "k": "acct:atlas",
-   "txt": "ATLAS 25K: $483 to payout, room $984",
+   "txt": "ATLAS: funded, room $546",
    "src": "claude"
   },
   {
-   "t": 1796762490,
+   "t": 1798425474,
    "lvl": "info",
    "k": "acct:rapid1",
-   "txt": "Rapid EOD 25K: $1,114 to pass",
+   "txt": "Rapid EOD 25K: $1,262 to pass, room $852",
    "src": "claude"
   },
   {
-   "t": 1796762490,
-   "lvl": "info",
-   "k": "acct:fresh25",
-   "txt": "Zlarior 25K #2: $803 to pass",
-   "src": "claude"
-  },
-  {
-   "t": 1796762490,
+   "t": 1798425474,
    "lvl": "info",
    "k": "acct:rapid2",
-   "txt": "Rapid EOD 25K (#2): $1,481 to pass",
+   "txt": "Rapid EOD 25K #2: $1,614 to pass, room $866",
    "src": "claude"
   },
   {
-   "t": 1796762490,
+   "t": 1798425474,
    "lvl": "info",
-   "k": "k7",
-   "txt": "7-day clock: ATLAS 25K funded last day Dec 11 (in 3 days) (+4 more), keep-alive ON: it trades 1 micro Dec 10 3:30-4 P...",
-   "src": "claude"
-  },
-  {
-   "t": 1796762490,
-   "lvl": "info",
-   "k": "slot:notbought",
-   "txt": "Rapid EOD 50K: not bought (you said so 12-07). Its PC slot is still set up, so its keep-alive may ask for a hand trad...",
-   "src": "claude"
-  },
-  {
-   "t": 1796744721,
-   "lvl": "ok",
-   "k": "fixed:feed:stale",
-   "txt": "Fixed: Site file not refreshed: home (oldest 6.7 h)",
-   "src": "claude"
-  },
-  {
-   "t": 1796712105,
-   "lvl": "ok",
-   "k": "fixed:feed:PC status post|Rapid EOD K is not in the PC's report",
-   "txt": "Fixed: Rapid EOD 50K #3: not in the PC's report yet",
-   "src": "claude"
-  },
-  {
-   "t": 1796697057,
-   "lvl": "ok",
-   "k": "fixed:k7",
-   "txt": "Fixed: 7-day clock: Rapid EOD 50K last day Dec 10 (in 2 days) (+5 more), keep-alive ON",
-   "src": "claude"
-  },
-  {
-   "t": 1796697057,
-   "lvl": "ok",
-   "k": "fixed:feed:home.json live.eval|the K eval block (read by older ap",
-   "txt": "Fixed: Site file home.json shows Zlarior 50K at $49,900, the PC says $51,927 (pages using the PC report are right)",
-   "src": "claude"
-  },
-  {
-   "t": 1796683290,
-   "lvl": "ok",
-   "k": "fixed:feed:PC status post|Zlarior K is not in the PC's report (pl",
-   "txt": "Fixed: Zlarior 25K #2: not in the PC's report yet",
+   "k": "acct:fresh25",
+   "txt": "Zlarior 25K #2: $1,345 to pass, room $274",
    "src": "claude"
   }
- ]
+ ],
+ "k7seed": {
+  "t": 1798424829,
+  "a": [
+   {
+    "nm": "atlas",
+    "base": "fill",
+    "lf": "2026-12-21",
+    "hard": "2026-12-28",
+    "on": true,
+    "act": "2026-12-28"
+   },
+   {
+    "nm": "rapid",
+    "base": "fill",
+    "lf": "2026-12-21",
+    "hard": "2026-12-28",
+    "on": true,
+    "act": "2026-12-28"
+   },
+   {
+    "nm": "",
+    "base": "fill",
+    "lf": "2026-12-22",
+    "hard": "2026-12-29",
+    "on": true,
+    "act": "2026-12-28"
+   },
+   {
+    "nm": "Zlarior 50K",
+    "base": "fill",
+    "lf": "2026-12-22",
+    "hard": "2026-12-29",
+    "on": true,
+    "act": "2026-12-28"
+   },
+   {
+    "nm": "rapid2",
+    "base": "fill",
+    "lf": "2026-12-22",
+    "hard": "2026-12-29",
+    "on": true,
+    "act": "2026-12-28"
+   }
+  ]
+ }
 }
