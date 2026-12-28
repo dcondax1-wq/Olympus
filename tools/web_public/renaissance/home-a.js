@@ -38,7 +38,7 @@ function startBy(by, min) {
 }
 /** by = the owner to-do's own last moment for that day, '3:15 PM ET'
     -> { t: the line, s: the detail, href, area: the card it belongs to, tone: '' | 'bad' | 'calm' } */
-function nowLine(m, tasks, bot, by, past) {
+function nowLine(m, tasks, bot, by, past, hand) {
   const T = Array.isArray(tasks) ? tasks : [], B = bot || 'Zlarior';
   const task = () => { const x = T[0]; return { t: String(x.text), s: T.length > 1 ? `First of ${T.length} tasks for today` : 'Your task for today', href: 'planner.html#daily', area: 'planner', tone: '' }; };
   if (!m || !m.pc) return T.length ? task() : null;
@@ -50,6 +50,8 @@ function nowLine(m, tasks, bot, by, past) {
   }
   const nyDay = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const left = k7 && k7.hard ? Math.round((Date.parse(k7.hard + 'T12:00:00Z') - Date.parse(nyDay + 'T12:00:00Z')) / 864e5) : null, need = k7 && (k7.due || k7.n), hm = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleTimeString('en-GB', { timeZone: 'America/New_York' }).split(':'), min = left === 0 ? +hm[0] * 60 + +hm[1] : 0;
+  /* he traded by hand and said so (decisions.json "hand"): the deadline is met, the PC only has not confirmed it */
+  if (left === 0 && hand && hand.day === nyDay && hand.n >= (k7.n || need)) return { t: `You traded all ${hand.n} accounts today`, s: `${pc.state === 'down' ? 'The PC is silent and has not confirmed it yet.' : 'By hand, your word.'}${/^\d{4}-\d\d-\d\d$/.test(hand.next || '') ? ` Next trade by ${mdy(hand.next)}.` : ''}`, href: 'mffu.html', area: 'trading', tone: '' };
   if (left === 0 && past) return { t: `${n1(need, 'account')} needed a trade today`, s: `The PC was silent at ${by.replace(/ /g, '\u00a0')}, the last time to start the bot. See the accounts.`, href: 'mffu.html', area: 'trading', tone: 'bad' };
   /* a silent PC on a deadline day: the deadline is the news, the silence is the reason */
   if (pc.state === 'down' && !pc.planned && (left === 0 || left === 1)) return { t: `${n1(need, 'account')} need${need === 1 ? 's' : ''} a trade ${left ? 'tomorrow' : 'today'}`, s: `The PC is silent.${by ? ' ' + startBy(by, min) : ''}`, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
@@ -133,6 +135,7 @@ const META = {
 };
 const PIC = 3;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
+let HAND = null;                       /* decisions.json hand: { day, n, next } = the day he traded every account by hand */
 let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
 let M = null, AGM = null, TASKS = plannerTasks();
 
@@ -285,7 +288,7 @@ function render() {
   const nowS = Date.now() / 1000, say = sayLine(M, nowS, marketOf(nowS));
   if (!M && slow && /^Reading/.test(say.s)) say.s = 'No report yet. It fills in when the phone is online.';   /* never 'reading' for ever */
   put($('#haLine'), say.t); put($('#haSub'), say.s);
-  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By(), k7Past()) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
+  const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By(), k7Past(), HAND) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
   const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
   IDS.forEach((id) => { const T = TILES[id]; if (!T) return; const f = factOf(id); put(T.f, f); T.a.setAttribute('aria-label', META[id].name + ': ' + f); });
   upcoming(x); changes();
@@ -424,7 +427,7 @@ async function loadAgency() {
 }
 
 async function loadWeek() { try { const r = await fetch('../nq/week_review.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const w = ((await r.json()).weeks || []).find((x) => x && Array.isArray(x.clock) && x.clock.length); WK = w ? w.clock.map((c) => ({ name: c.name, hard: c.hard })) : []; render(); } } catch (e) { /* the post's clocks only */ } }
-async function loadTodo() { try { const r = await fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const j = await r.json(); TODO = (Array.isArray(j.todo) ? j.todo : []).map((o) => ({ what: String(o.what || ''), by: String(o.by || ''), why: String(o.why || ''), until: String(o.until || '') })); render(); } } catch (e) { /* no time of day is said */ } }
+async function loadTodo() { try { const r = await fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const j = await r.json(); HAND = j.hand && typeof j.hand === 'object' ? { day: String(j.hand.day || ''), n: +j.hand.n || 0, next: String(j.hand.next || '') } : null; TODO = (Array.isArray(j.todo) ? j.todo : []).map((o) => ({ what: String(o.what || ''), by: String(o.by || ''), why: String(o.why || ''), until: String(o.until || '') })); render(); } } catch (e) { /* no time of day is said */ } }
 async function loadBars() { try { const r = await fetch('../nq/dataroom.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { BARS = await r.json(); render(); } } catch (e) { /* the tile says the hubs */ } }
 D.addEventListener('visibilitychange', () => { if (D.hidden) return; dateLine(); TASKS = plannerTasks(); render(); if (Date.now() - agT > 10 * 60 * 1000) loadAgency(); });
 setInterval(() => { if (!D.hidden) { dateLine(); render(); } }, 30000);
