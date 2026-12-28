@@ -13,7 +13,7 @@ stopped by the 3:30 PM rule, so this is a fair sample, not all 26,205.
 Bar: gain above 0 and p under 0.025. Neither is close; the whole range is below 0 for both.
 
 **What it means**
-- The signal is real but too small. Its side beats a random side by about 1.2c a contract (Rule 1: -1.75c against -2.97c; Rule 2: -1.17c against -2.34c). Spread and fee cost about 3c.
+- The signal is real but too small. Its side beats a random side by about 1.2c a contract (Rule 1: -1.75c against -2.97c; Rule 2: -1.17c against -2.34c). Not enough: spread and fee cost Rule 1 about 3c, and Rule 2 loses about 2.3c because a waiting buy fills mostly when the price is already going against it.
 - The first exam's good-looking part (+0.1c and +2.9c on the biggest pushes) did not come back: -1.63c at 3c or more, -1.99c at 4c or more, on 3,338 and 1,343 bets.
 - Rule 1 lost in 7 of 10 months; the 3 good ones are the first three (Dec - Feb), every month since March lost.
 - One cut looks good (Rule 2, push 3c or more: +2.55c, p 0.023), but it is one of about 30 cuts shown, the next one up (4c or more) lost 0.81c, and the rules said beforehand that cuts do not count. Not a pass.
