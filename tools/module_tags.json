@@ -791,6 +791,10 @@
 "basis": "default",
 "tag": "research"
 },
+"noise_lane": {
+"basis": "docstring",
+"tag": "research"
+},
 "notify": {
 "basis": "closure",
 "tag": "live"
