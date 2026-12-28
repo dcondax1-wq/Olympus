@@ -4,7 +4,7 @@ tags:
   - market/kalshi
   - proof/speculative
 type: "lab-strategy"
-date: "2026-12-27"
+date: "2026-12-28"
 ---
 
 # S&P and Nasdaq against five years of moves
