@@ -1,13 +1,13 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798250036,
+ "t": 1798475116,
  "src": "cloud",
  "pc": {
-  "t": 1798249997,
-  "age_s": 39,
-  "via": "ntfy",
-  "stale": false
+  "t": null,
+  "age_s": null,
+  "via": "",
+  "stale": true
  },
  "accounts": [
   {
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 193342
+   "age_s": 418422
   },
   {
    "key": "atlas",
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 193342
+   "age_s": 418422
   },
   {
    "key": "rapid1",
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 193342
+   "age_s": 418422
   },
   {
    "key": "rapid2",
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 193342
+   "age_s": 418422
   },
   {
    "key": "fresh25",
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 193342
+   "age_s": 418422
   }
  ],
  "events": [
+  {
+   "id": "5d00d6a3fc12",
+   "t": 1798475116,
+   "kind": "claude_note",
+   "text": "Owner Mon 12-28 ~11:17 ET: all 5 accounts were traded by hand today (his words, not yet confirmed by the PC's post). 7-day clock: next small trade Thu 12-31, last day Mon 01-04.",
+   "src": "claude"
+  },
   {
    "id": "e6aae51e0b36",
    "t": 1798249577,
@@ -379,13 +386,12 @@
  ],
  "open_notes": [],
  "waiting": [
-  "Start the bot for the keep-alive trades (Mon Dec 28, by 2:45 PM ET; before 3:15 PM ET is the last moment): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
+  "Start the bot for the keep-alive trades (Mon Dec 28, by 2:45 PM ET; before 3:15 PM ET is the last moment): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays p",
   "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
   "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],
  "plan_updated": "2026-12-18",
- "bot_stopped": "bot stopped: paper numbers",
  "about": "The Board: what the bot, the owner and Claude know. Privacy-safe copy (python tools/board.py publish)."
 }
