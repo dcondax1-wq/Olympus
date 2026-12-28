@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-28 12:40 ET",
+ "built": "2026-12-28 15:38 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-28",
@@ -191,16 +191,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 54,
+  "n": 68,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Hand trades move the 7-day clocks at the one source; JARVIS says the strategies are off; last PC...",
+   "Bitcoin result: say where each rule's cost comes from",
+   "Bitcoin 15-minute big exam read once: both rules fail, closed",
+   "site data from the 12:41 ET publish",
    "Home: a day traded by hand no longer asks for a trade; midday paper rounds",
-   "AI desk batch 1: nine paper bets, reviewer kept all; Home ideas and prompter noted",
-   "AI desk batch 1: both blind forecasts locked before any price was read",
-   "AI desk: rules and 30 questions fixed before any forecast (paper)",
-   "Favourites in 15-minute currencies and yields: failed on 14,367 bets, closed",
-   "Favourites in 15-minute currencies and yields: scoring written before the prices are in"
+   "AI desk batch 1: nine paper bets, reviewer kept all; Home ideas and prompter noted"
   ]
  },
  "next": {
@@ -235,16 +235,7 @@
  },
  "best": null,
  "worst": null,
- "kalshi": {
-  "src": "PC status post (card)",
-  "mode": "paper",
-  "loss_used": 0.0,
-  "loss_stop": 13.75,
-  "last": "WWLWWLWWWW",
-  "bets_total": 55,
-  "won_pct": 65,
-  "line": "K8 (paper): $0 of the $13.75 weekly loss stop used; last 10 bets WWLWWLWWWW; 55 bets so far, 65% won."
- },
+ "kalshi": null,
  "calendar": [
   {
    "date": "2027-01-04",
@@ -312,7 +303,7 @@
   "PC live numbers: last report Dec 28 3:56 ET"
  ],
  "sources": {
-  "trades": "PC status post, trade log",
+  "trades": "trade log",
   "plan_updated": "2026-12-18",
   "board_pc": "Dec 28 3:56 ET"
  }
