@@ -945,7 +945,41 @@ def build(now: int | None = None, offline: bool = False, lite=None, prev=None) -
            "feed_t": (lite or {}).get("t") if isinstance(lite, dict) else None,
            "sources": {"feed": bool(isinstance(lite, dict) and lite), "daily": have_daily, "ledger": bool(ledger), "events": events_src, "missing": miss},
            "weeks": weeks}
+    carry_clock(doc, prev)
+    by_hand(doc)
     return doc
+
+
+def carry_clock(doc: dict, prev) -> bool:
+    """12-28: a new week built while the PC is silent had no 7-day clock at all, so the pages lost MFFU's last day. The last known
+    clocks (whole dates, every reader counts the days itself) move into the newest week."""
+    if any(_l(_d(w).get("clock")) for w in _l(_d(doc).get("weeks"))) or not _l(_d(doc).get("weeks")):
+        return False
+    old = next((_l(w.get("clock")) for w in _l(_d(prev).get("weeks")) if isinstance(w, dict) and _l(w.get("clock"))), None)
+    if old:
+        doc["weeks"][0]["clock"] = [dict(c) for c in old if isinstance(c, dict)]
+    return bool(old)
+
+
+def by_hand(doc: dict, hand=None) -> int:
+    """12-28 (the owner traded all five accounts by hand while the PC was silent): decisions.json "hand" {day, n, next} moves the 7-day
+    clocks of the newest week that has them, so no page says a trade is due that he already made. Only when he traded every account,
+    never over a PC post from after that day (its own fills win), and marked: row["hand"] = 5 PM ET that day. Returns the rows moved."""
+    h = _d(hand if hand is not None else _d(_j(os.path.join(ROOT, "tools", "web_public", "business", "decisions.json"))).get("hand"))
+    day, nxt, n = str(h.get("day") or ""), str(h.get("next") or ""), h.get("n") or 0
+    if not (re.fullmatch(r"\d{4}-\d\d-\d\d", day) and re.fullmatch(r"\d{4}-\d\d-\d\d", nxt) and nxt > day):
+        return 0
+    end = int(dt.datetime.fromisoformat(day + "T17:00:00").replace(tzinfo=et(time.time()).tzinfo).timestamp())
+    wk = next((w for w in _l(_d(doc).get("weeks")) if _l(_d(w).get("clock"))), None)
+    if not wk or n < len(wk["clock"]) or (doc.get("feed_t") or 0) > end:
+        return 0
+    moved = 0
+    for c in wk["clock"]:
+        if str(c.get("last_fill") or "") < day and str(c.get("hard") or "") < nxt:
+            c.update(last_fill=day, hard=nxt, due=(dt.date.fromisoformat(nxt) - dt.timedelta(days=1)).isoformat(), lvl="ok", hand=end,
+                     left=(dt.date.fromisoformat(nxt) - dt.date.fromisoformat(day)).days)
+            moved += 1
+    return moved
 
 
 def keep_live_blocks(weeks: list, prev) -> None:
@@ -992,7 +1026,15 @@ def main(argv=None) -> int:
     ap.add_argument("--offline", action="store_true")
     ap.add_argument("--now", type=int)
     ap.add_argument("--out", default=OUT)
+    ap.add_argument("--hand", action="store_true", help="only move the 7-day clocks by decisions.json's hand day, rebuild nothing")
     a = ap.parse_args(argv)
+    if a.hand:
+        doc = _j(a.out)
+        n = by_hand(doc) if isinstance(doc, dict) else 0
+        if n:
+            write(doc, a.out)
+        print(f"week_review: {n} clocks moved by the owner's hand trades -> {a.out}")
+        return 0
     doc = build(a.now, a.offline)
     write(doc, a.out)
     w = doc["weeks"][0]

@@ -297,6 +297,18 @@ def part_e():
     ws2 = [{"key": "2026-12-21", "current": True, "payout": None, "clock": None, "accounts": []}]
     W.keep_live_blocks(ws2, pw)
     check("e. a new week never takes last week's numbers", ws2[0]["payout"] is None and "asof" not in ws2[0], ws2)
+    # 12-28: the owner traded every account by hand while the PC was silent
+    H = {"day": "2026-12-28", "n": 2, "next": "2027-01-04"}
+    ck = lambda: {"feed_t": None, "weeks": [{"clock": None}, {"clock": [{"name": "ATLAS 25K", "last_fill": "2026-12-21", "hard": "2026-12-28", "lvl": "bad"}, {"name": "rapid2", "last_fill": "2026-12-22", "hard": "2026-12-29", "lvl": "warn"}]}]}
+    d1 = ck()
+    n1, again = W.by_hand(d1, H), W.by_hand(d1, H)
+    check("e. every account traded by hand: both clocks move to Jan 4, once, marked with 5 PM ET that day",
+          n1 == 2 and again == 0 and all(c["last_fill"] == "2026-12-28" and c["hard"] == "2027-01-04" and c["lvl"] == "ok" and c["hand"] == 1798495200 for c in d1["weeks"][1]["clock"]), d1)
+    d2, d3 = ck(), dict(ck(), feed_t=1798495200 + 60)
+    check("e. one of two by hand, a PC post after that day, or no hand day at all: nothing moves",
+          W.by_hand(d2, dict(H, n=1)) == 0 and W.by_hand(d3, H) == 0 and W.by_hand(d2, {}) == 0 and d2["weeks"][1]["clock"][0]["hard"] == "2026-12-28", (d2, d3))
+    d4 = {"weeks": [{"clock": None}, {"clock": None}]}
+    check("e. a new week built with the PC silent keeps the last known clocks", W.carry_clock(d4, d1) and len(d4["weeks"][0]["clock"]) == 2 and not W.carry_clock(ck(), d1), d4)
     with open(os.path.join(ROOT, "research", "livegap", "trade_reviews.json"), encoding="utf-8") as fh:
         rr = json.load(fh)
     check("e. the repo's trade_reviews.json parses: every review has day / hm / side / text",

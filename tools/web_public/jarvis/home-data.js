@@ -267,8 +267,18 @@ async function getJSON(url, ms) {
   try { const r = await fetch(url, { cache: 'no-cache', ...(ac ? { signal: ac.signal } : {}) }); return r.ok ? await r.json() : null; } catch (_) { return null; } finally { clearTimeout(t); }
 }
 let kcore = null;
+/** 12-28 (JARVIS said "LIT can still enter" while the owner has every strategy off): business/goals.json hold.until (a New York day) in the
+    future = no strategy trades, so the window's own words about entries are not true. Pure: the window's state -> the same, in true words. */
+export function heldWindow(ns, until, today) {
+  if (!ns || !/^\d{4}-\d\d-\d\d$/.test(String(until || '')) || String(today) >= until || !/^(asia|london|nyam|nypm|winddown)$/.test(ns.id)) return ns;
+  const label = { asia: 'Evening and Asia', london: 'London morning', nyam: 'New York morning', nypm: 'New York afternoon', winddown: 'Last hour' }[ns.id];
+  return { ...ns, label, entries: false, text: `${label}. The strategies are off. Only the small keep-alive trade may run.` };
+}
 async function kairosNow(now) {
-  try { kcore = kcore || (await import('../kairos/kairoscore.js')); return { now: kcore.nowState(new Date(now)) }; } catch (_) { return null; }
+  try {
+    kcore = kcore || (await import('../kairos/kairoscore.js')); const g = await getJSON('../business/goals.json', 4000), d = new Date(now);
+    return { now: heldWindow(kcore.nowState(d), g && g.hold && g.hold.until, d.toLocaleDateString('en-CA', { timeZone: 'America/New_York' })) };
+  } catch (_) { return null; }
 }
 let cache = null;
 /** Fetch what the home needs. The slow sources (Mint, Pythia) are cached for 5 minutes; everything else is read fresh from Jarvis. */

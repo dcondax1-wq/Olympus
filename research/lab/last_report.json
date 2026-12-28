@@ -1,57 +1,58 @@
 {
  "v": 1,
  "kind": "olympus-last-report",
- "t": 1798056694,
- "asof": "Dec 23 15:11 ET",
+ "t": 1798448177,
+ "asof": "Dec 28 3:56 ET",
  "about": "The PC's last reported account numbers (tools/board.py gather), kept for the hours the PC is silent past ntfy's 12-hour cache: the board and the money pages (tools/money/acct_now.py) show these, labelled 'PC last report'. Names, plans and numbers only.",
  "rows": {
   "atlas": {
    "name": "ATLAS",
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
-   "balance": 25429,
-   "room": 546.04,
+   "balance": 25429.18,
+   "room": 546.22,
    "floor": 24882.96,
-   "t": 1798056694
+   "t": 1798448177
   },
   "fresh25": {
    "name": "Zlarior 25K #2",
    "plan": "MFFU Builder 25K",
    "stage": "eval",
-   "balance": 25155,
-   "room": 273.82,
-   "floor": 24881.18,
-   "to_pass": 1345,
-   "t": 1798056694
+   "balance": 25154.92,
+   "room": 273.0,
+   "floor": 24881.92,
+   "to_pass": 1345.08,
+   "t": 1798448177
   },
   "rapid1": {
    "name": "Rapid EOD 25K",
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
-   "balance": 25238,
-   "room": 852.42,
-   "floor": 24385.58,
-   "to_pass": 1262,
-   "t": 1798056694
+   "balance": 25238.2,
+   "room": 852.0,
+   "floor": 24386.2,
+   "to_pass": 1261.8,
+   "t": 1798448177
   },
   "rapid2": {
-   "name": "Rapid EOD 25K (#2)",
+   "name": "Rapid EOD 25K #2",
+   "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
-   "balance": 24886,
-   "room": 866.14,
-   "floor": 24019.86,
-   "to_pass": 1614,
-   "t": 1798056694
+   "balance": 24885.98,
+   "room": 866.0,
+   "floor": 24019.98,
+   "to_pass": 1614.02,
+   "t": 1798448177
   },
   "zlarior": {
    "name": "Zlarior",
    "plan": "MFFU Builder 50K",
    "stage": "eval",
-   "balance": 51238,
-   "room": 1158.9,
+   "balance": 51238.28,
+   "room": 1159.18,
    "floor": 50079.1,
-   "to_pass": 1762,
-   "t": 1798056694
+   "to_pass": 1761.72,
+   "t": 1798448177
   }
  }
 }

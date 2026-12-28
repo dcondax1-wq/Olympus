@@ -29,7 +29,7 @@ export const isPractice = (lite) => { const p = obj(obj(lite).pc); return p.runn
 export function clocksOf(lite, review, nowS) {
   const now = num(nowS) || Date.now() / 1000, today = etParts(now).ymd, by = {};
   const put = (key, last, hard) => { if (!ORDER.includes(key) || !isDay(hard) || gap(today, hard) > 7 || (isDay(last) && last > today)) return; const l = isDay(last) ? last : ''; const o = by[key]; if (!o || (l && l > o.last)) by[key] = { key, last: l, hard }; };
-  const wk = arr(obj(review).weeks).find((w) => arr(obj(w).clock).length), week = () => arr(obj(wk).clock).forEach((c) => put(keyOf(obj(c).name), obj(c).last_fill, obj(c).hard));
+  const wk = arr(obj(review).weeks).find((w) => arr(obj(w).clock).length), week = () => arr(obj(wk).clock).forEach((c) => (num(obj(c).hand) && num(obj(lite).t) > c.hand) || put(keyOf(obj(c).name), obj(c).last_fill, obj(c).hard));
   const post = (only) => arr(obj(obj(lite).k7).a).forEach((a) => { const k = PC[obj(a).id]; if (k && !(only && by[k])) put(k, obj(a).lf, obj(a).hard); });
   if (isPractice(lite)) { week(); post(true); } else { post(false); week(); }
   return Object.values(by).map((c) => { let n = 0; for (let d = today; d <= c.hard; d = add(d, 1)) if (trades(d) && !(d === today && etParts(now).min >= 1020)) n += 1; return { ...c, left: gap(today, c.hard), sessions: n }; })

@@ -51,7 +51,7 @@ function nowLine(m, tasks, bot, by, past, hand) {
   const nyDay = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const left = k7 && k7.hard ? Math.round((Date.parse(k7.hard + 'T12:00:00Z') - Date.parse(nyDay + 'T12:00:00Z')) / 864e5) : null, need = k7 && (k7.due || k7.n), hm = new Date((num(m.now) || Date.now() / 1000) * 1000).toLocaleTimeString('en-GB', { timeZone: 'America/New_York' }).split(':'), min = left === 0 ? +hm[0] * 60 + +hm[1] : 0;
   /* he traded by hand and said so (decisions.json "hand"): the deadline is met, the PC only has not confirmed it */
-  if (left === 0 && hand && hand.day === nyDay && hand.n >= (k7.n || need)) return { t: `You traded all ${hand.n} accounts today`, s: `${pc.state === 'down' ? 'The PC is silent and has not confirmed it yet.' : 'By hand, your word.'}${/^\d{4}-\d\d-\d\d$/.test(hand.next || '') ? ` Next trade by ${mdy(hand.next)}.` : ''}`, href: 'mffu.html', area: 'trading', tone: '' };
+  if (k7 && (left === 0 || k7.hard === (hand || {}).next) && hand && hand.day === nyDay && hand.n >= (k7.n || need)) return { t: `You traded all ${hand.n} accounts today`, s: `${pc.state === 'down' ? 'The PC is silent and has not confirmed it yet.' : 'By hand, your word.'}${/^\d{4}-\d\d-\d\d$/.test(hand.next || '') ? ` Next trade by ${mdy(hand.next)}.` : ''}`, href: 'mffu.html', area: 'trading', tone: '' };
   if (left === 0 && past) return { t: `${n1(need, 'account')} needed a trade today`, s: `The PC was silent at ${by.replace(/ /g, '\u00a0')}, the last time to start the bot. See the accounts.`, href: 'mffu.html', area: 'trading', tone: 'bad' };
   /* a silent PC on a deadline day: the deadline is the news, the silence is the reason */
   if (pc.state === 'down' && !pc.planned && (left === 0 || left === 1)) return { t: `${n1(need, 'account')} need${need === 1 ? 's' : ''} a trade ${left ? 'tomorrow' : 'today'}`, s: `The PC is silent.${by ? ' ' + startBy(by, min) : ''}`, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
@@ -238,7 +238,7 @@ function factOf(id) {
     if (M.pc.state === 'trade') return 'In a trade now';
     if (v) return usd0(v, true) + ' today';
     const ask = todoOpen().find((o) => /\?$/.test(o.what) && /ATLAS|Zlarior|Rapid|trading/i.test(o.what)); if (ask) return ask.what;   /* an open trading decision; the deadline is the pink card's */
-    if (M.k7 && M.k7.hard) { const d = daysTo(M.k7.hard); if (d >= 0 && d <= 7) return d === 0 ? 'Deadline today' : plural(d, 'day') + ' to the next deadline'; }
+    if (M.k7 && M.k7.hard) { const d = daysTo(M.k7.hard); if (d >= 0 && d <= 7) return d === 0 ? (HAND && HAND.day === M.k7.hard && HAND.n >= (M.k7.n || M.k7.due) ? `All ${HAND.n} traded today` : 'Deadline today') : plural(d, 'day') + ' to the next deadline'; }
     if (a.paused) return 'Paused until ' + a.paused;
   }
   if (id === 'data') {
