@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-27 10:37 ET",
+ "built": "2026-12-27 19:03 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 27 1:59 ET",
+ "pc": "PC last reported Dec 27 12:56 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 143,
+  "n": 166,
   "items": [
-   "New opening film and new Home go live (owner: \"Put the new intro and new Home live\"): version tags",
+   "Version tags for the weekly Kalshi and pillars numbers",
+   "Weekly learning 2026-12-27",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Nav test knows the Terminal page's own black; STATE + ledger for the 9:30 round",
-   "Eval economics tells the truth: buy no eval now, real $ back per $1 of fees (site, accounts card,...",
-   "Money plan: plan on $0 in January stands first, no market called fair; nav test matches the 8...",
-   "Sixteen million: the wide film for Mac, PC and iPad",
-   "Home on the film's exact pixels on every screen; film test for the 10.2 s film"
+   "Finder round 12-27 18:30 ET: ledger line, Kalshi paper run",
+   "Opening film with the name: a crystal storm builds OLYMPUS behind the summit",
+   "Finder round 15:30 ET Sunday: tonight's bot start checked in the code, Kalshi paper run, ledger",
+   "Finder round 12:30 ET Sunday: PC back on and up to date, Kalshi paper run, ledger"
   ]
  },
  "next": {
@@ -441,11 +441,11 @@
   }
  ],
  "missing": [
-  "PC live numbers: last report Dec 27 1:59 ET"
+  "PC live numbers: last report Dec 27 12:56 ET"
  ],
  "sources": {
   "trades": "PC status post, trade log",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 27 1:59 ET"
+  "board_pc": "Dec 27 12:56 ET"
  }
 }
