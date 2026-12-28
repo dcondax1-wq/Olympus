@@ -71,10 +71,11 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-431 entries from docs/TESTED_AND_REJECTED.md, newest first.
+432 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
 - **2026-12-26 s-truth, is ATLAS's edge real: UNPROVEN** · [[ATLAS]]
 - **2026-12-26 WAVE s-decay pausing ATLAS on an alarm** · [[ATLAS]]
+- **2026-12-28 Selling S&P options by the month or week ...**
 - **2026-12-26 WAVE 1226 s-exit, ATLAS exits** · [[ATLAS]]
 - **2026-12-26 WAVE26 s-entry ATLAS entries** · [[ATLAS]]
 - **2026-12-26 WAVE 1226 s-days which days ATLAS should sit out, known before ...** · [[ATLAS]] · [[atlas-days-2026-12-26|ATLAS sit-out days]]
