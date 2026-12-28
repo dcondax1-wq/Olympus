@@ -1,0 +1,242 @@
+[
+ {
+  "n": 1,
+  "ticker": "KXFEDDECISION-27JAN-H25",
+  "base": 0.35,
+  "p": 0.66,
+  "why": "The Fed hiked to 4.00-4.25% on Dec 9 with 2027 dots implying two more hikes, but Warsh would not commit to January and November CPI fell 0.1%.",
+  "saw_odds": true
+ },
+ {
+  "n": 2,
+  "ticker": "KXHEGSETHOUT-26APR-27FEB01",
+  "base": 0.03,
+  "p": 0.04,
+  "why": "Hegseth was still running the Pentagon and announcing Cuba strikes on Dec 28, with no report of a departure.",
+  "saw_odds": false
+ },
+ {
+  "n": 3,
+  "ticker": "KXLUTNICKOUT-26SEP-27FEB01",
+  "base": 0.05,
+  "p": 0.16,
+  "why": "Lutnick is under heavy pressure over the Nvidia chip scandal, but Trump said he is not replacing him and praised his Dec 17 Senate testimony.",
+  "saw_odds": true
+ },
+ {
+  "n": 4,
+  "ticker": "KXIMPEACH-27-FEB01",
+  "base": 0.01,
+  "p": 0.03,
+  "why": "Democrats take the House Jan 3, but their leaders tabled an impeachment resolution on Dec 9 and want hearings first.",
+  "saw_odds": false
+ },
+ {
+  "n": 5,
+  "ticker": "KXTRUMPADMINLEAVE-26DEC31-MWAL",
+  "base": 0.05,
+  "p": 0.33,
+  "why": "Waltz starts as press secretary on Jan 1, 2027 and no UN successor is named, so it is unclear he formally vacates the UN post by Dec 31.",
+  "saw_odds": false
+ },
+ {
+  "n": 6,
+  "ticker": "KXMEASLES-26-10000",
+  "base": 0.5,
+  "p": 0.93,
+  "why": "CDC counted 9,210 cases as of Dec 17, up 1,382 in one week, with the next update due Dec 29.",
+  "saw_odds": false
+ },
+ {
+  "n": 7,
+  "ticker": "KXCPIYOY-26DEC-T3.3",
+  "base": 0.5,
+  "p": 0.57,
+  "why": "The Cleveland Fed nowcast (Dec 28) has December CPI at 3.40% on the year, just above the 3.35% needed to print 3.4%.",
+  "saw_odds": true
+ },
+ {
+  "n": 8,
+  "ticker": "KXTRUMPAPPROVALBELOW-26DEC31-36",
+  "base": 0.1,
+  "p": 0.12,
+  "why": "Trump's VoteHub average looks to be about 36-37% in late December (indirect readings), so it needs a further drop within three days of thin holiday polling.",
+  "saw_odds": true
+ },
+ {
+  "n": 9,
+  "ticker": "KXCPICORE-26DEC-T0.1",
+  "base": 0.85,
+  "p": 0.88,
+  "why": "The Cleveland Fed nowcast (Dec 28) has December core CPI at +0.24%, and the last four prints were 0.3, 0.3, 0.3 and 0.2.",
+  "saw_odds": false
+ },
+ {
+  "n": 10,
+  "ticker": "KXIRONMAN-27JAN01",
+  "base": 0.03,
+  "p": 0.05,
+  "why": "Avengers: Doomsday opened Dec 18 with Downey as Doctor Doom, and the directors and Feige say he is Victor von Doom, not Stark.",
+  "saw_odds": false
+ },
+ {
+  "n": 11,
+  "ticker": "KXRT-CHI-60",
+  "base": 0.55,
+  "p": 0.66,
+  "why": "No critic score was found before the Jan 15 release; the director's past films mostly scored about 80 or higher.",
+  "saw_odds": false
+ },
+ {
+  "n": 12,
+  "ticker": "KXBBSINGLE-27JAN09ALL-1T2",
+  "base": 0.05,
+  "p": 0.05,
+  "why": "The chart covers Dec 25-31; in the matching 2020 calendar the song fell from No. 1 to No. 9 on the Jan 9, 2021 chart.",
+  "saw_odds": false
+ },
+ {
+  "n": 13,
+  "ticker": "KXCHIPBILLOUTCOME-27-NOSIG",
+  "base": 0.05,
+  "p": 0.88,
+  "why": "Trump said on Dec 27 he will neither sign nor veto S. 6088, which was presented Dec 21, so it becomes law around Jan 1-2.",
+  "saw_odds": false
+ },
+ {
+  "n": 14,
+  "ticker": "KXCBDECISIONCANADA-27JAN27-H25",
+  "base": 0.25,
+  "p": 0.08,
+  "why": "The Bank of Canada hiked to 2.75% on Dec 9, dropped its language on more hikes, and November inflation fell to 2.4%.",
+  "saw_odds": true
+ },
+ {
+  "n": 15,
+  "ticker": "KXBILLS-ROTOR",
+  "base": 0.03,
+  "p": 0.6,
+  "why": "The ROTOR Act passed Congress on Dec 16 and reached Trump on Dec 22; unsigned it becomes law only about Jan 2, so he must sign by Dec 31.",
+  "saw_odds": false
+ },
+ {
+  "n": 16,
+  "ticker": "KXCPI-26DEC-T-0.1",
+  "base": 0.8,
+  "p": 0.74,
+  "why": "The Cleveland Fed nowcast (Dec 28) has December CPI at +0.02% on the month, and a print of 0.0% or higher is enough.",
+  "saw_odds": false
+ },
+ {
+  "n": 17,
+  "ticker": "KXSPACEXCOUNT-26B-141",
+  "base": 0.3,
+  "p": 0.04,
+  "why": "SpaceX had about 139 launches as of Dec 26 and only one or two Vandenberg flights are listed before year end.",
+  "saw_odds": false
+ },
+ {
+  "n": 18,
+  "ticker": "KXFISAEXTEND-26JUN-27",
+  "base": 0.3,
+  "p": 0.66,
+  "why": "Congress sent a Section 702 extension to June 17, 2027 to Trump on Dec 20, but no signing was reported as of Dec 28.",
+  "saw_odds": false
+ },
+ {
+  "n": 19,
+  "ticker": "KXSONGRELEASE-27JAN01-FRA",
+  "base": 0.05,
+  "p": 0.12,
+  "why": "Frank Ocean posted a new untitled song on Instagram on Dec 27, but it was not on Spotify, which the rules use.",
+  "saw_odds": false
+ },
+ {
+  "n": 20,
+  "ticker": "KXNYCASKRENT-27JAN31-T4000",
+  "base": 0.3,
+  "p": 0.24,
+  "why": "StreetEasy's citywide median was exactly $4,000 in November 2026, down from $4,200 in August, and December is usually flat or lower.",
+  "saw_odds": false
+ },
+ {
+  "n": 21,
+  "ticker": "KXMATCHACT-26NOV",
+  "base": 0.02,
+  "p": 0.84,
+  "why": "S. 6088 carries the MATCH Act's extension of US controls to non-aligned allies and was presented Dec 21, so it should become law by Jan 2.",
+  "saw_odds": false
+ },
+ {
+  "n": 22,
+  "ticker": "KXFED-27JAN-T4.25",
+  "base": 0.35,
+  "p": 0.67,
+  "why": "The upper bound is exactly 4.25% after the Dec 9 hike, so this needs any hike at the Jan 27 meeting.",
+  "saw_odds": true
+ },
+ {
+  "n": 23,
+  "ticker": "KXCABUILDPERMITS-27JAN27-T110000",
+  "base": 0.35,
+  "p": 0.13,
+  "why": "California had 83,850 units through September 2026, then about 8,553 in October and 7,031 in November (seasonally adjusted), so December would need about 11,000.",
+  "saw_odds": false
+ },
+ {
+  "n": 24,
+  "ticker": "KXRUBIOANNOUNCEOUT-26OCT-27FEB01",
+  "base": 0.01,
+  "p": 0.03,
+  "why": "This is a base-rate estimate for a five-week window; I did not run a search on Rubio's status.",
+  "saw_odds": false
+ },
+ {
+  "n": 25,
+  "ticker": "KXVETOCOUNT-27JAN-2",
+  "base": 0.03,
+  "p": 0.05,
+  "why": "The only veto found was the Epstein files bill on Dec 16, and Trump says he will not veto the chip bill.",
+  "saw_odds": false
+ },
+ {
+  "n": 26,
+  "ticker": "KXCEONKE-01JAN28-01FEB27",
+  "base": 0.015,
+  "p": 0.03,
+  "why": "This is a base-rate estimate for a CEO actually leaving within five weeks; I did not run a search on Hill's status.",
+  "saw_odds": false
+ },
+ {
+  "n": 27,
+  "ticker": "KXHIVISITORS-27JAN31-T9.6",
+  "base": 0.5,
+  "p": 0.94,
+  "why": "Arrivals were about 8.10 million through October 2026 (+0.9%), so November-December only needs 1.50 million against about 1.61 million a year earlier.",
+  "saw_odds": false
+ },
+ {
+  "n": 28,
+  "ticker": "KXCHINACARBAN-26NOV",
+  "base": 0.02,
+  "p": 0.45,
+  "why": "Congress passed the Chinese vehicle ban on Dec 17 and it reached Trump on Dec 22, but he had not signed, and unsigned it becomes law only after Dec 31.",
+  "saw_odds": false
+ },
+ {
+  "n": 29,
+  "ticker": "KXSPACEXSTARSHIP-17-27FEB01",
+  "base": 0.2,
+  "p": 0.14,
+  "why": "Flight 16 is listed as flown on Dec 21, and Flight 17's booster still needed engines and a static fire as of Dec 20, with a possible first Florida launch.",
+  "saw_odds": false
+ },
+ {
+  "n": 30,
+  "ticker": "KXLAUNCHES-27JAN-13",
+  "base": 0.6,
+  "p": 0.06,
+  "why": "Falcon 9 flew only about 6-8 times by Dec 26 plus one Starship, so other US rockets are unlikely to lift the month to 14.",
+  "saw_odds": false
+ }
+]
