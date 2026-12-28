@@ -3,41 +3,41 @@
  "updated": "2026-12-28",
  "built_by": "tools/money/goals_build.py",
  "market": "2026 Jul-Oct-like",
- "note": "Trading is OFF until Jan 5 at the earliest (your call) and Zlarior's strategy (LIT) is paused, so there are no dates here. The odds come from 1,000 runs per market (research, not a promise).",
+ "note": "Trading is OFF until you say so (your call; the pause is set to Feb 1 and gets renewed) and Zlarior's strategy (LIT) is paused, so there are no dates here. The odds come from 1,000 runs per market (research, not a promise).",
  "now": [
   [
    "Zlarior (Builder 50K)",
-   "$51,238, $1,762 to pass, $1,158.90 of room [PC last report, Dec 23 15:11 ET]",
+   "$51,238.28, $1,761.72 to pass, $1,159.18 of room [PC last report, Dec 28 3:56 ET]",
    "eval"
   ],
   [
    "Zlarior 25K #2 (Builder 25K)",
-   "$25,155, $1,345 to pass, $273.82 of room [PC last report, Dec 23 15:11 ET]",
+   "$25,154.92, $1,345.08 to pass, $273 of room [PC last report, Dec 28 3:56 ET]",
    "eval"
   ],
   [
    "ATLAS (Builder 25K)",
-   "$429 profit (MFFU counts from $0), $546.04 of room. First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. [PC last report, Dec 23 15:11 ET]",
+   "$429.18 profit (MFFU counts from $0), $546.22 of room. First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. [PC last report, Dec 28 3:56 ET]",
    "funded"
   ],
   [
    "Rapid EOD 25K",
-   "$25,238, $1,262 to pass, $852.42 of room [PC last report, Dec 23 15:11 ET]",
+   "$25,238.20, $1,261.80 to pass, $852 of room [PC last report, Dec 28 3:56 ET]",
    "eval"
   ],
   [
    "Rapid EOD 25K #2",
-   "$24,886, $1,614 to pass, $866.14 of room [PC last report, Dec 23 15:11 ET]",
+   "$24,885.98, $1,614.02 to pass, $866 of room [PC last report, Dec 28 3:56 ET]",
    "eval"
   ]
  ],
- "pc": "PC: silent since its last report (Dec 23 15:11 ET): the numbers above are that report, not live. Check the PC.",
+ "pc": "PC: silent since its last report (Dec 28 3:56 ET): the numbers above are that report, not live. Check the PC.",
  "week": [
   {
    "date": "2026-12-24",
    "when": "Dec 24",
    "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
-   "why": "No trades until Tue Jan 5 (your call). Every account is flat.",
+   "why": "Trading is off (your call). Every account is flat.",
    "status": "next",
    "auto": true
   },
@@ -46,7 +46,7 @@
    "when": "Dec 28",
    "what": "Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC and follow its window",
    "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
-   "status": "next"
+   "status": "done"
   },
   {
    "date": "2026-12-31",
@@ -56,11 +56,12 @@
    "status": "next"
   },
   {
-   "date": "2027-01-05",
-   "when": "Jan 5",
-   "what": "Decide: trading back on, ATLAS only?",
-   "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.",
-   "status": "later"
+   "date": "2027-02-01",
+   "when": "Feb 1",
+   "what": "The pause is renewed again, unless you want trading back",
+   "why": "The pause ends Mon Feb 1 and Claude renews it before that. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.",
+   "status": "later",
+   "auto": true
   }
  ],
  "ladder": [
@@ -85,7 +86,7 @@
    "id": "pay1",
    "date": "2027-01-12",
    "what": "First payout: ATLAS's funded 25K",
-   "detail": "ATLAS's funded 25K (PC last report, Dec 23 15:11 ET): First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. If ATLAS trades again from Jan 5: about 39 in 100 to get there by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one; account lost first: 11 and 32 in 100.",
+   "detail": "ATLAS's funded 25K (PC last report, Dec 28 3:56 ET): First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. If ATLAS were on all January: about 39 in 100 to get there by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one; account lost first: 11 and 32 in 100.",
    "when": "on hold",
    "status": "next"
   },
@@ -93,7 +94,7 @@
    "id": "z50_pass",
    "date": "2027-01-06",
    "what": "Zlarior 50K passes",
-   "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 36 in 100 to pass by Jan 31 in a 2026-like market, 6 in 100 in a 2021-25-like one; account lost or too low to trade first: 2 and 17 in 100.",
+   "detail": "Needs $1,761.72 more with $1,159.18 of room (PC last report, Dec 28 3:56 ET). With ATLAS alone, on all January: about 36 in 100 to pass by Jan 31 in a 2026-like market, 6 in 100 in a 2021-25-like one; account lost or too low to trade first: 2 and 17 in 100.",
    "when": "on hold",
    "status": "later"
   },
@@ -101,7 +102,7 @@
    "id": "z25_pass",
    "date": "2027-01-18",
    "what": "Zlarior 25K #2 passes",
-   "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 19 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one; account lost or too low to trade first: 64 and 85 in 100.",
+   "detail": "Needs $1,345.08 more with $273 of room (PC last report, Dec 28 3:56 ET). With ATLAS alone, on all January: about 19 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one; account lost or too low to trade first: 64 and 85 in 100.",
    "when": "on hold",
    "status": "later"
   },
@@ -109,7 +110,7 @@
    "id": "r25_pass",
    "date": "2027-01-28",
    "what": "Rapid EOD 25K passes",
-   "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 4 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one.",
+   "detail": "Needs $1,261.80 more with $852 of room (PC last report, Dec 28 3:56 ET). With ATLAS alone, on all January: about 4 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one.",
    "when": "on hold",
    "status": "later"
   },
@@ -166,9 +167,9 @@
   "research/lab/money_plan.json (2026-12-18) + research/lab/payday_plan.json (2026-12-18)",
   "research/lab/rapid25.json",
   "business/accounts.json (2026-12-18)",
-  "tools/board.py gather (PC last report, Dec 23 15:11 ET)"
+  "tools/board.py gather (PC last report, Dec 28 3:56 ET)"
  ],
  "hold": {
-  "until": "2027-01-05"
+  "until": "2027-02-01"
  }
 }

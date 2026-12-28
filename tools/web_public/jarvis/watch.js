@@ -17,7 +17,7 @@
 // Kept on this phone: 'jarvis.watch.v1' (8 daily pictures of his account numbers, what was said, what he waved away). No Planner words in it.
 // Plain ES2020, no regex lookbehind. Test: tests/test_w26_j-watch.mjs.
 
-import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CLICK, botStart } from './now.js?v=7';
+import { createNow, safe, needs, dayName, etDay, askTodos, sentences, oddsOf, CLICK, botStart } from './now.js?v=8';
 
 export const KEY = 'jarvis.watch.v1', MAX_A_DAY = 3, QUIET = [22, 7];
 const SITE = (() => { try { return new URL('../', import.meta.url).href; } catch (_) { return '/'; } })();
@@ -136,7 +136,7 @@ export function createWatchPack(opts) {
 
   /* ---------------------------------------------------------------------------------------------- the sentences */
   const who = (c) => needs(c).replace(/ by .*$/, ''), by = (S, d) => (gap(S.today, d) <= 1 ? word(S, d) : 'by ' + word(S, d));
-  const clockLine = (S, c) => { const d = gap(S.today, c.date); return `${who(c)} ${by(S, c.date)}: ${and(c.names)}. ${botStart(c.cut, c.date, S.t).line}${d === 0 ? ` ${CLICK}` : ''}`; };
+  const clockLine = (S, c) => { const d = gap(S.today, c.date); const all = c.names.length > 2 && c.names.length === arr(obj(S.W).rows).length; return `${all ? `All ${who(c)} ${by(S, c.date)}` : `${who(c)} ${by(S, c.date)}: ${and(c.names)}`}. ${botStart(c.cut, c.date, S.t).line}${d === 0 ? ` ${CLICK}` : ''}`; };
   /** what losing those accounts costs, from his own files: the profit on the funded one, the price of a new eval */
   function stake(S, names, short) {
     const note = str(S.acc.note, 900), price = (n) => { const p = /ATLAS|25K #2/.test(n) && !/Rapid/.test(n) ? 'Builder 25K' : /Rapid/.test(n) ? 'Rapid EOD 25K' : /50K/.test(n) ? 'Builder 50K' : '', m = p && new RegExp(p + ' \\$([\\d.]+\\d)').exec(note); return m ? +m[1] : null; };
@@ -177,7 +177,7 @@ export function createWatchPack(opts) {
     const b = x.bills[0]; if (b && gap(x.today, b.day) <= 2) add(90, { id: 'bill', own: true, do: `Pay ${b.t}${b.usd ? `, ${cents(b.usd)}` : ''}`, why: `It is due ${word(S, b.day)}. A late fee is money for nothing.`, link: 'personal' });
     const all = arr(x.late).concat(arr(x.due)), pick = S.P && typeof S.P.top3 === 'function' && all.length ? (() => { try { const r = S.P.top3(x.tasks, x.today)[0], id = r && (r.id || (r.task && r.task.id)); return all.find((t) => t.id === id) || all[0]; } catch (_) { return all[0]; } })() : all[0];
     if (pick) { const late = arr(x.late).includes(pick), money = /\b(quote|proposal|clients?|leads?|website|demo site|shops?)\b/i.test(pick.text); add(late ? 86 : 84, { id: 'task', own: true, do: clip(pick.text, 90), why: `${late ? `It was due ${S.P.dayWordLc(pick.due, x.today)}.` : 'It is due today.'}${/\b(invoice|payment|deposit)\b/i.test(pick.text) ? ' It is money already earned: the sooner it goes out, the sooner it is paid.' : money && S.price ? ` One starter site is ${usd(S.price)} on your price list.` : ''}${all.length > 1 ? ` ${one(all.length - 1, 'other')} after it.` : ' It is the only one left today.'}`, link: 'planner' }); }
-    const q = S.asks[0]; if (q) { const od = /atlas/i.test(q.q) && /\b(jan|back)\b/i.test(q.q) ? oddsOf(S.W.goals, 'atlas') : null; add(70, { id: 'decide', do: `Decide: ${dot(q.short)}`.replace(/\?\.$/, '?'), why: `${od ? `If it trades again, about ${od.good} in 100 to reach the first $250 payout by ${od.by} in a market like 2026, ${od.bad} in 100 in one like 2021-25${od.lostGood != null ? `; the account is lost first in ${od.lostGood} and ${od.lostBad} in 100` : ''} (test runs, not a promise).` : clip(q.why, 200)}${q.by ? ` Tell Claude by ${q.by}.` : ''}`, link: 'decide' }); }
+    const q = S.asks[0]; if (q) { const od = /atlas/i.test(q.q) && /\b(jan|back)\b/i.test(q.q) ? oddsOf(S.W.goals, 'atlas') : null; add(70, { id: 'decide', do: `Decide: ${dot(q.short)}`.replace(/\?\.$/, '?'), why: `${od ? `If it were on all January, about ${od.good} in 100 to reach the first $250 payout by ${od.by} in a market like 2026, ${od.bad} in 100 in one like 2021-25${od.lostGood != null ? `; the account is lost first in ${od.lostGood} and ${od.lostBad} in 100` : ''} (test runs, not a promise).` : clip(q.why, 200)}${q.by ? ` Tell Claude by ${q.by}.` : ''}`, link: 'decide' }); }
     if (S.price && wk >= 1 && wk <= 5 && S.h >= 10 && S.h < 16) add(75, { id: 'agency', do: 'Call five shops from the agency list', why: `One starter site is ${usd(S.price)} on your price list, and trading pays nothing while it is paused.`, link: 'agency' });
     else if (S.price && S.drafts) add(askNear(S) ? 66 : 72, { id: 'agency', do: `Approve or skip the ${S.drafts} website drafts`, why: `One yes is ${usd(S.price)} on your price list, and nothing goes out until you say yes. Shops are closed now, so desk work first.`, link: 'agency' });      // the same order as think.js: ready money before a decision that is days away
     else if (S.price) add(60, { id: 'agency', do: 'Pick the first five shops to call on the next workday', why: `One starter site is ${usd(S.price)} on your price list.`, link: 'agency' });

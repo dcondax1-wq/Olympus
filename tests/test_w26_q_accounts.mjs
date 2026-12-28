@@ -6,6 +6,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..'), W = join(ROOT, 'tools', 'web_public'), req = createRequire(import.meta.url);
 const J = (...p) => JSON.parse(readFileSync(join(...p), 'utf8')), rd = (...p) => readFileSync(join(W, ...p), 'utf8');
 let bad = 0; const check = (t, ok, got) => { if (!ok) bad++; console.log(`[${ok ? 'PASS' : 'FAIL'}] ${t}` + (ok ? '' : '  -> ' + JSON.stringify(got))); };
+// 12-28: the moment these files were written (a fixed Dec 26 read today's fills as "in the future" and failed)
+const NOW = Math.max(Date.parse('2026-12-26T22:00:00Z') / 1000, J(W, 'nq', 'week_review.json').built_t || 0, ...J(W, 'board', 'board.json').accounts.map((a) => a.src_t || 0)) + 60;
 const PAUSE = { pause: { from: '2026-12-22', until: '2027-01-05', keepalive: true } }, OFF = { days: ['2026-12-23'] };
 
 // week review: choice is not a miss, the total is the sum of the days, balances from the real report
@@ -53,11 +55,11 @@ const JC = await import(pathToFileURL(join(W, 'journal', 'journalcore.js')).href
 check('journal: one card per signal with the $ of every account added up', jt.length < file.trades.filter((r) => r.src === 'live').length && Math.abs((jt.find((x) => x.day === '2026-12-22') || {}).usd - sum22) < 0.6, [jt[0], sum22]);
 
 // Bots: misses while off by choice
-const HQ = req(join(W, 'renaissance', 'hqcore.js')); const ctx = HQ.context({ board: J(W, 'board', 'board.json'), review: J(W, 'nq', 'week_review.json'), trades: file }, Date.parse('2026-12-26T20:00:00Z') / 1000);
+const HQ = req(join(W, 'renaissance', 'hqcore.js')); const ctx = HQ.context({ board: J(W, 'board', 'board.json'), review: J(W, 'nq', 'week_review.json'), trades: file }, NOW);
 const v0 = HQ.botView('lit', ctx), v1 = HQ.botView('lit', { ...ctx, pause: PAUSE.pause, offDays: OFF.days });
 check('bots: the pause takes its trades off the missed count; without the dates nothing changes', v1.missed.missedN + v1.missed.offN === v0.missed.missedN && v1.missed.expected + v1.missed.offN === v0.missed.expected, [v0.missed.missedN, v1.missed.missedN]);
 check("bots: the $ by setup adds up to the accounts' $", Math.abs(v0.signals.reduce((s, x) => s + x.usd, 0) - ctx.trades.filter((t) => ['z50k', 'z25k2'].includes(t.slug) && t.usd != null).reduce((s, t) => s + t.usd, 0)) < 0.02, v0.signals);
-check('accounts: with the PC silent the pause still holds every forecast (trading_state.json)', /pauseLabel\(S\.tstate/.test(rd('nq', 'accounts.js')) && J(W, 'renaissance', 'trading_state.json').pause.until === '2027-01-05');
+check('accounts: with the PC silent the pause still holds every forecast (trading_state.json)', /pauseLabel\(S\.tstate/.test(rd('nq', 'accounts.js')) && J(W, 'renaissance', 'trading_state.json').pause.until === J(ROOT, 'trading_off.json').until, J(W, 'renaissance', 'trading_state.json').pause.until);
 { const { money } = await import(pathToFileURL(join(W, 'journal', 'journalcore.js')).href);
   check('journal: the week reads -$469 like the week page (-468.5 is not -$468); a cent reads $0', money(-468.5) === '-$469' && money(468.5) === '+$469' && money(-0.2) === '$0', [money(-468.5)]); }
 { const src = rd('business', 'mffu.js'), wc = Function('X', src.match(/const CLOCK = [\s\S]*?\n  function weekClock[\s\S]*?\n  \}/)[0] + '\nreturn weekClock;')({ dayText: (d) => d });
@@ -66,10 +68,10 @@ check('accounts: with the PC silent the pause still holds every forecast (tradin
   check('MFFU accounts: the 7-day rule names each last fill and last day from the week file, on all 5 accounts', !clock || clock.length < 5 || clock[0].last_fill > '2026-12-22' || A.every((a) => /^Last fill 2026-12-2[12]/.test(a.rules[0].text)) && A[1].rules[0].state === 'close' && A[0].rules[0].state === 'ok', A.map((a) => a.rules[0])); }
 { const e = JSON.parse(rd('edge.json')).bots.lit, j = rd('journal', 'edge.js'); check('edge page: the last 40 sessions (../edge.json) stand beside the 2026 numbers', Number.isFinite(e.usd_month) && /getJSON\('\.\.\/edge\.json'\)/.test(j) && /over the last \$\{n4\.sessions\} sessions/.test(j), e); }
 { const H = req(join(W, 'renaissance', 'hqcore.js')), raw = { trades: JSON.parse(rd('trading', 'trades.json')), board: JSON.parse(rd('board', 'board.json')) }, api = H.context ? H : globalThis.HQC || H;
-  const c = api.context(raw, Date.parse('2026-12-26T22:00:00Z') / 1000), v = (k) => { const m = api.mffuView(k, c); return m && m.payout ? m.payout.need : null; }, at = v('atlas'), r1 = v('rapid1');
+  const c = api.context(raw, NOW), v = (k) => { const m = api.mffuView(k, c); return m && m.payout ? m.payout.need : null; }, at = v('atlas'), r1 = v('rapid1');
   check('MFFU center: a day count the report does not carry is never "0 of at least 4"; ATLAS shows its 50% best-day rule', !!at && !!r1 && !r1.some((x) => /^0 of/.test(x.v)) && r1.some((x) => /^at least \d+ \(4 needed\)$/.test(x.v)) && at.some((x) => /50%/.test(x.k) && /check it on your MFFU dashboard/.test(x.v)) && !/1,352|676/.test(JSON.stringify(at)), [at, r1]); }
 { const g = rd('nq', 'accounts_gauge.js'), w = { module: { exports: {} }, HQ_CORE: req(join(W, 'renaissance', 'hqcore.js')) }; w.window = w; w.globalThis = w; (new Function('module', 'exports', 'window', 'globalThis', 'self', g))(w.module, w.module.exports, w, w, w);
-  const G = w.ACCT_GAUGE || w.module.exports, H = req(join(W, 'renaissance', 'hqcore.js')), n = Date.parse('2026-12-26T22:00:00Z') / 1000;
+  const G = w.ACCT_GAUGE || w.module.exports, H = req(join(W, 'renaissance', 'hqcore.js')), n = NOW;
   const c = H.context({ trades: JSON.parse(rd('trading', 'trades.json')), board: JSON.parse(rd('board', 'board.json')), review: JSON.parse(rd('nq', 'week_review.json')) }, n), L = G.lead(c.accounts, n);
-  check('the 7-day line says the keep-alive does it, not him', /trade by Mon\sDec\s28/.test(L.t) && /The keep-alive places it \(1 MNQ\).*nothing for you to trade/.test(L.s), L); }
+  check('the 7-day line says the keep-alive does it, not him', /trade by [A-Z][a-z]{2}\s[A-Z][a-z]{2}\s\d+/.test(L.t) && /The keep-alive places it \(1 MNQ\).*nothing for you to trade/.test(L.s), L); }
 console.log(bad ? `\n${bad} FAILED` : '\nall passed'); process.exit(bad ? 1 : 0);

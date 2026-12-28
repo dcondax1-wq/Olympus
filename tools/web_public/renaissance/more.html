@@ -6,7 +6,7 @@
 <script>/* on a computer JARVIS is the supercomputer, full screen (owner 2026-12-25); ?room=1 = this room and its settings */
 (function(){try{if(top===self&&matchMedia("(min-width:1021px) and (hover:hover) and (pointer:fine)").matches&&!/[?&]room=1/.test(location.search))location.replace("super.html"+location.search);}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=15"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=16"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="hs.css?v=6">
 <link rel="stylesheet" href="jarvis-home.css?v=4"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
 <link rel="preload" as="image" href="assets/jarvis-room-still.webp?v=1" fetchpriority="high">
-<link rel="modulepreload" href="../jarvis/chain.js?v=26"><!-- the brain starts loading with the page, not after it -->
+<link rel="modulepreload" href="../jarvis/chain.js?v=27"><!-- the brain starts loading with the page, not after it -->
 <script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
    A "?t=" request (must be fresh) only shares another fresh one; a plain request may take the fresh one too, and then leaves a copy for the times with no signal (sw.js keeps plain requests only) */
 (function(){var F=window.fetch,M={};if(!F||!window.Response)return;
@@ -176,7 +176,7 @@
 <script src="hs.js?v=2"></script>
 <script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
 <script type="module" src="jarvis-ask.js?v=3"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=6"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-home.js?v=7"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -292,7 +292,7 @@
      the dashboards' answers (answers.js), the business feeds (biz.js), then the brain (brain.js: every feed, the assistant, the tools, and
      smart mode with his own free key, localStorage 'jarvis.smart', this phone only). Loaded at once; until it is there the dashboards answer. */
   var bp = null, brainIn = 0;
-  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=26").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
+  function brainGo() { if (!bp) bp = import("../jarvis/chain.js?v=27").then(function (m) { brainIn = 2; pill(); return m; }, function () { brainIn = 2; return null; }); return bp; }
   function J1() { return window.JARVIS_SMART || null; }
   function st() { var J = J1(); try { return J ? J.status() : null; } catch (e) { return null; } }
   /* his talks: jarvis-log.js keeps them (this phone only, 60 days), jarvis-thread.js shows them; it may load a moment after the first answer */

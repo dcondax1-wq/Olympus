@@ -1,12 +1,13 @@
 // START THE BOT BY 2:45 PM ET (12-26): starting can take 32 minutes, the keep-alive trades run 3:33 to 3:48 PM ET. He reads 2:45; 3:15 stays the cut.
-//   node tests/test_w26_start_by.mjs     (today's published files, a fake clock on Mon Dec 28: 11:00 AM, 2:50 PM, 3:20 PM ET; the four pages in the browser)
+//   node tests/test_w26_start_by.mjs     (that morning's files, frozen in tests/fixtures/deadline1228, over the published ones; a fake clock on Mon Dec 28: 11:00 AM, 2:50 PM, 3:20 PM ET; the four pages in the browser)
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'), WEB = path.join(ROOT, 'tools', 'web_public'), imp = (p) => import(pathToFileURL(path.join(WEB, p)).href);
 let ok = 0, bad = 0; const check = (n, c, x) => { c ? ok++ : bad++; console.log(`${c ? 'PASS' : 'FAIL'} ${n}${c ? '' : '  -> ' + JSON.stringify(x === undefined ? null : x).slice(0, 700)}`); };
 const AT = { '11:00 AM': '2026-12-28T11:00:00-05:00', '2:50 PM': '2026-12-28T14:50:00-05:00', '3:20 PM': '2026-12-28T15:20:00-05:00' };
 const WANT = { '11:00 AM': /by 2:45 PM/, '2:50 PM': /now[:,] 3:15 PM( ET)? is the last moment/, '3:20 PM': /(last moment to start the bot was 3:15 PM|3:15 PM( ET)? was the last moment)/ };
 const N = await imp('jarvis/now.js'), C = await imp('jarvis/chain.js'), JB = await imp('renaissance/jarvis-brief.js'), WA = await imp('jarvis/watch.js');
-const file = async (p) => { try { return JSON.parse(fs.readFileSync(path.join(WEB, p), 'utf8')); } catch (_) { return null; } }, store = { getItem: () => null, setItem() {}, removeItem() {} };
+const FX = path.join(ROOT, 'tests', 'fixtures', 'deadline1228'), at = (p) => (fs.existsSync(path.join(FX, p)) && fs.statSync(path.join(FX, p)).isFile() ? path.join(FX, p) : path.join(WEB, p));   // 12-28: the deadline's own files (it is over in today's)
+const file = async (p) => { try { return JSON.parse(fs.readFileSync(at(p), 'utf8')); } catch (_) { return null; } }, store = { getItem: () => null, setItem() {}, removeItem() {} };
 
 /* a. the words and the cut */
 const b = (t) => N.botStart('3:15 PM ET', '2026-12-28', Date.parse(`2026-12-28T${t}:00-05:00`));
@@ -26,7 +27,7 @@ for (const [k, iso] of Object.entries(AT)) {
 
 /* c. the pages */
 const TYPE = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const srv = http.createServer((q, s) => { const f = path.join(WEB, decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); } else { s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(d); } }); });
+const srv = http.createServer((q, s) => { const f = at(decodeURIComponent(q.url.split('?')[0])); fs.readFile(f, (e, d) => { if (e) { s.writeHead(404); s.end(); } else { s.writeHead(200, { 'content-type': TYPE[path.extname(f)] || 'application/octet-stream' }); s.end(d); } }); });
 await new Promise((r) => srv.listen(0, '127.0.0.1', r)); const base = `http://127.0.0.1:${srv.address().port}/renaissance/`;
 const { chromium } = createRequire(import.meta.url)('/opt/node22/lib/node_modules/playwright'), br = await chromium.launch();
 const PAGES = { Home: 'home.html', Trading: 'trading.html', Money: 'money.html', JARVIS: 'more.html' };

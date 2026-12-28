@@ -20,10 +20,10 @@
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=11';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=7';
-import { createFacts, RAPID25 } from './reach-facts.js?v=3';
-import { canon, createKnow, fits as why } from './know.js?v=3';
-import { createThinker } from './think.js?v=2';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=8';
+import { createFacts, RAPID25 } from './reach-facts.js?v=4';
+import { canon, createKnow, fits as why } from './know.js?v=4';
+import { createThinker } from './think.js?v=3';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
 export const fits = (q, r) => why(q, r) === true;
 
@@ -73,7 +73,8 @@ const T = [
   ['trading', 'trading', 'Trading', 'renaissance/trading.html', ['trading page', 'trading dashboard', 'live bots page'], ['trading', 'bots live'], ['board/board.json', 'nq/week_review.json', 'nq/brief.json'], 'the live bots, whether trading is paused, and the NQ price'],
   ['mffu', 'trading', 'MFFU center', 'renaissance/mffu.html', ['mffu center', 'mffu page', 'accounts page', 'prop accounts page', 'mffu dashboard'], ['mffu', 'accounts', 'prop accounts', 'my accounts'], ['board/board.json', 'nq/week_review.json', 'business/goals.json'], 'every prop account: balance, room, progress to pass and payouts'],
   ['bots', 'trading', 'Bots HQ', 'renaissance/bots.html', ['bots hq', 'bot hq', 'bot headquarters', 'bots page'], ['bots', 'the bots'], ['nq/brief.json', 'business/goals.json', 'pc_off.json'], 'why each bot trades or waits, its rules and state'],
-  ['chart', 'trading', 'NQ chart', 'nq/terminal.html', ['nq chart', 'the chart page', 'footprint chart', 'trading terminal', 'dom page', 'nq terminal'], ['chart', 'charts', 'terminal', 'dom', 'candles', 'tape'], ['nq/brief.json'], 'the one chart: candles, footprint, DOM and tape, live from the PC'],
+  ['chart', 'trading', 'Live chart', 'renaissance/livechart.html', ['live chart', 'nq chart', 'the chart page', 'live desk', 'the analyst chart'], ['chart', 'charts', 'candles'], ['nq/brief.json'], "NQ with the bot's plan drawn on it"],
+  ['flowchart', 'trading', 'Order flow chart', 'nq/terminal.html', ['order flow chart', 'footprint chart', 'trading terminal', 'dom page', 'nq terminal'], ['footprint', 'terminal', 'dom', 'tape'], ['nq/brief.json'], 'footprint, order book, tape and the quant strip'],
   ['livetrades', 'trading', 'Live trades', 'nq/live.html', ['live trades', 'live trade page', 'open trades page'], ['live', 'open trades'], ['nq/week_review.json', 'pc_off.json'], "each bot's trade now: entry, stop, target"],
   ['desk', 'trading', 'NQ desk', 'nq/', ['nq desk', 'trading desk', 'nq page', 'nq dashboard', 'morning brief'], ['desk', 'nq'], ['nq/brief.json', 'nq/bias.json', 'board/board.json'], 'both bots live from the PC, the morning brief, the bias and the levels'],
   ['activity', 'trading', 'Activity', 'renaissance/activity.html', ['activity page', 'activity feed', 'activity log'], ['activity', 'history'], ['board/board.json'], 'what happened on the bots and the PC, newest first'],
@@ -90,7 +91,7 @@ const T = [
   ['pcstart', 'trading', 'PC start page', 'pc/', ['pc start page', 'pc start', 'pc setup page', 'fresh start page', 'fix the pc page'], ['pc', 'pc page'], ['pc_off.json'], 'start, clean or fix the trading PC (downloads and steps)'],
   ['deepfield', 'trading', 'Deep Field', 'deepfield/', ['deep field', 'deepfield', 'nq research hub', 'research app', 'research lab page', 'the skeptic', 'strategy library'], ['deepfield'], ['deepfield/data/status.json'], 'the NQ research hub: every idea tested, what held up, what did not'],
   ['kalshilab', 'trading', 'Kalshi Lab', 'kalshilab/', ['kalshi lab', 'kalshi scanner', 'kalshi system', 'kalshi research'], ['kalshilab'], ['kalshilab/data/state.json'], 'which Kalshi prices beat their costs, paper only'],
-  ['kalshi', 'trading', 'Kalshi', 'kalshi/', ['kalshi page', 'kalshi dashboard', 'kalshi bot page', 'prediction markets page'], ['kalshi'], ['kalshi/cloud_paper.json', 'kalshi/k8.json'], 'the Kalshi bot: its clock bets, wins and stops'],
+  ['kalshi', 'trading', 'Kalshi bot', 'kalshi/', ['kalshi bot', 'kalshi page', 'kalshi dashboard', 'kalshi bot page', 'prediction markets page'], ['kalshi'], ['kalshi/cloud_paper.json', 'kalshi/k8.json'], 'the Kalshi bot: its clock bets, wins and stops'],
   ['memelab', 'trading', 'Meme lab', 'memelab/', ['meme lab page', 'meme coins page'], ['meme lab', 'memelab', 'memes'], ['memelab/data/tests.json', 'memelab/data/money.json', 'memelab/data/paper.json'], 'meme coins on paper only: what survives the tests'],
   // Data
   ['data', 'data', 'Data', 'renaissance/data.html', ['data page', 'data tab', 'data dashboard', 'market data page', 'before the bell card'], ['data', 'market data'], ['nq/hubs/bell.json', 'renaissance/databrain.json', 'nq/hubs/index.json'], 'market data, Before the bell and the way into the Data hubs'],
@@ -130,7 +131,7 @@ const T = [
   ['flood', 'data', 'Flood of money', 'renaissance/hubs/flood.html', ['money supply page', 'flood page'], ['money supply'], ['nq/hubs/flood.json'], 'money supply and the Nasdaq since 1971'],
   ['graveyard', 'data', 'The graveyard', 'renaissance/hubs/graveyard.html', ['graveyard page', 'strategy graveyard'], ['graveyard'], ['nq/hubs/graveyard.json'], 'every idea that was tested, and why it died'],
   ['headlines', 'data', 'Headlines', 'renaissance/hubs/headlines.html', ['headlines page', 'headlines hub'], ['headlines'], ['nq/hubs/headlines.json'], 'official releases and how hard each one hit NQ', 'H'],
-  ['heartbeat', 'data', 'Heartbeat', 'renaissance/hubs/heartbeat.html', ['heartbeat page'], ['heartbeat'], ['nq/hubs/heartbeat.json'], 'the normal move of every minute of the day', 'H'],
+  ['heartbeat', 'data', 'Heartbeat', 'renaissance/hubs/heartbeat.html', ['heartbeat page'], ['heartbeat'], ['nq/hubs/nqbeat.json'], 'the normal move of every minute of the day', 'H'],
   ['insiders', 'data', 'Insiders', 'renaissance/hubs/insiders.html', ['insiders page', 'insider selling page'], ['insiders'], ['nq/hubs/insiders.json'], 'what bosses buy and sell of their own stock', 'H'],
   ['lifemap', 'data', 'Life map', 'renaissance/hubs/lifemap.html', ['life map page'], ['lifemap'], [], 'your time, habits and goals as one map'],
   ['localmap', 'data', 'Local map', 'renaissance/hubs/localmap.html', ['local map page'], ['localmap'], ['nq/hubs/localmap.json'], 'where the best website clients are', 'H'],
@@ -164,7 +165,6 @@ const T = [
   ['night', 'jarvis', 'Night report', 'renaissance/night.html', ['night report', 'night shift report', 'overnight report', 'what the night shift did'], ['night'], ['board/board.json', 'business/goals.json', 'business/decisions.json'], 'what the night shift did, the accounts, the next dates and what waits for a yes'],
   ['settings', 'jarvis', 'All settings', 'settings/', ['all settings', 'settings page', 'app settings'], ['settings', 'preferences', 'options'], [], 'looks, alerts and the PC link'],
   ['widget', 'jarvis', 'iPhone widget', 'widget/', ['iphone widget', 'home screen widget', 'widget page', 'phone widget', 'lock screen widget'], ['widget'], ['board/board.json'], 'puts your accounts on the iPhone Home Screen: 3 steps, free, about 2 minutes'],
-  ['oldhome', 'jarvis', 'Old Home', 'renaissance/today.html', ['old home', 'old homepage', 'previous home', 'timeline page', "today's timeline"], ['timeline'], ['business/goals.json', 'board/board.json'], "the previous Home: today's timeline"],
   ['salesroom', 'jarvis', 'Sales room', 'jarvis/bizpack/room.html', ['sales room page', 'practice sales call'], ['sales room'], ['jarvis/bizpack/calllist.json'], 'practise a sales call out loud with JARVIS', 'H'],
   ['coach', 'jarvis', 'Trading coach', 'jarvis/coach/', ['trading coach page', 'trading lessons page'], ['trading coach', 'coach'], [], 'a 3-minute trading lesson a day and a quiz'],
   ['memory', 'jarvis', 'My memory', 'renaissance/memory.html', ['my memory page', 'jarvis memory page'], ['memory'], [], 'people, promises and plans you told JARVIS, on this phone only'],
@@ -467,10 +467,11 @@ export function createReachPack(opts) {
       const state = W.fresh ? words1(`${pc.label || ''}${pc.sub ? ': ' + pc.sub : ''}`, 120) : offLine(W) || "The PC has not posted, so I can't say what the bots do now.";
       return { text: `${/[.!?]$/.test(state) ? state : state + '.'} ${list.length ? `What they wait for: ${list.slice(0, 2).map((x) => `${x.name}: ${first(x.waiting_for)}`).join(' ')}` : ''}`.trim(), facts: { paused_until: W.paused ? W.pause.until || W.pause.label : null, bots: list.map((x) => ({ name: x.name, today: x.state === 'off_today' ? 'off today' : x.state, max_trades_a_day: x.max_trades, waits_for: first(x.waiting_for) })) }, ...(W.fresh ? acctSrc(W) : from('The morning brief', obj(b).built_at)), nodata: !b && !W.fresh };
     },
-    async chart() {
+    async chart(flow) {
       const b = await get('nq/brief.json'), m = obj(obj(b).market), p = obj(m.prior_day); if (num(m.last) == null) return gone('the NQ chart', 'nq/brief.json');
-      return { text: `NQ was last at ${n0(m.last, 2)} in my files, not a live price. The last full day (${dn(p.day)}) ran from ${n0(p.low, 2)} to ${n0(p.high, 2)}. The page draws the live candles, footprint, DOM and tape while the PC is on.`, facts: { last: m.last, last_day: { day: p.day, high: p.high, low: p.low, close: p.close }, levels: arr(m.levels).slice(0, 8), daily_range_pts: m.atr_pts, vix: obj(m.vix).value, vxn: obj(m.vxn).value }, ...from('NQ futures bars', String(obj(b.data).bars_to || '') + ' ET') };
+      return { text: `NQ was last at ${n0(m.last, 2)} in my files, not a live price. The last full day (${dn(p.day)}) ran from ${n0(p.low, 2)} to ${n0(p.high, 2)}. ${flow === true ? 'The page draws the footprint, order book and tape while the PC is on.' : "The page draws the day with the bot's plan on it. It never places an order."}`, facts: { last: m.last, last_day: { day: p.day, high: p.high, low: p.low, close: p.close }, levels: arr(m.levels).slice(0, 8), daily_range_pts: m.atr_pts, vix: obj(m.vix).value, vxn: obj(m.vxn).value }, ...from('NQ futures bars', String(obj(b.data).bars_to || '') + ' ET') };
     },
+    async flowchart() { return this.chart(true); },
     async livetrades() {
       const [W, k] = await Promise.all([world(), weekOf()]), cards = obj(obj(W.m).cards), open = W.fresh ? ['lit', 'atlas'].filter((x) => obj(cards[x]).position).map((x) => ({ bot: x === 'lit' ? 'Zlarior' : 'ATLAS', side: cards[x].position.side, size: cards[x].position.qty })) : [];
       if (!k && !W.fresh) return gone('the live trades', 'nq/week_review.json');
@@ -654,10 +655,6 @@ export function createReachPack(opts) {
     async widget() {
       const W = await world();
       return { text: `This page is a tool: it puts your accounts on the iPhone Home Screen in 3 steps, free, about 2 minutes. It would show ${plural(W.rows.length, 'account')}${W.rows[0] ? `, such as ${acctLine(W.rows[0])}` : ''}.`, facts: { tool: true, steps: ['Get the free Scriptable app', 'Copy the script on the page', 'Add the widget to the Home Screen'], shows: W.rows.map(acctLine) }, ...acctSrc(W) };
-    },
-    async oldhome() {
-      const r = await Now.brief(), W = await world();
-      return { text: r && r.text ? r.text : [offLine(W), W.rows.length ? `${plural(W.rows.length, 'account')} on file.` : ''].filter(Boolean).join(' ') || 'The previous Home: today\'s timeline.', facts: { next: W.week.slice(0, 4).map((x) => ({ day: x.date, what: x.what })), accounts: W.rows.map(acctLine) }, from: r && r.from ? r.from : acctSrc(W).from, ms: acctSrc(W).ms };
     },
     async today() {
       const p = await planner(); if (!p || !p.has) return noPlan('today is empty');
@@ -882,7 +879,7 @@ export function createReachPack(opts) {
     let r = null;
     try { r = await R[p.id](question); } catch (_) { r = null; }
     if (!r || !r.text) r = { ...gone(p.name, p.files[0] || 'its data'), text: `${p.name} shows ${p.does}. I cannot read its numbers right now: open it to see them.` };
-    const priv = p.private || !!r.private || (p.area === 'planner' && !planOpen()) || (p.id === 'night' || p.id === 'oldhome' ? quotesPlan(r.text + JSON.stringify(r.facts || {})) : false), facts = clean(r.facts || {}), more = question && !priv && !r.nodata ? await dig(p, question) : [];
+    const priv = p.private || !!r.private || (p.area === 'planner' && !planOpen()) || (p.id === 'night' ? quotesPlan(r.text + JSON.stringify(r.facts || {})) : false), facts = clean(r.facts || {}), more = question && !priv && !r.nodata ? await dig(p, question) : [];
     return { page: p, text: say1(words1(String(r.text).split('\n').filter((l) => !HIDDEN.test(l)).map((l) => l.trim()).join(' \n ').replace(/ \n /g, '\u2028'), 1500).replace(/\u2028/g, '\n')), facts, more, from: words1(r.from, 200), ms: num(r.ms), age: num(r.ms) == null ? '' : ago(Math.max(0, (now() - r.ms) / 1000)), private: priv, nodata: !!r.nodata, links: [link(p.href, 'Open ' + p.name)], visual: r.visual && !r.nodata ? r.visual : null };
   }
 

@@ -23,7 +23,8 @@ export const PAGES = {
   'renaissance/trading.html': { w: 'The trading floor: each bot, its account and the NQ price. Green is up, red is down; room is what an account can still lose before MFFU closes it.', good: 'Which account is in danger?', q: 'How are my accounts?' },
   'renaissance/mffu.html': { w: 'Every prop account on one page: profit, what is left to pass or to the first payout, and the room before the floor.', good: 'Which account is in danger?', q: 'How close is each account to a payout?' },
   'renaissance/bots.html': { w: 'Each bot, why it trades or waits, and the checks behind that.', good: 'Is the PC OK?', q: 'Why is each bot waiting?' },
-  'nq/terminal.html': { w: 'The one NQ chart: candles, footprint, the order book and the tape.', good: 'What does order flow say?', q: 'When is the next big news?' },
+  'renaissance/livechart.html': { w: 'NQ with the bot\'s plan drawn on it. It never places an order.', good: 'What does order flow say?', q: 'When is the next big news?' },
+  'nq/terminal.html': { w: 'Footprint, the order book and the tape.', good: 'What does order flow say?', q: 'When is the next big news?' },
   'nq/live.html': { w: 'Each bot\'s open trade: entry, stop, target and the dollars on it. Empty means no trade is open.', good: 'Which account is in danger?', q: 'Any trades today?' },
   'nq/': { w: 'Both bots live from your PC: price, levels, accounts and trades.', good: 'Which account is in danger?', q: 'How are my accounts?' },
   'renaissance/activity.html': { w: 'What happened, newest first: trades, bot starts and stops, and what Claude changed.', good: 'Is the PC OK?', q: 'What did Claude change?' },
@@ -179,11 +180,11 @@ export async function start(any, ui, cfg) {
 
   /* ---- who answers */
   const brain = () => {                                             // the same module address as renaissance/more.html: one copy on the phone
-    if (!brainP) brainP = import('./chain.js?v=26').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
+    if (!brainP) brainP = import('./chain.js?v=27').then(() => window.JARVIS_SMART || null).catch(() => { brainP = null; return null; });
     return brainP;
   };
   const local = async (q) => {                                      // no AI in any of these three
-    const [N, C, D] = await Promise.all([import('./now.js?v=7'), import('./connect.js?v=11'), import('./answers.js?v=20')].map((p) => p.catch(() => null)));
+    const [N, C, D] = await Promise.all([import('./now.js?v=8'), import('./connect.js?v=11'), import('./answers.js?v=20')].map((p) => p.catch(() => null)));
     const tries = [[C && C.createConnect, C], [N && N.createNow, N], [D && D.createAnswers, D]];
     for (const [make, M] of tries) {
       try { if (!make || !M.match(q)) continue; const r = await make({}).ask(q); if (r && r.text && !r.nodata) return Object.assign({}, r, { text: N ? N.safe(r.text) : r.text, links: r.links || [], private: true }); } catch (_) { /* the next one */ }

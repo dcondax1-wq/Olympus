@@ -355,7 +355,7 @@ function slider(name, t) {
   $('wkIf').textContent = start > t ? `, if trading restarts ${day(start)}` : `, if ${name} is trading`;
   $('wkFrom').textContent = `Tests are not a promise. MFFU also wants 2 traded days and no day above half the profit.`;
   if (O) [['paid', 'J'], ['lost', 'L']].forEach(([k, id]) => O[k].forEach((v, i) => { $(`od${id}${i}`).textContent = v; }));
-  $('odBox').textContent = O ? `Tested chance of a payout by Jan 31: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
+  $('odBox').textContent = O ? `Tested chance of a payout in one month of trading: ${O.paid[0]} in 100 in a market like 2026, ${O.paid[1]} in 100 like 2021-25` : 'The tested odds did not load, so this date is only arithmetic.';
   $('odds').hidden = !O;
   S.oninput = put; put();
 }

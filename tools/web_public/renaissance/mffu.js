@@ -268,7 +268,7 @@
       const sb = el('div', 'stackbar'); sb.setAttribute('role', 'img'); sb.setAttribute('aria-label', 'ESTIMATE: ' + H.pct(M.pass) + ' reach the line, ' + H.pct(M.fail) + ' hit the floor first, ' + H.pct(M.open) + ' still going after ' + M.days + ' trading days');
       for (const [c, f] of [['p', M.pass], ['f', M.fail], ['o', M.open]]) { const i = el('i', c); i.style.width = (f * 100).toFixed(1) + '%'; sb.appendChild(i); }
       s3.appendChild(sb);
-      if (H.etDate(Date.now() / 1000) < '2027-01-05') s3.appendChild(el('p', 'note', 'Trading is paused until Jan 5: these chances count trading days, so the clock is stopped.'));
+      if (H.etDate(Date.now() / 1000) < '2027-02-01') s3.appendChild(el('p', 'note', 'Trading is off until you say so: these chances count trading days, so the clock is stopped.'));
       const lg = el('div', 'legend');
       for (const [c, txt] of [['p', 'reach ' + (a.stage === 'funded' ? 'the payout line' : 'the target') + ' ' + H.pct(M.pass)], ['f', 'hit the floor first ' + H.pct(M.fail)], ['o', 'still going ' + H.pct(M.open)]]) {
         const sp = el('span'); sp.appendChild(el('i', c)); sp.appendChild(document.createTextNode(txt)); lg.appendChild(sp);   // the dot's colour = hq.css .legend i.p/.f/.o (light / dark)

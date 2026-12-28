@@ -151,12 +151,12 @@
     hook.atlasOnly = null;
     if (!on) return false;
     const r = AO.rows[mkt], A = Object.entries(r.accounts || {}), left = 1 - AO.tax;
-    $('aoH').textContent = 'ATLAS alone from ' + day(AO.from);
+    $('aoH').textContent = 'If ATLAS alone were on';
     seg($('aoMkt'), AO.markets, mkt, (k) => { mkt = k; try { localStorage.setItem('plan.mkt', k); } catch (e) { /* no storage */ } draw(); });
     const big = $('aoBig'); big.textContent = usd(r.usd_month); big.appendChild(el('small', null, ' a month'));
     $('aoNote').textContent = 'Average over 6 months if you say yes to ATLAS and the market is like the one picked above. The middle run is lower: ' + usd(r.p50_6m / 6) + ' a month. After MFFU\'s cut, no new evals bought. ' + usd(r.net_month) + ' a month is left after the 30% tax pot.';
     kv($('aoSum'), [['6 months in all: bad 10 in 100 / middle / good 10 in 100', usd(r.p10_6m) + ' / ' + usd(r.p50_6m) + ' / ' + usd(r.p90_6m)],
-      ['Any payout by Jan 31', pct(r.pay_jan) + (mkt !== 'REF' && AO.rows.H1 && AO.rows.H2 ? ' (Jan-Jun and Jul-Dec 2026 together: the 39 in 100 above)' : '')], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
+      ['Any payout in the first 4 weeks of trading', pct(r.pay_jan) + (mkt !== 'REF' && AO.rows.H1 && AO.rows.H2 ? ' (Jan-Jun and Jul-Dec 2026 together: the 39 in 100 above)' : '')], ['No payout at all in 6 months', pct(r.no_pay_6m)]]);
     const box = $('aoAcc'); box.textContent = '';
     for (const [, a] of A) {
       const s = el('section'); s.appendChild(el('h3', null, a.name)); s.appendChild(el('p', 'usd', usd(a.usd_6m) + ' in 6 months'));

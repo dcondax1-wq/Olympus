@@ -54,21 +54,21 @@ MIN25 = 250.0                     # owner 2026-11-23: the FIRST payout at MFFU's
 # This week. The lead edits this list (dates ET; "done": True once the owner did it). "status" is worked out from the date.
 WEEK = [
     {"date": "2026-12-24", "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
-     "why": "No trades until Tue Jan 5 (your call). Every account is flat.", "done": False, "auto": True},
+     "why": "Trading is off (your call). Every account is flat.", "done": False, "auto": True},
     {"date": "2026-12-28", "what": "Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC and follow its window",
      "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: "
-            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": False},
+            "the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.", "done": True},
     {"date": "2026-12-31", "what": "Leave the PC and bot on until Thursday 4 PM ET",
      "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. "
             "If the PC is off then, the last day for all 5 accounts is Mon Jan 4, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work).", "done": False},
-    {"date": "2027-01-05", "what": "Decide: trading back on, ATLAS only?",
-     "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False},
+    {"date": "2027-02-01", "what": "The pause is renewed again, unless you want trading back",
+     "why": "The pause ends Mon Feb 1 and Claude renews it before that. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.", "done": False, "auto": True},
 ]
 
 # 2026-12-24: trading is OFF (owner 12-22) and LIT is paused (owner 12-21), but the ladder still promised "50K passes ~Jan 6" and
 # "$4,800 a month by spring" from a run with both on. While "on", undone milestones read "on hold" and carry last night's real odds.
 # The lead edits this when the owner turns trading back on (then re-run payday_plan.py first).
-HOLD = {"on": True, "until": "2027-01-05"}
+HOLD = {"on": True, "until": "2027-02-01"}   # 12-28: owner 12-27 "nothing more than we have to keep the accounts alive" = off past Jan 5 too
 HOLD_DROP = ("buy_r50", "r50_pass", "all5", "spring")   # owner 12-21: no new evals until one is lost, no Rapid 50K
 # Chance by Jan 31 from a Jan 5 start, ATLAS alone, from the bot's OWN size functions: {name: {"2026": [reached, lost or stuck], "2021-25": ..}}
 # in 100. 2026-12-24 evening: replaced the s-jan-start table, whose test skipped every trade too big for the account (the bot takes 1
@@ -536,12 +536,12 @@ def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds:
             if m["id"] == "pay1":
                 o = hold_odds("ATLAS funded", odds)
                 m.update(status="next", what="First payout: ATLAS's funded 25K", detail=payout_text(rows)
-                         + (f" If ATLAS trades again from {back}: {odds_text(o, 'account lost').format(do='get there')}." if o else ""))
+                         + (f" If ATLAS were on all January: {odds_text(o, 'account lost').format(do='get there')}." if o else ""))
             elif m["id"] in names:
                 key, nm = names[m["id"]]
                 o, need = hold_odds(nm, odds), hole_text(rows.get(key))
                 m["detail"] = ((f"Needs {need}. " if need else "")
-                               + (f"With ATLAS alone from {back}: {odds_text(o, 'account lost or too low to trade').format(do='pass')}." if o else ""))
+                               + (f"With ATLAS alone, on all January: {odds_text(o, 'account lost or too low to trade').format(do='pass')}." if o else ""))
             else:
                 m["detail"] = "Only after that account passes and is funded. No date until trading is back on."
         elif m["id"] == "buy_r25":
@@ -552,7 +552,7 @@ def on_hold(doc: dict, rows: dict | None = None, hold: dict | None = None, odds:
            "no new eval until one is lost, and stop buying if the business falls $300 below its best.")
     L.sort(key=lambda m: (m["status"] != "done", order.get(m["id"], 1)))
     return {**doc, "ladder": L, "hold": {"until": h["until"]}, "bad_case": bad,
-            "note": f"Trading is OFF until {back} at the earliest (your call) and Zlarior's strategy (LIT) is paused, so there are no dates here. "
+            "note": f"Trading is OFF until you say so (your call; the pause is set to {back} and gets renewed) and Zlarior's strategy (LIT) is paused, so there are no dates here. "
                     "The odds come from 1,000 runs per market (research, not a promise)."}
 
 
@@ -563,8 +563,8 @@ def payout_lines(P: dict | None = None) -> dict:
     """accounts.json 'payout' text per account, from the SAME payday run as the Goals ladder (2026-11-20: they disagreed)."""
     if P is None and HOLD.get("on"):                    # trading off: no payout dates on My Accounts either
         o = hold_odds("ATLAS funded")
-        off = f"on hold: trading is off until {when(HOLD['until'], False)} at the earliest (your call)"
-        return {k: off + (f"; then about {o[0][0]} in 100 for the first payout by Jan 31 in a 2026-like market, {o[0][1]} in 100 in a 2021-25-like one"
+        off = "on hold: trading is off until you say so"
+        return {k: off + (f"; on all January it would be about {o[0][0]} in 100 for the first payout by Jan 31 in a 2026-like market, {o[0][1]} in 100 in a 2021-25-like one"
                           if k == "atlas" and o else "") for k in PAYDAY_KEYS.values()}
     P = P if P is not None else _load(PAYDAY)
     A = (((P.get("rows") or {}).get(MKT) or {}).get("accounts")) or {}

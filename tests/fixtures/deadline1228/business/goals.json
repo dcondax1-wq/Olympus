@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "updated": "2026-12-26",
+ "built_by": "tools/money/goals_build.py",
+ "market": "2026 Jul-Oct-like",
+ "note": "Trading is OFF until Jan 5 at the earliest (your call) and Zlarior's strategy (LIT) is paused, so there are no dates here. The odds come from 1,000 runs per market (research, not a promise).",
+ "now": [
+  [
+   "Zlarior (Builder 50K)",
+   "$51,238, $1,762 to pass, $1,158.90 of room [PC last report, Dec 23 15:11 ET]",
+   "eval"
+  ],
+  [
+   "Zlarior 25K #2 (Builder 25K)",
+   "$25,155, $1,345 to pass, $273.82 of room [PC last report, Dec 23 15:11 ET]",
+   "eval"
+  ],
+  [
+   "ATLAS (Builder 25K)",
+   "$429 profit (MFFU counts from $0), $546.04 of room. First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. [PC last report, Dec 23 15:11 ET]",
+   "funded"
+  ],
+  [
+   "Rapid EOD 25K",
+   "$25,238, $1,262 to pass, $852.42 of room [PC last report, Dec 23 15:11 ET]",
+   "eval"
+  ],
+  [
+   "Rapid EOD 25K #2",
+   "$24,886, $1,614 to pass, $866.14 of room [PC last report, Dec 23 15:11 ET]",
+   "eval"
+  ]
+ ],
+ "pc": "PC: off by your choice (2026-12-26). The numbers above are its last report (Dec 23 15:11 ET), not live.",
+ "week": [
+  {
+   "date": "2026-12-24",
+   "when": "Dec 24",
+   "what": "Christmas Eve: futures stop at 13:15 ET, closed Friday. The PC is off, nothing to do",
+   "why": "No trades until Tue Jan 5 (your call). Every account is flat.",
+   "status": "next",
+   "auto": true
+  },
+  {
+   "date": "2026-12-28",
+   "when": "Dec 28",
+   "what": "Monday, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work): double-click START_BOT.bat on the PC and follow its window",
+   "why": "MFFU can close an account after 7 days without a trade. Last day Mon Dec 28: ATLAS 25K and Rapid EOD 25K. Last day Tue Dec 29: the 50K, 25K #2 and Rapid #2. Trading stays paused; the bot only places the 1-contract keep-alive, by itself, 3:33-3:48 PM ET. First check NinjaTrader is logged in and lists all 5 accounts. BOTS_BACK.bat is not enough: you stopped the bot, so it comes back unarmed.",
+   "status": "later"
+  },
+  {
+   "date": "2026-12-31",
+   "when": "Dec 31",
+   "what": "Leave the PC and bot on until Thursday 4 PM ET",
+   "why": "Monday's trades start a new 7 days. The bot sends the next keep-alive by itself Thu Dec 31 at 3:33 PM ET. If the PC is off then, the last day for all 5 accounts is Mon Jan 4, by 2:45 PM ET (before 3:15 PM ET is the last moment that can still work).",
+   "status": "later"
+  },
+  {
+   "date": "2027-01-05",
+   "when": "Jan 5",
+   "what": "Decide: trading back on, ATLAS only?",
+   "why": "The pause ends Tue Jan 5. Zlarior's strategy (LIT) stays off either way. Nothing starts without your words.",
+   "status": "later"
+  }
+ ],
+ "ladder": [
+  {
+   "id": "atlas_funded",
+   "date": "2026-11-17",
+   "what": "ATLAS passed the Builder 25K: now funded",
+   "detail": "Passed at $26,946.10 (target $26,500). It trades the funded 25K by itself.",
+   "when": "Nov 17",
+   "status": "done"
+  },
+  {
+   "id": "buy_r25",
+   "date": "2026-11-19",
+   "what": "Buy the Rapid EOD 25K ($97.20 with CLUB)",
+   "detail": "Bought Nov 19 for $97.20 (your receipt); first trades Nov 20.",
+   "usd": -97.2,
+   "when": "Nov 19",
+   "status": "done"
+  },
+  {
+   "id": "pay1",
+   "date": "2027-01-12",
+   "what": "First payout: ATLAS's funded 25K",
+   "detail": "ATLAS's funded 25K (PC last report, Dec 23 15:11 ET): First payout: $250 at $1,350 ($921 to go). Then $1,000 at $2,100. If ATLAS trades again from Jan 5: about 39 in 100 to get there by Jan 31 in a 2026-like market, 9 in 100 in a 2021-25-like one; account lost first: 11 and 32 in 100.",
+   "when": "on hold",
+   "status": "next"
+  },
+  {
+   "id": "z50_pass",
+   "date": "2027-01-06",
+   "what": "Zlarior 50K passes",
+   "detail": "Needs $1,762 more with $1,158.90 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 36 in 100 to pass by Jan 31 in a 2026-like market, 6 in 100 in a 2021-25-like one; account lost or too low to trade first: 2 and 17 in 100.",
+   "when": "on hold",
+   "status": "later"
+  },
+  {
+   "id": "z25_pass",
+   "date": "2027-01-18",
+   "what": "Zlarior 25K #2 passes",
+   "detail": "Needs $1,345 more with $273.82 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 19 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one; account lost or too low to trade first: 64 and 85 in 100.",
+   "when": "on hold",
+   "status": "later"
+  },
+  {
+   "id": "r25_pass",
+   "date": "2027-01-28",
+   "what": "Rapid EOD 25K passes",
+   "detail": "Needs $1,262 more with $852.42 of room (PC last report, Dec 23 15:11 ET). With ATLAS alone from Jan 5: about 4 in 100 to pass by Jan 31 in a 2026-like market, 2 in 100 in a 2021-25-like one.",
+   "when": "on hold",
+   "status": "later"
+  },
+  {
+   "id": "z50_pay",
+   "date": "2027-02-25",
+   "what": "First payout: Zlarior's funded 50K",
+   "detail": "Only after that account passes and is funded. No date until trading is back on.",
+   "when": "on hold",
+   "status": "later"
+  },
+  {
+   "id": "r25_pay",
+   "date": "2027-03-09",
+   "what": "First payout: Rapid EOD 25K",
+   "detail": "Only after that account passes and is funded. No date until trading is back on.",
+   "when": "on hold",
+   "status": "later"
+  },
+  {
+   "id": "n25_pay",
+   "date": "2027-03-30",
+   "what": "First payout: Zlarior's 25K #2",
+   "detail": "Only after that account passes and is funded. No date until trading is back on.",
+   "when": "on hold",
+   "status": "later"
+  }
+ ],
+ "bad_case": "If the market is like 2021-25: about $0 a month comes in, and ATLAS alone rarely gets to a payout and can lose an account. Your rule caps the cost: no new eval until one is lost, and stop buying if the business falls $300 below its best.",
+ "rules": [
+  [
+   "Don't trade the accounts by hand",
+   "The bot sizes every trade to the room left. A hand trade can break the max loss or the best-day rule and end the account. To stop, use STOP BOT."
+  ],
+  [
+   "The 7-day rule",
+   "No trade for 7 calendar days and MFFU can close the account; on a funded account all its profit is lost. The bot places a 1-contract keep-alive by itself before the 7 days are up, but only while the PC and the bot are on. Watch holiday weeks."
+  ],
+  [
+   "30% of every payout to the tax pot",
+   "The day a payout lands, move 30% to a separate savings account. A payout that lands January to March is due with the Apr 15, 2027 estimated tax payment (Jan 15 covers 2026 money; trading paid $0 in 2026)."
+  ],
+  [
+   "Strategy changes: you say yes first",
+   "Claude never changes how the bots trade without asking you. You can stop new entries from your phone with /pause in Telegram."
+  ]
+ ],
+ "decisions": [
+  "Start the bot for the keep-alive trades (Mon Dec 28, by 2:45 PM ET; before 3:15 PM ET is the last moment): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
+  "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
+  "ATLAS back on Jan 5, yes or no? (Sun Jan 3, 11 AM ET): Tell Claude yes or no",
+  "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
+  "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
+ ],
+ "sources": [
+  "research/lab/money_plan.json (2026-12-18) + research/lab/payday_plan.json (2026-12-18)",
+  "research/lab/rapid25.json",
+  "business/accounts.json (2026-12-18)",
+  "tools/board.py gather (PC last report, Dec 23 15:11 ET)"
+ ],
+ "hold": {
+  "until": "2027-01-05"
+ }
+}
