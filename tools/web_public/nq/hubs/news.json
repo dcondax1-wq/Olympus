@@ -1,7 +1,7 @@
 {
  "id": "news",
  "title": "News reactions",
- "asof": "2026-12-24T21:41 ET",
+ "asof": "2026-12-27T21:41 ET",
  "headline": "Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts.",
  "today": [
   {
@@ -13,6 +13,11 @@
    "k": "Thu Dec 31 08:30 ET - Jobless claims",
    "v": "15 min: half the time it runs 54+ pts, 4 in 5 under 88; 60 min: 81 / 129 pts",
    "why": "243 past releases. In the first hour half ran less than 81 pts ($162/MNQ) and 4 in 5 less than 129 pts ($258/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both sides of the pre-news 30-min range taken 40%; day range 1.04x ATR. Direction: not forecast (no surprise data)."
+  },
+  {
+   "k": "Mon Jan 04 10:00 ET - ISM manufacturing",
+   "v": "15 min: half the time it runs 97+ pts, 4 in 5 under 139; 60 min: 171 / 228 pts",
+   "why": "61 past releases. In the first hour half ran less than 171 pts ($343/MNQ) and 4 in 5 less than 228 pts ($456/MNQ). First 5-min move continued 48% / faded 43% by 60 min; settles in ~5 min; both sides of the pre-news 30-min range taken 16%; day range 0.99x ATR. Direction: not forecast (no surprise data)."
   },
   {
    "k": "Bot news window",
@@ -876,6 +881,13 @@
    "kind": "claims",
    "also": [],
    "src": "DOL rule (every Thursday 08:30)"
+  },
+  {
+   "date": "2027-01-04",
+   "time": "10:00",
+   "kind": "ism_m",
+   "also": [],
+   "src": "ISM rule (1st business day 10:00)"
   }
  ],
  "bot_window": "Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM (09:30-11:30) with no news filter, so an 08:30 release lands before its NY window and FOMC (14:00) lands after it. The old Liquidity Engine model (engine/model.py) is the one with a news window: no entries 15 min before to 30 min after a high release, none after 13:00 on FOMC days, flat 5 min before.",

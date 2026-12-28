@@ -8,74 +8,75 @@
   "orderflow",
   "edge"
  ],
- "asof": "2026-12-24T21:47:54-05:00",
+ "asof": "2026-12-27T21:54:00-05:00",
  "nightly": {
-  "started": "2026-12-24T21:41:48-05:00",
+  "started": "2026-12-27T21:41:40-05:00",
   "steps": {
    "ofrestore": {
     "ok": true,
     "rc": 0,
-    "s": 1.5,
-    "tail": "store: 0 day(s) restored from branch of-store, 0 seeded from branch of-days; 60 order-flow days here"
+    "s": 5.1,
+    "tail": "store: 0 day(s) restored from branch of-store, 0 seeded from branch of-days; 60 order-flow days here",
+    "kept_old": null
    },
    "hubs": {
     "dayplan": {
      "ok": true,
-     "s": 9.4,
-     "changed": true,
-     "tail": "dayplan: 2026-12-23 09:25 ET (NY)  6323 bytes -> tools/web_public/nq/hubs/dayplan.json"
+     "s": 8.8,
+     "changed": false,
+     "tail": "dayplan: 2026-12-23 09:25 ET (NY)  6645 bytes -> tools/web_public/nq/hubs/dayplan.json"
     },
     "news": {
      "ok": true,
-     "s": 25.0,
+     "s": 18.7,
      "changed": true,
-     "tail": "wrote tools/web_public/nq/hubs/news.json (20583 bytes)"
+     "tail": "wrote tools/web_public/nq/hubs/news.json (21200 bytes)"
     },
     "liquidity": {
      "ok": true,
-     "s": 17.7,
+     "s": 14.5,
      "changed": false,
      "tail": "liquidity hub -> tools/web_public/nq/hubs/liquidity.json (17.6 KB): Dealers lean lower: 27,882.75 (4h fair-value gap) is the most likely visit at 49%, 28,283 th"
     },
     "twins": {
      "ok": true,
-     "s": 2.6,
+     "s": 3.2,
      "changed": true,
      "tail": "twins hub -> tools/web_public/nq/hubs/twins.json (3181 bytes): The bot's memory finds the past trades most like today's, but it does NOT pick winners: in"
     },
     "intermarket": {
      "ok": true,
-     "s": 10.9,
+     "s": 11.3,
      "changed": false,
      "tail": "}"
     },
     "orderflow": {
      "ok": true,
-     "s": 8.6,
-     "changed": true,
+     "s": 9.3,
+     "changed": false,
      "tail": "Wed Dec 23: aggressive buyers (initiative buying), closed ABOVE yesterday's value (VAH 27810.75). Tape patterns: 0 of 9 predict the next hour better than the cl"
     },
     "edge": {
      "ok": true,
-     "s": 0.7,
+     "s": 0.8,
      "changed": false,
      "tail": "edge hub -> /home/user/Olympus/tools/web_public/nq/hubs/edge.json (3445 bytes): Context ranks setups (ATLAS top-third trades won 2.2x as often as the bottom thi"
     }
    },
    "grade": {
     "ok": true,
-    "s": 30.8,
+    "s": 27.4,
     "text": "2026-12-22: the brain called 9 of 12 right (61 of 88 proven calls right over 8 day(s))",
     "tail": "2026-12-22: the brain called 9 of 12 right -> tools/web_public/nq/hubs/today_grade.json"
    },
    "leaks": {
     "ok": true,
-    "s": 0.2,
+    "s": 0.9,
     "tail": "wrote research/leaks/ledger.json + tools/web_public/trading/leaks.json"
    },
    "f7_paper": {
     "ok": true,
-    "s": 0.4,
+    "s": 0.7,
     "tail": "F7 paper: +0 night(s), 0 graded; 0 trades, PF None, net $+0 per MNQ ($+0 at $250 risk), 0 pending"
    },
    "datahubs": {
@@ -87,37 +88,39 @@
     },
     "twin_days": {
      "ok": true,
-     "s": 3.2,
+     "s": 4.2,
      "changed": true,
      "tail": "twin days: 2026-12-23 -> twins 2025-08-26, 2023-02-15, 2023-11-27, 2025-06-09, 2024-05-06; 3 of 5 twins went up the next session; walk-forward 646/1256 (always "
     },
     "crawler": {
      "ok": true,
-     "s": 7.7,
+     "s": 15.5,
      "changed": true,
-     "tail": "crawler: 19 docs, 80 observations, memory 90 (3 updated today); 1 releases ahead, 2 catches; sources {'nq': 'ok', 'fomc': 'ok', 'ust': 'ok', 'sec-msft': 'ok', '"
+     "kept_old": true,
+     "tail": "crawler: 19 docs, 80 observations, memory 90 (1 updated today); 2 releases ahead, 1 catches; sources {'nq': 'ok', 'fomc': 'ok', 'ust': 'ok', 'sec-msft': 'ok', '"
     },
     "spider_signals": {
      "ok": true,
      "s": 0.7,
      "changed": true,
-     "tail": "spider_calls: 460 calls logged (+0), 440 graded, 19 open; weaver 43/76, runner 85/164, hunter 23/39, courier 8/17, tracker 56/100, mole 5/6, spinner 13/19, watc"
+     "tail": "spider_calls: 464 calls logged (+1), 440 graded, 22 open; weaver 43/76, runner 85/164, hunter 23/39, courier 8/17, tracker 56/100, mole 5/6, spinner 13/19, watc"
     },
     "bell": {
      "ok": true,
-     "s": 0.2,
+     "s": 0.3,
      "changed": true,
      "tail": "bell: NQ overnight: +14 points (+0.05%), 27,818.00 to 27,832.00, into 12-23 08:00 ET (the latest bars on file; today's are not in yet). | No big releases today."
     },
     "earnings": {
      "ok": true,
-     "s": 7.3,
+     "s": 6.4,
      "changed": true,
-     "tail": "earnings: 8 companies, 97 prints, avg |NQ move| 1.324% vs 0.944% other nights; next {'tick': 'MSFT', 'd': '2027-01-27', 'label': 'expected'}; sources {'NVDA': '"
+     "kept_old": true,
+     "tail": "earnings: 8 companies, 96 prints, avg |NQ move| 1.334% vs 0.947% other nights; next {'tick': 'MSFT', 'd': '2027-01-27', 'label': 'expected'}; sources {'NVDA': '"
     },
     "rates": {
      "ok": true,
-     "s": 3.1,
+     "s": 2.8,
      "changed": true,
      "tail": "rates: 260 curve days to 2026-12-24, 10y 5.04% 2s10s 19 bp; FOMC next 2027-01-27, latest 2026-12-09 vs 2026-10-28; NQ 24 decision days; sources {'curve': 'ok', "
     },
@@ -129,21 +132,21 @@
     },
     "vol": {
      "ok": true,
-     "s": 1.7,
+     "s": 1.5,
      "changed": true,
      "tail": "vol: VXN 20.1 (calm for NQ, higher than 29% of days since 2021): the options market expects about plus or minus 356 points next session; the curve is calm (cont"
     },
     "events": {
      "ok": true,
-     "s": 0.5,
+     "s": 0.4,
      "changed": true,
-     "tail": "events.json: 12 releases 2026-12-24 -> 2027-01-27, feed ok; Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed De"
+     "tail": "events.json: 19 releases 2026-12-27 -> 2027-01-30, feed ok; Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed De"
     },
     "research": {
      "ok": true,
-     "s": 0.5,
+     "s": 1.8,
      "changed": true,
-     "tail": "research.json: 343 findings, 10 on the live path, 8 this week; 343 research write-ups: 49 kept, 92 rejected, 18 still being tested. 58% of tested ideas failed t"
+     "tail": "research.json: 346 findings, 10 on the live path, 8 this week; 346 research write-ups: 49 kept, 95 rejected, 18 still being tested. 59% of tested ideas failed t"
     },
     "liq_walls": {
      "ok": true,
@@ -153,19 +156,290 @@
     },
     "portfolio": {
      "ok": true,
-     "s": 1.1,
+     "s": 1.2,
      "changed": true,
      "tail": "spider picks: Not enough evidence yet \u00b7 12 signals watched | Followed in the background from the first pick on (thin) -> tools/web_public/nq/hubs/portfolio.json"
+    },
+    "skyline": {
+     "ok": true,
+     "s": 1.5,
+     "changed": false,
+     "tail": "skyline 31655 bytes 2026-12-23 | NQ's busiest price in five years is 15,300 to 15,400; today's block at 28,000 is number 183 of 213. | NQ's 5-minute candles wer"
+    },
+    "magnets": {
+     "ok": true,
+     "s": 0.9,
+     "changed": false,
+     "tail": "{'k': 'low', 'd': '2026-11-20', 't': 1314, 'px': 25252.75, 'printed': 24976.0, 'pts': -2822.0, 'days': 4.06, 'age': 23, 'p': [0.001, 0.019, 0.206]}"
+    },
+    "nqbeat": {
+     "ok": true,
+     "s": 11.9,
+     "changed": false,
+     "tail": "heartbeat: 247 sessions to 2026-12-22 62349 bytes"
+    },
+    "daydna": {
+     "ok": true,
+     "s": 1.8,
+     "changed": false,
+     "tail": "daydna: 1290 regular and 1290 full days to 2026-12-22 23226 bytes"
+    },
+    "seasons": {
+     "ok": true,
+     "s": 28.5,
+     "changed": false,
+     "tail": "seasons: {'month': (0.2466, 0.0236), 'weekday': (0.0002, 0.021), 'hour': (0.0004, 0.0002)} to 2026-12-23 5880 bytes"
+    },
+    "river": {
+     "ok": true,
+     "s": 1.4,
+     "changed": true,
+     "tail": "river: 51 days 2026-09-28 to 2026-12-23, 49 with a shape, 23 KB"
+    },
+    "opening": {
+     "ok": true,
+     "s": 5.0,
+     "changed": true,
+     "tail": "opening: 1290 days 2021-10-18 to 2026-12-22, 109 KB"
+    },
+    "overnight": {
+     "ok": true,
+     "s": 0.8,
+     "changed": false,
+     "tail": "  day_hi, day_lo, day_c, op = np.nanmax(h[:, O930:C16], 1), np.nanmin(l[:, O930:C16], 1), c[:, C16 - 1], o[:, O930]"
+    },
+    "worldclock": {
+     "ok": true,
+     "s": 1.1,
+     "changed": false,
+     "tail": "worldclock: 1290 sessions to 2026-12-22 9968 bytes"
+    },
+    "tradesky": {
+     "ok": true,
+     "s": 12.0,
+     "changed": false,
+     "tail": "tradesky 32677 bytes 2026-12-22 {'id': 'tradesky', 'v': 1, 'asof': '2026-12-22', 'last': '2026-12-22', 'since': '2021-10-19', 'd0': '2021-10-01', 'one': '1,261 "
+    },
+    "graveyard": {
+     "ok": true,
+     "s": 0.7,
+     "changed": true,
+     "tail": "graveyard 38880 bytes 2026-12-26 422 422 ideas tested, 408 dead. 206 of them lost to costs, stopped working or were luck. 151 did not improve the rules we have."
+    },
+    "evals": {
+     "ok": true,
+     "s": 0.0,
+     "changed": false,
+     "tail": "checked 2026-11-17"
+    },
+    "bigmoney": {
+     "ok": true,
+     "s": 2.2,
+     "changed": true,
+     "tail": "Asset managers are net long 74,413 contracts and hedge funds net short 13,777; nobody is at an extreme. | 18175 bytes, 864 weeks"
+    },
+    "auctions": {
+     "ok": true,
+     "s": 4.7,
+     "changed": true,
+     "tail": "The last sale, the 20-year bond on Dec 22, drew bids for 2.80 times what was sold: stronger than usual for that maturity. | 57210 bytes, 519 sales"
+    },
+    "economy": {
+     "ok": true,
+     "s": 1.1,
+     "changed": true,
+     "tail": "Prices are up 3.7% on a year and rising, unemployment is 4.0%, and employers add about 47,000 jobs a month (3-month average), though they cut 6,000 in November."
+    },
+    "release": {
+     "ok": true,
+     "s": 73.2,
+     "changed": true,
+     "tail": "In the first 5 minutes NQ moves about 7 times its usual size on inflation days, 5 times on jobs days and 5 times on Fed days. | 58352 bytes, 164 releases; looks"
+    },
+    "tide": {
+     "ok": true,
+     "s": 5.7,
+     "changed": true,
+     "tail": "The cash the Fed leaves in the system is 5.82 trillion, up 66 billion in 13 weeks. | 19069 bytes, 311 weeks"
+    },
+    "stress": {
+     "ok": true,
+     "s": 5.4,
+     "changed": true,
+     "tail": "Money stress is lower than on 67% of days since 2000. | 66387 bytes, 6830 days"
+    },
+    "web": {
+     "ok": true,
+     "s": 14.5,
+     "changed": true,
+     "tail": "web: /home/user/Olympus/tools/web_public/nq/hubs/web.json to 2026-12-22, 28 KB. Outside stocks, NQ is tied most to junk-bond stress: when it rises by a normal d"
+    },
+    "mood": {
+     "ok": true,
+     "s": 5.2,
+     "changed": true,
+     "tail": "mood: /home/user/Olympus/tools/web_public/nq/hubs/mood.json to 2026-12-22, 21 KB. The 12 markets lean risk-on for NQ. After evenings like this NQ rose the next "
+    },
+    "engine": {
+     "ok": true,
+     "s": 19.2,
+     "changed": true,
+     "tail": "engine: 2026-12-23 60 sessions, 50 KB. 15 companies are about 60% of NQ. In the last 21 sessions Broadcom (+283 points) and Meta (+201 points) pulled up hardest"
+    },
+    "titans": {
+     "ok": true,
+     "s": 10.1,
+     "changed": true,
+     "tail": "titans: 2026-12-03 13 companies, 39 quarters, 52 KB. 13 giants sold $3.96 trillion in a year, kept $1.17 trillion and spent $725 billion on building, up 80%."
+    },
+    "canyon": {
+     "ok": true,
+     "s": 4.1,
+     "changed": false,
+     "tail": "canyon: 32 drops of 10% or more to 2026-12-24 14764 bytes"
+    },
+    "oddsboard": {
+     "ok": true,
+     "s": 38.3,
+     "changed": true,
+     "tail": "{'by': {'fed': {'n': 30, 'hit': 30, 'said': 0.965}, 'cpi': {'n': 36, 'hit': 25, 'said': 0.598}, 'u3': {'n': 42, 'hit': 18, 'said': 0.39}, 'jobs': {'n': 39, 'hit"
+    },
+    "fedvoice": {
+     "ok": true,
+     "s": 9.3,
+     "changed": true,
+     "tail": "The Fed's last statement (Dec 9) reads hot, about the same as the one before; hotter than 63 of the 64 statements since 2019."
+    },
+    "headlines": {
+     "ok": true,
+     "s": 17.3,
+     "changed": true,
+     "tail": "CPI is the loudest: NQ's first 5 minutes are usually 9.2x a normal one. New home sales is close to silent (1.1x)."
+    },
+    "shortside": {
+     "ok": true,
+     "s": 2.5,
+     "changed": true,
+     "tail": "shortside: 0 new files, 1500 days to 2026-12-24, 186 KB"
+    },
+    "insiders": {
+     "ok": true,
+     "s": 7.1,
+     "changed": true,
+     "tail": "insiders: 305 filings read, 72 months to 2026-12-28, 139 KB"
+    },
+    "cryptopulse": {
+     "ok": true,
+     "s": 4.5,
+     "changed": true,
+     "tail": "cryptopulse.json: 135 KB, as of 2026-12-22. Bitcoin and NQ are loosely together: their last 30 days match 0.46 on a scale where 1 is in step and 0 is no link. E"
+    },
+    "dollar": {
+     "ok": true,
+     "s": 13.8,
+     "changed": true,
+     "tail": "dollar.json: 142 KB, as of 2026-12-18. The dollar pulls hardest: worth about 4.1% down in NQ over the last 20 days, yet NQ rose 2.8%. All three together explain"
+    },
+    "localmap": {
+     "ok": true,
+     "s": 2.1,
+     "changed": false,
+     "tail": "localmap: 18889 doors in 2202 squares, 118 KB. Auto shops are the most open trade: 33 of every 100 list a phone but no working website. All trades together: 7 o"
+    },
+    "closemath": {
+     "ok": true,
+     "s": 0.1,
+     "changed": false,
+     "tail": "closemath: At your real prices, $5,000 a month by month 12 takes 15 Call engine clients in the year, or 25 Starter sites."
+    },
+    "expiry": {
+     "ok": true,
+     "s": 6.1,
+     "changed": false,
+     "tail": "expiry: 1283 sessions to 2026-12-23 46004 bytes"
+    },
+    "roundnum": {
+     "ok": true,
+     "s": 12.2,
+     "changed": false,
+     "tail": "roundnum: 1738 touches of the 500s to 2026-12-23 52566 bytes"
+    },
+    "newbiz": {
+     "ok": true,
+     "s": 1.7,
+     "changed": true,
+     "tail": "newbiz: 48292 bytes [2026, 47] {'now': 403870, 'likely': 112880, 'ago': 463980, 'year': 6210890, 'year_before': 5597460, 'per1000': 18.2} {'year': 2023, 'applic"
+    },
+    "trades": {
+     "ok": true,
+     "s": 3.3,
+     "changed": false,
+     "tail": "  Body shops               shops   35252   +1.0% net    +348 pay   68777 wages/shop   487554 wages yoy  -1.2 q -0.1 MD 493 77473"
+    },
+    "margin": {
+     "ok": true,
+     "s": 4.8,
+     "changed": true,
+     "tail": "margin: 2026-11-30 9227 bytes"
+    },
+    "flood": {
+     "ok": true,
+     "s": 6.8,
+     "changed": true,
+     "tail": "flood: 2026-11-30 14740 bytes"
+    },
+    "storm": {
+     "ok": true,
+     "s": 7.3,
+     "changed": true,
+     "tail": "storm.json 14 KB"
+    },
+    "bubble": {
+     "ok": true,
+     "s": 11.1,
+     "changed": true,
+     "tail": "bubble.json 8 KB"
+    },
+    "chips": {
+     "ok": true,
+     "s": 0.1,
+     "changed": false,
+     "tail": "chips: 2026 Q3, 37906 bytes"
+    },
+    "power": {
+     "ok": true,
+     "s": 0.1,
+     "changed": false,
+     "tail": "power: 2026-10, 14567 bytes"
+    },
+    "wallet": {
+     "ok": true,
+     "s": 3.1,
+     "changed": true,
+     "tail": "Americans keep $4.20 of every $100 they take home. Normal over 30 years is $5.60. | 35962 bytes, 143 cards {'save': 4.2, 'norm': 5.6, 'debt': 1361.3, 'debt_m': "
+    },
+    "barrel": {
+     "ok": true,
+     "s": 16.0,
+     "changed": false,
+     "kept_old": true,
+     "tail": "US oil storage holds 423 million barrels, in the middle of the last 5 years for this week. | 55502 bytes, 2308 weeks"
+    },
+    "wall": {
+     "ok": true,
+     "s": 4.3,
+     "changed": true,
+     "tail": "wall: 58 hubs on 9 shelves, 45 with a live fact, data to 2026-12-28, 26 KB"
     }
    },
    "stocks": {
     "ok": true,
-    "s": 191.9,
+    "s": 182.0,
     "tail": "{\"status\": \"pending_prices\", \"ranks\": 10, \"steps\": {\"universe\": \"453 members\", \"prices\": \"Tiingo not answering with data yet (HTTP 403 {\\\"detail\\\":\\\"Invalid tok"
    }
   },
   "ok": true,
   "failed": [],
-  "finished": "2026-12-24T21:47:54-05:00"
+  "finished": "2026-12-27T21:54:00-05:00"
  }
 }
