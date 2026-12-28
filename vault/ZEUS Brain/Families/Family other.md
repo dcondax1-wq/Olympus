@@ -7,11 +7,12 @@ type: "family"
 
 # Research family: other
 
-> [!abstract] 182 write-ups
-> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 81
+> [!abstract] 183 write-ups
+> adopt-candidate 16, finding 14, info 17, promising 14, rejected 40, research 82
 
 | Date | Write-up | Verdict |
 |---|---|---|
+| 2026-12-27 | [[why-tests-lose-2026-12-27\|Why our strategy tests keep losing, and what to build instead]] | research |
 | 2026-12-23 | [[s-prop-payouts-2026-12-23\|Strategies judged by payouts]] | research |
 | 2026-12-23 | [[s-overnight-2026-12-23\|Globex session strategies]] | research |
 | 2026-12-23 | [[s-ibext-2026-12-23\|s-ibext]] | research |
