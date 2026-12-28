@@ -36,7 +36,7 @@ plus spread (about 1.9c). Two follow-ups, one version each:
 - **B. Patient buying (makers pay no fee here).** Same signal; rest a buy at Kalshi's best bid on our side for one minute, 14 to 7 minutes left, when our chance is 1c or more above that price. Filled only if a trade in the next minute
   printed at least 1c through our price (Kalshi's minute high / low). One fill a window. Control: the same resting buys with the push's sign flipped, and with no signal.
 
-## The big exam (written Mon 12-28, 11:29 ET by the commit clock, before one of these quotes was fetched)
+## The big exam (written Mon 12-28, 11:28 ET by the commit clock, before one of these quotes was fetched)
 Follow-up A so far: on the biggest pushes the bets did +0.1c (1,761, pick block) and +2.9c (201, check block) after fees, where random ones lose 1.9c; both ranges include 0. Kalshi's own archive holds every KXBTC15M window since
 Dec 10 2025 (32,181 up to Nov 19 2026) with each minute's bid, ask, high and low. **Exam block: closes Dec 11 2025 - Sep 17 2026 (about 26,500 windows), never looked at by any study of ours.**
 - The push model is trained again so that it has not seen the exam in any way: windows closing before Jun 1 2025, stopped on Jun 1 - Dec 1 2025. Same inputs and settings. Frozen before the quotes arrive.
