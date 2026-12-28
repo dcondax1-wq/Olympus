@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-27 19:03 ET",
+ "built": "2026-12-27 22:02 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-21",
@@ -10,7 +10,7 @@
   "complete": true,
   "sessions_done": 5
  },
- "pc": "PC last reported Dec 27 12:56 ET",
+ "pc": "PC last reported Dec 27 21:57 ET",
  "accounts": [
   {
    "key": "zlarior",
@@ -200,16 +200,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 166,
+  "n": 176,
   "items": [
-   "Version tags for the weekly Kalshi and pillars numbers",
-   "Weekly learning 2026-12-27",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Finder round 12-27 18:30 ET: ledger line, Kalshi paper run",
-   "Opening film with the name: a crystal storm builds OLYMPUS behind the summit",
-   "Finder round 15:30 ET Sunday: tonight's bot start checked in the code, Kalshi paper run, ledger",
-   "Finder round 12:30 ET Sunday: PC back on and up to date, Kalshi paper run, ledger"
+   "Land hubs-nightly-20261227: 7 data hubs rebuilt; phone cache tag moved",
+   "Hubs nightly 2026-12-27: rebuild 7 hubs (12-23 still not gradable)",
+   "Finder round 12-27 21:30 ET: ledger line, Kalshi paper run",
+   "Opening film with the name is live; site data from the publish",
+   "Version tags for the weekly Kalshi and pillars numbers",
+   "Weekly learning 2026-12-27"
   ]
  },
  "next": {
@@ -440,12 +440,10 @@
    "src": "Decide card"
   }
  ],
- "missing": [
-  "PC live numbers: last report Dec 27 12:56 ET"
- ],
+ "missing": [],
  "sources": {
   "trades": "PC status post, trade log",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 27 12:56 ET"
+  "board_pc": "Dec 27 21:57 ET"
  }
 }
