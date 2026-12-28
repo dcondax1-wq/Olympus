@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-28 15:38 ET",
+ "built": "2026-12-28 16:55 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-28",
@@ -10,7 +10,7 @@
   "complete": false,
   "sessions_done": 1
  },
- "pc": "PC last reported Dec 28 3:56 ET",
+ "pc": "PC: no report reached the cloud",
  "accounts": [
   {
    "key": "zlarior",
@@ -18,7 +18,7 @@
    "plan": "MFFU Builder 50K",
    "stage": "eval",
    "end": 51238.28,
-   "src": "PC live, Dec 28 3:56 ET",
+   "src": "PC last report, Dec 28 3:56 ET",
    "room": 1159.18,
    "to_pass": 1761.72,
    "trades": 0,
@@ -44,7 +44,7 @@
    "plan": "MFFU Builder 25K (funded)",
    "stage": "funded",
    "end": 25429.18,
-   "src": "PC live, Dec 28 3:56 ET",
+   "src": "PC last report, Dec 28 3:56 ET",
    "room": 546.22,
    "to_pass": null,
    "trades": 0,
@@ -69,7 +69,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": 25238.2,
-   "src": "PC live, Dec 28 3:56 ET",
+   "src": "PC last report, Dec 28 3:56 ET",
    "room": 852.0,
    "to_pass": 1261.8,
    "trades": 0,
@@ -95,7 +95,7 @@
    "plan": "MFFU Rapid EOD 25K",
    "stage": "eval",
    "end": 24885.98,
-   "src": "PC live, Dec 28 3:56 ET",
+   "src": "PC last report, Dec 28 3:56 ET",
    "room": 866.0,
    "to_pass": 1614.02,
    "trades": 0,
@@ -121,7 +121,7 @@
    "plan": "MFFU Builder 25K",
    "stage": "eval",
    "end": 25154.92,
-   "src": "PC live, Dec 28 3:56 ET",
+   "src": "PC last report, Dec 28 3:56 ET",
    "room": 273.0,
    "to_pass": 1345.08,
    "trades": 0,
@@ -162,7 +162,7 @@
    "exp_usd_week": 123.0,
    "plan_usd_month": 2656.0,
    "verdict": "paused",
-   "why": "Trading is off until Jan 5 (your call)."
+   "why": "Trading is off until Feb 1 (your call)."
   },
   {
    "name": "ATLAS",
@@ -183,7 +183,7 @@
    "exp_usd_week": 23.0,
    "plan_usd_month": 500.0,
    "verdict": "paused",
-   "why": "Trading is off until Jan 5 (your call)."
+   "why": "Trading is off until Feb 1 (your call)."
   }
  ],
  "light": {
@@ -191,16 +191,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 68,
+  "n": 77,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Site and JARVIS: trading is off until Feb 1 or his word, no more 'back on Jan 5'; JARVIS knows the...",
+   "Pause renewed to Feb 1 (keep-alive on), owner 12-27: only the keep-alives; sender for the PC's own...",
+   "Finder round 15:30: ledger, state, reward paper test, site data",
    "Hand trades move the 7-day clocks at the one source; JARVIS says the strategies are off; last PC...",
    "Bitcoin result: say where each rule's cost comes from",
-   "Bitcoin 15-minute big exam read once: both rules fail, closed",
-   "site data from the 12:41 ET publish",
-   "Home: a day traded by hand no longer asks for a trade; midday paper rounds",
-   "AI desk batch 1: nine paper bets, reviewer kept all; Home ideas and prompter noted"
+   "Bitcoin 15-minute big exam read once: both rules fail, closed"
   ]
  },
  "next": {
@@ -219,14 +219,12 @@
    "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
    "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
   ],
-  "steps": [
-   "Decide: trading back on, ATLAS only?"
-  ]
+  "steps": []
  },
  "pace": {
   "usd_month": null,
   "basis": "hold",
-  "line": "No pace: trading is off until Jan 5 (your call). This week's trades came to $0 on the practice accounts, all before the pause. That is not cash: only a payout is."
+  "line": "No pace: trading is off until Feb 1 (your call). This week's trades came to $0 on the practice accounts, all before the pause. That is not cash: only a payout is."
  },
  "twins": {
   "to": "2026-12-23",
@@ -300,11 +298,11 @@
   }
  ],
  "missing": [
-  "PC live numbers: last report Dec 28 3:56 ET"
+  "PC live numbers: the PC has not reported here"
  ],
  "sources": {
   "trades": "trade log",
   "plan_updated": "2026-12-18",
-  "board_pc": "Dec 28 3:56 ET"
+  "board_pc": null
  }
 }
