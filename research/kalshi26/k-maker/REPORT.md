@@ -45,6 +45,14 @@ Kalshi's reward money is the only thing that can pay for it. On paper it looks l
 with rewards minus fills above 0 for `$100 crowd` and more good days than bad. No real order before that; the owner decides then.
 Kill it when: 3 days in a row are negative, the promised sum falls under $5 a day per $100, or the program is changed.
 
+## Paper days so far
+| Days closed | $100 crowd (main rule) | $100 anywhere | $1000 crowd | $1000 anywhere |
+|---|---|---|---|---|
+| 1: Sat 12-26 18:03 to Mon 12-28 10:14 ET (40 h, one look only) | rewards $0.89, 36 fills -$18.24 = **-$17.35** | $11.10 - $26.67 = -$15.57 | $21.54 - $164.45 = -$142.91 | $53.64 - $441.57 = -$387.93 |
+
+Read day 1 with care: nobody looked for 40 hours, and a program that ended in between counts $0 of rewards, so the rewards are too low. The fills are real public trades and marked at today's bid.
+It is a negative day all the same (1 of the 3 in a row that kill it). From 12-28 on: a look every finder round.
+
 ## Files
 `PREREG.md` (rules and every change with its time), `fetch.py`, `sim.py`, `live.py`, `rewards.py`, `forward.py`, `paper.py`, `results.json`, `bets.json` (simulated fills; `result` null = no result yet, `mark` = today's bid),
 `typical_queue.json`, `kalshilab/models/maker.py` (queue, fee and reward maths), `tests/test_w26_k_maker.py`. No strategy file was added: the lab's engine buys at the ask and cannot rest an order.
