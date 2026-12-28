@@ -3,8 +3,11 @@ import sys,json,math,random,collections
 FEE=lambda p:.035*p*(1-p)
 def game(t):
     a=t.split('-'); return a[1] if len(a)>1 else t
-def load(cf,lf):
-    Q={}; R=[]; C=collections.Counter()
+def load(cf,lf,ff=None):
+    """ff: first-price files (part 3): price and size of the first traded minute instead of the last trade"""
+    Q={}; R=[]; C=collections.Counter(); FP={}
+    for f in (ff.split(',') if ff else []):
+        for l in open(f): FP.update(json.loads(l)['q'])
     for f in lf.split(','):
         for l in open(f): w=json.loads(l); Q[w['t']]=w['q']
     seen=set()
@@ -29,6 +32,10 @@ def load(cf,lf):
                     if k<=b or k-b>.10 or b<=0: ok=False; break
                     m=(b+k)/2; fair*=m if side=='yes' else 1-m
                 if not ok: C['leg price missing or wide']+=1; continue
+                if ff:
+                    x=FP.get(tk)
+                    if not x or not x[0]: C['no trade in the first 5 minutes']+=1; continue
+                    p,v=float(x[0]),float(x[2])
                 C['priced']+=1; R.append(dict(tk=tk,d=w['day'],p=p,s=s,v=v,n=len(legs),fair=fair,k=legs[0][0].split('-')[0],nfl=all(a.startswith('KXNFLGAME') for a,_ in legs)))
     return R,C
 def fills(R,m):
@@ -49,7 +56,7 @@ def row(n,F):
     e=[f for f in F if f['d']%2==0]; o=[f for f in F if f['d']%2]; a,b=rng(F); N=len(F)
     print(f"{n:34s} n {N:5d} our price {sum(f['o'] for f in F)/N:.3f} fair {sum(f['fair'] for f in F)/N:.3f} won by buyer {sum(f['s'] for f in F)/N:.3f} | per $1 locked {res(F):+.3f} ({a:+.3f}..{b:+.3f}) even {res(e):+.3f} odd {res(o):+.3f}")
 if __name__=='__main__':
-    R,C=load(sys.argv[1],sys.argv[2]); print(dict(C)); M=(.03,.05,.10,.15,.20)
+    R,C=load(sys.argv[1],sys.argv[2],sys.argv[3] if len(sys.argv)>3 else None); print(dict(C)); M=(.03,.05,.10,.15,.20)
     print('\nIs the fair price right? (every priced combo)')
     for a,b in((0,.02),(.02,.05),(.05,.1),(.1,.2),(.2,.4),(.4,1)):
         x=[r for r in R if a<=r['fair']<b]

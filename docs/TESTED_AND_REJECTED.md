@@ -567,6 +567,8 @@
   +0.5-1R, BE at 0.75/0.9R, stop at the first 1m/5m highs: 103 variants, none better in both 2026 halves (the 2-ATR candle exit
   after 0.9R: today +$168 vs -$437 but H1 -$9.1k / H2 -$2.3k; first 1m highs H1 +$29k / H2 -$13k PF 0.75). 2026 had 0
   trades that went 0.9-1R then stopped before 2026-10-28. Nothing changes.
+- **Selling Kalshi parlays / combos (2026-12-27, `research/kalshi27-combos/RESULT.md`):** 60,002 real parlays: buyers lose 19c per $1 (10c by money), the seller side wins on both halves of the days. But our own offer (legs' fair price +3 to +20%)
+  wins only the bets the fast desks avoid: picked +5% = +5.6% even days, -4.3% odd days per $1 locked. The first price is just 4-7% above fair. Closed; same-game parlays not tested.
 - **Diversifier search (2026-10-26, `diversifier-search.md`, `tools/div_search.py` / `div_stack.py`, runs `div_*`):** the
   VXN-normalised initial-balance breakout is dead (0/24 settings positive in all four spans). The noise-area intraday momentum
   (Zarattini 2024) is REAL as futures trading (paper rule and joint pick `na_vm125_1000_n99_fixed` positive in H1 / H2 / 2025 /

@@ -1,4 +1,4 @@
-"""python3 account.py <combos> <legs> <m> [start $] [first day] [last day]: a small account that answers parlay requests with offer = fair x (1+m). Money stays locked until the parlay closes.
+"""python3 account.py <combos> <legs> <first prices> <m> [start $] [first day] [last day]: a small account that answers parlay requests with offer = fair x (1+m). Money stays locked until the parlay closes.
 Only the sampled 5-second windows are seen (2 minutes of every day), so the number of requests is not the limit; money is."""
 import sys,json,datetime as dt,collections,random
 from offer import *
@@ -18,14 +18,14 @@ def run(F,start,cap=.10,per=1,seed=None,share=1.):
         peak=max(peak,eq); dd=min(dd,eq-peak); hist[f['d']]=round(eq,2)
     return eq,n,dd,hist
 if __name__=='__main__':
-    cf,lf,m=sys.argv[1],sys.argv[2],float(sys.argv[3]); start=float(sys.argv[4]) if len(sys.argv)>4 else 100.; a=int(sys.argv[5]) if len(sys.argv)>5 else 0; b=int(sys.argv[6]) if len(sys.argv)>6 else 99
+    cf,lf,ff,m=sys.argv[1],sys.argv[2],sys.argv[3],float(sys.argv[4]); start=float(sys.argv[5]) if len(sys.argv)>5 else 100.; a=int(sys.argv[6]) if len(sys.argv)>6 else 0; b=int(sys.argv[7]) if len(sys.argv)>7 else 99
     seen=set(); T={}
     for f in cf.split(','):
         for l in open(f):
             w=json.loads(l)
             for x in w['m']:
                 if x[0] not in seen: seen.add(x[0]); T[x[0]]=(w['t'],ts(x[6]),[game(g) for g,_ in x[10]])
-    R,_=load(cf,lf); F=sorted([dict(f,t=T[f['tk']][0],end=T[f['tk']][1],games=T[f['tk']][2]) for f in fills(R,m) if a<=f['d']<=b],key=lambda f:f['t'])
+    R,_=load(cf,lf,ff); F=sorted([dict(f,t=T[f['tk']][0],end=T[f['tk']][1],games=T[f['tk']][2]) for f in fills(R,m) if a<=f['d']<=b],key=lambda f:f['t'])
     print(f'{len(F)} bets our price would win; days {a}-{b}')
     for cap in(.05,.10,.20):
         for sh in(1.,.25):
