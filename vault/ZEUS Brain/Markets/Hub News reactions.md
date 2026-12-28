@@ -5,7 +5,7 @@ tags:
   - hub/news
 type: "hub"
 hub: "news"
-date: "2026-12-24"
+date: "2026-12-27"
 ---
 
 # Data hub: News reactions
@@ -66,11 +66,12 @@ date: "2026-12-24"
 
 - **Wed Dec 30 14:00 ET - FOMC minutes**: not enough past releases to say (Fewer than 8 past releases of this kind on file, so no usual size is given. Expect a jump, but do not assume how big.)
 - **Thu Dec 31 08:30 ET - Jobless claims**: 15 min: half the time it runs 54+ pts, 4 in 5 under 88; 60 min: 81 / 129 pts (243 past releases. In the first hour half ran less than 81 pts ($162/MNQ) and 4 in 5 less than 129 pts ($258/MNQ). First 5-min move continued 49% / faded 37% by 60 min; settles in ~10 min; both ...)
+- **Mon Jan 04 10:00 ET - ISM manufacturing**: 15 min: half the time it runs 97+ pts, 4 in 5 under 139; 60 min: 171 / 228 pts (61 past releases. In the first hour half ran less than 171 pts ($343/MNQ) and 4 in 5 less than 228 pts ($456/MNQ). First 5-min move continued 48% / faded 43% by 60 min; settles in ~5 min; both sides ...)
 - **Bot news window**: LIT and ATLAS: none (they trade through releases) (Live LIT does not pause for news (engine/lit_brief.py): a sweep made by the release still counts, and price can run through the level and the stop in seconds. ATLAS trades London and NY AM ...)
 
 _Method: Event study on NQ 1m/5m futures bars at every dated US release on the calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14)._
 
-_As of 2026-12-24T21:41 ET._
+_As of 2026-12-27T21:41 ET._
 
 Each release type also has its own note: [[ZEUS News]].
 

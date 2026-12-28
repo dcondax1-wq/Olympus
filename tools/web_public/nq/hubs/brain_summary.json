@@ -1,13 +1,13 @@
 {
  "v": 1,
- "asof": "2026-12-25T21:04:02-05:00",
+ "asof": "2026-12-27T21:54:00-05:00",
  "total": 1579,
  "areas": [
   {
    "id": "markets",
    "label": "Markets",
    "n": 36,
-   "new7": 20
+   "new7": 15
   },
   {
    "id": "trading",
@@ -19,7 +19,7 @@
    "id": "research",
    "label": "Research",
    "n": 445,
-   "new7": 66
+   "new7": 67
   },
   {
    "id": "business",
@@ -42,6 +42,18 @@
    "day": "2026-12-27"
   },
   {
+   "area": "markets",
+   "text": "Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts.",
+   "from": "Data hub: News reactions",
+   "day": "2026-12-27"
+  },
+  {
+   "area": "markets",
+   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
+   "from": "Data hub: Twins (trade memory)",
+   "day": "2026-12-27"
+  },
+  {
    "area": "research",
    "text": "The finder loop logged 7 entries: 5 fixed.",
    "from": "Finder loop ledger",
@@ -61,20 +73,8 @@
   },
   {
    "area": "markets",
-   "text": "Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts.",
-   "from": "Data hub: News reactions",
-   "day": "2026-12-24"
-  },
-  {
-   "area": "markets",
    "text": "Gamma is positive (+5.1 bn), 6 days in a row: dealers calm moves down; after readings like this NQ's next day usually ranged 347 to 591 points.",
    "from": "Data hub: Gamma field",
-   "day": "2026-12-24"
-  },
-  {
-   "area": "markets",
-   "text": "The bot's memory finds the past trades most like today's, but it does NOT pick winners: in honest walk-forward tests the twins' average did not rank the live strategy or the second strategy trades, so read it as...",
-   "from": "Data hub: Twins (trade memory)",
    "day": "2026-12-24"
   },
   {
@@ -111,16 +111,16 @@
  "lessons": [
   {
    "text": "It never worked: less than +0.5R in our favour before the stop. 196 of the 2026 losing trades had this reason.",
-   "day": "2026-12-25"
+   "day": "2026-12-27"
   },
   {
    "text": "It worked (+0.5R or more), then turned and lost. 85 of the 2026 losing trades had this reason.",
-   "day": "2026-12-25"
+   "day": "2026-12-27"
   },
   {
    "text": "Late: the day had already moved 1 daily ATR or more before the entry. 81 of the 2026 losing trades had this reason.",
-   "day": "2026-12-25"
+   "day": "2026-12-27"
   }
  ],
- "headline": "Olympus' brain: 1,579 linked notes, 98 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
+ "headline": "Olympus' brain: 1,579 linked notes, 94 new this week. Latest: Next up: FOMC minutes 2026-12-30 14:00 ET - not enough past releases to say how NQ reacts."
 }

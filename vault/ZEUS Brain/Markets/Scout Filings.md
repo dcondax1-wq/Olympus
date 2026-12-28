@@ -74,10 +74,4 @@ date: "2026-12-19"
 - **TSLA 10-Q**: Operating margin 3%, against 6% a year ago. _(3% operating)_
 - **TSLA 10-Q**: Tesla revenue 28.0 bn, flat on the year. _(flat y/y)_
 
-## Catches (what changed)
-
-> [!tip] Broadcom revenue grew 67% on the year in its latest filing.
-> Fast growth at an NQ heavyweight can move the whole index.
-> Seen 2026-12-16
-
 Back to [[ZEUS Markets]] · [[ZEUS Home]]
