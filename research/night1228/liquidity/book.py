@@ -26,7 +26,7 @@ def tcsv(m, W, name):
         c = csv.writer(h); c.writerow(["time_in_ET", "time_out_ET", "side", "price_in", "stop", "target", "price_out", "out_by", "usd_1MNQ_after_costs"])
         for w in W:
             if "fill" in w: r = [f(m.B.t[w["i"]]), f(m.B.t[w["x"]]), w["s"], w["fill"], w["stop"], w["tp"] or "", w["px"], w["why"], round(w["usd"], 2)]
-            else: r = [f(w["t"]), f(w["tx"]), w["s"], w["px0"] + w["s"], w["stop"], w["tp"], "", w["why"], round(w["usd"], 2)]
+            else: r = [f(w["t"]), f(w["tx"]), w["s"], w["px0"] + w["s"], w["stop"], w["tp"], w["px0"] + w["s"] + w["s"] * (w["usd"] + E.COMM) / m.pv, w["why"], round(w["usd"], 2)]
             r[2] = "long" if r[2] == 1 else "short"; r[3:7] = [round(float(v), 2) if v != "" else "" for v in r[3:7]]; c.writerow(r)
 
 if __name__ == "__main__":

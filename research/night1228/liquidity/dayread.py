@@ -4,9 +4,10 @@ import numpy as np
 import liq as E, grid as R, checks as K, extra as X
 sys.path.insert(0, os.path.join(E.ROOT, "tools")); import div_search as S
 
-def states(m, sym="NQ", vm=1.0):
+def states(m, sym="NQ", vm=1.0, B=None):
     """per bar: trend side at the last half-hour check (0 inside the band, nan before 10:00 / no band), and the band of that side"""
-    if sym == "NQ": B = S.D()
+    if B is not None: pass
+    elif sym == "NQ": B = S.D()
     else:
         rd = S.pd.read_csv; S.pd.read_csv = lambda p, *a, **k: rd(p.replace("NQ_5m", "ES_5m") if isinstance(p, str) else p, *a, **k)
         try: B = S.Days()
