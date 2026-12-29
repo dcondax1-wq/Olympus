@@ -1,0 +1,25 @@
+{
+ "v": 1, "lane": "ag-industry", "day": "2026-12-28",
+ "pick": "roofing", "runner_up": "kitchen, bath and basement remodelers",
+ "buyer": "Owner of a small licensed Maryland roofing company within 35 miles of Frederick, good reviews, and no website, a dead one or a weak one",
+ "offer": {"name": "Get found, get called", "pricebook_id": "callengine", "setup": 500, "monthly": 299, "min_months": 3, "to_try": 1397, "first_year": 4088,
+  "includes": ["a one-page call site in the storm look, with the license number and a call button", "the Google profile kept fresh", "review requests to every customer", "every review answered", "a monthly proof report: calls and taps counted"],
+  "not_included": ["answering calls", "ads", "a promised number of leads", "a promised Google rank"], "second_sale": "starter ($1,500 + $79 a month)"},
+ "reasons": ["One Maryland roof is about $14,000; the first year with us is $4,088", "Roofers pay $99 to $228 for one lead; $299 a month is one to three leads", "243 callable Maryland roofers within 35 miles, about 98 with no, dead or weak website", "December to February is their slow season; replacement searches rise 17% January to March", "The storm roof is our strongest sample and it is ready"],
+ "weakest_point": "Most crowded trade for agencies, and a national firm sells an all-in package at $249 a month with no build fee; we have no past clients",
+ "score": {"roofing": 76.8, "remodeling": 74.7, "hvac": 72.6, "decks_fence": 72.6, "landscaping": 71.6, "painting": 71.6, "roofing_first_in_shaken_runs_pct": 28.4},
+ "roofers": {"all_35mi": 398, "maryland": 266, "md_callable": 243, "md_callable_20mi": 77, "no_site_on_map": 42, "sites_opened": 130, "dead_or_parked": 13, "readable": 98, "weak": 20, "web_gap_pct": 40, "shops_with_gap": 98, "gap_if_no_dead_site_was_real_pct": 34},
+ "calls": {"plan": 200, "worst": 600, "per_day": 15, "start": "2027-01-04", "200_done_by": "2027-01-22", "chance_at_200_pct": 70, "basis": "guess: 15% reached x 20% look x 20% buy; call centers need 142 dials per appointment"},
+ "switch_if": "after 150 dials and 20+ owner talks fewer than 3 agree to look, or more than half already have someone",
+ "page": {
+  "samples": ["storm", "roofer"],
+  "headline_ideas": ["Your next roof is worth $14,000. Can they find you?", "We only work with roofers.", "Good roofers. Easy to find. Easy to call."],
+  "public_lines": [
+   {"t": "A new asphalt roof in Maryland averages about $14,000", "src": "https://modernize.com/roof/cost-calculator/maryland"},
+   {"t": "Roofers pay about $228 for one lead from search ads, the most of 16 home trades", "src": "https://localiq.com/blog/home-services-search-advertising-benchmarks/"},
+   {"t": "Only 52% of callers to home service companies reach a person", "src": "https://invoca.com/reports/the-invoca-home-services-lead-conversion-benchmarks-report-2026"}],
+  "private_only": ["counts of local roofers and of weak sites", "the score table", "the call math", "the rival's price"],
+  "never_write": ["free roof", "we cover your deductible", "we handle your insurance claim", "guaranteed leads", "#1 on Google", "any client, review or result we do not have"],
+  "must_have": ["the roofer's MHIC license number on every roofing site", "\"sample\" on every sample"]},
+ "owner_yes_no": "First three roofers start at $0 instead of $500, still $299 a month for 3 months, if we may show their numbers? Advice: yes. Until then show $500 + $299."
+}

@@ -87,7 +87,7 @@ def main():
         L += [lead(10, "Nobody Knows Plumbing", "plumbing", "(301) 555-0110", "Myersville"), lead(11, "Old Reviews Roofing", "roofing", "(301) 555-0111", "Myersville")]
         B.wj(P.leads, {"leads": L, "count": 11})
         keys = {"roofing": "roofing", "HVAC": "hvac", "plumbing": "plumbing", "electrical": "electrical", "painting": "painting", "landscaping": "landscaping"}
-        P.proven = os.path.join(t, "proven.json")
+        P.proven, P.focus = os.path.join(t, "proven.json"), os.path.join(t, "no-focus.json")      # every trade; the focus itself is checked below
         pr = {x["name"]: proof(x, keys[x["trade"]]) for x in L if x["name"] not in ("Mary Miller", "Maybe Painting", "Nobody Knows Plumbing")}
         pr["Old Reviews Roofing"]["newest"] = "2025-10-01"
         B.wj(P.proven, {"shops": list(pr.values())})
@@ -114,6 +114,11 @@ def main():
             return 80_000
         R.judge, R.keep_pictures = judge, pictures
         try:
+            B.wj(P.focus, {"focus": "roofing"})
+            one, d0 = [x["clean"] for x in R.candidates(P, R.load(P), DAY)], P.focus
+            P.focus = os.path.join(t, "no-focus.json")
+            os.remove(d0)
+            check("b. with the focus on roofing (agency/focus.json) only proven roofers are built; without it every proven trade", one == ["Good Roofing"] and len(R.candidates(P, R.load(P), DAY)) > 3, one)
             got = R.make(P, DAY, 5, say=quiet)
             names = sorted(i["name"] for i in got)
             check("b. do-not-contact, person names, unsure and taken shops are out; a failed draft makes room for the next one", names == ["Far Lawn Care", "Good Roofing", "Second Electric", "Warm Heating"], names)

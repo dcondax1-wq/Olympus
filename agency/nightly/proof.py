@@ -40,7 +40,7 @@ def _age(day, today):
         return 10 ** 6
 
 
-def problems(r: dict | None, today: dt.date) -> list:
+def problems(r: dict | None, today: dt.date, sites=SITE_OK) -> list:
     """[] = this shop may get a draft and a call. Everything that is missing counts against it."""
     if not r:
         return ["no proof of life on file"]
@@ -58,7 +58,7 @@ def problems(r: dict | None, today: dt.date) -> list:
     rx = TRADE_WORDS.get(r.get("trade_key") or "")
     if not rx or not re.search(rx, " ".join(r.get("trade_seen") or []), re.I):
         out.append("the listing does not say this trade")
-    if r.get("own_site") not in SITE_OK:
+    if r.get("own_site") not in sites:
         out.append("has a website, or nobody checked")
     if not r.get("site_checked"):
         out.append("no note on how the website was looked for")

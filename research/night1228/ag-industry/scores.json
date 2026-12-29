@@ -1,0 +1,417 @@
+{
+ "weights": {
+  "job": 3,
+  "pays": 2,
+  "owner": 2,
+  "reach": 2,
+  "gap": 2,
+  "open_field": 2,
+  "quick_proof": 2,
+  "winter": 2,
+  "legal": 1,
+  "samples": 1
+ },
+ "note": "judgement scores except reach and gap",
+ "trades": {
+  "roofing": {
+   "total": 76.8,
+   "wins_pct": 28.4,
+   "top3_pct": 63.3,
+   "md_callable": 243,
+   "web_gap_pct": 40,
+   "md_with_gap": 97,
+   "scores": {
+    "job": 5,
+    "pays": 5,
+    "owner": 4,
+    "open_field": 1,
+    "quick_proof": 4,
+    "winter": 4,
+    "legal": 3,
+    "samples": 5,
+    "reach": 4,
+    "gap": 3
+   }
+  },
+  "remodeling": {
+   "total": 74.7,
+   "wins_pct": 18.2,
+   "top3_pct": 48.8,
+   "md_callable": 299,
+   "web_gap_pct": 45,
+   "md_with_gap": 135,
+   "scores": {
+    "job": 5,
+    "pays": 4,
+    "owner": 4,
+    "open_field": 3,
+    "quick_proof": 2,
+    "winter": 4,
+    "legal": 4,
+    "samples": 2,
+    "reach": 4,
+    "gap": 4
+   }
+  },
+  "hvac": {
+   "total": 72.6,
+   "wins_pct": 13.0,
+   "top3_pct": 38.2,
+   "md_callable": 295,
+   "web_gap_pct": 49,
+   "md_with_gap": 145,
+   "scores": {
+    "job": 4,
+    "pays": 4,
+    "owner": 3,
+    "open_field": 2,
+    "quick_proof": 4,
+    "winter": 3,
+    "legal": 4,
+    "samples": 5,
+    "reach": 4,
+    "gap": 4
+   }
+  },
+  "decks_fence": {
+   "total": 72.6,
+   "wins_pct": 9.2,
+   "top3_pct": 32.1,
+   "md_callable": 67,
+   "web_gap_pct": 39,
+   "md_with_gap": 26,
+   "scores": {
+    "job": 5,
+    "pays": 4,
+    "owner": 4,
+    "open_field": 3,
+    "quick_proof": 3,
+    "winter": 4,
+    "legal": 4,
+    "samples": 4,
+    "reach": 2,
+    "gap": 3
+   }
+  },
+  "landscaping": {
+   "total": 71.6,
+   "wins_pct": 11.3,
+   "top3_pct": 33.3,
+   "md_callable": 405,
+   "web_gap_pct": 53,
+   "md_with_gap": 213,
+   "scores": {
+    "job": 3,
+    "pays": 3,
+    "owner": 4,
+    "open_field": 3,
+    "quick_proof": 3,
+    "winter": 4,
+    "legal": 4,
+    "samples": 3,
+    "reach": 5,
+    "gap": 4
+   }
+  },
+  "painting": {
+   "total": 71.6,
+   "wins_pct": 10.2,
+   "top3_pct": 30.8,
+   "md_callable": 123,
+   "web_gap_pct": 68,
+   "md_with_gap": 84,
+   "scores": {
+    "job": 3,
+    "pays": 3,
+    "owner": 5,
+    "open_field": 4,
+    "quick_proof": 4,
+    "winter": 3,
+    "legal": 4,
+    "samples": 1,
+    "reach": 3,
+    "gap": 5
+   }
+  },
+  "plumbing": {
+   "total": 68.4,
+   "wins_pct": 2.2,
+   "top3_pct": 11.8,
+   "md_callable": 202,
+   "web_gap_pct": 35,
+   "md_with_gap": 71,
+   "scores": {
+    "job": 3,
+    "pays": 4,
+    "owner": 3,
+    "open_field": 2,
+    "quick_proof": 5,
+    "winter": 3,
+    "legal": 4,
+    "samples": 4,
+    "reach": 4,
+    "gap": 3
+   }
+  },
+  "electrical": {
+   "total": 67.4,
+   "wins_pct": 2.3,
+   "top3_pct": 11.5,
+   "md_callable": 220,
+   "web_gap_pct": 52,
+   "md_with_gap": 114,
+   "scores": {
+    "job": 3,
+    "pays": 3,
+    "owner": 4,
+    "open_field": 3,
+    "quick_proof": 4,
+    "winter": 3,
+    "legal": 4,
+    "samples": 1,
+    "reach": 4,
+    "gap": 4
+   }
+  },
+  "concrete_paving": {
+   "total": 66.3,
+   "wins_pct": 1.3,
+   "top3_pct": 7.2,
+   "md_callable": 151,
+   "web_gap_pct": 35,
+   "md_with_gap": 53,
+   "scores": {
+    "job": 4,
+    "pays": 2,
+    "owner": 4,
+    "open_field": 5,
+    "quick_proof": 4,
+    "winter": 3,
+    "legal": 4,
+    "samples": 1,
+    "reach": 3,
+    "gap": 2
+   }
+  },
+  "auto_repair": {
+   "total": 66.3,
+   "wins_pct": 2.4,
+   "top3_pct": 10.7,
+   "md_callable": 1237,
+   "web_gap_pct": 52,
+   "md_with_gap": 643,
+   "scores": {
+    "job": 2,
+    "pays": 1,
+    "owner": 4,
+    "open_field": 4,
+    "quick_proof": 3,
+    "winter": 3,
+    "legal": 4,
+    "samples": 5,
+    "reach": 5,
+    "gap": 4
+   }
+  },
+  "tree": {
+   "total": 65.3,
+   "wins_pct": 0.4,
+   "top3_pct": 3.1,
+   "md_callable": 87,
+   "web_gap_pct": 42,
+   "md_with_gap": 37,
+   "scores": {
+    "job": 3,
+    "pays": 2,
+    "owner": 5,
+    "open_field": 4,
+    "quick_proof": 5,
+    "winter": 3,
+    "legal": 4,
+    "samples": 1,
+    "reach": 2,
+    "gap": 3
+   }
+  },
+  "auto_detailing": {
+   "total": 64.2,
+   "wins_pct": 0.9,
+   "top3_pct": 5.2,
+   "md_callable": 118,
+   "web_gap_pct": 60,
+   "md_with_gap": 71,
+   "scores": {
+    "job": 1,
+    "pays": 1,
+    "owner": 5,
+    "open_field": 4,
+    "quick_proof": 4,
+    "winter": 2,
+    "legal": 5,
+    "samples": 5,
+    "reach": 3,
+    "gap": 5
+   }
+  },
+  "garage_door": {
+   "total": 63.2,
+   "wins_pct": 0.3,
+   "top3_pct": 2.1,
+   "md_callable": 49,
+   "web_gap_pct": 60,
+   "md_with_gap": 29,
+   "scores": {
+    "job": 3,
+    "pays": 3,
+    "owner": 3,
+    "open_field": 3,
+    "quick_proof": 5,
+    "winter": 3,
+    "legal": 4,
+    "samples": 1,
+    "reach": 1,
+    "gap": 5
+   }
+  },
+  "restoration": {
+   "total": 61.1,
+   "wins_pct": 0.0,
+   "top3_pct": 0.5,
+   "md_callable": 103,
+   "web_gap_pct": 35,
+   "md_with_gap": 36,
+   "scores": {
+    "job": 4,
+    "pays": 5,
+    "owner": 3,
+    "open_field": 2,
+    "quick_proof": 3,
+    "winter": 3,
+    "legal": 3,
+    "samples": 1,
+    "reach": 3,
+    "gap": 2
+   }
+  },
+  "cleaning": {
+   "total": 60.0,
+   "wins_pct": 0.1,
+   "top3_pct": 0.8,
+   "md_callable": 476,
+   "web_gap_pct": 54,
+   "md_with_gap": 256,
+   "scores": {
+    "job": 1,
+    "pays": 2,
+    "owner": 4,
+    "open_field": 3,
+    "quick_proof": 3,
+    "winter": 3,
+    "legal": 5,
+    "samples": 1,
+    "reach": 5,
+    "gap": 4
+   }
+  },
+  "law": {
+   "total": 60.0,
+   "wins_pct": 0.0,
+   "top3_pct": 0.3,
+   "md_callable": 1171,
+   "web_gap_pct": 41,
+   "md_with_gap": 481,
+   "scores": {
+    "job": 5,
+    "pays": 5,
+    "owner": 1,
+    "open_field": 1,
+    "quick_proof": 1,
+    "winter": 3,
+    "legal": 1,
+    "samples": 3,
+    "reach": 5,
+    "gap": 3
+   }
+  },
+  "pool": {
+   "total": 57.9,
+   "wins_pct": 0.0,
+   "top3_pct": 0.2,
+   "md_callable": 66,
+   "web_gap_pct": 46,
+   "md_with_gap": 30,
+   "scores": {
+    "job": 4,
+    "pays": 2,
+    "owner": 3,
+    "open_field": 3,
+    "quick_proof": 2,
+    "winter": 3,
+    "legal": 4,
+    "samples": 1,
+    "reach": 2,
+    "gap": 4
+   }
+  },
+  "dental": {
+   "total": 55.8,
+   "wins_pct": 0.0,
+   "top3_pct": 0.1,
+   "md_callable": 1031,
+   "web_gap_pct": 23,
+   "md_with_gap": 241,
+   "scores": {
+    "job": 4,
+    "pays": 4,
+    "owner": 1,
+    "open_field": 1,
+    "quick_proof": 2,
+    "winter": 3,
+    "legal": 2,
+    "samples": 5,
+    "reach": 5,
+    "gap": 1
+   }
+  },
+  "med_spa": {
+   "total": 53.7,
+   "wins_pct": 0.0,
+   "top3_pct": 0.0,
+   "md_callable": 138,
+   "web_gap_pct": 37,
+   "md_with_gap": 51,
+   "scores": {
+    "job": 3,
+    "pays": 4,
+    "owner": 2,
+    "open_field": 1,
+    "quick_proof": 3,
+    "winter": 3,
+    "legal": 1,
+    "samples": 3,
+    "reach": 3,
+    "gap": 3
+   }
+  },
+  "pest": {
+   "total": 51.6,
+   "wins_pct": 0.0,
+   "top3_pct": 0.0,
+   "md_callable": 57,
+   "web_gap_pct": 39,
+   "md_with_gap": 22,
+   "scores": {
+    "job": 2,
+    "pays": 3,
+    "owner": 3,
+    "open_field": 3,
+    "quick_proof": 4,
+    "winter": 2,
+    "legal": 4,
+    "samples": 1,
+    "reach": 1,
+    "gap": 3
+   }
+  }
+ }
+}

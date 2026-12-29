@@ -783,6 +783,7 @@ AREAS["agency"].append("pricebook")      # day-caller2 2026-11-21: one price boo
 AREAS["agency"].append("agency_dashboard")   # night-1217-agency: the tab before 12-28 on the bot's real agency_bot.json (renaissance/agency-all.html + agencybot*.js; browser part)
 AREAS["agency"].append("agency_one")       # night-1228-ag-page: the Agency tab, one trade and the first client (renaissance/agency.html + agency-one*.js; browser part = tests/test_agency_one.cjs)
 AREAS["agency"].append("agency_bot")       # night-1217-agency: the nightly agency bot (agency/bot.py: leads -> site check -> score -> drafts -> pipeline, never sends)
+AREAS["agency"].append("agency_focus")     # night-1228-ag-kit: one trade near home (agency/focus.py) + the roofing kit and its papers
 AREAS["agency"].append("trade_scripts")   # day-caller2 2026-11-22: per-trade call scripts
 AREAS["money"].append("money_pipeline")     # day-a11y 2026-11-22: the MONEY PIPELINE (business/pipeline.html + agency/pipeline.py) + the Corvette fund
 AREAS["pc"] += ["clockfix"]        # 2026-11-22: FIX_CLOCK.bat + OlympusClock task + the schtasks fallback (engine/go.sync_clock, self_heal.fix_clock)

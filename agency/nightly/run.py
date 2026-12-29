@@ -33,6 +33,7 @@ import tempfile
 from agency import bot as B
 from agency.nightly import flag as FL
 from agency.nightly import looks as LK
+from agency import focus as F  # noqa: E402
 from agency.nightly import proof as PR
 from agency.nightly import words as W
 
@@ -56,7 +57,7 @@ class Paths:
         self.web, self.priv = web, priv
         self.f, self.out = os.path.join(web, "f"), os.path.join(web, "nightly")
         self.doc, self.leads, self.sheet = os.path.join(self.out, "data.json"), os.path.join(priv, "leads.json"), os.path.join(priv, "websites.json")
-        self.proven = PR.FILE
+        self.proven, self.focus = PR.FILE, F.FILE
 
 
 def load(P) -> dict:
@@ -91,8 +92,11 @@ def candidates(P, d, today, reject=(), limit=4000) -> list:
     used = {x[0] for x in d["used"]} | set(reject)
     names = {B.name_key(x[2]) for x in d["used"] if len(x) > 2}
     blocks, state = B.blocklists(), B.rj(os.path.join(P.priv, "state.json")) or {}
-    out = []
-    for L in PR.leads(pool, today, P.proven):
+    out, fx = [], F.setting(path=P.focus)                                      # agency/focus.json: one trade, nearest first
+    rows = PR.leads(pool, today, P.proven)
+    if fx:
+        rows = sorted((L for L in rows if L["key"] == fx["key"]), key=lambda L: L.get("miles") if L.get("miles") is not None else 999)
+    for L in rows:
         ids = {L["id"], *(L["proof"].get("also") or [])}
         if ids & used or B.name_key(L["clean"]) in names or B.excluded({**L, "also": list(ids)}, blocks, state):
             continue

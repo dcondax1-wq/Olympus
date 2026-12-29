@@ -36,6 +36,12 @@ def static():
     check("a. the price is the price book's", (o["setup"], o["monthly"], o["min_months"]) == (b["setup"], b["monthly"], b["min_months"]), o)
     says = json.dumps(CFG)
     check("a. no price is typed into the words: they come from the offer (only the price of a roof is a figure from outside)", set(re.findall(r"\$[\d,]+", says)) == {"$14,000"}, re.findall(r"\$[\d,]+", says))
+    kit = json.loads(AK.read(os.path.join(AK.ROOT, "agency", "roofing_kit.json")))
+    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.lower().replace(" with {agency}", "").replace("{home}", CFG["home"])).strip()
+    mine = {k: plain(" ".join([CFG["say"]["hello"], CFG["say"]["fact"][k], CFG["say"]["look"]])) for k in ("none", "down", "weak")}
+    check("a. the words, the price and the three tries are the sales kit's (agency/roofing_kit.json; the agency name stays out until he picks one)", mine == {x["id"]: plain(x["say"]) for x in kit["openers"]}
+          and [kit["offer"][k] for k in ("setup", "monthly", "min_months")] == [o["setup"], o["monthly"], o["min_months"]] and kit["rules"]["try_days"] == CFG["try_days"] and kit["rules"]["per_day"] == CFG["day_goal"]
+          and [f["say"] for f in next(x for x in kit["openers"] if x["id"] == "weak")["facts"]] == [f["say"] for f in CFG["facts"]], (mine, kit["openers"]))
     check("a. nothing a roofer may not promise is in the words", not re.search(r"free roof|deductible|insurance claim|guarantee|#1|number one|our clients|other clients", says, re.I))
     check("a. the trade file holds no phone, email or street", not re.search(r"\d{3}[-. ]\d{4}|@|\b\d+ [A-Z]\w+ (St|Street|Ave|Rd|Road)\b", says))
     check("a. the sample, its pictures and its films are there", all(os.path.isfile(os.path.join(AK.WEB, "agency/demos", p)) for p in

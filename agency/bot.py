@@ -59,7 +59,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 
-VERSION = "1.0"
+from agency import focus as F  # noqa: E402 - one trade near home (agency/focus.json)
+
+VERSION = "1.1"
 PRIVATE_DIR = os.environ.get("AGENCY_BOT_HOME") or os.path.join(ROOT, "data", "agency_bot")
 PUBLIC_OUT = os.path.join(ROOT, "tools", "web_public", "renaissance", "agency_bot.json")
 TOWNS_TOP = os.path.join(ROOT, "tools", "web_public", "agency")
@@ -896,9 +898,10 @@ def book() -> dict:
 
 
 def package_for(L: dict, bk: dict) -> dict:
-    """no site / down / weak -> Starter site; a working site -> Call engine (Google profile + reviews). Prices: agency/pricebook.json"""
+    """no site / down / weak -> Starter site; a working site -> Call engine (Google profile + reviews); the focus trade (agency/focus.json) always
+    gets the Call engine, the one offer of its kit. Prices: agency/pricebook.json"""
     site = L.get("site") or need_of(L)[1]
-    pid = "callengine" if site in ("ok", "dated", "unknown") and L["verdict"] == "has_site" else "starter"
+    pid = "callengine" if L.get("focus") or site in ("ok", "dated", "unknown") and L["verdict"] == "has_site" else "starter"
     p = bk["packages"].get(pid) or {"name": "Starter site", "setup": 1500, "monthly": 79}
     return {"id": pid, "name": p.get("name"), "setup": int(p.get("setup") or 0), "monthly": int(p.get("monthly") or 0),
             "first_year": int(p.get("setup") or 0) + 12 * int(p.get("monthly") or 0)}
@@ -981,7 +984,7 @@ def draft_for(L: dict, cfg: dict, bk: dict, today: dt.date) -> dict:
         subject = f"{L['name']} on Google Maps"
     m1 = (f"Hi,\n\n{hook} When someone nearby needs {a_an(one)}, they search on their phone and call the first one that shows {wants}."
           f"\n\n{ask}\n\nThanks,\n{me['first']}\n{me['agency']} \u00b7 {me['phone']}")
-    f1 = (f"Hi,\n\nOne more note about {L['name']}. {price}\n\nIf you'd like the free sample first, just reply \"yes\" and I'll send it over this week."
+    f1 = (f"Hi,\n\nOne more note about {L['name']}. {price}\n\nIf you'd like the free {'sample' if pk['id'] == 'starter' else 'check'} first, just reply \"yes\" and I'll send it over this week."
           f"\n\nThanks,\n{me['first']}")
     f2 = (f"Hi,\n\nI'll leave it here so I don't fill your inbox. If you ever want that free sample homepage for {L['name']}, reply any time "
           f"and I'll put it together.\n\nThanks,\n{me['first']}")
@@ -1054,19 +1057,19 @@ def seed_from_public(state: dict, path: str) -> int:
     doc = rj(path, {}) or {}
     if doc.get("kind") != "agency-bot" or state.get("leads"):
         return 0
-    n = 0
+    n, back = 0, {str(r[0]) for r in doc.get("rested") or [] if isinstance(r, list) and r}      # these rows know the day and why
     for it in list(doc.get("queue") or []) + [t for t in doc.get("top") or [] if t.get("stage") not in (None, "pool")]:
         lid, stg = str(it.get("id") or ""), str(it.get("stage") or "")
-        if not lid or stg not in STAGE_IDS or lid in state.setdefault("leads", {}):
+        if not lid or stg not in STAGE_IDS or lid in back or lid in state.setdefault("leads", {}):
             continue
         t = (str(it.get("made") or doc.get("day") or "")[:10] or dt.date.today().isoformat()) + "T00:00:00Z"
         state["leads"][lid] = {"stage": stg, "since": t, "first_seen": t, "history": [[t, None, stg, "seed", "from the last public file"]],
                                "biz": {k: it.get(k) for k in ("name", "town", "trade", "site", "score", "website")}}
         n += 1
     for row in doc.get("rested") or []:             # ids only: a stepped-back lead is not offered as new tomorrow
-        if isinstance(row, list) and len(row) == 2 and str(row[0]) not in state.setdefault("leads", {}):
+        if isinstance(row, list) and len(row) in (2, 3) and str(row[0]) not in state.setdefault("leads", {}):
             t = str(row[1])[:10] + "T00:00:00Z"
-            state["leads"][str(row[0])] = {"stage": "rested", "since": t, "first_seen": t, "history": [[t, None, "rested", "seed"]]}
+            state["leads"][str(row[0])] = {"stage": "rested", "since": t, "first_seen": t, "history": [[t, None, "rested", "seed"] + ([F.NOTE + "from the last public file"] if len(row) == 3 else [])]}
             n += 1
     if n:
         state["seeded_from"] = str(doc.get("made") or "")
@@ -1110,9 +1113,9 @@ def next_step(e: dict, L: dict | None, today: dt.date) -> str:
     return ""
 
 
-def first_dollar(counts: dict, me: dict, bk: dict, queue_n: int, top_call: int) -> list:
+def first_dollar(counts: dict, me: dict, bk: dict, queue_n: int, top_call: int, fx: dict | None = None) -> list:
     """the steps from tonight to the first deposit, in order; the first unfinished one is 'now'"""
-    st = bk["packages"].get("starter") or {"setup": 1500, "monthly": 79}
+    st = bk["packages"].get("callengine" if fx else "starter") or {"name": "Starter site", "setup": 1500, "monthly": 79}
     dep = round(st.get("setup", 1500) * bk.get("deposit_pct", 50) / 100)
     sent = sum(counts.get(k, 0) for k in ("sent", "replied", "call", "won", "lost"))
     steps = [
@@ -1129,6 +1132,13 @@ def first_dollar(counts: dict, me: dict, bk: dict, queue_n: int, top_call: int) 
         {"id": "deposit", "who": "you", "done": counts.get("won", 0) > 0,
          "text": f"First yes: collect the {money(dep)} deposit (50%). That is the first $."},
     ]
+    if fx:                                                  # one trade, by phone: look, call, show it in person
+        by = {s["id"]: s for s in steps}
+        by["approve"]["text"] = f"Approve or skip the {queue_n} drafts waiting (about 1 minute each)." if queue_n else f"Look up the nearest {fx['many']} on your private sheet (about 1 minute each)."
+        by["settings"]["text"] = "Tell Claude your first name, the agency's name, its email and a mailing address (every sales email needs them by law)."
+        by["send"]["text"] = f"Call the ones that pass: 15 {fx['many']} a day, 10 to 12 or 2 to 4, nearest first."
+        by["reply"]["text"] = "Get a day and a time to show the sample in person. Ten minutes."
+        by["call"]["text"] = f"In person: show the sample, then the one price: {money(st.get('setup'))} + {money(st.get('monthly'))}/mo."
     for s in steps:
         if not s["done"]:
             s["now"] = True
@@ -1252,7 +1262,7 @@ def offers_public(bk: dict) -> list:
                     "best_for": "Owners who like the site but not the upfront price"}] if nu else [])
 
 
-def today_html(day: str, area: dict, drafts: list, leads_by_id: dict, state: dict, me: dict, steps: list) -> str:
+def today_html(day: str, area: dict, drafts: list, leads_by_id: dict, state: dict, me: dict, steps: list, look: str = "") -> str:
     """the owner's PRIVATE approval sheet (data/agency_bot/today.html): every draft as a copy block, tel: links; never published"""
     esc = lambda s: _html.escape(str(s or ""), quote=True)  # noqa: E731
     cards = []
@@ -1290,9 +1300,9 @@ color:#15171a;font:600 15px system-ui,sans-serif;text-decoration:none;margin:4px
 .btn{{background:#1d5fd1;color:#fff;border-color:#1d5fd1}}.btn2{{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;
 border-radius:10px;border:1px solid #c9cedb;background:#fff;color:#1d4fb0;font:600 15px system-ui,sans-serif;text-decoration:none;margin:4px 8px 4px 0}}.warn{{color:#8a3b00;font-size:14px}}summary{{min-height:44px;display:flex;align-items:center;gap:8px;padding:6px 0;line-height:1.35;cursor:pointer;font-weight:600;list-style:none}}summary::-webkit-details-marker{{display:none}}summary::before{{content:'\u25b8';color:#1d5fd1}}details[open]>summary::before{{content:'\u25be'}}
 ol li.done{{color:#4a5060;text-decoration:line-through}}ol li.now{{font-weight:700}}.to{{font-size:14px;color:#4a5060}}code{{font-size:13px}}
-</style></head><body><main><h1>Today's drafts: {esc(area['label'])}</h1>
+</style></head><body><main><h1>{esc("Today's calls" if look else "Today's drafts: " + area['label'])}</h1>
 <p class=s>PRIVATE: phones, emails and drafts. Do not upload or share this file. {esc(NEVER)}</p>
-<h2>Next steps to the first $</h2><ol>{st}</ol>{''.join(cards) or '<p>No drafts waiting.</p>'}
+{''.join(cards) + look if look else ''}<h2>Next steps to the first $</h2><ol>{st}</ol>{'' if look else ''.join(cards) or '<p>No drafts waiting.</p>'}
 <p class=s>{esc(CREDIT)}</p></main><script>
 document.addEventListener('click',function(e){{var b=e.target.closest('[data-copy]');if(!b)return;var p=b.previousElementSibling;
 if(p&&navigator.clipboard){{navigator.clipboard.writeText(p.textContent).then(function(){{b.textContent='Copied';}});}}}});
@@ -1326,6 +1336,11 @@ def run(args) -> int:
     today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
     area = AREAS[args.area]
     priv = args.private_dir
+    try:
+        fx = F.setting(getattr(args, "focus", None))           # agency/focus.json: one trade near home, or None = every trade
+    except ValueError as e:
+        print(f"[NO] {e}")
+        return 2
     os.makedirs(priv, exist_ok=True)
     state = rj(os.path.join(priv, "state.json")) or new_state()
     if state.get("kind") != "olympus-agency":
@@ -1347,6 +1362,8 @@ def run(args) -> int:
     clat, clon = area["center"]
     for L in leads:
         L["miles"] = round(meters(clat, clon, L["lat"], L["lon"]) / 1609.344, 1) if L["lat"] is not None else None
+        L["focus"] = F.wanted(L, fx)
+    rank = lambda L: F.order(L, rank_key)  # noqa: E731 - the focus first and nearest first, then the old order
     say(f"  {found} rows -> {len(leads)} businesses ({merged} duplicates folded)")
 
     # 3. never contact
@@ -1378,7 +1395,7 @@ def run(args) -> int:
             apply_check(L, c)
     for L in pool:
         L["score"], L["why"] = score(L)
-    pool.sort(key=rank_key)
+    pool.sort(key=rank)
     todo = []
     if args.network and args.check > 0:
         for L in pool:                       # best first: the check budget goes to the leads most likely to be drafted
@@ -1410,7 +1427,7 @@ def run(args) -> int:
     if args.network and args.guess > 0:
         for L in pool:
             L["score"], L["why"] = score(L)
-        pool.sort(key=rank_key)
+        pool.sort(key=rank)
         gtodo = [L for L in pool if L["verdict"] == "none" and not _fresh((cache.get("guess:" + L["id"]) or {}).get("checked"),
                                                                          today.isoformat(), GUESS_TTL_DAYS)][:args.guess]
         if gtodo:
@@ -1434,7 +1451,7 @@ def run(args) -> int:
         L["site"] = need_of(L)[1]
         L["trade"] = trade_of(L)[1]
         L["package"] = package_for(L, bk)
-    pool.sort(key=rank_key)
+    pool.sort(key=rank)
     by_id = {L["id"]: L for L in pool}
 
     # 6-7. the pipeline: keep every lead already in it; add + draft the best new ones (never more than QUEUE_MAX waiting)
@@ -1442,16 +1459,24 @@ def run(args) -> int:
     drafts = {d["id"]: d for d in ((rj(drafts_path, {}) or {}).get("drafts") or []) if isinstance(d, dict) and d.get("id")}
     tnow = (args.today + "T07:00:00Z") if args.today else now_iso()     # a test / replay day stays that day everywhere
     rested = back = 0
+    recs = F.records(priv) if fx else {}
+    may = lambda L: not fx or bool(L and L.get("focus") and not F.why_not(L, recs, fx, today))  # noqa: E731 - with a focus: that trade, and only with proof of life
     for e_id, e in list(state["leads"].items()):     # nothing piles up: a draft you did not decide on makes room after a week
         since = next((h[0] for h in reversed(e.get("history") or []) if h[1] != h[2] and h[2] == "drafted"), e.get("since"))
         if e.get("stage") == "drafted" and days_since(since, today) >= REST_AFTER_DAYS:
             rested += move(state, e_id, "rested", "bot", "no decision for a week", tnow)[0]
-        elif e.get("stage") == "rested" and days_since(e.get("since"), today) >= REST_BACK_DAYS and e_id in by_id and back < 3:
+        elif e.get("stage") == "rested" and days_since(e.get("since"), today) >= REST_BACK_DAYS and e_id in by_id and back < 3 and may(by_id[e_id]):
             back += move(state, e_id, "drafted", "bot", "offered again", tnow)[0]
+        if fx and e.get("stage") == "drafted" and not may(by_id.get(e_id)):       # out of his way, never lost: it comes back when the reason is gone
+            rested += move(state, e_id, "rested", "bot", F.NOTE + ("no proof of life yet" if (by_id.get(e_id) or {}).get("focus") else "another trade or too far"), tnow)[0]
     waiting = sum(1 for e in state["leads"].values() if e.get("stage") in ("drafted", "approved"))
     room = max(0, min(args.daily, QUEUE_MAX - waiting))
+    away = set(F.parked(state))
+    for L in [L for L in pool if L["id"] in away and may(L)][:room]:
+        back += move(state, L["id"], "drafted", "bot", "back in the focus" if fx else "the focus is off", tnow)[0]
+        room, away = room - 1, away - {L["id"]}
     added = 0
-    for L in pick_daily(pool, state, room, args.include_ok_sites):
+    for L in ([L for L in pool if L["id"] not in state["leads"] and may(L)][:room] if fx else pick_daily(pool, state, room, args.include_ok_sites)):
         ok, _ = move(state, L["id"], "new", "bot", "found by the nightly run", tnow)
         added += ok
     redrafted = 0
@@ -1460,6 +1485,8 @@ def run(args) -> int:
         if not L or e.get("stage") not in ("new", "drafted"):
             continue
         d = draft_for(L, cfg, bk, today)
+        if L.get("focus"):
+            d = F.words(d, L, fx, me)
         old = drafts.get(lid)
         if old and old.get("messages") == d["messages"] and e.get("stage") == "drafted":
             continue
@@ -1491,9 +1518,12 @@ def run(args) -> int:
             forecast += fy * STAGE_ODDS[e["stage"]]
 
     queue = [lid for lid, e in state["leads"].items() if e.get("stage") in ("drafted", "approved")]
-    queue.sort(key=lambda i: -((by_id.get(i) or {}).get("score") or (state["leads"][i].get("biz") or {}).get("score") or 0))
+    if fx:
+        queue.sort(key=lambda i: rank(by_id[i]) if i in by_id else (2,))
+    else:
+        queue.sort(key=lambda i: -((by_id.get(i) or {}).get("score") or (state["leads"][i].get("biz") or {}).get("score") or 0))
     top_call = sum(1 for L in pool[:40] if L["site"] == "none" and L["phone10"])
-    steps = first_dollar(counts, me, bk, len(queue), min(10, top_call) or 10)
+    steps = first_dollar(counts, me, bk, len(queue), min(10, top_call) or 10, fx)
     site_counts = {k: sum(1 for L in pool if L["site"] == k) for k in ("none", "down", "weak", "dated", "ok", "unknown")}
 
     # ---- private outputs (git-ignored)
@@ -1505,36 +1535,38 @@ def run(args) -> int:
                      "drafts": [drafts[i] for i in sorted(drafts, key=lambda i: -((by_id.get(i) or {}).get("score") or 0))]}, indent=1)
     private_top = [{**{k: L[k] for k in ("id", "name", "town", "county", "trade", "site", "website", "score", "why", "phone", "email",
                                          "street", "zip", "hours", "osm", "sources", "verdict")}, "package": L["package"],
-                    **{k: L.get(k) for k in ("lat", "lon", "state", "miles", "conf", "new_on_map", "category")}, "check": L.get("check") or {}} for L in pool[:args.keep]]
+                    **{k: L.get(k) for k in ("lat", "lon", "state", "miles", "conf", "new_on_map", "category", "focus")}, "check": L.get("check") or {}} for L in pool[:args.keep + sum(1 for L in pool if L["focus"])]]
     wj(os.path.join(priv, "leads.json"), {"v": 1, "kind": "olympus-agency", "private": True, "made": tnow, "area": area["label"],
                                           "count": len(pool), "leads": private_top}, indent=1)
     queue_drafts = [drafts[i] for i in queue if i in drafts]
-    wt(os.path.join(priv, "today.html"), today_html(today.isoformat(), area, queue_drafts, by_id, state, me, steps))
+    wt(os.path.join(priv, "today.html"), today_html(today.isoformat(), area, queue_drafts, by_id, state, me, steps,
+                                                    F.sheet(F.look_first(pool, state, recs, today), fx, me, blocks.get("registry")) if fx else ""))
 
     # ---- the public file: counts, $, offers, steps, and business-level facts only
+    hide = lambda it, L: {**it, "name": F.public_name(L, fx), "website": ""} if fx and L.get("focus") else it  # noqa: E731 - a shop we are about to call is not named
     top = []
-    for L in pool[:args.top]:
+    for L in ([L for L in pool if L["focus"] and L["site"] in F.LANES] if fx else pool)[:args.top]:
         e = state["leads"].get(L["id"])
-        top.append(_public_item(L, (e or {}).get("stage") or "pool", today, e))
+        top.append(hide(_public_item(L, (e or {}).get("stage") or "pool", today, e), L))
     qpub = []
     for lid in queue[:40]:
         e = state["leads"][lid]
         L = by_id.get(lid)
         b = e.get("biz") or {}
         d = drafts.get(lid) or {}
-        qpub.append({"id": lid, "name": public_name(L or b), "town": (L or b).get("town", ""), "trade": (L or b).get("trade", ""),
+        qpub.append(hide({"id": lid, "name": public_name(L or b), "town": (L or b).get("town", ""), "trade": (L or b).get("trade", ""),
                      "site": (L or b).get("site", ""), "score": (L or b).get("score", 0), "stage": e.get("stage"),
                      "channel": d.get("channel", "call"), "made": str(e.get("first_seen") or d.get("made") or e.get("since", ""))[:10],
                      "ready": bool(d.get("ready_to_send")), "package": ((L or b).get("package") or {}).get("name", ""),
                      "website": (L or b).get("website", "") if (L or b).get("site") in ("down", "weak", "dated", "ok", "unknown") else "",
                      "why": [w for w in (L or {}).get("why", []) if "email" not in w.lower()][:3],
-                     "next": next_step(e, L, today)})
+                     "next": next_step(e, L, today)}, L or {}))
     stages = [{"id": s, "label": STAGE_LABEL[s], "n": counts.get(s, 0), "usd": by_stage_usd.get(s, 0), "odds": STAGE_ODDS[s]} for s in STAGE_IDS]
     trades = {}
     for L in pool:
         trades[L["trade"]] = trades.get(L["trade"], 0) + 1
     doc = {"v": 1, "kind": "agency-bot", "made": tnow, "day": today.isoformat(), "version": VERSION,
-           "area": {"id": args.area, "label": area["label"], "about": area["about"]},
+           "area": {"id": args.area, "label": area["label"], "about": area["about"]}, "focus": F.public_card(fx, pool, state, recs, today),
            "sources": [{k: i[k] for k in ("id", "label", "rows", "as_of", "skipped", "note") if i.get(k) not in (None, "")} for i in infos],
            "pool": {"found": found, "businesses": len(leads), "duplicates": merged, "excluded": excl, "eligible": len(pool),
                     "site": site_counts, "trades": dict(sorted(trades.items(), key=lambda kv: -kv[1])[:12]),
@@ -1544,7 +1576,7 @@ def run(args) -> int:
                         "forecast_note": "Weighted by each stage's odds of becoming a client. These odds are estimates until your own calls replace them: a forecast, not money."},
            "money": money_card(), "goal_month": 5000,
            "top": top, "queue": qpub,
-           "rested": [[i, str(e.get("since"))[:10]] for i, e in state["leads"].items() if e.get("stage") == "rested"][-1500:],
+           "rested": [[i, str(e.get("since"))[:10]] + (["focus"] if i in away else []) for i, e in state["leads"].items() if e.get("stage") == "rested"][-1500:],
            "offers": offers_public(bk), "first_dollar": steps,
            "sender_ready": bool(me["ready"]), "never": NEVER, "private_sheet": "data/agency_bot/today.html (on the machine that ran the bot)",
            "credit": CREDIT}
@@ -1564,6 +1596,10 @@ def run(args) -> int:
         f"weak {site_counts['weak']}, dated {site_counts['dated']}, ok {site_counts['ok']}, unknown {site_counts['unknown']}")
     say(f"  pipeline: " + ", ".join(f"{STAGE_LABEL[s]} {counts[s]}" for s in STAGE_IDS if counts[s]) +
         f" \u00b7 worth {money(gross['first_year'])} in the first year if all signed \u00b7 forecast {money(forecast)}")
+    if fx:
+        c = doc["focus"]
+        say(f"  focus {c['label']}: {c['shops']} in Maryland within {F.MILES} miles \u00b7 no website {c['none']}, down {c['down']}, weak {c['weak']}, not checked yet {c['not_checked']} \u00b7 "
+            f"with proof of life {c['proven']} \u00b7 to look up on the private sheet {c['to_look_at']}")
     say(f"  new on the map this month: {sum(1 for L in pool if L.get('new_on_map'))} \u00b7 stepped back tonight: {rested} \u00b7 offered again: {back}")
     say(f"  tonight: {added} new in the pipeline, {redrafted} drafts written, {checked['tried']} sites checked, "
         f"{guessed['tried']} 'no website' leads double-checked ({guessed['found']} had one after all) ({secs:.0f} s)")
@@ -1678,6 +1714,7 @@ def parser():
     r.add_argument("--keep", type=int, default=300, help="leads kept in the private leads.json (default 300)")
     r.add_argument("--include-ok-sites", action="store_true", help="also draft businesses whose site is fine (the Call engine offer)")
     r.add_argument("--public-out", default=PUBLIC_OUT, help="the public file ('' = do not write it)")
+    r.add_argument("--focus", default=None, help="one trade near home: roofing, remodelers or all (default: agency/focus.json)")
     r.add_argument("--config", default=None, help="the sender settings (default agency/config.json, else the example)")
     r.add_argument("--today", default=None, help=argparse.SUPPRESS)
     r.add_argument("--quiet", action="store_true")
@@ -1690,6 +1727,7 @@ def parser():
     sh.add_argument("--area", default=DEFAULT_AREA, choices=sorted(AREAS))
     sh.add_argument("--sources", default="towns,counties,overture")
     sh.add_argument("--no-network", dest="network", action="store_false")
+    sh.add_argument("--focus", default=None)
     sh.add_argument("--config", default=None)
     sh.add_argument("--today", default=None, help=argparse.SUPPRESS)
     sh.add_argument("--quiet", action="store_true")

@@ -16,6 +16,28 @@ waits for your OK, and you send it yourself.
 | You approved / sent / got a reply / booked a call / won / lost | `python tools/agency_bot.py mark <lead id> approved` (`sent`, `replied`, `call`, `won`, `lost`, `skipped`, `dnc`) |
 | The Agency tab's Approve / Skip taps | Agency tab > Export my decisions, then `python tools/agency_bot.py import agency-decisions-<day>.json` |
 
+## The focus: one trade, close to home (2026-12-28)
+
+One setting: `agency/focus.json`, `"focus": "roofing"`. `"remodelers"` = the same machine for remodelers. `"all"` = every trade, as before. A wrong word stops the
+run and says so. For one run only: `--focus all`. Code: `agency/focus.py`, tests: `python -X utf8 -m tests.test_agency_focus`.
+
+| With a focus on | |
+|---|---|
+| Who | that trade, Maryland, within 35 miles of Frederick, nearest first |
+| Website checks | the focus first, so every roofer is checked before anybody else |
+| Drafts | only shops with proof of life (`agency/nightly/proof.py`) and something true to open with: no website, a dead one or a weak one |
+| Words and price | the opener for that reason from `agency/roofing_kit.json`, the Call engine ($500 + $299 a month) |
+| `data/agency_bot/today.html` (private) | the next 40 to look up and call, with the map, the number and the words |
+| Every other trade | stays in `data/agency_bot/leads.json` behind the focus; waiting drafts step back and return when the setting changes. A draft you approved stays |
+| The public file | says "A roofer in Frederick", never the name or the website |
+| The nightly website maker | builds only for proven shops of that trade, nearest first |
+
+Proof of a real shop goes in `data/agency_bot/proven.json` (private, git-ignored; the record is in the top of `agency/focus.py`), never in the public
+`agency/nightly/proven.json`. A cloud run has no private folder, so it drafts nobody: the drafts come from the machine that holds the proof.
+
+The roofing kit: `agency/roofing_kit.json` (the words for the phone) and `agency/roofing/` (offer, agreement, sample report, first 7 days). After a price change:
+`python -m agency.roofing_kit`.
+
 **Schedule it nightly** (about 3 minutes, safe to repeat, a dead network or a missing source never stops it).
 Recommended split: the nightly run in the cloud keeps the Agency tab fresh with zero effort; on the PC each morning `python tools/agency_bot.py sheet`
 (about 30 seconds) writes your private sheet with the drafts and phone numbers for exactly the leads the tab shows, and your `mark` / `import`
@@ -140,5 +162,5 @@ or $149 a month with nothing upfront); a working site -> Call engine ($500 + $29
 - Sample-site links need a neutral public address (`tools/site_factory_agency.json` `public_base`): until then the drafts offer to
   make a free sample instead of linking one.
 
-Code: `agency/bot.py`, `agency/nightly/`. Tests: `python -X utf8 -m tests.test_agency_nightly`, `python -X utf8 -m tests.test_agency_bot` (offline, fake pages). Data credit: OpenStreetMap
+Code: `agency/bot.py`, `agency/nightly/`. Tests: `python -X utf8 -m tests.test_agency_focus`, `python -X utf8 -m tests.test_agency_nightly`, `python -X utf8 -m tests.test_agency_bot` (offline, fake pages). Data credit: OpenStreetMap
 contributors (ODbL) and Overture Maps Foundation (CDLA-Permissive-2.0 / ODbL).
