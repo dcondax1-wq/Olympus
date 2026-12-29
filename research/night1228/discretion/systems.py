@@ -11,7 +11,7 @@ if who == "N":
     ks = set(K); W = [w for w in noise(M) if w["k"] in ks]; out.update(full(W)); out["eval"] = ev(W); sp = {}
     for c in ("ot", "loc", "orb", "ibw"):
         for v in sorted(R[c].dropna().unique()):
-            kk = {k for k in K if R[c].iloc[k] == v}; X = [w for w in W if w["k"] in kk]; dd = [M.B.days[k] for k in sorted(kk)]
+            kk = {k for k in K if R[c].iloc[k] == v}; X = [w for w in W if w["k"] in kk and (c != "ibw" or w["j"] >= IB - 1)]; dd = [M.B.days[k] for k in sorted(kk)]
             sp[f"{c}={v}"] = {n: dict(days=sum(a <= d <= z for d in dd), n=s["n"], net=s["net"], per_day=round(s["net"] / max(1, sum(a <= d <= z for d in dd)), 1), pf=s["pf"], t=s["t"]) for n, a, z in SPANS if n in ("2021-25", "26H1", "26H2", "all") and (s := score(X, dd).get(n))}
     sp["10:30 always-in with / against (trades from 10:30)"] = {t: {n: x[n] for n in ("2021-25", "all") if n in x} for t, f in (("with", 1), ("against", -1), ("none", 0)) if (x := score([w for w in W if w["j"] >= IB - 1 and w["d"] * R.ai.iloc[w["k"]] == f], days))}
     out["split"] = sp

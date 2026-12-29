@@ -83,3 +83,8 @@ The first-pass numbers of parts 1 and 2, the systems and the three practice roun
 - f. What the read does tell: rank correlation of the first range / IB with the range still to come and with the finished day's direction size.
 - g. Two books, 1 MNQ each: N + S2 and N + S3 (2 more versions): $, worst drop, eval, how often they are on opposite sides at the same time (one account would net them out).
 The playbook is S3 in words. It was fixed as S3 before the first run; S2 and N are shown beside it.
+
+## Addendum 2 (written AFTER the first run of Addendum 1: corrections, not new ideas)
+1. **Look-ahead in my own split, fixed.** The first run judged noise-area money by the width of the first hour (known 10:30) but counted noise trades entered from 10:00. Now a read known at 10:30 only judges trades entered from 10:30. The same fix was made in the no-trade list: S3's open drives are entered at 10:00, so they are left out where a 10:30 read does the judging.
+2. **Added for comparison only:** the noise area at 2 micros, next to the "two books" rows, because two books at 1 micro each carry about the same size.
+3. **Added checks (`test_lane.py`):** S2 and S3 counted a second time from the raw file with separate plain code, and every signal re-made after scrambling all later bars.
