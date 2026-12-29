@@ -1,0 +1,58 @@
+# Lane liquidity: the owner's own style, broad and simple (fixed 2026-12-28 ~22:35 ET, before any run)
+
+**Question.** LIT is about 3 trades a week and 12 tuned settings. Does the same idea (price takes a known high or low, turns, we go with the turn) make money
+at 4 to 8 trades a week with textbook rules and no filters, in 2021-25 AND in 2026?
+
+**What is already known (so nobody calls this a first try).** `foundry/ict` (10 ICT models, 60 versions, 0 passed; closest = Power of Three),
+`flowbase/b-stops` (17,409 sweeps: a known level comes back inside as often as a random price), `wave26/s-search2` (plain sweep + reclaim, average of all versions:
+-$191 / -$127 a month at $250 risk), `wave26/s-lit` (450 random LIT settings: middle one -$49 a month in 2021-25), `foundry/s-litfilters` and `s-litfresh`.
+None of them ran ONE book over all pools at 1-2 trades a day, at 1 MNQ and at real fills, next to LIT. That is new here. My expectation before running: the plain version loses.
+
+## Data, clock, costs (all stages)
+- `data/NQ_5m.csv` Oct 2021 - Dec 23 2026 (`data/SEAMS.md` read), ES 5m from Apr 2025 as a second market, `data/NQ_1m.csv` for 2026 only. ET clock, trading day 18:00 -> 17:00.
+- First trade day = the 21st day in the file. Spans: each year, 2021-25, 2026 Jan-Jun, 2026 Jul-Dec. 2026 is a check, not fresh proof.
+- 1 MNQ. $1.90 round trip. Entry = open of the next bar, 4 ticks worse. Stop = 2 ticks worse, and at the bar's open if it gaps through. Target = limit, filled only if price
+  trades 1 tick THROUGH it, no slip. Out at the 15:55 open, 1 tick worse. Stop and target inside one bar = stop. **Worst fills = 8 / 4 (time exit 2).** ES: same ticks, MES $5 a point, $1.90.
+- One position at a time. No stop-size filter, no day filter, no news filter.
+
+## Stage A: BROAD (99 versions)
+**Pools** (each side separately, first trade-through only, then used up): PD = previous trading day's high / low (live 18:00); AS = 18:00-00:00 (live 00:00); LO = 02:00-05:00 (live 05:00);
+ON = 18:00-09:30 (live 09:30); EQ = equal highs / lows as in `flowbase/b-stops/core.py` (two 5m swings, 3 bars each side, within 0.1 ATR, untouched, live 24 h); ALL = all five together.
+**Setup (short; long is the mirror).** A 5m bar starting 02:00-14:55 trades at least 1 tick above a live pool high. Within 12 bars (that bar included) a bar CLOSES
+back below the level (entry type R, "reclaim"); type M, "structure shift", also needs that close below the last confirmed 5m swing low (2 bars each side) made before the highest bar of the sweep.
+First bar that qualifies = signal, entry next open, last entry 15:00. Stop 1 tick above the highest high since the sweep began. Two pools firing on one bar = one trade.
+**Targets:** 1.5R, 2R (R from the real fill), OPP = the nearest untouched pool on the other side at least 1R away (none = 2R), EOD = no target, out 15:55.
+**A day:** 1 or 2 trades. Grid = 6 pools x 2 entries x 4 targets x 2 = 96. Plus the headline inside three windows (sweep and entry inside): 02:00-05:00, 08:30-11:00, 09:30-15:00.
+**HEADLINE A = ALL pools, M, 2R, 2 a day, 02:00-15:00.** It is the version judged; the other 98 are its neighbourhood and are all printed.
+
+## Stage B: one piece of basic discretion on the headline (4 versions)
+B1 only with the daily trend: longs when yesterday's 17:00 close is above its 20-day average, shorts below. B2 ICT's midnight open: longs only below the 00:00 open, shorts only above.
+B3 the other side of the coin: price goes through a pool and 6 bars later no bar has closed back inside -> go WITH it; stop 1 tick beyond the far end of the bars from the one before the break; 2R.
+B4 = B3 held to 15:55.
+
+## Stage C: "false move at night, real move in New York" (Power of Three; 48 versions)
+The one sweep model that was green every year in `foundry/ict` (S4). It was the best of 60 on this same data, so its record is flattered by selection; it is re-costed here, and widened to see if it is a
+knife-edge. One side only of the range is taken in the night window, the other side is not; from 08:30 the first 5m close back over the 00:00 open (away from the swept side) -> market;
+stop 1 tick beyond the night window's extreme; one trade a day. Range: Asia 20-00 (ICT) / Asia 18-00 / PD / Asia 18-00 or PD (only highs or only lows taken). Night window: 02:00-05:00 / 00:00-08:30.
+Deadline 11:00 / 12:00. Target 2R / the other side of the range (nearest one at least 1R away, none = 2R) / 15:55. 4 x 2 x 2 x 3 = 48.
+**C-base** = Asia 20-00, 02-05, 11:00, 2R (S4 as published). **HEADLINE C (more trades)** = Asia 18-00 or PD, 00:00-08:30, 12:00, 2R.
+
+## Stage D: LIT on the same ruler (descriptive, 9 runs, nothing picked)
+`tools/lit_final.run` at 1 MNQ and the costs above: live LIT, live LIT on 5m bars only, and LIT rebuilt one piece at a time from the bare sweep (no filters) to live: + depth, + displacement,
++ inducement, + 1m confirmation, + stop band and minimum reward, + exit management. Trades a week and $ at every step, 2021-25 against 2026.
+
+## Stage E: 1-minute entry check, 2026 only (3 versions)
+Headline A with the sweep, swing and close read on 1m bars (same pools, same 60 minutes), targets 1.5R / 2R / OPP. Cannot win anything: there is no 1m history before Dec 28 2025.
+
+**Versions counted: 99 + 4 + 48 + 3 = 154 (plus 9 LIT rows).**
+
+## What counts as alive (all of it, at 4 / 2 fills)
+1. Net > 0 in 2021-25, in Jan-Jun and in Jul-Dec 2026. 2. Still > 0 in 2021-25 at 8 / 4, one bar late, and without its 10 best trades.
+3. 400 random twins (same days, same stop distance and target rule, random bar in the same window, random side) do as well in 2021-25 less than 5 times in 100.
+4. More than half of its own neighbourhood makes money in both 2021-25 and 2026. 5. ES not a loss.
+6. Luck over all versions: reality check (5-day block bootstrap of the daily $ of all 151 5m versions, average removed, best t) printed beside the best one.
+A version that fails is called failed. A best cell is never presented as the pick. The judged ones are the headlines A and C, C-base, and B1-B4.
+
+## For every judged version
+Trades a week, win %, PF, $ on 1 MNQ, $ a month, worst drop, losing months, by year; Builder 50K eval from zero at 1 MNQ (+$3,000 goal, $2,000 end-of-day trailing floor that locks at +$100,
+open losses counted, 2,000 one-year paths of 5-day blocks): pass %, median days, next to the same trades with their average removed. Same paths for live LIT and the noise-area rule.
