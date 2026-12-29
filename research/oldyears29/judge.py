@@ -51,6 +51,11 @@ def judge(t, days, rules):
     return out, len(days)
 
 
+def without(t, days):
+    """amendment 2 of PREREG.md: the same judging without the Fridays and Mondays the file held the next contract"""
+    import contracts; off = contracts.change_days(); o, _ = judge(t, [x for x in days if x not in off], json.load(open(CAND))["candidates"]); return {r: dict(month=v["month"], spans=v["spans"], luck_family=v["luck_family"], verdict=v["verdict"]) for r, v in o.items()}
+
+
 def table(J):
     L = [f"{J['days']} days, {len(J['rules'])} candidates", "| rule | trades/wk | $ a month | of it market drift | " + " | ".join(n for n, *_ in OLD) + " | PF | worst drop | luck, whole family | luck, side | verdict |", "|" + "---|" * 11]; return "\n".join(L + [f"| {r} | {v['week']} | {v['month']:+,.0f} | {v['drift']:+,.0f} | " + " | ".join(f"{q:+,.0f}" for q in v["spans"].values()) + f" | {v['pf']} | ${v['drop']:,} | {v['luck_family']} | {v['luck_side']} | {v['verdict']} |" for r, v in sorted(J["rules"].items(), key=lambda q: q[1]["luck_family"])])
 
@@ -60,6 +65,5 @@ if __name__ == "__main__":
     else:
         d = os.path.abspath(sys.argv[2]); keep = os.path.join(d, "LIBRARY.json")
         if os.path.exists(keep): J = json.load(open(keep)); print("Already read; showing it again.")
-        else: t, days = load(d); o, n = judge(t, days, json.load(open(CAND))["candidates"]); J = dict(days=n, rules=o)
-            import contracts; off = contracts.change_days(); o2, _ = judge(t, [x for x in days if x not in off], json.load(open(CAND))["candidates"]); J["without_change_days"] = {r: dict(month=v["month"], luck_family=v["luck_family"], verdict=v["verdict"]) for r, v in o2.items()}; json.dump(J, open(keep, "w"), indent=1)
+        else: t, days = load(d); o, n = judge(t, days, json.load(open(CAND))["candidates"]); J = dict(days=n, rules=o, without_change_days=without(t, days)); json.dump(J, open(keep, "w"), indent=1)
         print(table(J)); print("\nWithout the days the file held the next contract (a pass must stand here too):", J.get("without_change_days"))
