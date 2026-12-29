@@ -52,7 +52,7 @@ def cross():
     sys.path.insert(0, os.path.join(E.ROOT, "tools")); import div_search as S; B = S.D(); NA = []
     for w in S.run_na(dict(fam="NA", vm=1.0, start=(10, 0), maxn=99, exit="trail", upd="check"), B=B):
         pts = w["pts"] - 3 * .25 - (.25 if w["exit"] == "STOP" else 0); NA.append(dict(usd=pts * 2 - 1.9, low=min(pts * 2, w["mae"] * 2 - 1.5) - 1.9, k=ix[B.days[w["k"]]], s=w["dir"], t=int(B.t[w["k"], w["j"] + 1]), day=B.days[w["k"]]))
-    BK = {"noise-area rule": NA, "live LIT": [w for w in LT["live LIT (check)"] if w["k"] >= m.first], "LIT without filters": F["F|cisd|limit60|VIX|1"], "A headline (broad sweeps)": G[R.HEAD_A], "B1 with the trend": G["B1 with the daily trend"], "C-base": G[R.BASE_C], "C headline (wider)": G[R.HEAD_C]}
+    BK = {"noise-area rule": NA, "live LIT": [w for w in LT["live LIT (check)"] if w["k"] >= m.first], "live LIT, 1m fills in 2026": [w for w in LT["extra line: live LIT with 1-minute fills in 2026"] if w["k"] >= m.first], "LIT without filters": F["F|cisd|limit60|VIX|1"], "A headline (broad sweeps)": G[R.HEAD_A], "B1 with the trend": G["B1 with the daily trend"], "C-base": G[R.BASE_C], "C headline (wider)": G[R.HEAD_C]}
     out = {}; X = {}
     for n, W in BK.items():
         d = np.zeros(len(m.days)); lo = np.zeros(len(m.days))
