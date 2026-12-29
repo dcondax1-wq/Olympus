@@ -23,6 +23,11 @@ const T = await import(pathToFileURL(path.join(REN, 'intel/today3.js')).href), J
   check('a. coming up: what passed is gone, a closed day stays all day, far away waits', JSON.stringify(g.map((x) => [x.word, x.list.length])) === '[["Today",1],["Tomorrow",1]]' && T.ahead(s, { day: '2026-12-29', min: 900, wd: 1 })[0].list[0].t === 'shut' && T.ahead(null, n).length === 0, g);
   const w = J('nq/hubs/wall.json'), ids = new Set(w.hubs.map((x) => x.id)); check('b. coming up: in time order, every line opens a hub that is there', w.soon.every((x, i) => ids.has(x.hub) && x.t && (!i || x.at >= w.soon[i - 1].at)));
 }
+{ // old bars said once: two weekdays without any, never over a weekend
+  const src = fs.readFileSync(path.join(REN, 'intel/wall.js'), 'utf8'), m = /export function oldBars\(w, day\) \{[\s\S]*?\n\}/.exec(src), f = m && new Function(m[0].replace('export ', '') + '; return oldBars;')(), w = (d) => ({ hubs: [{ id: 'terrain', d }] });
+  check('a. old bars: silent on the next day and over a weekend, the last day after two weekdays, nothing without a date', !!f && f(w('2026-12-23'), '2026-12-24') === '' && f(w('2026-12-18'), '2026-12-20') === '' && f(w('2026-12-23'), '2026-12-28') === '2026-12-23' && f({}, '2026-12-28') === '');
+  const html = fs.readFileSync(path.join(REN, 'data.html'), 'utf8'); check('b. the way in: search, his own row, every topic, all hubs, and the reason the bars are old', ['dtDoor', 'dtSeek', 'dtMine', 'dtTopics', 'dtAll'].every((i) => html.includes(`id="${i}"`)) && html.includes('data-old'));
+}
 { // no hit rate without its base
   const py = `import sys;sys.path.insert(0,'.');from tools.hubs.wall_build import honest as h;print(h('Risk is on this week for NQ. After evenings like this NQ rose the next day 53 times in 100; on any day it is 54, so it does not tell you tomorrow, whatever it looks like.'),'|',h('By 10:30 AM, 80 in 100 regular days had already made their high or their low. Pure coin-flip days: 77 in 100.'),'|',h('Short one: 60 in 100, on any day 55'))`;
   const out = execSync('python3 -X utf8 -', { input: py, cwd: ROOT }).toString().trim(); check('b. a hit rate never loses what it is measured against', out === 'Risk is on this week for NQ |  | Short one: 60 in 100, on any day 55', out);
