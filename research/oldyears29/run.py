@@ -17,5 +17,9 @@ if __name__ == "__main__":
     yr = {int(y): n["full"] for y, n in meta["NQ"]["sessions_by_year"].items()}
     if sum(yr.get(y, 0) for y in (2016, 2017)) < 260 or sum(yr.get(y, 0) for y in (2018, 2019, 2020, 2021)) < 260: raise SystemExit("STOP: a span has too few sessions. No reading.")
     J = dict(kind=meta["kind"], read_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), data=meta, **exam.read(root, spans=exam.SPANS)); own = json.load(open(os.path.join(LANE, "own_years.json")))["month_today_size"]
+    import contracts; off = contracts.change_days(); extra = {}                     # amendment 2: a pass must also stand without the days the file held the other contract
+    for r in exam.PRIMARY + [x for x in exam.ALL if x not in exam.PRIMARY]:
+        tr = [t for t in exam.TR[r] if t["day"] not in off]; v = [exam.usd(t, "NQ", exam.R.scale(t["day"])) for t in tr]; extra[r] = dict(p_money=exam.p_money(r, tr, v), month={n: exam.numbers(tr, v, a, z).get("month") for n, a, z in exam.SPANS})
+    J["without_change_days"] = extra
     if meta["kind"] == "outside": exam.REAL = (*exam.REAL, "outside")
-    md = exam.report(J, J["kind"], own); json.dump(J, open(f, "w"), indent=1, default=float); open(os.path.join(keep, "RESULT.md"), "w").write(md); print(md)
+    md = exam.report(J, J["kind"], own) + "\nWithout the Fridays and Mondays the file held the next contract (a pass must stand here too): " + "; ".join(f"{r} {x['month']} luck {x['p_money']:.4f}" for r, x in extra.items()) + "\n"; json.dump(J, open(f, "w"), indent=1, default=float); open(os.path.join(keep, "RESULT.md"), "w").write(md); print(md)

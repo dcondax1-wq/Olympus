@@ -11,9 +11,9 @@ PY = [sys.executable, "-X", "utf8", "-W", "ignore"]
 
 def parquet(world, seed, p):
     """the made-up contracts strung together the way the outside file is: only the front month, no gap taken out, from June 2016"""
-    F = fake.contracts("NQ", world, seed); W = fetch.windows("NQ"); L = []
+    F = fake.contracts("NQ", world, seed); W = fetch.windows("NQ"); L = []; import contracts; CH = {contracts.monday(e): contracts.file_change(e) for e in contracts.expiries(2016, 2021)}; at = lambda w: CH.get(int(w[3].timestamp()), int(w[3].timestamp()))      # like the real file: Thursday evening up to 2021
     for i, w in enumerate(W):
-        f = F[fetch.key(w)]; t = f.ts_event.to_numpy() // 10 ** 9; a = int(W[i - 1][3].timestamp()) if i else 0; z = int(w[3].timestamp()); q = (t >= max(a, 1464559200)) & (t < z); L.append(pd.DataFrame(dict(ts=pd.to_datetime(t[q], unit="s", utc=True), **{c: f[c].to_numpy()[q] / 1e9 for c in clean.COL}, volume=f.volume.to_numpy()[q].astype(float))))
+        f = F[fetch.key(w)]; t = f.ts_event.to_numpy() // 10 ** 9; a = at(W[i - 1]) if i else 0; z = at(w); q = (t >= max(a, 1464559200)) & (t < z); L.append(pd.DataFrame(dict(ts=pd.to_datetime(t[q], unit="s", utc=True), **{c: f[c].to_numpy()[q] / 1e9 for c in clean.COL}, volume=f.volume.to_numpy()[q].astype(float))))
     pd.concat(L).to_parquet(p, index=False)
 
 
