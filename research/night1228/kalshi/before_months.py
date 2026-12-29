@@ -8,5 +8,6 @@ for name, fix in (("as read", 0), ("lean taken out", 1)):
         w = [x for x in v if a <= x[0] < b]; day = collections.defaultdict(float)
         for d, l, x in w: day[d] += x / sd[l]
         o[f"{name}: {lab}"] = dict(leg_days=len(w), right=sum(x > 0 for *_, x in w), share=round(float(np.mean([x > 0 for *_, x in w])), 3), day_t=T(list(day.values())).get("t"), days=len(day))
+for lab, a, b in (("Mar - Jun", "2026-03", "2026-07"), ("July", "2026-07", "2026-08")): w = [x for x in tables(("2026-03-01", "2026-07-30"))[1] if a <= x[0] < b]; o[f"evening bets at the ladder's ask: {lab}"] = dict(bets=len(w), won=sum(bool(x[3]) for x in w), ask=round(float(np.mean([x[2] for x in w])), 3))
 json.dump(o, open(HERE + "/before_months.json", "w"), indent=1)
 for k, x in o.items(): print(k, x)

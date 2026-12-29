@@ -4,7 +4,7 @@ Paper research. Kalshi's own prices and fees, no key, no order. All money below 
 
 ## The answer in four lines
 1. **Keep the K8 clock exactly as it is.** 303 bets since Aug 3: 72% won, **+$247 at $2.50 a bet**, profit factor 2.25, worst drop $15. On the 73 bets after the days it was found on: 66% won, **+$37, profit factor 1.64, $28 a month**.
-2. **It is not a law of the market.** From late March to June 2026 the same three windows were right only 41% of the time. They started working in July. What switched on can switch off, so the stop rule matters more than the bet size.
+2. **It is not a law of the market.** From late March to June 2026 the same three windows were right only 41% of the time. It shows up in July at the earliest and clearly only from August. What switched on can switch off, so the stop rule matters more than the bet size.
 3. **Nothing else passed.** 184 other betting rules tried (more windows, more markets, S&P / Nasdaq, better entry prices, ladders): 0 good enough to add. Three go on a watch list with no money.
 4. **The one real gain is the stop.** Today's "down $19 = off for good" stop kills a WINNING bot in about 2 of 3 simulated 3-month runs (same edge as the new days, normal luck). A stop that counts wins and losses keeps it alive.
 
@@ -63,10 +63,10 @@ With 184 rules tried, a few this good are expected from luck alone.
 | Nov 19 - Dec 28, days after the choice | +22% per $1 against +39% before: **a bit under half of the size was picking luck**. A window with no edge does this well 1% to 5% of the time, depending on how it is counted |
 | Without the 5 best new days | +$4.75 on 58 bets: the new money sits in few days |
 | **Before the finding days, Mar 25 - Jul 30** (Kalshi's daily gold / silver ladder, never read before) | **not there**: 72 right of 140, about zero |
-| The same by month (seen after the test, so a lead) | to the end of June 40 right of 97 (41%); **July 32 of 43 (74%)**, a month nobody picked from |
+| The same by month (seen after the test, so a lead) | to the end of June 40 right of 97 (41%); July 32 of 43 (74%), a month nobody picked from. But that is mostly the gold morning (14 of 17): evening bets at the ladder's real ask won only 3 of 10 in July (7 of 10 in Aug - Sep), so July is a hint, not proof |
 | The 29 cloud bets alone | 20 wins of 29 happens 10% of the time with no edge. They prove little; the 73 new bets are the better witness |
 
-Reading: real since July, about half as strong as the first record says, and not permanent. The ladder check could be trusted: on 24 evening readings in August and September it read the 16:45 price within 1 to 2 hundredths of a percent.
+Reading: most likely real since August, a bit over half as strong as the first record says, and not permanent. The ladder check could be trusted: on 24 evening readings in August and September it read the 16:45 price within 1 to 2 hundredths of a percent.
 
 ## Why it works
 - The price drifts our way through the whole 15 minutes, it is not one jump: gold 05:15 goes 52c to 77c on average on the finding days, on the new ones 54c to 69c by minute 14, then 13c back in the last minute; gold 16:45 went 53c to 79c on the new ones.
@@ -88,7 +88,7 @@ Reading: real since July, about half as strong as the first record says, and not
 | Any random gold / silver quarter hour | control | -4.1% per $1: the cost of betting |
 
 ## The biggest lesson
-A clock can look 1-in-2,000 and still be only six months old. The March - July ladder cost nothing to download and answered in one evening what the live record needs months for.
+A clock can look 1-in-2,000 and still be only five or six months old. The March - July ladder cost nothing to download and answered in one evening what the live record needs months for.
 
 ## Not checked
 - No gold or silver futures history is in the repo and no free one was found, so nothing before March 2026 is tested.

@@ -82,5 +82,15 @@
   "share": 0.721,
   "day_t": 2.66,
   "days": 18
+ },
+ "evening bets at the ladder's ask: Mar - Jun": {
+  "bets": 29,
+  "won": 7,
+  "ask": 0.479
+ },
+ "evening bets at the ladder's ask: July": {
+  "bets": 10,
+  "won": 3,
+  "ask": 0.482
  }
 }
