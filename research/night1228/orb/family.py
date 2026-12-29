@@ -9,10 +9,7 @@ for sym in ('NQ', 'ES'):
     for n, x, z in G.SPANS:
         q = G.in_span(M, x, z)
         if q.sum() > 5: e = np.cumsum(d[q]); s[n] = dict(net=round(float(e[-1])), mo=round(float(e[-1] / (q.sum() / 21))), drop=round(float((e - np.maximum.accumulate(np.r_[0, e])[1:]).min())))
-    r = np.random.default_rng(4); k, j0, ds = t.k.to_numpy(), t.j.to_numpy(), np.abs(t.e - t.s).to_numpy(); hit = np.zeros(2); nd = len(M.days)
-    for _ in range(500 if sym == 'NQ' else 200):                     # one coin a day for all twelve (they are one bet), entry bars shuffled
-        side = r.choice([-1, 1], nd)[k]; j = r.permutation(j0); e = M.O[k, j]; b = G.book(M, k, j, side, e, e - side * ds, 'all'); b['w'] = 1 / 12; q = G.day_sum(M, b, G.usd(b, sym)); hit += [q[a].sum() >= d[a].sum(), q.sum() >= d.sum()]
-    N = 500 if sym == 'NQ' else 200; R[sym] = dict(spans=s, t_2125=tt(d[a]), t_2026=tt(d[~a]), t_all=tt(d), twins_2125=round((hit[0] + 1) / (N + 1), 3), twins_all=round((hit[1] + 1) / (N + 1), 3)); print(sym, R[sym])
+    R[sym] = dict(spans=s, t_2125=tt(d[a]), t_2026=tt(d[~a]), t_all=tt(d)); print(sym, R[sym])
     if sym == 'NQ': f = d
 M = K.M; A = K.noise(); n = np.bincount(A.k, weights=A.usd, minlength=len(M.days)); V = G.versions(M); X = {x: G.day_sum(M, V[x], G.usd(V[x])) for x in ('CR', 'T30c', 'Q5')} | {'FAMILY': f}
 i = K.saved('research/foundry/s-ibext/trades_main.csv'); X['first hour with the gap*'] = np.bincount(i.k, weights=i.usd, minlength=len(M.days)); R['after_noise'] = {}

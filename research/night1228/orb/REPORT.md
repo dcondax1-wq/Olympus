@@ -18,12 +18,13 @@ All numbers: 1 MNQ, $1.90 a round trip, entries 4 ticks worse, stops 2 ticks wor
 | At the worst fills (8 / 4), 2021-25 / 2026 | +14,162 / +3,918 | +11,052 / +3,201 | (all) +13,195 |
 | One bar late, 2021-25 / 2026 | +16,424 / +4,600 | +12,387 / +4,477 | keeps about 40% |
 | Without its 10 best trades | +4,600 | +1,948 | |
-| Random entries do as well | 4 in 100 | 5 in 100 | 2 in 1,000 |
+| Random trades do as well: moved to later days / same days | 4 / **6** in 100 | 3 / 4 in 100 | same days: 2 in 1,000 |
 | **Luck of the pick** (21 planned / all 72 looked at) | **31% / 47%** | **44% / 63%** | |
 | Fresh Builder 50K, 1 MNQ: pass (same trades, no edge) | 40 (22) in 100, 51 days | 38 (22), 58 days | **60 (19), 128 days** |
 | ES, 1 MES, Apr-Dec 2025 / 2026 | -1,313 / -130 | -979 / +2,581 | loses |
 
-Both passed every check fixed before the run except one: the luck of the pick had to be under 10%.
+**What they failed.** Both: the luck of the pick had to be under 10%. Crabel also just misses the first random-entry check (5.8 in 100, the line was 5); it passes the fairer one the lead asked for later (3.6). An earlier version of this page said it passed both; 1,000 random worlds were too few to tell.
+Random trades with a stop, held to the close, earn $1 to $6 before costs here. My engine gives about $0 on scrambled days, so that is NQ trending a little inside the day. The fills eat all of it.
 
 **Rules, exactly.** One trade a day, full sessions only, out at 15:55.
 - **Crabel** (1990 book): stretch = average over the last 10 sessions of the smaller of (high - open) and (open - low). At 09:30 place a buy stop at the open + stretch and a sell stop at the open - stretch. First one filled is the trade, until 11:30. The other level is the stop.
@@ -47,21 +48,21 @@ Both kinds of rule are paid by trend days. The noise rule waits until the day ha
 *Not my test: saved trades of `foundry/s-ibext` (about 1.7 a week), only re-priced and put side by side. It was the best of about 300 tries on these same years, so its numbers flatter it. If its edge is only luck, adding it cuts the pass rate from 60 to 44. In 2026 alone it did not help the pass rate (57 against 58). It is already on its own paper sheet.
 
 ## No picking at all
-The plain average of all 12 textbook ranges (10 to 60 minutes, both entries): **+338 a month in 2021-25, every year positive**, t 2.1, random entries do as well 2 in 100. In 2026: -95 a month. After noise27: +11 a month, t 0.1. On ES it loses (-1,377).
+The plain average of all 12 textbook ranges (10 to 60 minutes, both entries): **+338 a month in 2021-25, every year positive**, t 2.1, random trades do as well 1 in 100. In 2026: -95 a month. After noise27: +11 a month, t 0.1. On ES it loses (-1,377).
 So the family did hold something real in 2021-25, and the noise rule already collects it.
 - Crabel's neighbours: 15 of 15 made money in 2021-25, 6 of 15 in all three spans.
 - Ranges: 12 of 12 in 2021-25, 5 of 12 in all three. All five are 30, 45 or 60 minutes. **The short ranges broke in 2026: 15 minutes with an order at the edge lost $8,528.**
 
 ## The famous paper does not carry over to NQ
 Zarattini, Barbon, Aziz 2024 ([paper](https://ssrn.com/abstract=4729284)): order at the edge of the first candle, stop 10% of the daily range, out at the close. Never run here before. They used the 20 busiest US stocks a day (Sharpe 2.81; only 0.48 on all stocks) and never tested futures.
-| 2021-25, 1 MNQ | if unclear bars were stops | if they were not | best estimate | 2026 on 1-minute bars |
+| 1 MNQ, 5-minute bars | 2021-25: unclear bars were stops / were not | 2021-25 best estimate | 2026: were stops / were not | extra: 2026 on 1-minute bars |
 |---|---|---|---|---|
-| 5-minute range | -11,883 | +9,321 | **about -900** | +4,689 |
-| 15 | -7,977 | +16,502 | about +6,600 | -651 |
-| 30 | -11,743 | +8,663 | about -700 | -4,748 |
-| 60 | -12,000 | +3,346 | about -2,300 | +99 |
+| 5-minute range | -11,883 / +9,321 | **about -900** | -1,730 / +4,920 | +4,689 |
+| 15 | -7,977 / +16,502 | about +6,600 | -3,785 / +67 | -651 |
+| 30 | -11,743 / +8,663 | about -700 | -8,339 / -3,362 | -4,748 |
+| 60 | -12,000 / +3,346 | about -2,300 | -1,655 / +1,343 | +99 |
 
-- Its "busy open" filter did not help: 2026 with it is -97, -3,031, -904 and +1,279.
+- Its "busy open" filter did not rescue it: with it 2021-25 reads -5,082 / +5,596 (5 minutes) and 2026 reads -2,423 / +330.
 - The 2023 paper's version (market order at 09:35, stop 5% of the range): +19 a month in 2021-25, +354 in 2026, wins 1 in 10. 2026 only. With a 10% stop: +72 / +95.
 - Tsai 2019 (5-minute break, no stop): -78 / -38 a month.
 - Crabel only after a narrow day (NR4 / NR7 / inside day): fewer trades and worse, +53, +33 and -27 a month in 2021-25, all three negative in 2026.
@@ -76,14 +77,15 @@ Zarattini, Barbon, Aziz 2024 ([paper](https://ssrn.com/abstract=4729284)): order
 3. **My advice:** no account and no new paper sheet for the opening trades. Keep noise27 as the main paper trade; do not add an opening trade beside it (pass 60 -> 42 or 39).
 
 ## Count and checks
-**72 versions looked at:** 21 planned, 24 more stop x range cells, 4 "one bar late", 14 Crabel neighbours, 8 more ranges, 1 family average. Plan committed before the first run. The three addenda were written before their own runs but committed together afterwards, so only the 21 planned versions have a commit time as proof.
+**72 versions looked at:** 21 planned, 24 more stop x range cells, 4 "one bar late", 14 Crabel neighbours, 8 more ranges, 1 family average. Plan committed before the first run. Addenda 1 to 3 were written before their own runs but committed together afterwards, so only the 21 planned versions and addendum 4 have a commit time as proof.
 - Market entries match the older engine on all 1,272 trades. The order entries and the 30-minute close rule match slow bar-by-bar recounts. noise27's +$17,264 and its eval odds (73 / 34; mine 71 / 34) come back.
 - Crabel against the 12-23 lane's separate code: $23,249 against $23,549 at light fills. I suspected that code of hiding losing days; it did, but only 2 days and $307 in 2021-25. On 1-minute bars Crabel's 2026 is identical.
+- The lead's data traps do not touch this lane: every rule works in points, not percent of price; the 1-minute file is read directly; no 15m / 1h / 1d file is used; the stop is checked inside the entry bar.
 - **Not checked:** 1-minute bars before Dec 29 2025 do not exist here. ES starts Apr 2025. The Tsai rule comes from a summary, because the paper itself would not load. The eval model leaves out the $1,000 daily pause and assumes days like the past ones.
 - The two-rule eval assumes both trades hit their worst point at the same moment, which is slightly harsh on every pair.
 
-Rerun: `python research/night1228/orb/run_all.py` (under a minute). Numbers: `results.json`. Trades: `trades_CR.csv`, `trades_T30c.csv`, `trades_Z5.csv`.
+Rerun: `python research/night1228/orb/run_all.py` (about a minute). Numbers: `results.json`. Trades: `trades_CR.csv`, `trades_T30c.csv`, `trades_Z5.csv`.
 
 ## Lines for docs/TESTED_AND_REJECTED.md (for the lead to paste)
-- 2026-12-28 night1228 orb, published opening-range breakouts at real fills (`research/night1228/orb/`, PREREG e2996441, 72 versions, 1 MNQ, 4 / 2 ticks + $1.90; net 2021-25 / 26H1 / 26H2): Crabel stretch (10 sessions, until 11:30, stop the opposite level, out 15:55) +16,606 / +2,512 / +1,996, PF 1.16, twins 0.044, luck of the pick 0.31, drop 5,876, 50K pass 40 (22); 30-minute range with a 5-minute close outside +13,435 / +2,278 / +1,447, PF 1.14, luck 0.44, drop 6,485, pass 38 (22). NOT ADOPTED: fail the luck test, same days as noise27 (left after it: +105 and +7 a month).
+- 2026-12-28 night1228 orb, published opening-range breakouts at real fills (`research/night1228/orb/`, PREREG e2996441, 72 versions, 1 MNQ, 4 / 2 ticks + $1.90; net 2021-25 / 26H1 / 26H2): Crabel stretch (10 sessions, until 11:30, stop the opposite level, out 15:55) +16,606 / +2,512 / +1,996, PF 1.16, random trades on later days 0.036 / same days 0.058, luck of the pick 0.31, drop 5,876, 50K pass 40 (22); 30-minute range with a 5-minute close outside +13,435 / +2,278 / +1,447, PF 1.14, luck 0.44, drop 6,485, pass 38 (22). NOT ADOPTED: fail the luck test, same days as noise27 (left after it: +105 and +7 a month).
 - Same lane: Zarattini-Barbon-Aziz 2024 ATR-stop ORB 5 / 15 / 30 / 60 minutes, with and without relative volume: 2021-25 undecidable on 5-minute bars (5 minutes: -11,883 to +9,321, estimate -900), 1-minute 2026 +4,689 / -651 / -4,748 / +99. NO. 2023 version (5% ATR stop) +931 / +1,082 / +3,028, luck 0.82. NO. Crabel after NR4 / NR7 / ID-NR4, Tsai 5-minute break without a stop: NO.

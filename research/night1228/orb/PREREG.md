@@ -79,3 +79,6 @@ The audit and momentum lanes showed that random entries on the SAME days earn mo
 The bar stays p < 0.05 over all. Nobody's verdict can flip to "worth a paper sheet" by this alone: the Reality Check (under 10%) still stands.
 Also: the ATR-stop table gets its 2026 numbers on 5-minute bars, both readings, with the 1-minute numbers only as an extra line.
 Checked against the lead's data traps: no rule here uses a percent of price, the 1-minute file is read directly, no 15m / 1h / 1d file and no harness default is used, and the stop is checked inside the entry bar.
+
+Result note (22:37 ET): the first run of this check used 1,000 worlds and the same-day number for CR moved between 0.044 and 0.066 with the random seed, so all three checks were rerun with 10,000 worlds: CR 0.058 same day (over the 0.05 line fixed at the start), 0.036 later day.
+The later-day trades average +$1 to +$6 before costs, not $0. The engine is not the cause: on NQ days with each bar's move mirrored by a coin it averages -$2.65 to +$0.87. NQ really does trend a little inside the day.
