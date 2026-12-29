@@ -64,7 +64,7 @@ function sheet(D) {
 
 const HUB = {
   id: 'river', still: 6, bloom: { strength: 0.4, radius: 0.6, threshold: 0.6 },
-  orbit: { yaw: -0.36, pitch: 0.62, dist: 420, minPitch: 0.06, maxPitch: 1.45, minDist: 90, maxDist: 720, drift: 0.07 },
+  orbit: { yaw: innerWidth < 900 ? -0.24 : -0.36, pitch: innerWidth < 900 ? 0.42 : 0.62, dist: 420, minPitch: 0.06, maxPitch: 1.45, minDist: 90, maxDist: 720, drift: 0.07 },
   data: () => json('../../nq/hubs/river.json').catch(() => { document.body.classList.add('dr-nodata'); throw new Error('the nightly file has not reached this phone yet'); }),
 
   text(D) {
@@ -239,7 +239,7 @@ const HUB = {
         } else { fresh = true; if (cam.fov !== FOV) { cam.fov = FOV; cam.updateProjectionMatrix(); } }
       },
     };
-    return filmed(B, { hw: 38, hh: 78, dist: 420, redraw: ctx.redraw });
+    return filmed(B, { hw: 38, hh: innerWidth < 900 ? 63 : 78, dist: 420, redraw: ctx.redraw });
   },
 };
 

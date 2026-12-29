@@ -165,7 +165,7 @@ const hub = {
 
     return {
       scene, camera, target: new THREE.Vector3(0, 0.1, 0.6), tags, picks, passes: [new Grade({ exposure: 1.05 })],
-      frame: { w: 7.6, h: 6.4 },
+      frame: innerWidth < 900 ? { w: 8.1, h: 6.4 } : { w: 7.6, h: 6.4 },
       onPick: (it) => { setLane(it ? it.i : -1); if (it && sc) sc.value(it.i); },
       update(t) { U.uT.value = t; U.uRev.value = H.lerp(-0.05, 1.25, H.ease(t / 2.6)); for (const q of tags) q.hide = t < 2.4; },
     };

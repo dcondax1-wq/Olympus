@@ -176,10 +176,10 @@ html body.hub.hub:not(.hub-crawl) .hub-tag { font: 500 13px/18px "Inter", system
 html body.hub.hub:not(.hub-crawl) .hub-tag i { font-style: normal; }
 
 /* the top line: back, the name, one small line under it (what it is, or how old, or the hint once), the light switch */
-html body.hub.hub:not(.hub-crawl) .hub-hint { margin: 0; opacity: 0; transition: opacity .35s ease-out; background: none; border: 0; padding: 0; max-width: calc(100vw - 124px); overflow: hidden; text-overflow: ellipsis; color: #E4E9F0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html body.hub.hub:not(.hub-crawl) .hub-hint { margin: 0; opacity: 0; transition: opacity .2s ease-out; background: none; border: 0; padding: 0; max-width: calc(100vw - 124px); overflow: hidden; text-overflow: ellipsis; color: #E4E9F0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 html body.hub.hub:not(.hub-crawl) .hub-hint.is-on { opacity: 1; }
-html body.hub.hub:not(.hub-crawl) .hub-where { transition: opacity .35s ease-out; color: rgba(228, 233, 240, .78); font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
-html body.hub.hub.hint-on:not(.hub-crawl) .hub-where { opacity: 0; }
+html body.hub.hub:not(.hub-crawl) .hub-where { transition: opacity .35s ease-out .2s; color: rgba(228, 233, 240, .78); font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html body.hub.hub.hint-on:not(.hub-crawl) .hub-where { opacity: 0; transition-delay: 0s; transition-duration: .1s; }
 html body.hub.hub:not(.hub-crawl) .hub-back { color: #F1F4F8; background: none; border-color: transparent; }
 
 /* how old: words, not an alarm */

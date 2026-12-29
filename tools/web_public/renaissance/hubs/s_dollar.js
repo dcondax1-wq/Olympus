@@ -136,7 +136,7 @@ const hub = {
         const i = Math.round(st.i); if (i !== seen) { seen = i; nqT.el.querySelector('i').textContent = sg(r[8]); nqT.w = null; mt.forEach((m, k) => { m.el.querySelector('i').textContent = sg(r[4 + k]); m.w = null; }); K.forEach((k, j) => put('s_' + k, sg(r[4 + j]))); put('big', pct(r[7])); put('bigK', i === N - 1 ? 'of NQ\'s days explained' : 'explained, ' + day(r[0]));
           const a = [0, 1, 2].reduce((x, y) => (Math.abs(r[4 + y]) > Math.abs(r[4 + x]) ? y : x)), v = r[4 + a];
           say(i === N - 1 ? d.one : 'On ' + day(r[0]) + ' ' + ['the dollar', 'the yen', 'oil'][a] + ' pulled hardest: worth about ' + Math.abs(v).toFixed(1) + '% ' + (v > 0 ? 'up' : 'down') + ' in NQ over 20 days. NQ itself ' + (r[8] >= 0 ? 'rose ' : 'fell ') + Math.abs(r[8]).toFixed(1) + '%.'); }
-      } }, { redraw: ctx.redraw, dist: 46, hw: PHONE ? 10.1 : 14, hh: PHONE ? 9 : 8.4 });
+      } }, { redraw: ctx.redraw, dist: 46, hw: PHONE ? 9.7 : 14, hh: PHONE ? 9 : 8.4 });
   },
 };
 boot(hub);

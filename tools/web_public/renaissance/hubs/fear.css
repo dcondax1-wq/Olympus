@@ -11,6 +11,7 @@
 .dc-t small { display: block; font-size: 13px; font-weight: 400; color: var(--hub-dim); }
 .fr-c { display: block; width: 100%; height: auto; margin-top: 12px; overflow: visible; }
 .fr-c text { font: 500 16px/1 "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; fill: var(--hub-dim); } .fr-c text.k { fill: var(--hub-ink); font-weight: 600; }
+@media (min-width: 900px) { .fr-c text { font-size: 19px; } }
 .fr-c .ax { stroke: var(--hub-hair); } .fr-c .z { stroke: var(--hub-dim); stroke-dasharray: 3 4; } .fr-c path { fill: none; stroke: var(--hub-acc-ink); stroke-width: 2.25; stroke-linejoin: round; } .fr-c circle { fill: var(--hub-acc-ink); }
 .hub-tag:has(.fr-tag) { width: 0; justify-content: center; } .hub-tag:has(.fr-tag)::before { display: none; }
 .hub-tag:has(.fr-tag) > span { flex: 0 0 auto; padding: 0; border: 0; background: none; }
