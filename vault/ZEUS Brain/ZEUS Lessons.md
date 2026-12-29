@@ -73,7 +73,7 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 461 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
-- **HELPS**
+- **2026-12-29 Risk by setup and condition for Books B and C ...**
 - **2026-12-29 Flat bigger size for Book B on a Builder 50K ...**
 - **PASSED**
 - **2026-12-29 The other 11 locked rules and the strategy library on the same old ...**
