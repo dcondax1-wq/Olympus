@@ -75,3 +75,10 @@ A setting is advised only if first-payout odds rise in BOTH 2021-25 and 2025-26 
 5. Accounts for the pair with IBX as tested, with half its average removed, and with all of it removed; the same for NOISE alone.
 **Marks:** the pair is worth more than the noise rule alone only if, with IBX cut in half, eval pass AND first payout on the 50K are higher than NOISE alone in both 2021-25 and 2025-26 days.
 The registered pick (book A) does not change because of this; if placebo_later gives a book p >= 0.05 over all, or reading (ii) and (i) disagree on the sign of any period, that is said at the top of its row.
+
+## Addendum 2 (2026-12-28 ~22:55 ET, before the reruns; after the independent check, branch night-1228-check)
+I have seen the check's corrected totals for books A, B, C. Nothing below changes a rule; it puts the first-hour break's news days right.
+1. **News days** = Fed decision days, CPI days, jobs-report days, nothing else, from one file here, `news_days.csv`: the rows of those three kinds in `data/news/events.csv`, plus the 48 CPI / jobs days of Oct 2021 - Sep 2023 it lacks, plus **CPI on 2026-10-14**, which it also lacks (the check missed it; it is in `data/news/ff_archive.csv`). Tested first: every Fed date 2021-2027 equals federalreserve.gov, and the 08:30 bar's volume jumps on the added days. The shared file is not edited.
+2. **"Without the 10 best trades"** is counted inside each period (10 out of 2021-25, 10 out of Jan-Jun 2026, 10 out of Jul-Dec 2026), beside the old all-years count.
+3. Every stage is rerun with the new list, the same seeds and the same marks. The picking walk is rerun too; if it picks another book, that is reported.
+4. **Paper log:** books B (O5 + IBX + NOISE) and C (O5 + IBX) are the main ones, A for the record. Stop lines = 1.15 x each book's worst drop on the corrected run, rounded to $50. The news list goes into the frozen fingerprint. Re-frozen before the first counted day (Dec 29 2026, 09:30 ET). Putting B and C first is a choice made after seeing 2026, by the lead, not by my registered rule (that rule picked A).
