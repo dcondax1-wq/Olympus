@@ -4,7 +4,7 @@
 import { boot, json, put, H, THREE } from './hubs.js?v=10';
 import { filmed, labelsOn } from './filmkit.js?v=4';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { turn, sun, hook } from './look_kit.js?v=1';
+import { turn, sun, hook, poster } from './look_kit.js?v=2';
 
 const UP = new THREE.Color(0x4fc0ff), DN = new THREE.Color(0xff5a48);
 const TALL = 32, MID = 16, SC = 2.45, MAX = 12.5;      // SC: scene units per 1 % move, the same for every piston
@@ -169,7 +169,7 @@ const hub = {
         note: q.c.t === 'WMT' ? 'No free price for this one, so its piston rests.' : q.c.in && r.d < q.c.in ? 'It joined the Nasdaq-100 on ' + H.md(q.c.in) + '.' : r.p[k] == null ? '' : Math.abs(r.p[k]) < .5 ? 'It barely moved NQ that day.' : q.c.name + (r.p[k] > 0 ? ' alone lifted NQ about ' : ' alone took about ') + H.int(Math.abs(r.p[k])) + (Math.round(Math.abs(r.p[k])) === 1 ? ' point' : ' points') + (r.p[k] > 0 ? '.' : ' off NQ.') };
     });
     return filmed({
-      scene, camera, target: new THREE.Vector3(0, 0, 0), passes: [new Grade({ exposure: 1.15 })], tags, picks, onPick(it) { picked = it ? it.k : null; },
+      scene, camera, target: new THREE.Vector3(0, poster(-24), 0), passes: [new Grade({ exposure: 1.15 })], tags, picks, onPick(it) { picked = it ? it.k : null; },
       update(t, dt) {
         const k = dt ? 1 - Math.exp(-dt * 9) : 1;
         for (let i = 0; i < N; i++) { if (t < .15 + i * .04 && !ctx.still && !calm) continue; cur[i] += (tgt[i] - cur[i]) * k;      // on opening they fire once round the ring, all home in about a second

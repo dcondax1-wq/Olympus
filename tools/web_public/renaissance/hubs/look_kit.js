@@ -2,6 +2,9 @@
  * wedge, so you look inside), one key light that throws a real shadow, and small shader hooks. No data is read here, nothing is random. */
 import * as THREE from '../../jarvis/three.module.min.js';
 
+/** the tile picture (tools/hubs/posters_missing.mjs) is cut from the upper part of a page without its sheet: units to lower the view by, so the hero sits in the middle of it */
+export const poster = (units) => (/[?&]poster=1/.test(location.search) ? units : 0);
+
 /** a turned part. prof: closed or open list of [radius, y]; phi0..phi1 the part that is there (radians, 0 = toward +z).
  *  Every profile step keeps its own hard edge. aSide: 0 = turned skin, 1 = a cut face, 2 = a step whose index is in `inner`. */
 export function turn(prof, seg, phi0 = 0, phi1 = Math.PI * 2, o = {}) {
@@ -50,3 +53,11 @@ export function hook(m, h) {
 export const NOISE3 = `float k1(vec3 p){ p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }
 float k3(vec3 x){ vec3 i = floor(x), f = fract(x); f = f*f*(3.-2.*f); return mix(mix(mix(k1(i), k1(i+vec3(1,0,0)), f.x), mix(k1(i+vec3(0,1,0)), k1(i+vec3(1,1,0)), f.x), f.y), mix(mix(k1(i+vec3(0,0,1)), k1(i+vec3(1,0,1)), f.x), mix(k1(i+vec3(0,1,1)), k1(i+vec3(1,1,1)), f.x), f.y), f.z); }
 `;
+
+/** a box with rounded edges (one bevel step is enough for a highlight) */
+export class RoundedBox extends THREE.ExtrudeGeometry {
+  constructor(w, h, d, r = 0.2, n = 3) {
+    const x = w / 2 - r, y = h / 2 - r, s = new THREE.Shape(); s.moveTo(-x, -y - r); s.lineTo(x, -y - r); s.absarc(x, -y, r, -Math.PI / 2, 0); s.lineTo(x + r, y); s.absarc(x, y, r, 0, Math.PI / 2); s.lineTo(-x, y + r); s.absarc(-x, y, r, Math.PI / 2, Math.PI); s.lineTo(-x - r, -y); s.absarc(-x, -y, r, Math.PI, Math.PI * 1.5);
+    super(s, { depth: Math.max(0.01, d - 2 * r), bevelEnabled: true, bevelSize: r * .6, bevelOffset: -r * .6, bevelThickness: r, bevelSegments: n, curveSegments: n }); this.translate(0, 0, -(d - 2 * r) / 2);
+  }
+}
