@@ -24,7 +24,18 @@ def h(v: str) -> str:
 
 
 def hits(text: str) -> int:
+    text = re.sub(r'[A-Za-z0-9+/=]{300,}|\b0x[0-9A-Fa-f]+\b', ' ', text)     # 12-29: packed pictures / vectors and hex tables hold every 4-digit run by chance
     return sum(1 for rx in CTX for m in rx.finditer(text) if h(m.group(1)) in REAL)
+
+
+def _still_sees() -> bool:
+    """the packed-data rule above must not hide an account id: a fake one put in as "real" is still found beside a long packed run"""
+    keep = set(REAL)
+    try:
+        REAL.add(h("7316"))
+        return hits("A1b2" * 100 + ' id MFFUEVBLDR0000007316 "7316"') >= 2 and hits("A7316b" * 100) == 0
+    finally:
+        REAL.clear(); REAL.update(keep)
 
 
 def main() -> int:
@@ -40,7 +51,7 @@ def main() -> int:
         n = hits(t)
         if n:
             bad.append(f"{f} ({n})")
-    ok = not bad and hits("MFFUEVBLDR0000001111 …2222 \"3333\"") == 0 and len(REAL) == 5
+    ok = not bad and _still_sees() and hits("MFFUEVBLDR0000001111 …2222 \"3333\"") == 0 and len(REAL) == 5
     print(("PASS" if ok else "FAIL") + f" no real account last-4 in {len(files)} tracked files of tools/web_public + tests" + ("" if ok else f"  {bad[:10]}"))
     return 0 if ok else 1
 
