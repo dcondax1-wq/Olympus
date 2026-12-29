@@ -89,3 +89,7 @@ Stress list, nothing else: (a) each year; (b) luck of picking the best of ten: a
 (h) two published relatives, one version each: hold until IBS > 0.8, and the short side IBS > 0.8; (i) Builder 50K and 25K, alone, beside noise27 rule P, and both together,
 each next to the same trades with no edge; (j) daily correlation with noise27; (k) how many more trades it would take to prove it.
 LEAD needs: (b) p < 0.15, (c) still > 0, (d) both > 0, and at least 4 of 5 full years >= 0. Otherwise NO.
+
+## Addendum 2 (2026-12-28 ~22:32 ET, asked for by the lead after the report; written before the run)
+One more check on the seven fades: each trade keeps its own entry time, stop distance and target distance, and its side is flipped by a coin, 5,000 times, middle fills.
+p = how often the coin does at least as well as the rule. It cannot rescue a rule that already failed; it only says whether the side of the fade carries anything.
