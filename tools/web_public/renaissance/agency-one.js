@@ -8,7 +8,7 @@ const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
 const put = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); return true; } catch (_) { return false; } };
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
-const file = (u) => fetch(u, { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const file = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const MARKS = 'agency.leads.status.v1', SKY = 'agency.one.sky.v1', KIT = { rules: null, top: null, call: null };
 const S = { cfg: null, bot: null, shops: [], own: false, state: C.parseLog(get(C.KEY)), wx: { line: '', say: '', snow: 0, rain: 0 }, due: [], all: [], i: 0, open: null, undo: null };
 let dial = null, base = 0;                      // base = the ring angle that belongs to shop 0
@@ -160,7 +160,8 @@ function hand() {
 function go() { const s = cur(); if (s) sheet(s); else listSheet(); }
 
 // ---------------------------------------------------------------------------------------------- the light on the wall: the real hour, the real sky
-function light() { const m = C.local(now()).min; if (dial) dial.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: Math.max(0, Math.min(1, (m - 420) / 660)), snow: S.wx.snow, rain: S.wx.rain }); }
+const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
+function light() { if (dial) dial.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
   const P = S.cfg.place; let j = null; try { const k = JSON.parse(get(SKY) || 'null'); if (k && now() - k.t < 2 * 36e5) j = k.j; } catch (_) { /* */ }
   if (!j) { try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${P.lat}&longitude=${P.lon}&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=5`, { signal: AbortSignal.timeout(6000) }); if (r.ok) { j = await r.json(); put(SKY, JSON.stringify({ t: now(), j })); } } catch (_) { /* no weather: the page simply does not mention it */ } }
@@ -171,10 +172,13 @@ async function sky() {
 async function start() {
   [S.cfg, S.bot] = await Promise.all([file('agency_one.json'), file('agency_bot.json')]);
   if (!S.cfg) { $('a1-k').textContent = 'No connection'; $('a1-name').textContent = 'Open it again'; $('a1-name').dataset.len = 'm'; $('a1-why').textContent = 'The page could not load its own files. Your calls are safe on this phone.'; $('a1-go').textContent = 'Try again'; $('a1-go').onclick = () => location.reload(); return; }
-  useShops(); think(); const n0 = C.numbers(S.state, now(), paid());
+  useShops(); think(); paintShop(); paintRest();                       // the words first; the drawing after the browser has shown them
+  await new Promise((k) => { requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); });
+  const n0 = C.numbers(S.state, now(), paid());
   dial = mount($('a1-cv'), $('a1-dial'), { calm, held: () => D.hidden || H.classList.contains('oly-intro-on') });
-  if (dial) { dial.to({ day: H.dataset.scheme === 'light' ? 1 : 0, heat: calm ? n0.today / S.cfg.day_goal : 0, turn: 0 }); dial.size(); light(); }
-  paintShop(); paintRest(); hand();
+  const film = H.classList.contains('oly-intro-on');                    // the intro ends on this very picture, so it has to stand there already
+  if (dial) { dial.to({ day: H.dataset.scheme === 'light' ? 1 : 0, heat: calm || film ? Math.min(1, n0.today / S.cfg.day_goal) : 0, turn: 0, ...(film ? { hour: hour() } : {}) }); dial.size(); light(); warm(); }
+  hand();
   $('a1-prev').onclick = () => turnTo(S.i - 1); $('a1-next').onclick = () => turnTo(S.i + 1); $('a1-go').onclick = go;
   $('a1-practice').onclick = () => sheet(cur() || { id: 'practice', name: 'their shop', town: '', site: 'none', phone: '', note: '', st: { do: 'call', stage: 'new' } }, true);
   $('a1-me').addEventListener('submit', (e) => { e.preventDefault(); put('agency.one.me', C.str($('a1-me-t').value, 30) || null); $('a1-me').hidden = true; paintRest(); });
@@ -182,10 +186,11 @@ async function start() {
   for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); }
   $('al-form').addEventListener('submit', (e) => { e.preventDefault(); const shops = C.parseList($('al-text').value); if (!shops.length) { $('al-err').textContent = 'No shop found in that text. Start each line with the name.'; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; again(); });
   $('al-public').onclick = () => { put(C.LIST_KEY, null); again(); };
-  new MutationObserver(light).observe(H, { attributes: true, attributeFilter: ['data-scheme'] });
+  new MutationObserver(light).observe(H, { attributes: true, attributeFilter: ['data-scheme', 'class'] });
   D.addEventListener('visibilitychange', () => { if (!D.hidden) { S.state = C.parseLog(get(C.KEY)); paint(); light(); } }); setInterval(() => { if (!D.hidden) { hours(); light(); } }, 60000);
   const [top, call, rules] = await Promise.all([import('../agency/leads/top100core.js').catch(() => null), import('../agency/callcore.js').catch(() => null), file('../agency/callrules.json')]);
   KIT.top = top; KIT.call = call; KIT.rules = call && rules; paint(); sky();
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; base = 0; if (dial) dial.set({ turn: 0 }); paintShop(); paintRest(); $('a1-list').close(); }
+window.AGENCY1 = { heat: () => (S.cfg ? Math.min(1, C.numbers(S.state, now(), 0).today / S.cfg.day_goal) : 0), hour };      // for the intro: how warm the dial stands, where the light falls
 start();

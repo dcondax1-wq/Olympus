@@ -25,12 +25,13 @@
 <link rel="modulepreload" href="agency-one.js?v=1">
 <link rel="modulepreload" href="agency-onecore.js?v=1">
 <link rel="modulepreload" href="agency-dial.js?v=1">
-<link rel="preload" as="fetch" href="agency_one.json" crossorigin>
+<link rel="preload" as="fetch" href="agency_one.json" crossorigin fetchpriority="high"><!-- the two files the first words come from -->
+<link rel="preload" as="fetch" href="agency_bot.json" crossorigin fetchpriority="high">
 </head>
 <!-- THE AGENCY TAB (night 12-28): one trade, one job, the first client. The words of the trade are in agency_one.json, the thinking in
      agency-onecore.js, the thermostat in agency-dial.js. Everything about other trades is behind one door: agency-all.html (the tab before) -->
 <body class="t-modern">
-<script src="intro.js?v=6" data-intro="intros/agency-a.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard), the first time the tab opens after the app starts -->
+<script src="intro.js?v=6" data-intro="intros/agency-b.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard), the first time the tab opens after the app starts -->
 <div class="m-shell">
 
   <!-- desktop: slim black icon rail -->
@@ -53,7 +54,7 @@
 
     <!-- who to call, and why now. The ring is the list (turn it: next shop), the sixty lights are today's calls -->
     <header class="a1-hero" id="a1-hero">
-      <div class="a1-wall" aria-hidden="true"><i></i><canvas id="a1-cv"></canvas></div>
+      <div class="a1-wall" aria-hidden="true"><canvas id="a1-cv"></canvas></div>
       <div class="hs-top">
         <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></a>
         <h1>Agency</h1>
@@ -82,7 +83,7 @@
     <!-- what he shows them -->
     <section class="a1-sample" aria-labelledby="a1-sh">
       <a class="shot a1-shot" id="a1-shot" href="../agency/demos/climate/" data-show="climate" data-film-phone="cards/climate-phone.mp4" data-film-wide="cards/climate-wide.mp4" aria-label="Open the sample">
-        <picture><source media="(min-width: 700px)" srcset="../agency/demos/cards/climate-wide.webp"><img src="../agency/demos/cards/climate-phone.webp" alt="" loading="lazy" decoding="async" width="640" height="1248"></picture>
+        <picture><source media="(min-width: 700px)" srcset="../agency/demos/cards/climate-wide.webp"><img src="../agency/demos/cards/climate-phone.webp" alt="" loading="lazy" decoding="async" fetchpriority="low" width="640" height="1248"></picture>
       </a>
       <div class="a1-pad">
         <h2 id="a1-sh">Show them this</h2>

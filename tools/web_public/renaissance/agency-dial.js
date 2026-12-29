@@ -78,7 +78,7 @@ vec3 shade(vec2 px){
     for(int i=0;i<7;i++){float s=(float(i)-3.)*.085;refl+=env(reflect(rd,normalize(n+mix(rr*s,vec3(0.,0.,s*.6),1.-side))),.55);}
     float an=atan(pos.y,pos.x)-turn,gr=.90+.20*ns(vec2(r*420.,an*3.));
     col=refl/7.*mix(vec3(.90,.94,1.),vec3(.94,.95,.97),day)*gr*mix(1.30,1.,day);
-    col*=mix(1.,.5+.8*(.5+.5*cos(180.*an)),side);
+    col*=mix(1.,.5+.8*(.5+.5*cos(180.*an)),side*step(.93,r));
     col*=1.-.55*smoothstep(.872,.858,r);
     float am=mod(an-PI*.5+PI,2.*PI)-PI,mk=smoothstep(.014,.009,abs(am)*r)*smoothstep(.876,.884,r)*smoothstep(.972,.964,r)*step(.9,n.z);
     col=mix(col,mix(vec3(.95),vec3(.02),day),mk);
@@ -118,7 +118,7 @@ export function mount(cv, face, o = {}) {
   const U = Object.fromEntries(NAMES.map((n) => [n, gl.getUniformLocation(pr, n)]));
   // value now, value wanted, speed (how much of the gap closes in a second)
   const V = { heat: [0, 0, 2.2], turn: [0, 0, 13], press: [0, 0, 22], tx: [.10, .10, 3], ty: [-.08, -.08, 3], wake: [1, 1, 3.2], hour: [.3, .3, 2], day: [0, 0, 99], snow: [0, 0, 1.5], rain: [0, 0, 1.5] };
-  let dpr = Math.min(window.devicePixelRatio || 1, 2.5), W = 0, H = 0, cx = 0, cy = 0, rad = 1, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false;
+  let dpr = Math.min(window.devicePixelRatio || 1, o.dpr || 2.5), W = 0, H = 0, cx = 0, cy = 0, rad = 1, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false;
   function size() {
     const a = cv.getBoundingClientRect(), b = face.getBoundingClientRect();
     if (!a.width) return;
@@ -156,5 +156,8 @@ export function mount(cv, face, o = {}) {
     /** set({heat: .4}) glides there; to({...}) is there at once */
     set(x) { for (const k in x) if (V[k] && Number.isFinite(x[k])) V[k][1] = x[k]; go(); },
     to(x) { for (const k in x) if (V[k] && Number.isFinite(x[k])) V[k][0] = V[k][1] = x[k]; if (W) draw(); go(); },
+    /** one picture, drawn now: the values, and where the dial stands (the intro moves the camera with it) */
+    frame(x, at) { for (const k in x) if (V[k]) V[k][0] = V[k][1] = x[k]; if (at) [cx, cy, rad] = at; draw(); },
+    sharp(k) { dpr = k; const at = [cx, cy, rad]; size(); [cx, cy, rad] = at; },
     get: (k) => V[k][0], get alive() { return !dead; } };
 }

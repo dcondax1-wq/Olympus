@@ -48,6 +48,8 @@ def static():
     check("a. six tabs, Agency lit", re.findall(r'<li><a href="([^"]+)"', nav) == ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"] and '<a href="agency.html" aria-current="page">' in nav)
     old = AK.read(os.path.join(REN, "agency-all.html"))
     check("a. the tab before it is whole and leads back", 'class="hs-back" href="agency.html"' in old and 'id="ab-deck"' in old and 'id="samples"' in old and "intro.js" not in old)
+    gone = [h for h in re.findall(r'<a\b[^>]*href="([^"#]+)', html) if not os.path.exists(os.path.join(REN, h))]
+    check("a. every link on the page opens a file that is there", not gone, gone)
     px = [float(x) for x in re.findall(r"font(?:-size)?:[^;}]*?([\d.]+)px", css)]
     check("a. no text under 14 px", min(px) >= 14, sorted(set(px))[:3])
 

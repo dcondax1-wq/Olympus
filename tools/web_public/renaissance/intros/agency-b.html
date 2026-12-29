@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-ag-nonav>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Agency intro · The heat comes on</title>
+<!-- AGENCY INTRO B, "The heat comes on" (night 12-28, with the one-trade Agency tab). The camera rides the lights of the thermostat as they
+     come on, one by one, all the way round; then it pulls back to the wall and the lights fall back to how many calls he has really made
+     today. The last picture is the page's own first picture, in its place, so the dissolve shows only the words arriving. Same drawing as the
+     page (agency-dial.js), dark and light, 3 seconds. The player's rules are the other intros': intro-start / intro-done to this origin,
+     three quick taps or Esc end it, nothing on screen says so; Reduce Motion or no WebGL ends it at once. No number, no name, no money. -->
+<style>html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+#v{position:fixed;inset:0;opacity:0;touch-action:manipulation;transition:opacity .25s ease-out}#v canvas{position:absolute;inset:0;width:100%;height:100%}#f{position:absolute;width:10px;height:10px;visibility:hidden}
+#again{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);min-height:48px;padding:0 22px;border:0;border-radius:24px;background:#B4391F;color:#fff;font:600 16px/1 Inter,system-ui,sans-serif}#again[hidden]{display:none}</style>
+<link rel="modulepreload" href="../agency-dial.js?v=1">
+</head>
+<body>
+<div id="v" aria-hidden="true"><canvas></canvas><div id="f"></div></div>
+<button type="button" id="again" hidden>Play again</button>
+<script type="module">
+import { mount } from '../agency-dial.js?v=1';
+const D = document, W = window, H = D.documentElement, Q = new URLSearchParams(location.search), light = Q.get('theme') === 'light', DUR = 3.1, root = D.getElementById('v'), cv = root.firstElementChild, again = D.getElementById('again');
+const framed = W.parent !== W, P = (() => { try { return framed && W.parent.document.body ? W.parent : null; } catch (e) { return null; } })();
+const say = (m) => { if (framed) try { W.parent.postMessage(m === 'intro-done' ? { dr: m, id: 'agency' } : { dr: m }, location.origin); } catch (e) { /* */ } };
+const c01 = (x) => Math.max(0, Math.min(1, x)), k = (t, a, b) => c01((t - a) / (b - a)), io = (x) => (x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2), so = (x) => x * x * (3 - 2 * x), mix = (a, b, x) => a + (b - a) * x;
+let dial = null, t0 = 0, over = false, taps = [], last = 0, slow = [], end = null;
+function done(why) { if (over) return; over = true; H.setAttribute('data-intro-end', why); say('intro-done'); if (!framed) again.hidden = false; }
+/** where the page's own dial stands, or where the page would put it when this file is opened alone */
+function home() {
+  try { const r = P && P.document.getElementById('a1-dial').getBoundingClientRect(); if (r && r.width) return [r.left + r.width / 2, r.top + r.height / 2, r.width / 2]; } catch (e) { /* */ }
+  const w = innerWidth, h = innerHeight; if (w < 700) { const d = Math.min(w * .74, h * .41, 304); return [w / 2, 66 + d / 2, d / 2]; } const d = Math.min(w * .43, h * .66, 600); return [w - Math.max(36, (w - 1240) / 2) - d / 2, h * .43 + 20, d / 2];
+}
+const live = (n, fb) => { try { const v = P && P.AGENCY1 ? P.AGENCY1[n]() : fb; return Number.isFinite(v) ? v : fb; } catch (e) { return fb; } };
+function draw(t) {
+  end = home(); const w = innerWidth, h = innerHeight, back = io(k(t, .95, 2.75)), u = so(k(t, .05, 1.95)), real = live('heat', 0), hr = live('hour', .3);
+  const tip = (u * .8334 + .0833) * 2 * Math.PI, zoom = Math.max(3.4, Math.hypot(w, h) / 2 / end[2] * 1.15), S = end[2] * Math.exp(Math.log(zoom) * (1 - back));
+  const ride = [w / 2 + Math.sin(tip) * .76 * S, h / 2 - Math.cos(tip) * .76 * S];                                  // the light that comes on now stays in the middle
+  dial.frame({ day: light ? 1 : 0, heat: mix(u, real, io(k(t, 2.05, 2.95))), wake: 1, hour: mix(Math.max(0, hr - .45), hr, so(k(t, .6, 2.9))), tx: mix(.5, .10, back), ty: mix(-.42, -.08, back), turn: mix(-1.1, 0, back), press: 0 }, [mix(ride[0], end[0], back), mix(ride[1], end[1], back), S]);
+}
+function loop(now) {
+  if (over || t0 < 0) return;
+  if (!t0) { t0 = performance.now(); W.__intro = { t0 }; root.style.opacity = 1; say('intro-start'); }
+  const t = Math.max(0, (now - t0) / 1000);
+  if (last && slow && t > .15) { slow.push(now - last); if (slow.length > 12) { slow.sort((a, b) => a - b); if (slow[6] > 40) dial.sharp(.8); slow = null; } } last = now;      // too much for this phone: fewer pixels, once
+  draw(Math.min(t, DUR)); if (t >= DUR) return done('end'); requestAnimationFrame(loop);
+}
+function skip() { t0 = -1; root.style.opacity = 0; setTimeout(() => done('skip'), 250); }
+function tap(e) { if (e.isPrimary === false || !(t0 > 0) || over) return; const n = performance.now(); if (taps.length && n - taps[taps.length - 1] > 450) taps = []; taps.push(n); taps = taps.filter((x) => !(n - x > 1000)); if (taps.length >= 3) { taps = []; skip(); } }
+root.addEventListener('pointerdown', tap); D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && t0 > 0 && !over) skip(); });
+again.onclick = () => { over = false; again.hidden = true; t0 = 0; last = 0; slow = []; requestAnimationFrame(loop); };
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) done('reduced motion');
+else { dial = mount(cv, D.getElementById('f'), { held: () => true, dpr: 1.6 }); if (!dial) done('no webgl'); else { dial.size(); W.F = draw; if (Q.has('rec')) { root.style.opacity = 1; draw(0); W.READY = true; } else { requestAnimationFrame(loop); setTimeout(() => { if (!t0) done('no first frame'); }, 3000); } } }
+</script>
+</body>
+</html>

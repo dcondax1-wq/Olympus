@@ -16,13 +16,16 @@ html[data-hs="agency"] body.t-modern .tabbar { display: block; }
 .a1-wall { position: absolute; z-index: -1; inset: 0 0 -40px; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 97%); mask-image: linear-gradient(to bottom, #000 58%, transparent 97%); }
 .a1-wall canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s linear; }
 .a1-wall canvas.on { opacity: 1; }
-/* the same wall before the drawing runs (and for a phone without WebGL): a plain round glass on the page's colour */
-.a1-wall i { position: absolute; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 66px); width: var(--d); height: var(--d); margin-left: calc(var(--d) / -2); border-radius: 50%; background: #06080C; box-shadow: 0 0 0 calc(var(--d) * .012) #1B2029, 0 26px 50px -18px rgba(0,0,0,.55); }
-html[data-scheme="light"] .a1-wall i { box-shadow: 0 0 0 calc(var(--d) * .02) #D3D7DE, 0 26px 50px -18px rgba(20,26,40,.45); }
+/* before the drawing runs, and on a phone without WebGL: the same dial in plain CSS, on the page's own colour */
+.a1-dial::before, .a1-dial::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+.a1-dial::before { background: #06080C; box-shadow: inset 0 0 0 calc(var(--d) * .06) #161B24, 0 26px 50px -18px rgba(0,0,0,.55); }
+html[data-scheme="light"] .a1-dial::before { box-shadow: inset 0 0 0 calc(var(--d) * .06) #D3D7DE, 0 26px 50px -18px rgba(20,26,40,.45); }
+.a1-dial::after { inset: 10%; background: repeating-conic-gradient(from 210deg, #3A4558 0 1.5deg, transparent 1.5deg 5deg); -webkit-mask: radial-gradient(closest-side, transparent 89%, #000 90% 99%, transparent), conic-gradient(from 210deg, #000 301deg, transparent 301deg); -webkit-mask-composite: source-in; mask: radial-gradient(closest-side, transparent 89%, #000 90% 99%, transparent) intersect, conic-gradient(from 210deg, #000 301deg, transparent 301deg); }
+.a1-wall:has(canvas.on) ~ .a1-dial::before, .a1-wall:has(canvas.on) ~ .a1-dial::after { display: none; }
 .a1-dial { position: relative; width: var(--d); height: var(--d); margin: 8px auto 0; border-radius: 50%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .a1-dial.drag { cursor: grabbing; }
 .hs .a1-dial:focus-visible { border-radius: 50%; outline-offset: 8px; }
-.a1-glass { position: absolute; inset: 13%; border-radius: 50%; touch-action: pan-y; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #F5F7FB; }
+.a1-glass { position: absolute; z-index: 1; inset: 13%; border-radius: 50%; touch-action: pan-y; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #F5F7FB; }
 .a1-k, .a1-fact { font: 500 clamp(14px, 3.7vw, 15px)/1.25 var(--hs-font); color: #B9C5D8; }
 .a1-name { font: 600 25px/1.12 var(--hs-disp); letter-spacing: -.022em; text-wrap: balance; overflow-wrap: anywhere; margin: 6px 0 7px !important; max-width: 92%; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .a1-name[data-len="m"] { font-size: 22px; } .a1-name[data-len="l"] { font-size: 19px; line-height: 1.16; -webkit-line-clamp: 4; }
@@ -122,7 +125,6 @@ dialog.a1-sheet::backdrop { background: rgba(0,0,0,.55); }
   .a1-hero { --d: min(43vw, 66svh, 600px); min-height: min(86svh, 860px); padding-top: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--d); gap: clamp(32px, 6vw, 96px); align-items: center; }
   .a1-hero .hs-top { top: 18px; }
   .a1-wall { inset: 0 0 -60px; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); }
-  .a1-wall i { display: none; }
   .a1-dial { grid-column: 2; grid-row: 1; margin: 40px 0 0; }
   .a1-say { grid-column: 1; grid-row: 1; margin: 40px 0 0; }
   .a1-k, .a1-fact { font-size: clamp(15px, 1.5vw, 20px); }
