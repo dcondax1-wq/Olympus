@@ -10,3 +10,9 @@
 - First hours over 1.4 x normal: c04, c10, c14 all lost, c07 and c11 won, c15 never triggered. A spent first hour is not a reason to chase. Round 3: over 1.4 x normal, only trade a new extreme, or skip.
 - "Only if it breaks" orders keep saving money: c01 and c15 never filled and both would have lost.
 - Day-type calls: 21 of 39 right, always saying "one-sided" gets 21. I cannot see the day type early either.
+## After round 3 (17 trades, -$1,392, PF 0.39; S3 and the rest on all 59 days are in REPORT.md)
+- Direction right 7 of 20. Over the three rounds: 11/20, 8/19, 7/20 = 26 of 59. The feedback did not make me better.
+- "Only if it breaks" orders looked good in rounds 1 and 2 and lost in round 3: -$1,166 in all, worse than a coin flip on the same orders 98% of the time. That lesson was noise.
+- "A spent first hour is not worth chasing" was noise too: on all 1,270 days the plain rules did not lose on those days (S3 +$2,563 without its open drives).
+- My confidence said something only in 7 calls (confidence 4: 5 of 7 right). Too few to count.
+- What to keep: write the rule down, follow it, and do not trust a lesson learned from 20 days.

@@ -15,6 +15,7 @@ if who == "N":
             sp[f"{c}={v}"] = {n: dict(days=sum(a <= d <= z for d in dd), n=s["n"], net=s["net"], per_day=round(s["net"] / max(1, sum(a <= d <= z for d in dd)), 1), pf=s["pf"], t=s["t"]) for n, a, z in SPANS if n in ("2021-25", "26H1", "26H2", "all") and (s := score(X, dd).get(n))}
     sp["10:30 always-in with / against (trades from 10:30)"] = {t: {n: x[n] for n in ("2021-25", "all") if n in x} for t, f in (("with", 1), ("against", -1), ("none", 0)) if (x := score([w for w in W if w["j"] >= IB - 1 and w["d"] * R.ai.iloc[w["k"]] == f], days))}
     out["split"] = sp
+    if ALL: E_ = lambda t: str(pd.Timestamp(t, unit="s", tz="UTC").tz_convert("America/New_York"))[11:16]; pd.DataFrame([dict(date=w["day"], time_in=E_(w["t_in"]), time_out=E_(w["t_out"]), side="long" if w["d"] > 0 else "short", price_in=w["entry"], price_out=w["exit_px"], usd=round(w["usd"], 2), usd_worst_fills=round(w["usd8"], 2)) for w in W]).to_csv(os.path.join(HERE, "trades_N.csv"), index=False)
 else:
     fn = getattr(M, who.lower()); go = lambda late=0, **q: [w for k in K if (w := fn(k, late=late, **q))]
     W = go(); out.update(full(W)); out["late_one_bar"] = {n: x for n, x in score(go(late=1), days).items() if n in ("2021-25", "26H1", "26H2", "all")}; out["eval"] = ev(W); nb = {}
