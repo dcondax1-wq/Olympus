@@ -71,3 +71,11 @@ CR and T30c made money in every span but miss the Reality Check. To say how soli
 ## Addendum 3 (Mon 22:28 ET, before these runs): no picking at all
 (a) FAMILY = the plain average of all 12 textbook ranges of addendum 2 (10 to 60 minutes, both entries, stop on the other side, out 15:55), NQ and ES, each day's $ / 12. One number for "is there anything in opening-range breakouts here", with nothing chosen. Judged by its by-day t in 2021-25 and 2026 and by 500 twins.
 (b) CR, T30c, Q5, FAMILY and the first-hour gap break regressed on noise27's daily $: what is left per month after noise, and its t. That is the plain answer to "does it add something different".
+
+## Addendum 4 (Mon 22:33 ET, committed before its run): the lead's new test rules
+The audit and momentum lanes showed that random entries on the SAME days earn money for free, because breakout days are known to have moved. So, for the 21 versions and the FAMILY average, three random checks, 1,000 worlds each:
+- **later day (the judge from now on):** the same entry bar, stop distance and exit, moved 1 to 20 sessions later, side by coin. Fair only if it averages near $0 before costs; that average is printed;
+- same day, random time and side (what was run first), and own time with the side by coin, shown beside it.
+The bar stays p < 0.05 over all. Nobody's verdict can flip to "worth a paper sheet" by this alone: the Reality Check (under 10%) still stands.
+Also: the ATR-stop table gets its 2026 numbers on 5-minute bars, both readings, with the 1-minute numbers only as an extra line.
+Checked against the lead's data traps: no rule here uses a percent of price, the 1-minute file is read directly, no 15m / 1h / 1d file and no harness default is used, and the stop is checked inside the entry bar.
