@@ -1,0 +1,3391 @@
+{
+ "checked": "2026-12-28 evening ET",
+ "legend": {
+  "OFF": "official page",
+  "SNIP": "search copy, page not opened",
+  "SEC": "third party (damnpropfirms and propfirmmatch earn affiliate money)",
+  "UNKNOWN": "not found"
+ },
+ "not_verified": [
+  "DNA Funded",
+  "Funding Pips",
+  "BrightFunded",
+  "FTMO US / OANDA",
+  "Velotrade",
+  "Hyperscaled",
+  "PropMarket"
+ ],
+ "notes": [
+  "'one-time' prices; platform prices come from offshore venues (Hyperliquid, Binance, Bybit) but every plan listed is a simulated account",
+  "trail = 'static' means the floor does not follow profits"
+ ],
+ "plans": [
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Select 1-Step 10K",
+   "price_usd": 30,
+   "list_usd": 40,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "10K",
+   "target": "9%",
+   "daily_loss": "3% of start balance, from start-of-day equity, resets midnight ET",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "first payout locks the floor at the starting balance for good",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none, but floor moves to start balance after first payout",
+    "min": "$50 before split",
+    "max": "none per account; $25,000/day profit limit",
+    "split": "80% (90% add-on)",
+    "freq": "1 request per day",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "NAS100/SP500 12x [SEC]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[SEC] prices, code 25% off (damnpropfirms, verified Dec 18; page text Oct 23)"
+  },
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Select 1-Step 25K",
+   "price_usd": 75,
+   "list_usd": 100,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "25K",
+   "target": "9%",
+   "daily_loss": "3% of start balance, from start-of-day equity, resets midnight ET",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "first payout locks the floor at the starting balance for good",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none, but floor moves to start balance after first payout",
+    "min": "$50 before split",
+    "max": "none per account; $25,000/day profit limit",
+    "split": "80% (90% add-on)",
+    "freq": "1 request per day",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "NAS100/SP500 12x [SEC]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[SEC] prices, code 25% off (damnpropfirms, verified Dec 18; page text Oct 23)"
+  },
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Elite 5K, 3% DLL",
+   "price_usd": 43,
+   "list_usd": 54,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3% of start balance, from start-of-day equity, resets midnight ET",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$50 before split",
+    "max": "none per request; $25,000/day profit limit",
+    "split": "80% (90% add-on)",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "NAS100/SP500 40x, BTC 10x, gold 20x; NAS100/SP500 exposure cap $200K on 5K, $400K on 10K [OFF]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[OFF] home page today: No DLL $74, '3% Daily Loss Limit Save $31' = $43. [SEC] propfirmmatch: $54 list, $40.50 with code"
+  },
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Elite 5K, no DLL",
+   "price_usd": 74,
+   "list_usd": 99,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "none",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$50 before split",
+    "max": "none per request; $25,000/day profit limit",
+    "split": "80% (90% add-on)",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "NAS100/SP500 40x, BTC 10x, gold 20x; NAS100/SP500 exposure cap $200K on 5K, $400K on 10K [OFF]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[OFF] sale price on home page today; code must be typed at checkout"
+  },
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Elite 10K, 3% DLL",
+   "price_usd": 86,
+   "list_usd": "UNKNOWN",
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3% of start balance, from start-of-day equity, resets midnight ET",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$50 before split",
+    "max": "none per request; $25,000/day profit limit",
+    "split": "80% (90% add-on)",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "NAS100/SP500 40x, BTC 10x, gold 20x; NAS100/SP500 exposure cap $200K on 5K, $400K on 10K [OFF]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[OFF] home page today: $145 minus 'Save $59' = $86"
+  },
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Direct 2.5K (instant)",
+   "price_usd": 75,
+   "list_usd": 100,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "2.5K",
+   "target": "none (funded at purchase)",
+   "daily_loss": "none",
+   "max_loss": "4%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": "no evaluation",
+   "payout": {
+    "buffer": "none",
+    "min": "$25 before split on 2.5K, $50 on others",
+    "max": "none per request; $25,000/day profit limit",
+    "split": "95%",
+    "freq": "on demand from day one",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "same as Elite: NAS100/SP500 40x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[SEC] propfirmmatch today; another copy shows $60. Limited-time product. $100 of loss room for $75"
+  },
+  {
+   "firm": "MyFundedPerps (team behind My Funded Futures)",
+   "plan": "Ascent (5-level ladder)",
+   "price_usd": 20,
+   "list_usd": 25,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "$250, $400, $500, $750, $950 by level",
+   "daily_loss": "none",
+   "max_loss": "$250 per level",
+   "trail": "static",
+   "lock_at_profit": "resets to $5,000 each level",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "level 2",
+    "max": "one fixed payout: $112.50 (L2), $337.50 (L3), $1,350 (L4), $6,525 (L5)",
+    "split": "90% already applied",
+    "freq": "cash out or risk it after each level",
+    "max_payouts": 1
+   },
+   "trade_fees": "0.0025% per fill on indices and forex, 0.005% stocks/commodities, 0.03% crypto; maker = taker [OFF]. Reduced Fee add-on (10% of fee, min $10) halves them.",
+   "overnight_fee": "fixed hourly swap, longs and shorts both pay: 0.015%/day on NAS100/SP500 [OFF docs]; 0.03%/day crypto [SEC, Oct 2026]",
+   "leverage": "same as Elite [OFF]",
+   "bots": "yes",
+   "bots_quote": "Automated trading must use the documented MyFundedPerps API. [OFF https://myfundedperpetuals.com/faq] / 'A client running on your own server uses the same HTTPS and WebSocket interfaces.' [OFF https://docs.myfundedperpetuals.com/automation-faq.md] Limits: 30 orders/min, 250/hour, half a second between orders. No HFT, latency arbitrage or cross-account coordination. Sandbox included for 90 days after a purchase.",
+   "us": "yes",
+   "us_quote": "US is not named in the restricted list: 'MyFundedPerps is unavailable in Afghanistan, Belarus, ... Puerto Rico, ... the U.S. Virgin Islands, and Yemen.' [OFF https://myfundedperpetuals.com/faq]. 'Yes. The United States isn't on MFP's restricted list' [SEC damnpropfirms]. No explicit official 'US allowed' sentence found.",
+   "pays_note": "Cash through Rise. KYC (Sumsub) before funding. All accounts simulated, no live stage. Funded: fills around high-impact news are flagged and profit can be removed. Funded account needs a trade every 7 days, eval every 30. Refund only if untouched within 48h, minus $25. One reviewer says Trustpilot removed the firm's rating for breaching review guidelines [SEC eltraderfinanciado]; another shows 4.7/285 - conflict, Trustpilot blocked to us. $100K lifetime payout cap is reported by reviewers but the official FAQ now says there is none.",
+   "evidence": "[SEC] damnpropfirms reads the chain: $7.9M in 22,816 payouts since 2026-09-10, $3.85M in last 30 days; reviewer shows own $401.59 payout 2026-10-19. New firm: payouts opened 2026-09-11.",
+   "sources": [
+    {
+     "t": "OFF home",
+     "u": "https://myfundedperps.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://myfundedperpetuals.com/terms",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF automation FAQ",
+     "u": "https://docs.myfundedperpetuals.com/automation-faq.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review and on-chain payouts",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC price list",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/my-funded-perps",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Trustpilot warning",
+     "u": "https://www.eltraderfinanciado.com/en/perps/review/myfundedperps",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "[OFF docs] '$20 with a public code ($25 list)'. 30 days per level."
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Turbo 5K",
+   "price_usd": 17.5,
+   "list_usd": 25,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "5K",
+   "target": "9%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Turbo 10K",
+   "price_usd": 35,
+   "list_usd": 50,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "10K",
+   "target": "9%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Pro 5K",
+   "price_usd": 31.5,
+   "list_usd": 45,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "5K",
+   "target": "12%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Pro 10K",
+   "price_usd": 59.5,
+   "list_usd": 85,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "10K",
+   "target": "12%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Classic 1-Step 5K",
+   "price_usd": 42,
+   "list_usd": 60,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Classic 1-Step 10K",
+   "price_usd": 77,
+   "list_usd": 110,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Max 5K (3% daily limit)",
+   "price_usd": 34.3,
+   "list_usd": 49,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.001% per fill on XYZ100, S&P500, gold, oil [OFF]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 40x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]; funded: no trading 2 min around big news"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Max 10K (3% daily limit)",
+   "price_usd": 66.5,
+   "list_usd": 95,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3% (equity, resets 00:00 UTC)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "full sweep: every payout takes all profit and resets to start balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "0.001% per fill on XYZ100, S&P500, gold, oil [OFF]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 40x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]; funded: no trading 2 min around big news"
+  },
+  {
+   "firm": "Propr (Propr Limited, BVI)",
+   "plan": "Classic 2-Step 5K",
+   "price_usd": 35,
+   "list_usd": 50,
+   "billing": "one-time",
+   "activation_usd": "none found",
+   "size": "5K",
+   "target": "5% then 10%",
+   "daily_loss": "5%",
+   "max_loss": "8%",
+   "trail": "intraday",
+   "lock_at_profit": "stops at starting balance; resets after payout",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "$20",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "none"
+   },
+   "trade_fees": "Hyperliquid fees at cost [OFF]: crypto 0.015% maker / 0.045% taker; indices 0.003% / 0.009% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/SP500 10x, BTC/ETH 10x [OFF]",
+   "bots": "yes",
+   "bots_quote": "EA / Bot restrictions None. Automated trading is permitted. [OFF https://www.propr.xyz/rules]",
+   "us": "yes",
+   "us_quote": "Can US traders use Propr? Yes. Traders in the US and UK can use Propr. [OFF https://www.propr.xyz/facts]",
+   "pays_note": "WARNING [SEC damnpropfirms, Nov 2026]: hedging account lost about $1.28M in 90 days and went to $0; public reserve fell under $100K on Nov 21-23, $529K on Nov 28, $378K on its own page today. Hedging paused until early 2027; terms call payouts 'discretionary settlements'; firm says rules may tighten. Not regulated.",
+   "evidence": "[OFF] dashboard: $5.37M paid, $901,725 in last 30 days, 9,482 payouts. [SEC] on-chain count agrees: $5.31M.",
+   "sources": [
+    {
+     "t": "OFF facts",
+     "u": "https://www.propr.xyz/facts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF rules",
+     "u": "https://www.propr.xyz/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF transparency",
+     "u": "https://www.propr.xyz/transparency",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC review, reserve story, 30% code",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC 30% public code",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "list [OFF]; after 30% code [SEC damnpropfirms and propfirmmatch both show 30% off]"
+  },
+  {
+   "firm": "Hypernova (Cayman)",
+   "plan": "Tight Risk 5K",
+   "price_usd": 25,
+   "list_usd": "same (no discount running)",
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "9%",
+   "daily_loss": "3-4% by tier",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none stated",
+    "min": "none",
+    "max": "$10,000 profit a day (alpha)",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0% maker / 0.005% taker; crypto 0.01% / 0.04% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/S&P 500 10x on markets page; assessment docs say 5x - conflict [SEC]",
+   "bots": "yes",
+   "bots_quote": "Bots you build and run on your own account are allowed. [SEC damnpropfirms; official page not read]",
+   "us": "yes",
+   "us_quote": "The US isn't on Hypernova's restricted list. [SEC damnpropfirms; official page not read]",
+   "pays_note": "Invite-only closed beta. Pay in USDC on Arbitrum only. Rules read by the reviewer Oct 25, 2026. Reviewer's link is an invite (affiliate).",
+   "evidence": "[SEC] $5.84M in 5,029 on-chain payouts since 2026-05-04, $1.95M last 30 days; reviewer paid $2,075.68 on 2026-12-06",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/hypernova/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Hypernova (Cayman)",
+   "plan": "Tight Risk 10K",
+   "price_usd": 50,
+   "list_usd": "same (no discount running)",
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "10K",
+   "target": "9%",
+   "daily_loss": "3-4% by tier",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none stated",
+    "min": "none",
+    "max": "$10,000 profit a day (alpha)",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0% maker / 0.005% taker; crypto 0.01% / 0.04% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/S&P 500 10x on markets page; assessment docs say 5x - conflict [SEC]",
+   "bots": "yes",
+   "bots_quote": "Bots you build and run on your own account are allowed. [SEC damnpropfirms; official page not read]",
+   "us": "yes",
+   "us_quote": "The US isn't on Hypernova's restricted list. [SEC damnpropfirms; official page not read]",
+   "pays_note": "Invite-only closed beta. Pay in USDC on Arbitrum only. Rules read by the reviewer Oct 25, 2026. Reviewer's link is an invite (affiliate).",
+   "evidence": "[SEC] $5.84M in 5,029 on-chain payouts since 2026-05-04, $1.95M last 30 days; reviewer paid $2,075.68 on 2026-12-06",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/hypernova/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Hypernova (Cayman)",
+   "plan": "Low Risk 5K",
+   "price_usd": 60,
+   "list_usd": "same (no discount running)",
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3-4% by tier",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none stated",
+    "min": "none",
+    "max": "$10,000 profit a day (alpha)",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0% maker / 0.005% taker; crypto 0.01% / 0.04% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/S&P 500 10x on markets page; assessment docs say 5x - conflict [SEC]",
+   "bots": "yes",
+   "bots_quote": "Bots you build and run on your own account are allowed. [SEC damnpropfirms; official page not read]",
+   "us": "yes",
+   "us_quote": "The US isn't on Hypernova's restricted list. [SEC damnpropfirms; official page not read]",
+   "pays_note": "Invite-only closed beta. Pay in USDC on Arbitrum only. Rules read by the reviewer Oct 25, 2026. Reviewer's link is an invite (affiliate).",
+   "evidence": "[SEC] $5.84M in 5,029 on-chain payouts since 2026-05-04, $1.95M last 30 days; reviewer paid $2,075.68 on 2026-12-06",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/hypernova/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Hypernova (Cayman)",
+   "plan": "Low Risk 10K",
+   "price_usd": 110,
+   "list_usd": "same (no discount running)",
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3-4% by tier",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none stated",
+    "min": "none",
+    "max": "$10,000 profit a day (alpha)",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0% maker / 0.005% taker; crypto 0.01% / 0.04% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/S&P 500 10x on markets page; assessment docs say 5x - conflict [SEC]",
+   "bots": "yes",
+   "bots_quote": "Bots you build and run on your own account are allowed. [SEC damnpropfirms; official page not read]",
+   "us": "yes",
+   "us_quote": "The US isn't on Hypernova's restricted list. [SEC damnpropfirms; official page not read]",
+   "pays_note": "Invite-only closed beta. Pay in USDC on Arbitrum only. Rules read by the reviewer Oct 25, 2026. Reviewer's link is an invite (affiliate).",
+   "evidence": "[SEC] $5.84M in 5,029 on-chain payouts since 2026-05-04, $1.95M last 30 days; reviewer paid $2,075.68 on 2026-12-06",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/hypernova/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Hypernova (Cayman)",
+   "plan": "Medium Risk 5K",
+   "price_usd": 80,
+   "list_usd": "same (no discount running)",
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3-4% by tier",
+   "max_loss": "7%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none stated",
+    "min": "none",
+    "max": "$10,000 profit a day (alpha)",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0% maker / 0.005% taker; crypto 0.01% / 0.04% [SEC]",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "XYZ100/S&P 500 10x on markets page; assessment docs say 5x - conflict [SEC]",
+   "bots": "yes",
+   "bots_quote": "Bots you build and run on your own account are allowed. [SEC damnpropfirms; official page not read]",
+   "us": "yes",
+   "us_quote": "The US isn't on Hypernova's restricted list. [SEC damnpropfirms; official page not read]",
+   "pays_note": "Invite-only closed beta. Pay in USDC on Arbitrum only. Rules read by the reviewer Oct 25, 2026. Reviewer's link is an invite (affiliate).",
+   "evidence": "[SEC] $5.84M in 5,029 on-chain payouts since 2026-05-04, $1.95M last 30 days; reviewer paid $2,075.68 on 2026-12-06",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/hypernova/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "HyroTrader",
+   "plan": "Hyro Core 2.5K",
+   "price_usd": 9,
+   "list_usd": 10,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "2.5K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "no day above 40% of the target",
+   "cons_funded": "none (stated for One-Step)",
+   "min_days_eval": 4,
+   "payout": {
+    "buffer": "none stated",
+    "min": "$25 after split",
+    "max": "profit capped at 5% of start balance per payout; the rest is not paid",
+    "split": "80%",
+    "freq": "on request, usually under 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "spread, commission, slippage applied; exact schedule UNKNOWN (site example about 0.055% taker on BTC)",
+   "overnight_fee": "funding/financing charges apply; rate UNKNOWN",
+   "leverage": "up to 100x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Yes, as long as the strategy is your own. You can automate it with a bot, a script or an AI agent, and we issue agent tokens for exactly that. [OFF https://www.hyrotrader.com/faq/getting-started/]",
+   "us": "yes",
+   "us_quote": "If you are a resident of the United States of America, the Service is available to you subject to the additional US-user provisions in §23. [OFF https://www.hyrotrader.com/terms-and-conditions/ 12.3]",
+   "pays_note": "Bybit, Tealstreet and Tiger not open to US; use the Hyro platform. Not CFTC/NFA registered. Funding can be declined at the firm's discretion.",
+   "evidence": "[OFF] $10.3M paid since 2023, $512,786 last 30 days, on-chain (firm's own page)",
+   "sources": [
+    {
+     "t": "OFF discount page",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF bots",
+     "u": "https://www.hyrotrader.com/prop-firm-for-trading-agents/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "10% public code; site shows $39 vs $43.33 etc."
+  },
+  {
+   "firm": "HyroTrader",
+   "plan": "Hyro Core 5K",
+   "price_usd": 19,
+   "list_usd": 21.11,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "no day above 40% of the target",
+   "cons_funded": "none (stated for One-Step)",
+   "min_days_eval": 4,
+   "payout": {
+    "buffer": "none stated",
+    "min": "$25 after split",
+    "max": "profit capped at 5% of start balance per payout; the rest is not paid",
+    "split": "80%",
+    "freq": "on request, usually under 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "spread, commission, slippage applied; exact schedule UNKNOWN (site example about 0.055% taker on BTC)",
+   "overnight_fee": "funding/financing charges apply; rate UNKNOWN",
+   "leverage": "up to 100x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Yes, as long as the strategy is your own. You can automate it with a bot, a script or an AI agent, and we issue agent tokens for exactly that. [OFF https://www.hyrotrader.com/faq/getting-started/]",
+   "us": "yes",
+   "us_quote": "If you are a resident of the United States of America, the Service is available to you subject to the additional US-user provisions in §23. [OFF https://www.hyrotrader.com/terms-and-conditions/ 12.3]",
+   "pays_note": "Bybit, Tealstreet and Tiger not open to US; use the Hyro platform. Not CFTC/NFA registered. Funding can be declined at the firm's discretion.",
+   "evidence": "[OFF] $10.3M paid since 2023, $512,786 last 30 days, on-chain (firm's own page)",
+   "sources": [
+    {
+     "t": "OFF discount page",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF bots",
+     "u": "https://www.hyrotrader.com/prop-firm-for-trading-agents/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "10% public code; site shows $39 vs $43.33 etc."
+  },
+  {
+   "firm": "HyroTrader",
+   "plan": "Hyro Core 10K",
+   "price_usd": 39,
+   "list_usd": 43.33,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "no day above 40% of the target",
+   "cons_funded": "none (stated for One-Step)",
+   "min_days_eval": 4,
+   "payout": {
+    "buffer": "none stated",
+    "min": "$25 after split",
+    "max": "profit capped at 5% of start balance per payout; the rest is not paid",
+    "split": "80%",
+    "freq": "on request, usually under 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "spread, commission, slippage applied; exact schedule UNKNOWN (site example about 0.055% taker on BTC)",
+   "overnight_fee": "funding/financing charges apply; rate UNKNOWN",
+   "leverage": "up to 100x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Yes, as long as the strategy is your own. You can automate it with a bot, a script or an AI agent, and we issue agent tokens for exactly that. [OFF https://www.hyrotrader.com/faq/getting-started/]",
+   "us": "yes",
+   "us_quote": "If you are a resident of the United States of America, the Service is available to you subject to the additional US-user provisions in §23. [OFF https://www.hyrotrader.com/terms-and-conditions/ 12.3]",
+   "pays_note": "Bybit, Tealstreet and Tiger not open to US; use the Hyro platform. Not CFTC/NFA registered. Funding can be declined at the firm's discretion.",
+   "evidence": "[OFF] $10.3M paid since 2023, $512,786 last 30 days, on-chain (firm's own page)",
+   "sources": [
+    {
+     "t": "OFF discount page",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF bots",
+     "u": "https://www.hyrotrader.com/prop-firm-for-trading-agents/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "10% public code; site shows $39 vs $43.33 etc."
+  },
+  {
+   "firm": "HyroTrader",
+   "plan": "Hyro Core 25K",
+   "price_usd": 99,
+   "list_usd": 110,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "25K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "no day above 40% of the target",
+   "cons_funded": "none (stated for One-Step)",
+   "min_days_eval": 4,
+   "payout": {
+    "buffer": "none stated",
+    "min": "$25 after split",
+    "max": "profit capped at 5% of start balance per payout; the rest is not paid",
+    "split": "80%",
+    "freq": "on request, usually under 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "spread, commission, slippage applied; exact schedule UNKNOWN (site example about 0.055% taker on BTC)",
+   "overnight_fee": "funding/financing charges apply; rate UNKNOWN",
+   "leverage": "up to 100x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Yes, as long as the strategy is your own. You can automate it with a bot, a script or an AI agent, and we issue agent tokens for exactly that. [OFF https://www.hyrotrader.com/faq/getting-started/]",
+   "us": "yes",
+   "us_quote": "If you are a resident of the United States of America, the Service is available to you subject to the additional US-user provisions in §23. [OFF https://www.hyrotrader.com/terms-and-conditions/ 12.3]",
+   "pays_note": "Bybit, Tealstreet and Tiger not open to US; use the Hyro platform. Not CFTC/NFA registered. Funding can be declined at the firm's discretion.",
+   "evidence": "[OFF] $10.3M paid since 2023, $512,786 last 30 days, on-chain (firm's own page)",
+   "sources": [
+    {
+     "t": "OFF discount page",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF bots",
+     "u": "https://www.hyrotrader.com/prop-firm-for-trading-agents/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "10% public code; site shows $39 vs $43.33 etc."
+  },
+  {
+   "firm": "HyroTrader",
+   "plan": "One-Step 5K",
+   "price_usd": 69,
+   "list_usd": 76.67,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "4%",
+   "max_loss": "8%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "no day above 40% of the target",
+   "cons_funded": "none (stated for One-Step)",
+   "min_days_eval": 3,
+   "payout": {
+    "buffer": "none stated",
+    "min": "$25 after split",
+    "max": "profit capped at 5% of start balance per payout; the rest is not paid",
+    "split": "80%",
+    "freq": "on request, usually under 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "spread, commission, slippage applied; exact schedule UNKNOWN (site example about 0.055% taker on BTC)",
+   "overnight_fee": "funding/financing charges apply; rate UNKNOWN",
+   "leverage": "up to 100x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Yes, as long as the strategy is your own. You can automate it with a bot, a script or an AI agent, and we issue agent tokens for exactly that. [OFF https://www.hyrotrader.com/faq/getting-started/]",
+   "us": "yes",
+   "us_quote": "If you are a resident of the United States of America, the Service is available to you subject to the additional US-user provisions in §23. [OFF https://www.hyrotrader.com/terms-and-conditions/ 12.3]",
+   "pays_note": "Bybit, Tealstreet and Tiger not open to US; use the Hyro platform. Not CFTC/NFA registered. Funding can be declined at the firm's discretion.",
+   "evidence": "[OFF] $10.3M paid since 2023, $512,786 last 30 days, on-chain (firm's own page)",
+   "sources": [
+    {
+     "t": "OFF discount page",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF bots",
+     "u": "https://www.hyrotrader.com/prop-firm-for-trading-agents/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "10% public code; site shows $39 vs $43.33 etc.",
+   "refund": "fee back with first payout"
+  },
+  {
+   "firm": "HyroTrader",
+   "plan": "Two-Step 5K",
+   "price_usd": 59,
+   "list_usd": 65.56,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10% then 5%",
+   "daily_loss": "5%",
+   "max_loss": "10%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "no day above 40% of the target",
+   "cons_funded": "none (stated for One-Step)",
+   "min_days_eval": "4 + 4",
+   "payout": {
+    "buffer": "none stated",
+    "min": "$25 after split",
+    "max": "profit capped at 5% of start balance per payout; the rest is not paid",
+    "split": "80%",
+    "freq": "on request, usually under 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "spread, commission, slippage applied; exact schedule UNKNOWN (site example about 0.055% taker on BTC)",
+   "overnight_fee": "funding/financing charges apply; rate UNKNOWN",
+   "leverage": "up to 100x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Yes, as long as the strategy is your own. You can automate it with a bot, a script or an AI agent, and we issue agent tokens for exactly that. [OFF https://www.hyrotrader.com/faq/getting-started/]",
+   "us": "yes",
+   "us_quote": "If you are a resident of the United States of America, the Service is available to you subject to the additional US-user provisions in §23. [OFF https://www.hyrotrader.com/terms-and-conditions/ 12.3]",
+   "pays_note": "Bybit, Tealstreet and Tiger not open to US; use the Hyro platform. Not CFTC/NFA registered. Funding can be declined at the firm's discretion.",
+   "evidence": "[OFF] $10.3M paid since 2023, $512,786 last 30 days, on-chain (firm's own page)",
+   "sources": [
+    {
+     "t": "OFF discount page",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF bots",
+     "u": "https://www.hyrotrader.com/prop-firm-for-trading-agents/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "10% public code; site shows $39 vs $43.33 etc.",
+   "refund": "fee back with first payout"
+  },
+  {
+   "firm": "Vanta Trading (Taoshi)",
+   "plan": "Classic 5K, 60% split",
+   "price_usd": 24.75,
+   "list_usd": 33,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3% of start-of-day balance, UTC (5% costs more)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "none",
+    "max": "none",
+    "split": "60%",
+    "freq": "weekly",
+    "max_payouts": "none"
+   },
+   "trade_fees": "indices (SP500, XYZ100) 0; crypto 0.03%; commodities 0.005% [OFF]; slippage from Hyperliquid book",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "indices 8x, BTC/ETH 7x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Algorithmic trading, EAs, bots Yes, your own strategy [OFF https://www.vantatrading.io/rules]; REST API https://app.vantatrading.io/docs",
+   "us": "unclear",
+   "us_quote": "'Anyone can start a Classic evaluation.' [OFF https://www.vantatrading.io/faq]; terms exclude only sanctioned places 'or where the Service is prohibited by Applicable Law'. No US sentence.",
+   "pays_note": "Fee not refunded. USDC or Vanta token. PropScorer 'CAUTION' 68/100 [SNIP].",
+   "evidence": "[OFF] own ledger: $1.08M paid, $166K last 30 days",
+   "sources": [
+    {
+     "t": "OFF rules",
+     "u": "https://www.vantatrading.io/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://www.vantatrading.io/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.vantatrading.io/terms-of-service",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "25% card code / 35% crypto code on site banner today; price_usd is the card price",
+   "price_crypto_usd": 21.45
+  },
+  {
+   "firm": "Vanta Trading (Taoshi)",
+   "plan": "Classic 5K, 100% split",
+   "price_usd": 50.25,
+   "list_usd": 67,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3% of start-of-day balance, UTC (5% costs more)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "none",
+    "max": "none",
+    "split": "100%",
+    "freq": "weekly",
+    "max_payouts": "none"
+   },
+   "trade_fees": "indices (SP500, XYZ100) 0; crypto 0.03%; commodities 0.005% [OFF]; slippage from Hyperliquid book",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "indices 8x, BTC/ETH 7x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Algorithmic trading, EAs, bots Yes, your own strategy [OFF https://www.vantatrading.io/rules]; REST API https://app.vantatrading.io/docs",
+   "us": "unclear",
+   "us_quote": "'Anyone can start a Classic evaluation.' [OFF https://www.vantatrading.io/faq]; terms exclude only sanctioned places 'or where the Service is prohibited by Applicable Law'. No US sentence.",
+   "pays_note": "Fee not refunded. USDC or Vanta token. PropScorer 'CAUTION' 68/100 [SNIP].",
+   "evidence": "[OFF] own ledger: $1.08M paid, $166K last 30 days",
+   "sources": [
+    {
+     "t": "OFF rules",
+     "u": "https://www.vantatrading.io/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://www.vantatrading.io/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.vantatrading.io/terms-of-service",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "25% card code / 35% crypto code on site banner today; price_usd is the card price",
+   "price_crypto_usd": 43.55
+  },
+  {
+   "firm": "Vanta Trading (Taoshi)",
+   "plan": "Classic 10K, 80% split",
+   "price_usd": 60.75,
+   "list_usd": 81,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3% of start-of-day balance, UTC (5% costs more)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "none",
+    "max": "none",
+    "split": "80%",
+    "freq": "weekly",
+    "max_payouts": "none"
+   },
+   "trade_fees": "indices (SP500, XYZ100) 0; crypto 0.03%; commodities 0.005% [OFF]; slippage from Hyperliquid book",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "indices 8x, BTC/ETH 7x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Algorithmic trading, EAs, bots Yes, your own strategy [OFF https://www.vantatrading.io/rules]; REST API https://app.vantatrading.io/docs",
+   "us": "unclear",
+   "us_quote": "'Anyone can start a Classic evaluation.' [OFF https://www.vantatrading.io/faq]; terms exclude only sanctioned places 'or where the Service is prohibited by Applicable Law'. No US sentence.",
+   "pays_note": "Fee not refunded. USDC or Vanta token. PropScorer 'CAUTION' 68/100 [SNIP].",
+   "evidence": "[OFF] own ledger: $1.08M paid, $166K last 30 days",
+   "sources": [
+    {
+     "t": "OFF rules",
+     "u": "https://www.vantatrading.io/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://www.vantatrading.io/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.vantatrading.io/terms-of-service",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "25% card code / 35% crypto code on site banner today; price_usd is the card price",
+   "price_crypto_usd": 52.65
+  },
+  {
+   "firm": "Vanta Trading (Taoshi)",
+   "plan": "Classic 10K, 100% split",
+   "price_usd": 95.25,
+   "list_usd": 127,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "3% of start-of-day balance, UTC (5% costs more)",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "floor never moves",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "none",
+    "min": "none",
+    "max": "none",
+    "split": "100%",
+    "freq": "weekly",
+    "max_payouts": "none"
+   },
+   "trade_fees": "indices (SP500, XYZ100) 0; crypto 0.03%; commodities 0.005% [OFF]; slippage from Hyperliquid book",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "indices 8x, BTC/ETH 7x [OFF]",
+   "bots": "yes",
+   "bots_quote": "Algorithmic trading, EAs, bots Yes, your own strategy [OFF https://www.vantatrading.io/rules]; REST API https://app.vantatrading.io/docs",
+   "us": "unclear",
+   "us_quote": "'Anyone can start a Classic evaluation.' [OFF https://www.vantatrading.io/faq]; terms exclude only sanctioned places 'or where the Service is prohibited by Applicable Law'. No US sentence.",
+   "pays_note": "Fee not refunded. USDC or Vanta token. PropScorer 'CAUTION' 68/100 [SNIP].",
+   "evidence": "[OFF] own ledger: $1.08M paid, $166K last 30 days",
+   "sources": [
+    {
+     "t": "OFF rules",
+     "u": "https://www.vantatrading.io/rules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF FAQ",
+     "u": "https://www.vantatrading.io/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://www.vantatrading.io/terms-of-service",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "25% card code / 35% crypto code on site banner today; price_usd is the card price",
+   "price_crypto_usd": 82.55
+  },
+  {
+   "firm": "Carrot Funding",
+   "plan": "Start 5K 2-Phase",
+   "price_usd": 11,
+   "list_usd": "same",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "5% then 10%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "funded: floor trails highest closed balance, stops at starting balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "after first payout: start + max-loss amount",
+    "min": "$125 before split",
+    "max": "$500 for life",
+    "split": "60%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "Hyperliquid maker/taker, no markup",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "up to 5x",
+   "bots": "yes",
+   "bots_quote": "Strategy Any. Grid, swing and scalping are allowed. Bots, APIs and AI tools are allowed. [OFF https://carrotfunding.io/rulebook/]. Own trading API: UNKNOWN",
+   "us": "unclear",
+   "us_quote": "'We cannot serve residents of countries under UN, EU, UK or US sanctions... or other countries on our Restricted Jurisdictions list, shown at checkout.' [OFF rulebook] US not named, list not visible.",
+   "pays_note": "Very small firm. Profit on positions under 15 seconds does not count.",
+   "evidence": "[OFF] only $110,684 paid to 23 traders",
+   "sources": [
+    {
+     "t": "OFF rulebook",
+     "u": "https://carrotfunding.io/rulebook/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF home",
+     "u": "https://carrotfunding.io/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Carrot Funding",
+   "plan": "First Shot 10K 1-Phase",
+   "price_usd": 79,
+   "list_usd": "same",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "10%",
+   "daily_loss": "UNKNOWN",
+   "max_loss": "UNKNOWN",
+   "trail": "static",
+   "lock_at_profit": "funded: floor trails highest closed balance, stops at starting balance",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "after first payout: start + max-loss amount",
+    "min": "$125 before split",
+    "max": "UNKNOWN",
+    "split": "UNKNOWN",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "Hyperliquid maker/taker, no markup",
+   "overnight_fee": "Hyperliquid funding rate",
+   "leverage": "up to 5x",
+   "bots": "yes",
+   "bots_quote": "Strategy Any. Grid, swing and scalping are allowed. Bots, APIs and AI tools are allowed. [OFF https://carrotfunding.io/rulebook/]. Own trading API: UNKNOWN",
+   "us": "unclear",
+   "us_quote": "'We cannot serve residents of countries under UN, EU, UK or US sanctions... or other countries on our Restricted Jurisdictions list, shown at checkout.' [OFF rulebook] US not named, list not visible.",
+   "pays_note": "Very small firm. Profit on positions under 15 seconds does not count.",
+   "evidence": "[OFF] only $110,684 paid to 23 traders",
+   "sources": [
+    {
+     "t": "OFF rulebook",
+     "u": "https://carrotfunding.io/rulebook/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF home",
+     "u": "https://carrotfunding.io/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "1-Step Turbo 5K",
+   "price_usd": 25,
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 traded days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://cryptofundtrader.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC rules",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "1-Step Pro 5K",
+   "price_usd": 39,
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "12%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 traded days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://cryptofundtrader.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC rules",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "1-Step Classic 5K",
+   "price_usd": 59,
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 traded days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://cryptofundtrader.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC rules",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "1-Step Turbo 10K",
+   "price_usd": 49,
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 traded days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://cryptofundtrader.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC rules",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "1-Step Pro 10K",
+   "price_usd": 79,
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "12%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 traded days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://cryptofundtrader.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC rules",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "2-Phase 5K",
+   "price_usd": 58,
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "8% then 5%",
+   "daily_loss": "5%",
+   "max_loss": "10%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 traded days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://cryptofundtrader.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC rules",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firm-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Crypto Fund Trader",
+   "plan": "Break (pay when you pass)",
+   "price_usd": "UNKNOWN",
+   "list_usd": "same; 7% public code reported [SEC]",
+   "billing": "one-time",
+   "activation_usd": 138,
+   "size": "likely 25K, not confirmed",
+   "target": "$1,250",
+   "daily_loss": "none",
+   "max_loss": "$1,000",
+   "trail": "trailing on highest balance",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none stated",
+   "cons_funded": "40%",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.005%, crypto 0.0325% per side [OFF]",
+   "overnight_fee": "funding on CFT Terminal; swaps on Match-Trader",
+   "leverage": "up to 100x",
+   "bots": "unclear",
+   "bots_quote": "Third-party rule sheet: 'Expert Advisors such as size calculators, trade managers and position managers are allowed.' [SEC propfirmmatch]. Official page bans HFT, tick-scalping and arbitrage EAs; no trading API documented.",
+   "us": "yes",
+   "us_quote": "There are currently no country restrictions for traders using the CFT Terminal, including users residing in the United States. [OFF https://cryptofundtrader.com/faq]",
+   "pays_note": "'Gambling / all-in' ban is vague. $10,000 max profit per day or trade.",
+   "evidence": "[OFF] claims $22.6M paid, $395,826 last month",
+   "sources": [
+    {
+     "t": "OFF Break page",
+     "u": "https://cryptofundtrader.com/break",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Kraken Prop / Breakout",
+   "plan": "Advanced / Turbo 5K",
+   "price_usd": 19,
+   "list_usd": 20,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none [SEC]",
+   "cons_funded": "none [SEC]",
+   "min_days_eval": "0 [SEC]",
+   "payout": {
+    "buffer": "none [SEC]",
+    "min": "$50 after split [SEC]",
+    "max": "none [SEC]",
+    "split": "80%, 90% for +20% fee",
+    "freq": "on demand",
+    "max_payouts": "none [SEC]"
+   },
+   "trade_fees": "crypto 0.04%/side, indices 0.02%/side since Nov 2026 [SEC]",
+   "overnight_fee": "0.033%/day [SEC]",
+   "leverage": "Kraken Prop up to 5x [OFF]; Breakout XYZ100/S&P500 10x [SEC]",
+   "bots": "no",
+   "bots_quote": "No, Kraken Prop does not currently offer API access... All orders on a Prop account are placed manually. [OFF https://www.kraken.com/prop]",
+   "us": "yes",
+   "us_quote": "US clients can only trade crypto on Kraken prop trading products [OFF Kraken learn page]; so no Nasdaq perp for US on Kraken Prop. Breakout: 'The US isn't on Breakout's ineligible list' [SEC]",
+   "pays_note": "breakoutprop.com blocked our reader; Breakout facts are third-party. Same list prices; code 5% off [SEC].",
+   "evidence": "[SEC] Breakout $106.5M on-chain since Dec 2024, $20.9M last 30 days (biggest payer found)",
+   "sources": [
+    {
+     "t": "OFF Kraken Prop",
+     "u": "https://www.kraken.com/prop",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Breakout",
+     "u": "https://damnpropfirms.com/firm/breakout-prop",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Kraken Prop / Breakout",
+   "plan": "Intermediate / Pro 5K",
+   "price_usd": 31.35,
+   "list_usd": 33,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "12%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none [SEC]",
+   "cons_funded": "none [SEC]",
+   "min_days_eval": "0 [SEC]",
+   "payout": {
+    "buffer": "none [SEC]",
+    "min": "$50 after split [SEC]",
+    "max": "none [SEC]",
+    "split": "80%, 90% for +20% fee",
+    "freq": "on demand",
+    "max_payouts": "none [SEC]"
+   },
+   "trade_fees": "crypto 0.04%/side, indices 0.02%/side since Nov 2026 [SEC]",
+   "overnight_fee": "0.033%/day [SEC]",
+   "leverage": "Kraken Prop up to 5x [OFF]; Breakout XYZ100/S&P500 10x [SEC]",
+   "bots": "no",
+   "bots_quote": "No, Kraken Prop does not currently offer API access... All orders on a Prop account are placed manually. [OFF https://www.kraken.com/prop]",
+   "us": "yes",
+   "us_quote": "US clients can only trade crypto on Kraken prop trading products [OFF Kraken learn page]; so no Nasdaq perp for US on Kraken Prop. Breakout: 'The US isn't on Breakout's ineligible list' [SEC]",
+   "pays_note": "breakoutprop.com blocked our reader; Breakout facts are third-party. Same list prices; code 5% off [SEC].",
+   "evidence": "[SEC] Breakout $106.5M on-chain since Dec 2024, $20.9M last 30 days (biggest payer found)",
+   "sources": [
+    {
+     "t": "OFF Kraken Prop",
+     "u": "https://www.kraken.com/prop",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Breakout",
+     "u": "https://damnpropfirms.com/firm/breakout-prop",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Kraken Prop / Breakout",
+   "plan": "Starter / Classic 5K",
+   "price_usd": 42.75,
+   "list_usd": 45,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none [SEC]",
+   "cons_funded": "none [SEC]",
+   "min_days_eval": "0 [SEC]",
+   "payout": {
+    "buffer": "none [SEC]",
+    "min": "$50 after split [SEC]",
+    "max": "none [SEC]",
+    "split": "80%, 90% for +20% fee",
+    "freq": "on demand",
+    "max_payouts": "none [SEC]"
+   },
+   "trade_fees": "crypto 0.04%/side, indices 0.02%/side since Nov 2026 [SEC]",
+   "overnight_fee": "0.033%/day [SEC]",
+   "leverage": "Kraken Prop up to 5x [OFF]; Breakout XYZ100/S&P500 10x [SEC]",
+   "bots": "no",
+   "bots_quote": "No, Kraken Prop does not currently offer API access... All orders on a Prop account are placed manually. [OFF https://www.kraken.com/prop]",
+   "us": "yes",
+   "us_quote": "US clients can only trade crypto on Kraken prop trading products [OFF Kraken learn page]; so no Nasdaq perp for US on Kraken Prop. Breakout: 'The US isn't on Breakout's ineligible list' [SEC]",
+   "pays_note": "breakoutprop.com blocked our reader; Breakout facts are third-party. Same list prices; code 5% off [SEC].",
+   "evidence": "[SEC] Breakout $106.5M on-chain since Dec 2024, $20.9M last 30 days (biggest payer found)",
+   "sources": [
+    {
+     "t": "OFF Kraken Prop",
+     "u": "https://www.kraken.com/prop",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Breakout",
+     "u": "https://damnpropfirms.com/firm/breakout-prop",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Kraken Prop / Breakout",
+   "plan": "Advanced / Turbo 10K",
+   "price_usd": 38,
+   "list_usd": 40,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "10K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none [SEC]",
+   "cons_funded": "none [SEC]",
+   "min_days_eval": "0 [SEC]",
+   "payout": {
+    "buffer": "none [SEC]",
+    "min": "$50 after split [SEC]",
+    "max": "none [SEC]",
+    "split": "80%, 90% for +20% fee",
+    "freq": "on demand",
+    "max_payouts": "none [SEC]"
+   },
+   "trade_fees": "crypto 0.04%/side, indices 0.02%/side since Nov 2026 [SEC]",
+   "overnight_fee": "0.033%/day [SEC]",
+   "leverage": "Kraken Prop up to 5x [OFF]; Breakout XYZ100/S&P500 10x [SEC]",
+   "bots": "no",
+   "bots_quote": "No, Kraken Prop does not currently offer API access... All orders on a Prop account are placed manually. [OFF https://www.kraken.com/prop]",
+   "us": "yes",
+   "us_quote": "US clients can only trade crypto on Kraken prop trading products [OFF Kraken learn page]; so no Nasdaq perp for US on Kraken Prop. Breakout: 'The US isn't on Breakout's ineligible list' [SEC]",
+   "pays_note": "breakoutprop.com blocked our reader; Breakout facts are third-party. Same list prices; code 5% off [SEC].",
+   "evidence": "[SEC] Breakout $106.5M on-chain since Dec 2024, $20.9M last 30 days (biggest payer found)",
+   "sources": [
+    {
+     "t": "OFF Kraken Prop",
+     "u": "https://www.kraken.com/prop",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Breakout",
+     "u": "https://damnpropfirms.com/firm/breakout-prop",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Kraken Prop / Breakout",
+   "plan": "Advanced / Turbo 25K",
+   "price_usd": 90.25,
+   "list_usd": 95,
+   "billing": "one-time",
+   "activation_usd": "none stated",
+   "size": "25K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none [SEC]",
+   "cons_funded": "none [SEC]",
+   "min_days_eval": "0 [SEC]",
+   "payout": {
+    "buffer": "none [SEC]",
+    "min": "$50 after split [SEC]",
+    "max": "none [SEC]",
+    "split": "80%, 90% for +20% fee",
+    "freq": "on demand",
+    "max_payouts": "none [SEC]"
+   },
+   "trade_fees": "crypto 0.04%/side, indices 0.02%/side since Nov 2026 [SEC]",
+   "overnight_fee": "0.033%/day [SEC]",
+   "leverage": "Kraken Prop up to 5x [OFF]; Breakout XYZ100/S&P500 10x [SEC]",
+   "bots": "no",
+   "bots_quote": "No, Kraken Prop does not currently offer API access... All orders on a Prop account are placed manually. [OFF https://www.kraken.com/prop]",
+   "us": "yes",
+   "us_quote": "US clients can only trade crypto on Kraken prop trading products [OFF Kraken learn page]; so no Nasdaq perp for US on Kraken Prop. Breakout: 'The US isn't on Breakout's ineligible list' [SEC]",
+   "pays_note": "breakoutprop.com blocked our reader; Breakout facts are third-party. Same list prices; code 5% off [SEC].",
+   "evidence": "[SEC] Breakout $106.5M on-chain since Dec 2024, $20.9M last 30 days (biggest payer found)",
+   "sources": [
+    {
+     "t": "OFF Kraken Prop",
+     "u": "https://www.kraken.com/prop",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SEC Breakout",
+     "u": "https://damnpropfirms.com/firm/breakout-prop",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Vest Markets (Vest Capital)",
+   "plan": "Eval 1-Step 5K",
+   "price_usd": 81,
+   "list_usd": 90,
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "none",
+   "max_loss": "6%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand, 24h",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "0.0025% taker on index perps, maker free [SEC]",
+   "overnight_fee": "funding applies",
+   "leverage": "NAS100 50x [SEC]",
+   "bots": "no",
+   "bots_quote": "No API trading on any Vest Capital account [SEC damnpropfirms]",
+   "us": "yes",
+   "us_quote": "US not on the prop restricted list [SEC]",
+   "pays_note": "Incidents: Apr 15 rollback, Jun 8, Jun 30 mispricing; rules rewritten often [SEC]. Prices read Dec 10.",
+   "evidence": "[SEC] $89M+ on-chain since 2026-07-01",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/firm/vest-markets/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Tradeify Perps (Florida)",
+   "plan": "Limitless 5K, 3% DLL",
+   "price_usd": 36.3,
+   "list_usd": 66,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "5K",
+   "target": "10%",
+   "daily_loss": "3%",
+   "max_loss": "5%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none on this build",
+   "cons_funded": "none on this build",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "$40",
+    "max": "none",
+    "split": "80%",
+    "freq": "on demand",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "UNKNOWN",
+   "bots": "no",
+   "bots_quote": "Bots, scripts and automated tools are prohibited. [SEC damnpropfirms]",
+   "us": "yes",
+   "us_quote": "The Terms of Use say US persons are eligible [SEC]",
+   "pays_note": "Tradeify Futures ban carries over. 45% code, Dec 10.",
+   "evidence": "none found; reviewer has no payout yet",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/tradeify-perps/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Bungee Funded Perps (BVI)",
+   "plan": "Turbo 10K",
+   "price_usd": 40.5,
+   "list_usd": 45,
+   "billing": "one-time",
+   "activation_usd": 0,
+   "size": "10K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "none",
+   "cons_funded": "none",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "$50",
+    "max": "$20,000 a day",
+    "split": "80%",
+    "freq": "processed daily",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "0.015% a side",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "2x-20x",
+   "bots": "no",
+   "bots_quote": "Bots, scripts, API trading, high-frequency trading and scalping are prohibited [SEC]",
+   "us": "yes",
+   "us_quote": "The United States isn't on the restricted list in Bungee's terms [SEC]",
+   "pays_note": "UNKNOWN",
+   "evidence": "reviewer has no payout yet",
+   "sources": [
+    {
+     "t": "SEC review",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/bungee/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "E8 Perpetuals (US)",
+   "plan": "E8 Classic 5K",
+   "price_usd": 50.15,
+   "list_usd": 59,
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "5K",
+   "target": "UNKNOWN",
+   "daily_loss": "UNKNOWN",
+   "max_loss": "UNKNOWN",
+   "trail": "UNKNOWN",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "UNKNOWN",
+    "freq": "UNKNOWN",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "indices 0.009%/side [SEC]",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "indices 15x [SEC]",
+   "bots": "yes",
+   "bots_quote": "EAs are permitted, including third-party EAs, provided the strategy complies with E8's trading policies. [SEC propfirmmatch; official not read; API unknown]",
+   "us": "unclear",
+   "us_quote": "One third-party page says US not on E8 Markets' list [SNIP]; not confirmed for Perpetuals",
+   "pays_note": "E8 One/Pro 53% off until Jan 1 [SEC]; E8 One has a 40% best-day rule when funded.",
+   "evidence": "3.5/5 from 6 reviews, founded Sep 2026",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://propfirmmatch.com/perpetuals/prop-firms/e8-perpetuals",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Mubite (Czech)",
+   "plan": "One-Step Lite 5K",
+   "price_usd": 49,
+   "list_usd": "same",
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "5K",
+   "target": "8%",
+   "daily_loss": "3%",
+   "max_loss": "4%",
+   "trail": "static",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "best day under 20%",
+   "min_days_eval": "5 profitable days",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "$50",
+    "max": "2.5% rising to 5% of size through payout 6",
+    "split": "80-90%",
+    "freq": "first on demand, then every 14 days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "100x",
+   "bots": "yes",
+   "bots_quote": "Automated trading bots and EAs are allowed [OFF https://mubite.com/en/challengeRules]",
+   "us": "unclear",
+   "us_quote": "Terms ban only Iran, North Korea, Myanmar [OFF], but the platforms are Bybit (closed to US) or Cleo",
+   "pays_note": "Offshore-venue problem for a US person.",
+   "evidence": "[OFF] claims $8M+ paid",
+   "sources": [
+    {
+     "t": "OFF rules",
+     "u": "https://mubite.com/en/challengeRules",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF terms",
+     "u": "https://mubite.com/en/terms-and-conditions",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Bitfunded",
+   "plan": "Express 5K",
+   "price_usd": 39,
+   "list_usd": "same",
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "5K",
+   "target": "9%",
+   "daily_loss": "3%",
+   "max_loss": "3%",
+   "trail": "UNKNOWN",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "day 30 by default",
+    "max_payouts": "2 per 30 days"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "5x",
+   "bots": "no",
+   "bots_quote": "...the use of bots, expert advisors, scripts, API automation or any other automated trading tool, unless expressly permitted in writing [banned; OFF https://www.bitfunded.com/terms-of-use/]",
+   "us": "unclear",
+   "us_quote": "Restricted list not found",
+   "pays_note": "UNKNOWN",
+   "evidence": "UNKNOWN",
+   "sources": [
+    {
+     "t": "OFF terms",
+     "u": "https://www.bitfunded.com/terms-of-use/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "PropW (CoinW group, Dubai)",
+   "plan": "HourTrader 10K",
+   "price_usd": "5-500",
+   "list_usd": "UNKNOWN",
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "10K",
+   "target": "UNKNOWN",
+   "daily_loss": "UNKNOWN",
+   "max_loss": "UNKNOWN",
+   "trail": "UNKNOWN",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "every 7 days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "5x",
+   "bots": "unclear",
+   "bots_quote": "UNKNOWN",
+   "us": "unclear",
+   "us_quote": "UNKNOWN",
+   "pays_note": "UNKNOWN",
+   "evidence": "[OFF] claims $1.6M rewards",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://propw.com/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "FundedNext CFD (crypto CFDs, not perps)",
+   "plan": "Stellar 1-Step / 2-Step / Lite / Instant",
+   "price_usd": "UNKNOWN",
+   "list_usd": "UNKNOWN",
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "UNKNOWN",
+   "target": "UNKNOWN",
+   "daily_loss": "UNKNOWN",
+   "max_loss": "UNKNOWN",
+   "trail": "UNKNOWN",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "UNKNOWN",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "UNKNOWN",
+   "bots": "no",
+   "bots_quote": "traders will not be able to use an EA or algorithmic trading on their account [US accounts, Match-Trader; OFF help center]",
+   "us": "yes",
+   "us_quote": "U.S.-based clients can purchase Stellar 1-Step, Stellar 2-Step, Stellar Lite, and Stellar Instant Accounts [OFF, June 16 2026]",
+   "pays_note": "UNKNOWN",
+   "evidence": "UNKNOWN",
+   "sources": [
+    {
+     "t": "OFF US guide",
+     "u": "https://help.fundednext.com/en/articles/12673271-usa-client-guide-at-fundednext-cfd-accounts-platforms-rewards",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Topstep Perps",
+   "plan": "not launched (waitlist, early 2027, mobile app)",
+   "price_usd": "UNKNOWN",
+   "list_usd": "UNKNOWN",
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "UNKNOWN",
+   "target": "UNKNOWN",
+   "daily_loss": "UNKNOWN",
+   "max_loss": "UNKNOWN",
+   "trail": "UNKNOWN",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "UNKNOWN",
+    "freq": "UNKNOWN",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "UNKNOWN",
+   "bots": "unclear",
+   "bots_quote": "UNKNOWN",
+   "us": "yes",
+   "us_quote": "US-based traders who have completed KYC verification are expected to be eligible to apply. [OFF https://perps.topstep.com/]",
+   "pays_note": "UNKNOWN",
+   "evidence": "n/a, not live",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://perps.topstep.com/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Funding Predicts (prediction markets, backed by MyFundedFutures)",
+   "plan": "1K Standard (free)",
+   "price_usd": 0,
+   "list_usd": 0,
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "1K",
+   "target": "$60",
+   "daily_loss": "$20",
+   "max_loss": "$40",
+   "trail": "eod",
+   "lock_at_profit": "starting balance",
+   "cons_eval": "none",
+   "cons_funded": "50%",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "floor moves to start balance after a payout request",
+    "min": "$60 through Rise",
+    "max": "none on the 1K",
+    "split": "90%",
+    "freq": "7-day cycle, 5 trading days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "copies Polymarket taker fee: shares x rate x price x (1-price)",
+   "overnight_fee": "none",
+   "leverage": "100 shares max per event",
+   "bots": "no",
+   "bots_quote": "No. Trading with bots or automated tools is not currently allowed. [OFF https://fundingpredicts.com/faq]",
+   "us": "yes",
+   "us_quote": "US not in the restricted list (US Virgin Islands is) [OFF FAQ]",
+   "pays_note": "New users only, one per person, while supply lasts. 30 days, +15 extension. Not crypto: event contracts.",
+   "evidence": "no independently confirmed payout as of 2026-12-27 [SEC]",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://fundingpredicts.com/faq",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Funding Predicts (prediction markets, backed by MyFundedFutures)",
+   "plan": "Standard 10K",
+   "price_usd": 42.5,
+   "list_usd": 85,
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "10K",
+   "target": "$600",
+   "daily_loss": "$200",
+   "max_loss": "$400",
+   "trail": "eod",
+   "lock_at_profit": "starting balance",
+   "cons_eval": "FAQ says 35%, another source 50%",
+   "cons_funded": "35% (FAQ)",
+   "min_days_eval": 0,
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "capped per cycle; $100,000 lifetime",
+    "split": "up to 90%",
+    "freq": "7-day cycle, 5 trading days",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "UNKNOWN",
+   "bots": "no",
+   "bots_quote": "Trading with bots or automated tools is not currently allowed. [OFF FAQ]",
+   "us": "yes",
+   "us_quote": "US not in the restricted list [OFF FAQ]",
+   "pays_note": "UNKNOWN",
+   "evidence": "no independently confirmed payout [SEC]",
+   "sources": [
+    {
+     "t": "OFF FAQ",
+     "u": "https://fundingpredicts.com/faq",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "50% code [SEC]"
+  },
+  {
+   "firm": "Refract Funding (Delaware; Kalshi/Polymarket prices)",
+   "plan": "Instant 5K",
+   "price_usd": 46.55,
+   "list_usd": 49,
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "5K",
+   "target": "none (instant)",
+   "daily_loss": "UNKNOWN",
+   "max_loss": "$250",
+   "trail": "intraday",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "UNKNOWN",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "UNKNOWN",
+   "payout": {
+    "buffer": "$400, rising with each withdrawal [SEC]",
+    "min": "$10",
+    "max": "UNKNOWN",
+    "split": "90%",
+    "freq": "daily",
+    "max_payouts": "UNKNOWN"
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "UNKNOWN",
+   "bots": "yes",
+   "bots_quote": "Trade your funded account by API ... API orders follow the same trading, risk, and fair-play rules as app orders. [OFF https://refractfunding.com/developers]",
+   "us": "unclear",
+   "us_quote": "No country list found; US company. 'only from a place where the Competition and reward are lawful' [OFF competition rules]. Leaning yes, not explicit.",
+   "pays_note": "UNKNOWN",
+   "evidence": "no independently confirmed payout [SEC]",
+   "sources": [
+    {
+     "t": "OFF API",
+     "u": "https://refractfunding.com/developers",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "OFF home",
+     "u": "https://refractfunding.com/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "price_note": "5% code [SEC]"
+  },
+  {
+   "firm": "GOAT Funded Predictions (Hong Kong)",
+   "plan": "10K",
+   "price_usd": 58,
+   "list_usd": "UNKNOWN",
+   "billing": "one-time",
+   "activation_usd": "UNKNOWN",
+   "size": "10K",
+   "target": "8%",
+   "daily_loss": "$300",
+   "max_loss": "4%",
+   "trail": "intraday",
+   "lock_at_profit": "UNKNOWN",
+   "cons_eval": "30%",
+   "cons_funded": "UNKNOWN",
+   "min_days_eval": "4 profitable days",
+   "payout": {
+    "buffer": "UNKNOWN",
+    "min": "UNKNOWN",
+    "max": "UNKNOWN",
+    "split": "80%",
+    "freq": "UNKNOWN",
+    "max_payouts": 1
+   },
+   "trade_fees": "UNKNOWN",
+   "overnight_fee": "UNKNOWN",
+   "leverage": "UNKNOWN",
+   "bots": "unclear",
+   "bots_quote": "UNKNOWN",
+   "us": "unclear",
+   "us_quote": "UNKNOWN",
+   "pays_note": "[SEC] only; official site unreachable",
+   "evidence": "UNKNOWN",
+   "sources": []
+  }
+ ],
+ "free": [
+  {
+   "name": "MyFundedPerps 2027 Kickoff Competition",
+   "status": "registration open now",
+   "dates": "Jan 4 - Jan 18, 2027",
+   "prize": "1st: iPhone 18 Pro Max + $50K Elite No-DLL eval + golden ticket; other places UNKNOWN (accounts, not cash)",
+   "odds": "1,177 entered so far; Oct edition had 25,605",
+   "us": "US not on restricted list",
+   "bots": "UNKNOWN",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://myfundedperpetuals.com/competitions",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Funding Predicts free 1K account",
+   "status": "open while supply lasts",
+   "dates": "ongoing",
+   "prize": "90% of simulated profit; $60 target, $40 loss room, $60 minimum payout",
+   "odds": "no field; you must pass",
+   "us": "yes by omission",
+   "bots": "no",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://fundingpredicts.com/faq",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Propr Christmas draw",
+   "status": "closes Dec 31, 2026 23:59 UTC; draw in January",
+   "dates": "Dec 1-31, 2026",
+   "prize": "unlocked: iPhones, Rolex, PS5s, 20x $500 USDC; pool about $87,412",
+   "odds": "free entry = 2 tickets (sign-up + ID check); buyers get 1 ticket per $1, so odds are tiny",
+   "us": "US not in excluded list; excluded where law prohibits",
+   "bots": "tickets by bots void",
+   "tag": "OFF",
+   "note": "luck, not skill; needs ID upload",
+   "sources": [
+    {
+     "t": "OFF terms",
+     "u": "https://www.propr.xyz/christmas/terms",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "CME Group Trading Challenge",
+   "status": "January 2027 edition not posted when searched",
+   "dates": "last January: Jan 11-16, 2026; others Jul, Aug, Nov 2026",
+   "prize": "$2,500 / $1,750 / $1,250, $100 each 4th-15th; one listing adds $500 a day",
+   "odds": "15 places; entrants UNKNOWN",
+   "us": "yes",
+   "bots": "UNKNOWN",
+   "tag": "SNIP",
+   "sources": [
+    {
+     "t": "SNIP Jan 2026",
+     "u": "https://www.cmegroup.com/futures_challenge/challenges/1430/landing",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "SNIP Nov 2026",
+     "u": "https://www.cmegroup.com/futures_challenge/challenges/1658/landing",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "NinjaTrader Arena Cup",
+   "status": "2026 over; 2027 UNKNOWN",
+   "dates": "qualifiers May 19, May 26, Jun 2; final Jun 9, 2026",
+   "prize": "$250,000 cash; $100,000 first",
+   "odds": "up to 10,000 per qualifier; 130 paid per qualifier ($100 for 4th-130th); 100 finalists",
+   "us": "country exclusions in terms not read",
+   "bots": "UNKNOWN",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://ninjatrader.com/arena-cup-2026/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Refract free season",
+   "status": "season dates UNKNOWN",
+   "dates": "UNKNOWN",
+   "prize": "funded prediction account, no cash value",
+   "odds": "UNKNOWN",
+   "us": "void where prohibited",
+   "bots": "no: 'Competition activity in the free simulator must be manual'",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF rules",
+     "u": "https://refractfunding.com/competition-rules",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "For Traders tournaments",
+   "status": "7+ a week, always on",
+   "dates": "ongoing",
+   "prize": "mostly funded accounts, some cash",
+   "odds": "monthly: up to 10 prizes, 4,000+ entrants",
+   "us": "UNKNOWN (runs on MT5, which is closed to US at other firms)",
+   "bots": "UNKNOWN",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://fortraders.com/tournaments",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "GoatFundedTrader competition",
+   "status": "dates UNKNOWN",
+   "dates": "UNKNOWN",
+   "prize": "page shows $3,000 / $2,000 / $1,500, $1,000 for 4th-20th in one event; $100-$500 cash plus accounts in the regular one",
+   "odds": "top 20 plus 10 random; '98,000+ traders'",
+   "us": "UNKNOWN",
+   "bots": "UNKNOWN",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://www.goatfundedtrader.com/trading-competition",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "TradingView The Leap",
+   "status": "last: commodities Oct 2026; next UNKNOWN",
+   "dates": "UNKNOWN",
+   "prize": "cash; size varies ($50,000 in Jul 2026 [SNIP])",
+   "odds": "25,189 to 107,677 entrants",
+   "us": "varies by edition; a 2025 edition excluded US [SNIP]",
+   "bots": "UNKNOWN",
+   "tag": "SNIP",
+   "note": "prizes need a paid TradingView plan [SNIP]",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://www.tradingview.com/the-leap/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Numerai",
+   "status": "ongoing",
+   "dates": "ongoing",
+   "prize": "paid in NMR on staked models",
+   "odds": "not a contest with places",
+   "us": "UNKNOWN",
+   "bots": "yes, it is model/API based",
+   "tag": "OFF",
+   "note": "payouts need your own NMR at risk, so not free money",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://numer.ai/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "WorldQuant IQC",
+   "status": "2026 over; 2027 UNKNOWN",
+   "dates": "Stage 1 opened Mar 17, 2026",
+   "prize": "$20K / $12K / $8K top stage",
+   "odds": "UNKNOWN",
+   "us": "university teams of 1-4",
+   "bots": "UNKNOWN",
+   "tag": "OFF",
+   "sources": []
+  },
+  {
+   "name": "Vanta monthly draw",
+   "status": "monthly",
+   "dates": "monthly",
+   "prize": "one $100K evaluation (not cash)",
+   "odds": "UNKNOWN",
+   "us": "unclear",
+   "bots": "n/a",
+   "tag": "OFF",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://www.vantatrading.io/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Topstep Challenge (not free)",
+   "status": "open",
+   "dates": "ongoing",
+   "prize": "$10 entry: make $100 twice, keep $100; up to $9,000 tiers",
+   "odds": "you must pass twice",
+   "us": "yes",
+   "bots": "UNKNOWN",
+   "tag": "OFF",
+   "note": "Paid. Futures, not crypto. $6K tier: $149, $2,000 max loss.",
+   "sources": [
+    {
+     "t": "OFF",
+     "u": "https://www.topstep.com/challenges",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Kraken / Coinbase / Robinhood / Webull contests",
+   "status": "no free January 2027 contest open to US found (one search)",
+   "dates": "UNKNOWN",
+   "prize": "UNKNOWN",
+   "odds": "UNKNOWN",
+   "us": "UNKNOWN",
+   "bots": "UNKNOWN",
+   "tag": "SNIP",
+   "sources": [
+    {
+     "t": "SNIP",
+     "u": "https://www.kraken.com/competitions",
+     "checked": "2026-12-28"
+    }
+   ]
+  }
+ ],
+ "closures": [
+  {
+   "firm": "FundingTicks",
+   "date": "2026-01-19",
+   "what": "winding down after Dec 2025 retroactive rule changes; traders' profits cancelled",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://www.financemagnates.com/forex/following-profit-cuts-and-trading-limits-prop-firm-fundingticks-begins-winding-down/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Seacrest Markets (ex-MyFundedFX)",
+   "date": "2026-02-04",
+   "what": "ended prop trading, accounts closed Feb 6",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://www.financemagnates.com/forex/seacrest-ends-prop-trading-after-integrating-myfundedfx-shifts-focus-to-cfds/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Alpha Futures / NinjaTrader",
+   "date": "2026-07-14",
+   "what": "platform split; accounts closing, payout dispute",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://www.financemagnates.com/forex/ninjatrader-and-alpha-futures-breakup-turns-bitter-exposing-a-big-industry-risk/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Rev One Trading",
+   "date": "2026-08-21",
+   "what": "closed (The Funded Trader founder)",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://www.financemagnates.com/forex/tft-founder-closes-futures-prop-firm-turns-to-prediction-markets/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "FundedSeat",
+   "date": "2026-09-28",
+   "what": "closed; refunds promised",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://www.financemagnates.com/forex/futures-prop-firm-fundedseat-closes-due-to-limitations-from-big-trading-platforms/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Propel Capital",
+   "date": "2025-08-19",
+   "what": "folded after 14 months",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://www.financemagnates.com/forex/prop-firm-propel-capital-folds-after-14-months-ceo-blames-fierce-competition/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Propr (still open)",
+   "date": "2026-11",
+   "what": "hedging account wiped out (about -$1.28M in 90 days), reserve dipped under $100K; payouts continued. One source.",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/propr/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Vest Markets (still open)",
+   "date": "2026-04 to 2026-06",
+   "what": "price rollback Apr 15, incidents Jun 8 and Jun 30",
+   "tag": "SEC",
+   "sources": [
+    {
+     "t": "SEC",
+     "u": "https://damnpropfirms.com/firm/vest-markets/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "Industry",
+   "date": "2024-01 to 2026-Q1",
+   "what": "Finance Magnates estimate: 80 to 100 prop firms stopped operating",
+   "tag": "SNIP",
+   "sources": []
+  },
+  {
+   "firm": "Crypto-only firms",
+   "date": "2026-10 to 2026-12",
+   "what": "no closure found; absence of a report is not proof",
+   "tag": "UNKNOWN",
+   "sources": []
+  },
+  {
+   "firm": "CFTC / NFA",
+   "date": "2026",
+   "what": "No CFTC or NFA rule or statement aimed at evaluation firms found. Finance Magnates (May 2026): CFTC has made no official statement on prop firms' legality [SNIP]. Blog claims of a CFTC consultation and 'NFA Notice I-26-12' have no primary source: UNCONFIRMED.",
+   "tag": "SNIP",
+   "sources": [
+    {
+     "t": "SNIP",
+     "u": "https://www.financemagnates.com/forex/us-prop-firms-are-now-moving-inside-the-cftc-perimeter-an-opportunity-or-a-survival-strategy/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "CFTC proposal",
+   "date": "2026-12-03",
+   "what": "proposed rule on direct clearing and retail participation; not about evaluation firms",
+   "tag": "SNIP",
+   "sources": [
+    {
+     "t": "SNIP",
+     "u": "https://public-inspection.federalregister.gov/2026-24896.pdf",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "firm": "My Forex Funds v. CFTC",
+   "date": "2025-05",
+   "what": "case dismissed with prejudice, CFTC sanctioned",
+   "tag": "SNIP",
+   "sources": []
+  }
+ ]
+}

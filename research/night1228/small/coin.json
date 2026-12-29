@@ -1,0 +1,330 @@
+{
+ "myfundedperps-elite-5k": {
+  "price": 43,
+  "best": {
+   "bet": 100.0,
+   "pass_pct": 29.4,
+   "first_payout_pct": 15.9,
+   "back_per_dollar": 1.29,
+   "avg_back": 55.29,
+   "days_med": 16
+  },
+  "sizes": [
+   {
+    "bet": 50.0,
+    "pass_pct": 28.8,
+    "first_payout_pct": 17.5,
+    "back_per_dollar": 1.21,
+    "avg_back": 52.01,
+    "days_med": 59
+   },
+   {
+    "bet": 100.0,
+    "pass_pct": 29.4,
+    "first_payout_pct": 15.9,
+    "back_per_dollar": 1.29,
+    "avg_back": 55.29,
+    "days_med": 16
+   },
+   {
+    "bet": 125.0,
+    "pass_pct": 29.6,
+    "first_payout_pct": 13.9,
+    "back_per_dollar": 1.25,
+    "avg_back": 53.83,
+    "days_med": 11
+   }
+  ],
+  "paper_limit_no_cost": 1.55
+ },
+ "myfundedperps-elite-5k-nodll": {
+  "price": 74,
+  "best": {
+   "bet": 100.0,
+   "pass_pct": 29.4,
+   "first_payout_pct": 15.9,
+   "back_per_dollar": 0.75,
+   "avg_back": 55.29,
+   "days_med": 16
+  },
+  "sizes": [
+   {
+    "bet": 50.0,
+    "pass_pct": 28.8,
+    "first_payout_pct": 17.5,
+    "back_per_dollar": 0.7,
+    "avg_back": 52.01,
+    "days_med": 59
+   },
+   {
+    "bet": 100.0,
+    "pass_pct": 29.4,
+    "first_payout_pct": 15.9,
+    "back_per_dollar": 0.75,
+    "avg_back": 55.29,
+    "days_med": 16
+   },
+   {
+    "bet": 125.0,
+    "pass_pct": 29.6,
+    "first_payout_pct": 13.9,
+    "back_per_dollar": 0.73,
+    "avg_back": 53.83,
+    "days_med": 11
+   },
+   {
+    "bet": 250.0,
+    "pass_pct": 31.2,
+    "first_payout_pct": 12.4,
+    "back_per_dollar": 0.66,
+    "avg_back": 49.05,
+    "days_med": 2
+   }
+  ],
+  "paper_limit_no_cost": 0.9
+ },
+ "hyrotrader-core-2.5k": {
+  "price": 9,
+  "best": {
+   "bet": 62.5,
+   "pass_pct": 25.8,
+   "first_payout_pct": 12.5,
+   "back_per_dollar": 2.5,
+   "avg_back": 22.54,
+   "days_med": 11
+  },
+  "sizes": [
+   {
+    "bet": 25.0,
+    "pass_pct": 21.3,
+    "first_payout_pct": 12.0,
+    "back_per_dollar": 1.73,
+    "avg_back": 15.56,
+    "days_med": 54
+   },
+   {
+    "bet": 50.0,
+    "pass_pct": 25.3,
+    "first_payout_pct": 13.5,
+    "back_per_dollar": 2.41,
+    "avg_back": 21.69,
+    "days_med": 16
+   },
+   {
+    "bet": 62.5,
+    "pass_pct": 25.8,
+    "first_payout_pct": 12.5,
+    "back_per_dollar": 2.5,
+    "avg_back": 22.54,
+    "days_med": 11
+   }
+  ],
+  "paper_limit_no_cost": 3.7
+ },
+ "hyrotrader-core-5k": {
+  "price": 19,
+  "best": {
+   "bet": 125.0,
+   "pass_pct": 25.8,
+   "first_payout_pct": 12.5,
+   "back_per_dollar": 2.37,
+   "avg_back": 45.08,
+   "days_med": 11
+  },
+  "sizes": [
+   {
+    "bet": 50.0,
+    "pass_pct": 21.3,
+    "first_payout_pct": 12.0,
+    "back_per_dollar": 1.64,
+    "avg_back": 31.12,
+    "days_med": 54
+   },
+   {
+    "bet": 100.0,
+    "pass_pct": 25.3,
+    "first_payout_pct": 13.5,
+    "back_per_dollar": 2.28,
+    "avg_back": 43.38,
+    "days_med": 16
+   },
+   {
+    "bet": 125.0,
+    "pass_pct": 25.8,
+    "first_payout_pct": 12.5,
+    "back_per_dollar": 2.37,
+    "avg_back": 45.08,
+    "days_med": 11
+   }
+  ],
+  "paper_limit_no_cost": 3.51
+ },
+ "hyrotrader-core-10k": {
+  "price": 39,
+  "best": {
+   "bet": 250.0,
+   "pass_pct": 25.8,
+   "first_payout_pct": 12.5,
+   "back_per_dollar": 2.31,
+   "avg_back": 90.15,
+   "days_med": 11
+  },
+  "sizes": [
+   {
+    "bet": 100.0,
+    "pass_pct": 21.3,
+    "first_payout_pct": 12.0,
+    "back_per_dollar": 1.6,
+    "avg_back": 62.23,
+    "days_med": 54
+   },
+   {
+    "bet": 200.0,
+    "pass_pct": 25.3,
+    "first_payout_pct": 13.5,
+    "back_per_dollar": 2.22,
+    "avg_back": 86.75,
+    "days_med": 16
+   },
+   {
+    "bet": 250.0,
+    "pass_pct": 25.8,
+    "first_payout_pct": 12.5,
+    "back_per_dollar": 2.31,
+    "avg_back": 90.15,
+    "days_med": 11
+   }
+  ],
+  "paper_limit_no_cost": 3.42
+ },
+ "vanta-5k-60": {
+  "price": 24.75,
+  "best": {
+   "bet": 100.0,
+   "pass_pct": 29.4,
+   "first_payout_pct": 15.9,
+   "back_per_dollar": 1.68,
+   "avg_back": 41.47,
+   "days_med": 16
+  },
+  "sizes": [
+   {
+    "bet": 50.0,
+    "pass_pct": 28.8,
+    "first_payout_pct": 17.5,
+    "back_per_dollar": 1.58,
+    "avg_back": 39.01,
+    "days_med": 59
+   },
+   {
+    "bet": 100.0,
+    "pass_pct": 29.4,
+    "first_payout_pct": 15.9,
+    "back_per_dollar": 1.68,
+    "avg_back": 41.47,
+    "days_med": 16
+   },
+   {
+    "bet": 125.0,
+    "pass_pct": 29.6,
+    "first_payout_pct": 13.9,
+    "back_per_dollar": 1.63,
+    "avg_back": 40.37,
+    "days_med": 11
+   }
+  ],
+  "paper_limit_no_cost": 2.02
+ },
+ "mffu-signature-5k": {
+  "price": 62.5,
+  "best": {
+   "bet": 125.0,
+   "pass_pct": 26.4,
+   "first_payout_pct": 12.9,
+   "back_per_dollar": 0.76,
+   "avg_back": 47.38,
+   "days_med": 11
+  },
+  "sizes": [
+   {
+    "bet": 50.0,
+    "pass_pct": 23.1,
+    "first_payout_pct": 13.2,
+    "back_per_dollar": 0.57,
+    "avg_back": 35.51,
+    "days_med": 56
+   },
+   {
+    "bet": 100.0,
+    "pass_pct": 26.2,
+    "first_payout_pct": 14.1,
+    "back_per_dollar": 0.74,
+    "avg_back": 46.34,
+    "days_med": 16
+   },
+   {
+    "bet": 125.0,
+    "pass_pct": 26.4,
+    "first_payout_pct": 12.9,
+    "back_per_dollar": 0.76,
+    "avg_back": 47.38,
+    "days_med": 11
+   },
+   {
+    "bet": 250.0,
+    "pass_pct": 24.6,
+    "first_payout_pct": 12.2,
+    "back_per_dollar": 0.76,
+    "avg_back": 47.39,
+    "days_med": 3
+   }
+  ],
+  "paper_limit_no_cost": 1.07
+ },
+ "topstep-5k": {
+  "price": 79,
+  "best": {
+   "bet": 150.0,
+   "pass_pct": 26.4,
+   "first_payout_pct": 12.9,
+   "back_per_dollar": 0.72,
+   "avg_back": 56.85,
+   "days_med": 11
+  },
+  "sizes": [
+   {
+    "bet": 60.0,
+    "pass_pct": 23.1,
+    "first_payout_pct": 13.2,
+    "back_per_dollar": 0.54,
+    "avg_back": 42.61,
+    "days_med": 56
+   },
+   {
+    "bet": 120.0,
+    "pass_pct": 26.2,
+    "first_payout_pct": 14.1,
+    "back_per_dollar": 0.7,
+    "avg_back": 55.6,
+    "days_med": 16
+   },
+   {
+    "bet": 150.0,
+    "pass_pct": 26.4,
+    "first_payout_pct": 12.9,
+    "back_per_dollar": 0.72,
+    "avg_back": 56.85,
+    "days_med": 11
+   },
+   {
+    "bet": 300.0,
+    "pass_pct": 24.6,
+    "first_payout_pct": 12.2,
+    "back_per_dollar": 0.72,
+    "avg_back": 56.87,
+    "days_med": 3
+   }
+  ],
+  "paper_limit_no_cost": 1.01
+ }
+}

@@ -1,0 +1,4536 @@
+[
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Signature 5K",
+  "price_usd": 62.5,
+  "list_usd": 125,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 5000,
+  "target": 500,
+  "max_loss": 250,
+  "trail": "static",
+  "lock_at_profit": "static, never trails",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "none (site shows 1 day)",
+  "payout": {
+   "buffer": 0,
+   "win_days": 0,
+   "win_day_min": 0,
+   "min": 100,
+   "max": "no per-payout cap found (daily profit cap applies)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "5, then live",
+   "split": "80/20 (90/10, 95/5 are paid add-ons)"
+  },
+  "max_micros": 5,
+  "news": "allowed",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "OFF site $62.50; the help table says $75",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Signature article",
+    "u": "https://help.myfundedfutures.com/en/articles/18543937",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "buy page",
+    "u": "https://myfundedfutures.com/plans/signature",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Funded daily profit cap $2,500, removed until Dec 31 ET. Live after 5 payouts or $5,000 requested. 1 active Signature account at a time. HyperProp or Tradovate. Was 'Studio #003'."
+ },
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Signature 10K",
+  "price_usd": 116.5,
+  "list_usd": 233,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 10000,
+  "target": 1000,
+  "max_loss": 500,
+  "trail": "static",
+  "lock_at_profit": "static, never trails",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "none (site shows 1 day)",
+  "payout": {
+   "buffer": 0,
+   "win_days": 0,
+   "win_day_min": 0,
+   "min": 250,
+   "max": "no per-payout cap found (daily profit cap applies)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "5, then live",
+   "split": "80/20 (90/10, 95/5 are paid add-ons)"
+  },
+  "max_micros": 10,
+  "news": "allowed",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "OFF site $116.50; help table $140. Slightly over $110",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Signature article",
+    "u": "https://help.myfundedfutures.com/en/articles/18543937",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "buy page",
+    "u": "https://myfundedfutures.com/plans/signature",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Funded daily profit cap $2,500, removed until Dec 31 ET. Live after 5 payouts or $5,000 requested. 1 active Signature account at a time. HyperProp or Tradovate. Was 'Studio #003'."
+ },
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Builder 25K",
+  "price_usd": 63,
+  "list_usd": 105,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 600,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "50% per cycle",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": 1100,
+   "win_days": "2 trading days per cycle",
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "80/20"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "computed from OFF list and OFF 40% code",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Builder article",
+    "u": "https://help.myfundedfutures.com/en/articles/17036130",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "About $52.50 as a first-ever MFFU eval (50%). First payout needs +$1,350. Max 2 sim funded."
+ },
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Builder 50K (1.5K drawdown)",
+  "price_usd": 75,
+  "list_usd": 125,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 1500,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 1000,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "50% per cycle",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "80/20"
+  },
+  "max_micros": 40,
+  "news": "allowed",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "OFF",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Builder article",
+    "u": "https://help.myfundedfutures.com/en/articles/17036130",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "1 account per user"
+ },
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Builder 50K (2K drawdown)",
+  "price_usd": 92,
+  "list_usd": 153,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 1000,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "50% per cycle",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "80/20"
+  },
+  "max_micros": 40,
+  "news": "allowed",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "OFF",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Builder article",
+    "u": "https://help.myfundedfutures.com/en/articles/17036130",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "1 account per user; owner already holds this type"
+ },
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Rapid 25K",
+  "price_usd": 87,
+  "list_usd": 145,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod in eval, INTRADAY when funded",
+  "lock_at_profit": "+100 floor",
+  "dll": "none (optional $500 version)",
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": 1100,
+   "win_days": "daily payouts",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 30,
+  "news": "eval allowed; funded no tier-1 news",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "OFF",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Rapid",
+    "u": "https://help.myfundedfutures.com/en/articles/14116402",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$72.50 first eval at 50%"
+ },
+ {
+  "firm": "MyFundedFutures (MFFU)",
+  "plan": "Rapid EOD 25K",
+  "price_usd": 97,
+  "list_usd": 162,
+  "billing": "one-time (since 2026-08-25)",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": "none (soft $500 version costs $87)",
+  "dll_hard": false,
+  "cons_eval": "30%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": 4,
+  "payout": {
+   "buffer": 1100,
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": "no cap",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "NOT allowed when funded",
+  "inactivity": "7 calendar days; on sim funded a breach forfeits all profit",
+  "bots": "yes",
+  "bots_quote": "Traders may make use of automated trading strategies tailored to their own specific settings so long as these automated tools do not aim to exploit the favorable fills offered in the Simulated Environment. (HFT banned)",
+  "us": "yes",
+  "pays_note": "Firm claims $300M+ paid; its own stats: 19.97% pass eval, 39.2% of sim-funded get a payout, 4.2% go live [OFF]. Some denied-payout complaints on review sites, unverified [SNIP].",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "OFF",
+   "discount": "OFF: site banner 'Save 40% On Any Plan With Code a public code. New to MFFU? Get 50% off your first eval.'",
+   "inactivity": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://help.myfundedfutures.com/en/articles/8444599",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "inactivity",
+    "u": "https://help.myfundedfutures.com/en/articles/16596524",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "site prices/promo",
+    "u": "https://myfundedfutures.com",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms rules",
+    "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Rapid EOD",
+    "u": "https://help.myfundedfutures.com/en/articles/16727601",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$81 first eval ($72.50 DLL version)"
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidFlex 25K with DLL",
+  "price_usd": 53,
+  "list_usd": 76,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 600,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": null,
+  "min_days_eval": "3 implied by 40%",
+  "payout": {
+   "buffer": 0,
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "50% of profit",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC price from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Scaling plan when funded; first payout request locks the floor"
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidFlex 25K no DLL",
+  "price_usd": 68,
+  "list_usd": 97,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": null,
+  "min_days_eval": "3 implied by 40%",
+  "payout": {
+   "buffer": 0,
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "50% of profit",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC price from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Scaling plan when funded; first payout request locks the floor"
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidPro 25K",
+  "price_usd": 81,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": "none in eval; funded optional 600",
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "40% per cycle",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": 1100,
+   "win_days": "none; $250 cycle goal",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": "1000, then 1500",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC price from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidDaily 25K INTRA DLL",
+  "price_usd": 50,
+  "list_usd": 72,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "intraday eval, INTRADAY funded",
+  "lock_at_profit": "+100 floor",
+  "dll": 600,
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": null,
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": 20,
+  "news": "Red-folder news trading = HARD breach (bad for an 08:30 entry bot)",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "SEC price from a discount site",
+   "news": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidDaily 25K EOD DLL",
+  "price_usd": 60,
+  "list_usd": 86,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "eod eval, INTRADAY funded",
+  "lock_at_profit": "+100 floor",
+  "dll": 600,
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": null,
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": 20,
+  "news": "Red-folder news trading = HARD breach (bad for an 08:30 entry bot)",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "SEC price from a discount site",
+   "news": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidDaily 25K INTRA",
+  "price_usd": 65,
+  "list_usd": 93,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "intraday eval, INTRADAY funded",
+  "lock_at_profit": "+100 floor",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": null,
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": 20,
+  "news": "Red-folder news trading = HARD breach (bad for an 08:30 entry bot)",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "SEC price from a discount site",
+   "news": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Lucid Trading",
+  "plan": "LucidDaily 25K EOD",
+  "price_usd": 81,
+  "list_usd": 115,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "eod eval, INTRADAY funded",
+  "lock_at_profit": "+100 floor",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": null,
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": 20,
+  "news": "Red-folder news trading = HARD breach (bad for an 08:30 entry bot)",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Automated trading systems and trade copiers are permitted",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.5 [SEC]. Hedging across firms banned; HFT and microscalping banned.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "SEC price from a discount site",
+   "news": "OFF"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://support.lucidtrading.com/en/articles/11404728",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms prices",
+    "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "FundedNext Futures",
+  "plan": "Rapid Pro 25K + DLL",
+  "price_usd": 44.99,
+  "list_usd": 125.99,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 500,
+  "dll_hard": "UNKNOWN",
+  "cons_eval": null,
+  "cons_funded": "40%",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": 0,
+   "win_days": "every 3 days; $500 cycle profit",
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "600 (payouts 1-3), 850 (4-5)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "30 days (paused Dec 22 - Jan 4)",
+  "bots": "yes",
+  "bots_quote": "FundedNext Futures allows the use of automated trading systems, including Expert Advisors (EAs) and trading bots.",
+  "us": "yes",
+  "pays_note": "No payout scandal found in this check; not searched in depth",
+  "evidence": {
+   "bots": "OFF (read Dec 2)",
+   "us": "OFF: 'Available globally, including for traders based in the US. Pricing for US traders may differ from Global pricing' - confirm price at checkout",
+   "rules": "OFF",
+   "price": "OFF a public code: first purchase 47%, later 40%"
+  },
+  "sources": [
+   {
+    "t": "bot policy (Dec 2 read)",
+    "u": "https://helpfutures.fundednext.com/en/articles/14298560",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://helpfutures.fundednext.com/en/articles/17228971",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "help center",
+    "u": "https://helpfutures.fundednext.com",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$54.99 after first purchase"
+ },
+ {
+  "firm": "FundedNext Futures",
+  "plan": "Rapid Pro 25K",
+  "price_usd": 64.99,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "40%",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": 0,
+   "win_days": "every 3 days; $500 cycle profit",
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "600 (payouts 1-3), 850 (4-5)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "30 days (paused Dec 22 - Jan 4)",
+  "bots": "yes",
+  "bots_quote": "FundedNext Futures allows the use of automated trading systems, including Expert Advisors (EAs) and trading bots.",
+  "us": "yes",
+  "pays_note": "No payout scandal found in this check; not searched in depth",
+  "evidence": {
+   "bots": "OFF (read Dec 2)",
+   "us": "OFF: 'Available globally, including for traders based in the US. Pricing for US traders may differ from Global pricing' - confirm price at checkout",
+   "rules": "OFF",
+   "price": "OFF a public code: first purchase 47%, later 40%"
+  },
+  "sources": [
+   {
+    "t": "bot policy (Dec 2 read)",
+    "u": "https://helpfutures.fundednext.com/en/articles/14298560",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://helpfutures.fundednext.com/en/articles/17228971",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "help center",
+    "u": "https://helpfutures.fundednext.com",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$74.99 after first purchase"
+ },
+ {
+  "firm": "FundedNext Futures",
+  "plan": "Rapid Daily 25K",
+  "price_usd": 64.99,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 500,
+  "dll_hard": "UNKNOWN",
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": 1100,
+   "win_days": "daily; $500 cycle profit",
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "600 (payouts 1-3), 850 (4-5)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "allowed",
+  "inactivity": "30 days (paused Dec 22 - Jan 4)",
+  "bots": "yes",
+  "bots_quote": "FundedNext Futures allows the use of automated trading systems, including Expert Advisors (EAs) and trading bots.",
+  "us": "yes",
+  "pays_note": "No payout scandal found in this check; not searched in depth",
+  "evidence": {
+   "bots": "OFF (read Dec 2)",
+   "us": "OFF: 'Available globally, including for traders based in the US. Pricing for US traders may differ from Global pricing' - confirm price at checkout",
+   "rules": "OFF",
+   "price": "OFF a public code: first purchase 47%, later 40%"
+  },
+  "sources": [
+   {
+    "t": "bot policy (Dec 2 read)",
+    "u": "https://helpfutures.fundednext.com/en/articles/14298560",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://helpfutures.fundednext.com/en/articles/17228971",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "help center",
+    "u": "https://helpfutures.fundednext.com",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$74.99 after first purchase"
+ },
+ {
+  "firm": "FundedNext Futures",
+  "plan": "Rapid Pro 50K + DLL",
+  "price_usd": 109.99,
+  "list_usd": 299.99,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 1000,
+  "dll_hard": "UNKNOWN",
+  "cons_eval": null,
+  "cons_funded": "40%",
+  "min_days_eval": 1,
+  "payout": {
+   "buffer": 0,
+   "win_days": "every 3 days",
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "1000, then 1250",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 40,
+  "news": "allowed",
+  "inactivity": "30 days (paused Dec 22 - Jan 4)",
+  "bots": "yes",
+  "bots_quote": "FundedNext Futures allows the use of automated trading systems, including Expert Advisors (EAs) and trading bots.",
+  "us": "yes",
+  "pays_note": "No payout scandal found in this check; not searched in depth",
+  "evidence": {
+   "bots": "OFF (read Dec 2)",
+   "us": "OFF: 'Available globally, including for traders based in the US. Pricing for US traders may differ from Global pricing' - confirm price at checkout",
+   "rules": "OFF",
+   "price": "OFF a public code: first purchase 47%, later 40%"
+  },
+  "sources": [
+   {
+    "t": "bot policy (Dec 2 read)",
+    "u": "https://helpfutures.fundednext.com/en/articles/14298560",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://helpfutures.fundednext.com/en/articles/17228971",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "help center",
+    "u": "https://helpfutures.fundednext.com",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "FundedNext Futures",
+  "plan": "Flex 50K",
+  "price_usd": 74.99,
+  "list_usd": 141.99,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 2500,
+  "max_loss": 1500,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "40% (best day max $1,000)",
+  "cons_funded": null,
+  "min_days_eval": "3 implied by 40%",
+  "payout": {
+   "buffer": 0,
+   "win_days": 5,
+   "win_day_min": 200,
+   "min": 250,
+   "max": 1500,
+   "pct_of_balance": "50%",
+   "max_payouts": 5,
+   "split": "95/5"
+  },
+  "max_micros": 30,
+  "news": "allowed",
+  "inactivity": "30 days (paused Dec 22 - Jan 4)",
+  "bots": "yes",
+  "bots_quote": "FundedNext Futures allows the use of automated trading systems, including Expert Advisors (EAs) and trading bots.",
+  "us": "yes",
+  "pays_note": "No payout scandal found in this check; not searched in depth",
+  "evidence": {
+   "bots": "OFF (read Dec 2)",
+   "us": "OFF: 'Available globally, including for traders based in the US. Pricing for US traders may differ from Global pricing' - confirm price at checkout",
+   "rules": "OFF",
+   "price": "OFF a public code: first purchase 47%, later 40%"
+  },
+  "sources": [
+   {
+    "t": "bot policy (Dec 2 read)",
+    "u": "https://helpfutures.fundednext.com/en/articles/14298560",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://helpfutures.fundednext.com/en/articles/17228971",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "help center",
+    "u": "https://helpfutures.fundednext.com",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "First 2 purchases, then $84.99. First withdrawal moves the floor to +$100."
+ },
+ {
+  "firm": "Topstep",
+  "plan": "Starter Challenge",
+  "price_usd": 10,
+  "list_usd": 10,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "API needed for bots: $29/mo ($14.50 with code topstep [SEC])",
+  "size": "UNKNOWN",
+  "target": "100 twice (2 rounds)",
+  "max_loss": 100,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 0,
+   "win_days": 0,
+   "win_day_min": "UNKNOWN",
+   "min": 100,
+   "max": 100,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 1,
+   "split": "100%"
+  },
+  "max_micros": 1,
+  "news": "Tier-1 (CPI/FOMC/NFP/PPI +-5 min): no minis, micros cut to 0-3 by size; open positions may be held",
+  "inactivity": "90 days per round",
+  "bots": "yes",
+  "bots_quote": "Yes. Custom automated strategies and bots are allowed via the TopstepX / ProjectX API",
+  "us": "yes",
+  "pays_note": "Firm claims over $2B paid out [OFF]. Sales tax may be added.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "US firm; no US exclusion on the country list [OFF]",
+   "rules": "OFF",
+   "price": "OFF"
+  },
+  "sources": [
+   {
+    "t": "API/bots",
+    "u": "https://help.topstep.com/en/articles/11187768",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Starter Challenge",
+    "u": "https://help.topstep.com/en/articles/18482122",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "NOT NinjaTrader: bot would need a ProjectX API port. No VPS/VPN; own device. API not usable on Live.",
+  "special": "Only for people who never spent money with Topstep; 1 per person; 2 free resets. MNQ 0 in tier-1 window."
+ },
+ {
+  "firm": "Topstep",
+  "plan": "$500 Challenge",
+  "price_usd": 49,
+  "list_usd": 49,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "API needed for bots: $29/mo ($14.50 with code topstep [SEC])",
+  "size": "UNKNOWN",
+  "target": "500 twice (2 rounds)",
+  "max_loss": 200,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 0,
+   "win_days": 0,
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": 500,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 1,
+   "split": "100%"
+  },
+  "max_micros": 10,
+  "news": "Tier-1 (CPI/FOMC/NFP/PPI +-5 min): no minis, micros cut to 0-3 by size; open positions may be held",
+  "inactivity": "90 days per round",
+  "bots": "yes",
+  "bots_quote": "Yes. Custom automated strategies and bots are allowed via the TopstepX / ProjectX API",
+  "us": "yes",
+  "pays_note": "Firm claims over $2B paid out [OFF]. Sales tax may be added.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "US firm; no US exclusion on the country list [OFF]",
+   "rules": "OFF",
+   "price": "OFF"
+  },
+  "sources": [
+   {
+    "t": "API/bots",
+    "u": "https://help.topstep.com/en/articles/11187768",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "$500 Challenge",
+    "u": "https://help.topstep.com/en/articles/18466040",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "NOT NinjaTrader: bot would need a ProjectX API port. No VPS/VPN; own device. API not usable on Live.",
+  "special": "Fixed $500 payout then closes; no funded path; MNQ 0 in tier-1 window"
+ },
+ {
+  "firm": "Topstep",
+  "plan": "$1.5K Challenge",
+  "price_usd": 99,
+  "list_usd": 99,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "API needed for bots: $29/mo ($14.50 with code topstep [SEC])",
+  "size": "UNKNOWN",
+  "target": "1500 twice (2 rounds)",
+  "max_loss": 500,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 0,
+   "win_days": 0,
+   "win_day_min": "UNKNOWN",
+   "min": 1500,
+   "max": 1500,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 1,
+   "split": "100%"
+  },
+  "max_micros": 20,
+  "news": "Tier-1 (CPI/FOMC/NFP/PPI +-5 min): no minis, micros cut to 0-3 by size; open positions may be held",
+  "inactivity": "90 days per round",
+  "bots": "yes",
+  "bots_quote": "Yes. Custom automated strategies and bots are allowed via the TopstepX / ProjectX API",
+  "us": "yes",
+  "pays_note": "Firm claims over $2B paid out [OFF]. Sales tax may be added.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "US firm; no US exclusion on the country list [OFF]",
+   "rules": "OFF",
+   "price": "OFF"
+  },
+  "sources": [
+   {
+    "t": "API/bots",
+    "u": "https://help.topstep.com/en/articles/11187768",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "$1.5K Challenge",
+    "u": "https://help.topstep.com/en/articles/18466040",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "NOT NinjaTrader: bot would need a ProjectX API port. No VPS/VPN; own device. API not usable on Live.",
+  "special": "Fixed $1,500 payout then closes; 1 MNQ in tier-1 window"
+ },
+ {
+  "firm": "Topstep",
+  "plan": "$5K 'Best Trading Combine'",
+  "price_usd": 79,
+  "list_usd": 79,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "API needed for bots: $29/mo ($14.50 with code topstep [SEC])",
+  "size": 5000,
+  "target": 600,
+  "max_loss": 300,
+  "trail": "static",
+  "lock_at_profit": "static, does not move after payout",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 0,
+   "win_days": 0,
+   "win_day_min": "UNKNOWN",
+   "min": 125,
+   "max": "no per-payout cap; $50,000 lifetime",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "80/20"
+  },
+  "max_micros": 20,
+  "news": "Tier-1 (CPI/FOMC/NFP/PPI +-5 min): no minis, micros cut to 0-3 by size; open positions may be held",
+  "inactivity": "UNKNOWN",
+  "bots": "yes",
+  "bots_quote": "Yes. Custom automated strategies and bots are allowed via the TopstepX / ProjectX API",
+  "us": "yes",
+  "pays_note": "Firm claims over $2B paid out [OFF]. Sales tax may be added.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "US firm; no US exclusion on the country list [OFF]",
+   "rules": "OFF",
+   "price": "OFF"
+  },
+  "sources": [
+   {
+    "t": "API/bots",
+    "u": "https://help.topstep.com/en/articles/11187768",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Topstep Labs article",
+    "u": "https://help.topstep.com/en/articles/15520357-topstep-labs",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "NOT NinjaTrader: bot would need a ProjectX API port. No VPS/VPN; own device. API not usable on Live.",
+  "special": "Topstep Labs #014; no live path; 1 micro in tier-1 window. $10K size costs $159."
+ },
+ {
+  "firm": "Topstep",
+  "plan": "$25K Static Combine",
+  "price_usd": 75,
+  "list_usd": 75,
+  "billing": "one-time, 90-day expiry",
+  "activation_usd": 0,
+  "data_fee": "API needed for bots: $29/mo ($14.50 with code topstep [SEC])",
+  "size": 25000,
+  "target": 2000,
+  "max_loss": 1000,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": 500,
+  "dll_hard": false,
+  "cons_eval": "55%",
+  "cons_funded": "none (standard path)",
+  "min_days_eval": "2 implied by 55%",
+  "payout": {
+   "buffer": "0; floor goes to $0 after first payout",
+   "win_days": "5 (or 3 days with 40% consistency)",
+   "win_day_min": 150,
+   "min": 125,
+   "max": 4000,
+   "pct_of_balance": "50%",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "Tier-1 (CPI/FOMC/NFP/PPI +-5 min): no minis, micros cut to 0-3 by size; open positions may be held",
+  "inactivity": "30 days",
+  "bots": "yes",
+  "bots_quote": "Yes. Custom automated strategies and bots are allowed via the TopstepX / ProjectX API",
+  "us": "yes",
+  "pays_note": "Firm claims over $2B paid out [OFF]. Sales tax may be added.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "US firm; no US exclusion on the country list [OFF]",
+   "rules": "OFF",
+   "price": "OFF"
+  },
+  "sources": [
+   {
+    "t": "API/bots",
+    "u": "https://help.topstep.com/en/articles/11187768",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Static",
+    "u": "https://help.topstep.com/en/articles/15520357",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "NOT NinjaTrader: bot would need a ProjectX API port. No VPS/VPN; own device. API not usable on Live."
+ },
+ {
+  "firm": "Topstep",
+  "plan": "50K no-activation Combine",
+  "price_usd": 95,
+  "list_usd": 95,
+  "billing": "monthly ($85 with DLL)",
+  "activation_usd": 0,
+  "data_fee": "API needed for bots: $29/mo ($14.50 with code topstep [SEC])",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "optional (amount UNKNOWN)",
+  "dll_hard": false,
+  "cons_eval": "55% (one secondary page says 50%)",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 150,
+   "min": "UNKNOWN",
+   "max": "2000 (4000 with DLL, limited time)",
+   "pct_of_balance": "50%",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "Tier-1 (CPI/FOMC/NFP/PPI +-5 min): no minis, micros cut to 0-3 by size; open positions may be held",
+  "inactivity": "UNKNOWN",
+  "bots": "yes",
+  "bots_quote": "Yes. Custom automated strategies and bots are allowed via the TopstepX / ProjectX API",
+  "us": "yes",
+  "pays_note": "Firm claims over $2B paid out [OFF]. Sales tax may be added.",
+  "evidence": {
+   "bots": "OFF",
+   "us": "US firm; no US exclusion on the country list [OFF]",
+   "rules": "OFF",
+   "price": "OFF",
+   "max_micros": "UNKNOWN - not re-read"
+  },
+  "sources": [
+   {
+    "t": "API/bots",
+    "u": "https://help.topstep.com/en/articles/11187768",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "NOT NinjaTrader: bot would need a ProjectX API port. No VPS/VPN; own device. API not usable on Live.",
+  "special": "Standard version $49/mo + $149 activation = over budget"
+ },
+ {
+  "firm": "Tradeify",
+  "plan": "Growth Gauntlet 10K",
+  "price_usd": 32,
+  "list_usd": 46,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 10000,
+  "target": 1000,
+  "max_loss": 600,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 300,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "40%",
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 1000,
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 100,
+   "max": 500,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 5,
+  "news": "allowed",
+  "inactivity": "1 trade per week",
+  "bots": "unclear",
+  "bots_quote": "using it across multiple firms is against Tradeify's policy. The bot should be solely for your own use within Tradeify.",
+  "us": "yes",
+  "pays_note": "Own bot needs proof of ownership/live video. Conflicts with running the same bot at MFFU.",
+  "evidence": {
+   "bots": "OFF - conditional: own bot OK, same bot at other firms NOT",
+   "us": "SEC (PropFirmMatch US list)",
+   "rules": "OFF",
+   "price": "OFF list less 30% promo"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://intercom.help/tradeify/en/articles/10468318",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Growth Gauntlet",
+    "u": "https://intercom.help/tradeify/en/articles/19080820",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "US list",
+    "u": "https://propfirmmatch.com/futures/prop-firm-lists/countries/united-states/challenges/allow-ea-trading",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "New this week; replaces Growth. Tradovate only, no resets."
+ },
+ {
+  "firm": "Tradeify",
+  "plan": "Growth Gauntlet 25K",
+  "price_usd": 62,
+  "list_usd": 89,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 600,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "40%",
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 1500,
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 10,
+  "news": "allowed",
+  "inactivity": "1 trade per week",
+  "bots": "unclear",
+  "bots_quote": "using it across multiple firms is against Tradeify's policy. The bot should be solely for your own use within Tradeify.",
+  "us": "yes",
+  "pays_note": "Own bot needs proof of ownership/live video. Conflicts with running the same bot at MFFU.",
+  "evidence": {
+   "bots": "OFF - conditional: own bot OK, same bot at other firms NOT",
+   "us": "SEC (PropFirmMatch US list)",
+   "rules": "OFF",
+   "price": "OFF list less 30% promo"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://intercom.help/tradeify/en/articles/10468318",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Growth Gauntlet",
+    "u": "https://intercom.help/tradeify/en/articles/19080820",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "US list",
+    "u": "https://propfirmmatch.com/futures/prop-firm-lists/countries/united-states/challenges/allow-ea-trading",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "New this week; replaces Growth. Tradovate only, no resets."
+ },
+ {
+  "firm": "Tradeify",
+  "plan": "Growth Gauntlet 50K",
+  "price_usd": 95,
+  "list_usd": 136,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 1250,
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": "40%",
+  "min_days_eval": "none",
+  "payout": {
+   "buffer": 3000,
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": 1500,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": 5,
+   "split": "90/10"
+  },
+  "max_micros": 40,
+  "news": "allowed",
+  "inactivity": "1 trade per week",
+  "bots": "unclear",
+  "bots_quote": "using it across multiple firms is against Tradeify's policy. The bot should be solely for your own use within Tradeify.",
+  "us": "yes",
+  "pays_note": "Own bot needs proof of ownership/live video. Conflicts with running the same bot at MFFU.",
+  "evidence": {
+   "bots": "OFF - conditional: own bot OK, same bot at other firms NOT",
+   "us": "SEC (PropFirmMatch US list)",
+   "rules": "OFF",
+   "price": "OFF list less 30% promo"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://intercom.help/tradeify/en/articles/10468318",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Growth Gauntlet",
+    "u": "https://intercom.help/tradeify/en/articles/19080820",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "US list",
+    "u": "https://propfirmmatch.com/futures/prop-firm-lists/countries/united-states/challenges/allow-ea-trading",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "New this week; replaces Growth. Tradovate only, no resets."
+ },
+ {
+  "firm": "Tradeify",
+  "plan": "Select 25K",
+  "price_usd": 76,
+  "list_usd": 109,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "40%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "Flex: 5, or Daily option",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "allowed",
+  "inactivity": "1 trade per week",
+  "bots": "unclear",
+  "bots_quote": "using it across multiple firms is against Tradeify's policy. The bot should be solely for your own use within Tradeify.",
+  "us": "yes",
+  "pays_note": "Own bot needs proof of ownership/live video. Conflicts with running the same bot at MFFU.",
+  "evidence": {
+   "bots": "OFF - conditional: own bot OK, same bot at other firms NOT",
+   "us": "SEC (PropFirmMatch US list)",
+   "rules": "OFF",
+   "price": "OFF list less 30% promo"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://intercom.help/tradeify/en/articles/10468318",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Growth Gauntlet",
+    "u": "https://intercom.help/tradeify/en/articles/19080820",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "US list",
+    "u": "https://propfirmmatch.com/futures/prop-firm-lists/countries/united-states/challenges/allow-ea-trading",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Tradeify",
+  "plan": "Miami V3 10K (soft DLL, 7% target, 70% split)",
+  "price_usd": 65,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 10000,
+  "target": 700,
+  "max_loss": 500,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": "soft, amount UNKNOWN",
+  "dll_hard": false,
+  "cons_eval": null,
+  "cons_funded": null,
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "daily",
+   "win_day_min": "UNKNOWN",
+   "min": 200,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "70/30"
+  },
+  "max_micros": 10,
+  "news": "allowed",
+  "inactivity": "1 trade per week",
+  "bots": "unclear",
+  "bots_quote": "using it across multiple firms is against Tradeify's policy. The bot should be solely for your own use within Tradeify.",
+  "us": "yes",
+  "pays_note": "Own bot needs proof of ownership/live video. Conflicts with running the same bot at MFFU.",
+  "evidence": {
+   "bots": "OFF - conditional: own bot OK, same bot at other firms NOT",
+   "us": "SEC (PropFirmMatch US list)",
+   "rules": "OFF",
+   "price": "OFF list less 30% promo"
+  },
+  "sources": [
+   {
+    "t": "bot policy",
+    "u": "https://intercom.help/tradeify/en/articles/10468318",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "Growth Gauntlet",
+    "u": "https://intercom.help/tradeify/en/articles/19080820",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "US list",
+    "u": "https://propfirmmatch.com/futures/prop-firm-lists/countries/united-states/challenges/allow-ea-trading",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "80% split $72, 90% split $82. 10% of each payout goes to a live fund. Whether list or promo price: UNKNOWN."
+ },
+ {
+  "firm": "Bulenox",
+  "plan": "Momentum 25K Opt 1",
+  "price_usd": 61,
+  "list_usd": 94,
+  "billing": "one-time, 30 days to pass",
+  "activation_usd": 0,
+  "data_fee": "0 non-professional ($116/mo professional)",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "intraday",
+  "lock_at_profit": "UNKNOWN",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "35%",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "~1500",
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 500,
+   "max": "1000 first, rises",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100% of first $10K, then 90/10"
+  },
+  "max_micros": 30,
+  "news": "UNKNOWN",
+  "inactivity": "1 trade per week (Master)",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN exact wording today. Dec 2 read of Terms: written management approval for third-party algorithms; FAQ allows self-built tools for personal use.",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.7 / 1,800+ reviews claimed [OFF]. Delaware LLC.",
+  "evidence": {
+   "bots": "OFF Dec 2 + SEC: self-built for own use OK; no VPS/VPN",
+   "us": "OFF (US company)",
+   "rules": "OFF",
+   "price": "SEC discounted; coupon BULENOX is OFF",
+   "payout": "SEC"
+  },
+  "sources": [
+   {
+    "t": "Momentum",
+    "u": "https://bulenox.com/help-center/momentum",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "bots SEC",
+    "u": "https://crosstrade.io/prop-firms/bulenox",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Bulenox",
+  "plan": "Momentum 25K Opt 2",
+  "price_usd": 66,
+  "list_usd": 94,
+  "billing": "one-time, 30 days to pass",
+  "activation_usd": 0,
+  "data_fee": "0 non-professional ($116/mo professional)",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 600,
+  "dll_hard": false,
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "35%",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "~1500",
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 500,
+   "max": "1000 first, rises",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100% of first $10K, then 90/10"
+  },
+  "max_micros": 20,
+  "news": "UNKNOWN",
+  "inactivity": "1 trade per week (Master)",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN exact wording today. Dec 2 read of Terms: written management approval for third-party algorithms; FAQ allows self-built tools for personal use.",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.7 / 1,800+ reviews claimed [OFF]. Delaware LLC.",
+  "evidence": {
+   "bots": "OFF Dec 2 + SEC: self-built for own use OK; no VPS/VPN",
+   "us": "OFF (US company)",
+   "rules": "OFF",
+   "price": "SEC discounted; coupon BULENOX is OFF",
+   "payout": "SEC"
+  },
+  "sources": [
+   {
+    "t": "Momentum",
+    "u": "https://bulenox.com/help-center/momentum",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "bots SEC",
+    "u": "https://crosstrade.io/prop-firms/bulenox",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Bulenox",
+  "plan": "Momentum 50K Opt 1",
+  "price_usd": 77,
+  "list_usd": 143,
+  "billing": "one-time, 30 days to pass",
+  "activation_usd": 0,
+  "data_fee": "0 non-professional ($116/mo professional)",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "intraday",
+  "lock_at_profit": "UNKNOWN",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "35%",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 500,
+   "max": "1500, rising to 3000",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100% of first $10K, then 90/10"
+  },
+  "max_micros": 70,
+  "news": "UNKNOWN",
+  "inactivity": "1 trade per week (Master)",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN exact wording today. Dec 2 read of Terms: written management approval for third-party algorithms; FAQ allows self-built tools for personal use.",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.7 / 1,800+ reviews claimed [OFF]. Delaware LLC.",
+  "evidence": {
+   "bots": "OFF Dec 2 + SEC: self-built for own use OK; no VPS/VPN",
+   "us": "OFF (US company)",
+   "rules": "OFF",
+   "price": "SEC discounted; coupon BULENOX is OFF",
+   "payout": "SEC"
+  },
+  "sources": [
+   {
+    "t": "Momentum",
+    "u": "https://bulenox.com/help-center/momentum",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "bots SEC",
+    "u": "https://crosstrade.io/prop-firms/bulenox",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Bulenox",
+  "plan": "Momentum 50K Opt 2",
+  "price_usd": 100,
+  "list_usd": 143,
+  "billing": "one-time, 30 days to pass",
+  "activation_usd": 0,
+  "data_fee": "0 non-professional ($116/mo professional)",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 1200,
+  "dll_hard": false,
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "35%",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 500,
+   "max": "1500, rising to 3000",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100% of first $10K, then 90/10"
+  },
+  "max_micros": 40,
+  "news": "UNKNOWN",
+  "inactivity": "1 trade per week (Master)",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN exact wording today. Dec 2 read of Terms: written management approval for third-party algorithms; FAQ allows self-built tools for personal use.",
+  "us": "yes",
+  "pays_note": "Trustpilot 4.7 / 1,800+ reviews claimed [OFF]. Delaware LLC.",
+  "evidence": {
+   "bots": "OFF Dec 2 + SEC: self-built for own use OK; no VPS/VPN",
+   "us": "OFF (US company)",
+   "rules": "OFF",
+   "price": "SEC discounted; coupon BULENOX is OFF",
+   "payout": "SEC"
+  },
+  "sources": [
+   {
+    "t": "Momentum",
+    "u": "https://bulenox.com/help-center/momentum",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "bots SEC",
+    "u": "https://crosstrade.io/prop-firms/bulenox",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "TradeDay",
+  "plan": "Quick Pay 25K Intraday",
+  "price_usd": 39,
+  "list_usd": 99,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "intraday eval, INTRADAY funded (keeps trailing after payouts)",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "30%",
+  "cons_funded": null,
+  "min_days_eval": 5,
+  "payout": {
+   "buffer": 0,
+   "win_days": 1,
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "50/50 below $4K profit, 80/20 above"
+  },
+  "max_micros": 20,
+  "news": "'bracketing data releases' prohibited; tier-1 release profits not paid if the funded account is then lost",
+  "inactivity": "Tradovate archives after 30+ days without login",
+  "bots": "yes",
+  "bots_quote": "To use an automated trading system, you must use one of the platforms we support: NinjaTrader, Tradovate, TradingView, Jigsaw and Quantower. (Third-party purchased algos forbidden)",
+  "us": "yes",
+  "pays_note": "$15M+ verified payouts claimed [OFF]; ~$10.2M tracked, ~11h median [SNIP PropFirmMatch]; some account-review complaints; TrustedProp score 60/100 [SNIP]",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF (restricted list has US territories, not the mainland)",
+   "rules": "OFF/SEC",
+   "price": "OFF code a public code to 2027-01-01, exact figures from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bots",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "prohibited",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000121031",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000123294",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "TradeDay",
+  "plan": "Quick Pay 25K EOD eval",
+  "price_usd": 49,
+  "list_usd": 124,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod eval, INTRADAY funded (keeps trailing after payouts)",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "30%",
+  "cons_funded": null,
+  "min_days_eval": 5,
+  "payout": {
+   "buffer": 0,
+   "win_days": 1,
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "50/50 below $4K profit, 80/20 above"
+  },
+  "max_micros": 20,
+  "news": "'bracketing data releases' prohibited; tier-1 release profits not paid if the funded account is then lost",
+  "inactivity": "Tradovate archives after 30+ days without login",
+  "bots": "yes",
+  "bots_quote": "To use an automated trading system, you must use one of the platforms we support: NinjaTrader, Tradovate, TradingView, Jigsaw and Quantower. (Third-party purchased algos forbidden)",
+  "us": "yes",
+  "pays_note": "$15M+ verified payouts claimed [OFF]; ~$10.2M tracked, ~11h median [SNIP PropFirmMatch]; some account-review complaints; TrustedProp score 60/100 [SNIP]",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF (restricted list has US territories, not the mainland)",
+   "rules": "OFF/SEC",
+   "price": "OFF code a public code to 2027-01-01, exact figures from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bots",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "prohibited",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000121031",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000123294",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "TradeDay",
+  "plan": "Quick Pay 50K Intraday",
+  "price_usd": 49,
+  "list_usd": 124,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "intraday eval, INTRADAY funded (keeps trailing after payouts)",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "30%",
+  "cons_funded": null,
+  "min_days_eval": 5,
+  "payout": {
+   "buffer": 0,
+   "win_days": 1,
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "50/50 below $4K profit, 80/20 above"
+  },
+  "max_micros": 50,
+  "news": "'bracketing data releases' prohibited; tier-1 release profits not paid if the funded account is then lost",
+  "inactivity": "Tradovate archives after 30+ days without login",
+  "bots": "yes",
+  "bots_quote": "To use an automated trading system, you must use one of the platforms we support: NinjaTrader, Tradovate, TradingView, Jigsaw and Quantower. (Third-party purchased algos forbidden)",
+  "us": "yes",
+  "pays_note": "$15M+ verified payouts claimed [OFF]; ~$10.2M tracked, ~11h median [SNIP PropFirmMatch]; some account-review complaints; TrustedProp score 60/100 [SNIP]",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF (restricted list has US territories, not the mainland)",
+   "rules": "OFF/SEC",
+   "price": "OFF code a public code to 2027-01-01, exact figures from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bots",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "prohibited",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000121031",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000123294",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "TradeDay",
+  "plan": "Quick Pay 50K EOD eval",
+  "price_usd": 70,
+  "list_usd": 174,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod eval, INTRADAY funded (keeps trailing after payouts)",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "30%",
+  "cons_funded": null,
+  "min_days_eval": 5,
+  "payout": {
+   "buffer": 0,
+   "win_days": 1,
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "50/50 below $4K profit, 80/20 above"
+  },
+  "max_micros": 50,
+  "news": "'bracketing data releases' prohibited; tier-1 release profits not paid if the funded account is then lost",
+  "inactivity": "Tradovate archives after 30+ days without login",
+  "bots": "yes",
+  "bots_quote": "To use an automated trading system, you must use one of the platforms we support: NinjaTrader, Tradovate, TradingView, Jigsaw and Quantower. (Third-party purchased algos forbidden)",
+  "us": "yes",
+  "pays_note": "$15M+ verified payouts claimed [OFF]; ~$10.2M tracked, ~11h median [SNIP PropFirmMatch]; some account-review complaints; TrustedProp score 60/100 [SNIP]",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF (restricted list has US territories, not the mainland)",
+   "rules": "OFF/SEC",
+   "price": "OFF code a public code to 2027-01-01, exact figures from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bots",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "prohibited",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000121031",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000123294",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "TradeDay",
+  "plan": "Fast Pass 25K",
+  "price_usd": 69,
+  "list_usd": 173,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "45%",
+  "cons_funded": "45%",
+  "min_days_eval": 3,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 250,
+   "max": "750 (secondary page: up to 2250)",
+   "pct_of_balance": "50%",
+   "max_payouts": "live at 5th request",
+   "split": "80/20"
+  },
+  "max_micros": "20 eval, funded starts at 10",
+  "news": "'bracketing data releases' prohibited; tier-1 release profits not paid if the funded account is then lost",
+  "inactivity": "Tradovate archives after 30+ days without login",
+  "bots": "yes",
+  "bots_quote": "To use an automated trading system, you must use one of the platforms we support: NinjaTrader, Tradovate, TradingView, Jigsaw and Quantower. (Third-party purchased algos forbidden)",
+  "us": "yes",
+  "pays_note": "$15M+ verified payouts claimed [OFF]; ~$10.2M tracked, ~11h median [SNIP PropFirmMatch]; some account-review complaints; TrustedProp score 60/100 [SNIP]",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF (restricted list has US territories, not the mainland)",
+   "rules": "OFF/SEC",
+   "price": "OFF code a public code to 2027-01-01, exact figures from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bots",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "prohibited",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000121031",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000123294",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "TradeDay",
+  "plan": "Fast Pass 50K",
+  "price_usd": 99,
+  "list_usd": 248,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "45%",
+  "cons_funded": "45%",
+  "min_days_eval": 3,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": 250,
+   "max": "UNKNOWN",
+   "pct_of_balance": "50%",
+   "max_payouts": "live at 5th request",
+   "split": "80/20"
+  },
+  "max_micros": "50 eval, funded starts at 20",
+  "news": "'bracketing data releases' prohibited; tier-1 release profits not paid if the funded account is then lost",
+  "inactivity": "Tradovate archives after 30+ days without login",
+  "bots": "yes",
+  "bots_quote": "To use an automated trading system, you must use one of the platforms we support: NinjaTrader, Tradovate, TradingView, Jigsaw and Quantower. (Third-party purchased algos forbidden)",
+  "us": "yes",
+  "pays_note": "$15M+ verified payouts claimed [OFF]; ~$10.2M tracked, ~11h median [SNIP PropFirmMatch]; some account-review complaints; TrustedProp score 60/100 [SNIP]",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF (restricted list has US territories, not the mainland)",
+   "rules": "OFF/SEC",
+   "price": "OFF code a public code to 2027-01-01, exact figures from a discount site"
+  },
+  "sources": [
+   {
+    "t": "bots",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "prohibited",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000121031",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "countries",
+    "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000123294",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Funded Futures Network (FFN)",
+  "plan": "MAX Standard 25K",
+  "price_usd": 77,
+  "list_usd": 153,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 2000,
+  "max_loss": 1500,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 1000,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": "40%",
+  "min_days_eval": "5 (>= $150 each)",
+  "payout": {
+   "buffer": 2000,
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": "750, then 900",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "80/20"
+  },
+  "max_micros": "10-30 scaling",
+  "news": "UNKNOWN",
+  "inactivity": "3 qualifying days (>=$5 P/L) every 29 days or cancelled",
+  "bots": "yes",
+  "bots_quote": "Automated trading of your own strategy is allowed, at the discretion of FFN.",
+  "us": "yes",
+  "pays_note": "Operating since 2022; same-day ACH/wire/PayPal claimed",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC/OFF",
+   "price": "OFF site a public code (Nexus platform) or ~50% on others"
+  },
+  "sources": [
+   {
+    "t": "FAQ",
+    "u": "https://fundedfuturesnetwork.com/faq",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/funded-futures-network/accounts",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$45.90 on the Nexus Trader platform (NT8 support there UNKNOWN); $77 on Rithmic etc."
+ },
+ {
+  "firm": "Funded Futures Network (FFN)",
+  "plan": "MAX Standard 50K",
+  "price_usd": 92,
+  "list_usd": 183,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": 1250,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": "40%",
+  "min_days_eval": 5,
+  "payout": {
+   "buffer": 2000,
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": "1000, then 1250",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "live review after 4",
+   "split": "80/20"
+  },
+  "max_micros": 40,
+  "news": "UNKNOWN",
+  "inactivity": "3 qualifying days (>=$5 P/L) every 29 days or cancelled",
+  "bots": "yes",
+  "bots_quote": "Automated trading of your own strategy is allowed, at the discretion of FFN.",
+  "us": "yes",
+  "pays_note": "Operating since 2022; same-day ACH/wire/PayPal claimed",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC/OFF",
+   "price": "OFF site a public code (Nexus platform) or ~50% on others"
+  },
+  "sources": [
+   {
+    "t": "FAQ",
+    "u": "https://fundedfuturesnetwork.com/faq",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/funded-futures-network/accounts",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$54.90 on the Nexus Trader platform (NT8 support there UNKNOWN); $92 on Rithmic etc."
+ },
+ {
+  "firm": "Funded Futures Network (FFN)",
+  "plan": "Steady 25K",
+  "price_usd": 77,
+  "list_usd": 154,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 2000,
+  "max_loss": 1200,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "52%",
+  "cons_funded": null,
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": 1700,
+   "win_days": 5,
+   "win_day_min": 100,
+   "min": "UNKNOWN",
+   "max": "750, then 900",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "3 qualifying days (>=$5 P/L) every 29 days or cancelled",
+  "bots": "yes",
+  "bots_quote": "Automated trading of your own strategy is allowed, at the discretion of FFN.",
+  "us": "yes",
+  "pays_note": "Operating since 2022; same-day ACH/wire/PayPal claimed",
+  "evidence": {
+   "bots": "OFF",
+   "us": "SEC",
+   "rules": "SEC/OFF",
+   "price": "OFF site a public code (Nexus platform) or ~50% on others"
+  },
+  "sources": [
+   {
+    "t": "FAQ",
+    "u": "https://fundedfuturesnetwork.com/faq",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/funded-futures-network/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "The Trading Pit Futures",
+  "plan": "Futures Prime 50K (no activation)",
+  "price_usd": 89.1,
+  "list_usd": 99,
+  "billing": "UNKNOWN",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "starting balance",
+  "dll": "1000 eval only",
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": null,
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 150,
+   "min": "UNKNOWN",
+   "max": 2000,
+   "pct_of_balance": "50% of profit",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "50 eval; funded 20 to 40 scaling",
+  "news": "futures rules allow; general terms ban 2 min around high-impact releases - ask support",
+  "inactivity": "UNKNOWN",
+  "bots": "yes",
+  "bots_quote": "Allowed to trade using your own Expert Advisor (EA), as long as it does not perform any prohibited trading activities outlined in the terms and conditions. (PropFirmMatch wording)",
+  "us": "yes",
+  "pays_note": "Liechtenstein, since 2022; payout record not checked",
+  "evidence": {
+   "bots": "SEC (two sites agree)",
+   "us": "SEC (PropFirmMatch US list)",
+   "rules": "OFF/SEC",
+   "price": "OFF $99, 10% public code"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://www.thetradingpit.com/futures",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "PFM",
+    "u": "https://propfirmmatch.com/futures/prop-firms/the-trading-pit-futures",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "CrossTrade",
+    "u": "https://crosstrade.io/prop-firms/the-trading-pit",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Runs on NinjaTrader. $79 version adds a $129 activation (over budget)."
+ },
+ {
+  "firm": "FTMO Futures",
+  "plan": "Growth 50K",
+  "price_usd": 95,
+  "list_usd": 119,
+  "billing": "monthly until passed",
+  "activation_usd": 0,
+  "data_fee": "included",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "eval none; funded 1000",
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": null,
+  "min_days_eval": 3,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 4,
+   "win_day_min": 150,
+   "min": 20,
+   "max": 2500,
+   "pct_of_balance": "50%",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": "50 eval; funded starts at 20",
+  "news": "allowed in every phase",
+  "inactivity": "UNKNOWN",
+  "bots": "yes",
+  "bots_quote": "we have no reasons for limiting or restricting your trading strategy, whether it's discretionary trading, algorithmic trading or EAs.",
+  "us": "yes",
+  "pays_note": "Large long-running CFD firm; futures arm is new (2026), so little futures payout history",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF: all states EXCEPT Arkansas, Delaware, Louisiana, Montana, South Carolina",
+   "news": "OFF",
+   "billing": "OFF",
+   "price": "SEC price from a discount site",
+   "rules": "SEC"
+  },
+  "sources": [
+   {
+    "t": "strategies",
+    "u": "https://ftmo.com/en/futures/faq/ftr-which-instruments-can-i-trade-and-what-strategies-am-i-allowed-to-use/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "who can join",
+    "u": "https://ftmo.com/en/futures/faq/who-can-join-ftmo-futures/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "news",
+    "u": "https://ftmo.com/en/futures/faq/ftr-can-i-trade-news/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/ftmo-futures/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "FTMO Futures",
+  "plan": "Pro 50K",
+  "price_usd": 111,
+  "list_usd": 139,
+  "billing": "monthly until passed",
+  "activation_usd": 0,
+  "data_fee": "included",
+  "size": 50000,
+  "target": "UNKNOWN",
+  "max_loss": 3000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 1000,
+  "dll_hard": true,
+  "cons_eval": "50%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 200,
+   "min": "UNKNOWN",
+   "max": 5000,
+   "pct_of_balance": "100%",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "allowed in every phase",
+  "inactivity": "UNKNOWN",
+  "bots": "yes",
+  "bots_quote": "we have no reasons for limiting or restricting your trading strategy, whether it's discretionary trading, algorithmic trading or EAs.",
+  "us": "yes",
+  "pays_note": "Large long-running CFD firm; futures arm is new (2026), so little futures payout history",
+  "evidence": {
+   "bots": "OFF",
+   "us": "OFF: all states EXCEPT Arkansas, Delaware, Louisiana, Montana, South Carolina",
+   "news": "OFF",
+   "billing": "OFF",
+   "price": "SEC price from a discount site",
+   "rules": "SEC"
+  },
+  "sources": [
+   {
+    "t": "strategies",
+    "u": "https://ftmo.com/en/futures/faq/ftr-which-instruments-can-i-trade-and-what-strategies-am-i-allowed-to-use/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "who can join",
+    "u": "https://ftmo.com/en/futures/faq/who-can-join-ftmo-futures/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "news",
+    "u": "https://ftmo.com/en/futures/faq/ftr-can-i-trade-news/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/ftmo-futures/accounts",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "$1 over budget"
+ },
+ {
+  "firm": "DayTraders.com",
+  "plan": "Static 25K",
+  "price_usd": 40,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 5,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 2500,
+  "max_loss": 750,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": "30%",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": 1600,
+   "win_days": 8,
+   "win_day_min": 100,
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100%"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "4 trading days per 30 with a minimum profit",
+  "bots": "yes",
+  "bots_quote": "UNKNOWN (no official wording found; secondary: allowed at normal speed, no HFT)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
+  "evidence": {
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC"
+  },
+  "sources": [
+   {
+    "t": "help",
+    "u": "https://daytraders.com/help/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "static payouts",
+    "u": "https://daytraders.com/help/articles/17684719-static-payouts",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "DayTraders.com",
+  "plan": "Static 50K",
+  "price_usd": 50,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 5,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3750,
+  "max_loss": 1000,
+  "trail": "static",
+  "lock_at_profit": "static",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "50%",
+  "cons_funded": "30%",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": 2600,
+   "win_days": 8,
+   "win_day_min": 200,
+   "min": 500,
+   "max": 2000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100%"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "4 trading days per 30 with a minimum profit",
+  "bots": "yes",
+  "bots_quote": "UNKNOWN (no official wording found; secondary: allowed at normal speed, no HFT)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
+  "evidence": {
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC"
+  },
+  "sources": [
+   {
+    "t": "help",
+    "u": "https://daytraders.com/help/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "static payouts",
+    "u": "https://daytraders.com/help/articles/17684719-static-payouts",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "DayTraders.com",
+  "plan": "Full Trail 25K",
+  "price_usd": 55,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 5,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1500,
+  "trail": "intraday",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "50%",
+  "cons_funded": "30%",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 8,
+   "win_day_min": 100,
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100%"
+  },
+  "max_micros": 60,
+  "news": "UNKNOWN",
+  "inactivity": "4 trading days per 30 with a minimum profit",
+  "bots": "yes",
+  "bots_quote": "UNKNOWN (no official wording found; secondary: allowed at normal speed, no HFT)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
+  "evidence": {
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC"
+  },
+  "sources": [
+   {
+    "t": "help",
+    "u": "https://daytraders.com/help/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "static payouts",
+    "u": "https://daytraders.com/help/articles/17684719-static-payouts",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "DayTraders.com",
+  "plan": "Full EOD 25K",
+  "price_usd": 80,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 5,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 800,
+  "dll_hard": true,
+  "cons_eval": "50%",
+  "cons_funded": "30%",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 8,
+   "win_day_min": 100,
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100%"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "4 trading days per 30 with a minimum profit",
+  "bots": "yes",
+  "bots_quote": "UNKNOWN (no official wording found; secondary: allowed at normal speed, no HFT)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
+  "evidence": {
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC"
+  },
+  "sources": [
+   {
+    "t": "help",
+    "u": "https://daytraders.com/help/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "static payouts",
+    "u": "https://daytraders.com/help/articles/17684719-static-payouts",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "DayTraders.com",
+  "plan": "Full EOD 50K",
+  "price_usd": 105,
+  "list_usd": "UNKNOWN",
+  "billing": "one-time",
+  "activation_usd": 5,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 1250,
+  "dll_hard": true,
+  "cons_eval": "50%",
+  "cons_funded": "30%",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 8,
+   "win_day_min": 100,
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "100%"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "4 trading days per 30 with a minimum profit",
+  "bots": "yes",
+  "bots_quote": "UNKNOWN (no official wording found; secondary: allowed at normal speed, no HFT)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
+  "evidence": {
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
+   "us": "SEC",
+   "rules": "OFF/SEC",
+   "price": "SEC"
+  },
+  "sources": [
+   {
+    "t": "help",
+    "u": "https://daytraders.com/help/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "static payouts",
+    "u": "https://daytraders.com/help/articles/17684719-static-payouts",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Traders Launch",
+  "plan": "TL Drop #2 25K (60% split)",
+  "price_usd": 55.3,
+  "list_usd": 79,
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "60/40"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "Expert Advisors (EAs) are allowed but require pre-approval. (PropFirmMatch wording)",
+  "us": "yes",
+  "pays_note": "US firm since Nov 2022; largest payout shown on its own site $5,723",
+  "evidence": {
+   "bots": "SEC",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "SEC, 30% sale; the site banner says the code 2027 sale has 'Ended' - may be back to list"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://www.traderslaunch.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "PFM",
+    "u": "https://propfirmmatch.com/futures/prop-firms/traders-launch",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "80% split $69.30, 90% split $83.30. Which loss rule belongs to which plan: UNKNOWN"
+ },
+ {
+  "firm": "Traders Launch",
+  "plan": "Rapid 25K (60% split)",
+  "price_usd": 51.63,
+  "list_usd": 73.75,
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": 200,
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "60/40"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "Expert Advisors (EAs) are allowed but require pre-approval. (PropFirmMatch wording)",
+  "us": "yes",
+  "pays_note": "US firm since Nov 2022; largest payout shown on its own site $5,723",
+  "evidence": {
+   "bots": "SEC",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "SEC, 30% sale; the site banner says the code 2027 sale has 'Ended' - may be back to list"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://www.traderslaunch.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "PFM",
+    "u": "https://propfirmmatch.com/futures/prop-firms/traders-launch",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Site snippet pairs targets/losses unclearly; loss figures left UNKNOWN"
+ },
+ {
+  "firm": "Earn2Trade",
+  "plan": "Access 25K",
+  "price_usd": 65.4,
+  "list_usd": "109 (computed from 40% off)",
+  "billing": "one-time, 60 days",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": "UNKNOWN",
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor (funded)",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "3 implied",
+  "payout": {
+   "buffer": 0,
+   "win_days": 5,
+   "win_day_min": "UNKNOWN",
+   "min": "250 gross ($500 request)",
+   "max": "request cap 1000, then 1250; half is paid",
+   "pct_of_balance": "50% of the request",
+   "max_payouts": "live review after 3",
+   "split": "90/10"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "allowed",
+  "inactivity": "1 trade per 7 days",
+  "bots": "unclear",
+  "bots_quote": "Prohibited: 'Utilizing software, artificial intelligence, or ultra-fast data entry techniques that could potentially manipulate the trading environment or provide an unfair advantage'",
+  "us": "yes",
+  "pays_note": "Rise cannot pay Iowa, Minnesota, South Carolina residents [OFF]; weekly payouts",
+  "evidence": {
+   "bots": "OFF: no clear yes",
+   "us": "OFF (US payout fees listed)",
+   "rules": "OFF",
+   "price": "OFF a public code"
+  },
+  "sources": [
+   {
+    "t": "prohibited",
+    "u": "https://help.earn2trade.com/en/articles/9286647",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "rules",
+    "u": "https://help.earn2trade.com/en/articles/18682339",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "withdrawals",
+    "u": "https://help.earn2trade.com/en/articles/18683226",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "BluSky",
+  "plan": "Propel 25K",
+  "price_usd": 100,
+  "list_usd": 150,
+  "billing": "monthly until passed",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1200,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "55%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": 1500,
+   "win_days": 0,
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "from 1200 per 7 days",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 25,
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "Prohibited: 'using automated software (AI, ultra-high speed, bulk data entry) to unfairly influence outcomes'",
+  "us": "yes",
+  "pays_note": "$15M+ paid claimed [OFF]; same-day payouts",
+  "evidence": {
+   "bots": "OFF + SEC (its blog says bots allowed)",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "SEC PropFirmMatch '$100 only' to Jan 2; another page showed $75 for 25K"
+  },
+  "sources": [
+   {
+    "t": "Propel",
+    "u": "https://help.blusky.pro/en/articles/16300862",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "payouts",
+    "u": "https://help.blusky.pro/en/articles/12292284",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "conduct",
+    "u": "https://help.blusky.pro/en/articles/12069208",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Extra unpaid Buffer Zone stage between eval and funded"
+ },
+ {
+  "firm": "BluSky",
+  "plan": "Propel 50K",
+  "price_usd": 100,
+  "list_usd": "UNKNOWN",
+  "billing": "monthly until passed",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "55%",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": 2,
+  "payout": {
+   "buffer": 3000,
+   "win_days": 0,
+   "win_day_min": "UNKNOWN",
+   "min": 250,
+   "max": "from 1200 per 7 days",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 50,
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "Prohibited: 'using automated software (AI, ultra-high speed, bulk data entry) to unfairly influence outcomes'",
+  "us": "yes",
+  "pays_note": "$15M+ paid claimed [OFF]; same-day payouts",
+  "evidence": {
+   "bots": "OFF + SEC (its blog says bots allowed)",
+   "us": "SEC",
+   "rules": "OFF",
+   "price": "SEC PropFirmMatch '$100 only' to Jan 2; another page showed $75 for 25K"
+  },
+  "sources": [
+   {
+    "t": "Propel",
+    "u": "https://help.blusky.pro/en/articles/16300862",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "payouts",
+    "u": "https://help.blusky.pro/en/articles/12292284",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "conduct",
+    "u": "https://help.blusky.pro/en/articles/12069208",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Extra unpaid Buffer Zone stage between eval and funded"
+ },
+ {
+  "firm": "Legends Trading",
+  "plan": "Elite 25K",
+  "price_usd": 64.35,
+  "list_usd": 99,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1250,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": "40%",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 150,
+   "min": 500,
+   "max": "from 1700 (50K)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 20,
+  "news": "UNKNOWN",
+  "inactivity": "20 trading / 30 calendar days",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN: its rules do not mention bots",
+  "us": "yes",
+  "pays_note": "3.9 Trustpilot; a March 2026 complaint of an unpaid closed funded account [SNIP]",
+  "evidence": {
+   "bots": "CONFLICT: SaveOnPropFirms 'Allowed' vs H2T Funding 'prohibited' (support chat 2026-10-15)",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "OFF a public code"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://thelegendstrading.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/legends-trading/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "CrossTrade",
+    "u": "https://crosstrade.io/prop-firms/legends-trading",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "H2T",
+    "u": "https://h2tfunding.com/reviews/legends-trading/",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Legends Trading",
+  "plan": "Elite 50K",
+  "price_usd": 96.85,
+  "list_usd": 149,
+  "billing": "one-time",
+  "activation_usd": 0,
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 2700,
+  "max_loss": 2200,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": null,
+  "dll_hard": false,
+  "cons_eval": "40%",
+  "cons_funded": "40%",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": 5,
+   "win_day_min": 150,
+   "min": 500,
+   "max": "from 1700 (50K)",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "90/10"
+  },
+  "max_micros": 40,
+  "news": "UNKNOWN",
+  "inactivity": "20 trading / 30 calendar days",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN: its rules do not mention bots",
+  "us": "yes",
+  "pays_note": "3.9 Trustpilot; a March 2026 complaint of an unpaid closed funded account [SNIP]",
+  "evidence": {
+   "bots": "CONFLICT: SaveOnPropFirms 'Allowed' vs H2T Funding 'prohibited' (support chat 2026-10-15)",
+   "us": "SEC",
+   "rules": "SEC",
+   "price": "OFF a public code"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://thelegendstrading.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "SaveOnPropFirms",
+    "u": "https://saveonpropfirms.com/prop-firms/legends-trading/rules",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "CrossTrade",
+    "u": "https://crosstrade.io/prop-firms/legends-trading",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "H2T",
+    "u": "https://h2tfunding.com/reviews/legends-trading/",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Goat Funded Futures",
+  "plan": "GOAT Daily 25K",
+  "price_usd": 74,
+  "list_usd": 164,
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": "optional",
+  "dll_hard": true,
+  "cons_eval": "40%",
+  "cons_funded": null,
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": 1100,
+   "win_days": "every 24h",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": 650,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "80/20"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "funded: no orders +-2 min of high-impact news",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "GOAT Daily is manual only, with no bots (CrossTrade summary)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 3.6 (30 reviews); 3% processing fee; no VPS",
+  "evidence": {
+   "bots": "SEC CrossTrade: GOAT Daily is manual only; own bots OK on EOD and Flex",
+   "us": "SEC (PropFirmMatch US list)",
+   "price": "OFF a public code",
+   "rules": "OFF/SEC"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://goatfundedfutures.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "CrossTrade",
+    "u": "https://crosstrade.io/prop-firms/goat-funded-futures",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Goat Funded Futures",
+  "plan": "GOAT Daily 50K",
+  "price_usd": 99,
+  "list_usd": 220,
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 50000,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock_at_profit": "+100 floor",
+  "dll": "optional",
+  "dll_hard": true,
+  "cons_eval": "50%",
+  "cons_funded": null,
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": 2100,
+   "win_days": "every 24h",
+   "win_day_min": "UNKNOWN",
+   "min": 500,
+   "max": 1000,
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "80/20"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "funded: no orders +-2 min of high-impact news",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "GOAT Daily is manual only, with no bots (CrossTrade summary)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 3.6 (30 reviews); 3% processing fee; no VPS",
+  "evidence": {
+   "bots": "SEC CrossTrade: GOAT Daily is manual only; own bots OK on EOD and Flex",
+   "us": "SEC (PropFirmMatch US list)",
+   "price": "OFF a public code",
+   "rules": "OFF/SEC"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://goatfundedfutures.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "CrossTrade",
+    "u": "https://crosstrade.io/prop-firms/goat-funded-futures",
+    "checked": "2026-12-28"
+   }
+  ]
+ },
+ {
+  "firm": "Goat Funded Futures",
+  "plan": "Flex / EOD (own bots allowed)",
+  "price_usd": "UNKNOWN",
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "funded: no orders +-2 min of high-impact news",
+  "inactivity": "UNKNOWN",
+  "bots": "yes",
+  "bots_quote": "A trader's own automated strategies are allowed on the EOD and Flex plans if they do not exploit latency or data feed faults (CrossTrade summary)",
+  "us": "yes",
+  "pays_note": "PropFirmMatch 3.6 (30 reviews); 3% processing fee; no VPS",
+  "evidence": {
+   "bots": "SEC CrossTrade: GOAT Daily is manual only; own bots OK on EOD and Flex",
+   "us": "SEC (PropFirmMatch US list)",
+   "price": "OFF a public code",
+   "rules": "OFF/SEC"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://goatfundedfutures.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "CrossTrade",
+    "u": "https://crosstrade.io/prop-firms/goat-funded-futures",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Prices and sizes not captured"
+ },
+ {
+  "firm": "UProfit",
+  "plan": "10K",
+  "price_usd": 19.6,
+  "list_usd": 49,
+  "billing": "monthly",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 10000,
+  "target": 800,
+  "max_loss": 400,
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": 220,
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "Prohibited: 'Using automated software, artificial intelligence, high-frequency systems, or bulk data entry tools to manipulate results or gain unfair advantages.'",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF terms",
+   "price": "OFF a public code, first 200 only"
+  },
+  "sources": [
+   {
+    "t": "terms",
+    "u": "https://uprofit.com/terms-and-conditions",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Activation fee and US status not confirmed"
+ },
+ {
+  "firm": "OneUp Trader",
+  "plan": "25K",
+  "price_usd": 65,
+  "list_usd": "UNKNOWN",
+  "billing": "monthly",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1500,
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "price": "OFF"
+  },
+  "sources": [
+   {
+    "t": "site",
+    "u": "https://www.oneuptrader.com",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "50K $75/mo. Funded rules not read"
+ },
+ {
+  "firm": "Leeloo",
+  "plan": "any",
+  "price_usd": "UNKNOWN",
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "unclear",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "all": "UNKNOWN: site text unreadable"
+  },
+  "sources": []
+ },
+ {
+  "firm": "AquaFunded Futures",
+  "plan": "Flex 25K",
+  "price_usd": 55,
+  "list_usd": 85,
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "The use of fully automated systems, unattended algorithms, trading bots ... is strictly prohibited across all AquaFutures account types.",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://intercom.help/aquafutures-help-center/en/articles/15863742-prohibited-trading-strategies",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "List $85, a public code 35%; 50K $82"
+ },
+ {
+  "firm": "Funded Family One (was Funded Futures Family)",
+  "plan": "Velocity 25K",
+  "price_usd": 17.9,
+  "list_usd": "UNKNOWN",
+  "billing": "monthly",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": 25000,
+  "target": 2500,
+  "max_loss": 1250,
+  "trail": "intraday",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "At Funded Family One, we don't permit bot or algorithmic trading.",
+  "us": "yes",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF 2026-11-10",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://intercom.help/funded-futures-family/en/articles/15892413-bots-algorithmic-trading-policy",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Monthly, a public code 90% off [OFF]"
+ },
+ {
+  "firm": "Top One Futures",
+  "plan": "Elite Daily 25K",
+  "price_usd": 89,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF read Dec 2, see FIRM2_RULES.md",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "/home/user/Olympus/docs/FIRM2_RULES.md",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "firm": "Phidias",
+  "plan": "25K Express to Live",
+  "price_usd": 69,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF read Dec 2, see FIRM2_RULES.md",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "/home/user/Olympus/docs/FIRM2_RULES.md",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Code PHIDIAS; free 10K challenge, top 10% get a 50K [SEC]"
+ },
+ {
+  "firm": "Take Profit Trader",
+  "plan": "25K EOD eval",
+  "price_usd": 90,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF read Dec 2, see FIRM2_RULES.md",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "/home/user/Olympus/docs/FIRM2_RULES.md",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Code a public code; intraday $66"
+ },
+ {
+  "firm": "Apex",
+  "plan": "25K",
+  "price_usd": 69,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF read Dec 2, see FIRM2_RULES.md",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "/home/user/Olympus/docs/FIRM2_RULES.md",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "No-activation; EOD 25K $89, 50K $89-109"
+ },
+ {
+  "firm": "Alpha Futures",
+  "plan": "Zero 25K",
+  "price_usd": 79,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF read Dec 2, see FIRM2_RULES.md",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "/home/user/Olympus/docs/FIRM2_RULES.md",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Monthly; NinjaTrader cut ties, Premium accounts closed [SEC]"
+ },
+ {
+  "firm": "Elite Trader Funding",
+  "plan": "any",
+  "price_usd": "UNKNOWN",
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "OFF read Dec 2, see FIRM2_RULES.md",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "/home/user/Olympus/docs/FIRM2_RULES.md",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "firm": "E8 Futures",
+  "plan": "Zero 25K",
+  "price_usd": 83,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "SEC",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://saveonpropfirms.com/prop-firms/e8-markets/rules",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": ""
+ },
+ {
+  "firm": "Futures Elite",
+  "plan": "Prime 25K",
+  "price_usd": 62,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "SEC",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://saveonpropfirms.com/prop-firms/futures-elite/rules",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Elite 25K $69"
+ },
+ {
+  "firm": "Purdia",
+  "plan": "Beginner 10K",
+  "price_usd": 60,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "no",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "bots": "SEC",
+   "price": "SEC unless noted"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://saveonpropfirms.com/prop-firms/purdia-capital/rules",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Semi-automated only; 25K $36-90 + $1"
+ },
+ {
+  "firm": "CME Group Trading Challenges",
+  "plan": "FREE contest/trial",
+  "price_usd": 0,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "UNKNOWN",
+  "bots_quote": "UNKNOWN",
+  "us": "yes",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "all": "SNIP"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://www.cmegroup.com/news/2026/trading-challenge-2027.html",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Simulated, free, US eligible. Jan 2026 edition paid $2,500/$1,750/$1,250 + $100 for 4th-15th. No January 2027 dates posted yet."
+ },
+ {
+  "firm": "DayTraders DT-Games / Arcade",
+  "plan": "FREE contest/trial",
+  "price_usd": 0,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "UNKNOWN",
+  "bots_quote": "UNKNOWN",
+  "us": "yes",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "all": "OFF"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://daytraders.com/dtg",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Free demo accounts, US only, 'win real prizes'; prize amounts UNKNOWN"
+ },
+ {
+  "firm": "NinjaTrader Arena Cup",
+  "plan": "FREE contest/trial",
+  "price_usd": 0,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "UNKNOWN",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "all": "SNIP"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "UNKNOWN",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "2026 edition ($250K pool) ended June 2026; next one UNKNOWN"
+ },
+ {
+  "firm": "Topstep Practice account",
+  "plan": "FREE contest/trial",
+  "price_usd": 0,
+  "list_usd": "UNKNOWN",
+  "billing": "UNKNOWN",
+  "activation_usd": "UNKNOWN",
+  "data_fee": "UNKNOWN",
+  "size": "UNKNOWN",
+  "target": "UNKNOWN",
+  "max_loss": "UNKNOWN",
+  "trail": "UNKNOWN",
+  "lock_at_profit": "UNKNOWN",
+  "dll": "UNKNOWN",
+  "dll_hard": "UNKNOWN",
+  "cons_eval": "UNKNOWN",
+  "cons_funded": "UNKNOWN",
+  "min_days_eval": "UNKNOWN",
+  "payout": {
+   "buffer": "UNKNOWN",
+   "win_days": "UNKNOWN",
+   "win_day_min": "UNKNOWN",
+   "min": "UNKNOWN",
+   "max": "UNKNOWN",
+   "pct_of_balance": "UNKNOWN",
+   "max_payouts": "UNKNOWN",
+   "split": "UNKNOWN"
+  },
+  "max_micros": "UNKNOWN",
+  "news": "UNKNOWN",
+  "inactivity": "UNKNOWN",
+  "bots": "UNKNOWN",
+  "bots_quote": "UNKNOWN",
+  "us": "UNKNOWN",
+  "pays_note": "UNKNOWN",
+  "evidence": {
+   "all": "SNIP"
+  },
+  "sources": [
+   {
+    "t": "source",
+    "u": "https://help.topstep.com",
+    "checked": "2026-12-28"
+   }
+  ],
+  "notes": "Free practice only, no payout"
+ }
+]
