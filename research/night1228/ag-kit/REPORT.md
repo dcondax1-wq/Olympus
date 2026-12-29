@@ -81,4 +81,5 @@ Both need the lead: they touch the site build.
 7. Open owner question, not used anywhere: first three roofers at $0 to start, if we may show their numbers.
 8. Tests: `python tests/run_area.py agency` = 38 of 44 suites pass. The other six (agency_storefront, agency_upsells, web_expert, web_audit, web_demos, web_showcase) stop at their browser part because this cloud machine has no
    Python Playwright; nothing else in them fails. This branch changes no screen. Run them once on a machine that has it before landing.
+   `run_area.py privacy` = 17 of 22: two need `fastapi` (not here), three stop at older files (names and digits in files this branch does not touch); none names a file of this branch. Smoke 11 of 11.
 9. Fixed on the way: a stray capital in every agreement's "What we do"; the Call engine's second email offered a "free sample" nobody makes; an old script sheet had stale counts; a bot test carried a real roofer's name.

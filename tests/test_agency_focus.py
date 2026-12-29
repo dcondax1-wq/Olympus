@@ -104,7 +104,7 @@ def the_run(t):
               and [q["id"] for q in doc["queue"]] == ["h-2"], (out[-600:], doc["queue"]))
         order = [m for m in re.findall(r"<h2>([^<]+)</h2>", html) if "Roofing" in m or "Shingle" in m]
         check("b. the private sheet lists the shops to look at, nearest first, with the map, the call button and the kit's words; no other trade, no shop with a good site", order == ["Unproven Roofing", "Near Peak Roofing", "Two Star Roofing", "Unknown Shingle", "Old Site Roofing", "Middle Roofing", "Far Ridge Roofing"]
-              and "tel:+13015551002" in html and "google.com/maps/search" in html and "this is a sales call" in html and "NOT checked against the Do Not Call list" in html and html.index("Unproven Roofing") < html.index("Next steps to the first"), order)
+              and "tel:+13015551002" in html and "google.com/maps/search" in html and "this is a sales call" in html and "NOT checked against the Do Not Call list" in html and "have the sample site open" in html and html.index("Unproven Roofing") < html.index("Next steps to the first"), order)
         B.wj(os.path.join(priv, "proven.json"), {"shops": [proof("r-far", "Far Ridge Roofing"), proof("r-near", "Near Peak Roofing"), proof("r-mid", "Middle Roofing"), proof("r-weak", "Old Site Roofing", site="weak"), proof("r-bad", "Two Star Roofing", stars=2.1),
                                                                 proof("r-ok", "Good Site Roofing", site="weak"), proof("r-va", "Leesburg Roofing"), proof("h-1", "Warm Heating", key="hvac"), proof("m-1", "Hill Kitchens", key="remodel")]})
         c, out = go("roofing")

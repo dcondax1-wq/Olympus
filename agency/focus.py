@@ -179,7 +179,7 @@ def sheet(rows: list, fx: dict, me: dict, registry: dict | None) -> str:
     reg = (f"These numbers were checked against the Do Not Call download of {esc(registry.get('date'))}." if registry
            else "These numbers are NOT checked against the Do Not Call list yet. Until they are, call only when their Google listing shows the same number: that makes it their business line.")
     rule = (f"Look before you call. Five times yes on their Google listing, then call: it says {esc(fx['one'])}, 10 or more reviews, 4.3 stars or better, a review from the last 12 months, "
-            "and nobody writes that they took money and vanished. One no: next shop.")
+            "and nobody writes that they took money and vanished. One no: next shop." + (" Before the first call: have the sample site open on your phone, the words promise one." if k else ""))
     return (f"<h2>{esc(fx['label'])}, nearest first ({len(rows)})</h2><p><b>{rule}</b></p><p class=warn>{reg}</p>"
             + ("".join(cards) or "<p>Nobody new to look at tonight.</p>"))
 
