@@ -1013,7 +1013,7 @@ AREAS["nq"] += ["terrain_vol_build"]   # day-1220-hubs-terrain: hubs 01 Market t
 AREAS["kit"].append("edge_alarm")   # day-1220-quant-edge: the bots' own-results edge alarm (tools/quant/edge_alarm.py, edge_health own_alarm; ~2 s, no data)
 AREAS["kit"] += ["quant_events", "quant_markets", "quant_money_plan"]   # day-1220 quant lanes: events study, markets pipeline, January money plan (offline, seconds)
 AREAS["kit"] += ["true_levels", "refresh_backtests"]   # day-1220-quant-levels: true (unadjusted) levels kit + roll-aware LIT/ATLAS refresh parity
-AREAS["foundry"] = ["foundry"]; AREAS["kit"].append("foundry")   # day-1221-f-foundry: harness 1m / order-flow additions (old results identical), tools/foundry/run.py merge + wave-wide correction, the research/foundry page (~1 min)
+AREAS["foundry"] = ["fleet29", "foundry"]; AREAS["kit"].append("foundry")   # day-1221-f-foundry: harness 1m / order-flow additions (old results identical), tools/foundry/run.py merge + wave-wide correction, the research/foundry page (~1 min)
 AREAS["foundry"].append("foundry_forward")   # day-1221-f-forward: forward paper log of the 4 near-misses (frozen-rule hashes, start-day filter, fixture bars; ~10 s)
 AREAS["foundry"].append("foundry_forward2")   # night-1222-s-trend: wave 2 forward paper log (C8s Turtle 1h session form + WVBD; frozen-rule hashes, start-day filter, fixture bars; ~5 s)
 AREAS["nq"].append("f7_paper")   # day-1221-f7track: F7 VIX1D/VIX overnight long PAPER ledger (tools/f7_paper.py; parity with study1221, pending, idempotent; ~2 s, real data/, no network)

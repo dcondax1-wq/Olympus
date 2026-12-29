@@ -1,0 +1,1687 @@
+{
+ "C": {
+  "picked": {
+   "Builder 50K": {
+    "size": [
+     6,
+     3
+    ],
+    "half_2021_25": 108
+   },
+   "Builder 25K": {
+    "size": [
+     4,
+     2
+    ],
+    "half_2021_25": 34
+   },
+   "Rapid 50K": {
+    "size": [
+     2,
+     4
+    ],
+    "half_2021_25": 35
+   },
+   "Rapid 25K": {
+    "size": [
+     1,
+     6
+    ],
+    "half_2021_25": 23
+   }
+  },
+  "strongest": [
+   "Builder 50K",
+   "Rapid 50K",
+   "Rapid 50K",
+   "Rapid 50K",
+   "Builder 25K"
+  ],
+  "Builder 50K|2021-25|as tested": {
+   "passed": 38,
+   "mo": 253,
+   "middle": 244,
+   "best10": 503,
+   "months10k": 0.0,
+   "losing_years": 13,
+   "fees_year": 590,
+   "paid": 92
+  },
+  "Builder 25K|2021-25|as tested": {
+   "passed": 37,
+   "mo": 119,
+   "middle": 120,
+   "best10": 251,
+   "months10k": 0.0,
+   "losing_years": 17,
+   "fees_year": 528,
+   "paid": 93
+  },
+  "Rapid 50K|2021-25|as tested": {
+   "passed": 54,
+   "mo": 177,
+   "middle": 3,
+   "best10": 656,
+   "months10k": 0.0,
+   "losing_years": 49,
+   "fees_year": 558,
+   "paid": 52
+  },
+  "Rapid 25K|2021-25|as tested": {
+   "passed": 54,
+   "mo": 103,
+   "middle": -16,
+   "best10": 423,
+   "months10k": 0.1,
+   "losing_years": 59,
+   "fees_year": 365,
+   "paid": 42
+  },
+  "today's five|2021-25|as tested": {
+   "mo": 697,
+   "middle": 564,
+   "best10": 1650,
+   "months10k": 1.3,
+   "losing_years": 15,
+   "fees_year": 2375,
+   "paid": 95
+  },
+  "today's five at 1 micro|2021-25|as tested": {
+   "mo": 302,
+   "middle": 133,
+   "best10": 980,
+   "months10k": 0.0,
+   "losing_years": 37,
+   "fees_year": 971,
+   "paid": 73
+  },
+  "strongest five|2021-25|as tested": {
+   "mo": 904,
+   "middle": 458,
+   "best10": 2623,
+   "months10k": 3.1,
+   "losing_years": 21,
+   "fees_year": 2793,
+   "paid": 96
+  },
+  "strongest five at 1 micro|2021-25|as tested": {
+   "mo": 183,
+   "middle": 2,
+   "best10": 793,
+   "months10k": 0.0,
+   "losing_years": 50,
+   "fees_year": 925,
+   "paid": 71
+  },
+  "Builder 50K|2021-25|half": {
+   "passed": 30,
+   "mo": 108,
+   "middle": 84,
+   "best10": 377,
+   "months10k": 0.0,
+   "losing_years": 34,
+   "fees_year": 848,
+   "paid": 77
+  },
+  "Builder 25K|2021-25|half": {
+   "passed": 30,
+   "mo": 34,
+   "middle": 19,
+   "best10": 184,
+   "months10k": 0.0,
+   "losing_years": 43,
+   "fees_year": 749,
+   "paid": 80
+  },
+  "Rapid 50K|2021-25|half": {
+   "passed": 31,
+   "mo": 35,
+   "middle": -41,
+   "best10": 277,
+   "months10k": 0.0,
+   "losing_years": 74,
+   "fees_year": 647,
+   "paid": 28
+  },
+  "Rapid 25K|2021-25|half": {
+   "passed": 30,
+   "mo": 23,
+   "middle": -24,
+   "best10": 183,
+   "months10k": 0.0,
+   "losing_years": 78,
+   "fees_year": 401,
+   "paid": 22
+  },
+  "today's five|2021-25|half": {
+   "mo": 221,
+   "middle": 107,
+   "best10": 925,
+   "months10k": 0.5,
+   "losing_years": 42,
+   "fees_year": 3147,
+   "paid": 85
+  },
+  "today's five at 1 micro|2021-25|half": {
+   "mo": 35,
+   "middle": -79,
+   "best10": 417,
+   "months10k": 0.0,
+   "losing_years": 67,
+   "fees_year": 1310,
+   "paid": 46
+  },
+  "strongest five|2021-25|half": {
+   "mo": 248,
+   "middle": -3,
+   "best10": 1281,
+   "months10k": 1.1,
+   "losing_years": 50,
+   "fees_year": 3538,
+   "paid": 85
+  },
+  "strongest five at 1 micro|2021-25|half": {
+   "mo": -18,
+   "middle": -70,
+   "best10": 151,
+   "months10k": 0.0,
+   "losing_years": 78,
+   "fees_year": 1204,
+   "paid": 44
+  },
+  "Builder 50K|2021-25|none": {
+   "passed": 24,
+   "mo": -11,
+   "middle": -61,
+   "best10": 205,
+   "months10k": 0.0,
+   "losing_years": 62,
+   "fees_year": 1182,
+   "paid": 53
+  },
+  "Builder 25K|2021-25|none": {
+   "passed": 25,
+   "mo": -30,
+   "middle": -50,
+   "best10": 97,
+   "months10k": 0.0,
+   "losing_years": 69,
+   "fees_year": 1014,
+   "paid": 61
+  },
+  "Rapid 50K|2021-25|none": {
+   "passed": 14,
+   "mo": -37,
+   "middle": -55,
+   "best10": 6,
+   "months10k": 0.0,
+   "losing_years": 90,
+   "fees_year": 800,
+   "paid": 12
+  },
+  "Rapid 25K|2021-25|none": {
+   "passed": 13,
+   "mo": -22,
+   "middle": -40,
+   "best10": -8,
+   "months10k": 0.0,
+   "losing_years": 92,
+   "fees_year": 480,
+   "paid": 8
+  },
+  "today's five|2021-25|none": {
+   "mo": -117,
+   "middle": -215,
+   "best10": 371,
+   "months10k": 0.1,
+   "losing_years": 71,
+   "fees_year": 4172,
+   "paid": 67
+  },
+  "today's five at 1 micro|2021-25|none": {
+   "mo": -102,
+   "middle": -134,
+   "best10": 37,
+   "months10k": 0.0,
+   "losing_years": 88,
+   "fees_year": 1759,
+   "paid": 22
+  },
+  "strongest five|2021-25|none": {
+   "mo": -154,
+   "middle": -274,
+   "best10": 301,
+   "months10k": 0.3,
+   "losing_years": 79,
+   "fees_year": 4598,
+   "paid": 67
+  },
+  "strongest five at 1 micro|2021-25|none": {
+   "mo": -114,
+   "middle": -124,
+   "best10": -41,
+   "months10k": 0.0,
+   "losing_years": 94,
+   "fees_year": 1624,
+   "paid": 21
+  },
+  "Builder 50K|2025-26|as tested": {
+   "passed": 30,
+   "mo": 129,
+   "middle": 109,
+   "best10": 411,
+   "months10k": 0.0,
+   "losing_years": 30,
+   "fees_year": 1107,
+   "paid": 83
+  },
+  "Builder 25K|2025-26|as tested": {
+   "passed": 28,
+   "mo": 32,
+   "middle": 28,
+   "best10": 190,
+   "months10k": 0.0,
+   "losing_years": 42,
+   "fees_year": 985,
+   "paid": 84
+  },
+  "Rapid 50K|2025-26|as tested": {
+   "passed": 40,
+   "mo": 99,
+   "middle": -41,
+   "best10": 460,
+   "months10k": 0.1,
+   "losing_years": 61,
+   "fees_year": 827,
+   "paid": 44
+  },
+  "Rapid 25K|2025-26|as tested": {
+   "passed": 38,
+   "mo": 73,
+   "middle": -32,
+   "best10": 394,
+   "months10k": 0.2,
+   "losing_years": 69,
+   "fees_year": 501,
+   "paid": 33
+  },
+  "today's five|2025-26|as tested": {
+   "mo": 338,
+   "middle": 172,
+   "best10": 1288,
+   "months10k": 1.1,
+   "losing_years": 39,
+   "fees_year": 4080,
+   "paid": 91
+  },
+  "today's five at 1 micro|2025-26|as tested": {
+   "mo": 312,
+   "middle": 119,
+   "best10": 1108,
+   "months10k": 0.1,
+   "losing_years": 38,
+   "fees_year": 1649,
+   "paid": 79
+  },
+  "strongest five|2025-26|as tested": {
+   "mo": 459,
+   "middle": 104,
+   "best10": 1823,
+   "months10k": 2.2,
+   "losing_years": 43,
+   "fees_year": 4573,
+   "paid": 91
+  },
+  "strongest five at 1 micro|2025-26|as tested": {
+   "mo": 400,
+   "middle": 61,
+   "best10": 1458,
+   "months10k": 0.4,
+   "losing_years": 44,
+   "fees_year": 1451,
+   "paid": 78
+  },
+  "Builder 50K|2025-26|half": {
+   "passed": 24,
+   "mo": 12,
+   "middle": -20,
+   "best10": 285,
+   "months10k": 0.0,
+   "losing_years": 54,
+   "fees_year": 1488,
+   "paid": 67
+  },
+  "Builder 25K|2025-26|half": {
+   "passed": 24,
+   "mo": -39,
+   "middle": -59,
+   "best10": 116,
+   "months10k": 0.0,
+   "losing_years": 67,
+   "fees_year": 1297,
+   "paid": 67
+  },
+  "Rapid 50K|2025-26|half": {
+   "passed": 22,
+   "mo": 1,
+   "middle": -69,
+   "best10": 226,
+   "months10k": 0.0,
+   "losing_years": 78,
+   "fees_year": 967,
+   "paid": 26
+  },
+  "Rapid 25K|2025-26|half": {
+   "passed": 20,
+   "mo": -12,
+   "middle": -40,
+   "best10": 72,
+   "months10k": 0.0,
+   "losing_years": 87,
+   "fees_year": 577,
+   "paid": 14
+  },
+  "today's five|2025-26|half": {
+   "mo": -90,
+   "middle": -204,
+   "best10": 568,
+   "months10k": 0.3,
+   "losing_years": 66,
+   "fees_year": 5237,
+   "paid": 77
+  },
+  "today's five at 1 micro|2025-26|half": {
+   "mo": 25,
+   "middle": -112,
+   "best10": 520,
+   "months10k": 0.0,
+   "losing_years": 67,
+   "fees_year": 2149,
+   "paid": 55
+  },
+  "strongest five|2025-26|half": {
+   "mo": -23,
+   "middle": -251,
+   "best10": 892,
+   "months10k": 1.0,
+   "losing_years": 69,
+   "fees_year": 5687,
+   "paid": 78
+  },
+  "strongest five at 1 micro|2025-26|half": {
+   "mo": 51,
+   "middle": -108,
+   "best10": 601,
+   "months10k": 0.1,
+   "losing_years": 72,
+   "fees_year": 1890,
+   "paid": 54
+  },
+  "Builder 50K|2025-26|none": {
+   "passed": 19,
+   "mo": -88,
+   "middle": -145,
+   "best10": 110,
+   "months10k": 0.0,
+   "losing_years": 77,
+   "fees_year": 1909,
+   "paid": 45
+  },
+  "Builder 25K|2025-26|none": {
+   "passed": 16,
+   "mo": -100,
+   "middle": -126,
+   "best10": 20,
+   "months10k": 0.0,
+   "losing_years": 87,
+   "fees_year": 1661,
+   "paid": 48
+  },
+  "Rapid 50K|2025-26|none": {
+   "passed": 10,
+   "mo": -70,
+   "middle": -96,
+   "best10": -14,
+   "months10k": 0.0,
+   "losing_years": 91,
+   "fees_year": 1212,
+   "paid": 12
+  },
+  "Rapid 25K|2025-26|none": {
+   "passed": 9,
+   "mo": -45,
+   "middle": -57,
+   "best10": -24,
+   "months10k": 0.0,
+   "losing_years": 95,
+   "fees_year": 714,
+   "paid": 5
+  },
+  "today's five|2025-26|none": {
+   "mo": -379,
+   "middle": -482,
+   "best10": 92,
+   "months10k": 0.1,
+   "losing_years": 86,
+   "fees_year": 6660,
+   "paid": 56
+  },
+  "today's five at 1 micro|2025-26|none": {
+   "mo": -151,
+   "middle": -208,
+   "best10": 79,
+   "months10k": 0.0,
+   "losing_years": 86,
+   "fees_year": 2802,
+   "paid": 33
+  },
+  "strongest five|2025-26|none": {
+   "mo": -398,
+   "middle": -514,
+   "best10": 63,
+   "months10k": 0.4,
+   "losing_years": 89,
+   "fees_year": 7206,
+   "paid": 57
+  },
+  "strongest five at 1 micro|2025-26|none": {
+   "mo": -140,
+   "middle": -189,
+   "best10": -10,
+   "months10k": 0.0,
+   "losing_years": 91,
+   "fees_year": 2506,
+   "paid": 32
+  },
+  "own money": {
+   "2021-25 as tested": {
+    "micros": 25.8,
+    "drop_at_least": 70567
+   },
+   "2021-25 half": {
+    "micros": 51.5,
+    "drop_at_least": 141134
+   },
+   "2026 as tested": {
+    "micros": 13.8,
+    "drop_at_least": 44372
+   },
+   "2026 half": {
+    "micros": 27.6,
+    "drop_at_least": 88745
+   }
+  }
+ },
+ "C+L": {
+  "picked": {
+   "Builder 50K": {
+    "size": [
+     6,
+     3
+    ],
+    "half_2021_25": 115
+   },
+   "Builder 25K": {
+    "size": [
+     4,
+     1
+    ],
+    "half_2021_25": 31
+   },
+   "Rapid 50K": {
+    "size": [
+     2,
+     6
+    ],
+    "half_2021_25": 33
+   },
+   "Rapid 25K": {
+    "size": [
+     1,
+     2
+    ],
+    "half_2021_25": 6
+   }
+  },
+  "strongest": [
+   "Builder 50K",
+   "Rapid 50K",
+   "Rapid 50K",
+   "Rapid 50K",
+   "Builder 25K"
+  ],
+  "Builder 50K|2021-25|as tested": {
+   "passed": 35,
+   "mo": 245,
+   "middle": 244,
+   "best10": 510,
+   "months10k": 0.0,
+   "losing_years": 16,
+   "fees_year": 809,
+   "paid": 92
+  },
+  "Builder 25K|2021-25|as tested": {
+   "passed": 34,
+   "mo": 97,
+   "middle": 97,
+   "best10": 223,
+   "months10k": 0.0,
+   "losing_years": 21,
+   "fees_year": 482,
+   "paid": 93
+  },
+  "Rapid 50K|2021-25|as tested": {
+   "passed": 46,
+   "mo": 141,
+   "middle": -28,
+   "best10": 596,
+   "months10k": 0.2,
+   "losing_years": 56,
+   "fees_year": 754,
+   "paid": 48
+  },
+  "Rapid 25K|2021-25|as tested": {
+   "passed": 45,
+   "mo": 61,
+   "middle": -16,
+   "best10": 282,
+   "months10k": 0.0,
+   "losing_years": 56,
+   "fees_year": 422,
+   "paid": 46
+  },
+  "today's five|2021-25|as tested": {
+   "mo": 561,
+   "middle": 479,
+   "best10": 1392,
+   "months10k": 0.4,
+   "losing_years": 21,
+   "fees_year": 2617,
+   "paid": 96
+  },
+  "today's five at 1 micro|2021-25|as tested": {
+   "mo": 279,
+   "middle": 98,
+   "best10": 1004,
+   "months10k": 0.0,
+   "losing_years": 41,
+   "fees_year": 1282,
+   "paid": 73
+  },
+  "strongest five|2021-25|as tested": {
+   "mo": 765,
+   "middle": 359,
+   "best10": 2349,
+   "months10k": 2.8,
+   "losing_years": 27,
+   "fees_year": 3553,
+   "paid": 96
+  },
+  "strongest five at 1 micro|2021-25|as tested": {
+   "mo": 202,
+   "middle": -22,
+   "best10": 918,
+   "months10k": 0.1,
+   "losing_years": 54,
+   "fees_year": 1114,
+   "paid": 71
+  },
+  "Builder 50K|2021-25|half": {
+   "passed": 29,
+   "mo": 115,
+   "middle": 87,
+   "best10": 392,
+   "months10k": 0.0,
+   "losing_years": 33,
+   "fees_year": 1094,
+   "paid": 81
+  },
+  "Builder 25K|2021-25|half": {
+   "passed": 28,
+   "mo": 31,
+   "middle": 19,
+   "best10": 167,
+   "months10k": 0.0,
+   "losing_years": 43,
+   "fees_year": 662,
+   "paid": 82
+  },
+  "Rapid 50K|2021-25|half": {
+   "passed": 27,
+   "mo": 33,
+   "middle": -55,
+   "best10": 305,
+   "months10k": 0.1,
+   "losing_years": 73,
+   "fees_year": 838,
+   "paid": 30
+  },
+  "Rapid 25K|2021-25|half": {
+   "passed": 27,
+   "mo": 6,
+   "middle": -32,
+   "best10": 142,
+   "months10k": 0.0,
+   "losing_years": 75,
+   "fees_year": 482,
+   "paid": 26
+  },
+  "today's five|2021-25|half": {
+   "mo": 189,
+   "middle": 85,
+   "best10": 878,
+   "months10k": 0.2,
+   "losing_years": 43,
+   "fees_year": 3382,
+   "paid": 88
+  },
+  "today's five at 1 micro|2021-25|half": {
+   "mo": 38,
+   "middle": -93,
+   "best10": 485,
+   "months10k": 0.0,
+   "losing_years": 67,
+   "fees_year": 1656,
+   "paid": 50
+  },
+  "strongest five|2021-25|half": {
+   "mo": 247,
+   "middle": -9,
+   "best10": 1338,
+   "months10k": 1.4,
+   "losing_years": 51,
+   "fees_year": 4269,
+   "paid": 88
+  },
+  "strongest five at 1 micro|2021-25|half": {
+   "mo": -6,
+   "middle": -85,
+   "best10": 274,
+   "months10k": 0.0,
+   "losing_years": 78,
+   "fees_year": 1444,
+   "paid": 49
+  },
+  "Builder 50K|2021-25|none": {
+   "passed": 23,
+   "mo": 1,
+   "middle": -35,
+   "best10": 246,
+   "months10k": 0.0,
+   "losing_years": 57,
+   "fees_year": 1472,
+   "paid": 65
+  },
+  "Builder 25K|2021-25|none": {
+   "passed": 23,
+   "mo": -27,
+   "middle": -45,
+   "best10": 91,
+   "months10k": 0.0,
+   "losing_years": 69,
+   "fees_year": 921,
+   "paid": 64
+  },
+  "Rapid 50K|2021-25|none": {
+   "passed": 13,
+   "mo": -33,
+   "middle": -69,
+   "best10": 82,
+   "months10k": 0.0,
+   "losing_years": 86,
+   "fees_year": 993,
+   "paid": 17
+  },
+  "Rapid 25K|2021-25|none": {
+   "passed": 13,
+   "mo": -28,
+   "middle": -49,
+   "best10": 18,
+   "months10k": 0.0,
+   "losing_years": 88,
+   "fees_year": 581,
+   "paid": 14
+  },
+  "today's five|2021-25|none": {
+   "mo": -109,
+   "middle": -205,
+   "best10": 416,
+   "months10k": 0.1,
+   "losing_years": 69,
+   "fees_year": 4477,
+   "paid": 74
+  },
+  "today's five at 1 micro|2021-25|none": {
+   "mo": -108,
+   "middle": -161,
+   "best10": 95,
+   "months10k": 0.0,
+   "losing_years": 85,
+   "fees_year": 2145,
+   "paid": 30
+  },
+  "strongest five|2021-25|none": {
+   "mo": -123,
+   "middle": -288,
+   "best10": 469,
+   "months10k": 0.6,
+   "losing_years": 76,
+   "fees_year": 5372,
+   "paid": 74
+  },
+  "strongest five at 1 micro|2021-25|none": {
+   "mo": -120,
+   "middle": -135,
+   "best10": -26,
+   "months10k": 0.0,
+   "losing_years": 92,
+   "fees_year": 1901,
+   "paid": 29
+  },
+  "Builder 50K|2025-26|as tested": {
+   "passed": 33,
+   "mo": 272,
+   "middle": 275,
+   "best10": 575,
+   "months10k": 0.0,
+   "losing_years": 15,
+   "fees_year": 1081,
+   "paid": 93
+  },
+  "Builder 25K|2025-26|as tested": {
+   "passed": 30,
+   "mo": 143,
+   "middle": 153,
+   "best10": 303,
+   "months10k": 0.0,
+   "losing_years": 15,
+   "fees_year": 693,
+   "paid": 96
+  },
+  "Rapid 50K|2025-26|as tested": {
+   "passed": 45,
+   "mo": 243,
+   "middle": 40,
+   "best10": 889,
+   "months10k": 0.6,
+   "losing_years": 47,
+   "fees_year": 998,
+   "paid": 57
+  },
+  "Rapid 25K|2025-26|as tested": {
+   "passed": 43,
+   "mo": 85,
+   "middle": 2,
+   "best10": 344,
+   "months10k": 0.0,
+   "losing_years": 50,
+   "fees_year": 554,
+   "paid": 54
+  },
+  "today's five|2025-26|as tested": {
+   "mo": 729,
+   "middle": 633,
+   "best10": 1728,
+   "months10k": 1.0,
+   "losing_years": 16,
+   "fees_year": 3576,
+   "paid": 98
+  },
+  "today's five at 1 micro|2025-26|as tested": {
+   "mo": 651,
+   "middle": 497,
+   "best10": 1686,
+   "months10k": 0.4,
+   "losing_years": 22,
+   "fees_year": 1789,
+   "paid": 91
+  },
+  "strongest five|2025-26|as tested": {
+   "mo": 1145,
+   "middle": 586,
+   "best10": 3330,
+   "months10k": 4.2,
+   "losing_years": 24,
+   "fees_year": 4769,
+   "paid": 98
+  },
+  "strongest five at 1 micro|2025-26|as tested": {
+   "mo": 886,
+   "middle": 614,
+   "best10": 2376,
+   "months10k": 1.3,
+   "losing_years": 27,
+   "fees_year": 1549,
+   "paid": 90
+  },
+  "Builder 50K|2025-26|half": {
+   "passed": 25,
+   "mo": 77,
+   "middle": 49,
+   "best10": 385,
+   "months10k": 0.0,
+   "losing_years": 42,
+   "fees_year": 1603,
+   "paid": 79
+  },
+  "Builder 25K|2025-26|half": {
+   "passed": 22,
+   "mo": 26,
+   "middle": 18,
+   "best10": 190,
+   "months10k": 0.0,
+   "losing_years": 46,
+   "fees_year": 1072,
+   "paid": 83
+  },
+  "Rapid 50K|2025-26|half": {
+   "passed": 25,
+   "mo": 64,
+   "middle": -69,
+   "best10": 469,
+   "months10k": 0.2,
+   "losing_years": 67,
+   "fees_year": 1155,
+   "paid": 37
+  },
+  "Rapid 25K|2025-26|half": {
+   "passed": 24,
+   "mo": 1,
+   "middle": -40,
+   "best10": 151,
+   "months10k": 0.0,
+   "losing_years": 73,
+   "fees_year": 659,
+   "paid": 31
+  },
+  "today's five|2025-26|half": {
+   "mo": 131,
+   "middle": 30,
+   "best10": 920,
+   "months10k": 0.3,
+   "losing_years": 48,
+   "fees_year": 5064,
+   "paid": 90
+  },
+  "today's five at 1 micro|2025-26|half": {
+   "mo": 155,
+   "middle": -31,
+   "best10": 862,
+   "months10k": 0.1,
+   "losing_years": 53,
+   "fees_year": 2427,
+   "paid": 71
+  },
+  "strongest five|2025-26|half": {
+   "mo": 296,
+   "middle": -72,
+   "best10": 1765,
+   "months10k": 2.1,
+   "losing_years": 54,
+   "fees_year": 6141,
+   "paid": 90
+  },
+  "strongest five at 1 micro|2025-26|half": {
+   "mo": 230,
+   "middle": -80,
+   "best10": 1215,
+   "months10k": 0.4,
+   "losing_years": 59,
+   "fees_year": 2132,
+   "paid": 71
+  },
+  "Builder 50K|2025-26|none": {
+   "passed": 16,
+   "mo": -122,
+   "middle": -184,
+   "best10": 106,
+   "months10k": 0.0,
+   "losing_years": 81,
+   "fees_year": 2460,
+   "paid": 49
+  },
+  "Builder 25K|2025-26|none": {
+   "passed": 17,
+   "mo": -66,
+   "middle": -87,
+   "best10": 93,
+   "months10k": 0.0,
+   "losing_years": 75,
+   "fees_year": 1548,
+   "paid": 63
+  },
+  "Rapid 50K|2025-26|none": {
+   "passed": 11,
+   "mo": -56,
+   "middle": -110,
+   "best10": 126,
+   "months10k": 0.1,
+   "losing_years": 86,
+   "fees_year": 1462,
+   "paid": 18
+  },
+  "Rapid 25K|2025-26|none": {
+   "passed": 10,
+   "mo": -50,
+   "middle": -65,
+   "best10": 2,
+   "months10k": 0.0,
+   "losing_years": 90,
+   "fees_year": 854,
+   "paid": 14
+  },
+  "today's five|2025-26|none": {
+   "mo": -355,
+   "middle": -449,
+   "best10": 235,
+   "months10k": 0.1,
+   "losing_years": 82,
+   "fees_year": 7263,
+   "paid": 71
+  },
+  "today's five at 1 micro|2025-26|none": {
+   "mo": -142,
+   "middle": -234,
+   "best10": 228,
+   "months10k": 0.0,
+   "losing_years": 81,
+   "fees_year": 3343,
+   "paid": 45
+  },
+  "strongest five|2025-26|none": {
+   "mo": -357,
+   "middle": -562,
+   "best10": 397,
+   "months10k": 0.8,
+   "losing_years": 84,
+   "fees_year": 8395,
+   "paid": 71
+  },
+  "strongest five at 1 micro|2025-26|none": {
+   "mo": -121,
+   "middle": -215,
+   "best10": 166,
+   "months10k": 0.1,
+   "losing_years": 86,
+   "fees_year": 2985,
+   "paid": 45
+  },
+  "own money": {
+   "2021-25 as tested": {
+    "micros": 26.0,
+    "drop_at_least": 95938
+   },
+   "2021-25 half": {
+    "micros": 52.1,
+    "drop_at_least": 191875
+   },
+   "2026 as tested": {
+    "micros": 8.4,
+    "drop_at_least": 31259
+   },
+   "2026 half": {
+    "micros": 16.8,
+    "drop_at_least": 62519
+   }
+  }
+ },
+ "B+L": {
+  "picked": {
+   "Builder 50K": {
+    "size": [
+     6,
+     3
+    ],
+    "half_2021_25": 108
+   },
+   "Builder 25K": {
+    "size": [
+     3,
+     1
+    ],
+    "half_2021_25": 34
+   },
+   "Rapid 50K": {
+    "size": [
+     1,
+     6
+    ],
+    "half_2021_25": 40
+   },
+   "Rapid 25K": {
+    "size": [
+     1,
+     4
+    ],
+    "half_2021_25": 7
+   }
+  },
+  "strongest": [
+   "Builder 50K",
+   "Rapid 50K",
+   "Rapid 50K",
+   "Rapid 50K",
+   "Builder 25K"
+  ],
+  "Builder 50K|2021-25|as tested": {
+   "passed": 37,
+   "mo": 288,
+   "middle": 303,
+   "best10": 567,
+   "months10k": 0.0,
+   "losing_years": 12,
+   "fees_year": 994,
+   "paid": 95
+  },
+  "Builder 25K|2021-25|as tested": {
+   "passed": 37,
+   "mo": 118,
+   "middle": 123,
+   "best10": 249,
+   "months10k": 0.0,
+   "losing_years": 16,
+   "fees_year": 576,
+   "paid": 95
+  },
+  "Rapid 50K|2021-25|as tested": {
+   "passed": 65,
+   "mo": 144,
+   "middle": -28,
+   "best10": 603,
+   "months10k": 0.3,
+   "losing_years": 59,
+   "fees_year": 531,
+   "paid": 43
+  },
+  "Rapid 25K|2021-25|as tested": {
+   "passed": 41,
+   "mo": 76,
+   "middle": -24,
+   "best10": 347,
+   "months10k": 0.0,
+   "losing_years": 60,
+   "fees_year": 531,
+   "paid": 42
+  },
+  "today's five|2021-25|as tested": {
+   "mo": 678,
+   "middle": 581,
+   "best10": 1606,
+   "months10k": 1.1,
+   "losing_years": 15,
+   "fees_year": 3207,
+   "paid": 97
+  },
+  "today's five at 1 micro|2021-25|as tested": {
+   "mo": 441,
+   "middle": 259,
+   "best10": 1305,
+   "months10k": 0.1,
+   "losing_years": 29,
+   "fees_year": 1725,
+   "paid": 86
+  },
+  "strongest five|2021-25|as tested": {
+   "mo": 838,
+   "middle": 443,
+   "best10": 2477,
+   "months10k": 2.5,
+   "losing_years": 18,
+   "fees_year": 3161,
+   "paid": 97
+  },
+  "strongest five at 1 micro|2021-25|as tested": {
+   "mo": 538,
+   "middle": 232,
+   "best10": 1713,
+   "months10k": 0.5,
+   "losing_years": 36,
+   "fees_year": 1492,
+   "paid": 86
+  },
+  "Builder 50K|2021-25|half": {
+   "passed": 28,
+   "mo": 108,
+   "middle": 98,
+   "best10": 396,
+   "months10k": 0.0,
+   "losing_years": 35,
+   "fees_year": 1429,
+   "paid": 83
+  },
+  "Builder 25K|2021-25|half": {
+   "passed": 30,
+   "mo": 34,
+   "middle": 28,
+   "best10": 180,
+   "months10k": 0.0,
+   "losing_years": 41,
+   "fees_year": 819,
+   "paid": 84
+  },
+  "Rapid 50K|2021-25|half": {
+   "passed": 36,
+   "mo": 40,
+   "middle": -41,
+   "best10": 265,
+   "months10k": 0.1,
+   "losing_years": 77,
+   "fees_year": 555,
+   "paid": 24
+  },
+  "Rapid 25K|2021-25|half": {
+   "passed": 22,
+   "mo": 7,
+   "middle": -40,
+   "best10": 162,
+   "months10k": 0.0,
+   "losing_years": 77,
+   "fees_year": 614,
+   "paid": 25
+  },
+  "today's five|2021-25|half": {
+   "mo": 189,
+   "middle": 97,
+   "best10": 900,
+   "months10k": 0.5,
+   "losing_years": 43,
+   "fees_year": 4296,
+   "paid": 90
+  },
+  "today's five at 1 micro|2021-25|half": {
+   "mo": 63,
+   "middle": -79,
+   "best10": 607,
+   "months10k": 0.0,
+   "losing_years": 61,
+   "fees_year": 2286,
+   "paid": 65
+  },
+  "strongest five|2021-25|half": {
+   "mo": 261,
+   "middle": 36,
+   "best10": 1193,
+   "months10k": 1.2,
+   "losing_years": 46,
+   "fees_year": 3914,
+   "paid": 90
+  },
+  "strongest five at 1 micro|2021-25|half": {
+   "mo": 80,
+   "middle": -101,
+   "best10": 709,
+   "months10k": 0.1,
+   "losing_years": 68,
+   "fees_year": 2023,
+   "paid": 64
+  },
+  "Builder 50K|2021-25|none": {
+   "passed": 23,
+   "mo": -24,
+   "middle": -54,
+   "best10": 244,
+   "months10k": 0.0,
+   "losing_years": 62,
+   "fees_year": 1947,
+   "paid": 67
+  },
+  "Builder 25K|2021-25|none": {
+   "passed": 24,
+   "mo": -41,
+   "middle": -57,
+   "best10": 88,
+   "months10k": 0.0,
+   "losing_years": 70,
+   "fees_year": 1181,
+   "paid": 65
+  },
+  "Rapid 50K|2021-25|none": {
+   "passed": 14,
+   "mo": -26,
+   "middle": -55,
+   "best10": -14,
+   "months10k": 0.0,
+   "losing_years": 91,
+   "fees_year": 660,
+   "paid": 10
+  },
+  "Rapid 25K|2021-25|none": {
+   "passed": 9,
+   "mo": -43,
+   "middle": -57,
+   "best10": -8,
+   "months10k": 0.0,
+   "losing_years": 91,
+   "fees_year": 774,
+   "paid": 11
+  },
+  "today's five|2021-25|none": {
+   "mo": -190,
+   "middle": -274,
+   "best10": 401,
+   "months10k": 0.1,
+   "losing_years": 72,
+   "fees_year": 5857,
+   "paid": 75
+  },
+  "today's five at 1 micro|2021-25|none": {
+   "mo": -158,
+   "middle": -222,
+   "best10": 109,
+   "months10k": 0.0,
+   "losing_years": 84,
+   "fees_year": 3088,
+   "paid": 40
+  },
+  "strongest five|2021-25|none": {
+   "mo": -142,
+   "middle": -257,
+   "best10": 303,
+   "months10k": 0.4,
+   "losing_years": 76,
+   "fees_year": 5108,
+   "paid": 75
+  },
+  "strongest five at 1 micro|2021-25|none": {
+   "mo": -152,
+   "middle": -204,
+   "best10": 18,
+   "months10k": 0.0,
+   "losing_years": 89,
+   "fees_year": 2782,
+   "paid": 39
+  },
+  "Builder 50K|2025-26|as tested": {
+   "passed": 26,
+   "mo": 89,
+   "middle": 83,
+   "best10": 392,
+   "months10k": 0.0,
+   "losing_years": 38,
+   "fees_year": 1721,
+   "paid": 82
+  },
+  "Builder 25K|2025-26|as tested": {
+   "passed": 27,
+   "mo": 36,
+   "middle": 37,
+   "best10": 195,
+   "months10k": 0.0,
+   "losing_years": 41,
+   "fees_year": 1045,
+   "paid": 86
+  },
+  "Rapid 50K|2025-26|as tested": {
+   "passed": 53,
+   "mo": 159,
+   "middle": -41,
+   "best10": 683,
+   "months10k": 0.6,
+   "losing_years": 64,
+   "fees_year": 664,
+   "paid": 38
+  },
+  "Rapid 25K|2025-26|as tested": {
+   "passed": 24,
+   "mo": 20,
+   "middle": -40,
+   "best10": 251,
+   "months10k": 0.0,
+   "losing_years": 74,
+   "fees_year": 715,
+   "paid": 28
+  },
+  "today's five|2025-26|as tested": {
+   "mo": 200,
+   "middle": 110,
+   "best10": 1047,
+   "months10k": 0.7,
+   "losing_years": 43,
+   "fees_year": 5241,
+   "paid": 92
+  },
+  "today's five at 1 micro|2025-26|as tested": {
+   "mo": 311,
+   "middle": 180,
+   "best10": 1065,
+   "months10k": 0.3,
+   "losing_years": 35,
+   "fees_year": 2766,
+   "paid": 87
+  },
+  "strongest five|2025-26|as tested": {
+   "mo": 603,
+   "middle": 118,
+   "best10": 2427,
+   "months10k": 2.4,
+   "losing_years": 42,
+   "fees_year": 4758,
+   "paid": 92
+  },
+  "strongest five at 1 micro|2025-26|as tested": {
+   "mo": 737,
+   "middle": 325,
+   "best10": 2343,
+   "months10k": 2.1,
+   "losing_years": 34,
+   "fees_year": 2334,
+   "paid": 87
+  },
+  "Builder 50K|2025-26|half": {
+   "passed": 20,
+   "mo": -87,
+   "middle": -127,
+   "best10": 201,
+   "months10k": 0.0,
+   "losing_years": 69,
+   "fees_year": 2464,
+   "paid": 60
+  },
+  "Builder 25K|2025-26|half": {
+   "passed": 21,
+   "mo": -51,
+   "middle": -67,
+   "best10": 115,
+   "months10k": 0.0,
+   "losing_years": 68,
+   "fees_year": 1477,
+   "paid": 69
+  },
+  "Rapid 50K|2025-26|half": {
+   "passed": 27,
+   "mo": 36,
+   "middle": -55,
+   "best10": 325,
+   "months10k": 0.2,
+   "losing_years": 81,
+   "fees_year": 753,
+   "paid": 20
+  },
+  "Rapid 25K|2025-26|half": {
+   "passed": 11,
+   "mo": -40,
+   "middle": -65,
+   "best10": 35,
+   "months10k": 0.0,
+   "losing_years": 88,
+   "fees_year": 887,
+   "paid": 15
+  },
+  "today's five|2025-26|half": {
+   "mo": -268,
+   "middle": -369,
+   "best10": 407,
+   "months10k": 0.2,
+   "losing_years": 74,
+   "fees_year": 7191,
+   "paid": 77
+  },
+  "today's five at 1 micro|2025-26|half": {
+   "mo": -60,
+   "middle": -162,
+   "best10": 465,
+   "months10k": 0.1,
+   "losing_years": 68,
+   "fees_year": 3751,
+   "paid": 69
+  },
+  "strongest five|2025-26|half": {
+   "mo": -32,
+   "middle": -316,
+   "best10": 1059,
+   "months10k": 1.2,
+   "losing_years": 73,
+   "fees_year": 6201,
+   "paid": 78
+  },
+  "strongest five at 1 micro|2025-26|half": {
+   "mo": 97,
+   "middle": -146,
+   "best10": 973,
+   "months10k": 0.6,
+   "losing_years": 66,
+   "fees_year": 3199,
+   "paid": 69
+  },
+  "Builder 50K|2025-26|none": {
+   "passed": 17,
+   "mo": -202,
+   "middle": -262,
+   "best10": 24,
+   "months10k": 0.0,
+   "losing_years": 88,
+   "fees_year": 3150,
+   "paid": 39
+  },
+  "Builder 25K|2025-26|none": {
+   "passed": 16,
+   "mo": -135,
+   "middle": -163,
+   "best10": 7,
+   "months10k": 0.0,
+   "losing_years": 89,
+   "fees_year": 2053,
+   "paid": 46
+  },
+  "Rapid 50K|2025-26|none": {
+   "passed": 10,
+   "mo": -35,
+   "middle": -82,
+   "best10": -14,
+   "months10k": 0.1,
+   "losing_years": 91,
+   "fees_year": 970,
+   "paid": 10
+  },
+  "Rapid 25K|2025-26|none": {
+   "passed": 4,
+   "mo": -91,
+   "middle": -97,
+   "best10": -40,
+   "months10k": 0.0,
+   "losing_years": 97,
+   "fees_year": 1181,
+   "paid": 4
+  },
+  "today's five|2025-26|none": {
+   "mo": -653,
+   "middle": -735,
+   "best10": -149,
+   "months10k": 0.0,
+   "losing_years": 93,
+   "fees_year": 9618,
+   "paid": 56
+  },
+  "today's five at 1 micro|2025-26|none": {
+   "mo": -310,
+   "middle": -373,
+   "best10": 22,
+   "months10k": 0.0,
+   "losing_years": 89,
+   "fees_year": 5041,
+   "paid": 45
+  },
+  "strongest five|2025-26|none": {
+   "mo": -441,
+   "middle": -609,
+   "best10": 37,
+   "months10k": 0.5,
+   "losing_years": 89,
+   "fees_year": 8113,
+   "paid": 57
+  },
+  "strongest five at 1 micro|2025-26|none": {
+   "mo": -242,
+   "middle": -321,
+   "best10": 52,
+   "months10k": 0.1,
+   "losing_years": 89,
+   "fees_year": 4424,
+   "paid": 45
+  },
+  "own money": {
+   "2021-25 as tested": {
+    "micros": 15.8,
+    "drop_at_least": 53981
+   },
+   "2021-25 half": {
+    "micros": 31.6,
+    "drop_at_least": 107962
+   },
+   "2026 as tested": {
+    "micros": 6.2,
+    "drop_at_least": 24094
+   },
+   "2026 half": {
+    "micros": 12.5,
+    "drop_at_least": 48188
+   }
+  }
+ },
+ "sets": {
+  "1|2021-25|as tested": {
+   "mo": 759,
+   "middle": 339,
+   "best10": 2379,
+   "months10k": 2.7,
+   "losing_years": 30,
+   "fees_year": 3001,
+   "paid": 93
+  },
+  "1|2021-25|half": {
+   "mo": 230,
+   "middle": -70,
+   "best10": 1304,
+   "months10k": 1.2,
+   "losing_years": 56,
+   "fees_year": 3670,
+   "paid": 82
+  },
+  "1|2025-26|as tested": {
+   "mo": 1127,
+   "middle": 725,
+   "best10": 3063,
+   "months10k": 4.4,
+   "losing_years": 22,
+   "fees_year": 4095,
+   "paid": 97
+  },
+  "1|2025-26|half": {
+   "mo": 248,
+   "middle": -66,
+   "best10": 1529,
+   "months10k": 1.9,
+   "losing_years": 53,
+   "fees_year": 5346,
+   "paid": 86
+  },
+  "2|2021-25|as tested": {
+   "mo": 1519,
+   "middle": 1127,
+   "best10": 3717,
+   "months10k": 5.7,
+   "losing_years": 14,
+   "fees_year": 4410,
+   "paid": 98
+  },
+  "2|2021-25|half": {
+   "mo": 495,
+   "middle": 148,
+   "best10": 1991,
+   "months10k": 2.4,
+   "losing_years": 43,
+   "fees_year": 5483,
+   "paid": 93
+  },
+  "2|2025-26|as tested": {
+   "mo": 2243,
+   "middle": 1866,
+   "best10": 4853,
+   "months10k": 8.7,
+   "losing_years": 9,
+   "fees_year": 6169,
+   "paid": 100
+  },
+  "2|2025-26|half": {
+   "mo": 561,
+   "middle": 214,
+   "best10": 2204,
+   "months10k": 3.2,
+   "losing_years": 41,
+   "fees_year": 8032,
+   "paid": 95
+  },
+  "4|2021-25|as tested": {
+   "mo": 2952,
+   "middle": 2819,
+   "best10": 5264,
+   "months10k": 8.9,
+   "losing_years": 2,
+   "fees_year": 3354,
+   "paid": 100
+  },
+  "4|2021-25|half": {
+   "mo": 998,
+   "middle": 777,
+   "best10": 2628,
+   "months10k": 2.4,
+   "losing_years": 21,
+   "fees_year": 4784,
+   "paid": 98
+  },
+  "4|2025-26|as tested": {
+   "mo": 4701,
+   "middle": 4481,
+   "best10": 8332,
+   "months10k": 20.3,
+   "losing_years": 1,
+   "fees_year": 5234,
+   "paid": 100
+  },
+  "4|2025-26|half": {
+   "mo": 1227,
+   "middle": 891,
+   "best10": 3469,
+   "months10k": 5.3,
+   "losing_years": 26,
+   "fees_year": 7858,
+   "paid": 98
+  },
+  "8|2021-25|as tested": {
+   "mo": 5825,
+   "middle": 5622,
+   "best10": 9273,
+   "months10k": 25.1,
+   "losing_years": 0,
+   "fees_year": 3623,
+   "paid": 100
+  },
+  "8|2021-25|half": {
+   "mo": 1921,
+   "middle": 1637,
+   "best10": 4253,
+   "months10k": 7.0,
+   "losing_years": 10,
+   "fees_year": 5433,
+   "paid": 100
+  },
+  "8|2025-26|as tested": {
+   "mo": 9068,
+   "middle": 8805,
+   "best10": 13849,
+   "months10k": 36.8,
+   "losing_years": 0,
+   "fees_year": 5913,
+   "paid": 100
+  },
+  "8|2025-26|half": {
+   "mo": 2422,
+   "middle": 2125,
+   "best10": 5212,
+   "months10k": 10.5,
+   "losing_years": 10,
+   "fees_year": 9148,
+   "paid": 100
+  }
+ }
+}

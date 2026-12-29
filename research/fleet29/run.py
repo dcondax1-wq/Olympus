@@ -1,5 +1,5 @@
 """python -X utf8 research/fleet29/run.py  (PREREG.md). Account rules only; trades come unchanged from litcombo29."""
-import contextlib, datetime as D, io, json, os, sys
+import csv, datetime as D, json, os, sys
 from multiprocessing import Pool
 import numpy as np
 sys.dont_write_bytecode = True
@@ -16,7 +16,7 @@ def sim(E, F, ix, p, se, sf):
     N, H = ix.shape; z = np.zeros; x = z(N); fl = np.full(N, -p["mll"]); fu = z(N, bool); wait = z(N, int); fee = np.full(N, p["fee"]); got = z((N, 12)); pay = z(N, int)
     best = z(N); cyc = z(N); nd = z(N, int); age = z(N, int); since = z(N); first = z(N, int)
     for t in range(H):
-        S = np.where(fu, sf, se); R = np.where(fu[:, None], F[ix[:, t]], E[ix[:, t]]); P, L, C = R[:, 0] * S, R[:, 1] * S, R[:, 2]
+        S = np.where(fu, sf, se); R = np.where(fu[:, None], F[:, t] if F.ndim == 3 else F[ix[:, t]], E[:, t] if E.ndim == 3 else E[ix[:, t]]); P, L, C = R[:, 0] * S, R[:, 1] * S, R[:, 2]
         if p["dll"]: h = L <= -p["dll"]; P = np.where(h, -p["dll"], P); L = np.where(h, -p["dll"], L)
         on = wait == 0; wait = np.maximum(0, wait - 1); dead = on & (x + L <= fl); c = np.where(on & ~dead, P, 0.); x = x + c; ok = on & ~dead; tr = ok & (C > 0)
         best = np.where(ok, np.maximum(best, c), best); cyc = cyc + c; nd = nd + tr; age = np.where(fu & ok & ((age > 0) | tr), age + 1, age); since = since + c
@@ -40,6 +40,16 @@ def job(a):
     return a, float(g.sum(1).mean() - f.mean()) / 12, float(ok.mean()), float((g.sum(1) > 0).mean())
 
 
+def many(k, pool, e, K, n=2000):
+    """K sets as good as book k that have nothing to do with each other: K separate draws of days, added up; worst open point = root of the squares"""
+    E, F, _ = DATA[k, pool, e]; ixs = [W_paths(len(E), n, H, 100 + i) for i in range(K)]; o = []
+    for X in (E, F): Y = [X[i] for i in ixs]; P = sum(y[..., 0] for y in Y); L = -np.sqrt(sum(y[..., 1] ** 2 for y in Y)); o.append(np.stack([P, np.minimum(np.minimum(P, 0), L), sum(y[..., 2] for y in Y)], -1))
+    return o[0], o[1], ixs[0]
+
+
+def job2(a): K, pl, se, sf = a; E, F, ix = WIDE[K]; g, f, ok = sim(E, F, ix, PLANS[pl], se, sf); return a, float(g.sum(1).mean() - f.mean()) / 12
+
+
 def show(g, f): net = g.sum(1) - f; mon = g - f[:, None] / 12; return dict(mo=round(net.mean() / 12), middle=round(float(np.median(net)) / 12), best10=round(float(np.quantile(net, .9)) / 12), months10k=round(100 * float((mon >= 10000).mean()), 1), losing_years=round(100 * float((net < 0).mean())), fees_year=round(f.mean()), paid=round(100 * float((g.sum(1) > 0).mean())))
 
 
@@ -47,10 +57,16 @@ if __name__ == "__main__":
     src = open(os.path.join(HERE, "..", "litcombo29", "run.py")).read().split("\nout = {}")[0]; W = {"__file__": os.path.join(HERE, "..", "litcombo29", "run.py")}
     exec(compile(src, "litcombo29", "exec"), W); m, dayset, NY = W["m"], W["dayset"], W["NY"]
     from acct import paths
-    cal = json.load(open(os.path.join(HERE, "..", "..", "data", "econ_calendar.json"))); ev = cal.get("events") or cal.get("rows"); T1 = []
-    for x in ev:
-        s = json.dumps(x).lower(); d = next((v for v in x.values() if isinstance(v, str) and len(v) >= 10 and v[4:5] == "-"), None); hh = next((v for v in x.values() if isinstance(v, str) and len(v) == 5 and v[2] == ":"), None)
-        if d and hh and any(w in s for w in ("fomc", "cpi", "nfp", "employment", "jobs")): T1.append(D.datetime.strptime(d[:10] + hh, "%Y-%m-%d%H:%M").replace(tzinfo=NY).timestamp())
+    W_paths = paths
+    T1 = []                                                          # long calendar; minutes = 21 days after a decision; jobs before Oct 2023 = first Friday; CPI before Oct 2023 is not on file
+    at = lambda d, h: D.datetime.strptime(f"{d} {h}", "%Y-%m-%d %H:%M").replace(tzinfo=NY).timestamp()
+    for x in csv.DictReader(open(os.path.join(HERE, "..", "..", "data", "news", "events.csv"))):
+        if x["event"].startswith(("FOMC rate", "FOMC press", "Non-Farm", "CPI")): T1.append(at(x["date"], x["time_et"]))
+        if x["event"].startswith("FOMC rate"): T1.append(at((D.date.fromisoformat(x["date"]) + D.timedelta(21)).isoformat(), "14:00"))
+    for y in (2021, 2022, 2023):
+        for mo in range(1, 13):
+            d = D.date(y, mo, 1); d += D.timedelta((4 - d.weekday()) % 7)
+            if d < D.date(2023, 10, 1): T1.append(at(d.isoformat(), "08:30"))
     T1 = np.array(sorted(set(T1))); clear = lambda t: not ((T1 > t["a"] - 120) & (T1 < t["z"] + 120)).any(); BOOK = {"C": W["LINES"]["C"], "C+L": W["LINES"]["C+L"], "B+L": W["LINES"]["B+L"]}; DATA = {}; OUT = {}
     for k, tr in BOOK.items():
         keep = [t for t in tr if clear(t)]; da, db = W["account"](tr)[2], W["account"](keep)[2]; print(k, "trades", len(tr), "left out of funded Rapids for news", len(tr) - len(keep), "news times", len(T1))
@@ -80,4 +96,12 @@ if __name__ == "__main__":
             s = W["stats"](tk, *W["SPAN"][p])
             for e, v in (("as tested", 1), ("half", .5)): mic = 10000 / max(1, s["mo"] * v); OUT[k]["own money"][f"{p} {e}"] = dict(micros=round(mic, 1), drop_at_least=round(mic * s["drop"]))
         print("   own money for $10,000 a month", OUT[k]["own money"])
+    print("\n== how many unrelated sets like C+L"); WIDE = {K: many("C+L", "2021-25", "half", K) for K in (1, 2, 4, 8)}; five = ["Builder 50K", "Rapid 50K", "Rapid 50K", "Rapid 50K", "Builder 25K"]; OUT["sets"] = {}
+    with Pool(4) as q: R = q.map(job2, [(K, pl, a, b) for K in WIDE for pl in set(five) for a in (1, 2, 3) for b in (1, 2, 3, 4)], chunksize=3)
+    for K in WIDE:
+        pk = {pl: max((x for x in R if x[0][0] == K and x[0][1] == pl), key=lambda x: x[1])[0][2:] for pl in set(five)}
+        for pool in ("2021-25", "2025-26"):
+            for e in ("as tested", "half"):
+                E, F, ix = many("C+L", pool, e, K); one = {pl: sim(E, F, ix, PLANS[pl], *pk[pl]) for pl in pk}; OUT["sets"][f"{K}|{pool}|{e}"] = v = show(sum(one[p][0] for p in five), sum(one[p][1] for p in five)); print(f"  {K} sets {pool} {e:9s}", v)
+        print("     sizes", pk)
     json.dump(OUT, open(os.path.join(HERE, "results.json"), "w"), indent=1, default=float)

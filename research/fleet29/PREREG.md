@@ -14,3 +14,9 @@ All five take the same trades, so they win and lose together.
 **Report:** $ a month after fees (average and middle year), months at or above $10,000, losing years, fees a year, chance of any payout; as tested, half the edge, no edge (no edge must be near or under zero, else the money comes from the account rules, said so).
 **Own money, the same trades, no prop firm:** micros needed for $10,000 a month and the worst drop at that size, on 2021-25 and on 2026.
 **No purchase, live size or arming follows from this.** House rule stands: no new test account until one is lost. The owner decides.
+
+## Addendum, 2026-12-29 ~11:40 AM ET (after the first run, before the second)
+1. **Bug, mine:** the news calendar the first run used holds December only, so no trade was left out of the funded Rapids. Fixed with `data/news/events.csv` (decisions, press conferences, jobs, CPI from Oct 2023; minutes = 21 days after a decision;
+   earlier jobs reports = first Friday; CPI before Oct 2023 is not on file). Everything is rerun with the same rules; the first run is not used.
+2. **New question:** the first run says five accounts end near $1,000 a month, so what would reach $10,000? K = 1, 2, 4, 8 sets as good as C+L but unrelated to each other (K separate draws of days added up), same five accounts, sizes picked the same way.
+   This is arithmetic about spreading out, not a strategy we have.
