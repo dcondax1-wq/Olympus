@@ -36,7 +36,7 @@ def news(kind='fed'):
     return {e['date'] for e in E if e['impact'] == 'high'}
 
 
-def signals(rule, sym='NQ', pc='pc', avg='f', cal='fed', cancel=False, gap=None, move=None, against=None, n=None, tgt=2., raw=False):
+def signals(rule, sym='NQ', pc='pc', avg='f', cal='fed', cancel=False, gap=None, move=None, against=None, n=None, tgt=2., raw=False, tfrom='open'):
     """-> [(session index, entry bar, side, stop price, target multiple or None)]"""
     S = sess(sym); out = []
     for k, s in enumerate(S):
@@ -53,7 +53,7 @@ def signals(rule, sym='NQ', pc='pc', avg='f', cal='fed', cancel=False, gap=None,
             if adr is None or abs(g) < (.1 if gap is None else gap) * adr or s['d'] in news(cal) or g == 0: continue
             hi, lo = Hh[:q].max(), L[:q].min(); sd = 1 if g > 0 else -1
             for j in range(q, 66):                                                     # last deciding bar closes 15:00
-                if (C[j] > hi) if sd > 0 else (C[j] < lo): out.append((k, j + 1, sd, (hi + lo) / 2, tgt)); break
+                if (C[j] > hi) if sd > 0 else (C[j] < lo): out.append((k, j + 1, sd, (hi + lo) / 2, ('abs', C[j] + sd * tgt * abs(C[j] - (hi + lo) / 2)) if tfrom == 'close' and tgt else tgt)); break
                 if cancel and ((C[j] < lo) if sd > 0 else (C[j] > hi)): break
         elif rule == 'OD':
             q = n or 3
@@ -86,7 +86,9 @@ def run(sig, sym='NQ', mode='harsh', fill='mid', late=0, from_fill=0, rule=''):
         if j >= 77: continue
         e = s['O'][j]; dist = (e - st) * sd
         if dist <= 0: continue
-        x, px, why, w = walk(s, j, sd, dist, tm, mode, from_fill)
+        td = (tm[1] - e) * sd if isinstance(tm, tuple) else None                       # target fixed at the signal, not at the entry
+        if td is not None and td <= 0: continue
+        x, px, why, w = walk(s, j, sd, dist, None if td is not None else tm, mode, from_fill, td)
         g = (px - e) * sd; u = (g - (ti + {'STOP': to, 'TIME': tx, 'TARGET': tt}[why]) * TICK) * pv - 1.9
         R.append((s['d'], rule, k, j, x, sd, e, px, dist, why, g, u, min(u, (w - ti * TICK) * pv - 1.9), s['t'][j], s['t'][x]))
     return pd.DataFrame(R, columns=['d', 'rule', 'k', 'j', 'x', 'side', 'entry', 'exit', 'dist', 'why', 'gross', 'usd', 'low', 't_in', 't_out'])
