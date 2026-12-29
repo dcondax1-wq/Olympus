@@ -1,5 +1,7 @@
 # LIT the way it is taught: what it is, and what it made on NQ (12-29 ~4:07 PM ET, one reading, research only)
 
+**Data correction, 12-29 evening:** the outside file changes contract two sessions early up to 2021 and flips for hours. The same six frozen versions on repaired prices (`research/oldyears29/contracts.py`): no verdict changes, V1 -96, V2 +12, V3 -28, V4 -565, V5 -168, V6 -209 $ a month over all years. The numbers below are the first reading.
+
 **Answer: five of six versions lose money, the sixth makes $14 a month at $250 risk, no better than entering at random. LIT as taught has no edge on NQ that we can find.**
 
 ## What LIT is
