@@ -45,7 +45,7 @@ let rs; addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() 
   const awake = new Promise(r => { for (const n of ['pointerdown', 'pointermove', 'keydown', 'scroll', 'touchstart']) addEventListener(n, r, { once: true, passive: true }); });
   let q = 0; const work = async () => { while (q < order.length) { if (q >= coarse) await awake; if (q >= order.length) return; const i = order[q++]; try { frames[i] = await load(i === N ? b + 'end.webp' : `${b}${String(i * STEP).padStart(2, '0')}.webp`); shown = -1; if (cur !== want || i / N * MAX - cur < 1) wake(); } catch (e) {} } };
   setTimeout(() => { if (!touched && !calm && scrollY < 10) to(4.3); }, 1300); await Promise.all([work(), work(), work(), work()]);
-})();
+})().catch(() => {});   // a lost picture or a page left while loading: the still stays
 
 /* the plan, true to scale */
 const svg = $('#draw'), cor = $('#corner'), S = 24, OX = 56, OY = 74; let pw = 16, pd = 14; const nf = new Intl.NumberFormat('en-US');

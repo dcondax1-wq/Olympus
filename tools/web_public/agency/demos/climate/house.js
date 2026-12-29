@@ -110,12 +110,12 @@ async function pictures() {
   const v = view; if (seen === v) return; seen = v
   const put = (i, im) => { if (seen !== v || !gl) return; gl.activeTexture(gl.TEXTURE0 + i); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im) }
   const [a, b] = await Promise.all([load(`cold-${v}.webp`), load(`warm-${v}.webp`)]); put(0, a); put(1, b); put(2, a); document.documentElement.classList.add('gl'); have.go = true; draw(performance.now())
-  load('frost.webp').then(i => put(3, i)); put(2, await load(`july-${v}.webp`)); have.july = true
+  load('frost.webp').then(i => put(3, i), () => {}); put(2, await load(`july-${v}.webp`)); have.july = true
 }
 // no WebGL: the same three pictures, cross-faded
 let plainOn = false; function plain() { if (!plainOn) { plainOn = true; for (const n of ['warm', 'july']) { const i = new Image(); i.alt = ''; i.src = `${n}-${view}.webp`; i.className = 'alt'; cv.before(i) } } const [w, j] = document.querySelectorAll('.alt'), c = CAM[view], z = p < .02 ? -3 : -.17 + 9.4 * sm(.1, 1, p), y = box.y + box.h * (1 - c.v[0] - c.v[1] * z); w.style.clipPath = `inset(${Math.max(0, y).toFixed(1)}px 0 0 0)`; j.style.opacity = sm(1, 2, p) }
 let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0
-function size() { place(); if (gl) { const k = Math.min(dpr, 2400 / box.W); cv.width = Math.round(box.W * k); cv.height = Math.round(box.H * k); gl.viewport(0, 0, cv.width, cv.height); pictures() } words() }
+function size() { place(); if (gl) { const k = Math.min(dpr, 2400 / box.W); cv.width = Math.round(box.W * k); cv.height = Math.round(box.H * k); gl.viewport(0, 0, cv.width, cv.height); pictures().catch(() => { seen = null }) } words() }
 let last = 0
 function draw(now) {
   if (!gl || !have.go) return; const c = CAM[view]

@@ -63,7 +63,7 @@ let dpr = Math.min(devicePixelRatio || 1, 2), slow = 0
 function size() {
   const W = sec.clientWidth, H = sec.clientHeight; view = W <= H ? 'tall' : 'wide'; const c = CAM[view], w = Math.max(W, H * c.ar), h = w / c.ar; box = { W, H, w, h, x: (W - w) / 2, y: (H - h) / 2 }
   const top = $('.copper').getBoundingClientRect().top - sec.getBoundingClientRect().top; pipeZ = c.c[2] + ((.5 - (top - box.y) / h) * h / w + c.s) * c.k * (c.f - c.c[1])   // height of the copper pipe, for the duck
-  if (gl) { const k = Math.min(dpr, 2200 / W); cv.width = W * k; cv.height = H * k; gl.viewport(0, 0, cv.width, cv.height); pictures() }
+  if (gl) { const k = Math.min(dpr, 2200 / W); cv.width = W * k; cv.height = H * k; gl.viewport(0, 0, cv.width, cv.height); pictures().catch(() => { seen = null }) }
 }
 // duck, lemons, bowl, spoon: where across the screen, size in metres, how deep they sit, drift speed, cell in float.webp
 let duckX = -.6
