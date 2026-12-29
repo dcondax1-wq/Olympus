@@ -88,3 +88,13 @@ Price outside the band at the last half-hour check = trend day in that direction
   swing high before the low (type M) -> long next open, last entry 15:00; stop 1 tick under the low of the dip. Mirror for shorts. Out: 15:55 / 2R / the first half-hour check that closes back inside the band. 1 or 2 a day. (2 x 3 x 2 = 12)
 - **G3 control:** the same dips and pops on trend days traded AGAINST the trend (type R, 15:55, 2 a day). (1)
 **HEADLINE G = G2, type R, out 15:55, 2 a day.** Compared with the plain noise-area rule on the same days (does waiting for the dip add anything?). Same bar as every other version. Versions so far: 204 + 15 = 219.
+
+## Addendum 5 (after stage G was seen, before the runs it describes): trying to break stage G
+Seen: headline G +$107 / +$34 / +$81 a month, all 12 trend-day versions positive in 2021-25, the control against the trend loses in every span, ES loses. Type M (close also above the last swing) is rare (0.7 a week) but better:
+PF 1.96 / 1.18 / 4.35. **Two comparisons in that run are void:** "enter at once" and "same-day random" both use days on which the trend was still on later (they know the day). Not used for G.
+1. **Fair control for the dip:** same side, same minute, another day within 40 whose last half-hour check was ALSO outside the band on that side (known at the time), same scaled stop. If the dip adds nothing, this does as well.
+2. **Neighbourhood of type M and of type R, 81 versions each, all printed as counts:** band 0.75 / 1.0 / 1.25, swing 1 / 2 / 3 bars, wait 6 / 12 / 24 bars, out 15:55 / 2R / band; 2 a day.
+3. Type M: worst fills, one bar late, without its 5 and 10 best, by year, ES, longs and shorts, luck over all versions.
+4. **What it would be used for:** share of its trades taken while the noise-area trade is already on, same side; and the book "noise-area rule + 1 micro more on each type M signal", with its 50K eval odds, against the noise rule alone and
+   against the noise rule with the same number of random adds at the same minutes in the same state.
+Versions so far: 219 + 162 - 12 already counted = 369. Type M was noticed after the run, so at best it is a lead for a paper log.
