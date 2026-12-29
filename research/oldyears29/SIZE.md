@@ -1,4 +1,4 @@
-# How many micros should Book B and C trade on an MFFU account? (method written 12-29 ~5:35 PM ET, before the run)
+# How many micros should Book B and C trade on an MFFU account? (method written 12-29 ~5:30 PM ET, before the run)
 **Why:** owner 12-29 ~5:28 PM: "There is no way a account onoy makes 14-68 a month ... Why are you risking only 1 micro??" He is right that 1 micro was the yardstick for the proof, not a chosen size.
 **Fixed:** the two books' trades, untouched. Only the number of micros moves: 1, 2, 3, 4, 6, 8 or 10 a signal in the test phase x the same once funded (49 pairs), on Builder 50K / 25K and Rapid EOD 50K / 25K, with `fleet29`'s account rules (owner's prices, split, payout caps, daily loss, news rule for funded Rapids, a lost account bought again next day). 4,000 one-year paths of 5-day blocks.
 **Choosing without fooling ourselves:** the pair is picked on the 2016-21 days at HALF the edge, highest average $ a month after fees; then it is read on days like 2021-25 and 2025-26, and on the old days at full edge. No-edge must lose, else the money comes from the account rules and is said so.
@@ -12,7 +12,7 @@ Seen in the first run: on 2016-21 days more micros pay a little more, on 2025-26
 
 **Correction before anything was reported:** the news rule belongs to funded Rapids only; the first runs also used it on funded Builders. All three runs were repeated without that; only the repeats are reported.
 
-# Result (12-29 ~5:45 PM ET, information, nothing live changed)
+# Result (12-29 ~5:32 PM ET, information, nothing live changed)
 **The owner was right that 1 micro is not the answer, and "bigger" is not either: the size has to shrink when the market gets wild.** Average $ a month from one Builder 50K, after every fee, lost accounts bought again and counted. Full edge / half of it.
 
 | Book B, flat size | 2016-21 (266-point days) | days like 2021-25 (267) | days like 2025-26 (367) | passes, 2025-26 |
