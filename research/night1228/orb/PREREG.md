@@ -53,3 +53,21 @@ Spans: 2021 (Oct-Dec), 2022, 2023, 2024, 2025, 2021-25, 2026 Jan-Jun, 2026 Jul-D
 **Worth a paper sheet** = at 4 / 2 and the worst-case bar: makes money in 2021-25, in 2026 Jan-Jun and in 2026 Jul-Dec; PF >= 1.10 in 2021-25; still positive in 2021-25 at 8 / 4; twins p < 0.05 over all; Reality Check p < 0.10; positive without its 10 best trades.
 **Adds to noise** = the book beats noise at 2 MNQ on both $ per $ of worst drop and eval pass %.
 Anything else is reported with its real numbers and the line it failed. No version is changed after its result is seen; anything added later is an addendum with a time stamp.
+
+## Addendum 1 (Mon 22:26 ET, after the first table, before these runs)
+The first table shows the ATR-stop rules (Z*) flip sign between the worst and the best reading of the entry bar in 2021-25, where no 1-minute bars exist. So, for Z5 Z15 Z30 Z60 only:
+(a) on 2026's 1-minute bars count how often an unclear entry bar really was a stop, and use that share to estimate 2021-25 (an estimate, never a pass);
+(b) show the "one bar late" run in full (in at the next 5-minute open after the level trades, same stop, no trade if price is already past it). It has no unclear bars. It counts as 4 more versions.
+(c) Crabel: count the days the 12-23 test left out and what they cost.
+(The clock in the heading of this file was a guess and ran about 8 minutes fast; the commit times are the proof.)
+
+## Addendum 2 (Mon 22:27 ET, after the first table and the overlap, before these runs)
+CR and T30c made money in every span but miss the Reality Check. To say how solid they are, never to pick a better cell:
+(a) whole neighbourhoods: CR stretch x 0.5 / 0.75 / 1 / 1.25 / 1.5 with 5 / 10 / 20 sessions (15 cells); ranges of 10 / 15 / 20 / 30 / 45 / 60 minutes, order at the edge and wait-for-close (12 cells). 22 of these 27 are new looks (first written as 24, a miscount);
+(b) the CR trades against the 12-23 lane's own file (other code), T30c against a slow bar-by-bar recount;
+(c) longs and shorts, best months, by-day t in 2021-25 and 2026 apart;
+(d) the book of noise + first-hour gap break with that rule's average taken out, to see whether its edge or only its spread helps the eval.
+
+## Addendum 3 (Mon 22:28 ET, before these runs): no picking at all
+(a) FAMILY = the plain average of all 12 textbook ranges of addendum 2 (10 to 60 minutes, both entries, stop on the other side, out 15:55), NQ and ES, each day's $ / 12. One number for "is there anything in opening-range breakouts here", with nothing chosen. Judged by its by-day t in 2021-25 and 2026 and by 500 twins.
+(b) CR, T30c, Q5, FAMILY and the first-hour gap break regressed on noise27's daily $: what is left per month after noise, and its t. That is the plain answer to "does it add something different".

@@ -1,8 +1,10 @@
 """Engine checks: python research/night1228/orb/checks.py   (all must print OK)"""
 import sys, os
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.join(HERE, '..', '..', 'noise27')]
-import numpy as np, engine as G, run as N
-M = G.market('NQ'); S = G.S; ok = lambda n, c, x='': print('OK  ' if c else 'FAIL', n, x)
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
+import numpy as np, engine as G
+from book import N   # noise27's own run.py, loaded by path (this folder has a run.py too)
+M = G.market('NQ'); S = G.S; BAD = []
+def ok(n, c, x=''): print('OK  ' if c else 'FAIL', n, x); BAD.extend([] if c else [n])
 t = G.m_rule(M, .10); p = G.usd(t); bad = 0
 for r, v in zip(t.itertuples(), p):
     w = S.walk(M.B5, r.k, r.j - 1, r.d, r.s, 'fixed'); bad += abs((w['pts'] - .75 - (.25 if w['exit'] == 'STOP' else 0)) * 2 - 1.9 - v) > .01
@@ -39,3 +41,4 @@ def slow_t(k, m):
 for nm, slow, V in (('Z5', lambda k: slow_z(k, 5), G.z_rule(M, 5, .1)), ('Z30', lambda k: slow_z(k, 30), G.z_rule(M, 30, .1)), ('T15s', lambda k: slow_t(k, 15), G.t_rule(M, 15)), ('T30s', lambda k: slow_t(k, 30), G.t_rule(M, 30))):
     f = dict(zip(V.k, (V.x - V.e) * V.d)); s = {k: v for k in range(len(M.days)) if (v := slow(k)) is not None}
     ok(f'{nm} fast = slow bar-by-bar recount', f.keys() == s.keys() and all(abs(f[k] - s[k]) < 1e-6 for k in s), len(s))
+sys.exit(bool(BAD))

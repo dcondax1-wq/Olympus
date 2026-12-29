@@ -1,5 +1,6 @@
 """One command reruns the lane: python research/night1228/orb/run.py   -> results.json, trades_*.csv, tables on screen. Rules: PREREG.md. Paper only."""
 import sys, os, json
+from concurrent.futures import ProcessPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE]
 import numpy as np, pandas as pd, engine as G
 FILL = {'1/1': (1, 1), '4/2': (4, 2), '8/4': (8, 4)}
@@ -14,6 +15,9 @@ def twins(M, t, sym, N=1000, seed=11):
     return dict(p_all=round((hit + 1) / (N + 1), 3), p_2125=round((hit25 + 1) / (N + 1), 3), twin_avg=round(float(np.mean(m))))
 
 
+def _twin(n): return n, twins(_M, _V[n], 'NQ')
+
+
 def reality(X, N=2000, L=10, seed=5):
     """White's Reality Check, studentised, stationary blocks: chance that the best of all versions looks this good with no edge anywhere."""
     r = np.random.default_rng(seed); n, m = X.shape; mu = X.mean(0); sd = X.std(0, ddof=1); real = mu / sd * n ** .5; best = np.empty(N)
@@ -24,13 +28,17 @@ def reality(X, N=2000, L=10, seed=5):
 
 
 def main():
+    global _M, _V
     R = {}
     for sym in ('NQ', 'ES'):
         M = G.market(sym); V = G.versions(M); B = G.versions(M, 'best'); R[sym] = {}
+        if sym == 'NQ':
+            _M, _V = M, V
+            with ProcessPoolExecutor(3) as ex: TW = dict(ex.map(_twin, [n for n, t in V.items() if not t.s.isna().all()]))
         for n, t in V.items():
             o = {f: G.summary(M, t, G.usd(t, sym, *x)) for f, x in FILL.items()}; tb = B[n]; o['best_bar 4/2'] = G.summary(M, tb, G.usd(tb, sym)); p = G.usd(t, sym); o['no_best10'] = round(float(np.sort(p)[:-10].sum()))
             q = p[G.in_span(M, *P25)[t.k.to_numpy()]]; o['no_best10_2125'] = round(float(np.sort(q)[:-10].sum())) if len(q) > 10 else None; l = G.late(M, t); o['late 4/2'] = G.summary(M, l, G.usd(l, sym)); o['median_stop_pts'] = None if t.s.isna().all() else round(float(np.median(np.abs(t.e - t.s))), 1)
-            if sym == 'NQ' and not t.s.isna().all(): o['twins'] = twins(M, t, sym)
+            if sym == 'NQ' and n in TW: o['twins'] = TW[n]
             R[sym][n] = o
         if sym == 'NQ':
             X = np.stack([G.day_sum(M, t, G.usd(t)) for t in V.values()], 1); real, pv = reality(X); a = G.in_span(M, *P25); r25, p25 = reality(X[a])
