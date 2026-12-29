@@ -24,7 +24,7 @@ What it runs (nothing tuned; engine/lit_markets.py has every pre-registered choi
   together   daily $ correlation with LIT-NQ (the live ledger, tools/uprisk.trades), and LIT-NQ + LIT-<SYM> on ONE Builder
              50K (same 5-session-block Monte Carlo paths): eval speed, funded first payout, sessions held by the 50% best-day
              (consistency) rule, $ a month, account lost in 6 months, winning days a month
-Verdict = the CLAUDE.md bar: both 2026 halves positive with PF > 1 at 2-4 trades a week, 2021-25 positive when present, and
+Verdict = the CLAUDE.md bar: both 2026 halves positive with PF > 1 (any trade count, owner 2026-12-21), 2021-25 positive when present, and
 together better than NQ alone on eval AND funded $ in both halves. A pass is a report for the lead / owner, never a switch.
 """
 from __future__ import annotations
@@ -55,7 +55,7 @@ SPANS = {"H1": ("2026-01-01", "2026-06-30"), "H2": ("2026-07-01", "2026-12-31"),
 USPAN = {"H1": "H1", "H2": "H2", "2021-25": "REF"}            # the matching tools/uprisk spans (NQ ledger to 2026-10-16)
 MNQ_PV, MNQ_COMM = 2.0, 1.90
 EVAL_VAR = {"room_f": 0.4, "wk_loss_usd": None, "two_week_until": 80}   # live eval switches since 2026-11-14 ("yes 40%")
-TPW = (2.0, 4.0)
+MFFU_COMM = {"MGC": 2.20, "MCL": 1.16, "M2K": 1.90}          # MFFU instrument list 2026-08-24 (research/edge_1217/MARKETS.md); --comm overrides
 MIN_SESS, MIN_COVER = 60, 0.8
 
 
@@ -235,7 +235,7 @@ def together(S, BYn, BYx, sess_x, n_mc, log=print) -> dict:
 
 # ================================================================================================ the proof
 def proof(sym: str, data_dir: str = NI.DATA, n_mc: int = 500, comm: float | None = None, out_dir: str = OUT_DIR, log=print) -> dict:
-    s = IN.spec(sym, comm)
+    s = IN.spec(sym, MFFU_COMM.get(sym) if comm is None else comm)
     b5, b1 = load_bars(sym, data_dir)
     sess = sessions_of(b5)
     kk = k_ratio(b5)
@@ -255,10 +255,9 @@ def proof(sym: str, data_dir: str = NI.DATA, n_mc: int = 500, comm: float | None
         MT = L.money_trades(Uv)
         res["variants"][v] = {"cost_pct_of_R": cost_share(Uv, s),
                               **{sp: stats(MT, sp, sess) for sp in SPANS if res["data"]["spans"][sp] >= MIN_SESS}}
-    # pick on 2026 H1 only (trades/week in range first), check on H2
+    # pick on 2026 H1 only, check on H2 (any trade count: owner 2026-12-21)
     h1 = {v: r["H1"] for v, r in res["variants"].items() if "H1" in r}
-    pool = [v for v, r in h1.items() if TPW[0] <= r["tpw"] <= TPW[1]] or list(h1)
-    pick = max(pool, key=lambda v: h1[v]["net"]) if pool else "main"
+    pick = max(h1, key=lambda v: h1[v]["net"]) if h1 else "main"
     res["pick"] = pick
     S, BYn = U.load()
     BYx = by_index(S, UV[pick])
@@ -285,8 +284,6 @@ def verdict(res) -> dict:
             return {"pass": False, "text": f"NOT ENOUGH DATA: the export has no 2026 {sp} (needs both 2026 halves)", "why": []}
         if r["net"] <= 0 or not r["pf"] or r["pf"] <= 1.0:
             ok = False; why.append(f"{sp} loses (net ${r['net']:,}, PF {r['pf']})")
-        if not TPW[0] <= r["tpw"] <= TPW[1]:
-            ok = False; why.append(f"{sp} {r['tpw']} trades/week (needs 2-4)")
     ref = v.get("2021-25")
     if ref and ref["sessions"] >= 250:
         if ref["net"] <= 0:
@@ -366,7 +363,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description="LIT on MGC / MCL / M2K: the full proof (paper research only)")
     ap.add_argument("sym", help="MGC | MCL | M2K | selftest")
     ap.add_argument("--n", type=int, default=500, help="Monte Carlo paths (default 500)")
-    ap.add_argument("--comm", type=float, help="$ per micro round trip (MFFU's real commission; default: engine/lit_markets.py)")
+    ap.add_argument("--comm", type=float, help="$ per micro round trip (default: MFFU_COMM above, their list of 2026-08-24)")
     ap.add_argument("--data", default=NI.DATA)
     ap.add_argument("--battery", action="store_true",
                     help="run the AMT / Market Profile rule battery instead of LIT (tools/other_markets_battery.py: also MYM, 6E, ZN ...)")

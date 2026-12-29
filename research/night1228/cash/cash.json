@@ -1,0 +1,861 @@
+{
+ "made": "2026-12-29T03:55:24+00:00",
+ "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Bank rows use the slow end: time to meet the rule plus the longest payout time, so most show $0 by day 60. One paycheck cannot feed four offers: see bank_plan. Nothing here needs a loan or a bet.",
+ "rows": [
+  {
+   "id": "local-shifts",
+   "name": "Paid shifts: Instawork app (stock counting, warehouse, housekeeping)",
+   "kind": "local work",
+   "usd30_low": 0,
+   "usd30_likely": 900,
+   "usd30_high": 1800,
+   "usd60_likely": 2100,
+   "days_to_cash": 14,
+   "hours": 55,
+   "upfront_usd": 0,
+   "chance_pct": 65,
+   "needs": [
+    "Free days or evenings",
+    "A way to get there",
+    "Right to work in the US, and a photo ID",
+    "Able to stand and lift for some jobs"
+   ],
+   "risk": "Shifts may be few at first: the app shows thousands of workers in one area. Instant pay takes a 5% fee and opens only after the second job, so plan on the free weekly pay. It pays for time only. Never pay a fee to get a job.",
+   "steps": [
+    "Tue 9 AM: install Instawork, sign up, and finish the ID and background check in the app",
+    "Tick stock counting (retail inventory), warehouse and housekeeping, near you",
+    "Take the first shift at $17 or more within 20 minutes' drive. No shift in 7 days: call a temp agency near you"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Instawork page for the area, cards on it: $24 stock counting, $19 housekeeping, $28 shipping (local link kept in the private report)",
+     "u": "https://www.instawork.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Instawork help: weekly pay and instant pay rules (search result only)",
+     "u": "https://help.instawork.com/en/articles/13188441-understanding-pro-payment-settings-and-payout-schedules-partner-support",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Job sites: temp warehouse pay about $14 to $21 an hour (search results only)",
+     "u": "https://www.indeed.com/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Call script, one-page work history and a shift tracker (ready in KIT.md).",
+   "owner_does": "Calls, signs up, shows up.",
+   "tax": "Differs per shift: some are employee shifts (tax taken out), some are contractor shifts (put 25 to 30% aside). The shift page says which.",
+   "seen_before": false,
+   "pay_arrives": "Weekly and free: work Monday to Sunday, processed Wednesday, usually in your bank by Friday or Saturday. Many temp agencies pay weekly too."
+  },
+  {
+   "id": "sell-own",
+   "name": "Sell things you own and do not use",
+   "kind": "selling",
+   "usd30_low": 0,
+   "usd30_likely": 150,
+   "usd30_high": 500,
+   "usd60_likely": 200,
+   "days_to_cash": 3,
+   "hours": 5,
+   "upfront_usd": 0,
+   "chance_pct": 70,
+   "needs": [
+    "Things worth $20 or more that you really do not need"
+   ],
+   "risk": "Fake buyers: never take a check, a code or an overpayment. Meet in a public place. The amount depends fully on what is in the house.",
+   "steps": [
+    "Take 4 photos each of 5 things in daylight",
+    "Send the photos to Claude for a price and the listing text",
+    "Post for local pickup, cash only"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "eBay sellers without a shop pay about 13.6% plus up to $0.40 in most groups (seen in search results only)",
+     "u": "https://linkmybooks.com/blog/ebay-fees",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Survey by a resale company: $804 of unwanted items on average, so treat as a sales pitch (search result only)",
+     "u": "https://gcn.com/survey-finds-americans-keep-unwanted-items/24202/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Price check, title, text and safe reply lines.",
+   "owner_does": "Photos, posting, meeting the buyer.",
+   "tax": "Selling your own used things for less than you paid is normally not taxed.",
+   "seen_before": true
+  },
+  {
+   "id": "chase-175",
+   "name": "Chase Secure Banking $175 (no paycheck needed)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 175,
+   "usd60_likely": 175,
+   "days_to_cash": 35,
+   "hours": 1.5,
+   "upfront_usd": 0,
+   "chance_pct": 65,
+   "needs": [
+    "Not a Chase checking customer now",
+    "10 small actions: card buys, bill pays, Zelle or check photos"
+   ],
+   "risk": "Chase pays only one checking bonus every 2 years, so this uses up the bigger one. $4.95 a month after the first two statements. Sources disagree on the end date and I could not open Chase's own page, so the page must show $175 before you apply.",
+   "steps": [
+    "Pick ONE Chase offer: $175 with no paycheck, or $400 if $1,000 of pay can go there",
+    "Check that the Chase page shows $175 and the end date",
+    "Do 10 normal buys with the card, then wait up to 15 days"
+   ],
+   "deadline": "2027-04-14",
+   "source": [
+    {
+     "t": "The Bonus Stack, checked 2026-12-22: $175, 10 actions in 90 days, paid within 15 days, ends 2027-04-14",
+     "u": "https://thebonusstack.com/bonuses/chase-secure-banking.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Chase offer page (blocked automatic reading, open it on the phone)",
+     "u": "https://account.chase.com/consumer/banking/secure-banking-offer",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Doctor of Credit: same steps on an older $100 version",
+     "u": "https://www.doctorofcredit.com/chase-secure-banking-100-checking-bonus/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Side-by-side of the Chase offers and a 10-item tick list.",
+   "owner_does": "Opens it, uses it for normal buys only.",
+   "tax": "Reported as interest on a 1099-INT form.",
+   "seen_before": false,
+   "needs_paycheck": false,
+   "time_to_meet_rule": "about 20 days for the card to come and 10 buys, 90 at most",
+   "longest_payout_wait": "15 days"
+  },
+  {
+   "id": "wells-500",
+   "name": "Wells Fargo $500 (only with a real paycheck)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 70,
+   "hours": 2,
+   "upfront_usd": 0,
+   "chance_pct": 55,
+   "needs": [
+    "ONLY WITH A REAL PAYCHECK",
+    "A paycheck or other real income sent to the account: $1,000 within 90 days",
+    "Not a new-account bonus from Wells Fargo in the last 12 months",
+    "$25 if opened in a branch"
+   ],
+   "risk": "Only with a real paycheck. $15 monthly fee unless $500 a month comes in or $1,500 stays in. Moving your own money in, Zelle and cash do not count. The bank can say no to the application.",
+   "steps": [
+    "Open only from the official $500 page (another page pays just $325)",
+    "Give the account number to payroll, or change where your pay goes",
+    "Keep it open until the $500 lands, up to 30 days after the $1,000"
+   ],
+   "deadline": "2027-01-12",
+   "source": [
+    {
+     "t": "Wells Fargo official $500 page, full terms read",
+     "u": "https://accountoffers.wellsfargo.com/welcomebonus/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "The Bonus Stack, terms read 2026-12-27",
+     "u": "https://thebonusstack.com/bonuses/wells-fargo-everyday-checking.md",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Term sheet, fee warning and tracker.",
+   "owner_does": "Opens the account, never shares the login.",
+   "tax": "The bank reports the $500 as income to the tax office.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "about 40 days for a new weekly job ($1,000), 90 at most",
+   "longest_payout_wait": "30 days"
+  },
+  {
+   "id": "sheet-report",
+   "name": "Build job: messy export into a one-click monthly report",
+   "kind": "online build work",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 95,
+   "usd60_likely": 85,
+   "days_to_cash": 35,
+   "hours": 6,
+   "upfront_usd": 0,
+   "chance_pct": 20,
+   "needs": [
+    "A free Freelancer.com or Fiverr account in your own name",
+    "Excel or Google Sheets to open the file once before sending"
+   ],
+   "risk": "Crowded: about 56 bids on a normal post, and a new account has no reviews. Six free bids a month may win nothing. Say yes when a buyer asks if AI is used, and skip posts that say no AI.",
+   "steps": [
+    "Open sample/Sample_Monthly_Report.xlsx once in Excel or Google Sheets",
+    "Make one account and paste the title, text and three prices from OFFER.md",
+    "Use the 6 free bids only on posts under 24 hours old that match the sample"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Freelancer.com, posted 2026-12-28: 'Export Spreadsheet Data to Template', $250 to $750, 124 bids, average $306",
+     "u": "https://www.freelancer.com/projects/data-management/Export-Spreadsheet-Data-Template",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Freelancer.com, posted 2026-12-29 and taken the same day: 'Formula-Only Google Sheets Payment Summary', NZ$14 to 30, 17 bids (says no AI)",
+     "u": "https://www.freelancer.com/projects/google-sheets/Formula-Only-Google-Sheets-Payment",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Freelancer.com: first withdrawal waits 15 days (search result only)",
+     "u": "https://www.freelancer.com/support/payments/15-day-delay-for-withdrawals",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Finished sample, title, text, prices, buyer questions; builds and checks each job.",
+   "owner_does": "Makes the account, sends bids, opens and checks the file, talks to the buyer.",
+   "tax": "Self-employed income: tax forms start at $400 profit a year. Put 25 to 30% aside.",
+   "seen_before": true
+  },
+  {
+   "id": "chase-400",
+   "name": "Chase Total Checking $400 (only with a real paycheck)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 90,
+   "hours": 2,
+   "upfront_usd": 0,
+   "chance_pct": 45,
+   "needs": [
+    "ONLY WITH A REAL PAYCHECK",
+    "$1,000 of real pay sent there within 90 days",
+    "Not a Chase checking customer now"
+   ],
+   "risk": "Only with a real paycheck. Not together with the $175 Chase offer. $15 a month unless $500 of pay comes in or $1,500 stays in; the first two statements are free. Own transfers do not count.",
+   "steps": [
+    "Choose this only if a paycheck is certain",
+    "Open from the page that shows $400 for $1,000 of pay",
+    "Move pay there after the Wells Fargo $1,000 is done"
+   ],
+   "deadline": "2027-01-27",
+   "source": [
+    {
+     "t": "The Bonus Stack: $300, $400 and $425 to $900 versions, end 2027-01-27",
+     "u": "https://thebonusstack.com/bonuses/chase-total-checking.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Doctor of Credit: terms of the $425 to $900 version",
+     "u": "https://www.doctorofcredit.com/chase-900-checking-bonus-10000-direct-deposit-required/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Order plan so one paycheck stream covers several offers.",
+   "owner_does": "Opens it, moves the pay.",
+   "tax": "Reported on a 1099-INT form.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "about 75 days, because Wells Fargo gets the first $1,000",
+   "longest_payout_wait": "about 15 days"
+  },
+  {
+   "id": "credit-union-350",
+   "name": "A local credit union: $350 for a new checking account (only with a real paycheck, open by Thu Dec 31)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 90,
+   "hours": 2,
+   "upfront_usd": 35,
+   "chance_pct": 45,
+   "needs": [
+    "ONLY WITH A REAL PAYCHECK",
+    "Allowed to join the credit union",
+    "Two real paychecks sent there within 90 days",
+    "No checking account there in the last 24 months"
+   ],
+   "risk": "Only with a real paycheck. Very short: the offer page says accounts must be opened by Dec 31, 2026. Without two real paychecks you get nothing. The $35 stays your money ($10 savings + $25 checking).",
+   "steps": [
+    "Check that you can join on the credit union's own page",
+    "Open checking with the offer code by Dec 31 (code is in the private report)",
+    "Turn on e-statements and send two paychecks there within 90 days"
+   ],
+   "deadline": "2026-12-31",
+   "source": [
+    {
+     "t": "The credit union's own offer page, terms read (link kept in the private report)",
+     "u": "",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "The Bonus Stack: $350, no monthly fee, ends 2026-12-31",
+     "u": "https://thebonusstack.com/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Term sheet and paycheck split plan.",
+   "owner_does": "Decides by Dec 31, only if a paycheck is certain.",
+   "tax": "May be reported as income.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "about 30 days (two paychecks two weeks apart), 90 at most",
+   "longest_payout_wait": "60 days"
+  },
+  {
+   "id": "capitalone-250",
+   "name": "Capital One $250 (no paycheck needed, slow)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 135,
+   "hours": 1.5,
+   "upfront_usd": 0,
+   "chance_pct": 85,
+   "needs": [
+    "No Capital One 360 checking since January 1, 2024",
+    "20 buys of $10 or more you would make anyway, in 75 days"
+   ],
+   "risk": "Slow: the money can take about 135 days (75 + 60). Do not buy extra things to reach 20. The offer can end any day.",
+   "steps": [
+    "Open with code DEBIT250 on the official page",
+    "Use the card for gas and food 20 times, $10 or more each",
+    "Leave it open until the $250 lands, by about mid-May"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Capital One official DEBIT250 page, terms read",
+     "u": "https://www.capitalone.com/bank/debit250/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "The Bonus Stack, terms read 2026-12-24",
+     "u": "https://thebonusstack.com/bonuses/capital-one-360-checking-debit.md",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Counter for the 20 buys and the pay date.",
+   "owner_does": "Opens it, uses the card.",
+   "tax": "Reported on a 1099-INT form.",
+   "seen_before": false,
+   "needs_paycheck": false,
+   "time_to_meet_rule": "up to 75 days for 20 buys",
+   "longest_payout_wait": "60 days"
+  },
+  {
+   "id": "webull-160",
+   "name": "Webull through Finder: $160 gift card (no paycheck, $1,000 locked until March)",
+   "kind": "new customer gift card",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 75,
+   "hours": 1,
+   "upfront_usd": 1000,
+   "chance_pct": 55,
+   "needs": [
+    "Never had a Webull account",
+    "$1,000 you will not need before Mar 10, 2027"
+   ],
+   "risk": "Not quick: the card comes by Mar 10. The $1,000 stays yours but is locked. EITHER this OR Coinbase: the terms do not allow both. Webull is a trading app: no trade is needed, so make none. $100 to $999 pays only $20. Finder earns money when people open accounts.",
+   "steps": [
+    "Join Finder free, log in, and open Webull only through its link, with the same name and email",
+    "Send one first deposit of $1,000 early enough to settle by Jan 8",
+    "Leave it alone until the card comes, by Mar 10"
+   ],
+   "deadline": "2027-01-08",
+   "source": [
+    {
+     "t": "Finder and Webull offer terms, read",
+     "u": "https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Webull (the company's own site, not read)",
+     "u": "https://www.webull.com/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Date list and a check of the steps.",
+   "owner_does": "Opens the account and moves the money. Claude never does.",
+   "tax": "A gift card reward can count as income: write it down.",
+   "seen_before": false,
+   "needs_paycheck": false,
+   "either_or": [
+    "webull-160",
+    "coinbase-100"
+   ],
+   "reward_net_usd": 160
+  },
+  {
+   "id": "tech-help",
+   "name": "Tech help at home for neighbors ($50 a visit)",
+   "kind": "service",
+   "usd30_low": 0,
+   "usd30_likely": 100,
+   "usd30_high": 400,
+   "usd60_likely": 300,
+   "days_to_cash": 10,
+   "hours": 8,
+   "upfront_usd": 0,
+   "chance_pct": 35,
+   "needs": [
+    "Patience and basic phone, Wi-Fi and printer skills",
+    "A way to get there"
+   ],
+   "risk": "You must find the people, so week one can be zero. Never handle someone's bank login or passwords. No local price data was found.",
+   "steps": [
+    "Tell 10 people you know with the text in KIT.md",
+    "Offer one clear thing: one hour, $50, no fix = no pay",
+    "Ask each happy person for one name"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "One helper in the Sacramento area asks $60 for an hour (search result only)",
+     "u": "https://sacramento.craigslist.org/cps/d/orangevale-tech-help-for-seniors/7935872138.html",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "VivaValet asks $120 an hour in the Chicago area (search result only)",
+     "u": "https://vivavalet.gorgias.help/en-US/tech-support-service-faqs-828638",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Message, one-page checklist, live help during the visit.",
+   "owner_does": "Sends it, visits, fixes.",
+   "tax": "Self-employed income: tax forms start at $400 profit a year. Put 25 to 30% aside.",
+   "seen_before": false
+  },
+  {
+   "id": "school-sub",
+   "name": "Substitute helper or teacher, public schools near you",
+   "kind": "local work",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 350,
+   "usd60_likely": 900,
+   "days_to_cash": 45,
+   "hours": 30,
+   "upfront_usd": 0,
+   "chance_pct": 45,
+   "needs": [
+    "18 or older (21 for high schools)",
+    "High school diploma for about $17 an hour; about $23 with some college",
+    "Background check and a full-day orientation",
+    "At least 20 days in the school year"
+   ],
+   "risk": "Not fast: orientation is once a month and you must be picked first. The next date was not on the page I read.",
+   "steps": [
+    "Open the school job page and look under Substitute",
+    "Apply and fill in every reference",
+    "Ask for the January or February orientation date"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "The local school system: pay, rules and steps (link kept in the private report)",
+     "u": "",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Its job list (link kept in the private report)",
+     "u": "",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Helps write the application from true facts.",
+   "owner_does": "Applies, does the check, attends.",
+   "tax": "Normal wages.",
+   "seen_before": false
+  },
+  {
+   "id": "paid-research",
+   "name": "Paid interviews about products (Respondent, User Interviews)",
+   "kind": "research",
+   "usd30_low": 0,
+   "usd30_likely": 60,
+   "usd30_high": 300,
+   "usd60_likely": 150,
+   "days_to_cash": 20,
+   "hours": 6,
+   "upfront_usd": 0,
+   "chance_pct": 35,
+   "needs": [
+    "Honest profile",
+    "Quiet place and a camera"
+   ],
+   "risk": "You apply to many and get few. User Interviews has 3.1 of 5 on Trustpilot, with late pay the top complaint. Never pay to join and never lie to fit a study.",
+   "steps": [
+    "Make one honest profile on each site",
+    "Answer 5 short sign-up forms a day for a week",
+    "Do only studies that pay $50 or more an hour"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Respondent: most sessions $50 to $250, paid in about 5 to 7 work days",
+     "u": "https://www.respondent.io/become-a-participant",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Trustpilot on User Interviews: 3.1, 1,276 reviews",
+     "u": "https://www.trustpilot.com/review/userinterviews.com",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Checks if a study looks fake. Must not answer for the owner.",
+   "owner_does": "Applies and does the talks.",
+   "tax": "Self-employed or other income: report it.",
+   "seen_before": false
+  },
+  {
+   "id": "ai-rating",
+   "name": "AI rating work (DataAnnotation)",
+   "kind": "online work",
+   "usd30_low": 0,
+   "usd30_likely": 50,
+   "usd30_high": 500,
+   "usd60_likely": 300,
+   "days_to_cash": 25,
+   "hours": 8,
+   "upfront_usd": 0,
+   "chance_pct": 25,
+   "needs": [
+    "Good English",
+    "A careful one-time test done without AI"
+   ],
+   "risk": "Many never hear back and work can stop with no reason. 3.6 of 5 on Trustpilot. Using Claude for the answers can get you banned.",
+   "steps": [
+    "Apply only on dataannotation.tech",
+    "Do the test slowly, alone, with no AI",
+    "Cash out as soon as it is allowed"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "DataAnnotation FAQ: general work $25 to $50 an hour, PayPal",
+     "u": "https://www.dataannotation.tech/faqs",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Trustpilot: 3.6, 2,017 reviews, 22% one star",
+     "u": "https://www.trustpilot.com/review/dataannotation.tech",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Prolific, a smaller add-on: at least $8 an hour, has a waiting list",
+     "u": "https://www.prolific.com/participants",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Nothing in the work itself.",
+   "owner_does": "All of it.",
+   "tax": "Self-employed income.",
+   "seen_before": true
+  },
+  {
+   "id": "trading-tools",
+   "name": "Build job: NinjaTrader and TradingView alerts and fixes",
+   "kind": "online build work",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 150,
+   "usd60_likely": 0,
+   "days_to_cash": 45,
+   "hours": 10,
+   "upfront_usd": 0,
+   "chance_pct": 10,
+   "needs": [
+    "Test every file yourself in NinjaTrader's practice mode or on a TradingView chart",
+    "A clear 'no profit promise' line in every job"
+   ],
+   "risk": "Better pay (average bids around $177) but few posts, and a bug can cost the buyer real money. Say no to: calling a strategy profitable, trading other people's money, using their logins, copying locked scripts.",
+   "steps": [
+    "Win one spreadsheet job and a review first",
+    "Then bid only on alerts, indicators and small fixes, never on 'make it profitable'",
+    "Test it on the PC in practice mode before sending"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Freelancer.com, posted 2026-12-28 and already taken: 'NinjaTrader ATM Alert Automation', $100 to $200, 63 bids, average $133",
+     "u": "https://www.freelancer.com/projects/Ninjatrader/NinjaTrader-ATM-Alert-Automation",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Freelancer.com, posted 2026-12-25: 'XAUUSD 5-Minute Pine Strategy', 30 to 250 euros, 84 bids",
+     "u": "https://www.freelancer.com/projects/pine-script/XAUUSD-Minute-Pine-Strategy",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "MQL5 job list: Pine script jobs from $50 with 39 to 57 people applying",
+     "u": "https://www.mql5.com/en/job",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Writes the code and a test list.",
+   "owner_does": "Tests on the PC, talks to the buyer.",
+   "tax": "Self-employed income: put 25 to 30% aside.",
+   "seen_before": false
+  },
+  {
+   "id": "cut-waste",
+   "name": "Cancel what you do not use",
+   "kind": "saving",
+   "usd30_low": 0,
+   "usd30_likely": 25,
+   "usd30_high": 80,
+   "usd60_likely": 50,
+   "days_to_cash": 1,
+   "hours": 1,
+   "upfront_usd": 0,
+   "chance_pct": 75,
+   "needs": [
+    "Phone, bank and card statements"
+   ],
+   "risk": "Saves money, does not earn it. Some plans charge to leave early, so read first.",
+   "steps": [
+    "On the iPhone open Settings, your name, Subscriptions",
+    "Look through one month of card charges",
+    "Cancel what you did not use in 30 days"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Self Financial 2026 survey: about $27 a month unused (search result only)",
+     "u": "https://www.self.inc/info/cost-of-unused-paid-subscriptions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "CNET 2025 survey: about $17 a month (search result only)",
+     "u": "https://thedesk.net/2025/05/cnet-subscription-survey-2025/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Makes the keep or cancel list if you paste names and prices only.",
+   "owner_does": "Cancels.",
+   "tax": "None.",
+   "seen_before": false
+  },
+  {
+   "id": "coinbase-100",
+   "name": "Coinbase through Finder: $100 gift card (no paycheck, needs one crypto trade)",
+   "kind": "new customer gift card",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 85,
+   "hours": 1,
+   "upfront_usd": 260,
+   "chance_pct": 50,
+   "needs": [
+    "Never had a Coinbase account",
+    "$260 you will not need before Mar 22, 2027",
+    "Your own yes to one crypto trade"
+   ],
+   "risk": "Needs ONE crypto trade, and you said no trades: skip it unless you decide otherwise. About $94 after fees, less if the price drops while you hold it. Not quick: the card comes by Mar 22 and the money is locked until then. EITHER this OR Webull.",
+   "steps": [
+    "Join Finder free, log in, and open Coinbase only through its link by Jan 8",
+    "Within 15 days make one first trade of $250 or more, fees included",
+    "Sell back to dollars inside Coinbase and leave it there until Mar 22"
+   ],
+   "deadline": "2027-01-08",
+   "source": [
+    {
+     "t": "Finder and Coinbase offer terms, read",
+     "u": "https://www.finder.com/cryptocurrency/finder-coinbase-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Finder offer page (found by the 'small' lane)",
+     "u": "https://www.finder.com/cryptocurrency/finder-x-coinbase-reward-offer",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Date list and a check of the steps.",
+   "owner_does": "Opens the account and moves the money. Claude never does.",
+   "tax": "A gift card reward can count as income: write it down. The crypto sale is also reported.",
+   "seen_before": false,
+   "needs_paycheck": false,
+   "either_or": [
+    "webull-160",
+    "coinbase-100"
+   ],
+   "reward_net_usd": 94
+  },
+  {
+   "id": "unclaimed",
+   "name": "Free search for lost money in your name",
+   "kind": "found money",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 150,
+   "usd60_likely": 20,
+   "days_to_cash": 30,
+   "hours": 0.5,
+   "upfront_usd": 0,
+   "chance_pct": 14,
+   "needs": [
+    "Your name, old names and old addresses",
+    "ID papers if something is found"
+   ],
+   "risk": "Most people find nothing: about 1 in 7 has something. Always free; skip anyone who wants a fee. How long a state takes was not stated.",
+   "steps": [
+    "Search on your state's lost-money page",
+    "Search every other state you lived in through unclaimed.org",
+    "Claim only what is really yours"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "A state office, January 2026: the search is free and about 1 in 7 people has something (link kept in the private report)",
+     "u": "https://unclaimed.org/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "NAUPA, the state offices' own group",
+     "u": "https://unclaimed.org/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "First national report: middle claim $144 (older number, search result only)",
+     "u": "https://www.unclaimed.org/publications/annual-report/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "List of links and name spellings to try.",
+   "owner_does": "Types the name in; Claude must not.",
+   "tax": "Usually not new income, but interest can be.",
+   "seen_before": false
+  },
+  {
+   "id": "truist-500",
+   "name": "Truist $500 (only with a real paycheck)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 150,
+   "hours": 3,
+   "upfront_usd": 50,
+   "chance_pct": 35,
+   "needs": [
+    "ONLY WITH A REAL PAYCHECK",
+    "Two or more paychecks, $2,000 in total, within 120 days",
+    "20 card buys"
+   ],
+   "risk": "Only with a real paycheck. Slow and the most rules. $12 a month unless $500 of pay comes in or $500 stays in. Close too early and they can take it back.",
+   "steps": [
+    "Do this only after Wells Fargo is done",
+    "Open from the current offer page",
+    "Keep it open at least 120 days and until paid"
+   ],
+   "deadline": "2027-02-02",
+   "source": [
+    {
+     "t": "The Bonus Stack, checked 2026-12-23",
+     "u": "https://thebonusstack.com/bonuses/truist-one-checking.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Doctor of Credit list: $500, only in some states",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Tracker and dates.",
+   "owner_does": "Opens it, moves the pay.",
+   "tax": "Reported as income.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "up to 120 days for $2,000, after the other banks",
+   "longest_payout_wait": "about 28 days"
+  },
+  {
+   "id": "snow-list",
+   "name": "Snow shoveling list, ready for the first storm",
+   "kind": "seasonal",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 300,
+   "usd60_likely": 100,
+   "days_to_cash": 14,
+   "hours": 5,
+   "upfront_usd": 0,
+   "chance_pct": 25,
+   "needs": [
+    "A shovel and salt you already own",
+    "Warm clothes",
+    "A healthy back and heart"
+   ],
+   "risk": "No real snow in the 7-day forecast, only a 30% chance of a rain and snow mix on Friday night. Heavy shoveling is hard on the heart.",
+   "steps": [
+    "Put 10 neighbors on a list now, price agreed",
+    "Watch the free weather.gov forecast",
+    "Go out only when it snows"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "National Weather Service forecast for the area, read 2026-12-28 evening",
+     "u": "https://www.weather.gov/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "TaskRabbit price guide: $40 to $80 for a one-car driveway (search result only)",
+     "u": "https://www.taskrabbit.com/cost-guides/snow-removal",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Text for neighbors, price list.",
+   "owner_does": "Asks, shovels.",
+   "tax": "Self-employed income.",
+   "seen_before": false
+  }
+ ],
+ "bank_plan": {
+  "no_paycheck": {
+   "total_usd": 425,
+   "order": [
+    "chase-175 (about day 35)",
+    "capitalone-250 (about day 135)"
+   ]
+  },
+  "one_new_paycheck": {
+   "total_usd": 1150,
+   "order": [
+    "wells-500: first $1,000 of pay (about day 70)",
+    "chase-400: next $1,000 of pay (about day 90)",
+    "capitalone-250 beside it, no pay needed (about day 135)"
+   ],
+   "by_day_60_usd": 0
+  },
+  "rules": [
+   "Chase pays one checking bonus every 2 years: $175 or $400, never both",
+   "The local credit union only if two paychecks are already certain: it closes Dec 31. It then takes Chase's place, or a small part of each paycheck if payroll can split",
+   "Truist is last, and only if the pay goes on past April",
+   "Webull $160 or Coinbase $100, never both. Only with spare cash that can stay locked until March; not counted in the totals above"
+  ]
+ }
+}
