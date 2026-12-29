@@ -37,7 +37,7 @@ def static():
     says = json.dumps(CFG)
     check("a. no price is typed into the words: they come from the offer (only the price of a roof is a figure from outside)", set(re.findall(r"\$[\d,]+", says)) == {"$14,000"}, re.findall(r"\$[\d,]+", says))
     kit = json.loads(AK.read(os.path.join(AK.ROOT, "agency", "roofing_kit.json")))
-    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.lower().replace(" with {agency}", "").replace("{home}", CFG["home"])).strip()
+    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.replace(" with {agency}", "").replace("{home}", CFG["home"]).lower()).strip()
     mine = {k: plain(" ".join([CFG["say"]["hello"], CFG["say"]["fact"][k], CFG["say"]["look"]])) for k in ("none", "down", "weak")}
     check("a. the words, the price and the three tries are the sales kit's (agency/roofing_kit.json; the agency name stays out until he picks one)", mine == {x["id"]: plain(x["say"]) for x in kit["openers"]}
           and [kit["offer"][k] for k in ("setup", "monthly", "min_months")] == [o["setup"], o["monthly"], o["min_months"]] and kit["rules"]["try_days"] == CFG["try_days"] and kit["rules"]["per_day"] == CFG["day_goal"]
