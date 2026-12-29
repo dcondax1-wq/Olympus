@@ -36,13 +36,13 @@ That's it: the brain updates by itself, and what you write is sent back every 10
    `bash -c "$(curl -fsSL https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/docs/mac/obsidian.sh)"`
 2. If Apple asks to install the command line developer tools: **Install**, then **Agree**. A GitHub page opens: sign in as `dcondax1-wq`,
    paste the code (Command + V, it is already copied), **Continue**, **Authorize**.
-3. Obsidian opens by itself. If it asks whether you trust the author of this vault, click the button that trusts it and turns the plugins on.
+3. Obsidian opens by itself and asks "Do you trust the author of this vault?": click **Trust author and enable plugins** (the right button).
 
 Your notes are then in `Olympus Notes` in your home folder and update both ways every 10 minutes while Obsidian is open. No Obsidian
 account, no key to make by hand. Run the same line again any time: it carries on where it stopped and deletes nothing.
 (For Claude: `docs/mac/obsidian.sh`; its real-Mac test with made-up notes is `tests/mac_harness/obsidian_lab.sh`, which runs on GitHub
-for branches with `mac-notes` in the name (first run queued 12-28 20:30 ET, no result yet: read branch `lab-mac-notes-macos-latest`).
-Not covered there: his own sign-in and Apple's install window.)
+for branches with `mac-notes` in the name (12-28 21:22 ET on a real Intel Mac, macOS 15.8: installs, opens, a note goes
+each way within a minute at a 1-minute setting, a second run is fine; pictures on branch `lab-mac-notes-macos-15-intel`). Not covered there: his own sign-in and Apple's install window.)
 
 ## Your own notes (they reach Claude)
 
