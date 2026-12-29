@@ -1,0 +1,38 @@
+{
+ "2021-25": {
+  "lit": {
+   "n": 3056,
+   "avg": -7.0,
+   "reach_1R": 45.7,
+   "then_target": 14.8,
+   "avg_after_1R": 52.9,
+   "avg_never": -57.5
+  },
+  "twins": {
+   "n": 30500,
+   "avg": -3.0,
+   "reach_1R": 44.5,
+   "then_target": 17.5,
+   "avg_after_1R": 68.0,
+   "avg_never": -59.8
+  }
+ },
+ "2026": {
+  "lit": {
+   "n": 536,
+   "avg": 25.4,
+   "reach_1R": 46.3,
+   "then_target": 33.1,
+   "avg_after_1R": 156.5,
+   "avg_never": -87.5
+  },
+  "twins": {
+   "n": 5112,
+   "avg": -4.2,
+   "reach_1R": 45.0,
+   "then_target": 17.9,
+   "avg_after_1R": 92.7,
+   "avg_never": -83.6
+  }
+ }
+}
