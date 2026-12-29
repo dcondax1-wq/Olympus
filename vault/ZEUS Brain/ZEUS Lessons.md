@@ -71,8 +71,22 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-435 entries from docs/TESTED_AND_REJECTED.md, newest first.
+449 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-29 LIT-LITE, CORE-LIT and other LIT stop limits** · [[Zlarior (LIT)]]
+- **2026-12-28 NIGHT1228 momentum**
+- **2026-12-28 s-trend C8s**
+- **LEADS, not proven, paper log only**
+- **2026-12-28 night1228 orb, published opening-range breakouts at real fills ...**
+- **Same lane: Zarattini-Barbon-Aziz 2024 ATR-stop ORB 5 / 15 / 30 / 60 minutes, ...**
+- **2026-12-28 NIGHT meanrev, textbook mean reversion at 1 MNQ and real fills ...**
+- **12-28 Simple sweeps of PD / Asia / London / overnight / equal highs-lows, ...**
+- **12-28 Night sweep + New York turn over the midnight open, 48 versions: +$58 / ...**
+- **12-28 LIT without filters, 48 versions, raw-price target, 5m fills: -$35 / ...** · [[Zlarior (LIT)]]
+- **2026-12-29 night1228 methods, ten old rejects re-tested in textbook form ...**
+- **2026-12-29 the idea mill's gate passes 0% of planted edges up to PF 1.50 and 0 ...**
+- **2026-12-28 Day type / open type / first-hour read used to choose breakout, ...**
+- **2026-12-29 night1228 book + check**
 - **2026-12-28 Who earns by waiting on Kalshi** · [[Kalshi K8]]
 - **2026-12-28 Quoting both sides of Kalshi's 15-minute coin markets with our own ...** · [[Kalshi K8]]
 - **2026-12-28 Bitcoin 15-minute, a model trained on 5 years of windows against ...** · [[Kalshi K8]]

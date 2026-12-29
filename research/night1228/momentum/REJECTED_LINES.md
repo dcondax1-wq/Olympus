@@ -1,0 +1,5 @@
+Lines for docs/TESTED_AND_REJECTED.md (the lead adds them; this lane does not edit shared files)
+
+- 2026-12-28 NIGHT1228 momentum (`research/night1228/momentum/`, PREREG c0a993b4 + 3 addenda, 1 MNQ, $1.90 + 4 / 2 ticks, 18:00-15:55 session form; $/month 2021-25 / 2026): hourly Turtle 20/10 +13 / +972, Turtle 55/20 +46 / -322, 20/10 with 50/200 filter -64 / -16, 50/200 cross + 2 ATR stop +157 / +315 (4 of 9 neighbours), three-speed blend +17 / +903, vote of three speeds +16 / -14, daily 1/3/12-month momentum +104 / -475, long above the 200-day +152 / +60, daily Turtles -214 / -807 and -138 / -209, overnight drift +22 / +342, Gao -136 / -99 and -86 / -114. 0 of 13 alive.
+- 2026-12-28 s-trend C8s (hourly Turtle, WATCH since 12-22): the stop inside the entry bar was never checked and fills were 1 tick. At real fills +$13 to +$140 a month in 2021-25. Off WATCH.
+- LEADS, not proven, paper log only (`forward.py`): long NQ Sunday 18:00 to Monday 15:55 (+231 / +1,134); hourly 20/10 breakouts entered 09:30-15:55 only (+150 / +405, middle neighbour about +100 / +40).

@@ -1,0 +1,346 @@
+{
+ "every day (A = 0.10)": {
+  "worlds": 800,
+  "trades": 1186,
+  "breakout | gross | BS": {
+   "says_good": 3.1,
+   "random_makes_usd_a_trade": -0.18
+  },
+  "breakout | gross | LR": {
+   "says_good": 8.8,
+   "random_makes_usd_a_trade": -0.2
+  },
+  "breakout | gross | LS": {
+   "says_good": 4.2,
+   "random_makes_usd_a_trade": -0.15
+  },
+  "breakout | gross | M": {
+   "says_good": 4.8,
+   "random_makes_usd_a_trade": -0.18
+  },
+  "breakout | gross | SD": {
+   "says_good": 7.4,
+   "random_makes_usd_a_trade": -0.24
+  },
+  "breakout | gross | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 21.72
+  },
+  "breakout | gross | pnl": {
+   "pf": 1.002,
+   "usd_a_trade": -0.05
+  },
+  "breakout | net | BS": {
+   "says_good": 4.8,
+   "random_makes_usd_a_trade": -4.86
+  },
+  "breakout | net | LR": {
+   "says_good": 9.5,
+   "random_makes_usd_a_trade": -4.73
+  },
+  "breakout | net | LS": {
+   "says_good": 5.6,
+   "random_makes_usd_a_trade": -4.75
+  },
+  "breakout | net | M": {
+   "says_good": 4.8,
+   "random_makes_usd_a_trade": -4.74
+  },
+  "breakout | net | SD": {
+   "says_good": 9.1,
+   "random_makes_usd_a_trade": -4.83
+  },
+  "breakout | net | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 17.22
+  },
+  "breakout | net | pnl": {
+   "pf": 0.962,
+   "usd_a_trade": -4.61
+  },
+  "fade | gross | BS": {
+   "says_good": 8.6,
+   "random_makes_usd_a_trade": -0.5
+  },
+  "fade | gross | LR": {
+   "says_good": 11.2,
+   "random_makes_usd_a_trade": -0.27
+  },
+  "fade | gross | LS": {
+   "says_good": 8.5,
+   "random_makes_usd_a_trade": -0.33
+  },
+  "fade | gross | M": {
+   "says_good": 5.4,
+   "random_makes_usd_a_trade": -0.18
+  },
+  "fade | gross | SD": {
+   "says_good": 8.2,
+   "random_makes_usd_a_trade": -0.35
+  },
+  "fade | gross | SS": {
+   "says_good": 99.4,
+   "random_makes_usd_a_trade": -22.34
+  },
+  "fade | gross | pnl": {
+   "pf": 1.0,
+   "usd_a_trade": -0.32
+  },
+  "fade | net | BS": {
+   "says_good": 8.4,
+   "random_makes_usd_a_trade": -5.05
+  },
+  "fade | net | LR": {
+   "says_good": 11.1,
+   "random_makes_usd_a_trade": -4.75
+  },
+  "fade | net | LS": {
+   "says_good": 8.8,
+   "random_makes_usd_a_trade": -4.9
+  },
+  "fade | net | M": {
+   "says_good": 5.4,
+   "random_makes_usd_a_trade": -4.74
+  },
+  "fade | net | SD": {
+   "says_good": 10.5,
+   "random_makes_usd_a_trade": -4.84
+  },
+  "fade | net | SS": {
+   "says_good": 99.9,
+   "random_makes_usd_a_trade": -26.87
+  },
+  "fade | net | pnl": {
+   "pf": 0.96,
+   "usd_a_trade": -4.88
+  },
+  "planted breakout | gross | BS": {
+   "says_good": 89.9,
+   "random_makes_usd_a_trade": 2.09
+  },
+  "planted breakout | gross | LR": {
+   "says_good": 94.1,
+   "random_makes_usd_a_trade": 0.42
+  },
+  "planted breakout | gross | LS": {
+   "says_good": 89.0,
+   "random_makes_usd_a_trade": 2.56
+  },
+  "planted breakout | gross | M": {
+   "says_good": 94.6,
+   "random_makes_usd_a_trade": -0.19
+  },
+  "planted breakout | gross | SD": {
+   "says_good": 95.6,
+   "random_makes_usd_a_trade": 0.26
+  },
+  "planted breakout | gross | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 35.6
+  },
+  "planted breakout | gross | pnl": {
+   "pf": 1.278,
+   "usd_a_trade": 27.4
+  },
+  "planted breakout | net | BS": {
+   "says_good": 92.0,
+   "random_makes_usd_a_trade": -2.46
+  },
+  "planted breakout | net | LR": {
+   "says_good": 95.9,
+   "random_makes_usd_a_trade": -4.13
+  },
+  "planted breakout | net | LS": {
+   "says_good": 91.9,
+   "random_makes_usd_a_trade": -2.0
+  },
+  "planted breakout | net | M": {
+   "says_good": 94.6,
+   "random_makes_usd_a_trade": -4.75
+  },
+  "planted breakout | net | SD": {
+   "says_good": 96.0,
+   "random_makes_usd_a_trade": -4.24
+  },
+  "planted breakout | net | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 31.13
+  },
+  "planted breakout | net | pnl": {
+   "pf": 1.227,
+   "usd_a_trade": 22.86
+  }
+ },
+ "choosy (A = 0.60)": {
+  "worlds": 400,
+  "trades": 374,
+  "breakout | gross | BS": {
+   "says_good": 9.5,
+   "random_makes_usd_a_trade": -0.22
+  },
+  "breakout | gross | LR": {
+   "says_good": 8.0,
+   "random_makes_usd_a_trade": -0.14
+  },
+  "breakout | gross | LS": {
+   "says_good": 7.8,
+   "random_makes_usd_a_trade": 0.0
+  },
+  "breakout | gross | M": {
+   "says_good": 6.0,
+   "random_makes_usd_a_trade": -0.14
+  },
+  "breakout | gross | SD": {
+   "says_good": 2.2,
+   "random_makes_usd_a_trade": 0.43
+  },
+  "breakout | gross | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 134.38
+  },
+  "breakout | gross | pnl": {
+   "pf": 1.013,
+   "usd_a_trade": 0.16
+  },
+  "breakout | net | BS": {
+   "says_good": 10.8,
+   "random_makes_usd_a_trade": -4.66
+  },
+  "breakout | net | LR": {
+   "says_good": 8.2,
+   "random_makes_usd_a_trade": -4.53
+  },
+  "breakout | net | LS": {
+   "says_good": 8.2,
+   "random_makes_usd_a_trade": -4.42
+  },
+  "breakout | net | M": {
+   "says_good": 6.0,
+   "random_makes_usd_a_trade": -4.57
+  },
+  "breakout | net | SD": {
+   "says_good": 3.2,
+   "random_makes_usd_a_trade": -4.15
+  },
+  "breakout | net | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 130.05
+  },
+  "breakout | net | pnl": {
+   "pf": 0.974,
+   "usd_a_trade": -4.27
+  },
+  "fade | gross | BS": {
+   "says_good": 11.8,
+   "random_makes_usd_a_trade": -0.14
+  },
+  "fade | gross | LR": {
+   "says_good": 11.5,
+   "random_makes_usd_a_trade": -0.12
+  },
+  "fade | gross | LS": {
+   "says_good": 9.5,
+   "random_makes_usd_a_trade": -0.12
+  },
+  "fade | gross | M": {
+   "says_good": 6.0,
+   "random_makes_usd_a_trade": -0.14
+  },
+  "fade | gross | SD": {
+   "says_good": 6.2,
+   "random_makes_usd_a_trade": 0.3
+  },
+  "fade | gross | SS": {
+   "says_good": 100.0,
+   "random_makes_usd_a_trade": -134.03
+  },
+  "fade | gross | pnl": {
+   "pf": 1.007,
+   "usd_a_trade": -0.43
+  },
+  "fade | net | BS": {
+   "says_good": 11.5,
+   "random_makes_usd_a_trade": -4.51
+  },
+  "fade | net | LR": {
+   "says_good": 10.8,
+   "random_makes_usd_a_trade": -4.52
+  },
+  "fade | net | LS": {
+   "says_good": 10.5,
+   "random_makes_usd_a_trade": -4.58
+  },
+  "fade | net | M": {
+   "says_good": 6.0,
+   "random_makes_usd_a_trade": -4.57
+  },
+  "fade | net | SD": {
+   "says_good": 6.8,
+   "random_makes_usd_a_trade": -4.17
+  },
+  "fade | net | SS": {
+   "says_good": 100.0,
+   "random_makes_usd_a_trade": -138.42
+  },
+  "fade | net | pnl": {
+   "pf": 0.969,
+   "usd_a_trade": -4.86
+  },
+  "planted breakout | gross | BS": {
+   "says_good": 59.5,
+   "random_makes_usd_a_trade": 0.3
+  },
+  "planted breakout | gross | LR": {
+   "says_good": 55.2,
+   "random_makes_usd_a_trade": 0.55
+  },
+  "planted breakout | gross | LS": {
+   "says_good": 57.0,
+   "random_makes_usd_a_trade": 0.71
+  },
+  "planted breakout | gross | M": {
+   "says_good": 54.8,
+   "random_makes_usd_a_trade": -0.13
+  },
+  "planted breakout | gross | SD": {
+   "says_good": 38.0,
+   "random_makes_usd_a_trade": 1.44
+  },
+  "planted breakout | gross | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 155.78
+  },
+  "planted breakout | gross | pnl": {
+   "pf": 1.312,
+   "usd_a_trade": 28.97
+  },
+  "planted breakout | net | BS": {
+   "says_good": 61.0,
+   "random_makes_usd_a_trade": -4.15
+  },
+  "planted breakout | net | LR": {
+   "says_good": 59.0,
+   "random_makes_usd_a_trade": -3.94
+  },
+  "planted breakout | net | LS": {
+   "says_good": 61.0,
+   "random_makes_usd_a_trade": -3.72
+  },
+  "planted breakout | net | M": {
+   "says_good": 54.8,
+   "random_makes_usd_a_trade": -4.56
+  },
+  "planted breakout | net | SD": {
+   "says_good": 42.2,
+   "random_makes_usd_a_trade": -2.87
+  },
+  "planted breakout | net | SS": {
+   "says_good": 0.0,
+   "random_makes_usd_a_trade": 151.42
+  },
+  "planted breakout | net | pnl": {
+   "pf": 1.261,
+   "usd_a_trade": 24.54
+  }
+ }
+}

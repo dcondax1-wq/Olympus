@@ -1,0 +1,13 @@
+{
+ "sealed_at": "2026-12-29T04:35:18+00:00",
+ "sha256": {
+  "PREREG.md": "c19158e4b788d683de7365afe847cd106a13f472b90f65bc1c1ecd6df9c44a44",
+  "rules.py": "d8893c8961634eb6f3262c252ba7518643b0ac8a0d690663d1c319250c455bc4",
+  "exam.py": "9fe738e25185228b23bb337f879b82caf6dcfba0690c2f9f723ad5c4f11dc66e",
+  "clean.py": "1424a10231d43b8db2b9d08849ea52fcba86984e9f2be17f0bbd524a2c79f7d3",
+  "nt.py": "e22534418425eb449c8e18faabbbd3136b8201b9dbdf3511d88aeedeaf70c3ce",
+  "frozen.json": "76a15cd91f884fa65d1a8c8629f58f6022755e4efd16df0ba6bf00a2d456302c",
+  "events_2010_2021.csv": "2a827ea03e02c0118a858cdf0a64bba24815ccb40b3bc762df7a0d36b15d88ba",
+  "own_years.json": "86ec992bd9b12905fe83fdeff7aca3a712c5e512b4e9c4b951db09e774dc8ad8"
+ }
+}

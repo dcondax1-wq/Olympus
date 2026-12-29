@@ -1,0 +1,7 @@
+__pycache__/
+*.zst
+*.csv.gz
+RESULT*
+private/
+raw/
+root/

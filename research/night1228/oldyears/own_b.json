@@ -1,0 +1,72 @@
+{
+ "days": 253,
+ "first": "2026-01-02",
+ "last": "2026-12-23",
+ "verdict": "FAIL",
+ "marks": {
+  "money": true,
+  "three_of_four_years": false,
+  "beats_random": true
+ },
+ "p_money": 0.006149692515374231,
+ "p_random": 0.0009499525023748813,
+ "random_mean": -285,
+ "table": {
+  "all": {
+   "n": 134,
+   "days": 253,
+   "week": 2.6,
+   "win": 25,
+   "pf": 2.08,
+   "net": 6304.94,
+   "month": 523.33,
+   "a_trade": 47.05,
+   "drop": 1050,
+   "losing_months": "3/12"
+  },
+  "2026": {
+   "n": 134,
+   "days": 253,
+   "week": 2.6,
+   "win": 25,
+   "pf": 2.08,
+   "net": 6304.94,
+   "month": 523.33,
+   "a_trade": 47.05,
+   "drop": 1050,
+   "losing_months": "3/12"
+  }
+ },
+ "by_year": {
+  "2022": 0.0,
+  "2023": 0.0,
+  "2024": 0.0,
+  "2025": 0.0
+ },
+ "without_10_best": -23,
+ "worst_fills": 5928,
+ "one_minute_late": 4176,
+ "five_minute": {
+  "n": 83,
+  "days": 253,
+  "week": 1.6,
+  "win": 18,
+  "pf": 1.17,
+  "net": 853.76,
+  "month": 70.87,
+  "a_trade": 10.29,
+  "drop": 1298,
+  "losing_months": "6/12"
+ },
+ "p_better_than_5m": 9.99950002499875e-05,
+ "exits": {
+  "BE": 39,
+  "CUT_T15": 15,
+  "EOD": 9,
+  "STOP": 46,
+  "TARGET": 25
+ },
+ "own_exit_code_gives_the_same": "134 of 134",
+ "trades_fingerprint": "235ecb9de122d793",
+ "what": "LIT with live_model_lit.json on our own 2026 minutes, 1 MNQ, real fills, VIX target on the real contract price. Yardstick only: LIT was tuned on these months."
+}

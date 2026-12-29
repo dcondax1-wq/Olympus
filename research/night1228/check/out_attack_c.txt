@@ -1,0 +1,48 @@
+A     2021-25   edge x1.0  {'passes': 76, 'fails': 23, 'days_to_pass': 81, 'first_payout': 50, 'funded_lost_first': 16}
+A     2025-26   edge x1.0  {'passes': 52, 'fails': 48, 'days_to_pass': 44, 'first_payout': 28, 'funded_lost_first': 24}
+A     2021-25   edge x0.5  {'passes': 49, 'fails': 49, 'days_to_pass': 89, 'first_payout': 19, 'funded_lost_first': 21}
+A     2025-26   edge x0.5  {'passes': 38, 'fails': 62, 'days_to_pass': 46, 'first_payout': 15, 'funded_lost_first': 23}
+A     2021-25   edge x0.0  {'passes': 23, 'fails': 76, 'days_to_pass': 88, 'first_payout': 4, 'funded_lost_first': 15}
+A     2025-26   edge x0.0  {'passes': 25, 'fails': 75, 'days_to_pass': 46, 'first_payout': 7, 'funded_lost_first': 18}
+B     2021-25   edge x1.0  {'passes': 74, 'fails': 26, 'days_to_pass': 66, 'first_payout': 51, 'funded_lost_first': 19}
+B     2025-26   edge x1.0  {'passes': 53, 'fails': 47, 'days_to_pass': 36, 'first_payout': 26, 'funded_lost_first': 27}
+B     2021-25   edge x0.5  {'passes': 47, 'fails': 53, 'days_to_pass': 72, 'first_payout': 19, 'funded_lost_first': 24}
+B     2025-26   edge x0.5  {'passes': 37, 'fails': 63, 'days_to_pass': 34, 'first_payout': 12, 'funded_lost_first': 25}
+B     2021-25   edge x0.0  {'passes': 21, 'fails': 79, 'days_to_pass': 68, 'first_payout': 4, 'funded_lost_first': 16}
+B     2025-26   edge x0.0  {'passes': 24, 'fails': 76, 'days_to_pass': 31, 'first_payout': 4, 'funded_lost_first': 19}
+C     2021-25   edge x1.0  {'passes': 73, 'fails': 18, 'days_to_pass': 119, 'first_payout': 32, 'funded_lost_first': 9}
+C     2025-26   edge x1.0  {'passes': 64, 'fails': 35, 'days_to_pass': 69, 'first_payout': 40, 'funded_lost_first': 20}
+C     2021-25   edge x0.5  {'passes': 42, 'fails': 45, 'days_to_pass': 130, 'first_payout': 10, 'funded_lost_first': 11}
+C     2025-26   edge x0.5  {'passes': 46, 'fails': 54, 'days_to_pass': 75, 'first_payout': 20, 'funded_lost_first': 22}
+C     2021-25   edge x0.0  {'passes': 16, 'fails': 75, 'days_to_pass': 127, 'first_payout': 2, 'funded_lost_first': 7}
+C     2025-26   edge x0.0  {'passes': 26, 'fails': 73, 'days_to_pass': 73, 'first_payout': 7, 'funded_lost_first': 18}
+noise 2021-25   edge x1.0  {'passes': 61, 'fails': 15, 'days_to_pass': 145, 'first_payout': 13, 'funded_lost_first': 4}
+noise 2025-26   edge x1.0  {'passes': 50, 'fails': 44, 'days_to_pass': 104, 'first_payout': 17, 'funded_lost_first': 16}
+noise 2021-25   edge x0.5  {'passes': 34, 'fails': 38, 'days_to_pass': 151, 'first_payout': 3, 'funded_lost_first': 5}
+noise 2025-26   edge x0.5  {'passes': 33, 'fails': 62, 'days_to_pass': 103, 'first_payout': 7, 'funded_lost_first': 16}
+noise 2021-25   edge x0.0  {'passes': 15, 'fails': 65, 'days_to_pass': 147, 'first_payout': 1, 'funded_lost_first': 5}
+noise 2025-26   edge x0.0  {'passes': 21, 'fails': 77, 'days_to_pass': 100, 'first_payout': 3, 'funded_lost_first': 13}
+IBX   2021-25   edge x1.0  {'passes': 33, 'fails': 6, 'days_to_pass': 184, 'first_payout': 2, 'funded_lost_first': 0}
+IBX   2025-26   edge x1.0  {'passes': 66, 'fails': 18, 'days_to_pass': 131, 'first_payout': 22, 'funded_lost_first': 6}
+IBX   2021-25   edge x0.5  {'passes': 12, 'fails': 21, 'days_to_pass': 186, 'first_payout': 0, 'funded_lost_first': 0}
+IBX   2025-26   edge x0.5  {'passes': 46, 'fails': 34, 'days_to_pass': 141, 'first_payout': 10, 'funded_lost_first': 7}
+IBX   2021-25   edge x0.0  {'passes': 3, 'fails': 49, 'days_to_pass': 189, 'first_payout': 0, 'funded_lost_first': 0}
+IBX   2025-26   edge x0.0  {'passes': 27, 'fails': 54, 'days_to_pass': 145, 'first_payout': 4, 'funded_lost_first': 7}
+P     2021-25   edge x1.0  {'passes': 74, 'fails': 23, 'days_to_pass': 97, 'first_payout': 41, 'funded_lost_first': 14}
+P     2025-26   edge x1.0  {'passes': 57, 'fails': 43, 'days_to_pass': 52, 'first_payout': 29, 'funded_lost_first': 26}
+P     2021-25   edge x0.5  {'passes': 44, 'fails': 51, 'days_to_pass': 106, 'first_payout': 13, 'funded_lost_first': 17}
+P     2025-26   edge x0.5  {'passes': 40, 'fails': 60, 'days_to_pass': 51, 'first_payout': 14, 'funded_lost_first': 25}
+P     2021-25   edge x0.0  {'passes': 18, 'fails': 80, 'days_to_pass': 101, 'first_payout': 2, 'funded_lost_first': 11}
+P     2025-26   edge x0.0  {'passes': 27, 'fails': 73, 'days_to_pass': 47, 'first_payout': 6, 'funded_lost_first': 21}
+A 2021-25 {'mean_day': np.float64(24.8), 'sd_day': np.float64(234.9), 'worst_day': -693, 'worst_open': -723, 'days_open_below_1000': 0}
+A 2025-26 {'mean_day': np.float64(30.1), 'sd_day': np.float64(326.9), 'worst_day': -991, 'worst_open': -1551, 'days_open_below_1000': 2}
+B 2021-25 {'mean_day': np.float64(29.2), 'sd_day': np.float64(269.1), 'worst_day': -939, 'worst_open': -939, 'days_open_below_1000': 0}
+B 2025-26 {'mean_day': np.float64(35.7), 'sd_day': np.float64(408.0), 'worst_day': -913, 'worst_open': -1308, 'days_open_below_1000': 1}
+C 2021-25 {'mean_day': np.float64(16.9), 'sd_day': np.float64(174.5), 'worst_day': -693, 'worst_open': -693, 'days_open_below_1000': 0}
+C 2025-26 {'mean_day': np.float64(23.8), 'sd_day': np.float64(266.0), 'worst_day': -876, 'worst_open': -1153, 'days_open_below_1000': 1}
+noise 2021-25 {'mean_day': np.float64(12.3), 'sd_day': np.float64(157.7), 'worst_day': -581, 'worst_open': -581, 'days_open_below_1000': 0}
+noise 2025-26 {'mean_day': np.float64(11.9), 'sd_day': np.float64(213.3), 'worst_day': -657, 'worst_open': -694, 'days_open_below_1000': 0}
+IBX 2021-25 {'mean_day': np.float64(7.5), 'sd_day': np.float64(102.6), 'worst_day': -432, 'worst_open': -432, 'days_open_below_1000': 0}
+IBX 2025-26 {'mean_day': np.float64(13.8), 'sd_day': np.float64(158.1), 'worst_day': -490, 'worst_open': -698, 'days_open_below_1000': 0}
+P 2021-25 {'mean_day': np.float64(19.8), 'sd_day': np.float64(213.7), 'worst_day': -890, 'worst_open': -890, 'days_open_below_1000': 0}
+P 2025-26 {'mean_day': np.float64(25.7), 'sd_day': np.float64(321.5), 'worst_day': -890, 'worst_open': -890, 'days_open_below_1000': 0}

@@ -1,0 +1,59 @@
+{
+ "no edge": {
+  "by trade 20": {
+   "promoted": 47.0,
+   "dropped": 12.0
+  },
+  "by trade 60": {
+   "promoted": 68.2,
+   "dropped": 30.7
+  },
+  "by trade 100": {
+   "promoted": 68.7,
+   "dropped": 31.3
+  },
+  "by trade 250": {
+   "promoted": 68.7,
+   "dropped": 31.3
+  },
+  "one look at 250 trades, PF >= 1.10": 29.4
+ },
+ "PF 1.20": {
+  "by trade 20": {
+   "promoted": 58.0,
+   "dropped": 6.6
+  },
+  "by trade 60": {
+   "promoted": 80.5,
+   "dropped": 18.5
+  },
+  "by trade 100": {
+   "promoted": 81.0,
+   "dropped": 19.0
+  },
+  "by trade 250": {
+   "promoted": 81.0,
+   "dropped": 19.0
+  },
+  "one look at 250 trades, PF >= 1.10": 67.2
+ },
+ "PF 1.30": {
+  "by trade 20": {
+   "promoted": 64.7,
+   "dropped": 5.2
+  },
+  "by trade 60": {
+   "promoted": 86.3,
+   "dropped": 13.0
+  },
+  "by trade 100": {
+   "promoted": 86.7,
+   "dropped": 13.3
+  },
+  "by trade 250": {
+   "promoted": 86.7,
+   "dropped": 13.3
+  },
+  "one look at 250 trades, PF >= 1.10": 83.3
+ }
+}

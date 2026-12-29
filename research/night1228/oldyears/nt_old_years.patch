@@ -1,0 +1,258 @@
+diff --git a/.gitignore b/.gitignore
+index 9d606ee5..eea6f8cf 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -511,6 +511,7 @@ data/export_all/
+ data/export_all_tiny.json
+ data/nt_hist/
+ data/nt_hist_es/
++data/nt_hist_nq_old/
+ data/ltf/NQNT_1m.csv
+ data/private/
+ data/of_private/
+diff --git a/docs/EXPORT_ALL.md b/docs/EXPORT_ALL.md
+index b2d32718..28cfc1a8 100644
+--- a/docs/EXPORT_ALL.md
++++ b/docs/EXPORT_ALL.md
+@@ -12,7 +12,7 @@ places / changes / cancels an order, never arms, never touches NinjaTrader's inc
+ | 1 | GitHub sign-in | the click | Git Credential Manager's window opens the FIRST time only (browser or device code, as `dcondax1-wq`). The token stays in Windows' credential store; the export asks git for it each run and keeps it in memory only. If GitHub refuses that sign-in, the PC's saved "Olympus PC" token (tools/bat/GITHUB_TOKEN.bat) is tried next, also in the hourly run. |
+ | 2 | Private data repo `dcondax1-wq/olympus-data` | the click | Created PRIVATE if missing. Before EVERY upload GitHub is asked again: private + the owner's. Public / someone else's = nothing is uploaded. |
+ | 3 | History add-on (LE_HistoryGuard) into NinjaTrader | outside 01:50-16:00 ET weekdays (any time weekends), flat, NinjaTrader open | NinjaTrader compiles it by itself; proof = its status line with this build id within 10 min. No proof = the file is REMOVED again (or the older copy put back) and LE_TickRec / LE_Feed / LE_DepthRec are checked fresh again. |
+-| 4 | 1-minute history request | same | DATA_REQUEST.md: 18 NQ contracts (NQ 12-21 .. NQ 03-26, 2021-10-17 .. 2026-01-09) + the same ES contracts = 272 pieces of <= 14 days, NQ newest first. The add-on asks NinjaTrader's server one piece at a time, outside 02:00-16:05 ET. About 1-2 hours. |
++| 4 | 1-minute history request | same | DATA_REQUEST.md: 18 NQ contracts (NQ 12-21 .. NQ 03-26, 2021-10-17 .. 2026-01-09) + the same ES contracts = 272 pieces of <= 14 days, NQ newest first; after them the old years, NQ 12-21 back to NQ 06-10 (47 contracts, 362 pieces), into `data/nt_hist_nq_old/`, stopping after three contracts in a row without a bar. Whether NinjaTrader's server has any minutes before Oct 2021 is not known until it is asked. The add-on asks NinjaTrader's server one piece at a time, outside 02:00-16:05 ET. About 1-2 hours. |
+ | 5 | Order flow per minute | outside the window, flat | Every day the PC recorded (data/ticks, le_ticks, CHRONOS silver; book from data/depth, le_ticks\depth, le_depth), every root: m1 / fp1 / bk1 (below) + the existing 5m / 1m day summaries. |
+ | 6 | Bar files | the click | CHRONOS export, data/nt_bars, le_feed 1m / 5m, data/xmkt (never accounts.csv). |
+ | 7 | Raw NQ trades | outside the window, >= 8 GB free | newest days first, 400 MB cap (the summaries carry the order flow; raw trades are a bonus for exact sequencing). |
+diff --git a/tests/nt_stub/HistoryGuardBulkDriver.cs b/tests/nt_stub/HistoryGuardBulkDriver.cs
+index 6b8ac50f..839854ca 100644
+--- a/tests/nt_stub/HistoryGuardBulkDriver.cs
++++ b/tests/nt_stub/HistoryGuardBulkDriver.cs
+@@ -40,7 +40,8 @@ public static class HistoryGuardBulkDriver
+         DateTime today = new DateTime(2026, 12, 19);
+         Ok(LE_HistoryGuard.ParseBulkLine("NQ 12-21,2021-10-17,2021-10-30", today) != null, "bulk parse: 2021 line accepted (no 400-day limit)");
+         Ok(LE_HistoryGuard.ParseBulkLine("NQ 12-21,2021-10-17,2021-12-17", today) == null, "bulk refused: span over 31 days");
+-        Ok(LE_HistoryGuard.ParseBulkLine("NQ 12-18,2018-10-17,2018-10-20", today) == null, "bulk refused: before 2019");
++        Ok(LE_HistoryGuard.ParseBulkLine("NQ 09-10,2010-06-10,2010-06-23", today) != null, "bulk parse: 2010 line accepted (old years)");
++        Ok(LE_HistoryGuard.ParseBulkLine("NQ 12-09,2009-10-17,2009-10-20", today) == null, "bulk refused: before 2010");
+         Ok(LE_HistoryGuard.ParseBulkLine("ZZ 12-21,2021-10-17,2021-10-20", today) == null && LE_HistoryGuard.ParseBulkLine("NQ 11-21,2021-10-17,2021-10-20", today) == null
+            && LE_HistoryGuard.ParseBulkLine("NQ 03-27,2026-12-20,2026-12-22", today) == null && LE_HistoryGuard.ParseBulkLine("NQ 12-21,2021-10-20,2021-10-17", today) == null
+            && LE_HistoryGuard.ParseBulkLine("NQ 12-21,2021-10-17", today) == null, "bulk refused: other root, non-quarterly, future, reversed, 2 fields");
+diff --git a/tests/test_export_all.py b/tests/test_export_all.py
+index cc26da87..0ec2e468 100644
+--- a/tests/test_export_all.py
++++ b/tests/test_export_all.py
+@@ -132,6 +132,13 @@ def t_request(tmp):
+     check("b4. bulk file: 'v1bulk <id> <tag>' + the lines; tag = bulk_tag(id, body)", wrote and h[0] == "v1bulk"
+           and h[2] == EX.bulk_tag(h[1], body.strip()), head)
+     check("b5. the same lines again -> not rewritten (the add-on rereads only on change)", EX.write_bulk(ctx, ls) is False)
++    old = EX.old_contracts()
++    check("b12. old years: NQ 12-21's early weeks back to NQ 06-10, 47 contracts, newest first, no day twice with the main list", len(old) == 47
++          and old[0] == ("NQ 12-21", "2021-09-09", "2021-10-16") and old[1] == ("NQ 09-21", "2021-06-10", "2021-09-17")
++          and old[-1] == ("NQ 06-10", "2010-06-07", "2010-06-18"), (len(old), old[0], old[-1]))
++    ol = EX.old_lines(ctx)
++    check("b13. main list + old years fit the add-on's 800 lines, every old piece <= 14 days", len(ls + ol) <= 800 and ol[0].startswith("NQ 12-21,2021-09-09,")
++          and max((dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days for a, b in (x.split(",")[1:] for x in ol)) <= 13, len(ls + ol))
+     if shutil.which("mcs") and shutil.which("mono"):
+         out = os.path.join(tmp, "cs")
+         os.makedirs(out, exist_ok=True)
+@@ -310,6 +317,27 @@ def t_hist(tmp):
+           and rep["NQ 12-21"]["none"] == rep["NQ 12-21"]["pieces"] and "NONE from NinjaTrader's server for 12-21" in why, why)
+     check("d3. still waiting for the rest; % back is shown", st == "wait" and 0 < s["hist_pct"] < 100, (st, s.get("hist_pct")))
+     check("d4. NinjaTrader's file name parses in tools/nt_hist_1m (contract_of)", __import__("tools.nt_hist_1m", fromlist=["x"]).contract_of(f) == "NQH26")
++    # the old years: asked after the main list, kept apart, and no further back than 3 empty contracts in a row
++    lines = lambda: [x for x in open(os.path.join(nt, "le_chronos", "bulk_requests.txt")).read().split("\n")[1:] if x]
++    asked, ol = lines(), EX.old_lines(ctx)
++    check("d6. the old years stand after the main list in the request file", asked == ls + ol and ol[-1].startswith("NQ 06-10,"), (len(asked), asked[-1]))
++    names = [n for n, _a, _b in EX.old_contracts()]
++    for ln in ol:
++        n, p = names.index(ln.split(",")[0]), os.path.join(bd, EX.answer_base(ln))
++        if n in (0, 1, 4):                       # bars for NQ 12-21 (early weeks), 09-21 and, after two empty ones, 12-20
++            t = int(dt.datetime.fromisoformat(ln.split(",")[1]).replace(tzinfo=ET).timestamp()) + np.arange(50) * 60
++            pd.DataFrame({"time": t, "open": 9000.0, "high": 9001.0, "low": 8999.0, "close": 9000.5, "volume": 5}).to_csv(p + ".csv", index=False)
++        elif n < 10:
++            open(p + ".none", "w").write("v1 no 1-minute bars\n")
++    main_files = sorted(os.listdir(ctx.hist_nq))
++    st, why = EX.stage_hist(ctx, s)
++    got = sorted(f for f in os.listdir(ctx.hist_old) if f.endswith(".csv"))
++    check("d7. old bars land in their own folder, the main folder (and so the verdict) is untouched", got == ["NQ_09-21_1m.csv", "NQ_12-20_1m.csv", "NQ_12-21_1m.csv"]
++          and sorted(os.listdir(ctx.hist_nq)) == main_files and "older years: 3 contracts with bars" in why, (got, why))
++    last = lines()[-1].split(",")[0]
++    check("d8. three empty contracts in a row -> nothing older is asked any more; one or two empty ones do not stop it", last == names[7], (last, names[7]))
++    up = [r for r, _p in EX.staged_files(ctx)]
++    check("d9. the upload carries them as hist/NQ_OLD/ (data_pull_private installs data/nt_hist_nq_old)", "hist/NQ_OLD/NQ_12-20_1m.csv.gz" in up, up[:3])
+     ctx = mkctx(tmp, c, nt=os.path.join(tmp, "nt_d5"), work=os.path.join(tmp, "w_d5"))
+     s2 = EX.load_state(ctx)
+     s2["stages"]["nt"] = {"st": "fail"}
+@@ -491,7 +519,8 @@ def t_push(tmp):
+     root2 = os.path.join(tmp, "root_h")
+     n = DP.install(clone2, v["manifest"], root=root2)
+     check("h2. installed: data/nt_hist/NQ_03-26_1m.csv (unzipped, nt_hist_1m reads it), ofx under data/of_private",
+-          os.path.exists(os.path.join(root2, "data", "nt_hist", "NQ_03-26_1m.csv")) and n["hist"] == 1
++          os.path.exists(os.path.join(root2, "data", "nt_hist", "NQ_03-26_1m.csv")) and n["hist"] == 4
++          and os.path.exists(os.path.join(root2, "data", "nt_hist_nq_old", "NQ_12-20_1m.csv"))      # 1 main + 3 old-years files
+           and os.path.exists(os.path.join(root2, "data", "of_private", "ofx", "NQ", "2026-12", "NQ_2026-12-17_fp1.csv.gz")), n)
+     check("h3. loaders find the day", "2026-12-17" in DP.days("NQ", base=os.path.join(root2, "data", "of_private"))
+           and DP.load_m1("NQ", "2026-12-17", base=os.path.join(root2, "data", "of_private")) is not None)
+diff --git a/tools/export_all.py b/tools/export_all.py
+index e0dd470f..daff3d24 100644
+--- a/tools/export_all.py
++++ b/tools/export_all.py
+@@ -76,6 +76,8 @@ TOTAL_BUDGET = 1500 * 1024 * 1024    # the whole private repo
+ RAW_BUDGET = 400 * 1024 * 1024       # raw NQ trades: only this much (and only what the total leaves)
+ MIN_FREE_GB = 3.0                    # no export write under this (engine/tick_retention empties tick days at 2.5 GB free)
+ RAW_MIN_FREE_GB = 8.0                # raw trades only with this much free (the staging copy doubles them)
++OLD_FIRST = dt.date(2010, 6, 7)       # the old years (exam research/night1228/oldyears): NQ contracts back to NQ 06-10, asked after the main list
++OLD_EMPTY_STOP = 3                   # so many contracts in a row without one bar = the server has nothing older: stop asking backwards
+ CHUNK_DAYS = 14                      # one BarsRequest = <= 14 calendar days of 1-minute bars (~19k bars)
+ COMPILE_WAIT_S = 600                 # proof of the compile: the guard's status line with this build within 10 minutes
+ ROLLBACK_WAIT_S = 300                # after a removal: the other add-ons' status lines fresh again within 5 minutes
+@@ -242,6 +244,7 @@ class Ctx:
+         self.token_src = ""                   # which sign-in stage_auth kept: gcm / gcm-any / token ("" = none yet)
+         self.deadline = self.now() + float(budget_s)
+         self.hist_nq, self.hist_es = hist_dirs or (os.path.join(root, "data", "nt_hist"), os.path.join(root, "data", "nt_hist_es"))
++        self.hist_old = os.path.join(os.path.dirname(self.hist_nq), "nt_hist_nq_old")   # apart from hist_nq: the verdict reads that folder
+         self.tick_dir = tick_dir or os.path.join(root, "data", "ticks")
+         self.depth_dir = depth_dir or os.path.join(root, "data", "depth")
+         self.chronos_dir = chronos_dir or _chronos_dir(root)
+@@ -958,6 +961,36 @@ def bulk_lines(with_es: bool = True) -> list:
+     return out
+ 
+ 
++def old_contracts() -> list:
++    """NQ 12-21 (the weeks before the main list) back to NQ 06-10, newest first: [(nt_name, from, to)]. Each one from 8 days before
++    the previous contract's expiry (both sides of the gap, like the main list) to its own expiry, the third Friday."""
++    exp = []
++    for y in range(2010, 2022):
++        for m in (3, 6, 9, 12):
++            d = dt.date(y, m, 15)
++            exp.append((f"NQ {m:02d}-{y % 100:02d}", d + dt.timedelta(days=(4 - d.weekday()) % 7)))
++    first = min(dt.date.fromisoformat(c["download_from"]) for c in contracts())
++    out = []
++    for (_n, before), (name, e) in zip(exp, exp[1:]):
++        a, b = max(OLD_FIRST, before - dt.timedelta(days=8)), min(e, first - dt.timedelta(days=1))
++        if a <= b:
++            out.append((name, a.isoformat(), b.isoformat()))
++    return out[::-1]
++
++
++def old_lines(ctx) -> list:
++    """The old years' request lines; ends after OLD_EMPTY_STOP contracts in a row for which NinjaTrader answered 'none' to every piece."""
++    bd = os.path.join(ctx.nt, "le_chronos", "bulk")
++    out, empty = [], 0
++    for name, a, b in old_contracts():
++        ls = [f"{name},{x},{y}" for x, y in chunks(a, b)]
++        out += ls
++        empty = empty + 1 if all(os.path.exists(os.path.join(bd, answer_base(ln) + ".none")) for ln in ls) else 0
++        if empty >= OLD_EMPTY_STOP:
++            break
++    return out
++
++
+ def answer_base(line: str) -> str:
+     name, a, b = line.split(",")
+     root, mmyy = name.split(" ")
+@@ -990,7 +1023,7 @@ def _touch_bulk(ctx) -> None:
+         pass
+ 
+ 
+-def hist_collect(ctx, lines: list) -> dict:
++def hist_collect(ctx, lines: list, out_dir_: str | None = None) -> dict:
+     """Bulk answers -> data/nt_hist/NQ_<MM-YY>_1m.csv (+ data/nt_hist_es/ES_...): per contract bars / pieces, honestly."""
+     import pandas as pd
+     bd = os.path.join(ctx.nt, "le_chronos", "bulk") if ctx.nt else ""
+@@ -1008,7 +1041,7 @@ def hist_collect(ctx, lines: list) -> dict:
+     for name, r in rep.items():
+         files = r.pop("files")
+         root, mmyy = name.split(" ")
+-        out_dir = ctx.hist_nq if root == "NQ" else ctx.hist_es
++        out_dir = out_dir_ or (ctx.hist_nq if root == "NQ" else ctx.hist_es)
+         out = os.path.join(out_dir, f"{root}_{mmyy}_1m.csv")
+         if not files:
+             continue
+@@ -1072,20 +1105,24 @@ def stage_hist(ctx, s) -> tuple:
+     if in_freeze(ctx.now()):
+         return "queued", "trading hours (01:50-16:00 ET): queued for tonight"
+     nt = (s["stages"].get("nt") or {}).get("st")
+-    lines = bulk_lines()
++    lines, old = bulk_lines(), old_lines(ctx)
+     if nt == "done":
+         if retry_nones(ctx, s):
+             _touch_bulk(ctx)
+-        if write_bulk(ctx, lines):
++        if write_bulk(ctx, lines + old):       # the old years last: they never delay the main list or its verdict
+             ctx.say(f"  [OK]   1-minute history asked: {len(lines)} pieces (NQ newest first, then ES); NinjaTrader answers one at a "
+                     "time outside 02:00-16:05 ET")
+     rep = hist_collect(ctx, lines)
+     s["hist"] = {k: {kk: vv for kk, vv in v.items()} for k, v in rep.items()}
++    s["hist_old"] = hist_collect(ctx, old, ctx.hist_old)
++    _write_json(os.path.join(ctx.work, "hist_old_report.json"), s["hist_old"])
+     _write_json(os.path.join(ctx.work, "hist_report.json"), rep)
+     total = sum(r["pieces"] for r in rep.values())
+     back = sum(r["csv"] + r["none"] for r in rep.values())
+     s["hist_pct"] = round(100.0 * back / max(1, total))
+     words = f"{back} of {total} pieces back ({hist_words(rep, 'NQ')})"
++    if any(r["csv"] + r["none"] for r in s["hist_old"].values()):
++        words += f"; older years: {sum(r['bars'] > 0 for r in s['hist_old'].values())} contracts with bars"
+     if back >= total:
+         return "done", words
+     if nt == "done" and s.get("hist_back_last") == back:
+@@ -1496,7 +1533,7 @@ def _kind(path: str) -> dict:
+         d["day"] = m.group(1)
+     m = re.search(r"_(\d{2}-\d{2})_1m", path)
+     if parts[0] == "hist" and m:
+-        d["contract"] = parts[1] + " " + m.group(1)
++        d["contract"] = parts[1][:2] + " " + m.group(1)
+     return d
+ 
+ 
+@@ -1510,8 +1547,8 @@ def staged_files(ctx) -> list:
+                 continue
+             p = os.path.join(dp, f)
+             out.append((os.path.relpath(p, base).replace(os.sep, "/"), p))
+-    for root, d in (("NQ", ctx.hist_nq), ("ES", ctx.hist_es)):
+-        for p in sorted(glob.glob(os.path.join(d, f"{root}_*_1m.csv"))):
++    for root, d in (("NQ", ctx.hist_nq), ("ES", ctx.hist_es), ("NQ_OLD", ctx.hist_old)):
++        for p in sorted(glob.glob(os.path.join(d, f"{root[:2]}_*_1m.csv"))):
+             out.append((f"hist/{root}/{os.path.basename(p)}.gz", p))
+     rp = os.path.join(ctx.work, "hist_report.json")
+     if os.path.exists(rp):
+diff --git a/tools/ninjascript/LE_HistoryGuard.cs b/tools/ninjascript/LE_HistoryGuard.cs
+index 162bcbc6..5446020d 100644
+--- a/tools/ninjascript/LE_HistoryGuard.cs
++++ b/tools/ninjascript/LE_HistoryGuard.cs
+@@ -27,7 +27,7 @@
+ //     answer  le_chronos\bulk\<ROOT>_<MM-YY>_<from>_<to>_1m.csv   (same layout as a guard answer) or .none (one line: why)
+ // <tag> = the first 16 hex of SHA-256("LE_BULK_V1\n" + id + "\n" + the request lines joined by "\n"): a whole, untouched file
+ // written by tools/export_all.py (a TAG against torn / hand-edited files, not a secret). A wrong tag = the whole file is ignored.
+-// What the tag lifts: the 400-day age limit (bulk dates back to 2019-01-01) and the 60-a-file cap (up to 800 lines). What stays:
++// What the tag lifts: the 400-day age limit (bulk dates back to 2010-01-01) and the 60-a-file cap (up to 800 lines). What stays:
+ // ONE request at a time (guard requests first), the same time window, at most 31 days per line, NQ / MNQ / ES / MES quarterly
+ // contracts only, the 10-minute timeout, and its own disk guard: no bulk answer is written under 3 GB free or once le_chronos\bulk
+ // holds 600 MB. A bulk answer is kept (never asked again); Python deletes a .none to ask again.
+@@ -62,7 +62,7 @@ namespace NinjaTrader.NinjaScript.AddOns
+ {
+     public class LE_HistoryGuard : AddOnBase
+     {
+-        public const string LE_BUILD = "115f6d4dfa";
++        public const string LE_BUILD = "8dbd44afcd";
+         private const string TradingHoursName = "CME US Index Futures ETH";
+         private const int MaxRequests = 60;
+         private const int MaxAgeDays = 400;
+@@ -75,7 +75,7 @@ namespace NinjaTrader.NinjaScript.AddOns
+         private static long MinFreeBytes = 10L * 1024 * 1024 * 1024;
+         private const int MaxBulkLines = 800;
+         private const int MaxBulkSpanDays = 31;
+-        private static readonly DateTime BulkOldest = new DateTime(2019, 1, 1);
++        private static readonly DateTime BulkOldest = new DateTime(2010, 1, 1);
+         private static long BulkMinFree = 3L * 1024 * 1024 * 1024;
+         private static long BulkMaxBytes = 600L * 1024 * 1024;
+         private static Func<DateTime> UtcNow = delegate { return DateTime.UtcNow; };   // the clock (a test driver swaps it)
+@@ -276,7 +276,7 @@ namespace NinjaTrader.NinjaScript.AddOns
+             }
+         }
+ 
+-        // one bulk line "NQ 12-21,2021-10-17,2021-10-30" -> a request, or null (format, root, month, span > 31 days, before 2019, future)
++        // one bulk line "NQ 12-21,2021-10-17,2021-10-30" -> a request, or null (format, root, month, span > 31 days, before 2010, future)
+         public static object ParseBulkLine(string line, DateTime todayEt)
+         {
+             try

@@ -1,0 +1,369 @@
+{
+ "clocks": 182,
+ "find_days": 78,
+ "new_days": 27,
+ "shrink all clocks": {
+  "clocks": 182,
+  "slope": 0.139,
+  "spread_find": 0.0735,
+  "spread_if_all_luck": 0.0578,
+  "real_part_of_spread": 0.387
+ },
+ "shrink without the six legs found": {
+  "clocks": 176,
+  "slope": 0.039,
+  "spread_find": 0.0635,
+  "spread_if_all_luck": 0.0578,
+  "real_part_of_spread": 0.178
+ },
+ "shrink only strong clocks (z>=2 in FIND, not the six)": {
+  "clocks": 15,
+  "slope": -0.208,
+  "spread_find": 0.1421,
+  "spread_if_all_luck": 0.0577,
+  "real_part_of_spread": 0.835
+ },
+ "legs": {
+  "GOLD 05:15 DOWN": {
+   "find_n": 78,
+   "find_won": 0.769,
+   "new_n": 27,
+   "new_won": 0.556,
+   "z_new": 0.58
+  },
+  "GOLD 16:45 UP": {
+   "find_n": 78,
+   "find_won": 0.705,
+   "new_n": 24,
+   "new_won": 0.792,
+   "z_new": 2.86
+  },
+  "SILVER 16:45 UP": {
+   "find_n": 78,
+   "find_won": 0.744,
+   "new_n": 24,
+   "new_won": 0.625,
+   "z_new": 1.22
+  },
+  "SILVER 05:15 DOWN": {
+   "find_n": 78,
+   "find_won": 0.641,
+   "new_n": 27,
+   "new_won": 0.519,
+   "z_new": 0.19
+  },
+  "SILVER 16:00 DOWN": {
+   "find_n": 78,
+   "find_won": 0.744,
+   "new_n": 24,
+   "new_won": 0.458,
+   "z_new": -0.41
+  },
+  "GOLD 16:00 DOWN": {
+   "find_n": 78,
+   "find_won": 0.654,
+   "new_n": 24,
+   "new_won": 0.583,
+   "z_new": 0.82
+  }
+ },
+ "live 3": {
+  "find": [
+   0.7393,
+   234
+  ],
+  "new": [
+   0.6533,
+   75
+  ],
+  "share of the FIND surplus over a coin that was still there in NEW": 0.641
+ },
+ "luck bar FIND": {
+  "clocks": 192,
+  "best_by_luck_95": 3.62,
+  "legs": {
+   "GOLD 05:15": {
+    "z": 4.76,
+    "rank": 2,
+    "luck_best_as_good": 0.0003
+   },
+   "GOLD 16:45": {
+    "z": 3.62,
+    "rank": 6,
+    "luck_best_as_good": 0.0553
+   },
+   "SILVER 16:45": {
+    "z": 4.3,
+    "rank": 5,
+    "luck_best_as_good": 0.0027
+   },
+   "SILVER 05:15": {
+    "z": 2.49,
+    "rank": 16,
+    "luck_best_as_good": 0.9467
+   },
+   "SILVER 16:00": {
+    "z": 4.3,
+    "rank": 4,
+    "luck_best_as_good": 0.0027
+   },
+   "GOLD 16:00": {
+    "z": 2.72,
+    "rank": 12,
+    "luck_best_as_good": 0.7752
+   }
+  },
+  "live3_mean_z": 4.23,
+  "luck_best3_as_good": 0.0,
+  "top8": [
+   [
+    "SILVER",
+    "17:00",
+    "UP",
+    43,
+    5.03
+   ],
+   [
+    "GOLD",
+    "05:15",
+    "DOWN",
+    78,
+    -4.76
+   ],
+   [
+    "GOLD",
+    "17:00",
+    "UP",
+    43,
+    4.73
+   ],
+   [
+    "SILVER",
+    "16:00",
+    "DOWN",
+    78,
+    -4.3
+   ],
+   [
+    "SILVER",
+    "16:45",
+    "UP",
+    78,
+    4.3
+   ],
+   [
+    "GOLD",
+    "16:45",
+    "UP",
+    78,
+    3.62
+   ],
+   [
+    "SILVER",
+    "20:45",
+    "DOWN",
+    71,
+    -2.97
+   ],
+   [
+    "SILVER",
+    "07:00",
+    "UP",
+    78,
+    2.94
+   ]
+  ]
+ },
+ "luck bar NEW": {
+  "clocks": 182,
+  "best_by_luck_95": 3.27,
+  "legs": {
+   "GOLD 05:15": {
+    "z": 0.58,
+    "rank": 97,
+    "luck_best_as_good": 1.0
+   },
+   "GOLD 16:45": {
+    "z": 2.86,
+    "rank": 3,
+    "luck_best_as_good": 0.5112
+   },
+   "SILVER 16:45": {
+    "z": 1.22,
+    "rank": 41,
+    "luck_best_as_good": 1.0
+   },
+   "SILVER 05:15": {
+    "z": 0.19,
+    "rank": 166,
+    "luck_best_as_good": 1.0
+   },
+   "SILVER 16:00": {
+    "z": -0.41,
+    "rank": 129,
+    "luck_best_as_good": 1.0
+   },
+   "GOLD 16:00": {
+    "z": 0.82,
+    "rank": 70,
+    "luck_best_as_good": 1.0
+   }
+  },
+  "live3_mean_z": 1.55,
+  "luck_best3_as_good": 1.0,
+  "top8": [
+   [
+    "GOLD",
+    "10:15",
+    "DOWN",
+    27,
+    -2.89
+   ],
+   [
+    "SILVER",
+    "05:45",
+    "UP",
+    27,
+    2.89
+   ],
+   [
+    "GOLD",
+    "16:45",
+    "UP",
+    24,
+    2.86
+   ],
+   [
+    "GOLD",
+    "08:30",
+    "DOWN",
+    27,
+    -2.5
+   ],
+   [
+    "GOLD",
+    "10:00",
+    "DOWN",
+    27,
+    -2.5
+   ],
+   [
+    "SILVER",
+    "10:00",
+    "DOWN",
+    27,
+    -2.5
+   ],
+   [
+    "SILVER",
+    "18:30",
+    "DOWN",
+    21,
+    -2.4
+   ],
+   [
+    "GOLD",
+    "14:30",
+    "UP",
+    25,
+    2.2
+   ]
+  ]
+ },
+ "luck bar ALL": {
+  "clocks": 182,
+  "best_by_luck_95": 3.61,
+  "legs": {
+   "GOLD 05:15": {
+    "z": 4.39,
+    "rank": 2,
+    "luck_best_as_good": 0.0005
+   },
+   "GOLD 16:45": {
+    "z": 4.55,
+    "rank": 1,
+    "luck_best_as_good": 0.0003
+   },
+   "SILVER 16:45": {
+    "z": 4.36,
+    "rank": 3,
+    "luck_best_as_good": 0.0005
+   },
+   "SILVER 05:15": {
+    "z": 2.24,
+    "rank": 12,
+    "luck_best_as_good": 0.99
+   },
+   "SILVER 16:00": {
+    "z": 3.56,
+    "rank": 4,
+    "luck_best_as_good": 0.0573
+   },
+   "GOLD 16:00": {
+    "z": 2.77,
+    "rank": 6,
+    "luck_best_as_good": 0.6355
+   }
+  },
+  "live3_mean_z": 4.43,
+  "luck_best3_as_good": 0.0,
+  "top8": [
+   [
+    "GOLD",
+    "16:45",
+    "UP",
+    102,
+    4.55
+   ],
+   [
+    "GOLD",
+    "05:15",
+    "DOWN",
+    105,
+    -4.39
+   ],
+   [
+    "SILVER",
+    "16:45",
+    "UP",
+    102,
+    4.36
+   ],
+   [
+    "SILVER",
+    "16:00",
+    "DOWN",
+    102,
+    -3.56
+   ],
+   [
+    "SILVER",
+    "20:45",
+    "DOWN",
+    92,
+    -2.92
+   ],
+   [
+    "GOLD",
+    "16:00",
+    "DOWN",
+    102,
+    -2.77
+   ],
+   [
+    "GOLD",
+    "14:45",
+    "UP",
+    102,
+    2.57
+   ],
+   [
+    "GOLD",
+    "16:15",
+    "DOWN",
+    102,
+    -2.57
+   ]
+  ]
+ }
+}

@@ -1,0 +1,62 @@
+{
+ "R1": {
+  "mine": 25329,
+  "harness": 25329,
+  "missing": 0,
+  "differ": 0
+ },
+ "R2": {
+  "mine": 12696,
+  "harness": 12696,
+  "missing": 0,
+  "differ": 0
+ },
+ "R3": {
+  "mine": 6967,
+  "harness": 6967,
+  "missing": 0,
+  "differ": 0
+ },
+ "R4": {
+  "mine": 7189,
+  "harness": 7189,
+  "missing": 0,
+  "differ": 0
+ },
+ "R5": {
+  "mine": 2651,
+  "harness": 2651,
+  "missing": 0,
+  "differ": 0
+ },
+ "R6": {
+  "mine": 9135,
+  "harness": 9135,
+  "missing": 0,
+  "differ": 0
+ },
+ "R7": {
+  "mine": 18660,
+  "harness": 18660,
+  "missing": 0,
+  "differ": 0
+ },
+ "R8": {
+  "mine": 3947,
+  "harness": 3947,
+  "missing": 0,
+  "differ": 0
+ },
+ "R9": {
+  "mine": 11264,
+  "harness": 11264,
+  "missing": 0,
+  "differ": 0
+ },
+ "R10": {
+  "mine": 2859,
+  "harness": 2859,
+  "missing": 0,
+  "differ": 0
+ }
+}

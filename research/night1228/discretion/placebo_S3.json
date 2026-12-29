@@ -1,0 +1,106 @@
+{
+ "trades": 861,
+ "no_later_day": 0,
+ "moved 1-20 days later, random side": {
+  "2021-25": {
+   "real": 15953,
+   "random_mean": -1124,
+   "p": 0.0062,
+   "real_before_costs": 19176,
+   "random_before_costs": 2118,
+   "random_before_costs_a_trade": 3.02
+  },
+  "26H1": {
+   "real": -1154,
+   "random_mean": -453,
+   "p": 0.5914,
+   "real_before_costs": -768,
+   "random_before_costs": -67,
+   "random_before_costs_a_trade": -0.79
+  },
+  "26H2": {
+   "real": 3006,
+   "random_mean": 23,
+   "p": 0.1857,
+   "real_before_costs": 3354,
+   "random_before_costs": 371,
+   "random_before_costs_a_trade": 4.88
+  },
+  "all": {
+   "real": 17805,
+   "random_mean": -1554,
+   "p": 0.007,
+   "real_before_costs": 21762,
+   "random_before_costs": 2422,
+   "random_before_costs_a_trade": 2.81
+  }
+ },
+ "same day and time, random side": {
+  "2021-25": {
+   "real": 15953,
+   "random_mean": -3546,
+   "p": 0.0007,
+   "real_before_costs": 19176,
+   "random_before_costs": -305,
+   "random_before_costs_a_trade": -0.44
+  },
+  "26H1": {
+   "real": -1154,
+   "random_mean": -2272,
+   "p": 0.3499,
+   "real_before_costs": -768,
+   "random_before_costs": -1885,
+   "random_before_costs_a_trade": -22.44
+  },
+  "26H2": {
+   "real": 3006,
+   "random_mean": -772,
+   "p": 0.1437,
+   "real_before_costs": 3354,
+   "random_before_costs": -422,
+   "random_before_costs_a_trade": -5.55
+  },
+  "all": {
+   "real": 17805,
+   "random_mean": -6590,
+   "p": 0.0007,
+   "real_before_costs": 21762,
+   "random_before_costs": -2612,
+   "random_before_costs_a_trade": -3.03
+  }
+ },
+ "same day, random time and side": {
+  "2021-25": {
+   "real": 15953,
+   "random_mean": -484,
+   "p": 0.0035,
+   "real_before_costs": 19176,
+   "random_before_costs": 2762,
+   "random_before_costs_a_trade": 3.94
+  },
+  "26H1": {
+   "real": -1154,
+   "random_mean": -462,
+   "p": 0.5896,
+   "real_before_costs": -768,
+   "random_before_costs": -76,
+   "random_before_costs_a_trade": -0.91
+  },
+  "26H2": {
+   "real": 3006,
+   "random_mean": -721,
+   "p": 0.1335,
+   "real_before_costs": 3354,
+   "random_before_costs": -371,
+   "random_before_costs_a_trade": -4.88
+  },
+  "all": {
+   "real": 17805,
+   "random_mean": -1667,
+   "p": 0.0052,
+   "real_before_costs": 21762,
+   "random_before_costs": 2315,
+   "random_before_costs_a_trade": 2.69
+  }
+ }
+}
