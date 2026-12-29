@@ -22,7 +22,7 @@ import cross_core as cc  # noqa: E402
 
 SRC = os.path.join(cc.ROOT, "research", "night1228", "cash", "cash.json")
 OUT = os.path.join(cc.OUT, "cash.json")
-SHORT = {"local-shifts": "Paid local shifts", "wells-500": "Wells Fargo offer", "sell-own": "Sell your things", "chase-175": "Chase, no paycheck", "credit-union-350": "Credit union offer", "capitalone-250": "Capital One offer",
+SHORT = {"site-testing": "Test websites", "local-shifts": "Paid local shifts", "wells-500": "Wells Fargo offer", "sell-own": "Sell your things", "chase-175": "Chase, no paycheck", "credit-union-350": "Credit union offer", "capitalone-250": "Capital One offer",
          "chase-400": "Chase, with paychecks", "school-sub": "School substitute", "tech-help": "Tech help at home", "unclaimed": "Lost money search", "paid-research": "Paid interviews", "ai-rating": "AI rating work",
          "truist-500": "Truist offer", "medical-study": "Paid health study", "snow-list": "Snow shoveling", "cut-waste": "Cancel unused things", "class-action": "Court settlements", "sheet-report": "Report build job", "trading-tools": "Chart tool fixes", "webull-160": "Webull gift card", "coinbase-100": "Coinbase gift card"}
 WORDS = [(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [AP]M: ", ""), (r": Instawork app$", " in the Instawork app"), (r",? and you said no trades: skip it unless you decide otherwise", ": skip it if you want no trades"),

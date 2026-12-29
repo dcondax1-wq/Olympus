@@ -1,54 +1,53 @@
 {
- "made": "2026-12-29T11:00:00+00:00",
+ "made": "2026-12-29T13:00:00+00:00",
  "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Bank rows use the slow end: time to meet the rule plus the longest payout time, so most show $0 by day 60. One paycheck cannot feed four offers: see bank_plan. Nothing here needs a loan or a bet.",
  "rows": [
   {
-   "id": "local-shifts",
-   "name": "Paid shifts: Instawork app, plus a stock-counting or temp job",
-   "kind": "local work",
+   "id": "site-testing",
+   "name": "Test websites and apps from home, on your own devices",
+   "kind": "online work with Claude",
    "usd30_low": 0,
-   "usd30_likely": 700,
-   "usd30_high": 1600,
-   "usd60_likely": 1800,
-   "days_to_cash": 17,
-   "hours": 45,
-   "upfront_usd": 0,
-   "chance_pct": 55,
+   "usd30_likely": 0,
+   "usd30_high": 500,
+   "usd60_likely": 200,
+   "days_to_cash": 40,
+   "hours": 20,
+   "upfront_usd": 30,
+   "chance_pct": 45,
    "needs": [
-    "Free days or evenings",
-    "A way to get there",
-    "Right to work in the US, and a photo ID",
-    "A friend over 18 to look at your papers in person"
+    "A free Upwork account in your own name",
+    "A real phone, tablet and computer",
+    "About 15 bids, around $30 in all"
    ],
-   "risk": "We have not seen one open Instawork shift near you: the cards on its page lead to other companies' own job ads. New workers see fewer shifts at first. Instant pay takes a 5% fee, so plan on the free weekly pay. Never pay a fee to get a job.",
+   "risk": "A new account has no reviews, so the first job is the hardest. Bids cost money: stop after about 15 if nobody hires you. Many posts also want an Android phone. Say yes when a client asks if AI is used, and skip posts that say no AI.",
    "steps": [
-    "Install Instawork, finish the ID check, then the W-2 papers the same day",
-    "Take the first shift at $17 or more within 20 minutes' drive",
-    "Same week: apply for a stock-counting job and call a temp agency, so the hours don't depend on one app"
+    "Make a free Upwork account and paste the title, the text and the sample report",
+    "Connect Upwork to Claude, so it can find posts and write the bids for your OK",
+    "Check every finding on your own devices before the client gets it"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Instawork help: W-2 shifts, papers and weekly pay",
-     "u": "https://help.instawork.com/en/articles/3300620-w-2-shifts-are-here",
+     "t": "UpHunt: which job types grew on Upwork in 2026, hires per post, bids per hire",
+     "u": "https://uphunt.io/blog/most-in-demand-upwork-skills-2027",
      "checked": "2026-12-29"
     },
     {
-     "t": "Instawork help: Top Pro levels",
-     "u": "https://help.instawork.com/en/articles/6964320-top-pro-program",
+     "t": "UpHunt: bids per hired job, by type of work",
+     "u": "https://uphunt.io/blog/upwork-software-development-jobs-2026-data",
      "checked": "2026-12-29"
     },
     {
-     "t": "Stock counting ad on a job site: $17 to $22 an hour (search result only)",
-     "u": "https://workopia.io/",
+     "t": "Upwork help: how fixed-price jobs pay (search result only)",
+     "u": "https://support.upwork.com/hc/en-us/articles/211063718-How-payments-for-milestones-and-fixed-price-contracts-work",
      "checked": "2026-12-29"
     }
    ],
-   "claude_does": "Ranks the open shifts from a screenshot by what you keep per real hour, writes the work history, tracks shifts and tax.",
-   "owner_does": "Calls, signs up, shows up.",
-   "tax": "Differs per shift: some are employee shifts (tax taken out), some are contractor shifts (put 25 to 30% aside). The shift page says which.",
+   "claude_does": "Finds posts, tests the site at phone and computer size, takes the pictures, fills in the sheet, drafts the bid.",
+   "owner_does": "Approves each bid, checks every finding on real devices, talks to the client.",
+   "tax": "Self-employed income: tax forms start at $400 profit a year. Put 25 to 30% aside.",
    "seen_before": false,
-   "pay_arrives": "Weekly and free, for work Monday to Sunday. W-2 shifts: Wednesday to Friday of the next week. Contractor shifts: Friday or Saturday. Instawork's own pages disagree by a day or two."
+   "pay_arrives": "5 days after the client approves the work. The client has up to 14 days to approve."
   },
   {
    "id": "sell-own",
@@ -406,88 +405,6 @@
    "reward_net_usd": 160
   },
   {
-   "id": "tech-help",
-   "name": "Tech help at home for neighbors ($50 a visit)",
-   "kind": "service",
-   "usd30_low": 0,
-   "usd30_likely": 100,
-   "usd30_high": 400,
-   "usd60_likely": 300,
-   "days_to_cash": 10,
-   "hours": 8,
-   "upfront_usd": 0,
-   "chance_pct": 35,
-   "needs": [
-    "Patience and basic phone, Wi-Fi and printer skills",
-    "A way to get there"
-   ],
-   "risk": "You must find the people, so week one can be zero. Never handle someone's bank login or passwords. No local price data was found.",
-   "steps": [
-    "Tell 10 people you know with the text in KIT.md",
-    "Offer one clear thing: one hour, $50, no fix = no pay",
-    "Ask each happy person for one name"
-   ],
-   "deadline": null,
-   "source": [
-    {
-     "t": "One helper in the Sacramento area asks $60 for an hour (search result only)",
-     "u": "https://sacramento.craigslist.org/cps/d/orangevale-tech-help-for-seniors/7935872138.html",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "VivaValet asks $120 an hour in the Chicago area (search result only)",
-     "u": "https://vivavalet.gorgias.help/en-US/tech-support-service-faqs-828638",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Message, one-page checklist, live help during the visit.",
-   "owner_does": "Sends it, visits, fixes.",
-   "tax": "Self-employed income: tax forms start at $400 profit a year. Put 25 to 30% aside.",
-   "seen_before": false
-  },
-  {
-   "id": "school-sub",
-   "name": "Substitute helper or teacher, public schools near you",
-   "kind": "local work",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 350,
-   "usd60_likely": 900,
-   "days_to_cash": 45,
-   "hours": 30,
-   "upfront_usd": 0,
-   "chance_pct": 45,
-   "needs": [
-    "18 or older (21 for high schools)",
-    "High school diploma for about $17 an hour; about $23 with some college",
-    "Background check and a full-day orientation",
-    "At least 20 days in the school year"
-   ],
-   "risk": "Not fast: orientation is once a month and you must be picked first. The next date was not on the page I read.",
-   "steps": [
-    "Open the school job page and look under Substitute",
-    "Apply and fill in every reference",
-    "Ask for the January or February orientation date"
-   ],
-   "deadline": null,
-   "source": [
-    {
-     "t": "The local school system: pay, rules and steps (link kept in the private report)",
-     "u": "",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "Its job list (link kept in the private report)",
-     "u": "",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Helps write the application from true facts.",
-   "owner_does": "Applies, does the check, attends.",
-   "tax": "Normal wages.",
-   "seen_before": false
-  },
-  {
    "id": "paid-research",
    "name": "Paid interviews about products (Respondent, User Interviews)",
    "kind": "research",
@@ -791,47 +708,6 @@
    "needs_paycheck": true,
    "time_to_meet_rule": "up to 120 days for $2,000, after the other banks",
    "longest_payout_wait": "about 28 days"
-  },
-  {
-   "id": "snow-list",
-   "name": "Snow shoveling list, ready for the first storm",
-   "kind": "seasonal",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 300,
-   "usd60_likely": 100,
-   "days_to_cash": 14,
-   "hours": 5,
-   "upfront_usd": 0,
-   "chance_pct": 25,
-   "needs": [
-    "A shovel and salt you already own",
-    "Warm clothes",
-    "A healthy back and heart"
-   ],
-   "risk": "No real snow in the 7-day forecast, only a 30% chance of a rain and snow mix on Friday night. Heavy shoveling is hard on the heart.",
-   "steps": [
-    "Put 10 neighbors on a list now, price agreed",
-    "Watch the free weather.gov forecast",
-    "Go out only when it snows"
-   ],
-   "deadline": null,
-   "source": [
-    {
-     "t": "National Weather Service forecast for the area, read 2026-12-28 evening",
-     "u": "https://www.weather.gov/",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "TaskRabbit price guide: $40 to $80 for a one-car driveway (search result only)",
-     "u": "https://www.taskrabbit.com/cost-guides/snow-removal",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Text for neighbors, price list.",
-   "owner_does": "Asks, shovels.",
-   "tax": "Self-employed income.",
-   "seen_before": false
   }
  ],
  "bank_plan": {

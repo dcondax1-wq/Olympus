@@ -1,5 +1,7 @@
 # Cash soon, without marketing or trading (checked Mon Dec 28, 2026, evening)
 
+> **Changed Tue Dec 29, 8 AM:** the owner wants remote work only, so every in-person row (shift apps, stock counting, temp jobs, tech help at homes, school substitute, snow) is off the list. The pick is now **testing websites and apps from home** (row `site-testing` in `cash.json`): about $0 in 30 days, about $200 by day 60, 45 in 100 for a first job from about 15 bids (about $30 of bid credits). The text below is the night version and is kept as a record.
+
 **Short answer:** the only thing here likely to bring real money inside 30 days is paid shifts near you (about **$700**, corrected Tue Dec 29: it said $900).
 Bank offers are real but slow: with one new paycheck, about **$900 by day 90** and **$1,150 by day 135**, and **$0 by day 60**.
 New: one online build job is fully prepared (`OFFER.md` and a finished sample). It is crowded, about a 1 in 5 chance of a first job in 60 days.
@@ -99,7 +101,7 @@ NinjaTrader pays more and has half the bids, so it is the second step. I did not
 
 | When | Do | Time |
 |---|---|---|
-| Tue morning | Instawork: the three clicks above | 30 min |
+| Tue morning | Upwork account, profile text and sample report (remote testing) | 45 min |
 | Tue midday | Search your name for lost money (links in `KIT.md`) | 15 min |
 | Tue evening | Photos of 5 things to sell. Claude writes the listings | 45 min |
 | Wed morning | Paycheck already certain? Then the local credit union before Thursday night. If not, skip it | 20 min |
