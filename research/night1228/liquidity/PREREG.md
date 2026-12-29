@@ -73,3 +73,18 @@ one trade a day, **no filter at all**) is the only rung that makes money in all 
 check over all versions so far (151 + 48). A limit is counted filled on a touch by the engine; the 4-tick charge is kept on limits too, and a stricter count (fill only if price trades 1 tick through) is printed.
 **One more question:** does the night's sweep story help the noise-area trade (our best-supported rule)? Its trades are split by stage C's side (with it / against it / no one-sided sweep). A split, nothing is picked.
 Versions counted so far: 156 + 48 = 204, plus 9 LIT rungs.
+
+## Addendum 3 (after stage F was seen): looking back, not a new rule
+Headline F fails (worst fills, 10 best trades, ES, 17 of 48 neighbours). What stands out in ALL three families is the exit: the same entries held to 15:55 beat the same entries sold at 2R. That is measured now as
+a paired test over whole families (every entry version of A, C and F counted, average daily $ of "15:55" minus "2R", 5-day block bootstrap), longs and shorts apart, and against both random controls, so it is
+known whether the entry or only the exit is doing the work. Post hoc: it can explain, it cannot win a yes.
+
+## Addendum 4 (after stages A-F, before the run it describes): stage G, "read the day first, then use the sweep"
+Everything so far fades a level on every kind of day. The most basic piece of discretion is: on a range day fade the edges, on a trend day buy the dip that shakes out the last buyers (the owner's note "continuation
+inducement": in a trend an internal low is swept, then the trend goes on). The day is read with the one rule here that has a published record: the noise area (Zarattini 2024, band 1.0, 14 days, half-hour checks from 10:00).
+Price outside the band at the last half-hour check = trend day in that direction; inside = range day. Nothing is tuned.
+- **G1 range day:** headline A's entries from 10:00, only while the last check was inside the band. 2R / 15:55. (2)
+- **G2 trend day:** the last check was above the upper band. Price trades 1 tick under the latest untouched 5m swing low made since 09:30 (2 bars each side), and within 12 bars a bar closes back above it (type R) or also above the last
+  swing high before the low (type M) -> long next open, last entry 15:00; stop 1 tick under the low of the dip. Mirror for shorts. Out: 15:55 / 2R / the first half-hour check that closes back inside the band. 1 or 2 a day. (2 x 3 x 2 = 12)
+- **G3 control:** the same dips and pops on trend days traded AGAINST the trend (type R, 15:55, 2 a day). (1)
+**HEADLINE G = G2, type R, out 15:55, 2 a day.** Compared with the plain noise-area rule on the same days (does waiting for the dip add anything?). Same bar as every other version. Versions so far: 204 + 15 = 219.
