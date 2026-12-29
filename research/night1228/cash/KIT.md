@@ -46,13 +46,13 @@ Two people who can speak for me: [name, phone] / [name, phone]
 - [ ] I set reminders: last day for the steps, day the money is due.
 - [ ] Account stays open until the money lands.
 
-| Bank | Pays | You do | Open by | Fee | Money lands |
+| Bank | Pays | You do | Open by | Fee | Money lands (slow end) |
 |---|---|---|---|---|---|
-| Wells Fargo | $500 | $1,000 of real pay in 90 days | Jan 12 | $15 a month, or free with $500 pay a month | within 30 days after |
-| SECU | $350 | code SECU350, e-statements, 2 paychecks in 90 days | Dec 31 | none | within 60 days after |
-| Chase Total | $400 | $1,000 of real pay in 90 days | Jan 27 | $15 a month, first 2 statements free | about 15 days after |
-| Chase Secure | $175 | 10 small actions in 90 days | check the page | $4.95 a month, first 2 statements free | about 15 days after |
-| Capital One | $250 | code DEBIT250, 20 card buys of $10+ in 75 days | no date shown | none | within 60 days after the 75 |
+| Wells Fargo | $500 | **only with a real paycheck:** $1,000 in 90 days | Jan 12 | $15 a month, or free with $500 pay a month | about day 70 |
+| SECU | $350 | **only with a real paycheck:** code SECU350, e-statements, 2 paychecks in 90 days | Dec 31 | none | about day 90 |
+| Chase Total | $400 | **only with a real paycheck:** $1,000 in 90 days | Jan 27 | $15 a month, first 2 statements free | about day 90, after Wells Fargo |
+| Chase Secure | $175 | 10 small actions in 90 days | check the page | $4.95 a month, first 2 statements free | about day 35 |
+| Capital One | $250 | code DEBIT250, 20 card buys of $10+ in 75 days | no date shown | none | about day 135 |
 
 Chase: only one of the two.
 
@@ -83,5 +83,3 @@ At the visit: ask what is wrong, fix one thing, show it twice, write the steps o
 
 It is free. Skip anyone who asks for a fee.
 
-## 9. Questions before any health study
-What are the risks? What was seen in people so far? How many visits? Pay for each visit, or only at the end? Who pays if I get sick? Can I stop at any time? Then ask your own doctor.

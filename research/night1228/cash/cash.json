@@ -1,10 +1,10 @@
 {
- "made": "2026-12-29T03:43:04+00:00",
- "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Sorted by likely dollars, chance and speed together, so an offer that pays in week 6 can sit above a small one that pays this week. usd60_likely = by day 60. Nothing here needs a loan or a bet.",
+ "made": "2026-12-29T03:52:52+00:00",
+ "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Bank rows use the slow end: time to meet the rule plus the longest payout time, so most show $0 by day 60. One paycheck cannot feed four offers: see bank_plan. Nothing here needs a loan or a bet.",
  "rows": [
   {
    "id": "local-shifts",
-   "name": "Paid local shifts near Frederick (temp office + shift app)",
+   "name": "Paid shifts: Instawork app (stock counting, warehouse, housekeeping)",
    "kind": "local work",
    "usd30_low": 0,
    "usd30_likely": 900,
@@ -20,17 +20,22 @@
     "Right to work in the US, and a photo ID",
     "Able to stand and lift for some jobs"
    ],
-   "risk": "Shifts may be few at first: the app says 8,579 workers are near Frederick. It pays for time only and does not grow. Never pay a fee to get a job.",
+   "risk": "Shifts may be few at first: the app says 8,579 workers are near Frederick. Instant pay takes a 5% fee and opens only after the second job, so plan on the free weekly pay. It pays for time only. Never pay a fee to get a job.",
    "steps": [
-    "Call the Spherion Frederick office (number is on its page) and ask for work that starts this week",
-    "Sign up in the Instawork app and finish the background check the same day",
-    "Take the first shift over $17 an hour within 20 minutes' drive"
+    "Tue 9 AM: install Instawork, sign up, and finish the ID and background check in the app",
+    "Tick stock counting (retail inventory), warehouse and housekeeping, area Frederick",
+    "Take the first shift at $17 or more within 20 minutes' drive. No shift in 7 days: call Spherion Frederick"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Instawork Frederick page: cards showed $19, $24 and $28 an hour (some in Hagerstown); 'up to $30'",
+     "t": "Instawork Frederick page, cards on it: $24 stock counting (Frederick), $19 housekeeping (Frederick), $28 shipping (Hagerstown)",
      "u": "https://www.instawork.com/local-staffing/frederick",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Instawork help: weekly pay and instant pay rules (search result only)",
+     "u": "https://help.instawork.com/en/articles/13188441-understanding-pro-payment-settings-and-payout-schedules-partner-support",
      "checked": "2026-12-28"
     },
     {
@@ -51,49 +56,9 @@
    ],
    "claude_does": "Call script, one-page work history and a shift tracker (ready in KIT.md).",
    "owner_does": "Calls, signs up, shows up.",
-   "tax": "Normal wages: tax is usually taken out. Ask if the app pays as an employee or a contractor.",
-   "seen_before": false
-  },
-  {
-   "id": "wells-500",
-   "name": "Wells Fargo $500 for a new checking account",
-   "kind": "bank offer",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 500,
-   "usd60_likely": 500,
-   "days_to_cash": 60,
-   "hours": 2,
-   "upfront_usd": 0,
-   "chance_pct": 55,
-   "needs": [
-    "A paycheck or other real income sent to the account: $1,000 within 90 days",
-    "Not a new-account bonus from Wells Fargo in the last 12 months",
-    "$25 if opened in a branch"
-   ],
-   "risk": "$15 monthly fee unless $500 a month comes in or $1,500 stays in. Moving your own money in, Zelle and cash do not count. The bank can say no to the application.",
-   "steps": [
-    "Open only from the official $500 page (another page pays just $325)",
-    "Give the account number to payroll, or change where your pay goes",
-    "Keep it open until the $500 lands, up to 30 days after the $1,000"
-   ],
-   "deadline": "2027-01-12",
-   "source": [
-    {
-     "t": "Wells Fargo official $500 page, full terms read",
-     "u": "https://accountoffers.wellsfargo.com/welcomebonus/",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "The Bonus Stack, terms read 2026-12-27",
-     "u": "https://thebonusstack.com/bonuses/wells-fargo-everyday-checking.md",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Term sheet, fee warning and tracker.",
-   "owner_does": "Opens the account, never shares the login.",
-   "tax": "The bank reports the $500 as income to the tax office.",
-   "seen_before": false
+   "tax": "Differs per shift: some are employee shifts (tax taken out), some are contractor shifts (put 25 to 30% aside). The shift page says which.",
+   "seen_before": false,
+   "pay_arrives": "Weekly and free: work Monday to Sunday, processed Wednesday, usually in your bank by Friday or Saturday. Spherion pays every Friday."
   },
   {
    "id": "sell-own",
@@ -139,10 +104,10 @@
    "name": "Chase Secure Banking $175 (no paycheck needed)",
    "kind": "bank offer",
    "usd30_low": 0,
-   "usd30_likely": 175,
+   "usd30_likely": 0,
    "usd30_high": 175,
    "usd60_likely": 175,
-   "days_to_cash": 25,
+   "days_to_cash": 35,
    "hours": 1.5,
    "upfront_usd": 0,
    "chance_pct": 65,
@@ -177,25 +142,164 @@
    "claude_does": "Side-by-side of the Chase offers and a 10-item tick list.",
    "owner_does": "Opens it, uses it for normal buys only.",
    "tax": "Reported as interest on a 1099-INT form.",
-   "seen_before": false
+   "seen_before": false,
+   "needs_paycheck": false,
+   "time_to_meet_rule": "about 20 days for the card to come and 10 buys, 90 at most",
+   "longest_payout_wait": "15 days"
   },
   {
-   "id": "secu-350",
-   "name": "SECU Maryland $350 (open by Thursday, Dec 31)",
+   "id": "wells-500",
+   "name": "Wells Fargo $500 (only with a real paycheck)",
    "kind": "bank offer",
    "usd30_low": 0,
    "usd30_likely": 0,
-   "usd30_high": 350,
-   "usd60_likely": 350,
-   "days_to_cash": 60,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 70,
+   "hours": 2,
+   "upfront_usd": 0,
+   "chance_pct": 55,
+   "needs": [
+    "ONLY WITH A REAL PAYCHECK",
+    "A paycheck or other real income sent to the account: $1,000 within 90 days",
+    "Not a new-account bonus from Wells Fargo in the last 12 months",
+    "$25 if opened in a branch"
+   ],
+   "risk": "Only with a real paycheck. $15 monthly fee unless $500 a month comes in or $1,500 stays in. Moving your own money in, Zelle and cash do not count. The bank can say no to the application.",
+   "steps": [
+    "Open only from the official $500 page (another page pays just $325)",
+    "Give the account number to payroll, or change where your pay goes",
+    "Keep it open until the $500 lands, up to 30 days after the $1,000"
+   ],
+   "deadline": "2027-01-12",
+   "source": [
+    {
+     "t": "Wells Fargo official $500 page, full terms read",
+     "u": "https://accountoffers.wellsfargo.com/welcomebonus/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "The Bonus Stack, terms read 2026-12-27",
+     "u": "https://thebonusstack.com/bonuses/wells-fargo-everyday-checking.md",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Term sheet, fee warning and tracker.",
+   "owner_does": "Opens the account, never shares the login.",
+   "tax": "The bank reports the $500 as income to the tax office.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "about 40 days for a new weekly job ($1,000), 90 at most",
+   "longest_payout_wait": "30 days"
+  },
+  {
+   "id": "sheet-report",
+   "name": "Build job: messy export into a one-click monthly report",
+   "kind": "online build work",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 95,
+   "usd60_likely": 85,
+   "days_to_cash": 35,
+   "hours": 6,
+   "upfront_usd": 0,
+   "chance_pct": 20,
+   "needs": [
+    "A free Freelancer.com or Fiverr account in your own name",
+    "Excel or Google Sheets to open the file once before sending"
+   ],
+   "risk": "Crowded: about 56 bids on a normal post, and a new account has no reviews. Six free bids a month may win nothing. Say yes when a buyer asks if AI is used, and skip posts that say no AI.",
+   "steps": [
+    "Open sample/Sample_Monthly_Report.xlsx once in Excel or Google Sheets",
+    "Make one account and paste the title, text and three prices from OFFER.md",
+    "Use the 6 free bids only on posts under 24 hours old that match the sample"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Freelancer.com, posted 2026-12-28: 'Export Spreadsheet Data to Template', $250 to $750, 124 bids, average $306",
+     "u": "https://www.freelancer.com/projects/data-management/Export-Spreadsheet-Data-Template",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Freelancer.com, posted 2026-12-29 and taken the same day: 'Formula-Only Google Sheets Payment Summary', NZ$14 to 30, 17 bids (says no AI)",
+     "u": "https://www.freelancer.com/projects/google-sheets/Formula-Only-Google-Sheets-Payment",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Freelancer.com: first withdrawal waits 15 days (search result only)",
+     "u": "https://www.freelancer.com/support/payments/15-day-delay-for-withdrawals",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Finished sample, title, text, prices, buyer questions; builds and checks each job.",
+   "owner_does": "Makes the account, sends bids, opens and checks the file, talks to the buyer.",
+   "tax": "Self-employed income: tax forms start at $400 profit a year. Put 25 to 30% aside.",
+   "seen_before": true
+  },
+  {
+   "id": "chase-400",
+   "name": "Chase Total Checking $400 (only with a real paycheck)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 90,
+   "hours": 2,
+   "upfront_usd": 0,
+   "chance_pct": 45,
+   "needs": [
+    "ONLY WITH A REAL PAYCHECK",
+    "$1,000 of real pay sent there within 90 days",
+    "Not a Chase checking customer now"
+   ],
+   "risk": "Only with a real paycheck. Not together with the $175 Chase offer. $15 a month unless $500 of pay comes in or $1,500 stays in; the first two statements are free. Own transfers do not count.",
+   "steps": [
+    "Choose this only if a paycheck is certain",
+    "Open from the page that shows $400 for $1,000 of pay",
+    "Move pay there after the Wells Fargo $1,000 is done"
+   ],
+   "deadline": "2027-01-27",
+   "source": [
+    {
+     "t": "The Bonus Stack: $300, $400 and $425 to $900 versions, end 2027-01-27",
+     "u": "https://thebonusstack.com/bonuses/chase-total-checking.md",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Doctor of Credit: terms of the $425 to $900 version",
+     "u": "https://www.doctorofcredit.com/chase-900-checking-bonus-10000-direct-deposit-required/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Order plan so one paycheck stream covers several offers.",
+   "owner_does": "Opens it, moves the pay.",
+   "tax": "Reported on a 1099-INT form.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "about 75 days, because Wells Fargo gets the first $1,000",
+   "longest_payout_wait": "about 15 days"
+  },
+  {
+   "id": "secu-350",
+   "name": "SECU Maryland $350 (only with a real paycheck, open by Thu Dec 31)",
+   "kind": "bank offer",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 90,
    "hours": 2,
    "upfront_usd": 35,
    "chance_pct": 45,
    "needs": [
+    "ONLY WITH A REAL PAYCHECK",
     "Allowed to join SECU (it says most Marylanders are)",
-    "Two real paychecks sent there within 90 days"
+    "Two real paychecks sent there within 90 days",
+    "Maryland resident, no SECU checking in the last 24 months"
    ],
-   "risk": "Very short: the offer page says accounts must be opened by Dec 31, 2026. Without two real paychecks you get nothing. The $35 stays your money ($10 savings + $25 checking).",
+   "risk": "Only with a real paycheck. Very short: the offer page says accounts must be opened by Dec 31, 2026. Without two real paychecks you get nothing. The $35 stays your money ($10 savings + $25 checking).",
    "steps": [
     "Check that you can join on the SECU page",
     "Open checking with code SECU350 by Dec 31",
@@ -222,11 +326,14 @@
    "claude_does": "Term sheet and paycheck split plan.",
    "owner_does": "Decides by Dec 31, only if a paycheck is certain.",
    "tax": "May be reported as income.",
-   "seen_before": false
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "about 30 days (two paychecks two weeks apart), 90 at most",
+   "longest_payout_wait": "60 days"
   },
   {
    "id": "capitalone-250",
-   "name": "Capital One $250 (20 normal card buys)",
+   "name": "Capital One $250 (no paycheck needed, slow)",
    "kind": "bank offer",
    "usd30_low": 0,
    "usd30_likely": 0,
@@ -262,89 +369,10 @@
    "claude_does": "Counter for the 20 buys and the pay date.",
    "owner_does": "Opens it, uses the card.",
    "tax": "Reported on a 1099-INT form.",
-   "seen_before": false
-  },
-  {
-   "id": "chase-400",
-   "name": "Chase Total Checking $400 (needs paychecks)",
-   "kind": "bank offer",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 400,
-   "usd60_likely": 400,
-   "days_to_cash": 50,
-   "hours": 2,
-   "upfront_usd": 0,
-   "chance_pct": 45,
-   "needs": [
-    "$1,000 of real pay sent there within 90 days",
-    "Not a Chase checking customer now"
-   ],
-   "risk": "Not together with the $175 Chase offer. $15 a month unless $500 of pay comes in or $1,500 stays in; the first two statements are free. Own transfers do not count.",
-   "steps": [
-    "Choose this only if a paycheck is certain",
-    "Open from the page that shows $400 for $1,000 of pay",
-    "Move pay there after the Wells Fargo $1,000 is done"
-   ],
-   "deadline": "2027-01-27",
-   "source": [
-    {
-     "t": "The Bonus Stack: $300, $400 and $425 to $900 versions, end 2027-01-27",
-     "u": "https://thebonusstack.com/bonuses/chase-total-checking.md",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "Doctor of Credit: terms of the $425 to $900 version",
-     "u": "https://www.doctorofcredit.com/chase-900-checking-bonus-10000-direct-deposit-required/",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Order plan so one paycheck stream covers several offers.",
-   "owner_does": "Opens it, moves the pay.",
-   "tax": "Reported on a 1099-INT form.",
-   "seen_before": false
-  },
-  {
-   "id": "school-sub",
-   "name": "Substitute helper or teacher, Frederick County schools",
-   "kind": "local work",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 350,
-   "usd60_likely": 900,
-   "days_to_cash": 45,
-   "hours": 30,
-   "upfront_usd": 0,
-   "chance_pct": 45,
-   "needs": [
-    "18 or older (21 for high schools)",
-    "High school diploma for $17.13 an hour; 60 college hours for $23.18",
-    "Background check and a full-day orientation",
-    "At least 20 days in the school year"
-   ],
-   "risk": "Not fast: orientation is once a month and you must be picked first. The next date was not on the page I read.",
-   "steps": [
-    "Open the school job page and look under Substitute (49 listed)",
-    "Apply and fill in every reference",
-    "Ask for the January or February orientation date"
-   ],
-   "deadline": null,
-   "source": [
-    {
-     "t": "Frederick County Public Schools: pay, rules and steps",
-     "u": "https://www.fcps.org/about/career_opportunities/substitute_teachers",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "School job list",
-     "u": "https://www.applitrack.com/fcps/OnlineApp/default.aspx?Category=Substitute",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Helps write the application from true facts.",
-   "owner_does": "Applies, does the check, attends.",
-   "tax": "Normal wages.",
-   "seen_before": false
+   "seen_before": false,
+   "needs_paycheck": false,
+   "time_to_meet_rule": "up to 75 days for 20 buys",
+   "longest_payout_wait": "60 days"
   },
   {
    "id": "tech-help",
@@ -387,48 +415,45 @@
    "seen_before": false
   },
   {
-   "id": "unclaimed",
-   "name": "Free search for lost money in your name",
-   "kind": "found money",
+   "id": "school-sub",
+   "name": "Substitute helper or teacher, Frederick County schools",
+   "kind": "local work",
    "usd30_low": 0,
    "usd30_likely": 0,
-   "usd30_high": 150,
-   "usd60_likely": 20,
-   "days_to_cash": 30,
-   "hours": 0.5,
+   "usd30_high": 350,
+   "usd60_likely": 900,
+   "days_to_cash": 45,
+   "hours": 30,
    "upfront_usd": 0,
-   "chance_pct": 14,
+   "chance_pct": 45,
    "needs": [
-    "Your name, old names and old addresses",
-    "ID papers if something is found"
+    "18 or older (21 for high schools)",
+    "High school diploma for $17.13 an hour; 60 college hours for $23.18",
+    "Background check and a full-day orientation",
+    "At least 20 days in the school year"
    ],
-   "risk": "Most people find nothing: about 1 in 7 has something. Always free; skip anyone who wants a fee. How long Maryland takes was not stated.",
+   "risk": "Not fast: orientation is once a month and you must be picked first. The next date was not on the page I read.",
    "steps": [
-    "Search on the Maryland Comptroller page",
-    "Search every other state you lived in through unclaimed.org",
-    "Claim only what is really yours"
+    "Open the school job page and look under Substitute (49 listed)",
+    "Apply and fill in every reference",
+    "Ask for the January or February orientation date"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Maryland Comptroller, 2026-01-30: free, 1 in 7 people, 18,273 claims worth $33 million since October 2025",
-     "u": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/media/2026/01-30-2026-comptroller-governor-urge-marylanders-to-search-for-their-unclaimed-property.pdf",
+     "t": "Frederick County Public Schools: pay, rules and steps",
+     "u": "https://www.fcps.org/about/career_opportunities/substitute_teachers",
      "checked": "2026-12-28"
     },
     {
-     "t": "NAUPA, the state offices' own group",
-     "u": "https://unclaimed.org/",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "First national report: middle claim $144 (older number, search result only)",
-     "u": "https://www.unclaimed.org/publications/annual-report/",
+     "t": "School job list",
+     "u": "https://www.applitrack.com/fcps/OnlineApp/default.aspx?Category=Substitute",
      "checked": "2026-12-28"
     }
    ],
-   "claude_does": "List of links and name spellings to try.",
-   "owner_does": "Types the name in; Claude must not.",
-   "tax": "Usually not new income, but interest can be.",
+   "claude_does": "Helps write the application from true facts.",
+   "owner_does": "Applies, does the check, attends.",
+   "tax": "Normal wages.",
    "seen_before": false
   },
   {
@@ -517,124 +542,48 @@
    "seen_before": true
   },
   {
-   "id": "truist-500",
-   "name": "Truist $500 (needs $2,000 of pay)",
-   "kind": "bank offer",
+   "id": "trading-tools",
+   "name": "Build job: NinjaTrader and TradingView alerts and fixes",
+   "kind": "online build work",
    "usd30_low": 0,
    "usd30_likely": 0,
-   "usd30_high": 0,
+   "usd30_high": 150,
    "usd60_likely": 0,
-   "days_to_cash": 135,
-   "hours": 3,
-   "upfront_usd": 50,
-   "chance_pct": 35,
-   "needs": [
-    "Two or more paychecks, $2,000 in total, within 120 days",
-    "20 card buys"
-   ],
-   "risk": "Slow and the most rules. $12 a month unless $500 of pay comes in or $500 stays in. Close too early and they can take it back.",
-   "steps": [
-    "Do this only after Wells Fargo is done",
-    "Open from the current offer page",
-    "Keep it open at least 120 days and until paid"
-   ],
-   "deadline": "2027-02-02",
-   "source": [
-    {
-     "t": "The Bonus Stack, checked 2026-12-23",
-     "u": "https://thebonusstack.com/bonuses/truist-one-checking.md",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "Doctor of Credit list: $500, Maryland included",
-     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "Tracker and dates.",
-   "owner_does": "Opens it, moves the pay.",
-   "tax": "Reported as income.",
-   "seen_before": false
-  },
-  {
-   "id": "medical-study",
-   "name": "Paid health study in Baltimore",
-   "kind": "medical",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 600,
-   "usd60_likely": 300,
    "days_to_cash": 45,
-   "hours": 20,
+   "hours": 10,
    "upfront_usd": 0,
-   "chance_pct": 12,
+   "chance_pct": 10,
    "needs": [
-    "Age 18 to 45 and healthy",
-    "Many trips to Baltimore",
-    "Your own doctor's view first"
+    "Test every file yourself in NinjaTrader's practice mode or on a TradingView chart",
+    "A clear 'no profit promise' line in every job"
    ],
-   "risk": "This is a test drug, so there are real health risks. 'Up to' $1,800 means all visits done. Money is not a reason to join. Start date and pay dates not shown. Their flu study (up to $3,500) gives you flu on purpose: I left it out.",
+   "risk": "Better pay (average bids around $177) but few posts, and a bug can cost the buyer real money. Say no to: calling a strategy profitable, trading other people's money, using their logins, copying locked scripts.",
    "steps": [
-    "Read the study page",
-    "Call and ask: risks, visits, pay per visit, who pays if you get sick",
-    "Say no if anything feels rushed"
+    "Win one spreadsheet job and a review first",
+    "Then bid only on alerts, indicators and small fixes, never on 'make it profitable'",
+    "Test it on the PC in practice mode before sending"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "University of Maryland: cold and flu drug study, up to $1,800",
-     "u": "https://www.medschool.umaryland.edu/cvd/trials/viral-respiratory-illnesses-study/",
+     "t": "Freelancer.com, posted 2026-12-28 and already taken: 'NinjaTrader ATM Alert Automation', $100 to $200, 63 bids, average $133",
+     "u": "https://www.freelancer.com/projects/Ninjatrader/NinjaTrader-ATM-Alert-Automation",
      "checked": "2026-12-28"
     },
     {
-     "t": "NIH in Bethesda: volunteer list, free to join",
-     "u": "https://www2.cc.nih.gov/hvsignup",
-     "checked": "2026-12-28"
-    }
-   ],
-   "claude_does": "List of questions to ask.",
-   "owner_does": "Decides alone, with a doctor.",
-   "tax": "Can be taxable even with no form.",
-   "seen_before": false
-  },
-  {
-   "id": "snow-list",
-   "name": "Snow shoveling list, ready for the first storm",
-   "kind": "seasonal",
-   "usd30_low": 0,
-   "usd30_likely": 0,
-   "usd30_high": 300,
-   "usd60_likely": 100,
-   "days_to_cash": 14,
-   "hours": 5,
-   "upfront_usd": 30,
-   "chance_pct": 25,
-   "needs": [
-    "Shovel, salt, warm clothes",
-    "A healthy back and heart"
-   ],
-   "risk": "No real snow in the 7-day forecast, only a 30% chance of a rain and snow mix on Friday night. Heavy shoveling is hard on the heart.",
-   "steps": [
-    "Put 10 neighbors on a list now, price agreed",
-    "Watch the free weather.gov forecast",
-    "Go out only when it snows"
-   ],
-   "deadline": null,
-   "source": [
-    {
-     "t": "National Weather Service, Frederick, read 2026-12-28 evening",
-     "u": "https://api.weather.gov/points/39.4143,-77.4105",
+     "t": "Freelancer.com, posted 2026-12-25: 'XAUUSD 5-Minute Pine Strategy', 30 to 250 euros, 84 bids",
+     "u": "https://www.freelancer.com/projects/pine-script/XAUUSD-Minute-Pine-Strategy",
      "checked": "2026-12-28"
     },
     {
-     "t": "TaskRabbit price guide: $40 to $80 for a one-car driveway (search result only)",
-     "u": "https://www.taskrabbit.com/cost-guides/snow-removal",
+     "t": "MQL5 job list: Pine script jobs from $50 with 39 to 57 people applying",
+     "u": "https://www.mql5.com/en/job",
      "checked": "2026-12-28"
     }
    ],
-   "claude_does": "Text for neighbors, price list.",
-   "owner_does": "Asks, shovels.",
-   "tax": "Self-employed income.",
+   "claude_does": "Writes the code and a test list.",
+   "owner_does": "Tests on the PC, talks to the buyer.",
+   "tax": "Self-employed income: put 25 to 30% aside.",
    "seen_before": false
   },
   {
@@ -677,43 +626,157 @@
    "seen_before": false
   },
   {
-   "id": "class-action",
-   "name": "Claims from settled court cases, only if they fit you",
+   "id": "unclaimed",
+   "name": "Free search for lost money in your name",
    "kind": "found money",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 150,
+   "usd60_likely": 20,
+   "days_to_cash": 30,
+   "hours": 0.5,
+   "upfront_usd": 0,
+   "chance_pct": 14,
+   "needs": [
+    "Your name, old names and old addresses",
+    "ID papers if something is found"
+   ],
+   "risk": "Most people find nothing: about 1 in 7 has something. Always free; skip anyone who wants a fee. How long Maryland takes was not stated.",
+   "steps": [
+    "Search on the Maryland Comptroller page",
+    "Search every other state you lived in through unclaimed.org",
+    "Claim only what is really yours"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "Maryland Comptroller, 2026-01-30: free, 1 in 7 people, 18,273 claims worth $33 million since October 2025",
+     "u": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/media/2026/01-30-2026-comptroller-governor-urge-marylanders-to-search-for-their-unclaimed-property.pdf",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "NAUPA, the state offices' own group",
+     "u": "https://unclaimed.org/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "First national report: middle claim $144 (older number, search result only)",
+     "u": "https://www.unclaimed.org/publications/annual-report/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "List of links and name spellings to try.",
+   "owner_does": "Types the name in; Claude must not.",
+   "tax": "Usually not new income, but interest can be.",
+   "seen_before": false
+  },
+  {
+   "id": "truist-500",
+   "name": "Truist $500 (only with a real paycheck)",
+   "kind": "bank offer",
    "usd30_low": 0,
    "usd30_likely": 0,
    "usd30_high": 0,
    "usd60_likely": 0,
-   "days_to_cash": 240,
-   "hours": 0.5,
-   "upfront_usd": 0,
-   "chance_pct": 20,
+   "days_to_cash": 150,
+   "hours": 3,
+   "upfront_usd": 50,
+   "chance_pct": 35,
    "needs": [
-    "You really bought the thing or paid the fee"
+    "ONLY WITH A REAL PAYCHECK",
+    "Two or more paychecks, $2,000 in total, within 120 days",
+    "20 card buys"
    ],
-   "risk": "Slow, often many months, and small. You sign that it is true: a false claim is a crime. Do not claim 'just in case'.",
+   "risk": "Only with a real paycheck. Slow and the most rules. $12 a month unless $500 of pay comes in or $500 stays in. Close too early and they can take it back.",
    "steps": [
-    "Did you pay a fee at a cash machine not owned by a bank, 2007 to August 2026?",
-    "Did you buy K9 Advantix II or Advantage II since 2016?",
-    "Only if yes, file on the court's official claim page"
+    "Do this only after Wells Fargo is done",
+    "Open from the current offer page",
+    "Keep it open at least 120 days and until paid"
    ],
-   "deadline": "2027-02-10",
+   "deadline": "2027-02-02",
    "source": [
     {
-     "t": "Open Class Actions list: cash machine case due 2027-02-10, flea medicine up to $40 due 2027-02-25",
-     "u": "https://openclassactions.com/no-proof-class-action-settlements.php",
+     "t": "The Bonus Stack, checked 2026-12-23",
+     "u": "https://thebonusstack.com/bonuses/truist-one-checking.md",
      "checked": "2026-12-28"
     },
     {
-     "t": "CrowdfundedWealth, read from the case papers 2026-12-24",
-     "u": "https://www.crowdfundedwealth.com/articles/no-proof-class-action-settlements-2027-open-claims-deadlines-payments",
+     "t": "Doctor of Credit list: $500, Maryland included",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
      "checked": "2026-12-28"
     }
    ],
-   "claude_does": "Finds the official page and the date.",
-   "owner_does": "Answers truthfully and files.",
-   "tax": "Depends on the case.",
+   "claude_does": "Tracker and dates.",
+   "owner_does": "Opens it, moves the pay.",
+   "tax": "Reported as income.",
+   "seen_before": false,
+   "needs_paycheck": true,
+   "time_to_meet_rule": "up to 120 days for $2,000, after the other banks",
+   "longest_payout_wait": "about 28 days"
+  },
+  {
+   "id": "snow-list",
+   "name": "Snow shoveling list, ready for the first storm",
+   "kind": "seasonal",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 300,
+   "usd60_likely": 100,
+   "days_to_cash": 14,
+   "hours": 5,
+   "upfront_usd": 0,
+   "chance_pct": 25,
+   "needs": [
+    "A shovel and salt you already own",
+    "Warm clothes",
+    "A healthy back and heart"
+   ],
+   "risk": "No real snow in the 7-day forecast, only a 30% chance of a rain and snow mix on Friday night. Heavy shoveling is hard on the heart.",
+   "steps": [
+    "Put 10 neighbors on a list now, price agreed",
+    "Watch the free weather.gov forecast",
+    "Go out only when it snows"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "National Weather Service, Frederick, read 2026-12-28 evening",
+     "u": "https://api.weather.gov/points/39.4143,-77.4105",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "TaskRabbit price guide: $40 to $80 for a one-car driveway (search result only)",
+     "u": "https://www.taskrabbit.com/cost-guides/snow-removal",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Text for neighbors, price list.",
+   "owner_does": "Asks, shovels.",
+   "tax": "Self-employed income.",
    "seen_before": false
   }
- ]
+ ],
+ "bank_plan": {
+  "no_paycheck": {
+   "total_usd": 425,
+   "order": [
+    "chase-175 (about day 35)",
+    "capitalone-250 (about day 135)"
+   ]
+  },
+  "one_new_paycheck": {
+   "total_usd": 1150,
+   "order": [
+    "wells-500: first $1,000 of pay (about day 70)",
+    "chase-400: next $1,000 of pay (about day 90)",
+    "capitalone-250 beside it, no pay needed (about day 135)"
+   ],
+   "by_day_60_usd": 0
+  },
+  "rules": [
+   "Chase pays one checking bonus every 2 years: $175 or $400, never both",
+   "SECU only if two paychecks are already certain: it closes Dec 31. It then takes Chase's place, or a small part of each paycheck if payroll can split",
+   "Truist is last, and only if the pay goes on past April"
+  ]
+ }
 }

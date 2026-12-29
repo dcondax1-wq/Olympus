@@ -1,0 +1,379 @@
+Order,Date,Customer,Item,Qty,Amount
+A-1001,7/4/2026,Customer 21 , Gift box,2,76.00
+A-1002,07/02/2026,Customer 06,wax melt,1,$9.00
+A-1002,07/02/2026,Customer 06,Large candle,1,$24.00
+A-1003,2026-07-24,Customer 26,Small candle,1, 12.00 
+A-1004,07/08/2026,Customer 37 ,Wax Melts ,3,$27.00
+A-1005,15 Jul 2026,Customer 04,Gift box,3, 114.00 
+A-1006,24 Jul 2026,Customer 23,Wax melts,1, 9.00 
+A-1007,2026-07-05,Customer 09,Candle small,1, 12.00 
+A-1008,7/23/2026,CUSTOMER 14,Small candle,3,$36.00
+A-1008,23 Jul 2026,CUSTOMER 14,large candle ,3,$72.00
+A-1009,27 Jul 2026,Customer 28 ,wax melt,1,9.00
+A-1009,2026-07-27,Customer 28,Room spray,3, 45.00 
+A-1010,2026-07-26,Customer 10,Room spray,1,$15.00
+A-1010,2026-07-26,Customer 10,wax melt,2,
+A-1011,22 Jul 2026,Customer 17 ,Wax Melts ,1,9.00
+A-1011,07/22/2026,CUSTOMER 17, Gift box,1,$38.00
+A-1012,05 Jul 2026,Customer 22 ,small  candle,1,$12.00
+A-1013,16 Jul 2026,Customer 20,small  candle,1,12.00
+A-1014,07/05/2026,Customer 24 ,Room spray,1,15.00
+A-1015,07/25/2026,CUSTOMER 35,small  candle,2,24.00
+A-1016,07/08/2026,Customer 38,Gift box,3,114.00
+A-1016,07/08/2026,Customer 38,Gift box,3,114.00
+A-1017,07/10/2026,Customer 19 ,small  candle,1, 12.00 
+A-1018,2026-07-10,CUSTOMER 39,room spray,1,$15.00
+A-1019,2026-07-17,Customer 15 ,Large candle,1,24.00
+A-1020,09 Jul 2026,Customer 34 ,Spray (room),3,$45.00
+A-1021,07/14/2026,Customer 01 ,large candle ,1,24.00
+A-1021,07/14/2026,Customer 01,Sm candle,3,$36.00
+A-1022,07/28/2026,Customer 05 ,Wax melts,3,$27.00
+A-1022,07/28/2026,Customer 05 ,Wax melts,3,$27.00
+A-1022,7/28/2026,Customer 05 ,Spray (room),1, 15.00 
+A-1023,07/13/2026,Customer 03,room spray,1,($15.00)
+A-1024,2026-07-30,Customer 18 ,Candle small,1,$12.00
+A-1025,2026-07-23,Customer 34,large candle ,1,-24.00
+A-1026,2026-07-27,Customer 40,Wax Melts ,1,$9.00
+A-1027,07/20/2026,Customer 17,small  candle,2, 24.00 
+A-1027,2026-07-20,Customer 17 ,GIFT BOX,3,114.00
+A-1028,07/15/2026,CUSTOMER 23,Candle small,1,$12.00
+A-1029,2026-07-01,Customer 12,Candle small,1,12.00
+A-1029,07/01/2026,Customer 12 , Gift box,2,$76.00
+A-1030,17 Jul 2026,Customer 32 ,wax melt,1,$9.00
+A-1030,17 Jul 2026,Customer 32 ,wax melt,1,$9.00
+A-1030,7/17/2026,CUSTOMER 32,Gift box,1,-38.00
+A-1031,07/12/2026,Customer 01 ,Spray (room),2,$30.00
+A-1032,2026-07-13,Customer 35 ,Giftbox,1,38.00
+A-1033,7/20/2026,Customer 06 ,Candle small,3, 36.00 
+A-1034,07/07/2026,CUSTOMER 03,Large candle,1,$24.00
+A-1035,02 Jul 2026,Customer 38,room spray,1, 15.00 
+A-1036,7/15/2026,Customer 37 ,Large candle,2,$48.00
+A-1037,07 Jul 2026,Customer 35,Wax Melts ,1,
+A-1038,2026-07-20,CUSTOMER 27,Small candle,1,12.00
+A-1039,07/10/2026,Customer 28 ,Wax melts,1,9.00
+A-1040,2026-07-07,CUSTOMER 32,Giftbox,1,38.00
+A-1041,07/08/2026,Customer 22 ,CANDLE LARGE,1,
+A-1041,07/08/2026,Customer 22, Gift box,2,$76.00
+A-1042,09 Jul 2026,CUSTOMER 34,Spray (room),2,$30.00
+A-1042,7/9/2026,CUSTOMER 34,large candle ,3, 72.00 
+A-1043,7/29/2026,Customer 08 , Gift box,1, 38.00 
+A-1044,07/03/2026,Customer 01,large candle ,3,72.00
+A-1045,21 Aug 2026,Customer 18,Giftbox,1,38.00
+A-1045,21 Aug 2026,Customer 18 ,room spray,2,30.00
+A-1046,2026-08-29,Customer 26,GIFT BOX,1, 38.00 
+A-1047,2026-08-14,CUSTOMER 23,CANDLE LARGE,2, 48.00 
+A-1048,2026-08-05,Customer 22,Candle small,1, 12.00 
+A-1049,8/4/2026,CUSTOMER 20,Room spray,3,45.00
+A-1050,8/12/2026,Customer 39 ,Gift box,1,38.00
+A-1051,13 Aug 2026,Customer 09 ,Small candle,1, 12.00 
+A-1051,13 Aug 2026,Customer 09 , Gift box,3,114.00
+A-1052,16 Aug 2026,Customer 26,Spray (room),3,45.00
+A-1052,16 Aug 2026,CUSTOMER 26,Candle small,3,36.00
+A-1053,26 Aug 2026,Customer 01,room spray,1, 15.00 
+A-1053,8/26/2026,CUSTOMER 01,Wax Melts ,3, 27.00 
+A-1054,,Customer 18,Spray (room),3,$45.00
+A-1055,2026-08-20,Customer 16,Sm candle,1,12.00
+A-1056,2026-08-21,Customer 23 ,Giftbox,1, 38.00 
+A-1057,05 Aug 2026,Customer 13 ,Giftbox,3,$114.00
+A-1058,11 Aug 2026,CUSTOMER 33,large candle ,1,$24.00
+A-1059,2026-08-27,Customer 06 ,large candle ,2,48.00
+A-1060,2026-08-25,Customer 36,Spray (room),1,$15.00
+A-1061,08/02/2026,Customer 12 ,Mystery item,1,9.00
+A-1061,08/02/2026,CUSTOMER 12, Gift box,1,$38.00
+A-1062,8/6/2026,Customer 01,Large candle,3, 72.00 
+A-1062,8/6/2026,Customer 01 ,Sm candle,1, 12.00 
+A-1063,08/06/2026,CUSTOMER 40,Spray (room),1,$15.00
+A-1063,06 Aug 2026,Customer 40 ,Sm candle,1,$12.00
+A-1064,08/20/2026,Customer 20 , Gift box,3,114.00
+A-1064,20 Aug 2026,Customer 20,Small candle,1,$12.00
+A-1065,27 Aug 2026,Customer 06,Gift box,3, 114.00 
+A-1065,27 Aug 2026,CUSTOMER 06,Small candle,3, 36.00 
+A-1066,30 Aug 2026,CUSTOMER 39,GIFT BOX,1, 38.00 
+A-1066,8/30/2026,Customer 39,wax melt,3, 27.00 
+A-1067,05 Aug 2026,Customer 33,Giftbox,1, 38.00 
+A-1068,8/29/2026,Customer 10,Candle small,2,24.00
+A-1069,8/15/2026,Customer 28 ,small  candle,3, 36.00 
+A-1070,08/08/2026,CUSTOMER 09,Lg Candle,3, 72.00 
+A-1070,08/08/2026,CUSTOMER 09,Mystery item,1, 38.00 
+A-1071,2026-08-08,Customer 09,GIFT BOX,3,$114.00
+A-1072,23 Aug 2026,Customer 14,Sm candle,1,$12.00
+A-1072,8/23/2026,CUSTOMER 14,Giftbox,1,$38.00
+A-1073,08/14/2026,Customer 02,room spray,1,$15.00
+A-1073,08/14/2026,Customer 02 ,GIFT BOX,1, 38.00 
+A-1074,21 Aug 2026,Customer 19,Gift box,1,$38.00
+A-1075,2026-08-01,Customer 32 ,wax melt,1,$9.00
+A-1076,04 Aug 2026,CUSTOMER 35,Candle small,3,36.00
+A-1077,8/1/2026,Customer 08 ,small  candle,1,12.00
+A-1078,2026-08-11,Customer 13,Candle small,3,$36.00
+A-1079,8/15/2026,Customer 23 ,GIFT BOX,1, 38.00 
+A-1080,2026-08-24,CUSTOMER 25,Sm candle,1, 12.00 
+A-1081,11 Aug 2026,Customer 30,Large candle,3, 72.00 
+A-1081,2026-08-11,Customer 30,wax melt,1, 9.00 
+A-1082,16 Aug 2026,Customer 37,Room spray,2,$30.00
+A-1083,08/07/2026,CUSTOMER 06,Room spray,1,15.00
+A-1084,2026-08-16,Customer 08 , Gift box,2,$76.00
+A-1084,08/16/2026,CUSTOMER 08,Wax melts,2,$18.00
+A-1085,8/27/2026,Customer 07,Room spray,1, 15.00 
+A-1086,27 Aug 2026,Customer 40,room spray,1, 15.00 
+A-1086,27 Aug 2026,CUSTOMER 40,Sm candle,1, 12.00 
+A-1087,2026-08-02,CUSTOMER 25,GIFT BOX,2,$76.00
+A-1088,08/12/2026,Customer 01 ,large candle ,1,$24.00
+A-1088,08/12/2026,CUSTOMER 01,GIFT BOX,2,76.00
+A-1089,20 Aug 2026,Customer 20,small  candle,3,$36.00
+A-1090,2026-08-30,Customer 37 ,Small candle,2,24.00
+A-1090,08/30/2026,Customer 37,Wax Melts ,2,18.00
+A-1090,08/30/2026,Customer 37,Wax Melts ,2,18.00
+A-1091,19 Aug 2026,Customer 22,GIFT BOX,1,38.00
+A-1092,08/12/2026,Customer 18,Wax melts,1,$9.00
+A-1093,05 Aug 2026,Customer 39 ,large candle ,2,48.00
+A-1093,05 Aug 2026,Customer 39 ,large candle ,2,48.00
+A-1093,08/05/2026,CUSTOMER 39,Gift box,1, 38.00 
+A-1094,08/15/2026,Customer 23,Wax melts,3, 27.00 
+A-1095,13 Sep 2026,Customer 39,Lg Candle,1,$24.00
+A-1096,09/19/2026,Customer 25 ,CANDLE LARGE,1, 24.00 
+A-1096,19 Sep 2026,Customer 25,Small candle,1, 12.00 
+A-1097,9/12/2026,Customer 21,Sm candle,1,12.00
+A-1098,,Customer 21 ,Wax Melts ,1,9.00
+A-1098,9/29/2026,CUSTOMER 21,CANDLE LARGE,3,$72.00
+A-1099,2026-09-21,CUSTOMER 31,large candle ,3,$72.00
+A-1099,21 Sep 2026,Customer 31 ,Wax melts,3,$27.00
+A-1100,20 Sep 2026,Customer 18,Small candle,1,$12.00
+A-1101,,CUSTOMER 34,Small candle,3,$36.00
+A-1102,21 Sep 2026,Customer 28,Spray (room),1,15.00
+A-1103,2026-09-26,CUSTOMER 23,Giftbox,3,$114.00
+A-1104,2026-09-25,Customer 12 ,small  candle,1,$12.00
+A-1105,2026-09-04,CUSTOMER 02,Large candle,2,$48.00
+A-1106,2026-09-06,Customer 24 ,Wax melts,3, 27.00 
+A-1107,09/16/2026,Customer 16,large candle ,1, 24.00 
+A-1107,09/16/2026,Customer 16,large candle ,1, 24.00 
+A-1108,2026-09-12,Customer 38,room spray,1, 15.00 
+A-1109,9/10/2026,CUSTOMER 04,Small candle,1, 12.00 
+A-1110,2026-09-24,Customer 12 ,Large candle,1, 24.00 
+A-1111,09/27/2026,CUSTOMER 02, Gift box,1,$38.00
+A-1112,09/22/2026,Customer 38 ,Room spray,2,$30.00
+A-1113,09/03/2026,Customer 40,Room spray,1,15.00
+A-1114,2026-09-11,CUSTOMER 40,GIFT BOX,3,114.00
+A-1115,09/22/2026,Customer 07 ,Sm candle,1,$12.00
+A-1116,15 Sep 2026,Customer 03,large candle ,1, 24.00 
+A-1117,2026-09-12,Customer 03,Wax Melts ,2,-18.00
+A-1118,09/16/2026,CUSTOMER 12,Sm candle,3,36.00
+A-1119,28 Sep 2026,Customer 01,Spray (room),1,($15.00)
+A-1120,13 Sep 2026,CUSTOMER 13,room spray,1,15.00
+A-1121,09/26/2026,Customer 33,Gift box,1,$38.00
+A-1122,03 Sep 2026,CUSTOMER 26,Room spray,1,15.00
+A-1122,9/3/2026,Customer 26 ,Large candle,1,$24.00
+A-1123,26 Sep 2026,Customer 26 ,Candle small,1,-12.00
+A-1124,09/30/2026,Customer 14,large candle ,1,24.00
+A-1125,2026-09-08,CUSTOMER 23,Small candle,1, 12.00 
+A-1125,9/8/2026,Customer 23 ,Room spray,1, 15.00 
+A-1126,2026-09-11,CUSTOMER 37,Giftbox,2,$76.00
+A-1127,2026-09-26,Customer 26 ,Spray (room),1,$15.00
+A-1127,2026-09-26,Customer 26 ,Spray (room),1,$15.00
+A-1128,09/17/2026,CUSTOMER 14,Wax melts,1, 9.00 
+A-1129,9/15/2026,CUSTOMER 11,Room spray,1,15.00
+A-1129,2026-09-15,CUSTOMER 11,Giftbox,1,$38.00
+A-1130,24 Sep 2026,Customer 04,Spray (room),1,$15.00
+A-1131,2026-09-21,Customer 39,Lg Candle,3, 72.00 
+A-1132,14 Sep 2026,Customer 02 ,Room spray,2,30.00
+A-1133,2026-09-30,Customer 12,CANDLE LARGE,2,$48.00
+A-1133,9/30/2026,Customer 12 ,Sm candle,1,12.00
+A-1134,2026-09-09,CUSTOMER 11,Wax melts,1,$9.00
+A-1134,09 Sep 2026,Customer 11 ,Spray (room),1, 15.00 
+A-1135,2026-09-08,Customer 17 ,Wax Melts ,3,$27.00
+A-1136,9/24/2026,CUSTOMER 18,Large candle,2, 48.00 
+A-1137,9/29/2026,Customer 13 ,Spray (room),2,30.00
+A-1138,19 Sep 2026,Customer 02,Room spray,3, 45.00 
+A-1139,01 Sep 2026,Customer 07 ,wax melt,1,9.00
+A-1140,09/06/2026,CUSTOMER 10,Giftbox,1, 38.00 
+A-1140,9/6/2026,Customer 10 ,CANDLE LARGE,1, 24.00 
+A-1141,18 Sep 2026,Customer 11,Gift box,2,$76.00
+A-1142,10/25/2026,CUSTOMER 19,Wax Melts ,1,9.00
+A-1143,2026-10-06,CUSTOMER 14,CANDLE LARGE,1,$24.00
+A-1144,2026-10-22,Customer 31,Wax Melts ,1,9.00
+A-1145,10/29/2026,Customer 13,wax melt,1, 9.00 
+A-1145,29 Oct 2026,CUSTOMER 13,CANDLE LARGE,1, 24.00 
+A-1146,10/27/2026,Customer 30, Gift box,2,$76.00
+A-1146,27 Oct 2026,Customer 30,wax melt,1,9.00
+A-1147,2026-10-05,Customer 02 ,room spray,3,45.00
+A-1148,10/30/2026,CUSTOMER 17,Candle small,1, 12.00 
+A-1148,10/30/2026,Customer 17 ,room spray,1, 15.00 
+A-1149,10/11/2026,CUSTOMER 35,CANDLE LARGE,2,48.00
+A-1149,10/11/2026,CUSTOMER 35,Gift box,1, 38.00 
+A-1150,10/21/2026,Customer 33,Candle small,3, 36.00 
+A-1151,,CUSTOMER 05,CANDLE LARGE,1,24.00
+A-1152,27 Oct 2026,CUSTOMER 26,Spray (room),1,($15.00)
+A-1153,2026-10-12,Customer 10,Candle small,3,36.00
+A-1153,12 Oct 2026,CUSTOMER 10,wax melt,3,27.00
+A-1154,10/09/2026,CUSTOMER 19,Gift box,3, 114.00 
+A-1154,2026-10-09,CUSTOMER 19,Sm candle,1,$12.00
+A-1155,10/13/2026,Customer 15,Large candle,1,$24.00
+A-1156,10/18/2026,Customer 14 ,large candle ,3,$72.00
+A-1156,18 Oct 2026,Customer 14 ,room spray,1,15.00
+A-1157,2026-10-23,Customer 08 ,Large candle,1,$24.00
+A-1158,10/06/2026,Customer 16,GIFT BOX,2,$76.00
+A-1159,2026-10-07,Customer 15, Gift box,3, 114.00 
+A-1159,10/7/2026,CUSTOMER 15,Wax Melts ,1, 9.00 
+A-1160,20 Oct 2026,Customer 04 ,Gift box,3,114.00
+A-1161,2026-10-28,Customer 19 ,CANDLE LARGE,1,$24.00
+A-1161,28 Oct 2026,Customer 19 ,Spray (room),3,45.00
+A-1162,2026-10-03,CUSTOMER 04,room spray,3,$45.00
+A-1163,2026-10-10,Customer 02,Lg Candle,1, 24.00 
+A-1164,10/11/2026,Customer 06,large candle ,2,$48.00
+A-1165,2026-10-05,Customer 10,GIFT BOX,1, 38.00 
+A-1165,10/05/2026,Customer 10,Large candle,1,24.00
+A-1166,2026-10-13,Customer 09 ,Room spray,3,$45.00
+A-1167,10/08/2026,Customer 18 ,Mystery item,1,24.00
+A-1168,10/6/2026,Customer 28,Large candle,2, 48.00 
+A-1169,2026-10-17,Customer 03 ,Large candle,1,($24.00)
+A-1170,2026-10-30,CUSTOMER 10,Candle small,3, 36.00 
+A-1171,10/03/2026,Customer 25,Giftbox,1,$38.00
+A-1171,03 Oct 2026,CUSTOMER 25,Candle small,2, 24.00 
+A-1172,09 Oct 2026,Customer 29,Giftbox,1,$38.00
+A-1172,09 Oct 2026,Customer 29 ,wax melt,2, 18.00 
+A-1173,2026-10-22,Customer 21 ,GIFT BOX,2,$76.00
+A-1173,10/22/2026,Customer 21,Small candle,1,12.00
+A-1174,2026-10-14,Customer 04,wax melt,1,9.00
+A-1175,24 Oct 2026,CUSTOMER 15,small  candle,1, 12.00 
+A-1176,10/22/2026,Customer 01,Spray (room),1,15.00
+A-1176,10/22/2026,Customer 01,Wax Melts ,1, 9.00 
+A-1177,2026-10-09,Customer 35,large candle ,1,24.00
+A-1178,30 Oct 2026,Customer 30,wax melt,1, 9.00 
+A-1179,05 Oct 2026,Customer 30 ,wax melt,1,9.00
+A-1179,10/05/2026,CUSTOMER 30, Gift box,2,$76.00
+A-1180,10/23/2026,Customer 14,Wax melts,3, 27.00 
+A-1180,10/23/2026,Customer 14,small  candle,1,$12.00
+A-1181,2026-10-27,Customer 20,Gift box,2,$76.00
+A-1182,10/01/2026,Customer 24,Wax melts,3, 27.00 
+A-1182,10/01/2026,Customer 24 ,Gift box,2,$76.00
+A-1183,10/07/2026,Customer 38,room spray,1,$15.00
+A-1184,10/22/2026,Customer 05,Wax melts,1, 9.00 
+A-1185,10/23/2026,Customer 23,Gift box,1,$38.00
+A-1186,2026-10-15,Customer 26,Room spray,1,15.00
+A-1187,2026-10-25,CUSTOMER 22,Spray (room),2, 30.00 
+A-1188,14 Oct 2026,Customer 23,Candle small,1, 12.00 
+A-1188,2026-10-14,CUSTOMER 23,Spray (room),2,$30.00
+A-1189,10/5/2026,Customer 25 ,Candle small,2,24.00
+A-1190,10/08/2026,CUSTOMER 07,Spray (room),2,$30.00
+A-1191,25 Oct 2026,Customer 19,Wax melts,3,$27.00
+A-1192,10/25/2026,CUSTOMER 09,large candle ,2,48.00
+A-1193,2026-10-11,CUSTOMER 04,CANDLE LARGE,1,24.00
+A-1194,10/29/2026,CUSTOMER 36, Gift box,1,38.00
+A-1194,2026-10-29,Customer 36,Lg Candle,1, 24.00 
+A-1195,04 Oct 2026,CUSTOMER 03,Lg Candle,3, 72.00 
+A-1196,10/02/2026,CUSTOMER 32,Giftbox,1, 38.00 
+A-1197,02 Oct 2026,Customer 37,GIFT BOX,3,$114.00
+A-1197,02 Oct 2026,Customer 37,Spray (room),1, 15.00 
+A-1198,10/5/2026,Customer 34 ,Room spray,3, 45.00 
+A-1199,10/13/2026,Customer 40,Candle small,1, 12.00 
+A-1199,10/13/2026,Customer 40 ,room spray,3,45.00
+A-1200,10/23/2026,Customer 32 ,wax melt,3,27.00
+A-1201,10/15/2026,Customer 28 , Gift box,1,38.00
+A-1201,2026-10-15,CUSTOMER 28,Wax melts,2,$18.00
+A-1202,2026-10-22,Customer 32,Giftbox,3, 114.00 
+A-1203,10/18/2026,Customer 03,wax melt,2,18.00
+A-1204,23 Oct 2026,CUSTOMER 15,Room spray,1,15.00
+A-1204,2026-10-23,Customer 15 ,Candle small,1, 12.00 
+A-1205,15 Nov 2026,Customer 06,Giftbox,1,38.00
+A-1206,11/10/2026,Customer 16,CANDLE LARGE,2,48.00
+A-1207,2026-11-15,Customer 04,Wax melts,3, 27.00 
+A-1208,01 Nov 2026,CUSTOMER 12, Gift box,2,76.00
+A-1208,11/01/2026,Customer 12 ,Spray (room),1,$15.00
+A-1209,11/7/2026,Customer 29,Sm candle,3, 36.00 
+A-1210,10 Nov 2026,CUSTOMER 04,Spray (room),3, 45.00 
+A-1211,09 Nov 2026,CUSTOMER 35,room spray,1,$15.00
+A-1212,2026-11-14,Customer 33,wax melt,1,9.00
+A-1212,14 Nov 2026,Customer 33 ,Large candle,1,$24.00
+A-1213,11/26/2026,Customer 24 ,Small candle,1,12.00
+A-1214,11/6/2026,Customer 19,room spray,1,15.00
+A-1214,11/6/2026,Customer 19,Small candle,1,12.00
+A-1215,11/26/2026,CUSTOMER 20,Spray (room),2,30.00
+A-1216,2026-11-22,CUSTOMER 04,Spray (room),1, 15.00 
+A-1216,22 Nov 2026,Customer 04 ,large candle ,1,$24.00
+A-1217,03 Nov 2026,Customer 14,room spray,1, 15.00 
+A-1217,2026-11-03,Customer 14,Wax melts,3,27.00
+A-1218,2026-11-26,Customer 19 ,Small candle,1, 12.00 
+A-1219,11/15/2026,Customer 38 , Gift box,1, 38.00 
+A-1219,11/15/2026,Customer 38 ,Spray (room),1, 15.00 
+A-1220,11/10/2026,Customer 13 ,GIFT BOX,1,$38.00
+A-1221,2026-11-20,Customer 35,Wax melts,2,$18.00
+A-1222,11/23/2026,Customer 11,Candle small,2, 24.00 
+A-1223,19 Nov 2026,CUSTOMER 26,Lg Candle,2,$48.00
+A-1224,11/10/2026,Customer 28 ,GIFT BOX,3,114.00
+A-1225,11/06/2026,CUSTOMER 30,Lg Candle,3,72.00
+A-1226,15 Nov 2026,Customer 26 ,Spray (room),1, 15.00 
+A-1227,04 Nov 2026,Customer 39,Spray (room),2, 30.00 
+A-1227,04 Nov 2026,Customer 39,Spray (room),2, 30.00 
+A-1227,2026-11-04,CUSTOMER 39,Wax melts,1, 9.00 
+A-1228,11/06/2026,Customer 22 ,Wax melts,1,-9.00
+A-1229,11/25/2026,Customer 28 ,Small candle,3,36.00
+A-1230,,Customer 16 ,Spray (room),3,$45.00
+A-1231,29 Nov 2026,Customer 02 ,Wax Melts ,1,9.00
+A-1232,11/30/2026,Customer 36 ,Giftbox,1,-38.00
+A-1233,2026-11-09,Customer 28 ,Wax Melts ,1, 9.00 
+A-1233,2026-11-09,Customer 28 ,Wax Melts ,1, 9.00 
+A-1233,2026-11-09,Customer 28,room spray,2,$30.00
+A-1234,11/20/2026,CUSTOMER 33,Lg Candle,3,$72.00
+A-1235,11/14/2026,Customer 14,Candle small,1, 12.00 
+A-1235,11/14/2026,Customer 14 ,Gift box,1,$38.00
+A-1236,11/19/2026,Customer 14, Gift box,1, 38.00 
+A-1237,21 Nov 2026,Customer 24,Giftbox,3, 114.00 
+A-1238,11/16/2026,Customer 04 ,Wax melts,1, 9.00 
+A-1239,11/4/2026,Customer 25,CANDLE LARGE,1,$24.00
+A-1240,01 Nov 2026,Customer 33,Sm candle,3,
+A-1240,11/01/2026,Customer 33,Giftbox,1,38.00
+A-1241,11/01/2026,Customer 23 ,Room spray,1,$15.00
+A-1241,2026-11-01,CUSTOMER 23,small  candle,2, 24.00 
+A-1242,11/20/2026,CUSTOMER 22,Large candle,1, 24.00 
+A-1242,20 Nov 2026,Customer 22,room spray,1,$15.00
+A-1243,29 Nov 2026,CUSTOMER 36,Giftbox,1,$38.00
+A-1243,11/29/2026,CUSTOMER 36,Large candle,1,$24.00
+A-1244,11/27/2026,Customer 24 ,Candle small,2,24.00
+A-1245,26 Nov 2026,CUSTOMER 03,Candle small,1, 12.00 
+A-1246,05 Nov 2026,Customer 26,Giftbox,1, 38.00 
+A-1246,11/05/2026,Customer 26 ,room spray,3, 45.00 
+A-1246,11/05/2026,Customer 26 ,room spray,3, 45.00 
+A-1247,11/1/2026,Customer 36,Spray (room),1,-15.00
+A-1248,11/27/2026,CUSTOMER 19,room spray,3, 45.00 
+A-1249,13 Nov 2026,CUSTOMER 06,Wax Melts ,3,27.00
+A-1250,08 Nov 2026,Customer 34 ,large candle ,1,24.00
+A-1251,2026-11-04,CUSTOMER 38,Sm candle,1, 12.00 
+A-1252,2026-11-04,Customer 11 ,Candle small,2,24.00
+A-1252,2026-11-04,Customer 11 ,Candle small,2,24.00
+A-1253,11/3/2026,Customer 31,Large candle,1,24.00
+A-1254,16 Nov 2026,Customer 15,Gift box,1,38.00
+A-1255,2026-11-27,Customer 30 ,Wax Melts ,1,$9.00
+A-1256,11/15/2026,Customer 16,Wax melts,1,$9.00
+A-1257,17 Nov 2026,Customer 28 ,Sm candle,2,24.00
+A-1258,11/30/2026,CUSTOMER 16,GIFT BOX,3, 114.00 
+A-1259,11/16/2026,Customer 20,Spray (room),1,$15.00
+A-1260,11/20/2026,Customer 10 ,Candle small,3,$36.00
+A-1261,11/29/2026,Customer 36,CANDLE LARGE,2, 48.00 
+A-1262,2026-11-23,Customer 29,wax melt,1,$9.00
+A-1263,11/22/2026,CUSTOMER 35,Large candle,1, 24.00 
+A-1264,11/25/2026,CUSTOMER 20,CANDLE LARGE,1, 24.00 
+A-1265,09 Nov 2026,CUSTOMER 33,CANDLE LARGE,1,$24.00
+A-1266,11/26/2026,CUSTOMER 38,Giftbox,2, 76.00 
+A-1266,2026-11-26,Customer 38,small  candle,2,$24.00
+A-1266,2026-11-26,Customer 38,small  candle,2,$24.00
+A-1267,2026-11-24,Customer 32,Wax melts,1, 9.00 
+A-1268,11/20/2026,Customer 35 ,small  candle,2,$24.00
+A-1269,2026-11-12,Customer 33,small  candle,2, 24.00 
+A-1270,11/18/2026,Customer 34 ,room spray,2,$30.00
+A-1271,17 Nov 2026,CUSTOMER 17,Large candle,2, 48.00 
+A-1271,11/17/2026,Customer 17 ,wax melt,1,9.00
+A-1272,11/09/2026,Customer 38,Large candle,1,24.00
+A-1273,11/24/2026,Customer 17 ,Candle small,1,12.00
+A-1274,11/30/2026,CUSTOMER 30,GIFT BOX,2,76.00
+A-1275,11/18/2026,Customer 26 ,Small candle,1,$12.00
+A-1276,11/06/2026,CUSTOMER 30,Room spray,3,45.00
+A-1277,2026-11-20,Customer 27,CANDLE LARGE,1,$24.00
+A-1278,23 Nov 2026,CUSTOMER 03,Wax melts,1,$9.00
+A-1279,13 Nov 2026,Customer 13,Sm candle,3,36.00
+A-1280,11/1/2026,CUSTOMER 18,Small candle,2, 24.00 
+A-1281,11/06/2026,CUSTOMER 32,small  candle,2, 24.00 
+A-1282,2026-11-01,Customer 37,Wax melts,1, 9.00 
+A-1283,2026-11-09,Customer 11 ,small  candle,1,-12.00
+A-1284,11/09/2026,Customer 37 ,large candle ,3,$72.00
+A-1284,09 Nov 2026,Customer 37 ,Spray (room),1, 15.00 
+A-1285,11/02/2026,CUSTOMER 38,Large candle,2, 48.00 
+A-1286,23 Nov 2026,CUSTOMER 01,large candle ,3,72.00
