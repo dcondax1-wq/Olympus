@@ -16,6 +16,7 @@
 | "Checking the bot..." | hidden until the bot light knows its answer |
 | Empty right half on the Mac | the house stands there |
 | No 3D, or the phone takes the drawing away, or the pictures never load | a still of the same house (8 small files), everything else works |
+| Slow connection | a tiny blurred copy of the house (1 KB in the stylesheet) is there with the first words and comes into focus, so he never sees an empty panel |
 
 **The film recipe is saved** in `film/`: `geo.cjs` hands the page's own 3D shapes to `scene.py`, so the pictures fit the live roof exactly. If the house shape in `agency-roof.js` changes, render again (about 20 minutes on 4 processors, free tools). Borrowed parts are free (CC0) and named in `roof/credits.json`.
 
@@ -35,7 +36,7 @@
 | B. A storm gauge | no | a good tool, but it is left over from the heating version and shows the weather, not his work |
 | C. The storm-hit house | no | it is already the sample he shows roofers; twice is once too many |
 
-## What is on the page (`phone.webp`, `mac.webp`, `whole-page.webp` show round one below the first screen)
+## What is on the page (`whole-page.webp`)
 1. **Who and why:** the name, town and miles, what is wrong with their website, and one reason for today: wind or rain in the live forecast, or the season.
 2. **Call:** his words in big type, what to look at first, the number, answers to eight pushbacks, one tap for how it went, undo. "Wants to see it" asks which day he stops by, "Call back later" asks which day they want, up to March.
 3. **Show them this:** the storm sample, playing. One tap to open it, one to put their name on a page.
@@ -57,42 +58,43 @@
 | File | What |
 |---|---|
 | `python tools/bump_versions.py --apply --base origin/pc` | raises `rooms.js` (404.html, home.html) and the `sw.js` cache number; I only did a dry run |
-| `tools/web_public/sw.js` | the cache number above. Optional, for offline: `agency.html`, `agency-one.css`, `agency-one.js`, `agency-onecore.js`, `agency-roof.js`, `agency_one.json`, `agency-all.html` |
+| `tools/web_public/sw.js` | the cache number above. Optional, for offline: `agency.html`, `agency-one.css`, `agency-one.js`, `agency-onecore.js`, `agency-roof.js`, `agency_one.json`, `agency-all.html`, and `roof/` (29 files, 1.7 MB) only if it may cache on first use; never all at once |
 | `tools/build_web_dashboard.py`, `jarvis/apps.js`, `olympus.js` APPS | nothing found that needs a change: `agency.html` keeps its address |
-| `night-1228-ag-kit` | already merged into this branch, so both land together. `pc` 1adb43fdb is merged in too. In `STATE.md` I kept `pc`'s short version and added the kit's two lines |
+| `night-1228-ag-kit` | already merged into this branch, so both land together. `pc` 28e06bb80 is merged in too. In `STATE.md` I kept `pc`'s short version and added the kit's two lines |
 | `STATE.md` | needs its line about this page when it lands |
 
 ## Decide before publishing
-1. **Real shops are already public.** `renaissance/agency_bot.json` and `agency/leads/top100.json` hold real names; `agency/portal/calllist.json`, `next500.json`, `first100.json` and `leads/towns/*.json` hold names and phones. That was there before tonight and breaks the rule in AGENCY.md. I added none.
+1. **Real shops are already public.** `agency_bot.json` is clean now, but `agency/leads/top100.json` holds real names; `agency/portal/calllist.json`, `next500.json`, `first100.json` and `leads/towns/*.json` hold names and phones. That was there before tonight and breaks the rule in AGENCY.md. I added none.
 2. **Do Not Call.** The numbers are not checked against the list yet (kit report). The page tells him to call only when Google Maps shows the same number. It cannot check that for him.
 3. **Two rules disagree, I followed the kit:** three tries (day 0, 3, 7), while `trade_scripts` says never a third call; and best hours 10 to 12 and 2 to 4, while `callrules.json` says 8 to 9 and 4 to 6. The legal hours still come from `callrules.json`.
 
 ## Speed (slow 4G, processor slowed 4 times, no graphics chip)
-| | New | Old |
+| | Now | Round one |
 |---|---|---|
-| First words | 0.7 s | 0.7 s |
-| Who, why and the button, do-not-call check done | 1.1 s | not measured |
-| Things jumping while loading (layout shift) | 0 | 0.27 |
-| Loaded in the first 7 s | 341 KB | 573 KB |
+| First words, with the blurred house | 0.6 s | 0.7 s |
+| Who, why and the button, do-not-call check done | 1.1 s | 1.1 s |
+| The sharp house | about 2.7 s | flat drawing |
+| Things jumping while loading (layout shift) | 0 | 0 |
+| Loaded in the first 7 s | 476 KB | 341 KB |
 
-## Checked
-On the final version, with `pc` 1adb43fdb and the sales kit merged in. Only `public_build_privacy` and the built site ran one step earlier, on `pc` 4b4d2a3b1.
+The film costs 135 KB more on the phone's first visit. Only the pictures for his screen and his light are fetched, and the lit windows only after a client signs.
 
+## Checked on this version (`pc` 28e06bb80 is in it)
 | Check | Result |
 |---|---|
-| `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, the buttons, reduced motion, no 3D, no weather, Sunday, night | 119 of 119 |
-| The words, price and three tries against `agency/roofing_kit.json` | the same, minus the agency name he has not picked |
+| `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, two-tap call sheet, the moments, reduced motion, no 3D, 3D lost and back, pictures blocked, no weather, Sunday, night | 129 of 129 |
+| Looked at myself: 0, 1, 7, 15 today, 82, 200, client, no sheet; dark and light; 390 and 1440. Also 375, 820, 1920, sideways, rain, snow, night | the pictures here |
 | `smoke.py` | 11 of 11 |
 | no_gold (without its browser part), no_greek_theme, theme_switch, rooms_map, hearts | pass |
-| dash_intros, without its browser part | 31 of 31. Its rule "every tab has an intro" no longer covers Agency, because the owner parked intros |
-| Agency area, 45 suites | 37 pass. 6 stop at their Python browser part, `leads_overture` needs `duckdb`, and `biz_models` fails 1 check (its sample file is out of date) that also failed on `pc` 4b4d2a3b1 alone |
-| `public_build_privacy` | 58 of 60; the same 2 fail on the starting branch: the old GitHub account name in `kalshi/kalshi_status_vm.py` and `pc/move_bot.ps1` |
-| The finished public site, built here and opened at 390 | the page loads with no missing file, and one tap opens the storm sample |
+| dash_intros and agency_dashboard, without their browser parts | 31 of 31 and 23 of 23 |
+| Agency area, 45 suites | 37 pass. The other 8 are the same as in round one: 6 stop at their Python browser part, `leads_overture` needs `duckdb`, and `biz_models` fails 1 check (its sample file is out of date; this branch touches none of its files) |
+| `public_build_privacy` | 58 of 60. The same 2 as before: the old GitHub account name in `kalshi/kalshi_status_vm.py` and `pc/move_bot.ps1` |
+| The finished public site, built here and opened at 390 | all 29 roof files are in it, no missing file, one tap opens the storm sample |
 
 ## Not checked
 | What | Why |
 |---|---|
-| A real iPhone and Safari | none here. Look at the roof, the intro and picking the file on his phone before calling it done |
+| A real iPhone and Safari | none here. **60 frames a second is not proven**: this machine has no graphics chip. The drawing stops when nothing moves and when it is off screen. Look at the roof, one logged call and picking the file on his phone |
 | Python browser parts of agency_storefront, agency_upsells, web_expert, web_audit, web_demos, web_showcase, dash_intros, agency_dashboard, no_gold | Python has no Playwright on this machine. Run `python tests/run_area.py agency` where it is installed, before landing |
 | The live forecast | tests use made-up weather. Without it the page gives the season as the reason |
 | The offline copy | needs the `sw.js` step |

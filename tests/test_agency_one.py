@@ -48,6 +48,8 @@ def static():
           (CFG["sample"]["id"] + "/index.html", *(f"cards/{CFG['sample']['id']}-{w}.{x}" for w in ("phone", "wide") for x in ("webp", "mp4")))) and f'data-show="{CFG["sample"]["id"]}"' in html)
     film = {(w, l): [os.path.getsize(os.path.join(REN, "roof", f"{w}-{l}-{k}.webp")) for k in ("back", "bare", "felt", "full", "lit")] for w in ("phone", "wide") for l in ("eve", "day")}
     check("a. the film of the house: five pictures for each screen and light, a phone's first view under 260 KB, a computer's under 520 KB", all(sum(v[:4]) < (260_000 if k[0] == "phone" else 520_000) for k, v in film.items()) and "'./roof/'" in roof, {"/".join(k): sum(v[:4]) // 1024 for k, v in film.items()})
+    blur = re.findall(r"--blur: url\(data:image/webp;base64,([A-Za-z0-9+/=]+)\)", css)
+    check("a. the first blink: four tiny blurred copies of the house, under 2 KB together, so nothing pops in on a slow phone", len(blur) == 4 and sum(map(len, blur)) < 2000, [len(b) for b in blur])
     cr = json.loads(AK.read(os.path.join(REN, "roof", "credits.json")))
     check("a. the pictures are our own renders, every borrowed part is free and named", "rendered by us" in cr["made"] and all(x["license"] == "CC0" and x["source"].startswith("https://polyhaven.com/") for x in cr["free_parts"]))
     check("a. the stills for a phone that cannot draw: bare and finished, dark and light, phone and computer, under 60 KB each", all(0 < os.path.getsize(os.path.join(REN, "roof", f"{a}-{b}{c}.webp")) < 60_000 and f"roof/{a}-{b}{c}.webp" in css for a in ("bare", "home") for b in ("dark", "light") for c in ("", "-wide")))

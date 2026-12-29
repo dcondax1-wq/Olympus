@@ -14,13 +14,17 @@ html[data-hs="agency"] body.t-modern .tabbar { display: block; }
 /* ---------- the sky with the name, the roof under it ---------- */
 .a1-hero { position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto minmax(230px, 1fr) auto; min-height: calc(100svh - 66px - env(safe-area-inset-bottom, 0px)); padding: calc(env(safe-area-inset-top, 0px) + 66px) var(--hs-gut) 0; }
 .a1-hero > :not(.a1-sky, .hs-top) { grid-column: 1; min-width: 0; }
-/* before the drawing runs: the same sky. A phone without WebGL2 gets a still of the same house (data-still, agency-one.js): bare until a client signs, the calls are counted in words under it */
+/* before the drawing runs: a tiny blurred copy of the same house, so nothing pops in. A phone without WebGL2 gets a still of the same house (data-still, agency-one.js): bare until a client signs, the calls are counted in words under it */
 .a1-hero[data-still] .a1-sky { background: var(--still) center bottom / cover no-repeat; }
 .a1-hero { --still: url(roof/bare-dark.webp); } .a1-hero[data-at="home"] { --still: url(roof/home-dark.webp); }
 html[data-scheme="light"] .a1-hero { --still: url(roof/bare-light.webp); } html[data-scheme="light"] .a1-hero[data-at="home"] { --still: url(roof/home-light.webp); }
-.a1-hero { background: linear-gradient(to bottom, #02040A, #0A0E17 34%, #3A1D20 50%, #8E3A30 60%, var(--hs-bg) 66%); }
+.a1-hero { background: linear-gradient(to bottom, #1B2740, #25324C 30%, #6E5560 48%, #2A1A1C 56%, var(--hs-bg) 80%); }
 html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C4EA, #CFDDF1 34%, #F6EFEE 58%, var(--hs-bg) 66%); }
-.a1-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
+.a1-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; background: var(--blur) center bottom / cover no-repeat; }
+/* blur: film/blur.py */
+.a1-sky { --blur: url(data:image/webp;base64,UklGRhQBAABXRUJQVlA4IAgBAACwCACdASooAFAAPr1MnEunJCKqOZgKqUAXiWMAx2SUCSy50FL0oPeWCQPnmGTlEdl7VbFMGJao0vylkSqDzmn1Ya8YvBHPLlk2vg3shSAA/vD87ftqR6sgLQ+h9NUzPKo2te+m9nFqhPncaOozPH9nG1G4+vhB/cJtQSZstVxcuqkc3HTZhhc6rTLlU+ReEkjosd1m/fUip0vTBjGBYtrRUeLugXg6BP1JxCj9EcYJ2+PRKVC/tMk7J5FTZA7of7YopJiWD7MfeOBRS9jNchup0awDEVjR4RDyf2Qy/HfFHoY9YDsYLkurtR479poO9CQwBUroIgowkkqvYTazbA7Jah/brv3EAAA=); } html[data-scheme="light"] .a1-sky { --blur: url(data:image/webp;base64,UklGRggBAABXRUJQVlA4IPwAAADQCACdASooAFAAPsVQnkunpKKstVzIAZAYiWUAwfx3ApgrXmK4U6R5SSvnt1/hFGLXCrNlOmNmcbur/XsPg42Womm64yyi0c323Tu99WAAAP7waMI8Cq0eZtVY+TuU6jeMMV9U5I7/NsjocsiSPfFS2Qyn7BktkkuWY8RgSYgAis9UAyTZh89GrDmuQhTna9QtYQt+py61KsccqKSOmeLijC2eXYUEEVPihbRoqMTJ5DZMOSiA2uaK0Tph5/gYrX/g9VsB22SSTvF11gVNNva3ePiyZIOTVHEbEQTsXMYIIIDVB3tl3UflYNVGt97Pt+k6Aa+6K9izK3AAAAA=); }
+@media (min-width: 1000px), (min-width: 700px) and (max-height: 520px) { .a1-sky { --blur: url(data:image/webp;base64,UklGRuQAAABXRUJQVlA4INgAAABQCACdASpAACQAPslOokunpCMhtVn4APAZCWMAvkA1B13/qOSZH7Y5nrqYyXfo4P3UtU31zZw5nlInzFrFxCRBJIKpsdcZrksbMoAA/vVnAbXZ9qdinsG8o0cKWL1UVOVwKU2x4OP/BhT1GZZLZ81cmpDA+tLNP1DPB6W7L16A9m2WP6QcR1dhfhgZ7kGmMyOEFJL7dE/3xGgToy+1pEYZtU7T4AiaoVKmtevDlnPJxvVqFrnFS1VNISPX8ZkFr6/XwAGObxzMNlYg41oTGodAWBqFGoEAAAA=); } html[data-scheme="light"] .a1-sky { --blur: url(data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAAAQCACdASpAACQAPrVMoEunJKOht/jtUOAWiWMAxbwahNGYuVs0uzQKMM669XkBixD/jae3Le2cnArgy7VNWiwArgrrSgDLAvAAAP7y1TVTXggwYOK/CirMPNP2SWOhj5M9aJJmhs91VULaVPrIkc/H7ThLkwwLH8xfx+pl3eH6it0j44tfX+LKYUm2r0TTKFxk0h9fdObnEi7enRM5LLcr7gcC8F0TTFmA3pAU89oj2GGTsokE8YRk4vuFbyE44iTLfOMGXSRfuNq4cpefqt66MSxKu5AA); } }
+/* /blur */
 .a1-sky::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 24px; background: linear-gradient(to bottom, transparent, var(--hs-bg)); }
 .a1-sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .3s linear; }
 .a1-sky canvas.on { opacity: 1; }
