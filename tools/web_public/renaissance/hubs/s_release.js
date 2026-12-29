@@ -153,7 +153,7 @@ const hub = {
     const bar = ctx.scrub({ label: 'Walk: time since the news', walk: true, n: steps + 1, value: steps, fmt: mins, on: (i) => { hand = true; want = cutOf(i); if (still) { cut = want; if (ctx.redraw) ctx.redraw(); } } });
     const kEl = DOC.querySelector('.hub-scrub-k'); if (kEl) kEl.textContent = 'Time since the news';
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'), sg = DOC.getElementById('rlSeg'); if (one && sl) { one.after(sl); if (sg) sl.after(sg); }
-    const all = { x: 0, z: 0.1, w: W / 2 + 0.72, h: D / 2 * 0.9 + (phone ? 0.1 : 0.35) }, to = { ...all }, target = new THREE.Vector3(0, 0, 0.1), frame = { w: all.w, h: all.h };
+    const all = { x: 0, z: 0.1, w: W / 2 + (phone ? 1.95 : 0.72), h: D / 2 * 0.9 + (phone ? 0.1 : 0.35) }, to = { ...all }, target = new THREE.Vector3(0, 0, 0.1), frame = { w: all.w, h: all.h };
     S0.subs.push((k) => { sel = -1; const b = KEYS.indexOf(k); Object.assign(to, b < 0 ? all : { x: 0, z: zRow(b, 0) + ROW / 2 - 0.35, w: W / 2 + 0.35, h: 3 }); hand = true; want = k === 'cpi' || k === 'jobs' ? cutOf(11) : 1; if (bar) bar.value(want === 1 ? steps : 11);      /* the sentence speaks of the first 5 minutes: the desk shows them */
       if (still) { snap = true; cut = want; } if (ctx.redraw) ctx.redraw(); });
     let snap = true; const px = new Float32Array(N), pz = new Float32Array(N), pv = new Float32Array(N), cu = new THREE.Color(UP), cd = new THREE.Color(DN), grey = new THREE.Color(0x56616b), c = new THREE.Color(), M = new THREE.Matrix4();
