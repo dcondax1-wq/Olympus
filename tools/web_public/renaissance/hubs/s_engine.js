@@ -59,7 +59,7 @@ const hub = {
     put('source', d.source); whatIf(d);
   },
   build(ctx, d) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 1, 1200), N = d.cos.length, nD = d.days.length, r3 = ctx.renderer;
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 1, 2600), N = d.cos.length, nD = d.days.length, r3 = ctx.renderer;
     const wmax = Math.max(...d.cos.map((c) => c.w)), tags = [], pist = [], lite = ctx.lite, SEG = lite ? 26 : 44;
     backdrop(scene, 0x05090d, 0x000000).scale.setScalar(6);
     scene.environment = studio(r3, { keyK: 7, rim: 0xcfe6ff, rimK: 10, fill: 0x5f8fb8, fillK: 1.4, room: 0x05080c });

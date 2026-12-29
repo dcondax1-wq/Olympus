@@ -100,8 +100,8 @@ const HUB = {
 
     /* labels: the two landmarks ride on the rim, the years stand along one radius */
     const tags = [], rim = (html, u) => { const a = ang(u), q = { el: tag(html, '#EAF1FF'), l: new THREE.Vector3(Math.cos(a) * (OUT + 0.3), 0.3, -Math.sin(a) * (OUT + 0.3)), p: new THREE.Vector3() }; tags.push(q); };
-    rim('Expiry Friday', 0.5); rim('Month end', 0.005);
-    const y0 = +D.from.slice(0, 4), m0 = +D.from.slice(5, 7) - 1; for (let y = y0 + 1; y <= +D.asof_et.slice(0, 4); y++) if (!phone || (y - y0) % 2) tags.push({ el: tag('<i>' + y + '</i>', '#DDE8FF'), r: rad((y - y0) * 12 - m0, 0), p: new THREE.Vector3() });
+    rim('Expiry Friday', 0.5);
+    const y0 = +D.from.slice(0, 4), m0 = +D.from.slice(5, 7) - 1; for (let y = y0 + 1; y <= +D.asof_et.slice(0, 4); y++) if ((y - y0) % 2) tags.push({ el: tag('<i>' + y + '</i>', '#DDE8FF'), r: rad((y - y0) * 12 - m0, 0), p: new THREE.Vector3() });
     let turnA = 0.5, to = null; const lead = -0.32;
     S.paint = () => {
       const bit = S.i < 0 ? 0 : 1 << S.i; let sx = 0, sz = 0;
@@ -117,7 +117,7 @@ const HUB = {
     let nl2 = 0.4, last = 9, v = 0; const right = new THREE.Vector3();
     S.up = true;
     return {
-      scene, camera: cam, target: new THREE.Vector3(phone ? 0 : 0.6, 0.1, phone ? -0.2 : 0).add(new THREE.Vector3(0, poster(-2), 0)), tags, picks: () => (S.i < 0 ? days : days.filter((x) => (x.bits >> S.i) & 1)), frame: { w: phone ? 10.3 : 12.4, h: phone ? 7.6 : 8.4 }, passes: [new Grade({ exposure: 1.2 })],
+      scene, camera: cam, target: new THREE.Vector3(phone ? 0 : 0.6, 0.1, phone ? -0.2 : 0).add(new THREE.Vector3(0, poster(-2), 0)), tags, picks: () => (S.i < 0 ? days : days.filter((x) => (x.bits >> S.i) & 1)), frame: { w: phone ? 11.7 : 13, h: phone ? 8 : 8.8 }, passes: [new Grade({ exposure: 1.2 })],
       update(t, dt, c) {
         const k = calm ? 1 : 1 - Math.exp(-(dt || 0) * 4.5), up = fresh ? H.ease(H.clamp(t / 1.1, 0, 1)) : 1; rec.scale.y = Math.max(0.02, up);
         if (dt) {

@@ -75,9 +75,9 @@ const hub = {
     rings.castShadow = rings.receiveShadow = true; rings.frustumCulled = false; G.add(rings);
 
     /* price now: a blade of white light round the rod, wider than any ring */
-    const blade = mesh(turn([[1.0, -0.035], [RO + 1.1, -0.035], [RO + 1.16, 0], [RO + 1.1, 0.035], [1.0, 0.035]], lite ? 64 : 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, 1.35, 1.5) })); blade.castShadow = false;
-    const halo = new THREE.Mesh(new THREE.RingGeometry(1.0, RO + 3.4, 72, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vR; void main(){ vR = length(position.xz); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying float vR; void main(){ float d = max(vR - ${(RO + 1.1).toFixed(1)}, 0.); gl_FragColor = vec4(vec3(.5, .8, 1.) * .2 * exp(-d * 2.2) * smoothstep(${(RO + 3.4).toFixed(1)}, ${(RO + 1.8).toFixed(1)}, vR), 1.); }` })); G.add(halo);
-    const lamp = new THREE.PointLight(0xcfeaff, 16, 14, 2); lamp.position.set(0, 0, RO + 3); G.add(lamp);
+    const blade = mesh(turn([[1.0, -0.035], [RO + 1.1, -0.035], [RO + 1.16, 0], [RO + 1.1, 0.035], [1.0, 0.035]], lite ? 64 : 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.34, 0.44, 0.52) })); blade.castShadow = false;
+    const halo = new THREE.Mesh(new THREE.RingGeometry(RO + 1.12, RO + 3.4, 72, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vR; void main(){ vR = length(position.xz); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying float vR; void main(){ float d = max(vR - ${(RO + 1.1).toFixed(1)}, 0.); gl_FragColor = vec4(vec3(.5, .8, 1.) * .12 * exp(-d * 2.2) * smoothstep(${(RO + 3.4).toFixed(1)}, ${(RO + 1.8).toFixed(1)}, vR), 1.); }` })); G.add(halo);
+    const lamp = new THREE.PointLight(0xcfeaff, 9, 14, 2); lamp.position.set(0, 0, RO + 3); G.add(lamp);
 
     /* the replay: the week on the slider sets where price stands */
     const W = d.wire, wkName = (i) => { const t = W[i][0]; let y = 2021, a = 0, b = N - 1; for (let j = 0; j < d.years.length; j++) if (d.years[j][0] <= t) { y = d.years[j][1]; a = d.years[j][0]; b = (d.years[j + 1] || [a + 252])[0]; } if (y === 2021) { const m = 9.6 + (t / d.years[0][0]) * 2.4; return H.MON[Math.min(11, Math.floor(m))] + ' 2021'; } return H.MON[Math.min(11, Math.floor(12 * (t - a) / Math.max(250, b - a)))] + ' ' + y; };
@@ -87,13 +87,13 @@ const hub = {
     /* labels stand at the right end of their ring, whichever way you look */
     const tags = [], picks = [], right = new THREE.Vector3(1, 0, 0), front = new THREE.Vector3(0, 0, 1), hgt = (px) => (px - d.now) * S;
     const nowT = { el: ctx.tag('<b>Now</b> <i>' + H.pts(d.now) + '</i>', '#EAFFFF', PHONE ? '' : 'r'), p: new THREE.Vector3(), y: 0, r: PHONE ? RO + 1.2 : -RO - 1.2 }; tags.push(nowT);
-    const byN = [...L.slice(0, d.open.length)].sort((a, b) => a.o.days - b.o.days), up = byN.filter((l) => l.o.pts > 0), dn = byN.filter((l) => l.o.pts < 0), show = PHONE ? [up[3], up[up.length - 1], dn[0], dn[2], dn[4], dn[dn.length - 1]] : [up[0], up[2], up[3], up[up.length - 1], ...dn.filter((l, i) => i !== 3 && i !== 7)];
+    const byN = [...L.slice(0, d.open.length)].sort((a, b) => a.o.days - b.o.days), up = byN.filter((l) => l.o.pts > 0), dn = byN.filter((l) => l.o.pts < 0), show = [up[3], dn[0], dn[2]];
     for (const l of byN) { const o = l.o, y = hgt(o.px);
       if (show.includes(l)) tags.push({ el: ctx.tag('<b>' + H.int(o.px) + '</b> <i>' + pct(o.p[1]) + '</i>', COL[l.k]), p: new THREE.Vector3(), y, r: RO + 0.1 });
       for (const f of [-1.15, -0.75, -0.36, 0, 0.36, 0.75, 1.15]) picks.push({ y, f, p: new THREE.Vector3(), kick: NAME[l.k] + ', untouched', title: H.pts(o.px), color: COL[l.k], rows: [['Made', day(o.d)], ['Away', pts(o) + ' (' + o.days.toFixed(1) + ' usual days)'], ['Next session', pct(o.p[0])], ['Within a week', pct(o.p[1])], ['Within a month', pct(o.p[2])]].concat(Math.abs(o.printed - o.px) > 1 ? [['Printed that day', H.pts(o.printed)]] : []), note: 'The odds are for any price this far away, this way, since 2021. The level adds nothing we could measure.' }); }
 
     const fresh = !still && !calm && firstOpen('magnets'), q = new THREE.Quaternion(), e3 = new THREE.Euler(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1); let base = d.now, t2 = 0, sig = '';
-    return { scene, camera, target: new THREE.Vector3(PHONE ? 2.3 : 2, -4.6 + poster(-3), 0), tags, picks, frame: { w: PHONE ? 8.4 : 9.5, h: PHONE ? 13 : 13 }, passes: [new Grade({ exposure: 1.15 })],
+    return { scene, camera, target: new THREE.Vector3(PHONE ? 2.3 : 2, -4.1 + poster(-3), 0), tags, picks, frame: { w: PHONE ? 8.4 : 9.5, h: PHONE ? 14.6 : 14 }, passes: [new Grade({ exposure: 1.15 })],
       update(t, dt, cam) {
         if (dt && T !== goal) { const g = goal - T; T = Math.abs(g) < 0.4 ? goal : T + g * (1 - Math.exp(-dt * 7)); }
         const today = T > N - 1.5; base = priceAt(T); U.uOff.value = (base / 190) % 1000; t2 += dt || 0;

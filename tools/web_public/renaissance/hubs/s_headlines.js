@@ -136,7 +136,7 @@ const hub = {
       let b = -1; ev.forEach((e, i) => { if ((!kind || e.k === kind) && tm[i] <= U.uNow.value + 0.001 && seen(aOf(tm[i]) + rot) && (b < 0 || e.loud > ev[b].loud)) b = i; });
       bi = b; if (b < 0) return; const s = by[ev[b].k].name + ' ' + H.md(ev[b].d) + ', ' + ev[b].d.slice(0, 4) + ': ' + times(ev[b].loud); if (s !== best.s) { best.s = s; best.el.querySelector('b').textContent = s; best.w = null; }
     };
-    const label = () => { const show = kind ? [by[kind].i] : phone ? [0, 2] : [0, 1, 2, 3, nk - 1]; rows.forEach((r, i) => { r.hide = !show.includes(i); }); }; label();
+    const label = () => { const show = kind ? [by[kind].i] : [0]; rows.forEach((r, i) => { r.hide = !show.includes(i); }); }; label();
     pickKind = (id) => { kind = id; if (id) U.uKind.value = by[id].i; label(); best.s = ''; crown(); if (still) { U.uDim.value = id ? 1 : 0; ctx.redraw(); } };
     const M = 120, fmt = (i) => { const d = new Date((t0 + (t1 - t0) * i / (M - 1)) * 864e5); return H.MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
     let to = 1, now = first ? 0.55 : 1, hot = -1; const put1 = () => { U.uNow.value = now >= 0.999 ? 1.05 : now; };
@@ -145,7 +145,7 @@ const hub = {
       kick: wd(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ' · ' + clock(e.t) + ' ET', title: by[e.k].name, note: [e.note, e.with ? 'Same minute: ' + e.with.map((w) => (by[w] || { name: w }).name).join(', ') : ''].filter(Boolean).join('. ') || 'NQ swung ' + times(e.loud) + ' as far as in a normal 5 minutes.',
       rows: [['High to low, 5 minutes', H.pts(e.pts, 0) + ' points'], ['Against normal', times(e.loud)], ['Net, after 5 minutes', sgn(e.p5) + '%'], ['Net, after an hour', sgn(e.p60) + '%']] }));
     let acc = 1, t2 = 0, lastRot = 9; void hot;
-    return { scene, camera, target: new THREE.Vector3(0, (phone ? -0.1 : -0.4) + poster(-3), 0), tags, picks, frame: { w: phone ? 10.2 : 11, h: phone ? 9.4 : 9.6 }, passes: [new Grade({ exposure: 1.2 })],
+    return { scene, camera, target: new THREE.Vector3(0, (phone ? -0.1 : -0.4) + poster(-3), 0), tags, picks, frame: { w: phone ? 11.2 : 12, h: 9.6 }, passes: [new Grade({ exposure: 1.2 })],
       update(t, dt, c) {
         if (dt && now !== to) { const d = to - now, k = 1 - Math.exp(-dt * (first && t < 1.5 ? 5 : 10)); now = Math.abs(d) < 0.0006 ? to : now + d * k; put1(); acc = 1; }
         t2 += dt || 0; rot = (1 - now) * TURN + (calm || still ? 0 : Math.sin(t2 * 0.35) * 0.05); G.rotation.x = rot; cam.copy(c.position);

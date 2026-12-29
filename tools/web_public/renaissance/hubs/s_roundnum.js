@@ -127,7 +127,7 @@ const HUB = {
       onPick(it) { hot = it ? it.i : -1; colors(); },
       update(t, dt) { U.uT.value = t; if (run) { const v = r0(20 + 160 * H.ease((t - 0.15) / 1.05)); if (S.sc && S.sc.held) run = false; else { S.m = v; heads(); if (S.sc) S.sc.value(v); if (v >= 180) run = false; } } if (dt) fade(calm ? 1 : 1 - Math.exp(-dt * 9)); },
     };
-    S.up = true; return filmed(B, { hw: 21, hh: innerWidth < 900 ? 21.5 : 24, dist: 92, redraw: ctx.redraw });
+    S.up = true; return filmed(B, { hw: 23, hh: innerWidth < 900 ? 21.5 : 24, dist: 92, redraw: ctx.redraw });
   },
 };
 export default HUB;

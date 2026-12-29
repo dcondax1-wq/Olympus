@@ -60,7 +60,7 @@ const mod = {
     show(D);
   },
   build({ lite, still, tag, renderer }, D) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 160), target = new THREE.Vector3(-0.15, 0.55 + poster(-0.8), 0.3), home = target.clone(), root = new THREE.Group(); scene.add(root);
+    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(32, 1, 0.1, 400), target = new THREE.Vector3(0.05, 0.55 + poster(-0.8), 0.3), home = target.clone(), root = new THREE.Group(); scene.add(root);
     backdrop(scene, 0x05080c, 0x000000); scene.environment = studio(renderer, { keyK: 6, rim: 0xcfe2ff, rimK: 11, fill: 0x5f7a94, fillK: 1, room: 0x04060a });
     const key = sun(renderer, scene, { from: [-11, 9, -8], size: 9, k: 1.1, map: lite ? 1024 : 2048, soft: 3, nb: 0.02, bias: -0.0005 });
 
@@ -136,7 +136,7 @@ const mod = {
     };
     const mode = matchMedia('(prefers-reduced-motion: reduce)').matches;
     return {
-      scene, camera, target, tags, frame: { w: innerWidth < 900 ? 3.35 : 4.6, h: 3.1 }, passes: [new Grade({ exposure: 1.2 })],
+      scene, camera, target, tags, frame: { w: innerWidth < 900 ? 4.2 : 5, h: 3.2 }, passes: [new Grade({ exposure: 1.2 })],
       picks: () => cache || (cache = picks()), onPick: (it) => { flyT = it ? it.p.clone().setY(0.2) : null; },
       resize(w, h, dpr) { U.uPx.value = 2 * Math.tan(camera.fov * Math.PI / 360) / h * Math.max(0.55, 1.15 / dpr); },      // a fibre is never thinner than this many screen px
       update(t, dt) {

@@ -8,7 +8,7 @@ import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 import { sun, hook, poster } from './look_kit.js?v=2';
 import { list, pct } from './nb_list.js?v=1';
 
-const FLOOR = 0.45, WIN = 0.36;                              // one lit floor = 1,000 filings; the width of a window
+const FLOOR = 0.36, WIN = 0.4;                              // one lit floor = 1,000 filings; the width of a window
 const NAME = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'Washington DC', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const MAIL = ['WY', 'DE'];                                   // many companies only register there: never called a hot spot
 const BASE = '#8FB2FF';
@@ -17,7 +17,7 @@ const by = (a, k) => a.slice().sort((x, y) => y[k] - x[k]);
 
 const hub = {
   id: 'newbiz', still: 12, clear: 0x020409, bloom: { strength: 0.3, radius: 0.55, threshold: 0.7 },
-  orbit: { yaw: 0.3, pitch: 0.62, dist: 74, minPitch: 0.16, maxPitch: 1.35, drift: 0.06 },
+  orbit: { yaw: 0.16, pitch: 0.78, dist: 74, minPitch: 0.16, maxPitch: 1.35, drift: 0.06 },
   data: () => json('../../nq/hubs/newbiz.json'),
   oneK: 'Right now',
   one(d) {
@@ -81,7 +81,7 @@ const hub = {
     const city = new THREE.Mesh(g3, mat); city.frustumCulled = false; city.castShadow = city.receiveShadow = true;
     const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = (s) => { s.uniforms.uH = U.uH; s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aS; uniform float uH[${n}];`).replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed.y = position.y * uH[int(aS.x + .5)];'); }; city.customDepthMaterial = dm;
     const all = new THREE.Group(); all.add(city); scene.add(all);
-    const mir = mirror(scene, all, { y: -0.02, r: 80, color: 0x010204, keep: 0.86, fade: 34 });
+    const mir = mirror(scene, all, { y: -0.02, r: 80, color: 0x010204, keep: 0.95, fade: 34 });
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(90, 70).rotateX(-Math.PI / 2), new THREE.ShadowMaterial({ opacity: .5 })); sea.receiveShadow = true; sea.position.y = -0.01; sea.renderOrder = 1.5; scene.add(sea);
 
     /* the living part: one falling light = one filing, at the real pace, one second = one hour */
@@ -94,7 +94,7 @@ const hub = {
       fragmentShader: 'varying float vG; varying float vA; void main(){ vec2 c = gl_PointCoord * 2. - 1.; float r = dot(c, c); if (r > 1.) discard; gl_FragColor = vec4(mix(vec3(.45,.7,1.), vec3(.1,1.,.5), vG) * (1. - r) * vA * 1.4, 1.); }' })); rain.frustumCulled = false; rain.renderOrder = 5; scene.add(rain);
 
     /* labels + taps */
-    const top = by(S, 'now').slice(0, phone ? 3 : 4).map((s) => s.s).concat('MD'), tags = [], picks = [];
+    const top = by(S, 'now').slice(0, phone ? 2 : 3).map((s) => s.s).concat('MD'), tags = [], picks = [];
     const named = new Set(by(S, 'now').slice(0, phone ? 14 : 22).map((s) => s.s));            // 'Labels' names the biggest; the small ones answer to a tap
     let fi = F.length - 1;
     const hOf = (i) => cnt[i] / 1000 * FLOOR;
@@ -111,7 +111,7 @@ const hub = {
     ctx.scrub({ label: 'Walk three years', n: F.length, value: fi, fmt: (i) => 'Wk ' + F[i].w + ', ' + F[i].y, on(i) {
       fi = i; write(); const sum = F[i].n.reduce((a, b) => a + b, 0); put('big', H.int(sum)); put('asof', 'filings, 4 weeks to ' + when(F[i].y, F[i].w)); if (ctx.still) { snap(1); ctx.redraw(); } } });
     const B = {
-      scene, camera, target: new THREE.Vector3(-0.4, (phone ? 4.6 : 5.4) + poster(-6), 0.6), tags, picks, passes: [new Grade({ exposure: 1.15 })],
+      scene, camera, target: new THREE.Vector3(-0.4, (phone ? 3 : 3.4) + poster(-6), 0.6), tags, picks, passes: [new Grade({ exposure: 1.15 })],
       onPick(it) { U.uPick.value = it ? it.i : -1; },
       resize(w, h, dpr) { rain.material.uniforms.uPx.value = h * dpr / (2 * Math.tan(camera.fov * Math.PI / 360)); },
       update(t, dt) {
@@ -121,7 +121,7 @@ const hub = {
         for (const g of tags) { g.p.y = hOf(g.i) + .25; g.hide = t < 1.2 || !(g.key || named.has(S[g.i].s)); }
       },
     };
-    void mir; return filmed(B, { redraw: ctx.redraw, dist: 74, hw: phone ? 20 : 23, hh: phone ? 17 : 17 });
+    void mir; return filmed(B, { redraw: ctx.redraw, dist: 74, hw: phone ? 20.6 : 22, hh: phone ? 15 : 15 });
   },
 };
 boot(hub);

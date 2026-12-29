@@ -140,11 +140,11 @@ function build(ctx) {
         float fw=vD*7.-uT*.42+nt(vP*2.2).r*2.4,fo=smoothstep(.80,1.,sin(fw)*.5+.5)*exp(-max(vD,0.)*3.6)*smoothstep(.42,.72,nt(vP*4.+uT*.1).r)+smoothstep(.05,.0,vD)*.55*nt(vP*9.+uT*.4).r;sea+=vec3(.26,.34,.40)*fo*(.20+.5*B.r);sea+=vec3(.75,.9,1.)*bm*(.05+.5*pow(max(dot(R,normalize(vec3(uBeam.x,.35,uBeam.y))),0.),8.));
         /* the land: wet sand, bare rock on the slopes, dark ground on top */
         vec3 N=normalize(vec3(-A.b*uG,1.,-A.a*uG));vec4 q9=nt(vP*7.),q3=nt(vP*24.);float gr=q9.r,g2=q3.r;N=normalize(N-vec3(q9.g+q3.g*.8,0.,q9.b+q3.b*.8)*.16);float st=1.-N.y;
-        vec3 al=mix(vec3(.009,.014,.016)*(.3+1.8*nt(vP*1.3+4.).r),vec3(.17,.185,.20)*(.45+1.1*gr),smoothstep(.12,.42,st));al=mix(al,vec3(.24,.25,.25),smoothstep(-.20,-.04,vD)*(1.-smoothstep(.3,.6,st)));al*=.72+.5*g2;al*=mix(1.,.35,smoothstep(-.03,.02,vD));
-        float df=max(dot(N,uM),0.);c=al*(moon*df*B.r*5.2+vec3(.030,.045,.070)*(.5+.5*N.y)*B.g*1.6);c+=moon*pow(1.-max(dot(N,V),0.),4.)*B.r*df*.10;
+        vec3 al=mix(vec3(.009,.014,.016)*(.3+1.8*nt(vP*1.3+4.).r),vec3(.17,.185,.20)*(.45+1.1*gr),smoothstep(.12,.42,st));al=mix(al,vec3(.24,.25,.25),smoothstep(-.20,-.04,vD)*(1.-smoothstep(.3,.6,st)));al*=(.72+.5*g2)*1.45;al*=mix(1.,.35,smoothstep(-.03,.02,vD));
+        float df=max(dot(N,uM),0.);c=al*(moon*df*B.r*5.2+vec3(.030,.045,.070)*(.5+.5*N.y)*B.g*2.9);c+=moon*pow(1.-max(dot(N,V),0.),4.)*B.r*df*.10;
         float cen=exp(-bd*bd*.17);c+=(al*2.6+.004)*k*(.14+.95*lit)*cen*B.g*foc*.62;c+=al*vec3(.8,.92,1.)*bm*(1.2+max(dot(N,normalize(vec3(-bq.x,.5,-bq.y))),0.)*5.)*2.4;
         /* the shoreline keeps the island's own colour, quiet: brighter once something is on it */
-        c+=k*exp(-abs(vD+.03)*30.)*(.05+.20*lit)*foc;
+        c+=k*exp(-abs(vD+.03)*30.)*(.13+.20*lit)*foc;
         /* a mountain's ten rings burn up to how far the goal is */
         float ph=0.,pp=0.;for(int i=0;i<7;i++){if(uP[i].w<.95)continue;vec2 q=vP-uP[i].xy;float e=exp(-dot(q,q)/(uS*uS*1.5));if(e>ph){ph=e;pp=uP[i].z;}}
         float inside=smoothstep(.05,.09,ph),mr=ln(ph*10.,.35),ok=step(ph,pp)*step(.004,pp);float ed=(1.-smoothstep(0.,2.4,abs(ph-pp)/max(fwidth(ph),1e-5)))*step(.004,pp)*step(pp,.995);
@@ -162,7 +162,7 @@ function build(ctx) {
     if (full.money ? M.money.any : true) for (let i = 0; i < 6; i++) for (const sx of [-0.12, 0.12]) pl.push([AREA.money.x - 1.75 + i * 0.7 + sx, TOP - 0.04, AREA.money.z - 0.35, 0.21, full.money ? 0.09 : 0.1 + 0.05 * i, 0.21]);
     many(cy, iron, posts); many(cy, glassy, tops); many(cy, stone, st); many(cy, iron, pl); }
   /* today: a lighthouse on its own rock, inside the ring that counts the day */
-  const turnG = (pts) => new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q[0], q[1])), 28), TW = new THREE.Group(), put3 = (geo, m) => { const x = new THREE.Mesh(geo, m); TW.add(x); return x; }; TW.position.y = 0.05; TW.scale.setScalar(1.45); scene.add(TW);
+  const turnG = (pts) => new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q[0], q[1])), 28), TW = new THREE.Group(), put3 = (geo, m) => { const x = new THREE.Mesh(geo, m); TW.add(x); return x; }; TW.position.y = 0.05; TW.scale.setScalar(1.85); scene.add(TW);
   put3(turnG([[0.21, 0.1], [0.2, 0.24], [0.165, 0.27], [0.105, 1.02], [0.165, 1.05], [0.165, 1.09], [0.08, 1.09]]), polish({ color: 0xb9c4cc, metal: 0, rough: 0.45, tint: 0x9fc4e6 }));
   put3(turnG([[0.09, 1.3], [0.125, 1.3], [0.1, 1.36], [0.02, 1.45], [0, 1.52]]), iron); const lens = put3(turnG([[0.075, 1.09], [0.085, 1.2], [0.075, 1.3], [0, 1.3]]), new THREE.MeshBasicMaterial({ color: 0xeaf8ff }));
   const beamU = { uK: { value: 1 } }, bG = new THREE.CylinderGeometry(0.62, 0.045, 7.2, 24, 1, true); bG.rotateZ(-Math.PI / 2); bG.translate(3.6, 0, 0); const bmM = new THREE.Mesh(bG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: beamU,
@@ -231,8 +231,8 @@ function build(ctx) {
   M.money.saving.slice(0, 4).forEach((q, i, a) => T(esc(short(q.name, 12)), AREA.money.c, new THREE.Vector3(AREA.money.x + (i - (a.length - 1) / 2) * 1.05 - 0.3, TOP, AREA.money.z + (M.money.any ? 1.85 : 0.6)), 'money'));
   PEAKS.forEach((q, i) => T(esc(short(q.name, 18)) + (q.pct == null ? '' : ' ' + q.pct + '%'), AREA.goals.c, new THREE.Vector3(PK[i].x - 0.62, TOP + 0.02, PK[i].y + 0.72), 'goals'));
 
-  const frame = { w: 7.15, h: 6.9 }, to = { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.15, h: 6.9 }, foc = [1, 1, 1, 1];
-  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.15, h: 6.9 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
+  const frame = { w: 7.75, h: 7.3 }, to = { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.75, h: 7.3 }, foc = [1, 1, 1, 1];
+  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.75, h: 7.3 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
   const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; const f = U.uF.value, a = [f.x, f.y, f.z, f.w].map((x, i) => x + (foc[i] - x) * k); f.set(...a); dm.opacity = (full.time ? 0.3 : 0.16) * a[0]; for (const m of arcs) m.material.uniforms.uF.value = m.userData.a === 'money' ? a[2] : Math.max(0.3, Math.min(...a)); for (const r of roads) r.m.material.uniforms.uF.value = 0.35 + 0.65 * Math.min(a[0], 1) * (area === 'habits' || area === 'money' ? 0.2 : 1); };
   for (const t of tags) t.hide = t.a !== 'all';
   let hh = 800; const still3 = ctx.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
