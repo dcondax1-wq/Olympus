@@ -1,4 +1,4 @@
-# The old years, June 2016 - Oct 15 2021: what passed (read once, 12-29 ~6:05 PM ET)
+# The old years, June 2016 - Oct 15 2021: what passed (read once, 12-29 5:16 and 5:20 PM ET)
 
 **Two opening books pass on years nobody had looked at: Book C and Book B. So do Book A and the first-hour break alone. Nothing else does.** It is the strongest proof any rule of ours has so far: five years they were not picked on, plus the five they were. Nothing live changed: a pass goes to paper first.
 
