@@ -40,7 +40,7 @@ const hub = {
       const ol = el('ol', 'cs-o'); r.steps.forEach((t) => ol.append(el('li', '', t))); x.append(ol, el('p', 'nh-p', 'Watch out: ' + r.risk));
       if (r.up) x.append(el('p', 'nh-p', 'You put in ' + $(r.up) + (r.either.length ? ': locked until March, stays yours' + (r.id === 'coinbase-100' ? ', and it needs one crypto buy.' : '.') : ' first.'))); if (r.tax) x.append(el('p', 'nh-p', 'Tax: ' + r.tax)); const n = el('p', 'cs-l'); links(n, r.links); for (const t of r.also || []) n.append(el('span', 'nh-also', t)); x.append(n); host.append(x);
     });
-    put('means', 'Selling your things is the quickest money. Testing websites takes longer to start, but it can keep paying. Most bank offers need a real paycheck sent to them. This is a list to pick from: some offers rule each other out and all of them take hours, so do not add them up.');
+    put('means', 'Selling your things is the quickest money. Answering TurboTax questions is the steady one: the work is there until April 15. Most bank offers need a real paycheck sent to them. This is a list to pick from: some offers rule each other out and all of them take hours, so do not add them up.');
     put('src', d.source + '. Pages read ' + day(d.asof) + (age > 14 ? ': that is ' + age + ' days ago, so check each page before you act' : '') + '. Dollars on the right are by day 60.');
   },
   build(ctx, { d }) {

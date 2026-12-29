@@ -3,6 +3,48 @@
  "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Bank rows use the slow end: time to meet the rule plus the longest payout time, so most show $0 by day 60. One paycheck cannot feed four offers: see bank_plan. Nothing here needs a loan or a bet.",
  "rows": [
   {
+   "id": "tax-support",
+   "name": "TurboTax customer help from home, through April 15",
+   "kind": "seasonal phone and chat work",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 300,
+   "usd60_likely": 1100,
+   "days_to_cash": 42,
+   "hours": 150,
+   "upfront_usd": 0,
+   "chance_pct": 45,
+   "needs": [
+    "A Windows 11 computer with 8 GB of memory, a webcam and an internet cable",
+    "A quiet room",
+    "A background check"
+   ],
+   "risk": "Paid per minute of helping someone, up to 30 cents plus up to 4 cents in extras, so quiet hours pay less. At 45 minutes of talking an hour that is about $15. The classes are free but not paid by the hour. Contractor work: no tax is taken out. Many people apply.",
+   "steps": [
+    "Apply on the computer you will work on: about 45 minutes, with a short video interview",
+    "Pass the computer scan and the background check, then take the free classes",
+    "Pick your hours each week, more near April 15"
+   ],
+   "deadline": null,
+   "source": [
+    {
+     "t": "The job page: pay, hours, computer rules, states",
+     "u": "https://apply.workingsolutions.com/job/303504",
+     "checked": "2026-12-29"
+    },
+    {
+     "t": "The company's own answers on pay and classes",
+     "u": "https://jobs.workingsolutions.com/faqs/",
+     "checked": "2026-12-29"
+    }
+   ],
+   "claude_does": "Writes the resume, runs practice calls, tracks minutes, pay and tax.",
+   "owner_does": "Applies, takes the classes, helps the customers.",
+   "tax": "Self-employed income: put 25 to 30% aside.",
+   "seen_before": false,
+   "pay_arrives": "Direct deposit, on the contract's own schedule."
+  },
+  {
    "id": "site-testing",
    "name": "Test websites and apps from home, on your own devices",
    "kind": "online work with Claude",
