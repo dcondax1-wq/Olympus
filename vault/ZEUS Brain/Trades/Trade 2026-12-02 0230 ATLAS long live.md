@@ -12,7 +12,7 @@ date: "2026-12-02"
 time: "02:30"
 week: "2026-W49"
 side: "LONG"
-exit: "BE"
+exit: "STOP (MOVED "
 r: -0.01
 pnl: -1.0
 result: "loss"
@@ -24,7 +24,7 @@ span: "Nov 2026 on"
 
 # ATLAS long · 2026-12-02 02:30 ET
 
-> [!failure] -$1 · -0.01R · BE · live
+> [!failure] -$1 · -0.01R · STOP (MOVED  · live
 > [[ATLAS]] · [[Day 2026-12-02|2026-12-02]] · [[Week 2026-W49|2026-W49]] · reasons from the NQ 1m bars (data/NQ_1m.csv)
 
 ## The trade

@@ -1,15 +1,14 @@
 {
- "made": "2026-12-26T01:52",
+ "made": "2026-12-29T01:58",
  "bars_to": "2026-12-23",
  "pc_days_pulled": 61,
  "last_day": "2026-12-23",
  "totals_usd_by_kind": {
-  "MISSED": 1416.21,
+  "MISSED": 1401.71,
   "ONE_POSITION": 101.8,
   "SIZE_TWIN": -104.52,
-  "SIZE": -298.62,
-  "SLIPPED": -407.85,
-  "COMBO": -171.8
+  "SIZE": 5.93,
+  "SLIPPED": -1198.56
  },
  "accounts": {
   "z50k": "Zlarior 50K (LIT, Builder 50K eval)",
@@ -97,10 +96,10 @@
    "account": "atlas25",
    "day": "2026-11-06",
    "twin_trades": 1,
-   "twin_usd": -125.8,
+   "twin_usd": -121.14,
    "live_trades": 1,
    "live_usd": -168.81,
-   "gap_usd": -43.01,
+   "gap_usd": -47.67,
    "diffs": [
     {
      "account": "atlas25",
@@ -118,17 +117,17 @@
    "account": "atlas25",
    "day": "2026-11-10",
    "twin_trades": 1,
-   "twin_usd": -125.31,
+   "twin_usd": -120.67,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": 125.31,
+   "gap_usd": 120.67,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-10",
      "when": "Tue Nov 10 03:55",
      "kind": "MISSED",
-     "usd": 125.31,
+     "usd": 120.67,
      "bot": "EMA",
      "side": "LONG",
      "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not installed either, so nobody saw it)"
@@ -160,17 +159,17 @@
    "account": "atlas25",
    "day": "2026-11-11",
    "twin_trades": 1,
-   "twin_usd": -124.33,
+   "twin_usd": -119.73,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": 124.33,
+   "gap_usd": 119.73,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-11",
      "when": "Wed Nov 11 09:40",
      "kind": "MISSED",
-     "usd": 124.33,
+     "usd": 119.73,
      "bot": "MACD",
      "side": "SHORT",
      "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not installed either, so nobody saw it)"
@@ -202,17 +201,17 @@
    "account": "atlas25",
    "day": "2026-11-12",
    "twin_trades": 1,
-   "twin_usd": -124.57,
+   "twin_usd": -119.96,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": 124.57,
+   "gap_usd": 119.96,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-12",
      "when": "Thu Nov 12 09:45",
      "kind": "MISSED",
-     "usd": 124.57,
+     "usd": 119.96,
      "bot": "SR",
      "side": "SHORT",
      "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not installed either, so nobody saw it)"
@@ -223,17 +222,17 @@
    "account": "atlas25",
    "day": "2026-11-13",
    "twin_trades": 2,
-   "twin_usd": -126.04,
+   "twin_usd": -121.37,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": 126.04,
+   "gap_usd": 121.37,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-13",
      "when": "Fri Nov 13 03:40",
      "kind": "MISSED",
-     "usd": 126.16,
+     "usd": 121.49,
      "bot": "MACD",
      "side": "LONG",
      "detail": "MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day folders' gaps.json; the report task was not installed either, so nobody saw it)"
@@ -264,10 +263,10 @@
    "account": "atlas25",
    "day": "2026-11-17",
    "twin_trades": 1,
-   "twin_usd": 846.83,
+   "twin_usd": 815.5,
    "live_trades": 1,
    "live_usd": 1791.89,
-   "gap_usd": 945.06,
+   "gap_usd": 976.39,
    "diffs": [
     {
      "account": "atlas25",
@@ -285,10 +284,10 @@
    "account": "atlas25",
    "day": "2026-11-18",
    "twin_trades": 1,
-   "twin_usd": -127.63,
+   "twin_usd": -122.91,
    "live_trades": 1,
    "live_usd": -112.8,
-   "gap_usd": 14.83,
+   "gap_usd": 10.11,
    "diffs": [
     {
      "account": "atlas25",
@@ -306,20 +305,20 @@
    "account": "atlas25",
    "day": "2026-11-20",
    "twin_trades": 1,
-   "twin_usd": 826.78,
+   "twin_usd": 796.19,
    "live_trades": 1,
-   "live_usd": 522.23,
-   "gap_usd": -304.55,
+   "live_usd": 514.18,
+   "gap_usd": -282.01,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-20",
      "when": "Fri Nov 20 03:45",
-     "kind": "SIZE",
-     "usd": -304.55,
+     "kind": "SLIPPED",
+     "usd": -10.31,
      "bot": "EMA",
      "side": "SHORT",
-     "detail": "traded (confirmed by the day folder): SIZE vs the usual risk"
+     "detail": "live $514.18 vs twin at the live size; entry slip $n/a"
     }
    ]
   },
@@ -327,17 +326,17 @@
    "account": "atlas25",
    "day": "2026-11-27",
    "twin_trades": 1,
-   "twin_usd": 243.03,
+   "twin_usd": 234.04,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": -243.03,
+   "gap_usd": -234.04,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-27",
      "when": "Fri Nov 27 10:10",
      "kind": "MISSED",
-     "usd": -243.03,
+     "usd": -234.04,
      "bot": "SR",
      "side": "LONG",
      "detail": "MISSED: a stuck / torn position record left the account STARTUP DISARMED and skipped the S/R signal silently (the 50K combo and the Rapid took it, +$304 each); fixed (day-atlasmiss-bot heal_stale, day-moneyaudit-bot)"
@@ -348,17 +347,17 @@
    "account": "atlas25",
    "day": "2026-11-30",
    "twin_trades": 1,
-   "twin_usd": -125.92,
+   "twin_usd": -121.26,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": 125.92,
+   "gap_usd": 121.26,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-11-30",
      "when": "Mon Nov 30 02:10",
      "kind": "MISSED",
-     "usd": 125.92,
+     "usd": 121.26,
      "bot": "MACD",
      "side": "SHORT",
      "detail": "MISSED: no live row in data/pc_days | evidence: TRADED: the PC's fill check lists the 02:10 SHORT on ATLAS funded (1 micro); the owner closed it by hand ~10:05 ET at about +$180 (research/missed-audit-2026-12-01/RESULT.md)"
@@ -411,20 +410,20 @@
    "account": "atlas25",
    "day": "2026-12-02",
    "twin_trades": 1,
-   "twin_usd": 972.5,
+   "twin_usd": 936.52,
    "live_trades": 1,
-   "live_usd": 676.2,
-   "gap_usd": -296.3,
+   "live_usd": -1.0,
+   "gap_usd": -937.52,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-12-02",
      "when": "Wed Dec 02 02:30",
      "kind": "SLIPPED",
-     "usd": -16.1,
+     "usd": -796.5,
      "bot": "MACD",
      "side": "LONG",
-     "detail": "live $676.2 vs twin at the live size; entry slip $n/a"
+     "detail": "live $-1.0 vs twin at the live size; entry slip $n/a"
     }
    ]
   },
@@ -474,10 +473,10 @@
    "account": "atlas25",
    "day": "2026-12-04",
    "twin_trades": 1,
-   "twin_usd": 242.91,
+   "twin_usd": 233.92,
    "live_trades": 1,
    "live_usd": -15.9,
-   "gap_usd": -258.81,
+   "gap_usd": -249.82,
    "diffs": [
     {
      "account": "atlas25",
@@ -495,17 +494,17 @@
    "account": "atlas25",
    "day": "2026-12-08",
    "twin_trades": 1,
-   "twin_usd": -124.08,
+   "twin_usd": -119.49,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": 124.08,
+   "gap_usd": 119.49,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-12-08",
      "when": "Tue Dec 08 10:50",
      "kind": "MISSED",
-     "usd": 124.08,
+     "usd": 119.49,
      "bot": "SR",
      "side": "LONG",
      "detail": "MISSED: PC bot FROZE (the server hung but kept port 8766 / the supervisor mutex, so the restart scripts started nothing); back 16:40 ET, deadman watchdog landed after"
@@ -516,10 +515,10 @@
    "account": "atlas25",
    "day": "2026-12-09",
    "twin_trades": 2,
-   "twin_usd": -248.9,
+   "twin_usd": -239.69,
    "live_trades": 2,
    "live_usd": -275.79,
-   "gap_usd": -26.89,
+   "gap_usd": -36.1,
    "diffs": [
     {
      "account": "atlas25",
@@ -578,10 +577,10 @@
    "account": "atlas25",
    "day": "2026-12-17",
    "twin_trades": 1,
-   "twin_usd": -125.31,
+   "twin_usd": -120.67,
    "live_trades": 1,
    "live_usd": -98.9,
-   "gap_usd": 26.41,
+   "gap_usd": 21.77,
    "diffs": []
   },
   {
@@ -651,10 +650,10 @@
    "account": "atlas25",
    "day": "2026-12-21",
    "twin_trades": 1,
-   "twin_usd": -125.31,
+   "twin_usd": -120.67,
    "live_trades": 1,
    "live_usd": -98.9,
-   "gap_usd": 26.41,
+   "gap_usd": 21.77,
    "diffs": []
   },
   {
@@ -682,17 +681,17 @@
    "account": "atlas25",
    "day": "2026-12-22",
    "twin_trades": 2,
-   "twin_usd": 115.77,
+   "twin_usd": 111.49,
    "live_trades": 0,
    "live_usd": 0.0,
-   "gap_usd": -115.77,
+   "gap_usd": -111.49,
    "diffs": [
     {
      "account": "atlas25",
      "day": "2026-12-22",
      "when": "Tue Dec 22 04:10",
      "kind": "MISSED",
-     "usd": 125.8,
+     "usd": 121.14,
      "bot": "MACD",
      "side": "LONG",
      "detail": "MISSED: no live row in data/pc_days"
@@ -702,52 +701,10 @@
      "day": "2026-12-22",
      "when": "Tue Dec 22 10:15",
      "kind": "MISSED",
-     "usd": -241.57,
+     "usd": -232.63,
      "bot": "SR",
      "side": "LONG",
      "detail": "MISSED: no live row in data/pc_days"
-    }
-   ]
-  },
-  {
-   "account": "z25k2",
-   "day": "2026-12-22",
-   "twin_trades": 0,
-   "twin_usd": 0.0,
-   "live_trades": 1,
-   "live_usd": -85.9,
-   "gap_usd": -85.9,
-   "diffs": [
-    {
-     "account": "z25k2",
-     "day": "2026-12-22",
-     "when": "04:10",
-     "kind": "COMBO",
-     "usd": -85.9,
-     "bot": "ATLAS",
-     "side": "LONG",
-     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.029R)"
-    }
-   ]
-  },
-  {
-   "account": "z50k",
-   "day": "2026-12-22",
-   "twin_trades": 0,
-   "twin_usd": 0.0,
-   "live_trades": 1,
-   "live_usd": -85.9,
-   "gap_usd": -85.9,
-   "diffs": [
-    {
-     "account": "z50k",
-     "day": "2026-12-22",
-     "when": "04:10",
-     "kind": "COMBO",
-     "usd": -85.9,
-     "bot": "ATLAS",
-     "side": "LONG",
-     "detail": "ATLAS MACD combo lane: live 1 micros (the ATLAS twin STOP -1.029R)"
     }
    ]
   },

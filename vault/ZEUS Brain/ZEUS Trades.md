@@ -51,7 +51,7 @@ type: "hub"
 - [[Trade 2026-12-02 0230 ATLAS long live 4|2026-12-02 02:30 ATLAS]] · live · TARGET · +$1,014
 - [[Trade 2026-12-02 0230 ATLAS long live 3|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
 - [[Trade 2026-12-02 0230 ATLAS long live 2|2026-12-02 02:30 ATLAS]] · live · TARGET · +$338
-- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · BE · -$1
+- [[Trade 2026-12-02 0230 ATLAS long live|2026-12-02 02:30 ATLAS]] · live · STOP (MOVED  · -$1
 - [[Trade 2026-11-20 0345 ATLAS short live|2026-11-20 03:45 ATLAS]] · live · TARGET · +$514
 - [[Trade 2026-11-18 0450 ATLAS short live|2026-11-18 04:50 ATLAS]] · live · STOP · -$113
 - [[Trade 2026-11-17 0820 ATLAS short live|2026-11-17 08:20 ATLAS]] · live · TARGET · +$1,792
