@@ -1,0 +1,227 @@
+151 versions 2021-11-15 2026-12-23
+
+## A|ALL|M|2R|2|day
+  2021             37t  5.4/wk  38% PF 0.73    -878$  -542/mo dd  -1,217 losing months 2/2
+  2022            240t  4.7/wk  38% PF 0.85  -3,532$  -287/mo dd  -3,945 losing months 6/12
+  2023            278t  5.4/wk  37% PF 0.74  -4,470$  -364/mo dd  -6,013 losing months 7/12
+  2024            274t  5.3/wk  39% PF 1.13  +2,125$  +172/mo dd  -2,427 losing months 4/12
+  2025            238t  4.6/wk  44% PF 1.10  +2,020$  +164/mo dd  -3,040 losing months 4/12
+  2021-25        1067t  5.0/wk  39% PF 0.94  -4,735$   -93/mo dd -10,039 losing months 23/50
+  2026 Jan-Jun    121t  4.7/wk  36% PF 0.84  -2,363$  -388/mo dd  -4,366 losing months 3/6
+  2026 Jul-Dec     98t  3.9/wk  34% PF 0.99     -72$   -12/mo dd  -3,755 losing months 5/6
+
+## B1 with the daily trend
+  2021             22t  3.2/wk  45% PF 0.64    -659$  -407/mo dd  -1,006 losing months 1/2
+  2022            141t  2.7/wk  38% PF 0.93    -881$   -72/mo dd  -1,916 losing months 8/12
+  2023            159t  3.1/wk  43% PF 1.12    +983$   +80/mo dd  -2,349 losing months 5/12
+  2024            168t  3.2/wk  44% PF 1.36  +3,474$  +282/mo dd  -1,742 losing months 3/12
+  2025            119t  2.3/wk  49% PF 1.12  +1,226$  +100/mo dd  -2,219 losing months 6/12
+  2021-25         609t  2.9/wk  43% PF 1.10  +4,142$   +82/mo dd  -2,965 losing months 23/50
+  2026 Jan-Jun     69t  2.7/wk  39% PF 0.70  -2,896$  -475/mo dd  -4,042 losing months 4/6
+  2026 Jul-Dec     54t  2.1/wk  30% PF 0.93    -517$   -86/mo dd  -4,102 losing months 4/6
+
+## B2 midnight-open side
+  2021             19t  2.8/wk  37% PF 0.59    -602$  -372/mo dd    -908 losing months 1/2
+  2022            133t  2.6/wk  38% PF 1.05    +548$   +45/mo dd  -1,680 losing months 7/12
+  2023            148t  2.9/wk  40% PF 1.01     +41$    +3/mo dd  -1,798 losing months 6/12
+  2024            151t  2.9/wk  39% PF 1.07    +572$   +46/mo dd  -2,189 losing months 5/12
+  2025            146t  2.8/wk  42% PF 1.01     +90$    +7/mo dd  -1,995 losing months 8/12
+  2021-25         597t  2.8/wk  40% PF 1.02    +648$   +13/mo dd  -2,714 losing months 27/50
+  2026 Jan-Jun     71t  2.8/wk  39% PF 0.78  -1,703$  -279/mo dd  -2,942 losing months 3/6
+  2026 Jul-Dec     64t  2.5/wk  28% PF 0.89    -830$  -138/mo dd  -3,513 losing months 3/6
+
+## B3 go with the break, 2R
+  2021             40t  5.9/wk  38% PF 1.11    +223$  +138/mo dd    -757 losing months 1/2
+  2022            278t  5.4/wk  38% PF 0.90  -2,492$  -203/mo dd  -4,796 losing months 6/12
+  2023            303t  5.9/wk  35% PF 0.85  -2,398$  -195/mo dd  -2,524 losing months 9/12
+  2024            292t  5.6/wk  34% PF 0.92  -1,685$  -137/mo dd  -4,289 losing months 6/12
+  2025            265t  5.1/wk  38% PF 1.03    +764$   +62/mo dd  -3,617 losing months 6/12
+  2021-25        1178t  5.5/wk  36% PF 0.94  -5,588$  -110/mo dd -10,615 losing months 28/50
+  2026 Jan-Jun    105t  4.1/wk  40% PF 1.00     -51$    -8/mo dd  -2,929 losing months 3/6
+  2026 Jul-Dec    105t  4.2/wk  33% PF 0.97    -421$   -70/mo dd  -5,124 losing months 3/6
+
+## B4 go with the break, to 15:55
+  2021             38t  5.6/wk  26% PF 1.00      +9$    +6/mo dd    -591 losing months 1/2
+  2022            263t  5.1/wk  31% PF 0.99    -371$   -30/mo dd  -4,333 losing months 7/12
+  2023            288t  5.6/wk  23% PF 0.75  -4,282$  -349/mo dd  -4,597 losing months 8/12
+  2024            274t  5.3/wk  25% PF 1.00      +3$    +0/mo dd  -3,551 losing months 5/12
+  2025            245t  4.7/wk  30% PF 1.03    +659$   +54/mo dd  -3,512 losing months 6/12
+  2021-25        1108t  5.2/wk  27% PF 0.96  -3,982$   -78/mo dd  -8,528 losing months 27/50
+  2026 Jan-Jun    101t  3.9/wk  32% PF 0.98    -190$   -31/mo dd  -2,604 losing months 2/6
+  2026 Jul-Dec    101t  4.0/wk  31% PF 1.06    +879$  +146/mo dd  -4,988 losing months 3/6
+
+## C|AS20|02-05|11|2R
+  2021             22t  3.2/wk  41% PF 0.90    -212$  -131/mo dd  -1,209 losing months 1/2
+  2022            126t  2.4/wk  42% PF 1.10  +1,416$  +115/mo dd  -2,764 losing months 6/12
+  2023            113t  2.2/wk  37% PF 0.89  -1,007$   -82/mo dd  -1,408 losing months 7/12
+  2024            113t  2.2/wk  42% PF 0.98    -208$   -17/mo dd  -2,649 losing months 7/12
+  2025            126t  2.4/wk  43% PF 1.21  +2,972$  +242/mo dd  -1,663 losing months 4/12
+  2021-25         500t  2.3/wk  41% PF 1.06  +2,961$   +58/mo dd  -4,515 losing months 25/50
+  2026 Jan-Jun     66t  2.6/wk  45% PF 1.01    +119$   +19/mo dd  -2,579 losing months 3/6
+  2026 Jul-Dec     60t  2.4/wk  47% PF 1.28  +2,531$  +422/mo dd  -1,572 losing months 1/6
+
+## C|UN|00-0830|12|2R
+  2021             23t  3.4/wk  35% PF 0.82    -442$  -273/mo dd  -1,184 losing months 1/2
+  2022            104t  2.0/wk  43% PF 1.08  +1,019$   +83/mo dd  -2,445 losing months 5/12
+  2023             98t  1.9/wk  42% PF 0.88    -947$   -77/mo dd  -2,407 losing months 5/12
+  2024            107t  2.1/wk  50% PF 1.28  +2,488$  +202/mo dd  -1,900 losing months 5/12
+  2025            121t  2.3/wk  45% PF 1.33  +3,965$  +323/mo dd  -2,685 losing months 5/12
+  2021-25         453t  2.1/wk  45% PF 1.14  +6,082$  +120/mo dd  -3,333 losing months 21/50
+  2026 Jan-Jun     59t  2.3/wk  44% PF 1.05    +499$   +82/mo dd  -2,219 losing months 2/6
+  2026 Jul-Dec     61t  2.4/wk  39% PF 0.75  -3,003$  -501/mo dd  -4,415 losing months 4/6
+
+== every version: $ a month 2021-25 / 2026 H1 / H2, trades a week
+A|ALL|M|1.5R|1|day                   -77  -213   -90   3.7 PF 0.92
+A|ALL|M|1.5R|2|day                  -206  -345   +30   5.1 PF 0.87
+A|ALL|M|2R|1|day                      +2  -135  -146   3.7 PF 1.0
+A|ALL|M|2R|2|02-05                   -39   +51   +23   1.2 PF 0.86
+A|ALL|M|2R|2|0830-11                 -80  -243  +103   2.3 PF 0.92
+A|ALL|M|2R|2|0930-15                 -59  -261   +53   2.3 PF 0.93
+A|ALL|M|2R|2|day                     -93  -388   -12   5.0 PF 0.94
+A|ALL|M|EOD|1|day                   +142  -126  -211   3.7 PF 1.12
+A|ALL|M|EOD|2|day                    +54  -378   +78   4.8 PF 1.03
+A|ALL|M|OPP|1|day                     +7  -233  -261   3.7 PF 1.01
+A|ALL|M|OPP|2|day                   -111  -472  -138   5.0 PF 0.93
+A|ALL|R|1.5R|1|day                   -89  -317   -63   5.0 PF 0.8
+A|ALL|R|1.5R|2|day                  -115  -301   -92   9.8 PF 0.88
+A|ALL|R|2R|1|day                     -75  -265   -20   5.0 PF 0.84
+A|ALL|R|2R|2|day                     -77  -325  +134   9.8 PF 0.93
+A|ALL|R|EOD|1|day                    -23   -64    -5   5.0 PF 0.96
+A|ALL|R|EOD|2|day                    -29  -205  +366   9.5 PF 0.98
+A|ALL|R|OPP|1|day                    -73  -468  -210   5.0 PF 0.87
+A|ALL|R|OPP|2|day                   -136  -215  -329   9.8 PF 0.89
+A|AS|M|1.5R|1|day                    -64   -72  +137   1.0 PF 0.81
+A|AS|M|1.5R|2|day                    -66   -72   +65   1.0 PF 0.81
+A|AS|M|2R|1|day                      -62  -177  +234   1.0 PF 0.82
+A|AS|M|2R|2|day                      -64  -177  +162   1.0 PF 0.82
+A|AS|M|EOD|1|day                     -32  -177    -6   1.0 PF 0.91
+A|AS|M|EOD|2|day                     -32  -177    -6   1.0 PF 0.91
+A|AS|M|OPP|1|day                     -51  -177  +133   1.0 PF 0.85
+A|AS|M|OPP|2|day                     -54  -177   +31   1.0 PF 0.85
+A|AS|R|1.5R|1|day                    -57  -320  -361   3.6 PF 0.88
+A|AS|R|1.5R|2|day                    -99  -295  -284   4.6 PF 0.84
+A|AS|R|2R|1|day                      -51  -325  -220   3.6 PF 0.9
+A|AS|R|2R|2|day                      -77  -232  -134   4.5 PF 0.88
+A|AS|R|EOD|1|day                     -33  -523    +5   3.6 PF 0.95
+A|AS|R|EOD|2|day                     -40  -294  +204   4.3 PF 0.95
+A|AS|R|OPP|1|day                     -88  -323  -217   3.6 PF 0.84
+A|AS|R|OPP|2|day                    -106  -148    -6   4.6 PF 0.86
+A|EQ|M|1.5R|1|day                   -121  +126  -232   2.6 PF 0.83
+A|EQ|M|1.5R|2|day                   -201  +177  -459   3.3 PF 0.79
+A|EQ|M|2R|1|day                      -87  +203  -241   2.6 PF 0.88
+A|EQ|M|2R|2|day                     -149  +250  -469   3.3 PF 0.85
+A|EQ|M|EOD|1|day                     +10  +480  -486   2.6 PF 1.01
+A|EQ|M|EOD|2|day                     -54  +438  -664   3.2 PF 0.95
+A|EQ|M|OPP|1|day                     -71   +41  -269   2.6 PF 0.9
+A|EQ|M|OPP|2|day                    -134   +18  -497   3.2 PF 0.86
+A|EQ|R|1.5R|1|day                    -87   +27   -37   4.5 PF 0.81
+A|EQ|R|1.5R|2|day                   -127   +31  -359   7.8 PF 0.85
+A|EQ|R|2R|1|day                      -36   +90   +77   4.5 PF 0.92
+A|EQ|R|2R|2|day                     -114  +230  -312   7.7 PF 0.88
+A|EQ|R|EOD|1|day                     +39   +54  -387   4.5 PF 1.06
+A|EQ|R|EOD|2|day                     -62  +586  -805   7.4 PF 0.94
+A|EQ|R|OPP|1|day                     -15   -14   -36   4.5 PF 0.97
+A|EQ|R|OPP|2|day                    -119  +339  -560   7.7 PF 0.88
+A|LO|M|1.5R|1|day                   -107  -135    +7   1.5 PF 0.79
+A|LO|M|1.5R|2|day                    -91  -208    +3   1.7 PF 0.83
+A|LO|M|2R|1|day                      -83  -122   -75   1.5 PF 0.84
+A|LO|M|2R|2|day                      -78  -188  -130   1.7 PF 0.86
+A|LO|M|EOD|1|day                     -94  -298  +146   1.5 PF 0.84
+A|LO|M|EOD|2|day                     -81  -361   +86   1.6 PF 0.87
+A|LO|M|OPP|1|day                    -113   -86  +101   1.5 PF 0.78
+A|LO|M|OPP|2|day                    -118   -30   +91   1.7 PF 0.79
+A|LO|R|1.5R|1|day                    -82  -196   -96   4.6 PF 0.83
+A|LO|R|1.5R|2|day                   -132  -344  -427   6.7 PF 0.85
+A|LO|R|2R|1|day                      -73  -158   -20   4.6 PF 0.86
+A|LO|R|2R|2|day                     -135  -138  -349   6.6 PF 0.86
+A|LO|R|EOD|1|day                     -33   +13  +283   4.6 PF 0.95
+A|LO|R|EOD|2|day                    -151   +49   -84   6.1 PF 0.86
+A|LO|R|OPP|1|day                    -109  -145  -177   4.6 PF 0.82
+A|LO|R|OPP|2|day                    -208  +164  -635   6.7 PF 0.8
+A|ON|M|1.5R|1|day                     +8  -160  -153   1.5 PF 1.01
+A|ON|M|1.5R|2|day                     -8  -160  -153   1.5 PF 0.99
+A|ON|M|2R|1|day                      +55  -281   -93   1.5 PF 1.1
+A|ON|M|2R|2|day                      +38  -281   -93   1.5 PF 1.06
+A|ON|M|EOD|1|day                    +103  -294   +28   1.5 PF 1.18
+A|ON|M|EOD|2|day                     +82  -294   +28   1.5 PF 1.14
+A|ON|M|OPP|1|day                     +50  -281  -200   1.5 PF 1.09
+A|ON|M|OPP|2|day                     +40  -281  -200   1.5 PF 1.07
+A|ON|R|1.5R|1|day                    -22  +322  -254   3.9 PF 0.97
+A|ON|R|1.5R|2|day                    -35  +270  -295   4.8 PF 0.96
+A|ON|R|2R|1|day                       +3  +503  -179   3.9 PF 1.0
+A|ON|R|2R|2|day                       -9  +496  -210   4.7 PF 0.99
+A|ON|R|EOD|1|day                     +60  +407  -330   3.9 PF 1.06
+A|ON|R|EOD|2|day                     +40  +642  -401   4.3 PF 1.04
+A|ON|R|OPP|1|day                      -5  +573  -441   3.9 PF 0.99
+A|ON|R|OPP|2|day                     -18  +643  -469   4.8 PF 0.98
+A|PD|M|1.5R|1|day                    -57  -319   -59   0.4 PF 0.66
+A|PD|M|1.5R|2|day                    -75  -319   -59   0.4 PF 0.59
+A|PD|M|2R|1|day                      -46  -286   -59   0.4 PF 0.72
+A|PD|M|2R|2|day                      -64  -286   -59   0.4 PF 0.65
+A|PD|M|EOD|1|day                      -9  -364   -59   0.4 PF 0.94
+A|PD|M|EOD|2|day                     -28  -364   -59   0.4 PF 0.85
+A|PD|M|OPP|1|day                     -33  -386   -59   0.4 PF 0.8
+A|PD|M|OPP|2|day                     -52  -386   -59   0.4 PF 0.72
+A|PD|R|1.5R|1|day                    +21  -221  -313   2.2 PF 1.06
+A|PD|R|1.5R|2|day                    +23  -189  -313   2.3 PF 1.06
+A|PD|R|2R|1|day                      +35  -182  -366   2.2 PF 1.1
+A|PD|R|2R|2|day                      +38  -191  -366   2.3 PF 1.1
+A|PD|R|EOD|1|day                     +79  -361  -548   2.2 PF 1.18
+A|PD|R|EOD|2|day                     +72  -367  -548   2.2 PF 1.16
+A|PD|R|OPP|1|day                     +58  -298  -497   2.2 PF 1.15
+A|PD|R|OPP|2|day                     +54  -307  -497   2.3 PF 1.13
+B1 with the daily trend              +82  -475   -86   2.9 PF 1.1
+B2 midnight-open side                +13  -279  -138   2.8 PF 1.02
+B3 go with the break, 2R            -110    -8   -70   5.5 PF 0.94
+B4 go with the break, to 15:55       -78   -31  +146   5.2 PF 0.96
+C|AS18|00-0830|11|2R                +102  +306  -390   2.0 PF 1.12
+C|AS18|00-0830|11|EOD               +165  +517  -574   2.0 PF 1.19
+C|AS18|00-0830|11|OPP                +92  +395  -391   2.0 PF 1.11
+C|AS18|00-0830|12|2R                +125  +286  -423   2.2 PF 1.14
+C|AS18|00-0830|12|EOD               +188  +498  -607   2.2 PF 1.21
+C|AS18|00-0830|12|OPP               +118  +376  -424   2.2 PF 1.13
+C|AS18|02-05|11|2R                   -24   -75  +301   2.4 PF 0.98
+C|AS18|02-05|11|EOD                  -10  +298  +112   2.4 PF 0.99
+C|AS18|02-05|11|OPP                  -28   +72  +177   2.4 PF 0.97
+C|AS18|02-05|12|2R                    +3   -95  +268   2.5 PF 1.0
+C|AS18|02-05|12|EOD                  +16  +279   +79   2.5 PF 1.01
+C|AS18|02-05|12|OPP                   -4   +53  +144   2.5 PF 1.0
+C|AS20|00-0830|11|2R                +127  +347  -306   1.7 PF 1.19
+C|AS20|00-0830|11|EOD               +190  +575  -490   1.7 PF 1.27
+C|AS20|00-0830|11|OPP               +126  +317  -339   1.7 PF 1.19
+C|AS20|00-0830|12|2R                +136  +328  -339   1.8 PF 1.19
+C|AS20|00-0830|12|EOD               +198  +556  -523   1.8 PF 1.27
+C|AS20|00-0830|12|OPP               +137  +298  -372   1.8 PF 1.19
+C|AS20|02-05|11|2R                   +58   +19  +422   2.3 PF 1.06
+C|AS20|02-05|11|EOD                 +110  +351  +233   2.3 PF 1.11
+C|AS20|02-05|11|OPP                  +66   +92  +358   2.3 PF 1.07
+C|AS20|02-05|12|2R                   +71    +0  +389   2.5 PF 1.07
+C|AS20|02-05|12|EOD                 +122  +331  +200   2.5 PF 1.12
+C|AS20|02-05|12|OPP                  +76   +73  +324   2.5 PF 1.08
+C|PD|00-0830|11|2R                   +75  +265   +16   1.7 PF 1.11
+C|PD|00-0830|11|EOD                 +215  +296  -164   1.7 PF 1.3
+C|PD|00-0830|11|OPP                 +171  +226  -185   1.7 PF 1.24
+C|PD|00-0830|12|2R                   +71  +246   -17   1.7 PF 1.1
+C|PD|00-0830|12|EOD                 +206  +276  -198   1.7 PF 1.27
+C|PD|00-0830|12|OPP                 +159  +207  -218   1.7 PF 1.21
+C|PD|02-05|11|2R                     +45  +277  +171   1.4 PF 1.08
+C|PD|02-05|11|EOD                   +168  +396   +98   1.4 PF 1.27
+C|PD|02-05|11|OPP                   +133  +337   +70   1.4 PF 1.22
+C|PD|02-05|12|2R                     +60  +258  +138   1.5 PF 1.1
+C|PD|02-05|12|EOD                   +181  +377   +65   1.5 PF 1.29
+C|PD|02-05|12|OPP                   +138  +318   +37   1.5 PF 1.22
+C|UN|00-0830|11|2R                   +95  +101  -467   2.0 PF 1.12
+C|UN|00-0830|11|EOD                 +149  +312  -675   2.0 PF 1.18
+C|UN|00-0830|11|OPP                 +121  +208  -597   2.0 PF 1.15
+C|UN|00-0830|12|2R                  +120   +82  -501   2.1 PF 1.14
+C|UN|00-0830|12|EOD                 +175  +293  -709   2.1 PF 1.2
+C|UN|00-0830|12|OPP                 +147  +189  -630   2.1 PF 1.17
+C|UN|02-05|11|2R                     -66   -41  +343   2.5 PF 0.94
+C|UN|02-05|11|EOD                    -54  +286  +182   2.5 PF 0.95
+C|UN|02-05|11|OPP                    -88  +188  +189   2.5 PF 0.92
+C|UN|02-05|12|2R                     -38   -60  +310   2.7 PF 0.97
+C|UN|02-05|12|EOD                    -26  +267  +149   2.7 PF 0.98
+C|UN|02-05|12|OPP                    -64  +169  +156   2.7 PF 0.94
+A 99 versions; making money 2021-25: 24 2026: 16 both: 4 median $/mo -57.0 -140.0
+B 4 versions; making money 2021-25: 2 2026: 1 both: 0 median $/mo -32.5 -124.0
+C 48 versions; making money 2021-25: 38 2026: 33 both: 23 median $/mo 114.0 104.5

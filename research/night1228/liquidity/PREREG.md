@@ -63,3 +63,13 @@ open losses counted, 2,000 one-year paths of 5-day blocks): pass %, median days,
   So a second control is added for every judged version: **same minute, same side, another day** within 40 trading days, stop and target distance scaled by the 5m ATR of the two days (400 draws). Both p values are printed; the harder one counts.
 - **Does the sweep matter in stage C?** Control C0, same trade with no sweep needed: the first 5m close from 08:30 to the deadline that crosses the 00:00 open (from the other side) or, if price is already
   beyond it at 08:30, in the direction price is on; stop beyond the 00:00-08:30 extreme behind the trade; 2R / 15:55. Read on all days, on "one side of Asia taken" days with and against the sweep's side, and on days without a one-sided sweep. Descriptive, 2 more versions (156 in all).
+
+## Addendum 2 (after stage D was seen, before the runs it describes): stage F, "LIT without its filters"
+**Seen in stage D:** LIT's bare core (its own list of highs and lows, turn = close back through the open of the last run of candles, limit order at that price, stop 1 tick past the extreme, VIX-band target,
+one trade a day, **no filter at all**) is the only rung that makes money in all three spans at our fills: 5.0 trades a week, PF 1.04 / 1.06 / 1.04, +$39 / +$77 / +$55 a month on 1 MNQ. Every filter added after it raised
+2026 or did nothing for 2021-25; live LIT ends at -$13 a month there. That is thin (PF 1.04), so it gets attacked, not celebrated.
+**Neighbourhood, 48 versions, all printed:** trades a day 1 / 2; target VIX band / 2R / 3R / hold to 15:55; entry limit good for 60 min / 30 min / market at the next open; turn = run open (LIT's) / last swing.
+**HEADLINE F = the bare core exactly as in stage D.** Same bar as every other version: three spans, 8 / 4 fills, without the 10 best, both random controls, more than half the neighbourhood, ES (from Apr 2025), and the reality
+check over all versions so far (151 + 48). A limit is counted filled on a touch by the engine; the 4-tick charge is kept on limits too, and a stricter count (fill only if price trades 1 tick through) is printed.
+**One more question:** does the night's sweep story help the noise-area trade (our best-supported rule)? Its trades are split by stage C's side (with it / against it / no one-sided sweep). A split, nothing is picked.
+Versions counted so far: 156 + 48 = 204, plus 9 LIT rungs.
