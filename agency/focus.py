@@ -184,6 +184,13 @@ def sheet(rows: list, fx: dict, me: dict, registry: dict | None) -> str:
             + ("".join(cards) or "<p>Nobody new to look at tonight.</p>"))
 
 
+def sheet_text(rows: list) -> str:
+    """the same shops as plain text, one a line, for copying in a chat and pasting on the Agency page: PRIVATE like the sheet (data/agency_bot/today.txt)"""
+    clean = lambda s: re.sub(r"[|\s]+", " ", str(s or "")).strip()  # noqa: E731
+    return "".join(" | ".join(x for x in (clean(L["name"]), clean(L.get("town")) or "Maryland", clean(L["phone"]), "in town" if L["miles"] < 1.5 else f"{L['miles']:.0f} miles", SITE_WORD[L["site"]],
+                                          clean(L.get("website"))) if x) + "\n" for L in rows)
+
+
 def public_name(L: dict, fx: dict) -> str:
     """a shop we are about to call is never named in the public file"""
     return f"A {fx['one']}" + (f" in {L['town']}" if L.get("town") else "") + " (name on your private sheet)"

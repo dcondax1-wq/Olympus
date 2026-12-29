@@ -37,11 +37,14 @@ def static():
     says = json.dumps(CFG)
     check("a. no price is typed into the words: they come from the offer (only the price of a roof is a figure from outside)", set(re.findall(r"\$[\d,]+", says)) == {"$14,000"}, re.findall(r"\$[\d,]+", says))
     kit = json.loads(AK.read(os.path.join(AK.ROOT, "agency", "roofing_kit.json")))
-    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.replace(" with {agency}", "").replace("{home}", CFG["area_town"]).lower()).strip()
+    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.replace(" with {agency}", "").replace("{area}", CFG["area"]["town"]).lower()).strip()
     mine = {k: plain(" ".join([CFG["say"]["hello"], CFG["say"]["fact"][k], CFG["say"]["look"]])) for k in ("none", "down", "weak")}
     check("a. the words, the price and the three tries are the sales kit's (agency/roofing_kit.json; the agency name stays out until he picks one)", mine == {x["id"]: plain(x["say"]) for x in kit["openers"]}
           and [kit["offer"][k] for k in ("setup", "monthly", "min_months")] == [o["setup"], o["monthly"], o["min_months"]] and kit["rules"]["try_days"] == CFG["try_days"] and kit["rules"]["per_day"] == CFG["day_goal"]
           and [f["say"] for f in next(x for x in kit["openers"] if x["id"] == "weak")["facts"]] == [f["say"] for f in CFG["facts"]], (mine, kit["openers"]))
+    ours = "".join(AK.read(os.path.join(REN, n)) for n in ("agency.html", "agency_one.json", "agency-one.js", "agency-onecore.js", "agency-roof.js"))
+    check("a. where he is stays rough: a town for the maps and one decimal for the forecast (whole degrees put it 36 miles off), no key called home or place, no exact spot in any file of the page", set(CFG["area"]) == {"town", "lat", "lon"} and all(round(CFG["area"][k], 1) == CFG["area"][k] for k in ("lat", "lon"))
+          and not {"home", "place"} & set(CFG) and "{home}" not in says and not re.search(r"\b39\.[2-6]\d|\b77\.[2-6]\d|\b(?:his|my|your) (?:home|house|address|street)\b", ours, re.I), CFG["area"])
     check("a. nothing a roofer may not promise is in the words", not re.search(r"free roof|deductible|insurance claim|guarantee|#1|number one|our clients|other clients", says, re.I))
     check("a. the trade file holds no phone, email or street", not re.search(r"\d{3}[-. ]\d{4}|@|\b\d+ [A-Z]\w+ (St|Street|Ave|Rd|Road)\b", says))
     check("a. the sample, its pictures and its films are there", all(os.path.isfile(os.path.join(AK.WEB, "agency/demos", p)) for p in
@@ -107,7 +110,10 @@ o.friday = C.blanks(cfg, '', '2026-12-31').visit;      // the day after New Year
 o.list = C.parseList('1. North Fake Roofing, Frederick, (301) 555-0142, no website\n- Second Fake, LLC, Urbana, 240-555-0199\n\n   \nThird Fake | Middletown | site is down\n12345\nNorth Fake Roofing, Frederick, 301.555.0142\n' + 'x'.repeat(400)).map((s) => [s.name, s.town, s.phone, s.site, s.note].join('|'));
 const card = (n, m, t) => `<article><h2>${n}</h2><p class=m>${m}</p><a class=btn2 href="https://www.google.com/maps/search/?api=1&amp;query=x">1. Look on Google Maps</a><a class=btn href="tel:+1${t}">2. Call</a><details><pre>say</pre></details></article>`;
 const sheet = '<html><body><h1>Today</h1>' + card('Fake &amp; Sons Roofing', 'Urbana \u00b7 8 miles \u00b7 no website found', '3015550142') + card('O&#x27;Fake <b>Roofs</b>', 'Frederick &middot; in town &middot; their website does not open', '2405550199') + card('No Phone', 'Urbana \u00b7 3 miles \u00b7 weak website', '12') + '</body></html>', copied = 'Roofers, nearest first (2)\nFake & Sons Roofing\nUrbana \u00b7 8 miles \u00b7 weak website\n1. Look on Google Maps\nTheir website\n2. Call (301) 555-0142\nWhat to say\nOther Fake\nFrederick \u00b7 in town \u00b7 no website found\n1. Look on Google Maps\n2. Call (240) 555-0199';
-o.sheet = [sheet, copied].map((t) => C.parseList(t).map((s) => [s.name, s.town, s.miles, s.phone, s.site].join('|'))); o.nosheet = [C.parseList('<html><body><p>Some other file, 1</p></body></html>').length, C.parseList('').length];
+o.sheet = [sheet, copied].map((t) => C.parseList(t).map((s) => [s.name, s.town, s.miles, s.phone, s.site].join('|'))); const row = 'Fake & Sons, Roofing | Urbana | (301) 555-0142 | 8 miles | no website found\nO\'Fake Roofs | Frederick | (240) 555-0199 | in town | their website does not open | https://fake.example/\nWeak Fake | Maryland | (301) 555-0111 | 12 miles | weak website | https://weak.example/a\n', show = (t) => C.parseList(t).map((s) => [s.name, s.town, s.miles, s.phone, s.site, s.note, s.web].join('|'));
+o.twin = [show(row), show('Here are your 3 roofers for today:\n```\n' + row + '```\nWant me to add more?'), show('| Name | Town | Phone | Far | Why |\n|---|---|---|---|---|\n' + row.trim().split('\n').map((l) => '| **' + l.replace(' |', '** |') + ' |').join('\n')), show('New Fake, Frederick\nOther Fake, Urbana, MD, 301-555-0123, saw a tarp')]; o.same = C.parseList(row)[0].id === C.parseList(card('Fake &amp; Sons, Roofing', 'Urbana \u00b7 8 miles \u00b7 no website found', '3015550142'))[0].id;
+o.bot = C.parseList(fs.readFileSync('twin.txt', 'utf8')).map((s) => [s.name, s.town, s.miles, s.phone, s.site, s.note, s.web].join('|'));
+o.nosheet = [C.parseList('<html><body><p>Some other file, 1</p></body></html>').length, C.parseList('').length];
 o.web = ['https://fake.example/a?b=1', 'javascript:alert(1)', 'http://u:p@fake.example/', 'fake', 'data:text/html,x'].map((u) => C.parseList(sheet.replace('2. Call', 'x</a><a class=btn2 href="' + u + '" rel=x>Their website'))[0].web + '|' + C.cleanList({ shops: [{ id: 'a', name: 'Fake', web: u }] })[0].web);
 o.kept = C.cleanList(JSON.stringify({ v: 1, shops: C.parseList(sheet) })).map((s) => C.where(s)).join('/') + '/' + C.cleanList('nope').length;
 o.goal = [C.goal(cfg, { clients: 0 }, { mrr: 0 }), C.goal(cfg, { clients: 2 }, {}), C.goal(cfg, { clients: 0 }, { mrr: 6000 })].map((g) => [g.mrr, g.pct, g.more].join('/'));
@@ -119,6 +125,9 @@ def core():
     with tempfile.TemporaryDirectory() as t:
         shutil.copy(os.path.join(REN, "agency-onecore.js"), os.path.join(t, "core.mjs"))
         shutil.copy(os.path.join(REN, "agency_one.json"), os.path.join(t, "cfg.json"))
+        from agency import focus as F
+        with open(os.path.join(t, "twin.txt"), "w", encoding="utf-8") as f:
+            f.write(F.sheet_text([{"name": "Fake | Sons,  Roofing", "town": "Urbana", "phone": "(301) 555-0142", "miles": 8.4, "site": "none", "website": ""}, {"name": "O'Fake Roofs", "town": "", "phone": "(240) 555-0199", "miles": .4, "site": "weak", "website": "https://fake.example/a"}]))
         with open(os.path.join(t, "h.mjs"), "w", encoding="utf-8") as f:
             f.write(HARNESS)
         r = subprocess.run(["node", "h.mjs"], cwd=t, capture_output=True, text=True, encoding="utf-8")
@@ -153,6 +162,9 @@ def core():
     check("b. every price he says is the offer's arithmetic", set(re.findall(r"\$[\d,]*\d", " ".join(o["words"]))) == need, re.findall(r"\$[\d,]*\d", " ".join(o["words"])))
     check("b. nobody is visited on a holiday or a weekend", o["friday"] == "Monday", o["friday"])
     check("b. his own list: name, town, phone, what he noticed; junk lines and doubles left out", o["list"][:3] == ["North Fake Roofing|Frederick|3015550142|none|no website", "Second Fake, LLC|Urbana|2405550199||", "Third Fake|Middletown||down|site is down"] and len(o["list"]) == 4, o["list"])
+    rows = ["Fake & Sons, Roofing|Urbana|8|3015550142|none||", "O'Fake Roofs|Frederick|1|2405550199|down||https://fake.example/", "Weak Fake|Maryland|12|3015550111|weak||https://weak.example/a"]
+    check("b. the plain-text twin (today.txt) is read the same: bare, copied with the talk around it, or as a chat table; a comma list with a state in it too", o["twin"][:3] == [rows] * 3 and o["twin"][3] == ["New Fake|Frederick|||||", "Other Fake|Urbana||3015550123||saw a tarp|"] and o["same"], o["twin"])
+    check("b. what the bot writes into today.txt is what the page reads: name, town, miles, number, what is wrong, their website", o["bot"] == ["Fake Sons, Roofing|Urbana|8|3015550142|none||", "O'Fake Roofs|Maryland|1|2405550199|weak||https://fake.example/a"], o["bot"])
     check("b. the bot's private call sheet is read, as the file or copied off the screen", o["sheet"] == [["Fake & Sons Roofing|Urbana|8|3015550142|none", "O'Fake Roofs|Frederick|1|2405550199|down"], ["Fake & Sons Roofing|Urbana|8|3015550142|weak", "Other Fake|Frederick|1|2405550199|none"]] and o["nosheet"] == [0, 0] and o["kept"] == "Urbana, 8 miles/Frederick/0", (o["sheet"], o["nosheet"], o["kept"]))
     check("b. a shop's website is a plain web address or nothing", o["web"] == ["https://fake.example/a?b=1|https://fake.example/a?b=1", "|", "|", "|", "|"], o["web"])
     check("b. the money is plain arithmetic", o["goal"] == [f"0/0/{-(-5000 // m)}", f"{2 * m}/{round(2 * m / 50)}/{-(-(5000 - 2 * m) // m)}", "6000/100/0"], o["goal"])

@@ -81,19 +81,22 @@ export function parseSheet(text) {
   else { let name = '', meta = '', last = ''; for (const raw of src.split(/\r?\n/).slice(0, 8000)) { const l = raw.trim(); if (!l) continue; if (/\u00b7\s*(?:in town|\d+ miles?)\s*\u00b7/.test(l)) { name = last; meta = l; } else { const m = meta && /\bCall\b/.test(l) && PHONE.exec(l); if (m) { put(name, meta, m[1] + m[2] + m[3]); meta = ''; } } last = l; } }
   return out;
 }
-/** his own list, pasted as text: one shop a line, "Name, Town, (301) 555-0100, why", or the bot's private sheet. Kept on this phone only. */
+const FACT = /^(?:no website found|their website does not open|weak website)$/i, HEAD = /^(?:name|roofer|shop|company|business)s?$/i;
+/** his own list, pasted as text: one shop a line, "Name, Town, (301) 555-0100, why", or the bot's private sheet (today.txt: the same with | between, today.html).
+ *  Copied out of a chat it may carry stars, a table's head or a line of talk: with numbers on the list, a line without one that reads like talk is left out; a bare name stays. Kept on this phone only. */
 export function parseList(text) {
   const sheet = parseSheet(text); if (sheet.length) return sheet; if (/<html|<body|<article/i.test(String(text))) return [];
-  const out = [], seen = new Set();
+  const out = [], seen = new Set(), talk = new Set();
   for (const raw of String(text || '').split(/\r?\n/).slice(0, 500)) {
-    const line = raw.replace(/^[\s*\-\u2022]*(?:\d{1,3}[.)]\s+)?/, ''), m = PHONE.exec(line), phone = m ? m[1] + m[2] + m[3] : '';
-    const parts = (m ? line.slice(0, m.index) + '|' + line.slice(m.index + m[0].length) : line).split(/\s*[|\t]\s*|\s*,\s+(?!(?:llc|inc|co|corp|ltd)\b)|\s+[\u2013\u2014]\s+/i).map((x) => str(x, 160).replace(/^[,;:]+|[,;:]+$/g, '').trim()).filter(Boolean);
+    const line = raw.replace(/[*`]+/g, '').replace(/^[\s*\-\u2022]*(?:\d{1,3}[.)]\s+)?/, ''), m = PHONE.exec(line), phone = m ? m[1] + m[2] + m[3] : '';
+    const parts = (m ? line.slice(0, m.index) + '|' + line.slice(m.index + m[0].length) : line).split(/[|\t]/.test(line) ? /\s*[|\t]\s*/ : /\s*\|\s*|\s*,\s+(?!(?:llc|inc|co|corp|ltd)\b)|\s+[\u2013\u2014]\s+/i).map((x) => str(x, 300).replace(/^[,;:]+|[,;:]+$/g, '').trim()).filter(Boolean);
     const name = str(parts[0], 100); if (name.length < 2 || !/[a-z]/i.test(name)) continue;
     const id = 'own-' + (name + (phone || parts[1] || '')).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 60); if (seen.has(id)) continue; seen.add(id);
-    const note = parts.slice(2).join('. '), low = note.toLowerCase();
-    out.push({ id, name, town: str(parts[1], 40), trade: '', site: /no (web)?site/.test(low) ? 'none' : /down|dead|broken|not open/.test(low) ? 'down' : '', web: '', phone, note: str(note, 200), score: 0 });
+    const rest = parts.slice(2).filter((x) => !/^(?:md|maryland)$/i.test(x)), far = rest.find((x) => /^(?:\d{1,3} miles?|in town)$/i.test(x)), url = rest.find((x) => /^https?:\/\//i.test(x)), said = rest.filter((x) => x !== far && x !== url).join('. '), low = said.toLowerCase(), note = FACT.test(said) ? '' : said, mi = far ? (/in town/i.test(far) ? 1 : parseInt(far, 10)) : 0;
+    if (!phone && ((parts.length < 2 && name.split(' ').length > 5) || HEAD.test(name) || /[.?!:]\s*$/.test(line))) talk.add(id);
+    out.push({ id, name, town: str(parts[1], 40), trade: '', site: /no (web)?site/.test(low) ? 'none' : /down|dead|broken|not open/.test(low) ? 'down' : /weak/.test(low) ? 'weak' : '', web: link(url), phone, note: str(note, 200), score: 0, ...(mi > 0 && mi < 500 ? { miles: mi } : {}) });
   }
-  return out;
+  return out.some((s) => s.phone) ? out.filter((s) => !talk.has(s.id)) : out;
 }
 export function cleanList(raw) { let d = raw; if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch (_) { d = null; } }
   return (isObj(d) && Array.isArray(d.shops) ? d.shops : []).filter((s) => isObj(s) && ID.test(String(s.id)) && str(s.name)).map((s) => ({ id: String(s.id), name: str(s.name, 100), town: str(s.town, 40), trade: str(s.trade, 40), site: str(s.site, 10), web: link(s.web), phone: /^\d{10}$/.test(s.phone) ? s.phone : '', note: str(s.note, 200), score: 0, ...(s.miles > 0 && s.miles < 500 ? { miles: Math.round(s.miles) } : {}) })); }
@@ -160,7 +163,7 @@ export const where = (shop) => [shop.town, shop.miles > 1 ? shop.miles + ' miles
 /** the blanks in his words: the prices, the next day he can stop by, the day he calls again. fact = the one thing he saw on their weak website */
 export function blanks(cfg, me, today, fact) {
   const o = cfg.offer, near = (d) => { const w = dayWord(d, today); return w === 'tomorrow' ? w : dayName(d); };
-  return { me: me || '[your name]', home: cfg.area_town, setup: usd(o.setup), half: usd(o.setup / 2), monthly: usd(o.monthly), cost: usd(o.setup + o.min_months * o.monthly), year: usd(o.setup + 12 * o.monthly), visit: near(plusWork(today, 1)), day: near(plusWork(today, 2)), fact: fact || '[what you saw]' };
+  return { me: me || '[your name]', area: cfg.area.town, setup: usd(o.setup), half: usd(o.setup / 2), monthly: usd(o.monthly), cost: usd(o.setup + o.min_months * o.monthly), year: usd(o.setup + 12 * o.monthly), visit: near(plusWork(today, 1)), day: near(plusWork(today, 2)), fact: fact || '[what you saw]' };
 }
 /** what he reads out, in short paragraphs */
 export function opener(shop, st, cfg, v) {

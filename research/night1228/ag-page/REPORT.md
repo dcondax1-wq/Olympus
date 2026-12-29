@@ -8,7 +8,7 @@
 | Asked | Now |
 |---|---|
 | Day one, 0 calls | bare boards in evening or morning light, the coming shingles drawn on them in chalk, felt rolled out, a ladder, the first shingle in the air over its place |
-| Day one without names | "Open your call sheet", one line on where the file is, and the button opens the phone's own file picker: two taps. "Get it" explains how to get the file |
+| Day one without names | "Open your call sheet". One line under the button: "Claude sends you this file each time. Save it, then pick it here. Copied it? Tap Paste." See the next part |
 | Depth | the house, town and sky are our own film renders (Blender), painted onto a live 3D house: the shingles, their shadows, the ladder and the camera are real 3D. It leans when he scrolls. Rain, snow, wet shingles, stars and the hour come from the real forecast and clock |
 | The moment | the shingle lifts, drops, two nails, dust, light along the row: about 1.1 s, and the next call can be opened while it falls. The 15th closes the chalk line, 50 / 100 / 150 send light over the roof and birds up, a client finishes the roof and lights the windows. "Wants to see it" glows |
 | Intro | gone since ca5480146 |
@@ -17,6 +17,21 @@
 | Empty right half on the Mac | the house stands there |
 | No 3D, or the phone takes the drawing away, or the pictures never load | a still of the same house (8 small files), everything else works |
 | Slow connection | a tiny blurred copy of the house (1 KB in the stylesheet) is there with the first words and comes into focus, so he never sees an empty panel |
+
+## The call sheet on his iPhone, with the PC off
+| Way | What he does |
+|---|---|
+| **Shortest: copy** | Copy on the list in the Claude chat, open Agency, **Paste** (the iPhone may ask once more, tap Paste again) |
+| File | save the file from the chat to Files, open Agency, **Open the call sheet**, pick it |
+| The chat only shows a preview | select all, copy, **Paste**: the page reads the text of `today.html` too |
+
+- The bot now also writes `data/agency_bot/today.txt` (private, git-ignored): one roofer a line, `name | town | phone | miles | what is wrong | website`. The names of yesterday are removed when there is no list.
+- **For the session that sends it in the morning:** send `today.txt` as a file **and** put its lines in one code block, so he has a Copy button. The line the page gives him to paste to Claude asks for exactly that.
+- The page keeps the list on the phone and does not ask again until everyone on it is called. Then it says "This sheet is done". An old sheet opened twice calls nobody twice.
+- Not proven: how the Claude app on his iPhone shows and saves the file. I have no iPhone here.
+
+## Privacy of the page's own files
+`agency_one.json` had a key "home" with a town and an exact spot. Now it is `area`: a town for the map search and whole degrees (39, -77) for the forecast, with a check that keeps it so. The forecast is therefore for the wider area, about 35 miles off. **The old numbers are still in the git history.** The words he says on the phone still go "here in Frederick": that is the sales kit's opener, your call.
 
 **The film recipe is saved** in `film/`: `geo.cjs` hands the page's own 3D shapes to `scene.py`, so the pictures fit the live roof exactly. If the house shape in `agency-roof.js` changes, render again (about 20 minutes on 4 processors, free tools). Borrowed parts are free (CC0) and named in `roof/credits.json`.
 
@@ -48,7 +63,7 @@
 
 **Money on the page:** one client is $500 + $299 a month: $1,397 for the first three months, $4,088 in the first year. 5 clients pay $1,495 a month, 15 pay $4,485, 17 reach $5,000. "About 200 calls to a first client" is marked as our estimate, not a promise.
 
-**Names stay private.** When the public file says "name on your private sheet", the page asks for the sheet. He opens `today.html` or pastes it; it stays on his phone. A new sheet never drops a visit or call-back he already has. Tried with a sheet made by the kit branch's own code and made-up shops.
+**Names stay private.** When the public file says "name on your private sheet", the page asks for the sheet. It stays on his phone. A new sheet never drops a visit or call-back he already has. Tried with a sheet made by the kit branch's own code and made-up shops.
 
 **No intro.** The owner parked them on 12-28 ("forget all of those intros for now"), so the first screen is the page itself. `intros/agency-a.html` is still there, wired to nothing.
 
@@ -82,7 +97,7 @@ The film costs 135 KB more on the phone's first visit. Only the pictures for his
 ## Checked on this version (`pc` 28e06bb80 is in it)
 | Check | Result |
 |---|---|
-| `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, two-tap call sheet, the moments, reduced motion, no 3D, 3D lost and back, pictures blocked, no weather, Sunday, night | 129 of 129 |
+| `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, the call sheet by file and by paste, the used-up sheet, the bot's own output read by the page, the moments, reduced motion, no 3D, 3D lost and back, pictures blocked, no weather, Sunday, night | 136 of 136 |
 | Looked at myself: 0, 1, 7, 15 today, 82, 200, client, no sheet; dark and light; 390 and 1440. Also 375, 820, 1920, sideways, rain, snow, night | the pictures here |
 | `smoke.py` | 11 of 11 |
 | no_gold (without its browser part), no_greek_theme, theme_switch, rooms_map, hearts | pass |

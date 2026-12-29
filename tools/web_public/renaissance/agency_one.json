@@ -1,18 +1,17 @@
 {
  "v": 2,
- "about": "THE ONE TRADE the Agency tab works on: roofers (the pick of 12-28, research/night1228/ag-industry). Everything trade-specific on the page is in this file: change the trade here, not in the code. The words are the sales kit's (agency/roofing_kit.json), the prices agency/pricebook.json's; tests/test_agency_one.py checks both. No real shop's name, phone, email or street ever goes in here.",
+ "about": "THE ONE TRADE the Agency tab works on: roofers (the pick of 12-28, research/night1228/ag-industry). Everything trade-specific on the page is in this file: change the trade here, not in the code. The words are the sales kit's (agency/roofing_kit.json), the prices agency/pricebook.json's; tests/test_agency_one.py checks both. No real shop's name, phone, email or street ever goes in here. area is whole degrees on purpose: enough for the sky and the forecast, no more.",
  "id": "roofing",
  "match": ["roof"],
  "shop": "roofer",
  "shops": "roofers",
- "area_town": "Frederick",
- "place": { "name": "Frederick, Maryland", "lat": 39.4, "lon": -77.4 },
+ "area": { "town": "Frederick", "lat": 39.4, "lon": -77.4 },
  "hours": "contractor",
  "best": [[600, 720], [840, 960]],
  "day_goal": 15,
  "try_days": [0, 3, 7],
  "goal_month": 5000,
- "sheet_line": "Run \"pip install duckdb && python tools/agency_bot.py run --check 260 --guess 60 --public-out ''\", then send me data/agency_bot/today.html as a file. Commit nothing.",
+ "sheet_line": "Run \"pip install duckdb && python tools/agency_bot.py run --check 260 --guess 60 --public-out ''\". Then send me data/agency_bot/today.txt as a file, and put its lines in one code block here so I can tap Copy. Commit nothing.",
  "calls_per_client": 200,
  "offer": {
   "package": "callengine",
@@ -69,7 +68,7 @@
   { "tap": "Slow", "say": "it took a long time to open" }
  ],
  "say": {
-  "hello": "Hi, it's {me} here in {home}, and this is a sales call.",
+  "hello": "Hi, it's {me} here in {area}, and this is a sales call.",
   "fact": {
    "none": "I looked you up on my phone and found the map listing but no website.",
    "down": "I tried your website this morning and it didn't open for me.",
@@ -92,7 +91,7 @@
    "What would you need to see to say yes?"
   ],
   "back": [
-   "Hi, it's {me} here in {home}, about the website. You asked me to call back.",
+   "Hi, it's {me} here in {area}, about the website. You asked me to call back.",
    "Can I stop by and show you a sample on my phone, ten minutes?"
   ]
  },
