@@ -17,84 +17,60 @@ const GEO = `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(lo
 uniform mat4 FM;uniform float FLY,SET;
 const float SA=${SA.toFixed(6)},CA=${CA.toFixed(6)},EX=${EX},LEN=${LEN.toFixed(4)},TH=${T};
 vec3 onr(vec3 r){return vec3(r.x,r.y*SA+r.z*CA,-r.y*CA+r.z*SA);}
-void place(out vec3 w,out vec3 n,out vec3 q){
- if(aT.z>.5){w=aP;n=aN;q=vec3(aT.xy,0.);return;}
+void place(out vec3 w,out vec3 n,out vec3 q,out vec3 home){
+ if(aT.z>.5){w=home=aP;n=aN;q=vec3(aT.xy,0.);return;}
  float t=TH*(1.+.65*step(.52,fract(aJ.x*7.3))),lip=.05*fract(aJ.x*3.1)-.01;                              // some are double thick, none line up perfectly
  q=vec3(mix(aI.x+.012,aI.y-.012,aP.x),aP.y*LEN,aP.z);
  float air=clamp((aI.w-SET)/26.,0.,1.);
- vec3 r=vec3(q.x,aI.z*EX-lip+q.y,TH*1.85*(1.-aP.y)+aP.z*mix(t,TH*.8,aP.y)+air*air*7.);
+ vec3 r=vec3(q.x,aI.z*EX-lip+q.y,TH*1.85*(1.-aP.y)+aP.z*mix(t,TH*.8,aP.y));home=onr(r);r.z+=air*air*7.;
  w=onr(r);vec3 m=aN;m.y-=0.;m=normalize(vec3(m.x,m.y,m.z)+vec3(0.,-.14,0.)*step(.5,aN.z));n=onr(m);
  if(FLY>.5){w=(FM*vec4(w,1.)).xyz;n=mat3(FM)*n;}
 }`;
 const VS = `#version 300 es
-${LIB}${GEO}uniform mat4 VP;out vec3 vW,vN,vQ;flat out vec4 vI;flat out vec3 vJ;void main(){vec3 w,n,q;place(w,n,q);vW=w;vN=n;vQ=q;vI=aI;vJ=vec3(aJ,aT.z);gl_Position=VP*vec4(w,1.);}`;
+${LIB}${GEO}uniform mat4 VP;out vec3 vW,vN,vQ,vR;flat out vec4 vI;flat out vec3 vJ;void main(){vec3 w,n,q;place(w,n,q,vR);vW=w;vN=n;vQ=q;vI=aI;vJ=vec3(aJ,aT.z);gl_Position=VP*vec4(w,1.);}`;
 const VD = `#version 300 es
-${LIB}${GEO}uniform mat4 LVP;void main(){vec3 w,n,q;place(w,n,q);gl_Position=LVP*vec4(w,1.);}`;
+${LIB}${GEO}uniform mat4 LVP;void main(){vec3 w,n,q,r;place(w,n,q,r);gl_Position=LVP*vec4(w,1.);}`;
 const FD = `#version 300 es
 precision mediump float;void main(){}`;
+// the hour and the weather, over a picture that was taken at sunset or on a clear morning
+const GRADE = `vec3 grade(vec3 c,float sky){float late=smoothstep(.58,1.,HR)*(1.-DAY),st=max(RAIN,SNOW*.8),l=dot(c,vec3(.3,.55,.15));
+ c=mix(c,c*vec3(.30,.36,.58)+vec3(.0,.001,.004)*sky,late*.80);
+ c=mix(c,mix(vec3(l)*vec3(.62,.70,.92),vec3(l)*vec3(.90,.96,1.04),DAY)*mix(mix(.62,.50,sky),mix(.80,.74,sky),DAY),st*.86);
+ float edge=(smoothstep(.20,0.,HR)+smoothstep(.75,1.,HR))*DAY*(1.-st);return c*mix(vec3(1.),vec3(1.04,.955,.90),edge*.7);}`;
 const FS = `#version 300 es
-${LIB}in vec3 vW,vN,vQ;flat in vec4 vI;flat in vec3 vJ;out vec4 O;
-uniform sampler2DShadow SM;uniform mat4 LVP;uniform vec3 EYE,KD,KC,SK,GR,HZ,LP,LC,BG;uniform float N,N0,DAY,RAIN,SNOW,LIT,SWR,SWX,SWI,ALL,HIT,FEL,FLY;
-const float EX=${EX},PW=${PW},WD=${W.toFixed(3)},LS=${L.toFixed(3)};
+${LIB}in vec3 vW,vN,vQ,vR;flat in vec4 vI;flat in vec3 vJ;out vec4 O;
+uniform sampler2DShadow SM;uniform sampler2D TB,TF,TS,TL;uniform mat4 LVP,RV;uniform vec4 RW,FD;uniform vec3 EYE,KD,KC,SK,LP,LC,BG;uniform float N,N0,DAY,HR,RAIN,SNOW,LIT,SWR,SWX,SWI,ALL,FEL,FLY,SET;
+const float EX=${EX},PW=${PW};
 const vec3 NR=vec3(0.,${CA.toFixed(5)},${SA.toFixed(5)}),UP=vec3(0.,${SA.toFixed(5)},${(-CA).toFixed(5)});
 float shadow(vec3 w,vec3 n){vec4 q=LVP*vec4(w+n*.018,1.);vec3 p=q.xyz*.5+.5;if(p.x<0.||p.y<0.||p.x>1.||p.y>1.)return 1.;p.z-=.0009;float s=0.;vec2 o=1.1/vec2(textureSize(SM,0));
  for(int i=-1;i<2;i++)for(int j=-1;j<2;j++)s+=texture(SM,vec3(p.xy+vec2(i,j)*o,p.z));return s/9.;}
-vec3 tone(vec3 c){c=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14);return pow(clamp(c,0.,1.),vec3(1./2.2));}
+vec2 at(vec3 w){vec4 p=RV*vec4(w,1.);vec2 s=(p.xy/-p.z-RW.xz)/(RW.yw-RW.xz);return vec2(s.x,1.-s.y);}                 // where the film camera saw this point
+vec3 pic(sampler2D t,vec3 w){return pow(texture(t,at(w)).rgb,vec3(2.2));}
+${GRADE}
 void main(){
- vec3 n=normalize(vN),V=normalize(EYE-vW),alb=vec3(.5),em=vec3(0.);float gl=.0,sp=20.,ao=1.,m=vJ.z,fw=length(fwidth(vQ.xy))*.7;vec2 q=vQ.xy;
- float fine=smoothstep(.030,.008,fw);
- if(m<.5){                                                                                              // a shingle: stone grains on felt
-  float s=vJ.x,a=fract(s*17.3),b=fract(s*5.7),g=h1(floor(q*vec2(92.,92.)+s*50.)),g2=h1(floor(q*46.+s*9.)),v=q.y/EX;
-  alb=mix(vec3(.098,.108,.130),vec3(.178,.190,.215),a);alb=mix(alb,vec3(.215,.196,.200),step(.84,b)*.7);alb=mix(alb,vec3(.068,.084,.118),step(b,.2)*.75);
-  vec3 td=mix(vec3(.300,.072,.045),vec3(.400,.112,.072),a);float now=step(N0-.5,vI.w);alb=mix(alb,td,now*.86);
-  float blot=vn(q*vec2(9.,14.)+s*30.);alb*=.80+.42*blot;
-  alb*=1.+((g-.5)*.85+(g2-.5)*.5)*fine;alb+=step(.965,g)*.10*fine;
-  float head=step(1.,v);alb=mix(alb,alb*.55+vec3(.012),head*.8);
-  if(head>.5&&aIlow()){}
-  float nail=0.;for(int k=0;k<2;k++){vec2 d=vec2(q.x-mix(vI.x,vI.y,.22+.56*float(k)),q.y-EX*1.16);nail=max(nail,smoothstep(.038+fw,.030,length(d)));}
-  alb=mix(alb,vec3(.55,.58,.62),nail);gl=.05+.5*nail;sp=mix(14.,40.,nail);
-  float nx=step(vI.w+15.5,N)*(1.-FLY);ao*=1.-.62*smoothstep(.72,1.02,v)*nx;                             // the next course rests on this one
-  float ed=min(q.x-vI.x,vI.y-q.x);ao*=.55+.45*smoothstep(.0,.05,ed);
-  n=normalize(n+(vec3(g,g2,h1(floor(q*92.)+3.))-.5)*.62*fine);
-  if(vJ.y>.5){float gw=smoothstep(.0,.26,ed)*smoothstep(.0,.30,min(v,1.-v)+.06);em+=mix(vec3(.85,.16,.075),vec3(1.05,.44,.30),gw)*(.55+.55*gw)*(.86+.28*g*fine)*(1.-head)*mix(1.,.80,DAY);}           // they want to see it: this one is lit
-  float sw=exp(-pow((q.x-SWX)*1.15,2.))*step(abs(vI.z-SWR),.4)*SWI+exp(-pow((vI.z-ALL)*.60,2.))*step(-3.,ALL)*.42;em+=(alb*1.5+vec3(.075,.040,.038))*sw*vec3(1.,.62,.58)*2.0*(1.-head)*(1.-FLY);
- }else if(m<1.5){                                                                                        // the bare wood: boards across, a joint here and there, nails, grain
-  float bh=.62,r=floor(q.y/bh),f=fract(q.y/bh),jx=(q.x+h1(vec2(r,4.))*5.)/4.6,ji=floor(jx),jf=fract(jx),id=h1(vec2(r,ji));
-  float gr=vn(vec2(q.x*1.7+id*30.,q.y*30.))*.55+vn(vec2(q.x*5.+id*9.,q.y*82.))*.45*smoothstep(.022,.006,fw)+.22*smoothstep(.022,.006,fw)*0.;
-  alb=mix(vec3(.300,.176,.128),vec3(.470,.300,.222),id);alb*=.66+.62*gr;
-  float kn=length((vec2(fract(q.x*.31+id),f)-vec2(.5,.35+.3*id))*vec2(3.2*3.2,bh*3.4));alb*=1.-.45*smoothstep(.42,.16,kn)*step(.55,id);
-  float gap=min(f,1.-f)*bh,jg=min(jf,1.-jf)*4.6;float ln=max(smoothstep(.022+fw*.6,.006,gap),smoothstep(.018+fw*.6,.004,jg));alb*=1.-.86*ln;ao*=1.-.30*smoothstep(.12,.0,gap);
-  vec2 nd=vec2(abs(fract(q.x/1.52)-.5)*1.52,abs(f-.5)*bh-.17);alb*=1.-.6*smoothstep(.034+fw,.018,length(nd))*smoothstep(.05,.02,fw);
-  float fe=step(q.y,FEL);if(fe>.5){float c=vn(q*vec2(.8,3.))*.6+vn(q*vec2(3.,9.))*.4;alb=mix(vec3(.060,.064,.074),vec3(.092,.096,.106),c)*mix(1.,1.5,DAY);alb*=1.+(h1(floor(q*60.))-.5)*.35*fine;gl=.06;}
-  else ao*=1.-.45*smoothstep(.14,.0,q.y-FEL);
-  n=normalize(n+vec3(0.,gr-.5,0.)*.25);
- }else if(m<2.5){alb=vec3(.54,.55,.575);alb*=.95+.08*vn(q*4.);gl=.03;                                    // painted trim
- }else if(m<3.5){float f=fract(q.y/.27);alb=mix(vec3(.150,.200,.262),vec3(.175,.228,.295),h1(vec2(floor(q.y/.27),floor(q.x/3.1))));alb*=.96+.10*vn(vec2(q.x*2.,q.y*30.));ao*=mix(.42,1.,smoothstep(.0,.22,f));alb*=mix(1.12,.92,f);   // clapboards
-  vec2 w=abs(vec2(min(min(abs(q.x+3.55),abs(q.x+1.05)),min(abs(q.x-1.4),abs(q.x-3.75))),q.y-1.62));em+=vec3(1.,.36,.22)*LIT*exp(-dot(w,w)*.9)*mix(.075,.02,DAY);
- }else if(m<4.5){float k=floor(q.x/10.);vec2 u=vec2(q.x-k*10.,q.y),g=abs(fract(u*vec2(2.,2.))-.5);float bar=max(step(.455,g.x),step(.462,g.y));                                          // a window: dark until a client signs
-  float lt=smoothstep(k*.13,k*.13+.10,LIT);vec3 rf=mix(vec3(.030,.040,.062),vec3(.34,.40,.50),DAY)*(.6+.9*smoothstep(.2,1.,u.y+.35*u.x))+HZ*.20*smoothstep(.5,1.,u.y);
-  float cur=smoothstep(.30,.24,min(u.x,1.-u.x)+.10*u.y);vec3 inside=mix(vec3(1.,.335,.265),vec3(.80,.185,.135),smoothstep(.85,.0,u.y))*(.55+.60*smoothstep(.75,.05,length(u-vec2(.5,.66))))*mix(1.,.55,cur);
-  alb=bar>.5?vec3(.54,.55,.575):vec3(.01);em=bar>.5?vec3(0.):mix(rf*.55,inside*mix(1.05,.8,DAY),lt);gl=bar>.5?.02:.35;sp=80.;
- }else if(m<5.5){vec2 b=vec2(q.x/.30,q.y/.115);b.x+=.5*mod(floor(b.y),2.);vec2 f=fract(b);float mo=max(step(f.x,.07),step(f.y,.16)),id=h1(floor(b));alb=mix(mix(vec3(.170,.070,.058),vec3(.250,.112,.088),id),vec3(.21,.19,.19),mo*.7);   // brick
- }else if(m<6.5){alb=vec3(.40,.42,.45);gl=.55;sp=46.;                                                     // the ladder, the gutter
- }else if(m<7.5){float g=vn(vW.xz*3.)*.5+vn(vW.xz*14.)*.5;alb=mix(vec3(.045,.066,.044),vec3(.075,.102,.062),g);
- }else if(m<8.5){alb=vW.x>.8&&vW.x<2.&&vN.z>.5?vec3(.185,.060,.048):vec3(.042,.052,.076);vec2 u=abs(fract(q*vec2(2.,3.))-.5);ao*=1.-.35*step(.36,max(u.x,u.y))*step(max(u.x,u.y),.42);gl=.10;
- }else if(m<9.5){float f=fract(q.x/.62);alb=mix(vec3(.085,.094,.115),vec3(.150,.160,.185),h1(vec2(floor(q.x/.62),5.)));alb*=1.+(h1(floor(q*80.))-.5)*.6*fine;ao*=.45+.55*smoothstep(.0,.16,f);
- }else{alb=vec3(.30,.31,.33);ao*=.5;}
- // snow lies on it, rain wets it
- float wet=max(RAIN,SNOW*.35);if(m<1.5||m>8.5){alb*=1.-.34*wet;gl+=.20*wet;sp=mix(sp,34.,wet);}
- float sn=SNOW*smoothstep(.40,.56,normalize(vN).y*.72+.42*(vn(vec2(vW.x*.9,vW.y*1.5)+7.)*.7+vn(vec2(vW.x*3.1,vW.y*4.6))*.3-.5)+(m<.5?.26*(q.y/EX-.62):0.)+.10*(h1(floor(vW.xy*34.))-.5)*fine);alb=mix(alb,mix(vec3(.62,.70,.80),vec3(.90,.92,.95),DAY),sn*.94);em*=1.-sn*.6;ao=mix(ao,1.,sn*.6);
- // light: the low sun across the roof, the sky above, the glow behind the house, the work lamp by the next shingle
- float far=mix(mix(1.18,.52,smoothstep(-6.5,6.5,vW.x)),1.,DAY*.75);float sd=max(dot(n,KD),0.)*far,sh=sd>0.?shadow(vW,normalize(vN)):0.;
- vec3 c=alb*(KC*sd*sh+mix(GR,SK,.5+.5*n.y)*ao+HZ*max(dot(n,vec3(-.2,.25,-.94)),0.));
- vec3 lv=LP-vW;float ld=length(lv);lv/=ld;float at=1./(1.+ld*ld*.42);at*=smoothstep(9.,2.,ld);
- c+=alb*LC*max(dot(n,lv)*.8+.2,0.)*at*ao;
- vec3 H=normalize(KD+V),H2=normalize(lv+V);c+=gl*(KC*pow(max(dot(n,H),0.),sp)*sh+LC*at*pow(max(dot(n,H2),0.),sp)+SK*.35*pow(1.-max(dot(n,V),0.),4.));
- c+=em;
- c=tone(c);
- if(m>6.5&&m<7.5||m>1.5&&m<5.5&&vW.y<${BASE}+.9||m>7.5&&m<8.5){}
- c=mix(c,BG,smoothstep(${(BASE + 1.5).toFixed(2)},${(BASE + .15).toFixed(2)},vW.y));                       // the foot of the house goes into the page
- c+=(h1(gl_FragCoord.xy*.71)-.5)*.010;O=vec4(c,1.);}`.replace('if(head>.5&&aIlow()){}\n', '').replace(/ if\(m>6\.5&&m<7\.5.*?\{\}\n/, '');
+ vec3 n=normalize(vN),V=normalize(EYE-vW),em=vec3(0.),c;float m=vJ.z,fw=length(fwidth(vQ.xy))*.7,sh=1.,snowy=0.;vec2 q=vQ.xy;float fine=smoothstep(.030,.008,fw);
+ float lt=smoothstep(0.,1.,LIT*2.6-distance(vR,vec3(1.4,-1.6,-.6))*.12);
+ if(m<.5){                                                                                              // a shingle: its own picture; what the next course will hide mirrors what shows
+  float s=vJ.x,v=q.y/EX,nx=step(vI.w+15.5,N)*(1.-FLY),vv=nx>.5||v<.86?v:.86-(v-.86)*.86,g=h1(floor(q*vec2(92.,92.)+s*50.)),ed=min(q.x-vI.x,vI.y-q.x),head=smoothstep(.96,1.02,v);
+  vec3 w=vR+UP*(vv-v)*EX;c=mix(pic(TS,w),pic(TL,w),lt);float L=dot(c,vec3(.3,.5,.2));
+  float now=step(N0-.5,vI.w);c=mix(c,(vec3(1.,.205,.120)*mix(3.4,1.75,DAY)*L+vec3(.030,.006,.004))*(.86+.30*fract(s*17.3)),now*.92);
+  c*=1.-.42*head*(1.-nx);float nail=0.;for(int k=0;k<2;k++){vec2 d=vec2(q.x-mix(vI.x,vI.y,.22+.56*float(k)),q.y-EX*1.16);nail=max(nail,smoothstep(.034+fw,.024,length(d)));}
+  c=mix(c,mix(vec3(.42,.36,.37),vec3(.62,.64,.68),DAY),nail*(1.-nx));
+  c*=mix(1.,(.42+max(dot(n,KD),0.))/(.42+max(dot(NR,KD),0.)),max(FLY,step(.5,vI.w-SET)));c*=1.+FLY*mix(.75,.30,DAY);
+  if(vJ.y>.5){float gw=smoothstep(.0,.26,ed)*smoothstep(.0,.30,min(v,1.-v)+.06);em+=mix(vec3(.46,.050,.022),vec3(.95,.26,.15),gw)*(.50+.55*gw)*(.86+.28*g*fine)*(1.-head)*mix(1.,.86,DAY);c*=.4;}           // they want to see it: this one is lit
+  float sw=exp(-pow((q.x-SWX)*1.15,2.))*step(abs(vI.z-SWR),.4)*SWI+exp(-pow((vI.z-ALL)*.60,2.))*step(-3.,ALL)*.42;em+=(c*3.2+vec3(.055,.020,.018))*sw*vec3(1.,.62,.56)*(1.-head)*(1.-FLY);
+  sh=FLY>.5||vI.w>SET-1.?1.:shadow(vW,n);snowy=.26*(v-.62);
+ }else if(m<1.5){                                                                                        // the boards, and the felt that is rolled out ahead of him
+  float fe=step(q.y,FEL);c=fe>.5?pic(TF,vR):pic(TB,vR)*(1.-.50*smoothstep(.12,.0,q.y-FEL));sh=shadow(vW,n);
+ }else if(m>5.5&&m<6.5){c=vec3(.40,.42,.45)*(KC*max(dot(n,KD),0.)*.8+SK*(.5+.5*n.y)*1.4)+KC*.35*pow(max(dot(n,normalize(KD+V)),0.),36.);      // the ladder
+ }else{c=m>8.5&&m<9.5&&vN.y>.5&&vW.y>${(RY - .3).toFixed(2)}?pic(TS,vR):pic(TB,vR);c=mix(c,pic(TL,vR),lt);}
+ c*=mix(mix(vec3(.36,.38,.50),vec3(.34,.38,.48),DAY),vec3(1.),sh);
+ vec3 lv=LP-vW;float ld=length(lv);lv/=ld;float a=1./(1.+ld*ld*.42)*smoothstep(9.,2.,ld);c+=(c*2.2+.008)*LC*max(dot(n,lv)*.8+.2,0.)*a;                              // the work lamp by the next shingle
+ float wet=max(RAIN,SNOW*.35);if(m<1.5||m>8.5){c*=1.-.30*wet;c+=(m<.5?.035:.02)*wet*pow(1.-max(dot(n,V),0.),3.)*mix(vec3(.7,.6,.75),vec3(1.6),DAY);}
+ float sn=SNOW*smoothstep(.40,.56,normalize(vN).y*.72+.42*(vn(vec2(vW.x*.9,vW.y*1.5)+7.)*.7+vn(vec2(vW.x*3.1,vW.y*4.6))*.3-.5)+snowy+.10*(h1(floor(vW.xy*34.))-.5)*fine);c=mix(c,mix(vec3(.22,.24,.36),vec3(.78,.82,.88),DAY)*mix(.62,1.,sh)*(.9+.2*vn(vW.xy*3.)),sn*.94);em*=1.-sn*.6;
+ c=grade(c,0.)+em;c=pow(clamp(c,0.,1.),vec3(1./2.2));
+ float sy=(FD.z-gl_FragCoord.y)/FD.w;c=mix(c,BG,smoothstep(FD.x,FD.y,-sy));                              // the foot of the picture goes into the page
+ c+=(h1(gl_FragCoord.xy*.71)-.5)*.008;O=vec4(c,1.);}`;
 // the drawing on the wood: every shingle still to come, today's in chalk, the next one brightest
 const VL = `#version 300 es
 ${LIB}layout(location=0)in vec3 aP;layout(location=3)in vec4 aI;uniform mat4 VP;out vec2 q;out vec2 u;flat out vec4 vI;
@@ -104,44 +80,24 @@ ${LIB}in vec2 q,u;flat in vec4 vI;out vec4 O;uniform float N,NG,DAY,CH,RDY,FEL;
 void main(){float w=vI.y-vI.x,d=min(min(u.x,1.-u.x)*w,min(u.y,1.-u.y)*${EX}),fw=length(fwidth(q))*.7;if(vI.w<N-.5)discard;
  float today=step(vI.w,NG-.5),nxt=step(abs(vI.w-N),.1),dust=.45+.75*vn(q*vec2(34.,34.));
  vec3 ink=mix(mix(vec3(1.,.93,.92),vec3(1.),DAY),mix(vec3(1.,.60,.50),vec3(1.,.95,.93),DAY),today);
- float a=smoothstep(.014+fw*1.2,.004,d)*mix(.40,.55,DAY);a=mix(a,smoothstep(.030+fw*1.1,.012,d)*clamp(dust,0.,1.)*.95*smoothstep(0.,1.,CH*18.-(vI.w-NG+15.)),today);
- float gs=(.13+.27*h1(vI.wz+3.))*(1.-today)*(1.-.5*u.y);ink=mix(vec3(.035,.045,.075),ink,clamp(a*1.6,0.,1.));a=max(a,gs);a=max(a,nxt*RDY*(.20+smoothstep(.055+fw,.020,d)));
+ float a=smoothstep(.013+fw*1.2,.004,d)*mix(.26,.46,DAY);a=mix(a,smoothstep(.030+fw*1.1,.012,d)*clamp(dust,0.,1.)*.95*smoothstep(0.,1.,CH*18.-(vI.w-NG+15.)),today);
+ float gs=(.02+.16*h1(vI.wz+3.))*(1.-today)*(1.-.5*u.y);ink=mix(vec3(.035,.045,.075),ink,clamp(a*1.6,0.,1.));a=max(a,gs);a=max(a,nxt*RDY*(.20+smoothstep(.055+fw,.020,d)));
  O=vec4(ink,clamp(a,0.,1.));}`;
 // sky, hills, Frederick on the skyline
 const VQ = `#version 300 es
 layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,.99999,1.);}`;
 const FQ = `#version 300 es
-${LIB}out vec4 O;uniform vec2 R;uniform vec4 SV;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,LAND;uniform vec3 BG;                     // SV: horizon x, horizon y, pixels a unit, hero height above the horizon
-float spire(vec2 q,float x,float w,float h,float t,float e){q.x-=x;float b=smoothstep(w+e,w-e,abs(q.x))*step(q.y,h*t),c=smoothstep(w*1.35+e,w*1.35-e,abs(q.x))*step(abs(q.y-h*t),.05),k=w*1.12*(1.-(q.y-h*t)/(h*(1.-t)));
- float s=smoothstep(max(k,.012)+e,max(k,.012)-e,abs(q.x))*step(h*t,q.y)*step(q.y,h*1.03);return max(max(b,c),s);}
-float win(vec2 q,float x,float y,float w,float h){q-=vec2(x,y);return step(abs(q.x),w)*step(-h,q.y)*step(q.y,h+sqrt(max(w*w-q.x*q.x,0.)));}
-void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float g=clamp((SV.y-px.y)/SV.w,0.,1.);vec2 u=vec2(px.x-SV.x,SV.y-px.y)/SV.z;float e=1.1/SV.z;
- float side=clamp(px.x/R.x,0.,1.),lo=smoothstep(.62,1.,HR);                                            // the glow stands on the left, where the sun went
- vec3 nt=mix(vec3(.985,.500,.370),vec3(.72,.300,.250),smoothstep(0.,.12,g));nt=mix(nt,vec3(.330,.170,.215),smoothstep(.08,.26,g));nt=mix(nt,vec3(.100,.108,.175),smoothstep(.20,.48,g));nt=mix(nt,vec3(.020,.032,.060),smoothstep(.42,.95,g));
- nt=mix(nt,nt*vec3(.62,.60,.78),side*.62*smoothstep(.7,.0,g));nt=mix(nt,nt*vec3(.34,.40,.62),lo*.72);
- vec3 dy=mix(vec3(.975,.955,.955),vec3(.775,.850,.945),smoothstep(0.,.40,g));dy=mix(dy,vec3(.560,.700,.890),smoothstep(.35,1.,g));
- float am=smoothstep(.22,.0,HR),pm=smoothstep(.72,1.,HR);dy=mix(dy,dy*vec3(1.02,.93,.92)+vec3(.02,0.,0.),(am+pm)*.8*smoothstep(.7,0.,g));
- float cl=vn(vec2(u.x*.20+T*.004,u.y*1.1))*.55+vn(vec2(u.x*.55-T*.006,u.y*2.7)+9.)*.30+vn(vec2(u.x*1.5,u.y*6.)+3.)*.15;cl=smoothstep(.46,.80,cl)*smoothstep(.03,.16,g)*(1.-smoothstep(.36,.80,g));
- nt=mix(nt,mix(vec3(.80,.36,.30),vec3(.20,.16,.24),smoothstep(.1,.45,g))*(1.-.6*lo),cl*.55);dy=mix(dy,vec3(1.),cl*.85);
- float st=max(RAIN,SNOW*.8);vec3 gn=mix(vec3(.225,.235,.270),vec3(.028,.034,.050),smoothstep(0.,.70,g))+cl*.035,gd=mix(vec3(.840,.858,.885),vec3(.660,.700,.755),smoothstep(0.,.85,g))+cl*.05;
- vec3 c=mix(mix(nt,gn,st*.90),mix(dy,gd,st*.92),DAY);
- {float cs=R.x/max(18.,R.x/54.);vec2 ce=floor(px/cs);vec2 h=vec2(fract(sin(dot(ce,vec2(127.1,311.7)))*43758.5),fract(sin(dot(ce,vec2(269.5,183.3)))*24634.6));float br=fract(sin(dot(ce,vec2(419.2,371.9)))*31415.9);c+=step(.62,br)*smoothstep(.055,.0,length(px/cs-ce-.1-.8*h))*(br-.5)*1.7*lo*(1.-DAY)*(1.-st)*smoothstep(.30,.62,g);}
- // hills in two folds, the town, the trees in front of it
- float h2=.95+.55*vn(vec2(u.x*.16+2.,1.))+.10*vn(vec2(u.x*1.1,3.)),h3=.52+.42*vn(vec2(u.x*.30+12.,1.))+.08*vn(vec2(u.x*2.1,3.));
- vec3 f2=mix(mix(vec3(.340,.150,.160),vec3(.110,.118,.140),max(st,lo)),mix(vec3(.700,.770,.870),vec3(.73,.76,.81),st),DAY),f3=mix(mix(vec3(.165,.090,.115),vec3(.066,.074,.094),max(st,lo)),mix(vec3(.560,.645,.740),vec3(.63,.67,.73),st),DAY);
- c=mix(c,f2,smoothstep(e,-e,u.y-h2));c=mix(c,f3,smoothstep(e,-e,u.y-h3));
- vec2 q=u;q.x-=SPX;vec3 tw=mix(vec3(.052,.040,.056),vec3(.395,.455,.545),DAY);
- float s=max(max(spire(q,-2.15,.20,2.75,.50,e),spire(q,-.95,.27,3.75,.46,e)),max(max(spire(q,.35,.19,2.60,.52,e),spire(q,1.42,.28,4.05,.45,e)),spire(q,2.55,.18,2.35,.55,e)));
- float ro=0.;for(int k=0;k<7;k++){float f=float(k),x=-3.6+f*1.18+.3*h1(vec2(f,2.)),w=.42+.25*h1(vec2(f,8.)),h=.72+.30*h1(vec2(f,5.));vec2 d=q-vec2(x,0.);ro=max(ro,smoothstep(e,-e,max(abs(d.x)-w,d.y-h-max(0.,.34*(1.-abs(d.x)/w)))));}
- c=mix(c,tw,max(s,ro));
- float wn=max(max(win(q,-2.15,.98,.05,.10),win(q,-.95,1.30,.07,.14)),max(max(win(q,.35,.98,.05,.10),win(q,1.42,1.38,.07,.15)),win(q,2.55,.94,.045,.09)));
- for(int k=0;k<7;k++){float f=float(k);wn=max(wn,win(q,-3.6+f*1.18+.3*h1(vec2(f,2.))-.12,.62,.035,.05)*step(.3,h1(vec2(f,31.))));}
- c=mix(c,mix(vec3(1.,.60,.48),vec3(.27,.33,.42),DAY),wn*mix(.72,1.,LITS));c+=vec3(.9,.42,.32)*LITS*(1.-DAY)*.30*exp(-dot(q-vec2(.2,1.6),q-vec2(.2,1.6))*.12);
- float tr=.30+.34*vn(vec2(u.x*1.5,7.))+.22*vn(vec2(u.x*4.4,2.))+.07*vn(vec2(u.x*13.,4.));c=mix(c,mix(vec3(.026,.028,.040),mix(vec3(.260,.345,.350),vec3(.33,.38,.40),st),DAY),smoothstep(e,-e,u.y-tr));
- if(BIRD>0.&&BIRD<1.)for(int k=0;k<9;k++){float f=float(k),r1=h1(vec2(f,1.)),r2=h1(vec2(f,2.));vec2 b=vec2(SPX-1.+BIRD*(9.+3.*r1)-r2*2.2,2.6+BIRD*(2.6+1.6*r2)+r1*1.3),d=(u-b)/(.13+.05*r1);float fl=.35+.55*sin(BIRD*46.+f*2.);
-  float wg=smoothstep(.16,.05,abs(d.y-abs(d.x)*fl+.2*d.x*d.x))*step(abs(d.x),1.);c=mix(c,mix(vec3(.03,.03,.045),vec3(.24,.29,.37),DAY),wg*smoothstep(0.,.08,BIRD)*smoothstep(1.,.8,BIRD));}
- {float fy=-u.y,fl=vn(vec2(u.x*.13+3.,fy*2.6/(1.+fy*.22)))*.6+vn(vec2(u.x*.45,fy*8./(1.+fy*.30)))*.4;vec3 fc=mix(mix(vec3(.040,.042,.058),vec3(.016,.017,.024),clamp(fy/5.,0.,1.)),mix(vec3(.520,.610,.560),vec3(.74,.79,.77),clamp(fy/4.,0.,1.)),DAY)*(.80+.40*fl);c=mix(c,fc,smoothstep(0.,.5,fy-.12*fl)*step(5.,LAND));}
- c=mix(c,BG,smoothstep(0.,-LAND,u.y));c+=(h1(px*.7)-.5)*.010;O=vec4(c,1.);}`;
+${LIB}out vec4 O;uniform sampler2D TK;uniform vec2 R;uniform vec4 SV,WN,FD,SC;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,U;uniform vec3 BG;                     // SV: where the horizon is on the screen, how many pixels a unit has; WN: the window the picture shows
+${GRADE}
+void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.y-px.y)/SV.z,u=(s-WN.xz)/(WN.yw-WN.xz);vec3 c=pow(texture(TK,vec2(u.x,1.-u.y)).rgb,vec3(2.2));
+ c+=c*LITS*(1.-DAY)*1.6*smoothstep(.10,.30,c.r)*step(s.y,.05);c*=mix(vec3(1.),vec3(.50,.52,.80),(1.-DAY)*smoothstep(-.02,-.07,s.y));c=grade(c,step(.012,s.y));
+ float lo=smoothstep(.62,1.,HR),st=max(RAIN,SNOW*.8);
+ {float cs=R.x/max(18.,R.x/(54.*U));vec2 ce=floor(px/cs);vec2 h=vec2(fract(sin(dot(ce,vec2(127.1,311.7)))*43758.5),fract(sin(dot(ce,vec2(269.5,183.3)))*24634.6));float br=fract(sin(dot(ce,vec2(419.2,371.9)))*31415.9);c+=step(.62,br)*smoothstep(.055,.0,length(px/cs-ce-.1-.8*h))*(br-.5)*1.1*lo*(1.-DAY)*(1.-st)*smoothstep(.14,.34,s.y);}
+ // his words stand on this side of the sky: it is calmer there
+ float k=SC.x*smoothstep(SC.y,SC.z,SC.w>.5?px.x:px.y);c=mix(c,mix(c*vec3(.26,.27,.34),mix(c,vec3(.80,.88,.98),.35),DAY),k);
+ if(BIRD>0.&&BIRD<1.)for(int k=0;k<9;k++){float f=float(k),r1=h1(vec2(f,1.)),r2=h1(vec2(f,2.));vec2 b=vec2(SPX+(-1.+BIRD*(9.+3.*r1)-r2*2.2)*.035,(2.6+BIRD*(2.6+1.6*r2)+r1*1.3)*.035),d=(s-b)/((.13+.05*r1)*.035);float fl=.35+.55*sin(BIRD*46.+f*2.);
+  float wg=smoothstep(.16,.05,abs(d.y-abs(d.x)*fl+.2*d.x*d.x))*step(abs(d.x),1.);c=mix(c,mix(vec3(.004),vec3(.05,.07,.11),DAY),wg*smoothstep(0.,.08,BIRD)*smoothstep(1.,.8,BIRD));}
+ c=pow(clamp(c,0.,1.),vec3(1./2.2));float sy=(FD.z-gl_FragCoord.y)/FD.w;c=mix(c,BG,smoothstep(FD.x,FD.y,-sy));c+=(h1(px*.7)-.5)*.008;O=vec4(c,1.);}`;
 // dust and chalk: points that fly up and fall
 const VP_ = `#version 300 es
 ${LIB}layout(location=5)in vec4 aS;uniform mat4 VP;uniform vec4 AT;uniform float AGE,PX,FOR,WIDE;out float a;out float k;
@@ -204,6 +160,10 @@ function pieces() {
 }
 const SLAB = (() => { const P = [], f = (a, b, c, d, n) => { for (const p of [a, b, c, a, c, d]) P.push(...p, ...n, 0, 0, 0); }; f([0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]); f([0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1], [0, -1, 0]); f([1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1], [1, 0, 0]); f([0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1], [-1, 0, 0]); f([1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, -1]); return new Float32Array(P); })();
 
+/** where the film camera stood: on a ladder for a phone, across the lawn for a computer. house / back: the window of each picture (left, right, bottom, top, in the camera's flat units); foot: where the picture goes into the page; sp: Frederick's spires */
+const FILM = { phone: { yaw: .34, el: .16, dist: 24, top: .24, house: [-.325, .325, -.525, .125], back: [-.50, .50, -.36, .72], foot: [-.405, -.472], lawn: [-.17, -.335], sp: -.075 }, wide: { yaw: .44, el: -.055, dist: 23, top: .16, house: [-.32, .345, -.275, .345], back: [-1.10, .56, -.27, .42], foot: [-.165, -.243], lawn: [-.12, -.235], sp: -.292 } };
+const stand = (f) => { const aim = [0, RY * .46, RZ * .5], eye = [aim[0] + f.dist * Math.sin(f.yaw), aim[1] + f.dist * Math.sin(f.el), aim[2] + f.dist * Math.cos(f.yaw)]; return look(eye, [aim[0], eye[1], aim[2]]); };
+
 /** cv: the canvas; box: the element the house stands in. -> {set, to, lay, finish, nudge, lean, size, get, alive} or null */
 export function mount(cv, box, o = {}) {
   const calm = !!o.calm, held = o.held || (() => document.hidden);
@@ -229,12 +189,22 @@ export function mount(cv, box, o = {}) {
   // value now, value wanted, speed (how much of the gap closes in a second; 99 = at once)
   const V = { n: [0, 0, 99], n0: [0, 0, 99], goal: [COURSE, COURSE, 99], chalk: [1, 1, 3], day: [0, 0, 99], hour: [.3, .3, 2], snow: [0, 0, 1.5], rain: [0, 0, 1.5], zoom: [0, 0, 7], yaw: [0, 0, 5], tip: [0, 0, 5], ready: [1, 1, 6], lit: [0, 0, 1.1], town: [0, 0, 1.4], felt: [EX * 2, EX * 2, 4], glow: [1, 1, 5], sx: [0, 0, 8], sy: [0, 0, 8] };
   const F = { fly: 0, hit: 9, wide: 0, swr: -9, swx: 0, swi: 0, all: -9, bird: 0, set: 1e6, shake: 0, at: [0, 0, 0, 1], nail: 0 };       // what only the moment moves
-  let dpr = clamp(window.devicePixelRatio || 1, 1.5, o.dpr || 2.5), cw = 0, ch = 0, bx = null, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false, job = null, pan = 0, sc = 0, cam = { yaw: .40, el: .20, dist: 23, tx: 0, ty: .46 };
+  let dpr = clamp(window.devicePixelRatio || 1, 1.5, o.dpr || 2.5), cw = 0, ch = 0, bx = null, raf = 0, last = 0, t = o.t || 40, seen = true, slow = 0, dead = false, shown = false, job = null, pan = 0, sc = 0, cam = FILM.phone;
+  // the pictures: town, boards, felt, shingles, shingles with the lights on. Only the set for this screen and this light is fetched
+  const from = o.from || new URL('./roof/', import.meta.url).href, sets = {}, aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+  const paint = (img) => { const x = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, x); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, 4); return x; };
+  const fetchPic = (name) => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.crossOrigin = 'anonymous'; i.onload = () => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => ok(i)); i.onerror = no; i.src = from + name + '.webp'; });
+  /** the set of pictures for this screen; null while it is on its way */
+  function film() {
+    const key = (cam === FILM.wide ? 'wide' : 'phone') + (V.day[1] > .5 ? '-day' : '-eve'), st = sets[key] || (sets[key] = { on: 0 });
+    const get_ = (k) => { if (st[k] !== undefined) return; st[k] = null; fetchPic(key + '-' + k).then((i) => new Promise((r) => requestAnimationFrame(() => r(i)))).then((i) => { if (dead) return; st[k] = paint(i); if (cw) draw(); go(); }, () => { if (!dead && k !== 'lit') { dead = true; cv.classList.remove('on'); if (o.lost) o.lost(); } }); };
+    ['back', 'bare', 'felt', 'full'].forEach(get_); if (F.home || V.lit[1] > 0) get_('lit'); return st.back && st.bare && st.felt && st.full ? st : null;
+  }
   const slot = (i) => { const k = clamp(Math.floor(i), 0, FULL - 1) * 6; return { u: (I[k] + I[k + 1]) / 2, w: I[k + 1] - I[k], r: I[k + 2], v: (I[k + 2] + .5) * EX }; };
   const felt = (n) => (n >= FULL ? L + 1 : Math.min(L + 1, (Math.floor(n / COURSE) + 2) * EX + .30));
   function size() {
     const a = cv.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!a.width) return; cw = a.width; ch = a.height; bx = { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
-    cam = bx.w > cw * .8 ? { yaw: .34, el: .16, dist: 24, ax: .5, top: .24, sp: .40, land: 3.6 } : { yaw: .44, el: -.055, dist: 23, ax: .5, top: .16, sp: .425, land: 9 }; if (o.cam) Object.assign(cam, o.cam);
+    cam = bx.w > cw * .8 ? FILM.phone : FILM.wide;
     const k = Math.min(dpr, 2800 / cw), w = Math.round(cw * k), h = Math.round(ch * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw();
   }
   /** the camera: it stands to the right, a little above the ridge; the house is fitted into the box, whatever its shape */
@@ -242,36 +212,38 @@ export function mount(cv, box, o = {}) {
     const z = V.zoom[0], yaw = cam.yaw + V.yaw[0], el = cam.el + V.tip[0], D = cam.dist * (1 - .10 * z), aim = [0, RY * .46, RZ * .5], eye = [aim[0] + D * Math.sin(yaw), aim[1] + D * Math.sin(el), aim[2] + D * Math.cos(yaw)], Vw = look(eye, [aim[0], eye[1], aim[2]]);
     const see = (p) => { const q = [0, 1, 2].map((r) => Vw[r] * p[0] + Vw[4 + r] * p[1] + Vw[8 + r] * p[2] + Vw[12 + r]); return [q[0] / -q[2], q[1] / -q[2]]; };
     const E = W / 2 + .3, pts = [on(-E, -.1, 0), on(E, -.1, 0), on(E, L + .3, 0), on(-E, L + .3, 0), [E - .3, -2.35, -.6], [-E, -2.35, -.6]].map(see), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
-    const top = bx.h * cam.top, room = bx.h - top; let k = Math.min(bx.w / (x1 - x0), room / (y1 - y0)), ox = bx.x + bx.w * cam.ax - k * (x0 + x1) / 2, oy = bx.y + bx.h + k * y0;
+    const top = bx.h * cam.top, room = bx.h - top; let k = Math.min(bx.w / (x1 - x0), room / (y1 - y0)), ox = bx.x + bx.w * .5 - k * (x0 + x1) / 2, oy = bx.y + bx.h + k * y0;
     const s = slot(V.sx[0]), p = see(on(V.sx[0], V.sy[0], 0)), k2 = k * (1 + .30 * z), px = ox + k * p[0], py = oy - k * p[1]; ox = mix(px, bx.x + bx.w * .5, .40 * z) - k2 * p[0]; oy = mix(py, bx.y + bx.h * .62, .40 * z) + k2 * p[1]; k = k2; oy += F.shake;
     const n = 4, f = 90, P = new Float32Array([2 * k / cw, 0, 0, 0, 0, 2 * k / ch, 0, 0, 1 - 2 * ox / cw, -(1 - 2 * oy / ch), -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]);
     return { VP: mul(P, Vw), eye, k, ox, oy, el, yaw, unit: k / D, s };
   }
   const flying = (n) => { const s = slot(n), c = on(s.u, s.v, 0), l = 1 - F.fly, up = F.fly < 0 ? 0 : 0; return { s, c, l, up }; };
   function draw() {
-    if (dead || !cw) return; const v = (k) => V[k][0], c = camera(), q = cv.width / cw, n = Math.min(FULL, Math.floor(v('n') + 1e-3)), day = v('day'), hr = v('hour'), st = Math.max(v('rain'), v('snow') * .8), done = n >= FULL && F.set > FULL;
+    if (dead || !cw) return; const pics = film(); if (!pics) { if (shown) { shown = false; cv.classList.remove('on'); } return; } const v = (k) => V[k][0], c = camera(), q = cv.width / cw, n = Math.min(FULL, Math.floor(v('n') + 1e-3)), day = v('day'), hr = v('hour'), st = Math.max(v('rain'), v('snow') * .8), done = n >= FULL && F.set > FULL;
     // the light: by day the sun crosses, in the evening it stands low on the left and rakes the slope
     const az = mix(-1.05, .95, hr), high = .55 + .55 * Math.sin(Math.PI * clamp(hr, .08, .92)), KD = unit(mix3([-1, .50, .62], [Math.sin(az), high, Math.cos(az) * .75], day)), late = clamp((hr - .62) / .38);
-    const KC = mix3(mix3([1.62, .80, .60], [.24, .32, .52], late * .72), [1.42, 1.33, 1.26], day).map((x) => x * mix(1, day > .5 ? .34 : .22, st)), SK = mix3(mix3([.150, .200, .345], [.085, .130, .255], late * .7), [.40, .48, .62], day).map((x) => x * mix(1, 1.12, st)), GR = mix3([.075, .055, .070], [.24, .23, .22], day), HZ = mix3([.60, .22, .16], [.12, .13, .15], day).map((x) => x * (1 - .7 * Math.max(st, late * (1 - day))));
-    const s = slot(Math.min(n, FULL - 1)), LP = on(s.u - .5, s.v + .25, 1.55), g = v('glow') * (done ? 0 : 1) * (1 + 1.6 * Math.max(0, 1 - F.hit * 3)), LC = mix3([2.3, .92, .66], [.16, .10, .08], day).map((x) => x * g), BG = day > .5 ? [1, 1, 1] : [0, 0, 0];
+    const KC = mix3([1.5, .62, .44], [1.42, 1.33, 1.26], day), SK = mix3([.075, .080, .150], [.40, .48, .62], day);
+    const s = slot(Math.min(n, FULL - 1)), LP = on(s.u - .5, s.v + .25, 1.55), g = v('glow') * (done ? 0 : 1) * (1 + 1.6 * Math.max(0, 1 - F.hit * 3)), LC = mix3([1.9, .72, .52], [.10, .06, .05], day).map((x) => x * g), BG = day > .5 ? [1, 1, 1] : [0, 0, 0];
     const ctr = on(0, L * .48, 0), Lv = look(ctr.map((x, i) => x + KD[i] * 24), ctr, [0, 1, .01]), hw = 9.6, LV = mul(new Float32Array([1 / hw, 0, 0, 0, 0, 1 / hw, 0, 0, 0, 0, -1 / 24, 0, 0, 0, -1, 1]), Lv);
     // the shingle in his hand
     const lift = F.fly, hand = n < FULL && F.set > FULL && v('ready') > .01, h0 = on(s.u, s.v, 0), sp = (1 - v('ready')); let FM = null;
     if (hand) { const a = o.pose || F.pose || HOLD, w = mix3([a[0], a[1], a[2]], [3, -1.6, 7], ease(sp)), up = on(w[0], w[1], 0), e = unit(sub(c.eye, h0)), wo = up.map((x, i) => x + e[i] * w[2]); FM = mul(mul(move([h0[0] + wo[0], h0[1] + wo[1], h0[2] + wo[2]]), mul(mul(rot([1, 0, 0], a[3] + sp * .9), rot([0, SA, -CA], a[4] + sp * 1.4)), rot([0, CA, SA], a[5]))), move(h0.map((x) => -x))); gl.bindVertexArray(VA.one); inst(n); gl.bindVertexArray(null); }
     const FEL = v('felt'), set = F.set, count = Math.min(FULL, set < FULL ? Math.ceil(set + 26) : n), base = { FM: FM || move([0, 0, 0]), SET: set, LVP: LV, VP: c.VP };
-    const shapes = (p) => { use(p, { ...base, FLY: 0 }); gl.bindVertexArray(VA.house); gl.vertexAttrib4f(3, 0, 0, 0, 0); gl.vertexAttrib2f(4, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, hs.n + (done ? hs.cap : 0)); if (count > 0) { gl.bindVertexArray(VA.slab); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, count); } if (FM) { use(p, { FLY: 1 }); gl.bindVertexArray(VA.one); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, 1); } };
+    const shapes = (p, all) => { use(p, { ...base, FLY: 0 }); if (all) { gl.bindVertexArray(VA.house); gl.vertexAttrib4f(3, 0, 0, 0, 0); gl.vertexAttrib2f(4, 0, 0); gl.drawArrays(gl.TRIANGLES, 0, hs.n + (done ? hs.cap : 0)); } if (count > 0) { gl.bindVertexArray(VA.slab); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, count); } if (FM) { use(p, { FLY: 1 }); gl.bindVertexArray(VA.one); gl.drawArraysInstanced(gl.TRIANGLES, 0, 30, 1); } };
     gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(true);
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); shapes(G.deep); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); shapes(G.deep, false); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm);
-    use(G.main, { SM: 0, EYE: c.eye, KD, KC, SK, GR, HZ, LP, LC, BG, N: n, N0: Math.min(v('n0'), n), DAY: day, RAIN: v('rain'), SNOW: v('snow'), LIT: v('lit'), SWR: F.swr, SWX: F.swx, SWI: F.swi, ALL: F.all, HIT: F.hit, FEL }); shapes(G.main);
-    // the sky behind it: the horizon is where this camera has it
-    const hx = c.ox + c.k * Math.tan(c.yaw - cam.yaw) * .9, hy = c.oy, un = clamp(bx.h * .056, 16, 40);
-    use(G.sky, { R: [cv.width, cv.height], SV: [hx * q, (hy + un * .9) * q, un * q, Math.max(80, hy) * q], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, SPX: (cw * cam.sp - hx) / un, LITS: v('town'), BIRD: F.bird, LAND: cam.land, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    [pics.bare, pics.felt, pics.full, pics.lit || pics.full, pics.back].forEach((x, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
+    const hx = c.ox + c.k * Math.tan(c.yaw - cam.yaw) * .9, FD = [cam.foot[0], cam.foot[1], cv.height - c.oy * q, c.k * q];
+    use(G.main, { SM: 0, TB: 1, TF: 2, TS: 3, TL: 4, RV: cam.view || (cam.view = stand(cam)), RW: cam.house, FD, EYE: c.eye, KD, KC, SK, LP, LC, BG, N: n, N0: Math.min(v('n0'), n), DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), LIT: pics.lit ? v('lit') : 0, SWR: F.swr, SWX: F.swx, SWI: F.swi, ALL: F.all, FEL }); shapes(G.main, true);
+    // behind it the town and the sky: the same picture at any crop, calmer where his words stand
+    const tall = cam === FILM.phone, soft = mix(tall ? .80 : .86, tall ? .55 : .62, day);
+    use(G.sky, { TK: 5, R: [cv.width, cv.height], SV: [hx * q, c.oy * q, c.k * q, 0], WN: cam.back, FD: [...cam.lawn, FD[2], FD[3]], SC: tall ? [soft, (bx.y + bx.h * .20) * q, (bx.y - bx.h * .10) * q, 0] : [soft, (bx.x + bx.w * .16) * q, (bx.x - bx.w * .22) * q, 1], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, U: 1, SPX: cam.sp, LITS: v('town'), BIRD: F.bird, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (n < FULL && set > FULL) { use(G.line, { VP: c.VP, N: n, NG: Math.min(FULL, Math.max(v('n0') + v('goal'), n + 1)), DAY: day, CH: v('chalk'), RDY: v('ready'), FEL }); gl.bindVertexArray(VA.line); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FULL); }
     if (F.hit < 1.1) { use(G.dust, { VP: c.VP, AT: F.at, AGE: F.hit, PX: c.unit * q, FOR: F.wide ? 1 : 0, WIDE: F.wide, C: mix3([1, .80, .77], F.wide ? [1, .97, .96] : [.62, .52, .48], day) }); gl.bindVertexArray(VA.dust); gl.drawArrays(gl.POINTS, 0, F.wide ? 200 : 54); }
     if (v('rain') + v('snow') > .01) { if (!wx) { wx = make(VQ, FW); names(wx); } gl.disable(gl.DEPTH_TEST); use(wx, { R: [cv.width, cv.height], T: t % 600, DAY: day, RAIN: v('rain'), SNOW: v('snow'), U: q, BOT: cv.height }); gl.bindVertexArray(VA.full); gl.drawArrays(gl.TRIANGLES, 0, 3); }
-    gl.bindVertexArray(null); gl.depthMask(true); if (!shown) { shown = true; cv.classList.add('on'); }
+    gl.bindVertexArray(null); gl.depthMask(true); if (!shown) { shown = true; cv.classList.add('on'); if (o.drawn) o.drawn(); }
   }
   const falling = () => !calm && V.snow[0] + V.rain[0] + V.snow[1] + V.rain[1] > .02;
   function step(now) {

@@ -219,7 +219,7 @@ async function start() {
 /** the drawing goes up; a phone that cannot draw it (or took it away) gets a still of the same house, and the words count the calls */
 function raise() {
   const still = (on) => { $('a1-hero').toggleAttribute('data-still', on); };
-  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, lost: () => { roof = null; still(true); }, back: raise }); still(!roof);
+  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, lost: () => { roof = null; still(true); }, back: raise, drawn: () => still(false) }); if (!roof) still(true);
   if (roof) { const r = laid(); roof.to({ n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home, n: r.n, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; paintShop(); paintRest(); $('a1-list').close(); scrollTo({ top: 0 }); }
