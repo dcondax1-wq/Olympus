@@ -1,0 +1,528 @@
+{
+ "honest_win_rate": 0.63,
+ "all_days_win_rate": 0.7162,
+ "mean_price": 0.5206,
+ "paths": 20000,
+ "$55 | flat 4.5% | today's stops": {
+  "NEW repeats": {
+   "mean_month": 24.67,
+   "middle_month": 24.51,
+   "bad_month_1in20": 11.56,
+   "down_after_3m": 0.004,
+   "switched_off": 0.012,
+   "worst_fall_1in20": 15.17,
+   "bets_a_day": 2.73
+  },
+  "honest": {
+   "mean_month": 15.05,
+   "middle_month": 11.8,
+   "bad_month_1in20": -5.04,
+   "down_after_3m": 0.221,
+   "switched_off": 0.721,
+   "worst_fall_1in20": 19.04,
+   "bets_a_day": 1.69
+  },
+  "no edge": {
+   "mean_month": -0.78,
+   "middle_month": -2.69,
+   "bad_month_1in20": -6.08,
+   "down_after_3m": 0.682,
+   "switched_off": 0.991,
+   "worst_fall_1in20": 19.1,
+   "bets_a_day": 0.73
+  }
+ },
+ "$55 | flat 4.5% | no stops": {
+  "NEW repeats": {
+   "mean_month": 24.81,
+   "middle_month": 24.52,
+   "bad_month_1in20": 12.04,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 15.19,
+   "bets_a_day": 2.75
+  },
+  "honest": {
+   "mean_month": 26.45,
+   "middle_month": 26.35,
+   "bad_month_1in20": 7.02,
+   "down_after_3m": 0.013,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 35.95,
+   "bets_a_day": 2.91
+  },
+  "no edge": {
+   "mean_month": -2.66,
+   "middle_month": -3.06,
+   "bad_month_1in20": -18.2,
+   "down_after_3m": 0.595,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 68.0,
+   "bets_a_day": 2.71
+  }
+ },
+ "$55 | flat 4.5% | half as wide": {
+  "NEW repeats": {
+   "mean_month": -0.04,
+   "middle_month": -1.3,
+   "bad_month_1in20": -2.97,
+   "down_after_3m": 0.625,
+   "switched_off": 1.0,
+   "worst_fall_1in20": 9.39,
+   "bets_a_day": 0.21
+  },
+  "honest": {
+   "mean_month": 2.31,
+   "middle_month": 0.49,
+   "bad_month_1in20": -2.88,
+   "down_after_3m": 0.455,
+   "switched_off": 1.0,
+   "worst_fall_1in20": 9.39,
+   "bets_a_day": 0.31
+  },
+  "no edge": {
+   "mean_month": -0.4,
+   "middle_month": -1.51,
+   "bad_month_1in20": -3.02,
+   "down_after_3m": 0.687,
+   "switched_off": 1.0,
+   "worst_fall_1in20": 9.44,
+   "bets_a_day": 0.2
+  }
+ },
+ "$55 | quarter Kelly | today's stops": {
+  "NEW repeats": {
+   "mean_month": 127.37,
+   "middle_month": 110.7,
+   "bad_month_1in20": 45.59,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 110.64,
+   "bets_a_day": 2.08
+  },
+  "honest": {
+   "mean_month": 44.12,
+   "middle_month": 11.23,
+   "bad_month_1in20": -5.85,
+   "down_after_3m": 0.284,
+   "switched_off": 0.592,
+   "worst_fall_1in20": 181.27,
+   "bets_a_day": 1.35
+  },
+  "no edge": {
+   "mean_month": 0.09,
+   "middle_month": -3.37,
+   "bad_month_1in20": -6.34,
+   "down_after_3m": 0.717,
+   "switched_off": 0.947,
+   "worst_fall_1in20": 54.2,
+   "bets_a_day": 0.69
+  }
+ },
+ "$55 | quarter Kelly | no stops": {
+  "NEW repeats": {
+   "mean_month": 176.82,
+   "middle_month": 150.01,
+   "bad_month_1in20": 60.37,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 146.63,
+   "bets_a_day": 2.21
+  },
+  "honest": {
+   "mean_month": 111.81,
+   "middle_month": 62.49,
+   "bad_month_1in20": 0.85,
+   "down_after_3m": 0.044,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 351.92,
+   "bets_a_day": 2.56
+  },
+  "no edge": {
+   "mean_month": 2.37,
+   "middle_month": -5.34,
+   "bad_month_1in20": -14.98,
+   "down_after_3m": 0.645,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 132.53,
+   "bets_a_day": 2.48
+  }
+ },
+ "$55 | quarter Kelly | half as wide": {
+  "NEW repeats": {
+   "mean_month": 2.17,
+   "middle_month": -0.51,
+   "bad_month_1in20": -3.1,
+   "down_after_3m": 0.524,
+   "switched_off": 0.925,
+   "worst_fall_1in20": 19.57,
+   "bets_a_day": 0.56
+  },
+  "honest": {
+   "mean_month": 4.03,
+   "middle_month": -0.01,
+   "bad_month_1in20": -3.1,
+   "down_after_3m": 0.501,
+   "switched_off": 0.91,
+   "worst_fall_1in20": 24.31,
+   "bets_a_day": 0.47
+  },
+  "no edge": {
+   "mean_month": -0.77,
+   "middle_month": -1.96,
+   "bad_month_1in20": -3.16,
+   "down_after_3m": 0.763,
+   "switched_off": 0.991,
+   "worst_fall_1in20": 15.03,
+   "bets_a_day": 0.28
+  }
+ },
+ "$55 | half Kelly | today's stops": {
+  "NEW repeats": {
+   "mean_month": 7.4,
+   "middle_month": -1.3,
+   "bad_month_1in20": -6.31,
+   "down_after_3m": 0.538,
+   "switched_off": 0.783,
+   "worst_fall_1in20": 88.1,
+   "bets_a_day": 0.58
+  },
+  "honest": {
+   "mean_month": 13.48,
+   "middle_month": -0.74,
+   "bad_month_1in20": -6.31,
+   "down_after_3m": 0.528,
+   "switched_off": 0.726,
+   "worst_fall_1in20": 124.18,
+   "bets_a_day": 0.54
+  },
+  "no edge": {
+   "mean_month": -1.86,
+   "middle_month": -4.57,
+   "bad_month_1in20": -6.37,
+   "down_after_3m": 0.796,
+   "switched_off": 0.921,
+   "worst_fall_1in20": 47.51,
+   "bets_a_day": 0.32
+  }
+ },
+ "$55 | half Kelly | no stops": {
+  "NEW repeats": {
+   "mean_month": 1531.98,
+   "middle_month": 873.52,
+   "bad_month_1in20": 180.1,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 3075.4,
+   "bets_a_day": 2.22
+  },
+  "honest": {
+   "mean_month": 880.92,
+   "middle_month": 126.22,
+   "bad_month_1in20": -10.49,
+   "down_after_3m": 0.125,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 5497.52,
+   "bets_a_day": 2.6
+  },
+  "no edge": {
+   "mean_month": 3.24,
+   "middle_month": -14.82,
+   "bad_month_1in20": -18.06,
+   "down_after_3m": 0.821,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 486.89,
+   "bets_a_day": 2.35
+  }
+ },
+ "$55 | half Kelly | half as wide": {
+  "NEW repeats": {
+   "mean_month": -0.24,
+   "middle_month": -0.82,
+   "bad_month_1in20": -3.1,
+   "down_after_3m": 0.593,
+   "switched_off": 0.824,
+   "worst_fall_1in20": 13.15,
+   "bets_a_day": 0.3
+  },
+  "honest": {
+   "mean_month": 2.41,
+   "middle_month": 0.33,
+   "bad_month_1in20": -3.06,
+   "down_after_3m": 0.472,
+   "switched_off": 0.586,
+   "worst_fall_1in20": 15.07,
+   "bets_a_day": 0.39
+  },
+  "no edge": {
+   "mean_month": -1.05,
+   "middle_month": -1.88,
+   "bad_month_1in20": -3.14,
+   "down_after_3m": 0.784,
+   "switched_off": 0.828,
+   "worst_fall_1in20": 12.67,
+   "bets_a_day": 0.26
+  }
+ },
+ "$500 | flat 4.5% | today's stops": {
+  "NEW repeats": {
+   "mean_month": 244.35,
+   "middle_month": 245.08,
+   "bad_month_1in20": 101.1,
+   "down_after_3m": 0.012,
+   "switched_off": 0.044,
+   "worst_fall_1in20": 151.63,
+   "bets_a_day": 2.69
+  },
+  "honest": {
+   "mean_month": 123.29,
+   "middle_month": 82.08,
+   "bad_month_1in20": -47.05,
+   "down_after_3m": 0.256,
+   "switched_off": 0.816,
+   "worst_fall_1in20": 172.69,
+   "bets_a_day": 1.45
+  },
+  "no edge": {
+   "mean_month": -7.84,
+   "middle_month": -25.27,
+   "bad_month_1in20": -54.78,
+   "down_after_3m": 0.689,
+   "switched_off": 0.996,
+   "worst_fall_1in20": 173.28,
+   "bets_a_day": 0.62
+  }
+ },
+ "$500 | flat 4.5% | no stops": {
+  "NEW repeats": {
+   "mean_month": 250.1,
+   "middle_month": 247.0,
+   "bad_month_1in20": 123.65,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 146.96,
+   "bets_a_day": 2.75
+  },
+  "honest": {
+   "mean_month": 253.27,
+   "middle_month": 252.25,
+   "bad_month_1in20": 62.33,
+   "down_after_3m": 0.014,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 358.83,
+   "bets_a_day": 2.91
+  },
+  "no edge": {
+   "mean_month": -31.29,
+   "middle_month": -38.16,
+   "bad_month_1in20": -164.99,
+   "down_after_3m": 0.619,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 649.39,
+   "bets_a_day": 2.63
+  }
+ },
+ "$500 | flat 4.5% | half as wide": {
+  "NEW repeats": {
+   "mean_month": -5.57,
+   "middle_month": -15.0,
+   "bad_month_1in20": -23.87,
+   "down_after_3m": 0.745,
+   "switched_off": 1.0,
+   "worst_fall_1in20": 82.25,
+   "bets_a_day": 0.15
+  },
+  "honest": {
+   "mean_month": 17.17,
+   "middle_month": -0.59,
+   "bad_month_1in20": -23.95,
+   "down_after_3m": 0.502,
+   "switched_off": 1.0,
+   "worst_fall_1in20": 82.23,
+   "bets_a_day": 0.24
+  },
+  "no edge": {
+   "mean_month": -3.72,
+   "middle_month": -13.74,
+   "bad_month_1in20": -25.45,
+   "down_after_3m": 0.7,
+   "switched_off": 1.0,
+   "worst_fall_1in20": 82.23,
+   "bets_a_day": 0.16
+  }
+ },
+ "$500 | quarter Kelly | today's stops": {
+  "NEW repeats": {
+   "mean_month": 1203.66,
+   "middle_month": 1043.46,
+   "bad_month_1in20": 424.01,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 1054.17,
+   "bets_a_day": 2.1
+  },
+  "honest": {
+   "mean_month": 411.67,
+   "middle_month": 100.91,
+   "bad_month_1in20": -53.03,
+   "down_after_3m": 0.286,
+   "switched_off": 0.149,
+   "worst_fall_1in20": 1733.64,
+   "bets_a_day": 1.39
+  },
+  "no edge": {
+   "mean_month": 1.73,
+   "middle_month": -30.91,
+   "bad_month_1in20": -58.15,
+   "down_after_3m": 0.709,
+   "switched_off": 0.371,
+   "worst_fall_1in20": 505.4,
+   "bets_a_day": 0.76
+  }
+ },
+ "$500 | quarter Kelly | no stops": {
+  "NEW repeats": {
+   "mean_month": 1673.5,
+   "middle_month": 1414.73,
+   "bad_month_1in20": 558.89,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 1402.29,
+   "bets_a_day": 2.23
+  },
+  "honest": {
+   "mean_month": 1084.38,
+   "middle_month": 606.5,
+   "bad_month_1in20": 10.08,
+   "down_after_3m": 0.043,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 3397.38,
+   "bets_a_day": 2.64
+  },
+  "no edge": {
+   "mean_month": 21.47,
+   "middle_month": -52.8,
+   "bad_month_1in20": -142.31,
+   "down_after_3m": 0.65,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 1270.41,
+   "bets_a_day": 2.63
+  }
+ },
+ "$500 | quarter Kelly | half as wide": {
+  "NEW repeats": {
+   "mean_month": 22.39,
+   "middle_month": -4.29,
+   "bad_month_1in20": -28.1,
+   "down_after_3m": 0.548,
+   "switched_off": 0.199,
+   "worst_fall_1in20": 188.3,
+   "bets_a_day": 0.53
+  },
+  "honest": {
+   "mean_month": 34.37,
+   "middle_month": 0.64,
+   "bad_month_1in20": -28.43,
+   "down_after_3m": 0.495,
+   "switched_off": 0.23,
+   "worst_fall_1in20": 214.78,
+   "bets_a_day": 0.56
+  },
+  "no edge": {
+   "mean_month": -7.87,
+   "middle_month": -18.61,
+   "bad_month_1in20": -29.04,
+   "down_after_3m": 0.762,
+   "switched_off": 0.366,
+   "worst_fall_1in20": 134.25,
+   "bets_a_day": 0.37
+  }
+ },
+ "$500 | half Kelly | today's stops": {
+  "NEW repeats": {
+   "mean_month": 73.26,
+   "middle_month": -10.27,
+   "bad_month_1in20": -56.79,
+   "down_after_3m": 0.535,
+   "switched_off": 0.113,
+   "worst_fall_1in20": 825.69,
+   "bets_a_day": 0.58
+  },
+  "honest": {
+   "mean_month": 116.61,
+   "middle_month": -3.6,
+   "bad_month_1in20": -57.07,
+   "down_after_3m": 0.514,
+   "switched_off": 0.123,
+   "worst_fall_1in20": 1076.56,
+   "bets_a_day": 0.6
+  },
+  "no edge": {
+   "mean_month": -17.9,
+   "middle_month": -41.15,
+   "bad_month_1in20": -58.13,
+   "down_after_3m": 0.797,
+   "switched_off": 0.21,
+   "worst_fall_1in20": 416.17,
+   "bets_a_day": 0.38
+  }
+ },
+ "$500 | half Kelly | no stops": {
+  "NEW repeats": {
+   "mean_month": 14215.5,
+   "middle_month": 8077.72,
+   "bad_month_1in20": 1642.91,
+   "down_after_3m": 0.0,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 28634.13,
+   "bets_a_day": 2.23
+  },
+  "honest": {
+   "mean_month": 8277.15,
+   "middle_month": 1187.42,
+   "bad_month_1in20": -96.72,
+   "down_after_3m": 0.124,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 51280.3,
+   "bets_a_day": 2.64
+  },
+  "no edge": {
+   "mean_month": 29.34,
+   "middle_month": -139.2,
+   "bad_month_1in20": -165.05,
+   "down_after_3m": 0.823,
+   "switched_off": 0.0,
+   "worst_fall_1in20": 4495.19,
+   "bets_a_day": 2.6
+  }
+ },
+ "$500 | half Kelly | half as wide": {
+  "NEW repeats": {
+   "mean_month": -15.17,
+   "middle_month": -20.06,
+   "bad_month_1in20": -28.92,
+   "down_after_3m": 0.865,
+   "switched_off": 0.13,
+   "worst_fall_1in20": 106.53,
+   "bets_a_day": 0.26
+  },
+  "honest": {
+   "mean_month": 27.5,
+   "middle_month": 8.16,
+   "bad_month_1in20": -27.36,
+   "down_after_3m": 0.427,
+   "switched_off": 0.086,
+   "worst_fall_1in20": 139.2,
+   "bets_a_day": 0.47
+  },
+  "no edge": {
+   "mean_month": -8.05,
+   "middle_month": -16.79,
+   "bad_month_1in20": -28.85,
+   "down_after_3m": 0.757,
+   "switched_off": 0.156,
+   "worst_fall_1in20": 117.68,
+   "bets_a_day": 0.34
+  }
+ }
+}
