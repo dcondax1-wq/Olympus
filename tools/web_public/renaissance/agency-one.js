@@ -55,7 +55,7 @@ function paintRoof(how) {
   const r = laid(), n = C.numbers(S.state, now(), paid()), left = S.cfg.calls_per_client - n.calls, box = $('a1-roof');
   box.setAttribute('aria-label', r.full ? 'The roof is finished.' : `The roof: ${r.calls} of ${S.cfg.calls_per_client} shingles, one for every call. ${n.today} of ${S.cfg.day_goal} today.`);
   const mark = { 50: 'A quarter of the roof', 100: 'Half the roof', 150: 'Three quarters of the roof' }[r.calls]; $('a1-hero').dataset.at = r.home ? 'home' : 'bare';
-  $('a1-ridge').textContent = r.home ? 'The roof is on and the lights are on' : r.full ? 'You reached the ridge' : mark ? `${mark} is on` : n.calls ? `Goal: first client in ${C.plural(left, 'call')}` : 'Every call lays one shingle'; $('a1-ridge').hidden = !mark && !r.full && n.calls > 0 && (left <= 0 || n.clients > 0);
+  $('a1-ridge').textContent = r.home ? 'Roof on, lights on' : r.full ? 'You reached the ridge' : mark ? `${mark} is on` : n.calls ? `Goal: first client in ${C.plural(left, 'call')}` : 'Every call lays one shingle'; $('a1-ridge').hidden = !mark && !r.full && n.calls > 0 && (left <= 0 || n.clients > 0);
   if (!roof) return; const all = { n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home };
   if (how === 'lay' && !r.full) { roof.set(all); roof.lay(r.n, (nail) => tick(nail ? 6 : 18), { big: n.today === S.cfg.day_goal, mark: mark ? r.calls : 0 }); } else if (how) { tick(18); roof.finish(r.home ? 1900 : 1200, () => { roof.set({ n0: FULL, goal: 0 }); tick(24); }, r.home); } else roof.set({ ...all, n: r.n });
 }

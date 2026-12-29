@@ -89,7 +89,7 @@ layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,.99999,1.);}`;
 const FQ = `#version 300 es
 ${LIB}out vec4 O;uniform sampler2D TK;uniform vec2 R;uniform vec4 SV,WN,FD,SC;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,U;uniform vec3 BG;                     // SV: where the horizon is on the screen, how many pixels a unit has; WN: the window the picture shows
 ${GRADE}
-void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.y-px.y)/SV.z,u=(s-WN.xz)/(WN.yw-WN.xz);vec3 c=pow(texture(TK,vec2(u.x,1.-u.y)).rgb,vec3(2.2));
+void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.y-px.y)/SV.z,u=1.-abs(1.-abs((s-WN.xz)/(WN.yw-WN.xz)));vec3 c=pow(texture(TK,vec2(u.x,1.-u.y)).rgb,vec3(2.2));
  c+=c*LITS*(1.-DAY)*1.6*smoothstep(.10,.30,c.r)*step(s.y,.016);c*=mix(vec3(1.),vec3(.50,.52,.80),(1.-DAY)*smoothstep(-.02,-.07,s.y));c=grade(c,step(.012,s.y));
  float lo=smoothstep(.62,1.,HR),st=max(RAIN,SNOW*.8);
  {float cs=R.x/max(18.,R.x/(54.*U));vec2 ce=floor(px/cs);vec2 h=vec2(fract(sin(dot(ce,vec2(127.1,311.7)))*43758.5),fract(sin(dot(ce,vec2(269.5,183.3)))*24634.6));float br=fract(sin(dot(ce,vec2(419.2,371.9)))*31415.9);c+=step(.62,br)*smoothstep(.055,.0,length(px/cs-ce-.1-.8*h))*(br-.5)*1.1*lo*(1.-DAY)*(1.-st)*smoothstep(.14,.34,s.y);}
