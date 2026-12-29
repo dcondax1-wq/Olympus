@@ -14,7 +14,7 @@ import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=15';
 import * as GM from './goals_model.js?v=1e6m';
 import * as ROI from './roicore.js?v=1e6';
-import { model as payModel, idleText, nice as payNice } from './payready.js?v=10';
+import { model as payModel, idleText, nice as payNice } from './payready.js?v=11';
 import { dayOf, dayView, merged, lifeAccounts } from './x-accounts-day.js?v=3';   // THE data merge + THE day $ (one derivation for the wall and Command's hero)
 export { lifeAccounts };
 

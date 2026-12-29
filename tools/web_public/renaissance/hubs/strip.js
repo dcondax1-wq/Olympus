@@ -14,6 +14,7 @@ const ROOT = '../../';
 /* each hub: its data files (the first one that loads with a date gives the freshness; the first "headline" is the 'means' line) and,
    for a graded hub, the grade id in scores.json plus what its calls are, in plain words */
 export const STRIP_HUBS = {
+  btcclock: { files: ['nq/hubs/btcclock.json'] }, metals: { files: ['nq/hubs/metals.json'] }, cash: { files: ['nq/hubs/cash.json'] }, smallacct: { files: ['nq/hubs/smallacct.json'] },
   terrain: { files: ['nq/dataroom.json'], grade: 'dayplan', calls: 'day-plan calls' },
   vol: { files: ['nq/markets_daily.json'], grade: 'intermarket', calls: 'range calls' },
   calendar: { files: ['nq/news_week.json'], grade: 'news', calls: 'release calls' },

@@ -1,7 +1,7 @@
 /* Economy (wave 12-26, d-macro). The economy as one machine: a steel shaft with eight cams. The outline of a cam IS five years of one number
  * (one month = one step around it, far from the shaft = high), and a rod rides on it, so turning the shaft plays the months. Groups: jobs,
  * prices, growth, the Fed. Data: nq/hubs/economy.json (BLS, BEA, Federal Reserve; tools/hubs/economy_build.py). Nothing here is typed in. */
-import { boot, json, maybe, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, maybe, put, H, THREE } from './hubs.js?v=11';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');

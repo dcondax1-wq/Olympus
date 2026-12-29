@@ -103,7 +103,7 @@ export const BUILT_INS = Object.freeze([
   app('hestia', 'Hestia', 'trading', '#4a96c8', 'Today at home: what to do right now', { glyph: '\u0397' }),
   app('demeter', 'Demeter', 'trading', '#9aa564', 'Account health: drawdown dials, payout rules', { glyph: '\u0394' }),
   app('apollo', 'Apollo', 'trading', '#60ade0', 'Your weekly review and the one rule for next week', { glyph: '\u0391' }),
-  app('hera', 'Hera', 'money', '#c96a4a', 'The 12-month money plan, payouts, what to buy next', { glyph: '\u03a9' }),
+  app('hera', 'Hera', 'money', '#c96a4a', 'The old 12-month payout plan. Its address opens the Money plan.', { glyph: '\u03a9' }),
   app('dionysus', 'Dionysus', 'kalshi', '#b77a8a', 'The Kalshi desk: guard, what-if, scan. Suggestions only', { glyph: '\u03a3' }),
   app('delphi', 'Delphi', 'trading', '#60ade0', "The oracle's briefing: plan, target, go / no-go", { glyph: '\u03a6' }),
   app('pnyx', 'Pnyx', 'money', '#4a96c8', 'Prop-firm rules and risk calculator: stop to micros', { glyph: '\u03a0' }),

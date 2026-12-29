@@ -2,7 +2,7 @@
  * lower (or a cut), white = the same, coral = higher (or a hike): the number of cards is the price the crowd on Kalshi pays, in 100. The strip of light
  * on the balcony's front is how often it really went that way before. The slider walks through the last 90 days and the cards turn.
  * Data: nq/hubs/oddsboard.json (tools/hubs/oddsboard_build.py). Read only, nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
 import { studio, Grade, backdrop } from './film.js?v=1';
 
 const DOC = document, $ = (id) => DOC.getElementById(id), NS = ['http', '://www.w3.org/2000/svg'].join('');

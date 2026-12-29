@@ -182,5 +182,21 @@
 {
 "id": "barrel",
 "lane": "d-consumer"
+},
+{
+"id": "btcclock",
+"lane": "newhubs"
+},
+{
+"id": "metals",
+"lane": "newhubs"
+},
+{
+"id": "cash",
+"lane": "newhubs"
+},
+{
+"id": "smallacct",
+"lane": "newhubs"
 }
 ]

@@ -8,7 +8,7 @@ import * as T from '../olympus/truth.js';
 import * as D from './nqdesk.js?v=19e6m';
 import * as GM from './goals_model.js?v=1e6m';             // night-nq-main: ONE goals model (QA #4)
 import { unpack as unpackBars } from './nqbars.js?v=b5';     // nqdash3: the accounts strip, the bots' thinking, the quality checks
-import * as G from './nqgoals.js?v=20';
+import * as G from './nqgoals.js?v=21';
 import * as K7 from './clock7.js?v=4';                          // day-nqops: the MFFU 7-day clock card + window.NQ_K7 for Jarvis                       // v4: the goals strip, the numbers card, the bursts
 
 const O = window.OLYMPUS || null;
@@ -476,7 +476,7 @@ function renderV4(home, file, nowS) {
     else if (!V4.payP) {
       V4.payP = true;
       window.addEventListener('nq-payready', () => { V4.pay = window.NQ_PAYREADY || null; if (S.ready) renderDesk(); }, { once: true });
-      const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./payready_late.js?v=8', import.meta.url).href; document.head.appendChild(t);
+      const t = document.createElement('script'); t.type = 'module'; t.src = new URL('./payready_late.js?v=9', import.meta.url).href; document.head.appendChild(t);
     }
   }
   const rows = (S.lite && S.lite.mf && Array.isArray(S.lite.mf.a)) ? S.lite.mf.a : [], eq = {};

@@ -1,0 +1,61 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=18"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Money soon · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=7">
+<link rel="stylesheet" href="calm.css?v=4">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="nh.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB "Money soon" (night-1228, lane newhubs). Data: nq/hubs/cash.json, written by tools/hubs/cash_build.py from research/night1228/cash/cash.json. -->
+<body class="t-obsidian hub fk hub-cash" style="--hub-acc: #7DF0C2; --hub-acc-l: #0B6B4A">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Straps of notes on three black steps: money within 7, 30 and 60 days. One strap is 100 dollars. Solid straps are weighed by the chance, empty frames are the part that may not come"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">Cash in 7, 30 and 60 days</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a pile</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick" data-k="kick">Real offers, each page read by hand</p>
+    <div class="hub-row"><h1>Money soon</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">likely in 30 days</small></p></div>
+    <p class="hub-cap">The front step pays within 7 days, the middle one within 30, the back one within 60. One strap is $100. Solid straps are what to count on once the chance is weighed in. The empty frame above is the part that may not come.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="days">—</b><span data-k="daysK">To the first money</span></li>
+      <li><b data-k="odds">—</b><span data-k="oddsK">It works</span></li>
+      <li><b data-k="end">—</b><span data-k="endK">Next to end</span></li>
+    </ul>
+    <h2 class="nh-h">What this means for you</h2>
+    <p class="nh-p" data-k="means">—</p>
+    <h2 class="nh-h">Every way, best first</h2>
+    <div class="nh-list" data-k="list" aria-label="Every way, best first"></div>
+    <h2 class="nh-h">What it cannot tell you</h2>
+    <p class="nh-p" data-k="cant">Whether a bank or a shift app says yes to you. The amounts, days and chances are estimates from the linked pages, not promises. Never pay a fee to get a job or a bonus, and never take a loan for one.</p>
+    <p class="nh-src" data-k="src"></p>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="smallacct.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Small accounts</a>
+      <a href="wallet.html">The shopper<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_cash.js?v=1"></script>
+</body>
+</html>

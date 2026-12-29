@@ -15,7 +15,7 @@ import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
 import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
 import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
-import { strip } from './strip.js?v=3';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
+import { strip } from './strip.js?v=4';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
 export { THREE };
 
 THREE.ColorManagement.enabled = false;            // colours are display values, written as they are (as brainview.js)
@@ -92,7 +92,7 @@ export function boot(mod) {
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
     fold(S);                                                            // team-1225: a phone shows one sentence first, the rest behind More
-    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=1').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
+    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=2').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
     strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));

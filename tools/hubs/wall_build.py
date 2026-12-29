@@ -75,6 +75,10 @@ MAP = {
     "web": ("world", "The web", "NQ tied to 12 markets, tight or loose", "#B79BFF", "#5E37BE", "correlation bonds oil dollar"),
     "worldclock": ("world", "World clock", "24 hours of world sessions, and who moves NQ when", "#62C9FF", "#0C6797", "asia london new york sessions globe"),
     "cryptopulse": ("world", "Crypto pulse", "Bitcoin and ether against NQ, together or apart", "#FF8A5B", "#A8400F", "bitcoin btc ethereum eth coin"),
+    "cash": ("you", "Money soon", "Real ways to get cash in 7, 30 and 60 days", "#7DF0C2", "#0B6B4A", "cash money fast shifts bank bonus offers"),
+    "smallacct": ("you", "Small accounts", "One dollar into each small account, and what comes back", "#A9D6FF", "#1F5E96", "prop firm eval small balance mffu lucid topstep"),
+    "btcclock": ("world", "Bitcoin clock", "Which hour, weekday and big move matters, with luck marked", "#FF8A66", "#B23A12", "bitcoin btc hour weekday crypto"),
+    "metals": ("world", "The pull", "Gold, oil and copper, and how hard the funds lean on each", "#8FB8FF", "#2A55B8", "gold silver oil copper gas cot funds"),
     "dollar": ("world", "The dollar", "The dollar, the yen and oil pulling at NQ", "#7BE0A3", "#17713F", "usd yen oil currency forex"),
     "canyon": ("history", "The canyon", "Every Nasdaq drop since 1971, and the climb out", "#FF7A6B", "#AE3020", "crash drawdown bear market recovery"),
     "seasons": ("history", "Seasons", "Month, weekday and hour, with luck marked as luck", "#8EE66A", "#3B7A17", "month weekday january santa seasonality"),
@@ -86,7 +90,7 @@ MAP = {
     "scout": ("proof", "Scout, the crawler", "Spiders read filings, the Fed and NQ", "#B18CFF", "#5B2FC2", "crawler spiders filings"),
     "dataroom": ("proof", "Data room", "11 full-screen scenes of the bot's own data", "#8AA2FF", "#3550B8", "film scenes bot"),
     "roundnum": ("day", "Round numbers", "Does NQ stop at 28,000 more than at a random price?", "#7FE3F0", "#0A6B7A", "27500 28000 levels support resistance"),
-    "expiry": ("history", "Expiry tower", "Options expiry, month end and holidays against a normal day", "#8FB4FF", "#2A4FA8", "opex quad witching month end holiday friday"),
+    "expiry": ("history", "Expiry record", "Options expiry, month end and holidays against a normal day", "#8FB4FF", "#2A4FA8", "opex quad witching month end holiday friday"),
     "storm": ("fear", "Storm", "36 years of fear, and what each storm turned into", "#B9C8FF", "#3B4BA8", "vix crash panic"),
     "margin": ("fear", "Borrowed money", "What investors owe against their shares", "#8BE3F5", "#0A6478", "margin debt leverage loans finra"),
     "bubble": ("history", "Bubble", "The Nasdaq's price against its profits, now and in 2000", "#F3B1DC", "#94306F", "valuation expensive pe 2000 dotcom"),
@@ -419,7 +423,13 @@ def f_any(hub_id):
     return out
 
 
-READ = {"terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
+def f_one(i):
+    d = load(DATA, i + ".json")
+    return {"fact": re.split(r"(?<=\D)\. ", d["one"])[0].rstrip("."), "d": d["asof"]}
+
+
+READ = {"cash": lambda: f_one("cash"), "smallacct": lambda: f_one("smallacct"), "btcclock": lambda: f_one("btcclock"), "metals": lambda: f_one("metals"),
+        "terrain": f_terrain, "vol": f_vol, "gamma": f_gamma, "rates": f_rates, "calendar": f_calendar, "earnings": f_earnings, "liquidity": f_liquidity, "twins": f_twins,
         "bigmoney": f_bigmoney, "shortside": f_shortside, "insiders": f_insiders, "mood": f_mood, "storm": f_storm, "margin": f_margin, "bubble": f_bubble, "flood": f_flood, "newbiz": f_newbiz, "chips": f_chips, "power": f_power, "auctions": f_auctions, "scout": f_scout, "brain": f_brain, "dataroom": f_dataroom}
 
 

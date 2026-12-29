@@ -6,7 +6,7 @@
 import * as D from './nqdesk.js?v=19e6m';
 import * as K7 from './clock7.js?v=4';
 import * as A from './acctcore.js?v=15';
-import { model as payModel } from './payready.js?v=10';
+import { model as payModel } from './payready.js?v=11';
 
 const $ = (id) => document.getElementById(id);
 const S = { home: null, lite: null, biz: null, payday: null, forecast: null, plan: null, ready: false, model: null, open: new Set(), all: new Set(), board: null, review: null };

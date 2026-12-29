@@ -21,15 +21,6 @@
    "until": "2026-12-31"
   },
   {
-   "id": "nq-practice",
-   "ask": true,
-   "what": "Practice the new NQ strategy with fake money?",
-   "by": "any time",
-   "do": "Tell Claude yes or no",
-   "why": "Fake money only, never a real account. It shows if the strategy works live.",
-   "say": "NQ practice with fake money: yes"
-  },
-  {
    "id": "export-signin",
    "what": "Send the market data",
    "by": "next time you are at the PC",

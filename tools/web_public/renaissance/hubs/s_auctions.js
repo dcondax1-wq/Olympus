@@ -2,7 +2,7 @@
  * = the last six sales up to the chosen month, oldest left. A pipe's full height is every dollar bid, its dark foot is what was sold, and the
  * mouth between them glows by demand against the same maturity's own last 8 sales: ice = strong, coral = soft, dim = usual.
  * Data: nq/hubs/auctions.json (US Treasury + NQ futures; tools/hubs/auctions_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
 import { studio, Grade, backdrop } from './film.js?v=1';
 
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join(''), NP = 6, HS = innerWidth < 900 ? 9.4 : 7.4, RAD = 13;

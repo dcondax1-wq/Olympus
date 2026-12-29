@@ -2,7 +2,7 @@
  * The wall is the chart: one turn from left to right is the last 52 weeks, the bright line is what storage held, the pale band is the lowest to
  * the highest of the same week in the 5 years before. The oil mirrors the wall. Marks on the left are million barrels (the wall does not start at 0).
  * Data: nq/hubs/barrel.json (US Energy Information Administration, NQ futures; tools/hubs/barrel_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
 import { Grade } from './film.js?v=1';
 import { table, line, years, sign, box } from './shopkit.js?v=1';
 

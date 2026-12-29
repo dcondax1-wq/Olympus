@@ -2,7 +2,7 @@
 // Text only through textContent. Sends nothing, stores nothing. day-1218-themes: with no PC post at all (a fresh phone while the PC is off past
 // ntfy's 12 h), the page is built from the last PC report the site published (../board/board.json, payoutscore.js fromBoard), labelled with its time.
 import * as C from './payoutscore.js?v=5';
-import { idleText } from './payready.js?v=10';   // find-site-tradeby: the same 7-day words as the payout card
+import { idleText } from './payready.js?v=11';   // find-site-tradeby: the same 7-day words as the payout card
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = String(text); return e; };
