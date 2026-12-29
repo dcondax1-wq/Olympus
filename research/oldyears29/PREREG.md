@@ -1,6 +1,6 @@
 # The 15 locked rules on June 2016 - Oct 15 2021, from the free outside file (written 2026-12-29, about 1:05 PM ET, before any rule was run on those years)
 
-**Not run yet. It waits for the owner's yes:** this morning's yes to the file covers LIT only.
+**Owner's yes, 12-29 ~5:09 PM ET: "Use it for all"**, the answer to "may I use that same price file, privately, to test all our strategies?". Nothing below was changed after it; the reading follows this commit.
 
 **What changes against the sealed plan (`research/night1228/oldyears/PREREG.md`): only where the bars come from.** That plan named the owner's NinjaTrader first and Databento second. His PC has been silent since Monday and nobody knows whether NinjaTrader has minutes before Oct 2021. The outside file has them from June 2016. Rules, costs, spans, marks and the code that judges them are the sealed files, byte for byte (`run.py` checks the fingerprints).
 

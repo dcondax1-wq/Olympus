@@ -1,6 +1,6 @@
 # The whole strategy library on 2016–2021 (written 12-29, before any old price was read for a rule)
 
-**Not run.** It waits for the owner's yes to use the outside file for all strategies (he said yes for LIT only), and it runs after the 15 rules in `PREREG.md`.
+**Owner's yes, 12-29 ~5:09 PM ET: "Use it for all"**, the answer to "may I use that same price file, privately, to test all our strategies?". It runs after the 15 rules in `PREREG.md`; nothing below was changed after the yes.
 
 **What runs.** 115 published rules already coded in `research/foundry` (19 lanes), their own code, main setting only, NQ. 58 of 59 rules with a stored trade list repeat it trade for trade (s-events/E2: 102 of 106, its excluded news days come from another calendar).
 **What can't run on these prices (left out, not failed):** rules that need S&P bars (xmarket S1–S4, S6; ict S6; s-london L1E–L5E, O1E), VIX before 2021 (calendar C1–C3, s-vix), 1-minute bars, or holding over a weekend, which MFFU does not allow (volbreak swing set, Raschke multi-day set).
