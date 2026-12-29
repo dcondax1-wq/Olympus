@@ -130,7 +130,7 @@ export function boot(mod) {
     const frame = (now) => {
       if (S.dead) return false;
       if (held()) { last = 0; return; }                       // an intro film is over the page: nobody sees this frame
-      const tt = (now - t0) / 1000, dt = last ? Math.min(0.1, tt - last) : 1 / 60; last = tt;
+      const tt = Math.max(0, (now - t0) / 1000), dt = last ? Math.min(0.1, tt - last) : 1 / 60; last = tt;
       S.t = tt; draw(S, tt, dt);
       if (!W.HUB.ready && S.frames > 2) { W.HUB.ready = true; live(S); hint(true); }
     };

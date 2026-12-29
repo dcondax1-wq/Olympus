@@ -20,7 +20,7 @@ export async function rail() {
   /* n2-looks-b: one line. Back is an arrow (its name for a screen reader), the next hub says its name, whole */
   const back = el('a', { class: 'hub-prev', href: go(p.prev), 'aria-label': `Back to ${p.prev.name}`, title: p.prev.name }, pic('M15 5l-7 7 7 7'));
   nav.replaceChildren(back, star, ...(more ? [more] : []), el('a', { class: 'hub-next', href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7')));
-  const soon = () => { for (const h of [p.next, p.prev]) new Image().src = new URL('poster-' + h.href.split('/').pop().replace('.html', '.jpg'), import.meta.url).href; }; setTimeout(soon, 4000);      // the next picture is here before he goes
+  const soon = () => { for (const h of [p.next, p.prev]) if (/^hubs\//.test(h.href)) new Image().src = new URL('poster-' + h.href.split('/').pop().replace('.html', '.jpg'), import.meta.url).href; }; setTimeout(soon, 4000);      // the next picture is here before he goes
   D.head.append(css);
   const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) w.textContent = `${p.shelf}, ${p.k} of ${p.n}`;
 }

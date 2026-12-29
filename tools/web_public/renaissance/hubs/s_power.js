@@ -13,7 +13,7 @@ const n1 = (v) => (v >= 10 ? H.int(v) : H.pts(v, 1)), $b = (v) => '$' + n1(v) + 
 const hub = {
   id: 'power', still: 9, clear: 0x000000,
   bloom: { strength: 0.45, radius: 0.5, threshold: 0.85 },
-  orbit: { yaw: innerWidth < 900 ? 0.7 : 0.5, pitch: innerWidth < 900 ? 0.17 : 0.2, dist: 26, minPitch: 0.04, maxPitch: 1.2, drift: 0.1 },
+  orbit: { yaw: innerWidth < 900 ? 0.7 : 0.5, pitch: innerWidth < 900 ? 0.27 : 0.2, dist: 26, minPitch: 0.04, maxPitch: 1.2, drift: 0.1 },
   oneK: 'Now',
   one({ d }) {
     const x = d.dc.now / d.dc.ago;
@@ -101,7 +101,7 @@ const hub = {
     const sc = ctx.scrub({ walk: true, label: 'Half year', n, value: n - 1, fmt: (k) => R[k].months.replace(/^(\w+) to /, '$1 to ') + ' · ' + $b(R[k].dc),
       on: (k) => { cur = k; tags[0].p.copy(head(k)); tags[0].el.querySelector('i').textContent = $b(R[k].dc); tags[0].w = null; if (ctx.redraw) ctx.redraw(); } });
     return filmed({
-      scene, camera, target: new THREE.Vector3(0.2, innerWidth < 900 ? 2.5 : 2.9, -0.6), tags, picks: () => R.map((r, i) => pick(i)).slice(0, cur + 1), passes: [new Grade({ exposure: 1.15 })], frame: innerWidth < 900 ? { w: 5.2, h: 4.6 } : { w: 6.4, h: 4.4 },
+      scene, camera, target: new THREE.Vector3(0.2, innerWidth < 900 ? 2.5 : 2.9, -0.6), tags, picks: () => R.map((r, i) => pick(i)).slice(0, cur + 1), passes: [new Grade({ exposure: 1.15 })], frame: innerWidth < 900 ? { w: 4.9, h: 4.8 } : { w: 6.4, h: 4.4 },
       onPick: (it) => { sel = it ? it.i : -1; },
       update(t, dt) {
         const e = dt ? 1 - Math.exp(-dt * 11) : 1;

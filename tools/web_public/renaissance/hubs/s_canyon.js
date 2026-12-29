@@ -197,7 +197,7 @@ const HUB = {
         note: reached(D, o.x.d) + ' of ' + D.drops.length + ' falls since 1971 went this deep or deeper.' }))),
       onPick(it) { if (it) S.go(it.i); },
       update(t, dt, camera) {
-        time.value = t; camD.value = camera.position.distanceTo(B.target); if (open < 1) { open = Math.min(1, open + dt / 2.8); now.value = -L / 2 + (L + 8) * H.smooth(0, 1, open); sel.value = Math.min(to, now.value); if (open === 1) now.value = L; } else if (dt) sel.value += (to - sel.value) * (1 - Math.exp(-dt * 6));
+        time.value = t; camD.value = camera.position.distanceTo(B.target); if (open < 1) { open = Math.min(1, open + dt / 1.5); now.value = -L / 2 + (L + 8) * H.smooth(0, 1, open); sel.value = Math.min(to, now.value); if (open === 1) now.value = L; } else if (dt) sel.value += (to - sel.value) * (1 - Math.exp(-dt * 6));
         const go = on ? 1 : 0; fly.value += (go - fly.value) * Math.min(1, (dt || 1) * 2.2); if (Math.abs(go - fly.value) < 0.002) fly.value = go;
         const k = fly.value;
         if (on) { fz += dt * L / 34 * H.smooth(0.3, 1, k); const i = Math.min(N - 1, r0((fz + L / 2) / L * (N - 1))); if (i !== S.i) S.go(i); sel.value = to = L; if (fz >= L / 2 - 1) setFly(false); }

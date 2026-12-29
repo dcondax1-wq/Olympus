@@ -135,7 +135,7 @@ const hub = {
         const near = F.run || F.k < 0.999 ? H.clamp(0.30 + 0.70 * rad(F.x) / RO, 0.3, 1) : 1; F.k += ((F.run ? near : 1) - F.k) * e(F.run ? 1.6 : 1.8); if (ctx.still) F.k = 1;
         const rr = r * F.k, ty = tg.y * F.k; cam.position.set(tg.x + rr * Math.cos(pit) * Math.sin(yaw), Math.max(WATER + 2, ty + rr * Math.sin(pit)), tg.z + rr * Math.cos(pit) * Math.cos(yaw)); cam.lookAt(tg.x, ty, tg.z); cam.updateMatrixWorld();
         F.cam = rr; U.uZoom.value = H.clamp((PHONE ? 180 : 118) / rr, 0.35, 2.2); for (const g of tags) g.hide = F.k < 0.93;
-      } }, { redraw: ctx.redraw, dist: 118, hw: 42, hh: 33 });
+      } }, { redraw: ctx.redraw, dist: 118, hw: innerWidth < 900 ? 37 : 42, hh: 33 });
   },
 };
 boot(hub);
