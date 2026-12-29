@@ -210,8 +210,22 @@ def h_truth_gap():
           "LEDGER_GAP_USD" in src and TC.LEDGER_GAP_USD == 50.0 and "is not in trades.json" in src)
 
 
+def i_newer_kept():
+    import tempfile
+    from tools import nqdash_export as NX
+    with tempfile.TemporaryDirectory() as d:
+        p = os.path.join(d, "payday.json")
+        with open(p, "w", encoding="utf-8") as fh:
+            json.dump({"date": "2026-12-28"}, fh)
+        check("i. an older plan never replaces a newer forecast (12-28: a publish put Dec 18 over the same night's)",
+              NX.newer_kept(p, {"date": "2026-12-18"}) is True)
+        check("i. the same day or a newer plan is written, and so is a first file",
+              not NX.newer_kept(p, {"date": "2026-12-28"}) and not NX.newer_kept(p, {"date": "2027-01-02"})
+              and not NX.newer_kept(os.path.join(d, "none.json"), {"date": "2026-12-18"}))
+
+
 def main() -> int:
-    for f in (a_learn_night, b_live_state, c_apply_live, d_board, e_truth, f_accounts, g_trades_money, h_truth_gap):
+    for f in (a_learn_night, b_live_state, c_apply_live, d_board, e_truth, f_accounts, g_trades_money, h_truth_gap, i_newer_kept):
         try:
             f()
         except Exception as e:  # noqa: BLE001

@@ -128,6 +128,19 @@ def _write(path: str, obj: dict, check: bool) -> bool:
     return True
 
 
+def newer_kept(path: str, obj: dict) -> bool:
+    """True (and says so) when the file on disk was made on a later day than obj: it must not be replaced."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            cur = str(json.load(fh).get("date") or "")
+    except (OSError, ValueError, AttributeError):
+        return False
+    if cur <= str(obj.get("date") or ""):
+        return False
+    print(f"{os.path.relpath(path, ROOT)} kept: it is of {cur}, the plan here only of {obj.get('date')}")
+    return True
+
+
 def main(argv: list[str]) -> int:
     check = "--check" in argv
     if not check:
@@ -136,7 +149,9 @@ def main(argv: list[str]) -> int:
         except Exception as e:  # noqa: BLE001
             print(f"markets_daily skipped: {e.__class__.__name__}: {e}")
     with open(SRC, encoding="utf-8") as fh:
-        ok = _write(OUT, build(json.load(fh)), check)
+        new = build(json.load(fh))
+    # 12-28: a publish from a machine whose plan was of Dec 18 put that over the forecast made the same night: a newer copy always stays
+    ok = True if newer_kept(OUT, new) else _write(OUT, new, check)
     today = dt.datetime.now(ZoneInfo("America/New_York")).date()
     if check:
         # the news window moves every day and the publish build rewrites it (tools/build_web_dashboard.py): --check asks "is the copy
