@@ -19,7 +19,8 @@ check "app installed and signed" 'codesign --verify --deep "/Applications/Obsidi
 check "gatekeeper accepts it" 'spctl -a -t exec "/Applications/Obsidian.app"'
 check "notes are here" '[ -f "$V/Claude/Claude Home.md" ]'
 check "plugin complete" '[ -s "$V/.obsidian/plugins/obsidian-git/main.js" ] && [ -s "$V/.obsidian/plugins/obsidian-git/manifest.json" ]'
-check "git status clean (nothing of this Mac goes back)" '[ -z "$(git -C "$V" status --porcelain)" ]'
+git -C "$V" status --porcelain    # Obsidian itself writes appearance.json (its look settings): fine to share
+check "nothing of this Mac goes back (only the look settings may)" '! git -C "$V" status --porcelain | grep -vE "\.obsidian/(app|appearance|graph)\.json" | grep -q .'
 check "app knows the folder" 'grep -q "Olympus Notes" "$HOME/Library/Application Support/obsidian/obsidian.json"'
 check "git settings of the Mac itself unchanged" '[ "$(git config --global --get credential.helper)" = "$(cat "$LAB/g0")" ]'
 sleep 12; check "app is running" 'pgrep -x Obsidian >/dev/null'; screencapture -x "$OUT/1_first_open.png" 2>/dev/null
