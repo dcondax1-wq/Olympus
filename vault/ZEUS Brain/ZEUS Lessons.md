@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-454 entries from docs/TESTED_AND_REJECTED.md, newest first.
+455 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-29 LIT the way it is taught, 1-minute chart and 3-minute break, June ...** · [[Zlarior (LIT)]]
 - **2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 ...** · [[Zlarior (LIT)]]
 - **2026-12-29 Why LIT wins and loses** · [[Zlarior (LIT)]]
 - **2026-12-29 Bigger size / more MFFU accounts for the same trades ...**

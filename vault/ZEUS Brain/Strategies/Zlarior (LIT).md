@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 LIT the way it is taught, 1-minute chart and 3-minute break, June ...
+> 2026-12-29 LIT the way it is taught, 1-minute chart and 3-minute break, June 2016 - Oct 20 2026 (`research/lit/taught/`, PREREG 075d92b53a first, 6 versions, one reading, free outside file approved for LIT, $250 risk, real fills; $ a month 2016-21 / 2021-25 / 2026): as taught -64 / -129 / -132; enter at the break -28 / +51 / +101 (luck 43%, NOT PROVEN); trap check -15 / -25 / -94; any time -313 / -815 / -1,208; 4-hour direction -257 / -90 / +29; all three -106 / -308 / -335. No better than random twins. REJECTED. Left untested: one trader's own dated trades.
+
 > [!failure]- 2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 ...
 > 2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 (`research/litwhy29/PREREG_OUTSIDE.md`, one reading, free outside file the owner approved, matches our own 2026 minutes 94% trade for trade): 726 trades, 3.4 a week, PF 0.95, **-$1,054 (-$21 a month)**, drop $3,565; 2022 +1,822, 2023 -2,320, 2024 +2,458, 2025 -2,241; luck 63% above zero, 43% against twins. FAIL: no proven edge. More LIT entry, stop or combination tuning on 2026 is closed.
 
