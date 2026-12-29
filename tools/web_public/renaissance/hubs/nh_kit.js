@@ -41,6 +41,13 @@ export function patch(m, o) {
   };
   m.customProgramCacheKey = () => o.key; return m;
 }
+/** a studio of your own soft boxes for things that face the viewer: boxes = [[colour, strength, x, y, z, width, height], ...] */
+export function lightRoom(renderer, room, boxes) {
+  const s = new THREE.Scene(), g = new THREE.BoxGeometry(1, 1, 1), bin = [g], put = (c, k, side) => { const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: side || THREE.FrontSide }); bin.push(m); return m; };
+  const r = new THREE.Mesh(g, put(room, 1, THREE.BackSide)); r.scale.setScalar(40); s.add(r);
+  for (const [c, k, x, y, z, w, h] of boxes) { const m = new THREE.Mesh(g, put(c, k)); m.position.set(x, y, z); m.scale.set(w, h, 0.2); m.lookAt(0, 0, 0); s.add(m); }
+  const p = new THREE.PMREMGenerator(renderer), rt = p.fromScene(s, 0.03, 0.1, 60); p.dispose(); for (const b of bin) b.dispose(); return rt.texture;
+}
 export const day = (s) => H.md(s) + ', ' + s.slice(0, 4);
 export const hour = (h) => (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM');
 export const sg = (v, d = 2, u = '%') => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + u;

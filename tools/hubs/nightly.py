@@ -72,7 +72,9 @@ DATA_HUBS += [(h, _SCRIPT.get(h, h) + "_build.py") for h in (        # wave 12-2
     "bigmoney", "auctions", "economy", "release", "tide", "stress", "web", "mood", "engine", "titans", "canyon", "oddsboard", "fedvoice", "headlines",
     "shortside", "insiders", "cryptopulse", "dollar", "localmap", "closemath",
     # second round
-    "expiry", "roundnum", "newbiz", "trades", "margin", "flood", "storm", "bubble", "chips", "power", "wallet", "barrel") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", _SCRIPT.get(h, h) + "_build.py"))]
+    "expiry", "roundnum", "newbiz", "trades", "margin", "flood", "storm", "bubble", "chips", "power", "wallet", "barrel",
+    # night-1228: bitcoin by the clock, funds in metals and oil, money soon (drops ended offers), small accounts
+    "btcclock", "metals", "cash", "smallacct") if os.path.isfile(os.path.join(ROOT, "tools", "hubs", _SCRIPT.get(h, h) + "_build.py"))]
 DATA_HUBS.append(("wall", "wall_build.py"))          # LAST: the Data page's one small file, read from every hub's own file (no network)
 IDS = ["dayplan", "news", "liquidity", "twins", "intermarket", "orderflow", "edge"]      # the order nq/hubs/index.json has
 SCORES_KEEP = 120
