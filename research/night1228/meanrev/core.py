@@ -44,19 +44,19 @@ def walk(sym, i, side, stop=np.nan, target=np.nan, end_mod=955):
     n = len(O); j = i; e = O[i]
     if (stop - e) * side >= 0 or (target - e) * side <= 0:
         return None                                              # nan compares False: no stop / no target is fine
-    mae = 0.
+    mae = 0.; X = (abs(stop - e), abs(target - e))
     while True:
         if j > i and M[j] >= end_mod and M[j] < 1080:
-            return i, j, side, e, O[j], 'TIME', mae
+            return i, j, side, e, O[j], 'TIME', mae, *X
         lo = (L[j] - e) if side > 0 else (e - Hh[j])
         if (L[j] <= stop) if side > 0 else (Hh[j] >= stop):
             px = stop if j == i else (min(stop, O[j]) if side > 0 else max(stop, O[j]))
-            return i, j, side, e, px, 'STOP', min(mae, (px - e) * side)
+            return i, j, side, e, px, 'STOP', min(mae, (px - e) * side), *X
         mae = min(mae, lo)
         if (Hh[j] >= target + TICK) if side > 0 else (L[j] <= target - TICK):
-            return i, j, side, e, target, 'TARGET', mae
+            return i, j, side, e, target, 'TARGET', mae, *X
         if j + 1 >= n or D[j + 1] != D[i]:
-            return i, j, side, e, C[j], 'LAST', mae
+            return i, j, side, e, C[j], 'LAST', mae, *X
         j += 1
 
 
@@ -70,7 +70,7 @@ def price(W, sym, fill='mid', ticks=None):
     """[(walk tuple)] -> frame with $ on one micro."""
     ti, to, tx = ticks or FILLS[fill]; B = bars(sym); pv = PV[sym]
     r = [w for w in W if w]
-    f = pd.DataFrame(r, columns=['i', 'j', 'side', 'entry', 'exit', 'why', 'mae'])
+    f = pd.DataFrame(r, columns=['i', 'j', 'side', 'entry', 'exit', 'why', 'mae', 'sd', 'td'])
     pts = (f.exit - f.entry) * f.side; slip = np.where(f.why == 'STOP', to, tx) + ti
     f['gross'] = pts; f['usd'] = (pts - slip * TICK) * pv - COMM
     f['low'] = np.minimum(f.usd, (f.mae - ti * TICK) * pv - COMM)
