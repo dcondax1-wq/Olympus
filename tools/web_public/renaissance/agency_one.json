@@ -56,6 +56,7 @@
   "back": "They asked you {on} to call back.",
   "again": "Nobody picked up {on}. This is try {try} of {tries}, so pick another time of day."
  },
+ "look": "Google Maps must say roofer and show this same number. 10 or more reviews, 4.3 stars or better, one from the last 12 months, and nobody writes that they took money and left. One no: tap Never call them again.",
  "check": {
   "none": "Search the name and the phone number this morning. If you find a site, say something else.",
   "down": "Open their website this morning, on Wi-Fi and on cell. If it opens, do not say this.",

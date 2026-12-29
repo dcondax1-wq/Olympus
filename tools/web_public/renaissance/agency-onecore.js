@@ -64,15 +64,17 @@ export const hidden = (shop) => /private sheet/i.test(shop.name);
 const PHONE = /(?:\+?1[\s.-]?)?\(?([2-9]\d{2})\)?[\s.-]?([2-9]\d{2})[\s.-]?(\d{4})(?!\d)/;
 const SAID = [[/no website/, 'none'], [/not open|down|dead|broken/, 'down'], [/weak/, 'weak']], ENT = { amp: '&', lt: ' ', gt: ' ', quot: '"', apos: "'", nbsp: ' ', middot: '\u00b7' };
 const plain = (h) => h.replace(/<[^>]*>/g, ' ').replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (_, d, x, n) => (n ? ENT[n.toLowerCase()] || ' ' : String.fromCodePoint(Math.min(0x10ffff, d ? +d : parseInt(x, 16) || 32))));
+/** a web address and nothing else: http or https, no spaces, no sign-in part */
+const link = (u) => { try { const x = new URL(str(u, 300)); return /^https?:$/.test(x.protocol) && !x.username && x.hostname.includes('.') ? x.href : ''; } catch (_) { return ''; } };
 /** the bot's private call sheet (data/agency_bot/today.html), as the file itself or copied off the screen: name, "town . miles . what is wrong", a Call button */
 export function parseSheet(text) {
-  const out = [], seen = new Set(), src = String(text || ''), put = (name, meta, tel) => {
-    const phone = String(tel || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), p = meta.split('\u00b7').map((x) => str(x, 80)), n = str(name, 100), id = 'own-' + (n + phone).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 60);
+  const out = [], seen = new Set(), src = String(text || ''), put = (name, meta, tel, site) => {
+    const phone = String(tel || '').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, ''), p = meta.split('\u00b7').map((x) => str(x, 80)), n = str(name, 100), web = link(site), id = 'own-' + (n + phone).toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 60);
     if (n.length < 2 || !/^[2-9]\d{9}$/.test(phone) || p.length < 2 || seen.has(id)) return; seen.add(id);
     const mi = /in town/i.test(p[1]) ? 1 : parseInt(p[1], 10), low = p.slice(1).join(' ').toLowerCase();
-    out.push({ id, name: n, town: str(p[0], 40), trade: '', site: (SAID.find(([re]) => re.test(low)) || [0, ''])[1], web: '', phone, note: '', score: 0, ...(mi > 0 && mi < 500 ? { miles: mi } : {}) });
+    out.push({ id, name: n, town: str(p[0], 40), trade: '', site: (SAID.find(([re]) => re.test(low)) || [0, ''])[1], web, phone, note: '', score: 0, ...(mi > 0 && mi < 500 ? { miles: mi } : {}) });
   };
-  if (/<article[\s>]/i.test(src)) for (const card of src.split(/<article[\s>]/i).slice(1, 501)) { const g = (re) => (re.exec(card) || [])[1] || ''; put(plain(g(/<h2[^>]*>([\s\S]*?)<\/h2>/i)), plain(g(/<p class=["']?m["']?>([\s\S]*?)<\/p>/i)), g(/href=["']?tel:([+\d]+)/i)); }
+  if (/<article[\s>]/i.test(src)) for (const card of src.split(/<article[\s>]/i).slice(1, 501)) { const g = (re) => (re.exec(card) || [])[1] || ''; put(plain(g(/<h2[^>]*>([\s\S]*?)<\/h2>/i)), plain(g(/<p class=["']?m["']?>([\s\S]*?)<\/p>/i)), g(/href=["']?tel:([+\d]+)/i), plain(g(/<a [^>]*href="([^"]+)"[^>]*>\s*Their website/i))); }
   else { let name = '', meta = '', last = ''; for (const raw of src.split(/\r?\n/).slice(0, 8000)) { const l = raw.trim(); if (!l) continue; if (/\u00b7\s*(?:in town|\d+ miles?)\s*\u00b7/.test(l)) { name = last; meta = l; } else { const m = meta && /\bCall\b/.test(l) && PHONE.exec(l); if (m) { put(name, meta, m[1] + m[2] + m[3]); meta = ''; } } last = l; } }
   return out;
 }
@@ -91,7 +93,7 @@ export function parseList(text) {
   return out;
 }
 export function cleanList(raw) { let d = raw; if (typeof raw === 'string') { try { d = JSON.parse(raw); } catch (_) { d = null; } }
-  return (isObj(d) && Array.isArray(d.shops) ? d.shops : []).filter((s) => isObj(s) && ID.test(String(s.id)) && str(s.name)).map((s) => ({ id: String(s.id), name: str(s.name, 100), town: str(s.town, 40), trade: str(s.trade, 40), site: str(s.site, 10), web: '', phone: /^\d{10}$/.test(s.phone) ? s.phone : '', note: str(s.note, 200), score: 0, ...(s.miles > 0 && s.miles < 500 ? { miles: Math.round(s.miles) } : {}) })); }
+  return (isObj(d) && Array.isArray(d.shops) ? d.shops : []).filter((s) => isObj(s) && ID.test(String(s.id)) && str(s.name)).map((s) => ({ id: String(s.id), name: str(s.name, 100), town: str(s.town, 40), trade: str(s.trade, 40), site: str(s.site, 10), web: link(s.web), phone: /^\d{10}$/.test(s.phone) ? s.phone : '', note: str(s.note, 200), score: 0, ...(s.miles > 0 && s.miles < 500 ? { miles: Math.round(s.miles) } : {}) })); }
 
 /** where one shop stands. do: call | show | wait | stop | client; rank orders the ones that are due */
 export function standing(shop, log, mark, now, days = [0, 3, 7]) {

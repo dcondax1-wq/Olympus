@@ -104,12 +104,13 @@ function sheet(s, practice) {
   const chips = $('ac-chips'), chip = (t, on) => { const b = el('button', 'hs-btn', t); b.type = 'button'; b.onclick = () => on(b); return b; }; chips.replaceChildren(); chips.hidden = !(book || (first && s.site === 'weak'));
   if (book) { chips.append(el('span', '', 'When do you stop by?')); let d = today(); const row = [d]; for (let i = 0; i < 4; i++) row.push(d = C.plusWork(d, 1)); for (const x of row) { const t = C.dayWord(x, today()); chips.append(chip(t.charAt(0).toUpperCase() + t.slice(1), () => log(s, 'visit', 'Visit ' + t, x))); } }
   else if (!chips.hidden) { chips.append(el('span', '', 'Look at their website. What did you see?')); for (const f of c.facts) { const b = chip(f.tap, () => { fact = fact === f.say ? '' : f.say; for (const x of chips.querySelectorAll('button')) x.setAttribute('aria-pressed', String(x === b && !!fact)); read(); }); b.setAttribute('aria-pressed', 'false'); chips.append(b); } }
-  read(); const k = $('ac-check'); k.hidden = !first || !c.check[s.site]; k.textContent = 'Check first. ' + (c.check[s.site] || '');
-  const acts = $('ac-do'); acts.replaceChildren();
+  read(); const k = $('ac-check'); k.hidden = !first; k.replaceChildren(el('b', '', 'Look before you call'), el('span', '', c.look), ...(c.check[s.site] ? [el('span', '', c.check[s.site])] : []));
+  const acts = $('ac-do'); acts.replaceChildren(); acts.toggleAttribute('data-tel', !show && !practice && !!s.phone);
   if (show) { const cp = el('button', 'hs-btn', 'Copy the link'); cp.type = 'button'; cp.onclick = async () => { try { await navigator.clipboard.writeText(samplePage()); cp.textContent = 'Copied'; } catch (_) { cp.textContent = 'Could not copy'; } }; acts.append(link('Open the sample', samplePage(), { main: true, out: true }), cp); }
   else if (practice) { const b = el('button', 'hs-btn', 'Done'); b.type = 'button'; b.dataset.main = ''; b.onclick = () => box.close(); acts.append(b); }
   else if (s.phone) acts.append(link('Look them up', maps(s), { out: true }), live ? link('Call ' + phone(s.phone), 'tel:+1' + s.phone, { main: true }) : el('span', 'a1-num', phone(s.phone)));
   else acts.append(link('Find their number', maps(s), { main: live, out: true }));
+  if (first && !practice && s.web) acts.insertBefore(link('Open their website', s.web, { out: true }), acts.lastChild);
   const R = show ? [['sent', 'I showed them'], ['yes', 'They signed'], ['later', 'Call back later'], ['no', 'Not interested']] : st.stage === 'ask' ? [['yes', 'They signed'], ['later', 'Call back later'], ['none', 'No answer'], ['no', 'Not interested']] : [['none', 'No answer'], ['later', 'Call back later'], ['show', 'Wants to see it'], ['no', 'Not interested']];
   const quiet = !live && !show, late = $('ac-late'); late.hidden = !quiet || !!practice; late.onclick = () => { late.hidden = true; $('ac-res').hidden = $('ac-never').hidden = false; };
   $('ac-res').hidden = $('ac-never').hidden = quiet || !!practice;

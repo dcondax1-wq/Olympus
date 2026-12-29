@@ -93,6 +93,7 @@ o.list = C.parseList('1. North Fake Roofing, Frederick, (301) 555-0142, no websi
 const card = (n, m, t) => `<article><h2>${n}</h2><p class=m>${m}</p><a class=btn2 href="https://www.google.com/maps/search/?api=1&amp;query=x">1. Look on Google Maps</a><a class=btn href="tel:+1${t}">2. Call</a><details><pre>say</pre></details></article>`;
 const sheet = '<html><body><h1>Today</h1>' + card('Fake &amp; Sons Roofing', 'Urbana \u00b7 8 miles \u00b7 no website found', '3015550142') + card('O&#x27;Fake <b>Roofs</b>', 'Frederick &middot; in town &middot; their website does not open', '2405550199') + card('No Phone', 'Urbana \u00b7 3 miles \u00b7 weak website', '12') + '</body></html>', copied = 'Roofers, nearest first (2)\nFake & Sons Roofing\nUrbana \u00b7 8 miles \u00b7 weak website\n1. Look on Google Maps\nTheir website\n2. Call (301) 555-0142\nWhat to say\nOther Fake\nFrederick \u00b7 in town \u00b7 no website found\n1. Look on Google Maps\n2. Call (240) 555-0199';
 o.sheet = [sheet, copied].map((t) => C.parseList(t).map((s) => [s.name, s.town, s.miles, s.phone, s.site].join('|'))); o.nosheet = [C.parseList('<html><body><p>Some other file, 1</p></body></html>').length, C.parseList('').length];
+o.web = ['https://fake.example/a?b=1', 'javascript:alert(1)', 'http://u:p@fake.example/', 'fake', 'data:text/html,x'].map((u) => C.parseList(sheet.replace('2. Call', 'x</a><a class=btn2 href="' + u + '" rel=x>Their website'))[0].web + '|' + C.cleanList({ shops: [{ id: 'a', name: 'Fake', web: u }] })[0].web);
 o.kept = C.cleanList(JSON.stringify({ v: 1, shops: C.parseList(sheet) })).map((s) => C.where(s)).join('/') + '/' + C.cleanList('nope').length;
 o.goal = [C.goal(cfg, { clients: 0 }, { mrr: 0 }), C.goal(cfg, { clients: 2 }, {}), C.goal(cfg, { clients: 0 }, { mrr: 6000 })].map((g) => [g.mrr, g.pct, g.more].join('/'));
 console.log(JSON.stringify(o));
@@ -135,6 +136,7 @@ def core():
     check("b. nobody is visited on a holiday or a weekend", o["friday"] == "Monday", o["friday"])
     check("b. his own list: name, town, phone, what he noticed; junk lines and doubles left out", o["list"][:3] == ["North Fake Roofing|Frederick|3015550142|none|no website", "Second Fake, LLC|Urbana|2405550199||", "Third Fake|Middletown||down|site is down"] and len(o["list"]) == 4, o["list"])
     check("b. the bot's private call sheet is read, as the file or copied off the screen", o["sheet"] == [["Fake & Sons Roofing|Urbana|8|3015550142|none", "O'Fake Roofs|Frederick|1|2405550199|down"], ["Fake & Sons Roofing|Urbana|8|3015550142|weak", "Other Fake|Frederick|1|2405550199|none"]] and o["nosheet"] == [0, 0] and o["kept"] == "Urbana, 8 miles/Frederick/0", (o["sheet"], o["nosheet"], o["kept"]))
+    check("b. a shop's website is a plain web address or nothing", o["web"] == ["https://fake.example/a?b=1|https://fake.example/a?b=1", "|", "|", "|", "|"], o["web"])
     check("b. the money is plain arithmetic", o["goal"] == [f"0/0/{-(-5000 // m)}", f"{2 * m}/{round(2 * m / 50)}/{-(-(5000 - 2 * m) // m)}", "6000/100/0"], o["goal"])
 
 
