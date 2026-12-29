@@ -1,9 +1,9 @@
 /* Data hub graveyard (wave 12-26, lane d-bots): every tested and rejected idea as a glass lamp in a night field he can walk through.
  * One lamp = one idea (nq/hubs/graveyard.json, tools/hubs/graveyard_build.py). Colour and stretch of the path = why it died, size = how many versions were
  * tried. The light on the sand and on the grass comes from the lamps, nothing else shines. The search lights only what matches. */
-import { boot, json, put } from './hubs.js?v=11';
-import { GLSL, px, filmed } from './filmkit.js?v=5';
-import { H, THREE, $, el, day, trails, zero, firstOpen, reduced } from './bots_kit.js?v=2';
+import { boot, json, put } from './hubs.js?v=12';
+import { GLSL, px, filmed } from './filmkit.js?v=6';
+import { H, THREE, $, el, day, trails, zero, firstOpen, reduced } from './bots_kit.js?v=3';
 
 const PHONE = innerWidth < 900, Z0 = 12, Z1 = -128, WALK = 44;
 const COL = ['#5B96FF', '#FF5C7C', '#35D6C2', '#A58BFF', '#8AA4CC', '#F07BE0', '#E4FFF6'];

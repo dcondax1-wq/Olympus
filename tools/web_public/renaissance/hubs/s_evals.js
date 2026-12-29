@@ -2,7 +2,7 @@
  * it hangs = where its money is between the loss limit (left wall) and the goal (right wall), how far it has fallen = trading days. It drops into
  * the column of the wall it touches; each column is a scale, full height = all 10,000. The white line on the right column is the same size with no
  * edge at all. Rules: nq/hubs/evals.json. The simulation: evals_sim.js. No account is read here. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { many, wobble, coin, PASS, FAIL } from './evals_sim.js?v=1';
 

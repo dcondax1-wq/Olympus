@@ -3,9 +3,9 @@
  * back is time (newest in front), height is the contracts traded there. The streets bend because price moved. The row at the far end is all five years added up.
  * The lights are the age of the trade: the newest month is lit, old ones go dark. The light on the ground is the monthly close.
  * Play flies the price path from October 2021 to today; a drag gives the city back. Reads only that one market file. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
-import { el, svg, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=6';
+import { el, svg, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=3';
 
 const PHONE = innerWidth < 900, DZ = 2.7, FLY = 46;                                     // a month of street; seconds for the whole flight
 reg('skyline');

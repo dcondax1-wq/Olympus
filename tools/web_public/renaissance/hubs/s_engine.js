@@ -1,8 +1,8 @@
 /* Engine room (wave 12-26, d-mega; rebuilt night-1228, looks-a). A radial aircraft engine cut open: the 15 biggest Nasdaq-100 companies are
  * its cylinders, and all of them drive one crank: NQ. Piston area = the company's share of the index, stroke from its ring = its move that
  * day (outward = up), so the glowing swept volume IS the points it pulled. The lit arc on the hub is NQ's own move, one mark a percent. Data: nq/hubs/engine.json (tools/hubs/engine_build.py). Nothing is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
-import { filmed, labelsOn } from './filmkit.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { filmed, labelsOn } from './filmkit.js?v=6';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { turn, sun, hook, poster } from './look_kit.js?v=2';
 

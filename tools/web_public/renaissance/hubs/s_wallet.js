@@ -2,7 +2,7 @@
  * of the leather is the share of card loans paid 30 or more days late; the colour of its edge is how much people saved: ice blue = more than
  * normal, coral = less. The front card carries the quarter's own figures. Walk back and the newer cards fold away.
  * Data: nq/hubs/wallet.json (BEA, Federal Reserve, US Census, NQ futures; tools/hubs/wallet_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { Grade, studio } from './film.js?v=1';
 import { table, line, years, sign, box } from './shopkit.js?v=1';
 

@@ -1,12 +1,12 @@
-/* Data hub "Overnight" (wave 12-26, lane d-world). 250 real nights as one woven sheet over dark water: the water IS yesterday's 4 PM close, a thread
- * is one night (left edge to the bright line at 9:30) and the day after it (to 4 PM), its height IS the distance from that close in "usual days"
- * (nq/hubs/overnight.json). Nights are lined up from the biggest gap up to the biggest gap down, so the sheet twists. A spark on the water is where
- * the day came back to the close. Type a gap: the nights like it stay lit and are counted, next to the fair coin. No live price is shown. */
-import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=11';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
+/* Data hub "Overnight" (night-1228, lane looks-a). Five steel springs on one bar: the bar IS yesterday's 4 PM close, a spring is an overnight gap, and
+ * the further the gap the further it is pulled out (down for a gap down, up for a gap up). The lit part of its coils IS how often NQ came back to that
+ * close by 4 PM after the 100 real nights most like it (nq/hubs/overnight.json); the white collar is the fair coin. Type a gap and the spring of that
+ * size becomes yours. No live price is shown. */
+import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=12';
+import { studio, Grade, backdrop } from './film.js?v=1';
+import { sun, hook, NOISE3, RoundedBox } from './look_kit.js?v=2';
 
-const T = 44, OPEN = 30, W = 26, D0 = 24, HY = typeof innerWidth === 'number' && innerWidth < 900 ? 7.6 : 5.2, NEAR = 100, tx = (i) => (i <= OPEN ? -0.5 + 0.54 * (i + 1) / (OPEN + 1) : 0.04 + 0.46 * (i - OPEN) / (T - 1 - OPEN)) * W;      // the day gets more room than the clock gives it
-// point i = 6 PM + (i + 1) half hours; 30 = the 9:30 open, 43 = 4 PM
+const NEAR = 100;
 const clockAt = (min) => { const h = Math.floor(min / 60) % 24; return ((h + 11) % 12 + 1) + ':' + String(Math.round(min % 60)).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
 const pc = (x) => Math.round(x * 100) + '%';
 
@@ -94,91 +94,83 @@ function words(D) {
 }
 
 const HUB = {
-  id: 'overnight', still: 6, bloom: { strength: 0.38, radius: 0.55, threshold: 0.45 },
-  orbit: { yaw: -0.44, pitch: 0.30, dist: 62, minPitch: 0.06, maxPitch: 1.45, minDist: 26, maxDist: 110, drift: 0.07 },
+  id: 'overnight', still: 6, clear: 0x000000, bloom: { strength: 0.42, radius: 0.55, threshold: 0.6 },
+  orbit: { yaw: -0.3, pitch: 0.1, dist: 30, minPitch: -0.2, maxPitch: 1.1, drift: 0.07 },
   data: () => json('../../nq/hubs/overnight.json').catch(() => { document.body.classList.add('dw-nodata'); throw new Error('the nightly file has not reached this phone yet'); }),
   text(D) { words(D); sheet(D); },
 
   build(ctx, D) {
-    const { lite, tag } = ctx, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(28, 1, 1, 400), n = D.rope.length, off = D.nights.g.length - n;
-    const time = { value: 0 }, order = D.rope.map((_, i) => i).sort((a, b) => D.nights.g[off + b] - D.nights.g[off + a]);
-    const zOf = (r) => (r / (n - 1) - 0.5) * D0, y = (v) => { const u = v / 100, a = Math.abs(u); return Math.sign(u) * (a < 1.6 ? a : 1.6 + (a - 1.6) * 0.35) * HY; };        // past 1.6 usual days the height is squeezed
-    const rank = new Float32Array(n); order.forEach((i, r) => { rank[i] = r; });
+    const { lite, tag, still } = ctx, phone = innerWidth < 900, scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 0.5, 300);
+    let calm = still; try { calm = calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ }
+    const PITCH = 1.82, R0 = 0.56, L0 = 1.35, K = 4.3, BAR = 4.15, COILS = 20, WIRE = 0.082, B5 = D.buckets, n = B5.length, X = (i) => (i - (n - 1) / 2) * PITCH;
+    const pull = (g) => { const a = Math.abs(g); return L0 + K * (a < 1.3 ? a : 1.3 + 0.12 * (1 - Math.exp(-(a - 1.3)))); };                    // past 1.3 usual days it hardly gets longer: the picture has to fit
+    backdrop(scene, 0x04080b, 0x000000); scene.environment = studio(ctx.renderer, { keyK: 7, rim: 0xc4f0ea, rimK: 12, fill: 0x5f8f96, fillK: 0.9, room: 0x04070a });
+    const key = sun(ctx.renderer, scene, { from: [-8, 9, 15], size: 8, k: 2.2, map: lite ? 1024 : 2048, soft: 4, nb: 0.02, bias: -0.0005 });
 
-    /* the water: the threads' own light mirrored in it is drawn by a second, flipped copy of the sheet */
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(W * 3, D0 * 3).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uT: time },
-      vertexShader: 'varying vec3 vW; void main(){ vW = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
-      fragmentShader: GLSL + `uniform float uT; varying vec3 vW; void main(){ vec3 V = normalize(cameraPosition - vW); vec2 p = vW.xz; float e = .05, a = fbm2(p * .55 + uT * .10), dx = fbm2(p * .55 + vec2(e, 0.) + uT * .10) - a, dz = fbm2(p * .55 + vec2(0., e) + uT * .10) - a;
-          vec3 n = normalize(vec3(-dx * 2.2, 1., -dz * 2.2)); float dawn = exp(-pow((p.x - ${tx(OPEN).toFixed(3)}) / 1.5, 2.)), day = smoothstep(${(tx(OPEN) - 1).toFixed(2)}, ${(tx(OPEN) + 3).toFixed(2)}, p.x);
-          vec3 L = normalize(vec3(.5, .55, -.65)); float sp = pow(max(dot(reflect(-L, n), V), 0.), 60.), fr = pow(1. - max(dot(n, V), 0.), 4.);
-          vec3 c = mix(vec3(.004,.010,.020), vec3(.010,.040,.046), day) + vec3(.10,.42,.40) * sp * (.10 + .9 * day) * .5 + vec3(.03,.12,.14) * fr * .5 + vec3(.20,.75,.68) * dawn * .035;
-          float ed = smoothstep(1., .72, abs(p.x) / ${(W * 0.72).toFixed(2)}) * smoothstep(1., .72, abs(p.y) / ${(D0 * 0.72).toFixed(2)}); gl_FragColor = vec4(film(c), .74 * ed); }` }));
-    water.renderOrder = 2;
+    /* the wall: black stone that takes the shadows */
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), hook(new THREE.MeshStandardMaterial({ color: 0x030506, roughness: 0.75, metalness: 0, envMapIntensity: 0.1 }), { vHead: 'varying vec3 vQ;', vMain: 'vQ = position;', fHead: 'varying vec3 vQ; ' + NOISE3,
+      fColor: 'float mm = k3(vQ * 1.1) * .6 + k3(vQ * 5.3) * .3 + k3(vQ * 31.) * .25; diffuseColor.rgb *= (.35 + 1.15 * mm) * smoothstep(13., 3., length(vQ.xy * vec2(1., .8)));' })); wall.position.z = -1.5; wall.receiveShadow = true; scene.add(wall);
 
-    /* the threads: ribbons with a real width in points; lit = it belongs to the nights like the typed one */
-    const nS = T, seg = n * nS, A = new Float32Array(seg * 3), Bv = new Float32Array(seg * 3), I = new Float32Array(seg * 3); let k = 0;
-    const lit = new Float32Array(n).fill(1), litTex = new THREE.DataTexture(new Float32Array(n * 4), n, 1, THREE.RGBAFormat, THREE.FloatType);
-    D.rope.forEach((p, i) => {
-      const z = zOf(rank[i]); let px = tx(-1), py = 0;
-      for (let j = 0; j < T; j++) { const x = tx(j), q = y(p[j]); A.set([px, py, z], k * 3); Bv.set([x, q, z], k * 3); I.set([i, j - 1, j], k * 3); k++; px = x; py = q; }
+    /* the bar: yesterday's close. Ground steel with a clamp for every spring */
+    const steel = (c, q, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: q, metalness: 1, ...o }), bar = new THREE.Group(); scene.add(bar);
+    const add = (to, g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; to.add(x); return x; }, W = n * PITCH + 0.5;
+    add(bar, new RoundedBox(W, 0.44, 0.7, 0.07, 3), hook(steel(0x8d99a4, 0.3), { vHead: 'varying vec3 vQ;', vMain: 'vQ = position;', fHead: 'varying vec3 vQ; ' + NOISE3, fColor: 'float br = k3(vec3(vQ.x * 1.6, vQ.y * 90., vQ.z * 90.)); diffuseColor.rgb *= .72 + .5 * br;', fRough: 'roughnessFactor *= .8 + .5 * br;' }));
+    for (let i = 0; i < n; i++) { add(bar, new THREE.CylinderGeometry(R0 + 0.16, R0 + 0.16, 0.62, 48), steel(0x222a31, 0.34)).position.x = X(i); add(bar, new THREE.CylinderGeometry(0.1, 0.1, 0.05, 6).rotateX(Math.PI / 2), steel(0xaab6c0, 0.25)).position.set(X(i) + PITCH / 2, 0, 0.36); }
+    const glow = add(bar, new THREE.BoxGeometry(W - 0.3, 0.022, 0.02), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.75, 1.0, 0.95) })); glow.position.set(0, -0.13, 0.355); glow.castShadow = false;
+
+    /* one spring: a wire wound twenty times, bent into shape on the graphics card so it can be pulled without new geometry */
+    const SU = lite ? 420 : phone ? 640 : 900, SV = lite ? 7 : 10, sp = new Float32Array((SU + 1) * (SV + 1) * 3), ix = [];
+    for (let a = 0, o = 0; a <= SU; a++) for (let b = 0; b <= SV; b++) { sp[o++] = a / SU; sp[o++] = b / SV * Math.PI * 2; sp[o++] = 0; }
+    for (let a = 0; a < SU; a++) for (let b = 0; b < SV; b++) { const q = a * (SV + 1) + b, w = q + SV + 1; ix.push(q, w, q + 1, q + 1, w, w + 1); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); sg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(sp.length).fill(1), 3)); sg.setIndex(ix);
+    const HEL = `uniform float uL; varying float vS; varying vec3 vN2; vec3 hx(float s, float v, out vec3 nn){ float e = clamp((s - .045) / .91, 0., 1.), th = s * ${(COILS * Math.PI * 2).toFixed(4)}, y = -(e * (uL - ${(WIRE * 4).toFixed(3)}) * 1. + ${(WIRE * 2).toFixed(3)} * sign(uL) * step(.001, s)), sl = (s > .045 && s < .955) ? uL / .91 / ${(COILS * Math.PI * 2).toFixed(4)} : 0.;
+        vec3 ra = vec3(cos(th), 0., sin(th)), tg = normalize(vec3(-sin(th) * ${R0}, -sl, cos(th) * ${R0})), bi = normalize(cross(tg, ra)); nn = ra * cos(v) + bi * sin(v); return ra * ${R0} + vec3(0., y, 0.) + nn * ${WIRE}; }`;
+    const springs = B5.map((b, i) => {
+      const g = new THREE.Group(); g.position.x = X(i); scene.add(g); const U = { uL: { value: 1 }, uF: { value: 0 }, uC: { value: 0.5 }, uK: { value: 0.4 }, uP: { value: -1 } };
+      const m = hook(steel(0xffffff, 0.24, { side: THREE.DoubleSide }), { u: U, vHead: HEL, vMain: 'vec3 nn; transformed = hx(position.x, position.y, nn); vS = position.x; vN2 = nn; vNormal = normalize(normalMatrix * nn);', fHead: 'uniform float uF; uniform float uK; uniform float uP; varying float vS; varying vec3 vN2;',
+        fColor: `float pw = fwidth(vS), on = smoothstep(uF + pw, uF - pw, vS) * step(.0005, uF); diffuseColor.rgb = mix(vec3(.30, .35, .40), vec3(.02, .14, .115), on);`,
+        fGlow: `float fc = max(dot(normalize(vNormal), normalize(vViewPosition)), 0.); totalEmissiveRadiance += on * mix(vec3(.0, .34, .26), vec3(.16, 1., .78), pow(fc, 4.)) * (uK * (.22 + .85 * fc * fc) + .5 * uK * exp(-pow((vS - uP) * 22., 2.)));`, key: 'ov-spring' });
+      const dm = hook(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }), { u: U, vHead: HEL, vMain: 'vec3 nn; transformed = hx(position.x, position.y, nn); vS = 0.; vN2 = nn;', key: 'ov-depth' });
+      const mesh = new THREE.Mesh(sg, m); mesh.customDepthMaterial = dm; mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false; g.add(mesh);
+      const bob = new THREE.Group(); g.add(bob); add(bob, new THREE.CylinderGeometry(R0 + 0.15, R0 + 0.15, 0.5, 56), steel(0x39434c, 0.3)); for (const y of [-0.2, 0.2]) add(bob, new THREE.TorusGeometry(R0 + 0.15, 0.022, 8, 64).rotateX(Math.PI / 2).translate(0, y, 0), steel(0xb8c4ce, 0.22));
+      const ringM = new THREE.MeshBasicMaterial({ color: 0xffffff }), ring = new THREE.Mesh(new THREE.TorusGeometry(R0 + 0.15, 0.024, 10, 64).rotateX(Math.PI / 2), ringM); g.add(ring);
+      return { i, g, U, bob, ring, ringM, L: 0.7, v: 0, to: 1, f: 0, fT: 0, c: 0.5, cT: 0.5, k: 0.3 };
     });
-    const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, -1, 0, 1, -1, 0, 1, 1, 0, 0, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
-    g.setAttribute('iA', new THREE.InstancedBufferAttribute(A, 3)); g.setAttribute('iB', new THREE.InstancedBufferAttribute(Bv, 3)); g.setAttribute('iI', new THREE.InstancedBufferAttribute(I, 3)); g.instanceCount = seg;
-    const vp = { value: new THREE.Vector2(390, 844) }, grow = { value: 1 }, far = { value: 62 }, gain = { value: 1 };
-    const mk = (flip) => { const m = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uVP: vp, uLit: { value: litTex }, uT: time, uG: grow, uFar: far, uK: gain, uF: { value: flip } },
-      vertexShader: `attribute vec3 iA; attribute vec3 iB; attribute vec3 iI; uniform vec2 uVP; uniform float uF; uniform sampler2D uLit; varying vec3 vP; varying float vJ; varying float vS; varying float vH; varying vec4 vL; varying float vD;
-        void main(){ vec3 f = vec3(1., uF, 1.); vec4 a = projectionMatrix * viewMatrix * vec4(iA * f, 1.), b = projectionMatrix * viewMatrix * vec4(iB * f, 1.); vL = texture2D(uLit, vec2((iI.x + .5) / ${n.toFixed(1)}, .5));
-          if (a.w < .1 || b.w < .1) { gl_Position = vec4(2., 2., 2., 1.); return; } vec2 d = (b.xy / b.w - a.xy / a.w) * uVP; float l = length(d); d = l > 1e-4 ? d / l : vec2(1., 0.);
-          float hw = .55 + vL.x * .35 + vL.y * 1.1 + 1.; vec4 p = mix(a, b, position.x); p.xy += (vec2(-d.y, d.x) * position.y * hw + d * (position.x * 2. - 1.) * .3) / uVP * 2. * p.w;
-          vS = position.y * hw; vH = hw; vP = mix(iA, iB, position.x); vJ = mix(iI.y, iI.z, position.x); vD = a.w; gl_Position = p; }`,
-      fragmentShader: `uniform float uF; uniform float uG; uniform float uFar; uniform float uK; varying vec3 vP; varying float vJ; varying float vS; varying float vH; varying vec4 vL; varying float vD;
-        void main(){ if (vJ > uG * ${T.toFixed(1)}) discard; float a = smoothstep(vH, vH - 1.2, abs(vS)), day = smoothstep(${(OPEN - 1.2).toFixed(1)}, ${(OPEN + 0.6).toFixed(1)}, vJ), h = clamp(abs(vP.y) / ${(HY * 1.4).toFixed(2)}, 0., 1.);
-          vec3 up = mix(vec3(.12,.30,.62), vec3(.25,.95,.80), day), dn = mix(vec3(.30,.20,.62), vec3(1.,.36,.46), day), c = mix(dn, up, smoothstep(-.35, .35, vP.y));
-          c *= (.35 + .65 * h) * (.55 + .45 * day); c *= mix(.30, 1.15, vL.x); c = mix(c, vec3(1.), vL.y * .85); c += vec3(.6,1.,.95) * exp(-pow((vJ - ${(OPEN - 0.5).toFixed(1)}) / .5, 2.)) * .30 * vL.x;
-          c *= mix(1., .45, clamp((vD - uFar) / 16. + .4, 0., 1.)) * (uF < 0. ? .16 : 1.) * mix(uK, 1., vL.y); gl_FragColor = vec4(c * a, 1.); }` }); const o = new THREE.Mesh(g, m); o.frustumCulled = false; return o; };
-    const below = mk(-1), sheet3 = mk(1); below.renderOrder = 1; sheet3.renderOrder = 3; scene.add(below, water, sheet3);
 
-    /* 9:30: a line of light on the water, and the picked night's slot along the edge */
-    const x0 = tx(OPEN - 0.5), e2 = D0 / 2 + 0.8;
-    const door = lines(new Float32Array([x0, 0.02, -e2, x0, 0.02, e2]), new THREE.Color(0xBFF7EC), 2.2, { a: 0.95, solid: true }); door.mesh.renderOrder = 4; scene.add(door.mesh);
-    const shore = lines(new Float32Array([tx(-1), 0.02, -e2, tx(-1), 0.02, e2, tx(T - 1), 0.02, -e2, tx(T - 1), 0.02, e2]), new THREE.Color(0x3f5a6b), 1.2, { a: 0.7 }); scene.add(shore.mesh);
-
-    /* the sparks: where the day touched yesterday's close again */
-    const sp = []; D.rope.forEach((_, i) => { const t = D.nights.t[off + i]; if (t >= 0) sp.push([tx(OPEN - 0.5 + (t + 0.5) / 6), zOf(rank[i]), i]); });
-    const sg = new THREE.BufferGeometry(), spP = new Float32Array(sp.length * 3), spI = new Float32Array(sp.length); sp.forEach((s, j) => { spP.set([s[0], 0.03, s[1]], j * 3); spI[j] = s[2]; });
-    sg.setAttribute('position', new THREE.BufferAttribute(spP, 3)); sg.setAttribute('aI', new THREE.BufferAttribute(spI, 1));
-    const dpr = { value: 2 }, halo = ctx.glowTexture(64, 0.2);
-    const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uLit: { value: litTex }, uD: dpr, uM: { value: halo }, uFar: far, uK: gain },
-      vertexShader: `attribute float aI; uniform sampler2D uLit; uniform float uD; uniform float uFar; uniform float uK; varying float vA; void main(){ vec4 l = texture2D(uLit, vec2((aI + .5) / ${n.toFixed(1)}, .5)); vA = mix(.10, .8, l.x) * uK; vec4 p = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * p; gl_PointSize = uD * (3. + 3. * l.x + 6. * l.y) * uFar / -p.z; }`,
-      fragmentShader: 'uniform sampler2D uM; varying float vA; void main(){ gl_FragColor = vec4(vec3(.75,1.,.95) * texture2D(uM, gl_PointCoord).r * vA, 1.); }' })); sparks.renderOrder = 5; sparks.frustumCulled = false; scene.add(sparks);
-
-    const tags = [], mt = (h, p, key, c) => { const o = { el: tag(h, c || '#9FD8CC'), p, key }; tags.push(o); return o; };
-    mt('9:30 AM', new THREE.Vector3(x0, 0, e2), true, '#BFF7EC'); mt("Yesterday's close", new THREE.Vector3(tx(-1), 0, e2), true); mt('4 PM', new THREE.Vector3(tx(T - 1), 0, e2), true);
-    mt('Midnight', new THREE.Vector3(tx(11), 0, e2)); mt('Biggest gaps up', new THREE.Vector3(x0, y(150), -D0 / 2)); mt('Biggest gaps down', new THREE.Vector3(x0, y(-150), D0 / 2));
-    const pick = { i: -1 }, nt = mt('<b></b> <i></i>', new THREE.Vector3(), true, '#FFFFFF'); nt.hide = true;
-    const goal = new Float32Array(n * 2), cur = new Float32Array(n * 2).fill(0);
-    const aim = (g0) => { const L = like(D.nights, g0), set = new Set(L); let best = -1, bd = 1e9; for (let i = 0; i < n; i++) { goal[i * 2] = set.has(off + i) ? 1 : 0; const q = Math.abs(D.nights.g[off + i] - g0 * 100) + (set.has(off + i) ? 0 : 1e6); if (q <= bd) { bd = q; best = i; } } mark(pick.lock ? pick.i : best); pick.lock = false; };
-    const mark = (i) => { pick.i = i; for (let j = 0; j < n; j++) goal[j * 2 + 1] = j === i ? 1 : 0; const p = D.rope[i], gp = D.nights.g[off + i]; nt.el.querySelector('b').textContent = H.md(D.nights.d[i]); nt.el.querySelector('i').textContent = (gp < 0 ? 'down ' : 'up ') + (Math.abs(gp) / 100).toFixed(2) + ' day'; nt.w = null; nt.p.set(tx(OPEN - 0.5), y(p[OPEN - 1]) + 0.3, zOf(rank[i])); };
-    S.paint = (g0) => { aim(g0); if (ctx.still) { cur.set(goal); flush(); ctx.redraw(); } };
-    const flush = () => { const d = litTex.image.data; for (let i = 0; i < n; i++) { d[i * 4] = cur[i * 2]; d[i * 4 + 1] = cur[i * 2 + 1]; } litTex.needsUpdate = true; };
-    aim(S.side * S.pts / D.typ_pts); if (S.last != null) mark(n - 1); cur.set(goal); flush();
-    let calm = ctx.still; try { calm = calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ } let t0 = 0;
-
-    const B = {
-      scene, camera: cam, target: new THREE.Vector3(0.6, 0.6, 0), tags,
-      resize(w, h, r) { vp.value.set(w, h); dpr.value = r; gain.value = w < 900 ? 0.55 : 0.85; },
-      picks: () => D.rope.map((p, i) => { const q = off + i, N = D.nights, gp = N.g[q]; return { p: new THREE.Vector3(x0, y(p[OPEN - 1]), zOf(rank[i])), title: H.md(N.d[i]) + ', ' + N.d[i].slice(0, 4), kick: 'One night', color: '#5FE3C8', i, gp,
-        rows: [['Opened', (Math.abs(gp) / 100).toFixed(2) + ' of a usual day ' + (gp < 0 ? 'down' : 'up')], ['Back at the close', N.t[q] >= 0 ? 'yes, ' + clockAt(570 + N.t[q] * 5) : 'not by 4 PM'], ['9:30 to 4 PM', (N.c[q] < 0 ? 'down ' : 'up ') + (Math.abs(N.c[q]) / 100).toFixed(2) + ' of a usual day']] }; }),
-      onPick(it) { if (it) { pick.i = it.i; pick.lock = true; S.set(it.gp / 100); } },
-      update(t, dt) {
-        far.value = cam.position.distanceTo(B.target);
-        time.value = calm ? 0 : t; if (!calm && grow.value < 1.02) { if (!t0) t0 = t; }
-        grow.value = calm ? 1.1 : H.smooth(0, 1, (t - (t0 || t)) / 2.2) * 1.1; sparks.material.visible = grow.value > 1; nt.hide = grow.value < 0.75;
-        if (dt) { let mv = false; const q = 1 - Math.exp(-dt * 7); for (let i = 0; i < cur.length; i++) { const d = goal[i] - cur[i]; if (d) { cur[i] = Math.abs(d) < 0.004 ? goal[i] : cur[i] + d * q; mv = true; } } if (mv) flush(); }
-      },
-      dispose() { litTex.dispose(); halo.dispose(); },
+    const tags = [], mt = (h, c, key, right) => { const o = { el: tag(h, c, right ? 'r' : ''), p: new THREE.Vector3(), key, hide: true }; tags.push(o); return o; };
+    const yours = mt('<b></b> <i></i>', '#FFFFFF', true, true), near = mt('<b></b> <i></i>', '#9FD8CC', true), farT = mt('<b></b> <i></i>', '#9FD8CC', true, true), shut = mt("Yesterday's close", '#BFF7EC', true);
+    const MIDS = [0.05, 0.17, 0.37, 0.72, 1.3], five = (u) => H.int(Math.round(u * D.typ_pts / 5) * 5), say = (t, a, b) => { t.el.querySelector('b').textContent = a; t.el.querySelector('i').textContent = b; t.w = null; };
+    let mine = 0, dir = S.side > 0 ? 1 : -1, face = dir, sel = -1;
+    const aim = (g0, c0) => {
+      const u = Math.abs(g0); face = g0 > 0 || (g0 === 0 && S.side > 0) ? 1 : -1; mine = Math.max(0, B5.findIndex((b) => u < b.hi)); if (u >= B5[n - 1].lo) mine = n - 1;
+      springs.forEach((q, i) => { q.u = i === mine ? u : MIDS[i]; q.r = i === mine && c0 ? c0 : count(D.nights, like(D.nights, face * q.u)); q.to = pull(q.u); q.fT = q.r.fill; q.cT = q.r.coin; });
+      const p = (q) => Math.round(q.r.fill * 100) + '% came back', a = springs[mine], lastN = S.last != null && Math.abs(g0 - S.last) < 0.004;
+      say(yours, H.int(S.pts) + ' points' + (lastN ? ', ' + H.md(D.nights.d[D.nights.d.length - 1]) : ''), Math.round(a.r.fill * 100) + '%'); const lo = springs[mine === 0 ? 1 : 0], hi = springs[mine === n - 1 ? n - 2 : n - 1]; near.q = lo; farT.q = hi; yours.q = a;
+      say(near, five(lo.u) + ' points', Math.round(lo.r.fill * 100) + '%'); say(farT, five(hi.u) + ' points', Math.round(hi.r.fill * 100) + '%');
     };
-    return filmed(B, { hw: 16.6, hh: HY > 6 ? 14.5 : 11, dist: 62, redraw: ctx.redraw });
+    S.paint = (g0, c) => { aim(g0, c); if (still) { snap(); ctx.redraw(); } };
+    const snap = () => { dir = face; for (const q of springs) { q.L = q.to; q.v = 0; q.f = q.fT; q.c = q.cT; } };
+    aim(S.side * S.pts / D.typ_pts, null); if (calm) snap(); else for (const q of springs) q.f = 0;
+
+    return {
+      scene, camera: cam, target: new THREE.Vector3(0, 0, 0), tags, passes: [new Grade({ exposure: 1.15 })], frame: { w: W / 2 + 0.25, h: 4.75 },
+      picks: () => springs.map((q) => ({ i: q.i, g: q.u * face, p: new THREE.Vector3(X(q.i), bar.position.y + dir * q.L * 0.6, 0.4), title: 'About ' + five(q.u) + ' points ' + (face < 0 ? 'down' : 'up'), kick: 'The ' + q.r.n + ' nights most like it', color: '#5FE3C8',
+        rows: [['Back by 10:30', pc(q.r.hour)], ['Back by 4 PM', pc(q.r.fill)], ['As far the other way', pc(q.r.coin)], ['9:30 to 4 PM went on', pc(q.r.keep)]] })),
+      onPick(it) { sel = it ? it.i : -1; if (it && it.i !== mine) S.set(it.g); },
+      update(t, dt) {
+        const h = Math.min(dt || 0, 0.05), go = calm || !dt; if (go) snap(); else dir += (face - dir) * (1 - Math.exp(-h * 5)); let mv = go || Math.abs(face - dir) > 1e-3;
+        bar.position.y = -dir * BAR; glow.position.y = dir * 0.13;
+        springs.forEach((q, i) => {
+          if (!go) { const late = t < i * 0.05; for (let s = 0; s < 2 && !late; s++) { q.v += ((q.to - q.L) * 95 - q.v * 9) * h / 2; q.L += q.v * h / 2; } q.f += (q.fT - q.f) * (1 - Math.exp(-h * (late ? 0 : 5))); q.c += (q.cT - q.c) * (1 - Math.exp(-h * 5)); if (Math.abs(q.v) > 0.01) mv = true; }
+          const own = i === mine, L = dir * (q.L + (calm || !own ? 0 : 0.035 * Math.sin(t * 1.7))); q.k += ((own ? 1.25 : 0.5) - q.k) * (go ? 1 : 1 - Math.exp(-h * 7));
+          q.g.position.y = bar.position.y + dir * 0.3; q.U.uL.value = -L; q.U.uF.value = q.f; q.U.uK.value = q.k; q.U.uP.value = calm || !own ? -9 : (t % 4.5) / 4.5 * 1.5 - 0.2; q.bob.position.y = L + dir * 0.22; q.ring.position.y = L * H.clamp(q.c, 0.03, 0.97); q.ringM.color.setScalar(own ? 1 : 0.3);
+        });
+        if (mv) key.call();
+        for (const g of [yours, near, farT]) if (g.q) { const q = g.q; g.p.set(X(q.i) + (g === near ? -0.45 : -0.1), q.g.position.y + q.bob.position.y + dir * 0.35, 0.6); g.hide = !calm && t < 0.9; }
+        shut.p.set(-W / 2 + 0.4, bar.position.y - dir * 0.3, 0.4); shut.hide = !calm && t < 0.9;
+      },
+      dispose() { sg.dispose(); },
+    };
   },
 };
 

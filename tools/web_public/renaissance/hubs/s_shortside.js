@@ -2,8 +2,8 @@
  * trading that was sold short (FINRA daily short sale volume: what dealers report to FINRA, not the exchanges' own trades), 0 to 100% round the dial.
  * The white notch is the name's own usual share (the year before that day), the bright piece of the arc is the gap between the two. The big dial is the plain average
  * of 15 of the biggest names. Needles are sprung: a new day swings them there. The slider walks 1,500 trading days. Data: nq/hubs/shortside.json. Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
-import { GLSL, NOISE, noiseTile, polish, filmed, sheet } from './filmkit.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { GLSL, NOISE, noiseTile, polish, filmed, sheet } from './filmkit.js?v=6';
 import { $, el, day, made, follow, luck, shorten, svg, rested } from './s_shortkit.js?v=1';
 
 const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches, LOOK = 252, SWEEP = 4.18879;           // 240 degrees from 0 to 100%

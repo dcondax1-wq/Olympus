@@ -165,6 +165,7 @@ html body.hub.hub:not(.hub-crawl) { --fr-bg: #030407; --fr-solid: #07090D; --fr-
 
 /* the first second: the hub's still picture, dim, until the view draws */
 .hub-first { position: absolute; left: 0; top: 0; width: 100%; height: var(--sheet-top, 66vh); object-fit: cover; opacity: .5; }
+@media (min-width: 600px) { body.hub-live .hub-first { opacity: 0; transition: opacity .18s linear; } }      /* the still picture is cut for a phone: on a bigger screen it leaves before the live one is in, so the two never show at once */
 .hub-stage canvas { transition: opacity .7s ease-out; }
 body.hub-wait:not(.hub-live, .hub-nogl) .hub-stage canvas { opacity: 0; }
 
@@ -178,7 +179,7 @@ html body.hub.hub:not(.hub-crawl) .hub-tag i { font-style: normal; }
 /* the top line: back, the name, one small line under it (what it is, or how old, or the hint once), the light switch */
 html body.hub.hub:not(.hub-crawl) .hub-hint { margin: 0; opacity: 0; transition: opacity .2s ease-out; background: none; border: 0; padding: 0; max-width: calc(100vw - 124px); overflow: hidden; text-overflow: ellipsis; color: #E4E9F0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 html body.hub.hub:not(.hub-crawl) .hub-hint.is-on { opacity: 1; }
-html body.hub.hub:not(.hub-crawl) .hub-where { transition: opacity .35s ease-out .2s; color: rgba(228, 233, 240, .78); font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html body.hub.hub:not(.hub-crawl) .hub-where { transition: opacity .35s ease-out .2s; color: rgba(232, 237, 244, .9); font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
 html body.hub.hub.hint-on:not(.hub-crawl) .hub-where { opacity: 0; transition-delay: 0s; transition-duration: .1s; }
 html body.hub.hub:not(.hub-crawl) .hub-back { color: #F1F4F8; background: none; border-color: transparent; }
 
@@ -194,7 +195,7 @@ html body.hub.hub:not(.hub-crawl) .hub-card { background: none; border: 0; borde
 html body.hub.hub:not(.hub-crawl) .hub-sheet::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--fr-bg); }
 html body.hub.hub:not(.hub-crawl) .hub-big { display: flex; align-items: baseline; justify-content: flex-start; flex: 1 1 auto; gap: 10px; text-align: left; font-size: 32px; line-height: 36px; font-weight: 600; letter-spacing: -.03em; }
 html body.hub.hub:not(.hub-crawl) .hub-big > span { flex: 0 0 auto; }
-html body.hub.hub:not(.hub-crawl) .hub-big small { display: block; flex: 0 1 auto; min-width: 0; margin: 0; max-width: none; text-align: left; font-size: 13px; line-height: 16px; color: var(--hub-dim); text-wrap: pretty; }
+html body.hub.hub:not(.hub-crawl) .hub-big small { display: block; flex: 0 1 auto; min-width: 0; margin: 0; max-width: none; text-align: left; font-size: 14px; line-height: 17px; color: var(--hub-dim); text-wrap: pretty; }
 html body.hub.hub:not(.hub-crawl) .hub-one { margin-top: 6px; min-height: 0; font-size: 16px; line-height: 23px; font-weight: 400; color: var(--hub-ink); }
 html body.hub.hub:not(.hub-crawl) .hub-one b { font-size: inherit; line-height: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; vertical-align: baseline; }
 html body.hub.hub:not(.hub-crawl) .hub-scrub { margin-top: 4px; }
@@ -225,6 +226,10 @@ html body.hub.hub:not(.hub-crawl) .fk-lab[aria-pressed="true"] { color: #FFFFFF;
   /* folded: the age is in the top line; the graded chip and the rest wait behind More */
   html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) .hub-strip { display: none; }
   html body.has-fold.hub.hub:not(.hub-crawl) .hub-nav { position: sticky; bottom: 0; margin: 0; padding: 0; }
+  /* JARVIS in the bottom line; the star waits in the open sheet (a phone has room for four things) */
+  html body.hub.hub:not(.hub-crawl) .hub-ask { flex: none; width: 48px; height: 48px; display: grid; place-items: center; padding: 0; margin: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+  html body.hub.hub:not(.hub-crawl) .hub-ask:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: -4px; }
+  :root[data-theme="light"] body.hub.hub:not(.hub-crawl) .hub-ask canvas { border-radius: 50%; background: #0B0F16; }
   html body.hub.hub:not(.hub-crawl) .hub-more { min-width: 80px; min-height: 48px; font-size: 15px; }
   html body.hub.hub.sheet-open:not(.hub-crawl) .hub-card { background: var(--fr-solid); border-radius: 22px 22px 0 0; padding-top: 18px; box-shadow: 0 -1px 0 var(--hub-hair); }
   html body.hub.hub.sheet-open:not(.hub-crawl) .hub-nav { background: var(--fr-solid); }
@@ -280,3 +285,10 @@ html body.hub.hub:not(.hub-crawl) .fk-lab[aria-pressed="true"] { color: #FFFFFF;
   ::view-transition-group(hub-words), ::view-transition-group(hub-line), ::view-transition-group(hub-pic) { animation-duration: .25s; }
 }
 @media (prefers-reduced-motion: reduce) { .hub-stage canvas, html body.hub.hub:not(.hub-crawl) :is(.hub-hint, .hub-where, .hub-tag) { transition: none; } }
+
+@media (max-width: 599px) {
+  html body.has-fold.hub.hub:not(.hub-crawl, .sheet-open) .hub-star { display: none !important; }
+  /* one row of controls while folded: the second waits behind More (on closemath, streaks and the life map they are the page) */
+  html body.has-fold.hub.hub:not(.hub-crawl, .hub-closemath, .hub-streaks, .hub-lifemap) .hub-card:not(.is-open) > .hub-keep ~ .hub-keep { display: none; }
+}
+@media (min-width: 900px) { .hub-ask { display: none; } }

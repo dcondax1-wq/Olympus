@@ -1,8 +1,8 @@
 /* Hub `trades` · Growth rings (night-1228, lane looks-a). Twenty local trades as ONE cut trunk (nq/hubs/trades.json: BLS Quarterly Census of
  * Employment and Wages, private employers). Every trade is one side of it. A ring's distance from the middle IS that year's wages bill against
  * 2014 (the pale ring), so a wide ring = a big year; a red ring = the bill shrank that year. The slider grows the trunk year by year. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
-import { sheet } from './filmkit.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { sheet } from './filmkit.js?v=6';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { sun, hook, NOISE3 } from './look_kit.js?v=2';
 import { list, pct } from './nb_list.js?v=1';

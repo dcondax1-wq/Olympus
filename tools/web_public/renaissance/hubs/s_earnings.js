@@ -9,7 +9,7 @@
  * of the NQ reports that week), each chip with its next date, the report card (next date + before / after the bell from the SEC filing
  * times, about how much of the NQ it is, the last 8 reports as mini bars = NQ's next-day move, a dot = earnings per share vs the same
  * quarter a year earlier from SEC XBRL), and a plain line on how much the 8 weigh. Built with textContent, never markup from data. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop } from './film.js?v=1';
 
 const R = 8.2, DAYS = 91, TAU = Math.PI * 2;
@@ -214,13 +214,17 @@ const hub = {
       const hist = new THREE.Group(); hist.visible = false; g.add(hist); const hs = c.hist.slice(-12);
       hs.forEach((h, j) => { const b = new THREE.Mesh(bar, h.mv >= 0 ? upM : dnM), aa = j / hs.length * TAU; b.position.set(PX(aa, 1.5), 0, PZ(aa, 1.5)); b.rotation.y = -aa; b.scale.set(0.26, 0.1 + Math.abs(h.mv) / ptsMax * 3, 0.26); hist.add(b); });
       const hit = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = size; hit.userData.ci = ci; g.add(hit); hits.push(hit);
-      const tg = { el: ctx.tag('<b>' + String(c.tick).replace(/[^A-Z.]/g, '') + '</b>', soon ? '#FF8A85' : '#E6EAF0', x > 0 ? 'r' : ''), p: new THREE.Vector3(x + (x > 0 ? -1 : 1) * (size + 0.12), size, z), hide: true }; tags.push(tg);
+      const tg = { el: ctx.tag('<b>' + String(c.tick).replace(/[^A-Z.]/g, '') + '</b>', soon ? '#FF8A85' : '#E6EAF0', x > 0 ? 'r' : ''), p: new THREE.Vector3(x + (x > 0 ? -1 : 1) * (size + 0.12), size, z), hide: true, key: soon }; tags.push(tg);
       bodies.push({ ci, a, g, core, m, hist, size, tg, k: 0, t0: 0.5 + oi * 0.09, sh, soon });
     });
+    /* a phone: the next ones in one label over the dial, a line down to their date; every other name on a tap */
+    const small = innerWidth < 600, nx = bodies.filter((b) => b.soon), names = nx.map((b) => b.tg.el.textContent.trim()); let ring = null, stem = null;
+    if (small && nx.length) { ring = { el: ctx.tag('<b>' + names.slice(0, 3).join(' · ') + (names.length > 3 ? ' +' + (names.length - 3) : '') + '</b>', '#FF8A85', ''), p: new THREE.Vector3(PX(nx[0].a, R + 0.1), 5.2, PZ(nx[0].a, R + 0.1)), hide: true, key: true }; tags.push(ring);
+      stem = new THREE.Line(new THREE.BufferGeometry().setFromPoints([ring.p.clone().setY(0.05), ring.p.clone().setY(5.05)]), new THREE.LineBasicMaterial({ color: 0xff8a85, transparent: true, opacity: 0.7 })); stem.visible = false; scene.add(stem); }
     /* today: a red pin at the near rim; the months cut round the dial */
     const pin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.95), new THREE.MeshBasicMaterial({ color: 0xff3a34 })); pin.position.set(0, 0.03, R - 0.72); scene.add(pin);
-    tags.push({ el: ctx.tag('<b>Today</b>', '#ffffff', ''), p: new THREE.Vector3(0, 0.1, R + 0.7), hide: true });
-    { const now = new Date(etToday() + 'T12:00:00Z');
+    tags.push({ el: ctx.tag('<b>Today</b>', '#ffffff', ''), p: new THREE.Vector3(0, 0.1, R + 0.7), hide: true, key: true });
+    if (!small) { const now = new Date(etToday() + 'T12:00:00Z');
       for (let k = 1; k <= 3; k++) { const m1 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + k, 1)), dd = (m1 - now) / 864e5; if (dd >= DAYS - 2) break; const a = dd / DAYS * TAU;
         tags.push({ el: ctx.tag('<i>' + H.MON[m1.getUTCMonth()] + '</i>', '#C9CED6', ''), p: new THREE.Vector3(PX(a, R + 0.75), 0, PZ(a, R + 0.75)), hide: true }); } }
 
@@ -245,9 +249,9 @@ const hub = {
           b.core.scale.setScalar(b.size * s * (1 - 0.25 * b.k)); b.core.position.y = b.core.scale.x + (1 - q) * 1.6;
           b.m.emissiveIntensity = (b.soon ? 0.10 : 0) + pg * (b.soon ? 0.5 : 0.16) + (isSel ? 0.25 : 0); b.sh.scale.setScalar(b.size * 3.2 * s);
           b.hist.visible = isSel; if (isSel) b.hist.scale.set(1, Math.max(0.001, H.ease(selT / 0.45)), 1);
-          b.tg.hide = t < 1.5 || (any && !isSel);
+          b.tg.hide = t < 1.5 || (any && !isSel) || (small && !isSel);
         });
-        for (const g of tags) if (!bodies.some((b) => b.tg === g)) g.hide = t < 1.5;
+        for (const g of tags) if (!bodies.some((b) => b.tg === g)) g.hide = t < 1.5 || (g === ring && any); if (stem) stem.visible = !ring.hide;
       },
       dispose() { clearInterval(ST.tick); },
     };

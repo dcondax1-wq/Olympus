@@ -2,9 +2,9 @@
  * One trail = one simulated trade (nq/hubs/tradesky.json, tools/hubs/tradesky_build.py). Round = the New York clock (15 degrees an hour, 9 AM at the
  * top), out = the date, trail = the time held, star = the result in R. The hills are the monthly closes of NQ. There is no star that is not a trade.
  * Play runs the five years and pulls back as the sky grows; the button takes the best 5% out of the sky. */
-import { boot, json, put } from './hubs.js?v=11';
-import { GLSL, px, filmed } from './filmkit.js?v=5';
-import { H, THREE, $, R, day, zero, seg, trails, firstOpen, reduced } from './bots_kit.js?v=2';
+import { boot, json, put } from './hubs.js?v=12';
+import { GLSL, px, filmed } from './filmkit.js?v=6';
+import { H, THREE, $, R, day, zero, seg, trails, firstOpen, reduced } from './bots_kit.js?v=3';
 
 const PHONE = innerWidth < 900, RI = 5, RO = 40, WATER = -14, PLAY = 40;
 const clock = (m) => { const h = Math.floor(m / 60) % 24, q = m % 60; return ((h + 11) % 12 + 1) + ':' + String(q).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };

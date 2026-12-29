@@ -4,7 +4,7 @@
  * whole statement's tone, so the outline of the vase IS the Fed's tone through the years. The slider opens the stack at one statement and its
  * own sentences stand round the opening in readable text (a drag turns to the next part): red, blue, and underlined = new since the last one.
  * The small sparks outside are speeches (tap one). Public words and market data only, never an account. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade } from './film.js?v=1';
 
 const DOC = document, STEP = 0.066, BAND = 0.05, GAP = 1.78, R0 = 1.5, RT = 0.78, RD = 2.12, SEG = 300, PANELS = 4, LINES = 7;

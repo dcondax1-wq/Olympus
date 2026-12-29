@@ -2,9 +2,9 @@
  * The star is NQ. A coin's distance from it = 1 minus how closely its last 30 daily moves matched NQ's (nq/hubs/cryptopulse.json, tools/hubs/cryptopulse_build.py).
  * One lap = one year; ether runs half a lap behind so the two never cover each other. Older laps sink below today. A grain = one day: bright when coin and NQ
  * moved the same way, dim when they did not, bigger on a bigger NQ day. Going back in time lifts the whole spiral. Reads only that one market file. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
-import { GLSL, WVERT, lines, segs, filmed } from './filmkit.js?v=5';
-import { file, el, svg, $, pct, sg, co, day, reg, yearOf, say, firstOpen, odds, years, rows } from './cross_kit.js?v=2';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { GLSL, WVERT, lines, segs, filmed } from './filmkit.js?v=6';
+import { file, el, svg, $, pct, sg, co, day, reg, yearOf, say, firstOpen, odds, years, rows } from './cross_kit.js?v=3';
 
 const PHONE = innerWidth < 900, DROP = 5.2, TAU = Math.PI * 2;                         // how far a year sinks
 reg('cryptopulse');

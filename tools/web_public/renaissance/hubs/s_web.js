@@ -4,7 +4,7 @@
  *   dew on a thread = its strength (one drop per 5 points of tie). Tight threads really pull: NQ sits off-centre toward them.
  *   the cross threads are the ties between neighbours, by the same rule.
  * The slider walks five years, one picture a week. A tap plucks the thread. Threads move only when the data or a finger moves them. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { COL, HEX, day, list, reach, jumps } from './wm.js?v=1';
 

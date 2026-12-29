@@ -1,7 +1,7 @@
 /* Bubble (wave 12-26, d-fear). The Nasdaq as a soap bubble around a solid ball. Ball = after-tax company profits, bubble = the Nasdaq, both divided
  * by the size of the economy and both 1.00 wide on average since 1971. So on an average day the film would lie ON the ball, and the gap between
  * them is the price paid above the average. March 2000 floats beside today at the same scale. Data: nq/hubs/bubble.json (tools/hubs/bubble_build.py). */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { table, line, box, pct, long } from './fearkit.js?v=1';
 
 const x1 = (v) => v.toFixed(1), ql = (q) => ['January to March', 'April to June', 'July to September', 'October to December'][+q.slice(5) - 1] + ' ' + q.slice(0, 4), qs = (q) => q.slice(4) + ' ' + q.slice(0, 4);

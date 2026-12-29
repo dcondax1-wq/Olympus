@@ -3,8 +3,8 @@
  * rim. Up and down = NQ against its own 10 AM price, in opening ranges (the high minus the low of that day's first 30 minutes). Five petals =
  * five kinds of open, each as wide as it is common, its days sorted by how they ended: the part of a petal above the glass IS the share of
  * days that went higher. So five petals that look alike mean the kind of open says little. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=11';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=6';
 
 const NAME = ['Straight up', 'Straight down', 'Turned up', 'Turned down', 'No winner'], COL = [0x2FA8FF, 0xFF3B55, 0x35D08E, 0xF068BE, 0x98A4BA], TXT = ['#58C7FF', '#FF6478', '#6FE3B4', '#F59AD0', '#B4BCCB'];
 const WHAT = ['It opened near the low of its first 30 minutes and stood near the high at 10 AM.', 'It opened near the high of its first 30 minutes and stood near the low at 10 AM.', 'It dipped first, then climbed near the high by 10 AM.', 'It rose first, then sank near the low by 10 AM.', 'At 10 AM price stood in the middle of its first 30 minutes.'];
