@@ -2004,6 +2004,16 @@ def blitz_lane_kick(now, real: bool = True, root: str | None = None, popen=None)
         return f"error {e.__class__.__name__}"
 
 
+def noise_lane_kick(now) -> str | None:
+    """night-1227: the "Noise band practice" runner (engine/noise_lane.py: a NinjaTrader SIMULATION account only; seeded ON once on a free one, then data/noise_lane.json
+    decides). The one place it is called from: whatever goes wrong in it, its import included, ends here."""
+    try:
+        from .noise_lane import kick
+        return kick(now)
+    except Exception as e:  # noqa: BLE001
+        return f"error {e.__class__.__name__}"
+
+
 def of_paper_line(now, root: str | None = None) -> str | None:
     """Today's OF paper line from data/of_paper.json (plain JSON read, no numpy), else None. Never raises."""
     try:
@@ -2023,6 +2033,7 @@ def tick(now=None, ctx=None, state=None, sender=None, state_path: str = STATE_PA
         of_lane_kick(now)                    # night-of-lane-ready: the order-flow lane runner (Sim only, OFF unless switched on)
         blitz_paper_kick(now)                # day-blitzready: the BLITZ PAPER lane (never an order)
         blitz_lane_kick(now)                 # day-blitz-sim: the BLITZ practice lane (Sim only, OFF unless switched on)
+        noise_lane_kick(now)                 # night-1227: Noise band practice (Sim only)
     state = load_state(state_path) if state is None else state
     D = due(now)
     full = D["presession"] or D["weekly"]

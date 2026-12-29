@@ -5,16 +5,18 @@ rem Reads the client list the CRM saved (data\agency\clients.json, crm.json or l
 rem (already on Windows): nothing to install. The posts land in data\agency\content\<client>\<month>\.
 setlocal EnableExtensions
 cd /d "%~dp0..\.."
-where python >nul 2>&1
+set "PY=python"
+if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
 if errorlevel 1 goto :nopy
 set "MONTH=%~2"
 if "%MONTH%"=="" set "MONTH=next"
 if "%~1"=="" goto :all
-python -X utf8 agency\content\make_posts.py --id "%~1" --month %MONTH%
+"%PY%" -X utf8 agency\content\make_posts.py --id "%~1" --month %MONTH%
 goto :done
 
 :all
-python -X utf8 agency\content\make_posts.py --all --month %MONTH%
+"%PY%" -X utf8 agency\content\make_posts.py --all --month %MONTH%
 
 :done
 if errorlevel 1 goto :failed

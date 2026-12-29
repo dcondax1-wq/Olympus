@@ -12,8 +12,15 @@ set "ANS="
 set /p "ANS= Type Y then Enter to stop: "
 if /i not "%ANS%"=="Y" goto :cancel
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\stop_bot.ps1"
+if errorlevel 1 goto :notstopped
 echo.
 echo  [OK]  Stopped. Start again with START_DASHBOARD, then press Start on the dashboard.
+goto :end
+
+:notstopped
+echo.
+echo  [FIX] The bot is NOT stopped yet: read the lines above. Restart this PC and run STOP_BOT again, or
+echo        send a photo of this window to Claude.
 goto :end
 
 :cancel

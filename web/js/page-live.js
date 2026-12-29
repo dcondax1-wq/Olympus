@@ -165,7 +165,8 @@ function holdToKill(btn, fill) {
     raf = requestAnimationFrame(step);
   };
   const fire = async () => {
-    try { await api('/api/live/kill', {}); toast('KILL SWITCH fired: flattened and stopped'); } catch (e) { toast('Kill failed: ' + e.message); }
+    try { const r = await api('/api/live/kill', {}); if (r && r.ok === false) toast('Kill NOT confirmed. Flatten in NinjaTrader now.', 12000); else toast('KILL SWITCH fired: flattened and stopped'); }
+    catch (e) { toast('Kill NOT confirmed: ' + e.message + '. Flatten in NinjaTrader now.', 12000); }
     poll();
   };
   btn.onpointerdown = (e) => { e.preventDefault(); btn.setPointerCapture?.(e.pointerId); t0 = performance.now(); raf = requestAnimationFrame(step); };

@@ -27,7 +27,10 @@ $Root = Split-Path -Parent $PSScriptRoot
 if ($Remove) {
     if ($DryRun) { Write-Host "  DRY RUN - would delete the task $TaskName"; exit 0 }
     if ($env:LE_BB_T_LOG) { Add-Content -LiteralPath $env:LE_BB_T_LOG -Value "TASK REMOVE $TaskName" }
-    else { try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { } }
+    else {
+        try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
+        if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Write-Host "  [FIX] Windows did not remove the task ${TaskName}: right-click the file you opened > Run as administrator, then run it once more." -ForegroundColor Red; exit 1 }
+    }
     Write-Host "  [OK] email task $TaskName removed"
     exit 0
 }
@@ -36,7 +39,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) { Write-Host '  [FIX] python not found: the email task was not set up.'; exit 1 }
@@ -64,8 +67,7 @@ try {
     $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
     $task = New-ScheduledTask -Action $action -Trigger @($daily) -Settings $settings -Principal $principal `
         -Description "OLYMPUS: the Website Factory email autopilot (OFF until tools\bat\EMAIL_SETUP.bat + SEND EMAILS). Installed by tools\bat\EMAIL_SETUP.bat from $Root"
-    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-    Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+    Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
     Write-Host "  [OK] email task ${TaskName}: every 30 minutes (it only sends Mon-Fri 9-16 ET)"
 } catch {
     Write-Host "  [FIX] could not create the email task: $($_.Exception.Message)"

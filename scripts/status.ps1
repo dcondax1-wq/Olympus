@@ -41,7 +41,7 @@ if (-not $up) {
 $pidFile = Join-Path $Root 'logs\supervisor.pid'
 if (Test-Path -LiteralPath $pidFile) {
     $sp = [int](Get-Content -LiteralPath $pidFile -TotalCount 1)
-    Write-Host ("SUPER  : pid {0} {1}" -f $sp, $(if (Get-Process -Id $sp -ErrorAction SilentlyContinue) { 'alive' } else { 'NOT running (stale pid file)' }))
+    Write-Host ("SUPER  : pid {0} {1}" -f $sp, $(if ($sp -gt 0 -and (Get-Process -Id $sp -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(powershell|pwsh)$' })) { 'alive' } else { 'NOT running (stale pid file)' }))
 } else { Write-Host "SUPER  : no supervisor pid file" }
 
 try {

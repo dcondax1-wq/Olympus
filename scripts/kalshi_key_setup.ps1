@@ -48,7 +48,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -ErrorAction SilentlyContinue
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) {
@@ -99,7 +99,7 @@ try {
 }
 if ($pick) {
     try {
-        Move-Item -LiteralPath $pick.FullName -Destination $KeyFile -Force
+        Move-Item -LiteralPath $pick.FullName -Destination $KeyFile -Force -ErrorAction Stop
     } catch {
         Stop-WithFix 'Windows would not move the key file (is it open in another window?): close it, then double-click tools\bat\KALSHI_KEY_SETUP.bat again.'
     }
@@ -110,7 +110,8 @@ if ($pick) {
 }
 try {
     & icacls "$KeyDir" /inheritance:r /grant:r "$($env:USERNAME):(OI)(CI)F" 2>&1 | Out-Null
-} catch { }
+    if ($LASTEXITCODE -ne 0) { throw 'icacls' }
+} catch { Write-Host "  [FIX] Windows did not lock the key folder to your account ($KeyDir). The key works; send a photo of this window to Claude." -ForegroundColor Red }
 Write-Host ''
 
 # ---- 2/3 the Key ID ------------------------------------------------------------------------------------------------------

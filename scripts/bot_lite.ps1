@@ -94,7 +94,7 @@ if (Test-Server) {
     if ($DryRun) { Say "DRY RUN: would start scripts\run_bot.ps1 hidden" }
     else {
         Start-Process powershell -WindowStyle Hidden -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-WindowStyle', 'Hidden',
-            '-File', (Join-Path $Root 'scripts\run_bot.ps1')) | Out-Null
+            '-File', ('"' + (Join-Path $Root 'scripts\run_bot.ps1') + '"')) | Out-Null
         $up = $false
         for ($i = 0; $i -lt 90; $i++) { Start-Sleep -Seconds 2; if (Test-Server) { $up = $true; break } }
         if ($up) { Say-Ok "bot server started in $(if ($on) { 'LITE' } else { 'full' }) mode (it resumes the bot as you left it)" }

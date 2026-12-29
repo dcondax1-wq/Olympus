@@ -20,7 +20,8 @@ What one day is (days/YYYY-MM-DD/ on branch pc-data; the CME day 18:00 ET the ev
   pc_audit.json.gz    the last PC_SETUP report (tools/pc_setup.py: Windows hardening items + diagnostics), when <= 8 days old
   bars/<ROOT>_<tf>.csv.gz   NinjaTrader 1m / 5m bars of the day (MNQ / NQ / MES / ES)
   manifest.json       sizes, rows, what was withheld and why, code version, lanes seen
-SANITIZED (the repo may be public): every account id / name becomes its LANE (lit / atlas / b25k_2 / rapid / blitz ...; one the
+NEVER SENT TO A PUBLIC REPO (push_block, 2026-12-26): packed on the PC, not pushed, until the repo is private.
+SANITIZED as well: every account id / name becomes its LANE (lit / atlas / b25k_2 / rapid / blitz ...; one the
 PC cannot place = "acct_xxxx", a 4-hex hash), no balances / cash / net liq, no file paths, no user / computer names, no e-mails,
 never the live phrase. A last check scans every file again; a file that still holds an MFFU-style id, a known account name, an
 e-mail or a user path is WITHHELD (not pushed; the manifest says so). Size: < 5 MB a day (each file capped, the noisiest dropped
@@ -613,9 +614,46 @@ def local_files(days_dir: str, since: str) -> dict:
     return out
 
 
+# ================================================================================================ never to a public repo
+_GH_RE = re.compile(r"^(?:https?://(?:[^/@]*@)?github\.com/|ssh://git@github\.com/|git@github\.com:)([\w.-]+)/([\w.-]+?)(?:\.git)?/?$", re.I)
+_GH_API = "https://api.github.com/repos/%s/%s"
+
+
+def _anon_status(url: str) -> int:
+    """HTTP status of a GET without any sign-in (urllib sends no saved login). Raises when there is no answer."""
+    import urllib.error
+    import urllib.request
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "pc-dock"}), timeout=15) as r:
+            return int(r.status)
+    except urllib.error.HTTPError as e:
+        return int(e.code)
+
+
+def push_block(url: str, status_fn=None) -> tuple:
+    """(None, "") = this place may get the day; else (kind, why). wave 2026-12-26: a day holds the PC's trades and fills, so it
+    never goes to a repo a stranger can read. Asked before EVERY push, without a sign-in: GitHub answers 404 for a private repo,
+    200 for a public one. Fails closed: no clear answer = no push. A folder on this PC is fine. No switch overrides this."""
+    u = str(url or "").strip()
+    if os.path.isdir(u):
+        return None, ""
+    m = _GH_RE.match(u)
+    if not m:
+        return "unknown", "cannot tell whether this place is private"
+    try:
+        code = int((status_fn or _anon_status)(_GH_API % m.groups()))
+    except Exception as e:  # noqa: BLE001
+        return "unknown", f"cannot tell whether the repo is private ({e.__class__.__name__})"
+    if code == 404:
+        return None, ""
+    if code == 200:
+        return "public", "the repo is public: the day stays on this PC"
+    return "unknown", f"cannot tell whether the repo is private (GitHub answered {code})"
+
+
 # ================================================================================================ git: one orphan commit, force-with-lease
 def push(days_dir: str, url: str, now=None, git_dir: str | None = None, branch: str = BRANCH, keep: int = KEEP_DAYS,
-         g=None) -> dict:
+         g=None, status_fn=None) -> dict:
     """Rebuild branch pc-data as ONE orphan commit: the branch's days still inside `keep` + every local day (local wins), README;
     days older than `keep` dropped. --force-with-lease on the tip just read (a moved branch: re-read once). Only pc-data.
     Objects already on the remote are never sent again (the old tip is known locally). Returns {"ok", ...}. Never raises."""
@@ -626,6 +664,9 @@ def push(days_dir: str, url: str, now=None, git_dir: str | None = None, branch: 
             return {"ok": False, "error": f"refused: the dock only writes the branch '{BRANCH}', never '{branch}'"}
         if not url:
             return {"ok": False, "error": "no backup repo (update_source.json)"}
+        kind, why = push_block(url, status_fn)
+        if kind:
+            return {"ok": False, "blocked": kind, "error": why}
         g = g or dp.Git(git_dir or os.path.join(ROOT, SCRATCH_REL))
         err = dp.ensure_scratch(g)
         if err:
@@ -740,7 +781,7 @@ def flat_reason(root: str = ROOT, now=None) -> str | None:
 
 
 def run(day: str | None = None, push_it: bool = True, now=None, root: str = ROOT, work: str | None = None,
-        folder: str | None = None, url: str | None = None, git_dir: str | None = None, env=None) -> dict:
+        folder: str | None = None, url: str | None = None, git_dir: str | None = None, env=None, status_fn=None) -> dict:
     now = int(now if now is not None else time.time())
     w = work or WORK
     day = day or last_session(now)
@@ -755,11 +796,13 @@ def run(day: str | None = None, push_it: bool = True, now=None, root: str = ROOT
            "pruned_local": pruned}
     if push_it:
         u = url or os.environ.get("LE_PCDOCK_URL") or dp.backup_url(root, env)
-        r = push(days_dir, u, now=now, git_dir=git_dir)
+        r = push(days_dir, u, now=now, git_dir=git_dir, status_fn=status_fn)
         out["pushed"] = r
-        st["last_push"] = {"t": now, **{k: r.get(k) for k in ("ok", "commit", "error", "unchanged")}}
+        st["last_push"] = {"t": now, **{k: r.get(k) for k in ("ok", "commit", "error", "unchanged", "blocked")}}
         if r.get("ok"):
             st.update(done_day=max(day, st.get("done_day") or ""), fails=0, last_error=None)
+        elif r.get("blocked") == "public":              # not a failure: packed here, sent by itself once the repo is private
+            st.update(done_day=max(day, st.get("done_day") or ""), fails=0, last_error=str(r.get("error"))[:300])
         else:
             st.update(fails=int(st.get("fails") or 0) + 1, last_error=str(r.get("error"))[:300])
     st["last_run"] = {"t": now, "day": day, "bytes": out["bytes"]}
@@ -906,7 +949,8 @@ def main(argv=None) -> int:
             print(f"  [..] {k}: {v}")
         print("pushed: " + (f"yes {p.get('commit')}" + (" (no change)" if p.get("unchanged") else "") if p.get("ok") else
                             f"NO ({p.get('error')})" if p else "no (--no-push)"))
-    return 0 if not r.get("pushed") or r["pushed"].get("ok") else 1
+    p = r.get("pushed")
+    return 0 if not p or p.get("ok") or p.get("blocked") == "public" else 1
 
 
 if __name__ == "__main__":

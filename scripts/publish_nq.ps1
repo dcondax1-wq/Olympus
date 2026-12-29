@@ -38,6 +38,7 @@ $Marker = Join-Path $Home1 'no_github'
 if ($Remove) {
     if ($DryRun) { Write-Host "DRY RUN - would delete the task $TaskName and the file $Marker"; exit 0 }
     try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { }
+    if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Write-Host "  [FIX] Windows did not remove the task ${TaskName}: right-click the file you opened > Run as administrator, then run it once more." -ForegroundColor Red; exit 1 }
     if (Test-Path -LiteralPath $Marker) { Remove-Item -LiteralPath $Marker -Force -ErrorAction SilentlyContinue }
     Write-Host "[OK]  publish task $TaskName removed, GitHub-free bot mode switched off (applies at the bot's next start)."
     Write-Host '      Your Netlify / folder settings were kept. To publish once by hand: tools\bat\PUBLISH_NQ.bat'
@@ -48,7 +49,7 @@ if (-not $Python) {
     if ($env:LE_PYTHON) { $Python = $env:LE_PYTHON }
     else {
         $cmd = Get-Command python -ErrorAction SilentlyContinue
-        if ($cmd) { $Python = $cmd.Source }
+        if ($cmd) { try { $Python = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim() } catch { $Python = '' } }   # the empty Microsoft Store alias does not run: not found
     }
 }
 if (-not $Python -or -not (Test-Path -LiteralPath $Python)) {
@@ -82,8 +83,7 @@ if (-not $Now) {
         $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
         $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
             -Description "OLYMPUS: build the NQ state and site on this PC and publish it (no GitHub). Installed from $Root"
-        if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-        Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+        Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
         Write-Host "[OK]  task ${TaskName}: publishes every 15 minutes while you are signed in"
     } catch {
         Write-Host "[FIX] could not create the task: $($_.Exception.Message)"
@@ -99,7 +99,11 @@ if (-not $Now) {
 
 Write-Host ''
 Write-Host 'Publishing once now (this can take a minute)...'
-& $Python -X utf8 $Script
+& $Python -X utf8 $Script --strict
+$pubCode = $LASTEXITCODE
+if ($pubCode -ne 0) { Write-Host '[FIX] This publish did not work (the lines above say why). The last good site stays up; the next try is in 15 minutes.' -ForegroundColor Red }
 Write-Host ''
 Write-Host "Settings folder (outside the repo, never uploaded): $Home1"
+# 3 = the task is made, only this one publish failed (scripts\setup_everything.ps1 step 1c reads it); 1 = no task
+if ($pubCode -ne 0) { exit 3 }
 exit 0

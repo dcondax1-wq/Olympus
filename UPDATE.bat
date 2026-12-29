@@ -43,6 +43,7 @@ rem ---- 2. only the main branch: checked by step 4 (engine.autoupdate --pull fi
 rem ---- 3. stop the bot server (keeps the auto-resume record, so a Sim / paper bot comes back by itself)
 echo  [..] Stopping the bot server
 powershell -NoProfile -ExecutionPolicy Bypass -File "%HERE%scripts\stop_bot.ps1" -KeepAutostart
+if errorlevel 1 goto :notstopped
 
 rem ---- 4. get the new code: the auto-update's own fast-forward of main (engine/autoupdate.py --pull). Before it:
 rem ATLAS's account block goes from second_model.json to data\account_b.json, bot-made files (cache/dash, GEX/VIX,
@@ -58,8 +59,11 @@ if not defined PULLFAIL echo  [OK]  Code is up to date
 rem ---- 5. packages
 echo  [..] Installing packages (pip)
 "%PY%" -m pip install -r requirements.txt --disable-pip-version-check -q
-if errorlevel 1 echo  [FIX] pip install failed: check the internet, then run UPDATE again.
-if not errorlevel 1 echo  [OK]  Packages installed
+set "PIPFAIL="
+if errorlevel 1 set "PIPFAIL=1"
+if defined PIPFAIL set "RC=1"
+if defined PIPFAIL echo  [FIX] pip install failed: check the internet, then run UPDATE again.
+if not defined PIPFAIL echo  [OK]  Packages installed
 
 rem ---- 6. start the server again in its own window
 echo  [..] Starting the bot server in its own window
@@ -88,6 +92,11 @@ goto :end
 
 :notnow
 echo  Not updated. Best time: after 16:00 ET.
+goto :end
+
+:notstopped
+set "RC=1"
+echo  [FIX] The bot did not stop, so nothing was updated. Restart this PC, then double-click UPDATE.bat again.
 goto :end
 
 :nopython

@@ -152,7 +152,7 @@ try {
         elseif ($hbAge -gt 900) { Line '..' 'BOT' ($t + ' (market closed)') }
         elseif (-not $running -and $trading) { Line 'FIX' 'BOT' $t; $next += ,@('FIX', 'The bot is stopped during market hours: on the bot PC double-click START_BOT.bat.') }
         elseif (-not $running) { Line '..' 'BOT' $t }
-        elseif (-not $armed -and $trading) { Line 'SKIP' 'BOT' $t; $next += ,@('SKIP', 'The bot runs but is not armed: arm it in the LE START window on the bot PC (or ignore it if you want it paused).') }
+        elseif (-not $armed -and $trading) { Line 'SKIP' 'BOT' $t; $next += ,@('SKIP', 'The bot runs but is not armed, so it places no trades. Nothing to do while trading is off.') }
         else { Line 'OK' 'BOT' $t }
     }
 } catch { Line '..' 'BOT' 'not readable' }
@@ -194,7 +194,7 @@ try {
         $m = [regex]::Match("$o", '\(([^)]+)\)'); if ($m.Success) { $plan = $m.Groups[1].Value }
     }
     if (-not $plan) { Line '..' 'POWER' 'not readable on this PC' }
-    elseif ($main -and $plan -notmatch 'PC Care|High performance|Ultimate') { Line 'SKIP' 'POWER' ("plan: $plan (this PC may go to sleep)"); $next += ,@('SKIP', 'The power plan can let this PC sleep: double-click tools\bat\PC_CARE.bat.') }
+    elseif ($main -and $plan -notmatch 'PC Care|Liquidity Engine|High performance|Ultimate') { Line 'SKIP' 'POWER' ("plan: $plan (this PC may go to sleep)"); $next += ,@('SKIP', 'The power plan can let this PC sleep: double-click tools\bat\PC_CARE.bat.') }
     else { Line 'OK' 'POWER' "plan: $plan" }
 } catch { Line '..' 'POWER' 'not readable on this PC' }
 

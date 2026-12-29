@@ -14,6 +14,7 @@ Now the PC sends the whole day to the cloud every evening.
 | Where it goes | branch `pc-data` of the backup repo the PC updates from (remote `olympus`); one orphan commit, last 30 days |
 | What a day holds | trades, orders + fills, NinjaTrader order states, the OIF order log, NinjaTrader's own log (orders / executions), the bot's risk log, filtered server log, Brain / held-back decisions, risk monitors + records still open, 1m / 5m bars |
 | Privacy | every account = its lane (lit / atlas / b25k_2 / rapid / blitz; unknown = acct_xxxx), no balances, paths, e-mails, user or computer names, never the phrase; a last check withholds any file that still leaks |
+| Public repo | **Nothing is sent while the repo is public** (2026-12-26): asked before every push, no clear answer = no push. The days stay in `logs/pc_dock/days/` (30 days) and go up by themselves after the repo is made private. If the repo is ever made public again, delete branch `pc-data` first |
 | Size | each file <= 1.5 MB, a day < 5 MB (noisiest files dropped first, the manifest says what) |
 
 Cloud: `python tools/pc_data.py` (list), `python tools/pc_data.py --day 2026-12-02` (the day), `--file oif.log.gz`, `--grep stop`, `--out DIR`.

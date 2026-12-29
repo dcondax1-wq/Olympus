@@ -130,7 +130,7 @@ function Find-Python {
     if ($Python) { return $Python }
     if ($env:LE_PYTHON) { return $env:LE_PYTHON }
     $cmd = Get-Command python -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($cmd) { return $cmd.Source }
+    if ($cmd) { try { $r = "$(& $cmd.Source -c 'import sys; print(sys.executable)' 2>$null | Select-Object -Last 1)".Trim(); if ($r) { return $r } } catch { } }   # the empty Microsoft Store alias does not run
     return $null
 }
 function Task-Exists([string]$Name) {
@@ -190,6 +190,7 @@ $script:Ts = Find-Tailscale
 
 # ------------------------------------------------------------------------------------------------ undo
 if ($Remove) {
+    $left = $false
     Write-Host '  UNDO: the private link and its site task (Tailscale stays installed and signed in)'
     if ($script:Ts) {
         $st = TS-Json @('status', '--json')
@@ -198,7 +199,8 @@ if ($Remove) {
         $px = Serve-Proxy $sc $dns
         if ($dns -and $px -and (Our-Proxy $px)) {
             & $script:Ts serve --https=443 off | Out-Host
-            Line 'OK' "private link https://$dns/ turned off"
+            if ($LASTEXITCODE -eq 0) { Line 'OK' "private link https://$dns/ turned off" }
+            else { $left = $true; Line 'FIX' "the private link https://$dns/ is still ON: open Tailscale, sign in, then double-click tools\bat\UNDO_LIVE_LINK.bat again" }
         } elseif ($px) {
             Line 'SKIP' "https://$dns/ points at $px (not the bot server): left as it was"
         } else {
@@ -208,14 +210,15 @@ if ($Remove) {
         Line 'OK' 'Tailscale is not installed: no link to turn off'
     }
     if (Task-Exists $TaskName) {
-        if (-not (TLog "TASK REMOVE $TaskName")) { try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction SilentlyContinue } catch { } }
-        Line 'OK' "task $TaskName removed"
+        if (-not (TLog "TASK REMOVE $TaskName")) { try { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false -ErrorAction Stop; Line 'OK' "task $TaskName removed" } catch { $left = $true; Line 'FIX' "task $TaskName is still there ($($_.Exception.Message)): right-click tools\bat\UNDO_LIVE_LINK.bat > Run as administrator" } }
+        else { Line 'OK' "task $TaskName removed" }
     } else {
         Line 'OK' "no task $TaskName"
     }
     foreach ($f in @($ChartSwitch, $PairPage)) { if (Test-Path -LiteralPath $f) { Remove-Item -LiteralPath $f -Force -ErrorAction SilentlyContinue } }
     Line 'OK' 'the live chart on the phone is off'
     if (Test-Path -LiteralPath $LinkFile) { Remove-Item -LiteralPath $LinkFile -Force -ErrorAction SilentlyContinue }
+    if ($left) { Line 'FIX' 'not everything is off (the red line above). The bots were not touched.'; exit 1 }
     Line 'OK' 'done. The bots were not touched.'
     exit 0
 }
@@ -353,8 +356,7 @@ if (Task-Exists $PublishTask) {
                 $principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
                 $task = New-ScheduledTask -Action $action -Trigger @($daily, $logon) -Settings $settings -Principal $principal `
                     -Description "OLYMPUS: rebuild the phone site on this PC for the private live link (builds only, sends nothing). Installed from $Root"
-                if (Get-ScheduledTask -TaskName $TaskName -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $TaskName -Confirm:$false }
-                Register-ScheduledTask -TaskName $TaskName -InputObject $task | Out-Null
+                Register-ScheduledTask -TaskName $TaskName -InputObject $task -Force -ErrorAction Stop | Out-Null
                 $made = $true
             } catch {
                 Line 'SKIP' "could not create the task $TaskName ($($_.Exception.Message)): the live numbers still work"

@@ -116,7 +116,7 @@ function global:Register-ScheduledTask {
     [CmdletBinding()]
     param([Parameter(Mandatory = $true, Position = 0)][string]$TaskName, [Parameter(Mandatory = $true)][object]$InputObject, [switch]$Force, [string]$TaskPath)
     if ($env:LE_T_TASK_DENY -eq '1' -and -not $env:LE_T_ELEVATED) { throw "Access is denied." }
-    if (Microsoft.PowerShell.Management\Test-Path -LiteralPath (_T-TaskFile $TaskName)) { throw "Cannot create a file when that file already exists." }
+    if (-not $Force -and (Microsoft.PowerShell.Management\Test-Path -LiteralPath (_T-TaskFile $TaskName))) { throw "Cannot create a file when that file already exists." }
     $InputObject | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (_T-TaskFile $TaskName)
     _T-Log 'Register-ScheduledTask' @($TaskName)
     [pscustomobject]@{ TaskName = $TaskName; State = 'Ready' }

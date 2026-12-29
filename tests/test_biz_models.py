@@ -203,7 +203,7 @@ def test_day():
     labels = set(re.findall(r"(?m)^:(\w+)", txt))
     check("f. tools/bat/AGENCY_DAY.bat: CRLF, ASCII, every goto label exists, first run copies the example settings and opens Notepad, then runs agency.day",
           b"\r\n" in raw and b"\n" not in raw.replace(b"\r\n", b"") and set(re.findall(r"goto :(\w+)", txt)) <= labels
-          and 'copy /y "agency\\config.example.json" "agency\\config.json"' in txt and "python -X utf8 -m agency.day %*" in txt and not re.search(r"curl|Invoke-WebRequest|powershell", txt, re.I))
+          and 'copy /y "agency\\config.example.json" "agency\\config.json"' in txt and '"%PY%" -X utf8 -m agency.day %*' in txt and not re.search(r"curl|Invoke-WebRequest|powershell", txt, re.I))
 
 
 def test_browser():
