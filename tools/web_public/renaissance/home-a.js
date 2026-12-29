@@ -55,7 +55,7 @@ function nowLine(m, tasks, bot, by, past, hand) {
   if (left === 0 && past) return { t: `${n1(need, 'account')} needed a trade today`, s: `The PC was silent at ${by.replace(/ /g, '\u00a0')}, the last time to start the bot. See the accounts.`, href: 'mffu.html', area: 'trading', tone: 'bad' };
   /* a silent PC on a deadline day: the deadline is the news, the silence is the reason */
   if (pc.state === 'down' && !pc.planned && (left === 0 || left === 1)) return { t: `${n1(need, 'account')} need${need === 1 ? 's' : ''} a trade ${left ? 'tomorrow' : 'today'}`, s: `The PC is silent.${by ? ' ' + startBy(by, min) : ''}`, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
-  if (pc.state === 'down' && !pc.planned) return { t: pc.label || 'PC silent', s: pc.sub || 'No word from the PC', href: '../nq/pchealth.html', area: 'trading', tone: 'bad' };
+  if (pc.state === 'down' && !pc.planned) { const pl = pc.label || 'PC silent', ps = pc.sub || 'No word from the PC'; return { t: pl, s: ps.startsWith(pl + ' · ') ? ps.slice(pl.length + 3).replace(/^\w/, (c) => c.toUpperCase()) : ps, href: '../nq/pchealth.html', area: 'trading', tone: 'bad' }; }
   if (at && num(at.toGo) != null && at.toGo <= 0) return { t: 'ATLAS can ask for its first payout', s: 'See the payout line', href: '../nq/payouts.html', area: 'money', tone: '' };
   if (k7 && k7.hard) {
     if (left <= 4) {

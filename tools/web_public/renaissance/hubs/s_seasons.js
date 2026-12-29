@@ -2,8 +2,8 @@
  * inside. A tooth IS the gap between that label and an average one (nq/hubs/seasons.json), measured in units of luck: the glass ring round each
  * dial is the largest gap 95 of 100 shuffled calendars give, the same thickness everywhere. A tooth inside the glass is luck; one that leaves it
  * is lit. The dial you use turns so that your pick stands under the mark at the top. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=11';
-import { GLSL, lines, filmed } from './filmkit.js?v=5';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
+import { GLSL, lines, filmed } from './filmkit.js?v=6';
 
 const TAU = Math.PI * 2, LONG = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', May: 'May', Jun: 'June', Jul: 'July', Aug: 'August', Sep: 'September', Oct: 'October', Nov: 'November', Dec: 'December' };
 const RINGS = ['hour', 'month', 'weekday'], GEO = { hour: { r: 25, u: 1.35, lab: 18.7, fs: 1.95 }, month: { r: 14.7, u: 1.2, lab: 11.1, fs: 1.72 }, weekday: { r: 7.3, u: 1.05, lab: 3.9, fs: 1.6 } };

@@ -78,7 +78,7 @@ export function tag(html, color, side) {
 export function boot(mod) {
   const canvas = DOC.getElementById('hubGl');
   const S = { mod, renderer: null, composer: null, bloom: null, built: null, stop: null, dead: false, frames: 0, t: 0, w: 1, h: 1, dpr: 1 };
-  W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S), info: () => { const r = S.renderer; if (!r) return null; const i = r.info; i.autoReset = false; i.reset(); S.composer.render(0.016); const o = { calls: i.render.calls, tris: i.render.triangles }; i.autoReset = true; return o; } };
+  W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S), info: () => { const r = S.renderer; if (!r) return null; const i = r.info; i.autoReset = false; i.reset(); S.composer.render(0.016); const o = { calls: i.render.calls, tris: i.render.triangles, heap: S.heap || 0, most: S.most || 0 }; i.autoReset = true; return o; } };
   // owner 12-19: the OS "reduce motion" switch only calms a hub (it still moves, at full quality: 12-19 PM); Olympus's own effects-off or ?still=1 stops it
   const calm = reduced() || (tier() === 'off' && (P() && P().why) === 'reduced-motion');
   const still = (tier() === 'off' && !calm) || Q.get('still') === '1';
@@ -92,7 +92,7 @@ export function boot(mod) {
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
     fold(S);                                                            // team-1225: a phone shows one sentence first, the rest behind More
-    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=2').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
+    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=3').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
     strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));
@@ -285,6 +285,12 @@ function place(S, tags, cam, dt) {
     if (vis) { if (g.w == null || g.Lbw == null) measure(g); on.push(g); g.Li = i; } else { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } g.Lc = null; }
   });
   on.sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0) || a.Li - b.Li);
+  /* a phone with labels in a heap (three or more pairs would touch where they belong): the four most important stay, the rest answer a tap */
+  if (S.w < 600 && dt && now - (S.crowdAt || 0) > 700) {
+    S.crowdAt = now; let k = 0; const own = on.map((g) => ({ x: (g.el.classList.contains('is-r') ? g.Lpx - g.w + 3 : g.Lpx - 3) + g.Lbx, y: g.Lpy - 7 + g.Lby, w: g.Lbw, h: g.Lbh }));
+    for (let i = 0; i < own.length; i++) for (let j = 0; j < i; j++) if (clash(own[i], own[j], 0)) k++;
+    S.heap = k; S.most = on.length > 4 && k >= (S.most ? 2 : 3) && !DOC.querySelector('.fk-lab[aria-pressed="true"]') ? 4 : 0;
+  } else if (S.w >= 600) S.most = 0;
   const keep = buttons(S).map((k) => ({ x: k.l, y: k.t, w: k.r - k.l, h: k.b - k.t })), done = []; let d = '';
   for (const k of [hintBox(S), askBox(S)]) if (k) keep.push({ x: k.l, y: k.t, w: k.r - k.l, h: k.b - k.t });
   for (const g of on) {
@@ -295,7 +301,7 @@ function place(S, tags, cam, dt) {
     const m = g.under ? GAP + 6 : GAP; let c = g.Lc, q = c == null ? null : spot(c);
     if (q && !free(q, GAP - 3)) q = null;
     if (q && c && now - g.LcAt > 1500) { const p = spot(0); g.LcAt = now; if (free(p, GAP + 4)) { q = p; c = 0; } }
-    for (let k = 0; !q && k < 12; k++) { const p = spot(k); if (free(p, m)) { q = p; c = k; g.LcAt = now; } }
+    if (S.most && done.length >= S.most) q = null; else for (let k = 0; !q && k < 12; k++) { const p = spot(k); if (free(p, m)) { q = p; c = k; g.LcAt = now; } }
     const under = !q;
     if (q) {
       g.Lc = c; done.push(q);

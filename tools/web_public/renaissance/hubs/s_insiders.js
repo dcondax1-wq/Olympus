@@ -2,8 +2,8 @@
  * glass is ONE real filing (SEC Form 4) of the 12 months up to the slider's day, oldest at the bottom. Red = the filing says shares were sold, green = bought on the
  * open market, grey = everything else (stock pay, tax, gifts). So a stack's height is how many reports, its red is how much of that was selling, and
  * the red bands are when. Data: nq/hubs/insiders.json. No names of people, no dollar amounts: the source this page can read has neither. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
-import { GLSL, filmed, sheet } from './filmkit.js?v=5';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
+import { GLSL, filmed, sheet } from './filmkit.js?v=6';
 import { $, el, day, mon, made, list, follow, luck, svg, rested } from './s_shortkit.js?v=1';
 
 const DAY = 864e5, D0 = (s) => Date.parse(s + 'T12:00:00Z'), iso = (t) => new Date(t).toISOString().slice(0, 10), n0 = (x) => x.toLocaleString('en-US');

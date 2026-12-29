@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-29 00:07 ET",
+ "built": "2026-12-29 00:34 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-28",
@@ -191,16 +191,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 78,
+  "n": 200,
   "items": [
+   "Versions and knowledge graph for the Agency landing",
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "hub strip test: oddsboard is a hub file, not an account board",
-   "Trading night 12-28: report, all lane research, tested list, state",
-   "Scout hub keeps its age line in the top bar; strip test knows the local-trades file",
-   "Night team 2: short map lines, the hint check, STATE",
-   "Release days: one mixing desk, a fader for each of the 164 releases, instead of a burst of threads",
-   "Growth rings: one cut tree trunk, a side for each trade and a ring for each year, instead of..."
+   "Site data after the second hubs publish (v455)",
+   "Home: a silent PC is said once, not twice",
+   "Versions for the Agency landing",
+   "Agency: shop drafts held back at publish, lead file on roofers without names",
+   "Agency tab: report names the versions that were checked"
   ]
  },
  "next": {

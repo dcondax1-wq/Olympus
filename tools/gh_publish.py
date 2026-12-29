@@ -202,6 +202,10 @@ def main(argv=None):
         return 1
     from tools import site_privacy
     site = os.path.join(WORK, "site")
+    from agency.nightly import hold      # drafts made for a real shop stay off the site until the owner's yes to that shop
+    held = hold.strip(site)
+    if held:
+        print(f"[hold] {len(held)} shop drafts kept off the site")
     dc = os.path.join(site, "datacity")
     for base, _, files in os.walk(dc):
         for f in files:

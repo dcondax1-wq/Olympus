@@ -2,10 +2,10 @@
  * noon at the top, midnight at the bottom, New York time. Seven rings of steel batons = the seven weekdays (Monday outside, Sunday inside);
  * a baton's height = how far bitcoin usually moves in that hour. Bare steel = its direction is luck. Only an hour that beat luck is lit.
  * The slider turns the hand; the thin second hand runs on real time. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=11';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { filmed } from './filmkit.js?v=5';
-import { phone, sentence, rows, print, patch, day, hour, sg, FONT } from './nh_kit.js?v=1';
+import { filmed } from './filmkit.js?v=6';
+import { phone, sentence, rows, print, patch, day, hour, sg, FONT } from './nh_kit.js?v=2';
 
 const TAU = Math.PI * 2, R0 = 1.32, DR = 0.37, LIT = '#FF7A52', LUME = new THREE.Color(1.0, 0.17, 0.05);
 const ang = (h) => (h - 12) / 24 * TAU, pol = (r, a, y = 0) => new THREE.Vector3(Math.sin(a) * r, y, -Math.cos(a) * r);

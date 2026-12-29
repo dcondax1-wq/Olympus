@@ -1,5 +1,5 @@
 /* Wave 12-26, lane d-leverage: small helpers the two hubs share (month names, the 'what followed' bars). No data is read here. */
-import { H } from './hubs.js?v=11';
+import { H } from './hubs.js?v=12';
 export const $ = (id) => document.getElementById(id);
 export const mon = (s) => H.MON[+s.slice(5, 7) - 1] + ' ' + s.slice(0, 4);
 export const sg = (x, d = 0) => (x < 0 ? '−' : '+') + Math.abs(x).toFixed(d);

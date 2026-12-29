@@ -9,7 +9,7 @@
  * tube with a light running along it, TIPS real yields as a teal curtain under today's curve (its height = the inflation priced in),
  * the 2s10s in plain words (inverted / steepening / flattening), a live countdown to the next Fed statement (2 PM ET) with NQ's usual
  * 2-4 PM move on Fed days, and 'the curve says ...' as the Today line. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop, mirror, ribbon } from './film.js?v=1';
 
 const W = 9, D = 15, HS = 5.6, DOC = document;
