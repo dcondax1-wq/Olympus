@@ -15,12 +15,12 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i)
 `;
 const GEO = `layout(location=0)in vec3 aP;layout(location=1)in vec3 aN;layout(location=2)in vec3 aT;layout(location=3)in vec4 aI;layout(location=4)in vec2 aJ;
 uniform mat4 FM;uniform float FLY,SET;
-const float SA=${SA.toFixed(6)},CA=${CA.toFixed(6)},EX=${EX},LEN=${LEN.toFixed(4)},TH=${T};
+const float SA=${SA.toFixed(6)},CA=${CA.toFixed(6)},EX=${EX},LEN=${LEN.toFixed(4)},TH=${T},LS=${L.toFixed(3)};
 vec3 onr(vec3 r){return vec3(r.x,r.y*SA+r.z*CA,-r.y*CA+r.z*SA);}
 void place(out vec3 w,out vec3 n,out vec3 q,out vec3 home){
  if(aT.z>.5){w=home=aP;n=aN;q=vec3(aT.xy,0.);return;}
  float t=TH*(1.+.65*step(.52,fract(aJ.x*7.3))),lip=.05*fract(aJ.x*3.1)-.01;                              // some are double thick, none line up perfectly
- q=vec3(mix(aI.x+.012,aI.y-.012,aP.x),aP.y*LEN,aP.z);
+ q=vec3(mix(aI.x+.012,aI.y-.012,aP.x),min(aP.y*LEN,LS-aI.z*EX+lip-.02),aP.z);
  float air=clamp((aI.w-SET)/26.,0.,1.);
  vec3 r=vec3(q.x,aI.z*EX-lip+q.y,TH*1.85*(1.-aP.y)+aP.z*mix(t,TH*.8,aP.y));home=onr(r);r.z+=air*air*7.;
  w=onr(r);vec3 m=aN;m.y-=0.;m=normalize(vec3(m.x,m.y,m.z)+vec3(0.,-.14,0.)*step(.5,aN.z));n=onr(m);
@@ -53,7 +53,7 @@ void main(){
  if(m<.5){                                                                                              // a shingle: its own picture; what the next course will hide mirrors what shows
   float s=vJ.x,v=q.y/EX,nx=step(vI.w+15.5,N)*(1.-FLY),vv=nx>.5||v<.86?v:.86-(v-.86)*.86,g=h1(floor(q*vec2(92.,92.)+s*50.)),ed=min(q.x-vI.x,vI.y-q.x),head=smoothstep(.96,1.02,v);
   vec3 w=vR+UP*(vv-v)*EX;c=mix(pic(TS,w),pic(TL,w),lt);float L=dot(c,vec3(.3,.5,.2));
-  float now=step(N0-.5,vI.w);mine=now;c=mix(c,(vec3(1.,.205,.120)*mix(3.4,1.75,DAY)*L+vec3(.030,.006,.004))*(.86+.30*fract(s*17.3)),now*.92);
+  float now=step(N0-.5,vI.w);mine=now;L=mix(L,mix(.040,.20,DAY),.45);c=mix(c,(vec3(1.,.205,.120)*mix(4.5,1.75,DAY)*L+vec3(.030,.006,.004))*(.86+.30*fract(s*17.3)),now*.92);
   c*=(1.+((g-.5)*.46+(h1(floor(q*46.+s*9.))-.5)*.30)*fine)*(1.-.42*head*(1.-nx));float nail=0.;for(int k=0;k<2;k++){vec2 d=vec2(q.x-mix(vI.x,vI.y,.22+.56*float(k)),q.y-EX*1.16);nail=max(nail,smoothstep(.034+fw,.024,length(d)));}
   c=mix(c,mix(vec3(.42,.36,.37),vec3(.62,.64,.68),DAY),nail*(1.-nx));
   c*=mix(1.,(.42+max(dot(n,KD),0.))/(.42+max(dot(NR,KD),0.)),max(FLY,step(.5,vI.w-SET)));c*=1.+FLY*mix(.75,.30,DAY);
@@ -90,7 +90,7 @@ const FQ = `#version 300 es
 ${LIB}out vec4 O;uniform sampler2D TK;uniform vec2 R;uniform vec4 SV,WN,FD,SC;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,U;uniform vec3 BG;                     // SV: where the horizon is on the screen, how many pixels a unit has; WN: the window the picture shows
 ${GRADE}
 void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),s=vec2(px.x-SV.x,SV.y-px.y)/SV.z,u=(s-WN.xz)/(WN.yw-WN.xz);vec3 c=pow(texture(TK,vec2(u.x,1.-u.y)).rgb,vec3(2.2));
- c+=c*LITS*(1.-DAY)*1.6*smoothstep(.10,.30,c.r)*step(s.y,.05);c*=mix(vec3(1.),vec3(.50,.52,.80),(1.-DAY)*smoothstep(-.02,-.07,s.y));c=grade(c,step(.012,s.y));
+ c+=c*LITS*(1.-DAY)*1.6*smoothstep(.10,.30,c.r)*step(s.y,.016);c*=mix(vec3(1.),vec3(.50,.52,.80),(1.-DAY)*smoothstep(-.02,-.07,s.y));c=grade(c,step(.012,s.y));
  float lo=smoothstep(.62,1.,HR),st=max(RAIN,SNOW*.8);
  {float cs=R.x/max(18.,R.x/(54.*U));vec2 ce=floor(px/cs);vec2 h=vec2(fract(sin(dot(ce,vec2(127.1,311.7)))*43758.5),fract(sin(dot(ce,vec2(269.5,183.3)))*24634.6));float br=fract(sin(dot(ce,vec2(419.2,371.9)))*31415.9);c+=step(.62,br)*smoothstep(.055,.0,length(px/cs-ce-.1-.8*h))*(br-.5)*1.1*lo*(1.-DAY)*(1.-st)*smoothstep(.14,.34,s.y);}
  // his words stand on this side of the sky: it is calmer there

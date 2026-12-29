@@ -166,9 +166,9 @@ h = Heap(); [h.box(O3(-E, k * 1.32 + .02, .012), EU * 2 * E, EV * .9, EH * .016)
 h = Heap(); fr = lambda x: x - math.floor(x); I = G['I']
 for i in range(0, len(I), 6):
     a, b, r_, k, x, kind = I[i:i + 6]; t = T * (1 + .65 * (1 if fr(x * 7.3) >= .52 else 0)); lip = .05 * fr(x * 3.1) - .01; P = []
-    n = len(h.V); tw = (R.random() - .5) * .010
+    n = len(h.V); tw = (R.random() - .5) * .010; ln = min(LEN, L - r_ * EX + lip - .02)
     for c in range(8):
-        px, py, pz = c & 1, c >> 1 & 1, c >> 2 & 1; h.V.append(tuple(O3(a + .012 + (b - a - .024) * px, r_ * EX - lip + py * LEN, T * 1.85 * (1 - py) + pz * (t * (1 - py) + T * .8 * py) + tw * (px - .5))))
+        px, py, pz = c & 1, c >> 1 & 1, c >> 2 & 1; h.V.append(tuple(O3(a + .012 + (b - a - .024) * px, r_ * EX - lip + py * ln, T * 1.85 * (1 - py) + pz * (t * (1 - py) + T * .8 * py) + tw * (px - .5))))
     for f in BOX: h.F.append([n + j for j in f]); h.a.append(x); h.b.append(fr(x * 13.7 + .31)); h.U += [(0, 0)] * 4
 h.done('shingles', shing, 'full')
 h = Heap(); u = -E - .10

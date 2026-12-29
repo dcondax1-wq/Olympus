@@ -13,6 +13,9 @@ def no_purple(im, k, sky=False):                                                
     if sky:
         y0, y1 = sky; t = y1 - (y1 - y0) * (np.arange(h) + .5) / h; u = np.clip((t - .05) / .24, 0, 1); u = (u * u * (3 - 2 * u))[:, None, None]; a = a * (1 - u + u * np.array([.60, .86, .94], 'f') * (.74 if y0 > -.3 else .95))
     m = np.maximum(np.minimum(a[..., 0], a[..., 2]) - a[..., 1], 0); a = a.copy(); a[..., 1] += m * k; a[..., 2] -= m * .25 * k; return Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8'))
+def green(im):                                                                      # no gold either: a lawn in the sun turns khaki, this keeps it grass
+    a = np.asarray(im.convert('RGB'), 'f') / 255; y = np.clip(np.minimum(a[..., 0], a[..., 1]) - a[..., 2], 0, 1) * np.clip((a[..., 1] - a[..., 0] + .06) / .06, 0, 1)
+    a = a.copy(); a[..., 0] -= y * .62; a[..., 1] -= y * .05; a[..., 2] += y * .20; return Image.fromarray((np.clip(a, 0, 1) * 255).astype('uint8'))
 def roof(pose, size):                                                               # the slope, as this camera sees it
     A = G['A']; yaw, el, D = WIN[pose]['cam']; aim = (0, G['RY'] * .46, G['RZ'] * .5); eye = (aim[0] + D * math.sin(yaw), aim[1] + D * math.sin(el), aim[2] + D * math.cos(yaw)); x0, x1, y0, y1 = WIN[pose]['house']; P = []
     for u, v, h in ((-6.4, -.5, .2), (6.4, -.5, .2), (6.4, G['L'] + .7, .4), (-6.4, G['L'] + .7, .4)):
@@ -21,7 +24,7 @@ def roof(pose, size):                                                           
 for f in sorted(os.listdir(I)):
     if not f.endswith('.png'): continue
     pose, li, ly = f[:-4].split('-'); im = Image.open(f'{I}/{f}')
-    if ly == 'back': im = im.convert('RGB'); im = ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.7)).enhance(1.06) if li == 'day' else no_purple(im, .75, (-.36, .72) if pose == 'phone' else (-.27, .42)); q = 74
+    if ly == 'back': im = im.convert('RGB'); im = green(ImageEnhance.Contrast(ImageEnhance.Color(im).enhance(1.7)).enhance(1.06)) if li == 'day' else no_purple(im, .75, (-.36, .72) if pose == 'phone' else (-.27, .42)); q = 74
     else: im = grow(im.convert('RGBA')); im = no_purple(im, .65) if li == 'eve' else im; q = 76 if ly in ('full', 'lit') else 74
     if ly in ('felt', 'full'): im = Image.composite(im, im.resize((24, 24), 3).filter(ImageFilter.GaussianBlur(3)).resize(im.size, 3), roof(pose, im.size))
     n = f"{'wide' if pose == 'mac' else pose}-{'day' if li == 'day' else 'eve'}-{ly}.webp"; im.save(f'{O}/{n}', quality=q, method=6); b = os.path.getsize(f'{O}/{n}'); tot += b; print(n, im.size, b // 1024, 'KB')

@@ -1,6 +1,23 @@
 # Agency page: roofers, and one job (lane ag-page, night 12-28)
 
-**What he gets:** he opens Agency and sees one roofer, why to call them today, and one button. Under it is a roof that his calls build: every call he logs lays one shingle, today's are coral, 15 chalk boxes are today's goal, 200 finish the roof. A signed client finishes it at once.
+**What he gets:** he opens Agency and sees one roofer, why to call them today, and one button. Under it is a real-looking house in Frederick whose roof his calls build: every call he logs lays one shingle, today's are red, 15 chalk boxes are today's goal, 200 finish the roof. A signed client finishes it at once and the lights come on in the house.
+
+## Round two (pictures: `states-phone.webp`, `states-mac.webp`, `moment.webp`, `day-one.webp`)
+**Better or worse than ca5480146?** Better. The first version was a flat strip; this is a house he can almost touch, and day one now looks like a roof about to be built.
+
+| Asked | Now |
+|---|---|
+| Day one, 0 calls | bare boards in evening or morning light, the coming shingles drawn on them in chalk, felt rolled out, a ladder, the first shingle in the air over its place |
+| Day one without names | "Open your call sheet", one line on where the file is, and the button opens the phone's own file picker: two taps. "Get it" explains how to get the file |
+| Depth | the house, town and sky are our own film renders (Blender), painted onto a live 3D house: the shingles, their shadows, the ladder and the camera are real 3D. It leans when he scrolls. Rain, snow, wet shingles, stars and the hour come from the real forecast and clock |
+| The moment | the shingle lifts, drops, two nails, dust, light along the row: about 1.1 s, and the next call can be opened while it falls. The 15th closes the chalk line, 50 / 100 / 150 send light over the roof and birds up, a client finishes the roof and lights the windows. "Wants to see it" glows |
+| Intro | gone since ca5480146 |
+| JARVIS button | clear of today's row at 390 |
+| "Checking the bot..." | hidden until the bot light knows its answer |
+| Empty right half on the Mac | the house stands there |
+| No 3D, or the phone takes the drawing away, or the pictures never load | a still of the same house (8 small files), everything else works |
+
+**The film recipe is saved** in `film/`: `geo.cjs` hands the page's own 3D shapes to `scene.py`, so the pictures fit the live roof exactly. If the house shape in `agency-roof.js` changes, render again (about 20 minutes on 4 processors, free tools). Borrowed parts are free (CC0) and named in `roof/credits.json`.
 
 ## What was wrong with the old tab (`before.webp`)
 | Seen at 390 and 1440, dark and light | |
@@ -18,7 +35,7 @@
 | B. A storm gauge | no | a good tool, but it is left over from the heating version and shows the weather, not his work |
 | C. The storm-hit house | no | it is already the sample he shows roofers; twice is once too many |
 
-## What is on the page (`phone.webp`, `mac.webp`, `whole-page.webp`)
+## What is on the page (`phone.webp`, `mac.webp`, `whole-page.webp` show round one below the first screen)
 1. **Who and why:** the name, town and miles, what is wrong with their website, and one reason for today: wind or rain in the live forecast, or the season.
 2. **Call:** his words in big type, what to look at first, the number, answers to eight pushbacks, one tap for how it went, undo. "Wants to see it" asks which day he stops by, "Call back later" asks which day they want, up to March.
 3. **Show them this:** the storm sample, playing. One tap to open it, one to put their name on a page.
