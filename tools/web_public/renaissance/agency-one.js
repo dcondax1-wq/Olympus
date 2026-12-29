@@ -110,7 +110,7 @@ function sheet(s, practice) {
   else if (practice) { const b = el('button', 'hs-btn', 'Done'); b.type = 'button'; b.dataset.main = ''; b.onclick = () => box.close(); acts.append(b); }
   else if (s.phone) acts.append(link('Look them up', maps(s), { out: true }), live ? link('Call ' + phone(s.phone), 'tel:+1' + s.phone, { main: true }) : el('span', 'a1-num', phone(s.phone)));
   else acts.append(link('Find their number', maps(s), { main: live, out: true }));
-  if (first && !practice && s.web) acts.insertBefore(link('Open their website', s.web, { out: true }), acts.lastChild);
+  if (first && !practice && s.web) acts.insertBefore(link('Their website', s.web, { out: true }), acts.lastChild);
   const R = show ? [['sent', 'I showed them'], ['yes', 'They signed'], ['later', 'Call back later'], ['no', 'Not interested']] : st.stage === 'ask' ? [['yes', 'They signed'], ['later', 'Call back later'], ['none', 'No answer'], ['no', 'Not interested']] : [['none', 'No answer'], ['later', 'Call back later'], ['show', 'Wants to see it'], ['no', 'Not interested']];
   const quiet = !live && !show, late = $('ac-late'); late.hidden = !quiet || !!practice; late.onclick = () => { late.hidden = true; $('ac-res').hidden = $('ac-never').hidden = false; };
   $('ac-res').hidden = $('ac-never').hidden = quiet || !!practice;
