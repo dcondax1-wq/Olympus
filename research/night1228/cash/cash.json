@@ -1,5 +1,5 @@
 {
- "made": "2026-12-29T03:52:52+00:00",
+ "made": "2026-12-29T03:55:24+00:00",
  "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Bank rows use the slow end: time to meet the rule plus the longest payout time, so most show $0 by day 60. One paycheck cannot feed four offers: see bank_plan. Nothing here needs a loan or a bet.",
  "rows": [
   {
@@ -375,6 +375,52 @@
    "longest_payout_wait": "60 days"
   },
   {
+   "id": "webull-160",
+   "name": "Webull through Finder: $160 gift card (no paycheck, $1,000 locked until March)",
+   "kind": "new customer gift card",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 75,
+   "hours": 1,
+   "upfront_usd": 1000,
+   "chance_pct": 55,
+   "needs": [
+    "Never had a Webull account",
+    "$1,000 you will not need before Mar 10, 2027"
+   ],
+   "risk": "Not quick: the card comes by Mar 10. The $1,000 stays yours but is locked. EITHER this OR Coinbase: the terms do not allow both. Webull is a trading app: no trade is needed, so make none. $100 to $999 pays only $20. Finder earns money when people open accounts.",
+   "steps": [
+    "Join Finder free, log in, and open Webull only through its link, with the same name and email",
+    "Send one first deposit of $1,000 early enough to settle by Jan 8",
+    "Leave it alone until the card comes, by Mar 10"
+   ],
+   "deadline": "2027-01-08",
+   "source": [
+    {
+     "t": "Finder and Webull offer terms, read",
+     "u": "https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Webull (the company's own site, not read)",
+     "u": "https://www.webull.com/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Date list and a check of the steps.",
+   "owner_does": "Opens the account and moves the money. Claude never does.",
+   "tax": "A gift card reward can count as income: write it down.",
+   "seen_before": false,
+   "needs_paycheck": false,
+   "either_or": [
+    "webull-160",
+    "coinbase-100"
+   ],
+   "reward_net_usd": 160
+  },
+  {
    "id": "tech-help",
    "name": "Tech help at home for neighbors ($50 a visit)",
    "kind": "service",
@@ -626,6 +672,53 @@
    "seen_before": false
   },
   {
+   "id": "coinbase-100",
+   "name": "Coinbase through Finder: $100 gift card (no paycheck, needs one crypto trade)",
+   "kind": "new customer gift card",
+   "usd30_low": 0,
+   "usd30_likely": 0,
+   "usd30_high": 0,
+   "usd60_likely": 0,
+   "days_to_cash": 85,
+   "hours": 1,
+   "upfront_usd": 260,
+   "chance_pct": 50,
+   "needs": [
+    "Never had a Coinbase account",
+    "$260 you will not need before Mar 22, 2027",
+    "Your own yes to one crypto trade"
+   ],
+   "risk": "Needs ONE crypto trade, and you said no trades: skip it unless you decide otherwise. About $94 after fees, less if the price drops while you hold it. Not quick: the card comes by Mar 22 and the money is locked until then. EITHER this OR Webull.",
+   "steps": [
+    "Join Finder free, log in, and open Coinbase only through its link by Jan 8",
+    "Within 15 days make one first trade of $250 or more, fees included",
+    "Sell back to dollars inside Coinbase and leave it there until Mar 22"
+   ],
+   "deadline": "2027-01-08",
+   "source": [
+    {
+     "t": "Finder and Coinbase offer terms, read",
+     "u": "https://www.finder.com/cryptocurrency/finder-coinbase-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Finder offer page (found by the 'small' lane)",
+     "u": "https://www.finder.com/cryptocurrency/finder-x-coinbase-reward-offer",
+     "checked": "2026-12-28"
+    }
+   ],
+   "claude_does": "Date list and a check of the steps.",
+   "owner_does": "Opens the account and moves the money. Claude never does.",
+   "tax": "A gift card reward can count as income: write it down. The crypto sale is also reported.",
+   "seen_before": false,
+   "needs_paycheck": false,
+   "either_or": [
+    "webull-160",
+    "coinbase-100"
+   ],
+   "reward_net_usd": 94
+  },
+  {
    "id": "unclaimed",
    "name": "Free search for lost money in your name",
    "kind": "found money",
@@ -776,7 +869,8 @@
   "rules": [
    "Chase pays one checking bonus every 2 years: $175 or $400, never both",
    "SECU only if two paychecks are already certain: it closes Dec 31. It then takes Chase's place, or a small part of each paycheck if payroll can split",
-   "Truist is last, and only if the pay goes on past April"
+   "Truist is last, and only if the pay goes on past April",
+   "Webull $160 or Coinbase $100, never both. Only with spare cash that can stay locked until March; not counted in the totals above"
   ]
  }
 }

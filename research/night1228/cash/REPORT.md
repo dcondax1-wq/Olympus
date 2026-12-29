@@ -59,6 +59,15 @@ Pick number 3 **or** the bigger Chase $400 below, never both. Chances are my gue
 - Chase: I could not open its page (it blocks robots), and sites disagree on the $175 end date. Apply only if the page shows the amount and date.
 - Truist: only if the pay goes on past April.
 
+**No paycheck, but only with spare cash** (pick one, never both; not in the totals above; open by Fri Jan 8)
+
+| Offer | Your money locked | Card comes by | Note |
+|---|---|---|---|
+| [Webull $160](https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions) | $1,000 | Mar 10 | No trade needed. Trading app: open it, leave it |
+| [Coinbase $100](https://www.finder.com/cryptocurrency/finder-coinbase-promotion-terms-and-conditions) | $260 | Mar 22 | Needs one crypto trade, so skip it while your "no trades" rule stands. About $94 after fees |
+
+Both are only for people who never had an account there. Neither is quick.
+
 ## 3. Online build jobs (what this setup is good at)
 Counted on Freelancer.com on Dec 28, about 100 newest posts each. "Average bid" is what people asked, **not** what was paid: paid prices need a login.
 
@@ -106,7 +115,7 @@ Write each one in `tracker.csv`, without account numbers.
 | Fulton Bank $400 | Its terms say only people who came from its own ad qualify. |
 | Percapita $300 | Listed as ended Dec 21, 2026. |
 | Chase or Capital One savings offers | Need $5,000 to $15,000 or more parked for 90 days. |
-| Stock broker offers | Need big deposits, and it is too close to trading. |
+| Other stock broker offers | Need big deposits, and it is too close to trading. |
 | "Any bank transfer counts" tricks | Wells Fargo's terms say own transfers do not count. |
 | Plasma | No center in Frederick found. The Baltimore page said up to $625 in month one, undated. Long drive, health limits. |
 | Paid health studies | Health risk is not a money idea. |
