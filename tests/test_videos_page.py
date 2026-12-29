@@ -38,6 +38,7 @@ class H(http.server.SimpleHTTPRequestHandler):
 def main():
     from playwright.sync_api import sync_playwright
     check("the page asks what watch.py asks, about the same videos", D["ask"] == watch.ASK and D["fields"] == list(watch.FIELDS) and [(v["title"], v["id"]) for v in D["videos"]] == watch.videos())
+    check("the site builder copies the folder (a folder it does not name never goes live)", '"videos"' in open(os.path.join(ROOT, "tools", "build_web_dashboard.py"), encoding="utf8").read())
     src = "".join(open(os.path.join(WEB, "videos", f), encoding="utf8").read() for f in ("videos.js", "index.html"))
     check("answers are never put in as HTML", not re.search(r"innerHTML|insertAdjacentHTML|document\.write", src))
     check("only Google is called", set(re.findall(r"https://([\w.-]+)", src)) <= {"generativelanguage.googleapis.com", "www.youtube.com", "aistudio.google.com"})
