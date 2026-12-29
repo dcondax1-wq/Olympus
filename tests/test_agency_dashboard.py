@@ -1,5 +1,5 @@
 """The Agency tab on REAL data (night-1217-agency, owner: "dashboard changes ... and then get the data"; "not too techy or too dark ...
-very easily read and accessible"): renaissance/agency.html + agencybot.js / agencybotcore.js / agencybot.css read agency_bot.json, the
+very easily read and accessible"): renaissance/agency-all.html + agencybot.js / agencybotcore.js / agencybot.css read agency_bot.json, the
 PUBLIC file the nightly agency bot writes (agency/bot.py). No sample numbers, nothing private, Approve / Skip stay on the device.
 
     python -X utf8 -m tests.test_agency_dashboard            (about 1 minute; no network)
@@ -38,7 +38,7 @@ def money(v):
 
 
 def static():
-    html = AK.read(os.path.join(REN, "agency.html"))
+    html = AK.read(os.path.join(REN, "agency-all.html"))
     js = AK.read(os.path.join(REN, "agencybot.js"))
     core = AK.read(os.path.join(REN, "agencybotcore.js"))
     css = AK.read(os.path.join(REN, "agencybot.css"))
@@ -188,7 +188,7 @@ ANIMS = "document.getAnimations().filter((a) => { const t = a.effect && a.effect
 
 
 def _open(p, origin):
-    p.goto(f"{origin}/renaissance/agency.html", wait_until="load")
+    p.goto(f"{origin}/renaissance/agency-all.html", wait_until="load")
     p.wait_for_function("window.AGENCYBOT && window.AGENCYBOT.ready()", timeout=30000)
     p.wait_for_timeout(300)
 

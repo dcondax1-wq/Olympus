@@ -55,9 +55,9 @@ def main():
     setup, monthly = B.price()
     book = json.loads((ROOT / "agency/pricebook.json").read_text("utf-8"))["packages"][0]
     check("prices come from the price book", (setup, monthly) == (book["setup"], book["monthly"]))
-    html = (WEB / "renaissance/agency.html").read_text("utf-8")
+    html = (WEB / "renaissance/agency-all.html").read_text("utf-8")
     at = [html.find(s) for s in ('id="ab-road"', 'id="ab-fresh"', 'id="ab-deck"', 'id="samples"')]
-    check("the Agency tab: the road, the slot for the new websites, the shops to decide, the samples, in this order", -1 not in at and at == sorted(at), at)
+    check("All agency tools (the tab before 12-28): the road, the slot for the new websites, the shops to decide, the samples, in this order", -1 not in at and at == sorted(at), at)
     road = html[at[0]:html.index("</nav>", at[0])]
     check("the road has four steps and every one leads somewhere", re.findall(r'data-step="(\w+)"', road) == ["pick", "show", "call", "close"]
           and all((WEB / "renaissance" / h).resolve().is_file() if not h.startswith("#") else f'id="{h[1:]}"' in html for h in re.findall(r'href="([^"]+)"', road)))

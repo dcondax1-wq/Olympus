@@ -42,6 +42,7 @@ KNOWN_DETAIL = {
     # Add "renaissance/x.html": "why" here when a page is only ever opened from its parent (the parent must link to it).
     "renaissance/google-setup.html": "the Google setup guide: opened from the Personal page's Google card ('Setup guide', personal_google.js)",
     "agency/melt.html": "their old site melts into the new one: opened from the Agency tab, shown to a client on the phone",
+    "agency/demos/climate/index.html": "the sample he shows a heating and cooling shop: opened from the Agency tab",
     "agency/demos/roofer/index.html": "a demo shop site: opened from the Agency tab's pictures and from Demo sites",
     "agency/demos/detailer/index.html": "a demo shop site, same as above",
     "agency/demos/restaurant/index.html": "a demo shop site, same as above",

@@ -20,7 +20,7 @@ from tests import agora_kit as AK  # noqa: E402
 check = AK.check
 REN = os.path.join(AK.WEB, "renaissance")
 WIRED = {"trading.html": ('.hud-panel', 'a.hud-panel'), "money.html": (".hs-sec", None), "bots.html": ('.bh-panel', None),
-         "agency.html": ('.m-card', None), "mffu.html": (None, 'a.acc'), "more.html": ('.card.links', None)}
+         "agency-all.html": ('.m-card', None), "mffu.html": (None, 'a.acc'), "more.html": ('.card.links', None)}
 
 
 def rd(f):

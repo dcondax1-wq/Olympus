@@ -1,0 +1,77 @@
+{
+ "v": 1,
+ "about": "THE ONE TRADE the Agency tab works on. Everything trade-specific on the page is in this file: change the trade here, not in the code. Prices come from agency/pricebook.json (tests/test_agency_one.py checks they match). No real shop's name, phone, email or street ever goes in here.",
+ "id": "hvac",
+ "match": ["hvac", "heating", "cooling", "furnace", "air condition"],
+ "shop": "heating and cooling company",
+ "shops": "heating and cooling companies",
+ "home": "Frederick",
+ "place": { "name": "Frederick, Maryland", "lat": 39.41, "lon": -77.41 },
+ "hours": "contractor",
+ "day_goal": 10,
+ "goal_month": 5000,
+ "calls_per_client": 32,
+ "offer": {
+  "package": "starter",
+  "line": "A website that gets the call when their heat goes out.",
+  "more": "Built and live for them, with a call button that follows the thumb. You keep it running.",
+  "setup": 1500,
+  "monthly": 79
+ },
+ "sample": {
+  "id": "climate",
+  "melt": "hvac",
+  "title": "Show them this",
+  "line": "Turn the dial and the heat walks through a frozen house, room by room. Hand them the phone and let them turn it."
+ },
+ "weather": { "cold_at": 32, "hot_at": 88 },
+ "site_word": { "none": "No website", "down": "Website is down", "weak": "Weak website", "dated": "Old website", "ok": "" },
+ "why": {
+  "site": {
+   "none": "they have no website",
+   "down": "their website does not open",
+   "weak": "their website is hard to use on a phone",
+   "dated": "their website looks years old",
+   "other": "they are next on your list"
+  },
+  "any": "When the heat quits, people look on their phone first.",
+  "show": "They asked to see it {on}. Show them now.",
+  "ask": "You showed them the sample {on}. Ask for the yes.",
+  "back": "They asked you {on} to call back.",
+  "again": "Nobody picked up {on}. This is the second try and the last one."
+ },
+ "say": {
+  "hello": "Hi, is this the owner of {name}? My name is {me}. It's a sales call, so I'll be quick.",
+  "fact": {
+   "none": "I looked for your website on my phone and couldn't find one.",
+   "down": "I opened your website on my phone and it didn't load.",
+   "weak": "I opened your website on my phone and it was hard to use.",
+   "dated": "I opened your website on my phone and it looks a few years old.",
+   "other": "I build websites for heating and cooling companies here in {town}."
+  },
+  "need_wx": "{wx} When someone's heat quits, they search on their phone and tap the first number they can.",
+  "need": "When someone's heat quits, they search on their phone and tap the first number they can.",
+  "ask_look": "I build the page that gets that tap. Can I send you a sample to look at?",
+  "show": [
+   "Hi, it's {me}. Here is the sample I told you about.",
+   "Turn the dial. That is a customer with no heat, finding you.",
+   "Yours is {setup} to build, then {monthly} a month. Do you want it?"
+  ],
+  "ask": [
+   "Hi, it's {me}. I showed you the sample site for {name}.",
+   "What did you think when you turned the dial?",
+   "If I build yours this week, is there anything that would stop you?"
+  ],
+  "back": [
+   "Hi, it's {me} about the website for {name}. You asked me to call back.",
+   "Is now a better time? It takes two minutes.",
+   "Can I send you the sample while we talk?"
+  ]
+ },
+ "back_at": [
+  { "they": "How much is it?", "you": "$1,500 to build it, then $79 a month to keep it running. Look at the sample first. If it isn't for you, you owe me nothing." },
+  { "they": "I get enough work already.", "you": "Good. Then it's for the week you don't. Can I send the sample, and you decide?" },
+  { "they": "I have a Facebook page.", "you": "Keep it. But someone with no heat at 11 at night wants a number to tap. That's all this page does." },
+  { "they": "Just email me.", "you": "Happy to. What's the best address? I'll send one link and call you once after that." }
+ ]
+}

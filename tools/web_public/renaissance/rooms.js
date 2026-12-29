@@ -130,7 +130,8 @@
       { "t": "Taxes", "d": "What to set aside, and when", "href": "../business/taxes.html" }
     ] },
     { "id": "agency", "name": "Agency", "items": [
-      { "t": "Agency", "d": "Website leads, drafts to OK", "href": "agency.html", "g": "Start here" },
+      { "t": "Agency", "d": "Who to call next, and what to say", "href": "agency.html", "g": "Start here" },
+      { "t": "All agency tools", "d": "Other trades, samples, leads, drafts to OK", "href": "agency-all.html", "g": "Start here", "added": "2026-12-29" },
       { "t": "Agency HQ", "d": "The whole website business", "href": "../agency/", "g": "Start here" },
       { "t": "Top 100 prospects", "d": "The best local shops to talk to first", "href": "../agency/leads/top100.html", "g": "Sell", "added": "2026-12-26" },
       { "t": "Lead lists", "d": "Local businesses by town, checked by a robot", "href": "../agency/leads/index.html", "g": "Sell", "added": "2026-12-26" },
