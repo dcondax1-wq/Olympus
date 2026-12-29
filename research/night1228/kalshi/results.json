@@ -365,6 +365,16 @@
     "share": 0.721,
     "day_t": 2.66,
     "days": 18
+   },
+   "evening bets at the ladder's ask: Mar - Jun": {
+    "bets": 29,
+    "won": 7,
+    "ask": 0.479
+   },
+   "evening bets at the ladder's ask: July": {
+    "bets": 10,
+    "won": 3,
+    "ask": 0.482
    }
   },
   "best_of_all_clocks": {
@@ -4760,6 +4770,161 @@
     "won": 0.3235,
     "price": 0.3,
     "cents": 0.88
+   },
+   "daily ladder GOLD 16:46 UP near 50c, FIND": {
+    "n": 6,
+    "days": 6,
+    "per1": 0.1832,
+    "lo": -0.3425,
+    "hi": 0.6127,
+    "p": 0.3221,
+    "won": 0.6667,
+    "price": 0.5467,
+    "cents": 10.32
+   },
+   "daily ladder SILVER 16:46 UP near 50c, FIND": {
+    "n": 17,
+    "days": 17,
+    "per1": 0.532,
+    "lo": 0.1729,
+    "hi": 0.844,
+    "p": 0.0026,
+    "won": 0.8235,
+    "price": 0.5206,
+    "cents": 28.6
+   },
+   "daily ladder GOLD 16:46 UP near 30c, FIND": {
+    "n": 13,
+    "days": 13,
+    "per1": -0.7215,
+    "lo": -1.0,
+    "hi": -0.0798,
+    "p": 0.9846,
+    "won": 0.0769,
+    "price": 0.2631,
+    "cents": -19.92
+   },
+   "daily ladder SILVER 16:46 UP near 30c, FIND": {
+    "n": 15,
+    "days": 15,
+    "per1": -0.2838,
+    "lo": -1.0,
+    "hi": 0.3884,
+    "p": 0.8139,
+    "won": 0.2,
+    "price": 0.266,
+    "cents": -7.93
+   },
+   "daily ladder GOLD 16:46 UP near 70c, FIND": {
+    "n": 14,
+    "days": 14,
+    "per1": 0.3557,
+    "lo": 0.2744,
+    "hi": 0.4515,
+    "p": 0.0,
+    "won": 1.0,
+    "price": 0.7243,
+    "cents": 26.24
+   },
+   "daily ladder SILVER 16:46 UP near 70c, FIND": {
+    "n": 14,
+    "days": 14,
+    "per1": 0.3017,
+    "lo": -0.0177,
+    "hi": 0.5568,
+    "p": 0.0322,
+    "won": 0.8571,
+    "price": 0.6429,
+    "cents": 19.87
+   },
+   "daily ladder GOLD 16:46 UP near 50c, NEW": {
+    "n": 5,
+    "days": 5,
+    "per1": 0.165,
+    "lo": -0.6235,
+    "hi": 0.8761,
+    "p": 0.3188,
+    "won": 0.6,
+    "price": 0.498,
+    "cents": 8.5
+   },
+   "daily ladder SILVER 16:46 UP near 50c, NEW": {
+    "n": 2,
+    "days": 2,
+    "per1": 0.0712,
+    "lo": -1.0,
+    "hi": 1.6587,
+    "p": 0.2458,
+    "won": 0.5,
+    "price": 0.45,
+    "cents": 3.32
+   },
+   "daily ladder GOLD 16:46 UP near 30c, NEW": {
+    "n": 9,
+    "days": 9,
+    "per1": 0.5884,
+    "lo": -0.5517,
+    "hi": 1.5975,
+    "p": 0.1502,
+    "won": 0.4444,
+    "price": 0.2667,
+    "cents": 16.46
+   },
+   "daily ladder SILVER 16:46 UP near 30c, NEW": {
+    "n": 4,
+    "days": 4,
+    "per1": -0.1175,
+    "lo": -1.0,
+    "hi": 1.2395,
+    "p": 0.6272,
+    "won": 0.25,
+    "price": 0.27,
+    "cents": -3.33
+   },
+   "daily ladder GOLD 16:46 UP near 70c, NEW": {
+    "n": 6,
+    "days": 6,
+    "per1": 0.2195,
+    "lo": -0.2276,
+    "hi": 0.5019,
+    "p": 0.1359,
+    "won": 0.8333,
+    "price": 0.6683,
+    "cents": 15.0
+   },
+   "daily ladder SILVER 16:46 UP near 70c, NEW": {
+    "n": 6,
+    "days": 6,
+    "per1": -0.3404,
+    "lo": -0.7811,
+    "hi": 0.0968,
+    "p": 0.8909,
+    "won": 0.5,
+    "price": 0.745,
+    "cents": -25.8
+   },
+   "ladder metal-days": 164,
+   "hourly ladder GOLD 05:16 DOWN near 50c, NEW": {
+    "n": 23,
+    "days": 23,
+    "per1": -0.2506,
+    "lo": -0.6006,
+    "hi": 0.1467,
+    "p": 0.8947,
+    "won": 0.3913,
+    "price": 0.5048,
+    "cents": -13.08
+   },
+   "hourly ladder SILVER 05:16 DOWN near 50c, NEW": {
+    "n": 26,
+    "days": 26,
+    "per1": -0.3378,
+    "lo": -0.6956,
+    "hi": 0.03,
+    "p": 0.964,
+    "won": 0.3462,
+    "price": 0.5054,
+    "cents": -17.66
    }
   }
  },

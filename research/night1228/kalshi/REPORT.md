@@ -84,7 +84,7 @@ Reading: most likely real since August, a bit over half as strong as the first r
 | S&P / Nasdaq afternoon rules for the 4 PM markets | 9 | best was right 59% in 2021-25, then 54% and 41% in 2026 |
 | Price caps 50 to 65c | 5 | better per bet lately, not on the finding days |
 | Waiting for a dip | 8 | still positive, always less money than buying at once |
-| The same drift through the daily and hourly ladders | 8 | @@D@@ |
+| The same drift through the daily and hourly ladders | 8 | hourly gold / silver 05:16 DOWN: -25% and -34% (49 bets), the morning drift is gone by 06:00. Daily 5 PM: only 32 bets in 28 days had a usable strike (+4c a contract), too few to matter |
 | Any random gold / silver quarter hour | control | -4.1% per $1: the cost of betting |
 
 ## The biggest lesson
