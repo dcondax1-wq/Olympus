@@ -1,0 +1,65 @@
+{
+ "what": "fingerprints of the lanes' own trades on data/NQ_5m.csv to 2026-12-22, compared one by one with trades_B3 / N3 (book), S3 (discretion), DAY20 / MONDAY (momentum), CR / T30c (orb): 0 different",
+ "rules": {
+  "BOOK_A": [
+   1132,
+   38045.45,
+   "c1555b7f9ef494f6"
+  ],
+  "NOISE": [
+   1449,
+   17264.41,
+   "f81b058c490b9961"
+  ],
+  "O5": [
+   311,
+   14378.6,
+   "537dc017d5cca9f1"
+  ],
+  "IBX": [
+   446,
+   14913.85,
+   "a57e1c090ccfa3d2"
+  ],
+  "OD": [
+   375,
+   8753.0,
+   "e90f784fd136fff7"
+  ],
+  "BOOK_B": [
+   2205,
+   46607.54,
+   "1a1775056bc7e09d"
+  ],
+  "BOOK_C": [
+   757,
+   29292.45,
+   "3ab863e4028eb259"
+  ],
+  "CRABEL": [
+   1237,
+   21113.7,
+   "c753fcec059a0814"
+  ],
+  "RANGE30": [
+   1260,
+   17160.0,
+   "e9488cbd8d036e08"
+  ],
+  "S3": [
+   861,
+   17804.6,
+   "24f009e8d758e515"
+  ],
+  "MONDAY": [
+   267,
+   25698.7,
+   "1881f112600549a9"
+  ],
+  "DAY20": [
+   669,
+   12645.05,
+   "c38dccf1c1849b08"
+  ]
+ }
+}

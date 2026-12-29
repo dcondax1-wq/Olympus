@@ -1,0 +1,23 @@
+{
+ "what": "exact copies of the lanes' rule code; rules.py refuses to run if one byte changes",
+ "source": {
+  "book_engine.py": "night-1228-book f0644c81",
+  "orb_engine.py": "night-1228-orb 29cb89e9",
+  "discretion_lane.py": "night-1228-discretion 06bf9259",
+  "momentum_mom.py": "night-1228-momentum 7319dd3d",
+  "momentum_picks.py": "night-1228-momentum 7319dd3d",
+  "others": "pc a53865d6"
+ },
+ "sha256": {
+  "amt.py": "026cd53eef10de9f30655963780c52aa368a96581e3fb8a0850801f760d2b8cf",
+  "book_engine.py": "4b1062730d0c17f4d684912fa747d3691322ae2ccbd3ef30331d82af4003db8b",
+  "discretion_lane.py": "84f81c4184109952675f7df04101cee9edf9c59e0eb2e5531ccd0b798ffb6752",
+  "div_search.py": "5d2791c185f279bbb4421e5165b955099eaadbf28d00292a57420730bd093452",
+  "harness.py": "a32080bbbe7a6d29542394cbe5b289e9cca56bccf8eb820a864569d4e69beeb9",
+  "instruments.json": "8d6ac5af9136f8ed8829ac3c99dda92d8d67633e664ed3c552916f56094ffb5c",
+  "instruments.py": "ba06114fa4c12681ea5868f631b62f26d54620be3cbc0ac6960086fa607b693b",
+  "momentum_mom.py": "f9e02e23a4ad387a845f220fbcadcce4459634effc4639062e743421ffdb4ac6",
+  "momentum_picks.py": "69350c7a2cc15f8f6c42066847f24031e96aeb6fb111739031c7175ca7f8d188",
+  "orb_engine.py": "70b3021437e44620d75c48e30522e3d9934dd0414358b3b46b768bde751fbfcd"
+ }
+}
