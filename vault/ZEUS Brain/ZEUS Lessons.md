@@ -71,8 +71,11 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-456 entries from docs/TESTED_AND_REJECTED.md, newest first.
+459 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **PASSED**
+- **2026-12-29 The other 11 locked rules and the strategy library on the same old ...**
+- **2026-12-29 LIT as taught, the same 6 versions again on repaired 2016-21 prices ...** · [[Zlarior (LIT)]]
 - **2026-12-29 LIT as taught with other risk rules ...** · [[Zlarior (LIT)]]
 - **2026-12-29 LIT the way it is taught, 1-minute chart and 3-minute break, June ...** · [[Zlarior (LIT)]]
 - **2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 ...** · [[Zlarior (LIT)]]

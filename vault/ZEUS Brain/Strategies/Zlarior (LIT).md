@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 LIT as taught, the same 6 versions again on repaired 2016-21 prices ...
+> 2026-12-29 LIT as taught, the same 6 versions again on repaired 2016-21 prices (the outside file's contract changes were off by two sessions): verdicts unchanged, -$565 to +$12 a month.
+
 > [!failure]- 2026-12-29 LIT as taught with other risk rules ...
 > 2026-12-29 LIT as taught with other risk rules (`research/lit/taught/PREREG_RISK.md`, 24 lines, same trades, 2016 - Oct 2026): 1 micro, 1% or 0.5% of the balance, more on better setups, stop to entry at 1R, closed in parts 50 / 30 / 20, all at 2R: -$176 to +$29 a month, 0 PASS. Best = trap check + stop to entry at 1R, +45 / +11 / +17 a month, luck 33%, NOT PROVEN.
 
