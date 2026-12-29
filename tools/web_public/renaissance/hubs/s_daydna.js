@@ -188,7 +188,7 @@ const HUB = {
         o.rings.material.uniforms.uPx.value = 0.055;
       },
     };
-    return filmed(B, { hw: 14.5, hh: HT / 2 + 3.6, dist: 120, redraw: ctx.redraw });
+    return filmed(B, { hw: 14.5, hh: HT / 2 + (innerWidth < 900 ? 2 : 3.6), dist: 120, redraw: ctx.redraw });
   },
 };
 export default HUB;
