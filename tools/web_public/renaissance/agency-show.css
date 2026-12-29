@@ -45,3 +45,4 @@ html[data-scheme="light"] .ab-road { padding-top: 16px; }
   .ab-page .ab-one:first-child { grid-row: auto; } .ab-page .ab-one:first-child .shot { aspect-ratio: 1280 / 800; }
 }
 @media (hover: hover) { .ab-one .shot:hover { box-shadow: 0 0 0 2px var(--hs-acc); } }
+#shows-all { min-width: 44px; text-align: right; }

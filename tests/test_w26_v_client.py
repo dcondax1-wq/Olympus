@@ -27,7 +27,7 @@ def words(html):
 pages = glob.glob(os.path.join(A, "demos", "*", "*.html"))
 pages = [p for p in pages if os.path.basename(p) != "thumb.html"]
 folders = {os.path.basename(os.path.dirname(p)) for p in pages}
-check("17 sample sites", len(folders) == 17, str(sorted(folders)))
+check("25 sample sites", len(folders) == 25, str(sorted(folders)))
 for p in pages:
     s, name = read(p), os.path.relpath(p, A)
     t = words(s)
@@ -51,7 +51,7 @@ check("core.js: closed days and 10 digits", "We are closed on" in core and "We n
 check("core.js: both spellings of town and phone", "ask.get('tel')" in core and "ask.get('city')" in core)
 
 work = read(A, "launch", "work.html")
-check("the work page shows all 17", all("demos/%s/" % d in work for d in folders), str([d for d in folders if "demos/%s/" % d not in work]))
+check("the work page shows them all", all("demos/%s/" % d in work for d in folders), str([d for d in folders if "demos/%s/" % d not in work]))
 book = json.load(open(os.path.join(ROOT, "agency", "pricebook.json"), encoding="utf8"))
 start = next(p for p in book["packages"] if p["id"] == "starter")
 check("the prices page shows the starter price from the price book", any("${:,}".format(v) in read(A, "launch", "pricing.html") for v in start.values() if isinstance(v, int) and v >= 500))

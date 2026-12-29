@@ -2,7 +2,7 @@
  "n": 20,
  "label": "20 sample sites to show",
  "next": "Open one on your phone: storm-damage roofer, detailing or heating",
- "t": 1798503836,
+ "t": 1798504280,
  "demos": [
   {
    "id": "storm",
@@ -23,8 +23,9 @@
    "trade": "Detailing and ceramic coating",
    "line": "A black car in the dark. Slide the light over it and the swirls turn into a mirror.",
    "phone": "cards/gloss-phone.webp",
-   "wide": "gloss/shot-wide.webp",
+   "wide": "cards/gloss-wide.webp",
    "film_phone": "cards/gloss-phone.mp4",
+   "film_wide": "cards/gloss-wide.mp4",
    "setup": 1500,
    "monthly": 79,
    "chip": "Detailing"

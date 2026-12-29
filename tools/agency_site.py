@@ -113,7 +113,8 @@ def town_trades(sites):
 def demos():
     """[(id, label, line, picture)] every demo folder with an index.html, the strongest first. Words, best first: a "demos" list in
     demos/summary.json ([{"id" or "slug", "label", "line"}]), the table above, the page's own description. Picture: ours (--shots),
-    else the demo's own thumb; a folder with neither is left out. Nothing here needs editing when a demo is added."""
+    else the demo's own thumb, else the gallery's still; a folder with none is left out. The gallery's order (summary.json) comes first.
+    Nothing here needs editing when a demo is added."""
     out = []
     try:
         x = _j(os.path.join(DEMOS, "summary.json")).get("demos")
@@ -125,9 +126,12 @@ def demos():
         if d in SKIP_DEMOS or not re.fullmatch(r"[a-z0-9-]+", d) or not os.path.isfile(p):
             continue
         pic = f"img/demo-{d}.webp" if os.path.isfile(os.path.join(OUT, "img", f"demo-{d}.webp")) else next((f"../demos/{d}/{x}" for x in ("thumb.webp", "thumb.jpg", "poster.webp", "poster.jpg") if os.path.isfile(os.path.join(DEMOS, d, x))), "")
+        i = told.get(d) or {}
+        if not pic and re.fullmatch(r"cards/[a-z0-9-]+\.webp", str(i.get("phone"))) and os.path.isfile(os.path.join(DEMOS, i["phone"])):
+            pic = f"../demos/{i['phone']}"
         if not pic:
             continue
-        i = told.get(d) or {}
+        i = {**i, "label": i.get("label") or i.get("trade")}
         if i.get("label") and (i.get("line") or i.get("what")):
             out.append((d, str(i["label"])[:40], str(i.get("line") or i.get("what"))[:110], pic))
             continue
@@ -141,7 +145,8 @@ def demos():
         line = re.split(r"(?<=[.!?])\s", re.sub(r"^(sample|demo|fictional)[^.:]*[.:]\s*", "", line, flags=re.I))[0][:110]
         out.append((d, d.replace("-", " ").capitalize().replace("Hvac", "Heating and air").replace("Medspa", "Med spa"), line, pic))
     order = ["restaurant", "roofer", "detailer", "dentist", "hvac", "barber", "cafe", "landscaping", "gym", "bakery"]
-    return sorted(out, key=lambda x: (order.index(x[0]) if x[0] in order else 50 + (x[0] == "shed"), x[0]))
+    gallery = list(told)
+    return sorted(out, key=lambda x: (0, gallery.index(x[0]), x[0]) if x[0] in gallery else (1, order.index(x[0]) if x[0] in order else 50 + (x[0] == "shed"), x[0]))
 
 
 # ------------------------------------------------------------------------------------------------ the facts
@@ -387,7 +392,7 @@ def build_files(cfg=None, prefix="../", base=""):
         for i, (d, label, line, pic) in enumerate(dm):
             if pic.startswith("../"):
                 to = f"img/demo-{d}{os.path.splitext(pic)[1]}"
-                with open(os.path.join(DEMOS, d, os.path.basename(pic)), "rb") as fh:
+                with open(os.path.join(OUT, pic), "rb") as fh:
                     files[to] = fh.read()
                 dm[i] = (d, label, line, to)
 

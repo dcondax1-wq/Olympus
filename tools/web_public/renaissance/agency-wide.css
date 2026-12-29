@@ -37,6 +37,7 @@ html[data-hs] .ab-page .ab-deck { grid-column: 1; grid-row: 2 / span 2; z-index:
 .ab-page > .ab-hq, .ab-page > .ab-fresh { grid-column: 2; grid-row: 3; margin: var(--aw-gap) var(--hs-gut) 0 0; padding: 0; display: grid; }
 .ab-page > .ab-fresh:not([hidden]) ~ .ab-hq { grid-row: auto; grid-column: 1; margin: 48px 0 0 var(--hs-gut); }   /* the new websites take its place; it stands beside JARVIS */
 .ab-page > .ab-fresh:not([hidden]) ~ .m-ai { grid-column: 2; margin-left: 0; margin-top: 48px; }
+html[data-hs] .ab-page > .ab-fresh:not([hidden]) ~ .ab-deck { align-self: start; }   /* a tall block beside it must not stretch the shop card */
 .ab-page > .m-ai { margin: 48px var(--hs-gut) 0; padding: 18px 26px 24px; display: flex; flex-direction: column; justify-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
 .ab-page .ab-hq > .hs-row { position: relative; padding: 20px 64px 20px 26px; min-height: 104px; align-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
 .ab-page .ab-hq b { font: 600 22px/1.25 var(--hs-disp); letter-spacing: -.02em; }
