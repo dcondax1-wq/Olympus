@@ -3,6 +3,7 @@ body.hub { --nf: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --ba
 :where(:root[data-theme="light"]) body.hub { --bad: #B3261E; }
 .nh-h { margin: 24px 0 4px; font: 600 16px/24px var(--nf); letter-spacing: -.01em; color: var(--hub-ink); }
 .nh-p, .nh-src { margin: 0; font: 400 14px/20px var(--nf); color: var(--hub-dim); text-wrap: pretty; }
+.hub-nav a svg { flex: none; }
 .nh-src { margin: 24px 0 8px; font-size: 13px; line-height: 18px; }
 .nh-list { display: grid; }
 .nh-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline; padding: 10px 0; font: 500 14px/20px var(--nf); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
