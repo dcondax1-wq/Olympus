@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 LIT unchanged in ONE account beside the break-out books ...
+> 2026-12-29 LIT unchanged in ONE account beside the break-out books (`research/litcombo29/`, PREREG first, 8 lines, 1 MNQ each, 4 ticks in / 2 out, $1.90; $ a month 2021-25 / 26H1 / 26H2): noise + LIT +245 / +806 / +882; gap + first-hour break + LIT +384 / +973 / +1,411; all three + LIT +633 / +1,216 / +1,991. Better in 2026 on every line and better than sizing the book up; 50K passes less often on 2021-25 days (75 -> 70%). NOT PROVEN, not rejected: waits for LIT's 1-minute entry on 2021-25 (exam B).
+
 > [!failure]- 2026-12-29 LIT-LITE, CORE-LIT and other LIT stop limits
 > 2026-12-29 LIT-LITE, CORE-LIT and other LIT stop limits (audit lane, `research/night1228/audit/`, PREREG first, ~97 runs, 1 MNQ, 4 ticks in / 2 out, $1.90): LITE (plain sweep of day / week / Asia / London levels + turn, 2R) 11.5 trades/wk, -$19.9k / -$4.5k / +$1.0k (2021-25 / 26H1 / 26H2), PF 0.86 / 0.79 / 1.06, no better than random entries (p 0.585); all 20 versions lose in 2021-25; ES loses too. CORE-LIT (LIT without its tuned filters) 4.9/wk -$3.3k / +$1.3k / -$0.5k; two a day or no limit worse. Stop limit 60 / 100 / 125 / none instead of 80 points: none profitable in all three periods on both 1m and 5m fills. LIT itself -$191 / +$3,895 / +$1,739. REJECTED, live stays. Backtest code ...
 

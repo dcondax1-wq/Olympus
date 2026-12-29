@@ -18,6 +18,9 @@ _No period table published for this one yet; see the write-ups._
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 LIT unchanged in ONE account beside the break-out books ...
+> 2026-12-29 LIT unchanged in ONE account beside the break-out books (`research/litcombo29/`, PREREG first, 8 lines, 1 MNQ each, 4 ticks in / 2 out, $1.90; $ a month 2021-25 / 26H1 / 26H2): noise + LIT +245 / +806 / +882; gap + first-hour break + LIT +384 / +973 / +1,411; all three + LIT +633 / +1,216 / +1,991. Better in 2026 on every line and better than sizing the book up; 50K passes less often on 2021-25 days (75 -> 70%). NOT PROVEN, not rejected: waits for LIT's 1-minute entry on 2021-25 (exam B).
+
 > [!failure]- 2026-12-20 day-1220-quant-money, LIT only on the evals
 > 2026-12-20 day-1220-quant-money, LIT only on the evals (combo ATLAS x0.5 lane off, plan A-LIT, same run): Jan-Mar $4,364 / $4,021 / $609 / $14 vs today $6,704 / $5,213 / $865 / -$98; in the fresh market LIT-only evals never pass (0% in 6 months, LIT 1 win in 12 trades). REJECTED: keep the live combo lane.
 

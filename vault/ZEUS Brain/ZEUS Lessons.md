@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-449 entries from docs/TESTED_AND_REJECTED.md, newest first.
+450 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-29 LIT unchanged in ONE account beside the break-out books ...** · [[Zlarior (LIT)]], [[50K combo]]
 - **2026-12-29 LIT-LITE, CORE-LIT and other LIT stop limits** · [[Zlarior (LIT)]]
 - **2026-12-28 NIGHT1228 momentum**
 - **2026-12-28 s-trend C8s**
