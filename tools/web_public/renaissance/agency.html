@@ -25,8 +25,11 @@
 <link rel="modulepreload" href="agency-one.js?v=1">
 <link rel="modulepreload" href="agency-onecore.js?v=1">
 <link rel="modulepreload" href="agency-dial.js?v=1">
+<link rel="modulepreload" href="../agency/leads/top100core.js"><!-- the do-not-call check: no name is shown before it -->
+<link rel="modulepreload" href="../agency/callcore.js">
 <link rel="preload" as="fetch" href="agency_one.json" crossorigin fetchpriority="high"><!-- the two files the first words come from -->
 <link rel="preload" as="fetch" href="agency_bot.json" crossorigin fetchpriority="high">
+<link rel="preload" as="fetch" href="../agency/callrules.json" crossorigin fetchpriority="high"><!-- when he may call -->
 </head>
 <!-- THE AGENCY TAB (night 12-28): one trade, one job, the first client. The words of the trade are in agency_one.json, the thinking in
      agency-onecore.js, the thermostat in agency-dial.js. Everything about other trades is behind one door: agency-all.html (the tab before) -->

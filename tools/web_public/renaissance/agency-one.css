@@ -21,7 +21,9 @@ html[data-hs="agency"] body.t-modern .tabbar { display: block; }
 .a1-dial::before { background: #06080C; box-shadow: inset 0 0 0 calc(var(--d) * .06) #161B24, 0 26px 50px -18px rgba(0,0,0,.55); }
 html[data-scheme="light"] .a1-dial::before { box-shadow: inset 0 0 0 calc(var(--d) * .06) #D3D7DE, 0 26px 50px -18px rgba(20,26,40,.45); }
 .a1-dial::after { inset: 10%; background: repeating-conic-gradient(from 210deg, #3A4558 0 1.5deg, transparent 1.5deg 5deg); -webkit-mask: radial-gradient(closest-side, transparent 89%, #000 90% 99%, transparent), conic-gradient(from 210deg, #000 301deg, transparent 301deg); -webkit-mask-composite: source-in; mask: radial-gradient(closest-side, transparent 89%, #000 90% 99%, transparent) intersect, conic-gradient(from 210deg, #000 301deg, transparent 301deg); }
-.a1-wall:has(canvas.on) ~ .a1-dial::before, .a1-wall:has(canvas.on) ~ .a1-dial::after { display: none; }
+/* the plain dial stays until the drawn one has fully come up behind it, so the dial never blinks; under the intro there is no fade at all */
+.a1-wall:has(canvas.on) ~ .a1-dial::before, .a1-wall:has(canvas.on) ~ .a1-dial::after { visibility: hidden; transition: visibility 0s .32s; }
+.oly-intro-on .a1-wall canvas, .oly-intro-on .a1-dial::before, .oly-intro-on .a1-dial::after { transition: none !important; }
 .a1-dial { position: relative; width: var(--d); height: var(--d); margin: 8px auto 0; border-radius: 50%; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .a1-dial.drag { cursor: grabbing; }
 .hs .a1-dial:focus-visible { border-radius: 50%; outline-offset: 8px; }

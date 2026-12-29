@@ -43,14 +43,17 @@ function loop(now) {
   if (!t0) { t0 = performance.now(); W.__intro = { t0 }; root.style.opacity = 1; say('intro-start'); }
   const t = Math.max(0, (now - t0) / 1000);
   if (last && slow && t > .15) { slow.push(now - last); if (slow.length > 12) { slow.sort((a, b) => a - b); if (slow[6] > 40) dial.sharp(.8); slow = null; } } last = now;      // too much for this phone: fewer pixels, once
-  draw(Math.min(t, DUR)); if (t >= DUR) return done('end'); requestAnimationFrame(loop);
+  draw(Math.min(t, DUR)); if (t >= DUR) return hold(performance.now()); requestAnimationFrame(loop);
 }
+/** the last picture stands still: now the page may draw its own dial underneath, and this one goes when that one is there */
+function hold(from) { if (over || t0 < 0) return; try { if (P && P.AGENCY1) { P.AGENCY1.ready(); if (!P.document.querySelector('#a1-cv.on') && performance.now() - from < 1800) return setTimeout(hold, 30, from); } } catch (e) { /* */ } done('end'); }
 function skip() { t0 = -1; root.style.opacity = 0; setTimeout(() => done('skip'), 250); }
 function tap(e) { if (e.isPrimary === false || !(t0 > 0) || over) return; const n = performance.now(); if (taps.length && n - taps[taps.length - 1] > 450) taps = []; taps.push(n); taps = taps.filter((x) => !(n - x > 1000)); if (taps.length >= 3) { taps = []; skip(); } }
 root.addEventListener('pointerdown', tap); D.addEventListener('keydown', (e) => { if (e.key === 'Escape' && t0 > 0 && !over) skip(); });
 again.onclick = () => { over = false; again.hidden = true; t0 = 0; last = 0; slow = []; requestAnimationFrame(loop); };
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) done('reduced motion');
-else { dial = mount(cv, D.getElementById('f'), { held: () => true, dpr: 1.6 }); if (!dial) done('no webgl'); else { dial.size(); W.F = draw; if (Q.has('rec')) { root.style.opacity = 1; draw(0); W.READY = true; } else { requestAnimationFrame(loop); setTimeout(() => { if (!t0) done('no first frame'); }, 3000); } } }
+else { dial = mount(cv, D.getElementById('f'), { held: () => true, dpr: 1.6 }); if (!dial) done('no webgl'); else { dial.size(); W.F = draw; draw(0); try { const g = cv.getContext('webgl'); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); } catch (e) { /* */ }      // drawn once while hidden: the clock only starts when the phone can keep up
+  if (Q.has('rec')) { root.style.opacity = 1; draw(0); W.READY = true; } else { requestAnimationFrame(loop); setTimeout(() => { if (!t0) done('no first frame'); }, 3000); } } }
 </script>
 </body>
 </html>

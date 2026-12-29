@@ -22,8 +22,9 @@ const tick = (() => {                           // a soft click under the finger
 // ---------------------------------------------------------------------------------------------- what is on the dial
 function think(keep) {
   const id = keep || (S.due[S.i] && S.due[S.i].id), p = C.plan(S.shops, S.state, marks(), now());
+  S.nocheck = !KIT.top;
   if (KIT.top) { const no = KIT.top.doNotContact(get); S.broken = no.broken.length > 0; for (const s of p.all) if (KIT.top.blocked(s, { phone: s.phone }, no) && s.st.do !== 'client') s.st = { do: 'stop', word: 'Do not call' }; }
-  S.due = S.broken ? [] : p.due.filter((s) => s.st.do !== 'stop'); S.all = p.all;
+  S.due = S.broken || S.nocheck ? [] : p.due.filter((s) => s.st.do !== 'stop'); S.all = p.all;
   const at = S.due.findIndex((s) => s.id === id); S.i = Math.max(0, Math.min(at >= 0 ? at : S.i, S.due.length - 1));
 }
 const cur = () => S.due[S.i] || null;
@@ -34,6 +35,7 @@ function paintShop(from) {
   face.setAttribute('aria-valuemax', Math.max(1, n)); face.setAttribute('aria-valuenow', S.i + 1);
   if (!s) {
     const empty = !S.shops.length;
+    if (S.nocheck) { $('a1-k').textContent = 'Stopped'; $('a1-fact').textContent = ''; name.textContent = 'Open it again'; name.dataset.len = 'm'; $('a1-why').textContent = 'The do-not-call check did not load, so nobody is shown.'; $('a1-go').textContent = 'Try again'; face.setAttribute('aria-valuetext', 'Stopped'); return; }
     $('a1-k').textContent = S.broken ? 'Stopped' : empty ? 'No shops yet' : 'Nobody is due'; $('a1-fact').textContent = '';
     name.textContent = S.broken ? 'Check your do-not-call list' : empty ? 'Add your list' : 'You called everyone'; name.dataset.len = 'm';
     $('a1-why').textContent = S.broken ? 'A saved list on this phone cannot be read, so nobody is shown until it is fixed.' : empty ? 'Paste the shops you want to call. They stay on this phone.' : 'The next ones come back on their own when a call is due.';
@@ -159,7 +161,7 @@ function hand() {
   g.addEventListener('click', () => { const o = last; last = null; if (!o || !(o.moved || o.slid)) go(); });
   f.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); turnTo(S.i + k); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); turnTo(e.key === 'Home' ? 0 : S.due.length - 1); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 }
-function go() { const s = cur(); if (s) sheet(s); else listSheet(); }
+function go() { if (S.nocheck) return location.reload(); const s = cur(); if (s) sheet(s); else listSheet(); }
 
 // ---------------------------------------------------------------------------------------------- the light on the wall: the real hour, the real sky
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
@@ -171,16 +173,14 @@ async function sky() {
 }
 
 // ---------------------------------------------------------------------------------------------- start
+/** The intro draws the same dial over this page. Two at once would make it stutter, so this one waits for the intro's last, still picture (it calls ready()) or its end. */
+let still = false;
+const filmFirst = () => new Promise((k) => { const t0 = performance.now(), look = () => { if (still || !D.querySelector('.oly-intro') || performance.now() - t0 > 9000) k(); else setTimeout(look, 30); }; look(); });
 async function start() {
-  [S.cfg, S.bot] = await Promise.all([file('agency_one.json'), file('agency_bot.json')]);
+  const call = import('../agency/callcore.js').catch(() => null), rules = file('../agency/callrules.json');
+  [S.cfg, S.bot, KIT.top] = await Promise.all([file('agency_one.json'), file('agency_bot.json'), import('../agency/leads/top100core.js').catch(() => null)]);   // no name before the do-not-call check is there
   if (!S.cfg) { $('a1-k').textContent = 'No connection'; $('a1-name').textContent = 'Open it again'; $('a1-name').dataset.len = 'm'; $('a1-why').textContent = 'The page could not load its own files. Your calls are safe on this phone.'; $('a1-go').textContent = 'Try again'; $('a1-go').onclick = () => location.reload(); return; }
-  useShops(); think(); paintShop(); paintRest();                       // the words first; the drawing after the browser has shown them
-  await new Promise((k) => { requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); });
-  const n0 = C.numbers(S.state, now(), paid());
-  dial = mount($('a1-cv'), $('a1-dial'), { calm, held: () => D.hidden || H.classList.contains('oly-intro-on') });
-  const film = H.classList.contains('oly-intro-on');                    // the intro ends on this very picture, so it has to stand there already
-  if (dial) { dial.to({ day: H.dataset.scheme === 'light' ? 1 : 0, heat: calm || film ? Math.min(1, n0.today / S.cfg.day_goal) : 0, turn: 0, ...(film ? { hour: hour() } : {}) }); dial.size(); light(); warm(); }
-  hand();
+  useShops(); think(); paintShop(); paintRest(); hand();               // the words and the buttons first, the drawing last
   $('a1-prev').onclick = () => turnTo(S.i - 1); $('a1-next').onclick = () => turnTo(S.i + 1); $('a1-go').onclick = go;
   $('a1-practice').onclick = () => sheet(cur() || { id: 'practice', name: 'their shop', town: '', site: 'none', phone: '', note: '', st: { do: 'call', stage: 'new' } }, true);
   $('a1-me').addEventListener('submit', (e) => { e.preventDefault(); put('agency.one.me', C.str($('a1-me-t').value, 30) || null); $('a1-me').hidden = true; paintRest(); });
@@ -190,9 +190,14 @@ async function start() {
   $('al-public').onclick = () => { put(C.LIST_KEY, null); again(); };
   new MutationObserver(light).observe(H, { attributes: true, attributeFilter: ['data-scheme', 'class'] });
   D.addEventListener('visibilitychange', () => { if (!D.hidden) { S.state = C.parseLog(get(C.KEY)); paint(); light(); } }); setInterval(() => { if (!D.hidden) { hours(); light(); } }, 60000);
-  const [top, call, rules] = await Promise.all([import('../agency/leads/top100core.js').catch(() => null), import('../agency/callcore.js').catch(() => null), file('../agency/callrules.json')]);
-  KIT.top = top; KIT.call = call; KIT.rules = call && rules; paint(); sky();
+  Promise.all([call, rules]).then(([c, r]) => { KIT.call = c; KIT.rules = c && r; hours(); sky(); });
+  await new Promise((k) => { requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); });      // the browser shows the words before it draws
+  await filmFirst();
+  const n0 = C.numbers(S.state, now(), paid());
+  dial = mount($('a1-cv'), $('a1-dial'), { calm, held: () => D.hidden || H.classList.contains('oly-intro-on') });
+  const film = H.classList.contains('oly-intro-on');                    // the intro ends on this very picture, so it has to stand there already
+  if (dial) { dial.to({ day: H.dataset.scheme === 'light' ? 1 : 0, heat: calm || film ? Math.min(1, n0.today / S.cfg.day_goal) : 0, turn: base + S.i * STEP, ...(film ? { hour: hour() } : {}) }); dial.size(); light(); warm(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; base = 0; if (dial) dial.set({ turn: 0 }); paintShop(); paintRest(); $('a1-list').close(); }
-window.AGENCY1 = { heat: () => (S.cfg ? Math.min(1, C.numbers(S.state, now(), 0).today / S.cfg.day_goal) : 0), hour };      // for the intro: how warm the dial stands, where the light falls
+window.AGENCY1 = { heat: () => (S.cfg ? Math.min(1, C.numbers(S.state, now(), 0).today / S.cfg.day_goal) : 0), hour, ready: () => { still = true; } };      // for the intro: how warm the dial stands, where the light falls
 start();
