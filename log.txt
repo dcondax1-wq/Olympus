@@ -1,0 +1,100 @@
+ProductName:		macOS
+ProductVersion:		15.8.3
+BuildVersion:		24H241
+x86_64
+GNU bash, version 3.2.57(1)-release (x86_64-apple-darwin24)
+git version 2.55.0
+=== first run
+
+Olympus notes on this Mac. About 5 to 20 minutes, most of it waiting.
+
+1 of 5  Apple's git
+   done: git version 2.55.0
+
+2 of 5  GitHub sign-in
+
+3 of 5  Your notes
+   done: 2 notes in '/Users/runner/Olympus Notes'
+
+4 of 5  Automatic updates
+   done: every 10 minutes, both ways
+
+5 of 5  The Obsidian app
+   downloading (224 MB)
+   done: /Applications/Obsidian.app
+
+ALL SET. If Obsidian asks whether you trust the author of this vault, click the button that trusts it and turns the plugins on.
+Your notes: the Claude folder on the left, then Claude Home.
+exit 0
+PASS app installed and signed
+PASS gatekeeper accepts it
+PASS notes are here
+PASS plugin complete
+ M .obsidian/app.json
+?? .obsidian/appearance.json
+PASS nothing of this Mac goes back (only the look settings may)
+PASS app knows the folder
+PASS git settings of the Mac itself unchanged
+PASS app is running
+=== what the sign-in shows (nobody signs in)
+
+! One-time code (XXXX-XXXX) copied to clipboard
+Open this URL to continue in your web browser: https://github.com/login/device
+PASS code is on the clipboard
+=== the app itself
+dialog: "Do you trust the author of this vault?\n\nYou're opening this vault for the first time, and it comes with some plugins.\n\nIf you obtained this vault from someone else, please note that plugins of unknown origin might pose security risks.\n\nIf you do not fully trust the author of this vault, we recommend staying in Restricted Mode, so the plugins in this vault do not run.\n\nBrowse vault in Restricted Mode\nTrust author and enable plugins"
+buttons: ["Browse vault in Restricted Mode","Trust author and enable plugins"]
+plugins on: ["obsidian-git"] open modals: []
+notices: [] status: "0 backlinks\n5 words\n30 characters\nGit: pull: everything is up-to-date\nmain"
+PASS trust button found and clicked
+waited 60 s
+PASS a note typed on the Mac arrives
+PASS a note Claude wrote arrives on the Mac
+dcondax1-wq <dcondax1-wq@users.noreply.github.com> Merge remote-tracking branch 'origin/main'
+dcondax1-wq <dcondax1-wq@users.noreply.github.com> notes from the MacBook 2026-12-29 02:38:14
+Claude <noreply@anthropic.com> two
+Claude <noreply@anthropic.com> one
+.obsidian/app.json
+.obsidian/appearance.json
+.obsidian/workspace.json
+Claude/Claude Home.md
+Claude/new.md
+Inbox/from the Mac.md
+Inbox/start.md
+PASS only notes went back
+=== second run (app open)
+
+Olympus notes on this Mac. About 5 to 20 minutes, most of it waiting.
+
+1 of 5  Apple's git
+   done: git version 2.55.0
+
+2 of 5  GitHub sign-in
+
+3 of 5  Your notes
+   done: 4 notes in '/Users/runner/Olympus Notes'
+
+4 of 5  Automatic updates
+   done: every 10 minutes, both ways
+
+5 of 5  The Obsidian app
+   done: /Applications/Obsidian.app
+
+ALL SET. If Obsidian asks whether you trust the author of this vault, click the button that trusts it and turns the plugins on.
+Your notes: the Claude folder on the left, then Claude Home.
+PASS second run ok
+=== a folder with other things in it
+
+Olympus notes on this Mac. About 5 to 20 minutes, most of it waiting.
+
+1 of 5  Apple's git
+   done: git version 2.55.0
+
+2 of 5  GitHub sign-in
+
+3 of 5  Your notes
+
+STOPPED: there is already a folder '/var/folders/kl/lhh6k5f533nfshpqxfwsbm7r0000gn/T/tmp.g1SIkQMUuM/other' with other things in it.
+Nothing was deleted. Send Claude a photo of this window.
+PASS stops, touches nothing
+FAILS=0
