@@ -82,7 +82,7 @@ def agreement(job, out, t):
     leave = (f"This package runs at least {p['min_months']} months, then month to month." if p.get("min_months") else f"The care plan has a {c['term_months']}-month term from launch day, then month to month.")
     parts = [
         ("Who", f"{a['name'] or blank} (\"we\"), {a['postal_address'] or blank}, and {job.name} (\"you\"), {job.address_line}. Package: {p['name']}" + (f" for {job.domain}." if job.domain else ".")),
-        ("What we do", "; ".join(x[0].lower() + x[1:] if not x[:2].isupper() and not x.startswith("Google") else x for x in includes(job)) + ". Anything else is priced in writing before we start."),
+        ("What we do", "; ".join(x[0].lower() + x[1:] if i and not (x[:2].isalpha() and x[:2].isupper()) and not x.startswith("Google") else x for i, x in enumerate(includes(job))) + ". Anything else is priced in writing before we start."),
         ("What you pay", (f"Nothing to start. {usd(t['nothing_down']['monthly'])} a month for {t['nothing_down']['months']} months, care included, then the {usd(c['monthly'])} care plan. " if t["only_monthly"] else f"{t['setup']} to build it: {t['deposit']} to start and {t['rest']} on launch day before it goes live. Then {t['monthly']} a month. ")
                          + (f"Or, instead: {usd(t['nothing_down']['monthly'])} a month for {t['nothing_down']['months']} months with nothing to start, care included. " if t["nothing_down"] and not t["only_monthly"] else "")
                          + f"Invoices are due in {t['invoice']['due_days']} days. After {late} days late, work pauses until paid."),
