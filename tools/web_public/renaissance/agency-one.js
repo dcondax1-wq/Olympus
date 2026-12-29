@@ -143,9 +143,9 @@ function useShops() { const own = C.cleanList(get(C.LIST_KEY)); S.own = own.leng
 
 // ---------------------------------------------------------------------------------------------- the hand on the ring
 function hand() {
-  const f = $('a1-dial'), g = $('a1-glass'); let on = null;
+  const f = $('a1-dial'), g = $('a1-glass'); let on = null, last = null;
   const ang = (e) => { const r = f.getBoundingClientRect(); return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2); };
-  f.addEventListener('pointerdown', (e) => { if (e.button) return; const glass = g.contains(e.target); on = { id: e.pointerId, glass, x: e.clientX, y: e.clientY, a: ang(e), sum: 0, from: S.i, t: e.timeStamp, moved: false }; if (!glass) { try { f.setPointerCapture(e.pointerId); } catch (_) { /* */ } f.classList.add('drag'); } if (dial) dial.set({ press: 1 }); });
+  f.addEventListener('pointerdown', (e) => { if (e.button) return; const glass = g.contains(e.target); on = { id: e.pointerId, glass, x: e.clientX, y: e.clientY, a: ang(e), sum: 0, from: S.i, moved: false }; if (!glass) { try { f.setPointerCapture(e.pointerId); } catch (_) { /* */ } f.classList.add('drag'); } if (dial) dial.set({ press: 1 }); });
   f.addEventListener('pointermove', (e) => {
     if (!on || e.pointerId !== on.id) { if (e.pointerType === 'mouse' && dial && !calm) { const r = f.getBoundingClientRect(); dial.set({ tx: .22 * ((e.clientX - r.left) / r.width - .5), ty: -.22 * ((e.clientY - r.top) / r.height - .5) }); } return; }
     if (on.glass) { if (Math.abs(e.clientX - on.x) > 26 && Math.abs(e.clientX - on.x) > 1.4 * Math.abs(e.clientY - on.y) && !on.moved) { on.moved = true; turnTo(S.i + (e.clientX < on.x ? 1 : -1)); } else if (Math.hypot(e.clientX - on.x, e.clientY - on.y) > 12) on.slid = true; return; }
@@ -153,8 +153,10 @@ function hand() {
     const n = S.due.length, raw = on.from * STEP + on.sum, max = Math.max(0, n - 1) * STEP, soft = raw < 0 ? -.35 * Math.tanh(-raw / .7) : raw > max ? max + .35 * Math.tanh((raw - max) / .7) : raw;
     if (dial) dial.set({ turn: base + soft }); turnTo(Math.round(Math.max(0, Math.min(max, raw)) / STEP), { held: true });
   });
-  const up = (e) => { if (!on || e.pointerId !== on.id) return; const o = on; on = null; f.classList.remove('drag'); if (dial) dial.set({ press: 0, turn: base + S.i * STEP }); if (e.type === 'pointerup' && o.glass && !o.moved && !o.slid && e.timeStamp - o.t < 700) go(); };
+  const up = (e) => { if (!on || e.pointerId !== on.id) return; const o = on; on = null; f.classList.remove('drag'); if (dial) dial.set({ press: 0, turn: base + S.i * STEP }); last = e.type === 'pointerup' ? o : null; };
   f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+  // on the click, not on the finger lifting: a slow press counts, and the click cannot fall on the sheet that just opened (it could have pressed "No answer" there)
+  g.addEventListener('click', () => { const o = last; last = null; if (!o || !(o.moved || o.slid)) go(); });
   f.addEventListener('keydown', (e) => { const k = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (k) { e.preventDefault(); turnTo(S.i + k); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); turnTo(e.key === 'Home' ? 0 : S.due.length - 1); } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
 }
 function go() { const s = cur(); if (s) sheet(s); else listSheet(); }

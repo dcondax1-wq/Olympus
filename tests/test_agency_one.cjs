@@ -16,7 +16,8 @@ let bad = 0; const check = (name, ok, info) => { if (!ok) bad++; console.log(`[$
     fs.readFile(f, (e, d) => { r.writeHead(e ? 404 : 200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); r.end(e ? '' : d); });
   });
   await new Promise((k) => srv.listen(0, '127.0.0.1', k)); const O = `http://127.0.0.1:${srv.address().port}`;
-  const br = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const two = await Promise.all([0, 1].map(() => chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }))); let turn = 0;      // two browsers: the drawing is done by one thread in each
+  const br = { newContext: (o) => two[turn++ % 2].newContext(o), close: () => Promise.all(two.map((b) => b.close())) };
   async function open(o = {}) {
     const w = o.w || 390, ctx = await br.newContext({ viewport: { width: w, height: o.h || 844 }, hasTouch: w < 1000, isMobile: w < 700, serviceWorkers: 'block', reducedMotion: o.calm ? 'reduce' : 'no-preference' }), errs = [], off = [];
     await ctx.addInitScript((s) => { for (const [k, v] of Object.entries(s)) if (localStorage.getItem(k) == null) localStorage.setItem(k, v); }, o.store || {});
@@ -86,6 +87,12 @@ let bad = 0; const check = (name, ok, info) => { if (!ok) bad++; console.log(`[$
   J.push(async () => { const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), errs = []; await ctx.route((u) => u.origin !== O, (r) => r.abort()); const p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     await p.goto(O + '/renaissance/agency.html?intro=1', { waitUntil: 'commit' }); const on = await p.waitForFunction(() => document.querySelector('.oly-intro.is-on'), null, { timeout: 9000 }).then(() => 1, () => 0); await p.waitForFunction(() => document.getElementById('a1-name') && document.getElementById('a1-name').textContent && !document.querySelector('.oly-intro'), null, { timeout: 12000 });
     const f = p.frames().length; check('c. the intro plays and hands the page back with nothing left over', on === 1 && f === 1 && await p.locator('#a1-cv.on').count() === 1 && !errs.length, [on, f, errs]); await ctx.close(); });
+  J.push(async () => { const { p, x, errs } = await open(), cdp = await p.context().newCDPSession(p), r = await p.locator('#a1-glass').boundingBox(), X = r.x + r.width / 2, Y = r.y + r.height / 2;
+    await p.evaluate(() => { window.__in = 0; document.getElementById('a1-call').addEventListener('click', () => __in++, true); });
+    const press = async (path) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: X, y: Y }] }); for (const [dx, w] of path) { await new Promise((g) => setTimeout(g, w)); if (dx) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: X + dx, y: Y }] }); } await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await p.waitForTimeout(400); return p.locator('#a1-call[open]').count(); };
+    const slow = await press([[0, 1000]]), inside = await p.evaluate(() => __in); if (slow) await p.click('#a1-call [data-close]'); const was = await p.locator('#a1-name').textContent(), slide = await press([[-20, 30], [-60, 30], [-90, 30]]);
+    check('c. a slow press on the glass opens the call too, and the finger never presses anything on the sheet that opens', slow === 1 && inside === 0, [slow, inside]);
+    check('c. a slide on the glass picks the next shop and opens nothing', slide === 0 && await p.locator('#a1-name').textContent() !== was && !errs.length, [slide, was, errs]); await x(); });
   // the parts do not depend on each other: four at a time
   J.unshift(J.splice(10, 1)[0]); await Promise.all([0, 1, 2, 3].map(async () => { while (J.length) await J.shift()(); }));
   await br.close(); srv.close(); console.log('DONE'); process.exit(bad ? 1 : 0);
