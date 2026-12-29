@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hollis, one-chair barber shop (sample site)</title>
+<meta name="description" content="One barber, one chair, one person at a time. Turn the chair and open the shop.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050706">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="expanded.woff2" crossorigin>
+<link rel="stylesheet" href="site.css">
+<script>/* the poster is laid exactly where the live picture will be, so nothing jumps */
+(function(){var X0=-2.8,X1=1.8,Z0=-.6,Z1=2.8;window.shopView=function(w,h){var a=w/h,H,W,z,x;
+if(a<.95){H=Math.min(3.4,1.62/a);H=Math.max(H,2.72);W=H*a;x=-W/2;z=H>3.2?Z0:-.55}else{W=4.6;H=W/a;if(H>3.1){H=3.1;W=H*a}x=W>4.5?X0:Math.max(X0,X1-W-.15);z=Math.max(Z0,.96-H/2)}
+return{x:x,z:z,W:W,H:H}};
+window.layPoster=function(){var s=document.documentElement.style,e=document.querySelector('.still'),w=e?e.clientWidth:innerWidth,h=e?e.clientHeight:innerHeight,v=shopView(w,h),k=w/v.W;
+s.setProperty('--pw',(X1-X0)*k+'px');s.setProperty('--ph',(Z1-Z0)*k+'px');s.setProperty('--px',(X0-v.x)*k+'px');s.setProperty('--py',-(Z1-(v.z+v.H))*k+'px')};layPoster();addEventListener('resize',layPoster)})()</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HairSalon","name":"Hollis (sample)","telephone":"(301) 555-0142","address":{"@type":"PostalAddress","streetAddress":"9 Market Street","addressLocality":"Your Town"},"openingHours":["Tu-Fr 09:00-18:00","Sa 08:00-14:00"]}</script>
+</head>
+<body>
+<a class="skip" href="#prices">Skip to prices</a>
+<p class="sample">Sample site. This barber shop is made up; yours goes here.</p>
+
+<header class="stage" id="top">
+  <div class="still" data-awake="0">
+    <img class="poster" src="img/dark.webp" alt="A red leather barber chair under a single lamp in a dark, green-tiled shop" width="2024" height="1496" fetchpriority="high" draggable="false">
+    <img class="poster lit" alt="" width="2024" height="1496" draggable="false" data-src="img/lit.webp">
+    <canvas class="live" aria-hidden="true"></canvas>
+    <div class="turn" role="slider" tabindex="0" aria-label="Turn the barber chair" aria-valuemin="0" aria-valuemax="359" aria-valuenow="30"></div>
+    <div class="bar"><a class="name" href="#top">Hollis</a><nav aria-label="Main"><a href="#prices">Prices</a><a href="#towel">The shave</a><a href="#find">Find us</a></nav><a class="tel" href="tel:+13015550142">(301) 555-0142</a></div>
+    <div class="say"><h1>Turn the chair.<br>Open the shop.</h1><p>One barber and one chair, so you never wait behind anybody.</p></div>
+    <div class="morning"><p>Good morning. The chair is free.</p><a class="btn" href="#book">Pick a time</a></div>
+    <p class="hint" aria-hidden="true"><svg viewBox="0 0 64 20"><path d="M2 8c14 11 46 11 60 0M2 8l1 8M2 8l8 1M62 8l-1 8M62 8l-8 1"/></svg><span>Drag to turn</span></p>
+  </div>
+</header>
+
+<main>
+<section class="one">
+  <img src="img/leather.webp" alt="Close view of the chair: buttoned red leather, a carved wooden arm and nickel fittings" width="1200" height="1400" loading="lazy" decoding="async">
+  <div class="copy">
+    <h2>It's your chair for forty minutes.</h2>
+    <p>No row of seats, no ticket number, no television. You sit down at your time, we talk about what you want, and nobody comes in to hurry it along.</p>
+    <p>Bring a picture if you have one. If you don't, tell us what annoyed you about the last cut. That usually says more.</p>
+  </div>
+</section>
+
+<section class="prices" id="prices">
+  <h2>What it costs</h2>
+  <dl>
+    <div><dt>Haircut</dt><dd class="m">40 min</dd><dd class="p">$38</dd></div>
+    <div><dt>Skin fade</dt><dd class="m">50 min</dd><dd class="p">$44</dd></div>
+    <div><dt>Beard, shaped and lined</dt><dd class="m">20 min</dd><dd class="p">$24</dd></div>
+    <div><dt>Hot towel shave</dt><dd class="m">45 min</dd><dd class="p">$45</dd></div>
+    <div><dt>Haircut and beard</dt><dd class="m">1 hour</dd><dd class="p">$56</dd></div>
+    <div><dt>Under 12, over 65</dt><dd class="m">30 min</dd><dd class="p">$28</dd></div>
+  </dl>
+  <p class="note">The price on this page is the price at the register. A neck clean-up between cuts is free: knock and come in.</p>
+</section>
+
+<section class="towel" id="towel">
+  <div class="pic"><img src="img/steamer.webp" alt="A polished steel towel steamer on the marble counter" width="1500" height="1700" loading="lazy" decoding="async"><canvas class="steam" aria-hidden="true"></canvas></div>
+  <div class="copy">
+    <h2>The shave starts with a hot towel.</h2>
+    <ol>
+      <li><b>Heat</b>A steamed towel for three minutes. The beard goes soft and your shoulders come down.</li>
+      <li><b>Lather</b>Warm, from a mug, worked in with a brush.</li>
+      <li><b>First pass</b>With the grain, a fresh blade every time.</li>
+      <li><b>Second pass</b>Only where you want it closer.</li>
+      <li><b>Cold</b>A cold towel, then balm. No sting, no cloud of cologne.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="mirrors">
+  <h2>Before you sat down, and after.</h2>
+  <div class="pair">
+    <figure><div class="glass"><p>Your before photo goes here</p></div><figcaption>Before</figcaption></figure>
+    <figure><div class="glass"><p>Your after photo goes here</p></div><figcaption>After</figcaption></figure>
+    <figure class="wide"><div class="glass"><p>Your reviews go here, word for word, with the first name of the person who wrote them.</p></div><figcaption>What people say</figcaption></figure>
+  </div>
+</section>
+
+<section class="counter"><img src="img/counter.webp" alt="Rolled white towels and glass tonic bottles along the counter in morning light" width="2000" height="1100" loading="lazy" decoding="async"></section>
+
+<section class="book" id="book">
+  <div class="in">
+    <h2>Pick a time</h2>
+    <div class="days" role="group" aria-label="Day"></div>
+    <div class="times" role="group" aria-label="Time"></div>
+    <p class="line" aria-live="polite">Choose a day and a time, then call to hold it.</p>
+    <div class="acts"><a class="btn" href="tel:+13015550142">Call to hold it</a><button class="btn quiet" type="button" data-copy hidden>Copy the message</button></div>
+    <p class="note">Sample times. On your site this opens your own booking calendar, or simply rings your phone.</p>
+  </div>
+</section>
+
+<section class="find" id="find">
+  <div><h2>Find us</h2><p>9 Market Street, Your Town. The green door between the bakery and the bank.</p><p>Street parking is free for the first hour. The lot behind the bank is free after five.</p></div>
+  <div><h3>Open</h3><table><tr><th scope="row">Tuesday to Friday</th><td>9 to 6</td></tr><tr><th scope="row">Saturday</th><td>8 to 2</td></tr><tr><th scope="row">Sunday, Monday</th><td>Closed</td></tr></table></div>
+  <div class="ask"><h3>People ask</h3>
+    <details><summary>Can I just walk in?</summary><p>Yes. If the chair is empty, it's yours. If it isn't, we'll tell you when it will be.</p></details>
+    <details><summary>What if I'm running late?</summary><p>Call. Up to ten minutes we can usually make up. After that we'll find you another time the same week.</p></details>
+    <details><summary>Do you cut children's hair?</summary><p>From about four years old. First haircuts get the first appointment on Saturday, when it's quiet.</p></details>
+    <details><summary>What if I don't like it?</summary><p>Say so in the chair and we fix it there. If you notice at home, come back within the week and it's free.</p></details>
+  </div>
+</section>
+
+<section class="last">
+  <button class="lamp" type="button" aria-pressed="true"><img src="img/dark.webp" alt="The shop at closing time, one lamp still on over the empty chair" width="2024" height="1496" loading="lazy" decoding="async"><span>Last one out gets the light</span></button>
+  <p>Hollis, 9 Market Street. <a href="tel:+13015550142">(301) 555-0142</a></p>
+</section>
+</main>
+<div class="thumb"><a href="tel:+13015550142">Call</a><a class="b" href="#book">Pick a time</a></div>
+<script src="site.js" defer></script>
+</body>
+</html>
