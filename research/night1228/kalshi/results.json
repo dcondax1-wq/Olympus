@@ -1,0 +1,5119 @@
+{
+ "lane": "kalshi",
+ "first_day": "2026-08-03",
+ "last_day": "2026-12-28",
+ "K8": {
+  "all": {
+   "n": 303,
+   "days": 105,
+   "per1": 0.3517,
+   "lo": 0.2431,
+   "hi": 0.4626,
+   "p": 0.0,
+   "won": 0.7162,
+   "price": 0.5206,
+   "net": 247.44,
+   "month": 50.89,
+   "worst_drop": 15.09
+  },
+  "found_on": {
+   "n": 230,
+   "days": 78,
+   "per1": 0.3928,
+   "lo": 0.26,
+   "hi": 0.5212,
+   "p": 0.0,
+   "won": 0.7348,
+   "price": 0.5153,
+   "net": 210.38,
+   "month": 59.3,
+   "worst_drop": 12.18
+  },
+  "new_days": {
+   "n": 73,
+   "days": 27,
+   "per1": 0.2207,
+   "lo": 0.0246,
+   "hi": 0.4176,
+   "p": 0.014,
+   "won": 0.6575,
+   "price": 0.5372,
+   "net": 37.06,
+   "month": 28.2,
+   "worst_drop": 8.47
+  },
+  "profit_factor": {
+   "ALL": 2.25,
+   "FIND": 2.5,
+   "NEW": 1.64
+  },
+  "worst_drop_usd_at_2_50_a_bet": 15.09,
+  "by_month": {
+   "2026-08": {
+    "bets": 60,
+    "won": 0.617,
+    "net": 22.93,
+    "PF": 1.44
+   },
+   "2026-09": {
+    "bets": 66,
+    "won": 0.758,
+    "net": 64.84,
+    "PF": 2.76
+   },
+   "2026-10": {
+    "bets": 65,
+    "won": 0.785,
+    "net": 74.88,
+    "PF": 3.31
+   },
+   "2026-11": {
+    "bets": 59,
+    "won": 0.763,
+    "net": 63.49,
+    "PF": 2.9
+   },
+   "2026-12": {
+    "bets": 53,
+    "won": 0.642,
+    "net": 21.3,
+    "PF": 1.49
+   }
+  }
+ },
+ "luck": {
+  "before_mar_jul": {
+   "metal_days": 138,
+   "days": 69,
+   "gold 05:15 DOWN (cents on the ladder)": {
+    "n": 60,
+    "mean": 0.669,
+    "t": 2.05,
+    "p_one_sided": 0.0201,
+    "right": 0.583,
+    "median": 0.55
+   },
+   "silver 05:15 DOWN (cents)": {
+    "n": 58,
+    "mean": 0.264,
+    "t": 0.8,
+    "p_one_sided": 0.2111,
+    "right": 0.5,
+    "median": 0.062
+   },
+   "gold 16:45 UP (bp)": {
+    "n": 42,
+    "mean": -1.705,
+    "t": -1.79,
+    "p_one_sided": 0.9637,
+    "right": 0.452,
+    "median": -1.052
+   },
+   "silver 16:45 UP (bp)": {
+    "n": 38,
+    "mean": -5.0,
+    "t": -1.41,
+    "p_one_sided": 0.9209,
+    "right": 0.474,
+    "median": -0.333
+   },
+   "silver 16:00 DOWN (bp)": {
+    "n": 43,
+    "mean": 4.285,
+    "t": 1.57,
+    "p_one_sided": 0.0581,
+    "right": 0.674,
+    "median": 4.442
+   },
+   "gold 16:00 DOWN (bp)": {
+    "n": 51,
+    "mean": -0.442,
+    "t": -0.45,
+    "p_one_sided": 0.6729,
+    "right": 0.529,
+    "median": 0.448
+   },
+   "THREE LIVE LEGS, one number a day": {
+    "n": 65,
+    "mean": -0.068,
+    "t": -0.32,
+    "p_one_sided": 0.6269,
+    "right": 0.523,
+    "median": 0.029
+   },
+   "win count of the three legs": {
+    "n": 140,
+    "right": 0.5143
+   },
+   "evening bet at the ask, strike nearest 50c, held to 5 PM": {
+    "n": 39,
+    "days": 34,
+    "per1": -0.4838,
+    "lo": -0.7416,
+    "hi": -0.2004,
+    "p": 0.9997,
+    "won": 0.2564,
+    "price": 0.48,
+    "cents": -24.03
+   },
+   "the same: payout minus middle price, cents": {
+    "n": 39,
+    "mean": -20.09,
+    "t": -2.89,
+    "p_one_sided": 0.9981,
+    "right": 0.256,
+    "median": -41.0
+   },
+   "control: t of every quarter hour 05:00-15:45 (up = +)": {
+    "GOLD 05:00": 1.85,
+    "GOLD 05:15": -2.14,
+    "GOLD 05:30": -0.75,
+    "GOLD 05:45": -0.65,
+    "GOLD 06:00": 1.37,
+    "GOLD 06:15": -0.42,
+    "GOLD 06:30": 0.13,
+    "GOLD 06:45": -0.67,
+    "GOLD 07:00": -0.03,
+    "GOLD 07:15": 1.08,
+    "GOLD 07:30": 0.87,
+    "GOLD 07:45": 0.19,
+    "GOLD 08:00": -0.14,
+    "GOLD 08:15": -0.8,
+    "GOLD 08:30": 1.74,
+    "GOLD 08:45": -1.67,
+    "GOLD 09:00": -0.72,
+    "GOLD 09:15": -0.83,
+    "GOLD 09:30": 1.44,
+    "GOLD 09:45": -0.33,
+    "GOLD 10:00": -1.18,
+    "GOLD 10:15": 0.17,
+    "GOLD 10:30": -1.07,
+    "GOLD 10:45": -0.97,
+    "GOLD 11:00": -0.96,
+    "GOLD 11:15": 0.74,
+    "GOLD 11:30": 0.72,
+    "GOLD 11:45": -0.59,
+    "GOLD 12:00": -1.17,
+    "GOLD 12:15": -1.0,
+    "GOLD 12:30": -1.68,
+    "GOLD 12:45": 0.56,
+    "GOLD 13:00": -0.46,
+    "GOLD 13:15": 0.74,
+    "GOLD 13:30": 0.09,
+    "GOLD 13:45": -1.55,
+    "GOLD 14:00": 0.47,
+    "GOLD 14:15": 0.85,
+    "GOLD 14:30": -1.49,
+    "GOLD 14:45": -0.62,
+    "GOLD 15:00": -0.11,
+    "GOLD 15:15": -0.22,
+    "GOLD 15:30": -0.57,
+    "GOLD 15:45": -0.65,
+    "SILVER 05:00": 1.8,
+    "SILVER 05:15": -0.8,
+    "SILVER 05:30": -0.08,
+    "SILVER 05:45": -1.85,
+    "SILVER 06:00": -0.16,
+    "SILVER 06:15": -0.85,
+    "SILVER 06:30": -1.61,
+    "SILVER 06:45": -1.69,
+    "SILVER 07:00": -0.62,
+    "SILVER 07:15": 0.99,
+    "SILVER 07:30": 0.89,
+    "SILVER 07:45": 0.69,
+    "SILVER 08:00": -0.9,
+    "SILVER 08:15": -0.24,
+    "SILVER 08:30": 2.36,
+    "SILVER 08:45": 0.65,
+    "SILVER 09:00": -0.14,
+    "SILVER 09:15": -1.12,
+    "SILVER 09:30": 1.3,
+    "SILVER 09:45": -0.46,
+    "SILVER 10:00": -1.28,
+    "SILVER 10:15": 0.62,
+    "SILVER 10:30": -0.64,
+    "SILVER 10:45": -0.04,
+    "SILVER 11:00": -1.98,
+    "SILVER 11:15": 0.74,
+    "SILVER 11:30": 1.57,
+    "SILVER 11:45": -1.39,
+    "SILVER 12:00": 0.37,
+    "SILVER 12:15": -0.78,
+    "SILVER 12:30": -2.8,
+    "SILVER 12:45": 1.42,
+    "SILVER 13:00": 0.24,
+    "SILVER 13:15": 0.01,
+    "SILVER 13:30": 0.55,
+    "SILVER 13:45": 0.82,
+    "SILVER 14:00": 0.86,
+    "SILVER 14:15": 1.79,
+    "SILVER 14:30": -0.92,
+    "SILVER 14:45": -0.91,
+    "SILVER 15:00": -1.08,
+    "SILVER 15:15": -0.49,
+    "SILVER 15:30": -0.31,
+    "SILVER 15:45": 0.09
+   },
+   "method check, Aug 10 - Sep 4": {
+    "GOLD: ladder price at 16:45 minus the 15-minute market's start price, bp": {
+     "n": 13,
+     "middle": 0.72,
+     "typical_error": 0.94,
+     "worst": 3.23
+    },
+    "GOLD: 05:15-05:30 change on the ladder against the real one": {
+     "n": 16,
+     "correlation": 0.97,
+     "same_direction": 0.938,
+     "cents_per_bp": 0.403
+    },
+    "SILVER: ladder price at 16:45 minus the 15-minute market's start price, bp": {
+     "n": 11,
+     "middle": -0.56,
+     "typical_error": 1.66,
+     "worst": 2.78
+    },
+    "SILVER: 05:15-05:30 change on the ladder against the real one": {
+     "n": 16,
+     "correlation": 0.949,
+     "same_direction": 0.938,
+     "cents_per_bp": 0.225
+    }
+   }
+  },
+  "before_by_month": {
+   "as read: all, Mar 25 - Jul 30": {
+    "leg_days": 140,
+    "right": 72,
+    "share": 0.514,
+    "day_t": -0.32,
+    "days": 65
+   },
+   "as read: Mar - Jun": {
+    "leg_days": 97,
+    "right": 40,
+    "share": 0.412,
+    "day_t": -1.4,
+    "days": 47
+   },
+   "as read: April": {
+    "leg_days": 18,
+    "right": 9,
+    "share": 0.5,
+    "day_t": -0.95,
+    "days": 13
+   },
+   "as read: May": {
+    "leg_days": 29,
+    "right": 11,
+    "share": 0.379,
+    "day_t": -0.96,
+    "days": 15
+   },
+   "as read: June": {
+    "leg_days": 49,
+    "right": 20,
+    "share": 0.408,
+    "day_t": -0.41,
+    "days": 18
+   },
+   "as read: July": {
+    "leg_days": 43,
+    "right": 32,
+    "share": 0.744,
+    "day_t": 2.51,
+    "days": 18
+   },
+   "lean taken out: all, Mar 25 - Jul 30": {
+    "leg_days": 140,
+    "right": 69,
+    "share": 0.493,
+    "day_t": -0.04,
+    "days": 65
+   },
+   "lean taken out: Mar - Jun": {
+    "leg_days": 97,
+    "right": 38,
+    "share": 0.392,
+    "day_t": -1.15,
+    "days": 47
+   },
+   "lean taken out: April": {
+    "leg_days": 18,
+    "right": 9,
+    "share": 0.5,
+    "day_t": -0.82,
+    "days": 13
+   },
+   "lean taken out: May": {
+    "leg_days": 29,
+    "right": 11,
+    "share": 0.379,
+    "day_t": -0.85,
+    "days": 15
+   },
+   "lean taken out: June": {
+    "leg_days": 49,
+    "right": 18,
+    "share": 0.367,
+    "day_t": -0.23,
+    "days": 18
+   },
+   "lean taken out: July": {
+    "leg_days": 43,
+    "right": 31,
+    "share": 0.721,
+    "day_t": 2.66,
+    "days": 18
+   }
+  },
+  "best_of_all_clocks": {
+   "clocks": 182,
+   "best_by_luck_95": 3.61,
+   "legs": {
+    "GOLD 05:15": {
+     "z": 4.39,
+     "rank": 2,
+     "luck_best_as_good": 0.0005
+    },
+    "GOLD 16:45": {
+     "z": 4.55,
+     "rank": 1,
+     "luck_best_as_good": 0.0003
+    },
+    "SILVER 16:45": {
+     "z": 4.36,
+     "rank": 3,
+     "luck_best_as_good": 0.0005
+    },
+    "SILVER 05:15": {
+     "z": 2.24,
+     "rank": 12,
+     "luck_best_as_good": 0.99
+    },
+    "SILVER 16:00": {
+     "z": 3.56,
+     "rank": 4,
+     "luck_best_as_good": 0.0573
+    },
+    "GOLD 16:00": {
+     "z": 2.77,
+     "rank": 6,
+     "luck_best_as_good": 0.6355
+    }
+   },
+   "live3_mean_z": 4.43,
+   "luck_best3_as_good": 0.0,
+   "top8": [
+    [
+     "GOLD",
+     "16:45",
+     "UP",
+     102,
+     4.55
+    ],
+    [
+     "GOLD",
+     "05:15",
+     "DOWN",
+     105,
+     -4.39
+    ],
+    [
+     "SILVER",
+     "16:45",
+     "UP",
+     102,
+     4.36
+    ],
+    [
+     "SILVER",
+     "16:00",
+     "DOWN",
+     102,
+     -3.56
+    ],
+    [
+     "SILVER",
+     "20:45",
+     "DOWN",
+     92,
+     -2.92
+    ],
+    [
+     "GOLD",
+     "16:00",
+     "DOWN",
+     102,
+     -2.77
+    ],
+    [
+     "GOLD",
+     "14:45",
+     "UP",
+     102,
+     2.57
+    ],
+    [
+     "GOLD",
+     "16:15",
+     "DOWN",
+     102,
+     -2.57
+    ]
+   ]
+  },
+  "new_bar": {
+   "clocks": 182,
+   "best_by_luck_95": 3.27,
+   "legs": {
+    "GOLD 05:15": {
+     "z": 0.58,
+     "rank": 97,
+     "luck_best_as_good": 1.0
+    },
+    "GOLD 16:45": {
+     "z": 2.86,
+     "rank": 3,
+     "luck_best_as_good": 0.5112
+    },
+    "SILVER 16:45": {
+     "z": 1.22,
+     "rank": 41,
+     "luck_best_as_good": 1.0
+    },
+    "SILVER 05:15": {
+     "z": 0.19,
+     "rank": 166,
+     "luck_best_as_good": 1.0
+    },
+    "SILVER 16:00": {
+     "z": -0.41,
+     "rank": 129,
+     "luck_best_as_good": 1.0
+    },
+    "GOLD 16:00": {
+     "z": 0.82,
+     "rank": 70,
+     "luck_best_as_good": 1.0
+    }
+   },
+   "live3_mean_z": 1.55,
+   "luck_best3_as_good": 1.0,
+   "top8": [
+    [
+     "GOLD",
+     "10:15",
+     "DOWN",
+     27,
+     -2.89
+    ],
+    [
+     "SILVER",
+     "05:45",
+     "UP",
+     27,
+     2.89
+    ],
+    [
+     "GOLD",
+     "16:45",
+     "UP",
+     24,
+     2.86
+    ],
+    [
+     "GOLD",
+     "08:30",
+     "DOWN",
+     27,
+     -2.5
+    ],
+    [
+     "GOLD",
+     "10:00",
+     "DOWN",
+     27,
+     -2.5
+    ],
+    [
+     "SILVER",
+     "10:00",
+     "DOWN",
+     27,
+     -2.5
+    ],
+    [
+     "SILVER",
+     "18:30",
+     "DOWN",
+     21,
+     -2.4
+    ],
+    [
+     "GOLD",
+     "14:30",
+     "UP",
+     25,
+     2.2
+    ]
+   ]
+  },
+  "shrink": {
+   "clocks": 182,
+   "slope": 0.139,
+   "spread_find": 0.0735,
+   "spread_if_all_luck": 0.0578,
+   "real_part_of_spread": 0.387
+  },
+  "drift": {
+   "GOLD 05:15 FIND": {
+    "n": 73,
+    "mean": 0.814,
+    "t": 7.13,
+    "mean_bp": 6.38
+   },
+   "GOLD 05:15 NEW": {
+    "n": 26,
+    "mean": 0.335,
+    "t": 1.16,
+    "mean_bp": 3.08
+   },
+   "GOLD 16:45 FIND": {
+    "n": 74,
+    "mean": 0.505,
+    "t": 3.57,
+    "mean_bp": 2.29
+   },
+   "GOLD 16:45 NEW": {
+    "n": 24,
+    "mean": 0.581,
+    "t": 2.02,
+    "mean_bp": 4.77
+   },
+   "SILVER 16:45 FIND": {
+    "n": 74,
+    "mean": 0.568,
+    "t": 4.0,
+    "mean_bp": 4.39
+   },
+   "SILVER 16:45 NEW": {
+    "n": 24,
+    "mean": 0.299,
+    "t": 0.89,
+    "mean_bp": 4.23
+   },
+   "SILVER 05:15 FIND": {
+    "n": 73,
+    "mean": 0.476,
+    "t": 3.58,
+    "mean_bp": 6.81
+   },
+   "SILVER 05:15 NEW": {
+    "n": 27,
+    "mean": 0.19,
+    "t": 0.51,
+    "mean_bp": 3.88
+   },
+   "SILVER 16:00 FIND": {
+    "n": 74,
+    "mean": 0.586,
+    "t": 4.02,
+    "mean_bp": 5.92
+   },
+   "SILVER 16:00 NEW": {
+    "n": 24,
+    "mean": 0.113,
+    "t": 0.46,
+    "mean_bp": 1.17
+   },
+   "three live legs, day by day, FIND": {
+    "n": 74,
+    "mean": 0.63,
+    "t": 6.83
+   },
+   "three live legs, day by day, NEW": {
+    "n": 26,
+    "mean": 0.463,
+    "t": 2.37
+   },
+   "other clocks: how much of a FIND drift is there again in NEW (slope)": {
+    "clocks": 177,
+    "slope": 0.195
+   }
+  }
+ },
+ "families": {
+  "W1": {
+   "GOLD London PM: before, DOWN": {
+    "find": {
+     "n": 78,
+     "won": 0.5769,
+     "z": 1.36
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.2963,
+     "z": -2.12
+    },
+    "new_real": {
+     "n": 26,
+     "days": 26,
+     "per1": -0.3765,
+     "lo": -0.7305,
+     "hi": -0.0114,
+     "p": 0.9791,
+     "won": 0.2692,
+     "price": 0.4158,
+     "cents": -16.26
+    }
+   },
+   "SILVER London noon: before, DOWN": {
+    "find": {
+     "n": 78,
+     "won": 0.6026,
+     "z": 1.81
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.5926,
+     "z": 0.96
+    },
+    "new_real": {
+     "n": 26,
+     "days": 26,
+     "per1": 0.1694,
+     "lo": -0.2207,
+     "hi": 0.5625,
+     "p": 0.192,
+     "won": 0.5769,
+     "price": 0.4765,
+     "cents": 8.36
+    }
+   },
+   "PLATINUM London AM: before, DOWN": {
+    "find": {
+     "n": 37,
+     "won": 0.5676,
+     "z": 0.82
+    },
+    "new_all": {
+     "n": 21,
+     "won": 0.6667,
+     "z": 1.53
+    },
+    "new_real": {
+     "n": 21,
+     "days": 21,
+     "per1": 0.3511,
+     "lo": -0.0678,
+     "hi": 0.7732,
+     "p": 0.0475,
+     "won": 0.6667,
+     "price": 0.4771,
+     "cents": 17.33
+    }
+   },
+   "PLATINUM London PM: before, DOWN": {
+    "find": {
+     "n": 44,
+     "won": 0.6136,
+     "z": 1.51
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.5556,
+     "z": 0.58
+    },
+    "new_real": {
+     "n": 20,
+     "days": 20,
+     "per1": 0.0442,
+     "lo": -0.3938,
+     "hi": 0.4953,
+     "p": 0.425,
+     "won": 0.5,
+     "price": 0.4625,
+     "cents": 2.11
+    }
+   },
+   "PALLADIUM London AM: before, DOWN": {
+    "find": {
+     "n": 37,
+     "won": 0.5946,
+     "z": 1.15
+    },
+    "new_all": {
+     "n": 21,
+     "won": 0.5238,
+     "z": 0.22
+    },
+    "new_real": {
+     "n": 20,
+     "days": 20,
+     "per1": 0.0331,
+     "lo": -0.3979,
+     "hi": 0.4835,
+     "p": 0.4463,
+     "won": 0.5,
+     "price": 0.4675,
+     "cents": 1.6
+    }
+   },
+   "PALLADIUM London PM: before, DOWN": {
+    "find": {
+     "n": 44,
+     "won": 0.5,
+     "z": 0.0
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.5926,
+     "z": 0.96
+    },
+    "new_real": {
+     "n": 24,
+     "days": 24,
+     "per1": 0.0982,
+     "lo": -0.2654,
+     "hi": 0.4696,
+     "p": 0.2987,
+     "won": 0.5833,
+     "price": 0.5146,
+     "cents": 5.22
+    }
+   },
+   "GOLD Shanghai AM: before, DOWN": {
+    "find": {
+     "n": 71,
+     "won": 0.4225,
+     "z": -1.31
+    },
+    "new_all": {
+     "n": 21,
+     "won": 0.4286,
+     "z": -0.65
+    },
+    "new_real": {
+     "n": 21,
+     "days": 21,
+     "per1": -0.1087,
+     "lo": -0.513,
+     "hi": 0.3042,
+     "p": 0.6989,
+     "won": 0.4286,
+     "price": 0.4648,
+     "cents": -5.22
+    }
+   },
+   "GOLD Shanghai PM: before, DOWN": {
+    "find": {
+     "n": 78,
+     "won": 0.5128,
+     "z": 0.23
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.4815,
+     "z": -0.19
+    },
+    "new_real": {
+     "n": 25,
+     "days": 25,
+     "per1": -0.0731,
+     "lo": -0.4492,
+     "hi": 0.3164,
+     "p": 0.6454,
+     "won": 0.48,
+     "price": 0.5012,
+     "cents": -3.79
+    }
+   },
+   "GOLD London PM: after, UP": {
+    "find": {
+     "n": 78,
+     "won": 0.5,
+     "z": 0.0
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.2593,
+     "z": -2.5
+    },
+    "new_real": {
+     "n": 24,
+     "days": 24,
+     "per1": -0.464,
+     "lo": -0.8132,
+     "hi": -0.115,
+     "p": 0.9945,
+     "won": 0.25,
+     "price": 0.45,
+     "cents": -21.65
+    }
+   },
+   "SILVER London noon: after, UP": {
+    "find": {
+     "n": 78,
+     "won": 0.6795,
+     "z": 3.17
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.4074,
+     "z": -0.96
+    },
+    "new_real": {
+     "n": 25,
+     "days": 25,
+     "per1": -0.0656,
+     "lo": -0.4622,
+     "hi": 0.3422,
+     "p": 0.6322,
+     "won": 0.44,
+     "price": 0.4548,
+     "cents": -3.09
+    }
+   },
+   "PLATINUM London AM: after, UP": {
+    "find": {
+     "n": 37,
+     "won": 0.2162,
+     "z": -3.45
+    },
+    "new_all": {
+     "n": 21,
+     "won": 0.4286,
+     "z": -0.65
+    },
+    "new_real": {
+     "n": 20,
+     "days": 20,
+     "per1": -0.005,
+     "lo": -0.469,
+     "hi": 0.4654,
+     "p": 0.5101,
+     "won": 0.45,
+     "price": 0.436,
+     "cents": -0.22
+    }
+   },
+   "PLATINUM London PM: after, UP": {
+    "find": {
+     "n": 44,
+     "won": 0.3636,
+     "z": -1.81
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.4074,
+     "z": -0.96
+    },
+    "new_real": {
+     "n": 23,
+     "days": 23,
+     "per1": -0.1404,
+     "lo": -0.5532,
+     "hi": 0.304,
+     "p": 0.739,
+     "won": 0.3913,
+     "price": 0.4391,
+     "cents": -6.39
+    }
+   },
+   "PALLADIUM London AM: after, UP": {
+    "find": {
+     "n": 37,
+     "won": 0.2973,
+     "z": -2.47
+    },
+    "new_all": {
+     "n": 21,
+     "won": 0.4286,
+     "z": -0.65
+    },
+    "new_real": {
+     "n": 21,
+     "days": 21,
+     "per1": -0.0938,
+     "lo": -0.5288,
+     "hi": 0.3879,
+     "p": 0.6482,
+     "won": 0.4286,
+     "price": 0.4567,
+     "cents": -4.44
+    }
+   },
+   "PALLADIUM London PM: after, UP": {
+    "find": {
+     "n": 44,
+     "won": 0.3409,
+     "z": -2.11
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.2963,
+     "z": -2.12
+    },
+    "new_real": {
+     "n": 24,
+     "days": 24,
+     "per1": -0.273,
+     "lo": -0.6567,
+     "hi": 0.1414,
+     "p": 0.9015,
+     "won": 0.3333,
+     "price": 0.4429,
+     "cents": -12.51
+    }
+   },
+   "GOLD Shanghai AM: after, UP": {
+    "find": {
+     "n": 71,
+     "won": 0.5352,
+     "z": 0.59
+    },
+    "new_all": {
+     "n": 21,
+     "won": 0.619,
+     "z": 1.09
+    },
+    "new_real": {
+     "n": 19,
+     "days": 19,
+     "per1": 0.0698,
+     "lo": -0.3169,
+     "hi": 0.4232,
+     "p": 0.3513,
+     "won": 0.5789,
+     "price": 0.5247,
+     "cents": 3.78
+    }
+   },
+   "GOLD Shanghai PM: after, UP": {
+    "find": {
+     "n": 78,
+     "won": 0.4231,
+     "z": -1.36
+    },
+    "new_all": {
+     "n": 27,
+     "won": 0.5185,
+     "z": 0.19
+    },
+    "new_real": {
+     "n": 25,
+     "days": 25,
+     "per1": 0.0373,
+     "lo": -0.356,
+     "hi": 0.4233,
+     "p": 0.4325,
+     "won": 0.52,
+     "price": 0.4848,
+     "cents": 1.87
+    }
+   }
+  },
+  "W2": {
+   "WTI 16:45 UP": {
+    "find": {
+     "n": 78,
+     "won": 0.4744,
+     "z": -0.45
+    },
+    "new_all": {
+     "n": 28,
+     "won": 0.3929,
+     "z": -1.13
+    },
+    "new_real": {
+     "n": 27,
+     "days": 27,
+     "per1": -0.2353,
+     "lo": -0.5738,
+     "hi": 0.0884,
+     "p": 0.9214,
+     "won": 0.4074,
+     "price": 0.5159,
+     "cents": -12.54
+    }
+   },
+   "BRENT 16:45 UP": {
+    "find": {
+     "n": 21,
+     "won": 0.4286,
+     "z": -0.65
+    },
+    "new_all": {
+     "n": 28,
+     "won": 0.3929,
+     "z": -1.13
+    },
+    "new_real": {
+     "n": 27,
+     "days": 27,
+     "per1": -0.2538,
+     "lo": -0.5795,
+     "hi": 0.0669,
+     "p": 0.939,
+     "won": 0.4074,
+     "price": 0.5293,
+     "cents": -13.85
+    }
+   },
+   "NATGAS 16:45 UP": {
+    "find": {
+     "n": 60,
+     "won": 0.4833,
+     "z": -0.26
+    },
+    "new_all": {
+     "n": 28,
+     "won": 0.2857,
+     "z": -2.27
+    },
+    "new_real": {
+     "n": 26,
+     "days": 26,
+     "per1": -0.374,
+     "lo": -0.7053,
+     "hi": 0.0165,
+     "p": 0.9713,
+     "won": 0.3077,
+     "price": 0.4746,
+     "cents": -18.39
+    }
+   },
+   "COPPER 16:45 UP": {
+    "find": {
+     "n": 60,
+     "won": 0.55,
+     "z": 0.77
+    },
+    "new_all": {
+     "n": 24,
+     "won": 0.625,
+     "z": 1.22
+    },
+    "new_real": {
+     "n": 23,
+     "days": 23,
+     "per1": 0.2673,
+     "lo": -0.0908,
+     "hi": 0.6116,
+     "p": 0.0729,
+     "won": 0.6522,
+     "price": 0.4983,
+     "cents": 13.76
+    }
+   },
+   "PLATINUM 16:45 UP": {
+    "find": {
+     "n": 44,
+     "won": 0.6136,
+     "z": 1.51
+    },
+    "new_all": {
+     "n": 24,
+     "won": 0.625,
+     "z": 1.22
+    },
+    "new_real": {
+     "n": 21,
+     "days": 21,
+     "per1": 0.2795,
+     "lo": -0.1545,
+     "hi": 0.7205,
+     "p": 0.1056,
+     "won": 0.619,
+     "price": 0.4671,
+     "cents": 13.52
+    }
+   },
+   "PALLADIUM 16:45 UP": {
+    "find": {
+     "n": 44,
+     "won": 0.3182,
+     "z": -2.41
+    },
+    "new_all": {
+     "n": 24,
+     "won": 0.4167,
+     "z": -0.82
+    },
+    "new_real": {
+     "n": 23,
+     "days": 23,
+     "per1": -0.1797,
+     "lo": -0.5631,
+     "hi": 0.1808,
+     "p": 0.8365,
+     "won": 0.4348,
+     "price": 0.513,
+     "cents": -9.52
+    }
+   },
+   "WTI 16:00 DOWN": {
+    "find": {
+     "n": 78,
+     "won": 0.5,
+     "z": 0.0
+    },
+    "new_all": {
+     "n": 28,
+     "won": 0.3571,
+     "z": -1.51
+    },
+    "new_real": {
+     "n": 27,
+     "days": 27,
+     "per1": -0.1936,
+     "lo": -0.5819,
+     "hi": 0.2001,
+     "p": 0.8374,
+     "won": 0.3704,
+     "price": 0.4426,
+     "cents": -8.89
+    }
+   },
+   "BRENT 16:00 DOWN": {
+    "find": {
+     "n": 20,
+     "won": 0.55,
+     "z": 0.45
+    },
+    "new_all": {
+     "n": 28,
+     "won": 0.3214,
+     "z": -1.89
+    },
+    "new_real": {
+     "n": 27,
+     "days": 27,
+     "per1": -0.2965,
+     "lo": -0.6688,
+     "hi": 0.0789,
+     "p": 0.942,
+     "won": 0.3333,
+     "price": 0.457,
+     "cents": -14.05
+    }
+   },
+   "NATGAS 16:00 DOWN": {
+    "find": {
+     "n": 59,
+     "won": 0.4237,
+     "z": -1.17
+    },
+    "new_all": {
+     "n": 28,
+     "won": 0.5,
+     "z": 0.0
+    },
+    "new_real": {
+     "n": 24,
+     "days": 24,
+     "per1": -0.0516,
+     "lo": -0.4681,
+     "hi": 0.4121,
+     "p": 0.5882,
+     "won": 0.4583,
+     "price": 0.4671,
+     "cents": -2.5
+    }
+   },
+   "COPPER 16:00 DOWN": {
+    "find": {
+     "n": 59,
+     "won": 0.4915,
+     "z": -0.13
+    },
+    "new_all": {
+     "n": 24,
+     "won": 0.4583,
+     "z": -0.41
+    },
+    "new_real": {
+     "n": 21,
+     "days": 21,
+     "per1": -0.0691,
+     "lo": -0.5252,
+     "hi": 0.4381,
+     "p": 0.6067,
+     "won": 0.4286,
+     "price": 0.4448,
+     "cents": -3.18
+    }
+   },
+   "PLATINUM 16:00 DOWN": {
+    "find": {
+     "n": 44,
+     "won": 0.5455,
+     "z": 0.6
+    },
+    "new_all": {
+     "n": 24,
+     "won": 0.4583,
+     "z": -0.41
+    },
+    "new_real": {
+     "n": 21,
+     "days": 21,
+     "per1": -0.0734,
+     "lo": -0.5059,
+     "hi": 0.3534,
+     "p": 0.6369,
+     "won": 0.4286,
+     "price": 0.4467,
+     "cents": -3.39
+    }
+   },
+   "PALLADIUM 16:00 DOWN": {
+    "find": {
+     "n": 44,
+     "won": 0.6364,
+     "z": 1.81
+    },
+    "new_all": {
+     "n": 24,
+     "won": 0.5,
+     "z": 0.0
+    },
+    "new_real": {
+     "n": 22,
+     "days": 22,
+     "per1": -0.037,
+     "lo": -0.4414,
+     "hi": 0.367,
+     "p": 0.5686,
+     "won": 0.4545,
+     "price": 0.4559,
+     "cents": -1.75
+    }
+   }
+  },
+  "W3": {
+   "gold + silver, z >= 2.0": {
+    "n": 283,
+    "days": 27,
+    "per1": -0.1115,
+    "lo": -0.2313,
+    "hi": -0.003,
+    "p": 0.978,
+    "won": 0.4488,
+    "price": 0.4886,
+    "cents": -5.63,
+    "all_windows": 315,
+    "last_picks": 15
+   },
+   "gold + silver, z >= 2.5": {
+    "n": 79,
+    "days": 27,
+    "per1": -0.2157,
+    "lo": -0.4116,
+    "hi": -0.0223,
+    "p": 0.9852,
+    "won": 0.4051,
+    "price": 0.5001,
+    "cents": -11.14,
+    "all_windows": 90,
+    "last_picks": 5
+   },
+   "gold + silver, z >= 3.0": {
+    "n": 11,
+    "days": 11,
+    "per1": -0.3411,
+    "lo": -0.8262,
+    "hi": 0.1182,
+    "p": 0.9287,
+    "won": 0.3636,
+    "price": 0.5355,
+    "cents": -18.82,
+    "all_windows": 14,
+    "last_picks": 2
+   },
+   "gold + silver, z >= 3.5": {
+    "n": 0,
+    "all_windows": 0,
+    "last_picks": 2
+   },
+   "all 8, z >= 2.0": {
+    "n": 843,
+    "days": 28,
+    "per1": -0.0584,
+    "lo": -0.1265,
+    "hi": 0.0023,
+    "p": 0.9711,
+    "won": 0.4769,
+    "price": 0.4899,
+    "cents": -2.96,
+    "all_windows": 948,
+    "last_picks": 47
+   },
+   "all 8, z >= 2.5": {
+    "n": 217,
+    "days": 28,
+    "per1": -0.157,
+    "lo": -0.31,
+    "hi": -0.0017,
+    "p": 0.9761,
+    "won": 0.4332,
+    "price": 0.4973,
+    "cents": -8.07,
+    "all_windows": 250,
+    "last_picks": 14
+   },
+   "all 8, z >= 3.0": {
+    "n": 23,
+    "days": 16,
+    "per1": -0.1752,
+    "lo": -0.5522,
+    "hi": 0.1665,
+    "p": 0.8375,
+    "won": 0.4348,
+    "price": 0.5104,
+    "cents": -9.24,
+    "all_windows": 28,
+    "last_picks": 4
+   },
+   "all 8, z >= 3.5": {
+    "n": 0,
+    "all_windows": 0,
+    "last_picks": 2
+   }
+  },
+  "M": {
+   "GOLD last move >= 1x": {
+    "find_n": 2749,
+    "better": "fade",
+    "find_right": 0.5027,
+    "z": 0.29,
+    "new_real": {
+     "n": 786,
+     "days": 27,
+     "per1": 0.0275,
+     "lo": -0.0312,
+     "hi": 0.0828,
+     "p": 0.1691,
+     "won": 0.5204,
+     "price": 0.4899,
+     "cents": 1.39
+    }
+   },
+   "GOLD last move >= 2x": {
+    "find_n": 900,
+    "better": "fade",
+    "find_right": 0.5044,
+    "z": 0.27,
+    "new_real": {
+     "n": 239,
+     "days": 27,
+     "per1": 0.0747,
+     "lo": -0.0274,
+     "hi": 0.1851,
+     "p": 0.0749,
+     "won": 0.5356,
+     "price": 0.4817,
+     "cents": 3.72
+    }
+   },
+   "GOLD 3 in a row": {
+    "find_n": 1757,
+    "better": "fade",
+    "find_right": 0.5134,
+    "z": 1.12,
+    "new_real": {
+     "n": 421,
+     "days": 27,
+     "per1": 0.0123,
+     "lo": -0.0617,
+     "hi": 0.0975,
+     "p": 0.3904,
+     "won": 0.5131,
+     "price": 0.4902,
+     "cents": 0.63
+    }
+   },
+   "SILVER last move >= 1x": {
+    "find_n": 2718,
+    "better": "fade",
+    "find_right": 0.5357,
+    "z": 3.72,
+    "new_real": {
+     "n": 744,
+     "days": 27,
+     "per1": -0.0503,
+     "lo": -0.113,
+     "hi": 0.0163,
+     "p": 0.931,
+     "won": 0.4812,
+     "price": 0.4902,
+     "cents": -2.55
+    }
+   },
+   "SILVER last move >= 2x": {
+    "find_n": 902,
+    "better": "fade",
+    "find_right": 0.5111,
+    "z": 0.67,
+    "new_real": {
+     "n": 244,
+     "days": 27,
+     "per1": -0.0469,
+     "lo": -0.16,
+     "hi": 0.0738,
+     "p": 0.7758,
+     "won": 0.4877,
+     "price": 0.4951,
+     "cents": -2.4
+    }
+   },
+   "SILVER 3 in a row": {
+    "find_n": 1586,
+    "better": "fade",
+    "find_right": 0.5252,
+    "z": 2.01,
+    "new_real": {
+     "n": 457,
+     "days": 27,
+     "per1": -0.0164,
+     "lo": -0.0911,
+     "hi": 0.0693,
+     "p": 0.6557,
+     "won": 0.4967,
+     "price": 0.4885,
+     "cents": -0.83
+    }
+   },
+   "WTI last move >= 1x": {
+    "find_n": 2868,
+    "better": "fade",
+    "find_right": 0.5066,
+    "z": 0.71,
+    "new_real": {
+     "n": 903,
+     "days": 28,
+     "per1": -0.0151,
+     "lo": -0.0706,
+     "hi": 0.0392,
+     "p": 0.6944,
+     "won": 0.4972,
+     "price": 0.4883,
+     "cents": -0.76
+    }
+   },
+   "WTI last move >= 2x": {
+    "find_n": 979,
+    "better": "fade",
+    "find_right": 0.5455,
+    "z": 2.84,
+    "new_real": {
+     "n": 304,
+     "days": 28,
+     "per1": -0.0136,
+     "lo": -0.1054,
+     "hi": 0.0832,
+     "p": 0.6183,
+     "won": 0.4967,
+     "price": 0.487,
+     "cents": -0.69
+    }
+   },
+   "WTI 3 in a row": {
+    "find_n": 1729,
+    "better": "fade",
+    "find_right": 0.5188,
+    "z": 1.56,
+    "new_real": {
+     "n": 557,
+     "days": 28,
+     "per1": 0.0124,
+     "lo": -0.0627,
+     "hi": 0.0927,
+     "p": 0.3788,
+     "won": 0.5045,
+     "price": 0.4818,
+     "cents": 0.62
+    }
+   },
+   "BRENT last move >= 1x": {
+    "find_n": 755,
+    "better": "follow",
+    "find_right": 0.5073,
+    "z": 0.4,
+    "new_real": {
+     "n": 906,
+     "days": 28,
+     "per1": -0.1322,
+     "lo": -0.1914,
+     "hi": -0.0733,
+     "p": 1.0,
+     "won": 0.4349,
+     "price": 0.4846,
+     "cents": -6.62
+    }
+   },
+   "BRENT last move >= 2x": {
+    "find_n": 239,
+    "better": "fade",
+    "find_right": 0.5732,
+    "z": 2.26,
+    "new_real": {
+     "n": 299,
+     "days": 28,
+     "per1": 0.0024,
+     "lo": -0.0946,
+     "hi": 0.1064,
+     "p": 0.4849,
+     "won": 0.5117,
+     "price": 0.494,
+     "cents": 0.12
+    }
+   },
+   "BRENT 3 in a row": {
+    "find_n": 476,
+    "better": "fade",
+    "find_right": 0.5357,
+    "z": 1.56,
+    "new_real": {
+     "n": 548,
+     "days": 28,
+     "per1": 0.0203,
+     "lo": -0.0599,
+     "hi": 0.1118,
+     "p": 0.3253,
+     "won": 0.5164,
+     "price": 0.4897,
+     "cents": 1.03
+    }
+   },
+   "NATGAS last move >= 1x": {
+    "find_n": 2133,
+    "better": "fade",
+    "find_right": 0.5288,
+    "z": 2.66,
+    "new_real": {
+     "n": 892,
+     "days": 28,
+     "per1": -0.0815,
+     "lo": -0.1474,
+     "hi": -0.0141,
+     "p": 0.9907,
+     "won": 0.4709,
+     "price": 0.496,
+     "cents": -4.18
+    }
+   },
+   "NATGAS last move >= 2x": {
+    "find_n": 792,
+    "better": "fade",
+    "find_right": 0.5265,
+    "z": 1.49,
+    "new_real": {
+     "n": 329,
+     "days": 28,
+     "per1": -0.1182,
+     "lo": -0.2279,
+     "hi": 0.0019,
+     "p": 0.9734,
+     "won": 0.4438,
+     "price": 0.4869,
+     "cents": -5.95
+    }
+   },
+   "NATGAS 3 in a row": {
+    "find_n": 1323,
+    "better": "fade",
+    "find_right": 0.5163,
+    "z": 1.18,
+    "new_real": {
+     "n": 571,
+     "days": 28,
+     "per1": -0.0462,
+     "lo": -0.1201,
+     "hi": 0.0446,
+     "p": 0.8496,
+     "won": 0.4921,
+     "price": 0.4994,
+     "cents": -2.39
+    }
+   },
+   "COPPER last move >= 1x": {
+    "find_n": 1998,
+    "better": "follow",
+    "find_right": 0.5065,
+    "z": 0.58,
+    "new_real": {
+     "n": 750,
+     "days": 27,
+     "per1": -0.0642,
+     "lo": -0.1198,
+     "hi": -0.0056,
+     "p": 0.9832,
+     "won": 0.4547,
+     "price": 0.4695,
+     "cents": -3.12
+    }
+   },
+   "COPPER last move >= 2x": {
+    "find_n": 718,
+    "better": "follow",
+    "find_right": 0.5153,
+    "z": 0.82,
+    "new_real": {
+     "n": 253,
+     "days": 27,
+     "per1": -0.0132,
+     "lo": -0.1299,
+     "hi": 0.1126,
+     "p": 0.5848,
+     "won": 0.4664,
+     "price": 0.4565,
+     "cents": -0.63
+    }
+   },
+   "COPPER 3 in a row": {
+    "find_n": 1356,
+    "better": "follow",
+    "find_right": 0.5177,
+    "z": 1.3,
+    "new_real": {
+     "n": 460,
+     "days": 27,
+     "per1": -0.0523,
+     "lo": -0.1253,
+     "hi": 0.0158,
+     "p": 0.9347,
+     "won": 0.4652,
+     "price": 0.4746,
+     "cents": -2.57
+    }
+   },
+   "PLATINUM last move >= 1x": {
+    "find_n": 1457,
+    "better": "fade",
+    "find_right": 0.5154,
+    "z": 1.18,
+    "new_real": {
+     "n": 752,
+     "days": 27,
+     "per1": -0.1008,
+     "lo": -0.1657,
+     "hi": -0.0369,
+     "p": 0.9992,
+     "won": 0.4535,
+     "price": 0.4879,
+     "cents": -5.08
+    }
+   },
+   "PLATINUM last move >= 2x": {
+    "find_n": 470,
+    "better": "fade",
+    "find_right": 0.5574,
+    "z": 2.49,
+    "new_real": {
+     "n": 235,
+     "days": 27,
+     "per1": -0.1782,
+     "lo": -0.2765,
+     "hi": -0.0797,
+     "p": 0.9995,
+     "won": 0.4128,
+     "price": 0.486,
+     "cents": -8.95
+    }
+   },
+   "PLATINUM 3 in a row": {
+    "find_n": 864,
+    "better": "fade",
+    "find_right": 0.5197,
+    "z": 1.16,
+    "new_real": {
+     "n": 468,
+     "days": 27,
+     "per1": -0.0508,
+     "lo": -0.1285,
+     "hi": 0.0366,
+     "p": 0.8782,
+     "won": 0.4829,
+     "price": 0.4923,
+     "cents": -2.59
+    }
+   },
+   "PALLADIUM last move >= 1x": {
+    "find_n": 1423,
+    "better": "fade",
+    "find_right": 0.5453,
+    "z": 3.42,
+    "new_real": {
+     "n": 744,
+     "days": 27,
+     "per1": -0.0402,
+     "lo": -0.1087,
+     "hi": 0.027,
+     "p": 0.8812,
+     "won": 0.4933,
+     "price": 0.4976,
+     "cents": -2.07
+    }
+   },
+   "PALLADIUM last move >= 2x": {
+    "find_n": 506,
+    "better": "fade",
+    "find_right": 0.5514,
+    "z": 2.31,
+    "new_real": {
+     "n": 249,
+     "days": 27,
+     "per1": -0.0402,
+     "lo": -0.138,
+     "hi": 0.0643,
+     "p": 0.779,
+     "won": 0.494,
+     "price": 0.4983,
+     "cents": -2.07
+    }
+   },
+   "PALLADIUM 3 in a row": {
+    "find_n": 866,
+    "better": "follow",
+    "find_right": 0.5035,
+    "z": 0.2,
+    "new_real": {
+     "n": 462,
+     "days": 27,
+     "per1": -0.071,
+     "lo": -0.1642,
+     "hi": 0.0162,
+     "p": 0.9436,
+     "won": 0.4675,
+     "price": 0.4868,
+     "cents": -3.57
+    }
+   },
+   "GOLD last move >= 1x -> SILVER": {
+    "find_n": 2749,
+    "better": "fade",
+    "find_right": 0.5184,
+    "z": 1.93,
+    "new_real": {
+     "n": 773,
+     "days": 27,
+     "per1": -0.0376,
+     "lo": -0.0945,
+     "hi": 0.0178,
+     "p": 0.9023,
+     "won": 0.4864,
+     "price": 0.4889,
+     "cents": -1.9
+    }
+   },
+   "GOLD last move >= 2x -> SILVER": {
+    "find_n": 900,
+    "better": "fade",
+    "find_right": 0.51,
+    "z": 0.6,
+    "new_real": {
+     "n": 237,
+     "days": 27,
+     "per1": -0.0059,
+     "lo": -0.1201,
+     "hi": 0.1198,
+     "p": 0.5269,
+     "won": 0.4979,
+     "price": 0.4843,
+     "cents": -0.3
+    }
+   },
+   "SILVER last move >= 1x -> GOLD": {
+    "find_n": 2718,
+    "better": "fade",
+    "find_right": 0.5037,
+    "z": 0.38,
+    "new_real": {
+     "n": 754,
+     "days": 27,
+     "per1": -0.0111,
+     "lo": -0.0778,
+     "hi": 0.0556,
+     "p": 0.6305,
+     "won": 0.4973,
+     "price": 0.4864,
+     "cents": -0.56
+    }
+   },
+   "SILVER last move >= 2x -> GOLD": {
+    "find_n": 902,
+    "better": "follow",
+    "find_right": 0.5133,
+    "z": 0.8,
+    "new_real": {
+     "n": 254,
+     "days": 27,
+     "per1": -0.1086,
+     "lo": -0.208,
+     "hi": -0.0167,
+     "p": 0.9882,
+     "won": 0.4449,
+     "price": 0.4826,
+     "cents": -5.42
+    }
+   }
+  },
+  "C": {
+   "metals minute 3, 10-30c": {
+    "first": {
+     "n": 1788,
+     "days": 14,
+     "per1": -0.1378,
+     "lo": -0.2334,
+     "hi": -0.039,
+     "p": 0.9965,
+     "won": 0.1957,
+     "price": 0.2154,
+     "cents": -3.13
+    },
+    "second": {
+     "n": 1707,
+     "days": 13,
+     "per1": -0.0718,
+     "lo": -0.166,
+     "hi": 0.0256,
+     "p": 0.9294,
+     "won": 0.2103,
+     "price": 0.215,
+     "cents": -1.63
+    }
+   },
+   "metals minute 3, 30-50c": {
+    "first": {
+     "n": 3293,
+     "days": 14,
+     "per1": -0.0329,
+     "lo": -0.0643,
+     "hi": -0.002,
+     "p": 0.9816,
+     "won": 0.4024,
+     "price": 0.3995,
+     "cents": -1.37
+    },
+    "second": {
+     "n": 3295,
+     "days": 13,
+     "per1": -0.0738,
+     "lo": -0.1189,
+     "hi": -0.0295,
+     "p": 0.9993,
+     "won": 0.3857,
+     "price": 0.3999,
+     "cents": -3.07
+    }
+   },
+   "metals minute 3, 50-70c": {
+    "first": {
+     "n": 3457,
+     "days": 14,
+     "per1": -0.0592,
+     "lo": -0.082,
+     "hi": -0.0357,
+     "p": 1.0,
+     "won": 0.5742,
+     "price": 0.5937,
+     "cents": -3.62
+    },
+    "second": {
+     "n": 3427,
+     "days": 13,
+     "per1": -0.0333,
+     "lo": -0.0623,
+     "hi": -0.0048,
+     "p": 0.9894,
+     "won": 0.5889,
+     "price": 0.5924,
+     "cents": -2.03
+    }
+   },
+   "metals minute 3, 70-90c": {
+    "first": {
+     "n": 2083,
+     "days": 14,
+     "per1": -0.0311,
+     "lo": -0.0568,
+     "hi": -0.0086,
+     "p": 0.9976,
+     "won": 0.7672,
+     "price": 0.78,
+     "cents": -2.46
+    },
+    "second": {
+     "n": 2014,
+     "days": 13,
+     "per1": -0.0299,
+     "lo": -0.0563,
+     "hi": -0.0032,
+     "p": 0.9865,
+     "won": 0.7671,
+     "price": 0.7789,
+     "cents": -2.36
+    }
+   },
+   "metals minute 3, 90-97c": {
+    "first": {
+     "n": 231,
+     "days": 14,
+     "per1": -0.0134,
+     "lo": -0.0551,
+     "hi": 0.0286,
+     "p": 0.7308,
+     "won": 0.9134,
+     "price": 0.9208,
+     "cents": -1.24
+    },
+    "second": {
+     "n": 159,
+     "days": 13,
+     "per1": -0.006,
+     "lo": -0.0489,
+     "hi": 0.0357,
+     "p": 0.5915,
+     "won": 0.9182,
+     "price": 0.9185,
+     "cents": -0.55
+    }
+   },
+   "metals minute 7, 10-30c": {
+    "first": {
+     "n": 2234,
+     "days": 14,
+     "per1": -0.0678,
+     "lo": -0.1573,
+     "hi": 0.0166,
+     "p": 0.9375,
+     "won": 0.192,
+     "price": 0.1952,
+     "cents": -1.4
+    },
+    "second": {
+     "n": 2326,
+     "days": 13,
+     "per1": -0.1517,
+     "lo": -0.2422,
+     "hi": -0.0542,
+     "p": 0.9981,
+     "won": 0.1728,
+     "price": 0.193,
+     "cents": -3.09
+    }
+   },
+   "metals minute 7, 30-50c": {
+    "first": {
+     "n": 2071,
+     "days": 14,
+     "per1": -0.0546,
+     "lo": -0.0908,
+     "hi": -0.0184,
+     "p": 0.9986,
+     "won": 0.3877,
+     "price": 0.3936,
+     "cents": -2.24
+    },
+    "second": {
+     "n": 1976,
+     "days": 13,
+     "per1": -0.0725,
+     "lo": -0.1184,
+     "hi": -0.025,
+     "p": 0.9979,
+     "won": 0.3806,
+     "price": 0.3938,
+     "cents": -2.97
+    }
+   },
+   "metals minute 7, 50-70c": {
+    "first": {
+     "n": 2044,
+     "days": 14,
+     "per1": -0.0457,
+     "lo": -0.0682,
+     "hi": -0.0224,
+     "p": 1.0,
+     "won": 0.5861,
+     "price": 0.5976,
+     "cents": -2.81
+    },
+    "second": {
+     "n": 1931,
+     "days": 13,
+     "per1": -0.0394,
+     "lo": -0.0633,
+     "hi": -0.0179,
+     "p": 0.9997,
+     "won": 0.5909,
+     "price": 0.5985,
+     "cents": -2.42
+    }
+   },
+   "metals minute 7, 70-90c": {
+    "first": {
+     "n": 2310,
+     "days": 14,
+     "per1": -0.0389,
+     "lo": -0.0634,
+     "hi": -0.0129,
+     "p": 0.9981,
+     "won": 0.7784,
+     "price": 0.7988,
+     "cents": -3.15
+    },
+    "second": {
+     "n": 2355,
+     "days": 13,
+     "per1": -0.0096,
+     "lo": -0.0344,
+     "hi": 0.0146,
+     "p": 0.7734,
+     "won": 0.8021,
+     "price": 0.7989,
+     "cents": -0.78
+    }
+   },
+   "metals minute 7, 90-97c": {
+    "first": {
+     "n": 916,
+     "days": 14,
+     "per1": -0.0073,
+     "lo": -0.0313,
+     "hi": 0.0158,
+     "p": 0.7311,
+     "won": 0.929,
+     "price": 0.9314,
+     "cents": -0.68
+    },
+    "second": {
+     "n": 901,
+     "days": 13,
+     "per1": 0.009,
+     "lo": -0.0078,
+     "hi": 0.0267,
+     "p": 0.1585,
+     "won": 0.9423,
+     "price": 0.9294,
+     "cents": 0.84
+    }
+   },
+   "metals minute 11, 10-30c": {
+    "first": {
+     "n": 1639,
+     "days": 14,
+     "per1": -0.031,
+     "lo": -0.136,
+     "hi": 0.0803,
+     "p": 0.7121,
+     "won": 0.1934,
+     "price": 0.1891,
+     "cents": -0.62
+    },
+    "second": {
+     "n": 1623,
+     "days": 13,
+     "per1": -0.1333,
+     "lo": -0.2431,
+     "hi": -0.015,
+     "p": 0.987,
+     "won": 0.1694,
+     "price": 0.1852,
+     "cents": -2.61
+    }
+   },
+   "metals minute 11, 30-50c": {
+    "first": {
+     "n": 1189,
+     "days": 14,
+     "per1": -0.0697,
+     "lo": -0.1428,
+     "hi": -0.0022,
+     "p": 0.9791,
+     "won": 0.3776,
+     "price": 0.3895,
+     "cents": -2.83
+    },
+    "second": {
+     "n": 1145,
+     "days": 13,
+     "per1": -0.0205,
+     "lo": -0.1239,
+     "hi": 0.0817,
+     "p": 0.6549,
+     "won": 0.4017,
+     "price": 0.3937,
+     "cents": -0.84
+    }
+   },
+   "metals minute 11, 50-70c": {
+    "first": {
+     "n": 1100,
+     "days": 14,
+     "per1": -0.0412,
+     "lo": -0.0869,
+     "hi": 0.0102,
+     "p": 0.9453,
+     "won": 0.59,
+     "price": 0.5988,
+     "cents": -2.53
+    },
+    "second": {
+     "n": 1117,
+     "days": 13,
+     "per1": -0.0697,
+     "lo": -0.1233,
+     "hi": -0.0121,
+     "p": 0.9901,
+     "won": 0.5712,
+     "price": 0.5973,
+     "cents": -4.28
+    }
+   },
+   "metals minute 11, 70-90c": {
+    "first": {
+     "n": 1628,
+     "days": 14,
+     "per1": -0.0477,
+     "lo": -0.0795,
+     "hi": -0.0191,
+     "p": 0.9999,
+     "won": 0.774,
+     "price": 0.8018,
+     "cents": -3.88
+    },
+    "second": {
+     "n": 1551,
+     "days": 13,
+     "per1": -0.0202,
+     "lo": -0.0478,
+     "hi": 0.0065,
+     "p": 0.9275,
+     "won": 0.7988,
+     "price": 0.8045,
+     "cents": -1.64
+    }
+   },
+   "metals minute 11, 90-97c": {
+    "first": {
+     "n": 1161,
+     "days": 14,
+     "per1": -0.0034,
+     "lo": -0.0247,
+     "hi": 0.0152,
+     "p": 0.643,
+     "won": 0.9363,
+     "price": 0.9352,
+     "cents": -0.32
+    },
+    "second": {
+     "n": 1212,
+     "days": 13,
+     "per1": -0.0016,
+     "lo": -0.0187,
+     "hi": 0.0162,
+     "p": 0.5631,
+     "won": 0.9373,
+     "price": 0.9345,
+     "cents": -0.15
+    }
+   },
+   "metals minute 13, 10-30c": {
+    "first": {
+     "n": 1162,
+     "days": 14,
+     "per1": -0.0737,
+     "lo": -0.1888,
+     "hi": 0.0489,
+     "p": 0.8834,
+     "won": 0.1781,
+     "price": 0.1821,
+     "cents": -1.42
+    },
+    "second": {
+     "n": 1166,
+     "days": 13,
+     "per1": -0.0224,
+     "lo": -0.0933,
+     "hi": 0.0618,
+     "p": 0.7325,
+     "won": 0.187,
+     "price": 0.1811,
+     "cents": -0.43
+    }
+   },
+   "metals minute 13, 30-50c": {
+    "first": {
+     "n": 737,
+     "days": 14,
+     "per1": -0.0976,
+     "lo": -0.1952,
+     "hi": 0.0219,
+     "p": 0.9491,
+     "won": 0.3677,
+     "price": 0.391,
+     "cents": -3.98
+    },
+    "second": {
+     "n": 723,
+     "days": 13,
+     "per1": -0.0936,
+     "lo": -0.176,
+     "hi": -0.002,
+     "p": 0.9778,
+     "won": 0.3707,
+     "price": 0.3925,
+     "cents": -3.83
+    }
+   },
+   "metals minute 13, 50-70c": {
+    "first": {
+     "n": 714,
+     "days": 14,
+     "per1": -0.0471,
+     "lo": -0.1219,
+     "hi": 0.0142,
+     "p": 0.9198,
+     "won": 0.5854,
+     "price": 0.5978,
+     "cents": -2.9
+    },
+    "second": {
+     "n": 725,
+     "days": 13,
+     "per1": -0.0264,
+     "lo": -0.0812,
+     "hi": 0.0264,
+     "p": 0.8257,
+     "won": 0.5959,
+     "price": 0.5954,
+     "cents": -1.61
+    }
+   },
+   "metals minute 13, 70-90c": {
+    "first": {
+     "n": 1073,
+     "days": 14,
+     "per1": -0.0238,
+     "lo": -0.0571,
+     "hi": 0.0078,
+     "p": 0.9243,
+     "won": 0.8006,
+     "price": 0.8095,
+     "cents": -1.95
+    },
+    "second": {
+     "n": 1083,
+     "days": 13,
+     "per1": -0.0504,
+     "lo": -0.0679,
+     "hi": -0.0351,
+     "p": 1.0,
+     "won": 0.7784,
+     "price": 0.8092,
+     "cents": -4.13
+    }
+   },
+   "metals minute 13, 90-97c": {
+    "first": {
+     "n": 968,
+     "days": 14,
+     "per1": -0.0069,
+     "lo": -0.0263,
+     "hi": 0.0115,
+     "p": 0.7537,
+     "won": 0.9349,
+     "price": 0.9373,
+     "cents": -0.65
+    },
+    "second": {
+     "n": 929,
+     "days": 13,
+     "per1": -0.0117,
+     "lo": -0.0266,
+     "hi": 0.0029,
+     "p": 0.9415,
+     "won": 0.929,
+     "price": 0.9358,
+     "cents": -1.1
+    }
+   },
+   "energy minute 3, 10-30c": {
+    "first": {
+     "n": 1035,
+     "days": 14,
+     "per1": -0.1081,
+     "lo": -0.2283,
+     "hi": 0.0364,
+     "p": 0.9348,
+     "won": 0.2058,
+     "price": 0.219,
+     "cents": -2.49
+    },
+    "second": {
+     "n": 1083,
+     "days": 14,
+     "per1": -0.1499,
+     "lo": -0.2945,
+     "hi": 0.0053,
+     "p": 0.971,
+     "won": 0.1948,
+     "price": 0.2175,
+     "cents": -3.43
+    }
+   },
+   "energy minute 3, 30-50c": {
+    "first": {
+     "n": 2407,
+     "days": 14,
+     "per1": -0.0249,
+     "lo": -0.093,
+     "hi": 0.0426,
+     "p": 0.7707,
+     "won": 0.4088,
+     "price": 0.4026,
+     "cents": -1.04
+    },
+    "second": {
+     "n": 2379,
+     "days": 14,
+     "per1": -0.1104,
+     "lo": -0.1618,
+     "hi": -0.0616,
+     "p": 1.0,
+     "won": 0.3745,
+     "price": 0.4044,
+     "cents": -4.65
+    }
+   },
+   "energy minute 3, 50-70c": {
+    "first": {
+     "n": 2601,
+     "days": 14,
+     "per1": -0.0656,
+     "lo": -0.1047,
+     "hi": -0.0257,
+     "p": 0.9997,
+     "won": 0.5682,
+     "price": 0.5914,
+     "cents": -3.99
+    },
+    "second": {
+     "n": 2570,
+     "days": 14,
+     "per1": -0.0212,
+     "lo": -0.0533,
+     "hi": 0.0099,
+     "p": 0.9085,
+     "won": 0.5907,
+     "price": 0.5867,
+     "cents": -1.28
+    }
+   },
+   "energy minute 3, 70-90c": {
+    "first": {
+     "n": 1271,
+     "days": 14,
+     "per1": -0.0432,
+     "lo": -0.0851,
+     "hi": -0.0075,
+     "p": 0.9949,
+     "won": 0.7553,
+     "price": 0.7775,
+     "cents": -3.41
+    },
+    "second": {
+     "n": 1308,
+     "days": 14,
+     "per1": -0.0009,
+     "lo": -0.0489,
+     "hi": 0.0454,
+     "p": 0.5052,
+     "won": 0.7882,
+     "price": 0.777,
+     "cents": -0.07
+    }
+   },
+   "energy minute 3, 90-97c": {
+    "first": {
+     "n": 118,
+     "days": 14,
+     "per1": 0.0039,
+     "lo": -0.0702,
+     "hi": 0.0579,
+     "p": 0.402,
+     "won": 0.9322,
+     "price": 0.9237,
+     "cents": 0.36
+    },
+    "second": {
+     "n": 101,
+     "days": 14,
+     "per1": 0.0666,
+     "lo": 0.0421,
+     "hi": 0.0791,
+     "p": 0.0,
+     "won": 0.9901,
+     "price": 0.9234,
+     "cents": 6.18
+    }
+   },
+   "energy minute 7, 10-30c": {
+    "first": {
+     "n": 1541,
+     "days": 14,
+     "per1": -0.0944,
+     "lo": -0.2212,
+     "hi": 0.0341,
+     "p": 0.9273,
+     "won": 0.1882,
+     "price": 0.197,
+     "cents": -1.96
+    },
+    "second": {
+     "n": 1566,
+     "days": 14,
+     "per1": -0.1907,
+     "lo": -0.28,
+     "hi": -0.0889,
+     "p": 1.0,
+     "won": 0.1692,
+     "price": 0.1982,
+     "cents": -3.99
+    }
+   },
+   "energy minute 7, 30-50c": {
+    "first": {
+     "n": 1506,
+     "days": 14,
+     "per1": -0.1,
+     "lo": -0.176,
+     "hi": -0.0194,
+     "p": 0.9937,
+     "won": 0.3732,
+     "price": 0.3981,
+     "cents": -4.15
+    },
+    "second": {
+     "n": 1506,
+     "days": 14,
+     "per1": -0.1139,
+     "lo": -0.1668,
+     "hi": -0.0513,
+     "p": 0.9997,
+     "won": 0.3672,
+     "price": 0.3978,
+     "cents": -4.72
+    }
+   },
+   "energy minute 7, 50-70c": {
+    "first": {
+     "n": 1605,
+     "days": 14,
+     "per1": -0.027,
+     "lo": -0.0676,
+     "hi": 0.0118,
+     "p": 0.9101,
+     "won": 0.5913,
+     "price": 0.591,
+     "cents": -1.64
+    },
+    "second": {
+     "n": 1531,
+     "days": 14,
+     "per1": -0.0189,
+     "lo": -0.062,
+     "hi": 0.0206,
+     "p": 0.8172,
+     "won": 0.5996,
+     "price": 0.5945,
+     "cents": -1.16
+    }
+   },
+   "energy minute 7, 70-90c": {
+    "first": {
+     "n": 1574,
+     "days": 14,
+     "per1": -0.0307,
+     "lo": -0.0629,
+     "hi": 0.0036,
+     "p": 0.9595,
+     "won": 0.7834,
+     "price": 0.7971,
+     "cents": -2.48
+    },
+    "second": {
+     "n": 1613,
+     "days": 14,
+     "per1": 0.0045,
+     "lo": -0.0252,
+     "hi": 0.0302,
+     "p": 0.3674,
+     "won": 0.8115,
+     "price": 0.7968,
+     "cents": 0.36
+    }
+   },
+   "energy minute 7, 90-97c": {
+    "first": {
+     "n": 583,
+     "days": 14,
+     "per1": 0.0155,
+     "lo": -0.0167,
+     "hi": 0.0423,
+     "p": 0.1529,
+     "won": 0.9485,
+     "price": 0.9295,
+     "cents": 1.44
+    },
+    "second": {
+     "n": 539,
+     "days": 14,
+     "per1": 0.0053,
+     "lo": -0.0212,
+     "hi": 0.029,
+     "p": 0.3325,
+     "won": 0.9388,
+     "price": 0.9292,
+     "cents": 0.5
+    }
+   },
+   "energy minute 11, 10-30c": {
+    "first": {
+     "n": 1282,
+     "days": 14,
+     "per1": -0.0843,
+     "lo": -0.1697,
+     "hi": 0.0079,
+     "p": 0.9643,
+     "won": 0.1825,
+     "price": 0.1888,
+     "cents": -1.68
+    },
+    "second": {
+     "n": 1295,
+     "days": 14,
+     "per1": -0.2375,
+     "lo": -0.3673,
+     "hi": -0.1166,
+     "p": 1.0,
+     "won": 0.1506,
+     "price": 0.1871,
+     "cents": -4.69
+    }
+   },
+   "energy minute 11, 30-50c": {
+    "first": {
+     "n": 897,
+     "days": 14,
+     "per1": -0.169,
+     "lo": -0.2648,
+     "hi": -0.0798,
+     "p": 0.9999,
+     "won": 0.3367,
+     "price": 0.3887,
+     "cents": -6.85
+    },
+    "second": {
+     "n": 810,
+     "days": 14,
+     "per1": -0.0794,
+     "lo": -0.1634,
+     "hi": -0.0043,
+     "p": 0.9815,
+     "won": 0.3741,
+     "price": 0.3899,
+     "cents": -3.23
+    }
+   },
+   "energy minute 11, 50-70c": {
+    "first": {
+     "n": 876,
+     "days": 14,
+     "per1": 0.019,
+     "lo": -0.0263,
+     "hi": 0.0678,
+     "p": 0.2034,
+     "won": 0.6267,
+     "price": 0.5985,
+     "cents": 1.17
+    },
+    "second": {
+     "n": 829,
+     "days": 14,
+     "per1": -0.0392,
+     "lo": -0.0865,
+     "hi": 0.01,
+     "p": 0.9378,
+     "won": 0.5887,
+     "price": 0.5961,
+     "cents": -2.4
+    }
+   },
+   "energy minute 11, 70-90c": {
+    "first": {
+     "n": 1256,
+     "days": 14,
+     "per1": -0.0269,
+     "lo": -0.0551,
+     "hi": 0.0006,
+     "p": 0.9724,
+     "won": 0.7922,
+     "price": 0.8033,
+     "cents": -2.19
+    },
+    "second": {
+     "n": 1228,
+     "days": 14,
+     "per1": 0.0047,
+     "lo": -0.0272,
+     "hi": 0.0382,
+     "p": 0.3857,
+     "won": 0.82,
+     "price": 0.8054,
+     "cents": 0.39
+    }
+   },
+   "energy minute 11, 90-97c": {
+    "first": {
+     "n": 780,
+     "days": 14,
+     "per1": -0.0127,
+     "lo": -0.0303,
+     "hi": 0.0061,
+     "p": 0.9078,
+     "won": 0.9269,
+     "price": 0.9346,
+     "cents": -1.19
+    },
+    "second": {
+     "n": 810,
+     "days": 14,
+     "per1": 0.0051,
+     "lo": -0.01,
+     "hi": 0.0189,
+     "p": 0.2538,
+     "won": 0.942,
+     "price": 0.9329,
+     "cents": 0.48
+    }
+   },
+   "energy minute 13, 10-30c": {
+    "first": {
+     "n": 981,
+     "days": 14,
+     "per1": 0.0227,
+     "lo": -0.0692,
+     "hi": 0.1144,
+     "p": 0.328,
+     "won": 0.1998,
+     "price": 0.185,
+     "cents": 0.44
+    },
+    "second": {
+     "n": 914,
+     "days": 14,
+     "per1": -0.1412,
+     "lo": -0.2873,
+     "hi": -0.0048,
+     "p": 0.9796,
+     "won": 0.1652,
+     "price": 0.1822,
+     "cents": -2.72
+    }
+   },
+   "energy minute 13, 30-50c": {
+    "first": {
+     "n": 529,
+     "days": 14,
+     "per1": -0.1485,
+     "lo": -0.2407,
+     "hi": -0.0545,
+     "p": 0.9989,
+     "won": 0.3422,
+     "price": 0.3855,
+     "cents": -5.96
+    },
+    "second": {
+     "n": 512,
+     "days": 14,
+     "per1": -0.0988,
+     "lo": -0.2062,
+     "hi": 0.0051,
+     "p": 0.9689,
+     "won": 0.3652,
+     "price": 0.3889,
+     "cents": -4.01
+    }
+   },
+   "energy minute 13, 50-70c": {
+    "first": {
+     "n": 509,
+     "days": 14,
+     "per1": -0.0009,
+     "lo": -0.0581,
+     "hi": 0.0595,
+     "p": 0.51,
+     "won": 0.613,
+     "price": 0.5969,
+     "cents": -0.06
+    },
+    "second": {
+     "n": 497,
+     "days": 14,
+     "per1": -0.0259,
+     "lo": -0.0857,
+     "hi": 0.0367,
+     "p": 0.7915,
+     "won": 0.6016,
+     "price": 0.6011,
+     "cents": -1.6
+    }
+   },
+   "energy minute 13, 70-90c": {
+    "first": {
+     "n": 915,
+     "days": 14,
+     "per1": -0.0571,
+     "lo": -0.0725,
+     "hi": -0.0403,
+     "p": 1.0,
+     "won": 0.7694,
+     "price": 0.8052,
+     "cents": -4.66
+    },
+    "second": {
+     "n": 832,
+     "days": 14,
+     "per1": -0.0177,
+     "lo": -0.0535,
+     "hi": 0.0185,
+     "p": 0.8296,
+     "won": 0.8041,
+     "price": 0.8079,
+     "cents": -1.45
+    }
+   },
+   "energy minute 13, 90-97c": {
+    "first": {
+     "n": 763,
+     "days": 14,
+     "per1": -0.0043,
+     "lo": -0.0211,
+     "hi": 0.0111,
+     "p": 0.6916,
+     "won": 0.9358,
+     "price": 0.9357,
+     "cents": -0.41
+    },
+    "second": {
+     "n": 728,
+     "days": 14,
+     "per1": 0.0026,
+     "lo": -0.0113,
+     "hi": 0.0165,
+     "p": 0.3563,
+     "won": 0.9423,
+     "price": 0.9357,
+     "cents": 0.25
+    }
+   },
+   "S&P minute 3, 10-30c": {
+    "first": {
+     "n": 97,
+     "days": 12,
+     "per1": 0.0209,
+     "lo": -0.2493,
+     "hi": 0.29,
+     "p": 0.4423,
+     "won": 0.2371,
+     "price": 0.2204,
+     "cents": 0.49
+    },
+    "second": {
+     "n": 89,
+     "days": 13,
+     "per1": -0.1886,
+     "lo": -0.4697,
+     "hi": 0.1141,
+     "p": 0.9044,
+     "won": 0.1798,
+     "price": 0.2101,
+     "cents": -4.18
+    }
+   },
+   "S&P minute 3, 30-50c": {
+    "first": {
+     "n": 170,
+     "days": 12,
+     "per1": -0.2313,
+     "lo": -0.3365,
+     "hi": -0.1268,
+     "p": 0.9999,
+     "won": 0.3176,
+     "price": 0.3967,
+     "cents": -9.56
+    },
+    "second": {
+     "n": 203,
+     "days": 13,
+     "per1": -0.1191,
+     "lo": -0.2342,
+     "hi": 0.0021,
+     "p": 0.9732,
+     "won": 0.3695,
+     "price": 0.4028,
+     "cents": -5.0
+    }
+   },
+   "S&P minute 3, 50-70c": {
+    "first": {
+     "n": 183,
+     "days": 12,
+     "per1": 0.0464,
+     "lo": -0.0332,
+     "hi": 0.1286,
+     "p": 0.1261,
+     "won": 0.6339,
+     "price": 0.5891,
+     "cents": 2.81
+    },
+    "second": {
+     "n": 215,
+     "days": 13,
+     "per1": 0.0204,
+     "lo": -0.048,
+     "hi": 0.0945,
+     "p": 0.2969,
+     "won": 0.6186,
+     "price": 0.5895,
+     "cents": 1.24
+    }
+   },
+   "S&P minute 3, 70-90c": {
+    "first": {
+     "n": 113,
+     "days": 12,
+     "per1": -0.0214,
+     "lo": -0.1144,
+     "hi": 0.0712,
+     "p": 0.6653,
+     "won": 0.7699,
+     "price": 0.7747,
+     "cents": -1.68
+    },
+    "second": {
+     "n": 103,
+     "days": 13,
+     "per1": -0.0329,
+     "lo": -0.1375,
+     "hi": 0.0697,
+     "p": 0.7337,
+     "won": 0.767,
+     "price": 0.7814,
+     "cents": -2.61
+    }
+   },
+   "S&P minute 3, 90-97c": {
+    "first": {
+     "n": 8,
+     "days": 6,
+     "per1": -0.0542,
+     "lo": -0.281,
+     "hi": 0.0888,
+     "p": 0.6655,
+     "won": 0.875,
+     "price": 0.92,
+     "cents": -5.01
+    },
+    "second": {
+     "n": 10,
+     "days": 7,
+     "per1": 0.0744,
+     "lo": 0.0623,
+     "hi": 0.0872,
+     "p": 0.0,
+     "won": 1.0,
+     "price": 0.926,
+     "cents": 6.92
+    }
+   },
+   "S&P minute 7, 10-30c": {
+    "first": {
+     "n": 118,
+     "days": 12,
+     "per1": 0.0893,
+     "lo": -0.1027,
+     "hi": 0.261,
+     "p": 0.1712,
+     "won": 0.2288,
+     "price": 0.1992,
+     "cents": 1.88
+    },
+    "second": {
+     "n": 135,
+     "days": 13,
+     "per1": -0.0335,
+     "lo": -0.376,
+     "hi": 0.2972,
+     "p": 0.5833,
+     "won": 0.2074,
+     "price": 0.2035,
+     "cents": -0.72
+    }
+   },
+   "S&P minute 7, 30-50c": {
+    "first": {
+     "n": 121,
+     "days": 12,
+     "per1": -0.16,
+     "lo": -0.2756,
+     "hi": -0.0606,
+     "p": 0.9996,
+     "won": 0.3471,
+     "price": 0.3968,
+     "cents": -6.61
+    },
+    "second": {
+     "n": 122,
+     "days": 13,
+     "per1": -0.111,
+     "lo": -0.2563,
+     "hi": 0.0055,
+     "p": 0.9668,
+     "won": 0.3689,
+     "price": 0.3984,
+     "cents": -4.6
+    }
+   },
+   "S&P minute 7, 50-70c": {
+    "first": {
+     "n": 104,
+     "days": 12,
+     "per1": 0.0361,
+     "lo": -0.057,
+     "hi": 0.1409,
+     "p": 0.2273,
+     "won": 0.625,
+     "price": 0.5864,
+     "cents": 2.18
+    },
+    "second": {
+     "n": 113,
+     "days": 13,
+     "per1": -0.0233,
+     "lo": -0.1153,
+     "hi": 0.0994,
+     "p": 0.6677,
+     "won": 0.5929,
+     "price": 0.5904,
+     "cents": -1.42
+    }
+   },
+   "S&P minute 7, 70-90c": {
+    "first": {
+     "n": 130,
+     "days": 12,
+     "per1": -0.0541,
+     "lo": -0.1212,
+     "hi": 0.0173,
+     "p": 0.9273,
+     "won": 0.7538,
+     "price": 0.7854,
+     "cents": -4.31
+    },
+    "second": {
+     "n": 141,
+     "days": 13,
+     "per1": -0.0238,
+     "lo": -0.097,
+     "hi": 0.0515,
+     "p": 0.7367,
+     "won": 0.7801,
+     "price": 0.7877,
+     "cents": -1.9
+    }
+   },
+   "S&P minute 7, 90-97c": {
+    "first": {
+     "n": 45,
+     "days": 12,
+     "per1": -0.0042,
+     "lo": -0.0994,
+     "hi": 0.0681,
+     "p": 0.5119,
+     "won": 0.9333,
+     "price": 0.9329,
+     "cents": -0.39
+    },
+    "second": {
+     "n": 51,
+     "days": 13,
+     "per1": 0.0267,
+     "lo": -0.0337,
+     "hi": 0.0688,
+     "p": 0.1634,
+     "won": 0.9608,
+     "price": 0.9314,
+     "cents": 2.5
+    }
+   },
+   "S&P minute 11, 10-30c": {
+    "first": {
+     "n": 96,
+     "days": 12,
+     "per1": -0.1688,
+     "lo": -0.5512,
+     "hi": 0.2326,
+     "p": 0.7904,
+     "won": 0.1667,
+     "price": 0.19,
+     "cents": -3.39
+    },
+    "second": {
+     "n": 96,
+     "days": 13,
+     "per1": 0.0299,
+     "lo": -0.384,
+     "hi": 0.4834,
+     "p": 0.4627,
+     "won": 0.1979,
+     "price": 0.182,
+     "cents": 0.57
+    }
+   },
+   "S&P minute 11, 30-50c": {
+    "first": {
+     "n": 68,
+     "days": 12,
+     "per1": -0.147,
+     "lo": -0.3662,
+     "hi": 0.0818,
+     "p": 0.8951,
+     "won": 0.3529,
+     "price": 0.3972,
+     "cents": -6.08
+    },
+    "second": {
+     "n": 59,
+     "days": 13,
+     "per1": 0.1355,
+     "lo": -0.1188,
+     "hi": 0.4364,
+     "p": 0.1427,
+     "won": 0.4576,
+     "price": 0.3866,
+     "cents": 5.46
+    }
+   },
+   "S&P minute 11, 50-70c": {
+    "first": {
+     "n": 61,
+     "days": 12,
+     "per1": 0.0387,
+     "lo": -0.1578,
+     "hi": 0.2233,
+     "p": 0.3409,
+     "won": 0.6393,
+     "price": 0.5989,
+     "cents": 2.38
+    },
+    "second": {
+     "n": 58,
+     "days": 13,
+     "per1": -0.1794,
+     "lo": -0.3548,
+     "hi": -0.0272,
+     "p": 0.989,
+     "won": 0.5172,
+     "price": 0.614,
+     "cents": -11.31
+    }
+   },
+   "S&P minute 11, 70-90c": {
+    "first": {
+     "n": 90,
+     "days": 12,
+     "per1": -0.0126,
+     "lo": -0.1139,
+     "hi": 0.0815,
+     "p": 0.5976,
+     "won": 0.8,
+     "price": 0.7992,
+     "cents": -1.02
+    },
+    "second": {
+     "n": 88,
+     "days": 13,
+     "per1": -0.0618,
+     "lo": -0.1795,
+     "hi": 0.0421,
+     "p": 0.8715,
+     "won": 0.7727,
+     "price": 0.8132,
+     "cents": -5.09
+    }
+   },
+   "S&P minute 11, 90-97c": {
+    "first": {
+     "n": 62,
+     "days": 12,
+     "per1": -0.0177,
+     "lo": -0.0814,
+     "hi": 0.036,
+     "p": 0.7163,
+     "won": 0.9194,
+     "price": 0.9315,
+     "cents": -1.65
+    },
+    "second": {
+     "n": 72,
+     "days": 13,
+     "per1": 0.0469,
+     "lo": 0.0134,
+     "hi": 0.065,
+     "p": 0.0041,
+     "won": 0.9861,
+     "price": 0.9379,
+     "cents": 4.41
+    }
+   },
+   "S&P minute 13, 10-30c": {
+    "first": {
+     "n": 75,
+     "days": 12,
+     "per1": 0.1432,
+     "lo": -0.1922,
+     "hi": 0.5262,
+     "p": 0.2217,
+     "won": 0.2133,
+     "price": 0.1767,
+     "cents": 2.67
+    },
+    "second": {
+     "n": 63,
+     "days": 13,
+     "per1": -0.0825,
+     "lo": -0.5448,
+     "hi": 0.3664,
+     "p": 0.6575,
+     "won": 0.1746,
+     "price": 0.1802,
+     "cents": -1.57
+    }
+   },
+   "S&P minute 13, 30-50c": {
+    "first": {
+     "n": 33,
+     "days": 11,
+     "per1": -0.3394,
+     "lo": -0.7079,
+     "hi": 0.0485,
+     "p": 0.9577,
+     "won": 0.2727,
+     "price": 0.3964,
+     "cents": -14.01
+    },
+    "second": {
+     "n": 35,
+     "days": 13,
+     "per1": -0.0606,
+     "lo": -0.5008,
+     "hi": 0.332,
+     "p": 0.6243,
+     "won": 0.3714,
+     "price": 0.3791,
+     "cents": -2.39
+    }
+   },
+   "S&P minute 13, 50-70c": {
+    "first": {
+     "n": 38,
+     "days": 11,
+     "per1": 0.0915,
+     "lo": -0.1272,
+     "hi": 0.3309,
+     "p": 0.196,
+     "won": 0.6579,
+     "price": 0.5861,
+     "cents": 5.52
+    },
+    "second": {
+     "n": 35,
+     "days": 13,
+     "per1": -0.0902,
+     "lo": -0.3062,
+     "hi": 0.1653,
+     "p": 0.7647,
+     "won": 0.5714,
+     "price": 0.6117,
+     "cents": -5.66
+    }
+   },
+   "S&P minute 13, 70-90c": {
+    "first": {
+     "n": 65,
+     "days": 12,
+     "per1": -0.0344,
+     "lo": -0.1396,
+     "hi": 0.0644,
+     "p": 0.7487,
+     "won": 0.8,
+     "price": 0.8183,
+     "cents": -2.85
+    },
+    "second": {
+     "n": 58,
+     "days": 13,
+     "per1": 0.0035,
+     "lo": -0.1165,
+     "hi": 0.1206,
+     "p": 0.4493,
+     "won": 0.8276,
+     "price": 0.8143,
+     "cents": 0.29
+    }
+   },
+   "S&P minute 13, 90-97c": {
+    "first": {
+     "n": 58,
+     "days": 11,
+     "per1": -0.081,
+     "lo": -0.1573,
+     "hi": -0.014,
+     "p": 0.9913,
+     "won": 0.8621,
+     "price": 0.9338,
+     "cents": -7.6
+    },
+    "second": {
+     "n": 51,
+     "days": 13,
+     "per1": 0.0192,
+     "lo": -0.0497,
+     "hi": 0.0615,
+     "p": 0.2474,
+     "won": 0.9608,
+     "price": 0.9386,
+     "cents": 1.81
+    }
+   }
+  },
+  "N": {
+   "days": {
+    "NQ": 1290,
+    "ES": 418
+   },
+   "N1": [
+    {
+     "open": "09:30",
+     "2021-23": [
+      549,
+      0.5392,
+      1.84
+     ],
+     "2024-25": [
+      494,
+      0.4858,
+      -0.63
+     ],
+     "2021-25": [
+      1043,
+      0.5139,
+      0.9
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.541,
+      0.91
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5455,
+      1.0
+     ]
+    },
+    {
+     "open": "09:45",
+     "2021-23": [
+      550,
+      0.5218,
+      1.02
+     ],
+     "2024-25": [
+      494,
+      0.5061,
+      0.27
+     ],
+     "2021-25": [
+      1044,
+      0.5144,
+      0.93
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.4959,
+      -0.09
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5372,
+      0.82
+     ]
+    },
+    {
+     "open": "10:00",
+     "2021-23": [
+      549,
+      0.4863,
+      -0.64
+     ],
+     "2024-25": [
+      496,
+      0.5161,
+      0.72
+     ],
+     "2021-25": [
+      1045,
+      0.5005,
+      0.03
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5854,
+      1.89
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.405,
+      -2.09
+     ]
+    },
+    {
+     "open": "10:15",
+     "2021-23": [
+      548,
+      0.5274,
+      1.28
+     ],
+     "2024-25": [
+      495,
+      0.5636,
+      2.83
+     ],
+     "2021-25": [
+      1043,
+      0.5446,
+      2.88
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.5328,
+      0.72
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.562,
+      1.36
+     ]
+    },
+    {
+     "open": "10:30",
+     "2021-23": [
+      547,
+      0.4845,
+      -0.73
+     ],
+     "2024-25": [
+      496,
+      0.5484,
+      2.16
+     ],
+     "2021-25": [
+      1043,
+      0.5149,
+      0.96
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.561,
+      1.35
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4628,
+      -0.82
+     ]
+    },
+    {
+     "open": "10:45",
+     "2021-23": [
+      547,
+      0.479,
+      -0.98
+     ],
+     "2024-25": [
+      495,
+      0.4141,
+      -3.82
+     ],
+     "2021-25": [
+      1042,
+      0.4482,
+      -3.35
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.561,
+      1.35
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5785,
+      1.73
+     ]
+    },
+    {
+     "open": "11:00",
+     "2021-23": [
+      547,
+      0.5265,
+      1.24
+     ],
+     "2024-25": [
+      495,
+      0.5434,
+      1.93
+     ],
+     "2021-25": [
+      1042,
+      0.5345,
+      2.23
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.6179,
+      2.61
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4959,
+      -0.09
+     ]
+    },
+    {
+     "open": "11:15",
+     "2021-23": [
+      547,
+      0.5356,
+      1.67
+     ],
+     "2024-25": [
+      496,
+      0.5282,
+      1.26
+     ],
+     "2021-25": [
+      1043,
+      0.5321,
+      2.07
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.5246,
+      0.54
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5207,
+      0.45
+     ]
+    },
+    {
+     "open": "11:30",
+     "2021-23": [
+      546,
+      0.5568,
+      2.65
+     ],
+     "2024-25": [
+      493,
+      0.4929,
+      -0.32
+     ],
+     "2021-25": [
+      1039,
+      0.5265,
+      1.71
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5528,
+      1.17
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4711,
+      -0.64
+     ]
+    },
+    {
+     "open": "11:45",
+     "2021-23": [
+      547,
+      0.5503,
+      2.35
+     ],
+     "2024-25": [
+      494,
+      0.5344,
+      1.53
+     ],
+     "2021-25": [
+      1041,
+      0.5427,
+      2.76
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5285,
+      0.63
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.595,
+      2.09
+     ]
+    },
+    {
+     "open": "12:00",
+     "2021-23": [
+      546,
+      0.4579,
+      -1.97
+     ],
+     "2024-25": [
+      495,
+      0.5313,
+      1.39
+     ],
+     "2021-25": [
+      1041,
+      0.4928,
+      -0.46
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.6016,
+      2.25
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4628,
+      -0.82
+     ]
+    },
+    {
+     "open": "12:15",
+     "2021-23": [
+      550,
+      0.5145,
+      0.68
+     ],
+     "2024-25": [
+      496,
+      0.5242,
+      1.08
+     ],
+     "2021-25": [
+      1046,
+      0.5191,
+      1.24
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.4672,
+      -0.72
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5041,
+      0.09
+     ]
+    },
+    {
+     "open": "12:30",
+     "2021-23": [
+      548,
+      0.5529,
+      2.48
+     ],
+     "2024-25": [
+      494,
+      0.4899,
+      -0.45
+     ],
+     "2021-25": [
+      1042,
+      0.523,
+      1.49
+     ],
+     "2026 Jan-Jun": [
+      121,
+      0.4463,
+      -1.18
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4793,
+      -0.45
+     ]
+    },
+    {
+     "open": "12:45",
+     "2021-23": [
+      548,
+      0.5438,
+      2.05
+     ],
+     "2024-25": [
+      493,
+      0.5538,
+      2.39
+     ],
+     "2021-25": [
+      1041,
+      0.5485,
+      3.13
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.439,
+      -1.35
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.5083,
+      0.18
+     ]
+    },
+    {
+     "open": "13:00",
+     "2021-23": [
+      549,
+      0.5337,
+      1.58
+     ],
+     "2024-25": [
+      496,
+      0.5363,
+      1.62
+     ],
+     "2021-25": [
+      1045,
+      0.5349,
+      2.26
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.4634,
+      -0.81
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4545,
+      -1.0
+     ]
+    },
+    {
+     "open": "13:15",
+     "2021-23": [
+      548,
+      0.5018,
+      0.09
+     ],
+     "2024-25": [
+      493,
+      0.5132,
+      0.59
+     ],
+     "2021-25": [
+      1041,
+      0.5072,
+      0.46
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5772,
+      1.71
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.4833,
+      -0.37
+     ]
+    },
+    {
+     "open": "13:30",
+     "2021-23": [
+      548,
+      0.5219,
+      1.03
+     ],
+     "2024-25": [
+      493,
+      0.5436,
+      1.94
+     ],
+     "2021-25": [
+      1041,
+      0.5322,
+      2.08
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5041,
+      0.09
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5124,
+      0.27
+     ]
+    },
+    {
+     "open": "13:45",
+     "2021-23": [
+      547,
+      0.5393,
+      1.84
+     ],
+     "2024-25": [
+      495,
+      0.5333,
+      1.48
+     ],
+     "2021-25": [
+      1042,
+      0.5365,
+      2.35
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.4472,
+      -1.17
+     ],
+     "2026 Jul-Dec": [
+      119,
+      0.4706,
+      -0.64
+     ]
+    },
+    {
+     "open": "14:00",
+     "2021-23": [
+      547,
+      0.4845,
+      -0.73
+     ],
+     "2024-25": [
+      493,
+      0.497,
+      -0.14
+     ],
+     "2021-25": [
+      1040,
+      0.4904,
+      -0.62
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5285,
+      0.63
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4793,
+      -0.45
+     ]
+    },
+    {
+     "open": "14:15",
+     "2021-23": [
+      547,
+      0.5484,
+      2.27
+     ],
+     "2024-25": [
+      493,
+      0.503,
+      0.14
+     ],
+     "2021-25": [
+      1040,
+      0.5269,
+      1.74
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.439,
+      -1.35
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.4083,
+      -2.01
+     ]
+    },
+    {
+     "open": "14:30",
+     "2021-23": [
+      549,
+      0.5464,
+      2.18
+     ],
+     "2024-25": [
+      490,
+      0.5551,
+      2.44
+     ],
+     "2021-25": [
+      1039,
+      0.5505,
+      3.26
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.3984,
+      -2.25
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.4583,
+      -0.91
+     ]
+    },
+    {
+     "open": "14:45",
+     "2021-23": [
+      549,
+      0.5719,
+      3.37
+     ],
+     "2024-25": [
+      495,
+      0.5253,
+      1.12
+     ],
+     "2021-25": [
+      1044,
+      0.5498,
+      3.22
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.4426,
+      -1.27
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5537,
+      1.18
+     ]
+    },
+    {
+     "open": "15:00",
+     "2021-23": [
+      548,
+      0.5237,
+      1.11
+     ],
+     "2024-25": [
+      492,
+      0.4695,
+      -1.35
+     ],
+     "2021-25": [
+      1040,
+      0.4981,
+      -0.12
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5854,
+      1.89
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.5,
+      0.0
+     ]
+    },
+    {
+     "open": "15:15",
+     "2021-23": [
+      548,
+      0.4964,
+      -0.17
+     ],
+     "2024-25": [
+      496,
+      0.5282,
+      1.26
+     ],
+     "2021-25": [
+      1044,
+      0.5115,
+      0.74
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.4553,
+      -0.99
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5455,
+      1.0
+     ]
+    },
+    {
+     "open": "15:30",
+     "2021-23": [
+      549,
+      0.4936,
+      -0.3
+     ],
+     "2024-25": [
+      494,
+      0.4615,
+      -1.71
+     ],
+     "2021-25": [
+      1043,
+      0.4784,
+      -1.39
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5447,
+      0.99
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5041,
+      0.09
+     ]
+    },
+    {
+     "open": "15:45",
+     "2021-23": [
+      546,
+      0.5073,
+      0.34
+     ],
+     "2024-25": [
+      496,
+      0.5383,
+      1.71
+     ],
+     "2021-25": [
+      1042,
+      0.5221,
+      1.43
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.561,
+      1.35
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4793,
+      -0.45
+     ]
+    }
+   ],
+   "N1 picked": [
+    {
+     "open": "10:15",
+     "2021-23": [
+      548,
+      0.5274,
+      1.28
+     ],
+     "2024-25": [
+      495,
+      0.5636,
+      2.83
+     ],
+     "2021-25": [
+      1043,
+      0.5446,
+      2.88
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.5328,
+      0.72
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.562,
+      1.36
+     ]
+    },
+    {
+     "open": "10:45",
+     "2021-23": [
+      547,
+      0.479,
+      -0.98
+     ],
+     "2024-25": [
+      495,
+      0.4141,
+      -3.82
+     ],
+     "2021-25": [
+      1042,
+      0.4482,
+      -3.35
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.561,
+      1.35
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5785,
+      1.73
+     ]
+    },
+    {
+     "open": "11:45",
+     "2021-23": [
+      547,
+      0.5503,
+      2.35
+     ],
+     "2024-25": [
+      494,
+      0.5344,
+      1.53
+     ],
+     "2021-25": [
+      1041,
+      0.5427,
+      2.76
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5285,
+      0.63
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.595,
+      2.09
+     ]
+    },
+    {
+     "open": "12:45",
+     "2021-23": [
+      548,
+      0.5438,
+      2.05
+     ],
+     "2024-25": [
+      493,
+      0.5538,
+      2.39
+     ],
+     "2021-25": [
+      1041,
+      0.5485,
+      3.13
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.439,
+      -1.35
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.5083,
+      0.18
+     ]
+    },
+    {
+     "open": "14:30",
+     "2021-23": [
+      549,
+      0.5464,
+      2.18
+     ],
+     "2024-25": [
+      490,
+      0.5551,
+      2.44
+     ],
+     "2021-25": [
+      1039,
+      0.5505,
+      3.26
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.3984,
+      -2.25
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.4583,
+      -0.91
+     ]
+    },
+    {
+     "open": "14:45",
+     "2021-23": [
+      549,
+      0.5719,
+      3.37
+     ],
+     "2024-25": [
+      495,
+      0.5253,
+      1.12
+     ],
+     "2021-25": [
+      1044,
+      0.5498,
+      3.22
+     ],
+     "2026 Jan-Jun": [
+      122,
+      0.4426,
+      -1.27
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.5537,
+      1.18
+     ]
+    }
+   ],
+   "N2": [
+    {
+     "at": "15:00",
+     "signal": "since yesterday's close",
+     "2021-23": [
+      548,
+      0.5712
+     ],
+     "2024-25": [
+      495,
+      0.4929
+     ],
+     "2021-25": [
+      1043,
+      0.534
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5447
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.4333
+     ]
+    },
+    {
+     "at": "15:00",
+     "signal": "first half hour",
+     "2021-23": [
+      548,
+      0.5328
+     ],
+     "2024-25": [
+      495,
+      0.5212
+     ],
+     "2021-25": [
+      1043,
+      0.5273
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5691
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.4711
+     ]
+    },
+    {
+     "at": "15:00",
+     "signal": "outside the noise area",
+     "2021-23": [
+      169,
+      0.6331
+     ],
+     "2024-25": [
+      149,
+      0.5369
+     ],
+     "2021-25": [
+      318,
+      0.5881
+     ],
+     "2026 Jan-Jun": [
+      43,
+      0.5349
+     ],
+     "2026 Jul-Dec": [
+      32,
+      0.4062
+     ]
+    },
+    {
+     "at": "15:30",
+     "signal": "since yesterday's close",
+     "2021-23": [
+      549,
+      0.5173
+     ],
+     "2024-25": [
+      495,
+      0.4626
+     ],
+     "2021-25": [
+      1044,
+      0.4914
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5203
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.425
+     ]
+    },
+    {
+     "at": "15:30",
+     "signal": "first half hour",
+     "2021-23": [
+      549,
+      0.4882
+     ],
+     "2024-25": [
+      495,
+      0.4869
+     ],
+     "2021-25": [
+      1044,
+      0.4875
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5447
+     ],
+     "2026 Jul-Dec": [
+      120,
+      0.3833
+     ]
+    },
+    {
+     "at": "15:30",
+     "signal": "outside the noise area",
+     "2021-23": [
+      180,
+      0.5333
+     ],
+     "2024-25": [
+      155,
+      0.4387
+     ],
+     "2021-25": [
+      335,
+      0.4896
+     ],
+     "2026 Jan-Jun": [
+      43,
+      0.5116
+     ],
+     "2026 Jul-Dec": [
+      36,
+      0.3611
+     ]
+    },
+    {
+     "at": "15:45",
+     "signal": "since yesterday's close",
+     "2021-23": [
+      542,
+      0.5129
+     ],
+     "2024-25": [
+      496,
+      0.5101
+     ],
+     "2021-25": [
+      1038,
+      0.5116
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.5041
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.3884
+     ]
+    },
+    {
+     "at": "15:45",
+     "signal": "first half hour",
+     "2021-23": [
+      545,
+      0.4587
+     ],
+     "2024-25": [
+      496,
+      0.4899
+     ],
+     "2021-25": [
+      1041,
+      0.4736
+     ],
+     "2026 Jan-Jun": [
+      123,
+      0.561
+     ],
+     "2026 Jul-Dec": [
+      121,
+      0.3967
+     ]
+    },
+    {
+     "at": "15:45",
+     "signal": "outside the noise area",
+     "2021-23": [
+      178,
+      0.4944
+     ],
+     "2024-25": [
+      157,
+      0.5287
+     ],
+     "2021-25": [
+      335,
+      0.5104
+     ],
+     "2026 Jan-Jun": [
+      43,
+      0.3953
+     ],
+     "2026 Jul-Dec": [
+      33,
+      0.2727
+     ]
+    }
+   ]
+  },
+  "P_and_D": {
+   "plain rule, FIND": {
+    "n": 230,
+    "days": 78,
+    "per1": 0.38,
+    "lo": 0.2543,
+    "hi": 0.5006,
+    "p": 0.0,
+    "won": 0.7348,
+    "price": 0.5153,
+    "cents": 20.23
+   },
+   "cap 50c, FIND": {
+    "n": 101,
+    "days": 57,
+    "per1": 0.458,
+    "lo": 0.2453,
+    "hi": 0.6622,
+    "p": 0.0,
+    "won": 0.6832,
+    "price": 0.4514,
+    "cents": 21.46
+   },
+   "cap 55c, FIND": {
+    "n": 162,
+    "days": 72,
+    "per1": 0.3916,
+    "lo": 0.2228,
+    "hi": 0.553,
+    "p": 0.0,
+    "won": 0.6914,
+    "price": 0.4795,
+    "cents": 19.45
+   },
+   "cap 60c, FIND": {
+    "n": 202,
+    "days": 78,
+    "per1": 0.3896,
+    "lo": 0.2441,
+    "hi": 0.5279,
+    "p": 0.0,
+    "won": 0.7178,
+    "price": 0.4993,
+    "cents": 20.13
+   },
+   "cap 65c, FIND": {
+    "n": 226,
+    "days": 78,
+    "per1": 0.3783,
+    "lo": 0.2494,
+    "hi": 0.5013,
+    "p": 0.0,
+    "won": 0.7301,
+    "price": 0.5125,
+    "cents": 20.04
+   },
+   "cap 70c, FIND": {
+    "n": 230,
+    "days": 78,
+    "per1": 0.38,
+    "lo": 0.2543,
+    "hi": 0.5006,
+    "p": 0.0,
+    "won": 0.7348,
+    "price": 0.5153,
+    "cents": 20.23
+   },
+   "plain rule, NEW": {
+    "n": 73,
+    "days": 27,
+    "per1": 0.1866,
+    "lo": -0.0041,
+    "hi": 0.3773,
+    "p": 0.0275,
+    "won": 0.6575,
+    "price": 0.5372,
+    "cents": 10.34
+   },
+   "cap 50c, NEW": {
+    "n": 27,
+    "days": 17,
+    "per1": 0.4968,
+    "lo": 0.2111,
+    "hi": 0.7841,
+    "p": 0.0005,
+    "won": 0.7037,
+    "price": 0.453,
+    "cents": 23.36
+   },
+   "cap 55c, NEW": {
+    "n": 43,
+    "days": 24,
+    "per1": 0.3537,
+    "lo": 0.0627,
+    "hi": 0.6119,
+    "p": 0.0092,
+    "won": 0.6744,
+    "price": 0.4809,
+    "cents": 17.62
+   },
+   "cap 60c, NEW": {
+    "n": 58,
+    "days": 24,
+    "per1": 0.1854,
+    "lo": -0.0595,
+    "hi": 0.4325,
+    "p": 0.0687,
+    "won": 0.6207,
+    "price": 0.5064,
+    "cents": 9.71
+   },
+   "cap 65c, NEW": {
+    "n": 65,
+    "days": 25,
+    "per1": 0.2037,
+    "lo": -0.0139,
+    "hi": 0.4199,
+    "p": 0.032,
+    "won": 0.6462,
+    "price": 0.5197,
+    "cents": 10.93
+   },
+   "cap 70c, NEW": {
+    "n": 73,
+    "days": 27,
+    "per1": 0.1866,
+    "lo": -0.0041,
+    "hi": 0.3773,
+    "p": 0.0275,
+    "won": 0.6575,
+    "price": 0.5372,
+    "cents": 10.34
+   },
+   "windows with minute prices": {
+    "FIND": 234,
+    "NEW": 75
+   },
+   "minute-1 ask, up to 70c, FIND": {
+    "n": 226,
+    "days": 78,
+    "per1": 0.3986,
+    "lo": 0.2718,
+    "hi": 0.5199,
+    "p": 0.0,
+    "won": 0.7389,
+    "price": 0.5115,
+    "cents": 21.06
+   },
+   "wait for 45c within 5 min, FIND": {
+    "n": 155,
+    "days": 71,
+    "per1": 0.3667,
+    "lo": 0.1776,
+    "hi": 0.5574,
+    "p": 0.0,
+    "won": 0.6387,
+    "price": 0.45,
+    "cents": 17.14
+   },
+   "wait for 45c within 10 min, FIND": {
+    "n": 172,
+    "days": 75,
+    "per1": 0.3934,
+    "lo": 0.2142,
+    "hi": 0.5692,
+    "p": 0.0,
+    "won": 0.6512,
+    "price": 0.45,
+    "cents": 18.38
+   },
+   "wait for 40c within 5 min, FIND": {
+    "n": 117,
+    "days": 63,
+    "per1": 0.3329,
+    "lo": 0.0962,
+    "hi": 0.5779,
+    "p": 0.0034,
+    "won": 0.5556,
+    "price": 0.4,
+    "cents": 13.88
+   },
+   "wait for 40c within 10 min, FIND": {
+    "n": 147,
+    "days": 72,
+    "per1": 0.4526,
+    "lo": 0.2325,
+    "hi": 0.661,
+    "p": 0.0,
+    "won": 0.6054,
+    "price": 0.4,
+    "cents": 18.86
+   },
+   "wait for 35c within 5 min, FIND": {
+    "n": 90,
+    "days": 55,
+    "per1": 0.4271,
+    "lo": 0.1507,
+    "hi": 0.7276,
+    "p": 0.0009,
+    "won": 0.5222,
+    "price": 0.35,
+    "cents": 15.63
+   },
+   "wait for 35c within 10 min, FIND": {
+    "n": 122,
+    "days": 67,
+    "per1": 0.5456,
+    "lo": 0.281,
+    "hi": 0.814,
+    "p": 0.0,
+    "won": 0.5656,
+    "price": 0.35,
+    "cents": 19.96
+   },
+   "wait for 30c within 5 min, FIND": {
+    "n": 64,
+    "days": 41,
+    "per1": 0.3902,
+    "lo": -0.0014,
+    "hi": 0.8007,
+    "p": 0.0255,
+    "won": 0.4375,
+    "price": 0.3,
+    "cents": 12.28
+   },
+   "wait for 30c within 10 min, FIND": {
+    "n": 101,
+    "days": 59,
+    "per1": 0.5416,
+    "lo": 0.2075,
+    "hi": 0.8937,
+    "p": 0.0005,
+    "won": 0.4851,
+    "price": 0.3,
+    "cents": 17.04
+   },
+   "minute-1 ask, up to 70c, NEW": {
+    "n": 68,
+    "days": 27,
+    "per1": 0.18,
+    "lo": -0.015,
+    "hi": 0.3637,
+    "p": 0.0372,
+    "won": 0.6324,
+    "price": 0.5191,
+    "cents": 9.65
+   },
+   "wait for 45c within 5 min, NEW": {
+    "n": 51,
+    "days": 23,
+    "per1": 0.1748,
+    "lo": -0.0829,
+    "hi": 0.4266,
+    "p": 0.0846,
+    "won": 0.549,
+    "price": 0.45,
+    "cents": 8.17
+   },
+   "wait for 45c within 10 min, NEW": {
+    "n": 53,
+    "days": 23,
+    "per1": 0.1709,
+    "lo": -0.076,
+    "hi": 0.4138,
+    "p": 0.0824,
+    "won": 0.5472,
+    "price": 0.45,
+    "cents": 7.98
+   },
+   "wait for 40c within 5 min, NEW": {
+    "n": 39,
+    "days": 20,
+    "per1": 0.2304,
+    "lo": -0.0548,
+    "hi": 0.5268,
+    "p": 0.0635,
+    "won": 0.5128,
+    "price": 0.4,
+    "cents": 9.6
+   },
+   "wait for 40c within 10 min, NEW": {
+    "n": 44,
+    "days": 21,
+    "per1": 0.1451,
+    "lo": -0.1431,
+    "hi": 0.4507,
+    "p": 0.1683,
+    "won": 0.4773,
+    "price": 0.4,
+    "cents": 6.05
+   },
+   "wait for 35c within 5 min, NEW": {
+    "n": 31,
+    "days": 19,
+    "per1": 0.146,
+    "lo": -0.2066,
+    "hi": 0.4986,
+    "p": 0.1984,
+    "won": 0.4194,
+    "price": 0.35,
+    "cents": 5.34
+   },
+   "wait for 35c within 10 min, NEW": {
+    "n": 38,
+    "days": 20,
+    "per1": 0.0787,
+    "lo": -0.2614,
+    "hi": 0.4383,
+    "p": 0.3366,
+    "won": 0.3947,
+    "price": 0.35,
+    "cents": 2.88
+   },
+   "wait for 30c within 5 min, NEW": {
+    "n": 23,
+    "days": 16,
+    "per1": 0.2434,
+    "lo": -0.2056,
+    "hi": 0.7333,
+    "p": 0.1309,
+    "won": 0.3913,
+    "price": 0.3,
+    "cents": 7.66
+   },
+   "wait for 30c within 10 min, NEW": {
+    "n": 34,
+    "days": 20,
+    "per1": 0.0281,
+    "lo": -0.4392,
+    "hi": 0.5005,
+    "p": 0.4768,
+    "won": 0.3235,
+    "price": 0.3,
+    "cents": 0.88
+   }
+  }
+ },
+ "versions": {
+  "K8 itself, windows searched by the friend": "182 gold / silver quarter hours (six picked, three live)",
+  "W more windows, reasoned": 28,
+  "W turned sign after auctions": 4,
+  "W3 machine that picks windows": 8,
+  "M last move -> next move": 28,
+  "C price inside the quarter hour": 60,
+  "N1 S&P quarter hours (screened on NQ futures 2021-25)": 26,
+  "N2 afternoon S&P / Nasdaq rules": 9,
+  "P price caps": 5,
+  "P wait for a dip": 8,
+  "D daily and hourly ladders": 8,
+  "S size and stop pairs, per bankroll": 30,
+  "betting rules in all, S not counted": 184
+ },
+ "money": {
+  "$55, today's stops": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 24.67,
+    "middle_month": 24.51,
+    "bad_1in20_month": 11.56,
+    "down_after_3m": 0.004,
+    "switched_off": 0.012,
+    "worst_fall_middle": 11.01,
+    "worst_fall_1in20": 15.17,
+    "bets_a_day": 2.73
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 18.39,
+    "middle_month": 16.32,
+    "bad_1in20_month": -4.68,
+    "down_after_3m": 0.179,
+    "switched_off": 0.651,
+    "worst_fall_middle": 17.31,
+    "worst_fall_1in20": 19.01,
+    "bets_a_day": 1.84
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 3.88,
+    "middle_month": 0.7,
+    "bad_1in20_month": -5.82,
+    "down_after_3m": 0.464,
+    "switched_off": 0.937,
+    "worst_fall_middle": 17.81,
+    "worst_fall_1in20": 19.09,
+    "bets_a_day": 1.08
+   },
+   "no edge": {
+    "mean_month": -0.78,
+    "middle_month": -2.69,
+    "bad_1in20_month": -6.08,
+    "down_after_3m": 0.682,
+    "switched_off": 0.991,
+    "worst_fall_middle": 17.93,
+    "worst_fall_1in20": 19.1,
+    "bets_a_day": 0.73
+   }
+  },
+  "$55, evidence line": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 24.81,
+    "middle_month": 24.52,
+    "bad_1in20_month": 12.04,
+    "down_after_3m": 0.0,
+    "switched_off": 0.0,
+    "worst_fall_middle": 11.01,
+    "worst_fall_1in20": 15.19,
+    "bets_a_day": 2.75
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 28.5,
+    "middle_month": 28.39,
+    "bad_1in20_month": 8.51,
+    "down_after_3m": 0.011,
+    "switched_off": 0.003,
+    "worst_fall_middle": 19.06,
+    "worst_fall_1in20": 33.95,
+    "bets_a_day": 2.84
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 9.6,
+    "middle_month": 9.59,
+    "bad_1in20_month": -12.03,
+    "down_after_3m": 0.226,
+    "switched_off": 0.112,
+    "worst_fall_middle": 28.82,
+    "worst_fall_1in20": 51.29,
+    "bets_a_day": 2.66
+   },
+   "no edge": {
+    "mean_month": -2.53,
+    "middle_month": -4.69,
+    "bad_1in20_month": -15.76,
+    "down_after_3m": 0.626,
+    "switched_off": 0.442,
+    "worst_fall_middle": 39.17,
+    "worst_fall_1in20": 58.36,
+    "bets_a_day": 2.28
+   }
+  },
+  "$55, evidence line, re-set every 2 weeks": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 47.38,
+    "middle_month": 42.4,
+    "bad_1in20_month": 15.03,
+    "down_after_3m": 0.0,
+    "switched_off": 0.0,
+    "worst_fall_middle": 25.74,
+    "worst_fall_1in20": 48.45,
+    "bets_a_day": 2.75
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 56.65,
+    "middle_month": 45.64,
+    "bad_1in20_month": 5.07,
+    "down_after_3m": 0.022,
+    "switched_off": 0.003,
+    "worst_fall_middle": 45.01,
+    "worst_fall_1in20": 103.82,
+    "bets_a_day": 2.83
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 11.82,
+    "middle_month": 6.31,
+    "bad_1in20_month": -10.22,
+    "down_after_3m": 0.332,
+    "switched_off": 0.115,
+    "worst_fall_middle": 38.42,
+    "worst_fall_1in20": 79.14,
+    "bets_a_day": 2.66
+   },
+   "no edge": {
+    "mean_month": -2.76,
+    "middle_month": -6.72,
+    "bad_1in20_month": -11.81,
+    "down_after_3m": 0.732,
+    "switched_off": 0.448,
+    "worst_fall_middle": 37.74,
+    "worst_fall_1in20": 68.65,
+    "bets_a_day": 2.29
+   }
+  },
+  "$55, evidence line + half-money floor, re-set every 2 weeks": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 47.38,
+    "middle_month": 42.4,
+    "bad_1in20_month": 15.03,
+    "down_after_3m": 0.0,
+    "switched_off": 0.0,
+    "worst_fall_middle": 25.74,
+    "worst_fall_1in20": 48.45,
+    "bets_a_day": 2.75
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 56.52,
+    "middle_month": 45.63,
+    "bad_1in20_month": 4.52,
+    "down_after_3m": 0.027,
+    "switched_off": 0.013,
+    "worst_fall_middle": 44.99,
+    "worst_fall_1in20": 103.82,
+    "bets_a_day": 2.81
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 11.5,
+    "middle_month": 6.03,
+    "bad_1in20_month": -9.13,
+    "down_after_3m": 0.348,
+    "switched_off": 0.191,
+    "worst_fall_middle": 37.58,
+    "worst_fall_1in20": 79.1,
+    "bets_a_day": 2.51
+   },
+   "no edge": {
+    "mean_month": -2.59,
+    "middle_month": -7.81,
+    "bad_1in20_month": -9.61,
+    "down_after_3m": 0.742,
+    "switched_off": 0.552,
+    "worst_fall_middle": 35.08,
+    "worst_fall_1in20": 67.87,
+    "bets_a_day": 2.0
+   }
+  },
+  "$500, today's stops": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 244.35,
+    "middle_month": 245.08,
+    "bad_1in20_month": 101.1,
+    "down_after_3m": 0.012,
+    "switched_off": 0.044,
+    "worst_fall_middle": 108.01,
+    "worst_fall_1in20": 151.63,
+    "bets_a_day": 2.69
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 153.02,
+    "middle_month": 114.72,
+    "bad_1in20_month": -45.72,
+    "down_after_3m": 0.214,
+    "switched_off": 0.76,
+    "worst_fall_middle": 159.75,
+    "worst_fall_1in20": 172.41,
+    "bets_a_day": 1.6
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 29.95,
+    "middle_month": 2.06,
+    "bad_1in20_month": -53.14,
+    "down_after_3m": 0.488,
+    "switched_off": 0.967,
+    "worst_fall_middle": 161.57,
+    "worst_fall_1in20": 173.16,
+    "bets_a_day": 0.91
+   },
+   "no edge": {
+    "mean_month": -7.84,
+    "middle_month": -25.27,
+    "bad_1in20_month": -54.78,
+    "down_after_3m": 0.689,
+    "switched_off": 0.996,
+    "worst_fall_middle": 161.73,
+    "worst_fall_1in20": 173.28,
+    "bets_a_day": 0.62
+   }
+  },
+  "$500, evidence line": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 250.1,
+    "middle_month": 247.0,
+    "bad_1in20_month": 123.65,
+    "down_after_3m": 0.0,
+    "switched_off": 0.0,
+    "worst_fall_middle": 108.01,
+    "worst_fall_1in20": 146.96,
+    "bets_a_day": 2.75
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 271.53,
+    "middle_month": 270.22,
+    "bad_1in20_month": 74.78,
+    "down_after_3m": 0.013,
+    "switched_off": 0.003,
+    "worst_fall_middle": 188.37,
+    "worst_fall_1in20": 339.19,
+    "bets_a_day": 2.82
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 87.03,
+    "middle_month": 86.27,
+    "bad_1in20_month": -121.46,
+    "down_after_3m": 0.243,
+    "switched_off": 0.107,
+    "worst_fall_middle": 284.63,
+    "worst_fall_1in20": 503.35,
+    "bets_a_day": 2.62
+   },
+   "no edge": {
+    "mean_month": -29.14,
+    "middle_month": -50.43,
+    "bad_1in20_month": -158.32,
+    "down_after_3m": 0.64,
+    "switched_off": 0.414,
+    "worst_fall_middle": 387.92,
+    "worst_fall_1in20": 571.26,
+    "bets_a_day": 2.24
+   }
+  },
+  "$500, evidence line, re-set every 2 weeks": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 311.5,
+    "middle_month": 307.69,
+    "bad_1in20_month": 145.98,
+    "down_after_3m": 0.0,
+    "switched_off": 0.0,
+    "worst_fall_middle": 140.4,
+    "worst_fall_1in20": 194.96,
+    "bets_a_day": 2.75
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 340.06,
+    "middle_month": 341.89,
+    "bad_1in20_month": 59.58,
+    "down_after_3m": 0.021,
+    "switched_off": 0.003,
+    "worst_fall_middle": 233.58,
+    "worst_fall_1in20": 406.88,
+    "bets_a_day": 2.86
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 96.69,
+    "middle_month": 74.23,
+    "bad_1in20_month": -101.14,
+    "down_after_3m": 0.323,
+    "switched_off": 0.112,
+    "worst_fall_middle": 320.94,
+    "worst_fall_1in20": 542.88,
+    "bets_a_day": 2.66
+   },
+   "no edge": {
+    "mean_month": -27.41,
+    "middle_month": -65.83,
+    "bad_1in20_month": -115.67,
+    "down_after_3m": 0.723,
+    "switched_off": 0.435,
+    "worst_fall_middle": 358.89,
+    "worst_fall_1in20": 584.73,
+    "bets_a_day": 2.27
+   }
+  },
+  "$500, evidence line + half-money floor, re-set every 2 weeks": {
+   "new days repeat (53.7c, 65.8%)": {
+    "mean_month": 311.5,
+    "middle_month": 307.69,
+    "bad_1in20_month": 145.98,
+    "down_after_3m": 0.0,
+    "switched_off": 0.0,
+    "worst_fall_middle": 140.4,
+    "worst_fall_1in20": 194.96,
+    "bets_a_day": 2.75
+   },
+   "goes on (52.1c, 64.2%)": {
+    "mean_month": 337.52,
+    "middle_month": 341.79,
+    "bad_1in20_month": 44.63,
+    "down_after_3m": 0.033,
+    "switched_off": 0.022,
+    "worst_fall_middle": 233.41,
+    "worst_fall_1in20": 404.34,
+    "bets_a_day": 2.83
+   },
+   "cautious (52.1c, 57.2%)": {
+    "mean_month": 91.77,
+    "middle_month": 69.15,
+    "bad_1in20_month": -84.53,
+    "down_after_3m": 0.353,
+    "switched_off": 0.23,
+    "worst_fall_middle": 306.45,
+    "worst_fall_1in20": 534.01,
+    "bets_a_day": 2.44
+   },
+   "no edge": {
+    "mean_month": -24.63,
+    "middle_month": -78.01,
+    "bad_1in20_month": -88.34,
+    "down_after_3m": 0.741,
+    "switched_off": 0.587,
+    "worst_fall_middle": 321.01,
+    "worst_fall_1in20": 566.29,
+    "bets_a_day": 1.86
+   }
+  }
+ }
+}
