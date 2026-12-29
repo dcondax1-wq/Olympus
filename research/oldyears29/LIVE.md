@@ -29,3 +29,23 @@ What it does in Book B: more on the first-hour break, less on the big gap; more 
 **3. By account size** (2021-25 / 2025-26): Book B graded at 1%: $10,000 +225 / +190, $50,000 +2,349 / +2,009. Book C at 2%: $10,000 +358 / +171 (+28 on 2016-21), $50,000 +2,892 / +1,724 (+883). $5,000 is too small: one Book C trade needs $165 to $190 of room at 1 micro, so most are skipped.
 
 **Read it with care:** at half the edge Book B earns about what the plain fund does. Most of Book B at equal $ risk is the noise area, the one part that failed the stricter old-years check. 3% a trade shows bigger averages and a 30% drop in nearly every Book B year. Drops are counted at the end of each day, so the real low is a little deeper. Weights are one version, not a search. Own money can be lost; an eval can only cost its fee.
+
+**4. Year by year** (added 12-29 ~18:09 ET, `live.py years`; the real order of days, every period started fresh with $25,000; worst drop of the period in brackets)
+| | Book B, 1%, graded | Book B, 1%, flat | Book C, 2%, flat | plain Nasdaq fund |
+|---|---|---|---|---|
+| 2016-06-27 to 12-30 | -$2,776 (25%) | -$2,652 | -$3,848 (22%) | +$4,035 (5%) |
+| 2017-01-03 to 12-29 | +$9,221 (23%) | -$680 | +$7,529 (15%) | +$7,652 (5%) |
+| 2018-01-02 to 12-31 | +$65,476 (37%) | +$36,067 | +$7,687 (12%) | -$671 (23%) |
+| 2019-01-02 to 12-31 | -$2,206 (27%) | -$4,449 | -$4,131 (24%) | +$9,315 (11%) |
+| 2020-01-02 to 12-31 | +$9,844 (26%) | +$5,564 | +$15,213 (16%) | +$11,196 (29%) |
+| 2021-01-04 to 10-15 | +$13,401 (8%) | +$7,664 | +$3,881 (13%) | +$4,822 (11%) |
+| 2021-12-01 to 12-31 | +$605 (4%) | +$1,332 | -$2,075 (11%) | +$709 (5%) |
+| 2022-01-03 to 12-30 | +$6,495 (17%) | +$12,858 | +$18,000 (14%) | -$8,287 (35%) |
+| 2023-01-03 to 12-29 | +$15,988 (13%) | +$7,336 | +$1,710 (16%) | +$13,882 (11%) |
+| 2024-01-02 to 12-31 | +$21,577 (20%) | +$29,971 | +$32,482 (15%) | +$6,727 (14%) |
+| 2025-01-02 to 12-31 | +$269 (19%) | +$3,663 | +$14,296 (14%) | +$5,062 (23%) |
+| 2026-01-02 to 12-23 | +$22,216 (17%) | +$3,279 | -$1,021 (19%) | +$2,648 (20%) |
+
+Average $ a month: 2016-21 (years the rules had never seen): Book B graded +1,428 (its grading was learned there), flat +638, Book C +404, fund +558. Without 2018: +520 / +103 / +353 / fund +700. 2022-26 (where the rules were found, so kind): +1,088 / +934 / +1,071 / fund +328.
+Checked: 2018 is spread over seven winning months, no single bad price; it is one big year of the noise area plus growth of the balance. Book B wins 27 to 40 of 100 trades, Book C 33 to 55.
+**Read:** in the never-seen years without 2018 the plain fund beat both books. The honest expectation sits between the two blocks, and one year can carry the total. The owner is holding on a live account ("I am holding on the live account for now just want to know the data", 12-29).
