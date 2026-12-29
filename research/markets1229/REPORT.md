@@ -45,7 +45,7 @@ Why only rough: currencies are Fed noon rates plus interest, the note is worked 
 | Profit bookkeeping | same to the cent as a second, simple count |
 | No peeking | cutting off the last 400 days changes no earlier position |
 
-`python -X utf8 -m tests.test_markets1229`: 56 of 56, about a minute.
+`python -X utf8 -m tests.test_markets1229`: 57 of 57, about a minute.
 
 ## What rolls do to the numbers
 A B-ADJ file moves all older prices by the gap at every roll. Day-to-day changes stay right, old price levels do not (they can go below zero), so percent returns from such a file are wrong. Everything here is counted in dollars per contract from price changes. Without B-ADJ every roll is a false jump: holding gas from 1994 to 2024 looks like -$0.47 a unit and was really **-$27.40**. Such a file gets no verdict.
@@ -59,7 +59,12 @@ A B-ADJ file moves all older prices by the gap at every roll. Day-to-day changes
 | LBMA gold price | needs a licence | not used |
 | Free daily futures for gold, copper, grains, notes | no properly licensed free source found in a short search; CME's own site did not answer from here | the owner's export stays necessary |
 
-## A second road to the files: Databento (not approved, nothing requested)
+## First road for gold and oil: the owner's own PC (no cost)
+The one-click export can ask NinjaTrader for gold and crude by the minute, only after NQ and ES are complete: 27 gold and 64 crude contracts, 2021-10 on, about 435 pieces, about 1 h 50 min at best. The files go to `data/nt_hist_gc` / `data/nt_hist_cl` (git-ignored) and to the private data repo, whose privacy is checked before every upload. `run.py` reads them as they are and takes the rolls out by volume.
+**One switch is still off:** the NinjaTrader add-on refuses every market but NQ / ES. `pc_addon/gold_oil.patch` adds GC / CL. It is separate because landing it makes the PC swap the add-on inside NinjaTrader by itself. Best landed after the NQ / ES history is in: if the new build does not compile there, the old one goes back, but the history step stops until the next click.
+Not shown before the PC has run it: whether the data plan has COMEX / NYMEX, whether NinjaTrader still serves old gold and crude contracts, and that the changed add-on compiles in the real NinjaTrader (it does against our stand-ins).
+
+## The backup road: Databento (not approved, nothing requested)
 `databento_request.json` has the exact order, now only gold and crude by the minute. By their public prices: 2026 first, about **$3** (a loss there ends the idea; it cannot say yes), then 2021-25, together about **$16** of the $125 credit for the full verdict. The ten daily files are not asked for: nothing fits under $25,000 and the last ten years gave +1.0% a year. The importer reads their files (raw prices; it takes the rolls out itself, tested to the cent). **Catch: their terms forbid passing on the data "or other information derived from the same".** This repo and the site are public, so results from it stay on the machine and are never committed. The right to use the files also ends if the account is closed.
 
 ## Back-adjusted prices and our own Nasdaq history

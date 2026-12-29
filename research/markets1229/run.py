@@ -1,6 +1,6 @@
 """THE ONE COMMAND (PREREG.md): takes the price files, checks them, runs both tests, ends with a short table and a verdict. Paper only.
 
-    python -X utf8 research/markets1229/run.py <files, folders or zips>          (nothing named = data/markets_in/)
+    python -X utf8 research/markets1229/run.py <files, folders or zips>          (nothing named = data/markets_in/ and the export's data/nt_hist_gc, _cl)
     --out FILE.json   other place for the numbers      --quick   40 shuffles instead of 500 / 400 (a try, not a verdict)"""
 import argparse
 import json
@@ -92,5 +92,5 @@ def run(paths, out=None, quick=False, use_own=True, pool=True, log=print):
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(); a.add_argument("paths", nargs="*"); a.add_argument("--out", default=os.path.join(HERE, "results", "latest.json")); a.add_argument("--quick", action="store_true"); a = a.parse_args()
-    paths = a.paths or [os.path.join(ROOT, "data", "markets_in")]
+    paths = a.paths or [os.path.join(ROOT, "data", "markets_in")] + [d for d in (os.path.join(ROOT, "data", "nt_hist_" + r) for r in ("gc", "cl")) if os.path.isdir(d)]
     r = run(paths, a.out, a.quick); sys.exit(0 if r["verdict"] else 2)

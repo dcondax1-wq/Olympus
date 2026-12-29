@@ -135,6 +135,13 @@ def main():
         leg = lambda sym, add, vol: pd.DataFrame({"ts_event": T_.strftime("%Y-%m-%dT%H:%M:%S.000000000Z"), "open": w + add, "high": w + add + .2, "low": w + add - .2, "close": w + add, "volume": vol, "symbol": sym})
         m = pd.concat([leg("GCG6", 0., np.where(day < 4, 90, 10)), leg("GCJ6", 30., np.where(day < 4, 10, 90)), leg("GCG6-GCJ6", -4370., np.full(len(T_), 5))]).sort_values("ts_event", kind="stable")
         X = imp(("glbx-parent.ohlcv-1m.csv", lambda p: m.to_csv(p, index=False))); f = X["minute"]["GC"]; ok(len(f) == len(T_) // 5 and np.allclose(f["close"], w[4::5] + 30, atol=1e-6), "Databento minutes, single contracts side by side: the busier month held, the 30-point roll gap gone, spreads skipped")
+        # the files as the PC's one-click export leaves them: bulk answers -> export_all.hist_collect -> GC_02-26_1m.csv -> here (the .sig marks beside them are no price files)
+        from types import SimpleNamespace; from tools import export_all as EX
+        nt_, gd = os.path.join(tmp, "nt"), os.path.join(tmp, "nt_hist_gc"); bk = os.path.join(nt_, "le_chronos", "bulk"); os.makedirs(bk); sec_ = (T_ - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1); LN = ["GC 04-26,2026-01-01,2026-01-14", "GC 02-26,2026-01-01,2026-01-14"]
+        for ln, add, vol in ((LN[0], 30., np.where(day < 4, 10, 90)), (LN[1], 0., np.where(day < 4, 90, 10))):
+            pd.DataFrame({"time": sec_, "open": w + add, "high": w + add + .2, "low": w + add - .2, "close": w + add, "volume": vol}).to_csv(os.path.join(bk, EX.answer_base(ln) + ".csv"), index=False)
+        rep_ = EX.hist_collect(SimpleNamespace(nt=nt_, hist_nq=gd, hist_es=gd), LN); X = I.load([gd], os.path.join(tmp, "wx")); f = X["minute"].get("GC")
+        ok(rep_["GC 02-26"]["bars"] == len(T_) and f is not None and len(f) == len(T_) // 5 and np.allclose(f["close"], w[4::5] + 30, atol=1e-6) and not X["private"] and all(o_ for o_, *_ in X["notes"]), "the PC export's own gold files: read as they come out, one roll taken out to the cent")
         # rolls: ignoring them must hurt, taking them out must not (same true prices, gap 0.4% a month)
         d1, d2 = (T.Panel({"GC": x}, pv={"GC": 10.}) for x in pair("GC")); ok(abs(d2.cum[-1, 0] - d1.cum[-1, 0]) > 1000, "a file with the rolls inside shows a different profit from holding (that is why it gets no verdict)")
         x = adj["close"] - 9000.; y = T.Panel({"GC": adj}), T.Panel({"GC": adj.assign(open=adj["open"] - 9000, close=x)}); ok(np.allclose(T.targets(y[0]), T.targets(y[1])), "prices below zero change nothing: only price changes are used")

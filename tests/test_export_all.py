@@ -318,6 +318,131 @@ def t_hist(tmp):
           and not os.path.exists(os.path.join(tmp, "nt_d5", "le_chronos", "bulk_requests.txt")), (st, why))
 
 
+# ------------------------------------------------------------------------------------------------ d2. gold and crude oil, after NQ / ES
+def t_gold(tmp):
+    import inspect
+    today = dt.date(2026, 12, 19)
+    gc, cl = EX.gold_lines("GC", today), EX.gold_lines("CL", today)
+    check("m1. NQ / ES request untouched by gold / oil: only NQ and ES in it",
+          {x.split(" ")[0] for x in EX.bulk_lines()} == {"NQ", "ES"})
+    cs = {r: EX.gold_contracts(r, today) for r in EX.GOLD}
+    over = all(new[1] < old[2] for r in cs for new, old in zip(cs[r], cs[r][1:]))
+    front = {"GC 12-21": "2021-10-01", "GC 02-22": "2022-01-10", "GC 12-26": "2026-10-15", "CL 11-21": "2021-10-01", "CL 02-24": "2024-01-05", "CL 05-20": None}
+    held = all(any(n == k and a <= d <= b for c in cs.values() for n, a, b in c) for k, d in front.items() if d)
+    check("m2. contracts: gold G J M Q Z, crude all 12, newest first, 2021-10 on, each overlaps the next, the held month is inside",
+          {int(n[3:5]) for n, *_ in cs["GC"]} == {2, 4, 6, 8, 12} and {int(n[3:5]) for n, *_ in cs["CL"]} == set(range(1, 13)) and over and held
+          and cs["GC"][-1][0] == "GC 12-21" and cs["CL"][-1][0] == "CL 11-21" and cs["CL"][0][0] == "CL 02-27", (cs["GC"][:2], cs["CL"][:2], over, held))
+    sp = [x.split(",") for x in gc + cl]
+    check("m3. pieces <= 14 days, only past days, inside the add-on's 800 lines, names stay the same a week later",
+          all((dt.date.fromisoformat(b) - dt.date.fromisoformat(a)).days <= 13 and b < today.isoformat() for _n, a, b in sp) and len(gc + cl) <= 800
+          and set(gc + cl) <= set(EX.gold_lines("GC", today + dt.timedelta(7)) + EX.gold_lines("CL", today + dt.timedelta(7))), len(gc + cl))
+
+    def mk(name):
+        c = Clock(SAT)
+        d = os.path.join(tmp, name)
+        ctx = mkctx(tmp, c, nt=os.path.join(d, "nt"), work=os.path.join(d, "w"), hist_dirs=(os.path.join(d, "nt_hist"), os.path.join(d, "nt_hist_es")))
+        s = EX.load_state(ctx)
+        s["stages"].update(nt={"st": "done"}, hist={"st": "done"})
+        os.makedirs(os.path.join(ctx.nt, "le_chronos", "bulk"), exist_ok=True)
+        return c, ctx, s
+
+    def ans(ctx, ln, ext):
+        p = os.path.join(ctx.nt, "le_chronos", "bulk", EX.answer_base(ln) + ext)
+        if ext == ".none":
+            open(p, "w").write("v1 no 1-minute bars from the server for this session\n")
+        else:
+            a = int(dt.datetime.fromisoformat(ln.split(",")[1]).replace(tzinfo=ET).timestamp())
+            pd.DataFrame({"time": [a, a + 60], "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0, "volume": 5}).to_csv(p, index=False)
+
+    def asked(ctx):
+        p = os.path.join(ctx.nt, "le_chronos", "bulk_requests.txt")
+        return open(p).read().split("\n")[1:-1] if os.path.exists(p) else []
+    real = EX.guard_knows
+    try:
+        c, ctx, s = mk("m_a")
+        EX.guard_knows = lambda *a: False
+        st, why = EX.stage_gold(ctx, s)
+        check("m4. an add-on that takes only NQ / ES: skipped in plain words, nothing asked", st == "skip" and not asked(ctx), (st, why))
+        EX.guard_knows = lambda *a: True
+        s["stages"]["hist"] = {"st": "wait"}
+        st, why = EX.stage_gold(ctx, s)
+        check("m5. NQ / ES not complete: gold / oil waits, the request file is not touched", st == "queued" and not asked(ctx), (st, why))
+        s["stages"]["hist"] = {"st": "done"}
+        st, why = EX.stage_gold(ctx, s)
+        q = asked(ctx)
+        check("m6. first a small test: 3 pieces of gold, then 3 of crude", st == "wait" and [x[:2] for x in q] == ["GC"] * 3 + ["CL"] * 3, (st, q))
+        for ln in q:
+            ans(ctx, ln, ".none")
+        st, why = EX.stage_gold(ctx, s)
+        check("m7. no bars: 'gold: not in your data plan', done, no further request", st == "done" and "gold: not in your data plan" in why
+              and "oil: not in your data plan" in why and asked(ctx) == q, (st, why))
+        c, ctx, s = mk("m_b")
+        for ln in EX.bulk_lines():
+            ans(ctx, ln, ".none")
+        EX.stage_gold(ctx, s)
+        q = asked(ctx)
+        st, why = EX.stage_hist(ctx, s)
+        check("m8. complete NQ / ES: its hourly check leaves the gold / oil request in place", st == "done" and asked(ctx) == q and len(q) == 6, (st, asked(ctx)[:2]))
+        for ln in q:
+            ans(ctx, ln, ".csv" if ln.startswith("GC") else ".none")
+        st, why = EX.stage_gold(ctx, s)
+        q = asked(ctx)
+        check("m9. gold there, crude not: every gold piece asked (newest first), crude said and left", st == "wait" and q[:len(gc)] == gc
+              and len(q) == len(gc) + 3 and "oil: not in your data plan" in why, (st, why, len(q)))
+        for ln in gc:
+            ans(ctx, ln, ".csv")
+        st, why = EX.stage_gold(ctx, s)
+        fs = sorted(os.listdir(ctx.hist_gold["GC"]))
+        check("m10. gold files in data/nt_hist_gc only (nothing among NQ / ES), then done", st == "done" and "GC_12-21_1m.csv" in fs
+              and not any(os.path.exists(d) and os.listdir(d) for d in (ctx.hist_nq, ctx.hist_es)), (st, why, fs[:3]))
+        sf = [r for r, _p in EX.staged_files(ctx)]
+        check("m11. uploaded under hist/GC, last of all", sf[-1].startswith("hist/GC/") and all(x.startswith("hist/GC/") for x in sf[-len(cs["GC"]) + 1:]), sf[-2:])
+        c, ctx, s = mk("m_c")
+        sts = []
+        for _ in range(EX.GOLD_GIVE_UP + 1):
+            sts.append(EX.stage_gold(ctx, s))
+            c.t += 3600
+        check("m12. never an answer: given up after 6 hourly runs, done and said, no failure", [x[0] for x in sts] == ["wait"] * EX.GOLD_GIVE_UP + ["done"]
+              and "gave no answer" in sts[-1][1], sts[-1])
+        c, ctx, s = mk("m_d")
+        for _ in range(20):
+            st, why = EX.stage_gold(ctx, s)
+            c.t += 60
+        check("m13. twenty clicks in twenty minutes are not six hours of silence", st == "wait", (st, why))
+    finally:
+        EX.guard_knows = real
+    src = inspect.getsource(EX.run)
+    check("m14. NQ / ES first in the run; the verdict never looks at gold / oil", src.index("stage_hist") < src.index("stage_gold")
+          and "gold" not in inspect.getsource(EX.stage_verdict))
+    pt = os.path.join(ROOT, "research", "markets1229", "pc_addon", "gold_oil.patch")
+    if not EX.guard_knows() and os.path.exists(pt) and shutil.which("git"):
+        d = os.path.join(tmp, "patched")
+        for f in ("tools/ninjascript/LE_HistoryGuard.cs", "tests/nt_stub/HistoryGuardBulkDriver.cs"):
+            os.makedirs(os.path.dirname(os.path.join(d, f)), exist_ok=True)
+            shutil.copyfile(os.path.join(ROOT, f), os.path.join(d, f))
+        git("init", "-q", d)
+        r = subprocess.run(["git", "apply", pt], cwd=d, capture_output=True, text=True)
+        g = os.path.join(d, "tools", "ninjascript", "LE_HistoryGuard.cs")
+        old, EX.GUARD_SRC = EX.GUARD_SRC, g
+        try:
+            src = open(g, encoding="utf-8").read()
+            check("m15. the add-on patch applies, is stamped, and is what guard_knows waits for", r.returncode == 0 and EX.guard_knows()
+                  and ns_sync.stamped(src) == ns_sync.build_id(src), r.stderr[-300:])
+        finally:
+            EX.GUARD_SRC = old
+        if shutil.which("mcs") and shutil.which("mono"):
+            exe, stub = os.path.join(d, "bulk.exe"), os.path.join(ROOT, "tests", "nt_stub")
+            r = subprocess.run(["mcs", "-langversion:5", "-out:" + exe, os.path.join(stub, "NtStubsTick.cs"), os.path.join(d, "tests", "nt_stub", "HistoryGuardBulkDriver.cs"), g],
+                               capture_output=True, text=True, timeout=180)
+            nd = os.path.join(d, "nd")
+            os.makedirs(nd, exist_ok=True)
+            r2 = subprocess.run(["mono", exe], capture_output=True, text=True, timeout=180, env={**os.environ, "LE_NTSTUB_DIR": nd}) if r.returncode == 0 else r
+            check("m16. the patched add-on compiles as C# 5 and its driver says ALL PASS", r2.returncode == 0 and "ALL PASS" in r2.stdout
+                  and "bulk gold / crude" in r2.stdout, (r2.stdout + r2.stderr)[-400:])
+        else:
+            print("SKIP m16: mono (mcs) not installed")
+
+
 # ------------------------------------------------------------------------------------------------ e. order flow
 def synth_day(day="2026-12-17", n=20000, seed=3):
     rng = np.random.default_rng(seed)
@@ -838,14 +963,14 @@ def t_misc(tmp):
         check(f"i15. {f}: no trading import, never names NinjaTrader's incoming folder in code", not hits
               and "\"incoming\"" not in s_ and "'incoming'" not in s_, hits)
     gi = open(os.path.join(ROOT, ".gitignore"), encoding="utf-8").read()
-    check("i16. market data stays out of the public repo (.gitignore)", all(x in gi for x in ("data/export_all/", "data/nt_hist/", "data/nt_hist_es/",
+    check("i16. market data stays out of the public repo (.gitignore)", all(x in gi for x in ("data/export_all/", "data/nt_hist/", "data/nt_hist_es/", "data/nt_hist_gc/", "data/nt_hist_cl/",
                                                                                                "data/private/", "data/of_private/", "data/export_all_tiny.json")))
 
 
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="exportall_t_")
     try:
-        for f in (t_gates, t_request, t_install, t_install2, t_hist, t_of, t_push, t_repo_api, t_misc):
+        for f in (t_gates, t_request, t_install, t_install2, t_hist, t_gold, t_of, t_push, t_repo_api, t_misc):
             try:
                 f(tmp)
             except Exception:  # noqa: BLE001

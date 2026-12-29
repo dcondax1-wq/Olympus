@@ -21,6 +21,9 @@ Stages (each resumable; state in data/export_all/state.json, gitignored):
   hist    the 1-minute history request (DATA_REQUEST.md: 18 NQ contracts 2021-10-17 .. 2026-01-09 + the same ES contracts) as
           14-day pieces in le_chronos\\bulk_requests.txt (tagged); LE_HistoryGuard answers one piece at a time outside the trading
           window. Answers -> data/nt_hist/NQ_<MM-YY>_1m.csv (+ data/nt_hist_es/), per contract bars reported honestly.
+  gold    the same for gold (GC) and crude oil (CL), asked only once every NQ / ES piece is answered (GOLD_CONTRACTS below; a few
+          test pieces first). Answers -> data/nt_hist_gc/, data/nt_hist_cl/. No bars / no answer = said in plain words, never an
+          error: the NQ / ES export is done without it. Needs an LE_HistoryGuard that knows GC / CL (guard_knows), else skipped.
   verdict tools/nt_hist_1m.py all on the PC once the NQ history is in: the one-line verdict goes into the status post ("ex").
   of      order flow per minute for every recorded day and root: m1 (OHLC, buy / sell volume by aggressor, delta, trades, big
           trades), fp1 (volume at price per minute by aggressor = the footprint), bk1 (book: top-of-book / 5-level imbalance, OFI,
@@ -83,6 +86,10 @@ FRESH_S = 300
 BIG = {"NQ": (10, 50), "ES": (25, 100), "MNQ": (50, 200), "MES": (100, 500)}   # big trade / block sizes per root (contracts)
 ROOTS = ("NQ", "ES", "MNQ", "MES")
 HOOK_GAP_S = 55 * 60
+GOLD = {"GC": "gold", "CL": "oil"}   # 1-minute history only, after NQ / ES, in this order
+GOLD_MONTHS = {"GC": (2, 4, 6, 8, 12), "CL": tuple(range(1, 13))}    # the months that lead the volume (gold: October never does)
+GOLD_FROM = "2021-10-01"             # two weeks before the first judged day (the day test looks 14 sessions back)
+GOLD_GIVE_UP = 6                     # hourly runs without one new answer: gold / oil is left as it is
 BOT_NAME, BOT_MAIL = "olympus-export", "export@olympus.invalid"   # commit identity: never the PC's git user / the owner's email
 
 
@@ -242,6 +249,7 @@ class Ctx:
         self.token_src = ""                   # which sign-in stage_auth kept: gcm / gcm-any / token ("" = none yet)
         self.deadline = self.now() + float(budget_s)
         self.hist_nq, self.hist_es = hist_dirs or (os.path.join(root, "data", "nt_hist"), os.path.join(root, "data", "nt_hist_es"))
+        self.hist_gold = {r: os.path.join(os.path.dirname(self.hist_nq), "nt_hist_" + r.lower()) for r in GOLD}
         self.tick_dir = tick_dir or os.path.join(root, "data", "ticks")
         self.depth_dir = depth_dir or os.path.join(root, "data", "depth")
         self.chronos_dir = chronos_dir or _chronos_dir(root)
@@ -964,10 +972,17 @@ def answer_base(line: str) -> str:
     return f"{root}_{mmyy}_{a}_{b}_1m"
 
 
+def _answered(ctx, line: str) -> bool:
+    b = os.path.join(ctx.nt, "le_chronos", "bulk", answer_base(line))
+    return os.path.exists(b + ".csv") or os.path.exists(b + ".none")
+
+
 def write_bulk(ctx, lines: list) -> bool:
     """le_chronos\\bulk_requests.txt (only when its lines change; the add-on rereads it on change). -> written?"""
     p = os.path.join(ctx.nt, "le_chronos", "bulk_requests.txt")
     body = "\n".join(lines)
+    if lines and all(_answered(ctx, x) for x in lines):
+        return False                       # nothing left to ask (keeps the gold / oil request in place once NQ / ES are complete)
     try:
         old = open(p, encoding="utf-8").read().split("\n", 1)
         if len(old) == 2 and old[1].strip() == body.strip():
@@ -1093,6 +1108,101 @@ def stage_hist(ctx, s) -> tuple:
     s["hist_back_last"] = back
     if nt != "done":
         return ("fail" if nt == "fail" else "queued"), "waits for the history add-on; " + words
+    return "wait", words
+
+
+# ------------------------------------------------------------------------------------------------ 4b. gold and crude oil (after NQ / ES)
+def gold_contracts(root: str, today: dt.date) -> list:
+    """[(NinjaTrader name, first day, last day)], newest first: the weeks a contract can lead the volume, with both contracts there
+    around every roll. Gold leaves a contract at the end of the month before delivery; crude about the 14th-20th of that month."""
+    out = []
+    for y in range(int(GOLD_FROM[:4]), today.year + 2):
+        for i, m in enumerate(GOLD_MONTHS[root]):
+            back = lambda k: ((y * 12 + m - 1 - k) // 12, (y * 12 + m - 1 - k) % 12 + 1)
+            if root == "GC":
+                pm = GOLD_MONTHS[root][i - 1]
+                a, b = dt.date(*back((m - pm) % 12 + 1), 15), dt.date(y, m, 3)
+            else:
+                a, b = dt.date(*back(2), 8), dt.date(*back(1), 22)
+            a = max(a, dt.date.fromisoformat(GOLD_FROM))
+            if a <= b and a < today:
+                out.append((f"{root} {m:02d}-{y % 100:02d}", a.isoformat(), b.isoformat()))
+    return out[::-1]
+
+
+def gold_lines(root: str, today: dt.date) -> list:
+    """Whole pieces that lie in the past only: their names stay the same on every later run (the newest days follow within 2 weeks)."""
+    return [f"{n},{a},{b}" for n, x, y in gold_contracts(root, today) for a, b in chunks(x, y) if b < today.isoformat()]
+
+
+def gold_probe(lines: list) -> list:
+    """The last piece of each of the 3 newest contracts: the test whether the data plan has this market at all."""
+    last = {}
+    for ln in lines:
+        last[ln.split(",")[0]] = ln
+    return list(last.values())[:3]
+
+
+def guard_knows(roots=tuple(GOLD)) -> bool:
+    """Does the LE_HistoryGuard we ship take these markets? (stage_nt's proof says that exactly this build runs.)"""
+    try:
+        m = re.search(r"string\[\] BulkRoots\s*=[^{]*\{([^}]*)\}", open(GUARD_SRC, encoding="utf-8").read())
+    except OSError:
+        return False
+    return bool(m) and all(f'"{r}"' in m.group(1) for r in roots)
+
+
+def gold_words(root: str, rep: dict, asked: int, total: int, over: bool) -> str:
+    name = GOLD[root]
+    back, csv_ = sum(r["csv"] + r["none"] for r in rep.values()), sum(r["csv"] for r in rep.values())
+    if csv_:
+        w = f"{name}: {back} of {total} pieces back, {sum(r['bars'] for r in rep.values()):,} minutes"
+        zero = [n.split(" ")[1] for n, r in rep.items() if r["none"] == r["pieces"]]
+        if zero:
+            w += f", nothing for {', '.join(zero[:6])}" + (f" and {len(zero) - 6} more" if len(zero) > 6 else "")
+        return w + (", the rest was not answered: skipped" if over and back < total else "")
+    if back >= asked:
+        return f"{name}: not in your data plan (NinjaTrader has no bars for it)"
+    return f"{name}: " + ("NinjaTrader gave no answer: perhaps not in your data plan, skipped" if over else "asked, waiting for the first answer")
+
+
+def stage_gold(ctx, s) -> tuple:
+    """GC, then CL, only once NQ / ES are answered. Never "fail": what does not come is said and left out."""
+    from types import SimpleNamespace
+    if not ctx.nt:
+        return "skip", "no NinjaTrader folder on this computer"
+    if not guard_knows():
+        return "skip", "gold / oil: the NinjaTrader add-on takes only NQ / ES so far"
+    if (s["stages"].get("hist") or {}).get("st") != "done":
+        return "queued", "gold / oil: after the NQ / ES history"
+    if in_freeze(ctx.now()):
+        return "queued", "gold / oil: trading hours (01:50-16:00 ET): queued for tonight"
+    ready = (s["stages"].get("nt") or {}).get("st") == "done"
+    today = dt.datetime.fromtimestamp(ctx.now(), ET).date()
+    g = s.setdefault("gold", {})
+    ask, reps, total = [], {}, {}
+    for root in GOLD:
+        lines = gold_lines(root, today)
+        total[root] = len(lines)
+        probe = gold_probe(lines)
+        bd = os.path.join(ctx.nt, "le_chronos", "bulk")
+        want = lines if any(os.path.exists(os.path.join(bd, answer_base(x) + ".csv")) for x in lines) else probe
+        d = ctx.hist_gold[root]
+        reps[root] = (hist_collect(SimpleNamespace(nt=ctx.nt, hist_nq=d, hist_es=d), want), len(want))
+        ask += want
+    back = sum(_answered(ctx, x) for x in ask)
+    if back != g.get("back") or len(ask) != g.get("asked"):
+        g.update(back=back, asked=len(ask), idle=0, t=int(ctx.now()))
+    elif ready and ctx.now() - float(g.get("t") or 0) >= 50 * 60:
+        g.update(idle=int(g.get("idle") or 0) + 1, t=int(ctx.now()))
+    over = int(g.get("idle") or 0) >= GOLD_GIVE_UP
+    words = "; ".join(gold_words(r, rep, n, total[r], over) for r, (rep, n) in reps.items())
+    if back >= len(ask) or over:
+        return "done", words
+    if not ready:
+        return "queued", "waits for the history add-on; " + words
+    if not write_bulk(ctx, ask) and int(g.get("idle") or 0):
+        _touch_bulk(ctx)                   # no progress: the add-on re-reads the file (timed-out pieces again)
     return "wait", words
 
 
@@ -1516,7 +1626,8 @@ def staged_files(ctx) -> list:
     rp = os.path.join(ctx.work, "hist_report.json")
     if os.path.exists(rp):
         out.append(("hist/report.json", rp))
-    return sorted(out)
+    gold = [(f"hist/{r}/{os.path.basename(p)}.gz", p) for r in GOLD for p in sorted(glob.glob(os.path.join(ctx.hist_gold[r], f"{r}_*_1m.csv")))]
+    return sorted(out) + gold              # gold / oil goes up last
 
 
 def _blob_path(ctx, rel: str, src: str) -> str:
@@ -1607,6 +1718,7 @@ Market data exported by the Olympus PC (tools/export_all.py, docs/EXPORT_ALL.md)
 order or personal data. manifest.json lists every file with sha256, bytes and rows. Cloud: python tools/data_pull_private.py.
 
 - hist/NQ, hist/ES: NinjaTrader 1-minute bars per contract (time = bar open, unix s UTC), hist/report.json per contract
+- hist/GC, hist/CL: the same for gold and crude oil (raw contracts, no roll taken out), when the data plan has them
 - ofx/<ROOT>/<YYYY-MM>/: per minute order flow m1 (bars + aggressor volume + big trades), fp1 (footprint), bk1 (book)
 - pc_days/<day>/of/: the PC's 5m / 1m day summaries (engine/ofsum, engine/of1m)
 - ticks/NQ/<YYYY-MM>/<day>.csv.gz: raw NQ trades (data/ticks layout), newest days, size-capped
@@ -1755,9 +1867,9 @@ def _summary(man: dict) -> dict:
 
 
 # ------------------------------------------------------------------------------------------------ status line + the run
-STAGES = ("auth", "repo", "nt", "hist", "of", "bars", "raw", "push", "verdict")
+STAGES = ("auth", "repo", "nt", "hist", "gold", "of", "bars", "raw", "push", "verdict")
 TITLES = {"auth": "GitHub sign-in", "repo": "Private data repo", "nt": "History add-on (NinjaTrader)", "hist": "1-minute history",
-          "verdict": "1-minute verdict", "of": "Order flow per minute", "raw": "Raw NQ trades", "bars": "Bar files",
+          "gold": "Gold and oil history", "verdict": "1-minute verdict", "of": "Order flow per minute", "raw": "Raw NQ trades", "bars": "Bar files",
           "push": "Upload"}
 
 
@@ -1835,6 +1947,7 @@ def run(ctx, from_hook: bool = False, wait_min: float = 0.0) -> dict:
             mark(s, "repo", "queued", "after the sign-in", ctx.now())
         do("nt", stage_nt)
         do("hist", stage_hist)
+        do("gold", stage_gold)
         do("of", stage_of)
         do("bars", stage_bars)
         do("raw", stage_raw)
@@ -1906,6 +2019,9 @@ def main(argv=None) -> int:
         ls = bulk_lines()
         print(f"{len(ls)} pieces of <= {CHUNK_DAYS} days ({sum(1 for x in ls if x.startswith('NQ '))} NQ, "
               f"{sum(1 for x in ls if x.startswith('ES '))} ES); first: {ls[0]}; last: {ls[-1]}")
+        gl = {r: gold_lines(r, dt.datetime.now(ET).date()) for r in GOLD}
+        print(f"then gold and oil, only after those: {len(gl['GC'])} GC + {len(gl['CL'])} CL pieces, about "
+              f"{round(sum(map(len, gl.values())) / 4)} minutes more at one piece per 15 s" + ("" if guard_knows() else " (add-on not ready for them)"))
         return 0
     ctx = Ctx(interactive=a.interactive, budget_s=a.budget or (3000 if a.from_hook else 3 * 3600),
               say=(lambda t: None) if a.quiet else None)

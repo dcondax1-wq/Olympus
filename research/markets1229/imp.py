@@ -39,6 +39,7 @@ def files(paths):
         elif p.lower().endswith((".csv", ".txt")):
             with open(p, "rb") as fh: out.append((os.path.basename(p), fh.read()))
         elif p.lower().endswith(".zst"): out.append((os.path.basename(p), b"ZST"))
+        elif p.lower().endswith((".sig", ".tmp")): pass                       # the export's own marks beside its files
         elif os.path.exists(p): out.append((os.path.basename(p), None))
         else: out.append((os.path.basename(p), b""))
     return out
@@ -163,7 +164,7 @@ def by_price(f):
 def load(paths, work, log=print):
     """Everything dropped -> daily frames (one per market, best file wins), 5-minute frames for the day test, and the notes."""
     from importlib.util import module_from_spec, spec_from_file_location
-    notes, day, mins, nt, dbs = [], {}, {}, {}, []
+    notes, day, mins, nt, dbs, one = [], {}, {}, {}, [], []
 
     def note(name, text, ok=True): notes.append((ok, name, text))
     seen = set()
@@ -175,6 +176,9 @@ def load(paths, work, log=print):
             kind, f = read(name, raw)
             if other and kind != "db": raise Bad(f"is {other}: not one of the 12 markets of this test")
             if kind == "db": dbs.append((name, f)); continue
+            m = re.match(r"([A-Z0-9]{1,4})_(\d\d)-(\d\d)_1M\b", name.upper())      # the PC's one-click export (tools/export_all.py): one raw contract per file, GC_02-27_1m.csv
+            if m and k and 1 <= int(m[2]) <= 12:
+                f = f.dropna(subset=["time"]); one.append((name, f.assign(ts_event=f["time"].astype("datetime64[ns]").astype("int64"), symbol=f"{k}{MONTHS[int(m[2]) - 1]}{m[3]}"))); continue
             if kind == "nt":
                 if k is None: raise Bad("is a NinjaTrader file, but its name does not say the market (keep the name NinjaTrader gives, like MGC ##-##.Last.txt)")
                 nt.setdefault(k, []).append((name, contract, raw)); continue
@@ -212,6 +216,7 @@ def load(paths, work, log=print):
         note(", ".join(n for n, *_ in L), f"{BY[k].name}: {len(best):,} days, {best.index[0].date()} to {best.index[-1].date()}, " +
              {"adjusted": "rolls already taken out (B-ADJ on)", "raw": "B-ADJ was OFF: turn it on (blue) and export again", "unclear": "cannot see whether B-ADJ was on"}[state] + ("; " + "; ".join(my) if my else ""), state != "raw")
     if dbs: _databento(dbs, out, adjusted, mins, note)
+    if one: _databento(one, out, adjusted, mins, note, "NinjaTrader")
     known = [s for s in adjusted.values() if s != "unclear"]
     for k, s in adjusted.items():
         if s == "unclear" and (k in FX or known and all(x == "adjusted" for x in known) and len(known) >= 3):
@@ -252,17 +257,17 @@ def load(paths, work, log=print):
     return dict(daily=out, adjusted=adjusted, minute=M5, notes=notes, private=bool(dbs))
 
 
-def _databento(dbs, out, adjusted, mins, note):
+def _databento(dbs, out, adjusted, mins, note, who="Databento"):
     """Databento tables (raw prices): day and minute bars per market, rolled and adjusted here (db.py). A good TradingView day file stays first."""
     D, M_, skip = [], [], set()
     for name, f in dbs:
         o, s = db.table(f); skip |= set(s)
-        if not len(o): note(name, "is a Databento file without any of the 12 markets (is the symbol column there?)", False); continue
+        if not len(o): note(name, "is a file without any of the 12 markets (is the symbol column there?)", False); continue
         for (k, sym), g in o.groupby(["root", "sym"]):
             st = g["time"].sort_values().diff().dt.total_seconds().median()
             (D if not st < 80000 else M_).append(g)
             if 61 < st < 80000: note(name, f"{sym}: {st / 60:.0f}-minute bars, 1-minute bars are needed", False); M_.pop()
-    if skip: note("Databento", f"{len(skip)} other symbols left out (spreads or markets we do not test), like {sorted(skip)[0]}")
+    if skip: note(who, f"{len(skip)} other symbols left out (spreads or markets we do not test), like {sorted(skip)[0]}")
     D, M_ = (pd.concat(x).drop_duplicates(["time", "sym"], keep="last") if x else pd.DataFrame(columns=["root"]) for x in (D, M_))
     for k in BY:
         d, m = D[D["root"] == k], M_[M_["root"] == k]
@@ -276,13 +281,13 @@ def _databento(dbs, out, adjusted, mins, note):
                 if miss > max(1, .1 * len(g)): raise Bad(f"{BY[k].name}: {miss} of {len(g)} rolls have no price of the next contract the day before. The second symbol ({k}.n.1) is needed too")
                 if miss: my.append(f"{miss} roll measured from the open")
                 health(f, k, my.append)
-                if adjusted.get(k) == "adjusted": note("Databento", f"{BY[k].name}: day bars there too, the TradingView file is used")
-                else: out[k], adjusted[k] = f, "adjusted"; note("Databento", f"{BY[k].name}: {len(f):,} days, {f.index[0].date()} to {f.index[-1].date()}, raw prices, {len(g)} rolls taken out here" + ("; " + "; ".join(my) if my else ""))
+                if adjusted.get(k) == "adjusted": note(who, f"{BY[k].name}: day bars there too, the TradingView file is used")
+                else: out[k], adjusted[k] = f, "adjusted"; note(who, f"{BY[k].name}: {len(f):,} days, {f.index[0].date()} to {f.index[-1].date()}, raw prices, {len(g)} rolls taken out here" + ("; " + "; ".join(my) if my else ""))
             if len(m):
                 f, g, miss = db.minute(m, d if len(d) else None); y = f["close"].groupby(pd.to_datetime(f["time"], unit="s").dt.year).mean(); r = fit(y, k)
                 if r is not None and off(r, k): raise Bad(f"{BY[k].name} by the minute: the prices do not fit {BY[k].name}")
-                mins.setdefault(k, []).insert(0, ("Databento", f)); note("Databento", f"{BY[k].name} by the minute: {pd.to_datetime(f['time'].iloc[0], unit='s').date()} to {pd.to_datetime(f['time'].iloc[-1], unit='s').date()}, {len(g)} rolls taken out here" + (f" ({miss} measured from the open)" if miss else ""))
-        except Bad as e: note("Databento", str(e), False)
+                mins.setdefault(k, []).insert(0, (who, f)); note(who, f"{BY[k].name} by the minute: {pd.to_datetime(f['time'].iloc[0], unit='s').date()} to {pd.to_datetime(f['time'].iloc[-1], unit='s').date()}, {len(g)} rolls taken out here" + (f" ({miss} measured from the open)" if miss else ""))
+        except Bad as e: note(who, str(e), False)
 
 
 def _parts(k, L):
