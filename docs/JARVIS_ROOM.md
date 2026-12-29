@@ -51,4 +51,4 @@ The old violet JARVIS (`docs/JARVIS_OLD_LOOK.md`) rebuilt on today's JARVIS: sam
 - **On / off:** `renaissance/more.html?look=reactor` (back: `?look=room`), or Settings on the JARVIS page, "How JARVIS looks". Kept on that device in `jarvis.look`. The command room stays the default until the owner says otherwise.
 - **Files:** `renaissance/jarvis-reactor.js` (takes over `window.ROOM.mount` when `<html data-look="reactor">`; same contract as the room), `renaissance/jarvis-reactor.css`, the core = `jarvis/core-visual.js` with `{ hud: true }`.
 - **On a computer** the choice opens the reactor with eight live screens instead of the supercomputer (`super.html`).
-- **Test:** `node tests/test_jarvis_reactor.cjs` (22), and `LOOK=reactor node tests/test_jarvis_page.cjs` (44). Not checked: the speed on a real iPhone.
+- **Test:** `node tests/test_jarvis_reactor.cjs` (23), and `LOOK=reactor node tests/test_jarvis_page.cjs` (44). Not checked: the speed on a real iPhone.
