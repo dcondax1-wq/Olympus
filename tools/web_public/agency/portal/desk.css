@@ -36,3 +36,5 @@ dialog::backdrop{background:rgba(10,14,23,.6)}
 .mk{margin-top:40px}.mk ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0 24px}.mk li{border-top:1px solid var(--line)}.mk a{display:block;padding:14px 0;min-height:56px;color:var(--ink);text-decoration:none}.mk a:hover b{text-decoration:underline;text-underline-offset:4px}.mk small{display:block;font-size:14px;color:var(--soft)}@media (min-width:860px){.mk ul{grid-template-columns:1fr 1fr}}
 dd a{display:inline-flex;align-items:center;min-height:44px}
 .nums .f{display:flex;flex-direction:column;justify-content:flex-end}
+/* the tab bar is white on the white page (the page sets data-theme, the shared bar reads data-scheme) */
+:root[data-oc-bar][data-theme="light"]{--oc-bg:rgba(255,255,255,.92);--oc-line:#dedee6;--oc-off:#626a80;--oc-on:#14161f}

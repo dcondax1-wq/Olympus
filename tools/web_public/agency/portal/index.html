@@ -22,6 +22,7 @@
 <a class="skip" href="#list">Skip to the list</a>
 <main id="app">
   <section id="lock" class="card lock" aria-labelledby="lockH">
+    <p id="ownBack" hidden style="margin:0 0 8px"><a id="ownBackA" href="#" style="display:inline-flex;align-items:center;min-height:44px;font-weight:600">&#8249; Back</a></p>
     <h1 id="lockH">Caller Portal</h1>
     <p class="muted">For the agency's callers. Type your name and the passphrase the agency gave you.</p>
     <form id="lockForm" autocomplete="off">
@@ -173,5 +174,7 @@
     <p class="msg small" role="status"></p>
   </li>
 </template>
+<script>/* only for the owner coming from the agency's own pages: a caller who gets the link never sees it */
+(function(){try{var r=new URL(document.referrer);if(r.origin===location.origin&&/\/agency\/(index\.html)?$/.test(r.pathname)){document.getElementById("ownBackA").href=r.href;document.getElementById("ownBack").hidden=false}}catch(e){}})();</script>
 </body>
 </html>

@@ -33,8 +33,11 @@ html[data-hs] .ab-page .ab-deck { grid-column: 1; grid-row: 2 / span 2; z-index:
 .ab-page .ab-stamp { top: 22px; } .ab-page .ab-stamp:is(.yes, .no) { right: 24px; }
 .ab-page .ab-acts { margin-top: var(--aw-gap); gap: 12px; }
 .ab-page .ab-hint { grid-row: 3; text-align: left; padding-left: 26px; }
-.ab-page > .ab-hq { grid-column: 2; grid-row: 2; margin: 20px var(--hs-gut) 0 0; padding: 0; display: grid; }
-.ab-page > .m-ai { grid-column: 2; grid-row: 3; margin: var(--aw-gap) var(--hs-gut) 0 0; padding: 18px 26px 24px; display: flex; flex-direction: column; justify-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
+.ab-page > .ab-road { grid-column: 2; grid-row: 2; margin: 20px var(--hs-gut) 0 0; padding: 20px 26px; border-radius: var(--hs-r); background: var(--hs-fill2); align-content: center; }
+.ab-page > .ab-hq, .ab-page > .ab-fresh { grid-column: 2; grid-row: 3; margin: var(--aw-gap) var(--hs-gut) 0 0; padding: 0; display: grid; }
+.ab-page > .ab-fresh:not([hidden]) ~ .ab-hq { grid-row: auto; grid-column: 1; margin: 48px 0 0 var(--hs-gut); }   /* the new websites take its place; it stands beside JARVIS */
+.ab-page > .ab-fresh:not([hidden]) ~ .m-ai { grid-column: 2; margin-left: 0; margin-top: 48px; }
+.ab-page > .m-ai { margin: 48px var(--hs-gut) 0; padding: 18px 26px 24px; display: flex; flex-direction: column; justify-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
 .ab-page .ab-hq > .hs-row { position: relative; padding: 20px 64px 20px 26px; min-height: 104px; align-content: center; border-radius: var(--hs-r); background: var(--hs-fill2); }
 .ab-page .ab-hq b { font: 600 22px/1.25 var(--hs-disp); letter-spacing: -.02em; }
 .ab-page .ab-hq small { font-size: 16px; }
@@ -55,11 +58,6 @@ html[data-hs] .ab-page .ab-deck { grid-column: 1; grid-row: 2 / span 2; z-index:
   .ab-page .ab-call .ab-res .hs-btn { background: var(--hs-bg); } .ab-page .ab-call .ab-res .hs-btn[aria-pressed="true"] { background: var(--hs-acc); }
 }
 
-/* ---------- what he would sell: the whole row ---------- */
-.ab-page .ab-shows { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--aw-gap); margin: 0; padding: 0; overflow: visible; }
-.hs .ab-show { aspect-ratio: 4 / 5; padding: 20px; }
-.ab-page .ab-show b { font-size: 22px; } .ab-page .ab-show span { font-size: 16px; }
-
 /* ---------- the business: two even columns, the page list under them ---------- */
 .ab-page .ab-folds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: clamp(36px, 4vw, 64px); align-items: start; grid-auto-flow: row dense; }
 .ab-page .ab-folds > .hs-fold[open] { grid-column: 1 / -1; }      /* an open list takes the whole row, in two columns: no hole beside it */
@@ -72,14 +70,11 @@ html[data-hs] .ab-page .ab-deck { grid-column: 1; grid-row: 2 / span 2; z-index:
 .ab-page .ab-foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding-top: 28px !important; }
 
 /* ---------- a mouse gets an answer: a light edge, colour only (owner 12-13: nothing on this page moves by itself) ---------- */
-.ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai, .ab-show) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai) { box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
 html[data-scheme="light"] .ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai) { box-shadow: inset 0 0 0 1px rgba(10,14,24,.07); }
-.ab-page .ab-show::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); pointer-events: none; }
 @media (hover: hover) {
-  .ab-page :is(.ab-hq > .hs-row, .ab-show::after, .ab-show, .hs-btn, .m-chip) { transition: box-shadow .2s linear, filter .2s linear, transform .16s var(--hs-ease); }
+  .ab-page :is(.ab-hq > .hs-row, .hs-btn, .m-chip) { transition: box-shadow .2s linear, filter .2s linear, transform .16s var(--hs-ease); }
   .ab-page .ab-hq > .hs-row:hover { box-shadow: inset 0 0 0 1.5px var(--hs-acc), 0 18px 60px -30px var(--hs-acc); }
-  .ab-page .ab-show:hover::after { box-shadow: inset 0 0 0 1.5px var(--hs-acc); }
-  .ab-page .ab-show:hover { box-shadow: 0 18px 60px -26px var(--hs-acc); }
   .ab-page .hs-btn:not(:disabled):hover, .ab-page .m-chip:hover { filter: brightness(1.12); }
   .ab-page .hs-fold > summary:hover, .ab-page .ab-pages .hs-row:hover b { color: var(--hs-acc); }
 }
@@ -89,7 +84,7 @@ html[data-scheme="light"] .ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai) { box-
 @media (max-height: 800px) {
   .ab-page .ab-card { min-height: 176px; padding: 16px 24px 14px; } .ab-page .ab-card-n { font-size: 26px; margin: 3px 0 6px !important; }
   html[data-hs="agency"] .hs.ab-page { --aw-h: clamp(340px, calc(100svh - 366px), 920px); --aw-gap: 12px; }
-  html[data-hs] .ab-page .ab-deck, .ab-page > .ab-hq { margin-top: 12px; }
+  html[data-hs] .ab-page .ab-deck, .ab-page > .ab-road { margin-top: 12px; }
   .ab-page .ab-hq > .hs-row { min-height: 84px; padding-top: 14px; padding-bottom: 14px; }
   .ab-page > .m-ai { padding-top: 10px; padding-bottom: 14px; } .ab-page .m-ai .hs-h { margin-bottom: 8px; } .ab-page .m-ai h2 { font-size: 20px; }
 }
@@ -100,6 +95,4 @@ html[data-scheme="light"] .ab-page :is(.ab-card, .ab-hq > .hs-row, .m-ai) { box-
   html[data-hs="agency"] .hs-view > img, html[data-hs="agency"] .hs-view > video { object-position: 56% 62%; }
   html[data-hs="agency"] .hs-view::after { background: linear-gradient(to top, rgba(0,3,12,.7), transparent 62%), linear-gradient(to bottom, rgba(0,3,12,.45), transparent 110px); }
   html[data-hs="agency"] .ab-page .hs-say { width: auto; right: var(--hs-gut); bottom: 32px; }
-  .ab-page .ab-shows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hs .ab-show { aspect-ratio: 5 / 4; }
 }

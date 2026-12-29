@@ -31,7 +31,7 @@
 <script src="../olympus/agora-ui.js?v=44" defer></script>
 <script src="../olympus/sfx.js?v=s5" defer></script>
 <link rel="stylesheet" href="agency.css?v=a1q13">
-<link rel="stylesheet" href="hq.css?v=6">
+<link rel="stylesheet" href="hq.css?v=7">
 
 <link rel="stylesheet" href="../renaissance/skin/modern.css?v=2"><!-- the area's Renaissance look, last (tools/build_skin.py) -->
 <link rel="stylesheet" href="../renaissance/chrome.css?v=5">
@@ -52,7 +52,6 @@
         <p class="hq-sub" id="hqToGo">Counting the shops to go...</p>
       </div>
       <div class="hq-view" id="hqView"></div>
-      <div class="hq-picks" id="hqPicks" role="group" aria-label="What each new client buys"></div>
     </section>
 
     <section class="hq-box-card hq-moves" aria-labelledby="hqMovesH">
@@ -64,11 +63,11 @@
     <section class="hq-box-card" id="hqAll" aria-labelledby="hqAllH">
       <div class="hq-head"><h2 id="hqAllH">Everything you can do</h2><span class="hq-quiet" id="hqAllN"></span></div>
       <div class="hq-groups" id="hqGroups"></div>
-      <div class="hq-one" id="hqOne"><h3>Make everything for a client</h3>
+      <details class="hq-one" id="hqOne"><summary>Make everything for a client</summary>
         <p class="hq-quiet">One client form in, every file out: website, proposal, posts, ads, emails. Runs on the PC, sends nothing.</p>
         <div class="hq-cmd"><code id="hqLine">python -m agency.deliver intake.json</code><button class="btn" type="button" id="hqLineCopy">Copy</button></div>
         <p class="hq-quiet">The files go to a private folder. The client desk gives you the client file and this line with its name in it.</p>
-      </div>
+      </details>
     </section>
 
     <section class="hq-box-card" id="hqPipe" aria-labelledby="hqPipeH">
@@ -89,6 +88,7 @@
 
     <section class="hq-box-card" id="hqPlan" aria-labelledby="hqPlanH">
       <div class="hq-head"><h2 id="hqPlanH">How long it takes</h2><span class="hq-quiet" id="hqPlanPick"></span></div>
+      <div class="hq-picks" id="hqPicks" role="group" aria-label="What each new client buys"></div>
       <p class="hq-answer" id="hqPlanSay" aria-live="polite"></p>
       <p class="hq-quiet" id="hqPlanIf"></p>
       <div class="hq-chart" id="hqChart" role="img"></div>

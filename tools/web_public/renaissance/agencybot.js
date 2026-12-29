@@ -140,7 +140,26 @@ function lightStreet(decided, total) {
   if (!S.raf) { S.last = performance.now(); S.raf = requestAnimationFrame(stepStreet); }
 }
 
+/** the road to the first client: where he is now. Pick until the first yes, show until a call is logged, call until someone says yes, then close */
+function renderRoad(m) {
+  const st = readStore(), yes = m.ok ? m.queue.filter((q) => (st.decisions[q.id] || {}).s === 'approve') : [], calls = readCalls();
+  const now = yes.some((q) => calls[q.id] === 'yes') ? 'close' : yes.some((q) => calls[q.id]) ? 'call' : yes.length ? 'show' : 'pick';
+  const of = m.ok && m.offers.find((o) => o.setup && o.monthly);
+  setText('road-h', m.ok && m.money.clients ? 'Your next client' : 'Your first client');
+  setText('road-usd', of ? C.money(of.setup) + ' + ' + C.money(of.monthly) + ' a month' : '');
+  const call = document.querySelector('#ab-road [data-step="call"]');      // his own yes list first, else the hundred best
+  if (call) call.setAttribute('href', yes.length ? '#ab-ready-sec' : '../agency/leads/top100.html');
+  let before = true;
+  document.querySelectorAll('#ab-road [data-step]').forEach((a) => {
+    const here = a.getAttribute('data-step') === now;
+    if (here) before = false;
+    a.classList.toggle('done', before);
+    if (here) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current');
+  });
+}
+
 function renderHero(m) {
+  renderRoad(m);
   const pill = $('ab-pill');
   if (!m.ok) { setText('ab-line', 'Websites for local shops'); setText('ab-sub', 'No shops to look at yet.'); return; }
   const c = C.decisionCounts(readStore(), m.queue), n = m.queue.length, done = c.approve + c.skip;
@@ -292,6 +311,7 @@ function onCallClick(e) {
   if (o[id] === k) delete o[id]; else o[id] = k;                  // a second tap takes it back
   try { localStorage.setItem(CALLS, JSON.stringify(o)); } catch (_) { /* this browser cannot save it */ }
   renderCalls(MODEL);
+  renderRoad(MODEL);
   const again = document.querySelector('#ab-calls li[data-id="' + CSS.escape(id) + '"] button[data-res="' + k + '"]');
   if (again) again.focus({ preventScroll: true });
 }

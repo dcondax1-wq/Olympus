@@ -1,0 +1,40 @@
+{
+ "done": true,
+ "summary": "The gallery and the Agency tab show 14 samples as large moving pictures, the best first, and take new ones in by themselves. The tab's first screen is now the road to the first client: Pick, Show, Call, Close, with the step he is on lit. Five inner screens repaired.",
+ "files": {
+  "new": ["tools/agency_demos_build.py", "tools/agency_demos_film.js", "tools/web_public/agency/demos/show.js", "tools/web_public/agency/demos/show.css", "tools/web_public/agency/demos/cards/", "tools/web_public/renaissance/agency-show.js", "tools/web_public/renaissance/agency-show.css", "tests/test_w26_ag_showcase.py"],
+  "changed": ["tools/web_public/renaissance/agency.html", "tools/web_public/renaissance/agency-wide.css", "tools/web_public/renaissance/agencybot.css", "tools/web_public/renaissance/agencybot.js", "tools/web_public/agency/demos/index.html", "tools/web_public/agency/demos/summary.json", "tools/web_public/agency/index.html", "tools/web_public/agency/hq.css", "tools/web_public/agency/rooms.css", "tools/web_public/agency/call.html", "tools/web_public/agency/sections.json", "tools/web_public/agency/portal/index.html", "tools/web_public/agency/portal/desk.css", "tests/test_web_demos.py", "tests/run_area.py"]
+ },
+ "screens_fixed": {
+  "Agency tab": "first screen: road with four steps; slot for the new websites; the samples large and moving; 'Every page' said 6 and held 10",
+  "Gallery": "one sample per screen on a phone, wide pictures on a computer, a row of trades, 'Hide prices', full screen on a computer (Esc returns)",
+  "HQ": "the first move's button is on the first screen of a phone; the package picker moved to 'How long it takes', which it changes; the PC command is folded away",
+  "Call": "opened on made-up shops as if real: now says 'This is practice' with two buttons to the real ones",
+  "Leads, Offers, Outreach, Call": "an empty band of 50 px above the title is gone; the raw drop-downs on Leads are styled",
+  "Clients": "black tab bar on a white page: white now",
+  "Caller side": "had no way back: a Back link, seen only when he comes from HQ"
+ },
+ "left_the_gallery": {"estate, shed, law": "weakest; files and links stay", "roofer, detailer": "leave by themselves when storm and gloss land"},
+ "checked": [
+  "390, 820, 1440, 1920 wide in light and dark: no sideways scroll, no tap under 44 px in the new parts, no page errors",
+  "tap on a phone opens the sample; click on a computer opens it full screen, Esc and the sample's own 'All samples' link return",
+  "the road moves Pick, Show, Call, Close with his real taps",
+  "a planted new folder with a demo.json comes in first and pushes the old one out (test_w26_ag_showcase)",
+  "static tests of the touched pages pass; test_data_flow fails on the same 'no row in DATA_FLOW.md' check before and after this lane"
+ ],
+ "weak": [
+  "The browser halves of the Python tests did not run here (no Python playwright on this machine): test_agency_dashboard, test_agency_calm, test_olympus_nav, test_no_old_nav, test_depth, test_kgraph, test_web_demos. Own Node checks covered the new parts only. Run them once before landing.",
+  "The new samples were not on any branch yet, so the real ones have not been seen in the gallery.",
+  "Cafe stands first only until a flagship lands.",
+  "Every sample shows the Starter price from the price book ($1,500 + $79). The old gallery asked $2,400 + $108 for roofer and detailer (before / after add-on), which the price book does not hold.",
+  "Leads, Email, Social, Ads, Search and Reviews were looked at on their first screen only, not every tab inside."
+ ],
+ "wire": [
+  "After the sample lanes are merged: python tools/agency_demos_build.py --film   (films what is new, writes the gallery and summary.json; about 10 s a sample; needs node playwright + ffmpeg). Without --film it uses picture_phone / picture_wide.",
+  "Engine: fill <section id=\"ab-fresh\"> in renaissance/agency.html and remove its hidden attribute; the layout makes room by itself. The page needs that lane's script tag.",
+  "sw.js / site build: new files demos/show.js, demos/show.css, demos/cards/*, renaissance/agency-show.js, renaissance/agency-show.css. agencybot.js and .css are now ?v=9, agency-wide.css ?v=2, rooms.css ?v=2.",
+  "tools/agency_site.py (the agency's own website) still puts restaurant, roofer and detailer first by its own list: let it follow summary.json 'demos' when the flagships are in, then rebuild launch/.",
+  "tools/web_hub_snapshot.json is rewritten by a test run: left as it was."
+ ],
+ "owner": []
+}
