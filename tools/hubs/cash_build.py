@@ -3,8 +3,8 @@
     python -X utf8 tools/hubs/cash_build.py [--src research/night1228/cash/cash.json] [--out FILE] [--today 2026-12-29]
 
 Input: the cash lane's file (every row has its sources and the day they were read). This script fetches nothing and invents nothing: it drops
-offers whose last day is over, works out what is likely by day 30 and day 60 weighed by the chance, and takes town names out (this file is public:
-a page address with a town or a map point in it becomes the firm's front page). No file, or a file without rows = the last good output stays.
+offers whose last day is over, works out what is likely by day 30 and day 60 weighed by the chance, and keeps map points out (this file is public:
+a page address with a map point in it becomes the site's front page; the cash lane's file already has no local names). No file, or a file without rows = the last good output stays.
 """
 from __future__ import annotations
 
@@ -22,18 +22,17 @@ import cross_core as cc  # noqa: E402
 
 SRC = os.path.join(cc.ROOT, "research", "night1228", "cash", "cash.json")
 OUT = os.path.join(cc.OUT, "cash.json")
-SHORT = {"local-shifts": "Paid local shifts", "wells-500": "Wells Fargo offer", "sell-own": "Sell your things", "chase-175": "Chase, no paycheck", "secu-350": "Credit union offer", "capitalone-250": "Capital One offer",
+SHORT = {"local-shifts": "Paid local shifts", "wells-500": "Wells Fargo offer", "sell-own": "Sell your things", "chase-175": "Chase, no paycheck", "credit-union-350": "Credit union offer", "capitalone-250": "Capital One offer",
          "chase-400": "Chase, with paychecks", "school-sub": "School substitute", "tech-help": "Tech help at home", "unclaimed": "Lost money search", "paid-research": "Paid interviews", "ai-rating": "AI rating work",
          "truist-500": "Truist offer", "medical-study": "Paid health study", "snow-list": "Snow shoveling", "cut-waste": "Cancel unused things", "class-action": "Court settlements", "sheet-report": "Report build job", "trading-tools": "Chart tool fixes", "webull-160": "Webull gift card", "coinbase-100": "Coinbase gift card"}
 ONE_OF = [("chase-175", "chase-400"), ("webull-160", "coinbase-100")]                      # the bank pays only one of these: a total counts the better one, never both
-PLACES = [(r"\bSpherion (Frederick|Hagerstown|Baltimore)\b", "the Spherion office"), (r"most Marylanders are", "most people in its state are"), (r"\bMaryland resident\b", "Living in its state"), (r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [AP]M: ", ""),
-          (r": Instawork app$", " in the Instawork app"), (r",? and you said no trades: skip it unless you decide otherwise", ": skip it if you want no trades"), (r"\s*(near|in|for|around) (Frederick( County)?|Hagerstown|Baltimore)\b", " near you"), (r",? ?Frederick County( Public)? [Ss]chools", ", local schools"), (r"\b(the )?(Spherion )?Frederick office\b", "the Spherion office"),
-          (r"\b(Frederick( County)?|Hagerstown|Baltimore)\b", "local")]
+WORDS = [(r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [AP]M: ", ""), (r": Instawork app$", " in the Instawork app"), (r",? and you said no trades: skip it unless you decide otherwise", ": skip it if you want no trades"),
+         (r"^A local credit union: \$(\d+) for", r"Local credit union: $\1 for")]
 NEED = ("id", "name", "kind", "usd30_likely", "usd60_likely", "days_to_cash", "chance_pct", "steps", "risk", "source")
 
 
 def plain(s: str) -> str:
-    for a, b in PLACES:
+    for a, b in WORDS:
         s = re.sub(a, b, s)
     s = s.replace("KIT.md", "the text kit")
     s = re.sub(r"\s+", " ", s).strip()
@@ -44,7 +43,7 @@ def link(u: str) -> str | None:
     if not re.fullmatch(r"https://[^\s\"'<>]+", u or ""):
         return None
     p = urlsplit(u)
-    return "https://%s/" % p.netloc if re.search(r"frederick|hagerstown|baltimore|fcps|-?\d{2}\.\d{3,},-?\d{2}\.\d{3,}", p.path + p.query, re.I) else None if re.search(r"fcps|frederick", p.netloc) else u
+    return "https://%s/" % p.netloc if re.search(r"-?\d{2}\.\d{3,},-?\d{2}\.\d{3,}", p.path + p.query) else u
 
 
 def row(r: dict) -> dict:

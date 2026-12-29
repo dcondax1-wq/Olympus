@@ -69,7 +69,7 @@ in `cryptopulse.html` next = `btcclock.html` "Bitcoin clock" (now `dollar.html`)
 ## Good to know
 - **Cash and Small accounts do not fetch prices.** They are read by hand on 12-28. The nightly run only drops offers past their last day. Someone must read them again: first dates Dec 31 (credit union), Jan 8 (Coinbase, Webull), Jan 12 (Wells Fargo).
 - **Lucid price:** $1.40 back per $1 holds at $53, a price seen on a discount site. At the normal $76 it is $0.98. The page says so.
-- Town names are taken out of the Money soon page file. The cash lane's own files still hold them, and this repo is public: your call.
+- The Money soon page file holds no local names (the cash lane's file is neutral now too).
 - Bitcoin clock: Coinbase hourly candles since 2018, about 45 seconds a night. Raw candles stay out of the repo.
 - The pull: CFTC positions (weekly) and World Bank month prices (CC BY 4.0, named on the page). No live exchange price anywhere.
 - Small accounts: coins are only accounts tested with our own trades. Crypto accounts (coin flips) and own money sit in their own lists, because the numbers are not the same kind.

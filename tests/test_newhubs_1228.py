@@ -3,7 +3,7 @@
     python -X utf8 -m tests.test_newhubs_1228             # builders on made-up data, the files, then each page in a browser
     python -X utf8 -m tests.test_newhubs_1228 --static    # no browser
 
-Builders: a planted pattern is found, pure noise is not; an ended offer goes; no town, map point or private word leaves; a dead source keeps the last file.
+Builders: a planted pattern is found, pure noise is not; an ended offer goes; no map point or private word leaves; a dead source keeps the last file.
 Pages: the file's own numbers are on the page, a tap opens the thing under the finger, the slider moves, no file = the honest empty state."""
 import json
 import os
@@ -41,8 +41,8 @@ def candles(days, lift=0.0, hour=17, seed=1):
 
 
 def offer(**k):
-    return {"id": "x", "name": "Shifts near Frederick (app)", "kind": "work", "usd30_likely": 100, "usd60_likely": 300, "days_to_cash": 10, "chance_pct": 50, "steps": ["Call the Frederick office"], "risk": "none",
-            "source": [{"u": "https://a.example/jobs/frederick", "checked": "2026-12-28"}, {"u": "https://b.example/points/39.4143,-77.4105", "checked": "2026-12-28"}, {"u": "javascript:alert(1)"}], **k}
+    return {"id": "x", "name": "Shifts near you (app)", "kind": "work", "usd30_likely": 100, "usd60_likely": 300, "days_to_cash": 10, "chance_pct": 50, "steps": ["Tue 9 AM: call the office"], "risk": "none",
+            "source": [{"u": "https://a.example/jobs", "checked": "2026-12-28"}, {"u": "https://b.example/points/12.3456,-65.4321", "checked": "2026-12-28"}, {"u": "javascript:alert(1)"}], **k}
 
 
 def static():
@@ -56,7 +56,7 @@ def static():
     check("metals: month sums over a new year", M.add("2026-11", 2) == "2027-01" and M.add("2026-01", -12) == "2025-01")
     d = C.build({"rows": [offer(), offer(id="old", deadline="2026-12-01"), offer(id="chase-175"), offer(id="chase-400", usd60_likely=500)]}, "2026-12-29")
     txt = json.dumps(d)
-    check("cash: no town, map point or odd link leaves", not re.search(r"frederick|39\.41|javascript", txt, re.I), txt)
+    check("cash: no map point or odd link leaves, old clock times go", not re.search(r"12\.34|9 AM|javascript", txt, re.I), txt)
     check("cash: an ended offer is gone", [r["id"] for r in d["rows"]] == ["x", "chase-175", "chase-400"] and d["closed"])
     check("cash: weighed by chance, one bank counts once", d["w60"] == 150 + 250, d["w60"])
     w = {e: {"pass_pct": p, "first_payout_pct": 5.0, "back_per_dollar": b} for e, p, b in (("full", 40, 2.0), ("half", 20, 1.2), ("none", 10, 0.6))}
@@ -75,7 +75,7 @@ def static():
         raw = open(os.path.join(WEB, "nq", "hubs", h + ".json"), encoding="utf-8").read()
         j = json.loads(raw)
         check(h + ": file has id, date, source, no sample rows, under 60 KB", j.get("id") == h and re.match(r"\d{4}-\d\d-\d\d", j["asof"]) and j["source"] and not j.get("sample") and len(raw) < 60000)
-        check(h + ": nothing private in the file", not re.search(r"frederick|hagerstown|baltimore|@gmail|Zlarior|ATLAS|\bLIT\b", raw, re.I if h == "cash" else 0))
+        check(h + ": nothing private in the file", not re.search(r"@gmail|Zlarior|ATLAS|\bLIT\b|\d{2}\.\d{4},-\d{2}\.\d{4}", raw))
         check(h + ": nightly runs it, poster on disk", '"%s"' % h in night and os.path.isfile(os.path.join(WEB, "renaissance", "hubs", "poster-%s.jpg" % h)))
         js = open(os.path.join(WEB, "renaissance", "hubs", "s_%s.js" % h), encoding="utf-8").read()
         check(h + ": no unseeded random, no markup from data", "Math.random" not in js and "innerHTML" not in js)
