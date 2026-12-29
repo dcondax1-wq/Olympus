@@ -84,6 +84,15 @@ def test_paper_strategy_loads_and_finds_a_linked_gap():
     assert st.scan(ctx) == []
 
 
+
+def test_a_ticker_without_a_dash_does_not_stop_the_rule():
+    from types import SimpleNamespace
+    from kalshilab.strategies.k_struct_linked import Linked
+    ev = [{"event_ticker": "ODD", "series_ticker": "ODD", "markets": [{"ticker": "ODD", "strike_type": "custom"}]}]
+    ctx = SimpleNamespace(events=ev, cfg={"paper": {"basket_haircut": .01}}, tradable=lambda m: True, quote=lambda m: (None, 0, None, 0))
+    assert Linked().scan(ctx) == []
+
+
 if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
     import pytest
     sys.exit(pytest.main(["-q", __file__]))

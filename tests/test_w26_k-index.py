@@ -83,6 +83,24 @@ def test_centre_of_both_kinds_of_ladder():
     assert abs(W.centre([(0, 10, .25), (10, 20, .5), (20, 30, .25)]) - 15) < 1e-9
 
 
+
+def test_a_strike_nobody_quotes_does_not_move_the_centre():
+    """12-29: a strike without any quote counted as a 0% chance, the centre landed there and the list said "58c cheap" on nothing"""
+    now = dt.datetime(2026, 12, 29, 9, 39, tzinfo=ET); close = "2026-12-29T18:00:00Z"
+    q = {27640: (.88, .92), 27650: (None, None), 27660: (.87, .91), 27700: (None, .97), 27770: (.77, .79), 27780: (.76, .78), 27790: (.73, .75), 27800: (.72, .74), 27850: (.56, .58), 27900: (.40, .42), 27950: (.25, .27), 28000: (.13, .15)}
+    ms = [dict(ticker=f"KXNASDAQ100U-X-T{k}", strike_type="greater", floor_strike=k, cap_strike=None, close_time=close, q=(b, 9, a, 9)) for k, (b, a) in q.items()]
+    ctx = SimpleNamespace(now=now, events=[dict(event_ticker="KXNASDAQ100U-X", series_ticker="KXNASDAQ100U", markets=ms)], tradable=lambda m: True, quote=lambda m: m["q"])
+    keep = W.fear; W.fear = lambda *a, **k: 20.14
+    try:
+        got = W.IndexMoves().scan(ctx)
+        assert all(abs(g["fair"] - (q[int(g["ticker"].rsplit("T", 1)[1])][1] if g["side"] == "YES" else 1 - q[int(g["ticker"].rsplit("T", 1)[1])][0])) < .25 for g in got), got
+        for m in ms:
+            m["q"] = (None, 9, .95, 9)                           # nobody has priced it: no centre, nothing listed
+        assert W.IndexMoves().scan(ctx) == []
+    finally:
+        W.fear = keep
+
+
 if __name__ == "__main__":                              # the area runner starts suites as modules: without this nothing would run
     import pytest
     sys.exit(pytest.main(["-q", __file__]))

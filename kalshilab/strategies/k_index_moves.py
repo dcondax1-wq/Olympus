@@ -101,7 +101,9 @@ class IndexMoves(Strategy):
             k, n, xs = tab["moves"][sym][near]
             width = k * v / 100 / 252 ** .5 * (left / (slot - int(near.split("-")[0]))) ** .5
             q = [(m, span(m), ctx.quote(m)) for m in ms]
-            mid = centre([(lo, hi, ((b or 0) + (a or 1)) / 2 if b or a else 0) for _, (lo, hi), (b, _, a, _) in q if (lo, hi) != (None, None)])
+            # a step without a real two-sided price says nothing: read as 0% it pulled the centre to itself (12-29, "58c cheap")
+            mid = centre([(lo, hi, ((b or 0) + (a or 1)) / 2 if b or a else 0) for _, (lo, hi), (b, _, a, _) in q
+                          if (lo, hi) != (None, None) and (lo is not None and hi is not None or (a or 1) - (b or 0) <= .10)])
             if not mid:
                 continue
             ys, best = [p / 100 for p in tab["points"]], []

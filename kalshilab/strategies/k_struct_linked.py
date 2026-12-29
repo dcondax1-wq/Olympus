@@ -36,7 +36,7 @@ def margin(ms, teams):
     a, b = teams
     out = []
     for m in ms:
-        suf = m["ticker"].rsplit("-", 1)[1]
+        suf = m["ticker"].rsplit("-", 1)[-1]
         if suf == "TIE":
             out.append((m, (0, 0), (0, 1)))
         elif suf in teams:
@@ -84,8 +84,10 @@ class Linked(Strategy):
                 yield es[0], [(m, *cut(m)) for m in ms if cut(m)], bucket_grid(ms)
         for (s, code), e in games.items():
             sp = games.get(((s or "")[:-4] + "SPREAD", code)) if (s or "").endswith("GAME") else None
-            teams = [m["ticker"].rsplit("-", 1)[1] for m in e.get("markets") or [] if not m["ticker"].endswith("-TIE")]
-            if sp and len(teams) == 2:
+            if not sp:
+                continue
+            teams = [m["ticker"].rsplit("-", 1)[-1] for m in e.get("markets") or [] if not m["ticker"].endswith("-TIE")]
+            if len(teams) == 2:
                 yield e, margin(e["markets"] + (sp.get("markets") or []), teams), 0
 
     def scan(self, ctx):
