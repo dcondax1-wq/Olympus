@@ -569,7 +569,7 @@ def nt_open(folder, now: float) -> str | None:
         for n in sorted(os.listdir(og)):
             if not n.lower().endswith("_position.txt"):
                 continue
-            if is_sim(n[:-len("_position.txt")].rsplit("_", 1)[-1]):
+            if is_sim(n[:-len("_position.txt")].partition("_")[2]):       # instruments have no "_"; a real account's Name may
                 continue                             # night-1227: fake money (Sim101 ...) never holds back the real accounts' restart
             p = os.path.join(og, n)
             try:

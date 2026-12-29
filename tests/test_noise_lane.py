@@ -668,8 +668,11 @@ def part_d():
               and end == "16:06" and set(naps) == {1.0, 5.0} and not L._B._lock_held("Sim101", rig.nd) and L.run_lock(rig.root), (got, why, end, set(naps)))
     src = open(os.path.join(ROOT, "engine", "noise_lane.py"), encoding="utf-8").read()
     code = src.split('"""', 2)[2]
-    check("e. the code never imports or names the pause, the keep-alive or the live state", not re.search(
-        r"entry_pause|trading_off|import keepalive|keepalive\.|live_state|\"armed\"|LIVE_PHRASE|allow_account", code))
+    k0 = code.index("def killed(")
+    kill = code[k0:code.index("\ndef ", k0)]               # the one look at the live bot's file: is his KILL SWITCH on (read only)
+    check("e. the code never imports or names the pause, the keep-alive or the live state (but his KILL SWITCH, read only)", not re.search(
+        r"entry_pause|trading_off|import keepalive|keepalive\.|live_state|\"armed\"|LIVE_PHRASE|allow_account", code.replace(kill, ""))
+        and kill.count("live_state") == 1 and set(re.findall(r'\.get\("(\w+)"', kill)) == {"kill"} and not re.search(r"_wj|write|open\(", kill))
     import subprocess
     r = subprocess.run(["git", "check-ignore", "data/noise_lane.json", "data/noise_lane_kill", "data/noise_lane_nt.json", "logs/noise_lane_orders.log"],
                        cwd=ROOT, capture_output=True, text=True)

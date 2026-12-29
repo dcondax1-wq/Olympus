@@ -91,8 +91,13 @@ def main() -> int:
     # ---- the new-PC way
     src = json.loads(text("update_source.json"))
     m = text("scripts/move_bot.ps1")
+    who = re.search(r"^\$RepoUser = '([\w-]+)'", m, re.M).group(1)
+    repo = re.search(r'^\$Repo = "([^"]+)"', m, re.M).group(1).replace("${RepoUser}", who)
+    from tools.site_privacy import scan_text
+    check("move_bot: this copy goes on the public site: nothing in it reads as an e-mail address there",
+          not scan_text(m, "pc/move_bot.ps1"), [str(f)[:80] for f in scan_text(m, "pc/move_bot.ps1")])
     check("move_bot: gets the bot from the one home, as the auto-update expects it",
-          f"$Repo = '{src['url']}'" in m and f"$RepoBranch = '{src['branch']}'" in m and f"-o {src['remote']} " in m
+          repo == src["url"] and f"$RepoBranch = '{src['branch']}'" in m and f"-o {src['remote']} " in m
           and "checkout -q -B main --track" in m)
     check("move_bot: a failed package install stops, a real Python is asked for its version",
           m.count("if (-not (Install-Packages $py $bot)) { exit 1 }") == 2 and "Test-RealPython" in m)

@@ -11,8 +11,9 @@ resting at the broker; every later half-hour check moves it to the new level, on
 SIMULATION ONLY: engine.ninjatrader.is_sim is asked when the switch file is read (load_cfg) and again inside the one function that hands
 an order file to NinjaTrader (_adapter_class -> _write_oif). Nothing in the file, the command line or the code turns that off.
 THE PAUSE: this lane trades on while the owner's entry pause (data/entry_pause.json) or trading_off.json holds, and never writes them. Those
-stop the real accounts; this is fake money. That decision is made here and only here. Its own stops: --sim off, the KILL file
-data/noise_lane_kill (closes the trade), and the phone FLATTEN of the practice lanes (closes the trade, nothing new that day).
+stop the real accounts; this is fake money. That decision is made here and only here. Its stops: --sim off, the KILL file
+data/noise_lane_kill (closes the trade), the owner's KILL SWITCH (data/live_state.json "kill", as the other practice lanes: closes the
+trade, nothing new until he starts the bot again), and the phone FLATTEN (closes the trade, nothing new that day).
 KEEP-ALIVE: 15:25-15:52 ET belongs to the real accounts' keep-alive orders. No entry after the 15:00 check; in that window only the
 15:30 check's stop move goes out (until 15:32), everything else waits for 15:52 (_write_oif refuses it).
 ONE LANE PER SIM ACCOUNT: refused while another practice lane is switched on for the same account (unless the owner's pause keeps that
@@ -98,6 +99,12 @@ def busy(account, folder: str, root: str = ROOT) -> str | None:
     except Exception as e:  # noqa: BLE001
         out.append(f"its account lock cannot be read ({e.__class__.__name__})")
     return "; ".join(out) or None
+
+
+def unlisted(account, folder: str, now) -> str | None:
+    """The Sim account was removed in NinjaTrader after the switch went on: no order file for an account it does not have."""
+    from .of_lane import account_seen
+    return f"NinjaTrader does not list {account} any more" if account_seen(account, folder, now) is False else None
 
 
 def _folder(cfg) -> str:
@@ -361,8 +368,25 @@ def _nt_account(root, name: str = NT_STATE_NAME) -> str | None:
     return s.get("account") if any(isinstance(x, dict) and x.get("status") in OPEN_STATUSES for x in s.get("legs") or []) else None
 
 
-def killed(root: str = ROOT) -> bool:
-    return os.path.exists(_p(root, "data", KILL_NAME))
+_LIVE: dict = {}                         # {path: (its mtime, "kill")}: read only when the bot wrote it, so its save never meets our open file
+
+
+def killed(root: str = ROOT) -> str | None:
+    """What stops this lane (plain words), else None: its own KILL file, or the owner's KILL SWITCH. That one flattens every account in
+    NinjaTrader, this one too; the lane used to buy again at the next half hour. It stays on until he starts the bot again."""
+    if os.path.exists(_p(root, "data", KILL_NAME)):
+        return "KILL file"
+    p = _p(root, "data", "live_state.json")
+    try:
+        m = os.stat(p).st_mtime_ns
+    except OSError:
+        return None
+    if _LIVE.get(p, (None,))[0] != m:
+        d = _rj(p)
+        if not isinstance(d, dict):                      # caught in the middle of a save: the last answer, asked again at once
+            return "KILL switch" if _LIVE.get(p, (0, False))[1] else None
+        _LIVE[p] = (m, d.get("kill") is True)
+    return "KILL switch" if _LIVE[p][1] else None
 
 
 def quiet(now) -> bool:
@@ -503,7 +527,7 @@ def tick(now: float | None = None, root: str = ROOT, ad=None, feed=None, clock=N
         _book(S, ad, now, t0, last_px)
         for tr in _open_trades(S):
             if killed(root) or (pressed and fp["t"] >= tr["decided_t"]):
-                tr["close"] = tr.get("close") or ("KILL file" if killed(root) else "phone FLATTEN")
+                tr["close"] = tr.get("close") or killed(root) or "phone FLATTEN"
     for j in range(S["done_j"] + 1, T["n"]):
         S["done_j"] = j
         if j not in CHECKS or not ctx.get("ok"):
@@ -516,9 +540,9 @@ def tick(now: float | None = None, root: str = ROOT, ad=None, feed=None, clock=N
             if tr is None:
                 continue
             why = (f"its bar came {late:.0f} s after the close (max {MAX_LATE_S} s): not chased" if late > MAX_LATE_S or j != T["n"] - 1 else
-                   "the KILL file is there" if killed(root) else "flattened from the phone today" if pressed else None)
+                   f"the {killed(root)} is on" if killed(root) else "flattened from the phone today" if pressed else None)
             if not why and ad is None:
-                why = busy(cfg["account"], feed.nd, root)
+                why = busy(cfg["account"], feed.nd, root) or unlisted(cfg["account"], feed.nd, now)
                 if not why:
                     ad, why = adapter(cfg["account"])
                     out["ad"] = ad
@@ -582,7 +606,7 @@ def status_text(root: str = ROOT) -> str:
     done = [t for t in all_trades(root) if t.get("filled")]
     out = [f"{NAME}: {'ON' if cfg['on'] else 'OFF'}, account {cfg['account']} (fake money, 1 MNQ)" + (f". REFUSED: {cfg['refused']}" if cfg["refused"] else "")]
     if killed(root):
-        out.append("The KILL file is there: nothing new is traded.")
+        out.append(f"The {killed(root)} is on: nothing new is traded.")
     for words, key, paper in (("Entry", "slip_ticks", COSTS[0]), ("Stop", "stop_slip_ticks", COSTS[1])):
         v = [t[key] for t in done if t.get(key) is not None]
         if v:

@@ -186,7 +186,9 @@ def main() -> int:
         check("b8a a practice trade (Sim101) never holds the real accounts' restart back", DM.flat_reason(d, T0, nt_folder=nt) is None, "")
         os.rename(sf, os.path.join(nt, "outgoing", "MNQ 12-25 Globex_SIM-MFFU-1_Position.txt"))
         check("b8b ... an account that only looks like it still does", bool(DM.flat_reason(d, T0, nt_folder=nt)), "")
-        os.remove(os.path.join(nt, "outgoing", "MNQ 12-25 Globex_SIM-MFFU-1_Position.txt"))
+        os.rename(os.path.join(nt, "outgoing", "MNQ 12-25 Globex_SIM-MFFU-1_Position.txt"), os.path.join(nt, "outgoing", "MNQ 12-25 Globex_EVAL_Sim101_Position.txt"))
+        check("b8c ... and so does a Name that only ends like it", bool(DM.flat_reason(d, T0, nt_folder=nt)), "")
+        os.remove(os.path.join(nt, "outgoing", "MNQ 12-25 Globex_EVAL_Sim101_Position.txt"))
         with open(os.path.join(d, "data", "ninjatrader_state_acctb.json"), "w") as fh:
             json.dump({"legs": [{"status": "protected", "instrument": "MNQ"}]}, fh)
         check("b9 the bot's own leg file with an open leg: not flat", bool(DM.flat_reason(d, T0, nt_folder=nt)), "")

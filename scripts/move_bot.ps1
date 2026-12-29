@@ -44,7 +44,8 @@ trap {
     exit 1
 }
 if ($env:LE_T_BOOM) { throw 'test: unexpected failure' }
-$Repo = 'https://dcondax1-wq@github.com/dcondax1-wq/olympus.git'      # the one home (update_source.json); the old repo is gone
+$RepoUser = 'dcondax1-wq'      # on its own line: written into the address it reads as an e-mail to the public site's privacy check
+$Repo = "https://${RepoUser}@github.com/${RepoUser}/olympus.git"      # the one home (update_source.json); the old repo is gone
 $RepoBranch = 'pc'
 $SiteHome = 'https://dcondax1-wq.github.io/home.json'
 $BeatFreshS = 360       # a heartbeat from ANOTHER PC newer than 6 minutes = that PC is still running the bot

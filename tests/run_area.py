@@ -666,6 +666,8 @@ AREAS["pc"].append("of_lane_ready_rt")    # red team #34 2026-11-27: one runner 
 AREAS["pc"].append("oflane_kill")         # day-oflane-kill 2026-11-30: PAUSE + phone FLATTEN reach the POSEIDON Sim lane
 AREAS["pc"].append("blitz_lane")           # day-blitz-sim 2026-12-01: BLITZ Sim practice lane (Sim only) + graduation tracker (fake NinjaTrader)
 AREAS["pc"].append("noise_lane")           # night-1227: Noise band practice (Sim only, OFF) = the paper rule trade for trade over 2026 (fake NinjaTrader, ~2 min)
+AREAS["pc"].append("w27_bot_ready")        # 12-28 night: the Noise band practice next to the five-account keep-alive Monday, kills, power cut, random days (~1 min)
+AREAS["pc"] += ["w26_q-engine", "w26_q_pc"]   # wave 26: kill / flatten / stop / pause fixes; START, update and care files of the PC
 AREAS["pc"].append("killdrill_gaps")      # team-killdrill 2026-11-28: the 2 emergency-path gaps (now closed)
 AREAS["pc"].append("hygiene")             # day-hygiene 2026-11-28: test-written result files never ship; POSEIDON oos runs nightly
 AREAS["pc"].append("of_dryrun")            # day-ofready2 2026-11-27: the Monday DRY RUN on replayed REAL days (fake NT + Telegram, ~9 min; SKIP without data/pc_days)
