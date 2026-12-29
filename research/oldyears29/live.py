@@ -104,3 +104,20 @@ def graded():
 
 
 if __name__ == "__main__" and sys.argv[2] == "graded": graded()
+
+
+def years():
+    """the real order of days, every year started fresh with $25,000 (owner 12-29: "just want to know the data")"""
+    import clean
+    O, N = (pickle.load(open(os.path.join(P, f"live_{k}.pkl"), "rb")) for k in ("old", "new")); f, _ = weights(O["tr"]["BOOK_B"]); out = []
+    for S, root in ((O, "root"), (N, "own_root")):
+        r = os.path.join(OUT, root); x = clean.unadjust(f"{r}/data/NQ_5m.csv", f"{r}/data/NQ_rolls.json"); e = pd.to_datetime(x.time, unit="s", utc=True).dt.tz_convert("America/New_York"); q = (e.dt.hour * 60 + e.dt.minute).between(570, 959); c = x[q].groupby(e[q].dt.strftime("%Y-%m-%d")).close.last().reindex(S["days"]).ffill()
+        for y in sorted({d[:4] for d in S["days"]}):
+            days = [d for d in S["days"] if d[:4] == y]; o = dict(year=y, first=days[0], last=days[-1], days=len(days), fund=round(25000 * (c[days[-1]] / c[days[0]] - 1)), fund_drop=round(100 * float((1 - c[days] / c[days].cummax()).max())))
+            for b, g, rk in (("BOOK_B", f, .01), ("BOOK_C", None, .02)):
+                d = S["tr"][b]; d = d[d.day.isin(set(days))]; w = g(d) if g else np.ones(len(d)); X = rows(d, days, w); v, dd, ddd, took = run(X, np.arange(len(days))[None], 25000, rk); o[b] = dict(made=round(float(v[0]) - 25000), drop=round(float(ddd[0])), drop_pct=round(100 * float(dd[0])), trades=len(d), took=round(100 * took), win=round(100 * float((d.usd > 0).mean())), week=round(len(d) / len(days) * 5, 1))
+            out.append(o); print(o["first"], o["last"], o["days"], "| B", o["BOOK_B"], "| C", o["BOOK_C"], "| fund", o["fund"], f"{o['fund_drop']}%")
+    json.dump(out, open(os.path.join(P, "live_years.json"), "w"), indent=1, default=float)
+
+
+if __name__ == "__main__" and sys.argv[2] == "years": years()
