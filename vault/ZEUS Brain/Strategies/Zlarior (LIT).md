@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 LIT as taught with other risk rules ...
+> 2026-12-29 LIT as taught with other risk rules (`research/lit/taught/PREREG_RISK.md`, 24 lines, same trades, 2016 - Oct 2026): 1 micro, 1% or 0.5% of the balance, more on better setups, stop to entry at 1R, closed in parts 50 / 30 / 20, all at 2R: -$176 to +$29 a month, 0 PASS. Best = trap check + stop to entry at 1R, +45 / +11 / +17 a month, luck 33%, NOT PROVEN.
+
 > [!failure]- 2026-12-29 LIT the way it is taught, 1-minute chart and 3-minute break, June ...
 > 2026-12-29 LIT the way it is taught, 1-minute chart and 3-minute break, June 2016 - Oct 20 2026 (`research/lit/taught/`, PREREG 075d92b53a first, 6 versions, one reading, free outside file approved for LIT, $250 risk, real fills; $ a month 2016-21 / 2021-25 / 2026): as taught -64 / -129 / -132; enter at the break -28 / +51 / +101 (luck 43%, NOT PROVEN); trap check -15 / -25 / -94; any time -313 / -815 / -1,208; 4-hour direction -257 / -90 / +29; all three -106 / -308 / -335. No better than random twins. REJECTED. Left untested: one trader's own dated trades.
 
