@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 Why LIT wins and loses
+> 2026-12-29 Why LIT wins and loses (`research/litwhy29/`, PREREG first, live LIT, 0 versions tried, 1 MNQ, real fills): step 1 (+1R before the stop) is a coin flip outside Jan-Jun 2026; step 2 (then the target) 35% against 18% for twins in 2026, 15% against 18% in 2021-25 on 100 versions of made-up minutes (-$5,180, all 100 lose). The made-up minutes missed their own 2026 check ($3,372 against $6,305), so a hint, not a verdict. Do not polish LIT's entry again.
+
 > [!failure]- 2026-12-29 LIT unchanged in ONE account beside the break-out books ...
 > 2026-12-29 LIT unchanged in ONE account beside the break-out books (`research/litcombo29/`, PREREG first, 8 lines, 1 MNQ each, 4 ticks in / 2 out, $1.90; $ a month 2021-25 / 26H1 / 26H2): noise + LIT +245 / +806 / +882; gap + first-hour break + LIT +384 / +973 / +1,411; all three + LIT +633 / +1,216 / +1,991. Better in 2026 on every line and better than sizing the book up; 50K passes less often on 2021-25 days (75 -> 70%). NOT PROVEN, not rejected: waits for LIT's 1-minute entry on 2021-25 (exam B).
 
