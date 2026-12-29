@@ -30,12 +30,13 @@ function think(keep) {
 const cur = () => S.due[S.i] || null;
 function paintShop(from) {
   const s = cur(), n = S.due.length, name = $('a1-name'), put4 = (k, who, why, go) => { $('a1-k').textContent = k; $('a1-fact').textContent = ''; $('a1-fact').hidden = true; name.textContent = who; name.dataset.len = 's'; $('a1-why').textContent = why; $('a1-go').textContent = go; };
-  const sheetless = !s && S.away && !S.nocheck && !S.broken; for (const [id, off] of [['a1-file', !sheetless], ['a1-get', !sheetless], ['a1-go', sheetless], ['a1-prev', !s], ['a1-next', !s]]) $(id).hidden = off;
+  const sheetless = !s && (S.away || S.own) && !S.nocheck && !S.broken; for (const [id, off] of [['a1-file', !sheetless], ['a1-get', !sheetless], ['a1-how', !sheetless], ['a1-go', sheetless], ['a1-prev', !s], ['a1-next', !s]]) $(id).hidden = off;
   if (from && !calm) for (const x of [name, $('a1-fact'), $('a1-why')]) if (x.animate) x.animate([{ opacity: .1, transform: `translateX(${from * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.22,.8,.24,1)' });
   $('a1-prev').disabled = S.i <= 0; $('a1-next').disabled = S.i >= n - 1;
   if (S.nocheck) return put4('Stopped', 'Open it again', 'The do-not-call check did not load, so nobody is shown.', 'Try again');
   if (S.broken) return put4('Stopped', 'Check your do-not-call list', 'A saved list on this phone cannot be read, so nobody is shown until it is fixed.', 'See the list');
-  if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `The next ${S.cfg.shops} are ready. Pick the file today.html that Claude sent you. On an iPhone look in Files, under Downloads.`, 'Open the call sheet');
+  if (!s && S.own) return put4('This sheet is done', 'Open the next call sheet', 'You called everyone on it. Visits and call-backs stay.', 'See the list');
+  if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `The next ${S.cfg.shops} are ready.`, 'See the list');
   if (!s && S.shops.length) return put4('Nobody is due', 'You called everyone', 'The next ones come back on their own when a call is due.', 'See the list');
   if (!s) return put4('No list yet', 'Add your list', `Open the bot's call sheet or paste the ${S.cfg.shops} you want to call. They stay on this phone.`, 'Add your list');
   const K = { book: 'Wants to see it', visit: 'Show them today', ask: 'Ask for the yes', back: 'Call back', again: s.st.word };
@@ -95,7 +96,7 @@ function paint(from) { think(); paintShop(from); paintRest(); paintRoof(); }
 // ---------------------------------------------------------------------------------------------- one call
 const me = () => C.str(get('agency.one.me'), 30);
 const phone = (p) => `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}`;
-const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${s.name} ${s.town || S.cfg.home} MD`);
+const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${s.name} ${s.town || S.cfg.area.town} MD`);
 const samplePage = () => new URL(`../agency/demos/${S.cfg.sample.id}/`, location.href).href;
 function link(text, href, o = {}) { const a = el('a', 'hs-btn', text); a.href = href; if (o.main) a.dataset.main = ''; if (o.out) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }
 function sheet(s, practice) {
@@ -157,7 +158,7 @@ function after(s, before, words, k, was) {
 function say(t, kind) {
   const n = $('a1-note'); n.replaceChildren(); n.hidden = !t; $('a1-open').hidden = !!t; $('a1-day').hidden = !!t && !!kind; delete n.dataset.quiet; if (!t) return; if (!kind) n.dataset.quiet = ''; n.append(el('span', '', t));
   if (kind === 'won') { const a = el('a', '', 'Open the closing room'); a.href = '../agency/offers/close.html'; n.replaceChildren(el('b', '', 'Your client.'), a); }
-  const b = el('button', '', 'Undo'); b.type = 'button'; b.onclick = () => S.undo && S.undo(); n.append(b);
+  if (!S.undo) return; const b = el('button', '', 'Undo'); b.type = 'button'; b.onclick = () => S.undo && S.undo(); n.append(b);
 }
 
 // ---------------------------------------------------------------------------------------------- the list
@@ -188,7 +189,7 @@ function lean() { let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.le
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
 function light() { if (roof) roof.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
-  const P = S.cfg.place; let j = null; try { const k = JSON.parse(get(SKY) || 'null'); if (k && now() - k.t < 2 * 36e5) j = k.j; } catch (_) { /* */ }
+  const P = S.cfg.area; let j = null; try { const k = JSON.parse(get(SKY) || 'null'); if (k && now() - k.t < 2 * 36e5) j = k.j; } catch (_) { /* */ }
   if (!j) { try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${P.lat}&longitude=${P.lon}&current=weather_code&daily=wind_gusts_10m_max,precipitation_sum,snowfall_sum&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&past_days=2&forecast_days=5`, { signal: AbortSignal.timeout(6000) }); if (r.ok) { j = await r.json(); put(SKY, JSON.stringify({ t: now(), j })); } } catch (_) { /* no weather: the page simply does not mention it */ } }
   if (!j) return; S.wx = C.weather(j, S.cfg, now()); light(); paintShop(); paintRest();
 }
@@ -204,10 +205,13 @@ async function start() {
   $('a1-me').addEventListener('submit', (e) => { e.preventDefault(); put('agency.one.me', C.str($('a1-me-t').value, 30) || null); $('a1-me').hidden = true; paintRest(); });
   $('a1-list-btn').onclick = listSheet; $('ac-never').onclick = () => S.open && never(S.open);
   for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); }
-  const use = (text, none) => { const shops = C.parseList(text); if (!shops.length) { $('al-err').textContent = none; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; again(); };
+  const use = (text, none) => { const shops = C.parseList(text); if (!shops.length) { $('al-err').textContent = none; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); again(); S.undo = null;
+    const t = cur() ? `${C.plural(S.due.length, S.cfg.shop)} to call, only on this phone` : 'You already called everyone on that one'; say(t, cur() ? 'in' : 'bad'); setTimeout(() => { if (!S.undo && $('a1-note').textContent === t) say(''); }, 7000); };
   $('al-form').addEventListener('submit', (e) => { e.preventDefault(); use($('al-text').value, 'No name found in that text. Start each line with the name.'); });
-  const pick = async (e) => { const f = e.target.files[0], hero = e.target.id === 'a1-file-in', no = 'No names and numbers in that file. Pick the call sheet the bot made (today.html).'; e.target.value = ''; if (!f) return; use(f.size < 4e6 ? await f.text().catch(() => '') : '', no); if (hero && !S.shops.length) say(no, 'bad'); };
-  for (const id of ['al-file', 'a1-file-in']) $(id).addEventListener('change', pick); $('a1-get').onclick = listSheet;
+  const pick = async (e) => { const f = e.target.files[0], hero = e.target.id === 'a1-file-in', no = 'No names and numbers in that file. Pick the one Claude sent you: today.txt or today.html.'; e.target.value = ''; if (!f) return; use(f.size < 4e6 ? await f.text().catch(() => '') : '', no); if (hero && !S.shops.length) say(no, 'bad'); };
+  for (const id of ['al-file', 'a1-file-in']) $(id).addEventListener('change', pick); 
+  // one tap: what he copied in the chat. The phone asks once if it may; a no, or something else on the clipboard, opens the box to paste into
+  $('a1-get').onclick = async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch (_) { /* he said no, or this browser cannot */ } if (C.parseList(t).some((s) => s.phone)) return use(t, ''); listSheet(); $('al-err').textContent = t ? 'What you copied has no names and numbers in it. Copy the list in the chat, then try again.' : 'Press and hold in the box, then tap Paste.'; $('al-text').focus(); };
   $('al-line').onclick = async () => { const b = $('al-line'); try { await navigator.clipboard.writeText(S.cfg.sheet_line); b.textContent = 'Copied. Paste it to Claude'; } catch (_) { b.textContent = 'Could not copy'; } };
   $('al-public').onclick = () => { put(C.LIST_KEY, null); again(); };
   new MutationObserver(light).observe(H, { attributes: true, attributeFilter: ['data-scheme', 'class'] });

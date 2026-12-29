@@ -73,9 +73,10 @@
       <div class="a1-acts">
         <button type="button" class="hs-btn a1-turn" id="a1-prev" aria-label="Roofer before"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
         <button type="button" class="hs-btn" data-main id="a1-go">Call</button>
-        <label class="hs-btn a1-file" data-main id="a1-file" hidden>Open the call sheet<input type="file" id="a1-file-in" accept=".html,.htm,.txt,.csv,text/html,text/plain,text/csv"></label>
-        <button type="button" class="hs-btn a1-turn" id="a1-get" aria-label="Get the call sheet" hidden>Get it</button>
+        <label class="hs-btn a1-file" data-main id="a1-file" hidden>Open the call sheet<input type="file" id="a1-file-in" accept=".txt,.html,.htm,.csv,.md,text/plain,text/html,text/csv,text/markdown"></label>
+        <button type="button" class="hs-btn a1-turn" id="a1-get" aria-label="Paste the list you copied" hidden>Paste</button>
         <button type="button" class="hs-btn a1-turn" id="a1-next" aria-label="Next roofer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        <p class="a1-how" id="a1-how" hidden>Claude sends you this file each time. Save it, then pick it here. Copied it? Tap Paste.</p>
       </div>
       <div class="a1-roof" id="a1-roof" role="img" aria-label="The roof"></div>
       <div class="a1-foot2"><div class="a1-count"><span id="a1-day"></span><small id="a1-ridge"></small></div><span id="a1-open"></span><span class="a1-note" id="a1-note" role="status" hidden></span></div>
@@ -152,11 +153,11 @@
     <div id="al-rows"></div>
     <form class="a1-own" id="al-form">
       <h3>Names and numbers</h3>
-      <p>They are in the bot's private call sheet, a file called today.html. What you open here stays on this phone and never goes on the website.</p>
-      <label class="hs-btn a1-file" for="al-file">Open the call sheet<input type="file" id="al-file" accept=".html,.htm,.txt,.csv,text/html,text/plain,text/csv"></label>
-      <p class="a1-gap">No sheet yet? Copy this line and send it to Claude in a private chat on Olympus. The file comes back in about 4 minutes.</p>
+      <p>They are in the private call sheet Claude sends you: today.txt or today.html. What you open here stays on this phone and never goes on the website.</p>
+      <label class="hs-btn a1-file" for="al-file">Open the call sheet<input type="file" id="al-file" accept=".txt,.html,.htm,.csv,.md,text/plain,text/html,text/csv,text/markdown"></label>
+      <p class="a1-gap">No sheet yet? Copy this line and send it to Claude in a private chat on Olympus. The list comes back in about 4 minutes.</p>
       <button type="button" class="hs-btn a1-wide" id="al-line">Copy the line for Claude</button>
-      <label class="a1-lab" for="al-text">Or paste a list</label>
+      <label class="a1-lab" for="al-text">Or paste the list</label>
       <p id="al-help">One roofer a line: name, town, phone, what you noticed.</p>
       <textarea id="al-text" rows="4" aria-describedby="al-help" placeholder="Name, Town, (301) 555-0100, no website" autocomplete="off" spellcheck="false"></textarea>
       <div class="a1-two"><button type="submit" class="hs-btn" id="al-use">Use this list</button><button type="button" class="hs-btn" id="al-public" hidden>Back to the bot's list</button></div>

@@ -102,6 +102,9 @@ def the_run(t):
         doc, html = json.load(open(pub)), open(os.path.join(priv, "today.html"), encoding="utf-8").read()
         check("b. focus on, nobody proven yet: no draft waits but the one you approved yourself; the others stepped back with the reason", c == 0 and stage("h-1") == stage("r-new") == "rested" and stage("h-2") == "approved" and doc["focus"]["proven"] == 0
               and [q["id"] for q in doc["queue"]] == ["h-2"], (out[-600:], doc["queue"]))
+        twin = open(os.path.join(priv, "today.txt"), encoding="utf-8").read().splitlines()
+        check("b. today.txt is the same list as plain text, one shop a line, for copy and paste on the Agency page; private folder only", [r.split(" | ")[0] for r in twin] == [m for m in re.findall(r"<h2>([^<]+)</h2>", html) if "Roofing" in m or "Shingle" in m]
+              and twin[1].startswith("Near Peak Roofing | Urbana | ") and " | 2 miles | no website found" in twin[1] and "555-1002" in twin[1] and not os.path.exists(os.path.join(os.path.dirname(pub), "today.txt")), twin)
         order = [m for m in re.findall(r"<h2>([^<]+)</h2>", html) if "Roofing" in m or "Shingle" in m]
         check("b. the private sheet lists the shops to look at, nearest first, with the map, the call button and the kit's words; no other trade, no shop with a good site", order == ["Unproven Roofing", "Near Peak Roofing", "Two Star Roofing", "Unknown Shingle", "Old Site Roofing", "Middle Roofing", "Far Ridge Roofing"]
               and "tel:+13015551002" in html and "google.com/maps/search" in html and "this is a sales call" in html and "NOT checked against the Do Not Call list" in html and "have the sample site open" in html and html.index("Unproven Roofing") < html.index("Next steps to the first"), order)
@@ -128,6 +131,7 @@ def the_run(t):
         go("roofing")
         check("b. and back again the same night", stage("r-near") == "drafted" and stage("m-1") == "rested")
         go("all")
+        check("b. focus off: no old names are left behind in today.txt", not os.path.exists(os.path.join(priv, "today.txt")))
         check("b. off: everybody the focus sent away is back", stage("h-1") == "drafted" and not F.parked(read("state.json")))
         c, out = go("roofs")
         check("b. a wrong word stops the run and says so", c == 2 and "not one of" in out, out)

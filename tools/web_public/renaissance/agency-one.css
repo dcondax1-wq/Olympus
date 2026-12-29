@@ -38,6 +38,7 @@ html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C
 .a1-acts .hs-btn { min-height: 56px; border-radius: 28px; padding: 0 10px; }
 .a1-acts [data-main] { font-size: 18px; order: -1; }
 .a1-acts:has(#a1-file:not([hidden])) { grid-template-columns: 1fr auto; } .a1-acts .a1-file { position: relative; cursor: pointer; overflow: hidden; } #a1-get { padding: 0 24px; }
+.a1-how { grid-column: 1 / -1; margin: 2px 0 0 !important; font: 500 15px/1.36 var(--hs-font); color: var(--hs-ink); text-wrap: pretty; max-width: 44ch; } .a1-who:has(+ .a1-acts #a1-file:not([hidden])) .a1-why { min-height: 0; }
 [data-botlight]:has([data-lvl="wait"]) { visibility: hidden; }      /* the bot light shows once it knows */
 .hs .a1-turn { background: color-mix(in srgb, var(--hs-bg) 46%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .a1-turn:disabled { color: var(--hs-ink3); opacity: .6; }
@@ -184,7 +185,7 @@ dialog.a1-sheet::backdrop { background: rgba(0,0,0,.55); }
   .a1-hero { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); grid-template-rows: auto auto 1fr auto; padding-top: clamp(84px, 15svh, 150px); }
   .a1-hero > .a1-roof { grid-column: 2; grid-row: 1 / 5; margin: calc(-1 * clamp(20px, 7svh, 76px)) calc(-.62 * var(--hs-gut)) 0 0; }
 }
-@media (min-width: 700px) and (max-height: 520px) { .a1-hero { padding-top: 58px; min-height: 330px; } .a1-name { font-size: 34px; } .a1-name[data-len] { font-size: 28px; } .a1-why { font-size: 16px; } .a1-acts { grid-template-columns: 1fr 48px 48px; margin-top: 10px; } .a1-acts .hs-btn { min-height: 48px; } .a1-foot2 { gap: 18px; } .a1-foot2 { width: max-content; gap: 18px; min-height: 40px; } .a1-foot2 #a1-open { white-space: nowrap; } .a1-foot2 #a1-ridge { display: none; } }
+@media (min-width: 700px) and (max-height: 520px) { .a1-hero { padding-top: 58px; min-height: 330px; } .a1-name { font-size: 34px; } .a1-name[data-len] { font-size: 28px; } .a1-why { font-size: 16px; } .a1-acts { grid-template-columns: 1fr 48px 48px; margin-top: 10px; } .a1-acts .hs-btn { min-height: 48px; } .a1-foot2 { gap: 18px; } .a1-foot2 { width: max-content; gap: 18px; min-height: 40px; } .a1-foot2 #a1-open { white-space: nowrap; } .a1-foot2 #a1-ridge { display: none; } .a1-how { font-size: 14px; line-height: 1.25; margin: -3px 0 0 !important; } }
 @media (min-width: 1000px) {
   .a1 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .a1 > * { grid-column: 1 / -1; }

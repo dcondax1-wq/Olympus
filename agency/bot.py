@@ -30,7 +30,7 @@ It NEVER sends an email or a text, never places a call, never posts, never spend
 Every draft waits for your OK and you send it yourself from your own email or phone.
 
 Privacy (the repo and the Pages site are PUBLIC):
-  private, git-ignored  data/agency_bot/ (or $AGENCY_BOT_HOME): state.json, leads.json, drafts.json, today.html (your approval sheet with
+  private, git-ignored  data/agency_bot/ (or $AGENCY_BOT_HOME): state.json, leads.json, drafts.json, today.txt (the shops to call as plain text), today.html (your approval sheet with
                         the phones, emails and the full drafts). Never written under tools/web_public (the PC's site would serve it).
   public                tools/web_public/renaissance/agency_bot.json: counts, $ totals, offers, next steps and the top leads by BUSINESS
                         name, town, trade, public website and score only. No phone, email, street address, owner name or draft text:
@@ -1539,8 +1539,12 @@ def run(args) -> int:
     wj(os.path.join(priv, "leads.json"), {"v": 1, "kind": "olympus-agency", "private": True, "made": tnow, "area": area["label"],
                                           "count": len(pool), "leads": private_top}, indent=1)
     queue_drafts = [drafts[i] for i in queue if i in drafts]
-    wt(os.path.join(priv, "today.html"), today_html(today.isoformat(), area, queue_drafts, by_id, state, me, steps,
-                                                    F.sheet(F.look_first(pool, state, recs, today), fx, me, blocks.get("registry")) if fx else ""))
+    ahead, twin = F.look_first(pool, state, recs, today) if fx else [], os.path.join(priv, "today.txt")
+    wt(os.path.join(priv, "today.html"), today_html(today.isoformat(), area, queue_drafts, by_id, state, me, steps, F.sheet(ahead, fx, me, blocks.get("registry")) if fx else ""))
+    if ahead:
+        wt(twin, F.sheet_text(ahead))                          # the shops to call as plain text: he copies it in the chat and pastes it on the Agency page
+    elif os.path.exists(twin):
+        os.remove(twin)                                        # yesterday's names must not look like today's
 
     # ---- the public file: counts, $, offers, steps, and business-level facts only
     hide = lambda it, L: {**it, "name": F.public_name(L, fx), "website": ""} if fx and L.get("focus") else it  # noqa: E731 - a shop we are about to call is not named
