@@ -56,3 +56,29 @@ with a 2026 check keeps the same number of real edges (70.8%), the same noise (2
 4. Still positive over all the data without its 10 best trades.
 Shown, never scored: neighbours positive (%), worst fills 8 / 4, one bar late, ES, each year, both 2026 halves, trades a week (under 1 a week = "cannot be
 proven on 5 years", not "bad"), evals. A pass = paper log only. Known rules in Part A are scored the same way, one try each.
+
+## Addendum 2: the ten ideas (written before any of them is run here, after the standard was frozen and Part A's known rules were scored)
+**How they were picked:** flat by 15:55 so an MFFU account can hold them; money in 2021-25 in their old test (or most variants of the family
+positive); thrown out by a rule that cannot be passed, by one window of 10-15 weeks, for too few trades, or because the mill only tried
+one-candle stops with 1-3R exits. Not picked: what other lanes own tonight (5 / 15 / 30-minute opening range, NR7, RSI2, IBS, Turtle, Gao, sweeps)
+and what is already on paper (noise area, first-hour break with the gap, Power of Three).
+**Honest count:** I have seen their old results, out of 179 foundry rules, 66 quant ideas and the mill. So their try bar is **t >= 3.0**, not 2.3.
+Verdicts: PASS = all four rules with t >= 3.0. WATCH = the other three rules hold and t is 1.0 to 3.0: worth a free paper log, no claim. NO = the rest.
+**Common form, all ten:** 09:30-16:00 NQ 5-minute bars, 1 micro, decide on a closed bar, enter at the next open, first signal of the day only, one structural
+stop, no target, no filter, out 15:55, latest entry 15:00. Stops closer than 10 points are widened to 10. ATR = 14-day average true range of the day session.
+
+| # | Idea (old verdict) | Rule | Neighbours (shown, never picked) |
+|---|---|---|---|
+| R1 | Fisher ACD A (lost Jul-Oct 2026) | 5m close beyond the 09:30-09:45 range by 0.10 x the 30-day average range; stop the other side of the range | A 0.05 / 0.15 / 0.20; range 10 / 20 / 30 min |
+| R2 | Dual Thrust (lost $458 and $990 in two windows) | 5m close beyond the open +- 0.5 x the 4-day range (max of HH-LC, HC-LL); stop the opposite line | K 0.3 / 0.4 / 0.6 / 0.7; 3 / 5 days |
+| R3 | Raschke trend day after the first hour (lost $263 in one window) | 10:30: open within 15% of one end of the first hour, price within 15% of the other -> go; stop beyond the open's end | 10 / 20 / 25 / 30% |
+| R4 | New day high / low made at lunch (lost H1 2026) | first close beyond the day's range so far, 12:00-13:25; stop beyond the last hour's far end | to 13:00 / 14:00; stop 30 / 90 min |
+| R5 | Lunch-range break (lost two windows) | first close outside the 12:00-13:30 range after 13:30, either side; stop the other side | lunch to 13:00 / 14:00; from 11:30 / 12:30 |
+| R6 | London continues into New York (placebo) | 03:00 to 09:25 move >= 0.25 ATR -> with it at 09:30; stop beyond the 03:00-09:30 far end | 0.15 / 0.20 / 0.30 / 0.35 ATR |
+| R7 | Keltner break on 1-hour bars (the mill's best family, never past G1) | 1h close crosses EMA20 +- 2 x ATR14, bar closing 10:00-15:00 -> with it; stop at the EMA20 | EMA 10 / 30 / 50; 1.5 / 2.5 / 3 ATR |
+| R8 | Prior-week high / low break (67% of its mill variants "too few") | first 5m close beyond last week's day-session extreme after opening inside; stop 0.25 x the 14-day average range | stop 0.15 / 0.20 / 0.30 / 0.40 |
+| R9 | Dalton acceptance (green in all 6 years, "too few") | two 30-min closes in a row beyond yesterday's high / low, opened inside or not; stop beyond the two bars' far end | 1 / 3 closes; stop at the level -0.10 / -0.20 ATR |
+| R10 | VWAP 2-sigma break (the mill's second family) | first 5m close from 10:00 beyond the day-session VWAP +- 2 sd -> with it; stop at VWAP | 1.5 / 2.5 / 3 sd; from 10:30 / 11:00 |
+
+Checks on each: worst fills 8 / 4, one bar late, random bar + random side on the same days with the same stop size and exit (400 draws), ES from Apr 2025, without the
+10 best, correlation with the noise-area rule, Builder 50K eval at 1 micro (one year, 5-day blocks) beside the same trades with their average removed.
