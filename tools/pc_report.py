@@ -1324,8 +1324,8 @@ def full(snap: dict) -> dict:
         out["yd"] = {k: yd[k] for k in ("d", "f", "u", "n", "s")}
     if isinstance(snap.get("nb"), dict):      # night-1227: the Noise band practice (fake money; engine/noise_lane.tiny, numbers only, ~90 B)
         out["nb"] = {k: snap["nb"].get(k) for k in ("on", "n", "e", "w", "s", "u", "x", "d", "er")}
-    if isinstance(snap.get("bk"), dict):      # night-1229: the Book B practice (fake money; engine/book_lane.tiny, numbers only, ~120 B)
-        out["bk"] = {k: snap["bk"].get(k) for k in ("on", "n", "e", "w", "s", "u", "x", "d", "er", "r", "nl")}
+    if isinstance(snap.get("bk"), dict):      # night-1229: the Book B practice (fake money; engine/book_lane.tiny, numbers only, ~150 B)
+        out["bk"] = {k: snap["bk"].get(k) for k in ("on", "n", "e", "w", "s", "u", "x", "d", "er", "r", "nl", "mf", "lv", "ft")}
     pw = snap.get("pw")                      # 12-11: the PC's last power events (shape-checked: [int, short code] only, no text)
     if isinstance(pw, list) and pw and all(isinstance(r, list) and len(r) == 2 and isinstance(r[0], int) and isinstance(r[1], str)
                                            and re.fullmatch(r"[swxdb]\d{0,3}|a[01]|u[A-Za-z0-9_.-]{0,20}", r[1]) for r in pw[:4]):

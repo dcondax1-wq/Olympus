@@ -13,6 +13,9 @@ ONE ACCOUNT: same-side trades add up (each with its own stop at the broker, 3 MN
 NEWS LIST: research/night1228/book/news_days.csv. A month without its CPI and jobs days in it = IBX stands aside and says so.
 NOISE ONLY ONCE: while "Noise band practice" is on (or still holds a trade) it trades that rule; this lane then runs O5 and IBX only.
 
+TWO SIZE PLANS, NUMBERS ONLY (never an order): beside each practice trade stands what 1. the MFFU size (research/oldyears29/SIZE.md) and 2. a
+paper $25,000 account (LIVE.md, graded risk) would have traded, and their $. Worked out after the orders of a tick; nothing reads it back.
+
 SIMULATION ONLY, THE PAUSE, KEEP-ALIVE (15:25-15:52 ET) and the PC's odd moments: as engine/noise_lane.py, whose adapter, bars, levels
 and guards are used here by import. It stops on: --sim off, data/book_lane_kill (or the noise lane's KILL file), the owner's KILL SWITCH, the
 phone FLATTEN. Stricter than there: every entry needs NinjaTrader's own fresh account list to name the Sim account.
@@ -47,6 +50,12 @@ DEFAULT_ACCOUNT = "Sim104"
 T_, NB, LATE = L.TICK, L.NB, L.MAX_LATE_S
 O5_J, IB_N, IB_LAST = 5, 12, 66         # the bar closing 10:00; the first hour's 12 bars; the 15:00 bar (closes 15:05)
 O5_GAP, IB_GAP, IB_TR, N_ATR, N_ADR = 0.5, 0.10, 2.0, 14, 20
+STORED = os.path.join(ROOT, "data", "NQ_5m.csv")     # the repo's recorded bars: only older days' ranges, for the 250-day middle
+SIZE_K, SIZE_REF = 3, 266.0             # SIZE.md: micros = 3 x 266 / 20-session range
+START_USD, RISK, PER_MICRO, SCALE = 25000.0, 0.01, 1000, 0.947          # LIVE.md; the weights are live.py weights() of book B on 2016-21
+WEIGHT, YES, NO, W_MIN, W_MAX = {"IBX": 1.4377, "NOISE": 1.0028, "O5": 0.5}, 1.25, 0.75, 0.25, 2.0
+N_MID, N_TREND = 250, 50
+FACT_WORDS = {"range": "average range", "wild": "wild market", "trend": "50-day trend"}
 ONE_CLOSE_PTS, ONE_CLOSE_S = 20.0, 30   # one trade out of several is closed by its own target order pulled through the price
 
 
@@ -312,6 +321,94 @@ def averages(day: str, df, contract, extra=None) -> dict:
     return {"day": day, "ok": True, "pc": pc, "gaps": gaps, "atr": float(np.array(tr[:N_ATR][::-1]).mean()), "adr": float(np.array(rg[:N_ADR][::-1]).mean())}
 
 
+# ------------------------------------------------------------------------------------------------ two size plans: numbers only
+def mffu_micros(rng: float) -> int:
+    return max(1, round(SIZE_K * SIZE_REF / rng))
+
+
+def plan_weight(rule: str, agree, wild, trend) -> float:
+    """The graded risk of live.py. A fact that is not known (None) counts 1."""
+    w = WEIGHT[rule]
+    for f in (agree, wild, trend):
+        w *= 1.0 if f is None else YES if f else NO
+    return min(max(w, W_MIN), W_MAX) * SCALE
+
+
+def plan_risk(dist: float) -> float:
+    """$ at risk on 1 micro: the way to the first stop, 4 ticks worse in and 2 on the stop, the round trip."""
+    return (dist + sum(L.COSTS) * T_) * _B.PV + _B.COMM
+
+
+def plan_micros(balance: float, weight: float, dist: float) -> int:
+    """balance = that morning's; under 1 micro = 0 = the trade is skipped."""
+    b = max(balance, 0.0)
+    return int(min(b * RISK * weight / plan_risk(dist), b / PER_MICRO))
+
+
+@functools.lru_cache(maxsize=2)
+def _stored(path, _mtime) -> dict:
+    import pandas as pd
+    return _sessions(pd.read_csv(path, usecols=["time", "high", "low", "close"]))
+
+
+def day_facts(day: str, df, contract, extra=None, stored: str | None = None) -> dict:
+    """{"range": 20-session average range, "wild": it is above its own 250-day middle, "up": yesterday's close is above the 50-day average}.
+    None = too few sessions held (3 or 1 in 20 may be missing). Older ranges may come from the repo's bars, closes only from the PC's, and only
+    when feed and archive agree on the price level (not in the weeks after a contract roll that pcbars.roll_repair lifts)."""
+    import numpy as np
+    from . import cme_calendar as CAL, pcbars
+    own = {}
+    if df is not None and len(df):
+        own = _sessions(_join(pcbars.roll_repair(df, "NQ", contract)[0], extra))
+    path = stored or STORED
+    old = _stored(path, os.path.getmtime(path)) if os.path.exists(path) else {}
+
+    def last(st, n, f):
+        out, gaps, d = [], 0, _back(dt.date.fromisoformat(day))
+        while len(out) < n and gaps <= max(L.MAX_GAPS, n // 20):
+            v = st.get(d.isoformat())
+            if v and v[4] and v[3] == ((CAL.early_close(d) or 960) - 570) // 5 - 1:
+                out.append(f(v))
+            elif not out:
+                break                                    # yesterday itself is missing
+            else:
+                gaps += 1
+            d = _back(d)
+        return np.array(out)
+    rg = last({**old, **own}, N_MID + N_ADR - 1, lambda v: v[0] - v[1])
+    c = last(own, N_TREND, lambda v: v[2])
+    now20 = float(rg[:N_ADR].mean()) if len(rg) >= N_ADR else None
+    wild = None
+    if len(rg) == N_MID + N_ADR - 1:
+        wild = bool(now20 > np.median(np.convolve(rg, np.ones(N_ADR) / N_ADR, "valid")))
+    return {"day": day, "range": now20, "wild": wild, "up": bool(c[0] > c.mean()) if len(c) == N_TREND else None}
+
+
+def _usd(trades, plan) -> float:
+    return sum(t["size"][plan] * t["pnl"] for t in trades if t.get("pnl") is not None and (t.get("size") or {}).get(plan) is not None)
+
+
+def sizes(S, root, now, df, contract, archive):
+    """Beside each of today's filled trades: the micros of both plans, fixed once; their $ follow the trade's own result."""
+    today = [t for t in S["trades"] if t["day"] == S["day"] and (t.get("filled") or t["status"] in OPEN)]
+    z = S.get("size") or {}
+    if z.get("day") != S["day"] or (z.get("range") is None and now - z["t"] >= 600):
+        if df is None:
+            return
+        z = S["size"] = {**day_facts(S["day"], df, contract, archive()), "t": int(now),
+                         "balance": round(START_USD + _usd([t for t in all_trades(root) if t["day"] < S["day"]], "live"), 2)}
+    for i, t in enumerate(today):
+        if t.get("filled") and t.get("size") is None:
+            ref = t["open_next"] if t.get("open_next") is not None else t["signal_px"]
+            f = {"agree": any(x["d"] == t["d"] for x in today[:i]), "wild": z["wild"], "trend": None if z["up"] is None else z["up"] == (t["d"] > 0)}
+            w = plan_weight(t["rule"], **f)
+            t["size"] = {**f, "weight": round(w, 4), "balance": z["balance"], "mffu": mffu_micros(z["range"]) if z["range"] else None,
+                         "live": plan_micros(z["balance"], w, abs(ref - t["stop_raw0"]))}
+    for t in S["trades"]:
+        if t.get("pnl") is not None and t.get("size"):
+            t["size"].update({f"{k}_usd": None if t["size"][k] is None else round(t["size"][k] * t["pnl"], 2) for k in ("mffu", "live")})
+
+
 def session(df, now, t0) -> dict:
     T = L.session(df, now, t0)
     d = df[(df["time"] >= t0) & (df["time"] < t0 + 300 * T["n"])]
@@ -493,7 +590,7 @@ def _tick(now, root, ad, feed, clock, wire, out) -> dict:
     if feed is None:
         feed = out["feed"] = L.Feed(L._folder(cfg))
     if S["day"] != day:
-        S.update(day=day, done_j=-1, late_j=-1, ctx={}, avg={}, ibx=news(day)[1])
+        S.update(day=day, done_j=-1, late_j=-1, ctx={}, avg={}, size={}, ibx=news(day)[1])
         if S["ibx"]:
             _B._note(S, now, S["ibx"])
     t0 = L._ts(day, 570)
@@ -515,7 +612,7 @@ def _tick(now, root, ad, feed, clock, wire, out) -> dict:
             return {**out, "ad": None}
     out["ad"] = ad
     # ---- today's bars (read only when a new one is due) and the day's numbers
-    due = min(NB, int((now - t0) // 300))
+    due, df = min(NB, int((now - t0) // 300)), None
     T = {"n": 0, "O": [], "H": [], "L": [], "C": [], "VW": []}
     ready = all(S[k].get("ok") or S[k].get("final") for k in ("ctx", "avg"))
     if due > S["done_j"] + 1 or not ready or L._open_trades(S):
@@ -595,6 +692,13 @@ def _tick(now, root, ad, feed, clock, wire, out) -> dict:
             out["ad"] = None
     L._measure(S, T)
     _B._broker_exits(S, feed.nd, now)                    # a 15:55 close's real price from the Sim account's realized $ (trades held alone only)
+    if cfg["on"] or any(t["day"] == day for t in S["trades"]):    # last, after every order: a mistake here can cost a number, never a trade
+        try:
+            sizes(S, root, now, df, feed.contract(now) if df is not None else None, lambda: feed.archive(root))
+            if (S.get("size") or {}).get("day") == day:
+                S.pop("size_err", None)
+        except Exception as e:  # noqa: BLE001
+            S["size_err"] = f"{e.__class__.__name__}: {str(e)[:120]}"
     if json.dumps(S, default=float) != was:
         save_state(S, root)
     return out
@@ -643,6 +747,17 @@ def status_text(root: str = ROOT, now=None) -> str:
         v = [t["pnl"] for t in done if t["rule"] == r and t.get("pnl") is not None]
         if v:
             out.append(f"{WORDS[r].capitalize()}: {len(v)} practice trades closed, ${sum(v):+,.0f} after costs.")
+    z, sized = S.get("size") or {}, [t for t in done if t.get("size") and t.get("pnl") is not None]
+    if sized:
+        live, none = _usd(sized, "live"), sum(t["size"]["mffu"] is None for t in sized)
+        out.append(f"Same {len(sized)} trades in three sizes (numbers only, no order): 1 micro ${sum(t['pnl'] for t in sized):+,.0f}; MFFU size "
+                   f"${_usd(sized, 'mffu'):+,.0f}" + (f" ({none} not counted: no average range)" if none else "") + f"; paper $25,000 account ${live:+,.0f} = "
+                   f"${START_USD + live:,.0f} now, {sum(t['size']['live'] == 0 for t in sized)} skipped as too small.")
+    short = [w for k, w in (("range", FACT_WORDS["range"]), ("wild", FACT_WORDS["wild"]), ("up", FACT_WORDS["trend"])) if z and z.get(k) is None]
+    if short:
+        out.append(f"Size plans, {z['day']}: the PC's bars cannot tell the {', '.join(short)}: counted as neutral.")
+    if S.get("size_err"):
+        out.append(f"Size plans stopped: {S['size_err']}")
     for k, words in (("avg", "Big gap and first-hour break"), ("ctx", "Noise area")):
         c = S.get(k) or {}
         if c and not c.get("ok"):
@@ -653,8 +768,9 @@ def status_text(root: str = ROOT, now=None) -> str:
 
 
 def tiny(root: str = ROOT, now=None) -> dict | None:
-    """The practice run in ~120 B for the PC's own post (key "bk"), numbers only: as noise_lane.tiny, plus r = trades filled a rule
-    (O5, IBX, noise) and nl = 1 when the first-hour break stands aside because the news list does not cover this month."""
+    """The practice run in ~150 B for the PC's own post (key "bk"), numbers only: as noise_lane.tiny, plus r = trades filled a rule
+    (O5, IBX, noise) and nl = 1 when the first-hour break stands aside because the news list does not cover this month. mf / lv = the
+    $ of the same trades at the MFFU size / on the paper $25,000 account; ft = facts today's bars cannot tell (9 = the sums failed)."""
     if not isinstance(_rj(_p(root, "data", CFG_NAME)), dict):
         return None
     done, S = [t for t in all_trades(root) if t.get("filled")], load_state(root)
@@ -663,7 +779,9 @@ def tiny(root: str = ROOT, now=None) -> dict | None:
             "s": round(sum(s) / len(s), 1) if s else None, "u": round(sum(t.get("pnl") or 0 for t in done)),
             "x": sum(t.get("status") == "refused" for t in S["trades"]), "d": (S.get("day") or "")[5:],
             "er": int(bool((_rj(_p(root, "data", RUN_NAME)) or {}).get("err"))), "r": [sum(t["rule"] == r for t in done) for r in RULES],
-            "nl": int(news(et_day(now or time.time()))[0] is None)}
+            "nl": int(news(et_day(now or time.time()))[0] is None),
+            "mf": round(_usd(done, "mffu")), "lv": round(_usd(done, "live")),
+            "ft": 9 if S.get("size_err") else sum((S.get("size") or {}).get(k, 0) is None for k in ("range", "wild", "up"))}
 
 
 # ------------------------------------------------------------------------------------------------ the runner
