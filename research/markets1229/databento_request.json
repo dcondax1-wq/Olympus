@@ -1,5 +1,6 @@
 {
  "status": "NOT APPROVED. A plan only: no account, no key, no request was made.",
+ "scope": "gold and crude futures by the day only (rule B); the daily files for the slow trend were dropped by the lead on 2026-12-28",
  "checked": "2026-12-28 on databento.com's public pages",
  "credit": {
   "usd": 125,
@@ -8,40 +9,45 @@
  "prices_usd_per_gb": {
   "source": "databento.com/datasets/GLBX.MDP3, page data (historical)",
   "ohlcv_1m": 70,
-  "ohlcv_1h": 190,
   "ohlcv_1d": 190,
   "billing": "uncompressed binary size; one bar taken as 56 bytes, GB as 2^30 (both our assumption; a GB of 10^9 adds 7%)"
  },
  "requests": [
   {
-   "name": "1 daily bars, ten new markets",
-   "why": "the slow trend test (rule A)",
+   "name": "1a smallest: minutes, 2026",
+   "why": "can only say DEAD (a loss in any 2026 span ends it); can never say ALIVE, because 2021-25 is one of the four spans",
    "dataset": "GLBX.MDP3",
+   "schema": "ohlcv-1m",
+   "stype_in": "continuous",
+   "symbols": [
+    "GC.n.0",
+    "CL.n.0"
+   ],
+   "start": "2025-12-01",
+   "end": "2026-12-28",
+   "encoding": "csv",
+   "compression": "none",
+   "pretty_px": true,
+   "pretty_ts": true,
+   "map_symbols": true,
+   "split_symbols": false,
+   "estimated_rows": 772800,
+   "estimated_mb_billed": 43.3,
+   "estimated_usd": 2.82
+  },
+  {
+   "name": "1b with 1a: day bars of this and the next contract",
+   "why": "price of both contracts on the day before each roll, so the roll gap is taken out exactly",
+   "dataset": "GLBX.MDP3",
+   "schema": "ohlcv-1d",
    "stype_in": "continuous",
    "symbols": [
     "GC.n.0",
     "GC.n.1",
     "CL.n.0",
-    "CL.n.1",
-    "NG.n.0",
-    "NG.n.1",
-    "HG.n.0",
-    "HG.n.1",
-    "6E.n.0",
-    "6E.n.1",
-    "6J.n.0",
-    "6J.n.1",
-    "6B.n.0",
-    "6B.n.1",
-    "ZN.n.0",
-    "ZN.n.1",
-    "ZC.n.0",
-    "ZC.n.1",
-    "ZS.n.0",
-    "ZS.n.1"
+    "CL.n.1"
    ],
-   "schema": "ohlcv-1d",
-   "start": "2010-06-06",
+   "start": "2020-11-15",
    "end": "2026-12-28",
    "encoding": "csv",
    "compression": "none",
@@ -49,96 +55,48 @@
    "pretty_ts": true,
    "map_symbols": true,
    "split_symbols": false,
-   "estimated_rows": 103916,
-   "estimated_mb_billed": 5.8,
-   "estimated_usd": 1.03
+   "estimated_rows": 7659,
+   "estimated_mb_billed": 0.4,
+   "estimated_usd": 0.08
   },
   {
-   "name": "2 one-minute bars, gold and crude, 2021 on",
-   "why": "the day test (rule B); every span the rules ask for",
+   "name": "2 the rest, only if 1a is not DEAD: minutes, 2021-25",
+   "why": "with 1a and 1b the full verdict, ALIVE or DEAD; nothing is bought twice",
    "dataset": "GLBX.MDP3",
+   "schema": "ohlcv-1m",
    "stype_in": "continuous",
    "symbols": [
     "GC.n.0",
     "CL.n.0"
    ],
-   "schema": "ohlcv-1m",
-   "start": "2021-01-01",
-   "end": "2026-12-28",
+   "start": "2020-12-01",
+   "end": "2025-12-01",
    "encoding": "csv",
    "compression": "none",
    "pretty_px": true,
    "pretty_ts": true,
    "map_symbols": true,
    "split_symbols": false,
-   "estimated_rows": 4272480,
-   "estimated_mb_billed": 239.3,
-   "estimated_usd": 15.6
-  },
-  {
-   "name": "3 optional: daily bars, NQ and ES",
-   "why": "longer history for the same trend test",
-   "dataset": "GLBX.MDP3",
-   "stype_in": "continuous",
-   "symbols": [
-    "NQ.n.0",
-    "NQ.n.1",
-    "ES.n.0",
-    "ES.n.1"
-   ],
-   "schema": "ohlcv-1d",
-   "start": "2010-06-06",
-   "end": "2026-12-28",
-   "encoding": "csv",
-   "compression": "none",
-   "pretty_px": true,
-   "pretty_ts": true,
-   "map_symbols": true,
-   "split_symbols": false,
-   "estimated_rows": 20783,
-   "estimated_mb_billed": 1.2,
-   "estimated_usd": 0.21
-  },
-  {
-   "name": "4 optional, instead of 2: the same minutes from 2010",
-   "why": "older years for gold and crude by day (not needed for the verdict)",
-   "dataset": "GLBX.MDP3",
-   "stype_in": "continuous",
-   "symbols": [
-    "GC.n.0",
-    "CL.n.0"
-   ],
-   "schema": "ohlcv-1m",
-   "start": "2010-06-06",
-   "end": "2026-12-28",
-   "encoding": "csv",
-   "compression": "none",
-   "pretty_px": true,
-   "pretty_ts": true,
-   "map_symbols": true,
-   "split_symbols": false,
-   "estimated_rows": 11820528,
-   "estimated_mb_billed": 661.9,
-   "estimated_usd": 43.15
+   "estimated_rows": 3599829,
+   "estimated_mb_billed": 201.6,
+   "estimated_usd": 13.14
   }
  ],
  "totals_usd": {
-  "smallest_useful_step_1": 1.03,
-  "recommended_1_2_3": 16.84,
-  "everything_1_3_4": 44.39,
+  "first_step_1a_1b": 2.9,
+  "full_1a_1b_2": 16.04,
   "room_next_to_the_60_usd_NQ_ES_stop": 65
  },
- "stop_usd": 30,
+ "stop_usd": 25,
+ "which_years": "PREREG B judges four spans: 2021-25, Jan-Jun 2026, Jul 1 - Oct 16 2026, since Oct 17 2026. All four must win for ALIVE; one loss is DEAD. December before each start is warm-up (the rule needs 14 sessions).",
+ "roll": "Databento prices are raw. .n.0 = the contract with the most open interest, .n.1 = the next. On each change we take new close minus old close on the last day both have, and move all older prices by it (db.py). With single contracts: the busier one by daily volume, held from the next day, never back to an older one.",
+ "without_the_api": "Endless symbols are not offered in their web portal. There: parent symbols GC.FUT and CL.FUT (stype_in parent), ohlcv-1m, same dates. That bills every month and every spread, so it costs more; how much more is not known, the portal shows the price before ordering. The importer reads both.",
  "before_any_download": [
-  "metadata.get_cost for each request (free) and compare with estimated_usd; stop if one is more than 1.5 times it",
-  "symbology.resolve for each symbol from 2010 on; if the open-interest form .n. has holes in the early years use the volume form .v. in both ranks (same importer)"
+  "metadata.get_cost for each request (free); stop if one is more than 1.5 times estimated_usd",
+  "symbology.resolve for the four symbols; if .n. has holes use .v. (volume) in both ranks"
  ],
  "notes": [
-  "Estimates are upper bounds: minutes without a trade have no bar.",
-  "Continuous symbols are raw, never back-adjusted; rank 1 gives the price of the next contract on the day before a roll, so our own code can take the gap out exactly.",
-  "Continuous symbols cannot be picked in their web portal (their docs): it needs the API and so a key, which only the owner can create. Without a key: parent symbols in the portal (GC.FUT ...), importer reads those too, but all months and spreads are billed, several times the daily cost.",
-  "Daily bars are UTC days (end 19:00 or 20:00 New York), not exchange sessions or official settlements.",
-  "Their pay-as-you-go history starts 2010-06-06, so the first trend trade is in autumn 2013: about 13 tested years, enough for the 10 the rules need. TradingView may go back further."
+  "Upper bounds: every one of 1,380 minutes a day is counted, minutes without a trade have no bar."
  ],
  "terms": {
   "source": "Databento User Agreement 1.5 (e), 1.6 and 9.3",

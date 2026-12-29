@@ -121,7 +121,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [HERMES](HERMES.md) | **ref** | the NinjaTrader -> Python bar bridge |
 | [CHRONOS](CHRONOS.md) | **ref** | the PC's bar archive |
 | [CHRONOS_FEED](CHRONOS_FEED.md) | **ref** | when a closed bar reaches the bot |
-| [EXPORT_FROM_MACBOOK](EXPORT_FROM_MACBOOK.md) | **live** | the 10 daily price files from TradingView on the MacBook, for the new-markets test |
+| [EXPORT_FROM_MACBOOK](EXPORT_FROM_MACBOOK.md) | **ref** | only if the slow-trend answer is ever wanted: the 10 daily price files from TradingView on the MacBook, for the new-markets test |
 | [EXPORT_ALL](EXPORT_ALL.md) | **ref** | one click: all market data to the private repo |
 | [DATA_PIPE](DATA_PIPE.md) | **ref** | PC days -> Claude, and the nightly review |
 | [BRAIN_FEED_PC](BRAIN_FEED_PC.md) | **ref** | the bot-brain block in the PC report |

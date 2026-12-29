@@ -1,5 +1,7 @@
 # Get the 10 price files from TradingView on the MacBook (about 15 minutes, once)
 
+**Not needed now. Only if you ever want the slow-trend answer:** nothing in it fits an account under $25,000, and a rough look gave +1.0% a year over the last ten years.
+
 Ten daily charts, ten downloads, drop them all into the Claude chat. Nothing is traded.
 
 **Before you start:** log in at tradingview.com in Chrome or Safari. Downloading chart data needs the **Plus** plan or higher (Basic and Essential do not have it; TradingView's price page, 2026-12-28). Nasdaq files were downloaded this way before, so your plan may already have it. **Do not buy anything for this:** see "No download line?" below.

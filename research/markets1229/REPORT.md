@@ -4,7 +4,7 @@
 - **No verdict yet: the price files are not here.** The test is finished and fixed in writing, and takes about two minutes once they land.
 - **The slow trend idea is real in old data and weak in new data.** Rough look on six markets from official sources: +8.6% a year 1965-1999, +4.2% since 2000, **+1.0% a year over the last 10 years, which cannot be told from zero**. All at a 10% yearly swing, after costs.
 - **It is not a small-account strategy.** Today one micro gold swings about $9,200 a year and one micro Nasdaq about $13,700. With $2,000 or $5,000 nothing fits. With $25,000 about six small contracts fit, without gold, oil or stocks. Eight markets need about **$100,000**, all twelve about **$240,000**.
-- So the likely best use of the ten files is a cheap yes/no, not a new income. Gold and oil by the day (one micro, allowed at MFFU) is the part that could matter for the accounts, and it needs the PC's minute files.
+- So the likely best use of the ten files is a cheap yes/no, not a new income. Gold and oil by the day (one micro, allowed at MFFU) is the part that could matter for the accounts, and it needs minute files (the PC's, or Databento below).
 
 ## The one command
 `python -X utf8 research/markets1229/run.py` (files, folders or a zip as arguments; nothing named = `data/markets_in/`). It names each file, says what is wrong or missing, runs both tests, ends with a short table and VERDICT. Owner's steps: `docs/EXPORT_FROM_MACBOOK.md`.
@@ -45,7 +45,7 @@ Why only rough: currencies are Fed noon rates plus interest, the note is worked 
 | Profit bookkeeping | same to the cent as a second, simple count |
 | No peeking | cutting off the last 400 days changes no earlier position |
 
-`python -X utf8 -m tests.test_markets1229`: 55 of 55, about a minute.
+`python -X utf8 -m tests.test_markets1229`: 56 of 56, about a minute.
 
 ## What rolls do to the numbers
 A B-ADJ file moves all older prices by the gap at every roll. Day-to-day changes stay right, old price levels do not (they can go below zero), so percent returns from such a file are wrong. Everything here is counted in dollars per contract from price changes. Without B-ADJ every roll is a false jump: holding gas from 1994 to 2024 looks like -$0.47 a unit and was really **-$27.40**. Such a file gets no verdict.
@@ -60,7 +60,7 @@ A B-ADJ file moves all older prices by the gap at every roll. Day-to-day changes
 | Free daily futures for gold, copper, grains, notes | no properly licensed free source found in a short search; CME's own site did not answer from here | the owner's export stays necessary |
 
 ## A second road to the files: Databento (not approved, nothing requested)
-`databento_request.json` has the exact order. By their public prices: daily bars for the ten markets about **$1**, plus gold and crude by the minute from 2021 about **$16**, together with NQ / ES days about **$17** of the $125 credit. The importer reads their files (raw prices; it takes the rolls out itself, tested to the cent). **Catch: their terms forbid passing on the data "or other information derived from the same".** This repo and the site are public, so results from it stay on the machine and are never committed. The right to use the files also ends if the account is closed.
+`databento_request.json` has the exact order, now only gold and crude by the minute. By their public prices: 2026 first, about **$3** (a loss there ends the idea; it cannot say yes), then 2021-25, together about **$16** of the $125 credit for the full verdict. The ten daily files are not asked for: nothing fits under $25,000 and the last ten years gave +1.0% a year. The importer reads their files (raw prices; it takes the rolls out itself, tested to the cent). **Catch: their terms forbid passing on the data "or other information derived from the same".** This repo and the site are public, so results from it stay on the machine and are never committed. The right to use the files also ends if the account is closed.
 
 ## Back-adjusted prices and our own Nasdaq history
 The slow test sizes and signals from dollar changes only, the day test from points within the day, so the shifted old price levels (also in our NQ file) do not touch them. No percent return is taken anywhere. TradingView: **B-ADJ on**. Files with it off are recognised and get no verdict; both together are used to check each other.
