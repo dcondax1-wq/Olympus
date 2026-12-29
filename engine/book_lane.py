@@ -493,7 +493,7 @@ def _tick(now, root, ad, feed, clock, wire, out) -> dict:
     if feed is None:
         feed = out["feed"] = L.Feed(L._folder(cfg))
     if S["day"] != day:
-        S.update(day=day, done_j=-1, late_j=-1, ctx={}, avg={}, ibx=news(day)[1], told=None)
+        S.update(day=day, done_j=-1, late_j=-1, ctx={}, avg={}, ibx=news(day)[1])
         if S["ibx"]:
             _B._note(S, now, S["ibx"])
     t0 = L._ts(day, 570)
