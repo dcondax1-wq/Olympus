@@ -585,9 +585,10 @@ def part_d():
     with tempfile.TemporaryDirectory() as td:
         rig = Rig(td)
         rig.slip = 0.75                                    # every market entry fills 3 ticks worse
-        # what the owner's pause and the real accounts have on disk: the lane must neither obey nor touch any of it
+        # what the owner's pause and the real accounts have on disk: the lane must neither obey nor touch any of it (his KILL SWITCH is the
+        # one thing it obeys: tests/test_w27_bot_ready.py b)
         mine_ = {"data/entry_pause.json": {"until": at(day, 23), "label": "tonight"}, "trading_off.json": {"until": "2027-01-05"}, "data/live_state.json":
-                 {"kill": True}, "data/ninjatrader_state.json": {"legs": []}, "data/keepalive.json": {"on": True}}
+                 {"kill": False, "running": False}, "data/ninjatrader_state.json": {"legs": []}, "data/keepalive.json": {"on": True}}
         for n, o in mine_.items():
             json.dump(o, open(os.path.join(rig.root, n), "w"))
         T = rig.day(day)
