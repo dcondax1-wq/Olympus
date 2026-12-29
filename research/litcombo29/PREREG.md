@@ -1,4 +1,4 @@
-# LIT in the same account as the break-out rules (fixed 2026-12-29 ~11:35 AM ET, before the run)
+# LIT in the same account as the break-out rules (fixed 2026-12-29 11:28 AM ET, before the run)
 
 **Why:** owner 12-29: "There's got to be a combination of lit or something ... figure it out." About 4,500 LIT versions changed LIT itself. Nobody ran LIT, unchanged, in one account
 beside the rules that go WITH the day (`research/night1228/book`). LIT turns against a push, mostly 02:00-09:30; those rules follow, from 10:00. Losing days may not line up.

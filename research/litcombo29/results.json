@@ -1,0 +1,713 @@
+{
+ "L": {
+  "skipped": 0,
+  "2021-25": {
+   "n": 522,
+   "week": 2.5,
+   "mo": -4,
+   "total": -191,
+   "drop": 3559,
+   "red": "28 of 51",
+   "win": 0.17
+  },
+  "2026H1": {
+   "n": 80,
+   "week": 3.3,
+   "mo": 665,
+   "total": 3895,
+   "drop": 801,
+   "red": "0 of 6",
+   "win": 0.2
+  },
+  "2026H2": {
+   "n": 55,
+   "week": 2.3,
+   "mo": 302,
+   "total": 1739,
+   "drop": 1051,
+   "red": "3 of 6",
+   "win": 0.27
+  },
+  "2026": {
+   "n": 135,
+   "week": 2.8,
+   "mo": 485,
+   "total": 5635,
+   "drop": 1050,
+   "red": "3 of 12",
+   "win": 0.23
+  },
+  "all": {
+   "n": 657,
+   "week": 2.5,
+   "mo": 89,
+   "total": 5444,
+   "drop": 3559,
+   "red": "31 of 63",
+   "win": 0.18
+  },
+  "50K 2021-25": {
+   "passed": 2.4,
+   "days": 198,
+   "first_pay": 0.0,
+   "net_mo": -9.1
+  },
+  "50K half edge 2021-25": {
+   "passed": 2.4,
+   "days": 196,
+   "first_pay": 0.0,
+   "net_mo": -9.0
+  },
+  "50K 2025-26": {
+   "passed": 49.1,
+   "days": 155,
+   "first_pay": 8.5,
+   "net_mo": -3.2
+  },
+  "50K half edge 2025-26": {
+   "passed": 28.3,
+   "days": 159,
+   "first_pay": 3.0,
+   "net_mo": -8.2
+  },
+  "50K 2026": {
+   "passed": 89.0,
+   "days": 112,
+   "first_pay": 52.5,
+   "net_mo": 53.2
+  },
+  "50K half edge 2026": {
+   "passed": 56.7,
+   "days": 132,
+   "first_pay": 16.5,
+   "net_mo": 3.5
+  }
+ },
+ "N": {
+  "skipped": 0,
+  "2021-25": {
+   "n": 1172,
+   "week": 5.6,
+   "mo": 252,
+   "total": 12557,
+   "drop": 2354,
+   "red": "22 of 50",
+   "win": 0.31
+  },
+  "2026H1": {
+   "n": 149,
+   "week": 6.1,
+   "mo": 242,
+   "total": 1418,
+   "drop": 1672,
+   "red": "3 of 6",
+   "win": 0.3
+  },
+  "2026H2": {
+   "n": 127,
+   "week": 5.2,
+   "mo": 580,
+   "total": 3340,
+   "drop": 1989,
+   "red": "1 of 6",
+   "win": 0.35
+  },
+  "2026": {
+   "n": 276,
+   "week": 5.7,
+   "mo": 410,
+   "total": 4758,
+   "drop": 1989,
+   "red": "4 of 12",
+   "win": 0.32
+  },
+  "all": {
+   "n": 1448,
+   "week": 5.6,
+   "mo": 282,
+   "total": 17315,
+   "drop": 2354,
+   "red": "26 of 62",
+   "win": 0.32
+  },
+  "50K 2021-25": {
+   "passed": 60.6,
+   "days": 146,
+   "first_pay": 13.4,
+   "net_mo": 1.0
+  },
+  "50K half edge 2021-25": {
+   "passed": 35.6,
+   "days": 150,
+   "first_pay": 4.4,
+   "net_mo": -8.0
+  },
+  "50K 2025-26": {
+   "passed": 50.3,
+   "days": 104,
+   "first_pay": 16.7,
+   "net_mo": 7.8
+  },
+  "50K half edge 2025-26": {
+   "passed": 35.2,
+   "days": 104,
+   "first_pay": 8.3,
+   "net_mo": -6.9
+  },
+  "50K 2026": {
+   "passed": 60.1,
+   "days": 81,
+   "first_pay": 32.9,
+   "net_mo": 47.7
+  },
+  "50K half edge 2026": {
+   "passed": 41.1,
+   "days": 84,
+   "first_pay": 15.5,
+   "net_mo": 6.9
+  }
+ },
+ "N+L": {
+  "skipped": 21,
+  "2021-25": {
+   "n": 1676,
+   "week": 8.0,
+   "mo": 245,
+   "total": 12208,
+   "drop": 3305,
+   "red": "21 of 51",
+   "win": 0.27
+  },
+  "2026H1": {
+   "n": 226,
+   "week": 9.2,
+   "mo": 806,
+   "total": 4719,
+   "drop": 1456,
+   "red": "2 of 6",
+   "win": 0.26
+  },
+  "2026H2": {
+   "n": 182,
+   "week": 7.5,
+   "mo": 882,
+   "total": 5080,
+   "drop": 1808,
+   "red": "2 of 6",
+   "win": 0.32
+  },
+  "2026": {
+   "n": 408,
+   "week": 8.4,
+   "mo": 843,
+   "total": 9799,
+   "drop": 1808,
+   "red": "4 of 12",
+   "win": 0.29
+  },
+  "all": {
+   "n": 2084,
+   "week": 8.1,
+   "mo": 358,
+   "total": 22006,
+   "drop": 3305,
+   "red": "25 of 63",
+   "win": 0.27
+  },
+  "50K 2021-25": {
+   "passed": 58.4,
+   "days": 126,
+   "first_pay": 17.6,
+   "net_mo": 4.9
+  },
+  "50K half edge 2021-25": {
+   "passed": 38.1,
+   "days": 130,
+   "first_pay": 7.4,
+   "net_mo": -7.2
+  },
+  "50K 2025-26": {
+   "passed": 62.2,
+   "days": 75,
+   "first_pay": 34.5,
+   "net_mo": 60.6
+  },
+  "50K half edge 2025-26": {
+   "passed": 42.0,
+   "days": 75,
+   "first_pay": 15.8,
+   "net_mo": 12.3
+  },
+  "50K 2026": {
+   "passed": 75.5,
+   "days": 52,
+   "first_pay": 57.6,
+   "net_mo": 221.7
+  },
+  "50K half edge 2026": {
+   "passed": 50.5,
+   "days": 56,
+   "first_pay": 26.5,
+   "net_mo": 69.6
+  },
+  "checks": {
+   "smaller drop per $": false,
+   "passes more": false,
+   "more $ both halves 2026": true,
+   "beats the book made bigger": true
+  },
+  "book scaled": {
+   "x": 2.06,
+   "passed": 41.7,
+   "days": 27,
+   "first_pay": 16.6,
+   "net_mo": 115.8
+  }
+ },
+ "C": {
+  "skipped": 0,
+  "2021-25": {
+   "n": 572,
+   "week": 2.7,
+   "mo": 388,
+   "total": 19312,
+   "drop": 2738,
+   "red": "17 of 50",
+   "win": 0.51
+  },
+  "2026H1": {
+   "n": 84,
+   "week": 3.4,
+   "mo": 347,
+   "total": 2032,
+   "drop": 2616,
+   "red": "2 of 6",
+   "win": 0.48
+  },
+  "2026H2": {
+   "n": 87,
+   "week": 3.6,
+   "mo": 1109,
+   "total": 6391,
+   "drop": 1476,
+   "red": "1 of 6",
+   "win": 0.48
+  },
+  "2026": {
+   "n": 171,
+   "week": 3.5,
+   "mo": 725,
+   "total": 8423,
+   "drop": 3217,
+   "red": "3 of 12",
+   "win": 0.48
+  },
+  "all": {
+   "n": 743,
+   "week": 2.9,
+   "mo": 451,
+   "total": 27735,
+   "drop": 3217,
+   "red": "20 of 62",
+   "win": 0.5
+  },
+  "50K 2021-25": {
+   "passed": 75.1,
+   "days": 115,
+   "first_pay": 36.3,
+   "net_mo": 27.7
+  },
+  "50K half edge 2021-25": {
+   "passed": 47.5,
+   "days": 126,
+   "first_pay": 13.0,
+   "net_mo": -2.5
+  },
+  "50K 2025-26": {
+   "passed": 67.5,
+   "days": 69,
+   "first_pay": 44.2,
+   "net_mo": 90.1
+  },
+  "50K half edge 2025-26": {
+   "passed": 46.3,
+   "days": 74,
+   "first_pay": 21.4,
+   "net_mo": 20.2
+  },
+  "50K 2026": {
+   "passed": 66.5,
+   "days": 50,
+   "first_pay": 46.2,
+   "net_mo": 169.5
+  },
+  "50K half edge 2026": {
+   "passed": 47.6,
+   "days": 55,
+   "first_pay": 24.6,
+   "net_mo": 58.3
+  }
+ },
+ "C+L": {
+  "skipped": 25,
+  "2021-25": {
+   "n": 1071,
+   "week": 5.1,
+   "mo": 384,
+   "total": 19136,
+   "drop": 3684,
+   "red": "17 of 51",
+   "win": 0.35
+  },
+  "2026H1": {
+   "n": 162,
+   "week": 6.6,
+   "mo": 973,
+   "total": 5702,
+   "drop": 2710,
+   "red": "1 of 6",
+   "win": 0.34
+  },
+  "2026H2": {
+   "n": 142,
+   "week": 5.9,
+   "mo": 1411,
+   "total": 8131,
+   "drop": 1266,
+   "red": "0 of 6",
+   "win": 0.4
+  },
+  "2026": {
+   "n": 304,
+   "week": 6.2,
+   "mo": 1191,
+   "total": 13833,
+   "drop": 3723,
+   "red": "1 of 12",
+   "win": 0.37
+  },
+  "all": {
+   "n": 1375,
+   "week": 5.3,
+   "mo": 537,
+   "total": 32969,
+   "drop": 3723,
+   "red": "18 of 63",
+   "win": 0.35
+  },
+  "50K 2021-25": {
+   "passed": 70.4,
+   "days": 102,
+   "first_pay": 35.9,
+   "net_mo": 34.5
+  },
+  "50K half edge 2021-25": {
+   "passed": 46.1,
+   "days": 110,
+   "first_pay": 15.1,
+   "net_mo": 0.7
+  },
+  "50K 2025-26": {
+   "passed": 71.5,
+   "days": 53,
+   "first_pay": 52.2,
+   "net_mo": 176.2
+  },
+  "50K half edge 2025-26": {
+   "passed": 49.7,
+   "days": 58,
+   "first_pay": 25.4,
+   "net_mo": 53.6
+  },
+  "50K 2026": {
+   "passed": 76.6,
+   "days": 37,
+   "first_pay": 61.1,
+   "net_mo": 347.5
+  },
+  "50K half edge 2026": {
+   "passed": 55.2,
+   "days": 42,
+   "first_pay": 32.3,
+   "net_mo": 135.3
+  },
+  "checks": {
+   "smaller drop per $": false,
+   "passes more": false,
+   "more $ both halves 2026": true,
+   "beats the book made bigger": true
+  },
+  "book scaled": {
+   "x": 1.64,
+   "passed": 50.9,
+   "days": 24,
+   "first_pay": 25.3,
+   "net_mo": 225.0
+  }
+ },
+ "B": {
+  "skipped": 0,
+  "2021-25": {
+   "n": 1744,
+   "week": 8.3,
+   "mo": 640,
+   "total": 31869,
+   "drop": 3499,
+   "red": "16 of 50",
+   "win": 0.38
+  },
+  "2026H1": {
+   "n": 233,
+   "week": 9.5,
+   "mo": 589,
+   "total": 3450,
+   "drop": 3137,
+   "red": "2 of 6",
+   "win": 0.36
+  },
+  "2026H2": {
+   "n": 214,
+   "week": 8.8,
+   "mo": 1689,
+   "total": 9731,
+   "drop": 2212,
+   "red": "1 of 6",
+   "win": 0.4
+  },
+  "2026": {
+   "n": 447,
+   "week": 9.2,
+   "mo": 1134,
+   "total": 13181,
+   "drop": 3827,
+   "red": "3 of 12",
+   "win": 0.38
+  },
+  "all": {
+   "n": 2191,
+   "week": 8.5,
+   "mo": 733,
+   "total": 45050,
+   "drop": 3827,
+   "red": "19 of 62",
+   "win": 0.38
+  },
+  "50K 2021-25": {
+   "passed": 75.4,
+   "days": 66,
+   "first_pay": 53.4,
+   "net_mo": 130.1
+  },
+  "50K half edge 2021-25": {
+   "passed": 50.6,
+   "days": 72,
+   "first_pay": 22.5,
+   "net_mo": 29.2
+  },
+  "50K 2025-26": {
+   "passed": 53.6,
+   "days": 36,
+   "first_pay": 28.2,
+   "net_mo": 144.6
+  },
+  "50K half edge 2025-26": {
+   "passed": 36.5,
+   "days": 34,
+   "first_pay": 12.8,
+   "net_mo": 42.8
+  },
+  "50K 2026": {
+   "passed": 54.1,
+   "days": 25,
+   "first_pay": 29.1,
+   "net_mo": 253.2
+  },
+  "50K half edge 2026": {
+   "passed": 37.0,
+   "days": 24,
+   "first_pay": 12.9,
+   "net_mo": 96.9
+  }
+ },
+ "B+L": {
+  "skipped": 33,
+  "2021-25": {
+   "n": 2235,
+   "week": 10.7,
+   "mo": 633,
+   "total": 31539,
+   "drop": 3417,
+   "red": "17 of 51",
+   "win": 0.33
+  },
+  "2026H1": {
+   "n": 311,
+   "week": 12.6,
+   "mo": 1216,
+   "total": 7120,
+   "drop": 3231,
+   "red": "1 of 6",
+   "win": 0.32
+  },
+  "2026H2": {
+   "n": 269,
+   "week": 11.1,
+   "mo": 1991,
+   "total": 11471,
+   "drop": 1977,
+   "red": "1 of 6",
+   "win": 0.38
+  },
+  "2026": {
+   "n": 580,
+   "week": 11.9,
+   "mo": 1600,
+   "total": 18591,
+   "drop": 3855,
+   "red": "2 of 12",
+   "win": 0.35
+  },
+  "all": {
+   "n": 2815,
+   "week": 10.9,
+   "mo": 816,
+   "total": 50130,
+   "drop": 3855,
+   "red": "19 of 63",
+   "win": 0.33
+  },
+  "50K 2021-25": {
+   "passed": 70.0,
+   "days": 60,
+   "first_pay": 47.7,
+   "net_mo": 131.4
+  },
+  "50K half edge 2021-25": {
+   "passed": 47.8,
+   "days": 63,
+   "first_pay": 20.7,
+   "net_mo": 32.1
+  },
+  "50K 2025-26": {
+   "passed": 59.0,
+   "days": 32,
+   "first_pay": 35.2,
+   "net_mo": 222.9
+  },
+  "50K half edge 2025-26": {
+   "passed": 39.7,
+   "days": 30,
+   "first_pay": 15.3,
+   "net_mo": 76.0
+  },
+  "50K 2026": {
+   "passed": 64.4,
+   "days": 23,
+   "first_pay": 41.7,
+   "net_mo": 408.8
+  },
+  "50K half edge 2026": {
+   "passed": 43.6,
+   "days": 22,
+   "first_pay": 18.4,
+   "net_mo": 168.5
+  },
+  "checks": {
+   "smaller drop per $": true,
+   "passes more": false,
+   "more $ both halves 2026": true,
+   "beats the book made bigger": true
+  },
+  "book scaled": {
+   "x": 1.41,
+   "passed": 40.3,
+   "days": 14,
+   "first_pay": 13.8,
+   "net_mo": 187.3
+  }
+ },
+ "NLD": {
+  "skipped": 21,
+  "2021-25": {
+   "n": 1818,
+   "week": 8.7,
+   "mo": 384,
+   "total": 19122,
+   "drop": 4252,
+   "red": "23 of 51",
+   "win": 0.29
+  },
+  "2026H1": {
+   "n": 251,
+   "week": 10.2,
+   "mo": 867,
+   "total": 5079,
+   "drop": 1510,
+   "red": "2 of 6",
+   "win": 0.27
+  },
+  "2026H2": {
+   "n": 197,
+   "week": 8.1,
+   "mo": 1224,
+   "total": 7051,
+   "drop": 2262,
+   "red": "2 of 6",
+   "win": 0.36
+  },
+  "2026": {
+   "n": 448,
+   "week": 9.2,
+   "mo": 1044,
+   "total": 12130,
+   "drop": 2262,
+   "red": "4 of 12",
+   "win": 0.31
+  },
+  "all": {
+   "n": 2266,
+   "week": 8.8,
+   "mo": 509,
+   "total": 31253,
+   "drop": 4252,
+   "red": "27 of 63",
+   "win": 0.29
+  },
+  "50K 2021-25": {
+   "passed": 65.9,
+   "days": 97,
+   "first_pay": 26.2,
+   "net_mo": 21.8
+  },
+  "50K half edge 2021-25": {
+   "passed": 42.0,
+   "days": 91,
+   "first_pay": 9.0,
+   "net_mo": -3.9
+  },
+  "50K 2025-26": {
+   "passed": 64.9,
+   "days": 49,
+   "first_pay": 37.9,
+   "net_mo": 117.7
+  },
+  "50K half edge 2025-26": {
+   "passed": 41.9,
+   "days": 43,
+   "first_pay": 14.2,
+   "net_mo": 28.3
+  },
+  "50K 2026": {
+   "passed": 72.7,
+   "days": 39,
+   "first_pay": 52.8,
+   "net_mo": 274.1
+  },
+  "50K half edge 2026": {
+   "passed": 49.7,
+   "days": 41,
+   "first_pay": 25.0,
+   "net_mo": 100.1
+  }
+ }
+}
