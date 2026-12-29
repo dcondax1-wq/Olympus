@@ -101,8 +101,8 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 
 **The world**
 - Crypto pulse - bitcoin and ether against NQ, together or apart - hubs/cryptopulse.html
-- Bitcoin clock - which hour, weekday and big move matters, with luck marked - hubs/btcclock.html
-- The pull - gold, oil and copper, and how hard the funds lean on each - hubs/metals.html
+- Bitcoin clock - which Bitcoin hours and days beat plain luck - hubs/btcclock.html
+- The pull - how hard the big funds lean on gold and oil - hubs/metals.html
 - The dollar - the dollar, the yen and oil pulling at NQ - hubs/dollar.html
 - The web - NQ tied to 12 markets, tight or loose - hubs/web.html
 - World clock - which markets are open, and how far NQ moves - hubs/worldclock.html
@@ -130,7 +130,7 @@ A new page = one line in rooms.js and one line here (`tests/test_rooms_map.py` c
 - Streaks - every good habit as a growing crystal - hubs/streaks.html
 - Local trades - what 20 local trades earn and how fast they grow - hubs/trades.html
 - Money soon - real ways to get cash in 7, 30 and 60 days - hubs/cash.html
-- Small accounts - one dollar into each small account, and what comes back - hubs/smallacct.html
+- Small accounts - what each small account pays back per dollar - hubs/smallacct.html
 
 ## JARVIS
 - JARVIS - ask anything, by voice or text - more.html

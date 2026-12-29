@@ -83,8 +83,8 @@
       { "t": "Power", "d": "Electricity and data centers", "href": "hubs/power.html", "g": "Companies", "added": "2026-12-26" },
       { "t": "Titans", "d": "What big tech sells, keeps and spends", "href": "hubs/titans.html", "g": "Companies", "added": "2026-12-26" },
       { "t": "Crypto pulse", "d": "Bitcoin and ether against NQ, together or apart", "href": "hubs/cryptopulse.html", "g": "The world", "added": "2026-12-26" },
-      { "t": "Bitcoin clock", "d": "Which hour, weekday and big move matters, with luck marked", "href": "hubs/btcclock.html", "g": "The world", "added": "2026-12-28" },
-      { "t": "The pull", "d": "Gold, oil and copper, and how hard the funds lean on each", "href": "hubs/metals.html", "g": "The world", "added": "2026-12-28" },
+      { "t": "Bitcoin clock", "d": "Which Bitcoin hours and days beat plain luck", "href": "hubs/btcclock.html", "g": "The world", "added": "2026-12-28" },
+      { "t": "The pull", "d": "How hard the big funds lean on gold and oil", "href": "hubs/metals.html", "g": "The world", "added": "2026-12-28" },
       { "t": "The dollar", "d": "The dollar, the yen and oil pulling at NQ", "href": "hubs/dollar.html", "g": "The world", "added": "2026-12-26" },
       { "t": "The web", "d": "NQ tied to 12 markets, tight or loose", "href": "hubs/web.html", "g": "The world", "added": "2026-12-26" },
       { "t": "World clock", "d": "Which markets are open, and how far NQ moves", "href": "hubs/worldclock.html", "g": "The world", "added": "2026-12-26" },
@@ -106,7 +106,7 @@
       { "t": "Streaks", "d": "Every good habit as a growing crystal", "href": "hubs/streaks.html", "g": "You and your business", "added": "2026-12-26" },
       { "t": "Local trades", "d": "What 20 local trades earn and how fast they grow", "href": "hubs/trades.html", "g": "You and your business", "added": "2026-12-26" },
       { "t": "Money soon", "d": "Real ways to get cash in 7, 30 and 60 days", "href": "hubs/cash.html", "g": "You and your business", "added": "2026-12-28" },
-      { "t": "Small accounts", "d": "One dollar into each small account, and what comes back", "href": "hubs/smallacct.html", "g": "You and your business", "added": "2026-12-28" }
+      { "t": "Small accounts", "d": "What each small account pays back per dollar", "href": "hubs/smallacct.html", "g": "You and your business", "added": "2026-12-28" }
     ] },
     { "id": "jarvis", "name": "JARVIS", "items": [
       { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },

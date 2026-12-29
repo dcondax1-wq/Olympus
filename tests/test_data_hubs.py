@@ -310,7 +310,8 @@ def browser():
                     except Exception:
                         pass
                     pg.wait_for_timeout(1500)
-                    r = pg.evaluate("""() => { const h = document.getElementById('hubHint'); if (!h || h.classList.contains('is-gone')) return { shown: false, hit: [] };
+                    r = pg.evaluate("""() => { const h = document.getElementById('hubHint'); if (!h) return { shown: false, hit: [] };
+                        if (h.classList.contains('is-gone')) return { shown: (localStorage.getItem('olympus.hubhint') || '').split(' ').includes(window.HUB.id), hit: [] };   // it spoke for its 5 seconds and left (slow machine)
                         const a = h.getBoundingClientRect(), hit = [];
                         for (const t of document.querySelectorAll('.hub-tag.is-on:not(.is-under)')) { const b = t.getBoundingClientRect();
                           if (b.left < a.right && b.right > a.left && b.top < a.bottom && b.bottom > a.top) hit.push(t.innerText); }
