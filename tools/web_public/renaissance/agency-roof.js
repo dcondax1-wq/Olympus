@@ -48,27 +48,27 @@ vec2 at(vec3 w){vec4 p=RV*vec4(w,1.);vec2 s=(p.xy/-p.z-RW.xz)/(RW.yw-RW.xz);retu
 vec3 pic(sampler2D t,vec3 w){return pow(texture(t,at(w)).rgb,vec3(2.2));}
 ${GRADE}
 void main(){
- vec3 n=normalize(vN),V=normalize(EYE-vW),em=vec3(0.),c;float m=vJ.z,fw=length(fwidth(vQ.xy))*.7,sh=1.,snowy=0.;vec2 q=vQ.xy;float fine=smoothstep(.030,.008,fw);
+ vec3 n=normalize(vN),V=normalize(EYE-vW),em=vec3(0.),c;float mine=0.,m=vJ.z,fw=length(fwidth(vQ.xy))*.7,sh=1.,snowy=0.;vec2 q=vQ.xy;float fine=smoothstep(.030,.008,fw);
  float lt=smoothstep(0.,1.,LIT*2.6-distance(vR,vec3(1.4,-1.6,-.6))*.12);
  if(m<.5){                                                                                              // a shingle: its own picture; what the next course will hide mirrors what shows
   float s=vJ.x,v=q.y/EX,nx=step(vI.w+15.5,N)*(1.-FLY),vv=nx>.5||v<.86?v:.86-(v-.86)*.86,g=h1(floor(q*vec2(92.,92.)+s*50.)),ed=min(q.x-vI.x,vI.y-q.x),head=smoothstep(.96,1.02,v);
   vec3 w=vR+UP*(vv-v)*EX;c=mix(pic(TS,w),pic(TL,w),lt);float L=dot(c,vec3(.3,.5,.2));
-  float now=step(N0-.5,vI.w);c=mix(c,(vec3(1.,.205,.120)*mix(3.4,1.75,DAY)*L+vec3(.030,.006,.004))*(.86+.30*fract(s*17.3)),now*.92);
-  c*=1.-.42*head*(1.-nx);float nail=0.;for(int k=0;k<2;k++){vec2 d=vec2(q.x-mix(vI.x,vI.y,.22+.56*float(k)),q.y-EX*1.16);nail=max(nail,smoothstep(.034+fw,.024,length(d)));}
+  float now=step(N0-.5,vI.w);mine=now;c=mix(c,(vec3(1.,.205,.120)*mix(3.4,1.75,DAY)*L+vec3(.030,.006,.004))*(.86+.30*fract(s*17.3)),now*.92);
+  c*=(1.+((g-.5)*.46+(h1(floor(q*46.+s*9.))-.5)*.30)*fine)*(1.-.42*head*(1.-nx));float nail=0.;for(int k=0;k<2;k++){vec2 d=vec2(q.x-mix(vI.x,vI.y,.22+.56*float(k)),q.y-EX*1.16);nail=max(nail,smoothstep(.034+fw,.024,length(d)));}
   c=mix(c,mix(vec3(.42,.36,.37),vec3(.62,.64,.68),DAY),nail*(1.-nx));
   c*=mix(1.,(.42+max(dot(n,KD),0.))/(.42+max(dot(NR,KD),0.)),max(FLY,step(.5,vI.w-SET)));c*=1.+FLY*mix(.75,.30,DAY);
   if(vJ.y>.5){float gw=smoothstep(.0,.26,ed)*smoothstep(.0,.30,min(v,1.-v)+.06);em+=mix(vec3(.46,.050,.022),vec3(.95,.26,.15),gw)*(.50+.55*gw)*(.86+.28*g*fine)*(1.-head)*mix(1.,.86,DAY);c*=.4;}           // they want to see it: this one is lit
   float sw=exp(-pow((q.x-SWX)*1.15,2.))*step(abs(vI.z-SWR),.4)*SWI+exp(-pow((vI.z-ALL)*.60,2.))*step(-3.,ALL)*.42;em+=(c*3.2+vec3(.055,.020,.018))*sw*vec3(1.,.62,.56)*(1.-head)*(1.-FLY);
   sh=FLY>.5||vI.w>SET-1.?1.:shadow(vW,n);snowy=.26*(v-.62);
  }else if(m<1.5){                                                                                        // the boards, and the felt that is rolled out ahead of him
-  float fe=step(q.y,FEL);c=fe>.5?pic(TF,vR):pic(TB,vR)*(1.-.50*smoothstep(.12,.0,q.y-FEL));sh=shadow(vW,n);
+  float fe=step(q.y,FEL);c=fe>.5?pic(TF,vR):pic(TB,vR)*(1.-.50*smoothstep(.12,.0,q.y-FEL));c*=1.+((vn(vec2(q.x*2.3+floor(q.y/.44)*7.,q.y*58.))*.6+vn(vec2(q.x*6.,q.y*130.))*.4)-.5)*.62*fine*(1.-fe);sh=shadow(vW,n);
  }else if(m>5.5&&m<6.5){c=vec3(.40,.42,.45)*(KC*max(dot(n,KD),0.)*.8+SK*(.5+.5*n.y)*1.4)+KC*.35*pow(max(dot(n,normalize(KD+V)),0.),36.);      // the ladder
  }else{c=m>8.5&&m<9.5&&vN.y>.5&&vW.y>${(RY - .3).toFixed(2)}?pic(TS,vR):pic(TB,vR);c=mix(c,pic(TL,vR),lt);}
  c*=mix(mix(vec3(.36,.38,.50),vec3(.34,.38,.48),DAY),vec3(1.),sh);
  vec3 lv=LP-vW;float ld=length(lv);lv/=ld;float a=1./(1.+ld*ld*.42)*smoothstep(9.,2.,ld);c+=(c*2.2+.008)*LC*max(dot(n,lv)*.8+.2,0.)*a;                              // the work lamp by the next shingle
  float wet=max(RAIN,SNOW*.35);if(m<1.5||m>8.5){c*=1.-.30*wet;c+=(m<.5?.035:.02)*wet*pow(1.-max(dot(n,V),0.),3.)*mix(vec3(.7,.6,.75),vec3(1.6),DAY);}
- float sn=SNOW*smoothstep(.40,.56,normalize(vN).y*.72+.42*(vn(vec2(vW.x*.9,vW.y*1.5)+7.)*.7+vn(vec2(vW.x*3.1,vW.y*4.6))*.3-.5)+snowy+.10*(h1(floor(vW.xy*34.))-.5)*fine);c=mix(c,mix(vec3(.22,.24,.36),vec3(.78,.82,.88),DAY)*mix(.62,1.,sh)*(.9+.2*vn(vW.xy*3.)),sn*.94);em*=1.-sn*.6;
- c=grade(c,0.)+em;c=pow(clamp(c,0.,1.),vec3(1./2.2));
+ float sn=SNOW*smoothstep(.455,.525,normalize(vN).y*.72+.42*(vn(vec2(vW.x*.9,vW.y*1.5)+7.)*.62+vn(vec2(vW.x*3.1,vW.y*4.6))*.26+vn(vec2(vW.x*11.,vW.y*15.))*.12-.5)+snowy+.10*(h1(floor(vW.xy*34.))-.5)*fine);c=mix(c,mix(vec3(.22,.24,.36),vec3(.78,.82,.88),DAY)*mix(.62,1.,sh)*(.9+.2*vn(vW.xy*3.)),sn*.94);em*=1.-sn*.6;
+ c=mix(grade(c,0.),c*.72,mine*.75*max(RAIN,SNOW*.8))+em;c=pow(clamp(c,0.,1.),vec3(1./2.2));
  float sy=(FD.z-gl_FragCoord.y)/FD.w;c=mix(c,BG,smoothstep(FD.x,FD.y,-sy));                              // the foot of the picture goes into the page
  c+=(h1(gl_FragCoord.xy*.71)-.5)*.008;O=vec4(c,1.);}`;
 // the drawing on the wood: every shingle still to come, today's in chalk, the next one brightest
@@ -161,7 +161,7 @@ function pieces() {
 const SLAB = (() => { const P = [], f = (a, b, c, d, n) => { for (const p of [a, b, c, a, c, d]) P.push(...p, ...n, 0, 0, 0); }; f([0, 0, 1], [1, 0, 1], [1, 1, 1], [0, 1, 1], [0, 0, 1]); f([0, 0, 0], [1, 0, 0], [1, 0, 1], [0, 0, 1], [0, -1, 0]); f([1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 0, 1], [1, 0, 0]); f([0, 1, 0], [0, 0, 0], [0, 0, 1], [0, 1, 1], [-1, 0, 0]); f([1, 0, 0], [0, 0, 0], [0, 1, 0], [1, 1, 0], [0, 0, -1]); return new Float32Array(P); })();
 
 /** where the film camera stood: on a ladder for a phone, across the lawn for a computer. house / back: the window of each picture (left, right, bottom, top, in the camera's flat units); foot: where the picture goes into the page; sp: Frederick's spires */
-const FILM = { phone: { yaw: .34, el: .16, dist: 24, top: .24, house: [-.325, .325, -.525, .125], back: [-.50, .50, -.36, .72], foot: [-.405, -.472], lawn: [-.17, -.335], sp: -.075 }, wide: { yaw: .44, el: -.055, dist: 23, top: .16, house: [-.32, .345, -.275, .345], back: [-1.10, .56, -.27, .42], foot: [-.165, -.243], lawn: [-.12, -.235], sp: -.292 } };
+const FILM = { phone: { yaw: .34, el: .16, dist: 24, top: .24, house: [-.325, .325, -.525, .125], back: [-.50, .50, -.36, .72], foot: [-.405, -.472], lawn: [-.17, -.335], sp: -.075 }, wide: { yaw: .44, el: -.055, dist: 23, top: .16, house: [-.32, .345, -.275, .345], back: [-1.10, .56, -.27, .42], foot: [-.165, -.243], lawn: [-.12, -.235], sp: -.274 } };
 const stand = (f) => { const aim = [0, RY * .46, RZ * .5], eye = [aim[0] + f.dist * Math.sin(f.yaw), aim[1] + f.dist * Math.sin(f.el), aim[2] + f.dist * Math.cos(f.yaw)]; return look(eye, [aim[0], eye[1], aim[2]]); };
 
 /** cv: the canvas; box: the element the house stands in. -> {set, to, lay, finish, nudge, lean, size, get, alive} or null */
@@ -215,7 +215,8 @@ export function mount(cv, box, o = {}) {
     const top = bx.h * cam.top, room = bx.h - top; let k = Math.min(bx.w / (x1 - x0), room / (y1 - y0)), ox = bx.x + bx.w * .5 - k * (x0 + x1) / 2, oy = bx.y + bx.h + k * y0;
     const s = slot(V.sx[0]), p = see(on(V.sx[0], V.sy[0], 0)), k2 = k * (1 + .30 * z), px = ox + k * p[0], py = oy - k * p[1]; ox = mix(px, bx.x + bx.w * .5, .40 * z) - k2 * p[0]; oy = mix(py, bx.y + bx.h * .62, .40 * z) + k2 * p[1]; k = k2; oy += F.shake;
     const n = 4, f = 90, P = new Float32Array([2 * k / cw, 0, 0, 0, 0, 2 * k / ch, 0, 0, 1 - 2 * ox / cw, -(1 - 2 * oy / ch), -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]);
-    return { VP: mul(P, Vw), eye, k, ox, oy, el, yaw, unit: k / D, s };
+    const y9 = see([0, -2.35, -.6])[1]; if (cam.y9 == null && !V.yaw[0] && !V.tip[0]) cam.y9 = y9;
+    return { VP: mul(P, Vw), dip: cam.y9 == null ? 0 : y9 - cam.y9, eye, k, ox, oy, el, yaw, unit: k / D, s };
   }
   const flying = (n) => { const s = slot(n), c = on(s.u, s.v, 0), l = 1 - F.fly, up = F.fly < 0 ? 0 : 0; return { s, c, l, up }; };
   function draw() {
@@ -234,11 +235,11 @@ export function mount(cv, box, o = {}) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SZ, SZ); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.2, 2); shapes(G.deep, false); gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, cv.width, cv.height); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sm);
     [pics.bare, pics.felt, pics.full, pics.lit || pics.full, pics.back].forEach((x, i) => { gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, x); });
-    const hx = c.ox + c.k * Math.tan(c.yaw - cam.yaw) * .9, FD = [cam.foot[0], cam.foot[1], cv.height - c.oy * q, c.k * q];
+    const hx = c.ox + c.k * Math.tan(c.yaw - cam.yaw) * .9, FD = [cam.foot[0] + c.dip, cam.foot[1] + c.dip, cv.height - c.oy * q, c.k * q];
     use(G.main, { SM: 0, TB: 1, TF: 2, TS: 3, TL: 4, RV: cam.view || (cam.view = stand(cam)), RW: cam.house, FD, EYE: c.eye, KD, KC, SK, LP, LC, BG, N: n, N0: Math.min(v('n0'), n), DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), LIT: pics.lit ? v('lit') : 0, SWR: F.swr, SWX: F.swx, SWI: F.swi, ALL: F.all, FEL }); shapes(G.main, true);
     // behind it the town and the sky: the same picture at any crop, calmer where his words stand
     const tall = cam === FILM.phone, soft = mix(tall ? .80 : .86, tall ? .55 : .62, day);
-    use(G.sky, { TK: 5, R: [cv.width, cv.height], SV: [hx * q, c.oy * q, c.k * q, 0], WN: cam.back, FD: [...cam.lawn, FD[2], FD[3]], SC: tall ? [soft, (bx.y + bx.h * .20) * q, (bx.y - bx.h * .10) * q, 0] : [soft, (bx.x + bx.w * .16) * q, (bx.x - bx.w * .22) * q, 1], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, U: 1, SPX: cam.sp, LITS: v('town'), BIRD: F.bird, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    use(G.sky, { TK: 5, R: [cv.width, cv.height], SV: [hx * q, c.oy * q, c.k * q, 0], WN: cam.back, FD: [cam.lawn[0] + c.dip * .6, cam.lawn[1] + c.dip * .6, FD[2], FD[3]], SC: tall ? [soft, (bx.y + bx.h * .20) * q, (bx.y - bx.h * .10) * q, 0] : [soft, (bx.x + bx.w * .16) * q, (bx.x - bx.w * .22) * q, 1], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, U: 1, SPX: cam.sp, LITS: v('town'), BIRD: F.bird, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (n < FULL && set > FULL) { use(G.line, { VP: c.VP, N: n, NG: Math.min(FULL, Math.max(v('n0') + v('goal'), n + 1)), DAY: day, CH: v('chalk'), RDY: v('ready'), FEL }); gl.bindVertexArray(VA.line); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FULL); }
     if (F.hit < 1.1) { use(G.dust, { VP: c.VP, AT: F.at, AGE: F.hit, PX: c.unit * q, FOR: F.wide ? 1 : 0, WIDE: F.wide, C: mix3([1, .80, .77], F.wide ? [1, .97, .96] : [.62, .52, .48], day) }); gl.bindVertexArray(VA.dust); gl.drawArrays(gl.POINTS, 0, F.wide ? 200 : 54); }

@@ -46,6 +46,10 @@ def static():
     check("a. the trade file holds no phone, email or street", not re.search(r"\d{3}[-. ]\d{4}|@|\b\d+ [A-Z]\w+ (St|Street|Ave|Rd|Road)\b", says))
     check("a. the sample, its pictures and its films are there", all(os.path.isfile(os.path.join(AK.WEB, "agency/demos", p)) for p in
           (CFG["sample"]["id"] + "/index.html", *(f"cards/{CFG['sample']['id']}-{w}.{x}" for w in ("phone", "wide") for x in ("webp", "mp4")))) and f'data-show="{CFG["sample"]["id"]}"' in html)
+    film = {(w, l): [os.path.getsize(os.path.join(REN, "roof", f"{w}-{l}-{k}.webp")) for k in ("back", "bare", "felt", "full", "lit")] for w in ("phone", "wide") for l in ("eve", "day")}
+    check("a. the film of the house: five pictures for each screen and light, a phone's first view under 260 KB, a computer's under 520 KB", all(sum(v[:4]) < (260_000 if k[0] == "phone" else 520_000) for k, v in film.items()) and "'./roof/'" in roof, {"/".join(k): sum(v[:4]) // 1024 for k, v in film.items()})
+    cr = json.loads(AK.read(os.path.join(REN, "roof", "credits.json")))
+    check("a. the pictures are our own renders, every borrowed part is free and named", "rendered by us" in cr["made"] and all(x["license"] == "CC0" and x["source"].startswith("https://polyhaven.com/") for x in cr["free_parts"]))
     check("a. the stills for a phone that cannot draw: bare and finished, dark and light, phone and computer, under 60 KB each", all(0 < os.path.getsize(os.path.join(REN, "roof", f"{a}-{b}{c}.webp")) < 60_000 and f"roof/{a}-{b}{c}.webp" in css for a in ("bare", "home") for b in ("dark", "light") for c in ("", "-wide")))
     check("a. no script writes markup", not re.search(r"innerHTML|outerHTML|insertAdjacentHTML|document\.write", js + core + roof))
     hosts = set(re.findall(r"https?://([\w.-]+)", js + core + roof))
