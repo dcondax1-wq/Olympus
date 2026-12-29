@@ -98,3 +98,12 @@ PF 1.96 / 1.18 / 4.35. **Two comparisons in that run are void:** "enter at once"
 4. **What it would be used for:** share of its trades taken while the noise-area trade is already on, same side; and the book "noise-area rule + 1 micro more on each type M signal", with its 50K eval odds, against the noise rule alone and
    against the noise rule with the same number of random adds at the same minutes in the same state.
 Versions so far: 219 + 162 - 12 already counted = 369. Type M was noticed after the run, so at best it is a lead for a paper log.
+
+## Addendum 6 (after the report was sent, before the runs it describes): corrections from the lead's data and test notes
+No new rule and nothing to pick; these runs can only correct or weaken what was reported.
+1. **LIT's target was wrong in old years.** The target is the 18:00 open x VIX / sqrt(252), a percent of price, and the price file is back-adjusted by adding points ($3,979 too high in Nov 2021, $572 in Jul 2026). Targets were too far, by about 25% in 2021-22.
+   Stage D and stage F are rerun with the move on the raw price (adjusted price minus the roll gaps still to come, `data/NQ_rolls.json`). Everything else in this lane works in points (stops, ATR, noise band, R targets) and does not change.
+2. **Same bar size in every period.** The LIT rows used 1-minute fills in 2026 and 5-minute fills before. The main rows are now 5-minute in all years; 1-minute 2026 is an extra line only.
+3. **Three more random checks** for headline A, C-base, F and type M, 1,000 draws each: (a) the same trade 1 to 20 trading days LATER, same minute, random side, stop scaled by ATR (the judge from now on); (b) same day, random time and random side; (c) own entry times, side by coin flip.
+   A check is fair only if its random trades average about $0 before costs; that number is printed for each.
+The 48 stage F rules are the same rules run again, so the count of rules stays 369 (+48 reruns). If a verdict changes, the report says what was wrong before.
