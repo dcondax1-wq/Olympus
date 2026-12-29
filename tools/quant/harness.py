@@ -181,6 +181,9 @@ def _ts(x):
     return int(ts.timestamp())
 
 
+# HALF DAYS (2026-12-29, night1228 audit): simulate() sends an exit_time after an early close (13:00 / 13:15 ET) to the 18:00
+# REOPENING. It stays as it is: the frozen forward paper logs (research/foundry/*/forward*/run.py) are sealed on its source and stop
+# if one letter changes. New work with an exit_time: simulate_5m() (same machine, out at the day's last close).
 def simulate(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, comm: float | None = None,
              eod_mod: int = 16 * 60 + 55, one_at_a_time: bool = False) -> pd.DataFrame:
     """Event backtest on 5m bars.
@@ -608,10 +611,26 @@ def arrays_1m(sym):
     return _ARR1[key]
 
 
+def _ts_day(t):
+    """Trading day number (18:00 ET starts the next day), the DAY of arrays(), of an epoch second."""
+    d = (pd.Timestamp(int(t), unit="s", tz="UTC").tz_convert(ET) + pd.Timedelta(hours=6)).tz_localize(None).normalize()
+    return int(np.datetime64(d, "D").astype(np.int64))
+
+
+def closed_before(DAY, i, j_end, xt):
+    """True when the market shut for the day before exit_time xt (a half day, or an exit_time at the 17:00 close): the first bar
+    at / after xt (j_end) is already the next session, so "flat at xt" = out at the last bar of xt's own day, not at the 18:00
+    reopening. A day with no bars at all (holiday, weekend) keeps the next open."""
+    if not i < j_end < len(DAY) or DAY[j_end] == DAY[j_end - 1]:
+        return False
+    return DAY[j_end - 1] == _ts_day(xt)
+
+
 def _simulate_on(A, bar_s: int, sig: pd.DataFrame, sym: str, slip_ticks: int = SLIP_TICKS, comm: float | None = None,
                  eod_mod: int = 16 * 60 + 55, one_at_a_time: bool = False, limit_bars: int = 12) -> pd.DataFrame:
     """simulate()'s exact rules on any bar arrays A (= arrays(sym) layout) of bar_s seconds. tests/test_foundry.py checks that
-    _simulate_on(arrays(sym), 300, ..) == simulate(..) row for row, so the 1-minute simulator is the same machine."""
+    _simulate_on(arrays(sym), 300, ..) == simulate(..) row for row, so the 1-minute simulator is the same machine. ONE difference
+    since 2026-12-29: an exit_time after an early close is out at that day's last close ("EOD"), not at the 18:00 reopening."""
     T, O, Hh, L, C, SEG, MOD, DAY = A
     pv = pv_of(sym)
     comm = comm_of(sym) if comm is None else comm
@@ -657,7 +676,7 @@ def _simulate_on(A, bar_s: int, sig: pd.DataFrame, sym: str, slip_ticks: int = S
             continue
         if xt is not None and xt[k] > 0:
             j_end = int(np.searchsorted(T, xt[k], side="left"))
-            end_kind = "TIME"
+            end_kind = "EOD" if closed_before(DAY, i, j_end, xt[k]) else "TIME"
         else:
             dd = DAY[i]
             j_end = int(np.searchsorted(DAY[i:], dd, side="right")) + i
@@ -711,6 +730,13 @@ def _simulate_on(A, bar_s: int, sig: pd.DataFrame, sym: str, slip_ticks: int = S
         tr["day"] = (tr["et"] + pd.Timedelta(hours=6)).dt.tz_localize(None).dt.normalize()
         tr = tr.sort_values("entry_t").reset_index(drop=True)
     return tr
+
+
+def simulate_5m(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, comm: float | None = None,
+                eod_mod: int = 16 * 60 + 55, one_at_a_time: bool = False) -> pd.DataFrame:
+    """simulate() with half days right: use this in new work. (placebo() still draws on the sealed simulate(), real trades and draws
+    alike, so its p compares like with like.)"""
+    return _simulate_on(arrays(sym), 300, sig, sym, slip_ticks, comm, eod_mod, one_at_a_time)
 
 
 def simulate_1m(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, comm: float | None = None,

@@ -4,7 +4,8 @@ live code / live_model*.json. Writes research/livegap/LIVEGAP.json; the write-up
 For each live account since it started: the backtest TWIN on the PC's own bars (data/NQ_1m.csv + NQ_5m.csv: TradingView NQ1!
 to Oct 16, the PC's NinjaTrader bars after; futures only) lined up trade by trade against what reached the account
 (tools/web_public/trading/trades.json live rows = the PC's data-pipe ledger rows; data/pc_days/<day>/ when pulled; the owner's
-typed balances on the board / accounts.json). Every difference gets ONE cause:
+typed balances on the board / accounts.json). Every difference gets ONE cause. SIGN of every $ = LIVE minus TWIN, so on MISSED /
+UNSEEN / ONE_POSITION a PLUS = money SAVED (the trade not taken lost in the twin) and a MINUS = money given up (it won):
   MISSED   the twin traded, the account did not (PC off / silent / not armed / refused / update stuck: with the evidence)
   SLIPPED  both traded: entry / exit price difference in $ at the live size
   SIZE     both traded: the live micros differ from the twin's eval-path micros ($ = the twin R x the micros difference)
@@ -525,6 +526,15 @@ def audit():
     return res
 
 
+def saved_word(cause, usd) -> str:
+    """Plain words for trades the account did not take: their $ is minus the twin's result, so a plus is money saved.
+    ("MISSED or not armed" is a whole balance move minus the twin, not a missed trade: no word.)"""
+    c = str(cause)
+    if not c.startswith(("MISSED", "UNSEEN", "ONE_POSITION")) or c.startswith("MISSED or not armed") or not usd:
+        return ""
+    return "  (net saved: lost in the twin)" if usd > 0 else "  (net given up: won in the twin)"
+
+
 def main():
     R = audit()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -535,9 +545,9 @@ def main():
         for r in a.get("trades", []):
             print(f"   {r['when']} {r.get('member', '')} {r['side']} twin {r['twin_exit']} {r['twin_r']}R "
                   f"${r.get('twin_usd', r.get('twin_usd_est'))} q{r.get('twin_qty')} | live {r.get('live_qty')} ${r['live_usd']} | {r['cause']}")
-    print("causes (negative = live behind the twin):")
+    print("causes ($ = live minus twin: minus = live behind the twin; on MISSED a plus = money saved, that trade lost in the twin):")
     for c in R["causes_ranked"]:
-        print(f"   {c['account']:9s} {c['cause']:45s} {c['usd_vs_twin']:+,.0f}")
+        print(f"   {c['account']:9s} {c['cause']:45s} {c['usd_vs_twin']:+,.0f}{saved_word(c['cause'], c['usd_vs_twin'])}")
     print(f"-> {os.path.relpath(OUT, ROOT)}")
 
 
