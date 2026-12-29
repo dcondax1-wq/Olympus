@@ -103,7 +103,7 @@ vec3 shade(vec2 px){
  if(fly>0.){float l=1.-fly;vec2 d=abs(p-cn-vec2(l*.35,-l*.25))-vec2(PW*.5,.5);c*=1.-.62*smoothstep(.05+l*.7,-.05-l*.25,max(d.x,d.y));
   vec2 u=p-cn-vec2(0.,l*2.5);float an=l*.34;u=mat2(cos(an),-sin(an),sin(an),cos(an))*u/(1.+l*.8);float b=max(abs(u.x)-PW*.5,abs(u.y)-.5);
   float g2=h1(floor(u*86.+40.));vec3 f=mix(vec3(.46,.150,.110),vec3(.52,.185,.135),.5)*(1.+(g2-.5)*.6*fine)*mix(1.1,.75,u.y+.5)*mix(vec3(1.05,1.10,1.15),vec3(1.75),day);f+=.10*smoothstep(.05,.0,abs(u.y+.47));c=mix(c,f,smoothstep(fw,-fw,b));}
- if(hit>0.){vec2 d=p-vec2(lx-1.6*PW+.5*PW,ly-1.2);float rr=length(d*vec2(.8,1.)),w=(1.-hit)*2.6;c+=ch*(smoothstep(.45,0.,abs(rr-w))*.55*dust+smoothstep(1.2,.0,rr)*.30)*hit*hit*mix(1.,-.35,day);}
+ if(hit>0.){float hr=floor((N-1.)/15.);vec2 d=p-vec2((N-1.-hr*15.+.5)*PW,hr+.5);float rr=length(d*vec2(.8,1.)),w=(1.-hit)*2.6;c+=ch*(smoothstep(.45,0.,abs(rr-w))*.55*dust+smoothstep(1.2,.0,rr)*.30)*hit*hit*mix(1.,-.35,day);}
  // the eave
  if(p.y<0.){float q=-p.y;vec3 mt=mix(vec3(.30,.34,.42),vec3(.93,.94,.96),day);vec3 ev=mt*(q<.10?.95:q<.30?.52+.4*smoothstep(.30,.10,q):mix(.12,.62,day));ev=mix(ev,ev+lamp*.10*(q<.30?1.:.2),1.-day);ev=mix(ev,bg,smoothstep(.30,mix(.75,.62,day),q));c=ev;}
  // the ridge and the sky behind it

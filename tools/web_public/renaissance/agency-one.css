@@ -78,6 +78,8 @@ html[data-scheme="light"] .a1-roof { --e: #D8DBE1; --s: #596173; --f: #C3CAD6; -
 .a1-run dd { margin: 0; font: 600 40px/1 var(--hs-disp); letter-spacing: -.04em; }
 .a1-run div[data-zero] dd { color: var(--hs-ink3); }
 .a1 #a1-odds { margin-top: 16px !important; }
+.a1-play { margin-top: 18px; } .a1-play .hs-row { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--hs-line); color: inherit; font: inherit; }
+.a1-play em { font: 600 15px/1.3 var(--hs-font); font-style: normal; color: var(--hs-acc); }
 .a1-goal { margin-top: 28px; }
 .a1-goal p:first-child { display: flex; align-items: baseline; gap: 8px; font: 400 16px/1.3 var(--hs-font); color: var(--hs-ink2); }
 .a1-goal b { font: 600 28px/1 var(--hs-disp); letter-spacing: -.03em; color: var(--hs-ink); }

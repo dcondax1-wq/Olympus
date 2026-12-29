@@ -96,9 +96,9 @@ export function standing(shop, log, mark, now, days = [0, 3, 7]) {
   const mine = log.filter((e) => e.id === shop.id), last = mine[mine.length - 1], today = local(now).day;
   if (mine.some((e) => e.k === 'no') || (isObj(mark) && NEVER.has(mark.s))) return { do: 'stop', word: 'Said no' };
   if (mine.some((e) => e.k === 'yes') || (isObj(mark) && mark.s === 'won')) return { do: 'client', word: 'Client' };
-  const wait = (day, w, o) => (day > today ? { do: 'wait', day, word: w + ' ' + dayWord(day, today) } : { do: 'call', ...o });
+  const wait = (day, w, o) => (day > today ? { do: 'wait', day, word: w + ' ' + dayWord(day, today), stage: o.stage, since: o.since } : { do: 'call', ...o });
   if (last && last.k === 'show') return { do: 'show', rank: 0, word: 'Wants to see it', since: local(last.t).day, stage: 'book' };
-  if (last && last.k === 'visit') return last.d > today ? { do: 'wait', day: last.d, word: 'Visit ' + dayWord(last.d, today) } : { do: 'show', rank: 0, word: 'Visit ' + dayWord(last.d || today, today), since: last.d || today, stage: 'visit' };
+  if (last && last.k === 'visit') return last.d > today ? { do: 'wait', day: last.d, word: 'Visit ' + dayWord(last.d, today), stage: 'visit', since: last.d } : { do: 'show', rank: 0, word: 'Visit ' + dayWord(last.d || today, today), since: last.d || today, stage: 'visit' };
   if (last && last.k === 'sent') return wait(plusWork(local(last.t).day, 2), 'Ask for the yes', { rank: 1, word: 'Ask for the yes', since: local(last.t).day, stage: 'ask' });
   if (last && last.k === 'later') return wait(plusWork(local(last.t).day, 1), 'Call back', { rank: 2, word: 'Call back', since: local(last.t).day, stage: 'back' });
   if (!last && isObj(mark) && WARM.has(mark.s)) return { do: 'show', rank: 0, word: 'Wants to see it', since: Number.isFinite(mark.t) ? local(mark.t).day : '', stage: 'book' };
@@ -108,10 +108,10 @@ export function standing(shop, log, mark, now, days = [0, 3, 7]) {
   const first = mine.find((e) => e.k === 'none'), lastDay = local(lastT).day; let next = plusDays(first ? local(first.t).day : lastDay, days[tries]); if (next <= lastDay) next = plusDays(lastDay, 1); while (free(next)) next = plusDays(next, 1);
   return wait(next, 'Try again', { rank: 4, word: `Try ${tries + 1} of ${days.length}`, since: lastDay, stage: 'again', n: tries + 1, of: days.length });
 }
-/** -> { due: the shops to call now, in order, all: every shop with its standing } */
+/** -> { due: the shops to call now, in order, all: every shop with its standing, play: who he is talking to, the nearest day first } */
 export function plan(shops, state, marks, now, days) {
   const { log } = parseLog(state), M = isObj(marks) ? marks : {}, all = shops.map((s, i) => ({ ...s, i, st: standing(s, log, M[s.id], now, days) }));
-  return { due: all.filter((s) => s.st.do === 'call' || s.st.do === 'show').sort((a, b) => a.st.rank - b.st.rank || a.i - b.i), all };
+  return { due: all.filter((s) => s.st.do === 'call' || s.st.do === 'show').sort((a, b) => a.st.rank - b.st.rank || a.i - b.i), all, play: all.filter((s) => s.st.do !== 'stop' && ['book', 'visit', 'ask', 'back'].includes(s.st.stage)).sort((a, b) => ((a.st.day || '') < (b.st.day || '') ? -1 : (a.st.day || '') > (b.st.day || '') ? 1 : 0) || (a.st.rank || 0) - (b.st.rank || 0)) };
 }
 
 // ---------------------------------------------------------------------------------------------- the weather: a real reason to call today

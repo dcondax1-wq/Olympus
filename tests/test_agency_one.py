@@ -68,6 +68,7 @@ o.fresh = due({}, {});
 o.none = [due(L(['b1', 'none', '2026-12-29T15:00:00Z']), {}), due(L(['b1', 'none', '2026-12-26T15:00:00Z']), {}, T('2026-12-28T16:00:00Z')), due(L(['b1', 'none', '2026-12-26T15:00:00Z']), {})];
 o.tries = [word(L(['b1', 'none', '2026-12-21T15:00:00Z'], ['b1', 'none', '2026-12-24T15:00:00Z'])), word(L(['b1', 'none', '2026-12-21T15:00:00Z'], ['b1', 'none', '2026-12-24T15:00:00Z'], ['b1', 'none', '2026-12-28T15:00:00Z'])), word(L(['b1', 'none', '2026-12-29T15:00:00Z']))];
 o.order = due(L(['d1', 'show', '2026-12-29T15:00:00Z'], ['a1', 'later', '2026-12-28T15:00:00Z']), {});
+o.play = C.plan(S, L(['d1', 'later', '2026-12-28T15:00:00Z'], ['b1', 'visit', '2026-12-28T15:01:00Z', '2026-12-31'], ['a1', 'none', '2026-12-29T15:00:00Z']), {}, NOW, TRY).play.map((s) => s.id + ':' + s.st.word);
 o.visit = [word(L(['b1', 'show', '2026-12-29T15:00:00Z'], ['b1', 'visit', '2026-12-29T15:01:00Z', '2026-12-30'])), due(L(['b1', 'visit', '2026-12-28T15:01:00Z', '2026-12-29']), {})[0], due(L(['b1', 'visit', '2026-12-28T15:01:00Z', 'junk']), {})[0]];
 o.sent = [due(L(['d1', 'sent', '2026-12-29T15:00:00Z']), {}), due(L(['d1', 'sent', '2026-12-24T15:00:00Z']), {})];
 o.no = [due(L(['b1', 'no', '2026-12-01T15:00:00Z']), {}), due({}, { b1: { s: 'dnc' }, a1: { s: 'notinterested' } })];
@@ -112,6 +113,7 @@ def core():
     check("b. the third try is the last one", o["tries"] == ["Try 3 of 3", "Three tries, no answer", "Try again Monday"], o["tries"])
     check("b. who wants to see it comes first, then the call back, then the new ones", o["order"] == ["d1:book", "a1:back", "b1:new"], o["order"])
     check("b. a visit waits for its day and is first in line on it", o["visit"] == ["Visit tomorrow", "b1:visit", "b1:visit"], o["visit"])
+    check("b. who he is talking to: call-backs and visits only, the nearest day first", o["play"] == ["d1:Call back", "b1:Visit Thursday"], o["play"])
     check("b. after he showed it: quiet for two working days, then ask for the yes, first in line", o["sent"][0] == ["b1:new", "a1:new"] and o["sent"][1][0] == "d1:ask", o["sent"])
     check("b. a no and a do-not-call are never shown again", o["no"] == [["a1:new", "d1:new"], ["d1:new"]], o["no"])
     check("b. marks from the other agency pages count", o["other_app"] == ["d1:book", "b1:new"], o["other_app"])

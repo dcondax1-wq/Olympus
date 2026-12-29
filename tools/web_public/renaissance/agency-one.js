@@ -10,7 +10,7 @@ const put = (k, v) => { try { if (v == null) localStorage.removeItem(k); else lo
 const el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const file = (u) => fetch(u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const MARKS = 'agency.leads.status.v1', SKY = 'agency.one.sky.v2', KIT = { rules: null, top: null, call: null };
-const S = { cfg: null, bot: null, shops: [], own: false, state: C.parseLog(get(C.KEY)), wx: { line: '', snow: 0, rain: 0 }, away: 0, due: [], all: [], i: 0, open: null, undo: null };
+const S = { cfg: null, bot: null, shops: [], own: false, state: C.parseLog(get(C.KEY)), wx: { line: '', snow: 0, rain: 0 }, away: 0, due: [], all: [], play: [], i: 0, open: null, undo: null };
 let roof = null;
 
 const marks = () => { try { return JSON.parse(get(MARKS) || '{}') || {}; } catch (_) { return {}; } };
@@ -24,7 +24,7 @@ function think(keep) {
   const id = keep || (S.due[S.i] && S.due[S.i].id), p = C.plan(S.shops, S.state, marks(), now(), S.cfg.try_days);
   S.nocheck = !KIT.top;
   if (KIT.top) { const no = KIT.top.doNotContact(get); S.broken = no.broken.length > 0; for (const s of p.all) if (KIT.top.blocked(s, { phone: s.phone }, no) && s.st.do !== 'client') s.st = { do: 'stop', word: 'Do not call' }; }
-  S.due = S.broken || S.nocheck ? [] : p.due.filter((s) => s.st.do !== 'stop'); S.all = p.all;
+  S.due = S.broken || S.nocheck ? [] : p.due.filter((s) => s.st.do !== 'stop'); S.all = p.all; S.play = S.broken || S.nocheck ? [] : p.play.filter((s) => s.st.do !== 'stop');
   const at = S.due.findIndex((s) => s.id === id); S.i = Math.max(0, Math.min(at >= 0 ? at : S.i, S.due.length - 1));
 }
 const cur = () => S.due[S.i] || null;
@@ -66,6 +66,7 @@ function paintRest() {
   const at = cur(), my = v.me, words = C.opener(at || { site: 'none' }, { stage: 'new' }, c, v);
   $('a1-open-words').replaceChildren(...words.map((t) => { const p = el('p'), i = t.indexOf(my + ' '); if (i < 0) { p.textContent = t; return p; } const b = el('button', '', my); b.type = 'button'; b.setAttribute('aria-label', 'Change your name'); b.onclick = () => { $('a1-me').hidden = false; $('a1-me-t').value = me(); $('a1-me-t').focus(); }; p.append(t.slice(0, i), b, t.slice(i + my.length)); return p; }));
   $('a1-run').replaceChildren(...[['Called', n.calls], ['Talked', n.talked], ['Want to see it', n.show], ['Clients', n.clients]].map(([k, x]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', x.toLocaleString('en-US'))); if (!x) d.dataset.zero = ''; return d; }));
+  $('a1-play').hidden = !S.play.length; $('a1-play').replaceChildren(...S.play.slice(0, 6).map((s) => { const b = el('button', 'hs-row'); b.type = 'button'; b.append(el('b', '', s.name), el('small', '', C.where(s)), el('em', '', s.st.word)); b.onclick = () => sheet(s); return b; }));
   const left = Math.max(0, c.calls_per_client - n.calls), days = C.plural(Math.ceil(left / c.day_goal), 'working day');
   $('a1-odds').textContent = n.clients ? `It took you ${C.plural(n.calls, 'call')} to get here.` : !left ? `That is more than the ${c.calls_per_client} calls the plan counted on. Change the first line you say, then keep going.` : n.calls ? `${C.plural(left, 'call')} to the ridge: ${days} at ${c.day_goal} a day.` : `The plan is about ${c.calls_per_client} calls for the first client: ${days} at ${c.day_goal} a day. That is a guess until you have your own numbers.`;
   $('a1-mrr').textContent = C.usd(g.mrr); $('a1-of').textContent = `a month, of ${C.usd(g.of)}`; $('a1-bar').style.width = g.pct + '%';
@@ -94,7 +95,7 @@ const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeU
 const samplePage = () => new URL(`../agency/demos/${S.cfg.sample.id}/`, location.href).href;
 function link(text, href, o = {}) { const a = el('a', 'hs-btn', text); a.href = href; if (o.main) a.dataset.main = ''; if (o.out) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }
 function sheet(s, practice) {
-  const c = S.cfg, st = s.st, show = st.do === 'show', book = st.stage === 'book', first = !show && (!st.stage || st.stage === 'new' || st.stage === 'again'), live = !practice && !!(S.time && S.time.ok), box = $('a1-call'); let fact = '';
+  const c = S.cfg, st = s.st, show = st.do === 'show' || st.stage === 'visit', book = st.stage === 'book', first = !show && (!st.stage || st.stage === 'new' || st.stage === 'again'), live = !practice && !!(S.time && S.time.ok), box = $('a1-call'); let fact = '';
   S.open = s; $('ac-name').textContent = practice ? 'Practice' : s.name; $('ac-sub').textContent = practice ? 'Read it out loud three times' : [C.where(s), C.siteWord(s, c).toLowerCase()].filter(Boolean).join(', ');
   const w = $('ac-when'); w.hidden = live || show || !!practice; w.textContent = !S.time ? 'Read it out loud before you call.' : `Calls open ${S.time.next}. Until then, read it out loud.`;
   const read = () => { const v = blanks(fact), P = C.opener(s, st, c, v).map((t) => el('p', '', t)); if (first) P.push(el('p', 'a1-cue', c.say.then)); $('ac-read').replaceChildren(...P);
@@ -145,7 +146,7 @@ function say(t, kind) {
 
 // ---------------------------------------------------------------------------------------------- the list
 function listSheet() {
-  const rows = S.all.map((s) => { const at = S.due.findIndex((d) => d.id === s.id), b = el(at >= 0 ? 'button' : 'div', 'hs-row'); if (at >= 0) { b.type = 'button'; if (s.st.rank < 3) b.dataset.on = ''; b.onclick = () => { $('a1-list').close(); S.i = at; paintShop(); paintRest(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; } b.append(el('b', '', s.name), el('small', '', [C.where(s), C.siteWord(s, S.cfg).toLowerCase()].filter(Boolean).join(', ')), el('em', '', s.st.word)); return b; });
+  const rows = S.all.map((s) => { const at = S.due.findIndex((d) => d.id === s.id), b = el(at >= 0 || S.play.includes(s) ? 'button' : 'div', 'hs-row'); if (at < 0 && S.play.includes(s)) { b.type = 'button'; b.onclick = () => { $('a1-list').close(); sheet(s); }; } if (at >= 0) { b.type = 'button'; if (s.st.rank < 3) b.dataset.on = ''; b.onclick = () => { $('a1-list').close(); S.i = at; paintShop(); paintRest(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; } b.append(el('b', '', s.name), el('small', '', [C.where(s), C.siteWord(s, S.cfg).toLowerCase()].filter(Boolean).join(', ')), el('em', '', s.st.word)); return b; });
   $('al-rows').replaceChildren(...rows); $('al-sub').textContent = S.all.length ? `${S.due.length} to call now, ${S.all.length} in all` : S.away ? `${S.away} names are on your private sheet` : 'Nobody on it yet';
   $('al-public').hidden = !S.own; $('al-file').parentElement.toggleAttribute('data-main', !S.shops.length); $('al-use').toggleAttribute('data-main', !!S.shops.length); $('al-err').textContent = ''; $('a1-list').showModal();
 }
