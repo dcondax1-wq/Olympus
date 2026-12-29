@@ -30,11 +30,12 @@ function think(keep) {
 const cur = () => S.due[S.i] || null;
 function paintShop(from) {
   const s = cur(), n = S.due.length, name = $('a1-name'), put4 = (k, who, why, go) => { $('a1-k').textContent = k; $('a1-fact').textContent = ''; $('a1-fact').hidden = true; name.textContent = who; name.dataset.len = 's'; $('a1-why').textContent = why; $('a1-go').textContent = go; };
+  const sheetless = !s && S.away && !S.nocheck && !S.broken; for (const [id, off] of [['a1-file', !sheetless], ['a1-get', !sheetless], ['a1-go', sheetless], ['a1-prev', !s], ['a1-next', !s]]) $(id).hidden = off;
   if (from && !calm) for (const x of [name, $('a1-fact'), $('a1-why')]) if (x.animate) x.animate([{ opacity: .1, transform: `translateX(${from * 14}px)` }, { opacity: 1, transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.22,.8,.24,1)' });
   $('a1-prev').disabled = S.i <= 0; $('a1-next').disabled = S.i >= n - 1;
   if (S.nocheck) return put4('Stopped', 'Open it again', 'The do-not-call check did not load, so nobody is shown.', 'Try again');
   if (S.broken) return put4('Stopped', 'Check your do-not-call list', 'A saved list on this phone cannot be read, so nobody is shown until it is fixed.', 'See the list');
-  if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `The next ${S.cfg.shops} are ready. Their names and numbers are in the bot's private file, not on the website.`, 'Open the call sheet');
+  if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `The next ${S.cfg.shops} are ready. Pick the file today.html that Claude sent you. On an iPhone look in Files, under Downloads.`, 'Open the call sheet');
   if (!s && S.shops.length) return put4('Nobody is due', 'You called everyone', 'The next ones come back on their own when a call is due.', 'See the list');
   if (!s) return put4('No list yet', 'Add your list', `Open the bot's call sheet or paste the ${S.cfg.shops} you want to call. They stay on this phone.`, 'Add your list');
   const K = { book: 'Wants to see it', visit: 'Show them today', ask: 'Ask for the yes', back: 'Call back', again: s.st.word };
@@ -44,17 +45,19 @@ function paintShop(from) {
   $('a1-why').textContent = C.why(s, s.st, S.wx, S.cfg, today());
   $('a1-go').textContent = s.st.stage === 'book' ? 'Pick the day' : s.st.do === 'show' ? 'Show them' : 'Call';
 }
-function turnTo(i) { const n = S.due.length; if (!n) return; const j = Math.max(0, Math.min(n - 1, i)), d = Math.sign(j - S.i); if (d) { S.i = j; if (S.undo) { S.undo = null; say(''); } paintShop(d); tick(); } }
+function turnTo(i) { const n = S.due.length; if (!n) return; const j = Math.max(0, Math.min(n - 1, i)), d = Math.sign(j - S.i); if (d) { S.i = j; if (S.undo) { S.undo = null; say(''); } paintShop(d); tick(); if (roof) roof.nudge(d); } }
 const paid = () => Number(S.bot && S.bot.money && S.bot.money.clients) || 0;
 
 // ---------------------------------------------------------------------------------------------- the roof: his calls, one shingle each
 /** what lies there: { n, n0, goal }. The ridge is reached = every course is full */
-function laid() { const r = C.roof(S.state, now(), S.cfg.calls_per_client); return { n: r.full ? FULL : r.n, n0: r.full ? FULL : r.n0, goal: r.full ? 0 : S.cfg.day_goal, full: r.full, calls: r.n }; }
+function laid() { const r = C.roof(S.state, now(), S.cfg.calls_per_client), kinds = []; for (const i of r.lit) kinds[i] = 1; return { n: r.full ? FULL : r.n, n0: r.full ? FULL : r.n0, goal: r.full ? 0 : S.cfg.day_goal, full: r.full, home: r.home, calls: r.n, kinds }; }
 function paintRoof(how) {
   const r = laid(), n = C.numbers(S.state, now(), paid()), left = S.cfg.calls_per_client - n.calls, box = $('a1-roof');
-  box.style.setProperty('--laid', (r.n / FULL).toFixed(3)); box.setAttribute('aria-label', r.full ? 'The roof is finished.' : `The roof: ${r.calls} of ${S.cfg.calls_per_client} shingles, one for every call. ${n.today} of ${S.cfg.day_goal} today.`);
-  $('a1-ridge').textContent = `Goal: first client in ${C.plural(left, 'call')}`; $('a1-ridge').hidden = left <= 0 || n.clients > 0 || r.n > FULL - 45;
-  if (!roof) return; if (how === 'lay') { roof.set({ n0: r.n0, goal: r.goal }); roof.lay(r.n, () => tick(18)); } else if (how === 'finish') { roof.finish(1900, () => { roof.set({ n0: FULL, goal: 0 }); tick(24); }); } else roof.set({ n: r.n, n0: r.n0, goal: r.goal });
+  box.setAttribute('aria-label', r.full ? 'The roof is finished.' : `The roof: ${r.calls} of ${S.cfg.calls_per_client} shingles, one for every call. ${n.today} of ${S.cfg.day_goal} today.`);
+  const mark = { 50: 'A quarter of the roof', 100: 'Half the roof', 150: 'Three quarters of the roof' }[r.calls]; box.dataset.at = r.home ? 'home' : r.calls >= 150 ? 'late' : r.calls >= 50 ? 'half' : 'bare';
+  $('a1-ridge').textContent = r.home ? 'The roof is on and the lights are on' : r.full ? 'You reached the ridge' : mark ? `${mark} is on` : n.calls ? `Goal: first client in ${C.plural(left, 'call')}` : 'Every call lays one shingle'; $('a1-ridge').hidden = !mark && !r.full && n.calls > 0 && (left <= 0 || n.clients > 0);
+  if (!roof) return; const all = { n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home };
+  if (how === 'lay' && !r.full) { roof.set(all); roof.lay(r.n, (nail) => tick(nail ? 6 : 18), { big: n.today === S.cfg.day_goal, mark: mark ? r.calls : 0 }); } else if (how) { tick(18); roof.finish(r.home ? 1900 : 1200, () => { roof.set({ n0: FULL, goal: 0 }); tick(24); }, r.home); } else roof.set({ ...all, n: r.n });
 }
 
 // ---------------------------------------------------------------------------------------------- the rest of the page: the same facts, in words
@@ -180,6 +183,8 @@ function hand() {
 function go() { if (S.nocheck) return location.reload(); const s = cur(); if (s) sheet(s); else listSheet(); }
 
 // ---------------------------------------------------------------------------------------------- the light on the roof: the real hour, the real sky
+/** the camera leans a little when he scrolls, or moves the mouse; never with reduced motion */
+function lean() { let x = 0, on = 0; const f = () => { on = 0; roof.lean(Math.max(0, Math.min(1, scrollY / Math.max(1, $('a1-hero').offsetHeight))), x); }, go = () => { if (!on) on = requestAnimationFrame(f); }; addEventListener('scroll', go, { passive: true }); if (matchMedia('(hover: hover)').matches) $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; go(); }); }
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
 function light() { if (roof) roof.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
@@ -201,7 +206,8 @@ async function start() {
   for (const d of D.querySelectorAll('dialog.a1-sheet')) { d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); }); }
   const use = (text, none) => { const shops = C.parseList(text); if (!shops.length) { $('al-err').textContent = none; return; } if (!put(C.LIST_KEY, JSON.stringify({ v: 1, t: now(), shops }))) { $('al-err').textContent = 'This phone did not save it. Private browsing is on.'; return; } $('al-text').value = ''; again(); };
   $('al-form').addEventListener('submit', (e) => { e.preventDefault(); use($('al-text').value, 'No name found in that text. Start each line with the name.'); });
-  $('al-file').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) use(f.size < 4e6 ? await f.text().catch(() => '') : '', 'No names and numbers found in that file. Pick the call sheet the bot made (today.html).'); });
+  const pick = async (e) => { const f = e.target.files[0], hero = e.target.id === 'a1-file-in', no = 'No names and numbers in that file. Pick the call sheet the bot made (today.html).'; e.target.value = ''; if (!f) return; use(f.size < 4e6 ? await f.text().catch(() => '') : '', no); if (hero && !S.shops.length) say(no, 'bad'); };
+  for (const id of ['al-file', 'a1-file-in']) $(id).addEventListener('change', pick); $('a1-get').onclick = listSheet;
   $('al-line').onclick = async () => { const b = $('al-line'); try { await navigator.clipboard.writeText(S.cfg.sheet_line); b.textContent = 'Copied. Paste it to Claude'; } catch (_) { b.textContent = 'Could not copy'; } };
   $('al-public').onclick = () => { put(C.LIST_KEY, null); again(); };
   new MutationObserver(light).observe(H, { attributes: true, attributeFilter: ['data-scheme', 'class'] });
@@ -209,7 +215,7 @@ async function start() {
   Promise.all([call, rules]).then(([c, r]) => { KIT.call = c; KIT.rules = c && r && r.trades && r.trades[S.cfg.hours] ? { ...r, trades: { ...r.trades, [S.cfg.hours]: { ...r.trades[S.cfg.hours], win: S.cfg.best || r.trades[S.cfg.hours].win } } } : null; hours(); sky(); });      // the law from the call app, the best hours from the trade's own file
   await new Promise((k) => { requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); });      // the browser shows the words before it draws
   roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden });
-  if (roof) { const r = laid(); roof.to({ n: r.n, n0: r.n0, goal: r.goal, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); }
+  if (roof) { const r = laid(); roof.to({ n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home, n: r.n, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); lean(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; paintShop(); paintRest(); $('a1-list').close(); scrollTo({ top: 0 }); }
 start();

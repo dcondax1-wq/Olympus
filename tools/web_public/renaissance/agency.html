@@ -55,7 +55,7 @@
 
   <main class="hs a1">
 
-    <!-- who to call, and why now, in the sky. Under it the roof: every call he logs lays one shingle, 15 make a row, 200 reach the ridge -->
+    <!-- who to call, and why now, in the sky. Under it the house: every call he logs lays one shingle, 15 make a row, 200 reach the ridge -->
     <header class="a1-hero" id="a1-hero">
       <div class="a1-sky" aria-hidden="true"><canvas id="a1-cv"></canvas></div>
       <div class="hs-top">
@@ -73,10 +73,12 @@
       <div class="a1-acts">
         <button type="button" class="hs-btn a1-turn" id="a1-prev" aria-label="Roofer before"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
         <button type="button" class="hs-btn" data-main id="a1-go">Call</button>
+        <label class="hs-btn a1-file" data-main id="a1-file" hidden>Open the call sheet<input type="file" id="a1-file-in" accept=".html,.htm,.txt,.csv,text/html,text/plain,text/csv"></label>
+        <button type="button" class="hs-btn a1-turn" id="a1-get" hidden>Get it</button>
         <button type="button" class="hs-btn a1-turn" id="a1-next" aria-label="Next roofer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
       </div>
-      <div class="a1-roof" id="a1-roof" role="img" aria-label="The roof"><span class="a1-ridge" id="a1-ridge" aria-hidden="true"></span></div>
-      <div class="a1-foot2"><span id="a1-day"></span><span id="a1-open"></span><span class="a1-note" id="a1-note" role="status" hidden></span></div>
+      <div class="a1-roof" id="a1-roof" role="img" aria-label="The roof"></div>
+      <div class="a1-foot2"><div class="a1-count"><span id="a1-day"></span><small id="a1-ridge"></small></div><span id="a1-open"></span><span class="a1-note" id="a1-note" role="status" hidden></span></div>
     </header>
 
     <!-- what he shows them -->

@@ -46,11 +46,12 @@ export function numbers(state, now, paid = 0) {
   return { today: calls.filter((e) => local(e.t).day === today).length, calls: calls.length, talked: ids((e) => TALKED.has(e.k)), show: ids((e) => ['show', 'visit', 'sent', 'yes'].includes(e.k)), clients: Math.max(paid, ids((e) => e.k === 'yes')) };
 }
 /** the roof: one shingle a call since the last client, `total` calls to the ridge. n = shingles that lie there, n0 = those from before today, full = the ridge is reached.
- *  A signed client finishes the roof whatever the count; the next call starts the next one. */
+ *  A signed client finishes the roof whatever the count (home = the lights are on); the next call starts the next one. lit = the calls that said "show me". */
 export function roof(state, now, total) {
   const { log } = parseLog(state), today = local(now).day, won = log.map((e) => e.k).lastIndexOf('yes'), after = new Set(log.slice(won + 1)), calls = callsOf(log).filter((e) => after.has(e)), n = calls.length;
-  if (!n) return { n: won >= 0 ? total : 0, n0: won >= 0 ? total : 0, full: won >= 0 };
-  const k = ((n - 1) % total) + 1; return { n: k, n0: Math.max(0, k - calls.filter((e) => local(e.t).day === today).length), full: k === total };
+  if (!n) return { n: won >= 0 ? total : 0, n0: won >= 0 ? total : 0, full: won >= 0, home: won >= 0, lit: [] };
+  const k = ((n - 1) % total) + 1, look = new Set(log.filter((e) => ['show', 'visit', 'sent'].includes(e.k)).map((e) => e.id + '|' + local(e.t).day));
+  return { n: k, n0: Math.max(0, k - calls.filter((e) => local(e.t).day === today).length), full: k === total, home: false, lit: calls.slice(n - k).flatMap((e, i) => (look.has(e.id + '|' + local(e.t).day) ? [i] : [])) };
 }
 
 // ---------------------------------------------------------------------------------------------- the shops
