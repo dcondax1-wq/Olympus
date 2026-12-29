@@ -156,3 +156,127 @@ body.hub-nogl .hub-fallback { z-index: 2; padding-left: 16px; padding-right: 16p
 body.hub.hub-nodata .hub-fallback { inset: calc(env(safe-area-inset-top, 0px) + 64px) 16px auto; width: fit-content; max-width: 360px; margin: 0 auto; padding: 8px 12px !important; border-radius: 12px; background: rgba(4, 6, 10, .86); color: #E8ECF2; font: 500 14px/20px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
 @media (min-width: 900px) { body.hub:not(.hub-crawl) .hub-card .hub-nav { position: sticky; bottom: 0; z-index: 6; margin: 8px -16px 0; padding: 0 16px; border-top: 1px solid var(--hub-hair); background: #0A0C10; }
   :root[data-theme="light"] body.hub:not(.hub-crawl) .hub-card .hub-nav { background: #FFFFFF; } }   /* on a computer the way to the next hub stays in sight, as on the phone */
+
+/* ==== n2-looks-b 12-29: THE FRAME. The picture is the page; the words stand under it (a phone, an iPad upright) or beside it (a computer), with no box
+   round them. Dark: black that comes up from below. Light: a bright room, and the picture is a dark window in it with round corners. The rules below
+   say `html body.hub.hub` so they win over the family sheets that load later. The Scout (hub-crawl) keeps its own page. */
+html body.hub.hub:not(.hub-crawl) { --fr-bg: #030407; --fr-solid: #07090D; --fr-side: 400px; background: var(--fr-bg); }
+:root[data-theme="light"] body.hub.hub:not(.hub-crawl) { --fr-bg: #EDF0F4; --fr-solid: #FFFFFF; --hub-hair: rgba(16, 19, 24, .1); --hub-dim: #4A5361; background: var(--fr-bg); }
+
+/* the first second: the hub's still picture, dim, until the view draws */
+.hub-first { position: absolute; left: 0; top: 0; width: 100%; height: var(--sheet-top, 66vh); object-fit: cover; opacity: .5; }
+.hub-stage canvas { transition: opacity .7s ease-out; }
+body.hub-wait:not(.hub-live, .hub-nogl) .hub-stage canvas { opacity: 0; }
+
+/* labels: one quiet chip, one hairline */
+.hub-leads { position: absolute; inset: 0; }
+.hub-leads svg { width: 100%; height: 100%; display: block; }
+.hub-leads path { stroke: rgba(236, 241, 248, .55); stroke-width: 1; stroke-linecap: round; }
+html body.hub.hub:not(.hub-crawl) .hub-tag { font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: 0; text-transform: none; transition: opacity .25s ease-out; }
+html body.hub.hub:not(.hub-crawl) .hub-tag i { font-style: normal; }
+
+/* the top line: back, the name, one small line under it (what it is, or how old, or the hint once), the light switch */
+html body.hub.hub:not(.hub-crawl) .hub-hint { margin: 0; opacity: 0; transition: opacity .2s ease-out; background: none; border: 0; padding: 0; max-width: calc(100vw - 124px); overflow: hidden; text-overflow: ellipsis; color: #E4E9F0; font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }
+html body.hub.hub:not(.hub-crawl) .hub-hint.is-on { opacity: 1; }
+html body.hub.hub:not(.hub-crawl) .hub-where { transition: opacity .35s ease-out .2s; color: rgba(228, 233, 240, .78); font: 500 13px/18px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+html body.hub.hub.hint-on:not(.hub-crawl) .hub-where { opacity: 0; transition-delay: 0s; transition-duration: .1s; }
+html body.hub.hub:not(.hub-crawl) .hub-back { color: #F1F4F8; background: none; border-color: transparent; }
+
+/* how old: words, not an alarm */
+html body.hub.hub:not(.hub-crawl) .hub-fresh { border: 0; padding: 0; min-height: 26px; color: var(--hub-dim); }
+html body.hub.hub:not(.hub-crawl) .hub-fresh:is(.is-stale, .is-aging) { --fr-c: #8A93A0; }
+
+html body.hub.hub:not(.hub-crawl) a.hub-scout { background: none; border: 0; border-radius: 0; box-shadow: inset 2px 0 0 color-mix(in srgb, var(--hub-acc-ink) 70%, transparent); }
+
+/* the words */
+html body.hub.hub:not(.hub-crawl) .hub-sheet { padding: 0; align-items: flex-end; }
+html body.hub.hub:not(.hub-crawl) .hub-card { background: none; border: 0; border-radius: 0; box-shadow: none; }
+html body.hub.hub:not(.hub-crawl) .hub-sheet::before { content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; background: var(--fr-bg); }
+html body.hub.hub:not(.hub-crawl) .hub-big { display: flex; align-items: baseline; justify-content: flex-start; flex: 1 1 auto; gap: 10px; text-align: left; font-size: 32px; line-height: 36px; font-weight: 600; letter-spacing: -.03em; }
+html body.hub.hub:not(.hub-crawl) .hub-big > span { flex: 0 0 auto; }
+html body.hub.hub:not(.hub-crawl) .hub-big small { display: block; flex: 0 1 auto; min-width: 0; margin: 0; max-width: none; text-align: left; font-size: 13px; line-height: 16px; color: var(--hub-dim); text-wrap: pretty; }
+html body.hub.hub:not(.hub-crawl) .hub-one { margin-top: 6px; min-height: 0; font-size: 16px; line-height: 23px; font-weight: 400; color: var(--hub-ink); }
+html body.hub.hub:not(.hub-crawl) .hub-one b { font-size: inherit; line-height: inherit; font-weight: 600; letter-spacing: 0; text-transform: none; vertical-align: baseline; }
+html body.hub.hub:not(.hub-crawl) .hub-scrub { margin-top: 4px; }
+html body.hub.hub:not(.hub-crawl) .hub-nav { background: none; border-top: 0; justify-content: flex-start; gap: 0; }
+html body.hub.hub:not(.hub-crawl) .hub-nav a { flex: 0 0 auto; padding: 0; min-height: 48px; font-size: 15px; color: var(--hub-dim); }
+html body.hub.hub:not(.hub-crawl) .hub-nav .hub-prev { width: 44px; justify-content: center; margin-left: -12px; }
+html body.hub.hub:not(.hub-crawl) .hub-nav a:last-child { flex: 1 1 0; min-width: 0; justify-content: flex-end; color: var(--hub-ink); font-weight: 600; }
+html body.hub.hub:not(.hub-crawl) .hub-nav a span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+html body.hub.hub:not(.hub-crawl) .fk-lab { background: none; border-color: transparent; color: #DCE2EA; padding: 0 8px; font-size: 14px; text-shadow: 0 1px 6px #000, 0 0 2px #000; }
+html body.hub.hub:not(.hub-crawl) .fk-lab[aria-pressed="true"] { color: #FFFFFF; text-decoration: underline; text-underline-offset: 6px; text-decoration-color: var(--hub-acc); text-decoration-thickness: 2px; }
+
+@media (max-width: 899px) {
+  html body.hub.hub:not(.hub-crawl) .hub-card { max-width: none; padding: 4px 20px 0; padding-left: calc(env(safe-area-inset-left, 0px) + 20px); padding-right: calc(env(safe-area-inset-right, 0px) + 20px); padding-bottom: calc(env(safe-area-inset-bottom, 0px) * .6); }
+  html body.hub.hub:not(.hub-crawl) .hub-top { padding-right: calc(env(safe-area-inset-right, 0px) + 8px); padding-left: calc(env(safe-area-inset-left, 0px) + 4px); }
+  html body.hub.hub:not(.hub-crawl) .hub-back { width: 44px; min-width: 44px; padding: 0 0 0 12px; gap: 14px; justify-content: flex-start; overflow: hidden; white-space: nowrap; }
+  html body.hub.hub:not(.hub-crawl) .hub-back svg { flex: none; width: 22px; height: 22px; }
+  /* the name stands in the top line, over the small one */
+  html body.hub.hub:not(.hub-crawl) .hub-card h1 { position: fixed; z-index: 1; left: 60px; right: 60px; top: calc(env(safe-area-inset-top, 0px) + 9px); margin: 0; text-align: center; font: 600 16px/21px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: -.01em; color: #F6F8FA; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 6px rgba(0, 0, 0, .8); }
+  html body.hub.hub:not(.hub-crawl) .hub-where { padding-top: 20px; height: 44px; line-height: 18px; }
+  html body.hub.hub:not(.hub-crawl) .hub-hint { top: calc(env(safe-area-inset-top, 0px) + 30px); }
+  html body.hub.hub:not(.hub-crawl) .hub-row { margin: 0; min-height: 36px; align-items: center; }
+  /* dark: black comes up from below, no edge */
+  html:not([data-theme="light"]) body.hub.hub:not(.hub-crawl) .hub-sheet::before { top: -64px; background: linear-gradient(180deg, rgba(3, 4, 7, 0) 0, rgba(3, 4, 7, .62) 40px, rgba(3, 4, 7, .92) 72px, #030407 112px); }
+  /* light: the picture is a window with a round lower edge */
+  :root[data-theme="light"] body.hub.hub:not(.hub-crawl, .hub-nogl) .hub-stage { clip-path: inset(0 0 calc(100% - var(--sheet-top, 66vh) + 6px) 0 round 0 0 26px 26px); }
+  :root[data-theme="light"] body.hub.hub:not(.hub-crawl) .hub-sheet::before { top: -6px; z-index: -2; background: none; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) .hub-one { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  /* folded: the age is in the top line; the graded chip and the rest wait behind More */
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) .hub-strip { display: none; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-nav { position: sticky; bottom: 0; margin: 0; padding: 0; }
+  html body.hub.hub:not(.hub-crawl) .hub-more { min-width: 80px; min-height: 48px; font-size: 15px; }
+  html body.hub.hub.sheet-open:not(.hub-crawl) .hub-card { background: var(--fr-solid); border-radius: 22px 22px 0 0; padding-top: 18px; box-shadow: 0 -1px 0 var(--hub-hair); }
+  html body.hub.hub.sheet-open:not(.hub-crawl) .hub-nav { background: var(--fr-solid); }
+}
+/* an iPad upright: the number and the sentence left, the controls right, on one line of sight */
+@media (min-width: 600px) and (max-width: 899px) {
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card { padding-left: 32px; padding-right: 32px; padding-bottom: 12px; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 40px; grid-template-rows: 48px; grid-auto-rows: auto; grid-auto-flow: row dense; align-items: start; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) > * { grid-column: 2; grid-row-end: span 2; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) > .hub-row { grid-column: 1; grid-row: 1; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) > .hub-one { grid-column: 1; grid-row: 2 / span 7; -webkit-line-clamp: 6; }
+  html body.has-fold.hub.hub:not(.hub-crawl) .hub-card:not(.is-open) > .hub-nav { grid-column: 1 / -1; grid-row: 9; }
+  html body.hub.hub:not(.hub-crawl) .hub-big { font-size: 40px; line-height: 44px; }
+  html body.hub.hub:not(.hub-crawl) .hub-one { font-size: 17px; line-height: 25px; }
+  html body.hub.hub:not(.hub-crawl) .hub-card h1 { font-size: 18px; }
+  html body.hub.hub.sheet-open:not(.hub-crawl) .hub-card { max-width: 720px; border-radius: 26px 26px 0 0; }
+}
+/* a computer, an iPad on its side: the words are a column of their own, the picture takes everything else */
+@media (min-width: 900px) {
+  html body.hub.hub:not(.hub-crawl) .hub-sheet { justify-content: flex-start; align-items: stretch; right: auto; top: 0; width: var(--fr-side); }
+  html body.hub.hub:not(.hub-crawl) .hub-card { display: flex; flex-direction: column; max-width: none; width: 100%; height: auto; max-height: none; margin-top: 64px; padding: 24px 24px 0 32px; }
+  html body.hub.hub:not(.hub-crawl) .hub-card > * { flex: 0 0 auto; }
+  html body.hub.hub:not(.hub-crawl) .hub-card h1 { font-size: 22px; line-height: 28px; letter-spacing: -.015em; }
+  html body.hub.hub:not(.hub-crawl) .hub-row { display: block; margin: 0; }
+  html body.hub.hub:not(.hub-crawl) .hub-big { margin-top: 16px; font-size: 48px; line-height: 52px; flex-wrap: wrap; row-gap: 2px; }
+  html body.hub.hub:not(.hub-crawl) .hub-big small { font-size: 14px; line-height: 20px; }
+  html body.hub.hub:not(.hub-crawl) .hub-one { margin-top: 16px; font-size: 17px; line-height: 26px; }
+  html body.hub.hub:not(.hub-crawl) .hub-scrub { margin-top: 12px; }
+  html body.hub.hub:not(.hub-crawl) .fk-lab { right: 96px; }
+  html body.hub.hub:not(.hub-crawl) .hub-card a.hub-scout { position: relative; top: auto; left: auto; right: auto; transform: none; width: auto; max-width: none; margin: 16px 0 8px; }
+  html:root body.hub.hub:not(.hub-crawl) .hub-card .hub-nav { margin: auto 0 0; padding: 12px 0 16px; background: linear-gradient(180deg, transparent, var(--fr-bg) 16px); }
+  html body.hub.hub:not(.hub-crawl) .hub-card .hub-kick { margin: 0 0 4px; }
+  html body.hub.hub:not(.hub-crawl) .hub-where { padding-left: calc(var(--fr-side) - 90px); }
+  html body.hub.hub:not(.hub-crawl) .hub-hint { left: calc(50% + var(--fr-side) / 2); top: calc(env(safe-area-inset-top, 0px) + 21px); max-width: 480px; }
+  html body.hub.hub:not(.hub-crawl) .hub-back { margin-left: 16px; color: var(--hub-ink); }
+  .hub-first { left: var(--card-r, 400px); width: calc(100% - var(--card-r, 400px)); height: 100%; object-fit: contain; }
+  html:not([data-theme="light"]) body.hub.hub:not(.hub-crawl) .hub-sheet::before { right: -160px; background: linear-gradient(90deg, #030407 0, rgba(3, 4, 7, .94) 60%, rgba(3, 4, 7, 0) 100%); }
+  :root[data-theme="light"] body.hub.hub:not(.hub-crawl, .hub-nogl) .hub-stage { clip-path: inset(12px 12px 12px var(--card-r, 400px) round 24px); }
+}
+@media (min-width: 1600px) and (min-height: 900px) { html body.hub.hub:not(.hub-crawl) { --fr-side: 420px; } html body.hub.hub:not(.hub-crawl) .hub-hint { left: calc(50% + var(--fr-side) / 2 - 60px); } }
+
+/* light: words on the picture stay light, words on the page are ink */
+:root[data-theme="light"] body.hub.hub:not(.hub-crawl) .hub-top { --thm-ink: #F1F4F8; --thm-line: rgba(255, 255, 255, .3); --thm-bg: rgba(8, 10, 14, .5); }
+:root[data-theme="light"] body.hub.hub:not(.hub-crawl) .hub-stage::after { background: linear-gradient(180deg, rgba(0, 0, 0, .45) 0, transparent 16%); }
+
+/* going to the next hub: the two pictures melt into each other in place, the words change with them. Nothing goes black in between */
+@media (prefers-reduced-motion: no-preference) {
+  body.hub .hub-stage { view-transition-name: hub-pic; }
+  body.hub .hub-sheet { view-transition-name: hub-words; }
+  body.hub .hub-top { view-transition-name: hub-line; }
+  ::view-transition-old(hub-pic) { animation-duration: .5s; animation-timing-function: ease-in; }
+  ::view-transition-new(hub-pic) { animation-duration: .5s; }
+  ::view-transition-group(hub-words), ::view-transition-group(hub-line), ::view-transition-group(hub-pic) { animation-duration: .25s; }
+}
+@media (prefers-reduced-motion: reduce) { .hub-stage canvas, html body.hub.hub:not(.hub-crawl) :is(.hub-hint, .hub-where, .hub-tag) { transition: none; } }

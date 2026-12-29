@@ -89,7 +89,7 @@ const HUB = {
       onPick(it) { if (it) S.go(it.i); },
       update(t, dt) { time.value = t; sel.value += (S.i - sel.value) * (dt ? 1 - Math.exp(-dt * 9) : 1); for (const g of tags) if (g.i != null) g.hide = Math.abs(g.i - S.i) < 2; },
     };
-    return filmed(B, { hw: 18.6, hh: 17.6, dist: 74, redraw: ctx.redraw });
+    return filmed(B, { hw: innerWidth < 900 ? 16.4 : 18.6, hh: 17.6, dist: 74, redraw: ctx.redraw });
   },
 };
 export default HUB;

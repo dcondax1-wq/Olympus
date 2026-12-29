@@ -28,7 +28,7 @@ body.hub-tradesky .hub-card, body.hub-graveyard .hub-card { background: var(--fk
 .bk-act[aria-pressed="true"] { border-color: var(--hub-acc); color: var(--hub-acc-ink); }
 :is(.bk-act, .bk-seg button, .bk-find input, .bk-hits button, .bk-causes button):focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; }
 body.sheet-open .bk-act { display: none; }
-@media (min-width: 900px) { .bk-act { position: fixed; left: auto; top: auto; right: 116px; bottom: 24px; } }
+@media (min-width: 900px) { .bk-act { position: fixed; left: auto; top: auto; right: 192px; bottom: 24px; } }
 /* graveyard: the search, its answers and the causes */
 .bk-find input { box-sizing: border-box; width: 100%; height: 48px; margin: 8px 0 0; padding: 0 16px; border-radius: 12px; border: 1px solid var(--hub-hair2); background: transparent; color: var(--hub-ink); font: 500 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-appearance: none; appearance: none; }
 .bk-find input::placeholder { color: var(--hub-dim); }

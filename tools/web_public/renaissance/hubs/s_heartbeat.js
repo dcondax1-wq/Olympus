@@ -287,7 +287,7 @@ const HUB = {
       },
       dispose() { tt.dispose(); },
     };
-    return filmed(B, { hw: 57, hh: 50, dist: 150, redraw: ctx.redraw });
+    return filmed(B, { hw: innerWidth < 900 ? 51 : 57, hh: 50, dist: 150, redraw: ctx.redraw });
   },
 };
 
