@@ -1,5 +1,5 @@
-"""S: bet size and stops for K8 at $55 and $500. 20,000 paths of 3 months (63 trading days, 5-day blocks), whole contracts, fee rounded up to the cent, $30 cap a bet. -> sizing.json
-python sizing.py HONEST_WIN_RATE   (the win rate on days nobody picked from, see REPORT)"""
+"""S: bet size and stops for K8 at $55 and $500. 20,000 paths of 3 months (63 trading days, 5-day blocks), whole contracts, fee rounded up to the cent, $30 cap a bet.
+python sizing.py HONEST_WIN_RATE NAME -> sizing_NAME.json. .642 goes_on = 52.1c mean price + the 12.1c edge of the new days; .572 cautious = 52.1c + 5.1c, March-July and the new days together"""
 import csv, json, sys, os
 import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from lib import *
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     for B0 in (55, 500):
         for rule in RULE:
             for sn in STOP: out[f"${B0} | {rule} | {sn}"] = {w: run(B0, rule, sn, w) for w in ("NEW repeats", "honest", "no edge")}
-    json.dump(out, open(HERE + "/sizing.json", "w"), indent=1)
+    json.dump(out, open(HERE + f"/sizing_{sys.argv[2]}.json", "w"), indent=1)
     print({k: v for k, v in out.items() if not isinstance(v, dict)}); print(f"{'':62s} mean$/mo mid$/mo 1in20 down off | honest ... | no edge ...")
     for k, v in out.items():
         if isinstance(v, dict): print(f"{k:62s}", " | ".join(f"{x['mean_month']:8.1f} {x['middle_month']:8.1f} {x['bad_1in20_month']:7.1f} {x['down_after_3m']:.2f} {x['switched_off']:.2f} {x['worst_fall_1in20']:6.0f}" for x in v.values()))

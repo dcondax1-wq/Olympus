@@ -171,7 +171,29 @@
   "SILVER 15:45": 0.09
  },
  "method check, Aug 10 - Sep 4": {
-  "GOLD: ladder price at 16:45 minus the 15-minute market's start price, bp": null,
-  "SILVER: ladder price at 16:45 minus the 15-minute market's start price, bp": null
+  "GOLD: ladder price at 16:45 minus the 15-minute market's start price, bp": {
+   "n": 13,
+   "middle": 0.72,
+   "typical_error": 0.94,
+   "worst": 3.23
+  },
+  "GOLD: 05:15-05:30 change on the ladder against the real one": {
+   "n": 16,
+   "correlation": 0.97,
+   "same_direction": 0.938,
+   "cents_per_bp": 0.403
+  },
+  "SILVER: ladder price at 16:45 minus the 15-minute market's start price, bp": {
+   "n": 11,
+   "middle": -0.56,
+   "typical_error": 1.66,
+   "worst": 2.78
+  },
+  "SILVER: 05:15-05:30 change on the ladder against the real one": {
+   "n": 16,
+   "correlation": 0.949,
+   "same_direction": 0.938,
+   "cents_per_bp": 0.225
+  }
  }
 }

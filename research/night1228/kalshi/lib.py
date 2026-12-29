@@ -3,7 +3,7 @@ import json, os, math, datetime as D, collections
 from zoneinfo import ZoneInfo
 from statistics import NormalDist
 import numpy as np
-K = os.environ.get("K1228", "/tmp/claude-0/s/415891830581/scratchpad/k"); HERE = os.path.dirname(os.path.abspath(__file__))
+K = os.environ.get("K1228", os.path.expanduser("~/k1228")); HERE = os.path.dirname(os.path.abspath(__file__))
 ET, LD, CN, UTC = ZoneInfo("America/New_York"), ZoneInfo("Europe/London"), ZoneInfo("Asia/Shanghai"), D.timezone.utc; ND = NormalDist()
 SER = "GOLD SILVER WTI BRENT NATGAS COPPER PLATINUM PALLADIUM INX".split()
 FIND, NEW = ("2026-08-03", "2026-11-18"), ("2026-11-19", "2026-12-28")

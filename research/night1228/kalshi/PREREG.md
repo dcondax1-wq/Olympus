@@ -81,3 +81,9 @@ day blocks redrawn, three worlds: NEW repeats, honest shrink from L, no edge. Sh
 - Leg by leg: gold 05:15 DOWN there (58% right of 60, t 2.05, p .02); gold 16:45 UP not (45% of 42, t -1.8); silver 16:45 UP not (47% of 38, t -1.4).
 - The verdict stands only if the ladder can see the evening move at all. Rule for the method check, set now: on Aug 10 - Sep 4 the ladder's 16:45 price must sit within 3 bp (gold)
   and 6 bp (silver) of the 15-minute market's own start price in the middle case, with no lean of more than 1.5 / 3 bp to one side. If it fails, the evening part becomes "could not be checked" instead of "not there".
+
+## Second read, 2026-12-28 22:58 ET
+- Method check PASSED on all four limits: gold typical error 0.94 bp, lean +0.72; silver 1.66 bp, lean -0.56 (13 and 11 evenings); the 05:15 change on the ladder has the same direction as the real one 94% of the time (32 mornings). So the verdict stands: **not there before**, Mar 25 - Jul 30 taken together. With gold's lean taken out it is zero (t -0.04), not negative.
+- AFTER the look, so a lead and not a test (`before_months.py`): March-June 40 right of 97 (41%), July 32 of 43 (74%). July is outside the friend's days.
+- Correction to Amendment 1: the settle was rounded to cents all along (`rules.json`), never to whole dollars, and the rule text did not change from April to August. A change of price source does not explain July.
+- Honest win rates for S, set before their results were read: "goes on" = 52.1c mean price + the new days' own 12.1c = 64.2%; "cautious" = 52.1c + 5.1c (March-July and the new days weighed by number of bets) = 57.2%.

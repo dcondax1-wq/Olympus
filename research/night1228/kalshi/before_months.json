@@ -1,0 +1,86 @@
+{
+ "as read: all, Mar 25 - Jul 30": {
+  "leg_days": 140,
+  "right": 72,
+  "share": 0.514,
+  "day_t": -0.32,
+  "days": 65
+ },
+ "as read: Mar - Jun": {
+  "leg_days": 97,
+  "right": 40,
+  "share": 0.412,
+  "day_t": -1.4,
+  "days": 47
+ },
+ "as read: April": {
+  "leg_days": 18,
+  "right": 9,
+  "share": 0.5,
+  "day_t": -0.95,
+  "days": 13
+ },
+ "as read: May": {
+  "leg_days": 29,
+  "right": 11,
+  "share": 0.379,
+  "day_t": -0.96,
+  "days": 15
+ },
+ "as read: June": {
+  "leg_days": 49,
+  "right": 20,
+  "share": 0.408,
+  "day_t": -0.41,
+  "days": 18
+ },
+ "as read: July": {
+  "leg_days": 43,
+  "right": 32,
+  "share": 0.744,
+  "day_t": 2.51,
+  "days": 18
+ },
+ "lean taken out: all, Mar 25 - Jul 30": {
+  "leg_days": 140,
+  "right": 69,
+  "share": 0.493,
+  "day_t": -0.04,
+  "days": 65
+ },
+ "lean taken out: Mar - Jun": {
+  "leg_days": 97,
+  "right": 38,
+  "share": 0.392,
+  "day_t": -1.15,
+  "days": 47
+ },
+ "lean taken out: April": {
+  "leg_days": 18,
+  "right": 9,
+  "share": 0.5,
+  "day_t": -0.82,
+  "days": 13
+ },
+ "lean taken out: May": {
+  "leg_days": 29,
+  "right": 11,
+  "share": 0.379,
+  "day_t": -0.85,
+  "days": 15
+ },
+ "lean taken out: June": {
+  "leg_days": 49,
+  "right": 18,
+  "share": 0.367,
+  "day_t": -0.23,
+  "days": 18
+ },
+ "lean taken out: July": {
+  "leg_days": 43,
+  "right": 31,
+  "share": 0.721,
+  "day_t": 2.66,
+  "days": 18
+ }
+}
