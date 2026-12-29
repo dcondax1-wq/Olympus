@@ -20,6 +20,25 @@ Open to taste, no source gives a number: how big a build-up, how fast an inducem
 - The open hours do matter: V4 (any time) is far worse than V1. The trap check helps a little (-$96 to -$25 a month). The 4-hour direction does not help.
 - An outside test points the same way: ripbacktest.com ran a sweep-and-return rule on NQ 2010-2019: 3,179 trades, profit factor 1.02 after costs, "buried".
 
+## Does LIT say to risk $250 every time? No (12-29 ~4:40 PM ET, `PREREG_RISK.md`, one reading, 24 lines)
+$250 was our own yardstick. No LIT source we read names a dollar amount; the one public LIT tool with numbers uses 1% of the account (0.5% in its own live paper run) and closes in parts, 50 / 30 / 20. Same trades, $ a month over all ten years:
+
+| Risk rule | V1 as taught | V2 enter at the break | V3 with the trap check |
+|---|---|---|---|
+| $250 every trade | -96 | +14 | -25 |
+| always 1 micro | -28 | -10 | -7 |
+| 1% of the balance | -91 | +10 | -29 |
+| 0.5% of the balance | -38 | +4 | -13 |
+| more on better setups ($125 / $250 / $500) | -176 | +29 | -94 |
+| stop to entry at 1R | +18 | +14 | +29 |
+| closed in parts 50 / 30 / 20 | -2 | +1 | -17 |
+| everything closed at 2R | -57 | -6 | -26 |
+
+- 0 of 24 PASS. Best: V3 with the stop moved to entry at 1R, positive in all three spans (+45 / +11 / +17 a month) but luck 33%: NOT PROVEN.
+- Setups with more LIT confirmations did not do better in V1 (0 / 1 / 2 confirmations: +0.13R / -0.05R / -0.11R).
+- The size only scales the result. What has to change is which trades are taken, so the next step is the teachers' own words.
+- `watch.py`: Google's Gemini takes public YouTube links itself (free, 8 hours of video a day). Built, tried on a stand-in, waits for the owner's free key as a Network secret. It asks every video the same 12 things, risk per trade and every worked trade included. The next test is written from those answers, once.
+
 ## Limits (honest)
 - **The videos were not watched.** YouTube asks this machine to prove it is not a robot, and that is not worked around. 34 LIT videos listed (`VIDEOS.md`); the words of one were readable on another site (JeaFx masterclass: a zone with equal highs or an unfilled gap behind it is bait; no sizes, times or results given). The rest comes from the authors' public tools, checklists, outlines, articles and the study-group notes.
 - A rule is not a person: a trader's eye could add something no rule here has. The way to find out is that trader's own dated trades, not another version of the rules.
