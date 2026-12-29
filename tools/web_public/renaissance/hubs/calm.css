@@ -165,6 +165,7 @@ html body.hub.hub:not(.hub-crawl) { --fr-bg: #030407; --fr-solid: #07090D; --fr-
 
 /* the first second: the hub's still picture, dim, until the view draws */
 .hub-first { position: absolute; left: 0; top: 0; width: 100%; height: var(--sheet-top, 66vh); object-fit: cover; opacity: .5; }
+@media (min-width: 600px) { body.hub-live .hub-first { opacity: 0; transition: opacity .18s linear; } }      /* the still picture is cut for a phone: on a bigger screen it leaves before the live one is in, so the two never show at once */
 .hub-stage canvas { transition: opacity .7s ease-out; }
 body.hub-wait:not(.hub-live, .hub-nogl) .hub-stage canvas { opacity: 0; }
 
