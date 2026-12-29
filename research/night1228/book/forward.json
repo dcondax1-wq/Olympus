@@ -1,0 +1,37 @@
+{
+ "kind": "book-forward",
+ "paper_only": true,
+ "start": "2026-12-29",
+ "through": "2026-12-22",
+ "sessions": 0,
+ "books": {
+  "B3": {
+   "rules": [
+    "O5",
+    "IBX",
+    "OD"
+   ],
+   "n": 0,
+   "wins": 0,
+   "net": 0.0,
+   "drawdown": -0.0,
+   "kill": -3950.0,
+   "status": "RUNNING",
+   "trades": []
+  },
+  "N3": {
+   "rules": [
+    "O5",
+    "IBX",
+    "NOISE"
+   ],
+   "n": 0,
+   "wins": 0,
+   "net": 0.0,
+   "drawdown": -0.0,
+   "kill": -4400.0,
+   "status": "RUNNING",
+   "trades": []
+  }
+ }
+}
