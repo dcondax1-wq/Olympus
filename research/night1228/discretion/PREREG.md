@@ -72,3 +72,14 @@ at least 70% of neighbours positive in 2021-25. Everything else is reported as i
 ## Report
 For S1-S3 and N: trades a week, win %, PF, net $, $ a month, worst drop, losing months, by year, 2026 halves, worst fills, one bar late, without the 10 best, ES, fresh Builder 50K eval at 1 MNQ
 (+$3,000, $2,000 end-of-day trailing, floor stops at +$100; 5-day blocks, one year) with the same trades with their average removed beside it. Every version counted.
+
+## Addendum 1 (after parts 1-3 were graded, written before these runs)
+The first-pass numbers of parts 1 and 2, the systems and the three practice rounds were seen. Now, each counted as a look, none can become a "pick" by itself:
+- a. The key moves into the repo; S1-S3 and N are re-run on ALL days (the headline table).
+- b. Practice orders with a coin flip for the side (entry, stop and target mirrored around the 10:30 price), 10,000 worlds; the same for only the market orders.
+- c. Is "go with it" really different from "fade it"? Per-day difference BREAK minus FADE and BREAK minus PULLBACK, both clocks, t and share of 5-day-block resamples above zero.
+- d. Noise-area money per day by read (13 contexts: open type, location, first range, IB width): best and worst context against 5,000 shuffles of the read between days.
+- e. The no-trade list: S2, S3 and N on days with a small first 30 minutes (< 0.25 ADR), a first hour over 1.4 x normal (from my own round-2 lesson), no side in control. Described, not filtered into a pick.
+- f. What the read does tell: rank correlation of the first range / IB with the range still to come and with the finished day's direction size.
+- g. Two books, 1 MNQ each: N + S2 and N + S3 (2 more versions): $, worst drop, eval, how often they are on opposite sides at the same time (one account would net them out).
+The playbook is S3 in words. It was fixed as S3 before the first run; S2 and N are shown beside it.
