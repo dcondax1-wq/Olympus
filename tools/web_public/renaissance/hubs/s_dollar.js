@@ -2,9 +2,9 @@
  * nq/hubs/dollar.json (tools/hubs/dollar_build.py) gives each day's pull: the market's move over 20 days times how NQ answered it in the 120 days before.
  * Pull up = the drop reaches for that magnet and grows spikes; pull down = it caves in there. The filings on the floor lie along the field the three pulls make.
  * The drop floats higher when NQ itself rose over those 20 days. Reads only that one market file. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
-import { GLSL, WVERT, polish, lines, filmed } from './filmkit.js?v=4';
-import { file, el, $, pct, sg, co, day, weekly, say, firstOpen, years, rows } from './cross_kit.js?v=1';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { GLSL, WVERT, polish, lines, filmed } from './filmkit.js?v=5';
+import { file, el, $, pct, sg, co, day, weekly, say, firstOpen, years, rows } from './cross_kit.js?v=2';
 
 const PHONE = innerWidth < 900, TAU = Math.PI * 2, K = ['usd', 'yen', 'oil'], NAME = ['Dollar', 'Yen', 'Oil'], HEX = ['#7FE8D2', '#FF9AA8', '#AAB2FF'];
 const COL = [[0.10, 0.80, 0.62], [1.0, 0.24, 0.34], [0.32, 0.38, 1.0]], RM = 7.5, FLOOR = -4.4;
@@ -136,7 +136,7 @@ const hub = {
         const i = Math.round(st.i); if (i !== seen) { seen = i; nqT.el.querySelector('i').textContent = sg(r[8]); nqT.w = null; mt.forEach((m, k) => { m.el.querySelector('i').textContent = sg(r[4 + k]); m.w = null; }); K.forEach((k, j) => put('s_' + k, sg(r[4 + j]))); put('big', pct(r[7])); put('bigK', i === N - 1 ? 'of NQ\'s days explained' : 'explained, ' + day(r[0]));
           const a = [0, 1, 2].reduce((x, y) => (Math.abs(r[4 + y]) > Math.abs(r[4 + x]) ? y : x)), v = r[4 + a];
           say(i === N - 1 ? d.one : 'On ' + day(r[0]) + ' ' + ['the dollar', 'the yen', 'oil'][a] + ' pulled hardest: worth about ' + Math.abs(v).toFixed(1) + '% ' + (v > 0 ? 'up' : 'down') + ' in NQ over 20 days. NQ itself ' + (r[8] >= 0 ? 'rose ' : 'fell ') + Math.abs(r[8]).toFixed(1) + '%.'); }
-      } }, { redraw: ctx.redraw, dist: 46, hw: PHONE ? 10.1 : 14, hh: PHONE ? 9 : 8.4 });
+      } }, { redraw: ctx.redraw, dist: 46, hw: PHONE ? 9.7 : 14, hh: PHONE ? 9 : 8.4 });
   },
 };
 boot(hub);

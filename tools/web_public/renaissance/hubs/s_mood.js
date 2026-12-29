@@ -4,7 +4,7 @@
  *   leans risk-off -> a sharp spike, red, longer = stronger (fear is pointed, calm is round)
  * The ring is the last year of evenings: bars up = risk-on, down = risk-off; the thin line is what NQ itself did over the same five days.
  * Votes use only values already published that evening. The metal's fine ripple is the one ambient motion. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { COL, HEX, day, list, reach, jumps, toggle } from './wm.js?v=1';
 
@@ -120,7 +120,7 @@ const hub = {
     toggle('Labels', (on) => { all = on; ctx.redraw(); });
     const cam = new THREE.Vector3();
     return {
-      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: { w: 3.95, h: 4.1 }, passes: [new Grade({ exposure: 1.05, vignette: 0.28 })],
+      scene, camera, target: new THREE.Vector3(0, 0, 0), tags, picks, frame: innerWidth < 900 ? { w: 3.75, h: 4.1 } : { w: 3.95, h: 4.1 }, passes: [new Grade({ exposure: 1.05, vignette: 0.28 })],
       update(t, dt) {
         U.uT.value = dt ? t : 0; const k = dt ? 1 - Math.exp(-dt * 5) : 1, g = dt ? H.ease((t - 0.3) / 1.6) : 1;
         if (turn.angleTo(turnTo) > 0.001) { turn.slerp(turnTo, k); for (let i = 0; i < 12; i++) dirOf[i].copy(base[i]).applyQuaternion(turn); }

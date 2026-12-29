@@ -1,0 +1,302 @@
+{
+ "R1": {
+  "name": "Fisher ACD A",
+  "trades": 1186,
+  "days_traded_pct": 92,
+  "rule_makes": 24.26,
+  "M": {
+   "random_makes": 3.58,
+   "p": 0.003
+  },
+  "SD": {
+   "random_makes": 0.93,
+   "p": 0.002
+  },
+  "SS": {
+   "random_makes": 37.18,
+   "p": 0.998
+  },
+  "LS": {
+   "random_makes": 4.74,
+   "p": 0.015
+  },
+  "LR": {
+   "random_makes": 1.19,
+   "p": 0.002
+  },
+  "BS": {
+   "random_makes": 2.95,
+   "p": 0.005
+  }
+ },
+ "R2": {
+  "name": "Dual Thrust",
+  "trades": 269,
+  "days_traded_pct": 21,
+  "rule_makes": 50.1,
+  "M": {
+   "random_makes": -1.86,
+   "p": 0.001
+  },
+  "SD": {
+   "random_makes": 1.37,
+   "p": 0.012
+  },
+  "SS": {
+   "random_makes": 158.05,
+   "p": 1.0
+  },
+  "LS": {
+   "random_makes": 1.19,
+   "p": 0.002
+  },
+  "LR": {
+   "random_makes": 2.01,
+   "p": 0.002
+  },
+  "BS": {
+   "random_makes": 1.0,
+   "p": 0.002
+  }
+ },
+ "R3": {
+  "name": "Trend day after first hour",
+  "trades": 189,
+  "days_traded_pct": 15,
+  "rule_makes": 39.76,
+  "M": {
+   "random_makes": -7.23,
+   "p": 0.075
+  },
+  "SD": {
+   "random_makes": -4.32,
+   "p": 0.04
+  },
+  "SS": {
+   "random_makes": 40.93,
+   "p": 0.723
+  },
+  "LS": {
+   "random_makes": 7.07,
+   "p": 0.214
+  },
+  "LR": {
+   "random_makes": 0.7,
+   "p": 0.115
+  },
+  "BS": {
+   "random_makes": 4.3,
+   "p": 0.207
+  }
+ },
+ "R4": {
+  "name": "New extreme at lunch",
+  "trades": 558,
+  "days_traded_pct": 43,
+  "rule_makes": 15.78,
+  "M": {
+   "random_makes": 2.68,
+   "p": 0.088
+  },
+  "SD": {
+   "random_makes": 9.37,
+   "p": 0.257
+  },
+  "SS": {
+   "random_makes": 113.7,
+   "p": 1.0
+  },
+  "LS": {
+   "random_makes": 0.21,
+   "p": 0.07
+  },
+  "LR": {
+   "random_makes": 0.93,
+   "p": 0.037
+  },
+  "BS": {
+   "random_makes": 1.63,
+   "p": 0.11
+  }
+ },
+ "R5": {
+  "name": "Lunch-range break",
+  "trades": 967,
+  "days_traded_pct": 75,
+  "rule_makes": 5.64,
+  "M": {
+   "random_makes": -1.0,
+   "p": 0.134
+  },
+  "SD": {
+   "random_makes": 0.43,
+   "p": 0.282
+  },
+  "SS": {
+   "random_makes": 115.33,
+   "p": 1.0
+  },
+  "LS": {
+   "random_makes": -1.36,
+   "p": 0.075
+  },
+  "LR": {
+   "random_makes": 1.56,
+   "p": 0.277
+  },
+  "BS": {
+   "random_makes": -2.42,
+   "p": 0.07
+  }
+ },
+ "R6": {
+  "name": "London into New York",
+  "trades": 448,
+  "days_traded_pct": 35,
+  "rule_makes": 23.29,
+  "M": {
+   "random_makes": 15.11,
+   "p": 0.641
+  },
+  "SD": {
+   "random_makes": 4.66,
+   "p": 0.324
+  },
+  "SS": {
+   "random_makes": 7.67,
+   "p": 0.319
+  },
+  "LS": {
+   "random_makes": 17.99,
+   "p": 0.616
+  },
+  "LR": {
+   "random_makes": 0.25,
+   "p": 0.247
+  },
+  "BS": {
+   "random_makes": 13.69,
+   "p": 0.569
+  }
+ },
+ "R7": {
+  "name": "Keltner break, 1-hour",
+  "trades": 627,
+  "days_traded_pct": 49,
+  "rule_makes": 32.66,
+  "M": {
+   "random_makes": -0.17,
+   "p": 0.004
+  },
+  "SD": {
+   "random_makes": 4.32,
+   "p": 0.045
+  },
+  "SS": {
+   "random_makes": 86.96,
+   "p": 1.0
+  },
+  "LS": {
+   "random_makes": 4.65,
+   "p": 0.022
+  },
+  "LR": {
+   "random_makes": 1.49,
+   "p": 0.007
+  },
+  "BS": {
+   "random_makes": 4.77,
+   "p": 0.017
+  }
+ },
+ "R8": {
+  "name": "Prior-week high/low break",
+  "trades": 269,
+  "days_traded_pct": 21,
+  "rule_makes": 17.57,
+  "M": {
+   "random_makes": 12.02,
+   "p": 0.195
+  },
+  "SD": {
+   "random_makes": 12.95,
+   "p": 0.125
+  },
+  "SS": {
+   "random_makes": 69.34,
+   "p": 0.998
+  },
+  "LS": {
+   "random_makes": -2.33,
+   "p": 0.027
+  },
+  "LR": {
+   "random_makes": 0.82,
+   "p": 0.037
+  },
+  "BS": {
+   "random_makes": 7.44,
+   "p": 0.107
+  }
+ },
+ "R9": {
+  "name": "Dalton acceptance",
+  "trades": 896,
+  "days_traded_pct": 69,
+  "rule_makes": 15.47,
+  "M": {
+   "random_makes": 2.2,
+   "p": 0.104
+  },
+  "SD": {
+   "random_makes": 1.29,
+   "p": 0.092
+  },
+  "SS": {
+   "random_makes": 48.95,
+   "p": 1.0
+  },
+  "LS": {
+   "random_makes": 5.92,
+   "p": 0.14
+  },
+  "LR": {
+   "random_makes": 1.79,
+   "p": 0.06
+  },
+  "BS": {
+   "random_makes": 5.36,
+   "p": 0.145
+  }
+ },
+ "R10": {
+  "name": "VWAP 2-sigma break",
+  "trades": 1151,
+  "days_traded_pct": 89,
+  "rule_makes": 5.38,
+  "M": {
+   "random_makes": 3.7,
+   "p": 0.498
+  },
+  "SD": {
+   "random_makes": 2.69,
+   "p": 0.387
+  },
+  "SS": {
+   "random_makes": 26.11,
+   "p": 1.0
+  },
+  "LS": {
+   "random_makes": 3.67,
+   "p": 0.429
+  },
+  "LR": {
+   "random_makes": 1.16,
+   "p": 0.242
+  },
+  "BS": {
+   "random_makes": 3.43,
+   "p": 0.367
+  }
+ }
+}

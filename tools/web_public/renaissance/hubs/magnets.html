@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="../theme.js?v=17"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<script src="../theme.js?v=18"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,16 +16,16 @@
 <link rel="modulepreload" href="../../jarvis/three.module.min.js">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
-<link rel="stylesheet" href="hubs.css?v=6">
-<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="hubs.css?v=7">
+<link rel="stylesheet" href="calm.css?v=4">
 <link rel="stylesheet" href="filmkit.css?v=2">
 <link rel="stylesheet" href="price.css?v=1">
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
 </head>
-<!-- DATA HUB magnets (wave 12-26, d-profile): old NQ highs, lows and gaps as the field lines of a magnet (nq/hubs/magnets.json,
-     tools/hubs/magnets_build.py). A loop leaves price on the day a level was made and lands on the day price came back. -->
+<!-- DATA HUB magnets (wave 12-26, d-profile): old NQ highs, lows and gaps as ring magnets on a steel rod (nq/hubs/magnets.json,
+     tools/hubs/magnets_build.py). A ring floats at its price; the lit part of its rim is the chance of a visit within a week. -->
 <body class="t-obsidian hub hub-magnets fk" style="--hub-acc: #7FE3E8; --hub-acc-l: #0B6A72">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D field lines around the NQ price line: each loop joins the day a high, low or gap was made to the day price came back to it; open lines are still waiting"></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Ring magnets floating on a steel rod: each ring is a price NQ has not been back to, at its real height; the white blade is price now, and the lit part of a rim is the chance of getting there within a week"></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -33,12 +33,12 @@
   <span class="hub-where">Untouched levels</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · tap a bright end</p>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a ring</p>
 <section class="hub-sheet" aria-label="What you are looking at">
   <div class="hub-card">
     <p class="hub-kick">NQ futures · Oct 2021 to <span data-k="asof">—</span></p>
     <div class="hub-row"><h1>Price magnets</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">came back within a week</small></p></div>
-    <p class="hub-cap">The bright wire is NQ's price. Every loop leaves it on the day a high, low, gap or busiest price was made and lands on the day price came back. Wide loops waited longest. Lines that run free to the right edge have not been touched yet.</p>
+    <p class="hub-cap">The white blade is NQ's price now. Every ring is an old high, low, gap or busiest price it has not been back to, at its real height. The further round the front of a ring is lit, the better the odds price gets there within a week. Press play and the rings go as price reaches them.</p>
     <ul class="hub-stats">
       <li class="c-a"><b data-k="near">—</b><span data-k="nearK">Closest untouched</span></li>
       <li><b data-k="open">—</b><span>Still untouched</span></li>
@@ -58,6 +58,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_magnets.js?v=2"></script>
+<script type="module" src="s_magnets.js?v=3"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 /* Titans (wave 12-26, d-mega). A cutaway: each giant company is a glass tower. Height = a year of sales, the lit floors at the bottom = what
  * it kept (net income), the glowing foundation under the ground = what it spent on buildings and equipment. One scale for everything, a floor
  * line every 25 billion dollars. The slider walks the quarters from 2017. Data: nq/hubs/titans.json (tools/hubs/titans_build.py, SEC filings). */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
-import { GLSL, polish, lines, segs, filmed, labelsOn } from './filmkit.js?v=4';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { GLSL, polish, lines, segs, filmed, labelsOn } from './filmkit.js?v=5';
 
 const K = 0.125, FLOOR = 25, S = 6.4;            // scene units per billion; billions per floor; half width of a tower
 const bn = (x) => (x == null ? '—' : Math.abs(x) >= 100 ? H.int(x) : H.pts(x, Math.abs(x) < 10 ? 1 : 0)).replace('-', '−');

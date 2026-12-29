@@ -5,7 +5,7 @@
  * outside host. A file that did not load is said to be missing; nothing is guessed. Safari 16: no lookbehind. */
 
 /* MFFU's Rapid EOD 25K rules are not in a file of the site: copied from research/lit/mffu_rules.json rapid_eod_25k (tests/test_jarvis_reach.mjs compares) */
-import { botStart } from './now.js?v=8';
+import { botStart } from './now.js?v=9';
 export const RAPID25 = { split: 0.9, payout_min: 500, buffer: 1100, next_since: 250, eval_best_day: 0.3, inactivity_days: 7, checked: '2026-12-02' };
 
 export function createFacts(C) {
@@ -107,7 +107,7 @@ export function createFacts(C) {
     ['z_keepsize', (n) => / keep ?-?alives? /.test(n) && / (size|how big|how many|contracts?|micros?|how much|risk) /.test(n) && !/ (accounts?|days?|left) /.test(n),
       async () => { const W = await world(); return out('1 micro (MNQ), in and out in about 2 minutes, on each account that needs it. About $2 a point.', from('The goals file', obj(W.goals).updated), 'mffu'); }],
     ['z_answerby', (n) => / (when|by when|deadline|how long|what day) /.test(n) && / (answer|decide|say yes|let you know|tell you|tell claude|make up my mind|decision) /.test(n) && / (atlas|trading|jan|january|back on|it|decide|by) /.test(n) && !/ (fed|fomc|rate|rates|news) /.test(n),
-      async () => { const j = await get('business/decisions.json'), x = arr(obj(j).todo).find((t) => t.ask); return x ? out(`${x.what} Tell Claude by ${x.by}. ${x.why}`, from('Your decisions', j.updated), 'plan') : null; }],
+      async () => { const j = await get('business/decisions.json'), x = arr(obj(j).todo).find((t) => t.ask); return x ? out(`${x.what} Tell Claude${/\d/.test(x.by || '') ? ' by ' + String(x.by).replace(/^by /i, '') : ''}. ${x.why}`, from('Your decisions', j.updated), 'plan') : null; }],
     /* payouts */
     ['z_askat', (n) => / (what balance|what number|how much (more|profit)|how far|at what) /.test(n) && / (before|until|til|till|to) /.test(n) && / (request|ask for|asking|withdraw|cash out|take money|pull money|get money) /.test(n) && !/ (50 ?k|zlarior|rapid|rapids) /.test(n),
       async () => { const W = await world(), r = W.rows.find((x) => x.key === 'atlas'); return r && r.funded ? out(`${r.name} can ask at $1,350 of profit (MFFU shows it from $0): $250 the first time. It is at ${usd(r.bal, true)}, so ${usd(r.go)} to go.`, acctSrc(W), 'payouts') : null; }],

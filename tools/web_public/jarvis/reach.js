@@ -20,9 +20,9 @@
  * Plain ES2020 (iPhone Safari 16: no regex lookbehind), no DOM. */
 
 import { createConnect, parseWhen, stamp, ago, usd as usdc, sayOf, dname, etParts, addDays } from './connect.js?v=12';
-import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=8';
-import { createFacts, RAPID25 } from './reach-facts.js?v=4';
-import { canon, createKnow, fits as why } from './know.js?v=4';
+import { createNow, safe, sentences, accountsIn, needs, oddsOf } from './now.js?v=9';
+import { createFacts, RAPID25 } from './reach-facts.js?v=5';
+import { canon, createKnow, fits as why } from './know.js?v=5';
 import { createThinker } from './think.js?v=3';
 /** does this reply have the kind of thing he asked for? true / false, for chain.js (every module's reply); why() says the reason in words */
 export const fits = (q, r) => why(q, r) === true;
@@ -121,12 +121,16 @@ const T = [
   ['chips', 'data', 'Chip cycle', 'renaissance/hubs/chips.html', ['chip cycle page', 'chip makers page', 'semiconductor page'], ['chips'], ['nq/hubs/chips.json'], "the chip makers' sales, stock on hand and spending"],
   ['closemath', 'data', 'Close math', 'renaissance/hubs/closemath.html', ['close math page', 'sales math page'], ['closemath'], ['nq/hubs/closemath.json'], 'from calls to website clients to dollars a month'],
   ['cryptopulse', 'data', 'Crypto pulse', 'renaissance/hubs/cryptopulse.html', ['crypto pulse page', 'crypto page', 'bitcoin page'], ['crypto', 'bitcoin'], ['nq/hubs/cryptopulse.json'], 'bitcoin and ether against NQ, together or apart', 'H'],
+  ['cash', 'data', 'Money soon', 'renaissance/hubs/cash.html', ['money soon page', 'quick cash page', 'fast money page'], ['money soon', 'quick cash'], ['nq/hubs/cash.json'], 'real ways to get cash in 7, 30 and 60 days'],
+  ['smallacct', 'data', 'Small accounts', 'renaissance/hubs/smallacct.html', ['small accounts page', 'small balance page'], ['small accounts', 'small prop accounts'], ['nq/hubs/smallacct.json'], 'one dollar into each small account, and what comes back'],
+  ['btcclock', 'data', 'Bitcoin clock', 'renaissance/hubs/btcclock.html', ['bitcoin clock page', 'bitcoin hours page'], ['bitcoin clock', 'bitcoin hours'], ['nq/hubs/btcclock.json'], 'which hour and weekday matters for bitcoin, with luck marked'],
+  ['metals', 'data', 'The pull', 'renaissance/hubs/metals.html', ['gold and oil page', 'metals page'], ['the pull', 'metals and oil'], ['nq/hubs/metals.json'], 'gold, oil and copper, and how hard the funds lean on each'],
   ['daydna', 'data', 'Day DNA', 'renaissance/hubs/daydna.html', ['day dna page'], ['daydna'], ['nq/hubs/daydna.json'], 'when the high and the low of the day form'],
   ['dollar', 'data', 'The dollar', 'renaissance/hubs/dollar.html', ['the dollar page', 'dollar index page'], ['dollar'], ['nq/hubs/dollar.json'], 'the dollar, the yen and oil pulling at NQ', 'H'],
   ['economy', 'data', 'Economy engine', 'renaissance/hubs/economy.html', ['economy page', 'economy hub'], ['economy'], ['nq/hubs/economy.json'], 'jobs, inflation and growth as one machine'],
   ['engine', 'data', 'Engine room', 'renaissance/hubs/engine.html', ['engine room page', 'nq weights page'], ['engine room'], ['nq/hubs/engine.json'], 'the 15 biggest stocks that pull NQ, as pistons'],
   ['evals', 'data', 'Eval machine', 'renaissance/hubs/evals.html', ['eval machine page', 'eval simulator', 'try machine'], ['eval machine'], ['nq/hubs/evals.json'], '10,000 made-up tries at an MFFU eval, with sliders'],
-  ['expiry', 'data', 'Expiry days', 'renaissance/hubs/expiry.html', ['expiry page', 'opex page', 'expiry tower'], ['expiry', 'opex'], ['nq/hubs/expiry.json'], 'expiry, month end and holidays, with luck marked'],
+  ['expiry', 'data', 'Expiry record', 'renaissance/hubs/expiry.html', ['expiry page', 'opex page', 'expiry tower', 'expiry days'], ['expiry', 'opex'], ['nq/hubs/expiry.json'], 'expiry, month end and holidays, with luck marked'],
   ['fedvoice', 'data', 'Fed voice', 'renaissance/hubs/fedvoice.html', ['fed voice page', 'fed speech page'], ['fedvoice'], ['nq/hubs/fedvoice.json'], 'what the central bank says, and how its tone shifts', 'H'],
   ['flood', 'data', 'Flood of money', 'renaissance/hubs/flood.html', ['money supply page', 'flood page'], ['money supply'], ['nq/hubs/flood.json'], 'money supply and the Nasdaq since 1971'],
   ['graveyard', 'data', 'The graveyard', 'renaissance/hubs/graveyard.html', ['graveyard page', 'strategy graveyard'], ['graveyard'], ['nq/hubs/graveyard.json'], 'every idea that was tested, and why it died'],
@@ -211,10 +215,11 @@ const T = [
 ];
 const link = (href, label) => ({ href: SITE + href, label });
 /* the hubs whose data file holds the finding (hub() in the pack). No headline in the file -> the sentence here, from the same numbers the page prints */
-const HUBS = ['auctions', 'barrel', 'bigmoney', 'bubble', 'canyon', 'chips', 'closemath', 'cryptopulse', 'daydna', 'dollar', 'economy', 'engine', 'evals', 'expiry', 'fedvoice', 'flood', 'graveyard', 'headlines', 'heartbeat', 'insiders', 'localmap', 'magnets', 'margin', 'mood', 'newbiz', 'oddsboard', 'opening', 'overnight', 'power', 'release', 'river', 'roundnum', 'seasons', 'shortside', 'skyline', 'storm', 'stress', 'tide', 'titans', 'localtrades', 'tradesky', 'wallet', 'web', 'worldclock'];
+const HUBS = ['auctions', 'barrel', 'bigmoney', 'bubble', 'canyon', 'chips', 'closemath', 'cryptopulse', 'btcclock', 'cash', 'metals', 'smallacct', 'daydna', 'dollar', 'economy', 'engine', 'evals', 'expiry', 'fedvoice', 'flood', 'graveyard', 'headlines', 'heartbeat', 'insiders', 'localmap', 'magnets', 'margin', 'mood', 'newbiz', 'oddsboard', 'opening', 'overnight', 'power', 'release', 'river', 'roundnum', 'seasons', 'shortside', 'skyline', 'storm', 'stress', 'tide', 'titans', 'localtrades', 'tradesky', 'wallet', 'web', 'worldclock'];
 const ymdOf = (v) => { const t = String(v || ''), m = /^(\d{4})(?:-(\d\d))?$/.exec(t); if (m) return new Date(Date.UTC(+m[1], m[2] ? +m[2] : 12, 0)).toISOString().slice(0, 10); if (/^\d{4}-\d\d-\d\d/.test(t)) return t; const d = Date.parse(t); return /[a-z]/i.test(t) && Number.isFinite(d) ? new Date(d).toISOString() : t; };
 const sg1 = (v) => (v > 0 ? '+' : '') + v.toFixed(1), bnT = (v) => (v >= 1000 ? '$' + (v / 1000).toFixed(2) + ' trillion' : '$' + n0(v) + ' billion');
 const SAY = {
+  btcclock: (j) => j.one, cash: (j) => j.one, metals: (j) => j.one, smallacct: (j) => j.one,
   bubble: (j) => `The Nasdaq costs ${j.now.ratio.toFixed(1)} times its average price for company profits. At the 2000 top it was ${j.then.ratio.toFixed(1)}.`,
   canyon: (j) => { const l = j.ladder.find((x) => x.at === 10); return `The Nasdaq is ${j.now.d > 0 ? `${j.now.d}% below its record` : 'at its record'}. Since 1971 it fell 10% or more ${l.n} times, and ${l.to['20']} of those went past 20%.`; },
   chips: (j) => { const k = j.last.days - j.year_ago.days; return `Ten big chip companies sold ${bnT(j.last.sales)} in the latest quarter (${j.last.q}), ${j.last.yoy >= 0 ? 'up' : 'down'} ${n0(Math.abs(j.last.yoy))}% in a year. Unsold stock is ${Math.abs(k) < 5 ? 'steady' : k > 0 ? 'building' : 'shrinking'} at ${n0(j.last.days)} days.`; },
@@ -710,7 +715,7 @@ export function createReachPack(opts) {
         : { text: `Two eval costs on file: ${a.map((x) => `${usdc(x.price)} for the ${words1(x.name, 50)}`).join(', ')}, ${usdc(cost)} in all. You have typed nothing into the Ledger on this phone yet.`.replace('Two eval costs', plural(a.length, 'eval cost')), facts: { eval_costs: a.map((x) => ({ what: x.name, usd: x.price, day: x.paid })), total_usd: Math.round(cost * 100) / 100, your_prices_usd: Object.fromEntries(Object.values(P).map((x) => [x.name, x.price_owner])) }, ...from('Your real MFFU prices', obj(obj(j).source).built) };
     },
     async taxes() {
-      const B = await mod('./biz.js?v=b23'), pct = B ? B.TAX_PCT : 30, keep = B ? B.SPLIT : 0.8, nx = B ? B.nextTaxDate(day()) : null, mine = 1000 * keep, pot = Math.round(mine * pct / 100);
+      const B = await mod('./biz.js?v=b24'), pct = B ? B.TAX_PCT : 30, keep = B ? B.SPLIT : 0.8, nx = B ? B.nextTaxDate(day()) : null, mine = 1000 * keep, pot = Math.round(mine * pct / 100);
       return { text: `Set ${pct}% of every payout aside. A $1,000 payout is ${usd(mine)} to you, ${usd(pot)} to the tax pot, ${usd(mine - pot)} yours.${nx ? ` Next estimated-tax date: ${dn(nx)}.` : ''} Education, not tax advice.`, facts: { set_aside_pct: pct, example: { payout_usd: 1000, to_you_usd: mine, tax_pot_usd: pot, yours_usd: mine - pot }, next_estimated_tax_date: nx }, from: "The Taxes page's rule and the IRS dates", ms: null, visual: { kind: 'split', title: 'A $1,000 payout', unit: '$', data: { parts: [['MFFU', 1000 - mine], ['Tax pot', pot], ['Yours', mine - pot]] }, from: "The Taxes page's rule" } };
     },
     async agency() {

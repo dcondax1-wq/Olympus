@@ -1,22 +1,23 @@
-/* Data hub magnets (wave 12-26, lane d-profile): old NQ highs, lows and gaps drawn as the field lines of a magnet.
- * The wire is NQ's weekly close, left to right October 2021 to today (nq/hubs/magnets.json, tools/hubs/magnets_build.py). A loop leaves it at the price and day
- * a level was made and lands on the day price came back to that price: the wider the loop, the longer the wait. Highs open to one side, lows to the other.
- * A line that never closes has not been traded back to: it runs on to today and ends in a bright bead. The question the page answers: do old levels pull? */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=4';
-import { el, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=1';
+/* Data hub magnets (wave 12-26, lane d-profile; picture rebuilt night-1228, looks-a): old NQ highs, lows and gaps as ring magnets on a steel rod.
+ * Each ring floats at its real price (one scale all the way up; nq/hubs/magnets.json, tools/hubs/magnets_build.py), the white blade is price now, and the front of
+ * every rim is a gauge: lit right across = reached within a week 100 times in 100. Near rings are almost full, far ones almost dark: distance decides, the level does not.
+ * The slider replays the years: price moves, a ring appears on the day its level was made and flashes out on the day price came back. */
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { studio, Grade, backdrop } from './film.js?v=1';
+import { turn, sun, hook, poster } from './look_kit.js?v=2';
+import { el, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=2';
 
 reg('magnets');
 const NAME = ['Day high', 'Day low', 'New York gap', 'Weekend gap', 'Busiest price'], KEY = { high: 0, low: 1, gap: 2, week: 3, poc: 4 };
-const COL = ['#6FE9F0', '#FF8FA6', '#A99BFF', '#A99BFF', '#8FB8FF'];
-const PHONE = innerWidth < 900, LX = 120, HY = 58;
+const COL = ['#22E6F2', '#FF4A6E', '#8A7BFF', '#8A7BFF', '#4C8DFF'];
+const PHONE = innerWidth < 900;
 const pts = (o) => H.pts(Math.abs(o.pts), Math.abs(o.pts) < 100 ? 2 : 0) + (o.pts > 0 ? ' up' : ' down');
 const inWeek = (o) => pct(o.p[1]);
 
 const hub = {
   id: 'magnets', still: 8, clear: 0x010205,
-  bloom: { strength: 0.42, radius: 0.7, threshold: 0.4 },
-  orbit: { yaw: PHONE ? 0.86 : 0.5, pitch: PHONE ? 0.24 : 0.2, dist: PHONE ? 176 : 142, minPitch: -0.2, maxPitch: 1.45, minDist: 50, maxDist: 300, drift: 0.09 },
+  bloom: { strength: 0.34, radius: 0.55, threshold: 0.8 },
+  orbit: { yaw: 0.3, pitch: 0.2, dist: 60, minPitch: -0.12, maxPitch: 1.2, drift: 0.1 },
   async data() { const d = await json('../../nq/hubs/magnets.json'); if (!d.wire || !d.wire.length) throw new Error('no price line in magnets.json'); return d; },
   one: (d) => d.one,
   text(d) {
@@ -45,78 +46,68 @@ const hub = {
     }
   },
   build(ctx, d) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(40, 1, 0.5, 1500), N = d.sessions;
-    const ys = d.wire.map((w) => w[1]).concat(d.loops.map((l) => l[3])), lo = Math.min(...ys), hi = Math.max(...ys);
-    const X = (t) => (t / (N - 1) - 0.5) * LX, Y = (p) => ((p - lo) / (hi - lo) - 0.5) * HY;
-    const C = COL.map((c) => new THREE.Color(c));
+    const { lite, still } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(26, 1, 1, 400), N = d.sessions, S = 1 / 190, RO = 4.7, TH = 0.25, TOP = 7.6, BOT = -16.6;      // S: one unit = 190 points, the same all the way up
+    let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ }
+    backdrop(scene, 0x04080d, 0x000000).scale?.setScalar(1.6); scene.environment = studio(ctx.renderer, { keyK: 8, rim: 0xbfe2ff, rimK: 12, fill: 0x5f86a8, fillK: 1.1, room: 0x04070b });
+    const key = sun(ctx.renderer, scene, { from: [-14, 24, 20], to: [0, -5, 0], size: 15, k: 1.7, map: lite ? 1024 : 2048, soft: 3, nb: 0.03, bias: -0.0005 });
+    const steel = (c, rough, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 1, ...o }), G = new THREE.Group(); scene.add(G);
+    const mesh = (g, m) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; G.add(x); return x; };
+    const U = { uOff: { value: 0 }, uFace: { value: 0 } }, C = COL.map((c) => new THREE.Color(c));
 
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false,
-      vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: GLSL + 'varying vec3 vD; void main(){ vec3 d = normalize(vD); vec3 c = vec3(.0004,.0011,.0022) + vec3(.0010,.0042,.0065) * exp(-d.y * d.y * 9.); gl_FragColor = vec4(film(c), 1.); }' })); scene.add(sky);
+    /* the rod: ground steel, a cut mark every 100 points and a deep one every 500; the marks slide when the replay moves price */
+    mesh(new THREE.CylinderGeometry(0.62, 0.62, TOP - BOT, lite ? 32 : 56, 1, true).translate(0, (TOP + BOT) / 2, 0), hook(steel(0x9aa7b3, .24), { u: U, vHead: 'varying vec3 vQ;', vMain: 'vQ = position;', fHead: 'varying vec3 vQ; uniform float uOff;',
+      fColor: `float pr = (vQ.y + uOff) * 190.; float w1 = fwidth(pr); float m1 = 1. - smoothstep(4., 4. + w1 * 1.5, abs(fract(pr / 100. + .5) - .5) * 100.); float m5 = 1. - smoothstep(11., 11. + w1 * 1.5, abs(fract(pr / 500. + .5) - .5) * 500.); diffuseColor.rgb *= 1. - .85 * max(m1 * .6, m5);`, fRough: 'roughnessFactor = mix(roughnessFactor, .8, max(m1 * .6, m5));' }));
+    mesh(turn([[0, 0], [0.62, 0], [0.98, 0.16], [1.08, 0.4], [1.08, 0.75], [0.9, 1.02], [0.5, 1.14], [0, 1.16]], lite ? 32 : 56, 0, Math.PI * 2, { open: true }).translate(0, TOP, 0), steel(0xd5dfe8, .18));
+    mesh(turn([[0, 0], [6.7, 0], [7, 0.14], [7, 0.75], [6.8, 0.95], [2.1, 1.12], [1.6, 1.3], [1.2, 1.75], [0.62, 1.95], [0, 1.95]], lite ? 64 : 120, 0, Math.PI * 2, { open: true }).translate(0, BOT - 1.4, 0), steel(0x2a323a, .3));
+    const fl = mesh(new THREE.CircleGeometry(48, 48).rotateX(-Math.PI / 2), hook(new THREE.MeshStandardMaterial({ color: 0x06080b, roughness: .45, metalness: .2, envMapIntensity: .12 }), { vHead: 'varying vec2 vF;', vMain: 'vF = position.xz;', fHead: 'varying vec2 vF;', fColor: 'diffuseColor.rgb *= 1. - smoothstep(6., 30., length(vF));' })); fl.position.y = BOT - 1.42; fl.castShadow = false;
 
-    /* the loops: one ribbon of light each. A half ellipse at the level's price, from its day to the day price came back; the wait is its width */
-    const SEG = ctx.lite ? 22 : 40, L = d.loops, nS = L.length * SEG, sg = new Float32Array(nS * 6), cl = new Float32Array(nS * 6), len = new Float32Array(nS), c = new THREE.Color(); let q = 0;
-    const rnd = H.rng(1226), side = (k) => (k === 0 ? 1 : k === 1 ? -1 : 0), pt = (l, u, tilt) => {
-      const [k, t, w, p, open] = l, x0 = X(t), x1 = X(Math.min(N - 1, t + w)), W = (x1 - x0) / 2, R = 1.5 + 7.2 * Math.sqrt(w / 20) , y0 = Y(p);
-      if (open) { const a = u, z = side(k) || (tilt > 0 ? 1 : -1) * 0.5; const s = 1 - Math.exp(-a * 5); return [x0 + (x1 - x0) * a, y0, z * R * 0.55 * s * (1 - a * a * 0.9)]; }
-      const a = Math.PI * u, s = Math.sin(a), dir = side(k), th = dir ? tilt : tilt + (k === 2 || k === 4 ? Math.PI / 2 : -Math.PI / 2);
-      return [x0 + W * (1 - Math.cos(a)), y0 + s * R * Math.sin(th) * 0.55, (dir || 1) * s * R * Math.cos(th)];
-    };
-    const tilts = L.map((l) => (rnd() - 0.5) * 1.5);
-    L.forEach((l, i) => { const open = l[4], w = l[2], b = open ? 0.75 : 0.10 + 0.34 * Math.min(1, w / 160); let a = pt(l, 0, tilts[i]);
-      for (let s = 1; s <= SEG; s++) { const e = pt(l, s / SEG, tilts[i]); sg.set([...a, ...e], 6 * q); len[q] = l[1] + (s / SEG) * w;
-        for (let v = 0; v < 2; v++) { const u = (s - 1 + v) / SEG, k = open ? b * (0.25 + 0.75 * u) : b * (0.45 + 0.55 * Math.abs(2 * u - 1)); c.copy(C[l[0]]).multiplyScalar(k); cl.set([c.r, c.g, c.b], 6 * q + 3 * v); } a = e; q++; } });
-    /* drawn in the order time ran, so the field can grow day by day */
-    const ord = Array.from({ length: nS }, (_, i) => i).sort((a, b) => len[a] - len[b]), sg2 = new Float32Array(nS * 6), cl2 = new Float32Array(nS * 6), len2 = new Float32Array(nS);
-    ord.forEach((j, i) => { sg2.set(sg.subarray(6 * j, 6 * j + 6), 6 * i); cl2.set(cl.subarray(6 * j, 6 * j + 6), 6 * i); len2[i] = len[j]; });
-    const field = lines(sg2, cl2, 1.3, { a: PHONE ? 0.86 : 0.95 }); field.m.vertexShader = field.m.vertexShader.replace('(position.x * 2. - 1.) * .5', '0.');      /* no overlap at the joints: additive ends would bead */
-    field.mesh.renderOrder = 2; scene.add(field.mesh);
-    const upTo = (t) => { let a = 0, b = nS; while (a < b) { const m = (a + b) >> 1; if (len2[m] <= t) a = m + 1; else b = m; } return a; };
+    /* every level that was ever left waiting: born on its day, gone on the day price came back. The nearest ones of today carry their odds */
+    const odds = (px) => { const x = Math.min(8, Math.abs(px - d.now) / d.adr) / d.grid.step, a = Math.floor(x), g = px >= d.now ? d.grid.up : d.grid.dn, h = g[Math.min(g.length - 1, a + 1)]; return g[a] ? g[a][1] + (h[1] - g[a][1]) * (x - a) : 0; };      // the same table the page's own calculator reads
+    const L = d.open.map((o) => ({ o, k: KEY[o.k], px: o.px, a: o.t, b: 1e9, p: o.p[1] })), has = new Set(d.open.map((o) => KEY[o.k] + ':' + o.t));
+    for (const [k, t, w, px, open] of d.loops) if (!(open && has.has(k + ':' + t))) L.push({ k, px, a: t, b: open ? 1e9 : t + w, p: open ? odds(px) : 0 });
+    const MAX = L.length, rg = turn([[1.05, -TH / 2], [RO - 0.05, -TH / 2], [RO, -TH / 2 + 0.05], [RO, TH / 2 - 0.05], [RO - 0.05, TH / 2], [1.05, TH / 2], [1.0, TH / 2 - 0.05], [1.0, -TH / 2 + 0.05]], lite ? 56 : 96);
+    const aR = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 4), 4), aS = new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1); aR.setUsage(THREE.DynamicDrawUsage); aS.setUsage(THREE.DynamicDrawUsage); rg.setAttribute('aR', aR); rg.setAttribute('aS', aS);
+    /* the front half of every rim is a gauge: lit from its left edge, all the way across = 100 in 100 */
+    const rings = new THREE.InstancedMesh(rg, hook(steel(0x7d8a97, .25), { u: U, vHead: 'attribute vec4 aR; attribute float aS; varying vec4 vR; varying float vS; varying vec3 vQ;', vMain: 'vR = aR; vS = aS; vQ = position;', fHead: 'varying vec4 vR; varying float vS; varying vec3 vQ; uniform float uFace;',
+      fColor: `float rr = length(vQ.xz), rim = smoothstep(${(RO - 0.06).toFixed(2)}, ${(RO - 0.02).toFixed(2)}, rr); float an = atan(vQ.z, vQ.x) - uFace; an = atan(sin(an), cos(an)); float g = an > 0. ? 1. - an / 3.14159 : 1. + an / 3.14159; float on = vR.w > 0. ? step(g, vR.w) : 0.; float turned = .86 + .14 * sin(rr * 15.); diffuseColor.rgb *= mix(turned, .35, rim);
+        float edge = smoothstep(.34, .0, ${RO.toFixed(1)} - rr) * step(${(TH / 2 - 0.02).toFixed(3)}, vQ.y);`,
+      fGlow: 'totalEmissiveRadiance += vR.rgb * (rim * (on * 1.25 + .03) + edge * on * .22) + vec3(1.) * vS;' }), MAX);
+    rings.castShadow = rings.receiveShadow = true; rings.frustumCulled = false; G.add(rings);
 
-    /* the wire: price itself, white hot */
-    const wp = new Float32Array(d.wire.length * 3); d.wire.forEach((w, i) => wp.set([X(w[0]), Y(w[1]), 0], 3 * i));
-    const wire = lines(segs(wp), new THREE.Color(0xc4f4f8), PHONE ? 1.9 : 2, { a: 1, solid: true }); wire.mesh.renderOrder = 4; scene.add(wire.mesh);
-    const glow = lines(segs(wp), new THREE.Color(0x1c6f78), 9, { a: PHONE ? 0.36 : 0.42 }); glow.mesh.renderOrder = 3; scene.add(glow.mesh);
+    /* price now: a blade of white light round the rod, wider than any ring */
+    const blade = mesh(turn([[1.0, -0.035], [RO + 1.1, -0.035], [RO + 1.16, 0], [RO + 1.1, 0.035], [1.0, 0.035]], lite ? 64 : 128), new THREE.ShaderMaterial({ vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `varying vec3 vP; void main(){ float r = length(vP.xz), a = atan(vP.x, vP.z), e = max(fwidth(r) * 3.4, .0001), g = .5 + .5 * cos(r * 20.94), fine = 1. - smoothstep(.35, 1.3, e * 3.);
+        float s = pow(abs(cos(a - .9)), 14.) * .8 + pow(abs(cos(a + .5)), 30.) * .45, rim = smoothstep(${(RO + 1.02).toFixed(2)}, ${(RO + 1.1).toFixed(2)}, r), lip = smoothstep(.09, .0, abs(r - ${(RO + .93).toFixed(2)}));
+        vec3 c = vec3(.075, .1, .125) * (1. + (g - .5) * 1.3 * fine) + vec3(.2, .27, .32) * s * (.65 + .35 * g * fine); gl_FragColor = vec4(mix(c * (1. - lip * .75), vec3(.62, .8, .92), rim), 1.); }` })); blade.castShadow = false;
+    const halo = new THREE.Mesh(new THREE.RingGeometry(RO + 1.12, RO + 3.4, 72, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vR; void main(){ vR = length(position.xz); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying float vR; void main(){ float d = max(vR - ${(RO + 1.1).toFixed(1)}, 0.); gl_FragColor = vec4(vec3(.5, .8, 1.) * .12 * exp(-d * 2.2) * smoothstep(${(RO + 3.4).toFixed(1)}, ${(RO + 1.8).toFixed(1)}, vR), 1.); }` })); G.add(halo);
+    const lamp = new THREE.PointLight(0xcfeaff, 9, 14, 2); lamp.position.set(0, 0, RO + 3); G.add(lamp);
 
-    /* filings: small lights that drift along the loops, from the level toward the day it was reached */
-    const NF = ctx.lite ? 120 : 340, fp = new Float32Array(NF * 3), fc = new Float32Array(NF * 3), longs = L.map((l, i) => i).filter((i) => L[i][2] >= 12), fs = Array.from({ length: NF }, () => { const i = longs[Math.floor(rnd() * longs.length)]; return [i, rnd(), 0.02 + 0.05 * rnd()]; });
-    fs.forEach((f, i) => { c.copy(C[L[f[0]][0]]); fc.set([c.r, c.g, c.b], 3 * i); });
-    const fg = new THREE.BufferGeometry(); fg.setAttribute('position', new THREE.BufferAttribute(fp, 3)); fg.setAttribute('color', new THREE.BufferAttribute(fc, 3));
-    const fm = new THREE.Points(fg, new THREE.PointsMaterial({ size: 0.75, map: ctx.glowTexture(64, 0.3), vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); fm.frustumCulled = false; fm.renderOrder = 5; scene.add(fm);
+    /* the replay: the week on the slider sets where price stands */
+    const W = d.wire, wkName = (i) => { const t = W[i][0]; let y = 2021, a = 0, b = N - 1; for (let j = 0; j < d.years.length; j++) if (d.years[j][0] <= t) { y = d.years[j][1]; a = d.years[j][0]; b = (d.years[j + 1] || [a + 252])[0]; } if (y === 2021) { const m = 9.6 + (t / d.years[0][0]) * 2.4; return H.MON[Math.min(11, Math.floor(m))] + ' 2021'; } return H.MON[Math.min(11, Math.floor(12 * (t - a) / Math.max(250, b - a)))] + ' ' + y; };
+    const priceAt = (t) => { if (t >= N - 1.5) return d.now; let i = Math.max(0, Math.min(W.length - 2, Math.floor((t - W[0][0]) / 5))); while (i > 0 && W[i][0] > t) i--; while (i < W.length - 2 && W[i + 1][0] <= t) i++; const u = H.clamp((t - W[i][0]) / (W[i + 1][0] - W[i][0]), 0, 1); return W[i][1] + (W[i + 1][1] - W[i][1]) * u; };
+    let T = N - 1, goal = N - 1; ctx.scrub({ label: 'Watch it build', walk: true, n: W.length, value: W.length - 1, fmt: (i) => wkName(i) + ' · ' + H.int(W[i][1]), on: (i) => { goal = i >= W.length - 1 ? N - 1 : W[i][0]; if (still) { T = goal; ctx.redraw(); } } });
 
-    /* today: a pane of light the untouched lines reach, one bead a level */
-    const tags = [], picks = [], xN = X(N - 1);
-    const openL = d.open.map((o) => ({ o, p: new THREE.Vector3(xN + 0.5, Y(o.px), 0) }));
-    const bg = new THREE.BufferGeometry(), bp = new Float32Array(openL.length * 3), bc = new Float32Array(openL.length * 3);
-    openL.forEach((b, i) => { bp.set([b.p.x, b.p.y, b.p.z], 3 * i); c.copy(C[KEY[b.o.k]]); bc.set([c.r, c.g, c.b], 3 * i); });
-    bg.setAttribute('position', new THREE.BufferAttribute(bp, 3)); bg.setAttribute('color', new THREE.BufferAttribute(bc, 3));
-    const beads = new THREE.Points(bg, new THREE.PointsMaterial({ size: 3, map: ctx.glowTexture(64, 0.3), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); beads.renderOrder = 6; scene.add(beads);
-    const np = new THREE.Vector3(xN, Y(d.now), 0), halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(), color: 0xeaffff, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); halo.scale.setScalar(7); halo.position.copy(np); halo.renderOrder = 6; scene.add(halo);
-    tags.push({ key: 1, el: ctx.tag('<b>Now</b> <i>' + H.pts(d.now) + '</i>', '#EAFFFF', 'r'), p: np.clone().add(new THREE.Vector3(0, 0.4, 0)) });
-    const by = [...openL].sort((a, b) => Math.abs(a.o.pts) - Math.abs(b.o.pts)), show = new Set(PHONE ? [...by.filter((b) => b.o.pts > 0).slice(0, 3), ...by.filter((b) => b.o.pts < 0).slice(0, 3)] : by);
-    for (const b of openL) {
-      const o = b.o, k = KEY[o.k];
-      if (show.has(b)) tags.push({ el: ctx.tag('<b>' + H.int(o.px) + '</b> <i>' + NAME[k] + ' ' + H.md(o.d) + '</i>', COL[k], 'r'), p: b.p });
-      picks.push({ p: b.p, kick: NAME[k] + ', untouched', title: H.pts(o.px), color: COL[k], rows: [['Made', day(o.d)], ['Away', pts(o) + ' (' + o.days.toFixed(1) + ' usual days)'], ['Next session', pct(o.p[0])], ['Within a week', pct(o.p[1])], ['Within a month', pct(o.p[2])]].concat(Math.abs(o.printed - o.px) > 1 ? [['Printed that day', H.pts(o.printed)]] : []), note: 'The odds are for any price this far away, this way, since 2021. The level adds nothing we could measure.' });
-    }
-    const lg = d.longest, li = L.findIndex((l) => !l[4] && l[2] === lg.w && l[0] === KEY[lg.k]);
-    if (li >= 0) { const m = pt(L[li], 0.5, tilts[li]), p = new THREE.Vector3(...m); tags.push({ key: 1, el: ctx.tag('<b>' + H.int(lg.w) + ' sessions</b> <i>longest wait</i>', COL[KEY[lg.k]]), p });
-      picks.push({ p, kick: 'Longest wait', title: H.pts(lg.px), color: COL[KEY[lg.k]], rows: [['Level', NAME[KEY[lg.k]]], ['Made', day(lg.d)], ['Came back', day(lg.back)], ['Waited', H.int(lg.w) + ' sessions']], note: lg.d === '2021-11-22' ? 'The high before the 2022 fall. It took that long to trade there again on the joined chart.' : '' }); }
-    for (const [t, y] of d.years) tags.push({ el: ctx.tag('<i>' + y + '</i>', '#7FE3E8'), p: new THREE.Vector3(X(t), -HY / 2 - 3, 0) });
+    /* labels stand at the right end of their ring, whichever way you look */
+    const tags = [], picks = [], right = new THREE.Vector3(1, 0, 0), front = new THREE.Vector3(0, 0, 1), hgt = (px) => (px - d.now) * S;
+    const nowT = { el: ctx.tag('<b>Now</b> <i>' + H.pts(d.now) + '</i>', '#EAFFFF', PHONE ? '' : 'r'), p: new THREE.Vector3(), y: 0, r: PHONE ? RO + 1.2 : -RO - 1.2 }; tags.push(nowT);
+    const byN = [...L.slice(0, d.open.length)].sort((a, b) => a.o.days - b.o.days), up = byN.filter((l) => l.o.pts > 0), dn = byN.filter((l) => l.o.pts < 0), show = [up[3], dn[0], dn[2]];
+    for (const l of byN) { const o = l.o, y = hgt(o.px);
+      if (show.includes(l)) tags.push({ el: ctx.tag('<b>' + H.int(o.px) + '</b> <i>' + pct(o.p[1]) + '</i>', COL[l.k]), p: new THREE.Vector3(), y, r: RO + 0.1 });
+      for (const f of [-1.15, -0.75, -0.36, 0, 0.36, 0.75, 1.15]) picks.push({ y, f, p: new THREE.Vector3(), kick: NAME[l.k] + ', untouched', title: H.pts(o.px), color: COL[l.k], rows: [['Made', day(o.d)], ['Away', pts(o) + ' (' + o.days.toFixed(1) + ' usual days)'], ['Next session', pct(o.p[0])], ['Within a week', pct(o.p[1])], ['Within a month', pct(o.p[2])]].concat(Math.abs(o.printed - o.px) > 1 ? [['Printed that day', H.pts(o.printed)]] : []), note: 'The odds are for any price this far away, this way, since 2021. The level adds nothing we could measure.' }); }
 
-    /* the slider: the field as it stood in any week */
-    let T = N - 1, goal = N - 1; const W = d.wire, wkName = (i) => { const t = W[i][0]; let y = 2021, a = 0, b = N - 1; for (let j = 0; j < d.years.length; j++) if (d.years[j][0] <= t) { y = d.years[j][1]; a = d.years[j][0]; b = (d.years[j + 1] || [a + 252])[0]; } if (y === 2021) { const m = 9.6 + (t / d.years[0][0]) * 2.4; return H.MON[Math.min(11, Math.floor(m))] + ' 2021'; } return H.MON[Math.min(11, Math.floor(12 * (t - a) / Math.max(250, b - a)))] + ' ' + y; };
-    ctx.scrub({ label: 'Watch it build', walk: true, n: W.length, value: W.length - 1, fmt: (i) => wkName(i) + ' · ' + H.int(W[i][1]), on: (i) => { goal = i >= W.length - 1 ? N - 1 : W[i][0]; if (ctx.redraw) ctx.redraw(); } });
-    const intro = !ctx.still && firstOpen('magnets'); let t0 = null;
-    return filmed({ scene, camera, target: PHONE ? new THREE.Vector3(8, 0, 0) : new THREE.Vector3(0, -2, 0), tags, picks,
-      update(t, dt) {
-        if (t0 == null) t0 = t; const k = intro ? H.smooth(0.2, 2.8, t - t0) : 1;
-        T = dt ? T + (goal - T) * (1 - Math.exp(-dt * 9)) : goal; const at = Math.min(T, k * (N - 1)), full = at > N - 2;
-        field.count(upTo(full ? 1e9 : at)); const nw = Math.max(1, Math.min(W.length - 1, Math.ceil(at / 5))); wire.count(nw); glow.count(nw);
-        beads.material.opacity = full ? 1 : 0; halo.material.opacity = full ? 0.9 : 0.5; if (full) halo.position.copy(np); else halo.position.set(X(W[nw][0]), Y(W[nw][1]), 0);
-        for (const g of tags) g.hide = !full;
-        const w = [0, 0, 0]; for (let i = 0; i < NF; i++) { const f = fs[i], l = L[f[0]], u = (f[1] + t * f[2]) % 1; if (l[1] + u * l[2] > at + 1) { fp.set([0, -999, 0], 3 * i); continue; } fp.set(pt(l, u, tilts[f[0]]), 3 * i); } fg.attributes.position.needsUpdate = true;
-      } }, { redraw: ctx.redraw, dist: PHONE ? 176 : 142, hw: PHONE ? 46 : 64, hh: 37 });
+    const fresh = !still && !calm && firstOpen('magnets'), q = new THREE.Quaternion(), e3 = new THREE.Euler(), m4 = new THREE.Matrix4(), v3 = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1); let base = d.now, t2 = 0, sig = '';
+    return { scene, camera, target: new THREE.Vector3(PHONE ? 2.3 : 2, -4.1 + poster(-3), 0), tags, picks, frame: { w: PHONE ? 8.4 : 9.5, h: PHONE ? 14.6 : 14 }, passes: [new Grade({ exposure: 1.15 })],
+      update(t, dt, cam) {
+        if (dt && T !== goal) { const g = goal - T; T = Math.abs(g) < 0.4 ? goal : T + g * (1 - Math.exp(-dt * 7)); }
+        const today = T > N - 1.5; base = priceAt(T); U.uOff.value = (base / 190) % 1000; t2 += dt || 0;
+        const c = cam || camera, az = Math.atan2(c.position.x, c.position.z); right.set(Math.cos(az), 0, -Math.sin(az)); front.set(Math.sin(az), 0, Math.cos(az)); U.uFace.value = -az;
+        let n = 0; for (let i = 0; i < MAX; i++) { const l = L[i]; if (T < l.a || T > l.b + (T === goal ? 0 : 14)) continue; let y = (l.px - base) * S; if (y < BOT + 1.4 || y > TOP - 0.3) continue; const gone = T > l.b ? 1 - (T - l.b) / 14 : 1, near = l.b === 1e9;
+          if (fresh && t < 1.15) { const u = H.clamp((t - 0.02 * n) / 0.8, 0, 1); y = TOP + (y - TOP) * (1 - Math.pow(1 - u, 3)); if (u <= 0) continue; }
+          const bob = calm || still ? 0 : Math.sin(t2 * 0.9 + i * 1.7) * 0.018; e3.set((Math.sin(i * 12.9) * 0.006), 0, Math.cos(i * 7.3) * 0.006); q.setFromEuler(e3); v3.set(0, y + bob, 0); one.setScalar(0.6 + 0.4 * gone); rings.setMatrixAt(n, m4.compose(v3, q, one)); const cc = C[l.k]; aR.setXYZW(n, cc.r * cc.r, cc.g * cc.g, cc.b * cc.b, today && near ? l.p * (fresh ? H.smooth(0.5, 1.2, t) : 1) : 0); aS.setX(n, T > l.b ? 0.5 * gone * gone : 0); n++; }
+        rings.count = n; rings.instanceMatrix.needsUpdate = aR.needsUpdate = aS.needsUpdate = true; const sg2 = n + ':' + Math.round(base); if (sg2 !== sig || t < 1.4) { sig = sg2; key.call(); }
+        for (const g of tags) { g.p.copy(right).multiplyScalar(g.r).setY(g.y); g.hide = t < 1 || (g !== nowT && !today); } if (today !== nowT.td) { nowT.td = today; nowT.el.querySelector('b').textContent = today ? 'Now' : 'Price'; } const nt = H.pts(today ? d.now : Math.round(base)); if (nt !== nowT.s) { nowT.s = nt; nowT.el.querySelector('i').textContent = nt; nowT.w = null; }
+        for (const p of picks) p.p.copy(front).multiplyScalar(Math.cos(p.f)).addScaledVector(right, Math.sin(p.f)).multiplyScalar(today ? RO : 1e4).setY(p.y);
+      } };
   },
 };
 boot(hub);

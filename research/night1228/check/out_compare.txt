@@ -1,0 +1,58 @@
+
+O5 theirs by span {'2022': 3337, '2023': -155, '2024': 5321, '2025': 2750, '2021-25': 11013, '26H1': -197, '26H2': 3563, '2026': 3365, 'all': 14379}
+  my main reading      {'mine': 301, 'theirs': 311, 'matched': 300, 'same_dollar': 300, 'only_mine': 1, 'only_theirs': 11, 'net_mine': 13028, 'net_theirs': 14379} {'2021-25': 9855, '26H1': -390, '26H2': 3563}
+  avg                  {'mine': 311, 'theirs': 311, 'matched': 311, 'same_dollar': 311, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 14379, 'net_theirs': 14379} {'2021-25': 11013, '26H1': -197, '26H2': 3563}
+Empty DataFrame
+Columns: [rule, tin, why, exit_t, usd, usd_t]
+Index: []
+Empty DataFrame
+Columns: [rule, tin, usd, usd_t, _merge]
+Index: []
+  all their readings   {'mine': 311, 'theirs': 311, 'matched': 311, 'same_dollar': 311, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 14379, 'net_theirs': 14379} {'2021-25': 11013, '26H1': -197, '26H2': 3563}
+
+IBX theirs by span {'2022': 4534, '2023': 1136, '2024': 1928, '2025': 1499, '2021-25': 8889, '26H1': 2229, '26H2': 3796, '2026': 6025, 'all': 14914}
+  my main reading      {'mine': 449, 'theirs': 446, 'matched': 446, 'same_dollar': 398, 'only_mine': 3, 'only_theirs': 0, 'net_mine': 14409, 'net_theirs': 14914} {'2021-25': 8882, '26H1': 2227, '26H2': 3300}
+  avg                  {'mine': 449, 'theirs': 446, 'matched': 446, 'same_dollar': 398, 'only_mine': 3, 'only_theirs': 0, 'net_mine': 14409, 'net_theirs': 14914} {'2021-25': 8882, '26H1': 2227, '26H2': 3300}
+  cal                  {'mine': 446, 'theirs': 446, 'matched': 446, 'same_dollar': 398, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 14906, 'net_theirs': 14914} {'2021-25': 8882, '26H1': 2227, '26H2': 3797}
+  tfrom                {'mine': 449, 'theirs': 446, 'matched': 446, 'same_dollar': 446, 'only_mine': 3, 'only_theirs': 0, 'net_mine': 14417, 'net_theirs': 14914} {'2021-25': 8889, '26H1': 2229, '26H2': 3299}
+Empty DataFrame
+Columns: [rule, tin, why, exit_t, usd, usd_t]
+Index: []
+Empty DataFrame
+Columns: [rule, tin, usd, usd_t, _merge]
+Index: []
+  all their readings   {'mine': 446, 'theirs': 446, 'matched': 446, 'same_dollar': 446, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 14914, 'net_theirs': 14914} {'2021-25': 8889, '26H1': 2229, '26H2': 3796}
+
+OD theirs by span {'2022': 3079, '2023': 341, '2024': 1728, '2025': 3245, '2021-25': 8687, '26H1': 710, '26H2': -644, '2026': 66, 'all': 8753}
+  my main reading      {'mine': 383, 'theirs': 375, 'matched': 375, 'same_dollar': 375, 'only_mine': 8, 'only_theirs': 0, 'net_mine': 7979, 'net_theirs': 8753} {'2021-25': 8201, '26H1': 710, '26H2': -932}
+  avg                  {'mine': 375, 'theirs': 375, 'matched': 375, 'same_dollar': 375, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 8753, 'net_theirs': 8753} {'2021-25': 8687, '26H1': 710, '26H2': -644}
+Empty DataFrame
+Columns: [rule, tin, why, exit_t, usd, usd_t]
+Index: []
+Empty DataFrame
+Columns: [rule, tin, usd, usd_t, _merge]
+Index: []
+  all their readings   {'mine': 375, 'theirs': 375, 'matched': 375, 'same_dollar': 375, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 8753, 'net_theirs': 8753} {'2021-25': 8687, '26H1': 710, '26H2': -644}
+Empty DataFrame
+Columns: [rule, tin, why, exit_t, usd, usd_t]
+Index: []
+      rule               tin        usd  usd_t     _merge
+862  NOISE  2024-11-06 10:30 -50.676786    NaN  left_only
+
+NOISE, my own code against noise27: {'mine': 1449, 'theirs': 1448, 'matched': 1448, 'same_dollar': 1448, 'only_mine': 1, 'only_theirs': 0, 'net_mine': 17264, 'net_theirs': 17315} all 17264 noise27 all 17264 1449 1449
+Empty DataFrame
+Columns: [rule, tin, why, exit_t, usd, usd_t]
+Index: []
+Empty DataFrame
+Columns: [rule, tin, usd, usd_t, _merge]
+Index: []
+
+BOOK A skipped 0 {'mine': 1132, 'theirs': 1132, 'matched': 1132, 'same_dollar': 1132, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 38045, 'net_theirs': 38045}
+Empty DataFrame
+Columns: [rule, tin, why, exit_t, usd, usd_t]
+Index: []
+Empty DataFrame
+Columns: [rule, tin, usd, usd_t, _merge]
+Index: []
+
+BOOK B skipped 1 {'mine': 2205, 'theirs': 2205, 'matched': 2205, 'same_dollar': 2205, 'only_mine': 0, 'only_theirs': 0, 'net_mine': 46607, 'net_theirs': 46608}

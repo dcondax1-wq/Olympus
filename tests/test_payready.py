@@ -186,7 +186,7 @@ def test_core():
           a[3] == "$1,463 more / 1 more traded day until MFFU allows a payout" and a[4] == 1463 and a[5] == 1
           and chk["days"][2] == "1 (2 needed)" and chk["profit"][2] == "-$113" and chk["buffer"][2].startswith("$0 (minimum request $250)") and chk["max"][2] == "$0", a)
     check("b. ... 3 sessions since the start (< 5): no pace from 2 points, the payout study's estimate instead; the 5 MFFU steps are there",
-          a[6].startswith("about Dec 18-31 (the payout study") and a[8] == 5, a[6])
+          a[6].startswith("about 20-23 trading days once trading is on (the payout study") and a[8] == 5, a[6])
     lo = o["losing"]
     check("b. ... a losing pace over 8 sessions: the projection says so instead of a date", lo["proj"]["date"] is None
           and lo["proj"]["text"].startswith("not at the pace since Tue, Nov 10: -$14 a session"), lo["proj"])

@@ -2,8 +2,8 @@
  * radius IS the usual high-minus-low of that minute and the glass is the size 1 minute in 10 beats (nq/hubs/nqbeat.json, one scale for
  * both). The cells between them run at the pace of that minute, so they crowd at night and shoot through 9:30. The thin rings inside are the
  * same day measured in each year since 2021. "Ride" takes the camera through the artery. No price is shown: only how far a minute goes. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=10';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=4';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=11';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
 
 const N = 1380, R = 40, PT = 0.115, TAU = Math.PI * 2, OPEN = 930, CLOSE = 1320;
 const phi = (s) => TAU * (1125 - s) / 1440;                                     // the regular session faces the camera
@@ -287,7 +287,7 @@ const HUB = {
       },
       dispose() { tt.dispose(); },
     };
-    return filmed(B, { hw: 57, hh: 50, dist: 150, redraw: ctx.redraw });
+    return filmed(B, { hw: innerWidth < 900 ? 51 : 57, hh: 50, dist: 150, redraw: ctx.redraw });
   },
 };
 

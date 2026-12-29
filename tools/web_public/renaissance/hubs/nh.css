@@ -1,0 +1,28 @@
+/* New hubs of 12-28 (cash, smallacct, btcclock, metals): lists, sections and source lines inside the sheet. Loaded last. */
+body.hub { --nf: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --bad: #FF8A80; --good: var(--hub-acc-ink); }
+:where(:root[data-theme="light"]) body.hub { --bad: #B3261E; }
+.nh-h { margin: 24px 0 4px; font: 600 16px/24px var(--nf); letter-spacing: -.01em; color: var(--hub-ink); }
+.nh-p, .nh-src { margin: 0; font: 400 14px/20px var(--nf); color: var(--hub-dim); text-wrap: pretty; }
+.hub-nav a svg { flex: none; }
+.nh-src { margin: 24px 0 8px; font-size: 13px; line-height: 18px; }
+.nh-list { display: grid; }
+.nh-r { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline; padding: 10px 0; font: 500 14px/20px var(--nf); color: var(--hub-ink); font-variant-numeric: tabular-nums; }
+.nh-r + .nh-r { border-top: 1px solid var(--hub-hair); }
+.nh-r small { display: block; font: 400 13px/18px var(--nf); color: var(--hub-dim); }
+.nh-r b { font-weight: 600; text-align: right; }
+.nh-r i { grid-column: 1 / -1; height: 2px; border-radius: 1px; background: linear-gradient(var(--hub-acc-ink), var(--hub-acc-ink)) 0 0 / var(--w, 0%) 100% no-repeat, var(--hub-hair); }
+.nh-r.is-bad b { color: var(--bad); } .nh-r.is-good b { color: var(--good); } .nh-r.is-dim b { color: var(--hub-dim); font-weight: 500; }
+.nh-r.is-bad i { background: linear-gradient(var(--bad), var(--bad)) 0 0 / var(--w, 0%) 100% no-repeat, var(--hub-hair); }
+.nh-a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 16px; font: 500 14px/20px var(--nf); color: var(--hub-acc-ink); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 899px) { body.hub .hub-card:not(.is-open) :is(.nh-h, .nh-p, .nh-src, .nh-list, .nh-do, [data-k="more"]) { display: none; } }
+@media (min-width: 900px) { :is(.hub-cash, .hub-smallacct, .hub-btcclock, .hub-metals) .hub-card { max-height: calc(100dvh - 112px); overflow-y: auto; scrollbar-width: thin; } }
+/* Money soon: one offer = one line, a tap opens its steps */
+.cs-d { border-top: 1px solid var(--hub-hair); } .cs-d:first-child { border-top: 0; }
+.cs-d > summary { cursor: pointer; list-style: none; min-height: 44px; } .cs-d > summary::-webkit-details-marker { display: none; }
+.cs-d > summary:focus-visible { outline: 2px solid var(--hub-acc); outline-offset: 2px; border-radius: 8px; }
+.cs-d.is-top > summary b { color: var(--good); }
+.cs-o { margin: 0 0 8px; padding: 0 0 0 20px; font: 400 14px/20px var(--nf); color: var(--hub-ink); } .cs-o li { margin: 0 0 6px; }
+.cs-l { margin: 0 0 8px; }
+/* a deadline inside seven days: one small amber dot, nothing louder */
+.nh-warn::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #E8923A; vertical-align: 1px; }
+.nh-also { display: block; font: 400 13px/18px var(--nf); color: var(--hub-dim); }

@@ -75,7 +75,7 @@
    "status": "live",
    "bots": "Zlarior + ATLAS on one account (never two trades at once; ATLAS <= $187 a trade once trading is back on)",
    "next": "Bought Dec 3, started Dec 4. PC last report, Dec 28 3:56 ET: $1,614.02 to pass, $866 of room. Pass: +$1,500 in 4+ days, no day over 30% ($450; the bot keeps a day under $427), $1,000 EOD floor. The live card shows today's numbers whenever the PC is on",
-   "payout": "on hold: trading is off until Jan 5 at the earliest (your call)",
+   "payout": "on hold: trading is off until you say so",
    "cost": "$97.20 (CLUB)"
   },
   {
@@ -96,7 +96,7 @@
   }
  ],
  "decisions": [
-  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
+  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],

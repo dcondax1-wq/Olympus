@@ -14,7 +14,7 @@
  * data may carry { label, also: { label, parts } }: both markets are always there, never only the good one.
  * PRIVATE: the Planner's pictures have private: true, stay on this phone, and the AI only gets "[shown to him]". Bills, mail, shifts: never drawn.
  * NQ is daily closes or older, never a live price. Read only. No outside host. ES2020, no lookbehind. Test: tests/test_jarvis_visuals.mjs. */
-import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe, botStart } from './now.js?v=8';
+import { createNow, match as nowMatch, accountsIn, dayIn, dayName, etDay, oddsOf, safe, botStart } from './now.js?v=9';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), obj = (x) => (isObj(x) ? x : {}), arr = (x) => (Array.isArray(x) ? x : []);
 const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null), r2 = (v) => Math.round(v * 100) / 100;

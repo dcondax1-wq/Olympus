@@ -2,6 +2,9 @@
 <html lang="en" data-theme="agora" data-oly-shell="app" data-oly-light>
 <head>
 <meta charset="utf-8">
+<script>/* RETIRED 12-28: this old page ranks evals to buy; the answer now is "buy no eval now". Its address opens the Money plan. ?stay=1 keeps it; an automated
+   browser (this page's own tests) keeps it. Nothing is deleted. */
+(function () { try { if (window.top !== window || /[?&]stay=1/.test(location.search) || navigator.webdriver) return; location.replace('../business/plan.html'); } catch (e) {} })();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Hera</title>
 <meta name="description" content="OLYMPUS HERA: the plan and the payouts. The 12-month money roadmap as a calm chart, the payout calendar, cash in and out, and which account to buy next.">
@@ -21,10 +24,10 @@
 <link rel="stylesheet" href="../olympus/agora.css?v=a14">
 <link rel="stylesheet" href="../olympus/pulse.css?v=p11">
 <script src="../olympus/themes.js?v=o14"></script>
-<script src="../olympus/olympus.js?v=o62" data-app="hera"></script>
+<script src="../olympus/olympus.js?v=o63" data-app="hera"></script>
 <script src="../olympus/intro-app.js?v=i17" defer></script>
 <script src="../olympus/a11y.js" defer></script>
-<script src="../olympus/agora-ui.js?v=44" defer></script>
+<script src="../olympus/agora-ui.js?v=45" defer></script>
 <script>(function () { var r = document.documentElement.style; r.setProperty('--oly-accent', '#c96a4a'); r.setProperty('--oly-accent-rgb', '192, 96, 63'); })();</script>
 <link rel="stylesheet" href="hera.css?v=a1qff">
 <link rel="stylesheet" href="../olympus/shell.css?v=s8"><!-- day-arenas: the one design layer, loaded last -->

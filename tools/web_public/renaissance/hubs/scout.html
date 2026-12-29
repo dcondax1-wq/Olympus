@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="../theme.js?v=17"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash. Dark = the clip's screen, light = paper -->
+<script src="../theme.js?v=18"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash. Dark = the clip's screen, light = paper -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -15,12 +15,12 @@
 <title>Scout · the spider wall · Data hubs</title>
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
-<link rel="stylesheet" href="hubs.css?v=6">
+<link rel="stylesheet" href="hubs.css?v=7">
 <link rel="stylesheet" href="crawler.css?v=12">
 <link rel="stylesheet" href="web3d.css?v=1">
 <link rel="stylesheet" href="grades.css?v=4"><!-- night-1221-spiders: the spiders' report card (s_grades.js) -->
 <script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the one shared frame loop -->
-<script type="module" src="strip.js?v=3"></script><!-- day-1220-hubs-rates: the shared hub strip (freshness, what it means) -->
+<script type="module" src="strip.js?v=4"></script><!-- day-1220-hubs-rates: the shared hub strip (freshness, what it means) -->
 </head>
 <!-- DATA HUB 8 · SCOUT 2.0, THE HIVE (owner 12-19 "multiple pages / different speeds / more types of spiders ... Push the spider
      quickly"): four pages at once, four species (Scout, Jumper, Weaver, Runner); tap a page = the full reading view below.
@@ -136,12 +136,12 @@
     </div>
   </div>
 </section>
-<script type="module" src="s_scout.js?v=17"></script>
+<script type="module" src="s_scout.js?v=18"></script>
 <script type="module" src="s_grades.js?v=7"></script><!-- night-1221-spiders: grades + lessons from nq/hubs/spider_signals.json -->
 <script type="module">/* the 3D web loads only on tap (hubs/s_web3d.js) */
 const b = document.getElementById('crWeb3d');
 if (b) b.addEventListener('click', async () => { b.setAttribute('aria-expanded', 'true'); try { (await import('./s_web3d.js?v=2')).open(); } catch (e) { b.setAttribute('aria-expanded', 'false'); } });
 </script>
-<script type="module">import { rail } from './rail.js?v=1'; rail().catch(() => {});</script><!-- before / favorite / next, from the wall's own list (d-wall 12-26) -->
+<script type="module">import { rail } from './rail.js?v=2'; rail().catch(() => {});</script><!-- before / favorite / next, from the wall's own list (d-wall 12-26) -->
 </body>
 </html>

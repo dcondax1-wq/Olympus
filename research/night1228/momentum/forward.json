@@ -1,0 +1,24 @@
+{
+ "data_through": "2026-12-23",
+ "hash": "a2568190d60b7b46",
+ "MONDAY": {
+  "trades": 0,
+  "net": 0,
+  "verdict": "RUNNING",
+  "exam": {
+   "trades": 52,
+   "need": 2500,
+   "stop": -4300
+  }
+ },
+ "DAY20": {
+  "trades": 0,
+  "net": 0,
+  "verdict": "RUNNING",
+  "exam": {
+   "trades": 130,
+   "need": 1200,
+   "stop": -4700
+  }
+ }
+}

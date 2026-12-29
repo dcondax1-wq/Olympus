@@ -1,12 +1,14 @@
 /* Hub `headlines` · Headlines (wave 12-26, lane d-news). nq/hubs/headlines.json, built nightly by tools/hubs/headlines_build.py.
- * A dark plain; every official release since late 2021 lands on it and leaves a dome of light. The dome's size = how far NQ travelled in the
- * first 5 minutes against a normal 5 minutes at that clock time; its colour = where NQ stood after them (green higher, pink lower). One row
- * per kind of release, the loudest in front, time from left to right. The slider replays the years: the domes land in their real order.
+ * A music box (rebuilt night-1228, looks-a): every official release since late 2021 is one steel pin on the drum. The pin's height = how far NQ
+ * travelled in the first 5 minutes against a normal 5 minutes at that clock time; its colour = where NQ stood after them (green higher, pink
+ * lower). One track and one comb tooth per kind, the loudest on the left; the newest release sits at the comb, older ones go up and over the
+ * top. The slider turns the drum through the years.
  * Official data and NQ futures bars only, never an account; no money figure. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
-import { Grade } from './film.js?v=1';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { studio, Grade, backdrop } from './film.js?v=1';
+import { turn, sun, hook, poster, RoundedBox } from './look_kit.js?v=2';
 
-const DOC = document, W = 5, K = innerWidth < 900 ? 0.125 : 0.092, UP = '#5FE8B8', DN = '#FF7FA6';
+const DOC = document, K = 0.155, UP = '#5FE8B8', DN = '#FF7F9A';
 const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const sgn = (x, d = 2) => (x > 0 ? '+' : x < 0 ? '−' : '') + H.pts(Math.abs(x), d);
 const dayN = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 864e5;
@@ -20,8 +22,8 @@ let pickKind = () => {};
 
 const hub = {
   id: 'headlines', still: 7, clear: 0x000101,
-  bloom: { strength: 0.28, radius: 0.6, threshold: 0.75 },
-  orbit: { yaw: 0.0, pitch: innerWidth < 900 ? 1.02 : 0.64, dist: 15, minPitch: 0.12, maxPitch: 1.35, drift: 0.07 },
+  bloom: { strength: 0.3, radius: 0.55, threshold: 0.8 },
+  orbit: { yaw: 0.42, pitch: 0.42, dist: 40, minPitch: -0.1, maxPitch: 1.3, drift: 0.06 },
   oneK: 'Next',
   one({ j, by, next }) {
     const a = next[0], big = next.find((x) => by[x.k] && by[x.k].loud >= 4), k = a && by[a.k];
@@ -73,73 +75,87 @@ const hub = {
     put('base', 'For comparison: ' + H.int(m.n) + ' quiet minutes with nothing on this list were twice as wide as normal ' + Math.round(m.x2 / m.n * 100) + '% of the time.');
   },
   build(ctx, { j, by }) {
-    const { lite, still, tag, scrub } = ctx, ev = j.events, scene = new THREE.Scene(); scene.background = new THREE.Color(0x000101);
-    const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 90), t0 = dayN(ev[0].d), t1 = dayN(ev[ev.length - 1].d), X = (d) => (dayN(d) - t0) / (t1 - t0) * 2 * W - W;
-    const Z = []; let z = 0; j.kinds.forEach((k, i) => { const h = 0.17 + 0.026 * k.hi; if (i) z -= h; Z.push(z); z -= h; }); const mid = z / 2; Z.forEach((v, i) => { Z[i] = v - mid; });
-    const target = new THREE.Vector3(0, 0.25, 0), first = !still && (!window.OlyOnce || window.OlyOnce.first('headlines.land'));
+    const { lite, still, tag, scrub } = ctx, ev = j.events, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.5, 300), phone = innerWidth < 900;
+    const t0 = dayN(ev[0].d), t1 = dayN(ev[ev.length - 1].d), nk = j.kinds.length, R = 5.2, LW = 13.4 / nk, X = (i) => (i - (nk - 1) / 2) * LW, TURN = Math.PI * 2 * 0.94, COMB = 1.86;      // COMB: the angle of the comb, from the top toward you
     let calm = false; try { calm = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* */ }
-    const U = { uNow: { value: first && !calm ? -0.02 : 1.05 }, uKind: { value: -1 }, uDim: { value: 0 }, uT: { value: 0 } };
-    const pos = ev.map((e) => new THREE.Vector3(X(e.d), 0, Z[by[e.k].i])), tm = ev.map((e) => (dayN(e.d) - t0) / (t1 - t0)), rad = ev.map((e) => K * Math.max(0.35, e.loud));
-    const cu = new THREE.Color(0x2fe0a4), cd = new THREE.Color(0xff4f86), cn = new THREE.Color(0x9fb0c0), c = new THREE.Color();
-    const SLIM = (2 * W / ((t1 - t0) / 30.4) * 0.44).toFixed(4);          // half a month: a dome never covers its neighbour (claims are weekly: a third), its height is the loudness
-    const VAR = 'attribute vec4 aP; attribute vec3 aC; attribute vec2 aK; uniform float uNow; uniform float uKind; uniform float uDim; varying vec3 vC; varying float vL; varying float vA; float born(){ return clamp((uNow - aK.x) / 0.022, 0.0, 1.0); } float slot(){ return ' + SLIM + ' * mix(1.0, 0.3, step(abs(aK.y - ' + by.claims.i + '.0), 0.5)); } float dim(){ return mix(1.0, 0.055, uDim * step(0.5, abs(aK.y - uKind))); }\n';
-    const inst = (g, list) => {
-      const ig = new THREE.InstancedBufferGeometry(); ig.index = g.index; ig.setAttribute('position', g.getAttribute('position')); ig.instanceCount = list.length;
-      const p = new Float32Array(list.length * 4), q = new Float32Array(list.length * 3), k = new Float32Array(list.length * 2);
-      list.forEach((i, n) => { p.set([pos[i].x, 0, pos[i].z, rad[i]], n * 4); c.copy(ev[i].p5 > 0 ? cu : ev[i].p5 < 0 ? cd : cn); q.set([c.r, c.g, c.b], n * 3); k.set([tm[i], by[ev[i].k].i], n * 2); });
-      ig.setAttribute('aP', new THREE.InstancedBufferAttribute(p, 4)); ig.setAttribute('aC', new THREE.InstancedBufferAttribute(q, 3)); ig.setAttribute('aK', new THREE.InstancedBufferAttribute(k, 2)); return ig;
+    const first = !still && !calm && (!window.OlyOnce || window.OlyOnce.first('headlines.land'));
+    backdrop(scene, 0x05090d, 0x000000); scene.environment = studio(ctx.renderer, { keyK: 7, rim: 0xcfe6ff, rimK: 10, fill: 0x6f93b4, fillK: 1.3, room: 0x05080c });
+    const key = sun(ctx.renderer, scene, { from: [-13, 20, 16], size: 13, k: 1.35, map: lite ? 1024 : 2048, soft: 3, nb: 0.03, bias: -0.0005 });
+    const steel = (c, rough, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: 1, ...o }), G = new THREE.Group(), box3 = new THREE.Group(); scene.add(box3); box3.add(G);
+    const mesh = (g, m, into = box3) => { const x = new THREE.Mesh(g, m); x.castShadow = x.receiveShadow = true; into.add(x); return x; };
+    const tm = ev.map((e) => (dayN(e.d) - t0) / (t1 - t0)), hgt = ev.map((e) => 0.1 + K * e.loud), aOf = (q) => COMB - (1 - q) * TURN;                                     // where a release sits when the drum stands at the newest day
+    const U = { uNow: { value: 1 }, uKind: { value: -1 }, uDim: { value: 0 }, uUp: { value: new THREE.Color(0x00c873) }, uDn: { value: new THREE.Color(0xff1f4a) } };
+
+    /* the drum: brushed steel, one track per kind, a cut line for every new year, a tick for every month */
+    const dg = new THREE.CylinderGeometry(R, R, 13.4 + 0.5, lite ? 96 : 180, 1, true); dg.rotateZ(-Math.PI / 2);
+    const yearsA = []; for (let y = +ev[0].d.slice(0, 4) + 1; y <= +ev[ev.length - 1].d.slice(0, 4); y++) yearsA.push([y, aOf((dayN(y + '-01-01') - t0) / (t1 - t0))]);
+    const drumM = hook(steel(0x3a434c, .44, { envMapIntensity: .62 }), { u: U, vHead: 'varying vec3 vQ;', vMain: 'vQ = position;', fHead: `varying vec3 vQ; uniform float uKind; uniform float uDim; float dh(vec2 p){ vec3 q = fract(vec3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }`,
+      fColor: `float ang = atan(vQ.z, vQ.y); float ln = vQ.x / ${LW.toFixed(4)} + ${(nk / 2).toFixed(1)}; float lf = abs(fract(ln) - .5); float brush = dh(vec2(floor(vQ.x * 90.), floor(ang * 14.))) * .5 + dh(vec2(floor(vQ.x * 40.), floor(ang * 5.))) * .5;
+        float yr = 0.; ${yearsA.map(([, a]) => `{ float d = abs(atan(sin(ang - (${a.toFixed(4)})), cos(ang - (${a.toFixed(4)})))) * ${R.toFixed(1)}; yr = max(yr, smoothstep(.055, .03, d)); }`).join(' ')}
+        float gro = smoothstep(.455, .485, lf); float on = 1. - uDim * step(.5, abs(floor(ln) - uKind)) * .55; diffuseColor.rgb *= (.62 + .5 * brush) * mix(1., .22, gro) * mix(1., .15, yr) * on;`,
+      fRough: 'roughnessFactor = mix(roughnessFactor * (.8 + .5 * brush), .8, max(gro, yr));' });
+    mesh(dg, drumM, G);
+    /* its two ends: a turned rim, spokes you can see through on the near side, a toothed wheel */
+    const toX = (g) => { g.rotateZ(-Math.PI / 2); return g; }, E0 = 13.4 / 2 + 0.25;
+    for (const s of [-1, 1]) {
+      const rim = toX(turn([[R - 0.75, -0.16], [R + 0.16, -0.16], [R + 0.22, -0.08], [R + 0.22, 0.1], [R + 0.16, 0.18], [R - 0.75, 0.18]], lite ? 80 : 140)); mesh(rim, steel(0xaebac6, .24), G).position.x = s * E0;
+      const sp = new THREE.InstancedMesh(new RoundedBox(0.18, R - 1.5, 0.62, 0.07, 2), steel(0x7c8894, .3), 6), o = new THREE.Object3D(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832; o.position.set(s * E0, Math.cos(a) * (R / 2 + 0.1), Math.sin(a) * (R / 2 + 0.1)); o.rotation.set(a, 0, 0); o.updateMatrix(); sp.setMatrixAt(i, o.matrix); } sp.castShadow = true; G.add(sp);
+      mesh(toX(turn([[0, -0.4], [0.85, -0.4], [1, -0.3], [1, 0.3], [0.85, 0.4], [0, 0.4]], 48, 0, Math.PI * 2, { open: true })), steel(0xc6d1db, .22), G).position.x = s * E0;
+    }
+    mesh(toX(turn([[0, -9.2], [0.42, -9.2], [0.5, -9.1], [0.5, 9.1], [0.42, 9.2], [0, 9.2]], 28, 0, Math.PI * 2, { open: true })), steel(0xd3dde6, .2), G);
+    { const n = 56, s = new THREE.Shape(); for (let i = 0; i < n; i++) for (const [f, r] of [[0, 3.05], [.22, 3.05], [.34, 3.4], [.62, 3.4], [.74, 3.05]]) { const a = (i + f) / n * 6.2832; (i || f ? s.lineTo(Math.cos(a) * r, Math.sin(a) * r) : s.moveTo(r, 0)); } const h = new THREE.Path(); h.absarc(0, 0, 2.2, 0, 6.2832, true); s.holes.push(h);
+      const g = new THREE.ExtrudeGeometry(s, { depth: 0.34, bevelEnabled: false, curveSegments: 40 }); g.rotateY(Math.PI / 2); mesh(g, steel(0x8c98a4, .28), G).position.x = E0 + 0.55; }
+
+    /* the pins: one for every release. Height = how loud; the head carries the colour of where NQ stood after five minutes */
+    const N = ev.length, pinG = turn([[0, 1], [.62, 1], [.9, .985], [1, .955], [1, 0]], lite ? 7 : 10, 0, Math.PI * 2, { open: true }), aE = new Float32Array(N * 4), pins = new THREE.InstancedMesh(pinG, null, N), o3 = new THREE.Object3D();
+    ev.forEach((e, i) => { const a = aOf(tm[i]), x = X(by[e.k].i), th = e.k === 'claims' ? 0.05 : 0.085 + 0.05 * H.clamp(e.loud / 12, 0, 1); o3.position.set(x, Math.cos(a) * (R - 0.02), Math.sin(a) * (R - 0.02)); o3.rotation.set(a, 0, 0); o3.scale.set(th, hgt[i], th); o3.updateMatrix(); pins.setMatrixAt(i, o3.matrix); aE.set([tm[i], e.p5 > 0 ? 1 : e.p5 < 0 ? -1 : 0, by[e.k].i, e.loud], i * 4); });
+    pinG.setAttribute('aE', new THREE.InstancedBufferAttribute(aE, 4));
+    const pv = 'attribute vec4 aE; uniform float uNow; varying vec4 vE; varying float vY;', pm = 'float bornP = clamp((uNow - aE.x) / .012 + .5, 0., 1.); transformed.y *= max(bornP, .001); transformed.xz *= step(.02, bornP); vE = aE; vY = position.y * instanceMatrix[1][1] ; vY = position.y;';
+    pins.material = hook(steel(0xb6c2ce, .26), { u: U, vHead: pv, vMain: pm, fHead: 'varying vec4 vE; varying float vY; uniform vec3 uUp; uniform vec3 uDn; uniform float uKind; uniform float uDim;',
+      fColor: 'vec3 tn = vE.y > .5 ? uUp : vE.y < -.5 ? uDn : vec3(.5,.56,.62); float on = 1. - uDim * step(.5, abs(vE.z - uKind)) * .9, big = clamp(vE.w / 9., 0., 1.); float cap = smoothstep(1. - .62 * big - .18, 1., vY); diffuseColor.rgb = mix(diffuseColor.rgb, tn,   .35 + .6 * cap) * (.25 + .75 * on);',
+      fGlow: 'totalEmissiveRadiance += tn * tn * (cap * cap * (.35 + 1.5 * big) + .05) * on;' });
+    { const dm = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = (q) => { q.uniforms.uNow = U.uNow; q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aE; uniform float uNow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat bornP = clamp((uNow - aE.x) / .012 + .5, 0., 1.); transformed.y *= max(bornP, .001);'); }; pins.customDepthMaterial = dm; }
+    pins.frustumCulled = false; pins.castShadow = true; pins.receiveShadow = true; G.add(pins);
+
+    /* the comb: one steel tooth per kind, longest for the loudest, and the bed the works stand on */
+    const cy = Math.cos(COMB) * (R + 0.16), cz = Math.sin(COMB) * (R + 0.16), root = new THREE.Vector3(0, cy - 0.35, cz + 3.1), teeth = new THREE.InstancedMesh(new RoundedBox(LW * 0.7, 0.13, 1, 0.04, 2).translate(0, 0, -0.5), steel(0xa9b5c0, .34), nk); teeth.castShadow = teeth.receiveShadow = true; teeth.frustumCulled = false; box3.add(teeth);
+    const bend = new Float32Array(nk), setTeeth = () => { for (let i = 0; i < nk; i++) { o3.position.set(X(i), root.y, root.z); const L = Math.hypot(root.z - cz, root.y - cy); o3.rotation.set(Math.atan2(cy + 0 - root.y, root.z - cz) + bend[i], 0, 0); o3.scale.set(1, 1, L); o3.updateMatrix(); teeth.setMatrixAt(i, o3.matrix); } teeth.instanceMatrix.needsUpdate = true; };
+    mesh(new RoundedBox(14.4, 0.7, 1.5, 0.12), steel(0x7a8692, .3)).position.set(0, root.y - 0.42, root.z + 0.55);
+    { const o = new THREE.Object3D(), b = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.2, 0.2, 0.2, 6), steel(0xd8e1e9, .2), 5); for (let i = 0; i < 5; i++) { o.position.set((i - 2) * 3.1, root.y + 0.02, root.z + 0.7); o.updateMatrix(); b.setMatrixAt(i, o.matrix); } b.castShadow = true; box3.add(b); }
+    const bedY = -R - 1.5, bedM = steel(0x1b2127, .42); mesh(new RoundedBox(19.4, 0.9, 14.6, 0.25), bedM).position.set(0, bedY, 0.9);
+    mesh(new RoundedBox(13.6, root.y - bedY - 0.7, 0.9, 0.12), steel(0x39434d, .36)).position.set(0, (root.y + bedY) / 2 - 0.3, root.z + 0.7);
+    for (const s of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(-1.9, bedY + 0.4); sh.lineTo(1.9, bedY + 0.4); sh.lineTo(0.95, -0.2); sh.absarc(0, 0, 0.98, -0.2, Math.PI + 0.2); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.55, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 2 }); g.rotateY(Math.PI / 2); mesh(g, steel(0x515c67, .32)).position.x = s * 8.35 - 0.28; }
+    const fl = mesh(new THREE.CircleGeometry(46, 48).rotateX(-Math.PI / 2), hook(new THREE.MeshStandardMaterial({ color: 0x06080b, roughness: .5, metalness: .2, envMapIntensity: .12 }), { vHead: 'varying vec2 vF;', vMain: 'vF = position.xz;', fHead: 'varying vec2 vF;', fColor: 'diffuseColor.rgb *= 1. - smoothstep(8., 34., length(vF));' })); fl.position.y = bedY - 0.46; fl.castShadow = false;
+
+    /* labels: they ride on the drum and wait while their side is turned away */
+    const tags = [], rows = j.kinds.map((k, i) => { const t = { el: tag(k.name, '#B9C6D2'), p: new THREE.Vector3(X(i), root.y - 0.6, root.z + 1.3), hide: true, k: k.id }; tags.push(t); return t; });
+    const yt = yearsA.map(([y, a]) => { const t = { el: tag('<i>' + y + '</i>', '#8B98A5'), p: new THREE.Vector3(), hide: true, a }; tags.push(t); return t; });
+    const best = { el: tag('<b></b>', '#fff'), p: new THREE.Vector3(), hide: true }; tags.push(best);
+    let kind = '', rot = 0, bi = -1; const cam = new THREE.Vector3(0, 6, 40), loc = (x, a, r) => new THREE.Vector3(x, Math.cos(a) * r, Math.sin(a) * r), seen = (a, r = R) => { const p = loc(0, a, r); return (cam.y - p.y) * Math.cos(a) + (cam.z - p.z) * Math.sin(a) > 3; };
+    const crown = () => {      // the loudest one on the side you can see
+      let b = -1; ev.forEach((e, i) => { if ((!kind || e.k === kind) && tm[i] <= U.uNow.value + 0.001 && seen(aOf(tm[i]) + rot) && (b < 0 || e.loud > ev[b].loud)) b = i; });
+      bi = b; if (b < 0) return; const s = by[ev[b].k].name + ' ' + H.md(ev[b].d) + ', ' + ev[b].d.slice(0, 4) + ': ' + times(ev[b].loud); if (s !== best.s) { best.s = s; best.el.querySelector('b').textContent = s; best.w = null; }
     };
-    const add = (g, m) => { const o = new THREE.Mesh(g, m); o.frustumCulled = false; scene.add(o); return o; };
-    /* the domes: a thin shell of light, brightest where it turns away from you and where it meets the ground */
-    const dome = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: false,
-      vertexShader: VAR + `varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float b = born(); vS = smoothstep(0.2, 1.1, aP.w); float s = aP.w * (1.0 - pow(1.0 - b, 3.0)) * (1.0 + 0.16 * sin(b * 3.1416)); float r = min(s, slot()); vec3 p = position * vec3(r, s, r) + vec3(aP.x, 0.0, aP.z);
-        vec4 m = modelViewMatrix * vec4(p, 1.0); vN = normalize(normalMatrix * (position / max(vec3(r, s, r), vec3(0.0001)))); vV = normalize(-m.xyz); vC = aC; vL = position.y; vA = dim() * step(0.001, b) * (1.0 + 2.2 * (1.0 - b)); gl_Position = projectionMatrix * m; }`,
-      fragmentShader: `varying vec3 vC; varying float vL; varying float vA; varying vec3 vN; varying vec3 vV; varying float vS; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.4);
-        float foot = pow(1.0 - vL, 7.0); float a = min(1.0, mix(0.10, 0.20, vS) + f * 0.8 + foot * 0.2) * min(1.0, vA); vec3 k = vC * (0.34 + f * 0.75) + vec3(1.0) * f * f * 0.22; gl_FragColor = vec4(k * max(1.0, vA * 0.7), a); }` });
-    const bigI = [], smallI = []; ev.map((e, i) => i).sort((a, b) => pos[a].z - pos[b].z || rad[b] - rad[a]).forEach((i) => (ev[i].loud >= 3 ? bigI : smallI).push(i));      // far rows first, so the glass overlaps the right way
-    /* the footprint: a soft ring on the ground */
-    const flat = new THREE.PlaneGeometry(2, 2); flat.rotateX(-Math.PI / 2);
-    add(inst(flat, ev.map((e, i) => i)), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending,
-      vertexShader: VAR + `varying vec2 vQ; void main(){ float b = born(); vQ = position.xz * 1.6; vec3 p = position * min(aP.w, slot() * 2.0) * 1.6; p += vec3(aP.x, 0.002, aP.z); vC = aC; vL = b; vA = dim() * step(0.001, b); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: 'varying vec3 vC; varying float vL; varying float vA; varying vec2 vQ; void main(){ float d = length(vQ); float in1 = exp(-d * d * 2.2) * 0.035 * vL; float w = exp(-pow((d - vL * 1.5) * 9.0, 2.0)) * (1.0 - vL) * 0.9; gl_FragColor = vec4(vC * (in1 + w) * vA, 1.0); }' }));
-    add(inst(new THREE.SphereGeometry(1, 16, 5, 0, Math.PI * 2, 0, Math.PI / 2), smallI), dome);
-    add(inst(new THREE.SphereGeometry(1, lite ? 24 : 40, lite ? 8 : 14, 0, Math.PI * 2, 0, Math.PI / 2), bigI), dome);
-    /* the fall: a streak of light that lands the moment its release does */
-    const line = new THREE.PlaneGeometry(1, 1); line.translate(0, 0.5, 0);
-    const fall = add(inst(line, bigI), new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: VAR + 'void main(){ float a = clamp((uNow - aK.x + 0.03) / 0.03, 0.0, 1.0); float gone = step(1.0, a) + step(a, 0.0); vec4 m = modelViewMatrix * vec4(aP.x, (1.0 - a) * 5.0 + position.y * 1.6, aP.z, 1.0); m.x += position.x * 0.02; vC = aC; vL = position.y; vA = dim() * (1.0 - min(1.0, gone)); gl_Position = projectionMatrix * m; }',
-      fragmentShader: 'varying vec3 vC; varying float vL; varying float vA; void main(){ gl_FragColor = vec4((vC + 0.4) * vA * (1.0 - vL), 1.0); }' }));
-    /* the ground: one thin line per kind, a tick per year */
-    const gp = [], gc = [], seg = (a, b, x1, y1, k) => { gp.push(a, 0, b, x1, 0, y1); gc.push(k, k, k, k, k, k); };
-    Z.forEach((v) => seg(-W - 0.1, v, W + 0.1, v, 0.07)); const years = []; for (let y = +ev[0].d.slice(0, 4) + 1; y <= +ev[ev.length - 1].d.slice(0, 4); y++) { const x = X(y + '-01-01'); years.push([y, x]); seg(x, Z[0] + 0.5, x, Z[Z.length - 1] - 0.2, 0.05); }
-    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(gp, 3)); lg.setAttribute('color', new THREE.Float32BufferAttribute(gc, 3));
-    scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
-    /* labels */
-    const tags = [], rows = j.kinds.map((k, i) => { const t = { el: tag(k.name, '#B9C6D2'), p: new THREE.Vector3(-W - 0.1, 0, Z[i]), hide: true, k: k.id }; tags.push(t); return t; });
-    for (const [y, x] of years) if (y % 2 === 0) tags.push({ el: tag('<i>' + y + '</i>', '#6E7B88'), p: new THREE.Vector3(x, 0, Z[0] + 0.75) });
-    const best = { el: tag('<b></b>', '#fff'), p: new THREE.Vector3() }; tags.push(best);
-    let kind = '';
-    const crown = () => {
-      let b = -1; ev.forEach((e, i) => { if ((!kind || e.k === kind) && tm[i] <= U.uNow.value + 0.001 && (b < 0 || e.loud > ev[b].loud)) b = i; });
-      best.hide = b < 0; if (b < 0) return; const s = by[ev[b].k].name + ' ' + H.md(ev[b].d) + ', ' + ev[b].d.slice(0, 4) + ': ' + times(ev[b].loud);
-      if (s !== best.s) { best.s = s; best.el.querySelector('b').textContent = s; best.w = null; best.p.set(pos[b].x, rad[b] + 0.05, pos[b].z); }
-    };
-    const label = () => { const show = kind ? [by[kind].i] : [0, 1, 2, 3, 8, rows.length - 1]; rows.forEach((r, i) => { r.hide = !show.includes(i); }); };
-    label();
+    const label = () => { const show = kind ? [by[kind].i] : [0]; rows.forEach((r, i) => { r.hide = !show.includes(i); }); }; label();
     pickKind = (id) => { kind = id; if (id) U.uKind.value = by[id].i; label(); best.s = ''; crown(); if (still) { U.uDim.value = id ? 1 : 0; ctx.redraw(); } };
-    const N = 120, fmt = (i) => { const d = new Date((t0 + (t1 - t0) * i / (N - 1)) * 864e5); return H.MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
-    let intro = U.uNow.value < 0, to = 1.05; const sc = scrub({ label: 'Replay', n: N, walk: true, fmt, on: (i) => { intro = false; to = i >= N - 1 ? 1.05 : i / (N - 1); if (still) { U.uNow.value = to; crown(); ctx.redraw(); } } });
-    crown();
-    const picks = () => ev.map((e, i) => [e, i]).filter(([e, i]) => (!kind || e.k === kind) && tm[i] <= U.uNow.value && (kind || e.loud >= 2)).map(([e, i]) => ({ p: new THREE.Vector3(pos[i].x, rad[i] * 0.75, pos[i].z), color: e.p5 >= 0 ? UP : DN,
-      kick: wd(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ' · ' + clock(e.t) + ' ET', title: by[e.k].name, note: [e.note, e.with ? 'Same minute: ' + e.with.map((w) => (by[w] || { name: w }).name).join(', ') : ''].filter(Boolean).join('. ') || by[e.k].what,
+    const M = 120, fmt = (i) => { const d = new Date((t0 + (t1 - t0) * i / (M - 1)) * 864e5); return H.MON[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+    let to = 1, now = first ? 0.55 : 1, hot = -1; const put1 = () => { U.uNow.value = now >= 0.999 ? 1.05 : now; };
+    put1(); scrub({ label: 'Replay', n: M, walk: true, fmt, on: (i) => { to = i / (M - 1); if (still) { now = to; put1(); ctx.redraw(); } } });
+    const picks = () => ev.map((e, i) => [e, i]).filter(([e, i]) => (!kind || e.k === kind) && tm[i] <= U.uNow.value && seen(aOf(tm[i]) + rot)).map(([e, i]) => ({ i, at: () => loc(X(by[e.k].i), aOf(tm[i]) + rot, R + hgt[i]), color: e.p5 >= 0 ? UP : DN,
+      kick: wd(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ' · ' + clock(e.t) + ' ET', title: by[e.k].name, note: [e.note, e.with ? 'Same minute: ' + e.with.map((w) => (by[w] || { name: w }).name).join(', ') : ''].filter(Boolean).join('. ') || 'NQ swung ' + times(e.loud) + ' as far as in a normal 5 minutes.',
       rows: [['High to low, 5 minutes', H.pts(e.pts, 0) + ' points'], ['Against normal', times(e.loud)], ['Net, after 5 minutes', sgn(e.p5) + '%'], ['Net, after an hour', sgn(e.p60) + '%']] }));
-    let acc = 0;
-    const frame = { w: W + 0.75, h: 4.4 };
-    return { scene, camera, target, tags, picks, frame, resize(w) { frame.w = w >= 900 ? W + 1.9 : W + 0.75; frame.h = w >= 900 ? 5.2 : 4.4; }, passes: [new Grade({ exposure: 1.5, vignette: 0.24, sat: 1.12 })],
-      update(t, dt) {
-        const n = U.uNow; if (intro) { n.value += dt / 2.6; if (n.value >= 1.05) { n.value = 1.05; intro = false; } } else if (n.value !== to) { const d = to - n.value; n.value = Math.abs(d) < 0.003 ? to : n.value + d * (1 - Math.exp(-dt * 10)); }
-        const w = kind ? 1 : 0; U.uDim.value += (w - U.uDim.value) * (1 - Math.exp(-dt * 8)); fall.visible = intro || n.value !== to || to < 1;
-        acc += dt; if (acc > 0.12) { acc = 0; crown(); }
+    let acc = 1, t2 = 0, lastRot = 9; void hot;
+    return { scene, camera, target: new THREE.Vector3(0, (phone ? -0.1 : -0.4) + poster(-3), 0), tags, picks, frame: { w: phone ? 11.2 : 12, h: 9.6 }, passes: [new Grade({ exposure: 1.2 })],
+      update(t, dt, c) {
+        if (dt && now !== to) { const d = to - now, k = 1 - Math.exp(-dt * (first && t < 1.5 ? 5 : 10)); now = Math.abs(d) < 0.0006 ? to : now + d * k; put1(); acc = 1; }
+        t2 += dt || 0; rot = (1 - now) * TURN + (calm || still ? 0 : Math.sin(t2 * 0.35) * 0.05); G.rotation.x = rot; cam.copy(c.position);
+        U.uDim.value += ((kind ? 1 : 0) - U.uDim.value) * (dt ? 1 - Math.exp(-dt * 8) : 1);
+        /* a pin that passes the comb lifts its tooth */
+        for (let i = 0; i < nk; i++) bend[i] *= dt ? Math.exp(-dt * 14) : 0; for (let i = 0; i < N; i++) { const da = aOf(tm[i]) + rot - COMB; if (Math.abs(da) < 0.05 && tm[i] <= U.uNow.value) { const q = by[ev[i].k].i; bend[q] = Math.max(bend[q], Math.min(0.55, hgt[i] * 0.34) * (1 - Math.abs(da) / 0.05)); } } setTeeth();
+        if (Math.abs(rot - lastRot) > 0.004 || t < 1.5) { key.call(); lastRot = rot; }
+        acc += dt || 1; if (acc > 0.2) { acc = 0; crown(); }
+        best.hide = bi < 0 || t < 1; if (bi >= 0) best.p.copy(loc(X(by[ev[bi].k].i), aOf(tm[bi]) + rot, R + hgt[bi] + 0.15));
+        for (const y of yt) { y.p.copy(loc(13.4 / 2 + 0.7, y.a + rot, R + 0.3)); y.hide = t < 1 || !seen(y.a + rot, R + 0.6); }
       } };
   },
 };

@@ -29,7 +29,7 @@
 //   opts.mods = { data, answers, biz, brain, assistant, tools }: modules handed in (node tests); a key set to null = that module is absent
 // Plain ES2020 (Safari 15+), no lookbehind. tests/test_jarvis_chain.mjs runs it in node.
 
-import { safe } from './now.js?v=8';
+import { safe } from './now.js?v=9';
 import { followOn, sums } from './follow.js?v=1';
 
 const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -37,10 +37,10 @@ const str = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u0008\u000b-\
 const within = (p, ms) => Promise.race([Promise.resolve(p).catch(() => null), new Promise((ok) => setTimeout(() => ok(null), ms))]);
 
 // the modules, at the same addresses as the old hub's (one copy of each in the phone's cache)
-export const PATHS = { data: './data.js', answers: './answers.js?v=21', biz: './biz.js?v=b23', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
-  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=12', fixit: './fixit.js?v=13', now: './now.js?v=8', agent: './agent.js?v=6',
-  book: './book.js?v=7', meaning: './meaning.js?v=5', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
-  talk: './talk.js?v=3' };
+export const PATHS = { data: './data.js', answers: './answers.js?v=22', biz: './biz.js?v=b24', brain: './brain.js', assistant: './assistant.js', tools: './tools.js',
+  plancore: '../renaissance/plancore.js?v=7', connect: './connect.js?v=12', fixit: './fixit.js?v=13', now: './now.js?v=9', agent: './agent.js?v=7',
+  book: './book.js?v=8', meaning: './meaning.js?v=6', phone: './meaning-phone.js?v=1', vault: './vault-link.js?v=3',
+  talk: './talk.js?v=4' };
 const OK = {
   plancore: (m) => typeof m.todaySummary === 'function' && typeof m.normTasks === 'function',
   data: (m) => typeof m.getFacts === 'function' && typeof m.refresh === 'function',
@@ -743,6 +743,8 @@ export function createJarvis(opts) {
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     text = text.replace(/^\W*(?:so |hey |jarvis,? )*am i (?:off|working|free|on shift|scheduled)(?: work)?(?: on| this)? ((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow)\W*$/i, 'do i work $1');
     text = said(text);                                    // "zlarrior 25" = the 25K #2, "the big one" = the 50K, "wut" = what: the same names for every module
+    // 0---. the machine itself: "is the pc on", "when is it back", "is NinjaTrader open" (answers.js 'pcstate'), before a pause, a to-do or the Planner takes it
+    try { if (A && A.match(text) === 'pcstate') { const r = await within(A.ask(text), 12e3); if (r && r.text) return norm(r, 'answers'); } } catch (_) { /* the order below answers */ }
     // 0--. the keep-alive deadline (now.js 'due'): a missed day can cost an account, so no page or balance rule gets it first
     try { if (Now && Now.match(text) === 'due') { const r = await within(Now.ask(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below

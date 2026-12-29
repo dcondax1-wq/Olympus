@@ -5,7 +5,7 @@
  * strained, coral when strained.
  * The page opens on the worst day on file and heals to today; the slider breaks it again.
  * Data: nq/hubs/stress.json (OFR, Federal Reserve, New York Fed, NQ futures; tools/hubs/stress_build.py). Nothing here is typed in. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
 import { studio, Grade, backdrop, mirror } from './film.js?v=1';
 import { table, line, bars, years, sign, box, el, RING, word, crack } from './tidekit.js?v=1';
 
@@ -117,7 +117,7 @@ const hub = {
     const picks = () => keys.map((k, i) => { const w = W[goal]; return { kick: 'Week of ' + day(w[0]), title: NAME[k], color: K[i] >= 75 ? HOT : ICE, i, p: new THREE.Vector3(AT[k][0], AT[k][1], 0.12),
       rows: [['Now', word(K[i])], ['Higher than', K[i] + '% of weeks since 2000'], ['Reading', num(w[i + 2] / 100) + ' (normal is 0)'], ['Worst', num(worstOf[i][i + 2] / 100) + ' on ' + day(worstOf[i][0])]], note: WHAT[k] }; });
     return {
-      scene, camera, target: new THREE.Vector3(0, -0.05, 0), tags, picks, passes: [new Grade({ exposure: 1.45, vignette: 0.32 })], frame: phone ? { w: 2.75, h: 3.75 } : { w: 3.4, h: 3.9 },
+      scene, camera, target: new THREE.Vector3(0, -0.05, 0), tags, picks, passes: [new Grade({ exposure: phone ? 1.95 : 1.6, vignette: 0.32 })], frame: phone ? { w: 2.75, h: 3.75 } : { w: 3.4, h: 3.9 },
       onPick: (it) => { sel = it ? it.i : -1; },
       update(t, dt) {
         if (!healed && t > 0.9) healed = true;                       // the worst week on file first, then it heals to today

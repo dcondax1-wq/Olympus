@@ -36,7 +36,7 @@
   {"id": "hestia", "name": "Hestia", "glyph": "\u0397", "colour": "#4a96c8", "group": "trading", "groupName": "Trading", "purpose": "Today at home: what to do right now", "path": "hestia/", "live": true},
   {"id": "demeter", "name": "Demeter", "glyph": "\u0394", "colour": "#9aa564", "group": "trading", "groupName": "Trading", "purpose": "Account health: drawdown dials, payout rules", "path": "demeter/", "live": true},
   {"id": "apollo", "name": "Apollo", "glyph": "\u0391", "colour": "#60ade0", "group": "trading", "groupName": "Trading", "purpose": "Your weekly review and the one rule for next week", "path": "apollo/", "live": true},
-  {"id": "hera", "name": "Hera", "glyph": "\u03a9", "colour": "#c96a4a", "group": "money", "groupName": "Money", "purpose": "The 12-month money plan, payouts, what to buy next", "path": "hera/", "live": true},
+  {"id": "hera", "name": "Hera", "glyph": "\u03a9", "colour": "#c96a4a", "group": "money", "groupName": "Money", "purpose": "The old 12-month payout plan. Its address opens the Money plan.", "path": "hera/", "live": true},
   {"id": "dionysus", "name": "Dionysus", "glyph": "\u03a3", "colour": "#b77a8a", "group": "kalshi", "groupName": "Kalshi", "purpose": "The Kalshi desk: guard, what-if, scan. Suggestions only", "path": "dionysus/", "live": true},
   {"id": "delphi", "name": "Delphi", "glyph": "\u03a6", "colour": "#60ade0", "group": "trading", "groupName": "Trading", "purpose": "The oracle's briefing: plan, target, go / no-go", "path": "delphi/", "live": true},
   {"id": "pnyx", "name": "Pnyx", "glyph": "\u03a0", "colour": "#4a96c8", "group": "money", "groupName": "Money", "purpose": "Prop-firm rules and risk calculator: stop to micros", "path": "pnyx/", "live": true},

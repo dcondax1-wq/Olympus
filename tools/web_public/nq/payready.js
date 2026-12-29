@@ -36,7 +36,7 @@ function planOf(row, card, bizRow) {
 // which trades on about half the sessions). The pace is now $ per SESSION since the account's start (mf "sd"), from >= MIN_SESSIONS
 // sessions; under that, the payout study's estimate (research/payout/results.json + the ATLAS cost study, as nqgoals.js STUDY).
 export const MIN_SESSIONS = 5;
-export const STUDY = { builder25k: 'about Dec 18-31 (the payout study: a first payout after ~20-23 funded sessions in a 2026-like market; an estimate)' };
+export const STUDY = { builder25k: 'about 20-23 trading days once trading is on (the payout study, a 2026-like market; an estimate)' };
 /** $ a SESSION from the account's profit since its start day sd to today (sessions sd .. the day before today), null under MIN_SESSIONS */
 export function sessionPace(profit, sd, today) {
   const p = num(profit), a = day(sd), b = day(today);

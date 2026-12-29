@@ -565,7 +565,7 @@ def payout_lines(P: dict | None = None) -> dict:
         o = hold_odds("ATLAS funded")
         off = "on hold: trading is off until you say so"
         return {k: off + (f"; on all January it would be about {o[0][0]} in 100 for the first payout by Jan 31 in a 2026-like market, {o[0][1]} in 100 in a 2021-25-like one"
-                          if k == "atlas" and o else "") for k in PAYDAY_KEYS.values()}
+                          if k == "atlas" and o else "") for k in (*PAYDAY_KEYS.values(), "rapid2")}   # rapid2 has no payday row of its own
     P = P if P is not None else _load(PAYDAY)
     A = (((P.get("rows") or {}).get(MKT) or {}).get("accounts")) or {}
     out = {}

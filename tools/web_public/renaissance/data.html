@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="theme.js?v=17"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
+<script src="theme.js?v=18"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon: Olympus, start Home, scope = the whole site -->
 <link rel="apple-touch-icon" href="../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -25,10 +25,10 @@
 <link rel="stylesheet" href="hud.css?v=2">
 <link rel="stylesheet" href="hubs/tiles.css?v=1"><!-- the Data hubs row (day-1218-hubs) -->
 <link rel="stylesheet" href="hs.css?v=6"><!-- the home-screen kit (docs/HOME_WAVE_1225.md) -->
-<link rel="stylesheet" href="data.css?v=17">
+<link rel="stylesheet" href="data.css?v=18">
 <link rel="stylesheet" href="intel/core.css?v=1"><!-- the intelligence hubs' shared look (docs/projects/DATA.md) -->
 <link rel="stylesheet" href="intel/landing.css?v=2">
-<link rel="stylesheet" href="intel/wall.css?v=3"><!-- the way in to every data hub (lane d-wall 12-26) -->
+<link rel="stylesheet" href="intel/wall.css?v=4"><!-- the way in to every data hub (lane d-wall 12-26) -->
 <style>/* the Data tab's intro (owner 12-17: "when I go into the trading data I want the reel to play as the intro ... Don't make me just
    click a button" + "the data doesn't have it still when I open data"): the Data room's reel full screen over this page on every open */
 .dt-intro { position: fixed; inset: 0; z-index: 2147483000; background: #000; transition: opacity .45s cubic-bezier(.215,.61,.355,1); touch-action: manipulation; }
@@ -41,7 +41,7 @@ html.oly-intro-on::after { display: none !important; }
 .dt-intro iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #000; }
 </style>
 <script src="../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier full / lite / off, dpr caps, the one shared frame loop (hud.js rides it) -->
-<link rel="stylesheet" href="data-wide.css?v=2" media="(min-width:700px)"><!-- iPad, MacBook, PC: the phone never reads it -->
+<link rel="stylesheet" href="data-wide.css?v=3" media="(min-width:700px)"><!-- iPad, MacBook, PC: the phone never reads it -->
 <link rel="stylesheet" href="light-homes.css?v=1">
 </head>
 <!-- DATA, the home screen (h-data 2026-12-25, docs/HOME_WAVE_1225.md). The Data film ends on a field of threads, one per real NQ session;
@@ -107,7 +107,7 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
     <header class="hs-top">
       <a class="hs-back" href="home.html" aria-label="Back to Olympus Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
       <h1>Data</h1>
-      <a class="dt-ask" href="more.html" aria-label="Ask JARVIS about the data"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></a>
+      <button type="button" class="dt-ask" id="dtAsk" aria-label="Find a hub"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <span class="thm-slot" data-theme-slot></span>
     </header>
     <!-- TWO TABS (owner 12-27: "when I go into data, we need an easy way to see all of the hubs"): Today = the film's field, the news, the three
@@ -150,17 +150,28 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
     </div>
   </section>
 
+  <!-- THE THREE that matter today, each with its reason (intel/today3.js picks from nq/hubs/wall.json). Hidden until the file is read. -->
+  <section class="hs-sec wl" id="wlThree" aria-labelledby="wlThreeH" hidden>
+    <div class="hs-h"><h2 id="wlThreeH">Worth a look now</h2></div>
+    <ul id="wlThreeL"></ul>
+    <p id="wlWhy"></p>
+  </section>
+
+  <!-- THE DOOR (owner 12-28 "add some data hubs, improve the looks", 12-27 "an easy way to see all of the hubs"): search, what he starred or opened last, every
+       topic with its hubs, and ONE line when the NQ bars are old. Drawn by intel/wall.js; hidden until its file is read. -->
+  <section class="hs-sec wl dt-door" id="dtDoor" aria-label="Find a hub" hidden>
+    <button type="button" class="dt-seek" id="dtSeek"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Find a hub or a number</span></button>
+    <div id="dtMine" hidden></div>
+    <h2 id="dtTopicsH">Every topic</h2>
+    <ul id="dtTopics"></ul>
+    <button type="button" class="dt-all" id="dtAll" hidden><b>All hubs</b><span id="dtAllN">Every hub in one place</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    <p class="wl-old" data-old hidden></p>
+  </section>
+
   <!-- WHAT CHANGED since the last look on THIS phone (localStorage dt.look: a few numbers, nothing personal). First look: since the session before. -->
   <section class="hs-sec" id="dtNews" aria-labelledby="dtNewsH">
     <div class="hs-h"><h2 id="dtNewsH">What changed</h2><span class="hs-quiet" id="dtNewsT"></span></div>
     <div id="dtNewsL"><p class="hs-quiet">Comparing with your last look</p></div>
-  </section>
-
-  <!-- THE THREE that matter today, each with its reason (intel/today3.js picks from nq/hubs/wall.json). Hidden until the file is read. -->
-  <section class="hs-sec wl" id="wlThree" aria-labelledby="wlThreeH" hidden>
-    <div class="hs-h"><h2 id="wlThreeH">Three for today</h2></div>
-    <ul id="wlThreeL"></ul>
-    <p id="wlWhy"></p>
   </section>
 
   <!-- the next big release: a quiet row under the news; today or tomorrow it lights up and moves right under the hero (data.js) -->
@@ -213,6 +224,7 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
        its file they are the way in, as before. -->
   <div class="ix wl wl-top" id="wlTop" hidden>
     <div class="wl-top-h"><h2 id="wlH">Every hub</h2><span id="wlN"></span><button type="button" class="wl-flip" id="wlFlip">Flip through</button></div>
+    <p class="wl-old" data-old hidden></p>
     <div id="wlShelves"></div>
   </div>
   <!-- the giant (owner 12-25): the largest picture on the page -->
@@ -253,8 +265,6 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
     <div class="lx-yours" id="lxYours" role="group" aria-label="Your favorites and last places" hidden></div>
   </section>
 
-  <button type="button" class="dt-all" id="dtAll" hidden><b>All hubs</b><span id="dtAllN">Every hub in one place</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-
   <section class="hs-sec" id="dtSrc" aria-label="Sources">
   <details class="hs-fold dt-hold" id="dtHold">
     <summary><span id="dtSrcH">Sources</span><small id="dtSrcN"></small></summary>
@@ -287,8 +297,8 @@ setTimeout(function () { if (!window.WALL || !window.WALL.hubs) document.body.re
 <script src="hud.js?v=5" defer></script>
 <script src="hs.js?v=2" defer></script>
 <script type="module" src="data.js?v=12"></script>
-<script type="module" src="intel/wall.js?v=2"></script>
-<script type="module" src="intel/landing.js?v=3"></script>
+<script type="module" src="intel/wall.js?v=3"></script>
+<script type="module" src="intel/landing.js?v=4"></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->
 </body>
 </html>

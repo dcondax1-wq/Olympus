@@ -2,8 +2,8 @@
  * (far end 1971, front today), its depth at every week IS how far the index stood below its record (nq/hubs/canyon.json), one pale line for
  * every 10%. The river on the floor is the index. The slider walks through the years and the ground opens as it goes; 'Fly the canyon' takes
  * the camera down to the water. Side walls are the same steepness everywhere, so a deep fall is also a wide one. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=10';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=4';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=11';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
 
 const L = 170, HALF = 34, DEEP = 0.40, STEEP = 1.9, ICE = 0x6FD6FF;           // 1% below the record = 0.40 units down
 const DAY = 864e5, day = (s) => Date.parse(s + 'T00:00:00Z');
@@ -197,7 +197,7 @@ const HUB = {
         note: reached(D, o.x.d) + ' of ' + D.drops.length + ' falls since 1971 went this deep or deeper.' }))),
       onPick(it) { if (it) S.go(it.i); },
       update(t, dt, camera) {
-        time.value = t; camD.value = camera.position.distanceTo(B.target); if (open < 1) { open = Math.min(1, open + dt / 2.8); now.value = -L / 2 + (L + 8) * H.smooth(0, 1, open); sel.value = Math.min(to, now.value); if (open === 1) now.value = L; } else if (dt) sel.value += (to - sel.value) * (1 - Math.exp(-dt * 6));
+        time.value = t; camD.value = camera.position.distanceTo(B.target); if (open < 1) { open = Math.min(1, open + dt / 1.5); now.value = -L / 2 + (L + 8) * H.smooth(0, 1, open); sel.value = Math.min(to, now.value); if (open === 1) now.value = L; } else if (dt) sel.value += (to - sel.value) * (1 - Math.exp(-dt * 6));
         const go = on ? 1 : 0; fly.value += (go - fly.value) * Math.min(1, (dt || 1) * 2.2); if (Math.abs(go - fly.value) < 0.002) fly.value = go;
         const k = fly.value;
         if (on) { fz += dt * L / 34 * H.smooth(0.3, 1, k); const i = Math.min(N - 1, r0((fz + L / 2) / L * (N - 1))); if (i !== S.i) S.go(i); sel.value = to = L; if (fz >= L / 2 - 1) setFly(false); }

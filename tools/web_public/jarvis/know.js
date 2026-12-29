@@ -12,7 +12,7 @@
  * second fact, else null. The limits were tuned on phrasings held out of FACTS (tests/test_jarvis_know.mjs prints that score), not on a question bank.
  * No key, no outside host, no write, no DOM, no lookbehind (Safari 16). Word vectors (GloVe, public domain, 392 KB) were tried and left out: +1 point. */
 
-import { botStart } from './now.js?v=8';
+import { botStart } from './now.js?v=9';
 const arr = (x) => (Array.isArray(x) ? x : []), obj = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), num = (x) => (typeof x === 'number' && isFinite(x) ? x : null);
 
 /* ================================================================ words */

@@ -7,7 +7,7 @@
 //   createTalk({ now, storage, clock }) -> { hear(text, { ask, last, ai }) -> Promise<null | { to } | reply> }
 //     ask(q) -> the text another rule answers (for a line inside an answer), last = the reply before, ai = a key is on (soft lines step aside)
 // Plain ES2020, no lookbehind, no DOM. Test: tests/test_w26_j_brain.mjs + tests/jarvis_bank8.json.
-import { accountsIn, dayIn, dayName, etDay, sentences, botStart } from './now.js?v=8';
+import { accountsIn, dayIn, dayName, etDay, sentences, botStart } from './now.js?v=9';
 import { MEM_KEY } from './memstore.js';
 import { simpleFor } from './explain.js';
 

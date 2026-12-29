@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="../theme.js?v=17"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<script src="../theme.js?v=18"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,19 +12,19 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olympus">
 <meta name="theme-color" content="#000000">
-<title>Expiry tower · Data hubs</title>
+<title>Expiry record · Data hubs</title>
 <link rel="modulepreload" href="../../jarvis/three.module.min.js">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
-<link rel="stylesheet" href="hubs.css?v=6">
-<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="hubs.css?v=7">
+<link rel="stylesheet" href="calm.css?v=4">
 <link rel="stylesheet" href="filmkit.css?v=2">
 <link rel="stylesheet" href="dexpiry.css?v=1"><!-- wave 12-26: expiry + roundnum -->
 <script src="../../olympus/perf.js?v=p4"></script>
 </head>
 <!-- DATA HUB expiry (wave 12-26, lane d-expiry). Data: nq/hubs/expiry.json (tools/hubs/expiry_build.py) -->
 <body class="t-obsidian hub fk hub-expiry" style="--hub-acc: #8FB4FF; --hub-acc-l: #2A4FA8">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A spiral tower of every NQ session since 2021, one turn a month; the same calendar day stands above itself all the way up"></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A black vinyl record: its groove is every NQ session since 2021, one turn a month, taller where the day was bigger; the same calendar day always lies on the same line from rim to label"></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -32,12 +32,12 @@
   <span class="hub-where">Every session since 2021</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · tap a session</p>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a day</p>
 <section class="hub-sheet" aria-label="What you are looking at">
   <div class="hub-card">
     <p class="hub-kick">NQ futures · <span data-k="span"></span></p>
-    <div class="hub-row"><h1>Expiry tower</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
-    <p class="hub-cap">One plate is one session, one turn is one month, the newest is on top. The further a plate sticks out, the bigger the day; the thin line is a normal day. Expiry Friday always sits on the same side, so if it did something special you would see a ridge.</p>
+    <div class="hub-row"><h1>Expiry record</h1><p class="hub-big"><span data-k="big">—</span><small data-k="asof"></small></p></div>
+    <p class="hub-cap">The groove is every session, one turn is one month, oldest at the rim, newest at the label. The higher it stands, the bigger the day; the thin line cut in its wall is a normal day. Expiry Friday always lies on the same line, so if it did something special you would see one tall ridge, all green or all red.</p>
     <ul class="hub-stats"><li><b data-k="s1">—</b><span data-k="s1K"></span></li><li><b data-k="s2">—</b><span data-k="s2K"></span></li><li><b data-k="s3">—</b><span data-k="s3K"></span></li></ul>
     <section class="dx-sec"><h2>Next dates</h2><div class="dx-next" id="next"></div></section>
     <section class="dx-sec"><h2>Every kind of day</h2><p class="dx-dim">Closed up, against ordinary days of the same weekday and year. Tap one to light it.</p><div class="dx-list" id="list"></div></section>
@@ -50,6 +50,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_expiry.js?v=1"></script>
+<script type="module" src="s_expiry.js?v=2"></script>
 </body>
 </html>

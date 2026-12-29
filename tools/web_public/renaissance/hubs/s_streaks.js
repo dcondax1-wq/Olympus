@@ -3,7 +3,7 @@
  *   a dark layer = a missed day that was forgiven, a thin outline above = his longest run, small shards beside it = runs that ended
  *   the ice blue ones are his habits, the violet ones grow by themselves from finished tasks and focus
  * A tick in the sheet is the planner's own tick: the crystal grows its layer on the spot. Data + writes: lifecore.js, this phone only. */
-import { boot, THREE, H, tag } from './hubs.js?v=10';
+import { boot, THREE, H, tag } from './hubs.js?v=11';
 import * as L from './lifecore.js?v=1';
 import { $, h, esc, short, EX, LS, data, mine, exampleOn, exampleBar, mineLink, seen, calm } from './lifeui.js?v=1';
 
@@ -134,7 +134,7 @@ function build(ctx) {
     FL.uP.value.forEach((v, i) => { const q = LST[i]; if (!q) return v.set(0, 0, 1, X.list.length ? 0 : i ? 0 : 1.3); const [x, z] = room(i, LST.length); v.set(x, z, 0.4 + tall(q.run) * 0.34, (q.run ? 0.9 : 0.35) * Math.min(1, 2 / Math.sqrt(LST.length))); FL.uC.value[i].set(...new THREE.Color(q.own ? ICE : VIO).toArray()); });
     hits = [...items.values()];
     /* nothing planted: one bare seed crystal in the light, unlit, with nothing written on it */
-    if (!LST.length && !empty) { FL.uC.value[0].set(...new THREE.Color(ICE).toArray()); const rnd = H.rng(5), g = shard(1.7, 0.36, rnd, ICE, 0, 0, 1.25, []); empty = [g]; for (const y of [g, g.userData.mir]) scene.add(y); for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.4, s = shard(0.35 + rnd() * 0.5, 0.1, rnd, ICE, 0, 0, 0.95, []); for (const y of [s, s.userData.mir]) y.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5); s.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4); s.userData.mir.rotation.set(-Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4); scene.add(s, s.userData.mir); empty.push(s); } }
+    if (!LST.length && !empty) { FL.uC.value[0].set(...new THREE.Color(ICE).toArray()); const rnd = H.rng(5), g = shard(1.7, 0.36, rnd, ICE, 0, 0, 2.1, []); empty = [g]; for (const y of [g, g.userData.mir]) scene.add(y); for (let i = 0; i < 5; i++) { const a = i * 1.26 + 0.4, s = shard(0.35 + rnd() * 0.5, 0.1, rnd, ICE, 0, 0, 1.6, []); for (const y of [s, s.userData.mir]) y.position.set(Math.cos(a) * 0.5, 0, Math.sin(a) * 0.5); s.rotation.set(Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4); s.userData.mir.rotation.set(-Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4); scene.add(s, s.userData.mir); empty.push(s); } }
     if (LST.length && empty) { dropOf({ parts: empty }); empty = null; }
   }
   lay();

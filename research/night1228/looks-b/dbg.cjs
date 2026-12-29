@@ -1,0 +1,7 @@
+// one page, one question: node dbg.cjs hub "js expression" [w h]
+const http = require('http'), fs = require('fs'), path = require('path'), { chromium } = require('playwright'); const WEB = path.resolve(__dirname, '../../../tools/web_public'), [h, js, w = 390, hh = 844] = process.argv.slice(2);
+const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const srv = http.createServer((q, r) => fs.readFile(path.join(WEB, q.url.split('?')[0]), (e, b) => { r.writeHead(e ? 404 : 200, { 'content-type': T[path.extname(q.url.split('?')[0])] || 'image/jpeg' }); r.end(b); })).listen(0, async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: +w, height: +hh }, hasTouch: true }); p.on('console', (m) => { if (/warn|err/.test(m.type()) && !/GL Driver|GPU stall/.test(m.text())) console.log('LOG', m.text().slice(0, 500)); }); p.on('pageerror', (e) => console.log('ERR', String(e.stack).slice(0, 400)));
+  await p.goto('http://127.0.0.1:' + srv.address().port + '/renaissance/hubs/' + h + '.html?tier=full&oly-tier=full'); await p.waitForFunction('window.HUB&&HUB.ready', null, { timeout: 40000 }).catch(() => console.log('not ready')); await p.waitForTimeout(5000);
+  console.log(JSON.stringify(await p.evaluate(js), null, 1)); await b.close(); srv.close(); });

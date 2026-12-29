@@ -1,9 +1,9 @@
 /* Data hub "The flood" (wave 12-26, lane d-leverage). A spiral of glass tubes, one a year from 1971 (outside) to today (the middle). Water = the
  * money supply M2, the light = the Nasdaq Composite, both as a multiple of February 1971 on one doubling scale (nq/hubs/flood.json), so a light
  * under the water is a year in which the Nasdaq had grown less than the money. Tapping a tube or moving the slider picks the year. */
-import { boot, json, put, scrub, glowTexture, H, THREE } from './hubs.js?v=10';
-import { GLSL, bake, lines, segs, filmed, px } from './filmkit.js?v=4';
-import { $, mon, sg, noFile, bars } from './levkit.js?v=1';
+import { boot, json, put, scrub, glowTexture, H, THREE } from './hubs.js?v=11';
+import { GLSL, bake, lines, segs, filmed, px } from './filmkit.js?v=5';
+import { $, mon, sg, noFile, bars } from './levkit.js?v=2';
 
 const DB = 2.35, BASE = 1.9, lift = (x) => BASE + Math.log2(x) * DB, X = (v) => '×' + (v < 10 ? v.toFixed(1) : Math.round(v));   // one doubling = 2.35 units
 const S = { i: 0, go: null, paint: null };
@@ -89,7 +89,7 @@ const HUB = {
       onPick(it) { if (it) S.go(it.i); },
       update(t, dt) { time.value = t; sel.value += (S.i - sel.value) * (dt ? 1 - Math.exp(-dt * 9) : 1); for (const g of tags) if (g.i != null) g.hide = Math.abs(g.i - S.i) < 2; },
     };
-    return filmed(B, { hw: 18.6, hh: 17.6, dist: 74, redraw: ctx.redraw });
+    return filmed(B, { hw: innerWidth < 900 ? 16.4 : 18.6, hh: 17.6, dist: 74, redraw: ctx.redraw });
   },
 };
 export default HUB;

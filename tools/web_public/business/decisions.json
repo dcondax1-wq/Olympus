@@ -15,8 +15,9 @@
    "id": "pc-on-1231",
    "what": "Turn the PC and the bot back on",
    "by": "by Thu Dec 31, 2:45 PM ET",
-   "do": "On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
-   "why": "The PC has been silent since Mon 3:56 AM ET. With it on, the next keep-alive trades run by themselves Thu 3:33 PM ET.",
+   "do": "PC on, NinjaTrader logged in, then double-click START_BOT.bat (keep-alive only, trading stays paused)",
+   "why": "The next keep-alive trades run by themselves Thu 3:33 PM ET, only if the PC is on.",
+   "say": "Back - run everything",
    "until": "2026-12-31"
   },
   {
@@ -24,14 +25,16 @@
    "what": "Send the market data",
    "by": "next time you are at the PC",
    "do": "Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
-   "why": "It is the test of whether LIT's 2026 edge is real."
+   "why": "It is the test of whether LIT's 2026 edge is real.",
+   "say": "I'm at the PC. Walk me through the market data export"
   },
   {
    "id": "phone-alerts",
    "what": "Turn on phone alerts",
    "by": "any time",
    "do": "On the PC: double-click ALERTS_SETUP.bat",
-   "why": "You hear about a fill or a stopped bot at once."
+   "why": "You hear about a fill or a stopped bot at once.",
+   "say": "I'm at the PC. Walk me through the phone alerts"
   }
  ],
  "items": [

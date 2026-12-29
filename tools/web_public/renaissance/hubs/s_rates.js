@@ -9,7 +9,7 @@
  * tube with a light running along it, TIPS real yields as a teal curtain under today's curve (its height = the inflation priced in),
  * the 2s10s in plain words (inverted / steepening / flattening), a live countdown to the next Fed statement (2 PM ET) with NQ's usual
  * 2-4 PM move on Fed days, and 'the curve says ...' as the Today line. */
-import { boot, json, put, H, THREE } from './hubs.js?v=10';
+import { boot, json, put, H, THREE } from './hubs.js?v=11';
 import { studio, Grade, backdrop, mirror, ribbon } from './film.js?v=1';
 
 const W = 9, D = 15, HS = 5.6, DOC = document;
@@ -47,7 +47,7 @@ function countdown(f) {
 const hub = {
   id: 'rates', still: 9, clear: 0x01030a,
   bloom: { strength: 0.4, radius: 0.6, threshold: 0.95 },
-  orbit: { yaw: 0.44, pitch: 0.4, dist: 27, minPitch: 0.06, maxPitch: 1.3, drift: 0.09 },
+  orbit: { yaw: innerWidth < 900 ? 0.74 : 0.44, pitch: innerWidth < 900 ? 0.5 : 0.4, dist: 27, minPitch: 0.06, maxPitch: 1.3, drift: 0.09 },
   scout: { match: /^UST YIELDS/, prefer: /10-year Treasury/i },
   oneK: 'For NQ',
   one({ r, today }) {                                       // team-1225: one sentence on NQ; what the curve says is the first line under More
@@ -173,7 +173,7 @@ const hub = {
     const sc = (ctx.scrub || (() => null))({ walk: true, label: 'Walk a year', n: np, value: np - 1, fmt: (k) => H.md(rows[idx[k]][0]) + ' · ' + H.pts(rows[idx[k]][9], 2) + '%',
       on: (k, held) => { sel = held ? k : -1; if (!held && sc) sc.value(np - 1); if (ctx.redraw) ctx.redraw(); } });
     return {
-      scene, camera, target: new THREE.Vector3(-0.5, 2.0, 1.4), tags, picks, passes: [new Grade({ exposure: 1.05 })], frame: { w: 8.9, h: 6.4 },
+      scene, camera, target: new THREE.Vector3(-0.5, 2.0, 1.4), tags, picks, passes: [new Grade({ exposure: 1.05 })], frame: innerWidth < 900 ? { w: 7.7, h: 7.4 } : { w: 8.9, h: 6.4 },
       onPick: (it) => { sel = it ? it.k : -1; if (it && sc) sc.value(it.k); },
       update(t, dt) {
         U.uT.value = t; const e = dt ? 1 - Math.exp(-dt * 12) : 1;

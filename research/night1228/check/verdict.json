@@ -1,0 +1,81 @@
+{
+ "O5": {
+  "verdict": "WEAKER",
+  "fails": [
+   "within 10% of theirs",
+   "all three periods > 0",
+   "worst fills > 0",
+   "coin flip p < 0.05"
+  ],
+  "gap_pct": {
+   "2021-25": -10.5,
+   "2026": -5.7
+  },
+  "flip_p": 0.121
+ },
+ "IBX": {
+  "verdict": "HOLDS",
+  "fails": [],
+  "gap_pct": {
+   "2021-25": -0.1,
+   "2026": -8.2
+  },
+  "flip_p": 0.0
+ },
+ "OD": {
+  "verdict": "BROKEN",
+  "fails": [
+   "within 10% of theirs",
+   "all three periods > 0",
+   "worst fills > 0",
+   "one bar late > 0"
+  ],
+  "gap_pct": {
+   "2021-25": -5.6,
+   "2026": -436.8
+  },
+  "flip_p": 0.038
+ },
+ "NOISE": {
+  "verdict": "HOLDS",
+  "fails": [],
+  "gap_pct": {
+   "2021-25": -0.4,
+   "2026": -0.0
+  },
+  "flip_p": 0.0
+ },
+ "A": {
+  "verdict": "WEAKER",
+  "fails": [
+   "within 10% of theirs"
+  ],
+  "gap_pct": {
+   "2021-25": -5.8,
+   "2026": -10.3
+  },
+  "flip_p": 0.0
+ },
+ "B": {
+  "verdict": "HOLDS",
+  "fails": [],
+  "gap_pct": {
+   "2021-25": -3.6,
+   "2026": -4.9
+  },
+  "flip_p": 0.0
+ },
+ "C": {
+  "verdict": "HOLDS",
+  "fails": [],
+  "gap_pct": {
+   "2021-25": -5.9,
+   "2026": -7.3
+  },
+  "flip_p": 0.001
+ },
+ "look-ahead": {
+  "signals": 1133,
+  "changed": 0
+ }
+}

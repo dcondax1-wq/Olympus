@@ -34,7 +34,7 @@ body.hub {
 .hub-tag i { font-style: normal; color: rgba(244, 246, 248, 0.7); letter-spacing: .02em; }
 .hub-tag::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--tag-c, #fff); box-shadow: 0 0 8px var(--tag-c, #fff); flex: 0 0 auto; }
 .hub-tag.is-r { flex-direction: row-reverse; }
-.hub-tag span { padding: 3px 6px; background: rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 4px; }
+.hub-tag span { padding: 4px 8px; background: rgba(4, 6, 10, 0.72); border: 0; border-radius: 8px; }
 
 /* top bar: back to Data, where you are, the light / dark button */
 .hub-top { position: fixed; z-index: 4; top: 0; left: 0; right: 0; display: flex; align-items: center; gap: 8px;

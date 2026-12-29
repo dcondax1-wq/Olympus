@@ -1,6 +1,6 @@
 /* Shared by the two cross-market hubs, cryptopulse and dollar (wave 12-26, lane d-crypto): small honest charts for the sheet. Text goes in as text. */
-import { H } from './hubs.js?v=10';
-import { STRIP_HUBS } from './strip.js?v=3';
+import { H } from './hubs.js?v=11';
+import { STRIP_HUBS } from './strip.js?v=4';
 const DOC = document, NS = ['http', '://www.w3.org/2000/svg'].join('');
 export const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 export const svg = (t, a) => { const e = DOC.createElementNS(NS, t); for (const k in a) e.setAttribute(k, String(a[k])); return e; };
@@ -41,7 +41,7 @@ export function rows(box, list) { if (!box) return; box.textContent = ''; for (c
 /** a source that is late by nature says so in the freshness place, calmly; past `max` days it is really old */
 export function weekly(asof, why, max) {
   const c = DOC.querySelector('.hub-card'); if (!c || c.querySelector('.hub-fresh')) return; const age = (Date.now() - Date.parse(asof + 'T17:00:00Z')) / 864e5, old = age > max, b = el('div', 'hub-strip'), w = el('div', 'hub-strip-row'), f = el('span', 'hub-fresh is-' + (old ? 'stale' : 'closed'));
-  f.append(el('i'), el('span', '', old ? 'Old data · to ' + day(asof) : why + ' · to ' + H.md(asof))); w.append(f); b.append(w); c.insertBefore(b, c.firstChild); DOC.body.classList.add('has-strip');
+  f.append(el('i'), el('span', '', old ? 'Data to ' + H.md(asof) : why + ' · to ' + H.md(asof))); w.append(f); b.append(w); c.insertBefore(b, c.firstChild); DOC.body.classList.add('has-strip');
 }
 /** reduced motion hides the play button, so the hint does not name one */
 if (reducedMotion()) { const h = DOC.getElementById('hubHint'); if (h) h.textContent = h.textContent.replace('play to go back', 'slide to go back'); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=3"></script>
-<script src="../theme.js?v=17"></script>
+<script src="../theme.js?v=18"></script>
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,14 +16,14 @@
 <link rel="modulepreload" href="../../jarvis/three.module.min.js">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
-<link rel="stylesheet" href="hubs.css?v=6">
-<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="hubs.css?v=7">
+<link rel="stylesheet" href="calm.css?v=4">
 <link rel="stylesheet" href="filmkit.css?v=2">
-<link rel="stylesheet" href="engine.css?v=1">
+<link rel="stylesheet" href="engine.css?v=2">
 <script src="../../olympus/perf.js?v=p4"></script>
 </head>
 <body class="t-obsidian hub fk hub-engine" style="--hub-acc: #7FD4FF; --hub-acc-l: #0B6A9C">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D engine: 15 pistons, one for each of the biggest Nasdaq-100 companies. A piston above its ring pulled NQ up that day, below pulled it down; wider means a bigger share of the index"></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="3D engine cut open: 15 pistons round one crank, one for each of the biggest Nasdaq-100 companies. A piston pushed out past its ring pulled NQ up that day, one pulled in pulled it down; wider means a bigger share of the index"></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -42,7 +42,7 @@
       <input id="enPc" type="range" min="-15" max="15" step="1" value="5" aria-label="How far the stock moves, percent"></div>
     <p class="en-p" id="enSay" aria-live="polite"></p>
     <h2 class="en-h">How to read it</h2>
-    <p class="en-p">Each piston is one company. Wider = a bigger share of NQ. Higher or lower than its ring = how far the stock moved that day. The glowing part is width times move: the points it pulled. The plate below is NQ itself.</p>
+    <p class="en-p">Each piston is one company, the biggest at the top, then clockwise. Wider = a bigger share of NQ. Pushed out past its ring = the stock rose that day, pulled in = it fell. The glowing part is width times move: the points it pulled. The dial in the middle is NQ itself: right = up, left = down, one mark = 1%.</p>
     <h2 class="en-h" data-k="monthK">Last month</h2>
     <ul class="en-list" id="enMonth"></ul>
     <h2 class="en-h">What it means for NQ</h2>
@@ -56,6 +56,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_engine.js?v=2"></script>
+<script type="module" src="s_engine.js?v=4"></script>
 </body>
 </html>

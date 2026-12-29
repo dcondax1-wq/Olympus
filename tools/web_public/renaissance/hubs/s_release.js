@@ -1,10 +1,11 @@
-/* Release days (wave 12-26, d-macro). Every inflation report, jobs report and Fed decision since NQ's 5-minute bars start, as one burst: all
- * threads leave one point at the second of the release. Outward = time (rings: 5 minutes, 1 hour, 4 PM), up / down = what NQ really did from
- * the price just before. Three fans by report, oldest to newest inside a fan. No thread is drawn by hand or smoothed.
- * With Inflation or Jobs picked, that fan opens to the whole circle, in order of surprise, and the colour changes meaning: coral = the figure came in hotter / stronger than the crowd expected, blue = cooler.
- * Data: nq/hubs/release.json (official dates + NQ futures bars; tools/hubs/release_build.py). */
-import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=10';
-import { Grade, backdrop } from './film.js?v=1';
+/* Release days (night-1228, lane looks-a). Every inflation report, jobs report and Fed decision since NQ's 5-minute bars start, as ONE mixing desk:
+ * a fader is one release, its cap stands where NQ was against the price just before (up the slot = higher), the slider is the time since the news.
+ * Three banks by report, oldest to newest inside a bank. With Inflation or Jobs picked, the desk comes closer, the faders line up by surprise and the
+ * colour changes meaning: coral = the figure came in hotter / stronger than the crowd expected, blue = cooler.
+ * Data: nq/hubs/release.json (official dates + NQ futures bars; tools/hubs/release_build.py). Between two bars the cap moves in a straight line. */
+import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=11';
+import { studio, Grade, backdrop } from './film.js?v=1';
+import { sun, hook, NOISE3, RoundedBox } from './look_kit.js?v=2';
 
 const DOC = document, SVGNS = ['http', '://www.w3.org/2000/svg'].join('');
 const KEYS = ['cpi', 'jobs', 'fed'], NAME = { cpi: 'Inflation', jobs: 'Jobs', fed: 'Fed' }, LONG = { cpi: 'Inflation report', jobs: 'Jobs report', fed: 'Fed decision' }, TIME = { cpi: '8:30 AM', jobs: '8:30 AM', fed: '2:00 PM' };
@@ -35,8 +36,8 @@ const ahead = (r, d, k) => { const q = (r.crowd_next || {})[k]; return !q || q.d
 const S0 = { k: 'all', subs: [] };
 const hub = {
   id: 'release', still: 12, clear: 0x000000,
-  bloom: { strength: 0.5, radius: 0.55, threshold: 0.8 },
-  orbit: { yaw: 0.5, pitch: 0.3, dist: 26, minPitch: 0.03, maxPitch: 1.45, drift: 0.1 },
+  bloom: { strength: 0.4, radius: 0.5, threshold: 0.62 },
+  orbit: { yaw: 0.1, pitch: 1.0, dist: 44, minPitch: 0.3, maxPitch: 1.45, drift: 0.06 },
   oneK: 'Next',
   one({ r }) {
     const n = nextRelease(r.next); if (!n) { hub.oneK = 'Usual'; if (window.HUB) window.HUB.oneK = 'Usual'; return r.headline; }
@@ -47,7 +48,7 @@ const hub = {
   text({ r, E }) {
     const st = r.study, $ = (i) => DOC.getElementById(i), c = st.cpi, two = c.m5.n + ' inflation reports, ' + st.jobs.m5.n + ' jobs reports and ' + st.fed.m5.n + ' Fed decisions';
     put('span', 'to ' + H.md(r.asof) + ', ' + r.asof.slice(0, 4)); put('big', String(E.length)); put('bigK', 'releases measured');
-    put('cap', 'Every thread is one release and what NQ really did after it. They all leave from the middle, at the second of the news. Outward is time, up and down is NQ. The colours are named under the buttons; the thickest thread in each fan is the newest. Pick Inflation or Jobs and the threads line up by surprise, from cooler to hotter.');
+    put('cap', 'Every fader is one release. Its cap stands where NQ was against the price just before the news: up is higher, down is lower. The fine lines are 1%, 3% and 7%, closer together further out. Oldest to newest, left to right; the last one in each bank is the newest. The slider is the time since the news. Pick Inflation or Jobs and the faders line up by surprise, from cooler to hotter.');
     const pts = (v) => '≈' + (Math.round(v / 100 * r.level / 5) * 5) + ' pts';
     const seg = el('div', 'mc-seg'); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Which releases');
     for (const [k, nm] of [['all', 'All'], ...KEYS.map((k) => [k, NAME[k]])]) { const b = el('button', '', nm); b.type = 'button'; b.dataset.k = k; b.setAttribute('aria-pressed', String(k === 'all')); b.addEventListener('click', () => { S0.k = k; seg.querySelectorAll('button').forEach((q) => q.setAttribute('aria-pressed', String(q === b))); S0.subs.forEach((f) => f(k)); }); seg.append(b); }
@@ -81,7 +82,7 @@ const hub = {
       put('lead', !bk ? '' : !ob || ob.n < 5 ? '' : held ? 'A lead to watch: after a surprise in core inflation the day leaned back against the first jump on ' + bk.yes + ' of ' + bk.n + ' days since 2023, and on ' + ob.yes + ' of ' + ob.n + ' older ones.'
         : 'Do not trade the pullback. Since 2023 the day leaned back against the first jump after ' + bk.yes + ' of ' + bk.n + ' core surprises, which looked like a rule. We wrote the test down, then fetched the 2022 reports: ' + ob.yes + ' of ' + ob.n + ', no better than a coin. The first move held up in the same older reports: cooler ' + sc.old.cool[0] + ' of ' + sc.old.cool[1] + ' up, hotter ' + sc.old.hot[0] + ' of ' + sc.old.hot[1] + '.');
       const since = (k) => { const e = E.find((x) => x.k === k && x.s); return e ? H.md(e.d).split(' ')[0] + ' ' + e.d.slice(0, 4) : '2023'; };
-      put('surN', 'Expected = what the last Kalshi prices before the report added up to; the figure = as first printed. ' + sc.n + ' inflation reports since ' + since('cpi') + ' and ' + sj.n + ' jobs reports since ' + since('jobs') + '. Hotter / cooler from 0.05 points, stronger / weaker from 30 thousand jobs. Up after 5 minutes, ' + H5(sc) + '. Luck that surprise and first move line up like this: inflation ' + luck(sc.r5.p) + ', jobs ' + luck(sj.r5.p) + '. For the rest of the day: inflation ' + luck(sc.rRest.p) + (bk ? ', core ' + luck(co.rRest.p) + (bk ? ' (the lean back since 2023 ' + luck(bk.p) + ')' : '') : '') + ', jobs ' + luck(sj.rRest.p) + '; six looks and three at the lean back, so one near 0.02 can be chance. The small number is the average move. Pick Inflation or Jobs at the top to see it in the threads.');
+      put('surN', 'Expected = what the last Kalshi prices before the report added up to; the figure = as first printed. ' + sc.n + ' inflation reports since ' + since('cpi') + ' and ' + sj.n + ' jobs reports since ' + since('jobs') + '. Hotter / cooler from 0.05 points, stronger / weaker from 30 thousand jobs. Up after 5 minutes, ' + H5(sc) + '. Luck that surprise and first move line up like this: inflation ' + luck(sc.r5.p) + ', jobs ' + luck(sj.r5.p) + '. For the rest of the day: inflation ' + luck(sc.rRest.p) + (bk ? ', core ' + luck(co.rRest.p) + (bk ? ' (the lean back since 2023 ' + luck(bk.p) + ')' : '') : '') + ', jobs ' + luck(sj.rRest.p) + '; six looks and three at the lean back, so one near 0.02 can be chance. The small number is the average move. Pick Inflation or Jobs at the top to see it on the desk.');
     } else { put('sur', 'The crowd’s forecasts are not on file yet.'); put('surN', ''); put('lead', ''); }
     put('wayN', 'One number stands out: an hour after inflation reports NQ was higher ' + h.up + '% of the time against ' + h.up0 + '% on other days (luck ' + luck(h.pUp) + ', and it holds in both halves: ' + hv[0][2][1] + '% in ' + hv[0][0] + ', ' + hv[1][2][1] + '% in ' + hv[1][0] + '). But ' + n + ' things were looked at here, and with that many the luck of the best one is about ' + Math.min(1, h.pUp * n).toFixed(2) + '. And the average move was ' + p2(h.avg) + ': the drops were rarer but bigger, so buying it made nothing.');
     const what = () => { const box = $('rlWhat'); box.replaceChildren(); const ks = S0.k === 'all' ? KEYS : [S0.k], W = { cpi: ['Inflation ', { lower: 'lower', same: 'the same', higher: 'higher' }], jobs: ['Unemployment ', { lower: 'lower', same: 'the same', higher: 'higher' }], fed: ['Fed ', { raised: 'raised', held: 'held', cut: 'cut' }] };
@@ -98,76 +99,85 @@ const hub = {
     put('src', 'Source: ' + r.src + ' (bars from ' + H.md(st.jobs.from) + ' 2021 to ' + H.md(r.bars_to) + ', roll gaps removed). Good Friday and half days have no 4 PM figure.');
   },
   build(ctx, { r, E }) {
-    const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(30, 1, 0.1, 400), phone = innerWidth < 900, R = 5, YS = 0.92;
-    backdrop(scene, 0x07101a, 0x010203);
-    /* outward = time. The first hour gets most of the room, because that is where the news lives */
-    const rho = (m, k) => { const end = k === 'fed' ? 120 : 450; return R * (m <= 5 ? 0.2 * m / 5 : m <= 60 ? 0.2 + 0.42 * Math.pow((m - 5) / 55, 0.8) : 0.62 + 0.38 * Math.min(1, (m - 60) / (end - 60))); };
-    const SEC = Math.PI * 2 / 3, GAP = 0.2, counts = {}, idx = {}; E.forEach((e) => { counts[e.k] = (counts[e.k] || 0) + 1; });
-    const fan = { cpi: 0, jobs: 1, fed: 2 };
-    E.forEach((e) => { const i = (idx[e.k] = (idx[e.k] ?? -1) + 1), n = counts[e.k]; e.i = i; e.new = i === n - 1; e.a = fan[e.k] * SEC + GAP / 2 + (SEC - GAP) * (i + 0.5) / n; const g = [0, ...(e.k === 'fed' ? r.grid.fed : r.grid.am)], v = [0, ...e.path]; e.pt = []; for (let q = 0; q < g.length; q++) if (v[q] != null && (g[q] <= 60 || e.k === 'fed' || g[q] % 30 === 0 || q === g.length - 1)) e.pt.push([rho(g[q], e.k), v[q] * YS, g[q]]); });
-    const pos = (e, q) => new THREE.Vector3(Math.cos(e.a) * q[0], q[1], Math.sin(e.a) * q[0]);
-    /* where a thread turns to when its report is picked: known surprises from the coolest (left) past the front to the hottest (right), the
-       ones without a forecast at the back; Fed days simply spread out by date */
-    const BACK = 4.21, TAU = Math.PI * 2, G = [0, 0, 0];
-    KEYS.forEach((k) => { const L = E.filter((e) => e.k === k), a = L.filter((e) => e.s).sort((x, y) => x.s[2] - y.s[2]), b = L.filter((e) => !e.s), n = L.length;
-      if (!a.length) { L.forEach((e, i) => { e.turn = BACK - TAU * (i + 0.5) / n - e.a; }); return; }
-      const gap = TAU * b.length / n; a.forEach((e, i) => { e.turn = BACK - gap / 2 - (TAU - gap) * (i + 0.5) / a.length - e.a; }); b.forEach((e, i) => { e.turn = BACK - gap / 2 + gap * (i + 0.5) / b.length - e.a; }); });
-    const spin = (e, v) => { const g = G[fan[e.k]] * e.turn; if (Math.abs(g) < 1e-4) return v.clone(); const c = Math.cos(g), q = Math.sin(g); return new THREE.Vector3(v.x * c - v.z * q, v.y, v.x * q + v.z * c); };
-    /* the threads: camera-facing ribbons of a fixed width in pixels, drawn outward with time */
-    const P = [], A = [], B = [], D = [], I = [], K = [], Q = [];
-    const STEP = { cpi: 0.05, jobs: 30 }; E.forEach((e) => { e.q = !e.s ? 0 : e.s[2] >= STEP[e.k] ? 1 : e.s[2] <= -STEP[e.k] ? -1 : 0.25; });
-    E.forEach((e, ei) => { const w = e.pt.map((q) => pos(e, q)); e.w = w; const F = fan[e.k]; for (let j = 1; j < w.length; j++) { const a = w[j - 1], b = w[j], q = P.length / 3; for (const [c, z] of [[a, j - 1], [b, j]]) for (const sd of [-1, 1]) { P.push(c.x, c.y, c.z); A.push(a.x, a.y, a.z); B.push(b.x, b.y, b.z); D.push(sd, e.pt[z][0] / R, e.new ? 1 : 0); K.push(F, ei); Q.push(e.q, e.turn); } I.push(q, q + 1, q + 2, q + 2, q + 1, q + 3); } });
-    const g = new THREE.BufferGeometry(), at = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s)); at('position', P, 3); at('aA', A, 3); at('aB', B, 3); at('aD', D, 3); at('aK', K, 2); at('aQ', Q, 2); g.setIndex(I);
-    const U = { uR: { value: new THREE.Vector2(1, 1) }, uW: { value: 1.6 }, uCut: { value: 1.01 }, uF: { value: new THREE.Vector3(1, 1, 1) }, uS: { value: -1 }, uM: { value: 0 }, uG: { value: new THREE.Vector3() }, cU: { value: new THREE.Color(UP) }, cD: { value: new THREE.Color(DN) } };
-    const threads = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending,
-      vertexShader: `attribute vec3 aA; attribute vec3 aB; attribute vec3 aD; attribute vec2 aK; attribute vec2 aQ; varying float vQ; uniform vec3 uG; uniform vec2 uR; uniform float uW; uniform vec3 uF; uniform float uS; varying vec3 vD; varying float vY; varying float vK;
-        vec4 at(vec3 v, float g){ float c = cos(g), s = sin(g); return projectionMatrix * modelViewMatrix * vec4(v.x * c - v.z * s, v.y, v.x * s + v.z * c, 1.); }
-        void main(){ float g = aQ.y * (aK.x < .5 ? uG.x : aK.x < 1.5 ? uG.y : uG.z); vec4 p = at(position, g), a = at(aA, g), b = at(aB, g);
-          vec2 d = (b.xy / b.w - a.xy / a.w) * uR; d = length(d) < 1e-5 ? vec2(1., 0.) : normalize(d); float me = 1. - step(.5, abs(aK.y - uS)); float f = aK.x < .5 ? uF.x : aK.x < 1.5 ? uF.y : uF.z;
-          float w = uW * (1. + aD.z * .9 + me * 1.6); p.xy += vec2(-d.y, d.x) * aD.x * w / uR * p.w; vQ = aQ.x; vD = aD; vY = position.y; vK = (uS < -.5 ? f * (1. + aD.z * 1.1) : mix(.16 * f, 3.2, me)); gl_Position = p; }`,
-      fragmentShader: `uniform float uCut; uniform vec3 cU; uniform vec3 cD; uniform float uM; varying float vQ; varying vec3 vD; varying float vY; varying float vK;
-        void main(){ if (vD.y > uCut) discard; float e = 1. - vD.x * vD.x; vec3 c = mix(cD, cU, smoothstep(-.05, .05, vY)); c = mix(vec3(1.), c, smoothstep(.0, .16, vD.y) * .55 + smoothstep(.02, .5, abs(vY)) * .45);
-          vec3 sq = vQ > .9 ? cD * 1.5 : vQ < -.9 ? cU * 1.5 : vec3(.30, .34, .38) * (vQ > .1 ? 1. : .35); c = mix(c, mix(vec3(1.), sq, smoothstep(.0, .12, vD.y)), uM);
-          float k = .34 * vK * e * (.25 + .75 * smoothstep(0., .14, vD.y)) * (.22 + 1. * vD.y) + smoothstep(uCut - .05, uCut, vD.y) * .4 * vK * e * step(uCut, 1.); gl_FragColor = vec4(c * k, 1.); }` }));
-    threads.frustumCulled = false; threads.renderOrder = 3; scene.add(threads);
-    /* the ends: where NQ stood at the last bar */
-    const tip = new THREE.BufferGeometry(), tp = new Float32Array(E.length * 3), tc = new Float32Array(E.length * 3), tm = new THREE.PointsMaterial({ size: phone ? 0.2 : 0.17, map: ctx.glowTexture(64, 0.3), vertexColors: true, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
-    tip.setAttribute('position', new THREE.BufferAttribute(tp, 3)); tip.setAttribute('color', new THREE.BufferAttribute(tc, 3)); const tips = new THREE.Points(tip, tm); tips.frustumCulled = false; tips.renderOrder = 4; scene.add(tips);
-    /* the disc of "unchanged": three rings of time and a faint pane, so above and below read at once */
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(R * 1.02, 128), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: `varying vec2 vP; void main(){ float r = length(vP) / ${R.toFixed(1)}; float w = fwidth(r) * 1.1; float l = 0.; l += (1. - smoothstep(w, w * 2., abs(r - .2))) * .5; l += (1. - smoothstep(w, w * 2., abs(r - .62))) * .5; l += (1. - smoothstep(w, w * 2., abs(r - 1.))) * .7; float a = .10 * smoothstep(0., 1., r) + l * .55; gl_FragColor = vec4(mix(vec3(.02, .05, .08), vec3(.16, .25, .33), clamp(l, 0., 1.)), a * step(r, 1.02)); }` }));
-    disc.rotation.x = -Math.PI / 2; disc.renderOrder = 1; scene.add(disc);
-    const core = new THREE.Sprite(new THREE.SpriteMaterial({ map: ctx.glowTexture(128, 0.12), color: new THREE.Color(0xdff4ff).multiplyScalar(1.2), transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending })); core.scale.setScalar(0.9); core.renderOrder = 5; scene.add(core);
+    const { lite, still } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(18, 1, 0.5, 400), phone = innerWidth < 900;
+    let calm = still; try { calm = calm || matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (x) { /* */ }
+    const seen = (() => { try { return !!(window.OlyOnce && !OlyOnce.first('hub-release')); } catch (x) { return false; } })();
+    backdrop(scene, 0x05080d, 0x000000); scene.environment = studio(ctx.renderer, { keyK: 3, rim: 0xc4dcff, rimK: 8, fill: 0x5f7a94, fillK: 0.35, room: 0x04060a });
+    /* the desk: three banks of two rows. y up, the far edge is the top of the picture */
+    const W = phone ? 9.6 : 13, TR = 0.86, ROW = 2.02, HEAD = 0.86, BANK = 2 * ROW + HEAD, LEN = 3 * BANK + 0.35, D = LEN + 0.7, per = { cpi: 0, jobs: 0, fed: 0 }, idx = {};
+    const key = sun(ctx.renderer, scene, { from: [-9, 17, -7], size: 9.5, k: 1.5, map: lite ? 1024 : 2048, soft: 3, nb: 0.02, bias: -0.0004 });
+    E.forEach((e) => { e.i = idx[e.k] = (idx[e.k] ?? -1) + 1; }); KEYS.forEach((k) => { per[k] = Math.ceil((idx[k] + 1) / 2); });
+    const zRow = (b, q) => -LEN / 2 + 0.2 + b * BANK + HEAD + ROW * (q + 0.5), spot = (k, i) => { const b = KEYS.indexOf(k), n = per[k], q = i < n ? 0 : 1; return [((i - q * n + 0.5) / n - 0.5) * (W - 0.5), zRow(b, q)]; };
+    /* where a fader goes when its report is picked: known surprises from the coolest to the hottest, the ones without a forecast after them */
+    const STEP = { cpi: 0.05, jobs: 30 }, last = {}; KEYS.forEach((k) => { const L = E.filter((e) => e.k === k), a = L.filter((e) => e.s).sort((x, y) => x.s[2] - y.s[2]), rest = L.filter((e) => !e.s); a.concat(rest).forEach((e, i) => { e.j = i; }); last[k] = a.length - 1; e0(L); });
+    function e0(L) { L.forEach((e) => { e.q = !e.s ? 0 : e.s[2] >= STEP[e.k] ? 1 : e.s[2] <= -STEP[e.k] ? -1 : 0.25; e.new = e.i === L.length - 1; }); }
+    const TOP = Math.max(7, ...E.flatMap((e) => e.path.filter((v) => v != null).map(Math.abs))), up = (v) => Math.sign(v) * Math.sqrt(Math.min(1, Math.abs(v) / TOP)) * TR;      // closer together further out, like the marks on a real desk
+    /* NQ at a moment of the slider: the first fifth is the first 5 minutes, then the first hour, then the rest of the day */
+    const mAt = (q, k) => (q <= 0.2 ? q / 0.2 * 5 : q <= 0.62 ? 5 + 55 * Math.pow((q - 0.2) / 0.42, 1.25) : 60 + (Math.min(1, q) - 0.62) / 0.38 * ((k === 'fed' ? 120 : 450) - 60));
+    const val = (e, q) => { const g = e.k === 'fed' ? r.grid.fed : r.grid.am, m = mAt(q, e.k); let a = 0, av = 0; for (let j = 0; j < g.length; j++) { const v = e.path[j]; if (v == null) break; if (g[j] >= m) return av + (v - av) * (m - a) / (g[j] - a); a = g[j]; av = v; } return av; };
+
+    /* the case: a slab of black anodised aluminium, bevelled, brushed; slots, marks and seams are cut into its face */
+    const lin = (v) => (Math.sqrt(v / TOP) * TR).toFixed(4), U = { uD: { value: new THREE.Vector3(1, 1, 1) } };
+    const face = hook(new THREE.MeshStandardMaterial({ color: 0x07090b, roughness: 0.46, metalness: 0.7, envMapIntensity: 0.5 }), { u: U, vHead: 'varying vec3 vQ; varying float vU;', vMain: 'vQ = position; vU = normal.z;',
+      fHead: `varying vec3 vQ; varying float vU; uniform vec3 uD; float gCut; float gMk; ${NOISE3}`,
+      fColor: `gCut = 0.; gMk = 0.; if (vU > .5) { vec2 p = vec2(vQ.x, -vQ.y); float z = p.y + ${(LEN / 2 - 0.2).toFixed(4)}, b = floor(z / ${BANK.toFixed(4)}), y = z - b * ${BANK.toFixed(4)} - ${HEAD.toFixed(4)}, dim = b < .5 ? uD.x : b < 1.5 ? uD.y : uD.z; vec2 w = fwidth(p) * .9;
+          float in0 = step(0., b) * step(b, 2.) * step(abs(p.x), ${((W - 0.5) / 2).toFixed(4)});
+          if (y > 0. && in0 > .5) { float q = floor(y / ${ROW.toFixed(4)}), t = (q + .5) * ${ROW.toFixed(4)} - y, n = b < .5 ? ${per.cpi}. : b < 1.5 ? ${per.jobs}. : ${per.fed}., cw = ${(W - 0.5).toFixed(4)} / n, cx = (fract((p.x + ${((W - 0.5) / 2).toFixed(4)}) / cw) - .5) * cw;
+            gCut = smoothstep(.026 + w.x, .026 - w.x, abs(cx)) * smoothstep(${(TR + 0.06).toFixed(3)} + w.y, ${(TR + 0.06).toFixed(3)} - w.y, abs(t));
+            float a = abs(t); gMk = smoothstep(.012 + w.y, 0., a) * .85 + (smoothstep(.007 + w.y, 0., abs(a - ${lin(1)})) + smoothstep(.007 + w.y, 0., abs(a - ${lin(3)})) + smoothstep(.007 + w.y, 0., abs(a - ${lin(7)}))) * .26; gMk *= dim * (1. - gCut); }
+          else if (in0 > .5) { gMk = smoothstep(.008 + w.y, 0., abs(y + .06)) * .22 * dim; }
+          float br = k3(vec3(p.x * 3., p.y * 160., 1.)); diffuseColor.rgb *= .75 + .5 * br; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.0015), gCut); }`,
+      fRough: 'roughnessFactor = mix(roughnessFactor, 1., gCut);', fGlow: 'totalEmissiveRadiance += vec3(.42, .52, .62) * gMk * .55;' });
+    const slab = new THREE.Mesh(new RoundedBox(W + 0.7, D, 0.62, 0.16, 4), face); slab.rotation.x = -Math.PI / 2; slab.position.y = -0.31; slab.castShadow = slab.receiveShadow = true; scene.add(slab);
+    const steel = new THREE.MeshStandardMaterial({ color: 0x6b7682, roughness: 0.3, metalness: 1 }), cheek = new RoundedBox(0.3, D + 0.3, 0.95, 0.1, 3);
+    for (const s of [-1, 1]) { const m = new THREE.Mesh(cheek, steel); m.rotation.x = -Math.PI / 2; m.position.set(s * (W / 2 + 0.5), -0.3, 0); m.castShadow = m.receiveShadow = true; scene.add(m); }
+    { const sc = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.075, 0.085, 0.05, 20), steel, 4), m = new THREE.Matrix4(); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b], i) => sc.setMatrixAt(i, m.makeTranslation(a * (W / 2 + 0.02), 0.02, b * (D / 2 - 0.26)))); scene.add(sc); }
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 90).rotateX(-Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x010202, roughness: 0.6, metalness: 0.1, envMapIntensity: 0.05 })); floor.position.y = -0.78; floor.receiveShadow = true; scene.add(floor);
+
+    /* the faders: a turned cap with one white line, and the light in the slot from the middle to the cap */
+    const N = E.length, cw = { cpi: (W - 0.5) / per.cpi, jobs: (W - 0.5) / per.jobs, fed: (W - 0.5) / per.fed }, col = (i) => new THREE.InstancedBufferAttribute(new Float32Array(N * 3), 3);
+    const capG = new RoundedBox(1, 0.42, 0.24, 0.07, 3).rotateX(-Math.PI / 2), capM = hook(new THREE.MeshStandardMaterial({ color: 0x2a3036, roughness: 0.34, metalness: 0.9 }), { vHead: 'attribute vec3 aC; varying vec3 vC; varying vec3 vQ;', vMain: 'vC = aC; vQ = position;', fHead: 'varying vec3 vC; varying vec3 vQ;',
+      fColor: 'float gz = abs(vQ.z), wz = fwidth(vQ.z); float li = smoothstep(.034 + wz, .034 - wz, gz) * step(.02, vQ.y); float gr = .5 + .5 * cos(vQ.z * 130.); diffuseColor.rgb *= 1. - .5 * gr * step(.06, gz) * smoothstep(.03, .008, wz); diffuseColor.rgb *= min(1., .25 + dot(vC, vec3(.6)));', fGlow: 'totalEmissiveRadiance += (vC * 1.5 + vec3(.3) * dot(vC, vec3(.4))) * li;' });
+    capG.setAttribute('aC', col()); const caps = new THREE.InstancedMesh(capG, capM, N); caps.castShadow = caps.receiveShadow = true; caps.frustumCulled = false; scene.add(caps);
+    const ledG = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2); ledG.setAttribute('aC', col());
+    const led = new THREE.InstancedMesh(ledG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec3 aC; varying vec3 vC; varying vec2 vU; void main(){ vC = aC; vU = uv; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+      fragmentShader: 'varying vec3 vC; varying vec2 vU; void main(){ float x = abs(vU.x - .5) * 2.; gl_FragColor = vec4(vC * (smoothstep(.30, .12, x) * 1.9 + exp(-x * x * 7.) * .30), 1.); }' }), N); led.frustumCulled = false; led.renderOrder = 2; scene.add(led);
+
     const mk = (b, i, c, p, small) => { const e = ctx.tag('<span class="mc-tag' + (small ? ' is-s' : '') + '"><b></b><i></i></span>', c, ''); e.querySelector('b').textContent = b; if (i) e.querySelector('i').textContent = i; else e.querySelector('i').remove(); return { el: e, key: true, hide: true, p, small }; };
-    const mid = (k) => (fan[k] + 0.5) * SEC, tags = KEYS.map((k) => Object.assign(mk(NAME[k], counts[k] + ' times', '#C9D6DF', new THREE.Vector3(Math.cos(mid(k)) * R * 1.12, 0, Math.sin(mid(k)) * R * 1.12)), { k }));
-    [['5 min', 0.2], ['1 hour', 0.62], ['4 PM', 1]].forEach(([t, q]) => { tags.push(mk(t, '', '#C9D6DF', new THREE.Vector3(Math.cos(SEC) * R * q, 0, Math.sin(SEC) * R * q), true)); });
-    tags.push(mk('NQ +3%', '', CUP, new THREE.Vector3(0, 3 * YS, 0), true), mk('NQ −3%', '', CDN, new THREE.Vector3(0, -3 * YS, 0), true));
-    for (const [a, u] of [[2.64, 0], [-0.5, 1]]) for (const [k, w] of [['cpi', ['Cooler', 'Hotter']], ['jobs', ['Weaker', 'Stronger']]]) tags.push(Object.assign(mk(w[u], 'than expected', u ? CDN : CUP, new THREE.Vector3(Math.cos(a) * R * 1.05, 0, Math.sin(a) * R * 1.05)), { only: k }));
-    const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 6 * YS, 6), new THREE.MeshBasicMaterial({ color: 0x2a4658, transparent: true, opacity: 0.8 })); axis.renderOrder = 2; scene.add(axis);
-    const steps = 60, cutOf = (i) => (i >= steps ? 1.01 : 0.02 + 0.98 * i / steps), mins = (i) => { const q = cutOf(i); if (q >= 1) return '4 PM'; const m = q <= 0.2 ? q / 0.2 * 5 : q <= 0.62 ? 5 + 55 * Math.pow((q - 0.2) / 0.42, 1.25) : null; return m == null ? 'after 1 h' : Math.max(1, Math.round(m)) + ' min'; };
-    const seen = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.OlyOnce && !OlyOnce.first('hub-release')); } catch (x) { return false; } })();
-    let hand = false, cut = 1.01, want = 1.01, sel = -1; const F = [1, 1, 1]; let mode = 0; const grey = new THREE.Color(0x4a545c);
-    const bar = ctx.scrub({ label: 'Walk: time since the news', walk: true, n: steps + 1, value: steps, fmt: mins, on: (i) => { hand = true; want = cutOf(i); if (ctx.still) { cut = want; if (ctx.redraw) ctx.redraw(); } } });
+    const tags = KEYS.map((k, b) => Object.assign(mk(NAME[k], (idx[k] + 1) + ' times', '#C9D6DF', new THREE.Vector3(-W / 2 + 0.35, 0.02, zRow(b, 0) - ROW / 2 - HEAD / 2 + 0.1)), { k }));
+    tags.push(Object.assign(mk('Price before the news', '', '#C9D6DF', new THREE.Vector3(W / 2 - 0.2, 0.02, zRow(1, 0)), true), { k: 'x' }));
+    for (const [k, w] of [['cpi', ['Cooler', 'Hotter']], ['jobs', ['Weaker', 'Stronger']]]) [0, 1].forEach((u) => { const [x, z] = spot(k, u ? last[k] : 0); tags.push(Object.assign(mk(w[u], 'than expected', u ? CDN : CUP, new THREE.Vector3(x, 0.02, z + (u ? 1 : -1) * (TR + 0.12))), { only: k })); });
+
+    const steps = 60, cutOf = (i) => (i >= steps ? 1 : 0.02 + 0.98 * i / steps), mins = (i) => { const q = cutOf(i); if (q >= 1) return '4 PM'; return q > 0.62 ? 'after 1 h' : Math.max(1, Math.round(mAt(q, 'cpi'))) + ' min'; };
+    let hand = false, cut = 1, want = 1, sel = -1, mode = 0, stir = true; const F = [1, 1, 1];
+    const bar = ctx.scrub({ label: 'Walk: time since the news', walk: true, n: steps + 1, value: steps, fmt: mins, on: (i) => { hand = true; want = cutOf(i); if (still) { cut = want; if (ctx.redraw) ctx.redraw(); } } });
     const kEl = DOC.querySelector('.hub-scrub-k'); if (kEl) kEl.textContent = 'Time since the news';
     const one = DOC.querySelector('.hub-card > .hub-one'), sl = DOC.querySelector('.hub-card > .hub-scrub'), sg = DOC.getElementById('rlSeg'); if (one && sl) { one.after(sl); if (sg) sl.after(sg); }
-    S0.subs.push(() => { sel = -1; if (ctx.redraw) ctx.redraw(); });
-    /* where a thread stands at this moment of the slider */
-    const head = (e) => { const c = Math.min(1, cut) * R; let j = 1; while (j < e.pt.length && e.pt[j][0] <= c + 1e-6) j++; if (j >= e.pt.length) return e.w[e.w.length - 1]; const a = e.pt[j - 1], b = e.pt[j], f = (c - a[0]) / (b[0] - a[0] || 1); return new THREE.Vector3().lerpVectors(e.w[j - 1], e.w[j], H.clamp(f, 0, 1)); };
-    const picks = () => E.flatMap((e, i) => (S0.k !== 'all' && S0.k !== e.k ? [] : [e.w.length - 1, Math.min(12, e.w.length - 1), 6].map((j) => ({ i, p: spin(e, e.pt[Math.min(j, e.w.length - 1)][0] <= Math.min(1, cut) * R ? e.w[Math.min(j, e.w.length - 1)] : head(e)), kick: dname(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ', ' + TIME[e.k], title: LONG[e.k], color: (e.day ?? e.h1 ?? e.m5) >= 0 ? CUP : CDN,
+    const all = { x: 0, z: 0.1, w: W / 2 + 0.72, h: D / 2 * 0.9 + (phone ? 0.1 : 0.35) }, to = { ...all }, target = new THREE.Vector3(0, 0, 0.1), frame = { w: all.w, h: all.h };
+    S0.subs.push((k) => { sel = -1; const b = KEYS.indexOf(k); Object.assign(to, b < 0 ? all : { x: 0, z: zRow(b, 0) + ROW / 2 - 0.35, w: W / 2 + 0.35, h: 3 }); hand = true; want = k === 'cpi' || k === 'jobs' ? cutOf(11) : 1; if (bar) bar.value(want === 1 ? steps : 11);      /* the sentence speaks of the first 5 minutes: the desk shows them */
+      if (still) { snap = true; cut = want; } if (ctx.redraw) ctx.redraw(); });
+    let snap = true; const px = new Float32Array(N), pz = new Float32Array(N), pv = new Float32Array(N), cu = new THREE.Color(UP), cd = new THREE.Color(DN), grey = new THREE.Color(0x56616b), c = new THREE.Color(), M = new THREE.Matrix4();
+    const home = (e) => spot(e.k, S0.k === e.k && e.k !== 'fed' ? e.j : e.i);
+    const picks = () => E.flatMap((e, i) => (S0.k !== 'all' && S0.k !== e.k ? [] : [new THREE.Vector3(px[i], 0.15, pz[i] - pv[i]), new THREE.Vector3(px[i], 0.02, pz[i])].map((p) => ({ i, p, kick: dname(e.d) + ' ' + H.md(e.d) + ', ' + e.d.slice(0, 4) + ', ' + TIME[e.k], title: LONG[e.k], color: (e.day ?? e.h1 ?? e.m5) >= 0 ? CUP : CDN,
       rows: [['The report', said(e.k, e.c) || 'no 12-month figure (October 2025 was never published)'], ...(e.s ? [['Crowd expected', e.k === 'cpi' ? e.s[0].toFixed(2) + '% on the month' : H.int(e.s[0]) + ' thousand jobs'], ['First printed', e.k === 'cpi' ? e.s[1].toFixed(1) + '%' : H.int(e.s[1]) + ' thousand']] : []), ...(e.sc ? [['Core, expected / printed', e.sc[0].toFixed(2) + '% / ' + e.sc[1].toFixed(1) + '%']] : []), ['First 5 minutes', p2(e.m5)], ['First hour', p2(e.h1)], ['To 4 PM', p2(e.day)]], note: e.k === 'jobs' && e.c.jobs != null ? 'Jobs that month: ' + (e.c.jobs >= 0 ? '+' : '−') + H.int(Math.abs(e.c.jobs)) + ' thousand, as revised since.' : '' }))));
-    const cu = new THREE.Color(UP), cd = new THREE.Color(DN);
     return {
-      scene, camera, target: new THREE.Vector3(0, 0.1, 0), tags, picks, passes: [new Grade({ exposure: 1.25, vignette: 0.28 })], frame: { w: R * (phone ? 1.03 : 1.12), h: 3.9 },
-      onPick: (it) => { sel = it ? it.i : -1; },
-      resize(w, h, dpr) { U.uR.value.set(w, h); U.uW.value = phone ? 1.5 : 1.7; },
+      scene, camera, target, tags, picks, passes: [new Grade({ exposure: 1.15 })], frame,
+      onPick: (it) => { sel = it ? it.i : -1; stir = true; },
       update(t, dt) {
-        if (!hand && !ctx.still && !seen) { const k = H.clamp((t - 0.4) / 3.4, 0, 1); cut = k >= 1 ? 1.01 : 0.01 + (1 - Math.pow(1 - k, 2.2)); } else cut += (want - cut) * (dt ? 1 - Math.exp(-dt * 12) : 1);
-        if (bar && !hand && !ctx.still) { let i = 0; while (i < steps && cutOf(i) < cut) i++; bar.value(i); }      // the slider runs along with the opening
-        U.uCut.value = cut; U.uS.value = sel;
-        KEYS.forEach((k, i) => { const w = S0.k === 'all' || S0.k === k ? 1 : 0.02, on = S0.k === k ? 1 : 0; G[i] += (on - G[i]) * (dt ? 1 - Math.exp(-dt * 4.5) : 1); F[i] += (w - F[i]) * (dt ? 1 - Math.exp(-dt * 8) : 1); }); U.uF.value.set(F[0], F[1], F[2]); mode += ((S0.k === 'cpi' || S0.k === 'jobs' ? 1 : 0) - mode) * (dt ? 1 - Math.exp(-dt * 8) : 1); U.uM.value = mode; U.uG.value.set(G[0], G[1], G[2]);
-        E.forEach((e, i) => { const h = spin(e, head(e)), f = F[fan[e.k]] * (sel < 0 ? (e.new ? 1.5 : 0.62) : sel === i ? 2 : 0.1), c = mode > 0.5 ? (e.q > 0.9 ? cd : e.q < -0.9 ? cu : grey) : h.y >= 0 ? cu : cd; tp[i * 3] = h.x; tp[i * 3 + 1] = h.y; tp[i * 3 + 2] = h.z; tc[i * 3] = c.r * f; tc[i * 3 + 1] = c.g * f; tc[i * 3 + 2] = c.b * f; });
-        tip.attributes.position.needsUpdate = true; tip.attributes.color.needsUpdate = true;
-        for (const q of tags) q.hide = t < 0.8 || (q.k && S0.k !== 'all') || (q.only && q.only !== S0.k);
+        const go = snap || !dt, k = (s) => (go ? 1 : 1 - Math.exp(-dt * s)); snap = false;
+        if (!hand && !calm && !seen) { const q = H.clamp((t - 0.1) / 1.6, 0, 1); cut = q >= 1 ? 1 : 0.02 + 0.98 * q * q * (3 - 2 * q); if (bar && t < 2.4) { let i = 0; while (i < steps && cutOf(i) < cut) i++; bar.value(i); } } else { cut += (want - cut) * k(12); if (Math.abs(want - cut) < 1e-4) cut = want; }
+        target.x += (to.x - target.x) * k(4); target.z += (to.z - target.z) * k(4); frame.w += (to.w - frame.w) * k(4); frame.h += (to.h - frame.h) * k(4);
+        mode += ((S0.k === 'cpi' || S0.k === 'jobs' ? 1 : 0) - mode) * k(8); KEYS.forEach((q, i) => { F[i] += ((S0.k === 'all' || S0.k === q ? 1 : 0.1) - F[i]) * k(8); }); U.uD.value.set(F[0], F[1], F[2]);
+        const cc = capG.attributes.aC, lc = ledG.attributes.aC, br = calm ? 1 : 1 + 0.55 * Math.sin(t * 2.1); let move = false;
+        E.forEach((e, i) => {
+          const [x, z] = home(e), v = up(val(e, cut)), a = px[i] + (x - px[i]) * k(6), b = pz[i] + (z - pz[i]) * k(6), y = go ? v : pv[i] + (v - pv[i]) * k(16); if (Math.abs(a - px[i]) + Math.abs(b - pz[i]) + Math.abs(y - pv[i]) > 2e-4) move = true; px[i] = a; pz[i] = b; pv[i] = y;
+          const w = cw[e.k] * 0.7, hop = Math.min(0.5, Math.hypot(x - a, z - b) * 0.25), lift = sel === i ? 0.1 : 0; M.makeScale(w, 1, 1).setPosition(a, 0.15 + hop + lift, b - y); caps.setMatrixAt(i, M);
+          const l = Math.max(0.0001, Math.abs(y) - 0.12); M.makeScale(cw[e.k] * 0.9, 1, l).setPosition(a, 0.012, b - Math.sign(y) * l / 2); led.setMatrixAt(i, M);
+          c.copy(y >= 0 ? cu : cd); if (mode > 0.01) { const q = e.q > 0.9 ? cd : e.q < -0.9 ? cu : grey; c.lerp(q, mode); if (e.q === 0) c.multiplyScalar(1 - 0.6 * mode); }
+          const f = F[KEYS.indexOf(e.k)] * (sel < 0 ? (e.new ? 1.25 * br : 0.85) : sel === i ? 1.9 : 0.22); cc.setXYZ(i, c.r * f, c.g * f, c.b * f); lc.setXYZ(i, c.r * f * 1.5, c.g * f * 1.5, c.b * f * 1.5);
+        });
+        cc.needsUpdate = lc.needsUpdate = true; caps.instanceMatrix.needsUpdate = led.instanceMatrix.needsUpdate = true; if (move || stir) key.call(); stir = move;
+        for (const q of tags) q.hide = (!calm && t < 0.8) || (q.k && S0.k !== 'all') || (q.only && q.only !== S0.k);
       },
     };
   },

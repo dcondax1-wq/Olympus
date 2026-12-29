@@ -3,9 +3,12 @@
  *   Habits  one row a habit, 28 lamps = 28 days, today on the right
  *   Money   two columns a month: in and out, as shares of the biggest month (never an amount), and one ring a savings goal, filled as far as it is saved
  *   Goals   one mountain a goal, ten contour rings, each 10%, lit up to how far it is. A road from Time = finished work tied to that goal in four weeks, more = brighter
- * The ring in the middle is today: what is done of what was planned. Data: lifecore.js, this phone only. */
-import { boot, THREE, H, tag, scrub } from './hubs.js?v=10';
+ * The ring round the lighthouse is today: what is done of what was planned. Land, sea and moonlight rebuilt night-1228 (looks-a): dark lanterns,
+ * stones and mountains already stand where his first ones will be. Data: lifecore.js, this phone only. */
+import { boot, THREE, H, tag, scrub } from './hubs.js?v=11';
 import * as L from './lifecore.js?v=1';
+import { GLSL, polish, noiseTile, NOISE as NT } from './filmkit.js?v=5';
+import { poster } from './look_kit.js?v=2';
 import { $, h, esc, short, EX, data, exampleOn, exampleBar, mineLink, seen } from './lifeui.js?v=1';
 
 const M = L.lifeMap(data(), Date.now());
@@ -53,7 +56,7 @@ const PANEL = {
   all() {
     const rest = M.say.slice(1), out = [];
     if (rest.length) out.push(h('h2', { text: 'Also true' }), list(rest.map((s) => h('button', { type: 'button', class: 'lf-row', css: { '--c': col(s.area) }, onclick: () => go(s.area) }, h('span', { text: s.text }), h('b', { text: AREA[s.area].name })))));
-    out.push(h('h2', { text: 'How to read it' }), h('p', { text: 'Each lamp is one thing you did in the last 28 days, on its own island. The ring in the middle is today. Each ring on a mountain is 10%, lit up to where you are. A road from Time to a mountain means finished work tied to that goal.' }),
+    out.push(h('h2', { text: 'How to read it' }), h('p', { text: 'Each lamp is one thing you did in the last 28 days, on its own island. The ring round the lighthouse is today. Each ring on a mountain is 10%, lit up to where you are. A road from Time to a mountain means finished work tied to that goal.' }),
       h('p', { text: 'It reads your planner and your Money entries on this phone. It does not read the Personal page, and it sends nothing anywhere.' }));
     return out;
   },
@@ -94,36 +97,76 @@ float coast(vec2 p,vec2 c){vec2 q=p-c;float a=atan(q.y,q.x),f=c.x*1.7+c.y*.9;ret
 const v3 = (c) => new THREE.Vector3(...new THREE.Color(c).toArray());
 
 function build(ctx) {
-  const { lite } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.5, 120), target = new THREE.Vector3(0, 0.1, 0.25), tags = [], instant = seen();
-  const C2 = KEYS.map((k) => new THREE.Vector2(AREA[k].x, AREA[k].z)), PK = Array.from({ length: 7 }, (_, i) => { if (!PEAKS[i]) return new THREE.Vector4(0, 0, 0, 0); const [x, z] = peakAt(i, PEAKS.length); return new THREE.Vector4(AREA.goals.x + x, AREA.goals.z + z, PEAKS[i].pct == null ? 0 : PEAKS[i].pct / 100, 1); });
-  const PS = PEAKS.length > 4 ? 0.44 : 0.56, PH = 1.75;
-  const U = { uC: { value: C2 }, uK: { value: KEYS.map((k) => v3(AREA[k].c)) }, uL: { value: new THREE.Vector4(...KEYS.map((k) => (full[k] ? 1 : 0.42))) }, uP: { value: PK }, uS: { value: PS }, uT: { value: 0 }, uG: { value: instant ? 1 : 0 }, uF: { value: new THREE.Vector4(1, 1, 1, 1) } };
-  /* sea and land are one sheet: the coast is noise, the mountains are his goals */
-  const g = new THREE.PlaneGeometry(34, 34, lite ? 170 : 260, lite ? 170 : 260); g.rotateX(-Math.PI / 2);
-  const land = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: U, extensions: { derivatives: true },
-    vertexShader: `uniform vec2 uC[4];uniform vec4 uP[7];uniform float uS,uG;varying vec2 vP;varying float vH;${NOISE}
-      void main(){vec3 p=position;vP=p.xz;float d=99.;for(int i=0;i<4;i++)d=min(d,coast(vP,uC[i]));float h=${TOP}*smoothstep(.12,-.62,d);
-      for(int i=0;i<7;i++){vec2 q=vP-uP[i].xy;h+=uP[i].w*${PH.toFixed(2)}*exp(-dot(q,q)/(uS*uS*1.5))*uG;}
-      vH=h;p.y=h;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
-    fragmentShader: `uniform vec2 uC[4];uniform vec3 uK[4];uniform vec4 uP[7],uL,uF;uniform float uS,uT,uG;varying vec2 vP;varying float vH;${NOISE}
+  const { lite } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.5, 120), target = new THREE.Vector3(0, 0.1, 0.1 + poster(1.9)), tags = [], instant = seen();
+  const GHOST = [[-0.5, -0.55, 0.9], [1.05, 0.15, 0.66], [-0.75, 1.0, 0.5]];
+  const C2 = KEYS.map((k) => new THREE.Vector2(AREA[k].x, AREA[k].z)), PK = Array.from({ length: 7 }, (_, i) => { if (!PEAKS.length && GHOST[i]) return new THREE.Vector4(AREA.goals.x + GHOST[i][0], AREA.goals.z + GHOST[i][1], 0, GHOST[i][2]); if (!PEAKS[i]) return new THREE.Vector4(0, 0, 0, 0); const [x, z] = peakAt(i, PEAKS.length); return new THREE.Vector4(AREA.goals.x + x, AREA.goals.z + z, PEAKS[i].pct == null ? 0 : PEAKS[i].pct / 100, 1); });
+  const PS = PEAKS.length > 4 ? 0.44 : PEAKS.length ? 0.56 : 0.7, PH = 1.75;
+  const U = { uC: { value: C2 }, uK: { value: KEYS.map((k) => v3(AREA[k].c)) }, uL: { value: new THREE.Vector4(...KEYS.map((k) => (full[k] ? 1 : 0.1))) }, uP: { value: PK }, uS: { value: PS }, uT: { value: 0 }, uG: { value: instant ? 1 : 0 }, uF: { value: new THREE.Vector4(1, 1, 1, 1) } };
+  /* sea and land are one sheet. The shape is worked out once into two pictures (height, coast, slope; then moon shadow and hollows) and only read
+     after that: the coast and the rock are noise, the mountains are his goals. No goal yet: three dark ones stand where they will be. */
+  const HALF = 8.5, BK = lite ? 640 : 1024, rock = `${NOISE}
+    float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}
+    float rg(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*(1.-abs(2.*ns(p)-1.));p=mat2(1.6,1.2,-1.2,1.6)*p+7.7;a*=.5;}return s;}
+    uniform vec2 uC[4];uniform vec4 uP[7];uniform float uS;
+    float dist(vec2 p){float d=99.;for(int i=0;i<4;i++)d=min(d,coast(p,uC[i]));float r=length(p)-.44-.10*sin(3.*atan(p.y,p.x)+1.)-.05*sin(7.*atan(p.y,p.x));return min(d,r);}
+    float high(vec2 p,out float d){d=dist(p);float cen=step(length(p),1.4),e=d+(ns(p*4.6)-.5)*.16+(ns(p*13.)-.5)*.05;float h=${TOP}*(smoothstep(.10,-.10,e)*.16+smoothstep(-.06,-.40,e)*.84);h*=mix(1.,.42,cen);
+      float rim=smoothstep(.0,-.18,e)*smoothstep(-.75,-.24,e);h+=rim*(rg(p*2.3)-.42)*.42*(1.-cen*.7);h+=smoothstep(-.1,-.6,e)*(fb(p*3.)-.5)*.035;
+      for(int i=0;i<7;i++){if(uP[i].w<=0.)continue;vec2 q=p-uP[i].xy;float g=exp(-dot(q,q)/(uS*uS*1.5));if(g<.004)continue;h+=uP[i].w*${PH.toFixed(2)}*(g+(rg(p*3.1+float(i))-.55)*.42*g*(1.-g*.55));}
+      return max(h,-.05);}`;
+  const bakeT = (frag, uni) => { const rt = new THREE.WebGLRenderTarget(BK, BK, { type: THREE.HalfFloatType, depthBuffer: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter }), m = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, blending: THREE.NoBlending, uniforms: uni, vertexShader: 'varying vec2 vP;void main(){vP=position.xy*' + HALF.toFixed(1) + ';gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'varying vec2 vP;' + frag });
+    const sc = new THREE.Scene(), pg0 = new THREE.PlaneGeometry(2, 2), q = new THREE.Mesh(pg0, m), was = ctx.renderer.getRenderTarget(); q.frustumCulled = false; sc.add(q); ctx.renderer.setRenderTarget(rt); ctx.renderer.render(sc, new THREE.Camera()); ctx.renderer.setRenderTarget(was); m.dispose(); pg0.dispose(); return rt; };
+  const rtA = bakeT(rock + 'void main(){float d,x,e=.012,h=high(vP,d);float hx=high(vP+vec2(e,0.),x),hz=high(vP+vec2(0.,e),x);gl_FragColor=vec4(h,d,(hx-h)/e,(hz-h)/e);}', { uC: U.uC, uP: U.uP, uS: U.uS });
+  const MOON = new THREE.Vector3(-0.30, 0.56, -0.78).normalize();
+  const rtB = bakeT(`uniform sampler2D tA;uniform vec3 uM;float H(vec2 p){return texture2D(tA,p/${(2 * HALF).toFixed(1)}+.5).r;}
+    void main(){float h=H(vP),sh=1.;vec2 st=normalize(uM.xz);float up=uM.y/length(uM.xz);for(int i=1;i<40;i++){float s=float(i)*.05;sh=min(sh,clamp(1.+(h+.015+s*up-H(vP+st*s))*(9./(1.+s*2.)),0.,1.));}
+      float ao=0.;for(int i=0;i<12;i++){float a=float(i)*2.4,r=.05+.035*float(i);ao+=clamp((H(vP+vec2(cos(a),sin(a))*r)-h)/r,0.,1.);}gl_FragColor=vec4(sh,1.-ao/12.,0.,1.);}`, { tA: { value: rtA.texture }, uM: { value: MOON } });
+  Object.assign(U, { tA: { value: rtA.texture }, tB: { value: rtB.texture }, uM: { value: MOON }, uBeam: { value: new THREE.Vector2(1, 0) }, uNt: { value: noiseTile(ctx.renderer) } });
+  const landM = new THREE.ShaderMaterial({ uniforms: U,
+    vertexShader: `uniform sampler2D tA;uniform float uG;varying vec2 vP;varying vec3 vW;void main(){vec3 p=position;vP=p.xz;vec2 u=vP/${(2 * HALF).toFixed(1)}+.5;float in_=step(max(abs(vP.x),abs(vP.y)),${(HALF - 0.05).toFixed(2)});p.y+=in_*texture2D(tA,u).r*uG;vW=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`,
+    fragmentShader: GLSL + NT + `uniform sampler2D tA,tB;uniform vec2 uC[4],uBeam;uniform vec3 uK[4],uM;uniform vec4 uP[7],uL,uF;uniform float uS,uT,uG;varying vec2 vP;varying vec3 vW;
       float ln(float v,float w){float f=abs(fract(v-.5)-.5)/max(fwidth(v),1e-4);return 1.-smoothstep(w,w+1.,f);}
-      void main(){float bd=99.,b2=99.,vD=99.;vec3 k=vec3(0.);float lit=0.,foc=1.;for(int i=0;i<4;i++){float d=length(vP-uC[i]);if(d<bd){b2=bd;bd=d;vD=coast(vP,uC[i]);k=uK[i];lit=i==0?uL.x:i==1?uL.y:i==2?uL.z:uL.w;foc=i==0?uF.x:i==1?uF.y:i==2?uF.z:uF.w;}else b2=min(b2,d);}float seam=smoothstep(.06,.4,b2-bd);
-        float land=smoothstep(.02,-.02,vD),far=1.-smoothstep(7.5,15.,length(vP));vec3 c=vec3(0.);
-        /* the sea: a chart's grid and depth lines that fade away from the coast */
-        float sea=1.-land;vec2 gd=abs(fract(vP/1.5-.5)-.5)/fwidth(vP/1.5);float grid=1.-min(min(gd.x,gd.y),1.);
-        c+=sea*far*(vec3(.05,.09,.13)*grid*.55+vec3(.006,.012,.02));
-        float dl=ln(vD/.42-uT*.035,.15)*smoothstep(2.3,.0,vD)*step(.06,vD);c+=sea*k*dl*(.2+.16*lit)*foc*seam;
-        c+=sea*k*exp(-max(vD,0.)*3.2)*.13*lit*foc*seam;
-        /* the coast */
-        float sh=1.-smoothstep(.8,2.2,abs(vD)/fwidth(vD));c+=k*sh*(.35+.75*lit)*foc*seam;
-        /* land: contour lines; a mountain's lines burn up to how far the goal is */
-        float ph=0.,pp=0.;for(int i=0;i<7;i++){if(uP[i].w<.5)continue;vec2 q=vP-uP[i].xy;float e=exp(-dot(q,q)/(uS*uS*1.5));if(e>ph){ph=e;pp=uP[i].z;}}
-        float inside=smoothstep(.05,.09,ph),cl=ln(vH/.125+.5,.25)*(1.-smoothstep(.0,.03,ph)),mr=ln(ph*10.,.3);
-        float ok=step(ph,pp)*step(.004,pp);vec3 on=mix(k,vec3(1.),.28)*1.15,off=k*.17;
-        vec3 mt=mix(off,on,ok);float edge=(1.-smoothstep(.0,2.4,abs(ph-pp)/fwidth(ph)))*step(.004,pp)*step(pp,.995);
-        c+=land*foc*(k*(.022+.03*lit)*(1.+ns(vP*3.))+mix(k*cl*.13*(.5+lit),mt*mr,inside)+inside*(mt*.09*ph+vec3(1.,.96,1.)*edge*.9));
-        gl_FragColor=vec4(c*mix(.25,1.,uG),1.);}` }));
-  scene.add(land);
+      vec2 wave(vec2 p){vec2 a=nt(p*1.3+vec2(uT*.16,uT*.10)).gb+nt(mat2(.8,.6,-.6,.8)*p*2.9-vec2(uT*.20,-uT*.13)).gb*.7+nt(mat2(.28,-.96,.96,.28)*p*6.3+vec2(-uT*.22,uT*.3)).gb*.34;return a;}
+      void main(){vec2 u=vP/${(2 * HALF).toFixed(1)}+.5;bool far=max(abs(vP.x),abs(vP.y))>${(HALF - 0.05).toFixed(2)};vec4 A=far?vec4(0.,9.,0.,0.):texture2D(tA,u);vec2 B=far?vec2(1.):texture2D(tB,u).rg;float vD=A.g;
+        float bd=99.,lit=0.,foc=1.;vec3 k=vec3(0.);for(int i=0;i<4;i++){float d=length(vP-uC[i]);if(d<bd){bd=d;k=uK[i];lit=i==0?uL.x:i==1?uL.y:i==2?uL.z:uL.w;foc=i==0?uF.x:i==1?uF.y:i==2?uF.z:uF.w;}}
+        if(length(vP)<1.3){k=vec3(.37,.90,.85);lit=.7;foc=1.;}k*=k;
+        vec3 V=normalize(cameraPosition-vW),c;float rr=length(vP);
+        /* the lighthouse beam: a soft wedge that goes round; it is all the light an empty map needs */
+        vec2 bq=vP/max(rr,.001);float bm=pow(max(dot(bq,uBeam),0.),160.)*smoothstep(.5,1.2,rr)/(1.+rr*rr*.045);
+        vec3 moon=vec3(.46,.66,1.);float edge=smoothstep(.022,-.022,vD-.02);
+        /* the sea */
+        vec2 w=wave(vP)*(.075+.09*nt(vP*.55+uT*.03).r);vec3 n=normalize(vec3(w.x,1.,w.y));float fr=.03+.97*pow(1.-max(dot(n,V),0.),5.);vec3 R=reflect(-V,n);
+        float gl=pow(max(dot(R,uM),0.),420.)*8.+pow(max(dot(R,uM),0.),30.)*.16;vec3 sea=vec3(.0012,.0045,.0085)+fr*vec3(.05,.09,.15)+moon*gl*(.35+.65*B.r);
+        float near=exp(-max(vD,0.)*2.1);sea+=k*near*(.014+.055*lit)*foc*(.55+.45*nt(vP*5.+uT*.25).r);sea+=vec3(.004,.020,.024)*exp(-max(vD,0.)*3.4);
+        float fw=vD*7.-uT*.42+nt(vP*2.2).r*2.4,fo=smoothstep(.80,1.,sin(fw)*.5+.5)*exp(-max(vD,0.)*3.6)*smoothstep(.42,.72,nt(vP*4.+uT*.1).r)+smoothstep(.05,.0,vD)*.55*nt(vP*9.+uT*.4).r;sea+=vec3(.26,.34,.40)*fo*(.20+.5*B.r);sea+=vec3(.75,.9,1.)*bm*(.05+.5*pow(max(dot(R,normalize(vec3(uBeam.x,.35,uBeam.y))),0.),8.));
+        /* the land: wet sand, bare rock on the slopes, dark ground on top */
+        vec3 N=normalize(vec3(-A.b*uG,1.,-A.a*uG));vec4 q9=nt(vP*7.),q3=nt(vP*24.);float gr=q9.r,g2=q3.r;N=normalize(N-vec3(q9.g+q3.g*.8,0.,q9.b+q3.b*.8)*.16);float st=1.-N.y;
+        vec3 al=mix(vec3(.009,.014,.016)*(.3+1.8*nt(vP*1.3+4.).r),vec3(.17,.185,.20)*(.45+1.1*gr),smoothstep(.12,.42,st));al=mix(al,vec3(.24,.25,.25),smoothstep(-.20,-.04,vD)*(1.-smoothstep(.3,.6,st)));al*=(.72+.5*g2)*1.45;al*=mix(1.,.35,smoothstep(-.03,.02,vD));
+        float df=max(dot(N,uM),0.);c=al*(moon*df*B.r*5.2+vec3(.030,.045,.070)*(.5+.5*N.y)*B.g*2.9);c+=moon*pow(1.-max(dot(N,V),0.),4.)*B.r*df*.10;
+        float cen=exp(-bd*bd*.17);c+=(al*2.6+.004)*k*(.14+.95*lit)*cen*B.g*foc*.62;c+=al*vec3(.8,.92,1.)*bm*(1.2+max(dot(N,normalize(vec3(-bq.x,.5,-bq.y))),0.)*5.)*2.4;
+        /* the shoreline keeps the island's own colour, quiet: brighter once something is on it */
+        c+=k*exp(-abs(vD+.03)*30.)*(.13+.20*lit)*foc;
+        /* a mountain's ten rings burn up to how far the goal is */
+        float ph=0.,pp=0.;for(int i=0;i<7;i++){if(uP[i].w<.95)continue;vec2 q=vP-uP[i].xy;float e=exp(-dot(q,q)/(uS*uS*1.5));if(e>ph){ph=e;pp=uP[i].z;}}
+        float inside=smoothstep(.05,.09,ph),mr=ln(ph*10.,.35),ok=step(ph,pp)*step(.004,pp);float ed=(1.-smoothstep(0.,2.4,abs(ph-pp)/max(fwidth(ph),1e-5)))*step(.004,pp)*step(pp,.995);
+        c+=foc*inside*(mix(k*.05,k*1.05,ok)*mr+k*ok*.16*ph+vec3(1.)*ed*1.1);
+        c=mix(sea,c,edge);c*=mix(.2,1.,uG)*(1.-smoothstep(5.2,11.5,rr+max(-vP.y,0.)*.25)*.96);gl_FragColor=vec4(film(c*1.25),1.);}` });
+  const g = new THREE.PlaneGeometry(2 * HALF, 2 * HALF, lite ? 160 : 240, lite ? 160 : 240); g.rotateX(-Math.PI / 2); const land = new THREE.Mesh(g, landM); land.frustumCulled = false; scene.add(land);
+  { const og = new THREE.PlaneGeometry(70, 70); og.rotateX(-Math.PI / 2); og.translate(0, -0.012, 0); const out = new THREE.Mesh(og, landM); out.frustumCulled = false; out.renderOrder = 1; scene.add(out); }
+
+  /* what waits for its light: a lantern at every hour, a stone for every day of a habit, a plinth for every month, all dark */
+  const O3 = new THREE.Object3D(), many = (geo, m, L3) => { const x = new THREE.InstancedMesh(geo, m, Math.max(1, L3.length)); L3.forEach((q, i) => { O3.position.set(q[0], q[1], q[2]); O3.scale.set(q[3], q[4], q[5] ?? q[3]); O3.rotation.set(0, q[6] || 0, 0); O3.updateMatrix(); x.setMatrixAt(i, O3.matrix); }); x.count = L3.length; x.frustumCulled = false; scene.add(x); props.push(x); return x; };
+  const props = [], iron = polish({ color: 0x39434d, metal: 0.9, rough: 0.35, tint: 0x9fc4e6 }), stone = polish({ color: 0x2a3036, metal: 0, rough: 0.6, tint: 0x9fc4e6 }), glassy = polish({ color: 0x7f97a8, metal: 0.6, rough: 0.15, tint: 0xbfe0ff, emi: 0x2c4a60, emiK: 0.5 });
+  { const cy = new THREE.CylinderGeometry(0.5, 0.62, 1, 8); cy.translate(0, 0.5, 0); const posts = [], tops = [], st = [], pl = [];
+    for (let q = 0; q < 24; q++) { const a = (q / 24) * Math.PI * 2, R1 = 2.38, x = AREA.time.x + Math.sin(a) * R1, z = AREA.time.z - Math.cos(a) * R1, bigH = q % 6 === 0 ? 0.46 : 0.26; posts.push([x, TOP - 0.05, z, 0.05, bigH]); tops.push([x, TOP - 0.05 + bigH, z, 0.12, 0.13]); }
+    const rows0 = ROWS.length || 4, gp0 = Math.min(0.88, 4.2 / rows0); for (let i = 0; i < rows0; i++) for (let j = 0; j < 28; j++) st.push([AREA.habits.x - 2.16 + j * 0.16, TOP - 0.03, AREA.habits.z - ((rows0 - 1) * gp0) / 2 + i * gp0, 0.105, 0.07]);
+    if (full.money ? M.money.any : true) for (let i = 0; i < 6; i++) for (const sx of [-0.12, 0.12]) pl.push([AREA.money.x - 1.75 + i * 0.7 + sx, TOP - 0.04, AREA.money.z - 0.35, 0.21, full.money ? 0.09 : 0.1 + 0.05 * i, 0.21]);
+    many(cy, iron, posts); many(cy, glassy, tops); many(cy, stone, st); many(cy, iron, pl); }
+  /* today: a lighthouse on its own rock, inside the ring that counts the day */
+  const turnG = (pts) => new THREE.LatheGeometry(pts.map((q) => new THREE.Vector2(q[0], q[1])), 28), TW = new THREE.Group(), put3 = (geo, m) => { const x = new THREE.Mesh(geo, m); TW.add(x); return x; }; TW.position.y = 0.05; TW.scale.setScalar(1.85); scene.add(TW);
+  put3(turnG([[0.21, 0.1], [0.2, 0.24], [0.165, 0.27], [0.105, 1.02], [0.165, 1.05], [0.165, 1.09], [0.08, 1.09]]), polish({ color: 0xb9c4cc, metal: 0, rough: 0.45, tint: 0x9fc4e6 }));
+  put3(turnG([[0.09, 1.3], [0.125, 1.3], [0.1, 1.36], [0.02, 1.45], [0, 1.52]]), iron); const lens = put3(turnG([[0.075, 1.09], [0.085, 1.2], [0.075, 1.3], [0, 1.3]]), new THREE.MeshBasicMaterial({ color: 0xeaf8ff }));
+  const beamU = { uK: { value: 1 } }, bG = new THREE.CylinderGeometry(0.62, 0.045, 7.2, 24, 1, true); bG.rotateZ(-Math.PI / 2); bG.translate(3.6, 0, 0); const bmM = new THREE.Mesh(bG, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: beamU,
+    vertexShader: 'varying float vX;varying vec3 vN,vV;void main(){vX=position.x/7.2;vec4 m=modelViewMatrix*vec4(position,1.);vN=normalize(normalMatrix*normal);vV=normalize(-m.xyz);gl_Position=projectionMatrix*m;}', fragmentShader: 'uniform float uK;varying float vX;varying vec3 vN,vV;void main(){float f=pow(abs(dot(normalize(vN),normalize(vV))),2.2);gl_FragColor=vec4(vec3(.62,.86,1.)*f*pow(1.-vX,2.2)*.34*uK,1.);}' })); bmM.position.y = 1.2;  bmM.rotation.order = 'YXZ'; TW.add(bmM);
 
   /* lamps: one glowing point each */
   const P = [], A = (k, x, z) => [AREA[k].x + x, AREA[k].z + z], white = '#FFFFFF', beams = [], hit = [];
@@ -132,12 +175,12 @@ function build(ctx) {
   const dial = (hour, r) => { const a = (hour / 24) * Math.PI * 2; return [Math.sin(a) * r, -Math.cos(a) * r]; };
   /* Time */
   const ringR = (ago) => 2.12 - Math.min(3, Math.floor(ago / 7)) * 0.44;
-  for (const x of M.time.items) { const r = ringR(x.ago) + ((x.ago % 7) - 3) * 0.038, [dx, dz] = dial(x.h, r), [px, pz] = A('time', dx, dz), when = `${L.C.dayShort(x.day)}, ${L.C.fmtTime(L.C.toHm(Math.round(x.h * 60) % 1440))}`, t = 0.3 + (27 - x.ago) * 0.045;
+  for (const x of M.time.items) { const r = ringR(x.ago) + ((x.ago % 7) - 3) * 0.038, [dx, dz] = dial(x.h, r), [px, pz] = A('time', dx, dz), when = `${L.C.dayShort(x.day)}, ${L.C.fmtTime(L.C.toHm(Math.round(x.h * 60) % 1440))}`, t = 0.3 + (27 - x.ago) * 0.025;
     if (x.kind === 'focus') { const hh = Math.min(1.5, 0.2 + x.min / 110); beam(px, TOP, pz, 0.055, hh, AREA.time.c, 0.95, t, x.ago); lamp(px, TOP + 0.05, pz, AREA.time.c, 0.3, 0.7, t, x.ago); } else lamp(px, TOP + 0.08, pz, x.ago < 7 ? '#DFF6FF' : AREA.time.c, 0.34, x.ago < 7 ? 1 : 0.8, t, x.ago);
     hit.push({ a: 'time', p: new THREE.Vector3(px, TOP + 0.1, pz), say: `${short(x.text, 60)}. ${when}${x.min ? ', ' + hrs(x.min) : ''}.` }); }
   /* Habits */
   const gap = Math.min(0.88, 4.2 / Math.max(1, ROWS.length)), z0 = -((ROWS.length - 1) * gap) / 2;
-  ROWS.forEach((x, i) => { const z = z0 + i * gap; x.lamps.forEach((d, j) => { if (d.before) return; const [px, pz] = A('habits', -2.16 + j * 0.16, z); lamp(px, TOP + 0.07, pz, d.on ? (j === 27 ? white : AREA.habits.c) : '#5A6A70', d.on ? 0.36 : 0.13, d.on ? 1 : 0.45, 0.3 + j * 0.045, 27 - j); });
+  ROWS.forEach((x, i) => { const z = z0 + i * gap; x.lamps.forEach((d, j) => { if (d.before) return; const [px, pz] = A('habits', -2.16 + j * 0.16, z); lamp(px, TOP + 0.07, pz, d.on ? (j === 27 ? white : AREA.habits.c) : '#5A6A70', d.on ? 0.36 : 0.13, d.on ? 1 : 0.45, 0.3 + j * 0.025, 27 - j); });
     const [hx, hz] = A('habits', 0, z); for (let q = -1; q <= 1; q++) hit.push({ a: 'habits', p: new THREE.Vector3(hx + q * 1.5, TOP, hz), say: `${short(x.name, 60)}: ${x.rate == null ? L.plural(x.on, 'tick') : x.on + ' of ' + x.can} in 4 weeks. ${x.label}.` }); });
   /* Money */
   if (M.money.any) M.money.months.forEach((m, i) => { const [px, pz] = A('money', -1.75 + i * 0.7, -0.35); if (m.a > 0) beam(px - 0.12, TOP, pz, 0.17, 0.08 + 1.7 * m.a, AREA.money.c, 1.05, 0.5 + i * 0.16); if (m.b > 0) beam(px + 0.12, TOP, pz, 0.17, 0.08 + 1.7 * m.b, '#C9D2E6', 0.42, 0.58 + i * 0.16); if (!m.entered) lamp(px, TOP + 0.05, pz, '#5A6A70', 0.12, 0.4, 0.5);
@@ -158,7 +201,7 @@ function build(ctx) {
     fragmentShader: 'uniform float uT,uG,uW,uN,uF;uniform vec3 uA,uB;varying float u;void main(){float p=fract(u*uN-uT*.22);float d=pow(p,14.);gl_FragColor=vec4(mix(uA,uB,u)*(.32+.3*uW+d*1.1)*step(u,uG*1.02)*uF,1.);}' })); scene.add(r.m); }
   /* Today: one step of the ring for each thing planned or done today */
   const due = M.habits.filter((x) => x.per === 'day' || x.today), tN = M.time.doneToday + M.time.openToday + due.length, tOn = M.time.doneToday + due.filter((x) => x.today).length;
-  ring(0, 0, 0.72, 0.13, tN ? tOn / tN : 0, '#5FE6D8', Math.min(40, tN), 0.05).userData.a = 'today'; if (tN && tOn === tN) lamp(0, 0.1, 0, white, 0.9, 0.9, 1);
+  ring(0, 0, 0.72, 0.13, tN ? tOn / tN : 0, '#5FE6D8', Math.min(40, tN), 0.05).userData.a = 'today'; if (tN && tOn === tN) lamp(0, 1.8, 0, white, 0.9, 0.9, 1);
   hit.push({ a: 'all', p: new THREE.Vector3(0, 0.05, 0), say: tN ? `Today: ${tOn} of ${tN} done.` : 'Today: nothing planned yet.' });
 
   const pg = new THREE.BufferGeometry(), n = P.length, arr = (k, s, f) => { const a = new Float32Array(Math.max(1, n) * s); P.forEach((q, i) => f(q, a, i * s)); pg.setAttribute(k, new THREE.BufferAttribute(a, s)); }, cc = new THREE.Color(), near = (x, z) => KEYS.reduce((b, k, i) => { const d = (x - AREA[k].x) ** 2 + (z - AREA[k].z) ** 2; return d < b[0] ? [d, i] : b; }, [1e9, 0])[1];
@@ -188,16 +231,17 @@ function build(ctx) {
   M.money.saving.slice(0, 4).forEach((q, i, a) => T(esc(short(q.name, 12)), AREA.money.c, new THREE.Vector3(AREA.money.x + (i - (a.length - 1) / 2) * 1.05 - 0.3, TOP, AREA.money.z + (M.money.any ? 1.85 : 0.6)), 'money'));
   PEAKS.forEach((q, i) => T(esc(short(q.name, 18)) + (q.pct == null ? '' : ' ' + q.pct + '%'), AREA.goals.c, new THREE.Vector3(PK[i].x - 0.62, TOP + 0.02, PK[i].y + 0.72), 'goals'));
 
-  const frame = { w: 7.5, h: 6.9 }, to = { x: 0, y: 0.1, z: 0.25, w: 7.5, h: 6.9 }, foc = [1, 1, 1, 1];
-  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.25, w: 7.5, h: 6.9 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
+  const frame = { w: 7.75, h: 7.3 }, to = { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.75, h: 7.3 }, foc = [1, 1, 1, 1];
+  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.75, h: 7.3 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
   const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; const f = U.uF.value, a = [f.x, f.y, f.z, f.w].map((x, i) => x + (foc[i] - x) * k); f.set(...a); dm.opacity = (full.time ? 0.3 : 0.16) * a[0]; for (const m of arcs) m.material.uniforms.uF.value = m.userData.a === 'money' ? a[2] : Math.max(0.3, Math.min(...a)); for (const r of roads) r.m.material.uniforms.uF.value = 0.35 + 0.65 * Math.min(a[0], 1) * (area === 'habits' || area === 'money' ? 0.2 : 1); };
   for (const t of tags) t.hide = t.a !== 'all';
-  let hh = 800;
-  return { scene, camera, target, frame, tags, hit, fly, day: (ago) => { LU.uD.value = ago; ctx.redraw(); }, resize(w, hgt, dpr) { LU.uH.value = hgt * dpr; hh = hgt; },
-    update(t, dt) { U.uT.value = t; if (dt) step(1 - Math.exp(-dt * 4.2)); if (!instant) { const k = H.ease((t - 0.1) / 2); U.uG.value = k; LU.uT.value = t; for (const m of arcs) m.material.uniforms.uG.value = k; } } };
+  let hh = 800; const still3 = ctx.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return { scene, camera, target, frame, tags, hit, fly, day: (ago) => { LU.uD.value = ago; ctx.redraw(); }, dispose() { rtA.dispose(); rtB.dispose(); }, resize(w, hgt, dpr) { LU.uH.value = hgt * dpr; hh = hgt; },
+    update(t, dt) { U.uT.value = t; if (dt) step(1 - Math.exp(-dt * 4.2)); { const a = still3 ? 2.2 : 2.2 + t * 0.32; U.uBeam.value.set(Math.cos(a), -Math.sin(a)); bmM.rotation.set(0, a, -0.10); const fm = foc.some((x) => x < 1) ? 0.35 : 1; beamU.uK.value = fm; }
+      if (!instant) { const k = H.ease((t - 0.05) / 1.1); U.uG.value = k; for (const m of props) m.position.y = (k - 1) * 0.6; LU.uT.value = t; for (const m of arcs) m.material.uniforms.uG.value = k; } } };
 }
 
-const mod = { id: 'lifemap', still: 9, clear: 0x000000, bloom: { strength: 0.62, radius: 0.55, threshold: 0.22 }, orbit: { yaw: 0, pitch: 1.0, dist: 22, minPitch: 0.35, maxPitch: 1.45, drift: 0.07 }, async data() { return M; }, build(c) { const b = build(c); S.fly = b.fly; return b; } };
+const mod = { id: 'lifemap', still: 9, clear: 0x000000, bloom: { strength: 0.5, radius: 0.55, threshold: 0.5 }, orbit: { yaw: 0, pitch: 0.9, dist: 22, minPitch: 0.35, maxPitch: 1.45, drift: 0.07 }, async data() { return M; }, build(c) { const b = build(c); S.fly = b.fly; return b; } };
 S = boot(mod);
 /* the four weeks again, day by day: Play runs them in six seconds, or drag to any day */
 if (M.time.items.length || M.habits.some((x) => x.on)) {

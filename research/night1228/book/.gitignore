@@ -1,0 +1,5 @@
+cache.pkl
+__pycache__
+stage*.json
+check.json
+*.log

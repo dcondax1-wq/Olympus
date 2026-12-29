@@ -498,7 +498,7 @@ A.decide = async (deps, nowD) => {
   if (!items.length) return { text: 'I cannot read the Decide card (business/decisions.json) right now.', src: srcLine('business/decisions.json', f, +nowD) };
   const open = items.filter((i) => !i.status || i.status === 'open'), later = items.filter((i) => i.status === 'later');
   const lines = [], day = etNow(nowD).ymd;
-  for (const x of arr(f.j.todo)) if (isObj(x) && x.ask === true && x.what && !(x.until && String(x.until) < day)) lines.push(`${x.what}${x.by ? ` Tell Claude by ${x.by}.` : ' Tell Claude.'}${x.why ? ' ' + x.why : ''}`);   // a to-do that is itself a question (now.js askTodos)
+  for (const x of arr(f.j.todo)) if (isObj(x) && x.ask === true && x.what && !(x.until && String(x.until) < day)) lines.push(`${x.what}${/\d/.test(x.by || '') ? ` Tell Claude by ${String(x.by).replace(/^by /i, '')}.` : ' Tell Claude.'}${x.why ? ' ' + x.why : ''}`);   // a to-do that is itself a question (now.js askTodos)
   if (open.length) {
     lines.push(`${plural(open.length, 'yes/no question')} waiting for you on the Decide card (Board page).`);
     for (const i of open.slice(0, 3)) lines.push(`${i.question} My advice: ${String(i.recommend || '?').toUpperCase()}${i.usd_month != null ? ` (${usd(i.usd_month, true)} a month)` : ''}.${i.why ? ' ' + i.why : ''}`);

@@ -2,9 +2,9 @@
  * One trail = one simulated trade (nq/hubs/tradesky.json, tools/hubs/tradesky_build.py). Round = the New York clock (15 degrees an hour, 9 AM at the
  * top), out = the date, trail = the time held, star = the result in R. The hills are the monthly closes of NQ. There is no star that is not a trade.
  * Play runs the five years and pulls back as the sky grows; the button takes the best 5% out of the sky. */
-import { boot, json, put } from './hubs.js?v=10';
-import { GLSL, px, filmed } from './filmkit.js?v=4';
-import { H, THREE, $, R, day, zero, seg, trails, firstOpen, reduced } from './bots_kit.js?v=1';
+import { boot, json, put } from './hubs.js?v=11';
+import { GLSL, px, filmed } from './filmkit.js?v=5';
+import { H, THREE, $, R, day, zero, seg, trails, firstOpen, reduced } from './bots_kit.js?v=2';
 
 const PHONE = innerWidth < 900, RI = 5, RO = 40, WATER = -14, PLAY = 40;
 const clock = (m) => { const h = Math.floor(m / 60) % 24, q = m % 60; return ((h + 11) % 12 + 1) + ':' + String(q).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'); };
@@ -135,7 +135,7 @@ const hub = {
         const near = F.run || F.k < 0.999 ? H.clamp(0.30 + 0.70 * rad(F.x) / RO, 0.3, 1) : 1; F.k += ((F.run ? near : 1) - F.k) * e(F.run ? 1.6 : 1.8); if (ctx.still) F.k = 1;
         const rr = r * F.k, ty = tg.y * F.k; cam.position.set(tg.x + rr * Math.cos(pit) * Math.sin(yaw), Math.max(WATER + 2, ty + rr * Math.sin(pit)), tg.z + rr * Math.cos(pit) * Math.cos(yaw)); cam.lookAt(tg.x, ty, tg.z); cam.updateMatrixWorld();
         F.cam = rr; U.uZoom.value = H.clamp((PHONE ? 180 : 118) / rr, 0.35, 2.2); for (const g of tags) g.hide = F.k < 0.93;
-      } }, { redraw: ctx.redraw, dist: 118, hw: 42, hh: 33 });
+      } }, { redraw: ctx.redraw, dist: 118, hw: innerWidth < 900 ? 37 : 42, hh: 33 });
   },
 };
 boot(hub);

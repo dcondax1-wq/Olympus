@@ -14,9 +14,13 @@ export async function rail() {
   const r = await fetch(new URL('../../nq/hubs/wall.json', import.meta.url), { cache: 'no-cache' }); if (!r.ok) return; const p = place(await r.json(), location.pathname.split('/').pop()); if (!p) return;
   const go = (h) => new URL('../' + h.href, import.meta.url).href, star = el('button', { type: 'button', class: 'hub-star', 'aria-pressed': String(favs().includes(p.x.id)), 'aria-label': `Favorite: ${p.x.name}` }, pic('M12 4l2.4 5 5.6.7-4.1 3.9 1 5.5L12 16.5l-4.9 2.6 1-5.5L4 9.7 9.6 9z'));
   star.addEventListener('click', async () => { const c = (await import('../intel/core.js?v=2')).default; c.prefs.fav(p.x.id); star.setAttribute('aria-pressed', String(c.prefs.isFav(p.x.id))); });
-  Object.assign(star.style, { width: '48px', height: '44px', flex: 'none', display: 'grid', placeItems: 'center', background: 'none', border: '0', padding: '0', cursor: 'pointer', color: 'var(--hub-acc-ink, var(--hub-acc))' });
-  const s = star.firstChild; Object.assign(s.style, { width: '22px', height: '22px' }); const css = el('style', {}, '.hub-star[aria-pressed="true"] svg{fill:currentColor}.hub-star:focus-visible{outline:2px solid var(--hub-acc);outline-offset:-2px;border-radius:12px}.hub-nav[data-rail] a span{white-space:normal;line-height:1.15;text-wrap:balance}.hub-nav[data-rail] a svg{flex:none}.hub-nav[data-rail] a:last-child span{text-align:right}');
+  Object.assign(star.style, { width: '44px', height: '44px', flex: 'none', display: 'grid', placeItems: 'center', background: 'none', border: '0', padding: '0', cursor: 'pointer', color: 'var(--hub-acc-ink, var(--hub-acc))' });
+  const s = star.firstChild; Object.assign(s.style, { width: '22px', height: '22px' }); const css = el('style', {}, '.hub-star[aria-pressed="true"] svg{fill:currentColor}.hub-star:focus-visible{outline:2px solid var(--hub-acc);outline-offset:-2px;border-radius:12px}.hub-nav[data-rail] a svg{flex:none}');
   const more = nav.querySelector('.hub-more');                  // the button that opens the rest of the sheet (hubs.js fold) stays
-  nav.replaceChildren(el('a', { href: go(p.prev) }, pic('M15 5l-7 7 7 7'), el('span', {}, p.prev.name)), ...(more ? [more] : []), star, el('a', { href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7'))); D.head.append(css);
-  const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) w.textContent = `${p.shelf}, ${p.k} of ${p.n}`;
+  /* n2-looks-b: one line. Back is an arrow (its name for a screen reader), the next hub says its name, whole */
+  const back = el('a', { class: 'hub-prev', href: go(p.prev), 'aria-label': `Back to ${p.prev.name}`, title: p.prev.name }, pic('M15 5l-7 7 7 7'));
+  nav.replaceChildren(back, star, ...(more ? [more] : []), el('a', { class: 'hub-next', href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7')));
+  const soon = () => { for (const h of [p.next, p.prev]) if (/^hubs\//.test(h.href)) new Image().src = new URL('poster-' + h.href.split('/').pop().replace('.html', '.jpg'), import.meta.url).href; }; setTimeout(soon, 4000);      // the next picture is here before he goes
+  D.head.append(css);
+  const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) { const age = w.querySelector('.hub-strip'); w.textContent = `${p.shelf}, ${p.k} of ${p.n}`; if (age) w.append(age); }      // the Scout's age line lives in the same box
 }

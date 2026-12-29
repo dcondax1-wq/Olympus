@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <script src="../once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
-<script src="../theme.js?v=17"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
+<script src="../theme.js?v=18"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash; the 3D view itself stays dark -->
 <link rel="manifest" href="../manifest.webmanifest?v=2">
 <link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -16,14 +16,14 @@
 <link rel="modulepreload" href="../../jarvis/three.module.min.js">
 <link rel="stylesheet" href="../base.css">
 <link rel="stylesheet" href="../obsidian.css">
-<link rel="stylesheet" href="hubs.css?v=6">
-<link rel="stylesheet" href="calm.css?v=3">
+<link rel="stylesheet" href="hubs.css?v=7">
+<link rel="stylesheet" href="calm.css?v=4">
 <link rel="stylesheet" href="filmkit.css?v=2">
 <link rel="stylesheet" href="newsvoice.css?v=1"><!-- wave 12-26 d-news: the two news hubs -->
 <script src="../../olympus/perf.js?v=p4"></script>
 </head>
 <body class="t-obsidian hub fk hub-headlines" style="--hub-acc: #7EF0C8; --hub-acc-l: #0F7660">
-<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Rows of glowing domes on a dark plain. Each dome is one official release; the taller the dome, the wider NQ swung in the first five minutes."></canvas></div>
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="A steel music box drum. Each pin is one official release; the taller the pin, the wider NQ swung in the first five minutes."></canvas></div>
 <div class="hub-tags" id="hubTags" aria-hidden="true"></div>
 <p class="hub-fallback" id="hubFallback"></p>
 <header class="hub-top">
@@ -31,7 +31,7 @@
   <span class="hub-where" data-k="where">Official releases</span>
   <span class="thm-slot" data-theme-slot></span>
 </header>
-<p class="hub-hint" id="hubHint">Drag to turn · tap a dome</p>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a pin</p>
 <section class="hub-sheet" aria-label="What you are looking at">
   <div class="hub-card">
     <div class="hub-row"><h1>Headlines</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK"></small></p></div>
@@ -59,9 +59,9 @@
     </section>
     <section class="nv-sec" aria-label="How to read it">
       <h2>How to read it</h2>
-      <p>Every dome is one official release, from 2021 on the left to now on the right. Its height is how far NQ travelled from high to low in the first 5 minutes, measured against a normal day at that same time. Green: NQ was higher after those 5 minutes. Pink: lower. Each row is one kind of release, the loudest in front.</p>
-      <p>"High to low" is the whole swing. The net move, where NQ stands after the 5 minutes, is smaller: tap a dome for both. "About N points" is the middle of the last 8 releases of that kind.</p>
-      <p>What it cannot tell: which way NQ will go, or whether a number beats what people expected (there is no free, official record of the forecasts). When two releases share a minute, the bigger one gets the dome.</p>
+      <p>Every pin on the drum is one official release. The newest sits at the comb in front, older ones go up and over the top, back to 2021. Its height is how far NQ travelled from high to low in the first 5 minutes, measured against a normal day at that same time. Green: NQ was higher after those 5 minutes. Pink: lower. Each track is one kind of release, the loudest on the left.</p>
+      <p>"High to low" is the whole swing. The net move, where NQ stands after the 5 minutes, is smaller: tap a pin for both. "About N points" is the middle of the last 8 releases of that kind.</p>
+      <p>What it cannot tell: which way NQ will go, or whether a number beats what people expected (there is no free, official record of the forecasts). When two releases share a minute, the bigger one gets the pin.</p>
       <p class="nv-src"><span data-k="method"></span> Source: <span data-k="src"></span>. Newest release measured: <span data-k="asof"></span>.</p>
     </section>
     <nav class="hub-nav" aria-label="Data hubs">
@@ -70,6 +70,6 @@
     </nav>
   </div>
 </section>
-<script type="module" src="s_headlines.js?v=2"></script>
+<script type="module" src="s_headlines.js?v=3"></script>
 </body>
 </html>

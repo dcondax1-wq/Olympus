@@ -1,0 +1,62 @@
+<!doctype html>
+<html data-ag-nonav lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="../once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
+<script src="../theme.js?v=18"></script><!-- light / dark switch, before the CSS: no flash; the 3D view itself stays dark -->
+<link rel="manifest" href="../manifest.webmanifest?v=2">
+<link rel="apple-touch-icon" href="../../jarvis/apple-touch-icon.png?v=j10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Olympus">
+<meta name="theme-color" content="#000000">
+<title>Small accounts · Data hubs</title>
+<link rel="modulepreload" href="../../jarvis/three.module.min.js">
+<link rel="stylesheet" href="../base.css">
+<link rel="stylesheet" href="../obsidian.css">
+<link rel="stylesheet" href="hubs.css?v=7">
+<link rel="stylesheet" href="calm.css?v=4">
+<link rel="stylesheet" href="filmkit.css?v=2">
+<link rel="stylesheet" href="nh.css?v=1">
+<script src="../../olympus/perf.js?v=p4"></script><!-- OlyPerf: tier, dpr cap, the WebGL budget, the one shared frame loop -->
+</head>
+<!-- DATA HUB "Small accounts" (night-1228, lane newhubs). Data: nq/hubs/smallacct.json, written by tools/hubs/smallacct_build.py from research/night1228/small/small.json. -->
+<body class="t-obsidian hub fk hub-smallacct" style="--hub-acc: #A9D6FF; --hub-acc-l: #1F5E96">
+<div class="hub-stage"><canvas id="hubGl" role="img" aria-label="Silver dollars on dark shelves, one for each small account. The metal that is left is what our own rule would give back for one dollar. A losing one is broken off at that share"></canvas></div>
+<div class="hub-tags" id="hubTags" aria-hidden="true"></div>
+<p class="hub-fallback" id="hubFallback"></p>
+<header class="hub-top">
+  <a class="hub-back" href="../data.html" aria-label="Back to Data"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Data</a>
+  <span class="hub-where">One dollar in, what comes back</span>
+  <span class="thm-slot" data-theme-slot></span>
+</header>
+<p class="hub-hint" id="hubHint">Drag to turn · tap a coin</p>
+<section class="hub-sheet" aria-label="What you are looking at">
+  <div class="hub-card">
+    <p class="hub-kick" data-k="kick">Small test accounts · our own rule</p>
+    <div class="hub-row"><h1>Small accounts</h1><p class="hub-big"><span data-k="big">—</span><small data-k="bigK">back per $1</small></p></div>
+    <p class="hub-cap">Every coin is one dollar put into one small account. The metal left is what our own rule gives back on average, price and fees counted. A broken coin loses: the red line is the part that is gone. More coins behind it means it pays.</p>
+    <ul class="hub-stats">
+      <li class="c-a"><b data-k="win">—</b><span data-k="winK">Pay</span></li>
+      <li><b data-k="ps">—</b><span data-k="psK">Pass</span></li>
+      <li><b data-k="no">—</b><span data-k="noK">No edge</span></li>
+    </ul>
+    <h2 class="nh-h">What this means for you</h2>
+    <p class="nh-p" data-k="means">—</p>
+    <h2 class="nh-h">Every account, best first</h2>
+    <div class="nh-list" data-k="list" aria-label="Every one, best first"></div>
+    <div data-k="more"></div>
+    <h2 class="nh-h">What it cannot tell you</h2>
+    <p class="nh-p" data-k="cant">What the next one does. These are averages over thousands of tries: most single tries lose the whole fee, and a few big ones carry the rest. A plan can change its rules any day.</p>
+    <p class="nh-src" data-k="src"></p>
+    <nav class="hub-nav" aria-label="Data hubs">
+      <a href="metals.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Metals and oil</a>
+      <a href="cash.html">Money soon<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a>
+    </nav>
+  </div>
+</section>
+<script type="module" src="s_smallacct.js?v=1"></script>
+</body>
+</html>

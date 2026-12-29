@@ -149,7 +149,7 @@ async function metricAnswer(q, W, ctx) {
 let JV = null;
 async function jarvis(q) {
   if (typeof window === 'undefined') return null;
-  if (!JV) JV = import('../../jarvis/chain.js?v=28').then((m) => { const j = m.createJarvis({ mods: { agent: null, tools: null, assistant: null } }); return j.ready.then(() => j); }).catch(() => { JV = null; return null; });
+  if (!JV) JV = import('../../jarvis/chain.js?v=29').then((m) => { const j = m.createJarvis({ mods: { agent: null, tools: null, assistant: null } }); return j.ready.then(() => j); }).catch(() => { JV = null; return null; });
   const late = (ms) => new Promise((r) => setTimeout(() => r(null), ms)), j = await Promise.race([JV, late(6000)]); if (!j) return null; const r = await Promise.race([j.ask(q).catch(() => null), late(9000)]);
   if (!r || !r.text || r.smart || /^(fallback|search|unknown|cant|empty|tool_error|assistant_offline|no_live|offline|needs_key|nokey|unrated)$/.test(r.intent || '') || /AI brain|paste a free key|not sure|don't have|do not have/i.test(r.text)) return null;
   return { kind: 'jarvis', private: !!r.private, text: cut(r.text, 900), lines: [], links: arr(r.links).slice(0, 3).filter((l) => l && l.href && !/^\s*javascript:/i.test(l.href)).map((l) => ({ label: l.label, href: l.href })), src: [{ label: `JARVIS${r.from ? ': ' + r.from : ''}`, href: 'more.html', at: null }], follow: arr(r.follow).slice(0, 2).map(String) };

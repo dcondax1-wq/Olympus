@@ -2,8 +2,8 @@
  * is one night (left edge to the bright line at 9:30) and the day after it (to 4 PM), its height IS the distance from that close in "usual days"
  * (nq/hubs/overnight.json). Nights are lined up from the biggest gap up to the biggest gap down, so the sheet twists. A spark on the water is where
  * the day came back to the close. Type a gap: the nights like it stay lit and are counted, next to the fair coin. No live price is shown. */
-import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=10';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=4';
+import { boot, json, put, oneLine, H, THREE } from './hubs.js?v=11';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
 
 const T = 44, OPEN = 30, W = 26, D0 = 24, HY = typeof innerWidth === 'number' && innerWidth < 900 ? 7.6 : 5.2, NEAR = 100, tx = (i) => (i <= OPEN ? -0.5 + 0.54 * (i + 1) / (OPEN + 1) : 0.04 + 0.46 * (i - OPEN) / (T - 1 - OPEN)) * W;      // the day gets more room than the clock gives it
 // point i = 6 PM + (i + 1) half hours; 30 = the 9:30 open, 43 = 4 PM

@@ -1,0 +1,518 @@
+{
+ "points_added": {
+  "2021": {
+   "points": 3981,
+   "pct_of_real_price": 24.8
+  },
+  "2022": {
+   "points": 3935,
+   "pct_of_real_price": 31.1
+  },
+  "2023": {
+   "points": 3475,
+   "pct_of_real_price": 24.8
+  },
+  "2024": {
+   "points": 2614,
+   "pct_of_real_price": 13.8
+  },
+  "2025": {
+   "points": 1620,
+   "pct_of_real_price": 7.3
+  },
+  "2026": {
+   "points": 656,
+   "pct_of_real_price": 2.4
+  }
+ },
+ "Gap fade, full fill (old, adjusted)": {
+  "trades": 573,
+  "wk": 2.22,
+  "net21": -1667,
+  "pf21": 0.94,
+  "net26": -1519,
+  "t": -0.63,
+  "p": 0.361,
+  "passes": false
+ },
+ "Gap fade, full fill (real prices)": {
+  "trades": 526,
+  "wk": 2.04,
+  "net21": -1549,
+  "pf21": 0.93,
+  "net26": -1239,
+  "t": -0.68,
+  "p": 0.3034,
+  "passes": false
+ },
+ "Gap fade, half fill (old, adjusted)": {
+  "trades": 573,
+  "wk": 2.22,
+  "net21": -2572,
+  "pf21": 0.87,
+  "net26": -1561,
+  "t": -1.35,
+  "p": 0.3502,
+  "passes": false
+ },
+ "Gap fade, half fill (real prices)": {
+  "trades": 526,
+  "wk": 2.04,
+  "net21": -3600,
+  "pf21": 0.78,
+  "net26": -1557,
+  "t": -2.19,
+  "p": 0.5018,
+  "passes": false
+ },
+ "1% day push into the close (old, adjusted)": {
+  "trades": 312,
+  "wk": 1.21,
+  "net21": -1270,
+  "pf21": 0.86,
+  "net26": 158,
+  "t": -0.89,
+  "p": 0.5183,
+  "passes": false
+ },
+ "1% day push into the close (real prices)": {
+  "trades": 399,
+  "wk": 1.55,
+  "net21": -849,
+  "pf21": 0.92,
+  "net26": 231,
+  "t": -0.55,
+  "p": 0.339,
+  "passes": false
+ },
+ "made_money_both": [
+  {
+   "lane": "ict",
+   "id": "S4-5m",
+   "name": "Power of Three / AMD",
+   "net21": 11179.0,
+   "net26": 5303,
+   "failed": [],
+   "side": 0.0149,
+   "time_both": 0.005,
+   "time_later": 0.005
+  },
+  {
+   "lane": "s-book",
+   "id": "BOOK-NM",
+   "name": "Equal-risk book of wave-1 near-misses (rule M)",
+   "net21": 59336.0,
+   "net26": 6427,
+   "failed": [
+    "periods"
+   ],
+   "side": 0.005,
+   "time_both": 0.005,
+   "time_later": null
+  },
+  {
+   "lane": "orb",
+   "id": "ACDA",
+   "name": "Fisher ACD A trade",
+   "net21": 22669.0,
+   "net26": 2825,
+   "failed": [
+    "periods"
+   ],
+   "side": 0.005,
+   "time_both": 0.005,
+   "time_later": 0.006
+  },
+  {
+   "lane": "s-trend",
+   "id": "C8",
+   "name": "Turtle System 1 rules on 1h bars, held multi-day [multi-day ",
+   "net21": 17107.0,
+   "net26": 37433,
+   "failed": [
+    "es"
+   ],
+   "side": 0.015,
+   "time_both": 0.045,
+   "time_later": 0.2857
+  },
+  {
+   "lane": "orb",
+   "id": "DUAL",
+   "name": "Dual Thrust (day version)",
+   "net21": 11850.0,
+   "net26": 32,
+   "failed": [
+    "periods"
+   ],
+   "side": 0.01,
+   "time_both": 0.0149,
+   "time_later": 0.034
+  },
+  {
+   "lane": "s-book",
+   "id": "BOOK-NM+ATLAS",
+   "name": "the book + live ATLAS ($250 a trade)",
+   "net21": 74498.0,
+   "net26": 44333,
+   "failed": [
+    "placebo",
+    "es"
+   ],
+   "side": null,
+   "time_both": null,
+   "time_later": null
+  },
+  {
+   "lane": "s-trend",
+   "id": "C8s",
+   "name": "Turtle System 1 rules on 1h bars, held multi-day [session fo",
+   "net21": 14064.0,
+   "net26": 32316,
+   "failed": [
+    "placebo",
+    "es"
+   ],
+   "side": 0.015,
+   "time_both": 0.055,
+   "time_later": null
+  },
+  {
+   "lane": "auction",
+   "id": "auction-OD",
+   "name": "Open-Drive",
+   "net21": 6739.0,
+   "net26": 3316,
+   "failed": [
+    "sharpe",
+    "es"
+   ],
+   "side": 0.01,
+   "time_both": 0.0199,
+   "time_later": null
+  },
+  {
+   "lane": "s-calendar2",
+   "id": "K1",
+   "name": "Monthly effect: long trading days -1..+9",
+   "net21": 5078.0,
+   "net26": 1704,
+   "failed": [
+    "placebo",
+    "sharpe"
+   ],
+   "side": 0.1891,
+   "time_both": 0.1144,
+   "time_later": 0.1748
+  },
+  {
+   "lane": "orb",
+   "id": "ACDC",
+   "name": "Fisher ACD C trade (failed A)",
+   "net21": 3937.0,
+   "net26": 2765,
+   "failed": [
+    "placebo",
+    "sharpe"
+   ],
+   "side": 0.1244,
+   "time_both": 0.0199,
+   "time_later": 0.032
+  },
+  {
+   "lane": "calendar",
+   "id": "C4",
+   "name": "Night after a down day",
+   "net21": 3757.0,
+   "net26": 8917,
+   "failed": [
+    "placebo",
+    "sharpe"
+   ],
+   "side": 0.1642,
+   "time_both": 0.0647,
+   "time_later": 0.0889
+  },
+  {
+   "lane": "trend",
+   "id": "N4",
+   "name": "Trend day after the first hour (open at one end, holding the",
+   "net21": 2984.0,
+   "net26": 3994,
+   "failed": [
+    "periods",
+    "placebo",
+    "neighbours"
+   ],
+   "side": 0.0149,
+   "time_both": 0.0697,
+   "time_later": 0.0669
+  },
+  {
+   "lane": "auction",
+   "id": "auction-IBW",
+   "name": "Wide IB -> contained day, fade the break",
+   "net21": 1992.0,
+   "net26": 8473,
+   "failed": [
+    "placebo",
+    "sharpe",
+    "month_share"
+   ],
+   "side": 0.4925,
+   "time_both": 0.0498,
+   "time_later": null
+  },
+  {
+   "lane": "s-calendar2",
+   "id": "K2",
+   "name": "Dash for cash: short the month-end liquidity sale day (T-3 u",
+   "net21": 1349.0,
+   "net26": 544,
+   "failed": [
+    "placebo",
+    "sharpe",
+    "neighbours"
+   ],
+   "side": 0.1194,
+   "time_both": 0.0398,
+   "time_later": 0.0849
+  },
+  {
+   "lane": "auction",
+   "id": "auction-POC",
+   "name": "POC magnet inside value",
+   "net21": 6876.0,
+   "net26": 962,
+   "failed": [
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "side": 0.0796,
+   "time_both": 0.005,
+   "time_later": null
+  },
+  {
+   "lane": "s-dailyrev",
+   "id": "D1",
+   "name": "Connors RSI(2) (long > SMA200 / short < SMA200, exit SMA5)",
+   "net21": 3933.0,
+   "net26": 744,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "neighbours"
+   ],
+   "side": 0.2189,
+   "time_both": 0.0149,
+   "time_later": null
+  },
+  {
+   "lane": "auction",
+   "id": "auction-SPF",
+   "name": "Single-print fill",
+   "net21": 1860.0,
+   "net26": 12583,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "neighbours"
+   ],
+   "side": 0.1393,
+   "time_both": 0.0348,
+   "time_later": null
+  },
+  {
+   "lane": "calendar",
+   "id": "C3",
+   "name": "Variance risk premium long",
+   "net21": 840.0,
+   "net26": 6915,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es"
+   ],
+   "side": 0.2388,
+   "time_both": 0.1692,
+   "time_later": 0.4086
+  },
+  {
+   "lane": "calendar",
+   "id": "C2",
+   "name": "VIX term-structure backwardation long",
+   "net21": 243.0,
+   "net26": 1261,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "neighbours"
+   ],
+   "side": 0.3184,
+   "time_both": 0.199,
+   "time_later": 0.6014
+  },
+  {
+   "lane": "s-trend",
+   "id": "C7",
+   "name": "Turtle System 1 rules on 4h bars, held multi-day [multi-day ",
+   "net21": 6687.0,
+   "net26": 1608,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "side": 0.125,
+   "time_both": 0.22,
+   "time_later": 0.6304
+  },
+  {
+   "lane": "s-trend",
+   "id": "C7s",
+   "name": "Turtle System 1 rules on 4h bars, held multi-day [session fo",
+   "net21": 6625.0,
+   "net26": 2670,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "side": 0.075,
+   "time_both": 0.185,
+   "time_later": null
+  },
+  {
+   "lane": "s-volume",
+   "id": "s-volume-W5",
+   "name": "Volume breakout, 5m",
+   "net21": 4155.0,
+   "net26": 308,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "month_share"
+   ],
+   "side": 0.1144,
+   "time_both": 0.0746,
+   "time_later": null
+  },
+  {
+   "lane": "auction",
+   "id": "auction-ORR",
+   "name": "Open-Rejection-Reverse",
+   "net21": 3451.0,
+   "net26": 1277,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "neighbours",
+    "month_share"
+   ],
+   "side": 0.398,
+   "time_both": 0.2438,
+   "time_later": null
+  },
+  {
+   "lane": "s-volume",
+   "id": "s-volume-W1",
+   "name": "No demand / no supply, 5m",
+   "net21": 1269.0,
+   "net26": 2760,
+   "failed": [
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "side": 0.0647,
+   "time_both": 0.0299,
+   "time_later": null
+  },
+  {
+   "lane": "s-dailyrev",
+   "id": "D3",
+   "name": "3-Day High/Low method (exit SMA5)",
+   "net21": 1154.0,
+   "net26": 617,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "neighbours",
+    "month_share"
+   ],
+   "side": 0.2537,
+   "time_both": 0.1443,
+   "time_later": null
+  },
+  {
+   "lane": "s-trend",
+   "id": "C4",
+   "name": "Supertrend(10,3) daily, stop and reverse [multi-day referenc",
+   "net21": 563.0,
+   "net26": 3501,
+   "failed": [
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "side": 0.2,
+   "time_both": 0.08,
+   "time_later": null
+  },
+  {
+   "lane": "auction",
+   "id": "auction-IBN",
+   "name": "Narrow IB -> range extension",
+   "net21": 1452.0,
+   "net26": 201,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "side": 0.1443,
+   "time_both": 0.0945,
+   "time_later": null
+  },
+  {
+   "lane": "ict",
+   "id": "S8-5m",
+   "name": "Turtle Soup (Raschke)",
+   "net21": 1018.0,
+   "net26": 148,
+   "failed": [
+    "periods",
+    "placebo",
+    "sharpe",
+    "es",
+    "neighbours",
+    "month_share"
+   ],
+   "side": 0.1294,
+   "time_both": 0.0398,
+   "time_later": 0.2048
+  }
+ ],
+ "scored": 128
+}

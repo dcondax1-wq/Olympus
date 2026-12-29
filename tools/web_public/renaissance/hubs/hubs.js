@@ -15,7 +15,7 @@ import * as THREE from '../../jarvis/three.module.min.js';
 import { EffectComposer } from '../../olympus/three-addons/EffectComposer.js';
 import { RenderPass } from '../../olympus/three-addons/RenderPass.js';
 import { UnrealBloomPass } from '../../olympus/three-addons/UnrealBloomPass.js';
-import { strip } from './strip.js?v=3';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
+import { strip } from './strip.js?v=4';             // day-1220-hubs-rates: the shared strip (freshness, how right, what it means)
 export { THREE };
 
 THREE.ColorManagement.enabled = false;            // colours are display values, written as they are (as brainview.js)
@@ -78,12 +78,12 @@ export function tag(html, color, side) {
 export function boot(mod) {
   const canvas = DOC.getElementById('hubGl');
   const S = { mod, renderer: null, composer: null, bloom: null, built: null, stop: null, dead: false, frames: 0, t: 0, w: 1, h: 1, dpr: 1 };
-  W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S) };
+  W.HUB = { id: mod.id, ready: false, frames: 0, error: '', probe: () => probe(S), info: () => { const r = S.renderer; if (!r) return null; const i = r.info; i.autoReset = false; i.reset(); S.composer.render(0.016); const o = { calls: i.render.calls, tris: i.render.triangles }; i.autoReset = true; return o; } };
   // owner 12-19: the OS "reduce motion" switch only calms a hub (it still moves, at full quality: 12-19 PM); Olympus's own effects-off or ?still=1 stops it
   const calm = reduced() || (tier() === 'off' && (P() && P().why) === 'reduced-motion');
   const still = (tier() === 'off' && !calm) || Q.get('still') === '1';
   const lite = tier() === 'lite';
-  S.still = still; S.lite = lite;
+  S.still = still; S.lite = lite; first(S, mod.id);
 
   (async () => {
     let data;
@@ -92,7 +92,7 @@ export function boot(mod) {
     if (mod.one) { try { W.HUB.oneK = mod.oneK || ''; oneLine(mod.one(data)); } catch (e) { /* no takeaway: the sheet still reads */ } }      // day-1219-hubplus
     if (mod.scout) scoutStrip(mod.scout);
     fold(S);                                                            // team-1225: a phone shows one sentence first, the rest behind More
-    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=1').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
+    if (!Q.get('peek') && !Q.get('poster')) import('./rail.js?v=2').then((m) => m.rail(), () => {});   // d-wall 12-26: before / favorite / next, from the wall's own list
     strip(mod.id);                                                      // day-1220-hubs-rates: freshness dot, 'how right', 'what it means'
     const ctx = (P() && P().gl) ? P().gl(canvas, { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
       : (canvas.getContext('webgl2') || canvas.getContext('webgl'));
@@ -122,7 +122,7 @@ export function boot(mod) {
 
     const t0 = performance.now();
     if (still) {
-      S.t = mod.still || 8; draw(S, S.t, 0); W.HUB.ready = true; hint(false);
+      S.t = mod.still || 8; draw(S, S.t, 0); W.HUB.ready = true; live(S); hint(false);
       if (DOC.fonts && DOC.fonts.ready) DOC.fonts.ready.then(() => draw(S, S.t, 0));
       return;
     }
@@ -130,12 +130,11 @@ export function boot(mod) {
     const frame = (now) => {
       if (S.dead) return false;
       if (held()) { last = 0; return; }                       // an intro film is over the page: nobody sees this frame
-      const tt = (now - t0) / 1000, dt = last ? Math.min(0.1, tt - last) : 1 / 60; last = tt;
+      const tt = Math.max(0, (now - t0) / 1000), dt = last ? Math.min(0.1, tt - last) : 1 / 60; last = tt;
       S.t = tt; draw(S, tt, dt);
-      if (!W.HUB.ready && S.frames > 2) W.HUB.ready = true;
+      if (!W.HUB.ready && S.frames > 2) { W.HUB.ready = true; live(S); hint(true); }
     };
     S.stop = P() && P().raf ? P().raf(frame, { el: canvas, always: calm }) : (() => { let on = true; const f = (n) => { if (!on) return; if (frame(n) !== false) requestAnimationFrame(f); }; requestAnimationFrame(f); return () => { on = false; }; })();
-    const bye = () => (S.frames < 60 ? setTimeout(bye, 1500) : hint(false)); setTimeout(bye, 6000);       // a slow start never eats the hint
   })();
 
   addEventListener('pagehide', () => dispose(S));
@@ -147,9 +146,24 @@ function fail(msg) {
   DOC.body.classList.add('hub-nogl');
   const f = DOC.getElementById('hubFallback'); if (f) f.textContent = msg;
   const id = (location.pathname.match(/(\w+)\.html$/) || [])[1];
+  DOC.body.classList.remove('hub-wait'); const f1 = DOC.querySelector('.hub-first'); if (f1) f1.remove();
   if (id) { const p = new Image(); p.className = 'hub-still'; p.alt = ''; p.onerror = () => p.remove(); p.src = 'poster-' + id + '.jpg'; DOC.body.prepend(p); }      // no 3D here: its still picture instead of a black screen
 }
-function hint(on) { const h = DOC.getElementById('hubHint'); if (h) h.classList.toggle('is-gone', !on); }
+/* n2-looks-b 12-29: the hint speaks once, in the top line where the hub's subtitle sits (never on the picture), for five seconds or until the
+   first touch; a hub he has opened before on this device keeps quiet. */
+const HK = 'olympus.hubhint', seenHints = () => { try { return (localStorage.getItem(HK) || '').split(' '); } catch (e) { return []; } };
+function hint(on) {
+  const h = DOC.getElementById('hubHint'); if (!h || Q.has('poster')) return;
+  const id = W.HUB && W.HUB.id, seen = seenHints(); if (on && seen.includes(id)) on = false;
+  h.classList.toggle('is-on', on); h.classList.toggle('is-gone', !on); DOC.body.classList.toggle('hint-on', on);
+  if (on) { try { localStorage.setItem(HK, seen.concat(id).join(' ').trim()); } catch (e) { /* private mode */ } setTimeout(() => hint(false), 5000); }
+}
+/* the first second: the hub's still picture stands dim in the free room until the 3D view draws, then the view fades in over it. No black flash */
+function first(S, id) {
+  const st = DOC.querySelector('.hub-stage'); if (!st || Q.has('poster') || Q.get('peek')) return;
+  const p = S.still0 = new Image(); p.className = 'hub-first'; p.alt = ''; p.decoding = 'async'; p.onerror = () => p.remove(); p.src = 'poster-' + id + '.jpg'; st.prepend(p); DOC.body.classList.add('hub-wait');
+}
+function live(S) { DOC.body.classList.add('hub-live'); if (S.still0) setTimeout(() => { S.still0.remove(); S.still0 = null; }, 1200); }
 
 function resize(S) {
   if (!S.renderer) return;
@@ -169,6 +183,7 @@ function resize(S) {
 function room(S, measure) {
   if (measure || !S.rect) {
     const c = DOC.querySelector('.hub-card'), t = DOC.querySelector('.hub-top'), b = c && c.getBoundingClientRect(), wide = S.w >= 900;
+    if (b && b.height) { const z = DOC.body.style; z.setProperty('--sheet-top', (S.w >= 900 ? S.h : b.top).toFixed(1) + 'px'); z.setProperty('--card-r', b.right.toFixed(1) + 'px'); }
     S.rect = { top: t ? t.getBoundingClientRect().bottom : 60, bottom: !wide && b && b.height ? b.top : S.h, left: wide && b ? b.right : 0 };
   }
   const R = S.rect, B = S.built, a = S.w / S.h;
@@ -243,55 +258,58 @@ function draw(S, t, dt) {
   B.update(t, dt || 0, cam);
   S.composer.render(dt || 0.016);
   S.frames++; W.HUB.frames = S.frames;
-  if (B.tags) place(S, B.tags, cam);
+  if (B.tags) place(S, B.tags, cam, dt);
   if (S.sel) placeSel(S, cam);
   if (dt) tune(S, dt);
 }
 
-/* tags follow their 3D point; a tag behind the camera or off screen fades out */
-function place(S, tags, cam) {
-  const on = [];
-  for (const g of tags) {
-    if (g.hide) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }
-    _v.copy(g.p).project(cam);
-    const vis = _v.z < 1 && Math.abs(_v.x) < 1.8 && Math.abs(_v.y) < 1.05;   // a little off the side: held at the edge (like a price axis)
+/* THE LABELS (n2-looks-b 12-29), one system for every hub. A label sits at its point; when that place is taken it steps to the other side or up
+   and down in rows, a hairline leads back to the point it names; when no place is free the least important one waits. Important = g.key first,
+   then the order the scene lists them. Nothing touches: 6 px between labels, 12 px to the screen edge, clear of the top line, the sheet and
+   the round buttons. A label keeps its place while it is free (no flicker) and glides to a new one. */
+const GAP = 6;
+function measure(g) {                                                   // the chip's box from the tag's own corner (a centred tag has no width of its own)
+  const e = g.el, c = e.firstElementChild, r = e.getBoundingClientRect(), q = c ? c.getBoundingClientRect() : r, own = r.width > 1 && q.left >= r.left - 1 && q.right <= r.right + 1, u = own ? r : q, z = r.width && e.offsetWidth ? r.width / e.offsetWidth : 1;
+  g.w = e.offsetWidth || 0; g.h = e.offsetHeight || 20; g.Lbx = (u.left - r.left) / z; g.Lby = (u.top - r.top) / z; g.Lbw = u.width / z; g.Lbh = u.height / z || 20; g.Lmid = !own;
+}
+const clash = (a, b, m) => a.x < b.x + b.w + m && b.x < a.x + a.w + m && a.y < b.y + b.h + m && b.y < a.y + a.h + m;
+function place(S, tags, cam, dt) {
+  const R = S.rect || { top: 60, bottom: S.h, left: 0 }, L = R.left ? R.left + 16 : 12, now = performance.now(), on = [];
+  tags.forEach((g, i) => {
+    let vis = !g.hide;
     if (vis) {
-      const x = (_v.x * 0.5 + 0.5) * S.w, y = (-_v.y * 0.5 + 0.5) * S.h;
-      const R = S.rect; if (R && S.w < 900 && (y > R.bottom - 14 || y < R.top - 4)) { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } continue; }   // never under the sheet or the top bar
-      if (g.w == null) { g.w = g.el.offsetWidth || 0; g.h = g.el.offsetHeight || 20; g.half = g.w ? 0 : ((g.el.firstElementChild && g.el.firstElementChild.offsetWidth) || 0) / 2; }   // half: a tag centred on its point has no width of its own
-      const w = g.w, xx = H.clamp(g.el.classList.contains('is-r') ? x - w + 3 : x - 3, (R && R.left ? R.left + 16 : 16) + (g.half ? g.half - 8 : 0), S.w - w - 16 - (g.half ? g.half - 8 : 0));   // every label stays 16 px inside the screen
-      on.push({ g, x: xx, y: y - 7 });
+      _v.copy(g.p).project(cam);
+      vis = _v.z < 1 && Math.abs(_v.x) < 1.8 && Math.abs(_v.y) < 1.05;                             // a little off the side: held at the edge, like a price axis
+      if (vis) { g.Lpx = (_v.x * 0.5 + 0.5) * S.w; g.Lpy = (-_v.y * 0.5 + 0.5) * S.h; vis = g.Lpy < R.bottom - 10 && g.Lpy > R.top - 4; }
     }
-    if (vis !== !!g.on) { g.el.classList.toggle('is-on', vis); g.on = vis; }
-  }
-  /* two tags that would touch (VAH and POC a few points apart, NOW next to a release) step apart like a price axis: top to bottom, a tag
-     that overlaps one already placed moves just below it (3 px gap) */
-  on.sort((a, b) => a.y - b.y);
-  for (let i = 0; i < on.length; i++) {
-    const a = on[i];
-    for (let pass = 0, moved = true; moved && pass < 4; pass++) {
-      moved = false;
-      for (let j = 0; j < i; j++) {
-        const b = on[j];
-        if (a.x < b.x + b.g.w && b.x < a.x + a.g.w && a.y < b.y + b.g.h + 3 && a.y + a.g.h > b.y) { a.y = b.y + b.g.h + 3; moved = true; }
-      }
-    }
-    /* a phone: the round buttons over the card (JARVIS, Labels, a page's own) are keep-out boxes: a label there slides to the free side, or waits */
-    a.hid = false;
-    for (const k of S.w < 900 ? buttons(S) : []) {
-      if (!(a.x < k.r && a.x + a.g.w > k.l && a.y < k.b && a.y + a.g.h > k.t)) continue;
-      const nx = k.l > S.w / 2 ? k.l - a.g.w - 2 : k.r + 2, free = nx >= 16 && nx + a.g.w <= S.w - 16 && Math.abs(nx - a.x) < 90
-        && !on.some((b) => b !== a && nx < b.x + b.g.w && b.x < nx + a.g.w && a.y < b.y + b.g.h && a.y + a.g.h > b.y);
-      if (free) a.x = nx; else a.hid = true;
-    }
-    a.g.el.style.transform = 'translate3d(' + a.x.toFixed(1) + 'px,' + a.y.toFixed(1) + 'px,0)';
-  }
-  /* day-1219-hubfix: the 'drag to turn' hint is a keep-out box while it shows: a tag that would sit under it waits (fades) until it goes */
-  const hb = hintBox(S), jb = askBox(S), hit = (k, a, g) => !!(k && a && a.x < k.r && a.x + g.w > k.l && a.y < k.b && a.y + g.h > k.t);
-  for (const g of tags) {
-    const a = on.find((o) => o.g === g);
-    const under = !!(a && a.hid) || hit(hb, a, g) || hit(jb, a, g);
+    if (vis) { if (g.w == null || g.Lbw == null) measure(g); on.push(g); g.Li = i; } else { if (g.on) { g.el.classList.remove('is-on'); g.on = false; } g.Lc = null; }
+  });
+  on.sort((a, b) => (b.key ? 1 : 0) - (a.key ? 1 : 0) || a.Li - b.Li);
+  const keep = buttons(S).map((k) => ({ x: k.l, y: k.t, w: k.r - k.l, h: k.b - k.t })), done = []; let d = '';
+  for (const k of [hintBox(S), askBox(S)]) if (k) keep.push({ x: k.l, y: k.t, w: k.r - k.l, h: k.b - k.t });
+  for (const g of on) {
+    const right = g.el.classList.contains('is-r'), hx = (right ? g.Lpx - g.w + 3 : g.Lpx - 3) + g.Lbx, hy = g.Lpy - 7 + g.Lby, w = g.Lbw, h = g.Lbh, fx = right ? g.Lpx - 3 : g.Lpx - w + 3, row = h + GAP;
+    const spot = (c) => { const k = c >> 1, x = c & 1 ? (g.Lmid ? g.Lpx + (k & 1 ? -1 : 1) * (w / 2 + 14) - w / 2 : fx) : hx, y = hy + (k ? (k & 1 ? -1 : 1) * Math.ceil(k / 2) * row : 0);
+      return { x: H.clamp(x, L, S.w - w - 12), y: H.clamp(y, R.top + 2, R.bottom - h - 8), w, h }; };
+    const free = (q, m) => !done.some((o) => clash(q, o, m)) && !keep.some((o) => clash(q, o, 2));
+    const m = g.under ? GAP + 6 : GAP; let c = g.Lc, q = c == null ? null : spot(c);
+    if (q && !free(q, GAP - 3)) q = null;
+    if (q && c && now - g.LcAt > 1500) { const p = spot(0); g.LcAt = now; if (free(p, GAP + 4)) { q = p; c = 0; } }
+    for (let k = 0; !q && k < 12; k++) { const p = spot(k); if (free(p, m)) { q = p; c = k; g.LcAt = now; } }
+    const under = !q;
+    if (q) {
+      g.Lc = c; done.push(q);
+      const ox = q.x - hx, oy = q.y - hy, k = dt && g.on && !g.under ? 1 - Math.exp(-dt * 9) : 1; g.Lox = (g.Lox || 0) + (ox - (g.Lox || 0)) * k; g.Loy = (g.Loy || 0) + (oy - (g.Loy || 0)) * k;
+      const bx = hx + g.Lox, by = hy + g.Loy; g.el.style.transform = 'translate3d(' + (bx - g.Lbx).toFixed(1) + 'px,' + (by - g.Lby).toFixed(1) + 'px,0)';
+      const nx = H.clamp(g.Lpx, bx, bx + w), ny = H.clamp(g.Lpy, by, by + h);
+      if (c > 1 && Math.hypot(nx - g.Lpx, ny - g.Lpy) > 7) d += 'M' + g.Lpx.toFixed(1) + ' ' + g.Lpy.toFixed(1) + 'L' + nx.toFixed(1) + ' ' + ny.toFixed(1) + 'M' + (g.Lpx - 1.5).toFixed(1) + ' ' + g.Lpy.toFixed(1) + 'h3';
+    } else g.Lc = null;
+    if (!g.on) { g.el.classList.add('is-on'); g.on = true; }
     if (under !== !!g.under) { g.el.classList.toggle('is-under', under); g.under = under; }
+  }
+  if (d !== S.leadD) {
+    if (!S.lead) { const b = DOC.getElementById('hubTags'); if (!b) return; const s = DOC.createElement('div'); s.className = 'hub-leads'; s.innerHTML = '<svg aria-hidden="true"><path fill="none"/></svg>'; b.prepend(s); S.lead = s.querySelector('path'); }
+    S.leadD = d; S.lead.setAttribute('d', d);
   }
 }
 /* the JARVIS button's box while it shows (it settles by itself, so it is measured again twice a second): a label half under it waits */
@@ -313,7 +331,7 @@ function buttons(S) {
 /* the hint's box (6 px margin) while it is showing, else null; measured once per layout */
 function hintBox(S) {
   const h = DOC.getElementById('hubHint');
-  if (!h || h.classList.contains('is-gone') || DOC.body.classList.contains('hub-nogl')) return null;
+  if (!h || !h.classList.contains('is-on') || DOC.body.classList.contains('hub-nogl')) return null;
   if (!S.hb || S.hb.w !== S.w || S.hb.hs !== DOC.body.classList.contains('has-scout')) {
     const r = h.getBoundingClientRect();
     S.hb = { w: S.w, hs: DOC.body.classList.contains('has-scout'), l: r.left - 6, r: r.right + 6, t: r.top - 6, b: r.bottom + 6 };
@@ -389,7 +407,7 @@ function fold(S) {
   nav.insertBefore(b, nav.lastElementChild); DOC.body.classList.add('has-fold');
   const kick = c.querySelector('.hub-kick'), one = c.querySelector('.hub-one') || c.querySelector('.hub-row');
   if (kick && one && W.matchMedia('(max-width: 899px)').matches) one.after(kick);       // the source line opens under the sentence: the title never jumps
-  let an = null;
+  let an = null; pull(S, c, b);
   b.addEventListener('click', () => {
     const h0 = c.offsetHeight, on = !c.classList.contains('is-open');
     if (an) an.cancel();
@@ -406,6 +424,23 @@ function fold(S) {
   if (W.ResizeObserver) new ResizeObserver(() => { if (W.JARVIS_ANY && W.JARVIS_ANY.card) W.JARVIS_ANY.card(c); else orb(); }).observe(c);
   let looks = 0; const wait = setInterval(() => { if ((W.JARVIS_ANY && W.JARVIS_ANY.place && W.HUB && W.HUB.ready) || ++looks > 40) { clearInterval(wait); orb(); setTimeout(orb, 1200); } }, 400);
   if (W.ResizeObserver) new ResizeObserver(() => { if (S.built && S.renderer) { room(S, true); if (S.still) draw(S, S.t, 0); } }).observe(c);
+}
+
+/* the sheet under a finger: up opens it, down closes it (from its top), sideways goes to the hub before or after; the picture leans along */
+function pull(S, c, b) {
+  let a = null; const pic = () => [DOC.querySelector('.hub-stage'), DOC.getElementById('hubTags')], lean = (x) => pic().forEach((e) => { if (e) { e.style.transition = x == null ? 'transform .28s cubic-bezier(.2,.8,.2,1)' : 'none'; e.style.transform = x ? 'translate3d(' + x.toFixed(1) + 'px,0,0)' : ''; } });
+  const own = (e) => { for (let n = e; n && n !== c; n = n.parentElement) { if (/^(INPUT|CANVAS|SVG|TEXTAREA|SELECT)$/i.test(n.tagName) && !n.closest('a,button')) return true; if (n.scrollWidth > n.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+  c.addEventListener('touchstart', (e) => { const t = e.touches[0]; a = e.touches.length === 1 && !own(e.target) && S.w < 900 ? { x: t.clientX, y: t.clientY, top: c.scrollTop, t: performance.now(), k: '' } : null; }, { passive: true });
+  c.addEventListener('touchmove', (e) => {
+    if (!a) return; const t = e.touches[0], dx = t.clientX - a.x, dy = t.clientY - a.y; if (!a.k && Math.hypot(dx, dy) > 10) a.k = Math.abs(dx) > Math.abs(dy) * 1.4 ? 'x' : 'y'; a.dx = dx; a.dy = dy;
+    if (a.k === 'x' && !reduced()) lean(dx * 0.22);
+  }, { passive: true });
+  const up = (e) => {
+    const s = a; a = null; if (!s || !s.k) return; const open = c.classList.contains('is-open');
+    if (s.k === 'x') { const l = c.querySelectorAll('.hub-nav a'), go = e.type === 'touchend' && Math.abs(s.dx) > 64 && c.querySelector('.hub-nav').dataset.rail ? l[s.dx < 0 ? l.length - 1 : 0] : null; if (go) go.click(); else lean(null); return; }
+    if (e.type !== 'touchend') return; if (!open && s.dy < -36) b.click(); else if (open && s.dy > 56 && s.top <= 0 && c.scrollTop <= 0) b.click();
+  };
+  c.addEventListener('touchend', up); c.addEventListener('touchcancel', up); addEventListener('pageshow', () => lean(0));
 }
 
 /** pick the newest fitting lesson from the Scout's memory (crawler.json); null when none fits or none may be shown */
@@ -430,9 +465,8 @@ export async function scoutStrip(o) {
   a.innerHTML = '<span class="hub-scout-k"><i aria-hidden="true"></i>Scout found · <b></b><em></em></span><span class="hub-scout-t"></span>';
   a.querySelector('b').textContent = src; a.querySelector('em').textContent = when ? ' · ' + when : '';
   a.querySelector('.hub-scout-t').textContent = m.t;
-  const c = card(), nav = c && c.querySelector('.hub-nav'), small = W.matchMedia('(max-width: 899px)');
-  const seat = () => { if (small.matches && nav) c.insertBefore(a, nav); else DOC.body.appendChild(a); };    // a phone: inside the sheet, under More
-  seat(); if (small.addEventListener) small.addEventListener('change', seat);
+  const c = card(), nav = c && c.querySelector('.hub-nav');
+  if (nav) c.insertBefore(a, nav); else DOC.body.appendChild(a);    // inside the sheet, under More (n2-looks-b: on a computer too, never over the picture)
   DOC.body.classList.add('has-scout');
   if (W.HUB) W.HUB.scout = { id: m.id, src: m.src, t: m.t, d: m.d };
   return m;
@@ -477,7 +511,7 @@ export function scrub(o) {
   });
   try { btn.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { /* shown */ }
   const stats = c.querySelector('.hub-stats'); const at = stats || c.querySelector('.dc-box') || c.querySelector('.hub-nav');
-  if (at && at.parentNode === c) c.insertBefore(box, at); else c.appendChild(box);      // never under the bar with the hub arrows
+  const one = c.querySelector('.hub-one'); if (one && one.parentNode === c) one.after(box); else if (at && at.parentNode === c) c.insertBefore(box, at); else c.appendChild(box);      // never under the bar with the hub arrows
   show(st.i); setBtn();
   return {
     get held() { return st.held; },

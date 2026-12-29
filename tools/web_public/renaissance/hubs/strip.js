@@ -14,6 +14,7 @@ const ROOT = '../../';
 /* each hub: its data files (the first one that loads with a date gives the freshness; the first "headline" is the 'means' line) and,
    for a graded hub, the grade id in scores.json plus what its calls are, in plain words */
 export const STRIP_HUBS = {
+  btcclock: { files: ['nq/hubs/btcclock.json'] }, metals: { files: ['nq/hubs/metals.json'] }, cash: { files: ['nq/hubs/cash.json'] }, smallacct: { files: ['nq/hubs/smallacct.json'] },
   terrain: { files: ['nq/dataroom.json'], grade: 'dayplan', calls: 'day-plan calls' },
   vol: { files: ['nq/markets_daily.json'], grade: 'intermarket', calls: 'range calls' },
   calendar: { files: ['nq/news_week.json'], grade: 'news', calls: 'release calls' },
@@ -39,6 +40,8 @@ export const STRIP_HUBS = {
   worldclock: { files: ['nq/hubs/worldclock.json'], quiet: true },
   overnight: { files: ['nq/hubs/overnight.json'], quiet: true },
 };
+/* the hubs drawn from NQ bars: those come from the trading PC, so an old day there means the PC is off, not that something broke */
+const PC = new Set(['terrain', 'liquidity', 'twins', 'heartbeat', 'daydna', 'seasons', 'engine', 'headlines', 'river', 'opening', 'web', 'mood', 'worldclock', 'overnight', 'magnets', 'skyline', 'cryptopulse', 'roundnum', 'expiry']);
 const DATE_KEYS = ['data_day', 'asof_et', 'asof', 'built', 'asof_t', 'bars_to', 'day', 'to'];
 const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -103,7 +106,7 @@ export function fileDay(j) {
 }
 
 /** freshness of a file dated `day`, at `now` (a Date): { state: fresh | aging | stale | closed | none, behind, label, words } */
-export function freshness(day, now = new Date()) {
+export function freshness(day, now = new Date(), pc = false) {
   const p = parts(now);
   const tradeDate = p.min >= 17 * 60 ? addDays(p.day, 1) : p.day;            // CME's trading date starts at 18:00 ET the evening before
   const closedNow = !tradingDay(tradeDate);
@@ -115,8 +118,8 @@ export function freshness(day, now = new Date()) {
   const md = (s) => WD[wday(s)] + ' ' + MON[+s.slice(5, 7) - 1] + ' ' + (+s.slice(8, 10));
   if (behind === 0 && closedNow) return { state: 'closed', behind, label: 'Market closed · ' + md(day), words: 'The futures market is closed right now; this is the latest data.' };
   if (behind === 0) return { state: 'fresh', behind, label: 'Up to date · ' + md(day), words: 'The data is from the latest session.' };
-  if (behind === 1) return { state: 'aging', behind, label: 'A day behind · ' + md(day), words: 'One session newer than this data has finished; the nightly update brings it.' };
-  return { state: 'stale', behind, label: 'Old data · ' + md(day) + ' · ' + behind + ' sessions behind', words: 'This data has not updated for ' + behind + ' sessions.' };
+  if (behind === 1) return { state: 'aging', behind, label: (pc ? 'Bars to ' : 'Data to ') + md(day).slice(4), words: 'One session newer than this data has finished; the nightly update brings it.' };
+  return { state: 'stale', behind, label: (pc ? 'Bars to ' : 'Data to ') + md(day).slice(4) + (pc ? ', waiting for the PC' : ''), words: 'The newest day in this data is ' + md(day) + ', ' + behind + ' sessions back.' + (pc ? ' The bars come from the trading PC; they catch up when it is on again.' : '') };
 }
 
 /** 'how right it has been' for one graded hub: totals over the graded days in scores.json, the last graded session from today_grade */
@@ -146,7 +149,7 @@ export async function strip(id) {
   const one = W.HUB && W.HUB.one;
   if (head && one && head.replace(/\W/g, '') === String(one).replace(/\W/g, '')) head = null;      // the same words are already under the title
   if (cfg.quiet) head = null;
-  const fr = freshness(day);
+  const fr = freshness(day, new Date(), PC.has(id));
   const sc = cfg.grade ? score(scores, today, cfg.grade) : null;
 
   const box = el('div', 'hub-strip'); box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'About this data');
@@ -203,11 +206,12 @@ export async function strip(id) {
     }
   } else DOC.body.appendChild(box);
   DOC.body.classList.add('has-strip');
+  if (card && where && W.innerWidth < 900 && (fr.state === 'stale' || fr.state === 'aging')) { where.textContent = fr.label; where.title = fr.words; }      // n2-looks-b: said once, calmly, in the top line; the sheet keeps it under More
   W.HUB_STRIP = { id, ready: true, fresh: fr.state, behind: fr.behind, day, label: fr.label, right: sc ? { right: sc.right, calls: sc.calls, days: sc.days } : null, means: head };
   /* a page left open overnight: re-read the dot when it comes back to the front (no timer) */
   DOC.addEventListener('visibilitychange', () => {
     if (DOC.hidden) return;
-    const n = freshness(day); if (n.state === W.HUB_STRIP.fresh) return;
+    const n = freshness(day, new Date(), PC.has(id)); if (n.state === W.HUB_STRIP.fresh) return;
     f.className = 'hub-fresh is-' + n.state; f.title = n.words; f.lastChild.textContent = n.label; W.HUB_STRIP.fresh = n.state;
   });
   return W.HUB_STRIP;

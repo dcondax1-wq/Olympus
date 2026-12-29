@@ -15,7 +15,7 @@ export async function accountsApi(src) {
   if (W.NQX && W.NQX.accounts && W.NQX.accounts.build) return (XA = W.NQX.accounts);
   let u = src || null;
   try { const sl = document.querySelector('[data-nqx="accounts"][data-src]'); if (!u && sl) u = sl.getAttribute('data-src'); } catch (_) { /* no frame */ }
-  XA = await import(new URL(u || './x-accounts.js?v=55', import.meta.url).href);
+  XA = await import(new URL(u || './x-accounts.js?v=56', import.meta.url).href);
   return XA;
 }
 
@@ -248,7 +248,7 @@ export function next(W, ton) {
   const ready = P.find((r) => r.funded && r.ready);
   if (ready) return { kind: 'ask', head: `Ask for your ${ready.kind}`, usd: ready.ask, name: ready.name, why: `${ready.name}: MFFU's rules are met. Request it in MFFU's dashboard.`, pct: 100, ageS: ready.ageS };
   const off = tiles.find((T) => T.has && T.armed && T.armed.state === 'off');
-  if (off) return { kind: 'arm', head: `${off.name} is OFF`, usd: null, hero: 'OFF', name: off.name, why: 'An account that is off cannot earn. START BOT and your phrase arm it.', pct: null, ageS: num(off.source && off.source.ageS) };
+  if (off) return { kind: 'arm', head: `${off.name} is OFF`, usd: null, hero: 'OFF', name: off.name, why: 'An account that is off cannot earn. Ask Claude for the next click.', pct: null, ageS: num(off.source && off.source.ageS) };
   const tn = ton && arr(ton.slots).find((x) => x.found && x.armed === 'off');
   if (tn) return { kind: 'tonight', head: `Arm ${tn.name}`, usd: null, name: tn.name, hero: `${tn.n}/${tn.of}`, why: `${tn.name} is added but OFF: the bot does not trade it.`, pct: Math.round((tn.n / tn.of) * 100), ageS: tn.ageS };
   const near = (rows) => rows.filter((r) => r.left !== null && r.left > 0).sort((a, b) => a.left - b.left)[0] || null;

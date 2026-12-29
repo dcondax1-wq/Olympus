@@ -17,10 +17,10 @@ body.hub-engine { --en-up: #7FD4FF; --en-dn: #FF8A7A; }
 .en-list .sum { grid-template-columns: minmax(0, 1fr) 84px; } .en-list .sum .en-bar { display: none; } .en-list .sum + .sum { margin-top: 0; border-top: 0; font-weight: 600; }
 /* the name stands centred over its piston or tower, the dot on the point itself. The box hubs.js measures is 60 px, so a name near the right
    edge stays over its own point instead of being pushed onto the next one */
-body:is(.hub-engine, .hub-titans) .hub-tag { width: 60px; height: 24px; }
-body:is(.hub-engine, .hub-titans) .hub-tag > span { position: absolute; left: 2px; top: 0; transform: translate(-50%, -14px); }
-body.hub-engine .hub-tag { width: 96px; } body.hub-engine.en-all .hub-tag { width: 64px; } body.hub-engine .hub-tag > span { padding: 4px; }
-body:is(.hub-engine, .hub-titans) .hub-tag.ti-root > span { transform: translate(-50%, 12px); }
+body.hub-titans .hub-tag { width: 60px; height: 24px; }
+body.hub-titans .hub-tag > span { position: absolute; left: 2px; top: 0; transform: translate(-50%, -14px); }
+body.hub-engine .hub-tag > span { padding: 4px; }
+body.hub-titans .hub-tag.ti-root > span { transform: translate(-50%, 12px); }
 /* 'What if one jumps?' */
 .en-if { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 16px; }
 .en-if select { min-height: 44px; width: 100%; padding: 0 12px; border: 1px solid var(--hub-hair2); border-radius: 12px; background: transparent; color: var(--hub-ink); font: 500 16px/24px "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; }

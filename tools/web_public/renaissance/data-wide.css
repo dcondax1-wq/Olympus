@@ -23,13 +23,14 @@ html[data-hs="data"][data-scheme="light"] .dt-page::before { z-index: 0; top: cl
 .dt-page > :not(.hs-hero, .lx-bar) { position: relative; z-index: 1; } .dt-page > .lx-bar { z-index: 5; }
 
 /* 2. a small tablet: news and the lines side by side, then the three */
-html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); grid-template-rows: repeat(6, auto) 1fr; column-gap: 28px; align-items: start; }
+html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); grid-template-rows: repeat(8, auto) 1fr; column-gap: 28px; align-items: start; }
 .dt-page > * { grid-column: 1 / -1; }
 .dt-page > .hs-hero { grid-row: 1; }
-.dt-page > #dtNews { grid-column: 1; grid-row: 2 / span 6; padding-right: 0; }
+.dt-page > #wlThree { grid-row: 2; } .dt-page > #dtDoor { grid-row: 3; }
+.dt-page > #dtNews { grid-column: 1; grid-row: 4 / span 6; padding-right: 0; }
 .dt-page > :is(#dtNext, #lxBrief, #wlSoon, #dtBell, #dtFacts) { grid-column: 2; margin-left: 0; padding-left: 0; }
-.dt-page > #dtNext { grid-row: 2; margin-top: 34px; }
-.dt-page > #lxBrief { grid-row: 3; } .dt-page > #wlSoon { grid-row: 4; } .dt-page > #dtBell { grid-row: 5; } .dt-page > #dtFacts { grid-row: 6; margin-top: 0; }
+.dt-page > #dtNext { grid-row: 4; margin-top: 34px; }
+.dt-page > #lxBrief { grid-row: 5; } .dt-page > #wlSoon { grid-row: 6; } .dt-page > #dtBell { grid-row: 7; } .dt-page > #dtFacts { grid-row: 8; margin-top: 0; } .dt-page > #dtSrc { grid-row: 10; }
 .dt-page > #lxBrief .hs-fold { border-top: 0; }
 .dt-page .hs-h h2 { font-size: 24px; }
 .dt-page > :is(#wlSoon, #dtFacts) .hs-fold, .dt-page > #dtFacts, .dt-page > #wlSoon .hs-fold { border-top: 1px solid var(--hs-line); border-bottom: 0 !important; }
@@ -108,13 +109,9 @@ html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(
   .dt-page > :is(#lxBrief, #wlSoon, #dtFacts) .hs-fold > summary, .dt-page > #dtFacts > summary { min-height: 72px; font-size: 18px; }
   #wlThreeL li:first-child .wl-day { min-height: 432px; }
 
-  /* the news and the lines on the left, the three on the right, and both columns end on the same line */
-  html[data-hs="data"] .hs.dt-page { grid-template-columns: calc(var(--hs-gut) + (100vw - 2 * var(--hs-gut)) * .38) minmax(0, 1fr); grid-template-rows: auto 1fr repeat(5, auto); column-gap: clamp(36px, 4vw, 56px); }
-  .dt-page > #dtNews { grid-row: 2; padding-left: var(--hs-gut); }
-  .dt-page > :is(#dtNext, #lxBrief, #wlSoon, #dtBell, #dtFacts) { grid-column: 1; margin-left: var(--hs-gut); margin-right: 0; padding-right: 0; }
-  .dt-page > #dtNext { grid-row: 3; margin-top: 20px; } .dt-page > #lxBrief { grid-row: 4; padding-top: 16px; } .dt-page > #wlSoon { grid-row: 5; } .dt-page > #dtBell { grid-row: 6; } .dt-page > #dtFacts { grid-row: 7; }
-  .dt-page > #lxBrief .hs-fold { border-top: 1px solid var(--hs-line); }
-  .dt-page > #wlThree { grid-column: 2; grid-row: 2 / span 6; padding-left: 0; }
+  /* the three beside the door (search, his own, the topics); under them the news on the left and the lines on the right */
+  html[data-hs="data"] .hs.dt-page { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); column-gap: clamp(36px, 4vw, 56px); }
+  .dt-page > #wlThree { grid-column: 1; grid-row: 2; padding-right: 0; } .dt-page > #dtDoor { grid-column: 2; grid-row: 2; margin-left: 0; padding-left: 0; }
 }
 /* a tablet: three or four in a row */
 @media (max-width: 999px) {
@@ -125,3 +122,8 @@ html[data-hs="data"] .hs.dt-page { display: grid; grid-template-columns: minmax(
   .wl-row > li:first-child:nth-last-child(-n+2), .wl-row > li:first-child:nth-last-child(-n+2) ~ li { --n: 20; }
   .wl-row > li:first-child:nth-last-child(5), .wl-row > li:first-child:nth-last-child(5) ~ li { --n: 12; }
 }
+
+/* the door on a big screen: three topics beside each other on a tablet, two beside the pictures on a computer */
+#dtTopics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 20px; }
+.dt-topic:hover b, .dt-mini:hover b { color: var(--hs-acc); }
+@media (min-width: 1000px) { #dtTopics { grid-template-columns: 1fr 1fr; } }
