@@ -7,3 +7,25 @@
 **Look at the future:** 4,000 one-year paths of 5-day blocks, 2016-21, 2021-25 and 2025-26 days, full edge, half, none: average and middle year in $ a month, worst 1 in 10, chance of being down 30% at some point. Beside it: the same money in a plain Nasdaq fund over the same stretches.
 **Check first:** the rebuilt 2021-26 trades must give the known $ a month (Book C 378 / 522, Book B 636 / 772 within 5%).
 **Nothing live follows.** Real money is the owner's word only.
+
+# Result (12-29 ~6:10 PM ET, paper only, nothing live changed)
+**The owner is right on both points: MFFU's rules cost these books most of their money, and risking more on the better setups helps Book B.** The price: it is own money that drops, not a $92 fee.
+
+**1. Risk by setup and condition** (weights from 2016-21 only, read once on the later years; profit per $ of worst drop, flat -> graded)
+| | 2021-25 | 2026 | verdict |
+|---|---|---|---|
+| Book B | 6.85 -> **7.63** | 2.47 -> **3.70** | worth it |
+| Book C | 8.61 -> 7.69 | 0.88 -> 1.79 | no: one of the two is worse, flat stays |
+What it does in Book B: more on the first-hour break, less on the big gap; more when a second rule already points the same way, when the market is wilder than usual, and when the trade goes with the 50-day trend.
+
+**2. A $25,000 account, average $ a month over one-year paths, after costs, before tax**
+| | 2016-21 | 2021-25 | 2025-26 | at half the edge | down 30% at some point |
+|---|---|---|---|---|---|
+| Book B, graded, 1% a trade | (learned here) | +990 | +886 | +296 / +317 | 10% / 20% of years |
+| Book C, flat, 2% a trade | +360 | +1,312 | +668 | +19 / +651 / +234 | 9% / 2% / 4% |
+| The same money in a plain Nasdaq fund | +557 | +249 | +312 | | worst drops 29 / 35 / 23% |
+| For scale: one MFFU 50K, size follows the market | +70 to +123 | +205 to +302 | +132 to +227 | | |
+
+**3. By account size** (2021-25 / 2025-26): Book B graded at 1%: $10,000 +225 / +190, $50,000 +2,349 / +2,009. Book C at 2%: $10,000 +358 / +171 (+28 on 2016-21), $50,000 +2,892 / +1,724 (+883). $5,000 is too small: one Book C trade needs $165 to $190 of room at 1 micro, so most are skipped.
+
+**Read it with care:** at half the edge Book B earns about what the plain fund does. Most of Book B at equal $ risk is the noise area, the one part that failed the stricter old-years check. 3% a trade shows bigger averages and a 30% drop in nearly every Book B year. Drops are counted at the end of each day, so the real low is a little deeper. Weights are one version, not a search. Own money can be lost; an eval can only cost its fee.

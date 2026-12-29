@@ -86,3 +86,21 @@ def read():
 
 
 if __name__ == "__main__" and sys.argv[2] == "read": read()
+
+
+def graded():
+    """Book B passed the check: the yearly paths again with its graded risk; and the plain fund at real price levels"""
+    import clean
+    O, N = (pickle.load(open(os.path.join(P, f"live_{k}.pkl"), "rb")) for k in ("old", "new")); out = {}; f, _ = weights(O["tr"]["BOOK_B"])
+    for p, (S, a, z) in {"2016-21": (O, "2016", "2022"), "2021-25": (N, "2021", "2026"), "2025-26": (N, "2025", "2027")}.items():
+        rng = np.random.default_rng(29); days = [x for x in S["days"] if a <= x < z]; d = S["tr"]["BOOK_B"]; d = d[d.day.isin(set(days))]; s0 = rng.integers(0, len(days) - 4, (4000, 51)); ix = (s0[:, :, None] + np.arange(5)).reshape(4000, -1)[:, :252]
+        for nm, w in (("flat", np.ones(len(d))), ("graded", f(d))):
+            for st, rk in ((10000, .01), (25000, .005), (25000, .01), (50000, .005), (50000, .01)):
+                o = {}
+                for e in (1., .5): v, dd, _, took = run(rows(cut(d, e), days, w), ix, st, rk); y = v - st; o[e] = (round(y.mean() / 12), round(float(np.median(y)) / 12), round(float(np.quantile(y, .1)) / 12), round(100 * float((y < 0).mean())), round(100 * float((dd > .3).mean())))
+                out[f"{p}|{nm}|{st}|{rk}"] = o; print(p, nm, f"${st:,} {rk:.1%}", "average, middle, bad 1 in 10, losing years %, 30% drop %:", o[1.], "| half", o[.5])
+        root = os.path.join(OUT, "root" if S is O else "own_root"); x = clean.unadjust(f"{root}/data/NQ_5m.csv", f"{root}/data/NQ_rolls.json"); e = pd.to_datetime(x.time, unit="s", utc=True).dt.tz_convert("America/New_York"); q = (e.dt.hour * 60 + e.dt.minute).between(570, 959); c = x[q].groupby(e[q].dt.strftime("%Y-%m-%d")).close.last().reindex(days).ffill(); yr = len(c) / 252; g = (c.iloc[-1] / c.iloc[0]) ** (1 / yr) - 1; out["fund " + p] = g; print("  plain Nasdaq,", p, f"{g:.1%} a year = ${25000 * g / 12:,.0f} a month on $25,000, worst drop {(1 - c / c.cummax()).max():.0%}")
+    json.dump(out, open(os.path.join(P, "live_graded.json"), "w"), indent=1, default=str)
+
+
+if __name__ == "__main__" and sys.argv[2] == "graded": graded()
