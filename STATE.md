@@ -20,11 +20,15 @@ The list lives in `tools/web_public/business/decisions.json` (todo); Home shows 
 
 ## Next for Claude
 1. PC back: `python3 tools/run_everything.py`, then renew its pause (`python3 research/ops/pause_keeper.py 2027-01-11 --once`), then land `night-1228-bot-ready` (after hours, flat, his yes on the practice first).
-2. Kalshi paper clock from the cloud while the PC is off: weekdays 05:08 and 16:38 ET.
+2. TONIGHT, trading only (owner 12-29 ~12:53 PM ET): the 15 frozen rules on NQ years no rule has seen (June 2016 - Oct 2021), if he says yes to the free outside file for more than LIT. Kalshi clocks are off.
 3. Night team 1 (trading research + the Agency page): the runner chat reports at 06:00 ET and lands after 05:00 ET.
 
 Older than two days: `docs/STATE_HISTORY.md` (newest on top). To shorten this file again: `python3 -X utf8 research/night1228/order/state_trim.py --apply`.
 <!-- /first screen -->
+
+- **12-29 ~1:10 PM ET, ONE THING AT A TIME: TRADING TONIGHT (NO bot / sizing / arming change; every strategy stays paused).** Owner ~12:45: "I don't even want atlas or zlarior strategies anymore"; ~12:53: "We are gonna lock in tonight with trading once and for all get everything done and find a profitable strategy. I think you have to much in your head." So: LIT and ATLAS are dropped as the way forward (no more tuning or tests of them); the search is for a rule that holds on years nobody looked at.
+  - **Found:** the free outside NQ file starts in June 2016 (about 1,300 full sessions before Oct 18 2021). That is enough for two of the three spans of the sealed 15-rule exam (`research/night1228/oldyears/PREREG.md`), without the PC. Only the number of sessions per year was counted; **no rule has been run on those years.** His yes this morning covers LIT only: ask before using it for the rest. Before any reading: a dated addendum (new source, roll gaps from the 18:00 jump, the same Oct-Dec 2021 check).
+  - **Jobs switched off (enabled=false, not deleted):** finder loop, daily NQ read, four Kalshi clocks, weekly-learning, hub-keeper, PC-silent alerts, Sunday check. **Still on:** data-catchup x3, nightly-learning (paper desk), site refresh, morning chat, Obsidian push, agency-nightly, both pause safety jobs.
 
 - **12-29 ~12:10 PM ET, AGENCY BY EMAIL, NOT PHONE (owner: "What work can we do that can start making us money?"; nothing sent, nothing spent).** The free map data lists public business emails; our old lead files kept 5. Nearby home trades with a normal email and a website address that no longer exists: 259 (598 with auto and other trades). Two new sites and two emails are ready for the owner's OK, name and mailing address; he presses send, at most 10 a day. Check near-spellings of the address and proof of life before every email (1 of the first 5 had a working site one letter away). Shop names, emails and scripts only in the private vault, `Claude/email-route/`.
 - **12-29 ~12:00 PM ET, LIT FAILS ON 2021-25 (owner: "Yes, use that file"; paper only, nothing changed).** Real 1-minute prices, one reading: 726 trades, -$1,054, about -$21 a month, 2 of 4 full years up. 2026's +$6,305 was a good year, not proof. LIT stays off; no more tuning of it. Big gap + first-hour break stay first in line, on fake money. `research/litwhy29/RESULT.md`.
