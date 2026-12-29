@@ -458,6 +458,8 @@ data/of_lane_flatten.json
 data/blitz_lane*
 # night-1227: Noise band practice (engine/noise_lane.py, a Sim account only), PC-local
 data/noise_lane*
+# night-1229: Book B practice (engine/book_lane.py, a Sim account only), PC-local
+data/book_lane*
 data/blitz_grad*
 data/ofgitpush_pub.git/
 data/of_gitpush.json

@@ -66,7 +66,8 @@ def read_legs(root: str, now) -> dict:
     """{"legs": [leg + "file"], "bad": [unreadable state files], "n_files"} from every live data/ninjatrader_state*.json."""
     legs, bad, n = [], [], 0
     for p in sorted(glob.glob(os.path.join(root, "data", "ninjatrader_state*.json"))
-                    + glob.glob(os.path.join(root, "data", "noise_lane_nt.json"))):      # night-1227: the Noise band practice's Sim bracket
+                    + glob.glob(os.path.join(root, "data", "noise_lane_nt.json"))        # night-1227: the Noise band practice's Sim bracket
+                    + glob.glob(os.path.join(root, "data", "book_lane_nt.json"))):       # night-1229: the Book B practice's Sim brackets
         name = os.path.basename(p)
         if name in SKIP_STATE or name.endswith(".tmp"):
             continue

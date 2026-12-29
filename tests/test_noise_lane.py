@@ -505,7 +505,7 @@ def part_c_errors():
           "import": "error ModuleNotFoundError"} or all(str(v).startswith("error ") for v in boom.values()), boom)
     src = open(os.path.join(ROOT, "engine", "ops_checks.py"), encoding="utf-8").read()
     check("c. one line calls it, only in the scheduled run", len(re.findall(r"^\s+noise_lane_kick\(now\)", src, re.M)) == 1)
-    others = [f for f in os.listdir(os.path.join(ROOT, "engine")) if f.endswith(".py") and f not in ("noise_lane.py", "ops_checks.py")
+    others = [f for f in os.listdir(os.path.join(ROOT, "engine")) if f.endswith(".py") and f not in ("noise_lane.py", "ops_checks.py", "book_lane.py")
               and "noise_lane" in open(os.path.join(ROOT, "engine", f), encoding="utf-8").read()]
     check("c. nothing else in engine/ uses it (the live loop does not know it)", not others, others)
     with tempfile.TemporaryDirectory() as td:

@@ -107,7 +107,7 @@ EXT_LAST = ("hd", "bf", "glog", "bx", "upd")   # hd (night-holdclose, ~120 B): h
 # "zl": ZEUS learned, the nightly line (engine/zeus_learn.read_tiny, <= 220 bytes) -> the ZEUS page's "ZEUS learned" card
 CORE_KEYS = ("eh", "v", "kind", "lite", "src", "t", "every_s", "host", "model_state", "price", "psym", "day_pnl", "pc_verdict", "pc", "reporter",
              "board", "accounts", "trimmed", "wp", "ar", "pulse", "p4", "ab", "df", "nt", "ods", "wb", "cv", "ex", "yd", "pw", "pb",
-             "nx", "stop", "dg", "ep", "nb")   # ep (fix wave 12-22): the active entry pause {until, ka}, ~35 B, never cut; wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
+             "nx", "stop", "dg", "ep", "nb", "bk")   # ep (fix wave 12-22): the active entry pause {until, ka}, ~35 B, never cut; wp: the phone app's push set-up (engine/push.app_block: public keys, ~230 bytes)
 # ods (night-of 2026-12-07): POSEIDON drive-stack verdict computed on the PC (engine/of_drivestack, ~140 B) in the CORE: the 2-part ext is
 #   full (tr, pr, bf, upd ... are cut from every post on 12-06), and this is the only road its full-year answer has to the cloud; it is the
 #   FIRST thing _fit_core drops (never a money line)
@@ -913,6 +913,11 @@ def gather(now=None, root: str = ROOT, env=None, http=None, port=PORT_DEFAULT, f
         snap["nb"] = _nbl.tiny(root)
     except Exception:  # noqa: BLE001
         snap["nb"] = None
+    try:                                    # night-1229: the Book B practice's tiny line (fake money, numbers only)
+        from engine import book_lane as _bkl
+        snap["bk"] = _bkl.tiny(root, now)
+    except Exception:  # noqa: BLE001
+        snap["bk"] = None
     try:                                    # day-of-ready: POSEIDON's Sim lane + graduation progress (engine/of_grad.tiny, stdlib, <= ~160 B):
         from engine import of_grad as _ofg     # rides ck (never cut), because "ofl" is the last ext block and gets cut
         snap["og"] = _ofg.tiny(root, now=now)
@@ -1319,6 +1324,8 @@ def full(snap: dict) -> dict:
         out["yd"] = {k: yd[k] for k in ("d", "f", "u", "n", "s")}
     if isinstance(snap.get("nb"), dict):      # night-1227: the Noise band practice (fake money; engine/noise_lane.tiny, numbers only, ~90 B)
         out["nb"] = {k: snap["nb"].get(k) for k in ("on", "n", "e", "w", "s", "u", "x", "d", "er")}
+    if isinstance(snap.get("bk"), dict):      # night-1229: the Book B practice (fake money; engine/book_lane.tiny, numbers only, ~120 B)
+        out["bk"] = {k: snap["bk"].get(k) for k in ("on", "n", "e", "w", "s", "u", "x", "d", "er", "r", "nl")}
     pw = snap.get("pw")                      # 12-11: the PC's last power events (shape-checked: [int, short code] only, no text)
     if isinstance(pw, list) and pw and all(isinstance(r, list) and len(r) == 2 and isinstance(r[0], int) and isinstance(r[1], str)
                                            and re.fullmatch(r"[swxdb]\d{0,3}|a[01]|u[A-Za-z0-9_.-]{0,20}", r[1]) for r in pw[:4]):
@@ -1454,6 +1461,7 @@ def _refill(out: dict, orig: dict, max_bytes: int) -> None:
     put(out.get("board"), "lines", ob.get("lines"))
     put(out, "df", orig.get("df"))
     put(out, "nb", orig.get("nb"))                 # night-1227: the practice run's numbers have no other road to the cloud
+    put(out, "bk", orig.get("bk"))                 # night-1229: the same for the Book B practice
     ods0 = orig.get("ods") if isinstance(orig.get("ods"), dict) else None
     if ods0:
         put(out, "ods", {k: v for k, v in ods0.items() if k not in ("c", "k")} or None)
@@ -1483,6 +1491,7 @@ def _fit_core(out: dict, max_bytes: int) -> dict:
              lambda o: o.pop("pb", None),              # 12-11 evening: charger / battery (~12 B) after the bigger diagnosis lines
              _drop_ofk,                                # day-ofcont: the continuation pack line ("ods" -> "k") goes first of all
              _drop_ofc,                                # day-ofstrat: the order-flow strategy test line ("ods" -> "c") goes next
+             lambda o: o.pop("bk", None),              # night-1229: the Book B practice line, just before the noise one
              lambda o: o.pop("nb", None),              # night-1227: the Noise band practice line (put back first of the small ones)
              lambda o: o.pop("wb", None),              # day-wsbrain: the display-only Market Brain brief goes next
              lambda o: o.pop("ods", None),             # night-of: the order-flow research line goes first of all

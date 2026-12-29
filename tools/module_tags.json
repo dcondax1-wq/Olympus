@@ -167,6 +167,10 @@
 "basis": "closure",
 "tag": "live"
 },
+"book_lane": {
+"basis": "default",
+"tag": "research"
+},
 "botctl": {
 "basis": "name",
 "tag": "site"
