@@ -1,4 +1,4 @@
-# Lane liquidity: the owner's own style, broad and simple (fixed 2026-12-28 ~22:35 ET, before any run)
+# Lane liquidity: the owner's own style, broad and simple (fixed 2026-12-28 ~22:20 ET, before any run; the git commit time is the proof)
 
 **Question.** LIT is about 3 trades a week and 12 tuned settings. Does the same idea (price takes a known high or low, turns, we go with the turn) make money
 at 4 to 8 trades a week with textbook rules and no filters, in 2021-25 AND in 2026?
@@ -56,3 +56,10 @@ A version that fails is called failed. A best cell is never presented as the pic
 ## For every judged version
 Trades a week, win %, PF, $ on 1 MNQ, $ a month, worst drop, losing months, by year; Builder 50K eval from zero at 1 MNQ (+$3,000 goal, $2,000 end-of-day trailing floor that locks at +$100,
 open losses counted, 2,000 one-year paths of 5-day blocks): pass %, median days, next to the same trades with their average removed. Same paths for live LIT and the noise-area rule.
+
+## Addendum 1 (after the first grid and the first half of the checks were seen, before the runs it describes)
+- Seen so far: headline A loses in all three spans, B1-B4 fail 2026, 38 of 48 stage C versions make money in 2021-25 and 23 in both.
+- **The planned random twins are too kind.** Twins of headline A lose $12.50 a trade although costs are only $4.55: a day on which a sweep turned is a choppy day, and any 2R trade does badly on it.
+  So a second control is added for every judged version: **same minute, same side, another day** within 40 trading days, stop and target distance scaled by the 5m ATR of the two days (400 draws). Both p values are printed; the harder one counts.
+- **Does the sweep matter in stage C?** Control C0, same trade with no sweep needed: the first 5m close from 08:30 to the deadline that crosses the 00:00 open (from the other side) or, if price is already
+  beyond it at 08:30, in the direction price is on; stop beyond the 00:00-08:30 extreme behind the trade; 2R / 15:55. Read on all days, on "one side of Asia taken" days with and against the sweep's side, and on days without a one-sided sweep. Descriptive, 2 more versions (156 in all).
