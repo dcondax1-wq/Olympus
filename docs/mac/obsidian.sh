@@ -144,7 +144,11 @@ Object.keys(j.vaults).forEach((k) => { delete j.vaults[k].open; }); j.vaults[id]
 $(JSON.stringify(j)).writeToFileAtomicallyEncodingError(cfg, true, $.NSUTF8StringEncoding, null);
 J
   open -a "$APP" || stop "the Obsidian app did not start."
-else
-  say "Obsidian is already open. In it: click the vault name at the bottom left, Manage vaults, Open folder as vault, then pick 'Olympus Notes' in your home folder."
 fi
-say "ALL SET. In Obsidian click 'Trust author and enable plugins' once. Your notes: Claude, then Claude Home."
+if ! grep -qF "$(basename "$VAULT")" "$CFG" 2>/dev/null; then
+  open "$(dirname "$VAULT")"
+  say "One click is left. In Obsidian choose 'Open folder as vault' (if you see notes already: the vault name at the bottom left, Manage vaults),
+then pick the folder '$(basename "$VAULT")' in your home folder. That folder is open in a Finder window now."
+fi
+say "ALL SET. If Obsidian asks whether you trust the author of this vault, click the button that trusts it and turns the plugins on.
+Your notes: the Claude folder on the left, then Claude Home."
