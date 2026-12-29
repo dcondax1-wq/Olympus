@@ -35,6 +35,9 @@ key: "k8"
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 The old Kalshi bot's rules on Nov 11 - Dec 28 ...
+> 2026-12-29 The old Kalshi bot's rules on Nov 11 - Dec 28 (`research/kalshi29-oldbot/`, PREREG first): Bitcoin hourly 97-98c 1,031 bets -$25.19, 90-94c 969 bets -$100.66, 15-minute favourites 2,853 bets +$54.89 on $16,553 staked (+$11.14 one minute later). FAIL, no log.
+
 > [!failure]- 2026-12-28 Who earns by waiting on Kalshi
 > 2026-12-28 Who earns by waiting on Kalshi (`research/kalshi28-makermap/`, 368,000 sampled public trades Nov 18 - Dec 26, 1,871 series, 32 groups by kind and price, rules first): about 0 everywhere. The one group over the bar, 80-99c favourites in 15-minute currency and Treasury yield markets, failed on every window since Nov 20 (`research/kalshi28-fx15/RESULT.md`, 19,267 windows): resting at the bid -1.42c a contract (14,367 bets), paying the ask -1.51c, underdogs worse. Luck of a small sample.
 

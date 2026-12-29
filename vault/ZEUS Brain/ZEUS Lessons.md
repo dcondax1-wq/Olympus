@@ -71,8 +71,10 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-450 entries from docs/TESTED_AND_REJECTED.md, newest first.
+452 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-29 Bigger size / more MFFU accounts for the same trades ...**
+- **2026-12-29 The old Kalshi bot's rules on Nov 11 - Dec 28 ...** · [[Kalshi K8]]
 - **2026-12-29 LIT unchanged in ONE account beside the break-out books ...** · [[Zlarior (LIT)]], [[50K combo]]
 - **2026-12-29 LIT-LITE, CORE-LIT and other LIT stop limits** · [[Zlarior (LIT)]]
 - **2026-12-28 NIGHT1228 momentum**
