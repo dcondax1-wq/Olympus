@@ -33,13 +33,16 @@ def day(v,x,fl,peak,A,L,dll,hard):
     if A['trail']!='static': fl=max(fl,lim(x,peak,A,L))
     return x,fl,peak
 def one(A,s):
-    fee=A['price']; t=0; x=0.; L=A['max_loss']; x_pass=None; dtp=None
+    if A.get('extra_fee'): z=A['extra_fee']; s=[[(p-z,lo-z,hi-z) for p,lo,hi in v] for v in s]
+    fee=A['price']; res=A.get('resets',0); t=0; x=0.; L=A['max_loss']; x_pass=None; dtp=None
     if A.get('target'):
         fl=-L; pk=0.; best=0.; nd=0; ok=False
         while t<Y:
             if A.get('monthly') and t and t%21==0: fee+=A['monthly']
+            if A.get('api') and t%21==0: fee+=A['api']
             if A.get('eval_days') and t>=A['eval_days']: return fee,0.,None,None,'time out'
             y,fl,pk=day(s[t],x,fl,pk,A,L,A.get('dll'),A.get('dll_hard'))
+            if y is None and res: res-=1; x=0.; fl=-L; pk=0.; best=0.; nd=0; t+=1; continue
             if y is None: return fee,0.,None,None,'lost in the test'
             nd+=bool(s[t]); best=max(best,y-x); x=y; t+=1
             c=A.get('cons_eval')
@@ -48,14 +51,17 @@ def one(A,s):
         if not ok: return fee,0.,None,None,'still in the test'
         dtp=t; t+=A.get('wait',3); fee+=A.get('activation',0)
     F=dict(A); F.update(A.get('funded',{})); P=F['payout']; L=F['max_loss']; x=0.; fl=-L; pk=0.; got=0.; n=0; first=None; cyc=0.; best=0.; wd=0; nd=0
+    t0=t; mn=P['min'] if isinstance(P['min'],list) else [P['min']]
     while t<Y:
+        if A.get('api') and t%21==0: fee+=A['api']
+        if P.get('days_limit') and t-t0>=P['days_limit']: return fee,got,dtp,first,'time out'
         y,fl,pk=day(s[t],x,fl,pk,F,L,F.get('dll'),F.get('dll_hard'))
         if y is None: return fee,got,dtp,first,'lost funded'
         g=y-x; cyc+=g; best=max(best,g); nd+=bool(s[t]); wd+=g>=P.get('win_min',1) if s[t] else 0; x=y; t+=1
         c=P.get('cons')
         if wd>=P.get('win_days',0) and nd>=P.get('days',0) and cyc>=P.get('cycle',0) and x>0 and (not c or best<=c*max(cyc,1e-9)):
-            mx=P['max'][min(n,len(P['max'])-1)]; a=min(mx,x-P.get('buffer',0),P.get('pct',1.)*x)
-            if a>=P['min']:
+            mx=P['max'][min(n,len(P['max'])-1)]; a=min(mx,x-P.get('buffer',0),P.get('pct',1.)*x,x-max(fl,P.get('floor_after',-1e9))-P.get('keep',0))
+            if a>=mn[min(n,len(mn)-1)]:
                 x-=a; got+=a*P['split']; n+=1; first=first or t; cyc=best=0.; wd=nd=0
                 if P.get('floor_after') is not None: fl=max(fl,P['floor_after']); 
                 if n>=P.get('count',99): return fee,got,dtp,first,'all payouts taken'
@@ -93,4 +99,4 @@ if __name__=='__main__':
     json.dump(out,open(os.path.join(H,'prop.json'),'w'),indent=1); json.dump(b,open(os.path.join(H,'own.json'),'w'),indent=1)
     for i,v in out.items(): print(i,*(f"| {p} {e}: pass {r['pass_pct']} pay {r['first_payout_pct']} d {r['days_to_pass']} back {r['back_per_dollar']}±{r['noise']}" for p in v for e,r in v[p].items()))
     for r in b:
-        if r['capital'] in (500,1000) and r['edge']!='none': print(*r.values())
+        pass

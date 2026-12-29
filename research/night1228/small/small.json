@@ -1,0 +1,1308 @@
+{
+ "made": "2026-12-29T03:52:10+00:00",
+ "note": "Account odds: our noise-area trades at 1 micro, HALF the edge taken away, days like 2025-26, one account, one year. three_ways holds as tested / half / no edge for both markets. Crypto rows: coin flips, no edge. Prices read on Dec 28.",
+ "rows": [
+  {
+   "id": "coinbase-100",
+   "name": "Coinbase new customer: $100 gift card",
+   "kind": "bitcoin",
+   "price_usd": 250,
+   "fees_note": "$250 stays yours. About $4 to $10 of trading fees to buy and sell",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "best",
+   "why": "Only if you never had Coinbase. Join Finder free, open through its link by Jan 8, make the first trade one crypto buy of $250 or more within 15 days, keep the money there until Mar 22. You may sell back to dollars inside the account.",
+   "source": [
+    {
+     "t": "Offer terms",
+     "u": "https://www.finder.com/cryptocurrency/finder-coinbase-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Offer page",
+     "u": "https://www.finder.com/cryptocurrency/finder-x-coinbase-reward-offer",
+     "checked": "2026-12-28"
+    }
+   ],
+   "sure_usd": 100,
+   "ends": "2027-01-08"
+  },
+  {
+   "id": "webull-160",
+   "name": "Webull new customer: $160 gift card on $1,000",
+   "kind": "own money",
+   "price_usd": 1000,
+   "fees_note": "$1,000 stays yours. No trade needed",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "best",
+   "why": "Only if you never had Webull. Join through Finder, one first deposit of $1,000 settled by Jan 8, keep it there until Mar 10. A $100 deposit pays $20 instead. Webull adds small stock gifts (about $30, one source).",
+   "source": [
+    {
+     "t": "Offer terms",
+     "u": "https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    }
+   ],
+   "sure_usd": 160,
+   "ends": "2027-01-08"
+  },
+  {
+   "id": "lucid-flex-25k-dll",
+   "name": "Lucid Flex 25K (with daily limit)",
+   "kind": "futures prop",
+   "price_usd": 53,
+   "fees_note": "One time, no activation. $76 list, $53 with code SOPF",
+   "target_usd": 1250,
+   "max_loss_usd": 1000,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 18.5,
+   "first_payout_pct": 6.0,
+   "days_med": 57,
+   "back_per_dollar": 1.4,
+   "verdict": "best",
+   "why": "The best small bet of all accounts, not a sure thing: about 6 to 13 in 100 get paid. Bots allowed in writing. Lucid bans opposite trades at another firm. House rule stands: no new test account until one is lost.",
+   "source": [
+    {
+     "t": "Bots",
+     "u": "https://support.lucidtrading.com/en/articles/11404728",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Test rules",
+     "u": "https://support.lucidtrading.com/en/articles/12945790-lucidflex-evaluation-account",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Payouts",
+     "u": "https://support.lucidtrading.com/en/articles/12945796-lucidflex-payouts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Countries",
+     "u": "https://support.lucidtrading.com/en/articles/11404636-restricted-countries",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Price",
+     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 45.3,
+      "first_payout_pct": 25.3,
+      "back_per_dollar": 6.62
+     },
+     "half": {
+      "pass_pct": 30.0,
+      "first_payout_pct": 12.6,
+      "back_per_dollar": 2.65
+     },
+     "none": {
+      "pass_pct": 17.1,
+      "first_payout_pct": 5.3,
+      "back_per_dollar": 0.95
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 28.8,
+      "first_payout_pct": 11.8,
+      "back_per_dollar": 3.16
+     },
+     "half": {
+      "pass_pct": 18.5,
+      "first_payout_pct": 6.0,
+      "back_per_dollar": 1.4
+     },
+     "none": {
+      "pass_pct": 12.1,
+      "first_payout_pct": 3.1,
+      "back_per_dollar": 0.67
+     }
+    }
+   }
+  },
+  {
+   "id": "hyrotrader-core-5k",
+   "name": "HyroTrader Core 5K (crypto)",
+   "kind": "crypto prop",
+   "price_usd": 19,
+   "fees_note": "One time. Trading fees not published, 0.055% a trade assumed",
+   "target_usd": 500,
+   "max_loss_usd": 250,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 25.8,
+   "first_payout_pct": 12.5,
+   "days_med": 11,
+   "back_per_dollar": 2.37,
+   "verdict": "watch",
+   "why": "Cheap enough that even coin flips look good on paper. That is the warning: its terms let it cut size and payouts for gambling-style trading, and it can refuse to fund. We have no Bitcoin rule that wins.",
+   "source": [
+    {
+     "t": "Terms",
+     "u": "https://www.hyrotrader.com/terms-and-conditions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Bots",
+     "u": "https://www.hyrotrader.com/faq/getting-started/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Price",
+     "u": "https://www.hyrotrader.com/discount-code/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "method": "coin-flip bets, no edge"
+  },
+  {
+   "id": "vanta-5k-60",
+   "name": "Vanta 5K, 60% split (crypto)",
+   "kind": "crypto prop",
+   "price_usd": 24.75,
+   "fees_note": "One time, no fee on index trades",
+   "target_usd": 500,
+   "max_loss_usd": 250,
+   "bots": "yes",
+   "us": "no",
+   "pass_pct": 29.4,
+   "first_payout_pct": 15.9,
+   "days_med": 16,
+   "back_per_dollar": 1.68,
+   "verdict": "watch",
+   "why": "Looks good with coin flips only. The firm does not say whether US people may join. No rule of ours wins there.",
+   "source": [
+    {
+     "t": "Site",
+     "u": "https://www.vantatrading.io/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "method": "coin-flip bets, no edge",
+   "us_note": "not stated by the firm, so treated as no"
+  },
+  {
+   "id": "fundednext-flex-50k",
+   "name": "FundedNext Flex 50K",
+   "kind": "futures prop",
+   "price_usd": 74.99,
+   "fees_note": "One time, no activation. $74.99 for the first two, then $84.99",
+   "target_usd": 2500,
+   "max_loss_usd": 1500,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 22.8,
+   "first_payout_pct": 11.9,
+   "days_med": 96,
+   "back_per_dollar": 1.6,
+   "verdict": "watch",
+   "why": "Second best bet and the most likely to pay a first time. Slow: about five months to a pass. Bots and the same bot at other firms allowed in writing. Some 2026 complaints about refused payouts.",
+   "source": [
+    {
+     "t": "Rules and price",
+     "u": "https://helpfutures.fundednext.com/en/articles/18732222-fundednext-futures-flex",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Bots",
+     "u": "https://helpfutures.fundednext.com/en/articles/14298560",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Countries",
+     "u": "https://helpfutures.fundednext.com/en/articles/17228971",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 52.3,
+      "first_payout_pct": 37.1,
+      "back_per_dollar": 5.42
+     },
+     "half": {
+      "pass_pct": 31.4,
+      "first_payout_pct": 17.5,
+      "back_per_dollar": 2.04
+     },
+     "none": {
+      "pass_pct": 15.6,
+      "first_payout_pct": 6.7,
+      "back_per_dollar": 0.65
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 37.3,
+      "first_payout_pct": 21.6,
+      "back_per_dollar": 3.59
+     },
+     "half": {
+      "pass_pct": 22.8,
+      "first_payout_pct": 11.9,
+      "back_per_dollar": 1.6
+     },
+     "none": {
+      "pass_pct": 13.5,
+      "first_payout_pct": 5.4,
+      "back_per_dollar": 0.7
+     }
+    }
+   }
+  },
+  {
+   "id": "myfundedperps-elite-5k",
+   "name": "MyFundedPerps Elite 5K (crypto)",
+   "kind": "crypto prop",
+   "price_usd": 43,
+   "fees_note": "One time, 0.0025% a trade on indices",
+   "target_usd": 500,
+   "max_loss_usd": 250,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 29.4,
+   "first_payout_pct": 15.9,
+   "days_med": 16,
+   "back_per_dollar": 1.29,
+   "verdict": "watch",
+   "why": "From the MFFU team, paying only since September. US is not on its banned list but it never says yes. Our Nasdaq trades are too big for its $150 day limit: about 12 to 35 cents back per $1.",
+   "source": [
+    {
+     "t": "FAQ",
+     "u": "https://myfundedperpetuals.com/faq",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Payout count",
+     "u": "https://damnpropfirms.com/perpetual-futures-prop-firms/my-funded-perps/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "method": "coin-flip bets, no edge"
+  },
+  {
+   "id": "mffu-builder-25k",
+   "name": "MFFU Builder 25K",
+   "kind": "futures prop",
+   "price_usd": 63,
+   "fees_note": "One time, no activation. $63 with code CLUB",
+   "target_usd": 1500,
+   "max_loss_usd": 1000,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 28.7,
+   "first_payout_pct": 6.6,
+   "days_med": 27,
+   "back_per_dollar": 1.06,
+   "verdict": "watch",
+   "why": "Just breaks even at half our edge on days like the last two years. Runs on the setup you already have.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.myfundedfutures.com/en/articles/17036130-builder-plan-25k-a-comprehensive-look",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Prices",
+     "u": "https://myfundedfutures.com",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 49.3,
+      "first_payout_pct": 24.1,
+      "back_per_dollar": 4.71
+     },
+     "half": {
+      "pass_pct": 35.5,
+      "first_payout_pct": 11.8,
+      "back_per_dollar": 1.8
+     },
+     "none": {
+      "pass_pct": 23.5,
+      "first_payout_pct": 4.9,
+      "back_per_dollar": 0.57
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 37.3,
+      "first_payout_pct": 11.9,
+      "back_per_dollar": 2.25
+     },
+     "half": {
+      "pass_pct": 28.7,
+      "first_payout_pct": 6.6,
+      "back_per_dollar": 1.06
+     },
+     "none": {
+      "pass_pct": 22.7,
+      "first_payout_pct": 3.6,
+      "back_per_dollar": 0.51
+     }
+    }
+   }
+  },
+  {
+   "id": "mffu-builder-50k",
+   "name": "MFFU Builder 50K",
+   "kind": "futures prop",
+   "price_usd": 91.8,
+   "fees_note": "One time, no activation. $91.80 with code CLUB",
+   "target_usd": 3000,
+   "max_loss_usd": 2000,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 34.1,
+   "first_payout_pct": 7.2,
+   "days_med": 102,
+   "back_per_dollar": 1.04,
+   "verdict": "watch",
+   "why": "Easier to pass, slower to pay. About even at half our edge.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.myfundedfutures.com/en/articles/14290805-builder-plan-50k-a-comprehensive-guide",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Prices",
+     "u": "https://myfundedfutures.com",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 59.5,
+      "first_payout_pct": 18.9,
+      "back_per_dollar": 2.39
+     },
+     "half": {
+      "pass_pct": 37.1,
+      "first_payout_pct": 7.0,
+      "back_per_dollar": 0.75
+     },
+     "none": {
+      "pass_pct": 19.6,
+      "first_payout_pct": 1.7,
+      "back_per_dollar": 0.19
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 49.3,
+      "first_payout_pct": 16.2,
+      "back_per_dollar": 2.43
+     },
+     "half": {
+      "pass_pct": 34.1,
+      "first_payout_pct": 7.2,
+      "back_per_dollar": 1.04
+     },
+     "none": {
+      "pass_pct": 21.0,
+      "first_payout_pct": 3.0,
+      "back_per_dollar": 0.42
+     }
+    }
+   }
+  },
+  {
+   "id": "topstep-starter",
+   "name": "Topstep Starter Challenge",
+   "kind": "futures prop",
+   "price_usd": 10,
+   "fees_note": "$10 once. Two free restarts. A bot needs their API, $14.50 to $29 a month, which eats the prize",
+   "target_usd": 100,
+   "max_loss_usd": 100,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 44.0,
+   "first_payout_pct": 7.9,
+   "days_med": 4,
+   "back_per_dollar": 0.79,
+   "verdict": "watch",
+   "why": "Make $100 twice, get $100, account closes. Only for people who never paid Topstep. Placing trades by hand it costs a coffee; one prize, no future.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.topstep.com/en/articles/18482122",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Bots",
+     "u": "https://help.topstep.com/en/articles/11187768",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 63.6,
+      "first_payout_pct": 17.3,
+      "back_per_dollar": 1.73
+     },
+     "half": {
+      "pass_pct": 59.9,
+      "first_payout_pct": 14.7,
+      "back_per_dollar": 1.47
+     },
+     "none": {
+      "pass_pct": 56.1,
+      "first_payout_pct": 12.8,
+      "back_per_dollar": 1.28
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 47.9,
+      "first_payout_pct": 9.5,
+      "back_per_dollar": 0.95
+     },
+     "half": {
+      "pass_pct": 44.0,
+      "first_payout_pct": 7.9,
+      "back_per_dollar": 0.79
+     },
+     "none": {
+      "pass_pct": 40.8,
+      "first_payout_pct": 6.6,
+      "back_per_dollar": 0.66
+     }
+    }
+   }
+  },
+  {
+   "id": "cme-challenge",
+   "name": "CME trading challenge (free)",
+   "kind": "futures prop",
+   "price_usd": 0,
+   "fees_note": "Free, play money",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "unclear",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "watch",
+   "why": "Last January paid $2,500 for first and prizes to place 15. The January 2027 dates are not out. Bot rule unknown, entrants unknown.",
+   "source": [
+    {
+     "t": "Last January",
+     "u": "https://www.cmegroup.com/futures_challenge/challenges/1430/landing",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "id": "tbill",
+   "name": "Treasury bills, 13 weeks",
+   "kind": "own money",
+   "price_usd": 100,
+   "fees_note": "No fees at TreasuryDirect",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "watch",
+   "why": "The zero-risk line: 4.47% a year. $500 earns about $1.90 a month.",
+   "source": [
+    {
+     "t": "Treasury rates",
+     "u": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates&field_tdr_date_value=2026",
+     "checked": "2026-12-28"
+    }
+   ],
+   "usd_month_on_500": 1.86
+  },
+  {
+   "id": "nnq-500",
+   "name": "E-nano Nasdaq (NNQ), $500 of your own",
+   "kind": "own money",
+   "price_usd": 500,
+   "fees_note": "$0.88 a trade at NinjaTrader, $20 day margin",
+   "target_usd": null,
+   "max_loss_usd": 500,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "watch",
+   "why": "New since August: one tenth of a micro. Our rule would make about $9 a month as tested and lose about $3 at half its edge, because fees eat it. Only good as cheap practice with real fills.",
+   "source": [
+    {
+     "t": "Fees",
+     "u": "https://www.ninjatrader.com/pricing/commissions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Contract",
+     "u": "https://ninjatrader.com/futures/futures-contracts/e-nano/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Margin",
+     "u": "https://ninjatrader.com/pricing/margins/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "ruin_pct": 15.1,
+   "usd_month": -3.47
+  },
+  {
+   "id": "kraken-draw",
+   "name": "Kraken new customer Bitcoin draw",
+   "kind": "bitcoin",
+   "price_usd": 100,
+   "fees_note": "$100 stays yours, one crypto trade of $100",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "watch",
+   "why": "A draw: $5 to $100 in Bitcoin, average $15. Not in ME, NY, WA, FL. Needs a partner link.",
+   "source": [
+    {
+     "t": "Promotions",
+     "u": "https://www.kraken.com/legal/promotions",
+     "checked": "2026-12-28"
+    }
+   ],
+   "sure_usd": 5
+  },
+  {
+   "id": "bank-direct",
+   "name": "Bank bonus for a pay cheque deposit",
+   "kind": "own money",
+   "price_usd": 0,
+   "fees_note": "Monthly fee unless you keep the deposits coming",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "watch",
+   "why": "Chase about $400 for $1,000 of pay deposits by Jan 27, Wells Fargo about $500 by Jan 12. Needs real pay deposits. Read on a list site, confirm at the bank.",
+   "source": [
+    {
+     "t": "Bonus list",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "id": "topstep-25k-static",
+   "name": "Topstep 25K Static",
+   "kind": "futures prop",
+   "price_usd": 75,
+   "fees_note": "$75 once, 90 days. A bot needs their API on top",
+   "target_usd": 2000,
+   "max_loss_usd": 1000,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 10.7,
+   "first_payout_pct": 5.0,
+   "days_med": 41,
+   "back_per_dollar": 0.64,
+   "verdict": "skip",
+   "why": "Too high a target for the time allowed.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.topstep.com/en/articles/15520357-topstep-labs",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 18.0,
+      "first_payout_pct": 13.7,
+      "back_per_dollar": 2.25
+     },
+     "half": {
+      "pass_pct": 11.2,
+      "first_payout_pct": 7.2,
+      "back_per_dollar": 0.79
+     },
+     "none": {
+      "pass_pct": 7.1,
+      "first_payout_pct": 3.6,
+      "back_per_dollar": 0.3
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 15.1,
+      "first_payout_pct": 8.4,
+      "back_per_dollar": 1.42
+     },
+     "half": {
+      "pass_pct": 10.7,
+      "first_payout_pct": 5.0,
+      "back_per_dollar": 0.64
+     },
+     "none": {
+      "pass_pct": 7.2,
+      "first_payout_pct": 2.9,
+      "back_per_dollar": 0.31
+     }
+    }
+   }
+  },
+  {
+   "id": "mffu-signature-5k",
+   "name": "MFFU Signature 5K",
+   "kind": "futures prop",
+   "price_usd": 62.5,
+   "fees_note": "One time, $62.50",
+   "target_usd": 500,
+   "max_loss_usd": 250,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 21.6,
+   "first_payout_pct": 7.8,
+   "days_med": 6,
+   "back_per_dollar": 0.61,
+   "verdict": "skip",
+   "why": "Easy payouts, but the $250 limit dies in a few normal losing trades.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.myfundedfutures.com/en/articles/18543937",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 35.0,
+      "first_payout_pct": 18.9,
+      "back_per_dollar": 1.41
+     },
+     "half": {
+      "pass_pct": 28.5,
+      "first_payout_pct": 13.7,
+      "back_per_dollar": 0.96
+     },
+     "none": {
+      "pass_pct": 23.0,
+      "first_payout_pct": 10.4,
+      "back_per_dollar": 0.68
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 24.7,
+      "first_payout_pct": 9.8,
+      "back_per_dollar": 0.71
+     },
+     "half": {
+      "pass_pct": 21.6,
+      "first_payout_pct": 7.8,
+      "back_per_dollar": 0.61
+     },
+     "none": {
+      "pass_pct": 18.1,
+      "first_payout_pct": 6.1,
+      "back_per_dollar": 0.44
+     }
+    }
+   }
+  },
+  {
+   "id": "topstep-5k",
+   "name": "Topstep 5K special",
+   "kind": "futures prop",
+   "price_usd": 79,
+   "fees_note": "$79 once. A bot needs their API on top",
+   "target_usd": 600,
+   "max_loss_usd": 300,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 22.5,
+   "first_payout_pct": 9.0,
+   "days_med": 8,
+   "back_per_dollar": 0.59,
+   "verdict": "skip",
+   "why": "Nice rules, but the $300 limit is too tight for 1 micro.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.topstep.com/en/articles/15520357-topstep-labs",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 38.0,
+      "first_payout_pct": 21.8,
+      "back_per_dollar": 1.61
+     },
+     "half": {
+      "pass_pct": 29.5,
+      "first_payout_pct": 15.3,
+      "back_per_dollar": 1.0
+     },
+     "none": {
+      "pass_pct": 23.5,
+      "first_payout_pct": 11.3,
+      "back_per_dollar": 0.67
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 27.3,
+      "first_payout_pct": 11.7,
+      "back_per_dollar": 0.85
+     },
+     "half": {
+      "pass_pct": 22.5,
+      "first_payout_pct": 9.0,
+      "back_per_dollar": 0.59
+     },
+     "none": {
+      "pass_pct": 19.5,
+      "first_payout_pct": 7.5,
+      "back_per_dollar": 0.46
+     }
+    }
+   }
+  },
+  {
+   "id": "topstep-1500",
+   "name": "Topstep $1.5K Challenge",
+   "kind": "futures prop",
+   "price_usd": 99,
+   "fees_note": "$99 once. A bot needs their API, $14.50 to $29 a month more",
+   "target_usd": 1500,
+   "max_loss_usd": 500,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 19.7,
+   "first_payout_pct": 3.7,
+   "days_med": 25,
+   "back_per_dollar": 0.56,
+   "verdict": "skip",
+   "why": "Make $1,500 twice with a $500 limit. About 4 to 5 in 100 get there.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.topstep.com/en/articles/18466040",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Bots",
+     "u": "https://help.topstep.com/en/articles/11187768",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 30.1,
+      "first_payout_pct": 9.3,
+      "back_per_dollar": 1.4
+     },
+     "half": {
+      "pass_pct": 21.5,
+      "first_payout_pct": 5.1,
+      "back_per_dollar": 0.77
+     },
+     "none": {
+      "pass_pct": 14.7,
+      "first_payout_pct": 2.4,
+      "back_per_dollar": 0.37
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 25.2,
+      "first_payout_pct": 6.2,
+      "back_per_dollar": 0.94
+     },
+     "half": {
+      "pass_pct": 19.7,
+      "first_payout_pct": 3.7,
+      "back_per_dollar": 0.56
+     },
+     "none": {
+      "pass_pct": 15.5,
+      "first_payout_pct": 2.4,
+      "back_per_dollar": 0.37
+     }
+    }
+   }
+  },
+  {
+   "id": "daytraders-static-25k",
+   "name": "DayTraders Static 25K",
+   "kind": "futures prop",
+   "price_usd": 45,
+   "fees_note": "$40 plus $5 activation",
+   "target_usd": 2500,
+   "max_loss_usd": 750,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 23.5,
+   "first_payout_pct": 2.5,
+   "days_med": 88,
+   "back_per_dollar": 0.56,
+   "verdict": "skip",
+   "why": "Needs $2,100 of profit before the first payout with a $750 limit. Only a review site says bots are fine.",
+   "source": [
+    {
+     "t": "Payout rules",
+     "u": "https://daytraders.com/help/articles/17684719-static-payouts",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Prices",
+     "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 49.5,
+      "first_payout_pct": 12.7,
+      "back_per_dollar": 2.87
+     },
+     "half": {
+      "pass_pct": 31.4,
+      "first_payout_pct": 4.1,
+      "back_per_dollar": 0.9
+     },
+     "none": {
+      "pass_pct": 16.3,
+      "first_payout_pct": 0.9,
+      "back_per_dollar": 0.22
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 34.8,
+      "first_payout_pct": 5.7,
+      "back_per_dollar": 1.31
+     },
+     "half": {
+      "pass_pct": 23.5,
+      "first_payout_pct": 2.5,
+      "back_per_dollar": 0.56
+     },
+     "none": {
+      "pass_pct": 14.3,
+      "first_payout_pct": 0.7,
+      "back_per_dollar": 0.15
+     }
+    }
+   }
+  },
+  {
+   "id": "fundednext-rapidpro-25k-dll",
+   "name": "FundedNext Rapid Pro 25K (daily limit)",
+   "kind": "futures prop",
+   "price_usd": 44.99,
+   "fees_note": "One time, $44.99 first buy, then $54.99",
+   "target_usd": 1500,
+   "max_loss_usd": 1000,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 24.6,
+   "first_payout_pct": 3.4,
+   "days_med": 29,
+   "back_per_dollar": 0.5,
+   "verdict": "skip",
+   "why": "Cheapest full account, but payouts are capped at $600 and the best-day rule bites.",
+   "source": [
+    {
+     "t": "Prices",
+     "u": "https://helpfutures.fundednext.com/en/articles/17228899-what-are-the-available-account-sizes-and-their-prices-in-fundednext-futures",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 47.3,
+      "first_payout_pct": 21.1,
+      "back_per_dollar": 3.86
+     },
+     "half": {
+      "pass_pct": 32.5,
+      "first_payout_pct": 8.8,
+      "back_per_dollar": 1.36
+     },
+     "none": {
+      "pass_pct": 21.4,
+      "first_payout_pct": 3.6,
+      "back_per_dollar": 0.47
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 32.8,
+      "first_payout_pct": 7.7,
+      "back_per_dollar": 1.2
+     },
+     "half": {
+      "pass_pct": 24.6,
+      "first_payout_pct": 3.4,
+      "back_per_dollar": 0.5
+     },
+     "none": {
+      "pass_pct": 19.4,
+      "first_payout_pct": 1.7,
+      "back_per_dollar": 0.24
+     }
+    }
+   }
+  },
+  {
+   "id": "tradeday-quickpay-25k",
+   "name": "TradeDay Quick Pay 25K",
+   "kind": "futures prop",
+   "price_usd": 49,
+   "fees_note": "One time, $49 with SALE60 until Jan 1",
+   "target_usd": 1500,
+   "max_loss_usd": 1000,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 12.3,
+   "first_payout_pct": 6.6,
+   "days_med": 90,
+   "back_per_dollar": 0.5,
+   "verdict": "skip",
+   "why": "Keeps half of your payout and the limit follows open profit.",
+   "source": [
+    {
+     "t": "Bots",
+     "u": "https://tradeday.freshdesk.com/support/solutions/articles/103000085101",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Prices",
+     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 37.4,
+      "first_payout_pct": 27.1,
+      "back_per_dollar": 2.66
+     },
+     "half": {
+      "pass_pct": 21.0,
+      "first_payout_pct": 12.7,
+      "back_per_dollar": 1.09
+     },
+     "none": {
+      "pass_pct": 9.6,
+      "first_payout_pct": 5.4,
+      "back_per_dollar": 0.38
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 21.2,
+      "first_payout_pct": 12.1,
+      "back_per_dollar": 1.04
+     },
+     "half": {
+      "pass_pct": 12.3,
+      "first_payout_pct": 6.6,
+      "back_per_dollar": 0.5
+     },
+     "none": {
+      "pass_pct": 6.9,
+      "first_payout_pct": 3.3,
+      "back_per_dollar": 0.24
+     }
+    }
+   }
+  },
+  {
+   "id": "tradeify-gauntlet-10k",
+   "name": "Tradeify Growth Gauntlet 10K",
+   "kind": "futures prop",
+   "price_usd": 32,
+   "fees_note": "One time, $32",
+   "target_usd": 1000,
+   "max_loss_usd": 600,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": 21.1,
+   "first_payout_pct": 2.1,
+   "days_med": 14,
+   "back_per_dollar": 0.48,
+   "verdict": "skip",
+   "why": "Bans a bot that also runs at another firm. Ours does.",
+   "source": [
+    {
+     "t": "Bot rule",
+     "u": "https://intercom.help/tradeify/en/articles/10468318-guidelines-for-traders",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 36.2,
+      "first_payout_pct": 11.0,
+      "back_per_dollar": 3.44
+     },
+     "half": {
+      "pass_pct": 26.1,
+      "first_payout_pct": 4.4,
+      "back_per_dollar": 1.09
+     },
+     "none": {
+      "pass_pct": 19.4,
+      "first_payout_pct": 2.0,
+      "back_per_dollar": 0.38
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 27.3,
+      "first_payout_pct": 4.1,
+      "back_per_dollar": 1.1
+     },
+     "half": {
+      "pass_pct": 21.1,
+      "first_payout_pct": 2.1,
+      "back_per_dollar": 0.48
+     },
+     "none": {
+      "pass_pct": 17.1,
+      "first_payout_pct": 1.0,
+      "back_per_dollar": 0.19
+     }
+    }
+   }
+  },
+  {
+   "id": "topstep-500",
+   "name": "Topstep $500 Challenge",
+   "kind": "futures prop",
+   "price_usd": 49,
+   "fees_note": "$49 once. A bot needs their API on top",
+   "target_usd": 500,
+   "max_loss_usd": 200,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": 17.7,
+   "first_payout_pct": 3.4,
+   "days_med": 5,
+   "back_per_dollar": 0.35,
+   "verdict": "skip",
+   "why": "The limit of $200 is about two of our losing trades.",
+   "source": [
+    {
+     "t": "Rules",
+     "u": "https://help.topstep.com/en/articles/18466040",
+     "checked": "2026-12-28"
+    }
+   ],
+   "three_ways": {
+    "all": {
+     "full": {
+      "pass_pct": 28.9,
+      "first_payout_pct": 8.0,
+      "back_per_dollar": 0.81
+     },
+     "half": {
+      "pass_pct": 23.6,
+      "first_payout_pct": 5.5,
+      "back_per_dollar": 0.56
+     },
+     "none": {
+      "pass_pct": 19.4,
+      "first_payout_pct": 3.9,
+      "back_per_dollar": 0.39
+     }
+    },
+    "2025-26": {
+     "full": {
+      "pass_pct": 20.1,
+      "first_payout_pct": 3.9,
+      "back_per_dollar": 0.4
+     },
+     "half": {
+      "pass_pct": 17.7,
+      "first_payout_pct": 3.4,
+      "back_per_dollar": 0.35
+     },
+     "none": {
+      "pass_pct": 15.1,
+      "first_payout_pct": 2.4,
+      "back_per_dollar": 0.24
+     }
+    }
+   }
+  },
+  {
+   "id": "mnq-500",
+   "name": "Micro Nasdaq (MNQ), $500 of your own",
+   "kind": "own money",
+   "price_usd": 500,
+   "fees_note": "$1.90 a trade, $100 day margin",
+   "target_usd": null,
+   "max_loss_usd": 500,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "skip",
+   "why": "The broker lets you, the maths does not: about 86 in 100 are wiped out within a year at half our edge. Our worst drop was $2,355.",
+   "source": [
+    {
+     "t": "Margin",
+     "u": "https://ninjatrader.com/pricing/margins/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Fees",
+     "u": "https://www.ninjatrader.com/pricing/commissions/",
+     "checked": "2026-12-28"
+    }
+   ],
+   "ruin_pct": 86.3,
+   "usd_month": 15.33
+  },
+  {
+   "id": "btc-carry",
+   "name": "Bitcoin carry: hold coin, short the future",
+   "kind": "bitcoin",
+   "price_usd": 617,
+   "fees_note": "Fees both sides plus margin. One pair needs about $617, so $500 cannot do it",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "yes",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "skip",
+   "why": "Paid $2.30 then $1.54 a month per $500 in the two halves tested. A Treasury bill paid $1.69 then $1.62 with no work.",
+   "source": [
+    {
+     "t": "Prices",
+     "u": "https://api.coinbase.com/api/v3/brokerage/market/products/BIP-20DEC30-CDE",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "US perps",
+     "u": "https://help.coinbase.com/coinbase/derivatives/us-perpetual-futures-overview",
+     "checked": "2026-12-28"
+    }
+   ],
+   "usd_month_on_500": 1.54
+  },
+  {
+   "id": "usdc-yield",
+   "name": "Dollar coins (USDC) that pay interest",
+   "kind": "bitcoin",
+   "price_usd": 500,
+   "fees_note": "Coinbase pays 3.90%, only with a $4.99 a month plan",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "skip",
+   "why": "The plan costs more than $500 earns, and it pays less than Treasury bills. No insurance.",
+   "source": [
+    {
+     "t": "USDC",
+     "u": "https://www.coinbase.com/usdc",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "id": "home-mining",
+   "name": "Mining Bitcoin at home",
+   "kind": "bitcoin",
+   "price_usd": 125,
+   "fees_note": "Power at 18.64 cents a unit",
+   "target_usd": null,
+   "max_loss_usd": null,
+   "bots": "no",
+   "us": "yes",
+   "pass_pct": null,
+   "first_payout_pct": null,
+   "days_med": null,
+   "back_per_dollar": null,
+   "verdict": "skip",
+   "why": "The $125 machine loses about $1.56 a month after power, the $899 one about $81. It never pays itself back.",
+   "source": [
+    {
+     "t": "hashprice",
+     "u": "https://hashrateindex.com/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "roundup",
+     "u": "https://hashrateindex.com/blog/hashrate-index-roundup-december-21-2026/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "EIA table 5.3",
+     "u": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3",
+     "checked": "2026-12-28"
+    }
+   ],
+   "usd_month": -1.56
+  }
+ ]
+}

@@ -23,3 +23,8 @@
 
 **Addendum 1 (22:50 ET, before its run).** Found while reading brokers: CME listed E-nano Nasdaq futures (NNQ, $0.20 a point = one tenth of MNQ) on Aug 24 2026, and spot-quoted QNDX ($0.10 a point). So 1/10 size IS tradable.
 Run B again with the real fee per contract (NinjaTrader free plan and Interactive Brokers) for 1 NNQ and 1 QNDX, same slippage in points as MNQ (kind to it: the tick is bigger). Pass = money left after fees at half the edge, all days and 2025-26.
+
+**Addendum 2 (12-28 23:00 ET, rules read, before the account runs).** Accounts, prices and rules: accounts.json. Every account three ways (as tested / half / no edge); half is the one to plan on.
+Choices made now: first payout asked at the firm's minimum, later ones at least one loss-limit or the minimum; where the firm has no buffer, half the loss limit stays in the account above the floor; unknown daily-limit type = pause; targets count on closed trades.
+Topstep Challenge = two rounds with a static limit, 63 sessions a round, fixed payout; Starter has 2 free resets in round 1. A bot there needs Topstep's own API ($14.50 to $29 a month): shown by hand and with $14.50.
+Crypto firms also list a Nasdaq perp: same trades at 1 MNQ size with the firm's fee instead of ours, spread unknown = only a rough guide. Their main table is coin-flip bets (1 a day, win = loss, sizes 1/5, 2/5, 1/2 and all of the loss limit where the daily limit allows).

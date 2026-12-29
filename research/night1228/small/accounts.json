@@ -1,1 +1,388 @@
-[{"id":"mffu-builder-25k","price":63,"target":1500,"max_loss":1000,"trail":"eod","lock":100,"dll":600,"dll_hard":false,"cons_eval":null,"min_days":1,"payout":{"buffer":1100,"min":250,"max":[1000],"split":0.8,"days":2,"cons":0.5,"count":5}}]
+[
+ {
+  "id": "mffu-builder-25k",
+  "price": 63,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "buffer": 1100,
+   "min": 250,
+   "max": [
+    1000
+   ],
+   "split": 0.8,
+   "days": 2,
+   "cons": 0.5,
+   "count": 5
+  },
+  "dll": 600
+ },
+ {
+  "id": "mffu-builder-50k",
+  "price": 91.8,
+  "target": 3000,
+  "max_loss": 2000,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "buffer": 2100,
+   "min": 500,
+   "max": [
+    2000
+   ],
+   "split": 0.8,
+   "days": 2,
+   "cons": 0.5,
+   "count": 5
+  },
+  "dll": 1000
+ },
+ {
+  "id": "mffu-signature-5k",
+  "price": 62.5,
+  "target": 500,
+  "max_loss": 250,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": [
+    100,
+    250
+   ],
+   "max": [
+    5000
+   ],
+   "split": 0.8,
+   "count": 5
+  }
+ },
+ {
+  "id": "lucid-flex-25k-dll",
+  "price": 53,
+  "target": 1250,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "win_days": 5,
+   "win_min": 100,
+   "min": 500,
+   "max": [
+    1000
+   ],
+   "pct": 0.5,
+   "split": 0.9,
+   "count": 5,
+   "floor_after": 100
+  },
+  "dll": 600,
+  "cons_eval": 0.4,
+  "min_days": 3
+ },
+ {
+  "id": "fundednext-rapidpro-25k-dll",
+  "price": 44.99,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "cycle": 500,
+   "days": 3,
+   "min": 250,
+   "max": [
+    600,
+    600,
+    600,
+    850,
+    850
+   ],
+   "split": 0.9,
+   "cons": 0.4,
+   "count": 5,
+   "keep": 500
+  },
+  "dll": 500
+ },
+ {
+  "id": "fundednext-rapidpro-25k",
+  "price": 64.99,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "cycle": 500,
+   "days": 3,
+   "min": 250,
+   "max": [
+    600,
+    600,
+    600,
+    850,
+    850
+   ],
+   "split": 0.9,
+   "cons": 0.4,
+   "count": 5,
+   "keep": 500
+  }
+ },
+ {
+  "id": "fundednext-flex-50k",
+  "price": 74.99,
+  "target": 2500,
+  "max_loss": 1500,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "win_days": 5,
+   "win_min": 200,
+   "min": 250,
+   "max": [
+    1500
+   ],
+   "pct": 0.5,
+   "split": 0.95,
+   "count": 5,
+   "floor_after": 100,
+   "cycle": 500
+  },
+  "cons_eval": 0.4,
+  "cons_of_target": true,
+  "min_days": 3
+ },
+ {
+  "id": "topstep-starter",
+  "price": 10,
+  "target": 100,
+  "max_loss": 100,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": 100,
+   "max": [
+    100
+   ],
+   "split": 1.0,
+   "count": 1,
+   "days_limit": 63
+  },
+  "resets": 2,
+  "eval_days": 63
+ },
+ {
+  "id": "topstep-starter-bot",
+  "price": 10,
+  "target": 100,
+  "max_loss": 100,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": 100,
+   "max": [
+    100
+   ],
+   "split": 1.0,
+   "count": 1,
+   "days_limit": 63
+  },
+  "resets": 2,
+  "eval_days": 63,
+  "api": 14.5
+ },
+ {
+  "id": "topstep-500",
+  "price": 49,
+  "target": 500,
+  "max_loss": 200,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": 500,
+   "max": [
+    500
+   ],
+   "split": 1.0,
+   "count": 1,
+   "days_limit": 63
+  },
+  "eval_days": 63
+ },
+ {
+  "id": "topstep-1500",
+  "price": 99,
+  "target": 1500,
+  "max_loss": 500,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": 1500,
+   "max": [
+    1500
+   ],
+   "split": 1.0,
+   "count": 1,
+   "days_limit": 63
+  },
+  "eval_days": 63
+ },
+ {
+  "id": "topstep-5k",
+  "price": 79,
+  "target": 600,
+  "max_loss": 300,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": [
+    125,
+    300
+   ],
+   "max": [
+    50000
+   ],
+   "split": 0.8
+  }
+ },
+ {
+  "id": "topstep-25k-static",
+  "price": 75,
+  "target": 2000,
+  "max_loss": 1000,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "win_days": 5,
+   "win_min": 150,
+   "min": 125,
+   "max": [
+    4000
+   ],
+   "pct": 0.5,
+   "split": 0.9,
+   "floor_after": 0
+  },
+  "dll": 500,
+  "cons_eval": 0.55,
+  "cons_of_target": true,
+  "min_days": 2,
+  "eval_days": 63
+ },
+ {
+  "id": "tradeday-quickpay-25k",
+  "price": 49,
+  "target": 1500,
+  "max_loss": 1000,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "min": 250,
+   "max": [
+    1000000000.0
+   ],
+   "win_days": 1,
+   "split": 0.5,
+   "keep": 500
+  },
+  "cons_eval": 0.3,
+  "min_days": 5,
+  "funded": {
+   "trail": "intraday",
+   "payout": {
+    "min": 250,
+    "max": [
+     1000000000.0
+    ],
+    "win_days": 1,
+    "split": 0.5,
+    "keep": 500
+   }
+  }
+ },
+ {
+  "id": "daytraders-static-25k",
+  "price": 45,
+  "target": 2500,
+  "max_loss": 750,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "buffer": 1600,
+   "win_days": 8,
+   "win_min": 100,
+   "min": 500,
+   "max": [
+    1000
+   ],
+   "cons": 0.3,
+   "split": 1.0
+  },
+  "cons_eval": 0.5,
+  "min_days": 2
+ },
+ {
+  "id": "tradeify-gauntlet-10k",
+  "price": 32,
+  "target": 1000,
+  "max_loss": 600,
+  "trail": "eod",
+  "lock": 100,
+  "payout": {
+   "buffer": 1000,
+   "min": 100,
+   "max": [
+    500
+   ],
+   "cons": 0.4,
+   "split": 0.9,
+   "count": 5
+  },
+  "dll": 300
+ },
+ {
+  "id": "myfundedperps-elite-5k",
+  "price": 43,
+  "target": 500,
+  "max_loss": 250,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": [
+    50,
+    250
+   ],
+   "max": [
+    25000
+   ],
+   "split": 0.8
+  },
+  "dll": 150,
+  "dll_hard": true,
+  "extra_fee": 0.9
+ },
+ {
+  "id": "vanta-5k",
+  "price": 24.75,
+  "target": 500,
+  "max_loss": 250,
+  "trail": "static",
+  "lock": 100,
+  "payout": {
+   "min": [
+    50,
+    250
+   ],
+   "max": [
+    25000
+   ],
+   "split": 0.6,
+   "days": 3
+  },
+  "dll": 150,
+  "dll_hard": true,
+  "extra_fee": 0
+ }
+]
