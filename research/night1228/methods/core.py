@@ -116,7 +116,8 @@ def mask(B, a, z):
 
 def table(B, T, v):
     """Per span: trades, trades a week, win %, PF, net $, $ a month (21 sessions), worst drop, t of the daily $."""
-    D = daily(B, T, v); ks = np.array([t["k"] for t in T], int); v = np.asarray(v, float); out = {}
+    v = np.asarray(v, float); D = daily(B, T, v); o = sorted(range(len(T)), key=lambda i: (T[i]["k"], T[i].get("jx", 0)))   # drops in the order trades closed
+    T, v = [T[i] for i in o], v[o]; ks = np.array([t["k"] for t in T], int); out = {}
     for nm, a, z in SPANS:
         m = mask(B, a, z); nd = int(m.sum())
         if not nd:
