@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Low Sun Detail Studio: paint correction and ceramic coating in Frederick, Maryland (sample site)</title>
+<meta name="description" content="Sample website. A detailing and ceramic coating studio: slide the light over a black car and watch the swirls turn into a mirror. Prices by size of car, four days, one car at a time.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7'/%3E%3Cpath d='M5 21 27 11' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="anybody.woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=1">
+</head>
+<body>
+<p class="sample">Sample site. Low Sun is an invented studio.</p>
+
+<header class="bar">
+  <a class="mark" href="#top">Low Sun</a>
+  <nav aria-label="Page">
+    <a href="#water">Coating</a><a href="#work">Work</a><a href="#prices">Prices</a><a href="#questions">Questions</a>
+  </nav>
+  <a class="tel" href="tel:+12405550142">(240) 555-0142</a>
+</header>
+
+<main>
+<section class="hero" id="top" aria-label="Slide the light over the car">
+  <picture id="still">
+    <source media="(max-aspect-ratio: 1/1)" srcset="car-p.webp" width="1400" height="1950">
+    <img src="car-w.webp" width="1920" height="1200" alt="A whole black car in a dark studio. One long light draws its lines." fetchpriority="high">
+  </picture>
+  <canvas id="car" tabindex="0" role="img" aria-label="A black car. Slide the long light over the paint with your finger, the mouse or the arrow keys."></canvas>
+  <div class="say">
+    <h1><span class="before">Every swirl shows in the right light.</span><span class="after" id="after" aria-hidden="true">Now the light has nothing to catch.</span></h1>
+  </div>
+  <div class="act">
+    <p class="hint"><i></i><span data-after="Four days in our studio does this">Slide the light across the paint</span></p>
+    <a class="go" href="#book">Book the bay</a>
+  </div>
+</section>
+
+<section class="told">
+  <p class="big">Those hairlines came from car washes. A dirty brush, a dry towel, five years of Saturdays. Nobody sees them in the shade. At six in the evening, with the sun low, they are all you see.</p>
+  <div class="two">
+    <p>We don’t fill them and we don’t hide them. We measure the clear coat, then level it by a few thousandths of a millimeter until the scratches are gone. It takes most of two days on a black car.</p>
+    <p>Then we coat it, so your next five years of Saturdays don’t undo ours.</p>
+  </div>
+</section>
+
+<section class="water" id="water" aria-label="Paint with and without the coating">
+  <div class="pour" data-split style="--x:50%">
+    <img src="bare.webp" width="1600" height="1000" loading="lazy" alt="Water lying flat in wide patches on bare black paint">
+    <div class="over"><img src="beads.webp" width="1600" height="1000" loading="lazy" alt="Water standing in tight round beads on coated black paint"></div>
+    <span class="tag l">Coated</span><span class="tag r">Bare paint</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Slide between coated paint and bare paint">
+  </div>
+  <div class="cap">
+    <h2>Rain lands. It just doesn’t stay.</h2>
+    <p>The coating is a thin layer of glass that bonds to your clear coat. Water stands up on it and rolls off, and takes most of the dirt along. You still wash the car. It takes ten minutes and one bucket.</p>
+  </div>
+</section>
+
+<section class="work" id="work">
+  <h2>Before and after, same car, same light.</h2>
+  <div class="pairs">
+    <figure>
+      <div class="pair" data-split style="--x:50%"><img src="door-after.webp" width="1200" height="882" loading="lazy" alt="The same fender after correction, one clean line of light"><div class="over"><img src="door-before.webp" width="1200" height="882" loading="lazy" alt="A black fender full of swirls around the light"></div><input type="range" min="0" max="100" value="50" aria-label="Slide between before and after, fender"></div>
+      <figcaption><b>Fender, two-step correction.</b> Eleven hours of polishing. Drag the line.</figcaption>
+    </figure>
+    <figure>
+      <div class="pair" data-split style="--x:50%"><img src="wheel-after.webp" width="1000" height="1000" loading="lazy" alt="The same wheel, clean and coated"><div class="over"><img src="wheel-before.webp" width="1000" height="1000" loading="lazy" alt="A wheel brown with brake dust"></div><input type="range" min="0" max="100" value="50" aria-label="Slide between before and after, wheel"></div>
+      <figcaption><b>Front wheel.</b> Brake dust baked on for two winters. Cleaned inside the barrel, then coated.</figcaption>
+    </figure>
+  </div>
+  <p class="slot">These pictures were made for this sample. Your own cars go here.</p>
+</section>
+
+<section class="prices" id="prices">
+  <div class="lead">
+    <h2>Pick the work. The size of the car sets the price.</h2>
+    <div class="size" role="radiogroup" aria-label="Size of your car">
+      <label><input type="radio" name="size" value="0" checked><span>Coupe or sedan</span></label>
+      <label><input type="radio" name="size" value="1"><span>SUV</span></label>
+      <label><input type="radio" name="size" value="2"><span>Truck or van</span></label>
+    </div>
+  </div>
+  <ol class="menu">
+    <li><div><h3>Reset</h3><p>Hand wash, iron and tar taken off, clay, six-month sealant, inside vacuumed and wiped down.</p></div><p class="when">One day</p><p class="cost" data-p="240,290,340">$240</p><a href="#book" data-pick="Reset">Choose Reset</a></li>
+    <li><div><h3>Correction</h3><p>Everything in Reset, then one machine polish. Takes out most light swirls. Right for a car that is driven every day.</p></div><p class="when">Two days</p><p class="cost" data-p="680,790,890">$680</p><a href="#book" data-pick="Correction">Choose Correction</a></li>
+    <li><div><h3>Low Sun</h3><p>Two-step correction and a five-year ceramic coating on paint, glass and wheels. This is the car at the top of the page.</p></div><p class="when">Four days</p><p class="cost" data-p="1480,1690,1880">$1,480</p><a href="#book" data-pick="Low Sun">Choose Low Sun</a></li>
+  </ol>
+  <p class="fine">We look at the paint with you before we start. If a smaller job will do, we say so and you pay for the smaller job.</p>
+</section>
+
+<section class="days">
+  <h2>Four days, one car in the studio.</h2>
+  <ol>
+    <li><b>Monday</b><p>You drop it off by nine. We wash it twice, pull the wheels and measure the paint in forty places.</p></li>
+    <li><b>Tuesday</b><p>The first cut. One panel at a time, under the long light you just moved.</p></li>
+    <li><b>Wednesday</b><p>The finishing polish. The haze goes, and black turns black again.</p></li>
+    <li><b>Thursday</b><p>Coating in the morning, heat lamps after lunch. You pick it up at five, when the sun is low.</p></li>
+  </ol>
+</section>
+
+<section class="near">
+  <div><h2>The studio is in Frederick.</h2><p>By appointment, Monday to Saturday, 8 to 6. We pick up and bring back within 15 miles at no charge: Urbana, Middletown, Walkersville, New Market, Mount Airy.</p></div>
+  <div class="proof"><p>Your reviews go here: three real ones, with first names and their cars.</p></div>
+</section>
+
+<section class="ask" id="questions">
+  <h2>Before you call</h2>
+  <div>
+    <details><summary>Will the swirls come back?</summary><p>Only if they are put back. Skip the brush wash, use a clean mitt and the car stays as it left. We show you how at pickup, and the first wash after coating is free.</p></details>
+    <details><summary>Does a coating stop rock chips?</summary><p>No. It stops water spots, bird mess, road salt and light wash marks. For stone chips you want clear film on the front end, and we will tell you who does that well.</p></details>
+    <details><summary>My car is white. Is it worth it?</summary><p>You will see it less, but you will feel it: a coated white car stops turning yellow around the badges and washes in half the time.</p></details>
+    <details><summary>How long can it wait after new paint?</summary><p>Fresh paint from a body shop needs about 30 days before we polish or coat it. Factory paint is ready the day you drive it home.</p></details>
+    <details><summary>What if it rains on pickup day?</summary><p>Then you get to see it work. The coating needs to stay dry for twelve hours, and it will have had them.</p></details>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="rear-p.webp" width="1100" height="1700"><img src="rear-w.webp" width="1920" height="1200" loading="lazy" alt="The same black car from behind, tail lights on, leaving the studio"></picture>
+  <div class="card">
+    <h2>Pick it up at sunset.</h2>
+    <p class="line">I drive <label><span class="vh">Your car</span><input id="b-car" type="text" placeholder="a black sedan" autocomplete="off" maxlength="40"></label> and I want <label><span class="vh">Service</span><select id="b-what"><option>Reset</option><option>Correction</option><option selected>Low Sun</option></select></label> starting <label><span class="vh">Day</span><select id="b-day"><option>this week</option><option selected>next week</option><option>this month</option></select></label>.</p>
+    <p class="sum" id="b-sum" aria-live="polite"></p>
+    <div class="ways"><a class="go" href="tel:+12405550142">Call (240) 555-0142</a><a class="alt" id="b-text" href="sms:+12405550142">Text this to us</a></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p><b>Low Sun Detail Studio</b><br>Frederick, Maryland. (240) 555-0142</p>
+  <p>Sample website with an invented business, prices and phone number. Car model: “Car Concept” by Eric Chadwick, Darmstadt Graphics Group, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, repainted and re-lit.</p>
+</footer>
+
+<div class="thumb" id="thumb"><a href="tel:+12405550142">Call</a><a class="go" href="#book">Book the bay</a></div>
+<script src="light.js?v=1" defer></script>
+<script src="site.js?v=1" defer></script>
+</body>
+</html>

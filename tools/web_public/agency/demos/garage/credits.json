@@ -1,0 +1,6 @@
+{"credits": [
+  {"what": "Dash, key and brake pictures", "by": "modeled and rendered for this sample", "files": ["dash-w.bin", "dash-p.bin", "dash-w.webp", "dash-p.webp", "clear-w.webp", "clear-p.webp", "brake-new.webp", "brake-worn.webp"]},
+  {"what": "Tool chest, tool cart, tires, lamps, ladder, can and broom, concrete and brick in the bay picture", "title": "Poly Haven models and textures", "source": "https://polyhaven.com", "license": "CC0", "license_url": "https://creativecommons.org/publicdomain/zero/1.0/", "files": ["bay.webp"]},
+  {"what": "Lettering on the page", "title": "B612", "license": "SIL Open Font License 1.1", "files": ["b612.woff2", "b612-bold.woff2", "OFL.txt"]},
+  {"what": "Numbers on the dial", "title": "Barlow Condensed", "license": "SIL Open Font License 1.1", "files": ["dash-w.bin", "dash-p.bin"]}
+]}

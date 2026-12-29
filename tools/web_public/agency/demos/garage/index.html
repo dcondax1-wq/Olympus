@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Plain Answer Auto: car repair in Walkersville, Maryland (sample site)</title>
+<meta name="description" content="Sample website. An auto repair shop that explains itself: turn the key, tap the warning light, get a plain answer. You say yes to every line before we touch it.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#050d0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%230b3339'/%3E%3Cpath d='M9 13h3v-2h7l2 2h2v3h2v-2h2v8h-2v-2h-2v3H13l-3-3H9zM5 14v6M16 8v3M13 8h6' fill='none' stroke='%23ffab2e' stroke-width='1.8'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="b612-bold.woff2" crossorigin>
+<link rel="stylesheet" href="site.css?v=1">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="s-engine" viewBox="0 0 102 102"><path d="M25 40h12v-7h28l7 7h7v8h6v-6h8v30h-8v-7h-6v11H43l-9-9h-9zM12 42v23M12 53.500h13M42 23h19M51.500 23v10"/></symbol>
+  <symbol id="s-oil" viewBox="0 0 102 102"><path d="M25 47h37l8 7 20.500-14 3 4L69 73H25zM40 38h12M46 38v9M25 56 11 50l-2 7 16 9M94 53q5 7 0 10-5-3 0-10"/></symbol>
+  <symbol id="s-temp" viewBox="0 0 102 102"><path d="M51 15v41M54 20h15M54 32h15M54 44h15M11 82q7.500 6 15 0t15 0 15 0 15 0 15 0 7 0M11 64q7 6 13 0t11 0M66 64q7 6 13 0t11 0"/><circle cx="51" cy="60" r="8"/></symbol>
+  <symbol id="s-battery" viewBox="0 0 102 102"><path d="M12 33h78v47H12zM22 24h12v9H22zM67 24h12v9H67zM22 56h18M62 56h18M71 47v18"/></symbol>
+  <symbol id="s-brake" viewBox="0 0 102 102"><circle cx="51" cy="51" r="25"/><path d="M26 81a39 39 0 0 1 0-60M76 21a39 39 0 0 1 0 60M51 36v20M51 64v2"/></symbol>
+  <symbol id="s-tyre" viewBox="0 0 102 102"><path d="M26 69C10 40 28 18 51 18s41 22 25 51l-7 11H33zM35 80v8M46 80v8M57 80v8M68 80v8M51 33v22M51 64v2"/></symbol>
+</defs></svg>
+
+<p class="sample">Sample site. Plain Answer Auto is an invented shop.</p>
+<header class="bar">
+  <a class="mark" href="#top">Plain Answer Auto</a>
+  <nav aria-label="Page"><a href="#lights">Warning lights</a><a href="#ticket">How we price</a><a href="#hours">Hours</a></nav>
+  <a class="tel" href="tel:+13015550167">(301) 555-0167</a>
+</header>
+
+<main>
+<section class="hero" id="top" aria-label="Turn the key and ask about a warning light">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="dash-p.webp" width="1400" height="1950"><img src="dash-w.webp" width="1920" height="1200" alt="A dark blue-green dashboard at night with one big dial and a key in the lock" fetchpriority="high"></picture>
+  <canvas id="dash" aria-hidden="true"></canvas>
+  <h1><span class="q">Turn the key.</span><span class="a">One light stayed on.</span></h1>
+  <div class="spots">
+    <button data-lamp="engine" aria-expanded="false" aria-controls="answer" aria-label="Check engine light"></button>
+    <button data-lamp="oil" aria-expanded="false" aria-controls="answer" aria-label="Oil pressure light"></button>
+    <button data-lamp="temp" aria-expanded="false" aria-controls="answer" aria-label="Engine temperature light"></button>
+    <button data-lamp="battery" aria-expanded="false" aria-controls="answer" aria-label="Battery light"></button>
+    <button data-lamp="brake" aria-expanded="false" aria-controls="answer" aria-label="Brake light"></button>
+    <button data-lamp="tyre" aria-expanded="false" aria-controls="answer" aria-label="Tire pressure light"></button>
+  </div>
+  <button id="key" aria-pressed="false" aria-label="Turn the ignition key"></button>
+  <span class="turn" aria-hidden="true"><svg viewBox="0 0 120 120"><path d="M22 74A42 42 0 0 1 96 42"/><path d="m82 41 15 2 1-15"/></svg></span>
+  <div class="answer" id="answer" role="status" data-level="soon">
+    <h3>Check engine</h3><p class="drive">Steady: drive it, and come in this week. Blinking: ease off and call us.</p><p class="why">Usually a sensor, a spark plug or a loose gas cap.</p>
+    <a class="go" href="tel:+13015550167">Call and ask</a><span class="tip">Tap any other light in the dial</span>
+  </div>
+</section>
+
+<section class="lights" id="lights">
+  <div class="head"><h2>Can I still drive it?</h2><p>That is the first thing everybody asks. Here is what we say on the phone, for free.</p></div>
+  <ul>
+    <li data-light="engine" data-level="soon"><svg><use href="#s-engine"/></svg><h3>Check engine</h3><p class="drive">Steady: drive it, and come in this week. Blinking: ease off and call us.</p><p class="why">Usually a sensor, a spark plug or a loose gas cap.</p></li>
+    <li data-light="tyre" data-level="soon"><svg><use href="#s-tyre"/></svg><h3>Tire pressure</h3><p class="drive">Drive slowly to the next air pump. Fill to the number on the door sticker.</p><p class="why">A cold morning or a nail. A plug takes us 20 minutes.</p></li>
+    <li data-light="battery" data-level="now"><svg><use href="#s-battery"/></svg><h3>Battery</h3><p class="drive">You have about half an hour. Heat and radio off, and come straight here.</p><p class="why">Mostly the alternator or its belt, not the battery.</p></li>
+    <li data-light="brake" data-level="now"><svg><use href="#s-brake"/></svg><h3>Brakes</h3><p class="drive">Check the parking brake first. Still on? Go slowly, leave room, come today.</p><p class="why">Low fluid from worn pads, or a leak. If the pedal feels soft, stop.</p></li>
+    <li data-light="temp" data-level="stop"><svg><use href="#s-temp"/></svg><h3>Engine too hot</h3><p class="drive">Pull over and switch off. Wait 30 minutes and never open the hot cap.</p><p class="why">A hose, the thermostat or the water pump. Cheap now, an engine later.</p></li>
+    <li data-light="oil" data-level="stop"><svg><use href="#s-oil"/></svg><h3>Oil pressure</h3><p class="drive">Stop now and switch off. A few more miles can ruin the engine.</p><p class="why">Low oil or a tired pump. Call us and we send the truck.</p></li>
+  </ul>
+</section>
+
+<section class="part">
+  <div class="cmp" data-split style="--x:50%">
+    <img src="brake-new.webp" width="1600" height="1200" loading="lazy" alt="A new brake disc with two thick new pads on a blue-green bench">
+    <div class="over"><img src="brake-worn.webp" width="1600" height="1200" loading="lazy" alt="The same brake, rusty and grooved, with the pads worn thin"></div>
+    <span class="tag l">Yours</span><span class="tag r">New</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Slide between the worn brake and the new one">
+  </div>
+  <div class="txt"><h2>You get to see the old part.</h2><p>We lay it on the bench next to the new one and send you the picture before we fit anything. Look at the edge of the pads: that dark strip is all the brake you have left.</p><p>Want to keep the old one? It goes in the trunk, in a bag.</p></div>
+</section>
+
+<section class="ticket" id="ticket">
+  <div class="head"><h2>You say yes to every line.</h2><p>This is the ticket we text you, usually before 10 in the morning. Try it: switch a line off and the total follows. Nobody argues.</p></div>
+  <form class="slip" onsubmit="return false" aria-label="Sample repair ticket">
+    <header><b>2016 family sedan, 94,000 miles</b><span>Bay 2, dropped off 7:40 am</span></header>
+    <label class="row"><input type="checkbox" checked data-c="389"><i></i><span class="job"><b>Front brake pads and discs</b><small>Pads are at 2 mm. New ones are 11.</small></span><em class="do">Do it now</em><strong>$389</strong></label>
+    <label class="row"><input type="checkbox" checked data-c="30"><i></i><span class="job"><b>Plug the right rear tire</b><small>A drywall screw, in the tread, safe to repair.</small></span><em class="do">Do it now</em><strong>$30</strong></label>
+    <label class="row"><input type="checkbox" data-c="148"><i></i><span class="job"><b>Drive belt</b><small>Small cracks. It will make it to spring.</small></span><em>Can wait</em><strong>$148</strong></label>
+    <label class="row"><input type="checkbox" data-c="42"><i></i><span class="job"><b>Cabin air filter</b><small>You can do this yourself in five minutes. We’ll show you how.</small></span><em>Your call</em><strong>$42</strong></label>
+    <footer><span id="said" aria-live="polite">You said yes to 2 of 4</span><strong id="sum">$419</strong></footer>
+  </form>
+  <p class="under">The number at the bottom is the number you pay, tax aside. If we find something else, we stop and call you first.</p>
+</section>
+
+<section class="costs" id="prices">
+  <h2>What most cars come in for</h2>
+  <dl>
+    <div><dt>Reading the check engine light</dt><dd>$45, off the bill if we do the repair</dd></div>
+    <div><dt>Oil change, synthetic, with a look underneath</dt><dd>$79</dd></div>
+    <div><dt>Brakes, one axle, pads and discs</dt><dd>from $310</dd></div>
+    <div><dt>Battery, fitted, old one taken away</dt><dd>from $185</dd></div>
+    <div><dt>Maryland safety inspection, when you buy or sell</dt><dd>$95, retest free within 30 days</dd></div>
+    <div><dt>Everything else, by the hour</dt><dd>$128, by the book, not by the clock</dd></div>
+  </dl>
+</section>
+
+<section class="bay" id="hours">
+  <img src="bay.webp" width="1600" height="1000" loading="lazy" alt="An empty repair bay in the morning, sun coming through the open door">
+  <div class="in">
+    <h2>There’s a bay for you.</h2>
+    <p id="open" class="open">Monday to Friday, 7:30 to 5:30</p>
+    <div class="cols">
+      <p><b>Come in</b>Monday to Friday, 7:30 to 5:30.<br>Saturday, 8 to noon.<br>Key drop by the door, day and night.</p>
+      <p><b>Get around</b>Four loaner cars, free with any repair over a day. Or we drive you to work and pick you up.</p>
+      <p><b>From where</b>Walkersville, Woodsboro, Frederick, Libertytown and Thurmont. Towing within 20 miles is $90.</p>
+    </div>
+  </div>
+</section>
+
+<section class="more">
+  <p class="slot"><b>Your reviews go here:</b> three real ones, with first names and what was fixed.</p>
+  <p class="slot"><b>Your people go here:</b> who picks up the phone, and who turns the wrench.</p>
+</section>
+
+<section class="ask">
+  <h2>Asked at the counter</h2>
+  <div>
+    <details><summary>Do I lose my factory warranty if you service it?</summary><p>No. You may have your car serviced where you like, as long as the right parts and fluids go in. We write down which ones, with dates and miles, so you can prove it.</p></details>
+    <details><summary>Can I bring my own parts?</summary><p>Yes. We fit them for the hourly rate. We just can’t guarantee a part we didn’t choose, only our work.</p></details>
+    <details><summary>What if it comes back?</summary><p>Our repairs are good for 24 months or 24,000 miles, parts and labor. Same noise, same bay, no bill.</p></details>
+    <details><summary>Is my car worth fixing?</summary><p>Sometimes it isn’t, and we say so. If the repair costs more than half of what the car would sell for, we sit down with you before anybody orders parts.</p></details>
+  </div>
+</section>
+
+<section class="end" id="book">
+  <picture><source media="(max-aspect-ratio: 1/1)" srcset="clear-p.webp" width="1000" height="1393"><img src="clear-w.webp" width="1920" height="1200" loading="lazy" alt="The same dash, engine running, every warning light off"></picture>
+  <div class="in">
+    <h2>Nothing on. Drive home.</h2>
+    <p class="line">My <label><span class="vh">What is wrong</span><select id="b-what"><option>check engine light is on</option><option>tire light is on</option><option>battery light is on</option><option>brakes make a noise</option><option>car is due for an oil change</option><option>car needs a state inspection</option></select></label> and I can drop it off <label><span class="vh">When</span><select id="b-day"><option>tomorrow morning</option><option>this week</option><option>on Saturday</option><option>tonight, in the key drop</option></select></label>.</p>
+    <div class="ways"><a class="go" href="tel:+13015550167">Call (301) 555-0167</a><a class="alt" id="b-text" href="sms:+13015550167">Text this to us</a></div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p><b>Plain Answer Auto</b><br>Walkersville, Maryland. (301) 555-0167</p>
+  <p>Sample website with an invented business, prices and phone number. What we say about warning lights is general advice; your owner’s manual comes first.</p>
+</footer>
+<div class="thumb" id="thumb"><a href="#lights">Which light?</a><a class="go" href="tel:+13015550167">Call the shop</a></div>
+<script src="dash.js?v=1" defer></script>
+<script src="site.js?v=1" defer></script>
+</body>
+</html>
