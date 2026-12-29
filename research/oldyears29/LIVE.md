@@ -47,5 +47,5 @@ What it does in Book B: more on the first-hour break, less on the big gap; more 
 | 2026-01-02 to 12-23 | +$22,216 (17%) | +$3,279 | -$1,021 (19%) | +$2,648 (20%) |
 
 Average $ a month: 2016-21 (years the rules had never seen): Book B graded +1,428 (its grading was learned there), flat +638, Book C +404, fund +558. Without 2018: +520 / +103 / +353 / fund +700. 2022-26 (where the rules were found, so kind): +1,088 / +934 / +1,071 / fund +328.
-Checked: 2018 is spread over seven winning months, no single bad price; it is one big year of the noise area plus growth of the balance. Book B wins 27 to 40 of 100 trades, Book C 33 to 55.
+Checked: 2018 is spread over nine winning months of twelve, no single bad price; it is one big year of the noise area plus growth of the balance. Book B wins 27 to 40 of 100 trades, Book C 33 to 55.
 **Read:** in the never-seen years without 2018 the plain fund beat both books. The honest expectation sits between the two blocks, and one year can carry the total. The owner is holding on a live account ("I am holding on the live account for now just want to know the data", 12-29).
