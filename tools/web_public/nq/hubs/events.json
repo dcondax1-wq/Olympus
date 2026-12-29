@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-28T21:15 ET",
+ "asof": "2026-12-28T21:49 ET",
  "from": "2026-12-28",
  "to": "2027-01-31",
  "headline": "Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed Dec 30 (1 big, 0 medium, 2 small).",
  "feed": {
   "ok": true,
   "rows": 11,
-  "asof": "2026-12-28 21:15 ET"
+  "asof": "2026-12-28 21:49 ET"
  },
  "sources": {
   "events_csv": true,
@@ -417,6 +417,6 @@
    "settle": 5
   }
  },
- "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-27T21:41 ET)",
+ "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-28T21:46 ET)",
  "note": "Times ET. Impact: high = can swing NQ hard, medium = often moves it, low = rarely. Forecast and previous come from a free week calendar; it has no actual figure."
 }
