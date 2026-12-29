@@ -104,9 +104,9 @@
       { "t": "Local map", "d": "Where the best website clients are", "href": "hubs/localmap.html", "g": "You and your business", "added": "2026-12-26" },
       { "t": "New businesses", "d": "Where new companies start, by state and week", "href": "hubs/newbiz.html", "g": "You and your business", "added": "2026-12-26" },
       { "t": "Streaks", "d": "Every good habit as a growing crystal", "href": "hubs/streaks.html", "g": "You and your business", "added": "2026-12-26" },
-      { "t": "Local trades", "d": "What 20 local trades earn and how fast they grow", "href": "hubs/trades.html", "g": "You and your business", "added": "2026-12-26" }
+      { "t": "Local trades", "d": "What 20 local trades earn and how fast they grow", "href": "hubs/trades.html", "g": "You and your business", "added": "2026-12-26" },
       { "t": "Money soon", "d": "Real ways to get cash in 7, 30 and 60 days", "href": "hubs/cash.html", "g": "You and your business", "added": "2026-12-28" },
-      { "t": "Small accounts", "d": "One dollar into each small account, and what comes back", "href": "hubs/smallacct.html", "g": "You and your business", "added": "2026-12-28" },
+      { "t": "Small accounts", "d": "One dollar into each small account, and what comes back", "href": "hubs/smallacct.html", "g": "You and your business", "added": "2026-12-28" }
     ] },
     { "id": "jarvis", "name": "JARVIS", "items": [
       { "t": "JARVIS", "d": "Ask anything, by voice or text", "href": "more.html" },
