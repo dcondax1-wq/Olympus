@@ -22,7 +22,7 @@ stage: "eval"
 | To pass | $1,262 |
 | Target balance | $26,500 |
 | Locked | no |
-| Numbers from | PC live |
+| Numbers from | PC last report |
 
 ## Plan
 
