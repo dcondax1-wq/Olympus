@@ -82,3 +82,12 @@ stop, no target, no filter, out 15:55, latest entry 15:00. Stops closer than 10 
 
 Checks on each: worst fills 8 / 4, one bar late, random bar + random side on the same days with the same stop size and exit (400 draws), ES from Apr 2025, without the
 10 best, correlation with the noise-area rule, Builder 50K eval at 1 micro (one year, 5-day blocks) beside the same trades with their average removed.
+
+## Addendum 3 (22:55 ET, after the first report; written before any of these runs): which coin-flip test is honest?
+Asked by the lead (momentum and audit lanes): do same-day random entries punish breakouts and flatter fades? Do past rejections rest on that? Did the added points in old prices (back-adjustment) wrongly reject %-based ideas?
+**Fake markets.** Real NQ day sessions, but every 5-minute bar is flipped up / down by a fair coin (bar shape, size and the gap before it kept). No direction can be predicted there, so an honest 5% test calls a rule
+"good" in 5% of worlds. 400 worlds. Rules: R1 breakout, and the same signal faded (same stop distance). Second set: the same worlds with a real edge planted in the breakout (rest of the day turned the winning way on a share of days,
+PF about 1.25). Judges, each on the $ total before and after costs: (M) mirror: same bar, other side, exact; (SD) same day, random bar, random side; (SS) same day, random bar, same side; (LS) 1 to 20 trading days later, same bar, same side;
+(LR) 1 to 20 days later, random bar, random side; (BS) 1 to 20 days earlier or later, same bar, same side. **Honest = 3% to 7% on both rules.** Among the honest ones the best is the one that finds the planted edge most often.
+**Past verdicts.** Listed from the stored results only. A rule is re-run only if it made money after costs in 2021-25 and in 2026 as a whole, and its only failure was a judge found dishonest here.
+**%-based ideas.** Listed by reading; re-run with raw prices only where a % of price or a round number sets the trade, once, old settings, STANDARD-1 bar t >= 3.0 (old results were seen).
