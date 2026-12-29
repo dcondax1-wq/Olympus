@@ -82,6 +82,8 @@ def part_c():
                     fh.write(json.dumps({"id": f"x{k}", "proto": M.PROTO, "data_end": "2026-11-20", "n": k + 1}) + "\n")
             T = M.load_trials()
             ok(len(T) == 2 and T[-1]["n"] == 2, "c the log appends gzip members and reads them all back")
+            again = T + [{"id": "x0", "proto": M.PROTO, "data_end": "2026-12-23", "n": 3}]
+            ok([t["n"] for t in M.once(again)] == [1, 2], "c an idea scored again on a later night counts once, not twice")
         finally:
             M.TRIALS = old
     r = np.array([0.5, -1.0, 2.0]); g = r + 0.1
