@@ -41,7 +41,7 @@ export function rows(box, list) { if (!box) return; box.textContent = ''; for (c
 /** a source that is late by nature says so in the freshness place, calmly; past `max` days it is really old */
 export function weekly(asof, why, max) {
   const c = DOC.querySelector('.hub-card'); if (!c || c.querySelector('.hub-fresh')) return; const age = (Date.now() - Date.parse(asof + 'T17:00:00Z')) / 864e5, old = age > max, b = el('div', 'hub-strip'), w = el('div', 'hub-strip-row'), f = el('span', 'hub-fresh is-' + (old ? 'stale' : 'closed'));
-  f.append(el('i'), el('span', '', old ? 'Old data · to ' + day(asof) : why + ' · to ' + H.md(asof))); w.append(f); b.append(w); c.insertBefore(b, c.firstChild); DOC.body.classList.add('has-strip');
+  f.append(el('i'), el('span', '', old ? 'Data to ' + H.md(asof) : why + ' · to ' + H.md(asof))); w.append(f); b.append(w); c.insertBefore(b, c.firstChild); DOC.body.classList.add('has-strip');
 }
 /** reduced motion hides the play button, so the hint does not name one */
 if (reducedMotion()) { const h = DOC.getElementById('hubHint'); if (h) h.textContent = h.textContent.replace('play to go back', 'slide to go back'); }
