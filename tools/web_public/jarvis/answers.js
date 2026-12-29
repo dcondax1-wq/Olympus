@@ -195,7 +195,15 @@ const DESC = {
 /* each intent: [id, test(q) -> bool]; the first that fits answers (match() is instant, no data) */
 const has = (q, s) => R(s).test(q);
 const AGENCY_W = '\\b(agency|mercury|leads?|clients?|prospects?|callers?|calling|cold call|voicemail|script|objections?|pipeline|mrr|playbooks?|audits?|deposit|care plan|starter( site)?|3d (site|signature)|signature|call engine|demo sites?|demos|site factory|sites? (built|has the factory)|offers?|packages?|prices|pricing|price list|my price|websites?)\\b';
+/* the plain question about the machine itself: is it on, why is it off, when is it back, is NinjaTrader open (12-28: the pause, a to-do or the Planner answered these).
+   "Do I need to turn it on this weekend" and "how long do I leave it on" are the deadline's (now.js 'due'), so they never match here */
+const PC_NAME = '(?:the |my )?(?:pc|computer|desktop|ninja ?trader)';
+const pcAsk = (q) => !has(q, '\\b(do i|should i|can i|how long|leave|need to|have to|keep it|weekend|bots? off)\\b')
+  && (has(q, `^ (?:hey |so |and |jarvis )*(?:is|was|did|has) ${PC_NAME} (?:still |even |back |currently |going |go |gone |turned |shut |come |came |went )*(?:on|off|online|offline|up|down|back|open|closed|running|working|alive|awake|asleep|silent|dead|connected)\\b`)
+    || has(q, `\\b(?:why|when|what time) (?:is|was|did|will|does|has|s) ${PC_NAME} (?:be |go |going |come |coming |get |turn |went |back )*(?:on|off|online|offline|up|down|back|open|closed|running|silent|not (?:on|reporting|answering|running))\\b`)
+    || has(q, `^ (?:whats|what is|what) (?:wrong |up |going on |happened )(?:with|to) ${PC_NAME} $`));
 const INTENTS = [
+  ['pcstate', pcAsk],
   ['nav_add', (q) => has(q, '^ (add|new|create) (a )?(task|to ?do|event|reminder) ')],
   ['names', (q) => has(q, '\\b(change|rename|set|edit) (the |my )?(bot|agency|my) ?name\\b|\\bbot( is)? called\\b|\\bname of the bot\\b|\\bwhats the bot( name| called)\\b')],
   ['settings', (q) => has(q, '^ (change|switch|set) (the )?(theme|look|colou?rs?)') || has(q, '\\b(turn on|enable|allow) (notifications|alerts)\\b')],
@@ -582,6 +590,22 @@ A.nq = async (q) => {
     return list.length ? done(`${list.map((x) => `${x[0]} ${fmt(x[1])}`).join('; ')}.${px != null ? ` NQ is at ${fmt(px)}.` : ''}${ageNote(m)}`, link('chart'), [link('trading')]) : none('The PC report carries no levels right now.', link('chart'));
   }
   return px != null ? done(`NQ is at ${fmt(px)}${m && m.pc.heardT ? ` (PC report ${ago(m.now - m.pc.heardT)})` : ''}.`, link('chart')) : none('No NQ price yet: the PC has not reported.', link('chart'));
+};
+
+/* the machine itself, in plain words: what is known, what cannot be known while it is silent, and the one thing that brings it back */
+A.pcstate = async (q) => {
+  const W = await live(), n = N(q);
+  if (!W) return none('No word from the PC yet, so I cannot tell if it is on.', link('bots'));
+  const m = W.m, rep = obj(obj(W.raw.lite).reporter), age = m.pc.heardT ? m.now - m.pc.heardT : null, nt = has(n, '\\bninja ?trader\\b'), when = has(n, '\\b(when|what time)\\b');
+  const quiet = age == null || age > 45 * 60 || m.pc.state === 'down' || m.pc.state === 'none', heard = age == null ? 'never' : ago(age);
+  if (!quiet) return done(nt ? (rep.nt === false ? `No: NinjaTrader is closed on the PC (report ${heard}).` : rep.nt === true ? `Yes: NinjaTrader is open and connected (report ${heard}).` : `The PC is on, but its last report (${heard}) does not say if NinjaTrader is open.`)
+    : `Yes, the PC is on: it reported ${heard}.${rep.nt === false ? ' NinjaTrader is closed.' : ''}`, link('bots'));
+  const T = arr(obj(await getJSON('business/decisions.json')).todo).find((x) => isObj(x) && /^pc-on/.test(String(x.id)) && (!x.until || String(x.until) >= etDay(Date.now())));
+  const by = T && T.by ? ` It is needed ${txt(T.by, 60)}, for the small trades that keep the accounts alive.` : '';
+  const back = ` It comes back when you turn it on; then tell Claude "Back - run everything".`;
+  if (m.pc.planned) return done(`The PC is off on purpose (last report ${heard}).${back}${by}`, link('bots'));
+  if (nt) return done(`I cannot see NinjaTrader: the PC has been silent since its last report, ${heard}${rep.nt === true ? ', when NinjaTrader was open' : ''}.${back}`, link('bots'));
+  return done(`${when ? 'Nobody but you can say when: the' : has(n, '\\b(why|wrong|happened)\\b') ? 'I cannot tell why from here (off, asleep or no internet): the' : 'I cannot tell for sure, but probably not: the'} PC has been silent, last report ${heard}.${back}${by}`, link('bots'));
 };
 
 /* the PC: running, NinjaTrader, the last report, disk, the fix */

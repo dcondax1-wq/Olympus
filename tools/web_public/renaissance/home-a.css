@@ -106,3 +106,10 @@ html[data-hs="home"] .hs-fold .hs-row > .ha-i:last-child { margin-right: -5px; }
 .ha-grp > summary:focus-visible { outline: 2px solid var(--hs-acc); outline-offset: -2px; border-radius: 8px; }
 .ha-grp > .hs-row { margin-left: 0; padding-left: 14px; box-shadow: inset 2px 0 0 var(--hs-line); }
 @media (prefers-reduced-motion: reduce) { .ha-grp > summary::after { transition: none; } }
+
+/* waiting on you: each row is one tap that copies the line to send Claude */
+.ha-you { width: 100%; padding-inline: 0; background: none; border: 0; border-top: 1px solid var(--hs-line); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ha-you:first-of-type { border-top: 0; }
+.ha-you .ha-line { grid-column: 1; margin-top: 2px; font: 400 15px/1.4 var(--hs-font); color: var(--hs-ink); }
+.ha-you em { grid-row: 1 / span 3; font-size: 15px; font-weight: 500; color: var(--hs-acc); }
+.ha-you:focus-visible { outline: 2px solid var(--hs-acc); outline-offset: 2px; border-radius: 8px; }

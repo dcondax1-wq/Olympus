@@ -743,6 +743,8 @@ export function createJarvis(opts) {
     try { if (agent && agent.pending) { const r = await within(agent.answer(text), 20e3); if (r) return norm(r, 'agent'); } } catch (_) { /* a new question */ }
     text = text.replace(/^\W*(?:so |hey |jarvis,? )*am i (?:off|working|free|on shift|scheduled)(?: work)?(?: on| this)? ((?:mon|tues|wednes|thurs|fri|satur|sun)day|today|tonight|tomorrow)\W*$/i, 'do i work $1');
     text = said(text);                                    // "zlarrior 25" = the 25K #2, "the big one" = the 50K, "wut" = what: the same names for every module
+    // 0---. the machine itself: "is the pc on", "when is it back", "is NinjaTrader open" (answers.js 'pcstate'), before a pause, a to-do or the Planner takes it
+    try { if (A && A.match(text) === 'pcstate') { const r = await within(A.ask(text), 12e3); if (r && r.text) return norm(r, 'answers'); } } catch (_) { /* the order below answers */ }
     // 0--. the keep-alive deadline (now.js 'due'): a missed day can cost an account, so no page or balance rule gets it first
     try { if (Now && Now.match(text) === 'due') { const r = await within(Now.ask(text), 9000); if (r && r.text) return norm(r, 'now'); } } catch (_) { /* the order below answers */ }
     // 0-. any page of Olympus by name, its numbers, compare, search, what is new (reach.js); null = the order below

@@ -13,12 +13,12 @@ One line for every page in `docs/`. If two pages disagree, this order wins: the 
 ## Start here (any new helper, 5 minutes)
 
 1. `CLAUDE.md`: the hard rules. They win over everything on this page.
-2. `STATE.md`: what is live, what waits, what is next. Top 40 lines first; it is long.
+2. `STATE.md`: what is live, what waits, what is next (one screen, then the last two days). Older: `docs/STATE_HISTORY.md`.
 3. This index: open the one page for your area.
 4. Before you build: `git fetch https://github.com/dcondax1-wq/Olympus pc`, work on your own branch, read the area's tests in `tests/run_area.py`.
 5. Before you hand in: `python tests/smoke.py`, `python tests/run_area.py <area>`, `python -X utf8 tools/site_checks.py`.
 
-**On 2026-12-26:** strategies are paused by the owner until Tue 2027-01-05 and only the 7-day keep-alive runs (first hard rule in `CLAUDE.md`). A page here that says "start", "arm" or "go live" was written before that.
+**Now:** strategies are paused by the owner until he says so (dates in `STATE.md`) and only the 7-day keep-alive runs (first hard rule in `CLAUDE.md`). A page here that says "start", "arm" or "go live" was written before that.
 
 ## I need to... -> open
 
@@ -99,7 +99,6 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [OTHER_MARKETS](OTHER_MARKETS.md) | **ref** | LIT on gold, crude and Russell: how to test it |
 | [ROLL_DEC_2026](ROLL_DEC_2026.md) | **old** | the December roll, done Dec 10. Same steps for March (menu M -> 15) |
 | [BLITZ_GO_LIVE](BLITZ_GO_LIVE.md) | **old** | plan for the paper scalper's own account: never switched on |
-| [BLITZ_BOUNDARY_REVIEW_2026-11-04](BLITZ_BOUNDARY_REVIEW_2026-11-04.md) | **old** | dated code review |
 
 ## 4. The trading PC
 
@@ -181,10 +180,8 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [OLYMPUS_NAV](OLYMPUS_NAV.md) | **old** | find-anything design (Nov 15) |
 | [ORGANIZATION](ORGANIZATION.md) | **old** | the four doors (Nov 18); replaced by seven areas |
 | [DESIGN_AGORA](DESIGN_AGORA.md) | **old** | the retired Greek look: do not use |
-| [AGORA_AUDIT](AGORA_AUDIT.md) | **old** | audit of the retired look |
 | [POLIS_25](POLIS_25.md) | **old** | the retired Greek look |
 | [POLIS_KIT](POLIS_KIT.md) | **old** | the retired Greek look |
-| [PHONE_FIT_AUDIT](PHONE_FIT_AUDIT.md) | **old** | phone-fit check, Nov 10 |
 | [ZENITH_COMPARISON](ZENITH_COMPARISON.md) | **old** | dashboard comparison, Nov 3 |
 | [ASCEND_AUDIT](ASCEND_AUDIT.md) | **old** | site audit, Dec 9 |
 | [ASCENSION](ASCENSION.md) | **old** | concept map, Dec 7 |
@@ -195,6 +192,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 
 | Page | Mark | What it is |
 |---|---|---|
+| [JARVIS_ANYWHERE](JARVIS_ANYWHERE.md) | **ref** | the small JARVIS orb on every page |
 | [JARVIS_FULL](JARVIS_FULL.md) | **ref** | how JARVIS is built: packs, replies, visuals, hard lines |
 | [JARVIS_ROOM](JARVIS_ROOM.md) | **ref** | the command room page |
 | [JARVIS_API](JARVIS_API.md) | **ref** | the module functions |
@@ -336,7 +334,6 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [NIGHT_BRIEF](NIGHT_BRIEF.md) | **old** | Nov 10 |
 | [NIGHT_2026-11-10](NIGHT_2026-11-10.md) | **old** | what that night built |
 | [QA_2026-11-03](QA_2026-11-03.md) | **old** | code check |
-| [QA_NIGHT](QA_NIGHT.md) | **old** | site check, Nov 10 |
 | [QA_ROUND6](QA_ROUND6.md) | **old** | site check, Nov 11 |
 | [ERROR_SWEEP_2026-11-26](ERROR_SWEEP_2026-11-26.md) | **old** | errors in the PC's own reports |
 | [ARCHIVE](ARCHIVE.md) | **ref** | files moved out of the repo and where they went |
@@ -344,6 +341,17 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [FIX_WAVE_1222](FIX_WAVE_1222.md) | **old** | wave brief |
 | [HOME_WAVE_1225](HOME_WAVE_1225.md) | **old** | wave brief |
 | [TEAM_WAVE_1225](TEAM_WAVE_1225.md) | **old** | wave brief |
+
+## 13. Archive (`docs/archive/`)
+
+Finished pages that nothing else points at. A page moves here only when no code, test, .bat, site page or other doc names it.
+
+| Page | Mark | What |
+|---|---|---|
+| [AGORA_AUDIT](archive/AGORA_AUDIT.md) | **old** | audit of the retired look |
+| [BLITZ_BOUNDARY_REVIEW_2026-11-04](archive/BLITZ_BOUNDARY_REVIEW_2026-11-04.md) | **old** | dated code review |
+| [PHONE_FIT_AUDIT](archive/PHONE_FIT_AUDIT.md) | **old** | phone-fit check, Nov 10 |
+| [QA_NIGHT](archive/QA_NIGHT.md) | **old** | site check, Nov 10 |
 
 ## Outside docs/
 

@@ -35,9 +35,9 @@ export const PLAN = {
   rapid25: { start: 25000, pass: 1500, minDays: 4, best: 0.3 },
 };
 const PLAN_OF = { zlarior: 'builder50k', fresh25: 'builder25k', atlas: 'builder25k', rapid1: 'rapid25' };
-// the first payout date from the ATLAS cost study (research/writeups/atlas-costs-split-2026-11-20.md, day-atlasedge): about Dec 18 in a
-// Jan-Jun-2026-like market, about Dec 31 in a Jul-Oct-like one. A simulation, shown as an estimate; it replaces a 3-day pace (lead 2026-11-20)
-const STUDY = { atlas: 'about Dec 18-31 (estimate, 2026-like market)' };
+// the first payout from the ATLAS cost study (research/writeups/atlas-costs-split-2026-11-20.md): 20-23 funded sessions in a 2026-like market. A count
+// of trading days, never a date: the study's December dates passed with trading off (12-28)
+const STUDY = { atlas: 'about 20-23 trading days once trading is on (estimate)' };
 const LADDER_OF = { zlarior: 'z50_pass', fresh25: 'z25_pass', rapid1: 'r25_pass', atlas: 'pay1' };
 
 /** the pace: $ a traded day from end-of-day P&L points (oldest first), null under 3 points */

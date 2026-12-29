@@ -33,9 +33,9 @@ def static():
     check("a. each thread is as long as its day (no made-up tail), prices make sense",
           all(len(base64.b64decode(s["t"])) == s["n"] <= d["bins"] and s["l"] <= min(s["o"], s["c"]) and s["h"] >= max(s["o"], s["c"]) and s["v"] > 0 for s in days))
     html, css = read("data.html"), read("data.css")
-    order = [html.find(x) for x in ('id="dtView"', 'id="dtNews"', 'id="dtNext"', 'id="dtBell"', 'id="dtNowF"', 'class="dt-hubs"', 'class="dt-room"', 'id="dtHero"', 'id="dtHold"', 'id="dtSources"')]
+    order = [html.find(x) for x in ('id="dtView"', 'id="wlThree"', 'id="dtDoor"', 'id="dtNews"', 'id="dtNext"', 'id="dtBell"', 'id="dtNowF"', 'class="dt-hubs"', 'class="dt-room"', 'id="dtHero"', 'id="dtHold"', 'id="dtSources"')]
     check('a. the folds are shut and hold the rest', html.count('<details class="hs-fold') == 5 and '<details open' not in html)
-    check("a. the page's order: hero, what changed, next, bell, numbers, hubs, room, graph, folds", -1 not in order and order == sorted(order), order)
+    check("a. the page's order: hero, three to look at, the way to every hub, what changed, next, bell, numbers, hubs, room, graph, folds", -1 not in order and order == sorted(order), order)
     hrefs = set(re.findall(r'href="([^"#]+\.html)"', html))
     want = {f"hubs/{h}.html" for h in HUBS} | {"dataroom.html", "graph.html", "brainview.html", "more.html", "home.html"}
     check("a. every place he could reach is still a link", want <= hrefs, want - hrefs)
@@ -89,8 +89,8 @@ def phone():
             lit = p.evaluate("""() => { const v = document.querySelector('#dtView canvas'), c = document.createElement('canvas'); c.width = 100; c.height = 135; const x = c.getContext('2d');
                 return new Promise((r) => requestAnimationFrame(() => { x.drawImage(v, 0, 0, 100, 135); const d = x.getImageData(0, 0, 100, 135).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2] > 90; r(n / 13500); })); }""")
             check("c. the field draws in WebGL and settles on the newest day", 0.08 < lit < 0.9, lit)
-            say = p.evaluate("(() => { const s = document.querySelector('#dtSay').getBoundingClientRect(), n = document.querySelector('#dtNews').getBoundingClientRect(), a = document.querySelector('#dtNews a').getBoundingClientRect(); return [s.top, s.bottom, n.top, a.bottom, innerHeight]; })()")
-            check("c. the words and the first line of news are on the first screen, not on each other", say[1] <= say[2] and say[3] < say[4] - 60, say)
+            say = p.evaluate("(() => { const s = document.querySelector('#dtSay').getBoundingClientRect(), n = document.querySelector('#wlThree').getBoundingClientRect(), a = document.querySelector('#wlThree a').getBoundingClientRect(); return [s.top, s.bottom, n.top, a.bottom, innerHeight]; })()")
+            check("c. the words and the first thing worth a look are on the first screen, not on each other", say[1] <= say[2] and say[3] < say[4] - 60, say)
             check("c. the picture says what a thread is, and marks 9:30 AM at the crest", "How much NQ traded" in p.inner_text("#dtNow") and "9:30 AM" in p.inner_text(".dt-open930"))
             check("c. a file that stops early is called the newest on file, never the last session", p.inner_text("#dtDayTag").startswith("Newest on file: ") and "Last session" not in p.inner_text("body"))
             y = box["y"] + 180

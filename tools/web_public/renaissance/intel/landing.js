@@ -2,7 +2,7 @@
 // data.html holds the ten 3D hubs, the Data room and the graph as plain links; this file puts the other rooms around them from registry.json.
 // Everything on screen is text from core.js metrics (source and age on each), never markup from data. Test hook: window.LANDING.
 import core, { AREAS } from './core.js?v=2';
-import { about } from './wall.js?v=2';
+import { about } from './wall.js?v=3';
 const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
 const VIEWS = [['gallery', 'Hubs'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];
@@ -84,7 +84,7 @@ async function gallery() {
     let sec = $(`cat-${cat.id}`);
     if (!sec) sec = h('section', { class: 'lx-cat hs-sec', id: `cat-${cat.id}` }, h('div', { class: 'ix lx-body', id: `cat-${cat.id}-b` }));
     if (!sec.querySelector('.lx-head')) { const old = sec.querySelector('[data-old-head]'); if (old) old.remove(); sec.prepend(head(cat)); sec.dataset.layout = cat.layout; paint(sec, cat); }
-    sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', cat.name); sec.toggleAttribute('data-shut', shut(cat.id)); hall.append(sec);
+    sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', cat.name); sec.toggleAttribute('data-shut', shut(cat.id)); hall.append(sec); if (cat.id === 'market') { const r = $('lxRooms') || h('div', { class: 'ix lx-rooms', id: 'lxRooms' }, h('h2', { text: 'Your own numbers' }), h('p', { text: 'The bots, the business and the site itself' })); hall.append(r); }
   }
   films();
   for (const cat of cats()) if (cat.id !== 'market') { if (shut(cat.id)) await peekRoom(cat, $(`cat-${cat.id}`)); else await fill(cat); }
@@ -94,7 +94,7 @@ function films() { const o = prefs.get('order').market; if (!o) return; const ul
 
 /* ---------------------------------------------------------------- favorites and the last places, one quiet line */
 function yours() {
-  const box = $('lxYours'), fav = prefs.get('fav').map(by).filter(Boolean), rec = prefs.get('recent').map((r) => by(r.id)).filter((x) => x && !fav.includes(x)).slice(0, 5);
+  const box = $('lxYours'), fav = prefs.get('fav').map(by).filter((x) => x && !about(x.id)), rec = prefs.get('recent').map((r) => by(r.id)).filter((x) => x && !fav.includes(x) && !about(x.id)).slice(0, 5);   // the hubs of the wall have their own strip at the top (wall.js)
   box.hidden = !(fav.length + rec.length) || (view !== 'gallery' && view !== 'mine');
   box.replaceChildren(h('div', { class: 'ix-chips' }, fav.map((x) => h('a', { class: 'ix-chip lx-fav', href: core.hubHref(x) }, icon('star'), x.name)), rec.map((x) => h('a', { class: 'ix-chip', href: core.hubHref(x), text: x.name }))));
 }
@@ -218,8 +218,9 @@ async function show(v, jump) {
 let sTurn = 0;
 async function find(q) {
   const box = $('lxFound'), me = ++sTurn; q = q.trim(); if (!q) { box.hidden = true; box.replaceChildren(); document.body.removeAttribute('data-find'); return; }
-  const r = await core.search(q, 40); if (me !== sTurn) return; const T = { hub: 'Hubs', metric: 'Numbers', event: 'What happened', source: 'Sources' }, out = [];
-  for (const [t, l] of Object.entries(T)) { const x = r.filter((y) => y.type === t).slice(0, t === 'hub' ? 8 : 6); if (x.length) out.push(h('h3', { class: 'ix-day', text: l }), h('div', { class: 'ix-rows' }, x.map((y) => { const w = t === 'hub' ? about(y.id) : null, kids = [h('b', { text: y.title }), h('small', { text: w ? w.say : y.sub }), h('em', {}, icon('go'))]; if (w && w.img) return h('a', { class: 'ix-row lx-hit', href: y.href, onclick: w.open }, h('img', { src: w.img, alt: '', width: 56, height: 62 }), kids); return t === 'metric' ? h('button', { type: 'button', class: 'ix-row', onclick: () => core.source(y.id) }, kids) : y.href ? h('a', { class: 'ix-row', href: y.href }, kids) : h('div', { class: 'ix-row' }, kids.slice(0, 2)); }))); }
+  const r = await core.search(q, 40); if (me !== sTurn) return; const T = { hub: 'Hubs', metric: 'Numbers', source: 'Sources', event: 'What happened' }, out = [];   // what happened stands last: three at most, a note of the project only when it has the whole word
+  const word = new RegExp(`\\b${q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+  for (const [t, l] of Object.entries(T)) { const x = r.filter((y) => y.type === t && !(t === 'event' && /Project history/.test(y.sub || '') && !word.test(y.title))).slice(0, t === 'hub' ? 8 : t === 'event' ? 3 : 6); if (x.length) out.push(h('h3', { class: 'ix-day', text: l }), h('div', { class: 'ix-rows' }, x.map((y) => { const w = t === 'hub' ? about(y.id) : null, kids = [h('b', { text: y.title }), h('small', { text: w ? w.say : y.sub }), h('em', {}, icon('go'))]; if (w && w.img) return h('a', { class: 'ix-row lx-hit', href: y.href, onclick: w.open }, h('img', { src: w.img, alt: '', width: 56, height: 62 }), kids); return t === 'metric' ? h('button', { type: 'button', class: 'ix-row', onclick: () => core.source(y.id) }, kids) : y.href ? h('a', { class: 'ix-row', href: y.href }, kids) : h('div', { class: 'ix-row' }, kids.slice(0, 2)); }))); }
   if (!out.length) out.push(h('div', { class: 'ix-needs' }, h('b', { text: 'Nothing by that name' }), h('p', { text: 'Try one word, like risk, leads or yields.' })));
   out.push(h('div', { class: 'ix-row-btns' }, h('a', { class: 'ix-btn', href: `more.html?q=${encodeURIComponent(q)}`, text: 'Ask JARVIS instead' }))); box.replaceChildren(...out); box.hidden = false; document.body.setAttribute('data-find', '');
 }

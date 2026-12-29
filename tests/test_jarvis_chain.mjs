@@ -261,6 +261,13 @@ check('j. the live model names who is due first, in words', !k7 || (k7.dueNames.
 const CN = await import(pathToFileURL(path.join(WEB, 'jarvis', 'connect.js')).href);
 if (typeof CN.match === 'function') check('k. owing taxes is not the bills; owing is', CN.match('what do i owe in taxes') !== 'c_bills' && CN.match('what do i owe') === 'c_bills', [CN.match('what do i owe in taxes'), CN.match('what do i owe')]);
 
+// l. 12-28: "is the pc on / when is it back / is NinjaTrader open" belong to the machine itself, not to the pause, a to-do or the Planner; the deadline keeps its own questions
+const AN = await import(pathToFileURL(path.join(WEB, 'jarvis', 'answers.js')).href);
+const mine = ['is the pc on', 'is my computer on', 'when is the pc back', 'when will the pc be back on', 'why is the pc off', 'is ninjatrader open', 'is ninjatrader running', 'whats wrong with the pc'],
+  not = ['do i need to turn the pc on this weekend', 'how long do i leave the pc on', 'when can i turn the pc off', 'when does trading come back', 'is the bot on', 'why are the bots off', 'how much disk is left on the pc', 'when did the pc last report'];
+const wrongPc = mine.filter((q) => AN.match(q) !== 'pcstate').concat(not.filter((q) => AN.match(q) === 'pcstate'));
+check('l. the PC questions go to the PC answer, the deadline and pause questions do not', !wrongPc.length, wrongPc);
+
 const ok = results.filter(Boolean).length;
 console.log(`\n${ok}/${results.length} passed`);
 process.exit(ok === results.length ? 0 : 1);

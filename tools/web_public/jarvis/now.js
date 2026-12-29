@@ -165,7 +165,7 @@ export function createNow(opts) {
 
   async function world() {
     const [b, g, d, off, news, wr, m] = await Promise.all([get('board/board.json'), get('business/goals.json'), get('business/decisions.json'), get('pc_off.json'), get('nq/news_week.json'), get('nq/week_review.json'), Promise.resolve().then(live).catch(() => null)]);
-    const t = now(), today = etDay(t), M = obj(m), pc = obj(M.pc), W = { t, today, events: arr(obj(b).events).filter((e) => isObj(e) && num(e.t) != null).sort((x, y) => y.t - x.t), goals: obj(g), dec: d ? askTodos(d, today).concat(arr(obj(d).items)) : null, off: arr(obj(off).days).map(String), news: news ? arr(obj(news).events).filter(isObj) : null, m: M };
+    const t = now(), today = etDay(t), M = obj(m), pc = obj(M.pc), W = { t, today, events: arr(obj(b).events).filter((e) => isObj(e) && num(e.t) != null).sort((x, y) => y.t - x.t), goals: obj(g), todo: arr(obj(d).todo), dec: d ? askTodos(d, today).concat(arr(obj(d).items)) : null, off: arr(obj(off).days).map(String), news: news ? arr(obj(news).events).filter(isObj) : null, m: M };
     W.fresh = !!M.has && num(pc.age) != null && pc.age < 2 * 3600 && pc.state !== 'down';
     W.rows = arr(obj(b).accounts).filter((a) => isObj(a) && NAME[a.key] && num(a.balance) != null).map((a) => {
       const big = /50K/.test(a.plan), start = big ? 50000 : 25000, funded = a.stage === 'funded';
@@ -252,8 +252,11 @@ export function createNow(opts) {
       if (d.length) ls.push(`${d.length === 1 ? 'One decision is' : d.length + ' decisions are'} waiting: ${String(d[0].question).replace(/\s*\([^)]*\)/g, '')}`);
       if (n) ls.push(`Next: ${dayName(n.date)}, ${dot(planLine(n))}`);
       return own(reply('today', ls.join('\n'), from.goals(W), ['decide', 'planner'].slice(d.length ? 0 : 1)), tk); },
-    decide: (W) => { if (!W.dec) return null; const d = openDec(W); if (!d.length) return reply('decide', 'No decision is waiting on you.', 'Decisions', ['decide']);
-      const x = d[0]; return reply('decide', `${d.length === 1 ? 'One decision' : d.length + ' decisions'}: ${x.question}\n${x.tell ? `${x.by ? `Tell Claude by ${x.by}.` : 'Tell Claude.'}${x.why ? ' ' + x.why : ''}${d[1] ? `\nAlso: ${d[1].question}` : ''}` : `${x.recommend_why ? x.recommend_why + ' ' : ''}Tap yes, no or later on the card.`}`, `Decisions, ${dayName(String(x.updated || x.added || '').slice(0, 10))}`, ['decide']); },
+    decide: (W, q) => { if (!W.dec) return null; const d = openDec(W);
+      if (/\bwaiting (on|for) me\b/i.test(String(q || '')) && !/decision|decide|yes/i.test(q)) {       // the ONE to-do list, as Home shows it (12-28: it named one question and left the PC out)
+        const T = arr(W.todo).filter((x) => isObj(x) && x.what && !(x.until && String(x.until) < W.today)).slice(0, 5);
+        if (T.length) return reply('decide', `${T.length === 1 ? 'One thing waits' : T.length + ' things wait'} on you:\n${T.map((x) => `${String(x.what)}${/\?$/.test(x.what) ? '' : x.by ? `, ${x.by}` : ''}${/\?$/.test(x.what) ? '' : '.'}`).join('\n')}`, 'Your to-do list', ['decide']); } if (!d.length) return reply('decide', 'No decision is waiting on you.', 'Decisions', ['decide']);
+      const x = d[0]; return reply('decide', `${d.length === 1 ? 'One decision' : d.length + ' decisions'}: ${x.question}\n${x.tell ? `${/\d/.test(x.by || '') ? `Tell Claude by ${String(x.by).replace(/^by /i, '')}.` : 'Tell Claude.'}${x.why ? ' ' + x.why : ''}${d[1] ? `\nAlso: ${d[1].question}` : ''}` : `${x.recommend_why ? x.recommend_why + ' ' : ''}Tap yes, no or later on the card.`}`, `Decisions, ${dayName(String(x.updated || x.added || '').slice(0, 10))}`, ['decide']); },
     real: async (W) => { const T = num(obj(obj(await get('money/truth.json')).realized).total), m = T != null ? [0, usd(T), String(W.today).slice(0, 4)] : /trading paid (\$[\d,]+) in (\d{4})/i.exec(JSON.stringify(arr(W.goals.rules))); if (!m) return null; const r = W.rows.find((x) => x.key === 'atlas');
       return reply('real', `Trading has paid you ${m[1]} in ${m[2]}.\n${r ? `ATLAS's ${usd(r.bal, true)} is not money until MFFU pays it out.` : 'Account profit is not money until MFFU pays it out.'}`, from.goals(W), ['money']); },
     nq: async (W) => { const b = obj(await get('nq/brief.json')), p = num(obj(b.market).last), to = String(obj(b.data).bars_to || ''); if (p == null || !to) return null;
