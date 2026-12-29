@@ -17,9 +17,9 @@ All money: 1 MNQ, $1.90 a round trip, entries 4 ticks worse, stops 2 ticks worse
 - The noise report's 73% and 72 days were for an account already part of the way to its target. These start from zero.
 
 ### MONDAY, exact rule
-Buy 1 MNQ at the Sunday 18:00 ET open. Sell at 15:55 ET on Monday. No target. No stop in the test; a 2% stop gives about the same (+$10,145 and +$13,901 against +$11,980 and +$13,719).
+Buy 1 MNQ at the Sunday 18:00 ET open. Sell at 15:55 ET on Monday. No target. No stop in the test. A stop 2% of the real price below the entry gives about the same (+$11,295 and +$13,923 against +$11,980 and +$13,719; worst drop $3,445 against $4,263), and so does any stop from 1% to 3% (+$8,991 to +$11,295 in 2021-25).
 - **For it:** every year but 2022 made money (2021 +$813, 2022 -$2,220, 2023 +$3,612, 2024 +$2,620, 2025 +$7,155, 2026 +$13,719). Still +$11,079 without its 10 best Mondays. ES agrees (+$9,160 on 88 Mondays, its other days -$4,431).
-  Shuffling the weekday names does as well as the best of five in 6 of 1,000 tries.
+  Shuffling the weekday names does as well as the best of five in 6 of 1,000 tries. It also passes both of the audit lane's random tests (below).
 - **Against it:** on 2021-25 alone that is 160 in 1,000, so 2026 carries it. The five Mondays since the Nov 22 weekday test here: +$1,436 in total, but the last three all lost.
   It is only long: a falling market like 2022 loses. One Monday was $2,078 down at its worst point, which is a dead 50K eval by itself; use the 2% stop.
   A test here on the Nasdaq since 1972 found Mondays bad for decades and only slightly good since about 1980. I know of no solid reason why it should last.
@@ -29,10 +29,10 @@ Buy 1 MNQ at the Sunday 18:00 ET open. Sell at 15:55 ET on Monday. No target. No
 2. Take it only if it triggers between 09:30 and 15:55 ET.
 3. Skip it if the last breakout signal, day or night, taken or not, would have won (the Turtle rule).
 4. Stop: 2 x the 20-hour average range from the entry. Out earlier if price touches the lowest low (long) or highest high (short) of the last 10 closed hours. Flat 15:55, never carried on at 18:00.
-- **For it:** all 12 ways of starting the hour (:00, :05 ... :55) make money in 2021-25 and in 2026. 101 of 126 neighbour settings make money in 2021-25. Five minutes late keeps 84% of the money. Without its 10 best trades it still makes +$2,976. Random entries do as well 14 times in 1,000.
+- **For it:** all 12 ways of starting the hour (:00, :05 ... :55) make money in 2021-25 and in 2026. 101 of 126 neighbour settings make money in 2021-25. Five minutes late keeps 84% of the money. Without its 10 best trades it still makes +$2,976. Random entries do as well 14 times in 1,000 (moved to later days) or 3 in 1,000 (same days, random time and side).
   A second program, written apart, gave the same 669 trades to the dollar; 2026 walked on 1-minute bars gives $4,836 against $4,802.
 - **Against it:** it was cut out of a rule that failed. The middle neighbour made only about $100 a month in 2021-25 and $40 in 2026 (69 of 126 positive), so **expect about $100 a month, not $400**. 2023 and 2024 lost. ES loses (-$1,621).
-  Longs lost $1,377 in 2021-25; the shorts made it. It shares 58% of its days with the noise area, usually on the same side.
+  Longs lost $1,377 in 2021-25; the shorts made it. Flipping the side of its own entries at random does as well 38 times in 1,000 over all years, but 180 in 1,000 on 2021-25 alone. It shares 58% of its days with the noise area, usually on the same side.
 
 ## The 13 textbook rules
 p = how often random entries do as well (under 0.05 is good). Eval = fresh 50K passes in a year (no edge).
@@ -65,10 +65,28 @@ p = how often random entries do as well (under 0.05 is good). Eval = fresh 50K p
 4. **Five years is too short to prove a normal trend edge.** With a Sharpe of 0.5, a real edge passes a 5-in-100 test here only 31% of the time; at 0.3, 17%. The noise area is at 1.2, Monday 1.3, DAY20 0.8.
 
 ## Were we back-testing wrong? Two errors found
-1. **The "random entries on the same days, same stop" check is unfair to breakouts.** Those days were picked because price moved, which nobody knows beforehand. Before costs random entries must make about $0; this version made +$14,326. Moved 1 to 20 days later: +$2,753, still slightly generous.
-   The shared harness already has the fix (`placebo_later`). It moves DAY20's p from 0.47 to 0.01 and the hourly Turtle's from 0.31 to 0.04. The noise area passes either way. `null.py`.
+1. **Random-entry checks can be off by thousands of dollars.** Before costs, random entries must make about $0. My registered version (same days, same stop, the rule's share of longs) made +$14,326 on the hourly Turtle. Moved 1 to 20 days later: +$2,753.
+   The audit lane's version (same days, random time and side, the rule's own exits) is clean for DAY20 (-$327) and Monday (-$133), but not for the hourly Turtles (-$9,281 and +$9,068). So **print what the random trades make before costs next to every p**; if it is far from $0, that p means nothing. `null.py`, `twins.py`.
 2. **The hourly Turtle on our WATCH list (s-trend C8s) was too good.** It never checked whether the stop was hit inside the entry bar. My engine gives its 993 trades and $10,449 back to within $8 with that check left out.
    With real fills it is +$13 a month in 2021-25, at best +$140 if none of those stops was really hit. Take it off WATCH.
+
+## The audit lane's two random tests (added 22:38 ET, addendum 4)
+How often random trades do as well, 1,000 draws. (a) same days, random time and side, own exits. (b) own entry times, side flipped at random. In brackets: what the random trades in (a) make before costs, which should be about $0.
+
+| rule | (a) all | (b) all | (b) 2021-25 alone | verdict |
+|---|---|---|---|---|
+| **MONDAY** | 0.001 (-$133) | 0.001 | 0.013 | passes both |
+| **DAY20** | 0.003 (-$327) | 0.038 | 0.18 | passes, thin in 2021-25 |
+| Vote of three speeds, day entries only | 0.049 (-$21) | 0.038 | 0.050 | borderline; -$11 without its 10 best trades |
+| Turtle 20/10, hourly | 0.001 (-$9,281, not usable) | 0.30 | 0.61 | fails |
+| Turtle 55/20, hourly | 0.62 (+$9,068, not usable) | 0.37 | 0.30 | fails |
+| 20/10 break with a 50/200 filter | 0.13 (-$5,990, not usable) | 0.54 | 0.44 | fails |
+| 50/200 average cross | 0.15 (+$4,928, not usable) | 0.13 | 0.13 | fails |
+| Three-speed blend / vote / 1-3-12 month | 0.12 / 0.30 / 0.41 | 0.17 / 0.28 / 0.41 | 0.31 / 0.26 / 0.22 | fail |
+| Turtle 20/10 and 55/20, daily | 0.98 / 0.70 (+$2 / +$678) | 0.92 / 0.61 | 0.81 / 0.58 | fail |
+
+- Nothing changes sides: still 0 of 13 alive, still two leads for paper. For Monday the harder test stays the weekday shuffle (160 in 1,000 on 2021-25 alone), because being long at all beats a coin flip in a rising market.
+- **Data traps:** the old price file is shifted up (first bar 19,124 against a real 15,145). Only the Monday percent stops used price in percent; they are corrected above. Everything else here works in points. Both periods use 5-minute fills.
 
 ## Old momentum rules at real fills (for the book lane)
 42 older trade lists re-priced to 1 MNQ: 15 made money in both 2021-25 and 2026; luck alone gives about 10. A good 2021-25 barely predicts 2026 (rank correlation 0.17, p 0.33).
@@ -93,4 +111,4 @@ A real Monday edge passes 76 in 100, a dead one 24; for DAY20 it is 66 and 34. S
 
 **Not checked:** real fills at the Sunday 18:00 open (charged 4 ticks, could be worse); breakouts at 08:30 news; ES before April 2025; any other market, which is where trend following really makes its money.
 
-Rerun: `python -X utf8 research/night1228/momentum/run.py` (one minute; needs numpy, pandas, numba, scipy), then `second_look.py`. Numbers: `results.json`. Trades: `trades_MONDAY.csv`, `trades_DAY20.csv`, `trades_MA.csv`.
+Rerun: `python -X utf8 research/night1228/momentum/run.py` (under two minutes; needs numpy, pandas, numba, scipy), then `second_look.py`. Numbers: `results.json`. Trades: `trades_MONDAY.csv`, `trades_DAY20.csv`, `trades_MA.csv`.
