@@ -88,3 +88,8 @@ The playbook is S3 in words. It was fixed as S3 before the first run; S2 and N a
 1. **Look-ahead in my own split, fixed.** The first run judged noise-area money by the width of the first hour (known 10:30) but counted noise trades entered from 10:00. Now a read known at 10:30 only judges trades entered from 10:30. The same fix was made in the no-trade list: S3's open drives are entered at 10:00, so they are left out where a 10:30 read does the judging.
 2. **Added for comparison only:** the noise area at 2 micros, next to the "two books" rows, because two books at 1 micro each carry about the same size.
 3. **Added checks (`test_lane.py`):** S2 and S3 counted a second time from the raw file with separate plain code, and every signal re-made after scrambling all later bars.
+
+## Addendum 3 (written before its run, after REPORT.md was first pushed; asked for by the lead)
+A fairer random check for S1, S2, S3: each trade is moved to a day 1-20 trading days later (never earlier), same entry time, same stop distance in points, RANDOM side; 4,000 worlds. Beside it, both on the
+same day: own entry time with a random side, and the earlier random side + random entry time. Each is also shown before costs: a fair check must average about $0 there. The moved-later check is the judge. It can only take a claim away:
+a rule that failed the bar still fails it.
