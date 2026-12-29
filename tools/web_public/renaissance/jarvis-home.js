@@ -54,7 +54,7 @@ host.dataset.motion = H.motion;
 let scr = null, scrAt = 0, scrT = 0;
 async function walls() {
   if (Date.now() - scrAt < 4000) { clearTimeout(scrT); scrT = setTimeout(walls, 4200); return; } scrAt = Date.now();
-  if (!scr) scr = await import('./jarvis-screens.js?v=6').catch(() => null); if (!scr) return;
+  if (!scr) scr = await import('./jarvis-screens.js?v=7').catch(() => null); if (!scr) return;
   try { list = (await scr.screens()) || []; } catch (e) { return; }
   if (room) { try { room.screens(list); } catch (e) { /* bare glass */ } } const U = $('mons'), open = $('mon'); U.textContent = '';
   list.forEach((s) => { const li = el('li'), b = el('button'); b.type = 'button'; b.append(el('b', '', s.name)); if (s.say) b.append(el('span', '', s.say)); b.addEventListener('click', () => tapped(s.id)); li.append(b); U.append(li); });
