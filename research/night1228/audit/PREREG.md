@@ -38,3 +38,10 @@ Builder 50K eval from a fresh start at 1 MNQ against the same trades with their 
 **My guess before running:** many more trades (10+ a week) and a loss of roughly the costs.
 
 Every run is counted in results.json.
+
+## Addendum, 2026-12-28 ~22:50 ET (AFTER seeing the first results, so weaker evidence than the rest)
+Seen already: switching off the 80-point stop limit makes 2021-25 $4,131 better, Jan-Jun 2026 $409 worse, Jul-Dec $3,402 worse. Two follow-ups, `extra.py`:
+1. **Is any filter's money more than luck?** For each of the 13 filters: live minus filter-off per calendar month, months drawn again at random 5,000 times, 95% range, for 2021-25, 2026 and all years.
+   13 filters are looked at together, so one or two outside zero by luck is normal; the count that matters is after the Holm correction.
+2. **LIT with other stop limits**, all shown, none picked: 60 / 80 (live) / 100 / 125 / none, on 1m bars in 2026 and on 5m bars everywhere, 1 MNQ, with worst drop, worst fills, without the 10 best, one bar late and the
+   Builder 50K at 1 MNQ. It is called good only if a limit makes money in all three periods at 4 / 2 on BOTH bar sizes. Expected: none does.

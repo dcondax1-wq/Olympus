@@ -1,0 +1,41 @@
+diff --git a/engine/data.py b/engine/data.py
+index a1507faf..52b583ed 100644
+--- a/engine/data.py
++++ b/engine/data.py
+@@ -148,7 +148,8 @@ def load_ltf(sym: str, base: Bars | None = None):
+         return None, info
+     out = parts[0]
+     for nxt in parts[1:]:
+-        out = pd.concat([out[~out["bucket"].isin(set(nxt["bucket"]))], nxt])
++        # the main file wins: it holds the same minutes already moved to the back-adjusted level (the extra export is raw, up to 799 points off)
++        out = pd.concat([out, nxt[~nxt["bucket"].isin(set(out["bucket"]))]])
+     if out.empty:
+         return None, info
+     return from_frame(sym, "1m", out.drop(columns="bucket")), info
+diff --git a/tools/quant/harness.py b/tools/quant/harness.py
+index d99efddf..e7fd0fb8 100644
+--- a/tools/quant/harness.py
++++ b/tools/quant/harness.py
+@@ -181,6 +181,12 @@ def _ts(x):
+     return int(ts.timestamp())
+ 
+ 
++def _ts_day(t):
++    """Trading day number (18:00 ET starts the next day) of an epoch second."""
++    d = (pd.Timestamp(int(t), unit="s", tz="UTC").tz_convert(ET) + pd.Timedelta(hours=6)).tz_localize(None).normalize()
++    return int(np.datetime64(d, "D").astype(np.int64))
++
++
+ def simulate(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, comm: float | None = None,
+              eod_mod: int = 16 * 60 + 55, one_at_a_time: bool = False) -> pd.DataFrame:
+     """Event backtest on 5m bars.
+@@ -245,6 +251,9 @@ def simulate(sig: pd.DataFrame, sym: str = "NQ", slip_ticks: int = SLIP_TICKS, c
+         if xt is not None and xt[k] > 0:
+             j_end = int(np.searchsorted(T, xt[k], side="left"))          # exit at open of bar j_end
+             end_kind = "TIME"
++            nd = i + int(np.searchsorted(DAY[i:], DAY[i], side="right"))
++            if j_end >= nd and xt[k] < T[i] + 86400 and _ts_day(xt[k]) == DAY[i]:   # early close: the day ended before exit_time, so out at its last close
++                j_end, end_kind = nd, "EOD"
+         else:
+             # last bar of the same trading day starting before eod_mod
+             j = i
