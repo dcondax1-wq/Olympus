@@ -90,3 +90,23 @@ def play(M, q, c):
 
 if __name__ == "__main__":
     if sys.argv[1] == "draw": draw(); print("drawn", open(os.path.join(P, "commitment.json")).read())
+    if sys.argv[1] in ("grade", "final"):
+        key = json.load(open(next(p for p in (os.path.join(P, "key.json"), os.path.join(SEC, "key.json")) if os.path.exists(p)))); M = Mkt(); B = M.B; r = sys.argv[2] if sys.argv[1] == "grade" else None
+        if r: calls = json.load(open(os.path.join(P, f"calls_r{r}.json"))); assert len(calls) == 20
+        else: calls = {k: v for i in (1, 2, 3) for k, v in json.load(open(os.path.join(P, f"calls_r{i}.json"))).items()}
+        N = collections.defaultdict(list)
+        for w in noise(M): N[w["k"]].append(w)
+        G = []
+        for c, a in calls.items():
+            q = key[c]; k = q["k"]; w = play(M, q, a); fam = M.R.fam.iloc[k]; up = M.R.r1030.iloc[k] * q["m"] > 0; g = dict(chart=c, k=k, day=q["day"], m=q["m"], fam_call=a["fam"], fam=fam, dir_ok=bool(up == (a["dir"] == "up")), conf=a["conf"], side=a["side"], type=a.get("type"), usd=round(w["usd"], 2) if w else None, R=round(w["R"], 2) if w else None, exit=w["exit"] if w else None,
+                     noise=round(sum(x["usd"] for x in N[k]), 2), noise1030=round(sum(x["usd"] for x in N[k] if x["j"] >= IB - 1), 2), **{s: round(pnl(z), 2) if (z := getattr(M, s.lower())(k)) else 0. for s in ("S1", "S2", "S3")})
+            if w: g.update(t_in=w["t_in"], t_out=w["t_out"], entry=w["entry"], stop=w["stop"], exit_px=w["exit_px"], d=w["d"], risk=w["risk"], mae=w["mae"], pts=w["pts"])
+            G.append(g)
+            if r:
+                u = [f"{float(U(B.C[k, j + 5], q)):.0f}" for j in range(12, 77, 6)]; hh = [float(U(x, q)) for x in (B.H[k, 12:].max(), B.L[k, 12:].min())]
+                print(c, f"call {a['fam']}/{a['dir']}{a['conf']}/{a['side']} was {fam} dir {'OK ' if g['dir_ok'] else 'BAD'} ${g['usd']} R {g['R']} {g['exit']} | noise {g['noise']} S1 {g['S1']} S2 {g['S2']} S3 {g['S3']} | rest hi {max(hh):.0f} lo {min(hh):.0f} path {' '.join(u)}")
+        D = pd.DataFrame(G); t = D[D.usd.notna()]; p = t.usd; gl = -p[p < 0].sum()
+        S_ = dict(charts=len(D), trades=len(t), win=round(100 * (p > 0).mean(), 1), pf=round(p[p > 0].sum() / gl, 2) if gl else None, net=round(p.sum()), avg_usd=round(p.mean(), 2), avg_R=round(t.R.mean(), 3), direction_right=int(D.dir_ok.sum()), family_right=int((D.fam_call == D.fam).sum()), family_most_common=int(D.fam.value_counts().iloc[0]),
+                  noise=round(D.noise.sum()), noise_from_1030=round(D.noise1030.sum()), S1=round(D.S1.sum()), S2=round(D.S2.sum()), S3=round(D.S3.sum()))
+        print(S_)
+        if r: json.dump(dict(summary=S_, rows=[{k: v for k, v in g.items() if k not in ("day", "k", "m", "t_in", "t_out", "entry", "stop", "exit_px", "d", "risk", "mae", "pts")} for g in G]), open(os.path.join(P, f"graded_r{r}.json"), "w"), indent=1, default=float)
