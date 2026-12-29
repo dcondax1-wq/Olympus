@@ -1,0 +1,10 @@
+{
+ "start": "2026-12-24",
+ "sha256": {
+  "R7": "4b40dbad689e016f6f1f6c06d062b7dda78cd003b2ad6793998dc5b6a44d689d",
+  "R1": "52dc3241452f49ff69110be95f0c34a1c1dc0501549a8322334a209d169c957d"
+ },
+ "look_at_trade": 250,
+ "pass_if": "PF >= 1.10 at trade 250, one look",
+ "fills_check_at": 60
+}

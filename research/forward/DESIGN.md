@@ -45,3 +45,18 @@ OOS 2025-01..2026-12-11: 62 trades, PF 2.15, +$5,807 per micro, Holm 0.046; the 
 60 trades, PF 2.21, +$5,612). Owner window: its band is 2024-01..2026-11-20 only (not 2021). Its forward counts only sessions from
 2026-12-12 (after its own out-of-sample), so nothing it was judged on counts twice. Same promote / demote bars as every rule.
 A `promote` = an owner yes/no card with the proof; never a live change by itself.
+
+## Amendment 2026-12-28: the PROMOTE bar above is replaced (lead, after `research/night1228/methods/`)
+Measured on made-up rules (8,000 each): "20 trades, sum > 0, z >= -1, looked at every night" promotes **69 of 100 rules with no edge**, because
+every night is another chance to be lucky. New bar, before any rule had more than 13 forward trades (none was near the old bar either):
+- **First look at trade 60:** fills and code only. No verdict.
+- **PROMOTE = one look at trade 250:** profit factor of exactly the first 250 trades >= 1.10, and no DEMOTE line hit before it. Missed = `demoted`.
+- DEMOTE lines unchanged. A promote is still only a yes / no card for the owner.
+
+| Reaches a card | no edge | PF 1.20 | PF 1.30 |
+|---|---|---|---|
+| Old bar | 69% | 81% | 87% |
+| New bar, with the DEMOTE lines | 20% | 52% | 68% |
+| (New bar without the DEMOTE lines) | 27% | 67% | 83% |
+
+Known cost, not changed here: over 250 trades the -8 R line alone drops 39 of 100 real PF 1.20 rules. At -16 R it would drop 14.

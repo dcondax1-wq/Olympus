@@ -41,7 +41,8 @@ BT_FROM = "2021-11-01"
 BT_TO = "2026-11-20"                      # the last session every seed study used
 FWD_FROM = "2026-11-23"                   # the first session after it (DESIGN.md "Forward window")
 ODRQ_FROM, ODRQ_FWD = "2024-01-01", "2026-12-12"   # odr_quiet: owner window (2024+) and the day after its out-of-sample
-PROMOTE_N, PROMOTE_Z, DEMOTE_N, DEMOTE_Z, DEMOTE_SUM = 20, -1.0, 10, -2.0, -8.0
+# 2026-12-28: "promote at 20 trades" passed 69 of 100 rules with no edge (research/night1228/methods/REPORT.md). Now one look, at trade 250.
+FIRST_LOOK_N, PROMOTE_N, PROMOTE_PF, DEMOTE_N, DEMOTE_Z, DEMOTE_SUM = 60, 250, 1.10, 10, -2.0, -8.0
 TIER1 = ("FOMC rate decision", "CPI", "PPI", "Non-Farm")
 SB_HOURS = (3, 10, 14)
 ATLAS_COST_PTS = 0.25 + 1.90 / 2.0        # 1 tick slip + $1.90 a micro, in NQ points (atlas_health cost model)
@@ -472,8 +473,10 @@ def score(E, band):
         z = round((m - band["mu"]) / (band["sd"] / math.sqrt(n)), 2)
     if s <= DEMOTE_SUM or (n >= DEMOTE_N and z is not None and z <= DEMOTE_Z):
         st = "demoted"
-    elif n >= PROMOTE_N and z is not None and z >= PROMOTE_Z and s > 0:
-        st = "promote"
+    elif n >= PROMOTE_N:                                # one look, on exactly the first 250: later trades cannot rescue or undo it
+        look = v[:PROMOTE_N]
+        won, lost = sum(x for x in look if x > 0), -sum(x for x in look if x < 0)
+        st = "promote" if won > 0 and won >= PROMOTE_PF * lost else "demoted"
     else:
         st = "watching"
     return {"n": n, "mean": round(m, 4) if m is not None else None, "sum": round(s, 2), "z": z, "status": st}
@@ -519,7 +522,7 @@ def run(only=None, bands=False, dry=False, say=print, rules=None, today=None):
             f"z {row.get('z')} days {row.get('days_in')}" + (f" | {row['error']}" if row.get("error") else ""))
     doc = {"v": 1, "built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), "design": "research/forward/DESIGN.md",
            "fwd_from": FWD_FROM, "data_end": data_end, "forward_sessions": len(fwd_days),
-           "bars": {"promote": f"n >= {PROMOTE_N} and z >= {PROMOTE_Z} and sum > 0",
+           "bars": {"promote": f"one look at trade {PROMOTE_N}: profit factor >= {PROMOTE_PF}", "first_look": f"trade {FIRST_LOOK_N}: fills and code only",
                     "demote": f"(n >= {DEMOTE_N} and z <= {DEMOTE_Z}) or sum <= {DEMOTE_SUM} R"},
            "rules": out_rules, "note": "Paper research only: a 'promote' is a request for an owner yes/no card, never a live change."}
     after = _hash(PROTECTED)

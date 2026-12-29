@@ -385,9 +385,9 @@
   "date": "2026-11-25",
   "pillar": "market",
   "lens": "idea mill",
-  "noticed": "idea mill: 58760 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
+  "noticed": "idea mill: 56160 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survived the hold-outs",
   "evidence": {
-   "n": 58760
+   "n": 56160
   },
   "status": "watching",
   "key": "ideamill|summary",

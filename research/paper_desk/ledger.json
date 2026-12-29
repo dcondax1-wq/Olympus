@@ -1,0 +1,122 @@
+{
+ "v": 1,
+ "rules": {
+  "NOISE": {
+   "frozen": {
+    "marks": "9d1bad1a085a9eec34bba8fca8259933b9a2ce95f489265d02e42cbe6d8ed559",
+    "code": "f75a020fd3af892c89b23faf43cd9794e731c95ca14daac616964879c623b401",
+    "research/noise27/forward.py": "c3c285d6d8765eae7b8ac6221bbe56e0c5e7fe25f8ca6152923833993c97c882"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "BOOK-C": {
+   "frozen": {
+    "marks": "27c7d23b114771bcc90df26f5495c87d298c9e51a1d58a1b379059def4131215",
+    "code": "d6d5d845c8dfd957b6ba8489044f2d18c456d90749af6ab0da4f11200e7497c5",
+    "research/night1228/book/engine.py": "d5e5205080777d24ee7a9fb828db50c99316e4ebf3e51ad6e6a0131393515b8f",
+    "research/night1228/book/forward.py": "d982331eea566f11406817583659c9303e4a6b9aa07165d448bcadad5a52292a",
+    "research/night1228/book/news_days.csv": "81053f9fa33257b732673519245559f116564a401ea36a57556a3ad9c0dbcabb"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "BOOK-B": {
+   "frozen": {
+    "marks": "9d8e9a505b94e1522b4763b8cf1c4d34279020fdf2a9e142ee11f1ae09861141",
+    "code": "d6d5d845c8dfd957b6ba8489044f2d18c456d90749af6ab0da4f11200e7497c5",
+    "research/night1228/book/engine.py": "d5e5205080777d24ee7a9fb828db50c99316e4ebf3e51ad6e6a0131393515b8f",
+    "research/night1228/book/forward.py": "d982331eea566f11406817583659c9303e4a6b9aa07165d448bcadad5a52292a",
+    "research/night1228/book/news_days.csv": "81053f9fa33257b732673519245559f116564a401ea36a57556a3ad9c0dbcabb"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "R7": {
+   "frozen": {
+    "marks": "7274ac7e3ce59e0c40afe09af9bab3b1119a0b830a66d376f906a478e6e1ea25",
+    "code": "c2582fd3e097d565e2fe60d59b055c1b1dec4368bdf91a8bc44d6e4926ec3047",
+    "research/night1228/methods/core.py": "7b07b5245c98912ab17df2e47ab52175d3186342767b3f3f60d866efa71dc358",
+    "research/night1228/methods/known.py": "4f3b93a72022be7de2e27cbbcf0d399982ccbc15269dc2e3b1e232e04a73de80",
+    "research/night1228/methods/score.py": "fa8ec4f3f480e9ef8f58dc123fc64c00fb5a5ce9da9308253dcfa700577da28d",
+    "research/night1228/methods/ten.py": "550e940700f3668f3e2bb5b0d7f89b291b17e138a6363165144b564c5cb89b89",
+    "research/night1228/methods/paper.py": "7e3b07f6ed799687f3d3a272aabe138b8eb5a1bebf1729c95914cbee3d82d73f",
+    "research/night1228/methods/paper_frozen.json": "830c5ef2521ba71393cf4010628d8bb70a0c7e55105e619226131bf9f3d840f7"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "R1": {
+   "frozen": {
+    "marks": "d6019f0d1c3f1e724f8ddea9347ececffb26c56fd82256c8f52b78435eefb0e7",
+    "code": "df8d00a81c2a07406d6e72edf191677d5e10cc0da0ba177916895d6722ff5385",
+    "research/night1228/methods/core.py": "7b07b5245c98912ab17df2e47ab52175d3186342767b3f3f60d866efa71dc358",
+    "research/night1228/methods/known.py": "4f3b93a72022be7de2e27cbbcf0d399982ccbc15269dc2e3b1e232e04a73de80",
+    "research/night1228/methods/score.py": "fa8ec4f3f480e9ef8f58dc123fc64c00fb5a5ce9da9308253dcfa700577da28d",
+    "research/night1228/methods/ten.py": "550e940700f3668f3e2bb5b0d7f89b291b17e138a6363165144b564c5cb89b89",
+    "research/night1228/methods/paper.py": "7e3b07f6ed799687f3d3a272aabe138b8eb5a1bebf1729c95914cbee3d82d73f",
+    "research/night1228/methods/paper_frozen.json": "830c5ef2521ba71393cf4010628d8bb70a0c7e55105e619226131bf9f3d840f7"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "MONDAY": {
+   "frozen": {
+    "marks": "d3b331429d0139efe474ae9d8852d56f2de30c3eb0ea3279f15461a0a62dc690",
+    "code": "7de3de03a8e5adb16888f51e83a99327cd241f5983c55c6e2739e40029642c8b",
+    "research/night1228/momentum/mom.py": "f9e02e23a4ad387a845f220fbcadcce4459634effc4639062e743421ffdb4ac6",
+    "research/night1228/momentum/null.py": "818da95ef97a1516783ce39fa43e1902c24e38d6d0989170d4acbd10e0975599",
+    "research/night1228/momentum/attack.py": "f77586b37147cdc7c954480dc057179686f666f8bbc9d8e0a76c3ea4d0a2a454",
+    "research/night1228/momentum/follow.py": "47725e1fd007375b2384986f53294ebb897a377043ca5eabae92e80cbb0e4e73",
+    "research/night1228/momentum/picks.py": "69350c7a2cc15f8f6c42066847f24031e96aeb6fb111739031c7175ca7f8d188",
+    "research/night1228/momentum/forward.py": "9e1226aabb71d4e98ccc8a791599a6333632585674a968c32e2920527576a902"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "DAY20": {
+   "frozen": {
+    "marks": "6b6c153d29ddd5618bdd20f6981326f7d5397d8449c3b23c309b548b532a19bc",
+    "code": "7de3de03a8e5adb16888f51e83a99327cd241f5983c55c6e2739e40029642c8b",
+    "research/night1228/momentum/mom.py": "f9e02e23a4ad387a845f220fbcadcce4459634effc4639062e743421ffdb4ac6",
+    "research/night1228/momentum/null.py": "818da95ef97a1516783ce39fa43e1902c24e38d6d0989170d4acbd10e0975599",
+    "research/night1228/momentum/attack.py": "f77586b37147cdc7c954480dc057179686f666f8bbc9d8e0a76c3ea4d0a2a454",
+    "research/night1228/momentum/follow.py": "47725e1fd007375b2384986f53294ebb897a377043ca5eabae92e80cbb0e4e73",
+    "research/night1228/momentum/picks.py": "69350c7a2cc15f8f6c42066847f24031e96aeb6fb111739031c7175ca7f8d188",
+    "research/night1228/momentum/forward.py": "9e1226aabb71d4e98ccc8a791599a6333632585674a968c32e2920527576a902"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  },
+  "DIP": {
+   "frozen": {
+    "marks": "25274de399ad2e7839d3dbf1705086d8d0178db8f07f83d59c4583eaf322e0bb",
+    "code": "4a6a3e55c5a2c99991c06b39385f9cccd8d345a16e4b11a0f56c1e525e4c4d42",
+    "research/night1228/liquidity/liq.py": "ca076d07e34b51ef1b10c6ff2fcb6c0c873257273baba8150aec111759c20999",
+    "research/night1228/liquidity/grid.py": "09439c46f5c4f41247ac2bf72283f0c7eeef77c910e3b521253febc816bbe5b7",
+    "research/night1228/liquidity/checks.py": "56aa65a4c56b6abd31ba9aae6da5731271b5c026fb3db9d9acdfca483f97ae56",
+    "research/night1228/liquidity/extra.py": "c84899dfc5f9bb7f47f4a4b439c1bf4fe522c674e2ac124fccc323ea69498f45",
+    "research/night1228/liquidity/dayread.py": "0da8299abe1c249140a6a33c9cca2cb949c45d47da766b1848d6862472667ad6",
+    "research/flowbase/b-stops/core.py": "ea807c73909288564c4642c38ae9372b8225fb52be36f68a3b282fbfc97d2e75"
+   },
+   "frozen_on": "2026-12-29",
+   "sessions": {},
+   "trades": [],
+   "differs": []
+  }
+ }
+}

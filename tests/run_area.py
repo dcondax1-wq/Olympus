@@ -251,6 +251,7 @@ AREAS["pc"] += ["nq_live_reliability", "account_b_min_room"]   # the same suite 
 AREAS["nq"].append("fill_cost")          # night-atlasfills 2026-11-20: "real slippage so far" per bot (tools/fill_cost.py + learn_night card)
 AREAS["nq"].append("market_learn")       # day-marketlearn 2026-11-24: shared Market Learn (engine/market_learn.py, tools/market_learn_weekly.py); its own line
 AREAS["nq"].append("batch5")             # day-batch5 2026-11-26: health bands + forecast shape
+AREAS["nq"].append("paper_desk")          # night-1228 2026-12-28: THE PAPER DESK (tools/paper_desk.py, research/paper_desk/): every frozen paper rule, one table; its own line
 AREAS["nq"].append("ideamill")            # day-ideamill 2026-11-25: the idea mill (tools/ideamill.py, research/ideamill/grammar.py)
 AREAS["nq"].append("nq_speed")            # night-nq-speed 2026-11-27: nq/nqfeed.js, the shared PC feed loader (one fetch, cache, cross-tab)
 AREAS["nq"].append("goals_model"); AREAS["trading"].append("goals_model")   # night-nq-main 2026-11-27: ONE goals model (nq/goals_model.js)
