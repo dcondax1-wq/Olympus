@@ -1,6 +1,6 @@
 // Small shared pieces for the client pages: safe text, light/dark, the agency's own name and contact, the site drawing, the bar chart.
-import { parseHours, clock, DAYS, phoneDigits, emailOk } from '../intake/intakecore.js?v=1';
-import { niceMonth } from './clientcore.js?v=1';
+import { parseHours, clock, DAYS, phoneDigits, emailOk } from '../intake/intakecore.js?v=2';
+import { niceMonth } from './clientcore.js?v=2';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];

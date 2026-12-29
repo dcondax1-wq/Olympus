@@ -1,0 +1,4 @@
+{
+ "about": "Shops with proof of life. agency/nightly/proof.py reads this; no record here = no draft and no call (the call-list gate waits until the first record is here). Figures as seen on the listing that day.",
+ "shops": []
+}

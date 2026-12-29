@@ -4,7 +4,7 @@
 
 export const KEYS = ['name', 'trade', 'phone', 'email', 'address', 'town', 'state', 'zip', 'domain', 'hours', 'tagline', 'about', 'services', 'areas', 'package', 'goals', 'logo', 'photos'];
 export const EXTRA = { code: 'reference from the link', needdomain: 'no web address yet', contact: 'the person we talk to', owner_name: 'the same person, the name other tools read', google_url: 'their Google page', google_review_url: 'the link that opens a new Google review', facebook: 'page', instagram: 'page', brand_color: '#rrggbb', pay: 'none = nothing upfront, the monthly plan (the word the proposal tool reads)', proof: 'licenses or awards to check before they go on the site',
-  logo_file: 'name of the logo file sent along', photo_files: 'names of the photo files sent along', style: 'the look they picked', like: 'a website they like', confirmed: 'the day they ticked "true and mine"' };
+  logo_file: 'name of the logo file sent along', photo_files: 'names of the photo files sent along', style: 'the look they picked', like: 'a website they like', confirmed: 'the day they ticked "true and mine"', site: 'the look of their draft and changes to the site (live/)' };
 
 export const DAYS = [['Mo', 'Mon'], ['Tu', 'Tue'], ['We', 'Wed'], ['Th', 'Thu'], ['Fr', 'Fri'], ['Sa', 'Sat'], ['Su', 'Sun']];
 
@@ -164,7 +164,21 @@ export function toIntake(f) {
   for (const [k, n] of [['avg_job', 20], ['proof', LIMITS.proof], ['logo_file', 120], ['style', 30], ['like', LIMITS.like], ['confirmed', 10]]) { const v = line(f[k], n); if (v) out[k] = v; }
   const pf = (Array.isArray(f.photo_files) ? f.photo_files : []).map((x) => line(x, 120)).filter(Boolean).slice(0, LIMITS.photos);
   if (pf.length) out.photo_files = pf;
+  const site = cleanSite(f.site); if (site) out.site = site;
   return out;
+}
+/** what the site itself remembers (live/sitecore.js): the look of the draft they said yes to, a headline, a notice, changed words, real reviews */
+export function cleanSite(x) {
+  if (!x || typeof x !== 'object') return null; const o = {}, pairs = (v, n, a, b) => (Array.isArray(v) ? v : []).filter(Array.isArray).map((r) => [line(r[0], a), line(r[1], b)]).filter((r) => r[0]).slice(0, n);
+  if (/^[a-z]{3,12}(-[a-z]{2,10})?$/.test(x.look || '')) o.look = x.look; if (Number.isInteger(+x.seed) && +x.seed >= 0) o.seed = +x.seed % 6; if (/^[a-z2-9]{8}$/.test(x.draft || '')) o.draft = x.draft;
+  for (const [k, n] of [['headline', 90], ['notice', 140]]) { const v = line(x[k], n); if (v) o[k] = v; } if (/^\d{4}-\d\d-\d\d$/.test(x.notice_until || '')) o.notice_until = x.notice_until;
+  const w = pairs(x.words, 30, 300, 300), r = pairs(x.reviews, 6, 600, 60).filter((y) => y[1]); if (w.length) o.words = w; if (r.length) o.reviews = r; if (x.proof_ok) o.proof_ok = true;
+  // a flagship look (live/flagcore.js): their own words from the draft, prices if they want them, a license line only if they give it, their yes to the promises
+  for (const [k, n] of [['last', 90], ['ways_head', 90], ['makes_head', 60], ['one', 60], ['license', 80]]) { const v = line(x[k], n); if (v) o[k] = v; }
+  for (const [k, n, a, b] of [['hero', 2, 40, 40], ['ways', 4, 90, 240], ['faq', 6, 120, 500], ['prices', 8, 60, 160]]) { const v = pairs(x[k], n, a, b); if (v.length) o[k] = v; }
+  if (Array.isArray(x.hero) && x.hero.length === 2 && x.hero.every((y) => typeof y === 'string')) o.hero = x.hero.map((y) => line(y, 60));
+  const mk = (Array.isArray(x.makes) ? x.makes : []).map((y) => line(y, 30)).filter(Boolean).slice(0, 24); if (mk.length) o.makes = mk; if (x.promises_ok === true) o.promises_ok = true;
+  return Object.keys(o).length ? o : null;
 }
 
 /** what is wrong, in plain words: [{field, msg}]; [] = ready. packages = ids from the price book. */

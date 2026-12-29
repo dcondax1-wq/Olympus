@@ -1,0 +1,13 @@
+// the small parts of a heating draft: before/after slides, the pressure gauge of the second tank, repair or replace, the two visits
+const $$ = s => [...document.querySelectorAll(s)], $ = s => document.querySelector(s)
+$$('.ba input').forEach(i => i.addEventListener('input', () => i.parentElement.style.setProperty('--x', i.value + '%')))
+const g = $('.gauge')
+if (g) {
+  const A = [...g.querySelectorAll('.g')], P = (a, r) => { a = (a - 90) * Math.PI / 180; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)].map(n => n.toFixed(1)) }, arc = (a, b) => `M${P(a, 84)}A84 84 0 ${b - a > 180 ? 1 : 0} 1 ${P(b, 84)}`, at = v => -130 + 260 * v / 200
+  A.forEach(e => { let t = ''; for (let i = 0; i <= 20; i++) t += `<path d="M${P(at(i * 10), i % 5 ? 70 : 64)}L${P(at(i * 10), 76)}" stroke="currentColor" stroke-width="${i % 5 ? 1.2 : 2.6}"/>`; e.querySelector('svg').innerHTML = `<circle cx="100" cy="100" r="98" fill="#fff"/><path d="${arc(-130, at(80))}" stroke="#3f8f6a" stroke-width="8" fill="none"/><path d="${arc(at(80), at(150))}" stroke="#ffb35c" stroke-width="8" fill="none"/><path d="${arc(at(150), 130)}" stroke="#d8432a" stroke-width="8" fill="none"/>${t}<path class="n" d="M96 112L100 30L104 112Z" fill="#d8432a"/><circle cx="100" cy="100" r="9" fill="#10263d"/>` })
+  const r = g.querySelector('input'), say = g.querySelector('.ans'), go = () => { const k = (r.value - 50) / 70, v = [60 + 95 * k * k ** .3, 60 + 9 * k]; A.forEach((e, i) => { e.querySelector('.n').setAttribute('transform', `rotate(${at(v[i])} 100 100)`); e.querySelector('b').textContent = Math.round(v[i]) + ' psi' }); say.textContent = v[0] >= 150 ? `${r.value}\u00b0. The safety valve lets go, and there is a puddle by the heater.` : k > .5 ? `${r.value}\u00b0. Every joint in the house feels it now.` : k > .12 ? `${r.value}\u00b0. The water grows and pushes on the pipes.` : `${r.value}\u00b0. Cold water, normal pressure.`; r.setAttribute('aria-valuetext', say.textContent) }
+  r.addEventListener('input', go); go()
+}
+const mo = $('.mo'); if (mo) mo.innerHTML = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ').map((m, i) => `<i class="${(mo.dataset.v || '9').split(',').includes('' + i) ? 'v' : ''}">${innerWidth < 600 ? m[0] : m}</i>`).join('')
+const near = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('on'); near.unobserve(e.target) } }), { rootMargin: '900px' }); $$('.mo,.book').forEach(x => near.observe(x))
+new IntersectionObserver(e => document.body.classList.toggle('past', !e[0].isIntersecting), { rootMargin: '-120px 0px 0px' }).observe($('.hero'))

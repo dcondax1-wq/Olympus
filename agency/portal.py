@@ -186,6 +186,10 @@ def build(web: str = WEB, out: str = LIST) -> dict:
             del r["state"]
         if r.get("opener") == OPENERS[r["lane"]].format(name=r["name"]):
             del r["opener"]                                  # the page says the same line for its lane (portalcore.js opener())
+    if os.path.abspath(out) == os.path.abspath(LIST):   # the real list: only a proven shop keeps a draft link or may be a call for today
+        import datetime
+        from agency.nightly import callgate
+        callgate.gate(doc, datetime.date.today())
     os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
     with open(out + ".tmp", "w", encoding="utf-8", newline="\n") as f:
         json.dump(doc, f, ensure_ascii=False, separators=(",", ":"))

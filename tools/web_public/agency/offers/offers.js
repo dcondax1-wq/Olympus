@@ -290,7 +290,7 @@ start();
 
 /* one client, every tool (../oneclient.js): the business, the package and the first payment are filled in; he checks and taps Add */
 import { offer as oneClient } from '../oneclient.js?v=1';
-import * as Desk from '../portal/deskstore.js?v=1';
+import * as Desk from '../portal/deskstore.js?v=2';
 (function wait(n) {   // after the prices are here
   if (!S.data || !S.data.packages || !$('clPkg').options.length) { if (n) setTimeout(wait, 150, n - 1); return; }
   Desk.book().then((B) => oneClient('offers', (j) => {

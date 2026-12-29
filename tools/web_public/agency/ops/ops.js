@@ -1,6 +1,6 @@
 /* RUN THE AGENCY, the page. One thing on top: the next step for the client who needs him first. Everything else folds away. */
 import * as O from './opscore.js?v=1';
-import * as Desk from '../portal/deskstore.js?v=1';
+import * as Desk from '../portal/deskstore.js?v=2';
 const $ = i => document.getElementById(i), KEY = 'agency.ops.v1';
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const usd = n => '$' + Number(n).toLocaleString('en-US');

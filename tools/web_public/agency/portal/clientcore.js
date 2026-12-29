@@ -1,7 +1,7 @@
 // THE CLIENT SIDE'S BRAIN: project steps and dates, files, monthly numbers, renewals, the private link. Pure functions, no page, no network
 // (tests/test_w26_a-portal.mjs). Prices and terms come in as `book` (book.json, written from the price book by agency/client_book.py).
 // Nothing here guesses: a number nobody typed is null and shows as "not entered", never as 0.
-import { toIntake } from '../intake/intakecore.js?v=1';
+import { toIntake } from '../intake/intakecore.js?v=2';
 
 const DAY = 864e5;
 export const isDay = (s) => /^\d{4}-\d\d-\d\d$/.test(s || '') && !isNaN(Date.parse(s + 'T12:00:00Z')) && new Date(s + 'T12:00:00Z').toISOString().slice(0, 10) === s;

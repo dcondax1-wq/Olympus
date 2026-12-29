@@ -48,7 +48,8 @@ def main() -> int:
     check("a. folder ids are 8 random characters, all different", all(re.fullmatch(r"[a-z2-9]{8}", v) for v in ids.values()) and len(set(ids.values())) == len(ids))
 
     S = json.load(open(os.path.join(AG, "factory", "sites.json")))["sites"]
-    check("b. gallery list = the sites on disk", sorted(s["path"] for s in S) == sorted("f/%s/" % d for d in os.listdir(os.path.join(AG, "f")) if os.path.isdir(os.path.join(AG, "f", d)) and re.fullmatch(r"[a-z2-9]{8}", d)))   # f/img = the premium photos
+    night = {d for d in os.listdir(os.path.join(AG, "f")) if re.fullmatch(r"[a-z2-9]{8}", d) and 'content="agency-nightly' in read(os.path.join(AG, "f", d, "index.html"))[:1500]}   # the nightly maker's own drafts (tests/test_agency_nightly.py)
+    check("b. gallery list = the sites on disk", sorted(s["path"] for s in S) == sorted("f/%s/" % d for d in os.listdir(os.path.join(AG, "f")) if os.path.isdir(os.path.join(AG, "f", d)) and re.fullmatch(r"[a-z2-9]{8}", d) and d not in night))   # f/img = the premium photos
     bad = {"noindex": [], "words": [], "size": [], "viewport": [], "footer": [], "ext": [], "tel": [], "facts": []}
     byid = {L["id"]: L for L in leads}
     for s in S:
@@ -168,7 +169,7 @@ def main() -> int:
     sites_x = [k for k in fx if re.fullmatch(r"f/[a-z2-9]{8}/index\.html", k)]
     leak = [(k, m.group(0)) for k, v in fx.items() if isinstance(v, str) for m in [re.search("|".join(F.FORBIDDEN), v, re.I)] if m]
     check("h. export: every site + landing, 404, robots (Disallow: / until the agency is named), _headers noindex, nothing pointing at Olympus",
-          rc == 0 and len(sites_x) == len(S) and {"index.html", "404.html", "robots.txt", "_headers", "f/index.html"} <= set(fx)
+          rc == 0 and len(sites_x) == len(S) + len(night) and {"index.html", "404.html", "robots.txt", "_headers", "f/index.html"} <= set(fx)
           and fx["robots.txt"].strip().endswith("Disallow: /") and "noindex" in fx["index.html"] and "X-Robots-Tag: noindex" in fx["_headers"]
           and not leak, (rc, len(sites_x), leak[:5], err[-200:]))
     rc, fx, _ = exp({"public_base": "https://neutral-sites.pages.dev/", "agency_name": "Main Street Web"})

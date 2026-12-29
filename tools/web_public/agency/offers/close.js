@@ -1,6 +1,6 @@
 // THE CLOSING ROOM, the page (wave 12-26, a-sales): Talk > Offer > Papers > Follow up, and Practice. Text only through textContent. It sends nothing.
 import * as C from './closecore.js?v=1';
-import * as Desk from '../portal/deskstore.js?v=1';
+import * as Desk from '../portal/deskstore.js?v=2';
 
 const KEY = 'agency.close.v1', $ = (id) => document.getElementById(id), today = () => C.ymd(new Date());
 const el = (tag, at, ...kids) => {

@@ -1,7 +1,7 @@
 // ONE CLIENT LIST for the whole agency (fresh eyes, 12-26): the closing room, Agency HQ and "Run the agency" put clients on the client desk through here,
 // so a client is typed once. The list is the desk's own (localStorage 'agency.clients.v1'). Nothing is sent. tests/test_w26_v-agency.mjs
-import * as K from './clientcore.js?v=1';
-import { slug, phoneDigits } from '../intake/intakecore.js?v=1';
+import * as K from './clientcore.js?v=2';
+import { slug, phoneDigits } from '../intake/intakecore.js?v=2';
 export const KEY = 'agency.clients.v1';
 export { K };
 let B = null;

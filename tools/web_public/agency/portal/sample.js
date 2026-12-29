@@ -1,6 +1,6 @@
 // The one made-up client (the same as tests/fixtures/w26_made_up_client.json): 555-01xx and example.com are reserved for examples.
 // Always marked "Sample" on the page; never counted in the owner's totals.
-import { newProject, setStep, setMonth, addDays, addMonths, prevMonth } from './clientcore.js?v=1';
+import { newProject, setStep, setMonth, addDays, addMonths, prevMonth } from './clientcore.js?v=2';
 export const SAMPLE_INTAKE = { sample: true, name: 'Sample Creek Plumbing', trade: 'plumber', phone: '(301) 555-0142', email: 'office@example.com', address: '100 Sample Creek Road', town: 'Frederick', state: 'MD', zip: '21701',
   domain: 'samplecreek.example.com', hours: 'Mo-Fr 07:00-17:00; Sa 08:00-12:00; Su off', tagline: 'Plumbing repairs with the price agreed first', about: 'We fix leaks, drains and water heaters in and around Frederick. You get a written price before any work starts.',
   services: [['Leak repair', 'Find it, fix it, dry it out'], ['Drain cleaning', 'Kitchen, bath and main lines'], ['Water heaters', 'Repair and replacement']], areas: ['Frederick', 'Walkersville', 'Middletown'], package: 'starter', goals: 'more calls', logo: '', photos: [] };

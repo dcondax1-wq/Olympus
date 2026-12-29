@@ -113,7 +113,7 @@ function act(d, what) {
 }
 /** a shop he marked as won here goes on the client desk once, with what is known; the form, the dates and the reports are there */
 async function toDesk(d) {
-  try { const S = await import('./portal/deskstore.js?v=1'), r = await S.put({ name: d.name, town: d.town || '', trade: d.trade || '', package: d.pkg || 'starter' }); if (d.dep && !r.p.done.deposit) { const l = S.read(), p = l.find((x) => x.id === r.p.id); S.K.setStep(p, 'deposit', true); S.write(l); } location.href = 'portal/desk.html#' + r.p.id; } catch (_) { toast('The client desk could not be opened. Try again with a signal.'); }
+  try { const S = await import('./portal/deskstore.js?v=2'), r = await S.put({ name: d.name, town: d.town || '', trade: d.trade || '', package: d.pkg || 'starter' }); if (d.dep && !r.p.done.deposit) { const l = S.read(), p = l.find((x) => x.id === r.p.id); S.K.setStep(p, 'deposit', true); S.write(l); } location.href = 'portal/desk.html#' + r.p.id; } catch (_) { toast('The client desk could not be opened. Try again with a signal.'); }
 }
 function nextWorkday(n) { let t = today(); for (let i = 0; i < n;) { t = Q.addDays(t, 1); const w = new Date(t + 'T12:00:00Z').getUTCDay(); if (w > 0 && w < 6) i++; } return t; }
 function dealRow(d) {

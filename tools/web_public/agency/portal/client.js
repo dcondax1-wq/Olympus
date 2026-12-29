@@ -1,9 +1,9 @@
 // THE CLIENT'S PAGE. The whole project sits behind the # of their private link (never sent to a server). Read only; answers go out through
 // their own mail or message app. #p=<project> = a client, #sample = the made-up one, nothing = how to get in.
-import { $, esc, getJSON, brand, themeButton, copy, download, toast, sitePhone, bars } from './kit.js?v=1';
-import * as K from './clientcore.js?v=1';
-import { cleanPhone } from '../intake/intakecore.js?v=1';
-import { sample } from './sample.js?v=1';
+import { $, esc, getJSON, brand, themeButton, copy, download, toast, sitePhone, bars } from './kit.js?v=2';
+import * as K from './clientcore.js?v=2';
+import { cleanPhone } from '../intake/intakecore.js?v=2';
+import { sample } from './sample.js?v=2';
 
 const app = $('#app'), OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 let P = null, B = null, ME = { name: '', phone: '', email: '' }, tab = '', month = '', metric = 'calls', said = '';

@@ -29,6 +29,7 @@ import time
 import zipfile
 
 from agency import OUT_DIR, ROOT
+from agency.golive import site as G
 from agency.makers import CannotMake, papers
 from agency.makers import registry as R
 from agency.makers import shell as S
@@ -129,6 +130,17 @@ def make_one(job: Job, svc: dict, folder: str, you: str) -> dict:
     name, own = R.MAKERS[svc["id"]]
     res = {"state": "made", "note": "", "by": "agency.deliver"}
     why = ""
+    if svc["id"] == "website" and G.wants(job.raw):                             # they said yes to a draft: that very look, finished
+        try:
+            g = G.make(job.raw, os.path.join(folder, "site"), os.path.dirname(os.path.abspath(job.path)) if job.path else ".", today=job.today.isoformat())
+            job.warnings += g["notes"]
+            res.update(by="agency.golive", note=f"the look of their draft ({g['look']}), {len(g['pages'])} pages" + (f"; still missing: {', '.join(g['missing'])}" if g["missing"] else ""))
+            return res
+        except G.Problem as e:
+            shutil.rmtree(folder, ignore_errors=True)
+            if "-" in str(job.raw["site"]["look"]):                         # a flagship draft: never quietly another site
+                return {**res, "state": "not made", "by": "agency.golive", "note": str(e)}
+            job.warnings.append(f"The website has another look than the draft they saw: {e}.")
     if R.module_ready(name) and job.path:
         os.makedirs(folder, exist_ok=True)
         why = run_module(name, job, folder)
@@ -217,6 +229,7 @@ def run_sheet(job: Job, rows: list, you: str) -> None:
     S.put(you, "run-sheet.html", S.page(job, "Run sheet", body, h1="Your run sheet", lede=f"{job.name}, {job.package['name']}. About {hm(first)} of work to launch, then {hm(monthly)} a month. These times are estimates.", label="For you, not for the client", css=css,
                                        foot="For you only. This folder is not in the client's zip."))
     papers.invoice(job, you)
+    papers.invoice_launch(job, you)
 
 
 def client_zip(job: Job, out: str, you: str) -> str:

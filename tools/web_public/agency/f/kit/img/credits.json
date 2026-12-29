@@ -1,0 +1,152 @@
+{
+ "note": "every picture here is CC0 or our own render; none shows a client's own work",
+ "photos": {
+  "hvac-hearth": {
+   "source": "https://polyhaven.com/a/lythwood_lounge",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "snow-night": {
+   "source": "https://polyhaven.com/a/blaubeuren_church_square",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "boiler": {
+   "source": "https://polyhaven.com/a/boiler_room",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "bath": {
+   "source": "https://polyhaven.com/a/modern_bathroom",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "kitchen": {
+   "source": "https://polyhaven.com/a/brown_photostudio_02",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "loft-window": {
+   "source": "https://polyhaven.com/a/brown_photostudio_02",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "house-night": {
+   "source": "https://polyhaven.com/a/ladybrand_heritage_house",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "old-board": {
+   "source": "https://polyhaven.com/a/distribution_board",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "shell": {
+   "source": "https://polyhaven.com/a/interior_construction",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "wood-kitchen": {
+   "source": "https://polyhaven.com/a/kiara_interior",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "garden-house": {
+   "source": "https://polyhaven.com/a/studio_garden",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "garden-wall": {
+   "source": "https://polyhaven.com/a/studio_garden",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "lawn-beds": {
+   "source": "https://polyhaven.com/a/symmetrical_garden_02",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "maple": {
+   "source": "https://polyhaven.com/a/killesberg_park",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "trees": {
+   "source": "https://polyhaven.com/a/garden_nook",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "bay": {
+   "source": "https://polyhaven.com/a/autoshop_01",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "lift": {
+   "source": "https://polyhaven.com/a/autoshop_01",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "shop-door": {
+   "source": "https://polyhaven.com/a/machine_shop_02",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "tile-edge": {
+   "source": "https://polyhaven.com/a/balcony",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "green-wall": {
+   "source": "https://polyhaven.com/a/photo_studio_loft_hall",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "sun-room": {
+   "source": "https://polyhaven.com/a/lebombo",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "roof-clear": {
+   "source": "our own Blender render with Poly Haven models and textures",
+   "license": "CC0"
+  },
+  "roof-storm": {
+   "source": "our own Blender render with Poly Haven models and textures",
+   "license": "CC0"
+  },
+  "wrench": {
+   "source": "our own Blender render with Poly Haven models and textures",
+   "license": "CC0"
+  },
+  "kitchen-line": {
+   "source": "https://polyhaven.com/a/brown_photostudio_02",
+   "license": "CC0",
+   "made": "a pencil drawing made from our crop"
+  },
+  "wood-kitchen-line": {
+   "source": "https://polyhaven.com/a/kiara_interior",
+   "license": "CC0",
+   "made": "a pencil drawing made from our crop"
+  },
+  "room-day": {
+   "source": "https://polyhaven.com/a/warm_restaurant",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "room-night": {
+   "source": "https://polyhaven.com/a/warm_restaurant_night",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "room-window": {
+   "source": "https://polyhaven.com/a/warm_restaurant",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  },
+  "mirror-room": {
+   "source": "https://polyhaven.com/a/brown_photostudio_01",
+   "license": "CC0",
+   "made": "a crop of the 360 scene"
+  }
+ }
+}

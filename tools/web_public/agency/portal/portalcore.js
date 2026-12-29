@@ -141,10 +141,12 @@ export function bestWindows(lead, conf) {
 }
 export function inBest(lead, nowMs, conf) { const q = partsIn(nowMs, (conf && conf.tz) || 'America/New_York'); return bestWindows(lead, conf).some(([a, b]) => q.min >= a && q.min < b); }
 export function bestWords(lead, conf) { const w = bestWindows(lead, conf); return w.length ? w.map(([a, b]) => hhmm(a) + '-' + hhmm(b)).join(', ') : 'any time in calling hours'; }
+// nobody has looked this shop up yet (agency/nightly/callgate.py): never a call for today, no draft to offer
+function lead0(lead) { return !!(lead && lead.unproven); }
 // TODAY: the first n callable leads for this hour: follow-ups due today first, then the ones in their best window now, then the rest (the list's order)
 export function todayList(leads, st, nowMs, conf, n) {
   const rows = [];
-  for (const L of leads) { const s = statusOf(L, st, nowMs, conf); if (s.ok || s.mail) rows.push({ L, s, best: inBest(L, nowMs, conf), i: rows.length }); }   // a due proposal email is today's work too
+  for (const L of leads) { const s = statusOf(L, st, nowMs, conf); if ((s.ok || s.mail) && (!lead0(L) || s.due || s.mail)) rows.push({ L, s, best: inBest(L, nowMs, conf), i: rows.length }); }   // a due proposal email is today's work too
   rows.sort((a, b) => (b.s.due ? 1 : 0) - (a.s.due ? 1 : 0) || (b.best ? 1 : 0) - (a.best ? 1 : 0) || a.i - b.i);
   return rows.slice(0, n || 60);
 }
@@ -169,6 +171,7 @@ export function scripts(lead, caller, conf) {
   const v = { me: str(caller) || '<your name>', ag: str(conf && conf.agency) || '<agency>', n: str(lead && lead.name) || 'your business',
     ph: str(conf && conf.agency_number) || '<the agency number>', link: siteUrl(lead, conf) || '<the link>' };
   const f = (t) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+  if (lead0(lead) && laneOf(lead) !== 'redesign') return { voicemail: 'No draft yet: look them up first.', text: 'No draft yet: nothing to text.' };
   return { voicemail: f(VM[laneOf(lead)]), text: f(TX[laneOf(lead)]) };
 }
 
@@ -269,8 +272,9 @@ export function laneOf(lead) { const l = str(lead && lead.lane); return LANES[l]
 const OPEN = { no_site: 'I noticed {n} doesn\'t have a website, so we built you one. It\'s free to look at. Can I email you the link?',
   site_down: 'I tried your website and it didn\'t load for me, so we built you a fresh one. It\'s free to look at. Can I email you the link?',
   redesign: 'I looked at your website. We help local businesses get a faster, mobile-friendly site that brings more calls. Can I email you a free 2-minute check of yours?' };
-export function opener(lead) { return str(lead && lead.opener) || OPEN[laneOf(lead)].replace('{n}', str(lead && lead.name) || 'your business'); }
-export function pitch(lead, caller, agency) { return identify(caller, agency) + ' ' + opener(lead); }
+const FIRST = 'Look them up on Google first: still open, reviews from this year, no website? Then ask for a draft before you call.';
+export function opener(lead) { if (lead0(lead) && laneOf(lead) !== 'redesign') return FIRST; return str(lead && lead.opener) || OPEN[laneOf(lead)].replace('{n}', str(lead && lead.name) || 'your business'); }
+export function pitch(lead, caller, agency) { if (lead0(lead) && laneOf(lead) !== 'redesign') return FIRST; return identify(caller, agency) + ' ' + opener(lead); }
 export function theirSite(lead) { const u = str(lead && lead.url); return laneOf(lead) === 'redesign' && /^https?:\/\/[^\s"'<>]{3,}$/.test(u) && u.length <= 200 ? u : ''; }
 // which tab a row is under: the redesign lane has its own tab (sorted by how dated the site is); the rest by status
 export function tabOf(lead, s) { return laneOf(lead) === 'redesign' && s.tone !== 'done' ? 'redesign' : s.tone; }
@@ -278,7 +282,7 @@ export function tabOf(lead, s) { return laneOf(lead) === 'redesign' && s.tone !=
 export function publicBase(conf) { const b = str(conf && conf.public_base).replace(/\/+$/, ''); return /^https:\/\/[^\s"'<>]{4,}$/.test(b) ? b : ''; }
 export function siteUrl(lead, conf) {
   const b = publicBase(conf), p = str(lead.site);
-  return b && /^f\/[a-z2-9]{8}\/$/.test(p) ? b + '/' + p : '';   // the neutral host serves the sites at <base>/f/<id>/
+  return b && !lead0(lead) && /^f\/[a-z2-9]{8}\/$/.test(p) ? b + '/' + p : '';   // the neutral host serves the sites at <base>/f/<id>/
 }
 export function mapsUrl(lead) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent([lead.name, lead.town, lead.state].map(str).filter(Boolean).join(' ')); }
 export function emailFor(lead, caller, conf) {

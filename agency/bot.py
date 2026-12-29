@@ -81,13 +81,18 @@ AREAS = {
                   "about": "about 35 miles around Frederick: Frederick, Hagerstown, Germantown, Gaithersburg, Rockville, Columbia, "
                            "Ellicott City, Westminster, Mount Airy and the towns between"},
 }
-DEFAULT_AREA = "frederick"
+AREAS["wide"] = {  # owner 2026-12-26: "constantly have leads" -> about 60 miles, more towns, parts of PA, VA, WV and DC
+    "label": "60 miles around Frederick, MD", "center": (39.4143, -77.4105), "bbox": (38.545, -78.535, 40.285, -76.285), "miles": 60,
+    "about": "about 60 miles around Frederick: also Baltimore, Washington, Leesburg, Winchester, Martinsburg, Chambersburg, Gettysburg "
+             "and Hanover"}
+DEFAULT_AREA = "wide"
 
 # ------------------------------------------------------------------------------------------------ pipeline words
 STAGES = [  # (id, label, odds of becoming a client: the forecast's weights, ESTIMATES until real calls replace them)
     ("new", "New", 0.02), ("drafted", "Draft ready", 0.03), ("approved", "Approved", 0.05), ("sent", "Sent", 0.06),
     ("replied", "Replied", 0.25), ("call", "Call booked", 0.40), ("won", "Won", 1.0), ("lost", "Lost", 0.0),
     ("skipped", "Skipped", 0.0), ("dnc", "Do not contact", 0.0)]
+STAGES.append(("rested", "Stepped back", 0.0))   # waited REST_AFTER_DAYS without your yes or no: makes room, may come back later
 STAGE_IDS = [s[0] for s in STAGES]
 STAGE_LABEL = {s[0]: s[1] for s in STAGES}
 STAGE_ODDS = {s[0]: s[2] for s in STAGES}
@@ -105,10 +110,13 @@ ALLOWED = {
     "lost": {"drafted", "dnc"},
     "skipped": {"drafted", "dnc"},
     "dnc": set(),
+    "rested": {"approved", "skipped", "dnc", "sent", "drafted"},
 }
 # the ONLY moves the bot makes by itself. Everything else (approve, send, reply, call, won, lost) is the owner's.
-BOT_MOVES = {(None, "new"), ("new", "drafted"), ("drafted", "drafted")} | {(s, "dnc") for s in ("new", "drafted", "approved", "sent", "replied", "call")}
+BOT_MOVES = {(None, "new"), ("new", "drafted"), ("drafted", "drafted"), ("drafted", "rested"), ("rested", "drafted")} | {(s, "dnc") for s in ("new", "drafted", "approved", "sent", "replied", "call")}
 FOLLOW_UP_DAYS = (4, 10)          # follow-up 1 on day 4 after "sent", the short close-out on day 10
+REST_AFTER_DAYS = 7               # a draft nobody decided on steps back after a week, so the freshest leads are always on top
+REST_BACK_DAYS = 60               # a stepped-back lead may be offered again after this long
 QUEUE_MAX = 30                    # never more than this many drafts waiting for the owner: the bot stops adding, it never piles up
 
 # ------------------------------------------------------------------------------------------------ small io
@@ -273,6 +281,52 @@ def src_counties(area: dict, folder: str | None = None) -> tuple:
     return rows, {"id": "counties", "label": "Overture Maps, county lists (tools/web_leads_counties.py)", "rows": len(rows), "as_of": as_of}
 
 
+def _cache_name(area: dict, rel: str) -> str:
+    """one file per release AND per area: the old 35-mile download must never pass for the 60-mile one"""
+    return f"places_{rel}.parquet" if not area.get("miles") else f"places_{rel}_{area['miles']}mi.parquet"
+
+
+def _ids_before(W, area, cache_dir, rel, network, say) -> set:
+    """the ids and phone numbers of the release BEFORE this one: a business that is not in it is new on the map this month (the freshest lead there is).
+    Empty set = could not tell, and then nothing is called new."""
+    try:
+        import duckdb
+        have = sorted(x for x in glob.glob(os.path.join(cache_dir, "places_*.parquet"))
+                      if x.endswith(_cache_name(area, "")[7:]) and os.path.basename(x) < _cache_name(area, rel))
+        if not have and network:
+            req = urllib.request.Request("https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/?prefix=release/&delimiter=/")
+            with urllib.request.urlopen(req, timeout=20) as r:
+                rels = sorted(set(re.findall(r"release/(\d{4}-\d\d-\d\d\.\d+)/", r.read(200_000).decode())))
+            older = [x for x in rels if x < rel]
+            if older:
+                have = [_overture_file(W, area, cache_dir, older[-1], say)]
+        if not have:
+            return set()
+        out = set()
+        for i, phones in duckdb.connect().execute("SELECT id, phones FROM read_parquet(?)", [have[-1]]).fetchall():
+            out.add(str(i))                      # the map renumbers old entries every month: a known phone number is not new either
+            out.update(phone10(x) for x in phones or [] if phone10(x))
+        return out
+    except Exception as e:  # noqa: BLE001
+        say(f"  overture: last month's list not reachable ({type(e).__name__}): nothing is marked new")
+        return set()
+
+
+def _overture_file(W, area, cache_dir, rel, say) -> str:
+    p = os.path.join(cache_dir, _cache_name(area, rel))
+    if os.path.exists(p):
+        return p
+    say(f"  overture: downloading release {rel} for the area box (once per release)")
+    old, plain = W.CACHE, os.path.join(cache_dir, "dl")
+    try:
+        W.CACHE = plain
+        got = W.fetch(rel, bbox=area["bbox"])
+    finally:
+        W.CACHE = old
+    os.replace(got, p)
+    return p
+
+
 def src_overture(area: dict, network: bool = True, cache_dir: str | None = None, say=print) -> tuple:
     """the newest Overture Maps release (monthly) for the area box: anonymous S3 via duckdb, downloaded ONCE per release (cached);
     without duckdb or a network it uses the newest cached download, or skips (the other sources still run)"""
@@ -284,7 +338,7 @@ def src_overture(area: dict, network: bool = True, cache_dir: str | None = None,
         info["skipped"] = f"tools/web_leads_overture.py did not load ({type(e).__name__})"
         return [], info
     path, rel = "", ""
-    cached = sorted(glob.glob(os.path.join(cache_dir, "places_*.parquet")))
+    cached = [x for x in sorted(glob.glob(os.path.join(cache_dir, "places_*.parquet"))) if (f"_{area.get('miles')}mi." in x) == bool(area.get("miles"))]
     try:
         import duckdb  # noqa: F401
         have_duck = True
@@ -296,21 +350,13 @@ def src_overture(area: dict, network: bool = True, cache_dir: str | None = None,
     if network:
         try:
             rel = W.latest_release()
-            p = os.path.join(cache_dir, f"places_{rel}.parquet")
-            if not os.path.exists(p):
-                say(f"  overture: downloading release {rel} for the area box (once per release)")
-                old = W.CACHE
-                try:
-                    W.CACHE = cache_dir
-                    p = W.fetch(rel, bbox=area["bbox"])
-                finally:
-                    W.CACHE = old
+            p = _overture_file(W, area, cache_dir, rel, say)
             path = p
         except Exception as e:  # noqa: BLE001 - S3 busy / offline: the newest cached copy, else skip
             info["note"] = f"newest release not reachable ({type(e).__name__}); using the cached copy"
     if not path and cached:
         path = cached[-1]
-        rel = re.sub(r"^places_|\.parquet$", "", os.path.basename(path))
+        rel = re.sub(r"^places_|(?:_\d+mi)?\.parquet$", "", os.path.basename(path))
     if not path:
         info["skipped"] = "no network and no cached Overture download"
         return [], info
@@ -319,6 +365,7 @@ def src_overture(area: dict, network: bool = True, cache_dir: str | None = None,
     except Exception as e:  # noqa: BLE001
         info["skipped"] = f"the Overture file did not read ({type(e).__name__})"
         return [], info
+    before = _ids_before(W, area, cache_dir, rel, network, say)
     V = _value()
     rows, dropped = [], {"outside the area": 0, "not a business we sell to": 0, "chain": 0, "closed": 0, "no phone": 0}
     for p in places:
@@ -343,10 +390,14 @@ def src_overture(area: dict, network: bool = True, cache_dir: str | None = None,
         if not ph:
             dropped["no phone"] += 1
             continue
+        region = str(p.get("region") or "").replace("US-", "").upper()[:2] or "MD"
+        if area.get("miles") and meters(area["center"][0], area["center"][1], p["lat"], p["lon"]) > area["miles"] * 1609.344:
+            dropped["outside the area"] += 1
+            continue
         site = next((u for u in (p.get("websites") or []) if own_site(u) and W.domain_is_theirs(u, p.get("name"))), "")
         kind = str(p.get("tax") or p.get("cat") or "").replace("_", " ")
         raw = {"id": "ovt-" + str(p["id"])[:24], "name": str(p["name"]).strip(), "niche": {"gym": "fitness", "trades": "contractor"}.get(niche, niche),
-               "category": kind, "kind": "overture=" + str(p.get("cat")), "town": str(p.get("town") or "").title()[:40], "state": "MD",
+               "category": kind, "kind": "overture=" + str(p.get("cat")), "town": str(p.get("town") or "").title()[:40], "state": region,
                "phone": ph, "street": str(p.get("street") or "").strip(), "zip": (re.match(r"\d{5}", str(p.get("zip") or "")) or [""])[0],
                "lat": round(p["lat"], 6), "lon": round(p["lon"], 6), "website": site,
                "web": {"verdict": "unknown" if site else "none", "src": "overture " + rel}}
@@ -354,6 +405,8 @@ def src_overture(area: dict, network: bool = True, cache_dir: str | None = None,
             continue                       # a working-looking site in a low-ticket trade is not worth a check or a call
         L = norm_lead(raw, "overture " + rel)
         if L:
+            L["conf"] = round(float(p.get("confidence") or 0), 2)
+            L["new_on_map"] = bool(before) and str(p["id"]) not in before and ph not in before
             rows.append(L)
     info.update({"rows": len(rows), "as_of": rel[:10], "release": rel, "dropped": dropped, "places": len(places)})
     return rows, info
@@ -381,6 +434,7 @@ def merge(a: dict, b: dict) -> dict:
     kb = (bool(other["web"].get("checked")), VERDICT_RANK.get(other["verdict"], 0))
     if kb > ka or (not out["website"] and other["website"] and other["verdict"] != "none"):
         out["verdict"], out["website"], out["web"] = other["verdict"], other["website"], dict(other["web"])
+    out["new_on_map"] = bool(base.get("new_on_map")) and bool(other.get("new_on_map"))      # an older list already had it: not new
     out["sources"] = sorted(set(base["sources"]) | set(other["sources"]))
     out["also"] = sorted(set(base.get("also") or []) | set(other.get("also") or []) | ({other["id"]} - {out["id"]}))
     return out
@@ -559,6 +613,37 @@ def _get_page(url: str, timeout: float = 10.0):
         return r.geturl(), r.status, body, time.time() - t0
 
 
+def dns_gone(name: str, ask=None) -> bool | None:
+    """does the address really not exist? Two public DNS services must both say so (True). None = could not tell. One machine's own
+    lookup is not proof: on 2026-12-26 the cloud's lookup failed for live sites and the bot called them down."""
+    def _ask(base):
+        req = urllib.request.Request(f"{base}?name={urllib.parse.quote(name)}&type=A", headers={"accept": "application/dns-json"})
+        with urllib.request.urlopen(req, timeout=8) as r:
+            return json.loads(r.read(50_000))
+    said = []
+    for base in ("https://dns.google/resolve", "https://cloudflare-dns.com/dns-query"):
+        try:
+            d = (ask or _ask)(base) if ask is None else ask(base, name)
+        except Exception:  # noqa: BLE001
+            return None
+        st, has = d.get("Status"), any(a.get("type") in (1, 5, 28) for a in d.get("Answer") or [])
+        if st == 0 and has:
+            return False
+        said.append(st in (0, 3) and not has)
+    return True if all(said) else None
+
+
+def _not_there(url: str, out: dict) -> dict:
+    gone = dns_gone(host_full(url))
+    if gone is True:
+        return {**out, "up": False, "status": "dns", "why": "the address no longer points to a website"}
+    return {**out, "up": None, "status": "dns", "why": "could not reach it from here"}
+
+
+def host_full(url: str) -> str:
+    return (urllib.parse.urlsplit(url).hostname or "").lower()
+
+
 def check_site(url: str, today: dt.date, get=_get_page, robots=_robots_ok) -> dict:
     """one polite look at a home page -> {"up": bool|None, ...}; up None = could not tell (never claimed as down)"""
     u = safe_url(url)
@@ -577,7 +662,7 @@ def check_site(url: str, today: dt.date, get=_get_page, robots=_robots_ok) -> di
     except urllib.error.URLError as e:
         r = str(getattr(e, "reason", e))
         if "Name or service not known" in r or "getaddrinfo" in r or "nodename nor servname" in r or "No address associated" in r:
-            return {**out, "up": False, "status": "dns", "why": "the address no longer points to a website"}
+            return _not_there(home, out)
         return {**out, "up": None, "status": type(getattr(e, "reason", e)).__name__, "why": "could not reach it from here"}
     except Exception as e:  # noqa: BLE001 - timeout / reset: not proof the site is down
         return {**out, "up": None, "status": type(e).__name__, "why": "could not reach it from here"}
@@ -781,6 +866,12 @@ def score(L: dict) -> tuple:
     if L["hours"]:
         s += 3
         why.append("Opening hours listed (open and active)")
+    if L.get("new_on_map"):
+        s += 6
+        why.insert(1, "Newly listed on the map this month")
+    if (L.get("conf") or 1) < 0.6:
+        s -= 12                            # the map itself is not sure this business still exists
+        why.append("The map is not fully sure they are still open: one quick look first")
     mi = L.get("miles")
     if mi is not None:
         s += 6 if mi <= 10 else 4 if mi <= 20 else 2 if mi <= 30 else 0
@@ -972,6 +1063,11 @@ def seed_from_public(state: dict, path: str) -> int:
         state["leads"][lid] = {"stage": stg, "since": t, "first_seen": t, "history": [[t, None, stg, "seed", "from the last public file"]],
                                "biz": {k: it.get(k) for k in ("name", "town", "trade", "site", "score", "website")}}
         n += 1
+    for row in doc.get("rested") or []:             # ids only: a stepped-back lead is not offered as new tomorrow
+        if isinstance(row, list) and len(row) == 2 and str(row[0]) not in state.setdefault("leads", {}):
+            t = str(row[1])[:10] + "T00:00:00Z"
+            state["leads"][str(row[0])] = {"stage": "rested", "since": t, "first_seen": t, "history": [[t, None, "rested", "seed"]]}
+            n += 1
     if n:
         state["seeded_from"] = str(doc.get("made") or "")
     return n
@@ -1007,6 +1103,8 @@ def next_step(e: dict, L: dict | None, today: dt.date) -> str:
             dep = round(pk.get("setup", 1500) * 0.5)
             return f"On the call: offer the {pk.get('name', 'Starter site')} ({money(pk.get('setup'))} + {money(pk.get('monthly'))}/mo). A yes = a {money(dep)} deposit."
         return "On the call: offer the package. A yes = the 50% deposit."
+    if st == "rested":
+        return "Stepped back after a week without a yes or no. It may come back in two months."
     if st == "won":
         return "Send the agreement and the deposit invoice: python -m agency.billing kit <client> --open."
     return ""
@@ -1343,6 +1441,13 @@ def run(args) -> int:
     drafts_path = os.path.join(priv, "drafts.json")
     drafts = {d["id"]: d for d in ((rj(drafts_path, {}) or {}).get("drafts") or []) if isinstance(d, dict) and d.get("id")}
     tnow = (args.today + "T07:00:00Z") if args.today else now_iso()     # a test / replay day stays that day everywhere
+    rested = back = 0
+    for e_id, e in list(state["leads"].items()):     # nothing piles up: a draft you did not decide on makes room after a week
+        since = next((h[0] for h in reversed(e.get("history") or []) if h[1] != h[2] and h[2] == "drafted"), e.get("since"))
+        if e.get("stage") == "drafted" and days_since(since, today) >= REST_AFTER_DAYS:
+            rested += move(state, e_id, "rested", "bot", "no decision for a week", tnow)[0]
+        elif e.get("stage") == "rested" and days_since(e.get("since"), today) >= REST_BACK_DAYS and e_id in by_id and back < 3:
+            back += move(state, e_id, "drafted", "bot", "offered again", tnow)[0]
     waiting = sum(1 for e in state["leads"].values() if e.get("stage") in ("drafted", "approved"))
     room = max(0, min(args.daily, QUEUE_MAX - waiting))
     added = 0
@@ -1400,7 +1505,7 @@ def run(args) -> int:
                      "drafts": [drafts[i] for i in sorted(drafts, key=lambda i: -((by_id.get(i) or {}).get("score") or 0))]}, indent=1)
     private_top = [{**{k: L[k] for k in ("id", "name", "town", "county", "trade", "site", "website", "score", "why", "phone", "email",
                                          "street", "zip", "hours", "osm", "sources", "verdict")}, "package": L["package"],
-                    "check": L.get("check") or {}} for L in pool[:args.keep]]
+                    **{k: L.get(k) for k in ("lat", "lon", "state", "miles", "conf", "new_on_map", "category")}, "check": L.get("check") or {}} for L in pool[:args.keep]]
     wj(os.path.join(priv, "leads.json"), {"v": 1, "kind": "olympus-agency", "private": True, "made": tnow, "area": area["label"],
                                           "count": len(pool), "leads": private_top}, indent=1)
     queue_drafts = [drafts[i] for i in queue if i in drafts]
@@ -1438,7 +1543,9 @@ def run(args) -> int:
                         "if_all_sign": gross, "forecast_first_year": int(round(forecast)),
                         "forecast_note": "Weighted by each stage's odds of becoming a client. These odds are estimates until your own calls replace them: a forecast, not money."},
            "money": money_card(), "goal_month": 5000,
-           "top": top, "queue": qpub, "offers": offers_public(bk), "first_dollar": steps,
+           "top": top, "queue": qpub,
+           "rested": [[i, str(e.get("since"))[:10]] for i, e in state["leads"].items() if e.get("stage") == "rested"][-1500:],
+           "offers": offers_public(bk), "first_dollar": steps,
            "sender_ready": bool(me["ready"]), "never": NEVER, "private_sheet": "data/agency_bot/today.html (on the machine that ran the bot)",
            "credit": CREDIT}
     bad = public_problems(doc)
@@ -1457,6 +1564,7 @@ def run(args) -> int:
         f"weak {site_counts['weak']}, dated {site_counts['dated']}, ok {site_counts['ok']}, unknown {site_counts['unknown']}")
     say(f"  pipeline: " + ", ".join(f"{STAGE_LABEL[s]} {counts[s]}" for s in STAGE_IDS if counts[s]) +
         f" \u00b7 worth {money(gross['first_year'])} in the first year if all signed \u00b7 forecast {money(forecast)}")
+    say(f"  new on the map this month: {sum(1 for L in pool if L.get('new_on_map'))} \u00b7 stepped back tonight: {rested} \u00b7 offered again: {back}")
     say(f"  tonight: {added} new in the pipeline, {redrafted} drafts written, {checked['tried']} sites checked, "
         f"{guessed['tried']} 'no website' leads double-checked ({guessed['found']} had one after all) ({secs:.0f} s)")
     say(f"  private: {os.path.join(priv, 'today.html')} \u00b7 public: {args.public_out or '(not written)'}")

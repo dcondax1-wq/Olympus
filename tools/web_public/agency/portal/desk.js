@@ -1,9 +1,9 @@
 // The client desk. One list in localStorage; every change saves at once and can be undone once. Messages are copied, never sent.
-import { $, $$, esc, getJSON, brand, themeButton, toast, copy, download, bars } from './kit.js?v=1';
-import * as K from './clientcore.js?v=1';
-import * as C from '../intake/intakecore.js?v=1';
-import { sample } from './sample.js?v=1';
-import { find, merge, setPlan } from './deskstore.js?v=1';
+import { $, $$, esc, getJSON, brand, themeButton, toast, copy, download, bars } from './kit.js?v=2';
+import * as K from './clientcore.js?v=2';
+import * as C from '../intake/intakecore.js?v=2';
+import { sample } from './sample.js?v=2';
+import { find, merge, setPlan } from './deskstore.js?v=2';
 
 const KEY = 'agency.clients.v1', app = $('#app'), day = K.today();
 let tools = [], form = '', B = null, ME = { name: '' }, L = [], cur = '', tab = 'steps', mon = K.prevMonth(day.slice(0, 7)), undo = null, broken = false, link = '';   // link = the open client's private link, made ahead: Safari only copies inside the tap itself

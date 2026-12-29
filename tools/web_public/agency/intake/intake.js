@@ -1,8 +1,8 @@
 // The intake form. State = one flat object `f`; toIntake(f) (intakecore.js) is the only thing that leaves this page. Photos stay in memory and go
 // out through the person's own share sheet; nothing is uploaded. Links: ?code=FR-12 ?package=callengine ?pay=no_upfront ?to=address
-import * as C from './intakecore.js?v=1';
-import { $, $$, esc, getJSON, brand, themeButton, toast, copy, download, sitePhone } from '../portal/kit.js?v=1';
-import { usd, decodeIntake } from '../portal/clientcore.js?v=1';
+import * as C from './intakecore.js?v=2';
+import { $, $$, esc, getJSON, brand, themeButton, toast, copy, download, sitePhone } from '../portal/kit.js?v=2';
+import { usd, decodeIntake } from '../portal/clientcore.js?v=2';
 
 const KEY = 'agency.intake.v2', q = new URLSearchParams(location.search);
 let B = null, ME = { name: '', phone: '', email: '' }, at = 0, tried = false, logo = null, photos = [];   // logo/photos: {name, blob, url}

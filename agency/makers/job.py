@@ -18,7 +18,7 @@ from agency.osm import phone_parts
 
 NEEDED = {"name": "the business name", "trade": "what they do, like plumber", "phone": "the phone number customers call", "town": "the town", "state": "the state, two letters like MD",
           "services": "at least one service"}
-FIELDS = ("_note", "sample", "id", "name", "trade", "phone", "email", "address", "town", "state", "zip", "domain", "hours", "tagline", "about", "services", "areas", "package", "goals", "logo", "photos",
+FIELDS = ("_note", "site", "sample", "id", "name", "trade", "phone", "email", "address", "town", "state", "zip", "domain", "hours", "tagline", "about", "services", "areas", "package", "goals", "logo", "photos",
           # optional extras, all of them may be missing
           "owner_name", "google_review_url", "google_url", "facebook", "instagram", "brand_color", "color", "colors", "contact", "pay", "avg_job", "look", "start", "payment", "reviews", "facts", "notes", "emergency_phone", "needdomain", "need_domain", "code", "proof", "logo_file", "photo_files", "style", "like", "confirmed", "owner", "lead", "v", "kind", "place")
 STATES = set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA PR RI SC SD TN TX UT VT VA WA WV WI WY".split())
@@ -136,7 +136,8 @@ def check(raw: dict, folder: str = ".") -> tuple:
             dt.date.fromisoformat(str(raw["start"]))
         except ValueError:
             bad.append(f'The start date "{raw["start"]}" should look like 2027-01-15.')
-    pics = ([raw["logo"]] if raw.get("logo") else []) + list(raw.get("photos") if isinstance(raw.get("photos"), list) else [])
+    pics = ([raw["logo"]] if raw.get("logo") else []) + [(p.get("src") or p.get("file") or "") if isinstance(p, dict) else p for p in (raw.get("photos") if isinstance(raw.get("photos"), list) else [])]
+    pics = [p for p in pics if not (isinstance(p, str) and p.startswith("data:image/"))]                      # a picture inside the file (saved on the phone)
     for p in pics:
         f = os.path.join(folder, str(p))
         if not os.path.isfile(f):

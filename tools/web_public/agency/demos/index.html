@@ -81,10 +81,16 @@ html.client .owner-only { display: none !important; }
   </div>
   <nav class="trades" aria-label="Trades"><div>
 <!-- trades:start -->
+      <a href="#s-storm">Storm-damage roofer</a>
+      <a href="#s-gloss">Detailing</a>
+      <a href="#s-climate">Heating</a>
+      <a href="#s-decks">Decks</a>
+      <a href="#s-garage">Auto repair</a>
+      <a href="#s-chair">Barber shop</a>
+      <a href="#s-smile">Dentist</a>
+      <a href="#s-pipes">Plumber</a>
       <a href="#s-cafe">Cafe</a>
       <a href="#s-hvac">Heating</a>
-      <a href="#s-roofer">Roofer</a>
-      <a href="#s-detailer">Detailer</a>
       <a href="#s-landscaping">Landscaping</a>
       <a href="#s-dentist">Dentist</a>
       <a href="#s-barber">Barber</a>
@@ -99,8 +105,72 @@ html.client .owner-only { display: none !important; }
   </div></nav>
   <div class="demos">
 <!-- samples:start -->
+    <article class="demo" id="s-storm">
+      <a class="shot" href="storm/" data-show="storm" data-film-phone="cards/storm-phone.mp4" data-film-wide="cards/storm-wide.mp4" aria-label="Open Gale &amp; Daughters Roofing, the storm-damage roofer sample"><picture><source media="(min-width: 760px)" srcset="cards/storm-wide.webp"><img src="cards/storm-phone.webp" alt="" fetchpriority="high" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Storm-damage roofer</h2>
+        <p class="what">Your finger lays the shingles until the storm lifts and the house is lit.</p>
+        <p class="cost owner-only"><span data-price="storm.setup">$1,500</span> to build, <span data-price="storm.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-gloss">
+      <a class="shot" href="gloss/" data-show="gloss" data-film-phone="cards/gloss-phone.mp4" aria-label="Open Low Sun Detail Studio, the detailing and ceramic coating sample"><picture><source media="(min-width: 760px)" srcset="gloss/shot-wide.webp"><img src="cards/gloss-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Detailing and ceramic coating</h2>
+        <p class="what">A black car in the dark. Slide the light over it and the swirls turn into a mirror.</p>
+        <p class="cost owner-only"><span data-price="gloss.setup">$1,500</span> to build, <span data-price="gloss.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-climate">
+      <a class="shot" href="climate/" data-show="climate" data-film-phone="cards/climate-phone.mp4" data-film-wide="cards/climate-wide.mp4" aria-label="Open Northroom Heating &amp; Air, the heating and cooling sample"><picture><source media="(min-width: 760px)" srcset="cards/climate-wide.webp"><img src="cards/climate-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Heating and cooling</h2>
+        <p class="what">Turn one dial: the heat walks through a frozen house, room by room, then it is July.</p>
+        <p class="cost owner-only"><span data-price="climate.setup">$1,500</span> to build, <span data-price="climate.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-decks">
+      <a class="shot" href="decks/" data-show="decks" data-film-phone="cards/decks-phone.mp4" data-film-wide="cards/decks-wide.mp4" aria-label="Open Long Supper Deck Co., the decks and outdoor living sample"><picture><source media="(min-width: 760px)" srcset="cards/decks-wide.webp"><img src="cards/decks-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Decks and outdoor living</h2>
+        <p class="what">Pull the tape out of the house and the deck grows with it, from bare lawn to lights on.</p>
+        <p class="cost owner-only"><span data-price="decks.setup">$1,500</span> to build, <span data-price="decks.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-garage">
+      <a class="shot" href="garage/" data-show="garage" data-film-phone="cards/garage-phone.mp4" data-film-wide="cards/garage-wide.mp4" aria-label="Open Plain Answer Auto, the auto repair sample"><picture><source media="(min-width: 760px)" srcset="cards/garage-wide.webp"><img src="cards/garage-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Auto repair</h2>
+        <p class="what">Turn the key. One warning light stays on, and the shop tells you if you can still drive.</p>
+        <p class="cost owner-only"><span data-price="garage.setup">$1,500</span> to build, <span data-price="garage.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-chair">
+      <a class="shot" href="chair/" data-show="chair" data-film-phone="cards/chair-phone.mp4" data-film-wide="cards/chair-wide.mp4" aria-label="Open Hollis, the barber shop sample"><picture><source media="(min-width: 760px)" srcset="cards/chair-wide.webp"><img src="cards/chair-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Barber shop</h2>
+        <p class="what">One lamp, one red chair. Turn it with a finger and the whole shop wakes up.</p>
+        <p class="cost owner-only"><span data-price="chair.setup">$1,500</span> to build, <span data-price="chair.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-smile">
+      <a class="shot" href="smile/" data-show="smile" data-film-phone="cards/smile-phone.mp4" data-film-wide="cards/smile-wide.mp4" aria-label="Open Corner Table Dental, the dentist sample"><picture><source media="(min-width: 760px)" srcset="cards/smile-wide.webp"><img src="cards/smile-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Dentist</h2>
+        <p class="what">What have you stopped eating? Tap it, take the bite, see what it means and what it costs.</p>
+        <p class="cost owner-only"><span data-price="smile.setup">$1,500</span> to build, <span data-price="smile.month">$79</span> a month</p>
+      </div>
+    </article>
+    <article class="demo" id="s-pipes">
+      <a class="shot" href="pipes/" data-show="pipes" data-film-phone="cards/pipes-phone.mp4" data-film-wide="cards/pipes-wide.mp4" aria-label="Open Ebb Plumbing, the plumber sample"><picture><source media="(min-width: 760px)" srcset="cards/pipes-wide.webp"><img src="cards/pipes-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
+      <div class="in">
+        <h2>Plumber</h2>
+        <p class="what">The kitchen is flooded. Turn the red valve and the water goes down.</p>
+        <p class="cost owner-only"><span data-price="pipes.setup">$1,500</span> to build, <span data-price="pipes.month">$79</span> a month</p>
+      </div>
+    </article>
     <article class="demo" id="s-cafe">
-      <a class="shot" href="cafe/" data-show="cafe" data-film-phone="cards/cafe-phone.mp4" data-film-wide="cards/cafe-wide.mp4" aria-label="Open Blue Tile Coffee, the cafe or coffee shop sample"><picture><source media="(min-width: 760px)" srcset="cards/cafe-wide.webp"><img src="cards/cafe-phone.webp" alt="" fetchpriority="high" decoding="async"></picture></a>
+      <a class="shot" href="cafe/" data-show="cafe" data-film-phone="cards/cafe-phone.mp4" data-film-wide="cards/cafe-wide.mp4" aria-label="Open Blue Tile Coffee, the cafe or coffee shop sample"><picture><source media="(min-width: 760px)" srcset="cards/cafe-wide.webp"><img src="cards/cafe-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
       <div class="in">
         <h2>Cafe or coffee shop</h2>
         <p class="what">Pour your own latte art, then order ahead.</p>
@@ -115,24 +185,6 @@ html.client .owner-only { display: none !important; }
         <p class="what">Turn the thermostat and see why one room stays cold.</p>
         <p class="cost owner-only"><span data-price="hvac.setup">$1,500</span> to build, <span data-price="hvac.month">$79</span> a month</p>
         <p class="pitch owner-only"><em>Say in ten seconds</em>Everyone has one cold room. This shows them why, with your number right under it.</p>
-      </div>
-    </article>
-    <article class="demo" id="s-roofer">
-      <a class="shot" href="roofer/" data-show="roofer" data-film-phone="cards/roofer-phone.mp4" data-film-wide="cards/roofer-wide.mp4" aria-label="Open Northgable Roofing, the roofer sample"><picture><source media="(min-width: 760px)" srcset="cards/roofer-wide.webp"><img src="cards/roofer-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
-      <div class="in">
-        <h2>Roofer</h2>
-        <p class="what">Drag the storm off the roof.</p>
-        <p class="cost owner-only"><span data-price="roofer.setup">$1,500</span> to build, <span data-price="roofer.month">$79</span> a month</p>
-        <p class="pitch owner-only"><em>Say in ten seconds</em>One extra roof can pay for this. Homeowners drag the storm off, pick their shingle here, then call you.</p>
-      </div>
-    </article>
-    <article class="demo" id="s-detailer">
-      <a class="shot" href="detailer/" data-show="detailer" data-film-phone="cards/detailer-phone.mp4" data-film-wide="cards/detailer-wide.mp4" aria-label="Open Glossworks Detail Studio, the car detailer sample"><picture><source media="(min-width: 760px)" srcset="cards/detailer-wide.webp"><img src="cards/detailer-phone.webp" alt="" loading="lazy" decoding="async"></picture></a>
-      <div class="in">
-        <h2>Car detailer</h2>
-        <p class="what">Rub the dull paint until it shines.</p>
-        <p class="cost owner-only"><span data-price="detailer.setup">$1,500</span> to build, <span data-price="detailer.month">$79</span> a month</p>
-        <p class="pitch owner-only"><em>Say in ten seconds</em>Your Instagram shows the shine. This turns that shine into bookings, with the price on the page.</p>
       </div>
     </article>
     <article class="demo" id="s-landscaping">

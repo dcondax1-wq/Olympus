@@ -77,9 +77,9 @@
       </ol>
     </nav>
 
-    <!-- SLOT (lane engine): "5 new websites ready". Fill it and take [hidden] away; the page makes room by itself (agency-show.css: .ab-fresh).
+    <!-- "5 new websites ready" (agency/nightly.js): it takes [hidden] away when there is something; the page makes room by itself (agency-show.css: .ab-fresh).
          On a phone it stands above the shops to decide, on a computer in the right column of the first screen. -->
-    <section class="ab-fresh" id="ab-fresh" aria-label="New websites ready" hidden></section>
+    <section class="ab-fresh" id="ab-fresh" aria-label="New websites ready" data-nightly="../agency/" hidden></section>
 
     <!-- one shop at a time: swipe or tap. Choices stay on this phone ('agency.bot.v1'), nothing is sent -->
     <section class="ab-deck ab-data" id="ab-deck" aria-label="Shops to decide" hidden>
@@ -244,5 +244,6 @@
 <script src="names.js"></script>
 <script src="botlight.js?v=12" defer></script>
 <script src="depth.js?v=1" data-depth=".m-card" defer></script><!-- depth: 3D settle + press, no colour (owner 12-18) -->
+<script type="module" src="../agency/nightly.js?v=1"></script>
 </body>
 </html>

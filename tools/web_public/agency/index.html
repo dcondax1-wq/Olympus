@@ -54,6 +54,8 @@
       <div class="hq-view" id="hqView"></div>
     </section>
 
+    <section id="nightly" data-nightly hidden></section><!-- new draft websites (nightly.js); hidden while there are none -->
+    <section id="live" data-live></section><!-- from yes to live (live/row.js) -->
     <section class="hq-box-card hq-moves" aria-labelledby="hqMovesH">
       <div class="hq-head"><h2 id="hqMovesH">Today’s 3 moves</h2><span class="hq-quiet" id="hqMovesN"></span></div>
       <ol class="hq-mlist" id="hqMoves"><li class="hq-ghost"></li><li class="hq-ghost"></li><li class="hq-ghost"></li></ol>
@@ -217,7 +219,9 @@
   <p class="foot" id="foot">Shops come from OpenStreetMap (ODbL) and Overture Maps. Money is an estimate from your price list until a client pays. Call and Email open your phone's own apps.</p>
 </main>
 <script type="module" src="agency.js?v=a4"></script>
-<script type="module" src="hq.js?v=4"></script>
+<script type="module" src="hq.js?v=5"></script>
+<script type="module" src="nightly.js?v=1"></script>
+<script type="module" src="live/row.js?v=1"></script>
 <div class="hq-toast" id="hqToast" role="status" aria-live="polite" hidden><span></span><button type="button">Undo</button></div>
 </body>
 </html>
