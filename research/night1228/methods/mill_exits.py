@@ -19,4 +19,10 @@ for nm in ("with", "fade", ""):
     Q = [v for k, v in R.items() if k.endswith(nm)]; n = sum(v["n"] for v in Q)
     for ex in ("mill", "hold"): p = np.array([v[ex] for v in Q]); print(f"{nm or 'all':5s}{ex:5s} rules {len(Q)} trades {n} 2021-25 ${p[:,0].sum():+,} 2026 ${p[:,1].sum():+,} a trade ${p.sum()/n:+.2f}; up in 2021-25 {(p[:,0]>0).sum()}, 2026 {(p[:,1]>0).sum()}, both {((p>0).all(1)).sum()}")
 for k, v in sorted(R.items(), key=lambda x: -x[1]["hold"][0])[:12]: print(k, v)
-json.dump(R, open(os.path.join(K.HERE, "mill_exits.json"), "w"), indent=0)
+# the same runs sorted by meaning: does the trade go with the last move or against it? ("with" a sweep or a band touch means against the move)
+REV = {"pd_sweep", "pw_sweep", "on_sweep", "pm_sweep", "vwap_band", "round100", "rsi_rev", "three_bar_rev", "exhaustion"}; Q2 = {"follow the move": [], "fade the move": []}; out = {}
+for k, v in R.items(): t, d = k.split("|"); Q2["follow the move" if (d == "with") != (t in REV) else "fade the move"].append(v)
+for nm, Q in Q2.items():
+    N = sum(v["n"] for v in Q)
+    for ex in ("mill", "hold"): p = np.array([v[ex] for v in Q]); out[f"{nm} {ex}"] = dict(rules=len(Q), trades=N, net21=int(p[:, 0].sum()), net26=int(p[:, 1].sum()), per_trade=round(float(p.sum() / N), 2), both=int((p > 0).all(1).sum())); print(nm, ex, out[f"{nm} {ex}"])
+json.dump({**R, "_groups": out}, open(os.path.join(K.HERE, "mill_exits.json"), "w"), indent=0)

@@ -138,7 +138,7 @@ def load_trials():
 
 
 def once(T):
-    """One row per idea (the first): the nightly runs of 2026-12-11..12-28 re-scored the same 800 ideas 2,600 times and each repeat was
+    """One row per idea (the first): the nightly runs of December 2026 re-scored the same 800 ideas 2,600 times and each repeat was
     counted as a new try (research/night1228/methods/REPORT.md)."""
     seen = {}
     for t in T:
