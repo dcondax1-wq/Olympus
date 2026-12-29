@@ -1,12 +1,12 @@
 {
  "v": 1,
  "kind": "olympus-board",
- "t": 1798490156,
+ "t": 1798502811,
  "src": "cloud",
  "pc": {
-  "t": 1798448183,
-  "age_s": 41973,
-  "via": "ntfy",
+  "t": null,
+  "age_s": null,
+  "via": "",
   "stale": true
  },
  "accounts": [
@@ -21,7 +21,7 @@
    "floor": 50079.1,
    "to_pass": 1761.72,
    "locked": false,
-   "src": "PC live",
+   "src": "PC last report",
    "src_t": 1798448177,
    "last": null,
    "pc": [
@@ -31,7 +31,7 @@
    "target_balance": 53000.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 41979
+   "age_s": 54634
   },
   {
    "key": "atlas",
@@ -44,7 +44,7 @@
    "floor": 24882.96,
    "to_pass": null,
    "locked": false,
-   "src": "PC live",
+   "src": "PC last report",
    "src_t": 1798448177,
    "last": {
     "t": 1794951528,
@@ -58,7 +58,7 @@
    ],
    "chip": "funded",
    "plan_only": false,
-   "age_s": 41979
+   "age_s": 54634
   },
   {
    "key": "rapid1",
@@ -71,7 +71,7 @@
    "floor": 24386.2,
    "to_pass": 1261.8,
    "locked": false,
-   "src": "PC live",
+   "src": "PC last report",
    "src_t": 1798448177,
    "last": {
     "t": 1795137876,
@@ -85,7 +85,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 41979
+   "age_s": 54634
   },
   {
    "key": "rapid2",
@@ -98,7 +98,7 @@
    "floor": 24019.98,
    "to_pass": 1614.02,
    "locked": false,
-   "src": "PC live",
+   "src": "PC last report",
    "src_t": 1798448177,
    "last": null,
    "pc": [
@@ -107,7 +107,7 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 41979
+   "age_s": 54634
   },
   {
    "key": "fresh25",
@@ -120,7 +120,7 @@
    "floor": 24881.92,
    "to_pass": 1345.08,
    "locked": false,
-   "src": "PC live",
+   "src": "PC last report",
    "src_t": 1798448177,
    "last": null,
    "pc": [
@@ -129,10 +129,17 @@
    "target_balance": 26500.0,
    "chip": "eval",
    "plan_only": false,
-   "age_s": 41979
+   "age_s": 54634
   }
  ],
  "events": [
+  {
+   "id": "13271da0790c",
+   "t": 1798502811,
+   "kind": "claude_note",
+   "text": "Owner Mon 12-28 ~7:05 PM ET: yes, all 5 accounts did trade today (second time he says it; the PC has not confirmed it yet). 7-day clocks: next last day Mon Jan 4.",
+   "src": "claude"
+  },
   {
    "id": "5d00d6a3fc12",
    "t": 1798475116,
@@ -428,7 +435,7 @@
  ],
  "open_notes": [],
  "waiting": [
-  "Leave the PC and bot on (until Thu Dec 31, 4 PM ET): Nothing to click",
+  "Turn the PC and the bot back on (by Thu Dec 31, 2:45 PM ET): On the PC: double-click START_BOT.bat and follow its window (keep-alive only, trading stays paused)",
   "Send the market data (next time you are at the PC): Double-click tools\\bat\\EXPORT_ALL.bat, sign in to GitHub once",
   "Turn on phone alerts (any time): On the PC: double-click ALERTS_SETUP.bat"
  ],
