@@ -1,0 +1,25 @@
+{
+ "made": "Every picture was modelled and rendered by us in Blender (Cycles). No stock photos.",
+ "free_parts": [
+  {
+   "what": "Skies: overcast_soil_puresky, belfast_sunset_puresky, kloofendal_48d_partly_cloudy_puresky",
+   "source": "https://polyhaven.com/hdris",
+   "license": "CC0"
+  },
+  {
+   "what": "Materials: fine_grained_wood, wood_planks_grey, brick_wall_006, leafy_grass",
+   "source": "https://polyhaven.com/textures",
+   "license": "CC0"
+  },
+  {
+   "what": "Models: jacaranda_tree, cross_pein_hammer",
+   "source": "https://polyhaven.com/models",
+   "license": "CC0"
+  },
+  {
+   "what": "Fonts: Special Gothic, Special Gothic Expanded One",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1 (f/OFL.txt)"
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "made": "Every picture was modelled and rendered by us in Blender (Cycles). No stock photos.",
+ "free_parts": [
+  {
+   "what": "Skies: kloofendal_48d_partly_cloudy_puresky, belfast_sunset_puresky",
+   "source": "https://polyhaven.com/hdris",
+   "license": "CC0"
+  },
+  {
+   "what": "Materials: fine_grained_wood, oak_veneer_01, brick_wall_006, leafy_grass, asphalt_04",
+   "source": "https://polyhaven.com/textures",
+   "license": "CC0"
+  },
+  {
+   "what": "Models: jacaranda_tree, shrub_04, grass_bermuda_01, outdoor_table_chair_set_01, modern_arm_chair_01, potted_plant_01, wooden_lantern_01, stone_fire_pit",
+   "source": "https://polyhaven.com/models",
+   "license": "CC0"
+  },
+  {
+   "what": "Fonts: Caprasimo, Instrument Sans",
+   "source": "https://github.com/google/fonts",
+   "license": "SIL Open Font License 1.1 (f/OFL.txt)"
+  }
+ ]
+}

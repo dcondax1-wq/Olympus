@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gale & Daughters Roofing (sample site)</title>
+<meta name="description" content="Sample website for an invented storm-damage roofer: lay the shingles with your finger, see the work, work out your roof, book a check.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b2429">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%231b2429'/%3E%3Cpath d='M4 20h11v6H4zM17 20h11v6H17zM9 11h13v7H9z' fill='%23e8eef0'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="f/sgx.woff2" crossorigin>
+<link rel="preload" as="image" href="p/phone-bare.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="p/wide-bare.webp" media="(min-aspect-ratio: 1001/1000)" fetchpriority="high">
+<link rel="stylesheet" href="storm.css?v=2">
+</head>
+<body>
+<p class="sample">Sample site. Gale & Daughters is an invented company.</p>
+
+<header class="top">
+  <a class="mark" href="#top" aria-label="Gale & Daughters Roofing, top of page">
+    <svg viewBox="0 0 44 34" aria-hidden="true"><path d="M0 23h20v11H0zM23 23h21v11H23zM9 11.500h25v9H9zM16 0h13v9H16z" fill="currentColor"/></svg>
+    <span>Gale & Daughters<small>Roofing, Frederick</small></span></a>
+  <a class="tel" href="tel:+13015550142">Call (301) 555-0142</a>
+</header>
+
+<main id="top">
+<section class="hero" id="hero" aria-label="Lay the roof yourself">
+  <div class="pin" id="pin">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="p/phone-bare.webp"><img id="still" src="p/wide-bare.webp" alt="Bare, wet roof boards at dusk with a storm over the church spires of a small town" width="2400" height="1500" fetchpriority="high"></picture>
+    <img id="done-still" alt="" hidden>
+    <canvas id="roof" aria-hidden="true"></canvas>
+    <div class="say">
+      <h1><span class="a">Put the roof<br>back on.</span><span class="b" aria-hidden="true">Dry<br>by dark.</span></h1>
+      <p class="how"><span class="a">Drag across the boards. Beat the rain.</span><span class="b">The roof is on and the house is dry. Now let us do yours.</span></p>
+    </div>
+    <div class="count">
+      <p id="tally" aria-live="off"><b id="n">0</b> <span id="of"></span></p>
+      <button id="lay" type="button">Finish it for me</button>
+    </div>
+  </div>
+</section>
+
+<section class="first">
+  <div class="in">
+    <h2>Water coming in right now?</h2>
+    <div class="now">
+      <p class="lead">Call before you climb. We tarp first, talk about roofs later.</p>
+      <a class="go" href="tel:+13015550142">Call (301) 555-0142</a>
+    </div>
+    <ol class="steps">
+      <li><h3>Move what matters, then catch the drip</h3><p>If the ceiling is bulging, put a bucket under it and stay out from beneath it. Leave the light in that room off.</p></li>
+      <li><h3>Take pictures from the ground</h3><p>Every side of the house, the yard, the shingles in the grass. Do it before anyone cleans up. Your insurer will ask.</p></li>
+      <li><h3>Sign nothing at the front door</h3><p>After a storm, trucks come from three states away. A good roofer will still be here on Thursday. So will we.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="work" aria-label="Before and after">
+  <figure class="pair" data-pair>
+    <img class="after" src="p/flash-b.webp" loading="lazy" width="1400" height="1050" alt="New shingles stepped tightly around a brick chimney">
+    <img class="before" src="p/flash-a.webp" loading="lazy" width="1400" height="1050" alt="The same chimney with torn felt and loose shingles on bare boards">
+    <button type="button" class="flip" aria-pressed="false"><span>Show how we found it</span></button>
+    <figcaption><h2>Many leaks start at the chimney.</h2><p>Wind takes shingles from the open roof. Water finds the spot where something pokes through. We take the old metal off, weave in new, and send you a photo of every corner before we cover it.</p></figcaption>
+  </figure>
+</section>
+
+<section class="layers">
+  <div class="in">
+    <div class="ltext"><h2>What is under a roof that lasts</h2><p>You will only ever see the top layer. Here are the ones you are paying for.</p></div>
+    <div class="cake">
+      <img src="p/layers.webp" loading="lazy" width="1600" height="1200" alt="A roof corner cut open in steps: boards, ice and water shield, felt, shingles, ridge cap">
+      <ul>
+        <li><b>Boards</b><span>We walk every one. Soft boards get replaced, and you see the photo first.</span></li>
+        <li><b>Ice and water shield</b><span>Sticky sheet along the gutters, where winter ice pushes water uphill.</span></li>
+        <li><b>Underlayment</b><span>The raincoat under the coat. It keeps you dry if a storm ever takes shingles again.</span></li>
+        <li><b>Shingles</b><span>Six nails each instead of four. It costs us an hour and it holds in wind.</span></li>
+        <li><b>Ridge</b><span>Caps over the peak, with a vent below so summer heat gets out of the attic.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="size" id="size">
+  <div class="in">
+    <h2>How a roof is priced</h2>
+    <p class="lead">Roofers count in squares. One square covers ten feet by ten. Know your number and nobody can wave their hands at you.</p>
+    <form class="calc" onsubmit="return false">
+      <div class="ask">
+        <label for="fp">Ground floor of your house <output id="fpv" for="fp">1,400 sq ft</output></label>
+        <input id="fp" type="range" min="700" max="3200" step="50" value="1400">
+        <fieldset><legend>How steep is it?</legend>
+          <label><input type="radio" name="pitch" value="1.054"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 24L30 14.700 58 24"/></svg>Walkable</label>
+          <label><input type="radio" name="pitch" value="1.158" checked><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 24L30 8 58 24"/></svg>Normal</label>
+          <label><input type="radio" name="pitch" value="1.302"><svg viewBox="0 0 60 26" aria-hidden="true"><path d="M2 24L30 1.500 58 24"/></svg>Steep</label>
+        </fieldset>
+      </div>
+      <div class="ans">
+        <p class="big"><b id="sq">20</b> squares</p>
+        <div class="stack" id="stack" aria-hidden="true"></div>
+        <p id="more">About 60 bundles and 9,600 nails. One long day for our crew.</p>
+        <p class="slot">Your price per square goes here.</p>
+      </div>
+    </form>
+    <p class="fine">A close guess with a tenth added for cuts. We measure for real before we quote, and the quote is one number.</p>
+  </div>
+</section>
+
+<section class="insure">
+  <div class="in two">
+    <h2>If insurance is paying</h2>
+    <div class="cols">
+      <div><h3>We do</h3><ul><li>Photograph the damage, slope by slope</li><li>Write down what it takes to fix it</li><li>Meet the adjuster on your roof</li></ul></div>
+      <div><h3>We do not</h3><ul><li>File the claim for you. It is yours to file.</li><li>Promise what the insurer will decide</li><li>Make your deductible disappear. Anyone who offers that is asking you to lie.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section class="said">
+  <div class="in">
+    <h2>What the neighbors say</h2>
+    <p class="real">Your real Google reviews go here. We never write them for you.</p>
+  </div>
+</section>
+
+<section class="town">
+  <img src="p/town.webp" loading="lazy" width="2000" height="800" alt="Church spires and lit windows at dusk">
+  <div class="in"><h2>If you can see the spires, we can be there today.</h2>
+  <p>Frederick, Middletown, Walkersville, Brunswick, Urbana, Thurmont, Mount Airy, Emmitsburg, and the farms between them.</p></div>
+</section>
+
+<section class="ask-us">
+  <div class="in">
+    <h2>Before you ask</h2>
+    <details><summary>Can you patch it, or do I need a whole roof?</summary><p>If the shingles around the hole still bend without cracking, a patch is fine and we will say so. If they snap, there is nothing solid to nail the patch to.</p></details>
+    <details><summary>Will you wreck the garden?</summary><p>We hang nets over the beds and roll a magnet across the lawn before we leave. Then we do it again the next morning, in daylight.</p></details>
+    <details><summary>What if it rains halfway through?</summary><p>We only open what we can close the same day. That is where the name of our promise comes from: dry by dark.</p></details>
+    <details><summary>How long does a new one last?</summary><p>It depends on the shingle, the sun and the attic. We put the maker's figure and our own workmanship promise in the quote, in years, in writing.</p></details>
+  </div>
+</section>
+
+<section class="book" id="book">
+  <img class="bk" src="p/macro.webp" loading="lazy" width="1400" height="1050" alt="">
+  <div class="in">
+    <h2>Book a free roof check</h2>
+    <p class="lead">Forty minutes. You get photos of your own roof, and a straight answer.</p>
+    <form id="bookf" novalidate>
+      <fieldset class="days"><legend>When suits you?</legend><div id="days"></div></fieldset>
+      <fieldset class="days"><legend>What happened?</legend><div>
+        <label><input type="radio" name="what" value="a leak" checked><span>It leaks</span></label>
+        <label><input type="radio" name="what" value="missing shingles"><span>Shingles are missing</span></label>
+        <label><input type="radio" name="what" value="a look"><span>I just want it looked at</span></label></div></fieldset>
+      <label class="line" for="st">Street and town<input id="st" name="st" autocomplete="off" placeholder="14 Mill Street, Middletown"></label>
+      <button class="go" type="submit">Book the roof check</button>
+      <p id="ok" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+<footer><p><b>Gale & Daughters Roofing</b><br>(301) 555-0142, every day, 6 to 9<br>Your license and insurance numbers go here</p><p>Sample site. The company, the number and the town views are invented.</p></footer>
+<nav class="bar" aria-label="Call or book"><a href="tel:+13015550142">Call now</a><a class="go" href="#book">Book a roof check</a></nav>
+<script src="roof.js?v=3" defer></script>
+</body>
+</html>

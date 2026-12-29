@@ -1,0 +1,55 @@
+{
+ "done": true,
+ "summary": "Two sample sites. Storm (Gale & Daughters Roofing): you stand on a wet, torn roof in the rain; your finger lays the shingles until the sky opens, the house is lit and the headline turns to 'Dry by dark.' Decks (Long Supper Deck Co.): pull a tape measure out of the house and the deck grows with it, board by board, from bare lawn at day to string lights and a fire in the evening. Both have work, how the price works, questions, area, one calm review line, and call / book always in reach.",
+ "files": [
+  "tools/web_public/agency/demos/storm/",
+  "tools/web_public/agency/demos/decks/",
+  "research/design/agency-1226/shots/roof/storm-rain-phone.jpg",
+  "research/design/agency-1226/shots/roof/storm-rain-wide.jpg",
+  "research/design/agency-1226/shots/roof/storm-dry-phone.jpg",
+  "research/design/agency-1226/shots/roof/storm-dry-wide.jpg",
+  "research/design/agency-1226/shots/roof/decks-half-phone.jpg",
+  "research/design/agency-1226/shots/roof/decks-half-wide.jpg",
+  "research/design/agency-1226/shots/roof/decks-evening-phone.jpg",
+  "research/design/agency-1226/shots/roof/decks-evening-wide.jpg"
+ ],
+ "sizes": {
+  "first view, transferred": {
+   "storm phone 390": "426 KB",
+   "storm computer 1440": "743 KB",
+   "decks phone 390": "654 KB",
+   "decks computer 1440": "964 KB"
+  },
+  "decks after the first touch": "about 1.3 MB phone, 2.0 MB computer (the frames between load then)",
+  "largest paint, 390 wide on a slowed 1.6 Mbps line": {
+   "storm": "0.8 s",
+   "decks": "0.8 s"
+  },
+  "folders": {
+   "storm": "1.7 MB",
+   "decks": "4.0 MB"
+  }
+ },
+ "checked": [
+  "390x844, 402x874, 820x1180, 1440x900, 1920x1080: no page errors, no missing files, no outside requests, no dead in-page links, no sideways scroll, layout shift 0.001 or less, no small buttons",
+  "Storm: reduced motion, and 3D switched off: a still picture and a crossfade, the form still answers",
+  "Decks: reduced motion, and the tape by keyboard",
+  "Forms send nothing, and both say so",
+  "Smoothness at 390 wide with drawing done by the processor, no graphics chip: storm with rain about 42 frames a second (middle frame 17 ms, slowest 5% 33 ms or more), decks 60. Page script takes 0.2 ms a frame",
+  "tests/test_no_gold.py --static 9/9, tests/test_no_greek_theme.py passes"
+ ],
+ "weak": [
+  "Never tried on a real phone or in Safari: only Chromium here. The storm rain is the one to feel by hand on an iPhone.",
+  "Storm: the town in the distance is plain 3D houses, a little model-like in the lit state.",
+  "Decks: the grass looks tufted up close and the field behind the trees is plain grey at dusk.",
+  "Decks moves in steps of about a foot, so a very slow pull shows small jumps.",
+  "tests/test_web_demos.py was not run: it counts the gallery, which another lane owns."
+ ],
+ "wire": [
+  "Gallery (demos/index.html, summary.json): add storm/ and decks/ from the demo.json beside each page; demo.json pictures are relative to that folder.",
+  "Retire the old roofer/ card from the gallery: storm/ replaces it. The roofer/ folder itself is untouched.",
+  "tests/test_web_demos.py counts cards and lists demos by name (roofer is in DEMOS, SECOND_PICK and the 'Make it theirs' check), so its numbers must move with the gallery.",
+  "Neither new page reads the 'Make it theirs' name / town / phone settings of the older demos (demo.js)."
+ ],
+ "owner": []
+}

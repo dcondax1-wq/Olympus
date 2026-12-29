@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Long Supper Deck Co. (sample site)</title>
+<meta name="description" content="Sample website for an invented deck builder: pull the tape measure and the deck grows out of the house while evening falls.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd60a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23ffd60a'/%3E%3Cpath d='M4 32V18M10 32V23M16 32V12M22 32V23M28 32V18' stroke='%2316170f' stroke-width='2.500'/%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="f/capra.woff2" crossorigin>
+<link rel="preload" as="image" href="p/phone-start.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="p/wide-start.webp" media="(min-aspect-ratio: 1001/1000)" fetchpriority="high">
+<link rel="stylesheet" href="decks.css?v=2">
+</head>
+<body>
+<header class="top">
+  <p class="sample">Sample site. Long Supper is an invented company.</p>
+  <div><a class="mark" href="#top">Long Supper <span>Deck Co.</span></a><a class="tel" href="tel:+13015550167">Call (301) 555-0167</a></div>
+</header>
+<main id="top">
+<section class="hero" id="hero">
+  <div class="pin" id="pin">
+    <picture><source media="(max-aspect-ratio: 1/1)" srcset="p/phone-start.webp"><img id="still" src="p/wide-start.webp" width="2016" height="1260" alt="The back of a white house with a wide glass door and one lonely concrete step down to the lawn" fetchpriority="high"></picture>
+    <canvas id="yard" aria-hidden="true"></canvas>
+    <div class="say"><h1>How far out do you want to live?</h1><p id="cap">Pull the tape.</p></div>
+    <button id="tape" type="button" role="slider" aria-label="Pull the tape to grow the deck" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" aria-valuetext="0 feet"><img src="p/case.webp" width="360" height="360" alt="" draggable="false"><output id="feet">0 ft</output></button>
+  </div>
+</section>
+
+<section class="open">
+  <p>Most yards have a door nobody uses. We build the reason to open it.</p>
+</section>
+
+<section class="plan" id="plan">
+  <div class="txt">
+    <h2>Draw yours</h2>
+    <p>Pull the red corner. Everything on the drawing is true to size, so if the table does not fit here, it will not fit outside.</p>
+    <dl><div><dt>Size</dt><dd id="p-size"></dd></div><div><dt>Floor</dt><dd id="p-area"></dd></div><div><dt>Boards</dt><dd id="p-boards"></dd></div><div><dt>Footings</dt><dd id="p-foot"></dd></div><div><dt>On site</dt><dd id="p-days"></dd></div></dl>
+    <p class="fits" id="p-fits" aria-live="polite"></p>
+  </div>
+  <div class="paper"><svg id="draw" viewBox="0 0 640 600" role="img" aria-label="Plan of your deck seen from above"></svg>
+    <button id="corner" type="button" aria-label="Deck corner. Use the arrow keys to change the size."></button></div>
+</section>
+
+<section class="price">
+  <h2>What moves the price</h2>
+  <div class="pr">
+    <div><h3>The floor</h3><p>We price by the square foot, so a bigger deck costs more but each foot costs a little less.</p><p class="slot">Your price per square foot, pine</p><p class="slot">Your price per square foot, composite</p></div>
+    <div><h3>The height</h3><p>Low decks are simple. Above thirty inches the code wants a railing, and taller posts want bracing.</p></div>
+    <div><h3>The extras</h3><p>Steps, lights, a roof of beams. Each gets its own line in the quote, so you can cross one out and see what it saves.</p></div>
+  </div>
+</section>
+
+<section class="shots" aria-label="Recent work">
+  <figure><img src="p/table.webp" loading="lazy" width="1400" height="1050" alt="A small table by a lit glass door in the evening"><figcaption><h2>Level enough for a full glass.</h2><p>We check every joist with a string before a single board goes down.</p></figcaption></figure>
+  <figure><img src="p/steps.webp" loading="lazy" width="1400" height="1050" alt="Wide wooden steps running the full width of a deck in low sun"><figcaption><h2>Steps you sit on.</h2><p>Full width, two boards deep. At a party, that is ten more seats.</p></figcaption></figure>
+  <figure><img src="p/fire.webp" loading="lazy" width="1400" height="1050" alt="A stone fire pit burning on the lawn beside two chairs"><figcaption><h2>Fire goes on stone, not on wood.</h2><p>We set the pit a safe way off and run a path to it.</p></figcaption></figure>
+</section>
+
+<section class="ba">
+  <h2>Same yard. One week.</h2>
+  <div class="two" id="ba"><img src="p/wide-start.webp" loading="lazy" width="2016" height="1260" alt="Before: bare lawn at the back door"><img src="p/wide-end.webp" loading="lazy" width="2016" height="1260" alt="After: the finished deck in the evening"></div>
+  <ol class="week">
+    <li><b>Monday</b>Holes dug below the frost line, concrete in.</li><li><b>Tuesday</b>Posts and beams. It starts to look like something.</li><li><b>Wednesday</b>Joists, then the inspector's visit.</li><li><b>Thursday</b>Boards. The fun day.</li><li><b>Friday</b>Steps, lights, sweep up. You cook.</li></ol>
+  <p class="note">A typical 16 by 20 in dry weather. The permit comes first and takes the county a few weeks. We draw it, file it and meet the inspector.</p>
+</section>
+
+<section class="stuff">
+  <h2>Pine or composite?</h2>
+  <div class="cmp" role="table" aria-label="Pine and composite compared">
+    <div role="row" class="hd"><span role="columnheader"></span><b role="columnheader">Pine</b><b role="columnheader">Composite</b></div>
+    <div role="row"><span role="rowheader">Costs less</span><p role="cell">On the day you buy it</p><p role="cell">After some years of not staining</p></div>
+    <div role="row"><span role="rowheader">Your job each spring</span><p role="cell">Wash it. Stain it every two or three years.</p><p role="cell">Wash it.</p></div>
+    <div role="row"><span role="rowheader">Bare feet in July</span><p role="cell">Warm</p><p role="cell">Hot, if you pick a dark one</p></div>
+    <div role="row"><span role="rowheader">In ten years</span><p role="cell">Silver, a few cracks, some charm</p><p role="cell">About the color you chose</p></div>
+  </div>
+</section>
+
+<section class="said">
+  <h2>From people who eat outside now</h2>
+  <p>Your real Google reviews go here. We never write them for you.</p>
+</section>
+
+<section class="faq">
+  <h2>Asked at every kitchen table</h2>
+  <details><summary>Do I need a permit?</summary><p>For most decks joined to a house, yes. We handle the drawing, the filing and the inspections. The county's fee is on your quote as its own line.</p></details>
+  <details><summary>Can you use my old frame?</summary><p>Sometimes. We pull up two boards and look. If the frame is sound, new boards on old bones saves you real money.</p></details>
+  <details><summary>When should I call for summer?</summary><p>In winter. Spring fills first, and the permit wait is shorter before everyone else has the same idea.</p></details>
+  <details><summary>Where do you build?</summary><p>Frederick, Urbana, Middletown, New Market, Mount Airy, Walkersville and Thurmont. A little further for a good yard.</p></details>
+</section>
+
+<section class="book" id="book">
+  <div class="bg"><img src="p/wide-end.webp" loading="lazy" width="2016" height="1260" alt=""></div>
+  <form id="f" novalidate>
+    <h2>We come out, we measure, you get a drawing.</h2>
+    <p id="carry">Free, about an hour, yours to keep either way.</p>
+    <fieldset><legend>Best time to find you home</legend><label><input type="radio" name="t" value="A weekday morning"><span>Mornings</span></label><label><input type="radio" name="t" value="After work" checked><span>After work</span></label><label><input type="radio" name="t" value="Saturday"><span>Saturday</span></label></fieldset>
+    <label class="ln" for="w">Your street and town<input id="w" autocomplete="off" placeholder="8 Orchard Lane, Urbana"></label>
+    <button type="submit">Get my deck drawn</button><p id="ok" role="status"></p>
+  </form>
+</section>
+</main>
+<footer><p class="mark">Long Supper <span>Deck Co.</span></p><p>(301) 555-0167, Monday to Saturday<br>Your license and insurance numbers go here</p><p>Sample site. The company, the number and the yard are invented.</p></footer>
+<nav class="bar" aria-label="Call or book"><a href="tel:+13015550167">Call</a><a href="#book">Get my deck drawn</a></nav>
+<script src="decks.js?v=3" defer></script>
+</body>
+</html>
