@@ -1,0 +1,36 @@
+{
+ "lane": "home",
+ "done": true,
+ "summary": "Two flagship sample sites. climate = Northroom Heating & Air: a rendered house cut open in the snow; one thermostat walks the heat room by room, then July, then cool air. pipes = Ebb Plumbing: a flooded pink kitchen; turn the red valve and the water drains, the duck lands on the pipe.",
+ "files": [
+  "tools/web_public/agency/demos/climate/",
+  "tools/web_public/agency/demos/pipes/",
+  "agency/demos_home/ (Blender scenes, frost, packing)",
+  "research/design/agency-1226/shots/home/"
+ ],
+ "sizes": {
+  "first_view_kb_before_gzip": {
+   "climate tall": 461,
+   "pipes tall": 527,
+   "climate wide": 822,
+   "pipes wide": 567
+  }
+ },
+ "checked": [
+  "390x844, 402x874, 820x1180, 1440x900, 1920x1080: no errors, no outside requests, no sideways scroll, no dead page links",
+  "layout shift at most 0.05",
+  "drag, keyboard Home, reduced motion, no WebGL (390x844)",
+  "largest picture on screen in under 2 s on this machine over localhost, not on a phone network",
+  "test_no_gold --static 9/9 and test_no_greek_theme pass",
+  "test_web_demos 9/10: its browser part needs the Python playwright package, missing on this machine"
+ ],
+ "weak": [
+  "Not tried on a real phone: smoothness there is not measured. The pages lower their own sharpness if frames get slow.",
+  "Without WebGL the heating site warms floor by floor, not room by room."
+ ],
+ "wire": [
+  "Gallery and summary.json: add folders climate and pipes (demo.json is in each).",
+  "climate replaces hvac. pipes covers the plumber; demos/contractor is a builder, so it is not replaced one for one."
+ ],
+ "owner": []
+}

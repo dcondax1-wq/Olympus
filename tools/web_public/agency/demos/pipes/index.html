@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ebb Plumbing</title>
+<meta name="description" content="The kitchen is flooding. Turn the red valve. Plumbers who tell you the price before they pick up a wrench.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eab7ab">
+<meta property="og:title" content="Ebb Plumbing"><meta property="og:image" content="card-wide.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="caprasimo.woff2" crossorigin>
+<link rel="preload" as="image" href="room-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="room-wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="water.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#first">Skip to the page</a>
+<main>
+<section class="flood" aria-label="A flooded kitchen">
+  <div class="stage"><picture><source media="(max-aspect-ratio: 1/1)" srcset="room-tall.webp" width="1104" height="1987"><img src="room-wide.webp" width="2208" height="1380" alt="A sunny pink kitchen, under water up to the window. The cabinet below the sink stands open and a rubber duck floats by." fetchpriority="high"></picture><div class="flat" aria-hidden="true"></div><canvas aria-hidden="true"></canvas></div>
+  <p class="sample">Sample site. This plumber is made up.</p>
+  <a class="logo" href="#">Ebb</a>
+  <nav aria-label="Main"><a href="#first">Water everywhere?</a><a href="#prices">Prices</a><a href="#work">Our work</a><a href="#book">Book</a></nav>
+  <h1><span class="wet">Turn it <em>off.</em></span><span class="dry" aria-hidden="true">There. <em>Breathe.</em></span></h1>
+  <div class="rig"><div class="copper" aria-hidden="true"></div>
+    <div class="valve" role="slider" tabindex="0" aria-label="Main water valve. Turn it to the right to close it." aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i class="body"></i><i class="wheel"></i></div>
+    <div class="note"><p aria-live="polite">Turn the red valve to the right</p><a class="ring" href="tel:+13015550187">Call <span>(301) 555-0187</span></a></div></div>
+</section>
+
+<section class="first" id="first">
+  <h2>Water everywhere? Do these three, then call.</h2>
+  <ol>
+    <li><h3>Close the main valve</h3><p>It's where the pipe comes into the house: the basement wall that faces the street, the crawl space, or a box by the sidewalk. A wheel turns right. A lever goes crosswise to the pipe.</p></li>
+    <li><h3>Switch off the water heater</h3><p>Gas: turn the dial to pilot. Electric: flip its breaker. An empty tank that keeps heating is the second repair.</p></li>
+    <li><h3>Open the lowest tap</h3><p>The basement sink or the garden hose. What is still in the pipes runs out there, and not through your ceiling.</p></li>
+  </ol>
+  <p class="then">Can't find the valve? Call. We'll find it with you on the phone, and that costs nothing.</p>
+</section>
+
+<section class="drip" aria-labelledby="dr">
+  <div class="tap" aria-hidden="true"><canvas></canvas></div>
+  <div class="words"><h2 id="dr">Your tap is saying something</h2>
+  <label for="d">How often does it drip?</label><input id="d" type="range" min="6" max="120" value="60">
+  <p class="big"><b></b> gallons a year</p><p class="tubs"></p></div>
+</section>
+
+<section class="work" id="work">
+  <div class="pic" style="--x:50%"><img src="pipe-new.webp" width="1280" height="880" loading="lazy" alt="A new copper pipe, clean and open inside."><img class="b" src="pipe-old.webp" width="1280" height="880" loading="lazy" alt="An old steel pipe, nearly closed by rust."><input type="range" min="0" max="100" value="50" aria-label="Slide between the old pipe and the new one"></div>
+  <div class="words"><h2>This is why the shower got weak</h2><p>Steel pipe from the fifties rusts from the inside. You never see it. The water just gets slower every year, and one day it finds the way out.</p><p>We open one spot, show you the inside on your own phone, and tell you what is worth replacing now and what can wait ten years.</p></div>
+</section>
+
+<section class="prices" id="prices">
+  <h2>The price comes before the wrench</h2>
+  <p>We look, we say a number, you say yes or no. These are our usual ones.</p>
+  <table><tbody>
+  <tr><th>Tap that drips</th><td>$140</td></tr><tr><th>Toilet that runs all night</th><td>$165</td></tr><tr><th>Drain that won't go down</th><td>$190</td></tr><tr><th>New main shutoff valve</th><td>$380</td></tr><tr><th>Burst pipe, one spot</th><td>$320 to $680</td></tr><tr><th>Water heater, installed</th><td>$1,650 to $2,400</td></tr><tr><th>Whole house in new pipe</th><td>from $7,800</td></tr></tbody></table>
+  <p class="small">Parts, tax and cleaning up are in the price. Nights and Sundays add $90. Example prices: yours go here.</p>
+</section>
+
+<section class="river" aria-labelledby="rt"><h2 id="rt">Up and down the river</h2>
+  <svg viewBox="0 0 1200 420" role="img" aria-label="Towns we serve along the river: Upper Falls, Tannery Bend, Millbrook where our shop is, Ferry Landing, Low Bridge and Harbor Point."></svg>
+  <p>The shop is in Millbrook. If you can walk to the river in an afternoon, we come to you.</p></section>
+
+<section class="kind"><h2>What people say</h2><p>Your real Google reviews go here. We never write them for you.</p></section>
+
+<section class="ask"><h2>Before you call</h2>
+  <details><summary>What does it cost if you only look?</summary><p>$85, and it comes off the bill if we do the job. On the phone it's free.</p></details>
+  <details><summary>How fast can you be here?</summary><p>Water running and the valve won't close: we leave right away. Everything else gets a two-hour window, and a text when we're on the road.</p></details>
+  <details><summary>Will you leave a hole in my wall?</summary><p>Sometimes we have to open one. We cut it square, so it can be patched, and tell you before we cut.</p></details>
+  <details><summary>Can I buy the tap myself?</summary><p>Yes. Send us a picture before you pay for it and we'll tell you if it fits and if it lasts.</p></details></section>
+
+<section class="book" id="book"><h2>Where is the water?</h2>
+  <form><fieldset><legend class="hid">Where is the water?</legend></fieldset><p class="out" aria-live="polite"></p><a class="ring" href="tel:+13015550187">Call (301) 555-0187</a><p class="small">A sample page: nothing is sent.</p></form>
+  <i class="duck" aria-hidden="true"></i></section>
+</main>
+<footer><b>Ebb Plumbing</b><p>4 Weir Street, Millbrook. Monday to Saturday 7 to 6. Burst pipes at any hour.</p><p>Your license number goes here. <a href="credits.json">Picture credits</a></p></footer>
+<a class="thumb ring" href="tel:+13015550187">Call Ebb</a>
+</body>
+</html>

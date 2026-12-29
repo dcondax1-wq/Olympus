@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Northroom Heating &amp; Air</title>
+<meta name="description" content="Turn one dial and watch a whole house warm up, room by room. Furnaces, air conditioners and the one room that never gets it right.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c2036">
+<meta property="og:title" content="Northroom Heating &amp; Air"><meta property="og:image" content="card-wide.jpg">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="jost.woff2" crossorigin>
+<link rel="preload" as="image" href="cold-tall.webp" media="(max-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="preload" as="image" href="cold-wide.webp" media="(min-aspect-ratio: 1/1)" fetchpriority="high">
+<link rel="stylesheet" href="site.css">
+<script type="module" src="house.js"></script>
+<script type="module" src="site.js"></script>
+</head>
+<body>
+<a class="skip" href="#why">Skip to the page</a>
+<main>
+<section class="hero" id="top" aria-label="The house">
+  <div class="stage">
+    <picture class="still"><source media="(max-aspect-ratio: 1/1)" srcset="cold-tall.webp" width="1104" height="1987"><img src="cold-wide.webp" width="2208" height="1380" alt="A house cut open on a snowy night: basement, living room, kitchen, two bedrooms and the attic, all dark and cold." fetchpriority="high"></picture>
+    <canvas aria-hidden="true"></canvas>
+    <div class="temps" aria-hidden="true"></div>
+  </div>
+  <p class="sample">Sample site. The company, prices and towns are made up.</p>
+  <header>
+    <a class="brand" href="#top">Northroom<span>Heating &amp; Air</span></a>
+    <nav aria-label="Main"><a href="#why">The cold room</a><a href="#prices">Prices</a><a href="#area">Where we go</a><a href="#book">Book a visit</a></nav>
+  </header>
+  <h1><span class="w">The last room<br>gets warm too.</span><span class="s" aria-hidden="true">And in July,<br>it gets cool.</span></h1>
+  <div class="ctl">
+    <div class="dial" role="slider" tabindex="0" aria-label="Thermostat. Turn it to warm the house, keep turning for July, then cool it." aria-valuemin="0" aria-valuemax="300" aria-valuenow="50">
+      <svg viewBox="0 0 240 240" aria-hidden="true"></svg>
+      <output><b>58</b><i></i></output>
+    </div>
+    <div class="say"><p class="line" aria-live="polite"></p><p class="out"></p>
+      <a class="call" href="tel:+13015550142">Call (301) 555-0142</a></div>
+  </div>
+</section>
+
+<section class="under" id="why">
+  <div class="txt"><h2>One room is always cold. It is rarely the furnace.</h2>
+  <p>The furnace makes plenty of heat. It gets lost on the way: a duct that leaks into the basement, a damper somebody closed in 1998, a run that is too long for its size.</p>
+  <p>So we start with a meter, not a brochure. We measure the air at every vent, fix the path, then measure again. You keep both sheets.</p></div>
+  <figure class="ba" style="--x:62%"><img src="kid-warm.webp" width="1440" height="990" loading="lazy" alt="The same bedroom, warm: the lamp is on and the window is clear."><img class="b" src="kid-cold.webp" width="1440" height="990" loading="lazy" alt="A child's bedroom at night, dark, with frost over the window."><input type="range" min="0" max="100" value="62" aria-label="Slide between before and after"><span class="tl">Before, 54°</span><span class="tr">After, 69°</span></figure>
+  <table class="sheet"><caption>What a vent sheet looks like (example house)</caption><thead><tr><th>Room</th><th>Air before</th><th>Air after</th></tr></thead><tbody>
+  <tr><td>Living room</td><td>148 cfm</td><td>121 cfm</td></tr><tr><td>Kitchen</td><td>131 cfm</td><td>112 cfm</td></tr><tr><td>Main bedroom</td><td>96 cfm</td><td>98 cfm</td></tr><tr class="hit"><td>Kid's room</td><td>34 cfm</td><td>87 cfm</td></tr></tbody></table>
+</section>
+
+<section class="swap" aria-labelledby="sw">
+  <figure class="ba" style="--x:50%"><img src="furnace-new.webp" width="1280" height="880" loading="lazy" alt="The new furnace in the same place, clean, with a new duct on top."><img class="b" src="furnace-old.webp" width="1280" height="880" loading="lazy" alt="A rusted old furnace with a wet floor under it."><input type="range" min="0" max="100" value="50" aria-label="Slide between the old and the new furnace"><span class="tl">8 in the morning</span><span class="tr">4 in the afternoon</span></figure>
+  <div class="txt"><h2 id="sw">When it does have to go, it takes a day.</h2>
+  <p>We come at eight. The old one is out by ten, the new one is burning by three, and we haul everything away. Heat stays off for about five hours. In January we bring heaters.</p>
+  <p>Not sure it has to go? Multiply its age by the repair price. Over $5,000, start thinking about a new one. Under that, we fix it.</p>
+  <form class="rule" aria-label="Repair or replace"><label>Age <output>14 years</output><input name="age" type="range" min="1" max="30" value="14"></label><label>Repair price <output>$450</output><input name="fix" type="range" min="100" max="2500" step="50" value="450"></label><p class="ans" aria-live="polite"></p></form></div>
+</section>
+
+<section class="prices" id="prices">
+  <h2>What it costs, before anyone drives out</h2>
+  <dl>
+    <div><dt>No heat or no cool, today</dt><dd>$95</dd><p>The visit and the diagnosis. It comes off the repair if we do it.</p></div>
+    <div><dt>One bad room</dt><dd>$140</dd><p>Every vent measured, with a written plan. Half a day to fix most houses.</p></div>
+    <div><dt>Seal and balance the ducts</dt><dd>$480 to $900</dd><p>By the number of vents. We count them with you on the phone.</p></div>
+    <div><dt>New furnace, installed</dt><dd>$5,200 to $8,400</dd><p>Permit, haul-away and the first yearly visit are in the price.</p></div>
+    <div><dt>New heat pump, heats and cools</dt><dd>$9,800 to $16,500</dd><p>We check what rebates apply before you sign.</p></div>
+  </dl>
+  <p class="fine">Example prices. Yours go here.</p>
+</section>
+
+<section class="year">
+  <h2>Two short visits keep the dial boring</h2>
+  <div class="mo" role="img" aria-label="A year from January to December. We visit in April, before the heat, and in October, before the cold."></div>
+  <div class="two"><p><b>April</b> Clean the outside unit, check the refrigerant, clear the drain. Before the first 90 degree day, not on it.</p><p><b>October</b> Burner, heat exchanger, carbon monoxide test, new filter. Before the first frost.</p><p><b>$189 a year for both</b> Members go first on the coldest night of the year.</p></div>
+</section>
+
+<section class="area" id="area">
+  <div><h2>How long until we're at your door</h2><p>We start from the shop on Quarry Road. These are honest winter drives, with snow on the ground.</p></div>
+  <ul class="towns"><li style="--m:8"><span>Millbrook</span><b>8 min</b></li><li style="--m:14"><span>Stony Ford</span><b>14 min</b></li><li style="--m:19"><span>Harlan's Mill</span><b>19 min</b></li><li style="--m:26"><span>East Ridge</span><b>26 min</b></li><li style="--m:34"><span>Lower Valley</span><b>34 min</b></li><li style="--m:42"><span>Catter's Gap</span><b>42 min</b></li></ul>
+</section>
+
+<section class="revs" aria-labelledby="rv"><h2 id="rv">What people say</h2><p>Your real Google reviews go here. We never write them for you.</p></section>
+
+<section class="faq"><h2>Asked on the phone, every week</h2>
+  <details><summary>The heat just stopped. What can I check first?</summary><p>Is the thermostat on heat, with fresh batteries? Is the switch on the side of the furnace on? Is the filter so dirty it bends? Is the white pipe outside buried in snow? Those four fix a good part of our winter calls, for free.</p></details>
+  <details><summary>I smell gas.</summary><p>Leave the house now. Don't touch a light switch on the way. Call your gas company or 911 from outside, then us.</p></details>
+  <details><summary>Does a heat pump work when it is 9 degrees?</summary><p>The cold-climate ones do. We size it for your coldest night, not for the average one, and we tell you if keeping the furnace as a backup makes more sense.</p></details>
+  <details><summary>Can I pay monthly?</summary><p>Your financing terms go here, in plain numbers: what a month costs, for how long, and the total.</p></details></section>
+
+<section class="book" id="book">
+  <h2>Which night is it?</h2>
+  <form>
+    <fieldset><legend>What's going on</legend><label><input type="radio" name="w" value="no heat" checked><span>No heat</span></label><label><input type="radio" name="w" value="no cool air"><span>No cool air</span></label><label><input type="radio" name="w" value="one bad room"><span>One bad room</span></label><label><input type="radio" name="w" value="a price for a new system"><span>Price for a new one</span></label></fieldset>
+    <fieldset class="days"><legend>When suits you</legend></fieldset>
+    <div class="done"><p aria-live="polite"></p><a class="call" href="tel:+13015550142">Call (301) 555-0142</a><p class="fine">This is a sample, so nothing is sent.</p></div>
+  </form>
+</section>
+</main>
+<footer><b>Northroom Heating &amp; Air</b><p>18 Quarry Road, Millbrook<br>Monday to Friday 7 to 6, Saturday 8 to 2<br>No heat? Any hour.</p><p class="fine">Your license number goes here.<br><a href="credits.json">Picture credits</a></p></footer>
+<div class="bar"><a href="tel:+13015550142">Call now</a><a href="#book">Book a visit</a></div>
+</body>
+</html>
