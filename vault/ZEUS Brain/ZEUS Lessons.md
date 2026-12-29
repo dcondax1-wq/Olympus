@@ -71,8 +71,10 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-459 entries from docs/TESTED_AND_REJECTED.md, newest first.
+461 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **HELPS**
+- **2026-12-29 Flat bigger size for Book B on a Builder 50K ...**
 - **PASSED**
 - **2026-12-29 The other 11 locked rules and the strategy library on the same old ...**
 - **2026-12-29 LIT as taught, the same 6 versions again on repaired 2016-21 prices ...** · [[Zlarior (LIT)]]
