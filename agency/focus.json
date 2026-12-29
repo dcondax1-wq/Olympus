@@ -1,0 +1,4 @@
+{
+ "focus": "roofing",
+ "about": "The one setting for the nightly machine. roofing = only Maryland roofers near Frederick, nearest first. remodelers = the same for remodelers. all = every trade, as before. Other trades stay in the data either way. Read by agency/focus.py."
+}

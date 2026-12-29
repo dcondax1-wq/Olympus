@@ -27,6 +27,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from tests import agora_kit as AK  # noqa: E402
 from agency import bot as B  # noqa: E402
+from agency import focus as F  # noqa: E402
+
+F.FILE = os.path.join(ROOT, "agency", "no-focus-here.json")      # this suite is the machine with every trade; the focus has its own: test_agency_focus
 
 check = AK.check
 TODAY = dt.date(2026, 12, 17)
@@ -234,9 +237,9 @@ def pipeline_moves():
     check("a. a listing that is only a person's name is shown publicly as its trade and town (an owner's name never goes public); "
           "a trade name that contains a name stays",
           B.person_like("Peters Diana") and B.person_like("Nicklas R Rogers") and not B.person_like("Sam Poole Heating & Cooling")
-          and not B.person_like("Robert C Bost Associates") and not B.person_like("Winpigler Roofing")
+          and not B.person_like("Robert C Example Associates") and not B.person_like("Whitcombley Roofing")
           and B.public_name({"name": "Peters Diana", "trade": "HVAC", "town": "Frederick"}) == "An HVAC company in Frederick (name on your private sheet)"
-          and B.public_name({"name": "Winpigler Roofing", "trade": "roofing", "town": "Frederick"}) == "Winpigler Roofing")
+          and B.public_name({"name": "Whitcombley Roofing", "trade": "roofing", "town": "Frederick"}) == "Whitcombley Roofing")
     check("a. the public check catches a phone, an email and a street address; a clean doc passes",
           {k for _, k in B.public_problems({"a": "call (301) 555-0100", "b": ["x@y.com"], "c": {"d": "100 Market Street"}})} == {"phone", "email", "street address"}
           and B.public_problems({"a": "Smith Roofing", "b": 3, "c": ["Frederick", "2026-12-17T03:00:00Z", "$1,500 + $79/mo"]}) == [])
