@@ -1,5 +1,5 @@
 /* Shared by the two hubs of the rules' own history, tradesky and graveyard (wave 12-26, lane d-bots): small honest charts for the sheet. Text goes in as text. */
-import { H, THREE } from './hubs.js?v=11';
+import { H, THREE } from './hubs.js?v=12';
 import { STRIP_HUBS } from './strip.js?v=4';
 const DOC = document;
 export const el = (t, c, x) => { const e = DOC.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };

@@ -2,10 +2,10 @@
  * Each ring floats at its real price (one scale all the way up; nq/hubs/magnets.json, tools/hubs/magnets_build.py), the white blade is price now, and the front of
  * every rim is a gauge: lit right across = reached within a week 100 times in 100. Near rings are almost full, far ones almost dark: distance decides, the level does not.
  * The slider replays the years: price moves, a ring appears on the day its level was made and flashes out on the day price came back. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop } from './film.js?v=1';
 import { turn, sun, hook, poster } from './look_kit.js?v=2';
-import { el, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=2';
+import { el, pairs, pct, reg, day, ask, firstOpen } from './price_kit.js?v=3';
 
 reg('magnets');
 const NAME = ['Day high', 'Day low', 'New York gap', 'Weekend gap', 'Busiest price'], KEY = { high: 0, low: 1, gap: 2, week: 3, poc: 4 };

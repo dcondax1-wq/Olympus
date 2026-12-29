@@ -2,10 +2,10 @@
  * every coin is one dollar put into one small account. What our own rule would hand back is the metal still there: a coin that loses is broken off
  * at exactly that share, with the lost part drawn as a red ghost; one that pays has more coins standing behind it. Best first.
  * The slider asks the honest question: how much of the rule's edge is still there. Public prices and tests only, never an account of his. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=11';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=12';
 import { Grade, backdrop } from './film.js?v=1';
-import { filmed, lines } from './filmkit.js?v=5';
-import { phone, sentence, box, el, links, print, patch, lightRoom, day, FONT } from './nh_kit.js?v=1';
+import { filmed, lines } from './filmkit.js?v=6';
+import { phone, sentence, box, el, links, print, patch, lightRoom, day, FONT } from './nh_kit.js?v=2';
 
 const EDGE = ['none', 'half', 'full'], SAY = ['No edge left', 'Half the edge', 'Edge as tested'], DOC = document, TAU = Math.PI * 2, TH = 0.17;
 const cents = (v) => (v == null ? '—' : v >= 1 ? '$' + v.toFixed(2) : Math.round(v * 100) + '¢'), $ = (v) => '$' + (v % 1 ? v.toFixed(2) : H.int(v));

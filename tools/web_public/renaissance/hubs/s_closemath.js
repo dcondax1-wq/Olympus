@@ -2,7 +2,7 @@
  * nobody answers drift off; at the second ring the ones who say no drift off; each yes lands in the month it was made. Twelve columns are
  * the money of twelve months: green slices = one client's monthly payment each, pale cap = one-time fees. The line is the goal.
  * Prices: nq/hubs/closemath.json (the agency price book). His sliders stay on this phone ('agency.closemath.v1'), nothing is sent. */
-import { boot, json, put, H, THREE } from './hubs.js?v=11';
+import { boot, json, put, H, THREE } from './hubs.js?v=12';
 import { perMonth, year, needNew, needYes, needCalls, range80, none, callsForOne, wilson, int, usd, one, WEEKS } from './closecore.js?v=1';
 
 const $ = (id) => document.getElementById(id), KEY = 'agency.closemath.v1', Q = new URLSearchParams(location.search);

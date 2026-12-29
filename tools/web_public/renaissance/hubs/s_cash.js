@@ -2,10 +2,10 @@
  * the front step = first money within 7 days, the middle one within 30, the back one within 60. One strap = 100 dollars likely by day 60.
  * The solid straps are the dollars weighed by the chance; the empty frames above them are the part that may not come. The slider walks the days:
  * a pile lands on the day its first money would. Public offers only, never an account of his. */
-import { boot, maybe, put, H, THREE } from './hubs.js?v=11';
+import { boot, maybe, put, H, THREE } from './hubs.js?v=12';
 import { studio, Grade, backdrop } from './film.js?v=1';
-import { filmed, lines } from './filmkit.js?v=5';
-import { phone, sentence, box, el, links, print, patch, day, FONT } from './nh_kit.js?v=1';
+import { filmed, lines } from './filmkit.js?v=6';
+import { phone, sentence, box, el, links, print, patch, day, FONT } from './nh_kit.js?v=2';
 
 const $ = (v) => '$' + H.int(v), W = 0.66, D = 1.52, T = 0.2, ACC = '#7DF0C2', DOC = document;
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());

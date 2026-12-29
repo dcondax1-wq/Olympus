@@ -2,8 +2,8 @@
  * carries the highs, the violet one the lows. A ball's area IS the share of days whose high (low) was made in that rung (nq/hubs/daydna.json);
  * the thin ring round it is the size the same days give when every 5-minute bar goes up or down by a coin toss. The slider walks through
  * the day: rungs behind it are lit, and the sheet says how many days had an end in by then. No price is shown. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=11';
-import { GLSL, polish, lines, filmed } from './filmkit.js?v=5';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
+import { GLSL, polish, lines, filmed } from './filmkit.js?v=6';
 
 const TAU = Math.PI * 2, HT = 60, RAD = 9.5, HI = 0x5CCBFF, LO = 0xB57BFF;
 const size = (p) => 0.62 * Math.sqrt(Math.max(0, p));                            // area = share: 22% -> 2.9, 1.5% -> 0.76

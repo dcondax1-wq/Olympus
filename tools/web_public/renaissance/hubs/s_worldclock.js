@@ -2,8 +2,8 @@
  * lines to Chicago, where NQ trades. The ring around it is one NQ day laid out by where the sun stands: at each of the 276 five-minute steps
  * its height IS NQ's usual size there (nq/hubs/worldclock.json). Every market opens on its own clock (IANA zones), never on a fixed offset.
  * Land: worldland.json (Natural Earth, public domain). No live price is read or shown. */
-import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=11';
-import { GLSL, lines, segs, filmed } from './filmkit.js?v=5';
+import { boot, json, put, oneLine, scrub, H, THREE } from './hubs.js?v=12';
+import { GLSL, lines, segs, filmed } from './filmkit.js?v=6';
 import { cmeClosed, addDays } from './strip.js?v=4';
 
 const N = 276, R = 10, RING = 12.3, BASE = -6.2, HP = 1.2, TAU = Math.PI * 2, RAD = Math.PI / 180, ET = 'America/New_York';
