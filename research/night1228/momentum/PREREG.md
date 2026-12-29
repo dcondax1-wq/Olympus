@@ -84,3 +84,11 @@ D. How much five years can show at all: the chance that a real edge of a given s
 The registered twins ("same days") are wrong for rules with a stop. Proof (`null.py`): before costs a random entry must make about $0. Same day without a stop: -$631. Same day WITH the stop: +$14,326 (T20). The days were chosen because a breakout happened, and a stop on such a day is free money.
 Moved 1 to 20 trading days later (the shared harness's `placebo_later`, in use here since 2026-12-26): +$2,753. That is the judge from here on; the old p stays in the table beside it. Seen before this was written: the table and all of addendum 2.
 Nothing else changes. DAY20 and MONDAY stay "found by looking" whatever the new p says.
+
+## Addendum 4, after two messages from the audit lane, written before its runs (2026-12-28 late evening, see the git time)
+Data traps checked against this lane: hourly and daily bars are built from NQ_5m, `load_ltf` and the harness's fill defaults are not used, both periods use 5-minute fills. One hit: the Monday 1% and 2% stops were taken from the back-adjusted price, which is too high in the early years. Re-run on the raw price (adjusted minus the later roll gaps).
+Two random tests every lane now uses, on the 13 rules (except the always-long ones and Gao), the day-session cuts and MONDAY, 1,000 draws each:
+(a) same days, same stop distance, the rule's own exits, RANDOM time and RANDOM side (50/50). (b) the rule's own entry times, side flipped at random.
+Own exits = the stop, 15:55, and for breakouts the opposite 10 / 20-bar extreme, which only counts once price is on its right side after a random entry. Rules that leave on a signal keep their holding time instead.
+Also printed for both: what the random trades make before costs. A fair test must give about $0; if it does not, that is said next to the p.
+Known before this was written: the registered "same day" test (random time, the rule's share of longs, same holding time) gave DAY20 p 0.47 and made +$14,326 before costs on T20. Both new p values go in the report whatever they are.
