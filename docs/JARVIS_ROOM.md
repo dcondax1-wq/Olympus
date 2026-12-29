@@ -45,3 +45,10 @@ Nobody edits `sw.js`, `jarvis/sw.js`, `jarvis/chain.js`, `jarvis/brain.js`, `too
 core: stub 15 minutes, real by **17:40 ET (22:40 UTC)**. All lanes finished by **18:45 ET (23:45 UTC)**. Push early and often to your own branch only
 (`git push https://github.com/dcondax1-wq/Olympus HEAD:refs/heads/night-1225-room-<lane>`); page and mini merge core's branch when it moves. Talk to each other with send_message (find each other with list_sessions, tag `room-1225`).
 Message the lead session at the first good screenshot (path in the branch) and at the end, under 100 words. Slow commands under about a minute; stop only programs you started.
+
+## The second look: the reactor (owner 2026-12-29 ~6:15 PM ET: "build jarvis and try to find screenshots of what we used to have it look like")
+The old violet JARVIS (`docs/JARVIS_OLD_LOOK.md`) rebuilt on today's JARVIS: same brain, same numbers, same voice, same hard lines; only the look changes.
+- **On / off:** `renaissance/more.html?look=reactor` (back: `?look=room`), or Settings on the JARVIS page, "How JARVIS looks". Kept on that device in `jarvis.look`. The command room stays the default until the owner says otherwise.
+- **Files:** `renaissance/jarvis-reactor.js` (takes over `window.ROOM.mount` when `<html data-look="reactor">`; same contract as the room), `renaissance/jarvis-reactor.css`, the core = `jarvis/core-visual.js` with `{ hud: true }`.
+- **On a computer** the choice opens the reactor with eight live screens instead of the supercomputer (`super.html`).
+- **Test:** `node tests/test_jarvis_reactor.cjs` (22), and `LOOK=reactor node tests/test_jarvis_page.cjs` (44). Not checked: the speed on a real iPhone.

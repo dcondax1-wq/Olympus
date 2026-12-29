@@ -8,7 +8,7 @@ const MODELS = ['gemini-helium', 'gemini-3.8-flash'], KEY = 'lit.videos.key', ST
 const $ = (id) => document.getElementById(id), nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
 const ls = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* full or blocked: this visit still works */ } }, del(k) { try { localStorage.removeItem(k); } catch (_) { /* */ } } };
 const json = (s) => { try { return JSON.parse(s); } catch (_) { return null; } };
-const { ask: ASK, fields: FIELDS, videos: VIDEOS } = await (await fetch('videos.json?v=1')).json();
+const { ask: ASK, fields: FIELDS, videos: VIDEOS } = await (await fetch('videos.json?v=2')).json();
 const S = Object.assign({ answers: {}, jobs: {} }, json(ls.get(STORE)) || {}), state = {};
 const save = () => ls.set(STORE, JSON.stringify(S));
 let memKey = '', running = false, stop = '', lock = null;

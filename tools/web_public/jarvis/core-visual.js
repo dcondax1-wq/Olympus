@@ -7,8 +7,9 @@
 // (clock, state, level gauge) at once, and is the whole core (a flat arc-reactor) when WebGL or three is missing.
 //   mountCore(el, {size, design: 'reactor'|'singularity', theme: {c, c2, c3, tint} or an old key ('eclipse', 'reactor',
 //                  'reactor-stark', 'reactor-ice', 'reactor-emerald'), effects: 'ultra'|'high'|'low'|'off',
-//                  adapt: true (step effects down on slow frames), motion: 'always' (ignore the OS reduce-motion switch), webgl: true})
-//     -> {setState(s), setLevel(v), setTheme(theme), setDesign(name), destroy(), stats()}
+//                  adapt: true (step effects down on slow frames), motion: 'always' (ignore the OS reduce-motion switch), webgl: true,
+//                  hud: true (12-29: the first look again: curved lettering, projector dial, hologram globe, the stronger glow)})
+//     -> {setState(s), setLevel(v), setTheme(theme), setDesign(name), hold(on), destroy(), stats()}      hold = stand still (battery)
 //   idle: calm breathing · listening: faster, the core turns red, rings flare with the level · thinking: fast orbit, lightning
 //   speaking: pulses with setLevel, shock rings · alert: red / amber flare
 // setLevel(0..1) drives the voice pulse; with no call for 0.6 s a built-in envelope per state keeps it alive.
@@ -61,7 +62,7 @@ export function mountCore(el, opts) {
   let theme = themeOf(opts.theme), PAL = palette(theme);
   let design = DESIGNS.indexOf(opts.design) > 0 ? opts.design : 'reactor';
   const eff = EFFECTS.indexOf(opts.effects) >= 0 ? EFFECTS.indexOf(opts.effects) : 2;
-  const cap = eff || 2, auto = opts.adapt !== false;
+  const cap = eff || 2, auto = opts.adapt !== false, hud = !!opts.hud || LETTERING;
   const box = document.createElement('div');
   box.className = 'jcore'; box.setAttribute('aria-hidden', 'true');
   const fade = 'radial-gradient(closest-side,#000 86%,transparent 100%)';    // glows and the floor fade out round, no square edge
@@ -94,7 +95,8 @@ export function mountCore(el, opts) {
     if (r3) r3.size(w, Math.min(d, tier > 1 ? 2 : tier ? 1.5 : 1));
   }
   let scrolling = false, scrollT = 0;       // revamp 2026-11-20: no core frame while a finger scrolls the page (the owner's "lag"); back 250 ms after
-  const live = () => !dead && !still && !document.hidden && onScreen && !scrolling;
+  let held = false;
+  const live = () => !dead && !still && !held && !document.hidden && onScreen && !scrolling;
   const onScroll = () => { if (!scrolling) { scrolling = true; kick(); } clearTimeout(scrollT); scrollT = setTimeout(() => { scrolling = false; kick(); }, 250); };
   document.addEventListener('scroll', onScroll, { capture: true, passive: true });
   // off-screen (an app open over Jarvis): the render core releases its buffers (MSAA scene buffer, bloom chain), not just the loop
@@ -146,7 +148,7 @@ export function mountCore(el, opts) {
     Promise.all([import('./three.module.min.js'), import('../olympus/render.js').catch(() => null)]).then(([T, RC]) => {
       if (dead || cv3 !== c) return;
       c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0' + (still ? '' : ';transition:opacity .8s ease');
-      try { r3 = makeReactor(T, RC, c, c.gl, A, design, tier, theme); } catch (e) { r3 = null; drop3D(); return; }
+      try { r3 = makeReactor(T, RC, c, c.gl, A, design, tier, theme, hud); } catch (e) { r3 = null; drop3D(); return; }
       c.addEventListener('webglcontextlost', onLost);
       box.insertBefore(c, cv); three = 'on'; labKey = ''; fit(); rewarm();
       if (still) snap(); else kick();
@@ -265,7 +267,7 @@ export function mountCore(el, opts) {
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, lab.width, lab.height);
     lg.setTransform(dpr, 0, 0, dpr, S * dpr / 2, S * dpr / 2);
     const fs = Math.max(7, R * 0.048);
-    lg.font = '600 ' + fs.toFixed(1) + 'px "Georgia","Bahnschrift",ui-monospace,SFMono-Regular,Menlo,monospace';
+    lg.font = '600 ' + fs.toFixed(1) + 'px ' + (hud ? '"Orbitron",' : '') + '"Georgia","Bahnschrift",ui-monospace,SFMono-Regular,Menlo,monospace';
     lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.fillStyle = col(cc, 0.85);
     const r = R * 0.885;
     gaps = [0, curved(txt[0], r, 0, false, fs * 0.2), Math.PI / 2, curved(txt[1], r, Math.PI / 2, true, fs * 0.28),
@@ -320,7 +322,7 @@ export function mountCore(el, opts) {
 
     // lettering ring: four gaps hold the curved labels. AGORA (2026-11-09): no HUD lettering round the core (LETTERING = false)
     let k = 0; for (let i = 1; i < 5; i++) if (W[i] > W[k]) k = i;
-    if (LETTERING && tier > 0) {
+    if (hud && tier > 0) {
       labels(R, k);
       g.beginPath();
       for (let i = 0; i < 8; i += 2) {
@@ -473,6 +475,7 @@ export function mountCore(el, opts) {
       if (r3) { r3.design(name); rewarm(); }
       if (still) snap();
     },
+    hold(on) { if (dead || held === !!on) return; held = !!on; last = 0; if (!held) kick(); },
     destroy() {
       if (dead) return;
       dead = true;
@@ -511,7 +514,7 @@ const VN = 'varying vec3 vN, vP, vV; void main(){ vN = normalize(normalMatrix * 
 const VUV = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 const TAIL = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}';
 
-function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0) {
+function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud) {
   const ren = new T.WebGLRenderer(Object.assign({ canvas, context }, attrs));
   ren.setClearColor(0x000000, 0);
   ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.95; ren.outputColorSpace = T.SRGBColorSpace;
@@ -521,7 +524,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0) {
   // effects tiers (the core's adapt() steps them) and its look (display space: its glows were tuned on screen colours);
   // a transparent canvas, so the bloom lights the page behind the core
   const rc = RC ? RC.createRenderer({ renderer: ren, scene, camera: cam, alpha: true, env: 'none', exposure: 0.95, space: 'display',
-    quality: EFFECTS[tier0], adapt: false, autoSize: false, fitCamera: false, bloom: { strength: 0.25, radius: 0.5, threshold: 0.9 },
+    quality: EFFECTS[tier0], adapt: false, autoSize: false, fitCamera: false, bloom: hud ? { strength: 0.55, radius: 0.6, threshold: 0.85 } : { strength: 0.25, radius: 0.5, threshold: 0.9 },
     grade: { vignette: 0, grain: 0.02, saturation: 1.1 } }) : null;
   const bloomTint = { tint: new T.Color() }, WHITE3 = new T.Color(1, 1, 1);
   // additive that keeps the canvas transparent (alpha untouched), so glows light the page behind instead of covering it
@@ -771,9 +774,9 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0) {
     tier = q;
     if (rc) rc.setQuality(EFFECTS[q]);
     parts.forEach(([g, n]) => g.setDrawRange(0, q > 1 ? n : Math.ceil(n * 0.45)));
-    if (X.globe) X.globe.visible = false;
+    if (X.globe) X.globe.visible = !!hud && q > 0;
     if (X.grid) X.grid.visible = false;               // AGORA: no grid floor, no hologram globe
-    if (X.dial) X.dial.visible = false;
+    if (X.dial) X.dial.visible = !!hud;
   }
   colours(theme0); envMap(); build(design0);
 

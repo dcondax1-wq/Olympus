@@ -184,3 +184,6 @@ html[data-hs="jarvis"] body .bl-sheet { --bl-bg: #0B1120; --bl-ink: #F4F8FF; --b
 @media (max-height: 720px) { html[data-hs="jarvis"] .rm-line { font-size: 26px; } .rm-dock { gap: 11px; } .jvh .lead { font-size: 23px !important; } }
 @media (min-width: 900px) { html[data-hs="jarvis"] { --tab: 96px; } }
 @media (prefers-reduced-motion: reduce) { .jvh .answer.in > *, .jvh .answer[data-busy="1"]::after, .talks[open] { animation: none; } .rm > canvas, .rm-say { transition: none; } }
+/* Settings: how JARVIS looks (the command room, or the reactor), and which core */
+.jlook { display: grid; gap: 8px; padding: 14px 4px 16px; } html[data-hs="jarvis"] .jlook b { font: 500 16px/1.3 var(--hs-font); color: var(--hs-ink); } .jlook span { display: flex; gap: 8px; margin-bottom: 6px; } html:not([data-look="reactor"]) .jlook .rxo { display: none; }
+[data-hs="jarvis"] .hs .jlook button { flex: 1; min-height: 46px; border-radius: 12px; text-align: center; background: var(--hs-fill2); box-shadow: inset 0 0 0 1px var(--hs-line); color: var(--hs-ink2); font: 600 16px/1 var(--hs-font); } [data-hs="jarvis"] .hs .jlook button[aria-pressed="true"] { background: var(--hs-acc); color: var(--hs-on-acc); }

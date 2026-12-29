@@ -3,8 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<script>/* on a computer JARVIS is the supercomputer, full screen (owner 2026-12-25); ?room=1 = this room and its settings */
-(function(){try{if(top===self&&matchMedia("(min-width:1021px) and (hover:hover) and (pointer:fine)").matches&&!/[?&]room=1/.test(location.search))location.replace("super.html"+location.search);}catch(e){}})();</script>
+<script>/* which JARVIS he sees: the command room, or the reactor (the November look, owner 2026-12-29). ?look=reactor / ?look=room, kept on this device; the switch is in Settings below */
+(function(){try{var m=/[?&]look=(reactor|room)\b/.exec(location.search),L=localStorage;if(m)L.setItem("jarvis.look",m[1]);if((m?m[1]:L.getItem("jarvis.look"))==="reactor")document.documentElement.dataset.look="reactor";}catch(e){}})();</script>
+<script>/* on a computer JARVIS is the supercomputer, full screen (owner 2026-12-25); ?room=1 = this room and its settings; the reactor has its own wide page */
+(function(){try{if(top===self&&document.documentElement.dataset.look!=="reactor"&&matchMedia("(min-width:1021px) and (hover:hover) and (pointer:fine)").matches&&!/[?&]room=1/.test(location.search))location.replace("super.html"+location.search);}catch(e){}})();</script>
 <script src="once.js?v=3"></script><!-- animations one time only per app open (owner 12-22) -->
 <script src="theme.js?v=18"></script><!-- light / dark switch (owner 2026-12-17), before the CSS: no flash -->
 <link rel="manifest" href="manifest.webmanifest?v=2"><!-- full screen from the Home Screen icon (day-w1211-dash-entry): Olympus, start Home, scope = the whole site -->
@@ -21,7 +23,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="hs.css?v=6">
-<link rel="stylesheet" href="jarvis-home.css?v=4"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
+<link rel="stylesheet" href="jarvis-home.css?v=5"><!-- the command room: this page's own rules (owner's pick 12-25, docs/JARVIS_ROOM.md) -->
+<link rel="stylesheet" href="jarvis-reactor.css?v=1"><!-- the reactor look: only when html[data-look=reactor] -->
 <link rel="preload" as="image" href="assets/jarvis-room-still.webp?v=1" fetchpriority="high">
 <link rel="modulepreload" href="../jarvis/chain.js?v=29"><!-- the brain starts loading with the page, not after it -->
 <script>/* the same data file asked for by several parts of this page within 15 seconds is downloaded once (12-26: decisions.json was read 5 times on every open).
@@ -148,6 +151,7 @@
     </div>
         <a id="alerts"></a><div class="push-host" id="pushCard" data-push-always hidden></div><!-- phone notifications: ../jarvis/push-ui.js (Allow, Send a test, Turn off) -->
         <div class="card links">
+      <div class="jlook" role="group" aria-label="How JARVIS looks"><b>How JARVIS looks</b><span><button type="button" data-look-to="reactor">Reactor</button><button type="button" data-look-to="room">Command room</button></span><b class="rxo">The core</b><span class="rxo"><button type="button" data-core-to="reactor">Reactor</button><button type="button" data-core-to="singularity">Black hole</button></span></div>
       <button class="rowbtn" type="button" id="nm"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 3.8-5 7-5s5.8 1.7 7 5"/></svg></span><span class="t"><b>Your name</b><span>For the greeting · kept on this phone only</span></span><span class="r" data-me-name>Not set</span></button>
       <button class="rowbtn" type="button" id="nb"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span><span class="t"><b>NQ bot name</b><span>Shown everywhere in the app</span></span><span class="r" data-bot-name>Zlarior</span></button>
       <button class="rowbtn" type="button" data-oly-meter-toggle aria-pressed="false"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16a8 8 0 0 1 16 0"/><path d="M12 16l4-5"/></svg></span><span class="t"><b>Phone meter</b><span>Real speed numbers on every page · Copy to send</span></span><span class="r" data-oly-meter-state>Off</span></button>
@@ -175,8 +179,9 @@
 <script type="module" src="../jarvis/answers.js?v=22"></script>
 <script src="hs.js?v=2"></script>
 <script src="jarvis-room.js?v=1" defer></script><!-- the command room's engine: window.ROOM -->
+<script src="jarvis-reactor.js?v=1" defer></script><!-- the reactor look's engine: takes over ROOM.mount when it is on -->
 <script type="module" src="jarvis-ask.js?v=3"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=8"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-home.js?v=9"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -487,6 +492,11 @@
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
+<script>/* How JARVIS looks: kept on this device only */
+(function(){var L=window.localStorage,H=document.documentElement,B=document.querySelectorAll("[data-look-to],[data-core-to]");
+  function get(k,d){try{return L.getItem(k)||d;}catch(e){return d;}}
+  function mark(){B.forEach(function(b){var k=b.dataset.lookTo;b.setAttribute("aria-pressed",(k?k===(H.dataset.look||"room"):b.dataset.coreTo===get("jarvis.core","reactor"))?"true":"false");});}
+  B.forEach(function(b){b.addEventListener("click",function(){try{if(b.dataset.lookTo){L.setItem("jarvis.look",b.dataset.lookTo);location.href="more.html";return;}L.setItem("jarvis.core",b.dataset.coreTo);}catch(e){return;}var r=window.JHOME&&window.JHOME.room;if(r&&r.design)r.design(b.dataset.coreTo);mark();});});mark();})();</script>
 <script src="../jarvis/push-ui.js?v=pu6" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
 <script src="botlight.js?v=12" defer></script>
 <script src="../olympus/meter.js" async></script><!-- day-1215-meter: phone meter (?meter=1, two-finger hold 1.5 s, More > Settings) -->

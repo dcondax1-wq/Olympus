@@ -244,7 +244,7 @@ async function brief() {
   rest(); H.setState('idle'); P.card('Brief me', b.lines.map((l) => `${l.k}: ${l.cap}`).join('\n'), b.from); draw();
 }
 btn.addEventListener('click', () => { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } else brief(); });
-window.JHOME = { refresh, brief, stop, front: show, get room() { return room; }, get place() { return place; } };
+window.JHOME = { refresh, brief, stop, front: show, tap: tapped, get room() { return room; }, get place() { return place; } };
 
 /* ------------------------------------------------------------------ the folds, the feeds */
 function toHash() { const id = location.hash.slice(1), box = { settings: 'setBox', alerts: 'setBox', tools: 'toolsBox' }[id]; if (!box) return; $(box).open = true; setTimeout(() => { try { $(id === 'tools' ? 'toolsBox' : id).scrollIntoView({ block: 'start' }); scrollBy(0, -16); } catch (e) { /* stays */ } }, 60); }

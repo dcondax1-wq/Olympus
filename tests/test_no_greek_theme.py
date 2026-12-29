@@ -42,6 +42,7 @@ ALLOW = {
 # surface token (SURFACE_TOKEN): the backgrounds stay black (white in light mode). tools/neon_skin.py writes them.
 for _f in ("obsidian.css", "ob2.css", "home8.css", "pulse.css", "data.css", "money-hud.css", "night.html"):   # night.html: the JARVIS tab's Night report
     ALLOW[("renaissance/" + _f, "purple")] = "Neon purple lines / glow / accent on black (owner's 2026-12-17 pick)"
+ALLOW[("renaissance/jarvis-reactor.css", "purple")] = "JARVIS, the reactor look (owner 2026-12-29: 'build jarvis ... what we used to have it look like'; his old JARVIS was violet, 'keep the color for sure'): page pure black, violet only as lines, glow, the core and small dark panes; opt-in with ?look=reactor"
 ALLOW[("renaissance/home5.css", "purple")] = "RETIRED 12-19 (nothing loads it; kept until the file goes): the 5-card Home (owner 2026-12-17 night: 'a home page with like 5 cards'): Neon purple lines / accent only; cards black / white"
 ALLOW[("renaissance/portfolio.css", "purple")] = "the Portfolio page (owner 2026-12-21): neon purple lines / glow / accent on black cards (white in light mode)"
 ALLOW[("renaissance/pfcard.css", "purple")] = "Home's Portfolio card (owner 2026-12-21): the wallet's card design in the Home / money neon purple"
