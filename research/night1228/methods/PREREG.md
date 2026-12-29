@@ -91,3 +91,6 @@ PF about 1.25). Judges, each on the $ total before and after costs: (M) mirror: 
 (LR) 1 to 20 days later, random bar, random side; (BS) 1 to 20 days earlier or later, same bar, same side. **Honest = 3% to 7% on both rules.** Among the honest ones the best is the one that finds the planted edge most often.
 **Past verdicts.** Listed from the stored results only. A rule is re-run only if it made money after costs in 2021-25 and in 2026 as a whole, and its only failure was a judge found dishonest here.
 **%-based ideas.** Listed by reading; re-run with raw prices only where a % of price or a round number sets the trade, once, old settings, STANDARD-1 bar t >= 3.0 (old results were seen).
+
+**Follow-up, added after seeing the first 400 worlds (said openly):** R1 trades on 92% of days, so it cannot test the claim "the day was picked because it was big". Same worlds test again with a choosy breakout (A = 0.60 x the average range instead of 0.10),
+and the first test repeated on 400 new worlds. On real bars: what each judge's random trades make before costs for R1 to R10.

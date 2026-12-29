@@ -1,4 +1,4 @@
-# Lane methods: are we testing wrong? Yes, in three places (night of 12-28 to 12-29)
+# Lane methods: are we testing wrong? Yes, in three places that matter (night of 12-28 to 12-29)
 
 **The short answer.** The nightly idea mill cannot pass a good strategy: 0 of every made-up winner got through, even one that makes $1.50 for each $1 lost.
 Re-testing ten thrown-out ideas in plain textbook form gave **no proven winner and two worth a free paper log**. The best-supported rule is still the one we already
@@ -53,6 +53,17 @@ PF 1.20 to 1.30 edges. The new standard (`PROOF_STANDARD.md`) passes 2% of no-ed
 
 **3. The paper log promotes too early.** At 20 trades, looked at every night, it would promote **69%** of dead rules. The first number worth trusting is around 250 trades.
 
+**4. One of our coin-flip tests was broken, but it cost us nothing.** The lead asked me to check this. The version that keeps the day and the side and only moves the time calls 0% of breakouts good, even real ones, and 100% of fades
+good, even with no edge (`fair.py`, 1,200 fake markets). It was used in only two old studies (HQ continuation and HQ bias, October). One of their rules made money in every period and was marked down by it, so I scored it again
+(`hqlead.py`): $36 a month on 1 micro in 2021-25 and $1,101 in all of 2026, the best of 186,624 versions. Still NO. The new standard already used the honest version, so R7, R1 and the noise area do not change.
+- **Lead's claim "same-day random entries punish breakouts": half right.** With the same side, fully. With a random side, only for rules that pick big days: such a real edge is found 42% of the time instead of 55%.
+- **Lead's claim "later days is the fair judge": nearly.** It is centred on $0, but it passes 6 to 11% of no-edge rules instead of 5%. The mirror passes 5 to 6% and is the one to use.
+- **Past breakouts thrown out only by a same-day test: none.** The foundry moved its random trades to other days, not other times of the same day. An earlier study (12-26) had already re-scored 123 of its rules on later days only: 3 changed
+  sides of the 5% line, none of them a winner. Of 128 old foundry rules, 28 made money in both periods. One passed (Power of Three, on paper); the other 27 were stopped by a losing window, ES, a weak Sharpe or an honest coin flip.
+
+**5. The price trap did not hide a winner either.** Old prices have points added (25% too high in 2021, 31% in 2022, 14% in 2024: confirmed). Three old rejects are set by a % of price. On the real price they still lose
+in 2021-25: gap fade to the full fill -$1,549, to half -$3,600, the 1% day push into the close -$849. Round numbers were already tested on real prices on 12-07 and lost. The noise area works in points, so it is not touched.
+
 **And one thing that is not our testing:** real day-trade edges on one NQ micro are small. A true PF 1.20 at 3 trades a week is about $177 a month, PF 1.30 at 5 a week about $419.
 
 ## The ten thrown-out ideas (fixed rules, one version each)
@@ -83,7 +94,7 @@ Betting against the move lost either way ($4.83 to $8.66 a trade). Going with th
 3. **Stop reading the mill as news.** It has no untried ideas left. Test a few published rules with the new standard instead.
 
 ## Versions tried
-153 rule runs: 10 published rules, 10 fixed re-tests, 47 neighbours, 72 grid settings (42 + 30), 12 clock starts, 2 books with the noise area; 15 of them repeat a setting already counted. Plus 138 exit-study runs
+160 rule runs: 10 published rules, 10 fixed re-tests, 47 neighbours, 72 grid settings (42 + 30), 12 clock starts, 2 books with the noise area, 6 old %-ideas (3 rules, old and real prices), 1 old rule re-scored; 15 of them repeat a setting already counted. Plus 138 exit-study runs
 (50 on the ten, 88 on the mill's signals), and 192 candidate standards compared on made-up strategies only. R7 and R1 are the rules written down before the run (`PREREG.md`), not the best cell of anything.
 
 ## Could not check
@@ -95,7 +106,7 @@ Betting against the move lost either way ($4.83 to $8.66 a trade). Going with th
 
 ## Check on the work
 My simulator and the repo's own one agree to the dollar on all ten ideas (`check.py`: 0 trades missing, 0 different). The noise area reproduces `research/noise27` exactly ($17,264, 1,449 trades). A full rerun gave
-identical numbers. One command: `python -X utf8 research/night1228/methods/run_all.py` (about 4 minutes on 4 CPUs). The mill fix passes `tests/test_ideamill.py`; `test_market_learn` and `test_forward_paper` pass too.
+identical numbers. One command: `python -X utf8 research/night1228/methods/run_all.py` (about 6 minutes on 4 CPUs). The mill fix passes `tests/test_ideamill.py`; `test_market_learn` and `test_forward_paper` pass too.
 `test_brain_learned` fails 1 of 28 ("brain/learn.json stale"), and it fails the same way on `pc` without my change.
 
 ## Lines for docs/TESTED_AND_REJECTED.md (for the lead to add when landing)

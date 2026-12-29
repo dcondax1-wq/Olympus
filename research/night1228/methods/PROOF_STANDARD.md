@@ -14,7 +14,7 @@ long enough to mean something. Built on 12,760 real NQ entry moments with made-u
 |---|---|
 | 2021-25, strength of the daily $ (t) | 1.0 if tried once, 2.3 if best of up to 10 tries, 2.7 up to 50, 3.0 up to 200 |
 | 2026, taken as ONE period | makes money |
-| Coin flip: same days, bars, stops and exits, random side | beats it 95 times in 100 on 2021-25 |
+| Coin flip: same bars, stops and exits, random side (the "mirror" below) | beats it 95 times in 100 on 2021-25 |
 | Without its 10 best trades | still makes money |
 
 **Count tries honestly:** every setting run, by anyone, plus old results you had already read.
@@ -34,6 +34,28 @@ The old rule is slightly better at one thing: catching an edge that has died. Th
 
 If 1 idea in 10 is real (a guess, nobody knows), a pass means "real" about 3 times in 4 with STANDARD-1 and about 1 in 3 with the old house rule.
 **The price of tuning:** trying 200 versions cuts the chance of finding a PF 1.20 edge from 59% to 8%. That is why "tune less" is worth money.
+
+### The coin flip, exactly (added 23:05 ET after testing six versions of it on fake markets with no edge, `fair.py`)
+Fake markets: real NQ days with every 5-minute bar flipped by a coin. An honest 5% test should call a rule "good" 5% of the time there.
+| Random trades are | No-edge breakout called good | No-edge fade called good | Finds a real breakout edge, PF 1.23 (trades 92% of days) | Finds one that trades 29% of days |
+|---|---|---|---|---|
+| **The same trade, other side ("mirror"): USE THIS** | **5%, 6% when choosy** | **5%, 6%** | **95%** | **55%** |
+| 1 to 20 days later, same time, same side (`placebo_later`) | 6%, 8% | 9%, 11% | 92% | 61% |
+| Same days, random time, random side (`noise27`) | 9%, 3% | 11%, 7% | 96% | 42% |
+| 1 to 20 days later, random time, random side | 10%, 8% | 11%, 11% | 96% | 59% |
+| **Same days, random time, SAME side: NEVER** | **0%** | **100%** | **0%** | **0%** |
+
+- **Never use same day + same side.** It knows which way the day went. It fails every breakout, real or not, and passes every fade.
+- The later-days test is a good second look, but a little soft: want p of 0.03 there, not 0.05.
+- Same days with a random side is too hard on rules that pick only big days. On real bars: for the prior-week break those random trades make $12.95 each
+  before costs, against -$2.33 for the later-days test; for the lunch extreme $9.37 against $0.21.
+- **Always print what the random trades make before costs.** More than about $15 away from $0 on 1 micro: find out why before trusting the answer (the broken test sits at $26 to $158 on nine of the ten).
+
+## Data rules
+- **Same bar size in every period.** 5-minute fills for 2021-25 AND 2026. Never 5-minute for one and 1-minute for the other.
+- **Old prices have points added** (25% too high in 2021, 31% in 2022, 14% in 2024). Points and dollars are right. Any % of price, round number or VIX move needs the real price: subtract the `gap` of every later roll in
+  `data/NQ_rolls.json`.
+- Build 15-minute, 1-hour and daily bars from `NQ_5m.csv`. Read `NQ_1m.csv` directly, not through `load_ltf()` (audit lane).
 
 ## Shown, never used to pass a rule
 - **Neighbouring settings.** Print the whole grid, never pick its best cell. A flat grid proves little: 96% of lucky "best of 50" picks had winning neighbours too.

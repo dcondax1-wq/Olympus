@@ -64,14 +64,14 @@ def judge(W, S, side, seed):
     for nm, cost in (("gross", (0., 0., 0.)), ("net", (1.95, .5, .25))):          # 4 ticks + $1.90 of commission in, 2 ticks on a stop, 1 at the close
         v = np.array([pts(o, h, l, a, b, s, r, *cost) for a, b, s, r in zip(k, j, d, q)]); u = np.array([pts(o, h, l, a, b, -s, r, *cost) for a, b, s, r in zip(k, j, d, q)]); act = v.sum()
         g = (v - u) / 2; out[nm, "M"] = (K.norm_sf(g.sum() / math.sqrt((g ** 2).sum())), 2 * float((v + u).mean() / 2)); out[nm, "pnl"] = (K.pf(v), 2 * float(v.mean()))
-        for i, jn in enumerate(JUDGES[1:], 1): R = draws(o, h, l, k, j, d, q, i, DR, seed + i, *cost); out[nm, jn] = ((1 + (R >= act).sum()) / (DR + 1), 2 * float(R.mean() / len(k)))
+        for i, jn in enumerate(JUDGES[1:], 1): n = DR if nm == "net" else 40; R = draws(o, h, l, k, j, d, q, i, n, seed + i, *cost); out[nm, jn] = ((1 + (R >= act).sum()) / (n + 1), 2 * float(R.mean() / len(k)))
     return out
 
 
 def part(a):
-    seed, n = a; r = np.random.default_rng(seed); P0 = O[:, 0].astype(float); res = []
+    seed, n, A_, Q0 = a; r = np.random.default_rng(seed); P0 = O[:, 0].astype(float); res = []
     for w in range(n):
-        F = r.integers(0, 2, O.shape) * 2 - 1; W = world(GO, GH, GL, GC, P0, F); rg = W[1].max(1) - W[2].min(1); adr = np.array([rg[k - 30:k].mean() if k >= 30 else np.nan for k in range(ND)]); S = signals(*W, adr, .10, 3)
+        F = r.integers(0, 2, O.shape) * 2 - 1; W = world(GO, GH, GL, GC, P0, F); rg = W[1].max(1) - W[2].min(1); adr = np.array([rg[k - 30:k].mean() if k >= 30 else np.nan for k in range(ND)]); S = signals(*W, adr, A_, 3); res.append(("breakout", "net", "n", len(S[0]), 0.))
         for nm, s in (("breakout", 1), ("fade", -1)): res += [(nm, *x, *y) for x, y in judge(W, S, s, int(r.integers(1 << 30))).items()]
         for k, j, d, q in zip(*S):                                     # planted: on 13% of signal days the rest of the day goes the trade's way
             if r.random() < Q0 and pts(*W[:3], k, j, d, q, 0., 0., 0.) < pts(*W[:3], k, j, -d, q, 0., 0., 0.): F[k, j + 1:] *= -1
@@ -80,12 +80,14 @@ def part(a):
     return res
 
 
-Q0 = .13
+SETS = {"every day (A = 0.10)": (.10, .13, (100, 500)), "choosy (A = 0.60)": (.60, .13, (900,))}
 if __name__ == "__main__":
-    part((1, 1))                                                       # compile once, then fork
-    with mp.get_context("fork").Pool(4) as P: R = sum(P.map(part, [(100 + i, NW // 4) for i in range(4)]), [])
-    import pandas as pd
-    D = pd.DataFrame(R, columns=["rule", "cost", "judge", "p", "usd"]); out = {"worlds": NW}
-    for (a, b, c), g in D.groupby(["rule", "cost", "judge"]): out[f"{a} | {b} | {c}"] = dict(pf=round(float(g.p.mean()), 3), usd_a_trade=round(float(g.usd.mean()), 2)) if c == "pnl" else dict(says_good=round(100 * float((g.p <= .05).mean()), 1), random_makes_usd_a_trade=round(float(g.usd.mean()), 2))
-    for k, v in out.items(): print(k, v)
+    part((1, 1, .10, .13)); import pandas as pd; out = {}               # compile once, then fork
+    with mp.get_context("fork").Pool(4) as P:
+        for nm, (A_, q, seeds) in SETS.items():
+            R = sum(P.map(part, [(sd + i, 25, A_, q) for sd in seeds for i in range(NW // 25)], chunksize=1), []); D = pd.DataFrame(R, columns=["rule", "cost", "judge", "p", "usd"]); o = out[nm] = {"worlds": NW * len(seeds), "trades": int(D[D.judge == "n"].p.mean())}
+            for (a, b, c), g in D[D.judge != "n"].groupby(["rule", "cost", "judge"]): o[f"{a} | {b} | {c}"] = dict(pf=round(float(g.p.mean()), 3), usd_a_trade=round(float(g.usd.mean()), 2)) if c == "pnl" else dict(says_good=round(100 * float((g.p <= .05).mean()), 1), random_makes_usd_a_trade=round(float(g.usd.mean()), 2))
+            print(nm, o["worlds"], "worlds", o["trades"], "trades", flush=True)
+            for k, v in o.items():
+                if "|" in k and ("net" in k or "breakout | gross" in k): print("  ", k, v, flush=True)
     json.dump(out, open(os.path.join(K.HERE, "fair.json"), "w"), indent=1)

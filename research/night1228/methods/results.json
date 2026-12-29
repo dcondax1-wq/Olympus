@@ -10,7 +10,9 @@
   "grid_R7": 30,
   "clock_R7": 12,
   "books_with_noise_area": 2,
-  "rule_versions_total": 153,
+  "old_ideas_on_real_prices": 6,
+  "old_rule_marked_down_by_the_broken_coin_flip": 1,
+  "rule_versions_total": 160,
   "same_setting_shown_twice": 15,
   "exit_study_runs": 50,
   "mill_trigger_exit_runs": 88,
@@ -5315,6 +5317,1203 @@
    },
    "one look at 250 trades, PF >= 1.10": 83.3
   }
+ },
+ "coin_flip_tests": {
+  "fake_markets": {
+   "every day (A = 0.10)": {
+    "worlds": 800,
+    "trades": 1186,
+    "breakout | gross | BS": {
+     "says_good": 3.1,
+     "random_makes_usd_a_trade": -0.18
+    },
+    "breakout | gross | LR": {
+     "says_good": 8.8,
+     "random_makes_usd_a_trade": -0.2
+    },
+    "breakout | gross | LS": {
+     "says_good": 4.2,
+     "random_makes_usd_a_trade": -0.15
+    },
+    "breakout | gross | M": {
+     "says_good": 4.8,
+     "random_makes_usd_a_trade": -0.18
+    },
+    "breakout | gross | SD": {
+     "says_good": 7.4,
+     "random_makes_usd_a_trade": -0.24
+    },
+    "breakout | gross | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 21.72
+    },
+    "breakout | gross | pnl": {
+     "pf": 1.002,
+     "usd_a_trade": -0.05
+    },
+    "breakout | net | BS": {
+     "says_good": 4.8,
+     "random_makes_usd_a_trade": -4.86
+    },
+    "breakout | net | LR": {
+     "says_good": 9.5,
+     "random_makes_usd_a_trade": -4.73
+    },
+    "breakout | net | LS": {
+     "says_good": 5.6,
+     "random_makes_usd_a_trade": -4.75
+    },
+    "breakout | net | M": {
+     "says_good": 4.8,
+     "random_makes_usd_a_trade": -4.74
+    },
+    "breakout | net | SD": {
+     "says_good": 9.1,
+     "random_makes_usd_a_trade": -4.83
+    },
+    "breakout | net | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 17.22
+    },
+    "breakout | net | pnl": {
+     "pf": 0.962,
+     "usd_a_trade": -4.61
+    },
+    "fade | gross | BS": {
+     "says_good": 8.6,
+     "random_makes_usd_a_trade": -0.5
+    },
+    "fade | gross | LR": {
+     "says_good": 11.2,
+     "random_makes_usd_a_trade": -0.27
+    },
+    "fade | gross | LS": {
+     "says_good": 8.5,
+     "random_makes_usd_a_trade": -0.33
+    },
+    "fade | gross | M": {
+     "says_good": 5.4,
+     "random_makes_usd_a_trade": -0.18
+    },
+    "fade | gross | SD": {
+     "says_good": 8.2,
+     "random_makes_usd_a_trade": -0.35
+    },
+    "fade | gross | SS": {
+     "says_good": 99.4,
+     "random_makes_usd_a_trade": -22.34
+    },
+    "fade | gross | pnl": {
+     "pf": 1.0,
+     "usd_a_trade": -0.32
+    },
+    "fade | net | BS": {
+     "says_good": 8.4,
+     "random_makes_usd_a_trade": -5.05
+    },
+    "fade | net | LR": {
+     "says_good": 11.1,
+     "random_makes_usd_a_trade": -4.75
+    },
+    "fade | net | LS": {
+     "says_good": 8.8,
+     "random_makes_usd_a_trade": -4.9
+    },
+    "fade | net | M": {
+     "says_good": 5.4,
+     "random_makes_usd_a_trade": -4.74
+    },
+    "fade | net | SD": {
+     "says_good": 10.5,
+     "random_makes_usd_a_trade": -4.84
+    },
+    "fade | net | SS": {
+     "says_good": 99.9,
+     "random_makes_usd_a_trade": -26.87
+    },
+    "fade | net | pnl": {
+     "pf": 0.96,
+     "usd_a_trade": -4.88
+    },
+    "planted breakout | gross | BS": {
+     "says_good": 89.9,
+     "random_makes_usd_a_trade": 2.09
+    },
+    "planted breakout | gross | LR": {
+     "says_good": 94.1,
+     "random_makes_usd_a_trade": 0.42
+    },
+    "planted breakout | gross | LS": {
+     "says_good": 89.0,
+     "random_makes_usd_a_trade": 2.56
+    },
+    "planted breakout | gross | M": {
+     "says_good": 94.6,
+     "random_makes_usd_a_trade": -0.19
+    },
+    "planted breakout | gross | SD": {
+     "says_good": 95.6,
+     "random_makes_usd_a_trade": 0.26
+    },
+    "planted breakout | gross | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 35.6
+    },
+    "planted breakout | gross | pnl": {
+     "pf": 1.278,
+     "usd_a_trade": 27.4
+    },
+    "planted breakout | net | BS": {
+     "says_good": 92.0,
+     "random_makes_usd_a_trade": -2.46
+    },
+    "planted breakout | net | LR": {
+     "says_good": 95.9,
+     "random_makes_usd_a_trade": -4.13
+    },
+    "planted breakout | net | LS": {
+     "says_good": 91.9,
+     "random_makes_usd_a_trade": -2.0
+    },
+    "planted breakout | net | M": {
+     "says_good": 94.6,
+     "random_makes_usd_a_trade": -4.75
+    },
+    "planted breakout | net | SD": {
+     "says_good": 96.0,
+     "random_makes_usd_a_trade": -4.24
+    },
+    "planted breakout | net | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 31.13
+    },
+    "planted breakout | net | pnl": {
+     "pf": 1.227,
+     "usd_a_trade": 22.86
+    }
+   },
+   "choosy (A = 0.60)": {
+    "worlds": 400,
+    "trades": 374,
+    "breakout | gross | BS": {
+     "says_good": 9.5,
+     "random_makes_usd_a_trade": -0.22
+    },
+    "breakout | gross | LR": {
+     "says_good": 8.0,
+     "random_makes_usd_a_trade": -0.14
+    },
+    "breakout | gross | LS": {
+     "says_good": 7.8,
+     "random_makes_usd_a_trade": 0.0
+    },
+    "breakout | gross | M": {
+     "says_good": 6.0,
+     "random_makes_usd_a_trade": -0.14
+    },
+    "breakout | gross | SD": {
+     "says_good": 2.2,
+     "random_makes_usd_a_trade": 0.43
+    },
+    "breakout | gross | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 134.38
+    },
+    "breakout | gross | pnl": {
+     "pf": 1.013,
+     "usd_a_trade": 0.16
+    },
+    "breakout | net | BS": {
+     "says_good": 10.8,
+     "random_makes_usd_a_trade": -4.66
+    },
+    "breakout | net | LR": {
+     "says_good": 8.2,
+     "random_makes_usd_a_trade": -4.53
+    },
+    "breakout | net | LS": {
+     "says_good": 8.2,
+     "random_makes_usd_a_trade": -4.42
+    },
+    "breakout | net | M": {
+     "says_good": 6.0,
+     "random_makes_usd_a_trade": -4.57
+    },
+    "breakout | net | SD": {
+     "says_good": 3.2,
+     "random_makes_usd_a_trade": -4.15
+    },
+    "breakout | net | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 130.05
+    },
+    "breakout | net | pnl": {
+     "pf": 0.974,
+     "usd_a_trade": -4.27
+    },
+    "fade | gross | BS": {
+     "says_good": 11.8,
+     "random_makes_usd_a_trade": -0.14
+    },
+    "fade | gross | LR": {
+     "says_good": 11.5,
+     "random_makes_usd_a_trade": -0.12
+    },
+    "fade | gross | LS": {
+     "says_good": 9.5,
+     "random_makes_usd_a_trade": -0.12
+    },
+    "fade | gross | M": {
+     "says_good": 6.0,
+     "random_makes_usd_a_trade": -0.14
+    },
+    "fade | gross | SD": {
+     "says_good": 6.2,
+     "random_makes_usd_a_trade": 0.3
+    },
+    "fade | gross | SS": {
+     "says_good": 100.0,
+     "random_makes_usd_a_trade": -134.03
+    },
+    "fade | gross | pnl": {
+     "pf": 1.007,
+     "usd_a_trade": -0.43
+    },
+    "fade | net | BS": {
+     "says_good": 11.5,
+     "random_makes_usd_a_trade": -4.51
+    },
+    "fade | net | LR": {
+     "says_good": 10.8,
+     "random_makes_usd_a_trade": -4.52
+    },
+    "fade | net | LS": {
+     "says_good": 10.5,
+     "random_makes_usd_a_trade": -4.58
+    },
+    "fade | net | M": {
+     "says_good": 6.0,
+     "random_makes_usd_a_trade": -4.57
+    },
+    "fade | net | SD": {
+     "says_good": 6.8,
+     "random_makes_usd_a_trade": -4.17
+    },
+    "fade | net | SS": {
+     "says_good": 100.0,
+     "random_makes_usd_a_trade": -138.42
+    },
+    "fade | net | pnl": {
+     "pf": 0.969,
+     "usd_a_trade": -4.86
+    },
+    "planted breakout | gross | BS": {
+     "says_good": 59.5,
+     "random_makes_usd_a_trade": 0.3
+    },
+    "planted breakout | gross | LR": {
+     "says_good": 55.2,
+     "random_makes_usd_a_trade": 0.55
+    },
+    "planted breakout | gross | LS": {
+     "says_good": 57.0,
+     "random_makes_usd_a_trade": 0.71
+    },
+    "planted breakout | gross | M": {
+     "says_good": 54.8,
+     "random_makes_usd_a_trade": -0.13
+    },
+    "planted breakout | gross | SD": {
+     "says_good": 38.0,
+     "random_makes_usd_a_trade": 1.44
+    },
+    "planted breakout | gross | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 155.78
+    },
+    "planted breakout | gross | pnl": {
+     "pf": 1.312,
+     "usd_a_trade": 28.97
+    },
+    "planted breakout | net | BS": {
+     "says_good": 61.0,
+     "random_makes_usd_a_trade": -4.15
+    },
+    "planted breakout | net | LR": {
+     "says_good": 59.0,
+     "random_makes_usd_a_trade": -3.94
+    },
+    "planted breakout | net | LS": {
+     "says_good": 61.0,
+     "random_makes_usd_a_trade": -3.72
+    },
+    "planted breakout | net | M": {
+     "says_good": 54.8,
+     "random_makes_usd_a_trade": -4.56
+    },
+    "planted breakout | net | SD": {
+     "says_good": 42.2,
+     "random_makes_usd_a_trade": -2.87
+    },
+    "planted breakout | net | SS": {
+     "says_good": 0.0,
+     "random_makes_usd_a_trade": 151.42
+    },
+    "planted breakout | net | pnl": {
+     "pf": 1.261,
+     "usd_a_trade": 24.54
+    }
+   }
+  },
+  "real_bars": {
+   "R1": {
+    "name": "Fisher ACD A",
+    "trades": 1186,
+    "days_traded_pct": 92,
+    "rule_makes": 24.26,
+    "M": {
+     "random_makes": 3.58,
+     "p": 0.003
+    },
+    "SD": {
+     "random_makes": 0.93,
+     "p": 0.002
+    },
+    "SS": {
+     "random_makes": 37.18,
+     "p": 0.998
+    },
+    "LS": {
+     "random_makes": 4.74,
+     "p": 0.015
+    },
+    "LR": {
+     "random_makes": 1.19,
+     "p": 0.002
+    },
+    "BS": {
+     "random_makes": 2.95,
+     "p": 0.005
+    }
+   },
+   "R2": {
+    "name": "Dual Thrust",
+    "trades": 269,
+    "days_traded_pct": 21,
+    "rule_makes": 50.1,
+    "M": {
+     "random_makes": -1.86,
+     "p": 0.001
+    },
+    "SD": {
+     "random_makes": 1.37,
+     "p": 0.012
+    },
+    "SS": {
+     "random_makes": 158.05,
+     "p": 1.0
+    },
+    "LS": {
+     "random_makes": 1.19,
+     "p": 0.002
+    },
+    "LR": {
+     "random_makes": 2.01,
+     "p": 0.002
+    },
+    "BS": {
+     "random_makes": 1.0,
+     "p": 0.002
+    }
+   },
+   "R3": {
+    "name": "Trend day after first hour",
+    "trades": 189,
+    "days_traded_pct": 15,
+    "rule_makes": 39.76,
+    "M": {
+     "random_makes": -7.23,
+     "p": 0.075
+    },
+    "SD": {
+     "random_makes": -4.32,
+     "p": 0.04
+    },
+    "SS": {
+     "random_makes": 40.93,
+     "p": 0.723
+    },
+    "LS": {
+     "random_makes": 7.07,
+     "p": 0.214
+    },
+    "LR": {
+     "random_makes": 0.7,
+     "p": 0.115
+    },
+    "BS": {
+     "random_makes": 4.3,
+     "p": 0.207
+    }
+   },
+   "R4": {
+    "name": "New extreme at lunch",
+    "trades": 558,
+    "days_traded_pct": 43,
+    "rule_makes": 15.78,
+    "M": {
+     "random_makes": 2.68,
+     "p": 0.088
+    },
+    "SD": {
+     "random_makes": 9.37,
+     "p": 0.257
+    },
+    "SS": {
+     "random_makes": 113.7,
+     "p": 1.0
+    },
+    "LS": {
+     "random_makes": 0.21,
+     "p": 0.07
+    },
+    "LR": {
+     "random_makes": 0.93,
+     "p": 0.037
+    },
+    "BS": {
+     "random_makes": 1.63,
+     "p": 0.11
+    }
+   },
+   "R5": {
+    "name": "Lunch-range break",
+    "trades": 967,
+    "days_traded_pct": 75,
+    "rule_makes": 5.64,
+    "M": {
+     "random_makes": -1.0,
+     "p": 0.134
+    },
+    "SD": {
+     "random_makes": 0.43,
+     "p": 0.282
+    },
+    "SS": {
+     "random_makes": 115.33,
+     "p": 1.0
+    },
+    "LS": {
+     "random_makes": -1.36,
+     "p": 0.075
+    },
+    "LR": {
+     "random_makes": 1.56,
+     "p": 0.277
+    },
+    "BS": {
+     "random_makes": -2.42,
+     "p": 0.07
+    }
+   },
+   "R6": {
+    "name": "London into New York",
+    "trades": 448,
+    "days_traded_pct": 35,
+    "rule_makes": 23.29,
+    "M": {
+     "random_makes": 15.11,
+     "p": 0.641
+    },
+    "SD": {
+     "random_makes": 4.66,
+     "p": 0.324
+    },
+    "SS": {
+     "random_makes": 7.67,
+     "p": 0.319
+    },
+    "LS": {
+     "random_makes": 17.99,
+     "p": 0.616
+    },
+    "LR": {
+     "random_makes": 0.25,
+     "p": 0.247
+    },
+    "BS": {
+     "random_makes": 13.69,
+     "p": 0.569
+    }
+   },
+   "R7": {
+    "name": "Keltner break, 1-hour",
+    "trades": 627,
+    "days_traded_pct": 49,
+    "rule_makes": 32.66,
+    "M": {
+     "random_makes": -0.17,
+     "p": 0.004
+    },
+    "SD": {
+     "random_makes": 4.32,
+     "p": 0.045
+    },
+    "SS": {
+     "random_makes": 86.96,
+     "p": 1.0
+    },
+    "LS": {
+     "random_makes": 4.65,
+     "p": 0.022
+    },
+    "LR": {
+     "random_makes": 1.49,
+     "p": 0.007
+    },
+    "BS": {
+     "random_makes": 4.77,
+     "p": 0.017
+    }
+   },
+   "R8": {
+    "name": "Prior-week high/low break",
+    "trades": 269,
+    "days_traded_pct": 21,
+    "rule_makes": 17.57,
+    "M": {
+     "random_makes": 12.02,
+     "p": 0.195
+    },
+    "SD": {
+     "random_makes": 12.95,
+     "p": 0.125
+    },
+    "SS": {
+     "random_makes": 69.34,
+     "p": 0.998
+    },
+    "LS": {
+     "random_makes": -2.33,
+     "p": 0.027
+    },
+    "LR": {
+     "random_makes": 0.82,
+     "p": 0.037
+    },
+    "BS": {
+     "random_makes": 7.44,
+     "p": 0.107
+    }
+   },
+   "R9": {
+    "name": "Dalton acceptance",
+    "trades": 896,
+    "days_traded_pct": 69,
+    "rule_makes": 15.47,
+    "M": {
+     "random_makes": 2.2,
+     "p": 0.104
+    },
+    "SD": {
+     "random_makes": 1.29,
+     "p": 0.092
+    },
+    "SS": {
+     "random_makes": 48.95,
+     "p": 1.0
+    },
+    "LS": {
+     "random_makes": 5.92,
+     "p": 0.14
+    },
+    "LR": {
+     "random_makes": 1.79,
+     "p": 0.06
+    },
+    "BS": {
+     "random_makes": 5.36,
+     "p": 0.145
+    }
+   },
+   "R10": {
+    "name": "VWAP 2-sigma break",
+    "trades": 1151,
+    "days_traded_pct": 89,
+    "rule_makes": 5.38,
+    "M": {
+     "random_makes": 3.7,
+     "p": 0.498
+    },
+    "SD": {
+     "random_makes": 2.69,
+     "p": 0.387
+    },
+    "SS": {
+     "random_makes": 26.11,
+     "p": 1.0
+    },
+    "LS": {
+     "random_makes": 3.67,
+     "p": 0.429
+    },
+    "LR": {
+     "random_makes": 1.16,
+     "p": 0.242
+    },
+    "BS": {
+     "random_makes": 3.43,
+     "p": 0.367
+    }
+   }
+  }
+ },
+ "past_verdicts": {
+  "points_added": {
+   "2021": {
+    "points": 3981,
+    "pct_of_real_price": 24.8
+   },
+   "2022": {
+    "points": 3935,
+    "pct_of_real_price": 31.1
+   },
+   "2023": {
+    "points": 3475,
+    "pct_of_real_price": 24.8
+   },
+   "2024": {
+    "points": 2614,
+    "pct_of_real_price": 13.8
+   },
+   "2025": {
+    "points": 1620,
+    "pct_of_real_price": 7.3
+   },
+   "2026": {
+    "points": 656,
+    "pct_of_real_price": 2.4
+   }
+  },
+  "Gap fade, full fill (old, adjusted)": {
+   "trades": 573,
+   "wk": 2.22,
+   "net21": -1667,
+   "pf21": 0.94,
+   "net26": -1519,
+   "t": -0.63,
+   "p": 0.361,
+   "passes": false
+  },
+  "Gap fade, full fill (real prices)": {
+   "trades": 526,
+   "wk": 2.04,
+   "net21": -1549,
+   "pf21": 0.93,
+   "net26": -1239,
+   "t": -0.68,
+   "p": 0.3034,
+   "passes": false
+  },
+  "Gap fade, half fill (old, adjusted)": {
+   "trades": 573,
+   "wk": 2.22,
+   "net21": -2572,
+   "pf21": 0.87,
+   "net26": -1561,
+   "t": -1.35,
+   "p": 0.3502,
+   "passes": false
+  },
+  "Gap fade, half fill (real prices)": {
+   "trades": 526,
+   "wk": 2.04,
+   "net21": -3600,
+   "pf21": 0.78,
+   "net26": -1557,
+   "t": -2.19,
+   "p": 0.5018,
+   "passes": false
+  },
+  "1% day push into the close (old, adjusted)": {
+   "trades": 312,
+   "wk": 1.21,
+   "net21": -1270,
+   "pf21": 0.86,
+   "net26": 158,
+   "t": -0.89,
+   "p": 0.5183,
+   "passes": false
+  },
+  "1% day push into the close (real prices)": {
+   "trades": 399,
+   "wk": 1.55,
+   "net21": -849,
+   "pf21": 0.92,
+   "net26": 231,
+   "t": -0.55,
+   "p": 0.339,
+   "passes": false
+  },
+  "made_money_both": [
+   {
+    "lane": "ict",
+    "id": "S4-5m",
+    "name": "Power of Three / AMD",
+    "net21": 11179.0,
+    "net26": 5303,
+    "failed": [],
+    "side": 0.0149,
+    "time_both": 0.005,
+    "time_later": 0.005
+   },
+   {
+    "lane": "s-book",
+    "id": "BOOK-NM",
+    "name": "Equal-risk book of wave-1 near-misses (rule M)",
+    "net21": 59336.0,
+    "net26": 6427,
+    "failed": [
+     "periods"
+    ],
+    "side": 0.005,
+    "time_both": 0.005,
+    "time_later": null
+   },
+   {
+    "lane": "orb",
+    "id": "ACDA",
+    "name": "Fisher ACD A trade",
+    "net21": 22669.0,
+    "net26": 2825,
+    "failed": [
+     "periods"
+    ],
+    "side": 0.005,
+    "time_both": 0.005,
+    "time_later": 0.006
+   },
+   {
+    "lane": "s-trend",
+    "id": "C8",
+    "name": "Turtle System 1 rules on 1h bars, held multi-day [multi-day ",
+    "net21": 17107.0,
+    "net26": 37433,
+    "failed": [
+     "es"
+    ],
+    "side": 0.015,
+    "time_both": 0.045,
+    "time_later": 0.2857
+   },
+   {
+    "lane": "orb",
+    "id": "DUAL",
+    "name": "Dual Thrust (day version)",
+    "net21": 11850.0,
+    "net26": 32,
+    "failed": [
+     "periods"
+    ],
+    "side": 0.01,
+    "time_both": 0.0149,
+    "time_later": 0.034
+   },
+   {
+    "lane": "s-book",
+    "id": "BOOK-NM+ATLAS",
+    "name": "the book + live ATLAS ($250 a trade)",
+    "net21": 74498.0,
+    "net26": 44333,
+    "failed": [
+     "placebo",
+     "es"
+    ],
+    "side": null,
+    "time_both": null,
+    "time_later": null
+   },
+   {
+    "lane": "s-trend",
+    "id": "C8s",
+    "name": "Turtle System 1 rules on 1h bars, held multi-day [session fo",
+    "net21": 14064.0,
+    "net26": 32316,
+    "failed": [
+     "placebo",
+     "es"
+    ],
+    "side": 0.015,
+    "time_both": 0.055,
+    "time_later": null
+   },
+   {
+    "lane": "auction",
+    "id": "auction-OD",
+    "name": "Open-Drive",
+    "net21": 6739.0,
+    "net26": 3316,
+    "failed": [
+     "sharpe",
+     "es"
+    ],
+    "side": 0.01,
+    "time_both": 0.0199,
+    "time_later": null
+   },
+   {
+    "lane": "s-calendar2",
+    "id": "K1",
+    "name": "Monthly effect: long trading days -1..+9",
+    "net21": 5078.0,
+    "net26": 1704,
+    "failed": [
+     "placebo",
+     "sharpe"
+    ],
+    "side": 0.1891,
+    "time_both": 0.1144,
+    "time_later": 0.1748
+   },
+   {
+    "lane": "orb",
+    "id": "ACDC",
+    "name": "Fisher ACD C trade (failed A)",
+    "net21": 3937.0,
+    "net26": 2765,
+    "failed": [
+     "placebo",
+     "sharpe"
+    ],
+    "side": 0.1244,
+    "time_both": 0.0199,
+    "time_later": 0.032
+   },
+   {
+    "lane": "calendar",
+    "id": "C4",
+    "name": "Night after a down day",
+    "net21": 3757.0,
+    "net26": 8917,
+    "failed": [
+     "placebo",
+     "sharpe"
+    ],
+    "side": 0.1642,
+    "time_both": 0.0647,
+    "time_later": 0.0889
+   },
+   {
+    "lane": "trend",
+    "id": "N4",
+    "name": "Trend day after the first hour (open at one end, holding the",
+    "net21": 2984.0,
+    "net26": 3994,
+    "failed": [
+     "periods",
+     "placebo",
+     "neighbours"
+    ],
+    "side": 0.0149,
+    "time_both": 0.0697,
+    "time_later": 0.0669
+   },
+   {
+    "lane": "auction",
+    "id": "auction-IBW",
+    "name": "Wide IB -> contained day, fade the break",
+    "net21": 1992.0,
+    "net26": 8473,
+    "failed": [
+     "placebo",
+     "sharpe",
+     "month_share"
+    ],
+    "side": 0.4925,
+    "time_both": 0.0498,
+    "time_later": null
+   },
+   {
+    "lane": "s-calendar2",
+    "id": "K2",
+    "name": "Dash for cash: short the month-end liquidity sale day (T-3 u",
+    "net21": 1349.0,
+    "net26": 544,
+    "failed": [
+     "placebo",
+     "sharpe",
+     "neighbours"
+    ],
+    "side": 0.1194,
+    "time_both": 0.0398,
+    "time_later": 0.0849
+   },
+   {
+    "lane": "auction",
+    "id": "auction-POC",
+    "name": "POC magnet inside value",
+    "net21": 6876.0,
+    "net26": 962,
+    "failed": [
+     "placebo",
+     "sharpe",
+     "es",
+     "month_share"
+    ],
+    "side": 0.0796,
+    "time_both": 0.005,
+    "time_later": null
+   },
+   {
+    "lane": "s-dailyrev",
+    "id": "D1",
+    "name": "Connors RSI(2) (long > SMA200 / short < SMA200, exit SMA5)",
+    "net21": 3933.0,
+    "net26": 744,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "neighbours"
+    ],
+    "side": 0.2189,
+    "time_both": 0.0149,
+    "time_later": null
+   },
+   {
+    "lane": "auction",
+    "id": "auction-SPF",
+    "name": "Single-print fill",
+    "net21": 1860.0,
+    "net26": 12583,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "neighbours"
+    ],
+    "side": 0.1393,
+    "time_both": 0.0348,
+    "time_later": null
+   },
+   {
+    "lane": "calendar",
+    "id": "C3",
+    "name": "Variance risk premium long",
+    "net21": 840.0,
+    "net26": 6915,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "es"
+    ],
+    "side": 0.2388,
+    "time_both": 0.1692,
+    "time_later": 0.4086
+   },
+   {
+    "lane": "calendar",
+    "id": "C2",
+    "name": "VIX term-structure backwardation long",
+    "net21": 243.0,
+    "net26": 1261,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "neighbours"
+    ],
+    "side": 0.3184,
+    "time_both": 0.199,
+    "time_later": 0.6014
+   },
+   {
+    "lane": "s-trend",
+    "id": "C7",
+    "name": "Turtle System 1 rules on 4h bars, held multi-day [multi-day ",
+    "net21": 6687.0,
+    "net26": 1608,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "es",
+     "month_share"
+    ],
+    "side": 0.125,
+    "time_both": 0.22,
+    "time_later": 0.6304
+   },
+   {
+    "lane": "s-trend",
+    "id": "C7s",
+    "name": "Turtle System 1 rules on 4h bars, held multi-day [session fo",
+    "net21": 6625.0,
+    "net26": 2670,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "es",
+     "month_share"
+    ],
+    "side": 0.075,
+    "time_both": 0.185,
+    "time_later": null
+   },
+   {
+    "lane": "s-volume",
+    "id": "s-volume-W5",
+    "name": "Volume breakout, 5m",
+    "net21": 4155.0,
+    "net26": 308,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "es",
+     "month_share"
+    ],
+    "side": 0.1144,
+    "time_both": 0.0746,
+    "time_later": null
+   },
+   {
+    "lane": "auction",
+    "id": "auction-ORR",
+    "name": "Open-Rejection-Reverse",
+    "net21": 3451.0,
+    "net26": 1277,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "neighbours",
+     "month_share"
+    ],
+    "side": 0.398,
+    "time_both": 0.2438,
+    "time_later": null
+   },
+   {
+    "lane": "s-volume",
+    "id": "s-volume-W1",
+    "name": "No demand / no supply, 5m",
+    "net21": 1269.0,
+    "net26": 2760,
+    "failed": [
+     "placebo",
+     "sharpe",
+     "es",
+     "neighbours",
+     "month_share"
+    ],
+    "side": 0.0647,
+    "time_both": 0.0299,
+    "time_later": null
+   },
+   {
+    "lane": "s-dailyrev",
+    "id": "D3",
+    "name": "3-Day High/Low method (exit SMA5)",
+    "net21": 1154.0,
+    "net26": 617,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "neighbours",
+     "month_share"
+    ],
+    "side": 0.2537,
+    "time_both": 0.1443,
+    "time_later": null
+   },
+   {
+    "lane": "s-trend",
+    "id": "C4",
+    "name": "Supertrend(10,3) daily, stop and reverse [multi-day referenc",
+    "net21": 563.0,
+    "net26": 3501,
+    "failed": [
+     "placebo",
+     "sharpe",
+     "es",
+     "neighbours",
+     "month_share"
+    ],
+    "side": 0.2,
+    "time_both": 0.08,
+    "time_later": null
+   },
+   {
+    "lane": "auction",
+    "id": "auction-IBN",
+    "name": "Narrow IB -> range extension",
+    "net21": 1452.0,
+    "net26": 201,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "es",
+     "neighbours",
+     "month_share"
+    ],
+    "side": 0.1443,
+    "time_both": 0.0945,
+    "time_later": null
+   },
+   {
+    "lane": "ict",
+    "id": "S8-5m",
+    "name": "Turtle Soup (Raschke)",
+    "net21": 1018.0,
+    "net26": 148,
+    "failed": [
+     "periods",
+     "placebo",
+     "sharpe",
+     "es",
+     "neighbours",
+     "month_share"
+    ],
+    "side": 0.1294,
+    "time_both": 0.0398,
+    "time_later": 0.2048
+   }
+  ],
+  "scored": 128
+ },
+ "old_lead_rescored": {
+  "stored_trades": 315,
+  "matched": 306,
+  "stored trades, real fills": {
+   "n": 306,
+   "wk": 1.19,
+   "net21": 1783,
+   "pf21": 1.18,
+   "mo21": 36,
+   "net26": 1101,
+   "pf26": 1.83,
+   "dd": 1626,
+   "t": 1.15,
+   "without_10_best": 800
+  },
+  "5-minute replay, real fills": {
+   "n": 306,
+   "wk": 1.19,
+   "net21": 1870,
+   "pf21": 1.19,
+   "mo21": 38,
+   "net26": 1075,
+   "pf26": 1.8,
+   "dd": 1674,
+   "t": 1.2,
+   "without_10_best": 865
+  },
+  "mirror_p": 0.0524
  },
  "crosscheck": {
   "R1": {
