@@ -53,7 +53,7 @@ function laid() { const r = C.roof(S.state, now(), S.cfg.calls_per_client); retu
 function paintRoof(how) {
   const r = laid(), n = C.numbers(S.state, now(), paid()), left = S.cfg.calls_per_client - r.calls, box = $('a1-roof');
   box.style.setProperty('--laid', (r.n / FULL).toFixed(3)); box.setAttribute('aria-label', r.full ? 'The roof is finished.' : `The roof: ${r.calls} of ${S.cfg.calls_per_client} shingles, one for every call. ${n.today} of ${S.cfg.day_goal} today.`);
-  $('a1-ridge').textContent = `First client, ${left} calls up`; $('a1-ridge').hidden = r.full || n.clients > 0 || r.n > FULL - 45;
+  $('a1-ridge').textContent = `Goal: first client in ${C.plural(left, 'call')}`; $('a1-ridge').hidden = r.full || n.clients > 0 || r.n > FULL - 45;
   if (!roof) return; if (how === 'lay') { roof.set({ n0: r.n0, goal: r.goal }); roof.lay(r.n, () => tick(18)); } else if (how === 'finish') { roof.finish(1900, () => { roof.set({ n0: FULL, goal: 0 }); tick(24); }); } else roof.set({ n: r.n, n0: r.n0, goal: r.goal });
 }
 
@@ -68,7 +68,7 @@ function paintRest() {
   $('a1-run').replaceChildren(...[['Called', n.calls], ['Talked', n.talked], ['Want to see it', n.show], ['Clients', n.clients]].map(([k, x]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', x.toLocaleString('en-US'))); if (!x) d.dataset.zero = ''; return d; }));
   $('a1-play').hidden = !S.play.length; $('a1-play').replaceChildren(...S.play.slice(0, 6).map((s) => { const b = el('button', 'hs-row'); b.type = 'button'; b.append(el('b', '', s.name), el('small', '', C.where(s)), el('em', '', s.st.word)); b.onclick = () => sheet(s); return b; }));
   const left = Math.max(0, c.calls_per_client - n.calls), days = C.plural(Math.ceil(left / c.day_goal), 'working day');
-  $('a1-odds').textContent = n.clients ? `It took you ${C.plural(n.calls, 'call')} to get here.` : !left ? `That is more than the ${c.calls_per_client} calls the plan counted on. Change the first line you say, then keep going.` : n.calls ? `${C.plural(left, 'call')} to the ridge: ${days} at ${c.day_goal} a day.` : `The plan is about ${c.calls_per_client} calls for the first client: ${days} at ${c.day_goal} a day. That is a guess until you have your own numbers.`;
+  $('a1-odds').textContent = n.clients ? `It took you ${C.plural(n.calls, 'call')} to get here.` : !left ? `That is more than the ${c.calls_per_client} calls the plan counted on. Change the first line you say, then keep going.` : n.calls ? `${C.plural(left, 'call')} to go: ${days} at ${c.day_goal} a day. One client in ${c.calls_per_client} calls is a guess until you have your own numbers.` : `The plan is about ${c.calls_per_client} calls for the first client: ${days} at ${c.day_goal} a day. That is a guess until you have your own numbers.`;
   $('a1-mrr').textContent = C.usd(g.mrr); $('a1-of').textContent = `a month, of ${C.usd(g.of)}`; $('a1-bar').style.width = g.pct + '%';
   $('a1-math').textContent = g.more ? `One client is ${v.setup} now and ${v.monthly} every month. ${C.usd(g.of)} a month is ${C.plural(g.more, n.clients ? 'more client' : 'client', n.clients ? 'more clients' : 'clients')}.` : 'You are there.';
   $('a1-list-s').textContent = S.shops.length ? `${S.due.length} to call now, ${S.all.length} on ${S.own ? 'your own list, only on this phone' : 'the list'}` : S.away ? `${S.away} ${S.cfg.shops} are waiting on your private sheet` : `Empty. Add the ${S.cfg.shops} you want to call`;
