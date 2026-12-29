@@ -28,7 +28,7 @@ const hub = {
   },
   text({ d }) {
     const b = d.top, age = Math.round((Date.parse(today()) - Date.parse(d.asof)) / 864e5);
-    sentence('Do ' + lower(b.name) + ' next. First money in about ' + b.days + ' days, ' + b.chance + ' in 100 that it works. Start: ' + lower(b.steps[0]).replace(/\s*\(.*?\)/g, '').split(',')[0].replace(/\.$/, '') + '.');
+    sentence(b.name + '. First money in about ' + b.days + ' days, ' + b.chance + ' in 100 that it works. Start: ' + lower(b.steps[0]).replace(/\s*\(.*?\)/g, '').split(',')[0].replace(/\.$/, '') + '.');
     put('big', $(b.d30)); put('bigK', 'in 30 days, about ' + b.hours + ' hours of work');
     put('days', b.days + ' days'); put('daysK', 'To the first money, best one'); put('odds', b.chance + ' in 100'); put('oddsK', 'It works, best one');
     const soon = d.rows.filter((r) => r.ends).sort((x, y) => (x.ends < y.ends ? -1 : 1))[0]; put('end', soon ? H.md(soon.ends) : 'None'); box('end').classList.toggle('nh-warn', !!soon && left(soon) <= 7); put('endK', soon ? 'Next to end: ' + soon.short : 'Nothing ends soon');
@@ -40,7 +40,7 @@ const hub = {
       const ol = el('ol', 'cs-o'); r.steps.forEach((t) => ol.append(el('li', '', t))); x.append(ol, el('p', 'nh-p', 'Watch out: ' + r.risk));
       if (r.up) x.append(el('p', 'nh-p', 'You put in ' + $(r.up) + (r.either.length ? ': locked until March, stays yours' + (r.id === 'coinbase-100' ? ', and it needs one crypto buy.' : '.') : ' first.'))); if (r.tax) x.append(el('p', 'nh-p', 'Tax: ' + r.tax)); const n = el('p', 'cs-l'); links(n, r.links); for (const t of r.also || []) n.append(el('span', 'nh-also', t)); x.append(n); host.append(x);
     });
-    put('means', 'Start with the first one tomorrow morning. Most bank offers need a real paycheck sent to them, so the shifts come first. This is a list to pick from: some offers rule each other out and all of them take hours, so do not add them up.');
+    put('means', 'Selling your things is the quickest money. Testing websites takes longer to start, but it can keep paying. Most bank offers need a real paycheck sent to them. This is a list to pick from: some offers rule each other out and all of them take hours, so do not add them up.');
     put('src', d.source + '. Pages read ' + day(d.asof) + (age > 14 ? ': that is ' + age + ' days ago, so check each page before you act' : '') + '. Dollars on the right are by day 60.');
   },
   build(ctx, { d }) {
