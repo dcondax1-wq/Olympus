@@ -87,8 +87,9 @@ None passes. No limit at all looks good in 2021-25, but it loses in Jul-Dec 2026
 | 7 | `data/import_futures.py:95-131` | Two wrong bars each in NQ_15m and NQ_1h (Dec 16 05:00, Dec 18 16:00 ET); wrong Dec 18 high / close in NQ_1d. Exact cause not proven | Not used by LIT's money here |
 | 8 | Harness defaults | 1 tick a side, data to Dec 17, holds to 16:55 | Lanes must set real costs and dates themselves |
 | 9 | "Random entry on the same side" as a control | On the day of a sweep the side already carries hindsight, so it flatters a rule | LITE: p 0.003 against same-side, 0.585 against random-side |
+| 10 | `data/news/events.csv` | No CPI or jobs days before Oct 2023; 8 extra "high" days from Oct 27 2026 (a 9th, Oct 15, is in `ff_archive.csv`); CPI of Oct 14 2026 missing | $0 for LIT, ATLAS and live. Section 5 |
 
-**Fixes for 2 and 3** are in `fixes.patch` (first simulator only; `:659` still needs it). With it LIT is unchanged to the cent, both simulators agree on all 3,096 trades, and the live-loop, look-ahead and quant tests pass.
+**Fixes for 2 and 3** are in `fixes.patch` (first simulator only; `:659` still needs it). With it LIT is unchanged to the cent, both simulators agree on all 3,096 trades, and the live-loop, look-ahead and quant tests pass (live-loop rerun in full on a clean patched copy: OK).
 It is **not applied** on this branch: shared files, so the lead decides.
 
 **Checked and fine**
@@ -112,7 +113,24 @@ It is **not applied** on this branch: shared files, so the lead decides.
 - The loss since Oct 17 is LIT itself: 15 trades, 1 win, PF 0.02, average -0.6R. It is not the bot.
 - Of the ledger's -$1,199 SLIPPED, -$1,076 is two ATLAS funded trades (Dec 2 and 4) whose stop was moved. The Dec 2 one is noted as by hand.
 
-## 5. LIT-LITE and CORE-LIT: more trades, all losing
+## 5. The news calendar file (asked by the lead)
+| Question | Answer |
+|---|---|
+| Does LIT read it? | **No.** `engine/lit.py` and `engine/lit_live.py` have no news rule, in the backtest or live |
+| Does ATLAS read it? | **No.** `engine/second.py` has no news rule. Live, `engine/account_b.py:2251` asks the shared news guard, which is off |
+| Is the live news block on? | **Off by default** (`engine/guards.py:76`), and neither `live_model.json` nor `live_model_lit.json` turns it on. The PC's own start settings cannot be seen from here |
+| Were LIT's 2021-23 tests run without a news skip? | Yes, and so was every other year, on purpose: LIT never skips news. So the hole does not change LIT's results |
+| Did live skip or take a wrong day because of it? | **None found.** No live or paper entry (39 rows) was within 2 minutes of a high release. On the 9 extra days there was one row, a LIT paper trade on Oct 27. No missed trade is blamed on news |
+
+- **The hole:** 23 CPI and 23 jobs days between Oct 18 2021 and Sep 2023. Nothing is missing after that except the Oct 14 2026 CPI, which the bot still gets from `ff_archive.csv`.
+- **LIT at 1 MNQ (2021-25 / Jan-Jun / Jul-Dec):** as it runs -$191 / +$3,895 / +$1,739. Skipping CPI, jobs and FOMC days by the file +$136 / +$3,454 / +$1,877; by the full calendar +$93 / +$3,454 / +$1,877.
+  The 18 LIT trades on the missing days made $43 together. Skipping news was already rejected on Dec 20 with the full calendar (`research/quant/events/RESULT.md`).
+- **Who does use it live:** the keep-alive (`engine/keepalive.py:1082`) and the Rapid **funded** news ban (`engine/multi_account.py:832`, `engine/rapid.py:798`). Both pick CPI, jobs and FOMC by name (`multi_account.py:444`),
+  so the 9 extra days are ignored. The keep-alive trades 15:33-15:48 ET, well clear of every release. The phone's news warning (`engine/live.py:2880`) is info only, but it does fire on the extra days.
+- **If the news guard is ever switched on**, it would also block 2 minutes around the extra releases, because `engine/guards.py:328` takes every "high" row. In backtests it would have blocked 1 of 657 LIT trades and 1 of 708 ATLAS trades.
+- **Who is affected:** any test that picks CPI or jobs days straight from this file. The old engine before LIT (`engine/model.py:129`, news block on) ran its 2021-23 backtests without CPI and jobs blocks; it is not traded. `tools/quant/market_rules.py:24` (`release_bar`) has no trades before Oct 2023. `tools/quant/event_calendar.py` already has the full, bar-checked dates: use that.
+
+## 6. LIT-LITE and CORE-LIT: more trades, all losing
 **LITE:** price breaks yesterday's or last week's high / low, or the Asia (20:00-00:00) or London (02:00-05:00) high / low. A 5-minute bar then closes back through the open of the last run of candles into the extreme.
 Enter at the next open, 02:00-15:30 ET. Stop 1 tick beyond the extreme, target 2R, out 15:55, no stop over 125 points.
 **CORE-LIT:** live LIT without depth, push, inducement, Monday, small shift, 15-minute cut and weekly half size. One a day.
@@ -148,6 +166,6 @@ Enter at the next open, 02:00-15:30 ET. Stop 1 tick beyond the extreme, target 2
 - Random entries and one bar late were planned for CORE-LIT too. Not done: it already failed on money, and the engine's late switch does nothing without the small shift.
 - The Dec 11 NQ roll (+276.75) looks smooth, but there is no raw export to check it against. `tests.test_dst` could not run here (fastapi is not installed).
 - 2026 has been looked at many times by earlier work, so its numbers are too kind to LIT.
-- Changed after seeing results: the random-side control, the ranges and the stop-limit table. The funnel and bug runs were done twice, because the first pass let in fills that the live size rule skips.
+- Changed after seeing results: the random-side control, the ranges and the stop-limit table. The news section was added at the lead's request. The funnel and bug runs were done twice, because the first pass let in fills that the live size rule skips.
 
 **Versions run: about 97** (44 funnel, 5 bugs, 21 LITE, 6 CORE-LIT, 5 ES, 6 new stop limits, about 10 late-entry runs). Files: `results.json`, `trades_LIT.csv`, `trades_LITE.csv`, `trades_CORE-LIT.csv`.

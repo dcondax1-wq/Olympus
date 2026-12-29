@@ -45,3 +45,8 @@ Seen already: switching off the 80-point stop limit makes 2021-25 $4,131 better,
    13 filters are looked at together, so one or two outside zero by luck is normal; the count that matters is after the Holm correction.
 2. **LIT with other stop limits**, all shown, none picked: 60 / 80 (live) / 100 / 125 / none, on 1m bars in 2026 and on 5m bars everywhere, 1 MNQ, with worst drop, worst fills, without the 10 best, one bar late and the
    Builder 50K at 1 MNQ. It is called good only if a limit makes money in all three periods at 4 / 2 on BOTH bar sizes. Expected: none does.
+
+## Addendum 2, 2026-12-28 ~23:55 ET (question from the lead: the news calendar file)
+`data/news/events.csv` has no CPI / jobs days before Oct 2023 and extra "high" days from Oct 2026. Questions: who reads it, was LIT tested without a news skip, did live skip or trade wrong days. `newsfile.py`, descriptive, no rule proposed:
+(a) missing days counted against the bar-checked calendar of 12-20 (`research/quant/events/calendar_verified.csv`); (b) LIT at 1 MNQ as it runs / without CPI-jobs-FOMC days by the file / by the full calendar;
+(c) LIT and ATLAS entries within 2 minutes of any "high" row (what the switched-off live guard would block); (d) live trades on the extra days. Skipping news days was already tested and rejected on 12-20 and is not re-opened.

@@ -7370,94 +7370,6 @@
    "med_risk_usd": 88
   }
  },
- "nofill": {
-  "2021": {
-   "touched, but no small shift in 22 min": 38,
-   "filled": 44,
-   "sweep extreme broken first": 14,
-   "price never came back to the entry level in 30 min": 28,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 4
-  },
-  "2021-25": {
-   "touched, but no small shift in 22 min": 595,
-   "filled": 683,
-   "sweep extreme broken first": 433,
-   "price never came back to the entry level in 30 min": 553,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 94,
-   "target reached without us": 11
-  },
-  "all": {
-   "touched, but no small shift in 22 min": 616,
-   "filled": 882,
-   "sweep extreme broken first": 480,
-   "price never came back to the entry level in 30 min": 645,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 114,
-   "target reached without us": 14
-  },
-  "2022": {
-   "touched, but no small shift in 22 min": 140,
-   "filled": 138,
-   "sweep extreme broken first": 113,
-   "price never came back to the entry level in 30 min": 131,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 29,
-   "target reached without us": 3
-  },
-  "2023": {
-   "price never came back to the entry level in 30 min": 125,
-   "sweep extreme broken first": 116,
-   "filled": 173,
-   "touched, but no small shift in 22 min": 166,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 19,
-   "target reached without us": 1
-  },
-  "2024": {
-   "price never came back to the entry level in 30 min": 124,
-   "touched, but no small shift in 22 min": 138,
-   "sweep extreme broken first": 89,
-   "filled": 177,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 22,
-   "target reached without us": 2
-  },
-  "2025": {
-   "touched, but no small shift in 22 min": 113,
-   "price never came back to the entry level in 30 min": 145,
-   "sweep extreme broken first": 101,
-   "filled": 151,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 20,
-   "target reached without us": 5
-  },
-  "26 Jan-Jun": {
-   "filled": 121,
-   "touched, but no small shift in 22 min": 8,
-   "sweep extreme broken first": 30,
-   "price never came back to the entry level in 30 min": 51,
-   "target reached without us": 2,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 10
-  },
-  "26 Jul-Dec": {
-   "price never came back to the entry level in 30 min": 41,
-   "filled": 78,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 10,
-   "sweep extreme broken first": 17,
-   "target reached without us": 1,
-   "touched, but no small shift in 22 min": 13
-  },
-  "26 Jul-Oct16": {
-   "price never came back to the entry level in 30 min": 28,
-   "filled": 58,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 6,
-   "sweep extreme broken first": 8,
-   "target reached without us": 1,
-   "touched, but no small shift in 22 min": 7
-  },
-  "26 Oct17-Dec": {
-   "sweep extreme broken first": 9,
-   "price never came back to the entry level in 30 min": 13,
-   "touched, but no small shift in 22 min": 6,
-   "filled": 20,
-   "shift came, but too far from the stop (under 1.5R or over 89 points)": 4
-  }
- },
  "funnel": {
   "counts_per_week": {
    "2021": {
@@ -13022,6 +12934,94 @@
   },
   "runs": 44
  },
+ "nofill": {
+  "2021": {
+   "touched, but no small shift in 22 min": 38,
+   "filled": 44,
+   "sweep extreme broken first": 14,
+   "price never came back to the entry level in 30 min": 28,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 4
+  },
+  "2021-25": {
+   "touched, but no small shift in 22 min": 595,
+   "filled": 683,
+   "sweep extreme broken first": 433,
+   "price never came back to the entry level in 30 min": 553,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 94,
+   "target reached without us": 11
+  },
+  "all": {
+   "touched, but no small shift in 22 min": 616,
+   "filled": 882,
+   "sweep extreme broken first": 480,
+   "price never came back to the entry level in 30 min": 645,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 114,
+   "target reached without us": 14
+  },
+  "2022": {
+   "touched, but no small shift in 22 min": 140,
+   "filled": 138,
+   "sweep extreme broken first": 113,
+   "price never came back to the entry level in 30 min": 131,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 29,
+   "target reached without us": 3
+  },
+  "2023": {
+   "price never came back to the entry level in 30 min": 125,
+   "sweep extreme broken first": 116,
+   "filled": 173,
+   "touched, but no small shift in 22 min": 166,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 19,
+   "target reached without us": 1
+  },
+  "2024": {
+   "price never came back to the entry level in 30 min": 124,
+   "touched, but no small shift in 22 min": 138,
+   "sweep extreme broken first": 89,
+   "filled": 177,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 22,
+   "target reached without us": 2
+  },
+  "2025": {
+   "touched, but no small shift in 22 min": 113,
+   "price never came back to the entry level in 30 min": 145,
+   "sweep extreme broken first": 101,
+   "filled": 151,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 20,
+   "target reached without us": 5
+  },
+  "26 Jan-Jun": {
+   "filled": 121,
+   "touched, but no small shift in 22 min": 8,
+   "sweep extreme broken first": 30,
+   "price never came back to the entry level in 30 min": 51,
+   "target reached without us": 2,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 10
+  },
+  "26 Jul-Dec": {
+   "price never came back to the entry level in 30 min": 41,
+   "filled": 78,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 10,
+   "sweep extreme broken first": 17,
+   "target reached without us": 1,
+   "touched, but no small shift in 22 min": 13
+  },
+  "26 Jul-Oct16": {
+   "price never came back to the entry level in 30 min": 28,
+   "filled": 58,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 6,
+   "sweep extreme broken first": 8,
+   "target reached without us": 1,
+   "touched, but no small shift in 22 min": 7
+  },
+  "26 Oct17-Dec": {
+   "sweep extreme broken first": 9,
+   "price never came back to the entry level in 30 min": 13,
+   "touched, but no small shift in 22 min": 6,
+   "filled": 20,
+   "shift came, but too far from the stop (under 1.5R or over 89 points)": 4
+  }
+ },
  "core": {
   "1|1m in 2026": {
    "2021": {
@@ -14729,6 +14729,553 @@
    }
   }
  },
+ "livegap": {
+  "summary": {
+   "backtest": 15,
+   "taken": 4,
+   "missed": 11,
+   "backtest_usd": -1050,
+   "taken_usd": -331,
+   "missed_usd": -719,
+   "missed_winners": 1,
+   "avg_live_r": -0.77,
+   "avg_backtest_r_taken": -0.79,
+   "avg_r_all": -0.6,
+   "ledger_missed": {
+    "rows": 19,
+    "usd": 1401.71,
+    "really_traded": 2,
+    "really_traded_usd": 121.14,
+    "true_missed": 17,
+    "true_missed_usd": 1280.57,
+    "meaning": "live minus backtest: a plus = the missed trades LOST that much, missing them saved it"
+   },
+   "ledger": {
+    "z50k|MISSED": [
+     7,
+     1025
+    ],
+    "atlas25|SLIPPED": [
+     8,
+     -1199
+    ],
+    "atlas25|MISSED": [
+     12,
+     377
+    ],
+    "z50k|ONE_POSITION": [
+     4,
+     102
+    ],
+    "z50k|SIZE_TWIN": [
+     1,
+     -105
+    ],
+    "z50k|SIZE": [
+     1,
+     6
+    ]
+   }
+  },
+  "trades": [
+   {
+    "day": "2026-10-26",
+    "time": "08:37",
+    "side": "short",
+    "backtest_end": "BE",
+    "backtest_usd_1mnq": -1.9,
+    "backtest_r": -0.01,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: bot / feed gap: the model entered during it, never routed"
+   },
+   {
+    "day": "2026-10-27",
+    "time": "06:12",
+    "side": "short",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -139.9,
+    "backtest_r": -1.03,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: every MFFU order went to an account Name without the 'R': NinjaTrader refused (fix"
+   },
+   {
+    "day": "2026-10-28",
+    "time": "03:43",
+    "side": "short",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -89.4,
+    "backtest_r": -1.05,
+    "taken": true,
+    "live_r": -1.03,
+    "entry_gap_pts": -0.0,
+    "why": ""
+   },
+   {
+    "day": "2026-11-03",
+    "time": "15:39",
+    "side": "long",
+    "backtest_end": "EOD",
+    "backtest_usd_1mnq": 25.1,
+    "backtest_r": 0.18,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: bot re-set up and re-armed by hand 20:51-21:06 ET; no record of the 15:39 signal"
+   },
+   {
+    "day": "2026-11-10",
+    "time": "03:33",
+    "side": "long",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -117.9,
+    "backtest_r": -1.04,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day f"
+   },
+   {
+    "day": "2026-11-11",
+    "time": "03:56",
+    "side": "short",
+    "backtest_end": "CUT_T15",
+    "backtest_usd_1mnq": -44.4,
+    "backtest_r": -0.33,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day f"
+   },
+   {
+    "day": "2026-11-16",
+    "time": "06:16",
+    "side": "long",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -131.4,
+    "backtest_r": -1.03,
+    "taken": true,
+    "live_r": -1.01,
+    "entry_gap_pts": 0.75,
+    "why": ""
+   },
+   {
+    "day": "2026-12-01",
+    "time": "09:04",
+    "side": "long",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -103.9,
+    "backtest_r": -1.04,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Tue Dec 01 03:00 was still open on the 50K ("
+   },
+   {
+    "day": "2026-12-02",
+    "time": "05:34",
+    "side": "long",
+    "backtest_end": "BE",
+    "backtest_usd_1mnq": -1.9,
+    "backtest_r": -0.02,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Wed Dec 02 02:30 was still open on the 50K ("
+   },
+   {
+    "day": "2026-12-03",
+    "time": "04:29",
+    "side": "long",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -108.4,
+    "backtest_r": -1.04,
+    "taken": true,
+    "live_r": -1.02,
+    "entry_gap_pts": 0.0,
+    "why": ""
+   },
+   {
+    "day": "2026-12-15",
+    "time": "06:25",
+    "side": "long",
+    "backtest_end": "BE",
+    "backtest_usd_1mnq": -1.9,
+    "backtest_r": -0.02,
+    "taken": true,
+    "live_r": 0.0,
+    "entry_gap_pts": 1.42,
+    "why": ""
+   },
+   {
+    "day": "2026-12-17",
+    "time": "02:10",
+    "side": "short",
+    "backtest_end": "CUT_T15",
+    "backtest_usd_1mnq": -62.4,
+    "backtest_r": -0.52,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Thu Dec 17 02:00 was still open on the 50K ("
+   },
+   {
+    "day": "2026-12-18",
+    "time": "08:00",
+    "side": "short",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -157.9,
+    "backtest_r": -1.03,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
+   },
+   {
+    "day": "2026-12-21",
+    "time": "03:23",
+    "side": "short",
+    "backtest_end": "STOP",
+    "backtest_usd_1mnq": -112.4,
+    "backtest_r": -1.04,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Mon Dec 21 03:20 was still open on the 50K ("
+   },
+   {
+    "day": "2026-12-23",
+    "time": "03:16",
+    "side": "short",
+    "backtest_end": "BE",
+    "backtest_usd_1mnq": -1.9,
+    "backtest_r": -0.02,
+    "taken": false,
+    "live_r": null,
+    "entry_gap_pts": null,
+    "why": "MISSED: MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
+   }
+  ]
+ },
+ "news_file": {
+  "missing 2021-10-18..2023-09-30": {
+   "cpi": 23,
+   "nfp": 23,
+   "fomc": 0
+  },
+  "missing after": {
+   "cpi": [],
+   "nfp": [],
+   "fomc": []
+  },
+  "first day in the file": {
+   "cpi": "2023-10-12",
+   "nfp": "2023-10-06",
+   "fomc": "2021-01-27"
+  },
+  "extra high days": {
+   "file": [
+    "2026-10-27",
+    "2026-10-29",
+    "2026-11-02",
+    "2026-11-03",
+    "2026-11-04",
+    "2026-11-13",
+    "2026-11-24",
+    "2026-11-25"
+   ],
+   "feed archive": [
+    "2026-10-15"
+   ]
+  },
+  "CPI 2026-10-14": {
+   "in the file": false,
+   "in the feed archive": true
+  },
+  "LIT skip, dates in the file": {
+   "2021": {
+    "n": 32,
+    "wk": 2.96,
+    "win": 15.6,
+    "pf": 0.67,
+    "net": -390,
+    "mo": -152,
+    "avg": -12.2,
+    "dd": -823,
+    "lose_mo": "2/3"
+   },
+   "2022": {
+    "n": 111,
+    "wk": 2.15,
+    "win": 21.6,
+    "pf": 1.66,
+    "net": 2650,
+    "mo": 216,
+    "avg": 23.9,
+    "dd": -692,
+    "lose_mo": "3/12"
+   },
+   "2023": {
+    "n": 116,
+    "wk": 2.25,
+    "win": 12.9,
+    "pf": 0.51,
+    "net": -2201,
+    "mo": -179,
+    "avg": -19.0,
+    "dd": -2456,
+    "lose_mo": "11/12"
+   },
+   "2024": {
+    "n": 123,
+    "wk": 2.37,
+    "win": 20.3,
+    "pf": 1.0,
+    "net": -7,
+    "mo": -1,
+    "avg": -0.1,
+    "dd": -1128,
+    "lose_mo": "7/12"
+   },
+   "2025": {
+    "n": 98,
+    "wk": 1.9,
+    "win": 15.3,
+    "pf": 1.02,
+    "net": 83,
+    "mo": 7,
+    "avg": 0.9,
+    "dd": -1561,
+    "lose_mo": "6/12"
+   },
+   "2021-25": {
+    "n": 480,
+    "wk": 2.21,
+    "win": 17.5,
+    "pf": 1.01,
+    "net": 136,
+    "mo": 3,
+    "avg": 0.3,
+    "dd": -3693,
+    "lose_mo": "29/51"
+   },
+   "26 Jan-Jun": {
+    "n": 69,
+    "wk": 2.7,
+    "win": 20.3,
+    "pf": 2.31,
+    "net": 3454,
+    "mo": 567,
+    "avg": 50.1,
+    "dd": -874,
+    "lose_mo": "0/6"
+   },
+   "26 Jul-Dec": {
+    "n": 47,
+    "wk": 1.87,
+    "win": 29.8,
+    "pf": 1.75,
+    "net": 1877,
+    "mo": 313,
+    "avg": 39.9,
+    "dd": -843,
+    "lose_mo": "3/6"
+   },
+   "26 Jul-Oct16": {
+    "n": 34,
+    "wk": 2.18,
+    "win": 38.2,
+    "pf": 2.67,
+    "net": 2720,
+    "mo": 732,
+    "avg": 80.0,
+    "dd": -549,
+    "lose_mo": "1/4"
+   },
+   "26 Oct17-Dec": {
+    "n": 13,
+    "wk": 1.35,
+    "win": 7.7,
+    "pf": 0.03,
+    "net": -843,
+    "mo": -369,
+    "avg": -64.9,
+    "dd": -843,
+    "lose_mo": "3/3"
+   },
+   "all": {
+    "n": 596,
+    "wk": 2.22,
+    "win": 18.8,
+    "pf": 1.23,
+    "net": 5467,
+    "mo": 86,
+    "avg": 9.2,
+    "dd": -3693,
+    "lose_mo": "32/63"
+   }
+  },
+  "LIT skip, full calendar": {
+   "2021": {
+    "n": 31,
+    "wk": 2.87,
+    "win": 16.1,
+    "pf": 0.67,
+    "net": -388,
+    "mo": -151,
+    "avg": -12.5,
+    "dd": -821,
+    "lose_mo": "2/3"
+   },
+   "2022": {
+    "n": 101,
+    "wk": 1.96,
+    "win": 21.8,
+    "pf": 1.62,
+    "net": 2324,
+    "mo": 189,
+    "avg": 23.0,
+    "dd": -583,
+    "lose_mo": "2/12"
+   },
+   "2023": {
+    "n": 109,
+    "wk": 2.11,
+    "win": 13.8,
+    "pf": 0.55,
+    "net": -1920,
+    "mo": -156,
+    "avg": -17.6,
+    "dd": -2175,
+    "lose_mo": "10/12"
+   },
+   "2024": {
+    "n": 123,
+    "wk": 2.37,
+    "win": 20.3,
+    "pf": 1.0,
+    "net": -7,
+    "mo": -1,
+    "avg": -0.1,
+    "dd": -1128,
+    "lose_mo": "7/12"
+   },
+   "2025": {
+    "n": 98,
+    "wk": 1.9,
+    "win": 15.3,
+    "pf": 1.02,
+    "net": 83,
+    "mo": 7,
+    "avg": 0.9,
+    "dd": -1561,
+    "lose_mo": "6/12"
+   },
+   "2021-25": {
+    "n": 462,
+    "wk": 2.13,
+    "win": 17.7,
+    "pf": 1.01,
+    "net": 93,
+    "mo": 2,
+    "avg": 0.2,
+    "dd": -3591,
+    "lose_mo": "27/51"
+   },
+   "26 Jan-Jun": {
+    "n": 69,
+    "wk": 2.7,
+    "win": 20.3,
+    "pf": 2.31,
+    "net": 3454,
+    "mo": 567,
+    "avg": 50.1,
+    "dd": -874,
+    "lose_mo": "0/6"
+   },
+   "26 Jul-Dec": {
+    "n": 47,
+    "wk": 1.87,
+    "win": 29.8,
+    "pf": 1.75,
+    "net": 1877,
+    "mo": 313,
+    "avg": 39.9,
+    "dd": -843,
+    "lose_mo": "3/6"
+   },
+   "26 Jul-Oct16": {
+    "n": 34,
+    "wk": 2.18,
+    "win": 38.2,
+    "pf": 2.67,
+    "net": 2720,
+    "mo": 732,
+    "avg": 80.0,
+    "dd": -549,
+    "lose_mo": "1/4"
+   },
+   "26 Oct17-Dec": {
+    "n": 13,
+    "wk": 1.35,
+    "win": 7.7,
+    "pf": 0.03,
+    "net": -843,
+    "mo": -369,
+    "avg": -64.9,
+    "dd": -843,
+    "lose_mo": "3/3"
+   },
+   "all": {
+    "n": 578,
+    "wk": 2.16,
+    "win": 19.0,
+    "pf": 1.24,
+    "net": 5423,
+    "mo": 85,
+    "avg": 9.4,
+    "dd": -3591,
+    "lose_mo": "30/63"
+   }
+  },
+  "LIT trades on missing days": {
+   "n": 18,
+   "usd": 43
+  },
+  "entries within 2 min of any high release": {
+   "LIT backtest": [
+    "2025-06-11"
+   ],
+   "of": 657,
+   "ATLAS stored backtest": [
+    "2025-09-11"
+   ],
+   "of ": 708,
+   "live and paper rows": [],
+   " of": 39
+  },
+  "live or paper trades on extra days": [
+   [
+    "LIT",
+    "2026-10-27",
+    "06:12",
+    "paper"
+   ]
+  ],
+  "LIT backtest trades on extra days": [
+   [
+    "2026-10-27",
+    -140
+   ],
+   [
+    "2026-11-03",
+    25
+   ]
+  ]
+ },
  "ES": {
   "1.0": {
    "2021": {
@@ -15345,237 +15892,6 @@
     "lose_mo": "15/21"
    }
   }
- },
- "livegap": {
-  "summary": {
-   "backtest": 15,
-   "taken": 4,
-   "missed": 11,
-   "backtest_usd": -1050,
-   "taken_usd": -331,
-   "missed_usd": -719,
-   "missed_winners": 1,
-   "avg_live_r": -0.77,
-   "avg_backtest_r_taken": -0.79,
-   "avg_r_all": -0.6,
-   "ledger_missed": {
-    "rows": 19,
-    "usd": 1401.71,
-    "really_traded": 2,
-    "really_traded_usd": 121.14,
-    "true_missed": 17,
-    "true_missed_usd": 1280.57,
-    "meaning": "live minus backtest: a plus = the missed trades LOST that much, missing them saved it"
-   },
-   "ledger": {
-    "z50k|MISSED": [
-     7,
-     1025
-    ],
-    "atlas25|SLIPPED": [
-     8,
-     -1199
-    ],
-    "atlas25|MISSED": [
-     12,
-     377
-    ],
-    "z50k|ONE_POSITION": [
-     4,
-     102
-    ],
-    "z50k|SIZE_TWIN": [
-     1,
-     -105
-    ],
-    "z50k|SIZE": [
-     1,
-     6
-    ]
-   }
-  },
-  "trades": [
-   {
-    "day": "2026-10-26",
-    "time": "08:37",
-    "side": "short",
-    "backtest_end": "BE",
-    "backtest_usd_1mnq": -1.9,
-    "backtest_r": -0.01,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: bot / feed gap: the model entered during it, never routed"
-   },
-   {
-    "day": "2026-10-27",
-    "time": "06:12",
-    "side": "short",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -139.9,
-    "backtest_r": -1.03,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: every MFFU order went to an account Name without the 'R': NinjaTrader refused (fix"
-   },
-   {
-    "day": "2026-10-28",
-    "time": "03:43",
-    "side": "short",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -89.4,
-    "backtest_r": -1.05,
-    "taken": true,
-    "live_r": -1.03,
-    "entry_gap_pts": -0.0,
-    "why": ""
-   },
-   {
-    "day": "2026-11-03",
-    "time": "15:39",
-    "side": "long",
-    "backtest_end": "EOD",
-    "backtest_usd_1mnq": 25.1,
-    "backtest_r": 0.18,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: bot re-set up and re-armed by hand 20:51-21:06 ET; no record of the 15:39 signal"
-   },
-   {
-    "day": "2026-11-10",
-    "time": "03:33",
-    "side": "long",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -117.9,
-    "backtest_r": -1.04,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day f"
-   },
-   {
-    "day": "2026-11-11",
-    "time": "03:56",
-    "side": "short",
-    "backtest_end": "CUT_T15",
-    "backtest_usd_1mnq": -44.4,
-    "backtest_r": -0.33,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: PC BOT OFF: no uptime sample from Nov 9 15:55 ET to Sun Nov 15 20:39 ET (the day f"
-   },
-   {
-    "day": "2026-11-16",
-    "time": "06:16",
-    "side": "long",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -131.4,
-    "backtest_r": -1.03,
-    "taken": true,
-    "live_r": -1.01,
-    "entry_gap_pts": 0.75,
-    "why": ""
-   },
-   {
-    "day": "2026-12-01",
-    "time": "09:04",
-    "side": "long",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -103.9,
-    "backtest_r": -1.04,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Tue Dec 01 03:00 was still open on the 50K ("
-   },
-   {
-    "day": "2026-12-02",
-    "time": "05:34",
-    "side": "long",
-    "backtest_end": "BE",
-    "backtest_usd_1mnq": -1.9,
-    "backtest_r": -0.02,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Wed Dec 02 02:30 was still open on the 50K ("
-   },
-   {
-    "day": "2026-12-03",
-    "time": "04:29",
-    "side": "long",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -108.4,
-    "backtest_r": -1.04,
-    "taken": true,
-    "live_r": -1.02,
-    "entry_gap_pts": 0.0,
-    "why": ""
-   },
-   {
-    "day": "2026-12-15",
-    "time": "06:25",
-    "side": "long",
-    "backtest_end": "BE",
-    "backtest_usd_1mnq": -1.9,
-    "backtest_r": -0.02,
-    "taken": true,
-    "live_r": 0.0,
-    "entry_gap_pts": 1.42,
-    "why": ""
-   },
-   {
-    "day": "2026-12-17",
-    "time": "02:10",
-    "side": "short",
-    "backtest_end": "CUT_T15",
-    "backtest_usd_1mnq": -62.4,
-    "backtest_r": -0.52,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Thu Dec 17 02:00 was still open on the 50K ("
-   },
-   {
-    "day": "2026-12-18",
-    "time": "08:00",
-    "side": "short",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -157.9,
-    "backtest_r": -1.03,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
-   },
-   {
-    "day": "2026-12-21",
-    "time": "03:23",
-    "side": "short",
-    "backtest_end": "STOP",
-    "backtest_usd_1mnq": -112.4,
-    "backtest_r": -1.04,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "ONE_POSITION: ONE POSITION (rule): ATLAS's combo trade from Mon Dec 21 03:20 was still open on the 50K ("
-   },
-   {
-    "day": "2026-12-23",
-    "time": "03:16",
-    "side": "short",
-    "backtest_end": "BE",
-    "backtest_usd_1mnq": -1.9,
-    "backtest_r": -0.02,
-    "taken": false,
-    "live_r": null,
-    "entry_gap_pts": null,
-    "why": "MISSED: MISSED: no live row found (pull data/pc_days to see the bot's 'why no trade')"
-   }
-  ]
  },
  "verify": {
   "lite": 3096,
