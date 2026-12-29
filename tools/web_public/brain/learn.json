@@ -1050,16 +1050,16 @@
      "bot": "BLITZ",
      "kind": "standalone",
      "n": 13,
-     "need": 20,
+     "need": 250,
      "fwd_r": 0.1644,
      "fwd_sum": 2.14,
      "band_r": 0.1507,
      "band_n": 1059,
      "z": 0.03,
      "status": "watching",
-     "eta_days": 9,
-     "word": "needs 7 more new trades (~9 trading days at its usual pace)",
-     "progress": 0.65
+     "eta_days": 292,
+     "word": "needs 237 more new trades (~292 trading days at its usual pace)",
+     "progress": 0.052
     },
     {
      "id": "atlas_half_off_sb",
@@ -1067,16 +1067,16 @@
      "bot": "ATLAS",
      "kind": "size x0.5",
      "n": 6,
-     "need": 20,
+     "need": 250,
      "fwd_r": -0.3065,
      "fwd_sum": -1.84,
      "band_r": 0.0263,
      "band_n": 687,
      "z": -0.86,
      "status": "watching",
-     "eta_days": 26,
-     "word": "needs 14 more new trades (~26 trading days at its usual pace)",
-     "progress": 0.3
+     "eta_days": 459,
+     "word": "needs 244 more new trades (~459 trading days at its usual pace)",
+     "progress": 0.024
     },
     {
      "id": "ict_ote_dol",
@@ -1084,16 +1084,16 @@
      "bot": "-",
      "kind": "standalone",
      "n": 3,
-     "need": 20,
+     "need": 250,
      "fwd_r": 0.4159,
      "fwd_sum": 1.25,
      "band_r": 0.1749,
      "band_n": 240,
      "z": 0.22,
      "status": "watching",
-     "eta_days": 92,
-     "word": "needs 17 more new trades (~92 trading days at its usual pace)",
-     "progress": 0.15
+     "eta_days": 1336,
+     "word": "needs 247 more new trades (~1336 trading days at its usual pace)",
+     "progress": 0.012
     },
     {
      "id": "lit_x15_extreme",
@@ -1101,16 +1101,16 @@
      "bot": "LIT",
      "kind": "size x1.5",
      "n": 3,
-     "need": 20,
+     "need": 250,
      "fwd_r": -0.2512,
      "fwd_sum": -0.75,
      "band_r": 0.265,
      "band_n": 118,
      "z": -0.8,
      "status": "watching",
-     "eta_days": 187,
-     "word": "needs 17 more new trades (~187 trading days at its usual pace)",
-     "progress": 0.15
+     "eta_days": 2715,
+     "word": "needs 247 more new trades (~2715 trading days at its usual pace)",
+     "progress": 0.012
     },
     {
      "id": "atlas_skip_news",
@@ -1118,16 +1118,16 @@
      "bot": "ATLAS",
      "kind": "skip",
      "n": 3,
-     "need": 20,
+     "need": 250,
      "fwd_r": 0.0338,
      "fwd_sum": 0.1,
      "band_r": 0.0952,
      "band_n": 100,
      "z": -0.06,
      "status": "watching",
-     "eta_days": 218,
-     "word": "needs 17 more new trades (~218 trading days at its usual pace)",
-     "progress": 0.15
+     "eta_days": 3169,
+     "word": "needs 247 more new trades (~3169 trading days at its usual pace)",
+     "progress": 0.012
     },
     {
      "id": "ict_mmbm_week",
@@ -1135,16 +1135,16 @@
      "bot": "-",
      "kind": "standalone",
      "n": 3,
-     "need": 20,
+     "need": 250,
      "fwd_r": 1.4719,
      "fwd_sum": 4.42,
      "band_r": 0.2182,
      "band_n": 92,
      "z": 1.22,
      "status": "watching",
-     "eta_days": 240,
-     "word": "needs 17 more new trades (~240 trading days at its usual pace)",
-     "progress": 0.15
+     "eta_days": 3482,
+     "word": "needs 247 more new trades (~3482 trading days at its usual pace)",
+     "progress": 0.012
     },
     {
      "id": "odr_quiet",
@@ -1152,16 +1152,16 @@
      "bot": "-",
      "kind": "standalone",
      "n": 1,
-     "need": 20,
+     "need": 250,
      "fwd_r": -1.0047,
      "fwd_sum": -1.0,
      "band_r": 0.4002,
      "band_n": 83,
      "z": -1.08,
      "status": "watching",
-     "eta_days": 168,
-     "word": "needs 19 more new trades (~168 trading days at its usual pace)",
-     "progress": 0.05
+     "eta_days": 2208,
+     "word": "needs 249 more new trades (~2208 trading days at its usual pace)",
+     "progress": 0.004
     },
     {
      "id": "atlas_s1_gate",
@@ -1169,15 +1169,15 @@
      "bot": "ATLAS",
      "kind": "skip",
      "n": 0,
-     "need": 20,
+     "need": 250,
      "fwd_r": null,
      "fwd_sum": 0.0,
      "band_r": -0.0295,
      "band_n": 690,
      "z": null,
      "status": "watching",
-     "eta_days": 37,
-     "word": "needs 20 more new trades (~37 trading days at its usual pace)",
+     "eta_days": 468,
+     "word": "needs 250 more new trades (~468 trading days at its usual pace)",
      "progress": 0.0
     },
     {
@@ -1186,15 +1186,15 @@
      "bot": "LIT",
      "kind": "standalone",
      "n": 0,
-     "need": 20,
+     "need": 250,
      "fwd_r": null,
      "fwd_sum": 0.0,
      "band_r": -0.009,
      "band_n": 64,
      "z": null,
      "status": "watching",
-     "eta_days": 405,
-     "word": "needs 20 more new trades (~405 trading days at its usual pace)",
+     "eta_days": 5059,
+     "word": "needs 250 more new trades (~5059 trading days at its usual pace)",
      "progress": 0.0
     },
     {
@@ -1217,14 +1217,14 @@
    ]
   },
   "ideamill": {
-   "tested": 58760,
-   "scored": 34264,
+   "tested": 56160,
+   "scored": 31724,
    "families": 52,
    "passed_discovery": 0,
    "passed_haircut": 0,
    "passed_holdouts": 0,
    "survivors": 0,
-   "lucky_expected": 1713.0,
+   "lucky_expected": 1586.0,
    "data_end": "2026-12-23",
    "best": "1h|atr_band|with|nypm|no_fri|atr|R3"
   },
@@ -1433,7 +1433,7 @@
      "r": null,
      "n": 50,
      "win": 0.48,
-     "avg_r": -0.184
+     "avg_r": -0.186
     },
     {
      "day": "2026-12-23",
@@ -1445,7 +1445,7 @@
      "r": null,
      "n": 50,
      "win": 0.4,
-     "avg_r": -0.377
+     "avg_r": -0.379
     },
     {
      "day": "2026-12-23",
@@ -1456,8 +1456,8 @@
      "outcome": "would",
      "r": -0.342,
      "n": 50,
-     "win": 0.52,
-     "avg_r": 0.223
+     "win": 0.54,
+     "avg_r": 0.306
     },
     {
      "day": "2026-12-23",
@@ -1468,8 +1468,8 @@
      "outcome": "taken",
      "r": 0.007,
      "n": 50,
-     "win": 0.42,
-     "avg_r": -0.072
+     "win": 0.4,
+     "avg_r": -0.147
     },
     {
      "day": "2026-12-23",
@@ -1481,7 +1481,7 @@
      "r": null,
      "n": 50,
      "win": 0.56,
-     "avg_r": 0.448
+     "avg_r": 0.49
     },
     {
      "day": "2026-12-22",
@@ -1504,8 +1504,8 @@
      "outcome": "no fill",
      "r": null,
      "n": 50,
-     "win": 0.5,
-     "avg_r": 0.11
+     "win": 0.48,
+     "avg_r": 0.083
     },
     {
      "day": "2026-12-22",
@@ -1517,7 +1517,7 @@
      "r": null,
      "n": 50,
      "win": 0.54,
-     "avg_r": -0.221
+     "avg_r": -0.222
     },
     {
      "day": "2026-12-22",
@@ -1528,8 +1528,8 @@
      "outcome": "overlapped",
      "r": null,
      "n": 50,
-     "win": 0.48,
-     "avg_r": 0.267
+     "win": 0.5,
+     "avg_r": 0.308
     },
     {
      "day": "2026-12-21",
@@ -1545,12 +1545,12 @@
     }
    ],
    "holdout": {
-    "n": 192,
-    "spearman": -0.091,
-    "p": 0.8965,
-    "auc": 0.53,
-    "top_third_r": -0.047,
-    "bottom_third_r": 0.137
+    "n": 191,
+    "spearman": -0.085,
+    "p": 0.8835,
+    "auc": 0.535,
+    "top_third_r": -0.122,
+    "bottom_third_r": 0.124
    }
   },
   "of": {
@@ -1592,6 +1592,6 @@
     "text": "watching: idea mill: 58760 ideas tested so far; 0 passed discovery (FDR), 0 the many-tests haircut, 0 all 3 hold-outs; a random-sign placebo gives 0 / 0 / 0; family-first (v3): 0 of 52 families passed, 0 variants survive"
    }
   ],
-  "promote_bar": "20 new trades, holding near its own backtest, money made overall"
+  "promote_bar": "250 new trades, judged once: at least $1.10 won for every $1 lost"
  }
 }

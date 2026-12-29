@@ -1,0 +1,242 @@
+{
+ "NOISE": {
+  "past_trades": 1449,
+  "past_avg": 11.9,
+  "past_worst_drop": 2354,
+  "dead": {
+   "card_pct": 27,
+   "stopped_pct": 46,
+   "drop_1_in_20": 5005
+  },
+  "half": {
+   "card_pct": 51,
+   "stopped_pct": 25,
+   "drop_1_in_20": 4071
+  },
+  "as_before": {
+   "card_pct": 75,
+   "stopped_pct": 11,
+   "drop_1_in_20": 3163
+  }
+ },
+ "BOOK-C": {
+  "past_trades": 743,
+  "past_avg": 37.3,
+  "past_worst_drop": 3217,
+  "dead": {
+   "card_pct": 20,
+   "stopped_pct": 67,
+   "drop_1_in_20": 9042
+  },
+  "half": {
+   "card_pct": 59,
+   "stopped_pct": 31,
+   "drop_1_in_20": 6092
+  },
+  "as_before": {
+   "card_pct": 87,
+   "stopped_pct": 11,
+   "drop_1_in_20": 4274
+  }
+ },
+ "BOOK-B": {
+  "past_trades": 2191,
+  "past_avg": 20.6,
+  "past_worst_drop": 3827,
+  "dead": {
+   "card_pct": 30,
+   "stopped_pct": 37,
+   "drop_1_in_20": 7781
+  },
+  "half": {
+   "card_pct": 59,
+   "stopped_pct": 16,
+   "drop_1_in_20": 5994
+  },
+  "as_before": {
+   "card_pct": 82,
+   "stopped_pct": 6,
+   "drop_1_in_20": 4747
+  }
+ },
+ "R7": {
+  "past_trades": 615,
+  "past_avg": 28.5,
+  "past_worst_drop": 3824,
+  "dead": {
+   "card_pct": 28,
+   "stopped_pct": 39,
+   "drop_1_in_20": 9747
+  },
+  "half": {
+   "card_pct": 58,
+   "stopped_pct": 16,
+   "drop_1_in_20": 7154
+  },
+  "as_before": {
+   "card_pct": 84,
+   "stopped_pct": 5,
+   "drop_1_in_20": 5312
+  }
+ },
+ "R1": {
+  "past_trades": 1186,
+  "past_avg": 19.7,
+  "past_worst_drop": 6556,
+  "dead": {
+   "card_pct": 25,
+   "stopped_pct": 26,
+   "drop_1_in_20": 9661
+  },
+  "half": {
+   "card_pct": 46,
+   "stopped_pct": 12,
+   "drop_1_in_20": 7701
+  },
+  "as_before": {
+   "card_pct": 69,
+   "stopped_pct": 5,
+   "drop_1_in_20": 6351
+  }
+ },
+ "MONDAY": {
+  "past_trades": 263,
+  "past_avg": 95.2,
+  "past_worst_drop": 4263,
+  "dead": {
+   "card_pct": 26,
+   "stopped_pct": 19,
+   "drop_1_in_20": 7291
+  },
+  "half": {
+   "card_pct": 51,
+   "stopped_pct": 7,
+   "drop_1_in_20": 5555
+  },
+  "as_before": {
+   "card_pct": 75,
+   "stopped_pct": 2,
+   "drop_1_in_20": 4416
+  }
+ },
+ "DAY20": {
+  "past_trades": 663,
+  "past_avg": 18.6,
+  "past_worst_drop": 4632,
+  "dead": {
+   "card_pct": 21,
+   "stopped_pct": 19,
+   "drop_1_in_20": 8034
+  },
+  "half": {
+   "card_pct": 39,
+   "stopped_pct": 8,
+   "drop_1_in_20": 6474
+  },
+  "as_before": {
+   "card_pct": 60,
+   "stopped_pct": 2,
+   "drop_1_in_20": 5187
+  }
+ },
+ "DIP": {
+  "past_trades": 182,
+  "past_avg": 50.8,
+  "past_worst_drop": 1131,
+  "dead": {
+   "card_pct": 5,
+   "stopped_pct": 95,
+   "drop_1_in_20": 8469
+  },
+  "half": {
+   "card_pct": 48,
+   "stopped_pct": 51,
+   "drop_1_in_20": 4338
+  },
+  "as_before": {
+   "card_pct": 95,
+   "stopped_pct": 5,
+   "drop_1_in_20": 2285
+  }
+ },
+ "all_dead": {
+  "rules": 7,
+  "at_least_one_card_pct": 72,
+  "cards_on_average": 1.5
+ },
+ "same_side_same_time_pct": {
+  "NOISE": {
+   "BOOK-C": 38,
+   "BOOK-B": 87,
+   "R7": 56,
+   "R1": 81,
+   "MONDAY": 9,
+   "DAY20": 35,
+   "DIP": 15
+  },
+  "BOOK-C": {
+   "NOISE": 51,
+   "BOOK-B": 97,
+   "R7": 39,
+   "R1": 69,
+   "MONDAY": 12,
+   "DAY20": 21,
+   "DIP": 15
+  },
+  "BOOK-B": {
+   "NOISE": 73,
+   "BOOK-C": 58,
+   "R7": 50,
+   "R1": 77,
+   "MONDAY": 10,
+   "DAY20": 31,
+   "DIP": 15
+  },
+  "R7": {
+   "NOISE": 75,
+   "BOOK-C": 43,
+   "BOOK-B": 84,
+   "R1": 80,
+   "MONDAY": 10,
+   "DAY20": 40,
+   "DIP": 22
+  },
+  "R1": {
+   "NOISE": 53,
+   "BOOK-C": 38,
+   "BOOK-B": 66,
+   "R7": 41,
+   "MONDAY": 10,
+   "DAY20": 33,
+   "DIP": 14
+  },
+  "MONDAY": {
+   "NOISE": 31,
+   "BOOK-C": 30,
+   "BOOK-B": 44,
+   "R7": 24,
+   "R1": 47,
+   "DAY20": 20,
+   "DIP": 9
+  },
+  "DAY20": {
+   "NOISE": 44,
+   "BOOK-C": 23,
+   "BOOK-B": 54,
+   "R7": 37,
+   "R1": 60,
+   "MONDAY": 9,
+   "DIP": 10
+  },
+  "DIP": {
+   "NOISE": 98,
+   "BOOK-C": 51,
+   "BOOK-B": 99,
+   "R7": 74,
+   "R1": 90,
+   "MONDAY": 13,
+   "DAY20": 37
+  }
+ },
+ "worth_how_many_separate_bets": 4.3
+}

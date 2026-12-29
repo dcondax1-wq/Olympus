@@ -43,17 +43,17 @@ def builder():
     check("a. _s keeps the meaning of < / > (under / over / >= / <=)", BL._s("body >= 0.8 ATR, <0.8, x > 2, a -> b") == "body ≥ 0.8 ATR, under 0.8, x over 2, a → b",
           BL._s("body >= 0.8 ATR, <0.8, x > 2, a -> b"))
     fw = {"fwd_from": "2026-11-23", "data_end": "2026-11-27", "forward_sessions": 5, "rules": {
-        "a": {"desc": "rule a", "bot": "LIT", "kind": "skip", "n": 15, "mean": 0.3, "sum": 4.5, "z": 0.2, "status": "watching",
+        "a": {"desc": "rule a", "bot": "LIT", "kind": "skip", "n": 230, "mean": 0.3, "sum": 69, "z": 0.2, "status": "watching",
               "band": {"n_bt": 254, "mu": 0.25, "sd": 1.0, "days": ["2021-11-01", "2026-11-20"]}},
-        "b": {"desc": "rule b", "bot": "-", "kind": "standalone", "n": 20, "mean": 0.5, "sum": 10, "z": 1.0, "status": "promote",
+        "b": {"desc": "rule b", "bot": "-", "kind": "standalone", "n": 250, "mean": 0.5, "sum": 125, "z": 1.0, "status": "promote",
               "band": {"n_bt": 50, "mu": 0.3, "sd": 1.0, "days": ["2021-11-01", "2026-11-20"]}},
         "c": {"desc": "rule c", "bot": "-", "kind": "standalone", "n": 0, "status": "error", "band": None}}}
     F = BL.forward_rows(fw)
     ids = [r["id"] for r in F["rules"]]
     a = F["rules"][ids.index("a")]
-    check("a. forward rows: closest first, progress n/20, the days-to-graduate estimate from its backtest pace", ids == ["b", "a", "c"]
-          and a["progress"] == 0.75 and a["need"] == 20 and a["eta_days"] is not None and 20 <= a["eta_days"] <= 30
-          and "5 more new trades" in a["word"] and "yes/no card" in F["rules"][0]["word"] and F["rules"][2]["word"].startswith("could not"), F)
+    check("a. forward rows: closest first, progress n/250, the days-to-graduate estimate from its backtest pace", ids == ["b", "a", "c"]
+          and a["progress"] == 0.92 and a["need"] == 250 and a["eta_days"] is not None and 95 <= a["eta_days"] <= 115
+          and "20 more new trades" in a["word"] and "yes/no card" in F["rules"][0]["word"] and F["rules"][2]["word"].startswith("could not"), F)
     d = BL.build()
     L = d.get("learning") or {}
     check("a. learn.json has the learning block (forward, idea mill, live vs twin, health, LIT funnel, order flow, next)",

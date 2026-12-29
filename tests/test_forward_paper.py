@@ -1,6 +1,6 @@
 """Forward-paper harness (tools/forward_paper.py, research/forward/DESIGN.md). Offline: fake rules, temp files, no data.
 
-  a. the bars: promote needs n >= 20, z >= -1 and sum > 0; demote at n >= 10 and z <= -2, or sum <= -8 R; else watching
+  a. the bars: promote = one look at trade 250, profit factor >= 1.10; demote at n >= 10 and z <= -2, or sum <= -8 R; else watching
   b. a run with fake rules: band from the backtest call, forward from FWD_FROM, events kept, a failing rule = status error
      (keeps its old numbers) while the others still score; bands reused unless the rule changed or --bands
   c. the journal: one line per rule per ISO week; a second run the same week replaces, never duplicates
@@ -40,12 +40,15 @@ def fake_rule(bt, fw, kind="standalone"):
 def main():
     band = {"mu": 0.2, "sd": 1.0}
     E = lambda vals: [{"v": v} for v in vals]  # noqa: E731
-    check("a. 19 good trades: still watching (n < 20)", FP.score(E([0.3] * 19), band)["status"] == "watching")
-    check("a. 20 trades inside the band, sum > 0: promote", FP.score(E([0.3] * 20), band)["status"] == "promote")
+    check("a. 20 good trades are not enough any more: watching", FP.score(E([0.3] * 20), band)["status"] == "watching")
+    mix = [1.2, -1.0] * 125                             # 250 trades, PF 1.20
+    check("a. 249 trades: still watching; the 250th: promote", FP.score(E(mix[:249]), band)["status"] == "watching" and FP.score(E(mix), band)["status"] == "promote")
+    check("a. 250 trades at PF 1.05: dropped, and 50 good trades later do not rescue it",
+          FP.score(E([1.05, -1.0] * 125), {"mu": 0.02, "sd": 1.0})["status"] == "demoted" == FP.score(E([1.05, -1.0] * 125 + [1.0] * 50), {"mu": 0.02, "sd": 1.0})["status"])
     s = FP.score(E([-0.45] * 10), band)
     check("a. 10 trades far below the band (z <= -2): demoted", s["status"] == "demoted" and s["z"] <= -2, s)
     check("a. sum <= -8R at any n: demoted", FP.score(E([-4.1, -4.0]), band)["status"] == "demoted")
-    check("a. 20 trades at -0.05 (z ~ -1.1): watching, not promoted", FP.score(E([-0.05] * 20), band)["status"] == "watching")
+    check("a. 20 trades at -0.05 (z ~ -1.1): watching", FP.score(E([-0.05] * 20), band)["status"] == "watching")
     check("a. no forward trades: watching, n 0", FP.score([], band) == {"n": 0, "mean": None, "sum": 0, "z": None, "status": "watching"})
 
     tmp = tempfile.mkdtemp()
@@ -86,7 +89,7 @@ def main():
            "atlas_s1_gate", "odr_quiet"}     # + day-1215-regime-trend 2026-12-15: the ODR + quiet overnight survivor (band 2024+, forward from 12-12); + big-regime2026 2026-11-26: the S1 forward hold-out (research/regime2026/DESIGN_forward.md)
     check("e. the 7 seed rules of DESIGN.md + atlas_s1_gate + odr_quiet are registered", ids == set(FP.RULES) and all(
         {"kind", "bot", "fn", "source", "desc", "code"} <= set(r) for r in FP.RULES.values()), set(FP.RULES))
-    check("e. promote / demote bars = DESIGN.md", (FP.PROMOTE_N, FP.PROMOTE_Z, FP.DEMOTE_N, FP.DEMOTE_Z, FP.DEMOTE_SUM) == (20, -1.0, 10, -2.0, -8.0)
+    check("e. promote / demote bars = DESIGN.md", (FP.FIRST_LOOK_N, FP.PROMOTE_N, FP.PROMOTE_PF, FP.DEMOTE_N, FP.DEMOTE_Z, FP.DEMOTE_SUM) == (60, 250, 1.10, 10, -2.0, -8.0)
           and FP.FWD_FROM == "2026-11-23")
     im = FP.ideamill_rules()
     check("e. idea mill adapter: only paper-gate ideas become rules (ids prefixed ideamill:)", all(k.startswith("ideamill:") for k in im), list(im)[:3])
