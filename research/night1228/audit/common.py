@@ -34,5 +34,6 @@ def stat(days,x,a,z,nd=None):
 def table(T,ti=4,to=2,spans=SP): return {n:stat([t['day'] for t in T],[usd(t,ti,to) for t in T],a,z) for n,a,z in spans if n in [s[0] for s in SP]}
 def show(name,S,spans=MAIN): print(f"{name:34s}",' | '.join(f"{s}: {S[s]['n']}t {S[s]['wk']}/wk {S[s]['net']:+,}$ {S[s]['mo']:+,}/mo PF {S[s]['pf']} win {S[s]['win']}" for s in spans))
 def save(name,o):
+    import fcntl; lk=open(os.path.join(H,'.lock'),'w'); fcntl.flock(lk,fcntl.LOCK_EX)     # scripts may run side by side
     p=os.path.join(H,'results.json'); R=json.load(open(p)) if os.path.exists(p) else {}
     R[name]=o; json.dump(R,open(p,'w'),indent=1,default=lambda v:v.item() if hasattr(v,'item') else str(v))
