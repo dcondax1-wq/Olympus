@@ -3,14 +3,14 @@ tags:
   - zeus/datahubs
   - data/market
 type: "data-category"
-hubs: 52
-live: 52
+hubs: 56
+live: 56
 ---
 
 # Data: The market
 
 > [!abstract] NQ, volatility, rates and events, in 3D
-> 52 hubs: 52 live, 0 partly, 0 waiting.
+> 56 hubs: 56 live, 0 partly, 0 waiting.
 
 | Hub | What it shows | State | What it waits for |
 |---|---|---|---|
@@ -66,6 +66,10 @@ live: 52
 | [Tide of money](https://dcondax1-wq.github.io/renaissance/hub.html?id=tide) | Fed balance sheet and Treasury cash against the Nasdaq | live | - |
 | [The shopper](https://dcondax1-wq.github.io/renaissance/hub.html?id=wallet) | Saving, card debt, late payments and sales in America | live | - |
 | [World clock](https://dcondax1-wq.github.io/renaissance/hub.html?id=worldclock) | 24 hours of world sessions, and who moves NQ when | live | - |
+| [Bitcoin clock](https://dcondax1-wq.github.io/renaissance/hub.html?id=btcclock) | Which hour, weekday and big move matters, with luck marked | live | - |
+| [Money soon](https://dcondax1-wq.github.io/renaissance/hub.html?id=cash) | Real ways to get cash in 7, 30 and 60 days | live | - |
+| [The pull](https://dcondax1-wq.github.io/renaissance/hub.html?id=metals) | Gold, oil and copper, and how hard the funds lean on each | live | - |
+| [Small accounts](https://dcondax1-wq.github.io/renaissance/hub.html?id=smallacct) | One dollar into each small account, and what comes back | live | - |
 
 Next to: [[Data Across everything]], [[Data Knowledge]], [[Data Trading]]
 
