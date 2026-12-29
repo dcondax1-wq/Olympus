@@ -66,8 +66,8 @@ if __name__ == "__main__":
         s = stats(m, tr); _, va = daily(m, tr); last = max(t["d"] for t in tr); qd = (dd <= last)
         op = lambda bk: sum(any(t["s"] != u["s"] and t["a"] < m.T[u["x"]] and m.T[u["e"]] < t["z"] for u in R_[bk].get(t["d"], [])) for t in tr)
         R_ = {}
-        for bk in ("B3", "N3"):
+        for bk in ("B3", "N3", "B2"):
             g = {}; [g.setdefault(u["d"], []).append(u) for u in trades(BOOKS[bk])]; R_[bk] = g
-        OUT.setdefault("ref", {})[nm] = dict(stats=s, last=ds(last), corr_b3=float(np.corrcoef(va[qd], vb[qd])[0, 1]), corr_n3=float(np.corrcoef(va[qd], vn[qd])[0, 1]), opp_b3=op("B3"), opp_n3=op("N3"), n=len(tr))
-        print(f"  {nm} to {ds(last)}: 2021-25 {s['2021-25']['net']:+,} ({s['2021-25']['mo']:+}/mo, {s['2021-25']['wk']}/wk)  2026 {s['2026']['net']:+,}; daily corr with B3 {OUT['ref'][nm]['corr_b3']:.2f}, N3 {OUT['ref'][nm]['corr_n3']:.2f}; opposite at once: B3 {op('B3')}, N3 {op('N3')} of {len(tr)} trades")
+        OUT.setdefault("ref", {})[nm] = dict(stats=s, last=ds(last), corr_b3=float(np.corrcoef(va[qd], vb[qd])[0, 1]), corr_n3=float(np.corrcoef(va[qd], vn[qd])[0, 1]), opp_b3=op("B3"), opp_n3=op("N3"), opp_b2=op("B2"), n=len(tr))
+        print(f"  {nm} to {ds(last)}: 2021-25 {s['2021-25']['net']:+,} ({s['2021-25']['mo']:+}/mo, {s['2021-25']['wk']}/wk)  2026 {s['2026']['net']:+,}; daily corr with B3 {OUT['ref'][nm]['corr_b3']:.2f}, N3 {OUT['ref'][nm]['corr_n3']:.2f}; opposite at once: B3 {op('B3')}, N3 {op('N3')}, B2 {op('B2')} of {len(tr)} trades")
     json.dump(OUT, open(os.path.join(HERE, "stage5.json"), "w"), indent=1, default=float)

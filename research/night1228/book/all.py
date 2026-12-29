@@ -1,4 +1,4 @@
-"""One command reruns the lane: python -X utf8 research/night1228/book/all.py   (about 2 minutes) -> results.json, trades_B3.csv, trades_N3.csv, trades_PAIR.csv, forward.json"""
+"""One command reruns the lane: python -X utf8 research/night1228/book/all.py   (about 2 minutes) -> results.json, trades_B3.csv, trades_N3.csv, trades_B2.csv, trades_PAIR.csv, forward.json"""
 import csv, json, os, pickle, subprocess, sys
 H = os.path.dirname(os.path.abspath(__file__))
 go = lambda *f: [p.wait() for p in [subprocess.Popen([sys.executable, "-X", "utf8", os.path.join(H, x)], cwd=H, stdout=open(os.path.join(H, x[:-3] + ".log"), "w")) for x in f]]
@@ -6,7 +6,7 @@ bad = go("run.py") + go("real.py", "check.py", "acct_check.py") + go("accts.py",
 if any(bad): sys.exit(f"a stage failed: {bad}")
 from engine import *
 m = Mkt(); R = pickle.load(open(os.path.join(H, "cache.pkl"), "rb")); et = lambda i: dt.datetime.fromtimestamp(int(m.T[i]), NY).strftime("%Y-%m-%d %H:%M")
-for b, mem in (("B3", ["O5", "IBX", "OD"]), ("N3", ["O5", "IBX", "NOISE"]), ("PAIR", ["NOISE", "IBX"])):
+for b, mem in (("B3", ["O5", "IBX", "OD"]), ("N3", ["O5", "IBX", "NOISE"]), ("B2", ["O5", "IBX"]), ("PAIR", ["NOISE", "IBX"])):
     tk, _, _ = book(m, [t for r in mem for t in R[r]])
     with open(os.path.join(H, f"trades_{b}.csv"), "w", newline="") as f:
         w = csv.writer(f); w.writerow("rule,time_in_et,time_out_et,side,price_in,stop,price_out,exit,usd_1mnq".split(","))

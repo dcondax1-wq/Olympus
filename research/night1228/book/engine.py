@@ -69,8 +69,9 @@ class Mkt:
 
 
 def news():
-    with open(os.path.join(ROOT, "data", "news", "events.csv"), encoding="utf-8") as f:
-        return {dn(r["date"]) for r in csv.DictReader(f) if r["impact"] == "high"}
+    """Fed decision, CPI and jobs days only, Oct 2021 - Dec 2027 (own list: data/news/events.csv lacks 49 of them and marks others high, see PREREG Addendum 2)"""
+    with open(os.path.join(HERE, "news_days.csv"), encoding="utf-8") as f:
+        return {dn(r["date"]) for r in csv.DictReader(f)}
 
 
 NEWS = news()

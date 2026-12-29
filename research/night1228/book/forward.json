@@ -5,21 +5,7 @@
  "through": "2026-12-22",
  "sessions": 0,
  "books": {
-  "B3": {
-   "rules": [
-    "O5",
-    "IBX",
-    "OD"
-   ],
-   "n": 0,
-   "wins": 0,
-   "net": 0.0,
-   "drawdown": -0.0,
-   "kill": -3950.0,
-   "status": "RUNNING",
-   "trades": []
-  },
-  "N3": {
+  "B": {
    "rules": [
     "O5",
     "IBX",
@@ -30,6 +16,33 @@
    "net": 0.0,
    "drawdown": -0.0,
    "kill": -4400.0,
+   "status": "RUNNING",
+   "trades": []
+  },
+  "C": {
+   "rules": [
+    "O5",
+    "IBX"
+   ],
+   "n": 0,
+   "wins": 0,
+   "net": 0.0,
+   "drawdown": -0.0,
+   "kill": -3700.0,
+   "status": "RUNNING",
+   "trades": []
+  },
+  "A": {
+   "rules": [
+    "O5",
+    "IBX",
+    "OD"
+   ],
+   "n": 0,
+   "wins": 0,
+   "net": 0.0,
+   "drawdown": -0.0,
+   "kill": -3950.0,
    "status": "RUNNING",
    "trades": []
   }
