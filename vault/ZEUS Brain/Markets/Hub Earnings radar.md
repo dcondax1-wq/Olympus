@@ -29,6 +29,6 @@ date: "2026-12-28"
 > [!info] Headline
 > These 8 companies are about 39% of the NQ; next up MSFT, META, TSLA around Jan 27 (in 30 days, expected), and NQ moves about 1.4x a normal night the day after one of their reports.
 
-_As of 2026-12-28T21:15:37-05:00._
+_As of 2026-12-28T21:49:19-05:00._
 
 Back to [[ZEUS Markets]] · [[ZEUS Home]]

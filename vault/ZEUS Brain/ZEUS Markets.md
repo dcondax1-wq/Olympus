@@ -22,10 +22,10 @@ type: "markets"
 
 ## The Data hubs (what each learned)
 
-- [[Hub News reactions|News reactions]] (as of 2026-12-27)
+- [[Hub News reactions|News reactions]] (as of 2026-12-28)
 - [[Hub Liquidity map|Liquidity map]] (as of 2026-12-23)
-- [[Hub Gamma field|Gamma field]] (as of 2026-12-24)
-- [[Hub Twins (trade memory)|Twins (trade memory)]] (as of 2026-12-27)
+- [[Hub Gamma field|Gamma field]] (as of 2026-12-28)
+- [[Hub Twins (trade memory)|Twins (trade memory)]] (as of 2026-12-28)
 - [[Hub Twin days|Twin days]] (as of 2026-12-23)
 - [[Hub Day plan|Day plan]] (as of 2026-12-23)
 - [[Hub Grades (how the hubs did)|Grades (how the hubs did)]] (as of 2026-12-22)

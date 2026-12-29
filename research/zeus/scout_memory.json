@@ -377,8 +377,8 @@
    "d": "2026-12-28",
    "k": "trading",
    "src": "RISK GAUGE",
-   "t": "The risk gauge reads 93 of 100: risk-on (VIX term ratio 0.82).",
-   "v": "93"
+   "t": "The risk gauge reads 82 of 100: risk-on (VIX term ratio 0.84).",
+   "v": "82"
   },
   "googl-2026-09-30-eps": {
    "id": "googl-2026-09-30-eps",
@@ -566,7 +566,7 @@
    "d": "2026-12-19",
    "k": "trading",
    "src": "NQ WEEK",
-   "t": "Volatility sets the day: with VXN at 20.1 (Dec 24 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
+   "t": "Volatility sets the day: with VXN at 21.0 (Dec 28 close), NQ's next day has averaged about 460 points of range at today's price (under 18: 340; above 25: 800).",
    "v": "460"
   },
   "nq-week-2026-12-18": {
