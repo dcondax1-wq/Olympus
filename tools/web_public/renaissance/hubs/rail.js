@@ -22,5 +22,5 @@ export async function rail() {
   nav.replaceChildren(back, star, ...(more ? [more] : []), el('a', { class: 'hub-next', href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7')));
   const soon = () => { for (const h of [p.next, p.prev]) if (/^hubs\//.test(h.href)) new Image().src = new URL('poster-' + h.href.split('/').pop().replace('.html', '.jpg'), import.meta.url).href; }; setTimeout(soon, 4000);      // the next picture is here before he goes
   D.head.append(css);
-  const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) w.textContent = `${p.shelf}, ${p.k} of ${p.n}`;
+  const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) { const age = w.querySelector('.hub-strip'); w.textContent = `${p.shelf}, ${p.k} of ${p.n}`; if (age) w.append(age); }      // the Scout's age line lives in the same box
 }

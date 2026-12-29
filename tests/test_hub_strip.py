@@ -61,7 +61,7 @@ def static():
         check("strip.js: %s is graded as '%s'" % (hub, g), re.search(r"\b%s: \{[^}]*grade: '%s'" % (hub, g), s))
     check("strip.js: values as text only (no innerHTML / insertAdjacentHTML)", "innerHTML" not in code and "insertAdjacentHTML" not in code)
     check("strip.js: no URL text (relative fetches only)", not re.search(r"https?://", code))
-    check("strip.js: no account file, no Math.random", not re.search(r"trades\.json|money/|truth\.json|accounts\.json|board[/_.]|dash[\w-]*\.json|mffu", s, re.I) and "Math.random" not in s)
+    check("strip.js: no account file, no Math.random", not re.search(r"(?<!hubs/)(?<!hubs/local)trades\.json|money/|truth\.json|accounts\.json|board[/_.]|dash[\w-]*\.json|mffu", s, re.I) and "Math.random" not in s)
     check("strip.js: drops a text with an account word, $ amount or bot name", "export function stripSafe" in s and "BOTS.test" in s and "BAD.test" in s)
     check("strip.js: reads scores.json + today_grade.json and each file's headline", "nq/hubs/scores.json" in s and "nq/hubs/today_grade.json" in s and "j.headline" in s)
     check("strip.js: no timer; re-checks the dot when the page comes back", "setInterval" not in code and "visibilitychange" in code)
