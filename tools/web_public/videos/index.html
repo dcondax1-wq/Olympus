@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme-default="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch the videos</title>
+<meta name="description" content="Google's AI watches public trading videos and writes down the exact rules.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<script src="../renaissance/theme.js?v=18"></script>
+<link rel="preload" href="../deepfield/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="videos.css?v=1">
+</head>
+<body>
+<main>
+<a class="back" href="../renaissance/home.html" data-ag-nonav>Home</a>
+<h1>Watch the videos</h1>
+<p class="lead" id="lead">Google watches all <span id="total">34</span> LIT videos and writes down the rules. Free, up to 8 hours of video a day.</p>
+
+<form id="keyform" autocomplete="off">
+<label for="key">Your Google key</label>
+<div class="row"><input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Paste it here"><button type="submit" id="save">Start</button></div>
+<p class="hint">No key yet? <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Get one free from Google</a>, tap Create API key, copy it, come back. It stays on this device and only goes to Google.</p>
+</form>
+<p class="hint" id="keyok" hidden>Key saved on this device. <button type="button" class="link" id="forget">Remove it</button></p>
+
+<button type="button" id="go" class="big" hidden>Watch the videos</button>
+<p id="say" role="status" aria-live="polite"></p>
+<div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="34" aria-valuenow="0" aria-label="Videos watched"><i id="fill"></i></div>
+
+<section id="done" hidden>
+<button type="button" id="copy" class="big">Copy the answers</button>
+<p class="hint">Then paste them in your chat with Claude. <button type="button" class="link" id="file">Save as a file instead</button></p>
+<textarea id="out" readonly hidden aria-label="The answers"></textarea>
+</section>
+
+<ol id="list"></ol>
+</main>
+<noscript>This page needs JavaScript.</noscript>
+<script type="module" src="videos.js?v=1"></script>
+</body>
+</html>

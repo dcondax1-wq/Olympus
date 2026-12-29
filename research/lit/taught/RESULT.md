@@ -37,7 +37,7 @@ $250 was our own yardstick. No LIT source we read names a dollar amount; the one
 - 0 of 24 PASS. Best: V3 with the stop moved to entry at 1R, positive in all three spans (+45 / +11 / +17 a month) but luck 33%: NOT PROVEN.
 - Setups with more LIT confirmations did not do better in V1 (0 / 1 / 2 confirmations: +0.13R / -0.05R / -0.11R).
 - The size only scales the result. What has to change is which trades are taken, so the next step is the teachers' own words.
-- `watch.py`: Google's Gemini takes public YouTube links itself (free, 8 hours of video a day). Built, tried on a stand-in, waits for the owner's free key as a Network secret. It asks every video the same 12 things, risk per trade and every worked trade included. The next test is written from those answers, once.
+- `watch.py`: Google's Gemini takes public YouTube links itself (free, 8 hours of video a day). Built, tried on a stand-in, waits for the owner's free key (his own page `tools/web_public/videos/` does the same from his phone or Mac, no cloud setting needed). It asks every video the same 12 things, risk per trade and every worked trade included. The next test is written from those answers, once.
 
 ## Limits (honest)
 - **The videos were not watched.** YouTube asks this machine to prove it is not a robot, and that is not worked around. 34 LIT videos listed (`VIDEOS.md`); the words of one were readable on another site (JeaFx masterclass: a zone with equal highs or an unfilled gap behind it is bait; no sizes, times or results given). The rest comes from the authors' public tools, checklists, outlines, articles and the study-group notes.

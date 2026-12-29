@@ -1,0 +1,155 @@
+{
+ "ask": "Watch the whole video, picture and sound. I want the trading method LIT (Liquidity Inducement Theorem) as exact rules, not a summary. Answer only with one JSON object with these keys: build_up: what counts as build-up / accumulation / liquidity; inducement: what counts as inducement, how big, how fast, which levels; break: which chart and what exactly confirms the real break (R-BoS) and what is a fake one; entry: where exactly the entry is and on which chart; stop: where the stop is; target: where the target is, partial closes, when the stop is moved; risk: how much is risked per trade, in percent or money, and whether it changes from trade to trade; hours: which hours or sessions, converted to New York time, with the time zone used on screen; no_trade: when they do NOT trade; results: results shown: number of trades, win rate, dates, account; or 'not said'; market: market and chart sizes shown; examples: list of every worked trade: {time in video, market, date if visible, side, entry, stop, target, outcome, live or after the fact}. Use short plain English, quote every number exactly, add the time in the video (MM:SS) after each fact, and write 'not said' when the video does not say it. Never fill a gap from your own knowledge.",
+ "fields": [
+  "build_up",
+  "inducement",
+  "break",
+  "entry",
+  "stop",
+  "target",
+  "risk",
+  "hours",
+  "no_trade",
+  "results",
+  "market",
+  "examples"
+ ],
+ "videos": [
+  {
+   "id": "3gOfztQLpgo",
+   "title": "Liquidity Inducement Trading Strategy (step by step full course)"
+  },
+  {
+   "id": "m_eEd4oRwFk",
+   "title": "Free Liquidity Inducement Trading Course #1"
+  },
+  {
+   "id": "tExWNVdnpTE",
+   "title": "Liquidity Inducement theorem - LIT Explained"
+  },
+  {
+   "id": "MtRAiedFbZ0",
+   "title": "What is Liquidity Inducement? - LIT Trading Explained"
+  },
+  {
+   "id": "wiTeIkJKCUU",
+   "title": "Liquidity Inducement Theorem"
+  },
+  {
+   "id": "ilphv84lT4E",
+   "title": "LIQUIDITY INDUCEMENT THEOREM"
+  },
+  {
+   "id": "oMpDKxtmdRo",
+   "title": "HOW TO TRADE LIQUIDITY INDUCEMENT Theorem LIT WWA"
+  },
+  {
+   "id": "0l1XaZYvfGk",
+   "title": "The Liquidity Inducement [LIT] Template & Cycles"
+  },
+  {
+   "id": "yWNXsSDWBkE",
+   "title": "Smart Money Traps and AMD + LIT cycle for entries"
+  },
+  {
+   "id": "8Wa3hoGZ9eg",
+   "title": "How to use Daily Cycle combined with Liquidity Inducements"
+  },
+  {
+   "id": "8pfg_VPnkzk",
+   "title": "LIT TRADING and Daily Cycle of PRICE"
+  },
+  {
+   "id": "tcvduMxlksU",
+   "title": "LIT Introduction - BootCamp Ep 1"
+  },
+  {
+   "id": "vACiPd66__k",
+   "title": "ENIGMA Bootcamp Ep2"
+  },
+  {
+   "id": "3dk81duENJY",
+   "title": "LIT - Identifying Liquidity - ENIGMA Bootcamp Ep3"
+  },
+  {
+   "id": "hppzds3mtTU",
+   "title": "LIT - The force behind the market - ENIGMA Bootcamp Ep5"
+  },
+  {
+   "id": "v0H0bEpjBD0",
+   "title": "5.2 Oferta y demanda - REIM FX - LIT (Spanish)"
+  },
+  {
+   "id": "PPrzNTzGNCc",
+   "title": "LIT EN Español, máster en liquidez recap (Spanish)"
+  },
+  {
+   "id": "pLPeQvtMZgo",
+   "title": "CICLO DIARIO - Liquidity Inducement Theorem (Spanish)"
+  },
+  {
+   "id": "VQOlfI2CkbU",
+   "title": "Teorema de Induccion de Liquidez - Un dia de trading (Spanish)"
+  },
+  {
+   "id": "dPTVVg0fRt0",
+   "title": "LIT (Teorema de liquidez e inducción) (Spanish)"
+  },
+  {
+   "id": "kKrrHYY8dHQ",
+   "title": "Curso SMC+LIT Teorema de Inducción Ep 3 Parte 2 (Spanish)"
+  },
+  {
+   "id": "haaogmwFt6k",
+   "title": "Entradas de Precisión SMC+LIT (Spanish)"
+  },
+  {
+   "id": "o4xrMJJuVaA",
+   "title": "Ejemplos de Trades usando LIT (Spanish)"
+  },
+  {
+   "id": "_Cd2ngysTqU",
+   "title": "Nasdaquistan no perdona: a week of NQ read with LIT and AMD (Spanish)"
+  },
+  {
+   "id": "j_EHETzy33o",
+   "title": "Liquidity Inducement Theory price daily cycles, phantom LIT (1)"
+  },
+  {
+   "id": "J8pFGhSgbAA",
+   "title": "Liquidity Inducement Theory price daily cycles, phantom LIT (2)"
+  },
+  {
+   "id": "qGK4XdWlx68",
+   "title": "Forex Liquidity Inducement Theorem: why trendlines make you lose"
+  },
+  {
+   "id": "-9oIz98IU70",
+   "title": "Best Liquidity Inducement Trading Strategy"
+  },
+  {
+   "id": "nudje7WT-Vs",
+   "title": "Liquidity Inducement Masterclass (JeaFx) - words read"
+  },
+  {
+   "id": "W400kJk-V1M",
+   "title": "Liquidity Inducement: stop trading double tops and bottoms"
+  },
+  {
+   "id": "WNRhpXujbOw",
+   "title": "Quick Tips: Inducement of Liquidity"
+  },
+  {
+   "id": "a2hd_xxh6io",
+   "title": "Liquidity & Inducement Trap: why your trades get stopped out"
+  },
+  {
+   "id": "cocIlnC00Yg",
+   "title": "Como Evitar las Trampas Smart Money (Spanish)"
+  },
+  {
+   "id": "Gmoe69c09-4",
+   "title": "ICT Liquidity Block & Inducement tested on 5 months of gold"
+  }
+ ]
+}
