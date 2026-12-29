@@ -69,6 +69,11 @@ o.none = [due(L(['b1', 'none', '2026-12-29T15:00:00Z']), {}), due(L(['b1', 'none
 o.tries = [word(L(['b1', 'none', '2026-12-21T15:00:00Z'], ['b1', 'none', '2026-12-24T15:00:00Z'])), word(L(['b1', 'none', '2026-12-21T15:00:00Z'], ['b1', 'none', '2026-12-24T15:00:00Z'], ['b1', 'none', '2026-12-28T15:00:00Z'])), word(L(['b1', 'none', '2026-12-29T15:00:00Z']))];
 o.order = due(L(['d1', 'show', '2026-12-29T15:00:00Z'], ['a1', 'later', '2026-12-28T15:00:00Z']), {});
 o.play = C.plan(S, L(['d1', 'later', '2026-12-28T15:00:00Z'], ['b1', 'visit', '2026-12-28T15:01:00Z', '2026-12-31'], ['a1', 'none', '2026-12-29T15:00:00Z']), {}, NOW, TRY).play.map((s) => s.id + ':' + s.st.word);
+const S2 = C.parseList('Beta Roofs, Urbana, (301) 555-0142\nNew Fake, Frederick'), car = (st, m = {}) => C.carry(S2, st, m, NOW, TRY).map((s) => [s.id.replace(/^own-/, ''), s.name, s.phone, C.standing(s, st.log, m[s.id], NOW, TRY).word].join('|'));
+const LN = (...e) => ({ log: e.map(([id, n, w, k, t, d]) => ({ id, n, w, k, t: T(t), d })) });
+o.carry = [car(LN()), car(LN(['b1', 'BETA roofs', 'Urbana', 'later', '2026-12-29T15:00:00Z'], ['z1', 'Zeta Fake', 'Urbana', 'visit', '2026-12-29T15:00:00Z', '2026-12-30'], ['y1', 'Gone Fake', '', 'no', '2026-12-28T15:00:00Z']), { z1: { s: 'interested', p: '+12405550199' } }),
+  car(LN(), { b1: { s: 'dnc', n: 'Beta Roofs' }, q1: { s: 'called', n: 'Other Page Fake' } }), car(LN(['b1', 'Beta Roofs', 'Hagerstown', 'none', '2026-12-29T15:00:00Z'])).length];
+const year = LN(...Array.from({ length: 4000 }, (_, i) => ['m' + i % 1500, 'M', '', 'none', new Date(T('2026-01-02T15:00:00Z') + i * 71e5).toISOString()])), t0 = performance.now(); for (let i = 0; i < 6; i++) { C.numbers(year, NOW); C.roof(year, NOW, 200); } C.carry(S, year, {}, NOW, TRY); o.year = Math.round(performance.now() - t0);
 o.visit = [word(L(['b1', 'show', '2026-12-29T15:00:00Z'], ['b1', 'visit', '2026-12-29T15:01:00Z', '2026-12-30'])), due(L(['b1', 'visit', '2026-12-28T15:01:00Z', '2026-12-29']), {})[0], due(L(['b1', 'visit', '2026-12-28T15:01:00Z', 'junk']), {})[0]];
 o.sent = [due(L(['d1', 'sent', '2026-12-29T15:00:00Z']), {}), due(L(['d1', 'sent', '2026-12-24T15:00:00Z']), {})];
 o.no = [due(L(['b1', 'no', '2026-12-01T15:00:00Z']), {}), due({}, { b1: { s: 'dnc' }, a1: { s: 'notinterested' } })];
@@ -113,6 +118,8 @@ def core():
     check("b. the third try is the last one", o["tries"] == ["Try 3 of 3", "Three tries, no answer", "Try again Monday"], o["tries"])
     check("b. who wants to see it comes first, then the call back, then the new ones", o["order"] == ["d1:book", "a1:back", "b1:new"], o["order"])
     check("b. a visit waits for its day and is first in line on it", o["visit"] == ["Visit tomorrow", "b1:visit", "b1:visit"], o["visit"])
+    check("b. a new call sheet keeps who he already tried or promised, with their number; a no stays a no under another id; a namesake in another town is another shop", o["carry"][0] == ["betaroofs3015550142|Beta Roofs|3015550142|Not called yet", "newfakefrederick|New Fake||Not called yet"] and o["carry"][1] == ["b1|Beta Roofs|3015550142|Call back tomorrow", "newfakefrederick|New Fake||Not called yet", "z1|Zeta Fake|2405550199|Visit tomorrow"] and o["carry"][2][0] == "b1|Beta Roofs|3015550142|Said no" and len(o["carry"][2]) == 2 and o["carry"][3] == 3, o["carry"])
+    check("b. a year of calls (4,000) is still quick to count", o["year"] < 1500, o["year"])
     check("b. who he is talking to: call-backs and visits only, the nearest day first", o["play"] == ["d1:Call back", "b1:Visit Thursday"], o["play"])
     check("b. after he showed it: quiet for two working days, then ask for the yes, first in line", o["sent"][0] == ["b1:new", "a1:new"] and o["sent"][1][0] == "d1:ask", o["sent"])
     check("b. a no and a do-not-call are never shown again", o["no"] == [["a1:new", "d1:new"], ["d1:new"]], o["no"])

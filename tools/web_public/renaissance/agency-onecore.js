@@ -16,7 +16,9 @@ export const plural = (n, one, many) => n.toLocaleString('en-US') + ' ' + (n ===
 
 // ---------------------------------------------------------------------------------------------- days, in Maryland
 const DTF = new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
-export function local(ms) { const p = {}; for (const x of DTF.formatToParts(new Date(ms))) p[x.type] = x.value; return { day: p.year + '-' + p.month + '-' + p.day, min: (+p.hour % 24) * 60 + +p.minute }; }
+const SEEN = new Map();      // the phone's calendar is slow and a year of calls is thousands of dates: each minute is looked up once
+export function local(ms) { const k = Math.floor(ms / 6e4); let r = SEEN.get(k); if (!r) { if (SEEN.size > 2e4) SEEN.clear(); SEEN.set(k, r = look(ms)); } return { ...r }; }
+function look(ms) { const p = {}; for (const x of DTF.formatToParts(new Date(ms))) p[x.type] = x.value; return { day: p.year + '-' + p.month + '-' + p.day, min: (+p.hour % 24) * 60 + +p.minute }; }
 export const wd = (day) => new Date(day + 'T12:00:00Z').getUTCDay();     // 0 = Sunday
 export const plusDays = (day, n) => new Date(Date.parse(day + 'T12:00:00Z') + n * DAY).toISOString().slice(0, 10);
 const OFF = /-(?:01-01|07-04|12-25)$/, free = (day) => wd(day) % 6 === 0 || OFF.test(day);      // weekends and the three fixed holidays: nobody is called or visited
@@ -35,7 +37,7 @@ export function add(state, shop, k, t, d) { const s = parseLog(state); if (KINDS
 export function undo(state) { const s = parseLog(state); s.log.pop(); return s; }
 
 /** the calls in the log. One call can have two answers ("wants to see it", then "signed" a minute later): what follows a look on the same day is the same call */
-const callsOf = (log) => log.filter((e, i) => { if (!CALLS.includes(e.k)) return false; const b = log.slice(0, i).reverse().find((x) => x.id === e.id); return !(b && ['show', 'visit', 'sent'].includes(b.k) && local(b.t).day === local(e.t).day); });
+const callsOf = (log) => { const last = new Map(); return log.filter((e) => { const b = last.get(e.id); last.set(e.id, e); return CALLS.includes(e.k) && !(b && ['show', 'visit', 'sent'].includes(b.k) && local(b.t).day === local(e.t).day); }); };
 /** the real numbers, counted from his own log; clients never fewer than the bot's file says have paid */
 export function numbers(state, now, paid = 0) {
   const { log } = parseLog(state), today = local(now).day, calls = callsOf(log), ids = (f) => new Set(log.filter(f).map((e) => e.id)).size;
@@ -44,7 +46,7 @@ export function numbers(state, now, paid = 0) {
 /** the roof: one shingle a call since the last client, `total` calls to the ridge. n = shingles that lie there, n0 = those from before today, full = the ridge is reached.
  *  A signed client finishes the roof whatever the count; the next call starts the next one. */
 export function roof(state, now, total) {
-  const { log } = parseLog(state), today = local(now).day, won = log.map((e) => e.k).lastIndexOf('yes'), calls = callsOf(log).filter((e) => log.indexOf(e) > won), n = calls.length;
+  const { log } = parseLog(state), today = local(now).day, won = log.map((e) => e.k).lastIndexOf('yes'), after = new Set(log.slice(won + 1)), calls = callsOf(log).filter((e) => after.has(e)), n = calls.length;
   if (!n) return { n: won >= 0 ? total : 0, n0: won >= 0 ? total : 0, full: won >= 0 };
   const k = ((n - 1) % total) + 1; return { n: k, n0: Math.max(0, k - calls.filter((e) => local(e.t).day === today).length), full: k === total };
 }
@@ -107,6 +109,18 @@ export function standing(shop, log, mark, now, days = [0, 3, 7]) {
   if (tries >= days.length) return { do: 'stop', word: `${['No', 'One', 'Two', 'Three', 'Four', 'Five'][tries] || tries} tries, no answer` };        // the kit's rule: three tries, day 0, 3 and 7, then never again
   const first = mine.find((e) => e.k === 'none'), lastDay = local(lastT).day; let next = plusDays(first ? local(first.t).day : lastDay, days[tries]); if (next <= lastDay) next = plusDays(lastDay, 1); while (free(next)) next = plusDays(next, 1);
   return wait(next, 'Try again', { rank: 4, word: `Try ${tries + 1} of ${days.length}`, since: lastDay, stage: 'again', n: tries + 1, of: days.length });
+}
+const key = (t) => str(t, 100).toLowerCase().replace(/[^a-z0-9]+/g, '');
+/** A new call sheet takes the place of the old one. Whoever he already tried, called or promised a visit stays, with what he logged, and a shop that comes
+ *  back under another id (the bot's file, then the private sheet) is still the same shop: a "no" or "never call" said once holds. */
+export function carry(shops, state, marks, now, days) {
+  const { log } = parseLog(state), M = isObj(marks) ? marks : {}, have = new Set(shops.map((s) => s.id)), old = new Map(), by = new Map();
+  for (const [id, m] of Object.entries(M)) if (!have.has(id) && ID.test(id) && isObj(m) && str(m.n)) old.set(id, { id, name: str(m.n, 100), town: '', log: 0 });
+  for (const e of log) if (e.n && !have.has(e.id)) old.set(e.id, { id: e.id, name: e.n, town: e.w, log: 1 });
+  for (const o of old.values()) { const k = key(o.name); if (k) by.set(k, [...(by.get(k) || []), o]); }
+  const known = new Set(log.map((e) => e.id)), out = shops.map((s) => { const o = !known.has(s.id) && !(isObj(M[s.id]) && M[s.id].s) && (by.get(key(s.name)) || []).find((x) => old.has(x.id) && (!x.town || !s.town || key(x.town) === key(s.town))); if (!o) return s; old.delete(o.id); return { ...s, id: o.id }; });
+  for (const o of old.values()) { const p = /^\+1(\d{10})$/.exec(isObj(M[o.id]) ? M[o.id].p : ''), s = { id: o.id, name: o.name, town: o.town, trade: '', site: '', web: '', phone: p ? p[1] : '', note: '', score: 0 }; if (o.log && standing(s, log, M[o.id], now, days).do !== 'stop') out.push(s); }
+  return out;
 }
 /** -> { due: the shops to call now, in order, all: every shop with its standing, play: who he is talking to, the nearest day first } */
 export function plan(shops, state, marks, now, days) {

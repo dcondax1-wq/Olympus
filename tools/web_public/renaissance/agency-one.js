@@ -34,8 +34,8 @@ function paintShop(from) {
   $('a1-prev').disabled = S.i <= 0; $('a1-next').disabled = S.i >= n - 1;
   if (S.nocheck) return put4('Stopped', 'Open it again', 'The do-not-call check did not load, so nobody is shown.', 'Try again');
   if (S.broken) return put4('Stopped', 'Check your do-not-call list', 'A saved list on this phone cannot be read, so nobody is shown until it is fixed.', 'See the list');
-  if (!s && S.shops.length) return put4('Nobody is due', 'You called everyone', 'The next ones come back on their own when a call is due.', 'See the list');
   if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `${C.plural(S.away, S.cfg.shop + ' is', S.cfg.shops + ' are')} ready. Their names and numbers are in the bot's private file, not on the website.`, 'Open the call sheet');
+  if (!s && S.shops.length) return put4('Nobody is due', 'You called everyone', 'The next ones come back on their own when a call is due.', 'See the list');
   if (!s) return put4('No list yet', 'Add your list', `Open the bot's call sheet or paste the ${S.cfg.shops} you want to call. They stay on this phone.`, 'Add your list');
   const K = { book: 'Wants to see it', visit: 'Show them today', ask: 'Ask for the yes', back: 'Call back', again: s.st.word };
   $('a1-k').textContent = K[s.st.stage] || (S.i === 0 ? 'Call first' : `${S.i + 1} of ${n}`);
@@ -51,9 +51,9 @@ const paid = () => Number(S.bot && S.bot.money && S.bot.money.clients) || 0;
 /** what lies there: { n, n0, goal }. The ridge is reached = every course is full */
 function laid() { const r = C.roof(S.state, now(), S.cfg.calls_per_client); return { n: r.full ? FULL : r.n, n0: r.full ? FULL : r.n0, goal: r.full ? 0 : S.cfg.day_goal, full: r.full, calls: r.n }; }
 function paintRoof(how) {
-  const r = laid(), n = C.numbers(S.state, now(), paid()), left = S.cfg.calls_per_client - r.calls, box = $('a1-roof');
+  const r = laid(), n = C.numbers(S.state, now(), paid()), left = S.cfg.calls_per_client - n.calls, box = $('a1-roof');
   box.style.setProperty('--laid', (r.n / FULL).toFixed(3)); box.setAttribute('aria-label', r.full ? 'The roof is finished.' : `The roof: ${r.calls} of ${S.cfg.calls_per_client} shingles, one for every call. ${n.today} of ${S.cfg.day_goal} today.`);
-  $('a1-ridge').textContent = `Goal: first client in ${C.plural(left, 'call')}`; $('a1-ridge').hidden = r.full || n.clients > 0 || r.n > FULL - 45;
+  $('a1-ridge').textContent = `Goal: first client in ${C.plural(left, 'call')}`; $('a1-ridge').hidden = left <= 0 || n.clients > 0 || r.n > FULL - 45;
   if (!roof) return; if (how === 'lay') { roof.set({ n0: r.n0, goal: r.goal }); roof.lay(r.n, () => tick(18)); } else if (how === 'finish') { roof.finish(1900, () => { roof.set({ n0: FULL, goal: 0 }); tick(24); }); } else roof.set({ n: r.n, n0: r.n0, goal: r.goal });
 }
 
@@ -150,7 +150,7 @@ function listSheet() {
   $('al-rows').replaceChildren(...rows); $('al-sub').textContent = S.all.length ? `${S.due.length} to call now, ${S.all.length} in all` : S.away ? `${S.away} names are on your private sheet` : 'Nobody on it yet';
   $('al-public').hidden = !S.own; $('al-file').parentElement.toggleAttribute('data-main', !S.shops.length); $('al-use').toggleAttribute('data-main', !!S.shops.length); $('al-err').textContent = ''; $('a1-list').showModal();
 }
-function useShops() { const own = C.cleanList(get(C.LIST_KEY)); S.own = own.length > 0; const all = S.own ? own : C.fromBot(S.bot, S.cfg); S.shops = all.filter((s) => !C.hidden(s)); S.away = all.length - S.shops.length; }
+function useShops() { const own = C.cleanList(get(C.LIST_KEY)); S.own = own.length > 0; const all = S.own ? own : C.fromBot(S.bot, S.cfg); const seen = all.filter((s) => !C.hidden(s)); S.away = all.length - seen.length; S.shops = C.carry(seen, S.state, marks(), now(), S.cfg.try_days); }
 
 // ---------------------------------------------------------------------------------------------- the finger: a tap on the name or the roof calls, a slide picks the next one
 function hand() {
