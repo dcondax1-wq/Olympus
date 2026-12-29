@@ -24,16 +24,17 @@ async function ctx(br, opt, theme) {
 const there = (p, ms) => p.waitForFunction(() => window.JARVIS_ANY && JARVIS_ANY.root && !JARVIS_ANY.root.host.hidden, null, { timeout: ms || 20000 });
 /* the controls the button lies over, worked out from their rectangles (not with the button's own way of looking) */
 const OVER = () => {
-  const h = JARVIS_ANY.root.host; if (h.hasAttribute('data-away') || getComputedStyle(JARVIS_ANY.root.querySelector('.b')).visibility === 'hidden') return null;   // the Planner hides him itself (wc.css) where its words are
-  const b = JARVIS_ANY.root.querySelector('.b').getBoundingClientRect(), out = [];
+  const h = JARVIS_ANY.root.host, own = JARVIS_ANY.root.querySelector('.b'), sit = document.querySelector('.hub-ask'), seat = sit && sit.offsetWidth && !own.offsetWidth ? sit : null;   // a data hub on a phone: he sits in its bottom line (rail.js)
+  if (!seat && h.hasAttribute('data-away') || getComputedStyle(JARVIS_ANY.root.querySelector('.b')).visibility === 'hidden') return null;   // the Planner hides him itself (wc.css) where its words are
+  const b = (seat || own).getBoundingClientRect(), out = [];
   const over = Math.round(b.right) - document.documentElement.clientWidth, tuck = innerWidth < 700 && over === 28;   // no spot without words on a phone: half of it off the edge
-  if ((over > 0 && !tuck) || b.bottom > innerHeight || b.left < 0 || b.width !== 56) out.push('off the screen');
+  if ((over > 0 && !tuck) || b.bottom > innerHeight || b.left < 0 || (seat ? b.width < 44 || b.height < 44 : b.width !== 56)) out.push('off the screen');
   document.querySelectorAll('a[href],button,input,select,textarea,summary,canvas,video,iframe,[role=button],[role=tab],[role=slider]').forEach((e) => {
-    if (e.closest('.hub-stage') || e.id === 'crawl') return;
+    if (e === seat || e.closest('.hub-stage') || e.id === 'crawl') return;
     const r = e.getBoundingClientRect(), x0 = Math.max(r.left, b.left), x1 = Math.min(r.right, b.right), y0 = Math.max(r.top, b.top), y1 = Math.min(r.bottom, b.bottom);
     if (x1 - x0 < 6 || y1 - y0 < 6) return;                                       // a graze of the round button's square corner
     if (e.tagName === 'A' && r.width >= 200 && r.height >= 84) return;            // a whole card that is a link: its empty edge
-    const top = document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2).find((n) => n !== h);
+    const top = document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2).find((n) => n !== h && !(seat && seat.contains(n)));
     if (top && (e === top || e.contains(top))) out.push(e.tagName + ' ' + (e.getAttribute('aria-label') || e.textContent).trim().slice(0, 30));
   });
   return out;

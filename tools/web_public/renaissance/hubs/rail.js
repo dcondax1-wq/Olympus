@@ -21,6 +21,17 @@ export async function rail() {
   const back = el('a', { class: 'hub-prev', href: go(p.prev), 'aria-label': `Back to ${p.prev.name}`, title: p.prev.name }, pic('M15 5l-7 7 7 7'));
   nav.replaceChildren(back, star, ...(more ? [more] : []), el('a', { class: 'hub-next', href: go(p.next) }, el('span', {}, p.next.name), pic('M9 5l7 7-7 7')));
   const soon = () => { for (const h of [p.next, p.prev]) if (/^hubs\//.test(h.href)) new Image().src = new URL('poster-' + h.href.split('/').pop().replace('.html', '.jpg'), import.meta.url).href; }; setTimeout(soon, 4000);      // the next picture is here before he goes
-  D.head.append(css);
+  D.head.append(css); seat(nav, more);
   const w = D.querySelector('.hub-where'); if (w && /Hub \d+/.test(w.textContent)) { const age = w.querySelector('.hub-strip'); w.textContent = `${p.shelf}, ${p.k} of ${p.n}`; if (age) w.append(age); }      // the Scout's age line lives in the same box
+}
+
+/* n2-looks-b: on a phone JARVIS sits in the bottom line beside More, never over the picture. The same small machine, the same sheet; the floating one rests */
+function seat(nav, more) {
+  if (D.body.classList.contains('hub-crawl')) return;      // the Scout has its own frame
+  let n = 0; const look = () => {
+    const J = window.JARVIS_ANY, M = window.JARVIS_MINI; if (!J || !J.root || !J.open || !M) { if (++n < 60) setTimeout(look, 300); return; }
+    const b = D.createElement('button'); b.type = 'button'; b.className = 'hub-ask'; b.setAttribute('aria-label', 'Ask JARVIS about this page'); b.setAttribute('aria-haspopup', 'dialog');
+    M.mount(b, { size: 34 }); b.addEventListener('click', () => J.root.querySelector('.b').click()); if (more) more.after(b); else nav.firstChild.after(b);
+    const st = D.createElement('style'); st.textContent = '@media (max-width: 899px) { .b { display: none !important; } }'; J.root.append(st);
+  }; look();
 }
