@@ -78,3 +78,14 @@ With noise27 rule P on the same account: pass %, trades a week, $ a month, daily
 ## Count of versions
 The code counts every version it runs and writes the number to results.json; the report prints it next to the picks.
 Not used: `data/GEX_1d.csv` holds S&P 500 cash closes from 2011, which could test the close-only rules on ten unseen years, but the owner's rule is futures data only.
+
+## Addendum 1 (2026-12-28 ~22:45 ET, after parts A, B and C were seen; written before the runs below)
+**The primary failed** (2026 H2 -$7,535, 2026 -$1,162, slide p 0.29): verdict NO, final. All seven fades failed too.
+One of the ten, IBS < 0.2 in form M, made money in 2021-25, 2026 H1 and 2026 H2, as did all five thresholds. **Looking at it now is post hoc.** The best label it can earn tonight
+is LEAD FOR PAPER, never candidate, and the threshold stays at the published 0.20 (0.25 looked better; it is not taken). For it beforehand: it was the nearest miss of 2026-12-07,
+and outside work finds the long side alive after 2013 and the short side dead (quantpedia.com, 21 and 22 Dec 2026; 15-16 ETFs, no costs).
+Stress list, nothing else: (a) each year; (b) luck of picking the best of ten: all ten calendars slid together 5,000 times, how often does the BEST of the ten reach IBS's t;
+(c) without the 10 best trades; (d) entry 5 and 60 minutes late; (e) ES; (f) the night part and the day part apart; (g) above and below the 200-day average;
+(h) two published relatives, one version each: hold until IBS > 0.8, and the short side IBS > 0.8; (i) Builder 50K and 25K, alone, beside noise27 rule P, and both together,
+each next to the same trades with no edge; (j) daily correlation with noise27; (k) how many more trades it would take to prove it.
+LEAD needs: (b) p < 0.15, (c) still > 0, (d) both > 0, and at least 4 of 5 full years >= 0. Otherwise NO.
