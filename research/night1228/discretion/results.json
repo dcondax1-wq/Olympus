@@ -11153,6 +11153,326 @@
    }
   }
  },
+ "random_twins": {
+  "S1": {
+   "trades": 1062,
+   "no_later_day": 1,
+   "moved 1-20 days later, random side": {
+    "2021-25": {
+     "real": 66,
+     "random_mean": -1055,
+     "p": 0.4201,
+     "real_before_costs": 4073,
+     "random_before_costs": 2947,
+     "random_before_costs_a_trade": 3.43
+    },
+    "26H1": {
+     "real": -3384,
+     "random_mean": -764,
+     "p": 0.8108,
+     "real_before_costs": -2888,
+     "random_before_costs": -270,
+     "random_before_costs_a_trade": -2.54
+    },
+    "26H2": {
+     "real": 1194,
+     "random_mean": 111,
+     "p": 0.3702,
+     "real_before_costs": 1637,
+     "random_before_costs": 554,
+     "random_before_costs_a_trade": 5.77
+    },
+    "all": {
+     "real": -2124,
+     "random_mean": -1708,
+     "p": 0.5101,
+     "real_before_costs": 2823,
+     "random_before_costs": 3232,
+     "random_before_costs_a_trade": 3.05
+    }
+   },
+   "same day and time, random side": {
+    "2021-25": {
+     "real": 66,
+     "random_mean": -5586,
+     "p": 0.1585,
+     "real_before_costs": 4073,
+     "random_before_costs": -1572,
+     "random_before_costs_a_trade": -1.83
+    },
+    "26H1": {
+     "real": -3384,
+     "random_mean": -2623,
+     "p": 0.6086,
+     "real_before_costs": -2888,
+     "random_before_costs": -2129,
+     "random_before_costs_a_trade": -20.08
+    },
+    "26H2": {
+     "real": 1194,
+     "random_mean": -976,
+     "p": 0.2557,
+     "real_before_costs": 1637,
+     "random_before_costs": -532,
+     "random_before_costs_a_trade": -5.55
+    },
+    "all": {
+     "real": -2124,
+     "random_mean": -9185,
+     "p": 0.1532,
+     "real_before_costs": 2823,
+     "random_before_costs": -4233,
+     "random_before_costs_a_trade": -3.99
+    }
+   },
+   "same day, random time and side": {
+    "2021-25": {
+     "real": 66,
+     "random_mean": -4531,
+     "p": 0.2232,
+     "real_before_costs": 4073,
+     "random_before_costs": -522,
+     "random_before_costs_a_trade": -0.61
+    },
+    "26H1": {
+     "real": -3384,
+     "random_mean": -1233,
+     "p": 0.7833,
+     "real_before_costs": -2888,
+     "random_before_costs": -740,
+     "random_before_costs_a_trade": -6.98
+    },
+    "26H2": {
+     "real": 1194,
+     "random_mean": -1887,
+     "p": 0.1822,
+     "real_before_costs": 1637,
+     "random_before_costs": -1442,
+     "random_before_costs_a_trade": -15.03
+    },
+    "all": {
+     "real": -2124,
+     "random_mean": -7652,
+     "p": 0.2287,
+     "real_before_costs": 2823,
+     "random_before_costs": -2705,
+     "random_before_costs_a_trade": -2.55
+    }
+   }
+  },
+  "S2": {
+   "trades": 1063,
+   "no_later_day": 0,
+   "moved 1-20 days later, random side": {
+    "2021-25": {
+     "real": 19023,
+     "random_mean": -2201,
+     "p": 0.005,
+     "real_before_costs": 22934,
+     "random_before_costs": 1720,
+     "random_before_costs_a_trade": 2.01
+    },
+    "26H1": {
+     "real": -749,
+     "random_mean": -412,
+     "p": 0.5349,
+     "real_before_costs": -262,
+     "random_before_costs": 75,
+     "random_before_costs_a_trade": 0.7
+    },
+    "26H2": {
+     "real": 760,
+     "random_mean": 485,
+     "p": 0.4689,
+     "real_before_costs": 1214,
+     "random_before_costs": 938,
+     "random_before_costs_a_trade": 9.38
+    },
+    "all": {
+     "real": 19034,
+     "random_mean": -2129,
+     "p": 0.0162,
+     "real_before_costs": 23886,
+     "random_before_costs": 2734,
+     "random_before_costs_a_trade": 2.57
+    }
+   },
+   "same day and time, random side": {
+    "2021-25": {
+     "real": 19023,
+     "random_mean": 1787,
+     "p": 0.0105,
+     "real_before_costs": 22934,
+     "random_before_costs": 5703,
+     "random_before_costs_a_trade": 6.66
+    },
+    "26H1": {
+     "real": -749,
+     "random_mean": -1059,
+     "p": 0.4629,
+     "real_before_costs": -262,
+     "random_before_costs": -572,
+     "random_before_costs_a_trade": -5.34
+    },
+    "26H2": {
+     "real": 760,
+     "random_mean": -1547,
+     "p": 0.2917,
+     "real_before_costs": 1214,
+     "random_before_costs": -1092,
+     "random_before_costs_a_trade": -10.92
+    },
+    "all": {
+     "real": 19034,
+     "random_mean": -820,
+     "p": 0.0145,
+     "real_before_costs": 23886,
+     "random_before_costs": 4039,
+     "random_before_costs_a_trade": 3.8
+    }
+   },
+   "same day, random time and side": {
+    "2021-25": {
+     "real": 19023,
+     "random_mean": 2131,
+     "p": 0.0105,
+     "real_before_costs": 22934,
+     "random_before_costs": 6047,
+     "random_before_costs_a_trade": 7.06
+    },
+    "26H1": {
+     "real": -749,
+     "random_mean": -1043,
+     "p": 0.4676,
+     "real_before_costs": -262,
+     "random_before_costs": -555,
+     "random_before_costs_a_trade": -5.19
+    },
+    "26H2": {
+     "real": 760,
+     "random_mean": -1521,
+     "p": 0.2894,
+     "real_before_costs": 1214,
+     "random_before_costs": -1066,
+     "random_before_costs_a_trade": -10.66
+    },
+    "all": {
+     "real": 19034,
+     "random_mean": -433,
+     "p": 0.0167,
+     "real_before_costs": 23886,
+     "random_before_costs": 4426,
+     "random_before_costs_a_trade": 4.16
+    }
+   }
+  },
+  "S3": {
+   "trades": 861,
+   "no_later_day": 0,
+   "moved 1-20 days later, random side": {
+    "2021-25": {
+     "real": 15953,
+     "random_mean": -1124,
+     "p": 0.0062,
+     "real_before_costs": 19176,
+     "random_before_costs": 2118,
+     "random_before_costs_a_trade": 3.02
+    },
+    "26H1": {
+     "real": -1154,
+     "random_mean": -453,
+     "p": 0.5914,
+     "real_before_costs": -768,
+     "random_before_costs": -67,
+     "random_before_costs_a_trade": -0.79
+    },
+    "26H2": {
+     "real": 3006,
+     "random_mean": 23,
+     "p": 0.1857,
+     "real_before_costs": 3354,
+     "random_before_costs": 371,
+     "random_before_costs_a_trade": 4.88
+    },
+    "all": {
+     "real": 17805,
+     "random_mean": -1554,
+     "p": 0.007,
+     "real_before_costs": 21762,
+     "random_before_costs": 2422,
+     "random_before_costs_a_trade": 2.81
+    }
+   },
+   "same day and time, random side": {
+    "2021-25": {
+     "real": 15953,
+     "random_mean": -3546,
+     "p": 0.0007,
+     "real_before_costs": 19176,
+     "random_before_costs": -305,
+     "random_before_costs_a_trade": -0.44
+    },
+    "26H1": {
+     "real": -1154,
+     "random_mean": -2272,
+     "p": 0.3499,
+     "real_before_costs": -768,
+     "random_before_costs": -1885,
+     "random_before_costs_a_trade": -22.44
+    },
+    "26H2": {
+     "real": 3006,
+     "random_mean": -772,
+     "p": 0.1437,
+     "real_before_costs": 3354,
+     "random_before_costs": -422,
+     "random_before_costs_a_trade": -5.55
+    },
+    "all": {
+     "real": 17805,
+     "random_mean": -6590,
+     "p": 0.0007,
+     "real_before_costs": 21762,
+     "random_before_costs": -2612,
+     "random_before_costs_a_trade": -3.03
+    }
+   },
+   "same day, random time and side": {
+    "2021-25": {
+     "real": 15953,
+     "random_mean": -484,
+     "p": 0.0035,
+     "real_before_costs": 19176,
+     "random_before_costs": 2762,
+     "random_before_costs_a_trade": 3.94
+    },
+    "26H1": {
+     "real": -1154,
+     "random_mean": -462,
+     "p": 0.5896,
+     "real_before_costs": -768,
+     "random_before_costs": -76,
+     "random_before_costs_a_trade": -0.91
+    },
+    "26H2": {
+     "real": 3006,
+     "random_mean": -721,
+     "p": 0.1335,
+     "real_before_costs": 3354,
+     "random_before_costs": -371,
+     "random_before_costs_a_trade": -4.88
+    },
+    "all": {
+     "real": 17805,
+     "random_mean": -1667,
+     "p": 0.0052,
+     "real_before_costs": 21762,
+     "random_before_costs": 2315,
+     "random_before_costs_a_trade": 2.69
+    }
+   }
+  }
+ },
  "practice": {
   "round1": {
    "summary": {

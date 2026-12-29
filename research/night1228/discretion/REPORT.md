@@ -30,8 +30,11 @@ Over all of 2026, S3 made $1,851 and S2 made $11.
 |---|---|---|
 | Money in 2021-25 and both halves of 2026 | **no** (Jan-Jun -$1,154) | **no** (Jan-Jun -$749) |
 | Worst fills (8 in / 4 out), 2021-25 | +$14,274 | +$17,021 |
-| Beats a coin flip for the side on the same days, all years | yes (p 0.006) | yes (p 0.016) |
-| Same, for each half of 2026 alone | not shown (p 0.58 / 0.13) | not shown (p 0.47 / 0.31) |
+| **Beats random trades** (same trade moved 1-20 days later, random side), all years | yes (p 0.007) | yes (p 0.016) |
+| Same, 2021-25 alone | yes (p 0.006) | yes (p 0.005) |
+| Same, for each half of 2026 alone | not shown (p 0.59 / 0.19) | not shown (p 0.53 / 0.47) |
+| Beats its own entries with a random side, all years | yes (p 0.001) | yes (p 0.015) |
+| Beats a random side and time on the same days, all years | yes (p 0.006) | yes (p 0.016) |
 | Without its 10 best trades | +$4,707 | +$5,007 |
 | One bar late | +$16,440 | +$15,339 |
 | Nearby settings that made money in 2021-25 | 8 of 8 | 8 of 8 (only 4 are different) |
@@ -112,7 +115,10 @@ About 170 looks: 12 plain plays, 105 play-and-read pairs, 3 systems and 19 nearb
 - S2 and S3 were counted a second time from the raw file with separate code: same trades, same dollars.
 - Scrambling every bar after the entry changed no signal in S1, S2 or S3.
 
+- The random trades are a fair coin: before costs they average under $3 a trade over all years. Their own cost is why they lose. S1 does not beat them (p 0.51).
+- The stop is live inside the entry bar itself. Only NQ and ES 5-minute bars were used, and nothing is measured in % of price, so the back-adjusted prices do not matter here.
+
 ## Files
-Rerun everything (about 35 seconds): `python research/night1228/discretion/run.py` -> `results.json`. Trades: `trades_S3.csv`, `trades_S2.csv`, `trades_S1.csv`, `trades_N.csv` (noise area). Prices there are the bar prices; the $ columns include the costs. Playbook: `PLAYBOOK.md`. Rules fixed first: `PREREG.md`.
+Rerun everything (about 40 seconds): `python research/night1228/discretion/run.py` -> `results.json`. Trades: `trades_S3.csv`, `trades_S2.csv`, `trades_S1.csv`, `trades_N.csv` (noise area). Prices there are the bar prices; the $ columns include the costs. Playbook: `PLAYBOOK.md`. Rules fixed first: `PREREG.md`.
 
 **Line for `docs/TESTED_AND_REJECTED.md`:** "Day type / open type / first-hour read used to choose breakout, fade or pullback (night1228/discretion): rejected, 105 pairs, best p 0.93 against shuffled reads. Dalton textbook tree: -$2,337. Fades of the first hour and first-touch VWAP pullbacks: lose in 2021-25 and 2026. S3 go-with only: +$327/mo 2021-25, fails 2026 Jan-Jun, paper only."
