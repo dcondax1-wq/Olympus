@@ -12,6 +12,7 @@ harvest.json, needs_human.json, rejected_registry.json; survivors -> research/le
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import json
 import math
@@ -324,10 +325,12 @@ def batch(n, cap_s=1200, say=print, journal=None):
     if n:
         todo = todo[:n]
     say(f"grammar ideas {sum(1 for _ in G.ideas())}, not tried yet: {len(todo)}")
+    if not todo:
+        say("IDEA MILL: NOTHING NEW TO TEST. Every idea in its list has been tried once; it needs new ideas (research/ideamill/grammar.py), not another night.")
     k = len(T0)
     done = 0
     import gzip
-    with gzip.open(TRIALS, "at", encoding="utf-8") as fh:        # every trial written as it is scored: no silent drops
+    with (gzip.open(TRIALS, "at", encoding="utf-8") if todo else contextlib.nullcontext()) as fh:   # every trial written as it is scored: no silent drops
         for I in todo:
             if time.time() - t0 > cap_s:
                 say(f"time cap reached after {done} ideas")
@@ -349,6 +352,7 @@ def batch(n, cap_s=1200, say=print, journal=None):
     json.dump(confirm, open(os.path.join(OUT, "confirm_v3.json"), "w", encoding="utf-8"), indent=1, default=float)
     counts["confirm_track"] = confirm["verdict"]
     counts["tested_this_run"] = done
+    counts["nothing_new"] = not todo
     counts["seconds"] = round(time.time() - t0)
     surv = sorted([t for t in T_all if t.get("gate") in ("G2", "G3")], key=lambda t: -(t["disc"].get("sr") or 0))
     g1 = sorted([t for t in T_all if t.get("gate") in ("G1", "G2", "G3")], key=lambda t: t["disc"]["p"])

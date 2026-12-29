@@ -72,7 +72,8 @@ Fake markets: real NQ days with every 5-minute bar flipped by a coin. An honest 
 
 - **60 trades** only proves the code and the fills. **250 trades, one look,** is the first number worth a yes / no card. At 5 a week that is a year.
 - **Stop early** if the drop passes what a real rule almost never does: $2,500 by trade 60, $3,200 by 100, $4,600 by 250 (1 MNQ).
-- **Our paper log (`tools/forward_paper.py`) is too kind.** It says "promote" at 20 trades and looks every night: a dead rule gets promoted **69%** of the time.
+- **Our paper log (`tools/forward_paper.py`) was too kind.** It said "promote" at 20 trades and looked every night: a dead rule got promoted **69%** of the time.
+  Fixed on branch `night-1228-paperdesk`: one look at trade 250, a dead rule gets through 20%. The rules here are followed by `tools/paper_desk.py`, with their own stop lines (`research/paper_desk/`).
   Use the 250-trade look for anything headed to a real account. Not changed tonight: the lead's call.
 - **The faster way is older data.** NQ 5-minute bars from before Oct 2021 would test a frozen rule on years nobody here has seen, in one evening.
 
