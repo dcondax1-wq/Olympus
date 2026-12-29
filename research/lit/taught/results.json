@@ -1,0 +1,206 @@
+{
+ "V1 as taught": {
+  "A 2016-21": {
+   "trades": 313,
+   "week": 1.2,
+   "win": 25,
+   "pf": 0.93,
+   "month": -64,
+   "net": -3946
+  },
+  "B 2021-25": {
+   "trades": 279,
+   "week": 1.34,
+   "win": 20,
+   "pf": 0.88,
+   "month": -129,
+   "net": -6408
+  },
+  "C 2026": {
+   "trades": 41,
+   "week": 1.15,
+   "win": 34,
+   "pf": 0.82,
+   "month": -132,
+   "net": -1119
+  },
+  "luck": 0.8477,
+  "R_before_costs": -0.033,
+  "twins_R": 0.033,
+  "luck_twins": 0.7976,
+  "drop": 14852,
+  "all_month": -96,
+  "median_stop_today": 29.6,
+  "verdict": "FAIL"
+ },
+ "V2 enter at the break": {
+  "A 2016-21": {
+   "trades": 425,
+   "week": 1.63,
+   "win": 36,
+   "pf": 0.97,
+   "month": -28,
+   "net": -1734
+  },
+  "B 2021-25": {
+   "trades": 386,
+   "week": 1.86,
+   "win": 33,
+   "pf": 1.05,
+   "month": 51,
+   "net": 2523
+  },
+  "C 2026": {
+   "trades": 53,
+   "week": 1.49,
+   "win": 38,
+   "pf": 1.13,
+   "month": 101,
+   "net": 853
+  },
+  "luck": 0.4329,
+  "R_before_costs": 0.033,
+  "twins_R": 0.022,
+  "luck_twins": 0.4168,
+  "drop": 9370,
+  "all_month": 14,
+  "median_stop_today": 66.1,
+  "verdict": "NOT PROVEN"
+ },
+ "V3 + trap check": {
+  "A 2016-21": {
+   "trades": 189,
+   "week": 0.73,
+   "win": 25,
+   "pf": 0.97,
+   "month": -15,
+   "net": -920
+  },
+  "B 2021-25": {
+   "trades": 194,
+   "week": 0.93,
+   "win": 20,
+   "pf": 0.97,
+   "month": -25,
+   "net": -1247
+  },
+  "C 2026": {
+   "trades": 25,
+   "week": 0.7,
+   "win": 32,
+   "pf": 0.8,
+   "month": -94,
+   "net": -793
+  },
+  "luck": 0.6122,
+  "R_before_costs": 0.031,
+  "twins_R": 0.033,
+  "luck_twins": 0.4878,
+  "drop": 8469,
+  "all_month": -25,
+  "median_stop_today": 28.3,
+  "verdict": "FAIL"
+ },
+ "V4 any time of day": {
+  "A 2016-21": {
+   "trades": 1062,
+   "week": 4.08,
+   "win": 22,
+   "pf": 0.9,
+   "month": -313,
+   "net": -19370
+  },
+  "B 2021-25": {
+   "trades": 963,
+   "week": 4.63,
+   "win": 18,
+   "pf": 0.79,
+   "month": -815,
+   "net": -40381
+  },
+  "C 2026": {
+   "trades": 156,
+   "week": 4.38,
+   "win": 21,
+   "pf": 0.66,
+   "month": -1208,
+   "net": -10239
+  },
+  "luck": 0.9964,
+  "R_before_costs": -0.062,
+  "twins_R": 0.025,
+  "luck_twins": 0.9665,
+  "drop": 74710,
+  "all_month": -584,
+  "median_stop_today": 19.8,
+  "verdict": "FAIL"
+ },
+ "V5 + 4-hour direction": {
+  "A 2016-21": {
+   "trades": 146,
+   "week": 0.56,
+   "win": 16,
+   "pf": 0.43,
+   "month": -257,
+   "net": -15930
+  },
+  "B 2021-25": {
+   "trades": 123,
+   "week": 0.59,
+   "win": 20,
+   "pf": 0.81,
+   "month": -90,
+   "net": -4474
+  },
+  "C 2026": {
+   "trades": 21,
+   "week": 0.59,
+   "win": 33,
+   "pf": 1.08,
+   "month": 29,
+   "net": 249
+  },
+  "luck": 0.9987,
+  "R_before_costs": -0.263,
+  "twins_R": 0.039,
+  "luck_twins": 0.9965,
+  "drop": 22207,
+  "all_month": -168,
+  "median_stop_today": 29.8,
+  "verdict": "FAIL"
+ },
+ "V6 any time + trap + direction": {
+  "A 2016-21": {
+   "trades": 356,
+   "week": 1.37,
+   "win": 20,
+   "pf": 0.91,
+   "month": -106,
+   "net": -6536
+  },
+  "B 2021-25": {
+   "trades": 328,
+   "week": 1.58,
+   "win": 17,
+   "pf": 0.78,
+   "month": -308,
+   "net": -15262
+  },
+  "C 2026": {
+   "trades": 49,
+   "week": 1.38,
+   "win": 20,
+   "pf": 0.7,
+   "month": -335,
+   "net": -2837
+  },
+  "luck": 0.9449,
+  "R_before_costs": -0.064,
+  "twins_R": 0.014,
+  "luck_twins": 0.8271,
+  "drop": 29579,
+  "all_month": -205,
+  "median_stop_today": 17.4,
+  "verdict": "FAIL"
+ }
+}
