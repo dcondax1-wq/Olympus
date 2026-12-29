@@ -71,8 +71,9 @@ _Built 2026-11-19 01:42, research/anatomy/explain.json._
 
 ## Rejected idea families
 
-453 entries from docs/TESTED_AND_REJECTED.md, newest first.
+454 entries from docs/TESTED_AND_REJECTED.md, newest first.
 
+- **2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 ...** · [[Zlarior (LIT)]]
 - **2026-12-29 Why LIT wins and loses** · [[Zlarior (LIT)]]
 - **2026-12-29 Bigger size / more MFFU accounts for the same trades ...**
 - **2026-12-29 The old Kalshi bot's rules on Nov 11 - Dec 28 ...** · [[Kalshi K8]]

@@ -82,6 +82,9 @@ _backtest = the bot's rules replayed on futures data (costs in); paper / live = 
 
 ## Tested and rejected
 
+> [!failure]- 2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 ...
+> 2026-12-29 LIT as it runs, on real 1-minute prices Oct 2021 - Dec 2025 (`research/litwhy29/PREREG_OUTSIDE.md`, one reading, free outside file the owner approved, matches our own 2026 minutes 94% trade for trade): 726 trades, 3.4 a week, PF 0.95, **-$1,054 (-$21 a month)**, drop $3,565; 2022 +1,822, 2023 -2,320, 2024 +2,458, 2025 -2,241; luck 63% above zero, 43% against twins. FAIL: no proven edge. More LIT entry, stop or combination tuning on 2026 is closed.
+
 > [!failure]- 2026-12-29 Why LIT wins and loses
 > 2026-12-29 Why LIT wins and loses (`research/litwhy29/`, PREREG first, live LIT, 0 versions tried, 1 MNQ, real fills): step 1 (+1R before the stop) is a coin flip outside Jan-Jun 2026; step 2 (then the target) 35% against 18% for twins in 2026, 15% against 18% in 2021-25 on 100 versions of made-up minutes (-$5,180, all 100 lose). The made-up minutes missed their own 2026 check ($3,372 against $6,305), so a hint, not a verdict. Do not polish LIT's entry again.
 
