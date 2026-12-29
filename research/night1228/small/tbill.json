@@ -1,0 +1,17 @@
+{
+ "yr": {
+  "2021": 0.00045,
+  "2022": 0.02068,
+  "2023": 0.0522,
+  "2024": 0.05104,
+  "2025": 0.04163,
+  "2026": 0.03875
+ },
+ "now": {
+  "date": "2026-12-28",
+  "w4": 4.23,
+  "w13": 4.47,
+  "w52": 4.75
+ },
+ "source": "home.treasury.gov daily bill rates, 13 weeks coupon equivalent, average of the year"
+}

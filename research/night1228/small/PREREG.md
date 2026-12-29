@@ -20,3 +20,6 @@
 - Costs: buying and selling spot 0.85% a side (small app customer), 0.40%, or a Bitcoin ETF at 0.03% a side + 0.25% a year; futures $0.20 a side + half a tick spread. Money tied up = 1.5 x the position (margin plus room for a 25% rise).
 - Pass: beats the T-bill on the tied-up money after costs in both halves of the span AND in 60% of the quarters. Report the dollars a month on $500.
 - One contract is about $490 of Bitcoin: if $500 cannot hold the position at all, say so first.
+
+**Addendum 1 (22:50 ET, before its run).** Found while reading brokers: CME listed E-nano Nasdaq futures (NNQ, $0.20 a point = one tenth of MNQ) on Aug 24 2026, and spot-quoted QNDX ($0.10 a point). So 1/10 size IS tradable.
+Run B again with the real fee per contract (NinjaTrader free plan and Interactive Brokers) for 1 NNQ and 1 QNDX, same slippage in points as MNQ (kind to it: the tick is bigger). Pass = money left after fees at half the edge, all days and 2025-26.

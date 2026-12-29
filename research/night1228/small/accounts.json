@@ -1,0 +1,1 @@
+[{"id":"mffu-builder-25k","price":63,"target":1500,"max_loss":1000,"trail":"eod","lock":100,"dll":600,"dll_hard":false,"cons_eval":null,"min_days":1,"payout":{"buffer":1100,"min":250,"max":[1000],"split":0.8,"days":2,"cons":0.5,"count":5}}]

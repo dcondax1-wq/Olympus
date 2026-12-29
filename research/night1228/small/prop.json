@@ -1,0 +1,119 @@
+{
+ "mffu-builder-25k": {
+  "all": {
+   "full": {
+    "pass_pct": 49.3,
+    "first_payout_pct": 24.1,
+    "days_to_pass": 45,
+    "days_to_payout": 107,
+    "avg_fee": 63.0,
+    "avg_back": 296.74,
+    "back_per_dollar": 4.71,
+    "noise": 0.13,
+    "net_avg": 233.74,
+    "middle_net": -63.0,
+    "lose_money_pct": 75.9,
+    "ends": {
+     "still funded": 16.6,
+     "lost in the test": 50.7,
+     "lost funded": 32.0,
+     "all payouts taken": 0.7
+    }
+   },
+   "half": {
+    "pass_pct": 35.5,
+    "first_payout_pct": 11.8,
+    "days_to_pass": 44,
+    "days_to_payout": 105,
+    "avg_fee": 63.0,
+    "avg_back": 113.56,
+    "back_per_dollar": 1.8,
+    "noise": 0.06,
+    "net_avg": 50.56,
+    "middle_net": -63.0,
+    "lose_money_pct": 88.2,
+    "ends": {
+     "lost funded": 28.5,
+     "lost in the test": 64.5,
+     "still funded": 6.9,
+     "all payouts taken": 0.1
+    }
+   },
+   "none": {
+    "pass_pct": 23.5,
+    "first_payout_pct": 4.9,
+    "days_to_pass": 41,
+    "days_to_payout": 94,
+    "avg_fee": 63.0,
+    "avg_back": 35.98,
+    "back_per_dollar": 0.57,
+    "noise": 0.03,
+    "net_avg": -27.02,
+    "middle_net": -63.0,
+    "lose_money_pct": 95.1,
+    "ends": {
+     "lost funded": 21.6,
+     "lost in the test": 76.5,
+     "still funded": 1.9
+    }
+   }
+  },
+  "2025-26": {
+   "full": {
+    "pass_pct": 37.3,
+    "first_payout_pct": 11.9,
+    "days_to_pass": 30,
+    "days_to_payout": 87,
+    "avg_fee": 63.0,
+    "avg_back": 141.59,
+    "back_per_dollar": 2.25,
+    "noise": 0.11,
+    "net_avg": 78.59,
+    "middle_net": -63.0,
+    "lose_money_pct": 88.1,
+    "ends": {
+     "still funded": 7.3,
+     "lost funded": 29.9,
+     "lost in the test": 62.7,
+     "all payouts taken": 0.2
+    }
+   },
+   "half": {
+    "pass_pct": 28.7,
+    "first_payout_pct": 6.6,
+    "days_to_pass": 27,
+    "days_to_payout": 84,
+    "avg_fee": 63.0,
+    "avg_back": 66.74,
+    "back_per_dollar": 1.06,
+    "noise": 0.07,
+    "net_avg": 3.74,
+    "middle_net": -63.0,
+    "lose_money_pct": 93.4,
+    "ends": {
+     "lost funded": 25.2,
+     "lost in the test": 71.3,
+     "still funded": 3.5
+    }
+   },
+   "none": {
+    "pass_pct": 22.7,
+    "first_payout_pct": 3.6,
+    "days_to_pass": 25,
+    "days_to_payout": 75,
+    "avg_fee": 63.0,
+    "avg_back": 31.88,
+    "back_per_dollar": 0.51,
+    "noise": 0.03,
+    "net_avg": -31.12,
+    "middle_net": -63.0,
+    "lose_money_pct": 96.4,
+    "ends": {
+     "lost funded": 21.1,
+     "lost in the test": 77.3,
+     "still funded": 1.6
+    }
+   }
+  }
+ }
+}
