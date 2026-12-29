@@ -69,3 +69,13 @@ Next, all diagnostics unless said:
 4. Mondays: the long-Monday session looked large in the context table. Chance that the best of five weekdays does as well when the weekday labels are shuffled (5,000 draws), ES beside it.
 5. The momentum shelf at real fills: every NQ trade file of the main rules in foundry trend, s-trend (session form), s-momentum, s-overnight, s-tod, calendar and s-calendar2, plus s-ibext, re-priced to 1 MNQ at 4 / 2 ticks and 8 / 4.
    Shown whole and sorted, with how many would be positive in both 2021-25 and 2026 if every rule had its own average taken out (luck).
+
+## Addendum 2, written before the runs below (2026-12-28, see the git time)
+Seen so far: breakouts entered 09:30-15:55 made money in 2021-25 for all five breakout / speed rules (+$4,900 to +$8,200) while the ones entered at night lost; Mondays long made +$11,980 in 2021-25 and +$13,719 in 2026 (best-of-five-weekdays p 0.006), ES too.
+**Both were found by looking, so neither can be called proven tonight whatever comes out.** They get the full attack; if they stand they go on a paper log, nothing more.
+A. DAY20: T20's rule with only the entries made 09:30-15:55, out at the stop, the 10-bar exit or 15:55, never re-entered at 18:00. The same cut on T55, DT, VOTE beside it. Same "alive" marks. Neighbours: Donchian 10 / 15 / 20 / 30 / 40 / 55 / 80 x 1N / 2N / 3N x 30m / 1h / 2h, with and without the skip (126), 12 clocks.
+   Twins start only between 09:30 and 15:55. Overlap with the noise-area trades: share of days, same side, correlation, and the pair at 1 MNQ each.
+B. MONDAY: long 1 MNQ Sunday 18:00, out Monday 15:55, no stop (as in the context table). Shown: night and day halves apart; every half-year; all five weekdays; entries 18:00 / 20:00 / 00:00 / 03:00 / 08:00 / 09:30 x exits 09:30 / 12:00 / 15:55 (all cells); stops of 1%, 2%, none; the eval; next to the noise-area rule.
+   What would kill it: only one of the two halves of 2021-25 makes money, or it dies without the 10 best Mondays, or ES disagrees.
+C. The old shelf: choose on 2021-25 only (profit factor at 4 / 2 ticks at least 1.1 / 1.15 / 1.2 / 1.3, net positive at 8 / 4, at least one trade a week), then read 2026. All four marks shown; no pick among them. Includes the noise-area rule. One MNQ per rule, all rules at once.
+D. How much five years can show at all: the chance that a real edge of a given size passes p < 0.05 here.

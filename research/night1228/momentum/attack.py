@@ -26,7 +26,7 @@ def _twins(O, Hi, L, d0, out, day, i0, hold, dist, kind, pl, e, x, f, pv, comm, 
 def twins(t, n=400, seed=7):
     i, j = t["i"].to_numpy(np.int64), t["j"].to_numpy(np.int64); e, x, f = MID
     R = _twins(m.O, m.Hi, m.L, m.d0, m.out, m.day, i, np.maximum(j - i, 1), t["dist"].to_numpy(float), t["kind"].to_numpy(np.int64), float((t["side"] == 1).mean()), e, x, f, m.pv, COMM, (yr(t) == 2026).astype(np.int64), n, seed)
-    a, b = split(t); p = lambda real, v: round((1 + (v >= real).sum()) / (n + 1), 3)
+    a, b = split(t); p = lambda real, v: float(round((1 + (v >= real).sum()) / (n + 1), 3)) if v.std() > 1 else 'no test'
     return dict(p_2021_25=p(a, R[:, 0]), p_2026=p(b, R[:, 1]), p_all=p(a + b, R.sum(1)), mean_all=round(R.sum(1).mean()))
 
 
@@ -36,7 +36,7 @@ longday = daily(RULES["LONG"](m), usd(m, RULES["LONG"](m), (0, 0, 0), 0.0))
 
 def beta(t):
     y = daily(t, usd(m, t)); X = np.c_[np.ones(m.nd), longday]; c, *_ = np.linalg.lstsq(X, y, rcond=None); e = y - X @ c
-    se = np.sqrt((e @ e) / (m.nd - 2) * np.linalg.inv(X.T @ X)[0, 0]); return dict(slope=round(c[1], 2), left_month=round(c[0] * 21), t=round(c[0] / se, 2))
+    se = np.sqrt((e @ e) / (m.nd - 2) * np.linalg.inv(X.T @ X)[0, 0]); return dict(slope=round(float(c[1]), 2), left_month=round(float(c[0]) * 21), t=round(float(c[0] / se), 2) if se > 1e-6 else None)
 
 
 def days_low(t, p):
