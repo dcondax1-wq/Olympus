@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-29",
+ "written_at_et": "2026-12-29 08:55",
+ "read": "Stand aside. I still cannot see the market: the PC has not posted since Mon 12-28 03:56 ET and the bar file ends 12-23 15:10 ET (last 28,074.75), so two sessions (12-24 half day, 12-28), the overnight range, the London high/low and the gap are all unknown to me. No level drawn on 12-23 bars is a first touch any more after two unseen sessions, so none of the atlas facts can be used honestly. What is known: VIX closed 15.43 on 12-28 (14.82 on 12-24), VXN 21.02 (20.14), so a little less calm, still normal. No Tier-1 news today; next is the FOMC minutes Wed 12-30 14:00 ET. Size: a quiet holiday-week day is the base case, about 190-495 points for the cash session (Monday's guess scaled by VIX; not graded yet). What would have changed my mind: live bars at 09:15 with Monday's high/low and a real overnight range; then a first-touch fade at an untouched overnight extreme (rejects about 50%, truly breaks about 25%) would be a fair paper trade.",
+ "bias": "stand_aside",
+ "expected_rth_range_pts": [190, 495],
+ "max_trades": 0,
+ "trades": []
+}
