@@ -43,4 +43,4 @@ for m in (900, 930, 945):
             row[P] = [len(u), round(float(np.mean(u)), 4) if u else None]
         N2.append(row)
 out["N2"] = N2; json.dump(out, open(HERE + "/index.json", "w"), indent=1)
-print(out["days"]); [print(r["open"], r["2021-25"], r["2021-23"][1], r["2024-25"][1], r["2026 Jan-Jun"], r["2026 Jul-Dec"]) for r in N1]; print("picked", [r["open"] for r in out["N1 picked"]]); [print(r) for r in N2]
+if __name__ == "__main__": print(out["days"]); [print(r["open"], r["2021-25"], r["2021-23"][1], r["2024-25"][1], r["2026 Jan-Jun"], r["2026 Jul-Dec"]) for r in N1]; print("picked", [r["open"] for r in out["N1 picked"]]); [print(r) for r in N2]

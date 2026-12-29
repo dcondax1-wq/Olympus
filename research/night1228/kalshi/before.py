@@ -64,8 +64,16 @@ def summary(days):
         for h in range(5, 16):
             for mi in (0, 15, 30, 45): x = T(g(m, f"{h:02d}:{mi:02d}")); C[f"{m} {h:02d}:{mi:02d}"] = x.get("t")
     o["control: t of every quarter hour 05:00-15:45 (up = +)"] = C; return o, rows
+def check(days):                                             # can the ladder be trusted? days where the 15-minute market gives the true numbers
+    rows, _ = tables(days); T15 = {(m["s"], m["d"], m["h"]): m for m in markets(["GOLD", "SILVER"])}; o = {}
+    for m in ("GOLD", "SILVER"):
+        e = [1e4 * (r["lvl"] / T15[(m, r["d"], "16:45")]["fs"] - 1) for r in rows if r["m"] == m and r["lvl"] and (m, r["d"], "16:45") in T15]
+        o[f"{m}: ladder price at 16:45 minus the 15-minute market's start price, bp"] = dict(n=len(e), middle=round(float(np.median(e)), 2), typical_error=round(float(np.median(np.abs(e))), 2), worst=round(float(np.max(np.abs(e))), 2)) if e else None
+        a = [(r["am"], 1e4 * (x["ev"] / x["fs"] - 1), x["up"]) for r in rows if r["m"] == m and r["am"] is not None and (x := T15.get((m, r["d"], "05:15")))]
+        if len(a) > 5: o[f"{m}: 05:15-05:30 change on the ladder against the real one"] = dict(n=len(a), correlation=round(float(np.corrcoef([x[0] for x in a], [x[1] for x in a])[0, 1]), 3), same_direction=round(float(np.mean([(x[0] > 0) == x[2] for x in a])), 3), cents_per_bp=round(float(np.polyfit([x[1] for x in a], [x[0] for x in a], 1)[0]), 3))
+    return o
 if __name__ == "__main__":
-    o, rows = summary(("2026-03-01", "2026-07-30")); json.dump(o, open(HERE + "/before.json", "w"), indent=1)
+    o, rows = summary(("2026-03-01", "2026-07-30")); o["method check, Aug 10 - Sep 4"] = check(("2026-08-10", "2026-09-04")); json.dump(o, open(HERE + "/before.json", "w"), indent=1)
     with open(HERE + "/before_days.csv", "w", newline="") as fh:
         w = csv.writer(fh); w.writerow(["day", "metal", "0515_change_cents", "price_at_1645", "settle_1700", "move_1645_1700_bp", "move_1600_1615_bp"])
         for r in rows: w.writerow([r["d"], r["m"], *[None if r[k] is None else round(r[k], 3) for k in ("am", "lvl", "ev", "pm_bp", "s16_bp")]])

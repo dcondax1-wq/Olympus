@@ -65,3 +65,19 @@ day blocks redrawn, three worlds: NEW repeats, honest shrink from L, no edge. Sh
 - Strikes to download are picked from the previous settle and from prices at or before 05:15 / 16:44 only, never from the day's own settle.
 - Method check on FIND: the price read from the ladder at 16:45 against the 15-minute market's own start price (error in bp), and the ladder's 05:15 -> 05:30 change against the 15-minute market's result.
 - April's text rounds the settle to whole dollars (2 bp), later to cents. It does not name Pyth as source on the early days; said next to the result.
+
+## Amendment 2, 2026-12-28 22:36 ET (read so far: L2, L3, W, M, C, N and a first run of S; not read: the BEFORE test, P, D)
+- S, added after a first look: K8 wins MORE often when it costs more (FIND: 59% won under 45c, 86% over 60c), so a Kelly bet on one fixed win rate over-bets cheap asks. Added: Kelly on (price + honest edge).
+  Every bet is capped at $30, about what silver's best ask holds (cloud record: median $32). Added stops: **evidence** = day and week stops + the 10-to-1 stop line of research/kalshi26/k-cap (instead of the drop from the best point);
+  **re-set** = the same, and bet size and stops are worked out again from the account every 2 weeks. 5 bet rules x 5 stops = 25 versions a bankroll (9 were planned).
+- The auction cells came out with the opposite sign after platinum and palladium auctions in FIND (64-78% DOWN). "After, DOWN" is read on NEW at the ask as 4 extra cells, sign taken from FIND only.
+- The first S run used 63% as the honest win rate as a placeholder. The final number comes from the days nobody picked from: BEFORE and NEW.
+
+## Amendment 3, 2026-12-28 22:40 ET (BEFORE, P, D still not read)
+- Added after seeing the first results: `drift.py` (the size of the metal's move instead of won / lost: less noise), `why.py` (price minute by minute inside the window), and a sixth stop for S: evidence line plus **a floor: off for good when half of the starting money is gone**. 30 size versions a bankroll in all.
+
+## First read of the BEFORE test, 2026-12-28 22:52 ET (written before the method check on Aug 10 - Sep 4 was read)
+- Three live legs together, Mar 25 - Jul 30: mean -0.07, t -0.32, 65 days. By the rule fixed above: **NOT THERE BEFORE.**
+- Leg by leg: gold 05:15 DOWN there (58% right of 60, t 2.05, p .02); gold 16:45 UP not (45% of 42, t -1.8); silver 16:45 UP not (47% of 38, t -1.4).
+- The verdict stands only if the ladder can see the evening move at all. Rule for the method check, set now: on Aug 10 - Sep 4 the ladder's 16:45 price must sit within 3 bp (gold)
+  and 6 bp (silver) of the 15-minute market's own start price in the middle case, with no lean of more than 1.5 / 3 bp to one side. If it fails, the evening part becomes "could not be checked" instead of "not there".

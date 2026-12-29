@@ -1,0 +1,76 @@
+{
+ "GOLD 05:15 FIND": {
+  "n": 73,
+  "mean": 0.814,
+  "t": 7.13,
+  "mean_bp": 6.38
+ },
+ "GOLD 05:15 NEW": {
+  "n": 26,
+  "mean": 0.335,
+  "t": 1.16,
+  "mean_bp": 3.08
+ },
+ "GOLD 16:45 FIND": {
+  "n": 74,
+  "mean": 0.505,
+  "t": 3.57,
+  "mean_bp": 2.29
+ },
+ "GOLD 16:45 NEW": {
+  "n": 24,
+  "mean": 0.581,
+  "t": 2.02,
+  "mean_bp": 4.77
+ },
+ "SILVER 16:45 FIND": {
+  "n": 74,
+  "mean": 0.568,
+  "t": 4.0,
+  "mean_bp": 4.39
+ },
+ "SILVER 16:45 NEW": {
+  "n": 24,
+  "mean": 0.299,
+  "t": 0.89,
+  "mean_bp": 4.23
+ },
+ "SILVER 05:15 FIND": {
+  "n": 73,
+  "mean": 0.476,
+  "t": 3.58,
+  "mean_bp": 6.81
+ },
+ "SILVER 05:15 NEW": {
+  "n": 27,
+  "mean": 0.19,
+  "t": 0.51,
+  "mean_bp": 3.88
+ },
+ "SILVER 16:00 FIND": {
+  "n": 74,
+  "mean": 0.586,
+  "t": 4.02,
+  "mean_bp": 5.92
+ },
+ "SILVER 16:00 NEW": {
+  "n": 24,
+  "mean": 0.113,
+  "t": 0.46,
+  "mean_bp": 1.17
+ },
+ "three live legs, day by day, FIND": {
+  "n": 74,
+  "mean": 0.63,
+  "t": 6.83
+ },
+ "three live legs, day by day, NEW": {
+  "n": 26,
+  "mean": 0.463,
+  "t": 2.37
+ },
+ "other clocks: how much of a FIND drift is there again in NEW (slope)": {
+  "clocks": 177,
+  "slope": 0.195
+ }
+}
