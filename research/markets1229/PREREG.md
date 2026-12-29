@@ -34,3 +34,10 @@ B1 on our own NQ bars must give the trades of noise27. A planted trend must PASS
 
 ## E. Rough look on official data (a look, never a verdict)
 Crude and gas: EIA daily NYMEX futures, contracts 1-4 (public domain, ends 2024-04-05), always holding contract 2, rolled the day after contract 1 expires. Euro, yen, pound: Federal Reserve H.10 daily rates (before 1999 the euro is absent) plus the interest difference from monthly overnight rates where they exist. 10-year note: bond return worked out from the Treasury's daily 10-year yield, less the 3-month bill. Rule A1 and A2 as above, filled at the next day's CLOSE (there is no open). Shown by decade with the number of markets. Six markets, three kinds: less spread than the real test.
+
+**Addendum 1 (2026-12-28 ~22:55 ET, before any run; details the text above left open).**
+(a) Covariance is taken from each market's monthly profit divided by its own expected swing at the start of that month; a market has 36 such months before it trades, so the 24-month line is moot.
+(b) A2 can be flat, so its scale is 10% / the root of the average expected variance of its own signals over the last 36 months.
+(c) Micros of today are far too small a bite of 1995 prices, so "smallest honest version" and the whole-contract tables use the **last 5 years** (worst drop: also the exact book over all history, in the same dollars).
+(d) How the importer knows an adjusted file: it compares the file's yearly average prices with public yearly averages (World Bank, Fed, Treasury). Old years that fit = not adjusted; old years that drift away = adjusted; "cannot tell" is accepted for the three currencies only (their roll gaps are tiny) or when every other file is clearly adjusted.
+(e) Twins for A1 are compared before costs on both sides (same rule, same turnover).
