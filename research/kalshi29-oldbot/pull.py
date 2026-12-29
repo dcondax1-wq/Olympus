@@ -65,9 +65,11 @@ def hourly(out):
     V = {s: ({int(k): v for k, v in x.items()}, {"KXBTCD": 100, "KXETHD": 5}[s]) for s, x in json.load(open(kept)).items()}
     fh = open(out, "a")
     cs = [c for c in range(int(A.timestamp()) + 3600, int(Z.timestamp()) + 61, 3600) if any((s, c) not in done and c in V[s][0] for s in V)]
-    for i in range(0, len(cs), 2):
+    i = 0
+    while i < len(cs):
+        two = [c for c in cs[i:i + 2] if c - cs[i] <= 3600]; i += len(two)    # one request spans neighbours only: Kalshi counts every minute between them
         sets, row = [], {}
-        for c in cs[i:i + 2]:
+        for c in two:
             e = D.datetime.fromtimestamp(c, ET)
             for s, (val, gap) in V.items():
                 if c not in val or (s, c) in done: continue
@@ -79,7 +81,7 @@ def hourly(out):
             v = V[s][0][c]
             fh.write(json.dumps({"s": s, "c": c, "v": v, "n": 1, "m": [{"t": t, "k": k, "r": "yes" if v > k else "no", "q": q.get(t, {})} for t, k in ts]}) + "\n")
         fh.flush()
-        if i % 50 == 0: print(i, "of", len(cs), "hours; asked/slowed", N, flush=True)
+        if i % 50 < 2: print(i, "of", len(cs), "hours; asked/slowed", N, flush=True)
 
 
 def q15(out):

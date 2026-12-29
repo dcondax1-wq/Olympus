@@ -64,6 +64,8 @@ def both(rows, series_of, lo, hi):
 def main(d):
     H, Q = [json.loads(l) for l in open(d + "/hourly.jsonl")], [json.loads(l) for l in open(d + "/q15.jsonl")]
     H = list({(x["s"], x["c"]): x for x in H if x.get("n")}.values()); Q = list({x["c"]: x for x in Q}.values())
+    got = (len([x for x in H if x["s"] == "KXBTCD"]), len([x for x in H if x["s"] == "KXETHD"]), len(Q)); want = (1152, 1152, 2304)        # hours, hours, quarters in the plan
+    if any(g < .95 * w for g, w in zip(got, want)): raise SystemExit(f"NOT COMPLETE, no result: {got} of {want}")
     out = {"span": "2026-11-11 to 2026-12-28", "contracts": N}
     hr = lambda s: [(x["c"], x["m"]) for x in H if x["s"] == s]
     qr = [(x["c"], [m]) for x in Q for m in x["m"]]
