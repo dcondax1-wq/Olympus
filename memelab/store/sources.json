@@ -6,26 +6,26 @@
   "url": "https://base-rpc.publicnode.com"
  },
  "dexscreener": {
-  "at": 1798328525,
-  "note": "pool prices, volume; its liquidity for pump.fun pools counts about 1,000 USD that is not there (corrected here); the paid lists are adverts, not a fair sample",
+  "at": 1798511377,
+  "note": "pool prices, liquidity, volume; the paid lists (profiles, boosts) are adverts, not a fair sample",
   "ok": true,
   "url": "https://api.dexscreener.com"
  },
  "geckoterminal": {
-  "at": 1798328525,
-  "note": "newest pools and 1-minute bars; refuses often (429), asked slowly",
+  "at": 1798511377,
+  "note": "newest pools",
   "ok": true,
   "url": "https://api.geckoterminal.com/api/v2"
  },
  "listed": {
-  "at": 1798328525,
-  "note": "80 coins (3 to compare with), 2 stopped trading; also Coinbase, Kraken, DefiLlama. Typed by hand from coins findable in Dec 2026, so it leans to coins that got famous. Left out: Hawk Tuah, Libra, Ben (no series we could tie to the right coin)",
+  "at": 1798511166,
+  "note": "80 coins, 2 stopped trading. The list was typed by hand from coins we could find in Dec 2026, so it leans to coins that got famous. No data found for: none",
   "ok": true,
   "url": "https://data-api.binance.vision"
  },
  "rugcheck": {
-  "at": 1798328525,
-  "note": "newest Solana coins, evening of 12-26: 3697 seen; the first 900 with a pool were written down, the rest not followed (our own limit)",
+  "at": 1798511377,
+  "note": "newest Solana coins; of 130 seen, 0 never got a pool we could see within 20 minutes",
   "ok": true,
   "url": "https://api.rugcheck.xyz/v1/stats/new_tokens"
  },

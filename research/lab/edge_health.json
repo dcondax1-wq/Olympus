@@ -1,7 +1,7 @@
 {
  "v": 1,
- "built": "2026-12-26T02:01:57+00:00",
- "today": "2026-12-26",
+ "built": "2026-12-29T02:11:10+00:00",
+ "today": "2026-12-29",
  "what": "Edge health: a WARNING light for LIT, not a trading switch. Paper research; changes no bot.",
  "freshness": {
   "rows": {
@@ -15,8 +15,8 @@
   },
   "export_end": "2026-12-23",
   "bars_end": "2026-12-23",
-  "today": "2026-12-26",
-  "sessions_missing": 2
+  "today": "2026-12-29",
+  "sessions_missing": 3
  },
  "basis_shift": {
   "5m": 0.0,
@@ -2691,7 +2691,7 @@
   "light": "RED",
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23",
   "data_to": "2026-12-23",
-  "sessions_missing": 2,
+  "sessions_missing": 3,
   "pf40": 0.02,
   "usd_month40": -979,
   "tpw40": 1.75,
@@ -2722,28 +2722,28 @@
    "bots": {
     "LIT": {
      "verdict": "too early to tell",
-     "line": "5 trades: not enough yet. About 64 more trades (~23 weeks) to confirm the 2026 edge if it trades like 2026, or about 32 more (~12 weeks) to call it 2021-25-like if it trades like that.",
+     "line": "4 trades: not enough yet. About 61 more trades (~22 weeks) to confirm the 2026 edge if it trades like 2026, or about 36 more (~13 weeks) to call it 2021-25-like if it trades like that.",
      "from": "2026-10-28",
      "A": 4.25,
-     "trades": 5,
-     "sum_r": -3.98,
-     "llr_sum": -1.423,
+     "trades": 4,
+     "sum_r": -3.06,
+     "llr_sum": -1.11,
      "sprt": {
       "decision": null,
       "at": null,
-      "sum": -1.423
+      "sum": -1.11
      },
      "cusum": {
       "alarm": false,
       "at": null,
-      "s": 1.423,
+      "s": 1.11,
       "h": 6.0,
       "alarm_text": "no CUSUM alarm"
      },
-     "more_trades_to_confirm_edge": 64,
-     "more_trades_to_call_2021_25": 32,
+     "more_trades_to_confirm_edge": 61,
+     "more_trades_to_call_2021_25": 36,
      "bins": {
-      "stop-out": 4,
+      "stop-out": 3,
       "partial loss": 0,
       "breakeven": 1,
       "small win": 0,
@@ -2751,40 +2751,40 @@
       "big win": 0
      },
      "warning_only": true,
-     "to": "2026-12-22"
+     "to": "2026-12-15"
     },
     "ATLAS": {
      "verdict": "too early to tell",
-     "line": "10 trades: not enough yet. About 29 more trades (~8 weeks) to confirm the 2026 edge if it trades like 2026, or about 50 more (~13 weeks) to call it 2021-25-like if it trades like that.",
+     "line": "12 trades: not enough yet. About 22 more trades (~6 weeks) to confirm the 2026 edge if it trades like 2026, or about 57 more (~15 weeks) to call it 2021-25-like if it trades like that.",
      "from": "2026-11-06",
      "A": 2.75,
-     "trades": 10,
-     "sum_r": 8.4,
-     "llr_sum": 0.709,
+     "trades": 12,
+     "sum_r": 12.17,
+     "llr_sum": 1.235,
      "sprt": {
       "decision": null,
       "at": null,
-      "sum": 0.709
+      "sum": 1.235
      },
      "cusum": {
       "alarm": false,
       "at": null,
-      "s": 1.261,
+      "s": 1.507,
       "h": 4.5,
       "alarm_text": "no CUSUM alarm"
      },
-     "more_trades_to_confirm_edge": 29,
-     "more_trades_to_call_2021_25": 50,
+     "more_trades_to_confirm_edge": 22,
+     "more_trades_to_call_2021_25": 57,
      "bins": {
-      "stop-out": 6,
+      "stop-out": 7,
       "partial loss": 0,
       "breakeven": 2,
       "small win": 0,
       "2-4R win": 0,
-      "big win": 2
+      "big win": 3
      },
      "warning_only": true,
-     "to": "2026-12-21"
+     "to": "2026-12-22"
     }
    }
   },
@@ -2876,6 +2876,6 @@
    2.8,
    "2026-12-23"
   ],
-  "t": 1798250517
+  "t": 1798510270
  }
 }

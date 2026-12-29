@@ -1,14 +1,14 @@
 {
  "id": "events",
  "title": "Event clock",
- "asof": "2026-12-27T21:44 ET",
- "from": "2026-12-27",
- "to": "2027-01-30",
+ "asof": "2026-12-28T21:49 ET",
+ "from": "2026-12-28",
+ "to": "2027-01-31",
  "headline": "Next big US release: FOMC minutes, Wed Dec 30 at 2:00 PM ET; the busiest day of the next 7 is Wed Dec 30 (1 big, 0 medium, 2 small).",
  "feed": {
   "ok": true,
-  "rows": 10,
-  "asof": "2026-12-27 21:44 ET"
+  "rows": 11,
+  "asof": "2026-12-28 21:49 ET"
  },
  "sources": {
   "events_csv": true,
@@ -33,6 +33,14 @@
      "a": ""
     }
    ]
+  },
+  {
+   "date": "2026-12-28",
+   "time": "09:30",
+   "title": "President Trump Speaks",
+   "impact": "medium",
+   "kind": "speech",
+   "src": "feed"
   },
   {
    "date": "2026-12-29",
@@ -84,7 +92,7 @@
    "lines": [
     {
      "t": "Chicago PMI",
-     "f": "56.1",
+     "f": "56.2",
      "p": "57.4",
      "a": ""
     }
@@ -132,7 +140,7 @@
    "lines": [
     {
      "t": "Unemployment Claims",
-     "f": "189K",
+     "f": "188K",
      "p": "181K",
      "a": ""
     }
@@ -247,22 +255,13 @@
  ],
  "week": [
   {
-   "date": "2026-12-27",
-   "wd": "Sun",
-   "high": 0,
-   "medium": 0,
-   "low": 0,
-   "load": 0.0,
-   "top": ""
-  },
-  {
    "date": "2026-12-28",
    "wd": "Mon",
    "high": 0,
-   "medium": 0,
+   "medium": 1,
    "low": 1,
-   "load": 0.11,
-   "top": ""
+   "load": 0.33,
+   "top": "President Trump Speaks"
   },
   {
    "date": "2026-12-29",
@@ -304,6 +303,15 @@
   {
    "date": "2027-01-02",
    "wd": "Sat",
+   "high": 0,
+   "medium": 0,
+   "low": 0,
+   "load": 0.0,
+   "top": ""
+  },
+  {
+   "date": "2027-01-03",
+   "wd": "Sun",
    "high": 0,
    "medium": 0,
    "low": 0,
@@ -409,6 +417,6 @@
    "settle": 5
   }
  },
- "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-27T21:41 ET)",
+ "react_src": "NQ futures 1m/5m bars at past releases (nq/hubs/news.json, 2026-12-28T21:46 ET)",
  "note": "Times ET. Impact: high = can swing NQ hard, medium = often moves it, low = rarely. Forecast and previous come from a free week calendar; it has no actual figure."
 }

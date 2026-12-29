@@ -3,7 +3,7 @@ tags:
   - zeus/kalshilab
   - market/kalshi
 type: "part"
-date: "2026-12-28"
+date: "2026-12-29"
 strategies: 17
 ---
 

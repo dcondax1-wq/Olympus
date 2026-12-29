@@ -1,13 +1,13 @@
 {
 "id":"research",
 "title":"Research galaxy",
-"asof":"2026-12-27T21:44 ET",
-"headline":"346 research write-ups: 49 kept, 95 rejected, 18 still being tested. 59% of tested ideas failed the proof. this week: the second strategy sit-out days.",
+"asof":"2026-12-28T21:49 ET",
+"headline":"347 research write-ups: 49 kept, 95 rejected, 18 still being tested. 59% of tested ideas failed the proof. this week: why our strategy tests keep losing, and what to build instead.",
 "counts":{
 "kept":49,
 "testing":18,
 "rejected":95,
-"note":184
+"note":185
 },
 "findings":[
 {
@@ -2299,6 +2299,13 @@
 "s":"The locked strategy wins 1 trade in 4-5 and loses or scratches the rest, so long runs without a winner are normal: 33 trades in a row without a win happened once, and 2026 had 16."
 },
 {
+"id":"da8aba16",
+"d":"2026-12-27",
+"v":"note",
+"t":"Why our strategy tests keep losing, and what to build instead",
+"s":"So think about why we're losing and how to really make the best AI trader possible.\" No new strategy was tested here. This reads the tests already on file."
+},
+{
 "id":"e4391ca5",
 "d":"2026-11-18",
 "v":"note",
@@ -2333,6 +2340,13 @@
 "90a227cf"
 ],
 "week":[
+{
+"id":"da8aba16",
+"d":"2026-12-27",
+"t":"Why our strategy tests keep losing, and what to build instead",
+"s":"So think about why we're losing and how to really make the best AI trader possible.\" No new strategy was tested here. This reads the tests already on file.",
+"v":"note"
+},
 {
 "id":"4bdc716a",
 "d":"2026-12-26",
@@ -2380,13 +2394,6 @@
 "d":"2026-12-23",
 "t":"Foundry wave 4 s-london",
 "s":"Question: s-overnight's O1 made money in all four periods but was break-even over 2021-25. Do the published London-session rules, or ES confirmation, turn that into a real edge?",
-"v":"note"
-},
-{
-"id":"da890a63",
-"d":"2026-12-23",
-"t":"Foundry wave 3, s-regime",
-"s":"Question: classify each session before it opens and run only the foundry's trend members on trend days and reversion members on range days. Does that turn weak near-misses into an edge?",
 "v":"note"
 }
 ],

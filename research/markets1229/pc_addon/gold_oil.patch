@@ -1,0 +1,70 @@
+diff --git a/tests/nt_stub/HistoryGuardBulkDriver.cs b/tests/nt_stub/HistoryGuardBulkDriver.cs
+index 6b8ac50f..4d1f8697 100644
+--- a/tests/nt_stub/HistoryGuardBulkDriver.cs
++++ b/tests/nt_stub/HistoryGuardBulkDriver.cs
+@@ -44,6 +44,9 @@ public static class HistoryGuardBulkDriver
+         Ok(LE_HistoryGuard.ParseBulkLine("ZZ 12-21,2021-10-17,2021-10-20", today) == null && LE_HistoryGuard.ParseBulkLine("NQ 11-21,2021-10-17,2021-10-20", today) == null
+            && LE_HistoryGuard.ParseBulkLine("NQ 03-27,2026-12-20,2026-12-22", today) == null && LE_HistoryGuard.ParseBulkLine("NQ 12-21,2021-10-20,2021-10-17", today) == null
+            && LE_HistoryGuard.ParseBulkLine("NQ 12-21,2021-10-17", today) == null, "bulk refused: other root, non-quarterly, future, reversed, 2 fields");
++        Ok(LE_HistoryGuard.ParseBulkLine("GC 02-22,2021-11-15,2021-11-28", today) != null && LE_HistoryGuard.ParseBulkLine("CL 11-21,2021-10-01,2021-10-14", today) != null
++           && LE_HistoryGuard.ParseBulkLine("GC 13-21,2021-10-17,2021-10-20", today) == null && LE_HistoryGuard.ParseBulkLine("CL 00-21,2021-10-17,2021-10-20", today) == null
++           && LE_HistoryGuard.ParseLine("GC 12-26,2026-12-18", today) == null, "bulk gold / crude: any month taken, wrong month refused, never in the guard's own file");
+ 
+         // 1. a bad tag: nothing is asked
+         clock = new DateTime(2026, 12, 19, 15, 0, 0, DateTimeKind.Utc);       // Saturday: any time
+diff --git a/tools/ninjascript/LE_HistoryGuard.cs b/tools/ninjascript/LE_HistoryGuard.cs
+index 162bcbc6..adb1adaf 100644
+--- a/tools/ninjascript/LE_HistoryGuard.cs
++++ b/tools/ninjascript/LE_HistoryGuard.cs
+@@ -29,7 +29,7 @@
+ // written by tools/export_all.py (a TAG against torn / hand-edited files, not a secret). A wrong tag = the whole file is ignored.
+ // What the tag lifts: the 400-day age limit (bulk dates back to 2019-01-01) and the 60-a-file cap (up to 800 lines). What stays:
+ // ONE request at a time (guard requests first), the same time window, at most 31 days per line, NQ / MNQ / ES / MES quarterly
+-// contracts only, the 10-minute timeout, and its own disk guard: no bulk answer is written under 3 GB free or once le_chronos\bulk
++// contracts and GC / CL (any month, their own trading hours) only, the 10-minute timeout, and its own disk guard: no bulk answer is written under 3 GB free or once le_chronos\bulk
+ // holds 600 MB. A bulk answer is kept (never asked again); Python deletes a .none to ask again.
+ //
+ // READ-ONLY: no Account, no Order, no ATI file: it never places, changes or cancels an order and never touches incoming\.
+@@ -62,13 +62,14 @@ namespace NinjaTrader.NinjaScript.AddOns
+ {
+     public class LE_HistoryGuard : AddOnBase
+     {
+-        public const string LE_BUILD = "115f6d4dfa";
++        public const string LE_BUILD = "6e97b298a9";
+         private const string TradingHoursName = "CME US Index Futures ETH";
+         private const int MaxRequests = 60;
+         private const int MaxAgeDays = 400;
+         private const int TimeoutMinutes = 10;
+         private const double AnsweredFreshDays = 3;
+         private static readonly string[] Roots = new string[] { "NQ", "MNQ", "ES", "MES" };
++        private static readonly string[] BulkRoots = new string[] { "NQ", "MNQ", "ES", "MES", "GC", "CL" };   // GC / CL: bulk file only, after NQ / ES
+         private static readonly object RunLock = new object();
+         private static LE_HistoryGuard running;
+         private static readonly long EpochTicks = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).Ticks;
+@@ -286,11 +287,12 @@ namespace NinjaTrader.NinjaScript.AddOns
+                     return null;
+                 string name = p[0].Trim();
+                 string[] np = name.Split(' ');
+-                if (np.Length != 2 || np[1].Length != 5 || np[1][2] != '-' || Array.IndexOf(Roots, np[0]) < 0)
++                if (np.Length != 2 || np[1].Length != 5 || np[1][2] != '-' || Array.IndexOf(BulkRoots, np[0]) < 0)
+                     return null;
+                 int mm = int.Parse(np[1].Substring(0, 2), CultureInfo.InvariantCulture);
+                 int.Parse(np[1].Substring(3, 2), CultureInfo.InvariantCulture);
+-                if (mm != 3 && mm != 6 && mm != 9 && mm != 12)
++                bool monthly = np[0] == "GC" || np[0] == "CL";
++                if (monthly ? (mm < 1 || mm > 12) : (mm != 3 && mm != 6 && mm != 9 && mm != 12))
+                     return null;
+                 Req r = new Req();
+                 r.Name = name;
+@@ -593,7 +595,10 @@ namespace NinjaTrader.NinjaScript.AddOns
+                 bp.Value = 1;
+                 req.BarsPeriod = bp;
+                 NinjaTrader.Data.TradingHours th = null;
+-                try { th = NinjaTrader.Data.TradingHours.Get(TradingHoursName); } catch (Exception) { }
++                if (r.Root != "GC" && r.Root != "CL")
++                {
++                    try { th = NinjaTrader.Data.TradingHours.Get(TradingHoursName); } catch (Exception) { }
++                }
+                 if (th == null)
+                 {
+                     try { th = ins.MasterInstrument.TradingHours; } catch (Exception) { }

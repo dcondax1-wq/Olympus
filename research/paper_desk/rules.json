@@ -1,0 +1,171 @@
+{
+ "v": 1,
+ "note": "Frozen marks of the paper desk. A changed line stops that rule (tools/paper_desk.py). New rule = new entry with a day_one after the newest bar.",
+ "rules": [
+  {
+   "id": "NOISE",
+   "name": "Noise area",
+   "source": "noise",
+   "files": [
+    "research/noise27/forward.py"
+   ],
+   "stop": -2700,
+   "stop_kind": "drop",
+   "per_week": 5.6,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "plain": "Price leaves the day's normal range at a half-hour check: go with it, out when it comes back or 15:55.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "BOOK-C",
+   "name": "Book C: big gap + first-hour break",
+   "source": "book",
+   "files": [
+    "research/night1228/book/engine.py",
+    "research/night1228/book/forward.py",
+    "research/night1228/book/news_days.csv"
+   ],
+   "stop": -3700,
+   "stop_kind": "drop",
+   "per_week": 2.9,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "plain": "Two opening rules, one micro each. Lane's own statistics looks: 80 and 230 trades.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "BOOK-B",
+   "name": "Book B: book C + noise area",
+   "source": "book",
+   "files": [
+    "research/night1228/book/engine.py",
+    "research/night1228/book/forward.py",
+    "research/night1228/book/news_days.csv"
+   ],
+   "stop": -4400,
+   "stop_kind": "drop",
+   "per_week": 8.5,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "sum_of": [
+    "BOOK-C",
+    "NOISE"
+   ],
+   "plain": "The two lines above added up, not a third bet. Lane's own statistics looks: 200 and 540 trades.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "R7",
+   "name": "Keltner break, 1-hour",
+   "source": "keltner",
+   "files": [
+    "research/night1228/methods/core.py",
+    "research/night1228/methods/known.py",
+    "research/night1228/methods/score.py",
+    "research/night1228/methods/ten.py",
+    "research/night1228/methods/paper.py",
+    "research/night1228/methods/paper_frozen.json"
+   ],
+   "stop": -5300,
+   "stop_kind": "drop",
+   "per_week": 2.4,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "plain": "The 1-hour bar closes outside its Keltner band: go with it, out 15:55.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "R1",
+   "name": "Fisher ACD A",
+   "source": "keltner",
+   "files": [
+    "research/night1228/methods/core.py",
+    "research/night1228/methods/known.py",
+    "research/night1228/methods/score.py",
+    "research/night1228/methods/ten.py",
+    "research/night1228/methods/paper.py",
+    "research/night1228/methods/paper_frozen.json"
+   ],
+   "stop": -6350,
+   "stop_kind": "drop",
+   "per_week": 4.6,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "plain": "Price holds beyond the opening range by a set distance: go with it, out 15:55.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "MONDAY",
+   "name": "Monday long, 2% stop",
+   "source": "momentum",
+   "files": [
+    "research/night1228/momentum/mom.py",
+    "research/night1228/momentum/null.py",
+    "research/night1228/momentum/attack.py",
+    "research/night1228/momentum/follow.py",
+    "research/night1228/momentum/picks.py",
+    "research/night1228/momentum/forward.py"
+   ],
+   "stop": -4300,
+   "stop_kind": "below start",
+   "per_week": 1.0,
+   "first_look": 52,
+   "card_at": 52,
+   "card_net": 2500,
+   "plain": "Long from Sunday 18:00 to Monday 15:55. Once a week and big swings, so its lane's own exam (52 Mondays, +$2,500) is the card mark.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "DAY20",
+   "name": "20-hour breakout, day session",
+   "source": "momentum",
+   "files": [
+    "research/night1228/momentum/mom.py",
+    "research/night1228/momentum/null.py",
+    "research/night1228/momentum/attack.py",
+    "research/night1228/momentum/follow.py",
+    "research/night1228/momentum/picks.py",
+    "research/night1228/momentum/forward.py"
+   ],
+   "stop": -4700,
+   "stop_kind": "below start",
+   "per_week": 2.5,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "must": {
+    "at": 130,
+    "net": 1200
+   },
+   "plain": "New 20-hour high or low between 09:30 and 15:55: go with it. Its lane's own exam (130 trades, +$1,200) must be passed on the way.",
+   "day_one": "2026-12-29"
+  },
+  {
+   "id": "DIP",
+   "name": "Trend-day dip",
+   "source": "dip",
+   "files": [
+    "research/night1228/liquidity/liq.py",
+    "research/night1228/liquidity/grid.py",
+    "research/night1228/liquidity/checks.py",
+    "research/night1228/liquidity/extra.py",
+    "research/night1228/liquidity/dayread.py",
+    "research/flowbase/b-stops/core.py"
+   ],
+   "stop": -2300,
+   "stop_kind": "drop",
+   "per_week": 0.7,
+   "first_look": 60,
+   "card_at": 250,
+   "card_pf": 1.1,
+   "plain": "On a day outside the noise band, buy the dip under a swing low once it turns (shorts mirrored), out 15:55. Nearly always an add-on to the noise area.",
+   "day_one": "2026-12-29"
+  }
+ ]
+}

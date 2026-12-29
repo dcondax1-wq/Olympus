@@ -824,7 +824,7 @@ class Brain:
 CSS = CSS_MARK + """
 /* Turn on: Settings -> Appearance -> CSS snippets -> zeus. Works with the default theme, light and dark. */
 .theme-dark, .theme-light { --zeus-gold: #2c91d4; --zeus-blue: #3b82f6; }
-.callout[data-callout="zeus"] { --callout-color: 212, 167, 44; --callout-icon: lucide-zap; border-left: 4px solid var(--zeus-gold); }
+.callout[data-callout="zeus"] { --callout-color: 44, 145, 212; --callout-icon: lucide-zap; border-left: 4px solid var(--zeus-gold); }
 .callout[data-callout="money"] { --callout-color: 34, 160, 90; --callout-icon: lucide-circle-dollar-sign; }
 .markdown-rendered h1 { color: var(--zeus-gold); letter-spacing: .02em; border-bottom: 1px solid var(--background-modifier-border); padding-bottom: .2em; }
 .markdown-rendered h2 { color: var(--zeus-blue); }

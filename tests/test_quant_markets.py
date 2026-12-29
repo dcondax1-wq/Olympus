@@ -64,6 +64,34 @@ def t_harness():
     check("current_daily from the ledgers", {"lit_usd", "atlas_usd", "bots_usd"} <= set(c.columns) and len(c) > 1000)
 
 
+def t_half_day():
+    """exit_time after the market has shut for the day (2026-12-29): out at the day's last close, never at the 18:00 reopening.
+    The sealed simulate() keeps its old exit (the frozen forward logs hash its source): simulate_5m() is the fixed one."""
+    b = H.load_bars("NQ", "5m")
+    ep = lambda s: int(pd.Timestamp(s, tz="America/New_York").timestamp())
+    one = lambda t, x: pd.DataFrame({"time": [ep(t)], "side": [1], "stop_pts": [5000.0], "exit_time": [ep(x)]})
+    five = lambda s: H.simulate_5m(s, "NQ").iloc[0]
+    last = b[b["day"] == pd.Timestamp("2025-11-28")].iloc[-1]                     # the day after Thanksgiving: shut at 13:15 ET
+    check("fixture is a half day", last["mod"] < 14 * 60, str(last["mod"]))
+    r = five(one("2025-11-28 10:00", "2025-11-28 15:55"))
+    check("half day exits at the last close", (r["reason"], int(r["exit_t"]), r["exit"]) == ("EOD", int(last["t"]) + 300, last["close"] - 0.25), str(dict(r)))
+    r = five(one("2025-11-26 10:00", "2025-11-28 15:55"))
+    check("held into a half day, same exit", (r["reason"], int(r["exit_t"])) == ("EOD", int(last["t"]) + 300))
+    x = b[b["t"] == ep("2025-11-25 15:55")].iloc[0]
+    r = five(one("2025-11-25 10:00", "2025-11-25 15:55"))
+    check("a normal day still exits at the 15:55 open", (r["reason"], int(r["exit_t"]), r["exit"]) == ("TIME", int(x["t"]), x["open"] - 0.25))
+    x = b[b["t"] >= ep("2025-11-22 12:00")].iloc[0]                               # a Saturday: no session that day, so the next open
+    r = five(one("2025-11-21 10:00", "2025-11-22 12:00"))
+    check("exit_time on a closed day keeps the next open", (r["reason"], int(r["exit_t"])) == ("TIME", int(x["t"])))
+    m = b[(b["mod"] == 600) & (b["t"] < ep("2026-12-01 00:00"))]
+    s = pd.DataFrame({"time": m["t"].to_numpy(), "side": 1, "stop_pts": 60.0, "target_pts": 120.0, "exit_time": m["t"].to_numpy() + 5 * 3600})
+    a, c = H.simulate(s, "NQ"), H.simulate_5m(s, "NQ")                            # 15:00 every day: only the early closes may differ
+    d = (a["exit_t"] != c["exit_t"]).to_numpy()
+    shut = b.groupby("day")["mod"].agg(lambda v: v[v < 18 * 60].max())
+    check("every normal day identical to simulate()", len(a) == len(c) > 1000 and a[~d].equals(c[~d]) and 0 < d.sum() < 60, f"{d.sum()} of {len(a)}")
+    check("only half days move", bool((shut.reindex(a.loc[d, "day"]) < 15 * 60).all()))
+
+
 def t_importer_synthetic():
     r = M.selftest(log=lambda *_: None)
     check("synthetic gold: every switch found", r["same"] and r["found"] == r["true_switches"] > 0, str(r))
@@ -161,7 +189,7 @@ def t_atlas_parity():
 
 
 if __name__ == "__main__":
-    for f in (t_instruments, t_names, t_harness, t_importer_synthetic, t_roll_finder_real, t_release_rule, t_lit_port_plumbing,
+    for f in (t_instruments, t_names, t_harness, t_half_day, t_importer_synthetic, t_roll_finder_real, t_release_rule, t_lit_port_plumbing,
               t_atlas_parity):
         try:
             f()

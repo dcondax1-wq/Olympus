@@ -27,7 +27,7 @@ OF_LEARN = "research/orderflow/learner.json"
 OF_VERDICT = "research/orderflow/real_verdict.json"   # the real tick-day verdict (night 2026-11-27)        # the order-flow learner's lines when it lands ({lines: [{date, text}]})
 SETUPS = "research/learn/lit_setups.json"
 SCORE_EVAL = "research/setupscore/eval.json"         # big-setupscore 2026-11-26: the pre-registered holdout verdict
-PROMOTE_N = 20
+PROMOTE_N = 250                                  # = tools/forward_paper.py (2026-12-28; 20 let 69 of 100 dead rules through)
 PILLARS = ("lit", "atlas", "blitz", "of", "learn", "risk")
 ALIAS = {"orderflow": "of", "order_flow": "of", "zlarior": "lit", "market": "learn", "shared": "learn", "accounts": "risk"}
 
@@ -312,7 +312,7 @@ def learning(st):
         pass
     return {"sources": src, "forward": fw, "ideamill": ideamill_block(m, st), "livegap": livegap_block(d),
             "health": health_block(h), "lit_setups": lit_setups(st), "setup_scores": setup_scores(), "of": of_lines(o, st), "next": next_tests(st),
-            "promote_bar": f"{PROMOTE_N} new trades, holding near its own backtest, money made overall"}
+            "promote_bar": f"{PROMOTE_N} new trades, judged once: at least $1.10 won for every $1 lost"}
 
 
 def build():

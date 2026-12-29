@@ -1,5 +1,5 @@
 {
- "made": "2026-12-25 21:01 ET",
+ "made": "2026-12-28 21:10 ET",
  "since": "2026-10-19",
  "bars_to": "2026-12-23",
  "live_ledger_to": "2026-12-23",
@@ -493,10 +493,11 @@
    "status": "taken",
    "cause": null,
    "why": "taken",
-   "evidence": "traded (size): traded (confirmed by the day folder): SIZE vs the usual risk",
-   "live_usd": null,
+   "evidence": "live row (trades.json): 1 micros, $514.18, exit TARGET",
+   "live_usd": 514.18,
    "missed_usd": 0.0,
-   "rule_usd": 0.0
+   "rule_usd": 0.0,
+   "slip_usd": -8.05
   },
   {
    "bot": "ATLAS",
@@ -874,11 +875,11 @@
    "status": "taken",
    "cause": null,
    "why": "taken",
-   "evidence": "live row (trades.json): 2 micros, $676.2, exit TARGET",
-   "live_usd": 676.2,
+   "evidence": "live row (trades.json): 2 micros, $-1.0, exit STOP (MOVED",
+   "live_usd": -1.0,
    "missed_usd": 0.0,
    "rule_usd": 0.0,
-   "slip_usd": 3.82
+   "slip_usd": -673.38
   },
   {
    "bot": "ATLAS",
@@ -3034,15 +3035,15 @@
  "taken_gap": {
   "main fills / size": {
    "n": 12,
-   "usd": -97.23
+   "usd": -109.1
   },
   "other lanes fills / size": {
    "n": 21,
    "usd": -538.7
   },
   "main hand close / moved stop": {
-   "n": 1,
-   "usd": -305.1
+   "n": 2,
+   "usd": -978.48
   },
   "other lanes hand close / moved stop": {
    "n": 4,
@@ -3055,7 +3056,7 @@
   "by_cause": {
    "taken": {
     "n": 16,
-    "usd": 918.19,
+    "usd": 755.17,
     "left": 0.0,
     "dodged": 0.0
    },
@@ -3263,7 +3264,7 @@
  "live_per_week": {
   "2026-10-26": 1,
   "2026-11-02": 1,
-  "2026-11-16": 3,
+  "2026-11-16": 4,
   "2026-11-30": 3,
   "2026-12-07": 2,
   "2026-12-14": 3,

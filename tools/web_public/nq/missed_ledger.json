@@ -1,6 +1,6 @@
 {
  "v": 1,
- "made": "2026-12-25 21:01 ET",
+ "made": "2026-12-28 21:10 ET",
  "since": "2026-10-19",
  "bars_to": "2026-12-23",
  "live_ledger_to": "2026-12-23",
@@ -25,7 +25,7 @@
  "by_cause": {
   "taken": {
    "n": 16,
-   "usd": 918.19,
+   "usd": 755.17,
    "left": 0.0,
    "dodged": 0.0
   },
@@ -191,15 +191,15 @@
  "taken_gap": {
   "main fills / size": {
    "n": 12,
-   "usd": -97.23
+   "usd": -109.1
   },
   "other lanes fills / size": {
    "n": 21,
    "usd": -538.7
   },
   "main hand close / moved stop": {
-   "n": 1,
-   "usd": -305.1
+   "n": 2,
+   "usd": -978.48
   },
   "other lanes hand close / moved stop": {
    "n": 4,
@@ -209,7 +209,7 @@
  "live_per_week": {
   "2026-10-26": 1,
   "2026-11-02": 1,
-  "2026-11-16": 3,
+  "2026-11-16": 4,
   "2026-11-30": 3,
   "2026-12-07": 2,
   "2026-12-14": 3,
@@ -570,7 +570,7 @@
    "status": "taken",
    "cause": null,
    "missed_usd": 0.0,
-   "live_usd": null
+   "live_usd": 514.18
   },
   {
    "bot": "ATLAS",
@@ -650,8 +650,7 @@
    "status": "taken",
    "cause": null,
    "missed_usd": 0.0,
-   "live_usd": -1.0,
-   "note": "stop moved to breakeven by hand"
+   "live_usd": -1.0
   },
   {
    "bot": "LIT",

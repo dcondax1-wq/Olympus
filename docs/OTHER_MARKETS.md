@@ -1,5 +1,7 @@
 # ZEUS on other markets: gold (MGC), crude (MCL), Russell (M2K)
 
+> **2026-12-29:** the same gold and crude exports also feed `python -X utf8 research/markets1229/run.py` (noise area + opening range by day, slow trend on 12 markets). `tools/other_markets.py` now uses MFFU's listed costs by itself: MGC $2.20, MCL $1.16, M2K $1.90.
+
 **Why:** Zlarior (LIT) on markets that don't move with NQ = more winning days on the account, which the MFFU
 consistency / best-day rules like. Paper research only: nothing changes live until the owner says yes.
 ES was already tested and rejected (`docs/TESTED_AND_REJECTED.md`, "E3 same edge, more markets").
@@ -47,7 +49,7 @@ export (works today, no real data needed). Test: `python -X utf8 -m tests.test_o
 | Money | LIT rule size ($800 risk, max 40 micros, weekly stop) in $: trades/week, win %, PF, net $, $/month, max DD, costs as % of R; 2026 Jan-Jun, Jul-Dec, 2021-25 when present. |
 | Eval | Its own Builder 50K at the live eval sizing (two_week room_f 0.4 to session 80): 2-week pass / fail, median days (`tools/uprisk.eval_mc`). |
 | Together | Daily $ correlation with LIT-NQ (the live ledger) + LIT-NQ and LIT-<SYM> on ONE Builder 50K, same Monte Carlo paths: eval speed, funded $/month, first payout, sessions held by the 50% best-day rule, account lost in 6 months, winning days a month (`tools/uprisk.funded_mc`, fleet preset UP50). |
-| Verdict | Pass = both 2026 halves positive with PF > 1 at 2-4 trades/week (still in `tools/other_markets.py`; the owner dropped that limit 12-21), 2021-25 positive if present, and together better than NQ alone on eval AND funded $ in both halves. A pass goes to the lead / owner; nothing is switched on. |
+| Verdict | Pass = both 2026 halves positive with PF > 1 at any trade count (owner 12-21), 2021-25 positive if present, and together better than NQ alone on eval AND funded $ in both halves. A pass goes to the lead / owner; nothing is switched on. |
 
 ## Decisions (pre-registered: nothing is tuned on the results)
 

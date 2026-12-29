@@ -197,6 +197,7 @@ AREAS["nq"].append("nq_ready")          # day-readyboard 2026-12-01: the Ready b
 AREAS["nq"].append("nq_playbook")       # h7-playbook 2026-12-02: "What to do when..." (nq/playbook*: 8 owner cards + the PC's one ask); its own line
 AREAS["nq"].append("hub_edge")            # brain-edge 2026-12-02: the `edge` hub (tools/hubs/build_edge.py + grade_edge.py, research/edge-context-2026-12-02); its own line
 AREAS["nq"].append("nq_dol")            # day-dolhub 2026-12-01: the Draws hub (nq/dol*: liquidity pool ladder, draw exits vs live, what gets hit); its own line
+AREAS["nq"].append("markets1229")       # night-1228-n2-markets: slow trend on 12 markets + gold / oil by day, the import (research/markets1229, ~1 min)
 AREAS["nq"].append("other_markets_battery")   # night-1217-edge-tests: the AMT / TPO / xmarket rule battery on other markets (tools/other_markets_battery.py, ~20 s)
 AREAS["nq"].append("market_page")       # brain-page 2026-12-02: the Market Brain (nq/market*: 7 hubs, bias, levels ladder, How sure is it?; marketcore.js + Jarvis "what to expect")
 AREAS["nq"].append("brain_live")        # brain-live 2026-12-02: Market Brain LIVE (nq/brainnow.*: range used, called levels hit, news countdown, gap; marketcore live(); tools/hubs/grade_all.py -> today_grade.json); its own line
@@ -251,6 +252,7 @@ AREAS["pc"] += ["nq_live_reliability", "account_b_min_room"]   # the same suite 
 AREAS["nq"].append("fill_cost")          # night-atlasfills 2026-11-20: "real slippage so far" per bot (tools/fill_cost.py + learn_night card)
 AREAS["nq"].append("market_learn")       # day-marketlearn 2026-11-24: shared Market Learn (engine/market_learn.py, tools/market_learn_weekly.py); its own line
 AREAS["nq"].append("batch5")             # day-batch5 2026-11-26: health bands + forecast shape
+AREAS["nq"].append("paper_desk")          # night-1228 2026-12-28: THE PAPER DESK (tools/paper_desk.py, research/paper_desk/): every frozen paper rule, one table; its own line
 AREAS["nq"].append("ideamill")            # day-ideamill 2026-11-25: the idea mill (tools/ideamill.py, research/ideamill/grammar.py)
 AREAS["nq"].append("nq_speed")            # night-nq-speed 2026-11-27: nq/nqfeed.js, the shared PC feed loader (one fetch, cache, cross-tab)
 AREAS["nq"].append("goals_model"); AREAS["trading"].append("goals_model")   # night-nq-main 2026-11-27: ONE goals model (nq/goals_model.js)

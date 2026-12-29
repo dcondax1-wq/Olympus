@@ -1,0 +1,26 @@
+# The Mac notes installer (docs/mac/obsidian.sh) on a real Mac with made-up notes. Only for branches with "mac-notes" in the name;
+# the log and pictures land on the branch lab-mac-notes-<machine>.
+name: mac-notes-test
+on:
+  push:
+    branches: ['night-*mac-notes*']
+permissions:
+  contents: write
+jobs:
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-15]
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 1 }
+      - name: test
+        run: bash tests/mac_harness/obsidian_lab.sh
+      - name: keep the result
+        if: always()
+        run: |
+          mkdir -p /tmp/o && cp -r lab_out/. /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q && git checkout -q -b lab && git add -A && git -c user.name=lab -c user.email=noreply@github.com commit -q --allow-empty -m "lab result" && git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" lab:lab-mac-notes-${{ matrix.machine }}

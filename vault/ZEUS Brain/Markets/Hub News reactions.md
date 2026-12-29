@@ -5,7 +5,7 @@ tags:
   - hub/news
 type: "hub"
 hub: "news"
-date: "2026-12-27"
+date: "2026-12-28"
 ---
 
 # Data hub: News reactions
@@ -71,7 +71,7 @@ date: "2026-12-27"
 
 _Method: Event study on NQ 1m/5m futures bars at every dated US release on the calendar (Oct 2021 ->); bands = walk-forward percentiles of prior same-kind runs / sqrt(ATR14) x sqrt(today's ATR14)._
 
-_As of 2026-12-27T21:41 ET._
+_As of 2026-12-28T21:46 ET._
 
 Each release type also has its own note: [[ZEUS News]].
 

@@ -1,0 +1,4912 @@
+{
+"made": "2026-12-28",
+"prop": {
+"mffu-builder-25k": {
+"all": {
+"full": {
+"pass_pct": 49.3,
+"first_payout_pct": 24.1,
+"days_to_pass": 45,
+"days_to_payout": 107,
+"avg_fee": 63.0,
+"avg_back": 296.74,
+"back_per_dollar": 4.71,
+"noise": 0.13,
+"net_avg": 233.74,
+"middle_net": -63.0,
+"lose_money_pct": 75.9,
+"ends": {
+"still funded": 16.6,
+"lost in the test": 50.7,
+"lost funded": 32.0,
+"all payouts taken": 0.7
+}
+},
+"half": {
+"pass_pct": 35.5,
+"first_payout_pct": 11.8,
+"days_to_pass": 44,
+"days_to_payout": 105,
+"avg_fee": 63.0,
+"avg_back": 113.56,
+"back_per_dollar": 1.8,
+"noise": 0.06,
+"net_avg": 50.56,
+"middle_net": -63.0,
+"lose_money_pct": 88.2,
+"ends": {
+"lost funded": 28.5,
+"lost in the test": 64.5,
+"still funded": 6.9,
+"all payouts taken": 0.1
+}
+},
+"none": {
+"pass_pct": 23.5,
+"first_payout_pct": 4.9,
+"days_to_pass": 41,
+"days_to_payout": 94,
+"avg_fee": 63.0,
+"avg_back": 35.98,
+"back_per_dollar": 0.57,
+"noise": 0.03,
+"net_avg": -27.02,
+"middle_net": -63.0,
+"lose_money_pct": 95.1,
+"ends": {
+"lost funded": 21.6,
+"lost in the test": 76.5,
+"still funded": 1.9
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 37.3,
+"first_payout_pct": 11.9,
+"days_to_pass": 30,
+"days_to_payout": 87,
+"avg_fee": 63.0,
+"avg_back": 141.59,
+"back_per_dollar": 2.25,
+"noise": 0.11,
+"net_avg": 78.59,
+"middle_net": -63.0,
+"lose_money_pct": 88.1,
+"ends": {
+"still funded": 7.3,
+"lost funded": 29.9,
+"lost in the test": 62.7,
+"all payouts taken": 0.2
+}
+},
+"half": {
+"pass_pct": 28.7,
+"first_payout_pct": 6.6,
+"days_to_pass": 27,
+"days_to_payout": 84,
+"avg_fee": 63.0,
+"avg_back": 66.74,
+"back_per_dollar": 1.06,
+"noise": 0.07,
+"net_avg": 3.74,
+"middle_net": -63.0,
+"lose_money_pct": 93.4,
+"ends": {
+"lost funded": 25.2,
+"lost in the test": 71.3,
+"still funded": 3.5
+}
+},
+"none": {
+"pass_pct": 22.7,
+"first_payout_pct": 3.6,
+"days_to_pass": 25,
+"days_to_payout": 75,
+"avg_fee": 63.0,
+"avg_back": 31.88,
+"back_per_dollar": 0.51,
+"noise": 0.03,
+"net_avg": -31.12,
+"middle_net": -63.0,
+"lose_money_pct": 96.4,
+"ends": {
+"lost funded": 21.1,
+"lost in the test": 77.3,
+"still funded": 1.6
+}
+}
+}
+},
+"mffu-builder-50k": {
+"all": {
+"full": {
+"pass_pct": 59.5,
+"first_payout_pct": 18.9,
+"days_to_pass": 128,
+"days_to_payout": 198,
+"avg_fee": 91.8,
+"avg_back": 219.71,
+"back_per_dollar": 2.39,
+"noise": 0.08,
+"net_avg": 127.91,
+"middle_net": -91.8,
+"lose_money_pct": 81.1,
+"ends": {
+"still funded": 51.1,
+"still in the test": 14.6,
+"lost in the test": 26.0,
+"lost funded": 8.3,
+"all payouts taken": 0.1
+}
+},
+"half": {
+"pass_pct": 37.1,
+"first_payout_pct": 7.0,
+"days_to_pass": 134,
+"days_to_payout": 199,
+"avg_fee": 91.8,
+"avg_back": 69.13,
+"back_per_dollar": 0.75,
+"noise": 0.04,
+"net_avg": -22.67,
+"middle_net": -91.8,
+"lose_money_pct": 93.0,
+"ends": {
+"still funded": 28.1,
+"lost in the test": 48.6,
+"still in the test": 14.3,
+"lost funded": 9.1,
+"all payouts taken": 0.0
+}
+},
+"none": {
+"pass_pct": 19.6,
+"first_payout_pct": 1.7,
+"days_to_pass": 130,
+"days_to_payout": 184,
+"avg_fee": 91.8,
+"avg_back": 17.51,
+"back_per_dollar": 0.19,
+"noise": 0.02,
+"net_avg": -74.29,
+"middle_net": -91.8,
+"lose_money_pct": 98.3,
+"ends": {
+"still funded": 11.4,
+"still in the test": 10.0,
+"lost in the test": 70.4,
+"lost funded": 8.1
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 49.3,
+"first_payout_pct": 16.2,
+"days_to_pass": 103,
+"days_to_payout": 183,
+"avg_fee": 91.8,
+"avg_back": 222.85,
+"back_per_dollar": 2.43,
+"noise": 0.11,
+"net_avg": 131.05,
+"middle_net": -91.8,
+"lose_money_pct": 83.8,
+"ends": {
+"lost funded": 18.1,
+"still in the test": 4.9,
+"still funded": 31.1,
+"lost in the test": 45.8,
+"all payouts taken": 0.1
+}
+},
+"half": {
+"pass_pct": 34.1,
+"first_payout_pct": 7.2,
+"days_to_pass": 102,
+"days_to_payout": 177,
+"avg_fee": 91.8,
+"avg_back": 95.52,
+"back_per_dollar": 1.04,
+"noise": 0.05,
+"net_avg": 3.72,
+"middle_net": -91.8,
+"lose_money_pct": 92.8,
+"ends": {
+"lost funded": 17.7,
+"lost in the test": 61.9,
+"still funded": 16.4,
+"still in the test": 4.0,
+"all payouts taken": 0.0
+}
+},
+"none": {
+"pass_pct": 21.0,
+"first_payout_pct": 3.0,
+"days_to_pass": 97,
+"days_to_payout": 173,
+"avg_fee": 91.8,
+"avg_back": 38.14,
+"back_per_dollar": 0.42,
+"noise": 0.04,
+"net_avg": -53.66,
+"middle_net": -91.8,
+"lose_money_pct": 97.0,
+"ends": {
+"lost funded": 13.5,
+"lost in the test": 76.8,
+"still funded": 7.5,
+"still in the test": 2.2,
+"all payouts taken": 0.0
+}
+}
+}
+},
+"mffu-signature-5k": {
+"all": {
+"full": {
+"pass_pct": 35.0,
+"first_payout_pct": 18.9,
+"days_to_pass": 10,
+"days_to_payout": 16,
+"avg_fee": 62.5,
+"avg_back": 88.03,
+"back_per_dollar": 1.41,
+"noise": 0.03,
+"net_avg": 25.53,
+"middle_net": -62.5,
+"lose_money_pct": 81.1,
+"ends": {
+"lost in the test": 65.0,
+"lost funded": 34.4,
+"all payouts taken": 0.6
+}
+},
+"half": {
+"pass_pct": 28.5,
+"first_payout_pct": 13.7,
+"days_to_pass": 9,
+"days_to_payout": 16,
+"avg_fee": 62.5,
+"avg_back": 59.78,
+"back_per_dollar": 0.96,
+"noise": 0.04,
+"net_avg": -2.72,
+"middle_net": -62.5,
+"lose_money_pct": 86.3,
+"ends": {
+"lost in the test": 71.5,
+"lost funded": 28.3,
+"all payouts taken": 0.3
+}
+},
+"none": {
+"pass_pct": 23.0,
+"first_payout_pct": 10.4,
+"days_to_pass": 8,
+"days_to_payout": 16,
+"avg_fee": 62.5,
+"avg_back": 42.64,
+"back_per_dollar": 0.68,
+"noise": 0.03,
+"net_avg": -19.86,
+"middle_net": -62.5,
+"lose_money_pct": 89.6,
+"ends": {
+"lost in the test": 77.0,
+"lost funded": 23.0,
+"all payouts taken": 0.0
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 24.7,
+"first_payout_pct": 9.8,
+"days_to_pass": 6,
+"days_to_payout": 13,
+"avg_fee": 62.5,
+"avg_back": 44.69,
+"back_per_dollar": 0.71,
+"noise": 0.03,
+"net_avg": -17.81,
+"middle_net": -62.5,
+"lose_money_pct": 90.2,
+"ends": {
+"lost in the test": 75.3,
+"lost funded": 24.6,
+"all payouts taken": 0.1
+}
+},
+"half": {
+"pass_pct": 21.6,
+"first_payout_pct": 7.8,
+"days_to_pass": 6,
+"days_to_payout": 13,
+"avg_fee": 62.5,
+"avg_back": 37.95,
+"back_per_dollar": 0.61,
+"noise": 0.03,
+"net_avg": -24.55,
+"middle_net": -62.5,
+"lose_money_pct": 92.2,
+"ends": {
+"lost in the test": 78.4,
+"lost funded": 21.6,
+"all payouts taken": 0.1
+}
+},
+"none": {
+"pass_pct": 18.1,
+"first_payout_pct": 6.1,
+"days_to_pass": 6,
+"days_to_payout": 13,
+"avg_fee": 62.5,
+"avg_back": 27.26,
+"back_per_dollar": 0.44,
+"noise": 0.02,
+"net_avg": -35.24,
+"middle_net": -62.5,
+"lose_money_pct": 93.9,
+"ends": {
+"lost in the test": 81.9,
+"lost funded": 18.1,
+"all payouts taken": 0.0
+}
+}
+}
+},
+"lucid-flex-25k-dll": {
+"all": {
+"full": {
+"pass_pct": 45.3,
+"first_payout_pct": 25.3,
+"days_to_pass": 59,
+"days_to_payout": 104,
+"avg_fee": 53.0,
+"avg_back": 350.79,
+"back_per_dollar": 6.62,
+"noise": 0.19,
+"net_avg": 297.79,
+"middle_net": -53.0,
+"lose_money_pct": 74.7,
+"ends": {
+"lost funded": 38.8,
+"lost in the test": 53.0,
+"all payouts taken": 2.5,
+"still funded": 4.0,
+"still in the test": 1.6
+}
+},
+"half": {
+"pass_pct": 30.0,
+"first_payout_pct": 12.6,
+"days_to_pass": 60,
+"days_to_payout": 107,
+"avg_fee": 53.0,
+"avg_back": 140.48,
+"back_per_dollar": 2.65,
+"noise": 0.06,
+"net_avg": 87.48,
+"middle_net": -53.0,
+"lose_money_pct": 87.4,
+"ends": {
+"lost funded": 27.6,
+"lost in the test": 67.8,
+"still in the test": 2.2,
+"all payouts taken": 0.6,
+"still funded": 1.9
+}
+},
+"none": {
+"pass_pct": 17.1,
+"first_payout_pct": 5.3,
+"days_to_pass": 54,
+"days_to_payout": 92,
+"avg_fee": 53.0,
+"avg_back": 50.34,
+"back_per_dollar": 0.95,
+"noise": 0.04,
+"net_avg": -2.66,
+"middle_net": -53.0,
+"lose_money_pct": 94.7,
+"ends": {
+"lost funded": 16.5,
+"lost in the test": 81.5,
+"all payouts taken": 0.0,
+"still in the test": 1.4,
+"still funded": 0.6
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 28.8,
+"first_payout_pct": 11.8,
+"days_to_pass": 62,
+"days_to_payout": 99,
+"avg_fee": 53.0,
+"avg_back": 167.74,
+"back_per_dollar": 3.16,
+"noise": 0.16,
+"net_avg": 114.74,
+"middle_net": -53.0,
+"lose_money_pct": 88.2,
+"ends": {
+"lost funded": 25.5,
+"lost in the test": 69.7,
+"still funded": 2.1,
+"all payouts taken": 1.1,
+"still in the test": 1.5
+}
+},
+"half": {
+"pass_pct": 18.5,
+"first_payout_pct": 6.0,
+"days_to_pass": 57,
+"days_to_payout": 94,
+"avg_fee": 53.0,
+"avg_back": 74.07,
+"back_per_dollar": 1.4,
+"noise": 0.09,
+"net_avg": 21.07,
+"middle_net": -53.0,
+"lose_money_pct": 94.0,
+"ends": {
+"lost funded": 17.3,
+"lost in the test": 79.8,
+"still in the test": 1.7,
+"still funded": 0.8,
+"all payouts taken": 0.4
+}
+},
+"none": {
+"pass_pct": 12.1,
+"first_payout_pct": 3.1,
+"days_to_pass": 50,
+"days_to_payout": 88,
+"avg_fee": 53.0,
+"avg_back": 35.44,
+"back_per_dollar": 0.67,
+"noise": 0.05,
+"net_avg": -17.56,
+"middle_net": -53.0,
+"lose_money_pct": 96.9,
+"ends": {
+"lost funded": 11.6,
+"lost in the test": 87.1,
+"still in the test": 0.8,
+"still funded": 0.3,
+"all payouts taken": 0.2
+}
+}
+}
+},
+"fundednext-rapidpro-25k-dll": {
+"all": {
+"full": {
+"pass_pct": 47.3,
+"first_payout_pct": 21.1,
+"days_to_pass": 46,
+"days_to_payout": 112,
+"avg_fee": 44.99,
+"avg_back": 173.75,
+"back_per_dollar": 3.86,
+"noise": 0.11,
+"net_avg": 128.76,
+"middle_net": -44.99,
+"lose_money_pct": 78.9,
+"ends": {
+"still funded": 15.9,
+"lost in the test": 52.7,
+"lost funded": 31.3,
+"all payouts taken": 0.1
+}
+},
+"half": {
+"pass_pct": 32.5,
+"first_payout_pct": 8.8,
+"days_to_pass": 45,
+"days_to_payout": 105,
+"avg_fee": 44.99,
+"avg_back": 61.1,
+"back_per_dollar": 1.36,
+"noise": 0.04,
+"net_avg": 16.11,
+"middle_net": -44.99,
+"lose_money_pct": 91.2,
+"ends": {
+"still funded": 6.2,
+"lost in the test": 67.5,
+"lost funded": 26.3
+}
+},
+"none": {
+"pass_pct": 21.4,
+"first_payout_pct": 3.6,
+"days_to_pass": 41,
+"days_to_payout": 98,
+"avg_fee": 44.99,
+"avg_back": 21.04,
+"back_per_dollar": 0.47,
+"noise": 0.02,
+"net_avg": -23.95,
+"middle_net": -44.99,
+"lose_money_pct": 96.4,
+"ends": {
+"lost funded": 19.7,
+"lost in the test": 78.6,
+"still funded": 1.6
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 32.8,
+"first_payout_pct": 7.7,
+"days_to_pass": 32,
+"days_to_payout": 95,
+"avg_fee": 44.99,
+"avg_back": 53.84,
+"back_per_dollar": 1.2,
+"noise": 0.06,
+"net_avg": 8.85,
+"middle_net": -44.99,
+"lose_money_pct": 92.3,
+"ends": {
+"lost in the test": 67.2,
+"lost funded": 26.9,
+"still funded": 5.9
+}
+},
+"half": {
+"pass_pct": 24.6,
+"first_payout_pct": 3.4,
+"days_to_pass": 29,
+"days_to_payout": 90,
+"avg_fee": 44.99,
+"avg_back": 22.5,
+"back_per_dollar": 0.5,
+"noise": 0.03,
+"net_avg": -22.49,
+"middle_net": -44.99,
+"lose_money_pct": 96.6,
+"ends": {
+"lost in the test": 75.4,
+"lost funded": 22.4,
+"still funded": 2.2
+}
+},
+"none": {
+"pass_pct": 19.4,
+"first_payout_pct": 1.7,
+"days_to_pass": 26,
+"days_to_payout": 86,
+"avg_fee": 44.99,
+"avg_back": 10.61,
+"back_per_dollar": 0.24,
+"noise": 0.02,
+"net_avg": -34.38,
+"middle_net": -44.99,
+"lose_money_pct": 98.3,
+"ends": {
+"lost in the test": 80.6,
+"lost funded": 18.4,
+"still funded": 1.1
+}
+}
+}
+},
+"fundednext-rapidpro-25k": {
+"all": {
+"full": {
+"pass_pct": 49.4,
+"first_payout_pct": 23.7,
+"days_to_pass": 45,
+"days_to_payout": 112,
+"avg_fee": 64.99,
+"avg_back": 201.27,
+"back_per_dollar": 3.1,
+"noise": 0.07,
+"net_avg": 136.28,
+"middle_net": -64.99,
+"lose_money_pct": 76.3,
+"ends": {
+"still funded": 18.5,
+"lost in the test": 50.6,
+"lost funded": 30.8,
+"all payouts taken": 0.1
+}
+},
+"half": {
+"pass_pct": 35.4,
+"first_payout_pct": 10.3,
+"days_to_pass": 44,
+"days_to_payout": 106,
+"avg_fee": 64.99,
+"avg_back": 74.98,
+"back_per_dollar": 1.15,
+"noise": 0.03,
+"net_avg": 9.99,
+"middle_net": -64.99,
+"lose_money_pct": 89.7,
+"ends": {
+"still funded": 8.0,
+"lost in the test": 64.6,
+"lost funded": 27.4
+}
+},
+"none": {
+"pass_pct": 23.3,
+"first_payout_pct": 4.1,
+"days_to_pass": 41,
+"days_to_payout": 98,
+"avg_fee": 64.99,
+"avg_back": 25.59,
+"back_per_dollar": 0.39,
+"noise": 0.02,
+"net_avg": -39.4,
+"middle_net": -64.99,
+"lose_money_pct": 95.9,
+"ends": {
+"lost funded": 21.0,
+"lost in the test": 76.7,
+"still funded": 2.2
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 37.4,
+"first_payout_pct": 10.8,
+"days_to_pass": 30,
+"days_to_payout": 95,
+"avg_fee": 64.99,
+"avg_back": 82.29,
+"back_per_dollar": 1.27,
+"noise": 0.07,
+"net_avg": 17.3,
+"middle_net": -64.99,
+"lose_money_pct": 89.2,
+"ends": {
+"still funded": 8.9,
+"lost funded": 28.5,
+"lost in the test": 62.6
+}
+},
+"half": {
+"pass_pct": 28.7,
+"first_payout_pct": 5.5,
+"days_to_pass": 27,
+"days_to_payout": 94,
+"avg_fee": 64.99,
+"avg_back": 38.06,
+"back_per_dollar": 0.59,
+"noise": 0.03,
+"net_avg": -26.93,
+"middle_net": -64.99,
+"lose_money_pct": 94.5,
+"ends": {
+"lost funded": 24.6,
+"lost in the test": 71.3,
+"still funded": 4.2
+}
+},
+"none": {
+"pass_pct": 22.4,
+"first_payout_pct": 2.7,
+"days_to_pass": 25,
+"days_to_payout": 84,
+"avg_fee": 64.99,
+"avg_back": 17.7,
+"back_per_dollar": 0.27,
+"noise": 0.02,
+"net_avg": -47.29,
+"middle_net": -64.99,
+"lose_money_pct": 97.3,
+"ends": {
+"lost funded": 20.6,
+"lost in the test": 77.6,
+"still funded": 1.8
+}
+}
+}
+},
+"fundednext-flex-50k": {
+"all": {
+"full": {
+"pass_pct": 52.3,
+"first_payout_pct": 37.1,
+"days_to_pass": 112,
+"days_to_payout": 157,
+"avg_fee": 74.99,
+"avg_back": 406.54,
+"back_per_dollar": 5.42,
+"noise": 0.12,
+"net_avg": 331.55,
+"middle_net": -74.99,
+"lose_money_pct": 62.9,
+"ends": {
+"lost funded": 33.5,
+"lost in the test": 40.7,
+"still funded": 18.5,
+"still in the test": 7.0,
+"all payouts taken": 0.4
+}
+},
+"half": {
+"pass_pct": 31.4,
+"first_payout_pct": 17.5,
+"days_to_pass": 115,
+"days_to_payout": 158,
+"avg_fee": 74.99,
+"avg_back": 152.9,
+"back_per_dollar": 2.04,
+"noise": 0.08,
+"net_avg": 77.91,
+"middle_net": -74.99,
+"lose_money_pct": 82.5,
+"ends": {
+"lost funded": 23.2,
+"lost in the test": 60.9,
+"still funded": 8.1,
+"still in the test": 7.6,
+"all payouts taken": 0.1
+}
+},
+"none": {
+"pass_pct": 15.6,
+"first_payout_pct": 6.7,
+"days_to_pass": 111,
+"days_to_payout": 158,
+"avg_fee": 74.99,
+"avg_back": 48.42,
+"back_per_dollar": 0.65,
+"noise": 0.02,
+"net_avg": -26.57,
+"middle_net": -74.99,
+"lose_money_pct": 93.3,
+"ends": {
+"lost funded": 12.5,
+"lost in the test": 79.5,
+"still in the test": 4.9,
+"still funded": 3.1,
+"all payouts taken": 0.0
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 37.3,
+"first_payout_pct": 21.6,
+"days_to_pass": 101,
+"days_to_payout": 138,
+"avg_fee": 74.99,
+"avg_back": 269.46,
+"back_per_dollar": 3.59,
+"noise": 0.13,
+"net_avg": 194.47,
+"middle_net": -74.99,
+"lose_money_pct": 78.4,
+"ends": {
+"lost funded": 28.6,
+"lost in the test": 58.4,
+"still funded": 8.5,
+"still in the test": 4.3,
+"all payouts taken": 0.3
+}
+},
+"half": {
+"pass_pct": 22.8,
+"first_payout_pct": 11.9,
+"days_to_pass": 96,
+"days_to_payout": 135,
+"avg_fee": 74.99,
+"avg_back": 120.29,
+"back_per_dollar": 1.6,
+"noise": 0.07,
+"net_avg": 45.3,
+"middle_net": -74.99,
+"lose_money_pct": 88.1,
+"ends": {
+"lost funded": 19.4,
+"lost in the test": 73.3,
+"still in the test": 3.8,
+"still funded": 3.3,
+"all payouts taken": 0.2
+}
+},
+"none": {
+"pass_pct": 13.5,
+"first_payout_pct": 5.4,
+"days_to_pass": 92,
+"days_to_payout": 131,
+"avg_fee": 74.99,
+"avg_back": 52.75,
+"back_per_dollar": 0.7,
+"noise": 0.03,
+"net_avg": -22.24,
+"middle_net": -74.99,
+"lose_money_pct": 94.6,
+"ends": {
+"lost funded": 12.0,
+"lost in the test": 84.3,
+"still in the test": 2.2,
+"still funded": 1.5,
+"all payouts taken": 0.0
+}
+}
+}
+},
+"topstep-starter": {
+"all": {
+"full": {
+"pass_pct": 63.6,
+"first_payout_pct": 17.3,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 10.0,
+"avg_back": 17.32,
+"back_per_dollar": 1.73,
+"noise": 0.06,
+"net_avg": 7.32,
+"middle_net": -10.0,
+"lose_money_pct": 82.7,
+"ends": {
+"lost funded": 46.2,
+"all payouts taken": 17.3,
+"lost in the test": 36.4
+}
+},
+"half": {
+"pass_pct": 59.9,
+"first_payout_pct": 14.7,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 10.0,
+"avg_back": 14.66,
+"back_per_dollar": 1.47,
+"noise": 0.04,
+"net_avg": 4.66,
+"middle_net": -10.0,
+"lose_money_pct": 85.3,
+"ends": {
+"lost funded": 45.2,
+"all payouts taken": 14.7,
+"lost in the test": 40.1
+}
+},
+"none": {
+"pass_pct": 56.1,
+"first_payout_pct": 12.8,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 10.0,
+"avg_back": 12.84,
+"back_per_dollar": 1.28,
+"noise": 0.04,
+"net_avg": 2.84,
+"middle_net": -10.0,
+"lose_money_pct": 87.2,
+"ends": {
+"lost funded": 43.2,
+"lost in the test": 43.9,
+"all payouts taken": 12.8
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 47.9,
+"first_payout_pct": 9.5,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 10.0,
+"avg_back": 9.46,
+"back_per_dollar": 0.95,
+"noise": 0.03,
+"net_avg": -0.54,
+"middle_net": -10.0,
+"lose_money_pct": 90.5,
+"ends": {
+"lost in the test": 52.1,
+"all payouts taken": 9.5,
+"lost funded": 38.4
+}
+},
+"half": {
+"pass_pct": 44.0,
+"first_payout_pct": 7.9,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 10.0,
+"avg_back": 7.88,
+"back_per_dollar": 0.79,
+"noise": 0.03,
+"net_avg": -2.12,
+"middle_net": -10.0,
+"lose_money_pct": 92.1,
+"ends": {
+"lost in the test": 56.0,
+"all payouts taken": 7.9,
+"lost funded": 36.2
+}
+},
+"none": {
+"pass_pct": 40.8,
+"first_payout_pct": 6.6,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 10.0,
+"avg_back": 6.6,
+"back_per_dollar": 0.66,
+"noise": 0.03,
+"net_avg": -3.4,
+"middle_net": -10.0,
+"lose_money_pct": 93.4,
+"ends": {
+"lost in the test": 59.2,
+"lost funded": 34.2,
+"all payouts taken": 6.6
+}
+}
+}
+},
+"topstep-starter-bot": {
+"all": {
+"full": {
+"pass_pct": 63.6,
+"first_payout_pct": 17.3,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 24.61,
+"avg_back": 17.32,
+"back_per_dollar": 0.7,
+"noise": 0.02,
+"net_avg": -7.29,
+"middle_net": -24.5,
+"lose_money_pct": 82.7,
+"ends": {
+"lost funded": 46.2,
+"all payouts taken": 17.3,
+"lost in the test": 36.4
+}
+},
+"half": {
+"pass_pct": 59.9,
+"first_payout_pct": 14.7,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 24.59,
+"avg_back": 14.66,
+"back_per_dollar": 0.6,
+"noise": 0.02,
+"net_avg": -9.93,
+"middle_net": -24.5,
+"lose_money_pct": 85.3,
+"ends": {
+"lost funded": 45.2,
+"all payouts taken": 14.7,
+"lost in the test": 40.1
+}
+},
+"none": {
+"pass_pct": 56.1,
+"first_payout_pct": 12.8,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 24.59,
+"avg_back": 12.84,
+"back_per_dollar": 0.52,
+"noise": 0.02,
+"net_avg": -11.75,
+"middle_net": -24.5,
+"lose_money_pct": 87.2,
+"ends": {
+"lost funded": 43.2,
+"lost in the test": 43.9,
+"all payouts taken": 12.8
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 47.9,
+"first_payout_pct": 9.5,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 24.63,
+"avg_back": 9.46,
+"back_per_dollar": 0.38,
+"noise": 0.01,
+"net_avg": -15.17,
+"middle_net": -24.5,
+"lose_money_pct": 90.5,
+"ends": {
+"lost in the test": 52.1,
+"all payouts taken": 9.5,
+"lost funded": 38.4
+}
+},
+"half": {
+"pass_pct": 44.0,
+"first_payout_pct": 7.9,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 24.64,
+"avg_back": 7.88,
+"back_per_dollar": 0.32,
+"noise": 0.01,
+"net_avg": -16.76,
+"middle_net": -24.5,
+"lose_money_pct": 92.1,
+"ends": {
+"lost in the test": 56.0,
+"all payouts taken": 7.9,
+"lost funded": 36.2
+}
+},
+"none": {
+"pass_pct": 40.8,
+"first_payout_pct": 6.6,
+"days_to_pass": 4,
+"days_to_payout": 9,
+"avg_fee": 24.63,
+"avg_back": 6.6,
+"back_per_dollar": 0.27,
+"noise": 0.01,
+"net_avg": -18.03,
+"middle_net": -24.5,
+"lose_money_pct": 93.4,
+"ends": {
+"lost in the test": 59.2,
+"lost funded": 34.2,
+"all payouts taken": 6.6
+}
+}
+}
+},
+"topstep-500": {
+"all": {
+"full": {
+"pass_pct": 28.9,
+"first_payout_pct": 8.0,
+"days_to_pass": 9,
+"days_to_payout": 22,
+"avg_fee": 49.0,
+"avg_back": 39.8,
+"back_per_dollar": 0.81,
+"noise": 0.03,
+"net_avg": -9.2,
+"middle_net": -49.0,
+"lose_money_pct": 92.0,
+"ends": {
+"lost in the test": 71.1,
+"lost funded": 20.9,
+"all payouts taken": 8.0,
+"time out": 0.0
+}
+},
+"half": {
+"pass_pct": 23.6,
+"first_payout_pct": 5.5,
+"days_to_pass": 8,
+"days_to_payout": 21,
+"avg_fee": 49.0,
+"avg_back": 27.5,
+"back_per_dollar": 0.56,
+"noise": 0.02,
+"net_avg": -21.5,
+"middle_net": -49.0,
+"lose_money_pct": 94.5,
+"ends": {
+"lost in the test": 76.3,
+"lost funded": 18.1,
+"all payouts taken": 5.5,
+"time out": 0.0
+}
+},
+"none": {
+"pass_pct": 19.4,
+"first_payout_pct": 3.9,
+"days_to_pass": 8,
+"days_to_payout": 21,
+"avg_fee": 49.0,
+"avg_back": 19.3,
+"back_per_dollar": 0.39,
+"noise": 0.01,
+"net_avg": -29.7,
+"middle_net": -49.0,
+"lose_money_pct": 96.1,
+"ends": {
+"lost in the test": 80.6,
+"lost funded": 15.5,
+"all payouts taken": 3.9,
+"time out": 0.0
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 20.1,
+"first_payout_pct": 3.9,
+"days_to_pass": 6,
+"days_to_payout": 17,
+"avg_fee": 49.0,
+"avg_back": 19.6,
+"back_per_dollar": 0.4,
+"noise": 0.02,
+"net_avg": -29.4,
+"middle_net": -49.0,
+"lose_money_pct": 96.1,
+"ends": {
+"lost in the test": 79.9,
+"lost funded": 16.2,
+"all payouts taken": 3.9
+}
+},
+"half": {
+"pass_pct": 17.7,
+"first_payout_pct": 3.4,
+"days_to_pass": 5,
+"days_to_payout": 17,
+"avg_fee": 49.0,
+"avg_back": 17.1,
+"back_per_dollar": 0.35,
+"noise": 0.02,
+"net_avg": -31.9,
+"middle_net": -49.0,
+"lose_money_pct": 96.6,
+"ends": {
+"lost in the test": 82.3,
+"lost funded": 14.3,
+"all payouts taken": 3.4
+}
+},
+"none": {
+"pass_pct": 15.1,
+"first_payout_pct": 2.4,
+"days_to_pass": 6,
+"days_to_payout": 16,
+"avg_fee": 49.0,
+"avg_back": 11.9,
+"back_per_dollar": 0.24,
+"noise": 0.02,
+"net_avg": -37.1,
+"middle_net": -49.0,
+"lose_money_pct": 97.6,
+"ends": {
+"lost in the test": 84.9,
+"lost funded": 12.7,
+"all payouts taken": 2.4
+}
+}
+}
+},
+"topstep-1500": {
+"all": {
+"full": {
+"pass_pct": 30.1,
+"first_payout_pct": 9.3,
+"days_to_pass": 34,
+"days_to_payout": 70,
+"avg_fee": 99.0,
+"avg_back": 138.9,
+"back_per_dollar": 1.4,
+"noise": 0.07,
+"net_avg": 39.9,
+"middle_net": -99.0,
+"lose_money_pct": 90.7,
+"ends": {
+"all payouts taken": 9.3,
+"lost in the test": 50.8,
+"time out": 25.1,
+"lost funded": 14.8
+}
+},
+"half": {
+"pass_pct": 21.5,
+"first_payout_pct": 5.1,
+"days_to_pass": 33,
+"days_to_payout": 68,
+"avg_fee": 99.0,
+"avg_back": 76.2,
+"back_per_dollar": 0.77,
+"noise": 0.04,
+"net_avg": -22.8,
+"middle_net": -99.0,
+"lose_money_pct": 94.9,
+"ends": {
+"lost in the test": 61.9,
+"lost funded": 12.6,
+"all payouts taken": 5.1,
+"time out": 20.5
+}
+},
+"none": {
+"pass_pct": 14.7,
+"first_payout_pct": 2.4,
+"days_to_pass": 31,
+"days_to_payout": 68,
+"avg_fee": 99.0,
+"avg_back": 36.3,
+"back_per_dollar": 0.37,
+"noise": 0.02,
+"net_avg": -62.7,
+"middle_net": -99.0,
+"lose_money_pct": 97.6,
+"ends": {
+"lost in the test": 72.8,
+"lost funded": 10.1,
+"time out": 14.7,
+"all payouts taken": 2.4
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 25.2,
+"first_payout_pct": 6.2,
+"days_to_pass": 27,
+"days_to_payout": 58,
+"avg_fee": 99.0,
+"avg_back": 92.7,
+"back_per_dollar": 0.94,
+"noise": 0.03,
+"net_avg": -6.3,
+"middle_net": -99.0,
+"lose_money_pct": 93.8,
+"ends": {
+"lost in the test": 66.8,
+"all payouts taken": 6.2,
+"lost funded": 17.0,
+"time out": 10.0
+}
+},
+"half": {
+"pass_pct": 19.7,
+"first_payout_pct": 3.7,
+"days_to_pass": 25,
+"days_to_payout": 57,
+"avg_fee": 99.0,
+"avg_back": 55.5,
+"back_per_dollar": 0.56,
+"noise": 0.03,
+"net_avg": -43.5,
+"middle_net": -99.0,
+"lose_money_pct": 96.3,
+"ends": {
+"lost in the test": 73.8,
+"lost funded": 14.5,
+"time out": 8.0,
+"all payouts taken": 3.7
+}
+},
+"none": {
+"pass_pct": 15.5,
+"first_payout_pct": 2.4,
+"days_to_pass": 22,
+"days_to_payout": 55,
+"avg_fee": 99.0,
+"avg_back": 36.6,
+"back_per_dollar": 0.37,
+"noise": 0.02,
+"net_avg": -62.4,
+"middle_net": -99.0,
+"lose_money_pct": 97.6,
+"ends": {
+"lost in the test": 78.8,
+"time out": 6.7,
+"lost funded": 12.0,
+"all payouts taken": 2.4
+}
+}
+}
+},
+"topstep-5k": {
+"all": {
+"full": {
+"pass_pct": 38.0,
+"first_payout_pct": 21.8,
+"days_to_pass": 13,
+"days_to_payout": 21,
+"avg_fee": 79.0,
+"avg_back": 127.42,
+"back_per_dollar": 1.61,
+"noise": 0.05,
+"net_avg": 48.42,
+"middle_net": -79.0,
+"lose_money_pct": 78.2,
+"ends": {
+"lost in the test": 62.0,
+"lost funded": 38.0
+}
+},
+"half": {
+"pass_pct": 29.5,
+"first_payout_pct": 15.3,
+"days_to_pass": 12,
+"days_to_payout": 20,
+"avg_fee": 79.0,
+"avg_back": 79.22,
+"back_per_dollar": 1.0,
+"noise": 0.03,
+"net_avg": 0.22,
+"middle_net": -79.0,
+"lose_money_pct": 84.7,
+"ends": {
+"lost in the test": 70.5,
+"lost funded": 29.5
+}
+},
+"none": {
+"pass_pct": 23.5,
+"first_payout_pct": 11.3,
+"days_to_pass": 11,
+"days_to_payout": 18,
+"avg_fee": 79.0,
+"avg_back": 52.88,
+"back_per_dollar": 0.67,
+"noise": 0.03,
+"net_avg": -26.12,
+"middle_net": -79.0,
+"lose_money_pct": 88.7,
+"ends": {
+"lost in the test": 76.5,
+"lost funded": 23.5
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 27.3,
+"first_payout_pct": 11.7,
+"days_to_pass": 9,
+"days_to_payout": 16,
+"avg_fee": 79.0,
+"avg_back": 67.27,
+"back_per_dollar": 0.85,
+"noise": 0.03,
+"net_avg": -11.73,
+"middle_net": -79.0,
+"lose_money_pct": 88.3,
+"ends": {
+"lost in the test": 72.7,
+"lost funded": 27.3
+}
+},
+"half": {
+"pass_pct": 22.5,
+"first_payout_pct": 9.0,
+"days_to_pass": 8,
+"days_to_payout": 15,
+"avg_fee": 79.0,
+"avg_back": 46.87,
+"back_per_dollar": 0.59,
+"noise": 0.02,
+"net_avg": -32.13,
+"middle_net": -79.0,
+"lose_money_pct": 91.0,
+"ends": {
+"lost in the test": 77.5,
+"lost funded": 22.5
+}
+},
+"none": {
+"pass_pct": 19.5,
+"first_payout_pct": 7.5,
+"days_to_pass": 7,
+"days_to_payout": 15,
+"avg_fee": 79.0,
+"avg_back": 36.5,
+"back_per_dollar": 0.46,
+"noise": 0.03,
+"net_avg": -42.5,
+"middle_net": -79.0,
+"lose_money_pct": 92.5,
+"ends": {
+"lost in the test": 80.5,
+"lost funded": 19.5
+}
+}
+}
+},
+"topstep-25k-static": {
+"all": {
+"full": {
+"pass_pct": 18.0,
+"first_payout_pct": 13.7,
+"days_to_pass": 46,
+"days_to_payout": 87,
+"avg_fee": 75.0,
+"avg_back": 168.98,
+"back_per_dollar": 2.25,
+"noise": 0.07,
+"net_avg": 93.98,
+"middle_net": -75.0,
+"lose_money_pct": 86.3,
+"ends": {
+"lost funded": 16.1,
+"time out": 59.4,
+"lost in the test": 22.6,
+"still funded": 1.9
+}
+},
+"half": {
+"pass_pct": 11.2,
+"first_payout_pct": 7.2,
+"days_to_pass": 44,
+"days_to_payout": 84,
+"avg_fee": 75.0,
+"avg_back": 59.52,
+"back_per_dollar": 0.79,
+"noise": 0.04,
+"net_avg": -15.48,
+"middle_net": -75.0,
+"lose_money_pct": 92.8,
+"ends": {
+"lost funded": 10.9,
+"time out": 54.1,
+"lost in the test": 34.6,
+"still funded": 0.3
+}
+},
+"none": {
+"pass_pct": 7.1,
+"first_payout_pct": 3.6,
+"days_to_pass": 43,
+"days_to_payout": 82,
+"avg_fee": 75.0,
+"avg_back": 22.41,
+"back_per_dollar": 0.3,
+"noise": 0.03,
+"net_avg": -52.59,
+"middle_net": -75.0,
+"lose_money_pct": 96.4,
+"ends": {
+"time out": 46.4,
+"lost in the test": 46.5,
+"lost funded": 7.1
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 15.1,
+"first_payout_pct": 8.4,
+"days_to_pass": 42,
+"days_to_payout": 83,
+"avg_fee": 75.0,
+"avg_back": 106.5,
+"back_per_dollar": 1.42,
+"noise": 0.07,
+"net_avg": 31.5,
+"middle_net": -75.0,
+"lose_money_pct": 91.6,
+"ends": {
+"lost in the test": 41.1,
+"time out": 43.8,
+"lost funded": 14.4,
+"still funded": 0.7
+}
+},
+"half": {
+"pass_pct": 10.7,
+"first_payout_pct": 5.0,
+"days_to_pass": 41,
+"days_to_payout": 83,
+"avg_fee": 75.0,
+"avg_back": 48.32,
+"back_per_dollar": 0.64,
+"noise": 0.04,
+"net_avg": -26.68,
+"middle_net": -75.0,
+"lose_money_pct": 95.0,
+"ends": {
+"lost in the test": 52.2,
+"time out": 37.1,
+"lost funded": 10.5,
+"still funded": 0.2
+}
+},
+"none": {
+"pass_pct": 7.2,
+"first_payout_pct": 2.9,
+"days_to_pass": 40,
+"days_to_payout": 83,
+"avg_fee": 75.0,
+"avg_back": 23.36,
+"back_per_dollar": 0.31,
+"noise": 0.03,
+"net_avg": -51.64,
+"middle_net": -75.0,
+"lose_money_pct": 97.1,
+"ends": {
+"lost in the test": 60.6,
+"time out": 32.2,
+"lost funded": 7.1,
+"still funded": 0.0
+}
+}
+}
+},
+"tradeday-quickpay-25k": {
+"all": {
+"full": {
+"pass_pct": 37.4,
+"first_payout_pct": 27.1,
+"days_to_pass": 91,
+"days_to_payout": 106,
+"avg_fee": 49.0,
+"avg_back": 130.14,
+"back_per_dollar": 2.66,
+"noise": 0.08,
+"net_avg": 81.14,
+"middle_net": -49.0,
+"lose_money_pct": 72.9,
+"ends": {
+"lost funded": 34.6,
+"lost in the test": 56.4,
+"still in the test": 6.3,
+"still funded": 2.8
+}
+},
+"half": {
+"pass_pct": 21.0,
+"first_payout_pct": 12.7,
+"days_to_pass": 90,
+"days_to_payout": 103,
+"avg_fee": 49.0,
+"avg_back": 53.49,
+"back_per_dollar": 1.09,
+"noise": 0.03,
+"net_avg": 4.49,
+"middle_net": -49.0,
+"lose_money_pct": 87.3,
+"ends": {
+"lost funded": 19.5,
+"lost in the test": 72.7,
+"still in the test": 6.3,
+"still funded": 1.5
+}
+},
+"none": {
+"pass_pct": 9.6,
+"first_payout_pct": 5.4,
+"days_to_pass": 85,
+"days_to_payout": 95,
+"avg_fee": 49.0,
+"avg_back": 18.63,
+"back_per_dollar": 0.38,
+"noise": 0.02,
+"net_avg": -30.37,
+"middle_net": -49.0,
+"lose_money_pct": 94.6,
+"ends": {
+"still in the test": 4.5,
+"lost in the test": 85.9,
+"lost funded": 9.2,
+"still funded": 0.4
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 21.2,
+"first_payout_pct": 12.1,
+"days_to_pass": 98,
+"days_to_payout": 106,
+"avg_fee": 49.0,
+"avg_back": 51.08,
+"back_per_dollar": 1.04,
+"noise": 0.05,
+"net_avg": 2.08,
+"middle_net": -49.0,
+"lose_money_pct": 87.9,
+"ends": {
+"lost funded": 19.9,
+"lost in the test": 72.5,
+"still funded": 1.2,
+"still in the test": 6.4
+}
+},
+"half": {
+"pass_pct": 12.3,
+"first_payout_pct": 6.6,
+"days_to_pass": 90,
+"days_to_payout": 97,
+"avg_fee": 49.0,
+"avg_back": 24.73,
+"back_per_dollar": 0.5,
+"noise": 0.02,
+"net_avg": -24.27,
+"middle_net": -49.0,
+"lose_money_pct": 93.4,
+"ends": {
+"lost funded": 11.8,
+"lost in the test": 82.9,
+"still in the test": 4.8,
+"still funded": 0.5
+}
+},
+"none": {
+"pass_pct": 6.9,
+"first_payout_pct": 3.3,
+"days_to_pass": 83,
+"days_to_payout": 89,
+"avg_fee": 49.0,
+"avg_back": 11.63,
+"back_per_dollar": 0.24,
+"noise": 0.02,
+"net_avg": -37.37,
+"middle_net": -49.0,
+"lose_money_pct": 96.7,
+"ends": {
+"still in the test": 2.7,
+"lost in the test": 90.4,
+"lost funded": 6.7,
+"still funded": 0.2
+}
+}
+}
+},
+"daytraders-static-25k": {
+"all": {
+"full": {
+"pass_pct": 49.5,
+"first_payout_pct": 12.7,
+"days_to_pass": 105,
+"days_to_payout": 184,
+"avg_fee": 45.0,
+"avg_back": 129.05,
+"back_per_dollar": 2.87,
+"noise": 0.11,
+"net_avg": 84.05,
+"middle_net": -45.0,
+"lose_money_pct": 87.3,
+"ends": {
+"still funded": 30.8,
+"lost in the test": 44.1,
+"still in the test": 6.4,
+"lost funded": 18.7
+}
+},
+"half": {
+"pass_pct": 31.4,
+"first_payout_pct": 4.1,
+"days_to_pass": 109,
+"days_to_payout": 195,
+"avg_fee": 45.0,
+"avg_back": 40.3,
+"back_per_dollar": 0.9,
+"noise": 0.06,
+"net_avg": -4.7,
+"middle_net": -45.0,
+"lose_money_pct": 95.9,
+"ends": {
+"still funded": 15.2,
+"lost in the test": 61.8,
+"lost funded": 16.2,
+"still in the test": 6.7
+}
+},
+"none": {
+"pass_pct": 16.3,
+"first_payout_pct": 0.9,
+"days_to_pass": 106,
+"days_to_payout": 165,
+"avg_fee": 45.0,
+"avg_back": 9.68,
+"back_per_dollar": 0.22,
+"noise": 0.03,
+"net_avg": -35.32,
+"middle_net": -45.0,
+"lose_money_pct": 99.1,
+"ends": {
+"lost in the test": 78.0,
+"lost funded": 10.9,
+"still in the test": 5.7,
+"still funded": 5.3
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 34.8,
+"first_payout_pct": 5.7,
+"days_to_pass": 87,
+"days_to_payout": 173,
+"avg_fee": 45.0,
+"avg_back": 59.03,
+"back_per_dollar": 1.31,
+"noise": 0.06,
+"net_avg": 14.03,
+"middle_net": -45.0,
+"lose_money_pct": 94.3,
+"ends": {
+"still funded": 15.0,
+"lost in the test": 61.6,
+"lost funded": 19.7,
+"still in the test": 3.6
+}
+},
+"half": {
+"pass_pct": 23.5,
+"first_payout_pct": 2.5,
+"days_to_pass": 88,
+"days_to_payout": 169,
+"avg_fee": 45.0,
+"avg_back": 25.09,
+"back_per_dollar": 0.56,
+"noise": 0.04,
+"net_avg": -19.91,
+"middle_net": -45.0,
+"lose_money_pct": 97.5,
+"ends": {
+"lost funded": 15.7,
+"lost in the test": 73.7,
+"still funded": 7.8,
+"still in the test": 2.8
+}
+},
+"none": {
+"pass_pct": 14.3,
+"first_payout_pct": 0.7,
+"days_to_pass": 84,
+"days_to_payout": 154,
+"avg_fee": 45.0,
+"avg_back": 6.88,
+"back_per_dollar": 0.15,
+"noise": 0.02,
+"net_avg": -38.12,
+"middle_net": -45.0,
+"lose_money_pct": 99.3,
+"ends": {
+"lost funded": 11.0,
+"lost in the test": 83.3,
+"still funded": 3.3,
+"still in the test": 2.4
+}
+}
+}
+},
+"tradeify-gauntlet-10k": {
+"all": {
+"full": {
+"pass_pct": 36.2,
+"first_payout_pct": 11.0,
+"days_to_pass": 22,
+"days_to_payout": 76,
+"avg_fee": 32.0,
+"avg_back": 110.21,
+"back_per_dollar": 3.44,
+"noise": 0.07,
+"net_avg": 78.21,
+"middle_net": -32.0,
+"lose_money_pct": 89.0,
+"ends": {
+"still funded": 6.3,
+"lost in the test": 63.8,
+"lost funded": 28.3,
+"all payouts taken": 1.6
+}
+},
+"half": {
+"pass_pct": 26.1,
+"first_payout_pct": 4.4,
+"days_to_pass": 21,
+"days_to_payout": 74,
+"avg_fee": 32.0,
+"avg_back": 34.93,
+"back_per_dollar": 1.09,
+"noise": 0.06,
+"net_avg": 2.93,
+"middle_net": -32.0,
+"lose_money_pct": 95.6,
+"ends": {
+"still funded": 2.4,
+"lost in the test": 73.9,
+"lost funded": 23.5,
+"all payouts taken": 0.2
+}
+},
+"none": {
+"pass_pct": 19.4,
+"first_payout_pct": 2.0,
+"days_to_pass": 20,
+"days_to_payout": 74,
+"avg_fee": 32.0,
+"avg_back": 12.31,
+"back_per_dollar": 0.38,
+"noise": 0.04,
+"net_avg": -19.69,
+"middle_net": -32.0,
+"lose_money_pct": 98.0,
+"ends": {
+"lost in the test": 80.6,
+"lost funded": 18.6,
+"still funded": 0.8,
+"all payouts taken": 0.0
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 27.3,
+"first_payout_pct": 4.1,
+"days_to_pass": 14,
+"days_to_payout": 65,
+"avg_fee": 32.0,
+"avg_back": 35.22,
+"back_per_dollar": 1.1,
+"noise": 0.08,
+"net_avg": 3.22,
+"middle_net": -32.0,
+"lose_money_pct": 95.9,
+"ends": {
+"lost in the test": 72.7,
+"lost funded": 24.2,
+"all payouts taken": 0.4,
+"still funded": 2.6
+}
+},
+"half": {
+"pass_pct": 21.1,
+"first_payout_pct": 2.1,
+"days_to_pass": 14,
+"days_to_payout": 62,
+"avg_fee": 32.0,
+"avg_back": 15.47,
+"back_per_dollar": 0.48,
+"noise": 0.04,
+"net_avg": -16.53,
+"middle_net": -32.0,
+"lose_money_pct": 97.9,
+"ends": {
+"lost in the test": 78.9,
+"lost funded": 20.1,
+"still funded": 0.9,
+"all payouts taken": 0.1
+}
+},
+"none": {
+"pass_pct": 17.1,
+"first_payout_pct": 1.0,
+"days_to_pass": 12,
+"days_to_payout": 43,
+"avg_fee": 32.0,
+"avg_back": 6.0,
+"back_per_dollar": 0.19,
+"noise": 0.03,
+"net_avg": -26.0,
+"middle_net": -32.0,
+"lose_money_pct": 99.0,
+"ends": {
+"lost in the test": 82.9,
+"lost funded": 16.8,
+"still funded": 0.3,
+"all payouts taken": 0.1
+}
+}
+}
+},
+"myfundedperps-elite-5k": {
+"all": {
+"full": {
+"pass_pct": 13.9,
+"first_payout_pct": 6.6,
+"days_to_pass": 7,
+"days_to_payout": 13,
+"avg_fee": 43.0,
+"avg_back": 19.9,
+"back_per_dollar": 0.46,
+"noise": 0.03,
+"net_avg": -23.1,
+"middle_net": -43.0,
+"lose_money_pct": 93.5,
+"ends": {
+"lost in the test": 86.1,
+"lost funded": 13.9
+}
+},
+"half": {
+"pass_pct": 11.7,
+"first_payout_pct": 5.0,
+"days_to_pass": 6,
+"days_to_payout": 12,
+"avg_fee": 43.0,
+"avg_back": 14.84,
+"back_per_dollar": 0.35,
+"noise": 0.02,
+"net_avg": -28.16,
+"middle_net": -43.0,
+"lose_money_pct": 95.0,
+"ends": {
+"lost in the test": 88.3,
+"lost funded": 11.7
+}
+},
+"none": {
+"pass_pct": 9.5,
+"first_payout_pct": 3.7,
+"days_to_pass": 6,
+"days_to_payout": 11,
+"avg_fee": 43.0,
+"avg_back": 11.28,
+"back_per_dollar": 0.26,
+"noise": 0.02,
+"net_avg": -31.72,
+"middle_net": -43.0,
+"lose_money_pct": 96.3,
+"ends": {
+"lost in the test": 90.5,
+"lost funded": 9.5
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 6.3,
+"first_payout_pct": 2.2,
+"days_to_pass": 5,
+"days_to_payout": 11,
+"avg_fee": 43.0,
+"avg_back": 6.14,
+"back_per_dollar": 0.14,
+"noise": 0.01,
+"net_avg": -36.86,
+"middle_net": -43.0,
+"lose_money_pct": 97.8,
+"ends": {
+"lost in the test": 93.7,
+"lost funded": 6.3
+}
+},
+"half": {
+"pass_pct": 5.5,
+"first_payout_pct": 1.9,
+"days_to_pass": 4,
+"days_to_payout": 11,
+"avg_fee": 43.0,
+"avg_back": 4.95,
+"back_per_dollar": 0.12,
+"noise": 0.01,
+"net_avg": -38.05,
+"middle_net": -43.0,
+"lose_money_pct": 98.1,
+"ends": {
+"lost in the test": 94.5,
+"lost funded": 5.5
+}
+},
+"none": {
+"pass_pct": 4.9,
+"first_payout_pct": 1.6,
+"days_to_pass": 3,
+"days_to_payout": 10,
+"avg_fee": 43.0,
+"avg_back": 3.96,
+"back_per_dollar": 0.09,
+"noise": 0.01,
+"net_avg": -39.04,
+"middle_net": -43.0,
+"lose_money_pct": 98.4,
+"ends": {
+"lost in the test": 95.1,
+"lost funded": 4.9
+}
+}
+}
+},
+"vanta-5k": {
+"all": {
+"full": {
+"pass_pct": 14.3,
+"first_payout_pct": 4.2,
+"days_to_pass": 7,
+"days_to_payout": 15,
+"avg_fee": 24.75,
+"avg_back": 11.16,
+"back_per_dollar": 0.45,
+"noise": 0.03,
+"net_avg": -13.59,
+"middle_net": -24.75,
+"lose_money_pct": 95.8,
+"ends": {
+"lost in the test": 85.7,
+"lost funded": 14.3
+}
+},
+"half": {
+"pass_pct": 12.1,
+"first_payout_pct": 3.1,
+"days_to_pass": 6,
+"days_to_payout": 15,
+"avg_fee": 24.75,
+"avg_back": 7.91,
+"back_per_dollar": 0.32,
+"noise": 0.03,
+"net_avg": -16.84,
+"middle_net": -24.75,
+"lose_money_pct": 96.9,
+"ends": {
+"lost in the test": 87.9,
+"lost funded": 12.1
+}
+},
+"none": {
+"pass_pct": 10.2,
+"first_payout_pct": 2.4,
+"days_to_pass": 6,
+"days_to_payout": 14,
+"avg_fee": 24.75,
+"avg_back": 5.98,
+"back_per_dollar": 0.24,
+"noise": 0.02,
+"net_avg": -18.77,
+"middle_net": -24.75,
+"lose_money_pct": 97.6,
+"ends": {
+"lost in the test": 89.8,
+"lost funded": 10.2
+}
+}
+},
+"2025-26": {
+"full": {
+"pass_pct": 6.3,
+"first_payout_pct": 0.8,
+"days_to_pass": 5,
+"days_to_payout": 14,
+"avg_fee": 24.75,
+"avg_back": 2.72,
+"back_per_dollar": 0.11,
+"noise": 0.02,
+"net_avg": -22.03,
+"middle_net": -24.75,
+"lose_money_pct": 99.2,
+"ends": {
+"lost in the test": 93.7,
+"lost funded": 6.3
+}
+},
+"half": {
+"pass_pct": 5.7,
+"first_payout_pct": 0.7,
+"days_to_pass": 4,
+"days_to_payout": 14,
+"avg_fee": 24.75,
+"avg_back": 2.33,
+"back_per_dollar": 0.09,
+"noise": 0.01,
+"net_avg": -22.42,
+"middle_net": -24.75,
+"lose_money_pct": 99.3,
+"ends": {
+"lost in the test": 94.3,
+"lost funded": 5.7
+}
+},
+"none": {
+"pass_pct": 5.3,
+"first_payout_pct": 0.6,
+"days_to_pass": 4,
+"days_to_payout": 14,
+"avg_fee": 24.75,
+"avg_back": 1.97,
+"back_per_dollar": 0.08,
+"noise": 0.01,
+"net_avg": -22.78,
+"middle_net": -24.75,
+"lose_money_pct": 99.4,
+"ends": {
+"lost in the test": 94.7,
+"lost funded": 5.3
+}
+}
+}
+}
+},
+"coin_flip_crypto": {
+"myfundedperps-elite-5k": {
+"price": 43,
+"best": {
+"bet": 100.0,
+"pass_pct": 29.4,
+"first_payout_pct": 15.9,
+"back_per_dollar": 1.29,
+"avg_back": 55.29,
+"days_med": 16
+},
+"sizes": [
+{
+"bet": 50.0,
+"pass_pct": 28.8,
+"first_payout_pct": 17.5,
+"back_per_dollar": 1.21,
+"avg_back": 52.01,
+"days_med": 59
+},
+{
+"bet": 100.0,
+"pass_pct": 29.4,
+"first_payout_pct": 15.9,
+"back_per_dollar": 1.29,
+"avg_back": 55.29,
+"days_med": 16
+},
+{
+"bet": 125.0,
+"pass_pct": 29.6,
+"first_payout_pct": 13.9,
+"back_per_dollar": 1.25,
+"avg_back": 53.83,
+"days_med": 11
+}
+],
+"paper_limit_no_cost": 1.55
+},
+"myfundedperps-elite-5k-nodll": {
+"price": 74,
+"best": {
+"bet": 100.0,
+"pass_pct": 29.4,
+"first_payout_pct": 15.9,
+"back_per_dollar": 0.75,
+"avg_back": 55.29,
+"days_med": 16
+},
+"sizes": [
+{
+"bet": 50.0,
+"pass_pct": 28.8,
+"first_payout_pct": 17.5,
+"back_per_dollar": 0.7,
+"avg_back": 52.01,
+"days_med": 59
+},
+{
+"bet": 100.0,
+"pass_pct": 29.4,
+"first_payout_pct": 15.9,
+"back_per_dollar": 0.75,
+"avg_back": 55.29,
+"days_med": 16
+},
+{
+"bet": 125.0,
+"pass_pct": 29.6,
+"first_payout_pct": 13.9,
+"back_per_dollar": 0.73,
+"avg_back": 53.83,
+"days_med": 11
+},
+{
+"bet": 250.0,
+"pass_pct": 31.2,
+"first_payout_pct": 12.4,
+"back_per_dollar": 0.66,
+"avg_back": 49.05,
+"days_med": 2
+}
+],
+"paper_limit_no_cost": 0.9
+},
+"hyrotrader-core-2.5k": {
+"price": 9,
+"best": {
+"bet": 62.5,
+"pass_pct": 25.8,
+"first_payout_pct": 12.5,
+"back_per_dollar": 2.5,
+"avg_back": 22.54,
+"days_med": 11
+},
+"sizes": [
+{
+"bet": 25.0,
+"pass_pct": 21.3,
+"first_payout_pct": 12.0,
+"back_per_dollar": 1.73,
+"avg_back": 15.56,
+"days_med": 54
+},
+{
+"bet": 50.0,
+"pass_pct": 25.3,
+"first_payout_pct": 13.5,
+"back_per_dollar": 2.41,
+"avg_back": 21.69,
+"days_med": 16
+},
+{
+"bet": 62.5,
+"pass_pct": 25.8,
+"first_payout_pct": 12.5,
+"back_per_dollar": 2.5,
+"avg_back": 22.54,
+"days_med": 11
+}
+],
+"paper_limit_no_cost": 3.7
+},
+"hyrotrader-core-5k": {
+"price": 19,
+"best": {
+"bet": 125.0,
+"pass_pct": 25.8,
+"first_payout_pct": 12.5,
+"back_per_dollar": 2.37,
+"avg_back": 45.08,
+"days_med": 11
+},
+"sizes": [
+{
+"bet": 50.0,
+"pass_pct": 21.3,
+"first_payout_pct": 12.0,
+"back_per_dollar": 1.64,
+"avg_back": 31.12,
+"days_med": 54
+},
+{
+"bet": 100.0,
+"pass_pct": 25.3,
+"first_payout_pct": 13.5,
+"back_per_dollar": 2.28,
+"avg_back": 43.38,
+"days_med": 16
+},
+{
+"bet": 125.0,
+"pass_pct": 25.8,
+"first_payout_pct": 12.5,
+"back_per_dollar": 2.37,
+"avg_back": 45.08,
+"days_med": 11
+}
+],
+"paper_limit_no_cost": 3.51
+},
+"hyrotrader-core-10k": {
+"price": 39,
+"best": {
+"bet": 250.0,
+"pass_pct": 25.8,
+"first_payout_pct": 12.5,
+"back_per_dollar": 2.31,
+"avg_back": 90.15,
+"days_med": 11
+},
+"sizes": [
+{
+"bet": 100.0,
+"pass_pct": 21.3,
+"first_payout_pct": 12.0,
+"back_per_dollar": 1.6,
+"avg_back": 62.23,
+"days_med": 54
+},
+{
+"bet": 200.0,
+"pass_pct": 25.3,
+"first_payout_pct": 13.5,
+"back_per_dollar": 2.22,
+"avg_back": 86.75,
+"days_med": 16
+},
+{
+"bet": 250.0,
+"pass_pct": 25.8,
+"first_payout_pct": 12.5,
+"back_per_dollar": 2.31,
+"avg_back": 90.15,
+"days_med": 11
+}
+],
+"paper_limit_no_cost": 3.42
+},
+"vanta-5k-60": {
+"price": 24.75,
+"best": {
+"bet": 100.0,
+"pass_pct": 29.4,
+"first_payout_pct": 15.9,
+"back_per_dollar": 1.68,
+"avg_back": 41.47,
+"days_med": 16
+},
+"sizes": [
+{
+"bet": 50.0,
+"pass_pct": 28.8,
+"first_payout_pct": 17.5,
+"back_per_dollar": 1.58,
+"avg_back": 39.01,
+"days_med": 59
+},
+{
+"bet": 100.0,
+"pass_pct": 29.4,
+"first_payout_pct": 15.9,
+"back_per_dollar": 1.68,
+"avg_back": 41.47,
+"days_med": 16
+},
+{
+"bet": 125.0,
+"pass_pct": 29.6,
+"first_payout_pct": 13.9,
+"back_per_dollar": 1.63,
+"avg_back": 40.37,
+"days_med": 11
+}
+],
+"paper_limit_no_cost": 2.02
+},
+"mffu-signature-5k": {
+"price": 62.5,
+"best": {
+"bet": 125.0,
+"pass_pct": 26.4,
+"first_payout_pct": 12.9,
+"back_per_dollar": 0.76,
+"avg_back": 47.38,
+"days_med": 11
+},
+"sizes": [
+{
+"bet": 50.0,
+"pass_pct": 23.1,
+"first_payout_pct": 13.2,
+"back_per_dollar": 0.57,
+"avg_back": 35.51,
+"days_med": 56
+},
+{
+"bet": 100.0,
+"pass_pct": 26.2,
+"first_payout_pct": 14.1,
+"back_per_dollar": 0.74,
+"avg_back": 46.34,
+"days_med": 16
+},
+{
+"bet": 125.0,
+"pass_pct": 26.4,
+"first_payout_pct": 12.9,
+"back_per_dollar": 0.76,
+"avg_back": 47.38,
+"days_med": 11
+},
+{
+"bet": 250.0,
+"pass_pct": 24.6,
+"first_payout_pct": 12.2,
+"back_per_dollar": 0.76,
+"avg_back": 47.39,
+"days_med": 3
+}
+],
+"paper_limit_no_cost": 1.07
+},
+"topstep-5k": {
+"price": 79,
+"best": {
+"bet": 150.0,
+"pass_pct": 26.4,
+"first_payout_pct": 12.9,
+"back_per_dollar": 0.72,
+"avg_back": 56.85,
+"days_med": 11
+},
+"sizes": [
+{
+"bet": 60.0,
+"pass_pct": 23.1,
+"first_payout_pct": 13.2,
+"back_per_dollar": 0.54,
+"avg_back": 42.61,
+"days_med": 56
+},
+{
+"bet": 120.0,
+"pass_pct": 26.2,
+"first_payout_pct": 14.1,
+"back_per_dollar": 0.7,
+"avg_back": 55.6,
+"days_med": 16
+},
+{
+"bet": 150.0,
+"pass_pct": 26.4,
+"first_payout_pct": 12.9,
+"back_per_dollar": 0.72,
+"avg_back": 56.85,
+"days_med": 11
+},
+{
+"bet": 300.0,
+"pass_pct": 24.6,
+"first_payout_pct": 12.2,
+"back_per_dollar": 0.72,
+"avg_back": 56.87,
+"days_med": 3
+}
+],
+"paper_limit_no_cost": 1.01
+}
+},
+"own_money": [
+{
+"pool": "all",
+"edge": "full",
+"capital": 100,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.91,
+"ruined_pct": 96.4,
+"avg_month": 8.41,
+"middle_year": -75.9,
+"worst10_year": -100.0,
+"middle_worst_drop": 0
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 100,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.5,
+"ruined_pct": 61.4,
+"avg_month": 5.94,
+"middle_year": -81.29,
+"worst10_year": -92.51,
+"middle_worst_drop": 135
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 100,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.16,
+"ruined_pct": 72.0,
+"avg_month": 1.14,
+"middle_year": -82.46,
+"worst10_year": -94.08,
+"middle_worst_drop": 131
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 100,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.23,
+"ruined_pct": 71.2,
+"avg_month": -3.28,
+"middle_year": -81.28,
+"worst10_year": -85.4,
+"middle_worst_drop": 101
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.91,
+"ruined_pct": 61.5,
+"avg_month": 125.32,
+"middle_year": -417.17,
+"worst10_year": -500.0,
+"middle_worst_drop": 878
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.5,
+"ruined_pct": 1.4,
+"avg_month": 11.76,
+"middle_year": 143.81,
+"worst10_year": -191.93,
+"middle_worst_drop": 228
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.16,
+"ruined_pct": 4.2,
+"avg_month": 3.63,
+"middle_year": 45.11,
+"worst10_year": -302.73,
+"middle_worst_drop": 265
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.23,
+"ruined_pct": 0.1,
+"avg_month": -5.56,
+"middle_year": -66.28,
+"worst10_year": -237.24,
+"middle_worst_drop": 177
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 1000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.91,
+"ruined_pct": 34.9,
+"avg_month": 203.55,
+"middle_year": 2554.49,
+"worst10_year": -996.44,
+"middle_worst_drop": 1394
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 1000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.5,
+"ruined_pct": 0.0,
+"avg_month": 11.82,
+"middle_year": 143.81,
+"worst10_year": -189.24,
+"middle_worst_drop": 228
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 1000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.16,
+"ruined_pct": 0.0,
+"avg_month": 3.7,
+"middle_year": 45.11,
+"worst10_year": -291.75,
+"middle_worst_drop": 265
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 1000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.23,
+"ruined_pct": 0.0,
+"avg_month": -5.56,
+"middle_year": -66.28,
+"worst10_year": -237.24,
+"middle_worst_drop": 177
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 2500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.91,
+"ruined_pct": 6.3,
+"avg_month": 272.08,
+"middle_year": 3369.64,
+"worst10_year": -251.83,
+"middle_worst_drop": 1707
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 2500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.5,
+"ruined_pct": 0.0,
+"avg_month": 11.82,
+"middle_year": 143.81,
+"worst10_year": -189.24,
+"middle_worst_drop": 228
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 2500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.16,
+"ruined_pct": 0.0,
+"avg_month": 3.7,
+"middle_year": 45.11,
+"worst10_year": -291.75,
+"middle_worst_drop": 265
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 2500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.23,
+"ruined_pct": 0.0,
+"avg_month": -5.56,
+"middle_year": -66.28,
+"worst10_year": -237.24,
+"middle_worst_drop": 177
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 5000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.91,
+"ruined_pct": 0.1,
+"avg_month": 283.17,
+"middle_year": 3403.47,
+"worst10_year": 112.33,
+"middle_worst_drop": 1707
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 5000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.5,
+"ruined_pct": 0.0,
+"avg_month": 11.82,
+"middle_year": 143.81,
+"worst10_year": -189.24,
+"middle_worst_drop": 228
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 5000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.16,
+"ruined_pct": 0.0,
+"avg_month": 3.7,
+"middle_year": 45.11,
+"worst10_year": -291.75,
+"middle_worst_drop": 265
+},
+{
+"pool": "all",
+"edge": "full",
+"capital": 5000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.23,
+"ruined_pct": 0.0,
+"avg_month": -5.56,
+"middle_year": -66.28,
+"worst10_year": -237.24,
+"middle_worst_drop": 177
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 100,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.96,
+"ruined_pct": 98.2,
+"avg_month": -0.12,
+"middle_year": -77.65,
+"worst10_year": -100.0,
+"middle_worst_drop": 0
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 100,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.09,
+"ruined_pct": 78.9,
+"avg_month": -1.44,
+"middle_year": -82.96,
+"worst10_year": -94.35,
+"middle_worst_drop": 122
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 100,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.43,
+"ruined_pct": 87.2,
+"avg_month": -4.11,
+"middle_year": -83.65,
+"worst10_year": -94.64,
+"middle_worst_drop": 114
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 100,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.53,
+"ruined_pct": 87.5,
+"avg_month": -5.57,
+"middle_year": -81.8,
+"worst10_year": -85.59,
+"middle_worst_drop": 97
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.96,
+"ruined_pct": 76.8,
+"avg_month": 41.36,
+"middle_year": -441.11,
+"worst10_year": -500.0,
+"middle_worst_drop": 691
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.09,
+"ruined_pct": 8.1,
+"avg_month": -2.46,
+"middle_year": -28.24,
+"worst10_year": -395.59,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.43,
+"ruined_pct": 15.4,
+"avg_month": -10.28,
+"middle_year": -127.74,
+"worst10_year": -482.58,
+"middle_worst_drop": 350
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.53,
+"ruined_pct": 0.8,
+"avg_month": -12.66,
+"middle_year": -152.1,
+"worst10_year": -325.84,
+"middle_worst_drop": 234
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 1000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.96,
+"ruined_pct": 55.2,
+"avg_month": 77.25,
+"middle_year": -907.81,
+"worst10_year": -1000.0,
+"middle_worst_drop": 1457
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 1000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.09,
+"ruined_pct": 0.0,
+"avg_month": -2.42,
+"middle_year": -28.24,
+"worst10_year": -371.1,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 1000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.43,
+"ruined_pct": 0.1,
+"avg_month": -10.54,
+"middle_year": -125.77,
+"worst10_year": -467.43,
+"middle_worst_drop": 350
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 1000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.53,
+"ruined_pct": 0.0,
+"avg_month": -12.68,
+"middle_year": -152.1,
+"worst10_year": -325.84,
+"middle_worst_drop": 234
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 2500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.96,
+"ruined_pct": 17.1,
+"avg_month": 126.96,
+"middle_year": 1615.71,
+"worst10_year": -2455.68,
+"middle_worst_drop": 2178
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 2500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.09,
+"ruined_pct": 0.0,
+"avg_month": -2.42,
+"middle_year": -28.24,
+"worst10_year": -371.1,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 2500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.43,
+"ruined_pct": 0.0,
+"avg_month": -10.54,
+"middle_year": -125.77,
+"worst10_year": -467.43,
+"middle_worst_drop": 350
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 2500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.53,
+"ruined_pct": 0.0,
+"avg_month": -12.68,
+"middle_year": -152.1,
+"worst10_year": -325.84,
+"middle_worst_drop": 234
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 5000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.96,
+"ruined_pct": 0.8,
+"avg_month": 140.36,
+"middle_year": 1702.01,
+"worst10_year": -1627.4,
+"middle_worst_drop": 2183
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 5000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.09,
+"ruined_pct": 0.0,
+"avg_month": -2.42,
+"middle_year": -28.24,
+"worst10_year": -371.1,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 5000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.43,
+"ruined_pct": 0.0,
+"avg_month": -10.54,
+"middle_year": -125.77,
+"worst10_year": -467.43,
+"middle_worst_drop": 350
+},
+{
+"pool": "all",
+"edge": "half",
+"capital": 5000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.53,
+"ruined_pct": 0.0,
+"avg_month": -12.68,
+"middle_year": -152.1,
+"worst10_year": -325.84,
+"middle_worst_drop": 234
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 100,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": -0.0,
+"ruined_pct": 99.0,
+"avg_month": -3.7,
+"middle_year": -76.29,
+"worst10_year": -100.0,
+"middle_worst_drop": 0
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 100,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 91.8,
+"avg_month": -5.31,
+"middle_year": -84.06,
+"worst10_year": -94.02,
+"middle_worst_drop": 108
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 100,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 95.3,
+"avg_month": -6.25,
+"middle_year": -84.28,
+"worst10_year": -94.5,
+"middle_worst_drop": 100
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 100,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 95.2,
+"avg_month": -6.49,
+"middle_year": -82.16,
+"worst10_year": -86.13,
+"middle_worst_drop": 91
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": -0.0,
+"ruined_pct": 89.2,
+"avg_month": -8.35,
+"middle_year": -452.33,
+"worst10_year": -500.0,
+"middle_worst_drop": 564
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 22.1,
+"avg_month": -15.73,
+"middle_year": -200.81,
+"worst10_year": -485.23,
+"middle_worst_drop": 394
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 34.9,
+"avg_month": -22.48,
+"middle_year": -307.23,
+"worst10_year": -488.8,
+"middle_worst_drop": 461
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 4.8,
+"avg_month": -19.67,
+"middle_year": -238.13,
+"worst10_year": -414.76,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 1000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": -0.0,
+"ruined_pct": 74.4,
+"avg_month": -5.84,
+"middle_year": -935.68,
+"worst10_year": -1000.0,
+"middle_worst_drop": 1375
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 1000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 0.1,
+"avg_month": -16.65,
+"middle_year": -198.31,
+"worst10_year": -543.23,
+"middle_worst_drop": 394
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 1000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 0.6,
+"avg_month": -24.76,
+"middle_year": -297.22,
+"worst10_year": -644.53,
+"middle_worst_drop": 463
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 1000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 0.0,
+"avg_month": -19.8,
+"middle_year": -238.13,
+"worst10_year": -414.63,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 2500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": -0.0,
+"ruined_pct": 35.9,
+"avg_month": -4.37,
+"middle_year": -324.86,
+"worst10_year": -2494.1,
+"middle_worst_drop": 2481
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 2500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 0.0,
+"avg_month": -16.66,
+"middle_year": -198.31,
+"worst10_year": -543.23,
+"middle_worst_drop": 394
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 2500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 0.0,
+"avg_month": -24.78,
+"middle_year": -297.22,
+"worst10_year": -644.53,
+"middle_worst_drop": 463
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 2500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 0.0,
+"avg_month": -19.8,
+"middle_year": -238.13,
+"worst10_year": -414.63,
+"middle_worst_drop": 299
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 5000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": -0.0,
+"ruined_pct": 5.3,
+"avg_month": -2.01,
+"middle_year": -19.78,
+"worst10_year": -3542.88,
+"middle_worst_drop": 2862
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 5000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 0.0,
+"avg_month": -16.66,
+"middle_year": -198.31,
+"worst10_year": -543.23,
+"middle_worst_drop": 394
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 5000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 0.0,
+"avg_month": -24.78,
+"middle_year": -297.22,
+"worst10_year": -644.53,
+"middle_worst_drop": 463
+},
+{
+"pool": "all",
+"edge": "none",
+"capital": 5000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 0.0,
+"avg_month": -19.8,
+"middle_year": -238.13,
+"worst10_year": -414.63,
+"middle_worst_drop": 299
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 100,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.21,
+"ruined_pct": 97.0,
+"avg_month": 7.14,
+"middle_year": -91.9,
+"worst10_year": -100.0,
+"middle_worst_drop": 0
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 100,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.43,
+"ruined_pct": 74.0,
+"avg_month": 2.65,
+"middle_year": -83.03,
+"worst10_year": -96.91,
+"middle_worst_drop": 122
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 100,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.09,
+"ruined_pct": 81.3,
+"avg_month": -0.64,
+"middle_year": -84.0,
+"worst10_year": -96.48,
+"middle_worst_drop": 111
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 100,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.26,
+"ruined_pct": 76.7,
+"avg_month": -3.49,
+"middle_year": -81.8,
+"worst10_year": -86.64,
+"middle_worst_drop": 107
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.21,
+"ruined_pct": 77.8,
+"avg_month": 60.99,
+"middle_year": -460.5,
+"worst10_year": -500.0,
+"middle_worst_drop": 551
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.43,
+"ruined_pct": 6.2,
+"avg_month": 9.25,
+"middle_year": 108.2,
+"worst10_year": -309.5,
+"middle_worst_drop": 298
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.09,
+"ruined_pct": 10.6,
+"avg_month": 1.51,
+"middle_year": 14.71,
+"worst10_year": -480.6,
+"middle_worst_drop": 334
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.26,
+"ruined_pct": 0.8,
+"avg_month": -6.3,
+"middle_year": -77.67,
+"worst10_year": -279.83,
+"middle_worst_drop": 211
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 1000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.21,
+"ruined_pct": 53.4,
+"avg_month": 135.16,
+"middle_year": -907.61,
+"worst10_year": -1000.0,
+"middle_worst_drop": 1529
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 1000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.43,
+"ruined_pct": 0.0,
+"avg_month": 9.57,
+"middle_year": 108.9,
+"worst10_year": -289.61,
+"middle_worst_drop": 298
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 1000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.09,
+"ruined_pct": 0.1,
+"avg_month": 1.72,
+"middle_year": 15.49,
+"worst10_year": -386.07,
+"middle_worst_drop": 334
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 1000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.26,
+"ruined_pct": 0.0,
+"avg_month": -6.3,
+"middle_year": -77.67,
+"worst10_year": -279.83,
+"middle_worst_drop": 211
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 2500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.21,
+"ruined_pct": 16.5,
+"avg_month": 227.82,
+"middle_year": 2861.75,
+"worst10_year": -2470.78,
+"middle_worst_drop": 2321
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 2500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.43,
+"ruined_pct": 0.0,
+"avg_month": 9.57,
+"middle_year": 108.9,
+"worst10_year": -289.61,
+"middle_worst_drop": 298
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 2500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.09,
+"ruined_pct": 0.0,
+"avg_month": 1.72,
+"middle_year": 15.49,
+"worst10_year": -386.07,
+"middle_worst_drop": 334
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 2500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.26,
+"ruined_pct": 0.0,
+"avg_month": -6.3,
+"middle_year": -77.67,
+"worst10_year": -279.83,
+"middle_worst_drop": 211
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 5000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 11.21,
+"ruined_pct": 1.4,
+"avg_month": 253.8,
+"middle_year": 2986.71,
+"worst10_year": -961.05,
+"middle_worst_drop": 2378
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 5000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": 0.43,
+"ruined_pct": 0.0,
+"avg_month": 9.57,
+"middle_year": 108.9,
+"worst10_year": -289.61,
+"middle_worst_drop": 298
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 5000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": 0.09,
+"ruined_pct": 0.0,
+"avg_month": 1.72,
+"middle_year": 15.49,
+"worst10_year": -386.07,
+"middle_worst_drop": 334
+},
+{
+"pool": "2025-26",
+"edge": "full",
+"capital": 5000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.26,
+"ruined_pct": 0.0,
+"avg_month": -6.3,
+"middle_year": -77.67,
+"worst10_year": -279.83,
+"middle_worst_drop": 211
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 100,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.6,
+"ruined_pct": 97.9,
+"avg_month": 1.25,
+"middle_year": -91.24,
+"worst10_year": -100.0,
+"middle_worst_drop": 0
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 100,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.13,
+"ruined_pct": 84.2,
+"avg_month": -2.0,
+"middle_year": -84.36,
+"worst10_year": -96.78,
+"middle_worst_drop": 107
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 100,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.47,
+"ruined_pct": 88.3,
+"avg_month": -3.79,
+"middle_year": -84.78,
+"worst10_year": -96.42,
+"middle_worst_drop": 101
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 100,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.54,
+"ruined_pct": 87.2,
+"avg_month": -5.33,
+"middle_year": -82.25,
+"worst10_year": -87.33,
+"middle_worst_drop": 101
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.6,
+"ruined_pct": 86.3,
+"avg_month": 15.33,
+"middle_year": -463.19,
+"worst10_year": -500.0,
+"middle_worst_drop": 494
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.13,
+"ruined_pct": 15.1,
+"avg_month": -3.47,
+"middle_year": -48.06,
+"worst10_year": -483.31,
+"middle_worst_drop": 361
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.47,
+"ruined_pct": 24.1,
+"avg_month": -10.72,
+"middle_year": -147.97,
+"worst10_year": -488.81,
+"middle_worst_drop": 412
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.54,
+"ruined_pct": 3.2,
+"avg_month": -12.75,
+"middle_year": -155.7,
+"worst10_year": -358.59,
+"middle_worst_drop": 261
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 1000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.6,
+"ruined_pct": 67.7,
+"avg_month": 46.37,
+"middle_year": -950.55,
+"worst10_year": -1000.0,
+"middle_worst_drop": 1462
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 1000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.13,
+"ruined_pct": 0.1,
+"avg_month": -3.37,
+"middle_year": -45.55,
+"worst10_year": -448.26,
+"middle_worst_drop": 361
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 1000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.47,
+"ruined_pct": 0.5,
+"avg_month": -11.22,
+"middle_year": -138.75,
+"worst10_year": -543.15,
+"middle_worst_drop": 412
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 1000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.54,
+"ruined_pct": 0.0,
+"avg_month": -12.78,
+"middle_year": -155.7,
+"worst10_year": -357.87,
+"middle_worst_drop": 261
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 2500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.6,
+"ruined_pct": 28.6,
+"avg_month": 102.46,
+"middle_year": 1145.65,
+"worst10_year": -2500.0,
+"middle_worst_drop": 2524
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 2500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.13,
+"ruined_pct": 0.0,
+"avg_month": -3.37,
+"middle_year": -45.55,
+"worst10_year": -448.26,
+"middle_worst_drop": 361
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 2500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.47,
+"ruined_pct": 0.0,
+"avg_month": -11.23,
+"middle_year": -138.75,
+"worst10_year": -543.15,
+"middle_worst_drop": 412
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 2500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.54,
+"ruined_pct": 0.0,
+"avg_month": -12.78,
+"middle_year": -155.7,
+"worst10_year": -357.87,
+"middle_worst_drop": 261
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 5000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 5.6,
+"ruined_pct": 4.8,
+"avg_month": 123.11,
+"middle_year": 1438.08,
+"worst10_year": -2659.55,
+"middle_worst_drop": 2846
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 5000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.13,
+"ruined_pct": 0.0,
+"avg_month": -3.37,
+"middle_year": -45.55,
+"worst10_year": -448.26,
+"middle_worst_drop": 361
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 5000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.47,
+"ruined_pct": 0.0,
+"avg_month": -11.23,
+"middle_year": -138.75,
+"worst10_year": -543.15,
+"middle_worst_drop": 412
+},
+{
+"pool": "2025-26",
+"edge": "half",
+"capital": 5000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.54,
+"ruined_pct": 0.0,
+"avg_month": -12.78,
+"middle_year": -155.7,
+"worst10_year": -357.87,
+"middle_worst_drop": 261
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 100,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 0.0,
+"ruined_pct": 99.0,
+"avg_month": -3.43,
+"middle_year": -90.9,
+"worst10_year": -100.0,
+"middle_worst_drop": 0
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 100,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 90.7,
+"avg_month": -4.7,
+"middle_year": -84.91,
+"worst10_year": -96.52,
+"middle_worst_drop": 97
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 100,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 94.2,
+"avg_month": -5.73,
+"middle_year": -85.59,
+"worst10_year": -96.66,
+"middle_worst_drop": 93
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 100,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 93.8,
+"avg_month": -6.28,
+"middle_year": -82.52,
+"worst10_year": -87.44,
+"middle_worst_drop": 94
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 0.0,
+"ruined_pct": 91.7,
+"avg_month": -10.59,
+"middle_year": -464.61,
+"worst10_year": -500.0,
+"middle_worst_drop": 448
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 29.9,
+"avg_month": -14.95,
+"middle_year": -211.07,
+"worst10_year": -490.43,
+"middle_worst_drop": 447
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 41.2,
+"avg_month": -21.08,
+"middle_year": -324.39,
+"worst10_year": -492.35,
+"middle_worst_drop": 473
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 8.3,
+"avg_month": -19.01,
+"middle_year": -233.55,
+"worst10_year": -448.09,
+"middle_worst_drop": 316
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 1000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 0.0,
+"ruined_pct": 80.5,
+"avg_month": -12.33,
+"middle_year": -957.11,
+"worst10_year": -1000.0,
+"middle_worst_drop": 1245
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 1000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 0.9,
+"avg_month": -16.31,
+"middle_year": -200.74,
+"worst10_year": -605.12,
+"middle_worst_drop": 447
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 1000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 2.5,
+"avg_month": -24.16,
+"middle_year": -294.94,
+"worst10_year": -700.34,
+"middle_worst_drop": 509
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 1000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 0.0,
+"avg_month": -19.25,
+"middle_year": -233.55,
+"worst10_year": -438.99,
+"middle_worst_drop": 316
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 2500,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 0.0,
+"ruined_pct": 46.5,
+"avg_month": -9.0,
+"middle_year": -1254.73,
+"worst10_year": -2500.0,
+"middle_worst_drop": 2694
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 2500,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 0.0,
+"avg_month": -16.32,
+"middle_year": -200.74,
+"worst10_year": -605.12,
+"middle_worst_drop": 447
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 2500,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 0.0,
+"avg_month": -24.17,
+"middle_year": -294.94,
+"worst10_year": -699.84,
+"middle_worst_drop": 509
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 2500,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 0.0,
+"avg_month": -19.25,
+"middle_year": -233.55,
+"worst10_year": -438.99,
+"middle_worst_drop": 316
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 5000,
+"contract": "MNQ",
+"day_margin": 100,
+"per_trade": 0.0,
+"ruined_pct": 11.4,
+"avg_month": -5.1,
+"middle_year": -106.15,
+"worst10_year": -4911.64,
+"middle_worst_drop": 3448
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 5000,
+"contract": "NNQ NinjaTrader",
+"day_margin": 20,
+"per_trade": -0.69,
+"ruined_pct": 0.0,
+"avg_month": -16.32,
+"middle_year": -200.74,
+"worst10_year": -605.12,
+"middle_worst_drop": 447
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 5000,
+"contract": "NNQ Interactive Brokers",
+"day_margin": 20,
+"per_trade": -1.03,
+"ruined_pct": 0.0,
+"avg_month": -24.17,
+"middle_year": -294.94,
+"worst10_year": -699.84,
+"middle_worst_drop": 509
+},
+{
+"pool": "2025-26",
+"edge": "none",
+"capital": 5000,
+"contract": "QNDX Interactive Brokers",
+"day_margin": 20,
+"per_trade": -0.82,
+"ruined_pct": 0.0,
+"avg_month": -19.25,
+"middle_year": -233.55,
+"worst10_year": -438.99,
+"middle_worst_drop": 316
+}
+],
+"bitcoin_carry": {
+"made": "2026-12-29T03:39:21+00:00",
+"C1": {
+"all": {
+"start": "2025-07-21",
+"end": "2026-12-28",
+"funding_yr_pct": 7.34,
+"mean_premium_pct": 0.0203,
+"hours_negative_pct": 22,
+"tbill_pct": 3.96,
+"app 0.85%": {
+"net_pct_position": 8.81,
+"yr_on_tied_up_pct": 4.08,
+"usd_month_on_500": 1.7,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 9.71,
+"yr_on_tied_up_pct": 4.5,
+"usd_month_on_500": 1.87,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 10.09,
+"yr_on_tied_up_pct": 4.67,
+"usd_month_on_500": 1.95,
+"beats_tbill": true
+}
+},
+"half1": {
+"start": "2025-07-21",
+"end": "2026-04-09",
+"funding_yr_pct": 8.7,
+"mean_premium_pct": 0.024,
+"hours_negative_pct": 23,
+"tbill_pct": 4.05,
+"app 0.85%": {
+"net_pct_position": 4.51,
+"yr_on_tied_up_pct": 4.18,
+"usd_month_on_500": 1.74,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 5.41,
+"yr_on_tied_up_pct": 5.01,
+"usd_month_on_500": 2.09,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 5.97,
+"yr_on_tied_up_pct": 5.53,
+"usd_month_on_500": 2.3,
+"beats_tbill": true
+}
+},
+"half2": {
+"start": "2026-04-10",
+"end": "2026-12-28",
+"funding_yr_pct": 5.98,
+"mean_premium_pct": 0.0165,
+"hours_negative_pct": 21,
+"tbill_pct": 3.88,
+"app 0.85%": {
+"net_pct_position": 2.54,
+"yr_on_tied_up_pct": 2.35,
+"usd_month_on_500": 0.98,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 3.44,
+"yr_on_tied_up_pct": 3.18,
+"usd_month_on_500": 1.33,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 4.0,
+"yr_on_tied_up_pct": 3.7,
+"usd_month_on_500": 1.54,
+"beats_tbill": false
+}
+},
+"quarters": [
+{
+"q": "2025Q3",
+"funding_yr_pct": 12.38,
+"carry_only_on_tied_up_yr_pct": 8.25,
+"beats_tbill_before_entry_cost": true,
+"holds": {
+"app 0.85%": {
+"net_pct_position": 0.68,
+"yr_on_tied_up_pct": 2.33,
+"usd_month_on_500": 0.97,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 1.58,
+"yr_on_tied_up_pct": 5.39,
+"usd_month_on_500": 2.25,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 2.27,
+"yr_on_tied_up_pct": 7.75,
+"usd_month_on_500": 3.23,
+"beats_tbill": true
+}
+}
+},
+{
+"q": "2025Q4",
+"funding_yr_pct": 8.63,
+"carry_only_on_tied_up_yr_pct": 5.76,
+"beats_tbill_before_entry_cost": true,
+"holds": {
+"app 0.85%": {
+"net_pct_position": 0.41,
+"yr_on_tied_up_pct": 1.09,
+"usd_month_on_500": 0.45,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 1.31,
+"yr_on_tied_up_pct": 3.5,
+"usd_month_on_500": 1.46,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.98,
+"yr_on_tied_up_pct": 5.31,
+"usd_month_on_500": 2.21,
+"beats_tbill": true
+}
+}
+},
+{
+"q": "2026Q1",
+"funding_yr_pct": 6.71,
+"carry_only_on_tied_up_yr_pct": 4.48,
+"beats_tbill_before_entry_cost": true,
+"holds": {
+"app 0.85%": {
+"net_pct_position": -0.12,
+"yr_on_tied_up_pct": -0.32,
+"usd_month_on_500": -0.13,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.78,
+"yr_on_tied_up_pct": 2.14,
+"usd_month_on_500": 0.89,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.46,
+"yr_on_tied_up_pct": 3.99,
+"usd_month_on_500": 1.66,
+"beats_tbill": true
+}
+}
+},
+{
+"q": "2026Q2",
+"funding_yr_pct": 3.63,
+"carry_only_on_tied_up_yr_pct": 2.42,
+"beats_tbill_before_entry_cost": false,
+"holds": {
+"app 0.85%": {
+"net_pct_position": -0.87,
+"yr_on_tied_up_pct": -2.34,
+"usd_month_on_500": -0.97,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.03,
+"yr_on_tied_up_pct": 0.09,
+"usd_month_on_500": 0.04,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.71,
+"yr_on_tied_up_pct": 1.92,
+"usd_month_on_500": 0.8,
+"beats_tbill": false
+}
+}
+},
+{
+"q": "2026Q3",
+"funding_yr_pct": 7.39,
+"carry_only_on_tied_up_yr_pct": 4.93,
+"beats_tbill_before_entry_cost": true,
+"holds": {
+"app 0.85%": {
+"net_pct_position": 0.08,
+"yr_on_tied_up_pct": 0.22,
+"usd_month_on_500": 0.09,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.98,
+"yr_on_tied_up_pct": 2.62,
+"usd_month_on_500": 1.09,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.66,
+"yr_on_tied_up_pct": 4.43,
+"usd_month_on_500": 1.85,
+"beats_tbill": true
+}
+}
+},
+{
+"q": "2026Q4",
+"funding_yr_pct": 6.66,
+"carry_only_on_tied_up_yr_pct": 4.44,
+"beats_tbill_before_entry_cost": true,
+"holds": {
+"app 0.85%": {
+"net_pct_position": -0.16,
+"yr_on_tied_up_pct": -0.45,
+"usd_month_on_500": -0.19,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.74,
+"yr_on_tied_up_pct": 2.04,
+"usd_month_on_500": 0.85,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.42,
+"yr_on_tied_up_pct": 3.92,
+"usd_month_on_500": 1.63,
+"beats_tbill": true
+}
+}
+}
+],
+"live": {
+"quoted_hourly": 1.6e-05,
+"quoted_yr_pct": 14.03,
+"proxy_last24h_yr_pct": 14.14,
+"proxy_last_hour": 9e-06,
+"time": "2026-12-29T03:00:00Z"
+},
+"gauge_offshore_funding_yr_pct": {
+"2020": 17.2,
+"2021": 30.6,
+"2022": 4.2,
+"2023": 7.9,
+"2024": 12.0,
+"2025": 5.1,
+"2026": 3.4
+}
+},
+"C2": {
+"quarters": [
+{
+"expiry": "2021-03-26",
+"missing": true
+},
+{
+"expiry": "2021-06-25",
+"entry": "2021-03-27",
+"basis_pct": 5.82,
+"basis_yr_pct": 23.62,
+"tbill_pct": 0.04,
+"app 0.85%": {
+"net_pct_position": 4.04,
+"yr_on_tied_up_pct": 10.92,
+"usd_month_on_500": 4.55,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 4.94,
+"yr_on_tied_up_pct": 13.36,
+"usd_month_on_500": 5.57,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 5.62,
+"yr_on_tied_up_pct": 15.19,
+"usd_month_on_500": 6.33,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2021-09-24",
+"entry": "2021-06-26",
+"basis_pct": 1.49,
+"basis_yr_pct": 6.03,
+"tbill_pct": 0.04,
+"app 0.85%": {
+"net_pct_position": -0.36,
+"yr_on_tied_up_pct": -0.96,
+"usd_month_on_500": -0.4,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.54,
+"yr_on_tied_up_pct": 1.47,
+"usd_month_on_500": 0.61,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 1.22,
+"yr_on_tied_up_pct": 3.3,
+"usd_month_on_500": 1.38,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2021-12-31",
+"entry": "2021-10-02",
+"basis_pct": 2.11,
+"basis_yr_pct": 8.54,
+"tbill_pct": 0.04,
+"app 0.85%": {
+"net_pct_position": 0.31,
+"yr_on_tied_up_pct": 0.84,
+"usd_month_on_500": 0.35,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 1.21,
+"yr_on_tied_up_pct": 3.28,
+"usd_month_on_500": 1.37,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 1.89,
+"yr_on_tied_up_pct": 5.11,
+"usd_month_on_500": 2.13,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2022-03-25",
+"entry": "2021-12-25",
+"basis_pct": 2.71,
+"basis_yr_pct": 11.0,
+"tbill_pct": 0.04,
+"app 0.85%": {
+"net_pct_position": 0.92,
+"yr_on_tied_up_pct": 2.5,
+"usd_month_on_500": 1.04,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 1.82,
+"yr_on_tied_up_pct": 4.93,
+"usd_month_on_500": 2.05,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 2.5,
+"yr_on_tied_up_pct": 6.77,
+"usd_month_on_500": 2.82,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2022-06-24",
+"entry": "2022-03-26",
+"basis_pct": 1.23,
+"basis_yr_pct": 4.99,
+"tbill_pct": 2.07,
+"app 0.85%": {
+"net_pct_position": -0.57,
+"yr_on_tied_up_pct": -1.55,
+"usd_month_on_500": -0.64,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.33,
+"yr_on_tied_up_pct": 0.89,
+"usd_month_on_500": 0.37,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.01,
+"yr_on_tied_up_pct": 2.72,
+"usd_month_on_500": 1.13,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2022-09-30",
+"entry": "2022-07-02",
+"basis_pct": 0.28,
+"basis_yr_pct": 1.12,
+"tbill_pct": 2.07,
+"app 0.85%": {
+"net_pct_position": -1.66,
+"yr_on_tied_up_pct": -4.48,
+"usd_month_on_500": -1.87,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": -0.76,
+"yr_on_tied_up_pct": -2.05,
+"usd_month_on_500": -0.85,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": -0.08,
+"yr_on_tied_up_pct": -0.21,
+"usd_month_on_500": -0.09,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2022-12-30",
+"entry": "2022-10-01",
+"basis_pct": 0.48,
+"basis_yr_pct": 1.93,
+"tbill_pct": 2.07,
+"app 0.85%": {
+"net_pct_position": -1.46,
+"yr_on_tied_up_pct": -3.94,
+"usd_month_on_500": -1.64,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": -0.56,
+"yr_on_tied_up_pct": -1.51,
+"usd_month_on_500": -0.63,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.12,
+"yr_on_tied_up_pct": 0.33,
+"usd_month_on_500": 0.14,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2023-03-31",
+"entry": "2022-12-31",
+"basis_pct": 0.42,
+"basis_yr_pct": 1.69,
+"tbill_pct": 2.07,
+"app 0.85%": {
+"net_pct_position": -1.55,
+"yr_on_tied_up_pct": -4.2,
+"usd_month_on_500": -1.75,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": -0.65,
+"yr_on_tied_up_pct": -1.77,
+"usd_month_on_500": -0.74,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.02,
+"yr_on_tied_up_pct": 0.07,
+"usd_month_on_500": 0.03,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2023-06-30",
+"entry": "2023-04-01",
+"basis_pct": 1.31,
+"basis_yr_pct": 5.3,
+"tbill_pct": 5.22,
+"app 0.85%": {
+"net_pct_position": -0.55,
+"yr_on_tied_up_pct": -1.49,
+"usd_month_on_500": -0.62,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.35,
+"yr_on_tied_up_pct": 0.94,
+"usd_month_on_500": 0.39,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.03,
+"yr_on_tied_up_pct": 2.78,
+"usd_month_on_500": 1.16,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2023-09-29",
+"entry": "2023-07-01",
+"basis_pct": 1.68,
+"basis_yr_pct": 6.82,
+"tbill_pct": 5.22,
+"app 0.85%": {
+"net_pct_position": -0.17,
+"yr_on_tied_up_pct": -0.45,
+"usd_month_on_500": -0.19,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.73,
+"yr_on_tied_up_pct": 1.98,
+"usd_month_on_500": 0.83,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.41,
+"yr_on_tied_up_pct": 3.82,
+"usd_month_on_500": 1.59,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2023-12-29",
+"entry": "2023-09-30",
+"basis_pct": 1.19,
+"basis_yr_pct": 4.82,
+"tbill_pct": 5.22,
+"app 0.85%": {
+"net_pct_position": -0.68,
+"yr_on_tied_up_pct": -1.84,
+"usd_month_on_500": -0.77,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.22,
+"yr_on_tied_up_pct": 0.6,
+"usd_month_on_500": 0.25,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.9,
+"yr_on_tied_up_pct": 2.43,
+"usd_month_on_500": 1.01,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2024-03-29",
+"entry": "2023-12-30",
+"basis_pct": 4.38,
+"basis_yr_pct": 17.75,
+"tbill_pct": 5.22,
+"app 0.85%": {
+"net_pct_position": 2.57,
+"yr_on_tied_up_pct": 6.95,
+"usd_month_on_500": 2.89,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 3.47,
+"yr_on_tied_up_pct": 9.38,
+"usd_month_on_500": 3.91,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 4.15,
+"yr_on_tied_up_pct": 11.21,
+"usd_month_on_500": 4.67,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2024-06-28",
+"entry": "2024-03-30",
+"basis_pct": 6.51,
+"basis_yr_pct": 26.39,
+"tbill_pct": 5.1,
+"app 0.85%": {
+"net_pct_position": 4.74,
+"yr_on_tied_up_pct": 12.83,
+"usd_month_on_500": 5.34,
+"beats_tbill": true
+},
+"0.40%": {
+"net_pct_position": 5.64,
+"yr_on_tied_up_pct": 15.26,
+"usd_month_on_500": 6.36,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 6.32,
+"yr_on_tied_up_pct": 17.09,
+"usd_month_on_500": 7.12,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2024-09-27",
+"entry": "2024-06-29",
+"basis_pct": 2.86,
+"basis_yr_pct": 11.61,
+"tbill_pct": 5.1,
+"app 0.85%": {
+"net_pct_position": 1.09,
+"yr_on_tied_up_pct": 2.94,
+"usd_month_on_500": 1.23,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 1.99,
+"yr_on_tied_up_pct": 5.38,
+"usd_month_on_500": 2.24,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 2.67,
+"yr_on_tied_up_pct": 7.21,
+"usd_month_on_500": 3.0,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2024-12-27",
+"entry": "2024-09-28",
+"basis_pct": 2.0,
+"basis_yr_pct": 8.12,
+"tbill_pct": 5.1,
+"app 0.85%": {
+"net_pct_position": 0.23,
+"yr_on_tied_up_pct": 0.63,
+"usd_month_on_500": 0.26,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 1.13,
+"yr_on_tied_up_pct": 3.06,
+"usd_month_on_500": 1.28,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.81,
+"yr_on_tied_up_pct": 4.9,
+"usd_month_on_500": 2.04,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2025-03-28",
+"entry": "2024-12-28",
+"basis_pct": 3.19,
+"basis_yr_pct": 12.94,
+"tbill_pct": 5.1,
+"app 0.85%": {
+"net_pct_position": 1.44,
+"yr_on_tied_up_pct": 3.9,
+"usd_month_on_500": 1.63,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 2.34,
+"yr_on_tied_up_pct": 6.34,
+"usd_month_on_500": 2.64,
+"beats_tbill": true
+},
+"ETF": {
+"net_pct_position": 3.02,
+"yr_on_tied_up_pct": 8.17,
+"usd_month_on_500": 3.4,
+"beats_tbill": true
+}
+},
+{
+"expiry": "2025-06-27",
+"entry": "2025-03-29",
+"basis_pct": 1.13,
+"basis_yr_pct": 4.59,
+"tbill_pct": 4.16,
+"app 0.85%": {
+"net_pct_position": -0.62,
+"yr_on_tied_up_pct": -1.68,
+"usd_month_on_500": -0.7,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.28,
+"yr_on_tied_up_pct": 0.75,
+"usd_month_on_500": 0.31,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.96,
+"yr_on_tied_up_pct": 2.59,
+"usd_month_on_500": 1.08,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2025-09-26",
+"entry": "2025-06-28",
+"basis_pct": 1.06,
+"basis_yr_pct": 4.29,
+"tbill_pct": 4.16,
+"app 0.85%": {
+"net_pct_position": -0.68,
+"yr_on_tied_up_pct": -1.85,
+"usd_month_on_500": -0.77,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.22,
+"yr_on_tied_up_pct": 0.58,
+"usd_month_on_500": 0.24,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.89,
+"yr_on_tied_up_pct": 2.42,
+"usd_month_on_500": 1.01,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2025-12-26",
+"entry": "2025-09-27",
+"basis_pct": 1.65,
+"basis_yr_pct": 6.7,
+"tbill_pct": 4.16,
+"app 0.85%": {
+"net_pct_position": -0.09,
+"yr_on_tied_up_pct": -0.24,
+"usd_month_on_500": -0.1,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.81,
+"yr_on_tied_up_pct": 2.19,
+"usd_month_on_500": 0.91,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.49,
+"yr_on_tied_up_pct": 4.03,
+"usd_month_on_500": 1.68,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2026-03-27",
+"entry": "2025-12-27",
+"basis_pct": 1.22,
+"basis_yr_pct": 4.94,
+"tbill_pct": 4.16,
+"app 0.85%": {
+"net_pct_position": -0.53,
+"yr_on_tied_up_pct": -1.45,
+"usd_month_on_500": -0.6,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.37,
+"yr_on_tied_up_pct": 0.99,
+"usd_month_on_500": 0.41,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.04,
+"yr_on_tied_up_pct": 2.82,
+"usd_month_on_500": 1.18,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2026-06-26",
+"entry": "2026-03-28",
+"basis_pct": 0.54,
+"basis_yr_pct": 2.18,
+"tbill_pct": 3.88,
+"app 0.85%": {
+"net_pct_position": -1.23,
+"yr_on_tied_up_pct": -3.32,
+"usd_month_on_500": -1.39,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": -0.33,
+"yr_on_tied_up_pct": -0.89,
+"usd_month_on_500": -0.37,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.35,
+"yr_on_tied_up_pct": 0.94,
+"usd_month_on_500": 0.39,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2026-09-25",
+"entry": "2026-06-27",
+"basis_pct": 0.7,
+"basis_yr_pct": 2.85,
+"tbill_pct": 3.88,
+"app 0.85%": {
+"net_pct_position": -1.07,
+"yr_on_tied_up_pct": -2.9,
+"usd_month_on_500": -1.21,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": -0.17,
+"yr_on_tied_up_pct": -0.47,
+"usd_month_on_500": -0.19,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.51,
+"yr_on_tied_up_pct": 1.37,
+"usd_month_on_500": 0.57,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2026-12-25",
+"entry": "2026-09-26",
+"basis_pct": 1.2,
+"basis_yr_pct": 4.85,
+"tbill_pct": 3.88,
+"app 0.85%": {
+"net_pct_position": -0.56,
+"yr_on_tied_up_pct": -1.51,
+"usd_month_on_500": -0.63,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.34,
+"yr_on_tied_up_pct": 0.93,
+"usd_month_on_500": 0.39,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 1.02,
+"yr_on_tied_up_pct": 2.76,
+"usd_month_on_500": 1.15,
+"beats_tbill": false
+}
+},
+{
+"expiry": "2027-03-26",
+"entry": "2026-12-26",
+"basis_pct": 0.95,
+"basis_yr_pct": 3.83,
+"tbill_pct": 3.88,
+"app 0.85%": {
+"net_pct_position": -0.85,
+"yr_on_tied_up_pct": -2.29,
+"usd_month_on_500": -0.95,
+"beats_tbill": false
+},
+"0.40%": {
+"net_pct_position": 0.05,
+"yr_on_tied_up_pct": 0.15,
+"usd_month_on_500": 0.06,
+"beats_tbill": false
+},
+"ETF": {
+"net_pct_position": 0.73,
+"yr_on_tied_up_pct": 1.98,
+"usd_month_on_500": 0.82,
+"beats_tbill": false
+}
+}
+],
+"app 0.85%": {
+"quarters": 24,
+"beats": 5,
+"usd_month_on_500_mean": 0.13,
+"by_half": [
+"4/12",
+"1/12"
+]
+},
+"0.40%": {
+"quarters": 24,
+"beats": 8,
+"usd_month_on_500_mean": 1.14,
+"by_half": [
+"5/12",
+"3/12"
+]
+},
+"ETF": {
+"quarters": 24,
+"beats": 9,
+"usd_month_on_500_mean": 1.91,
+"by_half": [
+"6/12",
+"3/12"
+]
+}
+}
+},
+"tbill": {
+"yr": {
+"2021": 0.00045,
+"2022": 0.02068,
+"2023": 0.0522,
+"2024": 0.05104,
+"2025": 0.04163,
+"2026": 0.03875
+},
+"now": {
+"date": "2026-12-28",
+"w4": 4.23,
+"w13": 4.47,
+"w52": 4.75
+},
+"source": "home.treasury.gov daily bill rates, 13 weeks coupon equivalent, average of the year"
+}
+}

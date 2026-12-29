@@ -1,0 +1,130 @@
+{
+ "made": "2026-12-28 21:24 ET",
+ "seconds": 9.3,
+ "lines": [
+  {
+   "name": "Price data",
+   "level": "AMBER",
+   "text": "newest NQ bar is from Wed Dec 23, 2 trading days missing since",
+   "checks": [
+    {
+     "level": "AMBER",
+     "text": "newest NQ bar is from Wed Dec 23, 2 trading days missing since",
+     "behind": 2
+    },
+    {
+     "level": "GREEN",
+     "text": "last 20 sessions complete",
+     "whole": [],
+     "part": 0.0,
+     "bad": 0
+    },
+    {
+     "level": "GREEN",
+     "text": "1-minute and 5-minute bars agree (0.1% differ)",
+     "pct": 0.07
+    }
+   ]
+  },
+  {
+   "name": "Rules",
+   "level": "RED",
+   "text": "Zlarior (LIT) found 11 trades in the last 40 sessions, the tested months usually 23",
+   "checks": [
+    {
+     "level": "GREEN",
+     "text": "settings are the tested ones"
+    },
+    {
+     "level": "GREEN",
+     "text": "old trades come out the same",
+     "lit_months": [],
+     "atlas_diff": 1,
+     "atlas_n": 30
+    },
+    {
+     "level": "RED",
+     "text": "Zlarior (LIT) found 11 trades in the last 40 sessions, the tested months usually 23",
+     "p": 0.04,
+     "each": [
+      "ATLAS found 25 trades in the last 40 sessions, the tested months usually 31",
+      "Zlarior (LIT) found 11 trades in the last 40 sessions, the tested months usually 23"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ATLAS",
+   "level": "GREEN",
+   "text": "last 20 replayed trades +$4,336 at $250 risk each; the tested months usually made +$4,151, this bad 52 nights in 100. Since the tests ended (Oct 16): 32 trades, +$6,243",
+   "checks": [
+    {
+     "level": "GREEN",
+     "text": "last 20 replayed trades +$4,336 at $250 risk each; the tested months usually made +$4,151, this bad 52 nights in 100",
+     "p": 52.44,
+     "usd": 4336
+    },
+    {
+     "level": "GREEN",
+     "text": "last 60 replayed trades +$7,566 at $250 risk each; the tested months usually made +$12,470, this bad 15 nights in 100",
+     "p": 14.78,
+     "usd": 7566
+    },
+    {
+     "level": "GREEN",
+     "text": "0 losing trades in a row now (100 nights in 100), $1,038 below its best of the last 60 trades (10 nights in 100)",
+     "p": 20.38,
+     "run": 0,
+     "drop": 1038
+    }
+   ]
+  },
+  {
+   "name": "Zlarior (LIT)",
+   "level": "GREEN",
+   "text": "last 20 replayed trades +$77 at $250 risk each; the tested months usually made +$3,758, this bad 9 nights in 100. Since the tests ended (Oct 16): 14 trades, -$2,181",
+   "checks": [
+    {
+     "level": "GREEN",
+     "text": "last 20 replayed trades +$77 at $250 risk each; the tested months usually made +$3,758, this bad 9 nights in 100",
+     "p": 8.75,
+     "usd": 77
+    },
+    {
+     "level": "GREEN",
+     "text": "last 60 replayed trades +$5,165 at $250 risk each; the tested months usually made +$11,368, this bad 10 nights in 100",
+     "p": 9.75,
+     "usd": 5165
+    },
+    {
+     "level": "GREEN",
+     "text": "3 losing trades in a row now (15 nights in 100), $2,182 below its best of the last 60 trades (4 nights in 100)",
+     "p": 7.9,
+     "run": 3,
+     "drop": 2182
+    }
+   ]
+  },
+  {
+   "name": "Market + safety",
+   "level": "NOT CHECKED",
+   "text": "trading pause not checked (only the trading PC knows)",
+   "checks": [
+    {
+     "level": "GREEN",
+     "text": "NQ's average day range 2.7% (tested 1.1 to 2.9), VIX 14.8 (tested 14.2 to 31.1)",
+     "outside": 0.0
+    },
+    {
+     "level": "NOT CHECKED",
+     "text": "trading pause not checked (only the trading PC knows)"
+    },
+    {
+     "level": "GREEN",
+     "text": "the bot health on his pages is from Mon Dec 28",
+     "behind": 0
+    }
+   ]
+  }
+ ]
+}

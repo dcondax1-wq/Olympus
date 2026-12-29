@@ -511,6 +511,8 @@ data/export_all/
 data/export_all_tiny.json
 data/nt_hist/
 data/nt_hist_es/
+data/nt_hist_gc/
+data/nt_hist_cl/
 data/ltf/NQNT_1m.csv
 data/private/
 data/of_private/
@@ -530,3 +532,6 @@ memelab/store/pool_bars*
 # real fills (exact entries, exits, $): made again by research/discretion/d-review/review.py, never in the public repo
 research/discretion/d-review/trades_labeled.csv
 research/discretion/d-review/review.json
+
+# price files dropped for research/markets1229 (raw vendor data, never commit)
+data/markets_in/

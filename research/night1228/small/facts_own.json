@@ -1,0 +1,1086 @@
+{
+ "checked": "2026-12-28 22:37-22:50 ET",
+ "tags": {
+  "[OFF]": "read on the official/promoter page",
+  "[SNIP]": "search snippet only",
+  "[SEC]": "read on a secondary page",
+  "[UNKNOWN]": "not found"
+ },
+ "brokers": [
+  {
+   "name": "NinjaTrader (Tradovate now shows the same pricing page and clears through the same firm)",
+   "mnq_day": 100,
+   "mnq_overnight_initial": "4647.32 on margins page (maintenance 4224.83); commissions page says 4021.00 - the two official pages differ",
+   "mes_day": 50,
+   "mbt_day": 100,
+   "met_day": 50,
+   "nnq_day": 20,
+   "nnq_overnight_initial": 467,
+   "nes_day": 10,
+   "all_in_per_side": {
+    "MNQ": 0.94,
+    "MES": 0.94,
+    "NNQ": 0.44,
+    "NES": 0.44,
+    "MBT": 1.74,
+    "MET": 0.69,
+    "BIP": 0.39,
+    "BIT": 0.39
+   },
+   "mnq_round_trip": 1.88,
+   "nnq_round_trip": 0.88,
+   "min_deposit": "no account minimum [SNIP NerdWallet]",
+   "inactivity": "$35 if you log in and make no live trade in 30 days",
+   "data": "top of book free when funded, else $12/mo; depth $48/mo",
+   "liquidation": "margin/delivery liquidation $25 first, $50 after; $10 for E-nano and US perps; Tradovate page: liquidated below $50 if trading a $25-margin contract",
+   "wire_out": 30,
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "commissions",
+     "u": "https://ninjatrader.com/pricing/commissions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "margins",
+     "u": "https://ninjatrader.com/pricing/margins/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "account fees",
+     "u": "https://ninjatrader.com/pricing/account-fees/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Tradovate margin",
+     "u": "https://www.tradovate.com/resources/markets/margin/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "AMP Futures",
+   "mnq_day": 100,
+   "mnq_overnight_maintenance": 4837,
+   "mes_day": 40,
+   "nnq_day": 20,
+   "nnq_overnight_maintenance": 484,
+   "min_deposit": 100,
+   "mnq_round_trip": "UNKNOWN (site says quote-based)",
+   "rule": "close or meet full margin before session end; E-nano by 3:45 pm CT",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "margins",
+     "u": "https://www.ampfutures.com/trading-info/margins",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "home, $100 minimum",
+     "u": "https://www.ampfutures.com/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "EdgeClear",
+   "mnq_day": 100,
+   "mnq_round_trip": "UNKNOWN",
+   "min_deposit": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "margin",
+     "u": "https://edgeclear.com/margin-requirements/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Optimus Futures",
+   "mnq_day": 100,
+   "mes_day": 50,
+   "commission_per_side_micro": 0.25,
+   "mnq_round_trip": "UNKNOWN all-in (0.50 commission + clearing, exchange, NFA)",
+   "data": "CME level 1 $3/mo, rebated at 10+ trades a month",
+   "liquidation_fee": "$25 per micro stock index contract",
+   "min_deposit": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "pricing",
+     "u": "https://optimusfutures.com/pricing/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Webull",
+   "mnq_day": 167.9,
+   "mnq_overnight_initial": 4797.1,
+   "mnq_maintenance": 4361.0,
+   "nnq_day": 23.98,
+   "nnq_overnight_initial": 479.6,
+   "mbt_day": 66.83,
+   "mbt_overnight_initial": 1485,
+   "day_margin_hours": "9:00-16:15 ET weekdays only; must meet full initial by 16:15 or may be liquidated",
+   "commission_per_side_micro": "0.25 [SNIP], plus exchange/clearing/NFA",
+   "mnq_round_trip": "UNKNOWN all-in",
+   "min_deposit": "$100 for micros [SNIP]",
+   "status": "[OFF] margins",
+   "sources": [
+    {
+     "t": "margin rates",
+     "u": "https://www.webull.com/futures-margin-rates",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "futures page",
+     "u": "https://www.webull.com/trading-investing/futures",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "comparison, snippet",
+     "u": "https://www.metrotrade.com/webull-futures-trading-vs-metrotrade/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Interactive Brokers",
+   "mnq_overnight_initial": 5729.45,
+   "mnq_overnight_maintenance": 4557.95,
+   "mnq_day": "about full margin; no $100-style day rate found",
+   "commission_per_side": {
+    "MNQ": 0.25,
+    "NNQ": 0.25,
+    "QBTC": 0.25,
+    "BFF": 0.25,
+    "MBT": 0.85,
+    "BIP": 0.2
+   },
+   "mnq_round_trip": "0.50 + exchange/regulatory; UNKNOWN exact",
+   "min_deposit": "UNKNOWN",
+   "note": "margins read on the IBKR Japan page",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "commissions",
+     "u": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "margins",
+     "u": "https://www.interactivebrokers.co.jp/en/trading/margin-futures-fops.php",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Schwab",
+   "commission_per_side": 2.25,
+   "mnq_round_trip": "4.50 + exchange fees",
+   "mnq_day": "UNKNOWN",
+   "min_deposit": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "futures",
+     "u": "https://www.schwab.com/futures",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "tastytrade",
+   "commission_per_side": {
+    "micro": 0.75,
+    "nano": 0.75
+   },
+   "mnq_round_trip": "1.50 + exchange/clearing",
+   "mnq_day": "UNKNOWN",
+   "min_deposit": "0, no inactivity fee [SNIP]",
+   "status": "[OFF] commission",
+   "sources": [
+    {
+     "t": "pricing",
+     "u": "https://tastytrade.com/pricing/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "comparison, snippet",
+     "u": "https://www.metrotrade.com/tastytrade-vs-metrotrade-futures-broker-comparison/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Robinhood",
+   "mnq_day": "none: support page says no intraday margin; a HOOD Summit 2026 page only says 'if made available'",
+   "mnq_overnight_initial": "UNKNOWN",
+   "commission_per_side": "0.75, or 0.50 with Gold [SNIP]",
+   "status": "[OFF] margin rule",
+   "sources": [
+    {
+     "t": "before trading",
+     "u": "https://robinhood.com/us/en/support/articles/before-trading-a-futures-contract",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "HOOD Summit",
+     "u": "https://robinhood.com/us/en/support/articles/hood-summit-2026-product-announcements/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Coinbase (nano bitcoin perp-style BIP)",
+   "contract": "0.01 BTC, about $491",
+   "day_margin_pct": 10.0,
+   "overnight_margin_pct": {
+    "long": 21.0,
+    "short": 25.7
+   },
+   "exchange_fee_per_side": 0.1,
+   "retail_commission": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "public product API",
+     "u": "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "CFTC fee filing eff. 2026-08-17",
+     "u": "https://www.cftc.gov/filings/orgrules/rules08032613651.pdf",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "SMALLER THAN 1 MNQ: CME E-nano Nasdaq-100 (NNQ)",
+   "size": "$0.20 per point = 1/10 MNQ; tick 0.50 pt = $0.10; listed 2026-08-24",
+   "where": "NinjaTrader, AMP, Webull, IBKR, tastytrade list it",
+   "cost_note": "NinjaTrader $0.88 round trip = 4.4 points; MNQ $1.88 = 0.94 points, so nano costs ~4.7x more per point of exposure",
+   "one_pct_day": "at an index near 28,000 [SNIP], 1% = 280 points = $560 on 1 MNQ, $56 on 1 NNQ",
+   "status": "[OFF] NinjaTrader; [SNIP] CME",
+   "sources": [
+    {
+     "t": "NinjaTrader E-nano",
+     "u": "https://ninjatrader.com/futures/futures-contracts/e-nano/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "CME FAQ, snippet",
+     "u": "https://www.cmegroup.com/articles/faqs/faq-e-nano-equity-index-futures.html",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "SMALLER: QQQ fractional shares",
+   "note": "no margin, no futures account, loss limited to money put in; Webull lists zero-commission ETFs. Current QQQ price UNKNOWN",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "Webull via Finder",
+     "u": "https://www.finder.com/investments/finder-x-webull-reward",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Pattern day trader rule",
+   "fact": "$25,000 minimum, PDT label and day-trade count removed effective 2026-06-04; brokers may phase in until 2027-10-20. E*TRADE says margin accounts still need $2,000 [SNIP]",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "FINRA 26-10",
+     "u": "https://www.finra.org/rules-guidance/notices/26-10",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "tastytrade",
+     "u": "https://tastytrade.com/learn/accounts/account-resources/intraday-margin/",
+     "checked": "2026-12-28"
+    }
+   ]
+  }
+ ],
+ "safe": [
+  {
+   "name": "4-week T-bill",
+   "yield_pct": 4.23,
+   "discount_pct": 4.16,
+   "asof": "2026-12-28",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "Treasury daily bill CSV",
+     "u": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates&field_tdr_date_value_month=202612",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "13-week T-bill",
+   "yield_pct": 4.47,
+   "discount_pct": 4.36,
+   "asof": "2026-12-28",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "Treasury daily bill CSV",
+     "u": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_bill_rates&field_tdr_date_value_month=202612",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Best plain savings listed: Newtek Bank",
+   "apy_pct": 4.6,
+   "conflict": "the bank's own page text shows 5.25%; confirm the live rate before opening",
+   "min_open": 100,
+   "insured": "FDIC",
+   "next": "Able 4.55%, Neighbors 4.40%, Timbr 4.35%",
+   "asof": "list dated 2026-12-14",
+   "status": "[SEC] rate; [OFF] FDIC + $100",
+   "sources": [
+    {
+     "t": "savings list",
+     "u": "https://www.doctorofcredit.com/high-interest-savings-to-get/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Newtek",
+     "u": "https://www.newtekbank.com/personal/savings/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Vanguard VMFXX",
+   "yield_pct": 4.14,
+   "asof": "2026-12-24 (7-day)",
+   "minimum": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "fund page",
+     "u": "https://workplace.vanguard.com/investments/product-details/fund/0033",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "What it earns",
+   "per_month_at_4.6pct": {
+    "100": 0.38,
+    "500": 1.92,
+    "1000": 3.83
+   },
+   "status": "computed",
+   "sources": []
+  }
+ ],
+ "bonuses": [
+  {
+   "name": "Webull via Finder",
+   "own_money": "100-999.99 -> $20; 1000+ -> $160 gift card",
+   "rules": "new customers; Finder link; single first cash deposit settled by Jan 8 2027; do not withdraw deposit or proceeds until Mar 10 2027; trading allowed",
+   "expires": "2027-01-08",
+   "paid": "by 2027-03-10",
+   "forfeit": "early withdrawal or account closure",
+   "taxable": "may be",
+   "extra": "Webull itself: 10 fractional shares worth $3-$300 each for a $100+ deposit, ends Jan 8 [SEC: seen on Finder, not on a Webull page]",
+   "status": "[OFF] promoter terms",
+   "sources": [
+    {
+     "t": "offer",
+     "u": "https://www.finder.com/investments/finder-x-webull-reward",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "terms",
+     "u": "https://www.finder.com/investments/finder-webull-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "E*TRADE a public code",
+   "own_money": 1000,
+   "bonus": 50,
+   "rules": "new client, one account, fund within 60 days of opening; paid within 7 business days after the 60 days; hold beyond that UNKNOWN",
+   "expires": "2027-02-28",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "offer",
+     "u": "https://us.etrade.com/what-we-offer/how-it-works/promo",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "moomoo December welcome",
+   "own_money": 500,
+   "bonus": "$30 of NVDA stock (60-day hold) + $100 of trading coupons, each only $10 off a $100+ buy",
+   "rules": "first deposit must SETTLE before Dec 31 2026 23:59 ET, tight now",
+   "expires": "2026-12-31",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "terms",
+     "u": "https://www.moomoo.com/us/support/topic4_410",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "eToro via Finder",
+   "own_money": 1000,
+   "bonus": 200,
+   "rules": "single $1,000 deposit, keep until Jan 29 2027; an older eToro page showed a 150-customer cap",
+   "expires": "2026-12-31",
+   "status": "[OFF] listing only; current full terms not read",
+   "sources": [
+    {
+     "t": "Finder rewards list",
+     "u": "https://www.finder.com/finder-rewards",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "NinjaTrader $100",
+   "own_money": 100,
+   "bonus": 100,
+   "rules": "credit locked 60 days; $35 inactivity fee risk",
+   "expires": "UNKNOWN",
+   "warning": "the official link now shows a different promotion (Lucid evals); treat as NOT confirmed open",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "post dated 2026-07-12",
+     "u": "https://www.doctorofcredit.com/ninjatrader-futures-trading-100-bonus-when-you-deposit-100/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "official link today",
+     "u": "https://ninjatrader.com/ufc/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Percapita debit",
+   "own_money": "spend $300+/month on the card",
+   "bonus": "$25/month for 12 months (+$10 goals account)",
+   "rules": "no direct deposit; first 7,000 customers; whether the cap is hit UNKNOWN",
+   "expires": "2026-12-31",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "post",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Wells Fargo Everyday Checking",
+   "needs": "$1,000 qualifying electronic deposits in 90 days (pay/benefits; own transfers do not count)",
+   "bonus": 500,
+   "fee": "$15/mo avoidable",
+   "expires": "2027-01-12",
+   "taxable": true,
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "list",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Chase Total Checking",
+   "needs": "$1,000 direct deposit in 90 days -> $400 (other offer: $2,500 -> $425, $5,000 -> $600, $10,000 -> $900)",
+   "fee": "$15/mo, waived with $500 deposits a month or $1,500 balance",
+   "expires": "2027-01-27",
+   "taxable": true,
+   "status": "[SEC]; fee [OFF]",
+   "sources": [
+    {
+     "t": "list",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Chase",
+     "u": "https://www.chase.com/personal/checking/total-checking",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "FourLeaf FCU",
+   "needs": "one $500+ payroll-type direct deposit in 90 days",
+   "bonus": "350, +100 at 12 months, +100 at 24 months of deposits",
+   "expires": "2026-12-31 (open by)",
+   "taxable": "1099-INT",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "list",
+     "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "SoFi Checking & Savings",
+   "needs": "$1,000-$4,999 direct deposit in 25 days -> $50; $5,000+ -> $400",
+   "portal_extra": "Rakuten reported $400 on Dec 30 only [SEC]",
+   "expires": "UNKNOWN",
+   "status": "[OFF] tiers",
+   "sources": [
+    {
+     "t": "SoFi",
+     "u": "https://www.sofi.com/banking/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Not usable with $1,000 or less",
+   "items": "Connexus $300 (needs $5,000+ average balance), Capital One/Citi savings, Ally Invest ($5,000), SoFi Invest via Finder (ended Nov 30)",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "list",
+     "u": "https://www.doctorofcredit.com/best-brokerage-bonuses/",
+     "checked": "2026-12-28"
+    }
+   ]
+  }
+ ],
+ "btc_offers": [
+  {
+   "name": "Coinbase via Finder",
+   "own_money": 250,
+   "bonus": "$100 gift card",
+   "rules": "never had Coinbase; Finder link; FIRST trade must be one crypto spot trade of $250+ incl. fees within 15 days of opening; nothing may leave Coinbase until Mar 22 2027; selling back to USD inside the account is allowed",
+   "open": "2026-12-08 to 2027-01-08",
+   "paid": "by 2027-03-22",
+   "cost": "spread/fees twice if sold straight back; exact retail fee UNKNOWN (snippets: ~0.6% taker on Advanced, ~0.5-1%+ on simple)",
+   "unknown": "whether a USDC buy counts; terms do not name stablecoins",
+   "status": "[OFF] promoter terms",
+   "sources": [
+    {
+     "t": "offer",
+     "u": "https://www.finder.com/cryptocurrency/finder-x-coinbase-reward-offer",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "terms",
+     "u": "https://www.finder.com/cryptocurrency/finder-coinbase-promotion-terms-and-conditions",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Coinbase own welcome",
+   "own_money": 50,
+   "bonus": "random $10 to $2,000 in BTC; odds UNKNOWN; stacking with the Finder $100 UNKNOWN",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "Finder",
+     "u": "https://www.finder.com/cryptocurrency/coinbase-bonus",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Kraken New Customer Bitcoin Reward",
+   "own_money": 100,
+   "bonus": "draw: $5 33%, $10 32%, $15 15%, $25 12%, $50 6%, $100 2%; average $15.10",
+   "rules": "partner link, deposit $100+ and trade $100+ crypto (not stablecoin) within 30 days; not ME, NY, WA, FL",
+   "expires": "2027-04-30 or budget used",
+   "status": "[OFF]; $100 minimums [SNIP]",
+   "sources": [
+    {
+     "t": "rules",
+     "u": "https://www.kraken.com/legal/promotions",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Gemini referral",
+   "own_money": 100,
+   "bonus": "$50 in crypto each to friend and referrer",
+   "rules": "needs an existing user's link; trade $100 in 30 days",
+   "expires": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "referral",
+     "u": "https://www.gemini.com/refer",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "OKX",
+   "bonus": "$400-$500 but needs $2,000 deposit and $20,000 of trades",
+   "fit": "not for $1,000",
+   "status": "[SEC] 2026-07-29",
+   "sources": [
+    {
+     "t": "post",
+     "u": "https://doctorofcredit.com/okx-cypto-account-400-signup-bonus",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Learn-to-earn",
+   "fact": "Coinbase quiz rewards reported ended 2025-05-27; not confirmed officially",
+   "status": "[SNIP]",
+   "sources": [
+    {
+     "t": "article",
+     "u": "https://alidropship.com/is-coinbase-earn-legit/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "River, Strike, Cash App, Robinhood, SoFi crypto, Fold, Crypto.com exchange sign-up",
+   "fact": "UNKNOWN: no dated current offer found (Cash App's bitcoin offer ended Apr 2026)",
+   "status": "[UNKNOWN]",
+   "sources": [
+    {
+     "t": "Cash App terms, snippet",
+     "u": "https://cash.app/us/en/legal/bitcoinday",
+     "checked": "2026-12-28"
+    }
+   ]
+  }
+ ],
+ "yield": [
+  {
+   "name": "ETH staking",
+   "coinbase_apy": 1.8,
+   "gemini_apr_up_to": 1.6,
+   "kraken_bonded": 2.23,
+   "lockup": "Coinbase ~10 days to unstake [SNIP, old]",
+   "status": "[OFF] rates",
+   "sources": [
+    {
+     "t": "Coinbase",
+     "u": "https://www.coinbase.com/earn/staking/ethereum",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Gemini",
+     "u": "https://www.gemini.com/staking",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Kraken",
+     "u": "https://www.kraken.com/features/staking-coins",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "SOL staking",
+   "coinbase_apy": 3.27,
+   "gemini_apr_up_to": 4.0,
+   "kraken": "2.32 flexible / 4.69 bonded",
+   "lockup": "Coinbase ~5 days [SNIP, old]",
+   "status": "[OFF] rates",
+   "sources": [
+    {
+     "t": "Coinbase",
+     "u": "https://www.coinbase.com/earn/staking/solana",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Kraken",
+     "u": "https://www.kraken.com/features/staking-coins",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "USDC rewards",
+   "coinbase": "3.90%, only with Coinbase One from $4.99/mo; on $500 that is $1.63/mo, LESS than the fee",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "USDC",
+     "u": "https://www.coinbase.com/usdc",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "River cash paid in bitcoin",
+   "rate_pct": 3.9,
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "River",
+     "u": "https://river.com/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "State limits",
+   "fact": "current list UNKNOWN; snippets name CA, MD, NJ, WI limits at Coinbase and NY, ME at Kraken for some products",
+   "status": "[SNIP]",
+   "sources": [
+    {
+     "t": "Coinbase eligibility",
+     "u": "https://help.coinbase.com/en/coinbase/staking/staking-eligibility",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Failed lenders",
+   "celsius": "$3.48B of $3.51B currently eligible on allowed claims distributed; claims fixed in dollars, about 251,000 of 372,000 creditors paid by Aug 2024. True share of all losses UNKNOWN",
+   "blockfi": "plan 100% of allowed claims at bankruptcy-date dollar value (missed later price gains)",
+   "gemini_earn": "$2.18B returned in kind, May 2024",
+   "voyager": "35.72% first payment; ~25% more announced Apr 2024",
+   "blockfills": "froze withdrawals Feb 2026, ~$75M reported losses, Chapter 11",
+   "status": "[SEC] Celsius; rest [SNIP]",
+   "sources": [
+    {
+     "t": "Celsius",
+     "u": "https://elevenflo.com/cases/celsius-network-llc-2515/analysis",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "BlockFi",
+     "u": "https://prnewswire.com/news-releases/blockfi-plan-administrator-announces-claims-sale-and-full-customer-recovery-302203082.html",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Gemini Earn",
+     "u": "https://www.gemini.com/blog/gemini-earn-users-receive-usd2-18-billion-of-their-digital-assets-in-kind-a",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "Voyager",
+     "u": "https://cointelegraph.com/news/voyager-bankruptcy-plan-approved-customers-may-recover-35-7-of-claims-initially",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "BlockFills",
+     "u": "https://fortune.com/2026/02/12/crypto-lender-blockfills-suspends-withdrawals-for-clients/",
+     "checked": "2026-12-28"
+    }
+   ]
+  }
+ ],
+ "cards": [
+  {
+   "name": "Gemini Credit Card",
+   "rate": "4% gas/EV/transit on first $300/mo then 1%; 3% dining; 2% groceries; 1% other",
+   "annual_fee": 0,
+   "welcome": "$200 offer ended 2026-01-31 [SNIP]",
+   "credit_pull": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "card",
+     "u": "https://www.gemini.com/credit-card",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Coinbase One Card",
+   "rate": "2% base; 2.5-4% needs large holdings ($10k/$50k/$200k [SNIP])",
+   "annual_fee": "0 but membership from $49.99/yr",
+   "welcome": "10% back on first $1,000 in 30 days, max $100, ends 2026-12-31",
+   "credit_pull": "UNKNOWN; check-if-approved step without score impact [SNIP]",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "card",
+     "u": "https://coinbase.com/creditcard",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Fold credit card",
+   "rate": "1.5% uncapped; up to 5% needs a $100,000 reserve, first $5,000/mo",
+   "annual_fee": "no monthly fee; annual fee UNKNOWN",
+   "credit_pull": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "card",
+     "u": "https://foldapp.com/credit-card",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Crypto.com Visa Signature",
+   "rate": "1.5% entry tier in CRO/BTC up to a monthly cap, higher with paid tiers",
+   "annual_fee": 0,
+   "welcome": "$100 CRO for $1,500 in 90 days, or $200 for $2,000 by tier (paid tier $4.99/mo)",
+   "credit_pull": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "card",
+     "u": "https://crypto.com/us/cards",
+     "checked": "2026-12-28"
+    }
+   ]
+  }
+ ],
+ "venues": [
+  {
+   "name": "Coinbase Derivatives BIP (nano BTC perp-style)",
+   "size": "0.01 BTC, ~$491",
+   "funding": "hourly, settled twice a day [SNIP]; snapshot 2026-12-29 03:00 UTC 0.0016%/h = 14.0%/yr if it never changed (one reading only)",
+   "margin": "10% day; overnight 21.0% long / 25.7% short",
+   "fees": "exchange $0.10/side; NinjaTrader all-in $0.39/side; Coinbase retail commission UNKNOWN",
+   "carry_for_small_account": "1 pair (buy 0.01 BTC + short 1 BIP) ties up about $617 before any safety cushion, so $500 is not enough; ~$5.7/month gross at that one reading",
+   "spot_as_collateral": "UNKNOWN for retail; CFTC staff allow FCMs to take BTC/ETH/stablecoins [SNIP]",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "public API",
+     "u": "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "CFTC fee filing",
+     "u": "https://www.cftc.gov/filings/orgrules/rules08032613651.pdf",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "fees",
+     "u": "https://ninjatrader.com/pricing/commissions/",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Coinbase ETP (nano ETH perp-style)",
+   "size": "0.1 ETH, ~$158",
+   "funding": "snapshot 0.0008%/h = 7.0%/yr if unchanged",
+   "margin": "10% day; overnight 24.1% long / 30.4% short",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "public API",
+     "u": "https://api.coinbase.com/api/v3/brokerage/market/products?product_type=FUTURE",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Kraken Derivatives US perps (Bitnomial)",
+   "contracts": 16,
+   "funding": "support page: one cash adjustment daily at 3:00 pm CT; features page: every 8 hours - conflict",
+   "collateral": "USD only",
+   "fees": "support page: flat commission + exchange + NFA + clearing; features page: 0.25% each way - conflict",
+   "liquidation_fee": 10,
+   "size_and_margin": "UNKNOWN",
+   "status": "[OFF]",
+   "sources": [
+    {
+     "t": "support",
+     "u": "https://support.kraken.com/articles/us-perpetual-futures",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "features",
+     "u": "https://www.kraken.com/features/futures",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Crypto.com / OG.com (CDNA) perps",
+   "launched": "2026-10-27",
+   "leverage": "up to 5x",
+   "fees_size": "UNKNOWN",
+   "status": "[SEC]",
+   "sources": [
+    {
+     "t": "The Block",
+     "u": "https://theblock.co/news/markets/2026-10-27-crypto-com-og-com-launch-us-crypto-perps-up-to-5x-leverage-431902",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "CME small bitcoin",
+   "MBT": "0.1 BTC; NinjaTrader all-in $1.74/side, day margin $100, overnight initial ~$1,884-2,059",
+   "BFF": "0.02 BTC, IBKR commission $0.25/side + exchange",
+   "QBTC": "0.01 BTC spot-quoted, daily financing adjustment, IBKR $0.25/side + exchange",
+   "exchange_fees_BFF_QBTC": "UNKNOWN",
+   "status": "[OFF] costs; [SNIP] sizes",
+   "sources": [
+    {
+     "t": "NinjaTrader",
+     "u": "https://ninjatrader.com/pricing/commissions/",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "IBKR",
+     "u": "https://www.interactivebrokers.com/en/pricing/commissions-futures.php",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "CME SQF FAQ, snippet",
+     "u": "https://www.cmegroup.com/articles/faqs/faq-spot-quoted-futures.html",
+     "checked": "2026-12-28"
+    },
+    {
+     "t": "CME BFF card, snippet",
+     "u": "https://cmegroup.com/markets/cryptocurrencies/files/bff-comparison-guide-fact-card.pdf",
+     "checked": "2026-12-28"
+    }
+   ]
+  },
+  {
+   "name": "Robinhood crypto futures/perps terms",
+   "fact": "UNKNOWN",
+   "status": "[UNKNOWN]",
+   "sources": []
+  }
+ ],
+ "mining": {
+  "inputs": {
+   "difficulty": "126.67T (last change -5.94%, next est. ~2027-01-08)",
+   "btc_usd": 49095,
+   "hashprice_usd_per_th_day": 0.02439,
+   "record_low_context": "$21.02/PH/day on 2026-12-21",
+   "electricity_usd_kwh": 0.1864,
+   "electricity_asof": "Oct 2026 US residential, released 2026-12-22",
+   "month_days": 30.4,
+   "pool_fee": "not included",
+   "check": "own formula from difficulty, block reward and price gives $0.0244/TH/day"
+  },
+  "breakeven_j_per_th": 5.5,
+  "miners": [
+   {
+    "name": "Bitaxe Gamma 601",
+    "price_usd": 125,
+    "th": 1.2,
+    "watts": 18,
+    "gross_month": 0.89,
+    "electricity_month": 2.45,
+    "net_month": -1.56,
+    "payback": "never",
+    "price_status": "[SNIP] $69-$167 seen; 18 W [SEC]",
+    "sources": [
+     {
+      "t": "CoinWarz",
+      "u": "https://www.coinwarz.com/bitaxe-gamma-601-miner",
+      "checked": "2026-12-28"
+     }
+    ]
+   },
+   {
+    "name": "Avalon Nano 3S",
+    "price_usd": 299,
+    "th": 6,
+    "watts": 140,
+    "gross_month": 4.45,
+    "electricity_month": 19.04,
+    "net_month": -14.59,
+    "payback": "never",
+    "price_status": "[OFF] page data; live stock UNKNOWN",
+    "sources": [
+     {
+      "t": "Canaan",
+      "u": "https://shop.canaan.io/products/avalon-nano-3s",
+      "checked": "2026-12-28"
+     }
+    ]
+   },
+   {
+    "name": "Avalon Mini 3",
+    "price_usd": 899.1,
+    "th": 37.5,
+    "watts": 800,
+    "gross_month": 27.8,
+    "electricity_month": 108.8,
+    "net_month": -80.99,
+    "payback": "never",
+    "price_status": "[OFF]",
+    "sources": [
+     {
+      "t": "Canaan",
+      "u": "https://shop.canaan.io/products/avalon-mini-3",
+      "checked": "2026-12-28"
+     }
+    ]
+   },
+   {
+    "name": "Used Antminer S19j Pro",
+    "price_usd": 149.99,
+    "th": 100,
+    "watts": 2950,
+    "gross_month": 74.15,
+    "electricity_month": 401.19,
+    "net_month": -327.05,
+    "payback": "never",
+    "price_status": "[SEC] eBay 30-day median; ASSUMED 100 TH/s at 29.5 J/TH, not sourced for this model",
+    "sources": [
+     {
+      "t": "CryptoSlate",
+      "u": "https://cryptoslate.com/bitcoin-mining-rigs-electricity-costs/",
+      "checked": "2026-12-28"
+     },
+     {
+      "t": "Alibaba efficiency snippet",
+      "u": "https://electronics.alibaba.com/product/antminer-used",
+      "checked": "2026-12-28"
+     }
+    ]
+   }
+  ],
+  "s21_used_prices": "S21+ $1,075, S21 Pro $1,599.99, S21 XP $2,398 (eBay 90-day medians) [SEC]; TH and watts not checked, so no net computed",
+  "verdict": "No machine here pays at the average US home price. A solo block win is a lottery ticket.",
+  "sources": [
+   {
+    "t": "mempool difficulty",
+    "u": "https://mempool.space/api/v1/difficulty-adjustment",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "hashprice",
+    "u": "https://hashrateindex.com/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "roundup",
+    "u": "https://hashrateindex.com/blog/hashrate-index-roundup-december-21-2026/",
+    "checked": "2026-12-28"
+   },
+   {
+    "t": "EIA table 5.3",
+    "u": "https://www.eia.gov/electricity/monthly/epm_table_grapher.php?t=epmt_5_3",
+    "checked": "2026-12-28"
+   }
+  ]
+ }
+}

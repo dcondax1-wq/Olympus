@@ -121,6 +121,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [HERMES](HERMES.md) | **ref** | the NinjaTrader -> Python bar bridge |
 | [CHRONOS](CHRONOS.md) | **ref** | the PC's bar archive |
 | [CHRONOS_FEED](CHRONOS_FEED.md) | **ref** | when a closed bar reaches the bot |
+| [EXPORT_FROM_MACBOOK](EXPORT_FROM_MACBOOK.md) | **ref** | only if the slow-trend answer is ever wanted: the 10 daily price files from TradingView on the MacBook, for the new-markets test |
 | [EXPORT_ALL](EXPORT_ALL.md) | **ref** | one click: all market data to the private repo |
 | [DATA_PIPE](DATA_PIPE.md) | **ref** | PC days -> Claude, and the nightly review |
 | [BRAIN_FEED_PC](BRAIN_FEED_PC.md) | **ref** | the bot-brain block in the PC report |
@@ -201,6 +202,7 @@ Not for a helper: `tools/ship.py` (pushes pc), `tools/gh_publish.py` without `--
 | [JARVIS_BOOK_BRIEF](JARVIS_BOOK_BRIEF.md) | **ref** | the book of facts and the meaning finder |
 | [JARVIS_SENSES](JARVIS_SENSES.md) | **ref** | eyes and voice |
 | [JARVIS_DEEP](JARVIS_DEEP.md) | **ref** | JARVIS on Claude, in the Claude app |
+| [JARVIS_ANYWHERE](JARVIS_ANYWHERE.md) | **ref** | the JARVIS button on every page: how it loads and why |
 | [JARVIS_OBSIDIAN](JARVIS_OBSIDIAN.md) | **ref** | notes in JARVIS |
 | [JARVIS_APPS](JARVIS_APPS.md) | **ref** | plug an outside dashboard in |
 | [JARVIS_OLD_LOOK](JARVIS_OLD_LOOK.md) | **old** | the retired look |

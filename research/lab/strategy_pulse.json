@@ -1,0 +1,37 @@
+{
+ "v": 1,
+ "slow": {
+  "score": 0.4,
+  "line": 2.28,
+  "gone": false
+ },
+ "light": "GREEN",
+ "score": 1.31,
+ "red_line": 3.04,
+ "amber_line": 2.69,
+ "trades": 182,
+ "losers_to_red": 8,
+ "first_red_trade": null,
+ "last40_sum_r": 32.0,
+ "buy_gate_on_atlas": "OK",
+ "last20": {
+  "n": 20,
+  "winners": 6,
+  "avg_r": 0.82,
+  "normal_winners": 7.3,
+  "dead_winners": 3.8
+ },
+ "from": "2026-01-01",
+ "to": "2026-12-22",
+ "fills": {
+  "signals_live": 12,
+  "matched": 12,
+  "signals_in_the_rules": 23,
+  "middle_gap_r": 0.01,
+  "avg_gap_r": -0.29,
+  "leak": false
+ },
+ "source": "ATLAS's rules on the exchange's 5-minute NQ bars (a test, not broker fills)",
+ "say": "ATLAS still trades like its good year (2026).",
+ "do": "do not buy a new eval or replace a lost account. Keep the accounts you have as they are."
+}

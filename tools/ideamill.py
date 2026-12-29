@@ -12,6 +12,7 @@ harvest.json, needs_human.json, rejected_registry.json; survivors -> research/le
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import json
 import math
@@ -135,6 +136,15 @@ def load_trials():
                 if line.strip():
                     T.append(json.loads(line))
     return T
+
+
+def once(T):
+    """One row per idea (the first): the nightly runs of December 2026 re-scored the same 800 ideas 2,600 times and each repeat was
+    counted as a new try (research/night1228/methods/REPORT.md)."""
+    seen = {}
+    for t in T:
+        seen.setdefault(t["id"], t)
+    return list(seen.values())
 
 
 def span_stats(d, r, X, span):
@@ -310,15 +320,17 @@ def batch(n, cap_s=1200, say=print, journal=None):
     X = {tf: G.context(tf) for tf in G.TFS}
     data_end = str(X["5m"]["udays"][-1])
     T0 = load_trials()
-    tried = {(t["id"], t["data_end"]) for t in T0 if t.get("proto") == PROTO}
-    todo = [I for I in G.ideas() if (I["id"], data_end) not in tried]
+    tried = {t["id"] for t in T0 if t.get("proto") == PROTO}   # 2026-12-28: discovery ends 2024-12-31, so new days can never change an answer
+    todo = [I for I in G.ideas() if I["id"] not in tried]
     if n:
         todo = todo[:n]
-    say(f"grammar ideas {sum(1 for _ in G.ideas())}, not tried on data to {data_end}: {len(todo)}")
+    say(f"grammar ideas {sum(1 for _ in G.ideas())}, not tried yet: {len(todo)}")
+    if not todo:
+        say("IDEA MILL: NOTHING NEW TO TEST. Every idea in its list has been tried once; it needs new ideas (research/ideamill/grammar.py), not another night.")
     k = len(T0)
     done = 0
     import gzip
-    with gzip.open(TRIALS, "at", encoding="utf-8") as fh:        # every trial written as it is scored: no silent drops
+    with (gzip.open(TRIALS, "at", encoding="utf-8") if todo else contextlib.nullcontext()) as fh:   # every trial written as it is scored: no silent drops
         for I in todo:
             if time.time() - t0 > cap_s:
                 say(f"time cap reached after {done} ideas")
@@ -329,7 +341,7 @@ def batch(n, cap_s=1200, say=print, journal=None):
             fh.write(json.dumps(row, default=float) + "\n")
             if done % 1000 == 0:
                 fh.flush(); say(f"  {done} scored [{time.time() - t0:.0f}s]")
-    T_all = [t for t in load_trials() if t.get("proto") == PROTO]
+    T_all = once([t for t in load_trials() if t.get("proto") == PROTO])
     counts = gates(T_all, X, say)                     # v2-style flat BH, kept for comparison
     H3 = hier(T_all, X, say)
     counts.update({"v3_families": H3["real"]["families"], "v3_stageA": H3["real"]["stageA"], "v3_stageB": H3["real"]["stageB"],
@@ -340,6 +352,7 @@ def batch(n, cap_s=1200, say=print, journal=None):
     json.dump(confirm, open(os.path.join(OUT, "confirm_v3.json"), "w", encoding="utf-8"), indent=1, default=float)
     counts["confirm_track"] = confirm["verdict"]
     counts["tested_this_run"] = done
+    counts["nothing_new"] = not todo
     counts["seconds"] = round(time.time() - t0)
     surv = sorted([t for t in T_all if t.get("gate") in ("G2", "G3")], key=lambda t: -(t["disc"].get("sr") or 0))
     g1 = sorted([t for t in T_all if t.get("gate") in ("G1", "G2", "G3")], key=lambda t: t["disc"]["p"])

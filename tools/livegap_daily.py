@@ -165,7 +165,7 @@ def build(R, live_rows, twins, today=None):
              "pc_days_pulled": len(R.get("pc_days_pulled") or []), "last_day": last,
              "totals_usd_by_kind": {k: round(v, 2) for k, v in tot.items()},
              "accounts": {k: a.get("name") for k, a in R["accounts"].items()}, "rows": rows,
-             "note": "gap_usd = live - twin; MISSED / UNSEEN / ONE_POSITION $ = minus the twin's $ (UNSEEN = the cloud has no "
+             "note": "gap_usd = live - twin; MISSED / UNSEEN / ONE_POSITION $ = minus the twin's $, so a plus = money SAVED (that trade lost in the twin) (UNSEEN = the cloud has no "
                      "live ledger that day, ONE_POSITION = skipped by the combo's one-position rule: neither is a proven miss); EXTRA / "
                      "COMBO $ = the live trade's $ (COMBO = ATLAS's combo lane on a LIT account). Read only."}
     return daily, lines
