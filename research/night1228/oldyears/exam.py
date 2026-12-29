@@ -1,6 +1,6 @@
-"""The old-years exam: 12 frozen rules, one reading. PREREG.md fixes every number here. Paper research only, no orders.
+"""The old-years exam (exam A): 15 frozen rules, one reading. PREREG.md fixes every number here. Paper research only, no orders.
 
-    python -X utf8 exam.py <root>     # root = the folder clean.py made. Real bars: one reading, kept in RESULT.json; a second run only shows it again.
+    python -X utf8 exam.py <root>     # root = the folder clean.py made. Real bars: one reading, kept in the private folder beside <root>, never in git; a second run only shows it again.
 """
 import argparse, datetime as dt, hashlib, json, os, sys, time
 from multiprocessing import get_context
@@ -10,10 +10,13 @@ REF = {"NQ": 266.0, "ES": 63.0}            # median 20-day average cash-session 
 SPANS = [("2010-13", "2010-06-06", "2013-12-31"), ("2014-17", "2014-01-01", "2017-12-31"), ("2018-21", "2018-01-01", "2021-10-15"), ("all", "2010-06-06", "2021-10-15")]
 LAST = "2021-10-15"                        # our own bars start with the session of 2021-10-18
 DRAWS, BLOCK, SEED = 20000, 5, 1228
-P_PRIMARY, P_ALL, P_RANDOM = .05 / 2, .05 / len(ALL), .05
-SEALED = ["PREREG.md", "rules.py", "exam.py", "clean.py", "frozen.json", "events_2010_2021.csv", "own_years.json"]
+P_PRIMARY, P_ALL, P_RANDOM = .05 / len(PRIMARY), .05 / len(ALL), .05
+SEALED = ["PREREG.md", "rules.py", "exam.py", "clean.py", "nt.py", "frozen.json", "events_2010_2021.csv", "own_years.json"]
 NAME = dict(BOOK_A="Book A (big gap + first-hour break + open drive)", NOISE="Noise-area rule", O5="Big gap", IBX="First-hour break with the gap", OD="Open drive", BOOK_B="Book B (big gap + first-hour break + noise area)",
-            BOOK_C="Book C (big gap + first-hour break)", CRABEL="Crabel stretch", RANGE30="30-minute range", S3="Go-with only (S3)", MONDAY="Long on Mondays", DAY20="20-hour breakout, day session")
+            BOOK_C="Book C (big gap + first-hour break)", CRABEL="Crabel stretch", RANGE30="30-minute range", S3="Go-with only (S3)", MONDAY="Long on Mondays", DAY20="20-hour breakout, day session",
+            R7="Keltner break, 1-hour (R7)", R1="Fisher opening-range A (R1)", DIP="Trend-day dip")
+ASIDE = dict(IBX_ALL_DAYS="First-hour break, news days traded too", BOOK_B_FULL="Book B, half days left out of the averages", BOOK_C_FULL="Book C, half days left out of the averages")
+REAL = ("ninjatrader", "databento")
 R = None; TR = None; DAYS = None
 
 
@@ -122,15 +125,18 @@ def read(root, sym="NQ", spans=SPANS, last=LAST, pool=4, light=False):
         if not light:
             T2 = [tw[t["rule"]][ident[t["rule"]][id(t)]] for t in tr]; o["p_random"], o["random_mean"] = random_p(T2, sum(v)); o["eval_50k"] = evals(tr) if tr else None
         out[r] = o
-    if not light: judge(out, [n for n, _, _ in spans if n != "all"])
-    return dict(sym=sym, days=len(DAYS[0]), first=DAYS[0][0], last=DAYS[0][-1], skipped=R.skipped, ref=REF[sym], rules=out)
+    if not light:
+        out_b = {}
+        for r, tr in R.beside(TR["NOISE"]).items(): tr = [t for t in tr if t["day"] in DAYS[1]]; v = [usd(t, sym, sc(t)) for t in tr]; out_b[r] = {n: {q: x.get(q) for q in ("n", "month", "pf")} for n, a, z in spans for x in [numbers(tr, v, a, z)]}
+        judge(out, [n for n, _, _ in spans if n != "all"])
+    return dict(sym=sym, days=len(DAYS[0]), first=DAYS[0][0], last=DAYS[0][-1], skipped=R.skipped, ref=REF[sym], rules=out, beside=None if light else out_b)
 
 
 def judge(out, spans):
     for r, o in out.items():
         lim = P_PRIMARY if o["role"] == "primary" else P_ALL; plus = [o["today"][n]["net"] > 0 for n in spans if o["today"][n]["days"] >= 200]; net = o["today"]["all"]["net"]      # a span that was not bought does not count
-        marks = dict(money=o["p_money"] < lim, every_span=len(plus) >= 2 and all(plus), beats_random=o["p_random"] < P_RANDOM); o["limit"], o["marks"], o["p_times_12"] = lim, marks, round(min(1.0, o["p_money"] * len(out)), 4)
-        o["verdict"] = "PASS" if all(marks.values()) else "FAIL" if net <= 0 or sum(plus) < 2 else "NOT PROVEN"; o["strong"] = bool(o["verdict"] == "PASS" and o["p_money"] < P_ALL)
+        marks = dict(money=o["p_money"] < lim, every_span=len(plus) >= 2 and all(plus), beats_random=o["p_random"] < P_RANDOM); o["limit"], o["marks"], o["p_times_all"] = lim, marks, round(min(1.0, o["p_money"] * len(out)), 4)
+        o["verdict"] = "PASS" if all(marks.values()) else "FAIL" if net <= 0 or len(plus) - sum(plus) >= 2 else "NOT PROVEN"; o["strong"] = bool(o["verdict"] == "PASS" and o["p_money"] < P_ALL)
 
 
 # ---------------------------------------------------------------- report
@@ -138,26 +144,37 @@ def report(J, kind, own):
     pp = lambda p, n=4: f"under {10 ** -n:.{n}f}" if p < 10 ** -n else f"{p:.{n}f}"
     f = lambda x: "-" if x is None else f"{x:+,.0f}"; A = J["rules"]; sp = [n for n, _, _ in SPANS if n != "all"]; L = []
     pr = {r: A[r]["verdict"] for r in PRIMARY}; head = " ; ".join(f"{A[r]['name']}: {v}{' (strong)' if A[r]['strong'] else ''}" for r, v in pr.items())
-    if kind != "databento": L += [f"> **MADE-UP BARS ({kind}). This page only proves the machine works. No number here says anything about the market.**", ""]
+    if kind == "databento": L += ["> **PRIVATE. Made from Databento bars: their licence covers internal use only, results included. Never commit this page, never put its numbers in STATE.md or on a site.**", ""]
+    if kind not in REAL: L += [f"> **MADE-UP BARS ({kind}). This page only proves the machine works. No number here says anything about the market.**", ""]
     L += [f"# Old-years exam, {J['first']} to {J['last']} ({J['days']:,} days)", "", f"**{head}**", "", f"$ a month on 1 M{J['sym']}, in **today's size**: the old day's move is blown up to a {J['ref']:.0f}-point daily range and today's costs are taken off ($1.90, 4 ticks in, 2 on stops).", "",
           "| Rule | trades a week | " + " | ".join(sp) + " | **all years** | our years (2021-26) | profit factor | worst drop | luck, money | luck, random days | verdict |", "|" + "---|" * (len(sp) + 9)]
     def row(r):
         o = A[r]; t = o["today"]; a = t["all"]; return f"| {'**' if r in PRIMARY else ''}{o['name']}{'**' if r in PRIMARY else ''} | {a.get('week', 0)} | " + " | ".join(f(t[n].get("month")) for n in sp) + f" | **{f(a.get('month'))}** | {f(own.get(r))} | {a.get('pf')} | ${a.get('drop', 0):,} | {pp(o['p_money'])} (limit {o['limit']:.4f}) | {pp(o['p_random'], 3)} | **{o['verdict']}** |"
     L += [row(r) for r in PRIMARY] + ["| *secondary, cannot rescue a primary* |" + " |" * (len(sp) + 8)] + [row(r) for r in ALL if r not in PRIMARY]
-    L += ["", "PASS = luck under the limit, money made in all three spans, and better than the same trades moved 1-20 days later on a random side (under 0.05). FAIL = lost money in all, or in two of three spans. The rest is NOT PROVEN.", "",
+    L += [""] + [f"- Beside, not judged: {ASIDE[r]}: " + ", ".join(f"{n} {f(x[n]['month'])}" for n in sp + ["all"]) + " $ a month" for r, x in J["beside"].items()]
+    L += ["", "PASS = luck under the limit, money made in every span with enough sessions (at least two), and better than the same trades moved 1-20 days later on a random side (under 0.05). FAIL = lost money in all, or in two of three spans. The rest is NOT PROVEN.", "",
           "## The same trades at the old price level, fixed ticks (information, does not decide)", "", "| Rule | " + " | ".join(f"{n}: $ a month / cost in % of the daily range" for n in sp) + " | cost share today | worst fills, today's size, all years | without the 10 best | long / short |", "|" + "---|" * (len(sp) + 5)]
     L += [f"| {A[r]['name']} | " + " | ".join(f"{f(A[r]['face'][n].get('month'))} / {A[r]['cost_share_fixed'][n]}%" for n in sp) + f" | {A[r]['cost_share_today']}% | {f(A[r]['worst_fills']['all'])} | {f(A[r]['without_10_best'])} | {f(A[r]['long'])} / {f(A[r]['short'])} |" for r in ALL]
     L += ["", "## A fresh Builder 50K on such days, today's size, one year (information)", "", "| Rule | passes | same trades without their edge | days to pass |", "|---|---|---|---|"] + [f"| {A[r]['name']} | {e['as_tested']['pas']}% | {e['no_edge']['pas']}% | {e['as_tested']['days']} |" for r in ALL if (e := A[r]["eval_50k"])]
-    return "\n".join(L) + "\n"
+    return "\n".join(L).replace("nan%", "-") + "\n"
+
+
+def private(root):
+    """real results live beside the bars, outside git"""
+    d = os.path.join(os.path.dirname(os.path.abspath(root)), "private")
+    if d.startswith(REPO + os.sep): raise SystemExit("STOP: real bars and results may not lie inside the repo folder")
+    os.makedirs(d, exist_ok=True); return d
 
 
 def main(a):
-    t0 = time.time(); meta = json.load(open(os.path.join(a.root, "data", "meta.json"))); real = meta["kind"] == "databento"; out = HERE if real else a.root; keep = os.path.join(out, "RESULT.json")
+    t0 = time.time(); meta = json.load(open(os.path.join(a.root, "data", "meta.json"))); real = meta["kind"] in REAL; out = private(a.root) if real else a.root; keep = os.path.join(out, "RESULT.json")
     if real:
         want = json.load(open(os.path.join(HERE, "seal.json")))["sha256"]; bad = [f for f, h in seal().items() if want.get(f) != h]
         if bad: raise SystemExit(f"STOP: changed after the plan was sealed: {bad}. The exam may only run with the sealed files.")
         if os.path.exists(keep): J = json.load(open(keep)); print("Already read on", J["read_at"], "- one reading only, showing it again.\n"); print(open(os.path.join(out, "RESULT.md")).read()); return J
         if not meta.get("overlap", {}).get("ok"): raise SystemExit("STOP: the Oct-Dec 2021 overlap check has not passed. No reading.")
+        yr = {int(y): n["full"] for y, n in meta["NQ"]["sessions_by_year"].items()}; has = [n for n, x, z in SPANS[:3] if sum(yr.get(y, 0) for y in range(int(x[:4]), int(z[:4]) + 1)) >= 260]                      # 260: the 2021 bars after the exam and the first 20 sessions do not count
+        if len(has) < 2: raise SystemExit(f"STOP: only {has or 'no span'} has enough sessions; the plan needs two spans. No reading, nothing used up.")
     J = dict(kind=meta["kind"], read_at=dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), seal=seal(), data={k: v for k, v in meta.items() if k != "kind"}, **read(a.root, a.sym))
     if os.path.exists(os.path.join(a.root, "data", "ES_5m.csv")) and a.sym == "NQ" and not a.no_es:                                             # side check, never part of a verdict
         import subprocess; p = subprocess.run([sys.executable, "-X", "utf8", os.path.abspath(__file__), a.root, "--es-only"], capture_output=True, text=True); J["ES"] = json.loads(p.stdout.splitlines()[-1]) if p.returncode == 0 else dict(error=p.stderr[-400:])

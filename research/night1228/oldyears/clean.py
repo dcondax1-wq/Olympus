@@ -1,6 +1,6 @@
-"""Databento's files -> bars in our own format, the same way our own bars were made, plus the check against our own Oct-Dec 2021 bars.
+"""Bars per contract (NinjaTrader through nt.py, or Databento's files) -> our own format, the same way our own bars were made, plus the check against our own Oct-Dec 2021 bars.
 
-    python -X utf8 clean.py              # reads <OLDYEARS_DATA>/raw, writes <OLDYEARS_DATA>/root (a folder laid out like the repo, outside git)
+    python -X utf8 clean.py              # Databento: reads <OLDYEARS_DATA>/raw, writes <OLDYEARS_DATA>/root (a folder laid out like the repo, outside git)
 
 What it does: 1-minute bars per contract -> New York session clock (18:00-17:00, nothing at 17:00-17:59) -> front contract until Monday 18:00 of expiry week -> the gap in POINTS, measured on the minutes both
 contracts traded on that Monday's cash session -> older bars moved by the sum of later gaps (as data/NQ_5m.csv) -> 5-minute bars. The raw price is adjusted minus the later gaps, and is checked to come back exactly."""
@@ -13,19 +13,25 @@ OUT = os.environ.get("OLDYEARS_DATA", os.path.expanduser("~/oldyears_data")); NY
 OWN_FIRST, OVER = 1634508000, ("2021-10-18", "2021-12-31")                                          # our first bar: Sun 2021-10-17 18:00 NY
 
 
+def tidy(x, bad=None):
+    """one contract's minutes: broken, doubled and outside-session bars out, prices on the tick"""
+    bad = {} if bad is None else bad; n = len(x)
+    if (x.time % 60).any(): raise SystemExit("STOP: bar times off the minute")
+    off = ((x[COL] / .25 - (x[COL] / .25).round()).abs() > 1e-6).any(axis=1); odd = (x.low <= 0) | (x.high < x[["open", "close", "low"]].max(axis=1)) | (x.low > x[["open", "close"]].min(axis=1)); bad["broken_bars"] = int((odd | off).sum()); x = x[~(odd | off)]
+    dup = x.duplicated("time"); bad["double_minutes"] = int(dup.sum()); x = x[~dup].sort_values("time"); x[COL] = (x[COL] / .25).round() * .25
+    et = pd.to_datetime(x.time, unit="s", utc=True).dt.tz_convert(NYT); mod = et.dt.hour * 60 + et.dt.minute; wd = et.dt.weekday; shut = ((mod >= 1020) & (mod < 1080)) | (wd == 5) | ((wd == 6) & (mod < 1080)) | ((wd == 4) & (mod >= 1080)); bad["outside_session"] = int(shut.sum())
+    return x[~shut].reset_index(drop=True), dict(rows=n, **bad)
+
+
 def read_file(p):
     """one Databento csv (.zst or plain; raw integers or pretty numbers) -> time (s), OHLCV, plus what was wrong with it"""
     if p.endswith(".zst"):
         import zstandard; raw = io.BytesIO(zstandard.ZstdDecompressor().stream_reader(open(p, "rb")).read())
     else: raw = p
     d = pd.read_csv(raw); t = d["ts_event"]; t = (t // 10 ** 9).astype("int64") if pd.api.types.is_integer_dtype(t) else pd.to_datetime(t, utc=True).astype("datetime64[s, UTC]").astype("int64")
-    x = pd.DataFrame({"time": t}); x[COL] = d[COL].to_numpy(float) * (1e-9 if pd.api.types.is_integer_dtype(d["open"]) else 1.0); x["volume"] = d["volume"].to_numpy("int64"); n = len(x); bad = {}
+    x = pd.DataFrame({"time": t}); x[COL] = d[COL].to_numpy(float) * (1e-9 if pd.api.types.is_integer_dtype(d["open"]) else 1.0); x["volume"] = d["volume"].to_numpy("int64")
     if "rtype" in d and not (d.rtype == 33).all(): raise SystemExit(f"STOP: {p} holds records that are not 1-minute bars")
-    if (x.time % 60).any(): raise SystemExit(f"STOP: {p} has bar times off the minute")
-    off = ((x[COL] / .25 - (x[COL] / .25).round()).abs() > 1e-6).any(axis=1); odd = (x.low <= 0) | (x.high < x[["open", "close", "low"]].max(axis=1)) | (x.low > x[["open", "close"]].min(axis=1)); bad["broken_bars"] = int((odd | off).sum()); x = x[~(odd | off)]
-    dup = x.duplicated("time"); bad["double_minutes"] = int(dup.sum()); x = x[~dup].sort_values("time"); x[COL] = (x[COL] / .25).round() * .25
-    et = pd.to_datetime(x.time, unit="s", utc=True).dt.tz_convert(NYT); mod = et.dt.hour * 60 + et.dt.minute; wd = et.dt.weekday; shut = ((mod >= 1020) & (mod < 1080)) | (wd == 5) | ((wd == 6) & (mod < 1080)) | ((wd == 4) & (mod >= 1080)); bad["outside_session"] = int(shut.sum())
-    return x[~shut].reset_index(drop=True), dict(rows=n, **bad)
+    return tidy(x)
 
 
 def one(a): return read_file(a)
@@ -79,19 +85,24 @@ def overlap(root, own5=None, ownr=None):
     out["trades_ok"] = bool(len(A) >= 50 and out["trades"]["same_pct"] >= 90); out["ok"] = out["bars_ok"] and out["trades_ok"]; return out
 
 
+def finish(J, W, files, root, own5=None, ownr=None):
+    """stitch, news days, the overlap check, meta.json"""
+    J["input"] = {k: sum(v[1][k] for v in files.values()) for k in ("rows", "broken_bars", "double_minutes", "outside_session")}
+    for s in sorted({w["sym"] for w in W}, reverse=True): J[s] = build(s, [w for w in W if w["sym"] == s], files, root)
+    shutil.copyfile(os.path.join(HERE, "events_2010_2021.csv"), f"{root}/data/news/events.csv"); J["sha256_5m"] = sha(f"{root}/data/NQ_5m.csv")
+    if J["input"]["broken_bars"] > 1e-4 * J["input"]["rows"]: raise SystemExit(f"STOP: {J['input']['broken_bars']} broken bars")
+    days = len(pd.bdate_range(W[0]["start"][:10], "2021-12-31")); J["enough_sessions"] = J["NQ"]["full"] >= .93 * days; J["overlap"] = overlap(root, own5, ownr); J["overlap"]["ok"] = J["overlap"]["ok"] and J["enough_sessions"]; json.dump(J, open(f"{root}/data/meta.json", "w"), indent=1, default=float)
+    o = J["overlap"]; c = o["cash session"]; print(f"CLEAN  {J['input']['rows']:,} minute bars in, NQ {J['NQ']['full']:,} full sessions, gaps add up to {J['NQ']['sum_of_gaps']:+.2f} points; dropped {J['input']['broken_bars']} broken, {J['input']['double_minutes']} double, {J['input']['outside_session']} outside the session")
+    print(f"CHECK  Oct-Dec 2021 against our own bars: {c['in_both_pct']}% of cash-session bars in both, within 1 tick {c['within_1_tick_pct']}, volume x{c['volume_ratio_median']}; the rules give {o['trades']['same']} of {o['trades']['ours']} trades the same ({o['trades']['same_pct']}%) -> {'OK' if o['ok'] else 'STOP: no reading'}"); return J
+
+
 def main(src=OUT, own5=None, ownr=None):
     raw, root = os.path.join(src, "raw"), os.path.join(src, "root"); M = json.load(open(os.path.join(raw, "manifest.json"))); shutil.rmtree(root, ignore_errors=True); make_root(root); L = json.load(open(os.path.join(raw, "ledger.json")))
     for w in M["windows"]:
         if sha(os.path.join(raw, w["file"])) != L[w["file"].split(".csv")[0]]["sha256"]: raise SystemExit(f"STOP: {w['file']} changed since the download")
     names = [w["file"] for w in M["windows"]]
     with ProcessPoolExecutor(4) as p: files = dict(zip(names, p.map(one, [os.path.join(raw, n) for n in names], chunksize=4)))
-    J = dict(kind=M["kind"], plan=M["plan"], bad_days=M["bad_days"], input={k: sum(v[1][k] for v in files.values()) for k in ("rows", "broken_bars", "double_minutes", "outside_session")})
-    for s in sorted({w["sym"] for w in M["windows"]}, reverse=True): J[s] = build(s, [w for w in M["windows"] if w["sym"] == s], files, root)
-    shutil.copyfile(os.path.join(HERE, "events_2010_2021.csv"), f"{root}/data/news/events.csv"); J["sha256_5m"] = sha(f"{root}/data/NQ_5m.csv")
-    if J["input"]["broken_bars"] > 1e-4 * J["input"]["rows"]: raise SystemExit(f"STOP: {J['input']['broken_bars']} broken bars")
-    days = len(pd.bdate_range(M["windows"][0]["start"][:10], "2021-12-31")); J["enough_sessions"] = J["NQ"]["full"] >= .93 * days; J["overlap"] = overlap(root, own5, ownr); J["overlap"]["ok"] = J["overlap"]["ok"] and J["enough_sessions"]; json.dump(J, open(f"{root}/data/meta.json", "w"), indent=1, default=float)
-    o = J["overlap"]; c = o["cash session"]; print(f"CLEAN  {J['input']['rows']:,} minute bars in, NQ {J['NQ']['full']:,} full sessions, gaps add up to {J['NQ']['sum_of_gaps']:+.2f} points; dropped {J['input']['broken_bars']} broken, {J['input']['double_minutes']} double, {J['input']['outside_session']} outside the session")
-    print(f"CHECK  Oct-Dec 2021 against our own bars: {c['in_both_pct']}% of cash-session bars in both, within 1 tick {c['within_1_tick_pct']}, volume x{c['volume_ratio_median']}; the rules give {o['trades']['same']} of {o['trades']['ours']} trades the same ({o['trades']['same_pct']}%) -> {'OK' if o['ok'] else 'STOP: no reading'}"); return J
+    return finish(dict(kind=M["kind"], plan=M["plan"], bad_days=M["bad_days"]), M["windows"], files, root, own5, ownr)
 
 
 if __name__ == "__main__": main()

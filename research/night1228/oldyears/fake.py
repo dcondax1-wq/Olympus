@@ -39,10 +39,7 @@ def path(sym, world, seed):
 
 def own_minutes():
     """our real 5-minute bars of 2021-10-17 .. 12-31 (raw prices) cut into five minutes that add up to them again"""
-    d = clean.unadjust(os.path.join(clean.REPO, "data", "NQ_5m.csv"), os.path.join(clean.REPO, "data", "NQ_rolls.json")); d = d[d.time < int(pd.Timestamp("2021-12-31 17:00", tz=NYT).timestamp())].copy(); d[COL] = (d[COL] / .25).round() * .25; out = []
-    v = d.volume.to_numpy("int64"); up = (d.close >= d.open).to_numpy(); O, H, L, C = (d[c].to_numpy() for c in COL); a, b = np.where(up, L, H), np.where(up, H, L); pts = [O, O, a, b, C, C]                          # open .. first extreme .. other extreme .. close
-    for i in range(5): p, q = pts[i], pts[i + 1]; out.append(pd.DataFrame(dict(time=d.time.to_numpy() + 60 * i, open=p, high=np.maximum(p, q), low=np.minimum(p, q), close=q, volume=np.where(i < 4, v // 5, v - 4 * (v // 5)))))
-    x = pd.concat(out).sort_values("time", ignore_index=True); return x[x.volume > 0].reset_index(drop=True)
+    d = clean.unadjust(os.path.join(clean.REPO, "data", "NQ_5m.csv"), os.path.join(clean.REPO, "data", "NQ_rolls.json")); d = d[d.time < int(pd.Timestamp("2021-12-31 17:00", tz=NYT).timestamp())].copy(); d[COL] = (d[COL] / .25).round() * .25; x = minutes_of(d); return x[x.volume > 0].reset_index(drop=True)
 
 
 def contracts(sym, world, seed, gap=-5.25):
@@ -95,3 +92,35 @@ class Server:
                 q.reply(b, raw=True)
         s.http = ThreadingHTTPServer(("127.0.0.1", 0), H); s.url = f"http://127.0.0.1:{s.http.server_port}"; threading.Thread(target=s.http.serve_forever, daemon=True).start()
     billed = property(lambda s: round(sum(j["cost_usd"] for j in s.jobs), 2))
+
+
+def minutes_of(d):
+    """5-minute bars cut into five minutes that add up to them again (the minutes in between are made up)"""
+    v = d.volume.to_numpy("int64"); up = (d.close >= d.open).to_numpy(); O, H, L, C = (d[c].to_numpy() for c in COL); a, b = np.where(up, L, H), np.where(up, H, L); pts = [O, O, a, b, C, C]
+    out = [pd.DataFrame(dict(time=d.time.to_numpy() + 60 * i, open=pts[i], high=np.maximum(pts[i], pts[i + 1]), low=np.minimum(pts[i], pts[i + 1]), close=pts[i + 1], volume=np.where(i < 4, v // 5, v - 4 * (v // 5)))) for i in range(5)]
+    return pd.concat(out).sort_values("time", ignore_index=True)
+
+
+def mark(d, what): os.makedirs(d, exist_ok=True); open(f"{d}/MADE_UP.txt", "w").write(what)
+def nt_write(name, x, d, hand=False):
+    """one contract the way NinjaTrader leaves it: the exporter's csv (open time, UTC), or a hand-made export (close time, New York clock)"""
+    os.makedirs(d, exist_ok=True); x = x[["time", *COL, "volume"]]
+    if not hand: return x.to_csv(f"{d}/{name}_1m.csv", index=False)
+    s = pd.to_datetime(x.time + 60, unit="s", utc=True).dt.tz_convert(NYT).dt.strftime("%Y%m%d %H%M%S"); pd.DataFrame(dict(s=s, **{c: x[c] for c in COL}, v=x.volume)).to_csv(f"{d}/{name.replace('_', ' ')}.Last.txt", sep=";", header=False, index=False)
+
+
+MM = {"H": "03", "M": "06", "U": "09", "Z": "12"}
+def nt_old(frames, d, first=2010):
+    """the made-up old contracts (same bars as the Databento world) as NinjaTrader files, from the contracts of `first` on"""
+    for k, f in frames.items():
+        w = next(w for w in fetch.windows("NQ") if fetch.key(w) == k)
+        if w[3].year >= first: nt_write(f"NQ_{MM[k[2]]}-{w[3].year % 100:02d}" + ("_old" if k[:4] in ("NQZ1", "NQH2") else ""), pd.DataFrame(dict(time=f.ts_event // 10 ** 9, **{c: f[c] / 1e9 for c in COL}, volume=f.volume)), d)
+
+
+def nt_new(d, holes=False, hand=("NQM23",)):
+    """the 18 contracts of the export list, made of OUR bars: real 5-minute bars with made-up minutes inside to 2025-12-28, our real minutes after. holes: every third session loses its cash hours"""
+    import sys; sys.path.insert(0, os.path.join(clean.REPO, "tools")); import nt_hist_1m as H; g = lambda n: os.path.join(clean.REPO, "data", n); R = json.load(open(g("NQ_rolls.json")))["rolls"]
+    x = minutes_of(clean.unadjust(g("NQ_5m.csv"), g("NQ_rolls.json"))); x = x[(x.time >= H.START_T) & (x.time < H.END_T) & (x.volume > 0)]; y = clean.unadjust(g("NQ_1m.csv"), g("NQ_rolls.json")); x = pd.concat([x, y[y.time < H.OVERLAP_TO][x.columns]], ignore_index=True)
+    if holes: day = (x.time + 3600) // 86400; mod = (x.time // 60) % 1440; x = x[~((day % 3 == 0) & (mod > 870) & (mod < 1000))]
+    for c, a, z in H.segments(json.load(open(g("NQ_rolls.json")))):
+        p = x[(x.time >= a) & (x.time < z)]; gap = next((r["gap"] for r in R if r["to"] == c), 0.0); q = x[(x.time >= a - 2 * 86400) & (x.time < a)].copy(); q[COL] += gap; nt_write(f"NQ_{MM[c[2]]}-{c[3:]}", pd.concat([q, p]), d, c in hand)
