@@ -57,7 +57,7 @@ void main(){
   float ed=min(q.x-vI.x,vI.y-q.x);ao*=.55+.45*smoothstep(.0,.05,ed);
   n=normalize(n+(vec3(g,g2,h1(floor(q*92.)+3.))-.5)*.62*fine);
   if(vJ.y>.5){float gw=smoothstep(.0,.26,ed)*smoothstep(.0,.30,min(v,1.-v)+.06);em+=mix(vec3(.85,.16,.075),vec3(1.05,.44,.30),gw)*(.55+.55*gw)*(.86+.28*g*fine)*(1.-head)*mix(1.,.80,DAY);}           // they want to see it: this one is lit
-  float sw=exp(-pow((q.x-SWX)*1.15,2.))*step(abs(vI.z-SWR),.4)*SWI+exp(-pow((vI.z-ALL)*.75,2.))*step(-3.,ALL);em+=(alb*3.2+vec3(.10,.035,.025))*sw*vec3(1.,.70,.60)*2.2*(1.-head);
+  float sw=exp(-pow((q.x-SWX)*1.15,2.))*step(abs(vI.z-SWR),.4)*SWI+exp(-pow((vI.z-ALL)*.60,2.))*step(-3.,ALL)*.42;em+=(alb*1.5+vec3(.075,.040,.038))*sw*vec3(1.,.62,.58)*2.0*(1.-head)*(1.-FLY);
  }else if(m<1.5){                                                                                        // the bare wood: boards across, a joint here and there, nails, grain
   float bh=.62,r=floor(q.y/bh),f=fract(q.y/bh),jx=(q.x+h1(vec2(r,4.))*5.)/4.6,ji=floor(jx),jf=fract(jx),id=h1(vec2(r,ji));
   float gr=vn(vec2(q.x*1.7+id*30.,q.y*30.))*.55+vn(vec2(q.x*5.+id*9.,q.y*82.))*.45*smoothstep(.022,.006,fw)+.22*smoothstep(.022,.006,fw)*0.;
@@ -83,7 +83,7 @@ void main(){
  }else{alb=vec3(.30,.31,.33);ao*=.5;}
  // snow lies on it, rain wets it
  float wet=max(RAIN,SNOW*.35);if(m<1.5||m>8.5){alb*=1.-.34*wet;gl+=.20*wet;sp=mix(sp,34.,wet);}
- float sn=SNOW*smoothstep(.36,.62,n.y+.30*(vn(vW.xz*1.4+vW.y)-.5)+(m<.5?.20*(q.y/EX-.4):0.)+.24*(h1(floor(vW.xz*30.))-.5)*fine);alb=mix(alb,vec3(.80,.84,.92),sn*.90);em*=1.-sn*.6;
+ float sn=SNOW*smoothstep(.40,.56,normalize(vN).y*.72+.42*(vn(vec2(vW.x*.9,vW.y*1.5)+7.)*.7+vn(vec2(vW.x*3.1,vW.y*4.6))*.3-.5)+(m<.5?.26*(q.y/EX-.62):0.)+.10*(h1(floor(vW.xy*34.))-.5)*fine);alb=mix(alb,mix(vec3(.62,.70,.80),vec3(.90,.92,.95),DAY),sn*.94);em*=1.-sn*.6;ao=mix(ao,1.,sn*.6);
  // light: the low sun across the roof, the sky above, the glow behind the house, the work lamp by the next shingle
  float far=mix(mix(1.18,.52,smoothstep(-6.5,6.5,vW.x)),1.,DAY*.75);float sd=max(dot(n,KD),0.)*far,sh=sd>0.?shadow(vW,normalize(vN)):0.;
  vec3 c=alb*(KC*sd*sh+mix(GR,SK,.5+.5*n.y)*ao+HZ*max(dot(n,vec3(-.2,.25,-.94)),0.));
@@ -105,13 +105,13 @@ void main(){float w=vI.y-vI.x,d=min(min(u.x,1.-u.x)*w,min(u.y,1.-u.y)*${EX}),fw=
  float today=step(vI.w,NG-.5),nxt=step(abs(vI.w-N),.1),dust=.45+.75*vn(q*vec2(34.,34.));
  vec3 ink=mix(mix(vec3(1.,.93,.92),vec3(1.),DAY),mix(vec3(1.,.60,.50),vec3(1.,.95,.93),DAY),today);
  float a=smoothstep(.014+fw*1.2,.004,d)*mix(.40,.55,DAY);a=mix(a,smoothstep(.030+fw*1.1,.012,d)*clamp(dust,0.,1.)*.95*smoothstep(0.,1.,CH*18.-(vI.w-NG+15.)),today);
- float gs=(.10+.16*h1(vI.wz+3.))*(1.-today)*(1.-.5*u.y);ink=mix(vec3(.035,.045,.075),ink,clamp(a*1.6,0.,1.));a=max(a,gs);a=max(a,nxt*RDY*(.20+smoothstep(.055+fw,.020,d)));
+ float gs=(.13+.27*h1(vI.wz+3.))*(1.-today)*(1.-.5*u.y);ink=mix(vec3(.035,.045,.075),ink,clamp(a*1.6,0.,1.));a=max(a,gs);a=max(a,nxt*RDY*(.20+smoothstep(.055+fw,.020,d)));
  O=vec4(ink,clamp(a,0.,1.));}`;
 // sky, hills, Frederick on the skyline
 const VQ = `#version 300 es
 layout(location=0)in vec2 a;void main(){gl_Position=vec4(a,.99999,1.);}`;
 const FQ = `#version 300 es
-${LIB}out vec4 O;uniform vec2 R;uniform vec4 SV;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD;uniform vec3 BG;                     // SV: horizon x, horizon y, pixels a unit, hero height above the horizon
+${LIB}out vec4 O;uniform vec2 R;uniform vec4 SV;uniform float DAY,HR,RAIN,SNOW,T,SPX,LITS,BIRD,LAND;uniform vec3 BG;                     // SV: horizon x, horizon y, pixels a unit, hero height above the horizon
 float spire(vec2 q,float x,float w,float h,float t,float e){q.x-=x;float b=smoothstep(w+e,w-e,abs(q.x))*step(q.y,h*t),c=smoothstep(w*1.35+e,w*1.35-e,abs(q.x))*step(abs(q.y-h*t),.05),k=w*1.12*(1.-(q.y-h*t)/(h*(1.-t)));
  float s=smoothstep(max(k,.012)+e,max(k,.012)-e,abs(q.x))*step(h*t,q.y)*step(q.y,h*1.03);return max(max(b,c),s);}
 float win(vec2 q,float x,float y,float w,float h){q-=vec2(x,y);return step(abs(q.x),w)*step(-h,q.y)*step(q.y,h+sqrt(max(w*w-q.x*q.x,0.)));}
@@ -140,7 +140,8 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);float g=clamp((SV.y-
  float tr=.30+.34*vn(vec2(u.x*1.5,7.))+.22*vn(vec2(u.x*4.4,2.))+.07*vn(vec2(u.x*13.,4.));c=mix(c,mix(vec3(.026,.028,.040),mix(vec3(.260,.345,.350),vec3(.33,.38,.40),st),DAY),smoothstep(e,-e,u.y-tr));
  if(BIRD>0.&&BIRD<1.)for(int k=0;k<9;k++){float f=float(k),r1=h1(vec2(f,1.)),r2=h1(vec2(f,2.));vec2 b=vec2(SPX-1.+BIRD*(9.+3.*r1)-r2*2.2,2.6+BIRD*(2.6+1.6*r2)+r1*1.3),d=(u-b)/(.13+.05*r1);float fl=.35+.55*sin(BIRD*46.+f*2.);
   float wg=smoothstep(.16,.05,abs(d.y-abs(d.x)*fl+.2*d.x*d.x))*step(abs(d.x),1.);c=mix(c,mix(vec3(.03,.03,.045),vec3(.24,.29,.37),DAY),wg*smoothstep(0.,.08,BIRD)*smoothstep(1.,.8,BIRD));}
- c=mix(c,BG,smoothstep(0.,-3.6,u.y));c+=(h1(px*.7)-.5)*.010;O=vec4(c,1.);}`;
+ {float fy=-u.y,fl=vn(vec2(u.x*.13+3.,fy*2.6/(1.+fy*.22)))*.6+vn(vec2(u.x*.45,fy*8./(1.+fy*.30)))*.4;vec3 fc=mix(mix(vec3(.040,.042,.058),vec3(.016,.017,.024),clamp(fy/5.,0.,1.)),mix(vec3(.520,.610,.560),vec3(.74,.79,.77),clamp(fy/4.,0.,1.)),DAY)*(.80+.40*fl);c=mix(c,fc,smoothstep(0.,.5,fy-.12*fl)*step(5.,LAND));}
+ c=mix(c,BG,smoothstep(0.,-LAND,u.y));c+=(h1(px*.7)-.5)*.010;O=vec4(c,1.);}`;
 // dust and chalk: points that fly up and fall
 const VP_ = `#version 300 es
 ${LIB}layout(location=5)in vec4 aS;uniform mat4 VP;uniform vec4 AT;uniform float AGE,PX,FOR,WIDE;out float a;out float k;
@@ -155,7 +156,7 @@ ${LIB}out vec4 O;uniform vec2 R;uniform float T,DAY,RAIN,SNOW,U,BOT;
 float fall(vec2 u,float sp,float ln,float th,float seed){u.x+=u.y*.10;vec2 g=vec2(u.x,u.y*ln-T*sp),i=floor(g);g.y+=h1(vec2(i.x,seed))*7.;i=floor(g);vec2 f=fract(g);float a=h1(i+seed);return step(.80,a)*smoothstep(th,0.,abs(f.x-.2-.6*h1(i.yx+seed)))*smoothstep(0.,.25,f.y)*smoothstep(1.,.45,f.y);}
 float flake(vec2 u,float sp,float seed){u.y-=T*sp;u.x+=.35*sin(u.y*.8+seed);vec2 i=floor(u),f=fract(u)-.5-.6*(vec2(h1(i+seed),h1(i.yx+seed*2.))-.5);return step(.62,h1(i+seed*3.))*smoothstep(.115,.03,length(f));}
 void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),w=px/U;float fd=smoothstep(BOT,BOT-90.*U,px.y),r=(fall(w/13.,9.,.09,.075,3.)+.6*fall(w/8.,13.,.07,.09,11.))*RAIN,s=clamp(flake(w/24.,1.5,2.)+.7*flake(w/15.,1.9,5.)+.45*flake(w/10.,2.2,9.),0.,1.)*SNOW;
- O=mix(vec4(mix(vec3(.80,.86,.95),vec3(.30,.36,.45),DAY),r*fd*.24),vec4(mix(vec3(.84,.88,.95),vec3(1.),DAY),1.),s*fd*mix(.66,.95,DAY)*step(.001,s));}`;
+ float sa=s*fd*mix(.62,.95,DAY),ra=r*fd*.24;O=sa>ra?vec4(mix(vec3(.84,.88,.95),vec3(1.),DAY),sa):vec4(mix(vec3(.80,.86,.95),vec3(.30,.36,.45),DAY),ra);}`;
 
 // ---------------------------------------------------------------------------------------------- small mathematics
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -233,7 +234,7 @@ export function mount(cv, box, o = {}) {
   const felt = (n) => (n >= FULL ? L + 1 : Math.min(L + 1, (Math.floor(n / COURSE) + 2) * EX + .30));
   function size() {
     const a = cv.getBoundingClientRect(), b = box.getBoundingClientRect(); if (!a.width) return; cw = a.width; ch = a.height; bx = { x: b.left - a.left, y: b.top - a.top, w: b.width, h: b.height };
-    cam = cw < 700 ? { yaw: .34, el: .16, dist: 24, ax: .5, top: .24, sp: .40 } : { yaw: .44, el: -.015, dist: 23, ax: .5, top: .16, sp: .385 }; if (o.cam) Object.assign(cam, o.cam);
+    cam = bx.w > cw * .8 ? { yaw: .34, el: .16, dist: 24, ax: .5, top: .24, sp: .40, land: 3.6 } : { yaw: .44, el: -.055, dist: 23, ax: .5, top: .16, sp: .425, land: 9 }; if (o.cam) Object.assign(cam, o.cam);
     const k = Math.min(dpr, 2800 / cw), w = Math.round(cw * k), h = Math.round(ch * k); if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; } draw();
   }
   /** the camera: it stands to the right, a little above the ridge; the house is fitted into the box, whatever its shape */
@@ -242,7 +243,7 @@ export function mount(cv, box, o = {}) {
     const see = (p) => { const q = [0, 1, 2].map((r) => Vw[r] * p[0] + Vw[4 + r] * p[1] + Vw[8 + r] * p[2] + Vw[12 + r]); return [q[0] / -q[2], q[1] / -q[2]]; };
     const E = W / 2 + .3, pts = [on(-E, -.1, 0), on(E, -.1, 0), on(E, L + .3, 0), on(-E, L + .3, 0), [E - .3, -2.35, -.6], [-E, -2.35, -.6]].map(see), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
     const top = bx.h * cam.top, room = bx.h - top; let k = Math.min(bx.w / (x1 - x0), room / (y1 - y0)), ox = bx.x + bx.w * cam.ax - k * (x0 + x1) / 2, oy = bx.y + bx.h + k * y0;
-    const s = slot(V.sx[0]), p = see(on(V.sx[0], V.sy[0], 0)), k2 = k * (1 + .42 * z), px = ox + k * p[0], py = oy - k * p[1]; ox = mix(px, bx.x + bx.w * .5, .55 * z) - k2 * p[0]; oy = mix(py, bx.y + bx.h * .62, .55 * z) + k2 * p[1]; k = k2; oy += F.shake;
+    const s = slot(V.sx[0]), p = see(on(V.sx[0], V.sy[0], 0)), k2 = k * (1 + .30 * z), px = ox + k * p[0], py = oy - k * p[1]; ox = mix(px, bx.x + bx.w * .5, .40 * z) - k2 * p[0]; oy = mix(py, bx.y + bx.h * .62, .40 * z) + k2 * p[1]; k = k2; oy += F.shake;
     const n = 4, f = 90, P = new Float32Array([2 * k / cw, 0, 0, 0, 0, 2 * k / ch, 0, 0, 1 - 2 * ox / cw, -(1 - 2 * oy / ch), -(f + n) / (f - n), -1, 0, 0, -2 * f * n / (f - n), 0]);
     return { VP: mul(P, Vw), eye, k, ox, oy, el, yaw, unit: k / D, s };
   }
@@ -265,10 +266,10 @@ export function mount(cv, box, o = {}) {
     use(G.main, { SM: 0, EYE: c.eye, KD, KC, SK, GR, HZ, LP, LC, BG, N: n, N0: Math.min(v('n0'), n), DAY: day, RAIN: v('rain'), SNOW: v('snow'), LIT: v('lit'), SWR: F.swr, SWX: F.swx, SWI: F.swi, ALL: F.all, HIT: F.hit, FEL }); shapes(G.main);
     // the sky behind it: the horizon is where this camera has it
     const hx = c.ox + c.k * Math.tan(c.yaw - cam.yaw) * .9, hy = c.oy, un = clamp(bx.h * .056, 16, 40);
-    use(G.sky, { R: [cv.width, cv.height], SV: [hx * q, (hy + un * .9) * q, un * q, Math.max(80, hy) * q], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, SPX: (cw * cam.sp - hx) / un, LITS: v('town'), BIRD: F.bird, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    use(G.sky, { R: [cv.width, cv.height], SV: [hx * q, (hy + un * .9) * q, un * q, Math.max(80, hy) * q], DAY: day, HR: hr, RAIN: v('rain'), SNOW: v('snow'), T: t % 600, SPX: (cw * cam.sp - hx) / un, LITS: v('town'), BIRD: F.bird, LAND: cam.land, BG }); gl.bindVertexArray(VA.full); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, 3);
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
     if (n < FULL && set > FULL) { use(G.line, { VP: c.VP, N: n, NG: Math.min(FULL, Math.max(v('n0') + v('goal'), n + 1)), DAY: day, CH: v('chalk'), RDY: v('ready'), FEL }); gl.bindVertexArray(VA.line); gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, FULL); }
-    if (F.hit < 1.1) { use(G.dust, { VP: c.VP, AT: F.at, AGE: F.hit, PX: c.unit * q, FOR: F.wide ? 1 : 0, WIDE: F.wide, C: mix3([1, .72, .62], F.wide ? [1, .97, .96] : [.62, .52, .48], day) }); gl.bindVertexArray(VA.dust); gl.drawArrays(gl.POINTS, 0, F.wide ? 200 : 54); }
+    if (F.hit < 1.1) { use(G.dust, { VP: c.VP, AT: F.at, AGE: F.hit, PX: c.unit * q, FOR: F.wide ? 1 : 0, WIDE: F.wide, C: mix3([1, .80, .77], F.wide ? [1, .97, .96] : [.62, .52, .48], day) }); gl.bindVertexArray(VA.dust); gl.drawArrays(gl.POINTS, 0, F.wide ? 200 : 54); }
     if (v('rain') + v('snow') > .01) { if (!wx) { wx = make(VQ, FW); names(wx); } gl.disable(gl.DEPTH_TEST); use(wx, { R: [cv.width, cv.height], T: t % 600, DAY: day, RAIN: v('rain'), SNOW: v('snow'), U: q, BOT: cv.height }); gl.bindVertexArray(VA.full); gl.drawArrays(gl.TRIANGLES, 0, 3); }
     gl.bindVertexArray(null); gl.depthMask(true); if (!shown) { shown = true; cv.classList.add('on'); }
   }
@@ -287,7 +288,8 @@ export function mount(cv, box, o = {}) {
   const rest = () => { Object.assign(F, { fly: 0, hit: 9, wide: 0, swr: -9, swi: 0, all: -9, bird: 0, set: 1e6, shake: 0, pose: null }); V.zoom[1] = 0; V.ready[0] = V.ready[1] = 1; };
   const put = (n) => { V.n[0] = V.n[1] = n; V.felt[1] = felt(n); const s = slot(n); V.sx[1] = s.u; V.sy[1] = s.v; if (n >= FULL && F.home) V.lit[1] = V.town[1] = 1; else { V.lit[0] = V.lit[1] = 0; V.town[0] = V.town[1] = 0; } };
   const HOLD = [.34, .04, 1.0, .30, -.20, .10], now_ = (...k) => { for (const x of k) V[x][0] = V[x][1]; };
-  cv.addEventListener('webglcontextlost', () => { dead = true; cv.classList.remove('on'); });
+  cv.addEventListener('webglcontextlost', (e) => { if (dead) return; e.preventDefault(); dead = true; cv.classList.remove('on'); if (o.lost) o.lost(); });      // a phone may take the drawing away in the background: the still stands in
+  cv.addEventListener('webglcontextrestored', () => { if (o.back) { const f = o.back; o.back = null; f(); } });
   try { const ob = new ResizeObserver(size); ob.observe(cv); ob.observe(box); } catch (_) { addEventListener('resize', size); }
   try { new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; if (seen) go(); }).observe(cv); } catch (_) { /* it simply keeps drawing */ }
   document.addEventListener('visibilitychange', go);
@@ -317,6 +319,6 @@ export function mount(cv, box, o = {}) {
     /** the whole roof, course by course, then the lights in the house: a client signed */
     finish(ms = 1900, done = () => {}, home = true) { F.home = home; if (calm || dead) { rest(); V.n0[0] = V.n0[1] = FULL; put(FULL); now_('lit', 'town', 'felt'); go(); done(); return; }
       rest(); const a = V.n[0], b = V.n0[0]; V.goal[0] = V.goal[1] = 0; V.ready[0] = V.ready[1] = 0; V.lit[0] = V.lit[1] = 0; V.felt[1] = L + 1;
-      job = { run: (q) => { const k = Math.min(1, q / ms); F.set = Math.min(FULL + .01, mix(a - 26, FULL + .5, k * k * (3 - 2 * k))); V.n[0] = V.n[1] = Math.min(FULL, Math.max(a, Math.floor(F.set))); V.n0[0] = V.n0[1] = Math.max(b, F.set - 30); return k < 1; }, done: () => { rest(); put(FULL); V.lit[0] = 0; F.all = -9; job = { run: (q) => { F.all = mix(-2, COURSES + 2, clamp(q / 900)); F.bird = clamp(q / 1500); return q < 1500; }, done: () => { rest(); done(); } }; } }; go(); },
+      job = { run: (q) => { const k = Math.min(1, q / ms); F.set = Math.min(FULL + .01, mix(a - 26, FULL + .5, k * k * (3 - 2 * k))); V.n[0] = V.n[1] = Math.min(FULL, Math.max(a, Math.floor(F.set))); V.n0[0] = V.n0[1] = Math.max(b, F.set - 30); return k < 1; }, done: () => { rest(); put(FULL); V.lit[0] = 0; F.all = -9; job = { run: (q) => { F.all = mix(-2, COURSES + 2, clamp(q / 900)); V.n0[0] = V.n0[1] = Math.max(V.n0[0], mix(FULL - 32, FULL, clamp((q - 200) / 700))); F.bird = clamp(q / 1500); return q < 1500; }, done: () => { rest(); done(); } }; } }; go(); },
     get: (k) => V[k][0], get alive() { return !dead; } };
 }

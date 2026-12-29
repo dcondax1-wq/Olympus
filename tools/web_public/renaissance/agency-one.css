@@ -14,7 +14,10 @@ html[data-hs="agency"] body.t-modern .tabbar { display: block; }
 /* ---------- the sky with the name, the roof under it ---------- */
 .a1-hero { position: relative; isolation: isolate; display: grid; grid-template-rows: auto auto minmax(230px, 1fr) auto; min-height: calc(100svh - 66px - env(safe-area-inset-bottom, 0px)); padding: calc(env(safe-area-inset-top, 0px) + 66px) var(--hs-gut) 0; }
 .a1-hero > :not(.a1-sky, .hs-top) { grid-column: 1; min-width: 0; }
-/* before the drawing runs: the same sky. A phone without WebGL2 gets a still of the same house (data-still, agency-one.js) */
+/* before the drawing runs: the same sky. A phone without WebGL2 gets a still of the same house (data-still, agency-one.js): bare until a client signs, the calls are counted in words under it */
+.a1-hero[data-still] .a1-sky { background: var(--still) center bottom / cover no-repeat; }
+.a1-hero { --still: url(roof/bare-dark.webp); } .a1-hero[data-at="home"] { --still: url(roof/home-dark.webp); }
+html[data-scheme="light"] .a1-hero { --still: url(roof/bare-light.webp); } html[data-scheme="light"] .a1-hero[data-at="home"] { --still: url(roof/home-light.webp); }
 .a1-hero { background: linear-gradient(to bottom, #02040A, #0A0E17 34%, #3A1D20 50%, #8E3A30 60%, var(--hs-bg) 66%); }
 html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C4EA, #CFDDF1 34%, #F6EFEE 58%, var(--hs-bg) 66%); }
 .a1-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; }
@@ -35,9 +38,9 @@ html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C
 .hs .a1-turn { background: color-mix(in srgb, var(--hs-bg) 46%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .a1-turn:disabled { color: var(--hs-ink3); opacity: .6; }
 .a1-foot2 { grid-row: 4; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 54px; padding-bottom: 6px; font: 400 15px/1.3 var(--hs-font); color: var(--hs-ink2); }
-.a1-count { display: grid; gap: 1px; min-width: 0; } .a1-count small { font: inherit; font-size: 14px; }
+.a1-count { display: grid; gap: 1px; flex: none; white-space: nowrap; } .a1-count small { font: inherit; font-size: 14px; }
 .a1-foot2 #a1-day { color: var(--hs-ink); font-weight: 600; white-space: nowrap; }
-.a1-foot2 #a1-open { text-align: right; }
+.a1-foot2 #a1-open { text-align: right; text-wrap: balance; }
 .a1-note { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex: 1; }
 .a1-note[data-quiet] > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .a1-note:not([data-quiet]) { justify-content: space-between; color: var(--hs-ink); }
@@ -171,6 +174,8 @@ dialog.a1-sheet::backdrop { background: rgba(0,0,0,.55); }
   .a1-why { font-size: 19px; max-width: 64ch; margin-top: 8px !important; } .a1-acts { margin-top: 16px; } .a1-acts .hs-btn { min-height: 52px; }
 }
 @media (min-width: 1000px) {
+  .a1-hero { --still: url(roof/bare-dark-wide.webp); } .a1-hero[data-at="home"] { --still: url(roof/home-dark-wide.webp); }
+  html[data-scheme="light"] .a1-hero { --still: url(roof/bare-light-wide.webp); } html[data-scheme="light"] .a1-hero[data-at="home"] { --still: url(roof/home-light-wide.webp); }
   /* a computer: his words on the left in the sky, the house on the right, from the chimney to the lawn */
   .a1-hero { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); grid-template-rows: auto auto 1fr auto; padding-top: clamp(84px, 15svh, 150px); }
   .a1-hero > .a1-roof { grid-column: 2; grid-row: 1 / 5; margin: calc(-1 * clamp(20px, 7svh, 76px)) calc(-.62 * var(--hs-gut)) 0 0; }

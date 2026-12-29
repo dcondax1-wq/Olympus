@@ -54,7 +54,7 @@ function laid() { const r = C.roof(S.state, now(), S.cfg.calls_per_client), kind
 function paintRoof(how) {
   const r = laid(), n = C.numbers(S.state, now(), paid()), left = S.cfg.calls_per_client - n.calls, box = $('a1-roof');
   box.setAttribute('aria-label', r.full ? 'The roof is finished.' : `The roof: ${r.calls} of ${S.cfg.calls_per_client} shingles, one for every call. ${n.today} of ${S.cfg.day_goal} today.`);
-  const mark = { 50: 'A quarter of the roof', 100: 'Half the roof', 150: 'Three quarters of the roof' }[r.calls]; box.dataset.at = r.home ? 'home' : r.calls >= 150 ? 'late' : r.calls >= 50 ? 'half' : 'bare';
+  const mark = { 50: 'A quarter of the roof', 100: 'Half the roof', 150: 'Three quarters of the roof' }[r.calls]; $('a1-hero').dataset.at = r.home ? 'home' : 'bare';
   $('a1-ridge').textContent = r.home ? 'The roof is on and the lights are on' : r.full ? 'You reached the ridge' : mark ? `${mark} is on` : n.calls ? `Goal: first client in ${C.plural(left, 'call')}` : 'Every call lays one shingle'; $('a1-ridge').hidden = !mark && !r.full && n.calls > 0 && (left <= 0 || n.clients > 0);
   if (!roof) return; const all = { n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home };
   if (how === 'lay' && !r.full) { roof.set(all); roof.lay(r.n, (nail) => tick(nail ? 6 : 18), { big: n.today === S.cfg.day_goal, mark: mark ? r.calls : 0 }); } else if (how) { tick(18); roof.finish(r.home ? 1900 : 1200, () => { roof.set({ n0: FULL, goal: 0 }); tick(24); }, r.home); } else roof.set({ ...all, n: r.n });
@@ -184,7 +184,7 @@ function go() { if (S.nocheck) return location.reload(); const s = cur(); if (s)
 
 // ---------------------------------------------------------------------------------------------- the light on the roof: the real hour, the real sky
 /** the camera leans a little when he scrolls, or moves the mouse; never with reduced motion */
-function lean() { let x = 0, on = 0; const f = () => { on = 0; roof.lean(Math.max(0, Math.min(1, scrollY / Math.max(1, $('a1-hero').offsetHeight))), x); }, go = () => { if (!on) on = requestAnimationFrame(f); }; addEventListener('scroll', go, { passive: true }); if (matchMedia('(hover: hover)').matches) $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; go(); }); }
+function lean() { let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.lean(Math.max(0, Math.min(1, scrollY / Math.max(1, $('a1-hero').offsetHeight))), x); }, go = () => { if (!on) on = requestAnimationFrame(f); }; addEventListener('scroll', go, { passive: true }); if (matchMedia('(hover: hover)').matches) $('a1-hero').addEventListener('pointermove', (e) => { x = e.clientX / innerWidth * 2 - 1; go(); }); }
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
 function light() { if (roof) roof.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
@@ -214,8 +214,13 @@ async function start() {
   D.addEventListener('visibilitychange', () => { if (!D.hidden) { S.state = C.parseLog(get(C.KEY)); paint(); light(); } }); setInterval(() => { if (!D.hidden) { hours(); light(); } }, 60000);
   Promise.all([call, rules]).then(([c, r]) => { KIT.call = c; KIT.rules = c && r && r.trades && r.trades[S.cfg.hours] ? { ...r, trades: { ...r.trades, [S.cfg.hours]: { ...r.trades[S.cfg.hours], win: S.cfg.best || r.trades[S.cfg.hours].win } } } : null; hours(); sky(); });      // the law from the call app, the best hours from the trade's own file
   await new Promise((k) => { requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); });      // the browser shows the words before it draws
-  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden });
-  if (roof) { const r = laid(); roof.to({ n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home, n: r.n, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); lean(); }
+  raise(); lean();
+}
+/** the drawing goes up; a phone that cannot draw it (or took it away) gets a still of the same house, and the words count the calls */
+function raise() {
+  const still = (on) => { $('a1-hero').toggleAttribute('data-still', on); };
+  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden, lost: () => { roof = null; still(true); }, back: raise }); still(!roof);
+  if (roof) { const r = laid(); roof.to({ n0: r.n0, goal: r.goal, kinds: r.kinds, home: r.home, n: r.n, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; paintShop(); paintRest(); $('a1-list').close(); scrollTo({ top: 0 }); }
 start();
