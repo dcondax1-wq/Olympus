@@ -105,7 +105,7 @@ if __name__ == "__main__":
             if r:
                 u = [f"{float(U(B.C[k, j + 5], q)):.0f}" for j in range(12, 77, 6)]; hh = [float(U(x, q)) for x in (B.H[k, 12:].max(), B.L[k, 12:].min())]
                 print(c, f"call {a['fam']}/{a['dir']}{a['conf']}/{a['side']} was {fam} dir {'OK ' if g['dir_ok'] else 'BAD'} ${g['usd']} R {g['R']} {g['exit']} | noise {g['noise']} S1 {g['S1']} S2 {g['S2']} S3 {g['S3']} | rest hi {max(hh):.0f} lo {min(hh):.0f} path {' '.join(u)}")
-        D = pd.DataFrame(G); t = D[D.usd.notna()]; p = t.usd; gl = -p[p < 0].sum()
+        D = pd.DataFrame(G); D = D[~D.chart.map(lambda c: calls[c].get('recognised', False))]; t = D[D.usd.notna()]; p = t.usd; gl = -p[p < 0].sum()
         S_ = dict(charts=len(D), trades=len(t), win=round(100 * (p > 0).mean(), 1), pf=round(p[p > 0].sum() / gl, 2) if gl else None, net=round(p.sum()), avg_usd=round(p.mean(), 2), avg_R=round(t.R.mean(), 3), direction_right=int(D.dir_ok.sum()), family_right=int((D.fam_call == D.fam).sum()), family_most_common=int(D.fam.value_counts().iloc[0]),
                   noise=round(D.noise.sum()), noise_from_1030=round(D.noise1030.sum()), S1=round(D.S1.sum()), S2=round(D.S2.sum()), S3=round(D.S3.sum()))
         print(S_)
