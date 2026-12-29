@@ -3,7 +3,7 @@ tools/web_public/nq/nqgoals.js (+ nqgoals.css, nqland.js the 3D price landscape)
 (tests/fixtures/truth/pc_post.json: ATLAS funded $25,401.38, Zlarior 50K $49,192.78, 25K #2 $25,000).
   a. node    the goals: ATLAS first in MFFU's own terms (a sim-funded account starts at $0: "$401"; the GOAL = ask $1,000 at $2,100: $1,698.62
              left, 19%, $800 to you; earliest = the $250 minimum at $1,350 = the payout coach's $948.62; floor -$1,000 EOD trailing, stops at +$100;
-             2 traded days + best day <= 50%; the cost study's date 'about Dec 18-31 (estimate, 2026-like market)' on the goal card; the vault note = goals_model.js goal().line (no date: QA #4), never a few days' pace), Zlarior 50K +$3,807 to pass, 25K #2 +$1,500, the Rapid
+             2 traded days + best day <= 50%; the cost study's date 'about 20-23 trading days once trading is on (estimate)' on the goal card; the vault note = goals_model.js goal().line (no date: QA #4), never a few days' pace), Zlarior 50K +$3,807 to pass, 25K #2 +$1,500, the Rapid
              planned (4+ days, best day <= 30% = $450), the fleet (1 of 5 funded slots, goals.json's spring $ a month); never "to payout $X" but the coach's
   b. node    the numbers: today's / this week's P&L per account (the PC's today + the week's earlier real fills), win rate + PF over real fills only,
              the last 10; the session clock (London / New York windows, the next one, weekends); the VIX band and the LIT target size
@@ -100,8 +100,8 @@ def test_node():
     if held:
         check("a. trading off: ATLAS, both evals and the Rapid say on hold, never a date", all(G[k].get("when") == off for k in ("atlas", "zlarior", "fresh25", "rapid1")),
               {k: v.get("when") for k, v in G.items()})
-    check("a. ... the date: the ATLAS cost study's simulated 'about Dec 18-31 (estimate, 2026-like market)' (a 3-day pace over-promised); evals: the plan's dates",
-          held or a.get("when") == "about Dec 18-31 (estimate, 2026-like market)" and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["zlarior"].get("when", ""))
+    check("a. ... the date: the ATLAS cost study's simulated 'about 20-23 trading days once trading is on (estimate)' (a 3-day pace over-promised); evals: the plan's dates",
+          held or a.get("when") == "about 20-23 trading days once trading is on (estimate)" and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["zlarior"].get("when", ""))
           and re.fullmatch(r"plan: about (Nov|Dec|Jan) \d{1,2} \(estimate\)", G["fresh25"].get("when", "")), (a.get("when"), G["zlarior"].get("when"), G["fresh25"].get("when")))
     z, f, rp, fl = G.get("zlarior", {}), G.get("fresh25", {}), G.get("rapid1", {}), G.get("fleet", {})
     check("a. Zlarior 50K: +$3,807 to pass at $53,000, 0% (the balance is under the $50,000 start), drawdown left $1,025 in its line",
@@ -127,7 +127,7 @@ def test_node():
     na = {g["key"]: g for g in o["noPlan"]}.get("atlas", {})
     check("a. without the PC's tracker (no payready row) ATLAS still has its goal from the board balance ($25,401 -> MFFU's $401) and the plan constants",
           abs(na.get("left", 0) - 948.62) < 0.01 and "Earliest: the minimum $250 ask at $1,350: $949 more." in na["lines"][2] and na["chips"][0]["ok"] is None
-          and na.get("when") == "about Dec 18-31 (estimate, 2026-like market)", na)
+          and na.get("when") == "about 20-23 trading days once trading is on (estimate)", na)
     w = o["when"]
     check("a. when(): reached / a range at a pace (Nov 27 - Dec 3 for $1,000 at $200 a day from Fri Nov 20: 5 to 9 trading days) / the plan's date when the pace is negative / no pace",
           w[0]["text"] == "reached" and w[1]["text"] == "about Nov 27 - Dec 3 at today's pace (estimate)" and w[2]["text"] == "plan: about Dec 10 (estimate)"
@@ -236,7 +236,7 @@ def test_page():
             p.wait_for_timeout(300)
             d = p.evaluate(SNAP)
             check("c. tap ATLAS: its rules open below (MFFU's $401, the first $250 at $1,350, $200 to you, then $1,000 at $2,100, the date estimate), aria-expanded",
-                  "First payout: $250 at $1,350" in d["detail"] and "$200 to you" in d["detail"] and "Then $1,000 at $2,100" in d["detail"] and "$1,350: $949 more" in d["detail"] and "Dec 18-31 (estimate" in d["detail"]
+                  "First payout: $250 at $1,350" in d["detail"] and "$200 to you" in d["detail"] and "Then $1,000 at $2,100" in d["detail"] and "$1,350: $949 more" in d["detail"] and "20-23 trading days" in d["detail"]
                   and "its profit: $401" in d["detail"]
                   and {x["key"]: x for x in d["tiles"]}["atlas"]["exp"] == "true", d["detail"])
             p.locator('#goals .gl-tile[data-key="atlas"]').click()

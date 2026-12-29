@@ -62,7 +62,7 @@
     ['data', 'Data', 'data.html', '<ellipse cx="12" cy="6" rx="7.5" ry="2.8"/><path d="M4.5 6v12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8V6"/><path d="M4.5 12c0 1.55 3.36 2.8 7.5 2.8s7.5-1.25 7.5-2.8"/>']
   ];
   // the NQ pages' own row (what the old dock linked): label, page under nq/, the files that light it
-  var NQ = [['Bots live', 'index.html', ['', 'index.html', 'trading_home.html']], ['Live', 'live.html', ['live.html']], ['Chart', 'terminal.html', ['terminal.html']],
+  var NQ = [['Bots live', 'index.html', ['', 'index.html', 'trading_home.html']], ['Live', 'live.html', ['live.html']], ['Chart', '../renaissance/livechart.html', []], ['Footprint', 'terminal.html', ['terminal.html']],
     ['Accounts', 'accounts.html', ['accounts.html']], ['Order flow', 'orderflow.html', ['orderflow.html']], ['Brains', 'brains.html', ['brains.html', 'brain.html']],
     ['PC health', 'pchealth.html', ['pchealth.html']]];
   var SVG = 'http://www.w3.org/2000/svg';

@@ -291,7 +291,24 @@ function render() {
   const x = nowLine(M, TASKS, (W.OLYMPUS_NAMES || {}).bot, k7By(), k7Past(), HAND) || { t: slow ? 'No data yet' : 'Checking your day', s: slow ? 'It fills in when the phone is online' : 'Reading the latest report', href: 'trading.html', area: '', tone: 'calm' };
   const a = $('#wnow'); a.setAttribute('href', x.href); a.dataset.area = x.area; a.dataset.tone = x.tone; put($('.w-nt', a), x.t); put($('.w-ns', a), x.s);
   IDS.forEach((id) => { const T = TILES[id]; if (!T) return; const f = factOf(id); put(T.f, f); T.a.setAttribute('aria-label', META[id].name + ': ' + f); });
-  upcoming(x); changes();
+  onYou(); upcoming(x); changes();
+}
+/* waiting on you: the ONE to-do list (business/decisions.json todo, five at most). A tap copies the one line to send Claude; nothing here changes anything */
+let youSig = '';
+const youOpen = () => TODO.filter((o) => o.what && o.say && (!o.until || daysTo(o.until) >= 0)).slice(0, 5);
+function onYou() {
+  const L = youOpen(), sig = JSON.stringify(L); if (sig === youSig) return; youSig = sig;
+  const box = $('#haYouL'); box.textContent = '';
+  L.forEach((o) => {
+    const b = el('button', 'hs-row ha-you'), tag = el('em', null, 'Copy'); b.type = 'button';
+    b.append(el('b', null, o.what), el('small', null, o.by.replace(/^by/, 'By').replace(/^(any|next)/, (m) => m[0].toUpperCase() + m.slice(1))), el('span', 'ha-line', '\u201C' + o.say + '\u201D'), tag);
+    b.addEventListener('click', async () => {
+      let ok = false; try { await navigator.clipboard.writeText(o.say); ok = true; } catch (e) { /* he can still read the line */ }
+      tag.textContent = ok ? 'Copied' : 'Say it'; put($('#haYouS'), ok ? 'Copied. Paste it to Claude.' : 'Send Claude this line: ' + o.say); setTimeout(() => { tag.textContent = 'Copy'; }, 4000);
+    });
+    box.appendChild(b);
+  });
+  put($('#haYouN'), 'Tap, then paste to Claude'); $('#haYou').hidden = !L.length;
 }
 /* what is next on the calendar: the model's own list (keep-alive, 7-day rule, big news) */
 let upSig = '';
@@ -301,7 +318,7 @@ function upcoming(x) {
   /* the 7-day clocks, one row per last day (never 'fires by itself': that reads as handled while the bot is off), then the big news */
   const by = k7By(), L = clocks7().map((c) => ({ d: c.d, t: `${n1(c.n, 'account')} need${c.n === 1 ? 's' : ''} a trade`, s: M && M.k7 && c.d === M.k7.hard && by ? startBy(by, M.k7.hard === y0 ? etParts(Date.now() / 1000).min : 0).replace(/\.$/, '') : 'Bot on that day', at: '', href: 'mffu.html' }));
   (M.events || []).filter((e) => e.kind === 'news').forEach((e) => L.push({ d: e.date, t: fed(e.title), s: 'Big news', at: e.at || '', href: 'hubs/calendar.html' }));
-  todoOpen().forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' */
+  todoOpen().filter((o) => !o.say).forEach((o) => {        /* his own dated to-dos: 'Sun Jan 3, 11 AM ET' (one with a line to send stands under 'Waiting on you', never twice) */
     const q = /(\w{3}) (\d{1,2})(?:, (.*?))?(?: ET)?$/.exec(String(o.by || '').split(';')[0]), mo = q ? MON.indexOf(q[1]) : -1; if (mo < 0 || /^until/.test(o.by)) return;
     let y = +y0.slice(0, 4), d = `${y}-${String(mo + 1).padStart(2, '0')}-${q[2].padStart(2, '0')}`; if (daysTo(d) < -180) { y += 1; d = y + d.slice(4); } if (daysTo(d) < 0) return;
     L.push({ d, t: o.what, s: o.why || 'From your plan', at: q[3] || '', href: '../business/plan.html#decide' }); });
@@ -427,7 +444,7 @@ async function loadAgency() {
 }
 
 async function loadWeek() { try { const r = await fetch('../nq/week_review.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const w = ((await r.json()).weeks || []).find((x) => x && Array.isArray(x.clock) && x.clock.length); WK = w ? w.clock.map((c) => ({ name: c.name, hard: c.hard })) : []; render(); } } catch (e) { /* the post's clocks only */ } }
-async function loadTodo() { try { const r = await fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const j = await r.json(); HAND = j.hand && typeof j.hand === 'object' ? { day: String(j.hand.day || ''), n: +j.hand.n || 0, next: String(j.hand.next || '') } : null; TODO = (Array.isArray(j.todo) ? j.todo : []).map((o) => ({ what: String(o.what || ''), by: String(o.by || ''), why: String(o.why || ''), until: String(o.until || '') })); render(); } } catch (e) { /* no time of day is said */ } }
+async function loadTodo() { try { const r = await fetch('../business/decisions.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { const j = await r.json(); HAND = j.hand && typeof j.hand === 'object' ? { day: String(j.hand.day || ''), n: +j.hand.n || 0, next: String(j.hand.next || '') } : null; TODO = (Array.isArray(j.todo) ? j.todo : []).map((o) => ({ what: String(o.what || ''), by: String(o.by || ''), why: String(o.why || ''), until: String(o.until || ''), say: String(o.say || '') })); render(); } } catch (e) { /* no time of day is said */ } }
 async function loadBars() { try { const r = await fetch('../nq/dataroom.json?t=' + Math.floor(Date.now() / 600000)); if (r.ok) { BARS = await r.json(); render(); } } catch (e) { /* the tile says the hubs */ } }
 D.addEventListener('visibilitychange', () => { if (D.hidden) return; dateLine(); TASKS = plannerTasks(); render(); if (Date.now() - agT > 10 * 60 * 1000) loadAgency(); });
 setInterval(() => { if (!D.hidden) { dateLine(); render(); } }, 30000);
