@@ -1,26 +1,40 @@
 # Small money: what can $10 to $1,000 really do? (lane `small`, 2026-12-28)
 
-**Answer: no small trading bet here beats keeping the money by enough to count on. The only near-sure money is new-customer offers: $100 for a $250 Coinbase buy, and $160 for a $1,000 Webull deposit. Both end Jan 8.**
-**Best single small bet: Lucid Flex 25K for $53.** At half our edge, 6 in 100 get paid on days like 2025-26 (13 in 100 over all five years), and 87 to 94 in 100 lose the $53. The house rule still stands: no new test account until one is lost.
+**Answer: no small trading bet here beats keeping the money by enough to count on. The only near-sure money is new-customer offers: $100 for a $250 Coinbase buy, or $160 for a $1,000 Webull deposit. Both end Jan 8, and the terms say they cannot be combined.**
+**Best single small bet: Lucid Flex 25K. Normal price $76; $53 was seen on a discount site, so check it on Lucid's own checkout.** At half our edge, 6 in 100 get paid on days like 2025-26 (13 in 100 over all five years), and 87 to 94 in 100 lose the $53. The house rule still stands: no new test account until one is lost.
 
 Data for the page: `small.json` (28 rows). Plan written first: `PREREG.md` with two addenda. Prices were read on Dec 28.
 
 ## 1. Near-sure money (only if you never had an account there)
 | Offer | Put in | Get | Conditions |
 |---|---|---|---|
-| Coinbase through Finder | $250, stays yours | **$100 gift card** | Open by Jan 8. The first trade must be one crypto trade of $250 or more within 15 days. Money stays there until Mar 22. Selling back to dollars inside is allowed. Fees about $4 to $10 |
-| Webull through Finder | $1,000, stays yours | **$160 gift card** ($20 for $100 to $999) | One first deposit, settled by Jan 8, stays until Mar 10. No trade needed |
+| Coinbase through Finder | $250, stays yours | **$100 gift card** | Never had Coinbase. Open by Jan 8. Nothing leaves until Mar 22. Coinbase's own new-user offer may be taken too |
+| Webull through Finder | $1,000, stays yours | **$160 gift card** ($20 for $100 to $999) | No Webull account in the last 20 years. One deposit, settled by Jan 8. Nothing leaves until Mar 10. Do not use any other link or code |
 | Kraken draw | $100 | $5 to $100, average $15 | Not in ME, NY, WA, FL. Partner link |
 | Bank bonus | your pay cheque | about $400 to $500 | Chase by Jan 27, Wells Fargo by Jan 12. Needs real pay deposits. Read on a list site only |
 
-With $500: Coinbase plus the $100 Webull deposit = **$120, about $110 after fees**. With $1,250: Coinbase plus Webull = **$260, about $250 after fees**. It happens once, it is not income, and it may be taxed. I read the official terms of the first two.
+**Count on one of the two Finder offers, not both.** Both terms say no combining with other Finder offers unless Finder allows it. Ask Finder before doing the second. (My first version added them up. That was wrong.)
+So $500 can make about **$94 to $95** once, through Coinbase. $1,000 can make **$160** once, through Webull. It may be taxed.
+Finder is paid when people open accounts. That is why the offers exist.
+
+**Coinbase, in this order (Bitcoin is held for minutes only):**
+1. Join Finder free, with the same name and email you will use at Coinbase.
+2. While logged in to Finder, open Coinbase through its own link by Jan 8.
+3. Put in $260 in cash.
+4. Within 15 days, make ONE first trade: buy $255 of Bitcoin, fees included. Under $250 loses the $100, and a second trade cannot fix it.
+5. Sell all of it back to dollars inside Coinbase, minutes later. The terms allow this.
+6. Leave the dollars and the account alone until the gift card comes, by Mar 22.
+
+Fee: about $4.50 to $6 for both trades on Coinbase Advanced (0.9% to 1.2% each way, from press reports that disagree). The simple app can cost more. Check the fee on the screen before you confirm.
+
+**Webull, in this order:** join Finder with the same name and email, open Webull through Finder's own link, send one $1,000 deposit early enough to settle by Jan 8, and leave it until the gift card comes, by Mar 10.
 
 ## 2. Small accounts: our trades at 1 micro
 One account, one year, 5,000 tries. **Plan on the half column.** The two numbers are all days since Oct 2021 / days like 2025-26. Fees are in.
 
 | Account | Price | Passes (half) | First payout (half) | Back per $1, as tested | **Half the edge** | No edge |
 |---|---|---|---|---|---|---|
-| **Lucid Flex 25K, daily limit** | $53 | 30 / 19% | 13 / 6% | 6.62 / 3.16 | **2.65 / 1.40** | 0.95 / 0.67 |
+| **Lucid Flex 25K, daily limit** | $53 ($76 normal) | 30 / 19% | 13 / 6% | 6.62 / 3.16 | **2.65 / 1.40** | 0.95 / 0.67 |
 | FundedNext Flex 50K | $74.99 | 31 / 23% | 18 / 12% | 5.42 / 3.59 | **2.04 / 1.60** | 0.65 / 0.70 |
 | MFFU Builder 25K | $63 | 36 / 29% | 12 / 7% | 4.71 / 2.25 | **1.80 / 1.06** | 0.57 / 0.51 |
 | MFFU Builder 50K | $91.80 | 37 / 34% | 7 / 7% | 2.39 / 2.43 | 0.75 / 1.04 | 0.19 / 0.42 |
@@ -30,6 +44,7 @@ One account, one year, 5,000 tries. **Plan on the half column.** The two numbers
 
 Ten more are in `prop.json`.
 - Three accounts pass the mark fixed in advance (over $1.00 at half edge in both markets). Lucid is named because it costs the least and has the best average over all days. FundedNext is better on recent days and pays a first time twice as often, but takes about five months to pass.
+- At Lucid's normal $76 the half-edge return falls to $1.85 / $0.98 per $1, so it no longer passes on recent days. **The pick depends on the $53 price.**
 - MFFU Builder 25K passes by a hair: 1.06, give or take 0.07.
 - **Average profit per Lucid account at half edge: $87 / $21 a year.** That is $2 to $7 a month, and most of it sits in a few lucky accounts. With no edge it loses.
 - A second count written separately agrees: 2.64 / 1.44 at half edge.
@@ -74,6 +89,6 @@ So $500 in Bitcoin carry would make about $1.50 to $2.30 a month. The funding wa
 2. "Back per $1" is an average carried by a few accounts. The normal result is losing the fee.
 3. Whether a firm pays cannot be simulated. Lucid's price comes from a discount site.
 4. Topstep, DayTraders and MyFundedPerps rows skip some rules (news limits, spreads). They are rough.
-5. Not checked: whether the offers stack with others, state limits, exact Coinbase fees, card offers in depth, Leeloo, Goat and OneUp.
+5. Not checked: state limits for the offers, exact Coinbase fees, card offers in depth, Leeloo, Goat and OneUp.
 
 Run again: `mktrades.py`, `sim.py`, `coin.py`, `check.py`, `carry.py <cache folder>`, `build.py`. Facts with sources: `facts_*.json`.

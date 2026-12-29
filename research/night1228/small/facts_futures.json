@@ -59,7 +59,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -136,7 +136,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -213,7 +213,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -285,7 +285,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -357,7 +357,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -429,7 +429,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -501,7 +501,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF rules",
+    "t": "SaveOnPropFirms rules",
     "u": "https://saveonpropfirms.com/prop-firms/my-funded-futures/rules",
     "checked": "2026-12-28"
    },
@@ -552,7 +552,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "OFF/SEC",
-   "price": "SEC code SOPF"
+   "price": "SEC price from a discount site"
   },
   "sources": [
    {
@@ -561,7 +561,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -607,7 +607,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "OFF/SEC",
-   "price": "SEC code SOPF"
+   "price": "SEC price from a discount site"
   },
   "sources": [
    {
@@ -616,7 +616,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -662,7 +662,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "OFF/SEC",
-   "price": "SEC code SOPF"
+   "price": "SEC price from a discount site"
   },
   "sources": [
    {
@@ -671,7 +671,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -716,7 +716,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "SEC",
-   "price": "SEC code SOPF",
+   "price": "SEC price from a discount site",
    "news": "OFF"
   },
   "sources": [
@@ -726,7 +726,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -771,7 +771,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "SEC",
-   "price": "SEC code SOPF",
+   "price": "SEC price from a discount site",
    "news": "OFF"
   },
   "sources": [
@@ -781,7 +781,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -826,7 +826,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "SEC",
-   "price": "SEC code SOPF",
+   "price": "SEC price from a discount site",
    "news": "OFF"
   },
   "sources": [
@@ -836,7 +836,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -881,7 +881,7 @@
    "bots": "OFF",
    "us": "SEC",
    "rules": "SEC",
-   "price": "SEC code SOPF",
+   "price": "SEC price from a discount site",
    "news": "OFF"
   },
   "sources": [
@@ -891,7 +891,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF prices",
+    "t": "SaveOnPropFirms prices",
     "u": "https://saveonpropfirms.com/prop-firms/lucid-trading/accounts",
     "checked": "2026-12-28"
    }
@@ -1880,7 +1880,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
     "checked": "2026-12-28"
    }
@@ -1940,7 +1940,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
     "checked": "2026-12-28"
    }
@@ -2000,7 +2000,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
     "checked": "2026-12-28"
    }
@@ -2060,7 +2060,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/bulenox/payouts",
     "checked": "2026-12-28"
    }
@@ -2105,7 +2105,7 @@
    "bots": "OFF",
    "us": "OFF (restricted list has US territories, not the mainland)",
    "rules": "OFF/SEC",
-   "price": "OFF code SALE60 to 2027-01-01, SOPF for exact figures"
+   "price": "OFF code SALE60 to 2027-01-01, exact figures from a discount site"
   },
   "sources": [
    {
@@ -2124,7 +2124,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
     "checked": "2026-12-28"
    }
@@ -2169,7 +2169,7 @@
    "bots": "OFF",
    "us": "OFF (restricted list has US territories, not the mainland)",
    "rules": "OFF/SEC",
-   "price": "OFF code SALE60 to 2027-01-01, SOPF for exact figures"
+   "price": "OFF code SALE60 to 2027-01-01, exact figures from a discount site"
   },
   "sources": [
    {
@@ -2188,7 +2188,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
     "checked": "2026-12-28"
    }
@@ -2233,7 +2233,7 @@
    "bots": "OFF",
    "us": "OFF (restricted list has US territories, not the mainland)",
    "rules": "OFF/SEC",
-   "price": "OFF code SALE60 to 2027-01-01, SOPF for exact figures"
+   "price": "OFF code SALE60 to 2027-01-01, exact figures from a discount site"
   },
   "sources": [
    {
@@ -2252,7 +2252,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
     "checked": "2026-12-28"
    }
@@ -2297,7 +2297,7 @@
    "bots": "OFF",
    "us": "OFF (restricted list has US territories, not the mainland)",
    "rules": "OFF/SEC",
-   "price": "OFF code SALE60 to 2027-01-01, SOPF for exact figures"
+   "price": "OFF code SALE60 to 2027-01-01, exact figures from a discount site"
   },
   "sources": [
    {
@@ -2316,7 +2316,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
     "checked": "2026-12-28"
    }
@@ -2361,7 +2361,7 @@
    "bots": "OFF",
    "us": "OFF (restricted list has US territories, not the mainland)",
    "rules": "OFF/SEC",
-   "price": "OFF code SALE60 to 2027-01-01, SOPF for exact figures"
+   "price": "OFF code SALE60 to 2027-01-01, exact figures from a discount site"
   },
   "sources": [
    {
@@ -2380,7 +2380,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
     "checked": "2026-12-28"
    }
@@ -2425,7 +2425,7 @@
    "bots": "OFF",
    "us": "OFF (restricted list has US territories, not the mainland)",
    "rules": "OFF/SEC",
-   "price": "OFF code SALE60 to 2027-01-01, SOPF for exact figures"
+   "price": "OFF code SALE60 to 2027-01-01, exact figures from a discount site"
   },
   "sources": [
    {
@@ -2444,7 +2444,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/tradeday/accounts",
     "checked": "2026-12-28"
    }
@@ -2498,7 +2498,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/funded-futures-network/accounts",
     "checked": "2026-12-28"
    }
@@ -2553,7 +2553,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/funded-futures-network/accounts",
     "checked": "2026-12-28"
    }
@@ -2608,7 +2608,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/funded-futures-network/accounts",
     "checked": "2026-12-28"
    }
@@ -2714,7 +2714,7 @@
    "us": "OFF: all states EXCEPT Arkansas, Delaware, Louisiana, Montana, South Carolina",
    "news": "OFF",
    "billing": "OFF",
-   "price": "SEC code SOPF",
+   "price": "SEC price from a discount site",
    "rules": "SEC"
   },
   "sources": [
@@ -2734,7 +2734,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/ftmo-futures/accounts",
     "checked": "2026-12-28"
    }
@@ -2780,7 +2780,7 @@
    "us": "OFF: all states EXCEPT Arkansas, Delaware, Louisiana, Montana, South Carolina",
    "news": "OFF",
    "billing": "OFF",
-   "price": "SEC code SOPF",
+   "price": "SEC price from a discount site",
    "rules": "SEC"
   },
   "sources": [
@@ -2800,7 +2800,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/ftmo-futures/accounts",
     "checked": "2026-12-28"
    }
@@ -2843,7 +2843,7 @@
   "us": "yes",
   "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
   "evidence": {
-   "bots": "SEC (SOPF + PropFirmMatch)",
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
    "us": "SEC",
    "rules": "OFF/SEC",
    "price": "SEC"
@@ -2860,7 +2860,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
     "checked": "2026-12-28"
    }
@@ -2902,7 +2902,7 @@
   "us": "yes",
   "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
   "evidence": {
-   "bots": "SEC (SOPF + PropFirmMatch)",
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
    "us": "SEC",
    "rules": "OFF/SEC",
    "price": "SEC"
@@ -2919,7 +2919,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
     "checked": "2026-12-28"
    }
@@ -2961,7 +2961,7 @@
   "us": "yes",
   "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
   "evidence": {
-   "bots": "SEC (SOPF + PropFirmMatch)",
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
    "us": "SEC",
    "rules": "OFF/SEC",
    "price": "SEC"
@@ -2978,7 +2978,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
     "checked": "2026-12-28"
    }
@@ -3020,7 +3020,7 @@
   "us": "yes",
   "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
   "evidence": {
-   "bots": "SEC (SOPF + PropFirmMatch)",
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
    "us": "SEC",
    "rules": "OFF/SEC",
    "price": "SEC"
@@ -3037,7 +3037,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
     "checked": "2026-12-28"
    }
@@ -3079,7 +3079,7 @@
   "us": "yes",
   "pays_note": "PropFirmMatch 4.7 but only 12 reviews",
   "evidence": {
-   "bots": "SEC (SOPF + PropFirmMatch)",
+   "bots": "SEC (SaveOnPropFirms + PropFirmMatch)",
    "us": "SEC",
    "rules": "OFF/SEC",
    "price": "SEC"
@@ -3096,7 +3096,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/daytraders/accounts",
     "checked": "2026-12-28"
    }
@@ -3427,7 +3427,7 @@
   "us": "yes",
   "pays_note": "3.9 Trustpilot; a March 2026 complaint of an unpaid closed funded account [SNIP]",
   "evidence": {
-   "bots": "CONFLICT: SOPF 'Allowed' vs H2T Funding 'prohibited' (support chat 2026-10-15)",
+   "bots": "CONFLICT: SaveOnPropFirms 'Allowed' vs H2T Funding 'prohibited' (support chat 2026-10-15)",
    "us": "SEC",
    "rules": "SEC",
    "price": "OFF code LTG"
@@ -3439,7 +3439,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/legends-trading/rules",
     "checked": "2026-12-28"
    },
@@ -3491,7 +3491,7 @@
   "us": "yes",
   "pays_note": "3.9 Trustpilot; a March 2026 complaint of an unpaid closed funded account [SNIP]",
   "evidence": {
-   "bots": "CONFLICT: SOPF 'Allowed' vs H2T Funding 'prohibited' (support chat 2026-10-15)",
+   "bots": "CONFLICT: SaveOnPropFirms 'Allowed' vs H2T Funding 'prohibited' (support chat 2026-10-15)",
    "us": "SEC",
    "rules": "SEC",
    "price": "OFF code LTG"
@@ -3503,7 +3503,7 @@
     "checked": "2026-12-28"
    },
    {
-    "t": "SOPF",
+    "t": "SaveOnPropFirms",
     "u": "https://saveonpropfirms.com/prop-firms/legends-trading/rules",
     "checked": "2026-12-28"
    },

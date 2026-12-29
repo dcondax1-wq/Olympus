@@ -1,5 +1,5 @@
 {
- "made": "2026-12-29T03:52:10+00:00",
+ "made": "2026-12-29T03:53:58+00:00",
  "note": "Account odds: our noise-area trades at 1 micro, HALF the edge taken away, days like 2025-26, one account, one year. three_ways holds as tested / half / no edge for both markets. Crypto rows: coin flips, no edge. Prices read on Dec 28.",
  "rows": [
   {
@@ -7,7 +7,7 @@
    "name": "Coinbase new customer: $100 gift card",
    "kind": "bitcoin",
    "price_usd": 250,
-   "fees_note": "$250 stays yours. About $4 to $10 of trading fees to buy and sell",
+   "fees_note": "About $4.50 to $6 to buy and sell back (0.9% to 1.2% each way, check the screen). The rest stays yours",
    "target_usd": null,
    "max_loss_usd": null,
    "bots": "no",
@@ -17,7 +17,7 @@
    "days_med": null,
    "back_per_dollar": null,
    "verdict": "best",
-   "why": "Only if you never had Coinbase. Join Finder free, open through its link by Jan 8, make the first trade one crypto buy of $250 or more within 15 days, keep the money there until Mar 22. You may sell back to dollars inside the account.",
+   "why": "Only if you never had Coinbase. The first trade must be crypto and at least $250 with fees. Bitcoin can fall while you hold it, so sell back to dollars right away. Nothing may leave until Mar 22. Finder is paid when people open accounts.",
    "source": [
     {
      "t": "Offer terms",
@@ -28,10 +28,23 @@
      "t": "Offer page",
      "u": "https://www.finder.com/cryptocurrency/finder-x-coinbase-reward-offer",
      "checked": "2026-12-28"
+    },
+    {
+     "t": "Fee report",
+     "u": "https://cryptodaily.co.uk/2026/09/coinbase-advanced-fees-usdc-vip-tiers",
+     "checked": "2026-12-28"
     }
    ],
    "sure_usd": 100,
-   "ends": "2027-01-08"
+   "ends": "2027-01-08",
+   "steps": [
+    "Join Finder free, with the same name and email you will use at Coinbase.",
+    "While logged in to Finder, open Coinbase through its own link by Jan 8.",
+    "Put in $260 in cash.",
+    "Within 15 days, make ONE first trade: buy $255 of Bitcoin, fees included. A smaller first trade loses the $100.",
+    "Sell all of it back to dollars inside Coinbase, minutes later.",
+    "Leave the dollars and the account alone until the gift card comes, by Mar 22."
+   ]
   },
   {
    "id": "webull-160",
@@ -48,7 +61,7 @@
    "days_med": null,
    "back_per_dollar": null,
    "verdict": "best",
-   "why": "Only if you never had Webull. Join through Finder, one first deposit of $1,000 settled by Jan 8, keep it there until Mar 10. A $100 deposit pays $20 instead. Webull adds small stock gifts (about $30, one source).",
+   "why": "Only if you had no Webull account in the last 20 years. One first deposit of $1,000, settled by Jan 8 ($100 pays $20). Do not use any other link or code. Nothing may leave until Mar 10. The terms say it cannot be combined with other Finder offers. Finder is paid when people open accounts.",
    "source": [
     {
      "t": "Offer terms",
@@ -57,14 +70,21 @@
     }
    ],
    "sure_usd": 160,
-   "ends": "2027-01-08"
+   "ends": "2027-01-08",
+   "steps": [
+    "Ask Finder first if you may take this and the Coinbase offer. The Webull terms say no combining.",
+    "Join Finder free, with the same name and email you will use at Webull.",
+    "While logged in to Finder, open Webull through its own link. No other link or code.",
+    "Send one deposit of $1,000 early enough to settle by Jan 8.",
+    "Leave it there until the gift card comes, by Mar 10."
+   ]
   },
   {
    "id": "lucid-flex-25k-dll",
    "name": "Lucid Flex 25K (with daily limit)",
    "kind": "futures prop",
    "price_usd": 53,
-   "fees_note": "One time, no activation. $76 list, $53 with code SOPF",
+   "fees_note": "One time, no activation. Normal price $76. $53 was seen on a discount site, check it at the Lucid checkout",
    "target_usd": 1250,
    "max_loss_usd": 1000,
    "bots": "yes",
@@ -137,7 +157,9 @@
       "back_per_dollar": 0.67
      }
     }
-   }
+   },
+   "list_usd": 76,
+   "back_per_dollar_at_list": 0.98
   },
   {
    "id": "hyrotrader-core-5k",
