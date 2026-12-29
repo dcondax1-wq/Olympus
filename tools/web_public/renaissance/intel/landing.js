@@ -2,7 +2,7 @@
 // data.html holds the ten 3D hubs, the Data room and the graph as plain links; this file puts the other rooms around them from registry.json.
 // Everything on screen is text from core.js metrics (source and age on each), never markup from data. Test hook: window.LANDING.
 import core, { AREAS } from './core.js?v=2';
-import { about } from './wall.js?v=2';
+import { about } from './wall.js?v=3';
 const { h, icon, fmt, prefs } = core, $ = (s) => document.getElementById(s);
 const L = window.LANDING = { ready: false, view: '', hubs: 0, brief: 0, err: '' };
 const VIEWS = [['gallery', 'Hubs'], ['mine', 'Mine'], ['executive', 'Executive'], ['compact', 'Compact'], ['activity', 'Activity'], ['map', 'Map'], ['arrange', 'Arrange']];
@@ -84,7 +84,7 @@ async function gallery() {
     let sec = $(`cat-${cat.id}`);
     if (!sec) sec = h('section', { class: 'lx-cat hs-sec', id: `cat-${cat.id}` }, h('div', { class: 'ix lx-body', id: `cat-${cat.id}-b` }));
     if (!sec.querySelector('.lx-head')) { const old = sec.querySelector('[data-old-head]'); if (old) old.remove(); sec.prepend(head(cat)); sec.dataset.layout = cat.layout; paint(sec, cat); }
-    sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', cat.name); sec.toggleAttribute('data-shut', shut(cat.id)); hall.append(sec);
+    sec.removeAttribute('aria-labelledby'); sec.setAttribute('aria-label', cat.name); sec.toggleAttribute('data-shut', shut(cat.id)); hall.append(sec); if (cat.id === 'market') { const r = $('lxRooms') || h('div', { class: 'ix lx-rooms', id: 'lxRooms' }, h('h2', { text: 'Your own numbers' }), h('p', { text: 'The bots, the business and the site itself' })); hall.append(r); }
   }
   films();
   for (const cat of cats()) if (cat.id !== 'market') { if (shut(cat.id)) await peekRoom(cat, $(`cat-${cat.id}`)); else await fill(cat); }
@@ -94,7 +94,7 @@ function films() { const o = prefs.get('order').market; if (!o) return; const ul
 
 /* ---------------------------------------------------------------- favorites and the last places, one quiet line */
 function yours() {
-  const box = $('lxYours'), fav = prefs.get('fav').map(by).filter(Boolean), rec = prefs.get('recent').map((r) => by(r.id)).filter((x) => x && !fav.includes(x)).slice(0, 5);
+  const box = $('lxYours'), fav = prefs.get('fav').map(by).filter((x) => x && !about(x.id)), rec = prefs.get('recent').map((r) => by(r.id)).filter((x) => x && !fav.includes(x) && !about(x.id)).slice(0, 5);   // the hubs of the wall have their own strip at the top (wall.js)
   box.hidden = !(fav.length + rec.length) || (view !== 'gallery' && view !== 'mine');
   box.replaceChildren(h('div', { class: 'ix-chips' }, fav.map((x) => h('a', { class: 'ix-chip lx-fav', href: core.hubHref(x) }, icon('star'), x.name)), rec.map((x) => h('a', { class: 'ix-chip', href: core.hubHref(x), text: x.name }))));
 }

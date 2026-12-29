@@ -24,7 +24,7 @@ html[data-hs] .dt-page .hs-hero[data-film]::after { opacity: 1; transition: none
 .dt-page .hs-view canvas.is-on { opacity: 1; }
 .dt-page .hs-top { z-index: 1; pointer-events: none; gap: 4px; --thm-ink: white; --thm-line: transparent; --thm-bg: transparent; }
 .dt-page .hs-top a, .dt-page .hs-top .thm-slot { pointer-events: auto; }
-.dt-ask { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.dt-ask { padding: 0; border: 0; background: none; color: inherit; cursor: pointer; pointer-events: auto; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
 .dt-page .hs-say { z-index: 1; bottom: 4px; pointer-events: none; }
 .dt-what-is { position: absolute; z-index: 1; top: calc(env(safe-area-inset-top, 0px) + 58px); left: var(--hs-gut); font-size: 14px; line-height: 20px; color: color-mix(in srgb, white 80%, black); pointer-events: none; }
 .dt-open930 { position: absolute; left: calc(48.5% + 1px); top: -26px; font-size: 13px; line-height: 18px; color: color-mix(in srgb, white 80%, black); }   /* at the foot of the front thread's 9:30 AM crest: x comes from data-field.js at() */
@@ -140,3 +140,6 @@ html[data-hs] .dt-page .hs-hero[data-film]::after { opacity: 1; transition: none
   .dt-page .dt-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) { .dt-page .hs-view canvas { transition: none; } }
+/* a phone: the field is shorter, so what is worth a look now stands on the first screen with it (12-28) */
+@media (max-width: 699px) { html[data-hs="data"] body[data-tab="today"] .dt-page .hs-hero { height: clamp(410px, 52svh, 470px); } .dt-page .dt-words { min-height: 118px; }
+  .dt-what-is { text-shadow: 0 0 6px black, 0 0 12px black, 0 0 18px black; } }

@@ -4,12 +4,12 @@
 // "Flip through" (one hub at a time, full screen, the real 3D view running), and on a computer the real view inside the tile while the mouse
 // rests on it. Text only, never markup from data. The ten plain links in data.html stay for a phone without a script. Test hook: window.WALL.
 import core from './core.js?v=2';
-import { etNow, three, reason, nextUp, isNew, ahead, clock } from './today3.js?v=1';
+import { etNow, three, reason, nextUp, isNew, ahead, clock, nice } from './today3.js?v=1';
 const { h, icon, prefs } = core, $ = (s) => document.getElementById(s), here = (rel) => new URL(rel, document.baseURI).href;
 const W = window.WALL = { ready: false, hubs: 0, three: [], shelf: '', err: '', live: 0 };
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || (window.OlyPerf && window.OlyPerf.tier === 'off');
 const NS = 'http://www.w3.org/2000/svg', svg = (tag, a) => { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
-let wall = null, now = etNow(), pick = '', redraw = () => {};
+let wall = null, now = etNow(), old = '', pick = '', redraw = () => {};
 
 /* ---------------------------------------------------------------- pieces */
 const seen = () => (prefs.get('wall') || {});
@@ -39,7 +39,33 @@ function tile(x) {
   if (x.spark && x.img) pic.append(spark(x.spark));
   if (isNew(x, now) && !seen()[x.id] && wall.hubs.filter((y) => isNew(y, now)).length * 3 < wall.hubs.length)   // when most of the wall is new, the word says nothing; the picker still lists them
     pic.append(h('em', { class: 'wl-new', text: 'New' })); else if (changed(x)) pic.append(h('em', { class: 'wl-new', text: 'Changed' }));
+  if (waits(x)) pic.append(mark());
   peek(a, pic, x); return paint(h('li', {}, a, star(x)), x);
+}
+
+/* ---------------------------------------------------------------- old NQ bars: said once, a small clock on the hubs that wait for them */
+// the hubs that speak about the newest NQ sessions; those built on years of bars are as true as ever, so they carry no mark
+const BARS = ['terrain', 'liquidity', 'magnets', 'river', 'twins', 'dataroom', 'mood', 'web', 'dollar', 'cryptopulse'];
+/** the last day with NQ bars when at least two weekdays went by without any, else '' (pure, tested) */
+export function oldBars(w, day) {
+  const last = ((w.hubs || []).find((x) => x.id === 'terrain') || {}).d; if (!last || !day) return '';
+  let n = 0; for (let t = Date.parse(last + 'T12:00:00Z') + 864e5; t < Date.parse(day + 'T12:00:00Z'); t += 864e5) if (new Date(t).getUTCDay() % 6) n++; return n >= 2 ? last : '';
+}
+const waits = (x) => !!old && BARS.includes(x.id) && !!x.d && x.d <= old, mark = () => h('em', { class: 'wl-wait' }, dial(), h('span', { text: 'Waits for new bars' }));
+const dial = () => { const s = svg('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true' }); s.append(svg('circle', { cx: 12, cy: 12, r: 8.5 }), svg('path', { d: 'M12 7.5V12l3 2' })); return s; };
+function drawOld() {
+  old = oldBars(wall, now.day); const n = wall.hubs.filter(waits).length; W.old = old ? [old, n] : null;
+  for (const p of document.querySelectorAll('[data-old]')) { p.hidden = !old; if (old) p.replaceChildren(dial(), h('span', { text: `Waiting for the trading PC: NQ bars end ${nice(old)}. The ${n} hubs with this clock catch up when it is back on` })); }
+}
+
+/* ---------------------------------------------------------------- the door on Today: what he starred or opened last, then every topic */
+const recent = () => { const fav = prefs.get('fav'); return prefs.get('recent').map((r) => wall.hubs.find((x) => x.id === r.id)).filter((x) => x && !fav.includes(x.id)); };
+const small = (x) => paint(h('li', {}, h('a', { class: 'dt-mini', href: here(x.href), 'data-id': x.id, onclick: () => opened(x.id) }, picture(x), h('b', { text: x.name }))), x);
+function door() {
+  const box = $('dtMine'); if (!box) return; const fav = prefs.get('fav').map((id) => wall.hubs.find((x) => x.id === id)).filter(Boolean), rec = recent().slice(0, Math.max(0, 8 - fav.length)), row = (t, l) => (l.length ? [h('h2', { text: t }), h('ul', {}, l.map(small))] : []);
+  box.replaceChildren(...row('Your favorites', fav), ...row('Opened last', rec)); box.hidden = !box.children.length;
+  $('dtTopics').replaceChildren(...wall.shelves.map((s) => { const l = shelfOf(s.id), x = l.find((y) => y.img) || l[0]; return paint(h('li', {}, h('button', { type: 'button', class: 'dt-topic', 'data-s': s.id, onclick: () => { window.DTAB.go('hubs', true); choose(s.id, true); } }, picture(x), h('b', { text: s.name }), h('small', { text: `${l.length} hubs` }))), x); }));
+  $('dtDoor').hidden = false;
 }
 
 /* ---------------------------------------------------------------- the real 3D view of a hub, in a box: chrome off, touches pass through */
@@ -68,7 +94,7 @@ function peek(a, pic, x) {
 function drawThree() {
   const box = $('wlThree'); if (!box) return; const list = three(wall, now, seen()); W.three = list.map((x) => [x.hub.id, x.kind, x.why, x.s]);
   $('wlThreeL').replaceChildren(...list.map((x, i) => { const pic = picture(x.hub, !i), a = h('a', { class: 'wl-day', href: here(x.hub.href), 'data-id': x.hub.id, 'data-kind': x.kind, onclick: () => opened(x.hub.id) }, pic, h('span', { class: 'wl-day-t' }, h('b', { text: x.why }), h('small', { text: x.hub.name }))); peek(a, pic, x.hub); return paint(h('li', {}, a), x.hub); }));
-  $('wlWhy').textContent = `Picked from ${wall.hubs.length} hubs: what is coming, what is out of its usual range, what this hour is for`; box.hidden = false;
+  $('wlWhy').textContent = `Picked from ${wall.hubs.length} hubs: what is coming, or out of its usual range`; box.hidden = false;
   const next = $('dtNext'); if (next && list.some((x) => x.hub.id === 'calendar')) next.hidden = true;                                       // the clock is already up there
 }
 
@@ -86,7 +112,7 @@ function shelf(id, name, line, list, whole) {
 }
 function mine() {   // favorites first, there only when he has some
   const at = $('wlShelves'), old = at.querySelector('[data-s="fav"]'), fav = prefs.get('fav').map((id) => wall.hubs.find((x) => x.id === id)).filter(Boolean);
-  if (old) old.remove(); if (fav.length && !pick) at.prepend(shelf('fav', 'Your favorites', '', fav)); options();
+  if (old) old.remove(); if (fav.length && !pick) at.prepend(shelf('fav', 'Your favorites', '', fav)); door(); options();
 }
 function options() {
   const s = $('wlChips'), fav = prefs.get('fav').filter((id) => wall.hubs.some((x) => x.id === id)).length, fresh = wall.hubs.filter((x) => isNew(x, now)).length, moved = wall.hubs.filter(changed).length, o = [['', 'All']];
@@ -133,14 +159,15 @@ export const about = (id) => { const x = wall && wall.hubs.find((y) => y.id === 
 
 async function start() {
   wall = await core.json('nq/hubs/wall.json'); if (!wall || !wall.hubs || !wall.hubs.length) { document.body.removeAttribute('data-wall'); W.ready = true; return; }                  // no file: the plain links stay
-  W.hubs = wall.hubs.length; drawThree(); drawSoon(); choose('');
-  const tab = window.DTAB; $('dtTabN').textContent = String(wall.hubs.length); $('dtAllN').textContent = `${wall.hubs.length} hubs on one page`; $('dtAll').hidden = false; $('dtAll').addEventListener('click', () => tab.go('hubs', true));
+  W.hubs = wall.hubs.length; drawOld(); drawThree(); drawSoon(); choose('');
+  const tab = window.DTAB; $('dtTabN').textContent = String(wall.hubs.length); $('dtAllN').textContent = `${wall.hubs.length} pictures on one page`; $('dtAll').hidden = false; $('dtAll').addEventListener('click', () => tab.go('hubs', true));
+  for (const b of ['dtSeek', 'dtAsk']) $(b).addEventListener('click', () => { tab.go('hubs', true); $('lxQ').focus(); });
   if (tab && tab.pick) choose(tab.pick); $('wlFlip').addEventListener('click', () => flip());
   $('wlTop').hidden = false; document.body.setAttribute('data-wall', '');   // set again: a slow network may have brought the plain links back
   core.on('prefs', () => { for (const b of document.querySelectorAll('.wl-star')) b.setAttribute('aria-pressed', prefs.isFav(b.dataset.id)); });
   if (tab && tab.y) { const y = tab.y, put = () => scrollTo({ top: y, behavior: 'instant' }); requestAnimationFrame(put); setTimeout(() => { if (Math.abs(scrollY - y) > 4 && !W.moved) put(); }, 400); addEventListener('touchstart', () => { W.moved = 1; }, { once: true, passive: true }); }   // back from a hub: the same spot
   addEventListener('pagehide', stopLive); document.addEventListener('visibilitychange', () => { if (document.hidden) stopLive(); });
-  addEventListener('pageshow', (e) => { if (e.persisted) { now = etNow(); drawThree(); drawSoon(); choose(pick); } });                                  // back from a hub: the clock moved, what he opened steps back
+  addEventListener('pageshow', (e) => { if (e.persisted) { now = etNow(); drawOld(); drawThree(); drawSoon(); choose(pick); } });                                  // back from a hub: the clock moved, what he opened steps back
   if (new URLSearchParams(location.search).get('flip') != null) flip(new URLSearchParams(location.search).get('flip')); W.ready = true;
 }
 W.start = start().catch((e) => { document.body.removeAttribute('data-wall'); W.err = String(e && e.stack || e); W.ready = true; });
