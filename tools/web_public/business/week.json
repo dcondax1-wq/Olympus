@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-29 02:30 ET",
+ "built": "2026-12-29 05:58 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-28",
@@ -191,16 +191,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 200,
+  "n": 142,
   "items": [
-   "Versions for the call sheet landing",
-   "Agency tab: paste or pick the call sheet on the iPhone, today.txt from the bot, rough area instead...",
-   "Agency: no wind speeds in the reason to call, plain area name instead of home",
-   "Versions for the second Agency landing",
-   "Agency tab, round two: the house is there from the first blink, report and pictures of every state",
-   "Agency tab, round two: shop names no longer cut, sky without streaks on small phones, tidy sideways",
-   "Agency tab, round two: every picture final, stills made from the same film",
-   "Agency tab, round two: final phone pictures, navy evening, recipe of the film saved"
+   "Money soon hub: correct the paid-shifts row ($700 guess, no shift seen yet)",
+   "Kalshi paper clock 2026-12-29 AM: settled",
+   "Kalshi cloud paper: 2026-12-29 (30 live-leg bets +$16.08; all legs 51 bets +$6.04)",
+   "Kalshi paper clock 2026-12-29 AM: bet placed, settles 05:30 ET",
+   "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
+   "vault: rebuilt for this landing (tools/obsidian_brain.py)",
+   "Site data after the call sheet publish (v458)",
+   "Versions for the call sheet landing"
   ]
  },
  "next": {
