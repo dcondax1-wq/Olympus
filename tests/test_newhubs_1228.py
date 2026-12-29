@@ -87,6 +87,9 @@ def static():
             t = open(os.path.join(WEB, *f.split("/")), encoding="utf-8").read()
             hit = C.PLACE.search(t) or (h == "smallacct" and S.CODES.search(t)) or S.SHOPS.search(t) or re.search(r"\bw(30|60)\b|weighed\(|do everything|all of them by day", t, re.I)
             check(f + ": no place, no discount code, no total", not hit, hit and hit[0])
+    for h in ("btcclock", "metals", "cash", "smallacct"):
+        t = "".join(open(os.path.join(WEB, *f.split("/")), encoding="utf-8").read() for f in ("nq/hubs/%s.json" % h, "renaissance/hubs/%s.html" % h, "renaissance/hubs/s_%s.js" % h))
+        check(h + ": none of the four known discount codes", not re.search(r"\b(SOPF|CLUB|SALE60|FN)\b", t))
     j = json.load(open(os.path.join(WEB, "nq", "hubs", "smallacct.json"), encoding="utf-8"))
     check("smallacct: Lucid stands at its normal price and its coin is not full", [(r["cost"], r["back"]["half"] < 1) for r in j["rows"] if r["id"].startswith("lucid")] == [(76, True)])
     night = open(os.path.join(ROOT, "tools", "hubs", "nightly.py"), encoding="utf-8").read()

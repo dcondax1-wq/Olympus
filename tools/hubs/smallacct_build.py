@@ -71,7 +71,7 @@ def coin(r: dict, facts: list) -> dict:
     n = r["price_usd"] if r["id"] in OURS else normal(r, facts)
     cost = n or r["price_usd"]                                       # the same money comes back; it is divided by the normal price
     g = lambda k: {e: w[e][k] for e in ("full", "half", "none")}  # noqa: E731
-    kind = "the price paid here, normally more" if r["id"] in OURS else "normal price" if n else "normal price not known"
+    kind = "seen at checkout, normally more" if r["id"] in OURS else "normal price" if n else "normal price not known"
     return {**base(r), "short": SHORT.get(r["id"], r["name"]), "cost": cost, "price": kind, "back": {e: round(v * r["price_usd"] / cost, 2) for e, v in g("back_per_dollar").items()},
             "pass": g("pass_pct"), "paid": g("first_payout_pct"), "days": r["days_med"]}
 
@@ -110,11 +110,11 @@ def build(src: dict, facts: list, today: str) -> dict:
     own = [side(r) for r in rest if r["id"] not in done]
     t, half = coins[0], sum(r["back"]["half"] >= 1 for r in coins)
     lose = 100 - round(t["paid"]["half"])
-    one = "No new account until one is lost. Even the best one %s at half our edge, and about %d in 100 lose the whole fee." % ("only breaks even" if 0.9 <= t["back"]["half"] < 1.15 else "pays a little" if t["back"]["half"] >= 1.15 else "loses", lose)
+    one = "No small account is worth buying now. Even the best one %s at half our edge, and about %d in 100 lose the whole fee." % ("only breaks even" if 0.9 <= t["back"]["half"] < 1.15 else "pays a little" if t["back"]["half"] >= 1.15 else "loses", lose)
     worth = [r for r in coins if r["back"]["half"] >= 1]
-    means = "None of these is worth buying now. "
+    means = "No new account until one is lost: that is the house rule. "
     if worth and all(r["id"] in OURS for r in worth):
-        means += "At normal prices every one gives back less than it costs. Only the MFFU Builder at the price paid here comes out a little ahead, and that is within the error of the test. "
+        means += "At normal prices every one gives back less than it costs. Only the MFFU Builder at the price seen at checkout comes out a little ahead, and that is within the error of the test. "
     else:
         means += "%d of %d give back more than they cost at half our edge, and that is within the error of the test. " % (half, len(coins))
     means += "With no edge left every one of them loses."
@@ -126,7 +126,7 @@ def build(src: dict, facts: list, today: str) -> dict:
     d = {"id": "smallacct", "asof": min(checked), "made": src.get("made", "")[:10], "one": one, "means": means, "pay": half, "lose": lose, "rows": coins,
             "more": [g for g in ({"t": "Surer money, one time only", "rows": offers}, {"t": "Your own money, Bitcoin and contests", "rows": own},
                                  {"t": "Crypto accounts: a warning", "note": "We have no Bitcoin rule that wins, so these were tried with coin flips only. A firm that sells below what luck alone costs has to refuse payouts or run out of money.", "rows": crypto}) if g["rows"]],
-            "source": "Each firm's own rules and price page, opened by hand. Odds: our noise-area trades at 1 micro, days like 2025 and 2026, one account for one year, 5,000 tries, fees counted. Half the edge is a careful guess, not a measurement. Normal prices, except the two MFFU Builder rows: those are at the price really paid"}
+            "source": "Each firm's own rules and price page, opened by hand. Odds: our noise-area trades at 1 micro, days like 2025 and 2026, one account for one year, 5,000 tries, fees counted. Half the edge is a careful guess, not a measurement. Normal prices, except the two MFFU Builder rows: those are at the price seen at checkout"}
     hit = CODES.search(json.dumps(d))
     if hit:
         raise ValueError("a discount code is in the text (%s)" % hit[0])
