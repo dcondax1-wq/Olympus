@@ -1,0 +1,128 @@
+{
+ "days": 1053,
+ "first": "2021-10-18",
+ "last": "2025-12-26",
+ "verdict": "FAIL",
+ "marks": {
+  "money": false,
+  "three_of_four_years": false,
+  "beats_random": false
+ },
+ "p_money": 0.6274686265686715,
+ "p_random": 0.4305784710764462,
+ "random_mean": -1544,
+ "table": {
+  "all": {
+   "n": 726,
+   "days": 1053,
+   "week": 3.4,
+   "win": 12,
+   "pf": 0.95,
+   "net": -1054.24,
+   "month": -21.02,
+   "a_trade": -1.45,
+   "drop": 3565,
+   "losing_months": "29/51"
+  },
+  "2021": {
+   "n": 39,
+   "days": 52,
+   "week": 3.8,
+   "win": 10,
+   "pf": 0.45,
+   "net": -773.6,
+   "month": -312.42,
+   "a_trade": -19.84,
+   "drop": 1097,
+   "losing_months": "2/3"
+  },
+  "2022": {
+   "n": 170,
+   "days": 249,
+   "week": 3.4,
+   "win": 13,
+   "pf": 1.33,
+   "net": 1822.42,
+   "month": 153.7,
+   "a_trade": 10.72,
+   "drop": 1083,
+   "losing_months": "4/12"
+  },
+  "2023": {
+   "n": 176,
+   "days": 254,
+   "week": 3.5,
+   "win": 11,
+   "pf": 0.56,
+   "net": -2320.16,
+   "month": -191.82,
+   "a_trade": -13.18,
+   "drop": 2471,
+   "losing_months": "9/12"
+  },
+  "2024": {
+   "n": 180,
+   "days": 255,
+   "week": 3.5,
+   "win": 17,
+   "pf": 1.52,
+   "net": 2458.24,
+   "month": 202.44,
+   "a_trade": 13.66,
+   "drop": 821,
+   "losing_months": "5/12"
+  },
+  "2025": {
+   "n": 161,
+   "days": 243,
+   "week": 3.3,
+   "win": 9,
+   "pf": 0.64,
+   "net": -2241.14,
+   "month": -193.68,
+   "a_trade": -13.92,
+   "drop": 3565,
+   "losing_months": "9/12"
+  }
+ },
+ "by_year": {
+  "2022": 1822.42,
+  "2023": -2320.16,
+  "2024": 2458.24,
+  "2025": -2241.14
+ },
+ "without_10_best": -5974,
+ "worst_fills": -3173,
+ "one_minute_late": -2523,
+ "five_minute": {
+  "n": 495,
+  "days": 1053,
+  "week": 2.4,
+  "win": 17,
+  "pf": 0.97,
+  "net": -597.7,
+  "month": -11.92,
+  "a_trade": -1.21,
+  "drop": 3524,
+  "losing_months": "30/51"
+ },
+ "p_better_than_5m": 0.5648217589120544,
+ "exits": {
+  "BE": 250,
+  "CUT_T15": 130,
+  "EOD": 38,
+  "STOP": 249,
+  "TARGET": 59
+ },
+ "gate": {
+  "sessions": 1053,
+  "of": 1084,
+  "cover": 0.971,
+  "days_2026": 169,
+  "trades_ours": 104,
+  "trades_outside": 104,
+  "same": 0.942,
+  "usd_ours": 5865,
+  "usd_outside": 5850
+ }
+}

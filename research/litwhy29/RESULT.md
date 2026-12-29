@@ -37,7 +37,21 @@ Partly. Quarters with a bigger daily range did better (link 0.62, luck 0.003), b
 ## What it means
 1. The entry has been polished for months. The entry is not where the money is.
 2. Nothing here is a filter or a new rule, and none is proposed.
-3. Decided by real 2021-25 minutes only: exam B (`research/night1228/oldyears/exam_b.py`) on the owner's own export.
+3. Decided by real 2021-25 minutes (read below): exam B (`research/night1228/oldyears/exam_b.py`) on the owner's own export.
 4. Big gap + first-hour break made money in 2021-25 as well as in 2026 (`research/litcombo29`), so they stand ahead of LIT for the practice slot.
 
-Files: `PREREG.md` (before the run), `run.py`, `results.json`; `extra.py`, `extra.json` (after it: twins for 2021-25, 300 fresh versions). About 134 + 657 trades looked at, 0 versions of LIT tried.
+## Answer on real 1-minute prices, 2021-25: FAIL (12-29 12:00 PM ET, `PREREG_OUTSIDE.md` first, one reading)
+Owner said yes to one free outside NQ file, private, for this question only. Check first: on 169 days of 2026 it gives the same result as our own minutes ($5,850 against $5,865, 98 of 104 trades identical). It covers 1,053 of 1,084 sessions of Oct 2021 - Dec 2025.
+| 1 MNQ, real fills | Trades | Net | Up months |
+|---|---|---|---|
+| 2022 | 170 | +$1,822 | 8 of 12 |
+| 2023 | 176 | -$2,320 | 3 of 12 |
+| 2024 | 180 | +$2,458 | 7 of 12 |
+| 2025 | 161 | -$2,241 | 3 of 12 |
+| **All, Oct 2021 - Dec 2025** | **726** | **-$1,054, about -$21 a month** | 22 of 51 |
+- Profit factor 0.95, worst drop $3,565, 12% of trades win, $5,974 lost without the ten best trades. Entering one minute later: -$2,523.
+- Money above zero: luck 63%. Better than random twins: luck 43%. The 1-minute entry is not better than the 5-minute one over these years (-$598).
+- So 2026 (+$6,305) was a good year for it, not proof. **LIT as it runs has no proven edge; it stays off.** The hint from the made-up minutes (-$100 a month) was too dark, the hope of +$220 was wrong too.
+- The poster of the file names no origin, so exam B on the owner's own export can still confirm it. No change of any rule is proposed.
+
+Files: `PREREG.md` (before the run), `run.py`, `results.json`; `extra.py`, `extra.json` (after it: twins for 2021-25, 300 fresh versions); `PREREG_OUTSIDE.md`, `outside.py`, `outside.json` (totals only, the file itself is private). About 134 + 657 trades looked at, 0 versions of LIT tried.

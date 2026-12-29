@@ -1,4 +1,4 @@
-# LIT on a free outside 1-minute file, Oct 2021 - Dec 2025 (fixed 2026-12-29 11:58 AM ET, before the file was opened)
+# LIT on a free outside 1-minute file, Oct 2021 - Dec 2025 (fixed 2026-12-29 11:53 AM ET, before the file was opened)
 
 **Owner's yes, 12-29 ~11:50 AM ET:** "Yes, use that file" (NQ 1-minute bars from a public Hugging Face set; the poster names no origin and no terms). It covers this file, for judging LIT, privately. The file and anything it could be rebuilt from never enter this repo; only totals do.
 
