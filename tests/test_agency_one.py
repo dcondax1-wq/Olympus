@@ -37,7 +37,7 @@ def static():
     says = json.dumps(CFG)
     check("a. no price is typed into the words: they come from the offer (only the price of a roof is a figure from outside)", set(re.findall(r"\$[\d,]+", says)) == {"$14,000"}, re.findall(r"\$[\d,]+", says))
     kit = json.loads(AK.read(os.path.join(AK.ROOT, "agency", "roofing_kit.json")))
-    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.replace(" with {agency}", "").replace("{home}", CFG["home"]).lower()).strip()
+    plain = lambda t: re.sub(r"[^a-z0-9$]+", " ", t.replace(" with {agency}", "").replace("{home}", CFG["area_town"]).lower()).strip()
     mine = {k: plain(" ".join([CFG["say"]["hello"], CFG["say"]["fact"][k], CFG["say"]["look"]])) for k in ("none", "down", "weak")}
     check("a. the words, the price and the three tries are the sales kit's (agency/roofing_kit.json; the agency name stays out until he picks one)", mine == {x["id"]: plain(x["say"]) for x in kit["openers"]}
           and [kit["offer"][k] for k in ("setup", "monthly", "min_months")] == [o["setup"], o["monthly"], o["min_months"]] and kit["rules"]["try_days"] == CFG["try_days"] and kit["rules"]["per_day"] == CFG["day_goal"]
@@ -145,7 +145,8 @@ def core():
     check("b. the numbers are counted from the log", o["nums"] == {"today": 3, "calls": 4, "talked": 2, "show": 1, "clients": 0} and o["late"] == "1/0" and o["logjunk"] == [0, 0, 1], (o["nums"], o["late"], o["logjunk"]))
     check("b. the roof: a shingle a call, 200 reach the ridge, then the next roof; a client finishes it", o["roof"] == ["0/0/0", "4/3/0", "200/200/1", "1/1/0", "200/200/1", "1/0/0"], o["roof"])
     check("b. the calls that said \"show me\" are the lit shingles", o["lit"] == ["1", 0], o["lit"])
-    check("b. the weather, only when it matters to a roofer", [w[:22] for w in o["wx"]] == ["It's raining, so they ", "It's snowing, so they ", "Gusts hit 52 mph yeste", "Gusts to 48 mph on Thu", "Rain tomorrow, so they", "Snow on Thursday, so t", ""] and o["sky"] == "10,01,00" and o["nowx"] == ["", ""], (o["wx"], o["sky"], o["nowx"]))
+    check("b. no wind speed on the page: the forecast service said 62 mph on 12-28 where the airport measured about 37", "mph" not in json.dumps(CFG))
+    check("b. the weather, only when it matters to a roofer", [w[:22] for w in o["wx"]] == ["It's raining, so they ", "It's snowing, so they ", "It was windy yesterday", "Strong wind is forecas", "Rain tomorrow, so they", "Snow on Thursday, so t", ""] and o["sky"] == "10,01,00" and o["nowx"] == ["", ""], (o["wx"], o["sky"], o["nowx"]))
     check("b. the reason is two facts at most, and never empty", o["why"][0] == "Their website does not open. Winter is slow for roofers, so they have time to talk." and "raining" in o["why"][1] and "leaks" in o["why"][2] and "try 2 of 3" in o["why"][7] and o["why"][8].startswith("Saw a tarp on their van. ") and all(w and w[0].isupper() and w.endswith(".") and "undefined" not in w and "{" not in w and "  " not in w for w in o["why"]), o["why"])
     check("b. what he says has no blank in it and says it is a sales call", all("{" not in w and "undefined" not in w and "  " not in w for w in o["words"]) and "sales call" in o["words"][0] and "[your name]" in o["words"][6] and "Sam" in o["words"][0] and "too small to read" in o["words"][7], o["words"])
     need = {f"${off['setup']}", f"${off['setup'] // 2}", f"${m}", f"${off['setup'] + off['min_months'] * m:,}", f"${off['setup'] + 12 * m:,}", "$14,000"}

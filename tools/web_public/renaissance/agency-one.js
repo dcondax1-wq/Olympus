@@ -95,7 +95,7 @@ function paint(from) { think(); paintShop(from); paintRest(); paintRoof(); }
 // ---------------------------------------------------------------------------------------------- one call
 const me = () => C.str(get('agency.one.me'), 30);
 const phone = (p) => `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}`;
-const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${s.name} ${s.town || S.cfg.home} MD`);
+const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${s.name} ${s.town || S.cfg.area_town} MD`);
 const samplePage = () => new URL(`../agency/demos/${S.cfg.sample.id}/`, location.href).href;
 function link(text, href, o = {}) { const a = el('a', 'hs-btn', text); a.href = href; if (o.main) a.dataset.main = ''; if (o.out) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }
 function sheet(s, practice) {

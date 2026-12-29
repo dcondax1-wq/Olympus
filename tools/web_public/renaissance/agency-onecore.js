@@ -160,7 +160,7 @@ export const where = (shop) => [shop.town, shop.miles > 1 ? shop.miles + ' miles
 /** the blanks in his words: the prices, the next day he can stop by, the day he calls again. fact = the one thing he saw on their weak website */
 export function blanks(cfg, me, today, fact) {
   const o = cfg.offer, near = (d) => { const w = dayWord(d, today); return w === 'tomorrow' ? w : dayName(d); };
-  return { me: me || '[your name]', home: cfg.home, setup: usd(o.setup), half: usd(o.setup / 2), monthly: usd(o.monthly), cost: usd(o.setup + o.min_months * o.monthly), year: usd(o.setup + 12 * o.monthly), visit: near(plusWork(today, 1)), day: near(plusWork(today, 2)), fact: fact || '[what you saw]' };
+  return { me: me || '[your name]', home: cfg.area_town, setup: usd(o.setup), half: usd(o.setup / 2), monthly: usd(o.monthly), cost: usd(o.setup + o.min_months * o.monthly), year: usd(o.setup + 12 * o.monthly), visit: near(plusWork(today, 1)), day: near(plusWork(today, 2)), fact: fact || '[what you saw]' };
 }
 /** what he reads out, in short paragraphs */
 export function opener(shop, st, cfg, v) {
