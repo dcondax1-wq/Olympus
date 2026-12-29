@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-29 02:17 ET",
+ "built": "2026-12-29 02:30 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-28",
@@ -193,14 +193,14 @@
  "changes": {
   "n": 200,
   "items": [
+   "Versions for the call sheet landing",
+   "Agency tab: paste or pick the call sheet on the iPhone, today.txt from the bot, rough area instead...",
    "Agency: no wind speeds in the reason to call, plain area name instead of home",
    "Versions for the second Agency landing",
    "Agency tab, round two: the house is there from the first blink, report and pictures of every state",
    "Agency tab, round two: shop names no longer cut, sky without streaks on small phones, tidy sideways",
    "Agency tab, round two: every picture final, stills made from the same film",
-   "Agency tab, round two: final phone pictures, navy evening, recipe of the film saved",
-   "Agency tab, round two: the house is film now, rendered by us and painted onto the live 3D roof",
-   "Agency tab, round two: works sideways, the house comes back after the phone took the drawing away"
+   "Agency tab, round two: final phone pictures, navy evening, recipe of the film saved"
   ]
  },
  "next": {
