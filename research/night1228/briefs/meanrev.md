@@ -1,0 +1,3 @@
+# Lane meanrev
+
+MEAN REVERSION, textbook forms only (docs/TESTED_AND_REJECTED.md rejected 'mean reversion at extremes' in a LIT context; test these as their own strategies): Connors RSI(2) <10 buy above 200-day MA on daily NQ/ES, internal bar strength (IBS) < 0.2, double-7s, gap fade / overnight gap fill on RTH open, VWAP 2-sigma band reversion intraday, Dalton 80% rule (open outside yesterday's value area then back in), prior-day high/low fade. Measure trades/week and both periods. Read research/foundry/revert, s-dailyrev, s-vwap, auction first. MFFU accounts must be flat by the close: say which rules hold overnight and so cannot run there.

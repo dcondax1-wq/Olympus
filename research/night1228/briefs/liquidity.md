@@ -1,0 +1,3 @@
+# Lane liquidity
+
+LIQUIDITY / ICT BASICS, BROAD AND SIMPLE (this is the owner's own style; LIT is the over-refined version): sweeps of previous day high/low, Asia (18:00-00:00 ET) and London (02:00-05:00 ET) session high/low, overnight high/low and equal highs/lows, entered on a simple 1m/5m market-structure shift back inside, stop 1 tick beyond the sweep extreme, fixed 1.5R / 2R / opposite-liquidity targets, one or two trades a day, no extra filters. Compare head to head with LIT (engine/lit.py) on the same data. Goal: the same idea at 4-8 trades a week, still profitable in both periods. Read research/foundry/ict, s-litfilters, s-litfresh first.
