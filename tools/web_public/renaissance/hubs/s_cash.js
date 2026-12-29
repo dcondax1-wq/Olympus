@@ -99,7 +99,7 @@ const hub = {
     ctx.scrub({ walk: true, label: 'Days from now', n: 61, value: 60, fmt: (k) => 'Day ' + k + ' · ' + $(weighed(d, k)), on: (k) => { D0 = k; amount(); if (ctx.redraw) ctx.redraw(); } });
     const M = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3(), po = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     return filmed({
-      scene, camera, target: new THREE.Vector3(0, P ? 1.6 : 1.45, 0.4), tags, passes: [new Grade({ exposure: 1.45, vignette: 0.3 })], frame: P ? { w: half + 1.25, h: 4.25 } : { w: half + 1.8, h: 3.8 },
+      scene, camera, target: new THREE.Vector3(0, P ? 1.6 : 1.75, 0.4), tags, passes: [new Grade({ exposure: 1.45, vignette: 0.3 })], frame: P ? { w: half + 1.25, h: 4.25 } : { w: half + 2.2, h: 4.5 },
       picks: () => seats.flatMap((s) => { const a = detail(s), n = Math.max(1, Math.min(6, Math.round(s.h / 0.6))); return Array.from({ length: n }, (_, i) => ({ ...a, p: new THREE.Vector3(s.x, s.y + s.h * (i + 0.5) / n, s.z) })); }),
       onPick: (it) => { sel = it ? it.k : -1; },
       update(t, dt) {

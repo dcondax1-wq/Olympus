@@ -46,7 +46,7 @@ def coin(r: dict) -> dict:
     if w["half"]["back_per_dollar"] != r["back_per_dollar"]:
         raise ValueError("%s: headline and table differ" % r["id"])
     g = lambda k: {e: w[e][k] for e in ("full", "half", "none")}  # noqa: E731
-    return {**base(r), "short": SHORT.get(r["id"], r["name"]), "cost": r["price_usd"], "back": g("back_per_dollar"), "pass": g("pass_pct"), "paid": g("first_payout_pct"), "days": r["days_med"], "best": r["verdict"] == "best"}
+    return {**base(r), "short": SHORT.get(r["id"], r["name"]), "cost": r["price_usd"], "list": r.get("list_usd"), "atlist": r.get("back_per_dollar_at_list"), "back": g("back_per_dollar"), "pass": g("pass_pct"), "paid": g("first_payout_pct"), "days": r["days_med"], "best": r["verdict"] == "best"}
 
 
 def money(v: float) -> str:
@@ -84,12 +84,14 @@ def build(src: dict, today: str) -> dict:
     own = [side(r) for r in rest if r["id"] not in done]
     t, half = coins[0], sum(r["back"]["half"] >= 1 for r in coins)
     paid = round(t["paid"]["half"])
-    one = "No small account is a sure thing. The best bet, %s, costs %s dollars: about %d in 100 get paid, the others lose the fee." % (t["short"], format(t["cost"], "g"), paid)
-    sure = next((r for r in open_ if (r.get("sure_usd") or 0) >= 50), None)
+    one = "No small account is a sure thing. The best bet is %s at %s dollars%s: about %d in 100 get paid." % (t["short"], format(t["cost"], "g"), ", a discount price" if t.get("list") else "", paid)
     means = "Do not buy an account now. The house rule stands: no new one until one is lost, and then only the first row."
+    if t.get("list"):
+        means += " Its normal price is %s dollars, and then it gives back only %s dollars per dollar: check the price at its own checkout." % (format(t["list"], "g"), "%.2f" % t["atlist"])
+    sure = next((r for r in open_ if (r.get("sure_usd") or 0) >= 50 and "no trade needed" in r["fees_note"].lower()), None)     # the one that needs no trade
     if sure:
-        one += " Surer: %d dollars from %s, until %s." % (sure["sure_usd"], sure["name"].split()[0], day(sure["ends"]))
-        means += " The one-time offers further down come first: they pay without a trade idea, if you never had an account there."
+        one += " Surer: a %d dollar gift card from %s, until %s." % (sure["sure_usd"], sure["name"].split()[0], day(sure["ends"]))
+        means += " The one-time offers further down come first: they pay without a trade idea, if you never had an account there. Take Webull or Coinbase, not both. Webull needs 1,000 dollars parked until March, Coinbase needs one crypto trade."
     checked = [s["checked"] for r in open_ for s in r["source"] if s.get("checked")]
     return {"id": "smallacct", "asof": min(checked), "made": src.get("made", "")[:10], "one": one, "means": means, "pay": half, "rows": coins,
             "more": [g for g in ({"t": "Surer money, one time only", "rows": offers}, {"t": "Your own money, Bitcoin and contests", "rows": own},

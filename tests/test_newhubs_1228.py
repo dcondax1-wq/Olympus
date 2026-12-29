@@ -61,7 +61,7 @@ def static():
     check("cash: weighed by chance, one bank counts once", d["w60"] == 150 + 250, d["w60"])
     w = {e: {"pass_pct": p, "first_payout_pct": 5.0, "back_per_dollar": b} for e, p, b in (("full", 40, 2.0), ("half", 20, 1.2), ("none", 10, 0.6))}
     acc = {"id": "a", "name": "A 25K", "kind": "futures prop", "price_usd": 50, "fees_note": "Once", "days_med": 9, "back_per_dollar": 1.2, "verdict": "best", "why": "w", "three_ways": {"all": w, "2025-26": w}, "source": [{"t": "Rules", "u": "https://a.example/x", "checked": "2026-12-28"}]}
-    gift = {**{k: v for k, v in acc.items() if k != "three_ways"}, "id": "g", "name": "Bank gift", "kind": "own money", "sure_usd": 100, "ends": "2027-01-08"}
+    gift = {**{k: v for k, v in acc.items() if k != "three_ways"}, "id": "g", "name": "Bank gift", "fees_note": "No trade needed", "kind": "own money", "sure_usd": 100, "ends": "2027-01-08"}
     flip = {**gift, "id": "c", "kind": "crypto prop", "sure_usd": None, "ends": None, "back_per_dollar": 2.4}
     d = S.build({"rows": [flip, gift, acc]}, "2026-12-29")
     check("small: only our own tested trades become coins, coin flips stay apart", [r["id"] for r in d["rows"]] == ["a"] and d["more"][-1]["rows"][0]["v"] == "coin flips only")

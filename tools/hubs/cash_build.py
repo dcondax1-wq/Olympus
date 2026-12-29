@@ -24,9 +24,10 @@ SRC = os.path.join(cc.ROOT, "research", "night1228", "cash", "cash.json")
 OUT = os.path.join(cc.OUT, "cash.json")
 SHORT = {"local-shifts": "Paid local shifts", "wells-500": "Wells Fargo offer", "sell-own": "Sell your things", "chase-175": "Chase, no paycheck", "secu-350": "Credit union offer", "capitalone-250": "Capital One offer",
          "chase-400": "Chase, with paychecks", "school-sub": "School substitute", "tech-help": "Tech help at home", "unclaimed": "Lost money search", "paid-research": "Paid interviews", "ai-rating": "AI rating work",
-         "truist-500": "Truist offer", "medical-study": "Paid health study", "snow-list": "Snow shoveling", "cut-waste": "Cancel unused things", "class-action": "Court settlements"}
-ONE_OF = [("chase-175", "chase-400")]                      # the bank pays only one of these: a total counts the better one, never both
-PLACES = [(r"\s*(near|in|for|around) (Frederick( County)?|Hagerstown|Baltimore)\b", " near you"), (r",? ?Frederick County( Public)? [Ss]chools", ", local schools"), (r"\b(the )?(Spherion )?Frederick office\b", "the Spherion office"),
+         "truist-500": "Truist offer", "medical-study": "Paid health study", "snow-list": "Snow shoveling", "cut-waste": "Cancel unused things", "class-action": "Court settlements", "sheet-report": "Report build job", "trading-tools": "Chart tool fixes", "webull-160": "Webull gift card", "coinbase-100": "Coinbase gift card"}
+ONE_OF = [("chase-175", "chase-400"), ("webull-160", "coinbase-100")]                      # the bank pays only one of these: a total counts the better one, never both
+PLACES = [(r"\bSpherion (Frederick|Hagerstown|Baltimore)\b", "the Spherion office"), (r"most Marylanders are", "most people in its state are"), (r"\bMaryland resident\b", "Living in its state"), (r"^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d+ [AP]M: ", ""),
+          (r": Instawork app$", " in the Instawork app"), (r",? and you said no trades: skip it unless you decide otherwise", ": skip it if you want no trades"), (r"\s*(near|in|for|around) (Frederick( County)?|Hagerstown|Baltimore)\b", " near you"), (r",? ?Frederick County( Public)? [Ss]chools", ", local schools"), (r"\b(the )?(Spherion )?Frederick office\b", "the Spherion office"),
           (r"\b(Frederick( County)?|Hagerstown|Baltimore)\b", "local")]
 NEED = ("id", "name", "kind", "usd30_likely", "usd60_likely", "days_to_cash", "chance_pct", "steps", "risk", "source")
 
@@ -35,7 +36,8 @@ def plain(s: str) -> str:
     for a, b in PLACES:
         s = re.sub(a, b, s)
     s = s.replace("KIT.md", "the text kit")
-    return re.sub(r"\s+", " ", s).strip()
+    s = re.sub(r"\s+", " ", s).strip()
+    return s[:1].upper() + s[1:]
 
 
 def link(u: str) -> str | None:
