@@ -214,7 +214,7 @@ def silent_skip():
 
 
 # one wired intro per kit that plays in this checkout (money-a needs money/truth.json, which only the PC publishes: it ends at once here)
-PLAY = ("agency-b",)      # 12-28: the Agency tab plays its own thermostat (agency-b.html); # 12-25: the other four kits' pages are retired (the films took their place); Agency's is the drawn one still wired
+PLAY = ("agency-b",)      # 12-28: the Agency tab plays its own roof (agency-b.html); # 12-25: the other four kits' pages are retired (the films took their place); Agency's is the drawn one still wired
 ENDED = """() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Play again');
   if (!b) return false; const cs = getComputedStyle(b); return !b.hidden && cs.display !== 'none' && cs.visibility !== 'hidden'; }"""
 SAYS_SKIP = """() => [...document.querySelectorAll('body *')].filter((e) => { const cs = getComputedStyle(e);

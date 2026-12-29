@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="agency-one.css?v=1">
 <link rel="modulepreload" href="agency-one.js?v=1">
 <link rel="modulepreload" href="agency-onecore.js?v=1">
-<link rel="modulepreload" href="agency-dial.js?v=1">
+<link rel="modulepreload" href="agency-roof.js?v=1">
 <link rel="modulepreload" href="../agency/leads/top100core.js"><!-- the do-not-call check: no name is shown before it -->
 <link rel="modulepreload" href="../agency/callcore.js">
 <link rel="preload" as="fetch" href="agency_one.json" crossorigin fetchpriority="high"><!-- the two files the first words come from -->
@@ -32,7 +32,7 @@
 <link rel="preload" as="fetch" href="../agency/callrules.json" crossorigin fetchpriority="high"><!-- when he may call -->
 </head>
 <!-- THE AGENCY TAB (night 12-28): one trade, one job, the first client. The words of the trade are in agency_one.json, the thinking in
-     agency-onecore.js, the thermostat in agency-dial.js. Everything about other trades is behind one door: agency-all.html (the tab before) -->
+     agency-onecore.js, the roof in agency-roof.js. Everything about other trades is behind one door: agency-all.html (the tab before) -->
 <body class="t-modern">
 <script src="intro.js?v=6" data-intro="intros/agency-b.html" data-intro-id="agency"></script><!-- the tab's intro (owner 2026-12-17: an intro on every dashboard), the first time the tab opens after the app starts -->
 <div class="m-shell">
@@ -55,43 +55,39 @@
 
   <main class="hs a1">
 
-    <!-- who to call, and why now. The ring is the list (turn it: next shop), the sixty lights are today's calls -->
+    <!-- who to call, and why now, in the sky. Under it the roof: every call he logs lays one shingle, 15 make a row, 200 reach the ridge -->
     <header class="a1-hero" id="a1-hero">
-      <div class="a1-wall" aria-hidden="true"><canvas id="a1-cv"></canvas></div>
+      <div class="a1-sky" aria-hidden="true"><canvas id="a1-cv"></canvas></div>
       <div class="hs-top">
         <a class="hs-back" href="home.html" aria-label="Back to Home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></a>
         <h1>Agency</h1>
         <span class="thm-slot" data-theme-slot></span><!-- the light / dark button (theme.js), top right -->
       </div>
-      <div class="a1-dial" id="a1-dial" role="slider" tabindex="0" aria-label="Which shop to call" aria-valuemin="1" aria-valuemax="1" aria-valuenow="1">
-        <div class="a1-glass" id="a1-glass">
-          <p class="a1-k" id="a1-k">Loading your list</p>
-          <p class="a1-name" id="a1-name"></p>
-          <p class="a1-fact" id="a1-fact"></p>
-        </div>
-      </div>
-      <div class="a1-say">
+      <div class="a1-who" id="a1-who" aria-live="polite">
+        <p class="a1-k" id="a1-k">Loading your list</p>
+        <p class="a1-name" id="a1-name"></p>
+        <p class="a1-fact" id="a1-fact"></p>
         <p class="a1-why" id="a1-why"></p>
-        <div class="a1-acts">
-          <button type="button" class="hs-btn a1-turn" id="a1-prev" aria-label="Shop before"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
-          <button type="button" class="hs-btn" data-main id="a1-go">Call</button>
-          <button type="button" class="hs-btn a1-turn" id="a1-next" aria-label="Next shop"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
-        </div>
-        <p class="a1-day"><span id="a1-day"></span><span id="a1-open"></span></p>
-        <p class="a1-note" id="a1-note" role="status" hidden></p>
+        <noscript><p class="a1-why">This page needs JavaScript to show who to call.</p></noscript>
       </div>
-      <noscript><p class="a1-why">This page needs JavaScript to show who to call.</p></noscript>
+      <div class="a1-acts">
+        <button type="button" class="hs-btn a1-turn" id="a1-prev" aria-label="Roofer before"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+        <button type="button" class="hs-btn" data-main id="a1-go">Call</button>
+        <button type="button" class="hs-btn a1-turn" id="a1-next" aria-label="Next roofer"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+      </div>
+      <div class="a1-roof" id="a1-roof" role="img" aria-label="The roof"><span class="a1-ridge" id="a1-ridge" aria-hidden="true"></span></div>
+      <div class="a1-foot2"><span id="a1-day"></span><span id="a1-open"></span><span class="a1-note" id="a1-note" role="status" hidden></span></div>
     </header>
 
     <!-- what he shows them -->
     <section class="a1-sample" aria-labelledby="a1-sh">
-      <a class="shot a1-shot" id="a1-shot" href="../agency/demos/climate/" data-show="climate" data-film-phone="cards/climate-phone.mp4" data-film-wide="cards/climate-wide.mp4" aria-label="Open the sample">
-        <picture><source media="(min-width: 700px)" srcset="../agency/demos/cards/climate-wide.webp"><img src="../agency/demos/cards/climate-phone.webp" alt="" loading="lazy" decoding="async" fetchpriority="low" width="640" height="1248"></picture>
+      <a class="shot a1-shot" id="a1-shot" href="../agency/demos/storm/" data-show="storm" data-film-phone="cards/storm-phone.mp4" data-film-wide="cards/storm-wide.mp4" aria-label="Open the sample">
+        <picture><source media="(min-width: 700px)" srcset="../agency/demos/cards/storm-wide.webp"><img src="../agency/demos/cards/storm-phone.webp" alt="" loading="lazy" decoding="async" fetchpriority="low" width="640" height="1248"></picture>
       </a>
       <div class="a1-pad">
         <h2 id="a1-sh">Show them this</h2>
         <p id="a1-sl"></p>
-        <div class="a1-two"><a class="hs-btn" id="a1-open-sample" href="../agency/demos/climate/">Open the sample</a><a class="hs-btn" id="a1-melt" href="../agency/melt.html">Add their name</a></div>
+        <div class="a1-two"><a class="hs-btn" id="a1-open-sample" href="../agency/demos/storm/">Open the sample</a><a class="hs-btn" id="a1-melt" href="../agency/melt.html">Add their name</a></div>
       </div>
     </section>
 
@@ -100,6 +96,8 @@
       <h2 id="a1-offer"></h2>
       <p id="a1-more"></p>
       <p class="a1-price" id="a1-price"></p>
+      <p id="a1-cost"></p>
+      <p id="a1-never"></p>
     </section>
 
     <!-- what he says -->
@@ -131,7 +129,9 @@
   <div class="a1-shead"><div><h2 id="ac-name"></h2><p id="ac-sub"></p></div><button type="button" class="a1-x" data-close aria-label="Close"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
   <div class="a1-body">
     <p class="a1-when" id="ac-when" hidden></p>
+    <div class="a1-chips" id="ac-chips" role="group" hidden></div>
     <div class="a1-read" id="ac-read"></div>
+    <p class="a1-check" id="ac-check" hidden></p>
     <div class="a1-back" id="ac-back"></div>
   </div>
   <div class="a1-foot">
@@ -148,10 +148,15 @@
   <div class="a1-body">
     <div id="al-rows"></div>
     <form class="a1-own" id="al-form">
-      <label for="al-text">Use your own list</label>
-      <p id="al-help">One shop a line: name, town, phone, what you noticed. It stays on this phone and never goes on the website.</p>
-      <textarea id="al-text" rows="4" aria-describedby="al-help" placeholder="Shop name, Town, (301) 555-0100, no website" autocomplete="off" spellcheck="false"></textarea>
-      <div class="a1-two"><button type="submit" class="hs-btn" data-main>Use this list</button><button type="button" class="hs-btn" id="al-public" hidden>Back to the bot's list</button></div>
+      <h3>Names and numbers</h3>
+      <p>They are in the bot's private call sheet, a file called today.html. What you open here stays on this phone and never goes on the website.</p>
+      <label class="hs-btn a1-file" for="al-file">Open the call sheet<input type="file" id="al-file" accept=".html,.htm,.txt,.csv,text/html,text/plain,text/csv"></label>
+      <p class="a1-gap">No sheet yet? Copy this line and send it to Claude in a private chat on Olympus. The file comes back in about 4 minutes.</p>
+      <button type="button" class="hs-btn a1-wide" id="al-line">Copy the line for Claude</button>
+      <label class="a1-lab" for="al-text">Or paste a list</label>
+      <p id="al-help">One roofer a line: name, town, phone, what you noticed.</p>
+      <textarea id="al-text" rows="4" aria-describedby="al-help" placeholder="Name, Town, (301) 555-0100, no website" autocomplete="off" spellcheck="false"></textarea>
+      <div class="a1-two"><button type="submit" class="hs-btn" id="al-use">Use this list</button><button type="button" class="hs-btn" id="al-public" hidden>Back to the bot's list</button></div>
       <p class="a1-err" id="al-err" role="alert"></p>
     </form>
   </div>

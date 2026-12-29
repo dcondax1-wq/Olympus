@@ -1,77 +1,109 @@
 {
- "v": 1,
- "about": "THE ONE TRADE the Agency tab works on. Everything trade-specific on the page is in this file: change the trade here, not in the code. Prices come from agency/pricebook.json (tests/test_agency_one.py checks they match). No real shop's name, phone, email or street ever goes in here.",
- "id": "hvac",
- "match": ["hvac", "heating", "cooling", "furnace", "air condition"],
- "shop": "heating and cooling company",
- "shops": "heating and cooling companies",
+ "v": 2,
+ "about": "THE ONE TRADE the Agency tab works on: roofers (the pick of 12-28, research/night1228/ag-industry). Everything trade-specific on the page is in this file: change the trade here, not in the code. The words are the sales kit's (agency/roofing_kit.json), the prices agency/pricebook.json's; tests/test_agency_one.py checks both. No real shop's name, phone, email or street ever goes in here.",
+ "id": "roofing",
+ "match": ["roof"],
+ "shop": "roofer",
+ "shops": "roofers",
  "home": "Frederick",
  "place": { "name": "Frederick, Maryland", "lat": 39.41, "lon": -77.41 },
  "hours": "contractor",
- "day_goal": 10,
+ "best": [[600, 720], [840, 960]],
+ "day_goal": 15,
+ "try_days": [0, 3, 7],
  "goal_month": 5000,
- "calls_per_client": 32,
+ "sheet_line": "Run \"pip install duckdb && python tools/agency_bot.py run --check 260 --guess 60 --public-out ''\", then send me data/agency_bot/today.html as a file. Commit nothing.",
+ "calls_per_client": 200,
  "offer": {
-  "package": "starter",
-  "line": "A website that gets the call when their heat goes out.",
-  "more": "Built and live for them, with a call button that follows the thumb. You keep it running.",
-  "setup": 1500,
-  "monthly": 79
+  "package": "callengine",
+  "line": "Get found, get called.",
+  "more": "A one-page site with their license number and a call button. Their Google profile kept fresh, every review asked for and answered, and one page a month that shows the calls.",
+  "why": "A roof here costs about $14,000. Their whole first year with you costs {year}.",
+  "never": "Never promise calls, jobs or a place on Google.",
+  "setup": 500,
+  "monthly": 299,
+  "min_months": 3
  },
  "sample": {
-  "id": "climate",
-  "melt": "hvac",
+  "id": "storm",
+  "melt": "roofing",
   "title": "Show them this",
-  "line": "Turn the dial and the heat walks through a frozen house, room by room. Hand them the phone and let them turn it."
+  "line": "Their finger lays the shingles until the storm lifts and the lights come on. Hand them the phone and say nothing."
  },
- "weather": { "cold_at": 32, "hot_at": 88 },
- "site_word": { "none": "No website", "down": "Website is down", "weak": "Weak website", "dated": "Old website", "ok": "" },
+ "weather": {
+  "gust_at": 45, "rain_at": 0.25, "snow_at": 1,
+  "wet_now": "It's raining, so they are off the roof and near the phone.",
+  "snow_now": "It's snowing, so they are off the roof and near the phone.",
+  "gust_was": "Gusts hit {n} mph {day}. People are looking up at their roofs.",
+  "gust_next": "Gusts to {n} mph {day}. Reach them before their phone gets busy.",
+  "wet_next": "Rain {day}, so they will be off the roof.",
+  "snow_next": "Snow {day}, so they will be off the roof."
+ },
+ "season": { "months": [12, 1, 2], "line": "Winter is slow for roofers, so they have time to talk." },
+ "site_word": { "none": "No website found", "down": "Website does not open", "weak": "Weak website", "dated": "Old website", "ok": "" },
  "why": {
   "site": {
-   "none": "they have no website",
-   "down": "their website does not open",
-   "weak": "their website is hard to use on a phone",
-   "dated": "their website looks years old",
-   "other": "they are next on your list"
+   "none": "No website found.",
+   "down": "Their website does not open.",
+   "weak": "Their website is weak on a phone.",
+   "dated": "Their website looks years old.",
+   "other": "They are next on your list."
   },
-  "any": "When the heat quits, people look on their phone first.",
-  "show": "They asked to see it {on}. Show them now.",
+  "any": "When a roof leaks, people look on their phone first.",
+  "book": "They said yes to a look {on}. Pick the day.",
+  "visit": "You said you would stop by {on}. Bring your phone and the one-page offer.",
   "ask": "You showed them the sample {on}. Ask for the yes.",
   "back": "They asked you {on} to call back.",
-  "again": "Nobody picked up {on}. This is the second try and the last one."
+  "again": "Nobody picked up {on}. This is try {try} of {tries}, so pick another time of day."
  },
+ "check": {
+  "none": "Search the name and the phone number this morning. If you find a site, say something else.",
+  "down": "Open their website this morning, on Wi-Fi and on cell. If it opens, do not say this.",
+  "weak": "Open their website this morning and say only what you saw yourself."
+ },
+ "facts": [
+  { "tap": "Tiny words", "say": "the words were too small to read" },
+  { "tap": "No call button", "say": "I couldn't find a button to call you" },
+  { "tap": "Not secure", "say": "my browser said it's not secure" },
+  { "tap": "Slow", "say": "it took a long time to open" }
+ ],
  "say": {
-  "hello": "Hi, is this the owner of {name}? My name is {me}. It's a sales call, so I'll be quick.",
+  "hello": "Hi, it's {me} here in {home}, and this is a sales call.",
   "fact": {
-   "none": "I looked for your website on my phone and couldn't find one.",
-   "down": "I opened your website on my phone and it didn't load.",
-   "weak": "I opened your website on my phone and it was hard to use.",
-   "dated": "I opened your website on my phone and it looks a few years old.",
-   "other": "I build websites for heating and cooling companies here in {town}."
+   "none": "I looked you up on my phone and found the map listing but no website.",
+   "down": "I tried your website this morning and it didn't open for me.",
+   "weak": "I opened your website on my phone and {fact}.",
+   "other": "I build websites for roofers, so homeowners can find you and call you."
   },
-  "need_wx": "{wx} When someone's heat quits, they search on their phone and tap the first number they can.",
-  "need": "When someone's heat quits, they search on their phone and tap the first number they can.",
-  "ask_look": "I build the page that gets that tap. Can I send you a sample to look at?",
-  "show": [
-   "Hi, it's {me}. Here is the sample I told you about.",
-   "Turn the dial. That is a customer with no heat, finding you.",
-   "Yours is {setup} to build, then {monthly} a month. Do you want it?"
+  "look": "I built a sample site for roofers: can I stop by and show you, ten minutes?",
+  "then": "Now stop talking. Let them answer.",
+  "book": [
+   "Great. Would {visit} at 10 work, or is a job site easier?",
+   "Ten minutes, on my phone, wherever you're working. If it's not for you, I'm gone."
+  ],
+  "visit": [
+   "Hand them your phone with the sample open. Say: \"This is a sample, not a real company.\"",
+   "Be quiet while they play with it.",
+   "\"It's {half} today and {half} the day it goes live. Then {monthly} a month, three months, and after that you can stop with 30 days' notice. Want to start?\""
   ],
   "ask": [
-   "Hi, it's {me}. I showed you the sample site for {name}.",
-   "What did you think when you turned the dial?",
-   "If I build yours this week, is there anything that would stop you?"
+   "Hi, it's {me}. I showed you the sample site with the storm.",
+   "What would you need to see to say yes?"
   ],
   "back": [
-   "Hi, it's {me} about the website for {name}. You asked me to call back.",
-   "Is now a better time? It takes two minutes.",
-   "Can I send you the sample while we talk?"
+   "Hi, it's {me} here in {home}, about the website. You asked me to call back.",
+   "Can I stop by and show you a sample on my phone, ten minutes?"
   ]
  },
  "back_at": [
-  { "they": "How much is it?", "you": "$1,500 to build it, then $79 a month to keep it running. Look at the sample first. If it isn't for you, you owe me nothing." },
-  { "they": "I get enough work already.", "you": "Good. Then it's for the week you don't. Can I send the sample, and you decide?" },
-  { "they": "I have a Facebook page.", "you": "Keep it. But someone with no heat at 11 at night wants a number to tap. That's all this page does." },
-  { "they": "Just email me.", "you": "Happy to. What's the best address? I'll send one link and call you once after that." }
+  { "they": "Sure, come by", "you": "Great. Would {visit} at 10 work, or is a job site easier?" },
+  { "they": "How much?", "you": "{setup} to start and {monthly} a month, three months minimum. So it's {cost} to find out if it works for you." },
+  { "they": "I have a guy", "you": "Good, keep him. Open your site on your phone tonight, and if you can't find the call button, call me." },
+  { "they": "Are you new?", "you": "Yes, you'd be one of my first. That's why it's three months and not a year." },
+  { "they": "Send me an email", "you": "Sure, what's the best address? I'll send the sample and the price today, and call you {day}." },
+  { "they": "I get enough work", "you": "Good for you. Is it the work you want, or whatever comes in?" },
+  { "they": "I've been burned", "you": "I believe you. I don't promise jobs: you get one page a month with the calls counted, and after three months you can stop with 30 days' notice." },
+  { "they": "Call me in spring", "you": "I will. One thing first: it takes about five days to set up, and right now you have the time. Still spring? Then which week in March?" },
+  { "they": "Someone else picks up", "you": "Hi, it's {me}, and this is a sales call about your website. Who looks after that, and when is a good time to catch them?" }
  ]
 }
