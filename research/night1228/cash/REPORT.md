@@ -1,6 +1,6 @@
 # Cash soon, without marketing or trading (checked Mon Dec 28, 2026, evening)
 
-**Short answer:** the only thing here likely to bring real money inside 30 days is paid shifts near Frederick (about **$900**).
+**Short answer:** the only thing here likely to bring real money inside 30 days is paid shifts near you (about **$900**).
 Bank offers are real but slow: with one new paycheck, about **$900 by day 90** and **$1,150 by day 135**, and **$0 by day 60**.
 New: one online build job is fully prepared (`OFFER.md` and a finished sample). It is crowded, about a 1 in 5 chance of a first job in 60 days.
 All numbers are my estimates, not promises. Data: `cash.json`. Texts and lists: `KIT.md`. Tracker: `tracker.csv`.
@@ -26,12 +26,12 @@ Pick number 3 **or** the bigger Chase $400 below, never both. Chances are my gue
 
 ## 1. Paid shifts: tomorrow morning in three clicks
 1. **Install Instawork** (App Store), sign up, finish the ID and background check in the app. The check may take a few days.
-2. **Tick the work:** stock counting, warehouse, housekeeping. Area: Frederick.
+2. **Tick the work:** stock counting, warehouse, housekeeping. Area: near you.
 3. **Take the first shift** at $17 or more within 20 minutes' drive.
 
-- **What its Frederick page showed:** stock counting $24, housekeeping $19 (both Frederick), shipping $28 (Hagerstown). Those may be examples, not open shifts.
+- **What its page for the area showed:** stock counting $24, housekeeping $19, shipping $28. Those may be examples, not open shifts.
 - **How the pay arrives:** weekly and free. Work Monday to Sunday, processed Wednesday, usually in the bank Friday or Saturday. Instant pay costs 5% and opens only after a second job. (Search result, page not opened.)
-- **No shift in 7 days?** Call Spherion Frederick: https://www.spherion.com/our-offices/frederick_1212/. It pays every Friday. Script in `KIT.md`.
+- **No shift in 7 days?** Call a temp agency near you. Ask if it pays weekly. Script in `KIT.md`.
 - **Ask which kind of shift it is.** For a bank bonus, the pay should come as real payroll. Contractor app pay may not count.
 
 ## 2. Bank offers: what one person can really do
@@ -42,7 +42,7 @@ Pick number 3 **or** the bigger Chase $400 below, never both. Chances are my gue
 | Capital One $250 | not needed | up to 75 days | 60 days | day 135 |
 | Wells Fargo $500 | **only with a real paycheck** | about 40 days for $1,000 | 30 days | day 70 |
 | Chase Total $400 | **only with a real paycheck** | about 75 days, second in line | 15 days | day 90 |
-| SECU $350, open by Thu Dec 31 | **only with a real paycheck** | about 30 days, two paychecks | 60 days | day 90 |
+| A local credit union, $350, open by Thu Dec 31 | **only with a real paycheck** | about 30 days, two paychecks | 60 days | day 90 |
 | Truist $500 | **only with a real paycheck** | up to 120 days for $2,000 | about 28 days | day 150 |
 
 **One paycheck cannot feed four offers.** The honest totals:
@@ -51,10 +51,10 @@ Pick number 3 **or** the bigger Chase $400 below, never both. Chances are my gue
 |---|---|---|
 | No paycheck | Chase Secure, then Capital One | **$425** by day 135 |
 | One new paycheck | Wells Fargo, then Chase Total, with Capital One beside it | **$1,150** by day 135 |
-| A paycheck already certain today | SECU by Thursday, then Wells Fargo, then Capital One beside it | **$1,100** by day 135 |
+| A paycheck already certain today | The local credit union by Thursday, then Wells Fargo, then Capital One beside it | **$1,100** by day 135 |
 
 - Own transfers, Zelle and cash do not count as a paycheck.
-- SECU: Maryland residents, no SECU checking in the last 24 months. $35 goes in and stays yours.
+- The local credit union: you must be allowed to join, with no checking account there in the last 24 months. $35 goes in and stays yours.
 - Wells Fargo: open only at https://accountoffers.wellsfargo.com/welcomebonus/ by Jan 12. $15 monthly fee unless $500 of pay comes in or $1,500 stays in.
 - Chase: I could not open its page (it blocks robots), and sites disagree on the $175 end date. Apply only if the page shows the amount and date.
 - Truist: only if the pay goes on past April.
@@ -102,7 +102,7 @@ NinjaTrader pays more and has half the bids, so it is the second step. I did not
 | Tue morning | Instawork: the three clicks above | 30 min |
 | Tue midday | Search your name for lost money (links in `KIT.md`) | 15 min |
 | Tue evening | Photos of 5 things to sell. Claude writes the listings | 45 min |
-| Wed morning | Paycheck already certain? Then SECU before Thursday night. If not, skip it | 20 min |
+| Wed morning | Paycheck already certain? Then the local credit union before Thursday night. If not, skip it | 20 min |
 | Wed midday | Open one account: Wells Fargo if pay is coming, else Chase Secure | 20 min |
 | Wed evening | Open the sample once, then paste `OFFER.md` into one site | 45 min |
 
@@ -112,12 +112,12 @@ Write each one in `tracker.csv`, without account numbers.
 
 | Idea | Why not |
 |---|---|
-| Fulton Bank $400 | Its terms say only people who came from its own ad qualify. |
-| Percapita $300 | Listed as ended Dec 21, 2026. |
+| A regional bank, $400 | Its terms say only people who came from its own ad qualify. |
+| An app bank, $300 | Listed as ended Dec 21, 2026. |
 | Chase or Capital One savings offers | Need $5,000 to $15,000 or more parked for 90 days. |
 | Other stock broker offers | Need big deposits, and it is too close to trading. |
 | "Any bank transfer counts" tricks | Wells Fargo's terms say own transfers do not count. |
-| Plasma | No center in Frederick found. The Baltimore page said up to $625 in month one, undated. Long drive, health limits. |
+| Plasma | No center found nearby. One page said up to $625 in month one, undated. Long drive, health limits. |
 | Paid health studies | Health risk is not a money idea. |
 | Class action claims | None open now that I can say most people qualify for. The nearest is the cash machine fee case (due Feb 10, 2027): only for fees paid at a machine not run by a bank, amount unknown, many months away. |
 | Hackathons (Twilio $30,000 due Jan 25, Cognizant $10,000 due Jan 11) | 9,268 and 10,321 people signed up for a few prizes. That is luck. |
@@ -139,8 +139,8 @@ Bank bonuses count as income and the bank reports them. Wages usually have tax t
 ## The case against my number 1
 - It trades hours for money and stops when you stop. After 30 days nothing is built.
 - 55 hours is a lot. The same hours on the website agency could sell one $499 site, or nothing.
-- The app itself says 8,579 workers are near Frederick, so shifts may be thin. Reviews describe late pay and fees for instant pay.
-- I have no dated January job posting from Frederick. The pay range comes from the app's page and job-site summaries I saw only in search results.
+- The app shows thousands of workers in one area, so shifts may be thin. Reviews describe late pay and fees for instant pay.
+- I have no dated January job posting from the area. The pay range comes from the app's page and job-site summaries I saw only in search results.
 
 **I would drop it if:** there is already a full-time paycheck; there is no car; no shift is offered within 7 days of signing up; or pay after gas is under $15 an hour.
 **Then do instead:** the bank offers with the pay you already have, in the order above. About 2 hours each, but the money is 70 to 135 days away.
@@ -149,4 +149,4 @@ Bank bonuses count as income and the bank reports them. Wages usually have tax t
 Most bank offers hang on number 1 (or a paycheck that already exists). With no paycheck, this page honestly brings about **$150 in 30 days** (sold things) and about **$375 by day 60** (sold things $200 plus Chase $175).
 
 ## How it was checked
-Read directly: Wells Fargo, Capital One, SECU, Fulton, the school district, Spherion, Instawork, Maryland Comptroller, University of Maryland, the weather service. Freelancer.com numbers come from its public job list. Not readable: Chase's offer page, Upwork, Fiverr help. The sample file was tested in LibreOffice, not in real Excel or Google Sheets. Where `cash.json` says "search result only", I saw a summary and not the page.
+Read directly: Wells Fargo, Capital One, the local credit union, a regional bank, the local school system, a temp agency, Instawork, the state's lost-money office, the weather service. Local names and links are left out here on purpose. Freelancer.com numbers come from its public job list. Not readable: Chase's offer page, Upwork, Fiverr help. The sample file was tested in LibreOffice, not in real Excel or Google Sheets. Where `cash.json` says "search result only", I saw a summary and not the page.

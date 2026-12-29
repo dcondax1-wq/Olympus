@@ -2,8 +2,8 @@
 
 Nothing here was sent. Put in only true facts.
 
-## 1. Call to Spherion Frederick (number: https://www.spherion.com/our-offices/frederick_1212/)
-> Hi, my name is [name]. I live near Frederick and I can start this week. I'm looking for temp work, day or evening. What do you have that starts in the next few days, and what does it pay?
+## 1. Call to a temp agency near you
+> Hi, my name is [name]. I live near [town] and I can start this week. I'm looking for temp work, day or evening. What do you have that starts in the next few days, and what does it pay?
 
 Ask these five:
 1. What is the hourly pay, and is it weekly?
@@ -16,7 +16,7 @@ Ask these five:
 
 ## 2. One-page work history
 ```
-[Name] | [town], MD | [phone] | [email]
+[Name] | [town, state] | [phone] | [email]
 Can start: [date]   Days free: [days]   Own car: [yes/no]
 
 What I can do
@@ -49,7 +49,7 @@ Two people who can speak for me: [name, phone] / [name, phone]
 | Bank | Pays | You do | Open by | Fee | Money lands (slow end) |
 |---|---|---|---|---|---|
 | Wells Fargo | $500 | **only with a real paycheck:** $1,000 in 90 days | Jan 12 | $15 a month, or free with $500 pay a month | about day 70 |
-| SECU | $350 | **only with a real paycheck:** code SECU350, e-statements, 2 paychecks in 90 days | Dec 31 | none | about day 90 |
+| A local credit union | $350 | **only with a real paycheck:** the offer code, e-statements, 2 paychecks in 90 days | Dec 31 | none | about day 90 |
 | Chase Total | $400 | **only with a real paycheck:** $1,000 in 90 days | Jan 27 | $15 a month, first 2 statements free | about day 90, after Wells Fargo |
 | Chase Secure | $175 | 10 small actions in 90 days | check the page | $4.95 a month, first 2 statements free | about day 35 |
 | Capital One | $250 | code DEBIT250, 20 card buys of $10+ in 75 days | no date shown | none | about day 135 |
@@ -72,12 +72,12 @@ Use the bank's own direct deposit form. Never put the account number in a chat w
 - Before selling a phone or computer: back it up, sign out, erase it.
 
 ## 7. Tech help, text to people you know
-> Hi [name], I'm doing tech help at people's homes around Frederick: phones, Wi-Fi, printers, new computers, scam pop-ups. $50 for up to an hour, and nothing if I can't fix it. Do you know anyone who could use that?
+> Hi [name], I'm doing tech help at people's homes around [town]: phones, Wi-Fi, printers, new computers, scam pop-ups. $50 for up to an hour, and nothing if I can't fix it. Do you know anyone who could use that?
 
 At the visit: ask what is wrong, fix one thing, show it twice, write the steps on paper. They type their own passwords. No bank logins.
 
 ## 8. Lost money search
-1. Maryland: https://www.marylandcomptroller.gov/unclaimed-property.html (it sends you to claimitmd.gov)
+1. Your state's lost-money page: find it at https://unclaimed.org/
 2. Other states you lived in: https://unclaimed.org/
 3. Try: full name, short name, old last names, common misspellings, old addresses.
 

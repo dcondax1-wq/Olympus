@@ -20,17 +20,17 @@
     "Right to work in the US, and a photo ID",
     "Able to stand and lift for some jobs"
    ],
-   "risk": "Shifts may be few at first: the app says 8,579 workers are near Frederick. Instant pay takes a 5% fee and opens only after the second job, so plan on the free weekly pay. It pays for time only. Never pay a fee to get a job.",
+   "risk": "Shifts may be few at first: the app shows thousands of workers in one area. Instant pay takes a 5% fee and opens only after the second job, so plan on the free weekly pay. It pays for time only. Never pay a fee to get a job.",
    "steps": [
     "Tue 9 AM: install Instawork, sign up, and finish the ID and background check in the app",
-    "Tick stock counting (retail inventory), warehouse and housekeeping, area Frederick",
-    "Take the first shift at $17 or more within 20 minutes' drive. No shift in 7 days: call Spherion Frederick"
+    "Tick stock counting (retail inventory), warehouse and housekeeping, near you",
+    "Take the first shift at $17 or more within 20 minutes' drive. No shift in 7 days: call a temp agency near you"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Instawork Frederick page, cards on it: $24 stock counting (Frederick), $19 housekeeping (Frederick), $28 shipping (Hagerstown)",
-     "u": "https://www.instawork.com/local-staffing/frederick",
+     "t": "Instawork page for the area, cards on it: $24 stock counting, $19 housekeeping, $28 shipping (local link kept in the private report)",
+     "u": "https://www.instawork.com/",
      "checked": "2026-12-28"
     },
     {
@@ -39,18 +39,8 @@
      "checked": "2026-12-28"
     },
     {
-     "t": "Spherion Frederick: pays every Friday",
-     "u": "https://www.spherion.com/our-offices/frederick_1212/",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "Indeed Frederick warehouse pay $15.92 to $20.69 (seen in search results only, page not opened)",
-     "u": "https://www.indeed.com/explorer/warehouse-jobs-frederick,-md",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "ZipRecruiter Maryland temp warehouse $14 to $19 (seen in search results only)",
-     "u": "https://www.ziprecruiter.com/Jobs/Temp-Agency-Warehouse/--in-Maryland",
+     "t": "Job sites: temp warehouse pay about $14 to $21 an hour (search results only)",
+     "u": "https://www.indeed.com/",
      "checked": "2026-12-28"
     }
    ],
@@ -58,7 +48,7 @@
    "owner_does": "Calls, signs up, shows up.",
    "tax": "Differs per shift: some are employee shifts (tax taken out), some are contractor shifts (put 25 to 30% aside). The shift page says which.",
    "seen_before": false,
-   "pay_arrives": "Weekly and free: work Monday to Sunday, processed Wednesday, usually in your bank by Friday or Saturday. Spherion pays every Friday."
+   "pay_arrives": "Weekly and free: work Monday to Sunday, processed Wednesday, usually in your bank by Friday or Saturday. Many temp agencies pay weekly too."
   },
   {
    "id": "sell-own",
@@ -282,8 +272,8 @@
    "longest_payout_wait": "about 15 days"
   },
   {
-   "id": "secu-350",
-   "name": "SECU Maryland $350 (only with a real paycheck, open by Thu Dec 31)",
+   "id": "credit-union-350",
+   "name": "A local credit union: $350 for a new checking account (only with a real paycheck, open by Thu Dec 31)",
    "kind": "bank offer",
    "usd30_low": 0,
    "usd30_likely": 0,
@@ -295,31 +285,26 @@
    "chance_pct": 45,
    "needs": [
     "ONLY WITH A REAL PAYCHECK",
-    "Allowed to join SECU (it says most Marylanders are)",
+    "Allowed to join the credit union",
     "Two real paychecks sent there within 90 days",
-    "Maryland resident, no SECU checking in the last 24 months"
+    "No checking account there in the last 24 months"
    ],
    "risk": "Only with a real paycheck. Very short: the offer page says accounts must be opened by Dec 31, 2026. Without two real paychecks you get nothing. The $35 stays your money ($10 savings + $25 checking).",
    "steps": [
-    "Check that you can join on the SECU page",
-    "Open checking with code SECU350 by Dec 31",
+    "Check that you can join on the credit union's own page",
+    "Open checking with the offer code by Dec 31 (code is in the private report)",
     "Turn on e-statements and send two paychecks there within 90 days"
    ],
    "deadline": "2026-12-31",
    "source": [
     {
-     "t": "SECU official offer page, terms read",
-     "u": "https://www.secumd.org/promo/totalchecking/",
-     "checked": "2026-12-28"
-    },
-    {
-     "t": "SECU who can join",
-     "u": "https://www.secumd.org/about-us/membership/",
+     "t": "The credit union's own offer page, terms read (link kept in the private report)",
+     "u": "",
      "checked": "2026-12-28"
     },
     {
      "t": "The Bonus Stack: $350, no monthly fee, ends 2026-12-31",
-     "u": "https://thebonusstack.com/bonuses/secu-maryland-total-checking.md",
+     "u": "https://thebonusstack.com/",
      "checked": "2026-12-28"
     }
    ],
@@ -436,7 +421,7 @@
     "Patience and basic phone, Wi-Fi and printer skills",
     "A way to get there"
    ],
-   "risk": "You must find the people, so week one can be zero. Never handle someone's bank login or passwords. No price data for Frederick was found.",
+   "risk": "You must find the people, so week one can be zero. Never handle someone's bank login or passwords. No local price data was found.",
    "steps": [
     "Tell 10 people you know with the text in KIT.md",
     "Offer one clear thing: one hour, $50, no fix = no pay",
@@ -462,7 +447,7 @@
   },
   {
    "id": "school-sub",
-   "name": "Substitute helper or teacher, Frederick County schools",
+   "name": "Substitute helper or teacher, public schools near you",
    "kind": "local work",
    "usd30_low": 0,
    "usd30_likely": 0,
@@ -474,26 +459,26 @@
    "chance_pct": 45,
    "needs": [
     "18 or older (21 for high schools)",
-    "High school diploma for $17.13 an hour; 60 college hours for $23.18",
+    "High school diploma for about $17 an hour; about $23 with some college",
     "Background check and a full-day orientation",
     "At least 20 days in the school year"
    ],
    "risk": "Not fast: orientation is once a month and you must be picked first. The next date was not on the page I read.",
    "steps": [
-    "Open the school job page and look under Substitute (49 listed)",
+    "Open the school job page and look under Substitute",
     "Apply and fill in every reference",
     "Ask for the January or February orientation date"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Frederick County Public Schools: pay, rules and steps",
-     "u": "https://www.fcps.org/about/career_opportunities/substitute_teachers",
+     "t": "The local school system: pay, rules and steps (link kept in the private report)",
+     "u": "",
      "checked": "2026-12-28"
     },
     {
-     "t": "School job list",
-     "u": "https://www.applitrack.com/fcps/OnlineApp/default.aspx?Category=Substitute",
+     "t": "Its job list (link kept in the private report)",
+     "u": "",
      "checked": "2026-12-28"
     }
    ],
@@ -734,17 +719,17 @@
     "Your name, old names and old addresses",
     "ID papers if something is found"
    ],
-   "risk": "Most people find nothing: about 1 in 7 has something. Always free; skip anyone who wants a fee. How long Maryland takes was not stated.",
+   "risk": "Most people find nothing: about 1 in 7 has something. Always free; skip anyone who wants a fee. How long a state takes was not stated.",
    "steps": [
-    "Search on the Maryland Comptroller page",
+    "Search on your state's lost-money page",
     "Search every other state you lived in through unclaimed.org",
     "Claim only what is really yours"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Maryland Comptroller, 2026-01-30: free, 1 in 7 people, 18,273 claims worth $33 million since October 2025",
-     "u": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/media/2026/01-30-2026-comptroller-governor-urge-marylanders-to-search-for-their-unclaimed-property.pdf",
+     "t": "A state office, January 2026: the search is free and about 1 in 7 people has something (link kept in the private report)",
+     "u": "https://unclaimed.org/",
      "checked": "2026-12-28"
     },
     {
@@ -794,7 +779,7 @@
      "checked": "2026-12-28"
     },
     {
-     "t": "Doctor of Credit list: $500, Maryland included",
+     "t": "Doctor of Credit list: $500, only in some states",
      "u": "https://www.doctorofcredit.com/best-bank-account-bonuses/",
      "checked": "2026-12-28"
     }
@@ -833,8 +818,8 @@
    "deadline": null,
    "source": [
     {
-     "t": "National Weather Service, Frederick, read 2026-12-28 evening",
-     "u": "https://api.weather.gov/points/39.4143,-77.4105",
+     "t": "National Weather Service forecast for the area, read 2026-12-28 evening",
+     "u": "https://www.weather.gov/",
      "checked": "2026-12-28"
     },
     {
@@ -868,7 +853,7 @@
   },
   "rules": [
    "Chase pays one checking bonus every 2 years: $175 or $400, never both",
-   "SECU only if two paychecks are already certain: it closes Dec 31. It then takes Chase's place, or a small part of each paycheck if payroll can split",
+   "The local credit union only if two paychecks are already certain: it closes Dec 31. It then takes Chase's place, or a small part of each paycheck if payroll can split",
    "Truist is last, and only if the pay goes on past April",
    "Webull $160 or Coinbase $100, never both. Only with spare cash that can stay locked until March; not counted in the totals above"
   ]
