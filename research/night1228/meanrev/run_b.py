@@ -1,5 +1,6 @@
 """Part B: published intraday fades at one contract, part C: where NQ gives a move back. python -X utf8 run_b.py"""
-import importlib.util
+import importlib.util, multiprocessing
+from concurrent.futures import ProcessPoolExecutor
 from core import *
 
 
@@ -83,7 +84,10 @@ def blocks(sym):
     return out
 
 
-if __name__ == '__main__':
+def call(nm): return ONE(nm)
+
+
+def main():
     R = {'versions': 0, 'B': {}}
     S = {'NQ': AU.sessions('NQ'), 'ES': AU.sessions('ES')}
     d80 = lambda s, va: from_sig(s, pd.DataFrame(AU.build(s, 'D80', va, S[s], AU.ROW_MAIN[s])))
@@ -99,14 +103,21 @@ if __name__ == '__main__':
     def VWR(s, k):
         ctx.setdefault(s, VW.context(s)); return VW.v2_band_reentry(ctx[s], k)
     MAIN = ('GAP', 'GAPH', 'VWAP', 'VWAPR', 'D80', 'ONHL', 'PDHL')
-    for nm, fn in V.items():
-        W = [w for w in fn('NQ') if w]; f = price(W, 'NQ'); w8 = price(W, 'NQ', 'worst'); R['versions'] += 1
-        r = R['B'][nm] = dict(mid=table(f, 'NQ'), worst=table(w8, 'NQ'))
+    def one(nm):
+        W = [w for w in V[nm]('NQ') if w]; f = price(W, 'NQ'); w8 = price(W, 'NQ', 'worst'); r = dict(mid=table(f, 'NQ'), worst=table(w8, 'NQ'))
         if nm in MAIN:
-            f.to_csv(os.path.join(HERE, f'raw_{nm}.csv'), index=False); E = price([w for w in fn('ES') if w], 'ES', ticks=(2, 1, 1)); r['es'] = stat(E, 'ES')
-            r['twins'] = twins('NQ', W)
+            f.to_csv(os.path.join(HERE, f'raw_{nm}.csv'), index=False); E = price([w for w in V[nm]('ES') if w], 'ES', ticks=(2, 1, 1)); r['es'] = stat(E, 'ES'); r['twins'] = twins('NQ', W)
             r['gross'] = {n: stat(f, 'NQ', a, z).get('gross_pts') for n, a, z in SPANS}
+        return r
+    global ONE; ONE = one; order = sorted(V, key=lambda k: k not in MAIN)
+    with ProcessPoolExecutor(4, mp_context=multiprocessing.get_context('fork')) as ex: got = dict(zip(order, ex.map(call, order)))
+    for nm in V:
+        r = R['B'][nm] = got[nm]; R['versions'] += 1
         m = r['mid']; g = lambda s: f"{m[s].get('net', 0):+7,} pf {m[s].get('pf')} gross {m[s].get('gross_pts')}"
         print(f"{nm:13} wk {m['all']['wk']} win {m['all']['win']} | {g('2021-25')} | {g('2026H1')} | {g('2026H2')} | dd {m['all']['dd']} | worst fills {r['worst']['all']['net']} | ES {r.get('es', {}).get('net')} | twins {r.get('twins')}")
     R['C'] = {s: blocks(s) for s in ('NQ', 'ES')}
     json.dump(R, open(os.path.join(HERE, 'results_b.json'), 'w'), indent=0, default=str); print('versions', R['versions'])
+
+
+if __name__ == '__main__':
+    main()
