@@ -79,3 +79,8 @@ B. MONDAY: long 1 MNQ Sunday 18:00, out Monday 15:55, no stop (as in the context
    What would kill it: only one of the two halves of 2021-25 makes money, or it dies without the 10 best Mondays, or ES disagrees.
 C. The old shelf: choose on 2021-25 only (profit factor at 4 / 2 ticks at least 1.1 / 1.15 / 1.2 / 1.3, net positive at 8 / 4, at least one trade a week), then read 2026. All four marks shown; no pick among them. Includes the noise-area rule. One MNQ per rule, all rules at once.
 D. How much five years can show at all: the chance that a real edge of a given size passes p < 0.05 here.
+
+## Addendum 3, a repair of the random-entry test (2026-12-28, see the git time)
+The registered twins ("same days") are wrong for rules with a stop. Proof (`null.py`): before costs a random entry must make about $0. Same day without a stop: -$631. Same day WITH the stop: +$14,326 (T20). The days were chosen because a breakout happened, and a stop on such a day is free money.
+Moved 1 to 20 trading days later (the shared harness's `placebo_later`, in use here since 2026-12-26): +$2,753. That is the judge from here on; the old p stays in the table beside it. Seen before this was written: the table and all of addendum 2.
+Nothing else changes. DAY20 and MONDAY stay "found by looking" whatever the new p says.

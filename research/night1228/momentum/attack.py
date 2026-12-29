@@ -1,5 +1,6 @@
 """Every registered attack on the 13 rules -> attacks.json and the printed summary. One command reruns the lane: see run.py"""
-from engine import *
+from mom import *
+from null import pvals
 JUDGED = [r for r in RULES if r != "LONG"]; CLOCKED = ["T20", "T55", "DT", "MA", "CTA", "VOTE"]
 m = Mkt("NQ")
 yr = lambda t: m.days[m.day[t["i"].to_numpy(np.int64)]].year.to_numpy()
@@ -7,27 +8,10 @@ def split(t, fills=MID): p = usd(m, t, fills); y = yr(t); return round(p[y < 202
 MO21, MO26 = (m.days.year < 2026).sum() / 21, (m.days.year == 2026).sum() / 21
 
 
-@njit(cache=True)
-def _twins(O, Hi, L, d0, out, day, i0, hold, dist, kind, pl, e, x, f, pv, comm, y26, n, seed):
-    np.random.seed(seed); R = np.zeros((n, 2))
-    for r in range(n):
-        for q in range(len(i0)):
-            d = day[i0[q]]; hi = out[d] - hold[q]; a = d0[d] + (np.random.randint(0, hi - d0[d] + 1) if hi > d0[d] else 0); b = min(a + hold[q], out[d])
-            s = 1 if np.random.random() < pl else -1; px = O[b]; k = kind[q]; k = 2 if k == 1 else k
-            if dist[q] > 0:
-                lv = O[a] - s * dist[q]
-                for j in range(a, b):
-                    if (s == 1 and L[j] <= lv) or (s == -1 and Hi[j] >= lv):
-                        px = (min(lv, O[j]) if s == 1 else max(lv, O[j])) if j > a else lv; k = 1; break
-            R[r, y26[q]] += ((px - O[a]) * s - (e + (f if k == 3 else x)) * .25) * pv - comm
-    return R
-
-
-def twins(t, n=400, seed=7):
-    i, j = t["i"].to_numpy(np.int64), t["j"].to_numpy(np.int64); e, x, f = MID
-    R = _twins(m.O, m.Hi, m.L, m.d0, m.out, m.day, i, np.maximum(j - i, 1), t["dist"].to_numpy(float), t["kind"].to_numpy(np.int64), float((t["side"] == 1).mean()), e, x, f, m.pv, COMM, (yr(t) == 2026).astype(np.int64), n, seed)
-    a, b = split(t); p = lambda real, v: float(round((1 + (v >= real).sum()) / (n + 1), 3)) if v.std() > 1 else 'no test'
-    return dict(p_2021_25=p(a, R[:, 0]), p_2026=p(b, R[:, 1]), p_all=p(a + b, R.sum(1)), mean_all=round(R.sum(1).mean()))
+def twins(t, day=False, n=1000):
+    """p of the repaired null (1-20 trading days later) and, beside it, the registered same-day one that leaks (see null.py)"""
+    if (t["side"] == 1).all(): return "no test (always long)"
+    return dict(pvals(m, t, spread=20, day=day, n=n), same_day=pvals(m, t, spread=0, day=day, n=400)["p_all"])
 
 
 def daily(t, p): return np.bincount(m.day[t["i"].to_numpy(np.int64)], p, m.nd)

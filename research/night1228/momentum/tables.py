@@ -1,4 +1,4 @@
-from engine import *
+from mom import *
 m = Mkt("NQ"); e = Mkt("ES"); R = {}
 for r, f in RULES.items():
     t = f(m); R[r] = dict(NQ=table(m, t), worst=table(m, t, WORST), old=table(m, t, OLD), ES=table(e, f(e)))

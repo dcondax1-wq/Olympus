@@ -30,7 +30,7 @@ if __name__ == "__main__":
         both = (dn != 0) & (d != 0); a = F["pairs"][r] = dict(day_corr=round(float(np.corrcoef(dn, d)[0, 1]), 2), corr_both=round(float(np.corrcoef(dn[both], d[both])[0, 1]), 2), **summary(b), eval=evals(b)); mo = pd.Series(dn + d, m.days).groupby(m.days.to_period("M")).sum(); a["losing_months"] = f"{(mo < 0).sum()} of {len(mo)}"
         print("noise +", r, {k: a[k] for k in ("day_corr", "corr_both", "2021-25", "2026", "all", "losing_months")}); print("  eval", a["eval"])
     # ---- noise in context
-    v = pd.read_csv(os.path.join(ROOT, "data", "VIX_1d.csv")); A = json.load(open(os.path.join(HERE, "attacks.json")))
+    v = pd.read_csv(os.path.join(ROOT, "data", "VIX_1d.csv")); A = None
     v.index = pd.to_datetime(v["date"]); vc = v["close"]
     prev = vc.reindex(vc.index.union(m.days)).ffill().shift(1).reindex(m.days).to_numpy(float); i = N["i"].to_numpy(np.int64); dd_ = m.day[i]; y = yr(N); C = F["noise_context"] = {}
     def show(nm, q): C[nm] = dict(trades=int(q.sum()), y2021_25=round(pn[q & (y < 2026)].sum()), avg_2021_25=round(pn[q & (y < 2026)].mean(), 1) if (q & (y < 2026)).any() else None, y2026=round(pn[q & (y == 2026)].sum()), avg_2026=round(pn[q & (y == 2026)].mean(), 1) if (q & (y == 2026)).any() else None); print("  ", nm, C[nm])

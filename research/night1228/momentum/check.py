@@ -1,5 +1,5 @@
 """Engine checks before any result is read: bars, no look-ahead, stops, flat times, and the old s-trend C8s numbers at its own fills."""
-from engine import *
+from mom import *
 m = Mkt("NQ"); print(m.days[0].date(), m.days[-1].date(), m.nd, "days")
 B = m.bars(60); h = H.load_bars("NQ", "1h"); i = h.index.get_indexer(m.idx[B["i0"]]); ok = i >= 0
 print("1h bars built", len(B["C"]), "in file", len(h), "matched", ok.sum(), "same close", round(np.mean(np.abs(h["close"].to_numpy()[i[ok]] - B["C"][ok]) < .26), 4), "same high", round(np.mean(np.abs(h["high"].to_numpy()[i[ok]] - B["H"][ok]) < .26), 4))
