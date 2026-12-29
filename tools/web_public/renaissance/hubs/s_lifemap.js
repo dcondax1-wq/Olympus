@@ -8,6 +8,7 @@
 import { boot, THREE, H, tag, scrub } from './hubs.js?v=10';
 import * as L from './lifecore.js?v=1';
 import { GLSL, polish, noiseTile, NOISE as NT } from './filmkit.js?v=4';
+import { poster } from './look_kit.js?v=2';
 import { $, h, esc, short, EX, data, exampleOn, exampleBar, mineLink, seen } from './lifeui.js?v=1';
 
 const M = L.lifeMap(data(), Date.now());
@@ -96,7 +97,7 @@ float coast(vec2 p,vec2 c){vec2 q=p-c;float a=atan(q.y,q.x),f=c.x*1.7+c.y*.9;ret
 const v3 = (c) => new THREE.Vector3(...new THREE.Color(c).toArray());
 
 function build(ctx) {
-  const { lite } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.5, 120), target = new THREE.Vector3(0, 0.1, 0.25), tags = [], instant = seen();
+  const { lite } = ctx, scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(34, 1, 0.5, 120), target = new THREE.Vector3(0, 0.1, 0.1 + poster(1.9)), tags = [], instant = seen();
   const GHOST = [[-0.5, -0.55, 0.9], [1.05, 0.15, 0.66], [-0.75, 1.0, 0.5]];
   const C2 = KEYS.map((k) => new THREE.Vector2(AREA[k].x, AREA[k].z)), PK = Array.from({ length: 7 }, (_, i) => { if (!PEAKS.length && GHOST[i]) return new THREE.Vector4(AREA.goals.x + GHOST[i][0], AREA.goals.z + GHOST[i][1], 0, GHOST[i][2]); if (!PEAKS[i]) return new THREE.Vector4(0, 0, 0, 0); const [x, z] = peakAt(i, PEAKS.length); return new THREE.Vector4(AREA.goals.x + x, AREA.goals.z + z, PEAKS[i].pct == null ? 0 : PEAKS[i].pct / 100, 1); });
   const PS = PEAKS.length > 4 ? 0.44 : PEAKS.length ? 0.56 : 0.7, PH = 1.75;
@@ -230,8 +231,8 @@ function build(ctx) {
   M.money.saving.slice(0, 4).forEach((q, i, a) => T(esc(short(q.name, 12)), AREA.money.c, new THREE.Vector3(AREA.money.x + (i - (a.length - 1) / 2) * 1.05 - 0.3, TOP, AREA.money.z + (M.money.any ? 1.85 : 0.6)), 'money'));
   PEAKS.forEach((q, i) => T(esc(short(q.name, 18)) + (q.pct == null ? '' : ' ' + q.pct + '%'), AREA.goals.c, new THREE.Vector3(PK[i].x - 0.62, TOP + 0.02, PK[i].y + 0.72), 'goals'));
 
-  const frame = { w: 7.15, h: 6.9 }, to = { x: 0, y: 0.1, z: 0.1, w: 7.15, h: 6.9 }, foc = [1, 1, 1, 1];
-  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.1, w: 7.15, h: 6.9 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
+  const frame = { w: 7.15, h: 6.9 }, to = { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.15, h: 6.9 }, foc = [1, 1, 1, 1];
+  const fly = (a) => { const q = AREA[a]; Object.assign(to, q ? { x: q.x, y: 0.55, z: q.z + 0.1, w: 3.15, h: a === 'goals' ? 2.7 : 2.5 } : { x: 0, y: 0.1, z: 0.1 + poster(1.9), w: 7.15, h: 6.9 }); KEYS.forEach((k, i) => { foc[i] = !q || k === a ? 1 : 0.22; }); for (const t of tags) t.hide = t.a !== a; if (ctx.still) { step(1); ctx.redraw(); } };
   const step = (k) => { target.x += (to.x - target.x) * k; target.y += (to.y - target.y) * k; target.z += (to.z - target.z) * k; frame.w += (to.w - frame.w) * k; frame.h += (to.h - frame.h) * k; const f = U.uF.value, a = [f.x, f.y, f.z, f.w].map((x, i) => x + (foc[i] - x) * k); f.set(...a); dm.opacity = (full.time ? 0.3 : 0.16) * a[0]; for (const m of arcs) m.material.uniforms.uF.value = m.userData.a === 'money' ? a[2] : Math.max(0.3, Math.min(...a)); for (const r of roads) r.m.material.uniforms.uF.value = 0.35 + 0.65 * Math.min(a[0], 1) * (area === 'habits' || area === 'money' ? 0.2 : 1); };
   for (const t of tags) t.hide = t.a !== 'all';
   let hh = 800; const still3 = ctx.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
