@@ -34,7 +34,7 @@ function paintShop(from) {
   $('a1-prev').disabled = S.i <= 0; $('a1-next').disabled = S.i >= n - 1;
   if (S.nocheck) return put4('Stopped', 'Open it again', 'The do-not-call check did not load, so nobody is shown.', 'Try again');
   if (S.broken) return put4('Stopped', 'Check your do-not-call list', 'A saved list on this phone cannot be read, so nobody is shown until it is fixed.', 'See the list');
-  if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `${C.plural(S.away, S.cfg.shop + ' is', S.cfg.shops + ' are')} ready. Their names and numbers are in the bot's private file, not on the website.`, 'Open the call sheet');
+  if (!s && S.away) return put4('Names stay private', 'Open your call sheet', `The next ${S.cfg.shops} are ready. Their names and numbers are in the bot's private file, not on the website.`, 'Open the call sheet');
   if (!s && S.shops.length) return put4('Nobody is due', 'You called everyone', 'The next ones come back on their own when a call is due.', 'See the list');
   if (!s) return put4('No list yet', 'Add your list', `Open the bot's call sheet or paste the ${S.cfg.shops} you want to call. They stay on this phone.`, 'Add your list');
   const K = { book: 'Wants to see it', visit: 'Show them today', ask: 'Ask for the yes', back: 'Call back', again: s.st.word };
@@ -68,10 +68,10 @@ function paintRest() {
   $('a1-run').replaceChildren(...[['Called', n.calls], ['Talked', n.talked], ['Want to see it', n.show], ['Clients', n.clients]].map(([k, x]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', x.toLocaleString('en-US'))); if (!x) d.dataset.zero = ''; return d; }));
   $('a1-play').hidden = !S.play.length; $('a1-play').replaceChildren(...S.play.slice(0, 6).map((s) => { const b = el('button', 'hs-row'); b.type = 'button'; b.append(el('b', '', s.name), el('small', '', C.where(s)), el('em', '', s.st.word)); b.onclick = () => sheet(s); return b; }));
   const left = Math.max(0, c.calls_per_client - n.calls), days = C.plural(Math.ceil(left / c.day_goal), 'working day');
-  $('a1-odds').textContent = n.clients ? `It took you ${C.plural(n.calls, 'call')} to get here.` : !left ? `That is more than the ${c.calls_per_client} calls the plan counted on. Change the first line you say, then keep going.` : n.calls ? `${C.plural(left, 'call')} to go: ${days} at ${c.day_goal} a day. One client in ${c.calls_per_client} calls is a guess until you have your own numbers.` : `The plan is about ${c.calls_per_client} calls for the first client: ${days} at ${c.day_goal} a day. That is a guess until you have your own numbers.`;
+  $('a1-odds').textContent = n.clients ? `It took you ${C.plural(n.calls, 'call')} to get here.` : !left ? `That is more than the ${c.calls_per_client} calls the plan counted on. Change the first line you say, then keep going.` : n.calls ? `${C.plural(left, 'call')} to go: ${days} at ${c.day_goal} a day. About ${c.calls_per_client} calls to a first client is our estimate, not a promise.` : `The plan is about ${c.calls_per_client} calls for the first client: ${days} at ${c.day_goal} a day. That is our estimate, not a promise.`;
   $('a1-mrr').textContent = C.usd(g.mrr); $('a1-of').textContent = `a month, of ${C.usd(g.of)}`; $('a1-bar').style.width = g.pct + '%';
-  $('a1-math').textContent = g.more ? `One client is ${v.setup} now and ${v.monthly} every month. ${C.usd(g.of)} a month is ${C.plural(g.more, n.clients ? 'more client' : 'client', n.clients ? 'more clients' : 'clients')}.` : 'You are there.';
-  $('a1-list-s').textContent = S.shops.length ? `${S.due.length} to call now, ${S.all.length} on ${S.own ? 'your own list, only on this phone' : 'the list'}` : S.away ? `${S.away} ${S.cfg.shops} are waiting on your private sheet` : `Empty. Add the ${S.cfg.shops} you want to call`;
+  $('a1-math').textContent = g.more ? `One client is ${v.setup} now and ${v.monthly} every month. ${C.usd(g.of)} a month is ${C.plural(g.more, n.clients ? 'more client' : 'client', n.clients ? 'more clients' : 'clients')}.` : 'You are there.'; $('a1-grow').textContent = `One client is ${v.year} in the first year. ${[5, 15].map((k) => `${k} clients pay ${C.usd(k * o.monthly)} a month`).join(', ')}.`;
+  $('a1-list-s').textContent = S.shops.length ? `${S.due.length} to call now, ${S.all.length} on ${S.own ? 'your own list, only on this phone' : 'the list'}` : S.away ? 'The names are on your private sheet' : `Empty. Add the ${S.cfg.shops} you want to call`;
   const m = S.own ? '' : S.bot && Date.parse(S.bot.made); $('a1-fresh').textContent = m ? `The bot last looked for ${S.cfg.shops} ${C.dayWord(C.local(m).day, today())}.` : '';
   const melt = new URLSearchParams({ t: c.sample.melt }); if (at) { melt.set('n', at.name); if (at.town) melt.set('w', at.town); melt.set('b', at.site === 'none' ? 'none' : 'old'); } $('a1-melt').href = '../agency/melt.html#' + melt;
   hours();
@@ -117,6 +117,15 @@ function sheet(s, practice) {
   $('ac-res').replaceChildren(...R.map(([k, t]) => { const b = el('button', 'hs-btn', t); b.type = 'button'; b.dataset.k = k; b.onclick = () => log(s, k, t); return b; }));
   box.showModal(); box.querySelector('.a1-body').scrollTop = 0;
 }
+/** they asked for another day: which one? The call is saved already; no answer here = the next working day */
+function when(s) {
+  const box = $('a1-call'), t = today(), next = C.plusWork(t, 1), cap = (x) => x.charAt(0).toUpperCase() + x.slice(1); let mar = C.plusWork(`${+t.slice(0, 4) + (+t.slice(5, 7) > 2 ? 1 : 0)}-02-28`, 1); if (mar.slice(5, 7) === '02') mar = C.plusWork(mar, 1);
+  const days = [1, 2, 3, 5].map((n) => [cap(C.dayWord(C.plusWork(t, n), t)), C.plusWork(t, n)]); if (Date.parse(mar) - Date.parse(t) > 21 * 864e5) days.push(['In March', mar]);
+  S.open = s; $('ac-name').textContent = s.name; $('ac-sub').textContent = 'Call back'; for (const id of ['ac-when', 'ac-check', 'ac-back', 'ac-res', 'ac-never', 'ac-late']) $(id).hidden = true;
+  const chips = $('ac-chips'); chips.hidden = false; chips.replaceChildren(el('span', '', 'When do they want the call?'), ...days.map(([w, d]) => { const b = el('button', 'hs-btn', w); b.type = 'button'; b.onclick = () => { S.state = C.setDay(S.state, s.id, 'later', d); const ok = put(C.KEY, JSON.stringify(S.state)); box.close(); think(); paintShop(); paintRest(); say(ok ? `Saved: call back ${w === 'In March' ? 'in March' : C.dayWord(d, t)}` : 'This phone did not save it. Private browsing is on.', ok ? '' : 'bad'); }; return b; }));
+  $('ac-read').replaceChildren(el('p', 'a1-cue', `Thank them and hang up. Until that day they stay off your screen.`));
+  const b = el('button', 'hs-btn', `${cap(C.dayWord(next, t))} is fine`); b.type = 'button'; b.dataset.main = ''; b.onclick = () => box.close(); $('ac-do').toggleAttribute('data-tel', false); $('ac-do').replaceChildren(b); box.showModal();
+}
 const MARK = { none: 'called', later: 'called', show: 'interested', visit: 'interested', sent: 'interested', no: 'no', yes: 'won' };
 function log(s, k, word, day) {
   const before = { [C.KEY]: get(C.KEY), [MARKS]: get(MARKS) }, t = now(), was = C.numbers(S.state, t).calls;
@@ -133,10 +142,12 @@ function never(s) {
 function after(s, before, words, k, was) {
   $('a1-call').close(); const i = S.i, bad = /did not save/.test(words);
   S.i = i; think('none-of-them'); S.i = Math.min(i, Math.max(0, S.due.length - 1)); if (k !== 'show') scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
-  paintShop(1); paintRest(); paintRoof(k === 'yes' ? 'finish' : k && C.numbers(S.state, now()).calls > was ? 'lay' : '');
+  const how = k === 'yes' ? 'finish' : k && C.numbers(S.state, now()).calls > was ? 'lay' : ''; paintShop(1); paintRest();
+  if (k !== 'show' && k !== 'later') paintRoof(how); else { const box = $('a1-call'), h = () => { if (box.open) return; box.removeEventListener('close', h); paintRoof(how); }; box.addEventListener('close', h); }      // one more question comes first: the shingle falls when he sees the roof again
   S.undo = () => { for (const [key, v] of Object.entries(before)) put(key, v); S.state = C.parseLog(get(C.KEY)); S.undo = null; say(''); think(s.id); paintShop(); paintRest(); paintRoof(); };
   say(words, bad ? 'bad' : k === 'yes' ? 'won' : '');
   if (k === 'show') { const at = S.due.findIndex((d) => d.id === s.id); if (at >= 0) { S.i = at; paintShop(); sheet(S.due[at]); return; } }      // they said yes to a look: pick the day while they are on the phone
+  if (k === 'later') return when(s);
   $('a1-go').focus({ preventScroll: true });
 }
 function say(t, kind) {
@@ -148,7 +159,7 @@ function say(t, kind) {
 // ---------------------------------------------------------------------------------------------- the list
 function listSheet() {
   const rows = S.all.map((s) => { const at = S.due.findIndex((d) => d.id === s.id), b = el(at >= 0 || S.play.includes(s) ? 'button' : 'div', 'hs-row'); if (at < 0 && S.play.includes(s)) { b.type = 'button'; b.onclick = () => { $('a1-list').close(); sheet(s); }; } if (at >= 0) { b.type = 'button'; if (s.st.rank < 3) b.dataset.on = ''; b.onclick = () => { $('a1-list').close(); S.i = at; paintShop(); paintRest(); scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); }; } b.append(el('b', '', s.name), el('small', '', [C.where(s), C.siteWord(s, S.cfg).toLowerCase()].filter(Boolean).join(', ')), el('em', '', s.st.word)); return b; });
-  $('al-rows').replaceChildren(...rows); $('al-sub').textContent = S.all.length ? `${S.due.length} to call now, ${S.all.length} in all` : S.away ? `${S.away} names are on your private sheet` : 'Nobody on it yet';
+  $('al-rows').replaceChildren(...rows); $('al-sub').textContent = S.all.length ? `${S.due.length} to call now, ${S.all.length} in all` : S.away ? 'The names are on your private sheet' : 'Nobody on it yet';
   $('al-public').hidden = !S.own; $('al-file').parentElement.toggleAttribute('data-main', !S.shops.length); $('al-use').toggleAttribute('data-main', !!S.shops.length); $('al-err').textContent = ''; $('a1-list').showModal();
 }
 function useShops() { const own = C.cleanList(get(C.LIST_KEY)); S.own = own.length > 0; const all = S.own ? own : C.fromBot(S.bot, S.cfg); const seen = all.filter((s) => !C.hidden(s)); S.away = all.length - seen.length; S.shops = C.carry(seen, S.state, marks(), now(), S.cfg.try_days); }
@@ -177,9 +188,6 @@ async function sky() {
 }
 
 // ---------------------------------------------------------------------------------------------- start
-/** The intro draws the same roof over this page. Two at once would make it stutter, so this one waits for the intro's last, still picture (it calls ready()) or its end. */
-let still = false;
-const filmFirst = () => new Promise((k) => { const t0 = performance.now(), look = () => { if (still || !D.querySelector('.oly-intro') || performance.now() - t0 > 9000) k(); else setTimeout(look, 30); }; look(); });
 async function start() {
   const call = import('../agency/callcore.js').catch(() => null), rules = file('../agency/callrules.json');
   [S.cfg, S.bot, KIT.top] = await Promise.all([file('agency_one.json'), file('agency_bot.json'), import('../agency/leads/top100core.js').catch(() => null)]);   // no name before the do-not-call check is there
@@ -199,10 +207,8 @@ async function start() {
   D.addEventListener('visibilitychange', () => { if (!D.hidden) { S.state = C.parseLog(get(C.KEY)); paint(); light(); } }); setInterval(() => { if (!D.hidden) { hours(); light(); } }, 60000);
   Promise.all([call, rules]).then(([c, r]) => { KIT.call = c; KIT.rules = c && r && r.trades && r.trades[S.cfg.hours] ? { ...r, trades: { ...r.trades, [S.cfg.hours]: { ...r.trades[S.cfg.hours], win: S.cfg.best || r.trades[S.cfg.hours].win } } } : null; hours(); sky(); });      // the law from the call app, the best hours from the trade's own file
   await new Promise((k) => { requestAnimationFrame(() => setTimeout(k, 0)); setTimeout(k, 120); });      // the browser shows the words before it draws
-  await filmFirst();
-  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden || H.classList.contains('oly-intro-on') });
+  roof = mount($('a1-cv'), $('a1-roof'), { calm, held: () => D.hidden });
   if (roof) { const r = laid(); roof.to({ n: r.n, n0: r.n0, goal: r.goal, day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour() }); roof.size(); light(); }
 }
 function again() { useShops(); S.i = 0; think('none-of-them'); S.i = 0; paintShop(); paintRest(); $('a1-list').close(); scrollTo({ top: 0 }); }
-window.AGENCY1 = { laid: () => (S.cfg ? laid() : { n: 0, n0: 0, goal: 15 }), hour, ready: () => { still = true; } };      // for the intro: what lies on the roof, where the light falls
 start();

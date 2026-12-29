@@ -121,7 +121,7 @@ void main(){vec2 px=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);vec3 c=shade(px);
  gl_FragColor=vec4(c,1.);}`;
 const NAMES = ['R', 'S', 'PX', 'PW', 'X0', 'YB', 'RT', 'SPX', 'T', 'day', 'N', 'N0', 'NG', 'chalk', 'fly', 'hit', 'hour', 'rain', 'snow', 'lx', 'ly', 'wake'];
 
-/** cv: the canvas; box: the element that lies on the roof. -> {set, to, lay, frame, size, get, alive} or null */
+/** cv: the canvas; box: the element that lies on the roof. -> {set, to, lay, finish, size, get, alive} or null */
 export function mount(cv, box, o = {}) {
   const calm = !!o.calm, held = o.held || (() => document.hidden);
   let gl = null; try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!o.keep }); } catch (_) { /* no WebGL */ }
@@ -177,7 +177,5 @@ export function mount(cv, box, o = {}) {
     /** the whole roof, course by course: a client signed */
     finish(ms = 1900, done = () => {}) { if (calm || dead) { V.n0[0] = V.n0[1] = FULL; put(FULL); go(); done(); return; } const a = V.n[0], b = V.n0[0]; V.fly[0] = V.fly[1] = V.hit[0] = V.hit[1] = 0; V.goal[0] = V.goal[1] = 0;
       job = { run: (q) => { const k = Math.min(1, q / ms), e = k * k * (3 - 2 * k), n = Math.floor(a + (FULL + 20 - a) * e); V.n[0] = V.n[1] = Math.min(FULL, n); V.n0[0] = V.n0[1] = Math.max(b, n - 20); lampTo(V.n[0], true); return k < 1; }, done: () => { put(FULL); done(); } }; go(); },
-    /** one picture, drawn now: the values, and where the roof stands (the intro moves the camera with it) */
-    frame(x, at) { for (const k in x) if (V[k]) V[k][0] = V[k][1] = x[k]; if (at) [x0, yb, s, rw] = at; if (!('lx' in x)) lampTo(V.n[0], true); draw(); },
-    sharp(k) { const q = [x0, yb, s, rw]; dpr = k; size(); [x0, yb, s, rw] = q; }, get where() { return [x0, yb, s, rw]; }, get: (k) => V[k][0], get alive() { return !dead; } };
+    get: (k) => V[k][0], get alive() { return !dead; } };
 }

@@ -34,6 +34,8 @@ export function parseLog(raw) {
   return { v: 1, log };
 }
 export function add(state, shop, k, t, d) { const s = parseLog(state); if (KINDS.has(k) && ID.test(String(shop.id))) s.log.push({ id: String(shop.id), n: str(shop.name, 100), w: str(shop.town, 40), k, t, ...(DATE.test(d) ? { d } : {}) }); return s; }
+/** the day he gives an answer afterwards: the last entry of that kind for this shop gets it, no new call is counted */
+export function setDay(state, id, k, d) { const s = parseLog(state), e = s.log.filter((x) => x.id === String(id)).pop(); if (e && e.k === k && DATE.test(d)) e.d = d; return s; }
 export function undo(state) { const s = parseLog(state); s.log.pop(); return s; }
 
 /** the calls in the log. One call can have two answers ("wants to see it", then "signed" a minute later): what follows a look on the same day is the same call */
@@ -104,7 +106,7 @@ export function standing(shop, log, mark, now, days = [0, 3, 7]) {
   if (last && last.k === 'show') return { do: 'show', rank: 0, word: 'Wants to see it', since: local(last.t).day, stage: 'book' };
   if (last && last.k === 'visit') return last.d > today ? { do: 'wait', day: last.d, word: 'Visit ' + dayWord(last.d, today), stage: 'visit', since: last.d } : { do: 'show', rank: 0, word: 'Visit ' + dayWord(last.d || today, today), since: last.d || today, stage: 'visit' };
   if (last && last.k === 'sent') return wait(plusWork(local(last.t).day, 2), 'Ask for the yes', { rank: 1, word: 'Ask for the yes', since: local(last.t).day, stage: 'ask' });
-  if (last && last.k === 'later') return wait(plusWork(local(last.t).day, 1), 'Call back', { rank: 2, word: 'Call back', since: local(last.t).day, stage: 'back' });
+  if (last && last.k === 'later') return wait(last.d || plusWork(local(last.t).day, 1), 'Call back', { rank: 2, word: 'Call back', since: local(last.t).day, stage: 'back' });
   if (!last && isObj(mark) && WARM.has(mark.s)) return { do: 'show', rank: 0, word: 'Wants to see it', since: Number.isFinite(mark.t) ? local(mark.t).day : '', stage: 'book' };
   const tries = mine.filter((e) => e.k === 'none').length || (isObj(mark) && mark.s ? 1 : 0), lastT = last ? last.t : isObj(mark) && Number.isFinite(mark.t) ? mark.t : now;
   if (!tries) return { do: 'call', rank: 3, word: 'Not called yet', stage: 'new' };

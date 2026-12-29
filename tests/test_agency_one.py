@@ -5,7 +5,7 @@ agency-one.js / agency-onecore.js / agency-roof.js / agency-one.css + agency_one
     python -X utf8 -m tests.test_agency_one --static   (parts a and b only)
 
 a. static: one trade in one file, prices = the price book, nothing on the page writes markup, calls, texts, emails or sends; the quiet door,
-   the theme button, the intro and the six tabs are there; no text under 14 px
+   the theme button and the six tabs are there, no intro; no text under 14 px
 b. node, agency-onecore.js: who is next and in what order, three tries and never a fourth, "no" and "do not call" always win, real numbers only
    (0 is 0), one shingle a call, the weather sentence, the pasted list and the bot's private call sheet, the money
 c. browser 390 and 1440, dark and light: the first screen holds the shop, the reason, the button and the roof; swipe, arrows, call sheet, log,
@@ -45,7 +45,7 @@ def static():
     check("a. two outside addresses only: the weather, and the search he taps himself", hosts == {"api.open-meteo.com", "www.google.com"}, hosts)
     check("a. it never sends: no POST, mailto, sms, beacon or window.open", not re.search(r"method:|mailto:|sms:|sendBeacon|XMLHttpRequest|WebSocket|window\.open", js))
     check("a. the core is pure", not re.search(r"\bdocument\.|\bwindow\.|fetch\(|localStorage|setTimeout|https?://", core))
-    check("a. one door to everything else, the list, the theme button, the intro", 'href="agency-all.html"' in html and "data-theme-slot" in html and 'data-intro-id="agency"' in html and html.count("agency-all.html\"><b>") == 1)
+    check("a. one door to everything else, the list, the theme button, no intro (parked by the owner 12-28)", 'href="agency-all.html"' in html and "data-theme-slot" in html and 'intro' not in re.sub(r'<!--.*?-->', '', html, flags=re.S) and html.count("agency-all.html\"><b>") == 1)
     nav = html[html.index('<nav class="tabbar"'):]
     check("a. six tabs, Agency lit", re.findall(r'<li><a href="([^"]+)"', nav) == ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"] and '<a href="agency.html" aria-current="page">' in nav)
     old = AK.read(os.path.join(REN, "agency-all.html"))
@@ -75,6 +75,7 @@ o.carry = [car(LN()), car(LN(['b1', 'BETA roofs', 'Urbana', 'later', '2026-12-29
   car(LN(), { b1: { s: 'dnc', n: 'Beta Roofs' }, q1: { s: 'called', n: 'Other Page Fake' } }), car(LN(['b1', 'Beta Roofs', 'Hagerstown', 'none', '2026-12-29T15:00:00Z'])).length];
 const year = LN(...Array.from({ length: 4000 }, (_, i) => ['m' + i % 1500, 'M', '', 'none', new Date(T('2026-01-02T15:00:00Z') + i * 71e5).toISOString()])), t0 = performance.now(); for (let i = 0; i < 6; i++) { C.numbers(year, NOW); C.roof(year, NOW, 200); } C.carry(S, year, {}, NOW, TRY); o.year = Math.round(performance.now() - t0);
 o.visit = [word(L(['b1', 'show', '2026-12-29T15:00:00Z'], ['b1', 'visit', '2026-12-29T15:01:00Z', '2026-12-30'])), due(L(['b1', 'visit', '2026-12-28T15:01:00Z', '2026-12-29']), {})[0], due(L(['b1', 'visit', '2026-12-28T15:01:00Z', 'junk']), {})[0]];
+o.back = [word(L(['b1', 'later', '2026-12-29T15:00:00Z'])), word({ log: C.setDay(L(['b1', 'later', '2026-12-29T15:00:00Z']), 'b1', 'later', '2027-03-01').log }), due({ log: C.setDay(L(['b1', 'later', '2026-12-28T15:00:00Z']), 'b1', 'later', '2026-12-29').log }, {})[0], C.numbers(C.setDay(L(['b1', 'later', '2026-12-29T15:00:00Z']), 'b1', 'later', '2027-03-01'), NOW).calls, C.setDay(L(['b1', 'no', '2026-12-29T15:00:00Z']), 'b1', 'later', '2027-03-01').log[0].d || ''];
 o.sent = [due(L(['d1', 'sent', '2026-12-29T15:00:00Z']), {}), due(L(['d1', 'sent', '2026-12-24T15:00:00Z']), {})];
 o.no = [due(L(['b1', 'no', '2026-12-01T15:00:00Z']), {}), due({}, { b1: { s: 'dnc' }, a1: { s: 'notinterested' } })];
 o.other_app = due({}, { a1: { s: 'called', t: T('2026-12-28T15:00:00Z') }, d1: { s: 'interested', t: T('2026-12-28T15:00:00Z') } });
@@ -122,6 +123,7 @@ def core():
     check("b. a new call sheet keeps who he already tried or promised, with their number; a no stays a no under another id; a namesake in another town is another shop", o["carry"][0] == ["betaroofs3015550142|Beta Roofs|3015550142|Not called yet", "newfakefrederick|New Fake||Not called yet"] and o["carry"][1] == ["b1|Beta Roofs|3015550142|Call back tomorrow", "newfakefrederick|New Fake||Not called yet", "z1|Zeta Fake|2405550199|Visit tomorrow"] and o["carry"][2][0] == "b1|Beta Roofs|3015550142|Said no" and len(o["carry"][2]) == 2 and o["carry"][3] == 3, o["carry"])
     check("b. a year of calls (4,000) is still quick to count", o["year"] < 1500, o["year"])
     check("b. who he is talking to: call-backs and visits only, the nearest day first", o["play"] == ["d1:Call back", "b1:Visit Thursday"], o["play"])
+    check("b. a call back waits for the day they asked for, tomorrow if they named none, and is still one call", o["back"] == ["Call back tomorrow", "Call back Mar 1", "b1:back", 1, ""], o["back"])
     check("b. after he showed it: quiet for two working days, then ask for the yes, first in line", o["sent"][0] == ["b1:new", "a1:new"] and o["sent"][1][0] == "d1:ask", o["sent"])
     check("b. a no and a do-not-call are never shown again", o["no"] == [["a1:new", "d1:new"], ["d1:new"]], o["no"])
     check("b. marks from the other agency pages count", o["other_app"] == ["d1:book", "b1:new"], o["other_app"])

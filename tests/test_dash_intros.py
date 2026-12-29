@@ -35,7 +35,7 @@ from tests import agora_kit as AK  # noqa: E402
 
 check = AK.check
 REN = os.path.join(AK.WEB, "renaissance")
-WIRED = {"trading.html": "trading", "planner.html": "planner", "more.html": "jarvis", "money.html": "money", "agency.html": "agency"}
+WIRED = {"trading.html": "trading", "planner.html": "planner", "more.html": "jarvis", "money.html": "money"}      # not Agency: since 12-28 it opens on the page itself (owner: "forget all of those intros for now"); checked under e.
 FONTS = ("https://fonts.googleapis.com", "https://fonts.gstatic.com")   # the planner's own font (Inter), as on the planner page
 MATH = {"4294967296", "2147483000", "171217", "300000"}                 # 2^32 (the seeded random), a top z-index, a random seed, 5 min in ms: not account numbers
 
@@ -106,9 +106,7 @@ def no_money():
     check("e. Money: no total, no per-account values, no payout beat; names only from the page's own file",
           "numA" not in ma and "payGL" not in ma and "F.money" not in ma and "fincore" not in ma and "return { items: items.slice(0, 6), n: items.length }" in ma)
     check("e. Agency: no first-year / forecast beat", "const tB4 = null;" in ag and "AG.money" not in ag)
-    ab = read("intros", "agency-b.html")
-    check("e. Agency B: no number, no name, no money, no file read; three quick taps, this origin only",
-          "fetch(" not in ab and "$'" not in ab and "taps.length >= 3" in ab and "> 450" in ab and "> 1000" in ab and "isPrimary === false" in ab and "location.origin" in ab and "agency_bot" not in ab)
+    check("e. Agency: the one-trade page opens on itself, no intro (owner 12-28: \"forget all of those intros for now\")", "intro.js" not in read("agency.html"))
     check("e. JARVIS kit: no account arcs, balance or to-go handed to the film", "d.arcs" not in jk and "F.lit" not in jk and "F.atlas" not in jk)
 
 
@@ -214,7 +212,7 @@ def silent_skip():
 
 
 # one wired intro per kit that plays in this checkout (money-a needs money/truth.json, which only the PC publishes: it ends at once here)
-PLAY = ("agency-b",)      # 12-28: the Agency tab plays its own roof (agency-b.html); # 12-25: the other four kits' pages are retired (the films took their place); Agency's is the drawn one still wired
+PLAY = ()      # 12-25: the kits' own pages are retired (the films took their place); 12-28: Agency has no intro either (owner: "forget all of those intros for now")
 ENDED = """() => { const b = [...document.querySelectorAll('button')].find((x) => x.textContent.trim() === 'Play again');
   if (!b) return false; const cs = getComputedStyle(b); return !b.hidden && cs.display !== 'none' && cs.visibility !== 'hidden'; }"""
 SAYS_SKIP = """() => [...document.querySelectorAll('body *')].filter((e) => { const cs = getComputedStyle(e);

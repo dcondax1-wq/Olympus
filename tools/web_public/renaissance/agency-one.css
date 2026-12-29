@@ -24,8 +24,7 @@ html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C
 .a1-roof { --under: 160px; --row: calc((100% - var(--under)) / 14); --e: #434B5E; --s: #1C2230; --f: #0E1319; --cut: rgba(0,0,0,.5); position: relative; grid-row: 4; height: clamp(150px, 35svh, 306px); margin: 0 calc(-1 * var(--hs-gut)); cursor: pointer; touch-action: pan-y; }
 html[data-scheme="light"] .a1-roof { --e: #D8DBE1; --s: #596173; --f: #C3CAD6; --cut: rgba(30,36,50,.3); }
 .a1-roof::before { content: ""; position: absolute; z-index: -2; inset: 0 0 calc(-1 * var(--under)); background: linear-gradient(to top, var(--hs-bg) calc(var(--under) - 9px), var(--e) 0 var(--under), transparent 0), repeating-linear-gradient(to top, var(--cut) 0 2px, transparent 2px var(--row)) 0 calc(-1 * var(--under)), linear-gradient(to top, var(--s) calc(var(--under) + (100% - var(--under)) * var(--laid, 0)), var(--f) 0); }
-/* the plain roof stays until the drawn one has fully come up over it, so nothing blinks; under the intro there is no fade at all */
-.oly-intro-on .a1-sky canvas { transition: none !important; }
+/* the plain roof stays until the drawn one has fully come up over it, so nothing blinks */
 .a1-ridge { position: absolute; left: var(--hs-gut); top: 8.4%; font: 500 15px/1.2 var(--hs-font); color: var(--hs-ink); pointer-events: none; }
 .a1-who { grid-row: 1; cursor: pointer; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .a1-k, .a1-fact { font: 500 16px/1.3 var(--hs-font); color: var(--hs-ink2); }
@@ -85,14 +84,14 @@ html[data-scheme="light"] .a1-roof { --e: #D8DBE1; --s: #596173; --f: #C3CAD6; -
 .a1-goal b { font: 600 28px/1 var(--hs-disp); letter-spacing: -.03em; color: var(--hs-ink); }
 .a1-bar { height: 6px; border-radius: 3px; background: var(--hs-fill2); margin: 12px 0 10px; overflow: hidden; }
 .a1-bar i { display: block; height: 100%; width: 0; border-radius: 3px; background: var(--hs-acc); }
-.a1-goal p:last-child { font: 400 16px/1.45 var(--hs-font); color: var(--hs-ink2); }
+.a1-goal p:not(:first-child) { font: 400 16px/1.45 var(--hs-font); color: var(--hs-ink2); }
 
 /* ---------- the two doors ---------- */
 .a1-doors .hs-row { width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--hs-line); color: inherit; font: inherit; position: relative; padding-right: 26px; }
 .a1-doors .hs-row:first-of-type { border-top: 0; }
 .a1-doors .hs-row::after { content: ""; position: absolute; right: 4px; top: 50%; width: 9px; height: 9px; border: solid var(--hs-ink3); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
 .a1-doors .hs-quiet { padding: 16px 0 12px; }
-.a1 #a1-odds, .a1 #a1-math { text-wrap: balance; max-width: 40ch; }
+.a1 #a1-odds, .a1 #a1-math, .a1 #a1-grow { text-wrap: balance; max-width: 40ch; }
 
 /* ---------- the sheets ---------- */
 dialog.a1-sheet { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--hs-bg); color: var(--hs-ink); overflow: hidden; overscroll-behavior: contain; }
