@@ -58,3 +58,10 @@ day blocks redrawn, three worlds: NEW repeats, honest shrink from L, no edge. Sh
 - **Add to the paper book:** above zero after fees in FIND and in NEW at real asks, at least 20 NEW bets, and better than the family's luck bar (best of all its cells when days are reshuffled) with p < 0.05.
 - **Watch:** a cell with a reason written above, above zero in both, not past the luck bar.
 - Everything else = no. Every cell is counted and shown. If only K8 is left, that is the answer, with its honest $ a month.
+
+## Amendment 1, 2026-12-28 22:32 ET (seen so far: strike steps, days on file, settlement text; no result)
+- 72 weekdays are on file BEFORE (Mar 24 - Jul 30), gold steps are $10 (22 hundredths of a percent), wider than a normal quarter hour. A strike near 50c is often missing at 16:46, so the main evening measure becomes:
+  **price at 16:45 read from the two strikes around it** (straight line in normal-score of the two middles, both 3-97c, spread <= 10c) against the 17:00 settle; per day the move in hundredths of a percent (bp) and its sign. The bet at the ask on the strike nearest 50c stays as the second line.
+- Strikes to download are picked from the previous settle and from prices at or before 05:15 / 16:44 only, never from the day's own settle.
+- Method check on FIND: the price read from the ladder at 16:45 against the 15-minute market's own start price (error in bp), and the ladder's 05:15 -> 05:30 change against the 15-minute market's result.
+- April's text rounds the settle to whole dollars (2 bp), later to cents. It does not name Pyth as source on the early days; said next to the result.
