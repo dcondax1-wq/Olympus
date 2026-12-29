@@ -12,7 +12,7 @@ All numbers: 1 MNQ, NQ 5-minute bars, Nov 2021 to Dec 23 2026, after $1.90 and b
 | *Live LIT, same ruler* | 2.4 | 18% | 0.97 / 2.32 / 1.56 | -13 / +633 / +286 | -$3,638 | 32 of 62 | *Good in 2026 only* |
 | *Noise-area rule, same ruler (not from this lane)* | 5.5 | 32% | 1.27 / 1.16 / 1.41 | +246 / +233 / +557 | -$2,355 | 26 of 62 | *Still the best we have* |
 
-**Builder 50K at 1 MNQ, pass within a year** (in brackets: the same trades with their average removed, so pure luck):
+**Builder 50K at 1 MNQ, pass within a year, from zero** (in brackets: the same trades with their average removed, so pure luck):
 noise-area rule alone 60% (18%), median 129 days | noise-area + pick 1 **66%** (21%), 94 days | pick 1 alone 23% (9%), too rare | pick 2 33% (about 25%) | pick 3 24-25% (20-22%) | simple sweeps 14-15% (23-25%) | live LIT 16% over all years, 88% in 2026 only.
 
 ## What it teaches
@@ -52,7 +52,7 @@ LIT's own levels, a sweep, a 5m close back through the open of the last run of c
 ## Not checked, or weak
 - 2026 has been looked at many times in this repo, so it is not a clean test. ES only from Apr 2025; 1-minute bars only from Dec 28 2025; no order-book data.
 - Fills are assumed, not measured. Prices are roll-adjusted, so old levels are right in points, not in the printed price.
-- The combined worst drop assumes both trades hit their low together (the harsh way). The 60% pass rate is lower than the 73% in `noise27` because paths here stop after one year and unfinished ones count as not passed.
+- The combined worst drop assumes both trades hit their low together (the harsh way). Pass rates here start a fresh 50K from zero. `noise27` says 73% for the noise-area rule because it starts part-way to the goal; from that same start this tester gives 72%, so the two agree.
 - Two early comparisons for the trend-day idea knew the day would trend; they were thrown out (PREREG addendum 5).
 
 ## For docs/TESTED_AND_REJECTED.md (not edited here)
