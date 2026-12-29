@@ -80,7 +80,7 @@ None passes. No limit at all looks good in 2021-25, but it loses in Jul-Dec 2026
 |---|---|---|---|
 | 1 | `engine/lit.py:272` | The VIX target takes a % of the back-adjusted price, which is too high in old years (median +25% in 2021, +32% in 2022, +2% in 2026) | With true prices 2021-25 is -$1,021, not -$191; Jan-Jun +$4,512, not +$3,895; Jul-Dec +$1,700, not +$1,739. Known since Dec 20. Hits any %-of-price rule on old years |
 | 2 | `engine/data.py:151` | The raw 1-minute export overwrites good rows: 799 points off on Jan 14-15, 295 off Aug 31-Sep 14 2026 | $0 for LIT (it repairs them itself); wrong for any other test that calls `load_ltf` |
-| 3 | `tools/quant/harness.py:246`, same at `:659` | On half days a 15:55 exit fills at the 18:00 reopening | $244 on 3,096 LITE trades |
+| 3 | `tools/quant/harness.py:246`, same at `:659` | On half days a 15:55 exit fills at the 18:00 reopening | $244 on 3,096 LITE trades. 61 stored trade files, no pass / fail change (`PATCH.md`) |
 | 4 | `engine/lit.py:1039-1040` | On 5-minute bars the 22-minute small shift becomes 4 bars | 2021-25 tests a different entry. The biggest limit on everything we say about LIT |
 | 5 | `engine/lit.py:1188`, also `:684` | A stop fills at its price even when the bar opens past it | 3 trades, $32 at 1 MNQ |
 | 6 | `tools/livegap.py:404`, `:456` | MISSED is live minus backtest, so a **plus means money saved**; 2 rows marked missed were really traded | "$1,401 missed" = 17 real rows, **$1,281 saved** |
@@ -89,8 +89,7 @@ None passes. No limit at all looks good in 2021-25, but it loses in Jul-Dec 2026
 | 9 | "Random entry on the same side" as a control | On the day of a sweep the side already carries hindsight, so it flatters a rule | LITE: p 0.003 against same-side, 0.585 against random-side |
 | 10 | `data/news/events.csv` | No CPI or jobs days before Oct 2023; 8 extra "high" days from Oct 27 2026 (a 9th, Oct 15, is in `ff_archive.csv`); CPI of Oct 14 2026 missing | $0 for LIT, ATLAS and live. Section 5 |
 
-**Fixes for 2 and 3** are in `fixes.patch` (first simulator only; `:659` still needs it). With it LIT is unchanged to the cent, both simulators agree on all 3,096 trades, and the live-loop, look-ahead and quant tests pass (live-loop rerun in full on a clean patched copy: OK).
-It is **not applied** on this branch: shared files, so the lead decides.
+**Fixes for 3 and 6** are one commit on this branch, ready for `pc`; the fix for 2 is a separate patch, held back. What is in, what is out, the proof and the half-day list: `PATCH.md`.
 
 **Checked and fine**
 - 200 setups rebuilt without the future: 0 different. Live loop against backtest: test passes.

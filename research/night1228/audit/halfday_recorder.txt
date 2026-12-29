@@ -1,0 +1,97 @@
+HOW halfday_reruns.json WAS MADE (scratch copy only, never on a real branch: it changes the sealed simulator)
+1. git worktree add a scratch copy. In its tools/quant/harness.py put `end_kind = "EOD" if closed_before(DAY, i, j_end, xt[k]) else "TIME"` in BOTH simulate() and _simulate_on(), with
+   _ts_day() / closed_before() moved above simulate(), then append the code below. It still returns the OLD numbers and logs what the fix would change.
+2. Run each study with HD_LOG=<folder>/<study>.jsonl (list below), then: python halfday_reruns.py <folder>
+Not runnable that way: the frozen forward logs (they stop, as they should).
+
+STUDIES
+research/flowbase/k-options/run.py
+research/foundry/auction/run.py
+research/foundry/calendar/run.py --quick
+research/foundry/s-atlasx/run.py --quick
+research/foundry/s-book/book.py --quick
+research/foundry/s-calendar2/run.py --quick
+research/foundry/s-combo-fwd/forward/run.py
+research/foundry/s-combo-fwd/redteam.py --quick
+research/foundry/s-combo/combo.py --quick
+research/foundry/s-dailyrev/run.py --placebo 5 --jobs 1
+research/foundry/s-events/run.py --quick
+research/foundry/s-gate-rescore/forward3/run.py
+research/foundry/s-leadlag/run.py --quick
+research/foundry/s-live-cg1/run.py --paths 200 --placebo 5
+research/foundry/s-london/run.py --quick
+research/foundry/s-ml/run_ml.py --quick
+research/foundry/s-momentum/run.py --quick
+research/foundry/s-overnight/run.py --quick
+research/foundry/s-raschke/run.py --placebo 5 --jobs 1
+research/foundry/s-tod/run.py --quick
+research/foundry/s-volbreak/run.py --quick
+research/foundry/s-volume/run.py --quick
+research/foundry/xmarket/run.py all --n 5
+research/quant/beyond1221/run_markets.py --no-import
+research/quant/beyond1221/tests.py
+research/quant/study1221/run_all.py
+research/quant/f7_vix9d/run.py
+research/quant/f7_vix9d/run_vix1d_2022.py
+research/quant/forward/fear_calendar.py
+research/night-1215/edgescan/edges.py
+tools/quant/atlas_port.py
+tools/quant/markets_run.py
+tools/f7_paper.py
+
+RECORDER
+# ==== SANDBOX RECORDER (audit lane, never committed): returns the OLD numbers, logs what the half-day fix changes ====
+import sys as _sys
+_ORIG_CB, _ST = closed_before, {"hit": 0, "off": True}
+def closed_before(DAY, i, j_end, xt):
+    r = _ORIG_CB(DAY, i, j_end, xt)
+    if r:
+        _ST["hit"] += 1
+    return r and not _ST["off"]
+def _who():
+    f, out = _sys._getframe(2), []
+    while f is not None and len(out) < 4:
+        fn = f.f_code.co_filename
+        if not fn.endswith("tools/quant/harness.py") and "/usr/" not in fn:
+            lab = {k: (v if isinstance(v, (int, float)) else str(v)[:60]) for k, v in list(f.f_locals.items())
+                   if isinstance(v, (str, int, float, tuple)) and len(str(v)) < 60 and k in ("name", "nm", "key", "k", "v", "vid", "id", "label", "lab", "var", "variant", "fam", "family", "sym", "rule", "cell", "mode", "tf", "x", "hold", "ex", "strat", "sid", "tag", "s", "c", "p", "n", "m", "kind", "col", "side")}
+            out.append([os.path.relpath(fn, ROOT), f.f_code.co_name, f.f_lineno, lab])
+        else:
+            out.append(["harness", f.f_code.co_name, f.f_lineno, {}])
+        f = f.f_back
+    return out
+def _rec(fn, nm):
+    def w(*a, **k):
+        sig = next((x for x in list(a) + list(k.values()) if isinstance(x, pd.DataFrame)), None)
+        _ST["off"] = True
+        if sig is None or "exit_time" not in sig or _ST.get("in"):
+            return fn(*a, **k)
+        _ST["hit"] = 0; _ST["in"] = True
+        try:
+            old = fn(*a, **k); h = _ST["hit"]; rec = {"sim": nm, "hits": h, "n": int(len(old)), "who": _who()}
+            if h:
+                _ST["off"] = False
+                new = fn(*a, **k)
+                _ST["off"] = True
+                per = {}
+                for tag, d in (("old", old), ("new", new)):
+                    dd = pd.to_datetime(pd.Series(d["day"]).astype(str)); u = d["usd"].to_numpy(float); r = d["r"].to_numpy(float)
+                    for p, x, z in [("2021-25", "2021-01-01", "2025-12-31"), ("26H1", "2026-01-01", "2026-06-30"), ("26H2", "2026-07-01", "2026-12-31")]:
+                        m = ((dd >= x) & (dd <= z)).to_numpy(); q = u[m]; l = -q[q < 0].sum()
+                        per.setdefault(p, {})[tag] = [int(m.sum()), round(float(q.sum()), 2), round(float(q[q > 0].sum() / l), 3) if l > 0 else None, round(float(np.nansum(r[m])), 3)]
+                rec["per"] = per; rec["n_new"] = int(len(new))
+                j = old.merge(new, on=["entry_t", "side", "stop"], suffixes=("", "_n"), how="inner") if len(old) and len(new) else None
+                if j is not None:
+                    mv = j[(j["usd"] - j["usd_n"]).abs() > 1e-9]; rec["moved"] = int(len(mv)); rec["max_trade"] = round(float((mv["usd_n"] - mv["usd"]).abs().max()), 2) if len(mv) else 0.0
+                    rec["days"] = sorted({str(x)[:10] for x in mv["day"]})[:60]
+            with open(os.environ.get("HD_LOG", "/tmp/hd.jsonl"), "a") as fh:
+                fh.write(json.dumps(rec, default=str) + "\n")
+            return old
+        finally:
+            _ST["in"] = False; _ST["off"] = True
+    w.__name__ = nm; w.__doc__ = fn.__doc__
+    return w
+simulate = _rec(simulate, "simulate"); _simulate_on = _rec(_simulate_on, "_simulate_on")
+_pl, _pl1 = placebo, placebo_1m
+def placebo(sig, sym="NQ", n=200, *a, **k): return _pl(sig, sym, min(n, 5), *a, **k)
+def placebo_1m(sig, sym="NQ", n=200, *a, **k): return _pl1(sig, sym, min(n, 5), *a, **k)

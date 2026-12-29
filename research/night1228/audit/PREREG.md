@@ -39,6 +39,9 @@ Builder 50K eval from a fresh start at 1 MNQ against the same trades with their 
 
 Every run is counted in results.json.
 
+**Correction (Dec 29):** the clock times written in this file were guesses and are wrong. The git commits are the record: plan 22:24 ET, first addendum 22:34 ET (committed before its follow-up runs),
+second addendum 22:47 ET, committed **together with** its results, not before them.
+
 ## Addendum, 2026-12-28 ~22:50 ET (AFTER seeing the first results, so weaker evidence than the rest)
 Seen already: switching off the 80-point stop limit makes 2021-25 $4,131 better, Jan-Jun 2026 $409 worse, Jul-Dec $3,402 worse. Two follow-ups, `extra.py`:
 1. **Is any filter's money more than luck?** For each of the 13 filters: live minus filter-off per calendar month, months drawn again at random 5,000 times, 95% range, for 2021-25, 2026 and all years.

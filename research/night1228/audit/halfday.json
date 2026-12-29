@@ -1,0 +1,4530 @@
+{
+ "files_read": 249,
+ "files_hit": 61,
+ "rows_hit": 308,
+ "gate_changes": [],
+ "other_reopen_exits": {},
+ "hit": [
+  {
+   "file": "research/foundry/s-raschke/trades_F1_main.csv",
+   "sym": "NQ",
+   "trades": 579,
+   "reopen_exits": 9,
+   "half_day": 9,
+   "move_usd": -1219.0,
+   "biggest": 777.0,
+   "net_old": 1856.9,
+   "net_new": 637.9,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 481,
+     "net": -2114.9,
+     "pf": 0.957
+    },
+    {
+     "name": "2026H1",
+     "trades": 42,
+     "net": 880.7,
+     "pf": 1.25
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 34,
+     "net": 2342.7,
+     "pf": 1.913
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 22,
+     "net": 748.4,
+     "pf": 1.392
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 481,
+     "net": -2973.9,
+     "pf": 0.94
+    },
+    {
+     "name": "2026H1",
+     "trades": 42,
+     "net": 894.7,
+     "pf": 1.254
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 34,
+     "net": 1968.7,
+     "pf": 1.747
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 22,
+     "net": 748.4,
+     "pf": 1.392
+    }
+   ],
+   "days": [
+    "2022-07-04",
+    "2022-11-27",
+    "2023-07-04",
+    "2023-09-04",
+    "2023-11-23",
+    "2024-02-19",
+    "2026-05-25",
+    "2026-07-05",
+    "2026-09-07"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F1_up.csv",
+   "sym": "NQ",
+   "trades": 563,
+   "reopen_exits": 11,
+   "half_day": 11,
+   "move_usd": -1147.0,
+   "biggest": 777.0,
+   "net_old": -6395.6,
+   "net_new": -7542.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 462,
+     "net": -10647.5,
+     "pf": 0.792
+    },
+    {
+     "name": "2026H1",
+     "trades": 43,
+     "net": 1258.8,
+     "pf": 1.394
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 35,
+     "net": 2753.3,
+     "pf": 2.108
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 23,
+     "net": 239.8,
+     "pf": 1.126
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 462,
+     "net": -11434.5,
+     "pf": 0.776
+    },
+    {
+     "name": "2026H1",
+     "trades": 43,
+     "net": 1272.8,
+     "pf": 1.399
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 35,
+     "net": 2379.3,
+     "pf": 1.931
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 23,
+     "net": 239.8,
+     "pf": 1.126
+    }
+   ],
+   "days": [
+    "2022-07-04",
+    "2022-11-27",
+    "2023-07-04",
+    "2023-09-04",
+    "2023-11-23",
+    "2024-02-19",
+    "2024-11-28",
+    "2025-09-01",
+    "2026-05-25",
+    "2026-07-05",
+    "2026-09-07"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_T1i_down.csv",
+   "sym": "NQ",
+   "trades": 315,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -346.5,
+   "biggest": 379.5,
+   "net_old": -32924.8,
+   "net_new": -33271.3,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 247,
+     "net": -21714.9,
+     "pf": 0.515
+    },
+    {
+     "name": "2026H1",
+     "trades": 40,
+     "net": -5705.3,
+     "pf": 0.262
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": -3052.6,
+     "pf": 0.154
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "net": -2452.0,
+     "pf": 0.013
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 247,
+     "net": -22061.4,
+     "pf": 0.509
+    },
+    {
+     "name": "2026H1",
+     "trades": 40,
+     "net": -5705.3,
+     "pf": 0.262
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": -3052.6,
+     "pf": 0.154
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "net": -2452.0,
+     "pf": 0.013
+    }
+   ],
+   "days": [
+    "2022-01-17",
+    "2025-07-06"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-combo/book_trades.csv",
+   "sym": "NQ",
+   "trades": 1872,
+   "reopen_exits": 4,
+   "half_day": 4,
+   "move_usd": -307.2,
+   "biggest": 439.24,
+   "net_old": 62369.17,
+   "net_new": 62061.98,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1546,
+     "net": 57311.22,
+     "pf": 1.289
+    },
+    {
+     "name": "2026H1",
+     "trades": 170,
+     "net": 1124.22,
+     "pf": 1.047
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 107,
+     "net": 2277.98,
+     "pf": 1.161
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 49,
+     "net": 1655.75,
+     "pf": 1.26
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1546,
+     "net": 56993.05,
+     "pf": 1.288
+    },
+    {
+     "name": "2026H1",
+     "trades": 170,
+     "net": 1135.19,
+     "pf": 1.048
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 107,
+     "net": 2277.98,
+     "pf": 1.161
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 49,
+     "net": 1655.75,
+     "pf": 1.26
+    }
+   ],
+   "days": [
+    "2021-11-28",
+    "2025-06-19",
+    "2025-07-06",
+    "2026-01-19"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F1_down.csv",
+   "sym": "NQ",
+   "trades": 587,
+   "reopen_exits": 11,
+   "half_day": 11,
+   "move_usd": -268.0,
+   "biggest": 342.0,
+   "net_old": 129.0,
+   "net_new": -139.0,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 481,
+     "net": -3409.2,
+     "pf": 0.928
+    },
+    {
+     "name": "2026H1",
+     "trades": 51,
+     "net": -206.4,
+     "pf": 0.956
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 36,
+     "net": 3146.6,
+     "pf": 2.361
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 19,
+     "net": 598.0,
+     "pf": 1.317
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 481,
+     "net": -3317.2,
+     "pf": 0.93
+    },
+    {
+     "name": "2026H1",
+     "trades": 51,
+     "net": -192.4,
+     "pf": 0.959
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 36,
+     "net": 2772.6,
+     "pf": 2.164
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 19,
+     "net": 598.0,
+     "pf": 1.317
+    }
+   ],
+   "days": [
+    "2022-07-04",
+    "2023-06-19",
+    "2023-07-04",
+    "2023-09-04",
+    "2023-11-23",
+    "2023-11-26",
+    "2024-01-15",
+    "2024-02-19",
+    "2026-05-25",
+    "2026-07-05",
+    "2026-09-07"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O1_NQ.csv",
+   "sym": "NQ",
+   "trades": 473,
+   "reopen_exits": 4,
+   "half_day": 4,
+   "move_usd": -241.0,
+   "biggest": 111.0,
+   "net_old": 7489.8,
+   "net_new": 7248.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 385,
+     "net": 1792.5,
+     "pf": 1.033
+    },
+    {
+     "name": "2026H1",
+     "trades": 44,
+     "net": 1326.4,
+     "pf": 1.163
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 28,
+     "net": 2161.8,
+     "pf": 1.626
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 16,
+     "net": 2209.1,
+     "pf": 1.709
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 385,
+     "net": 1551.5,
+     "pf": 1.028
+    },
+    {
+     "name": "2026H1",
+     "trades": 44,
+     "net": 1326.4,
+     "pf": 1.163
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 28,
+     "net": 2161.8,
+     "pf": 1.626
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 16,
+     "net": 2209.1,
+     "pf": 1.709
+    }
+   ],
+   "days": [
+    "2022-02-21",
+    "2022-11-27",
+    "2023-05-29",
+    "2025-01-20"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F1_es.csv",
+   "sym": "ES",
+   "trades": 175,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": 221.25,
+   "biggest": 195.0,
+   "net_old": -6489.05,
+   "net_new": -6267.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 74,
+     "net": -3544.55,
+     "pf": 0.592
+    },
+    {
+     "name": "2026H1",
+     "trades": 50,
+     "net": -1892.4,
+     "pf": 0.639
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 37,
+     "net": -1821.0,
+     "pf": 0.508
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 768.9,
+     "pf": 1.482
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 74,
+     "net": -3544.55,
+     "pf": 0.592
+    },
+    {
+     "name": "2026H1",
+     "trades": 50,
+     "net": -1671.15,
+     "pf": 0.667
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 37,
+     "net": -1821.0,
+     "pf": 0.508
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 768.9,
+     "pf": 1.482
+    }
+   ],
+   "days": [
+    "2026-02-16",
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O1_ES.csv",
+   "sym": "ES",
+   "trades": 136,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": 200.0,
+   "biggest": 121.25,
+   "net_old": 3141.6,
+   "net_new": 3341.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 52,
+     "net": -281.3,
+     "pf": 0.927
+    },
+    {
+     "name": "2026H1",
+     "trades": 43,
+     "net": 790.8,
+     "pf": 1.213
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 26,
+     "net": 290.6,
+     "pf": 1.196
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 1823.4,
+     "pf": 2.422
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 52,
+     "net": -81.3,
+     "pf": 0.978
+    },
+    {
+     "name": "2026H1",
+     "trades": 43,
+     "net": 790.8,
+     "pf": 1.213
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 26,
+     "net": 290.6,
+     "pf": 1.196
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 1823.4,
+     "pf": 2.422
+    }
+   ],
+   "days": [
+    "2025-06-19",
+    "2025-07-06"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/study1221/trades_F5.csv",
+   "sym": "NQ",
+   "trades": 797,
+   "reopen_exits": 23,
+   "half_day": 23,
+   "move_usd": -194.0,
+   "biggest": 143.5,
+   "net_old": 10452.22,
+   "net_new": 10258.22,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 640,
+     "net": 12228.89,
+     "pf": 1.165
+    },
+    {
+     "name": "2026H1",
+     "trades": 78,
+     "net": 946.89,
+     "pf": 1.064
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 47,
+     "net": -708.51,
+     "pf": 0.918
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 32,
+     "net": -2015.05,
+     "pf": 0.792
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 640,
+     "net": 12074.89,
+     "pf": 1.163
+    },
+    {
+     "name": "2026H1",
+     "trades": 78,
+     "net": 1089.89,
+     "pf": 1.074
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 47,
+     "net": -724.51,
+     "pf": 0.916
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 32,
+     "net": -2182.05,
+     "pf": 0.775
+    }
+   ],
+   "days": [
+    "2022-09-05",
+    "2022-11-24",
+    "2022-11-27",
+    "2023-05-29",
+    "2023-07-03",
+    "2023-07-04",
+    "2023-09-04",
+    "2024-01-15",
+    "2024-02-19",
+    "2024-05-27",
+    "2024-07-04",
+    "2024-09-02",
+    "2025-01-20",
+    "2025-05-26",
+    "2025-06-19",
+    "2025-07-03",
+    "2025-12-25",
+    "2026-02-16",
+    "2026-05-25",
+    "2026-06-21",
+    "2026-09-07",
+    "2026-11-26",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O4_NQ.csv",
+   "sym": "NQ",
+   "trades": 1318,
+   "reopen_exits": 22,
+   "half_day": 22,
+   "move_usd": 174.5,
+   "biggest": 143.5,
+   "net_old": 5468.3,
+   "net_new": 5642.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1066,
+     "net": 13904.6,
+     "pf": 1.202
+    },
+    {
+     "name": "2026H1",
+     "trades": 127,
+     "net": -2995.8,
+     "pf": 0.818
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 78,
+     "net": -838.7,
+     "pf": 0.89
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 44,
+     "net": -5536.6,
+     "pf": 0.396
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1066,
+     "net": 13757.1,
+     "pf": 1.2
+    },
+    {
+     "name": "2026H1",
+     "trades": 127,
+     "net": -2856.8,
+     "pf": 0.825
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 78,
+     "net": -822.7,
+     "pf": 0.892
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 44,
+     "net": -5369.6,
+     "pf": 0.404
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-01-17",
+    "2022-05-30",
+    "2022-06-20",
+    "2022-07-04",
+    "2022-11-24",
+    "2023-01-16",
+    "2023-02-20",
+    "2023-05-29",
+    "2023-07-03",
+    "2023-11-23",
+    "2024-07-03",
+    "2025-02-17",
+    "2025-07-06",
+    "2025-09-01",
+    "2025-11-27",
+    "2025-12-25",
+    "2026-05-25",
+    "2026-06-21",
+    "2026-09-07",
+    "2026-11-26",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/study1221/trades_F1.csv",
+   "sym": "NQ",
+   "trades": 246,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": -143.5,
+   "biggest": 143.5,
+   "net_old": 632.1,
+   "net_new": 488.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 146,
+     "net": 738.1,
+     "pf": 1.037
+    },
+    {
+     "name": "2026H1",
+     "trades": 59,
+     "net": -936.1,
+     "pf": 0.904
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 14,
+     "net": -1498.6,
+     "pf": 0.517
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 27,
+     "net": 2328.7,
+     "pf": 1.423
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 146,
+     "net": 738.1,
+     "pf": 1.037
+    },
+    {
+     "name": "2026H1",
+     "trades": 59,
+     "net": -936.1,
+     "pf": 0.904
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 14,
+     "net": -1498.6,
+     "pf": 0.517
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 27,
+     "net": 2185.2,
+     "pf": 1.396
+    }
+   ],
+   "days": [
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/study1221/trades_F2.csv",
+   "sym": "NQ",
+   "trades": 160,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -142.0,
+   "biggest": 140.0,
+   "net_old": -367.0,
+   "net_new": -509.0,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 128,
+     "net": -538.7,
+     "pf": 0.9
+    },
+    {
+     "name": "2026H1",
+     "trades": 17,
+     "net": 218.7,
+     "pf": 1.226
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "net": -47.0,
+     "pf": 0.949
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 128,
+     "net": -540.7,
+     "pf": 0.9
+    },
+    {
+     "name": "2026H1",
+     "trades": 17,
+     "net": 78.7,
+     "pf": 1.081
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "net": -47.0,
+     "pf": 0.949
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2024-06-19",
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": [
+    "2026H1"
+   ]
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F2_es.csv",
+   "sym": "ES",
+   "trades": 46,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": -130.0,
+   "biggest": 130.0,
+   "net_old": 1138.75,
+   "net_new": 1008.75,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 14,
+     "net": -63.1,
+     "pf": 0.93
+    },
+    {
+     "name": "2026H1",
+     "trades": 14,
+     "net": 200.7,
+     "pf": 1.298
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 14,
+     "net": 435.0,
+     "pf": 2.293
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "net": 566.15,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 14,
+     "net": -63.1,
+     "pf": 0.93
+    },
+    {
+     "name": "2026H1",
+     "trades": 14,
+     "net": 70.7,
+     "pf": 1.105
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 14,
+     "net": 435.0,
+     "pf": 2.293
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "net": 566.15,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": [
+    "2026H1"
+   ]
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O7_NQ.csv",
+   "sym": "NQ",
+   "trades": 428,
+   "reopen_exits": 6,
+   "half_day": 6,
+   "move_usd": 126.0,
+   "biggest": 140.0,
+   "net_old": -5961.2,
+   "net_new": -5835.2,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 331,
+     "net": -3675.9,
+     "pf": 0.824
+    },
+    {
+     "name": "2026H1",
+     "trades": 46,
+     "net": 1067.1,
+     "pf": 1.28
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 31,
+     "net": -1689.9,
+     "pf": 0.536
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 19,
+     "net": -1737.6,
+     "pf": 0.466
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 331,
+     "net": -3689.9,
+     "pf": 0.823
+    },
+    {
+     "name": "2026H1",
+     "trades": 46,
+     "net": 1207.1,
+     "pf": 1.329
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 31,
+     "net": -1689.9,
+     "pf": 0.536
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 19,
+     "net": -1737.6,
+     "pf": 0.466
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-01-17",
+    "2022-06-20",
+    "2022-11-24",
+    "2025-09-01",
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O6_NQ.csv",
+   "sym": "NQ",
+   "trades": 345,
+   "reopen_exits": 4,
+   "half_day": 4,
+   "move_usd": -124.0,
+   "biggest": 126.5,
+   "net_old": 566.0,
+   "net_new": 442.0,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 276,
+     "net": 3348.1,
+     "pf": 1.168
+    },
+    {
+     "name": "2026H1",
+     "trades": 39,
+     "net": -1503.6,
+     "pf": 0.631
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": -725.2,
+     "pf": 0.506
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 11,
+     "net": -459.9,
+     "pf": 0.794
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 276,
+     "net": 3224.1,
+     "pf": 1.161
+    },
+    {
+     "name": "2026H1",
+     "trades": 39,
+     "net": -1503.6,
+     "pf": 0.631
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": -725.2,
+     "pf": 0.506
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 11,
+     "net": -459.9,
+     "pf": 0.794
+    }
+   ],
+   "days": [
+    "2024-06-19",
+    "2024-12-01",
+    "2025-01-20",
+    "2025-07-06"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-london/trades_L2_ES.csv",
+   "sym": "ES",
+   "trades": 78,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 121.25,
+   "biggest": 121.25,
+   "net_old": 1460.55,
+   "net_new": 1581.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 33,
+     "net": 29.8,
+     "pf": 1.014
+    },
+    {
+     "name": "2026H1",
+     "trades": 23,
+     "net": 10.05,
+     "pf": 1.005
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": -292.2,
+     "pf": 0.649
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 1117.3,
+     "pf": 4.604
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 33,
+     "net": 151.05,
+     "pf": 1.075
+    },
+    {
+     "name": "2026H1",
+     "trades": 23,
+     "net": 10.05,
+     "pf": 1.005
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": -292.2,
+     "pf": 0.649
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 1117.3,
+     "pf": 4.604
+    }
+   ],
+   "days": [
+    "2025-07-06"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-london/trades_L3_ES.csv",
+   "sym": "ES",
+   "trades": 80,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 121.25,
+   "biggest": 121.25,
+   "net_old": 1079.25,
+   "net_new": 1200.5,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 32,
+     "net": -274.55,
+     "pf": 0.813
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": 1046.9,
+     "pf": 2.449
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 16,
+     "net": 292.1,
+     "pf": 1.58
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 14.8,
+     "pf": 1.031
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 32,
+     "net": -153.3,
+     "pf": 0.886
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": 1046.9,
+     "pf": 2.449
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 16,
+     "net": 292.1,
+     "pf": 1.58
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 14.8,
+     "pf": 1.031
+    }
+   ],
+   "days": [
+    "2025-07-06"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O2_ES.csv",
+   "sym": "ES",
+   "trades": 126,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": 105.0,
+   "biggest": 78.75,
+   "net_old": -1949.4,
+   "net_new": -1844.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 49,
+     "net": -1990.6,
+     "pf": 0.202
+    },
+    {
+     "name": "2026H1",
+     "trades": 36,
+     "net": -567.15,
+     "pf": 0.745
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 27,
+     "net": -67.55,
+     "pf": 0.95
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 13,
+     "net": 699.05,
+     "pf": 3.245
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 49,
+     "net": -1885.6,
+     "pf": 0.22
+    },
+    {
+     "name": "2026H1",
+     "trades": 36,
+     "net": -567.15,
+     "pf": 0.745
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 27,
+     "net": -67.55,
+     "pf": 0.95
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 13,
+     "net": 699.05,
+     "pf": 3.245
+    }
+   ],
+   "days": [
+    "2025-06-19",
+    "2025-07-03",
+    "2025-11-30"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-volume/trades_W1_NQ.csv",
+   "sym": "NQ",
+   "trades": 676,
+   "reopen_exits": 5,
+   "half_day": 5,
+   "move_usd": -101.5,
+   "biggest": 164.5,
+   "net_old": 4029.3,
+   "net_new": 3927.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 546,
+     "net": 1269.5,
+     "pf": 1.017
+    },
+    {
+     "name": "2026H1",
+     "trades": 60,
+     "net": 1034.9,
+     "pf": 1.13
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 45,
+     "net": 467.9,
+     "pf": 1.085
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 25,
+     "net": 1257.0,
+     "pf": 1.431
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 546,
+     "net": 1115.5,
+     "pf": 1.015
+    },
+    {
+     "name": "2026H1",
+     "trades": 60,
+     "net": 1034.9,
+     "pf": 1.13
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 45,
+     "net": 355.9,
+     "pf": 1.064
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 25,
+     "net": 1421.5,
+     "pf": 1.516
+    }
+   ],
+   "days": [
+    "2022-11-24",
+    "2024-09-02",
+    "2025-12-25",
+    "2026-09-07",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-ml/trades_ML3_NQ.csv",
+   "sym": "NQ",
+   "trades": 1085,
+   "reopen_exits": 8,
+   "half_day": 8,
+   "move_usd": -83.5,
+   "biggest": 143.5,
+   "net_old": 3933.5,
+   "net_new": 3850.0,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 831,
+     "net": -945.9,
+     "pf": 0.964
+    },
+    {
+     "name": "2026H1",
+     "trades": 34,
+     "net": -1828.6,
+     "pf": 0.416
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 117,
+     "net": 2076.7,
+     "pf": 1.346
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 95,
+     "net": 4290.5,
+     "pf": 1.79
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 831,
+     "net": -909.4,
+     "pf": 0.965
+    },
+    {
+     "name": "2026H1",
+     "trades": 34,
+     "net": -1828.6,
+     "pf": 0.416
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 117,
+     "net": 2076.7,
+     "pf": 1.346
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 95,
+     "net": 4170.5,
+     "pf": 1.755
+    }
+   ],
+   "days": [
+    "2023-06-19",
+    "2023-11-23",
+    "2023-11-26",
+    "2024-01-15",
+    "2024-02-19",
+    "2025-02-17",
+    "2026-11-26",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D2_L.csv",
+   "sym": "NQ",
+   "trades": 395,
+   "reopen_exits": 9,
+   "half_day": 9,
+   "move_usd": -76.0,
+   "biggest": 57.0,
+   "net_old": 2501.5,
+   "net_new": 2425.5,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 268,
+     "net": 5818.3,
+     "pf": 1.134
+    },
+    {
+     "name": "2026H1",
+     "trades": 61,
+     "net": 6271.1,
+     "pf": 1.424
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 36,
+     "net": -3372.9,
+     "pf": 0.736
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 30,
+     "net": -6215.0,
+     "pf": 0.637
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 268,
+     "net": 5812.8,
+     "pf": 1.134
+    },
+    {
+     "name": "2026H1",
+     "trades": 61,
+     "net": 6281.1,
+     "pf": 1.425
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 36,
+     "net": -3429.9,
+     "pf": 0.731
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 30,
+     "net": -6238.5,
+     "pf": 0.636
+    }
+   ],
+   "days": [
+    "2023-02-20",
+    "2024-09-02",
+    "2024-12-25",
+    "2025-05-26",
+    "2026-01-19",
+    "2026-02-16",
+    "2026-05-25",
+    "2026-07-05",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_A1NQ.csv",
+   "sym": "NQ",
+   "trades": 244,
+   "reopen_exits": 12,
+   "half_day": 12,
+   "move_usd": -74.0,
+   "biggest": 57.0,
+   "net_old": 13574.2,
+   "net_new": 13500.2,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 197,
+     "net": 7075.54,
+     "pf": 1.295
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": 4839.6,
+     "pf": 2.552
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "net": 796.09,
+     "pf": 1.273
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 862.98,
+     "pf": 1.69
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 197,
+     "net": 7058.54,
+     "pf": 1.294
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": 4839.6,
+     "pf": 2.552
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "net": 739.09,
+     "pf": 1.25
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 862.98,
+     "pf": 1.69
+    }
+   ],
+   "days": [
+    "2022-07-04",
+    "2022-09-05",
+    "2023-07-03",
+    "2023-07-04",
+    "2023-09-04",
+    "2024-07-03",
+    "2024-09-02",
+    "2024-12-01",
+    "2025-07-03",
+    "2025-09-01",
+    "2025-11-30",
+    "2026-07-05"
+   ],
+   "gate_old": true,
+   "gate_new": true,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_es_L.csv",
+   "sym": "ES",
+   "trades": 164,
+   "reopen_exits": 4,
+   "half_day": 4,
+   "move_usd": -62.5,
+   "biggest": 78.75,
+   "net_old": -3486.6,
+   "net_new": -3549.1,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 70,
+     "net": 158.25,
+     "pf": 1.028
+    },
+    {
+     "name": "2026H1",
+     "trades": 55,
+     "net": -2588.25,
+     "pf": 0.682
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 25,
+     "net": -342.5,
+     "pf": 0.893
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 12,
+     "net": 67.2,
+     "pf": 1.023
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 70,
+     "net": 63.25,
+     "pf": 1.011
+    },
+    {
+     "name": "2026H1",
+     "trades": 55,
+     "net": -2588.25,
+     "pf": 0.682
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 25,
+     "net": -342.5,
+     "pf": 0.893
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 12,
+     "net": 99.7,
+     "pf": 1.035
+    }
+   ],
+   "days": [
+    "2025-06-19",
+    "2025-07-03",
+    "2025-12-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_L.csv",
+   "sym": "NQ",
+   "trades": 648,
+   "reopen_exits": 16,
+   "half_day": 16,
+   "move_usd": 49.5,
+   "biggest": 23.5,
+   "net_old": 8983.8,
+   "net_new": 9033.3,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 546,
+     "net": 8953.1,
+     "pf": 1.104
+    },
+    {
+     "name": "2026H1",
+     "trades": 50,
+     "net": -3366.0,
+     "pf": 0.758
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 34,
+     "net": 1605.4,
+     "pf": 1.157
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 16,
+     "net": 2865.6,
+     "pf": 1.508
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 546,
+     "net": 8979.1,
+     "pf": 1.104
+    },
+    {
+     "name": "2026H1",
+     "trades": 50,
+     "net": -3366.0,
+     "pf": 0.758
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 34,
+     "net": 1605.4,
+     "pf": 1.157
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 16,
+     "net": 2889.1,
+     "pf": 1.515
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-01-17",
+    "2022-05-30",
+    "2022-07-04",
+    "2022-09-05",
+    "2022-11-24",
+    "2023-01-16",
+    "2023-05-29",
+    "2023-06-19",
+    "2024-02-19",
+    "2024-07-03",
+    "2024-09-02",
+    "2024-12-25",
+    "2025-07-03",
+    "2025-12-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O3_NQ.csv",
+   "sym": "NQ",
+   "trades": 527,
+   "reopen_exits": 5,
+   "half_day": 5,
+   "move_usd": 48.5,
+   "biggest": 57.0,
+   "net_old": -4085.3,
+   "net_new": -4036.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 428,
+     "net": -7136.7,
+     "pf": 0.808
+    },
+    {
+     "name": "2026H1",
+     "trades": 47,
+     "net": 2961.7,
+     "pf": 1.665
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 33,
+     "net": -794.2,
+     "pf": 0.833
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 18,
+     "net": 662.3,
+     "pf": 1.273
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 428,
+     "net": -7145.2,
+     "pf": 0.808
+    },
+    {
+     "name": "2026H1",
+     "trades": 47,
+     "net": 2961.7,
+     "pf": 1.665
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 33,
+     "net": -737.2,
+     "pf": 0.844
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 18,
+     "net": 662.3,
+     "pf": 1.273
+    }
+   ],
+   "days": [
+    "2022-06-20",
+    "2022-07-04",
+    "2024-02-19",
+    "2024-11-28",
+    "2026-07-05"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_S1NQ.csv",
+   "sym": "NQ",
+   "trades": 105,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": 47.5,
+   "biggest": 140.0,
+   "net_old": 2632.05,
+   "net_new": 2679.55,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 85,
+     "net": 2786.7,
+     "pf": 1.278
+    },
+    {
+     "name": "2026H1",
+     "trades": 10,
+     "net": -1716.89,
+     "pf": 0.38
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "net": 52.25,
+     "pf": 1.07
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "net": 489.4,
+     "pf": 1.407
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 85,
+     "net": 2694.2,
+     "pf": 1.267
+    },
+    {
+     "name": "2026H1",
+     "trades": 10,
+     "net": -1576.89,
+     "pf": 0.4
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "net": 52.25,
+     "pf": 1.07
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "net": 489.4,
+     "pf": 1.407
+    }
+   ],
+   "days": [
+    "2024-06-19",
+    "2025-06-19",
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O5_ES.csv",
+   "sym": "ES",
+   "trades": 106,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": -43.75,
+   "biggest": 121.25,
+   "net_old": 812.35,
+   "net_new": 768.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 40,
+     "net": -137.25,
+     "pf": 0.934
+    },
+    {
+     "name": "2026H1",
+     "trades": 36,
+     "net": -570.9,
+     "pf": 0.79
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 20,
+     "net": -615.5,
+     "pf": 0.564
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "net": 2136.0,
+     "pf": 5.713
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 40,
+     "net": -179.75,
+     "pf": 0.911
+    },
+    {
+     "name": "2026H1",
+     "trades": 36,
+     "net": -572.15,
+     "pf": 0.789
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 20,
+     "net": -615.5,
+     "pf": 0.564
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "net": 2136.0,
+     "pf": 5.713
+    }
+   ],
+   "days": [
+    "2025-06-19",
+    "2025-07-06",
+    "2026-01-19"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-ml/trades_ML3_ES.csv",
+   "sym": "ES",
+   "trades": 309,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": -41.25,
+   "biggest": 41.25,
+   "net_old": -3.35,
+   "net_new": -44.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 30,
+     "net": 183.0,
+     "pf": 1.377
+    },
+    {
+     "name": "2026H1",
+     "trades": 32,
+     "net": -1134.55,
+     "pf": 0.265
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 135,
+     "net": -322.75,
+     "pf": 0.903
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 102,
+     "net": 1214.95,
+     "pf": 1.386
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 30,
+     "net": 183.0,
+     "pf": 1.377
+    },
+    {
+     "name": "2026H1",
+     "trades": 32,
+     "net": -1134.55,
+     "pf": 0.265
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 135,
+     "net": -322.75,
+     "pf": 0.903
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 102,
+     "net": 1173.7,
+     "pf": 1.369
+    }
+   ],
+   "days": [
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_T1_es.csv",
+   "sym": "ES",
+   "trades": 99,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -41.25,
+   "biggest": 32.5,
+   "net_old": 2605.0,
+   "net_new": 2563.75,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 40,
+     "net": 5650.3,
+     "pf": 1.623
+    },
+    {
+     "name": "2026H1",
+     "trades": 31,
+     "net": -1667.55,
+     "pf": 0.751
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": 279.6,
+     "pf": 1.075
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 9,
+     "net": -1424.75,
+     "pf": 0.264
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 40,
+     "net": 5650.3,
+     "pf": 1.623
+    },
+    {
+     "name": "2026H1",
+     "trades": 31,
+     "net": -1676.3,
+     "pf": 0.749
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": 279.6,
+     "pf": 1.075
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 9,
+     "net": -1457.25,
+     "pf": 0.247
+    }
+   ],
+   "days": [
+    "2026-02-16",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_H1_es.csv",
+   "sym": "ES",
+   "trades": 6,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": -40.0,
+   "biggest": 40.0,
+   "net_old": -260.25,
+   "net_new": -300.25,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1,
+     "net": -182.6,
+     "pf": 0.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 2,
+     "net": -85.05,
+     "pf": 0.615
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 3,
+     "net": 7.4,
+     "pf": 1.078
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1,
+     "net": -222.6,
+     "pf": 0.0
+    },
+    {
+     "name": "2026H1",
+     "trades": 2,
+     "net": -85.05,
+     "pf": 0.615
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 3,
+     "net": 7.4,
+     "pf": 1.078
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2025-05-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_T1_main.csv",
+   "sym": "NQ",
+   "trades": 247,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": -39.0,
+   "biggest": 23.5,
+   "net_old": -9156.7,
+   "net_new": -9195.7,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 201,
+     "net": -6993.2,
+     "pf": 0.825
+    },
+    {
+     "name": "2026H1",
+     "trades": 22,
+     "net": -5931.1,
+     "pf": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 16,
+     "net": -410.9,
+     "pf": 0.885
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 4178.5,
+     "pf": 3.109
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 201,
+     "net": -7008.7,
+     "pf": 0.825
+    },
+    {
+     "name": "2026H1",
+     "trades": 22,
+     "net": -5931.1,
+     "pf": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 16,
+     "net": -410.9,
+     "pf": 0.885
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 4155.0,
+     "pf": 3.097
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-01-17",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_up.csv",
+   "sym": "NQ",
+   "trades": 498,
+   "reopen_exits": 15,
+   "half_day": 15,
+   "move_usd": 38.5,
+   "biggest": 23.5,
+   "net_old": 12465.3,
+   "net_new": 12503.8,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 414,
+     "net": 11955.4,
+     "pf": 1.182
+    },
+    {
+     "name": "2026H1",
+     "trades": 45,
+     "net": 2157.0,
+     "pf": 1.204
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 24,
+     "net": 1806.9,
+     "pf": 1.214
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "net": -3454.0,
+     "pf": 0.493
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 414,
+     "net": 11969.4,
+     "pf": 1.183
+    },
+    {
+     "name": "2026H1",
+     "trades": 45,
+     "net": 2158.0,
+     "pf": 1.204
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 24,
+     "net": 1806.9,
+     "pf": 1.214
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "net": -3430.5,
+     "pf": 0.494
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-07-04",
+    "2022-09-05",
+    "2022-11-24",
+    "2023-01-16",
+    "2023-02-20",
+    "2023-05-29",
+    "2024-02-19",
+    "2024-07-03",
+    "2024-12-25",
+    "2025-02-17",
+    "2025-07-03",
+    "2025-12-25",
+    "2026-05-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_down.csv",
+   "sym": "NQ",
+   "trades": 359,
+   "reopen_exits": 13,
+   "half_day": 13,
+   "move_usd": 37.0,
+   "biggest": 23.5,
+   "net_old": -576.1,
+   "net_new": -539.1,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 298,
+     "net": 1164.8,
+     "pf": 1.023
+    },
+    {
+     "name": "2026H1",
+     "trades": 32,
+     "net": -970.3,
+     "pf": 0.88
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": 787.3,
+     "pf": 1.099
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 11,
+     "net": -1557.9,
+     "pf": 0.713
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 298,
+     "net": 1178.3,
+     "pf": 1.023
+    },
+    {
+     "name": "2026H1",
+     "trades": 32,
+     "net": -970.3,
+     "pf": 0.88
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 18,
+     "net": 787.3,
+     "pf": 1.099
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 11,
+     "net": -1534.4,
+     "pf": 0.716
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-05-30",
+    "2022-07-04",
+    "2023-01-16",
+    "2023-05-29",
+    "2023-06-19",
+    "2024-02-19",
+    "2024-07-03",
+    "2024-09-02",
+    "2024-12-25",
+    "2025-07-03",
+    "2025-12-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_main.csv",
+   "sym": "NQ",
+   "trades": 437,
+   "reopen_exits": 12,
+   "half_day": 12,
+   "move_usd": 36.0,
+   "biggest": 23.5,
+   "net_old": 9910.2,
+   "net_new": 9946.2,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 365,
+     "net": 12973.0,
+     "pf": 1.225
+    },
+    {
+     "name": "2026H1",
+     "trades": 38,
+     "net": -2670.2,
+     "pf": 0.727
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 22,
+     "net": 2040.7,
+     "pf": 1.25
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 12,
+     "net": -2433.3,
+     "pf": 0.579
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 365,
+     "net": 12985.5,
+     "pf": 1.225
+    },
+    {
+     "name": "2026H1",
+     "trades": 38,
+     "net": -2670.2,
+     "pf": 0.727
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 22,
+     "net": 2040.7,
+     "pf": 1.25
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 12,
+     "net": -2409.8,
+     "pf": 0.582
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2022-07-04",
+    "2022-09-05",
+    "2023-01-16",
+    "2023-05-29",
+    "2023-06-19",
+    "2024-02-19",
+    "2024-07-03",
+    "2024-12-25",
+    "2025-07-03",
+    "2025-12-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-ml/trades_ML4_NQ.csv",
+   "sym": "NQ",
+   "trades": 1956,
+   "reopen_exits": 14,
+   "half_day": 14,
+   "move_usd": -33.5,
+   "biggest": 143.5,
+   "net_old": -2967.9,
+   "net_new": -3001.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1555,
+     "net": -3849.5,
+     "pf": 0.934
+    },
+    {
+     "name": "2026H1",
+     "trades": 200,
+     "net": -1222.5,
+     "pf": 0.887
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 105,
+     "net": 624.5,
+     "pf": 1.132
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 91,
+     "net": 1515.1,
+     "pf": 1.219
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 1555,
+     "net": -3740.5,
+     "pf": 0.936
+    },
+    {
+     "name": "2026H1",
+     "trades": 200,
+     "net": -1221.5,
+     "pf": 0.887
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 105,
+     "net": 624.5,
+     "pf": 1.132
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 91,
+     "net": 1371.6,
+     "pf": 1.196
+    }
+   ],
+   "days": [
+    "2022-11-24",
+    "2022-11-27",
+    "2023-07-03",
+    "2023-07-04",
+    "2023-11-23",
+    "2023-11-26",
+    "2024-01-15",
+    "2024-07-03",
+    "2024-07-04",
+    "2024-11-28",
+    "2024-12-01",
+    "2025-02-17",
+    "2026-05-25",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_S.csv",
+   "sym": "NQ",
+   "trades": 632,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": 31.5,
+   "biggest": 31.5,
+   "net_old": -34746.8,
+   "net_new": -34715.3,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 532,
+     "net": -26343.1,
+     "pf": 0.788
+    },
+    {
+     "name": "2026H1",
+     "trades": 49,
+     "net": -6954.2,
+     "pf": 0.328
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 33,
+     "net": -2655.3,
+     "pf": 0.602
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 17,
+     "net": 1518.7,
+     "pf": 1.496
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 532,
+     "net": -26311.6,
+     "pf": 0.788
+    },
+    {
+     "name": "2026H1",
+     "trades": 49,
+     "net": -6954.2,
+     "pf": 0.328
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 33,
+     "net": -2655.3,
+     "pf": 0.602
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 17,
+     "net": 1518.7,
+     "pf": 1.496
+    }
+   ],
+   "days": [
+    "2022-07-04",
+    "2022-09-05",
+    "2024-07-04"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O3_ES.csv",
+   "sym": "ES",
+   "trades": 177,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 26.25,
+   "biggest": 26.25,
+   "net_old": -1473.8,
+   "net_new": -1447.55,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 66,
+     "net": -326.65,
+     "pf": 0.885
+    },
+    {
+     "name": "2026H1",
+     "trades": 57,
+     "net": 772.95,
+     "pf": 1.274
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 34,
+     "net": -1347.1,
+     "pf": 0.366
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 19,
+     "net": -438.6,
+     "pf": 0.746
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 66,
+     "net": -326.65,
+     "pf": 0.885
+    },
+    {
+     "name": "2026H1",
+     "trades": 57,
+     "net": 772.95,
+     "pf": 1.274
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 34,
+     "net": -1320.85,
+     "pf": 0.371
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 19,
+     "net": -438.6,
+     "pf": 0.746
+    }
+   ],
+   "days": [
+    "2026-07-05"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D2_es.csv",
+   "sym": "ES",
+   "trades": 11,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -25.0,
+   "biggest": 41.25,
+   "net_old": 91.6,
+   "net_new": 66.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    },
+    {
+     "name": "2026H1",
+     "trades": 5,
+     "net": 914.25,
+     "pf": 2.268
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 6,
+     "net": -822.65,
+     "pf": 0.638
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    },
+    {
+     "name": "2026H1",
+     "trades": 5,
+     "net": 930.5,
+     "pf": 2.29
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 6,
+     "net": -863.9,
+     "pf": 0.627
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2026-05-25",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D2_es_L.csv",
+   "sym": "ES",
+   "trades": 107,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": -25.0,
+   "biggest": 32.5,
+   "net_old": 172.95,
+   "net_new": 147.95,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    },
+    {
+     "name": "2026H1",
+     "trades": 50,
+     "net": 1302.5,
+     "pf": 1.196
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 32,
+     "net": 1690.45,
+     "pf": 1.626
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 25,
+     "net": -2820.0,
+     "pf": 0.589
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    },
+    {
+     "name": "2026H1",
+     "trades": 50,
+     "net": 1310.0,
+     "pf": 1.197
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 32,
+     "net": 1690.45,
+     "pf": 1.626
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 25,
+     "net": -2852.5,
+     "pf": 0.584
+    }
+   ],
+   "days": [
+    "2026-02-16",
+    "2026-05-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-volume/trades_W3_NQ.csv",
+   "sym": "NQ",
+   "trades": 315,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": 24.5,
+   "biggest": 52.0,
+   "net_old": -7502.1,
+   "net_new": -7477.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 241,
+     "net": -4606.3,
+     "pf": 0.861
+    },
+    {
+     "name": "2026H1",
+     "trades": 40,
+     "net": -2451.1,
+     "pf": 0.588
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 20,
+     "net": -694.8,
+     "pf": 0.753
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 250.1,
+     "pf": 1.146
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 241,
+     "net": -4581.8,
+     "pf": 0.862
+    },
+    {
+     "name": "2026H1",
+     "trades": 40,
+     "net": -2451.1,
+     "pf": 0.588
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 20,
+     "net": -694.8,
+     "pf": 0.753
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 250.1,
+     "pf": 1.146
+    }
+   ],
+   "days": [
+    "2025-01-20",
+    "2025-07-03",
+    "2025-12-25"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O5_NQ.csv",
+   "sym": "NQ",
+   "trades": 318,
+   "reopen_exits": 4,
+   "half_day": 4,
+   "move_usd": -23.0,
+   "biggest": 126.5,
+   "net_old": 14581.3,
+   "net_new": 14558.3,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 235,
+     "net": 11359.5,
+     "pf": 1.585
+    },
+    {
+     "name": "2026H1",
+     "trades": 41,
+     "net": -463.9,
+     "pf": 0.931
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 27,
+     "net": 2306.7,
+     "pf": 2.128
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 1532.9,
+     "pf": 1.625
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 235,
+     "net": 11329.5,
+     "pf": 1.585
+    },
+    {
+     "name": "2026H1",
+     "trades": 41,
+     "net": -456.9,
+     "pf": 0.932
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 27,
+     "net": 2306.7,
+     "pf": 2.128
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 14,
+     "net": 1532.9,
+     "pf": 1.625
+    }
+   ],
+   "days": [
+    "2021-11-28",
+    "2025-06-19",
+    "2025-07-06",
+    "2026-01-19"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O4_ES.csv",
+   "sym": "ES",
+   "trades": 418,
+   "reopen_exits": 10,
+   "half_day": 10,
+   "move_usd": 22.5,
+   "biggest": 121.25,
+   "net_old": 1379.55,
+   "net_new": 1402.05,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 171,
+     "net": 1792.6,
+     "pf": 1.277
+    },
+    {
+     "name": "2026H1",
+     "trades": 127,
+     "net": 197.45,
+     "pf": 1.028
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 77,
+     "net": -1441.3,
+     "pf": 0.611
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 40,
+     "net": 461.5,
+     "pf": 1.154
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 171,
+     "net": 1680.1,
+     "pf": 1.259
+    },
+    {
+     "name": "2026H1",
+     "trades": 127,
+     "net": 271.2,
+     "pf": 1.039
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 77,
+     "net": -1421.3,
+     "pf": 0.615
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 40,
+     "net": 502.75,
+     "pf": 1.171
+    }
+   ],
+   "days": [
+    "2025-05-26",
+    "2025-07-06",
+    "2025-09-01",
+    "2025-11-27",
+    "2025-12-25",
+    "2026-02-16",
+    "2026-06-21",
+    "2026-07-05",
+    "2026-09-07",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_S5ES.csv",
+   "sym": "ES",
+   "trades": 99,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": -22.5,
+   "biggest": 78.75,
+   "net_old": -2792.21,
+   "net_new": -2814.71,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 40,
+     "net": -783.95,
+     "pf": 0.747
+    },
+    {
+     "name": "2026H1",
+     "trades": 30,
+     "net": 602.06,
+     "pf": 1.272
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 20,
+     "net": -1120.99,
+     "pf": 0.34
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 9,
+     "net": -1489.33,
+     "pf": 0.384
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 40,
+     "net": -862.7,
+     "pf": 0.729
+    },
+    {
+     "name": "2026H1",
+     "trades": 30,
+     "net": 658.31,
+     "pf": 1.305
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 20,
+     "net": -1120.99,
+     "pf": 0.34
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 9,
+     "net": -1489.33,
+     "pf": 0.384
+    }
+   ],
+   "days": [
+    "2025-06-19",
+    "2026-02-16",
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-ml/trades_ML4_ES.csv",
+   "sym": "ES",
+   "trades": 512,
+   "reopen_exits": 5,
+   "half_day": 5,
+   "move_usd": -20.0,
+   "biggest": 41.25,
+   "net_old": 548.45,
+   "net_new": 528.45,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 181,
+     "net": 199.85,
+     "pf": 1.052
+    },
+    {
+     "name": "2026H1",
+     "trades": 205,
+     "net": 79.25,
+     "pf": 1.016
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 51,
+     "net": -780.65,
+     "pf": 0.512
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 75,
+     "net": 1050.0,
+     "pf": 1.44
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 181,
+     "net": 213.6,
+     "pf": 1.055
+    },
+    {
+     "name": "2026H1",
+     "trades": 205,
+     "net": 86.75,
+     "pf": 1.018
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 51,
+     "net": -780.65,
+     "pf": 0.512
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 75,
+     "net": 1008.75,
+     "pf": 1.416
+    }
+   ],
+   "days": [
+    "2025-09-01",
+    "2025-12-25",
+    "2026-02-16",
+    "2026-05-25",
+    "2026-11-29"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D4_es.csv",
+   "sym": "ES",
+   "trades": 120,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": 16.25,
+   "biggest": 32.5,
+   "net_old": -4513.0,
+   "net_new": -4496.75,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 54,
+     "net": 446.15,
+     "pf": 1.11
+    },
+    {
+     "name": "2026H1",
+     "trades": 37,
+     "net": -3034.05,
+     "pf": 0.459
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 19,
+     "net": 828.9,
+     "pf": 1.401
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "net": -2754.0,
+     "pf": 0.089
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 54,
+     "net": 429.9,
+     "pf": 1.105
+    },
+    {
+     "name": "2026H1",
+     "trades": 37,
+     "net": -3034.05,
+     "pf": 0.459
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 19,
+     "net": 828.9,
+     "pf": 1.401
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 10,
+     "net": -2721.5,
+     "pf": 0.089
+    }
+   ],
+   "days": [
+    "2025-07-03",
+    "2025-12-25",
+    "2026-11-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_S6ES.csv",
+   "sym": "ES",
+   "trades": 14,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": 16.25,
+   "biggest": 13.75,
+   "net_old": 265.77,
+   "net_new": 282.02,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 7,
+     "net": 145.76,
+     "pf": 1.399
+    },
+    {
+     "name": "2026H1",
+     "trades": 4,
+     "net": -224.83,
+     "pf": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 2,
+     "net": -335.76,
+     "pf": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "net": 680.6,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 7,
+     "net": 162.01,
+     "pf": 1.443
+    },
+    {
+     "name": "2026H1",
+     "trades": 4,
+     "net": -224.83,
+     "pf": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 2,
+     "net": -335.76,
+     "pf": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "net": 680.6,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2025-07-03",
+    "2025-12-25"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_S1ES.csv",
+   "sym": "ES",
+   "trades": 34,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -13.75,
+   "biggest": 78.75,
+   "net_old": -1533.08,
+   "net_new": -1546.83,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 15,
+     "net": -582.16,
+     "pf": 0.458
+    },
+    {
+     "name": "2026H1",
+     "trades": 10,
+     "net": -988.91,
+     "pf": 0.21
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "net": -232.09,
+     "pf": 0.341
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "net": 270.08,
+     "pf": 1.41
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 15,
+     "net": -660.91,
+     "pf": 0.427
+    },
+    {
+     "name": "2026H1",
+     "trades": 10,
+     "net": -923.91,
+     "pf": 0.222
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "net": -232.09,
+     "pf": 0.341
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 4,
+     "net": 270.08,
+     "pf": 1.41
+    }
+   ],
+   "days": [
+    "2025-06-19",
+    "2026-06-21"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D1_L.csv",
+   "sym": "NQ",
+   "trades": 109,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 12.0,
+   "biggest": 12.0,
+   "net_old": 4372.4,
+   "net_new": 4384.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 66,
+     "net": 1855.6,
+     "pf": 1.161
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": -463.1,
+     "pf": 0.942
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": 780.3,
+     "pf": 1.217
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 6,
+     "net": 2199.6,
+     "pf": 4.983
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 66,
+     "net": 1867.6,
+     "pf": 1.162
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": -463.1,
+     "pf": 0.942
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": 780.3,
+     "pf": 1.217
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 6,
+     "net": 2199.6,
+     "pf": 4.983
+    }
+   ],
+   "days": [
+    "2023-01-16"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D3_L.csv",
+   "sym": "NQ",
+   "trades": 105,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 12.0,
+   "biggest": 12.0,
+   "net_old": 821.0,
+   "net_new": 833.0,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 92,
+     "net": -126.8,
+     "pf": 0.992
+    },
+    {
+     "name": "2026H1",
+     "trades": 1,
+     "net": 863.1,
+     "pf": null
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 9,
+     "net": -1044.1,
+     "pf": 0.702
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 3,
+     "net": 1128.8,
+     "pf": 11.133
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 92,
+     "net": -114.8,
+     "pf": 0.993
+    },
+    {
+     "name": "2026H1",
+     "trades": 1,
+     "net": 863.1,
+     "pf": null
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 9,
+     "net": -1044.1,
+     "pf": 0.702
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 3,
+     "net": 1128.8,
+     "pf": 11.133
+    }
+   ],
+   "days": [
+    "2023-01-16"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O2_NQ.csv",
+   "sym": "NQ",
+   "trades": 379,
+   "reopen_exits": 11,
+   "half_day": 11,
+   "move_usd": -11.5,
+   "biggest": 111.0,
+   "net_old": 6092.9,
+   "net_new": 6081.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 294,
+     "net": 936.9,
+     "pf": 1.042
+    },
+    {
+     "name": "2026H1",
+     "trades": 38,
+     "net": 1744.3,
+     "pf": 1.507
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 29,
+     "net": 373.4,
+     "pf": 1.116
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 17,
+     "net": 3192.2,
+     "pf": 4.183
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 294,
+     "net": 925.4,
+     "pf": 1.041
+    },
+    {
+     "name": "2026H1",
+     "trades": 38,
+     "net": 1744.3,
+     "pf": 1.507
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 29,
+     "net": 373.4,
+     "pf": 1.116
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 17,
+     "net": 3192.2,
+     "pf": 4.183
+    }
+   ],
+   "days": [
+    "2021-11-25",
+    "2021-11-28",
+    "2022-02-21",
+    "2022-11-24",
+    "2023-05-29",
+    "2023-06-19",
+    "2023-11-26",
+    "2024-12-25",
+    "2025-06-19",
+    "2025-07-03",
+    "2025-11-30"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_S4ES.csv",
+   "sym": "ES",
+   "trades": 77,
+   "reopen_exits": 4,
+   "half_day": 4,
+   "move_usd": 11.25,
+   "biggest": 26.25,
+   "net_old": 2890.8,
+   "net_new": 2902.05,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 30,
+     "net": 466.26,
+     "pf": 1.269
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": 1474.67,
+     "pf": 1.899
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "net": 461.81,
+     "pf": 1.376
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 488.06,
+     "pf": 2.218
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 30,
+     "net": 503.76,
+     "pf": 1.291
+    },
+    {
+     "name": "2026H1",
+     "trades": 24,
+     "net": 1474.67,
+     "pf": 1.899
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 15,
+     "net": 435.56,
+     "pf": 1.355
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 8,
+     "net": 488.06,
+     "pf": 2.218
+    }
+   ],
+   "days": [
+    "2025-07-03",
+    "2025-09-01",
+    "2025-11-30",
+    "2026-07-05"
+   ],
+   "gate_old": true,
+   "gate_new": true,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F2_down.csv",
+   "sym": "NQ",
+   "trades": 149,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 11.0,
+   "biggest": 11.0,
+   "net_old": 1285.4,
+   "net_new": 1296.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 123,
+     "net": -652.9,
+     "pf": 0.918
+    },
+    {
+     "name": "2026H1",
+     "trades": 8,
+     "net": -828.7,
+     "pf": 0.375
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": 1540.5,
+     "pf": 7.189
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 5,
+     "net": 1226.5,
+     "pf": 11.229
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 123,
+     "net": -641.9,
+     "pf": 0.92
+    },
+    {
+     "name": "2026H1",
+     "trades": 8,
+     "net": -828.7,
+     "pf": 0.375
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": 1540.5,
+     "pf": 7.189
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 5,
+     "net": 1226.5,
+     "pf": 11.229
+    }
+   ],
+   "days": [
+    "2022-01-17"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F2_main.csv",
+   "sym": "NQ",
+   "trades": 145,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 11.0,
+   "biggest": 11.0,
+   "net_old": 2170.1,
+   "net_new": 2181.1,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 120,
+     "net": 93.3,
+     "pf": 1.012
+    },
+    {
+     "name": "2026H1",
+     "trades": 7,
+     "net": -632.8,
+     "pf": 0.44
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": 1047.6,
+     "pf": 4.472
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 5,
+     "net": 1662.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 120,
+     "net": 104.3,
+     "pf": 1.014
+    },
+    {
+     "name": "2026H1",
+     "trades": 7,
+     "net": -632.8,
+     "pf": 0.44
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 13,
+     "net": 1047.6,
+     "pf": 4.472
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 5,
+     "net": 1662.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2022-01-17"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-overnight/trades_O7_ES.csv",
+   "sym": "ES",
+   "trades": 177,
+   "reopen_exits": 3,
+   "half_day": 3,
+   "move_usd": -10.0,
+   "biggest": 26.25,
+   "net_old": -3156.3,
+   "net_new": -3166.3,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 81,
+     "net": -1437.65,
+     "pf": 0.484
+    },
+    {
+     "name": "2026H1",
+     "trades": 46,
+     "net": -994.9,
+     "pf": 0.555
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 35,
+     "net": -174.0,
+     "pf": 0.838
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "net": -549.75,
+     "pf": 0.448
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 81,
+     "net": -1421.4,
+     "pf": 0.489
+    },
+    {
+     "name": "2026H1",
+     "trades": 46,
+     "net": -994.9,
+     "pf": 0.555
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 35,
+     "net": -200.25,
+     "pf": 0.814
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "net": -549.75,
+     "pf": 0.448
+    }
+   ],
+   "days": [
+    "2025-09-01",
+    "2025-11-27",
+    "2026-07-05"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-volume/trades_W5_NQ.csv",
+   "sym": "NQ",
+   "trades": 601,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -10.0,
+   "biggest": 18.0,
+   "net_old": 4254.4,
+   "net_new": 4244.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 498,
+     "net": 4155.5,
+     "pf": 1.066
+    },
+    {
+     "name": "2026H1",
+     "trades": 62,
+     "net": -2143.9,
+     "pf": 0.755
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 25,
+     "net": 902.8,
+     "pf": 1.314
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "net": 1548.8,
+     "pf": 2.035
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 498,
+     "net": 4145.5,
+     "pf": 1.066
+    },
+    {
+     "name": "2026H1",
+     "trades": 62,
+     "net": -2143.9,
+     "pf": 0.755
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 25,
+     "net": 902.8,
+     "pf": 1.314
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 15,
+     "net": 1548.8,
+     "pf": 2.035
+    }
+   ],
+   "days": [
+    "2024-12-25",
+    "2025-11-30"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_F2_up.csv",
+   "sym": "NQ",
+   "trades": 141,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": 9.0,
+   "biggest": 11.0,
+   "net_old": 1189.6,
+   "net_new": 1198.6,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 114,
+     "net": -811.9,
+     "pf": 0.893
+    },
+    {
+     "name": "2026H1",
+     "trades": 9,
+     "net": -711.6,
+     "pf": 0.425
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 11,
+     "net": 1052.4,
+     "pf": 20.932
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 6,
+     "net": 1635.6,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 114,
+     "net": -800.9,
+     "pf": 0.895
+    },
+    {
+     "name": "2026H1",
+     "trades": 9,
+     "net": -713.6,
+     "pf": 0.424
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 11,
+     "net": 1052.4,
+     "pf": 20.932
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 6,
+     "net": 1635.6,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2022-01-17",
+    "2026-02-16"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-raschke/trades_H1_down.csv",
+   "sym": "NQ",
+   "trades": 32,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": -9.0,
+   "biggest": 9.0,
+   "net_old": 740.4,
+   "net_new": 731.4,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 22,
+     "net": 1592.9,
+     "pf": 2.032
+    },
+    {
+     "name": "2026H1",
+     "trades": 5,
+     "net": -560.5,
+     "pf": 0.116
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 4,
+     "net": 104.4,
+     "pf": 1.323
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "net": -396.4,
+     "pf": 0.0
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 22,
+     "net": 1583.9,
+     "pf": 2.021
+    },
+    {
+     "name": "2026H1",
+     "trades": 5,
+     "net": -560.5,
+     "pf": 0.116
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 4,
+     "net": 104.4,
+     "pf": 1.323
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "net": -396.4,
+     "pf": 0.0
+    }
+   ],
+   "days": [
+    "2025-05-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D1_up.csv",
+   "sym": "NQ",
+   "trades": 52,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 4.5,
+   "biggest": 4.5,
+   "net_old": 6787.7,
+   "net_new": 6792.2,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 41,
+     "net": 8092.1,
+     "pf": 2.403
+    },
+    {
+     "name": "2026H1",
+     "trades": 5,
+     "net": -2726.0,
+     "pf": 0.513
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "net": 136.0,
+     "pf": 1.128
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "net": 1285.6,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 41,
+     "net": 8096.6,
+     "pf": 2.404
+    },
+    {
+     "name": "2026H1",
+     "trades": 5,
+     "net": -2726.0,
+     "pf": 0.513
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 5,
+     "net": 136.0,
+     "pf": 1.128
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 1,
+     "net": 1285.6,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2025-05-26"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D2_main.csv",
+   "sym": "NQ",
+   "trades": 46,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 1.0,
+   "biggest": 1.0,
+   "net_old": 5817.1,
+   "net_new": 5818.1,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 36,
+     "net": 10708.1,
+     "pf": 2.126
+    },
+    {
+     "name": "2026H1",
+     "trades": 6,
+     "net": 3056.6,
+     "pf": 4.21
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 4,
+     "net": -7947.6,
+     "pf": 0.038
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 36,
+     "net": 10708.1,
+     "pf": 2.126
+    },
+    {
+     "name": "2026H1",
+     "trades": 6,
+     "net": 3057.6,
+     "pf": 4.211
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 4,
+     "net": -7947.6,
+     "pf": 0.038
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2026-05-25"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/foundry/s-dailyrev/trades_D2_up.csv",
+   "sym": "NQ",
+   "trades": 41,
+   "reopen_exits": 1,
+   "half_day": 1,
+   "move_usd": 1.0,
+   "biggest": 1.0,
+   "net_old": 9955.1,
+   "net_new": 9956.1,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 32,
+     "net": 13602.7,
+     "pf": 3.259
+    },
+    {
+     "name": "2026H1",
+     "trades": 6,
+     "net": 2235.1,
+     "pf": 2.218
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 3,
+     "net": -5882.7,
+     "pf": 0.207
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 32,
+     "net": 13602.7,
+     "pf": 3.259
+    },
+    {
+     "name": "2026H1",
+     "trades": 6,
+     "net": 2236.1,
+     "pf": 2.219
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 3,
+     "net": -5882.7,
+     "pf": 0.207
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2026-05-25"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  },
+  {
+   "file": "research/quant/beyond1221/trades_S3NQ.csv",
+   "sym": "NQ",
+   "trades": 19,
+   "reopen_exits": 2,
+   "half_day": 2,
+   "move_usd": -0.5,
+   "biggest": 10.5,
+   "net_old": -1878.14,
+   "net_new": -1878.64,
+   "old": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 17,
+     "net": -1381.44,
+     "pf": 0.378
+    },
+    {
+     "name": "2026H1",
+     "trades": 1,
+     "net": -95.4,
+     "pf": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 1,
+     "net": -401.29,
+     "pf": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "new": [
+    {
+     "name": "2021-10..2025-12",
+     "trades": 17,
+     "net": -1381.94,
+     "pf": 0.378
+    },
+    {
+     "name": "2026H1",
+     "trades": 1,
+     "net": -95.4,
+     "pf": 0.0
+    },
+    {
+     "name": "2026Jul1-Oct16",
+     "trades": 1,
+     "net": -401.29,
+     "pf": 0.0
+    },
+    {
+     "name": "FRESH Oct17-Dec17",
+     "trades": 0,
+     "net": 0.0,
+     "pf": null
+    }
+   ],
+   "days": [
+    "2022-06-20",
+    "2023-06-19"
+   ],
+   "gate_old": false,
+   "gate_new": false,
+   "sign_flips": [],
+   "pf_line_flips": []
+  }
+ ]
+}
