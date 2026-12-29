@@ -1,6 +1,6 @@
 # Cash soon, without marketing or trading (checked Mon Dec 28, 2026, evening)
 
-**Short answer:** the only thing here likely to bring real money inside 30 days is paid shifts near you (about **$900**).
+**Short answer:** the only thing here likely to bring real money inside 30 days is paid shifts near you (about **$700**, corrected Tue Dec 29: it said $900).
 Bank offers are real but slow: with one new paycheck, about **$900 by day 90** and **$1,150 by day 135**, and **$0 by day 60**.
 New: one online build job is fully prepared (`OFFER.md` and a finished sample). It is crowded, about a 1 in 5 chance of a first job in 60 days.
 All numbers are my estimates, not promises. Data: `cash.json`. Texts and lists: `KIT.md`. Tracker: `tracker.csv`.
@@ -16,7 +16,7 @@ All numbers are my estimates, not promises. Data: `cash.json`. Texts and lists: 
 
 | # | What | Likely in 30 days | By day 60 | First money | Hours | Chance |
 |---|---|---|---|---|---|---|
-| 1 | Paid shifts, Instawork app | $900 | $2,100 total | about 14 days | 55 | 65% |
+| 1 | Paid shifts: Instawork plus a stock-counting or temp job | $700 | $1,800 total | about 17 days | 45 | 55% |
 | 2 | Sell things you own | $150 | $200 | 3 days | 5 | 70% |
 | 3 | Chase $175, no paycheck needed | $0 | $175 | about 35 days | 1.5 | 65% |
 | 4 | Wells Fargo $500, **only with a real paycheck** | $0 | $0 | about 70 days | 2 | 55% |
@@ -29,7 +29,7 @@ Pick number 3 **or** the bigger Chase $400 below, never both. Chances are my gue
 2. **Tick the work:** stock counting, warehouse, housekeeping. Area: near you.
 3. **Take the first shift** at $17 or more within 20 minutes' drive.
 
-- **What its page for the area showed:** stock counting $24, housekeeping $19, shipping $28. Those may be examples, not open shifts.
+- **Corrected Tue Dec 29:** the $24, $19 and $28 cards on its page are other companies' own job ads, not Instawork shifts. The $28 one is already closed. We have not seen one open Instawork shift nearby.
 - **How the pay arrives:** weekly and free. Work Monday to Sunday, processed Wednesday, usually in the bank Friday or Saturday. Instant pay costs 5% and opens only after a second job. (Search result, page not opened.)
 - **No shift in 7 days?** Call a temp agency near you. Ask if it pays weekly. Script in `KIT.md`.
 - **Ask which kind of shift it is.** For a bank bonus, the pay should come as real payroll. Contractor app pay may not count.

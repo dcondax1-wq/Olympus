@@ -1,54 +1,54 @@
 {
- "made": "2026-12-29T03:55:24+00:00",
+ "made": "2026-12-29T11:00:00+00:00",
  "note": "estimates, not promises. My guesses from the pages linked; the likely number assumes it works. Bank rows use the slow end: time to meet the rule plus the longest payout time, so most show $0 by day 60. One paycheck cannot feed four offers: see bank_plan. Nothing here needs a loan or a bet.",
  "rows": [
   {
    "id": "local-shifts",
-   "name": "Paid shifts: Instawork app (stock counting, warehouse, housekeeping)",
+   "name": "Paid shifts: Instawork app, plus a stock-counting or temp job",
    "kind": "local work",
    "usd30_low": 0,
-   "usd30_likely": 900,
-   "usd30_high": 1800,
-   "usd60_likely": 2100,
-   "days_to_cash": 14,
-   "hours": 55,
+   "usd30_likely": 700,
+   "usd30_high": 1600,
+   "usd60_likely": 1800,
+   "days_to_cash": 17,
+   "hours": 45,
    "upfront_usd": 0,
-   "chance_pct": 65,
+   "chance_pct": 55,
    "needs": [
     "Free days or evenings",
     "A way to get there",
     "Right to work in the US, and a photo ID",
-    "Able to stand and lift for some jobs"
+    "A friend over 18 to look at your papers in person"
    ],
-   "risk": "Shifts may be few at first: the app shows thousands of workers in one area. Instant pay takes a 5% fee and opens only after the second job, so plan on the free weekly pay. It pays for time only. Never pay a fee to get a job.",
+   "risk": "We have not seen one open Instawork shift near you: the cards on its page lead to other companies' own job ads. New workers see fewer shifts at first. Instant pay takes a 5% fee, so plan on the free weekly pay. Never pay a fee to get a job.",
    "steps": [
-    "Tue 9 AM: install Instawork, sign up, and finish the ID and background check in the app",
-    "Tick stock counting (retail inventory), warehouse and housekeeping, near you",
-    "Take the first shift at $17 or more within 20 minutes' drive. No shift in 7 days: call a temp agency near you"
+    "Install Instawork, finish the ID check, then the W-2 papers the same day",
+    "Take the first shift at $17 or more within 20 minutes' drive",
+    "Same week: apply for a stock-counting job and call a temp agency, so the hours don't depend on one app"
    ],
    "deadline": null,
    "source": [
     {
-     "t": "Instawork page for the area, cards on it: $24 stock counting, $19 housekeeping, $28 shipping (local link kept in the private report)",
-     "u": "https://www.instawork.com/",
-     "checked": "2026-12-28"
+     "t": "Instawork help: W-2 shifts, papers and weekly pay",
+     "u": "https://help.instawork.com/en/articles/3300620-w-2-shifts-are-here",
+     "checked": "2026-12-29"
     },
     {
-     "t": "Instawork help: weekly pay and instant pay rules (search result only)",
-     "u": "https://help.instawork.com/en/articles/13188441-understanding-pro-payment-settings-and-payout-schedules-partner-support",
-     "checked": "2026-12-28"
+     "t": "Instawork help: Top Pro levels",
+     "u": "https://help.instawork.com/en/articles/6964320-top-pro-program",
+     "checked": "2026-12-29"
     },
     {
-     "t": "Job sites: temp warehouse pay about $14 to $21 an hour (search results only)",
-     "u": "https://www.indeed.com/",
-     "checked": "2026-12-28"
+     "t": "Stock counting ad on a job site: $17 to $22 an hour (search result only)",
+     "u": "https://workopia.io/",
+     "checked": "2026-12-29"
     }
    ],
-   "claude_does": "Call script, one-page work history and a shift tracker (ready in KIT.md).",
+   "claude_does": "Ranks the open shifts from a screenshot by what you keep per real hour, writes the work history, tracks shifts and tax.",
    "owner_does": "Calls, signs up, shows up.",
    "tax": "Differs per shift: some are employee shifts (tax taken out), some are contractor shifts (put 25 to 30% aside). The shift page says which.",
    "seen_before": false,
-   "pay_arrives": "Weekly and free: work Monday to Sunday, processed Wednesday, usually in your bank by Friday or Saturday. Many temp agencies pay weekly too."
+   "pay_arrives": "Weekly and free, for work Monday to Sunday. W-2 shifts: Wednesday to Friday of the next week. Contractor shifts: Friday or Saturday. Instawork's own pages disagree by a day or two."
   },
   {
    "id": "sell-own",
