@@ -39,9 +39,10 @@
 ## Wiring for the lead (I did not touch these)
 | File | What |
 |---|---|
-| `tools/web_public/sw.js` | new cache number, as with every landing. Optional, for offline: `agency.html`, `agency-one.css`, `agency-one.js`, `agency-onecore.js`, `agency-roof.js`, `agency_one.json`, `agency-all.html` |
+| `python tools/bump_versions.py --apply --base origin/pc` | raises `rooms.js` (404.html, home.html) and the `sw.js` cache number; I only did a dry run |
+| `tools/web_public/sw.js` | the cache number above. Optional, for offline: `agency.html`, `agency-one.css`, `agency-one.js`, `agency-onecore.js`, `agency-roof.js`, `agency_one.json`, `agency-all.html` |
 | `tools/build_web_dashboard.py`, `jarvis/apps.js`, `olympus.js` APPS | nothing found that needs a change: `agency.html` keeps its address |
-| `night-1228-ag-kit` | already merged into this branch, so both land together. `pc` 4b4d2a3b1 is merged in too; the clash in `STATE.md` is solved by keeping both sides |
+| `night-1228-ag-kit` | already merged into this branch, so both land together. `pc` 1adb43fdb is merged in too. In `STATE.md` I kept `pc`'s short version and added the kit's two lines |
 | `STATE.md` | needs its line about this page when it lands |
 
 ## Decide before publishing
@@ -57,7 +58,9 @@
 | Things jumping while loading (layout shift) | 0 | 0.27 |
 | Loaded in the first 7 s | 341 KB | 573 KB |
 
-## Checked (all on the final version, with `pc` 4b4d2a3b1 and the sales kit merged in)
+## Checked
+On the final version, with `pc` 1adb43fdb and the sales kit merged in. Only `public_build_privacy` and the built site ran one step earlier, on `pc` 4b4d2a3b1.
+
 | Check | Result |
 |---|---|
 | `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, the buttons, reduced motion, no 3D, no weather, Sunday, night | 119 of 119 |
@@ -65,7 +68,7 @@
 | `smoke.py` | 11 of 11 |
 | no_gold (without its browser part), no_greek_theme, theme_switch, rooms_map, hearts | pass |
 | dash_intros, without its browser part | 31 of 31. Its rule "every tab has an intro" no longer covers Agency, because the owner parked intros |
-| Agency area, 45 suites | 37 pass. 6 stop at their Python browser part, `leads_overture` needs `duckdb`, and `biz_models` fails 1 check that fails on `pc` alone too (its sample file is older than the site data) |
+| Agency area, 45 suites | 37 pass. 6 stop at their Python browser part, `leads_overture` needs `duckdb`, and `biz_models` fails 1 check (its sample file is out of date) that also failed on `pc` 4b4d2a3b1 alone |
 | `public_build_privacy` | 58 of 60; the same 2 fail on the starting branch: the old GitHub account name in `kalshi/kalshi_status_vm.py` and `pc/move_bot.ps1` |
 | The finished public site, built here and opened at 390 | the page loads with no missing file, and one tap opens the storm sample |
 
