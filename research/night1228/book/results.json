@@ -17883,6 +17883,1005 @@
 }
 }
 },
+"addendum_1_pair": {
+"entry_bar": {
+"PAIR": {
+"inside": [
+21395,
+3647,
+7136
+],
+"next_bar": [
+20682,
+3337,
+6552
+],
+"stopped_in_entry_bar": 227
+},
+"NOISE": {
+"inside": [
+12506,
+1418,
+3340
+],
+"next_bar": [
+11831,
+1108,
+2756
+],
+"stopped_in_entry_bar": 226
+},
+"IBX": {
+"inside": [
+8889,
+2229,
+3796
+],
+"next_bar": [
+8851,
+2229,
+3796
+],
+"stopped_in_entry_bar": 1
+},
+"A (B3)": {
+"inside": [
+28589,
+2742,
+6714
+],
+"next_bar": [
+28858,
+2742,
+6679
+],
+"stopped_in_entry_bar": 32
+},
+"B (N3)": {
+"inside": [
+32408,
+3450,
+10698
+],
+"next_bar": [
+31955,
+3140,
+10080
+],
+"stopped_in_entry_bar": 246
+},
+"C (B2)": {
+"inside": [
+19902,
+2032,
+7358
+],
+"next_bar": [
+20125,
+2032,
+7324
+],
+"stopped_in_entry_bar": 20
+},
+"O5": {
+"inside": [
+11013,
+-197,
+3563
+],
+"next_bar": [
+11274,
+-197,
+3528
+],
+"stopped_in_entry_bar": 19
+},
+"OD": {
+"inside": [
+8687,
+710,
+-644
+],
+"next_bar": [
+8734,
+710,
+-644
+],
+"stopped_in_entry_bar": 12
+}
+},
+"pair": {
+"2021": {
+"n": 50,
+"wk": 4.81,
+"win": 36,
+"pf": 1.04,
+"net": 103,
+"mo": 42,
+"dd": 1067,
+"median_month": 0,
+"losing_months": "1/3",
+"worst_month": -63,
+"days_traded": 52
+},
+"2022": {
+"n": 418,
+"wk": 8.36,
+"win": 38,
+"pf": 1.49,
+"net": 9802,
+"mo": 823,
+"dd": 2287,
+"median_month": 606,
+"losing_months": "3/12",
+"worst_month": -440,
+"days_traded": 77
+},
+"2023": {
+"n": 358,
+"wk": 7.22,
+"win": 39,
+"pf": 1.28,
+"net": 3580,
+"mo": 303,
+"dd": 1223,
+"median_month": 499,
+"losing_months": "4/12",
+"worst_month": -798,
+"days_traded": 70
+},
+"2024": {
+"n": 360,
+"wk": 7.23,
+"win": 35,
+"pf": 1.33,
+"net": 5095,
+"mo": 430,
+"dd": 1317,
+"median_month": 201,
+"losing_months": "5/12",
+"worst_month": -443,
+"days_traded": 66
+},
+"2025": {
+"n": 344,
+"wk": 6.96,
+"win": 35,
+"pf": 1.14,
+"net": 2814,
+"mo": 239,
+"dd": 2358,
+"median_month": -31,
+"losing_months": "6/12",
+"worst_month": -698,
+"days_traded": 63
+},
+"2021-25": {
+"n": 1530,
+"wk": 7.31,
+"win": 37,
+"pf": 1.3,
+"net": 21395,
+"mo": 430,
+"dd": 2358,
+"median_month": 239,
+"losing_months": "19/51",
+"worst_month": -798,
+"days_traded": 68
+},
+"2026H1": {
+"n": 194,
+"wk": 7.89,
+"win": 36,
+"pf": 1.27,
+"net": 3647,
+"mo": 623,
+"dd": 1726,
+"median_month": 509,
+"losing_months": "2/6",
+"worst_month": -823,
+"days_traded": 73
+},
+"2026H2": {
+"n": 171,
+"wk": 7.07,
+"win": 39,
+"pf": 1.6,
+"net": 7136,
+"mo": 1238,
+"dd": 2630,
+"median_month": 963,
+"losing_months": "1/6",
+"worst_month": -1919,
+"days_traded": 63
+},
+"2026": {
+"n": 365,
+"wk": 7.48,
+"win": 37,
+"pf": 1.43,
+"net": 10783,
+"mo": 928,
+"dd": 2768,
+"median_month": 958,
+"losing_months": "3/12",
+"worst_month": -1919,
+"days_traded": 68
+},
+"all": {
+"n": 1895,
+"wk": 7.34,
+"win": 37,
+"pf": 1.34,
+"net": 32178,
+"mo": 524,
+"dd": 2768,
+"median_month": 276,
+"losing_months": "22/63",
+"worst_month": -1919,
+"days_traded": 68
+}
+},
+"pair_skipped": 0,
+"attacks": {
+"worst fills": [
+17260,
+3125,
+6677
+],
+"without best 10": [
+16457,
+2204,
+1677
+],
+"one bar late": [
+12229,
+3391,
+5100
+],
+"ES 1 MES": [
+-418,
+-1024,
+3032
+]
+},
+"near": [
+[
+"IBX",
+"{'gap': 0.05}",
+[
+20066,
+2113,
+7237
+]
+],
+[
+"IBX",
+"{'gap': 0.15}",
+[
+19709,
+3842,
+7281
+]
+],
+[
+"IBX",
+"{'tr': 1.5}",
+[
+21236,
+4092,
+6506
+]
+],
+[
+"IBX",
+"{'tr': 2.5}",
+[
+22023,
+3670,
+7036
+]
+],
+[
+"IBX",
+"{'nonews': False}",
+[
+21676,
+5284,
+5871
+]
+],
+[
+"NOISE",
+"{'vm': 0.75}",
+[
+23151,
+2422,
+8029
+]
+],
+[
+"NOISE",
+"{'vm': 1.25}",
+[
+18469,
+4216,
+8432
+]
+],
+[
+"NOISE",
+"{'start': (10, 30)}",
+[
+20794,
+4070,
+5762
+]
+],
+[
+"NOISE",
+"{'maxn': 1}",
+[
+15777,
+1005,
+6501
+]
+],
+[
+"NOISE",
+"{'maxn': 2}",
+[
+19315,
+362,
+7376
+]
+],
+[
+"NOISE",
+"{'exit': 'fixed'}",
+[
+25507,
+2660,
+6815
+]
+],
+[
+"NOISE",
+"{'lb': 21}",
+[
+21309,
+2953,
+7812
+]
+]
+],
+"moved_gross": {
+"NOISE": 1.92791004560686,
+"IBX": 1.0117641300646918,
+"O5": 1.191535337394721,
+"OD": 2.056895285366306
+},
+"moved": {
+"PAIR": {
+"2021-25": {
+"real": 21395.285443721674,
+"twins": -4706.798990397584,
+"p": 4.999750012499375e-05
+},
+"2026": {
+"real": 10782.8320750423,
+"twins": -971.297398664848,
+"p": 0.0055997200139993
+},
+"all": {
+"real": 32178.117518764087,
+"twins": -5678.096389062378,
+"p": 4.999750012499375e-05
+}
+},
+"NOISE": {
+"2021-25": {
+"real": 12506.08544372159,
+"twins": -3364.845115397584,
+"p": 0.0010499475026248687
+},
+"2026": {
+"real": 4758.182075042302,
+"twins": -783.9265986648463,
+"p": 0.06889655517224139
+},
+"all": {
+"real": 17264.267518763972,
+"twins": -4148.771714062385,
+"p": 0.00039998000099995
+}
+},
+"IBX": {
+"2021-25": {
+"real": 8889.200000000083,
+"twins": -1341.953875,
+"p": 0.0018499075046247689
+},
+"2026": {
+"real": 6024.649999999998,
+"twins": -187.3708000000016,
+"p": 0.008349582520873956
+},
+"all": {
+"real": 14913.850000000115,
+"twins": -1529.3246749999932,
+"p": 0.00014999250037498125
+}
+},
+"A (B3)": {
+"2021-25": {
+"real": 28589.500000000146,
+"twins": -2796.889100000001,
+"p": 4.999750012499375e-05
+},
+"2026": {
+"real": 9455.949999999997,
+"twins": -755.9485000000026,
+"p": 0.023248837558122095
+},
+"all": {
+"real": 38045.45000000022,
+"twins": -3552.837599999982,
+"p": 4.999750012499375e-05
+}
+},
+"B (N3)": {
+"2021-25": {
+"real": 32408.3854437217,
+"twins": -5134.755440397583,
+"p": 4.999750012499375e-05
+},
+"2026": {
+"real": 14148.332075042297,
+"twins": -1632.613598664848,
+"p": 0.003749812509374531
+},
+"all": {
+"real": 46556.71751876414,
+"twins": -6767.369039062369,
+"p": 4.999750012499375e-05
+}
+},
+"C (B2)": {
+"2021-25": {
+"real": 19902.300000000112,
+"twins": -1769.9103249999991,
+"p": 0.00014999250037498125
+},
+"2026": {
+"real": 9390.149999999996,
+"twins": -848.6870000000018,
+"p": 0.010449477526123694
+},
+"all": {
+"real": 29292.45000000017,
+"twins": -2618.597324999985,
+"p": 4.999750012499375e-05
+}
+},
+"O5": {
+"2021-25": {
+"real": 11013.100000000028,
+"twins": -427.95644999999945,
+"p": 0.00279986000699965
+},
+"2026": {
+"real": 3365.4999999999977,
+"twins": -661.3162000000002,
+"p": 0.12129393530323483
+},
+"all": {
+"real": 14378.600000000057,
+"twins": -1089.2726499999915,
+"p": 0.0019499025048747563
+}
+},
+"OD": {
+"2021-25": {
+"real": 8687.200000000032,
+"twins": -1026.9787750000014,
+"p": 0.004099795010249488
+},
+"2026": {
+"real": 65.80000000000018,
+"twins": 92.73849999999916,
+"p": 0.5005749712514375
+},
+"all": {
+"real": 8753.000000000053,
+"twins": -934.2402749999976,
+"p": 0.015099245037748113
+}
+}
+},
+"accounts": {
+"50K|2021-25|NOISE alone": {
+"passed": 60.4,
+"failed": 15.4,
+"days_pass": 146,
+"first_pay": 13.3,
+"days_pay": 204,
+"any_pay": 13.6,
+"funded_lost": 4.2,
+"buys": 1.21,
+"fee_mo": 9.2,
+"got_mo": 10.1,
+"net_mo": 0.9,
+"net_mid": -7.6,
+"losing_years": 86
+},
+"50K|2021-25|pair, IBX at 100%": {
+"passed": 74.0,
+"failed": 23.2,
+"days_pass": 97,
+"first_pay": 42.5,
+"days_pay": 172,
+"any_pay": 48.9,
+"funded_lost": 16.9,
+"buys": 1.51,
+"fee_mo": 11.5,
+"got_mo": 61.2,
+"net_mo": 49.6,
+"net_mid": -7.6,
+"losing_years": 51
+},
+"50K|2021-25|pair, IBX at 50%": {
+"passed": 65.3,
+"failed": 31.0,
+"days_pass": 102,
+"first_pay": 31.2,
+"days_pay": 175,
+"any_pay": 36.8,
+"funded_lost": 18.8,
+"buys": 1.67,
+"fee_mo": 12.8,
+"got_mo": 39.7,
+"net_mo": 27.0,
+"net_mid": -7.6,
+"losing_years": 63
+},
+"50K|2021-25|pair, IBX at 0%": {
+"passed": 54.9,
+"failed": 40.6,
+"days_pass": 106,
+"first_pay": 20.9,
+"days_pay": 177,
+"any_pay": 25.6,
+"funded_lost": 19.0,
+"buys": 1.86,
+"fee_mo": 14.2,
+"got_mo": 24.8,
+"net_mo": 10.5,
+"net_mid": -15.3,
+"losing_years": 74
+},
+"50K|2025-26|NOISE alone": {
+"passed": 50.3,
+"failed": 44.1,
+"days_pass": 104,
+"first_pay": 16.7,
+"days_pay": 180,
+"any_pay": 20.5,
+"funded_lost": 17.1,
+"buys": 1.87,
+"fee_mo": 14.3,
+"got_mo": 22.1,
+"net_mo": 7.8,
+"net_mid": -15.3,
+"losing_years": 80
+},
+"50K|2025-26|pair, IBX at 100%": {
+"passed": 57.1,
+"failed": 42.9,
+"days_pass": 52,
+"first_pay": 31.3,
+"days_pay": 116,
+"any_pay": 56.7,
+"funded_lost": 30.8,
+"buys": 2.55,
+"fee_mo": 19.5,
+"got_mo": 107.0,
+"net_mo": 87.6,
+"net_mid": 34.6,
+"losing_years": 43
+},
+"50K|2025-26|pair, IBX at 50%": {
+"passed": 46.9,
+"failed": 53.0,
+"days_pass": 51,
+"first_pay": 20.8,
+"days_pay": 115,
+"any_pay": 43.1,
+"funded_lost": 30.9,
+"buys": 3.03,
+"fee_mo": 23.1,
+"got_mo": 70.6,
+"net_mo": 47.4,
+"net_mid": -15.3,
+"losing_years": 57
+},
+"50K|2025-26|pair, IBX at 0%": {
+"passed": 37.5,
+"failed": 62.4,
+"days_pass": 50,
+"first_pay": 13.1,
+"days_pay": 110,
+"any_pay": 31.7,
+"funded_lost": 28.5,
+"buys": 3.59,
+"fee_mo": 27.4,
+"got_mo": 44.9,
+"net_mo": 17.5,
+"net_mid": -22.9,
+"losing_years": 68
+},
+"50K|2026|NOISE alone": {
+"passed": 60.0,
+"failed": 38.9,
+"days_pass": 81,
+"first_pay": 32.9,
+"days_pay": 155,
+"any_pay": 45.1,
+"funded_lost": 23.9,
+"buys": 2.0,
+"fee_mo": 15.3,
+"got_mo": 63.0,
+"net_mo": 47.7,
+"net_mid": -7.6,
+"losing_years": 55
+},
+"50K|2026|pair, IBX at 100%": {
+"passed": 61.1,
+"failed": 38.9,
+"days_pass": 35,
+"first_pay": 37.8,
+"days_pay": 80,
+"any_pay": 79.2,
+"funded_lost": 32.1,
+"buys": 2.97,
+"fee_mo": 22.7,
+"got_mo": 225.0,
+"net_mo": 202.3,
+"net_mid": 171.7,
+"losing_years": 21
+},
+"50K|2026|pair, IBX at 50%": {
+"passed": 50.7,
+"failed": 49.3,
+"days_pass": 36,
+"first_pay": 25.4,
+"days_pay": 80,
+"any_pay": 66.1,
+"funded_lost": 34.0,
+"buys": 3.59,
+"fee_mo": 27.5,
+"got_mo": 149.5,
+"net_mo": 122.0,
+"net_mid": 61.0,
+"losing_years": 35
+},
+"50K|2026|pair, IBX at 0%": {
+"passed": 40.4,
+"failed": 59.6,
+"days_pass": 35,
+"first_pay": 15.9,
+"days_pay": 80,
+"any_pay": 50.6,
+"funded_lost": 31.7,
+"buys": 4.44,
+"fee_mo": 34.0,
+"got_mo": 92.6,
+"net_mo": 58.6,
+"net_mid": -7.6,
+"losing_years": 52
+},
+"50K|all|NOISE alone": {
+"passed": 62.7,
+"failed": 22.9,
+"days_pass": 129,
+"first_pay": 19.7,
+"days_pay": 198,
+"any_pay": 20.9,
+"funded_lost": 8.2,
+"buys": 1.35,
+"fee_mo": 10.3,
+"got_mo": 18.2,
+"net_mo": 7.8,
+"net_mid": -7.6,
+"losing_years": 79
+},
+"50K|all|pair, IBX at 100%": {
+"passed": 70.1,
+"failed": 29.2,
+"days_pass": 74,
+"first_pay": 43.5,
+"days_pay": 146,
+"any_pay": 56.8,
+"funded_lost": 23.3,
+"buys": 1.8,
+"fee_mo": 13.8,
+"got_mo": 95.2,
+"net_mo": 81.4,
+"net_mid": 30.0,
+"losing_years": 43
+},
+"50K|all|pair, IBX at 50%": {
+"passed": 60.0,
+"failed": 39.1,
+"days_pass": 77,
+"first_pay": 30.9,
+"days_pay": 150,
+"any_pay": 43.3,
+"funded_lost": 25.6,
+"buys": 2.06,
+"fee_mo": 15.8,
+"got_mo": 62.8,
+"net_mo": 47.0,
+"net_mid": -7.6,
+"losing_years": 57
+},
+"50K|all|pair, IBX at 0%": {
+"passed": 48.7,
+"failed": 50.1,
+"days_pass": 78,
+"first_pay": 20.4,
+"days_pay": 153,
+"any_pay": 30.8,
+"funded_lost": 25.6,
+"buys": 2.38,
+"fee_mo": 18.2,
+"got_mo": 39.8,
+"net_mo": 21.6,
+"net_mid": -15.3,
+"losing_years": 69
+},
+"25K|2021-25|NOISE alone": {
+"passed": 56.7,
+"failed": 43.3,
+"days_pass": 57,
+"first_pay": 29.6,
+"days_pay": 126,
+"any_pay": 51.2,
+"funded_lost": 31.1,
+"buys": 2.54,
+"fee_mo": 13.3,
+"got_mo": 42.7,
+"net_mo": 29.4,
+"net_mid": 1.7,
+"losing_years": 50
+},
+"25K|2021-25|pair, IBX at 100%": {
+"passed": 55.4,
+"failed": 44.6,
+"days_pass": 31,
+"first_pay": 29.3,
+"days_pay": 75,
+"any_pay": 76.9,
+"funded_lost": 36.1,
+"buys": 3.77,
+"fee_mo": 19.8,
+"got_mo": 102.9,
+"net_mo": 83.1,
+"net_mid": 68.2,
+"losing_years": 27
+},
+"25K|2021-25|pair, IBX at 50%": {
+"passed": 48.9,
+"failed": 51.1,
+"days_pass": 32,
+"first_pay": 22.7,
+"days_pay": 76,
+"any_pay": 67.7,
+"funded_lost": 35.4,
+"buys": 4.21,
+"fee_mo": 22.1,
+"got_mo": 79.4,
+"net_mo": 57.4,
+"net_mid": 29.0,
+"losing_years": 38
+},
+"25K|2021-25|pair, IBX at 0%": {
+"passed": 42.6,
+"failed": 57.4,
+"days_pass": 32,
+"first_pay": 16.8,
+"days_pay": 76,
+"any_pay": 57.5,
+"funded_lost": 33.8,
+"buys": 4.77,
+"fee_mo": 25.0,
+"got_mo": 58.0,
+"net_mo": 33.0,
+"net_mid": 1.9,
+"losing_years": 49
+},
+"25K|2025-26|NOISE alone": {
+"passed": 39.1,
+"failed": 60.9,
+"days_pass": 31,
+"first_pay": 13.7,
+"days_pay": 86,
+"any_pay": 45.6,
+"funded_lost": 30.6,
+"buys": 4.62,
+"fee_mo": 24.2,
+"got_mo": 43.9,
+"net_mo": 19.6,
+"net_mid": -15.8,
+"losing_years": 58
+},
+"25K|2025-26|pair, IBX at 100%": {
+"passed": 41.9,
+"failed": 58.1,
+"days_pass": 16,
+"first_pay": 15.0,
+"days_pay": 52,
+"any_pay": 71.9,
+"funded_lost": 32.3,
+"buys": 6.47,
+"fee_mo": 34.0,
+"got_mo": 108.7,
+"net_mo": 74.8,
+"net_mid": 50.9,
+"losing_years": 32
+},
+"25K|2025-26|pair, IBX at 50%": {
+"passed": 36.6,
+"failed": 63.4,
+"days_pass": 15,
+"first_pay": 10.2,
+"days_pay": 51,
+"any_pay": 61.3,
+"funded_lost": 30.7,
+"buys": 7.63,
+"fee_mo": 40.1,
+"got_mo": 82.3,
+"net_mo": 42.2,
+"net_mid": 18.8,
+"losing_years": 45
+},
+"25K|2025-26|pair, IBX at 0%": {
+"passed": 31.1,
+"failed": 68.9,
+"days_pass": 14,
+"first_pay": 6.9,
+"days_pay": 48,
+"any_pay": 49.6,
+"funded_lost": 27.7,
+"buys": 8.9,
+"fee_mo": 46.7,
+"got_mo": 58.3,
+"net_mo": 11.5,
+"net_mid": -30.8,
+"losing_years": 58
+},
+"25K|2026|NOISE alone": {
+"passed": 44.6,
+"failed": 55.4,
+"days_pass": 27,
+"first_pay": 19.6,
+"days_pay": 63,
+"any_pay": 71.5,
+"funded_lost": 34.1,
+"buys": 5.03,
+"fee_mo": 26.4,
+"got_mo": 94.2,
+"net_mo": 67.8,
+"net_mid": 40.4,
+"losing_years": 34
+},
+"25K|2026|pair, IBX at 100%": {
+"passed": 45.1,
+"failed": 54.9,
+"days_pass": 12,
+"first_pay": 18.7,
+"days_pay": 38,
+"any_pay": 87.8,
+"funded_lost": 32.5,
+"buys": 7.51,
+"fee_mo": 39.4,
+"got_mo": 187.0,
+"net_mo": 147.6,
+"net_mid": 164.6,
+"losing_years": 17
+},
+"25K|2026|pair, IBX at 50%": {
+"passed": 38.5,
+"failed": 61.5,
+"days_pass": 11,
+"first_pay": 12.8,
+"days_pay": 37,
+"any_pay": 78.7,
+"funded_lost": 31.2,
+"buys": 8.99,
+"fee_mo": 47.2,
+"got_mo": 137.1,
+"net_mo": 89.9,
+"net_mid": 75.6,
+"losing_years": 30
+},
+"25K|2026|pair, IBX at 0%": {
+"passed": 32.5,
+"failed": 67.5,
+"days_pass": 10,
+"first_pay": 8.8,
+"days_pay": 35,
+"any_pay": 68.0,
+"funded_lost": 28.8,
+"buys": 10.95,
+"fee_mo": 57.5,
+"got_mo": 99.7,
+"net_mo": 42.2,
+"net_mid": 13.3,
+"losing_years": 45
+},
+"25K|all|NOISE alone": {
+"passed": 52.4,
+"failed": 47.6,
+"days_pass": 47,
+"first_pay": 26.2,
+"days_pay": 107,
+"any_pay": 55.9,
+"funded_lost": 32.7,
+"buys": 3.05,
+"fee_mo": 16.0,
+"got_mo": 53.7,
+"net_mo": 37.7,
+"net_mid": 8.2,
+"losing_years": 46
+},
+"25K|all|pair, IBX at 100%": {
+"passed": 50.8,
+"failed": 49.2,
+"days_pass": 25,
+"first_pay": 25.5,
+"days_pay": 65,
+"any_pay": 78.4,
+"funded_lost": 34.2,
+"buys": 4.57,
+"fee_mo": 24.0,
+"got_mo": 116.0,
+"net_mo": 92.1,
+"net_mid": 75.9,
+"losing_years": 27
+},
+"25K|all|pair, IBX at 50%": {
+"passed": 44.2,
+"failed": 55.8,
+"days_pass": 25,
+"first_pay": 18.8,
+"days_pay": 64,
+"any_pay": 68.2,
+"funded_lost": 33.6,
+"buys": 5.25,
+"fee_mo": 27.5,
+"got_mo": 87.5,
+"net_mo": 59.9,
+"net_mid": 35.1,
+"losing_years": 38
+},
+"25K|all|pair, IBX at 0%": {
+"passed": 37.9,
+"failed": 62.1,
+"days_pass": 24,
+"first_pay": 13.3,
+"days_pay": 65,
+"any_pay": 55.9,
+"funded_lost": 31.3,
+"buys": 6.06,
+"fee_mo": 31.8,
+"got_mo": 62.3,
+"net_mo": 30.5,
+"net_mid": -3.4,
+"losing_years": 51
+}
+}
+},
 "checks": {
 "O5": {
 "lane": 318,
@@ -17937,6 +18936,7 @@
 "books": 9,
 "walk_forward": 1,
 "prop_cells": 63,
-"total": 137
+"pair_and_its_neighbours": 13,
+"total": 150
 }
 }
