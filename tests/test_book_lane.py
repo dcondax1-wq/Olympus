@@ -51,11 +51,9 @@ def frozen():
 _REF: dict = {}
 
 
-def live_py(td, as_was=False):
+def live_py(td):
     """research/oldyears29/live.py, unmodified, on the frozen book's own trades -> (the module, its pickle). Only its trade source (rules.py,
-    which wants the old years and numba) is played here: the trades come straight from the frozen engine, the $ formula is rules.py's own.
-    Two trades entering at the same bar: the frozen book lists the one that EXITS first in front, so live.py's "agree" fact knows the future
-    there (as_was=True). Nobody can trade that; here they stand in the lane's fixed order: big gap, first-hour break, noise area."""
+    which wants the old years and numba) is played here: the trades come straight from the frozen engine, the $ formula is rules.py's own."""
     import pickle
     import types
     E = frozen()
@@ -72,8 +70,7 @@ def live_py(td, as_was=False):
 
         def all(self, names):
             row = [{"rule": t["rule"], "day": E.ds(t["d"]), "t_in": int(m.T[t["e"]]), "side": int(t["s"]), "ref": float(t["ref"]), "px": float(t["px"]),
-                    "why": t["why"], "risk": float(t["risk"])}
-                   for t in (tk if as_was else sorted(tk, key=lambda t: (t["e"], B.RULES.index(t["rule"]))))]
+                    "why": t["why"], "risk": float(t["risk"])} for t in tk]
             return {"BOOK_B": row, "BOOK_C": row}
     rules = types.ModuleType("rules")
     rules.Rules, rules.usd, rules.COST, rules.T, rules.FEE = Rules, ns["usd"], ns["COST"], ns["T"], ns["FEE"]
@@ -90,13 +87,6 @@ def live_py(td, as_was=False):
         sys.argv, sys.path[:] = keep[0], keep[2]
         sys.modules.pop("rules") if keep[1] is None else sys.modules.__setitem__("rules", keep[1])
     return mod, pickle.load(open(os.path.join(td, "private", "live_new.pkl"), "rb"))
-
-
-def live_weights(mod, d):
-    """The weight line of live.py's weights() with the fixed numbers in it (its own run learns them on the old years, which are not here)."""
-    F = {f: (1.25, .75) for f in mod.FACTS}
-    return np.clip(d.rule.map({"IBX": 1.4377, "NOISE": 1.0028, "O5": .5}).to_numpy() *
-                   np.prod([np.where(d[f], *F[f]) for f in mod.FACTS], axis=0), .25, 2.) * .947
 
 
 def reference() -> dict:
@@ -218,7 +208,6 @@ def run_days(days):
     full, T, X, sent, no = reference()["_full"], [], [], [], []
     with tempfile.TemporaryDirectory() as td:
         rig = Rig(td)
-        rig.feed.archive = lambda root: DF[(DF["time"] >= rig.now[0] - 120 * 86400) & (DF["time"] < rig.now[0] - 300)]      # what the PC keeps
         for day in days:
             got = rig.day(day)
             (T if day in full else X).extend(mine(got))
@@ -272,70 +261,48 @@ def part_a(since):
     q = [x for x in sent if "15:25:00" <= x[1] < "15:52:00"]
     check("a. 15:25-15:52 ET: only the 15:30 check's stop moves", all(x[3] == "CHANGE" and x[1] < "15:32:00" for x in q), q[:3])
     with tempfile.TemporaryDirectory() as td:
-        mod, P = live_py(td)
-    size_plans(since, [o[7] for o in out], P["tr"]["BOOK_B"], mod, P["range"])
+        P = live_py(td)[1]
+    size_plans(since, [o[7] for o in out], P["tr"]["BOOK_B"], P["range"])
     check("a. nothing but the close at 15:55 is sent after 15:32", all(x[3] == "CLOSEPOSITION" and x[1].startswith("15:55:0") for x in sent if x[1] >= "15:32"),
           [x for x in sent if x[1] >= "15:32" and x[3] != "CLOSEPOSITION"][:3])
 
 
-def size_plans(since, parts, d_all, mod, rng):
-    """The sizes the lane wrote down while it traded, against live.py's table and formula and SIZE.md's."""
-    d_all = d_all.assign(w=live_weights(mod, d_all), j=[(t - int(at(x, 9, 30))) // 300 - 1 for t, x in zip(d_all.t, d_all.day)])
-    row, n, bad, roll = {(x.day, x.rule, x.j): x for x in d_all.itertuples()}, 0, [], 0
+def size_plans(since, parts, d_all, rng):
+    """The sizes the lane wrote down while it traded, against live.py's own table (flat 1% risk) and SIZE.md's rule."""
+    row, n, bad = {(x.day, x.rule, (x.t - int(at(x.day, 9, 30))) // 300 - 1): x for x in d_all.itertuples()}, 0, []
     for part in parts:                                     # every worker is a lane switched on that day: $25,000, then its own results
         bal = {}
         for t in part:
             bal[t["day"]] = bal.get(t["day"], 0.) + t["live"] * t["pnl"]
         for t in part:
-            x = row.get((t["day"], t["rule"], t["j"]))
-            if x is None:
-                bad.append(("not in live.py's table", t))
-                continue
-            b = 25000. + sum(v for k, v in bal.items() if k < t["day"])
-            want = {"agree": bool(x.agree), "wild": bool(x.wild), "trend": bool(x.trend), "mffu": int(max(1, np.round(3 * 266 / rng[t["day"]]))),
-                    "live": int(min(np.floor(b * .01 * x.w / x.risk), np.floor(b / 1000)))}
-            w = x.w
-            if t["trend"] is None and pcbars.roll_repair(N.MemFeed(None).bars(at(t["day"], 9, 31))[0], "NQ", N.MemFeed(None).contract(at(t["day"], 9, 31)))[1]:
-                roll += 1                                  # the weeks after a roll: feed and archive disagree, so this one fact counts 1
-                f = {k: want[k] for k in ("agree", "wild")}
-                w = float(np.clip(B.WEIGHT[t["rule"]] * np.prod([1.25 if v else .75 for v in f.values()]), .25, 2.) * .947)
-                want.update(trend=None, live=int(min(np.floor(b * .01 * w / x.risk), np.floor(b / 1000))))
+            x, b = row.get((t["day"], t["rule"], t["j"])), 25000. + sum(v for k, v in bal.items() if k < t["day"])
+            want = x and (int(max(1, np.round(3 * 266 / rng[t["day"]]))), int(min(np.floor(b * .01 / x.risk), np.floor(b / 1000))))
             n += 1
-            if {k: t[k] for k in want} != want or abs(t["weight"] - w) > 1e-4 or abs(t["balance"] - b) > .02:
-                bad.append((want, x.w, b, t))
-    check(f"s. {since} on: both plans' micros, facts, weight and balance as live.py / SIZE.md have them, {n - len(bad)} of {n} trades ({roll} of them in the weeks after a roll, trend neutral)",
-          n and roll < n / 8 and not bad, bad[:3])
+            if (t["mffu"], t["live"]) != want or abs(t["balance"] - b) > .02:
+                bad.append((want, b, t))
+    check(f"s. {since} on: both plans' micros and the balance as live.py / SIZE.md have them, {n - len(bad)} of {n} trades", n and not bad, bad[:3])
 
 
 def part_size():
     with tempfile.TemporaryDirectory() as td:
         mod, P = live_py(td)
-        d = P["tr"]["BOOK_B"]
-        d = d[d.day >= "2026-01-01"].reset_index(drop=True)
-        w, days = live_weights(mod, d), [x for x in P["days"] if x >= "2026-01-01"]
-        check("s. the weight of every 2026 trade", len(d) > 400 and all(abs(B.plan_weight(x.rule, x.agree, x.wild, x.trend) - v) < 1e-12 for x, v in
-              zip(d.itertuples(), w)))
-        bal, b = {}, 25000.                                # live.py's own $, one account through the year in order
-        for day in days:
+        d, days = P["tr"]["BOOK_B"], [x for x in P["days"] if "2026-01-01" <= x <= "2026-12-23"]
+        d, b = d[d.day.between("2026-01-01", "2026-12-23")].reset_index(drop=True), 25000.
+        for day in days:                                   # live.py's own $, one account through the year in order
             g = d[d.day == day]
-            b += sum(B.plan_micros(b, w[i], (d.risk[i] - 1.9) / 2 - 1.5) * d.usd[i] for i in g.index)
-            bal[day] = b
-        end = mod.run(mod.rows(d, days, w), np.arange(len(days))[None], 25000, .01)
-        check(f"s. $25,000 through 2026 ends where live.py's run() ends (${b:,.0f})", abs(float(end[0][0]) - b) < 1e-6, (b, end))
-        lo = d.risk.min()
-        check("s. the edges: under 1 micro = skipped, 1 per $1,000 at most, a lost account trades nothing, never under 1 MFFU micro",
-              B.plan_micros(400, 1., 20) == 0 and B.plan_micros(25000, 2., .25) == 25 and B.plan_micros(-50, 1., 5) == 0 and B.mffu_micros(5000) == 1 and
-              B.mffu_micros(266) == 3 and lo > 0)
+            b += sum(B.plan_micros(b, (d.risk[i] - 1.9) / 2 - 1.5) * d.usd[i] for i in g.index)
+        end = float(mod.run(mod.rows(d, days, np.ones(len(d))), np.arange(len(days))[None], 25000, .01)[0][0])
+        check(f"s. $25,000 through 2026 ({len(d)} trades) ends where live.py's run() ends (${b - 25000:+,.0f}) = LIVE.md's flat year, +$3,279",
+              len(d) == 447 and abs(end - b) < 1e-6 and round(b - 25000) == 3279, (b, end))
+    check("s. the edges: under 1 micro = skipped, 1 per $1,000 at most, a lost account trades nothing, never under 1 MFFU micro",
+          B.plan_micros(400, 20) == 0 and B.plan_micros(25000, .25) == 25 and B.plan_micros(-50, 5) == 0 and B.mffu_micros(5000) == 1 and
+          B.mffu_micros(266) == 3)
     day = "2026-12-10"
     cut = DF[(DF["time"] < at(day, 9)) & (DF["time"] >= at(day, 9) - 40 * 86400)]
-    con = N.MemFeed(None).contract(at(day, 12))
-    a, no = B.day_facts(day, cut, con, None), B.day_facts(day, cut, con, None, stored="/no/such/file")
-    check("s. bars too short for a fact = None, never a guess (30 days: no 50-day average; no older ranges: no 250-day middle)",
-          a["up"] is None and a["wild"] is not None and no["wild"] is None and no["range"] == a["range"], (a, no))
-    hole = B.day_facts(day, cut[cut["time"] < at("2026-12-09", 12)], con, None)
-    check("s. yesterday cut short: no fact at all from the PC's bars", hole["up"] is None, hole)
-    check("s. an unknown fact weighs 1", abs(B.plan_weight("NOISE", None, None, None) - 1.0028 * .947) < 1e-12 and
-          abs(B.plan_weight("IBX", True, None, False) - 1.4377 * 1.25 * .75 * .947) < 1e-12)
+    new, a = cut[cut["time"] >= at("2026-12-01", 0)], B.day_range(day, cut, lambda: None)
+    check("s. the feed too short: the average range comes from the PC's archive, else it is None, never a guess", a and
+          B.day_range(day, new, lambda: None) is None and B.day_range(day, new, lambda: cut.assign(high=cut["high"] + 200, low=cut["low"] + 200)) == a)
+    check("s. yesterday cut short: no average range", B.day_range(day, cut[cut["time"] < at("2026-12-09", 12)], lambda: None) is None)
     day, _j = busy_day()
     with tempfile.TemporaryDirectory() as td:
         rig = Rig(td)
@@ -343,12 +310,12 @@ def part_size():
         plain, st = [x[3] for x in rig.sent], B.status_text(rig.root)
         t = B.tiny(rig.root, at(day, 16))
         T = [x for x in rig.S()["trades"] if x.get("filled")]
-        check("s. the words and the PC's post show the three totals and the fact the bars are too short for", "in three sizes" in st and "cannot tell the 50-day trend" in st and
-              t["ft"] == 1 and t["mf"] == round(sum(x["size"]["mffu"] * x["pnl"] for x in T)) and t["lv"] == round(sum(x["size"]["live"] * x["pnl"] for x in T))
-              and all(x["size"]["trend"] is None and x["size"]["live_usd"] == round(x["size"]["live"] * x["pnl"], 2) for x in T), (st, t))
+        check("s. the words and the PC's post show the three totals", "in three sizes" in st and
+              t["ft"] == 0 and t["mf"] == round(sum(x["size"]["mffu"] * x["pnl"] for x in T)) and t["lv"] == round(sum(x["size"]["live"] * x["pnl"] for x in T))
+              and all(x["size"]["live_usd"] == round(x["size"]["live"] * x["pnl"], 2) for x in T), (st, t))
         check("s. every order is still 1 MNQ", all(x.split(";")[4] == "1" for x in plain if x.startswith("PLACE")), plain[:3])
-    keep = B.day_facts
-    B.day_facts = lambda *a, **k: 1 / 0
+    keep = B.day_range
+    B.day_range = lambda *a, **k: 1 / 0
     try:
         with tempfile.TemporaryDirectory() as td:
             rig = Rig(td)
@@ -358,7 +325,7 @@ def part_size():
                   [re.sub(r"(LE\d{10})\w{4}", r"\1", x) for x in plain] and "Size plans stopped" in B.status_text(rig.root) and
                   B.tiny(rig.root, at(day, 16))["ft"] == 9)
     finally:
-        B.day_facts = keep
+        B.day_range = keep
 
 
 def part_files():
