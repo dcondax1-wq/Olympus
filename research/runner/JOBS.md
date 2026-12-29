@@ -40,8 +40,13 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    commits ONLY the price / context files the pull extended (rows added at the end; never a roll rewrite: that prints
    "NOT committed ... the lead checks it" -> say it in the reply). Step 8 ships that commit with the rest.
 2. `python -X utf8 tools/livegap_daily.py` (live vs backtest twin audit; read only).
-3. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py --nightly --ideamill 200 --forecast --health --litlearn`.
-4. `python -X utf8 tools/forward_paper.py`, then `python -X utf8 research/quant/forward/fear_calendar.py` (night-1221: the fear + calendar
+3. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py --nightly --forecast --health --litlearn`.
+   (No idea mill here any more, 12-28: all 56,160 of its ideas were tried once in November and every night since re-ran the same 800. It runs weekly.)
+4. FIRST the paper desk: `python -X utf8 tools/paper_desk.py` (night-1228: noise area, books B and C, Keltner 1h, Fisher ACD A, Monday, 20-hour breakout,
+   trend-day dip; frozen marks, append-only log, days from 2026-12-29 on -> research/paper_desk/ledger.json, desk.json, DESK.md; ~15 s; paper only).
+   Its table opens the reply. Exit 1 = a rule could not run, its days wait for the next run: say which. Exit 2 = a frozen rule or its marks were
+   edited: say it loudly, never re-freeze, never edit ledger.json by hand. State CARD or "stop line hit" = say it in the first line.
+   Then `python -X utf8 tools/forward_paper.py`, then `python -X utf8 research/quant/forward/fear_calendar.py` (night-1221: the fear + calendar
    lead's forward paper log, rules frozen 12-21, trades from 2026-12-22 on -> research/quant/forward/fear_calendar.json/.md; ~3 min; paper only).
    Then `python -X utf8 research/foundry/forward/run.py` (day-1221-f-forward: the foundry's 4 near-misses AMD / ACD A / Open-Drive /
    trend day, frozen rules, trades from 2026-12-22 on -> research/foundry/forward/forward.json + FORWARD.md; ~10 s; paper only). Exit 2 =
@@ -56,7 +61,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    COMBOA s-combo book A, PBOD playbook open-drive flat VIX; sha-frozen, trades from 2026-12-23 on; paper only). After any
    `tools/foundry/run.py` run, re-run `python -X utf8 research/foundry/s-gate-rescore/build_board.py` (it restores the CG-1 column).
    Then `python -X utf8 research/noise27/forward.py` (night 12-27: the published noise-area day trade on NQ, 1 MNQ, real-fill costs, one frozen hash, counts from 2026-12-28 ->
-   research/noise27/forward.json + FORWARD.md; ~10 s; paper only; exit 2 = same as above). Say its one line in every reply.
+   research/noise27/forward.json + FORWARD.md; ~10 s; paper only; exit 2 = same as above; its own log, the reply uses the desk table).
    Then `python -X utf8 research/foundry/s-ibext-fwd/forward/run.py` (night-1223 s-ibext-fwd: the first CG-1 pass, IB extension in the gap's
    direction, 3 frozen hashes, trades from 2026-12-23 on; decide at 40 trades: net > 0, PF >= 1.15, placebo side AND time p < 0.10; early reject
    at -$2,000 after 20; ~1.7 trades/wk; ~20 s; paper only; exit 2 = same as above).
@@ -104,7 +109,7 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    Then `python -X utf8 tools/obsidian_brain.py` (day-1220-dataflow: the ZEUS Brain vault's Day / Week / Account notes from tonight's
    trades.json; step 6 skips learn_night's own `brain` step, so without this the vault only moved at landings and missed 12-16..12-18).
 8. Park the data/*.csv that step 1's --commit-data did NOT commit (start section), then commit only research/learn/*, research/ideamill/*, research/livegap/*,
-   research/forecast/*, research/health/*, research/forward/*, research/missedledger/ledger.json, tools/web_public/nq/missed_ledger.json, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
+   research/forecast/*, research/health/*, research/forward/*, research/paper_desk/ledger.json + desk.json + DESK.md, research/missedledger/ledger.json, tools/web_public/nq/missed_ledger.json, tools/web_public/brain/learn.json, tools/web_public/trading/bands.json,
    the edge step's files (research/lab/edge_health.json, tools/web_public/edge.json, research/runs/atlas_fresh_fixed.json,
    research/runs/index.json, research/second/atlas_more_fresh.json), `vault/` (step 7's ZEUS Brain rebuild),
    tools/web_public/business/forecast.json, tools/web_public/aegis/data/*.json (not *.fixture.json), the hub files step 7 rebuilt, and
@@ -116,10 +121,11 @@ Same as kalshi-am with `--run pm` (windows 16:00 and 16:45 ET); the table adds w
    the files step 6 changed under tools/web_public/ (nq/*.json, nq/hubs/liquidity.json, nq/hubs/crawler.json, nq/hubs/spider_signals.json, nq/hubs/earnings.json, nq/hubs/rates.json, nq/hubs/portfolio.json, trading/*.json; never a
    bot file, never live_model*) as "Nightly learning <ET date>", and push with `python tools/ship.py` (if ship stops on a stale hub file, rebuild it as
    it says, commit, ship again; never ship with smoke red).
-9. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`, then one line: new journal lines, livegap differences
-   (MISSED/SLIPPED/SIZE/EXTRA with $), each account's pass %, bots vs health band, forward-paper rules near promote/demote, ideas tested
-   + survivors, the market read, which site data files were rebuilt / failed. Say loudly if an idea reaches the forward-paper gate or
-   promote bar, livegap shows a MISSED trade, a bot is outside its health band, or a LIT suggestion needs the owner's yes.
+9. Reply starts with `SHIPPED <commit>` or `NOT SHIPPED: <why>`, then the paper desk table exactly as step 4 printed it with its last line (never open with
+   "0 passed" or "0 survivors": that said nothing about the rules we follow), then one line: new journal lines, livegap differences
+   (MISSED/SLIPPED/SIZE/EXTRA with $), each account's pass %, bots vs health band, forward-paper rules near promote/demote,
+   the market read, which site data files were rebuilt / failed. Say loudly if a desk rule reaches CARD or its stop line, a forward-paper rule
+   reaches its promote bar, livegap shows a MISSED trade, a bot is outside its health band, or a LIT suggestion needs the owner's yes.
 
 ## hub-keeper
 Never push to pc: work on a NEW branch `hubs-nightly-<YYYYMMDD>` (ET trading date): after the start section,
@@ -159,7 +165,8 @@ The Agency bot only finds, checks, scores and drafts (docs/AGENCY_BOT.md): it ne
 4. Shipped or nothing changed: stop without sending anything. Otherwise reply one line `NOT SHIPPED: <why>` + the run's last 10 lines.
 
 ## weekly-learning
-1. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py`.
+1. `pip install -q numba` if missing, then `python -X utf8 tools/market_learn_weekly.py`, then `python -X utf8 tools/ideamill.py --batch 200` (~15 s; the idea mill, weekly
+   since 12-28). If it prints NOTHING NEW TO TEST, the reply says exactly: "Idea mill: nothing new to test, it needs new ideas." Never "0 survivors". Commit research/ideamill/* only if it tested something.
    Kalshi K8 edge card (public data, no key): `python -X utf8 research/kalshi_k8_day/fetch.py --start <today-30d> && python -X utf8
    tools/kalshi_k8_feed.py`; commit only `research/kalshi_k8_day/data/tape.jsonl` + `tools/web_public/kalshi/k8.json` with the ship.
 2. Rebuild site data (python tools/build_pillars.py, build_brain_hub.py, build_research_hub.py, build_strategy_lab.py), run
