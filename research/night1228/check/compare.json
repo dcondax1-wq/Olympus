@@ -120,13 +120,13 @@
   "net_theirs": 38045
  },
  "BOOK B": {
-  "mine": 2206,
+  "mine": 2205,
   "theirs": 2205,
   "matched": 2205,
   "same_dollar": 2205,
-  "only_mine": 1,
+  "only_mine": 0,
   "only_theirs": 0,
-  "net_mine": 46557,
+  "net_mine": 46607,
   "net_theirs": 46608
  }
 }

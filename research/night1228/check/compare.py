@@ -1,8 +1,10 @@
-"""Step 2: trade by trade against the book lane's stored trades. usage: compare.py <folder with trades_B3.csv, trades_N3.csv>"""
+"""Step 2: trade by trade against the book lane's stored trades. Learned from its code only after mine had run."""
 from sim import *
-P = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'research', 'night1228', 'book')
+import io, subprocess
+BOOK = '31bb1bcc'                                                                      # the book lane's commit that was checked
+P = sys.argv[1] if len(sys.argv) > 1 and __name__ == '__main__' else None              # optional folder with its two csv files; else read from git (branch night-1228-book must be fetched)
 def theirs(f):
-    x = pd.read_csv(os.path.join(P, f)); x['sd'] = np.where(x.side == 'long', 1, -1); x['tin'] = x.time_in_et; x['d'] = x.time_in_et.str[:10]; x['usd'] = x.usd_1mnq; return x
+    x = pd.read_csv(os.path.join(P, f) if P else io.StringIO(subprocess.run(['git', 'show', f'{BOOK}:research/night1228/book/{f}'], cwd=ROOT, capture_output=True, text=True, check=True).stdout)); x['sd'] = np.where(x.side == 'long', 1, -1); x['tin'] = x.time_in_et; x['d'] = x.time_in_et.str[:10]; x['usd'] = x.usd_1mnq; return x
 et = lambda t: pd.to_datetime(t, unit='s', utc=True).dt.tz_convert('America/New_York').dt.strftime('%Y-%m-%d %H:%M')
 KW = dict(O5=dict(avg='a'), IBX=dict(avg='a', cal='high', tfrom='close'), OD=dict(avg='a'))       # the book lane's readings, learned from its code
 def cmp(mine, th, show=0):
@@ -17,6 +19,7 @@ if __name__ == '__main__':
         th = TA[TA.rule == r]; base = dict(); print('\n' + r, 'theirs by span', {s: round(span(th, s).usd.sum()) for s in SP})
         rows = [('my main reading', {})] + [(k, {k: v}) for k, v in KW[r].items()] + [('all their readings', KW[r])]
         for nm, kw in rows: f = run(signals(r, **kw), rule=r); out[f'{r} {nm}'] = cmp(f, th, 6 if nm == 'all their readings' else 0); print(f'  {nm:20}', out[f'{r} {nm}'], {s: round(span(f, s).usd.sum()) for s in ('2021-25', '26H1', '26H2')})
+    N2 = noise2(); print('\nNOISE, my own code against noise27:', cmp(N2, TB[TB.rule == 'NOISE'], 5), 'all', round(N2.usd.sum()), 'noise27 all', round(noise().usd.sum()), len(N2), len(noise()))
     full = {r: run(signals(r, **KW[r]), rule=r) for r in KW}; N = noise()
     for nm, fr, th in (('BOOK A', [full['O5'], full['IBX'], full['OD']], TA), ('BOOK B', [full['O5'], full['IBX'], N], TB)):
         b = book(fr); out[nm] = cmp(b, th, 5); print('\n' + nm, 'skipped', b.attrs['skipped'], out[nm])

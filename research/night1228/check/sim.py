@@ -29,8 +29,15 @@ def sess(sym='NQ'):
     return S
 
 
+# CPI and jobs-report days missing from data/news/events.csv (it starts them in Oct 2023). From the BLS schedule pages bls.gov/schedule/2021, 2022, 2023 home.htm, read 2026-12-28.
+BLS = set('''2021-10-13 2021-11-10 2021-12-10 2022-01-12 2022-02-10 2022-03-10 2022-04-12 2022-05-11 2022-06-10 2022-07-13 2022-08-10 2022-09-13 2022-10-13 2022-11-10 2022-12-13 2023-01-12 2023-02-14 2023-03-14 2023-04-12 2023-05-10 2023-06-13 2023-07-12 2023-08-10 2023-09-13
+2021-10-08 2021-11-05 2021-12-03 2022-01-07 2022-02-04 2022-03-04 2022-04-01 2022-05-06 2022-06-03 2022-07-08 2022-08-05 2022-09-02 2022-10-07 2022-11-04 2022-12-02 2023-01-06 2023-02-03 2023-03-10 2023-04-07 2023-05-05 2023-06-02 2023-07-07 2023-08-04 2023-09-01'''.split())
+
+
 @functools.lru_cache(None)
 def news(kind='fed'):
+    if kind == 'none': return set()
+    if kind == 'full': return news('fed') | BLS
     E = list(csv.DictReader(open(os.path.join(ROOT, 'data', 'news', 'events.csv'))))
     if kind == 'fed': return {e['date'] for e in E if e['impact'] == 'high' and any(w in e['event'] for w in ('FOMC rate decision', 'CPI (', 'Non-Farm Payrolls'))}
     return {e['date'] for e in E if e['impact'] == 'high'}
@@ -103,13 +110,42 @@ def noise():
     return pd.DataFrame(R, columns=['d', 'rule', 'k', 'j', 'x', 'side', 'entry', 'exit', 'dist', 'why', 'gross', 'usd', 'low', 't_in', 't_out'])
 
 
+def noise2(late=0, raw=False, sym='NQ', floor=10.):
+    """Rule P recoded from the words of tools/div_search.py's header, own code: noise = average |move from the open| at that minute, last 14 full sessions, points."""
+    S = [(k, s) for k, s in enumerate(sess(sym)) if s['full']]; b = load(sym); vol = dict(zip(b.time, b.volume)); hist = []; R = []; pcl = None; poff = 0
+    for k, s in S:
+        O, Hh, L, C = s['O'], s['H'], s['L'], s['C']; o = O[0]; v = np.array([vol[t] for t in s['t']], float); vw = np.cumsum((Hh + L + C) / 3 * v) / np.maximum(np.cumsum(v), 1.)
+        pc = s['pc'] if s['pc'] is not None else None
+        if raw and pc is not None: pc = pc + s['off'] - sess(sym)[k - 1]['off']
+        mv = np.abs(C - o)
+        if len(hist) >= 14 and pc is not None:
+            sg = np.mean(hist[-14:], axis=0); up, dn = max(o, pc) + sg, min(o, pc) - sg; free = 5
+            for j in range(5, 66, 6):
+                if j < free: continue
+                sd = 1 if C[j] > up[j] else -1 if C[j] < dn[j] else 0
+                if not sd: continue
+                lv = lambda i: max(up[i], vw[i]) if sd > 0 else min(dn[i], vw[i])
+                j0 = j + 1 + late; e = O[j0]; en = e + sd * TICK; m = max(floor, .25 * sg[j]); stp = min(lv(j), en - m) if sd > 0 else max(lv(j), en + m); first = abs(en - stp)
+                if (en - stp) * sd <= 0: continue
+                x, px, why, w = 77, O[77], 'TIME', 0.
+                for i in range(j0, 77):
+                    bad = L[i] if sd > 0 else Hh[i]
+                    if (bad - stp) * sd <= 0: x, px, why = i, (stp if (O[i] - stp) * sd >= 0 else O[i]), 'STOP'; w = min(w, (px - e) * sd); break
+                    w = min(w, (bad - e) * sd)
+                    if (i - 5) % 6 == 0 and (C[i] - lv(i)) * sd > 0 and (lv(i) - stp) * sd > 0: stp = lv(i)
+                g = (px - e) * sd; u = (g - (4 + (2 if why == 'STOP' else 1)) * TICK) * PV[sym] - 1.9
+                R.append((s['d'], 'NOISE', k, j0, x, sd, e, px, first, why, g, u, min(u, (w - 1.) * PV[sym] - 1.9), s['t'][j0], s['t'][x])); free = x + 1
+        hist.append(mv)
+    return pd.DataFrame(R, columns=['d', 'rule', 'k', 'j', 'x', 'side', 'entry', 'exit', 'dist', 'why', 'gross', 'usd', 'low', 't_in', 't_out'])
+
+
 def book(frames):
-    """One account, 1 MNQ a signal: a signal against anything still open is skipped."""
+    """One account, 1 MNQ a signal: a signal against anything still open is skipped. A stop or target hit inside the entry bar comes after its open, so that trade is still open."""
     f = pd.concat(frames).sort_values(['t_in', 'rule'], kind='stable').reset_index(drop=True); keep = []; op = []; skipped = 0
     for r in f.itertuples():
-        op = [(t, s) for t, s in op if t > r.t_in]
-        if any(s != r.side for _, s in op): skipped += 1; continue
-        keep.append(r.Index); op.append((r.t_out, r.side))
+        op = [q for q in op if q[0] > r.t_in or (q[0] == r.t_in and q[2] != 'TIME')]
+        if any(q[1] != r.side for q in op): skipped += 1; continue
+        keep.append(r.Index); op.append((r.t_out, r.side, r.why))
     g = f.loc[keep].reset_index(drop=True); g.attrs['skipped'] = skipped; return g
 
 
