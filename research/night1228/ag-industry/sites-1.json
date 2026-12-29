@@ -1,0 +1,116 @@
+{
+ "day": "2026-12-28",
+ "what": "Maryland shops within 35 miles, random sample; weak4plus = the bot's need score 4+ of 10",
+ "trades": {
+  "hvac": {
+   "sampled": 39,
+   "readable": 31,
+   "down_or_parked": 5,
+   "not_for_phones": 6,
+   "not_secure": 2,
+   "no_tap_to_call": 11,
+   "weak4plus": 8,
+   "none_sampled": 13,
+   "none_but_has": 0
+  },
+  "electrical": {
+   "sampled": 21,
+   "readable": 17,
+   "down_or_parked": 1,
+   "not_for_phones": 2,
+   "not_secure": 2,
+   "no_tap_to_call": 5,
+   "weak4plus": 5,
+   "none_sampled": 17,
+   "none_but_has": 0
+  },
+  "landscaping": {
+   "sampled": 39,
+   "readable": 25,
+   "down_or_parked": 4,
+   "not_for_phones": 1,
+   "not_secure": 4,
+   "no_tap_to_call": 13,
+   "weak4plus": 7,
+   "none_sampled": 14,
+   "none_but_has": 1
+  },
+  "remodeling": {
+   "sampled": 43,
+   "readable": 22,
+   "down_or_parked": 7,
+   "not_for_phones": 5,
+   "not_secure": 5,
+   "no_tap_to_call": 10,
+   "weak4plus": 8,
+   "none_sampled": 13,
+   "none_but_has": 2
+  },
+  "painting": {
+   "sampled": 19,
+   "readable": 10,
+   "down_or_parked": 4,
+   "not_for_phones": 0,
+   "not_secure": 1,
+   "no_tap_to_call": 4,
+   "weak4plus": 4,
+   "none_sampled": 16,
+   "none_but_has": 0
+  },
+  "pool": {
+   "sampled": 22,
+   "readable": 13,
+   "down_or_parked": 5,
+   "not_for_phones": 2,
+   "not_secure": 0,
+   "no_tap_to_call": 6,
+   "weak4plus": 2,
+   "none_sampled": 9,
+   "none_but_has": 1
+  },
+  "garage_door": {
+   "sampled": 22,
+   "readable": 18,
+   "down_or_parked": 1,
+   "not_for_phones": 1,
+   "not_secure": 3,
+   "no_tap_to_call": 3,
+   "weak4plus": 7,
+   "none_sampled": 11,
+   "none_but_has": 2
+  },
+  "med_spa": {
+   "sampled": 19,
+   "readable": 13,
+   "down_or_parked": 0,
+   "not_for_phones": 0,
+   "not_secure": 2,
+   "no_tap_to_call": 4,
+   "weak4plus": 3,
+   "none_sampled": 10,
+   "none_but_has": 1
+  },
+  "law": {
+   "sampled": 20,
+   "readable": 14,
+   "down_or_parked": 1,
+   "not_for_phones": 1,
+   "not_secure": 3,
+   "no_tap_to_call": 5,
+   "weak4plus": 3,
+   "none_sampled": 10,
+   "none_but_has": 0
+  },
+  "auto_detailing": {
+   "sampled": 20,
+   "readable": 8,
+   "down_or_parked": 5,
+   "not_for_phones": 2,
+   "not_secure": 0,
+   "no_tap_to_call": 3,
+   "weak4plus": 2,
+   "none_sampled": 13,
+   "none_but_has": 0
+  }
+ }
+}

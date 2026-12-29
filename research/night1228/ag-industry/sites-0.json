@@ -1,0 +1,116 @@
+{
+ "day": "2026-12-28",
+ "what": "Maryland shops within 35 miles, random sample; weak4plus = the bot's need score 4+ of 10",
+ "trades": {
+  "roofing": {
+   "sampled": 75,
+   "readable": 51,
+   "down_or_parked": 7,
+   "not_for_phones": 4,
+   "not_secure": 5,
+   "no_tap_to_call": 16,
+   "weak4plus": 11,
+   "none_sampled": 38,
+   "none_but_has": 2
+  },
+  "plumbing": {
+   "sampled": 23,
+   "readable": 16,
+   "down_or_parked": 1,
+   "not_for_phones": 0,
+   "not_secure": 1,
+   "no_tap_to_call": 1,
+   "weak4plus": 1,
+   "none_sampled": 14,
+   "none_but_has": 0
+  },
+  "tree": {
+   "sampled": 27,
+   "readable": 17,
+   "down_or_parked": 3,
+   "not_for_phones": 2,
+   "not_secure": 1,
+   "no_tap_to_call": 3,
+   "weak4plus": 3,
+   "none_sampled": 16,
+   "none_but_has": 3
+  },
+  "decks_fence": {
+   "sampled": 28,
+   "readable": 23,
+   "down_or_parked": 1,
+   "not_for_phones": 1,
+   "not_secure": 5,
+   "no_tap_to_call": 7,
+   "weak4plus": 6,
+   "none_sampled": 6,
+   "none_but_has": 0
+  },
+  "concrete_paving": {
+   "sampled": 22,
+   "readable": 13,
+   "down_or_parked": 2,
+   "not_for_phones": 0,
+   "not_secure": 0,
+   "no_tap_to_call": 7,
+   "weak4plus": 1,
+   "none_sampled": 16,
+   "none_but_has": 1
+  },
+  "restoration": {
+   "sampled": 23,
+   "readable": 17,
+   "down_or_parked": 1,
+   "not_for_phones": 1,
+   "not_secure": 1,
+   "no_tap_to_call": 3,
+   "weak4plus": 3,
+   "none_sampled": 13,
+   "none_but_has": 1
+  },
+  "cleaning": {
+   "sampled": 19,
+   "readable": 11,
+   "down_or_parked": 5,
+   "not_for_phones": 0,
+   "not_secure": 2,
+   "no_tap_to_call": 5,
+   "weak4plus": 2,
+   "none_sampled": 16,
+   "none_but_has": 2
+  },
+  "pest": {
+   "sampled": 24,
+   "readable": 18,
+   "down_or_parked": 1,
+   "not_for_phones": 1,
+   "not_secure": 4,
+   "no_tap_to_call": 4,
+   "weak4plus": 4,
+   "none_sampled": 5,
+   "none_but_has": 0
+  },
+  "dental": {
+   "sampled": 24,
+   "readable": 17,
+   "down_or_parked": 0,
+   "not_for_phones": 0,
+   "not_secure": 0,
+   "no_tap_to_call": 3,
+   "weak4plus": 2,
+   "none_sampled": 15,
+   "none_but_has": 2
+  },
+  "auto_repair": {
+   "sampled": 23,
+   "readable": 16,
+   "down_or_parked": 3,
+   "not_for_phones": 0,
+   "not_secure": 1,
+   "no_tap_to_call": 7,
+   "weak4plus": 3,
+   "none_sampled": 15,
+   "none_but_has": 2
+  }
+ }
+}
