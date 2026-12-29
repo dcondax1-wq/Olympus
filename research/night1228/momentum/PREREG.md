@@ -1,6 +1,6 @@
 # Lane momentum, night of 12-28: trend following and momentum on NQ, fixed before the first run
 
-Written 2026-12-28 ~22:50 ET, committed before any run. Research on paper. Nothing here changes a bot, a size or an account.
+Written 2026-12-28 ~22:20 ET, committed before any run (the first commit said ~22:50 by mistake; the git time is the proof). Research on paper. Nothing here changes a bot, a size or an account.
 
 ## What was already known (read first, not claimed as new)
 | Idea in this lane's question | Already run here | Result then |
@@ -58,3 +58,14 @@ One more look, fixed now: T20 and VOTE each next to the noise-area rule (researc
 Eval: Builder 50K (+$3,000, $2,000 end-of-day trailing floor that stops at +$100, open losses count, $1,000 soft day stop), 5-day blocks, one year, 4,000 paths, beside the same trades with their average removed.
 
 2026 has been looked at many times in this repo, and T20's old numbers were read before this was written: both are checks, not fresh proof. The honest count of tries is printed next to every pick.
+
+## Addendum 1, written after the first table and the attacks, before the runs below (2026-12-28, see the git time)
+Seen so far: 0 of the 13 rules is alive. Two repairs, neither changes a rule: (i) a breakout whose entry bar also touches its exit level is counted as stopped (the judge), and the table also shows the result if it never was (31 of 1,100 T20 signals);
+(ii) twins of a rule that is always long for the whole session are the rule itself, so their p is shown as "no test".
+Next, all diagnostics unless said:
+1. Pairs with the noise-area rule: T20 and VOTE as registered. MA (the hourly 50/200 cross) is added because it came out best, so its pair is a pick after the fact and is labelled so.
+2. The noise-area trades split by yesterday's VIX, by price above / below the 200-day average, and by whether the trade agrees with the T20 / CTA side at that moment. Context, no filter is picked.
+3. Trend rules split by where the entry was made (18:00-09:30 or 09:30-15:55), and money before costs.
+4. Mondays: the long-Monday session looked large in the context table. Chance that the best of five weekdays does as well when the weekday labels are shuffled (5,000 draws), ES beside it.
+5. The momentum shelf at real fills: every NQ trade file of the main rules in foundry trend, s-trend (session form), s-momentum, s-overnight, s-tod, calendar and s-calendar2, plus s-ibext, re-priced to 1 MNQ at 4 / 2 ticks and 8 / 4.
+   Shown whole and sorted, with how many would be positive in both 2021-25 and 2026 if every rule had its own average taken out (luck).

@@ -1,0 +1,5686 @@
+{
+ "T20": {
+  "NQ": {
+   "2021": {
+    "trades": 52,
+    "a_week": 4.8,
+    "signals_week": 3.1,
+    "win": 48,
+    "pf": 0.88,
+    "net": -448,
+    "month": -174,
+    "dd": 1169,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 338,
+    "a_week": 6.6,
+    "signals_week": 3.9,
+    "win": 36,
+    "pf": 1.19,
+    "net": 5706,
+    "month": 464,
+    "dd": 3305,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 359,
+    "a_week": 7.0,
+    "signals_week": 4.4,
+    "win": 33,
+    "pf": 0.84,
+    "net": -3869,
+    "month": -315,
+    "dd": 6106,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 359,
+    "a_week": 6.9,
+    "signals_week": 4.3,
+    "win": 35,
+    "pf": 1.11,
+    "net": 3155,
+    "month": 256,
+    "dd": 4689,
+    "losing_months": "6 of 12"
+   },
+   "2025": {
+    "trades": 351,
+    "a_week": 6.8,
+    "signals_week": 4.4,
+    "win": 36,
+    "pf": 0.9,
+    "net": -3862,
+    "month": -314,
+    "dd": 9054,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1459,
+    "a_week": 6.7,
+    "signals_week": 4.2,
+    "win": 35,
+    "pf": 1.01,
+    "net": 684,
+    "month": 13,
+    "dd": 9054,
+    "losing_months": "30 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 168,
+    "a_week": 6.6,
+    "signals_week": 3.8,
+    "win": 40,
+    "pf": 1.2,
+    "net": 4383,
+    "month": 719,
+    "dd": 4288,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 152,
+    "a_week": 6.0,
+    "signals_week": 3.6,
+    "win": 44,
+    "pf": 1.29,
+    "net": 7378,
+    "month": 1230,
+    "dd": 3707,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 320,
+    "a_week": 6.3,
+    "signals_week": 3.7,
+    "win": 42,
+    "pf": 1.25,
+    "net": 11761,
+    "month": 972,
+    "dd": 4288,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 1779,
+    "a_week": 6.6,
+    "signals_week": 4.1,
+    "win": 37,
+    "pf": 1.07,
+    "net": 12444,
+    "month": 195,
+    "dd": 10763,
+    "losing_months": "34 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 52,
+    "a_week": 4.8,
+    "signals_week": 3.1,
+    "win": 48,
+    "pf": 0.85,
+    "net": -594,
+    "month": -231,
+    "dd": 1245,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 338,
+    "a_week": 6.6,
+    "signals_week": 3.9,
+    "win": 36,
+    "pf": 1.15,
+    "net": 4763,
+    "month": 388,
+    "dd": 3516,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 359,
+    "a_week": 7.0,
+    "signals_week": 4.4,
+    "win": 32,
+    "pf": 0.8,
+    "net": -4878,
+    "month": -397,
+    "dd": 6921,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 359,
+    "a_week": 6.9,
+    "signals_week": 4.3,
+    "win": 34,
+    "pf": 1.07,
+    "net": 2150,
+    "month": 174,
+    "dd": 5293,
+    "losing_months": "6 of 12"
+   },
+   "2025": {
+    "trades": 351,
+    "a_week": 6.8,
+    "signals_week": 4.4,
+    "win": 36,
+    "pf": 0.87,
+    "net": -4847,
+    "month": -395,
+    "dd": 9641,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1459,
+    "a_week": 6.7,
+    "signals_week": 4.2,
+    "win": 35,
+    "pf": 0.97,
+    "net": -3407,
+    "month": -66,
+    "dd": 11673,
+    "losing_months": "30 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 168,
+    "a_week": 6.6,
+    "signals_week": 3.8,
+    "win": 40,
+    "pf": 1.18,
+    "net": 3915,
+    "month": 642,
+    "dd": 4528,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 152,
+    "a_week": 6.0,
+    "signals_week": 3.6,
+    "win": 44,
+    "pf": 1.27,
+    "net": 6952,
+    "month": 1159,
+    "dd": 3761,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 320,
+    "a_week": 6.3,
+    "signals_week": 3.7,
+    "win": 42,
+    "pf": 1.23,
+    "net": 10867,
+    "month": 898,
+    "dd": 4528,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 1779,
+    "a_week": 6.6,
+    "signals_week": 4.1,
+    "win": 36,
+    "pf": 1.04,
+    "net": 7460,
+    "month": 117,
+    "dd": 13780,
+    "losing_months": "34 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 52,
+    "a_week": 4.8,
+    "signals_week": 3.1,
+    "win": 48,
+    "pf": 0.91,
+    "net": -353,
+    "month": -137,
+    "dd": 1119,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 338,
+    "a_week": 6.6,
+    "signals_week": 3.9,
+    "win": 37,
+    "pf": 1.21,
+    "net": 6312,
+    "month": 514,
+    "dd": 3168,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 359,
+    "a_week": 7.0,
+    "signals_week": 4.4,
+    "win": 33,
+    "pf": 0.86,
+    "net": -3218,
+    "month": -262,
+    "dd": 5581,
+    "losing_months": "8 of 12"
+   },
+   "2024": {
+    "trades": 359,
+    "a_week": 6.9,
+    "signals_week": 4.3,
+    "win": 35,
+    "pf": 1.13,
+    "net": 3802,
+    "month": 308,
+    "dd": 4515,
+    "losing_months": "6 of 12"
+   },
+   "2025": {
+    "trades": 351,
+    "a_week": 6.8,
+    "signals_week": 4.4,
+    "win": 37,
+    "pf": 0.91,
+    "net": -3227,
+    "month": -263,
+    "dd": 8676,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 1459,
+    "a_week": 6.7,
+    "signals_week": 4.2,
+    "win": 36,
+    "pf": 1.03,
+    "net": 3315,
+    "month": 64,
+    "dd": 8676,
+    "losing_months": "28 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 168,
+    "a_week": 6.6,
+    "signals_week": 3.8,
+    "win": 40,
+    "pf": 1.22,
+    "net": 4683,
+    "month": 768,
+    "dd": 4143,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 152,
+    "a_week": 6.0,
+    "signals_week": 3.6,
+    "win": 44,
+    "pf": 1.3,
+    "net": 7651,
+    "month": 1275,
+    "dd": 3672,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 320,
+    "a_week": 6.3,
+    "signals_week": 3.7,
+    "win": 42,
+    "pf": 1.26,
+    "net": 12334,
+    "month": 1020,
+    "dd": 4143,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 1779,
+    "a_week": 6.6,
+    "signals_week": 4.1,
+    "win": 37,
+    "pf": 1.09,
+    "net": 15649,
+    "month": 245,
+    "dd": 10129,
+    "losing_months": "32 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 256,
+    "a_week": 6.9,
+    "signals_week": 4.7,
+    "win": 33,
+    "pf": 0.62,
+    "net": -5970,
+    "month": -674,
+    "dd": 6578,
+    "losing_months": "8 of 9"
+   },
+   "2021-25": {
+    "trades": 256,
+    "a_week": 6.9,
+    "signals_week": 4.7,
+    "win": 33,
+    "pf": 0.62,
+    "net": -5970,
+    "month": -674,
+    "dd": 6578,
+    "losing_months": "8 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 182,
+    "a_week": 7.1,
+    "signals_week": 4.5,
+    "win": 34,
+    "pf": 0.76,
+    "net": -3280,
+    "month": -538,
+    "dd": 3596,
+    "losing_months": "5 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 136,
+    "a_week": 5.6,
+    "signals_week": 3.5,
+    "win": 37,
+    "pf": 0.87,
+    "net": -1237,
+    "month": -213,
+    "dd": 2785,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 318,
+    "a_week": 6.4,
+    "signals_week": 4.0,
+    "win": 35,
+    "pf": 0.81,
+    "net": -4517,
+    "month": -379,
+    "dd": 6066,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 574,
+    "a_week": 6.6,
+    "signals_week": 4.3,
+    "win": 34,
+    "pf": 0.73,
+    "net": -10487,
+    "month": -505,
+    "dd": 12414,
+    "losing_months": "16 of 21"
+   }
+  }
+ },
+ "T55": {
+  "NQ": {
+   "2021": {
+    "trades": 55,
+    "a_week": 5.1,
+    "signals_week": 2.2,
+    "win": 51,
+    "pf": 1.46,
+    "net": 1683,
+    "month": 654,
+    "dd": 1117,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 285,
+    "a_week": 5.5,
+    "signals_week": 2.8,
+    "win": 46,
+    "pf": 1.08,
+    "net": 2831,
+    "month": 230,
+    "dd": 3411,
+    "losing_months": "4 of 12"
+   },
+   "2023": {
+    "trades": 283,
+    "a_week": 5.5,
+    "signals_week": 3.0,
+    "win": 37,
+    "pf": 0.9,
+    "net": -2296,
+    "month": -187,
+    "dd": 4153,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 2.6,
+    "win": 42,
+    "pf": 1.29,
+    "net": 7347,
+    "month": 596,
+    "dd": 2225,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 279,
+    "a_week": 5.4,
+    "signals_week": 3.1,
+    "win": 37,
+    "pf": 0.82,
+    "net": -7162,
+    "month": -583,
+    "dd": 11211,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1160,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 41,
+    "pf": 1.02,
+    "net": 2403,
+    "month": 46,
+    "dd": 11211,
+    "losing_months": "24 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 138,
+    "a_week": 5.4,
+    "signals_week": 2.9,
+    "win": 42,
+    "pf": 0.9,
+    "net": -2742,
+    "month": -450,
+    "dd": 8197,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 133,
+    "a_week": 5.3,
+    "signals_week": 2.9,
+    "win": 38,
+    "pf": 0.96,
+    "net": -1154,
+    "month": -192,
+    "dd": 5257,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 271,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 40,
+    "pf": 0.93,
+    "net": -3896,
+    "month": -322,
+    "dd": 8197,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1431,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 41,
+    "pf": 0.99,
+    "net": -1493,
+    "month": -23,
+    "dd": 18844,
+    "losing_months": "29 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 55,
+    "a_week": 5.1,
+    "signals_week": 2.2,
+    "win": 51,
+    "pf": 1.41,
+    "net": 1534,
+    "month": 597,
+    "dd": 1150,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 285,
+    "a_week": 5.5,
+    "signals_week": 2.8,
+    "win": 45,
+    "pf": 1.06,
+    "net": 2048,
+    "month": 167,
+    "dd": 3856,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 283,
+    "a_week": 5.5,
+    "signals_week": 3.0,
+    "win": 37,
+    "pf": 0.87,
+    "net": -3080,
+    "month": -251,
+    "dd": 4799,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 2.6,
+    "win": 42,
+    "pf": 1.26,
+    "net": 6637,
+    "month": 538,
+    "dd": 2322,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 279,
+    "a_week": 5.4,
+    "signals_week": 3.1,
+    "win": 36,
+    "pf": 0.8,
+    "net": -7934,
+    "month": -646,
+    "dd": 11772,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1160,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 40,
+    "pf": 0.99,
+    "net": -794,
+    "month": -15,
+    "dd": 11772,
+    "losing_months": "25 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 138,
+    "a_week": 5.4,
+    "signals_week": 2.9,
+    "win": 42,
+    "pf": 0.89,
+    "net": -3121,
+    "month": -512,
+    "dd": 8386,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 133,
+    "a_week": 5.3,
+    "signals_week": 2.9,
+    "win": 38,
+    "pf": 0.95,
+    "net": -1522,
+    "month": -254,
+    "dd": 5316,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 271,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 40,
+    "pf": 0.92,
+    "net": -4643,
+    "month": -384,
+    "dd": 8386,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1431,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 40,
+    "pf": 0.97,
+    "net": -5437,
+    "month": -85,
+    "dd": 19627,
+    "losing_months": "30 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 55,
+    "a_week": 5.1,
+    "signals_week": 2.2,
+    "win": 51,
+    "pf": 1.49,
+    "net": 1776,
+    "month": 691,
+    "dd": 1095,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 285,
+    "a_week": 5.5,
+    "signals_week": 2.8,
+    "win": 46,
+    "pf": 1.1,
+    "net": 3329,
+    "month": 271,
+    "dd": 3126,
+    "losing_months": "4 of 12"
+   },
+   "2023": {
+    "trades": 283,
+    "a_week": 5.5,
+    "signals_week": 3.0,
+    "win": 37,
+    "pf": 0.92,
+    "net": -1796,
+    "month": -146,
+    "dd": 3740,
+    "losing_months": "8 of 12"
+   },
+   "2024": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 2.6,
+    "win": 42,
+    "pf": 1.31,
+    "net": 7799,
+    "month": 632,
+    "dd": 2178,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 279,
+    "a_week": 5.4,
+    "signals_week": 3.1,
+    "win": 37,
+    "pf": 0.83,
+    "net": -6669,
+    "month": -543,
+    "dd": 10851,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1160,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 41,
+    "pf": 1.04,
+    "net": 4440,
+    "month": 86,
+    "dd": 10851,
+    "losing_months": "23 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 138,
+    "a_week": 5.4,
+    "signals_week": 2.9,
+    "win": 42,
+    "pf": 0.91,
+    "net": -2501,
+    "month": -410,
+    "dd": 8076,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 133,
+    "a_week": 5.3,
+    "signals_week": 2.9,
+    "win": 38,
+    "pf": 0.97,
+    "net": -920,
+    "month": -153,
+    "dd": 5219,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 271,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 40,
+    "pf": 0.94,
+    "net": -3421,
+    "month": -283,
+    "dd": 8076,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1431,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 41,
+    "pf": 1.01,
+    "net": 1019,
+    "month": 16,
+    "dd": 18344,
+    "losing_months": "28 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 220,
+    "a_week": 5.9,
+    "signals_week": 3.5,
+    "win": 31,
+    "pf": 0.6,
+    "net": -6750,
+    "month": -762,
+    "dd": 7625,
+    "losing_months": "9 of 9"
+   },
+   "2021-25": {
+    "trades": 220,
+    "a_week": 5.9,
+    "signals_week": 3.5,
+    "win": 31,
+    "pf": 0.6,
+    "net": -6750,
+    "month": -762,
+    "dd": 7625,
+    "losing_months": "9 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 142,
+    "a_week": 5.5,
+    "signals_week": 3.0,
+    "win": 37,
+    "pf": 0.7,
+    "net": -4469,
+    "month": -733,
+    "dd": 4784,
+    "losing_months": "5 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 129,
+    "a_week": 5.3,
+    "signals_week": 2.8,
+    "win": 36,
+    "pf": 1.02,
+    "net": 204,
+    "month": 35,
+    "dd": 2604,
+    "losing_months": "1 of 6"
+   },
+   "2026": {
+    "trades": 271,
+    "a_week": 5.4,
+    "signals_week": 2.9,
+    "win": 37,
+    "pf": 0.84,
+    "net": -4264,
+    "month": -358,
+    "dd": 7073,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 491,
+    "a_week": 5.6,
+    "signals_week": 3.1,
+    "win": 34,
+    "pf": 0.75,
+    "net": -11015,
+    "month": -531,
+    "dd": 14455,
+    "losing_months": "15 of 21"
+   }
+  }
+ },
+ "DT": {
+  "NQ": {
+   "2021": {
+    "trades": 41,
+    "a_week": 3.8,
+    "signals_week": 2.4,
+    "win": 46,
+    "pf": 1.27,
+    "net": 864,
+    "month": 336,
+    "dd": 858,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 260,
+    "a_week": 5.0,
+    "signals_week": 3.2,
+    "win": 34,
+    "pf": 1.01,
+    "net": 297,
+    "month": 24,
+    "dd": 4331,
+    "losing_months": "6 of 12"
+   },
+   "2023": {
+    "trades": 294,
+    "a_week": 5.7,
+    "signals_week": 3.6,
+    "win": 34,
+    "pf": 0.99,
+    "net": -210,
+    "month": -17,
+    "dd": 3389,
+    "losing_months": "7 of 12"
+   },
+   "2024": {
+    "trades": 274,
+    "a_week": 5.3,
+    "signals_week": 3.5,
+    "win": 34,
+    "pf": 0.99,
+    "net": -335,
+    "month": -27,
+    "dd": 4743,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 295,
+    "a_week": 5.7,
+    "signals_week": 3.6,
+    "win": 35,
+    "pf": 0.87,
+    "net": -3915,
+    "month": -319,
+    "dd": 7295,
+    "losing_months": "5 of 12"
+   },
+   "2021-25": {
+    "trades": 1164,
+    "a_week": 5.4,
+    "signals_week": 3.4,
+    "win": 35,
+    "pf": 0.97,
+    "net": -3298,
+    "month": -64,
+    "dd": 8910,
+    "losing_months": "24 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 126,
+    "a_week": 4.9,
+    "signals_week": 3.0,
+    "win": 40,
+    "pf": 0.95,
+    "net": -912,
+    "month": -150,
+    "dd": 5092,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 115,
+    "a_week": 4.6,
+    "signals_week": 2.9,
+    "win": 37,
+    "pf": 1.03,
+    "net": 712,
+    "month": 119,
+    "dd": 4197,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 241,
+    "a_week": 4.7,
+    "signals_week": 3.0,
+    "win": 39,
+    "pf": 1.0,
+    "net": -200,
+    "month": -16,
+    "dd": 5092,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 1405,
+    "a_week": 5.2,
+    "signals_week": 3.3,
+    "win": 35,
+    "pf": 0.98,
+    "net": -3498,
+    "month": -55,
+    "dd": 12446,
+    "losing_months": "32 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 41,
+    "a_week": 3.8,
+    "signals_week": 2.4,
+    "win": 46,
+    "pf": 1.23,
+    "net": 750,
+    "month": 292,
+    "dd": 882,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 260,
+    "a_week": 5.0,
+    "signals_week": 3.2,
+    "win": 34,
+    "pf": 0.98,
+    "net": -433,
+    "month": -35,
+    "dd": 4521,
+    "losing_months": "6 of 12"
+   },
+   "2023": {
+    "trades": 294,
+    "a_week": 5.7,
+    "signals_week": 3.6,
+    "win": 34,
+    "pf": 0.95,
+    "net": -1038,
+    "month": -85,
+    "dd": 3963,
+    "losing_months": "7 of 12"
+   },
+   "2024": {
+    "trades": 274,
+    "a_week": 5.3,
+    "signals_week": 3.5,
+    "win": 34,
+    "pf": 0.95,
+    "net": -1108,
+    "month": -90,
+    "dd": 5022,
+    "losing_months": "8 of 12"
+   },
+   "2025": {
+    "trades": 295,
+    "a_week": 5.7,
+    "signals_week": 3.6,
+    "win": 35,
+    "pf": 0.84,
+    "net": -4742,
+    "month": -386,
+    "dd": 7862,
+    "losing_months": "6 of 12"
+   },
+   "2021-25": {
+    "trades": 1164,
+    "a_week": 5.4,
+    "signals_week": 3.4,
+    "win": 35,
+    "pf": 0.94,
+    "net": -6572,
+    "month": -127,
+    "dd": 11510,
+    "losing_months": "28 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 126,
+    "a_week": 4.9,
+    "signals_week": 3.0,
+    "win": 40,
+    "pf": 0.93,
+    "net": -1263,
+    "month": -207,
+    "dd": 5172,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 115,
+    "a_week": 4.6,
+    "signals_week": 2.9,
+    "win": 37,
+    "pf": 1.02,
+    "net": 390,
+    "month": 65,
+    "dd": 4284,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 241,
+    "a_week": 4.7,
+    "signals_week": 3.0,
+    "win": 39,
+    "pf": 0.98,
+    "net": -874,
+    "month": -72,
+    "dd": 5239,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 1405,
+    "a_week": 5.2,
+    "signals_week": 3.3,
+    "win": 35,
+    "pf": 0.95,
+    "net": -7445,
+    "month": -117,
+    "dd": 15233,
+    "losing_months": "36 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 41,
+    "a_week": 3.8,
+    "signals_week": 2.4,
+    "win": 46,
+    "pf": 1.3,
+    "net": 938,
+    "month": 365,
+    "dd": 843,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 260,
+    "a_week": 5.0,
+    "signals_week": 3.2,
+    "win": 34,
+    "pf": 1.03,
+    "net": 767,
+    "month": 62,
+    "dd": 4209,
+    "losing_months": "6 of 12"
+   },
+   "2023": {
+    "trades": 294,
+    "a_week": 5.7,
+    "signals_week": 3.6,
+    "win": 35,
+    "pf": 1.02,
+    "net": 324,
+    "month": 26,
+    "dd": 3086,
+    "losing_months": "7 of 12"
+   },
+   "2024": {
+    "trades": 274,
+    "a_week": 5.3,
+    "signals_week": 3.5,
+    "win": 35,
+    "pf": 1.01,
+    "net": 165,
+    "month": 13,
+    "dd": 4571,
+    "losing_months": "4 of 12"
+   },
+   "2025": {
+    "trades": 295,
+    "a_week": 5.7,
+    "signals_week": 3.6,
+    "win": 36,
+    "pf": 0.89,
+    "net": -3382,
+    "month": -275,
+    "dd": 7052,
+    "losing_months": "5 of 12"
+   },
+   "2021-25": {
+    "trades": 1164,
+    "a_week": 5.4,
+    "signals_week": 3.4,
+    "win": 35,
+    "pf": 0.99,
+    "net": -1189,
+    "month": -23,
+    "dd": 7355,
+    "losing_months": "23 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 126,
+    "a_week": 4.9,
+    "signals_week": 3.0,
+    "win": 40,
+    "pf": 0.96,
+    "net": -686,
+    "month": -113,
+    "dd": 5040,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 115,
+    "a_week": 4.6,
+    "signals_week": 2.9,
+    "win": 37,
+    "pf": 1.04,
+    "net": 920,
+    "month": 153,
+    "dd": 4141,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 241,
+    "a_week": 4.7,
+    "signals_week": 3.0,
+    "win": 39,
+    "pf": 1.01,
+    "net": 233,
+    "month": 19,
+    "dd": 5040,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 1405,
+    "a_week": 5.2,
+    "signals_week": 3.3,
+    "win": 36,
+    "pf": 0.99,
+    "net": -955,
+    "month": -15,
+    "dd": 10648,
+    "losing_months": "31 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 204,
+    "a_week": 5.5,
+    "signals_week": 3.5,
+    "win": 34,
+    "pf": 0.57,
+    "net": -4964,
+    "month": -561,
+    "dd": 5084,
+    "losing_months": "8 of 9"
+   },
+   "2021-25": {
+    "trades": 204,
+    "a_week": 5.5,
+    "signals_week": 3.5,
+    "win": 34,
+    "pf": 0.57,
+    "net": -4964,
+    "month": -561,
+    "dd": 5084,
+    "losing_months": "8 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 133,
+    "a_week": 5.2,
+    "signals_week": 3.3,
+    "win": 38,
+    "pf": 0.85,
+    "net": -1516,
+    "month": -249,
+    "dd": 2160,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 119,
+    "a_week": 4.9,
+    "signals_week": 3.2,
+    "win": 34,
+    "pf": 0.95,
+    "net": -537,
+    "month": -92,
+    "dd": 2607,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 252,
+    "a_week": 5.0,
+    "signals_week": 3.3,
+    "win": 36,
+    "pf": 0.9,
+    "net": -2053,
+    "month": -172,
+    "dd": 4175,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 456,
+    "a_week": 5.2,
+    "signals_week": 3.4,
+    "win": 35,
+    "pf": 0.78,
+    "net": -7018,
+    "month": -338,
+    "dd": 9087,
+    "losing_months": "13 of 21"
+   }
+  }
+ },
+ "MA": {
+  "NQ": {
+   "2021": {
+    "trades": 29,
+    "a_week": 2.7,
+    "signals_week": 0.6,
+    "win": 52,
+    "pf": 1.04,
+    "net": 137,
+    "month": 53,
+    "dd": 1574,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 176,
+    "a_week": 3.4,
+    "signals_week": 0.7,
+    "win": 46,
+    "pf": 1.06,
+    "net": 1843,
+    "month": 150,
+    "dd": 3933,
+    "losing_months": "6 of 12"
+   },
+   "2023": {
+    "trades": 160,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.18,
+    "net": 2455,
+    "month": 200,
+    "dd": 3009,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 161,
+    "a_week": 3.1,
+    "signals_week": 0.8,
+    "win": 46,
+    "pf": 1.09,
+    "net": 1874,
+    "month": 152,
+    "dd": 3221,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 162,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 49,
+    "pf": 1.07,
+    "net": 1803,
+    "month": 147,
+    "dd": 5038,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 688,
+    "a_week": 3.2,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.09,
+    "net": 8111,
+    "month": 157,
+    "dd": 5066,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 82,
+    "a_week": 3.2,
+    "signals_week": 0.8,
+    "win": 57,
+    "pf": 1.25,
+    "net": 4332,
+    "month": 711,
+    "dd": 4506,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 70,
+    "a_week": 2.8,
+    "signals_week": 0.8,
+    "win": 34,
+    "pf": 0.97,
+    "net": -524,
+    "month": -87,
+    "dd": 5253,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 152,
+    "a_week": 3.0,
+    "signals_week": 0.8,
+    "win": 47,
+    "pf": 1.1,
+    "net": 3808,
+    "month": 315,
+    "dd": 6034,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 840,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 47,
+    "pf": 1.09,
+    "net": 11919,
+    "month": 187,
+    "dd": 9133,
+    "losing_months": "35 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 29,
+    "a_week": 2.7,
+    "signals_week": 0.6,
+    "win": 52,
+    "pf": 1.02,
+    "net": 62,
+    "month": 24,
+    "dd": 1615,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 176,
+    "a_week": 3.4,
+    "signals_week": 0.7,
+    "win": 46,
+    "pf": 1.05,
+    "net": 1384,
+    "month": 113,
+    "dd": 4041,
+    "losing_months": "6 of 12"
+   },
+   "2023": {
+    "trades": 160,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.14,
+    "net": 2037,
+    "month": 166,
+    "dd": 3243,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 161,
+    "a_week": 3.1,
+    "signals_week": 0.8,
+    "win": 46,
+    "pf": 1.07,
+    "net": 1451,
+    "month": 118,
+    "dd": 3304,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 162,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 49,
+    "pf": 1.05,
+    "net": 1383,
+    "month": 113,
+    "dd": 5124,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 688,
+    "a_week": 3.2,
+    "signals_week": 0.7,
+    "win": 47,
+    "pf": 1.07,
+    "net": 6317,
+    "month": 122,
+    "dd": 5434,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 82,
+    "a_week": 3.2,
+    "signals_week": 0.8,
+    "win": 57,
+    "pf": 1.24,
+    "net": 4117,
+    "month": 675,
+    "dd": 4560,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 70,
+    "a_week": 2.8,
+    "signals_week": 0.8,
+    "win": 34,
+    "pf": 0.96,
+    "net": -708,
+    "month": -118,
+    "dd": 5295,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 152,
+    "a_week": 3.0,
+    "signals_week": 0.8,
+    "win": 47,
+    "pf": 1.09,
+    "net": 3409,
+    "month": 282,
+    "dd": 6078,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 840,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 47,
+    "pf": 1.07,
+    "net": 9725,
+    "month": 152,
+    "dd": 9339,
+    "losing_months": "35 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 29,
+    "a_week": 2.7,
+    "signals_week": 0.6,
+    "win": 52,
+    "pf": 1.06,
+    "net": 184,
+    "month": 72,
+    "dd": 1549,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 176,
+    "a_week": 3.4,
+    "signals_week": 0.7,
+    "win": 46,
+    "pf": 1.07,
+    "net": 2125,
+    "month": 173,
+    "dd": 3865,
+    "losing_months": "6 of 12"
+   },
+   "2023": {
+    "trades": 160,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.2,
+    "net": 2712,
+    "month": 221,
+    "dd": 2863,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 161,
+    "a_week": 3.1,
+    "signals_week": 0.8,
+    "win": 46,
+    "pf": 1.1,
+    "net": 2136,
+    "month": 173,
+    "dd": 3168,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 162,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 50,
+    "pf": 1.08,
+    "net": 2061,
+    "month": 168,
+    "dd": 4984,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 688,
+    "a_week": 3.2,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.1,
+    "net": 9218,
+    "month": 178,
+    "dd": 4984,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 82,
+    "a_week": 3.2,
+    "signals_week": 0.8,
+    "win": 57,
+    "pf": 1.26,
+    "net": 4465,
+    "month": 732,
+    "dd": 4470,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 70,
+    "a_week": 2.8,
+    "signals_week": 0.8,
+    "win": 34,
+    "pf": 0.98,
+    "net": -410,
+    "month": -68,
+    "dd": 5227,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 152,
+    "a_week": 3.0,
+    "signals_week": 0.8,
+    "win": 47,
+    "pf": 1.11,
+    "net": 4055,
+    "month": 335,
+    "dd": 6005,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 840,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.1,
+    "net": 13272,
+    "month": 208,
+    "dd": 9003,
+    "losing_months": "35 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 125,
+    "a_week": 3.4,
+    "signals_week": 0.8,
+    "win": 50,
+    "pf": 1.0,
+    "net": 42,
+    "month": 5,
+    "dd": 2478,
+    "losing_months": "4 of 9"
+   },
+   "2021-25": {
+    "trades": 125,
+    "a_week": 3.4,
+    "signals_week": 0.8,
+    "win": 50,
+    "pf": 1.0,
+    "net": 42,
+    "month": 5,
+    "dd": 2478,
+    "losing_months": "4 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 80,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 51,
+    "pf": 1.32,
+    "net": 2495,
+    "month": 409,
+    "dd": 1850,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 68,
+    "a_week": 2.8,
+    "signals_week": 0.8,
+    "win": 40,
+    "pf": 0.92,
+    "net": -674,
+    "month": -116,
+    "dd": 2251,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 148,
+    "a_week": 3.0,
+    "signals_week": 0.7,
+    "win": 46,
+    "pf": 1.11,
+    "net": 1821,
+    "month": 153,
+    "dd": 3317,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 273,
+    "a_week": 3.1,
+    "signals_week": 0.7,
+    "win": 48,
+    "pf": 1.07,
+    "net": 1863,
+    "month": 90,
+    "dd": 4000,
+    "losing_months": "12 of 21"
+   }
+  }
+ },
+ "CTA": {
+  "NQ": {
+   "2021": {
+    "trades": 55,
+    "a_week": 5.1,
+    "signals_week": 1.6,
+    "win": 47,
+    "pf": 0.63,
+    "net": -3302,
+    "month": -1284,
+    "dd": 4721,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 325,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 48,
+    "pf": 0.99,
+    "net": -349,
+    "month": -28,
+    "dd": 8033,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 337,
+    "a_week": 6.5,
+    "signals_week": 1.7,
+    "win": 48,
+    "pf": 1.05,
+    "net": 1521,
+    "month": 124,
+    "dd": 4057,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 329,
+    "a_week": 6.4,
+    "signals_week": 1.5,
+    "win": 47,
+    "pf": 0.99,
+    "net": -302,
+    "month": -24,
+    "dd": 6559,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 327,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 51,
+    "pf": 1.06,
+    "net": 3298,
+    "month": 268,
+    "dd": 6123,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 1373,
+    "a_week": 6.3,
+    "signals_week": 1.6,
+    "win": 49,
+    "pf": 1.0,
+    "net": 866,
+    "month": 17,
+    "dd": 9282,
+    "losing_months": "25 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 170,
+    "a_week": 6.6,
+    "signals_week": 1.7,
+    "win": 50,
+    "pf": 0.95,
+    "net": -1877,
+    "month": -308,
+    "dd": 14382,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 157,
+    "a_week": 6.2,
+    "signals_week": 1.4,
+    "win": 47,
+    "pf": 1.34,
+    "net": 12796,
+    "month": 2133,
+    "dd": 3647,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 327,
+    "a_week": 6.4,
+    "signals_week": 1.5,
+    "win": 49,
+    "pf": 1.14,
+    "net": 10919,
+    "month": 903,
+    "dd": 14382,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1700,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 49,
+    "pf": 1.04,
+    "net": 11785,
+    "month": 185,
+    "dd": 16351,
+    "losing_months": "30 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 55,
+    "a_week": 5.1,
+    "signals_week": 1.6,
+    "win": 45,
+    "pf": 0.62,
+    "net": -3447,
+    "month": -1340,
+    "dd": 4806,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 325,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 48,
+    "pf": 0.98,
+    "net": -1195,
+    "month": -97,
+    "dd": 8431,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 337,
+    "a_week": 6.5,
+    "signals_week": 1.7,
+    "win": 48,
+    "pf": 1.02,
+    "net": 639,
+    "month": 52,
+    "dd": 4585,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 329,
+    "a_week": 6.4,
+    "signals_week": 1.5,
+    "win": 47,
+    "pf": 0.97,
+    "net": -1159,
+    "month": -94,
+    "dd": 6729,
+    "losing_months": "6 of 12"
+   },
+   "2025": {
+    "trades": 327,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 50,
+    "pf": 1.05,
+    "net": 2446,
+    "month": 199,
+    "dd": 6214,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 1373,
+    "a_week": 6.3,
+    "signals_week": 1.6,
+    "win": 48,
+    "pf": 0.99,
+    "net": -2716,
+    "month": -52,
+    "dd": 10824,
+    "losing_months": "26 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 170,
+    "a_week": 6.6,
+    "signals_week": 1.7,
+    "win": 49,
+    "pf": 0.94,
+    "net": -2323,
+    "month": -381,
+    "dd": 14641,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 157,
+    "a_week": 6.2,
+    "signals_week": 1.4,
+    "win": 47,
+    "pf": 1.32,
+    "net": 12388,
+    "month": 2065,
+    "dd": 3668,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 327,
+    "a_week": 6.4,
+    "signals_week": 1.5,
+    "win": 48,
+    "pf": 1.13,
+    "net": 10065,
+    "month": 832,
+    "dd": 14641,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1700,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 48,
+    "pf": 1.03,
+    "net": 7349,
+    "month": 115,
+    "dd": 19655,
+    "losing_months": "31 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 55,
+    "a_week": 5.1,
+    "signals_week": 1.6,
+    "win": 47,
+    "pf": 0.64,
+    "net": -3213,
+    "month": -1249,
+    "dd": 4668,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 325,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 48,
+    "pf": 1.0,
+    "net": 172,
+    "month": 14,
+    "dd": 7788,
+    "losing_months": "4 of 12"
+   },
+   "2023": {
+    "trades": 337,
+    "a_week": 6.5,
+    "signals_week": 1.7,
+    "win": 48,
+    "pf": 1.06,
+    "net": 2066,
+    "month": 168,
+    "dd": 3867,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 329,
+    "a_week": 6.4,
+    "signals_week": 1.5,
+    "win": 47,
+    "pf": 1.01,
+    "net": 227,
+    "month": 18,
+    "dd": 6453,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 327,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 51,
+    "pf": 1.07,
+    "net": 3823,
+    "month": 311,
+    "dd": 6067,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 1373,
+    "a_week": 6.3,
+    "signals_week": 1.6,
+    "win": 49,
+    "pf": 1.02,
+    "net": 3075,
+    "month": 59,
+    "dd": 8565,
+    "losing_months": "23 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 170,
+    "a_week": 6.6,
+    "signals_week": 1.7,
+    "win": 50,
+    "pf": 0.96,
+    "net": -1601,
+    "month": -263,
+    "dd": 14221,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 157,
+    "a_week": 6.2,
+    "signals_week": 1.4,
+    "win": 47,
+    "pf": 1.35,
+    "net": 13047,
+    "month": 2175,
+    "dd": 3634,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 327,
+    "a_week": 6.4,
+    "signals_week": 1.5,
+    "win": 49,
+    "pf": 1.14,
+    "net": 11446,
+    "month": 946,
+    "dd": 14221,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1700,
+    "a_week": 6.3,
+    "signals_week": 1.5,
+    "win": 49,
+    "pf": 1.05,
+    "net": 14521,
+    "month": 227,
+    "dd": 15404,
+    "losing_months": "28 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 206,
+    "a_week": 5.5,
+    "signals_week": 1.2,
+    "win": 51,
+    "pf": 0.88,
+    "net": -2075,
+    "month": -234,
+    "dd": 3681,
+    "losing_months": "5 of 9"
+   },
+   "2021-25": {
+    "trades": 206,
+    "a_week": 5.5,
+    "signals_week": 1.2,
+    "win": 51,
+    "pf": 0.88,
+    "net": -2075,
+    "month": -234,
+    "dd": 3681,
+    "losing_months": "5 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 179,
+    "a_week": 7.0,
+    "signals_week": 2.2,
+    "win": 44,
+    "pf": 0.83,
+    "net": -3475,
+    "month": -570,
+    "dd": 5894,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 147,
+    "a_week": 6.0,
+    "signals_week": 1.2,
+    "win": 46,
+    "pf": 0.94,
+    "net": -1027,
+    "month": -177,
+    "dd": 5248,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 326,
+    "a_week": 6.5,
+    "signals_week": 1.7,
+    "win": 44,
+    "pf": 0.88,
+    "net": -4502,
+    "month": -378,
+    "dd": 8399,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 532,
+    "a_week": 6.1,
+    "signals_week": 1.5,
+    "win": 47,
+    "pf": 0.88,
+    "net": -6577,
+    "month": -317,
+    "dd": 11780,
+    "losing_months": "13 of 21"
+   }
+  }
+ },
+ "VOTE": {
+  "NQ": {
+   "2021": {
+    "trades": 60,
+    "a_week": 5.6,
+    "signals_week": 3.1,
+    "win": 45,
+    "pf": 1.08,
+    "net": 390,
+    "month": 151,
+    "dd": 1637,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 296,
+    "a_week": 5.7,
+    "signals_week": 2.9,
+    "win": 43,
+    "pf": 1.11,
+    "net": 4108,
+    "month": 334,
+    "dd": 3838,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 321,
+    "a_week": 6.2,
+    "signals_week": 3.5,
+    "win": 36,
+    "pf": 1.0,
+    "net": -119,
+    "month": -10,
+    "dd": 3710,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 297,
+    "a_week": 5.7,
+    "signals_week": 3.3,
+    "win": 37,
+    "pf": 1.01,
+    "net": 285,
+    "month": 23,
+    "dd": 4056,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 318,
+    "a_week": 6.2,
+    "signals_week": 3.5,
+    "win": 38,
+    "pf": 0.91,
+    "net": -3840,
+    "month": -313,
+    "dd": 7086,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1292,
+    "a_week": 5.9,
+    "signals_week": 3.3,
+    "win": 39,
+    "pf": 1.01,
+    "net": 824,
+    "month": 16,
+    "dd": 7847,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 158,
+    "a_week": 6.2,
+    "signals_week": 3.2,
+    "win": 41,
+    "pf": 0.9,
+    "net": -2884,
+    "month": -473,
+    "dd": 9501,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 145,
+    "a_week": 5.8,
+    "signals_week": 3.2,
+    "win": 39,
+    "pf": 1.08,
+    "net": 2716,
+    "month": 453,
+    "dd": 4158,
+    "losing_months": "1 of 6"
+   },
+   "2026": {
+    "trades": 303,
+    "a_week": 6.0,
+    "signals_week": 3.2,
+    "win": 40,
+    "pf": 1.0,
+    "net": -168,
+    "month": -14,
+    "dd": 9501,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 1595,
+    "a_week": 5.9,
+    "signals_week": 3.2,
+    "win": 39,
+    "pf": 1.0,
+    "net": 656,
+    "month": 10,
+    "dd": 16220,
+    "losing_months": "31 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 60,
+    "a_week": 5.6,
+    "signals_week": 3.1,
+    "win": 42,
+    "pf": 1.05,
+    "net": 224,
+    "month": 87,
+    "dd": 1694,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 296,
+    "a_week": 5.7,
+    "signals_week": 2.9,
+    "win": 43,
+    "pf": 1.09,
+    "net": 3295,
+    "month": 268,
+    "dd": 4230,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 321,
+    "a_week": 6.2,
+    "signals_week": 3.5,
+    "win": 36,
+    "pf": 0.96,
+    "net": -1010,
+    "month": -82,
+    "dd": 4363,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 297,
+    "a_week": 5.7,
+    "signals_week": 3.3,
+    "win": 37,
+    "pf": 0.98,
+    "net": -538,
+    "month": -44,
+    "dd": 4302,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 318,
+    "a_week": 6.2,
+    "signals_week": 3.5,
+    "win": 37,
+    "pf": 0.89,
+    "net": -4721,
+    "month": -384,
+    "dd": 7454,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1292,
+    "a_week": 5.9,
+    "signals_week": 3.3,
+    "win": 38,
+    "pf": 0.98,
+    "net": -2750,
+    "month": -53,
+    "dd": 9966,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 158,
+    "a_week": 6.2,
+    "signals_week": 3.2,
+    "win": 40,
+    "pf": 0.89,
+    "net": -3318,
+    "month": -544,
+    "dd": 9721,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 145,
+    "a_week": 5.8,
+    "signals_week": 3.2,
+    "win": 39,
+    "pf": 1.07,
+    "net": 2314,
+    "month": 386,
+    "dd": 4222,
+    "losing_months": "1 of 6"
+   },
+   "2026": {
+    "trades": 303,
+    "a_week": 6.0,
+    "signals_week": 3.2,
+    "win": 40,
+    "pf": 0.98,
+    "net": -1003,
+    "month": -83,
+    "dd": 9721,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 1595,
+    "a_week": 5.9,
+    "signals_week": 3.2,
+    "win": 39,
+    "pf": 0.98,
+    "net": -3753,
+    "month": -59,
+    "dd": 18844,
+    "losing_months": "31 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 60,
+    "a_week": 5.6,
+    "signals_week": 3.1,
+    "win": 45,
+    "pf": 1.11,
+    "net": 495,
+    "month": 193,
+    "dd": 1600,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 296,
+    "a_week": 5.7,
+    "signals_week": 2.9,
+    "win": 43,
+    "pf": 1.13,
+    "net": 4625,
+    "month": 376,
+    "dd": 3608,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 321,
+    "a_week": 6.2,
+    "signals_week": 3.5,
+    "win": 36,
+    "pf": 1.02,
+    "net": 451,
+    "month": 37,
+    "dd": 3291,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 297,
+    "a_week": 5.7,
+    "signals_week": 3.3,
+    "win": 37,
+    "pf": 1.03,
+    "net": 812,
+    "month": 66,
+    "dd": 3899,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 318,
+    "a_week": 6.2,
+    "signals_week": 3.5,
+    "win": 38,
+    "pf": 0.92,
+    "net": -3276,
+    "month": -267,
+    "dd": 6850,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1292,
+    "a_week": 5.9,
+    "signals_week": 3.3,
+    "win": 39,
+    "pf": 1.02,
+    "net": 3107,
+    "month": 60,
+    "dd": 7268,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 158,
+    "a_week": 6.2,
+    "signals_week": 3.2,
+    "win": 41,
+    "pf": 0.91,
+    "net": -2609,
+    "month": -428,
+    "dd": 9361,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 145,
+    "a_week": 5.8,
+    "signals_week": 3.2,
+    "win": 39,
+    "pf": 1.09,
+    "net": 2973,
+    "month": 495,
+    "dd": 4117,
+    "losing_months": "1 of 6"
+   },
+   "2026": {
+    "trades": 303,
+    "a_week": 6.0,
+    "signals_week": 3.2,
+    "win": 40,
+    "pf": 1.01,
+    "net": 364,
+    "month": 30,
+    "dd": 9361,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 1595,
+    "a_week": 5.9,
+    "signals_week": 3.2,
+    "win": 39,
+    "pf": 1.02,
+    "net": 3471,
+    "month": 54,
+    "dd": 15319,
+    "losing_months": "31 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 223,
+    "a_week": 6.0,
+    "signals_week": 3.5,
+    "win": 36,
+    "pf": 0.7,
+    "net": -4706,
+    "month": -531,
+    "dd": 5587,
+    "losing_months": "7 of 9"
+   },
+   "2021-25": {
+    "trades": 223,
+    "a_week": 6.0,
+    "signals_week": 3.5,
+    "win": 36,
+    "pf": 0.7,
+    "net": -4706,
+    "month": -531,
+    "dd": 5587,
+    "losing_months": "7 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 159,
+    "a_week": 6.2,
+    "signals_week": 3.6,
+    "win": 34,
+    "pf": 0.69,
+    "net": -4985,
+    "month": -818,
+    "dd": 5300,
+    "losing_months": "5 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 136,
+    "a_week": 5.6,
+    "signals_week": 3.1,
+    "win": 40,
+    "pf": 0.96,
+    "net": -526,
+    "month": -91,
+    "dd": 3146,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 295,
+    "a_week": 5.9,
+    "signals_week": 3.3,
+    "win": 37,
+    "pf": 0.81,
+    "net": -5510,
+    "month": -463,
+    "dd": 8130,
+    "losing_months": "7 of 12"
+   },
+   "all": {
+    "trades": 518,
+    "a_week": 5.9,
+    "signals_week": 3.4,
+    "win": 36,
+    "pf": 0.77,
+    "net": -10217,
+    "month": -492,
+    "dd": 13341,
+    "losing_months": "14 of 21"
+   }
+  }
+ },
+ "TS": {
+  "NQ": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 59,
+    "a_week": 1.1,
+    "signals_week": 0.0,
+    "win": 59,
+    "pf": 0.95,
+    "net": -534,
+    "month": -43,
+    "dd": 3261,
+    "losing_months": "2 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 1.17,
+    "net": 4713,
+    "month": 384,
+    "dd": 3003,
+    "losing_months": "4 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 0.3,
+    "win": 53,
+    "pf": 0.88,
+    "net": -5048,
+    "month": -409,
+    "dd": 9843,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.13,
+    "net": 6276,
+    "month": 511,
+    "dd": 5668,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 834,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 52,
+    "pf": 1.04,
+    "net": 5408,
+    "month": 104,
+    "dd": 9843,
+    "losing_months": "15 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 0.5,
+    "win": 58,
+    "pf": 1.18,
+    "net": 5967,
+    "month": 979,
+    "dd": 4969,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 0.7,
+    "win": 47,
+    "pf": 0.76,
+    "net": -11708,
+    "month": -1951,
+    "dd": 16275,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 0.6,
+    "win": 52,
+    "pf": 0.93,
+    "net": -5741,
+    "month": -475,
+    "dd": 18046,
+    "losing_months": "7 of 12"
+   },
+   "all": {
+    "trades": 1088,
+    "a_week": 4.1,
+    "signals_week": 0.2,
+    "win": 52,
+    "pf": 1.0,
+    "net": -333,
+    "month": -5,
+    "dd": 18046,
+    "losing_months": "22 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 59,
+    "a_week": 1.1,
+    "signals_week": 0.0,
+    "win": 59,
+    "pf": 0.93,
+    "net": -681,
+    "month": -55,
+    "dd": 3344,
+    "losing_months": "2 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 1.15,
+    "net": 4068,
+    "month": 331,
+    "dd": 3153,
+    "losing_months": "4 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 0.3,
+    "win": 53,
+    "pf": 0.86,
+    "net": -5695,
+    "month": -462,
+    "dd": 9951,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.12,
+    "net": 5631,
+    "month": 458,
+    "dd": 5708,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 834,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 52,
+    "pf": 1.03,
+    "net": 3323,
+    "month": 64,
+    "dd": 9951,
+    "losing_months": "17 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 0.5,
+    "win": 58,
+    "pf": 1.17,
+    "net": 5647,
+    "month": 926,
+    "dd": 5061,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 0.7,
+    "win": 45,
+    "pf": 0.75,
+    "net": -12023,
+    "month": -2004,
+    "dd": 16480,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 0.6,
+    "win": 52,
+    "pf": 0.92,
+    "net": -6376,
+    "month": -527,
+    "dd": 18278,
+    "losing_months": "7 of 12"
+   },
+   "all": {
+    "trades": 1088,
+    "a_week": 4.1,
+    "signals_week": 0.2,
+    "win": 52,
+    "pf": 0.99,
+    "net": -3053,
+    "month": -48,
+    "dd": 18278,
+    "losing_months": "24 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 59,
+    "a_week": 1.1,
+    "signals_week": 0.0,
+    "win": 59,
+    "pf": 0.96,
+    "net": -445,
+    "month": -36,
+    "dd": 3212,
+    "losing_months": "2 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 1.19,
+    "net": 5100,
+    "month": 415,
+    "dd": 2916,
+    "losing_months": "4 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 0.3,
+    "win": 53,
+    "pf": 0.89,
+    "net": -4659,
+    "month": -378,
+    "dd": 9779,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 0.1,
+    "win": 54,
+    "pf": 1.14,
+    "net": 6663,
+    "month": 542,
+    "dd": 5644,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 834,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 52,
+    "pf": 1.05,
+    "net": 6659,
+    "month": 129,
+    "dd": 9779,
+    "losing_months": "15 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 0.5,
+    "win": 58,
+    "pf": 1.19,
+    "net": 6159,
+    "month": 1010,
+    "dd": 4913,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 0.7,
+    "win": 47,
+    "pf": 0.76,
+    "net": -11519,
+    "month": -1920,
+    "dd": 16152,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 0.6,
+    "win": 52,
+    "pf": 0.93,
+    "net": -5360,
+    "month": -443,
+    "dd": 17906,
+    "losing_months": "7 of 12"
+   },
+   "all": {
+    "trades": 1088,
+    "a_week": 4.1,
+    "signals_week": 0.2,
+    "win": 52,
+    "pf": 1.01,
+    "net": 1299,
+    "month": 20,
+    "dd": 17906,
+    "losing_months": "22 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 9"
+   },
+   "2021-25": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 0.1,
+    "win": 59,
+    "pf": 1.4,
+    "net": 2549,
+    "month": 418,
+    "dd": 1390,
+    "losing_months": "1 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 122,
+    "a_week": 5.0,
+    "signals_week": 0.3,
+    "win": 47,
+    "pf": 0.85,
+    "net": -2677,
+    "month": -461,
+    "dd": 5992,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 183,
+    "a_week": 3.7,
+    "signals_week": 0.2,
+    "win": 51,
+    "pf": 0.99,
+    "net": -128,
+    "month": -11,
+    "dd": 5992,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 183,
+    "a_week": 2.1,
+    "signals_week": 0.1,
+    "win": 51,
+    "pf": 0.99,
+    "net": -128,
+    "month": -6,
+    "dd": 5992,
+    "losing_months": "5 of 21"
+   }
+  }
+ },
+ "D200": {
+  "NQ": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 12"
+   },
+   "2023": {
+    "trades": 229,
+    "a_week": 4.4,
+    "signals_week": 0.1,
+    "win": 51,
+    "pf": 1.15,
+    "net": 3708,
+    "month": 302,
+    "dd": 5051,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 255,
+    "a_week": 4.9,
+    "signals_week": 0.1,
+    "win": 56,
+    "pf": 1.05,
+    "net": 1893,
+    "month": 154,
+    "dd": 6272,
+    "losing_months": "4 of 12"
+   },
+   "2025": {
+    "trades": 208,
+    "a_week": 4.0,
+    "signals_week": 0.1,
+    "win": 54,
+    "pf": 1.06,
+    "net": 2259,
+    "month": 184,
+    "dd": 5668,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 692,
+    "a_week": 3.2,
+    "signals_week": 0.0,
+    "win": 54,
+    "pf": 1.08,
+    "net": 7861,
+    "month": 152,
+    "dd": 6272,
+    "losing_months": "14 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 108,
+    "a_week": 4.2,
+    "signals_week": 0.2,
+    "win": 56,
+    "pf": 1.32,
+    "net": 8203,
+    "month": 1346,
+    "dd": 4310,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 89,
+    "a_week": 3.5,
+    "signals_week": 0.1,
+    "win": 49,
+    "pf": 0.74,
+    "net": -7483,
+    "month": -1247,
+    "dd": 8931,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 197,
+    "a_week": 3.9,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.01,
+    "net": 720,
+    "month": 60,
+    "dd": 9253,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 889,
+    "a_week": 3.3,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.06,
+    "net": 8581,
+    "month": 134,
+    "dd": 9253,
+    "losing_months": "20 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 12"
+   },
+   "2023": {
+    "trades": 229,
+    "a_week": 4.4,
+    "signals_week": 0.1,
+    "win": 51,
+    "pf": 1.13,
+    "net": 3135,
+    "month": 255,
+    "dd": 5229,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 255,
+    "a_week": 4.9,
+    "signals_week": 0.1,
+    "win": 56,
+    "pf": 1.03,
+    "net": 1256,
+    "month": 102,
+    "dd": 6370,
+    "losing_months": "6 of 12"
+   },
+   "2025": {
+    "trades": 208,
+    "a_week": 4.0,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.05,
+    "net": 1739,
+    "month": 142,
+    "dd": 5708,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 692,
+    "a_week": 3.2,
+    "signals_week": 0.0,
+    "win": 53,
+    "pf": 1.06,
+    "net": 6131,
+    "month": 118,
+    "dd": 6370,
+    "losing_months": "16 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 108,
+    "a_week": 4.2,
+    "signals_week": 0.2,
+    "win": 56,
+    "pf": 1.31,
+    "net": 7933,
+    "month": 1301,
+    "dd": 4333,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 89,
+    "a_week": 3.5,
+    "signals_week": 0.1,
+    "win": 47,
+    "pf": 0.74,
+    "net": -7705,
+    "month": -1284,
+    "dd": 8979,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 197,
+    "a_week": 3.9,
+    "signals_week": 0.1,
+    "win": 52,
+    "pf": 1.0,
+    "net": 228,
+    "month": 19,
+    "dd": 9503,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 889,
+    "a_week": 3.3,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.04,
+    "net": 6358,
+    "month": 100,
+    "dd": 9503,
+    "losing_months": "22 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 12"
+   },
+   "2023": {
+    "trades": 229,
+    "a_week": 4.4,
+    "signals_week": 0.1,
+    "win": 51,
+    "pf": 1.17,
+    "net": 4051,
+    "month": 330,
+    "dd": 4945,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 255,
+    "a_week": 4.9,
+    "signals_week": 0.1,
+    "win": 56,
+    "pf": 1.06,
+    "net": 2276,
+    "month": 185,
+    "dd": 6214,
+    "losing_months": "4 of 12"
+   },
+   "2025": {
+    "trades": 208,
+    "a_week": 4.0,
+    "signals_week": 0.1,
+    "win": 54,
+    "pf": 1.07,
+    "net": 2571,
+    "month": 209,
+    "dd": 5644,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 692,
+    "a_week": 3.2,
+    "signals_week": 0.0,
+    "win": 54,
+    "pf": 1.09,
+    "net": 8899,
+    "month": 172,
+    "dd": 6214,
+    "losing_months": "14 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 108,
+    "a_week": 4.2,
+    "signals_week": 0.2,
+    "win": 56,
+    "pf": 1.33,
+    "net": 8365,
+    "month": 1372,
+    "dd": 4297,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 89,
+    "a_week": 3.5,
+    "signals_week": 0.1,
+    "win": 49,
+    "pf": 0.75,
+    "net": -7349,
+    "month": -1225,
+    "dd": 8903,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 197,
+    "a_week": 3.9,
+    "signals_week": 0.1,
+    "win": 53,
+    "pf": 1.02,
+    "net": 1016,
+    "month": 84,
+    "dd": 9103,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 889,
+    "a_week": 3.3,
+    "signals_week": 0.1,
+    "win": 54,
+    "pf": 1.07,
+    "net": 9914,
+    "month": 155,
+    "dd": 9104,
+    "losing_months": "20 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 9"
+   },
+   "2021-25": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 96,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 54,
+    "pf": 1.28,
+    "net": 2906,
+    "month": 477,
+    "dd": 1515,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 93,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 45,
+    "pf": 0.78,
+    "net": -2514,
+    "month": -433,
+    "dd": 3613,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 189,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 1.02,
+    "net": 392,
+    "month": 33,
+    "dd": 3613,
+    "losing_months": "7 of 12"
+   },
+   "all": {
+    "trades": 189,
+    "a_week": 2.2,
+    "signals_week": 0.0,
+    "win": 50,
+    "pf": 1.02,
+    "net": 392,
+    "month": 19,
+    "dd": 3613,
+    "losing_months": "7 of 21"
+   }
+  }
+ },
+ "D20": {
+  "NQ": {
+   "2021": {
+    "trades": 19,
+    "a_week": 1.8,
+    "signals_week": 0.4,
+    "win": 32,
+    "pf": 0.32,
+    "net": -2906,
+    "month": -1130,
+    "dd": 3114,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 121,
+    "a_week": 2.3,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.97,
+    "net": -759,
+    "month": -62,
+    "dd": 5041,
+    "losing_months": "4 of 12"
+   },
+   "2023": {
+    "trades": 81,
+    "a_week": 1.6,
+    "signals_week": 0.1,
+    "win": 40,
+    "pf": 0.79,
+    "net": -1966,
+    "month": -160,
+    "dd": 3312,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 86,
+    "a_week": 1.7,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.76,
+    "net": -3165,
+    "month": -257,
+    "dd": 4679,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 127,
+    "a_week": 2.5,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 0.91,
+    "net": -2268,
+    "month": -185,
+    "dd": 6171,
+    "losing_months": "6 of 12"
+   },
+   "2021-25": {
+    "trades": 434,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.85,
+    "net": -11063,
+    "month": -214,
+    "dd": 11939,
+    "losing_months": "22 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 54,
+    "a_week": 2.1,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 0.66,
+    "net": -5191,
+    "month": -852,
+    "dd": 6323,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 51,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 45,
+    "pf": 0.7,
+    "net": -4566,
+    "month": -761,
+    "dd": 8055,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 105,
+    "a_week": 2.1,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 0.68,
+    "net": -9758,
+    "month": -807,
+    "dd": 10017,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 539,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 45,
+    "pf": 0.8,
+    "net": -20821,
+    "month": -326,
+    "dd": 21532,
+    "losing_months": "28 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 19,
+    "a_week": 1.8,
+    "signals_week": 0.4,
+    "win": 32,
+    "pf": 0.31,
+    "net": -2954,
+    "month": -1149,
+    "dd": 3157,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 121,
+    "a_week": 2.3,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.95,
+    "net": -1065,
+    "month": -87,
+    "dd": 5232,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 81,
+    "a_week": 1.6,
+    "signals_week": 0.1,
+    "win": 38,
+    "pf": 0.77,
+    "net": -2172,
+    "month": -177,
+    "dd": 3468,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 86,
+    "a_week": 1.7,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.75,
+    "net": -3383,
+    "month": -274,
+    "dd": 4801,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 127,
+    "a_week": 2.5,
+    "signals_week": 0.2,
+    "win": 46,
+    "pf": 0.9,
+    "net": -2590,
+    "month": -211,
+    "dd": 6327,
+    "losing_months": "6 of 12"
+   },
+   "2021-25": {
+    "trades": 434,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.84,
+    "net": -12163,
+    "month": -235,
+    "dd": 12617,
+    "losing_months": "23 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 54,
+    "a_week": 2.1,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 0.65,
+    "net": -5328,
+    "month": -874,
+    "dd": 6404,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 51,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 45,
+    "pf": 0.69,
+    "net": -4696,
+    "month": -783,
+    "dd": 8113,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 105,
+    "a_week": 2.1,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 0.67,
+    "net": -10024,
+    "month": -829,
+    "dd": 10235,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 539,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.79,
+    "net": -22187,
+    "month": -347,
+    "dd": 22711,
+    "losing_months": "29 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 19,
+    "a_week": 1.8,
+    "signals_week": 0.4,
+    "win": 32,
+    "pf": 0.32,
+    "net": -2877,
+    "month": -1119,
+    "dd": 3088,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 121,
+    "a_week": 2.3,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.97,
+    "net": -574,
+    "month": -47,
+    "dd": 4926,
+    "losing_months": "4 of 12"
+   },
+   "2023": {
+    "trades": 81,
+    "a_week": 1.6,
+    "signals_week": 0.1,
+    "win": 40,
+    "pf": 0.8,
+    "net": -1841,
+    "month": -150,
+    "dd": 3218,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 86,
+    "a_week": 1.7,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.77,
+    "net": -3033,
+    "month": -246,
+    "dd": 4605,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 127,
+    "a_week": 2.5,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 0.92,
+    "net": -2073,
+    "month": -169,
+    "dd": 6076,
+    "losing_months": "6 of 12"
+   },
+   "2021-25": {
+    "trades": 434,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 44,
+    "pf": 0.86,
+    "net": -10397,
+    "month": -201,
+    "dd": 11529,
+    "losing_months": "22 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 54,
+    "a_week": 2.1,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 0.66,
+    "net": -5108,
+    "month": -838,
+    "dd": 6273,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 51,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 45,
+    "pf": 0.7,
+    "net": -4488,
+    "month": -748,
+    "dd": 8019,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 105,
+    "a_week": 2.1,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 0.68,
+    "net": -9596,
+    "month": -793,
+    "dd": 9885,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 539,
+    "a_week": 2.0,
+    "signals_week": 0.2,
+    "win": 45,
+    "pf": 0.81,
+    "net": -19993,
+    "month": -313,
+    "dd": 20817,
+    "losing_months": "28 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 103,
+    "a_week": 2.8,
+    "signals_week": 0.2,
+    "win": 51,
+    "pf": 0.76,
+    "net": -2276,
+    "month": -257,
+    "dd": 3651,
+    "losing_months": "4 of 9"
+   },
+   "2021-25": {
+    "trades": 103,
+    "a_week": 2.8,
+    "signals_week": 0.2,
+    "win": 51,
+    "pf": 0.76,
+    "net": -2276,
+    "month": -257,
+    "dd": 3651,
+    "losing_months": "4 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 47,
+    "a_week": 1.8,
+    "signals_week": 0.2,
+    "win": 43,
+    "pf": 0.67,
+    "net": -2348,
+    "month": -385,
+    "dd": 3395,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 74,
+    "a_week": 3.0,
+    "signals_week": 0.2,
+    "win": 41,
+    "pf": 0.97,
+    "net": -324,
+    "month": -56,
+    "dd": 2561,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 121,
+    "a_week": 2.4,
+    "signals_week": 0.2,
+    "win": 41,
+    "pf": 0.86,
+    "net": -2672,
+    "month": -224,
+    "dd": 5297,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 224,
+    "a_week": 2.6,
+    "signals_week": 0.2,
+    "win": 46,
+    "pf": 0.83,
+    "net": -4949,
+    "month": -238,
+    "dd": 8560,
+    "losing_months": "9 of 21"
+   }
+  }
+ },
+ "D55": {
+  "NQ": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 149,
+    "a_week": 2.9,
+    "signals_week": 0.1,
+    "win": 44,
+    "pf": 0.88,
+    "net": -3819,
+    "month": -311,
+    "dd": 6092,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 180,
+    "a_week": 3.5,
+    "signals_week": 0.1,
+    "win": 46,
+    "pf": 1.02,
+    "net": 363,
+    "month": 30,
+    "dd": 3668,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 199,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 0.95,
+    "net": -1311,
+    "month": -106,
+    "dd": 5538,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 145,
+    "a_week": 2.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 0.93,
+    "net": -2376,
+    "month": -193,
+    "dd": 6778,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 673,
+    "a_week": 3.1,
+    "signals_week": 0.1,
+    "win": 47,
+    "pf": 0.94,
+    "net": -7143,
+    "month": -138,
+    "dd": 9416,
+    "losing_months": "26 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 59,
+    "a_week": 2.3,
+    "signals_week": 0.2,
+    "win": 58,
+    "pf": 0.99,
+    "net": -115,
+    "month": -19,
+    "dd": 5474,
+    "losing_months": "5 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 68,
+    "a_week": 2.7,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 0.91,
+    "net": -2417,
+    "month": -403,
+    "dd": 8309,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 127,
+    "a_week": 2.5,
+    "signals_week": 0.2,
+    "win": 52,
+    "pf": 0.94,
+    "net": -2532,
+    "month": -209,
+    "dd": 8875,
+    "losing_months": "9 of 12"
+   },
+   "all": {
+    "trades": 800,
+    "a_week": 3.0,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.94,
+    "net": -9675,
+    "month": -152,
+    "dd": 15426,
+    "losing_months": "35 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 149,
+    "a_week": 2.9,
+    "signals_week": 0.1,
+    "win": 44,
+    "pf": 0.87,
+    "net": -4195,
+    "month": -341,
+    "dd": 6394,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 180,
+    "a_week": 3.5,
+    "signals_week": 0.1,
+    "win": 45,
+    "pf": 1.0,
+    "net": -89,
+    "month": -7,
+    "dd": 3805,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 199,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 0.94,
+    "net": -1811,
+    "month": -147,
+    "dd": 5617,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 145,
+    "a_week": 2.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 0.92,
+    "net": -2741,
+    "month": -223,
+    "dd": 7067,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 673,
+    "a_week": 3.1,
+    "signals_week": 0.1,
+    "win": 47,
+    "pf": 0.92,
+    "net": -8836,
+    "month": -171,
+    "dd": 11035,
+    "losing_months": "28 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 59,
+    "a_week": 2.3,
+    "signals_week": 0.2,
+    "win": 58,
+    "pf": 0.98,
+    "net": -264,
+    "month": -43,
+    "dd": 5526,
+    "losing_months": "5 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 68,
+    "a_week": 2.7,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 0.91,
+    "net": -2588,
+    "month": -431,
+    "dd": 8380,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 127,
+    "a_week": 2.5,
+    "signals_week": 0.2,
+    "win": 52,
+    "pf": 0.94,
+    "net": -2853,
+    "month": -236,
+    "dd": 8969,
+    "losing_months": "9 of 12"
+   },
+   "all": {
+    "trades": 800,
+    "a_week": 3.0,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.93,
+    "net": -11688,
+    "month": -183,
+    "dd": 17276,
+    "losing_months": "37 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 0,
+    "a_week": 0.0,
+    "signals_week": 0.0,
+    "win": null,
+    "pf": null,
+    "net": 0,
+    "month": 0,
+    "dd": 0,
+    "losing_months": "0 of 3"
+   },
+   "2022": {
+    "trades": 149,
+    "a_week": 2.9,
+    "signals_week": 0.1,
+    "win": 44,
+    "pf": 0.89,
+    "net": -3593,
+    "month": -292,
+    "dd": 5909,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 180,
+    "a_week": 3.5,
+    "signals_week": 0.1,
+    "win": 46,
+    "pf": 1.03,
+    "net": 636,
+    "month": 52,
+    "dd": 3586,
+    "losing_months": "6 of 12"
+   },
+   "2024": {
+    "trades": 199,
+    "a_week": 3.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 0.96,
+    "net": -1011,
+    "month": -82,
+    "dd": 5491,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 145,
+    "a_week": 2.8,
+    "signals_week": 0.1,
+    "win": 50,
+    "pf": 0.93,
+    "net": -2156,
+    "month": -175,
+    "dd": 6603,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 673,
+    "a_week": 3.1,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.95,
+    "net": -6124,
+    "month": -118,
+    "dd": 8637,
+    "losing_months": "26 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 59,
+    "a_week": 2.3,
+    "signals_week": 0.2,
+    "win": 58,
+    "pf": 1.0,
+    "net": -24,
+    "month": -4,
+    "dd": 5443,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 68,
+    "a_week": 2.7,
+    "signals_week": 0.2,
+    "win": 47,
+    "pf": 0.92,
+    "net": -2313,
+    "month": -386,
+    "dd": 8266,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 127,
+    "a_week": 2.5,
+    "signals_week": 0.2,
+    "win": 52,
+    "pf": 0.95,
+    "net": -2338,
+    "month": -193,
+    "dd": 8818,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 800,
+    "a_week": 3.0,
+    "signals_week": 0.1,
+    "win": 48,
+    "pf": 0.95,
+    "net": -8461,
+    "month": -133,
+    "dd": 14311,
+    "losing_months": "34 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 85,
+    "a_week": 2.3,
+    "signals_week": 0.1,
+    "win": 55,
+    "pf": 0.71,
+    "net": -2240,
+    "month": -253,
+    "dd": 2977,
+    "losing_months": "3 of 9"
+   },
+   "2021-25": {
+    "trades": 85,
+    "a_week": 2.3,
+    "signals_week": 0.1,
+    "win": 55,
+    "pf": 0.71,
+    "net": -2240,
+    "month": -253,
+    "dd": 2977,
+    "losing_months": "3 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 79,
+    "a_week": 3.1,
+    "signals_week": 0.2,
+    "win": 53,
+    "pf": 0.98,
+    "net": -229,
+    "month": -38,
+    "dd": 2305,
+    "losing_months": "4 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 58,
+    "a_week": 2.4,
+    "signals_week": 0.2,
+    "win": 41,
+    "pf": 0.76,
+    "net": -2388,
+    "month": -411,
+    "dd": 3393,
+    "losing_months": "5 of 6"
+   },
+   "2026": {
+    "trades": 137,
+    "a_week": 2.7,
+    "signals_week": 0.2,
+    "win": 48,
+    "pf": 0.87,
+    "net": -2617,
+    "month": -220,
+    "dd": 3833,
+    "losing_months": "9 of 12"
+   },
+   "all": {
+    "trades": 222,
+    "a_week": 2.5,
+    "signals_week": 0.1,
+    "win": 51,
+    "pf": 0.82,
+    "net": -4857,
+    "month": -234,
+    "dd": 6090,
+    "losing_months": "12 of 21"
+   }
+  }
+ },
+ "NIGHT": {
+  "NQ": {
+   "2021": {
+    "trades": 54,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 59,
+    "pf": 1.14,
+    "net": 455,
+    "month": 177,
+    "dd": 1202,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 43,
+    "pf": 0.77,
+    "net": -6713,
+    "month": -546,
+    "dd": 7979,
+    "losing_months": "10 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 0.94,
+    "net": -964,
+    "month": -78,
+    "dd": 3500,
+    "losing_months": "7 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.28,
+    "net": 5388,
+    "month": 437,
+    "dd": 2600,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 57,
+    "pf": 1.11,
+    "net": 2998,
+    "month": 244,
+    "dd": 6150,
+    "losing_months": "5 of 12"
+   },
+   "2021-25": {
+    "trades": 1087,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.01,
+    "net": 1164,
+    "month": 22,
+    "dd": 10958,
+    "losing_months": "26 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.34,
+    "net": 6052,
+    "month": 993,
+    "dd": 3368,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 48,
+    "pf": 0.93,
+    "net": -1914,
+    "month": -319,
+    "dd": 4938,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.09,
+    "net": 4138,
+    "month": 342,
+    "dd": 5010,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1341,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.04,
+    "net": 5302,
+    "month": 83,
+    "dd": 10958,
+    "losing_months": "31 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 54,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 57,
+    "pf": 1.09,
+    "net": 293,
+    "month": 114,
+    "dd": 1217,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 42,
+    "pf": 0.75,
+    "net": -7487,
+    "month": -609,
+    "dd": 8582,
+    "losing_months": "10 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 0.9,
+    "net": -1738,
+    "month": -141,
+    "dd": 4115,
+    "losing_months": "7 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 54,
+    "pf": 1.23,
+    "net": 4611,
+    "month": 374,
+    "dd": 2612,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.08,
+    "net": 2224,
+    "month": 181,
+    "dd": 6336,
+    "losing_months": "6 of 12"
+   },
+   "2021-25": {
+    "trades": 1087,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 51,
+    "pf": 0.98,
+    "net": -2097,
+    "month": -41,
+    "dd": 12410,
+    "losing_months": "27 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.31,
+    "net": 5668,
+    "month": 930,
+    "dd": 3461,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 48,
+    "pf": 0.92,
+    "net": -2292,
+    "month": -382,
+    "dd": 5085,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.07,
+    "net": 3376,
+    "month": 279,
+    "dd": 5385,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1341,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 51,
+    "pf": 1.01,
+    "net": 1279,
+    "month": 20,
+    "dd": 12410,
+    "losing_months": "32 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 54,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 59,
+    "pf": 1.18,
+    "net": 563,
+    "month": 219,
+    "dd": 1192,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 43,
+    "pf": 0.79,
+    "net": -6197,
+    "month": -504,
+    "dd": 7577,
+    "losing_months": "10 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 0.97,
+    "net": -448,
+    "month": -36,
+    "dd": 3090,
+    "losing_months": "7 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.31,
+    "net": 5906,
+    "month": 479,
+    "dd": 2592,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 57,
+    "pf": 1.13,
+    "net": 3514,
+    "month": 286,
+    "dd": 6026,
+    "losing_months": "5 of 12"
+   },
+   "2021-25": {
+    "trades": 1087,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 1.04,
+    "net": 3338,
+    "month": 64,
+    "dd": 9990,
+    "losing_months": "26 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.35,
+    "net": 6308,
+    "month": 1035,
+    "dd": 3306,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 48,
+    "pf": 0.94,
+    "net": -1662,
+    "month": -277,
+    "dd": 4840,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.1,
+    "net": 4646,
+    "month": 384,
+    "dd": 4840,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1341,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.06,
+    "net": 7984,
+    "month": 125,
+    "dd": 9990,
+    "losing_months": "31 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 186,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.22,
+    "net": 1945,
+    "month": 220,
+    "dd": 1447,
+    "losing_months": "3 of 9"
+   },
+   "2021-25": {
+    "trades": 186,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.22,
+    "net": 1945,
+    "month": 220,
+    "dd": 1447,
+    "losing_months": "3 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 1.21,
+    "net": 1813,
+    "month": 297,
+    "dd": 1988,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 122,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 49,
+    "pf": 1.05,
+    "net": 483,
+    "month": 83,
+    "dd": 1790,
+    "losing_months": "2 of 6"
+   },
+   "2026": {
+    "trades": 250,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 51,
+    "pf": 1.13,
+    "net": 2296,
+    "month": 193,
+    "dd": 1988,
+    "losing_months": "4 of 12"
+   },
+   "all": {
+    "trades": 436,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 1.16,
+    "net": 4242,
+    "month": 204,
+    "dd": 2693,
+    "losing_months": "7 of 21"
+   }
+  }
+ },
+ "GAO": {
+  "NQ": {
+   "2021": {
+    "trades": 50,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 44,
+    "pf": 0.88,
+    "net": -150,
+    "month": -58,
+    "dd": 690,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 243,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 50,
+    "pf": 0.79,
+    "net": -2034,
+    "month": -166,
+    "dd": 2458,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 240,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 42,
+    "pf": 0.63,
+    "net": -2232,
+    "month": -182,
+    "dd": 2533,
+    "losing_months": "10 of 12"
+   },
+   "2024": {
+    "trades": 241,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 45,
+    "pf": 0.81,
+    "net": -1498,
+    "month": -121,
+    "dd": 1682,
+    "losing_months": "8 of 12"
+   },
+   "2025": {
+    "trades": 238,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 48,
+    "pf": 0.88,
+    "net": -1143,
+    "month": -93,
+    "dd": 2366,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1012,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 46,
+    "pf": 0.8,
+    "net": -7057,
+    "month": -136,
+    "dd": 7209,
+    "losing_months": "36 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 118,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 49,
+    "pf": 1.03,
+    "net": 147,
+    "month": 24,
+    "dd": 1109,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 118,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 38,
+    "pf": 0.77,
+    "net": -1351,
+    "month": -225,
+    "dd": 2646,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 236,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 44,
+    "pf": 0.88,
+    "net": -1203,
+    "month": -99,
+    "dd": 2646,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 1248,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 46,
+    "pf": 0.82,
+    "net": -8260,
+    "month": -129,
+    "dd": 8268,
+    "losing_months": "42 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 50,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 44,
+    "pf": 0.8,
+    "net": -275,
+    "month": -107,
+    "dd": 777,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 243,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 49,
+    "pf": 0.74,
+    "net": -2642,
+    "month": -215,
+    "dd": 2948,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 240,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 41,
+    "pf": 0.56,
+    "net": -2832,
+    "month": -231,
+    "dd": 3029,
+    "losing_months": "10 of 12"
+   },
+   "2024": {
+    "trades": 241,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 44,
+    "pf": 0.74,
+    "net": -2100,
+    "month": -170,
+    "dd": 2239,
+    "losing_months": "8 of 12"
+   },
+   "2025": {
+    "trades": 238,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 47,
+    "pf": 0.83,
+    "net": -1738,
+    "month": -141,
+    "dd": 2823,
+    "losing_months": "8 of 12"
+   },
+   "2021-25": {
+    "trades": 1012,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 45,
+    "pf": 0.73,
+    "net": -9587,
+    "month": -185,
+    "dd": 9717,
+    "losing_months": "36 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 118,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 49,
+    "pf": 0.97,
+    "net": -148,
+    "month": -24,
+    "dd": 1327,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 118,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 36,
+    "pf": 0.73,
+    "net": -1646,
+    "month": -274,
+    "dd": 2783,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 236,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 43,
+    "pf": 0.83,
+    "net": -1793,
+    "month": -148,
+    "dd": 2783,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 1248,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 45,
+    "pf": 0.76,
+    "net": -11380,
+    "month": -178,
+    "dd": 11383,
+    "losing_months": "42 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 50,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 46,
+    "pf": 0.94,
+    "net": -75,
+    "month": -29,
+    "dd": 637,
+    "losing_months": "2 of 3"
+   },
+   "2022": {
+    "trades": 243,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 51,
+    "pf": 0.83,
+    "net": -1670,
+    "month": -136,
+    "dd": 2164,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 240,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 43,
+    "pf": 0.68,
+    "net": -1872,
+    "month": -152,
+    "dd": 2245,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 241,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 47,
+    "pf": 0.85,
+    "net": -1136,
+    "month": -92,
+    "dd": 1471,
+    "losing_months": "7 of 12"
+   },
+   "2025": {
+    "trades": 238,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 50,
+    "pf": 0.92,
+    "net": -786,
+    "month": -64,
+    "dd": 2266,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 1012,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 48,
+    "pf": 0.84,
+    "net": -5539,
+    "month": -107,
+    "dd": 5940,
+    "losing_months": "33 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 118,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 51,
+    "pf": 1.07,
+    "net": 324,
+    "month": 53,
+    "dd": 1049,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 118,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 38,
+    "pf": 0.79,
+    "net": -1174,
+    "month": -196,
+    "dd": 2563,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 236,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 44,
+    "pf": 0.92,
+    "net": -849,
+    "month": -70,
+    "dd": 2563,
+    "losing_months": "5 of 12"
+   },
+   "all": {
+    "trades": 1248,
+    "a_week": 4.7,
+    "signals_week": 4.7,
+    "win": 47,
+    "pf": 0.86,
+    "net": -6388,
+    "month": -100,
+    "dd": 6649,
+    "losing_months": "38 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 171,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 46,
+    "pf": 0.65,
+    "net": -1425,
+    "month": -161,
+    "dd": 1425,
+    "losing_months": "7 of 9"
+   },
+   "2021-25": {
+    "trades": 171,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 46,
+    "pf": 0.65,
+    "net": -1425,
+    "month": -161,
+    "dd": 1425,
+    "losing_months": "7 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 117,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 44,
+    "pf": 0.77,
+    "net": -595,
+    "month": -98,
+    "dd": 934,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 113,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 27,
+    "pf": 0.4,
+    "net": -2083,
+    "month": -359,
+    "dd": 2272,
+    "losing_months": "6 of 6"
+   },
+   "2026": {
+    "trades": 230,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 36,
+    "pf": 0.56,
+    "net": -2678,
+    "month": -225,
+    "dd": 2746,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 401,
+    "a_week": 4.6,
+    "signals_week": 4.6,
+    "win": 40,
+    "pf": 0.6,
+    "net": -4103,
+    "month": -198,
+    "dd": 4170,
+    "losing_months": "15 of 21"
+   }
+  }
+ },
+ "GAO2": {
+  "NQ": {
+   "2021": {
+    "trades": 18,
+    "a_week": 1.7,
+    "signals_week": 1.7,
+    "win": 44,
+    "pf": 1.42,
+    "net": 135,
+    "month": 52,
+    "dd": 162,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 135,
+    "a_week": 2.6,
+    "signals_week": 2.6,
+    "win": 51,
+    "pf": 1.05,
+    "net": 223,
+    "month": 18,
+    "dd": 1262,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 144,
+    "a_week": 2.8,
+    "signals_week": 2.8,
+    "win": 41,
+    "pf": 0.51,
+    "net": -1958,
+    "month": -159,
+    "dd": 2251,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 132,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 41,
+    "pf": 0.59,
+    "net": -1994,
+    "month": -162,
+    "dd": 2037,
+    "losing_months": "9 of 12"
+   },
+   "2025": {
+    "trades": 124,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 48,
+    "pf": 0.81,
+    "net": -882,
+    "month": -72,
+    "dd": 1883,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 553,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 45,
+    "pf": 0.75,
+    "net": -4476,
+    "month": -86,
+    "dd": 6507,
+    "losing_months": "31 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 51,
+    "pf": 1.21,
+    "net": 468,
+    "month": 77,
+    "dd": 532,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 30,
+    "pf": 0.47,
+    "net": -1841,
+    "month": -307,
+    "dd": 2191,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 122,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 40,
+    "pf": 0.76,
+    "net": -1373,
+    "month": -114,
+    "dd": 2191,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 675,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 44,
+    "pf": 0.75,
+    "net": -5849,
+    "month": -92,
+    "dd": 7279,
+    "losing_months": "37 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 18,
+    "a_week": 1.7,
+    "signals_week": 1.7,
+    "win": 44,
+    "pf": 1.26,
+    "net": 90,
+    "month": 35,
+    "dd": 195,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 135,
+    "a_week": 2.6,
+    "signals_week": 2.6,
+    "win": 50,
+    "pf": 0.97,
+    "net": -114,
+    "month": -9,
+    "dd": 1447,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 144,
+    "a_week": 2.8,
+    "signals_week": 2.8,
+    "win": 39,
+    "pf": 0.45,
+    "net": -2318,
+    "month": -189,
+    "dd": 2588,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 132,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 40,
+    "pf": 0.54,
+    "net": -2324,
+    "month": -188,
+    "dd": 2354,
+    "losing_months": "9 of 12"
+   },
+   "2025": {
+    "trades": 124,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 48,
+    "pf": 0.75,
+    "net": -1192,
+    "month": -97,
+    "dd": 1943,
+    "losing_months": "7 of 12"
+   },
+   "2021-25": {
+    "trades": 553,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 44,
+    "pf": 0.69,
+    "net": -5859,
+    "month": -113,
+    "dd": 7537,
+    "losing_months": "31 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 51,
+    "pf": 1.14,
+    "net": 315,
+    "month": 52,
+    "dd": 560,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 26,
+    "pf": 0.45,
+    "net": -1993,
+    "month": -332,
+    "dd": 2268,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 122,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 39,
+    "pf": 0.71,
+    "net": -1678,
+    "month": -139,
+    "dd": 2268,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 675,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 43,
+    "pf": 0.7,
+    "net": -7537,
+    "month": -118,
+    "dd": 8787,
+    "losing_months": "37 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 18,
+    "a_week": 1.7,
+    "signals_week": 1.7,
+    "win": 44,
+    "pf": 1.52,
+    "net": 162,
+    "month": 63,
+    "dd": 146,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 135,
+    "a_week": 2.6,
+    "signals_week": 2.6,
+    "win": 52,
+    "pf": 1.1,
+    "net": 426,
+    "month": 35,
+    "dd": 1151,
+    "losing_months": "5 of 12"
+   },
+   "2023": {
+    "trades": 144,
+    "a_week": 2.8,
+    "signals_week": 2.8,
+    "win": 42,
+    "pf": 0.55,
+    "net": -1742,
+    "month": -142,
+    "dd": 2050,
+    "losing_months": "9 of 12"
+   },
+   "2024": {
+    "trades": 132,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 42,
+    "pf": 0.62,
+    "net": -1796,
+    "month": -146,
+    "dd": 1846,
+    "losing_months": "8 of 12"
+   },
+   "2025": {
+    "trades": 124,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 51,
+    "pf": 0.85,
+    "net": -696,
+    "month": -57,
+    "dd": 1851,
+    "losing_months": "6 of 12"
+   },
+   "2021-25": {
+    "trades": 553,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 47,
+    "pf": 0.79,
+    "net": -3647,
+    "month": -70,
+    "dd": 5894,
+    "losing_months": "29 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 52,
+    "pf": 1.26,
+    "net": 559,
+    "month": 92,
+    "dd": 516,
+    "losing_months": "2 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 61,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 30,
+    "pf": 0.49,
+    "net": -1749,
+    "month": -292,
+    "dd": 2144,
+    "losing_months": "4 of 6"
+   },
+   "2026": {
+    "trades": 122,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 41,
+    "pf": 0.79,
+    "net": -1190,
+    "month": -98,
+    "dd": 2144,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 675,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 46,
+    "pf": 0.79,
+    "net": -4837,
+    "month": -76,
+    "dd": 6375,
+    "losing_months": "35 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 93,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 47,
+    "pf": 0.69,
+    "net": -619,
+    "month": -70,
+    "dd": 845,
+    "losing_months": "5 of 9"
+   },
+   "2021-25": {
+    "trades": 93,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 47,
+    "pf": 0.69,
+    "net": -619,
+    "month": -70,
+    "dd": 845,
+    "losing_months": "5 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 60,
+    "a_week": 2.3,
+    "signals_week": 2.3,
+    "win": 45,
+    "pf": 0.78,
+    "net": -293,
+    "month": -48,
+    "dd": 478,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 60,
+    "a_week": 2.5,
+    "signals_week": 2.5,
+    "win": 20,
+    "pf": 0.22,
+    "net": -1569,
+    "month": -270,
+    "dd": 1575,
+    "losing_months": "6 of 6"
+   },
+   "2026": {
+    "trades": 120,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 32,
+    "pf": 0.45,
+    "net": -1862,
+    "month": -156,
+    "dd": 1867,
+    "losing_months": "9 of 12"
+   },
+   "all": {
+    "trades": 213,
+    "a_week": 2.4,
+    "signals_week": 2.4,
+    "win": 39,
+    "pf": 0.54,
+    "net": -2481,
+    "month": -119,
+    "dd": 2487,
+    "losing_months": "14 of 21"
+   }
+  }
+ },
+ "LONG": {
+  "NQ": {
+   "2021": {
+    "trades": 54,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 59,
+    "pf": 1.19,
+    "net": 1422,
+    "month": 553,
+    "dd": 2720,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 45,
+    "pf": 0.79,
+    "net": -11913,
+    "month": -970,
+    "dd": 12719,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.25,
+    "net": 6708,
+    "month": 546,
+    "dd": 5061,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.1,
+    "net": 3627,
+    "month": 294,
+    "dd": 6046,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.11,
+    "net": 5175,
+    "month": 421,
+    "dd": 8590,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 1087,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 1.03,
+    "net": 5020,
+    "month": 97,
+    "dd": 14074,
+    "losing_months": "21 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.36,
+    "net": 10849,
+    "month": 1780,
+    "dd": 4779,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 50,
+    "pf": 0.84,
+    "net": -7288,
+    "month": -1215,
+    "dd": 12507,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.05,
+    "net": 3561,
+    "month": 294,
+    "dd": 12829,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 1341,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.03,
+    "net": 8581,
+    "month": 134,
+    "dd": 14074,
+    "losing_months": "27 of 63"
+   }
+  },
+  "worst": {
+   "2021": {
+    "trades": 54,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 59,
+    "pf": 1.17,
+    "net": 1287,
+    "month": 501,
+    "dd": 2772,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 45,
+    "pf": 0.78,
+    "net": -12558,
+    "month": -1022,
+    "dd": 13272,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.23,
+    "net": 6063,
+    "month": 494,
+    "dd": 5241,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.08,
+    "net": 2980,
+    "month": 242,
+    "dd": 6091,
+    "losing_months": "5 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.09,
+    "net": 4530,
+    "month": 369,
+    "dd": 8682,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 1087,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.01,
+    "net": 2302,
+    "month": 44,
+    "dd": 14799,
+    "losing_months": "23 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.35,
+    "net": 10529,
+    "month": 1727,
+    "dd": 4887,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 48,
+    "pf": 0.83,
+    "net": -7603,
+    "month": -1267,
+    "dd": 12632,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.04,
+    "net": 2926,
+    "month": 242,
+    "dd": 13157,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 1341,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.02,
+    "net": 5228,
+    "month": 82,
+    "dd": 14799,
+    "losing_months": "29 of 63"
+   }
+  },
+  "old": {
+   "2021": {
+    "trades": 54,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 59,
+    "pf": 1.2,
+    "net": 1503,
+    "month": 585,
+    "dd": 2688,
+    "losing_months": "1 of 3"
+   },
+   "2022": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 45,
+    "pf": 0.8,
+    "net": -11526,
+    "month": -938,
+    "dd": 12415,
+    "losing_months": "8 of 12"
+   },
+   "2023": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.27,
+    "net": 7095,
+    "month": 578,
+    "dd": 4953,
+    "losing_months": "5 of 12"
+   },
+   "2024": {
+    "trades": 259,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.11,
+    "net": 4016,
+    "month": 326,
+    "dd": 6019,
+    "losing_months": "3 of 12"
+   },
+   "2025": {
+    "trades": 258,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 56,
+    "pf": 1.11,
+    "net": 5562,
+    "month": 453,
+    "dd": 8536,
+    "losing_months": "4 of 12"
+   },
+   "2021-25": {
+    "trades": 1087,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 1.04,
+    "net": 6650,
+    "month": 128,
+    "dd": 13639,
+    "losing_months": "21 of 51"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 55,
+    "pf": 1.37,
+    "net": 11041,
+    "month": 1811,
+    "dd": 4715,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 126,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 50,
+    "pf": 0.84,
+    "net": -7099,
+    "month": -1183,
+    "dd": 12432,
+    "losing_months": "3 of 6"
+   },
+   "2026": {
+    "trades": 254,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.05,
+    "net": 3942,
+    "month": 326,
+    "dd": 12633,
+    "losing_months": "6 of 12"
+   },
+   "all": {
+    "trades": 1341,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 53,
+    "pf": 1.04,
+    "net": 10592,
+    "month": 166,
+    "dd": 13639,
+    "losing_months": "27 of 63"
+   }
+  },
+  "ES": {
+   "2025": {
+    "trades": 186,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 60,
+    "pf": 1.25,
+    "net": 3694,
+    "month": 417,
+    "dd": 2519,
+    "losing_months": "2 of 9"
+   },
+   "2021-25": {
+    "trades": 186,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 60,
+    "pf": 1.25,
+    "net": 3694,
+    "month": 417,
+    "dd": 2519,
+    "losing_months": "2 of 9"
+   },
+   "2026 Jan-Jun": {
+    "trades": 128,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 52,
+    "pf": 1.27,
+    "net": 3774,
+    "month": 619,
+    "dd": 2687,
+    "losing_months": "3 of 6"
+   },
+   "2026 Jul-Dec": {
+    "trades": 122,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 47,
+    "pf": 0.85,
+    "net": -2739,
+    "month": -472,
+    "dd": 6016,
+    "losing_months": "5 of 6"
+   },
+   "2026": {
+    "trades": 250,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 49,
+    "pf": 1.03,
+    "net": 1035,
+    "month": 87,
+    "dd": 6016,
+    "losing_months": "8 of 12"
+   },
+   "all": {
+    "trades": 436,
+    "a_week": 5.0,
+    "signals_week": 5.0,
+    "win": 54,
+    "pf": 1.1,
+    "net": 4729,
+    "month": 228,
+    "dd": 6016,
+    "losing_months": "10 of 21"
+   }
+  }
+ }
+}
