@@ -64,3 +64,14 @@ A setting is advised only if first-payout odds rise in BOTH 2021-25 and 2025-26 
 
 ## Count
 16 rules + 3 books + 1 clean book + 1 walk-forward + the prop tables (about 25 cells x 2 accounts) + the settings one step each side. The final count is printed in REPORT.md.
+
+## Addendum 1 (2026-12-28 ~22:36 ET, after the first results, before these runs; asked for by the lead)
+**Traps checked first:** no rule here uses % of price (gaps, ranges and stops are in points against point averages), only `NQ_5m.csv` is read, 5-minute fills in every period, the stop IS checked inside the entry bar.
+**Pair P = NOISE + IBX, 1 MNQ each** (orb lane's main pair; I already know its members' totals, not its account numbers). Fixed list, all reported:
+1. IBX as rebuilt here from the written rule; both readings of the entry bar: (i) stop and target live inside it (ours), (ii) neither checked until the next bar. Also for NOISE and books A, B, C.
+2. The pair by year, PF, trades a week, worst drop, months, worst fills, without the 10 best, one bar late, ES.
+3. Neighbours: the pair with each of IBX's 5 and NOISE's 7 nearby settings, one at a time.
+4. `placebo_later`: every trade moved 1 to 20 full sessions later at the same clock time, random side, same stop and target distance, same kind of exit; 20,000 draws, for every member and every book. Before costs the moved trades must average near $0, else the test is not used. Beside it the same entry times with a random side (already run).
+5. Accounts for the pair with IBX as tested, with half its average removed, and with all of it removed; the same for NOISE alone.
+**Marks:** the pair is worth more than the noise rule alone only if, with IBX cut in half, eval pass AND first payout on the 50K are higher than NOISE alone in both 2021-25 and 2025-26 days.
+The registered pick (book A) does not change because of this; if placebo_later gives a book p >= 0.05 over all, or reading (ii) and (i) disagree on the sign of any period, that is said at the top of its row.
