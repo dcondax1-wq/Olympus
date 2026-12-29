@@ -1,0 +1,66 @@
+{
+ "PF1.00 3/wk": {
+  "families": 24,
+  "tested_variants": 436,
+  "stageA": 0.0,
+  "stageB": 0.0,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.00 5/wk": {
+  "families": 24,
+  "tested_variants": 592,
+  "stageA": 0.0,
+  "stageB": 0.0,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.20 3/wk": {
+  "families": 24,
+  "tested_variants": 431,
+  "stageA": 4.2,
+  "stageB": 4.2,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.20 5/wk": {
+  "families": 24,
+  "tested_variants": 594,
+  "stageA": 16.7,
+  "stageB": 16.7,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.30 3/wk": {
+  "families": 24,
+  "tested_variants": 442,
+  "stageA": 12.5,
+  "stageB": 12.5,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.30 5/wk": {
+  "families": 24,
+  "tested_variants": 592,
+  "stageA": 8.3,
+  "stageB": 8.3,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.50 3/wk": {
+  "families": 24,
+  "tested_variants": 435,
+  "stageA": 79.2,
+  "stageB": 79.2,
+  "stageC": 0.0,
+  "stageD": 0.0
+ },
+ "PF1.50 5/wk": {
+  "families": 24,
+  "tested_variants": 589,
+  "stageA": 95.8,
+  "stageB": 95.8,
+  "stageC": 0.0,
+  "stageD": 0.0
+ }
+}
