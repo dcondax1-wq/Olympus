@@ -53,14 +53,14 @@ const hub = {
   },
   text({ d }) {
     const t = d.rows[0];
-    sentence(d.one); put('big', cents(t.back.half)); put('bigK', 'back per $1, ' + t.short);
+    sentence(d.one); put('big', cents(t.back.half)); put('bigK', 'back per $1, the best one');
     const n = d.rows.length;
-    put('win', d.pay + ' of ' + n); put('winK', 'Give back more than they cost, half the edge left'); put('ps', Math.round(t.paid.half) + ' in 100'); put('psK', 'Get paid within a year, best one'); put('no', d.rows.filter((r) => r.back.none >= 1).length + ' of ' + n); put('noK', 'Pay with no edge left');
-    const fold = (host, cls, name, sub, v, texts, urls) => { const x = el('details', 'cs-d'), s = el('summary', 'nh-r' + cls), l = el('span', '', name); if (sub) l.append(el('small', '', sub)); s.append(l, el('b', '', v)); x.append(s); for (const q of texts) if (q) x.append(el('p', 'nh-p', q)); const k = el('p', 'cs-l'); links(k, urls); x.append(k); host.append(x); };
+    put('win', d.pay + ' of ' + n); put('winK', 'Give back more than they cost, half the edge left'); put('ps', d.lose + ' in 100'); put('psK', 'Lose the whole fee, even at the best one'); put('no', d.rows.filter((r) => r.back.none >= 1).length + ' of ' + n); put('noK', 'Pay with no edge left');
+    const fold = (host, cls, name, sub, v, texts, urls, steps) => { const x = el('details', 'cs-d'), s = el('summary', 'nh-r' + cls), l = el('span', '', name); if (sub) l.append(el('small', '', sub)); s.append(l, el('b', '', v)); x.append(s); for (const q of texts) if (q) x.append(el('p', 'nh-p', q)); if (steps && steps.length) { const o = el('ol', 'cs-o'); for (const q of steps) o.append(el('li', '', q)); x.append(o); } const k = el('p', 'cs-l'); links(k, urls); x.append(k); host.append(x); };
     const host = box('list'); host.textContent = '';
-    for (const r of d.rows) fold(host, r.back.half >= 1 ? ' is-good' : ' is-bad', r.name, $(r.cost) + (r.list ? ' (normally ' + $(r.list) + ')' : '') + ' · passes ' + Math.round(r.pass.half) + ', gets paid ' + Math.round(r.paid.half) + ' of 100', cents(r.back.half), [r.why, r.fees + '.', 'Edge as tested: ' + cents(r.back.full) + ' back per $1. No edge: ' + cents(r.back.none) + '.' + (r.days ? ' About ' + r.days + ' days to a pass.' : '')], r.links);
+    for (const r of d.rows) fold(host, r.back.half >= 1 ? ' is-good' : ' is-bad', r.name, $(r.cost) + ' · passes ' + Math.round(r.pass.half) + ', gets paid ' + Math.round(r.paid.half) + ' of 100', cents(r.back.half), [r.why, $(r.cost) + ': ' + r.price + '.', 'Edge as tested: ' + cents(r.back.full) + ' back per $1. No edge: ' + cents(r.back.none) + '.' + (r.days ? ' About ' + r.days + ' days to a pass.' : '')], r.links);
     const more = box('more'); more.textContent = '';
-    for (const g of d.more || []) { more.append(el('h2', 'nh-h', g.t)); if (g.note) more.append(el('p', 'nh-p', g.note)); const l = el('div', 'nh-list'); for (const r of g.rows) fold(l, ' is-' + r.tone, r.name, r.ends ? 'ends ' + day(r.ends) : '', r.v, [r.why, r.fees + '.'], r.links); more.append(l); }
+    for (const g of d.more || []) { more.append(el('h2', 'nh-h', g.t)); if (g.note) more.append(el('p', 'nh-p', g.note)); const l = el('div', 'nh-list'); for (const r of g.rows) fold(l, ' is-' + r.tone, r.name, r.ends ? 'ends ' + day(r.ends) : '', r.v, [r.why, r.fees + '.'], r.links, r.steps); more.append(l); }
     put('means', d.means || ''); put('src', d.source + '. Prices read ' + day(d.asof) + '.');
   },
   build(ctx, { d }) {

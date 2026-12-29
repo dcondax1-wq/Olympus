@@ -1,0 +1,892 @@
+{
+ "made": "2026-12-29T03:39:21+00:00",
+ "C1": {
+  "all": {
+   "start": "2025-07-21",
+   "end": "2026-12-28",
+   "funding_yr_pct": 7.34,
+   "mean_premium_pct": 0.0203,
+   "hours_negative_pct": 22,
+   "tbill_pct": 3.96,
+   "app 0.85%": {
+    "net_pct_position": 8.81,
+    "yr_on_tied_up_pct": 4.08,
+    "usd_month_on_500": 1.7,
+    "beats_tbill": true
+   },
+   "0.40%": {
+    "net_pct_position": 9.71,
+    "yr_on_tied_up_pct": 4.5,
+    "usd_month_on_500": 1.87,
+    "beats_tbill": true
+   },
+   "ETF": {
+    "net_pct_position": 10.09,
+    "yr_on_tied_up_pct": 4.67,
+    "usd_month_on_500": 1.95,
+    "beats_tbill": true
+   }
+  },
+  "half1": {
+   "start": "2025-07-21",
+   "end": "2026-04-09",
+   "funding_yr_pct": 8.7,
+   "mean_premium_pct": 0.024,
+   "hours_negative_pct": 23,
+   "tbill_pct": 4.05,
+   "app 0.85%": {
+    "net_pct_position": 4.51,
+    "yr_on_tied_up_pct": 4.18,
+    "usd_month_on_500": 1.74,
+    "beats_tbill": true
+   },
+   "0.40%": {
+    "net_pct_position": 5.41,
+    "yr_on_tied_up_pct": 5.01,
+    "usd_month_on_500": 2.09,
+    "beats_tbill": true
+   },
+   "ETF": {
+    "net_pct_position": 5.97,
+    "yr_on_tied_up_pct": 5.53,
+    "usd_month_on_500": 2.3,
+    "beats_tbill": true
+   }
+  },
+  "half2": {
+   "start": "2026-04-10",
+   "end": "2026-12-28",
+   "funding_yr_pct": 5.98,
+   "mean_premium_pct": 0.0165,
+   "hours_negative_pct": 21,
+   "tbill_pct": 3.88,
+   "app 0.85%": {
+    "net_pct_position": 2.54,
+    "yr_on_tied_up_pct": 2.35,
+    "usd_month_on_500": 0.98,
+    "beats_tbill": false
+   },
+   "0.40%": {
+    "net_pct_position": 3.44,
+    "yr_on_tied_up_pct": 3.18,
+    "usd_month_on_500": 1.33,
+    "beats_tbill": false
+   },
+   "ETF": {
+    "net_pct_position": 4.0,
+    "yr_on_tied_up_pct": 3.7,
+    "usd_month_on_500": 1.54,
+    "beats_tbill": false
+   }
+  },
+  "quarters": [
+   {
+    "q": "2025Q3",
+    "funding_yr_pct": 12.38,
+    "carry_only_on_tied_up_yr_pct": 8.25,
+    "beats_tbill_before_entry_cost": true,
+    "holds": {
+     "app 0.85%": {
+      "net_pct_position": 0.68,
+      "yr_on_tied_up_pct": 2.33,
+      "usd_month_on_500": 0.97,
+      "beats_tbill": false
+     },
+     "0.40%": {
+      "net_pct_position": 1.58,
+      "yr_on_tied_up_pct": 5.39,
+      "usd_month_on_500": 2.25,
+      "beats_tbill": true
+     },
+     "ETF": {
+      "net_pct_position": 2.27,
+      "yr_on_tied_up_pct": 7.75,
+      "usd_month_on_500": 3.23,
+      "beats_tbill": true
+     }
+    }
+   },
+   {
+    "q": "2025Q4",
+    "funding_yr_pct": 8.63,
+    "carry_only_on_tied_up_yr_pct": 5.76,
+    "beats_tbill_before_entry_cost": true,
+    "holds": {
+     "app 0.85%": {
+      "net_pct_position": 0.41,
+      "yr_on_tied_up_pct": 1.09,
+      "usd_month_on_500": 0.45,
+      "beats_tbill": false
+     },
+     "0.40%": {
+      "net_pct_position": 1.31,
+      "yr_on_tied_up_pct": 3.5,
+      "usd_month_on_500": 1.46,
+      "beats_tbill": false
+     },
+     "ETF": {
+      "net_pct_position": 1.98,
+      "yr_on_tied_up_pct": 5.31,
+      "usd_month_on_500": 2.21,
+      "beats_tbill": true
+     }
+    }
+   },
+   {
+    "q": "2026Q1",
+    "funding_yr_pct": 6.71,
+    "carry_only_on_tied_up_yr_pct": 4.48,
+    "beats_tbill_before_entry_cost": true,
+    "holds": {
+     "app 0.85%": {
+      "net_pct_position": -0.12,
+      "yr_on_tied_up_pct": -0.32,
+      "usd_month_on_500": -0.13,
+      "beats_tbill": false
+     },
+     "0.40%": {
+      "net_pct_position": 0.78,
+      "yr_on_tied_up_pct": 2.14,
+      "usd_month_on_500": 0.89,
+      "beats_tbill": false
+     },
+     "ETF": {
+      "net_pct_position": 1.46,
+      "yr_on_tied_up_pct": 3.99,
+      "usd_month_on_500": 1.66,
+      "beats_tbill": true
+     }
+    }
+   },
+   {
+    "q": "2026Q2",
+    "funding_yr_pct": 3.63,
+    "carry_only_on_tied_up_yr_pct": 2.42,
+    "beats_tbill_before_entry_cost": false,
+    "holds": {
+     "app 0.85%": {
+      "net_pct_position": -0.87,
+      "yr_on_tied_up_pct": -2.34,
+      "usd_month_on_500": -0.97,
+      "beats_tbill": false
+     },
+     "0.40%": {
+      "net_pct_position": 0.03,
+      "yr_on_tied_up_pct": 0.09,
+      "usd_month_on_500": 0.04,
+      "beats_tbill": false
+     },
+     "ETF": {
+      "net_pct_position": 0.71,
+      "yr_on_tied_up_pct": 1.92,
+      "usd_month_on_500": 0.8,
+      "beats_tbill": false
+     }
+    }
+   },
+   {
+    "q": "2026Q3",
+    "funding_yr_pct": 7.39,
+    "carry_only_on_tied_up_yr_pct": 4.93,
+    "beats_tbill_before_entry_cost": true,
+    "holds": {
+     "app 0.85%": {
+      "net_pct_position": 0.08,
+      "yr_on_tied_up_pct": 0.22,
+      "usd_month_on_500": 0.09,
+      "beats_tbill": false
+     },
+     "0.40%": {
+      "net_pct_position": 0.98,
+      "yr_on_tied_up_pct": 2.62,
+      "usd_month_on_500": 1.09,
+      "beats_tbill": false
+     },
+     "ETF": {
+      "net_pct_position": 1.66,
+      "yr_on_tied_up_pct": 4.43,
+      "usd_month_on_500": 1.85,
+      "beats_tbill": true
+     }
+    }
+   },
+   {
+    "q": "2026Q4",
+    "funding_yr_pct": 6.66,
+    "carry_only_on_tied_up_yr_pct": 4.44,
+    "beats_tbill_before_entry_cost": true,
+    "holds": {
+     "app 0.85%": {
+      "net_pct_position": -0.16,
+      "yr_on_tied_up_pct": -0.45,
+      "usd_month_on_500": -0.19,
+      "beats_tbill": false
+     },
+     "0.40%": {
+      "net_pct_position": 0.74,
+      "yr_on_tied_up_pct": 2.04,
+      "usd_month_on_500": 0.85,
+      "beats_tbill": false
+     },
+     "ETF": {
+      "net_pct_position": 1.42,
+      "yr_on_tied_up_pct": 3.92,
+      "usd_month_on_500": 1.63,
+      "beats_tbill": true
+     }
+    }
+   }
+  ],
+  "live": {
+   "quoted_hourly": 1.6e-05,
+   "quoted_yr_pct": 14.03,
+   "proxy_last24h_yr_pct": 14.14,
+   "proxy_last_hour": 9e-06,
+   "time": "2026-12-29T03:00:00Z"
+  },
+  "gauge_offshore_funding_yr_pct": {
+   "2020": 17.2,
+   "2021": 30.6,
+   "2022": 4.2,
+   "2023": 7.9,
+   "2024": 12.0,
+   "2025": 5.1,
+   "2026": 3.4
+  }
+ },
+ "C2": {
+  "quarters": [
+   {
+    "expiry": "2021-03-26",
+    "missing": true
+   },
+   {
+    "expiry": "2021-06-25",
+    "entry": "2021-03-27",
+    "basis_pct": 5.82,
+    "basis_yr_pct": 23.62,
+    "tbill_pct": 0.04,
+    "app 0.85%": {
+     "net_pct_position": 4.04,
+     "yr_on_tied_up_pct": 10.92,
+     "usd_month_on_500": 4.55,
+     "beats_tbill": true
+    },
+    "0.40%": {
+     "net_pct_position": 4.94,
+     "yr_on_tied_up_pct": 13.36,
+     "usd_month_on_500": 5.57,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 5.62,
+     "yr_on_tied_up_pct": 15.19,
+     "usd_month_on_500": 6.33,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2021-09-24",
+    "entry": "2021-06-26",
+    "basis_pct": 1.49,
+    "basis_yr_pct": 6.03,
+    "tbill_pct": 0.04,
+    "app 0.85%": {
+     "net_pct_position": -0.36,
+     "yr_on_tied_up_pct": -0.96,
+     "usd_month_on_500": -0.4,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.54,
+     "yr_on_tied_up_pct": 1.47,
+     "usd_month_on_500": 0.61,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 1.22,
+     "yr_on_tied_up_pct": 3.3,
+     "usd_month_on_500": 1.38,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2021-12-31",
+    "entry": "2021-10-02",
+    "basis_pct": 2.11,
+    "basis_yr_pct": 8.54,
+    "tbill_pct": 0.04,
+    "app 0.85%": {
+     "net_pct_position": 0.31,
+     "yr_on_tied_up_pct": 0.84,
+     "usd_month_on_500": 0.35,
+     "beats_tbill": true
+    },
+    "0.40%": {
+     "net_pct_position": 1.21,
+     "yr_on_tied_up_pct": 3.28,
+     "usd_month_on_500": 1.37,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 1.89,
+     "yr_on_tied_up_pct": 5.11,
+     "usd_month_on_500": 2.13,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2022-03-25",
+    "entry": "2021-12-25",
+    "basis_pct": 2.71,
+    "basis_yr_pct": 11.0,
+    "tbill_pct": 0.04,
+    "app 0.85%": {
+     "net_pct_position": 0.92,
+     "yr_on_tied_up_pct": 2.5,
+     "usd_month_on_500": 1.04,
+     "beats_tbill": true
+    },
+    "0.40%": {
+     "net_pct_position": 1.82,
+     "yr_on_tied_up_pct": 4.93,
+     "usd_month_on_500": 2.05,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 2.5,
+     "yr_on_tied_up_pct": 6.77,
+     "usd_month_on_500": 2.82,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2022-06-24",
+    "entry": "2022-03-26",
+    "basis_pct": 1.23,
+    "basis_yr_pct": 4.99,
+    "tbill_pct": 2.07,
+    "app 0.85%": {
+     "net_pct_position": -0.57,
+     "yr_on_tied_up_pct": -1.55,
+     "usd_month_on_500": -0.64,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.33,
+     "yr_on_tied_up_pct": 0.89,
+     "usd_month_on_500": 0.37,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.01,
+     "yr_on_tied_up_pct": 2.72,
+     "usd_month_on_500": 1.13,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2022-09-30",
+    "entry": "2022-07-02",
+    "basis_pct": 0.28,
+    "basis_yr_pct": 1.12,
+    "tbill_pct": 2.07,
+    "app 0.85%": {
+     "net_pct_position": -1.66,
+     "yr_on_tied_up_pct": -4.48,
+     "usd_month_on_500": -1.87,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": -0.76,
+     "yr_on_tied_up_pct": -2.05,
+     "usd_month_on_500": -0.85,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": -0.08,
+     "yr_on_tied_up_pct": -0.21,
+     "usd_month_on_500": -0.09,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2022-12-30",
+    "entry": "2022-10-01",
+    "basis_pct": 0.48,
+    "basis_yr_pct": 1.93,
+    "tbill_pct": 2.07,
+    "app 0.85%": {
+     "net_pct_position": -1.46,
+     "yr_on_tied_up_pct": -3.94,
+     "usd_month_on_500": -1.64,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": -0.56,
+     "yr_on_tied_up_pct": -1.51,
+     "usd_month_on_500": -0.63,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.12,
+     "yr_on_tied_up_pct": 0.33,
+     "usd_month_on_500": 0.14,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2023-03-31",
+    "entry": "2022-12-31",
+    "basis_pct": 0.42,
+    "basis_yr_pct": 1.69,
+    "tbill_pct": 2.07,
+    "app 0.85%": {
+     "net_pct_position": -1.55,
+     "yr_on_tied_up_pct": -4.2,
+     "usd_month_on_500": -1.75,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": -0.65,
+     "yr_on_tied_up_pct": -1.77,
+     "usd_month_on_500": -0.74,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.02,
+     "yr_on_tied_up_pct": 0.07,
+     "usd_month_on_500": 0.03,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2023-06-30",
+    "entry": "2023-04-01",
+    "basis_pct": 1.31,
+    "basis_yr_pct": 5.3,
+    "tbill_pct": 5.22,
+    "app 0.85%": {
+     "net_pct_position": -0.55,
+     "yr_on_tied_up_pct": -1.49,
+     "usd_month_on_500": -0.62,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.35,
+     "yr_on_tied_up_pct": 0.94,
+     "usd_month_on_500": 0.39,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.03,
+     "yr_on_tied_up_pct": 2.78,
+     "usd_month_on_500": 1.16,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2023-09-29",
+    "entry": "2023-07-01",
+    "basis_pct": 1.68,
+    "basis_yr_pct": 6.82,
+    "tbill_pct": 5.22,
+    "app 0.85%": {
+     "net_pct_position": -0.17,
+     "yr_on_tied_up_pct": -0.45,
+     "usd_month_on_500": -0.19,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.73,
+     "yr_on_tied_up_pct": 1.98,
+     "usd_month_on_500": 0.83,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.41,
+     "yr_on_tied_up_pct": 3.82,
+     "usd_month_on_500": 1.59,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2023-12-29",
+    "entry": "2023-09-30",
+    "basis_pct": 1.19,
+    "basis_yr_pct": 4.82,
+    "tbill_pct": 5.22,
+    "app 0.85%": {
+     "net_pct_position": -0.68,
+     "yr_on_tied_up_pct": -1.84,
+     "usd_month_on_500": -0.77,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.22,
+     "yr_on_tied_up_pct": 0.6,
+     "usd_month_on_500": 0.25,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.9,
+     "yr_on_tied_up_pct": 2.43,
+     "usd_month_on_500": 1.01,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2024-03-29",
+    "entry": "2023-12-30",
+    "basis_pct": 4.38,
+    "basis_yr_pct": 17.75,
+    "tbill_pct": 5.22,
+    "app 0.85%": {
+     "net_pct_position": 2.57,
+     "yr_on_tied_up_pct": 6.95,
+     "usd_month_on_500": 2.89,
+     "beats_tbill": true
+    },
+    "0.40%": {
+     "net_pct_position": 3.47,
+     "yr_on_tied_up_pct": 9.38,
+     "usd_month_on_500": 3.91,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 4.15,
+     "yr_on_tied_up_pct": 11.21,
+     "usd_month_on_500": 4.67,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2024-06-28",
+    "entry": "2024-03-30",
+    "basis_pct": 6.51,
+    "basis_yr_pct": 26.39,
+    "tbill_pct": 5.1,
+    "app 0.85%": {
+     "net_pct_position": 4.74,
+     "yr_on_tied_up_pct": 12.83,
+     "usd_month_on_500": 5.34,
+     "beats_tbill": true
+    },
+    "0.40%": {
+     "net_pct_position": 5.64,
+     "yr_on_tied_up_pct": 15.26,
+     "usd_month_on_500": 6.36,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 6.32,
+     "yr_on_tied_up_pct": 17.09,
+     "usd_month_on_500": 7.12,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2024-09-27",
+    "entry": "2024-06-29",
+    "basis_pct": 2.86,
+    "basis_yr_pct": 11.61,
+    "tbill_pct": 5.1,
+    "app 0.85%": {
+     "net_pct_position": 1.09,
+     "yr_on_tied_up_pct": 2.94,
+     "usd_month_on_500": 1.23,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 1.99,
+     "yr_on_tied_up_pct": 5.38,
+     "usd_month_on_500": 2.24,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 2.67,
+     "yr_on_tied_up_pct": 7.21,
+     "usd_month_on_500": 3.0,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2024-12-27",
+    "entry": "2024-09-28",
+    "basis_pct": 2.0,
+    "basis_yr_pct": 8.12,
+    "tbill_pct": 5.1,
+    "app 0.85%": {
+     "net_pct_position": 0.23,
+     "yr_on_tied_up_pct": 0.63,
+     "usd_month_on_500": 0.26,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 1.13,
+     "yr_on_tied_up_pct": 3.06,
+     "usd_month_on_500": 1.28,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.81,
+     "yr_on_tied_up_pct": 4.9,
+     "usd_month_on_500": 2.04,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2025-03-28",
+    "entry": "2024-12-28",
+    "basis_pct": 3.19,
+    "basis_yr_pct": 12.94,
+    "tbill_pct": 5.1,
+    "app 0.85%": {
+     "net_pct_position": 1.44,
+     "yr_on_tied_up_pct": 3.9,
+     "usd_month_on_500": 1.63,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 2.34,
+     "yr_on_tied_up_pct": 6.34,
+     "usd_month_on_500": 2.64,
+     "beats_tbill": true
+    },
+    "ETF": {
+     "net_pct_position": 3.02,
+     "yr_on_tied_up_pct": 8.17,
+     "usd_month_on_500": 3.4,
+     "beats_tbill": true
+    }
+   },
+   {
+    "expiry": "2025-06-27",
+    "entry": "2025-03-29",
+    "basis_pct": 1.13,
+    "basis_yr_pct": 4.59,
+    "tbill_pct": 4.16,
+    "app 0.85%": {
+     "net_pct_position": -0.62,
+     "yr_on_tied_up_pct": -1.68,
+     "usd_month_on_500": -0.7,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.28,
+     "yr_on_tied_up_pct": 0.75,
+     "usd_month_on_500": 0.31,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.96,
+     "yr_on_tied_up_pct": 2.59,
+     "usd_month_on_500": 1.08,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2025-09-26",
+    "entry": "2025-06-28",
+    "basis_pct": 1.06,
+    "basis_yr_pct": 4.29,
+    "tbill_pct": 4.16,
+    "app 0.85%": {
+     "net_pct_position": -0.68,
+     "yr_on_tied_up_pct": -1.85,
+     "usd_month_on_500": -0.77,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.22,
+     "yr_on_tied_up_pct": 0.58,
+     "usd_month_on_500": 0.24,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.89,
+     "yr_on_tied_up_pct": 2.42,
+     "usd_month_on_500": 1.01,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2025-12-26",
+    "entry": "2025-09-27",
+    "basis_pct": 1.65,
+    "basis_yr_pct": 6.7,
+    "tbill_pct": 4.16,
+    "app 0.85%": {
+     "net_pct_position": -0.09,
+     "yr_on_tied_up_pct": -0.24,
+     "usd_month_on_500": -0.1,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.81,
+     "yr_on_tied_up_pct": 2.19,
+     "usd_month_on_500": 0.91,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.49,
+     "yr_on_tied_up_pct": 4.03,
+     "usd_month_on_500": 1.68,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2026-03-27",
+    "entry": "2025-12-27",
+    "basis_pct": 1.22,
+    "basis_yr_pct": 4.94,
+    "tbill_pct": 4.16,
+    "app 0.85%": {
+     "net_pct_position": -0.53,
+     "yr_on_tied_up_pct": -1.45,
+     "usd_month_on_500": -0.6,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.37,
+     "yr_on_tied_up_pct": 0.99,
+     "usd_month_on_500": 0.41,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.04,
+     "yr_on_tied_up_pct": 2.82,
+     "usd_month_on_500": 1.18,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2026-06-26",
+    "entry": "2026-03-28",
+    "basis_pct": 0.54,
+    "basis_yr_pct": 2.18,
+    "tbill_pct": 3.88,
+    "app 0.85%": {
+     "net_pct_position": -1.23,
+     "yr_on_tied_up_pct": -3.32,
+     "usd_month_on_500": -1.39,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": -0.33,
+     "yr_on_tied_up_pct": -0.89,
+     "usd_month_on_500": -0.37,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.35,
+     "yr_on_tied_up_pct": 0.94,
+     "usd_month_on_500": 0.39,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2026-09-25",
+    "entry": "2026-06-27",
+    "basis_pct": 0.7,
+    "basis_yr_pct": 2.85,
+    "tbill_pct": 3.88,
+    "app 0.85%": {
+     "net_pct_position": -1.07,
+     "yr_on_tied_up_pct": -2.9,
+     "usd_month_on_500": -1.21,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": -0.17,
+     "yr_on_tied_up_pct": -0.47,
+     "usd_month_on_500": -0.19,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.51,
+     "yr_on_tied_up_pct": 1.37,
+     "usd_month_on_500": 0.57,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2026-12-25",
+    "entry": "2026-09-26",
+    "basis_pct": 1.2,
+    "basis_yr_pct": 4.85,
+    "tbill_pct": 3.88,
+    "app 0.85%": {
+     "net_pct_position": -0.56,
+     "yr_on_tied_up_pct": -1.51,
+     "usd_month_on_500": -0.63,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.34,
+     "yr_on_tied_up_pct": 0.93,
+     "usd_month_on_500": 0.39,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 1.02,
+     "yr_on_tied_up_pct": 2.76,
+     "usd_month_on_500": 1.15,
+     "beats_tbill": false
+    }
+   },
+   {
+    "expiry": "2027-03-26",
+    "entry": "2026-12-26",
+    "basis_pct": 0.95,
+    "basis_yr_pct": 3.83,
+    "tbill_pct": 3.88,
+    "app 0.85%": {
+     "net_pct_position": -0.85,
+     "yr_on_tied_up_pct": -2.29,
+     "usd_month_on_500": -0.95,
+     "beats_tbill": false
+    },
+    "0.40%": {
+     "net_pct_position": 0.05,
+     "yr_on_tied_up_pct": 0.15,
+     "usd_month_on_500": 0.06,
+     "beats_tbill": false
+    },
+    "ETF": {
+     "net_pct_position": 0.73,
+     "yr_on_tied_up_pct": 1.98,
+     "usd_month_on_500": 0.82,
+     "beats_tbill": false
+    }
+   }
+  ],
+  "app 0.85%": {
+   "quarters": 24,
+   "beats": 5,
+   "usd_month_on_500_mean": 0.13,
+   "by_half": [
+    "4/12",
+    "1/12"
+   ]
+  },
+  "0.40%": {
+   "quarters": 24,
+   "beats": 8,
+   "usd_month_on_500_mean": 1.14,
+   "by_half": [
+    "5/12",
+    "3/12"
+   ]
+  },
+  "ETF": {
+   "quarters": 24,
+   "beats": 9,
+   "usd_month_on_500_mean": 1.91,
+   "by_half": [
+    "6/12",
+    "3/12"
+   ]
+  }
+ }
+}

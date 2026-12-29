@@ -1,7 +1,7 @@
 # Wiring for the lead: four new hubs (lane newhubs, 12-28)
 
-Merge order: the `cash` and `small` lanes first (they own the input files), then this branch. Without `research/night1228/cash/cash.json` and
-`research/night1228/small/small.json` the two builders keep the last good page file and say so; nothing breaks.
+The two input files are here too, as neutral copies (cash 58990ed4, small 1595ab76). If they go missing the builders keep the last good page file
+and say so. `smallacct` also reads `research/night1228/small/facts_futures.json` (the normal prices).
 `tools/hubs/nightly.py` is already changed here (four names after "barrel").
 
 ## 1. `renaissance/rooms.js`
@@ -68,7 +68,7 @@ in `cryptopulse.html` next = `btcclock.html` "Bitcoin clock" (now `dollar.html`)
 
 ## Good to know
 - **Cash and Small accounts do not fetch prices.** They are read by hand on 12-28. The nightly run only drops offers past their last day. Someone must read them again: first dates Dec 31 (credit union), Jan 8 (Coinbase, Webull), Jan 12 (Wells Fargo).
-- **Lucid price:** $1.40 back per $1 holds at $53, a price seen on a discount site. At the normal $76 it is $0.98. The page says so.
+- **Prices on Small accounts are normal prices** (Lucid $76: $0.98 back per $1). Only the two MFFU Builder rows stand at the price really paid. The builder stops if a discount code gets into the text, and Money soon stops if a place name does.
 - The Money soon page file holds no local names (the cash lane's file is neutral now too).
 - Bitcoin clock: Coinbase hourly candles since 2018, about 45 seconds a night. Raw candles stay out of the repo.
 - The pull: CFTC positions (weekly) and World Bank month prices (CC BY 4.0, named on the page). No live exchange price anywhere.

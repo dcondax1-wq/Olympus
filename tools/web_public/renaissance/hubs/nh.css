@@ -23,3 +23,6 @@ body.hub { --nf: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; --ba
 .cs-d.is-top > summary b { color: var(--good); }
 .cs-o { margin: 0 0 8px; padding: 0 0 0 20px; font: 400 14px/20px var(--nf); color: var(--hub-ink); } .cs-o li { margin: 0 0 6px; }
 .cs-l { margin: 0 0 8px; }
+/* a deadline inside seven days: one small amber dot, nothing louder */
+.nh-warn::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #E8923A; vertical-align: 1px; }
+.nh-also { display: block; font: 400 13px/18px var(--nf); color: var(--hub-dim); }

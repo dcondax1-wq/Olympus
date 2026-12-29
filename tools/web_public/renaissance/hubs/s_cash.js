@@ -12,7 +12,6 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_Yo
 const byDay = (r, d) => (d < r.days ? 0 : d <= 30 ? r.d30 : r.d30 + (r.d60 - r.d30) * (Math.min(d, 60) - 30) / 30);
 const left = (r) => Math.round((Date.parse(r.ends + 'T12:00Z') - Date.parse(today() + 'T12:00Z')) / 864e5);
 const ends = (r) => { if (!r.ends) return ''; const n = left(r); return n === 0 ? 'ends today' : n === 1 ? 'ends tomorrow' : n < 10 ? 'ends in ' + n + ' days' : 'ends ' + H.md(r.ends); };
-const weighed = (d, k) => { const v = Object.fromEntries(d.rows.map((r) => [r.id, byDay(r, k) * r.chance / 100])); for (const [a, b] of d.one_of || []) if (a in v && b in v) v[v[a] < v[b] ? a : b] = 0; return Object.values(v).reduce((s, x) => s + x, 0); };
 const lower = (s) => s[0].toLowerCase() + s.slice(1);
 
 const hub = {
@@ -29,20 +28,20 @@ const hub = {
   },
   text({ d }) {
     const b = d.top, age = Math.round((Date.parse(today()) - Date.parse(d.asof)) / 864e5);
-    sentence('Do ' + lower(b.name) + ' next. First money in about ' + b.days + ' days, and ' + b.chance + ' in 100 that it works. First step: ' + lower(b.steps[0]).replace(/\s*\(.*?\)/g, '').replace(/\.$/, '') + '.');
-    put('big', $(b.d30)); put('bigK', 'likely in 30 days');
-    put('w30', $(d.w30)); put('w30K', 'All of them by day 30, weighed by chance'); put('w60', $(d.w60)); put('w60K', 'By day 60, weighed by chance');
-    const soon = d.rows.filter((r) => r.ends).sort((x, y) => (x.ends < y.ends ? -1 : 1))[0]; put('end', soon ? H.md(soon.ends) : 'None'); put('endK', soon ? 'Next to end: ' + soon.short : 'Nothing ends soon');
+    sentence('Do ' + lower(b.name) + ' next. First money in about ' + b.days + ' days, ' + b.chance + ' in 100 that it works. Start: ' + lower(b.steps[0]).replace(/\s*\(.*?\)/g, '').split(',')[0].replace(/\.$/, '') + '.');
+    put('big', $(b.d30)); put('bigK', 'in 30 days, about ' + b.hours + ' hours of work');
+    put('days', b.days + ' days'); put('daysK', 'To the first money, best one'); put('odds', b.chance + ' in 100'); put('oddsK', 'It works, best one');
+    const soon = d.rows.filter((r) => r.ends).sort((x, y) => (x.ends < y.ends ? -1 : 1))[0]; put('end', soon ? H.md(soon.ends) : 'None'); box('end').classList.toggle('nh-warn', !!soon && left(soon) <= 7); put('endK', soon ? 'Next to end: ' + soon.short : 'Nothing ends soon');
     const host = box('list'); host.textContent = '';
     d.rows.forEach((r, i) => {
       const x = el('details', 'cs-d'), s = el('summary', 'nh-r'), l = el('span', '', r.name), late = r.days > 60;
-      l.append(el('small', '', (late ? 'first money after ' + r.days + ' days' : 'first money about day ' + r.days) + ' · ' + r.chance + ' in 100' + (r.ends ? ' · ' + ends(r) : '')));
+      l.append(el('small', '', (late ? 'first money after ' + r.days + ' days' : 'first money about day ' + r.days) + ' · ' + r.chance + ' in 100')); const flag = [r.d30 && !late ? $(r.d30) + ' by day 30' : '', r.pay ? 'needs a real paycheck' : '', r.either.length ? 'one of the two, not both' : '', r.ends ? ends(r) : ''].filter(Boolean).join(' · '); if (flag) l.append(el('small', r.ends && left(r) <= 7 ? 'nh-warn' : '', flag));
       s.append(l, el('b', '', late ? 'later' : $(r.d60))); if (i === 0) x.classList.add('is-top'); x.append(s);
       const ol = el('ol', 'cs-o'); r.steps.forEach((t) => ol.append(el('li', '', t))); x.append(ol, el('p', 'nh-p', 'Watch out: ' + r.risk));
-      if (r.up) x.append(el('p', 'nh-p', 'You put in ' + $(r.up) + ' first.')); if (r.tax) x.append(el('p', 'nh-p', 'Tax: ' + r.tax)); const n = el('p', 'cs-l'); links(n, r.links); x.append(n); host.append(x);
+      if (r.up) x.append(el('p', 'nh-p', 'You put in ' + $(r.up) + (r.either.length ? ': locked until March, stays yours' + (r.id === 'coinbase-100' ? ', and it needs one crypto buy.' : '.') : ' first.'))); if (r.tax) x.append(el('p', 'nh-p', 'Tax: ' + r.tax)); const n = el('p', 'cs-l'); links(n, r.links); for (const t of r.also || []) n.append(el('span', 'nh-also', t)); x.append(n); host.append(x);
     });
-    put('means', 'Start the first one tomorrow morning. Bank offers need a real paycheck sent to them, so the shifts come first and unlock the rest. If you do everything here, expect about ' + $(d.w60) + ' by day 60, not the full amounts.');
-    put('src', d.source + '. Pages read ' + day(d.asof) + (age > 14 ? ': that is ' + age + ' days ago, so check each page before you act' : '') + '. Two offers from the same bank count once. Dollars by day 60 unless it says 30.');
+    put('means', 'Start with the first one tomorrow morning. Most bank offers need a real paycheck sent to them, so the shifts come first. This is a list to pick from: some offers rule each other out and all of them take hours, so do not add them up.');
+    put('src', d.source + '. Pages read ' + day(d.asof) + (age > 14 ? ': that is ' + age + ' days ago, so check each page before you act' : '') + '. Dollars on the right are by day 60.');
   },
   build(ctx, { d }) {
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(28, 1, 0.1, 400), lite = ctx.lite, P = phone();
@@ -96,7 +95,7 @@ const hub = {
     const tags = seats.map((s) => { const e = ctx.tag('<b></b><i></i>', s === best ? ACC : '#E4F2EB', ''); e.querySelector('b').textContent = s.r.short; const g = { el: e, i: e.querySelector('i'), s, key: s === best || (s.r.d60 >= 400 && (!P || s.r.d60 >= 900)), p: new THREE.Vector3(s.x, s.y + s.h + 0.28, s.z) }; return g; });
     const amount = () => { for (const g of tags) { const v = byDay(g.s.r, D0), x = ' ' + (v ? $(v) : 'day ' + g.s.r.days) + (g.s === best && v ? ' by day ' + D0 : ''); if (g.x !== x) { g.x = x; g.i.textContent = x; g.w = null; g.half = null; } } }; amount();
     const detail = (s) => ({ k: s.k, kick: s.r.kind, title: s.r.short, color: ACC, rows: [['By day 30', H.int(s.r.d30) + ' dollars'], ['By day 60', H.int(s.r.d60) + ' dollars'], ['First money', 'about day ' + s.r.days], ['Chance', s.r.chance + ' in 100'], ['Your time', s.r.hours + ' hours']].concat(s.r.ends ? [['Offer', ends(s.r)]] : []), note: 'The steps and links are under More.' });
-    ctx.scrub({ walk: true, label: 'Days from now', n: 61, value: 60, fmt: (k) => 'Day ' + k + ' · ' + $(weighed(d, k)), on: (k) => { D0 = k; amount(); if (ctx.redraw) ctx.redraw(); } });
+    ctx.scrub({ walk: true, label: 'Days from now', n: 61, value: 60, fmt: (k) => 'Day ' + k, on: (k) => { D0 = k; amount(); if (ctx.redraw) ctx.redraw(); } });
     const M = new THREE.Matrix4(), q0 = new THREE.Quaternion(), sc = new THREE.Vector3(), po = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     return filmed({
       scene, camera, target: new THREE.Vector3(0, P ? 1.6 : 1.75, 0.4), tags, passes: [new Grade({ exposure: 1.45, vignette: 0.3 })], frame: P ? { w: half + 1.25, h: 4.25 } : { w: half + 2.2, h: 4.5 },
