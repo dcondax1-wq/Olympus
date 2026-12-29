@@ -8,9 +8,11 @@ rem The PC report task then reads them every 15 minutes; the phone sees your day
 setlocal EnableExtensions
 title OLYMPUS - Connect your day
 cd /d "%LE_HOME%"
-where python >nul 2>&1
+set "PY=python"
+if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
 if errorlevel 1 goto :nopy
-python -X utf8 tools\calendar_sync.py --setup
+"%PY%" -X utf8 tools\calendar_sync.py --setup
 echo.
 pause
 exit /b

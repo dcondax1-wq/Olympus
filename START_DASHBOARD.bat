@@ -15,7 +15,8 @@ echo  [..] The bot server is not running: starting it in its own window
 start "Liquidity Engine bot" /min powershell -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%~dp0scripts\run_bot.ps1"
 set /a N=0
 :wait
-timeout /t 2 /nobreak >nul
+rem ping, not timeout: timeout stops at once when this file is started without a keyboard (a task, another script)
+ping -n 3 127.0.0.1 >nul
 curl -s -f -m 2 -o nul "http://127.0.0.1:%LEPORT%/api/health/ping"
 if not errorlevel 1 goto :open
 set /a N+=1

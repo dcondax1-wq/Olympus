@@ -9,7 +9,18 @@ title Olympus - RESTORE ON A NEW PC
 cd /d "%LE_HOME%"
 set "PY=%LE_HOME%.venv\Scripts\python.exe"
 if not exist "%PY%" set "PY=python"
+if "%PY%"=="python" if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
+if errorlevel 1 goto :nopy
 "%PY%" -X utf8 -m engine.pc_backup --restore-newest
 echo.
 pause
 endlocal
+exit /b
+
+:nopy
+echo  [FIX] Python was not found, so nothing changed. Install Python 3.12 from python.org and tick
+echo        "Add python.exe to PATH", then double-click RESTORE_NEW_PC.bat again.
+echo.
+pause
+exit /b 1

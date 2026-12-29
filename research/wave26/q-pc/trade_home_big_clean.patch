@@ -1,0 +1,12 @@
+diff --git a/engine/trade_home.py b/engine/trade_home.py
+index d4f10d00..6b3917eb 100644
+--- a/engine/trade_home.py
++++ b/engine/trade_home.py
+@@ -534,6 +534,7 @@ MORE_TOOLS = (
+     ("53", "LIT pause (no new LIT entries; ATLAS keeps trading)", "tools/bat/LIT_PAUSE.bat"),   # owner 2026-12-21
+     ("54", "LIT resume (you type the phrase; only when flat)", "tools/bat/LIT_RESUME.bat"),
+     ("55", "Export ALL market data to the cloud (one click, safe any time)", "tools/bat/EXPORT_ALL.bat"),   # day-1221-exportall (53/54 = LIT pause / resume, day-1221-litpause)
++    ("56", "Clean my PC: pick what goes in one window", "tools/bat/BIG_CLEAN.bat"),   # owner 2026-12-25
+ )
+ 
+ 

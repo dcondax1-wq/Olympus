@@ -8,6 +8,8 @@ cd /d "%~dp0"
 title Liquidity Engine - ADD ACCOUNT
 set "PY=python"
 if defined LE_PYTHON set "PY=%LE_PYTHON%"
+"%PY%" --version >nul 2>&1
+if errorlevel 1 goto :nopy
 echo.
 echo  ==== What NinjaTrader shows ====
 "%PY%" -X utf8 -m engine.onboard
@@ -60,3 +62,11 @@ echo  Added HELD (not armed). Next: STOP BOT if it runs, then START BOT and type
 :end
 echo.
 pause
+exit /b
+
+:nopy
+echo  [FIX] Python was not found, so nothing changed. Install Python 3.12 from python.org and tick
+echo        "Add python.exe to PATH", then double-click ADD_ACCOUNT.bat again.
+echo.
+pause
+exit /b 1

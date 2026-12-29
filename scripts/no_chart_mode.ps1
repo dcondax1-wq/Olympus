@@ -2,6 +2,7 @@
 # NinjaTrader 8's NinjaScript folders. Read-only for trading: it copies two files and touches nothing else.
 # After it: in NinjaTrader, Control Center > New > NinjaScript Editor > press F5 (once). ninjatrader\SETUP.md "No-chart mode".
 $ErrorActionPreference = 'Stop'
+trap { Write-Host " [FIX] A file could not be copied ($($_.Exception.Message)). Close NinjaTrader's NinjaScript Editor, pause OneDrive if it is syncing, then run this again." -ForegroundColor Red; exit 1 }
 $root = Split-Path -Parent $PSScriptRoot
 $docs = [Environment]::GetFolderPath('MyDocuments')
 $nt = Join-Path $docs 'NinjaTrader 8'

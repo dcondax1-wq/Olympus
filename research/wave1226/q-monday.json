@@ -1,0 +1,97 @@
+{
+ "lane": "q-monday",
+ "done": true,
+ "summary": "Monday 12-28 rehearsed in simulation, 36 ways: up by 3:39 PM all five accounts get their keep-alive. On today's engine 29 of 36 end well; the 7 bad ones all start too late or come back late, and the proposed patch (not landed) makes it 36 of 36 on a temporary copy.",
+ "items": [
+  {
+   "t": "Rehearsal of the whole Monday: the real bot code, a pretend NinjaTrader, five accounts, 36 ways it can go. No real orders",
+   "k": "new",
+   "p": "tools/rehearse_monday.py"
+  },
+  {
+   "t": "Up in time (8:00, 11:00, 3:15, 3:32 PM): 5 of 5 kept alive, one trade at a time, nothing left open, no strategy trade",
+   "k": "test",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "Latest safe time: in the slowest market all five still fit when the bot is up at 3:39 PM; at 3:40 PM the last one is missed",
+   "k": "result",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "Bot up at 3:46 PM: the 50K (last day Tuesday) goes first and the Rapid EOD 25K (last day Monday) gets no trade. Patch written, not landed",
+   "k": "found",
+   "p": "engine/keepalive.py"
+  },
+  {
+   "t": "Time runs out, or the bot comes up at 3:50 PM: no phone message says which account got no trade, though a hand trade is possible until 4:05 PM. Patch written, not landed",
+   "k": "found",
+   "p": "engine/keepalive.py"
+  },
+  {
+   "t": "The end-of-day line counts the paused bot's practice trade as real ('Trades: 1, P&L $-221', nothing was traded). Patch written, not landed",
+   "k": "found",
+   "p": "engine/live.py"
+  },
+  {
+   "t": "Patched temporary copy: 36 of 36 end as they should; keep-alive tests 124 of 124 and pause tests 34 of 34 there. An unpatched copy gives the same result as the real code in the 3 cases compared",
+   "k": "test",
+   "p": "research/wave26/q-monday/patched.json"
+  },
+  {
+   "t": "Monday's checklist named BOTS_BACK.bat for a silent PC; that leaves the bot unarmed, so no keep-alive. After planned days off it now names START_BOT.bat",
+   "k": "fix",
+   "p": "tools/run_everything.py"
+  },
+  {
+   "t": "One account refused, ignored, very slow or missing in NinjaTrader: the others are kept alive and he is told which one is not",
+   "k": "test",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "Not armed, pause without the keep-alive permission, prices frozen, no connection, flatten or kill: 0 of 5, and he is told for all five. Not armed is told at 3:20 PM",
+   "k": "test",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "Connection lost or PC restarted with a trade open (back in 4 minutes): 5 of 5, no double order",
+   "k": "test",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "A position he holds by hand is never hedged: the other accounts trade the same side",
+   "k": "test",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "Power cut at 3:35 PM and the PC stays off: 1 of 5, and the PC cannot tell him",
+   "k": "found",
+   "p": "research/wave26/q-monday/as-is.json"
+  },
+  {
+   "t": "Five keep-alives cost, on 247 recorded days: average -$19, 90 in 100 between -$74 and +$48, worst -$114.50. 36 in 100 trades hit the stop (about -$22), so the phone's 'about -$2.40' reads too low",
+   "k": "result",
+   "p": "NQ 1-minute bars 15:33-15:43 ET, 2025-12-29 to 2026-12-22, stop first when a minute touches both"
+  },
+  {
+   "t": "After Monday the next keep-alive is Thu 12-31 at 3:33 PM, last day Mon 01-04. No big news near Monday's window",
+   "k": "result",
+   "p": "tests/test_w26_q_monday.py"
+  },
+  {
+   "t": "Test, about 25 seconds: records the late-start problem on today's engine and switches to the good ending once the patch lands",
+   "k": "new",
+   "p": "tests/test_w26_q_monday.py"
+  }
+ ],
+ "wire": [
+  "research/wave26/q-monday/engine.patch: the account with the oldest last trade goes first; a missed keep-alive is told by phone. Live bot code: needs the lead's review, after hours and flat only",
+  "research/wave26/q-monday/engine-live-wording.patch: the end-of-day line says '0 real trades' while LIT is paused. Live bot code: needs the lead's review, after hours and flat only"
+ ],
+ "left": [
+  "Until the patch lands, Monday: START_BOT.bat with his phrase by 2:45 PM (log-in, price and start-up waits can add up to about 32 minutes), up by 3:15 PM, never later than 3:39 PM.",
+  "Watch 3:33 to 3:50 PM: five 'Keep-alive ... closed' messages. An account without one by 3:50 PM needs 1 MNQ in and out by hand before 4:05 PM, ATLAS 25K and Rapid EOD 25K first (last day Monday; the other three have Tuesday).",
+  "Jarvis answers and its fix-it card still name BOTS_BACK.bat for a silent PC (jarvis/answers.js, jarvis/fixit.js); other pages say START_BOT.bat. Not changed here.",
+  "Not proven: his real PC, log-in and MFFU connection, and whether NinjaTrader's stop and target survive a dead PC. Simulation only; prices are Mon 12-21 moved one week."
+ ]
+}

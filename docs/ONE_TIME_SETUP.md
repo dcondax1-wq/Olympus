@@ -10,10 +10,10 @@ After this the Surface stays awake, restarts by itself, updates itself, and your
 Start menu, type `powershell`, Enter. Paste this line, Enter (it finds the bot folder, gets the new version, starts the setup):
 
 ```powershell
-$d = (Get-ScheduledTask LiquidityEngine -EA 0).Actions.WorkingDirectory; if (-not $d) { $d = (Get-ChildItem $HOME -Filter server.py -Recurse -Depth 4 -EA 0 | ? { Test-Path "$($_.DirectoryName)\engine\ninjatrader.py" } | select -First 1).DirectoryName }; cd $d; git checkout main; git pull --ff-only origin main; .\ONE_TIME_SETUP.bat
+$d = (Get-ScheduledTask LiquidityEngine -EA 0).Actions.WorkingDirectory; if (-not $d) { $d = (Get-ChildItem $HOME -Filter server.py -Recurse -Depth 4 -EA 0 | ? { Test-Path "$($_.DirectoryName)\engine\ninjatrader.py" } | select -First 1).DirectoryName }; cd $d; .\tools\bat\ONE_TIME_SETUP.bat
 ```
 
-Already in the bot folder? The short one: `git checkout main; git pull --ff-only origin main; .\ONE_TIME_SETUP.bat`
+Already in the bot folder? The short one: `.\tools\bat\ONE_TIME_SETUP.bat`
 
 Next time, just double-click `tools/bat/ONE_TIME_SETUP.bat` in the bot folder.
 
@@ -21,7 +21,7 @@ Next time, just double-click `tools/bat/ONE_TIME_SETUP.bat` in the bot folder.
 
 | Step | What |
 |---|---|
-| a | stops the bot, `git pull` (main), `pip install` |
+| a | stops the bot, gets the new version, `pip install` |
 | b | power: never sleep or hibernate on AC, lid close = nothing, USB suspend off |
 | c | Windows Update: paused 5 weeks, active hours 00:00-18:00 ET, no restart while signed in |
 | d | at logon: the bot, the 5-minute helper, NinjaTrader |

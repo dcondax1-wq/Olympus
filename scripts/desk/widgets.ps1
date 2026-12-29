@@ -121,7 +121,7 @@ foreach ($k in @('next', 'board')) { $f = Join-Path $Here ($k + '.json'); if (Te
 $t0 = Get-Date
 while ($true) {                                             # when Windows restarts its desktop the layer goes with it: draw it again
     $script:W = [Windows.Markup.XamlReader]::Load((New-Object System.Xml.XmlNodeReader ([xml]$Xaml))); $script:Pl = ''; $script:N = 0; $script:SongKey = ''
-    $frame = New-Object System.Windows.Threading.DispatcherFrame; $script:W.Add_Closed({ $frame.Continue = $false }); Show-Data; Place; $script:W.Show()
+    $frame = New-Object System.Windows.Threading.DispatcherFrame; $script:W.Add_Closed({ $frame.Continue = $false }); try { Show-Data } catch { }; Place; $script:W.Show()
     $h = (New-Object System.Windows.Interop.WindowInteropHelper $script:W).Handle; [DeskWin]::Pin($h)
     $hook = [Delegate]::CreateDelegate([System.Windows.Interop.HwndSourceHook], [DeskWin].GetMethod('Hook')); [System.Windows.Interop.HwndSource]::FromHwnd($h).AddHook($hook)
     $tm = New-Object System.Windows.Threading.DispatcherTimer; $tm.Interval = [TimeSpan]::FromSeconds(1); $tm.Add_Tick({ try { Tick } catch { }; if ($Once -and ((Get-Date) - $t0).TotalSeconds -gt $Once) { $script:W.Close() } }); Tick; $tm.Start()

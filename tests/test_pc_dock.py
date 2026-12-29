@@ -343,6 +343,55 @@ def redteam_checks(tmp):
           [p3, p4])
 
 
+def public_repo_checks(tmp):
+    """2026-12-26: the day's trades and fills never go to a repo a stranger can read. Real push() and run(), GitHub's answer faked."""
+    gh = "https://github.com/someone/somerepo"
+
+    class NoGit:                                     # any git call on a blocked push = a failed test
+        git_dir = tmp
+
+        def run(self, *a, **k):
+            raise AssertionError("git was called")
+    asked = []
+
+    def says(code):
+        def fn(u):
+            asked.append(u)
+            if isinstance(code, Exception):
+                raise code
+            return code
+        return fn
+    root, nt = make_pc(os.path.join(tmp, "pub"))
+    days_dir = os.path.join(tmp, "pubdays")
+    D.write_local(DAY, {"manifest.json": b"{}"}, days_dir)
+    r = D.push(days_dir, gh, now=ts(DAY, 17, 10), g=NoGit(), status_fn=says(200))
+    check("public repo: refused before any git call", r.get("blocked") == "public" and not r.get("ok"), r)
+    check("public repo: GitHub is asked about that exact repo", asked == ["https://api.github.com/repos/someone/somerepo"], asked)
+    bad = {str(c): D.push(days_dir, gh, now=ts(DAY, 17, 10), g=NoGit(), status_fn=says(c)).get("blocked")
+           for c in (301, 401, 403, 429, 500, OSError("no network"))}
+    check("no clear answer (limit, error, offline) = no push", set(bad.values()) == {"unknown"}, bad)
+    never = says(AssertionError("asked"))
+    odd = [D.push_block(u, never)[0] for u in ("https://example.com/a/b", "https://github.com.evil.com/a/b", "git@host:a/b", "")]
+    check("a place that is not GitHub or a folder here = no push", odd == ["unknown"] * 4, odd)
+    forms = [D.push_block(u, says(200))[0] for u in (gh, gh + ".git", gh + "/", "https://tok@github.com/a/b.git",
+                                                    "git@github.com:a/b.git", "ssh://git@github.com/a/b")]
+    check("every way to write a GitHub address is checked", forms == ["public"] * 6, forms)
+    check("a private repo (404 to a stranger) and a local folder may get it",
+          D.push_block(gh, says(404)) == (None, "") and D.push_block(tmp, never) == (None, ""))
+    work = os.path.join(tmp, "pubwork")
+    out = D.run(day=DAY, now=ts(DAY, 17, 10), root=root, work=work, folder=nt, url=gh, git_dir=os.path.join(tmp, "pub.git"),
+                status_fn=says(200))
+    st = D.dp._read_json(os.path.join(work, "state.json"), {}) or {}
+    check("the night run still packs the day on the PC, sends nothing and does not retry all night",
+          out["pushed"].get("blocked") == "public" and os.path.exists(os.path.join(work, "days", DAY, "manifest.json"))
+          and not os.path.exists(os.path.join(tmp, "pub.git")) and not D.due(ts(DAY, 17, 20), st)[0]
+          and "public" in str(st.get("last_error")), [out, st])
+    out = D.run(day=DAY, now=ts(DAY, 17, 10), root=root, work=os.path.join(tmp, "pubw2"), folder=nt, url=gh,
+                git_dir=os.path.join(tmp, "pub2.git"), status_fn=says(503))
+    st = D.dp._read_json(os.path.join(tmp, "pubw2", "state.json"), {}) or {}
+    check("no answer from GitHub: tried again later", D.due(ts(DAY, 17, 20), st)[0] and st.get("fails") == 1, st)
+
+
 def main() -> int:
     tmp = tempfile.mkdtemp(prefix="pcdock_")
     try:
@@ -352,6 +401,7 @@ def main() -> int:
         reader_checks(tmp, bare)
         hook_checks(tmp)
         redteam_checks(tmp)
+        public_repo_checks(tmp)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     n, ok = len(RES), sum(RES)

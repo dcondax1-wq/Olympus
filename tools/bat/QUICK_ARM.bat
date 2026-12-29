@@ -50,12 +50,12 @@ goto :end
 
 :nozip
 echo.
-echo  [FIX] No code zip (OLYMPUS_BACKUP_...zip) was found in Downloads or on the Desktop. Download the zip and its .sha256.txt into Downloads, then double-click SETUP_EVERYTHING.bat again. If it still fails, send a photo of this window.
+echo  [FIX] No code zip (OLYMPUS_BACKUP_...zip) was found in Downloads or on the Desktop. Download the zip and its .sha256.txt into Downloads, then double-click QUICK_ARM.bat again. If it still fails, send a photo of this window.
 goto :end
 
 :oldzip
 echo.
-echo  [FIX] The newest code zip in Downloads is too old or damaged (no setup script in it). Download the newest zip and its .sha256.txt into Downloads, then double-click SETUP_EVERYTHING.bat again. If it still fails, send a photo of this window.
+echo  [FIX] The newest code zip in Downloads is too old or damaged (no setup script in it). Download the newest zip and its .sha256.txt into Downloads, then double-click QUICK_ARM.bat again. If it still fails, send a photo of this window.
 goto :end
 
 :nops

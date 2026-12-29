@@ -501,9 +501,9 @@ function Show-Child([string]$T) {
     # live_link.ps1's lines, in THIS window's words (Enter here tries again; no other file to open)
     if ($script:HideRest) { return }
     if ($T -match 'YOUR LIVE DASHBOARD') { $script:HideRest = $true; return }   # its own card: the big box below replaces it
-    $t = $T -replace 'double-click LIVE_LINK\.bat again', 'press Enter in this window to try again'
+    $t = $T -replace 'double-click (tools\\bat\\)?LIVE_LINK\.bat again', 'press Enter in this window to try again'
     $t = $t -replace 'run this again', 'press Enter in this window to try again'
-    $t = $t -replace 'BOTS_BACK\.bat starts it', 'Step 3 below starts it'
+    $t = $t -replace '(tools\\bat\\)?BOTS_BACK\.bat starts it', 'Step 3 below starts it'
     $t = $t -replace 'take a photo of this window and send it to Claude', 'send a photo of this window to Claude'
     $c = 'Gray'
     if ($t -match '\[OK\]') { $c = 'Green' } elseif ($t -match '\[FIX\]') { $c = 'Red' } elseif ($t -match '\[SKIP\]') { $c = 'Yellow' }
@@ -896,6 +896,9 @@ if ($env:LE_SE_QUICK -eq '1') {
         if ($LASTEXITCODE -eq 0) {
             Say 'OK' "Your dashboard site updates itself now: $NetlifySite.netlify.app gets this PC's newest numbers (at most once a day)."
             $script:S1c = 'on: the dashboard site updates itself'
+        } elseif ($LASTEXITCODE -eq 3) {
+            Say 'SKIP' 'The dashboard site updates itself from now on, but this first try did not work (the lines above say why): the PC tries again by itself.'
+            $script:S1c = 'on, but the first publish did not work yet'
         } else {
             Say 'SKIP' 'The publish task was not set up (the lines above say why): double-click tools\bat\PUBLISH_NQ.bat once, or SETUP_EVERYTHING.bat again.'
             $script:S1c = 'not on yet: the publish task was not set up'

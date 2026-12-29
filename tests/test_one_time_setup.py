@@ -81,7 +81,7 @@ def main() -> int:
 
     # ------------------------------------------------------------------ every step present, in order
     marks = [
-        ("a stop", "stop_bot.ps1"), ("a pull", "git pull --ff-only origin main"), ("a pip", "pip install -r requirements.txt"),
+        ("a stop", "stop_bot.ps1"), ("a pull", "-m engine.autoupdate --pull"), ("a pip", "pip install -r requirements.txt"),
         ("b power", "standby-timeout-ac"), ("c update", "PauseUpdatesExpiryTime"),
         ("d bot task", "install_autostart.ps1"), ("d ops task", "install_ops_task.ps1"), ("d NinjaTrader", "Find-NinjaTrader"),
         ("e shortcuts", "make_shortcuts.ps1"), ("f autoupdate", "-m engine.autoupdate --enable"),
@@ -141,14 +141,14 @@ def main() -> int:
     check("NinjaTrader: found (process, Program Files, uninstall keys), Startup shortcut, started if not running; 3 clicks printed",
           "Get-Process -Name NinjaTrader" in ps and "NinjaTrader 8\\bin\\NinjaTrader.exe" in ps and "Uninstall" in ps
           and "GetFolderPath('Startup')" in ps and "Connect on startup" in ps)
-    check("branch: switches to main only without local changes, else explains", "git status --porcelain --untracked-files=no" in ps
-          and "git checkout main" in ps and "files changed by hand" in ps)
+    check("update: through engine.autoupdate (--source-status, --pull, --connect), never a git pull / checkout of its own",
+          "engine.autoupdate --source-status" in ps and "engine.autoupdate --connect --port $Port" in ps and not re.search(r"& git (pull|checkout|fetch|reset)", ps))
     check("trade open / trading time: asks before stopping (ops_checks --update-guard)", "--update-guard" in ps)
     check("Autologon: printed steps, no password stored by the script", "Autologon64.exe" in ps and "DefaultPassword" not in ps
           and "Winlogon" not in ps)
 
     # ------------------------------------------------------------------ docs
-    check("docs: the one-liner does git pull and runs tools/bat/ONE_TIME_SETUP.bat", re.search(r"git pull --ff-only origin main; \.\\ONE_TIME_SETUP\.bat", doc)
+    check("docs: the one-liner runs tools\\bat\\ONE_TIME_SETUP.bat (it updates by itself), no git line of its own", doc.count("; .\\tools\\bat\\ONE_TIME_SETUP.bat") == 1 and "git pull" not in doc
           and "Get-ScheduledTask LiquidityEngine" in doc)
     check("docs: UAC Yes, hidden phrase, Enter = Sim101, NinjaTrader 3 clicks, Autologon, Chrome Remote Desktop",
           all(x in doc for x in ("Yes", "hidden", "Sim101", "Connect on startup", "Autologon", "remotedesktop.google.com")))

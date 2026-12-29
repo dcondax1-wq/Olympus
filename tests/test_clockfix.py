@@ -140,7 +140,7 @@ def main():
     for p in ("FIX_CLOCK.bat", "tools/bat/FIX_CLOCK_OFF.bat"):
         t = raw(p).decode()
         check(f"e2. {p}: detects non-admin and says it in plain words (never silent)",
-              "net.exe\" session" in t and 'right-click' in t and "Run as administrator" in t and t.count("pause") == 1, p)
+              "fltmc.exe\"" in t and 'right-click' in t and "Run as administrator" in t and t.count("pause") == 1, p)
     t = raw("scripts/fix_clock.ps1").decode()
     need = ["w32time", "Automatic", "time.cloudflare.com,0x9", "time.windows.com,0x9", "pool.ntp.org,0x9", "SpecialPollInterval", "900",
             "MaxPosPhaseCorrection", "MaxNegPhaseCorrection", "$MaxStep = 3600", "Type", "NTP", "/resync /force", "OlympusClock", "SYSTEM",
@@ -178,9 +178,9 @@ def main():
         b_ = raw(p).decode()
         lines = [ln.strip() for ln in b_.splitlines() if ln.strip() and not ln.strip().lower().startswith(("rem", "echo", ":", "@echo"))]
         bare = [ln for ln in lines if _re.match(r"(?i)(powershell|net|where|w32tm|schtasks|sc)(\.exe)?\b", ln)]
-        check(f"f8. {p}: elevated, so PowerShell and net are run by full System32 path (a planted powershell.exe in the bot folder never runs)",
+        check(f"f8. {p}: elevated, so PowerShell and fltmc are run by full System32 path (a planted powershell.exe in the bot folder never runs)",
               not bare and "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" in b_
-              and '"%SystemRoot%\\System32\\net.exe" session' in b_ and '"%PS%" -NoProfile' in b_, bare)
+              and '"%SystemRoot%\\System32\\fltmc.exe"' in b_ and '"%PS%" -NoProfile' in b_, bare)
     check("f9. non-admin: both .bat stop at the admin check before PowerShell runs",
           all(raw(p).decode().index("goto :noadmin") < raw(p).decode().index('"%PS%" -NoProfile') for p in ("FIX_CLOCK.bat", "tools/bat/FIX_CLOCK_OFF.bat")), "")
     check("f10. the ps1 exits before any change when not admin", t.index("Test-Admin") < t.index("Set-ItemProperty")

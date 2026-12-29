@@ -21,7 +21,10 @@ goto :end
 
 :elevate
 echo  Asking Windows for Administrator (click Yes)...
-powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+rem the path and the arguments go over in variables: an apostrophe in a folder name cannot break them, and --undo is kept
+set "LE_SELF=%~f0"
+set "LE_ARGS=%*"
+powershell -NoProfile -Command "$a = @{ FilePath = $env:LE_SELF; ErrorAction = 'Stop' }; if ($env:LE_ARGS) { $a.ArgumentList = $env:LE_ARGS }; try { Start-Process @a -Verb RunAs } catch { exit 1 }"
 if errorlevel 1 goto :noadmin
 endlocal
 exit /b 0

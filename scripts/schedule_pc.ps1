@@ -49,7 +49,7 @@ function Convert-EtToLocal([string]$hhmm) {
 if ($Uninstall) {
     foreach ($t in @($WakeTask, $SleepTask)) {
         if (Get-ScheduledTask -TaskName $t -ErrorAction SilentlyContinue) {
-            if ($DryRun) { Write-Host "would remove task $t" } else { Unregister-ScheduledTask -TaskName $t -Confirm:$false; Write-Host "removed task $t" }
+            if ($DryRun) { Write-Host "would remove task $t" } else { try { Unregister-ScheduledTask -TaskName $t -Confirm:$false -ErrorAction Stop; Write-Host "removed task $t" } catch { Write-Host "[FIX] Windows did not remove the task ${t}: run this as Administrator" -ForegroundColor Red; $script:Left = 1 } }
         } else { Write-Host "task $t not present" }
     }
     exit 0
@@ -80,7 +80,8 @@ $wakeTrig = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $wakeLocal
 $sleepTrig = New-ScheduledTaskTrigger -Weekly -DaysOfWeek $days -At $sleepLocal
 $wakeSet = New-ScheduledTaskSettingsSet -WakeToRun -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 30) -MultipleInstances IgnoreNew
-$sleepSet = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable `
+# no -StartWhenAvailable here: a PC that was off at sleep time and is switched on later must not hibernate under your hands
+$sleepSet = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries `
     -ExecutionTimeLimit (New-TimeSpan -Hours 2) -MultipleInstances IgnoreNew
 $principal = New-ScheduledTaskPrincipal -UserId $User -LogonType Interactive -RunLevel Limited
 $stamp = Get-Date -Format 'yyyy-MM-dd HH:mm'
@@ -110,8 +111,12 @@ if ($isAdmin) {
 
 foreach ($pair in @(@($WakeTask, $wakeTaskObj), @($SleepTask, $sleepTaskObj))) {
     $name, $obj = $pair
-    if (Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue) { Unregister-ScheduledTask -TaskName $name -Confirm:$false }
-    Register-ScheduledTask -TaskName $name -InputObject $obj | Out-Null
+    try { Register-ScheduledTask -TaskName $name -InputObject $obj -Force -ErrorAction Stop | Out-Null }
+    catch {
+        Write-Host "[FIX] could not create the task ${name}: $($_.Exception.Message)"
+        Write-Host "      Right-click PowerShell > Run as administrator and run this script again. The PC does NOT sleep or wake by itself until then."
+        exit 1
+    }
     $t = Get-ScheduledTask -TaskName $name
     Write-Host ("Task {0,-22} {1}" -f $name, $t.State)
 }

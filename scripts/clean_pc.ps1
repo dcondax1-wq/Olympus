@@ -210,14 +210,14 @@ function Restore-ProtectedStartup {
 function Set-StartupOff([string]$ApprovedKey, [string]$ValueName) {
     if ($DryRun) { return $true }
     try {
-        if (-not (Test-Path $ApprovedKey)) { New-Item -Path $ApprovedKey -Force | Out-Null }
-        New-ItemProperty -Path $ApprovedKey -Name $ValueName -PropertyType Binary -Value (Disabled-Bytes) -Force | Out-Null
+        if (-not (Test-Path $ApprovedKey)) { New-Item -Path $ApprovedKey -Force -ErrorAction Stop | Out-Null }
+        New-ItemProperty -Path $ApprovedKey -Name $ValueName -PropertyType Binary -Value (Disabled-Bytes) -Force -ErrorAction Stop | Out-Null
         return $true
     } catch { return $false }
 }
 function Set-Reg([string]$Key, [string]$Name, $Value, [string]$Type = 'DWord') {
     if ($DryRun) { return $true }
-    try { if (-not (Test-Path $Key)) { New-Item -Path $Key -Force | Out-Null }; New-ItemProperty -Path $Key -Name $Name -Value $Value -PropertyType $Type -Force | Out-Null; return $true } catch { return $false }
+    try { if (-not (Test-Path $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }; New-ItemProperty -Path $Key -Name $Name -Value $Value -PropertyType $Type -Force -ErrorAction Stop | Out-Null; return $true } catch { return $false }
 }
 function Remove-Old([string]$Dir, [int]$Days, [string]$Filter = '*') {
     $n = 0; $bytes = 0
@@ -436,14 +436,14 @@ function Copy-PcKit {
     try {
         $base = $env:OneDrive; if (-not $base -or -not (Test-Path -LiteralPath $base)) { $base = [Environment]::GetFolderPath('Desktop') }
         $kit = Join-Path $base 'PC_KIT'; $ks = Join-Path $kit 'scripts'
-        if (-not (Test-Path -LiteralPath $ks)) { New-Item -ItemType Directory -Path $ks -Force | Out-Null }
-        Copy-Item -LiteralPath (Join-Path $Root 'tools\bat\CLEAN_PC.bat') -Destination $kit -Force
-        Copy-Item -LiteralPath $PSCommandPath -Destination $ks -Force
-        foreach ($x in @('pc_tune.ps1', 'pc_keeper.ps1')) { $src = Join-Path $PSScriptRoot $x; if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $ks -Force } }
-        $ub = Join-Path $Root 'tools\bat\UNDO_PC_TUNE.bat'; if (Test-Path -LiteralPath $ub) { Copy-Item -LiteralPath $ub -Destination $kit -Force }
-        $sb = Join-Path $Root 'tools\bat\CLEAN_STORAGE.bat'; if (Test-Path -LiteralPath $sb) { Copy-Item -LiteralPath $sb -Destination $kit -Force }
-        $ss = Join-Path $PSScriptRoot 'clean_storage.ps1'; if (Test-Path -LiteralPath $ss) { Copy-Item -LiteralPath $ss -Destination $ks -Force }
-        Say 'OK' "Cleaner for your main PC: $kit (on the main PC double-click tools\bat\CLEAN_PC.bat in it)"
+        if (-not (Test-Path -LiteralPath $ks)) { New-Item -ItemType Directory -Path $ks -Force -ErrorAction Stop | Out-Null }
+        Copy-Item -LiteralPath (Join-Path $Root 'tools\bat\CLEAN_PC.bat') -Destination $kit -Force -ErrorAction Stop
+        Copy-Item -LiteralPath $PSCommandPath -Destination $ks -Force -ErrorAction Stop
+        foreach ($x in @('pc_tune.ps1', 'pc_keeper.ps1')) { $src = Join-Path $PSScriptRoot $x; if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination $ks -Force -ErrorAction Stop } }
+        $ub = Join-Path $Root 'tools\bat\UNDO_PC_TUNE.bat'; if (Test-Path -LiteralPath $ub) { Copy-Item -LiteralPath $ub -Destination $kit -Force -ErrorAction Stop }
+        $sb = Join-Path $Root 'tools\bat\CLEAN_STORAGE.bat'; if (Test-Path -LiteralPath $sb) { Copy-Item -LiteralPath $sb -Destination $kit -Force -ErrorAction Stop }
+        $ss = Join-Path $PSScriptRoot 'clean_storage.ps1'; if (Test-Path -LiteralPath $ss) { Copy-Item -LiteralPath $ss -Destination $ks -Force -ErrorAction Stop }
+        Say 'OK' "Cleaner for your main PC: $kit (on the main PC double-click CLEAN_PC.bat in it)"
     } catch { Say 'SKIP' "PC_KIT not copied: $($_.Exception.Message)" }
 }
 
