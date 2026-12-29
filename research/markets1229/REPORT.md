@@ -45,7 +45,7 @@ Why only rough: currencies are Fed noon rates plus interest, the note is worked 
 | Profit bookkeeping | same to the cent as a second, simple count |
 | No peeking | cutting off the last 400 days changes no earlier position |
 
-`python -X utf8 -m tests.test_markets1229`: 50 of 50, about a minute.
+`python -X utf8 -m tests.test_markets1229`: 55 of 55, about a minute.
 
 ## What rolls do to the numbers
 A B-ADJ file moves all older prices by the gap at every roll. Day-to-day changes stay right, old price levels do not (they can go below zero), so percent returns from such a file are wrong. Everything here is counted in dollars per contract from price changes. Without B-ADJ every roll is a false jump: holding gas from 1994 to 2024 looks like -$0.47 a unit and was really **-$27.40**. Such a file gets no verdict.
@@ -58,6 +58,12 @@ A B-ADJ file moves all older prices by the gap at every roll. Day-to-day changes
 | World Bank Pink Sheet, CC BY 4.0 | monthly averages of gold, copper, corn, soybeans | recognising files only: averages make false trends |
 | LBMA gold price | needs a licence | not used |
 | Free daily futures for gold, copper, grains, notes | no properly licensed free source found in a short search; CME's own site did not answer from here | the owner's export stays necessary |
+
+## A second road to the files: Databento (not approved, nothing requested)
+`databento_request.json` has the exact order. By their public prices: daily bars for the ten markets about **$1**, plus gold and crude by the minute from 2021 about **$16**, together with NQ / ES days about **$17** of the $125 credit. The importer reads their files (raw prices; it takes the rolls out itself, tested to the cent). **Catch: their terms forbid passing on the data "or other information derived from the same".** This repo and the site are public, so results from it stay on the machine and are never committed. The right to use the files also ends if the account is closed.
+
+## Back-adjusted prices and our own Nasdaq history
+The slow test sizes and signals from dollar changes only, the day test from points within the day, so the shifted old price levels (also in our NQ file) do not touch them. No percent return is taken anywhere. TradingView: **B-ADJ on**. Files with it off are recognised and get no verdict; both together are used to check each other.
 
 ## Weak points, worst first
 1. **The test can miss a real but modest edge.** On made-up markets with a true Sharpe near 0.3 it says PASS only 1 time in 5; near 0.9, 9 times in 10. A WEAK result will mean "not shown", not "proven dead".

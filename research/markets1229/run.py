@@ -83,6 +83,8 @@ def run(paths, out=None, quick=False, use_own=True, pool=True, log=print):
     for x in lines or ["NOTHING TO TEST: no usable price file"]: log("  " + x)
     log("  Paper only. Past prices, no promise. Nothing was switched on.")
     res["verdict"] = lines
+    if X["private"] and out:                 # Databento's terms: nothing derived from their data may be passed on, and this repo is public
+        out = os.path.join(HERE, "_work", "private", os.path.basename(out)); log("  Databento data was used: the numbers stay on this machine (their terms), do not commit or publish them")
     if out:
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True); json.dump(res, open(out, "w", encoding="utf-8"), indent=1, default=float); log(f"  numbers: {os.path.relpath(out, ROOT)}")
     return res

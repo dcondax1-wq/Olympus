@@ -18,6 +18,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 for p in (ROOT, os.path.join(ROOT, "research", "markets1229")):
     if p not in sys.path: sys.path.insert(0, p)
 import day as D  # noqa: E402
+import db as DB  # noqa: E402
 import imp as I  # noqa: E402
 import run as RUN  # noqa: E402
 import trend as T  # noqa: E402
@@ -65,6 +66,19 @@ def tv(f, path, how="unix", vol=True, extra=False):
     x.to_csv(path, index=False); return path
 
 
+def dbento(k, how="cont", ints=False, seed=1, skip=0):
+    """One Databento day CSV made from a raw / adjusted pair: (table, the adjusted closes it must give back)."""
+    raw, adj = pair(k, seed); g = (adj["close"] - raw["close"]).round(9); step = g.shift(1) - g; seg = (step.fillna(0).abs() > 1e-9).cumsum().to_numpy(); n = seg.max() + 1
+    lvl = g.groupby(seg).first().to_numpy(); d = raw.index; T_ = []; code = lambda s: f"{k}{DB.MONTHS[(s + 2) % 12]}{(2005 + (s + 2) // 12) % 10}"
+    for s in range(n):                                                   # contract s trades from 60 days before it is held until 3 days after
+        i = np.flatnonzero(seg == s); a = np.arange(max(0, i[0] - 60 * (how != "cont") - 1), min(len(d), i[-1] + 1 + 3 * (how != "cont"))); a = a if s % 40 or not skip or s == 0 else a[a >= i[0]]
+        q = adj.iloc[a][["open", "high", "low", "close"]] - lvl[s]; q["volume"] = np.where(seg[a] == s, 9000, 500) if how == "cont" else np.where(a < i[0] - 1, 500, np.where(a <= i[-1] - 1, 9000, 1000)); q["iid"] = 1000 + s
+        q["symbol"] = np.where(seg[a] == s, f"{k}.n.0", f"{k}.n.1") if how == "cont" else code(s); T_.append(q)
+    x = pd.concat(T_).sort_index(kind="stable"); u = x.index.as_unit("ns"); y = pd.DataFrame({"ts_event": u.asi8 if ints else u.strftime("%Y-%m-%dT00:00:00.000000000Z"), "rtype": 35, "publisher_id": 1, "instrument_id": x["iid"].to_numpy()})
+    for c in ("open", "high", "low", "close"): y[c] = (x[c].to_numpy() * 1e9).round().astype("int64") if ints else x[c].round(9).to_numpy()
+    y["volume"] = x["volume"].to_numpy(); y["symbol"] = x["symbol"].to_numpy(); return y, adj["close"]
+
+
 def main():
     tmp = tempfile.mkdtemp(prefix="mk1229-"); n = [0]
 
@@ -105,6 +119,17 @@ def main():
         X = imp(("MCL ##-##.Last.txt", lambda p: SN.write_nt(b, p, "America/Chicago", .10))); ok(not X["minute"] and "wrong instrument" in txt(X), "gold bars under crude's name are refused")
         X = imp(("CME_MINI_NQ1!, 1D.csv", lambda p: shutil.copy(os.path.join(ROOT, "data", "NQ_1d.csv"), p)), ("CME_MINI_ES1!, 1D.csv", lambda p: shutil.copy(os.path.join(ROOT, "data", "ES_1d.csv"), p)), ("CME_MINI_MNQ1!, 5.csv", lambda p: shutil.copy(os.path.join(ROOT, "data", "tv_mnq_5m_2026-10-16.csv"), p)))
         ok(X["adjusted"]["NQ"] == "adjusted" and len(X["daily"]["NQ"]) == len(RUN.own("NQ")) and "NQ" in X["minute"] and "ES" in X["daily"], "our own NQ / ES day files and the TradingView 5-minute file load")
+        # Databento: raw prices, our own rolls
+        def near(X, k, c): z = X["daily"].get(k); return z is not None and X["adjusted"][k] == "adjusted" and len(z) == len(c) and np.allclose(z["close"], c, atol=1.5 * BY[k].tick * 1e-3)
+        A, B = [dbento(k) for k in ("GC", "ZS")], dbento("NG", ints=True); X = imp(("glbx-mdp3-20050103-20261224.ohlcv-1d.csv", lambda p: pd.concat([A[0][0], A[1][0]]).to_csv(p, index=False)), ("glbx-b.ohlcv-1d.csv", lambda p: B[0].to_csv(p, index=False)))
+        ok(near(X, "GC", A[0][1]) and near(X, "ZS", A[1][1]) and near(X, "NG", B[1]) and X["private"], "Databento, endless symbols, several markets in a file, text and whole-number prices: rolls taken out to the cent")
+        y, c = dbento("GC", "raw"); y = pd.concat([y, y.iloc[:50].assign(symbol="GCZ5-GCG6")]); X = imp(("db.csv", lambda p: y.to_csv(p, index=False))); z = X["daily"]["GC"]["close"]; i = z.index.intersection(c.index)
+        ok("spreads" in txt(X) and len(i) == len(c) and float(np.abs(z.diff() - c.diff()).max()) < 1e-6, "Databento, single contracts: rolled by volume, every daily change right, spreads skipped")
+        y, _ = dbento("GC"); X = imp(("db.csv", lambda p: y[y["symbol"] == "GC.n.0"].to_csv(p, index=False))); ok("GC" not in X["daily"] and "GC.n.1" in txt(X), "Databento without the second symbol: refused, says what is missing")
+        X = imp(("x.csv.zst", lambda p: open(p, "wb").write(b"(\xb5/\xfd"))); ok("compression" in txt(X), "Databento packed file: says how to download it")
+        n2 = b[b["time"] >= 1773500000].copy(); n1 = b[b["time"] < 1773500000 // 86400 * 86400 + 86400].copy(); cutd = 1773500000 // 86400 * 86400 + 86400; n2 = b[b["time"] >= cutd - 86400 * 2].assign(**{c: lambda q, c=c: q[c] + 30. for c in ("open", "high", "low", "close")})
+        m = pd.concat([n1[n1["time"] < cutd].assign(symbol="GC.n.0", instrument_id=1), n2.assign(symbol=np.where(n2["time"] >= cutd, "GC.n.0", "GC.n.1"), instrument_id=2)]); m["ts_event"] = pd.to_datetime(m.pop("time"), unit="s").dt.strftime("%Y-%m-%dT%H:%M:%S.000000000Z")
+        X = imp(("glbx.ohlcv-1m.csv", lambda p: m.to_csv(p, index=False))); f = X["minute"]["GC"]; ok(len(f) == len(b) // 5 and np.allclose(f["close"], b["close"].to_numpy()[4::5] + 30, atol=1e-6), "Databento minutes: one roll taken out, nothing lost")
         # rolls: ignoring them must hurt, taking them out must not (same true prices, gap 0.4% a month)
         d1, d2 = (T.Panel({"GC": x}, pv={"GC": 10.}) for x in pair("GC")); ok(abs(d2.cum[-1, 0] - d1.cum[-1, 0]) > 1000, "a file with the rolls inside shows a different profit from holding (that is why it gets no verdict)")
         x = adj["close"] - 9000.; y = T.Panel({"GC": adj}), T.Panel({"GC": adj.assign(open=adj["open"] - 9000, close=x)}); ok(np.allclose(T.targets(y[0]), T.targets(y[1])), "prices below zero change nothing: only price changes are used")

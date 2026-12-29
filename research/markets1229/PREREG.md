@@ -43,3 +43,7 @@ Crude and gas: EIA daily NYMEX futures, contracts 1-4 (public domain, ends 2024-
 (e) Twins for A1 are compared before costs on both sides (same rule, same turnover).
 
 **Addendum 2 (2026-12-28 ~22:58 ET, after the rough look and the made-up files, before any real price file).** No rule, cost, span or verdict line of A or B was changed. Only the machine: the importer needs 2 (not 3) old years to call a file adjusted; parts of one chart are joined before their prices are judged; "last 10 years" and "costs x 3" are also printed.
+
+## Addendum 3 (2026-12-29, before any real market file was read)
+The importer also reads Databento files (raw contracts or endless symbols; rolls taken out by us). No rule, cost, period or pass mark changed.
+Results from such files are written to a git-ignored folder because of the seller's terms.

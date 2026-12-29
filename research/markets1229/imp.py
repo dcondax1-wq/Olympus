@@ -11,6 +11,7 @@ import zipfile
 import numpy as np
 import pandas as pd
 
+import db
 from specs import ALIAS, BY
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -34,9 +35,10 @@ def files(paths):
         elif p.lower().endswith(".zip"):
             with zipfile.ZipFile(p) as z:
                 out += [(os.path.basename(i.filename), z.read(i)) for i in z.infolist() if i.filename.lower().endswith((".csv", ".txt")) and "__MACOSX" not in i.filename
-                        and i.file_size < 3e8]
+                        and i.file_size < 2e9]
         elif p.lower().endswith((".csv", ".txt")):
             with open(p, "rb") as fh: out.append((os.path.basename(p), fh.read()))
+        elif p.lower().endswith(".zst"): out.append((os.path.basename(p), b"ZST"))
         elif os.path.exists(p): out.append((os.path.basename(p), None))
         else: out.append((os.path.basename(p), b""))
     return out
@@ -61,6 +63,7 @@ def root_of(name):
 def read(name, raw):
     """-> (kind 'tv' | 'nt' | 'ntday', frame) ; Bad with a plain reason."""
     if raw is None: raise Bad("is not a .csv or .txt file (a picture or another kind)")
+    if raw == b"ZST": raise Bad("is packed as .zst: download it again with compression 'none' or 'zip'")
     if not raw.strip(): raise Bad("is empty or was not found")
     enc = "utf-16" if raw[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8-sig"
     txt = raw.decode(enc, errors="replace"); first = txt.lstrip().split("\n", 1)[0].strip()
@@ -76,6 +79,7 @@ def read(name, raw):
     try: f = pd.read_csv(io.StringIO(txt), sep=sep)
     except (pd.errors.ParserError, pd.errors.EmptyDataError): raise Bad("is damaged (cannot be read as a table)")
     f.columns = [str(c).strip().lower() for c in f.columns]; f = f.loc[:, ~f.columns.duplicated()]
+    if db.is_db(f.columns): return "db", f
     t = next((c for c in ("time", "date", "datetime", "timestamp") if c in f), None)
     miss = [c for c in ("open", "high", "low", "close") if c not in f]
     if t is None or miss: raise Bad("has no " + ", ".join((["time"] if t is None else []) + miss) + " column: in TradingView the chart must be plain candles, then export again")
@@ -159,7 +163,7 @@ def by_price(f):
 def load(paths, work, log=print):
     """Everything dropped -> daily frames (one per market, best file wins), 5-minute frames for the day test, and the notes."""
     from importlib.util import module_from_spec, spec_from_file_location
-    notes, day, mins, nt = [], {}, {}, {}
+    notes, day, mins, nt, dbs = [], {}, {}, {}, []
 
     def note(name, text, ok=True): notes.append((ok, name, text))
     seen = set()
@@ -169,7 +173,8 @@ def load(paths, work, log=print):
         seen.add(key); k, contract, other = root_of(name)
         try:
             kind, f = read(name, raw)
-            if other: raise Bad(f"is {other}: not one of the 12 markets of this test")
+            if other and kind != "db": raise Bad(f"is {other}: not one of the 12 markets of this test")
+            if kind == "db": dbs.append((name, f)); continue
             if kind == "nt":
                 if k is None: raise Bad("is a NinjaTrader file, but its name does not say the market (keep the name NinjaTrader gives, like MGC ##-##.Last.txt)")
                 nt.setdefault(k, []).append((name, contract, raw)); continue
@@ -206,6 +211,7 @@ def load(paths, work, log=print):
         health(best, k, my.append)
         note(", ".join(n for n, *_ in L), f"{BY[k].name}: {len(best):,} days, {best.index[0].date()} to {best.index[-1].date()}, " +
              {"adjusted": "rolls already taken out (B-ADJ on)", "raw": "B-ADJ was OFF: turn it on (blue) and export again", "unclear": "cannot see whether B-ADJ was on"}[state] + ("; " + "; ".join(my) if my else ""), state != "raw")
+    if dbs: _databento(dbs, out, adjusted, mins, note)
     known = [s for s in adjusted.values() if s != "unclear"]
     for k, s in adjusted.items():
         if s == "unclear" and (k in FX or known and all(x == "adjusted" for x in known) and len(known) >= 3):
@@ -233,17 +239,50 @@ def load(paths, work, log=print):
     for k, L in mins.items():
         P = []
         for name, f in L:
-            if name != "NinjaTrader":
+            if name not in ("NinjaTrader", "Databento"):
                 f = f.dropna(subset=["time", "close"]).copy(); f["time"] = (f["time"] - pd.Timestamp("1970-01-01")) // pd.Timedelta(seconds=1)
                 y = f["close"].groupby(pd.to_datetime(f["time"], unit="s").dt.year).mean(); r = fit(y, k)
                 if r is not None and off(r, k): note(name, f"says {BY[k].name}, but its prices do not fit {BY[k].name}: wrong chart?", False); continue
                 note(name, f"{BY[k].name} by the minute from TradingView: {pd.to_datetime(f['time'].min(), unit='s').date()} to {pd.to_datetime(f['time'].max(), unit='s').date()}")
             P.append(f[["time", "open", "high", "low", "close", "volume"]])
-            if name == "NinjaTrader": break                                 # the long file wins; no mixing of two price levels
+            if name in ("NinjaTrader", "Databento"): break                                 # the long file wins; no mixing of two price levels
         if not P: continue
         f = pd.concat(P).sort_values("time").drop_duplicates("time", keep="last"); f["b"] = f["time"] // 300 * 300; g = f.groupby("b")
         M5[k] = pd.DataFrame({"time": g["b"].first(), "open": g["open"].first(), "high": g["high"].max(), "low": g["low"].min(), "close": g["close"].last(), "volume": g["volume"].sum()}).reset_index(drop=True)
-    return dict(daily=out, adjusted=adjusted, minute=M5, notes=notes)
+    return dict(daily=out, adjusted=adjusted, minute=M5, notes=notes, private=bool(dbs))
+
+
+def _databento(dbs, out, adjusted, mins, note):
+    """Databento tables (raw prices): day and minute bars per market, rolled and adjusted here (db.py). A good TradingView day file stays first."""
+    D, M_, skip = [], [], set()
+    for name, f in dbs:
+        o, s = db.table(f); skip |= set(s)
+        if not len(o): note(name, "is a Databento file without any of the 12 markets (is the symbol column there?)", False); continue
+        for (k, sym), g in o.groupby(["root", "sym"]):
+            st = g["time"].sort_values().diff().dt.total_seconds().median()
+            (D if not st < 80000 else M_).append(g)
+            if 61 < st < 80000: note(name, f"{sym}: {st / 60:.0f}-minute bars, 1-minute bars are needed", False); M_.pop()
+    if skip: note("Databento", f"{len(skip)} other symbols left out (spreads or markets we do not test), like {sorted(skip)[0]}")
+    D, M_ = (pd.concat(x).drop_duplicates(["time", "sym"], keep="last") if x else pd.DataFrame(columns=["root"]) for x in (D, M_))
+    for k in BY:
+        d, m = D[D["root"] == k], M_[M_["root"] == k]
+        try:
+            if len(d):
+                f, raw, g, miss = db.daily(d); r = fit(raw.groupby(raw.index.year).mean(), k); my = []; s = 1.
+                if r is not None:
+                    s = 10. ** round(np.log10(r)) if r > 0 else 1.; s = s if s != 1 and abs(np.log(r / s)) < .2 else 1.
+                    if s != 1: f[["open", "high", "low", "close"]] /= s; my.append(f"prices were in another unit: divided by {s:g}")
+                    if off(r / s, k): raise Bad(f"{BY[k].name}: the prices do not fit {BY[k].name}")
+                if miss > max(1, .1 * len(g)): raise Bad(f"{BY[k].name}: {miss} of {len(g)} rolls have no price of the next contract the day before. The second symbol ({k}.n.1) is needed too")
+                if miss: my.append(f"{miss} roll measured from the open")
+                health(f, k, my.append)
+                if adjusted.get(k) == "adjusted": note("Databento", f"{BY[k].name}: day bars there too, the TradingView file is used")
+                else: out[k], adjusted[k] = f, "adjusted"; note("Databento", f"{BY[k].name}: {len(f):,} days, {f.index[0].date()} to {f.index[-1].date()}, raw prices, {len(g)} rolls taken out here" + ("; " + "; ".join(my) if my else ""))
+            if len(m):
+                f, g, miss = db.minute(m, d if len(d) else None); y = f["close"].groupby(pd.to_datetime(f["time"], unit="s").dt.year).mean(); r = fit(y, k)
+                if r is not None and off(r, k): raise Bad(f"{BY[k].name} by the minute: the prices do not fit {BY[k].name}")
+                mins.setdefault(k, []).insert(0, ("Databento", f)); note("Databento", f"{BY[k].name} by the minute: {pd.to_datetime(f['time'].iloc[0], unit='s').date()} to {pd.to_datetime(f['time'].iloc[-1], unit='s').date()}, {len(g)} rolls taken out here" + (f" ({miss} measured from the open)" if miss else ""))
+        except Bad as e: note("Databento", str(e), False)
 
 
 def _parts(k, L):
