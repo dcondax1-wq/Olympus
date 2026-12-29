@@ -1,0 +1,260 @@
+{
+ "v": 1,
+ "kind": "roofing-kit",
+ "day": "2026-12-28",
+ "trade": "roofing",
+ "about": "What the owner says on the phone to a roofer. Source of the words; prices come from agency/pricebook.json and are checked by agency/roofing_kit.py. Fill {me} {agency} {number} from agency/config.json, {shop} {fact} {day} {time} on his phone only. No shop is named here.",
+ "honest": [
+  "Only say what you checked that same morning.",
+  "No clients yet: never say or hint that there are any.",
+  "Never promise calls, jobs, leads or a place on Google."
+ ],
+ "offer": {
+  "pricebook_id": "callengine",
+  "name": "Get found, get called",
+  "setup": 500,
+  "deposit": 250,
+  "launch_day": 250,
+  "monthly": 299,
+  "min_months": 3,
+  "to_try": 1397,
+  "notice_days": 30,
+  "live_days": 5,
+  "say": "$500 to start: $250 now, $250 the day it goes live. Then $299 a month, three months minimum."
+ },
+ "opener": {
+  "say": "Hi, it's {me} with {agency} here in Frederick, and this is a sales call. I build websites for roofers, so homeowners can find you and call you. Can I stop by and show you a sample on my phone, ten minutes?",
+  "then": "Stop talking. Let them answer."
+ },
+ "openers": [
+  {
+   "id": "none",
+   "label": "No website",
+   "say": "Hi, it's {me} with {agency} here in Frederick, and this is a sales call. I looked you up on my phone and found the map listing but no website. I built a sample site for roofers: can I stop by and show you, ten minutes?",
+   "check": "Search the name and the phone number this morning. Found a site? Use another opener."
+  },
+  {
+   "id": "down",
+   "label": "Dead website",
+   "say": "Hi, it's {me} with {agency} here in Frederick, and this is a sales call. I tried your website this morning and it didn't open for me. I built a sample site for roofers: can I stop by and show you, ten minutes?",
+   "check": "Open it this morning, on Wi-Fi and on cell. It opens? Do not say this."
+  },
+  {
+   "id": "weak",
+   "label": "Weak website",
+   "say": "Hi, it's {me} with {agency} here in Frederick, and this is a sales call. I opened your website on my phone and {fact}. I built a sample site for roofers: can I stop by and show you, ten minutes?",
+   "check": "See the fact yourself this morning. One fact only.",
+   "facts": [
+    {
+     "id": "phone",
+     "say": "the words were too small to read"
+    },
+    {
+     "id": "tap",
+     "say": "I couldn't find a button to call you"
+    },
+    {
+     "id": "secure",
+     "say": "my browser said it's not secure"
+    },
+    {
+     "id": "slow",
+     "say": "it took a long time to open"
+    }
+   ]
+  }
+ ],
+ "picks_up": {
+  "owner": {
+   "do": "Say the opener. Then be quiet.",
+   "if_yes": "Great. Would {day} at {time} work, or is a job site easier?",
+   "if_silent": "Where do most of your roofs come from now?"
+  },
+  "someone_else": {
+   "say": "Hi, it's {me} with {agency}, and this is a sales call about your website. Who looks after that, and when is a good time to catch them?",
+   "do": "Write down the name and the time. Do not pitch. Say thank you."
+  },
+  "voicemail": {
+   "leave": true,
+   "when": "First try only, once per shop.",
+   "say": "Hi, it's {me} with {agency} in Frederick, and this is a sales call. I build websites for roofers and I'd like to show you a sample, ten minutes. My number is {number}. Thanks."
+  }
+ },
+ "small_ask": {
+  "say": "Ten minutes, on my phone, wherever you're working. If it's not for you, I'm gone.",
+  "pick": "Is {day} at {time} good, or is lunch better?",
+  "if_far": "I can also call you and send the link while we talk. Is it okay if I text it to this number?",
+  "note": "A text only after they say yes to a text."
+ },
+ "objections": [
+  {
+   "id": "have_a_guy",
+   "they": "I have a guy",
+   "say": "Good, keep him. Open your site on your phone tonight, and if you can't find the call button, call me."
+  },
+  {
+   "id": "how_much",
+   "they": "How much?",
+   "say": "$500 to start and $299 a month, three months minimum. So it's $1,397 to find out if it works for you."
+  },
+  {
+   "id": "cheaper",
+   "they": "Footbridge does it for $249",
+   "say": "That's a fair price, and I can't beat it. With me you get one person near Frederick: I sit down with you, and I pick up my own phone.",
+   "source": "https://www.footbridgemedia.com/who-we-help/deck-builder-marketing-seo",
+   "note": "$249 a month, no build fee, seen 12-28. Never talk them down."
+  },
+  {
+   "id": "new",
+   "they": "Are you new?",
+   "say": "Yes, you'd be one of my first. That's why it's three months and not a year."
+  },
+  {
+   "id": "email",
+   "they": "Send me an email",
+   "say": "Sure, what's the best address? I'll send the sample and the price today, and call you {day}."
+  },
+  {
+   "id": "busy",
+   "they": "I get enough work",
+   "say": "Good for you. Is it the work you want, or whatever comes in?",
+   "if_still_no": "Fair enough. Can I try you once in the spring?"
+  },
+  {
+   "id": "burned",
+   "they": "I've been burned",
+   "say": "I believe you. I don't promise jobs: you get one page a month with the calls counted, and after three months you can stop with 30 days' notice."
+  },
+  {
+   "id": "spring",
+   "they": "Call me in spring",
+   "say": "I will. One thing first: it takes about five days to set up, and right now you have the time. Still spring? Then which week in March?"
+  }
+ ],
+ "meeting": [
+  "Hand them your phone with the storm sample open. Say: \"This is a sample, not a real company.\"",
+  "Be quiet while they play with it.",
+  "Search \"roofer near me\" together on their phone. Ask: \"Would you call you?\"",
+  "Say the price, put the one-page offer on the table, and wait."
+ ],
+ "close": {
+  "say": "It's $250 today and $250 the day it goes live. Then $299 a month, three months, and after that you can stop with 30 days' notice. Want to start?",
+  "then": "Stop talking. The next word is theirs.",
+  "if_yes": [
+   "Both sign the agreement",
+   "Take the $250 with the payment link",
+   "Get the MHIC license number",
+   "5 to 10 photos of their own roofs",
+   "Ask them to add you as a manager on their Google profile"
+  ],
+  "if_think": "No problem. What would you need to see to say yes? I'll call you {day}."
+ },
+ "outcomes": [
+  {
+   "id": "no_answer",
+   "label": "No answer",
+   "next": "Try again in 3 days, at another time of day.",
+   "days": 3,
+   "stage": null
+  },
+  {
+   "id": "voicemail",
+   "label": "Left a voicemail",
+   "next": "Try again in 3 days. No second voicemail.",
+   "days": 3,
+   "stage": null
+  },
+  {
+   "id": "someone_else",
+   "label": "Someone else answered",
+   "next": "Call at the time they gave you and ask for the owner by name.",
+   "days": 1,
+   "stage": null
+  },
+  {
+   "id": "call_back",
+   "label": "Call me back",
+   "next": "Call on the day and time they said.",
+   "days": null,
+   "stage": null
+  },
+  {
+   "id": "show_me",
+   "label": "Yes, show me",
+   "next": "Put it in the calendar. Open the sample before you walk in.",
+   "days": null,
+   "stage": "call"
+  },
+  {
+   "id": "email_me",
+   "label": "Send an email",
+   "next": "Send it today, one email. Call in 2 days.",
+   "days": 2,
+   "stage": "sent"
+  },
+  {
+   "id": "spring",
+   "label": "Call in spring",
+   "next": "Set the March date now. No calls before that.",
+   "days": null,
+   "stage": null
+  },
+  {
+   "id": "sold",
+   "label": "Sold",
+   "next": "Open the first-7-days checklist.",
+   "days": 0,
+   "stage": "won"
+  },
+  {
+   "id": "no",
+   "label": "Not interested",
+   "next": "Say thank you. Do not call again.",
+   "days": null,
+   "stage": "lost"
+  },
+  {
+   "id": "stop",
+   "label": "Do not call",
+   "next": "Mark it now. Never call, text or email again.",
+   "days": null,
+   "stage": "dnc"
+  },
+  {
+   "id": "wrong",
+   "label": "Wrong number or closed",
+   "next": "Take it off the list.",
+   "days": null,
+   "stage": "skipped"
+  }
+ ],
+ "rules": {
+  "tries": 3,
+  "try_days": [
+   0,
+   3,
+   7
+  ],
+  "best_hours": [
+   "10:00-12:00",
+   "14:00-16:00"
+  ],
+  "legal_hours_md": "08:00-20:00",
+  "days": "Mon-Fri, no holidays",
+  "per_day": 15,
+  "never": [
+   "Record a call: Maryland needs everybody's yes",
+   "Text without a yes",
+   "Call a number on the Do Not Call list",
+   "Say \"free roof\", \"we cover your deductible\" or \"we handle your claim\"",
+   "Say \"we built you a site\" unless there is one"
+  ]
+ },
+ "switch": {
+  "after_dials": 150,
+  "min_talks": 20,
+  "fewer_than_yes": 3,
+  "to": "remodelers",
+  "how": "agency/focus.json: \"focus\": \"remodelers\""
+ }
+}
