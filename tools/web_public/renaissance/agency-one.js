@@ -1,8 +1,8 @@
 // THE AGENCY TAB (renaissance/agency.html): who to call next, what to say, what happened. The thinking is in agency-onecore.js, the trade in
 // agency_one.json, the roof in agency-roof.js. Everything he logs stays on this phone. The page never calls, texts, emails or sends:
 // a phone link only opens his own dialler, a search only opens in his own browser. Text goes in with textContent, never as markup.
-import * as C from './agency-onecore.js?v=1';
-import { mount, FULL } from './agency-roof.js?v=1';
+import * as C from './agency-onecore.js?v=2';
+import { mount, FULL } from './agency-roof.js?v=2';
 const D = document, H = D.documentElement, $ = (id) => D.getElementById(id);
 const calm = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } })();
 const get = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
@@ -96,7 +96,7 @@ function paint(from) { think(); paintShop(from); paintRest(); paintRoof(); }
 // ---------------------------------------------------------------------------------------------- one call
 const me = () => C.str(get('agency.one.me'), 30);
 const phone = (p) => `(${p.slice(0, 3)}) ${p.slice(3, 6)}-${p.slice(6)}`;
-const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${s.name} ${s.town || S.cfg.area.town} MD`);
+const maps = (s) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${s.name} ${s.town || S.cfg.area_town} MD`);
 const samplePage = () => new URL(`../agency/demos/${S.cfg.sample.id}/`, location.href).href;
 function link(text, href, o = {}) { const a = el('a', 'hs-btn', text); a.href = href; if (o.main) a.dataset.main = ''; if (o.out) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; }
 function sheet(s, practice) {
@@ -189,7 +189,7 @@ function lean() { let x = 0, on = 0; const f = () => { on = 0; if (roof) roof.le
 const hour = () => Math.max(0, Math.min(1, (C.local(now()).min - 420) / 660));
 function light() { if (roof) roof.set({ day: H.dataset.scheme === 'light' ? 1 : 0, hour: hour(), snow: S.wx.snow, rain: S.wx.rain }); }
 async function sky() {
-  const P = S.cfg.area; let j = null; try { const k = JSON.parse(get(SKY) || 'null'); if (k && now() - k.t < 2 * 36e5) j = k.j; } catch (_) { /* */ }
+  const P = S.cfg.place; let j = null; try { const k = JSON.parse(get(SKY) || 'null'); if (k && now() - k.t < 2 * 36e5) j = k.j; } catch (_) { /* */ }
   if (!j) { try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${P.lat}&longitude=${P.lon}&current=weather_code&daily=wind_gusts_10m_max,precipitation_sum,snowfall_sum&wind_speed_unit=mph&precipitation_unit=inch&timezone=America%2FNew_York&past_days=2&forecast_days=5`, { signal: AbortSignal.timeout(6000) }); if (r.ok) { j = await r.json(); put(SKY, JSON.stringify({ t: now(), j })); } } catch (_) { /* no weather: the page simply does not mention it */ } }
   if (!j) return; S.wx = C.weather(j, S.cfg, now()); light(); paintShop(); paintRest();
 }

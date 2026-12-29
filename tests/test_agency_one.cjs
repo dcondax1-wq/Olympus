@@ -30,7 +30,7 @@ let bad = 0; const check = (name, ok, info) => { if (!ok) bad++; console.log(`[$
     await p.waitForFunction(() => document.getElementById('a1-open').textContent, null, { timeout: 30000 }); await p.clock.runFor(1200);
     return { p, errs, off, t: (i) => p.evaluate((x) => document.getElementById(x).textContent, i), x: () => ctx.close(), fits: () => p.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), nums: () => p.evaluate(() => [...document.querySelectorAll('#a1-run dd')].map((e) => e.textContent).join()) };
   }
-  const NAME = 'Placeholder Roofing', WHY = 'No website found. Gusts to 52 mph on Thursday. Reach them before their phone gets busy.', DG = CFG.day_goal, usd = (v) => '$' + v.toLocaleString('en-US');
+  const NAME = 'Placeholder Roofing', WHY = 'No website found. Strong wind is forecast on Thursday. Reach them before their phone gets busy.', DG = CFG.day_goal, usd = (v) => '$' + v.toLocaleString('en-US');
   const look = async ([w, h, th]) => {
     const { p, errs, off, t, x, fits } = await open({ w, h, store: { 'ren.theme': th } }), at = `${w}x${h} ${th}`;
     const low = await p.evaluate(() => [Math.max(...['a1-why', 'a1-go', 'a1-roof', 'a1-day'].map((i) => document.getElementById(i).getBoundingClientRect().bottom)), document.querySelector('.tabbar').getBoundingClientRect().top]);

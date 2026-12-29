@@ -31,7 +31,7 @@
 - Not proven: how the Claude app on his iPhone shows and saves the file. I have no iPhone here.
 
 ## Privacy of the page's own files
-`agency_one.json` had a key "home" with a town and an exact spot. Now it is `area`: a town for the map search and whole degrees (39, -77) for the forecast, with a check that keeps it so. The forecast is therefore for the wider area, about 35 miles off. **The old numbers are still in the git history.** The words he says on the phone still go "here in Frederick": that is the sales kit's opener, your call.
+`agency_one.json` had a key "home" with a town and an exact spot. Now it is `area_town` for the map search and a spot with one decimal for the forecast (the lead's version on `pc`), with a check that keeps it so. The page also names no wind speeds any more (the lead's change): the service said 62 mph where the airport measured about 37. **The old numbers are still in the git history.** The words he says on the phone still go "here in Frederick": that is the sales kit's opener, your call.
 
 **The film recipe is saved** in `film/`: `geo.cjs` hands the page's own 3D shapes to `scene.py`, so the pictures fit the live roof exactly. If the house shape in `agency-roof.js` changes, render again (about 20 minutes on 4 processors, free tools). Borrowed parts are free (CC0) and named in `roof/credits.json`.
 
@@ -94,10 +94,10 @@
 
 The film costs 135 KB more on the phone's first visit. Only the pictures for his screen and his light are fetched, and the lit windows only after a client signs.
 
-## Checked on this version (`pc` 28e06bb80 is in it)
+## Checked (`pc` 10160c60c is in it; after that last merge I ran the page, bot, focus, smoke and look checks again, not the Agency area, privacy or the built site)
 | Check | Result |
 |---|---|
-| `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, the call sheet by file and by paste, the used-up sheet, the bot's own output read by the page, the moments, reduced motion, no 3D, 3D lost and back, pictures blocked, no weather, Sunday, night | 136 of 136 |
+| `test_agency_one`: the rules, plus a real browser at 375, 390, 820, 1280 and 1440 wide, dark and light, the call sheet by file and by paste, the used-up sheet, the bot's own output read by the page, the moments, reduced motion, no 3D, 3D lost and back, pictures blocked, no weather, Sunday, night | 137 of 137 |
 | Looked at myself: 0, 1, 7, 15 today, 82, 200, client, no sheet; dark and light; 390 and 1440. Also 375, 820, 1920, sideways, rain, snow, night | the pictures here |
 | `smoke.py` | 11 of 11 |
 | no_gold (without its browser part), no_greek_theme, theme_switch, rooms_map, hearts | pass |
