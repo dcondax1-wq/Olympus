@@ -1,7 +1,7 @@
 {
  "v": 1,
  "title": "Your trading week",
- "built": "2026-12-28 18:39 ET",
+ "built": "2026-12-28 22:09 ET",
  "built_by": "tools/weekly_review.py",
  "week": {
   "from": "2026-12-28",
@@ -161,8 +161,8 @@
    "exp_src": "backtest_live.json (2026 Jul-Oct / Jan-Jun)",
    "exp_usd_week": 123.0,
    "plan_usd_month": 2656.0,
-   "verdict": "paused",
-   "why": "Trading is off until Feb 1 (your call)."
+   "verdict": "on track",
+   "why": "$0 vs about $123 expected"
   },
   {
    "name": "ATLAS",
@@ -182,8 +182,8 @@
    "exp_src": "edge_health.json (40-session medians, 2026)",
    "exp_usd_week": 23.0,
    "plan_usd_month": 500.0,
-   "verdict": "paused",
-   "why": "Trading is off until Feb 1 (your call)."
+   "verdict": "on track",
+   "why": "$0 vs about $23 expected"
   }
  ],
  "light": {
@@ -191,16 +191,16 @@
   "line": "Edge health: RED · last 40 sessions PF 0.02 vs 2026 H1 3.91 · data to Dec 23"
  },
  "changes": {
-  "n": 85,
+  "n": 26,
   "items": [
    "site data: rebuilt for this ship, hidden bots out of the public copies (tools/ship.py)",
    "vault: rebuilt for this landing (tools/obsidian_brain.py)",
-   "Home and Trading: the PC's last report counts when it ages; the to-do asks for the PC back on;...",
-   "Kalshi paper clock 2026-12-28 PM: 2 bets settled",
-   "Kalshi cloud paper: 2026-12-28 (29 live-leg bets +$14.51; all legs 49 bets +$2.06)",
-   "Site data after the 12-28 16:56 ET publish",
-   "Site and JARVIS: trading is off until Feb 1 or his word, no more 'back on Jan 5'; JARVIS knows the...",
-   "Pause renewed to Feb 1 (keep-alive on), owner 12-27: only the keep-alives; sender for the PC's own..."
+   "Phone app version for tonight's data (le-public-v452)",
+   "Ledger: what we never tried in trading (other markets, longer holds, one rule left alone)",
+   "Hub keeper 2026-12-28: hubs rebuilt (bars end 12-23, no new grade)",
+   "Nightly learning 2026-12-28",
+   "Finder round 21:30 ET: paper results, ledger line, STATE",
+   "Kalshi reward money, paper, day 2 at 21:35 ET"
   ]
  },
  "next": {
@@ -222,9 +222,9 @@
   "steps": []
  },
  "pace": {
-  "usd_month": null,
-  "basis": "hold",
-  "line": "No pace: trading is off until Feb 1 (your call). This week's trades came to $0 on the practice accounts, all before the pause. That is not cash: only a payout is."
+  "usd_month": 0.0,
+  "line": "On pace for $0 a month (estimate: this week's $0 x 4.3; one week is noise, the plan says about $3,156). Eval $ is not cash until the account passes and pays out.",
+  "basis": "this week"
  },
  "twins": {
   "to": "2026-12-23",
