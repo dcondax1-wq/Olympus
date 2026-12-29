@@ -3,7 +3,7 @@ import subprocess
 from core import *
 py = [sys.executable, '-X', 'utf8']; go = lambda *a: subprocess.Popen(py + [os.path.join(HERE, a[0]), *a[1:]], cwd=HERE, stdout=subprocess.DEVNULL)
 if '--tables' not in sys.argv:
-    for grp in ([('run_a.py',), ('run_b.py',)], [('run_d.py',), ('verify.py', 'd')]):
+    for grp in ([('run_a.py',), ('run_b.py',)], [('run_d.py',), ('verify.py', 'd'), ('flip.py',)]):
         P = [go(*a) for a in grp]; assert all(p.wait() == 0 for p in P)
 A, B, D, E = (json.load(open(os.path.join(HERE, f))) for f in ('results_a.json', 'results_b.json', 'results_d.json', 'results_fade_evals.json'))
 n = A['versions'] + B['versions'] + D['versions']
