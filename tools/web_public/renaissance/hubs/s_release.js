@@ -143,6 +143,7 @@ const hub = {
     [['5 min', 0.2], ['1 hour', 0.62], ['4 PM', 1]].forEach(([t, q]) => { tags.push(mk(t, '', '#C9D6DF', new THREE.Vector3(Math.cos(SEC) * R * q, 0, Math.sin(SEC) * R * q), true)); });
     tags.push(mk('NQ +3%', '', CUP, new THREE.Vector3(0, 3 * YS, 0), true), mk('NQ −3%', '', CDN, new THREE.Vector3(0, -3 * YS, 0), true));
     for (const [a, u] of [[2.64, 0], [-0.5, 1]]) for (const [k, w] of [['cpi', ['Cooler', 'Hotter']], ['jobs', ['Weaker', 'Stronger']]]) tags.push(Object.assign(mk(w[u], 'than expected', u ? CDN : CUP, new THREE.Vector3(Math.cos(a) * R * 1.05, 0, Math.sin(a) * R * 1.05)), { only: k }));
+    const top3 = tags.find((q) => q.el.textContent.includes('+3%'));      // a phone, all three reports: their names and one mark of the scale; the rest with one report picked
     const axis = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 6 * YS, 6), new THREE.MeshBasicMaterial({ color: 0x2a4658, transparent: true, opacity: 0.8 })); axis.renderOrder = 2; scene.add(axis);
     const steps = 60, cutOf = (i) => (i >= steps ? 1.01 : 0.02 + 0.98 * i / steps), mins = (i) => { const q = cutOf(i); if (q >= 1) return '4 PM'; const m = q <= 0.2 ? q / 0.2 * 5 : q <= 0.62 ? 5 + 55 * Math.pow((q - 0.2) / 0.42, 1.25) : null; return m == null ? 'after 1 h' : Math.max(1, Math.round(m)) + ' min'; };
     const seen = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches || !!(window.OlyOnce && !OlyOnce.first('hub-release')); } catch (x) { return false; } })();
@@ -167,7 +168,7 @@ const hub = {
         KEYS.forEach((k, i) => { const w = S0.k === 'all' || S0.k === k ? 1 : 0.02, on = S0.k === k ? 1 : 0; G[i] += (on - G[i]) * (dt ? 1 - Math.exp(-dt * 4.5) : 1); F[i] += (w - F[i]) * (dt ? 1 - Math.exp(-dt * 8) : 1); }); U.uF.value.set(F[0], F[1], F[2]); mode += ((S0.k === 'cpi' || S0.k === 'jobs' ? 1 : 0) - mode) * (dt ? 1 - Math.exp(-dt * 8) : 1); U.uM.value = mode; U.uG.value.set(G[0], G[1], G[2]);
         E.forEach((e, i) => { const h = spin(e, head(e)), f = F[fan[e.k]] * (sel < 0 ? (e.new ? 1.5 : 0.62) : sel === i ? 2 : 0.1), c = mode > 0.5 ? (e.q > 0.9 ? cd : e.q < -0.9 ? cu : grey) : h.y >= 0 ? cu : cd; tp[i * 3] = h.x; tp[i * 3 + 1] = h.y; tp[i * 3 + 2] = h.z; tc[i * 3] = c.r * f; tc[i * 3 + 1] = c.g * f; tc[i * 3 + 2] = c.b * f; });
         tip.attributes.position.needsUpdate = true; tip.attributes.color.needsUpdate = true;
-        for (const q of tags) q.hide = t < 0.8 || (q.k && S0.k !== 'all') || (q.only && q.only !== S0.k);
+        for (const q of tags) q.hide = t < 0.8 || (q.k && S0.k !== 'all') || (q.only && q.only !== S0.k) || (phone && q.small && S0.k === 'all' && q !== top3);
       },
     };
   },

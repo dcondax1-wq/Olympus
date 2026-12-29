@@ -214,12 +214,12 @@ const hub = {
       const hist = new THREE.Group(); hist.visible = false; g.add(hist); const hs = c.hist.slice(-12);
       hs.forEach((h, j) => { const b = new THREE.Mesh(bar, h.mv >= 0 ? upM : dnM), aa = j / hs.length * TAU; b.position.set(PX(aa, 1.5), 0, PZ(aa, 1.5)); b.rotation.y = -aa; b.scale.set(0.26, 0.1 + Math.abs(h.mv) / ptsMax * 3, 0.26); hist.add(b); });
       const hit = new THREE.Mesh(new THREE.SphereGeometry(0.95, 8, 6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.y = size; hit.userData.ci = ci; g.add(hit); hits.push(hit);
-      const tg = { el: ctx.tag('<b>' + String(c.tick).replace(/[^A-Z.]/g, '') + '</b>', soon ? '#FF8A85' : '#E6EAF0', x > 0 ? 'r' : ''), p: new THREE.Vector3(x + (x > 0 ? -1 : 1) * (size + 0.12), size, z), hide: true }; tags.push(tg);
+      const tg = { el: ctx.tag('<b>' + String(c.tick).replace(/[^A-Z.]/g, '') + '</b>', soon ? '#FF8A85' : '#E6EAF0', x > 0 ? 'r' : ''), p: new THREE.Vector3(x + (x > 0 ? -1 : 1) * (size + 0.12), size, z), hide: true, key: soon }; tags.push(tg);
       bodies.push({ ci, a, g, core, m, hist, size, tg, k: 0, t0: 0.5 + oi * 0.09, sh, soon });
     });
     /* today: a red pin at the near rim; the months cut round the dial */
     const pin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.95), new THREE.MeshBasicMaterial({ color: 0xff3a34 })); pin.position.set(0, 0.03, R - 0.72); scene.add(pin);
-    tags.push({ el: ctx.tag('<b>Today</b>', '#ffffff', ''), p: new THREE.Vector3(0, 0.1, R + 0.7), hide: true });
+    tags.push({ el: ctx.tag('<b>Today</b>', '#ffffff', ''), p: new THREE.Vector3(0, 0.1, R + 0.7), hide: true, key: true });
     { const now = new Date(etToday() + 'T12:00:00Z');
       for (let k = 1; k <= 3; k++) { const m1 = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + k, 1)), dd = (m1 - now) / 864e5; if (dd >= DAYS - 2) break; const a = dd / DAYS * TAU;
         tags.push({ el: ctx.tag('<i>' + H.MON[m1.getUTCMonth()] + '</i>', '#C9CED6', ''), p: new THREE.Vector3(PX(a, R + 0.75), 0, PZ(a, R + 0.75)), hide: true }); } }
