@@ -4,7 +4,7 @@ tags:
   - market/kalshi
   - proof/theoretically-valid
 type: "lab-strategy"
-date: "2026-12-28"
+date: "2026-12-29"
 rank: 9
 ---
 
