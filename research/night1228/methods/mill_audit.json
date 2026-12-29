@@ -1,0 +1,59 @@
+{
+ "real": {
+  "p05": 410,
+  "and_3_holdouts": 9,
+  "and_money_since_2025": 139,
+  "ids": [
+   "15m|pd_sweep|fade|nypm|none|atr|R3",
+   "15m|pd_sweep|fade|nypm|trend_against|atr|R3",
+   "15m|pd_sweep|fade|nypm|gex_lo|atr|R3",
+   "15m|pd_sweep|fade|nypm|no_mon|atr|R3",
+   "15m|displacement|with|nyam|none|atr|T12",
+   "15m|displacement|with|nyam|no_fri|atr|T12",
+   "1h|pd_break|with|nypm|trend_against|atr|T12",
+   "1h|on_sweep|fade|nyam|gex_hi|atr|R2",
+   "1h|three_bar_rev|with|all|no_mon|atr|R3"
+  ]
+ },
+ "sign flipped": {
+  "p05": 267,
+  "and_3_holdouts": 6,
+  "and_money_since_2025": 96,
+  "ids": [
+   "15m|displacement|with|nyam|no_mon|atr|T12",
+   "15m|london_break|fade|nypm|vix_lo|atr|R3",
+   "1h|pd_sweep|fade|london|gex_hi|atr|T12",
+   "1h|pd_sweep|fade|nypm|gex_lo|atr|R2",
+   "1h|vwap_band|fade|asia|none|atr|R3",
+   "1h|round100|with|london|trend_against|struct|T12"
+  ]
+ },
+ "cost_5m": [
+  -0.02815875132984187,
+  -0.1671216365021003
+ ],
+ "cost_15m": [
+  -0.02674287222172345,
+  -0.12319922529795913
+ ],
+ "cost_1h": [
+  -0.049949139692422304,
+  -0.1080147209581038
+ ],
+ "grammar": 56160,
+ "trials": 58760,
+ "different": 56160,
+ "repeated": 800,
+ "same_answer": 800,
+ "max_times": 8,
+ "runs": {
+  "2026-11-20": 56160,
+  "2026-12-03": 400,
+  "2026-12-11": 200,
+  "2026-12-14": 200,
+  "2026-12-16": 600,
+  "2026-12-21": 200,
+  "2026-12-22": 200,
+  "2026-12-23": 800
+ }
+}

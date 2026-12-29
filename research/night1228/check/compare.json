@@ -1,0 +1,132 @@
+{
+ "O5 my main reading": {
+  "mine": 301,
+  "theirs": 311,
+  "matched": 300,
+  "same_dollar": 300,
+  "only_mine": 1,
+  "only_theirs": 11,
+  "net_mine": 13028,
+  "net_theirs": 14379
+ },
+ "O5 avg": {
+  "mine": 311,
+  "theirs": 311,
+  "matched": 311,
+  "same_dollar": 311,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 14379,
+  "net_theirs": 14379
+ },
+ "O5 all their readings": {
+  "mine": 311,
+  "theirs": 311,
+  "matched": 311,
+  "same_dollar": 311,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 14379,
+  "net_theirs": 14379
+ },
+ "IBX my main reading": {
+  "mine": 449,
+  "theirs": 446,
+  "matched": 446,
+  "same_dollar": 398,
+  "only_mine": 3,
+  "only_theirs": 0,
+  "net_mine": 14409,
+  "net_theirs": 14914
+ },
+ "IBX avg": {
+  "mine": 449,
+  "theirs": 446,
+  "matched": 446,
+  "same_dollar": 398,
+  "only_mine": 3,
+  "only_theirs": 0,
+  "net_mine": 14409,
+  "net_theirs": 14914
+ },
+ "IBX cal": {
+  "mine": 446,
+  "theirs": 446,
+  "matched": 446,
+  "same_dollar": 398,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 14906,
+  "net_theirs": 14914
+ },
+ "IBX tfrom": {
+  "mine": 449,
+  "theirs": 446,
+  "matched": 446,
+  "same_dollar": 446,
+  "only_mine": 3,
+  "only_theirs": 0,
+  "net_mine": 14417,
+  "net_theirs": 14914
+ },
+ "IBX all their readings": {
+  "mine": 446,
+  "theirs": 446,
+  "matched": 446,
+  "same_dollar": 446,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 14914,
+  "net_theirs": 14914
+ },
+ "OD my main reading": {
+  "mine": 383,
+  "theirs": 375,
+  "matched": 375,
+  "same_dollar": 375,
+  "only_mine": 8,
+  "only_theirs": 0,
+  "net_mine": 7979,
+  "net_theirs": 8753
+ },
+ "OD avg": {
+  "mine": 375,
+  "theirs": 375,
+  "matched": 375,
+  "same_dollar": 375,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 8753,
+  "net_theirs": 8753
+ },
+ "OD all their readings": {
+  "mine": 375,
+  "theirs": 375,
+  "matched": 375,
+  "same_dollar": 375,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 8753,
+  "net_theirs": 8753
+ },
+ "BOOK A": {
+  "mine": 1132,
+  "theirs": 1132,
+  "matched": 1132,
+  "same_dollar": 1132,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 38045,
+  "net_theirs": 38045
+ },
+ "BOOK B": {
+  "mine": 2205,
+  "theirs": 2205,
+  "matched": 2205,
+  "same_dollar": 2205,
+  "only_mine": 0,
+  "only_theirs": 0,
+  "net_mine": 46607,
+  "net_theirs": 46608
+ }
+}

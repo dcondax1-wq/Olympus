@@ -1,0 +1,29 @@
+{
+ "stored_trades": 315,
+ "matched": 306,
+ "stored trades, real fills": {
+  "n": 306,
+  "wk": 1.19,
+  "net21": 1783,
+  "pf21": 1.18,
+  "mo21": 36,
+  "net26": 1101,
+  "pf26": 1.83,
+  "dd": 1626,
+  "t": 1.15,
+  "without_10_best": 800
+ },
+ "5-minute replay, real fills": {
+  "n": 306,
+  "wk": 1.19,
+  "net21": 1870,
+  "pf21": 1.19,
+  "mo21": 38,
+  "net26": 1075,
+  "pf26": 1.8,
+  "dd": 1674,
+  "t": 1.2,
+  "without_10_best": 865
+ },
+ "mirror_p": 0.0524
+}

@@ -1,0 +1,14 @@
+diff --git a/engine/data.py b/engine/data.py
+index a1507faf..52b583ed 100644
+--- a/engine/data.py
++++ b/engine/data.py
+@@ -148,7 +148,8 @@ def load_ltf(sym: str, base: Bars | None = None):
+         return None, info
+     out = parts[0]
+     for nxt in parts[1:]:
+-        out = pd.concat([out[~out["bucket"].isin(set(nxt["bucket"]))], nxt])
++        # the main file wins: it holds the same minutes already moved to the back-adjusted level (the extra export is raw, up to 799 points off)
++        out = pd.concat([out, nxt[~nxt["bucket"].isin(set(out["bucket"]))]])
+     if out.empty:
+         return None, info
+     return from_frame(sym, "1m", out.drop(columns="bucket")), info
