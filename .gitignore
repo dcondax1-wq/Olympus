@@ -530,3 +530,6 @@ memelab/store/pool_bars*
 # real fills (exact entries, exits, $): made again by research/discretion/d-review/review.py, never in the public repo
 research/discretion/d-review/trades_labeled.csv
 research/discretion/d-review/review.json
+
+# price files dropped for research/markets1229 (raw vendor data, never commit)
+data/markets_in/

@@ -1,0 +1,122 @@
+{
+ "swing_of_one_micro_a_year_usd": {
+  "GC": 9198,
+  "CL": 5766,
+  "NG": 10089,
+  "HG": 2581,
+  "6E": 825,
+  "6J": 617,
+  "6B": 526,
+  "ZN": 600,
+  "ZC": 540,
+  "ZS": 974,
+  "NQ": 13655,
+  "ES": 5831
+ },
+ "accounts": {
+  "2000": {
+   "risk_per_market": 58,
+   "contracts": {},
+   "markets": 0,
+   "margin": 0
+  },
+  "5000": {
+   "risk_per_market": 144,
+   "contracts": {},
+   "markets": 0,
+   "margin": 0
+  },
+  "10000": {
+   "risk_per_market": 289,
+   "contracts": {
+    "M6B": 1,
+    "MZC": 1
+   },
+   "markets": 2,
+   "margin": 297
+  },
+  "25000": {
+   "risk_per_market": 722,
+   "contracts": {
+    "M6E": 1,
+    "MJY": 1,
+    "M6B": 1,
+    "MTN": 1,
+    "MZC": 1,
+    "MZS": 1
+   },
+   "markets": 6,
+   "margin": 1320
+  },
+  "50000": {
+   "risk_per_market": 1443,
+   "contracts": {
+    "MHG": 1,
+    "M6E": 2,
+    "MJY": 2,
+    "M6B": 3,
+    "MTN": 2,
+    "MZC": 3,
+    "MZS": 1
+   },
+   "markets": 7,
+   "margin": 4010
+  },
+  "100000": {
+   "risk_per_market": 2887,
+   "contracts": {
+    "MCL": 1,
+    "MHG": 1,
+    "M6E": 3,
+    "MJY": 5,
+    "M6B": 5,
+    "MTN": 5,
+    "MZC": 5,
+    "MZS": 3
+   },
+   "markets": 8,
+   "margin": 7848
+  },
+  "150000": {
+   "risk_per_market": 4330,
+   "contracts": {
+    "MCL": 1,
+    "MHG": 2,
+    "M6E": 5,
+    "MJY": 7,
+    "M6B": 8,
+    "MTN": 7,
+    "MZC": 8,
+    "MZS": 4,
+    "MES": 1
+   },
+   "markets": 9,
+   "margin": 14720
+  },
+  "250000": {
+   "risk_per_market": 7217,
+   "contracts": {
+    "MGC": 1,
+    "MCL": 1,
+    "MNG": 1,
+    "MHG": 3,
+    "M6E": 9,
+    "MJY": 12,
+    "M6B": 14,
+    "MTN": 12,
+    "MZC": 13,
+    "MZS": 7,
+    "MNQ": 1,
+    "MES": 1
+   },
+   "markets": 12,
+   "margin": 29533
+  }
+ },
+ "smallest_with_one_contract_in": {
+  "4 markets": 11000,
+  "8 markets": 100000,
+  "10 markets": 160000,
+  "12 markets": 237000
+ }
+}

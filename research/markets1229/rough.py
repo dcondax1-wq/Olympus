@@ -1,6 +1,6 @@
 """ROUGH LOOK (PREREG.md part E): rule A on free official data. Never a verdict: not TradingView / NinjaTrader futures files.
 Crude, gas: EIA daily NYMEX futures contracts 1-4 (public domain, end 2024-04-05). Euro, yen, pound: Fed H.10 + overnight rate difference. 10-year note: Treasury yield -> bond.
-    python -X utf8 research/markets1229/rough.py [folder for the downloads]      -> results/rough.json"""
+    python -X utf8 research/markets1229/rough.py [folder for the downloads]      -> results/rough.json   (needs: pip install xlrd)"""
 import json
 import os
 import sys

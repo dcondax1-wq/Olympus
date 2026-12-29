@@ -41,3 +41,5 @@ Crude and gas: EIA daily NYMEX futures, contracts 1-4 (public domain, ends 2024-
 (c) Micros of today are far too small a bite of 1995 prices, so "smallest honest version" and the whole-contract tables use the **last 5 years** (worst drop: also the exact book over all history, in the same dollars).
 (d) How the importer knows an adjusted file: it compares the file's yearly average prices with public yearly averages (World Bank, Fed, Treasury). Old years that fit = not adjusted; old years that drift away = adjusted; "cannot tell" is accepted for the three currencies only (their roll gaps are tiny) or when every other file is clearly adjusted.
 (e) Twins for A1 are compared before costs on both sides (same rule, same turnover).
+
+**Addendum 2 (2026-12-28 ~22:58 ET, after the rough look and the made-up files, before any real price file).** No rule, cost, span or verdict line of A or B was changed. Only the machine: the importer needs 2 (not 3) old years to call a file adjusted; parts of one chart are joined before their prices are judged; "last 10 years" and "costs x 3" are also printed.

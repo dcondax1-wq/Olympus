@@ -135,8 +135,8 @@ def st(m):
     m = np.asarray(m, float)
     if len(m) < 6 or m.std() == 0: return dict(months=len(m), year=0., swing=0., sharpe=0., t=0.)
     sd = m.std(ddof=1)
-    return dict(months=len(m), year=round(100 * 12 * m.mean(), 2), swing=round(100 * sd * 12 ** .5, 2), sharpe=round(m.mean() / sd * 12 ** .5, 2),
-                t=round(m.mean() / sd * len(m) ** .5, 2))
+    return dict(months=len(m), year=round(float(100 * 12 * m.mean()), 2), swing=round(float(100 * sd * 12 ** .5), 2), sharpe=round(float(m.mean() / sd * 12 ** .5), 2),
+                t=round(float(m.mean() / sd * len(m) ** .5), 2))
 
 
 def twins(P, n=500, seed=7):
@@ -169,7 +169,7 @@ def judge(P, rule="A1", n_twins=500):
         x = g(y, y + 9); r = [i for i, e in enumerate(P.mend) if y <= P.d[e].year <= y + 9 and i >= P.start]
         if len(x) >= 6 and r: dec[f"{y}s"] = {**st(x), "markets": round(float(act[r].mean()), 1)}
     m3 = monthly(P, book(P, Q, 3.)[0].sum(axis=1)); m3 = m3[m3.index.isin(m.index)]
-    out = dict(rule=rule, first=str(d[0].date()), last=str(d[-1].date()), years=round(yrs, 1), n_markets=int(P.ok.any(axis=0).sum()), stats=st(m), stats_3x_costs=st(m3),
+    out = dict(rule=rule, first=str(d[0].date()), last=str(d[-1].date()), years=round(yrs, 1), n_markets=int(P.ok.any(axis=0).sum()), stats=st(m), last_10_years=st(m.iloc[-120:]), stats_3x_costs=st(m3),
                worst_drop_pct=round(100 * drop(tot), 1), months_under_water=under(m.to_numpy()), decades=dec,
                by_year={int(y): round(100 * float(x.sum()), 1) for y, x in m.groupby(ym // 100)},
                by_market={k: round(100 * float(pnl[a:, j].sum()) / max(1e-9, P.ok[:, j].sum() / 12), 2) for j, k in enumerate(P.keys) if P.ok[:, j].any()})
