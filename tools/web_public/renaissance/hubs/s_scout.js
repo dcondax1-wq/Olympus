@@ -1,7 +1,7 @@
 /* Hub 08 · Scout 2.0, THE HIVE (owner 12-19: "all focus deep within the web crawler, make it look cooler, maybe multiple pages /
  * different speeds / more types of spiders ... Push the spider quickly"; "how can I see multiple at once doing work?"; the TikTok: a
  * spider crawling an NVDA 10-Q, boxes on the figures in each spider's colour, a green bar on the row it extracts, Pause / 10 / 0.5x-4x / LIVE / Ask).
- * One canvas, a wall of pages (phone: 4 strips, tablet 2x2, PC 4 columns), each with its own spider working at the same time:
+ * One canvas, a wall of pages (phone: 2 pages, tablet 2x2, PC 4 columns), each with its own spider working at the same time:
  *   SCOUT  (cyan line spider, medium) reads the SEC filings: pink boxes on figures, the green row bar, observations.
  *   JUMPER (small, fast, hops in arcs with a dragline) skims the Fed statement and marks what changed since the last one
  *          (added = green, removed = red strike; crawler.json p blocks carry "dw" from crawler_build.word_diff).
@@ -95,12 +95,12 @@ function measure() {
   S.top = top + 6; S.bot = H - hudTop + 14;
   S.hiveTop = top + 2; S.hiveBot = H - hudTop + 8;
 }
-/* the wall: PC 4 columns (4x2 with more than 4 pages), tablet 2x2, phone 4 strips; phone / tablet show 4 pages per wall and swipe between walls */
+/* the wall: PC 4 columns (4x2 with more than 4 pages), tablet 2x2, phone 2 pages; phone / tablet show a few pages per wall and swipe between walls */
 function wallShape() {
   const np = S.R.length || 1;
   if (S.W >= 1100) return { cols: 4, rows: Math.ceil(Math.min(np, MAXP) / 4), per: MAXP };
   if (S.W >= 640) return { cols: 2, rows: Math.ceil(Math.min(np, 4) / 2), per: 4 };
-  return { cols: 1, rows: Math.min(np, 4), per: 4 };
+  return { cols: 1, rows: Math.min(np, 2), per: 2 };      // night-1228: two pages you can read, not four slivers; swipe for the rest
 }
 function hiveCols() { return wallShape().cols; }
 function geomHive(R) {
@@ -112,7 +112,7 @@ function geomHive(R) {
   R.wall = Math.floor(R.i / sh.per);
   R.pane = { x: side + c * (w + gap), y: y0 + r * (h + gap), w, h };
   S.grid = { cols, rows, x0: side, y0, w, h, gap };
-  R.fs = clamp(w / 402, 0.84, 1.3);
+  R.fs = clamp(w / 402, 0.95, 1.1) * 1.44;      // night-1228: nothing on the wall under 13 px
   R.titleH = Math.round(22 * R.fs);
   const pad = Math.round(10 * R.fs);
   R.docX = pad; R.docW = w - pad * 2; R.top = R.titleH + 6; R.bot = 4;
@@ -131,8 +131,8 @@ function geomFocus(R) {
 function layout(doc, R) {
   const fs = R.fs, X = R.docX, Wd = R.docW;
   const F = { title: `700 ${13 * fs}px ${SANS}`, sub: `400 ${9.5 * fs}px ${SANS}`, h: `700 ${11 * fs}px ${SANS}`, p: `400 ${10.5 * fs}px ${SANS}`,
-    u: `italic 400 ${9.5 * fs}px ${SANS}`, th: `600 ${9 * fs}px ${SANS}`, td: `400 ${10 * fs}px ${SANS}`, mk: `700 ${8 * fs}px ${MONO}`,
-    lab: `800 ${(R.framed ? 12 : 16) * fs}px ${SANS}`, chip: `700 ${8.5 * fs}px ${MONO}` };
+    u: `italic 400 ${9.5 * fs}px ${SANS}`, th: `600 ${9 * fs}px ${SANS}`, td: `400 ${10 * fs}px ${SANS}`, mk: `700 ${9.2 * fs}px ${MONO}`,
+    lab: `800 ${(R.framed ? 12 : 16) * fs}px ${SANS}`, chip: `700 ${9.2 * fs}px ${MONO}` };
   const LH = { title: 17 * fs, sub: 13 * fs, h: 15 * fs, p: 15 * fs, u: 13 * fs, th: 12 * fs, td: 15 * fs };
   const L = { doc, toks: [], steps: [], rules: [], marks: [], secs: [], tabs: [], H: 0, F, diff: false };
   let y = 4, bi = -1;
@@ -191,14 +191,16 @@ function layout(doc, R) {
     for (const r of rows) c1 = Math.max(c1, mc.measureText(String(r[0] || '')).width);
     c1 = Math.min(c1 + 12 * fs, Wd * 0.52);
     if (n <= 3) c1 = Math.max(c1, Wd * 0.5);
-    const cw = (Wd - c1) / Math.max(1, n - 1), hy = y;
+    /* night-1228: on the wall a table shows only the columns that fit side by side, from the right (the newest reading or the result); a tap opens them all */
+    let c0 = 1; if (R.framed) { const need = (c) => { const h = String(cols[c] || '').split(' ').reduce((m, t) => Math.max(m, mc.measureText(t).width), 0); return rows.reduce((m, r) => Math.max(m, mc.measureText(String(r[c] == null ? '' : r[c])).width), h) + 9; }; mc.font = F.td; const wide = Array.from({ length: n }, (_, c) => (c ? need(c) : 0)); while (c0 < n - 1 && Math.max(...wide.slice(c0)) > (Wd - c1) / (n - c0)) c0++; }
+    const cw = (Wd - c1) / Math.max(1, n - c0), hy = y;
     let maxY = y;
     for (let c = 0; c < n; c++) {
       const txt = String(cols[c] || '');
-      if (!txt) continue;
+      if (!txt || (c && c < c0)) continue;
       y = hy;
       if (c === 0) wrap(txt, 'dim', 'w', X, c1 - 8, F.th, LH.th);
-      else wrap(txt, 'dim', 'w', X + c1 + (c - 1) * cw + 4, cw - 6, F.th, LH.th, 'right');
+      else wrap(txt, 'dim', 'w', X + c1 + (c - c0) * cw + 4, cw - 6, F.th, LH.th, 'right');
       maxY = Math.max(maxY, y);
     }
     y = maxY + 2;
@@ -212,13 +214,13 @@ function layout(doc, R) {
       const lw = mc.measureText(lab).width;
       const lf = lw > c1 - 8 ? `400 ${Math.max(7.5, (10 * fs * (c1 - 8)) / lw).toFixed(2)}px ${SANS}` : F.td;
       wrap(lab, 'ink', 'w', X, 9999, lf, LH.td);
-      for (let c = 1; c < n; c++) {
+      for (let c = c0; c < n; c++) {
         let txt = String(r[c] == null ? '' : r[c]);
         if (!txt) continue;
         mc.font = F.td;
         let w = mc.measureText(txt).width;
         if (w > cw - 3 && !NUM.test(txt)) { while (txt.length > 3 && mc.measureText(txt + '.').width > cw - 3) txt = txt.slice(0, -1); txt += '.'; w = mc.measureText(txt).width; }
-        const right = X + c1 + c * cw - 2;
+        const right = X + c1 + (c - c0 + 1) * cw - 2;
         tok(txt, 'ink', NUM.test(txt) ? 'n' : 'w', right - w, ry, w, LH.td, F.td, { ctx: lab + ' \u00b7 ' + String(cols[c] || ''), cell: 1, col: c, tab: ti });
       }
       y = ry + LH.td;
