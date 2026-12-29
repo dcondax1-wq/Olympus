@@ -75,7 +75,10 @@ const hub = {
     rings.castShadow = rings.receiveShadow = true; rings.frustumCulled = false; G.add(rings);
 
     /* price now: a blade of white light round the rod, wider than any ring */
-    const blade = mesh(turn([[1.0, -0.035], [RO + 1.1, -0.035], [RO + 1.16, 0], [RO + 1.1, 0.035], [1.0, 0.035]], lite ? 64 : 128), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.34, 0.44, 0.52) })); blade.castShadow = false;
+    const blade = mesh(turn([[1.0, -0.035], [RO + 1.1, -0.035], [RO + 1.16, 0], [RO + 1.1, 0.035], [1.0, 0.035]], lite ? 64 : 128), new THREE.ShaderMaterial({ vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `varying vec3 vP; void main(){ float r = length(vP.xz), a = atan(vP.x, vP.z), e = max(fwidth(r) * 3.4, .0001), g = .5 + .5 * cos(r * 20.94), fine = 1. - smoothstep(.35, 1.3, e * 3.);
+        float s = pow(abs(cos(a - .9)), 14.) * .8 + pow(abs(cos(a + .5)), 30.) * .45, rim = smoothstep(${(RO + 1.02).toFixed(2)}, ${(RO + 1.1).toFixed(2)}, r), lip = smoothstep(.09, .0, abs(r - ${(RO + .93).toFixed(2)}));
+        vec3 c = vec3(.075, .1, .125) * (1. + (g - .5) * 1.3 * fine) + vec3(.2, .27, .32) * s * (.65 + .35 * g * fine); gl_FragColor = vec4(mix(c * (1. - lip * .75), vec3(.62, .8, .92), rim), 1.); }` })); blade.castShadow = false;
     const halo = new THREE.Mesh(new THREE.RingGeometry(RO + 1.12, RO + 3.4, 72, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'varying float vR; void main(){ vR = length(position.xz); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `varying float vR; void main(){ float d = max(vR - ${(RO + 1.1).toFixed(1)}, 0.); gl_FragColor = vec4(vec3(.5, .8, 1.) * .12 * exp(-d * 2.2) * smoothstep(${(RO + 3.4).toFixed(1)}, ${(RO + 1.8).toFixed(1)}, vR), 1.); }` })); G.add(halo);
     const lamp = new THREE.PointLight(0xcfeaff, 9, 14, 2); lamp.position.set(0, 0, RO + 3); G.add(lamp);
 
