@@ -21,7 +21,7 @@ Take it away (your records stay): Mac `bash -c "$(curl -fsSL https://raw.githubu
 | **locked** | he speaks; the screen shows JARVIS after you unlock | |
 
 **Turn it on:** tell JARVIS *listen for two claps*, press Yes, then allow the microphone (Mac: "Olympus Helper"). It is off until then. A clap sign stands in the Mac's menu bar while it listens (click it to stop); Windows shows its own microphone sign.
-*claps off* closes the microphone, and so does the red stop. The sound is measured in memory, never stored, never sent. The Mac needs Apple's free tools once: `xcode-select --install`.
+The button under JARVIS is the same switch: on such a computer it turns this listener on and off; elsewhere the page itself listens while it is open. *claps off* closes the microphone, and so does the red stop. The sound is measured in memory, never stored, never sent. The Mac needs Apple's free tools once: `xcode-select --install`.
 
 **How well it hears** (measured 12-29 with `core/mac/clap.py` as shipped):
 | Test | Result |
@@ -49,9 +49,17 @@ On the Mac the first try may ask about the *Local Network*: allow it. JARVIS say
 
 ## For Claude
 `tools_mac.start(stop)` is the one background thread. The Mac gives microphone, screen and network permission to an app with a name, so `core/mac/ears.py` builds `Olympus Helper.app` from `helper.swift` on the Mac; a changed source means a new build and new questions from macOS, so change it rarely. A picture for the brain: tool `screen_look` -> `path`, then `screen_forget`.
-The ready-made tarball of this repo holds the whole 2 GB, so `core/mac/fetch.py` loads only `core/ connector/ friday/ agency/os/`, one fixed version, each file checked. Real-machine test: `.github/workflows/mac-core-test.yml` (push to `night-1229-os-mac*`). `docs/mac/desk_find.sh` looks for the source of the installed Olympus Desk app and prints only paths and versions.
+The ready-made tarball of this repo holds the whole 2 GB, so `core/mac/fetch.py` loads only `core/ connector/ friday/ agency/os/ docs/os/` and what their `NEEDS.txt` lists name, one fixed version, each file checked. **New code that reads another file: add that file to the NEEDS.txt next to it** (`tests/test_core_install.py` builds an installed copy and says what is missing). Those files are as fresh as the last update; pages come from the live site. Real-machine test: `.github/workflows/mac-core-test.yml` (push to `night-1229-os-mac*`). `docs/mac/desk_find.sh` looks for the source of the installed Olympus Desk app and prints only paths and versions.
 
-PROOF_TABLE_PENDING
+## Proven, and what only your own Mac or PC can prove (12-29)
+| | A real Mac (macOS 15) and a real Windows, rented test machines | Still to see on yours |
+|---|---|---|
+| The one line | installs, updates, starts again after a kill, removal keeps the records; all tools load; a simulation, tasks with a time, today and the morning report work | start at your next login |
+| Numbers | processor, memory, disk, time since start | battery (the test machines have none) |
+| Apps and screen | 87 apps found on the Mac, 157 on Windows, one opened; Windows took a real picture; the Mac asks for permission first and says so | the Mac's picture after your Yes |
+| Claps | the Mac helper builds, is signed, starts and leaves; no microphone is said plainly | your room, your microphone, macOS's question |
+| Waking the PC | the packet leaves a Windows machine; the test Mac had no route for it | your PC really waking (BIOS and network card, above) |
+| iPhone | nothing: only Apple's pages were read | the Shortcut on your phone |
 
 [1] https://support.apple.com/guide/security/hardware-microphone-disconnect-secbbd20b00b/web · [2] https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/wake-on-lan-feature · [3] https://support.apple.com/guide/mac-help/allow-a-remote-computer-to-access-your-mac-mchlp1066/mac · [4] https://support.apple.com/en-au/guide/shortcuts/apd932ff833f/ios · [5] https://support.apple.com/guide/shortcuts/apdfbdbd7123/ios · [6] https://support.apple.com/guide/iphone/iphf2dc33312/ios · [7] https://support.apple.com/guide/iphone/use-vocal-shortcuts-iph7f242ea2c/ios
 The *Run Script Over SSH* action itself: no Apple page found, taken from general knowledge.
