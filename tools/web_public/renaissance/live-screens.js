@@ -1,8 +1,8 @@
-/* THE SUPERCOMPUTER'S LIVE SCREENS, the facts (wave 12-26). Pure: no page, no network, node runs it (tests/test_w26_j-super.mjs).
+/* LIVE SCREENS, the facts (wave 12-26). Pure: no page, no network, node runs it (tests/test_w26_j-screens.mjs).
  *   FILES                      the site's own published files the screens read, by short name
  *   SCREENS                    [{ id, title, words, ask, href, model(D, nowMs) }]   D = { <file name>: json, M: ren-live model, five: accounts }
  *                              + my: { events, tasks, min } his own planner on this device (private: true = never on the wall, never sent anywhere)
- *   model()                 -> { ok, big, line, mean, not, src, day, d }   big = the one number, d = what super-draw.js paints; ok false = why it is empty
+ *   model()                 -> { ok, big, line, mean, not, src, day, d }   big = the one number, d = what live-draw.js paints; ok false = why it is empty
  *   session(nowMs, closed)  -> is the futures market open, and when that changes (New York time, regular hours + the closed days in the files)
  *   programme(nowMs, ...)   -> what the wall shows at this hour, in order
  *   command(text)           -> what he said is about the screens themselves ("show me gamma", "wall mode", "next"), or null: then the brain answers

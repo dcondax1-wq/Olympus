@@ -1,5 +1,5 @@
 // JARVIS's voice studio (2026-12-26): one place that decides HOW he sounds, on every page. tts.js createSpeaker({}) (the JARVIS page, the
-// supercomputer, JARVIS on every page) and the hands-free talk (voice-engines.js) ask here, so a pick on the Voice page counts everywhere.
+// JARVIS on every page) and the hands-free talk (voice-engines.js) ask here, so a pick on the Voice page counts everywhere.
 //
 //   three voices      George (British man), Michael (American man), Heart (American woman): the free on-device model (neural-voice.js). Until
 //                     it is on this phone, the phone's own closest voice speaks. Nothing big downloads unless he taps "Get the real voice".

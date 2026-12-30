@@ -1,6 +1,6 @@
-/* THE JARVIS PAGE IN THE COMMAND ROOM (more.html; the look the owner picked 2026-12-25, docs/JARVIS_ROOM.md): what is alive beside the ask box
+/* THE JARVIS PAGE (more.html; one look since 2026-12-29, the violet reactor; docs/JARVIS_ROOM.md): what is alive beside the ask box
  * (which stays the page's own script) and jarvis-ask.js (what an answer carries).
- *   the room        jarvis-room.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
+ *   the reactor     jarvis-reactor.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
  *   four places     home (his line and the first questions), think (the monitors light as he reads), answer (one monitor in front, the words UNDER it),
  *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself)
  *   back            the back swipe closes what is open; coming back to the page brings the answer back
@@ -10,7 +10,7 @@
  *   the questions   up to five: the most pressing one from his files, then what fits this hour (jarvis-log.js hourly)
  *   the talk        jarvis-thread.js: earlier turns under the answer, "Your talks", suggestions while he types, Listen and Copy
  *   the room rests  nobody touched it for 75 seconds = it stands still (battery); a touch, a word or a new state wakes it       the desk   every monitor as a list, the numbers, tools, settings (#settings #alerts #tools open it)
- * No 3D on this phone, or it was lost: the still picture stays and an answer's picture is drawn in the page (jarvis-ask.js). Reduce Motion: one picture per state.
+ * No 3D on this phone, or it was lost: the core's flat drawing stays. Reduce Motion: one picture per state.
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=1';
