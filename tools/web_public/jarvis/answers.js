@@ -285,7 +285,7 @@ A.agency = async (q) => {
   const called = num(obj(G.S.pipe).called), sample = arr(G.L.leads), plan = obj(G.L.plan), goal = num(plan.goal) || num(G.L.goal);
   const row3 = arr(plan.rows).find((r) => num(r.months_to_goal) != null && r.months_to_goal <= 3) || null;
   const setupSum = sample.reduce((a, l) => a + (num(l.setup) || 0), 0), careSum = sample.reduce((a, l) => a + (num(l.monthly) || 0), 0);
-  const leadsLine = count != null ? `${count.toLocaleString('en-US')} leads found in ${plural(towns.length, 'town')}${hot ? ` (${hot} hot)` : ''}, ${called ? `${called} called` : 'none called yet'}.` : '';
+  const leadsLine = count != null ? `${count.toLocaleString('en-US')} leads found in ${plural(towns.length, 'town')}${hot ? ` (${hot} hot)` : ''}, ${called ? `${called} asked` : 'nobody asked yet'}.` : '';
   const priceOf = (p) => `${p.name} ${usd(num(p.price) != null ? p.price : p.setup)} setup + ${usd(p.monthly)}/mo care plan`;
   const town = towns.find((t) => n.includes(' ' + String(t.town || '').toLowerCase() + ' '));
   if (town && has(n, '\\bleads?\\b')) return done(`${town.town}, ${town.state}: ${town.leads} leads (${town.hot} hot) out of ${town.businesses} businesses on the map.`, link('leads'));
@@ -298,12 +298,12 @@ A.agency = async (q) => {
   if (has(n, '\\b(agency|business) (called|name)\\b|\\bname of (the|my) agency\\b|\\bagency name\\b')) return done(`The agency is called ${nm} for now. Change it on the JARVIS tab under Settings.`, link('agency'), [link('names')]);
   if (has(n, '\\b(goal|5 ?k|5,?000|clients a month|clients do i need|how long until|how long till|how long before)\\b')) return done(`The goal is ${usd(goal)} a month. ${row3 ? `${row3.new_per_month} new clients a month gets there in about ${row3.months_to_goal} months` : ''} (about 5 calls a day).`, link('agency'));
   if (has(n, '\\b(how long|days|take)\\b')) { const p = pkg(/starter/i); return done(p && num(p.days) ? `A Starter site takes about ${p.days} days (${p.hours} hours of work).` : 'No build time published.', link('offers')); }
-  if (has(n, '\\b(who should i call|call first|best lead|top lead)\\b')) {
-    return done(`${txt(G.S.next, 220) || 'Call the hot leads first.'} The hot ones are on top of the lead list.`, link('leads'), [link('caller')]);
+  if (has(n, '\\b(who should i (call|e-?mail|write( to)?|contact)|call first|best lead|top lead)\\b')) {
+    return done(`${hot ? `The ${hot} hot ones first` : 'The hot ones first'}: a shop without a website is the easiest yes. They are on top of the lead list; EDITH writes the email, you press send.`, link('leads'), [link('caller')]);
   }
   if (has(n, '\\b(hot)\\b')) return done(hot ? `${hot} hot leads, in ${towns.filter((t) => t.hot).map((t) => t.town).slice(0, 8).join(', ')}. ${leadsLine}` : leadsLine, link('leads'));
   if (has(n, '\\b(towns?|cities|where)\\b')) return done(`${leadsLine} Towns: ${towns.slice().sort((a, b) => b.leads - a.leads).slice(0, 8).map((t) => `${t.town} ${t.leads}`).join(', ')}.`, link('leads'));
-  if (has(n, '\\b(called|contacted)\\b')) return done(called ? `${called} leads called so far. ${leadsLine}` : `None called yet (0 of ${count != null ? count.toLocaleString('en-US') : 'the'} leads). ${txt(G.S.next, 160)}`, link('leads'), [link('caller')]);
+  if (has(n, '\\b(called|contacted)\\b')) return done(called ? `${called} leads asked so far. ${leadsLine}` : `Nobody asked yet (0 of ${count != null ? count.toLocaleString('en-US') : 'the'} leads). ${hot ? `${hot} hot ones come first.` : ''}`, link('leads'), [link('caller')]);
   if (has(n, '\\b(clients?|mrr|recurring|making|collected|revenue|earning|earned)\\b')) return done(`No clients signed yet: $0 collected and $0 MRR (care plans). The goal is ${usd(goal)} a month.`, link('agency'));
   if (has(n, '\\bpipeline\\b') && has(n, '\\b(worth|value)\\b')) return done(`The sample list of ${sample.length} leads is worth ${usd(setupSum)} in setup fees + ${usd(careSum)}/mo in care plans: ${usd(setupSum + careSum * 12)} in the first year if all signed (a forecast, not money).`, link('agency'));
   if (has(n, '\\b(goal|5 ?k|5,?000|how long|clients a month|clients do i need)\\b')) return done(`The goal is ${usd(goal)} a month. ${row3 ? `${row3.new_per_month} new clients a month gets there in about ${row3.months_to_goal} months` : ''} (about 5 calls a day).`, link('agency'));
@@ -320,7 +320,7 @@ A.agency = async (q) => {
   if (has(n, '\\b(rules|legal|allowed|do not call|dnc)\\b')) return done(arr(G.Cr.rules5).slice(0, 2).map((r) => txt(r, 220)).join(' ') || 'No calling rules published.', link('caller'));
   if (has(n, '\\b(say|script|opener|pitch)\\b')) return done(`Open with: "${fillScript(G.Cs.opener, nm)}"`, link('caller'));
   if (has(n, '\\b(called|name)\\b')) return done(`The agency is called ${nm} for now. Change it on the JARVIS tab under Settings.`, link('agency'), [link('names')]);
-  if (has(n, '\\b(next|do next|to do|should i do)\\b')) return done(`Next for ${nm}: ${txt(G.S.next, 200) || 'call the hot leads'}. Also: pick the agency name and show the demo sites.`, link('agency'), [link('leads'), link('caller')]);
+  if (has(n, '\\b(next|do next|to do|should i do)\\b')) return done(`Next for ${nm}: ${`write to the ${hot ? `${hot} ` : ''}hot leads`}. Also: pick the agency name and show the demo sites.`, link('agency'), [link('leads'), link('caller')]);
   if (has(n, '\\bprospects?\\b')) return done(`${leadsLine} The Agency tab's pipeline still uses the sample list of ${sample.length} prospects.`, link('agency'));
   if (has(n, '\\bleads?\\b')) return done(leadsLine || 'The lead list did not load.', link('leads'));
   if (has(n, '\\bcaller\\b')) return done('The Caller has the script, the objections and the follow-up steps for each lead.', link('caller'));

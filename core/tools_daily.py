@@ -19,8 +19,9 @@ def ask_sky(place):
     k = "sky:" + place.lower(); old = store.meta(k)
     if old and time.time() - old["at"] < 1800: return old
     try:
-        g = osm.geocode(place); r = json.loads(web.get(f"https://api.open-meteo.com/v1/forecast?latitude={g['lat']:.1f}&longitude={g['lon']:.1f}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=8")["body"]); d = r["daily"]
+        g = osm.geocode(place); r = json.loads(web.get(f"https://api.open-meteo.com/v1/forecast?latitude={g['lat']:.1f}&longitude={g['lon']:.1f}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=8")["body"]); d = r["daily"]
         out = {"at": time.time(), "place": g.get("city") or place, "now": {"t": r["current"]["temperature_2m"], "code": r["current"]["weather_code"], "wind": r["current"]["wind_speed_10m"]}, "days": [{"day": x, "high": h, "low": l, "rain": p, "code": c} for x, h, l, p, c in zip(d["time"], d["temperature_2m_max"], d["temperature_2m_min"], d["precipitation_probability_max"], d["weather_code"])]}
+        for x, up, down in zip(out["days"], d.get("sunrise") or [], d.get("sunset") or []): x.update(up=up, down=down)
     except osm.SourceError: raise Refused(f"I found no place called {place}.", "bad_input") from None
     except (OSError, KeyError, ValueError, TypeError): raise Refused("The weather service did not answer. Try again in a minute.", "no_connection") from None
     store.meta(k, out); return out
@@ -196,8 +197,8 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:do|will|should) i (?:need|take|bring|want)(?: an?| my)? (?:umbrella|rain ?coat|rain jacket)(?: {D_})?{IN}", "weather", {"umbrella": True}),
     (rf"(?:is it|will it|is it going to|does it|will there be)(?: be)? ?(?:rain(?:ing|y)?|snow(?:ing|y)?|cold|hot|warm|sunny|windy|wet)(?: {D_})?{IN}(?: (?P<day2>today|tomorrow|tonight))?", "weather", {}),
     (rf"how (?:cold|warm|hot) (?:is it|will it be|is it going to be)(?: {D_})?{IN}", "weather", {}),
-    (r"(?:so )?what (?:needs|wants|requires) (?:my|our) attention(?: (?:right now|now|today|first|most))?|(?:does |is there )?anything (?:that )?(?:needs? (?:me|my attention)|i (?:need|have) to (?:know|do|look at|decide))(?: (?:right now|now|today))?|what(?:'s| is) urgent(?: (?:now|today))?|what do i (?:need|have) to (?:know|look at|decide)(?: (?:now|today))?", "attention", {}),
-    (r"(?:which|what) clients? (?:need|needs|want|wants) (?:my |some )?(?:attention|me|help|something)(?: today| now| most)?|who needs (?:me|my attention)(?: today| now)?|(?:is )?any(?:one|body) waiting (?:for|on) me", "clients_attention", {}),
+    (r"(?:so )?what (?:needs|wants|requires) (?:my|our) attention(?: (?:right now|now|today|first|most))?|(?:does |is there )?anything (?:that )?(?:needs? (?:me|my attention)|i (?:need|have) to (?:know|do|look at|decide))(?: (?:right now|now|today))?|what(?:'s| is) (?:waiting (?:for|on) me|urgent)(?: (?:right now|now|today))?|what do i (?:need|have) to (?:know|look at|decide)(?: (?:now|today))?", "attention", {}),
+    (r"(?:which|what) clients? (?:need|needs|want|wants) (?:my |some )?(?:attention|me|help|something)(?: today| now| most)?|who needs (?:me|my attention)(?: today| now)?|(?:(?:is )?any(?:one|body)|who(?:'s| is)) waiting (?:for|on) me", "clients_attention", {}),
     (r"(?:which|what) (?:leads?|businesses|prospects) (?:should|do|can) i (?:have to |need to )?call(?: today| now| next| first)?|(?:who|show me who) to (?:cold ?)?call(?: today)?|(?:give|show) me (?:my |the |a |today'?s )?call list", "leads_call", {}),
     (r"(?:call|ring|dial) (?:the |my )?next (?:lead|prospect|business|one on the list)|(?:who is|who's) (?:the )?next (?:lead|to call)", "leads_call", {"next": True}),
     (r"(?:set|make|add|create)(?: me)? (?:a |the |my )?(?:new )?goal(?: (?:to|of|for))?:? (?P<goal>.+)|i want to (?P<goal2>(?:save|earn|make|lose|read|run|write|win|get) .*?\d.*)", "goal_set", {}),

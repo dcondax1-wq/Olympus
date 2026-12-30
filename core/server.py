@@ -4,7 +4,7 @@ Pages come from the public site (kept in ~/.olympus/site for when the internet i
 os/os.js, which draws the JARVIS / FRIDAY / EDITH bar; the site itself is never changed. Another website can neither read nor steer the core: the Host name is
 checked, nothing is shared cross-site, and every POST needs the token of this start."""
 import contextlib, hmac, http.server, json, mimetypes, os, pathlib, re, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request
-from . import context, missions, planner, store, sync, tools, tools_core, views
+from . import context, hello, missions, planner, store, sync, tools, tools_core, views
 
 SITE, PORT = "https://dcondax1-wq.github.io", int(os.environ.get("OLYMPUS_PORT", 4870)); AGENTS = ("jarvis", "friday", "edith")
 LOCAL = pathlib.Path(os.environ.get("OLYMPUS_SITE") or pathlib.Path(__file__).resolve().parent.parent / "tools/web_public"); TOKEN, FRESH = secrets.token_urlsafe(24), 60
@@ -38,7 +38,7 @@ def live(q):
 
 
 GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", ""), q.get("last", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "watch": lambda q: views.close(q.get("view", "")) if q.get("close") else views.see(q.get("view", "page"), q.get("what", "")), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
-       "news": lambda q: news(q), "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "stamp": lambda q: {"at": stamp()}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)), q.get("ref") or None, min(20000, int(q.get("limit", 200))))}}
+       "news": lambda q: news(q), "hello": lambda q: hello.first(q), "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "stamp": lambda q: {"at": stamp()}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)), q.get("ref") or None, min(20000, int(q.get("limit", 200))))}}
 def stamp():
     """when anything here changed last: an open view asks this every few seconds and only then reads again"""
     with store.db() as c: return c.execute("SELECT MAX(at) FROM records WHERE kind NOT IN ('chat','talk','mission')").fetchone()[0] or 0

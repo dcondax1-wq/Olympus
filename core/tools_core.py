@@ -49,6 +49,7 @@ def task_add(ctx, title, due="", why="", room="", ring="", another=False):
         o = next((s["out"] for s in reversed((store.get(ctx["mission"] or "") or {}).get("steps", [])) if (s.get("out") or {}).get("verify")), None)
         if not o: raise Refused("What should the task be about? Say: add a task to ...", "bad_input")
         title, why = o["verify"], why or o["say"]
+    if due and re.fullmatch(r"(?:turn|switch) (?:the |my )?(?:[\w']+ )?(?:pc|computer|mac|macbook|lights?|lamp|heat|heating|heater|ac|tv|oven|bot|router|wi-?fi|phone|machine|printer|fan|boiler|water|power|alarm)", title, re.I): title += " on"      # "turn the PC on Thursday": the word belongs to both
     x = when(due)
     if ring and due and not x: title, due = f"{title} {due}", ""                                           # "... about the garden at the shop": a place, no time
     d = (x.astimezone().isoformat(timespec="seconds") if ring else iso(x)) if x else ""; same = [t for t in store.find("task", status="open", title=title) if not another or t["due"][:10] == d[:10]]                             # another: "and again tomorrow" stands beside the one for today
@@ -143,7 +144,10 @@ def schedule_switch(ctx, id, on):
 
 @tool("activity", "Tell what happened", "Missions and memory", "read", {"hours": {"type": "integer", "minimum": 1, "maximum": 720}}, hear=[r"^what (?:happened(?: (?:today|last night|overnight|tonight|here))?$|did (?:you|friday|edith|jarvis) do)", r"^(?:show |my |the |recent )*activity(?: log)?$"])
 def activity(ctx, hours=24):
-    since = dt.datetime.now().timestamp() - hours * 3600; M = [m for m in store.find("mission", limit=100) if m["at"] > since and m.get("source") != "schedule"]; L = [l for l in store.logs(limit=300) if l["at"] > dt.datetime.now().timestamp() - hours * 3600]; return {"say": "\n".join([f"{M[0]['goal']}", *missions.story(M[0])]) if M else f"{len(L)} things in the last {hours} hours." + (f" Last: {L[-1]['what']}" if L else ""), "mission": M[0]["id"] if M else None, "items": L[::-1]}
+    """what was done, not what was looked at: a page that asks for the timer every minute is no work"""
+    from . import tools; since = dt.datetime.now().timestamp() - hours * 3600; M = [m for m in store.find("mission", limit=100) if m["at"] > since and m.get("source") != "schedule"]; look = {n for n, t in tools.TOOLS.items() if t["level"] == "read"}; L = [l for l in store.logs(limit=2000) if l["at"] > since and l["level"] != "warn" and not l["data"].get("look") and l["data"].get("tool") not in look]
+    I = [{"id": l["ref"] or "", "kind": "note", "title": l["what"], "when": store.nice(dt.datetime.fromtimestamp(l["at"]), "%I:%M %p"), "agent": l["agent"]} for l in L[::-1][:40]]
+    return {"say": "\n".join([f"{M[0]['goal']}", *missions.story(M[0])]) if M else f"{len(L)} thing{'s' * (len(L) != 1)} done in the last {hours} hours. Last: {L[-1]['what']}" if L else f"Nothing was done in the last {hours} hours. I only looked things up.", "mission": M[0]["id"] if M else None, "items": I}
 
 
 @tool("update_write", "Write a short internal update", "Missions and memory", "write", {"about": TEXT}, hear=[r"(?:write|draft|make) (?:me )?(?:an? |one )?(?:(?:short|quick|internal|status) )*update(?: (?:about|on) (?P<about>.+))?"])

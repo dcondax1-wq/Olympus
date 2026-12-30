@@ -175,6 +175,7 @@ function planner() {                                                // today's o
 }
 function draw() {
   let h = null, qs = []; try { h = headOf(W, N, model()); qs = questionsOf(W, N, window.JPAGE ? window.JPAGE.asked() : []); } catch (e) { /* the page's own three stay */ }
+  const G = window.JHELLO; if (G) h = { line: G.line, sub: [h && /^(Today keeps|One thing is due today)/.test(h.line) ? `${h.line} ${h.sub || ''}`.trim() : '', G.sub].filter(Boolean).join(' ') };      // the morning's own sentence (jarvis-hello.js); what trading needs today stays under it
   if (SAY) { h = { line: SAY.line, sub: SAY.why }; qs = [{ q: SAY.ask, why: '' }].concat(qs.filter((x) => x.q !== SAY.ask)).slice(0, 3); if (!D.hidden) window.JARVIS_SMART.watch.shown(SAY.key); }      // the watch speaks first when it matters
   if (H.state === 'listening') return; const line = $('jline'), sub = host.querySelector('.jcore-b');
   if (h) { host.dataset.said = '1'; line.textContent = h.line; sub.textContent = h.sub; }
@@ -189,6 +190,7 @@ function draw() {
   const f = $('factsHint'); if (f && N) f.textContent = N.fresh ? 'live' : N.asOf ? 'as of ' + N.asOf.replace(/,.*$/, '') : '';
 }
 const refresh = () => read().then(draw);
+addEventListener('jarvis:hello', () => draw()); import('./jarvis-hello.js?v=1').catch(() => { /* the plain line stays */ });
 
 /* what the answer card says about itself moves the page */
 new MutationObserver(mode).observe(card, { attributes: true, attributeFilter: ['data-empty', 'data-busy'] }); new MutationObserver(mode).observe($('ansa'), { attributes: true, attributeFilter: ['data-wait'] });
