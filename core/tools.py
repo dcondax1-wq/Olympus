@@ -7,7 +7,7 @@ Tools that trade, arm a bot, pay, sign or delete for good do not exist here, on 
 import hashlib, importlib, json, pathlib, pkgutil, re, time
 from . import store
 
-TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money")
+TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money", "Documents")
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 
