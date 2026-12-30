@@ -51,7 +51,7 @@ def stuck(t):
 WAITS = re.compile(r"\b(?:waiting for|still no|missing:?) .+", re.I)
 def weight(t, all_):
     """how much is behind it, in words he can check: [(points, why)]"""
-    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = sum(t["id"] in (x.get("after") or []) for x in all_); return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
+    L = [(20, "a client waits for it") if t["client"] else None, (15, "money") if t.get("room") == "money" else None, (25, "you put it first") if t.get("high") else None, (10, "you promised it") if str(t["source"]).startswith("call") or "promise" in str(t.get("why")).lower() else None]; n = sum(t["id"] in (x.get("after") or []) for x in all_); return [x for x in L if x] + ([(10 * n, f"{n_(n, 'other task')} wait{'s' * (n == 1)} for it")] if n else [])
 def rank(L):
     now = time.time(); out = []
     for t in L: d = due(t); W = weight(t, L); u = 0 if d is None else 100 if d < now else 80 if d < max(today0() + DAY, now + 6 * 3600) else 60 if d < today0() + 2 * DAY else 40 if d < now + 7 * DAY else 15; out.append({**t, "points": u + sum(p for p, _ in W), "urgent": u, "stuck": stuck(t), "because": [x for x in (when_(t), *(w for _, w in W)) if x]})

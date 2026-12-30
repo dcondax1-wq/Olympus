@@ -60,7 +60,7 @@ export function mount(room, OS) {
     const has = !!((J.status() || {}).smart || {}).active, r = send ? await run('ask_anything', { question: q, page_key: has, send: true }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
     if (r.approval) return hold(`${r.say} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })));
-    if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || `The brain on this ${here} is not answering.` };
+    if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || `The brain on this ${here} is not answering.`, asked: !!(r.tried || []).length, taps: r.route === 'none' && (r.sources || []).length ? r : null };
     return shape(r);
   }
   async function send(pics, q) {
@@ -85,11 +85,11 @@ export function mount(room, OS) {
     // what the engine has a tool, a plan or an open question for goes to it; the page keeps its own live numbers and pages
     const opens = /^(please |jarvis,? |hey )*(open|show me the page)\b/i.test(q);          // "open the workbench" is the engine's when it has a tool for exactly that; an app or a room stays with the page
     if (!PAGE.test(q) || opens) { const c = await OS.get('can?q=' + encodeURIComponent(q)).catch(() => null), his = !opens || (c && c.tool && !c.weak && !/^(app_open|room_open|thing_open|recall|find_all|search|file_search|open_file)$/.test(c.tool)); if (c && his && (c.ask || c.plan || c.agent || (c.tool && !c.weak) || c.tool === 'remember')) { const r = await core(q); if (!r.miss) return r; } else if (c && /^(recall|find_all|search|file_search)$/.test(c.tool)) { const r = await OS.say(q); r.tool = r.did; if (r.ok && (r.items || []).length) return shape(r); } }
-    if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [] } : p; }
+    if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); if (LOST(p) && r.taps) extra = r.taps; return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [], private: !r.asked } : p; }
     const p = await page(text, op), app = /^(?:please )?open (?:up )?([^/\\]{2,60}?)[.!]?$/i.exec(q);
     if (app && !(p && (p.openRequest || (p.apps || []).length))) { const r = await OS.run('app_open', { app: app[1] }); return r.ok ? shape(r) : p; }          // not one of his pages: an app on this computer (core/tools_mac.py)
     if ((p && p.private) || !LOST(p)) return p;
-    const r = await core(q); return r.miss ? p : r;
+    const r = await core(q); if (r.taps) extra = r.taps; return r.miss ? p : r;                              // nobody here knows: the page says so, and the search waits behind a tap
   }
   J.ask = ask; J.stop = () => { if (stopNow) stopNow(); halt(); };
 
@@ -97,7 +97,7 @@ export function mount(room, OS) {
   const btn = (text, fn) => { const b = OS.el('button', '', text); b.type = 'button'; b.addEventListener('click', fn); return b; };
   const again = (t) => { const f = window.JPAGE; if (f) f.show(t, null, false); };
   addEventListener('jarvis:reply', () => {
-    const r = extra, box = D.querySelector('#ans .jacts'), f = $('ansFrom'); extra = null; if (f) { f.textContent = f.textContent.replace(/( · )?Stayed on this phone/, r && (/^(claude|gpt|facts)$/.test(r.route) || (r.sources || []).length) ? '' : '$1Stayed on this ' + here); f.hidden = !f.textContent; } if (!r || !box) return; const add = [];
+    const r = extra, box = D.querySelector('#ans .jacts'), f = $('ansFrom'); extra = null; if (f) { f.textContent = f.textContent.replace(/( · )?Stayed on this phone/, r && (/^(claude|gpt|facts)$/.test(r.route) || (r.route !== 'none' && (r.sources || []).some((s) => /^https:/.test(s.url || '')))) ? '' : '$1Stayed on this ' + here); f.hidden = !f.textContent; } if (!r || !box) return; const add = [];
     (r.sources || []).slice(0, 4).forEach((s) => { const web = /^https:\/\//.test(s.url || ''); if (!web && !/^(sms|tel|mailto):/.test(s.url || '')) return; const a = OS.el('a', 'jsrc', String(s.title || s.url).slice(0, 60)); a.href = s.url; if (web) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } add.push(a); });
     for (const [k, t] of [['by_risk', 'By risk a trade'], ['over_time', 'Month by month']]) if (r[k]) add.push(btn(t, () => import('../../jarvis/viz/stage.js?v=1').then((m) => m.show(r[k], {})).catch(() => {})));
     if (r.tool === 'card_next' && r.id) { const turn = btn('Show the answer', () => { turn.replaceWith(OS.el('b', '', r.back), ...[['I knew it', true], ['Not yet', false]].map(([t, knew]) => btn(t, async () => { await OS.run('card_done', { id: r.id, knew }); again('next card'); }))); }); add.push(turn); }

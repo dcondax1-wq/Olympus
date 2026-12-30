@@ -19,8 +19,9 @@ def ask_sky(place):
     k = "sky:" + place.lower(); old = store.meta(k)
     if old and time.time() - old["at"] < 1800: return old
     try:
-        g = osm.geocode(place); r = json.loads(web.get(f"https://api.open-meteo.com/v1/forecast?latitude={g['lat']:.1f}&longitude={g['lon']:.1f}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=8")["body"]); d = r["daily"]
+        g = osm.geocode(place); r = json.loads(web.get(f"https://api.open-meteo.com/v1/forecast?latitude={g['lat']:.1f}&longitude={g['lon']:.1f}&current=temperature_2m,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=8")["body"]); d = r["daily"]
         out = {"at": time.time(), "place": g.get("city") or place, "now": {"t": r["current"]["temperature_2m"], "code": r["current"]["weather_code"], "wind": r["current"]["wind_speed_10m"]}, "days": [{"day": x, "high": h, "low": l, "rain": p, "code": c} for x, h, l, p, c in zip(d["time"], d["temperature_2m_max"], d["temperature_2m_min"], d["precipitation_probability_max"], d["weather_code"])]}
+        for x, up, down in zip(out["days"], d.get("sunrise") or [], d.get("sunset") or []): x.update(up=up, down=down)
     except osm.SourceError: raise Refused(f"I found no place called {place}.", "bad_input") from None
     except (OSError, KeyError, ValueError, TypeError): raise Refused("The weather service did not answer. Try again in a minute.", "no_connection") from None
     store.meta(k, out); return out
