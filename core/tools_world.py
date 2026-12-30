@@ -1,9 +1,8 @@
 """Facts about the world without any AI and without a key: Wikipedia for who, what, where, when and how big, the European Central Bank's rates, a dictionary. All of them let a phone's page read them too.
 The question itself is all that leaves, never one with something of his in it. What a page says is quoted with its name and link: found, not thought up, and "I found no clear answer" is an answer."""
-import datetime as dt, html, json, re, time, urllib.error, urllib.parse, urllib.request
-from . import store
+import datetime as dt, html, json, re, time, urllib.parse
+from . import store, web
 from .tools import Refused, tool
-from .web import AGENT
 RS, T, N = "Research", {"type": "string"}, {"type": "number"}
 WIKI, RATES, WORDS = "https://en.wikipedia.org/w/api.php?", "https://api.frankfurter.dev/v1/", "https://api.dictionaryapi.dev/api/v2/entries/en/"
 SMALL = set("a an the of in on at to for from by with and or is are was were be been do does did has have had can could will would should it its that this these those there what whats who whom whose which when where why how many much long far tall high old big deep fast wide heavy large please tell me about know exactly ever get got than people someone something mean means called name you your jarvis explain describe word".split())
@@ -15,12 +14,11 @@ SORT = [(r"^how (?:tall|high|deep|long|wide|big)\b", r"\d[\d,.]* ?(?:m|km|cm|ft|
 def get(u):
     """one public address read once -> its JSON; None = it has nothing on that. Replaced in tests"""
     if store.meta("offline"): raise Refused("You are working offline, so I look nothing up. Say go online again.", "stopped")
-    try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": AGENT, "Accept": "application/json"}), timeout=15) as f: return json.loads(f.read(3_000_000))
-    except urllib.error.HTTPError as e:
-        if e.code == 404: return None
-        raise Refused(f"{urllib.parse.urlsplit(u).hostname} " + ("asks me to wait a moment. Try again in a minute." if e.code == 429 else f"did not answer ({e.code})."), "no_connection") from None
-    except (OSError, ValueError) as e: raise Refused(f"I could not reach {urllib.parse.urlsplit(u).hostname}. Is there internet?", "no_connection") from None
+    r = web.get(u, 15)                                                     # the one way out to the internet (core/web.py), also on the phone
+    if r["status"] == 404: return None
+    if r["status"] >= 400: raise Refused(f"{urllib.parse.urlsplit(u).hostname} " + ("asks me to wait a moment. Try again in a minute." if r["status"] == 429 else f"did not answer ({r['status']})."), "no_connection")
+    try: return json.loads(r["body"])
+    except ValueError: raise Refused(f"{urllib.parse.urlsplit(u).hostname} sent something I cannot read. Try again in a minute.", "no_connection") from None
 stem = lambda w: re.sub(r"(?:ing|ed|es|s|'s|’s)$", "", w.lower()) if len(w) > 4 else w.lower()
 words = lambda s: [w for w in re.findall(r"[^\W_][\w'’-]*", s) if w.lower() not in SMALL]
 
