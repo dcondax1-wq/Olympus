@@ -39,6 +39,7 @@ const SCREEN = /\b(look at|see|read|check|what(?:'s| is) on|show you)\b.{0,16}\b
 const CORE = /\bsimulat|\b(my|quiz|flash) ?cards?\b|\bcards (about|on)\b|\b\d{1,2} ?(%|percent) sure\b|\bmy guess(es)?\b|\bpoke holes\b|\bargue against\b|\bcall(ing)? worth\b|\bread this\b.*:|\bask (claude|gpt|chat ?gpt)\b|\b(odds|chances?|probability) (of|that)\b.*\b(heads|tails|coins?|flips?|dice|rolls?|six|in a row|streak)\b|\bthink (hard|deep\w*)\b/i;
 const OPEN = /^(why|how (do|does|did|is|are|can|could|would|to|many|much|long|old|far|big|tall)|who|what (is|are|was|were|does|did|if|happens|causes)|what's|where|when (did|was|were|is)|explain|write|draft|compare|translate|summari[sz]e|teach me|tell me (about|how|why)|give me|help me|is it|is there|can (a|you)|could|should|which|define)\b/i;
 const HIS = /\b(my|mine|our|i|we|me|us|accounts?|atlas|zlarior|lit|rapids?|evals?|payouts?|mffu|bots?|trad(e|es|ing)|nq|mnq|vix|gamma|cpi|fomc|fed|nfp|levels?|session|leads?|clients?|agency|planner|tasks?|reminders?|calendar|today|tonight|tomorrow|time|date|weather|page|olympus|jarvis|friday|edith|kalshi|stop|yes|no|send it)\b/i;
+const DO = /^(please |jarvis,? |hey )*(add (a )?task|(start|stop|end|pause|resume|cancel|retry|new|create)\b.*\b(mission|focus|project)\b|focus (on|for|session)\b|\d+[ -]?min\w* (of )?focus|launch \w|(clean|tidy|organi[sz]e)( up)? my\b|(run|check) .* (connection|in|on) \w|(draft|write|prepare)\b.*\bproposal\b|(find|look for|search for)\b.*\b(paid work|online work|freelance|gigs)\b|take a (screenshot|picture of my screen))/i;      // an action: the core has the tools for it
 const LOST = (r) => !r || !r.text || /^(no_answer|ai_down|assistant_offline|search|unknown|cant|empty|fallback|tool_error|no_page)$/.test(r.intent || '') || /^Closest I have/.test(r.text);
 const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n')); return i > 80 ? c.slice(0, i + 1) : c; };
 
@@ -47,13 +48,14 @@ export function mount(room, OS) {
   const page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let held = null, extra = null, stopNow = null, ear = null;
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
-  const shape = (r) => { const text = (r.opinion && r.opinion.answer) || r.say || 'Done.'; extra = r; return { text, say: firstWords(text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || 'This computer', private: !!r.private, links: [], visual: r.visual || undefined }; };
+  const shape = (r) => { const text = (r.opinion && r.opinion.answer) || r.say || 'Done.'; extra = r; return { text, say: firstWords(text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || 'This computer', private: r.private || !r.route, links: [], visual: r.visual || undefined }; };
   const plain = (text, intent = 'core') => ({ text, say: text, intent, src: 'core', links: [], private: true });
   const hold = (text, yes) => { held = { yes, at: Date.now() }; const p = plain(text, 'core_ask'); p.pending = { summary: text }; return p; };
-  const run = (tool, args, text) => { step(text || 'Asking the brain on this computer'); const slow = setTimeout(() => step('Still working on it'), 12000); return Promise.race([OS.run(tool, args), new Promise((ok) => { stopNow = () => ok({ ok: false, kind: 'stopped', say: 'Stopped.' }); })]).finally(() => { clearTimeout(slow); stopNow = null; }); };
+  const run = (tool, args, text) => { step(text || 'Asking the brain on this computer'); const slow = setTimeout(() => step('Still working on it'), 12000); return Promise.race([tool ? OS.run(tool, args) : OS.say(args), new Promise((ok) => { stopNow = () => ok({ ok: false, kind: 'stopped', say: 'Stopped.' }); })]).finally(() => { clearTimeout(slow); stopNow = null; }); };
 
+  /** one sentence to the core: a tool, a mission or the brain (/api/say). After his yes to a private one, the brain is asked again with it */
   async function core(q, send) {
-    const r = await run('ask_anything', { question: q, page_key: !!((J.status() || {}).smart || {}).active, ...(send ? { send: true } : {}) });
+    const has = !!((J.status() || {}).smart || {}).active, r = send ? await run('ask_anything', { question: q, page_key: has, send: true }) : await run(null, q); r.tool = r.tool || r.did;
     if (r.can_send) return hold(r.say, () => core(q, true));
     if (r.approval) return hold(`${r.say} OK?`, async () => shape(await OS.post('approve', { id: r.approval, yes: true })));
     if (r.off || r.route === 'none' || r.route === 'page') return { miss: r.say || 'The brain on this computer is not answering.' };
@@ -77,8 +79,10 @@ export function mount(room, OS) {
     if (op.images && op.images.length && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (op.images && op.images.length) return page(text, op);
     if (SCREEN.test(q)) return look(/^(please |jarvis,? |hey )*(look at|see|read|check) (my|this|the) (screen|monitor|display)\W*$/i.test(q) ? undefined : q);
-    if (CORE.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [] } : p; }
-    const p = await page(text, op); if ((p && p.private) || !LOST(p)) return p;
+    if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [] } : p; }
+    const p = await page(text, op), app = /^(?:please )?open (?:up )?([^/\\]{2,60}?)[.!]?$/i.exec(q);
+    if (app && !(p && (p.openRequest || (p.apps || []).length))) { const r = await OS.run('app_open', { app: app[1] }); return r.ok ? shape(r) : p; }          // not one of his pages: an app on this computer (core/tools_mac.py)
+    if ((p && p.private) || !LOST(p)) return p;
     const r = await core(q); return r.miss ? p : r;
   }
   J.ask = ask; J.stop = () => { if (stopNow) stopNow(); halt(); };
