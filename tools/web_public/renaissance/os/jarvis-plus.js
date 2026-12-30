@@ -43,6 +43,8 @@ const HIS = /\b(my|mine|our|i|we|me|us|accounts?|atlas|zlarior|lit|rapids?|evals
 const DO = /^(please |jarvis,? |hey )*(add (a )?task|(start|stop|end|pause|resume|cancel|retry|new|create)\b.*\b(mission|focus|project)\b|focus (on|for|session)\b|\d+[ -]?min\w* (of )?focus|launch \w|(clean|tidy|organi[sz]e)( up)? my\b|(run|check) .* (connection|in|on) \w|(draft|write|prepare)\b.*\bproposal\b|(find|look for|search for)\b.*\b(paid work|online work|freelance|gigs)\b|take a (screenshot|picture of my screen))/i;      // an action: the core has the tools for it
 const PAGE = /^(please |jarvis,? |hey )*(open|go to|take me to|show me the page)\b|\b(weather|forecast|temperature|rain|balances?|payouts?|room to|drawdown|levels?|vix|gamma|premarket|session|bitcoin|btc|eth|kalshi|price of|(?<!world )news|cpi|fomc|nfp)\b|\b(how|what|where) (is|are|did|do) (my |the )?(accounts?|bots?|atlas|zlarior|lit|rapids?|evals?|50k|25k|trading)\b/i;
 export const LOST = (r) => !r || !r.text || /^(no_answer|ai_down|assistant_offline|search|unknown|cant|empty|fallback|tool_error|no_page)$/.test(r.intent || '') || /^Closest I have/.test(r.text);
+/** the page gave up on it in its own words, and it is not about his live numbers: the engine may still know */
+export const GAVE_UP = (q, r) => LOST(r) || (!PAGE.test(q) && /\bI will not guess\b/.test(r.text));
 const firstWords = (t, n = 420) => { const s = String(t || ''); if (s.length <= n) return s; const c = s.slice(0, n), i = Math.max(c.lastIndexOf('. '), c.lastIndexOf('.\n')); return i > 80 ? c.slice(0, i + 1) : c; };
 
 export function mount(room, OS) {
@@ -88,7 +90,7 @@ export function mount(room, OS) {
     if (CORE.test(q) || DO.test(q) || (OPEN.test(q) && !HIS.test(q))) { const r = await core(q); if (!r.miss) return r; const p = await page(text, op); return LOST(p) ? { ...plain(r.miss, 'ai_down'), links: (p && p.links) || [] } : p; }
     const p = await page(text, op), app = /^(?:please )?open (?:up )?([^/\\]{2,60}?)[.!]?$/i.exec(q);
     if (app && !(p && (p.openRequest || (p.apps || []).length))) { const r = await OS.run('app_open', { app: app[1] }); return r.ok ? shape(r) : p; }          // not one of his pages: an app on this computer (core/tools_mac.py)
-    if ((p && p.private) || !LOST(p)) return p;
+    if ((p && p.private) || !GAVE_UP(q, p)) return p;
     const r = await core(q); return r.miss ? p : r;
   }
   J.ask = async (t, op) => { const r = await ask(t, op); by = r && r.src !== 'core' ? 'page' : 'core'; return r; }; J.stop = () => { if (stopNow) stopNow(); halt(); };

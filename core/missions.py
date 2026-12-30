@@ -157,6 +157,7 @@ def hung(now):
 
 
 TWICE = {"task_add"}                                     # these find what they wrote before: running them again changes nothing
+ONCE = {"focus_start", "timer_set", "alarm", "appointment"}          # these write one record and nothing after it: when it is there, the step is done
 def half(s, alone=True):
     """what a step that was cut off had already written and would write a second time, the newest first. A record with a key is found again, never doubled; it is this step's own when it holds the step's words"""
     if s["tool"] in TWICE: return []
@@ -180,7 +181,9 @@ def recover():
                 n += 1; s.update(status="todo", run=None, next=0, tries=s["tries"] - 1, why="The computer stopped in the middle; going on from here.")
                 t = tools.TOOLS.get(s["tool"]) or {}
                 if t.get("level") == "ask" and _open(m, s): s.update(unknown(s["say"] or t["say"])); continue          # his yes was used and the end was never seen
-                if t.get("level") == "write" and (W := half(s, len(hit) == 1)): s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
+                if t.get("level") != "write" or not (W := half(s, len(hit) == 1)): continue
+                if s["tool"] in ONCE and len(W) == 1: s.update(status="done", why="", ended=time.time(), out={"ok": True, "say": f"{name(W[0])[:80]}: already there when the computer stopped.", "items": W}); continue
+                s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
             if hit: _save(m, steps=m["steps"])
         for a in store.find("approval", limit=200, status="yes", mission=None):                                   # the same for one he said yes to outside a mission
             if a.get("spent") and a.get("over") == 0: store.put("approval", {"over": time.time(), "status": "unsure"}, id=a["id"]); tell(f"I cannot tell whether this went through before the computer stopped: {a['say']}. Please look before you ask for it again.", a["id"], a["agent"])
