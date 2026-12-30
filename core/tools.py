@@ -116,7 +116,10 @@ def whole(text, i):
 
 
 GUARDS, STANDING = [], []                                # core/tools_review.py: who may not touch this input: f(name, args, mission) raises Refused; does a standing yes cover it: f(...) -> bool
-def place(args): return {v: str(pathlib.Path(v).expanduser().resolve()) for v in args.values() if isinstance(v, str) and re.match(r"(?:/|~|[A-Za-z]:[\\/])", v)}
+def print_of(p): return f"{p}|{hashlib.sha256(p.read_bytes()).hexdigest()[:12]}" if p.is_file() and p.stat().st_size < 80_000_000 else str(p)
+def place(args):
+    """where the files of an input really lie, and what is in them: a yes covers this file as it is now, not another one under its name"""
+    return {v: print_of(pathlib.Path(p).expanduser().resolve()) for x in args.values() for v in (x if isinstance(x, list) else [x]) if isinstance(v, str) and (p := v if re.match(r"(?:/|~|[A-Za-z]:[\\/])", v) else (store.get(v) or {}).get("path") if re.fullmatch(r"(?:file|doc|asset)_\w{6,}", v) else "")}
 def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=True).encode()).hexdigest()[:24]
 
 

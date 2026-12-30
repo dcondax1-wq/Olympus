@@ -106,7 +106,7 @@ def run_page(f, extra="", profile=None, size=(390, 844), shot=None, wait=15):
     exe = chrome() or next((p for p in ("/opt/pw-browsers/chromium",) if os.path.exists(p)), "")
     if not exe: return None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
-        a = [exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--disable-extensions", "--force-device-scale-factor=1", "--allow-file-access-from-files", f"--user-data-dir={profile or t}", f"--window-size={size[0]},{size[1]}", *(["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []), *([f"--screenshot={shot}", "--virtual-time-budget=3000"] if shot else ["--dump-dom", "--virtual-time-budget=4000"]), pathlib.Path(f).as_uri()]
+        a = [exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--disable-extensions", "--force-device-scale-factor=1", "--allow-file-access-from-files", f"--user-data-dir={profile or t}", f"--window-size={size[0]},{size[1]}", *(["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []), *([f"--screenshot={shot}", "--virtual-time-budget=3000"] if shot else ["--dump-dom", "--virtual-time-budget=4000"]), f if str(f).startswith("http://127.0.0.1:") else pathlib.Path(f).as_uri()]
         try: r = subprocess.run(a, capture_output=True, timeout=wait * 3, check=False)
         except subprocess.TimeoutExpired: return None
     return True if shot and pathlib.Path(shot).is_file() else r.stdout.decode("utf-8", "replace") or None
