@@ -25,7 +25,7 @@ def keep(**d):
     t = {**talk(), **d}
     if _temp: _temp["talk"] = t
     else: store.meta("talk", t)
-def forget(id): t = talk(); keep(things=[x for x in t["things"] if x.get("id") != id], lists=[[x for x in L if x.get("id") != id] for L in t["lists"]])
+def forget(*ids): t = talk(); rest = lambda L: [x for x in L if x.get("id") not in ids]; keep(things=rest(t["things"]), lists=[rest(L) for L in t["lists"]], turns=[x for x in t.get("turns") or [] if len(rest(x["things"])) == len(x["things"])])      # what was said about it goes with it
 def temporary(on=None):
     """a conversation that leaves nothing behind. It is only a mark in memory: a crash ends it, and there is nothing to clean up"""
     if on is True: _temp.update(on=time.time(), talk={}); store.hush = True

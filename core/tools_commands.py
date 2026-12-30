@@ -63,7 +63,8 @@ def change_last(ctx, tool, args, open=False):
         r = next((r for x in context.talk()["things"] if (r := context.record(x)) and r.get("status") in context.OVER), None) if args.get("due") or args.get("start") or args.get("when") else None
         if r: return tools.TOOLS["done_already"]["fn"](ctx, args.get("due") or args.get("start") or args["when"])                                  # finished in the meantime: it is offered again, never quietly redone (core/tools_voice.py)
         back(None, only=tool)
-    out = tools.call(tool, args, ctx["agent"], ctx["mission"], ctx["step"])
+    with store.touching() as new: out = tools.call(tool, args, ctx["agent"], ctx["mission"], ctx["step"])
+    store.meta("fixed", {"tool": tool, "ids": list({x[0] for x in new})})                                  # corrected twice ("no, Maya", "no, the other one"): only what this one made goes, the first stays away
     if not out["ok"]: raise Refused(out["say"], out["kind"], **{k: v for k, v in out.items() if k not in ("ok", "say", "kind")})
     return {**out, "say": f"Changed. {out['say']}"}
 
@@ -71,14 +72,15 @@ def change_last(ctx, tool, args, open=False):
 def back(mission=None, only=None):
     """take back what the last tool call (or a whole mission) changed. What he changed since then stays"""
     done, L = set(store.meta("undone") or []), [l for l in reversed(store.logs(ref=mission, limit=3000)) if l["data"].get("undo")]; L = [l for l in L if l["n"] not in done]
-    if only: L = [l for l in L[:1] if l["data"].get("tool") == only]
+    F = (store.meta("fixed") or {}) if only and L and L[0]["data"].get("tool") == "change_last" else None
+    if only: L = [l for l in L[:1] if l["data"].get("tool") == only or F and F["tool"] == only]
     L = L if mission else L[:1]; took, kept = [], []
     with store.db():
         for l in L:
             first, last = {}, {}
             for id, a, b in l["data"]["undo"]: first.setdefault(id, a); last[id] = b
             for id in reversed(first):
-                r = store.get(id)
+                r = store.get(id) if not F or id in F["ids"] else None
                 if not r: continue
                 if first[id] == -1:
                     if r["gone"]: store.put(r["kind"], {}, id=id, by="owner"); took.append(r)
