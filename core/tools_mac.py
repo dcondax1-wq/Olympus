@@ -253,7 +253,7 @@ def focus():
     return r
 
 
-@tool("focus_start", "Start a focus session", "Planning", "write", {"minutes": {"type": "integer", "minimum": 1, "maximum": 240}, "title": NAME}, hear=[r"(?:start )?(?:a )?(?P<minutes>\d+)[ -]?min(?:ute)?s? (?:of )?focus(?: session)?(?: on (?P<title>.+))?", r"(?:start )?(?:a )?focus(?: session)?(?: on (?P<title>.+?))?(?: for (?P<minutes>\d+)(?: ?min(?:ute)?s?)?)?$"])
+@tool("focus_start", "Start a focus session", "Planning", "write", {"minutes": {"type": "integer", "minimum": 1, "maximum": 240}, "title": NAME}, hear=[r"(?:start )?(?:a )?(?P<minutes>\d+)[ -]?min(?:ute)?s? (?:of )?focus(?: session)?(?: on (?P<title>.+))?", r"focus(?: session)?(?: for)? (?P<minutes>\d+) ?min(?:ute)?s? on (?P<title>.+)", r"(?:start )?(?:a )?focus(?: session)?(?: on (?P<title>.+?))?(?: for (?P<minutes>\d+)(?: ?min(?:ute)?s?)?)?$"])
 def focus_start(ctx, minutes=25, title="Focus"):
     with store.db():
         if r := focus():
@@ -337,7 +337,7 @@ def jarvis_wake(ctx): return {"say": ears.wake()}
 def pc_save(ctx, address): store.meta("pc", ears.address(address)); return {"say": "Saved. Say wake my PC, or clap twice."}
 
 
-@tool("pc_wake", "Wake the PC over the home network", "Mac and Olympus", "write", ready=lambda: True if store.meta("pc") else "I need the PC's network address once. The PC line of Olympus shows it (docs/os/MAC.md).", hear=[r"(?:wake|turn on|start)(?: up)? (?:my |the )?(?:pc|computer|desktop)\b"])
+@tool("pc_wake", "Wake the PC over the home network", "Mac and Olympus", "write", ready=lambda: True if store.meta("pc") else "I need the PC's network address once. Paste the Olympus line on the PC: it ends with the sentence to tell me.", hear=[r"(?:wake|turn on|start)(?: up)? (?:my |the )?(?:pc|computer|desktop)\b"])
 def pc_wake(ctx):
     try: ears.packet(store.meta("pc"))
     except OSError: raise Refused("The wake-up did not get onto the network." + (" System Settings, Privacy & Security, Local Network: turn it on for Python." if MAC else ""))
