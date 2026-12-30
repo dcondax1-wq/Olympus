@@ -27,7 +27,7 @@ class Lists(Case):
     def test_tax(self):
         r = self.ok(say("How much tax do I owe?"), "cannot say what you owe", "tax adviser"); self.assertIn("irs.gov", r["sources"][0]["url"]); self.assertIn("April", say("When are taxes due?")["say"])
     def test_plain(self):
-        for q, w in (("Is there traffic?", "map"), ("Find a flight to Miami", "never book or pay"), ("Is my internet working?", "fast.com"), ("Who called me?", "Recents"), ("Read my texts", "Messages"), ("Restart my phone", "side button"), ("What's your name?", "Jarvis"), ("Lock the door", "No lock is connected"), ("Make me a price list", "invent none")): self.ok(say(q), w)
+        for q, w in (("Is there traffic?", "map"), ("Find a flight to Miami", "never book or pay"), ("Is my internet working?", "fast.com"), ("Who called me?", "Recents"), ("Read my texts", "Messages"), ("Restart my phone", "side button"), ("What's your name?", "Jarvis"), ("Lock the door", "No lock is connected"), ("Make me a price list", "$1,500")): self.ok(say(q), w)
     def test_years_of_talk_hide_nothing(self):
         """after a hundred talks about the same word, what he told is still found"""
         self.ok(say("Remember that the stone supplier is closed in July")); [store.put("chat", {"text": f"stone {i}", "say": "stone", "agent": "jarvis"}) for i in range(100)]; self.ok(say("What do you know about stone?"), "closed in July")

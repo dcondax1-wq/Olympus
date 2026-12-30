@@ -44,7 +44,7 @@ def example(t):
     return ""
 
 
-@tool("works_here", "What works here right now, by kind and by what it may do, and what is installed but not connected", ME, "read", {"kind": T}, hear=[rf"^what (?:all )?(?:can|could) you do(?: for me)?(?: (?:on|with) {MACHINE})?(?: right now| today)?$", rf"^(?:show|list)(?: me)? (?:all )?(?:your|the) (?:tools|abilities|skills|actions)(?: (?:on|for) {MACHINE})?$"])
+@tool("works_here", "What works here right now, by kind and by what it may do, and what is installed but not connected", ME, "read", {"kind": T}, hear=[rf"^what (?:all )?(?:can|could) you do(?: for me)? (?:(?:on|with) {MACHINE}(?: right now| today)?|right now)$", r"^what works(?: here)?(?: right now)?$", rf"^(?:show|list)(?: me)? (?:all )?(?:your|the) (?:tools|abilities|skills|actions)(?: (?:on|for) {MACHINE})?$"])
 def works_here(ctx, kind=""):
     L = [x for x in able() if not kind or kind.lower() in x[0]["group"].lower()]; on = [t for t, s, w in L if s == "ready"]; off = collections.defaultdict(list); [off[w].append(t) for t, s, w in L if s != "ready"]; lv = collections.Counter(t["level"] for t in on)
     rows = [{"kind": "group", "title": g, "works": sum(t["group"] == g for t in on), "read": sum(t["group"] == g and t["level"] == "read" for t in on), "write": sum(t["group"] == g and t["level"] == "write" for t in on), "ask": sum(t["group"] == g and t["level"] == "ask" for t in on), "say": [t["say"] for t in on if t["group"] == g and t["hear"]][:6]} for g in tools.GROUPS if any(t["group"] == g for t, *_ in L)]
