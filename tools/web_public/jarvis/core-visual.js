@@ -273,8 +273,8 @@ export function mountCore(el, opts) {
     labKey = key;
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, lab.width, lab.height);
     lg.setTransform(dpr, 0, 0, dpr, S * dpr / 2, S * dpr / 2);
-    const big = clamp(S * 0.032, S < 200 ? 9 : 15, 19), low = big * 0.84, face = 'px "Orbitron","Bahnschrift","Segoe UI",sans-serif';
-    lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.shadowColor = col(C[0], 0.9); lg.shadowBlur = 7 * dpr;
+    const big = clamp(S * 0.028, S < 200 ? 9 : 12, 17), low = big * 0.84, face = 'px "Orbitron","Bahnschrift","Segoe UI",sans-serif';
+    lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.shadowColor = col(C[0], 0.9); lg.shadowBlur = 4 * dpr;
     const put = (i, mid, inv, fs, al) => { if (!txt[i]) return; lg.font = '600 ' + fs.toFixed(1) + face; lg.fillStyle = col(cc, al); curved(txt[i], r, mid, inv, fs * 0.12); };
     put(3, Math.PI * 1.5, false, big, 1); put(1, Math.PI / 2, true, low, 0.85); put(2, Math.PI, false, big, 0.95); put(0, 0, false, /^P/.test(txt[0]) ? big : low, /^P/.test(txt[0]) ? 0.95 : 0.6);
   }
@@ -750,20 +750,20 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   // ---------------------------------------------------------------- designs
   const BUILD = {
     nexus(r) {                             // measured off his picture of October 7 (1440 x 900): sizes against the ring = 3.55, every tilt from the ring's outline on the screen
-      const g = new T.Group(); g.scale.setScalar(0.985); r.add(g); X.nexus = true; X.own = [];
+      const g = new T.Group(); g.scale.setScalar(1.0); r.add(g); X.nexus = true; X.own = [];
       const toWorld = (x, y, z) => V(x, y, z).applyQuaternion(cam.quaternion), own = (m) => { X.own.push(m); return m; }, L0 = toWorld(0, 0.86, 0.5).normalize();
       // ---- metal: one shader for the three rings and the cubes. seg = plates, w1 / w2 = the bright and the grey plates, rib = fine grooves, dark = 0 satin lavender .. 1 black violet glass
       const METAL = `uniform vec3 uc, uh, up_, L; uniform float seg, rib, dark, glow; uniform vec4 w1, w2; varying vec3 vN, vV, vP, vW; varying vec2 vA;
         float is(vec4 w, float i){ vec4 d = abs(w - i); return step(min(min(d.x, d.y), min(d.z, d.w)), .5); }
         void main(){ vec3 c = pow(uc, vec3(.4545)), h = pow(uh, vec3(.4545)), pk = pow(up_, vec3(.4545)); vec3 N = normalize(vN), V = normalize(vV), W = normalize(vW), R = reflect(-V, N); float k = dot(W, L), up = smoothstep(.12, .62, k), f = pow(1. - max(dot(N, V), 0.), 3.);
-          float a = vA.x * seg, i = floor(a), e = min(fract(a), 1. - fract(a)) / max(fwidth(a), 1e-5), seam = seg > 0. ? smoothstep(.3, 1.5, e) : 1., b1 = seg > 0. ? is(w1, i) : 0., b2 = seg > 0. ? is(w2, i) : 0.;
+          float a = vA.x * seg, i = floor(a), e = min(fract(a), 1. - fract(a)) / max(fwidth(a), 1e-5), seam = seg > 0. ? smoothstep(.1, 1.1, e) : 1., b1 = seg > 0. ? is(w1, i) : 0., b2 = seg > 0. ? is(w2, i) : 0.;
           float near = 1. / (1. + dot(vP, vP) * .06), line = exp(-pow((N.y + .52) / .075, 2.)), edge = exp(-pow((N.y - .30) / .10, 2.));
           float q2 = cos(vA.y * 6.2832); vec3 satin = mix(c * .16 + vec3(.02, .0, .05), vec3(.70, .625, .78) * (.24 + .56 * k) * (.90 + .16 * q2), up) + vec3(.95, .85, 1.) * line * .55 - vec3(.10, .09, .10) * edge * (1. - up);
           float s1 = smoothstep(.15, .05, abs(R.x - .60)) * smoothstep(-.55, -.1, R.z + R.y * .3), s2 = smoothstep(.16, .04, abs(R.x + .70)), s3 = smoothstep(.62, .92, R.y);
           vec3 glass = vec3(.17, .115, .245) * (.35 + .85 * pow(max(dot(N, V), 0.), 1.4)) + mix(c, vec3(.93, .88, 1.), .7) * (s1 * (rib > 0. ? .12 : mix(.30, .95, smoothstep(.6, -1.2, vP.y))) + s2 * .16 + s3 * .22) + mix(c, h, .3) * f * .38;
           if (rib > 0.) glass = glass * (.8 + .4 * smoothstep(-.3, .6, sin(vA.x * 6.2832 * rib))) + vec3(.40, .36, .50) * max(k - .30, 0.) * (.55 + .45 * smoothstep(-.4, .6, sin(vA.x * 6.2832 * rib))); vec3 plate = vec3(.47, .42, .58) * (.42 + .62 * max(k, 0.)) + s3 * .25;
           vec3 o = mix(satin, glass, dark); o = mix(o, mix(vec3(.93, .86, .98) * (.50 + .48 * up), plate, dark), b1); o = mix(o, mix(vec3(.30, .24, .42) * (.4 + .7 * up), plate * .62, dark), b2);
-          o += pk * near * (.05 + .30 * up * smoothstep(-.6, 1.6, vP.z)) * mix(1., .35, dark) * glow; o *= mix(mix(.62, .72, dark), 1., seam); gl_FragColor = vec4(pow(clamp(o, 0., 1.4), vec3(2.2)), 1.);` + TAIL;
+          o += pk * near * (.05 + .30 * up * smoothstep(-.6, 1.6, vP.z)) * mix(1., .35, dark) * glow; o *= mix(mix(.74, .84, dark), 1., seam); gl_FragColor = vec4(pow(clamp(o, 0., 1.4), vec3(2.2)), 1.);` + TAIL;
       const metal = (o) => own(new T.ShaderMaterial({ extensions: { derivatives: true }, uniforms: Object.assign({ uc: { value: K.main }, uh: { value: K.hot }, up_: { value: K.core }, L: { value: L0 } }, Object.fromEntries(Object.entries(Object.assign({ seg: 0, rib: 0, dark: 0, glow: 1, w1: [-9, -9, -9, -9], w2: [-9, -9, -9, -9] }, o)).map(([k, v]) => [k, { value: Array.isArray(v) ? new T.Vector4(...v) : v }]))),
         vertexShader: 'attribute vec2 aA; varying vec3 vN, vV, vP, vW; varying vec2 vA; void main(){ vA = aA; vN = normalize(normalMatrix * normal); vW = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.); vP = w.xyz; vec4 m = viewMatrix * w; vV = -m.xyz; gl_Position = projectionMatrix * m; }', fragmentShader: METAL }));
       /** a ring with a flat or a round section: w = half its width across, t = half its height, p = 1 round .. .35 nearly a flat band */
@@ -773,7 +773,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       const ring = (geo, mat, n, turn) => { const piv = new T.Group(), tg = new T.Group(), sp = new T.Group(); piv.add(tg); tg.add(sp); tg.quaternion.setFromUnitVectors(V(0, 0, 1), toWorld(...n).normalize()); sp.rotation.z = turn || 0; sp.add(new T.Mesh(geo, mat)); g.add(piv); return { piv, tg, sp, tilt: [tg.rotation.x, tg.rotation.y, tg.rotation.z] }; };
       rings = [ring(band(3.04, 0.15, 0.15, 1), metal({ seg: 40, dark: 1, w1: [2, 5, 23, 36], w2: [3, 22, 35, 24] }), [-0.839, 0.213, 0.5], 0.4),
         ring(band(2.42, 0.10, 0.08, 0.8), metal({ seg: 64, rib: 210, dark: 1, glow: 0, w1: [16, 18, 20, 24], w2: [22, 26, 32, 34] }), [0.12, -0.2, 0.97], 0.2),
-        ring(band(3.40, 0.24, 0.16, 0.62), metal({ seg: 36, w1: [19, 32, 34, -9], w2: [33, -9, -9, -9] }), [0.16, 0.876, 0.455], 0)];
+        ring(band(3.40, 0.24, 0.16, 0.62), metal({ seg: 36, w1: [18, 32, 34, -9], w2: [33, -9, -9, -9] }), [0.16, 0.876, 0.455], 0)];
       // ---- the ball: a glowing heart with fine currents, a rose shell, a shell of large facets, a skin of very fine wire
       const cu = { uA: { value: K.core }, cB: { value: K.hot }, uT: U.uT, uB: U.uB };
       X.core = new T.Mesh(new T.IcosahedronGeometry(0.955, tiny ? 8 : 20), new T.ShaderMaterial({ uniforms: cu,
@@ -781,8 +781,8 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
         fragmentShader: '#define OCT ' + OCT + '\n' + NOISE + `uniform vec3 uA, cB; uniform float uT, uB; varying vec3 vN, vP, vV;
         void main(){ vec3 cA = pow(uA, vec3(.4545)), p = normalize(vP); vec3 q = p + .22 * vec3(snoise(p * 2.7 + uT * .08), snoise(p * 2.7 + 7. - uT * .07), snoise(p * 2.7 + 13.)); float z = max(dot(vN, vV), 0.);
           float a = pow(1. - abs(snoise(q * 5.2 + uT * .06)), 7.), b = pow(1. - abs(snoise(q * 9.5 + 3. - uT * .09)), 6.), n = snoise(q * 2.1);
-          vec3 c = mix(cA, vec3(1., .66, .97), .75) * (.86 + .06 * n); c = mix(c, vec3(1., .96, 1.), clamp(a * .62 + b * .34, 0., .8)); c = mix(c, vec3(.84, .32, .92), .55 * pow(1. - abs(snoise(q * 7.4 + 21.)), 9.));
-          c += vec3(1., .9, 1.) * smoothstep(.34, .12, z) * .55; gl_FragColor = vec4(pow(c * (.74 + .26 * uB), vec3(2.2)) * .50, 1.);` + TAIL }));
+          vec3 c = mix(cA, vec3(1., .66, .97), .75) * (.86 + .06 * n); c = mix(c, vec3(1., .96, 1.), clamp(a * .55 + b * .30, 0., .75)); c = mix(c, vec3(.84, .32, .92), .55 * pow(1. - abs(snoise(q * 7.4 + 21.)), 9.));
+          c += vec3(1., .9, 1.) * smoothstep(.34, .12, z) * .55; gl_FragColor = vec4(pow(c * (.74 + .26 * uB), vec3(2.2)) * .40, 1.);` + TAIL }));
       g.add(X.core);
       const ico = (rr, d) => new T.IcosahedronGeometry(rr, d), VI = new T.Color(0.34, 0.13, 0.95), shell = (geo, o) => { const q = geo.index ? geo.toNonIndexed() : geo, n = q.attributes.position.count, b = new Float32Array(n * 3); if (q !== geo) geo.dispose(); for (let i = 0; i < n; i++) b[i * 3 + i % 3] = 1; q.setAttribute('aB', new T.BufferAttribute(b, 3));
         const u = Object.fromEntries(Object.entries(Object.assign({ w: 1, line: 0.5, face: 0.1, rim: 0.3, star: 0, blue: 0, back: 0.4, hollow: 0, belt: 0, rag: 0, warm: 0 }, o)).map(([k, v]) => [k, { value: v }])); Object.assign(u, { c: { value: K.core }, m: { value: K.main }, h: { value: K.hot }, vi: { value: VI }, uT: U.uT, uB: U.uB, uW: U.uW });
@@ -816,7 +816,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       const pu = { m: { value: K.main }, h: { value: K.hot }, uT: U.uT, uB: U.uB }, pool = new T.Mesh(new T.PlaneGeometry(6.6, 6.6), new T.ShaderMaterial(Object.assign({}, ADD, { uniforms: pu, vertexShader: VUV, extensions: { derivatives: true }, fragmentShader: `uniform vec3 m, h; uniform float uT, uB; varying vec2 vUv;
         float rim(float d, float w){ return exp(-pow(d / w, 2.)); }
         void main(){ vec2 p = (vUv - .5) * 2.2; float d = length(p), a = atan(p.y, p.x), fw = max(fwidth(d), .004), sideL = .22 + .78 * pow(abs(cos(a)), 6.); vec3 o = vec3(rim(d - 1. - fw, fw), rim(d - 1., fw), rim(d - 1. + fw, fw)) * .55 * sideL + m * rim(d - 1., fw * 1.2) * .45 + m * rim(d - .8, fw) * .05; o *= .5;
-          o += m * exp(-dot(p * vec2(1.7, 1.25) - vec2(-.02, .1), p * vec2(1.7, 1.25) - vec2(-.02, .1)) * 1.5) * .30 + mix(m, h, .75) * exp(-dot((p - vec2(.36, -.18)) * vec2(2.2, 2.6), (p - vec2(.36, -.18)) * vec2(2.2, 2.6)) * 1.9) * .15;
+          o += m * exp(-dot(p * vec2(1.7, 1.25) - vec2(-.02, .1), p * vec2(1.7, 1.25) - vec2(-.02, .1)) * 1.5) * .30 + mix(m, h, .75) * exp(-dot((p - vec2(.36, -.18)) * vec2(2.2, 2.6), (p - vec2(.36, -.18)) * vec2(2.2, 2.6)) * 1.9) * .26;
           float u = a / 6.2832 * 72., tk = smoothstep(.16, .06, abs(fract(u) - .5)) * step(.86, d) * step(d, .95) * smoothstep(.0, .3, -sin(a)) * smoothstep(.75, .3, abs(a + 1.95)); o += mix(m, h, .5) * tk * .5;
           gl_FragColor = vec4(o * (.8 + .2 * uB), 1.);` + TAIL }))); pool.position.y = -3.92; pool.rotation.x = -Math.PI / 2 - 0.165; r.add(pool); X.dial = new T.Group();
       g.add(sprite(dot, 'core', 0.10, 8.5, 8.5, 2)); X.flare = sprite(streak, 'hot', 0.05, 8, 1.2, 2); X.flare.position.set(0, 0, 1.6); r.add(X.flare); X.g = g;
