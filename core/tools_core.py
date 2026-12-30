@@ -1,6 +1,6 @@
 """Tasks, notes, memory, missions, schedules and the morning brief: the tools all three agents share."""
 import datetime as dt, re
-from . import missions, store, tools
+from . import context, missions, store, tools, when as clock
 from .tools import Refused, tool
 
 TEXT = {"type": "string"}; ID = {"id": TEXT}
@@ -8,6 +8,10 @@ SPOT = {"morning": 9, "noon": 12, "afternoon": 15, "evening": 18, "tonight": 20,
 
 
 def when(text, now=None):
+    """words -> a local datetime (core/when.py reads them); a day without a time is nine in the morning"""
+    w = clock.at(text, now and now.astimezone()) if text and not re.search(r"\b(?:tonight|morning|afternoon|evening|night|noon)\b", text, re.I) else None
+    return (w.start.replace(tzinfo=None, hour=9) if w.day else w.start.replace(tzinfo=None)) if w else _when(text, now)
+def _when(text, now=None):
     """words -> datetime, or None: "tomorrow 10am", "friday at 6", "in 2 hours", "tonight", "2027-01-05 14:00"."""
     t, now = " ".join((text or "").lower().split()), now or dt.datetime.now(); 
     if m := re.search(r"in (\d+|an?) (minute|hour|day|week)s?", t): return now + dt.timedelta(**{m[2] + "s": 1 if m[1][0] == "a" else int(m[1])})
@@ -28,15 +32,12 @@ def when(text, now=None):
 def iso(x): return x.astimezone().isoformat(timespec="minutes") if x else ""
 def plain(s): x = dt.datetime.fromisoformat(s) if s else None; return store.nice(x, "%a %b %d, %I:%M %p").replace(":00", "") if x else ""
 def one(kind, q):
-    """by id, or the best match for a few words"""
-    r = store.get(q) if q else None
-    r = r if r and r["kind"] == kind else next(iter(x for x in store.find(kind, q, limit=5) if x.get("status") not in ("done", "cancelled")), None)
-    if not r: raise Refused(f"I found no {kind} like \"{q}\".", "bad_input")
-    return r
+    """by id, "that", or the best match for a few words; two that fit equally = one question back"""
+    return context.one(kind, q)
 
 
 WORDS = r"(?: (?:by|due|for|on)? ?(?P<due>(?:today|tomorrow|tonight|next week|in \d+ \w+|(?:mon|tues?|wed(?:nes)?|thu(?:rs)?|fri|sat(?:ur)?|sun)(?:day)?)\b.*))?$"
-@tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"(?:remind me to|add (?:a )?task(?: to|:)?|i need to|put .{0,20}on my list:?) (?P<title>.+?)" + WORDS])
+@tool("task_add", "Add a task", "Planning", "write", {"title": TEXT, "due": TEXT, "why": TEXT, "room": TEXT}, need=["title"], hear=[r"add (?:a |one )(?P<title>verification|follow-up) task", r"^(?:remind me to|add (?:a )?task(?: to|:)?|i (?:need|have) to|don't let me forget to|put on my list:?) (?P<title>.+?)" + WORDS, r"^put (?P<title>.+?) on my (?:list|to-?do list)$"])
 def task_add(ctx, title, due="", why="", room=""):
     if title.lower() in ("verification", "follow-up"):                      # what to check comes from the step before
         o = next((s["out"] for s in reversed((store.get(ctx["mission"] or "") or {}).get("steps", [])) if (s.get("out") or {}).get("verify")), None)
@@ -48,7 +49,7 @@ def task_add(ctx, title, due="", why="", room=""):
     return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", {plain(t['due'])}." if t["due"] else "."), "task": t}
 
 
-@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"(?:mark|set|check off) (?P<task>.+?) (?:as )?done", r"(?:i )?(?:finished|did) (?P<task>.+)"])
+@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>.+?) is (?:done|finished)$"])
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 
@@ -57,18 +58,8 @@ def task_list(ctx):
     T = sorted((t for s in ("open", "doing") for t in store.find("task", scope="real", status=s)), key=lambda t: t.get("due") or "9"); return {"say": f"{len(T)} open task{'s' * (len(T) != 1)}." + (f" Next: {T[0]['title']}." if T else ""), "items": T}
 
 
-@tool("remember", "Remember something for good", "Missions and memory", "write", {"text": TEXT, "about": TEXT}, need=["text"], hear=[r"(?:please )?remember (?:that )?(?P<text>.+)", r"note(?: down|:)? (?P<text>.+)"])
-def remember(ctx, text, about="note"):
-    if store.clean(text) != text: raise Refused("That looks like a password or a key. I do not keep those: use your password app.", "denied")
-    m = store.put("memory", {"text": text, "about": about}, key=text.lower().strip(" ."), by=ctx["agent"], source=ctx["mission"] or "said"); return {"say": "I will remember that.", "memory": m}
-
-
-@tool("recall", "Search everything saved here", "Missions and memory", "read", {"q": TEXT, "kind": TEXT}, need=["q"], hear=[r"what do you (?:know|remember) about (?P<q>.+)", r"(?:find|search(?: for)?) (?P<q>.+)"])
-def recall(ctx, q, kind=None): R = store.find(kind, q, limit=30); return {"say": f"{len(R)} found." if R else f"Nothing saved about {q}.", "items": R}
-
-
-@tool("forget", "Forget something (undo stays possible)", "Missions and memory", "write", ID, need=["id"])
-def forget(ctx, id): r = store.get(id) or one("memory", id); store.drop(r["id"]); return {"say": "Forgotten. Say undo to bring it back.", "id": r["id"]}
+@tool("recall", "Search everything saved here", "Missions and memory", "read", {"q": TEXT, "kind": TEXT}, need=["q"], hear=[r"^(?:what do you (?:know|remember) about|do you remember) (?P<q>.+?)$"])
+def recall(ctx, q, kind=None): R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; return {"say": f"{len(R)} found." if R else f"Nothing saved about {q}.", "items": R}
 
 
 @tool("record_edit", "Change a saved record", "Missions and memory", "write", {**ID, "fields": {"type": "object"}}, need=["id", "fields"])
@@ -92,7 +83,7 @@ def mission_list(ctx): M = store.find("mission", limit=50); n = sum(m["status"] 
 
 
 @tool("mission_do", "Pause, resume, cancel, retry or hand over a mission", "Missions and memory", "write", {"mission": TEXT, "do": {"type": "string", "enum": ["pause", "resume", "cancel", "retry", "handoff"]}, "to": {"type": "string", "enum": ["jarvis", "friday", "edith"]}, "note": TEXT}, need=["mission", "do"],
-      hear=[r"(?P<do>pause|resume|cancel|retry) (?:the )?(?:mission )?(?P<mission>.+)"])
+      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>.+?) mission$"])
 def mission_do(ctx, mission, do, to="", note=""): m = missions.do(one("mission", mission)["id"], do, to, note); return {"say": f"{m['title']}: {'handed to ' + to.upper() if do == 'handoff' else m['status']}.", "mission": m}
 
 
@@ -104,7 +95,7 @@ def mission_start(ctx, title, steps, night=False, key=None):
     m = missions.start(title, S, ctx["agent"], key=key, night=night, source=ctx["mission"] or "said"); return {"say": f"Started: {title}.", "mission": m}
 
 
-@tool("income_mission", "Find paid online work, with proof, and draft the best proposal", "Research", "write", {"night": {"type": "boolean"}}, hear=[r"(?:find|look for|get|search).{0,20}(?:paid work|online work|freelance|gigs|income|ways to (?:make|earn))", r"(?:make|earn) (?:me |us )?(?:some |more )?money"])
+@tool("income_mission", "Find paid online work, with proof, and draft the best proposal", "Research", "write", {"night": {"type": "boolean"}}, hear=[r"^(?:please )?(?:find|look for|get|search).{0,20}(?:paid work|online work|freelance|gigs|income|ways to (?:make|earn))", r"^(?:go )?(?:make|earn) (?:me |us )?(?:some |more )?money", r"^(?:how|where|what) can (?:i|we) (?:make|earn) (?:some |more )?money"])
 def income_mission(ctx, night=False):
     st = missions.step; m = missions.start("Find paid online work", [st("search", "income_search", say="Read the job sources"), st("best", "income_list", need=["search"], say="Keep only funded, fixed-price work that allows AI"), st("draft", "proposal_draft", need=["best"], say="Draft the best proposal"),
         st("edith", "task_add", {"title": "Read and OK the proposal draft", "why": "Nothing is sent until you do it yourself.", "room": "agency"}, ["draft"], say="Put the draft on your list"), st("brief", "morning_brief", need=["edith"], any=True, say="Put it in the morning report")],
@@ -129,7 +120,7 @@ def schedule_switch(ctx, id, on):
     s = store.put("schedule", {"on": on, "last": dt.datetime.now().timestamp()}, id=id); return {"say": f"{s['title']} is {'on' if on else 'off'}."}
 
 
-@tool("activity", "Tell what happened", "Missions and memory", "read", {"hours": {"type": "integer", "minimum": 1, "maximum": 720}}, hear=[r"what (?:happened|did (?:you|friday|edith|jarvis) do)", r"activity"])
+@tool("activity", "Tell what happened", "Missions and memory", "read", {"hours": {"type": "integer", "minimum": 1, "maximum": 720}}, hear=[r"^what (?:happened(?: (?:today|last night|overnight|tonight|here))?$|did (?:you|friday|edith|jarvis) do)", r"^(?:show |my |the |recent )*activity(?: log)?$"])
 def activity(ctx, hours=24):
     since = dt.datetime.now().timestamp() - hours * 3600; M = [m for m in store.find("mission", limit=100) if m["at"] > since and m.get("source") != "schedule"]; L = [l for l in store.logs(limit=300) if l["at"] > dt.datetime.now().timestamp() - hours * 3600]; return {"say": "\n".join([f"{M[0]['goal']}", *missions.story(M[0])]) if M else f"{len(L)} things in the last {hours} hours." + (f" Last: {L[-1]['what']}" if L else ""), "mission": M[0]["id"] if M else None, "items": L[::-1]}
 
@@ -144,7 +135,7 @@ def update_write(ctx, about=None):
     d = store.put("draft", {"type": "internal", "title": f"Internal update: {m['title']}", "text": text, "status": "ready", "mission": m["id"]}, key=f"update:{m['id']}", by=ctx["agent"], source=m["id"]); return {"say": "The internal update is written. It stays here; nothing is sent.", "draft": d, "text": text}
 
 
-@tool("morning_brief", "Write the morning report", "Missions and memory", "write", {"hours": {"type": "integer", "minimum": 1, "maximum": 168}}, hear=[r"(?:morning|daily) (?:report|brief)", r"^brief me"])
+@tool("morning_brief", "Write the morning report", "Missions and memory", "write", {"hours": {"type": "integer", "minimum": 1, "maximum": 168}}, hear=[r"^(?:(?:give|show|write|read|make|get|run)(?: me)? )?(?:the |my |a )?(?:morning|daily) (?:report|brief(?:ing)?)\b", r"^brief me\b(?! on)"])
 def morning_brief(ctx, hours=16):
     """only what is in the records: finished, waiting for you, stuck, found, today, and what each agent says"""
     now = dt.datetime.now(); since = now.timestamp() - hours * 3600; M = [m for m in store.find("mission", scope="real", limit=200) if m["at"] > since and m["id"] != ctx["mission"]]; out = []
