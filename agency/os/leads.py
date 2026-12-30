@@ -29,7 +29,7 @@ FIX = {  # what we found -> (weight, the smallest useful piece of work, how he a
 
 
 def iso(t=None, day=False):
-    d = dt.datetime.fromtimestamp(time.time() if t is None else t, dt.timezone.utc); return d.date().isoformat() if day else d.isoformat(timespec="minutes")
+    d = dt.datetime.fromtimestamp(time.time() if t is None else t, dt.timezone.utc); return d.astimezone().date().isoformat() if day else d.isoformat(timespec="minutes")          # a day is his day, not London's: in the evening here it is already tomorrow there
 
 
 def names(name): return {w for w in re.findall(r"[a-z0-9]{3,}", (name or "").lower()) if w not in B.BIZ_WORDS and w not in ("the", "and")}
