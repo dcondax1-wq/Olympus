@@ -109,3 +109,14 @@ class Steady(Case):
             return files.get("core/" + url.split("/core/")[-1])
         with mock.patch.object(fetch, "get", github), self.assertRaises(SystemExit) as e: fetch.main(self.home)
         self.assertIn("stays as it is", str(e.exception)); self.assertIn("app", (self.home / "app/VERSION").read_text()); self.assertFalse((self.home / "app.new").exists()); self.assertEqual(n, len(get(None, limit=5000)))
+
+    def test_J700_normal(self):
+        sys.path.insert(0, str(ROOT / "tools")); import jarvis_release as R
+        env = {k: v for k, v in os.environ.items() if not k.startswith("OLYMPUS")}; r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "tools/jarvis_release.py"), "--show"], cwd=ROOT, env=env, capture_output=True, text=True, timeout=110); self.assertEqual(0, r.returncode, r.stdout[:1800] + r.stderr[-500:]); self.assertEqual(9, r.stdout.count("\n- yes: ")); self.assertIn("one timer", r.stdout)
+        j = {"ok": True, "seen": [["one preparation task", True, "Prepare for the call"]]}; L = {"J001": {"title": "Ready", "state": "proven"}, "J002": {"title": "Next call", "state": "open", "needs": "his calendar"}}; t = R.page(j, L, "abc1234567", "2026-12-30 05:00")
+        for w in ("core.ps1", "olympus.sh", "olympus back", "build abc1234567", "**passed**", "one preparation task", "1 of 2 tasks proven", "J002 Next call: open (his calendar)", "Never tried for real"): self.assertIn(w, t)
+        self.assertEqual(t, R.page(j, L, "abc1234567", "2026-12-30 05:00"))
+    def test_J700_edge(self):
+        sys.path.insert(0, str(ROOT / "tools")); import jarvis_release as R
+        L = {"J001": {"title": "Ready", "state": "part", "normal": {"ok": True}, "edge": {"ok": False, "why": "skipped: no browser here"}}}; t = R.page(None, L, "abc"); self.assertIn("**UNVERIFIED**, it was not run", t); self.assertIn("Skipped, so UNVERIFIED: J001 Ready", t); self.assertNotIn("passed", t); self.assertIn("0 of 1 tasks proven", t)
+        self.assertIn("**FAILED**", R.page({"ok": False, "seen": [["one timer", False, ""]]}, L, "abc"))
