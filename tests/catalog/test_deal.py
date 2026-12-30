@@ -79,6 +79,7 @@ class Deal(Case):
         self.ok(say("my business name is summit pages"), "Summit Pages"); self.ok(say("my business address is 12 example road, sampletown md 00000"), "12 Example Road, Sampletown, MD 00000"); self.ok(say("my business phone is 555-010-0100"), "555-010-0100"); self.assertIn("555-010-0100", self.ok(say("make an invoice for cedar 100"))["paper"]["from"])
     def test_odd_names(self):
         for n in ("O'Brien & Sons", "Café Zoë", "7 Hills Roofing", "Łódź Bakery"): r = self.ok(say(f"make an invoice for {n} for $100")); self.assertIn(n, r["paper"]["to"]); f = tools.call("paper_file", {"id": r["draft"]}); self.assertEqual(1, f["pages"]); self.assertRegex(f["name"], r"^Invoice [\w -]+\.pdf$")
+        self.assertIn("Lódz Bakery", docs.pdf_pages(base64.b64decode(f["b64"]))[0]["text"], "a letter the font lacks loses its mark, not itself")
         r = self.ok(say("make an invoice for cedar for $250 for " + "a very long line about the work " * 7)); self.assertEqual(1, tools.call("paper_file", {"id": r["draft"]})["pages"]); self.assertFalse(tools.call("paper_file", {"id": "nothing_1"})["ok"])
     def test_no_card_numbers(self): r = say("Clients pay me by card 4111 1111 1111 1111"); self.assertFalse(r["ok"]); self.assertEqual([], get("business"))
     def test_agreement(self):
