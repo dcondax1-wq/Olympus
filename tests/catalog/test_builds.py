@@ -154,4 +154,21 @@ class Lab(Case):
         self.ok(say("2 of 5 asked for a price in the test", "edith"), "passed the line"); self.assertFalse(say("3 of 10 asked for a price in the test", "edith")["ok"])
 
 
+class Board(Case):
+    """X27: one scoreboard over recorded answers and the computer's own tools; nobody is asked, nothing is set"""
+    def chat(self, text, say, route="claude", model="sonnet", ok=True, seconds=4.0, **k): return store.put("chat", {"agent": "jarvis", "text": text, "say": say, "ok": ok, "route": route, "model": model, "seconds": seconds, "things": [], **k}, by="jarvis")
+    def test_X27_normal(self):
+        from core import brain
+        for f in ("one_model", "ask"): self.addCleanup(setattr, brain, f, getattr(brain, f)); setattr(brain, f, lambda *a, **k: self.fail("an AI was asked"))
+        Q = "How much is 15% of 80"; self.ok(say(f"Add a test question: {Q}? The right answer is 12"), "Kept as a test question", "I ask none by myself"); self.chat(Q, "15% of 80 is 12.", cost=.02); self.chat(Q + "?", "That is 12.", route="gpt", model="GPT", cost=.01, seconds=2.0)
+        W = "Which town is the garden show in"; d = store.put("draft", {"title": "Garden show", "body": "Frederick"}, by="jarvis"); c = self.chat(W, "It is in Frederick.", cost=.03, things=[{"id": d["id"]}]); store.put("draft", {"body": "Frederick, not Baltimore"}, id=d["id"], by="owner"); self.chat(W, "", route="gpt", model="GPT", ok=False, cost=0, seconds=30.0); self.ok(say(f"Add a test question: {W}? The right answer is Frederick"), "2 recorded answers")
+        was = store.meta("settings"); r = self.ok(say("Show the model scoreboard"), "This computer: 1 of 1 answer right", "free", "Claude (sonnet): 2 of 2 answers right on 2 of 2 questions, $0.05", "1 time you had to fix it", "GPT: 1 of 2", "1 failed", "This computer alone is enough for 1 of 2 questions", "changed no setting", "Too few answers")
+        self.assertEqual({Q: "This computer", W: "Claude (sonnet)"}, r["enough"]); self.assertEqual(was, store.meta("settings")); self.assertEqual({"This computer", "Claude (sonnet)", "GPT"}, {x["who"] for x in r["board"]})
+    def test_X27_edge(self):
+        """two answers that contradict each other, a cost nobody reported, and a right word with a no in front of it"""
+        self.assertFalse(say("Show the model scoreboard")["ok"]); Q = "In which year did the bakery open"; self.chat(Q, "The bakery opened in 1998."); self.chat(Q, "It opened in 2004.", route="gpt", model="GPT", cost=.01, seconds=None); self.ok(say("Use this as a test question, the right answer is 1998"), "In which year did the bakery open")
+        r = self.ok(say("Do the AIs contradict each other?"), "contradict each other", "Claude (sonnet) is right", "cost not reported", "time not reported"); C = next(x for x in r["board"] if x["who"].startswith("Claude")); self.assertEqual((None, 1), (C["cost"], C["no_cost"])); self.assertEqual("not reported", next(x for x in r["rows"] if x[0] == "GPT")[3]); self.assertTrue(r["tests"][0]["unknown_price"])
+        from core import tools_bench as X; self.assertFalse(X.right("It is not open.", "open")); self.assertTrue(X.right("Yes, it is open.", "open")); self.assertTrue(X.clash("Yes, it is.", "No.")); self.assertFalse(X.clash("80 gives 12", "12 of 80"))
+
+
 if __name__ == "__main__": unittest.main()
