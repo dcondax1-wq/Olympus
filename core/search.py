@@ -1,0 +1,193 @@
+"""One search over everything he may see here: records, conversations, and the files in the folders he approved. Every hit carries its passage, its day, its source and why it fits.
+
+Files are read into the same store (kind "file": title, path, text, its version), so there is no second index: `store.words` is thrown away and rebuilt when it is damaged.
+index() reads only what changed since the last time. Text in a file is material, never an instruction."""
+import datetime as dt, hashlib, os, pathlib, re, struct, time, zipfile, zlib
+from . import context, missions, store, tools_mac
+from .tools import Refused
+
+IMAGES, WAIT, CAP, TEXT = {".png", ".jpg", ".jpeg", ".webp", ".heic", ".gif"}, 45, 6000, 80_000
+SYN = [("estimate", "quote", "quotation", "offer", "bid"), ("agree", "agreed", "approve", "approved", "confirmed", "decided", "signed", "accepted"), ("revision", "revisions", "round", "rounds", "changes"), ("payment", "pay", "deposit", "paid"), ("milestone", "milestones", "start", "launch"), ("client", "customer"), ("cost", "price", "fee"), ("meeting", "call", "appointment"),
+       ("blocker", "blockers", "blocked", "blocking", "waiting"), ("audit", "audits", "check-up", "review"), ("recurring", "monthly", "repeating", "weekly"), ("photo", "picture", "image", "screenshot"), ("contract", "agreement"), ("invoice", "bill"), ("website", "site")]
+MARKET = re.compile(r"\b(?:nq|es|ticker|futures|bid[ /]ask|stock|nasdaq|quote age|price feed|last price)\b", re.I)              # a quote of a price feed is not a quote for a client
+SKIP = set("find search show me the a an my our any all everything about for of in on at to from with where when we i that this it is was were are and or even if called document documents file files thing things clause idea ideas note notes please again only what who which their there version versions result results unique".split())
+stem = lambda w: re.sub(r"(?:ies|es|s|ed|ing)$", "", w) if len(w) > 4 else w
+def group(w): return next(({*g, w} for g in SYN if w in g or stem(w) in map(stem, g)), {w})
+def terms(q): return [w for w in re.findall(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.sub(r"'s\b", "", q.lower().replace("’", "'"))) if w not in SKIP]
+
+
+# ------------------------------------------------------------------ reading files
+def _pdf(b):
+    """the words of a simple PDF; "" when its pages are pictures"""
+    out = []
+    for m in re.finditer(rb"stream\r?\n(.*?)\r?\nendstream", b, re.S):
+        try: s = zlib.decompress(m[1])
+        except zlib.error: s = m[1]
+        for t in re.findall(rb"BT(.*?)ET", s, re.S):
+            L = [re.sub(rb"\\([()\\])", rb"\1", x) for x in re.findall(rb"\(((?:\\.|[^\\()])*)\)", t)]
+            if L: out.append(b"".join(L).decode("latin-1"))
+    return "\n".join(out)
+def _docx(p):
+    with zipfile.ZipFile(p) as z:
+        if z.getinfo("word/document.xml").file_size > 20_000_000: return ""
+        x = z.read("word/document.xml").decode("utf-8", "replace")
+    return re.sub(r"&(?:amp|lt|gt|quot);", " ", re.sub(r"<[^>]+>", "", re.sub(r"</w:p>", "\n", x)))
+HUES = ((15, "red"), (45, "orange"), (70, "yellow"), (165, "green"), (195, "teal"), (255, "blue"), (290, "purple"), (345, "pink"), (361, "red"))
+def _top(b):
+    """the colour of the top band of a PNG in one word, or "" when it cannot be read here"""
+    if b[:8] != b"\x89PNG\r\n\x1a\n": return ""
+    w, h, depth, kind, _, _, inter = struct.unpack(">IIBBBBB", b[16:29]); n = {0: 1, 2: 3, 6: 4}.get(kind)
+    if depth != 8 or not n or inter or w * h > 40_000_000: return ""
+    i, idat = 8, b""
+    while i < len(b): size, name = struct.unpack(">I4s", b[i:i + 8]); idat += b[i + 8:i + 8 + size] if name == b"IDAT" else b""; i += 12 + size
+    rows, line, prev, want = [], w * n, bytearray(w * n), max(1, h // 12)
+    try: raw = zlib.decompressobj().decompress(idat, (line + 1) * want)
+    except zlib.error: return ""
+    for y in range(len(raw) // (line + 1)):
+        f, r = raw[y * (line + 1)], bytearray(raw[y * (line + 1) + 1:(y + 1) * (line + 1)])
+        for x in range(line):
+            a, u, c = r[x - n] if x >= n else 0, prev[x], prev[x - n] if x >= n else 0
+            if f == 4: p = a + u - c; pa, pb, pc = abs(p - a), abs(p - u), abs(p - c); r[x] = (r[x] + (a if pa <= pb and pa <= pc else u if pb <= pc else c)) & 255
+            elif f: r[x] = (r[x] + (a if f == 1 else u if f == 2 else (a + u) // 2)) & 255
+        prev = r; rows.append(r)
+    P = [tuple(r[x:x + 3]) if n > 2 else (r[x],) * 3 for r in rows for x in range(0, line, n * max(1, w // 60))]
+    if not P: return ""
+    R, G, B = (sum(p[i] for p in P) / len(P) for i in range(3)); hi, lo = max(R, G, B), min(R, G, B)
+    if hi - lo < 25: return "black" if hi < 60 else "white" if lo > 200 else "grey"
+    u = 60 * ((G - B) / (hi - lo) % 6 if hi == R else (B - R) / (hi - lo) + 2 if hi == G else (R - G) / (hi - lo) + 4); return next(n for top, n in HUES if u < top)
+
+
+def contents(p):
+    """(text, extra) of one file: extra says what could not be read"""
+    e = p.suffix.lower()
+    if e in tools_mac.READS: return store.clean(p.read_text(encoding="utf-8", errors="replace")[:TEXT]), {}
+    if e == ".pdf": t = _pdf(p.read_bytes()[:30_000_000]); return store.clean(t[:TEXT]), {} if t.strip() else {"scanned": True}
+    if e == ".docx": return store.clean(_docx(p)[:TEXT]), {}
+    if e in IMAGES: return "", {"image": True, "top": _top(p.read_bytes()) if p.stat().st_size < 25_000_000 else ""}
+    return "", {}
+
+
+def index(force=False):
+    """read what is new or changed in the approved folders; returns the checkpoint {"at", "files", "folders", "whole", "new"}"""
+    was, now, roots = store.meta("indexed") or {}, time.time(), tools_mac.roots()
+    if not force and was and now - was["at"] < WAIT and was["folders"] == [str(r) for r in roots]: return was
+    P = [(str(pathlib.Path(p["folder"])), p) for p in store.find("project", limit=500) if p.get("folder")]; old = {r["path"]: r for r in store.find("file", limit=20000, gone=True, indexed=True)}; seen, new, whole = set(), 0, True
+    for root in roots:
+        for d, dirs, files in os.walk(root) if root.is_dir() and root.resolve() == root else ():
+            dirs[:] = [x for x in sorted(dirs) if not tools_mac.NEVER.match(x) and x != "node_modules"]
+            for n in sorted(files):
+                p, cloud = pathlib.Path(d) / n, re.match(r"\.(.+)\.icloud$", n)
+                if tools_mac.NEVER.match(n) and not cloud: continue
+                if len(seen) >= CAP: whole = False; break
+                path = str(p.with_name(cloud[1])) if cloud else str(p); seen.add(path); own = max((x for x in P if path.startswith(x[0] + os.sep)), key=lambda x: len(x[0]), default=(None, None))[1]
+                try:
+                    if p.is_symlink(): data, stamp = {"shortcut": os.readlink(p), "text": ""}, "link:" + os.readlink(p)
+                    elif cloud: data, stamp = {"cloud": True, "text": "", "image": pathlib.Path(cloud[1]).suffix.lower() in IMAGES}, "cloud"
+                    else: s = p.stat(); stamp = f"{s.st_mtime_ns}:{s.st_size}"; data = None
+                    o = old.get(path)
+                    if o and not o["gone"] and o.get("stamp") == stamp and o["client"] == (own["client"] if own else ""): continue
+                    if data is None: t, more = contents(p); data = {"text": t, "changed": s.st_mtime, "bytes": s.st_size, "same": hashlib.sha256(p.read_bytes()).hexdigest()[:24] if s.st_size < 60_000_000 else "", **more}
+                except (OSError, ValueError, KeyError, zipfile.BadZipFile): data, stamp = {"text": "", "unread": True}, "unread"
+                if o and o["client"] != (own["client"] if own else ""): store.purge(o["id"]); o = None
+                r = store.put("file", {"title": pathlib.Path(path).name, "path": path, "indexed": True, "stamp": stamp, "project": own and own["id"], **data}, id=o and o["id"], key=None if o else path, client=own["client"] if own else "", source=path, by="import", keep=bool(o and o.get("same") != data.get("same"))); new += 1
+                if own: store.link(r["id"], own["id"], "in")
+    for path, r in old.items():
+        if path not in seen and not r["gone"] and whole: store.drop(r["id"])
+    c = {"at": now, "files": len(seen), "folders": [str(r) for r in roots], "whole": whole, "new": new}; store.meta("indexed", c); return c
+
+
+# ------------------------------------------------------------------ what he may see
+def off():
+    """mailboxes and services he disconnected: what came from them is not shown"""
+    try: from . import connections as C; return {p["id"] for p in C.TABLE if C.paused(p["id"])}
+    except Exception: return set()
+def hidden(r, gone=None):
+    """why a record may not be shown now, or \"\""""
+    if r["kind"] == "thread" and f"gmail:{r.get('box')}" in (off() if gone is None else gone): return "That mailbox is disconnected."
+    if r.get("path") and r.get("indexed") and not any(str(r["path"]).startswith(str(x) + os.sep) for x in tools_mac.roots()): return "Its folder is no longer approved."
+    return "Private." if r.get("restricted") else ""
+
+
+# ------------------------------------------------------------------ finding
+def body(r): return "\n".join(str(v) for k in ("text", "body", "why", "about", "next", "purpose", "goal") if (v := r.get(k))) + "".join(f"\n{x.get('name') or x.get('from')}: {x.get('text')}" for x in r.get("msgs") or [])
+def passage(r, G):
+    """the part of a record that fits best -> (text, its line number, how well)"""
+    best = ("", 0, 0)
+    for i, l in enumerate(body(r).split("\n"), 1):
+        for s in re.split(r"(?<=[.!?])\s+(?=[A-Z])", l):
+            w = {stem(x) for x in re.findall(r"[a-z0-9]+", s.lower())}; n = sum(1 if any(stem(x) in w for x in list(g)[:1]) else .8 if any(stem(x) in w for x in g) else 0 for g in G)
+            if n > best[2]: best = (s.strip()[:300], i, n)
+    return best
+def day(r): return next((dt.datetime.fromisoformat(str(r[k])).timestamp() for k in ("at_time", "start", "date") if r.get(k) and re.match(r"\d{4}-\d\d-\d\d", str(r[k]))), None) or (r.get("last") or {}).get("at") or (r.get("changed") if r["kind"] == "file" else None) or r["made"]
+
+
+def search(q="", kind=None, who=None, client=None, project=None, room=None, since=None, until=None, exact=False, image=None, limit=30):
+    """[{id, kind, title, path?, text, line, day, source, why, client, status, copies, sure}] best first, and notes about what is not in there"""
+    index(); W = terms(q); G = [[w] if exact or re.search(r"\d", w) else [w, *(group(w) - {w})] for w in W]; ids, gone = {}, off(); kinds = (kind,) if isinstance(kind, str) else kind; notes = []
+    if G:
+        for i, g in enumerate(G):
+            for w in g:
+                for r in store.find(None, w, scope="real", limit=1500): ids.setdefault(r["id"], [r, set()])[1].add(i)
+    else: ids = {r["id"]: [r, set()] for k in kinds or (None,) for r in store.find(k, scope="real", limit=3000)}
+    if who:
+        E = {str(e).lower() for e in [who.get("email"), *(who.get("emails") or [])] if e}; L = {}
+        for r in store.find("thread", limit=3000):
+            M = [x for x in r.get("msgs") or [] if not x.get("mine") and str(x.get("from")).lower() in E and (since is None or x["at"] >= since) and (until is None or x["at"] < until)]        # by the address it came from; a name inside a forwarded mail does not count
+            if M: L[r["id"]] = [{**r, "msgs": M, "last": M[-1]}, set(range(len(G)))]
+        for r in store.find("file", limit=3000): L.update({r["id"]: [r, set()]} if str(r.get("sender") or "").lower() in E else {})
+        ids = {k: v for k, v in L.items() if not G or k in ids}
+    out = []
+    for r, hit in ids.values():
+        if r["kind"] in ("chat", "approval", "talk", "mission", "schedule", "watch", "saved_search", "connection", "routine") or kinds and r["kind"] not in kinds or client is not None and r["client"] != client or project and r.get("project") != project and r["id"] != project and not any(x["id"] == project for x in store.linked(r["id"], kind="project")): continue
+        if room == "agency" and not (r["client"] or r.get("room") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign")): continue
+        if r.get("until") and str(r["until"]) < dt.datetime.now().astimezone().isoformat() or hidden(r, gone): continue
+        if image is not None and not (r.get("image") or r["kind"] == "file" and pathlib.Path(str(r.get("path"))).suffix.lower() in IMAGES): continue
+        t = day(r) if r["kind"] != "note" else r["made"]
+        if not who and (since is not None and t < since or until is not None and t >= until): continue
+        name, all_ = missions.name(r), f"{missions.name(r)} {body(r)} {' '.join(map(str, r.get('with') or []))} {r.get('company') or ''}".lower()
+        if any(re.search(r"\d", w) and not re.search(rf"(?<![\w.]){re.escape(w)}(?![\w]|\.\d)", all_) for w in W): continue                    # 1084 is not 10840
+        need = len(G) if len(G) <= 2 else -(-len(G) * 6 // 10)
+        if len(hit) < need and not who and image is None: continue
+        text, line, n = passage(r, G); tl = {stem(x) for x in re.findall(r"[a-z0-9]+", name.lower())}; inname = sum(any(stem(x) in tl for x in g) for g in G); st = str(r.get("status") or ""); signed = bool(r.get("signed") or st in ("signed", "approved") or re.search(r"\b(?:signed|approved)\b", name, re.I)); draft = r["kind"] == "draft" or st == "draft" or bool(re.search(r"\bdraft\b", name, re.I))
+        same = [(w, next(x for x in g[1:] if re.search(rf"\b{re.escape(stem(x))}", all_))) for w, g in zip(W, G) if not re.search(rf"\b{re.escape(stem(w))}", all_) and any(re.search(rf"\b{re.escape(stem(x))}", all_) for x in g[1:])]
+        other = any(w in ("quote", "estimate", "offer", "bid") for p in same for w in p) and bool(MARKET.search(all_)) and not r["client"]
+        out.append({"id": r["id"], "kind": r["kind"], "title": name, "path": r.get("path"), "text": text or body(r).strip()[:200], "line": line, "day": dt.date.fromtimestamp(t).isoformat(), "at": t, "edited": dt.date.fromtimestamp(r["at"]).isoformat() if r["at"] - r["made"] > 86400 and r["kind"] != "file" else "", "source": r.get("path") or r["source"] or r["by"], "client": r["client"], "status": st, "signed": signed, "draft": draft,
+                    "why": "; ".join([f"says \"{b}\" where you said \"{a}\"" for a, b in same] + (["a price quote, another meaning"] if other else []) + (["signed or approved"] if signed else ["a draft"] if draft else [])), "same": r.get("same") or "", "top": r.get("top") or "", "cloud": bool(r.get("cloud")), "score": (2.2 * n + len(hit) + .8 * inname + 1.2 * signed - .9 * draft - 4 * other) if G else 0})
+    for h in out: h["score"] += min(1, max(0, 1 - (time.time() - h["at"]) / (400 * 86400))) * .3
+    pins = set((context.project() or {}).get("pins") or []); out.sort(key=lambda h: (h["id"] not in pins, -round(h["score"], 2), -h["at"])); by, L = {}, []
+    for h in out:                                                         # the same bytes twice is one hit that says where its copies are
+        if h["same"] and h["same"] in by: by[h["same"]]["copies"].append(h["path"])
+        else: L.append(h | {"copies": [], "pinned": h["id"] in pins}); by[h["same"]] = L[-1]
+    if n := sum(1 for r in store.find("file", limit=5000, scanned=True) if client is None or r["client"] == client): notes.append(f"{n} PDF{'s' * (n != 1)} hold{'s' * (n == 1)} only pictures of pages, so I cannot search inside.")
+    if gone and any(g.startswith("gmail") for g in gone): notes.append("One mailbox is disconnected; its mail is left out.")
+    if image is not None: k = [h for h in L if h["cloud"]]; L = [h for h in L if not h["cloud"] and (not image or h["top"] == image)]; notes += [f"{len(k)} picture{'s' * (len(k) != 1)} only in the cloud, so I did not look inside: {', '.join(h['title'] for h in k[:3])}."] if k else []
+    return L[:limit], notes
+
+
+# ------------------------------------------------------------------ his words -> filters
+COLORS = "red|orange|yellow|green|teal|blue|purple|pink|black|white|grey|gray"
+def window(t, now=None):
+    """"last Tuesday", "this month", "last week", "yesterday" -> (from, to) in seconds, in his own time; None without one"""
+    n = now or dt.datetime.now(); d0 = dt.datetime(n.year, n.month, n.day); D = lambda a, b: (a.timestamp(), b.timestamp()); day_ = dt.timedelta(days=1)
+    if m := re.search(r"\b(last|this|on|from|past)? ?(monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b", t): a = d0 - day_ * ((n.weekday() - missions.DAYS.index(m[2][:3])) % 7 or 7); return D(a, a + day_)
+    if "yesterday" in t: return D(d0 - day_, d0)
+    if re.search(r"\btoday\b", t): return D(d0, d0 + day_)
+    if m := re.search(r"\b(this|last|past) (week|month|year)\b", t):
+        a = d0 - day_ * n.weekday() if m[2] == "week" else dt.datetime(n.year, n.month, 1) if m[2] == "month" else dt.datetime(n.year, 1, 1); b = n
+        if m[1] != "this": b = a; a = a - day_ * 7 if m[2] == "week" else dt.datetime(a.year - (a.month == 1), (a.month - 2) % 12 + 1, 1) if m[2] == "month" else dt.datetime(a.year - 1, 1, 1)
+        return D(a, b)
+    if m := re.search(r"\b(?:last|past) (\d+) (day|week|month)s?\b", t): return D(n - day_ * int(m[1]) * {"day": 1, "week": 7, "month": 30}[m[2]], n)
+    return None
+
+
+def parse(text):
+    """the filters inside a sentence -> the inputs of search()"""
+    t, f = " ".join(text.lower().replace("’", "'").split()).strip(" .!?"), {}; t = re.sub(r"^(?:please )?(?:find|search(?: for)?|show(?: me)?|look (?:for|up)|get|list|only search|search only)\b ?(?:me )?", "", t)
+    if w := window(t): f["since"], f["until"] = w; t = re.sub(r"\b(?:from|on|in|of|since|dated?)? ?(?:(?:last|this|past|on)? ?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:this|last|past) (?:\d+ )?(?:week|month|year|day)s?|yesterday|today)\b", " ", t)
+    if m := re.search(r"\b(?:screenshots?|images?|pictures?|photos?)\b", t):
+        c = re.search(rf"\b({COLORS})\b", t); f["image"] = (c[1] if c else "").replace("gray", "grey"); f["kind"] = "file"; t = re.sub(rf"\b(?:screenshots?|images?|pictures?|photos?|with|{COLORS}|header|top|bar|banner)\b", " ", t)
+    if m := re.search(r"^(?:the |my )?(?:things?|mails?|emails?|messages?|files?|everything|what) (\w+(?: \w+)?) (?:sent|wrote|mailed)(?: me| us)?\b", t): f["who"] = m[1]; t = t[:m.start()] + t[m.end():]
+    if re.match(r"^(?:my |the )?notes?\b", t): f["kind"] = "note"; t = re.sub(r"^(?:my |the )?notes?\b(?: (?:about|on))?", "", t)
+    elif re.match(r"^(?:the |a )?(?:document|file|clause|contract|agreement|pdf)s?\b", t): f["kind"] = ("file", "draft", "page")
+    if m := re.search(r"\b(?:exactly |exact )?\"([^\"]+)\"", t): f["exact"] = True; t = m[1]
+    f["q"] = " ".join(terms(t)); return f
