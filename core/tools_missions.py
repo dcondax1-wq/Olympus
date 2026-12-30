@@ -211,12 +211,12 @@ def run_at(ctx, at, what=""):
 
 
 @tool("routine_every", "Do something by itself: every morning, every Friday, the first weekday of the month", PLAN, "write", {"every": T, "what": T, "at": T}, need=["every"],
-      hear=[r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
+      hear=[r"^(?P<every>every month on the \d{1,2}(?:st|nd|rd|th)|on the \d{1,2}(?:st|nd|rd|th) of (?:every|each) month)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
 def routine_every(ctx, every, what="", at=""):
     e = every.lower(); what = what or last_said(); x = when(at if not at or re.search(r"[ap]m|:", at) else f"at {at}") if at else None; hour = f"{x:%H:%M}" if x else "20:00" if "evening" in e or "night" in e else "08:00"
     if at and not x: raise Refused("At what time?", "which", slot="at", want="time")
     if "morning" in e and x and x.hour >= 12: hour = f"{x.hour - 12:02d}:{x:%M}"
-    w = {"every": "month", "on": "last weekday" if "last" in e else "first weekday", "at": hour} if "month" in e else {"every": "hour", "at": "00:00"} if "hour" in e else {"every": "weekday", "at": hour} if "weekday" in e else {"every": next((d for d in missions.DAYS if re.search(rf"\b{d}", e)), "day"), "at": hour}
+    d = re.search(r"\b(\d{1,2})(?:st|nd|rd|th)\b|\bday (\d{1,2})\b", e); w = {"every": "month", "on": int(d[1] or d[2]) if d and 1 <= int(d[1] or d[2]) <= 31 else "last weekday" if "last" in e else "first weekday", "at": hour} if "month" in e else {"every": "hour", "at": "00:00"} if "hour" in e else {"every": "weekday", "at": hour} if "weekday" in e else {"every": next((d for d in missions.DAYS if re.search(rf"\b{d}", e)), "day"), "at": hour}
     S = steps_for(ctx, what); s = missions.schedule(what[:80], S, w, ctx["agent"], key=f"every:{what.lower()[:120]}", goal=what); n = missions.coming(w); return {"say": f"{what.rstrip('.')}: {every.lower()} at {store.nice(dt.datetime.fromtimestamp(n), '%I:%M %p')}. The next time is {_day(n)}. Say what runs by itself to see or stop it.", "schedule": s, "next": n}
 
 
