@@ -89,9 +89,9 @@ def maybe(P): L = [p for p in P if p["is"] == "maybe" and p["cents"] < 0]; retur
 # ------------------------------------------------------------------ what he tells me
 def told(text, c, u, when="", **more):
     d = clock.at(when, now()) if when else None; d = (d.start.date() if d else today()).isoformat(); r = store.put("payment", {"date": d, "cents": c, "currency": u, "text": text, "title": text, "account": "told", "status": "settled", "fee": 0, "ref": f"told|{store.new_id('p')}", **more}, source="you", by="owner"); return r
-@tool("money_out", "Write down something you paid for", G, "write", {"amount": T, "what": T, "when": T}, hear=[rf"i (?:just )?(?:paid|spent) (?P<amount>{AMT}) (?:for|on) (?P<what>.+?)(?: (?P<when>today|yesterday|on .+))?"])
+@tool("money_out", "Write down something you paid for", G, "write", {"amount": T, "what": T, "when": T}, hear=[rf"i (?:just )?(?:paid|spent) (?P<amount>{AMT}) (?:for|on) (?P<what>.+?)(?: (?P<when>today|yesterday|on (?:\w+day|the \d+\w*|\w+ \d+)))?$"])
 def money_out(ctx, amount, what, when=""): c, u = cents(amount); r = told(what, -c, u, when); s = side(r); return {"say": f"Noted: {usd(c, u)} for {what}, {old(r['date']) if ago(r['date']) < 2 else nice(r['date'])}. Filed under {s[2]}" + (". Is that for the business or for you?" if s[3] == "ask" else "."), "id": r["id"]}
-@tool("money_in", "Write down money you received", G, "write", {"amount": T, "who": T, "when": T}, hear=[rf"i (?:just )?(?:got|received|was paid) (?P<amount>{AMT}) from (?P<who>.+?)(?: (?P<when>today|yesterday|on .+))?", rf"(?P<who>[\w&' .-]+?) (?:just )?paid (?:me|us) (?P<amount>{AMT})(?: (?P<when>today|yesterday|on .+))?"])
+@tool("money_in", "Write down money you received", G, "write", {"amount": T, "who": T, "when": T}, hear=[rf"i (?:just )?(?:got|received|was paid|earned|made) (?P<amount>{AMT}) from (?P<who>.+?)(?: (?P<when>today|yesterday|on .+))?$", rf"(?P<who>[\w&' .-]+?) (?:just )?paid (?:me|us) (?P<amount>{AMT})(?: (?P<when>today|yesterday|on .+))?"])
 def money_in(ctx, amount, who, when=""):
     c, u = cents(amount); n, W, cl = client_of(who); r = told(f"Payment from {n}", c, u, when, client_name=n, **({"client": cl} if cl else {})); inv = next((b for b in bills() if r["id"] in {p["id"] for p in b["payments"]}), None)
     return {"say": f"Noted: {usd(c, u)} from {n}." + (f" {inv['title']}: {usd(inv['got'], u)} of {usd(inv['total'], u)} is in" + (f", {usd(inv['total'] - inv['got'], u)} still open." if inv["got"] < inv["total"] else ", paid in full.") if inv else ""), "id": r["id"]}
@@ -249,7 +249,7 @@ def expenses_sort(ctx, month=""):
     ask = [x for x in L if x["side"] == "you decide"]; g = {}
     for x in L: g[x["category"]] = g.get(x["category"], 0) - x["cents"]
     return {"say": f"{A._n(len(L), 'expense')}: " + ", ".join(f"{k} {usd(c)}" for k, c in sorted(g.items(), key=lambda x: -x[1])[:5]) + "." + (f" {len(ask)} could be business or personal, so I leave that to you: " + "; ".join(f"{x['title']} {usd(-x['cents'])}" for x in ask[:4]) + f". Say for example: {ask[0]['title'].split()[0]} is half business." if ask else " Each one has a side."), "items": L, "ask": [x["id"] for x in ask]}
-@tool("budget_left", "What is left of a budget this month, pending charges apart", G, "read", {"what": T}, hear=[r"how much (?:is|do i have|do we have) left (?:for|in|of) (?:the |my )?(?P<what>.+?)(?: budget)?", r"what(?:'s| is) left (?:for|in|of) (?:the |my )?(?P<what>.+?)(?: budget)?"])
+@tool("budget_left", "What is left of a budget this month, pending charges apart", G, "read", {"what": T}, hear=[r"how much (?:is|do i have|do we have) left (?:for|in|of) (?:the |my )?(?P<what>.+?)(?: budget)?$", r"what(?:'s| is) left (?:for|in|of) (?:the |my )?(?P<what>.+?)(?: budget)?$"])
 def budget_left(ctx, what):
     k = low(what.removesuffix(" budget")); b = next((b for b in S("budget") if low(b["title"]) == k), None) or next((b for b in S("budget") if k in low(b["title"])), None)
     if not b: raise Refused(f"No budget for {what} is set. Say: my {what} budget is $50.", "not_ready")

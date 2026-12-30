@@ -327,17 +327,19 @@ AFTER = []                                                               # who w
 def can(text):
     """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
     from . import tools_protocol
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text))}
+    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text) or HAND.match(text))}
 
 
 def say(agent, text):
     """a sentence in, an answer out: a tool, a mission of several tools, or words"""
-    text = " ".join(str(text).split())[:4000]
+    full = " ".join(str(text).split()); text = full[:4000]; long = len(full) > 4000
+    if long: g = context.given(); g.get("paste") or context.given({"paste": {"text": full}, "selection": g.get("selection"), "files": g.get("files")})      # nothing he typed is lost: the whole of it lies there like something he pasted
     if (m := NAMES.match(text)) and tools.TOOLS: agent = m[1].lower(); text = text if len(text) - m.end() < 2 else text[m.end():]             # "Friday, how are my bots": that agent answers
     if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
     if (m := HAND.match(text)) and not tools.match(plain(text), True): agent, text = m[1].lower(), re.sub(r"^me\b", "give me", m["what"])                     # "tell Friday to check the accounts": it is said to that agent
     if not text: return {"ok": False, "say": "Tell me what you need.", "kind": "bad_input"}
     context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
+    if long and "whole" not in out: out["say"] = f"{out.get('say', '')}\nYour message has {len(full):,} letters. I read the first 4,000 as what you want; the rest I kept, but did not read."
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
     [f(agent, text, out, did) for f in AFTER]

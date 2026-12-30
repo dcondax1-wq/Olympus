@@ -55,7 +55,7 @@ def mission_answer(ctx, mission, step, pick):
     return planner.follow(mission, len(m["steps"]))
 
 
-@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!(?:[\w' ]+ )?(?:meeting|appointment)\b|focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
+@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!(?:[\w' ]+ )?(?:meeting|appointment)\b|talking|speaking|focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
 def mission_stop(ctx, mission):
     m = missions.do(mine(mission)["id"], "cancel"); air = [s["say"] or s["tool"] for s in m["steps"] if s["status"] == "cancelled" and s.get("since")]
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}
@@ -154,6 +154,7 @@ def routine_run(ctx, name, project="", set=None, minutes=None, values="", input=
     from . import tools_inputs as I
     r = protocol(name) or one("routine", re.sub(r"\s+routine$", "", name, flags=re.I) if context.named(re.sub(r"\s+routine$", "", name, flags=re.I), ("routine",)) else name, "name"); p = store.get(r.get("project") or "") if r.get("project") and not project else None
     if p and p.get("status") in context.OVER: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
+    from . import tools_skills; tools_skills.may_run(r)
     given = {**(set or {}), **({"minutes": minutes} if minutes and "minutes" in r["params"] else {}), **({input: values} if input else I.heard(values, r["params"]))}; S, P, p, b, bad = I.ready(r, project, given); title = b["title"] if b else r["title"]
     if bad and ctx.get("mission"): raise Refused(f"{title} did not start: {bad[0]['input']} {bad[0]['why']}. Run it yourself once, then I ask you for it.", "bad_input")
     if bad: x = bad[0]; return {"say": f"Before I start {title}: {x['input']} {x['why']}. What should it be?", "started": False, "broken": bad, "ask": {"tool": "routine_run", "args": {"name": r["id"] or name, "project": project, "set": {k: v for k, v in given.items() if k != x["input"]}, "input": x["input"]}, "slot": "values", "want": "text", "choices": []}}

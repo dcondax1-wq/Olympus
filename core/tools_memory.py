@@ -45,7 +45,7 @@ def save(ctx, text, about="note", subject="", value="", project="", until="", cl
     return m, was
 
 
-@tool("remember", "Remember something for good, or until a day", G, "write", {"text": T, "about": T, "until": T}, need=["text"], hear=[r"^(?:please )?remember (?:that |to )?(?P<text>.+?)(?: (?:until|till) (?P<until>(?:next )?(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|the end|in |\d|january|february|march|april|may|june|july|august|september|october|november|december).*?))?[.!]?$", r"^note(?: down|:) (?P<text>.+)", r"^(?:make a )?note that (?P<text>.+)"])
+@tool("remember", "Remember something for good, or until a day", G, "write", {"text": T, "about": T, "until": T}, need=["text"], hear=[r"^(?:please )?remember (?:that )?(?P<text>(?!to\b).+?)(?: (?:until|till) (?P<until>(?:next )?(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|the end|in |\d|january|february|march|april|may|june|july|august|september|october|november|december).*?))?[.!]?$", r"^note(?: down|:) (?P<text>.+)", r"^(?:make a )?note that (?P<text>.+)"])
 def remember(ctx, text, about="", until=""):
     from . import tools_call
     if not about and not until and re.match(r"(?:\w+,? )?note(?: down|:) ", context.talk().get("words") or "", re.I) and tools_call.live(): return tools_call.call_line(ctx, text)          # "note: ..." while he is on a call is about that call
@@ -182,7 +182,7 @@ def promises(who=None, since=None, until=None):
     """[{"text", "to", "at", "due", "status": open|done|cancelled, "sure", "source", "id"}]: from calls, his own mails, notes and tasks; a draft or a "maybe" is kept apart (sure = False)"""
     out = []; T_ = store.find("task", limit=5000, scope="real"); mail = {str(e).lower() for e in [(who or {}).get("email"), *((who or {}).get("emails") or [])] if e}; first = (who or {}).get("name", "").split(" ")[0].lower()
     def fits(r): return not who or (r["client"] == who["client"] and bool(who["client"])) or bool(mail & {str(x).lower() for x in r.get("who") or []}) or (not who["client"] or not r["client"]) and first in f"{missions.name(r)} {S.body(r)}".lower()
-    L = [(r, S.body(r), dt.datetime.fromisoformat(str(r["at_time"])).timestamp() if r.get("at_time") else r["made"], True) for k in ("call", "note") for r in store.find(k, limit=3000, scope="real") if fits(r)] + [(r, x["text"], x["at"], True) for r in store.find("thread", limit=3000, scope="real") if fits(r) for x in r["msgs"] if x.get("mine")] + [(r, S.body(r), r["made"], False) for r in store.find("draft", limit=1000, scope="real") if fits(r)]
+    L = [(r, S.body(r), S.day(r), True) for k in ("call", "note") for r in store.find(k, limit=3000, scope="real") if fits(r)] + [(r, x["text"], x["at"], True) for r in store.find("thread", limit=3000, scope="real") if fits(r) for x in r["msgs"] if x.get("mine")] + [(r, S.body(r), r["made"], False) for r in store.find("draft", limit=1000, scope="real") if fits(r)]
     later = [(t, s) for r, b, t, _ in L for s in re.split(r"(?<=[.!?])\s+|\n", b) if OFF.search(s)] + [(x["at"], x["text"]) for r in store.find("thread", limit=3000, scope="real") if fits(r) for x in r["msgs"] if OFF.search(x["text"])]
     for r, b, t, sure in L:
         for s in re.split(r"(?<=[.!?])\s+|\n", b):

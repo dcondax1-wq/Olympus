@@ -310,7 +310,7 @@ def part_a():
     zother = set(re.findall(r"'([\w-]+/)'", zo.group(1))) if zo else set()
     check("a. Zenith's worker stays out of jarvis/ and planner/ and deletes only its own caches (le-public-*)",
           {"jarvis/", "planner/", "kalshi/"} <= zother and "if (OTHER_APPS.some(" in zsw
-          and "ks.filter((k) => k.startsWith('le-public-') && k !== CACHE)" in zsw and "k !== CACHE && k !== BADGE" not in zsw)
+          and "ks.filter((k) => (k.startsWith('le-public-') && k !== CACHE) || (k.startsWith('le-pocket-') && k !== ENGINE))" in zsw and "k !== CACHE && k !== BADGE" not in zsw)
     page = open(os.path.join(JV, "index.html"), encoding="utf-8").read()
     css = open(os.path.join(JV, "jarvis.css"), encoding="utf-8").read()
     data = open(os.path.join(JV, "data.js"), encoding="utf-8").read()
@@ -576,6 +576,7 @@ def run_a(br, url):
           and want in kf.locator("#step").inner_text(), (a7b, want))
     # e. the bot publishes kalshi.json
     kal["on"] = True
+    p.evaluate("sessionStorage.removeItem('jarvis.k404')")          # a new app open: "not published" is asked once per open (data.js, 12-26)
     p.reload()
     ready(p)
     p.wait_for_timeout(700)
@@ -734,6 +735,10 @@ def run_b(br, url):
     a = ask("anything")
     check("h. brain.js answers with getFacts() (market, live, apps) and its cards show", a.startswith("STUB NQ market") and "room 1105.6" in a
           and "zenith,planner,kalshi,stubapp" in a and "Stub card" in p.text_content("#talk"), a)
+    try:                                               # it rests once the answer has been spoken, a few seconds later
+        p.wait_for_function("window.__coreStates[window.__coreStates.length - 1] === 'idle'", timeout=12000, polling=100)
+    except Exception:                                  # noqa: BLE001 - reported below
+        pass
     states = p.evaluate("window.__coreStates")
     check("h. the centerpiece follows the conversation (thinking, then idle)", "thinking" in states and states[-1] == "idle", states)
     a2 = ask("open planner")

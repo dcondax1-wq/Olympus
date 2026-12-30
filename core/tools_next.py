@@ -90,6 +90,7 @@ def time_say(ctx, at):
 @tool("event_move", "Move a meeting: which one, who is in it, and a message to them, ready for you", PLAN, "write", {"event": T, "to": T}, hear=[r"^(?:move|reschedule|postpone|push|shift) (?:my |the )?(?P<event>(?:next |.+? )?(?:meeting|call|appointment)(?: with .+?)?)(?: to (?P<to>.+?))?$"])
 def event_move(ctx, event="", to=""):
     e = one("event", event or "meeting", "event"); W = ", ".join(e.get("with") or []); w = clock.hour(e.get("start") and f"{clock.dt.datetime.fromtimestamp(ts(e['start'])):%Y-%m-%d}", re.sub(r"^(?=\d{1,2}(?::\d\d)?(?: ?[ap]m)?$)", "at ", to)) if to else None              # "to 4" = the same day, at 4
+    if w and w.day and len(str(e.get("start"))) > 11 and re.search(r"day\b|tomorrow|\d", to): w = clock.hour(f"{w.start:%Y-%m-%d}", f"at {clock.dt.datetime.fromtimestamp(ts(e['start'])):%H:%M}", A._now())           # "to Thursday" = that day, at its own hour
     if e.get("what") == "focus": raise Refused("That is your timer, not a meeting.", "bad_input")
     if not w or w.day: raise Refused(f"{context.label(e)}. Move it to when?", "which", slot="to", want="time", args={"event": e["id"]})
     mins = max(5, round((ts(e["end"]) - ts(e["start"])) / 60)); out = tools.TOOLS["event_plan"]["fn"](ctx, e["title"], A._iso(w.start.timestamp()), mins); K = [c for c in store.find("contact", limit=5000) if c.get("name") in (e.get("with") or [])]; d = None; clash = [x for x in out["clash"] if x != e["title"]]

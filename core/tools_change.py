@@ -109,10 +109,47 @@ E.SAY[:0] = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:make|write|create|draft|prepare)(?: me)? (?:an? )?(?:invoice|bill) (?:for|to) (?P<who>.+?)(?: (?:for|of|over) (?P<amount>\$?[\d.,]+k?(?: ?(?:dollars|usd|euros?|eur))?))?(?: for (?P<what>.+))?", "invoice_make", {}),
     (r"how much time (?:is|do i have) left(?: on (?:the|my) timer)?|when does (?:the|my) timer (?:go off|ring|end)", "timer_left", {}),
     (r"what are (?:my|our) goals(?: for .+)?|(?:show|list)(?: me)? (?:my |our )?goals", "goals_show", {}),
+    (r"(?:add|put) (?P<items>.+?) (?:to|on) (?:the|my) list", "list_put", {"list": "shopping"}),
+    (r"(?:when|what time|what day)(?: and (?:where|when))? (?:is|are|does|do) (?:my|the|our) (?P<what>.+?)(?: (?:start|begin|leave|expire|due|again))*", "when_is", {}),
+    (r"when did (?:i|we) last (?:talk|speak|meet|write|hear)(?: (?:to|with|from))? (?P<who>.+)|when (?:was|is) (?:my|the) last (?:call|contact|meeting|mail) with (?P<who2>.+)", "last_talk", {}),
+    (r"(?:how much|what) (?:does|do) (?P<who>.+?) (?:still )?owe(?: me| us)?|does (?P<who2>.+?) (?:still )?owe (?:me|us)(?: money| anything)?", "owed_by", {}),
+    (r"(?:what|which) bills (?:are|is) (?:due|open|coming|next)(?: .+)?|(?:show|list)(?: me)? (?:my )?bills|(?:upcoming|my) bills", "recurring_show", {}),
+    (r"mark (?:the |my )?(?P<task>.+?) (?:as )?(?:done|paid|finished|complete[d]?)", "task_done", {}),
+    (r"(?:start )?(?:a )?pomodoro(?: .*)?", "focus_start", {"minutes": 25}),
+    (r"is (?P<day>(?:next |this )?(?:mon|tues|wednes|thurs|fri|satur|sun)day|tomorrow|today) (?:free|open|empty|busy)", "day_free", {}),
+    (rf"find (?:me )?(?P<length>{SPAN})(?: (?P<day>today|tomorrow|this week|next week))? (?:for|to work on|to) (?P<title>.+?)(?: (?P<day2>today|tomorrow|this week|next week))?", "time_block", {}),
+    (r"what does (?P<what>[\w' ]+?) (?:want|need)(?: from (?:me|us))?", "about", {}),
+    (r"(?:is|are) (?:my |the )?(?:trading|bots?) (?:off|on|paused|stopped)|why (?:is|are) (?:my |the )?(?:trading|bots?) (?:off|paused|stopped)|(?:any|did we have) trades(?: today)?|what(?:'s| is) (?:new|up) with (?:trading|the bots)", "friday_brief", {}),
+    (r"(?:i (?:do not|don't) like (?:that|this|it)(?: answer)?|(?:that|this|it)(?:'s| is| was) (?P<how>wrong|not right|bad|not good|nonsense)|(?P<how2>wrong|bad) answer)", "answer_rate", {"how": "not useful"}),
+    (r"(?:why|how come|explain (?:that|this|it|yourself)|(?:show me |what are |what were )?(?:the |your )?sources|where did you (?:get|find) (?:that|this|it))", "answer_why", {}),
+    (r"what are my habits|(?:show|how are)(?: me)? my habits(?: going)?", "habit_show", {}),
+    (r"(?:connect|use|switch to)(?: to)? (?:my |the )?(?P<to>air ?pods|headphones|headset|earbuds|speakers?)", "sound_out", {}),
     (r"search (?:the web|online|the internet|google) (?:for |about )?(?P<q>.+)|google (?P<q2>.+)", "web_ask", {}),
     (r"(?:back ?up my (?:files|mac|computer)|is my (?:mac|computer) backed up)", "backup_fresh", {}),
     (r"what(?:'s| is|s| are) my (?P<q>[\w ]{3,60})", "recall", {}),
 )]
+@tool("when_is", "When something of yours is: an appointment, a task, or a day you told me", PLAN, "read", {"what": T}, need=["what"])
+def when_is(ctx, what):
+    N = [e for e in context.named(what, ("event",)) if e.get("start") and C.epoch(e.get("end") or e["start"]) > time.time()]; N.sort(key=lambda e: C.epoch(e["start"]))
+    if N: e = N[0]; day = len(str(e["start"])) < 11; return {"say": f"{e['title']}: {clock.say(C.epoch(e['start']), not day)}" + (f", with {', '.join(e['with'])}" if e.get("with") else "") + (f", at {e['place']}" if e.get("place") else "") + ".", "event": e, "items": N[:3]}
+    K = [t for t in context.named(what, ("task", "bill")) if t.get("due")]
+    if K: return {"say": f"{K[0]['title']} is due {clock.say(C.epoch(K[0]['due']), 'T' in str(K[0]['due']))}.", "items": K[:3]}
+    return call("recall", {"q": what}, ctx["agent"])
+@tool("last_talk", "When you last had contact with somebody, and about what", ME, "read", {"who": T}, need=["who"])
+def last_talk(ctx, who):
+    c = context.one("contact", who, "who"); now = time.time(); L = []
+    for k in ("call", "thread", "event"):
+        for r in store.find(k, scope="real", limit=5000):
+            if not (c["name"].lower() in store._words(r).lower() or c["client"] and r["client"] == c["client"] and k != "event" and not r.get("who")): continue
+            t = C.epoch(r["start"]) if r.get("start") else (r.get("last") or {}).get("at") or r["at"]; t = C.epoch(t) if isinstance(t, str) else t
+            if t <= now: L.append((t, k, r))
+    if not L: return {"say": f"I see no contact with {c['name']} yet.", "contact": c, "items": [c]}
+    t, k, r = max(L, key=lambda x: x[0]); return {"say": f"{clock.say(t)}: {'a mail, ' if k == 'thread' else ''}{r.get('title') or 'a call'}." + (f" {r['text'][:160]}" if k == "call" and r.get("text") else ""), "contact": c, "items": [r, c]}
+@tool("owed_by", "What one client still owes you", "Markets and money", "read", {"who": T}, need=["who"])
+def owed_by(ctx, who):
+    from . import tools_money as MO
+    P = context.named(who, ("contact",)); W = {w for x in (who, *(str(p.get("company") or "") for p in P[:3])) for w in context.words(x) if len(w) > 2}; L = [b for b in MO.bills() if b["got"] < b["total"] and W & set(context.words(b["client"]))]
+    return {"say": f"{MO.usd(sum(b['total'] - b['got'] for b in L))}: " + "; ".join(f"{b['title']}, {MO.usd(b['total'] - b['got'], b['currency'])}" + (f" due {MO.nice(b['due'])}" if b["due"] else "") for b in L[:4]) + "." if L else f"Nothing that I know of. No open invoice for {cap(who)} is on file.", "items": L}
 @tool("goals_show", "Your goals and how far each is", PLAN, "read", {})
 def goals_show(ctx):
     L = [g for g in store.find("goal", scope="real", limit=100) if (g.get("status") or "open") not in context.OVER]

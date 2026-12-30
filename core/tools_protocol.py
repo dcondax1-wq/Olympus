@@ -59,7 +59,8 @@ def protocol_drop(ctx, name):
 
 def called(t):
     """his whole sentence is the name of a protocol, or it changes something that runs by itself -> (tool, args) or None. Only his own records decide, so no other sentence is taken"""
-    s = " ".join(t.strip(" .!?").split())
+    s = " ".join(t.strip(" .!?").split()); from . import tools_skills
+    if h := tools_skills.called(s): return h
     if (m := re.match(r"add (.+) to (?:the |my )?([\w' -]+?)(?: protocol| routine| macro)?$", s, re.I)) and saved(m[2]): return "protocol_change", {"name": m[2], "add": m[1]}
     if m := re.match(r"((?:start|run|open|play|close|turn|pause|stop|lock|quit|launch) (?:(?!\b(?:i|that|which|from|was|for|on)\b).)+?) ((?:tomorrow |tonight )?at \d[\d:]*(?: ?[ap]m)?(?: tomorrow| tonight)?|in (?:an|half an|\d+) (?:min\w*|hours?))$", s, re.I): return "run_at", {"what": m[1], "at": m[2]}
     if m := re.match(r"remind me (every (?:day|morning|evening|night|weekday|hour|(?:mon|tues|wednes|thurs|fri|satur|sun)day))(?: at ([\d:]+ ?(?:[ap]m)?))? (?:to|that|about) (.+?)(?: at ([\d:]+ ?(?:[ap]m)?))?$|remind me (?:to|that|about) (.+?) (every (?:day|morning|evening|night|weekday|hour|(?:mon|tues|wednes|thurs|fri|satur|sun)day))(?: at ([\d:]+ ?(?:[ap]m)?))?$", s, re.I):
