@@ -58,7 +58,9 @@ def best(q, P):
 
 def plain(q):
     """a question about the world, answered from Wikipedia -> {say, sources, ...} or None when it is not one, or holds something of his"""
-    q = re.sub(r"\s+", " ", q).strip(" ?!."); 
+    q = re.sub(r"\s+", " ", q).strip(" ?!.")
+    if len(q.split()) < 6 and re.match(r"(?:(?:what|who|when|where|which|why|how(?: \w+)?)(?:'s|’s)? ?)?(?:is|are|was|were|did|does|do|has|have|will|can)? ?(?:it|that|this|they|those|these|he|she|you|your)\b", q, re.I): return None          # "is it used up?" is about the talk, not about the world
+    if re.match(r"how(?:'s|’s| is| are) (?!.*\b(?:\w+ed|made|built|born|grown|known|sent|done|drawn|written|kept|told|different|related|similar|possible)\b)|what(?:'s|’s| is| are) .+ (?:doing|up to)(?: \w+)?$", q, re.I): return None          # "how is the market" is about now, never about a page called To Market, To Market
     if re.search(r"\b(?:my|mine|our|ours|me|we|us|i|i'm)\b", re.sub(r"\b(?:tell|give|show|teach) me\b", "", q), re.I) or len(q) > 200 or not re.match(r"(?:please |jarvis,? |hey )*(?:who|what|when|where|which|how (?:tall|high|deep|long|wide|big|far|many|much|fast|old|heavy|large|do|does|did|is|are|was)|why|tell me|give me|explain|describe|define|is|are|was|were|did|does|do)\b", q, re.I): return None
     q = re.sub(r"^(?:please |jarvis,? |hey )+", "", q, flags=re.I); W = words(q)
     if not W: return None
@@ -146,7 +148,7 @@ def holiday_next(ctx, what=""):
     from .tools_work import holiday
     t = dt.date.today(); L = [(d, h) for i in range(0, 400) if (h := holiday(d := t + dt.timedelta(i)))]; day = lambda d: store.nice(d, "%A, %B %d") + (f", {d.year}" if d.year != t.year and (d - t).days > 180 else ""); far = lambda d: "today" if d == t else "tomorrow" if d == t + dt.timedelta(1) else f"in {(d - t).days} days"
     if not what: d, h = L[0]; return {"say": f"{h} is next: {day(d)}, {far(d)}. Then " + " and ".join(f"{b} on {store.nice(a, '%B %d')}" for a, b in L[1:3]) + ".", "detail": "\n".join(f"{b}: {day(a)}" for a, b in L[:8]), "date": d.isoformat()}
-    key = re.sub(r"^the ", "", what.lower()); key = {"4th of july": "independence", "fourth of july": "independence", "mlk day": "martin luther king", "new year's eve": "new year's eve"}.get(key, re.sub(r"\b(?:day|jr\.?)\b|'s?|s'", "", key).strip())
+    key = re.sub(r"^the ", "", what.lower()); key = {"4th of july": "independence", "fourth of july": "independence", "mlk day": "martin luther king", "new year's eve": "new year's eve", "new years eve": "new year's eve", "new years": "new year", "new years day": "new year"}.get(key, re.sub(r"\b(?:day|jr\.?)\b|'s?|s'", "", key).strip())
     if key == "easter" or key == "new year's eve": d = next(x for y in (t.year, t.year + 1) if (x := easter(y) if key == "easter" else dt.date(y, 12, 31)) >= t); return {"say": f"{'Easter' if key == 'easter' else 'New Year’s Eve'} is {day(d)}, {far(d)}.", "date": d.isoformat()}
     if hit := next(((d, h) for d, h in L if key in re.sub(r"['’]s?", "", h.lower())), None): return {"say": f"{hit[1]} is {day(hit[0])}, {far(hit[0])}.", "date": hit[0].isoformat()}
     w = clock.at(what); d = w and w.start.date()

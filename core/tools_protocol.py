@@ -65,12 +65,13 @@ def called(t):
     if m := re.match(r"((?:start|run|open|play|close|turn|pause|stop|lock|quit|launch) (?:(?!\b(?:i|that|which|from|was|for|on)\b).)+?) ((?:tomorrow |tonight )?at \d[\d:]*(?: ?[ap]m)?(?: tomorrow| tonight)?|in (?:an|half an|\d+) (?:min\w*|hours?))$", s, re.I): return "run_at", {"what": m[1], "at": m[2]}
     if m := re.match(r"remind me (every (?:day|morning|evening|night|weekday|hour|(?:mon|tues|wednes|thurs|fri|satur|sun)day))(?: at ([\d:]+ ?(?:[ap]m)?))? (?:to|that|about) (.+?)(?: at ([\d:]+ ?(?:[ap]m)?))?$|remind me (?:to|that|about) (.+?) (every (?:day|morning|evening|night|weekday|hour|(?:mon|tues|wednes|thurs|fri|satur|sun)day))(?: at ([\d:]+ ?(?:[ap]m)?))?$", s, re.I):
         g = m.groups(); hour = (g[1] or g[3] or g[6] or "").strip(); return "routine_every", {"every": g[0] or g[5], "what": f"remind me to {g[2] or g[4]}", **({"at": hour} if hour else {})}
+    if m := re.match(r"(?:remind me )?every (?P<n>\d+|other|couple of|few) (?P<u>minute|min|hour)s?,? (?:to|that|about|remind me (?:to|that|about)) (?P<w>.+)$|remind me (?:to|that|about) (?P<w2>.+?) every (?P<n2>\d+|other|couple of|few) (?P<u2>minute|min|hour)s?$", s, re.I): k = (m["n"] or m["n2"]).lower(); return "routine_every", {"every": f"every {k if k.isdigit() else 3 if k == 'few' else 2} {(m['u'] or m['u2']).lower()}s", "what": f"remind me to {m['w'] or m['w2']}"}
     x = re.sub(r"^(?:run|start|do|execute|activate|initiate) ", "", s, flags=re.I)
     if re.fullmatch(r"clean slate(?: protocol)?", x, re.I) and not saved("clean slate"): return "clean_slate", {}                       # at once, not behind the very jobs it puts away
     if len(x) < 60 and (r := saved(x)) and (r.get("said") or x.lower() != s.lower() or not tools.match(s, True)): return "routine_run", {"name": r["title"]}
     m = re.match(r"(?:(?P<off>stop|turn off|switch off|cancel|pause|end)|(?P<on>turn on|switch on|start|resume|restart)) (?:the |my |doing )?(?P<a>.+?)(?: again)?$|(?:turn|switch) (?:the |my )?(?P<b>.+?) (?P<way>(?:back )?on|off)(?: again)?$|(?:skip) (?:the |my )?(?P<c>.+?) (?P<day>tomorrow|today|this time|next time|once)$|(?:change|move|shift|set|do|run) (?:the |my )?(?P<d>.+?) (?:to|at|from now on at) (?P<at>[^,]{1,24}?)(?: instead| from now on)?$", s, re.I)
     if not m: return None
-    if ALL.fullmatch(q := m["a"] or m["b"] or m["c"] or m["d"]) or re.fullmatch(r"(?:all )?(?:trading|(?:trading )?bots?|strategies)", q, re.I): return None             # "stop trading" means the bots, never a job of mine that only looks at them
+    if ALL.fullmatch(q := m["a"] or m["b"] or m["c"] or m["d"]) or re.fullmatch(r"(?:work ?)?day", q, re.I) or re.fullmatch(r"(?:all )?(?:trading|(?:trading )?bots?|strategies)", q, re.I): return None             # "stop trading" means the bots, never a job of mine that only looks at them
     way = None if m["at"] or m["c"] else bool(m["on"] or m["way"] and "on" in m["way"].lower()); L = [s for s in jobs(q) if way is None or s["on"] is not way]
     if not L: return None
     if m["at"] and not when(f"at {m['at']}" if re.match(r"\d", m["at"]) else m["at"]): return None
@@ -80,6 +81,7 @@ ALL = re.compile(r"(?:everything|all|anything)(?: (?:now|right now|please|at onc
 def every(w):
     """a set time in words: "every weekday at 8:00 AM" """
     if "once" in w: return f"once, {missions_day(w['once'])}"
+    if g := w.get("gap"): return f"every {'hour' if g == 60 else n_(g // 60, 'hour') if g % 60 == 0 else n_(g, 'minute')}, from 8 AM to 10 PM"
     if w["every"] == "hour": return "every hour"
     h = store.nice(dt.datetime.combine(dt.date.today(), dt.time.fromisoformat(w["at"])), "%I:%M %p"); e = w["every"]; part = "morning" if e == "day" and "04:00" <= w["at"] < "12:00" else "evening" if e == "day" and w["at"] >= "17:00" else e
     return f"every {({'mon': 'Monday', 'tue': 'Tuesday', 'wed': 'Wednesday', 'thu': 'Thursday', 'fri': 'Friday', 'sat': 'Saturday', 'sun': 'Sunday'}).get(str(e)[:3], part) if e not in ('month', 'weekday', 'day') else part if e != 'month' else 'month on the ' + str(w.get('on', 'first weekday'))} at {h}"

@@ -186,15 +186,20 @@ def small(text):
     if re.fullmatch(r"good night|sleep well", t): return "Good night. I keep watch."
     if re.fullmatch(r"how are you(?: doing| today| feeling)?|how do you feel|you ok(?:ay)?", t): return "Running, and at your service."
     if re.fullmatch(r"are you (?:there|awake|up|on)|you there", t): return "Always."
-    if re.fullmatch(r"who are you|what are you|what is your name", t): return "I am JARVIS. I keep your day, your files and your missions in order. FRIDAY watches the trading, EDITH the agency. I ask you before anything leaves this computer."
+    if re.fullmatch(r"who are you|what are you|what is your name", t): return "I am JARVIS: I keep your day, your files and your missions in order, FRIDAY watches the trading, EDITH the agency. I ask you before anything leaves this computer."
     return None
 
 
-SHOW = {"Planning": "Remind me tomorrow at 9 to call the bank", ME: "What did I promise Maya", "Research": "Research the best booking tools for a dentist", "Agency": "What does the garden project need next", "Projects and coding": "Open the garden project", "Markets and money": "How are my accounts", M: "Set a timer for 20 minutes", "AI collaboration": "Ask Claude and GPT which name is better"}
-@tool("can_do", "What JARVIS can do, with a sentence to try for each part", ME, "read", {"about": T}, hear=[r"^what (?:can|could) (?:you|i|jarvis)(?: (?:all|even))? (?:do|say|ask)(?: (?:for me|you|here|now))?$", r"^(?:show me |tell me )?what you can do$", r"^(?:help|show(?: me)? (?:the |your )?(?:commands|abilities|tools))$", r"^what can you do (?:about|with|for) (?P<about>(?!me$|these|this|that|my)[\w ]+)$"])
+SHOW = {"Your day": ("Three things today", "Remind me tomorrow at 9 to call the bank", "What am I forgetting"),
+        "Money": ("How are my accounts", "I got paid 640 today", "How much tax should I set aside from 640"),
+        "Agency": ("Who should I email first", "What should I charge for a website", "Show my leads"),
+        "Look it up": ("What is in the news", "How much is 100 euros in dollars", "What time is it in Tokyo"),
+        "Whole jobs": ("Prepare me for my next client meeting", "Plan my week", "What needs my attention"),
+        "Memory": ("Remember that the landlord fixes the leak on Friday", "What did I tell you about the landlord", "What did you do last night")}          # each one is asked for real in tests/catalog/test_forward.py
+@tool("can_do", "What JARVIS can do, with a sentence to try for each part", ME, "read", {"about": T}, hear=[r"^what (?:can|could) (?:you|i|jarvis)(?: (?:all|even))? (?:do|say|ask)(?: (?:for me|you|here|now|today))?$", r"^(?:show me |tell me )?what you can do$", r"^(?:help|show(?: me)? (?:the |your )?(?:commands|abilities|tools))$", r"^what can you do (?:about|with|for) (?P<about>(?!me$|these|this|that|my)[\w ]+)$"])
 def can_do(ctx, about=""):
     from . import tools
     L = tools.listing(about); G = {}
     for t in L: G.setdefault(t["group"], []).append(t)
     if about: return {"say": f"{n_(len(L), 'thing')} about {about}: " + "; ".join(t["say"] for t in L[:5]) + "." if L else f"Nothing by the name {about}. Say it in your own words, I will find a way or tell you why not.", "tools": L[:40]}
-    return {"say": f"{len(L)} things, and you can put several in one sentence. Try: " + "; ".join(f"\"{SHOW[g]}\"" for g in SHOW if g in G) + ". Before anything is sent or changed outside this computer I ask you.", "groups": [{"group": g, "count": len(x), "try": SHOW.get(g, "")} for g, x in G.items()]}
+    ready = sum(tools.state(t)[0] == "ready" for t in tools.TOOLS.values()); return {"say": "Say it the way you would to a person. For example: " + "; ".join(f"\"{x[0]}\"" for x in list(SHOW.values())[:3]) + ".", "detail": f"{ready} things work here right now, and several fit in one sentence. Before anything is sent, or changed outside Olympus, I ask you.", "tries": [{"title": g, "say": list(x)} for g, x in SHOW.items()], "groups": [{"group": g, "count": len(x)} for g, x in G.items()]}

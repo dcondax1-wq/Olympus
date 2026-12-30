@@ -1,12 +1,12 @@
 """The sentences he says when he wants to move: three things for today, money he got, a reminder that keeps its small word."""
-import unittest
+import datetime as dt, unittest
 
 from tests.catalog.kit import Case, say
 
 
 class Forward(Case):
     def test_three_things(self):
-        for q in ("make me the best I can be", "lock in", "what is the biggest thing I should do today", "what should I focus on", "push me"):
+        for q in ("make me the best I can be", "lock in", "what is the biggest thing I should do today", "what should I focus on", "coach me"):
             r = say(q); self.assertEqual("best_day", r["did"], q); self.assertIn("For money:", r["say"]); self.assertIn("For you:", r["say"])
     def test_habit_first_then_done(self):
         say("track my stretching as a habit"); self.assertIn("stretching", say("lock in")["say"]); say("I did my stretching"); self.assertNotIn("stretching", say("lock in")["say"])
@@ -14,6 +14,27 @@ class Forward(Case):
         self.assertIn("640?", say("I got paid 640 today")["say"]); self.assertIn("200?", say("I made 200 yesterday")["say"]); self.assertIn("$200 from Cedar", say("Cedar")["say"])
     def test_small_word_stays(self):
         self.assertIn("turn the PC on, Thu", say("remind me to turn the PC on Thursday at 2")["say"]); self.assertIn("turn the lamp off", say("remind me to turn the lamp off on Friday")["say"]); self.assertIn("turn the mattress,", say("remind me to turn the mattress on Friday")["say"])
+
+    def test_an_alarm_for_tomorrow_is_a_morning(self):
+        for q, h, m in (("set an alarm for 6:30 tomorrow", 6, 30), ("wake me up at 7:15 tomorrow", 7, 15), ("set an alarm for 6:30 pm tomorrow", 18, 30)):
+            t = dt.datetime.fromtimestamp(say(q)["timer"]["ends"]); self.assertEqual((h, m, dt.date.today() + dt.timedelta(1)), (t.hour, t.minute, t.date()), q)
+    def test_money_put_away(self):
+        self.assertIn("$2,600: 26 times", say("save 100 a week for 6 months")["say"]); self.assertIn("$1,200: 24 times", say("save 50 a month for 2 years")["say"]); self.assertIn("$192", say("how much tax should I set aside from 640")["say"])
+    def test_what_he_noted_is_read_back(self):
+        say("note: ask the landlord about the leak"); self.assertIn("landlord", say("read me my notes")["say"]); self.assertIn("leak", say("what did I tell you about the landlord")["say"]); self.assertEqual("mail_today", say("watch my email")["did"])
+    def test_every_example_it_gives_works(self):
+        from core import tools_small
+        for q in [q for L in tools_small.SHOW.values() for q in L]: r = say(q); self.assertNotEqual("none", r.get("route"), (q, r.get("say"))); self.assertNotRegex(r["say"], r"No AI|needs an AI", q)
+        r = say("what can you do"); self.assertEqual("can_do", r["did"]); self.assertEqual(18, sum(len(g["say"]) for g in r["tries"])); self.assertIn("$1,500", say("What should I charge for a website")["say"])
+    def test_every_two_hours_in_the_day_only(self):
+        from core import missions as M
+        r = say("remind me to drink water every 2 hours"); self.assertIn("every 2 hours, from 8 AM to 10 PM", r["say"]); w = r["schedule"]["when"]; at = lambda h, m=0, d=5: dt.datetime(2027, 1, d, h, m).timestamp(); f = lambda t: dt.datetime.fromtimestamp(t).strftime("%d %H:%M")
+        self.assertEqual("05 10:00", f(M.slot(w, at(11, 59)))); self.assertEqual("05 12:00", f(M.slot(w, at(12)))); self.assertEqual("04 22:00", f(M.slot(w, at(3)))); self.assertEqual("06 08:00", f(M.coming(w, at(22, 30)))); self.assertEqual("05 14:00", f(M.coming(w, at(12))))
+        self.assertIn("every 30 minutes", say("every 30 minutes remind me to stretch")["say"]); self.assertIn("every hour, from 8 AM", say("remind me every hour to stand up")["say"]); self.assertEqual(3, len(say("what runs by itself")["items"]))
+    def test_typed_without_the_little_marks(self):
+        say("add milk to the shopping list"); self.assertIn("milk", say("whats on the shopping list")["say"].lower()); self.assertEqual("day_look", say("whats my plan for tomorrow")["did"]); self.assertIn("January 1", say("what day is new years")["say"]); self.assertNotEqual("recipe", say("how do I make 5000 a month").get("did")); self.assertEqual("recipe", say("how do i make pancakes")["did"])
+    def test_what_was_done_is_work(self):
+        say("is it the weekend"); self.assertIn("Nothing was done", say("what did you do last night")["say"]); say("add a task to call the bank"); r = say("what did you do last night"); self.assertIn("call the bank", r["say"]); self.assertEqual(1, len(r["items"]))
 
 
 if __name__ == "__main__": unittest.main()

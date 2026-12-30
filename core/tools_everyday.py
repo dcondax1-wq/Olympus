@@ -80,7 +80,7 @@ def appointment(ctx, title, when, who="", length="", on=""):
     if not w or w.day: raise Refused("At what hour?" if w else "When?", "which", slot="when", want="time", args={"title": title, "who": who, "length": length, **({"on": f"{w.start:%Y-%m-%d}"} if w else {})})
     r = A.event_plan(ctx, name, A._iso(w.start.timestamp()), n)
     if W: store.put("draft", {"people": [{"name": W["name"], "email": W.get("email", "")}], "client": W["client"]}, id=r["draft"], by=ctx["agent"])
-    return {**r, "say": r["say"].replace(". Open the file", f", {clock.length(n)}. Open the file", 1) + (" I invite nobody." if who else "")}
+    return {**r, "say": r["say"].replace(". Open the file", f", {clock.length(n)}. Open the file", 1).replace(" to add it. No calendar has been read, so", " to add it; no calendar has been read, so", 1) + (" I invite nobody." if who else "")}
 
 
 # ------------------------------------------------------------------ reminders that are set, a job he wants to hear about
@@ -97,9 +97,9 @@ def ring_drop(ctx, what=""):
 @tool("alarm", "An alarm at a time", PLAN, "write", {"at": T}, need=["at"], hear=[r"^(?:wake me(?: up)?|get me up|(?:set|make) (?:an |my |the )?alarm)(?: (?:for|at|to))? (?P<at>(?:tomorrow |today )?(?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?: tomorrow| in the morning)?)$"])
 def alarm(ctx, at):
     x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at); wake = re.match(r"\W*(?:please )?(?:wake|get) ", context.talk().get("words") or "", re.I)
-    if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
+    if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake or "tomorrow" in at.lower() and int(h[0]) > 3): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
     if not x: raise Refused("At what time?", "which", slot="at", want="time")
-    r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}. It rings where Olympus is open. For getting up, set your phone's own clock too: a sleeping computer rings late.", "timer": r}
+    r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}, and it rings where Olympus is open. For getting up, set your phone's own clock too.", "timer": r}
 @tool("tell_when", "Tell you when a job is done", ME, "write", {"what": T}, need=["what"], hear=[r"^(?:tell me|let me know|text me|ping me|notify me|say so|call me) (?:when|once|as soon as|if) (?P<what>.+?) (?:is|are|has|have) (?:done|finished|ready|over|complete[d]?)$"])
 def tell_when(ctx, what):
     W = context.words(what); L = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN and (not W or what.lower() in ("it", "that", "this") or all(w[:5] in f"{m['title']} {m['goal']}".lower() for w in W))]
@@ -152,7 +152,7 @@ def convert(ctx, n, a, b):
     if all(h): x = n if h[0] == h[1] else (n - 32) / 1.8 if h[0] == "f" else n * 1.8 + 32; N = {"f": "degrees Fahrenheit", "c": "degrees Celsius"}; return {"say": f"{num(n)} {N[h[0]]} is {num(round(x, 1))} {N[h[1]]}.", "value": x}
     if a not in U or b not in U or U[a][0] != U[b][0]: raise Refused(f"I cannot turn {a} into {b}.", "bad_input")
     x = n * U[a][1] / U[b][1]; return {"say": f"{num(n)} {a} is {num(round(x, 3 if abs(x) < 100 else 1))} {b}.", "value": x}
-HOLY = {"christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
+HOLY = {"christmas": (12, 25), "christmas eve": (12, 24), "new year": (1, 1), "new years": (1, 1), "new years day": (1, 1), "new years eve": (12, 31), "new year's": (1, 1), "new year's day": (1, 1), "new year's eve": (12, 31), "halloween": (10, 31), "valentine's day": (2, 14), "valentines day": (2, 14), "independence day": (7, 4), "the fourth of july": (7, 4)}
 @tool("days_to", "How many days until a day, and which weekday it is", ME, "read", {"day": T}, need=["day"])
 def days_to(ctx, day):
     t, d = dt.date.today(), day.lower().strip(" ?."); w = None
@@ -203,7 +203,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:show|what are|list)(?: me)? (?:my |the |all )*(?:open )?projects", "projects_show", {}),
 )]
 @tool("notes_show", "Your newest notes", ME, "read", {})
-def notes_show(ctx): L = store.find("note", scope="real", limit=8); return {"say": f"{n_(len(L), 'note')}: " + "; ".join((r.get("title") or r.get("text") or "")[:70] for r in L[:5]) + "." if L else "No note yet. Say: make a note, and the words.", "items": L}
+def notes_show(ctx): L = sorted([*store.find("note", scope="real", limit=8), *(m for m in store.find("memory", scope="real", limit=30) if m.get("state") != "old" and m.get("text"))], key=lambda x: -x["made"])[:8]; return {"say": f"{n_(len(L), 'note')}: " + "; ".join((r.get("title") or r.get("text") or "")[:70] for r in L[:5]) + "." if L else "No note yet. Say: make a note, and the words.", "items": L}
 @tool("people_show", "The people you know, by client", ME, "read", {})
 def people_show(ctx): L = sorted(store.find("contact", scope="real", limit=500), key=lambda c: str(c.get("name", ""))); return {"say": f"{n_(len(L), 'person', 'people')}: " + ", ".join(f"{c.get('name') or c.get('company')}" + (f" ({c['company']})" if c.get("company") and c.get("name") else "") for c in L[:8]) + (" and more" if len(L) > 8 else "") + "." if L else "Nobody is written down yet. Say: add Sam Reed to my contacts.", "items": L}
 @tool("projects_show", "Your projects and where each stands", ME, "read", {})
