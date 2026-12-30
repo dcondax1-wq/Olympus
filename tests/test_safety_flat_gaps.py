@@ -74,6 +74,31 @@ def part2():
           and ex[0]["reason"] == "TIME SAFETY" and b._open_routed is None, str(sent))
 
 
+def part4():
+    """The clock's close is booked once the strategy's own trade is complete (2026-12-29: Sep 7 booked $0, not +$172.80)."""
+    et = ts(2026, 12, 3, 10, 0)
+    tr = {"entry_t": et, "qty": 6, "pnl": 345.6, "dir": 1, "exit_t": et + 21600, "exit_reason": "EOD"}
+
+    def bot(**row):
+        b, sent = _bot([ts(2026, 12, 3, 16, 5)])
+        b.ledger = [{"t": et, "side": "buy", "qty": 3, "entry_t": et, "result": {"ok": True}},
+                    {"t": et + 21480, "side": "exit", "qty": 3, "reason": "TIME SAFETY", "entry_t": et, **row}]
+        b._book_clock_exit(tr)
+        return b, sent
+    b, sent = bot()
+    check("4. the row gets the strategy's $ at the routed size (3 of 6 micros: +172.80), no order sent", b.ledger[1].get("pnl") == 172.8
+          and b.ledger[1].get("pnl_basis") == "model" and not sent, str(b.ledger[1]))
+    b._book_clock_exit({**tr, "pnl": 999.0})
+    check("4. booked once: a second pass changes nothing", b.ledger[1]["pnl"] == 172.8, str(b.ledger[1]))
+    for name, row in (("a row that already has its $", {"pnl": -12.0}), ("a row booked at $0", {"pnl": 0.0}), ("a kill", {"reason": "KILL"}), ("a voided row", {"void": True})):
+        b, _ = bot(**row)
+        check(f"4. {name} is left alone", b.ledger[1].get("pnl") == row.get("pnl"), str(b.ledger[1]))
+    b, _ = _bot([ts(2026, 12, 3, 16, 5)])
+    b.ledger = []
+    b._book_clock_exit(tr)
+    check("4. no row of ours: nothing booked, nothing raised", b.ledger == [], str(b.ledger))
+
+
 def part3():
     tmp = tempfile.mkdtemp(prefix="sfgap_nt_")
     try:
@@ -122,6 +147,7 @@ def main() -> int:
     part1()
     part2()
     part3()
+    part4()
     bad = [n for n, ok in RESULTS if not ok]
     print(f"safety flat gaps: {len(RESULTS) - len(bad)}/{len(RESULTS)} PASS")
     return 1 if bad else 0
