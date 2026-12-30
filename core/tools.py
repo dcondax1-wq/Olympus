@@ -91,8 +91,8 @@ def loose(h):
 def match(text, first=False, late=True):
     """the tool a sentence asks for -> (name, args) or None. A pattern that starts the sentence beats one found inside it ("ask gpt whether i need to ..." is a question for GPT);
     then the one that names the most words itself wins: free text it only swallows does not count. first = the sentence has to begin with the command. late = the everyday words too."""
-    best, text = None, POLITE.sub("", text).rstrip(" .!?")
-    if x := next((x for f in EARLY if (x := f(text))), None): return x
+    asked = str(text).rstrip().endswith("?"); best, text = None, POLITE.sub("", text).rstrip(" .!?")
+    if x := next((x for f in EARLY if (x := f(text))), None): return (SAID[x[0]], {k: v for k, v in x[1].items() if k in TOOLS[SAID[x[0]]]["params"]}) if asked and x[0] in SAID else x
     for t in TOOLS.values():
         for h in [*t["hear"], *ALSO.get(t["name"], [])]:
             if not (m := h.search(text)) or first and m.start(): continue
@@ -103,6 +103,7 @@ def match(text, first=False, late=True):
                     if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v.replace(",", "")) if ty == "integer" else float(v.replace(",", "")) if ty == "number" else v.lower() if v.lower() in t["params"][k].get("enum", ()) else v.strip(" .!?\"'")
                 best = (n, t["name"], args)
     return best[1:] if best else next((x for f in LATE if (x := f(text))), None) if late and not first else None
+SAID = {}                                               # a tool that writes down what he says -> the one that answers when the same words end in a question mark ("Cedar paid the deposit?")
 EARLY = []                                              # the same, asked first: whole sentences that a shorter pattern would misread (core/tools_quick.py)
 LATE = []                                               # f(sentence) -> (name, args) or None: how people say things in everyday words, asked only when no tool's own words fit (core/tools_everyday.py)
 
