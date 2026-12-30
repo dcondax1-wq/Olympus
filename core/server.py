@@ -3,8 +3,8 @@
 Pages come from the public site (kept in ~/.olympus/site for when the internet is away) or, inside the repo, from tools/web_public. Every page gets one line added,
 os/os.js, which draws the JARVIS / FRIDAY / EDITH bar; the site itself is never changed. Another website can neither read nor steer the core: the Host name is
 checked, nothing is shared cross-site, and every POST needs the token of this start."""
-import hmac, http.server, json, mimetypes, os, pathlib, re, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request
-from . import missions, planner, store, sync, tools, tools_core
+import contextlib, hmac, http.server, json, mimetypes, os, pathlib, re, secrets, sys, threading, time, urllib.error, urllib.parse, urllib.request
+from . import missions, planner, store, sync, tools, tools_core, views
 
 SITE, PORT = "https://dcondax1-wq.github.io", int(os.environ.get("OLYMPUS_PORT", 4870)); AGENTS = ("jarvis", "friday", "edith")
 LOCAL = pathlib.Path(os.environ.get("OLYMPUS_SITE") or pathlib.Path(__file__).resolve().parent.parent / "tools/web_public"); TOKEN, FRESH = secrets.token_urlsafe(24), 60
@@ -37,7 +37,7 @@ def live(q):
     return {"same": True, "id": m["id"], "rev": m["rev"], "status": m["status"]} if str(m["rev"]) == q.get("rev") and not any(s["status"] == "running" for s in m["steps"]) else missions.live(m)
 
 
-GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
+GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "watch": lambda q: views.close(q.get("view", "")) if q.get("close") else views.see(q.get("view", "page"), q.get("what", "")), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
        "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)))}}
 def record(id): r = store.get(id); return r and {**r, "links": store.linked(id), "history": store.history(id), "log": store.logs(ref=id)}
 def post(path, b):
@@ -91,6 +91,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path); q = dict(urllib.parse.parse_qsl(u.query))
         if u.path.startswith("/api/"):
             p = u.path[5:]
+            if p == "picture":                                                              # small first, ?full=1 for the original
+                try: k, b = sys.modules[f"{__package__}.tools_care"].picture(q.get("id", ""), q.get("full") == "1"); return self.out(200, b, k)
+                except (tools.Refused, OSError) as e: return self.out(404, {"ok": False, "say": str(e) if isinstance(e, tools.Refused) else "That picture is not there any more."})
             try: d = record(p[7:]) if p.startswith("record/") else GET[p](q) if p in GET else None
             except Exception as e: store.log("jarvis", f"{p} failed: {type(e).__name__}: {e}", level="error"); return self.out(500, {"ok": False, "say": "That did not load."})
             return self.out(200 if d is not None else 404, d if d is not None else {"ok": False, "say": "Nothing there."})
@@ -108,7 +111,10 @@ class Handler(http.server.BaseHTTPRequestHandler):
         try: b = json.loads(raw or b"{}"); d = post(urllib.parse.urlparse(self.path).path.removeprefix("/api/"), b if isinstance(b, dict) else {})
         except tools.Refused as e: return self.out(400, {"ok": False, "say": str(e), "kind": e.kind})
         except ValueError: return self.out(400, {"ok": False, "say": "I could not read that."})
-        except Exception as e: store.log("jarvis", f"{self.path} failed: {type(e).__name__}: {e}", level="error"); return self.out(500, {"ok": False, "say": "That did not work. It is in the activity log."})
+        except Exception as e:
+            full = "disk is full" in str(e)
+            with contextlib.suppress(Exception): store.log("jarvis", f"{self.path} failed: {type(e).__name__}: {e}", level="error")
+            return self.out(500, {"ok": False, "kind": "full" if full else "failed", "say": "This computer's disk is full, so nothing of that was saved. Make some room and say it again." if full else "That did not work. It is in the activity log."})
         self.out(200 if d is not None else 404, d if d is not None else {"ok": False, "say": "Nothing there."})
 
 

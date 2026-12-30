@@ -82,9 +82,11 @@ def meeting_brief(ctx, event, who="", edith=""):
 
 @tool("meeting_ready", "Get ready for a meeting: earlier talks, EDITH's update, one preparation task and a brief", PLAN, "write", {"event": T, "who": T}, hear=[r"^get me ready for (?:the |my |a )?next (?:client |sales )?(?:meeting|appointment|client call)(?: with (?P<event>.+?))?$", r"^(?:prepare|prep)(?: me)?(?: for)? (?:the |my )(?:next )?(?:client )?(?:meeting|appointment)(?: with (?P<event>.+?))?$", r"^get me ready for (?:the |my )(?P<event>.+?) (?:meeting|appointment)$"])
 def meeting_ready(ctx, event="", who=""):
+    m = begin(event, who, ctx); r = planner.follow(m["id"], len(m["steps"]), 10); return {**r, **({"open": "/" + O.PAGE["planner"]} if store.get(m["id"])["status"] == "done" else {})}
+def begin(event, who, ctx, source="said"):
     e, c = meeting(event, who); st = missions.step
     L = [*([st("edith", "client_update", {"client": c["id"]}, say=f"Ask EDITH about {D.full(c)}", by="edith", may=True)] if c else []), st("task", "task_add", {"title": f"Prepare for {e['title']}", "due": e["start"], "why": "From the brief for this meeting", "room": "planner"}, say="Put one preparation task on your list"), st("brief", "meeting_brief", {"event": e["id"], **({"who": c["id"], "edith": "$edith.say"} if c else {})}, ["edith", "task"] if c else ["task"], any=True, say="Write the brief and open it")]
-    m = missions.start(f"Ready for {e['title']}", L, ctx["agent"], goal=f"Get ready for {context.label(e)}", key=f"ready:{e['id']}:{e['start']}", source="said", client=(c or e)["client"], plain=True); r = planner.follow(m["id"], len(L), 10); return {**r, **({"open": "/" + O.PAGE["planner"]} if store.get(m["id"])["status"] == "done" else {})}
+    return missions.start(f"Ready for {e['title']}", L, ctx["agent"], goal=f"Get ready for {context.label(e)}", key=f"ready:{e['id']}:{e['start']}", source=source, client=(c or e)["client"], plain=True)
 
 
 # ------------------------------------------------------------------ where I left off

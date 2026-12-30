@@ -66,10 +66,15 @@ def db():
     try: yield c
     except BaseException:
         _local.deep -= 1
-        if not _local.deep: c.execute("ROLLBACK")
+        if not _local.deep and c.in_transaction: c.execute("ROLLBACK")          # a full disk has already undone it by itself
         raise
     _local.deep -= 1
-    if not _local.deep: c.execute("COMMIT")
+    if _local.deep: return
+    try: c.execute("COMMIT")
+    except sqlite3.DatabaseError as e:                  # a full disk or a damaged index shows itself only here: nothing of this was saved, and the next one starts clean
+        if c.in_transaction: c.execute("ROLLBACK")
+        if not HURT.search(str(e)): raise
+        index_make(); raise sqlite3.DatabaseError("The search index was damaged. It is repaired now; please say it again.") from None
 
 
 def new_id(kind): return f"{kind}_{int(time.time() * 1000):x}{secrets.token_hex(3)}"
@@ -87,6 +92,34 @@ def touching():
         if outer is not None: outer += L
 def _touch(kind, *t):
     if getattr(_local, "touched", None) is not None and kind not in ("mission", "approval", "chat", "talk"): _local.touched.append(list(t))
+
+
+# ------------------------------------------------------------------ the search index: made from the records, so it can always be made again
+HURT = re.compile(r"malformed|corrupt|constraint failed|no such table: (?:main\.)?words|vtable", re.I)
+def _list(c, id, kind, data):
+    try: c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{kind} {_words(data)}"))
+    except sqlite3.DatabaseError as e:
+        if not HURT.search(str(e)): raise
+        index_make()
+def unlist(id):
+    """no search finds this record any more; the record itself stays. It is found again after its next change"""
+    with db() as c: r = c.execute("SELECT rev FROM records WHERE id=?", (id,)).fetchone(); c.execute("DELETE FROM words WHERE id=?", (id,)); r and meta("unlisted", {**(meta("unlisted") or {}), id: r[0]})
+def index_ok():
+    """does the index still say what the records say?"""
+    try:
+        with db() as c:
+            c.execute("INSERT INTO words(words) VALUES('integrity-check')"); off = meta("unlisted") or {}; have = {r[0] for r in c.execute("SELECT id FROM words")}
+            return have == {r["id"] for r in c.execute("SELECT id, rev FROM records") if off.get(r["id"]) != r["rev"]}
+    except sqlite3.DatabaseError as e:
+        if not HURT.search(str(e)): raise
+        return False
+def index_make():
+    """the whole index again, in one piece: cut off in the middle, the old one is still there and no record was touched"""
+    with db() as c:
+        off, n = meta("unlisted") or {}, 0; c.execute("DROP TABLE IF EXISTS words"); c.execute(SCHEMA[0][SCHEMA[0].index("CREATE VIRTUAL TABLE words"):].split(";")[0])
+        for r in c.execute("SELECT id, kind, rev, data FROM records").fetchall():
+            if off.get(r["id"]) != r["rev"]: c.execute("INSERT INTO words VALUES(?,?)", (r["id"], f"{r['kind']} {_words(json.loads(r['data']))}")); n += 1
+        log("jarvis", f"The search index was damaged, so I made it again from {n} records.", level="warn"); return n
 
 
 def put(kind, data, id=None, key=None, scope="real", client="", source="", by="jarvis", keep=True):
@@ -108,7 +141,7 @@ def put(kind, data, id=None, key=None, scope="real", client="", source="", by="j
         else:
             id, now_data = id or new_id(kind), data
             c.execute("INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,1,NULL,?,?)", (id, kind, key, scope, client, source, by, now, now, json.dumps(sorted(data) if by == "owner" else []), json.dumps(data))); _touch(kind, id, 0, 1)
-        c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{kind} {_words(now_data)}"))
+        _list(c, id, kind, now_data)
         return get(id)
 
 
@@ -127,6 +160,11 @@ def find(kind=None, text=None, scope=None, client=None, limit=100, gone=False, *
         w = re.findall(r"\w+", text)
         if not w: return []
         q.append("r.id IN (SELECT id FROM words WHERE words MATCH ?)"); a.append(" ".join(f'"{x}"*' for x in w))
+        try:
+            with db() as c: c.execute("SELECT id FROM words WHERE words MATCH ? LIMIT 1", (a[-1],)).fetchall()
+        except sqlite3.DatabaseError as e:
+            if not HURT.search(str(e)): raise
+            index_make()
     with db() as c: return [_row(r) for r in c.execute(f"SELECT r.* FROM records r WHERE {' AND '.join(q)} ORDER BY r.at DESC, r.rowid DESC LIMIT ?", (*a, limit))]
 
 
@@ -141,7 +179,7 @@ def undo(id, rev=None, by="owner"):
     with db() as c:
         r = c.execute("SELECT * FROM records WHERE id=?", (id,)).fetchone(); c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (id, r["rev"], r["by"], r["at"], r["data"]))
         c.execute("UPDATE records SET data=?, rev=rev+1, at=?, by=?, gone=NULL WHERE id=?", (json.dumps(old["data"]), time.time(), by, id))
-        c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{r['kind']} {_words(old['data'])}")); return get(id)
+        _list(c, id, r["kind"], old["data"]); return get(id)
 
 
 def drop(id):
@@ -167,7 +205,7 @@ def merge(x, who="", base=0):
             if J(new) == J(was): c.execute("UPDATE records SET mine=? WHERE id=?", (J(sorted(mine | theirs)), id)); return id, "same", clash
             c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (id, old["rev"], old["by"], old["at"], old["data"])); rev, state = old["rev"] + 1, "changed"
             c.execute("UPDATE records SET data=?, mine=?, rev=?, at=?, by=? WHERE id=?", (json.dumps(new), J(sorted(mine | theirs)), rev, max(old["at"], x["at"]), old["by"] if ours else x["by"], id))
-        c.execute("INSERT OR REPLACE INTO arrived VALUES(?,?,?,?)", (id, time.time(), who if J(new) == J(data) else "", rev)); c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{x['kind']} {_words(new)}")); return id, state, clash
+        c.execute("INSERT OR REPLACE INTO arrived VALUES(?,?,?,?)", (id, time.time(), who if J(new) == J(data) else "", rev)); _list(c, id, x["kind"], new); return id, state, clash
 
 
 def purge(id):

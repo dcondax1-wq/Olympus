@@ -243,15 +243,15 @@ def _month(y, m, on, h, mi):
     n = calendar.monthrange(y, m)[1]; D = [dt.date(y, m, d) for d in range(1, n + 1)]; W = [d for d in D if d.weekday() < 5]
     d = W[0] if on == "first weekday" else W[-1] if on == "last weekday" else D[min(int(on), n) - 1]; return dt.datetime(d.year, d.month, d.day, h, mi)
 def slot(when, now):
-    """the latest set time that is not in the future"""
+    """the latest set time that is not in the future. In the night the clocks change, a time that comes twice counts the first time, and one that is left out counts right after the jump: once either way"""
     if "once" in when: return when["once"] if when["once"] <= now else None
     if when["every"] == "month":
         h, mi = map(int, when.get("at", "00:00").split(":")); t = dt.datetime.fromtimestamp(now); x = _month(t.year, t.month, when["on"], h, mi)
-        return (x if x <= t else _month(*((t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12)), when["on"], h, mi)).timestamp()
+        return (x if x.timestamp() <= now else _month(*((t.year, t.month - 1) if t.month > 1 else (t.year - 1, 12)), when["on"], h, mi)).timestamp()
     h, mi = map(int, when.get("at", "00:00").split(":")); t = dt.datetime.fromtimestamp(now)
-    if when["every"] == "hour": x = t.replace(minute=mi, second=0, microsecond=0); return (x if x <= t else x - dt.timedelta(hours=1)).timestamp()
+    if when["every"] == "hour": x = t.replace(minute=mi, second=0, microsecond=0).timestamp(); return x if x <= now else x - 3600
     x = dt.datetime(t.year, t.month, t.day, h, mi)
-    while x > t or (when["every"] in DAYS and DAYS[x.weekday()] != when["every"]) or (when["every"] == "weekday" and x.weekday() > 4): x -= dt.timedelta(days=1)
+    while x.timestamp() > now or (when["every"] in DAYS and DAYS[x.weekday()] != when["every"]) or (when["every"] == "weekday" and x.weekday() > 4): x -= dt.timedelta(days=1)
     return x.timestamp()
 def coming(when, now=None):
     """the next time it runs, or None"""
