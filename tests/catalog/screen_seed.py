@@ -97,3 +97,8 @@ def signals(later=21010.0):
     q = lambda t, p, **k: e("quote", t, by="feed", source="NinjaTrader", bot="", acct="", last=p, uid=f"q{t}", **k)
     r = J.add([q(0, 21000.25), e("risk", 59, check="price_age", ok=True, why="60 seconds, allowed are 15 minutes", decision="s1"), e("risk", 60, check="size", ok=True, why="2 micros, allowed are 4", decision="s1"), e("decision", 60, side="buy", qty=2, entry=21001, stop=20990, target=21040, why="Swept the low, came back", decision="s1"), e("order", 61, side="buy", qty=2, kind="limit", decision="s1", order="o1", by="bot"), e("fill", 65, side="buy", qty=2, price=21001, fee=1.2, fill="f1", order="o1", decision="s1", by="broker"),
          e("fill", 900, side="sell", qty=2, price=21040, fee=1.2, fill="f3", order="o2", decision="s1", by="broker"), q(1000, 21038.5), e("risk", 3400, check="price_age", ok=False, why="40 minutes, allowed are 15", decision="s2"), e("skip", 3400, side="buy", qty=2, entry=21030, stop=21020, why="the price was 40 minutes old", decision="s2"), q(3900, later), q(3300, 21055.0, seen=base + 3950)], "real"); return {**r, "day": J.load("real")[-1]["session"]}
+def leads(open_, won, lost):
+    """so many leads still open, won and lost; the ones from before are gone"""
+    [store.drop(x["id"]) for x in store.find("lead", limit=1000)]
+    for s, n in (("new", open_), ("won", won), ("lost", lost)): [P("lead", {"name": f"Shop {s} {i}", "stage": s, "type": "prospect", "reason": "", "score": 1}, key=f"lab {s} {i}") for i in range(n)]
+    return True
