@@ -19,7 +19,7 @@ CREATE VIRTUAL TABLE words USING fts5(id UNINDEXED, text, tokenize='porter unico
 """]                                                    # append only: entry n+1 upgrades a file made by entry n
 SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\w-]{30,}|AQ\.[\w-]{20,}|xox[abprs]-[\w-]{10,}|AKIA\w{16}|eyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]+|"
                     r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)|(?i:(?:api[_-]?key|token|secret|password|authorization)[\"']?\s*[:=]\s*[\"']?(?:bearer\s+)?)[^\s\"',}]{8,})")
-_local = threading.local()
+_local, hush = threading.local(), False                   # hush: a temporary conversation is on, so the log says that something happened, not what
 
 
 def home():
@@ -70,6 +70,18 @@ def _row(r): return None if r is None else {**json.loads(r["data"]), **{k: r[k] 
 def _words(d): return " ".join(str(v) for v in (d.values() if isinstance(d, dict) else d) if not isinstance(v, (dict, list))) + "".join(" " + _words(v) for v in (d.values() if isinstance(d, dict) else d) if isinstance(v, (dict, list)))
 
 
+@contextlib.contextmanager
+def touching():
+    """the records changed inside: [[id, version before (0 = new, -1 = it was put away), version after]]: what "undo that" needs. One inside another tells the outer one too"""
+    outer, L = getattr(_local, "touched", None), []; _local.touched = L
+    try: yield L
+    finally:
+        _local.touched = outer
+        if outer is not None: outer += L
+def _touch(kind, *t):
+    if getattr(_local, "touched", None) is not None and kind not in ("mission", "approval", "chat", "talk"): _local.touched.append(list(t))
+
+
 def put(kind, data, id=None, key=None, scope="real", client="", source="", by="jarvis", keep=True):
     """add or update; returns the record. Only the given fields change. `by="owner"` marks those fields as his: imports (by key) never overwrite them. keep=False: no old version is kept (progress ticks)."""
     if scope not in SCOPES: raise ValueError(f"scope is one of {SCOPES}")
@@ -85,9 +97,10 @@ def put(kind, data, id=None, key=None, scope="real", client="", source="", by="j
             if keep: c.execute("INSERT INTO revisions VALUES(?,?,?,?,?)", (old["id"], old["rev"], old["by"], old["at"], old["data"]))
             now_data = {**was, **fresh}
             c.execute("UPDATE records SET data=?, mine=?, rev=rev+1, at=?, by=?, gone=NULL WHERE id=?", (json.dumps(now_data), json.dumps(sorted(mine)), now, by, old["id"])); id = old["id"]
+            if keep: _touch(kind, id, old["rev"], old["rev"] + 1)
         else:
             id, now_data = id or new_id(kind), data
-            c.execute("INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,1,NULL,?,?)", (id, kind, key, scope, client, source, by, now, now, json.dumps(sorted(data) if by == "owner" else []), json.dumps(data)))
+            c.execute("INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,1,NULL,?,?)", (id, kind, key, scope, client, source, by, now, now, json.dumps(sorted(data) if by == "owner" else []), json.dumps(data))); _touch(kind, id, 0, 1)
         c.execute("DELETE FROM words WHERE id=?", (id,)); c.execute("INSERT INTO words VALUES(?,?)", (id, f"{kind} {_words(now_data)}"))
         return get(id)
 
@@ -126,7 +139,9 @@ def undo(id, rev=None, by="owner"):
 
 def drop(id):
     """out of sight, can come back (put or undo)"""
-    with db() as c: c.execute("UPDATE records SET gone=? WHERE id=?", (time.time(), id))
+    with db() as c:
+        r = c.execute("SELECT kind, rev FROM records WHERE id=? AND gone IS NULL", (id,)).fetchone(); c.execute("UPDATE records SET gone=? WHERE id=?", (time.time(), id))
+        if r: _touch(r["kind"], id, -1, r["rev"])
 
 
 def purge(id):
@@ -147,6 +162,7 @@ def linked(id, rel=None, kind=None):
 
 
 def log(agent, what, ref=None, level="info", **data):
+    if hush: what, data = "Something in a temporary conversation.", {k: v for k, v in data.items() if k in ("tool", "ms", "kind")}
     with db() as c: return c.execute("INSERT INTO log(at,agent,what,ref,level,data) VALUES(?,?,?,?,?,?)", (time.time(), agent, clean(what)[:500], ref, level, json.dumps(clean(data)))).lastrowid
 
 

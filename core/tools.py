@@ -11,6 +11,10 @@ TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and co
 TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool, "array": list, "object": dict}
 
 
+ALSO, WEAK = {}, {"recall", "find_all", "search", "file_search", "remember", "app_open"}      # more ways to say it, for tools of another file; and the tools that swallow any words, so a plan is tried first when an AI is there
+def also(name, *patterns): ALSO.setdefault(name, []).extend(re.compile(p, re.I) for p in patterns)
+
+
 class Refused(Exception):
     """a plain sentence for the owner; kind: bad_input | stopped | not_ready | denied | limit | failed | which (one question back: more = slot + choices, core/context.py)"""
     def __init__(self, say, kind="failed", **more): super().__init__(say); self.kind, self.more = kind, more
@@ -61,16 +65,30 @@ def listing(q=""):
 
 
 POLITE = re.compile(r"^(?:(?:hey|hi|ok|okay|please|jarvis|friday|edith|can you|could you|would you|will you)\b[ ,.!]*)+", re.I)
+_open = {}
+def loose(h):
+    """the named groups of a pattern that take any words (they hold ".", "\\w" or "[^"): what they swallow does not count, a closed list of words does"""
+    if h not in _open:
+        L = []
+        for m in re.finditer(r"\(\?P<(\w+)>", h.pattern):
+            i, d = m.end(), 1
+            while d and i < len(h.pattern): c = h.pattern[i]; i += 2 if c == "\\" else 1; d += (c == "(") - (c == ")")
+            if re.search(r"(?<!\\)\.|\\[wSD]|\[\^", h.pattern[m.end():i - 1]): L.append(m[1])
+        _open[h] = L
+    return _open[h]
+
+
 def match(text, first=False):
     """the tool a sentence asks for -> (name, args) or None. A pattern that starts the sentence beats one found inside it ("ask gpt whether i need to ..." is a question for GPT);
     then the one that names the most words itself wins: free text it only swallows does not count. first = the sentence has to begin with the command."""
     best, text = None, POLITE.sub("", text).rstrip(" .!?")
     for t in TOOLS.values():
-        for h in t["hear"]:
+        for h in [*t["hear"], *ALSO.get(t["name"], [])]:
             if not (m := h.search(text)) or first and m.start(): continue
-            n, args = (m.start() == 0, len(m[0]) - sum(len(g or "") for g in m.groupdict().values())), {}
+            n, args = (m.start() == 0, len(m[0]) - sum(len(m[g] or "") for g in loose(h))), {}
             if not best or n > best[0]:
                 for k, v in m.groupdict().items():
+                    if v is not None and k == "minutes" and k not in t["params"] and "seconds" in t["params"]: args["seconds"] = int(v) * 60          # a timer that counts seconds
                     if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.strip(" .!?\"'")
                 best = (n, t["name"], args)
     return best and best[1:]
@@ -93,8 +111,10 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
             if a[0]["status"] == "no": raise Refused("You said no to this one.", "denied")
             if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
             store.put("approval", {"spent": time.time()}, id=a[0]["id"], by=agent)            # spent before it runs: a crash can never run it twice on one yes
-        out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}; out = {"ok": True, "say": "Done.", **out}
-        store.log(agent, out["say"], ref=mission, tool=name, step=step, ms=round((time.time() - t0) * 1000)); return out
+        top = getattr(store._local, "touched", None) is None
+        with store.touching() as changed: out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}
+        out = {"ok": True, "say": "Done.", **out}
+        store.log(agent, out["say"], ref=mission, tool=name, step=step, ms=round((time.time() - t0) * 1000), **({"undo": changed[:200]} if changed and top and t["level"] != "read" and not out.get("undid") else {})); return out
     except Refused as e: kind, say, more = e.kind, str(e), e.more
     except Exception as e: kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
     store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind=kind); return {"ok": False, "kind": kind, "say": say, **more}
