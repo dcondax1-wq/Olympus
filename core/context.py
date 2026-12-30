@@ -116,6 +116,7 @@ def named(q, kinds):
         for r in {r["id"]: r for r in [*hits, *(store.find(k, scope="real", limit=2000) if k in ("project", "contact", "task", "routine", "event", "decision") else [])]}.values():
             if r["kind"] in ("chat", "approval", "talk"): continue
             n = [str(x).lower() for x in (r.get("title"), r.get("name"), r.get("alias"), *(r.get("aliases") or ())) if x]; t = words(" ".join(n + [str(r.get("company") or "")]))
+            if r["kind"] == "event": t = [*t, *words(" ".join(map(str, r.get("with") or []))), "meeting", "call", "appointment"]                  # "my meeting with Maya": by who is in it
             s = 4 if ql in n or " ".join(W) in n else 3 if all(w in t for w in W) else 2 if all(any(x.startswith(w) for x in t) for w in W) else 1 if r["id"] in found or r["kind"] == "project" and all(w in t + people(r["client"]) for w in W) else 0
             if s: best.setdefault(s, []).append(r)
     return best[max(best)] if best else []
@@ -129,7 +130,9 @@ def one(kind, q, slot="", closed=False):
     L = pointed(q or "", kinds)
     if L is None: L = named(q, kinds)
     alive = [r for r in L if (r.get("status") or "open") not in OVER] if not closed else L
+    if kinds == ("event",) and len(alive) > 1: from . import connections as C; alive = [r for r in alive if r.get("start") and C.epoch(r.get("end") or r["start"]) > time.time()] or alive                   # what is still to come goes before what was
     if not alive and L and kinds == ("project",): which("project", L[:1], slot, f"{missions.name(L[0])} is {L[0]['status']}. Open it anyway?")
+    if not alive and kinds == ("contact",) and q and not THAT.match(q.strip(" .?!").lower()): raise Refused(f"I do not know {'anybody called ' + what if len(what.split()) < 4 else 'that person'} yet. Say: add {what if len(what.split()) < 4 else 'Sam Reed'} to my contacts.", "bad_input")
     if not alive: raise Refused(f"I found no {what} like \"{q}\"." if q and not THAT.match(q.strip(" .?!").lower()) else "I do not know which one you mean. Say its name.", "bad_input")
     if len(alive) > 1 and (len(kinds) != 1 or kinds[0] not in ("mission", "brief", "file", "memory", "schedule")): which(what, alive, slot)
     return alive[0]
@@ -173,7 +176,7 @@ def choose(C, t):
 def fit(want, t):
     """a free answer in the form the question asked for; None when it is not one"""
     from . import tools, tools_core
-    if want == "time": return t if tools_core.when(t) and not tools.match(t, True) else None
+    if want == "time": t = f"at {t}" if re.fullmatch(r"\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?", t, re.I) else t; return t if tools_core.when(t) and not tools.match(t, True) else None              # "4" is an hour here
     if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
     return None if tools.match(t, True) else t
