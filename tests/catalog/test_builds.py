@@ -1,6 +1,6 @@
 """The extra builds of docs/os/queue/X_BUILDS.md that stand on records alone: the map of his work, promises on both sides, skills, failures as tests, bot incidents, niche bets, AI scoreboard, his own routine work."""
 import datetime as dt, re, time, unittest
-from tests.catalog.kit import NOW, Case, get, mail, say
+from tests.catalog.kit import NOW, Case, get, mail, say, whole
 from core import context, store, tools, tools_map as M, tools_watch, when
 P = store.put
 
@@ -73,7 +73,7 @@ class Skills(Case):
         r = self.ok(say("What should I automate?"), "3 times", "3 commands each time", "6 minutes", "1 command", "after it has run three times"); f = r["found"][0]; self.assertEqual(({"commands": 3, "yes": 0}, {"commands": 1, "yes": 0}, 360, None, 2), (f["before"], f["after"], f["measured_seconds"], f["estimate_minutes"], f["projects"]))
         n = len(get("task")); r = self.ok(say("Automate that as Day start"), "3 commands before, 1 now", "Garden site", "Lund site"); self.assertEqual([True, True], [t["ready"] for t in r["proof"]]); self.assertEqual(2, len({t["id"] for t in r["proof"]})); self.assertEqual(n, len(get("task")), "the trial wrote nothing")
         s = r["routine"]; self.assertEqual("{title}", s["steps"][2]["args"]["title"], "what changed each time is an input"); self.ok(say("Run Day start")); self.work(); self.assertEqual(n + 1, len(get("task")))
-        self.assertIn("Estimated, your own number", (say("Checking my agenda takes me 10 minutes"), say("What should I automate?"))[1]["say"])
+        self.assertIn("Estimated, your own number", (say("Checking my agenda takes me 10 minutes"), whole(say("What should I automate?")))[1])
     def test_X31_edge(self):
         """twenty done tasks prove no saved time; twice is chance; a routine that runs already is no work by hand"""
         [P("task", {"title": f"Job {i}", "status": "done"}) for i in range(20)]; r = self.ok(say("What should I automate?"), "20 tasks as done", "nothing about time saved"); self.assertEqual([], r["found"])

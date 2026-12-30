@@ -6,7 +6,7 @@
 What the AI gets: his sentence, the last two turns, a short list of tools that could fit. Names, companies, addresses, numbers and links are swapped for stand-ins first (Person1, Link2)
 and put back here. What it may do is fixed before it sees any result: new steps after a look at the results are reads, or the changes it named in the first plan. docs/os/MIND.md"""
 import json, math, os, re, time
-from . import brain, context, missions, store, tools, when as clock
+from . import aloud, brain, context, missions, store, tools, when as clock
 from .tools import Refused
 
 MOST, ROUNDS, PICK = 10, 2, 42                                      # steps in a plan, looks at the results, tools in the prompt
@@ -359,4 +359,4 @@ def say(agent, text):
     else: context.keep(words=text, ask=None)
     [f(agent, text, out, did) for f in AFTER]
     if not context.temporary(): p = context.project(); store.put("chat", {"agent": agent, "text": store.clean(text), "say": store.clean(out.get("say", "")), "did": out.get("did"), "ok": out.get("ok"), "mission": out.get("mission") if isinstance(out.get("mission"), str) else None, "things": context.talk()["things"][:12] if did or out.get("mission") else [], "project": p and p["id"], "used": out.get("used") or [], **({"route": out["route"], "model": out.get("model"), "seconds": out.get("seconds"), "cost": out.get("cost")} if out.get("route") else {})}, by=agent, client=p["client"] if p else "")
-    return out
+    return aloud.short(out)                                                # what he hears is one or two sentences; all of it is in "detail"

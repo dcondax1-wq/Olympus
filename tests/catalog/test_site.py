@@ -3,7 +3,7 @@ import base64, json, pathlib, struct, time, zipfile
 from unittest import mock
 from core import store, web
 from agency.os import sections, studio
-from tests.catalog.kit import Case, ai, run, say
+from tests.catalog.kit import Case, ai, run, say, whole
 P = store.put
 def png(w, h): return base64.b64encode(b"\x89PNG\r\n\x1a\n" + struct.pack(">I4sIIBBBBBI", 13, b"IHDR", w, h, 8, 2, 0, 0, 0, 0) + b"x" * 40 + b"IEND\xaeB`\x82").decode()
 def page(title, text, status=200): return {"title": title, "text": text, "status": status, "url": "u", "links": []}
@@ -49,7 +49,7 @@ class Site(Case):
     def test_J250_edge(self): self.ask("The approved coverage is Portland, Salem and Beaverton"); r = self.ask("Add Beaverton and Tacoma to the site.", "Tacoma is outside the approved coverage (Portland, Salem and Beaverton), so I leave it out", "Beaverton would change"); self.ask("yes"); self.assertIn("Beaverton", self.doc()); self.assertNotIn("Tacoma", self.doc())
     def test_J251_normal(self): r = self.ask("Build a request form.", "The form is on the page", "I sent a test", "An empty form is stopped with “Please write your name.”"); self.assertIn('data-form="visit"', self.doc()); self.assertEqual("test", store.get(r["inquiry"])["scope"])
     def test_J251_edge(self): r = self.ask("Build a request form.", "I sent the same one twice: it is still one request, with one task"); self.assertTrue(r["again"]); self.assertEqual(1, len(store.find("inquiry", client="garden", scope="test"))); self.assertEqual(1, len([t for t in store.find("task", client="garden", scope="test")]))
-    def test_J252_normal(self): self.form(); r = self.ask("What happens after submission.", "Your request is in", "call 503-555-0142", f"a task due tomorrow"); self.assertEqual("inquiry", store.get(r["inquiry"])["kind"]); self.assertIn(r["inquiry"][-6:], r["say"]); self.assertIn("If you hear nothing by the next working day, call 503-555-0142.", self.doc())
+    def test_J252_normal(self): self.form(); r = self.ask("What happens after submission.", "Your request is in", "call 503-555-0142", f"a task due tomorrow"); self.assertEqual("inquiry", store.get(r["inquiry"])["kind"]); self.assertIn(r["inquiry"][-6:], whole(r)); self.assertIn("If you hear nothing by the next working day, call 503-555-0142.", self.doc())
     def test_J252_edge(self): self.form(); r = self.ask("What happens after submission.", "Your mailbox is not connected, so that answer waits here; nothing is lost", "not a false thank-you", "it will not arrive twice"); self.assertFalse(r["mailbox"]); self.assertEqual("draft", store.get(r["draft"])["kind"])
     def test_J253_normal(self):
         self.form(); self.ask("Link the appointment calendar.", "Which address")
