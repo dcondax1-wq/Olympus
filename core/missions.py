@@ -201,7 +201,7 @@ def do(id, what, to="", note=""):
             for s in m["steps"]:
                 if s["status"] in ("failed", "skipped"): s.update(status="todo", tries=0, next=0, why="")
             new = {"status": "queued", "steps": m["steps"]}
-        elif what == "handoff" and to in ("jarvis", "friday", "edith") and to != m["agent"]: new = {"agent": to, "from": m["agent"], "handed": note}
+        elif what == "handoff" and to in ("jarvis", "friday", "edith") and to != m["agent"]: new = {"agent": to, "from": m["agent"], "handed": note, "steps": [{**s, "by": s.get("by") or m["agent"]} if s["status"] in ("running", "done", "failed") else {**s, "by": "" if s.get("by") == m["agent"] else s.get("by", "")} for s in m["steps"]]}      # what is done or being written stays with who did it
         else: raise tools.Refused(f"This mission is {st}: it cannot {what}.", "bad_input")
         m = store.put("mission", new, id=id, by="owner", keep=False); store.log(m["agent"], {"handoff": f"{m.get('from', '').upper()} handed over: {m['title']}" + (f" ({note})" if note else "")}.get(what, f"Mission {what}: {m['title']}"), ref=id); return m
 
