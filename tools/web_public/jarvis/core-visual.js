@@ -5,11 +5,13 @@
 // ring. Real 3D with Three.js (./three.module.min.js, r160, loaded on demand) through the OLYMPUS render core
 // (../olympus/render.js: real bloom, 4x MSAA / FXAA, the film finish; docs/OLYMPUS_RENDER.md). A 2D canvas draws the ticked HUD ring on top
 // (clock, state, level gauge) at once, and is the whole core (a flat arc-reactor) when WebGL or three is missing.
-//   mountCore(el, {size, design: 'reactor'|'singularity', theme: {c, c2, c3, tint} or an old key ('eclipse', 'reactor',
+// "nexus" (12-29): the core of the owner's October home, rebuilt from its own pictures of Oct 7 (shape, colours) and Oct 17 and the notes on its geometry: a plasma ball in
+// faceted shells, one pale segmented ring, two dark ones, cubes and crystals on light trails, a thin disc of light below.
+//   mountCore(el, {size, design: 'reactor'|'singularity'|'nexus', theme: {c, c2, c3, tint} or an old key ('eclipse', 'reactor',
 //                  'reactor-stark', 'reactor-ice', 'reactor-emerald'), effects: 'ultra'|'high'|'low'|'off',
 //                  adapt: true (step effects down on slow frames), motion: 'always' (ignore the OS reduce-motion switch), webgl: true,
-//                  hud: true (12-29: the first look again: curved lettering, projector dial, hologram globe, the stronger glow)})
-//     -> {setState(s), setLevel(v), setTheme(theme), setDesign(name), hold(on), destroy(), stats()}      hold = stand still (battery)
+//                  hud: true (12-29: the October ring round the core: ticks, a sweep, CPU / RAM / DISK on the ring, the clock and the state)})
+//     -> {setState(s), setStats({on, asked, cpu, ram, disk, battery}, full), setLevel(v), setTheme(theme), setDesign(name), hold(on), destroy(), stats()}      hold = stand still (battery)
 //   idle: calm breathing · listening: faster, the core turns red, rings flare with the level · thinking: fast orbit, lightning
 //   speaking: pulses with setLevel, shock rings · alert: red / amber flare
 // setLevel(0..1) drives the voice pulse; with no call for 0.6 s a built-in envelope per state keeps it alive.
@@ -21,7 +23,7 @@ const WORD = ['STANDBY', 'LISTENING', 'THINKING', 'SPEAKING', 'ALERT'];
 const LETTERING = false;      // AGORA: the core has no HUD text ring, no projector dial, no grid floor, no hologram globe
 const SUB = ['CORE ONLINE', 'VOICE IN', 'PROCESSING', 'VOICE OUT', 'ATTENTION'];
 const EFFECTS = ['off', 'low', 'high', 'ultra'];
-const DESIGNS = ['reactor', 'singularity'];
+const DESIGNS = ['reactor', 'singularity', 'nexus'];
 const VIOLET = { c: '#9c6b3c', c2: '#9c6b3c', c3: '#6aa3c9', tint: '#e9ddff' };      // Eclipse, the owner's violet
 const NAMED = { eclipse: VIOLET, reactor: { c: '#9c6b3c', c2: '#9c6b3c', c3: '#4b7a99', tint: '#f5d0fe' },   // the old theme keys
   'reactor-stark': { c: '#3db1ff', c2: '#d6281f', c3: '#7fa6bd', tint: '#d0ecff' }, 'reactor-ice': { c: '#4b7a99', c2: '#4b7a99', c3: '#7fa6bd', tint: '#e6fbff' },
@@ -59,14 +61,14 @@ export function mountCore(el, opts) {
   if (!el || !el.appendChild) throw new TypeError('mountCore(el): an element is required');
   opts = opts || {};
   const size = +opts.size > 0 ? +opts.size : 0;
-  let theme = themeOf(opts.theme), PAL = palette(theme);
+  let theme = themeOf(opts.theme), PAL = palette(theme); const reds = () => { if (opts.hud) { PAL[1][0] = mix(PAL[1][0], BAD, 0.88); PAL[1][1] = mix(PAL[1][1], [255, 120, 140], 0.8); PAL[1][2] = [255, 168, 172]; PAL[1][3] = [255, 50, 74]; } }; reds();      // listening = red all through, as in October
   let design = DESIGNS.indexOf(opts.design) > 0 ? opts.design : 'reactor';
   const eff = EFFECTS.indexOf(opts.effects) >= 0 ? EFFECTS.indexOf(opts.effects) : 2;
   const cap = eff || 2, auto = opts.adapt !== false, hud = !!opts.hud || LETTERING;
   const box = document.createElement('div');
   box.className = 'jcore'; box.setAttribute('aria-hidden', 'true');
   const fade = 'radial-gradient(closest-side,#000 86%,transparent 100%)';    // glows and the floor fade out round, no square edge
-  box.style.cssText = 'position:relative;margin:0 auto;max-width:100%;aspect-ratio:1/1;-webkit-mask-image:' + fade + ';mask-image:' + fade + ';width:' + (size ? size + 'px' : '100%');
+  box.style.cssText = 'position:relative;margin:0 auto;max-width:100%;aspect-ratio:1/1;' + (hud ? '' : '-webkit-mask-image:' + fade + ';mask-image:' + fade + ';') + 'width:' + (size ? size + 'px' : '100%');
   const cv = document.createElement('canvas');
   cv.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;z-index:1;pointer-events:none';
   box.appendChild(cv); el.appendChild(box);
@@ -75,7 +77,7 @@ export function mountCore(el, opts) {
   const always = opts.motion === 'always';                 // the old Jarvis ignored the OS reduce-motion switch; opt-in here
   let reduced = !!(mq && mq.matches) && !always, dead = false, raf = 0, last = 0, t = 0, onScreen = true, still = reduced || eff === 0;
   let S = 0, dpr = 1, tier = cap, st = 0, lvIn = 0, lvAt = -1e9, L = 0, flareAt = -9, frames = 0, frames3 = 0, pph = 0, pulse = 0;
-  let acc = 0, nAcc = 0, good = 0, drops = 0, warm = 0, fps = 0, rAcc = 0, ms0 = 0, labKey = '', gaps = [];
+  let acc = 0, nAcc = 0, good = 0, drops = 0, warm = 0, fps = 0, rAcc = 0, ms0 = 0, labKey = '';
   let r3 = null, cv3 = null, three = 'loading';
   const W = [1, 0, 0, 0, 0], P = [0, 0, 0, 0, 0, 0, 0, 0], C = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]];
   const rot = [0, 0, 0, 0, 0, 0, 0], orb = [0, 2.1, 4.2], rip = [], tips = new Float32Array(NB[3] * 2), lit4 = new Float32Array(NT[3] * 4);
@@ -147,7 +149,7 @@ export function mountCore(el, opts) {
     // the render core is optional: missing (an old cached shell), the reactor draws straight to the screen as before
     Promise.all([import('./three.module.min.js'), import('../olympus/render.js').catch(() => null)]).then(([T, RC]) => {
       if (dead || cv3 !== c) return;
-      c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0' + (still ? '' : ';transition:opacity .8s ease');
+      c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;opacity:0' + (hud ? ';-webkit-mask-image:' + fade + ';mask-image:' + fade : '') + (still ? '' : ';transition:opacity .8s ease');
       try { r3 = makeReactor(T, RC, c, c.gl, A, design, tier, theme, hud); } catch (e) { r3 = null; drop3D(); return; }
       c.addEventListener('webglcontextlost', onLost);
       box.insertBefore(c, cv); three = 'on'; labKey = ''; fit(); rewarm();
@@ -257,25 +259,79 @@ export function mountCore(el, opts) {
     }
     return w / r / 2 + 0.05;
   }
-  function labels(R, k) {                 // the HUD lettering, redrawn only when it changes (the clock once a second)
-    const d = new Date(), p2 = (n) => String(n).padStart(2, '0');
-    const txt = ['JARVIS // CORE', p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + ' · ' + WORD[k],
-      'LV ' + String(Math.round(L * 20) * 5).padStart(3, '0') + '%', 'J.A.R.V.I.S · ' + SUB[k]];
-    const cc = C[1], key = txt.join('|') + (cc[0] | 0) + (cc[1] | 0) + (cc[2] | 0) + S + tier;
+  // the October ring's words. `pc` = what the computer said last (renaissance/reactor-stats.js); a number it did not send is "--", never a guess
+  let pc = null, wideHud = false, bare = false;
+  const pv = (v) => (v === null || v === undefined ? '--' : Math.round(v) + '%');
+  function words(k) {
+    const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), clock = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), on = !!(pc && pc.on);
+    return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : on || !pc || wideHud ? 'JARVIS // CORE' : '', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
+      on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
+  }
+  function labels(r, k) {                 // redrawn only when it changes (the clock once a second)
+    const txt = words(k), cc = mix(C[0], WHITE, 0.45), key = txt.join('|') + (cc[0] | 0) + (cc[1] | 0) + (cc[2] | 0) + S + dpr;
     if (key === labKey) return;
     labKey = key;
     lg.setTransform(1, 0, 0, 1, 0, 0); lg.clearRect(0, 0, lab.width, lab.height);
     lg.setTransform(dpr, 0, 0, dpr, S * dpr / 2, S * dpr / 2);
-    const fs = Math.max(7, R * 0.048);
-    lg.font = '600 ' + fs.toFixed(1) + 'px ' + (hud ? '"Orbitron",' : '') + '"Georgia","Bahnschrift",ui-monospace,SFMono-Regular,Menlo,monospace';
-    lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.fillStyle = col(cc, 0.85);
-    const r = R * 0.885;
-    gaps = [0, curved(txt[0], r, 0, false, fs * 0.2), Math.PI / 2, curved(txt[1], r, Math.PI / 2, true, fs * 0.28),
-      Math.PI, curved(txt[2], r, Math.PI, false, fs * 0.2), Math.PI * 1.5, curved(txt[3], r, Math.PI * 1.5, false, fs * 0.28)];
+    const big = clamp(S * 0.032, S < 200 ? 9 : 15, 19), low = big * 0.84, face = 'px "Orbitron","Bahnschrift","Segoe UI",sans-serif';
+    lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.shadowColor = col(C[0], 0.9); lg.shadowBlur = 7 * dpr;
+    const put = (i, mid, inv, fs, al) => { if (!txt[i]) return; lg.font = '600 ' + fs.toFixed(1) + face; lg.fillStyle = col(cc, al); curved(txt[i], r, mid, inv, fs * 0.12); };
+    put(3, Math.PI * 1.5, false, big, 1); put(1, Math.PI / 2, true, low, 0.85); put(2, Math.PI, false, big, 0.95); put(0, 0, false, /^P/.test(txt[0]) ? big : low, /^P/.test(txt[0]) ? 0.95 : 0.6);
+  }
+  // the ring itself: 120 ticks with a long one every 30 degrees, a band of light that sweeps round it; from the top, the left side fills with the
+  // processor and the right side with the memory
+  function hudRing(k, gb, stb) {
+    const r = S * 0.418, on = !!(pc && pc.on), cpu = on && pc.cpu !== null ? pc.cpu / 100 : 0, ram = on && pc.ram !== null ? pc.ram / 100 : 0, c0 = C[0], c1 = C[1], dim = col(c0, 0.5 * gb);
+    circle(r + 3); g.lineWidth = 1; g.strokeStyle = col(c0, 0.22 * gb); g.stroke(); circle(r * 0.9); g.strokeStyle = col(c0, 0.12 * gb); g.stroke();
+    const h = rot[6], n = tier ? 120 : 60;
+    for (let i = 0; i < 12; i++) { g.beginPath(); g.arc(0, 0, r - 4, h - (i + 1) * 0.095, h - i * 0.095 + 0.004); g.lineWidth = S * 0.032; g.strokeStyle = col(c0, 0.42 * (1 - i / 12) * gb); g.stroke(); }
+    const sets = [[], [], []];
+    for (let i = 0; i < n; i++) {
+      const u = i / n, a = -Math.PI / 2 + u * TAU, right = u < 0.5, side = right ? u * 2 : (1 - u) * 2, lit = side < (right ? ram : cpu) - 1e-6;
+      sets[lit ? (!right && cpu >= 0.9 ? 2 : 1) : 0].push(a, i % (n / 12) === 0 ? 0.034 : lit ? 0.02 : 0.014);
+    }
+    sets.forEach((q, j) => {
+      if (!q.length) return; g.beginPath();
+      for (let i = 0; i < q.length; i += 2) { const x = Math.cos(q[i]), y = Math.sin(q[i]), e = r - S * q[i + 1]; g.moveTo(r * x, r * y); g.lineTo(e * x, e * y); }
+      if (j) glow(j === 2 ? BAD : mix(c0, WHITE, 0.35), 0.95 * gb, 1.5); else { g.lineWidth = 1; g.strokeStyle = dim; g.stroke(); }
+    });
+    g.beginPath(); for (const a of [0, Math.PI]) { g.moveTo(r * 1.0 * Math.cos(a - 0.16), r * Math.sin(a - 0.16)); g.arc(0, 0, r, a - 0.16, a + 0.16); } glow(stb > 0.5 ? c1 : c0, 0.6 * gb, 2);
+    if (bare) return; labels(S * 0.459, k);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = clamp(gb + 0.1, 0, 1); g.drawImage(lab, 0, 0); g.restore();
+  }
+  // the nexus without WebGL: the same ball, shells, rings and cubes, turned in space here and drawn flat (u = px of one unit of the 3D scene)
+  let ico = null;
+  function flatNexus(u, gb, lv, br, fl) {
+    const c0 = C[0], cb = mix(C[3], [255, 110, 235], 0.5 * clamp(W[0] + W[3], 0, 1)), fore = (z) => 17.8 / (17.8 - z), wT = W[2], hi = mix(cb, WHITE, 0.55), deep = mix(c0, [20, 6, 60], 0.45);
+    if (!ico) {                            // a ball of 42 corners, 120 edges
+      const p = (1 + Math.sqrt(5)) / 2, v = [], e = []; for (const a of [-1, 1]) for (const b of [-p, p]) v.push([0, a, b], [a, b, 0], [b, 0, a]); const m = v.map((q) => { const l = Math.hypot(...q); return q.map((x) => x / l); }), mid = {}, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (far(m[i], m[j]) < 1.1) { const q = m[i].map((x, k) => x + m[j][k]), l = Math.hypot(...q); mid[i + '_' + j] = m.length; m.push(q.map((x) => x / l)); e.push([i, m.length - 1], [m.length - 1, j]); }
+      const k = Object.values(mid); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) if (far(m[k[i]], m[k[j]]) < 0.66) e.push([k[i], k[j]]); ico = { m, e };
+    }
+    const turn = (v, a, b, c) => { let [x, y, z] = v, s = Math.sin(c), k = Math.cos(c); [x, y] = [x * k - y * s, x * s + y * k]; s = Math.sin(b); k = Math.cos(b); [x, z] = [x * k + z * s, z * k - x * s]; s = Math.sin(a + 0.12); k = Math.cos(a + 0.12); [y, z] = [y * k - z * s, y * s + z * k]; const f = fore(z) * u * 1.05; return [x * f, -y * f, z]; };
+    const ball = (r, stops) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); for (const [o, c, a] of stops) q.addColorStop(o, col(c, a)); g.fillStyle = q; circle(r); g.fill(); };
+    g.save(); g.translate(0, 4.05 * u); g.scale(1, 0.2); ball(3.9 * u, [[0, c0, 0.75 * gb], [0.6, c0, 0.3 * gb], [1, c0, 0]]); circle(3.2 * u); g.lineWidth = 1.6; g.strokeStyle = col(hi, 0.65 * gb); g.stroke(); g.restore();      // the disc of light below
+    const RING = [[2.95, 0.15, [-0.35, -1.05, -0.35], 0], [2.6, 0.14, [-0.5, 0.5, 0.2], 0], [3.55, 0.2, [-1.16, 0.3, 0], 1]].map(([r, w, a, pale], i) => { const y = a[1] + (i < 2 ? 0.24 : 0.1) * Math.sin(t * 0.11 + i * 2.1), x = a[0] + wT * 0.22 * Math.sin(t * 2.1 + i * 2), P0 = []; for (let j = 0; j <= 84; j++) P0.push(turn([r * Math.cos(j / 84 * TAU), r * Math.sin(j / 84 * TAU), 0], x, y, a[2])); return { P0, w: w * 2 * u, pale, n: pale ? 28 : 24, r, x, y, c: a[2], s: t * [0.26, -0.39, 0.157][i] * (1 + 4 * wT) }; });
+    const half = (front) => { g.globalCompositeOperation = 'source-over'; g.lineCap = 'butt'; for (const q of RING) {
+      const path = (dy) => { g.beginPath(); let on = false; for (let j = 0; j < 84; j++) { const a = q.P0[j], b = q.P0[j + 1]; if ((a[2] + b[2] >= 0) !== front) { on = false; continue; } if (!on) g.moveTo(a[0], a[1] + dy); g.lineTo(b[0], b[1] + dy); on = true; } }, pass = (c, a, w, dy) => { path(dy); g.lineWidth = Math.max(0.8, q.w * w); g.strokeStyle = col(c, a); g.stroke(); };
+      if (q.pale) { pass(mix(c0, [10, 6, 24], 0.55), 1, 1, 0); pass(mix(c0, WHITE, front ? 0.42 : 0.25), 1, 0.76, -q.w * 0.1); pass(mix(c0, WHITE, front ? 0.82 : 0.5), 0.9, 0.3, -q.w * 0.2); } else { pass(mix(c0, [6, 3, 16], 0.62), 1, 1, 0); pass([18, 12, 32], 1, 0.74, 0); pass(mix(c0, WHITE, 0.3), 0.75, 0.13, -q.w * 0.26); }
+      g.beginPath(); for (let i = 0; i < q.n; i++) { const a = i / q.n * TAU + q.s, m = turn([(q.r - q.w / u * 0.5) * Math.cos(a), (q.r - q.w / u * 0.5) * Math.sin(a), 0], q.x, q.y, q.c), o = turn([(q.r + q.w / u * 0.5) * Math.cos(a), (q.r + q.w / u * 0.5) * Math.sin(a), 0], q.x, q.y, q.c); if ((m[2] >= 0) === front) { g.moveTo(m[0], m[1]); g.lineTo(o[0], o[1]); } } g.lineWidth = 1; g.strokeStyle = col(q.pale ? mix(cb, c0, 0.4) : hi, q.pale ? 0.8 : 0.6); g.stroke();
+    } };
+    const cubes = (front) => { for (let i = 0; i < 6; i++) { const a = [1.25, 0.5, -1.1, 0.9, -0.55, 1.5][i], b = [0.2, 1.3, 0.8, -0.9, 0.5, -0.4][i], c = [0.1, 0.5, -0.3, 0.6, -0.5, 0.3][i], h = i * TAU / 6 + 0.5 + t * (0.2 + 0.035 * i) * (1 + 6 * wT), rr = 3.86 + (i % 3) * 0.17, at = (q) => turn([rr * Math.cos(q), rr * Math.sin(q), 0], a, b, c), p = at(h); if ((p[2] >= 0) !== front) continue;
+      g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 8; j++) { const m = at(h - j * 0.11), o = at(h - (j + 1) * 0.11); g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(o[0], o[1]); g.lineWidth = 1.7 * (1 - j / 9); g.strokeStyle = col(hi, 0.75 * (1 - j / 8)); g.stroke(); }
+      g.globalCompositeOperation = 'source-over'; const z = u * fore(p[2]) * 0.24, w = t * 0.5 + i, V = i % 2 ? [[0, -1.35], [1, 0], [0, 1.35], [-1, 0]] : [0, 1, 2, 3, 4, 5].map((j) => [Math.cos(w + j * TAU / 6), Math.sin(w + j * TAU / 6)]), X = (q) => [p[0] + q[0] * z, p[1] + q[1] * z], face = (L, s) => { g.beginPath(); L.forEach((q, j) => (j ? g.lineTo(...X(q)) : g.moveTo(...X(q)))); g.closePath(); g.fillStyle = col(i % 2 ? [22, 14, 40] : mix(c0, WHITE, s), 1); g.fill(); g.lineWidth = 1; g.strokeStyle = col(hi, 0.85); g.stroke(); };
+      if (i % 2) face(V, 0); else for (let j = 0; j < 3; j++) face([[0, 0], V[j * 2], V[j * 2 + 1], V[(j * 2 + 2) % 6]], [0.75, 0.35, 0.55][j]);
+    } };
+    cubes(false); half(false);
+    const R0 = 2.42 * u; ball(R0, [[0, deep, 1], [0.8, deep, 0.95], [1, mix(deep, c0, 0.5), 0.9]]); g.globalCompositeOperation = 'lighter'; ball(R0 * 1.25, [[0, c0, 0.55 * gb], [0.7, c0, 0.34 * gb], [1, c0, 0]]);
+    [[2.4, 0.09, 0.45], [2.12, -0.07, 0.7], [1.68, 0.11, 0.95]].forEach(([r, w, al], i) => { const b = i * 0.7 + t * w * (1 + 5 * wT), a = 0.3 * i + t * w * 0.45, Q = ico.m.map((v) => turn([v[0] * r, v[1] * r, v[2] * r], a, b, 0.2)), lay = [[], [], []]; for (const [m, n] of ico.e) { const z = (Q[m][2] + Q[n][2]) / 2 / r; lay[z < 0 ? 0 : z > 0.72 ? 1 : 2].push(Q[m], Q[n]); } lay.forEach((q, j) => { g.beginPath(); for (let k = 0; k < q.length; k += 2) { g.moveTo(q[k][0], q[k][1]); g.lineTo(q[k + 1][0], q[k + 1][1]); } g.lineWidth = j === 2 && i ? 1.3 : 0.9; g.strokeStyle = col(j === 2 ? mix(cb, WHITE, 0.3) : cb, al * [0.2, 0.22, 0.85][j] * (gb + 0.4 * lv)); g.stroke(); }); });
+    const r1 = 1.2 * u * (1 + 0.035 * br + 0.14 * lv + 0.1 * fl); ball(r1 * 1.75, [[0, cb, 0.7 * gb], [0.5, cb, 0.36 * gb], [1, c0, 0]]); g.globalCompositeOperation = 'source-over'; ball(r1, [[0, mix(cb, WHITE, 0.62), 1], [0.55, mix(cb, WHITE, 0.4), 1], [0.86, mix(cb, WHITE, 0.12), 1], [1, mix(cb, c0, 0.5), 0.9]]);      // the plasma ball, with its currents
+    g.save(); circle(r1 * 0.97); g.clip(); g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 2.4 + t * 0.06, d0 = Math.sqrt((i + 0.5) / 26) * r1, x = Math.cos(a) * d0, y = Math.sin(a) * d0, q = r1 * 0.2, s = Math.sin(t * 0.5 + i * 1.7); g.moveTo(x, y); g.bezierCurveTo(x + q * s, y + q, x - q, y - q * s, x + q * Math.cos(i * 5), y + q * Math.sin(i * 7)); } g.lineWidth = Math.max(0.8, r1 * 0.022); g.strokeStyle = col(mix(cb, c0, 0.45), 0.32); g.stroke(); g.restore();
+    half(true); cubes(true); g.globalCompositeOperation = 'lighter';
   }
   function draw(full) {
     frames++;
-    const d = dpr, R = S * 0.47, c0 = C[0], c1 = C[1], c2 = C[2], cb = C[3];
+    const d = dpr, R = S * (hud ? 0.385 : 0.47), c0 = C[0], c1 = C[1], c2 = C[2], cb = C[3];
     const wL = W[1], wT = W[2], wS = W[3], wA = W[4], gb = P[5];
     const br = (0.5 + 0.5 * Math.sin(t * TAU / 4.8)) * P[2], stb = F.stb, fl = F.fl;
     const lv = L * (wL + wS), hot = gb + 0.35 * lv + 0.5 * fl + 0.25 * stb;
@@ -299,7 +355,10 @@ export function mountCore(el, opts) {
       g.restore();
     }
 
+    let k = 0; for (let i = 1; i < 5; i++) if (W[i] > W[k]) k = i;
+    if (hud) hudRing(k, gb, stb);
     // outer graduations; the level lights them like a meter rising from the bottom
+    if (!hud) {
     const nt = NT[tier], lit = L * (wL + 0.5 * wS) + 0.08 * (1 - wL - wS) * (0.5 + 0.5 * Math.sin(t * 1.3));
     g.beginPath();
     let nl = 0;
@@ -320,20 +379,8 @@ export function mountCore(el, opts) {
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; g.moveTo(R * Math.cos(a - 0.05), R * Math.sin(a - 0.05)); g.arc(0, 0, R, a - 0.05, a + 0.05); }
     glow(c1, 0.7 * gb, 2);
 
-    // lettering ring: four gaps hold the curved labels. AGORA (2026-11-09): no HUD lettering round the core (LETTERING = false)
-    let k = 0; for (let i = 1; i < 5; i++) if (W[i] > W[k]) k = i;
-    if (hud && tier > 0) {
-      labels(R, k);
-      g.beginPath();
-      for (let i = 0; i < 8; i += 2) {
-        const a0 = gaps[i] + gaps[i + 1], a1 = gaps[(i + 2) % 8] - gaps[(i + 3) % 8] + (i === 6 ? TAU : 0);
-        g.moveTo(R * 0.885 * Math.cos(a0), R * 0.885 * Math.sin(a0)); g.arc(0, 0, R * 0.885, a0, a1);
-      }
-      glow(c0, 0.45 * gb, 1);
-      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = clamp(gb, 0, 1); g.drawImage(lab, 0, 0); g.restore();
     }
-
-    // segmented ring (the old orb's dashed r1): listening thickens it with the level, alert strobes it amber
+    if (!hud || (full && design !== 'nexus')) {                    // segmented ring (the old orb's dashed r1): listening thickens it with the level, alert strobes it
     arcs(R * (0.835 + 0.02 * L * wL), rot[2], SEG, 1);
     glow(stb > 0.5 ? c1 : c0, (0.62 + 0.3 * lv + 0.4 * stb) * gb * (full ? 1 : 0.8), R * (0.018 + 0.016 * L * wL));
     // scanning comet (two in thinking)
@@ -345,6 +392,7 @@ export function mountCore(el, opts) {
         g.lineWidth = R * 0.01; g.strokeStyle = col(c2, (1 - i / 8) * (1 - i / 8) * 0.8 * gb); g.stroke();
       }
       g.beginPath(); g.arc(rr * Math.cos(h), rr * Math.sin(h), R * 0.011, 0, TAU); g.fillStyle = col(c2, 0.95); g.fill();
+    }
     }
     // ripples
     for (let i = 0; i < rip.length; i++) {
@@ -364,6 +412,7 @@ export function mountCore(el, opts) {
     }
     if (!full) return;
 
+    if (design === 'nexus') { flatNexus(S * 0.106, gb, lv, br, fl); return; }
     // ---- the flat core (no WebGL): dotted ring, reactor coils, waveform, electrons, particles, lens
     g.beginPath(); g.arc(0, 0, R * 0.745, rot[4], rot[4] + TAU);
     g.setLineDash([1, R * 0.03]); g.lineWidth = 1.6; g.strokeStyle = col(c1, 0.55 * gb); g.stroke(); g.setLineDash([]);
@@ -459,13 +508,15 @@ export function mountCore(el, opts) {
       if (r3) r3.burst(i);
       if (still) snap(); else kick();
     },
+    /** the computer's numbers for the ring; full = a computer's wide page (its own panel shows the power), quiet = no words on the ring (a short screen) */
+    setStats(x, full, quiet) { if (dead) return; pc = x || null; wideHud = !!full; bare = !!quiet; labKey = ''; if (still) snap(); },
     setLevel(v) {
       if (dead) return;
       v = +v; lvIn = v > 0 ? (v > 1 ? 1 : v) : 0; lvAt = performance.now();
     },
     setTheme(th) {
       if (dead || !th || (typeof th === 'string' && !NAMED[th])) return;
-      theme = themeOf(th); PAL = palette(theme); blend(); labKey = '';
+      theme = themeOf(th); PAL = palette(theme); reds(); blend(); labKey = '';
       if (r3) { r3.theme(theme); rewarm(); }
       if (still) snap();
     },
@@ -520,6 +571,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   ren.toneMapping = T.ACESFilmicToneMapping; ren.toneMappingExposure = 0.95; ren.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(30, 1, 0.1, 200);
   cam.position.set(0, 2.1, 17.8); cam.lookAt(0, -0.35, 0);
+  const aimCam = (name) => { if (name === 'nexus') { cam.position.set(0, 2.2, 17.8); cam.lookAt(0, 0, 0); } else { cam.position.set(0, 2.1, 17.8); cam.lookAt(0, -0.35, 0); } };
   // the OLYMPUS render core on this renderer: the reactor keeps its own studio environment (tinted per theme), its own
   // effects tiers (the core's adapt() steps them) and its look (display space: its glows were tuned on screen colours);
   // a transparent canvas, so the bloom lights the page behind the core
@@ -668,8 +720,68 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
     const l = new T.LineSegments(g, m); r.add(l); return l;
   }
 
+  // ---- the October core's own parts
+  /** faceted glass: every triangle's edge glows, its face is a breath of light that thickens toward the silhouette */
+  function facets(geo, key, k, o) {
+    const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, b = new Float32Array(n * 3); if (g !== geo) geo.dispose();
+    for (let i = 0; i < n; i++) b[i * 3 + i % 3] = 1; g.setAttribute('aB', new T.BufferAttribute(b, 3));
+    const u = { c: { value: new T.Color() }, h: { value: K.hot }, w: { value: o.w || 1.2 }, f: { value: o.face || 0.05 }, hol: { value: o.hollow || 0 }, uT: U.uT }; glows.push([u.c, key, k, o.boost || 0, 1]);
+    return new T.Mesh(g, new T.ShaderMaterial(Object.assign({}, ADD, { uniforms: u, side: T.DoubleSide, extensions: { derivatives: true },
+      vertexShader: 'attribute vec3 aB; varying vec3 vB, vN, vV, vP; void main(){ vB = aB; vP = position; vN = normalize(normalMatrix * normalize(position)); vec4 m = modelViewMatrix * vec4(position, 1.); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
+      fragmentShader: `uniform vec3 c, h; uniform float w, f, uT, hol; varying vec3 vB, vN, vV, vP; void main(){ vec3 d = fwidth(vB), e = vB / max(d, vec3(1e-5)); float m = min(min(e.x, e.y), e.z);
+        float l = 1. - smoothstep(w * .5, w * .5 + 1., m), g = exp(-m / (w * 2.2)) * .16, z = dot(vN, vV), front = gl_FrontFacing ? 1. : .38, rim = pow(1. - abs(z), 2.);
+        float run = .7 + .3 * sin(vP.y * 5. + vP.x * 3. - uT * 1.3); gl_FragColor = vec4((c * (g + rim * .16 + f) + mix(c, h, .35) * l * .8 * mix(1., .06 + .94 * smoothstep(.14, .52, 1. - abs(z)), hol)) * front * run, 1.);` + TAIL })));
+  }
+  /** a ring made of machined segments with light showing through the joints */
+  function segRing(R0, tube, tilt, n, mat, seam, pale) {
+    const piv = new T.Group(), tg = new T.Group(), sp = new T.Group(); piv.add(tg); tg.add(sp); tg.rotation.set(tilt[0], tilt[1], tilt[2]);
+    const arc = TAU / n * (pale ? 0.955 : 0.93), m = new T.InstancedMesh(new T.TorusGeometry(R0, tube, tiny ? 10 : 18, Math.max(3, Math.round((tiny ? 110 : 190) / n)), arc), mat, n);
+    for (let i = 0; i < n; i++) { dummy.position.set(0, 0, 0); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, i * TAU / n); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); }
+    sp.add(m, new T.Mesh(new T.TorusGeometry(R0, tube * (pale ? 0.86 : 0.8), 8, tiny ? 90 : 160), seam)); if (pale && !X.nexus) sp.add(new T.Mesh(new T.TorusGeometry(R0, tube * 2.3, 8, 110), X.ringGlow));
+    return { piv, tg, sp, tilt };
+  }
+  function comet(rr, len) {                // a light trail that dies away behind its satellite
+    const n = 40, p = new Float32Array((n + 1) * 6), a = new Float32Array((n + 1) * 2), ix = [];
+    for (let i = 0; i <= n; i++) { const q = -len * i / n, w = 0.032 * (1 - i / n); for (let j = 0; j < 2; j++) { const r = rr + (j ? w : -w); p.set([Math.cos(q) * r, Math.sin(q) * r, 0], (i * 2 + j) * 3); a[i * 2 + j] = Math.pow(1 - i / n, 1.6); } if (i < n) { const v = i * 2; ix.push(v, v + 1, v + 2, v + 1, v + 3, v + 2); } }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(p, 3)); g.setAttribute('aA', new T.BufferAttribute(a, 1)); g.setIndex(ix);
+    const u = { c: { value: K.hot } }; return new T.Mesh(g, new T.ShaderMaterial(Object.assign({}, ADD, { uniforms: u, side: T.DoubleSide, vertexShader: 'attribute float aA; varying float vA; void main(){ vA = aA; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 c; varying float vA; void main(){ gl_FragColor = vec4(c * vA * 1.3, 1.);' + TAIL })));
+  }
+
   // ---------------------------------------------------------------- designs
   const BUILD = {
+    nexus(r) {
+      const g = new T.Group(); g.scale.setScalar(1.05); r.add(g); X.nexus = true;
+      X.pale = new T.MeshStandardMaterial({ metalness: 0.7, roughness: 0.32, envMapIntensity: 0.62, emissiveIntensity: 0.2 }); X.dark = new T.MeshStandardMaterial({ color: 0x2a2434, metalness: 0.92, roughness: 0.3, envMapIntensity: 0.8 }); X.own = [X.pale, X.dark];
+      const cu = { cA: { value: K.core }, cB: { value: K.hot }, uT: U.uT, uB: U.uB };                       // the plasma ball: white-pink, with fine dark currents
+      X.core = new T.Mesh(new T.IcosahedronGeometry(1.12, tiny ? 5 : 12), new T.ShaderMaterial({ uniforms: cu,
+        vertexShader: NOISE.replace(/float fbm[\s\S]*$/, '') + 'uniform float uT; varying vec3 vN, vP, vV; void main(){ vec3 p = position * (1. + .035 * snoise(position * 2.4 + uT * .25)); vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(p, 1.); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }',
+        fragmentShader: '#define OCT ' + OCT + '\n' + NOISE + `uniform vec3 cA, cB; uniform float uT, uB; varying vec3 vN, vP, vV;
+        void main(){ vec3 p = normalize(vP); float n = fbm(p * 2.6 + vec3(0., -uT * .1, 2.)), v = abs(snoise(p * 4.6 + n * 1.5 + uT * .12)), v2 = abs(snoise(p * 9. + n * 2. - uT * .1)), z = max(dot(vN, vV), 0.);
+          float line = smoothstep(.0, .22, v) * (.72 + .28 * smoothstep(0., .25, v2)); vec3 c = mix(cA * 1.05, mix(cB, vec3(1.), .25), clamp(line * (.5 + .55 * n), 0., 1.)); c *= (.42 + .4 * z) * (.4 + .26 * uB); c += cA * pow(1. - z, 2.) * .9; gl_FragColor = vec4(c, 1.);` + TAIL }));
+      g.add(X.core);
+      X.shell = [facets(new T.IcosahedronGeometry(1.6, 1), 'core', 0.3, { w: 1, face: 0.32, boost: 1, hollow: 1 }), facets(new T.IcosahedronGeometry(2.06, 1), 'main', 0.42, { w: 0.8, face: 0.2, hollow: 1 }), facets(new T.IcosahedronGeometry(2.3, 2), 'main', 0.26, { w: 0.6, face: 0.12, hollow: 0.9 })];
+      X.shell.forEach((m, i) => { m.rotation.set(0.3 * i, 0.7 * i, 0.2); g.add(m); });
+      const seam = gm('core', 1.25, 1), slit = gm('hot', 0.5, 1);
+      rings = [segRing(2.95, 0.15, [-0.35, -1.05, -0.35], 26, X.dark, slit), segRing(2.6, 0.14, [-0.5, 0.5, 0.2], 22, X.dark, slit), segRing(3.55, 0.2, [-1.16, 0.3, 0], 28, X.pale, seam, true)];
+      rings.forEach((q) => g.add(q.piv));
+      bolts = []; for (let i = 0; i < (tiny ? 3 : 6); i++) { const b = bolt(); g.add(b); bolts.push(b); } X.bolt = [1.0, [1.7, 2.3]];
+      const d = new T.Group(); d.rotation.set(0.1, 0, -0.04); g.add(d); X.disk = d;
+      const [dust, du] = particles(tier > 2 ? 420 : tier > 1 ? 260 : 120, () => { const q = R(0, TAU), z = R(-1, 1), w = R(2.3, 4.6), c = Math.sqrt(1 - z * z); return [Math.cos(q) * c * w, z * w, Math.sin(q) * c * w]; }, [0.02, 0.06]); du.uK.value = 0; g.add(dust); X.motes = dust;
+      shocks = []; for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.TorusGeometry(1, 0.012, 4, 96), gm('hot', 0.9, 0, { opacity: 0 })); m.rotation.x = Math.PI / 2; m.visible = false; m.t0 = -9; d.add(m); shocks.push(m); }
+      sats = [];
+      for (let i = 0; i < 6; i++) {        // three cubes, three crystals, each at the head of its own trail
+        const o = new T.Group(), q = new T.Group(), rr = 3.86 + (i % 3) * 0.17, z = i % 2 ? 0.25 : 0.25; o.rotation.set([1.25, 0.5, -1.1, 0.9, -0.55, 1.5][i], [0.2, 1.3, 0.8, -0.9, 0.5, -0.4][i], [0.1, 0.5, -0.3, 0.6, -0.5, 0.3][i]); o.add(q); q.rotation.z = i * TAU / 6 + 0.5;
+        const h = new T.Group(); h.position.x = rr; h.add(new T.Mesh(i % 2 ? new T.OctahedronGeometry(z) : new T.BoxGeometry(z * 1.5, z * 1.5, z * 1.5), i % 2 ? X.dark : X.pale));
+        const eg = new T.EdgesGeometry(i % 2 ? new T.OctahedronGeometry(z * 1.02) : new T.BoxGeometry(z * 1.53, z * 1.53, z * 1.53)), pos = eg.attributes.position, L = [];
+        for (let j = 0; j < pos.count; j += 2) { const a = V(pos.getX(j), pos.getY(j), pos.getZ(j)), b = V(pos.getX(j + 1), pos.getY(j + 1), pos.getZ(j + 1)), m = new T.Mesh(X.rod || (X.rod = new T.CylinderGeometry(0.013, 0.013, 1, 5)), X.strip2 || (X.strip2 = gm('hot', 1.5, 1))); m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.y = a.distanceTo(b); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); L.push(m); }
+        eg.dispose(); h.add(...L); q.add(h, comet(rr, 0.95)); g.add(o); sats.push([q, h, 0.2 + 0.035 * i]);
+      }
+      const y = -4.0, lay = (m) => { m.rotation.x = -Math.PI / 2; m.position.y = y; r.add(m); return m; };                                     // the thin disc of light below
+      lay(new T.Mesh(new T.TorusGeometry(3.05, 0.014, 4, 140), gm('hot', 0.8, 1, { opacity: 0.8 }))); lay(new T.Mesh(new T.TorusGeometry(2.55, 0.008, 4, 120), gm('main', 0.8, 0, { opacity: 0.7 })));
+      const pu = { c: { value: new T.Color() } }; glows.push([pu.c, 'dial', 0.55, 0, 1]); lay(new T.Mesh(new T.PlaneGeometry(8.4, 8.4), new T.ShaderMaterial(Object.assign({}, ADD, { uniforms: pu, vertexShader: VUV, fragmentShader: 'uniform vec3 c; varying vec2 vUv; void main(){ float d = length(vUv - .5) * 2.; gl_FragColor = vec4(c * (pow(max(0., 1. - d), 2.) * .8 + .22 * smoothstep(.03, 0., abs(d - .84))), 1.);' + TAIL }))));
+      X.dial = lay(new T.Group()); for (let i = 0; i < 3; i++) { const m = new T.Mesh(new T.TorusGeometry(3.05, 0.045, 4, 60, 0.75), X.strip); m.rotation.z = i * TAU / 3; X.dial.add(m); }
+      g.add(sprite(dot, 'core', 0.13, 9, 9, 2)); X.flare = sprite(streak, 'hot', 0.12, 9, 1.4, 2); X.flare.position.set(0, 0, 1.6); r.add(X.flare); X.g = g;
+    },
     reactor(r) {
       X.dial = floor(r, -3.95, 3.0);
       X.globe = globe(r, 5.4); X.globe.position.y = 0.3;
@@ -755,7 +867,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
     scene.remove(root);
     root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
     glows.forEach((q) => { if (q[0].dispose) q[0].dispose(); });
-    ['chrome', 'chrome2', 'gun'].forEach((k) => X[k].dispose());
+    ['chrome', 'chrome2', 'gun'].forEach((k) => X[k].dispose()); (X.own || []).forEach((m) => m.dispose());
     texs.splice(2).forEach((x) => x.dispose());
   }
   function build(name) {
@@ -767,7 +879,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
     X.hotLine = gm('hot', 2.1, 2); X.trail = gm('acc', 1.4, 0, { opacity: 0.8 }); X.ringGlow = halo('acc', 0.14, 1, 2.5);
     X.boltHot = gm('hot', 3.8, 3); X.boltGlow = gm('main', 0.6, 3, { opacity: 1 });
     root = new T.Group(); scene.add(root);
-    seed = 11; BUILD[name](root);
+    seed = 11; aimCam(name); BUILD[name](root);
     quality(tier);
   }
   function quality(q) {
@@ -791,6 +903,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       for (let i = 0; i < glows.length; i++) { const q = glows[i]; (q[4] ? q[0].value : q[0].color).copy(K[q[1]]).multiplyScalar(q[2] * B[q[3]]); }
       metal.copy(K.hot).lerp(K.main, 0.15).lerp(K.bad, wA * 0.55);
       X.chrome.color.copy(metal); X.chrome2.color.copy(metal);
+      if (X.pale) { X.pale.color.copy(WHITE3).lerp(K.main, 0.2).multiplyScalar(0.8); X.pale.emissive.copy(K.main).lerp(WHITE3, 0.35); X.pale.emissiveIntensity = 0.05 + 0.3 * L * (wL + wS); X.shell.forEach((m, i) => { const q = dt * (i % 2 ? -0.09 : 0.07) * (1 + 5 * wT); m.rotation.y += q; m.rotation.x += q * 0.45; m.scale.setScalar(1 + 0.05 * L * (wL + wS)); }); X.motes.rotation.y += dt * 0.03; }
       rimA.color.copy(K.main); rimB.color.copy(K.acc);
       U.uT.value = t; U.uB.value = 0.75 + 0.3 * F.pulse + 0.7 * L * (wS + 0.6 * wL) + 0.35 * wT + 1.1 * F.fl + 0.6 * F.stb;
       U.uSw.value += dt * 0.35 * F.P[4];
@@ -798,7 +911,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       // motion: gimbal spin (old orb: 24 s / 16 s reversed / 40 s; thinking ~8x), the core breathes with the pulse and the voice
       const s = F.P[0];
       rings.forEach((q, i) => {
-        q.piv.rotation.y += dt * PREC[i] * s; q.sp.rotation.z += dt * SPD[i] * s;
+        if (X.nexus) q.piv.rotation.y = (i < 2 ? 0.24 : 0.1) * Math.sin(t * 0.11 + i * 2.1) + (i < 2 ? 0.2 * wT * Math.sin(t * 1.7 + i) : 0); else q.piv.rotation.y += dt * PREC[i] * s; q.sp.rotation.z += dt * SPD[i] * s;
         q.tg.rotation.x = q.tilt[0] + wT * 0.22 * Math.sin(t * 2.1 + i * 2);
         q.piv.scale.setScalar(1 + 0.07 * L * wL * (1 + 0.4 * Math.sin(t * 9 + i * 2)) + 0.05 * F.fl);
       });
@@ -809,6 +922,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       X.dial.rotation.z += dt * (0.12 + 1.6 * wL + 0.6 * wT);
       sats.forEach((q) => { q[0].rotation.z += dt * q[2] * (1 + 6 * wT + wA); q[1].rotation.x += dt * 1.3; q[1].rotation.y += dt * 0.9; });
       X.flare.scale.set(9 * (1 + 0.35 * L * wS + 0.6 * F.fl + 0.2 * F.stb), 2.2 * (1 + 0.5 * F.fl), 1);
+      if (X.nexus) X.flare.scale.set(8 * (1 + 0.35 * L * wS + 0.6 * F.fl), 1.3, 1);
       if (X.eq) {                         // the voice crown: a mirrored spectrum, tiny at rest, tall while speaking
         const [m, rad, n] = X.eq, amp = L * F.P[3];
         for (let i = 0; i < n; i++) {
@@ -835,7 +949,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
         const e = 1 - (1 - k) * (1 - k);
         m.scale.setScalar(m.dir > 0 ? 1.4 + 3.2 * e : 4 - 2.5 * e); m.material.opacity = Math.pow(Math.sin(k * Math.PI), 1.5) * 0.75;
       });
-      if (rc) { bloomTint.tint.copy(WHITE3).lerp(K.core, 0.7); rc.setBloom(bloomTint); rc.render(); }   // the glow takes the state's colour
+      if (rc) { bloomTint.tint.copy(WHITE3).lerp(K.core, 0.7); if (X.nexus) bloomTint.strength = 0.3; rc.setBloom(bloomTint); rc.render(); }   // the glow takes the state's colour
       else ren.render(scene, cam);
     },
     size(w, d) {

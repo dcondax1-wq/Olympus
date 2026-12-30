@@ -28,7 +28,7 @@ class Store(unittest.TestCase):
             with store.db(): store.put("task", {"title": "ghost"}, key="ghost"); 1 / 0
         self.assertEqual([], store.find("task", key="ghost") + store.find("task", "ghost")); T = [threading.Thread(target=lambda: [store.put("hit", {"n": i}, key="same") for i in range(20)]) for _ in range(6)]; [t.start() for t in T]; [t.join() for t in T]; self.assertEqual(1, len(store.find("hit")))
     def test_no_secret_in_the_log(self):
-        store.log("jarvis", "sent sk-abcdefghijklmnop", token_line="password: hunter2hunter2"); self.assertNotIn("hunter2", str(store.logs())); self.assertNotIn("sk-abc", str(store.logs())); self.assertEqual(0o600, (store.home() / "core.db").stat().st_mode & 0o777)
+        store.log("jarvis", "sent sk-abcdefghijklmnop", token_line="password: hunter2hunter2"); self.assertNotIn("hunter2", str(store.logs())); self.assertNotIn("sk-abc", str(store.logs())); self.assertIn((store.home() / "core.db").stat().st_mode & 0o777, (0o600,) if os.name == "posix" else (0o666, 0o600))
 
 
 class Tools(unittest.TestCase):
@@ -41,7 +41,7 @@ class Tools(unittest.TestCase):
         with self.assertRaises(tools.Refused): tools.answer(r["approval"], True)
         n = tools.call("t_ask", {"n": 1}); tools.answer(n["approval"], False); self.assertEqual("denied", tools.call("t_ask", {"n": 1})["kind"])
     def test_words_find_the_tool(self):
-        self.assertEqual(("t_look", {"q": "gold"}), tools.match("Please look for gold!")); self.assertEqual(("t_ask", {"n": 4}), tools.match("look at the move 4 now")); self.assertIsNone(tools.match("hello"))
+        self.assertEqual(("t_look", {"q": "gold"}), tools.match("Please look for gold!")); self.assertEqual(("t_ask", {"n": 4}), tools.match("look at the move 4 now")); self.assertIsNone(tools.match("hello")); self.assertEqual("t_look", tools.match("jarvis, can you look for a reason to move 3")[0])
     def test_stop_not_ready_and_failures_are_plain(self):
         self.assertEqual("Add the key first.", tools.call("t_off")["say"]); self.assertEqual("needs setup", tools.listing("needs key")[0]["state"]); self.assertNotIn("supersecret", tools.call("t_boom")["say"])
         store.meta("stop", True); self.assertEqual("stopped", tools.call("t_look", {"q": "a"})["kind"]); store.meta("stop", None); self.assertTrue(tools.call("t_look", {"q": "a"})["ok"])
