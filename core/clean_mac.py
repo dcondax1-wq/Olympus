@@ -337,7 +337,7 @@ def clean_look(ctx):
 
 @tool("clean_preview", "Show what a clean-up would move, in batches (nothing moves)", G, "write", ready=_any)
 def clean_preview(ctx):
-    p = preview(); n = sum(b["count"] for b in p["batches"]); return {"say": f"{_n(n, 'file')} could move, in {_n(len(p['batches']), 'batch', 'batches')}. {_n(len(p['left']), 'loose file')} stay where they are." if n else "Nothing to move. Your folders are tidy, or I am not sure enough.", "plan": p}
+    p = preview(); n = sum(b["count"] for b in p["batches"]); return {"say": f"{_n(n, 'file')} could move, in {_n(len(p['batches']), 'batch', 'batches')}. {_n(len(p['left']), 'loose file stays', 'loose files stay')} in place." if n else "Nothing to move. Your folders are tidy, or I am not sure enough.", "plan": p}
 
 
 @tool("clean_run", "Move the files of one clean-up batch", G, "ask", {"plan": {"type": "string", "maxLength": 60}, "batch": {"type": "integer", "minimum": 1, "maximum": 9}, "stamp": {"type": "string", "maxLength": 40}}, need=["plan", "batch", "stamp"], ready=_any)

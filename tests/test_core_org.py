@@ -77,6 +77,8 @@ class Clean(unittest.TestCase):
 
 
 class Org(unittest.TestCase):
+    @classmethod
+    def tearDownClass(cls): cls.setUp(cls)          # leaves the shared store empty for the next test file
     def setUp(self):
         with store.db() as c: [c.execute(f"DELETE FROM {t}") for t in ("records", "links", "words", "log", "revisions", "meta")]
         self.site = {"business/decisions.json": {"todo": [{"id": "pc", "what": "Turn the computer on", "do": "Press the button", "until": "2099-01-01"}, {"id": "old", "what": "Gone", "until": "2020-01-01"}]},
@@ -86,7 +88,7 @@ class Org(unittest.TestCase):
 
     def test_today_ranks_and_says_how_old(self):
         self.task("late one", -2); self.task("next month", 30); store.put("task", {"title": "sample", "status": "open", "due": "2020-01-01T10:00+00:00"}, scope="sample"); l = store.put("lead", {"name": "Oak", "follow": "2020-01-01T10:00+00:00"}); store.put("lead", {"name": "Quiet"})
-        r = self.run_("today"); self.assertEqual(["Oak", "late one"], [i["title"] for i in r["items"]]); self.assertEqual({"next month", "Turn the computer on"}, {i["title"] for i in r["later"]}); self.assertIn("off until 2099", r["trading"][0]["title"]); self.assertEqual(("old", True), (r["trading"][1]["state"], "3 days ago" in r["trading"][1]["title"]))
+        r = self.run_("today"); self.assertEqual(["Oak", "late one"], [i["title"] for i in r["items"]]); self.assertEqual({"next month", "Turn the computer on"}, {i["title"] for i in r["later"]}); self.assertIn("off until Thu Jan 1, 2099", r["trading"][0]["title"]); self.assertEqual(("old", True), (r["trading"][1]["state"], "3 days ago" in r["trading"][1]["title"]))
         t = self.task("Call Oak", -1); store.link(t["id"], l["id"]); self.assertNotIn("Oak", [i["title"] for i in self.run_("today")["items"]])       # the follow-up and its task are one line
         tools.call("clean_undo", {"run": "x"}); self.assertEqual("approval", self.run_("today")["items"][0]["kind"])
         O._site = lambda p: None; self.assertEqual([], self.run_("today")["trading"])

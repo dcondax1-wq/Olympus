@@ -1,23 +1,21 @@
-/* Today: what matters now, one search, projects, the weekly tidy-up. mount(el, api), api = { get(path), run(tool, args) }.
+/* Today: what matters now, one search, projects, the weekly tidy-up. mount(el, OS).
    The Planner keeps its list in this browser ('ren.planner.tasks'); sync() makes it and Olympus' own records one list, in both directions. */
 import * as PC from '../plancore.js?v=7';
+import { button, line } from './parts.js?v=1';
 
-export const h = (tag, props = {}, ...kids) => {
-  const n = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v != null && v !== false) n.setAttribute(k, v === true ? '' : v);
-  n.append(...kids.flat().filter((x) => x != null && x !== false)); return n;
+export const box = (tag, title, ...kids) => { const n = document.createElement(tag); if (title) { const t = document.createElement(tag === 'details' ? 'summary' : 'h2'); t.textContent = title; if (tag === 'details') t.style.cssText = 'cursor:pointer;padding:12px 0;font-weight:500'; n.append(t); } n.append(...kids.flat().filter(Boolean)); return n; };
+export const p = (text) => { const n = document.createElement('p'); n.textContent = text; n.className = 'none'; return n; };
+export const field = (label, hint, name, go) => {
+  const f = document.createElement('form'), i = document.createElement('input'), b = document.createElement('button'); f.className = 'ask'; f.style.marginBottom = '16px'; i.placeholder = hint; i.setAttribute('aria-label', label); b.className = 'btn main'; b.textContent = name;
+  f.onsubmit = async (e) => { e.preventDefault(); if (!i.value.trim()) return i.focus(); b.disabled = true; await go(i.value.trim()); b.disabled = false; }; f.append(i, b); return f;
 };
-export const CSS = `.org{display:grid;gap:22px;font-size:16px;line-height:1.45}.org h2{font-size:19px;margin:0 0 6px;font-weight:650}.org p{margin:0}.org ul{list-style:none;margin:0;padding:0}
-.org li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid color-mix(in srgb,currentColor 16%,transparent)}.org li>div{flex:1;min-width:0;overflow-wrap:anywhere}.org small{display:block;font-size:15px;opacity:.74}
-.org button,.org .go{font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,currentColor 34%,transparent);border-radius:10px;min-height:44px;padding:8px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
-.org button:hover,.org .go:hover{background:color-mix(in srgb,currentColor 9%,transparent)}.org :focus-visible{outline:2px solid currentColor;outline-offset:2px}.org button:disabled{opacity:.5;cursor:default}.org button.link{border:0;padding:0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:4px}
-.org form{display:flex;gap:10px;flex-wrap:wrap}.org input{font:inherit;color:inherit;background:none;border:1px solid color-mix(in srgb,currentColor 34%,transparent);border-radius:10px;min-height:44px;padding:0 14px;flex:1 1 200px;min-width:0}.org .late{font-weight:650}
-.org summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.org .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.org .two{display:grid;gap:22px}@media(min-width:900px){.org .two{grid-template-columns:1fr 1fr}}`;
+const open = (i, text = 'Open') => { const a = document.createElement('a'); a.className = 'btn'; a.href = i.open || i.url; a.textContent = text; a.style.cssText = 'display:inline-flex;align-items:center;color:inherit;text-decoration:none'; a.setAttribute('aria-label', `${text}: ${i.title || i.name}`); return a; };
+const named = (b, label) => { b.setAttribute('aria-label', label); return b; }, join = (...x) => x.filter(Boolean).join(' · ');
 
 const KEY = 'ren.planner.tasks', HAD = 'olympus.core.had';
 const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
-export async function sync(api) {
-  const r = await api.run('tasks_sync', { tasks: read(KEY).map(({ id, text, done, due, time, dept, stage, note }) => ({ id, text, done, due, time, dept, stage, note })), had: read(HAD) }); if (!r.ok) return r;
+export async function sync(OS) {
+  const r = await OS.run('tasks_sync', { tasks: read(KEY).map(({ id, text, done, due, time, dept, stage, note }) => ({ id, text, done, due, time, dept, stage, note })), had: read(HAD) }); if (!r.ok) return r;
   if (r.change.length || r.remove.length) {
     const now = Date.now(), today = PC.dayOf(new Date()), list = PC.normTasks(read(KEY)).filter((t) => !r.remove.includes(t.id));      // read again: the Planner may have saved while we asked
     for (const c of r.change) {
@@ -30,25 +28,19 @@ export async function sync(api) {
   localStorage.setItem(HAD, JSON.stringify(r.have)); return r;
 }
 
-export function mount(el, api) {
-  const out = h('div', { 'aria-live': 'polite' }), main = h('div', { class: 'org' }), root = h('div', { class: 'org' }, h('style', {}, CSS)); el.replaceChildren(root);
-  const list = (items, draw, none) => (items.length ? h('ul', {}, items.map(draw)) : h('p', {}, none));
-  const line = (title, sub, ...side) => h('li', {}, h('div', {}, title, sub && h('small', {}, sub)), ...side);
-  const act = async (b, tool, args, then) => { b.disabled = true; const r = await api.run(tool, args); b.disabled = false; out.replaceChildren(h('p', {}, r.say)); if (r.ok) await then(r); };
-  const task = (i) => line(h('span', { class: i.late ? 'late' : null }, i.title), [i.late ? 'Late' : '', i.when, i.next, i.room, i.scope !== 'real' && i.scope].filter(Boolean).join(' · '),
-    i.kind === 'task' ? h('button', { 'aria-label': `Done: ${i.title}`, onclick: (e) => act(e.target, 'task_done', { task: i.id }, draw) }, 'Done') : h('a', { class: 'go', href: i.open, 'aria-label': `Open: ${i.title}` }, 'Open'));
-  const project = (id) => async (e) => act(e.target, 'project_ready', { project: id }, (r) => out.replaceChildren(h('section', {}, h('h2', {}, r.project.title), h('p', {}, r.say),
-    list(r.tasks, task, 'No open tasks.'), r.decisions.length > 0 && h('div', {}, h('h2', {}, 'Decided'), list(r.decisions, (d) => line(d.title, d.why))), r.files.length > 0 && h('div', {}, h('h2', {}, 'Newest files'), list(r.files, (f) => line(f.title, f.when))),
-    h('div', { class: 'row' }, (r.project.links || []).map((l) => h('a', { class: 'go', href: l.url }, l.name)), r.project.folder && h('small', {}, `Folder: ${r.project.folder}`)))));
-  const search = async (e) => { e.preventDefault(); const q = e.target.elements.q.value.trim(); if (q) await act(e.target.querySelector('button'), 'find_all', { q }, (r) => out.replaceChildren(h('p', {}, r.say), list(r.items, (i) => line(h('a', { href: i.open }, i.title), [i.kind, i.client, i.source, i.date].filter(Boolean).join(' · ')), ''))); };
-  const tidy = (e) => act(e.target, 'week_tidy', {}, (r) => out.replaceChildren(h('h2', {}, 'This week'), h('p', {}, r.say), list(r.items, (i) => line(`${i.title} (${i.count})`, `${i.items.join(', ')}. ${i.fix}`), '')));
+export function mount(el, OS) {
+  const out = box('section'), main = box('section', '', p('One moment.')); out.setAttribute('aria-live', 'polite');
+  const run = async (tool, args, then) => { const r = await OS.run(tool, args); out.replaceChildren(p(r.say)); if (r.ok) await then(r); };
+  const list = (items, draw, none) => (items.length ? items.map(draw) : [p(none)]);
+  const task = (i) => line(i.title, join(i.late && 'Late', i.when, i.next, i.client), i.kind === 'task' ? named(button('Done', () => run('task_done', { task: i.id }, draw)), `Done: ${i.title}`) : open(i));
+  const ready = (x) => named(button('Get ready', () => run('project_ready', { project: x.id }, (r) => { out.replaceChildren(box('section', r.project.title, p(r.say), list(r.tasks, task, 'No open tasks.'), (r.project.links || []).map((l) => line(l.name, l.url, open(l))), r.project.folder && line('Folder', r.project.folder)),
+    ...(r.decisions.length ? [box('section', 'Decided', r.decisions.map((d) => line(d.title, d.why)))] : []), ...(r.files.length ? [box('section', 'Newest files', r.files.map((f) => line(f.title, f.when)))] : [])); out.scrollIntoView({ block: 'nearest' }); })), `Get me ready for ${x.title}`);
   async function draw() {
-    const s = await sync(api).catch((e) => ({ ok: false, say: `The Planner's list could not be read (${e.message}).` })), r = await api.run('today', {});
-    if (!r.ok) return main.replaceChildren(h('p', {}, r.say));
-    main.replaceChildren(h('section', {}, h('h2', {}, 'Today'), h('p', {}, r.say), !s.ok && h('p', {}, s.say), list(r.items, task, 'Nothing is due today.'), r.later.length > 0 && h('details', {}, h('summary', {}, `Later (${r.later.length})`), list(r.later, task, ''))),
-      h('div', { class: 'two' }, h('section', {}, h('h2', {}, 'On the calendar'), list(r.events, task, 'No meetings today.')), h('section', {}, h('h2', {}, 'Trading'), list(r.trading, (t) => line(t.title, { old: 'Old news', look: 'Needs a look' }[t.state]), 'No word from the trading files.')),
-        h('section', {}, h('h2', {}, 'Projects'), list(r.projects, (p) => line(p.title, p.next ? `Next: ${p.next}` : 'No next step yet', h('button', { 'aria-label': `Get me ready for ${p.title}`, onclick: project(p.id) }, 'Get ready')), 'No projects yet. Say "new project" and its name.'))));
+    const s = await sync(OS).catch(() => ({ ok: false, say: 'The Planner list could not be read.' })), r = await OS.run('today'); if (!r.ok) return main.replaceChildren(p(r.say));
+    const left = box('section', 'Now', p(r.say), !s.ok && p(s.say), r.items.map(task), r.later.length && box('details', `Later (${r.later.length})`, r.later.map(task))), right = box('section', 'On the calendar', list(r.events, task, 'No meetings today.'));
+    right.append(box('section', 'Trading', list(r.trading, (t) => line(t.title, { old: 'Old news', look: 'Needs a look' }[t.state]), 'No word from the trading files.')), box('section', 'Projects', list(r.projects, (x) => line(x.title, x.next ? `Next: ${x.next}` : 'No next step yet', ready(x)), 'No projects yet. Say "new project" and its name.')));
+    left.className = right.className = 'col'; const two = box('div', '', left, right); two.className = 'body'; two.style.padding = '10px 0 0'; main.replaceChildren(two);
   }
-  root.append(h('form', { role: 'search', onsubmit: search }, h('input', { name: 'q', type: 'search', 'aria-label': 'Search everything', placeholder: 'Find a person, project, task or page' }), h('button', {}, 'Search'), h('button', { type: 'button', onclick: tidy }, 'Weekly tidy-up')), out, main);
-  main.append(h('p', {}, 'One moment.')); return draw();
+  el.replaceChildren(field('Search everything', 'Find a person, project, task or page', 'Search', (q) => run('find_all', { q }, (r) => out.append(...r.items.map((i) => line(i.title, join(i.kind, i.client, i.source, i.date), open(i)))))),
+    button('Weekly tidy-up', () => run('week_tidy', {}, (r) => out.append(...r.items.map((i) => line(`${i.title} (${i.count})`, `${i.items.join(', ')}. ${i.fix}`))))), out, main); return draw();
 }
