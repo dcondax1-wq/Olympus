@@ -37,7 +37,7 @@ Lines come from: questions to JARVIS, FRIDAY and EDITH and their answers; missio
 ## Good to know
 - Taking a line out removes it from the note. If the vault was already synced, the older version stays in the history of your private repository.
 - "Work found" uses fixed rules, no AI and no cost. It can miss things and it can be wrong, so each line links to the place.
-- On the computer every Olympus page is covered. On the phone, only pages that load `renaissance/os/journal.js`. A phone without a key keeps its lines on that phone until you connect it; deleting the browser's data deletes them.
+- On the computer every Olympus page is covered. On the phone, every page with the light and dark button (`renaissance/theme.js` brings `os/journal.js`). A phone without a key keeps its newest lines (about 1.5 MB) on that phone until you connect it; deleting the browser's data deletes them.
 - The synced copy on the Mac needs Obsidian open with its Git plugin on. The folder itself is written without it.
 
 ## For builders

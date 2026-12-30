@@ -6,7 +6,7 @@
  *                   OlyJournal.line('Planner', 'Task done: Water the plants', answer?)   OlyJournal.status()   OlyJournal.forget()   OlyJournal.send() */
 (() => {
   if (typeof window !== 'undefined' && window.OlyJournal) return;
-  const W = typeof window === 'undefined' ? globalThis : window, Q = 'oly.journal.q', SET = 'oly.journal', API = 'https://api.github.com', MARK = 'made-by: "olympus_journal"', QUIET = 6000, TOP = { Mac: 1, PC: 1, Phone: 1 };
+  const W = typeof window === 'undefined' ? globalThis : window, Q = 'oly.journal.q', SET = 'oly.journal', API = 'https://api.github.com', MARK = 'made-by: "olympus_journal"', QUIET = 6000, MOST = 1.5e6 /* a phone that is never connected keeps the newest lines, so the other pages always have room to save */, TOP = { Mac: 1, PC: 1, Phone: 1 };
   const raw = { get: Storage.prototype.getItem, set: Storage.prototype.setItem, del: Storage.prototype.removeItem }, LS = W.localStorage;
   const get = (k, or) => { try { const v = JSON.parse(raw.get.call(LS, k)); return v == null ? or : v; } catch (e) { return or; } }, put = (k, v) => { try { raw.set.call(LS, k, JSON.stringify(v)); return true; } catch (e) { return false; } };
   const obj = (x) => !!x && typeof x === 'object' && !Array.isArray(x), flat = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim(), cut = (s, n) => { s = flat(s); return s.length <= n ? s : s.slice(0, n - 4).replace(/ \S*$/, '') + ' ...'; };
@@ -61,7 +61,7 @@
   // ---- what waits on this device. Nothing leaves the list before it is safe somewhere else
   const set = (n) => { const s = { on: true, until: 0, not: [], ...get(SET, {}) }; if (n) put(SET, Object.assign(s, n)); return s; }, on = (kind) => { const s = set(); return s.on && s.until <= Date.now() && !s.not.includes(kind); };
   const newId = () => { let s = ''; for (const b of crypto.getRandomValues(new Uint8Array(9))) s += (b % 36).toString(36); return s; }; let mem = [], why = '', busy = null, again = 0;
-  const list = () => [...get(Q, []), ...mem], add = (x) => { const L = get(Q, []); L.push(x); if (!put(Q, L)) { mem.push(x); why = 'This device is full, so the newest lines only wait until this page is closed.'; } later(800); }, drop = (ids) => { put(Q, get(Q, []).filter((x) => !ids.has(x.id))); mem = mem.filter((x) => !ids.has(x.id)); };
+  const list = () => [...get(Q, []), ...mem], add = (x) => { const L = get(Q, []); L.push(x); if (where() === 'device') while (L.length > 1 && JSON.stringify(L).length > MOST) L.shift(); if (!put(Q, L)) { mem.push(x); why = 'This device is full, so the newest lines only wait until this page is closed.'; } later(800); }, drop = (ids) => { put(Q, get(Q, []).filter((x) => !ids.has(x.id))); mem = mem.filter((x) => !ids.has(x.id)); };
   const later = (ms) => { if (W.document) { clearTimeout(again); again = setTimeout(send, ms); } }, tell = () => { try { W.dispatchEvent(new CustomEvent('olyjournal')); } catch (e) { /* no page */ } };
   const FORGET = /^\s*(?:please )?(?:don['’]?t|do not) (?:write|note|put|log|save) (?:that|this|it)\b/i, OFFREC = /\boff the record\b/i;
   function line(app, say, answer, t) {
@@ -148,4 +148,5 @@
     addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); else if (list().length) later(500); }); addEventListener('online', () => later(500)); if (list().length) later(3000);
   }
   W.OlyJournal = { line, note, forget, send, status, set, connect, allowed, _: { diff, scrub, safe, page, merge, MAP } };
+  if (W.document) W.dispatchEvent(new Event('oly-notes'));                                          // a page that was ready before this script
 })();
