@@ -59,7 +59,7 @@ def claim(now):
                 if s.get("next", 0) > now: why = why or "Trying again soon."; continue
                 ai = (tools.TOOLS.get(s["tool"]) or {}).get("group") == "AI collaboration"
                 if used["calls"] >= lim["calls"] or (ai and used["ai"] >= lim["ai"]) or (lim["usd"] and used["usd"] >= lim["usd"]): why = "Today's limit is reached. It goes on tomorrow, or after you raise the limit."; continue
-                s.update(status="running", since=now, run=secrets.token_hex(4), tries=s["tries"] + 1); _save(m, steps=m["steps"], status="running", why=""); return m, s
+                s.update(status="running", by=s.get("by") or m["agent"], since=now, run=secrets.token_hex(4), tries=s["tries"] + 1); _save(m, steps=m["steps"], status="running", why=""); return m, s
             left = [s["status"] for s in m["steps"] if s["status"] in ("todo", "running", "waiting")]
             if not left:
                 good = [s["status"] == "done" for s in m["steps"]]; st = "done" if all(good) else "partly" if any(good) else "failed"
@@ -77,7 +77,7 @@ def work(clock=time.time):
     """one step from start to finish; False when nothing can run now"""
     got = claim(clock())
     if not got: return False
-    m, s = got; out = tools.call(s["tool"], fill(s["args"], outs(m["id"])), m["agent"], m["id"], s["id"]); now = clock()
+    m, s = got; out = tools.call(s["tool"], fill(s["args"], outs(m["id"])), s["by"], m["id"], s["id"]); now = clock()
     with store.db():
         m = store.get(m["id"])
         if not m: return True
@@ -123,6 +123,29 @@ def do(id, what, to="", note=""):
         m = store.put("mission", new, id=id, by="owner"); store.log(m["agent"], {"handoff": f"{m.get('from', '').upper()} handed over: {m['title']}" + (f" ({note})" if note else "")}.get(what, f"Mission {what}: {m['title']}"), ref=id); return m
 
 
+def go_on(id, plan, agent):
+    """more steps for a mission that is already there: [(tool, args, words)]. The goal, what came out and what is done stay; a finished mission opens again"""
+    with store.db():
+        m = store.get(id)
+        if not m or m["kind"] != "mission": raise tools.Refused("There is no such mission.", "bad_input")
+        if m["status"] == "cancelled": raise tools.Refused("That mission was cancelled. Start a new one.", "bad_input")
+        if agent != m["agent"]: m = do(id, "handoff", agent)
+        n, S = len(m["steps"]), list(m["steps"])
+        for i, (tool, args, words) in enumerate(plan): S.append({**step(f"more{n + i}", tool, args, [S[-1]["id"]], any=not i, say=words), "by": agent})
+        store.log(agent, f"Goes on with: {m['title']}", ref=id); return store.put("mission", {"steps": S, "ended": None, **({} if m["status"] == "paused" else {"status": "queued"})}, id=id, by=agent)
+
+
+def story(m):
+    """what happened, one line per step: who, what came out, and how it stands now"""
+    L = []
+    for s in m["steps"]:
+        o, who = s.get("out") or {}, (s.get("by") or m["agent"]).upper(); t, f = (store.get((o.get(k) or {}).get("id") or "") for k in ("task", "focus")); now = ""
+        if t: now = " It is done." if t["status"] == "done" else " It is still open."
+        if f: left = f["ends"] - time.time(); now = f" {-(-left // 60):.0f} minutes left." if f["status"] == "running" and left > 0 else " It is over."
+        L.append(f"{who}: {o['say'].splitlines()[0]}{now}" if s["status"] == "done" else f"{who}: {(tools.TOOLS.get(s['tool']) or s)['say']}. " + (s.get("why") or {"todo": "Not started yet.", "running": "Running now."}.get(s["status"], "")))
+    return L
+
+
 # ---- the clock: {"every": "day"|"mon".."sun"|"hour", "at": "06:00"} or {"once": epoch}. After a sleep only the latest missed time runs, once.
 def slot(when, now):
     if "once" in when: return when["once"] if when["once"] <= now else None
@@ -152,6 +175,7 @@ def tick(now=None):
     return made
 
 
+ON = threading.Event()                                               # the runner is on: short missions can be waited for
 def forever(stop: threading.Event, hands=3):
     def hand():
         while not stop.is_set():
@@ -163,4 +187,4 @@ def forever(stop: threading.Event, hands=3):
             try: tick()
             except Exception as e: store.log("jarvis", f"The schedule hit a fault: {type(e).__name__}: {e}", level="error")
             stop.wait(20)
-    recover(); T = [threading.Thread(target=f, daemon=True) for f in [hand] * hands + [clock]]; [t.start() for t in T]; return T
+    recover(); ON.set(); T = [threading.Thread(target=f, daemon=True) for f in [hand] * hands + [clock]]; [t.start() for t in T]; return T
