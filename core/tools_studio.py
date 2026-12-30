@@ -88,3 +88,5 @@ def inquiry_add(ctx, site, form, fields):
     k = {a: b for a, b in fields.items() if a in ("name", "email", "phone", "message")}; i = studio.inquiry(site, form, k.pop("name", ""), **k, **{a: b for a, b in fields.items() if a in ("town", "part", "url", "business", "goal", "prefer")}); return {"say": "This form was already here. It is still one." if i["again"] else f"One new request from {i['name']}, given to {i['owner']}.", "inquiry": i}
 @t("project_papers", "Proposal, campaign drafts and the start invoice for a client, all as drafts", "write", {"client": S, **SCOPE}, ["client"])
 def project_papers(ctx, client, scope="real"): r = studio.papers(client, scope); return {"say": f"{many(len(r['drafts']), 'draft')} and one invoice draft. Nothing was sent.", **r}
+@t("studio_sample", "Load the invented clients, to try the call log and the studio", "write", hear=[r"load (?:the )?(?:sample|example|practice) (?:clients?|agency|studio)"])
+def studio_sample(ctx): r = studio.sample(); return {"say": f"Two invented clients are in, with {many(len(r['changes']), 'change')} to decide. They never count as real.", **r}

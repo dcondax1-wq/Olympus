@@ -318,3 +318,16 @@ def library(client, scope="real"):
     """every picture of a client with its rights and each place it is used"""
     pages = [(s, page_of(s)) for s in store.find("site", scope=scope, client=client)]
     return [{**{k: a.get(k, "") for k in ("id", "key", "title", "alt", "rights", "focus")}, "used": [{"site": s["id"], "section": x["id"]} for s, p in pages for x in p["sections"] if x.get("image") == a["key"]]} for a in store.find("asset", scope=scope, client=client, limit=500)]
+
+
+def sample():
+    """the whole Cedar & Co. path with invented people, a repair shop as the second client, and our own page: to look at and to test. Twice is once."""
+    data = json.loads(pathlib.Path(__file__).with_name("sample.json").read_text("utf-8")); rec = {r["ref"]: r for r in data["records"]}; firm, who, call = rec["cedar"]["data"], rec["maya"]["data"], rec["call"]["data"]
+    try:
+        from . import leads; leads.sample()
+    except (ImportError, AttributeError): store.put("company", firm, key=rec["cedar"]["key"], scope="sample", source="sample.json", by="edith")
+    cedar = create(firm["slug"], "garden", "sample"); project(firm["slug"], "sample")
+    first = calls.save(call["note"], call["start"], call["tz"], call["way"], call["outcome"], call["minutes"], who["phone"], who["email"], who["name"], firm["name"], scope="sample", source="sample.json")
+    two = calls.company_for("Lowgear Cycle Repair", "sample", trade="bicycle repair", phone="218-555-0117"); store.put("company", {"stage": "client"}, id=two["id"], by="edith")
+    second = calls.save("Prices: Flat tire $18, Brakes $35, Gears $40, Chain $30, Wheel true $28, Full tune-up $110\nHours: Tuesday to Saturday, 10 to 6\nTurnaround: two days\n\"Half my day is people asking what a flat costs.\"", "2026-12-29T11:00-06:00", "America/Chicago", "in", "estimate", 6, "218-555-0117", "dana@lowgear.example", "Dana Ruiz", "Lowgear Cycle Repair", scope="sample", source="sample")
+    create(two["slug"], "workshop", "sample"); create("agency", "agency", "sample"); return {"site": cedar["id"], "calls": [first["call"]["id"], second["call"]["id"]], "changes": [d["id"] for r in (first, second) for d in r["changes"] if d["status"] == "proposed"]}

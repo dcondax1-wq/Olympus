@@ -91,10 +91,18 @@ def match(phone="", email="", name="", scope="real"):
 def company_for(name, scope, **more):
     slug = slugify(name)
     old = next((c for c in store.find("company", scope=scope, limit=5000) if c["name"].lower() == name.lower() or c.get("slug") == slug), None)
-    return old or store.put("company", {"name": name, "slug": slug, "stage": "prospect", **more}, key=digits(more.get("phone")) or f"{slug}|", scope=scope, source="call", by="edith")
+    if old: return old
+    key = digits(more.get("phone"))  # two businesses can share one number: the second keeps its own record
+    if not key or any(c["key"] == key for c in store.find("company", scope=scope, limit=5000)): key = f"{slug}|"
+    return store.put("company", {"name": name, "slug": slug, "stage": "prospect", **more}, key=key, scope=scope, source="call", by="edith")
 
 
 # ---- one call
+def full(c):
+    """a call another part of EDITH wrote may be thinner than ours: nothing on a screen may break on that"""
+    return {"tz": "", "minutes": None, "way": "in", "phone": "", "outcome": "discovery", "note": "", "maybe": [], "status": "open", "said": [], "facts": {}, "promises": [], "open": [], "src": {}, "next": "", "due": "", "company": "", "contact": "", "lead": "", **c}
+
+
 def save(note, start="", tz="", way="in", outcome="", minutes=None, phone="", email="", person="", company="", contact="", scope="real", source="typed note"):
     """log a call. The same call twice (same client, same start) is one call, one task, one draft; what the owner corrected stays."""
     at = moment(start or now().isoformat(timespec="minutes")); start = at.isoformat(timespec="minutes"); found = {"contact": store.get(contact), "company": None, "maybe": []} if contact else match(phone, email, person, scope)
@@ -107,7 +115,7 @@ def save(note, start="", tz="", way="in", outcome="", minutes=None, phone="", em
     lead = next((x for x in store.linked(firm["id"], "for", "lead")), None) if firm else None
     with store.db():
         key = f"{slug}:{start}" if firm else f"?{digits(phone)}:{start}"; old = next(iter(find(scope, key=key)), None)
-        if old: return {**detail(old["id"]), "again": True}
+        if old and "src" in old: return {**detail(old["id"]), "again": True}
         call = store.put("call", {"company": firm["id"] if firm else "", "contact": c["id"] if c else "", "lead": lead["id"] if lead else "", "start": start, "tz": tz, "minutes": minutes, "way": way, "phone": phone or (c or {}).get("phone", ""),
                                   "outcome": outcome or ("missed" if way == "missed" else "discovery"), "note": note, "maybe": found["maybe"], "recording": "off", "status": "open", **got}, key=key, scope=scope, client=slug, source=source, by="edith")
         for x in (firm, c, lead):
@@ -116,7 +124,7 @@ def save(note, start="", tz="", way="in", outcome="", minutes=None, phone="", em
     return {**detail(call["id"]), "again": False}
 
 
-def find(scope, key): return [r for r in store.find("call", scope=scope, limit=5000) if r["key"] == key]
+def find(scope, key=None): return [full(r) for r in store.find("call", scope=scope, limit=5000) if key is None or r["key"] == key]
 
 
 def _after(call):
@@ -164,7 +172,7 @@ def correct(id, by="owner", **edit):
     """the owner's corrections, saved once: they win over every later import. The note itself cannot be edited."""
     call = store.get(id)
     if not call or call["kind"] != "call": raise Refused("That call is not here.", "bad_input")
-    edit = {k: v for k, v in edit.items() if v is not None}
+    call = full(call); edit = {k: v for k, v in edit.items() if v is not None}
     if "note" in edit: raise Refused("The original note stays as it was written. Correct the facts instead.", "bad_input")
     if edit.get("outcome") and edit["outcome"] not in OUTCOMES: raise Refused(f"The outcome is one of: {', '.join(OUTCOMES)}.", "bad_input")
     if "facts" in edit: edit["facts"] = {k: v for k, v in {**call["facts"], **edit["facts"]}.items() if v not in (None, "", [])}
@@ -179,7 +187,7 @@ def correct(id, by="owner", **edit):
                 for t in store.linked(old["id"], "next", "task"): store.drop(t["id"])
                 store.drop(old["id"])
             for x in (c, firm): store.link(id, x["id"], "about")
-        call = store.put("call", edit, id=id, by=by); _after(call)
+        call = full(store.put("call", edit, id=id, by=by)); _after(call)
     return detail(id)
 
 
@@ -190,7 +198,7 @@ def flags(c, answered=()):
 
 def rows(scope="real", q="", only="", client=None):
     """the log, newest call first. `q`: every word must be somewhere in the call, the person, the company, the date, the outcome or the next step"""
-    calls = sorted(store.find("call", scope=scope, client=client, limit=5000), key=lambda c: moment(c["start"]), reverse=True); out = []; later = {}
+    calls = sorted((c for c in find(scope) if client is None or c["client"] == client), key=lambda c: moment(c["start"]), reverse=True); out = []; later = {}
     for c in calls:                                                          # newest first: a missed call is answered when a later call with the same person was not missed
         firm, p = store.get(c["company"]) or {}, store.get(c["contact"]) or {}; k = c["client"] or digits(c.get("phone")); fl = flags(c, {c["id"]} if later.get(k) else ()); later[k] = later.get(k) or c["way"] != "missed" and c["outcome"] not in ("missed", "voicemail")
         r = {"id": c["id"], "who": p.get("name") or c.get("phone") or "Unknown caller", "company": firm.get("name", ""), "start": c["start"], "tz": c["tz"], "way": c["way"], "outcome": c["outcome"], "next": c["next"], "due": c["due"], "flags": fl, "scope": c["scope"], "status": c["status"]}
@@ -202,7 +210,7 @@ def rows(scope="real", q="", only="", client=None):
 def detail(id):
     c = store.get(id)
     if not c or c["kind"] != "call": raise Refused("That call is not here.", "bad_input")
-    near = store.linked(id); by = lambda k: [r for r in near if r["kind"] == k]
+    c = full(c); near = store.linked(id); by = lambda k: [r for r in near if r["kind"] == k]
     site = next(iter(store.find("site", scope=c["scope"], client=c["client"], limit=1)), None) if c["client"] else None
     return {"call": c, "company": store.get(c["company"]), "contact": store.get(c["contact"]), "tasks": by("task"), "drafts": by("draft"), "changes": by("decision"), "site": site and site["id"], "when": clock(c["start"], c["tz"])}
 
@@ -219,7 +227,7 @@ def briefing(company):
     """read this before you dial: the last talk, what is still promised, what changed on the site, the quote, three questions"""
     firm = store.get(company)
     if not firm or firm["kind"] != "company": raise Refused("That company is not here.", "bad_input")
-    s, slug = firm["scope"], firm["slug"]; log = [store.get(r["id"]) for r in rows(s, client=slug)]; brief = client_brief(slug, s) or {}; have = set(brief.get("facts", {})) | {k for c in log for k in c["facts"]}
+    s, slug = firm["scope"], firm["slug"]; log = [full(store.get(r["id"])) for r in rows(s, client=slug)]; brief = client_brief(slug, s) or {}; have = set(brief.get("facts", {})) | {k for c in log for k in c["facts"]}
     ask = [q for c in log for q in c["open"]] + [q for k, q in (("areas", "Which towns do you work in?"), ("action", "What should a visitor do first: call, book or ask for a visit?"), ("hours", "When are you open?"), ("offer", "What do you want more of?"), ("budget", "What budget did you have in mind?"), ("decider", "Who else decides on this?")) if k not in have]
     return {"company": firm, "last": log[0] if log else None, "owed": [t for t in store.find("task", scope=s, client=slug, status="open")], "pages": [{"title": p["title"], "note": p.get("note", ""), "at": p["at"]} for p in store.find("page", scope=s, client=slug, limit=3)],
             "quote": next((d for d in store.find("project", scope=s, client=slug, limit=1)), None), "ask": list(dict.fromkeys(ask))[:3]}
@@ -244,7 +252,7 @@ def merge(keep, other, go=False):
 
 def questions(scope="real"):
     """what callers and visitors keep asking, counted, with the calls behind every number"""
-    calls = store.find("call", scope=scope, limit=5000); asked = store.find("inquiry", scope=scope, limit=5000); out = []
+    calls = find(scope); asked = store.find("inquiry", scope=scope, limit=5000); out = []
     for t, pat in TOPICS.items():
         hit = [{"id": r["id"], "words": w, "at": r.get("start") or r["made"], "client": r["client"]} for r in calls + asked for w in [next((x for x in [*r.get("said", []), *r.get("open", []), r.get("message", "")] if re.search(pat, x or "", re.I)), "")] if w]
         if hit: out.append({"question": t, "times": len(hit), "of": len(calls) + len(asked), "from": hit})
