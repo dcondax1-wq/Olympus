@@ -69,6 +69,12 @@ class Mind(unittest.TestCase):
         P = tools_sim.plans(); self.assertEqual((3000, 2000), (P["Builder 50K"]["target"], P["Builder 50K"]["room"])); self.assertEqual({"Builder 50K": 91.8, "Builder 25K": 63}, {k: P[k]["price"] for k in ("Builder 50K", "Builder 25K")})
         lo, hi = (run("sim_account", win=w)["odds"]["Passes"] for w in (30, 65)); self.assertLess(lo, hi); self.assertIn("not a size to use", run("sim_account")["say"])
         r = run("sim_account", win=1, risk=1000, days=20); self.assertGreater(r["odds"]["Fails"], .99)
+    def test_spoken_money_and_dates(self):
+        for q in ("simulate saving 400 dollars a month for 2 years", "simulate saving $400 a month for 2 years", "simulate saving 0.4k dollars a month for 2 years"): self.assertEqual(("sim_money", {"months": 24, "income": 400}), tools_sim.from_words(q), q)
+        self.assertEqual(4000, tools_sim.from_words("simulate a 4,000 dollar debt at 24 percent and paying 250 bucks a month")[1]["debt"])
+        for q in ("When is the next Fed meeting?", "when does the stock market open", "how much is a Mac mini", "what's the latest on bitcoin"): self.assertTrue(brain.WEB.search(q), q)
+        for q in ("why is the sky blue", "when I was young I liked math", "what is a fair price for a haircut business plan"): self.assertFalse(brain.WEB.search(q), q)
+
     def test_words_it_should_leave_alone(self):
         for q in ("what is the capital of France", "what if I moved to 2 bedrooms"): self.assertIsNone(tools_sim.from_words(q), q)
         self.assertFalse(run("simulate", about="simulate my life")["ok"]); self.assertFalse(run("sim_money", start=float("nan"))["ok"])
