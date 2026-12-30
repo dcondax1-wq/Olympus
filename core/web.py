@@ -18,10 +18,33 @@ def public(u):
     if store.meta("offline"): raise Refused("You are working offline, so I open no page. Say go online again.", "stopped")
     p = urllib.parse.urlsplit(u)
     if p.scheme not in ("http", "https") or not p.hostname or p.username or p.port not in (None, 80, 443): raise Refused(f"{u[:80]} is not a public web address.", "bad_input")
-    try: ips = {i[4][0] for i in socket.getaddrinfo(p.hostname, None)}
-    except OSError: return u                            # behind a proxy or offline: the request itself says so
-    if any(not ipaddress.ip_address(i.split("%")[0]).is_global for i in ips): raise Refused(f"{p.hostname} is inside a private network. I only read public pages.", "denied")
+    try: outside(p.hostname)
+    except OSError: pass                                # behind a proxy or offline: the request itself says so
     return u
+def outside(host, port=None):
+    """the addresses of this name, all of them out on the internet"""
+    ips = list(dict.fromkeys(i[4][0] for i in socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)))
+    if any(not ipaddress.ip_address(i.split("%")[0]).is_global for i in ips): raise Refused(f"{host} is inside a private network. I only read public pages.", "denied")
+    return ips
+def dial(to, timeout=None, source=None):
+    """a line to the very address that was looked at: a name that answers differently the second time gains nothing. The page still gets its own name, and so does the lock (TLS)"""
+    bad = None
+    for ip in outside(*to):
+        try: return socket.create_connection((ip, to[1]), timeout, source)
+        except OSError as e: bad = e
+    raise bad or OSError("no address")
+def opener():
+    """what opens every page he or an AI names: each step of a redirect is looked at again, and dialled where it was looked at. Through a proxy the proxy finds the page"""
+    import http.client as H
+    def near(kind):
+        class Line(kind):
+            def __init__(self, *a, **k): super().__init__(*a, **k); self._create_connection = dial
+        return Line
+    class Plain(urllib.request.HTTPHandler):
+        def http_open(self, r): return self.do_open(H.HTTPConnection if r.has_proxy() else near(H.HTTPConnection), r)
+    class Locked(urllib.request.HTTPSHandler):
+        def https_open(self, r): return self.do_open(H.HTTPSConnection if r.has_proxy() or r._tunnel_host else near(H.HTTPSConnection), r, context=self._context)
+    return urllib.request.build_opener(_Go, Plain, Locked)
 class _Go(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, new): public(new); return super().redirect_request(req, fp, code, msg, headers, new)
 
@@ -35,7 +58,7 @@ def get(u, wait=20):
     elif store.meta("offline"): raise Refused("You are working offline, so I open no page. Say go online again.", "stopped")
     r = urllib.request.Request(u, headers={"User-Agent": AGENT, "Accept": "text/html,application/xhtml+xml,image/*;q=0.8,*/*;q=0.5"})
     try:
-        with (urllib.request.urlopen if brain.phone else urllib.request.build_opener(_Go).open)(r, timeout=wait) as f: return {"url": f.geturl(), "status": f.status, "type": f.headers.get_content_type(), "body": f.read(MAX), "modified": f.headers.get("Last-Modified", ""), "at": time.time()}
+        with (urllib.request.urlopen if brain.phone else opener().open)(r, timeout=wait) as f: return {"url": f.geturl(), "status": f.status, "type": f.headers.get_content_type(), "body": f.read(MAX), "modified": f.headers.get("Last-Modified", ""), "at": time.time()}
     except urllib.error.HTTPError as e: return {"url": u, "status": e.code, "type": "", "body": b"", "modified": "", "at": time.time()}
     except (OSError, ValueError) as e: raise Refused(f"{called(u)} did not answer" + (" in time." if isinstance(e, TimeoutError) or "timed out" in str(e) else ". The internet may be away; try again in a minute." if brain.phone else "."), "no_connection") from None
 

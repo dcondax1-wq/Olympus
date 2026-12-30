@@ -517,7 +517,7 @@ def draft_recover(ctx, what="", take=False):
 
 def fetch(url, frm=0, tag=""):
     """the bytes of a public address from a place on: (status, total or None, tag, chunks)"""
-    web.public(url); h = {"User-Agent": web.AGENT, **({"Range": f"bytes={frm}-", **({"If-Range": tag} if tag else {})} if frm else {})}; o = urllib.request.build_opener(web._Go())
+    web.public(url); h = {"User-Agent": web.AGENT, **({"Range": f"bytes={frm}-", **({"If-Range": tag} if tag else {})} if frm else {})}; o = web.opener()
     try: r = o.open(urllib.request.Request(url, headers=h), timeout=30)
     except urllib.error.HTTPError as e: raise Refused(f"The other side says {e.code}.", "failed") from None
     n = r.headers.get("Content-Length"); return r.status, (int(n) + (frm if r.status == 206 else 0)) if n else None, r.headers.get("ETag") or r.headers.get("Last-Modified") or "", iter(lambda: r.read(1 << 16), b"")
