@@ -307,6 +307,7 @@ def route(agent, text):
         if last.get("plan"): return run(name, args, agent)
         out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
     if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,120})$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"]}, agent)      # a routine by its own name
+    if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,80}?)(?: routine)? for (?:the )?(.{2,60}?)(?: with (.+))?$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"], "project": m[2], **({"values": m[3]} if m[3] else {})}, agent)      # the same for somebody else
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
