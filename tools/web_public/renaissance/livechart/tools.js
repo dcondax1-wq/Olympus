@@ -1063,20 +1063,18 @@ window.ASK_DATA={"v":1,"since":"2021","size":{"ny":[0.061,0.306,0.371,0.41,0.438
   function follower(cb) { let id = '', t = 0, m = null; return (v) => { const now = { said: v.S.said, bar: v.S.said ? v.S.said.t : 0, atlas: v.S.atlas, key: v.S.atlas.state + (v.S.atlas.raw && v.S.atlas.raw.uid || ''), last: v.S.last, levels: v.S.levels, say: v.say, done: v.S.trades.filter((q) => q.out <= v.T), T: v.T }, dt = v.T - t, ok = m && id === v.id && dt > 0 && dt < 420 && !v.fast; id = v.id; t = v.T; if (ok) cb(m, now, v); m = now; }; }
 
   /* ================================================================ 7 Talk */
-  const S = window.speechSynthesis, talk = { voice: null, wait: null, on: false, log: [] };
-  const GOOD = [/samantha/i, /\bava\b/i, /allison/i, /\bzoe\b/i, /susan/i, /aria/i, /jenny/i, /google us english/i, /daniel/i, /karen/i];
-  function pick() { if (!S) return null; const V = S.getVoices().filter((q) => /^en/i.test(q.lang)); for (const r of GOOD) { const f = V.filter((q) => r.test(q.name)).sort((a, b) => /premium|enhanced|natural/i.test(b.name) - /premium|enhanced|natural/i.test(a.name))[0]; if (f) return f; } return V.find((q) => /us/i.test(q.lang) && q.default) || V.find((q) => /us/i.test(q.lang)) || V[0] || null; }
+  let V = null; const talk = { wait: null, busy: false, on: false, log: [] }, voice = () => (V ? Promise.resolve(V) : import(new URL('../jarvis/say.js', document.baseURI).href).then((m) => (V = m)));        // his one voice
   /** one sentence at a time: a newer one waits for the end of this one, an older waiting one is dropped */
   function speak(s) {
-    if (!S || !talk.on) return; if (talk.busy) { talk.wait = s; return; } const u = new SpeechSynthesisUtterance(s.replace(/\u2212/g, 'minus ')); talk.voice = talk.voice || pick(); if (talk.voice) u.voice = talk.voice; u.lang = talk.voice ? talk.voice.lang : 'en-US'; u.rate = .98; u.pitch = .95; u.volume = .9; talk.busy = u; talk.log.push(s); if (talk.log.length > 40) talk.log.shift();
-    const next = () => { if (talk.busy !== u) return; clearTimeout(talk.guard); talk.busy = null; const w = talk.wait; talk.wait = null; if (w) speak(w); }; u.onend = u.onerror = next; talk.guard = setTimeout(next, 2500 + s.length * 110); S.speak(u);
+    if (!talk.on) return; if (talk.busy) { talk.wait = s; return; } talk.busy = true; talk.log.push(s); if (talk.log.length > 40) talk.log.shift();
+    voice().then((m) => m.say(s, { force: true, quiet: true }).done, () => ({ why: 'silent' })).then((r) => { talk.busy = false; const w = talk.wait; talk.wait = null; if (w && r.why !== 'stop') speak(w); });
   }
-  const hush = () => { talk.wait = null; talk.busy = null; clearTimeout(talk.guard); if (S) S.cancel(); };
+  const hush = () => { talk.wait = null; if (V && talk.busy) V.stop(); };
   const spoken = (l) => l.text.replace(/, [\d.]+ times the usual size/, '').replace(/: (up|down) /, ', $1 ');
   const listen = follower((was, now) => { const out = []; if (now.bar > was.bar && now.said) out.push(spoken(now.said)); if (now.key !== was.key && /^(on|won|lost|ready|dropped|touched)$/.test(now.atlas.state)) out.push(/ATLAS/.test(now.atlas.answer) ? now.atlas.answer : 'ATLAS: ' + now.atlas.answer); if (out.length) speak(out.join(' ')); });
   T.add({ group: 'work', id: 'talk', name: 'Talk', kind: 'switch', set(on, v) {
-      talk.on = on; if (!on) return hush(); if (!S) return; talk.voice = pick(); if (S.onvoiceschanged === null) S.onvoiceschanged = () => { talk.voice = pick(); };
-      const act = navigator.userActivation; if (!v.still && (!act || act.isActive)) speak('I will read every finished candle.'); else { const f = () => { removeEventListener('pointerup', f, true); if (talk.on && S) S.speak(new SpeechSynthesisUtterance('')); }; addEventListener('pointerup', f, true); }        // a phone lets a page speak only after a touch
+      talk.on = on; if (!on) return hush(); if (V) V.unlock(); voice().then((m) => m.unlock(), () => null);
+      const act = navigator.userActivation; if (!v.still && (!act || act.isActive)) speak('I will read every finished candle.'); else { const f = () => { removeEventListener('pointerup', f, true); if (talk.on && V) V.unlock(); }; addEventListener('pointerup', f, true); }        // a phone lets a page speak only after a touch
     }, tick(v) { if (v.fast) { if (talk.busy || talk.wait) hush(); } listen(v); } });
 
   /* ================================================================ 8 Alerts */

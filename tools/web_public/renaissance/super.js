@@ -3,6 +3,7 @@
  *   the picture on the right = every ZEUS Brain note and its links (kgraph.json, the public brain); the notes that go with an answer light up
  *   Connect my Obsidian      = his own vault, read only on this device (../jarvis/vault-link.js); Save = the answer goes into his vault
  * The hall behind it is super-gl.js (window.HALL). Nothing private leaves the device from here. No number is typed in this file. Test: tests/test_jarvis_super.cjs */
+import * as V from '../jarvis/say.js';
 const $ = (id) => document.getElementById(id), B = document.body, HALL = window.HALL || { set() {}, word() {}, kick() {}, boot() {}, lift() {} };
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const wide = () => matchMedia('(min-width:1021px)').matches, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,14 +35,11 @@ function print(text, done) {
 }
 $('out').addEventListener('click', (e) => { if (e.target.closest('a,button') || !last || $('a0').classList.contains('done')) return; pr++; const t = last.text; $('a0').textContent = ''; t.split('\n').forEach((x, i) => { if (x.trim()) $('a0').append(el('span', i ? 'ln' : 'lead', x)); }); $('a0').classList.add('done'); });
 
-/* ------------------------------------------------------------------ the voice (the owner's picked voice, this device's own) */
-let spP = null, said = null; const speaker = () => { if (!spP) spP = import('../jarvis/tts.js').then((T) => T.createSpeaker({})).catch(() => null); return spP; };
-const voiceOn = () => get('jarvis.speak') !== 'off';
-function hush() { try { if (said && said.cancel) said.cancel(); } catch (_) { /* done */ } said = null; try { speechSynthesis.cancel(); } catch (_) { /* none */ } }
+/* ------------------------------------------------------------------ the voice: ../jarvis/say.js, the same everywhere */
+const voiceOn = V.isOn, hush = V.stop;
 function say(text, my) {
-  if (!voiceOn() || !text || !window.speechSynthesis || !B.dataset.awake) { setTimeout(() => { if (my === seq) set('idle'); }, 1400); return; }
-  const end = () => { if (my === seq && !(talk && talk.live)) set('idle'); };
-  speaker().then((s) => { if (my !== seq) return; if (!s) { end(); return; } said = s.speak(String(text).slice(0, 600), { onend: end, onstall: end, onboundary: () => HALL.word() }); });
+  if (!voiceOn() || !text || !B.dataset.awake) { setTimeout(() => { if (my === seq) set('idle'); }, 1400); return; }
+  V.say(String(text), { onword: () => HALL.word(), onend: () => { if (my === seq && !(talk && talk.live)) set('idle'); } });
 }
 function vbtn() { const on = voiceOn(); $('voice').setAttribute('aria-pressed', String(on)); $('voice').textContent = on ? 'Voice on' : 'Voice off'; }
 $('voice').addEventListener('click', () => { put('jarvis.speak', voiceOn() ? 'off' : 'on'); if (!voiceOn()) hush(); vbtn(); }); vbtn();
@@ -82,7 +80,7 @@ const keyOf = () => { try { const v = JSON.parse(get('jarvis.smart') || '{}'); r
 const PH = { starting: 'listening', listening: 'listening', hearing: 'listening', thinking: 'thinking', speaking: 'speaking' };
 function mic() {
   wake(); hush(); if (!VM || !VE) { hint('One moment, the ears are loading. Tap Talk again.'); ears(); return; }
-  if (!talk) { const talker = VE.createTalker({ engines: VE.createVoiceEngines({ keys: keyOf }) }); talk = { live: false, c: VM.createConversation({ talker, hearing: VE.createHearing({ keys: keyOf }), wavOf: VE.wavOf, createLevels: VE.createLevels, createMic: VE.createMic, answer: (t) => ask(t, { voice: true, talk: true }).then((r) => ({ text: (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && r.control === 'stop') })) }) }; }
+  if (!talk) { talk = { live: false, c: VM.createConversation({ talker: VE.createTalker(), pickDevice: VE.pickDevice, hearing: VE.createHearing({ keys: keyOf }), wavOf: VE.wavOf, createLevels: VE.createLevels, createMic: VE.createMic, answer: (t) => ask(t, { voice: true, talk: true }).then((r) => ({ text: (r && (r.say || r.text)) || '', private: !!(r && r.private), end: !!(r && r.control === 'stop') })) }) }; }
   talk.c.tap();
 }
 $('mic').addEventListener('click', mic);
@@ -153,7 +151,7 @@ function vstate() {
   $('gh').hidden = s.on || s.canFolder; b.hidden = !(s.needsClick || s.on || s.canFolder); b.textContent = s.on ? 'Disconnect my Obsidian' : s.needsClick ? 'Open my Obsidian again' : 'Connect my Obsidian';
   $('obsM').textContent = s.error ? s.error : s.on ? `Connected to ${s.name || 'your vault'}. Your notes stay on this device.` : s.canFolder ? 'Pick your vault folder once. Your notes stay on this computer.' : 'Save sends an answer to the Obsidian app on this phone.'; count();
 }
-import('../jarvis/vault-link.js?v=3').then(async (V) => { await brain(); try { if (J()) await J().ready; } catch (_) { /* the page's own link then */ } vault = (J() && J().vault) || V.createVaultLink({}); if (vault.onChange) vault.onChange(vstate); await vault.ready; vstate(); }).catch(() => { $('obsM').textContent = ''; });
+import('../jarvis/vault-link.js?v=3').then(async (K) => { await brain(); try { if (J()) await J().ready; } catch (_) { /* the page's own link then */ } vault = (J() && J().vault) || K.createVaultLink({}); if (vault.onChange) vault.onChange(vstate); await vault.ready; vstate(); }).catch(() => { $('obsM').textContent = ''; });
 $('link').addEventListener('click', async () => { if (!vault) return; const s = vault.status(); $('obsM').textContent = s.on ? '' : 'Reading your notes...'; try { if (s.on) await vault.disconnect(); else if (s.needsClick) await vault.resume(); else await vault.connectFolder(); } catch (e) { $('obsM').textContent = e && e.name === 'AbortError' ? 'No folder picked.' : 'That folder did not open. Try again.'; return; } vstate(); });
 $('gh').addEventListener('submit', async (e) => { e.preventDefault(); const k = $('ghK').value.trim(); $('ghK').value = ''; if (!vault || !k) { $('obsM').textContent = 'Paste the key first.'; return; } $('obsM').textContent = 'Reading your notes...'; try { await vault.connectGitHub({ repo: $('ghR').value.trim(), token: k }); } catch (_) { /* its status says why */ } vstate(); });
 $('save').addEventListener('click', async () => { if (!last || !vault) return; const r = await vault.save({ title: last.q, text: last.text }); if (r && r.ok) { $('obsM').textContent = `Saved to ${r.path}.`; HALL.kick(); return; } if (r && r.uri) { $('obsM').textContent = 'Opening Obsidian to save it.'; location.href = r.uri; return; } $('obsM').textContent = (r && r.error) || 'It did not save.'; });
@@ -165,7 +163,7 @@ $('full').hidden = !canFS; $('full').addEventListener('click', () => full(!FS())
 addEventListener('keydown', (e) => { if (e.target.closest && e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return; if (B.classList.contains('off')) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); start(true); } return; } if (e.key === 'f' || e.key === 'F') full(!FS()); else if (e.key === ' ' && e.target === B) { e.preventDefault(); mic(); } else if (e.key.length === 1 && e.target === B) $('q').focus(); });
 function sheet(id) { [['sys', 'bSys'], ['obs', 'bObs']].forEach(([p, b]) => { const on = p === id && !$(p).classList.contains('on'); $(p).classList.toggle('on', on); $(b).setAttribute('aria-expanded', String(on)); }); B.classList.toggle('sheet', !!document.querySelector('.pan.on')); }
 $('bSys').addEventListener('click', () => sheet('sys')); $('bObs').addEventListener('click', () => sheet('obs')); document.querySelector('.mid').addEventListener('click', () => sheet(null));
-function wake() { if (B.dataset.awake) return; B.dataset.awake = '1'; speaker().then((s) => { try { if (s && s.prime && voiceOn()) s.prime(); } catch (_) { /* no voice */ } }); }
+function wake() { if (B.dataset.awake) return; B.dataset.awake = '1'; if (voiceOn()) V.unlock(); }
 let on = false;
 function start(tap) {
   if (on) return; on = true; if (tap) { wake(); if (wide() && canFS) full(true); } HALL.boot(0); HALL.boot(1); HALL.kick(); ears(); brain().then(() => { if (window.__superReady) return; window.__superReady = true; const q = new URLSearchParams(location.search).get('ask') || new URLSearchParams(location.search).get('q'); if (q) { history.replaceState(null, '', location.pathname); ask(q); } });
@@ -177,7 +175,7 @@ const p0 = new URLSearchParams(location.search), touch = !wide() || !canFS; if (
 function show(q, text) { const my = ++seq; hush(); $('out').hidden = false; $('q0').textContent = '> ' + q; $('from').hidden = $('acts').hidden = true; last = { q, text, r: {} }; set('speaking'); HALL.kick(); if (window.SUPERWALL) window.SUPERWALL.answered(q, { text }, true); print(text, () => { if (my === seq) set('idle'); }); }
 /** say one thing and wait for the end of it (the walk through the screens): true = said (or, with the voice off, time enough to read it), false = something else began */
 async function speak(text) {
-  const my = ++seq; hush(); set('speaking'); $('live').textContent = text; const read = () => new Promise((r) => setTimeout(r, 1800 + text.length * 48)), s = voiceOn() && window.speechSynthesis && B.dataset.awake ? await speaker() : null; if (my !== seq) return false;
-  if (s) await Promise.race([new Promise((r) => { said = s.speak(text.slice(0, 600), { onend: r, onstall: () => read().then(r), onboundary: () => HALL.word() }); }), new Promise((r) => setTimeout(r, 9000 + text.length * 110))]); else await read(); if (my !== seq) return false; set('idle'); return true;
+  const my = ++seq; hush(); set('speaking'); $('live').textContent = text; const read = () => new Promise((r) => setTimeout(r, 1800 + text.length * 48)), on = voiceOn() && B.dataset.awake;
+  const r = on ? await V.say(text, { quiet: true, onword: () => HALL.word() }).done : null; if (my !== seq) return false; if (!r || r.why !== 'end') await read(); if (my !== seq) return false; set('idle'); return true;
 }
 window.SUPER = { speak, ask, set, start, wake, full, show, data: () => ({ M, five }), quiet: () => { seq++; hush(); set('idle'); }, status: () => ({ state, ready: !!window.__superReady, notes: G ? G.N.length : 0, lit: lit.size, vault: vault ? vault.status() : null }) };

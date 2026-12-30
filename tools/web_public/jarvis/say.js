@@ -15,7 +15,7 @@
 // Never the phone's compact robot voice: then the words stay on the screen. Everything is made on the device: no word he hears is sent anywhere.
 import { speechText } from './speech-text.js';
 import { shaper, loud, RATE } from './say-dsp.js';
-import { VOICES, DEFAULT, BIG, CACHE, has } from './voices/voices.js';
+import { VOICES, DEFAULT, BIG, CACHE, has, voiceOf } from './voices/voices.js';
 
 const win = typeof window !== 'undefined' ? window : globalThis, KEY = 'jarvis.say', LOG = 'jarvis.say.device', OFF = 'jarvis.speak';
 const safe = (f, d) => { try { return f(); } catch (e) { return d; } }, read = (k) => safe(() => JSON.parse(localStorage.getItem(k)) || {}, {}), keep = (k, v) => safe(() => localStorage.setItem(k, JSON.stringify(v)));
@@ -45,7 +45,7 @@ export const allSentences = (t) => { const f = sentenceFeed(); return f.push(t).
 const breaths = (s) => { const l = []; while (s.length > 240) { const h = s.slice(0, 220), i = Math.max(h.lastIndexOf(', '), h.lastIndexOf('; '), h.lastIndexOf(': ')), k = i > 60 ? i + 1 : h.lastIndexOf(' ') > 0 ? h.lastIndexOf(' ') : 220; l.push(s.slice(0, k)); s = s.slice(k).trim(); } return l.concat(s); };
 
 // ---------------------------------------------------------------- what he picked
-export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '' }; }
+export function settings() { const s = read(KEY); return { voice: VOICES[s.voice] ? s.voice : DEFAULT, speed: Math.max(0.75, Math.min(1.35, +s.speed || 1)), vol: s.vol > 0 && s.vol < 1 ? +s.vol : 1, sounds: s.sounds !== false, out: s.out || '', mic: s.mic || '' }; }
 export function set(x) { keep(KEY, { ...settings(), ...x }); if (x.voice) { for (const w of ['small', 'big']) if (eng[w].on) load(w); } if (x.out !== undefined) route(); if (gain) gain.gain.value = 1.25 * settings().vol; if (job && x.speed) job.speed(settings().speed); tell('jarvis:say', settings()); }
 export const isOn = () => safe(() => localStorage.getItem(OFF) !== 'off', true);
 
@@ -61,6 +61,7 @@ function load(what) {
   const e = eng[what], voice = settings().voice;
   if (e.p && e.voice === voice) return e.p;
   e.voice = voice; e.on = false; e.no = '';
+  if (navigator.webdriver && !win.__humming) { e.no = 'test'; return (e.p = Promise.resolve(false)); }          // our own browser tests never start the real voice by opening a page; tests/fixtures/humming_voice.js stands in
   if (!e.w) {
     e.w = safe(() => new Worker(new URL('./say-worker.js', import.meta.url), { type: 'module', name: 'voice-' + what }), null);
     if (!e.w) { e.no = 'old'; return (e.p = Promise.resolve(false)); }
@@ -105,9 +106,9 @@ async function size() {
   return s.on ? 'small' : '';
 }
 /** one sentence, made here. onpiece(24 kHz sound) as it comes -> { done: Promise<bool>, stop } */
-function make(what, text, onpiece) {
+function make(what, text, onpiece, voice) {
   const id = ++nr, e = eng[what]; let end; const done = new Promise((ok) => { end = ok; });
-  orders.set(id, { what, piece: onpiece, end }); e.w.postMessage({ t: 'say', id, voice: e.voice, text });
+  orders.set(id, { what, piece: onpiece, end }); e.w.postMessage({ t: 'say', id, voice: voice || e.voice, text });
   return { what, done, stop() { if (orders.delete(id)) { e.w.postMessage({ t: 'stop', id }); end(false); } } };
 }
 
@@ -181,12 +182,12 @@ function reply(input, o) {
     let what = null;
     for (let i = 0; ; i++) {
       await until(() => L[i] || done); if (over || !L[i]) break;
-      const l = L[i]; if (l.lead) continue; const k = settings().voice + '|' + bare(l.say); let x = (o.voice || !made.has(k)) ? await clip(l.show, o.voice) : made.get(k); if (over) return;
+      const l = L[i]; if (l.lead) continue; const v = o.voice || settings().voice, k = v + '|' + bare(l.say); let x = made.get(k) || await clip(l.show, v); if (over) return;
       if (!x) {
         if (what === null || !what) what = await size(); if (over) return;
         if (!what) { full = true; poke(); await until(() => !on || now() >= end - 0.01); if (!over) await phone(i); return; }
-        l.depth = what === 'small' ? VOICES[eng.small.voice].depth : 1; const all = [];
-        used = what; order = make(what, l.say, (p) => { all.push(p); piece(l, p); }); order.i = i; const ok = await order.done; order = null; if (over) return;
+        l.depth = what === 'small' ? voiceOf(v).depth : 1; const all = [];
+        used = what; order = make(what, l.say, (p) => { all.push(p); piece(l, p); }, o.voice); order.i = i; const ok = await order.done; order = null; if (over) return;
         if (!ok && !l.n) { if (what === 'big') { eng.big.pace = 9; what = 'small'; i--; continue; } what = ''; full = true; await phone(i); return; }
         if (ok && !l.priv && l.n < 12 * RATE && (l.depth || 1) === 1) { const y = new Float32Array(l.n); let a = 0; for (const p of all) { y.set(p, a); a += p.length; } remember(k, y); }
       } else piece(l, x);
