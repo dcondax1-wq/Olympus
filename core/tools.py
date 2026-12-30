@@ -26,10 +26,13 @@ def tool(name, say, group, level="read", params=None, ready=None, need=(), hear=
     return wrap
 
 
+BROKEN = {}                                              # tool files that could not start on this computer, and why (shown in /api/status)
 def load():
     from . import __path__ as here
     for m in pkgutil.iter_modules(here):
-        if m.name.startswith("tools_"): importlib.import_module(f"{__package__}.{m.name}")
+        if not m.name.startswith("tools_"): continue
+        try: importlib.import_module(f"{__package__}.{m.name}"); BROKEN.pop(m.name, None)
+        except Exception as e: BROKEN[m.name] = f"{type(e).__name__}: {e}"        # one part that cannot start here must never stop the rest
     return TOOLS
 
 

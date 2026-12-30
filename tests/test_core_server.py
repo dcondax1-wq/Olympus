@@ -10,7 +10,7 @@ def y_move(ctx): MOVED.append(1); return {"say": "moved"}
 
 class Web(unittest.TestCase):
     @classmethod
-    def setUpClass(c): c.s = server.serve(0); c.u = f"http://127.0.0.1:{c.s.server_address[1]}"; threading.Thread(target=c.s.serve_forever, daemon=True).start()
+    def setUpClass(c): [store.purge(a["id"]) for a in store.find("approval", limit=500)]; c.s = server.serve(0); c.u = f"http://127.0.0.1:{c.s.server_address[1]}"; threading.Thread(target=c.s.serve_forever, daemon=True).start()
     @classmethod
     def tearDownClass(c): c.s.halt.set(); c.s.shutdown(); c.s.server_close()
     def ask(self, path, body=None, raw=False, **h):
