@@ -16,7 +16,7 @@ const HALF = 0.468, GLASS = 0.66, RIDGE = 2.3;
 let CAM = PHONE, IW = 402, IH = 620, COLS = 78, REACH = 25, WIDE = false;
 /** the wide hero, in CSS px: pins of about w/150, the ridge from 36 px to 36 px before the edges, in the lower part of the picture */
 export function geoOf(w, h) {
-  const pin = Math.min(13, Math.max(6.6, w / 150)), focal = pin * 175.33, top = Math.max(236, h * 0.42), low = h - 92, tall = (low - top) / pin / 0.777;
+  const pin = Math.min(13, Math.max(6.6, w / 150)), focal = pin * 175.33, top = Math.max(292, h * 0.5), low = h - 88, tall = (low - top) / pin / 0.777;
   return { cam: { p: [0, 135, -112], r: [1, 0, 0], u: [0, 0.6296, 0.7769], f: [0, -0.7769, 0.6296], focal, cx: w / 2, cy: (top + low) / 2 }, w, h, cols: Math.floor((w - 84) / pin / 1.05), reach: Math.max(8, tall / 2) };
 }
 function shape() {      // true when the picture must be drawn again for another width
