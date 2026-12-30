@@ -54,7 +54,7 @@ export function mount(room, OS) {
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
   /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
-  let due = false; const join = () => { clearTimeout(soon); due = false; return import('./today.js?v=2').then((m) => m.sync(OS)).catch(() => { /* the next answer joins them */ }); };
+  let due = false; const join = () => { clearTimeout(soon); due = false; return import('./today.js?v=2').then((m) => m.sync(OS)).then((r) => { if (r && r.ok && (r.change.length || r.remove.length)) dispatchEvent(new Event('ren:data')); return r; }).catch(() => { /* the next answer joins them */ }); };
   const lists = (ms) => { clearTimeout(soon); due = true; soon = setTimeout(join, ms); };
   lists(300); if (OS.phone) setTimeout(() => import('./paper.js?v=2').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
