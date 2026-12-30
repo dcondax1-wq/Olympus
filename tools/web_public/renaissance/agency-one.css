@@ -53,6 +53,17 @@ html[data-scheme="light"] .a1-hero { background: linear-gradient(to bottom, #A9C
 .a1-note a { color: var(--hs-acc); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
 .a1-note button { flex: none; min-height: 44px; padding: 0 0 0 12px; border: 0; background: none; color: var(--hs-acc); font: 600 15px/1 var(--hs-font); }
 
+/* ---------- the emails first, the calls behind a quiet row (12-30) ---------- */
+.a1[data-mode="mail"] .a1-c, .a1[data-mode="calls"] .a1-m { display: none !important; }
+.a1-acts.a1-m { grid-template-columns: 1fr; } .a1-acts.a1-m .hs-btn { min-width: 0; } .a1-acts.a1-m .a1-turn { min-height: 48px; border-radius: 24px; }
+p.a1-foot2 { margin: 0 !important; justify-content: flex-start; color: var(--hs-ink); font-weight: 500; }
+.a1[data-mode="mail"] .a1-why { min-height: 0; text-wrap: balance; }
+.a1-mail { scroll-margin-top: 20px; } #a1-needs { margin-top: 10px; } .a1-how2 { margin-top: 40px; scroll-margin-top: 24px; } @media (min-width: 1000px) { .a1-mail { display: grid; grid-template-columns: 1fr 1fr; gap: 0 72px; } .a1-how2 { margin-top: 0; } }
+.a1-mail .hs-row, .a1-doors .hs-row { min-height: 64px; } .a1-mail .hs-row { position: relative; padding-right: 26px; color: inherit; }
+.a1-mail .hs-row::after { content: ""; position: absolute; right: 4px; top: 50%; width: 9px; height: 9px; border: solid var(--hs-ink3); border-width: 2px 2px 0 0; transform: translateY(-50%) rotate(45deg); }
+#a1-steps { margin: 14px 0 0; padding: 0; list-style: none; counter-reset: s; display: grid; gap: 14px; }
+#a1-steps li { counter-increment: s; display: grid; grid-template-columns: 26px 1fr; font: 400 17px/1.42 var(--hs-font); max-width: 46ch; text-wrap: pretty; } #a1-steps li::before { content: counter(s); font-weight: 600; color: var(--hs-ink2); }
+
 /* ---------- the sample: his strongest picture, edge to edge ---------- */
 .a1-sample { margin-top: 44px; }
 .a1-shot { height: min(118vw, 62svh); background: #0B0D12; }

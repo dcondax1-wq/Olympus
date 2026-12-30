@@ -66,8 +66,13 @@ def static():
     check("a. six tabs, Agency lit", re.findall(r'<li><a href="([^"]+)"', nav) == ["home.html", "trading.html", "planner.html", "agency.html", "more.html", "data.html"] and '<a href="agency.html" aria-current="page">' in nav)
     old = AK.read(os.path.join(REN, "agency-all.html"))
     check("a. the tab before it is whole and leads back", 'class="hs-back" href="agency.html"' in old and 'id="ab-deck"' in old and 'id="samples"' in old and "intro.js" not in old)
-    gone = [h for h in re.findall(r'<a\b[^>]*href="([^"#]+)', html) if not os.path.exists(os.path.join(REN, h))]
+    gone = [h for h in re.findall(r'<a\b[^>]*href="([^"#]+)', html) if not os.path.exists(os.path.join(REN, h.split("?")[0]))]
     check("a. every link on the page opens a file that is there", not gone, gone)
+    m, top = CFG["mail"], html[html.index('id="a1-hero"'):html.index('id="a1-sample"') if 'id="a1-sample"' in html else html.index('class="a1-sample"')]
+    check("a. the first screen is the emails (12-30: he does not dial strangers): the count is a number in the file, never typed into the page", isinstance(m["written"], int) and m["written"] >= 0 and not re.search(r"\b(?:one|two|three|four|five|\d+) emails?\b", re.sub(r"<!--.*?-->", "", html, flags=re.S) + js, re.I) and 'data-mode="mail"' in html and "Your emails are written" in top)
+    check("a. it says what they wait for, and that nobody gets one before he presses send", len(m["needs"]) == 3 and "PO box" in m["line"] and "until you press send" in top)
+    check("a. every sentence for JARVIS leaves without a referrer, so it waits in the line for his own tap", all(x.endswith(" ") for x in (m["start"]["ask"], *(n["ask"] for n in m["needs"]))) and 'rel="noreferrer"' in top and "a.rel = 'noreferrer'" in js)
+    check("a. the calls are one quiet row, still there", html.count("Calls, if you ever want them") == 1 and 'id="a1-file-in"' in html and "'#calls'" in js)
     px = [float(x) for x in re.findall(r"font(?:-size)?:[^;}]*?([\d.]+)px", css)]
     check("a. no text under 14 px", min(px) >= 14, sorted(set(px))[:3])
 
