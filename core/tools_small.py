@@ -181,10 +181,10 @@ def small(text):
     """a word of politeness gets one back at once; None = it is something else"""
     t = re.sub(r"[.!?,]+", " ", text.lower()); t = " ".join(re.sub(r"\b(?:jarvis|friday|edith)\b", " ", t).split()); h = dt.datetime.now().hour; day = "morning" if h < 12 else "afternoon" if h < 18 else "evening"
     if re.fullmatch(r"(?:hey|hi|hello|yo|good (?:morning|afternoon|evening|day))(?: there)?", t) and t != "good morning": n = len(store.find("approval", limit=20, status="waiting")); return f"Good {day}." + (f" {n_(n, 'thing')} wait{'s' * (n == 1)} for your yes." if n else " All quiet. What do you need?")
-    if re.fullmatch(r"(?:(?:ok(?:ay)?|great|good|perfect|alright|all right),? )?(?:thanks|thank you|thx|cheers|nice|great|perfect|good job|well done|good work)(?: (?:a lot|so much|very much|man|again))?", t): return random.choice(("Any time.", "At your service.", "My pleasure."))
-    if re.fullmatch(r"never ?mind|forget it|leave it|nothing|no thanks|no thank you", t): return "All right."
+    if re.fullmatch(r"(?:(?:ok(?:ay)?|great|good|perfect|alright|all right),? )?(?:thanks|thank you|thx|cheers|nice|great|perfect|good job|well done|good work)(?: (?:a lot|so much|very much|man|again|bro|dude|buddy|jarvis))?|(?:ok(?:ay)? )?(?:cool|sounds good|got it)|ok(?:ay)?", t): return random.choice(("Any time.", "At your service.", "My pleasure."))
+    if re.fullmatch(r"never ?mind(?: (?:that|it|then))?|forget it|leave it|nothing|no thanks|no thank you", t): return "All right."
     if re.fullmatch(r"good night|sleep well", t): return "Good night. I keep watch."
-    if re.fullmatch(r"how are you(?: doing| today| feeling)?|how do you feel|you ok(?:ay)?", t): return "Running, and at your service."
+    if re.fullmatch(r"how are you(?: doing| today| feeling)?|how do you feel|(?:you|u) (?:ok(?:ay)?|good|alright)", t): return "Running, and at your service."
     if re.fullmatch(r"are you (?:there|awake|up|on)|you there", t): return "Always."
     if re.fullmatch(r"who are you|what are you|what is your name", t): return "I am JARVIS: I keep your day, your files and your missions in order, FRIDAY watches the trading, EDITH the agency. I ask you before anything leaves this computer."
     return None
