@@ -152,5 +152,7 @@ def serve(port=PORT, workers=True):
     f = store.home() / "token"; f.touch(mode=0o600); f.write_text(TOKEN); stop = threading.Event()
     if workers:
         tools_core.first_run(); missions.forever(stop)
-        if mac := sys.modules.get(f"{__package__}.tools_mac"): getattr(mac, "start", lambda s: None)(stop)      # ends focus sessions on time, opens and closes the clap microphone
+        for n in [n for n in sorted(sys.modules) if n.startswith(f"{__package__}.tools_")]:                     # a part with work of its own: focus sessions and the clap microphone (mac), the notes (journal)
+            try: getattr(sys.modules[n], "start", lambda s: None)(stop)
+            except Exception as e: store.log("jarvis", f"{n} did not start its own work: {type(e).__name__}: {e}", level="error")
     s.halt = stop; return s

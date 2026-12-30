@@ -156,7 +156,7 @@ AREAS["pc"].append("obsidian_brain")    # night-obsidian 2026-11-20: ZEUS Brain,
 AREAS["pc"].append("obsidian_push")     # day-1215-obsidian: ZEUS Brain to the private obsidian-vault repo the iPhone clones + the owner's phone notes back (tools/obsidian_push.py)
 AREAS["pc"].append("obsidian_world")    # day-1220-brain: markets (Scout + hubs), findings, business notes + brain_summary.json (tools/obsidian_world.py)
 AREAS["pc"].append("obsidian_claude")   # night-1225: Claude's side of the private vault (tools/obsidian_claude.py) + the new parts in ZEUS Brain (tools/obsidian_parts.py)
-AREAS["pc"].append("obsidian_chat")     # night-1229: every Claude Code chat -> his private vault (tools/obsidian_chat.py, the hooks), and the shared scrub (tools/obsidian_text.py)
+AREAS["pc"].extend(["obsidian_chat", "core_journal"])     # night-1229: every Claude Code chat -> his private vault (tools/obsidian_chat.py, the hooks), and the shared scrub (tools/obsidian_text.py)
 AREAS["pc"].append("tickrec_cs")       # day-ofprogram 2026-11-23: LE_TickRec.cs backfill (mcs + fake history server) + autopilot
 AREAS["pc"].append("pull_robust")     # h5-pullrobust 2026-12-02: data_pull --nightly / --live-only (the PC chart posts -> data/pc_live), pull_status.json
 AREAS["pc"].append("datapull_catchup")   # night-1215-datapull: --catchup (late answers, open-ask reuse), --commit-data, bars_fresh
