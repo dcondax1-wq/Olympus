@@ -169,14 +169,37 @@ def agreement_read_note(ctx): store.meta("agreement.read", dt.date.today().isofo
 
 
 # ------------------------------------------------------------------ his own details, once
-@tool("business_set", "Keep your business name, address, phone, email or how clients pay you, for your papers", G, "write", {"field": {**T, "enum": ["name", "address", "person", "phone", "email", "pay"]}, "value": T, "ask": {"type": "boolean"}}, need=["field", "value"])
+MAIL = {"name": "name", "person": "your_name", "email": "email", "mailing": "postal_address"}; ASKS = {"name": ("your business name", "my business name is"), "your_name": ("the first name you sign with", "I sign my emails as"), "email": ("the address you send from", "I send my emails from"), "postal_address": ("a mailing address (a PO box is fine)", "my mailing address is")}
+def mail_blanks():
+    """what EDITH's written emails still wait for -> the fields, in the order he is asked"""
+    try: from agency.os import leads
+    except ImportError: return []
+    p = leads.profile(); return [k for k in ASKS if not p.get(k)]
+def for_mail(ctx, field, v):
+    """his name or address goes into the emails that wait for him too (nothing is sent). An address he only calls his business address stays on his papers: every sales email shows the mailing one"""
+    if field not in MAIL: return ""
+    try: from .tools_agency import agency_set
+    except ImportError: return ""
+    agency_set(ctx, **{MAIL[field]: v}); m = mail_blanks()
+    return (" The emails still need " + join([ASKS[k][0] for k in m]) + f". Say {ASKS[m[0]][1]}, and then yours." if m else " The emails have all they need. Nobody gets one until you press send.")
+@tool("mail_needs", "What the written emails still wait for: your name, the address you send from, a mailing address", AG, "read", {"open": {"type": "string", "maxLength": 80}})
+def mail_needs(ctx, open=""):
+    if open: raise Refused(f"The end is missing. Type it after \"{open.strip()[:1].upper() + open.strip()[1:]}\", then press send.", "bad_input")
+    m = mail_blanks(); return {"say": "The emails still need " + join([ASKS[k][0] for k in m]) + f". Say {ASKS[m[0]][1]}, and then yours." if m else "The emails have all they need. Nobody gets one until you press send."}
+@tool("business_set", "Keep your business name, address, phone, email or how clients pay you, for your papers and your emails", G, "write", {"field": {**T, "enum": ["name", "address", "mailing", "person", "phone", "email", "pay"]}, "value": T, "ask": {"type": "boolean"}}, need=["field", "value"])
 def business_set(ctx, field, value, ask=False):
     v = " ".join(value.strip(" .").split())
     if ask: raise Refused("Shall I put that address on your invoices and agreements?", "which", args={"field": field, "value": v}, yes={"ask": False})
     if re.search(r"\[(?:card|number|hidden|secret|key|password|iban|account)[^\]]*\]", v, re.I) or field == "pay" and re.search(r"(?:\d[ -]?){12,}|password|\bpin\b", v, re.I): raise Refused("That looks like a card or account number. I do not keep those; say it without the number, like by check or by Zelle.", "refused")
     if field == "pay": v = v[:1].upper() + v[1:]
-    elif field in ("name", "address", "person") and v == v.lower(): v = re.sub(r",? ([A-Za-z]{2})(?= \d{5})", lambda m: ", " + m[1].upper(), re.sub(r"\b[a-z]", lambda m: m[0].upper(), v)) if field == "address" else " ".join(x if x in ("and", "of", "the", "for") and i else x[:1].upper() + x[1:] for i, x in enumerate(v.split()))              # heard, not typed: a name starts with a capital
-    store.put("business", {"title": "My business", field: v}, key="me", by="owner", source="you"); b = mine(); miss = [k for k in BLANK if not b.get(k)]
+    elif field in ("name", "address", "mailing", "person") and v == v.lower(): v = re.sub(r",? ([A-Za-z]{2})(?= \d{5})", lambda m: ", " + m[1].upper(), re.sub(r"\b[a-z]", lambda m: m[0].upper(), v)) if field in ("address", "mailing") else " ".join(x if x in ("and", "of", "the", "for") and i else x[:1].upper() + x[1:] for i, x in enumerate(v.split()))              # heard, not typed: a name starts with a capital
+    if field == "email" and not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]{2,}", v): raise Refused("That is not an email address. Say it like: I send my emails from name@example.com.", "bad_input")
+    to_mail = for_mail(ctx, field, v)
+    if field == "mailing":
+        if not mine().get("address"): store.put("business", {"title": "My business", "address": v}, key="me", by="owner", source="you")
+    else: store.put("business", {"title": "My business", field: v}, key="me", by="owner", source="you")
+    b = mine(); miss = [k for k in BLANK if not b.get(k)]
+    if to_mail: return {"say": f"Kept for your emails and your papers: {v}." + to_mail, "items": [b]}
     return {"say": f"Kept for your papers: {v}." + (f" Still blank: {join([SAYS[k] for k in miss])}. Say {TELL[miss[0]]}, and then yours." if miss else " Your papers are complete now."), "items": [b]}
 @tool("business_show", "What stands on your papers about you", G, "read", {})
 def business_show(ctx):
@@ -315,7 +338,10 @@ _new = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"{W} {K_} (?:for|with) (?:an? |the |my )?(?:new )?(?:web ?site|site|client|customer|web design)(?: client)?|{W} {K_}", "agreement_make", {}), (rf"{W} {K_} (?:for|with) {w_()} for (?P<what>{PART})", "agreement_make", {}), (rf"{W} {K_} for (?P<what>{PART})", "agreement_make", {}), (rf"{W} {K_} (?:for|with) {w_()}", "agreement_make", {}),
     (r"(?:my|the|a) lawyer (?:has )?(?:read|checked|looked at) (?:the |our |my )?(?:agreement|contract|it)|the (?:agreement|contract) was read by a lawyer", "agreement_read_note", {}),
     (r"(?:my|our|the) (?:business|company|agency|studio)(?:'s)?(?: name)? is (?:called |named )?(?P<value>(?!(?:doing|going|slow|good|bad|great|ok|okay|open|closed|not|in|on|at|a|an|the best)\b).+)|(?:my|our) (?:business|company|agency|studio)(?:'s)? name(?: is|:) (?P<value2>.+)|(?:my|our) (?:business|company|agency) is called (?P<value3>.+)", "business_set", {"field": "name"}),
-    (r"(?:my|our) (?:business|company|agency|work|office|mailing|postal) address(?: is|:) (?P<value>.+)|(?:put|use) (?P<value2>.+) as my (?:business )?address", "business_set", {"field": "address"}), (r"(?:my|our) (?:business|company|agency|work) (?:phone|number|phone number)(?: is|:) (?P<value>[\d+() .-]{7,})", "business_set", {"field": "phone"}), (r"(?:my|our) (?:business|company|agency|work) e-?mail(?: address)?(?: is|:) (?P<value>\S+@\S+)", "business_set", {"field": "email"}),
+    (r"(?:my|our) (?:mailing|postal) address(?: is|:) (?P<value>.+)|(?:use|put) (?P<value2>.+) as my (?:mailing|postal) address", "business_set", {"field": "mailing"}),
+    (r"i sign (?:my |the |our |all )?(?:e-?mails |mails )?(?:as|with) (?P<value>[^\d@]{2,40})|(?:sign|put) (?P<value2>[^\d@]{2,40}) (?:under|on) (?:my|the|our) e-?mails", "business_set", {"field": "person"}), (r"(?:i|we) send (?:my |the |our |all )?(?:e-?mails |mails )?from (?P<value>\S+@\S+)|send (?:my|the|our) e-?mails from (?P<value2>\S+@\S+)", "business_set", {"field": "email"}),
+    (r"what do (?:the|my|our) e-?mails (?:still )?(?:need|wait for|miss)|what are (?:the|my|our) e-?mails waiting for", "mail_needs", {}), (r"(?P<open>my business name is|i sign my emails as|i send my emails from|my mailing address is)", "mail_needs", {}),
+    (r"(?:my|our) (?:business|company|agency|work|office) address(?: is|:) (?P<value>.+)|(?:put|use) (?P<value2>.+) as my (?:business )?address", "business_set", {"field": "address"}), (r"(?:my|our) (?:business|company|agency|work) (?:phone|number|phone number)(?: is|:) (?P<value>[\d+() .-]{7,})", "business_set", {"field": "phone"}), (r"(?:my|our) (?:business|company|agency|work) e-?mail(?: address)?(?: is|:) (?P<value>\S+@\S+)", "business_set", {"field": "email"}),
     (r"change (?:my|our) (?:business|company|agency) name to (?P<value>.+)", "business_set", {"field": "name"}), (r"change (?:my|our) (?:business|company|agency|work) address to (?P<value>.+)", "business_set", {"field": "address"}), (r"my address is (?P<value>.*\d.*)", "business_set", {"field": "address", "ask": True}), (r"(?:clients?|customers?|people|they)(?: can| should)? pay (?:me|us) (?:by|with|through|via|using|on) (?P<value>.+)|(?:i|we) (?:get|am|are) paid (?:by|with|through|via) (?P<value2>.+)|(?:i|we) (?:take|accept) (?P<value3>(?:zelle|venmo|pay ?pal|checks?|cash|cards?|bank transfers?|ach|apple pay|cash app)\b.*)", "business_set", {"field": "pay"}),
     (r"what(?:'s| is) (?:my|our) (?:business|company|agency) (?:name|address|phone|email)|how do (?:clients|people|they|customers) pay (?:me|us)|(?:show|what are) (?:me )?my business details|what stands on my (?:papers|invoices)", "business_show", {}),
     (rf"(?:i|we) (?:just |have |already )*(?:sent|emailed|mailed|texted) (?:it|that|the invoice|the bill|them the (?:invoice|bill)|invoice (?P<what>\S+))(?: (?:out|to (?P<what2>.+?)))?(?: today| just now)?|(?:i|we) (?:just |have |already )*(?:sent|emailed|mailed|texted) (?P<what3>[\w&' .-]+?) (?:the|their|his|her) (?:invoice|bill)|mark (?:it|that|the invoice|invoice (?P<what4>\S+)) as sent", "invoice_sent", {}),

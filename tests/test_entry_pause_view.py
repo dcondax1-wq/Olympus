@@ -125,6 +125,8 @@ def main() -> int:
     h = o["health"]
     check("4a. NQ Live health: title paused, bots 'running, paused'", h["title"] == "Paused until Tue Jan 5" and all("paused" in b["text"] for b in h["bots"]), (h["title"], h["bots"]))
     check("4b. Accounts: botsOf -> paused, its word never ARMED", all(b["state"] in ("paused", "paper") for b in o["bots"]) and "ARMED" not in o["word"], (o["bots"], o["word"]))
+    r = subprocess.run([shutil.which("node") or "node", os.path.join(ROOT, "tests", "test_one_pause_date.cjs"), "a"], capture_output=True, text=True, encoding="utf-8", timeout=60)   # 12-30: the PC's own pause and his word at once = the later date (its pages part: node tests/test_one_pause_date.cjs)
+    check("5. two pauses at once: the feed, the light and the widget say the later date", r.returncode == 0 and "all good" in r.stdout, (r.stdout + r.stderr)[-400:])
     print(f"\nentry pause view: {'ALL PASS' if not FAIL else str(len(FAIL)) + ' FAIL'}")
     return 1 if FAIL else 0
 

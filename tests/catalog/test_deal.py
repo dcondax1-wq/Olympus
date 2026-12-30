@@ -15,6 +15,20 @@ class Deal(Case):
                      ("write the agreement for garden and stone", "agreement_make"), ("what comes after the yes", "yes_steps"), ("garden and stone said yes", "yes_plan"), ("cedar paid the deposit", "part_paid"), ("remind cedar", "pay_reminder"), ("my business name is Summit Pages", "business_set")): c = planner.can(q); self.assertEqual((t, False), (c["tool"], c["weak"]), q)
         for q in ("Remind me to call Sam", "Remind me about the invoice tomorrow", "My business is doing well", "Who said yes?", "Cancel the mission", "Bill Gates", "Write an email to Sam about the invoice", "Open the contract", "Maya said no"): self.assertNotIn(planner.can(q)["tool"], ("pay_reminder", "business_set", "yes_plan", "invoice_void", "invoice_make"), q)
 
+    # ---- the emails that wait for his name and address (the Agency page's four sentences)
+    def test_the_emails_get_his_name(self):
+        from agency.os import leads, mail
+        want = json.loads((ROOT / "tools/web_public/renaissance/agency_one.json").read_text("utf-8"))["mail"]; asks = [want["start"]["ask"], *(n["ask"] for n in want["needs"])]
+        for q in asks: self.assertIn("The end is missing", say(q)["say"], q)          # sent with nothing behind it: he is told, nothing is kept
+        self.assertEqual(["name", "your_name", "email", "postal_address"], mail.blanks())
+        for q, v in zip(asks, ("Summit Pages", "Sam", "sam@summit.example", "PO Box 10, Sampletown")): self.ok(say(q + v), "Kept for your emails", v)
+        p = leads.profile(); self.assertEqual(("Summit Pages", "Sam", "sam@summit.example", "PO Box 10, Sampletown"), (p["name"], p["your_name"], p["email"], p["postal_address"])); self.assertEqual([], mail.blanks()); self.assertIn("until you press send", say("What do the emails need?")["say"])
+        self.assertEqual("PO Box 10, Sampletown", D.mine()["address"], "his papers had none yet")
+    def test_a_business_address_stays_off_the_emails(self):
+        from agency.os import leads
+        self.ok(say("My business address is 12 Example Road, Sampletown"), "Kept for your papers"); self.assertEqual("", leads.profile()["postal_address"], "every sales email would show it"); r = say("My business email is not one"); self.assertEqual("", leads.profile()["email"], r["say"])
+        self.ok(say("My mailing address is PO Box 10, Sampletown")); self.assertEqual("12 Example Road, Sampletown", D.mine()["address"])
+
     # ---- the invoice
     def test_invoice_normal(self):
         r = self.ok(say("make me an invoice for garden and stone 1500"), "$1,500", "Still blank"); i = store.get(r["draft"]); self.assertEqual((150000, "draft", "garden", f"{YEAR}-001"), (i["cents"], i["status"], i["client"], i["number"])); self.assertEqual("Garden & Stone", i["client_name"]); self.assertEqual((dt.date.today() + dt.timedelta(14)).isoformat(), i["due"])
