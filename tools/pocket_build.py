@@ -32,5 +32,6 @@ def pack():
 
 if __name__ == "__main__":
     b, L = pack(); f = OUT / "core.zip"; same = f.is_file() and f.read_bytes() == b; S = [[n, n.removeprefix("tools/web_public/")] for n in L if n.startswith("tools/web_public/") and n.endswith(".json")]
+    J = OUT / "pocket.js"; js = J.read_text("utf-8"); v = hashlib.sha256(b + b"".join((OUT / n).read_bytes() for n in ("boot.py", "worker.js"))).hexdigest()[:8]; new = re.sub(r"const V = '\?v=\w+'", f"const V = '?v={v}'", js); same = same and new == js      # a phone never mixes an old engine with a new page
     if "--check" in sys.argv: print("[OK] the phone's engine is up to date" if same else "[FIX] run python3 tools/pocket_build.py"); sys.exit(not same)
-    f.write_bytes(b); (OUT / "files.json").write_text(json.dumps(S)); print(f"{len(L)} files, {len(b) / 1024:.0f} KB, {hashlib.sha256(b).hexdigest()[:10]}")
+    f.write_bytes(b); J.write_text(new, "utf-8"); (OUT / "files.json").write_text(json.dumps(S)); print(f"{len(L)} files, {len(b) / 1024:.0f} KB, version {v}")
