@@ -89,7 +89,7 @@ def match(text, first=False):
             if not best or n > best[0]:
                 for k, v in m.groupdict().items():
                     if v is not None and k == "minutes" and k not in t["params"] and "seconds" in t["params"]: args["seconds"] = int(v) * 60          # a timer that counts seconds
-                    if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.lower() if v.lower() in t["params"][k].get("enum", ()) else v.strip(" .!?\"'")
+                    if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v.replace(",", "")) if ty == "integer" else float(v.replace(",", "")) if ty == "number" else v.lower() if v.lower() in t["params"][k].get("enum", ()) else v.strip(" .!?\"'")
                 best = (n, t["name"], args)
     return best and best[1:]
 
