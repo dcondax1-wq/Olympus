@@ -1,1 +1,13 @@
-{}
+{
+ "J161": "hold the microphone on the iPhone once: an iPhone may only let the page listen after a tap, then tap instead of hold",
+ "J162": "your own headset, connected on the Mac or the PC (an iPhone chooses the microphone itself)",
+ "J169": "your own headphones: an iPhone sends the sound to them by itself, the Mac and the PC let the page choose",
+ "J173": "an AI that is signed in, for answers in another language; out loud only when the phone has a good voice for it",
+ "J174": "your yes to send that one recording to your own free Google key, when no transcript lies next to it",
+ "J176": "your yes to show that one picture to the AI you are signed in to",
+ "J177": "your yes to show that one picture to the AI you are signed in to",
+ "J178": "your yes to show that one picture to the AI you are signed in to",
+ "J179": "your yes to show those pictures to the AI you are signed in to",
+ "J180": "your yes to show that one picture to the AI you are signed in to",
+ "J604": "nothing on the Mac and the PC; on an iPhone there is no meter while the phone's own dictation has the microphone"
+}
