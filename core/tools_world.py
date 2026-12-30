@@ -16,9 +16,9 @@ def get(u):
     if store.meta("offline"): raise Refused("You are working offline, so I look nothing up. Say go online again.", "stopped")
     r = web.get(u, 15)                                                     # the one way out to the internet (core/web.py), also on the phone
     if r["status"] == 404: return None
-    if r["status"] >= 400: raise Refused(f"{urllib.parse.urlsplit(u).hostname} " + ("asks me to wait a moment. Try again in a minute." if r["status"] == 429 else f"did not answer ({r['status']})."), "no_connection")
+    if r["status"] >= 400: raise Refused(f"{web.called(u)} " + ("asks me to wait a moment. Try again in a minute." if r["status"] == 429 else f"did not answer ({r['status']})."), "no_connection")
     try: return json.loads(r["body"])
-    except ValueError: raise Refused(f"{urllib.parse.urlsplit(u).hostname} sent something I cannot read. Try again in a minute.", "no_connection") from None
+    except ValueError: raise Refused(f"{web.called(u)} sent something I cannot read. Try again in a minute.", "no_connection") from None
 stem = lambda w: re.sub(r"(?:ing|ed|es|s|'s|’s)$", "", w.lower()) if len(w) > 4 else w.lower()
 words = lambda s: [w for w in re.findall(r"[^\W_][\w'’-]*", s) if w.lower() not in SMALL]
 
@@ -96,6 +96,7 @@ def events(d):
         L = re.findall(r"\[(https?://\S+) \(?([^\])]*)\)?\]", l); x = unwiki(re.sub(r"\[https?://[^\]]*\]", "", l.strip(" *")))
         if L and len(x) > 30: out.append({"topic": topic, "text": x, "url": L[-1][0], "paper": unwiki(L[-1][1])})          # a line without a paper is only the name of a story
     return out
+def paper(s): s = re.split(r" via ", s)[0].strip(); return {"AA": "Anadolu Agency", "AP": "the Associated Press", "AFP": "the French agency AFP", "NYT": "The New York Times", "WSJ": "The Wall Street Journal", "WP": "The Washington Post"}.get(s, s)
 @tool("world_news", "What happened in the world, from Wikipedia's page of the day, each with the paper it came from", RS, "read", {"day": T}, hear=[r"^(?:what(?:'s| is| has been)? (?:happening|going on|happened|new) in the world|(?:the )?(?:world|global|international) (?:news|events)|what happened in the world)(?: (?P<day>today|yesterday|on \w+(?: \d{1,2})?))?\??$", r"^(?:give|show|tell|read) me (?:the |today's )?(?:world|global|international) (?:news|events|headlines)$"])
 def world_news(ctx, day=""):
     from . import when as clock
@@ -105,7 +106,8 @@ def world_news(ctx, day=""):
     seen, top = set(), []
     for x in L:
         if x["topic"] not in seen: seen.add(x["topic"]); top.append(x)
-    top = (top + [x for x in L if x not in top])[:8]; return {"say": " ".join(x["text"] for x in top[:2])[:420], "detail": "\n".join(f"{x['topic']}: {x['text']} ({x['paper']})" for x in top), "news": top, "day": d.isoformat(), "sources": [{"title": f"Wikipedia: events of {store.nice(d, '%b %d')}", "url": f"https://en.wikipedia.org/wiki/Portal:Current_events/{d.year}_{d:%B}_{d.day}"}], "from": "Wikipedia's editors, each line with its paper"}
+    top = (top + [x for x in L if x not in top])[:8]; T = [(f"From {paper(x['paper'])}: " if x["paper"] else "") + sentences(x["text"])[0] for x in top if sentences(x["text"])]; F = [s for s in T if len(s) < 200][:2] or T[:1]; F = F if len(" ".join(F)) < 240 else F[:1]; n = (dt.date.today() - d).days
+    return {"say": f"{'Today' if not n else 'Yesterday' if n == 1 else store.nice(d, '%A, %B %d')} in the world. " + " ".join(F), "detail": "\n".join(f"{x['topic']}: {x['text']} ({x['paper']})" for x in top), "news": top, "day": d.isoformat(), "sources": [{"title": f"Wikipedia: events of {store.nice(d, '%b %d')}", "url": f"https://en.wikipedia.org/wiki/Portal:Current_events/{d.year}_{d:%B}_{d.day}"}], "from": "Wikipedia's editors, each line with its paper"}
 
 
 NAMES = {"USD": "dollar dollars usd bucks $", "EUR": "euro euros eur €", "GBP": "pound pounds gbp quid sterling £", "JPY": "yen jpy ¥", "CAD": "cad", "AUD": "aud", "CHF": "franc francs chf", "MXN": "peso pesos mxn", "INR": "rupee rupees inr", "CNY": "yuan renminbi rmb cny", "SEK": "sek krona kronor", "NOK": "nok krone kroner", "DKK": "dkk", "PLN": "zloty pln", "BRL": "real reais brl", "KRW": "won krw", "NZD": "nzd", "SGD": "sgd", "HKD": "hkd", "ZAR": "rand zar", "TRY": "lira try", "ILS": "shekel shekels ils", "THB": "baht thb", "CZK": "koruna czk", "HUF": "forint huf", "PHP": "php", "IDR": "rupiah idr", "MYR": "ringgit myr"}
@@ -134,17 +136,18 @@ def word_meaning(ctx, word):
         if r and r["found"]: return {**r, "from": "Wikipedia"}
         raise Refused(f"\"{w}\" is not in the dictionary I can read. Is it spelled right?", "bad_input")
     M = [(m["partOfSpeech"], x["definition"], x.get("example") or "") for e in D for m in e["meanings"] for x in m["definitions"][:2]][:5]; same = list(dict.fromkeys(s for e in D for m in e["meanings"] for s in m.get("synonyms", []) + [s for x in m["definitions"] for s in x.get("synonyms", [])]))[:8]; how = next((e["phonetic"] for e in D if e.get("phonetic")), "")
-    return {"say": f"{w.capitalize()}, {M[0][0]}: {M[0][1]}" + (f" Other words: {', '.join(same[:4])}." if same else ""), "detail": f"{w.capitalize()} {how}\n" + "\n".join(f"{i}. ({k}) {t}" + (f" For example: {e}" if e else "") for i, (k, t, e) in enumerate(M, 1)) + (f"\nOther words: {', '.join(same)}." if same else ""), "word": w, "how": how, "meanings": [{"kind": k, "text": t, "example": e} for k, t, e in M], "synonyms": same, "sources": [{"title": f"Wiktionary: {w}", "url": (D[0].get("sourceUrls") or ["https://en.wiktionary.org/wiki/" + urllib.parse.quote(w)])[0]}], "from": "Wiktionary, by the Free Dictionary"}
+    t = re.sub(r"^(?:\([^)]*\)[,;:]? ?)+", "", M[0][1]).strip(); t = t if re.match(r"[A-Z]{2}|I\b", t) else t[:1].lower() + t[1:]; S = same[:3]          # "(of a person) Peaceful, quiet." -> "Calm means peaceful, quiet."
+    return {"say": f"{w.capitalize()} means {t.rstrip('.')}." + (f" You could also say {', '.join(S[:-1]) + ' or ' if len(S) > 1 else ''}{S[-1]}." if S else ""), "detail": f"{w.capitalize()} {how}\n" + "\n".join(f"{i}. ({k}) {t}" + (f" For example: {e}" if e else "") for i, (k, t, e) in enumerate(M, 1)) + (f"\nOther words: {', '.join(same)}." if same else ""), "word": w, "how": how, "meanings": [{"kind": k, "text": t, "example": e} for k, t, e in M], "synonyms": same, "sources": [{"title": f"Wiktionary: {w}", "url": (D[0].get("sourceUrls") or ["https://en.wiktionary.org/wiki/" + urllib.parse.quote(w)])[0]}], "from": "Wiktionary, by the Free Dictionary"}
 
 
 @tool("holiday_next", "The next US holiday, when a holiday is, or whether a day is one", RS, "read", {"what": T}, hear=[r"^(?:when|what)(?:'s| is) the next (?:us |american |federal |bank |public )?holiday\??$", r"^(?:what )?(?:day (?:is|does) )?(?:when(?:'s| is) )?(?P<what>thanksgiving|christmas|new year'?s(?: day| eve)?|easter|labor day|memorial day|independence day|(?:the )?(?:4th|fourth) of july|veterans day|presidents'? day|martin luther king(?: jr\.?)? day|mlk day|columbus day|juneteenth)(?: (?:this|next) year)?(?: fall on| on)?\??$", r"^(?:is|are) (?P<what>today|tomorrow|(?:next |this )?\w+day|\w+ \d{1,2}(?:st|nd|rd|th)?) (?:a |an )?(?:us |federal |bank |public )?holiday\??$"])
 def holiday_next(ctx, what=""):
     from . import when as clock
     from .tools_work import holiday
-    t = dt.date.today(); L = [(d, h) for i in range(0, 400) if (h := holiday(d := t + dt.timedelta(i)))]; day = lambda d: store.nice(d, "%A, %B %d") + (f", {d.year}" if d.year != t.year else ""); far = lambda d: "today" if d == t else "tomorrow" if d == t + dt.timedelta(1) else f"in {(d - t).days} days"
-    if not what: d, h = L[0]; return {"say": f"{h} is next: {day(d)}, {far(d)}. After it: " + ", ".join(f"{b} ({store.nice(a, '%b %d')})" for a, b in L[1:4]) + ".", "date": d.isoformat()}
+    t = dt.date.today(); L = [(d, h) for i in range(0, 400) if (h := holiday(d := t + dt.timedelta(i)))]; day = lambda d: store.nice(d, "%A, %B %d") + (f", {d.year}" if d.year != t.year and (d - t).days > 180 else ""); far = lambda d: "today" if d == t else "tomorrow" if d == t + dt.timedelta(1) else f"in {(d - t).days} days"
+    if not what: d, h = L[0]; return {"say": f"{h} is next: {day(d)}, {far(d)}. Then " + " and ".join(f"{b} on {store.nice(a, '%B %d')}" for a, b in L[1:3]) + ".", "detail": "\n".join(f"{b}: {day(a)}" for a, b in L[:8]), "date": d.isoformat()}
     key = re.sub(r"^the ", "", what.lower()); key = {"4th of july": "independence", "fourth of july": "independence", "mlk day": "martin luther king", "new year's eve": "new year's eve"}.get(key, re.sub(r"\b(?:day|jr\.?)\b|'s?|s'", "", key).strip())
-    if key == "easter" or key == "new year's eve": d = next(x for y in (t.year, t.year + 1) if (x := easter(y) if key == "easter" else dt.date(y, 12, 31)) >= t); return {"say": f"{'Easter Sunday' if key == 'easter' else 'New Year’s Eve'} is {day(d)}, {far(d)}.", "date": d.isoformat()}
+    if key == "easter" or key == "new year's eve": d = next(x for y in (t.year, t.year + 1) if (x := easter(y) if key == "easter" else dt.date(y, 12, 31)) >= t); return {"say": f"{'Easter' if key == 'easter' else 'New Year’s Eve'} is {day(d)}, {far(d)}.", "date": d.isoformat()}
     if hit := next(((d, h) for d, h in L if key in re.sub(r"['’]s?", "", h.lower())), None): return {"say": f"{hit[1]} is {day(hit[0])}, {far(hit[0])}.", "date": hit[0].isoformat()}
     w = clock.at(what); d = w and w.start.date()
     if not d: raise Refused("Which day do you mean?", "bad_input")

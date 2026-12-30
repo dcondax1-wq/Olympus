@@ -171,6 +171,9 @@ const UNIT_AFTER = /^\s*(dollars?|cents?|percent|per cent|trades?|sessions?|days
 const PER = { mo: 'a month', month: 'a month', wk: 'a week', week: 'a week', day: 'a day', d: 'a day', hr: 'an hour', h: 'an hour', yr: 'a year', year: 'a year', trade: 'a trade' };
 const SCALE_WORD = { k: 1e3, K: 1e3, m: 1e6, M: 1e6, b: 1e9, B: 1e9, bn: 1e9, mn: 1e6 };
 const CUR = { $: 'dollar', '£': 'pound', '€': 'euro' };
+// "0.69 CAD" -> "0.69 Canadian dollars": the three letters of a currency behind a number, one and many
+const CODES = { USD: 'dollar', EUR: 'euro', GBP: 'pound', JPY: 'yen,yen', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', SGD: 'Singapore dollar', HKD: 'Hong Kong dollar', CHF: 'Swiss franc', MXN: 'Mexican peso', PHP: 'Philippine peso', INR: 'Indian rupee', CNY: 'Chinese yuan,Chinese yuan', KRW: 'Korean won,Korean won', SEK: 'Swedish krona,Swedish kronor', NOK: 'Norwegian krone,Norwegian kroner', DKK: 'Danish krone,Danish kroner', PLN: 'Polish zloty', BRL: 'Brazilian real,Brazilian reais', ZAR: 'South African rand,South African rand', TRY: 'Turkish lira,Turkish lira', ILS: 'Israeli shekel', THB: 'Thai baht,Thai baht', CZK: 'Czech koruna', HUF: 'Hungarian forint', IDR: 'Indonesian rupiah,Indonesian rupiah', MYR: 'Malaysian ringgit,Malaysian ringgit' };
+const CODE_RX = new RegExp(`(\\d[\\d,.]*)\\s(${Object.keys(CODES).join('|')})\\b`, 'g');
 const num = (s) => +String(s).replace(/,/g, '');
 
 // text with markdown, emoji, links, symbols -> plain sentences (still with digits)
@@ -228,7 +231,7 @@ function names(input) {
   s = s.replace(/(^|[\s("“@,])((?:[\w-]+\.)+)(com|org|net|io|app|dev|gov|edu|shop|site|example|test|us|co|ai|me)\b(?!\.\w|:\S)(?:\/[^\s,;)]*)?/g, (m0, a, h, t) => a + h.replace(/^www\./, '').replace(/\./g, ' dot ') + t);
   s = s.replace(/\b[A-Za-z_]\w*(?:\.\w+)*\.(test_\w+)\b/g, '$1').replace(/([A-Za-z0-9])_(?=[A-Za-z0-9])/g, '$1 ');
   s = s.replace(/\b(20\d\d)-(0[1-9]|1[0-2])\b(?!-?\d)/g, (m0, y, m) => MONTHS[+m - 1] + ' ' + y).replace(new RegExp('\\b((?:' + MON_RX + ')\\.?\\s\\d{1,2}),?\\s(?=\\d{1,2}:\\d\\d)', 'gi'), '$1 at ');
-  s = s.replace(/(\d)\s?×\s?(?=\d)/g, '$1 by ').replace(/(\d{3,})x(?=\d{3,})/g, '$1 by ').replace(/\b1 EUR\b/g, 'one euro').replace(/\b([\d.,]+)\sEUR\b/g, '$1 euros').replace(/\bEUR\b/g, 'euro').replace(/\bUSD\b/g, 'dollar');
+  s = s.replace(/(\d)\s?×\s?(?=\d)/g, '$1 by ').replace(/(\d{3,})x(?=\d{3,})/g, '$1 by ').replace(CODE_RX, (m0, n, k) => { const [one, many] = CODES[k].split(','); return /^1(?:\.0+)?$/.test(n) ? `one ${one}` : `${n} ${many || one + 's'}`; }).replace(/\bEUR\b/g, 'euro').replace(/\bUSD\b/g, 'dollar');
   const U = { kg: 'kilogram', km: 'kilometer', cm: 'centimeter', mm: 'millimeter', px: 'pixel', KB: 'kilobyte', MB: 'megabyte', GB: 'gigabyte', TB: 'terabyte' };
   return s.replace(/(^|[^\d.,])?([\d.,]*\d)\s?(kg|km|cm|mm|px|KB|MB|GB|TB)\b/g, (m0, a, n, u) => (a || '') + n + ' ' + U[u] + (n === '1' ? '' : 's'));
 }
@@ -295,7 +298,7 @@ function numberText(input) {
     const p = per ? ' ' + (PER[per.replace(/[\s/]/g, '').toLowerCase()] || 'per ' + per.replace(/[\s/]/g, '')) : '';
     return pre + (sg ? '' : gap) + lead + words + p;
   });
-  s = s.replace(/\$\s*\/\s*/g, ' dollars per ');
+  s = s.replace(/\$\s*\/\s*/g, ' dollars per ').replace(/¥\s?(\d[\d,]*(?:\.\d+)?)/g, '$1 yen').replace(/\b(\d+ hours?) (?=\d+ minutes?\b)/g, '$1 and ');
   s = s.replace(/\b(\d+)\.5\s+(hours?|minutes?|days?|weeks?|months?|years?)\b/g, (m0, n, u) => numberWords(n) + ' and a half ' + (/s$/.test(u) ? u : u + 's'));
   // money already in words with digits (zeus.js says "3,807 dollars", "minus 113 dollars")
   s = s.replace(/\b(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?\s+(dollars?|pounds?)\b/g, (m0, d, c, u) => moneyWords(num(d) + (c ? +('0.' + c) : 0), /^pound/.test(u) ? 'pound' : 'dollar'));

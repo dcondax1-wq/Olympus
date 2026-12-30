@@ -11,6 +11,8 @@ def url_of(s):
     """an address in his words -> https://..., or "" """
     m = re.search(r"(?:https?://)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:/[^\s<>\"']*)?(?:\?[^\s<>\"']*)?", str(s or ""), re.I); u = m[0].rstrip(".,;:!)") if m else ""; return u if not u or "://" in u else "https://" + u
 def host(u): return re.sub(r"^www\.", "", (urllib.parse.urlsplit(u).hostname or "").lower())
+NAMES = {"en.wikipedia.org": "Wikipedia", "api.wikimedia.org": "Wikipedia", "api.frankfurter.dev": "The page with the exchange rates", "api.dictionaryapi.dev": "The dictionary", "api.coinbase.com": "Coinbase", "api.open-meteo.com": "The weather service", "nominatim.openstreetmap.org": "The map", "hn.algolia.com": "Hacker News"}
+def called(u): return NAMES.get(host(u)) or host(u)                                    # what he hears: a name, not a server
 def public(u):
     """raises when the address is not a public web page"""
     if store.meta("offline"): raise Refused("You are working offline, so I open no page. Say go online again.", "stopped")
@@ -35,7 +37,7 @@ def get(u, wait=20):
     try:
         with (urllib.request.urlopen if brain.phone else urllib.request.build_opener(_Go).open)(r, timeout=wait) as f: return {"url": f.geturl(), "status": f.status, "type": f.headers.get_content_type(), "body": f.read(MAX), "modified": f.headers.get("Last-Modified", ""), "at": time.time()}
     except urllib.error.HTTPError as e: return {"url": u, "status": e.code, "type": "", "body": b"", "modified": "", "at": time.time()}
-    except (OSError, ValueError) as e: raise Refused(f"{host(u)} did not answer" + (" in time." if isinstance(e, TimeoutError) or "timed out" in str(e) else ". The internet may be away; try again in a minute." if brain.phone else "."), "no_connection") from None
+    except (OSError, ValueError) as e: raise Refused(f"{called(u)} did not answer" + (" in time." if isinstance(e, TimeoutError) or "timed out" in str(e) else ". The internet may be away; try again in a minute." if brain.phone else "."), "no_connection") from None
 
 
 plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", s))).strip()
