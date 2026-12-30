@@ -19,6 +19,9 @@ OPENERS = "ObjC.import('AppKit');function run(a){const W=$.NSWorkspace.sharedWor
 MARKED = SE + "function run(){const p=S.applicationProcesses.whose({frontmost:true})[0];let t='';try{t=p.attributes.byName('AXFocusedUIElement').value().attributes.byName('AXSelectedText').value()||''}catch(e){if(String(e).match(/1719|25211|assistive/))throw e}return JSON.stringify({app:p.name(),text:String(t)})}"
 PLAYER = """function run(a){const out=[];for(const n of ['Music','Spotify']){const A=Application(n);if(!A.running())continue;const s=String(A.playerState());let t=null;try{const c=A.currentTrack;t={title:c.name(),artist:c.artist(),album:c.album(),long:n==='Spotify'?c.duration()/1000:c.duration()}}catch(e){}
 if(a[0]&&(!a[1]||a[1]===n)){if(a[0]==='play')A.play();if(a[0]==='pause')A.pause();if(a[0]==='next')A.nextTrack();if(a[0]==='back')A.previousTrack()}out.push({app:n,state:a[0]?String(A.playerState()):s,was:s,track:t})}return JSON.stringify(out)}"""
+FIND = """function run(a){const q=a[0].toLowerCase(),A=Application('Music');const N=A.playlists.name(),i=N.findIndex(n=>n.toLowerCase()===q),k=i<0?N.findIndex(n=>n.toLowerCase().includes(q)):i;
+if(k>0){A.play(A.playlists[k]);return JSON.stringify('the playlist '+N[k])}const L=A.libraryPlaylists[0];let T=A.search(L,{for:a[0]});if(!T||!T.length)T=L.tracks.whose({genre:{_contains:a[0]}})();if(!T.length)return JSON.stringify('');
+const t=T[Math.floor(Math.random()*Math.min(T.length,50))];A.play(t);return JSON.stringify(t.name()+' by '+t.artist())}"""
 VOLUME = "function run(a){const C=Application.currentApplication();C.includeStandardAdditions=true;if(a[0]==='mute')C.setVolume(null,{outputMuted:a[1]==='1'});else if(a[0])C.setVolume(null,{outputVolume:Number(a[0])});const v=C.getVolumeSettings();return JSON.stringify({level:v.outputVolume,muted:v.outputMuted})}"
 LOGINS = SE + "function run(){return JSON.stringify(S.loginItems().map(i=>({name:i.name(),path:i.path(),hidden:i.hidden()})))}"
 
@@ -61,6 +64,18 @@ class Mac:
     def players(self, do="", app=""): return self._js(PLAYER, do, app)
     def volume(self, to=None, mute=None): return self._js(VOLUME, *(["mute", "1" if mute else "0"] if mute is not None else [to] if to is not None else [""]))
     def outputs(self, to=None): return coreaudio(to)
+    def play(self, what):
+        """a playlist, else an artist, song, album or kind of music from his own library -> what plays, or "" """
+        return self._js(FIND, what, wait=40) or ""
+    def wifi(self, on):
+        """-> on or off as the Mac says it afterwards; None = no Wi-Fi here"""
+        run = lambda *a: subprocess.run(["/usr/sbin/networksetup", *a], capture_output=True, text=True, timeout=20, stdin=subprocess.DEVNULL).stdout
+        d = re.search(r"Hardware Port: Wi-Fi\s+Device: (en\d+)", run("-listallhardwareports"))
+        if not d: return None
+        run("-setairportpower", d[1], "on" if on else "off"); time.sleep(1); return run("-getairportpower", d[1]).strip().endswith("On")
+    def brightness(self, to=None, by=None):
+        """the brightness keys: 16 steps, down to nothing first when he wants a fixed level"""
+        L = [145] * 16 + [144] * to if to is not None else [144 if by > 0 else 145] * abs(by); self._js(SE + "function run(a){for(const c of JSON.parse(a[0])){S.keyCode(c);delay(0.02)}return 'true'}", json.dumps(L), wait=40)
     # ---- power, programs, start, backup
     def battery(self):
         """{"percent", "charging", "left" minutes or None} or None on a Mac without one"""
