@@ -165,6 +165,9 @@ const T = [
   ['worldclock', 'data', 'World clock', 'renaissance/hubs/worldclock.html', ['world clock page'], ['worldclock'], ['nq/hubs/worldclock.json'], 'which markets are open, and how far NQ moves'],
   // JARVIS
   ['jarvis', 'jarvis', 'JARVIS', 'renaissance/more.html', ['jarvis page', 'jarvis tab', 'supercomputer', 'super computer', 'full screen jarvis', 'jarvis full screen', 'big screen jarvis', 'the reactor'], ['jarvis', 'more', 'supercomputer'], ['renaissance/databrain.json'], 'ask anything, by voice or text'],
+  ['obsidian', 'jarvis', 'Obsidian', 'renaissance/os/page.html?p=obsidian', ['obsidian page', 'obsidian notes page'], ['obsidian'], [], 'what is written into your notes by itself'],
+  ['remote', 'jarvis', 'Phone and Mac', 'renaissance/os/page.html?p=remote', ['phone and mac page', 'mac remote', 'remote control page'], ['remote'], [], 'tell your Mac what to do from your phone'],
+  ['videos', 'jarvis', 'Videos', 'videos/', ['videos page', 'video notes page', 'youtube notes'], ['videos'], ['videos/list.json'], 'Google watches YouTube for you and writes notes'],
   ['night', 'jarvis', 'Night report', 'renaissance/night.html', ['night report', 'night shift report', 'overnight report', 'what the night shift did'], ['night'], ['board/board.json', 'business/goals.json', 'business/decisions.json'], 'what the night shift did, the accounts, the next dates and what waits for a yes'],
   ['settings', 'jarvis', 'All settings', 'settings/', ['all settings', 'settings page', 'app settings'], ['settings', 'preferences', 'options'], [], 'looks, alerts and the PC link'],
   ['widget', 'jarvis', 'iPhone widget', 'widget/', ['iphone widget', 'home screen widget', 'widget page', 'phone widget', 'lock screen widget'], ['widget'], ['board/board.json'], 'puts your accounts on the iPhone Home Screen: 3 steps, free, about 2 minutes'],
@@ -186,6 +189,7 @@ const T = [
   ['taxes', 'money', 'Taxes', 'business/taxes.html', ['taxes page', 'tax page', 'tax calculator', 'tax pot page'], ['taxes', 'tax'], [], 'what to set aside from a payout and the estimated-tax dates'],
   // Agency
   ['agency', 'agency', 'Agency', 'renaissance/agency.html', ['agency page', 'agency dashboard', 'website leads page', 'agency tab'], ['agency', 'leads', 'website leads', 'drafts'], ['renaissance/agency_bot.json'], 'website leads, drafts to approve and the pipeline in $'],
+  ['agencyall', 'agency', 'All agency tools', 'renaissance/agency-all.html', ['all agency tools', 'agency tools page', 'more agency tools'], ['agency tools'], [], 'other trades, samples, leads and drafts to OK'],
   ['agencyhq', 'agency', 'Agency HQ', 'agency/', ['agency hq', 'agency headquarters', 'website business page', 'whole agency'], ['website business'], ['agency/leads/summary.json', 'agency/offers/offers.json', 'renaissance/agency_bot.json'], 'the whole website business: leads, prices, pipeline'],
   ['demos', 'agency', 'Demo sites', 'agency/demos/', ['demo sites', 'demo site', 'demos page', 'demo websites', 'sample sites'], ['demos', 'demo', 'samples'], ['agency/demos/summary.json'], 'sites made to show a lead: roofer, detailer, restaurant, real estate, sheds'],
   ['factory', 'agency', 'Site factory', 'agency/factory/', ['site factory', 'website factory', 'factory page'], ['factory'], ['agency/factory/sites.json'], 'builds a site from a brief and lists every site it built', 'H'],
@@ -412,6 +416,7 @@ export function createReachPack(opts) {
   const fill = (v) => (Array.isArray(v) ? v.map(fill) : typeof v === 'string' ? v.replace(/\{(\w+)\}/g, (_, k) => BLANK[k] || '[' + k.replace(/([A-Z])/g, ' $1').toLowerCase() + ']') : v);
   const day = () => etParts(now()).ymd, dn = (s) => dname(String(s || '').slice(0, 10), day());
   const from = (label, v) => { const w = parseWhen(v), t = now(); return { from: w ? `${label} · ${w.dateOnly ? 'data to ' + dn(w.ymd) : stamp(w.ms, t)}${t - w.ms > OLD_MS ? ` · ${Math.round((t - w.ms) / 864e5)} days old` : ''}` : label, ms: w ? w.ms : null }; };
+  const tool = (text, facts) => ({ text, facts, from: 'The page itself', ms: null });
   const gone = (label, file) => ({ text: `I cannot read ${label} right now (${file} did not load). Open the page to check.`, facts: {}, from: `${label} · not loaded`, ms: null, nodata: true });
   const con = async (q, label) => { const r = await Con.ask(q); return r || { text: '', from: label, private: false, nodata: true }; };
   const rows = (list, n) => arr(list).filter(isObj).slice(0, n || 8).map((x) => `${x.k}: ${x.v}`);
@@ -654,6 +659,13 @@ export function createReachPack(opts) {
     async settings() {
       const t = sget('ren.theme');
       return { text: `This page is a tool: looks, alerts, names and the PC link. ${t ? `This phone is set to ${t === 'light' ? 'light' : 'dark'} mode.` : 'No light or dark choice is saved on this phone: each page uses its own.'}`, facts: { tool: true, theme: t || 'the page\'s own' }, from: 'This phone\'s settings', ms: null };
+    },
+    async obsidian() { return tool('It shows what is written into your Obsidian notes by itself: the day, the decisions, the work left open. You can pause it, or take a line out.', { writes: ['the day', 'decisions', 'work left open'] }); },
+    async remote() { return tool('It sends a sentence from your phone to your Mac: open an app, find a file, start a check. The Mac has to be on, and the phone is let in once with a code.', { needs: ['the Mac is on', 'the phone is let in once'] }); },
+    async agencyall() { return tool('It holds the rest of the agency: the first client in 4 steps, before and after, samples for other trades, prices, drafts to approve. Nothing is sent from there.', { steps: ['Pick', 'Show', 'Call', 'Close'] }); },
+    async videos() {
+      const j = await get('videos/list.json'), n = arr(obj(j).videos).length; if (!n) return gone('the video list', 'videos/list.json');
+      return { text: `${plural(n, 'video')} on the list. Google's Gemini watches them for free, up to ${j.hours} hours of video a day, and one note each goes into Obsidian.`, facts: { videos: n, hours_a_day: j.hours }, from: 'The video list', ms: null };
     },
     async widget() {
       const W = await world();

@@ -43,8 +43,14 @@ addEventListener('jarvis:saying', (e) => {
 export function say(words, o) {
   const x = o || {}, plain = typeof words === 'string'; if (plain) last = { text: words };
   const h = V.say(words, { ...x, onstart() { if (H() && !rec) H().setState('speaking'); tell('voice', { on: true }); if (x.onstart) x.onstart(); },
-    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'blocked') note('Tap Listen and I read it to you.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still on its way. The words are on the screen.' : 'I could not get my voice here. The words are on the screen.'); if (x.onend) x.onend(r); } });
+    onend(r) { tell('voice', { on: false }); if (H() && !rec && !V.busy()) H().setState('idle'); if (r.why === 'end') offer(); if (r.why === 'blocked') note('Tap Listen and I read it to you.'); else if (r.why === 'silent') note(x.lang && !/^en/i.test(x.lang) ? 'I speak English out loud. This answer is on the screen.' : V.progress().line ? 'My voice is still on its way. The words are on the screen.' : 'I could not get my voice here. The words are on the screen.'); if (x.onend) x.onend(r); } });
   return h;
+}
+/* his full voice is 70 MB: asked once, after the first answer he heard in the quick one. "Get your full voice" and the Voice page do the same any time */
+let want = null;
+function offer(yes) {
+  const p = V.progress(); if (want) { want.remove(); want = null; } if (yes) { V.fullVoice(true); note(p.big ? 'My full voice is already here.' : 'I am getting it. Stay on Wi-Fi until it is here.'); return; } if (!p.ask || p.asked) return;
+  V.set({ full: 'no' }); want = el('div', 'jvo'); want.append(el('p', '', p.ask), btn('Get it', () => offer(true)), btn('Not now', () => { want.remove(); want = null; dispatchEvent(new Event('resize')); })); load.before(want); dispatchEvent(new Event('resize'));
 }
 export const hush = () => { V.stop(); tell('voice', { on: false }); }, isOn = V.isOn, unlock = V.unlock;
 /* it comes by itself the first time he opens JARVIS: one line says how far it is, then never again */
@@ -135,6 +141,7 @@ export function command(text) {
   const again = (line) => { if (h) { note(line || ''); return true; } if (!last) return false; note(line || ''); if (V.isOn()) say(last.text); return true; };
   if (c.do === 'deaf') { if (rec) field.value = ''; deaf(); note('The microphone is off.'); return true; }
   if (c.do === 'hush') { if (!h && !c.listen) return false; hush(); if (c.listen) listen(); return true; }
+  if (c.do === 'full') { offer(true); return true; }
   if (c.do === 'pause') return !!h && h.pause();
   if (c.do === 'goon') return !!h && h.paused() && h.resume();
   if (c.do === 'skip') return !!h && h.skip(c.by);

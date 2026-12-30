@@ -15,7 +15,7 @@
 // iPhone rules kept here: everything starts inside a tap; ONE audio session ('play-and-record': speaker, not earpiece, and the ring switch does not mute it),
 // given back at the end; a phone call, Siri or another app = everything stops and lets go of the mic, and the next tap goes on. opts.loud: the mic is closed
 // while he speaks ('playback', full volume; then cutting in is by tap), for an iPhone that plays him too quietly.
-import { settings, set as setVoice, allSentences, VOICES } from './say.js';
+import { settings, fullVoice, set as setVoice, allSentences, VOICES } from './say.js';
 export const isIOS = (ua, touchPts) => /iPad|iPhone|iPod/.test(String(ua || '')) || (/Macintosh/.test(String(ua || '')) && (touchPts || 0) > 1);
 const safe = (f, d) => { try { return f(); } catch (_) { return d; } };
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -38,6 +38,7 @@ export function voiceCommand(text) {
   if (/^(pause( (it|that|the (reading|briefing)))?|hold that)$/.test(t)) return { do: 'pause' };
   if (/^(skip( (it|that|this|this (one|part|sentence)|ahead))?|next( (one|part|sentence))?)$/.test(t)) return { do: 'skip', by: 1 };
   if (/^(go back|back( a (bit|sentence))?|previous( (one|part|sentence))?)$/.test(t)) return { do: 'skip', by: -1 };
+  if (/^(yes )?(get|download|fetch|load) (your|the) (full|best|better|big) voice$/.test(t)) return { do: 'full' };
   if (/^stop (reading|talking|it|that)( (out loud|aloud))?$/.test(t)) return { do: 'hush' };
   if (/^stop (reading|talking)( (out loud|aloud))? and (answer (my|this|a|another) (new )?question|listen( to me)?)$/.test(t)) return { do: 'hush', listen: true };
   if (/^(stop listening|(turn|switch) (the |your )?(mic|microphone) off|(turn|switch) off (the |your )?(mic|microphone)|mute (the |your |my )?(mic|microphone))$/.test(t)) return { do: 'deaf' };
@@ -190,6 +191,7 @@ export function createConversation(deps) {
     if (c.do === 'skip') { if (!rest) return false; const l = allSentences(rest.text); if (c.by > 0) l.shift(); think(text, { text: l.join(' ') || 'That was all of it.', private: rest.private }); return true; }
     if ((c.do === 'mic' || c.do === 'out') && d.pickDevice) { think(text, d.pickDevice(c.do, c.to).then(async (line) => { if (c.do === 'mic' && mic.live()) { mic.close(); await openMic(); } return { text: line }; })); return true; }
     if (c.do === 'goon') { if (!rest) return false; think(text, rest); return true; }
+    if (c.do === 'full') { fullVoice(true); think(text, { text: 'I am getting it. Stay on Wi-Fi until it is here.' }); return true; }
     const slower = (by) => setVoice({ speed: Math.round((v.speed + by) * 100) / 100 });
     if (c.do === 'repeat') { if (!lastSaid) { think(text, { text: "I haven't said anything yet." }); return true; } if (c.slow) slower(-0.12); think(text, lastSaid); return true; }
     const then = (line) => think(text, rest ? { text: line + ' ' + rest.text, private: rest.private } : { text: line });       // cut in mid-answer: he goes on with it in the new way
@@ -258,7 +260,7 @@ export function createConversation(deps) {
     ctl = null;
     if (barge) return;                                                 // he is talking right now: his words decide
     if (r.why === 'blocked') { lost('tap'); return; }
-    if (!r.said.length) { Q.said = ''; note = 'I could not say that one. Ask me again.'; }
+    if (!r.said.length) { Q.said = full.text.trim(); note = Q.said ? 'My voice did not come. The answer is on the screen.' : 'I could not say that one. Ask me again.'; }
     if (endAfter === my) { end('end'); return; }
     if (quietMic) { session('play-and-record'); try { await openMic(); } catch (_) { if (my === turn) lost('mic'); return; } if (my !== turn) return; }
     listen();

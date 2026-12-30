@@ -54,6 +54,7 @@ export const PAGES = {
   'renaissance/hubs/scout.html': { w: 'Four spiders that read company filings, the Fed and NQ, and keep what they find.', q: 'What did the spiders find?' },
   'renaissance/hubs/earnings.html': { w: 'How NQ moved after big-tech earnings, and who reports next.', good: 'Next earnings?', q: 'Next earnings?' },
   'renaissance/hubs/rates.html': { w: 'US interest rates by length, and what the Fed changed in its last statement.', good: 'What does the yield curve say?', q: 'What did the Fed say?' },
+  'renaissance/os/page.html': { p: 1, w: 'One room of the desk: today, connections, clean-up, videos, the notes in Obsidian, or the phone and the Mac.', good: 'What needs me today?', q: 'What needs me today?' },
   'renaissance/night.html': { w: 'What the night shift built, fixed and tested while you slept.', good: 'Is the PC OK?', q: 'What did Claude change?' },
   'settings/': { w: 'The looks, the alerts and the link to the PC.', q: 'Is the PC OK?' },
   'widget/': { w: 'Your accounts on the iPhone Home Screen, and how to add them.', good: 'How are my accounts?', q: 'How are my accounts?' },
