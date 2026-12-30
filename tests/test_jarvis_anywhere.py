@@ -63,8 +63,8 @@ def static():
     check("no outside address in any of the five", not re.search(r"https?://(?!x/)", js + css + a + mini + stage))
     check("a data page's words go in as text, never as markup", "innerHTML" not in a + mini + stage and js.count("innerHTML") == 1)
     check("the machine sleeps at rest: no timer, no endless CSS animation on the button", "setInterval" not in js + mini and "infinite" not in css)
-    check("WebGL only from the sheet, given back when it closes", "webgl" not in (js + mini).lower().replace("no webgl", "").replace("without webgl", "") and "r.destroy || r.stop" in stage and "jm.close()" in js)
-    check("the still room is small", os.path.getsize(os.path.join(WEB, "renaissance", "jarvis-mini-room.webp")) < 12000)
+    check("WebGL only from the sheet, given back when it closes", "webgl" not in (js + mini).lower().replace("no webgl", "").replace("without webgl", "") and "r.destroy()" in stage and "jm.close()" in js)
+    check("the sheet wears his reactor: the real core (nexus), no second look and no picture file", "design: 'nexus'" in stage and "core-visual.js" in stage and ".webp" not in stage and "56,178" not in mini)
     v = re.search(r'import\("\.\./jarvis/chain\.js(\?v=\d+)"\)', read("renaissance/more.html"))
     check("the same brain address as the JARVIS page (one copy on the phone)", v and f"'./chain.js{v.group(1)}'" in a, v and v.group(1))
     paths = read("jarvis/chain.js")
@@ -77,7 +77,7 @@ def static():
     check("every page of rooms.js has its words (its own, or its line in the map), or is on the never list", o.get("missing") == [] and o.get("dead") == [], o)
     check("the never list: his own page, films, full-screen 3D, client pages", sorted(o.get("never") or []) == ["agency/ads/", "agency/audit/", "agency/demos/", "agency/factory/", "agency/factory/make.html", "agency/portal/desk.html", "deepfield/",
           "jarvis/bizpack/room.html", "jarvis/coach/", "jarvis/voice.html", "renaissance/brainview.html",
-          "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/hubs/giant.html", "renaissance/more.html", "renaissance/observatory.html", "renaissance/super.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
+          "renaissance/dataroom.html", "renaissance/graph.html", "renaissance/hubs/giant.html", "renaissance/more.html", "renaissance/observatory.html"] and o.get("also") == [], (o.get("never"), o.get("also")))
     check("page questions are told from other questions", o.get("ask") == ["explain", "explain", "explain", "changed", "good", "good", None, None, None, None, None], o.get("ask"))
     check("what changed: old and new, only what moved", o.get("diff") == ["Room: $410, now $429"], o.get("diff"))
     check("names from the one map; Personal and Google are phone only", o.get("who") == [["Planner", 1], ["Tasks", 1], ["Bills", 2], ["NQ desk", 0], ["", 2]], o.get("who"))

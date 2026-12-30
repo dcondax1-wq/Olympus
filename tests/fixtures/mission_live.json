@@ -1,0 +1,216 @@
+{
+ "id": "mission_1a2c4e7e36d1c96fd",
+ "title": "Get me ready for the call with Maya Cole",
+ "goal": "Get me ready for the next client meeting.",
+ "agent": "jarvis",
+ "status": "waiting",
+ "why": "Waiting for your OK: Let the agents read and add files in a folder",
+ "made": 1798599861.101252,
+ "ended": null,
+ "rev": 10,
+ "source": "said",
+ "count": {
+  "done": 2,
+  "all": 5
+ },
+ "steps": [
+  {
+   "id": "s1",
+   "tool": "task_list",
+   "words": "Read your tasks",
+   "level": "read",
+   "status": "done",
+   "who": "jarvis",
+   "need": [],
+   "optional": false,
+   "since": 1798599861.1014962,
+   "ended": 1798599861.102404,
+   "seconds": 0.0,
+   "tries": 1,
+   "why": "",
+   "say": "2 open tasks. Next: Send Maya the mobile preview.",
+   "links": [
+    {
+     "id": "task_1a2c4e7e36c1f5e13",
+     "kind": "task",
+     "title": "Send Maya the mobile preview"
+    },
+    {
+     "id": "task_1a2c4e7e36c73e088",
+     "kind": "task",
+     "title": "Pay the hosting bill"
+    }
+   ],
+   "waits": null
+  },
+  {
+   "id": "s2",
+   "tool": "x_bad",
+   "words": "Read her last mail",
+   "level": "read",
+   "status": "failed",
+   "who": "jarvis",
+   "need": [],
+   "optional": false,
+   "since": 1798599861.1028485,
+   "ended": 1798599861.1034977,
+   "seconds": 0.0,
+   "tries": 1,
+   "why": "The mailbox is not connected yet.",
+   "say": "",
+   "links": [],
+   "waits": null
+  },
+  {
+   "id": "s3",
+   "tool": "task_add",
+   "words": "Put one preparation task on your list",
+   "level": "write",
+   "status": "done",
+   "who": "jarvis",
+   "need": [
+    "s1"
+   ],
+   "optional": false,
+   "since": 1798599861.103876,
+   "ended": 1798599861.105354,
+   "seconds": 0.0,
+   "tries": 1,
+   "why": "",
+   "say": "Task added: Print the proposal.",
+   "links": [
+    {
+     "id": "task_1a2c4e7e371109262",
+     "kind": "task",
+     "title": "Print the proposal"
+    }
+   ],
+   "waits": null
+  },
+  {
+   "id": "s4",
+   "tool": "folder_approve",
+   "words": "Open the project folder",
+   "level": "ask",
+   "status": "waiting",
+   "who": "jarvis",
+   "need": [
+    "s3"
+   ],
+   "optional": false,
+   "since": 1798599861.1058295,
+   "ended": null,
+   "seconds": null,
+   "tries": 0,
+   "why": "Waiting for your OK: Let the agents read and add files in a folder",
+   "say": "",
+   "links": [],
+   "waits": {
+    "approval": "approval_1a2c4e7e372e0a9b7",
+    "ask": null,
+    "say": "Waiting for your OK: Let the agents read and add files in a folder",
+    "tool": "folder_approve",
+    "args": {
+     "folder": "Work"
+    }
+   }
+  },
+  {
+   "id": "s5",
+   "tool": "morning_brief",
+   "words": "Write the brief",
+   "level": "write",
+   "status": "todo",
+   "who": "jarvis",
+   "need": [
+    "s4"
+   ],
+   "optional": false,
+   "since": null,
+   "ended": null,
+   "seconds": null,
+   "tries": 0,
+   "why": "",
+   "say": "",
+   "links": [],
+   "waits": null
+  }
+ ],
+ "waiting": [
+  {
+   "step": "s4",
+   "approval": "approval_1a2c4e7e372e0a9b7",
+   "ask": null,
+   "say": "Waiting for your OK: Let the agents read and add files in a folder",
+   "tool": "folder_approve",
+   "args": {
+    "folder": "Work"
+   }
+  }
+ ],
+ "result": {
+  "say": "",
+  "items": [
+   {
+    "id": "task_1a2c4e7e36c1f5e13",
+    "kind": "task",
+    "title": "Send Maya the mobile preview",
+    "step": "s1",
+    "made": false
+   },
+   {
+    "id": "task_1a2c4e7e36c73e088",
+    "kind": "task",
+    "title": "Pay the hosting bill",
+    "step": "s1",
+    "made": false
+   },
+   {
+    "id": "task_1a2c4e7e371109262",
+    "kind": "task",
+    "title": "Print the proposal",
+    "step": "s3",
+    "made": true
+   }
+  ]
+ },
+ "events": [
+  {
+   "n": 1,
+   "at": 1798599861.101407,
+   "who": "jarvis",
+   "what": "Mission started: Get me ready for the call with Maya Cole",
+   "level": "info",
+   "step": null
+  },
+  {
+   "n": 2,
+   "at": 1798599861.1023633,
+   "who": "jarvis",
+   "what": "2 open tasks. Next: Send Maya the mobile preview.",
+   "level": "info",
+   "step": "s1"
+  },
+  {
+   "n": 3,
+   "at": 1798599861.1034522,
+   "who": "jarvis",
+   "what": "The mailbox is not connected yet.",
+   "level": "warn",
+   "step": "s2"
+  },
+  {
+   "n": 4,
+   "at": 1798599861.1053205,
+   "who": "jarvis",
+   "what": "Task added: Print the proposal.",
+   "level": "info",
+   "step": "s3"
+  }
+ ],
+ "can": [
+  "pause",
+  "cancel",
+  "edit"
+ ]
+}

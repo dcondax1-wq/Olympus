@@ -133,7 +133,7 @@ const META = {
   trading: { name: 'Trading', href: 'trading.html' }, data: { name: 'Data', href: 'data.html' }, jarvis: { name: 'JARVIS', href: 'more.html' },
   planner: { name: 'Planner', href: 'planner.html' }, money: { name: 'Money', href: 'money.html' }, agency: { name: 'Agency', href: 'agency.html' }, personal: { name: 'Personal', href: 'personal.html' },
 };
-const PIC = 3;                         /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4) */
+const PIC = { jarvis: 4 }, pv = (id) => PIC[id] || 3;      /* the tile pictures' version (assets/hs-home-a-<id>.webp + .mp4); JARVIS = the violet reactor itself since 12-30 */
 let BARS = null;                       /* nq/dataroom.json: the last published NQ session */
 let HAND = null;                       /* decisions.json hand: { day, n, next } = the day he traded every account by hand */
 let TODO = [];                         /* business/decisions.json todo[]: only `what` and `by` are ever shown */
@@ -266,7 +266,7 @@ function build() {
   const box = $('#wstack');
   IDS.forEach((id) => {
     const a = el('a', 'hs-tile'), im = el('img'); a.href = META[id].href; a.id = 'card-' + id; a.dataset.id = id;
-    im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = 'assets/hs-home-a-' + id + '.webp?v=' + PIC;
+    im.alt = ''; im.decoding = 'async'; im.loading = 'lazy'; im.src = 'assets/hs-home-a-' + id + '.webp?v=' + pv(id);
     const f = el('span', null, WAIT); a.append(im, el('b', null, META[id].name), f); box.appendChild(a); TILES[id] = { a, f };
   });
   const all = $('#wall'), R = (W.OLY_ROOMS && W.OLY_ROOMS.rooms) || []; let n = 0;
@@ -362,7 +362,7 @@ function pictures() {
     const mid = W.innerHeight / 2; let best = '', bd = 1e9;
     IDS.forEach((id) => { const r = TILES[id].a.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - mid) + (id === cur ? -30 : 0); if (r.height && r.bottom > 60 && r.top < W.innerHeight - 60 && d < bd) { bd = d; best = id; } });
     if (best === cur) return; drop(); if (!best) return;
-    cur = best; v.src = 'assets/hs-home-a-' + best + '.mp4?v=' + PIC; $('img', TILES[best].a).after(v); const p = v.play(); if (p && p.catch) p.catch(() => { /* Low Power Mode: the still stays */ });
+    cur = best; v.src = 'assets/hs-home-a-' + best + '.mp4?v=' + pv(best); $('img', TILES[best].a).after(v); const p = v.play(); if (p && p.catch) p.catch(() => { /* Low Power Mode: the still stays */ });
   };
   const soon = () => { clearTimeout(t); t = setTimeout(pick, 160); };
   new IntersectionObserver((e) => { heroOn = e[e.length - 1].isIntersecting; soon(); }).observe(hero);

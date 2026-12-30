@@ -1,8 +1,8 @@
-/* THE JARVIS PAGE IN THE COMMAND ROOM (more.html; the look the owner picked 2026-12-25, docs/JARVIS_ROOM.md): what is alive beside the ask box
+/* THE JARVIS PAGE (more.html; one look since 2026-12-29, the violet reactor; docs/JARVIS_ROOM.md): what is alive beside the ask box
  * (which stays the page's own script) and jarvis-ask.js (what an answer carries).
- *   the room        jarvis-room.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
+ *   the reactor     jarvis-reactor.js (window.ROOM), behind everything. window.__jhud = the page's old handle on it: setState, setLevel, hear, word, heard
  *   four places     home (his line and the first questions), think (the monitors light as he reads), answer (one monitor in front, the words UNDER it),
- *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself)
+ *                   mon (a monitor he tapped: its numbers in one sentence, "Open", never a jump by itself), mission (jarvis-live.js: a job and its steps)
  *   back            the back swipe closes what is open; coming back to the page brings the answer back
  *   the keyboard    the field rides on it, the words move up, the room steps into the dark: nothing he needs is ever covered
  *   "Brief me"      about 20 seconds out loud with captions: the words light up as he says them, one light bar per line; a second tap stops
@@ -10,7 +10,7 @@
  *   the questions   up to five: the most pressing one from his files, then what fits this hour (jarvis-log.js hourly)
  *   the talk        jarvis-thread.js: earlier turns under the answer, "Your talks", suggestions while he types, Listen and Copy
  *   the room rests  nobody touched it for 75 seconds = it stands still (battery); a touch, a word or a new state wakes it       the desk   every monitor as a list, the numbers, tools, settings (#settings #alerts #tools open it)
- * No 3D on this phone, or it was lost: the still picture stays and an answer's picture is drawn in the page (jarvis-ask.js). Reduce Motion: one picture per state.
+ * No 3D on this phone, or it was lost: the core's flat drawing stays. Reduce Motion: one picture per state.
  * window.JHOME = { refresh, brief, stop, front(reply, question), room }. Tests: tests/test_jarvis_page.cjs, test_jarvis_brief.mjs, test_jarvis_core_live.cjs. */
 import { dataOf } from '../jarvis/hud.js?v=11';
 import { hourly, hourOf, timeOf } from './jarvis-log.js?v=1';
@@ -23,7 +23,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), el = (tag, cls, text) =>
 /* ------------------------------------------------------------------ the room, and the handle the rest of the page holds it by */
 const WORDS = { idle: 'Standing by', listening: 'Listening', thinking: 'Thinking', speaking: 'Speaking', alert: 'For you, now' };
 const TO = { listening: 'listen', thinking: 'think', speaking: 'speak', alert: 'alert' };
-let room = null, front = null, list = [], place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
+let room = null, front = null, list = [], misOn = false, working = false, place = 'home', raf = 0, lastT = 0, drawn = 0, heardT = 0;
 const alive = () => !!room && view.dataset.on === '1';   // with no 3D the engine paints the same room, still, by itself
 const H = { state: 'idle', level: 0, data: null, motion: calm() ? 'off' : 'on', talk: false, get frames() { try { const t = room && room.stats, x = t ? (typeof t === 'function' ? room.stats() : t).frames : NaN; return Number.isFinite(x) && x > 0 ? x : drawn; } catch (e) { return drawn; } }, get gl() { return alive(); },
   setState(s) { const was = H.state; H.state = WORDS[s] ? s : 'idle'; host.dataset.state = H.state; if (H.state === 'idle') { H.level = 0; send(0); } if (H.state === 'listening' && was !== 'listening') { heardT = 0; host.dataset.heard = '0'; $('jline').textContent = 'Go ahead.'; host.querySelector('.jcore-b').textContent = ''; } else if (was === 'listening') { host.dataset.heard = '0'; draw(); } said(); awake(); mode(); },
@@ -94,9 +94,9 @@ function fly(id, visual) { front = id; lastV = visual || undefined; if (room) { 
 const vh = () => innerHeight;
 function mode() {
   const has = card.dataset.empty !== '1', busy = card.dataset.busy === '1' && $('ansa').dataset.wait === '1', was = place;
-  place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : 'home';
-  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : 'Ask anything';
-  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
+  place = (H.state === 'listening' && !(H.talk && has && !heardT)) || !$('jcap').hidden ? 'home' : has ? (busy ? 'think' : 'answer') : !$('mon').hidden ? 'mon' : misOn ? 'mission' : 'home';
+  host.dataset.mode = place; R.dataset.jm = place; if (was !== place && !(window.JASK && window.JASK.pics.length)) $('q').placeholder = place === 'answer' ? 'Ask a follow-up' : place === 'mission' ? 'Change it, or ask' : 'Ask anything';
+  if (room) { try { room.set(TO[H.state] || (place === 'answer' || place === 'mon' ? 'answer' : working ? 'think' : 'idle')); if (H.state === 'listening' && front && place === 'home') room.focus(null); else if (was === 'home' && front && place !== 'home') room.focus(front, lastV); drawn++; } catch (e) { /* the still */ } }
   if (was !== place) lay(); holdSoon();
 }
 /* the iPhone's back swipe closes what is open (an answer, a monitor, Your talks) instead of leaving the page; back from a page an answer opened = that answer is still here */
@@ -107,7 +107,7 @@ function hold() {
     if (held && history.state && history.state.jr) { const id = place === 'answer' && window.JTALKS ? window.JTALKS.idOf($('ansq').textContent) : null; if ((history.state.id || null) !== id) history.replaceState({ jr: 1, id }, ''); }
   } catch (e) { /* no history here */ }
 }
-addEventListener('popstate', () => { if (mine) { mine--; return; } if (!held) return; held = false; if (talksOn()) { window.JTALKS.shut(); if (place !== 'home') holdSoon(); } else if (place === 'mon') back(); else $('ansX').click(); });
+addEventListener('popstate', () => { if (mine) { mine--; return; } if (!held) return; held = false; if (talksOn()) { window.JTALKS.shut(); if (place !== 'home') holdSoon(); } else if (place === 'mon') back(); else if (place === 'mission') window.JLIVE.fold(); else $('ansX').click(); });
 addEventListener('jarvis:reply', holdSoon); addEventListener('jarvis:talks', holdSoon);
 function again() {
   let s = null; try { s = history.state; } catch (e) { /* none */ } if (!s || !s.jr) return; held = true; const x = s.id && window.JTALKS && window.JTALKS.at(s.id);
@@ -118,8 +118,8 @@ function lay() {
   const head = $('toDesk').getBoundingClientRect().bottom + 6, h = vh(), band = clamp(h * 0.37, 200, 350), dockTop = $('dock').getBoundingClientRect().top + kb();
   let top = place === 'think' ? h * 0.6 : head + band;
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
-  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
-  if (place !== 'think' && !(front && alive())) top = h * (alive() ? 0.47 : 0.4);
+  if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
+  if (place !== 'think' && !(front && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
   R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
@@ -143,7 +143,7 @@ const film = () => R.classList.contains('oly-intro-on') || R.classList.contains(
 function run1() { if (!room) return; try { if (D.hidden || film() || nap || R.classList.contains('talks-on') || (deskIn && H.state === 'idle')) room.stop(); else room.start(); } catch (e) { /* its own business */ } }
 /* nobody touched it for a while: the room stands still, the phone stays cool */
 let nap = false, napT = 0; const REST = 75e3;
-function awake() { clearTimeout(napT); napT = setTimeout(() => { if (H.state !== 'idle' || H.talk) { awake(); return; } nap = true; run1(); }, REST); if (nap) { nap = false; run1(); } }
+function awake() { clearTimeout(napT); napT = setTimeout(() => { if (H.state !== 'idle' || H.talk || working) { awake(); return; } nap = true; run1(); }, REST); if (nap) { nap = false; run1(); } }
 for (const k of ['pointerdown', 'keydown', 'scroll', 'jarvis:ask']) addEventListener(k, awake, { passive: true }); awake();
 function lost(x) { view.dataset.on = x ? '0' : '1'; host.dataset.gl = x ? '0' : '1'; lay(); }
 function mount() {
@@ -226,7 +226,7 @@ async function brief() {
   rest(); H.setState('idle'); P.card('Brief me', b.lines.map((l) => `${l.k}: ${l.cap}`).join('\n'), b.from); draw();
 }
 btn.addEventListener('click', () => { if (btn.getAttribute('aria-pressed') === 'true') { window.JPAGE.hush(); stop(); } else brief(); });
-window.JHOME = { refresh, brief, stop, front: show, tap: tapped, get room() { return room; }, get place() { return place; } };
+window.JHOME = { refresh, brief, stop, mission(v) { misOn = !!v; if (v) { $('mon').hidden = true; fly(null); } mode(); later1(); }, work(v) { if (working === !!v) return; working = !!v; awake(); mode(); }, front: show, tap: tapped, get room() { return room; }, get place() { return place; } };
 
 /* ------------------------------------------------------------------ the folds, the feeds */
 function toHash() { const id = location.hash.slice(1), box = { settings: 'setBox', alerts: 'setBox', tools: 'toolsBox' }[id]; if (!box) return; $(box).open = true; setTimeout(() => { try { $(id === 'tools' ? 'toolsBox' : id).scrollIntoView({ block: 'start' }); scrollBy(0, -16); } catch (e) { /* stays */ } }, 60); }
