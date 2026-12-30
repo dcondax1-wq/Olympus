@@ -48,7 +48,7 @@ def picture(id, full=False):
     """(type, bytes) of a picture he may see: the small one, made once and kept, or the original. Only pictures from his approved folders and the ones JARVIS made"""
     r = store.get(id); p = pathlib.Path((r or {}).get("path") or "-"); kind = {".png": "image/png", ".gif": "image/gif", ".webp": "image/webp", ".heic": "image/heic"}.get(p.suffix.lower(), "image/jpeg")
     if not r or r["kind"] != "file" or r["gone"] or p.suffix.lower() not in S.IMAGES or S.hidden(r): raise Refused("There is no such picture.", "bad_input")
-    p = tools_mac.inside(str(p))
+    own = (store.home() / "sites" / "visits").resolve(); p = p.resolve(strict=True) if p.is_absolute() and p.resolve().is_relative_to(own) else tools_mac.inside(str(p))       # what a test visit saw was made here
     if full or p.stat().st_size < 60_000: return kind, p.read_bytes()
     s = p.stat(); d = store.home() / "small"; d.mkdir(exist_ok=True); to = d / (hashlib.sha256(f"{p}:{s.st_mtime_ns}:{s.st_size}".encode()).hexdigest()[:24] + ".jpg")
     if not to.is_file():

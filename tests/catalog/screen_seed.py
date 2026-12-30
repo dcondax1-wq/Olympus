@@ -111,3 +111,18 @@ def seen_now(*found):
     from agency.os import leads as L
     from tests.catalog import test_pitch as T
     L.look = T.page(*found); return True
+def big():
+    """one client with a paid half, a refund, a cancelled and an unsent invoice; two versions of a strategy; two agents on one brief; a yes and a choice that wait"""
+    from tests.catalog import test_trade as TR; from friday import journal as J; from core import context, tools_docs as D, tools_review as RV
+    P("company", {"name": "Garden & Stone", "slug": "garden", "status": "client", "title": "Garden & Stone"}, key="garden", client="garden"); ago = lambda n: day(-n); W = dict(client_name="Garden & Stone", currency="USD", due="", lines=[])
+    P("inquiry", {"name": "Maya Cole", "message": "We need a website"}, client="garden", source="site"); P("draft", {"title": "Proposal for Garden & Stone", "step": "proposal", "text": "5 pages", "status": "ready"}, client="garden"); P("decision", {"title": "Maya agreed to the offer", "why": "She said yes on the call"}, client="garden")
+    i = P("invoice", {"title": "Garden & Stone: website", "total": 1800.0, "status": "sent", "sent": ago(20), **W}, client="garden"); P("invoice", {"title": "Garden & Stone: extra page", "total": 400.0, "status": "void", "sent": ago(9), **W}, client="garden"); P("invoice", {"title": "Garden & Stone: 3D page", "total": 2500.0, "status": "draft", **W}, client="garden")
+    C._money("bank-file", [("payment", {"account": "Checking", "ref": f"big{n}", "date": ago(d), "cents": c, "currency": "USD", "text": t, "status": "settled", "fee": 0}) for n, (t, c, d) in enumerate((("Garden & Stone deposit", 90000, 10), ("Refund Garden & Stone deposit", -20000, 3), ("Photo licence", -4500, 5)))], "real")
+    store.link(next(p for p in store.find("payment", limit=50) if p["ref"].endswith("big0"))["id"], i["id"], "pays"); P("split", {"title": "Photo licence", "payee": "photo licence", "client_name": "Garden & Stone", "share": 1}, client="garden")
+    S = lambda v: dict(env="sim", acct=v, version=v); J.add([e for i in range(40) for e in TR.trade(f"b{i}", 12, at=TR.T0 + i * 600, dec={"regime": "trend"}, **S("baseline"))] + [e for i in range(196) for e in TR.trade(f"c{i}", 3, at=TR.T0 + i * 120, dec={"regime": "trend" if i % 2 else "range"}, **S("candidate"))])
+    for n, w, t in (("goal", "jarvis", "More calls"), ("price", "edith", "$1,800, half at the start"), ("time", "friday", "Four weeks")): d = D.save({"agent": "jarvis"}, "Website brief", "brief", [{"id": "goal", "head": "Goal", "text": "More calls", "who": "jarvis", "when": time.time()}, {"id": "price", "head": "Price", "text": "$1,800, half at the start", "who": "edith", "when": time.time()}, {"id": "time", "head": "Timeline", "text": "Four weeks", "who": "friday", "when": time.time()}], client="garden")
+    if "post_fake" not in tools.TOOLS: tools.tool("post_fake", "Send the proposal", "Agency", "ask", {k: {"type": "string"} for k in ("to", "account", "path", "text")})(lambda ctx, **k: {"say": f"Gone to {k['to']}."})
+    from core import tools_big; tools_big.BOUND.add("post_fake"); store.meta("project_now", next(p["id"] for p in store.find("project", limit=5) if p["client"] == "garden")); f = next(pathlib.Path(x) for x in store.meta("folders")) / "Garden site/Proposal v2.md"
+    tools.call("post_fake", {"to": "maya@garden.example", "account": "agency@me.example", "path": str(f), "text": "Hi Maya, here is the proposal we talked about."}, "edith"); return True
+def site():
+    from agency.os import studio; studio.facts_put("garden", {"areas": ["Portland"], "phone": "503-555-0142"}, "real"); s = studio.create("garden"); tools.call("form_build", {"site": "Garden & Stone"}, "edith"); return s["id"]
