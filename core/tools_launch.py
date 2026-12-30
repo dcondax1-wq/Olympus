@@ -107,8 +107,10 @@ def run_page(f, extra="", profile=None, size=(390, 844), shot=None, wait=15):
     if not exe: return None
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
         a = [exe, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--no-first-run", "--disable-extensions", "--force-device-scale-factor=1", "--allow-file-access-from-files", f"--user-data-dir={profile or t}", f"--window-size={size[0]},{size[1]}", *(["--no-sandbox"] if hasattr(os, "geteuid") and os.geteuid() == 0 else []), *([f"--screenshot={shot}", "--virtual-time-budget=3000"] if shot else ["--dump-dom", "--virtual-time-budget=4000"]), f if str(f).startswith("http://127.0.0.1:") else pathlib.Path(f).as_uri()]
-        try: r = subprocess.run(a, capture_output=True, timeout=wait * 3, check=False)
-        except subprocess.TimeoutExpired: return None
+        for turn in range(3 if shot else 1):
+            try: r = subprocess.run(a, capture_output=True, timeout=wait * 3, check=False)
+            except subprocess.TimeoutExpired: return None
+            if not shot or pathlib.Path(shot).is_file() and pathlib.Path(shot).stat().st_size > size[0] * size[1] // 55: break                    # an empty sheet is about 3 KB: now and then the browser takes the picture before the page is painted
     return True if shot and pathlib.Path(shot).is_file() else r.stdout.decode("utf-8", "replace") or None
 TIMER = "<script>addEventListener('load',function(){setTimeout(function(){var n=performance.getEntriesByType('navigation')[0],p=performance.getEntriesByName('first-contentful-paint')[0];document.documentElement.setAttribute('data-ms',Math.round(n.loadEventEnd-n.startTime)+','+Math.round(p?p.startTime:0))},50)})</script>"
 def measure(doc, runs=3):
