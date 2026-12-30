@@ -85,3 +85,5 @@ html[data-pre] .rm-dock > :is(#first, .jplus, #a2hs), html.picking .rm-dock > :i
 .mi-fo { color: #FFF; font-variant-numeric: tabular-nums; } .mi-foh { justify-self: center; margin: 0 auto; font: 600 16px/1.2 var(--rx-fb); color: rgb(var(--x6)); font-variant-numeric: tabular-nums; text-align: center; text-shadow: 0 0 12px #000; } .mi-foh[hidden], .mi-fo[hidden] { display: none; } html:not([data-jm="home"]) .mi-foh { display: none; }
 @media (min-width: 1021px) { .jpre { margin: 0; } .jpre-h { margin: 0; padding: 0; flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .jpre { animation: none; } }
+/* "Look at my screen" and "two claps": the same edges and the same gap as the rows around them */
+.rm-dock .jplus { margin: 0; padding: 0 20px; } @media (max-width: 640px) { .rm-dock .jplus { flex-wrap: nowrap; } html[data-look="reactor"][data-hs="jarvis"] .hs .jplus .rm-chip { flex: 1 1 auto; justify-content: center; padding: 0 10px; white-space: nowrap; } }
