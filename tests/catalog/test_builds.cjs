@@ -22,5 +22,18 @@ const { start, test, done, wait } = require('./screen_kit.cjs');
       const last = Object.entries(g).find(([k]) => /runs next/.test(k)) || ['', '']; return !/Write three drafts|Check the client pages/.test(done1[1]) && /Write three drafts: 1 of 2 steps done, paused[\s\S]*stopped in the middle/.test(cut[1]) && /Check the client pages/.test(stuck[1]) && /window/.test(last[1]) || g;
     });
   }
+
+  /* ---- what a bot knew at each decision */
+  if (need('X22')) {
+    const card = () => p.evaluate(() => ({ t: document.querySelector('.jobj .v-post').innerText.replace(/\s+/g, ' '), k: [...document.querySelectorAll('.v-kn li')].map((l) => l.dataset.ok + ' ' + l.innerText.replace(/\s+/g, ' ')), all: document.querySelector('.jobj').innerText.replace(/\s+/g, ' ') }));
+    await test('X22', 'normal', async () => {
+      await W('seed.signals()'); await ask('replay the decisions', '.v-kn'); await p.evaluate(() => document.querySelector('.jobj').scrollIntoView({ block: 'start' })); const a = await card(); await p.shot('X22'); await press('.jobj', 'Next signal'); await wait(120); const b = await card(); await p.shot('X22-skip');
+      const f = await p.evaluate(() => { const s = document.querySelector('.jobj input[type=range]'), was = +s.value; s.value = was - 2; s.dispatchEvent(new Event('input')); const t = document.querySelector('.jobj .v-post').innerText; return [t, document.querySelectorAll('.v-kn').length]; });
+      return /Signal/.test(a.t) && a.k.some((x) => /^1 Price 21,000.25, 60 seconds old/.test(x)) && a.k.some((x) => /^1 Size 2 micros/.test(x)) && /Held nothing/.test(a.k.join()) && !/21,?040 |21,?038|21,?055/.test(a.k.join()) && /left out.*40 minutes old/i.test(b.t) && b.k.some((x) => /^0 Price 21,038.50, 40 minutes old: too old/.test(x)) && f[1] === 0 || [a, b, f];
+    });
+    await test('X22', 'edge', async () => {      // a later price changes, and one that only arrived later: what was known before stays the same to the letter
+      const get = () => W('[s["knew"] for s in tools.call("trade_steps", {"look": "signals"}, "jarvis")["steps"] if "knew" in s]'), a = await get(), r = await W('seed.signals(19500.0)["corrected"]'), b = await get(), all = await W('[s["text"] for s in tools.call("trade_steps", {}, "jarvis")["steps"]]'); return r === 1 && all.some((x) => /19500/.test(x)) && a.length === 2 && JSON.stringify(a) === JSON.stringify(b) && a[1].price.value === 21038.5 || [r, a, b, all];
+    });
+  }
   await done(s);
 })().catch((e) => { console.log('FAIL X32 normal the test itself broke: ' + (e && e.stack || e)); process.exit(1); });
