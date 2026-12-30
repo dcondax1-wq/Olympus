@@ -17,6 +17,14 @@ def _ready():
     except ImportError as e: return f"The trading part needs the Python package {e.name or 'pandas'} on this computer."
 
 
+def _bars():
+    if (r := _ready()) is not True: return r
+    from friday import ROOT
+    try: import pandas  # noqa: F401
+    except ImportError: return "Replays need one free package on this computer: pip install pandas. Everything else works without it."
+    return (ROOT / "data/NQ_5m.csv").exists() or "The price files (data/NQ_5m.csv) are not on this computer."
+
+
 def _map(): from friday import ROOT; return json.loads((ROOT / "friday/map.json").read_text("utf-8"))
 def _name(a): from friday.sources import NAMES; return NAMES.get(a, a)
 def _named(s): from friday.sources import NAMES; return next((k for k, v in NAMES.items() if (s or "").strip().lower() in (k, v.lower())), (s or "").strip())
@@ -97,7 +105,7 @@ def friday_similar(ctx, text):
 
 
 FAULTS = {"none": "nothing goes wrong", "feed": "the shared price feed is down from 02:30 to 05:00 ET", "link": "one account loses the broker from 03:21 to 05:00 ET", "restart": "the bot restarts at 03:22 ET", "twice": "a fill is reported twice", "part": "an entry fills in two parts", "slip": "one account fills 13.5 points worse"}
-@tool("friday_replay", "Replay a day in simulation, with a fault if you want one", G, params={"day": {"type": "string", "maxLength": 10}, "fault": {"type": "string", "enum": list(FAULTS)}, "booking": {"type": "string", "enum": ["own fills", "as today"]}}, need=["day"], ready=_ready, hear=[r"^replay (?P<day>\d{4}-\d\d-\d\d)(?: with (?:a |the )?(?P<fault>feed|link|restart|twice|part|slip))?"])
+@tool("friday_replay", "Replay a day in simulation, with a fault if you want one", G, params={"day": {"type": "string", "maxLength": 10}, "fault": {"type": "string", "enum": list(FAULTS)}, "booking": {"type": "string", "enum": ["own fills", "as today"]}}, need=["day"], ready=_bars, hear=[r"^replay (?P<day>\d{4}-\d\d-\d\d)(?: with (?:a |the )?(?P<fault>feed|link|restart|twice|part|slip))?"])
 def friday_replay(ctx, day, fault="none", booking="own fills"):
     f = _f(); R, V = f["replay"], f["venues"]
     try: at = lambda h: int(dt.datetime.fromisoformat(f"{day}T{h}").replace(tzinfo=V.cme_calendar.ET).timestamp()); at("02:30")

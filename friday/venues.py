@@ -7,7 +7,7 @@
   open_at(t)                   -> is the market open?
   settle_price(instrument, result) -> the price a finished event pays, None = still waiting"""
 import datetime as dt, math, re
-from engine import cme_calendar, contracts
+from engine import cme_calendar
 from engine.instruments import INSTRUMENTS
 
 VENUES = {}
@@ -37,7 +37,7 @@ class Futures(Venue):
         if not m: return None
         micro, root = bool(m[1]), m[2]; spec = INSTRUMENTS[root]
         return {"group": root, "weight": .1 if micro else 1.0, "mult": spec["micro_pv" if micro else "mini_pv"], "tick": spec["tick"], "micro": micro,
-                "expires": contracts.expiry(contracts.code(root, i)).isoformat() if m[3] else None}
+                "expires": (dt.date(2000 + int(m[4]), int(m[3]), 15) + dt.timedelta((4 - dt.date(2000 + int(m[4]), int(m[3]), 15).weekday()) % 7)).isoformat() if m[3] else None}      # the third Friday
     def money(self, i, d, q, a, b): return d * q * (b - a) * self.parse(i)["mult"]
     def fee(self, i, q, price):                                      # half of a round trip at the rate the accounts really pay ($1.90 a micro)
         from engine.sizing import LIVE_COMM

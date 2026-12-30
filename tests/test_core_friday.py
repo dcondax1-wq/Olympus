@@ -43,6 +43,10 @@ class Markets(unittest.TestCase):
         v = V.get("futures"); self.assertEqual(v.money("MNQ", 1, 1, 27927, 27871.75) - 2 * v.fee("MNQ", 1, 27927), -112.4); self.assertTrue(v.good_price("MNQ", 27871.75)); self.assertFalse(v.good_price("MNQ", 27871.8))
         self.assertEqual([v.open_at(at(d, h)) for d, h in (("2026-12-21", "10:00"), ("2026-12-19", "10:00"), ("2026-12-21", "17:30"), ("2026-12-20", "17:30"), ("2026-12-20", "18:05"), ("2026-12-25", "10:00"))], [True, False, False, False, True, False])
 
+    def test_expiry_is_the_exchanges(self):
+        from engine import contracts as C
+        for i in ("MNQ 03-27", "ES 12-26", "NQ 06-26", "MES 09-27"): self.assertEqual(V.get("futures").parse(i)["expires"], C.expiry(C.code(i.split()[0].lstrip("M"), i)).isoformat())
+
     def test_a_kalshi_event_that_waits_stays_pending_until_it_settles(self):
         k = dict(venue="kalshi", acct="k", env="paper"); ask = J.event("decision", T0, "sample", instrument="KXTEST-1:yes", side="buy", qty=10, entry=.4, decision="r1", **k); buy = J.event("fill", T0, "sample", by="broker", instrument="KXTEST-1:yes", side="buy", qty=10, price=.4, fill="k1", decision="r1", **k); b = B.book([buy]); self.assertEqual((len(b["pending"]), b["pending"][0]["cost"]), (1, 4.0)); self.assertNotIn("settle", b["decisions"]["paper", "k", "r1"])
         self.assertIn("waiting", [f["check"] for f in checks.run([ask, buy], T0 + 60, "paper")]); self.assertFalse([f for f in checks.run([ask, buy], T0 + 60, "paper") if f["level"] == "bad"])
@@ -147,6 +151,10 @@ class Tools(unittest.TestCase):
         self.assertEqual(self.call("friday_trace", acct="Zlarior 50K", decision="MACD@1797930600")["wrong"]["layer"], "accounting"); self.assertTrue(self.call("friday_brief")["items"]); self.assertGreater(self.call("friday_account", acct="Zlarior 50K")["trades"], 5)
         for n, a in (("friday_replay", {"day": "never"}), ("friday_account", {"acct": "nobody"}), ("friday_trace", {"acct": "z50k", "decision": "x@1"}), ("friday_incident", {"id": "nope"})): r = self.call(n, **a); self.assertFalse(r["ok"]); self.assertEqual(r["kind"], "bad_input")
         self.assertTrue(self.call("friday_close", id=i["id"], why="sample")["ok"]); self.assertNotIn(i["id"], [r["id"] for r in self.call("friday_check")["open"]]); store.undo(i["id"])
+
+    def test_without_extra_packages_only_the_replay_is_missing(self):
+        code = "import sys\nclass B:\n    def find_spec(s, n, p=None, t=None):\n        if n.split('.')[0] in ('pandas', 'numpy'): raise ModuleNotFoundError(n, name=n)\nsys.meta_path.insert(0, B())\nfrom core import tools\ntools.load()\nprint(*[tools.call(n, a)['ok'] for n, a in (('friday_check', {}), ('friday_brief', {}), ('friday_account', {'acct': 'z50k'}), ('friday_replay', {'day': '2026-12-22'}))])"
+        r = subprocess.run([sys.executable, "-X", "utf8", "-c", code], cwd=ROOT, env={**os.environ, "OLYMPUS_HOME": tempfile.mkdtemp()}, capture_output=True, text=True, timeout=40); self.assertEqual(r.stdout.split(), ["True", "True", "True", "False"], r.stderr)
 
     def test_how_the_owner_says_it(self):
         tools.load()

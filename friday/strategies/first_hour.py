@@ -1,9 +1,9 @@
 """The third strategy, added through the interface alone: the first hour's range breaks, hold to the close. A plain fixture for the shared tools, not one of the tested books."""
-import pandas as pd
 NAME, BOT, VENUE, INSTRUMENT, READS = "First hour", "Paper desk", "futures", "MNQ", ["NQ"]
 
 
 def decide(feed):
+    import pandas as pd
     b = feed["5m"]; t = pd.to_datetime(b["time"], unit="s", utc=True).dt.tz_convert("America/New_York"); out = []
     for _, d in b.assign(hm=t.dt.hour * 60 + t.dt.minute).groupby(t.dt.date):
         hour, rest = d[(d.hm >= 570) & (d.hm < 630)], d[(d.hm >= 630) & (d.hm < 955)]
