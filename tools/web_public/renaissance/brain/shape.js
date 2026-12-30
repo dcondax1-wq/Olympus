@@ -1,7 +1,7 @@
 // shape.js: the second brain as a cloud of points (brain, spine, body shell). Plain numbers, no imports.
 // y up, front of the brain at -x, z = left and right. Everything is seeded, so the model is the same on every visit.
 const PI = Math.PI, TAU = PI * 2;
-const TIP = -5.9, CROWN = 0.67;
+export const TIP = -5.9, CROWN = 0.67;
 const HALF = 0.84;                       // half the brain's width (z)
 const { sin, cos, sqrt, abs, exp, max, min, floor, pow, atan2, hypot } = Math;
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -214,7 +214,7 @@ function stem() {
 }
 
 /* ---------- which area a point of the brain belongs to ---------- */
-function region(x, y, z) {
+export function region(x, y, z) {
   let dx = x + .47, dy = y + .33, dz = z - .6;
   if (dx * dx + dy * dy + dz * dz < .04) return 3;
   dx = x + .3; dy = y - .6; dz = z - .16;
@@ -234,7 +234,7 @@ const BACK = down([-1.9, .76, -2.0, .82, -2.35, .97, -2.97, 1.1, -3.33, 1.165, -
 const WIDE = down([-1.9, .93, -2.1, 1.05, -2.4, 1.2, -2.66, 1.31, -3.08, 1.41, -3.44, 1.48, -3.75, 1.52, -3.9, 1.47, -4.35, 1.17, -4.68, .91, -5.07, .6, -5.4, .33, -5.7, .1, -5.86, .005]);
 const rim = a => -2.1 + .11 * cos(a);
 // s: 0 at the open top .. 1 at the tip; a: 0 = back, PI = front
-function shellAt(s, a, o) {
+export function shellAt(s, a, o) {
   const top = rim(a), y = top + (YB - top) * s, f = (YT - y) / (YT - YB), c = cos(a), q = read(FRONT, f), p = read(BACK, f);
   const g = 1 - .2 * smooth(.42, .66, s) * exp(-pow((a - PI) / .32, 2));   // a shallow crease down the front
   const k = .3 + .32 * smooth(.4, .6, s);                          // seen from above: a rounded triangle, broad at the back, its point in front
@@ -242,7 +242,7 @@ function shellAt(s, a, o) {
   return o;
 }
 const _a = [0, 0, 0], _b = [0, 0, 0], _c = [0, 0, 0];
-function shellNormal(s, a, o) {
+export function shellNormal(s, a, o) {
   const e = .004, t = min(s, .992);
   shellAt(t, a, _a); shellAt(t + e, a, _b); shellAt(t, a + .01, _c);
   const ux = _b[0] - _a[0], uy = _b[1] - _a[1], uz = _b[2] - _a[2], vx = _c[0] - _a[0], vy = _c[1] - _a[1], vz = _c[2] - _a[2];
@@ -358,7 +358,9 @@ function spine(count, r, put) {
 }
 
 /* ---------- everything together ---------- */
-export function model({ shell = 60000, body: skin = 34000, spine: bones = 12000, seed = 7 } = {}) {
+// only: just the skin of the body and the neck (the real anatomy, anatomy.js, brings the brain and the bones)
+export function model({ shell = 60000, body: skin = 34000, spine: bones = 12000, seed = 7, only = false } = {}) {
+  if (only) shell = bones = 0;
   const n = shell + skin + bones, pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), part = new Uint8Array(n), amp = new Float32Array(n), rise = new Float32Array(n);
   const r = rng(seed);
   let i = 0;
@@ -374,15 +376,17 @@ export function model({ shell = 60000, body: skin = 34000, spine: bones = 12000,
     const q = region(x + gauss(r) * .035, y + gauss(r) * .035, z + gauss(r) * .035);
     if (r() < .4) { const d = .05 * r() * r(); put(x - a * d, y - b * d, z - c * d, 0, 0, 0, q, .36 * own(l)); } else put(x, y, z, a, b, c, q, .78 * own(l));
   };
-  const [left, right] = brain();
-  scatter(left, L, r, top);
-  scatter(right, nTop - L, r, top);
-  scatter(cerebellum(), nLow, r, (x, y, z, a, b, c, l) => put(x, y, z, a, b, c, 1, own(l)));
-  scatter(stem(), nStem, r, (x, y, z, a, b, c, l) => put(x, y, z, a, b, c, 5, own(l)));
+  if (!only) {
+    const [left, right] = brain();
+    scatter(left, L, r, top);
+    scatter(right, nTop - L, r, top);
+    scatter(cerebellum(), nLow, r, (x, y, z, a, b, c, l) => put(x, y, z, a, b, c, 1, own(l)));
+    scatter(stem(), nStem, r, (x, y, z, a, b, c, l) => put(x, y, z, a, b, c, 5, own(l)));
+  }
   const nNeck = floor(skin * .07);
   body(skin - nNeck, r, put);
   neck(nNeck, r, put);
-  spine(bones, r, put);
+  if (!only) spine(bones, r, put);
   const cut = (a, k) => i < n ? a.slice(0, i * k) : a;
   return { n: i, pos: cut(pos, 3), nor: cut(nor, 3), part: cut(part, 1), amp: cut(amp, 1), rise: cut(rise, 1) };
 }

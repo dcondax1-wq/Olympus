@@ -130,3 +130,11 @@ and that the whole folder stays inside the size budget (<= 25 MB for the site, <
 | Lion Head | Tina | https://polyhaven.com/a/lion_head | CC0 | assets/env/ph_lion_head.glb |
 | Brain shape (The giant) | BodyParts3D, (c) The Database Center for Life Science | https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html | CC BY 4.0 (changed; credit on the page) | renaissance/hubs/giant/figure.js |
 | Body (The giant) | MakeHuman base mesh | https://github.com/makehumancommunity/makehuman | CC0 | renaissance/hubs/giant/figure.js |
+
+## The second brain's anatomy (2026-12-30)
+- `tools/web_public/renaissance/brain/anatomy.bin`: the surface of the "Colin 27 Average Brain" (MNI, 1 mm scan and brain mask, from the public TemplateFlow archive, tpl-MNIColin27), smoothed, simplified and packed by
+  `tools/films/brain_model/`. The vertebra in the same file is our own sculpture.
+- Notice (must appear in all copies; also in `anatomy.js`): Copyright (C) 1993-2009 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University. Permission to use, copy, modify, and
+  distribute this software and its documentation for any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies. The authors and McGill University make no representations about
+  the suitability of this software for any purpose. It is provided "as is" without express or implied warranty.
+- Reference: Holmes CJ, Hoge R, Collins L, Woods R, Toga AW, Evans AC (1998), J Comput Assist Tomogr, doi 10.1097/00004728-199803000-00032.
