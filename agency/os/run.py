@@ -160,7 +160,7 @@ def compare(scope="real"):
     out = {}
     for x in store.find("lead", scope=scope, limit=100000):
         for s in x.get("found") or [x["type"]]:
-            o = out.setdefault(s, {"looked at": 0, "qualified": 0, "replied": 0, "calls": 0, "won": 0, "collected": 0, "leads": []}); o["looked at"] += 1; o["qualified"] += x["stage"] != "rejected"; o["won"] += x["stage"] == "won"
+            o = out.setdefault(s, {"looked at": 0, "qualified": 0, "replied": 0, "calls": 0, "proposals": 0, "won": 0, "collected": 0, "leads": []}); o["looked at"] += 1; o["qualified"] += x["stage"] != "rejected"; o["won"] += x["stage"] == "won"; o["proposals"] += x["stage"] in ("proposal", "won")
             o["replied"] += any(m["way"] == "in" and m["sort"] in ("interested", "question", "scheduling", "referral") for m in store.linked(x["id"], "about", "message")); o["calls"] += len(store.linked(x["id"], "about", "call")); o["collected"] += sum(i.get("paid") or 0 for i in store.linked(x["id"], kind="invoice"))
             if x["stage"] != "rejected": o["leads"].append(x["id"])
     for o in out.values(): o["say"] = "too few to judge" if o["looked at"] < 20 else f"{o['qualified']} of {o['looked at']} were worth a mail"
