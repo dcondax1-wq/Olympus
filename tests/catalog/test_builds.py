@@ -82,4 +82,37 @@ class Skills(Case):
         self.assertFalse(say("Automate that as Nothing")["ok"])
 
 
+class Mistakes(Case):
+    """X25: a mistake becomes a test without names, wrong against the old code, right against the repaired code"""
+    LIST = "Business name,Phone,Website,Town,Contact,Email\nZebulon Yoga LLC,(301) 867-5309,https://zebulonyoga.com,Frederick,Priscilla Vantongeren,priscilla@zebulonyoga.com\nZEBULON YOGA,301-867-5309,,Frederick,,\n"
+    def older(self, *change):
+        """a copy of Olympus as it was before the repair"""
+        import shutil, tempfile, pathlib
+        from tests.catalog.kit import ROOT
+        d = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); self.addCleanup(d.cleanup); r = pathlib.Path(d.name)
+        for f in [*(ROOT / "core").glob("*.py"), *(ROOT / "core/mac").glob("*.py"), *(ROOT / "core/adapters").glob("*.py"), *(ROOT / "friday").glob("*.py"), *(ROOT / "agency").glob("*.*"), *(ROOT / "agency/autopilot").glob("*.py"), *(ROOT / "agency/nightly").glob("*.py"), *(ROOT / "agency/os").glob("*.*"), *(ROOT / "engine").glob("cme*.py"), ROOT / "engine/__init__.py", ROOT / "engine/instruments.py"]:
+            if f.is_file(): t = r / f.relative_to(ROOT); t.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, t)
+        for f, a, b in change: s = (r / f).read_text(); self.assertIn(a, s); (r / f).write_text(s.replace(a, b))
+        return r
+    BUG = ("agency/os/leads.py", "        if dom and dom in ids or nm in ids: return c, []\n        if ph and ph in ids:", "        if False:")
+    def test_X25_normal(self):
+        from core import missions, replay, tools_mistakes as X
+        (self.home / "import").mkdir(exist_ok=True); (self.home / "import/zebulon.csv").write_text(self.LIST); m = missions.start("Bring in the list", [missions.step("a", "lead_import", {"file": "zebulon.csv", "go": True}, say="Read the list")], "edith", source="said"); self.work(); self.assertEqual("done", store.get(m["id"])["status"])
+        r = self.ok(say("That made a duplicate lead for Zebulon Yoga, make a test of it"), "stand-ins", "Today it comes out right"); C = r["test"]["case"]; self.assertEqual([{"kind": "lead", "count": 1}], C["expect"]); t = str(C)
+        for w in ("Zebulon", "zebulon", "867", "Priscilla", "Vantongeren"): self.assertNotIn(w.lower(), t.lower())
+        a, b = C["files"]["import/list.csv"].splitlines()[1:]; self.assertEqual(a.split(",")[0].lower().replace(" llc", ""), b.split(",")[0].lower(), "one name in two spellings, as before"); self.assertEqual(1, len(get("lead")), "his own records were not touched")
+        old = self.older(self.BUG); self.assertEqual((False, ["2 records of the kind lead instead of 1"]), ((g := replay.play(C, old))["ok"], g["wrong"]), g); self.assertTrue(replay.play(C, self.older())["ok"], "the same copy with the repair")
+        r = self.ok(tools.call("mistakes_run", {"old": str(old)}), "the repair is what helped"); self.assertEqual(("right", "back"), (r["tests"][0]["state"], r["tests"][0]["before"]))
+        """a later change brings it back: the lookout says so by itself, once"""
+        w = next(iter(store.find("lookout", type="mistakes"))); store.put("lookout", {"at": "an older one"}, id=w["id"]); was = replay.HERE; play = replay.play; self.addCleanup(setattr, replay, "play", play); replay.play = lambda c, root=old, wait=60: play(c, root, wait)
+        tools_watch.look(store.get(w["id"])); A = [a for a in store.find("alert") if "is back" in a["title"]]; self.assertEqual(1, len(A)); self.assertIn("instead of 1", A[0]["title"]); self.assertEqual("back", store.find("mistake")[0]["status"]); tools_watch.look(store.get(w["id"])); self.assertEqual(1, len([a for a in store.find("alert") if "is back" in a["title"]]))
+    def test_X25_edge(self):
+        """still broken, nothing to replay, no other version, and the mistakes that come with Olympus"""
+        from core import missions
+        m = missions.start("Look for something", [missions.step("a", "task_done", {"task": "Feed Nathaniel's parrot"}, say="Done")], "jarvis", source="said"); self.work(); self.assertIn(store.get(m["id"])["status"], ("failed", "partly")); r = self.ok(say("Turn this mistake into a test"), "goes wrong today too"); self.assertNotIn("nathaniel", str(r["test"]["case"]).lower()); self.assertEqual("open", r["test"]["status"])
+        r = self.ok(say("Run the mistake tests against the old version"), "Not repaired yet", "no other version"); self.assertTrue(any(x["title"].startswith("A list with one business") and x["state"] == "right" for x in r["tests"]), "the duplicate lead is guarded in every copy")
+        for x in store.find("mission"): store.drop(x["id"])
+        missions.start("Only the Mac", [missions.step("a", "mac_lock", {}, say="Lock it")], "jarvis", source="said"); self.work(); self.assertFalse(say("Turn this mistake into a test")["ok"])
+
+
 if __name__ == "__main__": unittest.main()
