@@ -76,16 +76,19 @@ def extract(note, start, tz=""):
 
 
 # ---- who is calling
+def contacts(scope): return [{"name": "", "email": "", "phone": "", "company": "", "stop": "", **c} for c in store.find("contact", scope=scope, limit=5000)]      # one found on a website often has no name
+
+
 def match(phone="", email="", name="", scope="real"):
     """{"contact": the one person or None, "company": ..., "maybe": [people to choose from]}. A shared number is never settled by a guess."""
-    p, e, n = digits(phone), (email or "").strip().lower(), (name or "").strip().lower(); people = store.find("contact", scope=scope, limit=5000)
+    p, e, n = digits(phone), (email or "").strip().lower(), (name or "").strip().lower(); people = contacts(scope)
     hit = [c for c in people if e and (c.get("email") or "").lower() == e] or [c for c in people if p and digits(c.get("phone")) == p]
     if n and len(hit) > 1: hit = [c for c in hit if c["name"].lower() == n] or hit
     named = [c for c in people if n and c["name"].lower() == n] if not hit else []
     if named and not (p or e): hit = named                                      # a name alone is enough; a name with a number nobody knows is only a maybe
     if len(hit) == 1: return {"contact": hit[0], "company": store.get(hit[0].get("company") or ""), "maybe": []}
     firms = [c for c in store.find("company", scope=scope, limit=5000) if p and digits(c.get("phone")) == p] if not hit else []
-    return {"contact": None, "company": firms[0] if len(firms) == 1 else None, "maybe": [{"id": c["id"], "name": c["name"], "company": (store.get(c.get("company") or "") or {}).get("name", "")} for c in hit or named]}
+    return {"contact": None, "company": firms[0] if len(firms) == 1 else None, "maybe": [{"id": c["id"], "name": c["name"] or c["email"] or c["phone"], "company": (store.get(c.get("company") or "") or {}).get("name", "")} for c in hit or named]}
 
 
 def company_for(name, scope, **more):
@@ -275,7 +278,7 @@ def today(scope="real"):
         if t["status"] != "done": add(t, t["title"], t.get("why", ""), "Open", t["due"] or "", 1 if t["title"].startswith("Call back") else 2)
     for d in store.find("decision", scope=scope, room="Agency", status="proposed"): add(d, d["title"], f"{name(d)} said so on the phone", "Decide", rank=2)
     for d in store.find("draft", scope=scope, limit=500):
-        if d["status"] == "ready": add(d, f"Read the email to {next((c['name'] for c in store.find('contact', scope=scope, limit=5000) if c.get('email') == d['to']), d['to'])}", d["subject"] + ". " + (name(d) or (store.get(d.get("lead") or "") or {}).get("name", "")), "Read", d.get("due") or "", 3)
+        if d["status"] == "ready": add(d, f"Read the email to {next((c['name'] for c in contacts(scope) if c['name'] and c['email'] == d['to']), d['to'] or 'nobody yet')}", d["subject"] + ". " + (name(d) or (store.get(d.get("lead") or "") or {}).get("name", "")), "Read", d.get("due") or "", 3)
         elif d["status"] == "delivered" and d["step"] == "proposal": add(d, "Proposal without an answer", name(d), "Open", rank=4)
     for s in store.find("site", scope=scope, state="review"): add(s, f"{s['title']}: look at the page and approve it", "Website ready for your eye", "Look", rank=3)
     for i in store.find("invoice", scope=scope, limit=500):

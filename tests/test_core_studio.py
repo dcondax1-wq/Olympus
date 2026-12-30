@@ -91,6 +91,9 @@ class Calls(Base):
     def test_sample_money_is_never_real_and_stop_stops(self):
         ok("studio_sample"); ok("project_papers", client="cedar", scope="sample"); ok("project_papers", client="cedar", scope="sample"); self.assertEqual((0, 0), (studio.money("real")["quoted"], studio.money("real")["draft"])); self.assertEqual((1500, 750, 0), tuple(studio.money("sample")[k] for k in ("quoted", "draft", "collected"))); self.assertEqual(1, len(store.find("invoice", scope="sample")))
         store.meta("stop", True); self.assertEqual("stopped", run("call_save", note="x")["kind"]); self.assertEqual([], [c for c in store.find("call") if c["note"] == "x"])
+    def test_a_contact_without_a_name_breaks_nothing(self):
+        f = calls.company_for("Fern", "real", phone="555-555-0123"); store.put("contact", {"email": "hi@fern.example", "phone": "555-555-0123", "company": f["id"]}, key="hi@fern.example"); store.put("draft", {"lead": "", "step": "first", "to": "hi@fern.example", "subject": "Hello", "text": "Hi", "status": "ready"}, key="x:first")
+        self.assertEqual(["Read the email to hi@fern.example"], [r["say"] for r in ok("edith_today")["rows"]]); c = ok("call_save", note="Wants a price.", phone="555-555-0123")["call"]; self.assertEqual(f["id"], c["company"]); ok("call_open", id=c["id"]); ok("call_prep", company=f["id"]); ok("call_log", q="fern"); ok("contact_match", person="Ana")
     def test_words_reach_the_tools(self):
         for words, name in (("log a call: Maya wants a preview tomorrow at 10 AM", "call_save"), ("show me calls from cedar", "call_log"), ("what do people keep asking", "call_questions"), ("load the sample clients", "studio_sample")): self.assertEqual(name, (tools.match(words) or [""])[0], words)
 
