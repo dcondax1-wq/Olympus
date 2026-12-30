@@ -277,7 +277,7 @@ def drive_folder(ctx, project="", take=""):
     return {"say": f"I found {tell(C_[0])}. It is not approved for {p['title']} yet. Is it the right one?", "folder": C_[0], "place": place(C_[0], L), "ref": C_[0]["ref"], "items": [C_[0]], "ask": {"tool": "drive_folder", "args": {"project": p["id"]}, "yes": {"take": C_[0]["id"]}, "choices": []}, "yes": {"take": C_[0]["id"]}}
 
 
-@tool("who_can", "Who can open a file, as its provider shows it, and what the provider hides", M, "read", {"what": T}, hear=[r"^who (?:can|could|may|is able to) (?:access|open|see|read|edit|change|view) (?P<what>.+)$", r"^who (?:has access to|is) (?P<what>(?:this|that|the|my) .+?)(?: shared with)?$"])
+@tool("who_can", "Who can open a file, as its provider shows it, and what the provider hides", M, "read", {"what": T}, hear=[r"^who (?:can|could|may|is able to) (?:access|open|see|read|edit|change|view) (?P<what>.+)$", r"^who (?:has access to|is) (?P<what>(?:this|that|the|my) .+?)(?<!\bof .)(?: shared with)$"])
 def who_can(ctx, what=""):
     w = re.sub(r"\b(?:document|doc|file|sheet)\b", " ", what).strip(); r = one("file", w, "what") if w and not context.THAT.match(w) else F.one_file(what)
     if str(r.get("via")).startswith("drive:"):

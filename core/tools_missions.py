@@ -49,13 +49,13 @@ def mission_answer(ctx, mission, step, pick):
         m = plans.get(mission); s = next((s for s in m["steps"] if s["id"] == step), None)
         if not s or s["status"] != "waiting" or not s.get("ask"): raise Refused("That question is already answered.", "bad_input")
         if s["ask"]["slot"] == "half":                    # the computer stopped while it was written (core/missions.py, recover)
-            keep = pick == "keep"; s.update(status="done" if keep else "todo", ask=None, why="", **({"ended": time.time(), "out": {"ok": True, "say": "Kept what was already written.", "items": [r for i in s.get("left", []) if (r := store.get(i))]}} if keep else {}))
+            keep = pick == "keep"; sent = s.pop("unsure", False); s.update(status="done" if keep else "todo", ask=None, why="", **({"ended": time.time(), "out": {"ok": True, "say": "It went through, as you saw yourself." if sent else "Kept what was already written.", "items": [r for i in s.get("left", []) if (r := store.get(i))]}} if keep else {}))
         else: s["args"] = {**s["args"], s["ask"]["slot"]: pick}; s.update(status="todo", ask=None, why="")
         store.put("mission", {"steps": m["steps"], "status": "queued"}, id=mission, by="owner", keep=False)
     return planner.follow(mission, len(m["steps"]))
 
 
-@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
+@tool("mission_stop", "Cancel a mission by its name", G, "write", {"mission": T}, need=["mission"], hear=[r"^(?:stop|cancel|abort) (?:the |my )?(?P<mission>(?!(?:[\w' ]+ )?(?:meeting|appointment)\b|focus|watching|monitoring|(?:the |all )?checks?\b|checking|listening|contact|email|writ|remind|all\b|everything|the videos?|videos?|agency|edith|outreach)[^,]+?)[.!]?$"])
 def mission_stop(ctx, mission):
     m = missions.do(mine(mission)["id"], "cancel"); air = [s["say"] or s["tool"] for s in m["steps"] if s["status"] == "cancelled" and s.get("since")]
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}
@@ -248,7 +248,7 @@ def real_replies(t, since=0):
     return [x for x in t.get("msgs") or [] if not x.get("mine") and not x.get("bulk") and x["at"] > since and not AUTO.search(f"{x.get('from', '')} {x.get('name', '')} {t.get('title', '')[:60]} {x.get('text', '')[:200]}")]
 
 
-@tool("replied", "Has somebody really replied?", PLAN, "read", {"who": T}, need=["who"], hear=[r"^(?:did|has) (?P<who>.+?) (?:reply|replied|answer(?:ed)?|write back|wrote back|respond(?:ed)?)(?: (?:yet|to me))?[.!?]?$", r"^(?P<who>(?:the |my )?client|.+?) (?:has )?(?:replied|replies|answered|answers|wrote back)$"])
+@tool("replied", "Has somebody really replied?", PLAN, "read", {"who": T}, need=["who"], hear=[r"^(?:did|has) (?P<who>(?!any|some).+?) (?:reply|replied|answer(?:ed)?|write back|wrote back|respond(?:ed)?)(?: (?:yet|to me))?[.!?]?$", r"^(?P<who>(?:the |my )?client|.+?) (?:has )?(?:replied|replies|answered|answers|wrote back)$"])
 def replied(ctx, who):
     if re.fullmatch(r"(?:the |my |a )?(?:current )?client|they|he|she", who.strip(), re.I):
         p = context.project(); L = store.find("contact", client=p["client"], limit=5) if p and p["client"] else [r for m in store.find("thread", limit=1) for r in store.find("contact", limit=500) if set(m.get("who") or []) & {r.get("email"), *(r.get("emails") or [])}]

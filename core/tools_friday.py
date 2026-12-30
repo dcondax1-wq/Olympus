@@ -29,7 +29,7 @@ def _map(): from friday import ROOT; return json.loads((ROOT / "friday/map.json"
 def _name(a): from friday.sources import NAMES; return NAMES.get(a, a)
 def _named(s): from friday.sources import NAMES; return next((k for k, v in NAMES.items() if (s or "").strip().lower() in (k, v.lower())), (s or "").strip())
 def _short(r): return {**{k: r.get(k) for k in ("id", "title", "status", "layer", "level", "bots", "usd", "times", "next", "repair", "env", "say")}, "accts": [_name(a) for a in r.get("accts", [])]}
-def _incidents(status=None): return [r for r in store.find("incident", scope="real", limit=1000) if not status or r["status"] in status]
+def _incidents(status=None): return [{"env": "", "level": "warn", "accts": [], "usd": 0, "say": "", "keys": [], **r} for r in store.find("incident", scope="real", limit=1000) if not status or r["status"] in status]
 
 
 @tool("friday_check", "Read the trading records again and check every bot", G, "write", ready=_ready, hear=[r"^(?:check|refresh) (?:my |the )?(?:trading|bots|accounts)\b", r"^check trading$"])

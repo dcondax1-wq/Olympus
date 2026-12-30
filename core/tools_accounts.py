@@ -129,7 +129,7 @@ def between(lo, hi, scope="real"):
         if e.get("status") == "cancelled" or not e.get("start") or not (C.epoch(e["start"]) < b and max(C.epoch(e["end"]), C.epoch(e["start"]) + 1) > a): continue
         src = {k.removeprefix("file/").split("/")[0] for k, s in e.get("seen", {}).items() if s["status"] != "cancelled"}; names = sorted({C.BY[i]["name"] for i in src if i in C.BY}); key = (re.sub(r"\W+", " ", e["title"].lower()).strip(), C.epoch(e["start"]), C.epoch(e["end"])); x = same.get(key)
         if x and src and x["src"] and not src & x["src"]: x["src"] |= src; x["from"] = sorted({*x["from"], *names}); x["twin"] = [*x.get("twin", []), e["id"]]; continue
-        x = same[key] = {**{k: e.get(k) for k in ("id", "title", "start", "end", "day", "place", "link", "status", "scope", "tz", "with")}, "busy": e.get("busy", True), "day": bool(e.get("day")), "from": names, "at": key[1], "src": src}; out.append(x)
+        x = same[key] = {**{k: e.get(k) for k in ("id", "title", "start", "end", "day", "place", "link", "status", "scope", "tz", "with")}, "busy": e.get("busy", True), "timer": bool(e.get("what")), "day": bool(e.get("day")), "from": names, "at": key[1], "src": src}; out.append(x)
     for x in out: del x["src"]
     return sorted(out, key=lambda e: (e["at"], not e["day"], e["title"]))
 
@@ -197,14 +197,14 @@ def _ics(events):
     fold = lambda s: "\r\n ".join(s[i:i + 60] for i in range(0, len(s), 60)); return "\r\n".join(map(fold, [*out, "END:VCALENDAR", ""]))
 
 
-@tool("event_plan", "Prepare an appointment or a focus block as a file you add to your calendar with one tap", PLAN, "write", {"title": {"maxLength": 200}, "start": {}, "minutes": {"type": "integer", "minimum": 5, "maximum": 1440}, "text": {"maxLength": 2000}}, need=["title", "start", "minutes"])
-def event_plan(ctx, title, start, minutes, text=""):
+@tool("event_plan", "Prepare an appointment or a focus block as a file you add to your calendar with one tap", PLAN, "write", {"title": {"maxLength": 200}, "start": {}, "minutes": {"type": "integer", "minimum": 5, "maximum": 1440}, "text": {"maxLength": 2000}, "on": {}}, need=["title", "start", "minutes"])
+def event_plan(ctx, title, start, minutes, text="", on=""):                                  # on = the day he said before I asked for the hour
     try: a = C.epoch(start); day = len(start) < 13
     except ValueError:                                                                      # his own words: "tomorrow at 9:40"
-        w = when.at(start, _now())
+        w = when.hour(on, start, _now())
         if not w: raise Refused(f"When does {title} start?", "which", slot="start", want="time", args={"title": title, "minutes": minutes}) from None
         a, day = w.start.timestamp(), w.day
-    if day: raise Refused("At what hour?", "which", slot="start", want="time", args={"title": title, "minutes": minutes, **({"text": text} if text else {})})
+    if day: raise Refused("At what hour?", "which", slot="start", want="time", args={"title": title, "minutes": minutes, "on": f"{dt.datetime.fromtimestamp(a):%Y-%m-%d}", **({"text": text} if text else {})})
     hit = [e["title"] for e in between(dt.datetime.fromtimestamp(a).astimezone(), dt.datetime.fromtimestamp(a + minutes * 60).astimezone()) if e["busy"] and not e["day"]]; uid = hashlib.sha256(f"{title}|{a}".encode()).hexdigest()[:20] + "@olympus.local"
     d = store.put("draft", {"type": "event", "title": title, "start": _iso(a), "end": _iso(a + minutes * 60), "text": text, "status": "draft"}, key=uid, by=ctx["agent"])
     return {"say": f"Ready: {title}, {_say(a)}. Open the file to add it." + (f" It overlaps {', '.join(hit)}." if hit else "" if _seen() else " No calendar has been read, so I could not check for clashes."), "draft": d["id"], "clash": hit, "files": [{"name": "event.ics", "text": _ics([{"uid": uid, "start": a, "end": a + minutes * 60, "title": title, "text": text}])}]}

@@ -81,13 +81,20 @@ def meeting_brief(ctx, event, who="", edith=""):
     say = f"{context.label(e)}. " + (f"Last time: {line(S.body(g['call'][0]))[:160]} " if g["call"] else "") + (f"You promised: {P[0]['title'].rstrip('.')}. " if P else "") + "The brief is open."; return {"say": say, "answer": say, "record": b, "text": b["text"], "open": "/" + O.PAGE["planner"], "items": [b, e, *([doc] if doc else [])]}
 
 
-@tool("meeting_ready", "Get ready for a meeting: earlier talks, EDITH's update, one preparation task and a brief", PLAN, "write", {"event": T, "who": T}, hear=[r"^get me ready for (?:the |my |a )?next (?:client |sales )?(?:meeting|appointment|client call)(?: with (?P<event>.+?))?$", r"^(?:prepare|prep)(?: me)?(?: for)? (?:the |my )(?:next )?(?:client )?(?:meeting|appointment)(?: with (?P<event>.+?))?$", r"^get me ready for (?:the |my )(?P<event>.+?) (?:meeting|appointment)$"])
-def meeting_ready(ctx, event="", who=""):
-    m = begin(event, who, ctx); r = planner.follow(m["id"], len(m["steps"]), 10); return {**r, **({"open": "/" + O.PAGE["planner"]} if store.get(m["id"])["status"] == "done" else {})}
+@tool("meeting_ready", "Get ready for a meeting: earlier talks, EDITH's update, one preparation task, a brief and a timer", PLAN, "write", {"event": T, "who": T, "project": T}, hear=[r"^get me ready for (?:the |my |a )?next (?:client |sales )?(?:meeting|appointment|client call)(?: with (?P<event>.+?))?$", r"^(?:prepare|prep)(?: me)?(?: for)? (?:the |my )(?:next )?(?:client )?(?:meeting|appointment)(?: with (?P<event>.+?))?$", r"^get me ready for (?:the |my )(?P<event>.+?) (?:meeting|appointment)$"])
+def meeting_ready(ctx, event="", who="", project=""):
+    if not project:
+        try: meeting(event, who)
+        except Refused as e:                               # no calendar, or nothing in it: then he says which project it is about, and the rest works the same
+            L = [p for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active"]
+            if e.kind == "which" or event or not L: raise
+            context.which("project", L, "project", "I have not read a calendar yet, so I cannot see your next meeting. Which project is it about?" if not A._seen() else "I see no appointment ahead. Which project is it about?")
+    m = begin(one("project", project)["id"] if project else event, who, ctx); r = planner.follow(m["id"], len(m["steps"]), 10); return {**r, **({"open": "/" + O.PAGE["planner"]} if store.get(m["id"])["status"] == "done" else {})}
 def begin(event, who, ctx, source="said"):
-    e, c = meeting(event, who); st = missions.step
-    L = [*([st("edith", "client_update", {"client": c["id"]}, say=f"Ask EDITH about {D.full(c)}", by="edith", may=True)] if c else []), st("task", "task_add", {"title": f"Prepare for {e['title']}", "due": e["start"], "why": "From the brief for this meeting", "room": "planner"}, say="Put one preparation task on your list"), st("brief", "meeting_brief", {"event": e["id"], **({"who": c["id"], "edith": "$edith.say"} if c else {})}, ["edith", "task"] if c else ["task"], any=True, say="Write the brief and open it")]
-    return missions.start(f"Ready for {e['title']}", L, ctx["agent"], goal=f"Get ready for {context.label(e)}", key=f"ready:{e['id']}:{e['start']}", source=source, client=(c or e)["client"], plain=True)
+    e, c = meeting(event, who); st = missions.step; day = e.get("start") or f"{dt.date.today()}"; n = store.meta("focus.minutes") or 25; left = int((ts(e["start"]) - time.time()) / 60) - 5 if len(e.get("start") or "") > 10 else 999
+    L = [*([st("edith", "client_update", {"client": c["id"]}, say=f"Ask EDITH about {D.full(c)}", by="edith", may=True)] if c else []), st("task", "task_add", {"title": f"Prepare for {e['title']}", "due": e.get("start") or "", "why": "From the brief for this meeting", "room": "planner"}, say="Put one preparation task on your list"),
+         *([st("timer", "focus_start", {"minutes": min(n, left), "title": f"Prepare for {e['title']}"[:120]}, ["task"], say=f"Start {min(n, left)} minutes to prepare", may=True)] if source == "said" and left >= 5 else []), st("brief", "meeting_brief", {"event": e["id"], **({"who": c["id"], "edith": "$edith.say"} if c else {})}, ["edith", "task"] if c else ["task"], any=True, say="Write the brief and open it")]
+    return missions.start(f"Ready for {e['title']}", L, ctx["agent"], goal=f"Get ready for {context.label(e)}", key=f"ready:{e['id']}:{day}", source=source, client=(c or e)["client"], plain=True)
 
 
 # ------------------------------------------------------------------ where I left off

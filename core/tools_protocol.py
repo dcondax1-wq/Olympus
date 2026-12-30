@@ -62,6 +62,8 @@ def called(t):
     s = " ".join(t.strip(" .!?").split())
     if (m := re.match(r"add (.+) to (?:the |my )?([\w' -]+?)(?: protocol| routine| macro)?$", s, re.I)) and saved(m[2]): return "protocol_change", {"name": m[2], "add": m[1]}
     if m := re.match(r"((?:start|run|open|play|close|turn|pause|stop|lock|quit|launch) (?:(?!\b(?:i|that|which|from|was|for|on)\b).)+?) ((?:tomorrow |tonight )?at \d[\d:]*(?: ?[ap]m)?(?: tomorrow| tonight)?|in (?:an|half an|\d+) (?:min\w*|hours?))$", s, re.I): return "run_at", {"what": m[1], "at": m[2]}
+    if m := re.match(r"remind me (every (?:day|morning|evening|night|weekday|hour|(?:mon|tues|wednes|thurs|fri|satur|sun)day))(?: at ([\d:]+ ?(?:[ap]m)?))? (?:to|that|about) (.+?)(?: at ([\d:]+ ?(?:[ap]m)?))?$|remind me (?:to|that|about) (.+?) (every (?:day|morning|evening|night|weekday|hour|(?:mon|tues|wednes|thurs|fri|satur|sun)day))(?: at ([\d:]+ ?(?:[ap]m)?))?$", s, re.I):
+        g = m.groups(); hour = (g[1] or g[3] or g[6] or "").strip(); return "routine_every", {"every": g[0] or g[5], "what": f"remind me to {g[2] or g[4]}", **({"at": hour} if hour else {})}
     x = re.sub(r"^(?:run|start|do|execute|activate|initiate) ", "", s, flags=re.I)
     if re.fullmatch(r"clean slate(?: protocol)?", x, re.I) and not saved("clean slate"): return "clean_slate", {}                       # at once, not behind the very jobs it puts away
     if len(x) < 60 and (r := saved(x)) and (r.get("said") or x.lower() != s.lower() or not tools.match(s, True)): return "routine_run", {"name": r["title"]}

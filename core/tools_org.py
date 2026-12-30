@@ -177,7 +177,13 @@ def project_save(ctx, title, client="", links=None, **f):
 
 @tool("project_add", "Add a decision, note, task, file or saved record to a project", G, "write", {"project": TEXT, "kind": {**TEXT, "enum": ["decision", "note", "task", "file"]}, "title": TEXT, "why": TEXT, "due": TEXT, "path": TEXT, "id": TEXT}, need=["project"], hear=[r"(?:we )?decided (?P<title>.+?) for (?P<project>.+)"])
 def project_add(ctx, project, kind="decision", title="", why="", due="", path="", id=""):
-    p = one("project", project)
+    if kind == "decision": title = re.sub(r"^(?:to|on|that) (\w)", lambda m: m[1].upper(), title)
+    try: p = one("project", project)
+    except Refused:
+        from . import context
+        if kind != "decision" or not title or id: raise
+        p, title = context.project(), f"{title} for {project}"                                                             # "we decided to use green for the button": the button is no project
+        if not p: r = store.put("decision", {"title": title, "why": why}, by=ctx["agent"], source=ctx["mission"] or "said"); return {"say": f"Kept as decided: {title}.", "record": r}
     if id:
         r = store.get(id)
         if not r or r["gone"]: raise Refused("I cannot find that record.", "bad_input")

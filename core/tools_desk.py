@@ -101,7 +101,7 @@ def put(L, W, D):
     for g in L:
         x = next((x for x in W if x["app"] == g["app"] and bare(x["title"]) == g["title"]), None) or next((x for x in W if x["app"] == g["app"] and g["doc"] and x["doc"] == g["doc"]), None)
         if not x: gone.append(g); continue
-        d = on(g, D) or next(d for d in D if d["main"]); box = {k: g[k] for k in "xywh"} if on(g, D) else fit(g, d); todo.append(at(x, W, min=g["min"], **({} if g["min"] else box)))
+        d = on(g, D) or next(d for d in D if d["main"]); box = {k: g[k] for k in "xywh"} if on(g, D) else fit(g, d); todo.append(at(x, W, min=g["min"], **box))                # also one that is put down: it comes up where it was
     R = hands.H.place(todo) if todo else []; return [t for t, r in zip(todo, R) if r], gone + [t for t, r in zip(todo, R) if not r]
 
 

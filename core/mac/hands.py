@@ -44,6 +44,7 @@ class Mac:
     def open(self, path, app=""):
         r = subprocess.run(["/usr/bin/open", *(["-a", app] if app else []), str(path)], capture_output=True, text=True, timeout=30)
         if r.returncode: raise Refused(f"{pathlib.Path(path).name} did not open.", "failed")
+    def lock(self): subprocess.run(["/usr/bin/pmset", "displaysleepnow"], capture_output=True, timeout=20)
     def launch(self, app):
         if subprocess.run(["/usr/bin/open", "-a", app], capture_output=True, timeout=30).returncode: raise Refused(f"{pathlib.Path(app).stem} did not open.", "failed")
     def apps(self): return m.apps()

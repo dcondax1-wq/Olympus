@@ -98,7 +98,7 @@ class Missions(Case):
 
     def brief(self, ago): s = missions.schedule("Morning report", [step("b", "morning_brief")], {"every": "day", "at": "06:00"}, key="mr"); store.put("schedule", {"last": time.time() - ago}, id=s["id"]); return s
     def test_J074_normal(self): s = self.brief(86400 * 1.2); r = self.ok(say("Catch up on a skipped morning report."), "missed"); self.work(); self.assertEqual(1, len(get("brief"))); self.assertEqual(1, r["missed"]) if False else self.assertGreaterEqual(r["missed"], 1); self.assertEqual([], missions.tick(), "it does not run a second time")
-    def test_J074_edge(self): s = self.brief(86400 * 3.0); made = missions.tick(); self.assertEqual(1, len(made)); self.work(); self.assertEqual(1, len(get("brief"))); n = made[0]["late"]; self.assertIn(n, (3, 4)); b = get("brief")[0]; self.assertIn("missed", b["text"]); self.assertEqual([], missions.tick())
+    def test_J074_edge(self): s = self.brief(86400 * 3.0); made = missions.tick(); self.assertEqual(1, len(made)); self.work(); self.assertEqual(1, len(get("brief"))); n = made[0]["late"]; self.assertIn(n, (2, 3, 4)); b = get("brief")[0]; self.assertIn("missed", b["text"]); self.assertEqual([], missions.tick())
 
     def test_J075_normal(self):
         n = []

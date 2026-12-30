@@ -57,7 +57,7 @@ def task_add(ctx, title, due="", why="", room="", ring=""):
     return {"say": f"{'Already on your list' if same else 'Task added'}: {title}" + (f", {plain(t['due'])}." if t["due"] else ".") + ((" I say it then." if t["due"] else " Say when, and I remind you then: snooze that until 5.") if ring else ""), "task": t}
 
 
-@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>.+?) is (?:done|finished)$"])
+@tool("task_done", "Mark a task done", "Planning", "write", {"task": TEXT}, need=["task"], hear=[r"^(?:mark|set|check off|tick off) (?P<task>.+?) (?:as )?(?:done|finished|complete)$", r"^(?:check|tick) off (?P<task>.+?)$", r"^i(?: have|'ve)?(?: just)? (?:finished|did|done) (?P<task>(?!not\b|the step|this step|my step).+?)$", r"^(?P<task>(?!.*\b(?:when|once|if|until|what|which|who|how)\b).+?) is (?:done|finished)$"])
 def task_done(ctx, task): t = one("task", task); store.put("task", {"status": "done", "ended": iso(dt.datetime.now())}, id=t["id"], by=ctx["agent"]); return {"say": f"Done: {t['title']}.", "task": t["id"]}
 
 
@@ -164,12 +164,15 @@ def morning_brief(ctx, hours=16):
     part("Stuck or missing", [f"{m['title']}: {s['why']}" for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]])
     part("Found", [f"{o['title']}: {o.get('pay', 'pay not stated')}. {o.get('link', '')}" for o in store.find("opportunity", scope="real", limit=5) if o["at"] > since])
     part("Drafts to read", [f"{d.get('title') or d.get('subject')}" for d in store.find("draft", scope="real", limit=10) if d["at"] > since])
-    part("Today", [f"{t['title']}{', ' + plain(t['due']) if t.get('due') else ''}" for t in task_list(ctx)["items"][:8]])
+    day = tools.call("day_brief", {}, ctx["agent"], ctx["mission"]) if "day_brief" in tools.TOOLS else {}; gaps = day.get("gaps") or []; rows = day.get("rows") or []
+    part("Appointments today", [f"{r['title']}, {r['why']}" for r in sorted((r for r in rows if r["kind"] == "event"), key=lambda r: r["when"])]); part("Mail that waits for you", [f"{r['title']}: {r['why']}" for r in rows if r["kind"] == "thread"])
+    part("Could not be read: this part of the report is missing, not empty", gaps)
+    part("To do", [f"{t['title']}{', ' + plain(t['due']) if t.get('due') else ''}" for t in task_list(ctx)["items"][:8]])
     for who, name in (("FRIDAY, trading", "friday_brief"), ("EDITH, agency", "edith_brief")):
         if name in tools.TOOLS: r = tools.call(name, {}, ctx["agent"], ctx["mission"]); part(who, [r["say"], *[f"{i['title']}: {i.get('state', '')}" for i in r.get("items", [])[:5]]])
     u = missions.spent(); part("Used today", [f"{u['calls']} tool runs, {u['ai']} AI questions, ${u['usd']:.2f}"])
     text = f"# Morning report, {store.nice(now, '%A %B %d')}\n" + ("\n".join(out) if out else "\nNothing ran and nothing is waiting."); b = store.put("brief", {"title": f"Morning report {now:%Y-%m-%d}", "text": text}, key=f"{now:%Y-%m-%d}", by=ctx["agent"])
-    f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); return {"say": f"Your report is ready. " + (f"{n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you." if n else "Nothing waits for you."), "brief": b["id"], "text": text}
+    f = store.home() / "reports"; f.mkdir(exist_ok=True); (f / f"{now:%Y-%m-%d}.md").write_text(text); n = len(store.find("approval", status="waiting")); return {"say": f"Your report is ready. " + (f"{n} thing{'s' * (n != 1)} need{'s' * (n == 1)} you." if n else "" if gaps else "Nothing waits for you.") + (f" Careful: {' '.join(gaps)}" if gaps else ""), "gaps": gaps, "brief": b["id"], "text": text}
 
 
 DEFAULTS = [("Morning report", "morning_brief", {"every": "day", "at": "06:00"}, "jarvis"), ("Trading check", "friday_check", {"every": "day", "at": "05:30"}, "friday"), ("Agency day", "agency_day", {"every": "day", "at": "05:00"}, "edith")]

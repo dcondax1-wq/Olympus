@@ -54,77 +54,197 @@
 "J005": {
 "title": "Overnight agency prospecting",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J005_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J005_normal"
+}
 },
 "J006": {
 "title": "Call to website",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J006_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J006_normal"
+}
 },
 "J007": {
 "title": "Trading incident investigation",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J007_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J007_normal"
+}
 },
 "J008": {
 "title": "Project launch review",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J008_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J008_normal"
+}
 },
 "J009": {
 "title": "Meeting to delivery",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J009_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J009_normal"
+}
 },
 "J010": {
 "title": "Mac workspace cleanup",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J010_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J010_normal"
+}
 },
 "J011": {
 "title": "Daily closeout",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J011_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J011_normal"
+}
 },
 "J012": {
 "title": "Weekly money review",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J012_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J012_normal"
+}
 },
 "J013": {
 "title": "Cross-agent decision",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J013_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship2.Big.test_J013_normal"
+}
 },
 "J014": {
 "title": "Personal research desk",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J014_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J014_normal"
+}
 },
 "J015": {
 "title": "Developer rescue",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Rescue.test_J015_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Rescue.test_J015_normal"
+}
 },
 "J016": {
 "title": "Inbox recovery",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J016_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J016_normal"
+}
 },
 "J017": {
 "title": "Client handoff",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J017_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J017_normal"
+}
 },
 "J018": {
 "title": "Failure recovery",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J018_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J018_normal"
+}
 },
 "J019": {
 "title": "Teach a workflow",
 "section": "Flagship missions",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J019_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_flagship3.Big.test_J019_normal"
+}
 },
 "J020": {
 "title": "One request across Olympus",
@@ -1282,302 +1402,806 @@
 "J121": {
 "title": "App launch",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J121_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J121_normal"
+}
 },
 "J122": {
 "title": "App availability",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J122_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J122_normal"
+}
 },
 "J123": {
 "title": "Window focus",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J123_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J123_normal"
+}
 },
 "J124": {
 "title": "Window grouping",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J124_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J124_normal"
+}
 },
 "J125": {
 "title": "Display switching",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac, and a second display",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J125_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J125_normal"
+}
 },
 "J126": {
 "title": "Window restoration",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J126_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J126_normal"
+}
 },
 "J127": {
 "title": "Current selection",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J127_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J127_normal"
+}
 },
 "J128": {
 "title": "Selected screenshot",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes to Screen Recording once",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J128_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J128_normal"
+}
 },
 "J129": {
 "title": "Transient clipboard import",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J129_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J129_normal"
+}
 },
 "J130": {
 "title": "File drop",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J130_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J130_normal"
+}
 },
 "J131": {
 "title": "Focus session",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J131_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J131_normal"
+}
 },
 "J132": {
 "title": "Timer adjustment",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J132_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J132_normal"
+}
 },
 "J133": {
 "title": "Focus interruption",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "two shortcuts in the Shortcuts app, named \"Olympus quiet on\" and \"Olympus quiet off\", if the Mac's own Do Not Disturb should follow",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J133_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J133_normal"
+}
 },
 "J134": {
 "title": "Playback commands",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes the first time to let Olympus control Spotify or Music",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J134_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J134_normal"
+}
 },
 "J135": {
 "title": "Music context",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your yes the first time to let Olympus control Spotify or Music",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J135_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J135_normal"
+}
 },
 "J136": {
 "title": "Battery awareness",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J136_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Mac.test_J136_normal"
+}
 },
 "J137": {
 "title": "Storage pressure",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J137_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J137_normal"
+}
 },
 "J138": {
 "title": "Open with context",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J138_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J138_normal"
+}
 },
 "J139": {
 "title": "Project switch",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J139_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J139_normal"
+}
 },
 "J140": {
 "title": "Desk status",
 "section": "Mac workspace and everyday control",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J140_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J140_normal"
+}
 },
 "J141": {
 "title": "Downloads intake",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J141_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J141_normal"
+}
 },
 "J142": {
 "title": "Screenshot filing",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J142_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J142_normal"
+}
 },
 "J143": {
 "title": "Duplicate detection",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J143_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J143_normal"
+}
 },
 "J144": {
 "title": "Version grouping",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J144_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J144_normal"
+}
 },
 "J145": {
 "title": "Folder preview",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J145_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J145_normal"
+}
 },
 "J146": {
 "title": "Alias creation",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J146_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J146_normal"
+}
 },
 "J147": {
 "title": "Filename normalization",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J147_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J147_normal"
+}
 },
 "J148": {
 "title": "Bulk rename",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J148_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J148_normal"
+}
 },
 "J149": {
 "title": "Move preview",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J149_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J149_normal"
+}
 },
 "J150": {
 "title": "Undo manifest",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J150_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J150_normal"
+}
 },
 "J151": {
 "title": "Cloud awareness",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"needs": "a real iCloud or Drive folder on your Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J151_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J151_normal"
+}
 },
 "J152": {
 "title": "Shared folder protection",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J152_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J152_normal"
+}
 },
 "J153": {
 "title": "Large file review",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J153_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J153_normal"
+}
 },
 "J154": {
 "title": "Archive packaging",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J154_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J154_normal"
+}
 },
 "J155": {
 "title": "Archive inspection",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J155_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J155_normal"
+}
 },
 "J156": {
 "title": "Project asset index",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J156_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J156_normal"
+}
 },
 "J157": {
 "title": "Missing asset repair",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J157_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J157_normal"
+}
 },
 "J158": {
 "title": "Metadata review",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J158_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J158_normal"
+}
 },
 "J159": {
 "title": "Cloud conflict review",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J159_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J159_normal"
+}
 },
 "J160": {
 "title": "Watch folder",
 "section": "File organization and asset management",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J160_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J160_normal"
+}
 },
 "J161": {
 "title": "Push to talk",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "hold the microphone on the iPhone once: an iPhone may only let the page listen after a tap, then tap instead of hold",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J162": {
 "title": "Microphone selection",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your own headset, connected on the Mac or the PC (an iPhone chooses the microphone itself)",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J163": {
 "title": "Voice cancellation",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J164": {
 "title": "Live transcription",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J165": {
 "title": "Spoken corrections",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J165_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J165_normal"
+}
 },
 "J166": {
 "title": "Name correction",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J166_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J166_normal"
+}
 },
 "J167": {
 "title": "Speech rate",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J168": {
 "title": "Voice interruption",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J169": {
 "title": "Audio routing",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your own headphones: an iPhone sends the sound to them by itself, the Mac and the PC let the page choose",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J170": {
 "title": "Silent mode",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J170_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J170_normal"
+}
 },
 "J171": {
 "title": "Voice summary",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J171_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J171_normal"
+}
 },
 "J172": {
 "title": "Voice confirmation",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J172_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J172_normal"
+}
 },
 "J173": {
 "title": "Language selection",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "an AI that is signed in, for answers in another language; out loud only when the phone has a good voice for it",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J173_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J173_normal"
+}
 },
 "J174": {
 "title": "Uploaded audio",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your yes to send that one recording to your own free Google key, when no transcript lies next to it",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J174_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J174_normal"
+}
 },
 "J175": {
 "title": "Transcript editing",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J175_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J175_normal"
+}
 },
 "J176": {
 "title": "Visual question",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your yes to show that one picture to the AI you are signed in to",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J176_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J176_normal"
+}
 },
 "J177": {
 "title": "Image text extraction",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your yes to show that one picture to the AI you are signed in to",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J177_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J177_normal"
+}
 },
 "J178": {
 "title": "Diagram interpretation",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your yes to show that one picture to the AI you are signed in to",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J178_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J178_normal"
+}
 },
 "J179": {
 "title": "Image comparison",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your yes to show those pictures to the AI you are signed in to",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J179_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J179_normal"
+}
 },
 "J180": {
 "title": "Multimodal context",
 "section": "Voice and multimodal interaction",
-"state": "open"
+"state": "proven",
+"needs": "your yes to show that one picture to the AI you are signed in to",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J180_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_voice.Voice.test_J180_normal"
+}
 },
 "J181": {
 "title": "Today view",
@@ -2362,102 +2986,262 @@
 "J241": {
 "title": "Intake brief",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J241_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J241_normal"
+}
 },
 "J242": {
 "title": "Sitemap planning",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J242_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J242_normal"
+}
 },
 "J243": {
 "title": "Hero directions",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J243_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J243_normal"
+}
 },
 "J244": {
 "title": "Brand settings",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J244_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J244_normal"
+}
 },
 "J245": {
 "title": "Image selection",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J245_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J245_normal"
+}
 },
 "J246": {
 "title": "Responsive cropping",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J246_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J246_normal"
+}
 },
 "J247": {
 "title": "Accessible image text",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J247_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J247_normal"
+}
 },
 "J248": {
 "title": "Section editor",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J248_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J248_normal"
+}
 },
 "J249": {
 "title": "Copy editing",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J249_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J249_normal"
+}
 },
 "J250": {
 "title": "Service area update",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J250_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J250_normal"
+}
 },
 "J251": {
 "title": "Quote form",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J251_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J251_normal"
+}
 },
 "J252": {
 "title": "Confirmation page",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J252_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J252_normal"
+}
 },
 "J253": {
 "title": "Booking link",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J253_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J253_normal"
+}
 },
 "J254": {
 "title": "Publishing preview",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J254_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J254_normal"
+}
 },
 "J255": {
 "title": "URL migration",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J255_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J255_normal"
+}
 },
 "J256": {
 "title": "Search appearance",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J256_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J256_normal"
+}
 },
 "J257": {
 "title": "Site performance",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J257_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J257_normal"
+}
 },
 "J258": {
 "title": "Visual regression",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J258_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J258_normal"
+}
 },
 "J259": {
 "title": "Client revisions",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J259_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J259_normal"
+}
 },
 "J260": {
 "title": "Site handoff",
 "section": "Website studio and delivery",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J260_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_site.Site.test_J260_normal"
+}
 },
 "J261": {
 "title": "Campaign brief",
@@ -3346,7 +4130,15 @@
 "J329": {
 "title": "Feedback adaptation",
 "section": "Learning and improvement",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J329_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J329_normal"
+}
 },
 "J330": {
 "title": "User preference test",
@@ -3754,102 +4546,262 @@
 "J361": {
 "title": "Document outline",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J361_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J361_normal"
+}
 },
 "J362": {
 "title": "Document assembly",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J362_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J362_normal"
+}
 },
 "J363": {
 "title": "Audience rewrite",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J363_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J363_normal"
+}
 },
 "J364": {
 "title": "Shortening",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J364_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J364_normal"
+}
 },
 "J365": {
 "title": "Fact sheet",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J365_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J365_normal"
+}
 },
 "J366": {
 "title": "Spreadsheet import",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J366_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J366_normal"
+}
 },
 "J367": {
 "title": "Spreadsheet validation",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J367_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J367_normal"
+}
 },
 "J368": {
 "title": "Formula audit",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J368_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J368_normal"
+}
 },
 "J369": {
 "title": "Report chart",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J369_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J369_normal"
+}
 },
 "J370": {
 "title": "Presentation plan",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J370_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J370_normal"
+}
 },
 "J371": {
 "title": "Slide review",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J371_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J371_normal"
+}
 },
 "J372": {
 "title": "Brand consistency",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J372_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J372_normal"
+}
 },
 "J373": {
 "title": "PDF generation",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J373_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J373_normal"
+}
 },
 "J374": {
 "title": "PDF comparison",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J374_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J374_normal"
+}
 },
 "J375": {
 "title": "Signature checklist",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J375_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J375_normal"
+}
 },
 "J376": {
 "title": "Local form builder",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J376_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J376_normal"
+}
 },
 "J377": {
 "title": "Image contact sheet",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J377_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J377_normal"
+}
 },
 "J378": {
 "title": "Visual brief",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J378_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J378_normal"
+}
 },
 "J379": {
 "title": "Deliverable manifest",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J379_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J379_normal"
+}
 },
 "J380": {
 "title": "Artifact history",
 "section": "Documents and creative production",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J380_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J380_normal"
+}
 },
 "J381": {
 "title": "Question framing",
@@ -4114,102 +5066,262 @@
 "J401": {
 "title": "Project discovery",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J401_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J401_normal"
+}
 },
 "J402": {
 "title": "Baseline check",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J402_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J402_normal"
+}
 },
 "J403": {
 "title": "Feature brief",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J403_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J403_normal"
+}
 },
 "J404": {
 "title": "Task allocation",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J404_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J404_normal"
+}
 },
 "J405": {
 "title": "Change isolation",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J405_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J405_normal"
+}
 },
 "J406": {
 "title": "Bug reproduction",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J406_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J406_normal"
+}
 },
 "J407": {
 "title": "Root cause",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J407_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J407_normal"
+}
 },
 "J408": {
 "title": "Repair verification",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J408_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J408_normal"
+}
 },
 "J409": {
 "title": "Code navigation",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J409_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J409_normal"
+}
 },
 "J410": {
 "title": "Dependency review",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J410_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J410_normal"
+}
 },
 "J411": {
 "title": "Developer setup",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J411_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J411_normal"
+}
 },
 "J412": {
 "title": "Test generation",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J412_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J412_normal"
+}
 },
 "J413": {
 "title": "Regression diagnosis",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J413_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J413_normal"
+}
 },
 "J414": {
 "title": "Local preview",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J414_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J414_normal"
+}
 },
 "J415": {
 "title": "Change report",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J415_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J415_normal"
+}
 },
 "J416": {
 "title": "Review feedback",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J416_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J416_normal"
+}
 },
 "J417": {
 "title": "Documentation",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J417_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J417_normal"
+}
 },
 "J418": {
 "title": "Release rehearsal",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J418_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J418_normal"
+}
 },
 "J419": {
 "title": "Rollback rehearsal",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J419_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J419_normal"
+}
 },
 "J420": {
 "title": "Engineering handoff",
 "section": "Software development and project operations",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J420_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_code.Code.test_J420_normal"
+}
 },
 "J421": {
 "title": "Dataset intake",
@@ -4474,302 +5586,792 @@
 "J441": {
 "title": "Watch creation",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J441_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J441_normal"
+}
 },
 "J442": {
 "title": "Threshold alert",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J442_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J442_normal"
+}
 },
 "J443": {
 "title": "Website check",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J443_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J443_normal"
+}
 },
 "J444": {
 "title": "Form monitoring",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J444_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J444_normal"
+}
 },
 "J445": {
 "title": "Asset alert",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J445_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J445_normal"
+}
 },
 "J446": {
 "title": "Calendar change alert",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J446_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J446_normal"
+}
 },
 "J447": {
 "title": "Deadline monitoring",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J447_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J447_normal"
+}
 },
 "J448": {
 "title": "Message watch",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J448_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J448_normal"
+}
 },
 "J449": {
 "title": "Contract reminder",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J449_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J449_normal"
+}
 },
 "J450": {
 "title": "Connection alerts",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J450_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J450_normal"
+}
 },
 "J451": {
 "title": "Job failure digest",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J451_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J451_normal"
+}
 },
 "J452": {
 "title": "Alert suppression",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J452_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J452_normal"
+}
 },
 "J453": {
 "title": "Escalation logic",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J453_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J453_normal"
+}
 },
 "J454": {
 "title": "Duplicate collapse",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J454_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J454_normal"
+}
 },
 "J455": {
 "title": "Notification routing",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J455_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J455_normal"
+}
 },
 "J456": {
 "title": "Digest schedule",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J456_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J456_normal"
+}
 },
 "J457": {
 "title": "Alert resolution",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J457_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J457_normal"
+}
 },
 "J458": {
 "title": "Watch history",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J458_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J458_normal"
+}
 },
 "J459": {
 "title": "Watch pause",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J459_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J459_normal"
+}
 },
 "J460": {
 "title": "Watch retirement",
 "section": "Event monitoring and alerts",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J460_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_watch.Watch.test_J460_normal"
+}
 },
 "J461": {
 "title": "Provider inventory",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J461_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J461_normal"
+}
 },
 "J462": {
 "title": "Account selection",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J462_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J462_normal"
+}
 },
 "J463": {
 "title": "Connection health",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J463_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J463_normal"
+}
 },
 "J464": {
 "title": "Access review",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J464_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J464_normal"
+}
 },
 "J465": {
 "title": "Connection verification",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J465_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J465_normal"
+}
 },
 "J466": {
 "title": "Provider mapping",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J466_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J466_normal"
+}
 },
 "J467": {
 "title": "Workspace isolation",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J467_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J467_normal"
+}
 },
 "J468": {
 "title": "Client isolation",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J468_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J468_normal"
+}
 },
 "J469": {
 "title": "Connected file selection",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J469_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J469_normal"
+}
 },
 "J470": {
 "title": "Shared links",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J470_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J470_normal"
+}
 },
 "J471": {
 "title": "Connection renewal",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J471_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J471_normal"
+}
 },
 "J472": {
 "title": "Disconnect handling",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J472_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J472_normal"
+}
 },
 "J473": {
 "title": "Permission reduction",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J473_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J473_normal"
+}
 },
 "J474": {
 "title": "Sync cursor",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J474_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J474_normal"
+}
 },
 "J475": {
 "title": "Account change",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J475_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J475_normal"
+}
 },
 "J476": {
 "title": "Offline mode",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J476_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J476_normal"
+}
 },
 "J477": {
 "title": "Provider limits",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"needs": "your own Google account signed in (Connect page); proven here with a pretend Google",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J477_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J477_normal"
+}
 },
 "J478": {
 "title": "Connection inventory export",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J478_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J478_normal"
+}
 },
 "J479": {
 "title": "Sandbox selection",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J479_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J479_normal"
+}
 },
 "J480": {
 "title": "Connection retirement",
 "section": "Account connections and identity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J480_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_accounts.Accounts.test_J480_normal"
+}
 },
 "J481": {
 "title": "Trip planning",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J481_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J481_normal"
+}
 },
 "J482": {
 "title": "Packing list",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J482_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J482_normal"
+}
 },
 "J483": {
 "title": "Travel documents",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J483_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J483_normal"
+}
 },
 "J484": {
 "title": "Travel change",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J484_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J484_normal"
+}
 },
 "J485": {
 "title": "Errand grouping",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J485_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J485_normal"
+}
 },
 "J486": {
 "title": "Home inventory",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J486_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J486_normal"
+}
 },
 "J487": {
 "title": "Warranty tracking",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J487_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J487_normal"
+}
 },
 "J488": {
 "title": "Gift planning",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J488_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J488_normal"
+}
 },
 "J489": {
 "title": "Personal learning plan",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J489_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J489_normal"
+}
 },
 "J490": {
 "title": "Reading notes",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J490_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J490_normal"
+}
 },
 "J491": {
 "title": "Practice questions",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J491_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J491_normal"
+}
 },
 "J492": {
 "title": "Habit review",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J492_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J492_normal"
+}
 },
 "J493": {
 "title": "Family calendar",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J493_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J493_normal"
+}
 },
 "J494": {
 "title": "Meal planning",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J494_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J494_normal"
+}
 },
 "J495": {
 "title": "Purchase review",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J495_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J495_normal"
+}
 },
 "J496": {
 "title": "Appointment preparation",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J496_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J496_normal"
+}
 },
 "J497": {
 "title": "Personal goals",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J497_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J497_normal"
+}
 },
 "J498": {
 "title": "Event planning",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J498_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J498_normal"
+}
 },
 "J499": {
 "title": "Subscription renewal",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J499_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J499_normal"
+}
 },
 "J500": {
 "title": "Personal archive",
 "section": "Personal projects and everyday planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J500_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_personal.Personal.test_J500_normal"
+}
 },
 "J501": {
 "title": "Action overview",
@@ -4920,11 +6522,11 @@
 "state": "proven",
 "edge": {
 "ok": true,
-"test": "tests.catalog.test_review.Review.test_J512_edge"
+"test": "test_screen_rooms.cjs"
 },
 "normal": {
 "ok": true,
-"test": "tests.catalog.test_review.Review.test_J512_normal"
+"test": "test_screen_rooms.cjs"
 }
 },
 "J513": {
@@ -5034,477 +6636,1249 @@
 "J521": {
 "title": "Restore a workspace",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J521_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J521_normal"
+}
 },
 "J522": {
 "title": "Arrange project windows",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J522_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J522_normal"
+}
 },
 "J523": {
 "title": "Find a buried file",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J523_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J523_normal"
+}
 },
 "J524": {
 "title": "Explain disk usage",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J524_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J524_normal"
+}
 },
 "J525": {
 "title": "Sort new screenshots",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J525_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J525_normal"
+}
 },
 "J526": {
 "title": "Undo file moves",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J526_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J526_normal"
+}
 },
 "J527": {
 "title": "Recover a draft",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J527_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J527_normal"
+}
 },
 "J528": {
 "title": "Check startup items",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J528_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J528_normal"
+}
 },
 "J529": {
 "title": "Diagnose a stalled app",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J529_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J529_normal"
+}
 },
 "J530": {
 "title": "Inspect battery drain",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J530_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J530_normal"
+}
 },
 "J531": {
 "title": "Check backup freshness",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "a Time Machine disk on your Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J531_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J531_normal"
+}
 },
 "J532": {
 "title": "Resume a download",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J532_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J532_normal"
+}
 },
 "J533": {
 "title": "Monitor a project folder",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J533_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_files.Files.test_J533_normal"
+}
 },
 "J534": {
 "title": "Create a keyboard shortcut",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J534_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J534_normal"
+}
 },
 "J535": {
 "title": "Switch audio output",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your Mac: proven here only with a pretend one",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J535_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J535_normal"
+}
 },
 "J536": {
 "title": "Prepare screen sharing",
 "section": "Mac diagnostics and workspace restoration",
-"state": "open"
+"state": "proven",
+"needs": "your yes in System Settings, Privacy & Security, Accessibility, for the app that runs Olympus; seen here only with a pretend Mac",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J536_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_mac.Desk.test_J536_normal"
+}
 },
 "J537": {
 "title": "Recall a decision",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J537_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J537_normal"
+}
 },
 "J538": {
 "title": "Compare work sessions",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J538_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J538_normal"
+}
 },
 "J539": {
 "title": "Explain current context",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J539_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J539_normal"
+}
 },
 "J540": {
 "title": "Remember a preference",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J540_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J540_normal"
+}
 },
 "J541": {
 "title": "Trace a claim",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J541_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J541_normal"
+}
 },
 "J542": {
 "title": "Detect conflicting notes",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J542_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J542_normal"
+}
 },
 "J543": {
 "title": "Recover a conversation",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J543_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J543_normal"
+}
 },
 "J544": {
 "title": "Track a promise",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J544_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J544_normal"
+}
 },
 "J545": {
 "title": "Prepare a handoff",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J545_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J545_normal"
+}
 },
 "J546": {
 "title": "Resume after interruption",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J546_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J546_normal"
+}
 },
 "J547": {
 "title": "Explain an action",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J547_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J547_normal"
+}
 },
 "J548": {
 "title": "Find project dependencies",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J548_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J548_normal"
+}
 },
 "J549": {
 "title": "Review forgotten work",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J549_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J549_normal"
+}
 },
 "J550": {
 "title": "Detect a changed requirement",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J550_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J550_normal"
+}
 },
 "J551": {
 "title": "Rebuild a timeline",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J551_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J551_normal"
+}
 },
 "J552": {
 "title": "Summarize a long thread",
 "section": "Context and continuity",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J552_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_context.Continuity.test_J552_normal"
+}
 },
 "J553": {
 "title": "Draft a project brief",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J553_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J553_normal"
+}
 },
 "J554": {
 "title": "Convert notes to slides",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J554_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J554_normal"
+}
 },
 "J555": {
 "title": "Build a cost worksheet",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J555_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J555_normal"
+}
 },
 "J556": {
 "title": "Compare document revisions",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J556_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J556_normal"
+}
 },
 "J557": {
 "title": "Extract a table",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J557_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J557_normal"
+}
 },
 "J558": {
 "title": "Update a recurring report",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J558_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J558_normal"
+}
 },
 "J559": {
 "title": "Assemble a delivery folder",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J559_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J559_normal"
+}
 },
 "J560": {
 "title": "Check a document for omissions",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J560_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J560_normal"
+}
 },
 "J561": {
 "title": "Prepare a client recap",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J561_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J561_normal"
+}
 },
 "J562": {
 "title": "Redact a shared copy",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J562_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J562_normal"
+}
 },
 "J563": {
 "title": "Build a fillable form",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J563_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J563_normal"
+}
 },
 "J564": {
 "title": "Generate a meeting agenda",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J564_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J564_normal"
+}
 },
 "J565": {
 "title": "Create a reusable template",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J565_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J565_normal"
+}
 },
 "J566": {
 "title": "Index a document collection",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J566_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J566_normal"
+}
 },
 "J567": {
 "title": "Check a presentation",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J567_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J567_normal"
+}
 },
 "J568": {
 "title": "Export a project history",
 "section": "Documents and delivery packages",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J568_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_documents.Docs.test_J568_normal"
+}
 },
 "J569": {
 "title": "Compare published sources",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J569_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J569_normal"
+}
 },
 "J570": {
 "title": "Verify a citation",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J570_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J570_normal"
+}
 },
 "J571": {
 "title": "Track a changing page",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J571_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J571_normal"
+}
 },
 "J572": {
 "title": "Research a business",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J572_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J572_normal"
+}
 },
 "J573": {
 "title": "Find current buyer requests",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J573_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J573_normal"
+}
 },
 "J574": {
 "title": "Map competitor offerings",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J574_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J574_normal"
+}
 },
 "J575": {
 "title": "Investigate an error",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J575_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J575_normal"
+}
 },
 "J576": {
 "title": "Review a code change",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J576_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J576_normal"
+}
 },
 "J577": {
 "title": "Test a research assumption",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J577_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J577_normal"
+}
 },
 "J578": {
 "title": "Explain a chart",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J578_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J578_normal"
+}
 },
 "J579": {
 "title": "Audit a dataset",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J579_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J579_normal"
+}
 },
 "J580": {
 "title": "Monitor official updates",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J580_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J580_normal"
+}
 },
 "J581": {
 "title": "Find a primary source",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J581_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J581_normal"
+}
 },
 "J582": {
 "title": "Compare software options",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J582_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J582_normal"
+}
 },
 "J583": {
 "title": "Check research freshness",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J583_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J583_normal"
+}
 },
 "J584": {
 "title": "Prepare a reading list",
 "section": "Research and source checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J584_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_checks.Checks.test_J584_normal"
+}
 },
 "J585": {
 "title": "Plan tomorrow",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J585_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J585_normal"
+}
 },
 "J586": {
 "title": "Find a meeting slot",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J586_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J586_normal"
+}
 },
 "J587": {
 "title": "Prepare for a meeting",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J587_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J587_normal"
+}
 },
 "J588": {
 "title": "Protect focus time",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J588_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J588_normal"
+}
 },
 "J589": {
 "title": "Replan a disrupted day",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J589_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J589_normal"
+}
 },
 "J590": {
 "title": "Track recurring renewals",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J590_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J590_normal"
+}
 },
 "J591": {
 "title": "Prepare a travel checklist",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J591_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J591_normal"
+}
 },
 "J592": {
 "title": "Plan meals from groceries",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J592_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J592_normal"
+}
 },
 "J593": {
 "title": "Organize household tasks",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J593_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J593_normal"
+}
 },
 "J594": {
 "title": "Track a return deadline",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J594_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J594_normal"
+}
 },
 "J595": {
 "title": "Prepare a shopping list",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J595_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J595_normal"
+}
 },
 "J596": {
 "title": "Schedule a maintenance reminder",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J596_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J596_normal"
+}
 },
 "J597": {
 "title": "Review a personal goal",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J597_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J597_normal"
+}
 },
 "J598": {
 "title": "Prepare a daily briefing",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J598_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J598_normal"
+}
 },
 "J599": {
 "title": "Close the workday",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J599_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J599_normal"
+}
 },
 "J600": {
 "title": "Plan a weekend outing",
 "section": "Daily life and planning",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J600_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_life.Life.test_J600_normal"
+}
 },
 "J601": {
 "title": "Command preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J602": {
 "title": "Command history in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J603": {
 "title": "Live transcript in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J604": {
 "title": "Microphone meter in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"needs": "nothing on the Mac and the PC; on an iPhone there is no meter while the phone's own dictation has the microphone",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J605": {
 "title": "Speaking controls in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_voice.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_voice.cjs"
+}
 },
 "J606": {
 "title": "Mission map in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J607": {
 "title": "Live progress in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J608": {
 "title": "Agent handoff in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J609": {
 "title": "Source spotlight in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "failing",
+"normal": {
+"ok": false,
+"test": "test_views.cjs",
+"why": "\"prepare me for the website call with Maya\" shows no .jobj: Garden & Stone: website call (Wed Dec 30, 2:59 AM; with Maya Cole). Last time: She wants a green booking button. I promised the mobile preview by tomorrow. She might add a blog later, maybe $400. You"
+},
+"edge": {
+"ok": false,
+"test": "test_views.cjs",
+"why": "locator.click: Timeout 30000ms exceeded."
+}
 },
 "J610": {
 "title": "Evidence comparison in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J611": {
 "title": "Morning briefing in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J612": {
 "title": "Calendar availability in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J613": {
 "title": "Time zone preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J614": {
 "title": "Focus countdown in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "part",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": false,
+"test": "test_screen_rooms.cjs",
+"why": "[1495,1495,1490.5170803070068,true]"
+}
 },
 "J615": {
 "title": "Room transitions in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J616": {
 "title": "Window layout preview in the interface",
@@ -5514,132 +7888,340 @@
 "J617": {
 "title": "File organization preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J618": {
 "title": "Document comparison in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J619": {
 "title": "Website revision slider in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J620": {
 "title": "Responsive preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J621": {
 "title": "Call note tracing in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J622": {
 "title": "Lead evidence in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J623": {
 "title": "Email preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J624": {
 "title": "Reply timeline in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J625": {
 "title": "Approval comparison in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J626": {
 "title": "Campaign calendar in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J627": {
 "title": "Client milestones in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J628": {
 "title": "Invoice detail in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J629": {
 "title": "Trading replay in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J630": {
 "title": "Bot health view in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J631": {
 "title": "Risk explanation in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J632": {
 "title": "Connection status in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J633": {
 "title": "Recovery preview in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J634": {
 "title": "Scheduled runs in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J635": {
 "title": "Cost breakdown in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J636": {
 "title": "Global search in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J637": {
 "title": "Memory editor in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "J638": {
 "title": "Keyboard navigation in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J639": {
 "title": "Reduced motion in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J640": {
 "title": "Completion receipt in the interface",
 "section": "Visual feedback and interaction",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J641": {
 "title": "Trace the current JARVIS entry point",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J642": {
 "title": "Preserve unfinished commands",
 "section": "Architecture and access tests",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J643": {
 "title": "Validate mission inputs",
@@ -5754,162 +8336,418 @@
 "J665": {
 "title": "Stop a hung connector",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J665_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J665_normal"
+}
 },
 "J666": {
 "title": "Recover a broken transport",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J666_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J666_normal"
+}
 },
 "J667": {
 "title": "Detect expired authorization",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J667_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J667_normal"
+}
 },
 "J668": {
 "title": "Prevent cross-account cache hits",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J668_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J668_normal"
+}
 },
 "J669": {
 "title": "Account for usage accurately",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J669_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J669_normal"
+}
 },
 "J670": {
 "title": "Enforce shared spending limits",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J670_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J670_normal"
+}
 },
 "J671": {
 "title": "Measure initial load",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J672": {
 "title": "Profile command latency",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J673": {
 "title": "Speed up project search",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J673_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_speed.Test.test_J673_normal"
+}
 },
 "J674": {
 "title": "Limit activity rendering",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J675": {
 "title": "Control animation workload",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J676": {
 "title": "Respect reduced motion",
 "section": "Responsiveness and performance",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "J677": {
 "title": "Reduce repeated polling",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J677_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J677_normal"
+}
 },
 "J678": {
 "title": "Bound queue concurrency",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J678_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J678_normal"
+}
 },
 "J679": {
 "title": "Track memory usage",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J679_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J679_normal"
+}
 },
 "J680": {
 "title": "Optimize large previews",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J680_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J680_normal"
+}
 },
 "J681": {
 "title": "Verify date handling",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J681_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J681_normal"
+}
 },
 "J682": {
 "title": "Prevent duplicate triggers",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J682_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J682_normal"
+}
 },
 "J683": {
 "title": "Restore interrupted jobs",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J683_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J683_normal"
+}
 },
 "J684": {
 "title": "Recover from Mac sleep",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J684_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J684_normal"
+}
 },
 "J685": {
 "title": "Reconcile timer state",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J685_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J685_normal"
+}
 },
 "J686": {
 "title": "Handle offline edits",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J686_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J686_normal"
+}
 },
 "J687": {
 "title": "Respond to storage exhaustion",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J687_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J687_normal"
+}
 },
 "J688": {
 "title": "Recover a damaged index",
 "section": "Failure recovery and reliability",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J688_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_recovery.Recovery.test_J688_normal"
+}
 },
 "J689": {
 "title": "Test backup restoration",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J689_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J689_normal"
+}
 },
 "J690": {
 "title": "Preserve cancellation across restart",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J690_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J690_normal"
+}
 },
 "J691": {
 "title": "Test emergency stop",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J691_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J691_normal"
+}
 },
 "J692": {
 "title": "Coordinate multiple workers",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J692_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J692_normal"
+}
 },
 "J693": {
 "title": "Verify agent handoffs",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J693_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J693_normal"
+}
 },
 "J694": {
 "title": "Exercise partial success",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J694_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J694_normal"
+}
 },
 "J695": {
 "title": "Test keyboard navigation",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J696": {
 "title": "Check screen reader announcements",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen.cjs"
+}
 },
 "J697": {
 "title": "Run browser and native parity checks",
@@ -5919,7 +8757,15 @@
 "J698": {
 "title": "Verify installation rollback",
 "section": "System integration and release checks",
-"state": "open"
+"state": "proven",
+"edge": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J698_edge"
+},
+"normal": {
+"ok": true,
+"test": "tests.catalog.test_steady.Steady.test_J698_normal"
+}
 },
 "J699": {
 "title": "Detect performance regressions",
@@ -5939,12 +8785,28 @@
 "X02": {
 "title": "A mission you can rewind",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_screen_rooms.cjs"
+}
 },
 "X03": {
 "title": "Build a small app from my question",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "X04": {
 "title": "Change direction without starting over",
@@ -6014,7 +8876,15 @@
 "X17": {
 "title": "Design comparison room",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "X18": {
 "title": "Call assistant with a live brief",
@@ -6074,7 +8944,15 @@
 "X29": {
 "title": "The daily change report",
 "section": "The 32 extra builds",
-"state": "open"
+"state": "proven",
+"normal": {
+"ok": true,
+"test": "test_views.cjs"
+},
+"edge": {
+"ok": true,
+"test": "test_views.cjs"
+}
 },
 "X30": {
 "title": "A queue of decisions with previews",
