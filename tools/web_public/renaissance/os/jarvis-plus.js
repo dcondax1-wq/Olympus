@@ -54,7 +54,8 @@ export function mount(room, OS) {
   const here = OS.phone ? 'phone' : 'computer', page = J.ask.bind(J), halt = J.stop.bind(J), step = (text) => dispatchEvent(new CustomEvent('jarvis:step', { detail: { text } }));
   let by = 'core', held = null, extra = null, stopNow = null, ear = null, soon = 0;
   /** his Planner and the engine keep ONE list: joined when JARVIS starts and after every answer of the engine (today.js: sync) */
-  const lists = (ms) => { clearTimeout(soon); soon = setTimeout(() => import('./today.js?v=2').then((m) => m.sync(OS)).catch(() => { /* the next answer joins them */ }), ms); };
+  let due = false; const join = () => { clearTimeout(soon); due = false; return import('./today.js?v=2').then((m) => m.sync(OS)).catch(() => { /* the next answer joins them */ }); };
+  const lists = (ms) => { clearTimeout(soon); due = true; soon = setTimeout(join, ms); };
   lists(300); if (OS.phone) setTimeout(() => import('./paper.js?v=1').catch(() => {}), 9000);          // the paper's page is here too when there is no signal later
   /** the core's answer in the page's own shape (docs/JARVIS_FULL.md "A reply") */
   const all = (r) => (r.paper && r.detail ? r.detail.split('\n\n')[0] : r.aloud && r.detail) || r.say, shape = (r) => { const own = r.opinion && r.opinion.answer, text = own || all(r) || 'Done.'; extra = r; return { text, say: r.read === true ? text : firstWords(own || r.say || text), intent: 'core_' + (r.route || 'tool'), src: 'core', from: r.from || r.source || `This ${here}`, private: r.private || !r.route, links: [], visual: r.visual || undefined, quiet: r.quiet || '', lang: r.lang || '' }; };
@@ -85,6 +86,7 @@ export function mount(room, OS) {
   async function ask(text, op = {}) {
     const q = String(text || '').trim(), was = held; held = null; extra = null;
     if (was && Date.now() - was.at < 120000) { if (/^(yes|yep|yeah|ok|okay|sure|send it|ready|go)\b/i.test(q)) return was.yes(); if (/^(no|nope|cancel|stop|never ?mind)\b/i.test(q)) return plain('OK. Nothing was sent.'); }
+    if (due && /\b(lists?|tasks?|to-?dos?|planner|do|due|today|tomorrow|week|first|next)\b/i.test(q)) await Promise.race([join(), new Promise((ok) => setTimeout(ok, 1500))]);          // what he said a moment ago is on the list he asks about
     const smart = !!((J.status() || {}).smart || {}).active;
     if (op.images && op.images.length && !smart) { const f = op.images[0]; return hold('This picture goes to Claude on your own plan to be read. Send it?', async () => shape(await run('look_at_picture', { picture: f.data, question: q || 'What is this?' }, 'Claude is looking at the picture'))); }
     if (op.images && op.images.length) return page(text, op);
