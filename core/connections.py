@@ -58,6 +58,14 @@ def provider(id):
     return BY[id]
 
 
+def named(text):
+    """the connection he means: its id, or its name as he says it; two that fit are asked about, never guessed"""
+    if text in BY: return text
+    w = set(re.findall(r"\w+", text.lower())) - {"my", "the", "connection", "account"}; hit = [p for p in TABLE if w and w <= set(re.findall(r"\w+", p["name"].lower()))]
+    if len(hit) > 1: raise Refused(f"Which one: {', '.join(p['name'] for p in hit[:6])}?", "bad_input")
+    return provider(hit[0]["id"] if hit else text)["id"]
+
+
 def record(id): return (store.find("connection", limit=1, slug=id, scope="real") or [{}])[0]
 def pulse(id, **new):
     with store.db():

@@ -4,7 +4,8 @@
   const call = async (path, body) => {
     try {
       const r = await fetch('/api/' + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Olympus': window.OLYMPUS }, body: JSON.stringify(body) } : {});
-      return await r.json();
+      const a = await r.json(); if ((a.did || body?.tool) === 'room_open' && a.room) (window.DESK || desk)?.open(a.room);          // "open the planner" really opens it
+      return a;
     } catch (e) { return { ok: false, off: true, say: 'Olympus is not answering on this computer. It starts again by itself; if not, open it once more.' }; }
   };
   const OS = window.OS = { agent, get: (p) => call(p), post: call, run: (tool, args) => call('run', { tool, args: args || {}, agent }), say: (text) => call('say', { text, agent }) };

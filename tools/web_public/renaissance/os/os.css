@@ -27,7 +27,7 @@ button, input { font: inherit; color: inherit; } button { background: none; bord
 
 /* the side sheet and the search */
 .sheet { position: fixed; z-index: 5; inset: var(--bar) 0 0 auto; width: min(460px, 100vw); overflow: auto; background: var(--bg); border-left: 1px solid var(--line); padding: 22px 22px 60px; transform: translateX(100%); visibility: hidden; transition: transform .28s var(--ease), visibility .28s; } .sheet.on { transform: none; visibility: visible; }
-.sheet h2, .col h2 { font-size: 15px; font-weight: 600; color: var(--ink2); margin: 26px 0 8px; } .sheet h2:first-child, .col h2:first-child { margin-top: 0; }
+.sheet h2, .col h2 { font-size: 15px; font-weight: 600; color: var(--ink2); margin: 26px 0 8px; } .sheet h2:first-child, .col h2:first-child { margin-top: 0; } .col > section { margin-top: 34px; }
 .find { position: fixed; z-index: 6; inset: 0; background: rgba(0,0,0,.6); display: grid; justify-items: center; align-items: start; padding: 12vh 16px 0; } .find > div { width: min(640px, 100%); max-height: 70vh; display: flex; flex-direction: column; background: var(--fill); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
 .find input { height: 62px; padding: 0 22px; font-size: 19px; background: none; border: 0; outline: 0; border-bottom: 1px solid var(--line); } .find ul { overflow: auto; padding: 8px; } .find li { padding: 10px 14px; border-radius: 10px; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 12px; } .find li[aria-selected=true] { background: var(--fill2); } .find small { color: var(--ink3); font-size: 15px; }
 
