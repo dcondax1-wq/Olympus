@@ -1,5 +1,5 @@
 """python3 -m unittest tests.test_core_org     the clean-up runner, Today, search, projects and the page list. Everything runs on temporary folders (Linux): no Mac is touched."""
-import json, os, pathlib, shutil, signal, subprocess, sys, tempfile, time, unittest
+import json, os, pathlib, shutil, signal, subprocess, sys, tempfile, time, unittest, posixpath
 TMP = pathlib.Path(tempfile.mkdtemp()).resolve(); HOME = TMP / "me"; HOME.mkdir()
 os.environ.update(OLYMPUS_HOME=str(TMP / "olympus"), HOME=str(HOME))
 from core import clean_mac as C, store, tools
@@ -12,6 +12,7 @@ def tree(): return {str(p.relative_to(HOME)): (p.read_bytes() if p.is_file() and
 def yes(name, **a): r = tools.call(name, a); assert r.get("kind") == "waiting", r; tools.answer(r["approval"], True); return tools.call(name, a)
 
 
+@unittest.skipIf(os.name == "nt", "the clean-up runner is for the Mac")
 class Clean(unittest.TestCase):
     def setUp(self):
         shutil.rmtree(HOME); HOME.mkdir(); shutil.rmtree(store.home() / "clean", ignore_errors=True); store.meta("clean_folders", None); store.meta("stop", None)
@@ -124,7 +125,7 @@ class Org(unittest.TestCase):
         import re
         web = ROOT / "tools/web_public"; R = O.ROOMS; self.assertEqual(len(R), len({r["id"] for r in R})); self.assertEqual({"home", "trading", "data", "jarvis", "planner", "money", "prop-accounts", "agency", "personal"}, set(O.PAGE)); self.assertEqual([], [r["file"] for r in R if not (web / r["file"].split("#")[0]).is_file()])
         have = {r["file"].split("#")[0] for r in R if not r.get("hidden")}; m = json.loads(re.search(r"/\*ROOMS\*/(.*?)/\*END ROOMS\*/", (web / "renaissance/rooms.js").read_text(), re.S)[1])
-        for i in (i for r in m for i in r["items"]): f = os.path.normpath("renaissance/" + i["href"].split("#")[0]); f += "/index.html" if (web / f).is_dir() else ""; self.assertIn(f, have)
+        for i in (i for r in m for i in r["items"]): f = posixpath.normpath("renaissance/" + i["href"].split("#")[0]); f += "/index.html" if (web / f).is_dir() else ""; self.assertIn(f, have)
 
 
 if __name__ == "__main__": unittest.main()

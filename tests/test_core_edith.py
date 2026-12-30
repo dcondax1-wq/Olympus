@@ -8,7 +8,7 @@ HOME = os.environ.get("OLYMPUS_HOME"); tools.load(); DAY = 86400; T0 = time.mkti
 
 class Case(unittest.TestCase):
     def setUp(self):
-        self.t = tempfile.TemporaryDirectory(); os.environ["OLYMPUS_HOME"] = self.t.name; self.now = T0; self.asked = []; no = mock.patch("urllib.request.urlopen", side_effect=AssertionError("no network in tests")); no.start(); self.addCleanup(no.stop)
+        self.t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); os.environ["OLYMPUS_HOME"] = self.t.name; self.now = T0; self.asked = []; no = mock.patch("urllib.request.urlopen", side_effect=AssertionError("no network in tests")); no.start(); self.addCleanup(no.stop)
         repo = mock.patch.object(L, "REPO", L.pathlib.Path(self.t.name) / "no-repo"); repo.start(); self.addCleanup(repo.stop); L.start_lists()
     def tearDown(self):
         os.environ.pop("OLYMPUS_HOME") if HOME is None else os.environ.update(OLYMPUS_HOME=HOME); self.t.cleanup()
@@ -161,7 +161,7 @@ class Install(unittest.TestCase):
         """only core, the lanes' folders and NEEDS.txt in an empty folder: it starts, reads its lists and survives the bad nights"""
         import pathlib, shutil, subprocess, sys
         root = pathlib.Path(__file__).parents[1]
-        with tempfile.TemporaryDirectory() as t:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as t:
             for f in ["core", "connector", "friday", "agency/os", *(x for x in (root / "agency/os/NEEDS.txt").read_text().splitlines() if x and x[0] != "#")]:
                 a, b = root / f, pathlib.Path(t) / "app" / f; b.parent.mkdir(parents=True, exist_ok=True); shutil.copytree(a, b, ignore=shutil.ignore_patterns("__pycache__", ".venv", "node_modules")) if a.is_dir() else shutil.copy(a, b)
             code = "from core import tools; tools.load(); from agency.os import leads as L; import agency.nightly.proof, agency.redesign_score; rows, _ = L.pool(L.profile()); assert sum(L.wanted(r, L.profile()) for r in rows) > 20; r = tools.call('agency_replay'); assert all(x['ok'] for x in r['cases']), r; print('fine')"
@@ -171,7 +171,7 @@ class Install(unittest.TestCase):
 class Copy(Case):
     def test_out_and_back_same_ids_no_second_mail(self):
         self.profile(); self.day(shops=(1,)); d = mail.deliver(self.approved(), mail.Box(), self.now); f, n = run.export("test"); doc = f.read_text(); old = {x["id"] for x in store.find("lead") + store.find("draft") + store.find("message")}; self.t.cleanup()
-        self.t = tempfile.TemporaryDirectory(); os.environ["OLYMPUS_HOME"] = self.t.name; L.start_lists(); (store.home() / "exports").mkdir(); (store.home() / "exports" / f.name).write_text(doc); r = run.restore(f.name); self.assertEqual(n, r["back"]); self.assertEqual(0, run.restore(f.name)["back"]); self.assertEqual(old, {x["id"] for x in store.find("lead") + store.find("draft") + store.find("message")})
+        self.t = tempfile.TemporaryDirectory(ignore_cleanup_errors=True); os.environ["OLYMPUS_HOME"] = self.t.name; L.start_lists(); (store.home() / "exports").mkdir(); (store.home() / "exports" / f.name).write_text(doc); r = run.restore(f.name); self.assertEqual(n, r["back"]); self.assertEqual(0, run.restore(f.name)["back"]); self.assertEqual(old, {x["id"] for x in store.find("lead") + store.find("draft") + store.find("message")})
         self.assertEqual("delivered", mail.deliver(d["id"], mail.Box(), self.now)["status"]); self.assertEqual([], mail.Box().all()); self.day(shops=(1,)); self.assertEqual(1, len(store.find("lead"))); self.assertTrue(store.find("lead", "Roofer"))
     def test_a_copy_does_not_undo_a_stop(self):
         self.profile(); self.day(shops=(1,)); i = self.approved(); f, _ = run.export("test"); mail.opt_out(store.get(i)["lead"]); run.restore(f.name); self.assertEqual("stopped", store.get(i)["status"]); store.purge(i); run.restore(f.name); self.assertEqual("blocked", store.get(i)["status"])

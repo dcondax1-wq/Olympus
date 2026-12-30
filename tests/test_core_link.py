@@ -4,6 +4,7 @@ os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp(); os.environ.pop("OLYMPUS_LINK_RO
 from core import store, tools
 from core.tools import Refused
 from connector import link
+if os.name == "nt": raise unittest.SkipTest("the made-up codex is a script Windows does not start")
 ROOT = pathlib.Path(__file__).resolve().parent.parent; D = pathlib.Path(tempfile.mkdtemp()); FAKE = D / "codex"
 FAKE.write_text(f"#!{sys.executable}\n" + '''import json, os, pathlib, sys, time
 d = pathlib.Path(__file__).parent; mode = (d / "mode").read_text(); a = sys.argv[1:]
