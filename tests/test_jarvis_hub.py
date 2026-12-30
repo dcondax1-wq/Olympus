@@ -1140,7 +1140,7 @@ def run_look(br, url):
     p.evaluate("window.__utter = 'is the market open'; window.__states = []; window.__said = []")
     p.click("#bigmic")
     p.wait_for_function("window.__said.length > 0", timeout=6000)
-    p.wait_for_function("document.documentElement.dataset.state === 'idle'", timeout=4000)
+    p.wait_for_function("document.documentElement.dataset.state === 'idle'", timeout=20000)          # two sentences at natural speed take about 7 s
     said, states = p.evaluate("[window.__said, window.__states]")
     check("l. voice: tap the mic -> LISTENING -> THINKING -> SPEAKING -> STANDBY; the answer is read out loud",
           "market" in " ".join(said).lower()
