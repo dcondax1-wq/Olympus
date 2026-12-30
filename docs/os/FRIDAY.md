@@ -53,6 +53,7 @@ The real booking code of three lanes (LiveBot's ATLAS lane, AccountB, extra acco
 | **4b. The bot closes at the market itself** | **-$171.80, the strategy's number** | **-$191.80** | **model** |
 | 5. Restart before the fill, during it, or before the booking | -$224.80 | -$224.80 | fills |
 
+* **The long engine test** (`tests.test_combo_50k`, real bars, stand-in broker) asked for the study's dollars on every trade. All 5 trades booked at fills match that broker to the cent, so the patch makes the test check those rows against the broker's own reports. That changes what the test accepts: read it when landing.
 * **Case 4 is never corrected.** The order code retires the trade without an exit price, so the row stays "model". It is no worse than today. The order code reads fills once per round before the lanes book, so 4 needs a fill in the seconds between. 4b is every exit the bot makes itself (time, cut): there the patch does not help.
 * The account's balance is still read from NinjaTrader at 18:00 ET. Only the trade's row stays wrong.
 * Case 3 is today's hand-close code, unchanged. On a real account it reads NinjaTrader's own dollars first; the simulated account has none.
@@ -78,14 +79,15 @@ The way of a trade: price bars -> strategy -> guards and size -> `engine/ninjatr
 |---|---|---|---|
 | 1 | **7-day clocks.** No broker record of the Dec 28 hand trades reached us. If one did not go through, that account's seven days are over | unknown | the owner looks at each account's last trade day |
 | 2 | **PC silent since Mon Dec 28, 03:56 ET.** On Dec 22 it also stopped, at 03:57 | unknown cause | PC on, then read its logs 03:55 to 04:15 ET of both days |
-| 3 | **Booking fault** | patch and test ready | lead, on the PC, after hours and flat |
+| 3 | **Booking fault** | patch written; ON HOLD until the long engine test's rerun passes | lead, on the PC, after hours and flat |
 | 4 | **Real trades missing from our record:** balances moved up to $1,648 more than the recorded trades (50K), also 25K #2, ATLAS funded and Rapid #2 | needs data | `python tools/data_pull.py --latest` once the PC is back, then "check trading" |
 | 5 | **Trading page file** added the test account's $1,623 to funded ATLAS | **repaired** in 274d46a9: -$89.01 over 9 trades | done |
 | 6 | **Exits the bot makes itself book the strategy's number** (case 4b), and a late stop fill is never corrected (case 4) | open, not in the patch | later: keep the exit fill when the order code closes, then correct the row |
-| 7 | Why the 50K paid 14 points more | open | the PC's order log of Dec 22, 04:10 ET |
-| 8 | 24 signals not traded, no reason on file | open | PC day folders |
-| 9 | Price files end Wed Dec 23 | follows 2 | |
-| 10 | Live quote route of the phone chart | not verified | only the PC can switch it on or show it |
+| 7 | **Zlarior's clock exit books $0** (`engine/live.py`, SAFETY FLATTEN sends no dollars; the strategy's later exit does not fill them in). Found by simulation and in the code: the holiday of Sep 7 books $0, not +$172.80. Two later ATLAS trades then come out at 3 micros, not 2; that this follows from the $0 is likely, not proven. `tests.test_combo_50k` fails on this today without our patch; it was 40 of 40 on Nov 27 | open, no patch yet | lead decides |
+| 8 | Why the 50K paid 14 points more | open | the PC's order log of Dec 22, 04:10 ET |
+| 9 | 24 signals not traded, no reason on file | open | PC day folders |
+| 10 | Price files end Wed Dec 23 | follows 2 | |
+| 11 | Live quote route of the phone chart | not verified | only the PC can switch it on or show it |
 
 ## What the numbers rest on
 * **Real records:** trades, balances, held-back signals, Kalshi ledgers, price bars, the incident, the two experiments on it.
