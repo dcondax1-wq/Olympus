@@ -133,4 +133,25 @@ class Trouble(Case):
         self.stale(); self.put(ev("reject", T0 + 1600, order="o5", decision="d2", why="not enough margin")); r = self.ok(say("Show the incident map", "friday"), "would still have gone wrong", "another cause"); self.assertEqual(1, len(r["replay"]["left"]), r["replay"]["left"]); self.assertIn("margin", r["replay"]["left"][0])
 
 
+class Lab(Case):
+    """X19: three offers against what is really on file, and what is left without the best source"""
+    ASK = "Compare these three niche offers: booking pages for yoga studios, quote forms for roofers and menus for bakeries"
+    def request(self, title, site="Gigsite", pay="", payer="", hours=None, text="", day="", **k): return store.put("opportunity", {"title": title, "site": site, "pay": pay or "not written: they ask for a price", "payer": payer, "hours": hours, "text": text, "status": "open", "deadline": "", "posted": day or time.strftime("%Y-%m-%d"), **k}, source=f"https://{site.lower()}.example/{title[:9]}")
+    def fault(self, name, trade): from agency.os import leads as L; L.save({"name": name, "trade": trade, "town": "Frederick"}, [{"code": "form", "fact": "the form goes nowhere", "url": "https://x.example", "how": "opened it"}])
+    def test_X19_normal(self):
+        self.request("Booking page for a yoga studio", pay="USD 900", payer="Alder Yoga", hours=9); self.request("Yoga studio booking page", site="Otherboard", pay="USD 900", payer="Alder Yoga", hours=9); self.request("Yoga timetable with booking", site="Otherboard", pay="USD 700", payer="Birch Yoga", hours=7)
+        self.request("Quote form for a roofer", site="Otherboard", pay="USD 1,200", payer="Clover Roofing", text="You must be a licensed and insured contractor."); n = len(store.find("message", limit=100))
+        r = self.ok(say(self.ASK, "edith"), "Test booking pages for yoga studios first", "2 requests", "$800 for about 8 hours", "a license or insurance", "not one sign of demand", "no invoice was paid", "it stays first", "has failed with fewer than 2 of 10", "Nothing is sent")
+        self.assertEqual(["booking pages for yoga studios", "quote forms for roofers", "menus for bakeries"], [x["name"] for x in r["ranking"]]); self.assertEqual("licensed and insured" in r["ranking"][1]["blocked"][0]["quote"], True); self.assertFalse(r["without"]["changes"]); self.assertEqual([], r["ranking"][0]["sales"]); self.assertEqual(n, len(store.find("message", limit=100)))
+        e = store.find("experiment", type="niche")[0]; self.assertEqual((2, 10, "planned"), (e["yes_if"], e["of"], e["status"])); self.ok(say("1 of 10 asked for a price in the test", "edith"), "It failed", "drawn before we asked"); self.assertEqual("done", store.get(e["id"])["status"])
+        """a paid invoice is a sale and is told apart"""
+        store.put("invoice", {"title": "Booking page for a yoga studio", "client_name": "Alder Yoga", "total": 900, "currency": "USD", "status": "paid", "sent": "2026-12-01", "due": ""}); r = self.ok(say(self.ASK, "edith"), "Paid so far: booking pages for yoga studios $900", "signs, not sales"); self.assertEqual(900, r["ranking"][0]["sales"][0]["usd"])
+    def test_X19_edge(self):
+        """one site carries the winner: without it another offer is first, and that is said; found faults alone are no demand; nothing on file means no ranking"""
+        self.assertFalse(say(self.ASK, "edith")["ok"]); self.assertEqual([], store.find("experiment", type="niche"))
+        self.request("Booking page for a yoga studio", pay="USD 900", payer="Alder Yoga"); self.request("Yoga class booking", pay="USD 600", payer="Birch Yoga"); self.request("Roofer needs a quote form", site="Otherboard", pay="USD 1,200", payer="Clover Roofing"); [self.fault(f"{w} Bakery", "bakery") for w in ("Dune", "Ember", "Fennel", "Grove", "Harbor", "Iris")]
+        r = self.ok(say(self.ASK, "edith"), "Test booking pages for yoga studios first", "Without Gigsite", "quote forms for roofers would be first", "not settled", "none of them from Gigsite", "nobody asked for it; there are only 6 faults"); self.assertTrue(r["without"]["changes"]); self.assertTrue(r["experiment"]["without"]["changes"]); self.assertLess(r["ranking"][2]["score"], 3); self.assertEqual("menus for bakeries", r["ranking"][2]["name"])
+        self.ok(say("2 of 5 asked for a price in the test", "edith"), "passed the line"); self.assertFalse(say("3 of 10 asked for a price in the test", "edith")["ok"])
+
+
 if __name__ == "__main__": unittest.main()
