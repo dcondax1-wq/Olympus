@@ -1,5 +1,5 @@
 """Try things out before they are real: the what-if lab for the agency (X09). Every number says where it stands on: on record, or only assumed. Nothing here is ever counted as money that came in."""
-import datetime as dt, re, statistics as st
+import datetime as dt, json, re, statistics as st
 from . import context, missions, store, tools, when as clock
 from .tools import Refused, tool
 from .tools_view import BASE as JOB, money, n_, nice_day
@@ -152,3 +152,58 @@ def fact_pick(ctx, draft, line, take):
     if not a: raise Refused("That is decided already.", "bad_input")
     t = body(d); t = t if take == "mine" else t.replace(a["his"], a["new"], 1) if a["his"] and a["his"] in t else t + "\n" + a["new"]
     store.put("draft", {"body" if d.get("body") else "text": t, "ask": [x for x in d["ask"] if x is not a]}, id=draft, by="owner"); return {"say": "Your line stays." if take == "mine" else "The new line is in.", **shown(bundle())}
+
+
+# ------------------------------------------------------------------ X13: a pitch that stands on something really seen on their page
+SPOT = {"wrong_number": ("call", "The call button dials the number that is printed on it."), "dead_tap": ("call", "The number is a real call button now."), "no_tap": ("call", "A call button stands at the top, where a thumb reaches it."), "contact_broken": ("form", "A short request form that opens and reaches one inbox."), "no_form": ("form", "A short request form instead of only a number."), "mail_broken": ("form", "A form replaces the broken email link."), "no_phone_layout": ("top", "The page is made for a phone: nothing to zoom, nothing to push sideways."), "not_secure": ("top", "This page opens without a browser warning once it is on a secure address."), "placeholder": ("top", "Every part has real words."), "title": ("top", "The first words say what they do and where."), "old_year": ("foot", "The dated parts are current.")}
+def proof(lead):
+    from agency.os import leads as L
+    return [e for e in L.evidence(lead) if e["code"] in L.FIX]
+def moved(p):
+    """what is no longer true about their page since the pitch was made; [] = it still stands"""
+    from agency.os import leads as L
+    now, out = {e["code"]: e for e in proof(p["lead"])}, []
+    for e in p["stands_on"]:
+        n = now.get(e["code"])
+        if not n: out.append(f"They fixed it, or it is gone: {e['fact']}")
+        elif n["quote"] != e["quote"]: out.append(f"The page says something else now. Then: \"{e['quote']}\". Now: \"{n['quote']}\"")
+        elif (dt.date.today() - dt.date.fromisoformat(n["checked"][:10])).days > L.FRESH_DAYS: out.append(f"Last looked at more than {L.FRESH_DAYS} days ago: {e['fact']}")
+    return out
+def pitch_view(p, say, **k):
+    from agency.os import studio
+    x = store.get(p["lead"]); d, o = store.get(p.get("mail") or ""), store.get(p["proposal"]); bad = moved(p); s = store.get(p["site"]); page = studio.page_of(s); sec = {"form": "form", "foot": "", "top": "", "call": ""}[p["spot"]]
+    return {"say": say, "pitch": {"id": p["id"], "name": x["name"], "lead": x["id"], "rev": p["page"], "good": not bad, "why": bad, "checked": p.get("looked") or p["stands_on"][0]["checked"], "spot": p["spot"], "section": next((q["id"] for q in page["sections"] if sec and q["type"] == sec), ""), "better": p["better"], "because": p["stands_on"][0], "audit": p["stands_on"], "off": x["stage"] in ("rejected", "stopped", "lost"), "held": p.get("held", ""), "site": s["id"], "left_out": p.get("left_out") or [], "newer": page["rev"] != p["page"]}, "html": studio.html(s["id"], p["page"]), "draft": d and {"id": d["id"], "subject": d.get("subject") or d["title"], "text": body(d), "to": d.get("to", ""), "status": d["status"], "why": d.get("why") or []}, "offer": o and {"id": o["id"], "title": o["title"], "text": body(o)}, "record": {"id": p["id"], "kind": "pitch", "title": p["title"]}, **k}
+def pitch_of(q):
+    from .tools_agency import pick
+    r = store.get(q) if q else None
+    if r and r["kind"] == "pitch": return r
+    x = pick("lead", q) if q and q not in ("it", "this", "that", "this one") else None; r = next((p for p in store.find("pitch", scope="real", limit=200) if not x or p["lead"] == x["id"]), None)
+    if not r: raise Refused("There is no pitch yet. Say: make a pitch for, and the business.", "bad_input")
+    return r
+@tool("pitch_make", "For one business with something really seen on their page: a private phone preview with that one thing better, a short audit, an email draft and a small proposal. Nothing is sent or published", AG, "write", {"lead": T}, need=["lead"], hear=[r"^(?:make|build|prepare|create|write) (?:me )?(?:a |the )?(?:private |personal |personali[sz]ed )?pitch for (?P<lead>.+)$", r"^open the pitch studio for (?P<lead>.+)$"])
+def pitch_make(ctx, lead):
+    from agency.os import leads as L, mail, studio
+    from .tools_agency import pick
+    x = pick("lead", lead); c = store.get(x.get("company") or "") or {}
+    if x["stage"] in ("rejected", "stopped", "lost") or (no := L.suppressed(L.norm((x.get("route") or {}).get("value") or ""), c.get("site", ""), c.get("phone", ""), x["name"])): raise Refused(f"No pitch for {x['name']}: they are off the list. {x.get('reason') or no or ''}".strip(), "denied")
+    old = [e for e in proof(x["id"]) if (dt.date.today() - dt.date.fromisoformat(e["checked"][:10])).days > L.FRESH_DAYS]; said = L.recheck(x["id"]) if old else []; E = proof(x["id"])
+    if not E: raise Refused(f"There is nothing I saw myself on {x['name']}'s page that needs fixing" + (f" ({'; '.join(said)})" if said else "") + ". Without that there is no honest pitch.", "not_ready")
+    top = E[0]; slug = c.get("slug") or x.get("client") or c.get("client"); s = studio.create(slug, scope=x["scope"], lead=x["id"]); page = studio.page_of(s); spot, better = SPOT[top["code"]]; held, d = "", None
+    gaps = lambda q: set(re.findall(r"\{(\w+)\}", json.dumps(q))) - set(page["facts"]); hole = {q["id"]: g for q in page["sections"] if (g := gaps(q))}; first = page["sections"][0]["id"]      # a stranger never sees an empty blank: parts that need something nobody told us stay off
+    if hole.keys() - {first}: page = studio._save(s, {**page, "sections": [q for q in page["sections"] if q["id"] == first or q["id"] not in hole]}, "For the pitch: only what we know", by="edith")
+    if spot == "call" and "phone" not in page["facts"]: raise Refused(f"Their phone number is not on file, so I cannot show {x['name']} a working call button. Add it first.", "not_ready")
+    try: d = mail.write(x["id"])
+    except mail.Held as e: held = f"No email is written: {e}."
+    o = L.offer(E); text = "\n".join([f"# Proposal for {x['name']}", "", "## What you get", *[f"- {t}" for t in o["scope"]], "", "## Why", *[f"- {e['fact']} (seen on {e['checked'][:10]}, {e['url']})" for e in E[:3]], "", "## How we both know it is done", *[f"- {t}" for t in o["accept"]], "", "## Not included", "- Anything that is not named above. More is a new, written offer.", "", "## Time and price", f"- About {n_(o['hours'], 'hour')}, an estimate", f"- {o['price_note']}"])
+    q = store.put("draft", {"title": f"Small proposal for {x['name']}", "type": "proposal", "text": text, "status": "draft", "scope_lines": o["scope"], "hours": o["hours"], "stale": ""}, key=f"pitch-offer:{x['id']}", scope=x["scope"], client=x["client"], by=ctx["agent"], source=x["id"]); store.link(q["id"], x["id"], "for")
+    p0 = next(iter(store.find("pitch", scope=x["scope"], limit=1, lead=x["id"])), {})
+    p = store.put("pitch", {"title": f"Pitch for {x['name']}", "lead": x["id"], "site": s["id"], "page": page["rev"], "spot": spot, "better": better, "stands_on": [{k: e[k] for k in ("id", "code", "fact", "quote", "url", "checked")} for e in E[:3]], "mail": d["id"] if d else "", "proposal": q["id"], "held": held, "left_out": sorted({x.replace("_", " ") for g in hole.values() for x in g}) or p0.get("left_out", []), "status": "ready for you", "looked": top["checked"]}, key=x["id"], scope=x["scope"], client=x["client"], by=ctx["agent"], source=top["url"]); store.link(p["id"], x["id"], "for")
+    return pitch_view(p, f"The pitch for {x['name']} is ready to look at. It stands on this: {top['fact']} The preview shows that one thing better. {held or 'The email is a draft.'} The preview is private and nothing is sent.")
+@tool("pitch_check", "Look at their page again before a pitch goes out; if the page changed, the pitch is held until it is made anew", AG, "write", {"pitch": T}, hear=[r"^(?:check|recheck|look at|test) the pitch(?: for (?P<pitch>.+?))?(?: again)?$", r"^(?:is|does) the pitch(?: for (?P<pitch>.+?))? (?:still )?(?:good|true|stand|right|valid)$"])
+def pitch_check(ctx, pitch=""):
+    from agency.os import leads as L
+    p = pitch_of(pitch); said = L.recheck(p["lead"]); blind = next((x for x in said if x.startswith("could not look")), ""); bad = moved(p); x = store.get(p["lead"]); state = "look again" if bad or blind else "ready for you"
+    p = store.put("pitch", {"status": state, "why": bad or ([blind] if blind else []), **({} if blind else {"looked": L.iso()})}, id=p["id"], by=ctx["agent"])
+    if o := store.get(p["proposal"]): store.put("draft", {"stale": "; ".join(bad), "status": "stale" if bad else "draft"}, id=o["id"], by=ctx["agent"])
+    if (d := store.get(p.get("mail") or "")) and bad and d["status"] in ("ready", "approved", "blocked", "stale"): store.put("draft", {"stale": bad[0], "status": "stale", "why": bad}, id=d["id"], by=ctx["agent"])
+    return pitch_view(p, f"Do not send the pitch for {x['name']} as it is. {bad[0]} " + ("There is not enough left to fix there, so they are off the list." if x["stage"] in ("rejected", "stopped", "lost") else "Make it again and I use what is there now.") if bad else f"{blind[0].upper() + blind[1:]}. I cannot say that the pitch still stands, so wait with it." if blind else f"I looked at their page just now. The pitch for {x['name']} still stands.", blind=bool(blind))

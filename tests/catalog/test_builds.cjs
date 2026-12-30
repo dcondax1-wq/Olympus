@@ -59,5 +59,17 @@ const { start, test, done, wait } = require('./screen_kit.cjs');
       await brief(); await ask('use this brief everywhere', '.v-fa'); await type('Check: Launch is February 12', 'Launch sometime in spring'); await press('.v-pap', 'Save my words'); await has('.jobj', 'will not overwrite'); await fact('Launch', 'March 3'); await has('.v-tou', 'You wrote: .*spring'); await press('.v-tou', 'Change it in all 4'); const two = await has('.v-pap', 'Two versions of one line'), kept = await paper(); await p.evaluate(() => document.querySelector('.v-pap').scrollIntoView({ block: 'center' })); await wait(200); await p.shot('X12-two'); await press('.v-pap', 'Keep mine'); await p.till(() => !document.querySelector('.v-pap .v-stale')); const end = await paper(), left = await W('sum(len(d.get("ask") or []) for d in store.find("draft", limit=50))'); return two && /spring/.test(kept) && /spring/.test(end) && !/March 3/.test(end) && left === 0 || [two, kept, end, left];
     });
   }
+
+  /* ---- a pitch out of one thing really seen */
+  if (need('X13')) {
+    const mark = () => p.evaluate(() => { const i = document.querySelector('.v-ph .in > i'), b = i.getBoundingClientRect(), f = document.querySelector('.v-ph iframe'), t = [...f.contentDocument.querySelectorAll('a[href^="tel:"]')][0]; return { on: i.dataset.on, w: Math.round(b.width), h: Math.round(b.height), tel: t && t.href, script: f.contentDocument.scripts.length }; });
+    await test('X13', 'normal', async () => {
+      await W('seed.shop()'); await ask('make a pitch for Lowgear Cycle Repair', '.v-pit'); await p.till(() => document.querySelector('.v-ph .in > i').dataset.on === '1'); await wait(800); await p.evaluate(() => document.querySelector('.jobj').scrollIntoView({ block: 'start' })); await p.shot('X13'); const m = await mark(), w = await txt('.v-why'); await p.locator('.v-sh summary', { hasText: 'Small proposal' }).click(); const o = await has('.jobj', 'Tapping the number starts a call'); await p.shot('X13-offer'); await press('.jobj', 'Look at their page again'); const ok = await has('.jobj', 'still stands'), shared = await W('[(s["shared"], s["approved"]) for s in store.find("site", limit=5)]'), href = await p.evaluate(() => document.querySelector('.v-src').href);
+      return m.on === '1' && m.w > 60 && m.h > 20 && /970555/.test(m.tel) && m.script === 0 && /real call button/.test(w) && /"Call 970-555-0142"/.test(w) && href === 'https://lowgear.example/' && o && ok && shared.length === 1 && shared[0][0] === 0 && shared[0][1] === null || [m, w, href, o, ok, shared];
+    });
+    await test('X13', 'edge', async () => {
+      await W('seed.shop()'); await ask('make a pitch for Lowgear Cycle Repair', '.v-pit'); await W('seed.seen_now(("mail_broken", "mailto:shop"))'); await press('.jobj', 'Look at their page again'); const held = await has('.jobj .v-stale', 'Do not send this one'); await p.evaluate(() => document.querySelector('.jobj').scrollIntoView({ block: 'start' })); await wait(300); await p.shot('X13-held'); const st = await W('sorted(d["status"] for d in store.find("draft", limit=20))'); await press('.jobj .v-stale', 'Make it anew'); const anew = await p.till(() => document.querySelector('.jobj').dataset.good === '1' && !document.querySelector('.jobj .v-stale')), w = await txt('.v-why'); return held && st.length === 2 && st.every((x) => x === 'stale') && anew && /form replaces/.test(w) || [held, st, anew, w];
+    });
+  }
   await done(s);
 })().catch((e) => { console.log('FAIL X32 normal the test itself broke: ' + (e && e.stack || e)); process.exit(1); });

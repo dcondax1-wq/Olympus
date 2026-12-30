@@ -102,3 +102,12 @@ def leads(open_, won, lost):
     [store.drop(x["id"]) for x in store.find("lead", limit=1000)]
     for s, n in (("new", open_), ("won", won), ("lost", lost)): [P("lead", {"name": f"Shop {s} {i}", "stage": s, "type": "prospect", "reason": "", "score": 1}, key=f"lab {s} {i}") for i in range(n)]
     return True
+def shop(quote="Call 970-555-0142"):
+    """one prospect whose page has a number nobody can tap; `quote` = what stands on their page when somebody looks again"""
+    from agency.os import leads as L
+    from tests.catalog import test_pitch as T
+    [store.drop(x["id"]) for k in ("lead", "pitch", "site", "evidence", "draft") for x in store.find(k, limit=100)]; x = T.shop(); L.look = T.page(("dead_tap", quote)) if quote else T.page(up=None, why="no answer"); return x["id"]
+def seen_now(*found):
+    from agency.os import leads as L
+    from tests.catalog import test_pitch as T
+    L.look = T.page(*found); return True

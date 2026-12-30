@@ -56,3 +56,5 @@ footer .logo{margin-right:auto;font-size:32px}
 footer a{display:inline-flex;align-items:center;min-height:44px}
 @media (max-width:1000px){.s-house{grid-template-columns:1fr;padding:0}.s-house .say{padding:22px var(--pad) 20px}.draw svg{width:100%}.parts{margin:0;grid-template-columns:1fr 1fr}.parts button,.parts li:first-child button{padding:22px var(--pad);min-height:120px}h1{font-size:clamp(58px,12vw,120px)}.nav a:first-child:not(:last-child){display:none}}
 @media (max-width:640px){.menu nav{background:#14181B;color:#fff}.logo{font-size:24px;max-width:9em}h1{font-size:clamp(56px,17.4vw,84px)}.sub{margin-top:16px;font-size:18px}.go{margin-top:20px}.go .btn{width:100%}.parts,.s-line,.s-areas,.s-form,.s-steps ol{grid-template-columns:1fr}.parts button,.parts li:first-child button{min-height:0;padding:18px var(--pad)}.parts li+li{border-top:1px solid #3A4349}.big{grid-row:auto;font-size:clamp(50px,16vw,76px)}.draw{position:sticky;top:0;z-index:2;background:#EEF1F2}footer{flex-direction:column;gap:8px}}
+/* right under the first screen, when nothing stands between */
+#top + .s-steps{padding-top:clamp(56px,7vw,110px)}
