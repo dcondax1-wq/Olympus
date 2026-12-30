@@ -5,7 +5,7 @@ import json, os, pathlib, sys, tempfile, threading, time, traceback
 ROOT = pathlib.Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT)); os.environ.setdefault("OLYMPUS_HOME", tempfile.mkdtemp(prefix="screen-")); os.environ["OLYMPUS_TEST"] = "1"
 from core import missions, plans, server, store, tools          # noqa: E402
 from core.tools import Refused, tool                            # noqa: E402
-from tests.catalog import kit                                   # noqa: E402
+from tests.catalog import kit, screen_seed as seed             # noqa: E402
 tools.load(); T = {"type": "string"}; HELD, WHY = {}, {}
 
 @tool("t_work", "Work on it", "Missions and memory", "read", {"n": T, "say": T, "records": {"type": "array"}})

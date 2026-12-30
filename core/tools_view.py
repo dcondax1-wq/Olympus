@@ -410,14 +410,14 @@ def money_lines(ctx, month=""):
         if p["date"].startswith(month): G.setdefault(p["currency"], []).append(p)
     row = lambda p: {"id": p["id"], "day": p["date"], "who": p.get("who") or p.get("name") or p.get("text") or p.get("title") or "Payment", "cents": p["cents"], "fee": p.get("fee") or 0, "status": p["status"], "from": p.get("file") or p["source"], "ref": p.get("ref") or p.get("key") or ""}
     S = [{"currency": u, "in": sum(p["cents"] for p in L if p["cents"] > 0 and p["status"] == "settled"), "out": sum(p["cents"] for p in L if p["cents"] < 0 and p["status"] == "settled"), "pending": sum(p["cents"] for p in L if p["status"] == "pending"), "lines": [row(p) for p in sorted(L, key=lambda p: p["date"])]} for u, L in G.items()]; m = lambda c, u: f"{'-' if c < 0 else ''}{'$' if u == 'USD' else u + ' '}{abs(c) / 100:,.2f}"
-    return {"say": " ".join(f"{month}: {m(g['in'], g['currency'])} came in, from {n_(sum(x['cents'] > 0 and x['status'] == 'settled' for x in g['lines']), 'payment')}." for g in S) or f"No payments are read for {month}.", "month": month, "groups": S}
+    nice = f"{dt.date.fromisoformat(month + '-01'):%B %Y}"; return {"say": " ".join(f"{nice}: {m(g['in'], g['currency'])} came in, from {n_(sum(x['cents'] > 0 and x['status'] == 'settled' for x in g['lines']), 'payment')}." for g in S) or f"No payments are read for {nice}.", "month": month, "groups": S}
 
 
 @tool("runs_line", "Show what ran by itself, what is next and what was missed", "Planning", params={"days": {"type": "integer", "minimum": 1, "maximum": 14}}, hear=[r"^(?:show|open)(?: me)? (?:the |my )?(?:scheduled runs|run history|schedule timeline|automation timeline)$", r"^what ran (?:by itself|overnight|last night)$"])
 def runs_line(ctx, days=2):
-    now, R = time.time(), []
+    now, R = time.time(), []; L = [m for m in store.find("mission", limit=2000) if m["source"] == "schedule"]
     for s in store.find("schedule", limit=200):
-        for m in store.find("mission", limit=500, source="schedule"):
+        for m in L:
             if not str(m.get("key") or "").startswith(s["id"] + ":") or m["made"] < now - days * 86400: continue
             t = int(m["key"].rsplit(":", 1)[1]); late = m["made"] - t > 3600; R.append({"at": t, "ran": m["made"], "title": s["title"], "state": "missed" if late else {"done": "done", "partly": "gaps", "failed": "failed"}.get(m["status"], "running"), "say": (f"The computer was off then. It ran once, {store.nice(dt.datetime.fromtimestamp(m['made']), '%a %I:%M %p')}" + (f"; {m['late']} set times were missed in all" if isinstance(m.get("late"), int) and m["late"] > 1 else "") + ".") if late else (m.get("answer") or m.get("why") or "").split("\n")[0][:160], "result": m["status"], "mission": m["id"]})
         if s["on"] and (n := missions.coming(s["when"], now)): R.append({"at": n, "title": s["title"], "state": "next", "say": "", "schedule": s["id"]})
