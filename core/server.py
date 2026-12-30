@@ -38,10 +38,14 @@ def live(q):
 
 
 GET = {"sync": lambda q: sync.export(q.get("since"), q.get("to", "")), "can": lambda q: planner.can(q.get("q", "")), "status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "watch": lambda q: views.close(q.get("view", "")) if q.get("close") else views.see(q.get("view", "page"), q.get("what", "")), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
-       "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "stamp": lambda q: {"at": stamp()}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)), q.get("ref") or None, min(20000, int(q.get("limit", 200))))}}
+       "news": lambda q: news(q), "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "stamp": lambda q: {"at": stamp()}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)), q.get("ref") or None, min(20000, int(q.get("limit", 200))))}}
 def stamp():
     """when anything here changed last: an open view asks this every few seconds and only then reads again"""
     with store.db() as c: return c.execute("SELECT MAX(at) FROM records WHERE kind NOT IN ('chat','talk','mission')").fetchone()[0] or 0
+def news(q):
+    """what an agent says by itself, for the page to read out: ?after= the last line it has. Without it only where the list stands now, so nothing old is read aloud"""
+    n = q.get("after"); L = [l for l in store.logs(int(n), limit=400) if l["level"] == "tell"] if n else []; last = store.logs(limit=1)
+    return {"n": max([l["n"] for l in last] or [0]), "quiet": missions.quiet(), "items": [{"n": l["n"], "at": l["at"], "who": l["agent"], "say": l["what"], "urgent": bool(l["data"].get("urgent")), "ref": l["ref"], "kind": (r := store.get(l["ref"] or "") or {}).get("kind", ""), "asks": missions.asks(r) if r else None} for l in L[-5:]]}
 def record(id): r = store.get(id); return r and {**r, "links": store.linked(id), "history": store.history(id), "log": store.logs(ref=id)}
 def post(path, b):
     agent = b.get("agent", "jarvis")
@@ -52,6 +56,7 @@ def post(path, b):
         return say(agent, str(b.get("text", "")))
     if path == "run": tools.asked(b.get("tool"), b.get("args")); return tools.call(b.get("tool"), b.get("args"), agent)
     if path == "sync": return sync.take(b.get("take"))
+    if path == "heard": return missions.heard(b.get("n") or 0)
     if path == "approve": return approve(b.get("id"), b.get("yes") is True)
     if path.startswith("mission/"): return {"ok": True, "mission": missions.do(path[8:], b.get("do"), b.get("to", ""), b.get("note", ""))}
     if path == "stop": store.meta("stop", True if b.get("on") else None); store.log("jarvis", "Everything stopped by the owner." if b.get("on") else "The stop was released.", level="warn"); return {"ok": True, "stopped": bool(b.get("on"))}

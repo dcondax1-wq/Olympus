@@ -152,6 +152,7 @@ def reply(text):
     """his answer to the open question -> {"approve": id, "yes"} | {"tool", "args"} | {"mission", "step", "pick"} | {"drop": True} | None (he said something else)"""
     a, t = talk()["ask"], re.sub(r"[.!?,]+$", "", " ".join(text.split()))
     if not a or time.time() - a["at"] > KEEP / 3: return None                                   # no answer in ten minutes counts as no
+    if a.get("approval") and (store.get(a["approval"]) or {}).get("status") != "waiting": return None      # answered already, with a button or on another screen
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)

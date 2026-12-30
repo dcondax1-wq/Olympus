@@ -134,7 +134,7 @@ def files_back(ctx, batch=""):
 
 
 # ------------------------------------------------------------------ sorting
-@tool("downloads_sort", "Sort new downloads to the projects they belong to; you see the list first", M, "write", {"days": N, "folder": T}, hear=[r"^(?:sort|organi[sz]e|tidy|clean up|file) (?:(?:this week|today|this month)'?s |my |the |all )*(?:new )?downloads(?: folder)?$"])
+@tool("downloads_sort", "Sort new downloads to the projects they belong to; you see the list first", M, "write", {"days": N, "folder": T}, hear=[r"^(?:sort|organi[sz]e|tidy|file) (?:(?:this week|today|this month)'?s |my |the |all )*(?:new )?downloads(?: folder)?$"])
 def downloads_sort(ctx, days=7, folder="downloads"):
     d = folder_of(folder); L = [r for r in look(d, deep=False) if time.time() - r["changed"] < days * 86400 and not r["link"]]; rows, skip = [], []
     for r in L:

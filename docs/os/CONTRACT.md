@@ -35,6 +35,9 @@ Sending, posting, paying, signing, trading, arming a bot and deleting for good a
 `GET /api/status` · `/api/tools?q=` · `/api/today` · `/api/stats` (cpu, ram, disk, battery) · `/api/missions` · `/api/find?q=&kind=` · `/api/record/<id>` · `/api/log?after=`
 `POST /api/say {agent, text}` -> `{say, did, mission, waiting}` · `/api/run {agent, tool, args}` · `/api/mission/<id> {do: pause|resume|cancel|handoff, to}` · `/api/approve {id, yes}` · `/api/stop {on}`
 A lane needing more adds a tool, not a route.
+- `POST /api/say {agent, text, tab?, given?}`: `tab` = what stands on his screen now `{title, page, id}` ("this", "here"); `given` = what he marked or pasted `{selection: {text}, paste: {text}}`, sent by `os/hand.js` only with a sentence that means it. `GET /api/can?q=` = would the engine take this sentence (nothing is done).
+- `GET /api/sync?since=&to=` / `POST /api/sync {take}` (`core/sync.py`): the records two computers share (task, memory, decision, note, contact, routine, project, call, draft). The newest edit wins per record, his own words always win over an import, nothing is deleted.
+- `GET /api/watch?view=&what=` tells the core what an open window looks at, so an account is read again while somebody looks. `GET /api/picture?id=` = the small picture, `&full=1` the original.
 
 ## Live view (what a screen draws while a mission runs)
 `GET /api/live?id=<mission>` = one mission in the shape of `tests/fixtures/mission_live.json` (no `id` = the newest one he started). Give `&rev=<the rev you have>`: while nothing changed the answer is only `{"same": true}`, so asking once a second costs nothing. `core/missions.py live()` makes it; `tests/test_core_planner.py` keeps the sample and the code equal.
@@ -44,6 +47,22 @@ A lane needing more adds a tool, not a route.
 - `result.say` = the answer when it is over; `result.items[]` = every record it touched, `{id, kind, title, step, made}` (`made` true = it wrote or changed it, false = it only read it). A record: `GET /api/record/<id>`.
 - `events[]` = the log lines of this mission, oldest first: `{n, at, who, what, level, step}`. `can[]` = the buttons that make sense now: pause | resume | cancel | retry -> `POST /api/mission/<id> {do}`; go -> tool `plan_go`; edit -> tool `mission_edit`; undo -> tool `undo_last {mission}`.
 - `POST /api/say` answers with `mission` when one started; draw that id. `waiting` on a mission is not an error.
+
+- `sure` = how it is known that it worked: `checked` (everything it wrote was read back), `not checked` (nobody here can see it, for example an opened app), `missing` (it said done and nothing is there). **A screen never writes a bare "done" for the last two.**
+
+## What he hears by itself
+- A tool or a check that has news calls `missions.tell(text, ref, agent, urgent)`. It decides: at once (log level `tell`), kept for the morning report or his hour (`held`: quiet hours, focus, a meeting, his own rules in `tools_watch.py`), or only inside Olympus. Never write a pop-up of your own.
+- Told: a job he started is over or broke (only when he was not looking: 20 s), a job needs his word, a reminder at its minute, what he asked for at a set hour (`loud` on the schedule). Never told: small things, a schedule that worked.
+- `GET /api/news?after=<n>` = the new lines `{n, at, who, say, urgent, ref, kind, asks}`; without `after` only `{n}`, so an opened page never reads old news aloud. `asks` = `{mission, step, say, approval, choices}`: buttons. `os/news.js` draws the card, reads it aloud once and lets one window of many do it.
+- `POST /api/heard {n}` = this line was really shown to him: only from then on, and for ten minutes, his plain "yes" or "no" answers its question. No answer is no.
+- On time to the second: add f() to `missions.SOON` (seconds until your next moment) next to your check in `missions.TICKS`.
+
+## From the phone to the Mac (`core/remote.py`, `core/tools_remote.py`, `os/remote.js`)
+The phone writes a signed command as a small file into his private notes repository, the Mac looks every few seconds (a question that costs nothing while nothing changed), runs it through the same `say`, and writes answer and progress back, signed too. Paired once with a code the Mac shows: reaching the repository is not enough to steer the Mac. A command counts once and ends after ten minutes unless he says "when the Mac is on"; a phone with a wrong clock is told the right time and sends again. `remote()` = the same object as `window.OS`, or null when no Mac answers in 20 s; `sync(OS)` keeps both sides in step.
+
+## More records
+`schedule` {title, steps, when, on, last, loud, skip: [epoch]}; `routine` {title, steps, params, said, keys} = a protocol he can say; `reminder` {of, before} follows the date of another record; a task with `ring` rings at its minute (`rang` = the time already told); `timer` {ends, status}; `lookout` {name, what, on} = a thing kept in sight, `alert` = what it found; `batch` = file moves as a preview, done and taken back as one; `folderwatch`, `download`.
+The Mac's hands are in `core/mac/hands.py`, one small function each and replaced in the tests (`tests/pretend_mac.py`): nothing in there takes a command line or a free path. The meta keys `identity`, `space`, `offline`: with which address he works, which workspace, and that no outside service is asked.
 
 ## Views (what an answer looks like when it is something he can use)
 `core/tools_view.py` makes the data, `renaissance/jarvis-views.js` draws it, one function per tool in its table `VIEW`; `tests/catalog/test_views.cjs` works every one of them with a finger or a key.
