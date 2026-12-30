@@ -57,13 +57,15 @@ def listing(q=""):
     w = q.lower().split(); return [{**{k: t[k] for k in ("name", "say", "group", "level", "params", "need")}, "state": s, "why": y} for t in TOOLS.values() if all(x in f"{t['name']} {t['say']} {t['group']}".lower().replace("_", " ") for x in w) for s, y in [state(t)]]
 
 
+POLITE = re.compile(r"^(?:(?:hey|hi|ok|okay|please|jarvis|friday|edith|can you|could you|would you|will you)\b[ ,.!]*)+", re.I)
 def match(text):
-    """the tool a sentence asks for -> (name, args) or None. The pattern that names the most words itself wins; free text it only swallows does not count."""
-    best = None
+    """the tool a sentence asks for -> (name, args) or None. A pattern that starts the sentence beats one found inside it ("ask gpt whether i need to ..." is a question for GPT);
+    then the one that names the most words itself wins: free text it only swallows does not count."""
+    best, text = None, POLITE.sub("", text)
     for t in TOOLS.values():
         for h in t["hear"]:
             if not (m := h.search(text)): continue
-            n, args = len(m[0]) - sum(len(g or "") for g in m.groupdict().values()), {}
+            n, args = (m.start() == 0, len(m[0]) - sum(len(g or "") for g in m.groupdict().values())), {}
             if not best or n > best[0]:
                 for k, v in m.groupdict().items():
                     if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.strip(" .!?\"'")
