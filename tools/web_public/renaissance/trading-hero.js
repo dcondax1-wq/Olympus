@@ -195,9 +195,10 @@ export function drawHero(m, file, nowS) {
   if (B.bars.length > 1 && sig !== S.sig) {
     S.sig = sig; S.bars = B.bars; S.grid = gridOf(B.bars); if (S.pick != null) S.pick = Math.min(S.pick, B.bars.length - 1); if (HSK().once) HSK().once('ridge', () => { S.enter = true; }); build();
     const hi = Math.max(...B.bars.map((b) => num(b[2]) ?? b[1])), lo = Math.min(...B.bars.map((b) => num(b[3]) ?? b[1])), n = B.bars.length - 1;
-    say($('nlA'), `${readOf(B.bars, 0).at}`); say($('nlHi'), `High ${fmt(hi)}`); say($('nlLo'), `Low ${fmt(lo)}`); say($('nlB'), clock(etParts(B.t).min));
+    say($('nlHi'), `High ${fmt(hi)}`); say($('nlLo'), `Low ${fmt(lo)}`);
     box.setAttribute('aria-valuemax', String(n)); aria(n); box.classList.remove('is-empty');
   }
+  if (B.bars.length > 1) { const d = (i) => (w.mv ? '' : readOf(B.bars, i).day.slice(0, 3) + ' '), z = B.bars.length - 1; say($('nlA'), d(0) + readOf(B.bars, 0).at); say($('nlB'), d(z) + clock(etParts(B.t).min)); }   // an older night than the price names its day
   words(); rest();
 }
 function aria(i) { const b = $('nqLine'), r = readOf(S.bars, i); b.setAttribute('aria-valuenow', String(i)); b.setAttribute('aria-valuetext', `${fmt(r.px, 2)}, ${r.day} ${r.at}, ${points(r.pts)}`); }

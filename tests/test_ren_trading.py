@@ -219,6 +219,8 @@ const HR = await import(tw.replace('twowords.js', 'trading-hero.js')), LN = awai
 const t0 = ET(2026, 12, 22, 18, 0), bars = Array.from({ length: 255 }, (_, i) => [t0 + 300 * i, 26000 + 100 * Math.sin(i / 20) + (i === 254 ? 50 : 0), 0, 0, 26010]), G = HR.gridOf(bars), X = G.map((g) => HR.project([g.x, 2.3, g.z])[0]);
 o.hero = { n: G.length, first: G[0].a, last: G[77].b, cover: G.every((g, i) => !i || g.a === G[i - 1].b + 1), z: [Math.min(...G.map((g) => g.z0)), Math.max(...G.map((g) => g.z1))], mono: X.every((x, i) => !i || x > X[i - 1]), edge: [X[0], X[77]],
   read: HR.readOf(bars, 12), pts: [HR.points(-42.25), HR.points(195)], few: HR.gridOf(bars.slice(0, 20)).length, none: HR.gridOf([]).length, scale: [HR.scaleOf(402, 874), HR.scaleOf(640, 874)] };
+const NL = await import(tw.replace('twowords.js', 'nqline.js')), qb = Array.from({ length: 80 }, (_, i) => ET(2026, 12, 27, 18, 0) + 300 * i), qf = { nq5: { t: qb, o: qb.map(() => 28150), h: qb.map(() => 28289), l: qb.map(() => 27862), c: qb.map(() => 28000) } };
+const nm = (t) => NL.wordsOf({ pc: { t }, nq: { price: 27997 } }, qf, t + 25200); o.nights = [nm(ET(2026, 12, 29, 21, 37)), nm(ET(2026, 12, 28, 6, 0))].map((w) => [w.mv, w.dir, w.sub]);
 const xm = ET(2026, 12, 25, 9, 0), wk = { weeks: [{ clock: [{ name: 'Zlarior 50K', last_fill: '2026-12-22', hard: '2026-12-29' }, { name: 'ATLAS 25K', last_fill: '2026-12-21', hard: '2026-12-28' }, { name: 'rapid2', last_fill: '2026-12-22', hard: '2026-12-29' }] }] };
 const prac = { pc: { running: false }, k7: { a: [{ id: 'atlas', lf: '2026-12-24', hard: '2026-12-31' }, { id: 'rapid', lf: '2026-12-21', hard: '2026-12-28' }, { id: 'acct_c', lf: '2026-12-21', hard: '2026-12-26' }] } };
 const C1 = LN.clocksOf(prac, wk, xm), C2 = LN.clocksOf({ ...prac, pc: { running: true } }, wk, xm), hb = (d) => LN.clocksOf(null, { weeks: [{ clock: [{ name: 'ATLAS 25K', last_fill: '2026-12-21', hard: d }] }] }, xm);
@@ -318,6 +320,8 @@ def node_part():
           and y["tue8pm"] == ["Tuesday", "−$240"] and y["tue8pmOld"] == ["Tuesday", "—"], y)
     check("b. levels in plain words (times as AM / PM, PWL = last week's low, the gap, the first hour); an unknown level is left out ('a key level')",
           o["levels"] == ["the 9:30-10 AM high and the 3-4 AM low", "last week's low and the daily opening gap", "the premarket high and the first-hour low", ""], o["levels"])
+    check("c. a price of another night than the bars gets no move (Tue's 27,997 against Sunday's open once read -233 points); the same night keeps it",
+          o["nights"] == [["", "", "Last price Tue, Dec 29, 9:37 PM"], ["\u2212153 points", "dn", "\u2212153 points that session. Mon, Dec 28, 6:00 AM"]] or o["nights"][0][:2] == ["", ""] and o["nights"][1][0].endswith("153 points"), o["nights"])
     q = o["hero"]
     check("b. the ridge: 255 real bars -> the film's 78 pins, every bar used once in order, the high and the low at the field's edges, left to right on the screen, inside a 402 px phone",
           q["n"] == 78 and q["first"] == 0 and q["last"] == 254 and q["cover"] and [round(x, 6) for x in q["z"]] == [-25, 25] and q["mono"] and q["edge"][0] > 8 and q["edge"][1] < 398 and q["few"] == 78 and q["none"] == 0
