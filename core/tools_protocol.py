@@ -70,11 +70,13 @@ def called(t):
     if len(x) < 60 and (r := saved(x)) and (r.get("said") or x.lower() != s.lower() or not tools.match(s, True)): return "routine_run", {"name": r["title"]}
     m = re.match(r"(?:(?P<off>stop|turn off|switch off|cancel|pause|end)|(?P<on>turn on|switch on|start|resume|restart)) (?:the |my |doing )?(?P<a>.+?)(?: again)?$|(?:turn|switch) (?:the |my )?(?P<b>.+?) (?P<way>(?:back )?on|off)(?: again)?$|(?:skip) (?:the |my )?(?P<c>.+?) (?P<day>tomorrow|today|this time|next time|once)$|(?:change|move|shift|set|do|run) (?:the |my )?(?P<d>.+?) (?:to|at|from now on at) (?P<at>[^,]{1,24}?)(?: instead| from now on)?$", s, re.I)
     if not m: return None
-    q = m["a"] or m["b"] or m["c"] or m["d"]; way = None if m["at"] or m["c"] else bool(m["on"] or m["way"] and "on" in m["way"].lower()); L = [s for s in jobs(q) if way is None or s["on"] is not way]
+    if ALL.fullmatch(q := m["a"] or m["b"] or m["c"] or m["d"]): return None
+    way = None if m["at"] or m["c"] else bool(m["on"] or m["way"] and "on" in m["way"].lower()); L = [s for s in jobs(q) if way is None or s["on"] is not way]
     if not L: return None
     if m["at"] and not when(f"at {m['at']}" if re.match(r"\d", m["at"]) else m["at"]): return None
     return "job_change", {**({"what": q} if len(L) > 1 else {"id": L[0]["id"]}), **({"at": m["at"]} if m["at"] else {"skip": m["day"].lower()} if m["c"] else {"on": way})}
 WEAK = {"the", "my", "check", "job", "routine", "schedule", "automation", "every", "at", "a", "an", "to", "and", "me", "by", "itself"}
+ALL = re.compile(r"(?:everything|all|anything)(?: (?:now|right now|please|at once|of it|jobs|missions|work))*", re.I)               # "stop everything" is the emergency stop, never a question which job
 def every(w):
     """a set time in words: "every weekday at 8:00 AM" """
     if "once" in w: return f"once, {missions_day(w['once'])}"

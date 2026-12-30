@@ -47,6 +47,8 @@ def save(ctx, text, about="note", subject="", value="", project="", until="", cl
 
 @tool("remember", "Remember something for good, or until a day", G, "write", {"text": T, "about": T, "until": T}, need=["text"], hear=[r"^(?:please )?remember (?:that )?(?P<text>(?!to\b).+?)(?: (?:until|till) (?P<until>(?:next )?(?:mon|tue|wed|thu|fri|sat|sun|tomorrow|tonight|the end|in |\d|january|february|march|april|may|june|july|august|september|october|november|december).*?))?[.!]?$", r"^note(?: down|:) (?P<text>.+)", r"^(?:make a )?note that (?P<text>.+)"])
 def remember(ctx, text, about="", until=""):
+    from . import tools_call
+    if not about and not until and re.match(r"(?:\w+,? )?note(?: down|:) ", context.talk().get("words") or "", re.I) and tools_call.live(): return tools_call.call_line(ctx, text)          # "note: ..." while he is on a call is about that call
     end = ""
     if until:
         x = when(until)
@@ -87,7 +89,7 @@ def fact_moved(ctx, what, to):
 def forget(ctx, id):
     r = store.get(id)
     if not r or r["kind"] != "memory":
-        W = context.words(id); L = [m for m in store.find("memory", limit=5000) if not m.get("card") and W and all(any(x.startswith(w[:6]) for x in context.words(m["text"])) for w in W)]
+        W = [w for w in context.words(id) if w not in ("i", "you", "we", "my")]; L = [m for m in store.find("memory", limit=5000) if not m.get("card") and W and all(any(x.startswith(w[:6]) for x in context.words(m["text"])) for w in W)]
         if not L and (k := next((x for x in store.find("rule", scope="real", on=True, limit=500) if any(w[:6] == str(x.get("part") or "").lower()[:6] for w in W)), None)): store.put("rule", {"on": False}, id=k["id"], by="owner"); return {"say": f"Forgotten: {k['title']}. That time is open again.", "rule": k["id"]}
         if not L: raise Refused(f"I have nothing saved about {id}.", "bad_input")
         if len({m["text"] for m in L}) > 1: context.which("one should I forget", L, "id")

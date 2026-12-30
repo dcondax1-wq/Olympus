@@ -1,7 +1,7 @@
 """J021-J040: what he means. "The second one", "actually 40 minutes", "if ... then", two Mayas, a plan first, undo the last change."""
 import datetime as dt, json, pathlib, threading, time, unittest
 from unittest import mock
-from tests.catalog.kit import Case, NOW, get, run, say
+from tests.catalog.kit import Case, NOW, get, run, say, whole
 from core import context, missions, planner, store, tools
 
 
@@ -101,7 +101,7 @@ class Commands(Case):
         r = self.ok(say("Back to the website conversation."), "New words for the website", "The words for the website are ready"); self.assertEqual(d["id"], r["draft"]["id"]); self.assertEqual(self.w["project"]["id"], store.meta("project_now")); self.assertEqual(d["id"], say("open that")["record"]["id"])
     def test_J032_edge(self):
         d = P("draft", title="New words for the website", body="Hi", client="garden"); b = P("draft", title="Bill for Maya Cole", body="Hi", client="garden"); self.chat("Write the website text for Maya Cole", [d], 7200 * 3, self.w["project"]); self.chat("Write the bill for Maya Cole", [b], 3600 * 2, None)
-        r = self.ok(say("Back to the website conversation.")); self.assertEqual(d["id"], r["draft"]["id"], "the newer talk has the same client, but it is about the bill"); self.assertIn("newer talk", r["say"])
+        r = self.ok(say("Back to the website conversation.")); self.assertEqual(d["id"], r["draft"]["id"], "the newer talk has the same client, but it is about the bill"); self.assertIn("newer talk", whole(r))
 
     def test_J033_normal(self):
         r = say("Move my meeting."); self.assertFalse(r["ok"]); self.assertIn("Which meeting", r["say"]); self.assertIn("with Maya Cole", r["say"]); self.assertIn("Dentist", r["say"]); r = say("the website call"); self.assertIn("when", r["say"]); self.assertIn("Maya Cole", r["say"])

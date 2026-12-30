@@ -25,7 +25,7 @@ def keep(**d):
     t = {**talk(), **d}
     if _temp: _temp["talk"] = t
     else: store.meta("talk", t)
-def forget(id): t = talk(); keep(things=[x for x in t["things"] if x.get("id") != id], lists=[[x for x in L if x.get("id") != id] for L in t["lists"]])
+def forget(*ids): t = talk(); rest = lambda L: [x for x in L if x.get("id") not in ids]; keep(things=rest(t["things"]), lists=[rest(L) for L in t["lists"]], turns=[x for x in t.get("turns") or [] if len(rest(x["things"])) == len(x["things"])])      # what was said about it goes with it
 def temporary(on=None):
     """a conversation that leaves nothing behind. It is only a mark in memory: a crash ends it, and there is nothing to clean up"""
     if on is True: _temp.update(on=time.time(), talk={}); store.hush = True
@@ -79,7 +79,7 @@ def pointed(q, kinds=()):
     noun = KIND.get(m["noun"] or ""); kinds = tuple(kinds) or ((noun,) if isinstance(noun, str) else noun or ()); t = talk(); nth = m["nth"]; loose = m["noun"] in ("one", "result", "thing", None)
     if kinds == ("project",) and nth is None and project(): return [project()]
     if nth and nth != "next":
-        L = next((x for x in t["lists"] if any(fits(y, kinds) for y in x)), []); L = [x for x in L if fits(x, kinds) or loose]; i = NTH.index(nth) if nth in NTH else -1 if nth == "last" else 1 if nth == "other" else int(re.match(r"\d+", nth)[0]) - 1
+        L = next((x for x in t["lists"] if any(fits(y, kinds) for y in x) and (len(x) > 1 or nth in ("first", "last", "1st"))), []); L = [x for x in L if fits(x, kinds) or loose]; i = NTH.index(nth) if nth in NTH else -1 if nth == "last" else 1 if nth == "other" else int(re.match(r"\d+", nth)[0]) - 1
         if not L: return None if m["noun"] and not loose else []
         if not -1 <= i < len(L): raise Refused(f"The last list has {len(L)}.", "bad_input")
         r = record(L[i])
@@ -126,6 +126,7 @@ def named(q, kinds):
 def one(kind, q, slot="", closed=False):
     """the record his words mean. kind: one kind, several, or None for anything. slot = the input of the tool his answer to "which one?" fills (as a rule the kind)"""
     kinds = (kind,) if isinstance(kind, str) else tuple(kind or ()); what = kinds[0] if len(kinds) == 1 else "one"; what = {"event": "meeting", "contact": q.strip(" .?!").title()}.get(what, what); slot = slot or (kinds[0] if kinds else "what")
+    if kinds == ("contact",) and re.fullmatch(r"(?:him|her|them|he|she|they|somebody|someone)", (q or "").strip(" .?!"), re.I): raise Refused("Who do you mean? Say the name.", "which", slot=slot, want="name")
     r = store.get(q) if q else None
     if r and not r["gone"] and fits(r, kinds): return r
     L = pointed(q or "", kinds)
@@ -145,10 +146,10 @@ def heard(agent, text, out, did=None):
     m = store.get(out["mission"]) if isinstance(out.get("mission"), str) else None; t = talk(); L = missions.things(out, 30)
     if m: L = [x for s in m["steps"] if s["status"] == "done" for x in missions.things(s.get("out"), 30)] or L
     L = list({x.get("id") or x["path"]: x for x in L if x["kind"] not in ("mission", "talk") or len(L) == 1}.values()); ask = None
-    if out.get("kind") == "which" or out.get("ask"): a = {**(did or {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), **(out["ask"] if isinstance(out.get("ask"), dict) else {}), "say": out["say"], "at": time.time()}; a["args"] = {**(a.get("args") or {}), **(out.get("args") or {})}; ask = a
+    if out.get("kind") == "which" or out.get("ask"): a = {**(did or {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), **(out["ask"] if isinstance(out.get("ask"), dict) else {}), "say": out["say"], "at": time.time()}; a["args"] = {**(a.get("args") or {}), **(out.get("args") or {})}; a["slot"] = a["slot"] or next((k for k, v in a["args"].items() if v and v == out.get("of")), None); ask = a if a["slot"] or a["yes"] is not None or not a["choices"] else None
     elif out.get("approval"): ask = {"approval": out["approval"], "say": out["say"], "at": time.time()}
     if m and (w := next((s for s in m["steps"] if s["status"] == "waiting"), None)): ask = {"approval": w.get("approval"), "slot": (w.get("ask") or {}).get("slot"), "choices": (w.get("ask") or {}).get("choices") or [], "mission": m["id"], "step": w["id"], "say": w["why"], "at": time.time()}
-    keep(words=text, ask=ask, **({"things": L, "lists": [L, *t["lists"]][:5] if len(L) > 1 else t["lists"]} if L else {}), **({"did": [{**did, "at": time.time(), "mission": m and m["id"]}, *t["did"]][:10]} if did and out.get("ok") else {}))
+    keep(words=text, ask=ask, **({"things": L, "lists": [L, *t["lists"]][:5] if len(L) > 1 or did and did["tool"] in ("search", "file_find", "task_list") else t["lists"]} if L else {}), **({"did": [{**did, "at": time.time(), "mission": m and m["id"]}, *t["did"]][:10]} if did and out.get("ok") else {}))
 
 
 YES, NO = re.compile(r"^(?:yes|yeah|yep|sure|ok(?:ay)?|do it|go(?: ahead| on)?|please do|correct|right|fine|open it)(?:,? (?:please|do it|go ahead|jarvis))?$", re.I), re.compile(r"^(?:no|nope|don'?t|do not|never ?mind|forget it|leave it|cancel(?: that| it)?|not now)(?:,? (?:thanks|thank you|jarvis))?$", re.I)
@@ -157,6 +158,7 @@ def reply(text):
     a, t = talk()["ask"], re.sub(r"[.!?,]+$", "", " ".join(text.split()))
     if not a or time.time() - a["at"] > KEEP / 3: return None                                   # no answer in ten minutes counts as no
     if a.get("approval") and (store.get(a["approval"]) or {}).get("status") != "waiting": return None      # answered already, with a button or on another screen
+    if re.match(r"(?:and|what about|how about) \w", t, re.I): return None                          # "and tomorrow?" is the next question, no town and no name
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)
@@ -182,4 +184,4 @@ def fit(want, t):
         return t if (tools_core.clock.zone(t)[1] or tools_core.when(t)) and not tools.match(t, True) else None          # a zone nobody knows is a time too: the tool says so
     if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
-    return None if tools.match(t, True) else t
+    return None if tools.match(t, True) or re.match(r"(?:what|when|who|where|how|why|which|do i|did i|will it|is it|is there|am i|should i|can you|show|track|turn|connect|undo|list|flip|remind me|add an?|stop|open)\b", t, re.I) and tools.match(t) else t                # a new question or order is not the answer to mine

@@ -15,7 +15,8 @@ T = {"type": "string"}; ME, PROJ, PLAN = "Missions and memory", "Projects and co
 n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; cap = lambda s: s[:1].upper() + s[1:]; day_ = lambda t: clock.say(t, False); name = missions.name
 stems = lambda s: {S.stem(w) for w in context.words(s)} - {"what", "was", "did", "we", "last", "choice", "decid", "decision", "is", "are", "be", "will", "now"}
 def proj(words=""): return one("project", words or "this project") if words or context.project() else next(iter(L)) if len(L := [p for p in store.find("project", scope="real", limit=300) if p.get("status", "active") == "active"]) == 1 else one("project", "this project")
-def around(p): return list({r["id"]: r for r in [*_near(p)[0], *(store.find(None, client=p["client"], scope="real", limit=3000) if p["client"] else []), *(r for k in ("task", "note", "file", "decision", "draft") for r in store.find(k, scope="real", limit=2000) if r.get("project") == p["id"])] if not r["gone"] and r["id"] != p["id"]}.values())
+HELD = ("task", "note", "file", "decision", "draft")
+def around(p, pool=None): return list({r["id"]: r for r in [*_near(p)[0], *(store.find(None, client=p["client"], scope="real", limit=3000) if p["client"] else []), *(pool.get(p["id"], ()) if pool is not None else (r for k in HELD for r in store.find(k, scope="real", limit=2000, project=p["id"])))] if not r["gone"] and r["id"] != p["id"]}.values())
 
 
 # ------------------------------------------------------------------ decisions, promises, claims
@@ -89,7 +90,7 @@ def sessions_compare(ctx, project=""):
 @tool("where_now", "What you are in right now: the project, its goal and the next step", ME, "read", {"tab": T}, hear=[r"^(?:where am i|what am i (?:working on|doing|in)|what(?:'s| is) (?:my |the )?(?:current )?(?:context|focus))(?: (?:right )?now)?$", r"^explain (?:the |my )?(?:current )?context$"])
 def where_now(ctx, tab=""):
     p = context.project(); tab = tab or (store.meta("tab") or {}).get("title") or ""; m = next((m for m in store.find("mission", limit=50) if m["status"] in missions.OPEN and m["source"] != "schedule"), None)
-    if not p: return {"say": "No project is open." + (f" {m['title']} is running." if m else "") + (f" You have \"{tab}\" open." if tab else "") + " Say: open project, and its name.", "project": None, "items": [m] if m else []}
+    if not p: return {"say": (f"Your town is {store.meta('home_town')}, as you told me; where you stand I cannot see. " if store.meta("home_town") else "") + "No project is open." + (f" {m['title']} is running." if m else "") + (f" You have \"{tab}\" open." if tab else "") + " Say: open project, and its name.", "project": None, "items": [m] if m else []}
     L = rank([t for t in around(p) if t["kind"] == "task" and (t.get("status") or "open") != "done"]); t = next((t for t in L if not t["stuck"]), None); mine_ = bool(tab) and bool(stems(tab) & stems(f"{p['title']} {p.get('alias') or ''} {p['client']} " + " ".join(name(x) for x in around(p)[:40]))); D = deadlines(p); goal = p.get("about") or p.get("goal")
     return {"say": f"You are in {p['title']}." + (f" The goal: {goal.rstrip('.')}." if goal else "") + (f" Due {day_(C.epoch(D[0]['day']))}." if len(D) == 1 else "") + (f" Next: {t['title']}." if t else f" Next: {p['next']}." if p.get("next") else f" Everything open waits: {L[0]['title']}, {L[0]['stuck'][1]}." if L else " Nothing is open in it.") + (f" {m['title']} is running." if m else "") + (f" You have \"{tab}\" open" + (", which belongs to it." if mine_ else "; that has nothing to do with it, so I left it out.") if tab else ""), "project": p, "next": t and t["id"], "tab": tab, "related": mine_, "items": [x for x in (t, p, m) if x]}
 
@@ -135,10 +136,12 @@ def depends_on(ctx, project=""):
 
 @tool("forgotten", "Projects that lie still, the most important first", PROJ, "read", {}, hear=[r"^(?:which|what) projects? (?:have i forgotten|did i forget|lie still|are (?:asleep|inactive|forgotten|neglected|quiet)|need attention)$", r"^(?:show|review|find) (?:me )?(?:my |the )?(?:forgotten|inactive|neglected|sleeping) (?:work|projects?)$", r"^what (?:have i forgotten|did i forget)$"])
 def forgotten(ctx, days=7):
-    L, over = [], 0
+    L, over, pool, talks = [], 0, {}, {}
+    for r in (r for k in HELD for r in store.find(k, scope="real", limit=20000) if r.get("project")): pool.setdefault(r["project"], []).append(r)
+    for c in store.find("chat", limit=1500): talks[c.get("project")] = max(talks.get(c.get("project"), 0), c["made"])
     for p in store.find("project", scope="real", limit=300):
         if p.get("status", "active") != "active": over += 1; continue
-        A = around(p); T_ = [t for t in A if t["kind"] == "task" and (t.get("status") or "open") != "done"]; last = max([p["at"], *(r["at"] for r in A if r["kind"] != "event"), *(c["made"] for c in store.find("chat", limit=1500) if c.get("project") == p["id"])]); still = (time.time() - last) / DAY; late = [t for t in T_ if t.get("due") and C.epoch(t["due"]) < time.time()]
+        A = around(p, pool); T_ = [t for t in A if t["kind"] == "task" and (t.get("status") or "open") != "done"]; last = max([p["at"], *(r["at"] for r in A if r["kind"] != "event"), talks.get(p["id"], 0)]); still = (time.time() - last) / DAY; late = [t for t in T_ if t.get("due") and C.epoch(t["due"]) < time.time()]
         if still >= days: L.append({"project": p, "days": round(still), "open": len(T_), "late": len(late), "points": still + 15 * len(late) + 5 * len(T_) + 20 * bool(p["client"]), "first": T_ and rank(T_)[0]})
     L.sort(key=lambda x: -x["points"])
     return {"say": ("; ".join(f"{x['project']['title']}: {x['days']} days still" + (f", {n_(x['open'], 'open task')}" if x["open"] else ", nothing open") + (f", {x['late']} late" if x["late"] else "") + (f". Next: {x['first']['title']}" if x["first"] else "") for x in L[:5]) + "." if L else f"No project has been still for more than {days} days.") + (f" {n_(over, 'finished or paused project')} left out." if over else ""), "items": [x["project"] for x in L], "rank": [{**x, "project": x["project"]["id"], "first": x["first"] and x["first"]["id"]} for x in L], "left_out": over}

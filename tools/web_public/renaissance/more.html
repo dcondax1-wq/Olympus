@@ -180,7 +180,7 @@
 <script src="hs.js?v=2"></script>
 <script src="jarvis-reactor.js?v=8" defer></script><!-- the engine: window.ROOM -->
 <script type="module" src="jarvis-ask.js?v=4"></script><!-- photos, steps, pictures, Yes / No, reminders, keys (12-25) -->
-<script type="module" src="jarvis-home.js?v=17"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
+<script type="module" src="jarvis-home.js?v=18"></script><!-- + jarvis-log.js, jarvis-thread.js: his talks --><!-- the room on this page: states, monitors, keyboard, "Brief me", the three questions (jarvis-brief.js) -->
 <script>
 (function () {
   function $(id) { return document.getElementById(id); }
@@ -406,7 +406,7 @@
   addEventListener("jarvis:chips", chips);   /* the PC is off or trading is paused: the questions that fit a day off */
   /* VOICE: jarvis-voice.js has his voice (../jarvis/say.js), the microphone and its buttons; this page asks and shows. A spoken question is
      answered out loud unless the speaker is off (localStorage 'jarvis.speak' = 'off'). */
-  var V = null, vP = import("./jarvis-voice.js?v=2").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
+  var V = null, vP = import("./jarvis-voice.js?v=3").then(function (m) { return (V = m.wire({ ask: function (q) { show(q, null, true); } })); }).catch(function () { return null; });
   function speakOn() { try { return localStorage.getItem("jarvis.speak") !== "off"; } catch (e) { return true; } }
   function hush() { if (V) V.hush(); }
   function stop() { if (V) V.deaf(); }
@@ -441,7 +441,7 @@
   $("nm").addEventListener("click", function () { window.OLYMPUS_NAMES.edit("me"); });
 })();
 </script>
-<link rel="stylesheet" href="jarvis-live.css?v=2"><script type="module" src="jarvis-live.js?v=2"></script><script type="module" src="jarvis-line.js?v=2"></script><!-- a mission on this page: plan, steps, his yes, results, receipt (12-30) -->
+<link rel="stylesheet" href="jarvis-live.css?v=3"><script type="module" src="jarvis-live.js?v=3"></script><script type="module" src="jarvis-line.js?v=2"></script><!-- a mission on this page: plan, steps, his yes, results, receipt (12-30) -->
 <script type="module" src="jarvis-notes.js?v=1"></script>
 <script src="../jarvis/push-ui.js?v=pu6" defer></script><!-- phone notifications (#pushCard, More > Settings; was the old JARVIS home's card): the same jarvis/ worker and relay -->
 <script src="botlight.js?v=12" defer></script>

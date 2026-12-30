@@ -2,7 +2,7 @@
     python3 tools/jarvis_release.py            run it, write docs/os/RELEASE.md        --show   print, write nothing        --skip   write the page without the job (it then says UNVERIFIED)
 The job is the owner's own: "Prepare me for my next client meeting" in the invented world of tests/catalog/kit.py. The engine is the real program, started the way the installed one is
 (python -m core), reached over its own address, killed (not closed) after the first finished step, and started again. No network, no AI, nothing outside this folder."""
-import collections, json, os, pathlib, platform, signal, socket, subprocess, sys, tempfile, time, urllib.request
+import collections, contextlib, json, os, pathlib, platform, signal, socket, sqlite3, subprocess, sys, tempfile, threading, time, urllib.request
 ROOT = pathlib.Path(__file__).resolve().parent.parent; Q = ROOT / "docs/os/queue"; ASK = "Prepare me for my next client meeting"
 MAC, PC = 'bash -c "$(curl -fsSL https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/docs/mac/olympus.sh)"', "irm https://raw.githubusercontent.com/dcondax1-wq/Olympus/pc/scripts/desk/core.ps1 | iex"
 
@@ -22,6 +22,10 @@ class Core:
         r = urllib.request.Request(f"http://127.0.0.1:{self.port}/api/{path}", None if body is None else json.dumps(body).encode(), {} if body is None else {"X-Olympus": (self.home / "token").read_text(), "Content-Type": "application/json"})
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(r, timeout=60) as f: return json.load(f)
     def kill(self): self.p and self.p.poll() is None and (self.p.send_signal(getattr(signal, "SIGKILL", signal.SIGTERM)), self.p.wait(20))
+    def steps(self):
+        """the finished steps right now, read straight from the file: fast enough to see the job half done"""
+        with contextlib.closing(sqlite3.connect(f"file:{next(self.home.glob('*.db'))}?mode=ro", uri=True)) as q: x = q.execute("SELECT id, data FROM records WHERE kind='mission' ORDER BY made DESC").fetchone()
+        return (x[0], [s for s in json.loads(x[1]).get("steps", []) if s["status"] == "done"]) if x else (None, [])
     def look(self, code):
         """read the home from outside, the way a second program would"""
         r = subprocess.run([sys.executable, "-X", "utf8", "-c", f"import json\nfrom core import store\nprint(json.dumps({code}, default=str))"], cwd=ROOT, env={**os.environ, "OLYMPUS_HOME": str(self.home), "OLYMPUS_TEST": "1"}, capture_output=True, text=True, timeout=60); return json.loads(r.stdout or "null")
@@ -33,11 +37,15 @@ def job():
     with tempfile.TemporaryDirectory(prefix="release-", ignore_cleanup_errors=True) as d:
         c = Core(d); subprocess.run([sys.executable, "-X", "utf8", "-c", "from core import tools; tools.load()\nfrom tests.catalog import kit; kit.world()"], cwd=ROOT, env={**os.environ, "OLYMPUS_HOME": d, "OLYMPUS_TEST": "1"}, check=True, timeout=60)
         try:
-            see("the program starts on a clean profile", True, f"{c.up()} s"); r = c.api("say", {"agent": "jarvis", "text": ASK})
-            if r.get("kind") == "which": r = c.api("say", {"agent": "jarvis", "text": "Maya Cole"})
-            id = r.get("mission"); see("one sentence starts the job", id, r.get("say", "")[:140]); t = time.time(); m = None
-            while id and time.time() - t < 30 and not any(s["status"] == "done" for s in (m or {}).get("steps", [])): m = c.look(f"store.get({id!r})"); time.sleep(.05)
-            before = {s["id"]: s.get("ended") for s in (m or {}).get("steps", []) if s["status"] == "done"}; c.kill(); see("the power is cut in the middle", before, f"{len(before)} of {len((m or {}).get('steps', []))} steps were done"); back = c.up(); t = time.time()
+            see("the program starts on a clean profile", True, f"{c.up()} s"); t = time.time()
+            def ask():
+                """in the background: a quick job is told with its result, so its answer comes only when all is done"""
+                try: r = c.api("say", {"agent": "jarvis", "text": ASK}); r.get("kind") == "which" and c.api("say", {"agent": "jarvis", "text": "Maya Cole"})
+                except (OSError, ValueError): pass                                    # the power went
+            threading.Thread(target=ask, daemon=True).start(); id = None
+            while time.time() - t < 30 and not (id and done): id, done = c.steps(); time.sleep(.002)
+            see("one sentence starts the job", id, ASK)
+            c.kill(); m = id and c.look(f"store.get({id!r})"); before = {s["id"]: s.get("ended") for s in (m or {}).get("steps", []) if s["status"] == "done"}; see("the power is cut in the middle", before, f"{len(before)} of {len((m or {}).get('steps', []))} steps were done"); back = c.up(); t = time.time()
             while id and time.time() - t < 60 and (m := c.look(f"store.get({id!r})"))["status"] in ("queued", "running", "waiting"): time.sleep(.3)
             see("it goes on by itself and finishes", m and m["status"] == "done", f"{m and m['status']}, back after {back} s"); see("finished steps did not run again", m and all(s.get("ended") == before[s["id"]] for s in m["steps"] if s["id"] in before), ", ".join(before))
             T, F, B = (c.look(f"store.find({k})") or [] for k in ("'task', limit=99", "'event', limit=99, what='focus'", "'brief', limit=99")); T = [x for x in T if x["title"].startswith("Prepare for")]

@@ -156,7 +156,7 @@ def repeats_show(ctx):
 
 
 PRIVATE = re.compile(r"\b(?:password|passcode|pin|code|account number|ssn|iban|card number)\b[ :=]*(?:is )?\S+", re.I)
-def private(v): return isinstance(v, str) and (store.clean(v) != v or bool(PRIVATE.search(v)) or bool(planner.SECRET.search(v)) or bool(re.search(r"\b\d{7,}\b|[\w.+-]+@[\w-]+\.\w+", v)))
+def private(v): return any(map(private, v.values() if isinstance(v, dict) else v)) if isinstance(v, (dict, list)) else isinstance(v, str) and (store.clean(v) != v or bool(PRIVATE.search(v)) or bool(planner.SECRET.search(v)) or bool(re.search(r"\b\d{7,}\b|[\w.+-]+@[\w-]+\.\w+", v)))
 @tool("teach_start", "Learn a routine by watching what you do next", ME, "write", {"name": T}, hear=[r"^(?:teach (?:jarvis|you)|learn|watch|record) (?:my |a |the )?(?P<name>[\w' -]+?)(?: routine)?$", r"^(?:watch|record) (?:what i do|this|me)$"])
 def teach_start(ctx, name=""):
     if context.temporary(): raise Refused("This conversation is temporary, so I cannot learn from it.", "denied")
@@ -164,11 +164,12 @@ def teach_start(ctx, name=""):
 def seen(agent, text, out, did):
     """after everything he has done while I watch"""
     t = store.meta("teach")
-    if not t or context.temporary() or not out.get("ok") or time.time() - t["at"] > 7200: return
+    if not t or t.get("paused") or context.temporary() or not out.get("ok") or time.time() - t["at"] > 7200: return
+    from . import tools_inputs as I
     m = store.get(out["mission"]) if isinstance(out.get("mission"), str) else None; S = [(s["tool"], s["args"], s["say"]) for s in m["steps"] if s["tool"] != "plan_look"] if m else [(did["tool"], did["args"], text)] if did else []
     for n, a, s in S:
-        if n.startswith("teach_") or n not in tools.TOOLS: continue
-        hid = [k for k, v in a.items() if private(v)]; t["steps"].append({"tool": n, "args": {k: "{" + k + "_" + str(len(t["steps"]) + 1) + "}" if k in hid else v for k, v in a.items()}, "say": tools.TOOLS[n]["say"] if hid or private(s) else s, "hidden": [f"{k}_{len(t['steps']) + 1}" for k in hid]})
+        if n.startswith("teach_") or n in ("routine_inputs", "answer_rate", "undo_last") or n not in tools.TOOLS: continue
+        hid = [k for k, v in a.items() if private(v)]; t["steps"].append({"tool": n, "args": {k: "{" + k + "_" + str(len(t["steps"]) + 1) + "}" if k in hid else v for k, v in a.items()}, "say": tools.TOOLS[n]["say"] if hid or private(s) else s, "hidden": [f"{k}_{len(t['steps']) + 1}" for k in hid], "of": next(iter(I.clients_in(a)), "") or ((out.get("record") or {}).get("client") or "" if isinstance(out.get("record"), dict) else "")})
     store.meta("teach", t)
 planner.AFTER[:] = [f for f in planner.AFTER if f.__name__ != "seen"] + [seen]
 
@@ -181,8 +182,9 @@ def teach_end(ctx, keep=True):
     if not keep: return {"say": "Thrown away. I kept nothing."}
     if not t["steps"]: raise Refused("You did nothing while I watched, so there is no routine.", "bad_input")
     raw = [missions.step(f"s{i}", s["tool"], s["args"], [f"s{i - 1}"] if i else [], True, s["say"]) for i, s in enumerate(t["steps"])]; S, P, needs = plans.template(raw); H = [h for s in t["steps"] for h in s["hidden"]]; P |= {h: "" for h in H}
-    old = next((r for r in store.find("routine", limit=500) if r["title"].lower() == t["name"].lower()), None); r = store.put("routine", {"title": t["name"], "steps": S, "params": P, "hidden": H, "needs": needs, "project": None, "from": None, "goal": t["name"]}, id=old and old["id"], key=None if old else t["name"].lower(), by="owner")
-    return {"say": f"Learned \"{t['name']}\": {n_(len(S), 'step')}." + (f" You can change: {', '.join(k for k in P if k not in H)}." if any(k not in H for k in P) else "") + (f" {n_(len(H), 'value')} looked private, so I did not keep {'it' if len(H) == 1 else 'them'}: I ask for {'it' if len(H) == 1 else 'them'} each time." if H else "") + f" Say: run {t['name']}.", "routine": r}
+    C = [s["of"] for s in t["steps"] if s.get("of")]; who = max(C, key=C.count) if C else ""; odd = [i for i, s in enumerate(t["steps"], 1) if s.get("of") and s["of"] != who]
+    old = next((r for r in store.find("routine", limit=500) if r["title"].lower() == t["name"].lower()), None); r = store.put("routine", {"title": t["name"], "steps": S, "params": P, "hidden": H, "needs": needs, "project": None, "from": None, "goal": t["name"], "shown": who, "rules": {}}, id=old and old["id"], key=None if old else t["name"].lower(), by="owner")
+    return {"say": f"Learned \"{t['name']}\": {n_(len(S), 'step')}." + (f" You can change: {', '.join(k for k in P if k not in H)}." if any(k not in H for k in P) else "") + (f" {n_(len(H), 'value')} looked private, so I did not keep {'it' if len(H) == 1 else 'them'}: I ask for {'it' if len(H) == 1 else 'them'} each time." if H else "") + (f" Step {odd[0]} is about another client than the rest. If it does not belong here, say: leave out step {odd[0]}." if odd else "") + f" Say: run {t['name']}.", "routine": r, "other": odd}
 @tool("teach_drop", "Stop watching and throw away what I saw", ME, "write", {}, hear=[r"^stop watching(?: me)?$", r"^forget (?:the |this )?recording$"])
 def teach_drop(ctx): return teach_end(ctx, False)
 
@@ -200,25 +202,12 @@ def recent(words=""):
 @tool("routine_for", "Use the last routine or plan for another client: what is this client's goes in, the rest is named", ME, "write", {"client": T, "what": T}, need=["client"], hear=[r"^(?:use|do|run|repeat) (?:this|that|it|the same)(?P<what> (?:\w+ )?(?:routine|plan|workflow|steps|mission|setup))? (?:on|for|with) (?:(?:the )?client )?(?P<client>(?:a |an )?(?:another|other|different|new) client|[A-Z][\w&' ]+?)(?: too| as well)?$"])
 def routine_for(ctx, client, what=""):
     if re.fullmatch(r"(?:a |an |the )?(?:another|other|different|new) client", client.strip(), re.I): raise Refused("For which client?", "which", slot="client", want="text", args={"what": what or ""}, choices=[{"id": c["id"], "kind": "contact", "title": context.label(c)} for c in store.find("contact", limit=5)])
-    src = recent(what); c = one("contact", client, "client"); old = src["client"] or next((r["client"] for s in src["steps"] for v in [*s["args"].values(), *(src.get("params") or {}).values()] if isinstance(v, str) and missions.ID.fullmatch(v) and (r := store.get(v)) and r["client"]), "") or next((p["client"] for p in [store.get(src.get("project") or "")] if p), "")
-    if not old: said_ = " ".join(str(v) for q in [*[s["args"] for s in src["steps"]], src.get("params") or {}] for v in q.values()); old = next((x["client"] for x in store.find("contact", limit=5000) if x["client"] and x["client"] != c["client"] and any(w and re.search(rf"\b{re.escape(str(w))}\b", said_, re.I) for w in (x.get("name"), x.get("company")))), "")      # only named in words, no record behind it
-    N = {str(w): k for x in store.find("contact", client=old, limit=20) for k in ("name", "company", "email", "phone") if (w := x.get(k))} if old and old != c["client"] else {}; S, P, gaps = plans.filled(plans.fresh(src["steps"])[0], src.get("params") or {}), {}, []
-    if old == c["client"]: raise Refused(f"This is already for {context.label(c)}.", "bad_input")
-    for i, s in enumerate(S):
-        for k, v in list(s["args"].items()):
-            r = store.get(v) if isinstance(v, str) and missions.ID.fullmatch(v) else None; key = k if k not in P else f"{k}_{i + 1}"
-            if r and r["client"] == old and old:
-                n = next(iter(store.find(r["kind"], client=c["client"], scope="real", limit=1)), None); s["args"][k] = "{" + key + "}"; P[key] = n["id"] if n else ""
-                if not n: gaps.append({"input": key, "step": s["say"] or s["tool"], "what": f"{ {'site': 'website', 'thread': 'conversation'}.get(r['kind'], r['kind'])}"})
-            elif k in ("path", "file", "asset") and old: s["args"][k] = "{" + key + "}"; P[key] = ""; gaps.append({"input": key, "step": s["say"] or s["tool"], "what": "file"})
-            elif isinstance(v, str) and any(w.lower() in v.lower() for w in N):
-                for w, f in sorted(N.items(), key=lambda x: -len(x[0])): v = re.sub(re.escape(w), str(c.get(f) or c["name"]), v, flags=re.I)
-                s["args"][k] = "{" + key + "}"; P[key] = v
-            elif k in ("who", "client", "company") and isinstance(v, str): s["args"][k] = "{" + key + "}"; P[key] = c["name"]
-        for w, f in N.items(): s["say"] = re.sub(re.escape(w), str(c.get(f) or c["name"]), s["say"], flags=re.I)
-    who = c.get("company") or c["name"]; t = f"{src['title']} ({who})"; need = [g for g in gaps if any("{" + g["input"] + "}" in map(str, s["args"].values()) and g["input"].split("_")[0] in (tools.TOOLS.get(s["tool"]) or {"need": []})["need"] for s in S)]
-    r = store.put("routine", {"title": t, "steps": S, "params": P, "needs": [], "project": next((p["id"] for p in store.find("project", client=c["client"], limit=1)), None), "from": src["id"], "goal": src.get("goal") or t, "gaps": gaps}, key=t.lower(), client=c["client"], by="owner")
-    return {"say": f"The same {n_(len(S), 'step')} for {who}. Changed: {', '.join(k for k in P if P[k]) or 'nothing'}." + (" " + " ".join(f"{who} has no {g['what']} here, so \"{g['step']}\" has no {g['input']}." for g in gaps[:3]) + (" Give me that first." if need else " I leave it empty.") if gaps else f" Say: run {t}."), "routine": r, "params": P, "gaps": gaps}
+    from . import tools_inputs as I
+    src = recent(what); c = one("contact", client, "client")
+    if I.origin(src) == c["client"] and c["client"]: raise Refused(f"This is already for {context.label(c)}.", "bad_input")
+    b = I.clean(I.build(src, c)); S, P, gaps, who, t = b["steps"], b["params"], b["gaps"], b["who"], b["title"]
+    r = store.put("routine", {"title": t, "steps": S, "params": P, "hidden": [h for h in src.get("hidden") or [] if h in P], "rules": {k: v for k, v in (src.get("rules") or {}).items() if k in P}, "needs": [], "project": b["project"], "from": src["id"], "goal": b["goal"] if src.get("goal") else t, "gaps": gaps}, key=t.lower(), client=c["client"], by="owner")
+    return {"say": f"The same {n_(len(S), 'step')} for {who}. Changed: {', '.join(b['changed']) or 'nothing'}." + (f" {I.missing(b)}" + (" Give me that first." if any(g["need"] for g in gaps) else " I leave it empty.") if gaps else f" Say: run {t}."), "routine": r, "params": P, "gaps": gaps}
 
 
 @tool("try_dry", "Try a routine or a command without changing anything: looks really run, changes are only checked", ME, "read", {"what": T}, hear=[r"^(?:try|test|run|do) (?P<what>.+?) (?:without (?:changing|touching|doing|saving) (?:anything|a thing)|as a (?:dry run|test|rehearsal)|dry)$", r"^dry run(?: (?:of |for )?(?P<what>.+?))?$"])

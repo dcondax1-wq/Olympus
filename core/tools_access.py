@@ -70,7 +70,7 @@ def space_use(ctx, who="both"):
     if not w: store.meta("space", None); store.meta("search.only", None); return {"say": "Both sides are open again: I search and read mail everywhere.", "space": ""}
     is_agency = lambda r: bool(r["client"]) or r.get("room") == "agency" or r.get("box") == "agency" or r["kind"] in ("lead", "company", "deal", "inquiry", "campaign"); other = (lambda r: is_agency(r)) if w == "personal" else (lambda r: not is_agency(r) and r["kind"] in ("task", "thread", "project") and (r.get("room") or r.get("box") or "")not in ("", "agency"))
     t = context.talk(); away = [r for x in t["things"] if (r := context.record(x)) and other(r)]; ids = {r["id"] for r in away}; p = context.project()
-    if away: context.keep(things=[x for x in t["things"] if x.get("id") not in ids], lists=[[x for x in L if x.get("id") not in ids] for L in t["lists"]])
+    context.forget(*ids); context.keep(turns=[])                             # "shorter" or "the other one" never reaches back over the border
     if p and other(p): store.meta("project_now", None); away.append(p)
     store.meta("space", w); store.meta("search.only", {"room": w, "say": f"{w} things"}); at = next((address(c["id"]) for c in C.TABLE if c.get("who") == w and address(c["id"])), "")
     return {"say": f"{w.capitalize()} workspace" + (f", as {at}" if at else "") + f". Search and mail show only {w} things now." + (f" I put away {names([missions.name(r) for r in list({r['id']: r for r in away}.values())[:3]])}, because {'that is' if len(ids | ({p['id']} if p and other(p) else set())) == 1 else 'those are'} {'agency work' if w == 'personal' else 'private'}." if away else "") + " Say leave the workspace to see both again.", "space": w, "account": at, "away": [missions.name(r) for r in away]}
@@ -199,10 +199,11 @@ def offline_on(ctx):
         dead = C.paused(p["id"]) or (C.pulse(p["id"]).get("trouble") or {}).get("kind") == "expired"; d = C.pulse(p["id"]); at = d.get("read") or d.get("ok") or (d.get("file") or {}).get("at"); (no if dead else rows).append({"id": p["id"], "name": nm(p), "items": k, "at": at})
     f = store.find("file", limit=20000, indexed=True) if tools_mac.roots() else []
     return {"say": "Offline: I use only what is here. " + ("; ".join(f"{x['name']}, {n_(x['items'], 'thing')}, as of {C.clock_(x['at']) if x['at'] else 'an unknown day'}" for x in rows) + ". " if rows else "No account has left anything here. ") + (f"{n_(len(f), 'file')} from your folders. " if f else "") + (f"Left out, because the access ended: {names([f'''{x['name']} ({n_(x['items'], 'thing')})''' for x in no])}. " if no else "") + "Off until you say go online: reading accounts, web pages, downloads. Drafts, tasks, notes and files work.", "sources": rows, "left_out": no}
-@tool("offline_off", "Go online again", M, "write", {}, hear=[r"^(?:go|be|come|we are|i am) (?:back )?online(?: again)?$"])
+@tool("offline_off", "Go online again", M, "write", {}, hear=[r"^(?:go|be|come|we are|i am|we're|i'm) (?:back )?online(?: again)?$", r"^(?:the |my )?(?:internet|wi-?fi|network|connection) is (?:back|working)(?: on| again)?$"])
 def offline_off(ctx):
     was = store.meta("offline"); store.meta("offline", None); L = [p for p in C.TABLE if used(p) and p["read"] and not C.paused(p["id"]) and C.pulse(p["id"]).get("ok")]; [C.pulse(p["id"], next=time.time()) for p in L if (C.pulse(p["id"]).get("trouble") or {}).get("kind") not in ("expired", "limit")]
-    return {"say": "Online again." + (f" I read {n_(len(L), 'account')} in the next minute." if L else "") if was else "You were online."}
+    from . import tools_offline; x = tools_offline.again(ctx, was)
+    return {**x, "say": ("Online again." + (f" I read {n_(len(L), 'account')} in the next minute." if L else "") if was else "You were online.") + (" " + x["say"].strip() if x["say"] else "")}
 
 
 # ------------------------------------------------------------------ which account belongs to what

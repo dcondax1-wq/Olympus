@@ -11,7 +11,7 @@ PROJ = "Projects and coding"
 # ------------------------------------------------------------------ tasks and projects
 def tasks(): return [t for t in store.find("task", scope="real", limit=5000) if (t.get("status") or "open") not in context.OVER]
 @tool("task_drop", "Take a task off your list; undo brings it back", PLAN, "write", {"what": T}, need=["what"], hear=[r"^(?:delete|remove|drop|scratch) (?:the |my |that )?task(?:s)? (?:about |called |named |for )?(?P<what>.+)$", r"^(?:delete|remove|take|cross|scratch) (?P<what>.+?) (?:off|from) my (?:to-?do|task)s?(?: list)?$"])
-def task_drop(ctx, what): t = context.one("task", re.sub(r"^(?:to|the) ", "", what), "what"); store.drop(t["id"]); return {"say": f"Off your list: {t['title']}. Say undo to bring it back.", "task": t}
+def task_drop(ctx, what): t = context.one("task", re.sub(r"^(?:to|the|task) | task$", "", what), "what"); store.drop(t["id"]); return {"say": f"Off your list: {t['title']}. Say undo to bring it back.", "task": t}
 @tool("rename", "Give a project, task, list or plan another name", ME, "write", {"what": T, "to": T, "kind": T}, need=["what", "to"], hear=[r"^(?:rename|call) (?:the |my )?(?P<kind>project|task|list|goal|routine|draft) (?P<what>.+?) (?:to|into|as) (?P<to>.+)$", r"^rename (?:the |my )?(?P<what>.+?) (?P<kind>project|task|list|goal|routine|draft) (?:to|into|as) (?P<to>.+)$"])
 def rename(ctx, what, to, kind=""):
     r = context.one(kind.lower() or ("project", "task", "list", "goal"), what, "what"); new = to.strip(" \"'."); new = new if r["kind"] == "list" else cap(new); was = missions.name(r)
@@ -64,7 +64,7 @@ def quiet_until(ctx, until="", length="", on=""):
     if on: was = hushed(); store.meta("quiet_until", None); return {"say": "I speak up again." if was else "They are on."}
     w = clock.at(until) if until else None; m = clock.minutes(length) if length else None
     if until and not w or length and not m: raise Refused("Until when?", "which", slot="until", want="time")
-    t = w.start.timestamp() if w else time.time() + (m or 60) * 60; store.meta("quiet_until", t); return {"say": f"Quiet until {clock.say(t).split(', ')[-1] if t - time.time() < 86400 else clock.say(t)}. What you miss is kept for then; a reminder you set yourself still rings."}
+    t = w.start.timestamp() if w else time.time() + (m or 60) * 60; store.meta("quiet_until", t); return {"say": f"Quiet until {clock.say(t).split(', ')[-1] if t - time.time() < 86400 else clock.say(t)}. What you miss is kept for then; a reminder you set yourself still rings." + (" That is me; for the phone itself: swipe down from the top right corner, tap Focus, then Do Not Disturb." if __import__("os").environ.get("OLYMPUS_PHONE") else "")}
 @tool("say_again", "Say the last answer again, or your last question", ME, "read", {"what": T}, hear=[r"^(?:(?:say|repeat|tell me) (?:that|it)(?: again| once more)?|repeat(?: please)?|(?:sorry )?what did you (?:just )?say|(?:say|come) again|once more please|pardon(?: me)?)$", r"^what (?:was|did) (?:my|i) (?:last |just )?(?P<what>question|ask|say)(?: last| just now)?$"])
 def say_again(ctx, what=""):
     c = next((c for c in sorted(store.find("chat", limit=30), key=lambda c: -c["at"]) if c.get("did") != "say_again" and (c.get("say") or what)), None)
@@ -100,7 +100,7 @@ E.SAY[:0] = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"what should i (?:focus|work|concentrate) on(?: (?:today|now|next|first|this week))?|what(?:'s| is) (?:the )?most important(?: (?:today|now|this week))?", "first_what", {}),
     (rf"block (?:off )?(?P<length>{SPAN})(?: off)?(?: (?P<day>today|tomorrow|this week|next week|(?:on )?\w+day))? (?:for|to work on|to) (?P<title>.+)", "time_block", {}),
     (r"who (?:am i|do i|are we) (?:meeting|see|seeing|meet|talking to)(?: next)?|where do i (?:have to |need to )?be(?: next)?", "next_up", {}),
-    (r"what do (?:i|we) (?:know|have) (?:about|on) (?P<what>.+)|tell me (?:everything )?about (?:the |my )?(?P<what2>(?:client |project )?[A-Z].+)|brief me on (?P<what3>.+)", "about", {}),
+    (r"what do (?:i|we) (?:know|have) (?:about|on) (?P<what>.+)|tell me (?:everything )?about (?:the |my )?(?P<what2>(?:client |project )?[A-Z].+)|brief me on (?P<what3>.+)|(?:what (?:should|do|must) i (?:need to )?know|what is there to know) about (?P<what4>.+?)(?: (?:before|for) .+)?", "about", {}),
     (r"tell me about (?P<what>.+)", "about", {"world": True}),
     (rf"(?:set|start|make)(?: me)? (?:a |the )?timer for (?:the |my )?(?P<title>.+)", "timer_set", {}),
     (r"(?:how sure are you|are you sure|why did you (?:do|say) (?:that|it|this))(?: about (?:that|it))?", "answer_why", {}),

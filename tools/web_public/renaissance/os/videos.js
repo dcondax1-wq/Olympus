@@ -1,6 +1,6 @@
 /* Videos: paste links, Google watches them, each becomes a note in Obsidian. mount(el, OS). The work is core/tools_video.py; this only shows it and hands over what he types. */
 import { button, line } from './parts.js?v=1';
-import { box, field, p } from './today.js?v=1';
+import { box, field, p } from './today.js?v=2';
 const CSS = `.vd-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 28px;margin:22px 0 6px}.vd-top b{display:block;font-size:clamp(26px,3.4vw,40px);font-weight:600;letter-spacing:-.03em;line-height:1.1}.vd-top span{font-size:15px;color:var(--ink3)}.vd-bar{height:6px;border-radius:3px;background:var(--fill2);overflow:hidden;margin:14px 0 26px}.vd-bar i{display:block;height:100%;background:var(--a)}
 .vd textarea{display:block;width:100%;min-height:92px;padding:14px 18px;border-radius:18px;border:1px solid var(--line);background:var(--fill);color:var(--ink);font:inherit;resize:vertical}.vd label{display:block;font-weight:600;margin:0 0 8px}.vd .acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}.vd .btn{min-height:44px}.vd .acts input{flex:1 1 180px;height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--fill)}
 .vd .row .acts{margin:0;flex-wrap:nowrap}.vd a{color:var(--ink)}.vd-say{min-height:24px;margin:18px 0;font-weight:500;white-space:pre-line}.vd .ask{max-width:none}.vd .ask a{white-space:nowrap}@media(max-width:600px){.vd-top{gap:8px 14px}.vd .body{padding-top:20px!important}}`;

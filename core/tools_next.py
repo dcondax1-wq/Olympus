@@ -3,6 +3,7 @@ import datetime as dt, re, time, zoneinfo
 from . import context, missions, search as S, store, tools, tools_accounts as A, tools_org as O, when as clock
 from .context import one
 from .tools import Refused, tool
+from .tools_flag import LATER, nice
 from .tools_ready import ME, PLAN, PROJ, T, line, papers, ts
 
 n_ = lambda n, w, p="": f"{n} {w if n == 1 else p or w + 's'}"; sents = lambda t: [s.strip() for s in re.split(r"(?<=[.!?])\s+|\n", t) if s.strip()]
@@ -71,9 +72,11 @@ def site_look(ctx, client=""):
 # ------------------------------------------------------------------ time
 @tool("time_block", "Keep a free hour for something: find it, prepare it, you add it with one tap", PLAN, "write", {"title": T, "minutes": {"type": "integer", "minimum": 10, "maximum": 480}, "day": T}, need=["title"], hear=[r"^block (?:off )?(?:some |a )?(?:time|(?P<minutes>\d+)[- ]min(?:ute)?s?)(?: off)? (?:for|to work on|on|to) (?P<title>.+?)(?: (?P<day>today|tomorrow|this week|next week|on \w+day|\w+day))?$"])
 def time_block(ctx, title, minutes=60, day=""):
+    if not A._seen(): raise Refused("No calendar is read here, so I do not know when you are free. Say the time yourself, like: schedule the gym tomorrow at 7 am.", "not_ready")
     A._need_calendar(); title = re.sub(r"^(?:the|my) ", "", title); title = title[0].upper() + title[1:]; w = clock.at(day, A._now()) if day else None; lo, hi = (w.start.timestamp(), (w.end or w.start + dt.timedelta(1)).timestamp()) if w else (0, 9e15); n = max(7, round((hi - time.time()) / 86400) + 2) if w else 7; cut = lambda m: [(max(a, lo), min(b, hi)) for a, b in A.free(m, n) if min(b, hi) - max(a, lo) >= m * 60]; F = cut(minutes)
     if not F: G = max(((b - a) / 60, a) for a, b in cut(15)) if cut(15) else None; return {"say": f"There is no free {clock.length(minutes)} {day or 'in the next 7 days'}, so I prepared nothing." + (f" The longest gap is {clock.length(G[0])}, {clock.say(G[1])}." if G else ""), "free": [], "none": True}
-    out = tools.TOOLS["event_plan"]["fn"](ctx, title, A._iso(F[0][0]), minutes); return {**out, "say": f"{title}: {clock.say(F[0][0])}, {clock.length(minutes)}. That time is free. Add it with one tap.", "start": A._iso(F[0][0]), "record": store.get(out["draft"])}
+    from .tools_prefer import pick
+    t, why = pick(F, minutes, title); out = tools.TOOLS["event_plan"]["fn"](ctx, title, A._iso(t), minutes); return {**out, "say": f"{title}: {clock.say(t)}, {clock.length(minutes)}. That time is free{', ' + why if why else ''}. Add it with one tap.", "why": why, "start": A._iso(t), "record": store.get(out["draft"])}
 
 
 @tool("time_say", "Say which exact day and hour that is, here and at home", PLAN, "read", {"at": T}, need=["at"])
@@ -98,13 +101,13 @@ def event_move(ctx, event="", to=""):
 
 
 # ------------------------------------------------------------------ recap, and back to a talk
-@tool("recap_write", "Write a recap of the last call or meeting as a draft; it is not sent", "Agency", "write", {"about": T}, hear=[r"^(?:prepare|write|draft|make|do)(?: me)? (?:a |the |my )?(?:short |quick |client )?recap(?: (?:of|for|about) (?P<about>.+?))?$"])
-def recap_write(ctx, about=""):
+@tool("recap_write", "Write a recap of the last call or meeting as a draft; it is not sent", "Agency", "write", {"about": T, "call": T}, hear=[r"^(?:prepare|write|draft|make|do)(?: me)? (?:a |the |my )?(?:short |quick |client )?recap(?: (?:of|for|about) (?P<about>.+?))?$"])
+def recap_write(ctx, about="", call=""):
     from .tools_memory import promises
     c = one("contact", about, "about") if about and not re.search(r"\b(?:call|meeting|project)\b", about, re.I) else None; own = (c or context.project() or {}).get("client"); L = [x for x in store.find("call", scope="real", limit=2000) if not own or x["client"] == own]
     if not L: raise Refused("There is no call or meeting here to recap.", "bad_input")
-    k = max(L, key=S.day); c = c or next((x for x in store.find("contact", limit=5000) if k["client"] and x["client"] == k["client"]), None); P = [q for q in promises(c) if q["id"] == k["id"] and q["sure"]] if c else []; soft = [s for s in sents(S.body(k)) if MIGHT.search(s)]; facts = [s for s in sents(S.body(k)) if s not in soft and not any(q["text"] == s for q in P)]; L_ = lambda head, X: f"\n\n{head}:\n" + "\n".join(f"- {x}" for x in X) if X else ""
-    body = f"Hi{' ' + c['name'].split()[0] if c else ''},\n\nThank you for the call." + L_("Here is what I noted", facts) + L_("What I do next", [q["title"] for q in P]) + L_("Still open", soft) + "\n\nDid I get anything wrong?\n"; d = store.put("draft", {"type": "mail", **A.sender(), "title": f"Recap: {missions.name(k)}", "to": (c or {}).get("email", ""), "body": body, "status": "draft", "sent": False}, key=f"recap:{k['id']}", client=k["client"], by=ctx["agent"], source=k["id"]); store.link(d["id"], k["id"], "about")
+    k = store.get(call) or max(L, key=S.day); c = c or next((x for x in store.find("contact", limit=5000) if k["client"] and x["client"] == k["client"]), None); P = [q for q in promises(c) if q["id"] == k["id"] and q["sure"]] if c else []; soft = [s for s in sents(S.body(k)) if MIGHT.search(s) or LATER.search(s) and not any(q["text"] == s for q in P)]; day = lambda q: f" ({nice(dt.date.fromisoformat(d))})" if (d := (k.get("settled") or {}).get(q["text"])) else ""; facts = [s for s in sents(S.body(k)) if s not in soft and not any(q["text"] == s for q in P)]; L_ = lambda head, X: f"\n\n{head}:\n" + "\n".join(f"- {x}" for x in X) if X else ""
+    body = f"Hi{' ' + c['name'].split()[0] if c else ''},\n\nThank you for the call." + L_("Here is what I noted", facts) + L_("What I do next", [q["title"].rstrip(".") + day(q) for q in P]) + L_("Still open", soft) + "\n\nDid I get anything wrong?\n"; d = store.put("draft", {"type": "mail", **A.sender(), "title": f"Recap: {missions.name(k)}", "to": (c or {}).get("email", ""), "body": body, "status": "draft", "sent": False}, key=f"recap:{k['id']}", client=k["client"], by=ctx["agent"], source=k["id"]); store.link(d["id"], k["id"], "about")
     return {"say": f"The recap of {missions.name(k)} is a draft: not sent. {'To ' + c['name'] + '. ' if c else ''}Only you can send it.", "draft": d, "text": body, "sent": False, "state": "not sent", "items": [d, k]}
 
 

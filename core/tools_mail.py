@@ -46,8 +46,9 @@ def facts(t):
 
 
 # ------------------------------------------------------------------ who needs him
-@tool("mail_today", "Conversations that need an answer from him, the most pressing first", PLAN, "read", {}, hear=[r"(?:what|which) (?:messages?|e?-?mails?|conversations?)(?: that)? need (?:me|an answer|a reply)", r"who (?:needs|is waiting for) (?:an answer|a reply)(?: from me)?"])
+@tool("mail_today", "Conversations that need an answer from him, the most pressing first", PLAN, "read", {}, hear=[r"(?:read|check|show|open|go through)(?: me)? (?:my |the )?(?:new |unread )?(?:e-?)?mails?(?: to me| for me)?", r"(?:what|which) (?:messages?|e?-?mails?|conversations?)(?: that)? need (?:me|an answer|a reply)", r"who (?:needs|is waiting for) (?:an answer|a reply)(?: from me)?"])
 def mail_today(ctx):
+    if not store.find("thread", scope="real", limit=1) and not any(C.pulse(p["id"]).get("ok") for p in C.TABLE if p.get("part") == "mail"): raise Refused("No mailbox is read here yet, so I do not know. Say: connect my email.", "not_ready")
     now = time.time(); L = threads(state="needs you"); skip = [t for t in threads(state="for reading") if t["last"]["at"] > now - 7 * 86400]
     def score(t): s = own(t["last"]["text"]); return (bool(re.search(r"\b(?:today|asap|urgent|by (?:noon|tonight|tomorrow)|deadline)\b", s, re.I)) * 3 + bool(store.find("contact", scope="real", limit=1, email=t["last"]["from"])) * 2 + ("?" in s) + min(3, (now - t["last"]["at"]) / 86400), t["last"]["at"])
     L.sort(key=score, reverse=True); rows = [{"id": t["id"], "kind": "thread", "title": t["title"], "from": who(t["last"]), "ask": next((x for x in lines(own(t["last"]["text"])) if "?" in x), lines(own(t["last"]["text"]) or t["title"])[0])[:200], "waits": ago(t["last"]["at"]), "link": t.get("link", ""), "box": t["box"]} for t in L]
@@ -247,7 +248,7 @@ def call_ready(ctx, who=""):
     return {"say": f"{when_}{D.full(c)}. " + (f"Last talk: {calls[-1].get('text', '')[:220]} " if calls else "") + (f"Still open: {' '.join(no[:3])} " if no else "") + (f"You promised: {', '.join(t['title'] for t in T_[:3])}. " if T_ else "") + (f"Last offer: {offer.get('title')}{', ' + str(offer['price']) if offer.get('price') else ''} ({offer.get('status', 'draft')})." if offer else "No offer was made yet."), "contact": c["id"], "event": e and e["id"], "history": True, "calls": [x["id"] for x in calls], "threads": [t["id"] for t in mails[:5]], "objections": no, "promised": [t["id"] for t in T_], "offer": offer and offer["id"]}
 
 
-@tool("they_want", "Somebody wants something by a date: a follow-up with the real day", PLAN, "write", {"who": T, "what": T, "when": T, "tz": T, "said": T}, need=["who", "what", "when"], hear=[r"^(?P<who>[A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:wants|needs|expects|asked for) (?P<what>.+?) (?P<when>(?:by |on )?(?:today|tonight|tomorrow|next \w+|(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?: (?:morning|afternoon|evening|at .+))?)$"])
+@tool("they_want", "Somebody wants something by a date: a follow-up with the real day", PLAN, "write", {"who": T, "what": T, "when": T, "tz": T, "said": T}, need=["who", "what", "when"], hear=[r"^(?P<who>(?!who\b|what\b|which\b|he\b|she\b|it\b|this\b|that\b)[A-Z][a-z]+(?: [A-Z][a-z]+)?) (?:wants|needs|expects|asked for) (?P<what>.+?) (?P<when>(?:by |on )?(?:today|tonight|tomorrow|next \w+|(?:mon|tues|wednes|thurs|fri|satur|sun)day)(?: (?:morning|afternoon|evening|at .+))?)$"])
 def they_want(ctx, who, what, when, tz="", said=""):
     import datetime as dt, zoneinfo; c, ask = D.person(who)
     if ask: return ask

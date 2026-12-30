@@ -24,15 +24,18 @@ class _Go(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, new): public(new); return super().redirect_request(req, fp, code, msg, headers, new)
 
 
+OPEN = {"api.open-meteo.com", "nominatim.openstreetmap.org", "api.frankfurter.dev", "en.wikipedia.org", "api.wikimedia.org", "api.dictionaryapi.dev", "hn.algolia.com", "api.coinbase.com"}             # free, no key, and they let a phone's page read them
 def get(u, wait=20):
     """-> {url, status, type, body, modified, at}. A dead page is an answer (status), a dead line is a Refused"""
     from . import brain
-    if brain.phone: raise Refused("Your phone's browser does not let me open other sites. On the computer I can.", "not_ready")
-    public(u); r = urllib.request.Request(u, headers={"User-Agent": AGENT, "Accept": "text/html,application/xhtml+xml,image/*;q=0.8,*/*;q=0.5"})
+    if brain.phone and host(u) not in OPEN: raise Refused("Your phone's browser does not let me open other sites. On the computer I can.", "not_ready")
+    if not brain.phone: public(u)
+    elif store.meta("offline"): raise Refused("You are working offline, so I open no page. Say go online again.", "stopped")
+    r = urllib.request.Request(u, headers={"User-Agent": AGENT, "Accept": "text/html,application/xhtml+xml,image/*;q=0.8,*/*;q=0.5"})
     try:
-        with urllib.request.build_opener(_Go).open(r, timeout=wait) as f: return {"url": f.geturl(), "status": f.status, "type": f.headers.get_content_type(), "body": f.read(MAX), "modified": f.headers.get("Last-Modified", ""), "at": time.time()}
+        with (urllib.request.urlopen if brain.phone else urllib.request.build_opener(_Go).open)(r, timeout=wait) as f: return {"url": f.geturl(), "status": f.status, "type": f.headers.get_content_type(), "body": f.read(MAX), "modified": f.headers.get("Last-Modified", ""), "at": time.time()}
     except urllib.error.HTTPError as e: return {"url": u, "status": e.code, "type": "", "body": b"", "modified": "", "at": time.time()}
-    except (OSError, ValueError) as e: raise Refused(f"{host(u)} did not answer ({type(e).__name__}).", "no_connection") from None
+    except (OSError, ValueError) as e: raise Refused(f"{host(u)} did not answer" + (" in time." if isinstance(e, TimeoutError) or "timed out" in str(e) else ". The internet may be away; try again in a minute." if brain.phone else "."), "no_connection") from None
 
 
 plain = lambda s: re.sub(r"\s+", " ", html.unescape(re.sub(r"(?s)<[^>]+>", " ", s))).strip()

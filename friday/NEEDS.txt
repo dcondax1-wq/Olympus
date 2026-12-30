@@ -11,3 +11,5 @@ research/kalshi_cloud/ledger.json
 research/missedledger/ledger.json
 tools/web_public/trading/trades.json
 tools/web_public/renaissance/trading_state.json
+friday/map.json
+friday/known.json

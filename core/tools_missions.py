@@ -6,7 +6,7 @@ from .tools import Refused, also, tool
 from .tools_core import iso, plain, when
 
 T = {"type": "string"}; G, PLAN = "Missions and memory", "Planning"
-also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>.+?) mission[.!]?$")
+also("mission_do", r"^(?P<do>cancel) (?:the |my )?(?P<mission>(?!(?:the|my|this|that|a|it)\b).+?) mission[.!]?$")
 _day = lambda t: store.nice(dt.datetime.fromtimestamp(t), "%A, %b %d %Y, %I:%M %p")
 
 
@@ -59,6 +59,11 @@ def mission_answer(ctx, mission, step, pick):
 def mission_stop(ctx, mission):
     m = missions.do(mine(mission)["id"], "cancel"); air = [s["say"] or s["tool"] for s in m["steps"] if s["status"] == "cancelled" and s.get("since")]
     return {"say": f"Stopped: {m['title']}." + (f" {air[0]} was still in the air; its answer will be thrown away." if air else ""), "mission": m}
+
+
+@tool("mission_pause", "Hold the mission you are on; it goes on when you say so", G, "write", {"mission": T}, hear=[r"^(?:pause|hold|suspend|put on hold|freeze)(?: (?:it|this|that|(?:the|my|this|that|your)(?: current| running| whole)? (?:mission|job|plan|work)))(?: (?:for (?:now|a (?:moment|minute|while))|for me|now|on hold))*$", r"^pause$"])
+def mission_pause(ctx, mission=""):
+    m = missions.do(mine(mission, missions.OPEN)["id"], "pause"); d = sum(s["status"] == "done" for s in m["steps"]); return {"say": f"On hold: {m['title']}, {d} of {len(m['steps'])} steps done. Nothing more starts until you say resume the mission.", "mission": m}
 
 
 @tool("mission_resume", "Go on with a mission that was interrupted, from its last good step", G, "write", {"mission": T}, hear=[r"^(?:resume|continue|go on with|carry on with) (?:my |the )?(?P<mission>(?:interrupted|stopped|paused|unfinished) .+?)[.!]?$", r"^(?:resume|continue)(?: (?:this|that|it|the|my)(?: mission)?)?[.!]?$"])
@@ -149,17 +154,18 @@ def routine_save(ctx, name, mission="", replace=False):
     return {"say": f"Kept as \"{name}\": {len(S)} steps." + (f" You can change: {', '.join(P)}." if P else "") + f" Say: run {name}.", "routine": r}
 
 
-@tool("routine_run", "Run a routine by its name", G, "write", {"name": T, "project": T, "set": {"type": "object"}, "minutes": {"type": "integer", "minimum": 1, "maximum": 240}}, need=["name"], hear=[r"^(?:run|start|do) (?:my |the )?(?P<name>[\w' -]*?(?:setup|routine|sprint|protocol|party|slate))(?: (?:for|with) (?:the )?(?P<project>[a-z][\w ]*?)(?: project)?)?(?: (?:for|with) (?P<minutes>\d+) minutes?)?[.!]?$", r"^(?P<name>house party(?: protocol)?|clean slate(?: protocol)?)[.!]?$"])
-def routine_run(ctx, name, project="", set=None, minutes=None):
-    r = protocol(name) or one("routine", name, "name"); P = {**r["params"], **(set or {}), **({"minutes": minutes} if minutes else {})}; p = one("project", project) if project else store.get(r.get("project") or "") if r.get("project") else None
-    if p and p.get("status") in context.OVER and not project: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
-    if p and "project" in P: P["project"] = p["id"]
-    if p and "client" in P: P["client"] = p["client"]
+@tool("routine_run", "Run a routine by its name, also for another client: then nothing of the first one stays in it", G, "write", {"name": T, "project": T, "set": {"type": "object"}, "minutes": {"type": "integer", "minimum": 1, "maximum": 240}, "values": T, "input": T}, need=["name"], hear=[r"^(?:run|start|do) (?:my |the )?(?P<name>[\w' -]*?(?:setup|routine|sprint|protocol|party|slate))(?: (?:for|with) (?:the )?(?P<project>[a-z][\w& ]*?)(?: project)?)?(?: (?:for|with) (?P<minutes>\d+) minutes?)?[.!]?$", r"^(?:run|start|do) (?:my |the )?(?P<name>[\w' -]*?(?:setup|routine|sprint))(?: for (?:the )?(?P<project>[a-z][\w& ]*?))? with (?P<values>[\w ]+ (?:=|is|as|set to) .+)$", r"^(?P<name>house party(?: protocol)?|clean slate(?: protocol)?)[.!]?$"])
+def routine_run(ctx, name, project="", set=None, minutes=None, values="", input=""):
+    from . import tools_inputs as I
+    r = protocol(name) or one("routine", re.sub(r"\s+routine$", "", name, flags=re.I) if context.named(re.sub(r"\s+routine$", "", name, flags=re.I), ("routine",)) else name, "name"); p = store.get(r.get("project") or "") if r.get("project") and not project else None
+    if p and p.get("status") in context.OVER: raise Refused(f"{r['title']} belongs to {p['title']}, and that is {p['status']}. For which project should I run it?", "which", slot="project", want="text", choices=[{"id": x["id"], "kind": "project", "title": context.label(x)} for x in store.find("project", limit=20) if x.get("status", "active") == "active"][:5])
     from . import tools_skills; tools_skills.may_run(r)
-    if bad := [k for k in (set or {}) if k not in r["params"]]: raise Refused(f"{r['title']} has no input called {bad[0]}. It has: {', '.join(r['params']) or 'none'}.", "bad_input")
-    S, lost = plans.fresh(plans.filled(r["steps"], P)); S = [s for s in S if s["tool"] in tools.TOOLS]
+    given = {**(set or {}), **({"minutes": minutes} if minutes and "minutes" in r["params"] else {}), **({input: values} if input else I.heard(values, r["params"]))}; S, P, p, b, bad = I.ready(r, project, given); title = b["title"] if b else r["title"]
+    if bad and ctx.get("mission"): raise Refused(f"{title} did not start: {bad[0]['input']} {bad[0]['why']}. Run it yourself once, then I ask you for it.", "bad_input")
+    if bad: x = bad[0]; return {"say": f"Before I start {title}: {x['input']} {x['why']}. What should it be?", "started": False, "broken": bad, "ask": {"tool": "routine_run", "args": {"name": r["id"] or name, "project": project, "set": {k: v for k, v in given.items() if k != x["input"]}, "input": x["input"]}, "slot": "values", "want": "text", "choices": []}}
+    S, lost = plans.fresh(plans.filled(S, P)); S = [s for s in S if s["tool"] in tools.TOOLS]
     if not S: raise Refused("None of its steps can run any more.", "bad_input")
-    m = missions.start(r["title"], S, ctx["agent"], goal=r["title"], source="said", routine=r["id"], client=p["client"] if p else ""); f = planner.follow(m["id"], len(S)); return {**f, "say": f"{r['title']}: " + f["say"] + (f" Left out, the file is gone: {', '.join(x['say'] for x in lost)}." if lost else ""), "lost": lost}
+    m = missions.start(title, S, ctx["agent"], goal=title, source="said", routine=r["id"], client=b["client"] if b else p["client"] if p else ""); f = planner.follow(m["id"], len(S)); return {**f, "say": f"{title}: " + f["say"] + (f" {I.missing(b)}" if b and b["gaps"] else "") + (f" Left out, the file is gone: {', '.join(x['say'] for x in lost)}." if lost else ""), "lost": lost}
 
 
 def protocol(name):
@@ -172,7 +178,7 @@ def protocol(name):
 
 @tool("clean_slate", "Put every job and window away; nothing is deleted", G, "write", {})
 def clean_slate(ctx):
-    L = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN and m["id"] != ctx["mission"]]; [plans.halt(m["id"], "Clean slate: say resume to go on.") for m in L]; context.keep(things=[], lists=[], ask=None); return {"say": f"Clean slate. {len(L)} job{'s' * (len(L) != 1)} on hold, the windows are closed. Nothing was deleted; say resume and it goes on.", "close": True, "items": L}
+    L = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN and m["id"] != ctx["mission"]]; [plans.halt(m["id"], "Clean slate: say resume to go on.") for m in L]; context.keep(things=[], lists=[], turns=[], ask=None); return {"say": f"Clean slate. {len(L)} job{'s' * (len(L) != 1)} on hold, the windows are closed. Nothing was deleted; say resume and it goes on.", "close": True, "items": L}
 
 
 @tool("day_again", "Do yesterday's routine again, with today's dates", G, "write", {"part": T}, hear=[r"^(?:repeat|redo|do|run) yesterday'?s (?P<part>morning|afternoon|evening|day)?(?:'?s)? ?(?:routine|steps|work|missions?)?(?: again)?[.!]?$"])
@@ -217,7 +223,7 @@ def run_at(ctx, at, what=""):
 
 
 @tool("routine_every", "Do something by itself: every morning, every Friday, the first weekday of the month", PLAN, "write", {"every": T, "what": T, "at": T}, need=["every"],
-      hear=[r"^(?P<every>every month on the \d{1,2}(?:st|nd|rd|th)|on the \d{1,2}(?:st|nd|rd|th) of (?:every|each) month)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
+      hear=[r"^(?P<every>every month on the \d{1,2}(?:st|nd|rd|th)|on the \d{1,2}(?:st|nd|rd|th) of (?:every|each) month)(?: at (?P<at>\d{1,2}(?::\d\d)? ?[ap]m\b|[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^(?P<every>every (?:day|morning|evening|night|weekday|hour|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>\d{1,2}(?::\d\d)? ?[ap]m\b|[\w: ]+?))?,? (?P<what>(?!at\b).+?)[.!]?$", r"^repeat (?:this |that |it )?(?P<every>(?:on )?(?:the )?(?:first|last) weekday(?: of (?:the|every|each) month| monthly| each month| every month)|every (?:day|morning|weekday|month|mon|tue|wed|thu|fri|sat|sun)[a-z]*)(?: at (?P<at>.+?))?[.!]?$"])
 def routine_every(ctx, every, what="", at=""):
     e = every.lower(); what = what or last_said(); x = when(at if not at or re.search(r"[ap]m|:", at) else f"at {at}") if at else None; hour = f"{x:%H:%M}" if x else "20:00" if "evening" in e or "night" in e else "08:00"
     if at and not x: raise Refused("At what time?", "which", slot="at", want="time")
@@ -306,6 +312,19 @@ def catch_up(ctx, what=""):
 def brief_from(ctx, about=""):
     st = missions.step; S = [st("day", "today", say="Read your calendar and tasks", may=True), st("friday", "friday_brief", say="Ask FRIDAY about trading", by="friday", may=True), st("edith", "edith_brief", say="Ask EDITH about the agency", by="edith", may=True), *([st("found", "search", {"q": about}, say=f"Search your records for {about}", may=True)] if about else [])]
     S.append(st("brief", "brief_join", {"title": f"Brief: {about}" if about else "Brief"}, [s["id"] for s in S], any=True, say="Put them together")); m = missions.start(f"Brief from {len(S) - 1} sources", S, ctx["agent"], goal="One brief from several sources", source="said", plain=True); return planner.follow(m["id"], len(S), 12)
+
+
+_BOTH = r"(?:[,.;]? (?:and |then )?(?:bring|put|join|combine|merge) (?:both|them|it)(?: all)?(?: together)? (?:in|into) (?:one|a)(?: jarvis| single| short)? brief)?$"
+@tool("brief_agents", "Give EDITH and FRIDAY each their part at the same time and put both into one brief; each part keeps who did it", G, "write", {"edith": T, "friday": T}, need=["edith", "friday"], hear=[rf"^(?:ask|have|get|let) edith (?:for|to) (?P<edith>.+?),? (?:and|while) (?:ask )?friday (?:for|to) (?P<friday>.+?){_BOTH}", rf"^(?:ask|have|get|let) friday (?:for|to) (?P<friday>.+?),? (?:and|while) (?:ask )?edith (?:for|to) (?P<edith>.+?){_BOTH}"])
+def brief_agents(ctx, edith, friday):
+    def part(words, own, usual, only):
+        w = re.search(r"\b(?:for|to|with) (?P<who>(?!me\b|a\b|an\b|the\b|this\b|my\b)[A-Z][\w &'-]+)$", words); h = own.search(words) and (usual, {"about": w["who"]} if w and "about" in tools.TOOLS[usual]["params"] else {}) or tools.match(words, True) or tools.match(f"show {words}", True)
+        if not h: raise Refused(f"I do not know what \"{words}\" is. Name one thing, like a client draft or a status check.", "bad_input")
+        if only and tools.TOOLS[h[0]]["level"] != "read" and h[0] != "friday_check": raise Refused("FRIDAY only reads and explains. That would change something, so I did not start.", "not_allowed")
+        if tools.TOOLS[h[0]]["level"] == "ask": raise Refused(f"\"{tools.TOOLS[h[0]]['say']}\" needs your yes on its own first.", "bad_input")
+        return h
+    a = part(edith, re.compile(r"\b(?:client|customer|follow[- ]?up|recap)\b.*\bdraft\b|\bdraft\b.*\b(?:client|follow[- ]?up|recap|call)\b|^a draft$", re.I), "recap_write", False); b = part(friday, re.compile(r"\b(?:status|health|read[- ]only)\b|\bcheck(?: on)? (?:the |my )?(?:bots?|trading|accounts?)\b", re.I), "friday_health", True); st = missions.step
+    S = [st("edith", *a, say=edith[0].upper() + edith[1:], by="edith", may=True), st("friday", *b, say=friday[0].upper() + friday[1:], by="friday", may=True), st("brief", "brief_join", {"title": "Brief from EDITH and FRIDAY"}, ["edith", "friday"], any=True, say="Put both together")]; m = missions.start("Brief from EDITH and FRIDAY", S, ctx["agent"], goal="One brief, each part with who did it", source="said", plain=True); return planner.follow(m["id"], len(S), 12)
 
 
 @tool("brief_join", "Write one brief from what the steps before found, each part with who said it", G, "write", {"title": T})

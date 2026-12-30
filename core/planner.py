@@ -6,7 +6,7 @@
 What the AI gets: his sentence, the last two turns, a short list of tools that could fit. Names, companies, addresses, numbers and links are swapped for stand-ins first (Person1, Link2)
 and put back here. What it may do is fixed before it sees any result: new steps after a look at the results are reads, or the changes it named in the first plan. docs/os/MIND.md"""
 import json, math, os, re, time
-from . import brain, context, missions, store, tools, when as clock
+from . import aloud, brain, context, missions, store, tools, when as clock
 from .tools import Refused
 
 MOST, ROUNDS, PICK = 10, 2, 42                                      # steps in a plan, looks at the results, tools in the prompt
@@ -120,6 +120,7 @@ def check(raw, before=(), allow=None, most=MOST):
     return out
 
 
+BAD = {"why": ""}                                                     # why the last plan of the AI could not be used
 def think(text, extra=""):
     """his sentence -> a checked plan {"do", "title", "steps", "look", "later"} | {"do": "ask"|"talk"}; None = no AI, or nothing usable came back. Two tries at most"""
     if SECRET.search(text) and not store.meta("brain.private"): return None
@@ -136,7 +137,7 @@ def think(text, extra=""):
         try: S = check(M.show(d.get("steps")), most=MOST - 1)
         except Refused as e: why = str(e); store.log("jarvis", f"A plan was refused: {why}", level="warn"); continue
         later = [n for n in d.get("later") or [] if isinstance(n, str) and n in tools.TOOLS and n not in NEVER]; return {"do": "plan", "title": M.show(str(d.get("title") or text))[:80], "steps": S, "look": d.get("look") is True or bool(later), "later": later}
-    return None
+    BAD["why"] = why or "it was empty"; return None
 
 
 def again(steps, n):
@@ -209,7 +210,7 @@ TIME = ("due", "start", "when", "at", "day", "to")
 def fix(text):
     """a correction of the last thing -> (tool, args, the entry it corrects) or None"""
     m = FIX.match(text)
-    if not m: return None
+    if not m or re.search(r"\bi (?:now )?(?:prefer|like)\b", text, re.I) and any((f(text) or [""])[0] == "prefer" for f in tools.LATE): return None                    # "no, I prefer calls in the morning" is a wish for good
     new, t = (m["a"] or m["b"] or m["c"]).strip(), context.talk(); last = next((d for d in t["did"] if time.time() - d["at"] < context.KEEP and d["tool"] in tools.TOOLS), None)
     if t["ask"] and t["ask"].get("tool"): last = {**t["ask"], "open": True}
     if not last: return None
@@ -217,19 +218,27 @@ def fix(text):
         for s in m["steps"]:
             if args := fresh(tools.TOOLS[s["tool"]]["params"], new, text): return "mission_edit", {"do": "change", "mission": m["id"], "step": s["id"], "args": args}, {"plan": True}
         return None
-    args = fresh(tools.TOOLS[last["tool"]]["params"], new, text); return args and (last["tool"], {**last["args"], **args}, last)
-def fresh(P, new, text):
+    args = fresh(tools.TOOLS[last["tool"]]["params"], new, text, last["args"]); return args and (last["tool"], {**last["args"], **args}, last)
+def fresh(P, new, text, was=None):
     """the input of a tool that "40 minutes", "friday" or "call it X" changes, or None"""
     n = re.fullmatch(r"(?:for )?(\d+)(?:[ -]?(min(?:ute)?s?|hours?))?", new, re.I); from_name = re.search(r"\bcall (?:it|that|this)\b", text, re.I)
-    if n and (k := next((k for k in ("minutes", "days", "count") if k in P), None)): args = {k: int(n[1]) * (60 if (n[2] or "").startswith("hour") and k == "minutes" else 1)}
-    elif (k := next((k for k in TIME if k in P), None)) and context.fit("time", new) and not from_name: args = {k: new}
+    clock_ = r"\b(?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?![\d-])|\bat (?:noon|midnight)\b"
+    if n and n[2] and "length" in P and "minutes" not in P: args = {"length": new}
+    elif n and (k := next((k for k in ("minutes", "days", "count") if k in P), None)): args = {k: int(n[1]) * (60 if (n[2] or "").startswith("hour") and k == "minutes" else 1)}
+    elif (k := next((k for k in TIME if k in P), None)) and context.fit("time", new) and not from_name:
+        args = {k: f"at {new}" + (f" {m[1]}" if (m := re.search(r"\d ?([ap]m)\b", str((was or {}).get(k) or ""), re.I)) else "") if re.fullmatch(r"\d{1,2}(?::\d\d)?", new) else new}
+        old = str((was or {}).get(k) or "")
+        day_ = re.sub(clock_, "", old, flags=re.I).strip(" ,"); hour = re.search(clock_, old, re.I)      # "no, at 11" keeps the day he said, "no, friday" keeps the hour
+        if day_ and not re.search(r"\d{4}-", old) and re.fullmatch(clock_, args[k].strip(), re.I): args[k] = f"{day_} {args[k]}"
+        elif hour and not re.search(r"\d{4}-", old) and not re.search(r"\d|noon|midnight|\bin\b", new): args[k] = f"{new} {hour[0] if hour[0].lower().startswith('at') else 'at ' + hour[0]}"
     elif from_name and "title" in P: args = {"title": new}
     else: return None
     return args
 
 
 # ------------------------------------------------------------------ the one door
-WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change"}                                  # they take a whole command as their own words
+WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net"}                                  # they take a whole command as their own words
+TO_DO = re.compile(r"^(?:start|create|make|begin|set up|open|run|launch)(?: me)? (?:a |an |another |one )?(?:new )?(?:mission|job) (?:to|that will|where you|:) *(?=\w+ \w)", re.I)                    # "start a mission to prepare the call" is "prepare the call"
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
 HAND = re.compile(r"^(?:please |can you |could you )?(?:tell|ask|have|let|get|make) (friday|edith|jarvis) (?:to )?(?P<what>(?:what|how|which|why|check|draft|write|find|look|make|show|read|prepare|send|run|start|stop|tell|give|list|open|add|plan|build|see|explain|compare|keep|watch|do|work|go|pause|do)\b.+)$", re.I)
@@ -274,8 +283,9 @@ def answer(agent, text, page=False):
     t0 = time.time()
     try: out = {"ok": True, **brain.ask(text, agent, {"last": [{"you": c["text"], "me": c["say"]} for c in store.find("chat", agent=agent, limit=6)][::-1]})}
     except Refused as e: out = {"ok": False, "say": str(e), "kind": e.kind}
-    except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Try again."}
-    if out.get("route") == "none" and (N := nearest(text)): out.update(say="That one needs Claude, and it did not answer just now. Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
+    except Exception as e: out = {"ok": False, "say": f"The answer did not come through ({type(e).__name__}). Say try again."}
+    if BAD["why"] and out.get("route") == "none": out["say"] += f" Claude sent a plan I could not use, so I started nothing. Say try again, or say it in smaller parts."
+    if out.get("route") == "none" and (N := nearest(text)): r = brain.claude_ready(); out.update(say=(f"That one needs an AI. {r}" if brain.phone else "That one needs Claude, and it did not answer just now.") + " Nearest I can do without it: " + "; ".join(t["say"][:1].lower() + t["say"][1:] for t in N) + ".", near=[{"tool": t["name"], "say": t["say"]} for t in N])
     store.log(agent, f"Answered a question ({out.get('route', 'none')})", ms=round((time.time() - t0) * 1000)); return out
 
 
@@ -289,7 +299,7 @@ def only_time(t):
 
 def route(agent, text):
     """-> (the answer, {"tool", "args"} of what was done or None)"""
-    from . import server, tools_protocol, tools_small
+    from . import server, tools_follow, tools_protocol, tools_small, tools_talk
     if (r := context.reply(text)) is not None:
         if r.get("drop"): return {"ok": True, "say": "OK, I leave it as it was."}, None
         if "approve" in r: return server.approve(r["approve"], r["yes"]), None
@@ -299,18 +309,21 @@ def route(agent, text):
         if re.match(r"^(?:go again|start again|release the stop|resume (?:all|everything)|go on)[.!]?$", tools.POLITE.sub("", text), re.I): return server.post("stop", {"on": False}) | {"say": "Going again."}, None
         return {"ok": False, "kind": "stopped", "say": "Everything is stopped. Say \"go again\" when I may work."}, None
     if go := GO_ON.match(tools.POLITE.sub("", text)): return go_on(agent, go["name"], go["rest"]), None
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", text)))
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", text))))
     if not re.search(r"\w", t): return {"ok": True, "say": tools_small.here(agent), "route": "this computer"}, None                  # only a name, or only a please
+    if x := tools_follow.meant(agent, t): return tools_follow.do(agent, x)                                                  # "and tomorrow?", "the other one", "shorter": what it means after the sentence before
     if h := tools_protocol.called(t): return run(*h, agent)                                                                 # the name of a protocol, or a word about something that runs by itself
     if f := fix(t):
         name, args, last = f
         if last.get("plan"): return run(name, args, agent)
-        out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
+        out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name, "turn": {"q": tools_follow.anew(t)}}, {"tool": name, "args": args} if out.get("ok") else None
     if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,120})$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"]}, agent)      # a routine by its own name
+    if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,80}?)(?: routine)? for (?:the )?(.{2,60}?)(?: with (.+))?$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"], "project": m[2], **({"values": m[3]} if m[3] else {})}, agent)      # the same for somebody else
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)
-    if not hit and (x := tools_small.small(text)): return {"ok": True, "say": x, "route": "this computer"}, None
+    if not hit and (x := tools_small.small(text) or tools_talk.word(text)): return {"ok": True, "say": x, "route": "this computer"}, None
+    if hit: from .tools_quick import famous, instead; hit = None if famous(hit, t) else instead(hit)
     if hit and hit[0] in ("app_open", "room_open") and (r := (context.thing if hit[0] == "app_open" else context.alias)(next(iter(hit[1].values()), ""))): hit = ("thing_open", {"what": r["id"]})         # his own name for something
     if hit and (brain.claude_ready() is not True or hit[0] not in tools.WEAK and not tools.half(t, hit[0])): return run(*hit, agent)
     if not brain.ORDER.search(t) and not (WORLD.match(t) and not hit):
@@ -323,10 +336,21 @@ def route(agent, text):
 
 
 AFTER = []                                                               # who wants to see what he just had done: f(agent, text, out, did)
-def can(text):
-    """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done"""
-    from . import tools_protocol
-    t = plain(UNSENT.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000]))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"]), "agent": bool(NAMES.match(text) or HAND.match(text))}
+def can(text, last=""):
+    """would a tool, a plan or an open question take this sentence? The page asks first, so its own answers (prices, accounts, pages) and the engine's never get in each other's way. Nothing is done. last = "page": the sentence before was answered by the page itself, so "and tomorrow?" is about that one, not about mine"""
+    from . import tools_follow, tools_protocol
+    if last == "page" and context.talk().get("turns"): context.keep(turns=[])
+    t = plain(UNSENT.sub("", TO_DO.sub("", tools.POLITE.sub("", " ".join(str(text).split())[:4000])))); hit = tools.match(t); return {"ok": True, "tool": hit[0] if hit else "", "weak": bool(hit and (hit[0] in tools.WEAK or not tools.match(t, late=False))), "plan": bool(re.search(r"\w", t) and (tools_protocol.called(t) or shape(t)) or GO_ON.match(t)), "ask": bool(context.talk()["ask"] or tools_follow.meant("jarvis", t)), "agent": bool(NAMES.match(text) or HAND.match(text))}
+
+
+AGAIN = re.compile(r"(?:please |now |ok(?:ay)? )*(?:(?:try|do|run|ask|check|start)(?: (?:it|that|this))? (?:again|once more|one more time)|(?:once|one) more(?: time)?|again|retry(?: (?:it|that|this))?)(?: please| now)*[ .!]*", re.I)
+def again_(agent, text):
+    """"try again": his last sentence once more -> (agent, sentence, None), or an answer that is complete already"""
+    c = next((c for c in store.find("chat", limit=12) if not AGAIN.fullmatch(c["text"])), None); m = store.get((c or {}).get("mission") or "")
+    if not c: return agent, text, {"ok": False, "say": "There is nothing to try again yet. Tell me what you need.", "kind": "bad_input"}
+    if m and m["status"] in ("partly", "failed"): m = missions.do(m["id"], "retry"); return agent, text, {"ok": True, "say": f"Once more: {m['title']}. What was done stays done, only the rest runs again.", "mission": m["id"], "did": "mission_do"}
+    if c.get("ok") and c.get("route") != "none" and (tools.TOOLS.get(c.get("did") or "") or {}).get("level", "write" if c.get("did") or m else "read") != "read": return agent, text, {"ok": True, "say": f"That went through the first time: {c['say'].splitlines()[0][:200]} Say the whole sentence again if you want it twice.", "did": "say_again"}
+    return c["agent"], c["text"], None
 
 
 def say(agent, text):
@@ -337,10 +361,14 @@ def say(agent, text):
     if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
     if (m := HAND.match(text)) and not tools.match(plain(text), True): agent, text = m[1].lower(), re.sub(r"^me\b", "give me", m["what"])                     # "tell Friday to check the accounts": it is said to that agent
     if not text: return {"ok": False, "say": "Tell me what you need.", "kind": "bad_input"}
-    context.keep(words=text); out, did = route(agent, text); out.setdefault("agent", agent)
+    from . import tools_follow
+    BAD["why"], done = "", None
+    if AGAIN.fullmatch(text) and not context.talk().get("ask") and not store.meta("stop"): agent, text, done = again_(agent, text)
+    open_ = context.talk()["ask"]; context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent); turn = out.pop("turn", None) or tools_follow.answered(open_, text, did)
     if long and "whole" not in out: out["say"] = f"{out.get('say', '')}\nYour message has {len(full):,} letters. I read the first 4,000 as what you want; the rest I kept, but did not read."
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
+    tools_follow.note(text, out, did, context.talk()["things"] if out.get("mission") else missions.things(out, 30), turn)
     [f(agent, text, out, did) for f in AFTER]
     if not context.temporary(): p = context.project(); store.put("chat", {"agent": agent, "text": store.clean(text), "say": store.clean(out.get("say", "")), "did": out.get("did"), "ok": out.get("ok"), "mission": out.get("mission") if isinstance(out.get("mission"), str) else None, "things": context.talk()["things"][:12] if did or out.get("mission") else [], "project": p and p["id"], "used": out.get("used") or [], **({"route": out["route"], "model": out.get("model"), "seconds": out.get("seconds"), "cost": out.get("cost")} if out.get("route") else {})}, by=agent, client=p["client"] if p else "")
-    return out
+    return aloud.short(out)                                                # what he hears is one or two sentences; all of it is in "detail"

@@ -19,7 +19,7 @@ def card(c): return "; ".join(x for x in (c.get("company"), c.get("role"), c.get
 def person(ctx, who):
     c = context.one("contact", who, "who"); near = lambda k, **q: [r for r in store.find(k, scope="real", limit=2000, **q) if c["client"] and r["client"] == c["client"] or c["name"].lower() in store._words(r).lower()]
     T_ = [t for t in near("task") if (t.get("status") or "open") != "done"]; L = sorted(near("call") + near("thread"), key=lambda r: r["at"], reverse=True); E = [e for e in near("event") if e.get("start") and C.epoch(e["start"]) > time.time() and e.get("status") != "cancelled"]; E.sort(key=lambda e: C.epoch(e["start"]))
-    return {"say": f"{c['name']}: {card(c) or 'nothing else is written down'}." + (f" Next: {E[0]['title']}, {clock.say(C.epoch(E[0]['start']))}." if E else "") + (f" Open: {'; '.join(t['title'] for t in T_[:3])}." if T_ else "") + (f" Last contact: {L[0].get('title') or 'a mail'}, {clock.say(L[0]['at'], False)}." if L else ""), "contact": c, "phone": c.get("phone") or "", "items": [c, *E[:1], *T_[:5], *L[:3]]}
+    return {"say": f"{c['name']}: {card(c) or 'nothing else is written down'}." + (f" Next: {E[0]['title']}, {clock.say(C.epoch(E[0]['start']))}." if E else "") + (f" Open: {'; '.join(t['title'] for t in T_[:3])}." if T_ else "") + (f" Last contact: {L[0].get('title') or 'a mail'}, {clock.say(L[0]['at'], False)}." if L else ""), "contact": c, "phone": c.get("phone") or "", **({"sources": [{"title": f"Call {c['name'].split()[0]}", "url": "tel:" + re.sub(r"[^\d+]", "", c["phone"])}]} if c.get("phone") else {}), "items": [c, *E[:1], *T_[:5], *L[:3]]}
 @tool("person_add", "Add a person to your contacts, or a number to one who is there", ME, "write", {"who": T, "phone": T, "email": T, "company": T}, need=["who"], hear=[r"^(?:add|save|put) (?P<who>[A-Z][\w'-]+(?: [A-Z][\w'-]+){0,2})(?: from (?P<company>[^,]+?))? (?:to|in) (?:my )?contacts(?:[,:]? (?P<phone>\+?[\d][\d ().-]{5,}))?(?:,? ?(?P<email>\S+@\S+))?$", r"^(?:save|add|note) (?P<who>[A-Z][\w'-]+(?: [A-Z][\w'-]+)?)'s (?:number|phone(?: number)?)(?: is|:|,)? (?P<phone>\+?[\d][\d ().-]{5,})$", r"^(?:save|add|note) (?P<who>[A-Z][\w'-]+(?: [A-Z][\w'-]+)?)'s e-?mail(?: is|:|,)? (?P<email>\S+@\S+)$", r"^(?P<who>[A-Z][\w'-]+(?: [A-Z][\w'-]+)?)'s (?:number|phone(?: number)?) is (?P<phone>\+?[\d][\d ().-]{5,})$"])
 def person_add(ctx, who, phone="", email="", company=""):
     L = [c for c in store.find("contact", scope="real", limit=5000) if c["name"].lower() == who.lower() or " " not in who.strip() and c["name"].lower().split()[0] == who.lower()]
@@ -87,7 +87,7 @@ def appointment(ctx, title, when, who="", length="", on=""):
 at_ = lambda t: C.epoch(t["due"]) if t.get("due") else t["ends"]
 def rings(): return sorted([*(t for t in store.find("task", ring=True, status="open", limit=1000) if t.get("due") and t.get("rang") != t["due"]), *store.find("timer", alarm=True, status="running", limit=50)], key=at_)
 @tool("rings_show", "The reminders and alarms that are set", PLAN, "read", {}, hear=[r"^(?:what|which|show(?: me)?|list)(?: are)?(?: all)? (?:my |the )?(?:open |set )?(?:reminders|alarms)(?: do i have| are set)?$", r"^do i have (?:any )?(?:reminders|alarms)(?: set)?$"])
-def rings_show(ctx): L = rings(); return {"say": f"{n_(len(L), 'reminder')}: " + "; ".join(f"{t['title']}, {clock.say(at_(t))}" for t in L[:6]) + "." if L else "No reminder is set.", "items": L}
+def rings_show(ctx): L = rings(); R = [s for s in store.find("schedule", on=True, limit=300) if str(s.get("title")).lower().startswith("remind me")]; return {"say": (f"{n_(len(L), 'reminder')}: " + "; ".join(f"{t['title']}, {clock.say(at_(t))}" for t in L[:6]) + "." if L else "No reminder is set." if not R else "") + (" " if L and R else "") + ("Again and again: " + "; ".join(re.sub(r"^remind me (?:to )?", "", s["title"], flags=re.I) for s in R[:6]) + "." if R else ""), "items": L + R}
 @tool("ring_drop", "Take a reminder back", PLAN, "write", {"what": T}, hear=[r"^(?:cancel|delete|remove|forget|turn off|stop) (?:my |the |that |this )?(?:reminder|alarm)(?: (?:to|for|about|at) (?P<what>.+))?$", r"^(?:cancel|delete|remove|clear) (?P<what>all) (?:my |the )?(?:reminders|alarms)$"])
 def ring_drop(ctx, what=""):
     L = rings(); w = what.lower().strip(); hit = L if w == "all" else [t for t in L if w and (w in t["title"].lower() or (x := when(w if re.search("[a-z]{3}", w) else "at " + w)) and abs(at_(t) - x.timestamp()) < 90)] if w else L
@@ -96,8 +96,8 @@ def ring_drop(ctx, what=""):
     [store.drop(t["id"]) for t in hit]; return {"say": f"Taken back: {', '.join(t['title'] for t in hit)}.", "items": [t["id"] for t in hit]}
 @tool("alarm", "An alarm at a time", PLAN, "write", {"at": T}, need=["at"], hear=[r"^(?:wake me(?: up)?|get me up|(?:set|make) (?:an |my |the )?alarm)(?: (?:for|at|to))? (?P<at>(?:tomorrow |today )?(?:at )?\d{1,2}(?::\d\d)?(?: ?[ap]\.?m\.?)?(?: tomorrow| in the morning)?)$"])
 def alarm(ctx, at):
-    x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at)
-    if x and not re.search(r"p\.?m|:|today", at, re.I) and h and int(h[0]) < 12: x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
+    x = when(at if re.search(r"^at |[ap]\.?m|tomorrow|today", at) else f"at {at}"); h = re.search(r"\d+", at); wake = re.match(r"\W*(?:please )?(?:wake|get) ", context.talk().get("words") or "", re.I)
+    if x and not re.search(r"p\.?m|today", at, re.I) and h and int(h[0]) < 12 and (":" not in at or wake): x = x.replace(hour=int(h[0])); x += dt.timedelta(days=x <= dt.datetime.now())                                   # "wake me at 7" is a morning
     if not x: raise Refused("At what time?", "which", slot="at", want="time")
     r = store.put("timer", {"title": "Alarm", "alarm": True, "seconds": round(x.timestamp() - time.time()), "ends": x.timestamp(), "status": "running"}, by="owner", source="said"); return {"say": f"Set for {clock.say(x.timestamp())}. It rings where Olympus is open. For getting up, set your phone's own clock too: a sleeping computer rings late.", "timer": r}
 @tool("tell_when", "Tell you when a job is done", ME, "write", {"what": T}, need=["what"], hear=[r"^(?:tell me|let me know|text me|ping me|notify me|say so|call me) (?:when|once|as soon as|if) (?P<what>.+?) (?:is|are|has|have) (?:done|finished|ready|over|complete[d]?)$"])
@@ -108,8 +108,9 @@ def tell_when(ctx, what):
 
 
 # ------------------------------------------------------------------ money in one word
-@tool("spent_on", "What you spent on something, or in all, in a month", "Markets and money", "read", {"what": T, "month": T}, hear=[r"^how much (?:money )?(?:did|have) (?:i|we) (?:spend|spent|pay|paid)(?: (?:on|for) (?P<what>(?!this month|last month).+?))?(?: (?:in |during )?(?P<month>this month|last month|this year|(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: \d{4})?))?$"])
+@tool("spent_on", "What you spent on something, or in all, in a month", "Markets and money", "read", {"what": T, "month": T}, hear=[r"^how much (?:money )?(?:did|have) (?:i|we) (?:spend|spent|pay|paid)(?: (?:on|for) (?P<what>(?!this month|last month|this week|last week).+?))?(?: (?:in |during )?(?P<month>this week|last week|this month|last month|this year|(?:january|february|march|april|may|june|july|august|september|october|november|december)(?: \d{4})?))?$"])
 def spent_on(ctx, what="", month=""):
+    if "week" in month.lower(): lo = dt.date.today() - dt.timedelta(dt.date.today().weekday() + 7 * ("last" in month.lower())); hi = lo + dt.timedelta(6); w = context.words(what); L = [p for m in dict.fromkeys((f"{lo:%Y-%m}", f"{hi:%Y-%m}")) for p in MO.done(MO.pays(m)) if p["cents"] < 0 and p["currency"] == "USD" and p["is"] != "move" and lo.isoformat() <= p["date"] <= hi.isoformat() and all(x in p["text"].lower() for x in w)]; return {"say": f"{MO.usd(-sum(p['cents'] for p in L))}{' on ' + what if what else ''}, {month.lower()}" + (f": {'; '.join(p['text'] + ' ' + MO.usd(-p['cents']) for p in sorted(L, key=lambda p: p['cents'])[:4])}." if L else ". Nothing is written down for it. Say, for example: I spent 12 dollars on lunch."), "cents": -sum(p["cents"] for p in L), "items": L[:20]}
     W = [w.rstrip("s") for w in re.findall(r"[a-z0-9]+", what.lower()) if w not in ("the", "my", "all")]; year = "year" in month.lower(); m = f"{dt.date.today():%Y}" if year else MO.month_of(month); P = [p for p in MO.done(MO.pays(m) if not year else [p for x in range(1, 13) for p in MO.pays(f"{m}-{x:02d}")]) if p["cents"] < 0 and p["currency"] == "USD" and p["is"] != "move"]; L = [p for p in P if not W or all(w in f"{p['text']} {MO.side(p)[2]}".lower() for w in W)]
     if not P: raise Refused(f"No payment is on file for {month or 'this month'}. Put a file from your bank in Olympus, or say: I paid $15 for Figma.", "not_ready")
     L.sort(key=lambda p: p["cents"]); return {"say": f"{MO.usd(-sum(p['cents'] for p in L))}{' on ' + what if what else ''}, {month or 'this month'}" + (f": {'; '.join(p['text'] + ' ' + MO.usd(-p['cents']) for p in L[:4])}." if L else ". Nothing on file fits that."), "cents": -sum(p["cents"] for p in L), "items": L[:20]}
@@ -134,7 +135,7 @@ def formula(q):
     t = " " + q.lower().replace("×", "*").replace("÷", "/").replace("−", "-").replace(",", "") + " "; t = re.sub(r"[$€£]", "", t); t = re.sub(r"(\d+(?:\.\d+)?) ?(?:%|percent)(?: off| discount on) (\d+(?:\.\d+)?)", r"(\2*(1-\1/100))", t)
     t = re.sub(r"(\d+(?:\.\d+)?) ?(?:plus|and|\+|minus|less|-) ?(\d+(?:\.\d+)?) ?(?:%|percent)", lambda m: f"({m[1]}*(1{'-' if re.search('minus|less|-', m[0]) else '+'}{m[2]}/100))", t)
     for a, b in ((r"(\d+(?:\.\d+)?) ?(?:%|percent) (?:of|tip on|from|on) (\d+(?:\.\d+)?)", r"(\1/100*\2)"), (r"square root of (\d+(?:\.\d+)?)", r"(\1**0.5)"), (r"(\d+(?:\.\d+)?) squared", r"(\1**2)"), (r"\bhalf of (\d+(?:\.\d+)?)", r"(\1/2)"), (r"(\d+(?:\.\d+)?) ?k\b", r"(\1*1000)"), (r"\b(?:plus|and add)\b", "+"), (r"\bminus|less\b", "-"), (r"\b(?:times|multiplied by|x)\b", "*"), (r"\bsplit (\d+(?:\.\d+)?) (?:by|between|into|with)\b", r"\1 /"), (r"\b(?:divided by|over)\b", "/"), (r"\bto the power of\b|\^", "**"), (r"\b(?:dollars?|bucks|people|ways)\b", " ")): t = re.sub(a, b, t)
-    t = t.strip(" ?.="); return t if re.fullmatch(r"[\d\s.+*/()-]+", t) and re.search(r"\d\s*[)]?\s*[-+*/]", t) else None
+    t = re.sub(r"^the ", "", t.strip(" ?.=")); return t if re.fullmatch(r"[\d\s.+*/()-]+", t) and re.search(r"\d\s*[)]?\s*[-+*/]", t) else None
 @tool("sum", "Work out a sum", ME, "read", {"q": T}, need=["q"])
 def sum_(ctx, q):
     f = formula(q)
@@ -185,7 +186,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (rf"(?:are|is) (?:my |the |any |all )*(?:bots?|robots?|trading) (?:running|working|on|ok|okay|alive|fine|up|down|healthy|trading)|(?:check|how(?:'s| is| are)) (?:on )?(?:my |the )?(?:bots?|trading|robots?)(?: doing)?|did (?:my |the )?(?:bots?|trading) (?:trade|take (?:a |any )?trades?|make (?:any )?money)(?: today)?", "friday_health", {}),
     (r"(?:build|make|create|start|design|do)(?: me| us)? (?:a |the |another )?(?:new |quick )?(?:web ?site|site|web ?page|landing page|home ?page) (?:for|about) (?:a |an |the )?(?P<client>.+)", "site_start", {}),
     (r"(?:find|get|look for|search(?: for)?|bring)(?: me| us)? (?:\d+ |some |new |more |a few )*(?:new )?(?:leads|clients|customers|prospects|businesses)(?: .+)?", "agency_day", {}),
-    (r"(?:turn|put|make) (?:my |the )?(?:volume|sound|music|it) (?P<way>up|down|louder|quieter)(?: .*)?|(?:a (?:bit|little) )?(?P<way2>louder|quieter)(?: please)?|(?:volume|sound) (?P<way3>up|down)", "volume", {}),
+    (r"(?:turn|put|make) (?:my |the )?(?:volume|sound|music|it) (?P<way>up|down|louder|quieter)(?: .*)?|turn (?P<way4>up|down) (?:the |my )?(?:volume|sound|music)(?: .*)?|(?:a (?:bit|little) )?(?P<way2>louder|quieter)(?: please)?|(?:volume|sound) (?P<way3>up|down)", "volume", {}),
     (r"(?:write|draft|prepare|make)(?: me)? (?:a |an |the )?follow[- ]?up(?: e?-?mail| message| note| text)? (?:to|for|with) (?P<about>.+)", "recap_write", {}),
     (r"what(?:'s| is|s) (?:new|up|happening|going on)(?: today| here| now)?|(?:any|give me the) (?:news|updates?)(?: today| for me)?|bring me up to (?:date|speed)|catch me up|fill me in", "what_changed", {}),
     (r"(?:what(?:'s| is)|show(?: me)?|read(?: me)?) (?:on )?my (?:to-?dos?|list)|what do i (?:have|need) to do(?: today| now)?|what(?:'s| is) (?:due|left to do)(?: today)?", "today", {}),
@@ -195,7 +196,7 @@ SAY = [(re.compile(rf"^(?:{p})$", re.I), t, a) for p, t, a in (
     (r"(?:do not|don'?t) disturb(?: me)?(?: .+)?|leave me alone|(?:i need|give me) (?:some )?(?:quiet|peace)(?: .*)?", "focus_start", {"minutes": 60}),
     (r"(?:show|what are|list)(?: me)? (?:my |the )?(?:clients?|contacts|people)", "people_show", {}),
     (r"what did (?P<q>[\w ]+? (?:say|write|tell (?:me|us)|promise(?: me| us)?|want|ask(?: for)?)(?: (?:about|for) .+)?)", "search", {}),
-    (r"(?:what(?:'s| is) the status of|how is|what(?:'s| is) up with|where (?:are we|do we stand) (?:with|on)|status of) (?:the |my )?(?P<project>.+?)(?: project)?(?: going| doing| coming along)?", "project_status", {}),
+    (r"(?:what(?:'s| is) the status of|how is(?! (?:my |the )?(?:account|bots?|trading|week|day)\b| (?:edith|friday|jarvis)\b| it\b)|what(?:'s| is) up with|where (?:are we|do we stand) (?:with|on)|status of) (?:the |my )?(?P<project>.+?)(?: project)?(?: going| doing| coming along)?", "project_status", {}),
     (r"(?:call|phone|ring|dial) (?P<who>(?!me\b|it\b|this\b|that\b|the\b|a\b|my\b|back\b|for\b)[a-z][\w'-]+(?: [a-z][\w'-]+)?)", "person", {}),
     (r"(?P<way>e-?mail|text|message|write(?: to)?|tell|let|send (?:a |an )?(?:message|text|e-?mail|mail) to) (?P<who>(?!me\b|us\b|him\b|them\b|her\b|the |my |a |an |this|that|it\b)[a-z][\w'-]+)(?: know)?(?P<text>[,:]? .{3,})", "message_write", {}),
     (r"(?P<what>(?:pay|transfer|wire|buy|order|purchase|send|share|forward|e?-?mail|post|publish|sign|submit) (?!me\b|money$).+|(?:delete|erase|wipe) (?:everything|all(?: .+)?)|call (?:the |my )?[a-z].+)", "not_mine", {}),
@@ -218,9 +219,10 @@ def folder_go(ctx, what):
     hands.H.open(d); return {"say": f"{pathlib.Path(d).name} is open.", "path": str(d)}
 @tool("message_write", "Write a short message or email to a person as a draft; you send it", PLAN, "write", {"who": T, "text": T, "way": T}, need=["who", "text"])
 def message_write(ctx, who, text, way=""):
+    from .tools_quick import tap
     c = context.one("contact", who, "who"); mail = bool(re.search("mail", way, re.I)) or bool(c.get("email") and not c.get("phone")); t = re.sub(r"^(?:that|to say(?: that)?)\s+", "", text.strip(" .")); t = re.sub(r"\bi\b", "I", cap(t)); t += "" if t[-1] in "?!" else "."; to = c.get("email") if mail else c.get("phone")
     body = f"Hi {c['name'].split()[0]},\n\n{t}\n" if mail else t; d = store.put("draft", {"type": "mail" if mail else "text", **(A.sender() if mail else {}), "title": f"{'Mail' if mail else 'Message'} to {c['name']}", "to": to or "", "body": body, "status": "draft", "sent": False}, client=c["client"], by=ctx["agent"]); store.link(d["id"], c["id"], "about")
-    return {"say": f"Ready for {c['name']}{', ' + to if to else ''}: \"{t}\" You send it." + ("" if to else f" I have no {'address' if mail else 'number'} for them."), "draft": d["id"], "body": body, "items": [d, c]}
+    return {"say": f"Ready for {c['name']}{', ' + to if to else ''}: \"{t}\" You send it." + ("" if to else f" I have no {'address' if mail else 'number'} for them."), "draft": d["id"], "body": body, "items": [d, c], "sources": tap(c, t if not mail else body, "mail" if mail else way)}
 @tool("project_status", "Where a project stands: what is open, what is agreed, what is next", ME, "read", {"project": T}, need=["project"])
 def project_status(ctx, project):
     p = context.one("project", project); L = [r for r in store.linked(p["id"]) if not r["gone"]] + (store.find("task", scope="real", client=p["client"], limit=300) if p["client"] else []); L = list({r["id"]: r for r in L}.values())
@@ -238,22 +240,24 @@ def not_mine(ctx, what):
         r = bill(W); return {"say": "I never pay or order anything: that stays with you." + (f" It is on your list: {r['title']}{', due ' + clock.say(C.epoch(r['due']), False) if r.get('due') else ''}{', ' + r['link'] if r.get('link') else ''}. Tell me when it is paid." if r else f" Say: add a task to {what}." if v == "pay" else " I can look for it and compare prices."), "items": [r] if r else []}
     if v in ("delete", "erase", "wipe"): return {"say": "I never delete everything. Name one thing, and I put it away so that you can bring it back."}
     D = sorted((d for d in store.find("draft", limit=300) if d.get("status") != "sent" and d.get("type") != "event" and (not W or any(w in store._words(d).lower() for w in W))), key=lambda d: -d["at"]); return {"say": f"Nothing leaves this computer by my hand: you press {'send' if v in ('send', 'email', 'e-mail', 'mail') else v}." + (f" The newest draft that fits is {D[0]['title']}. Say open it, and it is there." if D else " I can write it for you: say what it should say and to whom."), "items": D[:3]}
-def everyday(text):
+def everyday(text, say=None):
     """the sentence in everyday words -> (tool, args) or None"""
     t = " ".join(text.split()).strip(" .!?")
-    for h, name, more in SAY:
+    for h, name, more in SAY if say is None else say:
         if not (m := h.fullmatch(t)) or name not in tools.TOOLS: continue
         args = {**more}
         for k, v in m.groupdict().items():
             k = re.sub(r"\d$", "", k)
-            if v is not None and k in tools.TOOLS[name]["params"]: args[k] = float(v.replace(",", "").rstrip(".")) if tools.TOOLS[name]["params"][k].get("type") == "number" else v.strip()
+            if v is not None and k in tools.TOOLS[name]["params"]: args[k] = float(v.replace(",", "").rstrip(".")) if tools.TOOLS[name]["params"][k].get("type") == "number" else v.strip().lower() if v.strip().lower() in (tools.TOOLS[name]["params"][k].get("enum") or ()) else v.strip()
         if name == "sum" and not formula(args.get("q", "")) or name == "convert" and not (unit(args["a"]) in U and unit(args["b"]) in U or unit(args["a"]) in HOT and unit(args["b"]) in HOT) or name == "days_to" and not (args["day"].lower() in HOLY or args["day"].lower() == "thanksgiving" or clock.at(args["day"])): continue
+        if name == "project_status" and re.match("how", t, re.I) and not context.named(args.get("project", ""), ("project", "company", "site", "campaign")) and not context.pointed(args.get("project", ""), ("project",)): continue          # "how is bitcoin doing" is no project of his
+        if name == "text_tap" and (re.match(r"(?:me|us|you|them|him|her|it|this|that|these|those|all|every\w*|back|an?|to|for|about|from|(?:the|my)$|(?:the |my )?(?:\w+ing|invoices?|reports?|files?|drafts?|proposals?|quotes?|contracts?|pdfs?|summar\w+|lists?|posts?|address\w*|campaigns?|templates?|settings|leads?|clients?|customers?|accounts?|inbox|list|size|box|field)\b)(?:\b|$)", args.get("who", ""), re.I) or re.match(r"(?:to|from|about|for|is|are|was)\b", args.get("text", ""), re.I)): continue
         if name == "message_write":                       # "tell maya cole i am late": the second word is a name or already the message
             x = re.match(r" ([\w'-]+)(?: know)?([,:]? .{3,})", m["text"]); full = x and f"{args['who']} {x[1]}"
             who, words = (full, x[2]) if x and any(full.lower() == str(c.get("name", "")).lower() for c in store.find("contact", scope="real", limit=5000)) else (args["who"], m["text"]); y = re.match(r"([,:]? (?:that |saying (?:that )?)|[,:] )?\s*(.+)", words)
             if not y[1] and re.match(r"(?:an?|the|my|some|about|to|for|if|whether)\b", y[2], re.I): continue                          # "write Maya a poem" is no message
             args.update(who=who, text=y[2])
-        if name == "time_block": args["minutes"] = clock.minutes(m["length"]) or 60
+        if name == "time_block": args["minutes"] = clock.minutes(m.groupdict().get("length") or "") or 60
         if name == "volume": args["way"] = {"louder": "up", "quieter": "down"}.get(args["way"].lower(), args["way"].lower())
         if name == "day_free" and args.get("day", "day").lower() == "day": args["day"] = "today"
         return name, args

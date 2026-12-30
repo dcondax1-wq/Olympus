@@ -5,7 +5,7 @@ step: {"id", "tool", "args", "need": [step ids], "any": run even if a needed ste
        "status": todo|running|waiting|done|failed|skipped, "out", "why"}
 An input written "$find.items.0.link" is filled with that part of step "find"'s result; "Call {{find.name}}" puts it into a sentence. Changing a plan while it runs: core/plans.py."""
 import calendar, contextlib, datetime as dt, json, pathlib, re, secrets, threading, time
-from . import store, tools
+from . import aloud, store, tools
 
 LIMITS = {"calls": 600, "ai": 40, "usd": 0, "minutes": 15}           # a day: tool calls, AI questions, dollars; minutes for one step
 ID, OPEN, DAYS = re.compile(r"[a-z]+_[0-9a-f]{12,}"), ("queued", "running", "waiting"), ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
@@ -59,7 +59,7 @@ def claim(now, quick=False):
         for m in sorted(reversed(all_), key=lambda m: (-(m.get("front") or 0), m["made"])):                       # what he moved to the front, then the oldest
             if m["night"] and not at_night(now): continue
             if hold and not (m.get("own") and m["made"] > hold["at"]): m["why"] == HELD or _save(m, why=HELD); continue
-            S = {s["id"]: s for s in m["steps"]}; why = ""
+            S = {s["id"]: s for s in m["steps"]}; why, other = "", False
             for s in m["steps"]:
                 if s["status"] == "running" and now - s["since"] > lim["minutes"] * 60: _late(m, s, now)
                 if s["status"] == "waiting" and s.get("signin") and signed(s["signin"]): s.update(status="todo", signin=None, why="")
@@ -71,7 +71,7 @@ def claim(now, quick=False):
                 if s.get("when") and not true(s["when"], outs(m["id"])): s.update(status="skipped", fine=True, ended=now, why=((S.get(s["when"].lstrip("!$").split(".")[0]) or {}).get("out") or {}).get("say") or "Not needed."); continue
                 if s.get("next", 0) > now: why = why or "Trying again soon."; continue
                 ai = (tools.TOOLS.get(s["tool"]) or {}).get("group") == "AI collaboration"
-                if quick and not QUICK(s): continue
+                if quick and not QUICK(s): other = True; continue                                              # it may run, only not by this hand: the job is not waiting
                 mine = spot(s["tool"], fill(s["args"], outs(m["id"])) if s["args"] else {}); busy = next((k for k in mine if k in held), None)
                 if busy: why = why or f"Waiting until \"{held[busy]}\" lets go of {busy.replace(chr(92), '/').rsplit('/', 1)[-1]}."; continue
                 if used["calls"] >= lim["calls"] or (ai and used["ai"] >= lim["ai"]) or (lim["usd"] and ai and used["usd"] + sum(MOST(x["tool"]) for y in all_ for x in y["steps"] if x["status"] == "running") + max(MOST(s["tool"]), 1e-6) > lim["usd"] + 1e-7): why = "Today's limit is reached. It goes on tomorrow, or after you raise the limit."; continue
@@ -81,6 +81,7 @@ def claim(now, quick=False):
                 good = [s["status"] == "done" or bool(s.get("fine")) for s in m["steps"] if not s.get("may") or s["status"] == "done"]; st = "done" if all(good) and good else "partly" if any(good) else "failed"
                 if m.get("plain") and not m.get("answer"): m["answer"] = wrap(m)
                 _save(m, steps=m["steps"], status=st, answer=m.get("answer") or "", why="", ended=now, sure=sure(m) if st != "failed" else "failed"); [_over(m, st) for _over in ENDED]; store.log(m["agent"], f"Mission {'finished' if st == 'done' else 'finished with gaps' if st == 'partly' else 'failed'}: {m['title']}", ref=m["id"], level="info" if st == "done" else "warn")
+            elif other: _save(m, steps=m["steps"])
             elif "running" not in left: _save(m, steps=m["steps"], status="waiting", why=why)
             else: _save(m, steps=m["steps"], why=why)
 
@@ -157,6 +158,7 @@ def hung(now):
 
 
 TWICE = {"task_add"}                                     # these find what they wrote before: running them again changes nothing
+ONCE = {"focus_start", "timer_set", "alarm", "appointment"}          # these write one record and nothing after it: when it is there, the step is done
 def half(s, alone=True):
     """what a step that was cut off had already written and would write a second time, the newest first. A record with a key is found again, never doubled; it is this step's own when it holds the step's words"""
     if s["tool"] in TWICE: return []
@@ -180,7 +182,9 @@ def recover():
                 n += 1; s.update(status="todo", run=None, next=0, tries=s["tries"] - 1, why="The computer stopped in the middle; going on from here.")
                 t = tools.TOOLS.get(s["tool"]) or {}
                 if t.get("level") == "ask" and _open(m, s): s.update(unknown(s["say"] or t["say"])); continue          # his yes was used and the end was never seen
-                if t.get("level") == "write" and (W := half(s, len(hit) == 1)): s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
+                if t.get("level") != "write" or not (W := half(s, len(hit) == 1)): continue
+                if s["tool"] in ONCE and len(W) == 1: s.update(status="done", why="", ended=time.time(), out={"ok": True, "say": f"{name(W[0])[:80]}: already there when the computer stopped.", "items": W}); continue
+                s.update(status="waiting", left=[r["id"] for r in W[:12]], why=f"The computer stopped while this was being written. Already here: {name(W[0])[:80]}" + (f" and {len(W) - 1} more" if len(W) > 1 else "") + ". Keep it, or do it again?", ask={"slot": "half", "choices": [{"id": "keep", "title": "Keep it, it is done"}, {"id": "again", "title": "Do it again"}], "want": ""})
             if hit: _save(m, steps=m["steps"])
         for a in store.find("approval", limit=200, status="yes", mission=None):                                   # the same for one he said yes to outside a mission
             if a.get("spent") and a.get("over") == 0: store.put("approval", {"over": time.time(), "status": "unsure"}, id=a["id"]); tell(f"I cannot tell whether this went through before the computer stopped: {a['say']}. Please look before you ask for it again.", a["id"], a["agent"])
@@ -302,8 +306,9 @@ def live(m, events=40):
         S.append({"id": s["id"], "tool": s["tool"], "words": s.get("say") or t.get("say") or s["tool"], "level": t.get("level", ""), "status": st, "who": s.get("by") or m["agent"], "need": s["need"], "optional": bool(s.get("may")), "since": s.get("since"), "ended": s.get("ended"),
                   "seconds": round(max(0, (s.get("ended") or now) - s["since"]), 1) if s.get("since") and st in ("running", "done", "failed") else None, "tries": s["tries"], "why": s.get("why") or "", "say": (o.get("say") or "").split("\n")[0] if st == "done" else "", "links": L, "waits": a})
         R += [{**x, "step": s["id"], "made": t.get("level") in ("write", "ask")} for x in L if not any((x.get("id"), x.get("path")) == (y.get("id"), y.get("path")) for y in R)] if st == "done" else []
+    end = m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else "")
     return {"id": m["id"], "title": m["title"], "goal": m["goal"], "agent": m["agent"], "status": m["status"], "why": m.get("why") or "", "made": m["made"], "ended": m.get("ended"), "rev": m["rev"], "source": m["source"], "count": {"done": sum(s["status"] == "done" for s in S), "all": len(S)}, "steps": S, "waiting": W,
-            "sure": m.get("sure") or "", "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)], "logged": logged(m["id"]),
+            "sure": m.get("sure") or "", "result": {"say": end, "aloud": aloud.said(end), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)], "logged": logged(m["id"]),
             "can": {"queued": ["pause", "cancel", "edit"], "running": ["pause", "cancel", "edit"], "waiting": ["pause", "cancel", "edit"], "paused": ["resume", "cancel", "edit"], "preview": ["go", "edit"], "partly": ["retry", "undo"], "failed": ["retry", "undo"], "done": ["undo"]}.get(m["status"], [])}
 
 
@@ -350,7 +355,7 @@ def tick(now=None):
         lost, x = 0, t
         while "once" not in s["when"] and lost < 60 and (x := slot(s["when"], x - 61)) and x > s["last"]: lost += 1
         with store.db(): made.append(start(s["title"], s["steps"], s["agent"], key=f"{s['id']}:{int(t)}", night=s.get("night", False), source="schedule", **({"loud": True} if s.get("loud") else {}), late=lost + (now - t > 3600), goal=s.get("goal") or "")); store.put("schedule", {"last": t, **({"on": False} if "once" in s["when"] else {})}, id=s["id"], keep=False)
-        if now - t > 3600: store.log(s["agent"], f"{s['title']}: the computer was off at the set time, so it runs now, once{f' ({lost + 1} set times were missed)' if lost else ''}.", ref=made[-1]["id"])
+        if lost or now - t > 3600: n = lost + (now - t > 3600); store.log(s["agent"], f"{s['title']}: the computer was off at the set time, so it runs now, once{f' ({n} set times were missed)' if n > 1 or lost else ''}.", ref=made[-1]["id"])
     for f in TICKS:
         try: f(now)
         except Exception as e: store.log("jarvis", f"A small check broke off ({f.__name__}): {type(e).__name__}: {e}", level="error")

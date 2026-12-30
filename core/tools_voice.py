@@ -75,7 +75,7 @@ def brief_short(ctx, seconds=30, minutes=0):
 
 # ------------------------------------------------------------------ the draft, read out before his yes
 mark = lambda d: hashlib.sha256(f"{d['id']}\n{d.get('subject') or d['title']}\n{M.body(d)}".encode()).hexdigest()[:16]
-@tool("draft_read", "Read a draft to you word for word, exactly the version you would approve", PLAN, "write", {"draft": T}, hear=[r"read (?:me )?(?P<draft>(?:the|this|that|my) (?:last )?(?:draft|reply|e?-?mail|proposal|post))(?: to me| out(?: loud)?)?(?: (?:before|so) i .+)?$"])
+@tool("draft_read", "Read a draft to you word for word, exactly the version you would approve", PLAN, "write", {"draft": T}, hear=[r"read (?:me )?(?!my (?:e-?)?mail(?: to me| out(?: loud)?)?$)(?P<draft>(?:the|this|that|my) (?:last )?(?:draft|reply|e?-?mail|proposal|post))(?: to me| out(?: loud)?)?(?: (?:before|so) i .+)?$"])
 def draft_read(ctx, draft=""):
     d = M.draft(re.sub("proposal|post|e-?mail|reply", "draft", draft)); text = M.body(d); store.meta("read_out", {"draft": d["id"], "stamp": mark(d), "rev": d["rev"], "at": time.time()})
     return {"say": text, "draft": d["id"], "title": d["title"], "body": text, "version": d["rev"], "stamp": mark(d), "read": True}
@@ -107,6 +107,7 @@ def people(who):
 @tool("name_spell", "Spell a name the way your contacts have it, and correct it in the draft; or tell me the right spelling", MEM, "write", {"who": T, "name": T}, hear=[r"^spell (?P<who>.+?)(?:'s)? name (?:correctly|right|properly|out)$", r"^how (?:do|is) (?:you |i |we )?(?:spell|spelled|write) (?P<who>.+?)(?:'s name)?$", r"^(?:the|their|this|that) (?:client'?s? )?name is spelled (?P<name>[\w .'-]{2,60})$", r"^(?:it|that)(?:'s| is) spelled (?P<name>[\w .'-]{2,60})$"])
 def name_spell(ctx, who="", name=""):
     r = store.get(who) if who.startswith("contact_") else None; L = [r] if r else people(who) if who else [c for x in context.talk()["things"] if x.get("kind") == "contact" and (c := store.get(x["id"]))][:1]
+    if not L and re.fullmatch(r"[A-Za-z'-]{2,40}", who or ""): return {"say": f"{who}: " + "-".join(who.upper()) + "."}
     if not L: raise Refused(f"I have no contact that sounds like {who}." if who else "Whose name? Say it, then how it is spelled.", "bad_input" if who else "which", slot="who", want="name", choices=[], args={"name": name} if name else {})
     if len(L) > 1: raise Refused(f"{n_(len(L), 'person', 'people')} sound the same: " + ", ".join(f"{c['name']} ({c.get('company') or c.get('email') or 'no company'})" for c in L[:5]) + ". Which one?", "which", slot="who", choices=[{"id": c["id"], "kind": "contact", "title": f"{c['name']} ({c.get('company') or c.get('email') or 'no company'})"} for c in L[:6]], args={"name": name} if name else {})
     c, wrong = L[0], []

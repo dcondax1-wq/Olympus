@@ -7,15 +7,16 @@ from .tools import Refused, tool
 PLAN, TEXT, DAY = "Planning", {"type": "string", "maxLength": 300}, 86400
 CLOCK = lambda t: clock.say(t).split(", ")[1]
 _words = lambda s: {w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 2 and w not in ("the", "for", "and", "with", "this", "that", "client", "meeting", "call", "appointment", "next", "today", "tomorrow", "project", "check")}
-which = lambda what, L: {"ok": False, "kind": "which", "say": f"Which {what}: " + ", or ".join(x[1] for x in L[:4]) + "?", "options": [{"id": i, "title": t} for i, t in L]}
+which = lambda what, L: {"ok": False, "kind": "which", "say": f"Which {what}: " + ", or ".join(x[1] for x in L[:4]) + "?", "options": [{"id": i, "title": t} for i, t in L], "choices": [{"id": i, "title": t} for i, t in L]}
 
 
 def person(name):
     """(contact, None) or (None, a question). Two people with one name: the one he had a call, a meeting or a mail with in the last or next two weeks, if that is only one of them; the answer always says the full name"""
+    if str(name).startswith("contact_") and (r := store.get(name)): return r, None                     # picked from a question
     n = (name or "").strip().lower(); L = [c for c in store.find("contact", scope="real", limit=10000) if re.search(rf"\b{re.escape(n)}\b", f"{c.get('name', '')} {c.get('company', '')}".lower())] if n else []
     if len(L) > 1: L = [c for c in L if near(c)] or L
     if not L: raise Refused(f"I know nobody called {name}.", "bad_input")
-    return (L[0], None) if len({c.get("name") for c in L}) == 1 else (None, which("one", [(c["id"], full(c)) for c in L]))
+    return (L[0], None) if len({c.get("name") for c in L}) == 1 else (None, {**which("one", [(c["id"], full(c)) for c in L]), "of": name})
 full = lambda c: c.get("name", "") + (f" ({c['company']})" if c.get("company") else "")
 def near(c):
     now = A._now(); mails = {*c.get("emails", []), c.get("email")} - {None}
@@ -188,6 +189,10 @@ def _fit(T, F, stay=()):
 
 @tool("week_fit", "Fit the open tasks into the free time of the week, as a proposal", PLAN, "write", {"when": TEXT}, hear=[r"fit (?:these|my|the|all)?(?: open)? ?tasks into (?P<when>(?:the|this|next) week|today|tomorrow)", r"plan my week"])
 def week_fit(ctx, when="this week"):
+    if not A._seen():                                                          # no calendar here: his tasks by their days are still worth something
+        L = sorted(_open_tasks(), key=lambda t: _due(t) or 9e12); by = {}; [by.setdefault(f"{dt.date.fromtimestamp(_due(t)):%A}" if _due(t) and _due(t) < time.time() + 7 * 86400 else "later" if _due(t) else "", []).append(t["title"]) for t in L]
+        if not L: raise Refused("There is no open task, and no calendar is read here, so I have nothing to plan with. Say, for example: remind me on Friday to send the invoice.", "not_ready")
+        return {"say": "No calendar is read here, so this is only your tasks: " + "; ".join(f"{d}: {', '.join(x[:4])}" for d, x in by.items() if d) + ("; " if len(by) > 1 and "" in by else "") + (f"without a day: {', '.join(by[''][:5])}. Say a day for one of them, like: move {by[''][0]} to Thursday" if "" in by else "") + ".", "items": L[:20]}
     note = A._need_calendar(); now = A._now(); w = clock.at("next week" if "next" in when else "today" if when == "today" else "tomorrow" if when == "tomorrow" else "rest of the week", now); hi = w.end.timestamp()
     F = [(max(a, w.start.timestamp()), min(b, hi)) for a, b in A.free(15, (w.end.date() - now.date()).days + 1, gap=10) if a < hi]; T = _open_tasks(); B, no = _fit(T, F); have, want = sum(b - a for a, b in F if b > a) / 60, sum(_size(t) or 30 for t in T); L = clock.length
     p = store.put("plan", {"title": f"Week plan {now.date()}", "status": "proposed", "blocks": B, "left": [t["id"] for t in no], "of": "week"}, key=f"week:{w.start.date()}", by=ctx["agent"]); g = sum(b["guess"] for b in B)

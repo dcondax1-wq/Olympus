@@ -1,5 +1,6 @@
 """python3 -m unittest tests.test_core_missions   (missions, restart, limits, schedule)"""
 import datetime as dt, os, tempfile, time, unittest
+from unittest import mock
 os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp(); os.environ["TZ"] = "America/New_York"; getattr(time, "tzset", lambda: None)()
 from core import missions as M, store, tools
 
@@ -32,6 +33,10 @@ class Missions(unittest.TestCase):
     def test_steps_pass_results_on(self):
         m = M.start("Leads", [M.step("find", "x_find"), M.step("use", "x_use", {"link": "$find.items.1.link"}, ["find"])], key="a"); self.assertEqual(m["id"], M.start("Leads", [M.step("find", "x_find")], key="a")["id"]); run()
         self.assertEqual(("done", ["done", "done"]), st(m)); self.assertEqual("used b.example", M.outs(m["id"])["use"]["say"]); run(); self.assertEqual({"find": 1, "use": 1}, N)
+    def test_the_short_hand_does_not_call_a_job_waiting(self):
+        """the hand for short steps finds a long one next: another hand takes it at once, so the job says running, not waiting"""
+        with mock.patch.object(M, "QUICK", lambda s: s["id"] == "a"):
+            m = M.start("Long", [M.step("a", "x_find"), M.step("b", "x_find", need=["a"])]); self.assertTrue(M.work(quick=True)); self.assertIsNone(M.claim(time.time(), quick=True)); self.assertEqual("running", st(m)[0]); run(); self.assertEqual("done", st(m)[0])
     def test_restart_in_the_middle(self):
         m = M.start("Long", [M.step("a", "x_find"), M.step("b", "x_move", {"n": 1}, ["a"]), M.step("c", "x_use", {"link": "x"}, ["b"])]); M.work(); run(); self.assertEqual(("waiting", ["done", "waiting", "todo"]), st(m))
         tools.answer(store.get(m["id"])["steps"][1]["approval"], True); got = M.claim(time.time()); self.assertEqual("b", got[1]["id"])       # power cut here

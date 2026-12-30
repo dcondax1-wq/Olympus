@@ -197,10 +197,10 @@ def settings(**new):
 def on(kind=None): s = settings(); return s["on"] and s["until"] <= time.time() and kind not in s["not"]
 
 
-def line(say, who="Olympus", kind="work", at=None, id=None, answer="", long="", title=""):
+def line(say, who="Olympus", kind="work", at=None, id=None, answer="", long="", title="", wanted=None):
     """one line for his day; long = the whole text, which becomes a note of its own with a link in the line. False: it was there already, or this kind is switched off"""
     at, id = at or time.time(), id or key(who, say, time.time())
-    if kind in KINDS and not on(kind): return False
+    if kind in KINDS and not (on(kind) if wanted is None else kind in wanted): return False
     more = json.dumps({"answer": scrub(answer), "long": scrub(long)[:60000], "title": scrub(title)})
     with table() as c: return c.execute("INSERT OR IGNORE INTO journal VALUES(?,?,?,?,?,?,'waiting',NULL)", (id, at, kind, who, scrub(say), more)).rowcount > 0
 
@@ -324,7 +324,7 @@ def gather():
             if r["gone"] and r["gone"] > cur - 5: found.append(dict(id=key(r["id"], "gone", r["gone"]), at=r["gone"], kind=GROUP[k], who="Olympus", say=f"Removed: {text.oneline(title(d), 160)}"))
     with table() as c:
         seen = {x["id"] for x in found if c.execute("SELECT 1 FROM journal WHERE id=?", (x["id"],)).fetchone()}; found = [x for x in found if x["id"] not in seen]; n = 0
-        many = {}
+        many, W = {}, {k for k in KINDS if on(k)}
         for x in found: many.setdefault((x["who"], x.get("of")), []).append(x)
         for (who, of), L in many.items():
             if of and len(L) > 6:                                        # a night of 40 leads is one line, not 40
@@ -332,7 +332,7 @@ def gather():
                 L = [dict(id=key("many", *(x["id"] for x in L)), at=L[-1]["at"], kind=L[0]["kind"], who=who, say=f"{len(L)} times: {of[0]} {'changed' if of[1] else 'added'}", long="\n".join("- " + x["say"] for x in L), title=f"{len(L)} {of[0]} {'changes' if of[1] else 'added'}")]
             for x in L:
                 x.pop("of", None)
-                if on(x["kind"]): n += line(**x)
+                if x["kind"] in W or x["kind"] not in KINDS and on(x["kind"]): n += line(**x, wanted=W)
                 else: c.execute("INSERT OR IGNORE INTO journal VALUES(?,?,?,?,'','','gone',NULL)", (x["id"], x["at"], x["kind"], who))       # switched off or paused: left out for good
         store.meta("journal.at", max(cur, now))
     return n

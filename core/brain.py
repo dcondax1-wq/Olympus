@@ -2,7 +2,7 @@
 
 ask(question, agent, context) -> {say, sources [{title, url}], route, model, seconds, cost (None = nothing paid), from, ...}
 routes, in this order: "simulation" and "this computer" (his own data, nothing leaves) -> "claude" (the Claude Code command he is signed in to, on his plan)
--> "gpt" (core/tools_gpt.py, when linked) -> "page" (the free key he keeps in JARVIS answers in the page itself: the key never comes here) -> "none", said plainly.
+-> "gpt" (core/tools_gpt.py, when linked) -> "page" (the free key he keeps in JARVIS answers in the page itself: the key never comes here) -> "facts" (Wikipedia, core/tools_world.py) -> "none", said plainly.
 Kept here on purpose: anything private (route "kept") until he sends it himself or changes his setting; an order to trade (route "refused")."""
 import datetime, json, os, pathlib, re, shutil, signal, subprocess, tempfile, threading, time
 from . import store, tools
@@ -136,7 +136,8 @@ def one_model(name, prompt):
 
 phone = None                                                                        # inside the phone's page there is no Claude Code: jarvis/pocket/boot.py puts the free key he saved there here
 def spend():
-    """count one question to an AI against today's cap (a loop can never eat his plan)"""
+    """count one question to an AI against today's cap (a loop can never eat his plan). Every way to an AI comes through here, so "go offline" stops them all here"""
+    if store.meta("offline"): raise Refused("You are working offline, so nothing goes to an AI. Say go online again.", "stopped")
     day, cap = datetime.date.today().isoformat(), store.meta("brain.cap") or CAP
     with store.db():
         u = store.meta("brain.used") or {}; n = (u.get("n", 0) if u.get("day") == day else 0) + 1
@@ -183,4 +184,10 @@ def ask(question, agent="jarvis", context=None):
         if not (img or c.get("data") or PRIVATE.search(q)): PAST[agent] = past[-3:] + [(q, hands(r["say"]), time.time())]
         r["say"] = hands(r["say"], bool(MARKET.search(q)) or bool(img)); return out({**r, "kind": kind, "from": " · ".join(x for x in (label, r["model"], (f"{n} web page{'s' * (n > 1)}" + ("" if r.get("cited", True) else " looked at")) if n else "from what it knows, not checked on the web" if kind == "web" else "") if x)})
     if c.get("page_key") and not img: return out({"route": "page", "say": "", "tried": tried, "from": "Your free key in JARVIS"})
-    return out({"route": "none", "tried": tried, "say": "No AI could answer that one. " + " ".join(tried) + " Your own data, simulations and sums still work without it.", "from": "This computer"})
+    from .tools_quick import lookup, private
+    if not img and not c.get("data") and not private(q):                       # no AI at all: a fact about the world still has an answer, quoted from its page
+        from . import tools_world
+        try: r = tools_world.plain(q)
+        except Refused as e: r = None; tried.append(str(e))
+        if r and r["found"]: return out({**r, "route": "facts", "kind": kind, "tried": tried, "from": f"Wikipedia: {r['page']}"})
+    return out({"route": "none", "tried": tried, "say": "No AI could answer that one. " + " ".join(tried) + " Your own data, simulations and sums still work without it." + (" Or tap to look it up yourself." if (look := lookup(q)) else ""), "sources": look, "from": "This computer"})

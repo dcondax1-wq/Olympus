@@ -36,7 +36,7 @@ def told(H, notes, q=""):
     return {"say": " ".join([say] + ([f"A draft says something else: \"{other[0]['text'][:120]}\"."] if other and other[0]["text"] != top["text"] else []) + ([f"{len(top['copies'])} more cop{'y' if len(top['copies']) == 1 else 'ies'} of the same file."] if top and top["copies"] else []) + notes), "items": H, "groups": {k: [h["id"] for h in v] for k, v in kinds.items()}, "notes": notes}
 
 
-@tool("search", "Search everything here: files, notes, mail, calls, tasks, people", R, "read", FIELDS, hear=[r"^(?:find|search(?: for)?|look (?:for|up)) (?:me )?(?P<q>(?!(?:an?|one|two|half an|\d+) (?:hours?|min(?:ute)?s?)\b|the web\b|online\b|the internet\b|google\b|work\b|more\b|paid\b|leads\b|clients\b|customers\b|prospects\b).+)", r"^show (?:me )?(?P<q>(?:things|mails?|messages|files|everything) .+? (?:sent|wrote|mailed)\b.*)"])
+@tool("search", "Search everything here: files, notes, mail, calls, tasks, people", R, "read", FIELDS, hear=[r"^(?:find|search(?: for)?|look (?:for|up)) (?:me )?(?P<q>(?!me\b|.+ (?:near me|nearby|near here|around here|in my area)[.?!]?$|(?:an?|one|two|half an|\d+)[ -](?:hours?|min(?:ute)?s?)\b|the web\b|online\b|the internet\b|google\b|work\b|more\b|paid\b|leads\b|clients\b|customers\b|prospects\b).+)", r"^show (?:me )?(?P<q>(?:things|mails?|messages|files|everything) .+? (?:sent|wrote|mailed)\b.*)"])
 def search(ctx, q="", **f):
     """from a sentence the filters are read out of the words; a plan or a page may give them one by one"""
     t0 = time.perf_counter(); raw = q; g = {**(S.parse(q) if q and not f else {"q": q}), **{k: v for k, v in f.items() if v not in (None, "")}}
@@ -212,7 +212,7 @@ def search_clean(ctx):
     gone = S.off(); bad = {r["id"] for r in [*store.find("thread", limit=20000), *store.find("file", limit=20000)] if S.hidden(r, gone)}; n = 0
     for w in store.find("saved_search", limit=200):
         if hit := set(w["seen"]) & bad: n += len(hit); store.put("saved_search", {"seen": [i for i in w["seen"] if i not in bad]}, id=w["id"], keep=False)
-    past([{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in past()]); t = context.talk(); context.keep(things=[x for x in t["things"] if x.get("id") not in bad], lists=[[x for x in L if x.get("id") not in bad] for L in t["lists"]])
+    past([{**s, "ids": [i for i in s["ids"] if i not in bad]} for s in past()]); context.forget(*bad)
     for i in bad: store.unlist(i)
     return {"say": f"{_n(len(bad), 'result')} of disconnected places no longer show{'s' * (len(bad) == 1)} up, also not in saved searches." if bad else "Nothing from a disconnected place is left in the search.", "removed": len(bad), "saved": n}
 
