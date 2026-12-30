@@ -169,14 +169,5 @@ def self_state(ctx):
     from . import brain
     c = brain.claude_ready(); L = tools.listing(""); ok = sum(t["state"] == "ready" for t in L); R = [m for m in store.find("mission", limit=200) if m["status"] in missions.OPEN]; f = max((p.stat().st_mtime for p in store.pathlib.Path(__file__).parent.glob("*.py")), default=0) if os.environ.get("OLYMPUS_PHONE") != "1" else 0
     return {"say": (f"My version is from {clock.say(f)}. " if f else "") + f"{ok} of my {len(L)} tools are ready here" + ("; Claude answers" if c is True else "; Claude is not connected on this computer, so I do what I know myself") + (f"; {n_(len(R), 'job')} running" if R else "; nothing is running") + "." + (f" Not working: {', '.join(tools.BROKEN)}." if tools.BROKEN else ""), "ready": ok, "tools": len(L), "claude": c is True}
-@tool("invoice_make", "Write an invoice as a draft: number, day, due day, amount. You send it", "Markets and money", "write", {"who": T, "amount": T, "what": T}, need=["who"])
-def invoice_make(ctx, who, amount="", what=""):
-    from . import tools_money as MO
-    P = context.named(who, ("contact",)); c = context.one("contact", who, "who") if P else None; name = (c or {}).get("company") or (c or {}).get("name") or cap(who)
-    if not amount: raise Refused(f"How much is the invoice for {name}?", "which", slot="amount", want="text", args={"who": who, "what": what})
-    n, cur = MO.cents(amount); d = dt.date.today(); due = d + dt.timedelta(14); no = f"{d:%Y}-{1 + sum(1 for x in store.find('draft', type='invoice', limit=2000) if str(x.get('number', '')).startswith(f'{d:%Y}-')):03d}"; day = lambda x: f"{x:%B} {x.day}, {x.year}"
-    body = f"Invoice {no}\n{day(d)}\n\nFor: {name}" + (f"\n{c['name']}" if c and c.get("company") else "") + f"\n\n{cap(what) or 'Website work'}: {MO.usd(n, cur)}\n\nTotal: {MO.usd(n, cur)}\nPlease pay by {day(due)}.\n\n[your name, address and how to pay]\n"
-    r = store.put("draft", {"type": "invoice", "title": f"Invoice {no} for {name}", "number": no, "cents": n, "currency": cur, "to": (c or {}).get("email", ""), "due": due.isoformat(), "body": body, "status": "draft", "sent": False}, client=(c or {}).get("client", ""), by=ctx["agent"])
-    return {"say": f"Invoice {no} for {name} is a draft: {MO.usd(n, cur)}, due {day(due)}. Put your name and how to pay in the brackets, and send it yourself. Then say: I sent {name} an invoice for {MO.usd(n, cur)}.", "draft": r["id"], "body": body, "items": [r]}
 @tool("web_ask", "Look something up on the web", "Research", "read", {"q": T}, need=["q"])
 def web_ask(ctx, q): return call("ask_anything", {"question": f"Search the web for {q}", "kind": "web"}, ctx["agent"])
