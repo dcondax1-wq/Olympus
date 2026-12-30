@@ -62,6 +62,10 @@ function floatPayout(k, w, h, t, d) { if (!d) return; const f = cl(d.now / d.goa
 function drawPlanner(g, w, h, t, d, big) {
   const I = ink(g); if (!d) return empty(I, w, h, 'Planner', big ? 'Nothing from your Planner on this device yet. Open it once and your next things hang here. They never leave it.' : 'Nothing on this device yet', big);
   if (big) { head(I, w, 'Planner', d.today, true); const L = d.next.slice(0, 5); if (!L.length) { I.text('Nothing waits. The next 7 days are clear.', 18, 78, 17, 'r', .85, 500, 'left', w - 36); } else rows(I, L.map((x) => ({ a: x.just ? `${x.just}: ${x.title}` : x.title, b: x.when })), 18, 48, w - 36, h - 92, t); foot(I, w, h, 'From this phone, never sent'); return; }
+  if (h < 190) {      // a flat screen (a computer): seven days would be seven lines of dust, so the next things hang here in words
+    const L = d.next.slice(0, h < 124 ? 2 : 3), n = d.days[0].n, y0 = h < 124 ? 52 : 58, st = Math.min(30, (h - y0 - 6) / 3); head(I, w, 'Planner', n ? `${n} today` : ''); if (!L.length) { I.text('Nothing in the next 7 days', 15, 64, 15, 'r', .84, 500, 'left', w - 30); return; }
+    L.forEach((x, i) => { const y = y0 + 6 + i * st, W = I.width(x.when, 14, 500); I.text(I.wrap(x.title, w - 44 - W, 15, i ? 500 : 600, 1)[0], 15, y, 15, 'r', i ? .84 : 1, i ? 500 : 600, 'left', w - 44 - W); I.text(x.when, w - 15, y, 14, x.when === 'Late' ? 'b' : 'r', x.when === 'Late' ? 1 : .66, 500, 'right'); if (i < L.length - 1) I.line([15, y + st * .36, w - 15, y + st * .36], 'g', .5, 1); }); return;
+  }
   head(I, w, 'Planner', ''); const top = 44, rh = (h - top - 10) / 7; d.days.forEach((x, i) => { const y = top + i * rh, hot = i === 0; I.line([13, y, w - 13, y], 'g', .5, 1); if (hot) { I.round(9, y + 2.5, w - 18, rh - 5, 4, 'r', .13); I.round(9, y + 2.5, w - 18, rh - 5, 4, 'r', .75, 1); } I.text(x.label, 15, y + rh * .5 + 4.6, 13, 'r', hot ? 1 : .68, hot ? 600 : 500);
     let X = 72; for (let k = 0; k < Math.min(x.n, 5); k++) { I.round(X, y + rh / 2 - 4.5, 9, 9, 2.5, k < x.late ? 'b' : 'r', k < x.late ? 1 : .55); X += 12.5; } if (x.n > 5) I.text(`+${x.n - 5}`, X, y + rh * .5 + 4.4, 12, 'r', .7, 600); });
 }
