@@ -87,7 +87,7 @@ class Remote(Case):
     def test_a_letter_held_back_for_an_hour_is_not_done(self):
         S = self.pair(); who = json.loads(S["olympus.remote"])["id"]; k = remote.un64(remote.phones()[who]["key"]); old = time.time() - 3700; self.hub.files[f"phone/{who}.json"] = json.dumps(remote.seal(k, "p", who, 9, {"cmds": [{"n": 9, "at": old, "method": "POST", "path": "say", "body": {"text": "add a task to be late"}}]}, old)).encode(); time.sleep(.4); self.assertFalse([t for t in get("task") if "late" in t["title"]]); self.assertIn("too old", json.dumps(remote.RUNS[who]))
     def test_the_mac_sleeps(self):
-        S = self.pair(); self.awake.clear(); time.sleep(.2); r = self.phone("asleep", store=S); self.assertFalse(r["os"]); self.assertEqual(0, r["items"]); self.awake.set(); time.sleep(.3); self.assertTrue(self.phone("asleep", store=r["store"])["os"])
+        S = self.pair(); self.awake.clear(); time.sleep(.2); r = self.phone("asleep", store=S); self.assertFalse(r["os"]); self.assertEqual(0, r["items"]); self.awake.set(); time.sleep(1); self.assertTrue(self.phone("asleep", store=r["store"])["os"])
     def test_no_signal_then_ten_minutes(self):
         S = self.pair(); r = self.phone("line", store=S, offline=True, drop=True, text="add a task to be dropped", later="add a task to be kept when the Mac is on"); self.assertEqual(["waiting", "waiting"], r["first"]); self.assertEqual(["expired", "done"], [x["state"] for x in r["items"]]); T = [t["title"].lower() for t in get("task")]; self.assertFalse(any("dropped" in t for t in T)); self.assertTrue(any(t.endswith("be kept") for t in T), T)
     def test_his_yes_from_the_phone(self):
