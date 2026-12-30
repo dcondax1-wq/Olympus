@@ -15,6 +15,8 @@ def vault():
     h = pathlib.Path.home(); p = pathlib.Path(os.environ["OLY_VAULT"]).expanduser() if os.environ.get("OLY_VAULT") else h / "Olympus Notes"
     if p.is_dir(): return p
     if os.environ.get("OLY_VAULT"): return None
+    try: from . import journal; return journal.vault()                   # the Obsidian lane's finder, once it is here: one answer for everyone
+    except (ImportError, AttributeError): pass
     for f in (h / "Library/Application Support/obsidian/obsidian.json", h / "AppData/Roaming/obsidian/obsidian.json"):
         try: L = [pathlib.Path(v["path"]) for v in json.loads(f.read_text("utf-8")).get("vaults", {}).values()]
         except (OSError, ValueError, KeyError, AttributeError, TypeError): continue

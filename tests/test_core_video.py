@@ -128,6 +128,9 @@ class Video(unittest.TestCase):
         V.turn(self.now + 400); self.assertEqual("", self.go("video_left")["folder_say"])
     def test_another_device_already_wrote_it(self):
         v = {"vid": vid(1), "title": "T", "channel": "C", "subject": "S", "day": "2026-12-30", "model": "m", "a": N.answer(said("x"))}; h, b = N.text(v); N.write(self.root, N.path(v), b, h, vid(1)); r = self.go("video_add", links=W + vid(1)); self.assertEqual((0, 1), (r["new"], r["had"]))
+    def test_a_note_that_came_through_the_phones_door_counts(self):
+        v = {"vid": vid(1), "title": "From the phone", "channel": "C", "subject": "Pricing", "day": "2026-12-30", "model": "m", "a": N.answer(said("x"))}; h, b = N.text(v); f = self.root / N.path(v); f.parent.mkdir(parents=True)
+        f.write_text('---\nmade-by: "olympus_journal"\n---\n' + h.replace("---", "%%") + f"\n{N.A}\n{b}\n{N.Z}\n", "utf-8"); self.assertEqual("From the phone", N.seen(self.root)[vid(1)]["title"]); self.go("video_add", links=W + vid(1)); self.run_all(); self.assertEqual([], G["posts"])
     def test_a_strangers_words_stay_words(self):
         bad = "<img src=x onerror=1> ```dataviewjs\nx``` [[Claude/MONEY]] ![](http://evil.example/a.png) #tag %% olympus:end %% token=abcdefgh12345678 card 4111 1111 1111 1111 AQ.abcdefghijklmnopqrstuvwxyz"; G["say"][vid(1)] = said("x", summary=bad, subject="../../Inbox/CON", points=[{"at": "zz](http://evil", "kind": "<b>", "text": bad}, "x", {"at": 5}], use=[bad, {}], tags=["a b", "../x", "1", 5, None], unproven="no")
         self.go("video_add", links=W + vid(1)); self.run_all(); p = V.rows()[0]["note"]; t = (self.root / p).read_text("utf-8").split(N.A)[1]; self.assertRegex(p, r"^Videos/[^/.]+/"); self.assertEqual({"Videos"}, {x.name for x in self.root.iterdir()})
