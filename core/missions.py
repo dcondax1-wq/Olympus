@@ -287,6 +287,7 @@ def tick(now=None):
     return made
 
 
+SOON = []                                                            # seconds until the next thing that must be on time (a timer): f()
 TICKS = []                                                           # small checks of other parts, every 20 seconds: f(now)
 ON = threading.Event()                                               # the runner is on: short missions can be waited for
 def forever(stop: threading.Event, hands=3):
@@ -301,5 +302,5 @@ def forever(stop: threading.Event, hands=3):
         while not stop.is_set():
             try: tick()
             except Exception as e: store.log("jarvis", f"The schedule hit a fault: {type(e).__name__}: {e}", level="error")
-            stop.wait(20)
+            stop.wait(max(.3, min([20, *(f() for f in SOON)])))
     recover(); ON.set(); T = [threading.Thread(target=f, args=a, daemon=True) for f, a in [(hand, ())] * (hands - 1) + [(hand, (True,)), (clock, ())]]; [t.start() for t in T]; return T

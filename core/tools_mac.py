@@ -124,12 +124,12 @@ def browse(url):
     else: raise Refused(here(), "not_ready")
 
 
-@tool("app_open", "Open an app on this computer", "Mac and Olympus", "write", {"app": NAME}, ready=here, need=["app"], hear=[r"^(?:please )?(?:open|launch)(?: up)? (?P<app>[^/\\]+)$"])
-def app_open(ctx, app):
-    L = keep("apps", 300, apps); name = pick(app, L, "app")
-    if MAC and subprocess.run(["/usr/bin/open", "-a", L[name]], capture_output=True, timeout=30).returncode: raise Refused(f"{name} did not open.")
-    if WIN: subprocess.Popen(["explorer.exe", "shell:AppsFolder\\" + L[name]])
-    return {"say": f"Opening {name}.", "app": name}
+def _here(): from .mac import hands; return True if hands.H.on else here()
+@tool("app_open", "Open an app on this computer, or bring it to the front", "Mac and Olympus", "write", {"app": NAME, "role": NAME}, ready=_here, need=["app"], hear=[r"^(?:please )?(?:open|launch)(?: up)? (?P<app>[^/\\]+)$"])
+def app_open(ctx, app, role=""):
+    from . import tools_desk
+    if not WIN: return tools_desk.launch(app, role)
+    L = keep("apps", 300, apps); name = pick(app, L, "app"); subprocess.Popen(["explorer.exe", "shell:AppsFolder\\" + L[name]]); return {"say": f"Opening {name}.", "app": name}
 
 
 @tool("app_list", "List the apps on this computer", "Mac and Olympus", ready=here, hear=[r"(?:what|which|list).{0,12}\bapps\b"])

@@ -45,6 +45,7 @@ def post(path, b):
     if agent not in AGENTS: raise tools.Refused("There is no such agent.", "bad_input")
     if path == "say":
         if isinstance(b.get("tab"), dict): store.meta("tab", {k: str(b["tab"].get(k) or "")[:200] for k in ("title", "path")})     # the page he looks at: only its name
+        if isinstance(b.get("given"), dict): context.given(b["given"])                       # what he marked, pasted or dropped with it; never saved
         return say(agent, str(b.get("text", "")))
     if path == "run": tools.asked(b.get("tool"), b.get("args")); return tools.call(b.get("tool"), b.get("args"), agent)
     if path == "sync": return sync.take(b.get("take"))

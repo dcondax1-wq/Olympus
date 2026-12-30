@@ -191,6 +191,7 @@ def window(t, now=None):
 def parse(text):
     """the filters inside a sentence -> the inputs of search()"""
     t, f = " ".join(text.lower().replace("’", "'").split()).strip(" .!?"), {}; t = re.sub(r"^(?:please )?(?:find|search(?: for)?|show(?: me)?|look (?:for|up)|get|list|only search|search only)\b ?(?:me )?", "", t)
+    if window(t) and (m := re.search(r"\b(?:that |which )?(?:(?:i|we) )?(?:last )?(?:revised|changed|edited|updated|modified|saved|touched|worked on)\b(?! (?:to|by|the|a|in the)\b)", t)): t = " ".join((t[:m.start()] + " " + t[m.end():]).split())               # "revised last Tuesday" is about the day
     if w := window(t): f["since"], f["until"] = w; t = re.sub(r"\b(?:from|on|in|of|since|dated?)? ?(?:(?:last|this|past|on)? ?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:this|last|past) (?:\d+ )?(?:week|month|year|day)s?|yesterday|today)\b", " ", t)
     if re.search(r"^(?:the |my |an? |all |any )*(?:[\w-]+ ){0,2}(?:screenshots?|images?|pictures?|photos?)(?=$| (?:with|of|from|in|on|that|showing|where|about|taken|named|called)\b)", t):
         c = re.search(rf"\b({COLORS})\b", t); f["image"] = (c[1] if c else "").replace("gray", "grey"); f["kind"] = "file"; t = re.sub(rf"\b(?:screenshots?|images?|pictures?|photos?|with|{COLORS}|header|top|bar|banner)\b", " ", t)

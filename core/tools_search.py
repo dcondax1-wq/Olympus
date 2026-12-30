@@ -126,8 +126,8 @@ def original(ctx, what=""):
 def versions(ctx, q=""):
     H, _, _ = run({"q": " ".join(S.terms(q)) or q, "kind": "file"}, note=False, limit=100); W = S.terms(q); H = [h for h in H if all(S.stem(w) in h["title"].lower() for w in W)] or H
     if not H: raise Refused(f"No file like \"{q}\" is in your approved folders.", "bad_input")
-    names = [h["title"] for h in H]; H.sort(key=lambda h: -h["at"]); L = [{**h, "title": h["title"] + (f" (in {pathlib.Path(h['path']).parent.name})" if names.count(h["title"]) > 1 else ""), "earlier": len([x for x in store.history(h["id"]) if x["data"].get("same") != h["same"]])} for h in H]
-    return {"say": f"{_n(len(L), 'different version')} of {q}: " + "; ".join(f"{h['title']}, {h['day']}" + (f", {_n(len(h['copies']), 'copy', 'copies')}" if h["copies"] else "") for h in L[:5]) + ".", "items": L}
+    names = [h["title"] for h in H]; H.sort(key=lambda h: -h["at"]); L = [{**h, "title": h["title"] + (f" (in {pathlib.Path(h['path']).parent.name})" if names.count(h["title"]) > 1 else ""), "backup": bool(re.search(r"\b(?:backup|back-up|copy|bak|old)\b", h["path"].rsplit("/", 1)[-1].rsplit("\\", 1)[-1] + " " + pathlib.Path(h["path"]).parent.name, re.I)), "earlier": len([x for x in store.history(h["id"]) if x["data"].get("same") != h["same"]])} for h in H]
+    return {"say": f"{_n(len(L), 'different version')} of {q}: " + "; ".join(f"{h['title']}, {h['day']}" + (f", {_n(len(h['copies']), 'copy', 'copies')}" if h["copies"] else "") for h in L[:5]) + "." + (f" The newest by date is a backup; the working copy is {w['title']}, {w['day']}." if L[0]["backup"] and (w := next((h for h in L if not h["backup"]), None)) else ""), "items": L}
 
 
 @tool("version_before", "The version before the last change", R, "read", {"what": T}, hear=[r"^(?:find|show|open)(?: me)? the version before (?:the |my )?last change(?: (?:of|to|in) (?P<what>.+?))?[.?]?$"])
