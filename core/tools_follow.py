@@ -78,7 +78,7 @@ def swapped(q, x):
 
 def filled(did, q, x, p=""):
     """the sentence before with x where the tool found its own word: "What time is it in Lisbon?" and "Tokyo"; only when the same tool still reads it that way"""
-    if not did or len(x.split()) > 9: return None
+    if not did or len(x.split()) > 9 or re.match(r"(?:i|we|you|he|she|they|it|that|there|please|do|don't|let|never|not)\b(?! [\w' -]+'s\b)", x, re.I) and did["tool"] != "note_write": return None
     q = bare(q); V = [v for v in did["args"].values() if isinstance(v, str) and len(v) > 1 and re.search(rf"(?<!\w){re.escape(v)}(?!\w)", q, re.I)]; p = (p or "").strip().lower(); near = {"to": "(?:to|into|in|until)", "in": "(?:in|into|to)", "until": "(?:until|to|till)"}.get(p, p)
     if p: V = sorted(V, key=lambda v: not re.search(rf"\b{near} (?:my |the )?{re.escape(v)}(?!\w)", q, re.I))
     for v in V:
@@ -176,7 +176,7 @@ def meant(agent, text):
         if MORE.match(t) and a["ai"] and not asked and not low.startswith("read"): return "ai", f"Go on from this answer: say what else matters, without repeating it. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
         if MORE.match(t) and not asked and (b := next((x for x in L if x["ok"] and x["did"]), None)): return ("all", b["say"]) if len(aloud.said(b["say"])) < len(b["say"]) - 20 else ("tell", "That is all I have on it.")
         if m := LANG.match(t): return "ai", f"Say this in {m['l'].title()}, nothing else: \"{a['say']}\"", ""
-        if PLAIN.match(t): return "ai", f"Explain this answer in plain, simple words, in two or three sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
+        if PLAIN.match(t) and (did or a["ai"]): return "ai", f"Explain this answer in plain, simple words, in two or three sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", a["say"]
         if EXAMPLE.match(t): return "ai", f"Give one concrete example for this. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", ""
         if WHY.match(t) and not a["ok"] and not a["ai"]: return "tell", a["say"]
         if WHY.match(t) and not asked and a["ai"] and re.match(r"^(?:and |but )?(?:why(?: (?:that|this|so|is that))?|how come)$", t, re.I): return "ai", f"Why is that? Say the reason in one or two sentences. The question was: \"{a['q']}\". The answer was: \"{a['say']}\"", ""
