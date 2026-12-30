@@ -25,6 +25,7 @@ def pack():
     b = io.BytesIO(); z = zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED, compresslevel=9); L = wanted(); stamp = lambda n: zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0))
     for n in L: i = stamp(n); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, (ROOT / n).read_bytes())
     tz = next(iter(sorted((ROOT / "tools/pocket").glob("tzdata-*.whl"))), None)
+    if not tz: sys.exit("[STOP] tools/pocket/tzdata-*.whl is not in this checkout: without it the phone knows no time zones (git sparse-checkout add tools/pocket)")
     if tz:
         with zipfile.ZipFile(tz) as w: [z.writestr((lambda i: (setattr(i, "compress_type", zipfile.ZIP_DEFLATED), i)[1])(stamp(n)), w.read(n)) for n in sorted(w.namelist()) if n.startswith("tzdata/")]
     z.close(); return b.getvalue(), L
