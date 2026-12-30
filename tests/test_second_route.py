@@ -324,9 +324,15 @@ def day_check(H, key, day, label, keys_route=None, cfg_extra=None, qty_fn=None):
             want = kind_reason(u["exit_kind"])
             usd = float(u.get("pnl_usd") if u.get("pnl_usd") is not None else u.get("pnl"))
             pnl_want = round(usd * int(q_want) / int(u["qty"]), 2)
-            okX = x is not None and x["reason"] == want and abs(float(x.get("pnl") or 0) - pnl_want) <= max(0.05, 0.03 * int(q_want))
+            real = None
+            if x is not None and x.get("pnl_basis") == "fills":       # booked at the account's own fills (2026-12-29): exactly the broker's $, and that within 5 points of the research
+                from tests.test_combo_50k import broker_usd
+                real = broker_usd(b, et_)
+                okX = x["reason"] == want and abs(float(x.get("pnl") or 0) - real) <= 0.02 and abs(real - pnl_want) <= 10 * int(q_want)
+            else:
+                okX = x is not None and x["reason"] == want and abs(float(x.get("pnl") or 0) - pnl_want) <= max(0.05, 0.03 * int(q_want))
             check(f"{label}: {key} {hm(et_)} exit {want} routed with the research $ ({pnl_want:+,.2f})", okX,
-                  (x and {k: x.get(k) for k in ("t", "reason", "pnl", "pnl_est", "pnl_model")}, u))
+                  (x and {k: x.get(k) for k in ("t", "reason", "pnl", "pnl_est", "pnl_model", "pnl_basis")}, real, u))
             if want == "BE":
                 be = tick_px(float(u["entry"]) + d * 1.25, d)
                 check(f"{label}: {key} {hm(et_)} breakeven move routed (stop -> {be:,.2f})",
