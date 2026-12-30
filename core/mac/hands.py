@@ -166,6 +166,6 @@ def coreaudio(to=None):
 
 
 H = Mac()
-def ready(): return True if H.on else "This works on your Mac, not on this computer."
+def ready(): return True if H.on else f"This works on your Mac, not on this {'phone' if os.environ.get('OLYMPUS_PHONE') else 'computer'}."
 def frame(w): return (w["x"], w["y"], w["w"], w["h"])
 def png(b): return base64.b64encode(b).decode()

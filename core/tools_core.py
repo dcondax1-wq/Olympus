@@ -167,6 +167,8 @@ def morning_brief(ctx, hours=16):
     said = lambda m: next((s["why"] for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]), ""); far = lambda m: f"{sum(s['status'] == 'done' for s in m['steps'])} of {len(m['steps'])} steps done"
     part("Stuck or missing", [(f"{m['title']}: {s['why']}", to(m, step=s["id"], state=s["status"])) for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]], "bad")
     part("Not finished yet", [(f"{m['title']}: {far(m)}, {'paused' if m['status'] == 'paused' else 'it goes on by itself'}" + next((f". {s['why']}" for s in m["steps"] if s["status"] in ("todo", "running") and s.get("why")), ""), to(m)) for m in M if m["status"] in GOING and not (m["status"] == "waiting" and said(m))], "open")
+    from .tools_quick import birthdays_soon
+    part("Birthdays", birthdays_soon())
     part("Done", [(m["title"], to(m)) for m in M if m["status"] == "done"], "done")
     part("Found", [(f"{o['title']}: {o.get('pay', 'pay not stated')}. {o.get('link', '')}", to(o)) for o in store.find("opportunity", scope="real", limit=5) if o["at"] > since])
     part("Drafts to read", [(f"{d.get('title') or d.get('subject')}", to(d)) for d in store.find("draft", scope="real", limit=10) if d["at"] > since])

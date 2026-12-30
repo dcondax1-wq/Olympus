@@ -33,13 +33,23 @@ def _date(s, today):
                   (rf"\b(?:(next|this|last|on) )?({'|'.join(DAYS)})\b", lambda m: _weekday(m[1], DAYS.index(m[2]), today)),
                   (rf"\b({_M}) (\d{{1,2}})(?:st|nd|rd|th)?(?:,? (\d{{4}}))?\b", lambda m: _month(m[1], m[2], m[3], today)), (rf"\b(\d{{1,2}})(?:st|nd|rd|th)? (?:of )?({_M})(?: (\d{{4}}))?\b", lambda m: _month(m[2], m[1], m[3], today)),
                   (r"\b(?:(next|this|the|on the|last) )weekend\b", lambda m: (d := today - dt.timedelta(today.weekday()) + dt.timedelta(5 + {"next": 7, "last": -7}.get(m[1], 0)), d + dt.timedelta(1))), (r"\b(?:the )?end of (?:the |this )?(week|month|quarter|year)\b", lambda m: _end(m[1], today)), (r"\b(next|this|last) year\b", lambda m: (dt.date(today.year + {"next": 1, "this": 0, "last": -1}[m[1]], 1, 1), dt.date(today.year + {"next": 1, "this": 0, "last": -1}[m[1]], 12, 31))),
-                  (rf"\b(by|before|until|till|in|since|during|(?:the )?end of|(?:the )?beginning of) ({'|'.join(MONTHS)})(?: (\d{{4}}))?\b(?! ?\d)", lambda m: _in_month(m[1], m[2], m[3], today))):
+                  (rf"\b(by|before|until|till|in|since|during|(?:the )?end of|(?:the )?beginning of) ({'|'.join(MONTHS)})(?: (\d{{4}}))?\b(?! ?\d)", lambda m: _in_month(m[1], m[2], m[3], today)),
+                  (r"(?:\b(?:on|by|before|until|till|due|from) the (?=\w)|^\s*(?:the )?(?=\d))(\d{1,2}(?=st|nd|rd|th)|first|fifteenth|twentieth)(?:st|nd|rd|th)?\b(?: of (?:the|this|every|each) month)?(?=\s*(?:$|[,.|]|(?:at|to|in the|and)\b))", lambda m: _nth(int({"first": 1, "fifteenth": 15, "twentieth": 20}.get(m[1], m[1])), today))):
         if m := re.search(rx, s):
             try: return f(m), m
             except ValueError: return None, m
     return None, None
 
 
+def _nth(d, t):
+    """ "on the 15th": the next one there is; the 31st waits for a month that has it"""
+    if not 1 <= d <= 31: raise ValueError(d)
+    a = t.replace(day=1)
+    while True:
+        try: x = a.replace(day=d)
+        except ValueError: x = None
+        if x and x >= t: return x
+        a = (a + dt.timedelta(32)).replace(day=1)
 def _span(which, what, t):
     if what == "week": a = t - dt.timedelta(t.weekday()) + dt.timedelta({"next": 7, "this": 0, "last": -7}[which]); return a, a + dt.timedelta(6)
     k = t.year * 12 + t.month - 1 + {"next": 1, "this": 0, "last": -1}[which]; a, b = dt.date(k // 12, k % 12 + 1, 1), dt.date((k + 1) // 12, (k + 1) % 12 + 1, 1); return a, b - dt.timedelta(1)

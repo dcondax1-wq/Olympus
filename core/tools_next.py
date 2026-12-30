@@ -71,6 +71,7 @@ def site_look(ctx, client=""):
 # ------------------------------------------------------------------ time
 @tool("time_block", "Keep a free hour for something: find it, prepare it, you add it with one tap", PLAN, "write", {"title": T, "minutes": {"type": "integer", "minimum": 10, "maximum": 480}, "day": T}, need=["title"], hear=[r"^block (?:off )?(?:some |a )?(?:time|(?P<minutes>\d+)[- ]min(?:ute)?s?)(?: off)? (?:for|to work on|on|to) (?P<title>.+?)(?: (?P<day>today|tomorrow|this week|next week|on \w+day|\w+day))?$"])
 def time_block(ctx, title, minutes=60, day=""):
+    if not A._seen(): raise Refused("No calendar is read here, so I do not know when you are free. Say the time yourself, like: schedule the gym tomorrow at 7 am.", "not_ready")
     A._need_calendar(); title = re.sub(r"^(?:the|my) ", "", title); title = title[0].upper() + title[1:]; w = clock.at(day, A._now()) if day else None; lo, hi = (w.start.timestamp(), (w.end or w.start + dt.timedelta(1)).timestamp()) if w else (0, 9e15); n = max(7, round((hi - time.time()) / 86400) + 2) if w else 7; cut = lambda m: [(max(a, lo), min(b, hi)) for a, b in A.free(m, n) if min(b, hi) - max(a, lo) >= m * 60]; F = cut(minutes)
     if not F: G = max(((b - a) / 60, a) for a, b in cut(15)) if cut(15) else None; return {"say": f"There is no free {clock.length(minutes)} {day or 'in the next 7 days'}, so I prepared nothing." + (f" The longest gap is {clock.length(G[0])}, {clock.say(G[1])}." if G else ""), "free": [], "none": True}
     from .tools_prefer import pick

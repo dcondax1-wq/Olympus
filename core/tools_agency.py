@@ -2,7 +2,7 @@
 import re, time
 from agency import bot as B, focus as F
 from agency.os import leads, mail, run
-from . import store
+from . import context, store, tools
 from .tools import Refused, call, tool
 
 T, INT = {"type": "string"}, {"type": "integer"}; DAILY = "agency_day"; s = lambda n, w, many=None: f"{n} {w if n == 1 else many or w + 's'}"
@@ -95,6 +95,8 @@ def mail_queue(ctx): q = mail.queue(); n = sum(d["status"] == "ready" for d in q
 
 @tool("mail_write", "Write or change the email draft for a business", "Agency", "write", {"lead": T, "subject": {**T, "maxLength": 120}, "text": {**T, "maxLength": 3000}}, need=["lead"], hear=[r"^(?:write|draft) (?:an |the )?e?-?mail (?:to|for) (?P<lead>.+)"])
 def mail_write(ctx, lead, subject="", text=""):
+    m = re.match(r"(.+?) (?:about|on|regarding|that|saying) (.+)", lead.strip(" .")); L = context.named((m[1] if m else lead).strip(" ."), ("contact",)); same = context.named((m[1] if m else lead).strip(" ."), ("lead",))
+    if L and not same: return tools.call("message_write", {"who": m[1] if m else lead, "way": "email", "text": text or (f"I am writing to you about {m[2]}" if m else "I wanted to get in touch with you")}, ctx["agent"], ctx["mission"], ctx["step"])
     x = pick("lead", lead); step = next((k for k in mail.STEPS[::-1] if any(d["step"] == k for d in store.linked(x["id"], "for", "draft") if d.get("step"))), "first")
     try: d = mail.write(x["id"], step, subject or None, text or None, by="owner" if ctx["agent"] == "owner" else leads.WHO)
     except mail.Held as e: raise Refused(f"No email is written: {e}.", "not_ready")
