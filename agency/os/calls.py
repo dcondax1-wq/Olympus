@@ -115,7 +115,7 @@ def save(note, start="", tz="", way="in", outcome="", minutes=None, phone="", em
     lead = next((x for x in store.linked(firm["id"], "for", "lead")), None) if firm else None
     with store.db():
         key = f"{slug}:{start}" if firm else f"?{digits(phone)}:{start}"; old = next(iter(find(scope, key=key)), None)
-        if old and "src" in old: return {**detail(old["id"]), "again": True}
+        if old and "src" in store.get(old["id"]): return {**detail(old["id"]), "again": True}
         call = store.put("call", {"company": firm["id"] if firm else "", "contact": c["id"] if c else "", "lead": lead["id"] if lead else "", "start": start, "tz": tz, "minutes": minutes, "way": way, "phone": phone or (c or {}).get("phone", ""),
                                   "outcome": outcome or ("missed" if way == "missed" else "discovery"), "note": note, "maybe": found["maybe"], "recording": "off", "status": "open", **got}, key=key, scope=scope, client=slug, source=source, by="edith")
         for x in (firm, c, lead):

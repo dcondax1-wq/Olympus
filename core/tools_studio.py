@@ -23,8 +23,8 @@ def call_save(ctx, note, **k):
 def call_read(ctx, note, start="", tz="", phone="", email="", person="", scope="real"): return {"say": "This is what I read. Nothing is saved yet.", "read": calls.extract(note, start or calls.now().isoformat(), tz), "match": calls.match(phone, email, person, scope)}
 @t("call_correct", "Correct what was read out of a call", "write", {"id": S, "facts": O, "promises": L, "open": L, "next": S, "due": S, "outcome": S, "contact": S, "minutes": {"type": "integer", "minimum": 0, "maximum": 600}}, ["id"])
 def call_correct(ctx, id, **k): return {"say": "Saved. The original note is unchanged.", **calls.correct(id, **k)}
-@t("call_brief", "Prepare for a call with a company", params={"company": S}, need=["company"])
-def call_brief(ctx, company): r = calls.briefing(company); return {"say": f"Ask: {' '.join(r['ask']) or 'nothing is open.'}", **r}
+@t("call_prep", "Prepare for a call with a company", params={"company": S}, need=["company"])
+def call_prep(ctx, company): r = calls.briefing(company); return {"say": f"Ask: {' '.join(r['ask']) or 'nothing is open.'}", **r}
 @t("call_questions", "What callers keep asking", params=SCOPE, hear=[r"what do (?:people|callers|customers) keep asking"])
 def call_questions(ctx, scope="real"): r = calls.questions(scope); return {"say": f"Asked most: {r[0]['question']} {r[0]['times']} of {r[0]['of']}." if r else "No question has come up yet.", "rows": r}
 @t("contact_match", "Who has this phone number or email", params={"phone": S, "email": S, "person": S, **SCOPE})
@@ -90,3 +90,7 @@ def inquiry_add(ctx, site, form, fields):
 def project_papers(ctx, client, scope="real"): r = studio.papers(client, scope); return {"say": f"{many(len(r['drafts']), 'draft')} and one invoice draft. Nothing was sent.", **r}
 @t("studio_sample", "Load the invented clients, to try the call log and the studio", "write", hear=[r"load (?:the )?(?:sample|example|practice) (?:clients?|agency|studio)"])
 def studio_sample(ctx): r = studio.sample(); return {"say": f"Two invented clients are in, with {many(len(r['changes']), 'change')} to decide. They never count as real.", **r}
+@t("edith_leads", "The leads, real or invented, the strongest first", params={**SCOPE, "rejected": {"type": "boolean"}})
+def edith_leads(ctx, scope="real", rejected=False):
+    from agency.os import leads; r = leads.board(scope, rejected)
+    return {"say": many(len(r), "lead") + ".", "rows": [{k: x.get(k) for k in ("id", "name", "type", "stage", "town", "need", "why", "reason", "score")} for x in r[:300]]}
