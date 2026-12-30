@@ -74,7 +74,7 @@ class Case(unittest.TestCase):
         while i < n and missions.work(): i += 1
         return i
     def ok(self, r, *words):
-        self.assertTrue(r.get("ok"), r); [self.assertIn(w.lower(), json.dumps(r, default=str, ensure_ascii=False).lower()) for w in words]; return r
+        self.assertTrue(r.get("ok"), r); [self.assertIn(w.lower(), json.dumps(r, default=str, ensure_ascii=False).lower() + str(r.get("say")).lower()) for w in words]; return r
 
 
 def ai(answer, case=None):
