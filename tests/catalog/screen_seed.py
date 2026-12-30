@@ -44,6 +44,11 @@ def costs():
     S = lambda i, say, tool, **out: {**missions.step(i, tool, {}, say=say), "state": "done", "tries": 1, "out": {"say": "Done.", **out}}
     P("mission", {"title": "Rewrite the service page", "status": "done", "agent": "edith", "goal": "", "answer": "", "steps": [S("a", "Ask GPT for a review", "gpt_ask", model="gpt-5.5", usage={"input_tokens": 4200, "output_tokens": 900}, cost=0.0321, route="api"), S("b", "Second look", "gpt_ask", model="a new model", usage={"input_tokens": 1800, "output_tokens": 300}, route="api")]}, key="cost 1")
     P("mission", {"title": "Compare three rivals", "status": "done", "agent": "edith", "goal": "", "answer": "", "steps": [S("a", "Claude reads the pages", "ask_anything", model="Claude", usage={"input_tokens": 9000, "output_tokens": 1200}, route="claude")]}, key="cost 2"); return True
+def older(days):
+    """everything so far happened some days ago"""
+    with store.db() as c:
+        for q in ("UPDATE records SET made=made-?, at=at-?", "UPDATE revisions SET at=at-?"): c.execute(q, (days * 86400,) * q.count("?"))
+    return True
 def trades(stale=False):
     """one invented paper day: a signal, two fills, the way out; two bots on NQ, one on ES"""
     from friday import journal as J, venues

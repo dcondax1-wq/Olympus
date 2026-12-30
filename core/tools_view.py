@@ -120,6 +120,11 @@ DATES = re.compile(r"(?:^|\.)(?:due|when|start|end|date|until|at|ends|launch|dea
 def shown(v):
     if isinstance(v, str) and plans.ISO.match(v): d = dt.datetime.fromisoformat(v); return store.nice(d, "%a %b %d") if len(v) == 10 else store.nice(d, "%a %b %d, %I:%M %p")
     return "nothing" if v in (None, "", [], {}) else ", ".join(map(str, v))[:120] if isinstance(v, list) else str(v)[:120]
+def both(a, b, n=160):
+    """an old and a new text, cut around the first place where they differ: in a long mail the changed words are what he must see"""
+    if not (isinstance(a, str) and isinstance(b, str)) or max(len(a), len(b)) <= 120: return shown(a), shown(b)
+    i = next((k for k, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b))); s = 0 if i < 60 else a.rfind(" ", 0, i - 50) + 1
+    cut = lambda t: ("... " if s else "") + (t[s:s + n].rsplit(" ", 1)[0] + " ..." if len(t) > s + n else t[s:]); return cut(a), cut(b)
 def last_time(now=None):
     """when his last session ended: his newest command before a break of half an hour"""
     now = now or time.time(); C = sorted((c["made"] for c in store.find("chat", limit=300)), reverse=True); a = now
@@ -314,7 +319,7 @@ def yes_of(d):
     """what he said yes to, if ever, and what was changed after it"""
     a = next((x for x in store.find("approval", limit=400) if x["status"] == "yes" and d["id"] in map(str, (x.get("args") or {}).values())), None); at = a and a.get("answered"); H = store.history(d["id"]); y = next((h for h in H if at and h["at"] <= at < (H[H.index(h) + 1]["at"] if H.index(h) + 1 < len(H) else d["at"])), None) if at else next((h for h in reversed(H) if h["data"].get("status") == "approved"), None)
     if not a and not y and d.get("status") != "approved": return None
-    was = (y or {}).get("data") or d; D = [x for x in diff({k: was.get(k) for k in SAME}, {k: d.get(k) for k in SAME})]; return {"at": at or (y or d)["at"], "good": not D and d.get("status") not in ("stale",), "edits": [{"field": x["field"].split(".")[0], "was": shown(x["was"]), "now": shown(x["now"])} for x in D[:8]]}
+    was = (y or {}).get("data") or d; D = [x for x in diff({k: was.get(k) for k in SAME}, {k: d.get(k) for k in SAME})]; return {"at": at or (y or d)["at"], "good": not D and d.get("status") not in ("stale",), "edits": [{"field": x["field"].split(".")[0], **dict(zip(("was", "now"), both(x["was"], x["now"])))} for x in D[:8]]}
 def card_of(d):
     L = store.get(d.get("lead") or ""); th = store.get(d.get("thread") or ""); why = []; text = d.get("body") or d.get("text") or ""
     for i in d.get("evidence") or d.get("facts") or []:

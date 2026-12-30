@@ -62,7 +62,12 @@ def task_list(ctx):
 
 
 @tool("recall", "Search everything saved here", "Missions and memory", "read", {"q": TEXT, "kind": TEXT}, need=["q"], hear=[r"^(?:what do you (?:know|remember) about|do you remember) (?P<q>.+?)$"])
-def recall(ctx, q, kind=None): R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; return {"say": f"{len(R)} found." if R else f"Nothing saved about {q}.", "items": R}
+def recall(ctx, q, kind=None):
+    """what he told him first, then the papers; the answer says it, it does not count it"""
+    R = [r for r in store.find(kind, q, limit=60) if r["kind"] not in ("chat", "approval", "mission", "talk") and not (r["kind"] == "memory" and (r.get("state") == "old" or (r.get("until") or "9") < iso(dt.datetime.now())))][:30]; R.sort(key=lambda r: r["kind"] != "memory"); M = [r for r in R if r["kind"] == "memory"]; X = [r for r in R if r["kind"] != "memory"]
+    say = " ".join(m["text"].rstrip(".") + "." for m in M[:3]) + (f" {len(M) - 3} more in my memory." if len(M) > 3 else "")
+    if X: many = f"thing{'s' * (len(X) != 1)}"; say += f" And {len(X)} other {many} about {q}." if M else f"I have {len(X)} {many} about {q}, newest first."
+    return {"say": say or f"Nothing saved about {q}.", "items": R}
 
 
 @tool("record_edit", "Change a saved record", "Missions and memory", "write", {**ID, "fields": {"type": "object"}}, need=["id", "fields"])
