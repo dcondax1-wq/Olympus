@@ -148,7 +148,7 @@ class Tools(unittest.TestCase):
     def test_the_whole_round(self):
         tools.load(); self.assertGreater(self.call("friday_check")["read"]["events"], 400); h = self.call("friday_check"); self.assertEqual(h["new"], 0); self.assertTrue(h["open"]); self.assertEqual(h["off"]["keepalive"], True)
         i = next(r for r in h["open"] if "strategy's result" in r["title"]); d = self.call("friday_incident", id=i["id"]); self.assertTrue(d["evidence"] and d["alike"] and d["incident"]["patch"] and d["experiments"])
-        self.assertEqual(self.call("friday_trace", acct="Zlarior 50K", decision="MACD@1797930600")["wrong"]["layer"], "accounting"); self.assertTrue(self.call("friday_brief")["items"]); self.assertGreater(self.call("friday_account", acct="Zlarior 50K")["trades"], 5)
+        self.assertEqual(self.call("friday_trace", acct="Zlarior 50K", decision="MACD@1797930600")["wrong"]["layer"], "accounting"); self.assertTrue(all(x["title"] and x["state"] and x["evidence"] for x in self.call("friday_brief")["items"])); self.assertGreater(self.call("friday_account", acct="Zlarior 50K")["trades"], 5)
         for n, a in (("friday_replay", {"day": "never"}), ("friday_account", {"acct": "nobody"}), ("friday_trace", {"acct": "z50k", "decision": "x@1"}), ("friday_incident", {"id": "nope"})): r = self.call(n, **a); self.assertFalse(r["ok"]); self.assertEqual(r["kind"], "bad_input")
         self.assertTrue(self.call("friday_close", id=i["id"], why="sample")["ok"]); self.assertNotIn(i["id"], [r["id"] for r in self.call("friday_check")["open"]]); store.undo(i["id"])
 

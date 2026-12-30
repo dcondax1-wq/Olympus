@@ -127,7 +127,7 @@ def friday_experiments(ctx):
 @tool("friday_brief", "The trading part of the morning report", G, ready=_ready, hear=[r"^trading (?:report|brief)"])
 def friday_brief(ctx):
     h = friday_health(ctx); when = _f()["venues"].when; E = [r for r in store.find("experiment", scope="real") if r["verdict"] == "accepted"]
-    return {"say": h["say"] + f" The newest record is from {when(h['read']['last'])}." + (" Trading is off, keep-alive only." if h["off"] else ""), "items": [{"title": r["title"], "state": r["next"] or r["status"], "id": r["id"]} for r in h["open"]] + [{"title": f"Experiment {r['title']}", "state": f"{r['verdict']}, {r['why']}", "id": r["id"]} for r in E], "level": h["level"]}
+    return {"say": h["say"] + f" The newest record is from {when(h['read']['last'])}." + (" Trading is off, keep-alive only." if h["off"] else ""), "items": [{"title": r["title"], "state": r["next"] or r["status"], "evidence": r["say"], "id": r["id"]} for r in h["open"]] + [{"title": f"Experiment {r['title']}", "state": f"{r['verdict']}, {r['why']}", "evidence": f"{r['cases']} cases on record", "id": r["id"]} for r in E], "level": h["level"]}
 
 
 @tool("friday_map", "What every bot really is and where its numbers come from", G, ready=_ready, hear=[r"^(?:show )?(?:the )?(?:trading )?system map", r"^which bots do (?:i|we) have"])
