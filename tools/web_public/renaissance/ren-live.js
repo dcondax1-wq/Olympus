@@ -123,7 +123,7 @@ export function model(raw, nowS) {
   const verdicts = [obj(obj(h.live).pc_verdict), obj(obj(lite).pc_verdict)].filter((v) => v.code);
   const v = verdicts.sort((a, b) => (num(b.t) || 0) - (num(a.t) || 0))[0] || {};
   const pcT = Math.max(num(lite && lite.t) || 0, num(ages.pc.t) || 0) || null;
-  // 12-18: a cloud SILENT verdict's t is when the cloud checked, never a PC contact
+  // 12-18: a cloud SILENT verdict's t is when the cloud checked, never a PC contact; the published board copy (src_t) is a real heard time
   const boardT = Math.max(0, ...arr(obj(R.board).accounts).map((a) => (pcRow(a) ? num(obj(a).src_t) || 0 : 0)).filter((t) => t <= now + 600));
   const heardT = Math.max(pcT || 0, num(obj(obj(lite).reporter).t) || 0, v.code === 'SILENT' ? 0 : num(v.t) || 0, boardT || 0) || null;
   const position = lp.position != null ? lp.position : pc.position;
