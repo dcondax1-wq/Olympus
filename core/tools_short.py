@@ -126,6 +126,9 @@ LAST = {"made_year", "sites_up", "due_show", "weather", "day_look", "followup_ma
 tools.EARLY[:] = [f for f in tools.EARLY if f.__name__ != "early_short"]
 def early_short(text):
     ai = Q.brain.claude_ready() is True; hit = E.everyday(text, [x for x in _new if x[1] not in LAST and not (ai and x[2].get("what") in AIDO)])
+    if hit and hit[0] == "that_task" and hit[1].get("do", "done") != "first":                   # the real tool by its own name, so "undo that" and "do that again" know what happened
+        try: t = the_task(); return ("task_done", {"task": t["id"]}) if hit[1].get("do", "done") == "done" else ("task_set", {"task": t["id"], "due": re.sub(r"^(?:to|until|till|for) ", "", hit[1]["day"].strip(), flags=re.I)})
+        except Refused: return hit
     return to_do(hit[1]["text"]) if hit and hit[0] == "task_said" else hit
 tools.EARLY.append(early_short)
 E.SAY += [x for x in _new if x[2].get("what") not in AIDO and not any(x[0].pattern == y[0].pattern for y in E.SAY)]

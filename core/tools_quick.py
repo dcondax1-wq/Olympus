@@ -146,7 +146,7 @@ def market_open(ctx, day=""):
 def lookup(q):
     """a question about the world nobody here could answer: the search behind a tap, and a film when it asks how to do something. Nothing goes out before he taps"""
     q = q.strip(" .?!"); how = re.match(r"(?:how (?:do|can|should|would) (?:i|you|we) |how to |show me how to )", q, re.I)
-    if private(q.replace(how[0], "", 1) if how else q) or not (how or re.match(r"(?:what|who|whose|where|when|which|why|how|is|are|was|were|does|do|did|can|could|has|have|will|tell me about|explain|describe)\b", q, re.I)) or re.search(r"\b(?:you|your|this|that|it|i)\b", q[len(how[0]):] if how else q, re.I): return []
+    if private(q.replace(how[0], "", 1) if how else q) or not (how or re.match(r"(?:what|who|whose|where|when|which|why|how|is|are|was|were|does|do|did|can|could|has|have|will|tell me about|teach me (?:about|how)|explain|describe|recommend|suggest)\b", q, re.I)) or re.search(r"\b(?:you|your|this|that|it|i)\b", q[len(how[0]):] if how else q, re.I): return []
     return link("Search the web", "https://www.google.com/search?q=" + urllib.parse.quote_plus(q)) + (link("Watch how", "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(q)) if how else [])
 @tool("web_link", "A web search as a link, when no AI is here to read the pages", RS, "read", {"q": T}, need=["q"])
 def web_link(ctx, q):
