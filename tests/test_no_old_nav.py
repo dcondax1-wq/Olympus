@@ -47,7 +47,7 @@ def read(rel):
 
 
 # the folders of the current app (olympus/gate-nav.js KEEP) and the old navigation shells
-KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research|deepfield|kalshilab|memelab)$")   # oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22, deepfield/ + kalshilab/ since 12-25, memelab/ since 12-26
+KEEP = re.compile(r"^(renaissance|nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc|aether|research|deepfield|kalshilab|memelab|videos)$")   # videos/ current since 12-30; oracle/ retired 12-18; research/ (Foundry, LIT autopsy) current since 2026-12-22, deepfield/ + kalshilab/ since 12-25, memelab/ since 12-26
 # the current tool pages that wear the new frame (renaissance/chrome.js): the KEEP folders but renaissance/ itself (its own frame), the
 # old JARVIS shell, aether/ (a 3D view) and the public client pages (agency demos, audits, showcase, factory, the caller portal)
 FRAMED = re.compile(r"^(nq|journal|ledger|planner|jarvis|business|settings|kalshi|agency|alerts|widget|pc)$")
@@ -143,8 +143,8 @@ check("a. the old JARVIS shell: a person goes to Home, ?ask=X to more.html?ask=X
       "'../renaissance/more.html'" in g and "to = '../renaissance/home.html'" in g and g.index("!navigator.webdriver") < g.index("location.replace(to)"))
 
 more = read("renaissance/more.html")
-check("a. More (the one JARVIS page) has the mic (webkitSpeechRecognition) and reads ?ask= / ?q= once at load",
-      'id="mic"' in more and "webkitSpeechRecognition" in more and 'searchParams.has("ask")' in more and "history.replaceState" in more)
+check("a. More (the one JARVIS page) has the mic (webkitSpeechRecognition, in jarvis-voice.js) and reads ?ask= / ?q= once at load",
+      'id="mic"' in more and "jarvis-voice.js" in more and "webkitSpeechRecognition" in read("renaissance/jarvis-voice.js") and 'searchParams.has("ask")' in more and "history.replaceState" in more)
 check("a. More has no 'Full JARVIS' way into the old screen", 'href="../jarvis/"' not in more and "Full JARVIS" not in more)
 
 # the old frame is built nowhere on a current page (owner 2026-12-18: "get rid of all this old stuff")
