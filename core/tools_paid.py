@@ -183,6 +183,7 @@ def early_paid(text):
     hit = E.everyday(MO.digits(text) if re.search(r"percent|%|invoice|bill", text, re.I) else text, _new)
     if not hit: return None
     name, args = hit; who = args.get("who", "")
+    if name == "part_block" and re.match(r"(?:please )?keep", text, re.I) and not args.get("day"): return None                                                              # "keep the morning clear for research" is a rule for every day
     if name == "paper_show":
         s = re.sub(r"^show me |^(?:show|open|find|where is) ", "", text.strip(), flags=re.I) if not re.match("what did", text, re.I) else f"agreement with {args['what']}"
         if m := re.match(r"(?:the )?(.+)'s (\w+)$", s, re.I): s = f"{m[2]} for {m[1]}"
