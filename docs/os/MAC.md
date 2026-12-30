@@ -54,7 +54,7 @@ The ready-made tarball of this repo holds the whole 2 GB, so `core/mac/fetch.py`
 ## Proven, and what only your own Mac or PC can prove (12-29)
 | | A real Mac (macOS 15) and a real Windows, rented test machines | Still to see on yours |
 |---|---|---|
-| The one line | installs, updates, starts again after a kill, removal keeps the records; all tools load; a simulation, tasks with a time, today and the morning report work | start at your next login |
+| The one line | installs, updates, starts again after a kill, removal keeps the records; all tools load; a simulation, tasks with a time, today, FRIDAY's, EDITH's and the morning report work | start at your next login |
 | Numbers | processor, memory, disk, time since start | battery (the test machines have none) |
 | Apps and screen | 87 apps found on the Mac, 157 on Windows, one opened; Windows took a real picture; the Mac asks for permission first and says so | the Mac's picture after your Yes |
 | Claps | the Mac helper builds, is signed, starts and leaves; no microphone is said plainly | your room, your microphone, macOS's question |
