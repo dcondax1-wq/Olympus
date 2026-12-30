@@ -259,7 +259,7 @@ async function list() {
   if (!OS) return; const r = await OS.get('missions').catch(() => null), L = ((r && r.items) || []).filter((m) => m.scope !== 'test').slice(0, 12), U = hall.querySelector('ul'); hall.hidden = !L.length; put(hall.querySelector('small'), L.length ? String(L.length) : ''); U.textContent = '';
   L.forEach((m) => { const li = el('li'), b = btn('', () => { follow(m.id); }), n = (m.steps || []).filter((s) => s.status === 'done').length; b.append(el('b', '', m.title), el('span', '', `${SAY[m.status] || m.status} · ${n} of ${(m.steps || []).length} · ${OS.ago(m.ended || m.made)}`)); li.dataset.st = m.status; li.append(b); U.append(li); }); return L;
 }
-hall.addEventListener('toggle', () => { if (hall.open) list(); });
+hall.addEventListener('toggle', () => { if (hall.open) list(); }); setInterval(() => { if (!D.hidden && !hall.contains(D.activeElement)) list(); }, 60000);      // a mission that ran by itself turns up too
 /** an open calendar, mail or list keeps up with what changes behind it: one small question every few seconds, a new picture only when something moved */
 let lastAt = 0; setInterval(async () => { if (D.hidden || !OS || !V || !V.alive()) { lastAt = 0; return; } const r = await OS.get('stamp').catch(() => null), n = r && r.at; if (!n) return; if (n !== lastAt) V.moved(); lastAt = n; }, 2500);
 
@@ -282,6 +282,13 @@ addEventListener('jarvis:ask', (e) => { last = null; asked = String(typeof e.det
   try { const v = await views(), o = await v.answer(r, ctx, made); if (o && card.dataset.empty !== '1') { o.classList.add('jobj'); $('ansa').after(o); } } catch (e) { console.error(e); }
 });
 addEventListener('olympus:os', (e) => meet(e.detail || W.OS)); if (W.OS) meet(W.OS);
+
+/* what a screen reader says: the finished answer, once; the steps on the way to it at most one every six seconds. Words that arrive one by one and the views under them are read when he goes there, never called out */
+const ear = el('p', 'sr'); ear.id = 'ansSay'; ear.setAttribute('role', 'status'); card.after(ear); card.setAttribute('aria-live', 'off'); const still = () => { const s = card.querySelector('.jstep'); if (s && s.hasAttribute('role')) { s.removeAttribute('role'); s.setAttribute('aria-live', 'off'); } }; still(); let earAt = 0, earT = 0, earNext = '';
+const call = (t) => { clearTimeout(earT); earNext = ''; earAt = Date.now(); if (ear.textContent !== t) ear.textContent = t; };
+addEventListener('jarvis:ask', () => { still(); clearTimeout(earT); earNext = ''; earAt = Date.now() - 4500; });
+addEventListener('jarvis:step', (e) => { const t = e.detail && e.detail.text; if (!t || card.dataset.busy !== '1') return; earNext = String(t).slice(0, 90); if (Date.now() - earAt >= 6000) { call(earNext); return; } clearTimeout(earT); earT = setTimeout(() => { if (earNext && card.dataset.busy === '1') call(earNext); }, 6000 - (Date.now() - earAt)); });
+addEventListener('jarvis:reply', (e) => { const t = String((e.detail && e.detail.text) || '').trim(); if (t) setTimeout(() => call(t.length > 420 ? `${t.slice(0, 400).replace(/\s+\S*$/, '')} ... The whole answer stands on the page.` : t), 60); });
 
 /* the engine inside this page wakes up: one thin line, gone when it is up */
 const wake = el('p', 'mi-wake'); wake.hidden = true; wake.setAttribute('role', 'status'); wake.append(el('span', '', 'Waking the engine'), el('i')); $('dock').prepend(wake);

@@ -51,6 +51,14 @@ def new_picture():
     for s in store.find("site", limit=50):
         x = next((x for x in st.page_of(s)["sections"] if isinstance(x.get("image"), str) and x["image"]), None)
         if x: st.approve(s["id"], st.page_of(s)["rev"]); st.edit(s["id"], x["id"] + ".image", "new.webp"); return {"site": s["id"], "section": x["id"]}
+MAC = None
+def mac():
+    """this core stands on the pretend Mac: three windows, two displays"""
+    global MAC
+    from core.mac import hands
+    from tests import pretend_mac
+    MAC = hands.H = pretend_mac.Pretend(); return places()
+def places(): return [[w["title"], w["x"], w["y"], w["w"], w["h"], w["min"]] for w in MAC.L]
 def older(days):
     """everything so far happened some days ago"""
     with store.db() as c:
