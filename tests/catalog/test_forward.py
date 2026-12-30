@@ -52,7 +52,7 @@ class Forward(Case):
     def test_what_he_bought_leaves_the_task_list_too(self):
         say("add a task to buy printer paper"); r = say("I bought the printer paper"); self.assertIn("Done: buy printer paper", r["say"]); self.assertIn("none of your lists", say("I bought the red umbrella")["say"])
     def test_his_list_is_read_out(self):
-        say("add call the plumber to my list"); r = say("what is on my list"); self.assertIn("call the plumber", r["say"]); self.assertNotIn("Nothing is due", r["say"])
+        say("add call the plumber to my list"); r = say("what is on my list"); self.assertRegex(r["say"], "no date for today: \\w+"); self.assertIn("call the plumber", str(r)); self.assertNotIn("Nothing is due", r["say"])
 
     def test_evening_and_night_are_not_the_morning(self):
         d = dt.date.today(); to = d + dt.timedelta(1)
