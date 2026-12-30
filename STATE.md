@@ -22,6 +22,7 @@ The list lives in `tools/web_public/business/decisions.json` (todo); Home shows 
 1. PC back: `python3 tools/run_everything.py`, then renew its pause (`python3 research/ops/pause_keeper.py 2027-01-11 --once`), then land `night-1228-bot-ready` (after hours, flat, his yes on the practice first).
 2. **Books B and C passed the old years (12-29 evening, `research/oldyears29/RESULT.md`).** Next: practice version of all three rules in the bot (branch `night-1229-book-lane`, on top of `night-1228-bot-ready`; Sim only, off by default), red-team, land when the PC is back, flat, after hours. Real account only on his words. Then: the video answers when he pastes them (`research/lit/taught/PREREG_VIDEOS.md`), on repaired prices.
 3. Night team 1 (trading research + the Agency page): the runner chat reports at 06:00 ET and lands after 05:00 ET.
+4. **Olympus core on his computers (night 12-29, led from session_0157vZy9yroQd2RyVxNCbDwo, branch `night-1229-os`; NOT live, NO bot / strategy / sizing change).** The computer bridge is branch `night-1229-os-mac`: stats, apps, folders, focus, screen, two claps, waking the PC, one-line installs for Mac and PC. Guide and proof: `docs/os/MAC.md`; real-machine runs: `.github/workflows/mac-core-test.yml`. Left: the lead merges it, then the owner pastes the Mac line.
 
 Older than two days: `docs/STATE_HISTORY.md` (newest on top). To shorten this file again: `python3 -X utf8 research/night1228/order/state_trim.py --apply`.
 <!-- /first screen -->
