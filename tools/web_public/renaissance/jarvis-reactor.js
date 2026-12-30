@@ -34,10 +34,12 @@ function tint(c) {
   g.putImageData(im, 0, 0);
 }
 /** one picture, w x h CSS px at k: the answer's own shape when there is one, else the monitor's */
+let SMALL = null; const small = import(HERE + 'reactor-screens.js?v=1').then((m) => { SMALL = m.SMALL; }).catch(() => { /* the monitors' own drawings stay */ });
 function picture(c, scr, w, h, k, t, visual, front) {
   c.width = Math.max(2, Math.round(w * k)); c.height = Math.max(2, Math.round(h * k)); const g = c.getContext('2d', { willReadFrequently: true });
   const clean = () => { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'lighter'; g.lineJoin = g.lineCap = 'round'; };
   let ok = false; clean(); if (visual && window.ROOM.paint) { try { ok = window.ROOM.paint(g, w, h, t, visual) !== false; } catch (_) { ok = false; } if (!ok) clean(); }
+  if (!ok && !visual && !front && SMALL && SMALL[scr.id]) { try { ok = SMALL[scr.id](g, w, h, scr.data) !== false; } catch (_) { ok = false; } if (!ok) clean(); }      // a small screen has its own layout (reactor-screens.js)
   if (!ok) { try { scr.draw(g, w, h, t, scr.data, front); } catch (_) { window.ROOM.ink(g).text(scr.name, 18, 34, 20, 'r', 1, 600); } }
   tint(c);
 }
@@ -77,7 +79,7 @@ function mount(cv, opts = {}) {
     const R0 = wide ? Math.min(S.d * .56, cw * .27) : Math.min(S.d * .735, cw * .485), old = S.y + S.d * .30, live = !!sky && !sky.lost, hy = live ? old : S.y + R0 * .92, fl = S.f * boot, gl = (x, y, r, c, a) => { const q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${c},${a})`); q.addColorStop(.45, `rgba(${c},${a * .32})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); };
     const hot = state === 'think' ? 1.3 : state === 'listen' || state === 'speak' ? 1.1 + lvl * .5 : 1; gl(S.x, S.y, S.d * .98, '112,44,230', .30 * hot * boot);
     if (sky && t - skyT !== 0) { const dt = cl(t - skyT, 0, .1); skyT = t; sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: STILL ? 40 : t, dt: STILL ? 0 : dt, lvl, fade: S.o > .02 || jm() === 'home' ? boot * (.35 + .65 * S.o) : .12, floor: fl, state }); } else if (sky && STILL) sky.draw({ w: cw, h: ch, x: S.x, y: S.y, r: R0, hy: S.y + R0 * (wide ? .94 : .9), t: 40, dt: 0, lvl: 0, fade: .35 + .65 * S.o, floor: fl, state });
-    if (!live) wires(R0, state === 'listen' ? '255,77,109' : '197,139,255', .34 * boot * (.2 + .8 * S.o));
+    if (!live) wires(R0, state === 'listen' ? '255,77,109' : state === 'think' ? '107,148,255' : '192,70,250', .6 * boot * (.2 + .8 * S.o));
     if (wide && S.o > .05) { g.fillStyle = `rgba(169,92,255,${(.55 * S.o * boot).toFixed(3)})`; for (let i = -16; i < 16; i++) { g.beginPath(); g.arc(S.x + (i + .5) * S.d * .021, S.y + S.d * .505, S.d * .0055, 0, TAU); g.fill(); } }
     if (!live && fl > .02) {                                                   // the neon floor, running slowly toward him
       const far = Math.max(cw, ch) * .9, run = STILL ? 0 : (t * .12) % 1, lx = wide ? 92 : 46;
@@ -86,6 +88,7 @@ function mount(cv, opts = {}) {
       for (let i = -16; i <= 16; i++) { g.moveTo(cw / 2 + i * lx * .16, hy + 4); g.lineTo(cw / 2 + i * lx * 2.6, hy + far * .78); } g.stroke();
       g.save(); g.translate(S.x, hy + S.d * .13); g.scale(1, .2); gl(0, 0, S.d * .66, '197,139,255', .34 * fl); g.restore();
     }
+    if (!live) { cloud(R0); g.globalAlpha = boot * (.35 + .65 * S.o); g.drawImage(haze, S.x - haze.width / 2, S.y - haze.height / 2); g.globalAlpha = 1; }
     if (!live) for (const p of dust) { const y = (1 - ((p[1] + (STILL ? 0 : t * .008 * p[2])) % 1)) * ch, a = .5 * p[2] * boot * (.55 + .45 * Math.sin(t * .5 + p[3] * 9)); g.fillStyle = p[3] > .7 ? `rgba(197,139,255,${a.toFixed(3)})` : `rgba(203,176,255,${a.toFixed(3)})`; g.beginPath(); g.arc(p[0] * cw, y, .5 + p[2] * .8, 0, TAU); g.fill(); }
     if (S.p > .02) {                                                  // the core throws the picture down on the pane
       const L = place(), q = g.createLinearGradient(0, S.y, 0, L.y + L.h * .7), a = S.p * out(drawT * 2.2); q.addColorStop(0, `rgba(169,92,255,${(.42 * a).toFixed(3)})`); q.addColorStop(1, 'rgba(197,139,255,0)'); g.fillStyle = q; g.beginPath(); g.moveTo(S.x - 9, S.y); g.lineTo(L.x, L.y + L.h * .7); g.lineTo(L.x + L.w, L.y + L.h * .7); g.lineTo(S.x + 9, S.y); g.fill();
@@ -93,6 +96,12 @@ function mount(cv, opts = {}) {
     const wire = (x, y, i, lit) => { const dx = x - S.x, dy = y - S.y, n = Math.hypot(dx, dy) || 1, r0 = S.d * .47, x0 = S.x + dx / n * r0, y0 = S.y + dy / n * r0, a = S.o * boot; if (n < r0 + 8 || a < .03) return; const q = g.createLinearGradient(x0, y0, x, y); q.addColorStop(0, `rgba(197,139,255,${.05 * a})`); q.addColorStop(1, `rgba(${lit ? '197,139,255' : '169,92,255'},${(lit ? .95 : .5) * a})`); g.strokeStyle = q; g.lineWidth = lit ? 1.8 : 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x, y); g.stroke();
       if (STILL) return; const u = (t * (lit ? .9 : .16) + i * .37) % 1; g.fillStyle = `rgba(214,240,255,${(.9 * Math.sin(u * Math.PI) * a).toFixed(3)})`; g.beginPath(); g.arc(lerp(x, x0, u), lerp(y, y0, u), lit ? 2.3 : 1.4, 0, TAU); g.fill(); };
     if (wide) scrs.forEach((s, i) => { if (s.r) wire(s.r.side < 0 ? s.r.x + s.r.w : s.r.x, s.r.y + s.r.h / 2, i, s.id === reading || s.id === front); }); else if (S.o > .03) chips.forEach((c, i) => wire(c.x, c.y, i, c.id === reading));
+  }
+  let haze = null, hazeR = 0;
+  function cloud(r) {                                                 // his two clouds of dust and the soft discs without WebGL: painted once for this size, then only placed
+    if (haze && Math.abs(hazeR - r) < r * .04) return; haze = haze || el('canvas'); hazeR = r; haze.width = Math.min(1600, Math.round(r * 4.4)); haze.height = Math.min(1100, Math.round(r * 3)); const q = haze.getContext('2d'), X = haze.width / 2, Y = haze.height / 2; let n = 7; const f = () => (n = n * 16807 % 2147483647) / 2147483647, bell = () => (f() + f() + f() + f() - 2) / 1.15, INK = ['169,92,255', '192,70,250', '191,38,211', '87,69,250', '184,66,117', '245,217,255']; q.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 26; i++) { const x = f() * haze.width, y = f() * haze.height, z = 9 + 29 * f() * f(), d = q.createRadialGradient(x, y, 0, x, y, z), c = INK[i % 5], a = .06 + .1 * f(); d.addColorStop(0, `rgba(${c},${a})`); d.addColorStop(.84, `rgba(${c},${a * 1.5})`); d.addColorStop(1, `rgba(${c},0)`); q.fillStyle = d; q.fillRect(x - z, y - z, 2 * z, 2 * z); }
+    for (let i = 0; i < 1500; i++) { const side = f() < .5 ? -1 : 1, far = f(), x = X + side * (.86 + .34 * bell() + .25 * far * far) * r, y = Y - (-.1 * side + .62 * bell() + .5 * far * far * side) * r, s = Math.pow(f(), 1.6), c = INK[Math.floor(f() * 6)]; q.fillStyle = `rgba(${c},${(.62 - .46 * s).toFixed(3)})`; q.beginPath(); q.arc(x, y, .7 + 4.2 * s, 0, TAU); q.fill(); }
   }
   function wires(r, c, a) {                                           // the globe without WebGL: the same wires, drawn flat
     const T0 = .30; g.lineWidth = .8; g.strokeStyle = `rgba(${c},${a.toFixed(3)})`; g.beginPath(); const p = (th, ph) => { const x = Math.sin(th) * Math.cos(ph), y = Math.cos(th), z = Math.sin(th) * Math.sin(ph); return [S.x + x * r, S.y - (y * Math.cos(T0) - z * Math.sin(T0)) * r]; };
@@ -106,7 +115,7 @@ function mount(cv, opts = {}) {
   /* the same parts as live screens left and right (a computer) */
   function hang() {
     walls.hidden = !wide; orbit.hidden = wide; if (!wide || !cw) return; const gap = 12, w = cl(cw * .225, 250, 340), top = 66, x1 = 26, low = ch < 830, hp = low ? 176 : 164, y0 = top + hp + gap, n = low ? 3 : 4, h = cl((ch - y0 - 26 - gap * (n - 1)) / n, 96, 190), use = (a) => a.filter((s) => { s.e.hidden = low && (s.id === 'planner' || s.id === 'news'); if (s.e.hidden) s.r = null; return !s.e.hidden; }), L = use(scrs.slice(0, 4)), Q = use(scrs.slice(4, 8)); if (desk) desk.more(low);      // a low window: three tall screens a side, Planner and News as buttons under the clock
-     if (desk) [desk.left, desk.right].forEach((e, i) => Object.assign(e.style, { left: (i ? cw - x1 - w : x1) + 'px', top: top + 'px', width: w + 'px', height: hp + 'px' }));
+     if (desk) [desk.left, desk.right].forEach((e, i) => Object.assign(e.style, { left: (i ? cw - x1 - w : x1) + 'px', top: top + 'px', width: w + 'px', height: hp + 'px' })), desk.slim(w < 285);
     [L, Q].forEach((col, side) => { const y = y0; col.forEach((s, i) => { s.r = { x: side ? cw - x1 - w : x1, y: y + i * (h + gap), w, h, side: side ? 1 : -1 }; Object.assign(s.e.style, { left: s.r.x + 'px', top: s.r.y + 'px', width: w + 'px', height: h + 'px' }); const key = `${s.sig}|${w | 0}|${h | 0}`; if (s.key !== key) { s.key = key; picture(s.c, s.scr, w, h, Math.min(2, K), 1, null, false); } }); });
   }
   function light() { for (const c of chips) c.e.classList.toggle('rd', c.id === reading); for (const s of scrs) { s.e.classList.toggle('rd', s.id === reading || s.id === front); s.e.classList.toggle('dim', !!front && s.id !== front); } }
@@ -155,16 +164,16 @@ function mount(cv, opts = {}) {
     design(n) { if (core) core.setDesign(n === 'reactor' ? 'nexus' : n); },
     destroy() { dead = true; halt(); D.removeEventListener('visibilitychange', vis); removeEventListener('resize', size); removeEventListener('jarvis:step', onStep); removeEventListener('pointerup', loose); removeEventListener('pointercancel', loose); if (ro) ro.disconnect(); if (core) core.destroy(); if (sky) sky.destroy(); if (pcs) pcs.stop(); if (desk) desk.stop(); for (const e of [walls, orbit, coreBox, pane]) e.remove(); },
     where(id) { const c = wide ? scrs.find((s) => s.id === id) : chips.find((s) => s.id === id); if (!c) return null; const b = cv.getBoundingClientRect(); return wide ? (c.r ? { x: b.left + c.r.x + c.r.w / 2, y: b.top + c.r.y + c.r.h / 2 } : null) : { x: b.left + c.x, y: b.top + c.y }; },
-    get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
+    get frames() { return frames; }, get lost() { return false; }, get state() { return state; }, get front() { return front; }, get visual() { return visual; }, get reading() { return reading; }, get core() { return core; }, get sky() { return sky; }, get pc() { return pcNow; }, get parts() { return list; }, get stats() { const c = core && core.stats ? core.stats() : null; return { ms: Math.round(em * 10) / 10, dpr: K, frames, running: on, flat: !!c && !/^(on|loading)$/.test(c.three), core: c }; },
   };
   aim(); hang(); view.dataset.s = state; if (STILL) later(); else { draw(); go(); }
   const tell = () => { if (core && pcNow) core.setStats(pcNow, wide, !wide && innerHeight <= 760); };
-  import('./reactor-scene.js?v=1').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
-  Promise.all([import('./reactor-stats.js?v=1'), import('./reactor-panels.js?v=1')]).then(([a, b]) => {
-    if (dead) return; desk = b.mountPanels(walls, (id) => (opts.onTap ? opts.onTap(id) : room.focus(id))); hang(); const money = () => { if (desk && window.__rxNums) desk.money(window.__rxNums.map((m) => ({ ...m, tap: () => (opts.onTap ? opts.onTap(m.id) : room.focus(m.id)) }))); }; addEventListener('rx:nums', money); money();
+  import('./reactor-scene.js?v=2').then((m) => { if (dead) return; sky = m.mountScene(view, coreBox); if (sky && !HOLD && Math.min(screen.width, screen.height) < 380) sky.quality(1); if (STILL || !on) later(); }).catch(() => { /* the flat sky stays */ });
+  Promise.all([import('./reactor-stats.js?v=1'), import('./reactor-panels.js?v=2')]).then(([a, b]) => {
+    if (dead) return; small.then(() => { if (dead) return; for (const s of scrs) s.key = ''; hang(); }); desk = b.mountPanels(walls, (id) => (opts.onTap ? opts.onTap(id) : room.focus(id))); hang(); const money = () => { if (desk && window.__rxNums) desk.money(window.__rxNums.map((m) => ({ ...m, tap: () => (opts.onTap ? opts.onTap(m.id) : room.focus(m.id)) }))); }; addEventListener('rx:nums', money); money();
     pcs = a.watch((s) => { pcNow = s; desk.stats(s); tell(); view.dataset.pc = s.on ? 'on' : s.asked ? 'off' : 'ask'; dispatchEvent(new CustomEvent('rx:pc', { detail: s })); }); if (!STILL && !on) pcs.rest(true);
   }).catch(() => { /* the ring keeps its first words */ });
-  import('../jarvis/core-visual.js?v=7').then((m) => {
+  import('../jarvis/core-visual.js?v=8').then((m) => {
     if (dead) return; let d = 'nexus'; try { if (localStorage.getItem('jarvis.core') === 'singularity') d = 'singularity'; } catch (_) { /* the October core */ }
     core = m.mountCore(coreBox, { hud: true, design: d, theme: THEME, effects: STILL ? 'off' : wide ? 'ultra' : 'high', adapt: !HOLD });      // ?gpu=1 holds the quality (tests, pictures)
     core.setState(CORE[state]); tell(); if (!STILL && !on && core.hold) core.hold(true);

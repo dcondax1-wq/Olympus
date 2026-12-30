@@ -299,6 +299,36 @@ export function mountCore(el, opts) {
     if (bare) return; labels(S * 0.459, k);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = clamp(gb + 0.1, 0, 1); g.drawImage(lab, 0, 0); g.restore();
   }
+  // the nexus without WebGL: the same ball, shells, rings and cubes, turned in space here and drawn flat (u = px of one unit of the 3D scene)
+  let ico = null;
+  function flatNexus(u, gb, lv, br, fl) {
+    const c0 = C[0], cb = mix(C[3], [255, 110, 235], 0.5 * clamp(W[0] + W[3], 0, 1)), fore = (z) => 17.8 / (17.8 - z), wT = W[2], hi = mix(cb, WHITE, 0.55), deep = mix(c0, [20, 6, 60], 0.45);
+    if (!ico) {                            // a ball of 42 corners, 120 edges
+      const p = (1 + Math.sqrt(5)) / 2, v = [], e = []; for (const a of [-1, 1]) for (const b of [-p, p]) v.push([0, a, b], [a, b, 0], [b, 0, a]); const m = v.map((q) => { const l = Math.hypot(...q); return q.map((x) => x / l); }), mid = {}, far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+      for (let i = 0; i < 12; i++) for (let j = i + 1; j < 12; j++) if (far(m[i], m[j]) < 1.1) { const q = m[i].map((x, k) => x + m[j][k]), l = Math.hypot(...q); mid[i + '_' + j] = m.length; m.push(q.map((x) => x / l)); e.push([i, m.length - 1], [m.length - 1, j]); }
+      const k = Object.values(mid); for (let i = 0; i < k.length; i++) for (let j = i + 1; j < k.length; j++) if (far(m[k[i]], m[k[j]]) < 0.66) e.push([k[i], k[j]]); ico = { m, e };
+    }
+    const turn = (v, a, b, c) => { let [x, y, z] = v, s = Math.sin(c), k = Math.cos(c); [x, y] = [x * k - y * s, x * s + y * k]; s = Math.sin(b); k = Math.cos(b); [x, z] = [x * k + z * s, z * k - x * s]; s = Math.sin(a + 0.12); k = Math.cos(a + 0.12); [y, z] = [y * k - z * s, y * s + z * k]; const f = fore(z) * u * 1.05; return [x * f, -y * f, z]; };
+    const ball = (r, stops) => { const q = g.createRadialGradient(0, 0, 0, 0, 0, r); for (const [o, c, a] of stops) q.addColorStop(o, col(c, a)); g.fillStyle = q; circle(r); g.fill(); };
+    g.save(); g.translate(0, 4.05 * u); g.scale(1, 0.2); ball(3.9 * u, [[0, c0, 0.75 * gb], [0.6, c0, 0.3 * gb], [1, c0, 0]]); circle(3.2 * u); g.lineWidth = 1.6; g.strokeStyle = col(hi, 0.65 * gb); g.stroke(); g.restore();      // the disc of light below
+    const RING = [[2.95, 0.15, [-0.35, -1.05, -0.35], 0], [2.6, 0.14, [-0.5, 0.5, 0.2], 0], [3.55, 0.2, [-1.16, 0.3, 0], 1]].map(([r, w, a, pale], i) => { const y = a[1] + (i < 2 ? 0.24 : 0.1) * Math.sin(t * 0.11 + i * 2.1), x = a[0] + wT * 0.22 * Math.sin(t * 2.1 + i * 2), P0 = []; for (let j = 0; j <= 84; j++) P0.push(turn([r * Math.cos(j / 84 * TAU), r * Math.sin(j / 84 * TAU), 0], x, y, a[2])); return { P0, w: w * 2 * u, pale, n: pale ? 28 : 24, r, x, y, c: a[2], s: t * [0.26, -0.39, 0.157][i] * (1 + 4 * wT) }; });
+    const half = (front) => { g.globalCompositeOperation = 'source-over'; g.lineCap = 'butt'; for (const q of RING) {
+      const path = (dy) => { g.beginPath(); let on = false; for (let j = 0; j < 84; j++) { const a = q.P0[j], b = q.P0[j + 1]; if ((a[2] + b[2] >= 0) !== front) { on = false; continue; } if (!on) g.moveTo(a[0], a[1] + dy); g.lineTo(b[0], b[1] + dy); on = true; } }, pass = (c, a, w, dy) => { path(dy); g.lineWidth = Math.max(0.8, q.w * w); g.strokeStyle = col(c, a); g.stroke(); };
+      if (q.pale) { pass(mix(c0, [10, 6, 24], 0.55), 1, 1, 0); pass(mix(c0, WHITE, front ? 0.42 : 0.25), 1, 0.76, -q.w * 0.1); pass(mix(c0, WHITE, front ? 0.82 : 0.5), 0.9, 0.3, -q.w * 0.2); } else { pass(mix(c0, [6, 3, 16], 0.62), 1, 1, 0); pass([18, 12, 32], 1, 0.74, 0); pass(mix(c0, WHITE, 0.3), 0.75, 0.13, -q.w * 0.26); }
+      g.beginPath(); for (let i = 0; i < q.n; i++) { const a = i / q.n * TAU + q.s, m = turn([(q.r - q.w / u * 0.5) * Math.cos(a), (q.r - q.w / u * 0.5) * Math.sin(a), 0], q.x, q.y, q.c), o = turn([(q.r + q.w / u * 0.5) * Math.cos(a), (q.r + q.w / u * 0.5) * Math.sin(a), 0], q.x, q.y, q.c); if ((m[2] >= 0) === front) { g.moveTo(m[0], m[1]); g.lineTo(o[0], o[1]); } } g.lineWidth = 1; g.strokeStyle = col(q.pale ? mix(cb, c0, 0.4) : hi, q.pale ? 0.8 : 0.6); g.stroke();
+    } };
+    const cubes = (front) => { for (let i = 0; i < 6; i++) { const a = [1.25, 0.5, -1.1, 0.9, -0.55, 1.5][i], b = [0.2, 1.3, 0.8, -0.9, 0.5, -0.4][i], c = [0.1, 0.5, -0.3, 0.6, -0.5, 0.3][i], h = i * TAU / 6 + 0.5 + t * (0.2 + 0.035 * i) * (1 + 6 * wT), rr = 3.86 + (i % 3) * 0.17, at = (q) => turn([rr * Math.cos(q), rr * Math.sin(q), 0], a, b, c), p = at(h); if ((p[2] >= 0) !== front) continue;
+      g.globalCompositeOperation = 'lighter'; for (let j = 0; j < 8; j++) { const m = at(h - j * 0.11), o = at(h - (j + 1) * 0.11); g.beginPath(); g.moveTo(m[0], m[1]); g.lineTo(o[0], o[1]); g.lineWidth = 1.7 * (1 - j / 9); g.strokeStyle = col(hi, 0.75 * (1 - j / 8)); g.stroke(); }
+      g.globalCompositeOperation = 'source-over'; const z = u * fore(p[2]) * 0.24, w = t * 0.5 + i, V = i % 2 ? [[0, -1.35], [1, 0], [0, 1.35], [-1, 0]] : [0, 1, 2, 3, 4, 5].map((j) => [Math.cos(w + j * TAU / 6), Math.sin(w + j * TAU / 6)]), X = (q) => [p[0] + q[0] * z, p[1] + q[1] * z], face = (L, s) => { g.beginPath(); L.forEach((q, j) => (j ? g.lineTo(...X(q)) : g.moveTo(...X(q)))); g.closePath(); g.fillStyle = col(i % 2 ? [22, 14, 40] : mix(c0, WHITE, s), 1); g.fill(); g.lineWidth = 1; g.strokeStyle = col(hi, 0.85); g.stroke(); };
+      if (i % 2) face(V, 0); else for (let j = 0; j < 3; j++) face([[0, 0], V[j * 2], V[j * 2 + 1], V[(j * 2 + 2) % 6]], [0.75, 0.35, 0.55][j]);
+    } };
+    cubes(false); half(false);
+    const R0 = 2.42 * u; ball(R0, [[0, deep, 1], [0.8, deep, 0.95], [1, mix(deep, c0, 0.5), 0.9]]); g.globalCompositeOperation = 'lighter'; ball(R0 * 1.25, [[0, c0, 0.55 * gb], [0.7, c0, 0.34 * gb], [1, c0, 0]]);
+    [[2.4, 0.09, 0.45], [2.12, -0.07, 0.7], [1.68, 0.11, 0.95]].forEach(([r, w, al], i) => { const b = i * 0.7 + t * w * (1 + 5 * wT), a = 0.3 * i + t * w * 0.45, Q = ico.m.map((v) => turn([v[0] * r, v[1] * r, v[2] * r], a, b, 0.2)), lay = [[], [], []]; for (const [m, n] of ico.e) { const z = (Q[m][2] + Q[n][2]) / 2 / r; lay[z < 0 ? 0 : z > 0.72 ? 1 : 2].push(Q[m], Q[n]); } lay.forEach((q, j) => { g.beginPath(); for (let k = 0; k < q.length; k += 2) { g.moveTo(q[k][0], q[k][1]); g.lineTo(q[k + 1][0], q[k + 1][1]); } g.lineWidth = j === 2 && i ? 1.3 : 0.9; g.strokeStyle = col(j === 2 ? mix(cb, WHITE, 0.3) : cb, al * [0.2, 0.22, 0.85][j] * (gb + 0.4 * lv)); g.stroke(); }); });
+    const r1 = 1.2 * u * (1 + 0.035 * br + 0.14 * lv + 0.1 * fl); ball(r1 * 1.75, [[0, cb, 0.7 * gb], [0.5, cb, 0.36 * gb], [1, c0, 0]]); g.globalCompositeOperation = 'source-over'; ball(r1, [[0, mix(cb, WHITE, 0.62), 1], [0.55, mix(cb, WHITE, 0.4), 1], [0.86, mix(cb, WHITE, 0.12), 1], [1, mix(cb, c0, 0.5), 0.9]]);      // the plasma ball, with its currents
+    g.save(); circle(r1 * 0.97); g.clip(); g.beginPath(); for (let i = 0; i < 26; i++) { const a = i * 2.4 + t * 0.06, d0 = Math.sqrt((i + 0.5) / 26) * r1, x = Math.cos(a) * d0, y = Math.sin(a) * d0, q = r1 * 0.2, s = Math.sin(t * 0.5 + i * 1.7); g.moveTo(x, y); g.bezierCurveTo(x + q * s, y + q, x - q, y - q * s, x + q * Math.cos(i * 5), y + q * Math.sin(i * 7)); } g.lineWidth = Math.max(0.8, r1 * 0.022); g.strokeStyle = col(mix(cb, c0, 0.45), 0.32); g.stroke(); g.restore();
+    half(true); cubes(true); g.globalCompositeOperation = 'lighter';
+  }
   function draw(full) {
     frames++;
     const d = dpr, R = S * (hud ? 0.385 : 0.47), c0 = C[0], c1 = C[1], c2 = C[2], cb = C[3];
@@ -350,7 +380,7 @@ export function mountCore(el, opts) {
     glow(c1, 0.7 * gb, 2);
 
     }
-    if (!hud || full) {                    // segmented ring (the old orb's dashed r1): listening thickens it with the level, alert strobes it
+    if (!hud || (full && design !== 'nexus')) {                    // segmented ring (the old orb's dashed r1): listening thickens it with the level, alert strobes it
     arcs(R * (0.835 + 0.02 * L * wL), rot[2], SEG, 1);
     glow(stb > 0.5 ? c1 : c0, (0.62 + 0.3 * lv + 0.4 * stb) * gb * (full ? 1 : 0.8), R * (0.018 + 0.016 * L * wL));
     // scanning comet (two in thinking)
@@ -382,6 +412,7 @@ export function mountCore(el, opts) {
     }
     if (!full) return;
 
+    if (design === 'nexus') { flatNexus(S * 0.106, gb, lv, br, fl); return; }
     // ---- the flat core (no WebGL): dotted ring, reactor coils, waveform, electrons, particles, lens
     g.beginPath(); g.arc(0, 0, R * 0.745, rot[4], rot[4] + TAU);
     g.setLineDash([1, R * 0.03]); g.lineWidth = 1.6; g.strokeStyle = col(c1, 0.55 * gb); g.stroke(); g.setLineDash([]);
