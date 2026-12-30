@@ -432,7 +432,7 @@
       if (u.searchParams.has("q") || spoken) { u.searchParams.delete("q"); u.searchParams.delete("ask"); history.replaceState(history.state, "", u.pathname + (u.searchParams.toString() ? "?" + u.searchParams.toString() : "") + u.hash); }
       var mine = false; try { mine = new URL(document.referrer).origin === location.origin && !/[?&](ask|q)=/.test(document.referrer); } catch (e) { /* from outside */ }   /* one of his own pages sent him here; a page that only passes a link on does not count */
       if (q && (mine || ONLY.test(q) && !MORE.test(q))) show(q, null, spoken);
-      else if (q) { $("q").value = q; $("q").dispatchEvent(new Event("input", { bubbles: true })); box.dataset.link = "1"; var vh = $("vhint"); if (vh) { vh.textContent = "This came with a link, so I did nothing yet. Press send if you want it."; vh.hidden = false; } }
+      else if (q) { $("q").value = q; $("q").dispatchEvent(new Event("input", { bubbles: true })); box.dataset.link = "1"; var vh = $("vhint"); if (vh) { vh.textContent = /\b(is|for|to|at)\s*$/.test(q) ? "Finish the line, then press send." : "This came with a link, so I did nothing yet. Press send if you want it."; vh.hidden = false; } }
     } catch (e) { /* an odd address: nothing asked */ }
   }
   /* the brain first (a Siri ?ask= gets the smart answer), else the dashboards' answers (answers.js), else the offline six after 6 s */
