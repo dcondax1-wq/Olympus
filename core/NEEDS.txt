@@ -26,3 +26,11 @@ agency/nightly/proof.py
 agency/pricebook.json
 tools/web_public/agency/showcase/brand.json
 agency/nightly/__init__.py
+agency/sitecheck.py
+agency/content/fonts/cormorant-garamond-latin-600-normal.woff2
+tools/web_public/agency/demos/fonts/figtree-var.woff2
+tools/web_public/agency/f/kit/fonts/big-shoulders-display.woff2
+tools/web_public/agency/f/kit/fonts/bricolage-grotesque.woff2
+tools/web_public/agency/f/kit/fonts/libre-franklin.woff2
+tools/web_public/agency/f/kit/fonts/special-gothic-expanded.woff2
+tools/web_public/agency/f/kit/fonts/special-gothic.woff2

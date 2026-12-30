@@ -181,7 +181,7 @@ class Install(Base):
         class Git(http.server.BaseHTTPRequestHandler):
             def log_message(self, *a): pass
             def do_GET(self):
-                b = github(files, self.path); c = 200 if b is not None else 404; b = b"broken" if self.path.split("/", 5)[-1] in bad else b or b""
+                b = github(files, self.path); c = 200 if b is not None else 404; b = b"broken" if self.path.split("/", 4)[-1] in bad else b or b""
                 self.send_response(c); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
         s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Git); threading.Thread(target=s.serve_forever, daemon=True).start(); self.addCleanup(s.shutdown); u = f"http://127.0.0.1:{s.server_address[1]}"
         fake, log = self.h / "fake", self.h / "log"; fake.mkdir(); port = socket.create_server(("127.0.0.1", 0)); n = port.getsockname()[1]; port.close()
