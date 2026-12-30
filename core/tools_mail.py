@@ -41,7 +41,7 @@ def facts(t):
     if not client: return "", out
     for k in ("draft", "deal", "quote", "file"):
         for r in store.find(k, scope="real", client=client, limit=100):
-            if r.get("status") in ("approved", "accepted", "won") or r.get("approved"): out += [(x, r["id"]) for x in (r.get("scope") if isinstance(r.get("scope"), list) else lines(body(r) or str(r.get("scope") or "")))]
+            if r.get("status") in ("approved", "accepted", "won") or r.get("approved"): out += [(x, r["id"]) for x in (lines(body(r)) or r.get("scope_lines") or [])]
     return client, out + [(r["title"], r["id"]) for r in store.find("decision", scope="real", client=client, limit=20)]
 
 
