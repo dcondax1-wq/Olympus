@@ -74,14 +74,31 @@ def pointed(q, kinds=()):
         if not r: raise Refused(f"{L[i]['title']} is gone since I showed it to you.", "bad_input")
         return [r]
     L = [r for x in t["things"] if fits(x, kinds) if (r := record(x))]
+    if L and not m["noun"] or m["noun"] in ("it", "that", "this") and L and not kinds: L = [r for r in L if r["kind"] == L[0]["kind"]]                    # "that" after an answer with a draft and its project is the draft; two files are a question
     if not L and m["noun"] in KIND: L = [r for k in kinds for r in store.find(k, scope="real", limit=60) if r.get("status") not in OVER and (k != "event" or (r.get("end") or "") > dt.datetime.now().astimezone().isoformat())]; L.sort(key=lambda r: r.get("start") or "")
     return L
+
+
+def alias(q):
+    """what he said a name means ("when I say Atlas I mean this bot"), or None. In a client's own project the client's name stays the client"""
+    ql, p = " ".join(q.lower().split()).strip(" .!?\"'"), project()
+    if p and p["client"] and any(ql in (str(c.get("company")).lower(), str(c.get("name")).lower()) for c in store.find("contact", client=p["client"], limit=50)): return None
+    return next((r for m in store.find("memory", limit=500, about="alias", subject=ql) if m.get("state", "now") == "now" and (not m.get("project") or p and m["project"] == p["id"]) and (r := store.get(m["value"])) and not r["gone"]), None)
+
+
+def thing(q):
+    """"open the costs brief": a record he names, not an app. None when nothing here has that name"""
+    kinds = [KIND[w] for w in re.findall(r"[a-z]+", q.lower()) if KIND.get(w)]; kinds = tuple(k for x in kinds for k in ((x,) if isinstance(x, str) else x)); rest = " ".join(w for w in words(q) if w not in KIND)
+    if a := alias(q): return a
+    L = [r for r in named(rest or q, kinds) if r["kind"] not in ("chat", "approval", "memory", "schedule", "watch", "saved_search", "connection")] if kinds or re.match(r"(?:the|my|this|that) ", q, re.I) else []
+    n = lambda r: words(missions.name(r)); return next((r for r in L if all(w in n(r) for w in words(rest))), None)
 
 
 def named(q, kinds):
     """records whose name, alias or other words fit, the best fit only"""
     W, ql, best = words(q), " ".join(q.lower().split()).strip(" .!?"), {}
     if not W: return []
+    if (a := alias(q)) and fits(a, kinds or ()): return [a]
     people = lambda c: words(" ".join(x.get("name", "") for x in store.find("contact", client=c, limit=20))) if c else []
     for k in kinds or (None,):
         hits = store.find(k, " ".join(W), scope="real", limit=50); found = {r["id"] for r in hits}
@@ -113,7 +130,7 @@ def heard(agent, text, out, did=None):
     m = store.get(out["mission"]) if isinstance(out.get("mission"), str) else None; t = talk(); L = missions.things(out, 30)
     if m: L = [x for s in m["steps"] if s["status"] == "done" for x in missions.things(s.get("out"), 30)] or L
     L = list({x.get("id") or x["path"]: x for x in L if x["kind"] not in ("mission", "talk") or len(L) == 1}.values()); ask = None
-    if out.get("kind") == "which" or out.get("ask"): ask = {**(out.get("ask") if isinstance(out.get("ask"), dict) else {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), "say": out["say"], "at": time.time(), **(did or {})}
+    if out.get("kind") == "which" or out.get("ask"): a = {**(did or {}), "slot": out.get("slot"), "choices": out.get("choices") or [], "want": out.get("want"), "yes": out.get("yes"), **(out["ask"] if isinstance(out.get("ask"), dict) else {}), "say": out["say"], "at": time.time()}; a["args"] = {**(a.get("args") or {}), **(out.get("args") or {})}; ask = a
     elif out.get("approval"): ask = {"approval": out["approval"], "say": out["say"], "at": time.time()}
     if m and (w := next((s for s in m["steps"] if s["status"] == "waiting"), None)): ask = {"approval": w.get("approval"), "slot": (w.get("ask") or {}).get("slot"), "choices": (w.get("ask") or {}).get("choices") or [], "mission": m["id"], "step": w["id"], "say": w["why"], "at": time.time()}
     keep(words=text, ask=ask, **({"things": L, "lists": [L, *t["lists"]][:5] if len(L) > 1 else t["lists"]} if L else {}), **({"did": [{**did, "at": time.time(), "mission": m and m["id"]}, *t["did"]][:10]} if did and out.get("ok") else {}))
@@ -127,7 +144,7 @@ def reply(text):
     if NO.match(t): return {"approve": a["approval"], "yes": False} if a.get("approval") else {"drop": True}
     if a.get("approval"): return {"approve": a["approval"], "yes": True} if YES.match(t) else None
     pick = choose(a["choices"], t)
-    if not pick and a.get("yes") and YES.match(t): return {"tool": a["tool"], "args": {**a["args"], **a["yes"]}}
+    if not pick and a.get("yes") is not None and YES.match(t): return {"tool": a["tool"], "args": {**a["args"], **a["yes"]}}
     if not pick and a.get("want"): pick = fit(a["want"], t)
     if not pick: return None
     if a.get("mission"): return {"mission": a["mission"], "step": a["step"], "pick": pick}
