@@ -230,7 +230,7 @@ def fresh(P, new, text):
 
 
 # ------------------------------------------------------------------ the one door
-WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change"}                                  # they take a whole command as their own words
+WHOLE = {"plan_show", "mission_for", "routine_every", "run_at", "watch_for", "mission_edit", "protocol_make", "protocol_change", "wait_for_net"}                                  # they take a whole command as their own words
 TO_DO = re.compile(r"^(?:start|create|make|begin|set up|open|run|launch)(?: me)? (?:a |an |another |one )?(?:new )?(?:mission|job) (?:to|that will|where you|:) *(?=\w+ \w)", re.I)                    # "start a mission to prepare the call" is "prepare the call"
 GO_ON = re.compile(r"^(?:continue|go on with|carry on with|pick up)(?: (?:that|the|this|my|last|friday'?s?|edith'?s?|jarvis'?s?))* mission(?: (?:about|called) (?P<name>.+?))?(?:(?:[,:]| and(?: then)?| then) ?(?P<rest>.+))?[.!]?$", re.I)
 NAMES = re.compile(r"^(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)\b[,:]? (?=\S)", re.I)
@@ -313,6 +313,7 @@ def route(agent, text):
         if last.get("plan"): return run(name, args, agent)
         out = tools.call("change_last", {"tool": name, "args": args, "open": bool(last.get("open"))}, agent); return {**out, "did": name}, {"tool": name, "args": args} if out.get("ok") else None
     if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,120})$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"]}, agent)      # a routine by its own name
+    if (m := re.match(r"(?:run|start|do) (?:my |the |this )?(.{3,80}?)(?: routine)? for (?:the )?(.{2,60}?)(?: with (.+))?$", t.rstrip(" .!?"), re.I)) and (r := next((r for r in store.find("routine", limit=500) if r["title"].lower() == m[1].strip(" \"'").lower()), None)): return run("routine_run", {"name": r["title"], "project": m[2], **({"values": m[3]} if m[3] else {})}, agent)      # the same for somebody else
     if (h := tools.match(t, True)) and h[0] in WHOLE: return run(*h, agent)
     if S := shape(t): return follow(make(agent, text, S)["id"], len(S)), None
     hit = tools.match(t)

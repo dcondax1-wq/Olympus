@@ -23,7 +23,7 @@
     addEventListener('keydown', (e) => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); desk.search(); } });
   }
   const here = document.currentScript ? document.currentScript.src : location.origin + '/renaissance/os/os.js', add = (f) => { const j = document.createElement('script'); j.src = new URL(f, here).href; j.async = true; document.head.append(j); };
-  add('hand.js?v=1'); add('journal.js?v=1');          // what he does here goes into his Obsidian notes
+  add('hand.js?v=2'); add('journal.js?v=1');          // what he does here goes into his Obsidian notes
   const room = document.getElementById('jhud');
   if (!desk && !window.DESK && !document.getElementById('stage')) import('./news.js?v=1').then((m) => m.start(OS)).catch(() => {});          // a page on its own: what JARVIS says by himself is shown there (the desk and JARVIS start it themselves)
   if (room) import('./jarvis-plus.js?v=5').then((m) => m.mount(window.JHOME, OS)).catch(() => { /* the JARVIS page works without it */ });

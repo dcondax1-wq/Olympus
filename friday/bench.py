@@ -1,6 +1,8 @@
 """The bench: strategy variants on the same bars and the same costs. A variant is a function(bars) -> trades [{"at", "side", "in", "out", "qty", "regime"}]; nothing here knows what is inside it, and nothing here can reach an account."""
 import copy, statistics
 
+def usd(x): return f"{'-' if round(x) < 0 else ''}${abs(x):,.0f}"
+
 
 def play(variants, bars, point=2.0):
     """{name: function} on one set of bars -> {name: [{"at", "gross", "qty", "regime"}]}; every variant gets its own copy, so none can change what the next one sees"""
@@ -26,9 +28,9 @@ def judge(runs, cost, base="baseline", split=.5, need=30):
     at = sorted(t["at"] for T in runs.values() for t in T); cut = at[0] + (at[-1] - at[0]) * split if at else 0; R = {n: tally(T, cost, cut) for n, T in runs.items()}; b = R[base]; V = {}
     for n, r in R.items():
         if n == base: continue
-        why = [f"before costs it is {'better' if r['gross'] > b['gross'] else 'worse'}: ${r['gross']:,.0f} against ${b['gross']:,.0f}", f"after ${cost:.2f} a contract it is {'better' if r['net'] > b['net'] else 'worse'}: ${r['net']:,.0f} against ${b['net']:,.0f}, because it trades {r['trades']} times instead of {b['trades']}"]
-        if r["net"] > b["net"] and r["later"] <= b["later"]: why.append(f"on the days it was not chosen on it is not better: ${r['later']:,.0f} against ${b['later']:,.0f}")
-        if r["down"] > 1.25 * max(b["down"], 1): why.append(f"its deepest fall is ${r['down']:,.0f}, ours ${b['down']:,.0f}")
+        why = [f"before costs it is {'better' if r['gross'] > b['gross'] else 'worse'}: {usd(r['gross'])} against {usd(b['gross'])}", f"after ${cost:.2f} a contract it is {'better' if r['net'] > b['net'] else 'worse'}: {usd(r['net'])} against {usd(b['net'])}, because it trades {r['trades']} times instead of {b['trades']}"]
+        if r["net"] > b["net"] and r["later"] <= b["later"]: why.append(f"on the days it was not chosen on it is not better: {usd(r['later'])} against {usd(b['later'])}")
+        if r["down"] > 1.25 * max(b["down"], 1): why.append(f"its deepest fall is {usd(r['down'])}, ours {usd(b['down'])}")
         ok = r["net"] > b["net"] and r["later"] > b["later"] and r["down"] <= 1.25 * max(b["down"], 1); few = min(r["trades"], b["trades"]) < need
         V[n] = (None if few and ok else ok, "; ".join(why) + (f"; fewer than {need} trades, so even a better number would prove nothing" if few else ""))
     return {"rows": R, "cut": cut, "cost": cost, "verdicts": V}

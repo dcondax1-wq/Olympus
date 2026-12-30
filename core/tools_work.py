@@ -267,7 +267,7 @@ def done_proof(ctx, task=""):
     return {"say": (f"{t['title']}: done when {'; '.join(crit)}. " if crit else f"{t['title']} has no rule for when it is done. ") + (f"The proof: {', '.join(missions.name(r) for r in P[:4])}." if P else ("You marked it done yourself" if hand else "It was marked done by a mission") + ", and nothing is linked that proves it. Link a file to it if you want proof."), "items": [t, *P[:5]], "proof": [r["id"] for r in P], "criteria": crit, "by_hand": hand and not P}
 
 
-@tool("project_close", "Close a finished project: done tasks go away, what is still owed is listed", PROJ, "write", {"project": T, "anyway": {"type": "boolean"}}, hear=[r"^(?:close|wrap up|archive) (?:this |the |my )?(?:finished |completed |old )?(?P<project>.*?) ?project$"])
+@tool("project_close", "Close a finished project: done tasks go away, what is still owed is listed", PROJ, "write", {"project": T, "anyway": {"type": "boolean"}}, hear=[r"^(?:close|wrap up|archive) (?:this |the |my )?(?:finished |completed |old )?(?P<project>.*?) ?project$", r"^(?:this|the) project is (?:done|finished|complete)$"])
 def project_close(ctx, project="", anyway=False):
     p = one("project", project if project.strip() and project not in ("this", "finished") else "this project") if project.strip() or context.project() or len([p for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active"]) != 1 else next(p for p in store.find("project", scope="real", limit=50) if p.get("status", "active") == "active")
     from .tools_memory import promises

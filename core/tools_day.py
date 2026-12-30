@@ -7,15 +7,16 @@ from .tools import Refused, tool
 PLAN, TEXT, DAY = "Planning", {"type": "string", "maxLength": 300}, 86400
 CLOCK = lambda t: clock.say(t).split(", ")[1]
 _words = lambda s: {w for w in re.findall(r"[a-z0-9]+", (s or "").lower()) if len(w) > 2 and w not in ("the", "for", "and", "with", "this", "that", "client", "meeting", "call", "appointment", "next", "today", "tomorrow", "project", "check")}
-which = lambda what, L: {"ok": False, "kind": "which", "say": f"Which {what}: " + ", or ".join(x[1] for x in L[:4]) + "?", "options": [{"id": i, "title": t} for i, t in L]}
+which = lambda what, L: {"ok": False, "kind": "which", "say": f"Which {what}: " + ", or ".join(x[1] for x in L[:4]) + "?", "options": [{"id": i, "title": t} for i, t in L], "choices": [{"id": i, "title": t} for i, t in L]}
 
 
 def person(name):
     """(contact, None) or (None, a question). Two people with one name: the one he had a call, a meeting or a mail with in the last or next two weeks, if that is only one of them; the answer always says the full name"""
+    if str(name).startswith("contact_") and (r := store.get(name)): return r, None                     # picked from a question
     n = (name or "").strip().lower(); L = [c for c in store.find("contact", scope="real", limit=10000) if re.search(rf"\b{re.escape(n)}\b", f"{c.get('name', '')} {c.get('company', '')}".lower())] if n else []
     if len(L) > 1: L = [c for c in L if near(c)] or L
     if not L: raise Refused(f"I know nobody called {name}.", "bad_input")
-    return (L[0], None) if len({c.get("name") for c in L}) == 1 else (None, which("one", [(c["id"], full(c)) for c in L]))
+    return (L[0], None) if len({c.get("name") for c in L}) == 1 else (None, {**which("one", [(c["id"], full(c)) for c in L]), "of": name})
 full = lambda c: c.get("name", "") + (f" ({c['company']})" if c.get("company") else "")
 def near(c):
     now = A._now(); mails = {*c.get("emails", []), c.get("email")} - {None}
