@@ -24,7 +24,7 @@ print(json.dumps({"type": "item.completed", "item": {"type": "agent_message", "t
 def mode(m): (D / "mode").write_text(m); (D / "seen").write_text("")
 def seen(): return [json.loads(x) for x in (D / "seen").read_text().splitlines()]
 def alive(pid):
-    try: return "Z" not in subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout + ("Z" if not pathlib.Path(f"/proc/{pid}").exists() and sys.platform == "linux" else "")
+    try: s = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True).stdout.strip(); return bool(s) and "Z" not in s
     except OSError: return False
 
 
