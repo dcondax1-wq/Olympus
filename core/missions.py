@@ -3,11 +3,11 @@
 {"title", "goal", "agent", "status": queued|running|waiting|paused|done|partly|failed|cancelled, "steps": [...], "night": only between 22:00 and 06:00}
 step: {"id", "tool", "args", "need": [step ids], "any": run even if a needed step failed, "status": todo|running|waiting|done|failed|skipped, "out", "why"}
 An input written "$find.items.0.link" is filled with that part of step "find"'s result."""
-import datetime as dt, json, secrets, threading, time
+import datetime as dt, json, re, secrets, threading, time
 from . import store, tools
 
 LIMITS = {"calls": 600, "ai": 40, "usd": 0, "minutes": 15}           # a day: tool calls, AI questions, dollars; minutes for one step
-OPEN, DAYS = ("queued", "running", "waiting"), ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
+ID, OPEN, DAYS = re.compile(r"[a-z]+_[0-9a-f]{12,}"), ("queued", "running", "waiting"), ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
 def limits(): return {**LIMITS, **(store.meta("limits") or {})}
@@ -70,7 +70,7 @@ def claim(now):
 
 def _fail(s, why, now, again=True):
     more = again and s["tries"] < 3
-    s.update(status="todo" if more else "failed", why=why, next=now + 30 * 4 ** s["tries"] if more else 0, run=None)
+    s.update(status="todo" if more else "failed", why=why, next=now + 30 * 4 ** s["tries"] if more else 0, run=None, **({} if more else {"ended": now}))
 
 
 def work(clock=time.time):
@@ -144,6 +144,40 @@ def story(m):
         if f: left = f["ends"] - time.time(); now = f" {-(-left // 60):.0f} minutes left." if f["status"] == "running" and left > 0 else " It is over."
         L.append(f"{who}: {o['say'].splitlines()[0]}{now}" if s["status"] == "done" else f"{who}: {(tools.TOOLS.get(s['tool']) or s)['say']}. " + (s.get("why") or {"todo": "Not started yet.", "running": "Running now."}.get(s["status"], "")))
     return L
+
+
+# ---- the live view: one shape for every screen (docs/os/CONTRACT.md, "Live view"; sample: tests/fixtures/mission_live.json)
+def name(r): return str(next((r[k] for k in ("title", "name", "subject", "text", "say") if r.get(k)), r.get("kind") or "")).split("\n")[0][:140]
+def things(out, most=12):
+    """the records (and files) a tool's result holds, each once: {"id", "kind", "title"} or {"path", "kind": "file", "title"}"""
+    L, seen = [], set()
+    def add(x):
+        if isinstance(x, str): x = store.get(x) if ID.fullmatch(x) else None
+        if isinstance(x, dict) and x.get("id") and not x.get("kind") and ID.fullmatch(str(x["id"])): x = store.get(x["id"])
+        if not isinstance(x, dict) or len(L) >= most: return
+        if x.get("id") and x.get("kind") and x["kind"] not in ("chat", "approval"): t = {"id": x["id"], "kind": x["kind"], "title": name(x)}
+        elif x.get("path"): t = {"path": str(x["path"]), "kind": "file", "title": x.get("title") or x.get("name") or str(x["path"]).replace("\\", "/").rsplit("/", 1)[-1]}
+        else: return
+        k = t.get("path") or t["id"]
+        if k not in seen: seen.add(k); L.append(t)
+    for k, v in (out or {}).items():
+        if k != "approval": [add(x) for x in (v if isinstance(v, list) else [v])]
+    add({"path": (out or {}).get("path")})
+    return L
+
+
+def live(m, events=40):
+    """what a screen draws while a mission runs. Times are seconds since 1970; "seconds" is how long a step really took. No made-up percentage: "count" is steps done of all"""
+    now, over, S, W, R = time.time(), m["status"] in ("done", "partly", "failed", "cancelled"), [], [], []
+    for s in m["steps"]:
+        t, o = tools.TOOLS.get(s["tool"]) or {}, s.get("out") or {}; st = "cancelled" if s["status"] in ("todo", "waiting") and m["status"] == "cancelled" else s["status"]; L = things(o); a = None
+        if st == "waiting": a = {"approval": s.get("approval"), "ask": (s.get("ask") or {}).get("choices"), "say": s.get("why", ""), "tool": s["tool"], "args": s["args"]}; W.append({"step": s["id"], **a})
+        S.append({"id": s["id"], "tool": s["tool"], "words": s.get("say") or t.get("say") or s["tool"], "level": t.get("level", ""), "status": st, "who": s.get("by") or m["agent"], "need": s["need"], "optional": bool(s.get("may")), "since": s.get("since"), "ended": s.get("ended"),
+                  "seconds": round((s.get("ended") or now) - s["since"], 1) if s.get("since") and st in ("running", "done", "failed") else None, "tries": s["tries"], "why": s.get("why") or "", "say": (o.get("say") or "").split("\n")[0] if st == "done" else "", "links": L, "waits": a})
+        R += [{**x, "step": s["id"], "made": t.get("level") in ("write", "ask")} for x in L if not any((x.get("id"), x.get("path")) == (y.get("id"), y.get("path")) for y in R)] if st == "done" else []
+    return {"id": m["id"], "title": m["title"], "goal": m["goal"], "agent": m["agent"], "status": m["status"], "why": m.get("why") or "", "made": m["made"], "ended": m.get("ended"), "rev": m["rev"], "source": m["source"], "count": {"done": sum(s["status"] == "done" for s in S), "all": len(S)}, "steps": S, "waiting": W,
+            "result": {"say": m.get("answer") or (next((s["say"] for s in reversed(S) if s["say"]), "") if over else ""), "items": R[-40:]}, "events": [{"n": l["n"], "at": l["at"], "who": l["agent"], "what": l["what"], "level": l["level"], "step": l["data"].get("step")} for l in store.logs(ref=m["id"], limit=events)],
+            "can": {"queued": ["pause", "cancel", "edit"], "running": ["pause", "cancel", "edit"], "waiting": ["pause", "cancel", "edit"], "paused": ["resume", "cancel", "edit"], "preview": ["go", "edit"], "partly": ["retry", "undo"], "failed": ["retry", "undo"], "done": ["undo"]}.get(m["status"], [])}
 
 
 # ---- the clock: {"every": "day"|"mon".."sun"|"hour", "at": "06:00"} or {"once": epoch}. After a sleep only the latest missed time runs, once.

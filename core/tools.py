@@ -12,8 +12,8 @@ TYPES = {"string": str, "integer": int, "number": (int, float), "boolean": bool,
 
 
 class Refused(Exception):
-    """a plain sentence for the owner; kind: bad_input | stopped | not_ready | denied | limit | failed"""
-    def __init__(self, say, kind="failed"): super().__init__(say); self.kind = kind
+    """a plain sentence for the owner; kind: bad_input | stopped | not_ready | denied | limit | failed | which (one question back: more = slot + choices, core/context.py)"""
+    def __init__(self, say, kind="failed", **more): super().__init__(say); self.kind, self.more = kind, more
 
 
 def tool(name, say, group, level="read", params=None, ready=None, need=(), hear=()):
@@ -81,7 +81,7 @@ def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=
 
 def call(name, args=None, agent="jarvis", mission=None, step=None):
     """run a tool for an agent -> {"ok": True, "say", ...} | {"ok": False, "say", "kind"} | {"ok": False, "kind": "waiting", "approval": id}. Never raises."""
-    args = args or {}; t0 = time.time(); t = TOOLS.get(name)
+    args = args or {}; t0 = time.time(); t = TOOLS.get(name); more = {}
     try:
         if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
         if not t: raise Refused(f"There is no tool called {name}.", "bad_input")
@@ -94,10 +94,10 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
             if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
             store.put("approval", {"spent": time.time()}, id=a[0]["id"], by=agent)            # spent before it runs: a crash can never run it twice on one yes
         out = t["fn"]({"agent": agent, "mission": mission, "step": step}, **args) or {}; out = {"ok": True, "say": "Done.", **out}
-        store.log(agent, out["say"], ref=mission, tool=name, ms=round((time.time() - t0) * 1000)); return out
-    except Refused as e: kind, say = e.kind, str(e)
+        store.log(agent, out["say"], ref=mission, tool=name, step=step, ms=round((time.time() - t0) * 1000)); return out
+    except Refused as e: kind, say, more = e.kind, str(e), e.more
     except Exception as e: kind, say = "failed", f"{name} failed: {type(e).__name__}: {store.clean(str(e))[:200]}"
-    store.log(agent, say, ref=mission, level="warn", tool=name, kind=kind); return {"ok": False, "kind": kind, "say": say}
+    store.log(agent, say, ref=mission, level="warn", tool=name, step=step, kind=kind); return {"ok": False, "kind": kind, "say": say, **more}
 
 
 def answer(approval, yes):

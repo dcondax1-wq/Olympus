@@ -73,7 +73,14 @@ def stats():
     except ImportError: return {}
 
 
-GET = {"status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
+def live(q):
+    """one mission the way a screen draws it: ?id= (none = the newest one he started), ?rev= the one you have: then only {"same": true} while nothing changed"""
+    m = store.get(q["id"]) if q.get("id") else next((m for m in store.find("mission", limit=30) if m["source"] != "schedule"), None)
+    if not m or m["kind"] != "mission": return None
+    return {"same": True, "id": m["id"], "rev": m["rev"], "status": m["status"]} if str(m["rev"]) == q.get("rev") and not any(s["status"] == "running" for s in m["steps"]) else missions.live(m)
+
+
+GET = {"status": lambda q: status(), "tools": lambda q: {"items": tools.listing(q.get("q", ""))}, "stats": lambda q: stats(), "missions": lambda q: {"items": store.find("mission", limit=60)}, "live": lambda q: live(q), "chat": lambda q: {"items": store.find("chat", agent=q.get("agent", "jarvis"), limit=40)[::-1]},
        "today": lambda q: tools.call("today" if "today" in tools.TOOLS else "task_list"), "find": lambda q: {"items": store.find(q.get("kind"), q.get("q"), limit=100)}, "log": lambda q: {"items": store.logs(int(q.get("after", 0)))}}
 def record(id): r = store.get(id); return r and {**r, "links": store.linked(id), "history": store.history(id), "log": store.logs(ref=id)}
 def post(path, b):
