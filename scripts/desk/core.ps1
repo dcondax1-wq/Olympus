@@ -18,6 +18,7 @@ function Stop-Core {        # only our own Python, known by its folder; first th
 function Test-Core { try { $r = [Net.HttpWebRequest]::Create($Url + '/api/status'); $r.Proxy = $null; $r.Timeout = 3000; $r.GetResponse().Close(); return $true } catch { return $false } }
 
 function Install-Olympus {
+    Set-Location -LiteralPath $env:USERPROFILE      # never stand in the folder that is replaced
     $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     if ($Remove) {
         Stop-Core; Remove-Item -LiteralPath $Lnk -Force -ErrorAction SilentlyContinue
@@ -38,10 +39,11 @@ function Install-Olympus {
         & $uv python install -q --no-bin 3.13; if ($LASTEXITCODE) { throw 'Python did not install.' }
         & $uv venv -q --clear --managed-python --python 3.13 (Join-Path $Base 'py'); if ($LASTEXITCODE) { throw 'Python did not install.' }
     }
+    & $uv pip install -q --python $Py tzdata; if ($LASTEXITCODE) { throw 'The list of time zones did not install.' }      # Windows has none of its own that Python can read
 
     Say '2 of 3  Olympus'
     $f = Join-Path $env:TEMP 'olympus-fetch.py'; try { Invoke-WebRequest -UseBasicParsing -Uri ($Raw + '/core/mac/fetch.py') -OutFile $f -ErrorAction Stop } catch { throw 'Olympus did not download. Is the PC online?' }
-    Stop-Core; Set-Location -LiteralPath $env:USERPROFILE
+    Stop-Core
     $got = (& $Py $f $Base $Ref 2>&1 | Out-String).Trim(); if ($LASTEXITCODE) { throw $got }; Say ('done: ' + $got); Remove-Item -LiteralPath $f -Force
 
     Say '3 of 3  Starts by itself'
@@ -55,4 +57,6 @@ function Install-Olympus {
     $a = @(Get-NetAdapter -Physical -ErrorAction SilentlyContinue | Where-Object { $_.Status -eq 'Up' } | Sort-Object { $_.MediaType -ne '802.3' })
     if ($a.Count) { Say ('To let the MacBook wake this PC, tell JARVIS on the Mac:   my PC address is ' + $a[0].MacAddress); if ($a[0].MediaType -ne '802.3') { Say 'This PC is on Wi-Fi. Waking works reliably only with a network cable.' 'Yellow' } }
 }
+$Was = Get-Location
 try { Install-Olympus } catch { Write-Host ''; Say ('STOPPED: ' + $_.Exception.Message) 'Yellow'; Say 'Your records are untouched. Send Claude a photo of this window.' }
+Set-Location -LiteralPath $Was.Path
