@@ -289,11 +289,10 @@ def part_browser():
             p.select_option("#vStyle", "chatty")
             st = p.evaluate("[JSON.parse(localStorage.getItem('jarvis.persona')).style]")
             check("k. talk style kept ('chatty')", st == ["chatty"], st)
-            p.wait_for_function("window.__said.length > 0", timeout=8000)      # the answer above is being read: the test line cuts in
             p.evaluate("window.__said = []")
             p.click("#vTest")
-            p.wait_for_function("window.__said.length > 0", timeout=8000)
-            check("k. Test voice says one natural sentence", p.evaluate("window.__said") == ["This is my voice now."], p.evaluate("window.__said"))
+            p.wait_for_function("window.__said.at(-1) === 'This is my voice now.'", timeout=8000)      # the answer above may still be read: the test line cuts in
+            check("k. Test voice says one natural sentence, once", p.evaluate("window.__said.filter((x) => /voice/.test(x))") == ["This is my voice now."], p.evaluate("window.__said"))
             check("k. no page errors", not errs, errs)
             br.close()
     finally:
