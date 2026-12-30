@@ -11,12 +11,13 @@ if (!OS) { $('now').textContent = `${A.name} works on your computer. Open Olympu
   const send = async (q) => { if (!q.trim()) return; $('answer').replaceChildren('Working on it.'); core?.setState('thinking'); const r = await OS.say(q); core?.setState('idle'); show(q, r); };
   window.OSAGENT = { show, send }; $('ask').onsubmit = (e) => { e.preventDefault(); const q = $('t').value; $('t').value = ''; sessionStorage.removeItem(key); send(q); };
   for (const [t, q] of A.quick) $('quick').append(button(t, () => send(q)));
+  const short = (t) => { const f = String(t).split('\n')[0].match(/^.*?[.!?](?= |$)/); t = f ? f[0] : t; return t.length > 140 ? t.slice(0, 137).replace(/\s+\S*$/, '') + '...' : t; };   // the headline is one sentence; the whole answer stands under the line
   async function side() {
     const [s, m, c] = await Promise.all([OS.get('status'), OS.get('missions'), OS.get('chat?agent=' + id)]); if (s.off) { $('now').textContent = s.say; return; }
     const mine = m.items.filter((x) => x.agent === id), w = s.waiting.filter((x) => x.agent === id), run = s.agents[id].open, box = document.createDocumentFragment();
-    $('now').textContent = s.stopped ? 'Everything is stopped.' : (w.length ? `${w.length} thing${w.length > 1 ? 's need' : ' needs'} your yes. ` : '') + (run ? `${run} mission${run > 1 ? 's' : ''} running.` : w.length ? '' : s.agents[id].last || 'Ready.');
+    $('now').textContent = s.stopped ? 'Everything is stopped.' : (w.length ? `${w.length} thing${w.length > 1 ? 's need' : ' needs'} your yes. ` : '') + (run ? `${run} mission${run > 1 ? 's' : ''} running.` : w.length ? '' : short(s.agents[id].last || 'Ready.'));
     const part = (t, rows, none) => { box.append(el('h2', '', t)); rows.length ? box.append(...rows) : none && box.append(el('p', 'none', none)); };
-    if (w.length) part('Needs you', w.map((x) => wait(x, side))); part('Missions', mine.slice(0, 6).map((x) => missionRow(x, side)), 'None yet.'); part('You asked', c.items.slice(-6).reverse().map((x) => line(x.text, x.say)), 'Nothing yet.'); $('side').replaceChildren(box);
+    if (w.length) part('Needs you', w.map((x) => wait(x, side))); part('Missions', mine.slice(0, 6).map((x) => missionRow(x, side)), 'None yet.'); part('You asked', c.items.slice(-6).reverse().map((x) => { const l = line(x.text, short(x.say)); l.style.cursor = 'pointer'; l.title = 'Show the whole answer'; l.onclick = () => { $('answer').replaceChildren(x.say, el('small', '', x.text)); $('answer').scrollIntoView({ block: 'center' }); }; return l; }), 'Nothing yet.'); $('side').replaceChildren(box);
   }
   const tab = (t) => { for (const b of $('tabs').children) b.setAttribute('aria-selected', b.textContent === t); $('desk').hidden = t !== A.tab; $('tools').hidden = t === A.tab; if (t !== A.tab) tools(); };
   for (const t of [A.tab, 'Tools']) { const b = el('button', '', t); b.type = 'button'; b.setAttribute('role', 'tab'); b.onclick = () => tab(t); $('tabs').append(b); }
