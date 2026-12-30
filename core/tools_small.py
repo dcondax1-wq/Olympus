@@ -57,7 +57,7 @@ def ring(now=None):
     now = now or time.time()
     for r in timers():
         if r["ends"] > now: break
-        if store.put("timer", {"status": "done"}, id=r["id"], by=r["by"]): late = now - r["ends"]; missions.tell(f"{'Your timer' if r['title'] == 'Timer' else r['title']} is over" + (f", since {clock(r['ends'])}. I was not running then." if late > 120 else f": {long(r['seconds'])}."), r["id"], r["by"], urgent=True, now=now)
+        if store.put("timer", {"status": "done"}, id=r["id"], by=r["by"]): late = now - r["ends"]; missions.tell(f"It is {clock(r['ends'])}." + (" I was not running then." if late > 120 else "") if r.get("alarm") else f"{'Your timer' if r['title'] == 'Timer' else r['title']} is over" + (f", since {clock(r['ends'])}. I was not running then." if late > 120 else f": {long(r['seconds'])}."), r["id"], r["by"], urgent=True, now=now)
 def due_():
     """the open tasks he wants to be reminded of, the next one first: (when, the task)"""
     return sorted(((dt.datetime.fromisoformat(t["due"]).timestamp(), t) for t in store.find("task", ring=True, status="open", limit=2000) if t.get("due") and t.get("rang") != t["due"]), key=lambda x: x[0])

@@ -85,9 +85,9 @@ def loose(h):
     return _open[h]
 
 
-def match(text, first=False):
+def match(text, first=False, late=True):
     """the tool a sentence asks for -> (name, args) or None. A pattern that starts the sentence beats one found inside it ("ask gpt whether i need to ..." is a question for GPT);
-    then the one that names the most words itself wins: free text it only swallows does not count. first = the sentence has to begin with the command."""
+    then the one that names the most words itself wins: free text it only swallows does not count. first = the sentence has to begin with the command. late = the everyday words too."""
     best, text = None, POLITE.sub("", text).rstrip(" .!?")
     for t in TOOLS.values():
         for h in [*t["hear"], *ALSO.get(t["name"], [])]:
@@ -98,7 +98,8 @@ def match(text, first=False):
                     if v is not None and k == "minutes" and k not in t["params"] and "seconds" in t["params"]: args["seconds"] = int(v) * 60          # a timer that counts seconds
                     if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v.replace(",", "")) if ty == "integer" else float(v.replace(",", "")) if ty == "number" else v.lower() if v.lower() in t["params"][k].get("enum", ()) else v.strip(" .!?\"'")
                 best = (n, t["name"], args)
-    return best and best[1:]
+    return best[1:] if best else next((x for f in LATE if (x := f(text))), None) if late and not first else None
+LATE = []                                               # f(sentence) -> (name, args) or None: how people say things in everyday words, asked only when no tool's own words fit (core/tools_everyday.py)
 
 
 def half(text, name):

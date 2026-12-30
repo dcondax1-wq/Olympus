@@ -80,3 +80,9 @@ def say(t, clock=True):
     t = t if isinstance(t, dt.datetime) else dt.datetime.fromtimestamp(t).astimezone(); y = "" if t.year == dt.date.today().year or abs((t.date() - dt.date.today()).days) < 60 else f" {t.year}"
     return f"{t:%A} {t.day} {t:%B}{y}" + (f", {t.hour % 12 or 12}:{t:%M} {'AM' if t.hour < 12 else 'PM'}" if clock else "")
 def length(n): h, m = divmod(round(n), 60); return " ".join(x for x in (f"{h} hour{'s' * (h != 1)}" if h else "", f"{m} minutes" if m or not h else "") if x)
+
+
+def hour(on, s, now=None):
+    """"12:30" after "At what hour?": on the day he had already said, unless he names another one now"""
+    w = at(s, now); x = at(on, now) if on else None
+    return w if not w or not x or w.day or re.search(r"day\b|tomorrow|tonight|week|\d[/-]\d|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)", s, re.I) else at(f"{x.start:%Y-%m-%d} {w.start:%H:%M}", now)
