@@ -22,6 +22,13 @@ SECRET = re.compile(r"(sk-[\w-]{12,}|gh[pousr]_\w{20,}|github_pat_\w{20,}|AIza[\
 _local, hush = threading.local(), False                   # hush: a temporary conversation is on, so the log says that something happened, not what
 
 
+def free(path):
+    """a name nobody uses yet, taken at once: "packet.md", then "packet (2).md"; two exports in one second never write over each other"""
+    for i in range(1, 1000):
+        p = path if i == 1 else path.with_name(f"{path.stem} ({i}){path.suffix}")
+        try: p.touch(exist_ok=False); return p
+        except FileExistsError: continue
+    raise OSError(f"{path.name} exists a thousand times")
 def home():
     p = pathlib.Path(os.environ.get("OLYMPUS_HOME") or pathlib.Path.home() / ".olympus"); p.mkdir(parents=True, exist_ok=True, mode=0o700); return p
 

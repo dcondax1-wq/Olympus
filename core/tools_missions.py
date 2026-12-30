@@ -287,6 +287,28 @@ def catch_up(ctx, what=""):
     m = missions.start(s["title"], s["steps"], s["agent"], key=f"{s['id']}:{int(missions.slot(s['when'], now) or now)}", source="said", late=n); store.put("schedule", {"last": now}, id=s["id"], keep=False); f = planner.follow(m["id"], len(m["steps"])); return {**f, "say": (f"{n} time{'s' * (n != 1)} {'were' if n != 1 else 'was'} missed. I run it once, with what is true now. " if n else "None was missed, but here is a fresh one. ") + f["say"], "missed": n}
 
 
+@tool("brief_from", "Build one brief from your day, FRIDAY and EDITH, side by side; a source that does not answer is named", G, "write", {"about": T}, hear=[r"^(?:build|make|write|give me) (?:me )?(?:a|one) (?:short )?brief from (?:the |my |all )?(?:two|three|\d+|several|all)? ?(?:sources|agents|places)(?: (?:about|on|for) (?P<about>.+?))?$"])
+def brief_from(ctx, about=""):
+    st = missions.step; S = [st("day", "today", say="Read your calendar and tasks", may=True), st("friday", "friday_brief", say="Ask FRIDAY about trading", by="friday", may=True), st("edith", "edith_brief", say="Ask EDITH about the agency", by="edith", may=True), *([st("found", "search", {"q": about}, say=f"Search your records for {about}", may=True)] if about else [])]
+    S.append(st("brief", "brief_join", {"title": f"Brief: {about}" if about else "Brief"}, [s["id"] for s in S], any=True, say="Put them together")); m = missions.start(f"Brief from {len(S) - 1} sources", S, ctx["agent"], goal="One brief from several sources", source="said", plain=True); return planner.follow(m["id"], len(S), 12)
+
+
+@tool("brief_join", "Write one brief from what the steps before found, each part with who said it", G, "write", {"title": T})
+def brief_join(ctx, title="Brief"):
+    m = store.get(ctx["mission"] or ""); s = next((s for s in (m or {}).get("steps", []) if s["id"] == ctx["step"]), None)
+    if not s: raise Refused("There is nothing to put together.", "bad_input")
+    B = [b for b in m["steps"] if b["id"] in s["need"]]; ok = [b for b in B if b["status"] == "done"]; no = [b for b in B if b not in ok]; what = lambda i: "- " + missions.name(i) + (f" ({i['when']})" if i.get("when") else "")
+    L = [f"# {title}, {store.nice(dt.datetime.now(), '%A %B %d')}"] + [x for b in ok for x in ("", f"## {b['say']} ({b['by'].upper()})", b["out"].get("say", ""), *[what(i) for i in (b["out"].get("items") or [])[:6] if isinstance(i, dict)])] + (["", "## No answer", *[f"- {b['say']}: {b.get('why') or 'no answer'}" for b in no]] if no else [])
+    r = store.put("brief", {"title": f"{title} {dt.date.today()}", "text": "\n".join(L), "type": "sources", "missing": [b["id"] for b in no]}, by=ctx["agent"], source=m["id"]); say = f"{title}, from {len(ok)} of {len(B)} sources. " + " ".join((b["out"].get("say") or "").split("\n")[0] for b in ok)[:500] + "".join(f" {b['say']} gave no answer: {b.get('why') or 'no reason'}" for b in no)
+    return {"say": say, "answer": say, "record": r, "text": r["text"], "items": [r]}
+
+
+@tool("exports_run", "Save the last results several times into the same folder, each under its own name", G, "write", {"count": {"type": "integer", "minimum": 2, "maximum": 5}}, hear=[r"^(?:run|make|do) (?:two|2|both) exports? (?:in|into|to) (?:the same|one) folder$"])
+def exports_run(ctx, count=2):
+    if not (store.meta("searches") or []): raise Refused("Search for something first, then I can export it.", "bad_input")
+    m = missions.start(f"{count} exports", [missions.step(f"e{i}", "search_export", {"title": "research packet"}, say=f"Export {i}") for i in range(1, count + 1)], ctx["agent"], goal="Exports into one folder", source="said"); return planner.follow(m["id"], count, 8)
+
+
 def late(now=None):
     for m in store.find("mission", limit=100, watch_late=True):
         if m["status"] not in missions.OPEN or m.get("late") or not m.get("due"): continue
