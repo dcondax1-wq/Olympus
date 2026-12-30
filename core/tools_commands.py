@@ -56,7 +56,10 @@ def change_last(ctx, tool, args, open=False):
         n = args["minutes"]; ends = f["ends"] - f["minutes"] * 60 + n * 60
         if ends <= time.time(): raise Refused(f"{n} minutes are already over in this session. Say stop focus, or a longer time.", "bad_input")
         f = store.put("event", {"minutes": n, "ends": ends, "end": dt.datetime.fromtimestamp(ends).astimezone().isoformat(timespec="seconds"), "title": args.get("title") or f["title"]}, id=f["id"], by="owner"); return {"say": f"Changed: {f['title']} is {n} minutes now, until {tools_mac.clock(ends)}.", "focus": f}
-    if not open: back(None, only=tool)
+    if not open:
+        r = next((r for x in context.talk()["things"] if (r := context.record(x)) and r.get("status") in context.OVER), None) if args.get("due") or args.get("start") or args.get("when") else None
+        if r: return tools.TOOLS["done_already"]["fn"](ctx, args.get("due") or args.get("start") or args["when"])                                  # finished in the meantime: it is offered again, never quietly redone (core/tools_voice.py)
+        back(None, only=tool)
     out = tools.call(tool, args, ctx["agent"], ctx["mission"], ctx["step"])
     if not out["ok"]: raise Refused(out["say"], out["kind"], **{k: v for k, v in out.items() if k not in ("ok", "say", "kind")})
     return {**out, "say": f"Changed. {out['say']}"}

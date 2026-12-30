@@ -5,8 +5,7 @@ check when node's playwright is installed), ~3 s.
      sun.css has no glow / blur left, never cyan; both hero buttons are real <button>s with aria-pressed
   b. words: the hero model -> "as of 12 minutes ago" (counted to the tap), today's $, each account's $ to pass / payout + room, LIT / ATLAS,
      next session, a warning on low room / an old report; no report = an honest line, no numbers; demo says example numbers; ~20 s (<= 80 words)
-  c. voice: the best English voice (neural / natural > known good > en-US), novelty voices never, no English = null
-  d. browser (Chromium, a stub speechSynthesis): nothing speaks on load; a tap speaks each sentence, the button says Stop; a 2nd tap stops;
+  d. browser (Chromium, the stand-in voice of tests/fixtures/humming_voice.js): nothing speaks on load; a tap gives each sentence to JARVIS's voice (jarvis/say.js), the button says Stop; a 2nd tap stops;
      Sunlight on -> html.sun, saved '1', still on after a reload, glow gone; off -> '0'
     python -X utf8 -m tests.test_nq_brief
 """
@@ -41,8 +40,8 @@ def static():
     check("a. briefcore.js is pure and Safari-16 safe (no document / window / fetch / storage / speech / lookbehind / .at())",
           not re.search(r"\bdocument\.|\bwindow\.|\bfetch\(|localStorage|speechSynthesis|\(\?<[=!]|\.at\(", re.sub(r"//[^\n]*", "", core)))
     check("a. briefme.js: text only (no innerHTML / eval / dynamic import); speaks only inside toggle() (no speak at module load)",
-          not re.search(r"innerHTML|insertAdjacentHTML|\beval\(|\bimport\s*\(", js) and js.count("SS.speak(") == 1
-          and re.search(r"async function start\(\)[\s\S]*SS\.speak\(", js))
+          not re.search(r"innerHTML|insertAdjacentHTML|\beval\(|\bimport\s*\(", js) and js.count("V.say(") == 1
+          and re.search(r"function start\(\)[\s\S]*V\.say\(", js) and "speechSynthesis" not in js)
     check("a. sun.css: a media-query link (not render-blocking when off) + the head script (localStorage in try/catch, prefers-contrast: more)",
           re.search(r'<link rel="stylesheet" href="sun\.css\?v=\d+" id="sunCss" media="\(prefers-contrast: more\)">', html)
           and re.search(r"try \{ v = localStorage\.getItem\('nq\.sun'\); \} catch", html) and "matchMedia('(prefers-contrast: more)')" in html)
@@ -71,10 +70,7 @@ import(process.argv[1]).then((P) => {
   o.demo = P.briefText({ ...H, demo: true }, now);
   o.old = P.briefText({ ...H, ageS: 3 * 3600, level: 'bad' }, now);
   o.ago = [30, 120, 600, 5400, 7200, 3 * 86400, null].map(P.agoWords);
-  o.junk = [null, 1, 'x', [], {}].map((j) => { try { P.briefText(j, now); P.pickVoice(j); return 'ok'; } catch (e) { return 'THROW ' + e.message; } });
-  const V = [{ name: 'Fred', lang: 'en-US' }, { name: 'Bad News', lang: 'en-US' }, { name: 'Google UK English Male', lang: 'en-GB' },
-             { name: 'Microsoft Aria Online (Natural) - English (United States)', lang: 'en-US' }, { name: 'Thomas', lang: 'fr-FR' }];
-  o.voice = [P.pickVoice(V).name, P.pickVoice(V.slice(0, 3)).name, P.pickVoice([V[0], V[1]]).name, P.pickVoice([V[4]])];
+  o.junk = [null, 1, 'x', [], {}].map((j) => { try { P.briefText(j, now); return 'ok'; } catch (e) { return 'THROW ' + e.message; } });
   console.log(JSON.stringify(o));
 });
 """
@@ -106,9 +102,7 @@ def core():
     check("b. a 3-hour-old report: 'as of 3 hours ago' + a warning that the numbers may be out of date",
           "as of 3 hours ago" in o["old"]["text"] and "the PC report is 3 hours old, so these numbers may be out of date" in o["old"]["text"], o["old"])
     check("b. ages in words", o["ago"] == ["just now", "2 minutes ago", "10 minutes ago", "2 hours ago", "2 hours ago", "3 days ago", ""], o["ago"])
-    check("b/c. junk never throws", all(j == "ok" for j in o["junk"]), o["junk"])
-    check("c. voice: natural/neural first, then a known good one, novelty never, no English -> null",
-          o["voice"][0].startswith("Microsoft Aria Online") and o["voice"][1] == "Google UK English Male" and o["voice"][2] == "Fred" and o["voice"][3] is None, o["voice"])
+    check("b. junk never throws", all(j == "ok" for j in o["junk"]), o["junk"])
 
 
 BROWSER = r"""
@@ -120,18 +114,15 @@ const T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', 
   await ctx.route('**/*', (r) => { const u = new URL(r.request().url()); if (u.hostname !== 'site.local') return r.fulfill({ status: 404, body: '' });
     const f = path.join(SITE, decodeURIComponent(u.pathname)); if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) return r.fulfill({ status: 404, body: '' });
     return r.fulfill({ status: 200, body: fs.readFileSync(f), contentType: T[path.extname(f)] || 'application/octet-stream' }); });
-  await ctx.addInitScript(() => { window.__said = []; const SS = { speaking: false, getVoices: () => [{ name: 'Google US English', lang: 'en-US' }],
-      speak(u) { if (!u.text) return; window.__said.push(u.text); setTimeout(() => { u.onstart && u.onstart(); }, 5); }, cancel() { window.__said.push('#cancel'); },
-      addEventListener() {} };
-    Object.defineProperty(window, 'speechSynthesis', { value: SS }); window.SpeechSynthesisUtterance = function (t) { this.text = t; }; });
+  await require(process.argv[2]).hum(ctx);
   const p = await ctx.newPage(), errs = []; p.on('pageerror', (e) => errs.push(e.message));
   await p.goto('http://site.local/nq/index.html?demo=1', { waitUntil: 'load' }); await p.waitForTimeout(3000);
   o.load = await p.evaluate(() => window.__said.slice());
   await p.click('#hxBrief'); await p.waitForTimeout(1200);
-  o.on = await p.evaluate(() => ({ said: window.__said.filter((s) => s !== '#cancel'), btn: document.querySelector('#hxBrief .hx-tl').textContent,
+  o.on = await p.evaluate(() => ({ said: window.__said, btn: document.querySelector('#hxBrief .hx-tl').textContent,
     pressed: document.getElementById('hxBrief').getAttribute('aria-pressed'), cap: !document.getElementById('hxBriefText').hidden }));
   await p.click('#hxBrief'); await p.waitForTimeout(200);
-  o.off = await p.evaluate(() => ({ btn: document.querySelector('#hxBrief .hx-tl').textContent, cancels: window.__said.filter((s) => s === '#cancel').length }));
+  o.off = await p.evaluate(async () => ({ btn: document.querySelector('#hxBrief .hx-tl').textContent, quiet: !(await import('/jarvis/say.js')).busy() }));
   const box = await p.evaluate(() => ['hxBrief', 'hxSun'].map((i) => { const r = document.getElementById(i).getBoundingClientRect(); return [r.width, r.height]; }));
   o.box = box;
   await p.click('#hxSun'); await p.waitForTimeout(200);
@@ -151,7 +142,7 @@ def browser():
     if not exe or subprocess.run([exe, "-e", "require('playwright')"], capture_output=True).returncode:
         check("d. browser check skipped: no node playwright", True)
         return
-    r = subprocess.run([exe, "-e", BROWSER, WEB], capture_output=True, text=True, timeout=120)
+    r = subprocess.run([exe, "-e", BROWSER, WEB, os.path.join(ROOT, "tests", "fixtures", "humming_voice.js")], capture_output=True, text=True, timeout=120)
     try:
         o = json.loads(r.stdout.strip().splitlines()[-1])
     except Exception:
@@ -163,7 +154,7 @@ def browser():
     check("d. nothing speaks on load (never autoplays)", o["load"] == [], o["load"])
     check("d. a tap: every sentence spoken (starts 'Olympus brief'), the button says Stop + aria-pressed, the caption shows",
           len(o["on"]["said"]) >= 3 and o["on"]["said"][0].startswith("Olympus brief") and o["on"]["btn"] == "Stop" and o["on"]["pressed"] == "true" and o["on"]["cap"], o["on"])
-    check("d. a 2nd tap stops (cancel) and the button says Brief me", o["off"]["btn"] == "Brief me" and o["off"]["cancels"] >= 2, o["off"])
+    check("d. a 2nd tap stops the voice and the button says Brief me", o["off"]["btn"] == "Brief me" and o["off"]["quiet"], o["off"])
     check("d. both buttons >= 44 px", all(w >= 44 and h >= 44 for w, h in o["box"]), o["box"])
     check("d. Sunlight: html.sun, saved '1', sun.css on, glow gone, no sideways scroll",
           o["sun"]["cls"] and o["sun"]["saved"] == "1" and o["sun"]["media"] == "all" and o["sun"]["glow"] in ("none", "") and o["sun"]["sw"] <= 0, o["sun"])

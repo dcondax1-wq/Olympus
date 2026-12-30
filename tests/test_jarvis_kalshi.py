@@ -308,6 +308,7 @@ def part_browser():
             H.feeds(ctx, kal)
             ctx.add_init_script("try { sessionStorage.setItem('jarvis.booted', '1'); localStorage.setItem('jarvis.seen', JSON.stringify('j9')); } catch (e) {}")
             ctx.add_init_script(H.FAKE_VOICE)
+            H.hum(ctx)
             outside = []
             ctx.on("request", lambda r: not r.url.startswith(("http://127.0.0.1", "data:", "blob:", "https://api.github.com", "https://raw.githubusercontent.com", "https://api.coingecko.com")) and outside.append(r.url))
             p = ctx.new_page()
@@ -330,7 +331,7 @@ def part_browser():
             # a pause on the next poll: spoken and toasted
             kal["j"] = {**paused, "t": int(time.time()) - 20, "balance": 70.0}
             p.evaluate("import('./data.js').then((D) => D.refreshKalshi())")
-            p.wait_for_function("window.__said && window.__said.some((s) => /Kalshi bot just paused/.test(s[0]))", timeout=90000, polling=200)
+            p.wait_for_function("window.__said && window.__said.some((s) => /Kalshi bot just paused/.test(s))", timeout=90000, polling=200)
             toast = p.evaluate("(document.getElementById('toast') || {}).textContent || ''")
             check("g. a pause on the next poll is said out loud ('The Kalshi bot just paused') and toasted", "paused" in toast.lower(), toast)
             kb = p.evaluate("JSON.parse(localStorage.getItem('jarvis.kalshi.log') || '[]').map((e) => e.kind)")

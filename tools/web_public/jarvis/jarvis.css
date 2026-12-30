@@ -1133,18 +1133,11 @@ html:root[data-scheme="light"] .ptr { background: rgba(248,250,252,.96); }
 
 /* focus you can see on white */
 html:root[data-scheme="light"] :is(button, a, input, select, [tabindex]):focus-visible { outline-color: #0b5e97; }
-/* the AI-voice download pill ("Getting Jarvis's voice ready ... %": jarvis/neural-voice.js paints it inline, dark): a white pill, gold hairline, ink type */
-html:root[data-scheme="light"] #nvStatus { background: rgba(255, 255, 255, .96) !important; color: #0c141e !important; border-color: rgba(0, 83, 138, .55) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, .08), 0 6px 18px -6px rgba(15, 23, 42, .22) !important; }
 /* the plan card's close (assist-ui.js dims it to .56 of ink) and the timeline's past rows (.78 of the muted ink): a darker ink on white (AA 5.3:1+) */
 html:root[data-scheme="light"] .jx-plan .h button { opacity: 1; }
 html:root[data-scheme="light"] .tl-row:not(.next) > b, html:root[data-scheme="light"] .tl-row:not(.next) small, html:root[data-scheme="light"] .tl-row:not(.next) em, html:root[data-scheme="light"] .tl-ax { color: #344256; }
 /* the keyboard focus ring (olympus/a11y.css: 3 px ring + a 5 px gap in --oly-bg, near-black by default): the gap in the light page colour */
 html:root[data-scheme="light"] { --oly-bg: #f3f6f9 !important; }
-/* Voice mode (the full-screen talk: voice-mode.js, voice-classic.js) stays the dark theatre in both modes, like the intro film: its glowing core and
-   spectrum are light on black. Inside it the tokens go back to the dark look's (Classic graphite; AGORA paints it with its own literals). */
-html:root[data-scheme="light"] .vm { color-scheme: dark; --txt: #e7eaed; --mut: #84878a; --c: #7d8083; --c2: #64676a; --c3: #9c9fa2; --cr: 125, 128, 131; --cr2: 100, 103, 106;
-  --pr: 12, 12, 14; --bad: #ff4d6d; --oly-bg: #04050c; --oly-th-ring: #9c6b3c; }
 /* the one-time welcome card (welcome.js, its own dark literals): a white card on a soft ink scrim, ink type, the gold a dark gold, the main step blue */
 html:root[data-scheme="light"] .olw .bd { background: rgba(12, 20, 30, .30); }
 html:root[data-scheme="light"] .olw .box { background: #ffffff; border-color: #d3dbe4; color: #0c141e; box-shadow: 0 -12px 36px rgba(15, 40, 70, .16); }

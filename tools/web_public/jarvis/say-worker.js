@@ -2,7 +2,7 @@
 //   in   { t: 'load', what: 'small' | 'big', voice }   { t: 'say', id, voice, text }   { t: 'stop', id }
 //   out  { t: 'got', got, of }  { t: 'ready', voice, pace }  { t: 'pcm', id, pcm }  { t: 'end', id, work, secs }  { t: 'fail', id, why }
 // pace = seconds of work for one second of speech, measured here on this device. Everything runs on the device: the words never leave it.
-import { VOICES, BIG, get } from './voices/voices.js';
+import { voiceOf, BIG, get } from './voices/voices.js';
 import { trimmer, RATE } from './say-dsp.js';
 
 const post = (m, move) => self.postMessage(m, move || []), stopped = new Set(), here = (p) => fetch(new URL('./voices/' + p, import.meta.url)).then((r) => { if (!r.ok) throw new Error(p); return r.arrayBuffer(); });
@@ -16,7 +16,7 @@ const small = {
   async load(v) {
     if (this.eng[v]) return this.eng[v];
     const [{ createEngine, relaxedSimdSupported }, sounds] = await Promise.all([import('./voices/pdn.mjs'), this.read || (this.read = this.front())]); void sounds;
-    const [bytes] = await Promise.all(progress([VOICES[v].small]));
+    const [bytes] = await Promise.all(progress([voiceOf(v).small]));
     return (this.eng[v] = await createEngine(bytes, { wasm: await here(relaxedSimdSupported() ? 'pdn_r.wasm' : 'pdn.wasm'), warmup: true }));
   },
   async front() {
@@ -33,11 +33,11 @@ const big = {
   async load(v) {
     if (!this.m) this.m = (async () => {
       const [{ relaxedSimdSupported }, W] = await Promise.all([import('./voices/pdn.mjs'), import('./voices/phonon_tts.js')]);
-      const [wasm, model, words, config, one] = await Promise.all(progress([relaxedSimdSupported() ? BIG.chrome : BIG.safari, BIG.model, BIG.words, BIG.config, VOICES[v].big]));
+      const [wasm, model, words, config, one] = await Promise.all(progress([relaxedSimdSupported() ? BIG.chrome : BIG.safari, BIG.model, BIG.words, BIG.config, voiceOf(v).big]));
       await W.default({ module_or_path: wasm }); const m = await W.Model.load(model, words, config, 'q8', 'en', undefined, undefined, 'cpu');
       this.voices[v] = m.add_voice(one); await m.flush(); return m;
     })().catch((e) => { this.m = null; throw e; });
-    const m = await this.m; if (this.voices[v] === undefined) { this.voices[v] = m.add_voice(await get(VOICES[v].big)); await m.flush(); } return m;
+    const m = await this.m; if (this.voices[v] === undefined) { this.voices[v] = m.add_voice(await get(voiceOf(v).big)); await m.flush(); } return m;
   },
   async *speak(v, text) {
     const m = await this.load(v); m.start_generation(this.voices[v], text, 0.3, 7n);

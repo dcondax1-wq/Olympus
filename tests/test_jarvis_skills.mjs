@@ -283,12 +283,10 @@ check('router is pure ES, no imports', !/^\s*import\s/m.test(fs.readFileSync(pat
   check('zones list matches the Atlas districts', (() => { const src = fs.readFileSync(path.join(WP, 'atlas/atlas.js'), 'utf8'); return Object.entries(K.ZONES).every(([id, ids]) => ids.every((i) => src.includes("'" + i + "'"))) && Object.keys(K.ZONES).every((id) => src.includes("id:'" + id + "'")); })());
   check('et time helper', D.etParts(NOW).h === 10 && D.etParts(NOW).day === '2026-11-10' && D.etParts(NOW).dow === 2);
 }
-// ---------------------------------------------------------------------------------------------- 7. voice: hold to talk (pure parts)
+// ---------------------------------------------------------------------------------------------- 7. voice: is it an iPhone
 {
   const V = await imp('jarvis/voice-mode.js');
-  check('statusText: plain words per phase', V.statusText('listening', true, true) === 'Listening. Let go to send.' && V.statusText('thinking', false, false) === 'Thinking.' && /Hold the button/.test(V.statusText('idle', true, false)) && /Tap the circle/.test(V.statusText('idle', false, false)) && /cut in/.test(V.statusText('speaking', true, false)));
   check('isIOS: iPhone, iPad, iPadOS desktop UA with touch; not a Mac without touch or Android', V.isIOS('Mozilla/5.0 (iPhone; CPU iPhone OS 16_4 like Mac OS X)', 5) && V.isIOS('Mozilla/5.0 (iPad; CPU OS 16_4)', 5) && V.isIOS('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5) && !V.isIOS('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0) && !V.isIOS('Mozilla/5.0 (Linux; Android 14)', 5));
-  check('PTT key', V.PTT_KEY === 'jarvis.vmPtt');
 }
 // ---------------------------------------------------------------------------------------------- 8. the real brain with the skills (a browser-like node)
 {

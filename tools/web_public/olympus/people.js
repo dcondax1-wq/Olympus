@@ -181,7 +181,6 @@ function exportRequests() {
 
 // ------------------------------------------------------------------------------------------------ voice, speech bubbles and the work card
 const speakOn = () => VO.on();
-const hasSpeech = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
 /** say it out loud in this person's own voice (even when the switch is off: an explicit call). false = nothing to say */
 function speak(id, text) {
   const p = get(id), t = String(text || '').replace(/\[[^\]]*\]/g, '').slice(0, 500);

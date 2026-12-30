@@ -1,5 +1,5 @@
 // Jarvis's spoken English (2026-11-18, owner: "Jarvis voice sucks, it sounds like a bot, it should sound like a person"; he picked
-// Male, British). Pure text in, words out: no DOM, no network, no imports, so the AI voice (Kokoro, neural-voice.js) and the iPhone's
+// Male, British). Pure text in, words out: no DOM, no network, no imports, so his voice (say.js) and the iPhone's
 // own voice say exactly the same words. What a person does when reading Jarvis's answers out loud:
 //   - money in British words: "$3,807" -> "three thousand eight hundred and seven dollars", "-$113" -> "minus a hundred and thirteen
 //     dollars", "+$213" -> "up two hundred and thirteen dollars", "$12.50" -> "twelve dollars and fifty cents", "$2,000/mo" -> "two
@@ -387,15 +387,3 @@ export function sentences(input, opts) {
   }
   return merged.filter(Boolean);
 }
-
-// the shape tts.js takes as `prosody` (its speak() calls prepare on the raw text when `raw` is set): the words, and the pieces
-export function createSpeechText() {
-  return {
-    raw: true,
-    prepare: (t) => speechText(t),
-    plan: (t, popts) => sentences(t, { first: 400, max: (popts && popts.max) || 180 }).map((x) => ({ text: x, type: /\?$/.test(x) ? 'q' : 's', pause: /\?$/.test(x) ? 260 : 200 })),
-    merge: (items) => items,
-    enabled: () => true,
-  };
-}
-export default speechText;

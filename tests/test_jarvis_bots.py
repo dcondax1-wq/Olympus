@@ -597,6 +597,7 @@ def part_browser():
             # hold the fill's line behind them: they are switched off here (their own checks are f. and j.); the alerts stay on, as by default
             ctx.add_init_script("try { localStorage.setItem('jarvis.bots.set', JSON.stringify({ on: true, plan: false, recap: false, rituals: false })); } catch (e) {}")
             ctx.add_init_script(H.FAKE_VOICE)
+            H.hum(ctx)
             p = ctx.new_page()
             errs = []
             p.on("pageerror", lambda e: errs.append(str(e)))
@@ -623,8 +624,8 @@ def part_browser():
             state["j"] = live_json(position=True)
             p.evaluate("import('./data.js').then((D) => D.refreshLive())")
             # the speech layer says one sentence at a time (2026-11): wait for the risk sentence after "Zlarior is in." and read them as one line
-            p.wait_for_function("(() => { const a = (window.__said || []).map((s) => s[0]), i = a.findIndex((s) => /Zlarior is in/.test(s)); return i >= 0 && /dollars at risk/.test(a.slice(i).join(' ')); })()", timeout=90000, polling=200)
-            said0 = p.evaluate("window.__said.map((s) => s[0])")
+            p.wait_for_function("(() => { const a = (window.__said || []), i = a.findIndex((s) => /Zlarior is in/.test(s)); return i >= 0 && /dollars at risk/.test(a.slice(i).join(' ')); })()", timeout=90000, polling=200)
+            said0 = p.evaluate("window.__said")
             i0 = next(i for i, s in enumerate(said0) if "Zlarior is in" in s)
             said = said0[:i0] + [" ".join(said0[i0:])]
             toast = p.evaluate("(document.getElementById('toast') || {}).textContent || ''")

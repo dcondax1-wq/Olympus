@@ -42,7 +42,9 @@ def search(ctx, q="", **f):
     if g.get("image") is not None and g["kind"] == "file": g["q"] = ""
     try: H, notes, _ = run(g)
     except Refused as e: e.more.setdefault("args", {k: v for k, v in g.items() if k != "who"} | {"q": g.get("q") or ""}); raise                    # "which Maya": the other filters stay for his answer
-    return told(H, notes, g.get("q") or raw)
+    p = context.project(); aside = [h for h in H if p and p["client"] and h["client"] and h["client"] != p["client"]] if not any(g.get(k) for k in ("client", "who", "project")) and not store.meta("search.only") else []       # inside one client's project another client's things are counted and folded, never said
+    if not aside: return told(H, notes, g.get("q") or raw)
+    r = told([h for h in H if h not in aside], notes, g.get("q") or raw); return {**told(H, notes), "say": r["say"] + f" {_n(len(aside), 'result')} from other clients {'is' if len(aside) == 1 else 'are'} folded.", "aside": [h["id"] for h in aside], "inside": p["title"]}
 
 
 @tool("search_only", "Search only one client, one project or one room from now on", R, "write", {"what": T}, need=["what"], hear=[r"^(?:only search|search only)(?: in| for)? (?P<what>.+?)[.!]?$", r"^search (?P<what>everything) again[.!]?$"])

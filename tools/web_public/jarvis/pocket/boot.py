@@ -49,7 +49,7 @@ def ai(prompt, kind="quick", image=None, system=None):
     for p in [p for p in (AI.get("order") or ["groq", "gemini", "openrouter", "anthropic"]) if keys.get(p)]:
         for model in AI["models"].get(p, [])[:2]:
             system = system or brain.SYSTEM; h = {"Content-Type": "application/json"}
-            if p == "gemini": url, b = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", {"contents": [{"role": "user", "parts": ([{"inline_data": {"mime_type": image["mime"], "data": image["data"]}}] if image else []) + [{"text": prompt}]}], "systemInstruction": {"parts": [{"text": system}]}}; h["x-goog-api-key"] = keys[p]
+            if p == "gemini": url, b = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent", {"contents": [{"role": "user", "parts": [{"inline_data": {"mime_type": i["mime"], "data": i["data"]}} for i in (image if isinstance(image, list) else [image] if image else [])] + [{"text": prompt}]}], "systemInstruction": {"parts": [{"text": system}]}}; h["x-goog-api-key"] = keys[p]
             elif p == "anthropic": url, b = "https://api.anthropic.com/v1/messages", {"model": model, "max_tokens": 1500, "system": system, "messages": [{"role": "user", "content": prompt}]}; h.update({"x-api-key": keys[p], "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"})
             else: url, b = AI["urls"][p], {"model": model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": prompt}], "max_tokens": 1500}; h["Authorization"] = f"Bearer {keys[p]}"
             if image and p != "gemini": continue
@@ -76,11 +76,17 @@ def call(method, path, body):
     try:
         if method == "GET": q = dict(urllib.parse.parse_qsl(q)); d = server.record(p[7:]) if p.startswith("record/") else server.GET[p](q) if p in server.GET else None
         else: d = server.post(p, json.loads(body or "{}"))
-        return json.dumps(d if d is not None else {"ok": False, "say": "Nothing there."}, default=str)
+        return json.dumps(mark(d) if d is not None else {"ok": False, "say": "Nothing there."}, default=str)
     except tools.Refused as e: return json.dumps({"ok": False, "say": str(e), "kind": e.kind, **(getattr(e, "more", None) or {})}, default=str)
     except Exception as e: store.log("jarvis", f"{p} failed: {type(e).__name__}: {e}", level="error"); return json.dumps({"ok": False, "say": "That did not work. It is in the activity log."})
 
 
+FAR = ("Mac and Olympus", "Projects and coding")                    # what a phone never can and his Mac can: os/phone.js sends it there
+def mark(d):
+    """an answer that says "not on this device": the page may ask the Mac instead"""
+    from core import tools
+    if isinstance(d, dict) and d.get("ok") is False and d.get("kind") == "not_ready" and ((tools.TOOLS.get(d.get("did") or d.get("tool") or "") or {}).get("group") in FAR or "your Mac or your Windows PC" in str(d.get("say"))): d["mac"] = True
+    return d
 def work(clock=False):
     """one step of one waiting mission; now and then the schedule -> true while there is more"""
     from core import missions, store

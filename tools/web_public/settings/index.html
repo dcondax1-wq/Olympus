@@ -85,10 +85,9 @@
   </section>
 
   <section class="panel" id="p-jarvis" role="tabpanel" aria-labelledby="t-jarvis" hidden>
-    <article class="ag-card card" id="c-voice"><h2>Voice</h2><p class="hint">How Jarvis talks: George, the AI voice made on this phone, or the iPhone's own voice. Speak answers off = silent.</p>
-      <div class="seg wrap" id="engSeg" role="radiogroup" aria-label="Voice engine"></div><p class="note" id="engNote"></p>
+    <article class="ag-card card" id="c-voice"><h2>Voice</h2><p class="hint">One voice, made on this device. Pick who speaks, how fast, and which microphone.</p>
       <label class="row"><span><b>Speak answers</b><small>Jarvis reads replies out loud</small></span><input type="checkbox" class="sw" id="speak" role="switch"></label>
-      <a class="go" href="../renaissance/more.html" id="openJarvis">Open JARVIS (voice and questions)</a></article><!-- 12-18: the JARVIS tab, never the old JARVIS screen -->
+      <a class="go" href="../jarvis/voice.html" id="openVoice">Pick the voice, speed, microphone</a></article><!-- 12-18: the JARVIS tab, never the old JARVIS screen -->
     <article class="ag-card card" id="c-alerts"><h2>Alerts and briefing</h2>
       <label class="row"><span><b>Speak alerts</b><small>Jarvis says out loud when something needs you</small></span><input type="checkbox" class="sw" id="aSpeak" role="switch"></label>
       <label class="row"><span><b>Morning briefing</b><small>Your day in one card at 7 AM New York time</small></span><input type="checkbox" class="sw" id="aBrief" role="switch"></label>
@@ -170,7 +169,7 @@
     <div class="tour-a"><button type="button" class="go ghost" id="tourBack">Back</button><button type="button" class="go" id="tourNext">Next</button></div>
   </div>
 </div>
-<script type="module" src="settings.js?v=s12"></script>
+<script type="module" src="settings.js?v=s13"></script>
 <script src="../age.js?v=2" defer></script>
 <script src="extras.js?v=3" defer></script>
 <script>addEventListener('load',function(){setTimeout(function(){var s=document.createElement('script');s.src='../olympus/motion3d.js?v=6';s.dataset.page='settings';document.body.appendChild(s)},400)})</script><!-- olyfx -->

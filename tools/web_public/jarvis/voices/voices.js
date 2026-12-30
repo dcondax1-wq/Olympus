@@ -12,6 +12,15 @@ export const VOICES = {
   hugh: { name: 'Hugh', about: 'British man. Softer, closer.', small: f(MESM + 'hugh.pdn', 5753308, '4d6e7ec992c973ef097fbc08b838367160708f6f1a1ce0ddc31eef086f94e328'), big: who('YyKcxPG7iIgS3jsK', '3169d74b47a54d1eb15e4c243f56393abe9fe90c7e1c308ecf96ee67618b152a') },
   bryony: { name: 'Bryony', about: 'British woman. Warm.', small: f(MESM + 'bryony.pdn', 5753308, '78e91f5027a260912d360632f7e72f5e1121b69f3a371a3b520a48c893e25c32'), big: who('gfP44RlHwr2kEwk7', 'bcc207a73b7885e45b49ab633d3377a10158292e3a7cef9cd6764ad107f1cb9b') },
 };
+// People who are not JARVIS: the shop owners of the practice calls (bizpack/room.js). American stock voices of the same catalogue, 0.25 MB each once the big voice is here.
+const bryony = VOICES.bryony.small, man = (id, sha, depth) => ({ small: edwin, depth, big: who(id, sha) }), woman = (id, sha, depth) => ({ small: bryony, depth, big: who(id, sha) });
+const CAST = {
+  ray: man('0zLApsZfVLLNaEGl', 'dc1341c8937af5534e6bbcc5c0fc5e7c10312229b59061228074f93683fe2261', 0.94), marco: man('LMDIYE0Oa377Qh6Z', '45c582673cb20edb04ddcca2b5a8865ddfb0a82599efadb269021e87d20fbdd4', 1.05),
+  walt: man('qIxlZ7Ei8KvWlyQH', '6e04b84d3ae8751b22bca0a4f63936f9cb648f4f2182b2d0788071ea1c0b68a1', 0.86), frank: man('d9XCyhjo4JhkHF1d', 'eab20e4f159b48cfbc01b1885804e24f681f80e7a64f909182763a4e3361bee8', 0.9),
+  lou: man('_6Aslh2DxfmnRLmP', 'beae9e4030efce0a935fcb0f807dc0784d598bcaa87ad4aacb047436b1eaa411', 0.97), gus: man('40QrMVgAxFiUnP9f', '0de1098d1051686a138d068e83ff09deb5053328bc74ec9541a1fdb90bfc24da', 0.92),
+  denise: woman('bXwrkHhURL1VFJdG', 'a879938aa9a2df0a8220bdadef88137929f71e887bd91e7db205bd5fa11661d2', 1), priya: woman('4SZHfMpw-p46Ywgs', '6b3da6e2d796a20c51af892c482bd6509fb88267a221aff83c870843dee2a123', 1.06), tina: woman('nGzMHMPAWGaJFHOo', 'a0c3dcb91b2247eca56536be9ae8e8becc1c807b1136c5fe101552d6a155b24a', 0.93),
+};
+export const voiceOf = (id) => VOICES[id] || CAST[id] || VOICES[DEFAULT];
 export const BIG = {
   model: f(PM + 'model.q8.gguf', 64512352, 'a7d9aad2cd6dc66473f24a08bc6d2939030ef4d751ef82349361fbef3272dbae'),
   words: f(PM + 'tokenizer.json', 277967, '691a00068fa7b989f2f3e5ae5daa2d1a5bb319f2d5360deafcfb19a8bb6e7936'),

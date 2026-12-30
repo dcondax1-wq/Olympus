@@ -11,6 +11,7 @@ LIMITS = {"calls": 600, "ai": 40, "usd": 0, "minutes": 15}           # a day: to
 ID, OPEN, DAYS = re.compile(r"[a-z]+_[0-9a-f]{12,}"), ("queued", "running", "waiting"), ("mon", "tue", "wed", "thu", "fri", "sat", "sun")
 
 
+HELD, MOST = "On hold until you are back.", lambda name: 0             # MOST(tool) = the highest price of one call in dollars (core/tools_review.py)
 def limits(): return {**LIMITS, **(store.meta("limits") or {})}
 def spent(now=None): return {"calls": 0, "ai": 0, "usd": 0, **(store.meta(f"spent:{dt.date.fromtimestamp(now or time.time())}") or {})}
 def step(id, tool, args=None, need=(), any=False, say="", by="", may=False, when=""): return {"id": id, "by": by, "tool": tool, "args": args or {}, "need": list(need), "any": any, "say": say, "status": "todo", "tries": 0, **({"may": True} if may else {}), **({"when": when} if when else {})}
@@ -51,12 +52,13 @@ def at_night(now): h = dt.datetime.fromtimestamp(now).hour; return h >= 22 or h 
 def claim(now, quick=False):
     """the next step that may run, marked as running; settles missions that have nothing left. quick = this hand keeps away from long AI work, so a short job never waits behind three long ones"""
     if store.meta("stop"): return None
-    lim, used = limits(), spent(now)
+    lim, used, hold = limits(), spent(now), store.meta("hold")
     with store.db():
         all_, held = [x for x in store.find("mission", limit=500) if x["status"] in OPEN], {}
         for m in all_: [held.setdefault(k, m["title"]) for s in m["steps"] if s["status"] == "running" for k in s.get("holds", [])]
         for m in sorted(reversed(all_), key=lambda m: (-(m.get("front") or 0), m["made"])):                       # what he moved to the front, then the oldest
             if m["night"] and not at_night(now): continue
+            if hold and not (m.get("own") and m["made"] > hold["at"]): m["why"] == HELD or _save(m, why=HELD); continue
             S = {s["id"]: s for s in m["steps"]}; why = ""
             for s in m["steps"]:
                 if s["status"] == "running" and now - s["since"] > lim["minutes"] * 60: _fail(s, "It took too long.", now)
@@ -71,7 +73,7 @@ def claim(now, quick=False):
                 if quick and not QUICK(s): continue
                 mine = spot(s["tool"], fill(s["args"], outs(m["id"])) if s["args"] else {}); busy = next((k for k in mine if k in held), None)
                 if busy: why = why or f"Waiting until \"{held[busy]}\" lets go of {busy.replace(chr(92), '/').rsplit('/', 1)[-1]}."; continue
-                if used["calls"] >= lim["calls"] or (ai and used["ai"] >= lim["ai"]) or (lim["usd"] and used["usd"] >= lim["usd"]): why = "Today's limit is reached. It goes on tomorrow, or after you raise the limit."; continue
+                if used["calls"] >= lim["calls"] or (ai and used["ai"] >= lim["ai"]) or (lim["usd"] and ai and used["usd"] + sum(MOST(x["tool"]) for y in all_ for x in y["steps"] if x["status"] == "running") + max(MOST(s["tool"]), 1e-6) > lim["usd"] + 1e-7): why = "Today's limit is reached. It goes on tomorrow, or after you raise the limit."; continue
                 s.update(status="running", by=s.get("by") or m["agent"], since=now, run=secrets.token_hex(4), tries=s["tries"] + 1, holds=sorted(mine)); _save(m, steps=m["steps"], status="running", why=""); return m, s
             left = [s["status"] for s in m["steps"] if s["status"] in ("todo", "running", "waiting")]
             if not left:
@@ -178,12 +180,11 @@ def story(m):
 
 
 # ---- speaking up by itself
-FAR = []                                                                    # FAR: other ways to reach him (a pop-up on the computer): f(text, urgent, ref)
-WAYS = []                                                                   # WAYS: his rules for news (tools_watch.way): f(text, ref, agent, urgent, now) -> "held", "inside" or ""
+FAR, HUSH, WAYS = [], [], []                                                    # FAR: other ways to reach him (his phone, a pop-up): f(text, urgent, ref). HUSH: other reasons to stay quiet: f(now). WAYS: his rules for news (tools_watch.way): f(text, ref, agent, urgent, now) -> "held", "inside" or ""
 def quiet(now=None):
-    """is it a time for real alarms only? His quiet hours, or a focus session"""
+    """is it a time for real alarms only? His quiet hours, a focus session, or a meeting (core/tools_voice.py)"""
     q, t = store.meta("quiet"), f"{dt.datetime.fromtimestamp(now or time.time()):%H:%M}"
-    return bool(q and (q["from"] <= t or t < q["to"] if q["from"] > q["to"] else q["from"] <= t < q["to"])) or bool(store.find("event", limit=1, what="focus", status="running"))
+    return bool(q and (q["from"] <= t or t < q["to"] if q["from"] > q["to"] else q["from"] <= t < q["to"])) or bool(store.find("event", limit=1, what="focus", status="running")) or any(f(now) for f in HUSH)
 def tell(text, ref=None, agent="jarvis", urgent=False, now=None):
     """say something nobody asked for: the page reads it aloud (log lines of level "tell"), the computer shows a notice. In quiet times it waits for the morning report, unless it is urgent"""
     way = ""
@@ -272,7 +273,7 @@ def schedule(title, steps, when, agent="jarvis", key=None, night=False, **more):
 def tick(now=None):
     """start what is due"""
     now = now or time.time(); made = []
-    if store.meta("stop"): return made
+    if store.meta("stop") or store.meta("hold"): return made
     for s in store.find("schedule", on=True):
         t = slot(s["when"], now)
         if t is None or t <= s["last"]: continue

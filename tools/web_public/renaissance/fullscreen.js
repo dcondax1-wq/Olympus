@@ -39,17 +39,20 @@
         + 'border:1px solid #3b3e41;box-shadow:0 0 18px rgba(122,125,128,.35),0 10px 30px rgba(0,0,0,.5);font:500 13px/1.35 Inter,-apple-system,system-ui,sans-serif}'
         + '#a2hs b{color:#4baff1;font-weight:600}#a2hs svg{flex:none;color:#4baff1}#a2hs span{flex:1}'
         + '#a2hs button{flex:none;width:32px;height:32px;border:0;border-radius:10px;background:rgba(122,125,128,.18);color:#eceff2;font:600 16px/1 system-ui;cursor:pointer}';
+      if (document.documentElement.getAttribute('data-hs') === 'jarvis') st.textContent += '#a2hs{position:relative;left:0;right:0;bottom:0;z-index:1;margin:0 16px;pointer-events:auto;background:#08050F;border:0;border-radius:0;box-shadow:inset 0 0 0 1px rgba(168,85,247,.6);font:500 15px/1.2 Rajdhani,Inter,system-ui,sans-serif;padding:0 0 0 12px;gap:8px}#a2hs b{display:none}#a2hs svg{color:#C084FC}#a2hs button{width:44px;height:44px;background:none}html:not([data-jm=home]) #a2hs{display:none}';   /* on the JARVIS page it stands in the dock, over the line he types into, and covers nothing */
       document.head.appendChild(st);
       var d = document.createElement('div');
       d.id = 'a2hs'; d.setAttribute('role', 'note');
       d.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">'
         + '<path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>'
         + '<span><b>Full screen:</b> tap Share, then Add to Home Screen, and open Olympus from that icon (delete any old one)</span><button type="button" aria-label="Hide this hint">×</button>';
+      if (document.documentElement.getAttribute('data-hs') === 'jarvis') d.querySelector('span').textContent = 'Full screen: Share, then Add to Home Screen';
       d.querySelector('button').addEventListener('click', function () {
         try { localStorage.setItem('olympus.a2hs.off2', '1'); } catch (e) { /* private mode */ }
         if (d.parentNode) d.parentNode.removeChild(d);
       });
-      document.body.appendChild(d);
+      var ask = document.documentElement.getAttribute('data-hs') === 'jarvis' && document.getElementById('ask');
+      if (ask) ask.parentNode.insertBefore(d, ask); else document.body.appendChild(d);
     };
     if (document.body) show(); else document.addEventListener('DOMContentLoaded', show);
   } catch (e) { /* never break a page */ }

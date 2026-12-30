@@ -286,10 +286,7 @@ const [, , TMP, WEB, QUEUE] = process.argv;
   o.voice = { det: R.people.concat(R.villagers).every((p) => JSON.stringify(V.voiceProfile(p)) === JSON.stringify(V.voiceProfile(JSON.parse(JSON.stringify(p))))), n: PR.length,
     distinct: new Set(PR.map((x) => x.pitch + '|' + x.rate + '|' + x.timbre.hz)).size, ranges: PR.every((x) => x.pitch >= 0.6 && x.pitch <= 1.5 && x.rate >= 0.86 && x.rate <= 1.14 && x.timbre.hz >= 100 && x.timbre.hz <= 240 && ['m', 'f'].indexOf(x.gender) >= 0),
     genders: [V.voiceProfile({ id: 'a', name: 'Phoibos' }).gender, V.voiceProfile({ id: 'b', name: 'Manto' }).gender, V.voiceProfile({ id: 'c', name: 'Metis' }).gender], both: new Set(PR.map((x) => x.gender)).size,
-    kokoro: PR.filter((x) => x.gender === 'f').every((x) => V.KOKORO_VOICES.indexOf(x.kokoro) >= 0) && PR.filter((x) => x.gender === 'm').every((x) => x.kokoro === null), bare: V.voiceProfile('bot:lit').seed === C.seedOf('bot:lit') };
-  const VL = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Daniel', lang: 'en-GB' }, { name: 'Zarvox', lang: 'en-US' }, { name: 'Ava (Premium)', lang: 'en-US' }, { name: 'Thomas', lang: 'fr-FR' }, { name: 'Aaron', lang: 'en-US' }, { name: 'Karen', lang: 'en-AU' }];
-  const pv = (n) => { const v = V.pickVoice(VL, V.voiceProfile({ id: 'x:' + n, name: n })); return v ? v.name : null; };
-  o.pick = { m: ['Phoibos', 'Telamon', 'Hermolaos'].map(pv), f: ['Manto', 'Metis', 'Alkmene'].map(pv), same: pv('Phoibos') === pv('Phoibos'), none: V.pickVoice([], V.voiceProfile('x')), french: V.pickVoice([{ name: 'Thomas', lang: 'fr-FR' }], V.voiceProfile('x')), novelty: V.pickVoice([{ name: 'Zarvox', lang: 'en-US' }], V.voiceProfile('x')) };
+    speaker: PR.every((x) => V.SPEAKERS[x.gender].indexOf(x.speaker) >= 0), bare: V.voiceProfile('bot:lit').seed === C.seedOf('bot:lit') };
   // the mouth timeline
   const line = 'Drawdown left $1,420 of $2,000 max loss. Paper only, my friend.', tl = V.visemes(line, { rate: 1 }), tl2 = V.visemes(line, { rate: 2 });
   const sorted = tl.keys.every((k, i) => i === 0 || k.t >= tl.keys[i - 1].t), known = tl.keys.every((k) => V.VISEMES.indexOf(k.v) >= 0 && k.a >= 0 && k.a <= 1);
@@ -397,18 +394,16 @@ globalThis.fetch = async (u, init) => {
 """
 
 VOICE_HARNESS = r"""
-// the voice at run time in node: a fake phone voice (speechSynthesis with word boundaries), a fake WebAudio, a fake storage
+// the voice at run time in node: a fake jarvis/say.js that tells each word, a fake WebAudio, a fake storage
 const path = require('path');
 const [, , TMP] = process.argv;
 const mem = new Map();
 const storage = { getItem: (k) => (mem.has(k) ? mem.get(k) : null), setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
 globalThis.window = globalThis;
 const spoken = [];
-globalThis.SpeechSynthesisUtterance = function (t) { this.text = t; this.rate = 1; this.pitch = 1; this.volume = 1; };
-const VOICES = [{ name: 'Samantha', lang: 'en-US' }, { name: 'Daniel', lang: 'en-GB' }, { name: 'Aaron', lang: 'en-US' }];
-const synth = { speaking: false, pending: false, paused: false, getVoices: () => VOICES, cancel() {}, resume() {},
-  speak(u) { spoken.push(u); if (u.volume === 0) { setTimeout(() => u.onend && u.onend({}), 1); return; }
-    setTimeout(() => { if (u.onstart) u.onstart({}); const re = /\S+/g; let m, k = 0; while ((m = re.exec(u.text))) { const ci = m.index; setTimeout(() => u.onboundary && u.onboundary({ name: 'word', charIndex: ci }), 2 + k * 3); k++; } setTimeout(() => u.onend && u.onend({}), 8 + k * 3); }, 2); } };
+const V0 = (why) => ({ unlock() { spoken.push('unlock'); }, ready() {}, say(text, h) { spoken.push({ text, h }); const n = text.split(/\s+/).length; let over = false; const end = (w) => { if (over) return; over = true; h.onend({ why: w }); };
+  if (why) setTimeout(() => end(why), 2); else setTimeout(() => { h.onstart(); for (let k = 0; k < n; k++) setTimeout(() => !over && h.onword('', k), 2 + k * 3); setTimeout(() => end('end'), 8 + n * 3); }, 2); return { stop: () => end('stop') }; } });
+const say = V0();
 let osc = 0;
 function AC() { this.currentTime = 0; this.state = 'running'; this.destination = {}; }
 const node = () => ({ connect() {}, disconnect() {}, gain: { value: 1, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, frequency: { value: 0, setValueAtTime() {} }, Q: { value: 0 }, start() { osc++; }, stop() {} });
@@ -418,30 +413,29 @@ AC.prototype.createGain = node; AC.prototype.createOscillator = node; AC.prototy
   const lit = { id: 'bot:lit', name: 'Phoibos', seed: 4242, temperament: 'blunt' };
   const run = (vo, text, h) => new Promise((ok) => { const words = []; let eng = ''; const hd = vo.speak(lit, text, Object.assign({ onword: (i, n) => words.push(i + '/' + n), onstart: (e) => { eng = e; } }, h || {})); hd.done.then((cut) => ok({ words, eng, engine: hd.engine, cut, said: hd.said, n: hd.tl.words.length })); });
   // off by default: captions only, word by word, nothing said
-  const v1 = V.createVoice({ storage, synth, AudioContext: AC });
+  const v1 = V.createVoice({ storage, say, AudioContext: AC });
   o.off = [v1.on(), mem.get('olympus.people.speak') || null];
   const r0 = await run(v1, 'Paper only, my friend.');
   o.captions = [r0.engine, r0.words.length, r0.words[r0.words.length - 1], spoken.length, r0.cut];
   // one tap: on, remembered
-  v1.unlock(); o.unlock = spoken.length === 1 && spoken[0].volume === 0;
-  o.on = [v1.set(true), mem.get('olympus.people.speak'), V.createVoice({ storage, synth, AudioContext: AC }).on()];
+  v1.unlock(); o.unlock = spoken.length === 1 && spoken[0] === 'unlock';
+  o.on = [v1.set(true), mem.get('olympus.people.speak'), V.createVoice({ storage, say, AudioContext: AC }).on()];
   const r1 = await run(v1, 'Drawdown left $1,420 of $2,000 max loss.');
-  const u = spoken.filter((x) => x.volume !== 0);
+  const u = spoken.filter((x) => x.h);
   const prof = V.voiceProfile(lit);
-  o.phone = [r1.engine, u.length > 0, u.length ? u[0].voice && u[0].voice.name : null, u.length ? Math.abs(u[0].rate - prof.rate) < 0.08 && Math.abs(u[0].pitch - prof.pitch) < 0.08 : false, r1.words[r1.words.length - 1], r1.said, /dollars/.test(u.map((x) => x.text).join(' '))];
-  o.chosen = V.pickVoice(VOICES, prof).name;
+  o.phone = [r1.engine, u.length === 1, u[0].h.voice === prof.speaker, u[0].h.speed === prof.rate, r1.words[r1.words.length - 1], r1.said];
   // cancel mid-way
   const c = v1.speak(lit, 'One two three four five six seven eight nine ten eleven twelve.', {}); c.cancel(); o.cancel = await c.done;
   // no voice on this device: the murmur (WebAudio) + captions
-  const v2 = V.createVoice({ storage, synth: null, AudioContext: AC });
+  const v2 = V.createVoice({ storage, say: V0('silent'), AudioContext: AC });
   const r2 = await run(v2, 'Fine.');
   o.murmur = [r2.engine, osc > 0, r2.words.length];
-  const v3 = V.createVoice({ storage, synth: null, AudioContext: null });
+  const v3 = V.createVoice({ storage, say: null, AudioContext: null });
   o.bare = (await run(v3, 'Fine.')).engine;
   const duckLog = []; globalThis.OLYMPUS_SFX = { speaking: (on) => duckLog.push(on), context: () => null, bus: () => null };
-  const v5 = V.createVoice({ storage, synth: null, AudioContext: AC }); await run(v5, 'Fine.'); await run(v1, 'Off now.', {});
+  const v5 = V.createVoice({ storage, say: V0('silent'), AudioContext: AC }); await run(v5, 'Fine.'); await run(v1, 'Off now.', {});
   o.duck = duckLog; delete globalThis.OLYMPUS_SFX;
-  const v4 = V.createVoice({ storage: { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } }, synth, AudioContext: AC });
+  const v4 = V.createVoice({ storage: { getItem() { throw new Error('x'); }, setItem() { throw new Error('x'); } }, say, AudioContext: AC });
   o.broken = [v4.on(), v4.set(true)];
   o.describe = [v1.describe(lit), v3.describe(lit)];
   console.log(JSON.stringify(o));
@@ -533,12 +527,12 @@ def stage(tmp, with_three=False):
         src = AK.read(os.path.join(OLY, f))
         for g in ("people-core", "people-talk", "people-data", "people-brain", "people-voice", "people-show", "people3d", "truth"):
             src = src.replace(f"./{g}.js", f"./{g}.mjs")
-        src = src.replace("../jarvis/tts.js", "../jarvis/tts.mjs").replace("../jarvis/prosody.js", "../jarvis/prosody.mjs").replace("../jarvis/brain.js", "../jarvis/brain.mjs")
+        src = src.replace("../jarvis/brain.js", "../jarvis/brain.mjs")
         with open(os.path.join(d, f.replace(".js", ".mjs")), "w", encoding="utf-8") as fh:
             fh.write(src)
     j = os.path.join(tmp, "jarvis")
     os.makedirs(j, exist_ok=True)
-    for f in ("tts.js", "prosody.js", "brain.js"):
+    for f in ("brain.js",):
         shutil.copy(os.path.join(AK.WEB, "jarvis", f), os.path.join(j, f.replace(".js", ".mjs")))
     if with_three:
         shutil.copy(os.path.join(AK.WEB, "jarvis", "three.module.min.js"), os.path.join(tmp, "three.mjs"))
@@ -695,11 +689,8 @@ def test_show_and_voice():
           o["wants"] == [[True] * 6, [False] * 3, [True] * 3, [False, False]], o["wants"])
     check("i. the bubble shows one sentence at a time; a number like $1,234.50 or 2.5% is never cut", o["sentences"] == ["Net $1,234.50 today.", "Up 2.5%!", "Fine?", "yes"], o["sentences"])
     v = o["voice"]
-    check(f"j. VOICES: every one of {v['n']} people (and villagers) has a stable voice profile (the same every time), {v['distinct']} distinct (pitch, rate, timbre); men and women by their Greek names; Kokoro voices only for women",
-          v["det"] and v["distinct"] >= v["n"] * 0.9 and v["ranges"] and v["genders"] == ["m", "f", "f"] and v["both"] == 2 and v["kokoro"] and v["bare"], v)
-    pk = o["pick"]
-    check("j. the phone voice for a person: English only, never a novelty voice, a man's voice for a man when the phone has one, the same pick every time",
-          all(x in ("Daniel", "Aaron") for x in pk["m"]) and all(x in ("Samantha", "Ava (Premium)", "Karen") for x in pk["f"]) and pk["same"] and pk["none"] is None and pk["french"] is None and pk["novelty"] is None, pk)
+    check(f"j. VOICES: every one of {v['n']} people (and villagers) has a stable voice profile (the same every time), {v['distinct']} distinct (pitch, rate, timbre); men and women by their Greek names, each speaking with one of their own kind of voice",
+          v["det"] and v["distinct"] >= v["n"] * 0.9 and v["ranges"] and v["genders"] == ["m", "f", "f"] and v["both"] == 2 and v["speaker"] and v["bare"], v)
     x = o["visemes"]
     check(f"j. LIP SYNC: a mouth timeline from the text ({x['perSec']} words a second): sorted keys, known visemes, lips shut on M, wide open on A, rest in a pause and at the end, numbers get several beats, rate 2 is twice as fast",
           x["sorted"] and x["known"] and x["closed"] == 0 and x["open"] == 1 and x["end"]["v"] == "rest" and x["before"] == "rest" and x["pause"] == ["rest", 0] and x["numBeats"] >= 4 and x["half"] and x["det"] and x["empty"] == 0
@@ -716,9 +707,9 @@ def test_show_and_voice():
     if "_error" in r:
         return
     check("j. voice OFF by default: nothing is said, the words still come one by one (captions)", r["off"] == [False, None] and r["captions"][0] == "captions" and r["captions"][1] >= 4 and r["captions"][3] == 0 and r["captions"][4] is False, (r["off"], r["captions"]))
-    check("j. one tap turns it on and it is remembered (olympus.people.speak = 1); the tap also sends the iPhone's silent unlock", r["unlock"] is True and r["on"] == [True, "1", True], (r["unlock"], r["on"]))
-    check("j. with a phone voice: Jarvis's speaker says it in the person's own voice (their voice, pitch and rate), numbers said as words, word boundaries drive the words to the end",
-          r["phone"][0] == "phone" and r["phone"][1] and r["phone"][2] == r["chosen"] and r["phone"][3] and r["phone"][4] == "8/9" and "dollars" in r["phone"][5] and r["phone"][6], r["phone"])
+    check("j. one tap turns it on and it is remembered (olympus.people.speak = 1); the tap also opens the sound (say.unlock)", r["unlock"] is True and r["on"] == [True, "1", True], (r["unlock"], r["on"]))
+    check("j. on: JARVIS's speaker (jarvis/say.js) says it in the person's own voice and rate, and its words drive the words to the end",
+          r["phone"][0] == "voice" and r["phone"][1] and r["phone"][2] and r["phone"][3] and r["phone"][4] == "8/9" and r["phone"][5], r["phone"])
     check("j. ducking: the place sounds dip while someone really speaks (OLYMPUS_SFX.speaking true, then false), once per line", r["duck"] == [True, False, True, False], r["duck"])
     check("j. a tap stops the voice at once; no voice on this device: a soft WebAudio murmur + captions; no audio at all: captions; a broken storage never throws (stays off)",
           r["cancel"] is True and r["murmur"][0] == "murmur" and r["murmur"][1] and r["bare"] == "captions" and r["broken"] == [False, False], (r["cancel"], r["murmur"], r["bare"], r["broken"]))
@@ -972,7 +963,7 @@ def test_static():
           css.count("min-height: 44px") + css.count("min-height: 46px") >= 5 and "safe-area-inset-bottom" in css and "prefers-reduced-motion" in css and 'data-oly-lite="1"' in css and not AK.BANNED_LOOK.search(css) and not AK.BANNED_LOOK.search(js["people.js"])
           and "Math.min(450" in js["people.js"])
     check("h. the sheet is a dialog (role, aria-modal, labelled), follows the visual viewport (iOS keyboard), has the mic (Web Speech when there), spoken replies off by default, request, open work, share",
-          all(x in js["people.js"] + js["people-voice.js"] for x in ("'dialog'", "aria-modal", "visualViewport", "webkitSpeechRecognition", "speechSynthesis", "'Leave a request'", "'Open their work'", "navigator.share", "=== '1'")))
+          all(x in js["people.js"] + js["people-voice.js"] for x in ("'dialog'", "aria-modal", "visualViewport", "webkitSpeechRecognition", "../jarvis/say.js", "'Leave a request'", "'Open their work'", "navigator.share", "=== '1'")))
     check("h. the three events of the contract are fired on window", all(e in js["people.js"] for e in ("olympus:people:open", "olympus:people:close", "olympus:people:request")))
     doc = AK.read(os.path.join(ROOT, "docs", "PERSONA_API.md"))
     check("h. docs/PERSONA_API.md is the contract this kit implements (the ids, the API names)", all(x in doc for x in ("OLYMPUS_PEOPLE", "olympus.requests.v1", "people3d.js", "figureInstanced")))

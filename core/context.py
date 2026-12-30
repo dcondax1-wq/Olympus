@@ -25,6 +25,7 @@ def keep(**d):
     t = {**talk(), **d}
     if _temp: _temp["talk"] = t
     else: store.meta("talk", t)
+def forget(id): t = talk(); keep(things=[x for x in t["things"] if x.get("id") != id], lists=[[x for x in L if x.get("id") != id] for L in t["lists"]])
 def temporary(on=None):
     """a conversation that leaves nothing behind. It is only a mark in memory: a crash ends it, and there is nothing to clean up"""
     if on is True: _temp.update(on=time.time(), talk={}); store.hush = True
@@ -162,5 +163,6 @@ def fit(want, t):
     """a free answer in the form the question asked for; None when it is not one"""
     from . import tools, tools_core
     if want == "time": return t if tools_core.when(t) and not tools.match(t, True) else None
+    if want == "name": m = re.fullmatch(r"(?:(?:it|that)(?:'s| is) |this is )?((?:[^\W\d_][\w.'-]*)(?: [^\W\d_][\w.'-]*){0,3})", t, re.I); return m[1] if m and not tools.match(t, True) and (len(m[1].split()) < 3 or m[1].istitle()) else None
     if want == "minutes": m = re.search(r"\d+", t); return int(m[0]) if m else None
     return None if tools.match(t, True) else t
