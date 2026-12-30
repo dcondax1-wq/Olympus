@@ -58,15 +58,16 @@ def listing(q=""):
 
 
 def match(text):
-    """the tool a sentence asks for -> (name, args) or None. The pattern that explains most of the sentence wins."""
+    """the tool a sentence asks for -> (name, args) or None. The pattern that names the most words itself wins; free text it only swallows does not count."""
     best = None
     for t in TOOLS.values():
         for h in t["hear"]:
-            if (m := h.search(text)) and (not best or len(m[0]) > best[0]):
-                args = {}
+            if not (m := h.search(text)): continue
+            n, args = len(m[0]) - sum(len(g or "") for g in m.groupdict().values()), {}
+            if not best or n > best[0]:
                 for k, v in m.groupdict().items():
                     if v is not None and k in t["params"]: ty = t["params"][k].get("type", "string"); args[k] = int(v) if ty == "integer" else float(v) if ty == "number" else v.strip(" .!?\"'")
-                best = (len(m[0]), t["name"], args)
+                best = (n, t["name"], args)
     return best and best[1:]
 
 
