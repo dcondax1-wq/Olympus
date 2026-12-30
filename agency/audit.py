@@ -72,6 +72,35 @@ def judge_address(url: str):
     return [], True
 
 
+# A page may be built (or just broken) so that thousands of tags never close. A tag ends before the next "<", and a pair is looked for only as far as
+# its last closing tag: the time grows with the page, not with its square.
+def bare(s):
+    """the words without the tags"""
+    return re.sub(r"<[^<>]+>", " ", s)
+
+
+def pairs(s, tags):
+    """what stands inside <a ...>here</a>, for each of these tags"""
+    end = max((m.end() for m in re.finditer(rf"</(?:{tags})>", s, re.I)), default=0)
+    return re.findall(rf"(?is)<(?:{tags})\b[^<>]*>(.*?)</(?:{tags})>", s[:end])
+
+
+def without(s, *tags):
+    """the page without these tags and what is in them"""
+    for t in tags:
+        end = max((m.end() for m in re.finditer(rf"</{t}>", s, re.I)), default=0)
+        s = re.sub(rf"(?is)<{t}\b.*?</{t}>", " ", s[:end]) + s[end:]
+    return s
+
+
+def meta(s, name):
+    """the first <meta name="..."> -> its content ("" when it has none), None when there is no such tag"""
+    for t in re.findall(r"(?i)<meta\b[^<>]*>", s):
+        if re.search(rf"\bname=[\"']?{name}\b", t, re.I):
+            m = re.search(r"\bcontent=(?:\"([^\"]*)|'([^']*)|([^\s\"'>]+))", t, re.I)
+            return next((x for x in m.groups() if x is not None), "") if m else ""
+
+
 def analyze(html_text: str, final_url: str, status: int = 200, elapsed_s: float = 0.0, size: int = 0, headers=None, year=None) -> dict:
     """Pure: the page -> {issues, facts}. Weights add up into the lead's 'need' score (capped at 65 in leads.score)."""
     year = year or dt.date.today().year
@@ -80,41 +109,36 @@ def analyze(html_text: str, final_url: str, status: int = 200, elapsed_s: float 
     if status >= 400:
         issues.append(issue("site_down", 55, f"Their website does not open (error {status})"))
         return {"issues": issues, "facts": {"status": status}}
-    if PARKED.search(re.sub(r"<[^>]+>", " ", low)[:20000]):
+    if PARKED.search(bare(low)[:20000]):
         issues.append(issue("parked", 55, "Their address shows a parked or 'coming soon' page, not a real website"))
     https = urllib.parse.urlsplit(final_url).scheme == "https"
     facts["https"] = https
     if not https:
         issues.append(issue("no_https", 20, "No padlock: the site has no HTTPS, so Chrome labels it 'Not secure'"))
-    vp = re.search(r"<meta[^>]+name=[\"']?viewport[\"']?[^>]*>", low, re.I)
-    facts["viewport"] = bool(vp and re.search(r"width\s*=\s*device-width", vp.group(0), re.I))
+    facts["viewport"] = bool(re.search(r"width\s*=\s*device-width", meta(low, "viewport") or "", re.I))
     if not facts["viewport"]:
         issues.append(issue("no_viewport", 25, "Not built for phones: on a phone it shows a tiny desktop page you have to pinch and zoom"))
     facts["tel"] = bool(re.search(r"href=[\"']?\s*tel:", low, re.I))
-    text = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", low)
-    text = re.sub(r"<[^>]+>", " ", text)
+    text = bare(without(low, "script", "style"))
     phone_text = bool(re.search(r"\(?\b\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b", text))
     if not facts["tel"]:
         issues.append(issue("no_tel", 10, "The phone number is not tap-to-call" if phone_text else "No phone number on the home page"))
-    links = " ".join(re.findall(r"(?is)<(?:a|button)\b[^>]*>(.*?)</(?:a|button)>", low))
-    facts["cta"] = bool(CTA.search(re.sub(r"<[^>]+>", " ", links)))
+    facts["cta"] = bool(CTA.search(bare(" ".join(pairs(low, "a|button")))))
     if not facts["cta"]:
         issues.append(issue("no_cta", 8, "No clear button to call, book or get a quote"))
-    t = re.search(r"(?is)<title[^>]*>(.*?)</title>", low)
-    facts["title"] = re.sub(r"\s+", " ", t.group(1)).strip()[:120] if t else ""
-    desc = re.search(r"<meta[^>]+name=[\"']?description[\"']?[^>]*content=[\"']([^\"']*)", low, re.I)
+    facts["title"] = re.sub(r"\s+", " ", (pairs(low, "title") or [""])[0]).strip()[:120]
     if not facts["title"]:
         issues.append(issue("no_title", 5, "No page title, so Google shows a blank or random headline"))
-    elif not (desc and desc.group(1).strip()):
+    elif not (meta(low, "description") or "").strip():
         issues.append(issue("no_description", 3, "No description for Google's search results"))
     years = [int(y) for y in re.findall(r"(?:&copy;|©|copyright)\s*(?:\d{4}\s*[-–]\s*)?((?:19|20)\d{2})", low, re.I)]
     facts["copyright_year"] = max(years) if years else None
     if years and max(years) <= year - 3:
         issues.append(issue("dated", 10, f"Looks unmaintained: the footer still says © {max(years)}"))
-    gen = re.search(r"<meta[^>]+name=[\"']?generator[\"']?[^>]*content=[\"']([^\"']+)", low, re.I)
-    facts["generator"] = gen.group(1)[:60] if gen else ""
-    if gen and OLD_TOOLS.search(gen.group(1)):
-        issues.append(issue("old_tool", 10, f"Built with an old tool ({gen.group(1)[:40]})"))
+    gen = meta(low, "generator") or ""
+    facts["generator"] = gen[:60]
+    if OLD_TOOLS.search(gen):
+        issues.append(issue("old_tool", 10, f"Built with an old tool ({gen[:40]})"))
     if re.search(r"\.swf\b|application/x-shockwave-flash", low, re.I):
         issues.append(issue("flash", 25, "Uses Flash, which no browser has played since 2021"))
     old_tags = len(re.findall(r"<font\b|<center>|<marquee|<frameset|\bbgcolor=", low, re.I))

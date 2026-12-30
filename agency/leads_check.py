@@ -25,6 +25,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from . import audit as A
 from . import bot as B
 from . import leadsfile
 
@@ -110,17 +111,16 @@ def page_facts(L: dict, final: str, st: int, body: bytes, secs: float, year: int
     text = body[:B.SITE_CAP].decode("utf-8", "replace")
     low = text.lower()
     years = [int(y) for y in re.findall(r"(?:©|&copy;|&#169;|copyright)\s*(?:\d{4}\s*[-–]\s*)?((?:19|20)\d\d)", low) if 1995 <= int(y) <= year]
-    plain = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", low, flags=re.S)
-    plain = re.sub(r"<[^>]+>", " ", plain)
+    plain = A.bare(A.without(low, "script", "style"))
     phones = B.page_phones(plain + " " + " ".join(re.findall(r'tel:([^"\'>]+)', low)))
     key = B.name_key(L["name"])
-    nk = re.sub(r"[^a-z0-9]", "", plain) + re.sub(r"[^a-z0-9]", "", " ".join(re.findall(r"<title[^>]*>(.*?)</title>", low, re.S)))
+    nk = re.sub(r"[^a-z0-9]", "", plain) + re.sub(r"[^a-z0-9]", "", " ".join(A.pairs(low, "title")))
     theirs = bool((L["phone10"] and L["phone10"] in phones) or (len(key) >= 5 and key in nk) or (len(key) >= 5 and key[:12] in re.sub(r"[^a-z0-9]", "", B.host(final))))
     words_n = len(re.findall(r"[a-z]{3,}", plain))
-    f = {"up": True, "https": final.lower().startswith("https://"), "phone_layout": bool(re.search(r"<meta[^>]+name=[\"']?viewport", low)),
+    f = {"up": True, "https": final.lower().startswith("https://"), "phone_layout": A.meta(low, "viewport") is not None,
          "year": max(years) if years else None, "secs": round(secs, 1), "kb": round(len(body) / 1024), "capped": len(body) > B.SITE_CAP,
-         "title": bool((t := re.search(r"<title[^>]*>(.*?)</title>", low, re.S)) and len(t.group(1).strip()) >= 4),
-         "desc": bool(re.search(r"<meta[^>]+name=[\"']?description[\"']?", low)), "h1": bool(re.search(r"<h1[\s>]", low)),
+         "title": len((A.pairs(low, "title") or [""])[0].strip()) >= 4,
+         "desc": A.meta(low, "description") is not None, "h1": bool(re.search(r"<h1[\s>]", low)),
          "tap_call": bool(re.search(r"href=[\"']tel:", low)), "ld": "application/ld+json" in low, "form": "<form" in low,
          "old_code": bool(re.search(r"jquery[-.]1\.\d|\.swf\b|<frameset|<marquee|<font[\s>]", low)), "theirs": theirs, "thin": words_n < 40, "words": words_n}
     if B.PARKED_RX.search(plain) or re.search(r"parkingcrew|sedoparking|bodis\.com|hugedomains|afternic|dan\.com/buy", low):
@@ -136,7 +136,7 @@ def is_wall(st: int, body: bytes) -> bool:
     b = body or b""
     if st == 202 or (len(b) < 6000 and WALL.search(b)):
         return True
-    text = re.sub(rb"<[^>]+>", b" ", re.sub(rb"<(script|style)\b.*?</\1>", b" ", b, flags=re.S | re.I))
+    text = A.bare(A.without(b.decode("utf-8", "replace"), "script", "style"))
     return len(text.split()) < 15
 
 
@@ -299,10 +299,10 @@ def _guess_only(L, names, today, get, robots, maybe=None):
             f = page_facts(L, final, st, body, secs, today.year)
             if not f.get("up"):
                 break
-            phones = B.page_phones(re.sub(r"<[^>]+>", " ", text) + " " + " ".join(re.findall(r'tel:([^"\'>]+)', text)))
-            title = re.search(r"<title[^>]*>(.*?)</title>", low, re.S)
+            phones = B.page_phones(A.bare(text) + " " + " ".join(re.findall(r'tel:([^"\'>]+)', text)))
+            title = (A.pairs(low, "title") or [""])[0]
             key = B.name_key(L["name"])
-            named = bool(title) and len(key) >= 6 and key in B.name_key(title.group(1))
+            named = bool(title) and len(key) >= 6 and key in B.name_key(title)
             if L["phone10"] and L["phone10"] in phones:
                 how = "their phone number is on the page"
             elif named and L["town"] and L["town"].lower() in low:

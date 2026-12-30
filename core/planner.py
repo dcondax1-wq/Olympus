@@ -376,17 +376,17 @@ def again_(agent, text):
     return c["agent"], c["text"], None
 
 
+ACCT = re.compile(r"\b(account|acct|routing|iban)((?: (?:number|no\.?|id|#))?)\s*(?:is\b|:|#|=)?\s*#?(?:[A-Z]{2}\d\d[ A-Z\d]{9,32}\d|\d[\d -]{4,}\d)\b", re.I)
+def last4(m): d = re.sub(r"\D", "", m[0]); return f"{m[1]}{m[2]} ending {d[-4:]}"                                       # enough to know which one, too little to use it
 def unkey(text):
     """his sentence without the password, the card or the key in it: it reaches no task, no memory, no log, no notes and no AI. Names, addresses and phone numbers stay"""
     from tools import obsidian_text as T
-    for rx, to in ((T._CARD, T._card), *T._STRICT, *T._SCRUB[1:3]): text = rx.sub(lambda m: m[0] if re.match(r"secret|token", m[0], re.I) and not re.search(r"\d", m[0]) else to(m) if callable(to) else m.expand(to), text)      # "the secret is patience" is no secret
+    for rx, to in ((T._CARD, T._card), (ACCT, last4), *T._STRICT, *T._SCRUB[1:3]): text = rx.sub(lambda m: m[0] if re.match(r"secret|token", m[0], re.I) and not re.search(r"\d", m[0]) else to(m) if callable(to) else m.expand(to), text)      # "the secret is patience" is no secret
     return store.clean(text)
 def say(agent, text):
     """a sentence in, an answer out: a tool, a mission of several tools, or words"""
-    full = " ".join(str(text).split()); text = full[:4000]; long = len(full) > 4000
+    raw = " ".join(str(text).split()); full = unkey(raw); hid = full != raw; text = full[:4000]; long = len(full) > 4000
     if long: g = context.given(); g.get("paste") or context.given({"paste": {"text": full}, "selection": g.get("selection"), "files": g.get("files")})      # nothing he typed is lost: the whole of it lies there like something he pasted
-    if (safe := unkey(text)) != text: text, hid = safe, True
-    else: hid = False
     if (m := NAMES.match(text)) and tools.TOOLS: agent = m[1].lower(); text = text if len(text) - m.end() < 2 else text[m.end():]             # "Friday, how are my bots": that agent answers
     if (m := re.fullmatch(r"(?:hey |ok(?:ay)?,? |hi )?(friday|edith|jarvis)[ ,.!?]*", text, re.I)): agent = m[1].lower()                      # only the name: that agent listens
     if (m := HAND.match(text)) and not tools.match(plain(text), True): agent, text = m[1].lower(), re.sub(r"^me\b", "give me", m["what"])                     # "tell Friday to check the accounts": it is said to that agent
@@ -395,7 +395,7 @@ def say(agent, text):
     BAD["why"], done = "", None
     if AGAIN.fullmatch(text) and not context.talk().get("ask") and not store.meta("stop"): agent, text, done = again_(agent, text)
     open_ = context.talk()["ask"]; context.keep(words=text); out, did = (done, None) if done else route(agent, text); out.setdefault("agent", agent); yes_to = out.pop("yes_to", None); turn = out.pop("turn", None) or tools_follow.answered(open_, text, did)
-    if hid: out["say"] = f"{out.get('say', '')} I left the secret itself out: I keep no passwords, cards or keys. Your Passwords app does that safely."
+    if hid: out["say"] = f"{out.get('say', '')} " + ("I left the secret itself out: I keep no passwords, cards or keys. Your Passwords app does that safely." if "[" in text else "I kept only the last four digits of that number.")
     if long and "whole" not in out: out["say"] = f"{out.get('say', '')}\nYour message has {len(full):,} letters. I read the first 4,000 as what you want; the rest I kept, but did not read."
     if did or out.get("mission") or out.get("approval") or out.get("ask") or out.get("items"): context.heard(agent, text, out, did)
     else: context.keep(words=text, ask=None)
