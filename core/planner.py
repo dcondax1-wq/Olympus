@@ -227,7 +227,7 @@ def go_on(agent, name, rest):
 def make(agent, text, steps, title="", look_=False, later=(), preview=False):
     """checked steps -> a mission that runs, or only a plan to look at"""
     if look_: steps = [*steps, missions.step("look1", "plan_look", {"request": text, "later": list(later), "round": 1}, [s["id"] for s in steps], any=True, say="Read what came out and answer")]
-    p = context.project(); return missions.start(title or text[:80], steps, agent, goal=text, source="said", plain=look_ or bool(title), **({"status": "preview"} if preview else {}), **({"project": p["id"]} if p else {}))
+    p = context.project(); return missions.start(title or text[:80], steps, agent, goal=text, source="said", own=True, plain=look_ or bool(title), **({"status": "preview"} if preview else {}), **({"project": p["id"]} if p else {}))
 
 
 def plan_of(agent, text):

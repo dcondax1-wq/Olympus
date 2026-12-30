@@ -1,7 +1,7 @@
 /* The Voice page (jarvis/voice.html). Black and violet light like the JARVIS page; its own light side. One scale: 4 8 12 16 24 32 48. */
-:root { --bg: #000; --ink: #F6F2FF; --ink2: #B9B2CC; --line: rgba(197, 139, 255, .24); --acc: #C58BFF; --on: #16062A; --rest: #4B4260; --mic: #E8ECF4;
+:root { --bg: #000; --ink: #F6F2FF; --ink2: #B9B2CC; --line: rgba(255, 255, 255, .15); --acc: #C58BFF; --on: #16062A; --rest: #4B4260; --mic: #E8ECF4;
   --thm-ink: var(--ink); --thm-line: transparent; --thm-bg: transparent; --f: -apple-system, "SF Pro Text", Inter, system-ui, sans-serif; color-scheme: dark; }
-:root[data-scheme="light"] { --bg: #FFF; --ink: #140A20; --ink2: #5A5168; --line: rgba(90, 40, 140, .2); --acc: #6E2FB5; --on: #FFF; --rest: #B9AEC8; --mic: #5E6472; color-scheme: light; }
+:root[data-scheme="light"] { --bg: #FFF; --ink: #140A20; --ink2: #5A5168; --line: rgba(0, 0, 0, .14); --acc: #6E2FB5; --on: #FFF; --rest: #B9AEC8; --mic: #5E6472; color-scheme: light; }
 * { box-sizing: border-box; } [hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.45 var(--f); -webkit-text-size-adjust: 100%; padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 48px); }
 h1, h2, p, ul { margin: 0; padding: 0; } button, input, select { font: inherit; color: inherit; } button { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

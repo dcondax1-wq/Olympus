@@ -76,11 +76,17 @@ def call(method, path, body):
     try:
         if method == "GET": q = dict(urllib.parse.parse_qsl(q)); d = server.record(p[7:]) if p.startswith("record/") else server.GET[p](q) if p in server.GET else None
         else: d = server.post(p, json.loads(body or "{}"))
-        return json.dumps(d if d is not None else {"ok": False, "say": "Nothing there."}, default=str)
+        return json.dumps(mark(d) if d is not None else {"ok": False, "say": "Nothing there."}, default=str)
     except tools.Refused as e: return json.dumps({"ok": False, "say": str(e), "kind": e.kind, **(getattr(e, "more", None) or {})}, default=str)
     except Exception as e: store.log("jarvis", f"{p} failed: {type(e).__name__}: {e}", level="error"); return json.dumps({"ok": False, "say": "That did not work. It is in the activity log."})
 
 
+FAR = ("Mac and Olympus", "Projects and coding")                    # what a phone never can and his Mac can: os/phone.js sends it there
+def mark(d):
+    """an answer that says "not on this device": the page may ask the Mac instead"""
+    from core import tools
+    if isinstance(d, dict) and d.get("ok") is False and d.get("kind") == "not_ready" and ((tools.TOOLS.get(d.get("did") or d.get("tool") or "") or {}).get("group") in FAR or "your Mac or your Windows PC" in str(d.get("say"))): d["mac"] = True
+    return d
 def work(clock=False):
     """one step of one waiting mission; now and then the schedule -> true while there is more"""
     from core import missions, store

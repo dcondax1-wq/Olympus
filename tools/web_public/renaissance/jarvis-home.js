@@ -82,7 +82,7 @@ const KNOW = [['planner', /\bplanner\b|\btasks?\b|to-?do|remind|my (day|list|cal
   ['accounts', /accounts?\b|balance|\broom\b|danger|draw ?down|to pass|\b(25|50)k\b|rapid|atlas|zlarior|\bodds\b/i], ['bots', /\bbots?\b|\bpc\b|paused?|trading come back|keep-?alive|armed|bots\.html/i], ['trading', /\btrades?\b|\bnq\b|session|candle|journal|strategy|chart|trading\.html/i], ['personal', /personal\.html/i]];
 export function wallOf(r, q) {
   const v = (r && r.visual) || {}, tries = [q, v.title, ((r && r.links) || []).map((l) => l && l.href).join(' '), r && r.from];
-  for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t))); if (k) return k[0]; } return v.data && v.data.holo ? 'data' : null;      // a shape with no wall of its own (notes, a timeline) is drawn on the data monitor
+  for (const t of tries) { if (!t) continue; const k = KNOW.find((x) => x[1].test(String(t).replace(/focus session/gi, ''))); if (k) return k[0]; } return v.data && v.data.holo ? 'data' : null;      // a shape with no wall of its own (notes, a timeline) is drawn on the data monitor
 }
 /** an answer is here: its monitor flies up and unfolds -> true when the room draws the numbers (else the page draws them under the words) */
 const bare = (id) => { const s = list.find((x) => x.id === id); return !!s && /nothing on this phone yet/i.test(s.say || ''); };   // an empty monitor says nothing: the whole room stays, unless he asked for it
@@ -120,7 +120,7 @@ function lay() {
   R.style.setProperty('--shade', Math.round(clamp(h - dockTop, 200, h * 0.6)) + 'px');
   if (room) { try { room.space({ top: Math.round(head), bottom: Math.round(place === 'home' || place === 'think' ? Math.max(120, h - dockTop) : place === 'mission' && innerWidth > 1020 && innerWidth > h ? h - Math.min(dockTop, document.querySelector('.mi-h').getBoundingClientRect().top || dockTop) : h - head - band) }); if (front && alive() && place !== 'think') { const r = room.rect(); if (r && r.h > 40) top = clamp(r.y + r.h + (lastV ? 22 : 0), 180, h * 0.58); } } catch (e) { /* the band */ } }
   if (place !== 'think' && !(front && alive())) top = h * (place === 'mission' ? 0.36 : alive() ? 0.47 : 0.4);
-  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => /jbell|jline2|jvo|vdict/.test(e.className) && !e.hidden) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
+  R.style.setProperty('--top', Math.round(top + 8) + 'px'); const f = ([...$('dock').children].find((e) => !e.hidden && !/^(jsay|first|miTab)$/.test(e.id) && !/mi-foh/.test(e.className) && e.offsetHeight > 0) || $('ask')).getBoundingClientRect(); R.style.setProperty('--dock', Math.round(h - f.top - kb() + 8) + 'px');
 }
 const later1 = () => { lay(); setTimeout(lay, 420); setTimeout(lay, 1100); };
 function dim() { const y = Math.max(0, scrollY), h = vh(); R.style.setProperty('--dim', clamp((y - (place === 'home' ? 0 : 6)) / (h * (place === 'home' ? 0.34 : 0.2)), 0, 1).toFixed(3)); const d = $('desk').getBoundingClientRect().top < h * 0.55; if (d !== deskIn) { deskIn = d; $('toDesk').setAttribute('aria-label', d ? 'Back to the room' : 'Monitors, tools and settings'); R.classList.toggle('desk', d); run1(); } }

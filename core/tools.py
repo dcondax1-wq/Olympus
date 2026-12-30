@@ -4,7 +4,7 @@ level "read"    looks, changes nothing                          runs at once
 level "write"   changes something here that can be undone       runs at once, logged
 level "ask"     moves files, or leaves this computer            waits for the owner's yes to this exact call (args included), once
 Tools that trade, arm a bot, pay, sign or delete for good do not exist here, on purpose."""
-import hashlib, importlib, json, pkgutil, re, time
+import hashlib, importlib, json, pathlib, pkgutil, re, time
 from . import store
 
 TOOLS, GROUPS = {}, ("Mac and Olympus", "Planning", "Research", "Projects and coding", "AI collaboration", "Missions and memory", "Agency", "Markets and money")
@@ -99,6 +99,8 @@ def whole(text, i):
     return any((m := h.fullmatch(text)) and not any(m.start(g) <= i < m.end(g) for g in loose(h) if m[g]) for t in TOOLS.values() for h in [*t["hear"], *ALSO.get(t["name"], [])])
 
 
+GUARDS, STANDING = [], []                                # core/tools_review.py: who may not touch this input: f(name, args, mission) raises Refused; does a standing yes cover it: f(...) -> bool
+def place(args): return {v: str(pathlib.Path(v).expanduser().resolve()) for v in args.values() if isinstance(v, str) and re.match(r"(?:/|~|[A-Za-z]:[\\/])", v)}
 def stamp(name, args): return hashlib.sha256(json.dumps([name, args], sort_keys=True).encode()).hexdigest()[:24]
 
 
@@ -108,11 +110,12 @@ def call(name, args=None, agent="jarvis", mission=None, step=None):
     try:
         if store.meta("stop"): raise Refused("Everything is stopped. Release the stop first.", "stopped")
         if not t: raise Refused(f"There is no tool called {name}.", "bad_input")
-        check(t, args); s, why = state(t)
+        check(t, args); [g(name, args, mission) for g in GUARDS]; s, why = state(t)
         if s != "ready": raise Refused(why, "not_ready")
-        if t["level"] == "ask":
+        if t["level"] == "ask" and not any(g(name, args, mission) for g in STANDING):
             k = f"{mission or ''}:{stamp(name, args)}"; a = store.find("approval", limit=1, asked=k, spent=None)
-            if not a: a = [store.put("approval", {"asked": k, "tool": name, "args": args, "say": t["say"], "status": "waiting", "agent": agent, "mission": mission, "step": step}, by=agent)]
+            if a and a[0]["status"] == "yes" and ((a[0].get("until") or 9e18) < time.time() or a[0].get("place", place(args)) != place(args)): store.put("approval", {"status": "void", "spent": time.time(), "why": "too late, or the file is another one now"}, id=a[0]["id"], by=agent); a = []
+            if not a: a = [store.put("approval", {"asked": k, "tool": name, "args": args, "say": t["say"], "status": "waiting", "agent": agent, "mission": mission, "step": step, "place": place(args)}, by=agent)]
             if a[0]["status"] == "no": raise Refused("You said no to this one.", "denied")
             if a[0]["status"] == "waiting": return {"ok": False, "kind": "waiting", "approval": a[0]["id"], "say": f"Waiting for your OK: {t['say']}"}
             store.put("approval", {"spent": time.time()}, id=a[0]["id"], by=agent)            # spent before it runs: a crash can never run it twice on one yes
