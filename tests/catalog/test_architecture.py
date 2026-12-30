@@ -246,4 +246,13 @@ class Records(Case):
         self.money(); self.assertEqual(1800, say("How much did we collect so far")["collected"]); a = json.dumps([say(q) for q in ("Which source led to paid work", "My cash flow", "Who owes me money", "What did we earn on Garden & Stone")], default=str); [self.assertNotIn(w, a) for w in ("Practice invoice", "Cedar practice", "9,000", "10,800")]
 
 
+class Page(unittest.TestCase):
+    def test_every_file_of_the_page_can_be_read_by_a_browser(self):
+        """one name used twice in jarvis-views.js, and no answer has a picture any more (it happened on 12-30): each file is parsed the way a browser does it"""
+        import shutil, subprocess; R = pathlib.Path(__file__).parents[2] / "tools/web_public/renaissance"; L = [*sorted(R.glob("jarvis-*.js")), *sorted((R / "os").glob("*.js"))]
+        if not shutil.which("node") or not L: self.skipTest("no node here")
+        js = "import fs from 'node:fs'; import vm from 'node:vm'; const bad = []; for (const f of process.argv.slice(1)) { const s = fs.readFileSync(f, 'utf8'); try { new vm.SourceTextModule(s); } catch (e) { bad.push(f + ': ' + e.message); } } console.log(JSON.stringify(bad));"
+        r = subprocess.run(["node", "--experimental-vm-modules", "--no-warnings", "--input-type=module", "-e", js, *map(str, L)], capture_output=True, text=True, timeout=60); self.assertEqual("[]", r.stdout.strip(), r.stderr[-400:])
+
+
 if __name__ == "__main__": unittest.main()
