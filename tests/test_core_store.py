@@ -4,9 +4,9 @@ os.environ["OLYMPUS_HOME"] = tempfile.mkdtemp()
 from core import store, tools
 
 RUNS = []
-@tools.tool("t_look", "Look", "Research", "read", {"q": {"type": "string", "maxLength": 9}}, need=["q"])
+@tools.tool("t_look", "Look", "Research", "read", {"q": {"type": "string", "maxLength": 9}}, need=["q"], hear=[r"look (?:at|for) (?P<q>.+)"])
 def t_look(ctx, q): return {"say": q}
-@tools.tool("t_ask", "Move", "Mac and Olympus", "ask", {"n": {"type": "integer", "minimum": 0, "maximum": 5}}, need=["n"])
+@tools.tool("t_ask", "Move", "Mac and Olympus", "ask", {"n": {"type": "integer", "minimum": 0, "maximum": 5}}, need=["n"], hear=[r"move (?P<n>\d+)", r"look at the move (?P<n>\d+) now"])
 def t_ask(ctx, n): RUNS.append(n); return {"say": f"moved {n}"}
 @tools.tool("t_off", "Needs a key", "Research", ready=lambda: "Add the key first.")
 def t_off(ctx): return {}
@@ -40,6 +40,8 @@ class Tools(unittest.TestCase):
         self.assertTrue(tools.call("t_ask", {"n": 3})["ok"]); self.assertEqual("waiting", tools.call("t_ask", {"n": 3})["kind"]); self.assertEqual([3], RUNS)
         with self.assertRaises(tools.Refused): tools.answer(r["approval"], True)
         n = tools.call("t_ask", {"n": 1}); tools.answer(n["approval"], False); self.assertEqual("denied", tools.call("t_ask", {"n": 1})["kind"])
+    def test_words_find_the_tool(self):
+        self.assertEqual(("t_look", {"q": "gold"}), tools.match("Please look for gold!")); self.assertEqual(("t_ask", {"n": 4}), tools.match("look at the move 4 now")); self.assertIsNone(tools.match("hello"))
     def test_stop_not_ready_and_failures_are_plain(self):
         self.assertEqual("Add the key first.", tools.call("t_off")["say"]); self.assertEqual("needs setup", tools.listing("needs key")[0]["state"]); self.assertNotIn("supersecret", tools.call("t_boom")["say"])
         store.meta("stop", True); self.assertEqual("stopped", tools.call("t_look", {"q": "a"})["kind"]); store.meta("stop", None); self.assertTrue(tools.call("t_look", {"q": "a"})["ok"])
