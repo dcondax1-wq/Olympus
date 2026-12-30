@@ -33,6 +33,26 @@ class Handoff(unittest.TestCase):
         e = self.say("jarvis", "continue the mission and add a task to call the data support"); self.assertTrue(e["ok"], e); self.assertEqual(mission, e["mission"]); self.assertEqual(1, len(self.tasks()))      # it can go on, and nothing ran twice
         f = self.say("friday", "continue that mission and juggle three oranges"); self.assertFalse(f["ok"]); self.assertIn("juggle", f["say"])
 
+    def test_edith_proposal_gpt_jarvis(self):
+        self.assertTrue(self.say("edith", "load the sample clients")["ok"]); a = self.say("edith", "Prepare an agency proposal for Cedar, ask GPT to review it and pass it to JARVIS for the morning report"); self.assertTrue(a["ok"], a); m = a["mission"]["id"]
+        for _ in range(100):
+            x = next(x for x in self.get("missions")["items"] if x["id"] == m)
+            if x["status"] not in ("queued", "running"): break
+            time.sleep(.1)
+        S = {s["id"]: s for s in x["steps"]}; self.assertEqual(("done", "failed", "done"), tuple(S[k]["status"] for k in ("papers", "review", "brief"))); self.assertEqual(("edith", "edith", "jarvis"), tuple(S[k]["by"] for k in ("papers", "review", "brief"))); self.assertEqual("partly", x["status"])      # no GPT on this computer: said, not hidden
+        t = S["brief"]["out"]["text"]; print("\n" + t); self.assertIn("(sample)", t); self.assertIn("Codex", t); self.assertIn("$1,500", t); self.down(); self.up()
+        d = next(d for d in self.post("run", tool="project_papers", args={"client": "cedar", "scope": "sample"})["drafts"] if d["step"] == "proposal"); self.assertEqual("ready", d["status"]); self.assertEqual(S["papers"]["out"]["proposal"].split("\n\n", 1)[1], d["text"])
+        self.assertFalse(self.say("edith", "prepare a proposal for Nobody Inc")["ok"])
+
+    def test_income_objective_to_morning_report(self):
+        """the first demo of the brief, on invented posts: goal, mission, search, proof, proposal draft, report, and the same after the plug was pulled in the middle"""
+        import unittest.mock; from tests import test_core_income as T; from core import missions, store, tools
+        with unittest.mock.patch.dict(os.environ, {"OLYMPUS_HOME": tempfile.mkdtemp()}), unittest.mock.patch.object(T.inc.Net, "read", lambda net, url: web(net, url)):
+            web = T.Web(); tools.load(); m = tools.call("income_mission")["mission"]["id"]; missions.work(); c = missions.claim(time.time()); self.assertEqual("best", c[1]["id"]); self.assertEqual(1, missions.recover())
+            while missions.work(): pass
+            m = store.get(m); self.assertEqual("done", m["status"]); self.assertEqual(["done"] * 5, [s["status"] for s in m["steps"]]); o = store.find("opportunity"); self.assertEqual(1, len(o)); self.assertTrue(o[0]["link"].startswith("https://"))
+            d = store.find("draft", type="proposal"); self.assertEqual((1, False), (len(d), d[0]["sent"])); t = store.find("brief")[0]["text"]; self.assertIn("Repair a WordPress site", t); self.assertIn("Read and OK the proposal draft", t); self.assertEqual(m["id"], tools.call("income_mission")["mission"]["id"])
+
     def test_and_splits_only_two_commands(self):
         sys.path.insert(0, str(ROOT)); from core import server, tools; tools.load(); n = lambda t: len(server.commands(t))
         for t, k in (("add a task to buy milk and eggs", 1), ("remember that Tom and Ana like blue", 1), ("add a task to call Tom and start a focus session", 2), ("check trading, then find leads", 2), ("ask gpt whether bread and butter go together", 1), ("what is the difference between stocks and bonds", 1)): self.assertEqual(k, n(t), t)

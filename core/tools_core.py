@@ -149,6 +149,7 @@ def morning_brief(ctx, hours=16):
     """only what is in the records: finished, waiting for you, stuck, found, today, and what each agent says"""
     now = dt.datetime.now(); since = now.timestamp() - hours * 3600; M = [m for m in store.find("mission", scope="real", limit=200) if m["at"] > since and m["id"] != ctx["mission"]]; out = []
     def part(title, lines): out.extend(["", f"## {title}", *[f"- {l}" for l in lines]] if lines else [])
+    if own := store.get(ctx["mission"] or ""): part(own["title"], missions.story({**own, "steps": [s for s in own["steps"] if s["id"] != ctx["step"]]}))
     part("Needs you", [f"{a['say']} ({a['tool']})" for a in store.find("approval", status="waiting")])
     part("Done", [m["title"] for m in M if m["status"] == "done"])
     part("Stuck or missing", [f"{m['title']}: {s['why']}" for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]])

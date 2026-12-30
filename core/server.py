@@ -19,7 +19,8 @@ def commands(text):
         for m in re.finditer(r",? and |, ", p):
             if tools.match(p[:m.start()], True) and tools.match(p[m.end():], True): return [p[:m.start()], *split(p[m.end():])]
         return [p]
-    return [q for p in re.split(r"(?:,? and then |,? then |; ?)", text) if p.strip() for q in split(p)]
+    P = [q for p in re.split(r"(?:,? and then |,? then |; ?)", text) if p.strip() for q in split(p)]
+    return P[:1] + [p for p in P[1:] if not re.search(r"gpt|jarvis|morning", p, re.I)] if (tools.match(P[0]) or [""])[0] == "proposal_mission" else P       # that mission already asks GPT and tells JARVIS
 
 
 def follow(id, n, wait=5):

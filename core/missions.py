@@ -12,7 +12,7 @@ OPEN, DAYS = ("queued", "running", "waiting"), ("mon", "tue", "wed", "thu", "fri
 
 def limits(): return {**LIMITS, **(store.meta("limits") or {})}
 def spent(now=None): return {"calls": 0, "ai": 0, "usd": 0, **(store.meta(f"spent:{dt.date.fromtimestamp(now or time.time())}") or {})}
-def step(id, tool, args=None, need=(), any=False, say=""): return {"id": id, "tool": tool, "args": args or {}, "need": list(need), "any": any, "say": say, "status": "todo", "tries": 0}
+def step(id, tool, args=None, need=(), any=False, say="", by=""): return {"id": id, "by": by, "tool": tool, "args": args or {}, "need": list(need), "any": any, "say": say, "status": "todo", "tries": 0}
 def _save(m, **d): return store.put("mission", d, id=m["id"], by=m["agent"], keep=False)
 
 
@@ -81,7 +81,7 @@ def work(clock=time.time):
     with store.db():
         m = store.get(m["id"])
         if not m: return True
-        x = next(x for x in m["steps"] if x["id"] == s["id"]); day = f"spent:{dt.date.fromtimestamp(now)}"; u = spent(now); ai = (tools.TOOLS.get(s["tool"]) or {}).get("group") == "AI collaboration"
+        x = next(x for x in m["steps"] if x["id"] == s["id"]); day = f"spent:{dt.date.fromtimestamp(now)}"; u = spent(now); ai = (tools.TOOLS.get(s["tool"]) or {}).get("group") == "AI collaboration" and out.get("kind") not in ("not_ready", "waiting")
         store.meta(day, {"calls": u["calls"] + 1, "ai": u["ai"] + ai, "usd": round(u["usd"] + (out.get("cost") or 0), 4)})
         if x.get("run") != s["run"]: return True                       # it was given up in the meantime: a late answer changes nothing
         if out["ok"]: x.update(status="done", out=out if len(json.dumps(out, default=str)) < 60000 else {"ok": True, "say": out["say"], "cut": True}, why="", ended=now)
