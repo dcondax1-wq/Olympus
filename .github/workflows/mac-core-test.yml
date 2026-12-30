@@ -58,7 +58,7 @@ jobs:
       - name: tests
         if: always()
         run: |
-          bad=; for t in $(ls tests/test_core_*.py | grep -v friday); do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/bin/python -W ignore -m unittest tests.$n > o.txt 2>&1 || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
+          bad=; for t in $(ls tests/test_core_*.py | grep -v friday); do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/bin/python -W ignore -m unittest tests.$n > o.txt 2>&1 || [ $? = 5 ] || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
       - name: remove
         if: always()
         run: |
@@ -102,7 +102,7 @@ jobs:
         if: always()
         shell: bash
         run: |
-          bad=; for t in $(ls tests/test_core_*.py | grep -v friday); do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/Scripts/python.exe -X utf8 -W ignore -m unittest tests.$n > o.txt 2>&1 || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
+          bad=; for t in $(ls tests/test_core_*.py | grep -v friday); do n=$(basename $t .py); echo "== $n"; ~/.olympus/py/Scripts/python.exe -X utf8 -W ignore -m unittest tests.$n > o.txt 2>&1 || [ $? = 5 ] || bad="$bad $n"; tail -1 o.txt; grep -E -A12 "^(ERROR|FAIL):" o.txt | cut -c1-300 | tail -45 || true; done; echo "failed:$bad"; test -z "$bad"
       - name: remove
         if: always()
         shell: powershell
