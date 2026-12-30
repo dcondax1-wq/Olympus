@@ -77,6 +77,7 @@ def forget(ctx, id):
     r = store.get(id)
     if not r or r["kind"] != "memory":
         W = context.words(id); L = [m for m in store.find("memory", limit=5000) if not m.get("card") and W and all(any(x.startswith(w[:6]) for x in context.words(m["text"])) for w in W)]
+        if not L and (k := next((x for x in store.find("rule", scope="real", on=True, limit=500) if any(w[:6] == str(x.get("part") or "").lower()[:6] for w in W)), None)): store.put("rule", {"on": False}, id=k["id"], by="owner"); return {"say": f"Forgotten: {k['title']}. That time is open again.", "rule": k["id"]}
         if not L: raise Refused(f"I have nothing saved about {id}.", "bad_input")
         if len({m["text"] for m in L}) > 1: context.which("one should I forget", L, "id")
         r = L[0]

@@ -54,12 +54,14 @@ def mail_today(ctx):
     return {"say": (f"{A._n(len(rows), 'message')} need{'s' * (len(rows) == 1)} you. " + " ".join(f"{r['from']}, {r['waits']}: {r['ask']}" for r in rows[:3]) if rows else "No message needs an answer.") + (f" {A._n(len(skip), 'newsletter or notice', 'newsletters and notices')} left out." if skip else ""), "items": rows, "left_out": [{"id": t["id"], "title": t["title"]} for t in skip]}
 
 
-@tool("mail_story", "What a conversation decided, what is still open and where it stands", PLAN, "read", {"thread": T}, hear=[r"catch me up on (?P<thread>(?:this |the |my )?(?:exchange|conversation|thread|e?-?mails?)(?: with .+)?)", r"(?:summarize|sum up) (?P<thread>(?:this|the) (?:exchange|conversation|thread|e?-?mail))"])
+@tool("mail_story", "What a conversation decided, what is still open and where it stands", PLAN, "read", {"thread": T}, hear=[r"catch me up on (?P<thread>(?:this |the |my )?(?:exchange|conversation|thread|e?-?mails?)(?: with .+)?)", r"(?:summarize|sum up) (?P<thread>(?:this|the|my|our) (?:long )?(?:e?-?mail )?(?:exchange|conversation|thread|e?-?mails?)(?: with .+?)?)$"])
 def mail_story(ctx, thread="this conversation"):
-    q = re.sub(r"^.* with ", "", thread) if " with " in thread else re.sub(r"exchange|e-?mails?$", "conversation", thread); t = globals()["thread"](q); M = [{**m, "text": own(m["text"])} for m in t["msgs"]]; dec, ask = [], []
+    q = re.sub(r"^.* with ", "", thread) if " with " in thread else re.sub(r"exchange|e-?mails?$", "conversation", thread); t = globals()["thread"](q); M = [{**m, "text": own(m["text"])} for m in t["msgs"]]; dec, ask, said = [], [], set()
     for i, m in enumerate(M):
         L = lines(m["text"])
         for s in L:
+            if (k := re.sub(r"\W+", " ", s.lower()).strip()) in said: continue                 # quoted without a mark: once is enough
+            said.add(k)
             if "?" in s: ask.append((i, m, s))
             elif SAID.search(s) and not MIGHT.search(s): dec.append((m, s))
     open_ = [(m, s) for i, m, s in ask if not any(x["mine"] != m["mine"] for x in M[i + 1:])]; last = M[-1]

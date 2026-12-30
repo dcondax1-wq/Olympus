@@ -21,9 +21,27 @@ def wanted():
     return sorted(str(p.relative_to(ROOT)) for p in F if not SKIP.search(str(p.relative_to(ROOT))) and p.stat().st_size < 600_000)
 
 
+LEADS = re.compile(r"^tools/web_public/agency/leads/|^data/board/")        # real businesses, his own notes: on his computer, never on the site
+def public(L):
+    """the pack goes out with the site, so it passes the site's own privacy pass (tools/site_privacy.py): private files stay out, ids and names in data are masked. -> {name: bytes}, [left out]"""
+    import tempfile; sys.path.insert(0, str(ROOT)); from tools import site_privacy as P
+    raw = {n: (ROOT / n).read_bytes() for n in L if not LEADS.search(n)}; ok = lambda n: n.startswith("core/adapters/samples/") or n in ("agency/os/sample.json", "agency/config.example.json")   # invented people, .example addresses, 555 numbers
+    gone = [n for n in L if n not in raw]
+    with tempfile.TemporaryDirectory() as t:
+        t = pathlib.Path(t)
+        for n, b in raw.items():
+            if n.endswith(".py") or ok(n): continue
+            (t / n).parent.mkdir(parents=True, exist_ok=True); (t / n).write_bytes(b)
+        P.scrub(str(t))
+        for n in [n for n in raw if not n.endswith(".py") and not ok(n)]:
+            if (t / n).is_file(): raw[n] = (t / n).read_bytes()
+            else: gone.append(n); del raw[n]
+    return raw, sorted(gone)
+
+
 def pack():
-    b = io.BytesIO(); z = zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED, compresslevel=9); L = wanted(); stamp = lambda n: zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0))
-    for n in L: i = stamp(n); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, (ROOT / n).read_bytes())
+    b = io.BytesIO(); z = zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED, compresslevel=9); D, _ = public(wanted()); L = sorted(D); stamp = lambda n: zipfile.ZipInfo(n, (2026, 1, 1, 0, 0, 0))
+    for n in L: i = stamp(n); i.compress_type = zipfile.ZIP_DEFLATED; z.writestr(i, D[n])
     tz = next(iter(sorted((ROOT / "tools/pocket").glob("tzdata-*.whl"))), None)
     if not tz: sys.exit("[STOP] tools/pocket/tzdata-*.whl is not in this checkout: without it the phone knows no time zones (git sparse-checkout add tools/pocket)")
     if tz:

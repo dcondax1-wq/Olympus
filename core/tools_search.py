@@ -42,7 +42,9 @@ def search(ctx, q="", **f):
     if g.get("image") is not None and g["kind"] == "file": g["q"] = ""
     try: H, notes, _ = run(g)
     except Refused as e: e.more.setdefault("args", {k: v for k, v in g.items() if k != "who"} | {"q": g.get("q") or ""}); raise                    # "which Maya": the other filters stay for his answer
-    return told(H, notes, g.get("q") or raw)
+    p = context.project(); aside = [h for h in H if p and p["client"] and h["client"] and h["client"] != p["client"]] if not any(g.get(k) for k in ("client", "who", "project")) and not store.meta("search.only") else []       # inside one client's project another client's things are counted and folded, never said
+    if not aside: return told(H, notes, g.get("q") or raw)
+    r = told([h for h in H if h not in aside], notes, g.get("q") or raw); return {**told(H, notes), "say": r["say"] + f" {_n(len(aside), 'result')} from other clients {'is' if len(aside) == 1 else 'are'} folded.", "aside": [h["id"] for h in aside], "inside": p["title"]}
 
 
 @tool("search_only", "Search only one client, one project or one room from now on", R, "write", {"what": T}, need=["what"], hear=[r"^(?:only search|search only)(?: in| for)? (?P<what>.+?)[.!]?$", r"^search (?P<what>everything) again[.!]?$"])
@@ -68,7 +70,7 @@ def search_again(ctx, which=""):
     return {**r, "say": f"\"{s['say'].rstrip('.')}\" again. " + r["say"] + (f" {len(new)} new since then." if new else "") + (f" {_n(len(lost), 'earlier result')} can no longer be shown." if lost else ""), "filters": f, "gone": lost}
 
 
-@tool("search_watch", "Watch for new things that fit a search, and tell him once", R, "write", {"q": T}, need=["q"], hear=[r"^(?:watch|look out|keep an eye out) for (?:new |any new )?(?P<q>.+?)[.!]?$", r"^(?:save|keep) (?:this|that|the) search[.!]?$"])
+@tool("search_watch", "Watch for new things that fit a search, and tell him once", R, "write", {"q": T}, need=["q"], hear=[r"^(?:watch|look out|keep an eye out) for (?:new |any new )?(?P<q>(?!(?:the |a |my )?missing\b).+?)[.!]?$", r"^(?:save|keep) (?:this|that|the) search[.!]?$"])
 def search_watch(ctx, q=""):
     p = context.project(); f = S.parse(q); f.pop("since", None); f.pop("until", None); H, _, _ = run(f, note=False, limit=200); w = store.put("saved_search", {"title": f"New: {q}", "f": {k: v if k != "kind" or isinstance(v, str) else ",".join(v) for k, v in f.items()}, "only": scope()[0], "seen": [h["id"] for h in H], "on": True, "project": p and p["id"]}, key=f"watch:{q.lower()}", by="owner")
     return {"say": f"I tell you when something new fits \"{q}\". {_n(len(H), 'thing')} fit{'s' * (len(H) == 1)} now.", "saved": w, "items": H}

@@ -86,7 +86,7 @@ def mission_list(ctx): M = [m for m in store.find("mission", limit=100) if not m
 
 
 @tool("mission_do", "Pause, resume, cancel, retry or hand over a mission", "Missions and memory", "write", {"mission": TEXT, "do": {"type": "string", "enum": ["pause", "resume", "cancel", "retry", "handoff"]}, "to": {"type": "string", "enum": ["jarvis", "friday", "edith"]}, "note": TEXT}, need=["mission", "do"],
-      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>.+?) mission$"])
+      hear=[r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?mission (?P<mission>.+?)$", r"^(?P<do>pause|resume|cancel|retry) (?:the |my )?(?P<mission>(?!(?:the |my )?(?:paused|interrupted|stopped|unfinished|last|this|that)\b).+?) mission$"])
 def mission_do(ctx, mission, do, to="", note=""): m = missions.do(one("mission", mission)["id"], do, to, note); return {"say": f"{m['title']}: {'handed to ' + to.upper() if do == 'handoff' else m['status']}.", "mission": m}
 
 
@@ -145,7 +145,7 @@ def morning_brief(ctx, hours=16):
     def part(title, lines): out.extend(["", f"## {title}", *[f"- {l}" for l in lines]] if lines else [])
     if own := store.get(ctx["mission"] or ""): part(own["title"], missions.story({**own, "steps": [s for s in own["steps"] if s["id"] != ctx["step"]]}))
     if own and own.get("late", 0) > 1: out.extend(["", f"{own['late']} reports were missed while the computer was off or asleep. This is one report for all of them, with what is true now."])
-    held = [l["what"] for l in store.logs(limit=500) if l["level"] == "held" and l["at"] > since]; part("While it was quiet", list(dict.fromkeys(held))[:12])
+    held = [l["what"] for l in store.logs(limit=500) if l["level"] == "held" and l["at"] > max(since, (store.meta("notices") or {}).get("sent") or 0)]; part("While it was quiet", list(dict.fromkeys(held))[:12])
     part("Needs you", [f"{a['say']} ({a['tool']})" for a in store.find("approval", status="waiting")])
     part("Done", [m["title"] for m in M if m["status"] == "done"])
     part("Stuck or missing", [f"{m['title']}: {s['why']}" for m in M if m["status"] in ("partly", "failed", "waiting") for s in m["steps"] if s["status"] in ("failed", "waiting", "skipped") and s["why"]])

@@ -192,10 +192,18 @@ def remind_before(ctx, what="", before=""):
     if W: L = [r for r in context.named(W, ("task", "event", "subscription", "agreement", "milestone", "bill", "invoice")) if moment(r)] or [t for r in context.named(W, ("project", "contact")) for t in open_() if t.get("due") and (t.get("project") == r["id"] or r["client"] and t["client"] == r["client"])]
     else: L = [t for t in open_() if t.get("due") and ("client" not in what.lower() or t["client"])]
     L = sorted([r for r in L if moment(r) > time.time()], key=moment)
+    if not L and re.search(r"\brenew", what, re.I):
+        L = sorted([r for k in ("agreement", "subscription") for r in store.find(k, scope="real", limit=1000) if r.get("status", "active") not in context.OVER and moment(r) > time.time()], key=moment); V = set(context.words(re.sub(r"\b(?:annual|yearly|monthly|contract|renewal|renews?)\b", " ", what, flags=re.I))); L = [r for r in L if V & set(context.words(missions.name(r)))] or L
+        if len(L) > 1 and not V: context.which("renewal", L, "what")
     if not L: raise Refused(f"I know no date for {what}. Tell me the day.", "bad_input")
+    if not before and L[0]["kind"] in ("agreement", "subscription"): before = f"{max(7, int(L[0].get('notice_days') or 0) + 3)} days"
     r, m = L[0], re.search(r"week|day", before or "day"); num = clock.minutes(before) or (lambda k: k * (10080 if "week" in before else 1440))(int(re.match(r"\d+", before)[0]) if re.match(r"\d", before) else {"two": 2, "three": 3}.get(before.split()[0] if before else "", 1)); at = moment(r) - num * 60
     x = store.put("reminder", {"title": f"Before: {missions.name(r)}", "of": r["id"], "before": num, "on": True, "told": None}, key=f"before:{r['id']}", client=r["client"], by=ctx["agent"], source=r["id"]); store.link(x["id"], r["id"], "about")
-    return {"say": f"I remind you {clock.say(max(at, time.time()))}, before {missions.name(r)} ({clock.say(moment(r), len(str(r.get('due') or r.get('start') or '')) > 10)}). If that day moves, the reminder moves too.", "reminder": x, "at": at, "record": r}
+    return {"say": f"I remind you {clock.say(max(at, time.time()))}, before {missions.name(r)} ({clock.say(moment(r), len(str(r.get('due') or r.get('start') or '')) > 10)}). {terms(r)}If that day moves, the reminder moves too.", "reminder": x, "at": at, "record": r}
+def terms(r):
+    """what was agreed, for a contract or a subscription, and what to do about it"""
+    if r["kind"] not in ("agreement", "subscription"): return ""
+    c = r.get("cents"); return "The terms: " + ", ".join(x for x in (c and f"${c / 100:,.2f}", r.get("every") and f"every {r['every']}", r.get("terms"), r.get("notice_days") and f"{r['notice_days']} days' notice") if x) + ". " + ("It renews by itself: if you do not want it, cancel it before that day. " if r.get("auto") or r["kind"] == "subscription" and r.get("auto") is not False else "Next step: decide if you keep it, and ask for new terms if you do. ")
 def moment(r):
     s = next((r[k] for k in ("due", "start", "renews", "next", "until", "launch") if isinstance(r.get(k), str) and re.match(r"\d{4}-\d\d-\d\d", r[k])), None); return (C.epoch(s) + (9 * 3600 if len(s) == 10 else 0)) if s else 0
 def reminders(now=None):
@@ -204,7 +212,7 @@ def reminders(now=None):
         r = store.get(x["of"])
         if not r or r["gone"] or r.get("status") in context.OVER: store.put("reminder", {"on": False}, id=x["id"], keep=False); continue
         m = moment(r)
-        if m and now >= m - x["before"] * 60 and x.get("told") != m: store.put("reminder", {"told": m}, id=x["id"], keep=False); missions.tell(f"{missions.name(r)} is {'due' if r['kind'] == 'task' else 'on'} {clock.say(m)}." if now < m else f"{missions.name(r)} was due {clock.say(m)}.", r["id"])
+        if m and now >= m - x["before"] * 60 and x.get("told") != m: store.put("reminder", {"told": m}, id=x["id"], keep=False); missions.tell((f"{missions.name(r)} is {'due' if r['kind'] == 'task' else 'on'} {clock.say(m)}. " + terms(r)).strip() if now < m else f"{missions.name(r)} was due {clock.say(m)}.", r["id"])
 missions.TICKS[:] = [f for f in missions.TICKS if f.__name__ != "reminders"] + [reminders]
 
 
