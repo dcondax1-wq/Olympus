@@ -5,7 +5,7 @@
 // ring. Real 3D with Three.js (./three.module.min.js, r160, loaded on demand) through the OLYMPUS render core
 // (../olympus/render.js: real bloom, 4x MSAA / FXAA, the film finish; docs/OLYMPUS_RENDER.md). A 2D canvas draws the ticked HUD ring on top
 // (clock, state, level gauge) at once, and is the whole core (a flat arc-reactor) when WebGL or three is missing.
-// "nexus" (12-29): the core of the owner's October home, rebuilt from its own picture of Oct 17 and the notes on its geometry: a plasma ball in
+// "nexus" (12-29): the core of the owner's October home, rebuilt from its own pictures of Oct 7 (shape, colours) and Oct 17 and the notes on its geometry: a plasma ball in
 // faceted shells, one pale segmented ring, two dark ones, cubes and crystals on light trails, a thin disc of light below.
 //   mountCore(el, {size, design: 'reactor'|'singularity'|'nexus', theme: {c, c2, c3, tint} or an old key ('eclipse', 'reactor',
 //                  'reactor-stark', 'reactor-ice', 'reactor-emerald'), effects: 'ultra'|'high'|'low'|'off',
@@ -61,7 +61,7 @@ export function mountCore(el, opts) {
   if (!el || !el.appendChild) throw new TypeError('mountCore(el): an element is required');
   opts = opts || {};
   const size = +opts.size > 0 ? +opts.size : 0;
-  let theme = themeOf(opts.theme), PAL = palette(theme);
+  let theme = themeOf(opts.theme), PAL = palette(theme); const reds = () => { if (opts.hud) { PAL[1][0] = mix(PAL[1][0], BAD, 0.88); PAL[1][1] = mix(PAL[1][1], [255, 120, 140], 0.8); PAL[1][2] = [255, 168, 172]; PAL[1][3] = [255, 50, 74]; } }; reds();      // listening = red all through, as in October
   let design = DESIGNS.indexOf(opts.design) > 0 ? opts.design : 'reactor';
   const eff = EFFECTS.indexOf(opts.effects) >= 0 ? EFFECTS.indexOf(opts.effects) : 2;
   const cap = eff || 2, auto = opts.adapt !== false, hud = !!opts.hud || LETTERING;
@@ -260,11 +260,11 @@ export function mountCore(el, opts) {
     return w / r / 2 + 0.05;
   }
   // the October ring's words. `pc` = what the computer said last (renaissance/reactor-stats.js); a number it did not send is "--", never a guess
-  let pc = null, wideHud = false;
+  let pc = null, wideHud = false, bare = false;
   const pv = (v) => (v === null || v === undefined ? '--' : Math.round(v) + '%');
   function words(k) {
     const d = new Date(), p2 = (n) => String(n).padStart(2, '0'), clock = p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()), on = !!(pc && pc.on);
-    return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : 'JARVIS // CORE', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
+    return [on && !wideHud && pc.battery !== null ? 'POWER ' + pv(pc.battery) : on || !pc || wideHud ? 'JARVIS // CORE' : '', clock + ' · ' + WORD[k], on ? 'DISK ' + pv(pc.disk) : '',
       on ? 'CPU ' + pv(pc.cpu) + ' · RAM ' + pv(pc.ram) : !pc ? 'J.A.R.V.I.S · ' + SUB[k] : pc.asked ? 'COMPUTER NOT CONNECTED' : 'READING THE COMPUTER'];
   }
   function labels(r, k) {                 // redrawn only when it changes (the clock once a second)
@@ -276,7 +276,7 @@ export function mountCore(el, opts) {
     const big = clamp(S * 0.032, S < 200 ? 9 : 15, 19), low = big * 0.84, face = 'px "Orbitron","Bahnschrift","Segoe UI",sans-serif';
     lg.textAlign = 'center'; lg.textBaseline = 'middle'; lg.shadowColor = col(C[0], 0.9); lg.shadowBlur = 7 * dpr;
     const put = (i, mid, inv, fs, al) => { if (!txt[i]) return; lg.font = '600 ' + fs.toFixed(1) + face; lg.fillStyle = col(cc, al); curved(txt[i], r, mid, inv, fs * 0.12); };
-    put(3, Math.PI * 1.5, false, big, 1); put(1, Math.PI / 2, true, low, 0.85); put(2, Math.PI, false, big, 0.95); put(0, 0, false, txt[0][0] === 'P' ? big : low, txt[0][0] === 'P' ? 0.95 : 0.6);
+    put(3, Math.PI * 1.5, false, big, 1); put(1, Math.PI / 2, true, low, 0.85); put(2, Math.PI, false, big, 0.95); put(0, 0, false, /^P/.test(txt[0]) ? big : low, /^P/.test(txt[0]) ? 0.95 : 0.6);
   }
   // the ring itself: 120 ticks with a long one every 30 degrees, a band of light that sweeps round it; from the top, the left side fills with the
   // processor and the right side with the memory
@@ -296,7 +296,7 @@ export function mountCore(el, opts) {
       if (j) glow(j === 2 ? BAD : mix(c0, WHITE, 0.35), 0.95 * gb, 1.5); else { g.lineWidth = 1; g.strokeStyle = dim; g.stroke(); }
     });
     g.beginPath(); for (const a of [0, Math.PI]) { g.moveTo(r * 1.0 * Math.cos(a - 0.16), r * Math.sin(a - 0.16)); g.arc(0, 0, r, a - 0.16, a + 0.16); } glow(stb > 0.5 ? c1 : c0, 0.6 * gb, 2);
-    labels(S * 0.459, k);
+    if (bare) return; labels(S * 0.459, k);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = clamp(gb + 0.1, 0, 1); g.drawImage(lab, 0, 0); g.restore();
   }
   function draw(full) {
@@ -477,15 +477,15 @@ export function mountCore(el, opts) {
       if (r3) r3.burst(i);
       if (still) snap(); else kick();
     },
-    /** the computer's numbers for the ring; full = a computer's wide page (its own panel shows the power) */
-    setStats(x, full) { if (dead) return; pc = x || null; wideHud = !!full; labKey = ''; if (still) snap(); },
+    /** the computer's numbers for the ring; full = a computer's wide page (its own panel shows the power), quiet = no words on the ring (a short screen) */
+    setStats(x, full, quiet) { if (dead) return; pc = x || null; wideHud = !!full; bare = !!quiet; labKey = ''; if (still) snap(); },
     setLevel(v) {
       if (dead) return;
       v = +v; lvIn = v > 0 ? (v > 1 ? 1 : v) : 0; lvAt = performance.now();
     },
     setTheme(th) {
       if (dead || !th || (typeof th === 'string' && !NAMED[th])) return;
-      theme = themeOf(th); PAL = palette(theme); blend(); labKey = '';
+      theme = themeOf(th); PAL = palette(theme); reds(); blend(); labKey = '';
       if (r3) { r3.theme(theme); rewarm(); }
       if (still) snap();
     },
@@ -694,19 +694,19 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   function facets(geo, key, k, o) {
     const g = geo.index ? geo.toNonIndexed() : geo, n = g.attributes.position.count, b = new Float32Array(n * 3); if (g !== geo) geo.dispose();
     for (let i = 0; i < n; i++) b[i * 3 + i % 3] = 1; g.setAttribute('aB', new T.BufferAttribute(b, 3));
-    const u = { c: { value: new T.Color() }, h: { value: K.hot }, w: { value: o.w || 1.2 }, f: { value: o.face || 0.05 }, uT: U.uT }; glows.push([u.c, key, k, o.boost || 0, 1]);
+    const u = { c: { value: new T.Color() }, h: { value: K.hot }, w: { value: o.w || 1.2 }, f: { value: o.face || 0.05 }, hol: { value: o.hollow || 0 }, uT: U.uT }; glows.push([u.c, key, k, o.boost || 0, 1]);
     return new T.Mesh(g, new T.ShaderMaterial(Object.assign({}, ADD, { uniforms: u, side: T.DoubleSide, extensions: { derivatives: true },
       vertexShader: 'attribute vec3 aB; varying vec3 vB, vN, vV, vP; void main(){ vB = aB; vP = position; vN = normalize(normalMatrix * normalize(position)); vec4 m = modelViewMatrix * vec4(position, 1.); vV = normalize(-m.xyz); gl_Position = projectionMatrix * m; }',
-      fragmentShader: `uniform vec3 c, h; uniform float w, f, uT; varying vec3 vB, vN, vV, vP; void main(){ vec3 d = fwidth(vB), e = vB / max(d, vec3(1e-5)); float m = min(min(e.x, e.y), e.z);
+      fragmentShader: `uniform vec3 c, h; uniform float w, f, uT, hol; varying vec3 vB, vN, vV, vP; void main(){ vec3 d = fwidth(vB), e = vB / max(d, vec3(1e-5)); float m = min(min(e.x, e.y), e.z);
         float l = 1. - smoothstep(w * .5, w * .5 + 1., m), g = exp(-m / (w * 2.2)) * .16, z = dot(vN, vV), front = gl_FrontFacing ? 1. : .38, rim = pow(1. - abs(z), 2.);
-        float run = .7 + .3 * sin(vP.y * 5. + vP.x * 3. - uT * 1.3); gl_FragColor = vec4((c * (g + rim * .16 + f) + mix(c, h, .35) * l * .8) * front * run, 1.);` + TAIL })));
+        float run = .7 + .3 * sin(vP.y * 5. + vP.x * 3. - uT * 1.3); gl_FragColor = vec4((c * (g + rim * .16 + f) + mix(c, h, .35) * l * .8 * mix(1., .06 + .94 * smoothstep(.14, .52, 1. - abs(z)), hol)) * front * run, 1.);` + TAIL })));
   }
   /** a ring made of machined segments with light showing through the joints */
   function segRing(R0, tube, tilt, n, mat, seam, pale) {
     const piv = new T.Group(), tg = new T.Group(), sp = new T.Group(); piv.add(tg); tg.add(sp); tg.rotation.set(tilt[0], tilt[1], tilt[2]);
     const arc = TAU / n * (pale ? 0.955 : 0.93), m = new T.InstancedMesh(new T.TorusGeometry(R0, tube, tiny ? 10 : 18, Math.max(3, Math.round((tiny ? 110 : 190) / n)), arc), mat, n);
     for (let i = 0; i < n; i++) { dummy.position.set(0, 0, 0); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, i * TAU / n); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); }
-    sp.add(m, new T.Mesh(new T.TorusGeometry(R0, tube * (pale ? 0.86 : 0.8), 8, tiny ? 90 : 160), seam)); if (pale) sp.add(new T.Mesh(new T.TorusGeometry(R0, tube * 2.3, 8, 110), X.ringGlow));
+    sp.add(m, new T.Mesh(new T.TorusGeometry(R0, tube * (pale ? 0.86 : 0.8), 8, tiny ? 90 : 160), seam)); if (pale && !X.nexus) sp.add(new T.Mesh(new T.TorusGeometry(R0, tube * 2.3, 8, 110), X.ringGlow));
     return { piv, tg, sp, tilt };
   }
   function comet(rr, len) {                // a light trail that dies away behind its satellite
@@ -720,18 +720,18 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
   const BUILD = {
     nexus(r) {
       const g = new T.Group(); g.scale.setScalar(1.05); r.add(g); X.nexus = true;
-      X.pale = new T.MeshStandardMaterial({ metalness: 0.55, roughness: 0.3, envMapIntensity: 0.9, emissiveIntensity: 0.2 }); X.dark = new T.MeshStandardMaterial({ color: 0x2a2434, metalness: 0.92, roughness: 0.3, envMapIntensity: 0.8 }); X.own = [X.pale, X.dark];
+      X.pale = new T.MeshStandardMaterial({ metalness: 0.7, roughness: 0.32, envMapIntensity: 0.62, emissiveIntensity: 0.2 }); X.dark = new T.MeshStandardMaterial({ color: 0x2a2434, metalness: 0.92, roughness: 0.3, envMapIntensity: 0.8 }); X.own = [X.pale, X.dark];
       const cu = { cA: { value: K.core }, cB: { value: K.hot }, uT: U.uT, uB: U.uB };                       // the plasma ball: white-pink, with fine dark currents
-      X.core = new T.Mesh(new T.IcosahedronGeometry(1.0, tiny ? 5 : 12), new T.ShaderMaterial({ uniforms: cu,
+      X.core = new T.Mesh(new T.IcosahedronGeometry(1.12, tiny ? 5 : 12), new T.ShaderMaterial({ uniforms: cu,
         vertexShader: NOISE.replace(/float fbm[\s\S]*$/, '') + 'uniform float uT; varying vec3 vN, vP, vV; void main(){ vec3 p = position * (1. + .035 * snoise(position * 2.4 + uT * .25)); vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(p, 1.); vV = normalize(-mv.xyz); vP = position; gl_Position = projectionMatrix * mv; }',
         fragmentShader: '#define OCT ' + OCT + '\n' + NOISE + `uniform vec3 cA, cB; uniform float uT, uB; varying vec3 vN, vP, vV;
         void main(){ vec3 p = normalize(vP); float n = fbm(p * 2.6 + vec3(0., -uT * .1, 2.)), v = abs(snoise(p * 4.6 + n * 1.5 + uT * .12)), v2 = abs(snoise(p * 9. + n * 2. - uT * .1)), z = max(dot(vN, vV), 0.);
-          float line = smoothstep(.0, .22, v) * (.72 + .28 * smoothstep(0., .25, v2)); vec3 c = mix(cA * 1.05, mix(cB, vec3(1.), .25), clamp(line * (.55 + .4 * n) + .05, 0., 1.)); c *= (.5 + .42 * z) * (.6 + .3 * uB); c += cA * pow(1. - z, 2.) * .9; gl_FragColor = vec4(c, 1.);` + TAIL }));
+          float line = smoothstep(.0, .22, v) * (.72 + .28 * smoothstep(0., .25, v2)); vec3 c = mix(cA * 1.05, mix(cB, vec3(1.), .25), clamp(line * (.5 + .55 * n), 0., 1.)); c *= (.42 + .4 * z) * (.4 + .26 * uB); c += cA * pow(1. - z, 2.) * .9; gl_FragColor = vec4(c, 1.);` + TAIL }));
       g.add(X.core);
-      X.shell = [facets(new T.IcosahedronGeometry(1.6, 1), 'core', 1.0, { w: 1.6, face: 0.035, boost: 1 }), facets(new T.IcosahedronGeometry(2.06, 1), 'main', 0.7, { w: 1, face: 0.025 }), facets(new T.IcosahedronGeometry(2.3, 2), 'main', 0.36, { w: 0.6, face: 0.02 })];
+      X.shell = [facets(new T.IcosahedronGeometry(1.6, 1), 'core', 0.3, { w: 1, face: 0.32, boost: 1, hollow: 1 }), facets(new T.IcosahedronGeometry(2.06, 1), 'main', 0.42, { w: 0.8, face: 0.2, hollow: 1 }), facets(new T.IcosahedronGeometry(2.3, 2), 'main', 0.26, { w: 0.6, face: 0.12, hollow: 0.9 })];
       X.shell.forEach((m, i) => { m.rotation.set(0.3 * i, 0.7 * i, 0.2); g.add(m); });
       const seam = gm('core', 1.25, 1), slit = gm('hot', 0.5, 1);
-      rings = [segRing(2.74, 0.13, [0.1, 0.86, 0.35], 26, X.dark, slit), segRing(2.52, 0.14, [0.15, -1.02, -0.3], 22, X.dark, slit), segRing(3.45, 0.22, [1.22, 0.12, -0.06], 28, X.pale, seam, true)];
+      rings = [segRing(2.95, 0.15, [-0.35, -1.05, -0.35], 26, X.dark, slit), segRing(2.6, 0.14, [-0.5, 0.5, 0.2], 22, X.dark, slit), segRing(3.55, 0.2, [-1.16, 0.3, 0], 28, X.pale, seam, true)];
       rings.forEach((q) => g.add(q.piv));
       bolts = []; for (let i = 0; i < (tiny ? 3 : 6); i++) { const b = bolt(); g.add(b); bolts.push(b); } X.bolt = [1.0, [1.7, 2.3]];
       const d = new T.Group(); d.rotation.set(0.1, 0, -0.04); g.add(d); X.disk = d;
@@ -739,8 +739,8 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       shocks = []; for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.TorusGeometry(1, 0.012, 4, 96), gm('hot', 0.9, 0, { opacity: 0 })); m.rotation.x = Math.PI / 2; m.visible = false; m.t0 = -9; d.add(m); shocks.push(m); }
       sats = [];
       for (let i = 0; i < 6; i++) {        // three cubes, three crystals, each at the head of its own trail
-        const o = new T.Group(), q = new T.Group(), rr = 3.72 + (i % 3) * 0.17, z = i % 2 ? 0.2 : 0.17; o.rotation.set([1.25, 0.5, -1.1, 0.9, -0.55, 1.5][i], [0.2, 1.3, 0.8, -0.9, 0.5, -0.4][i], [0.1, 0.5, -0.3, 0.6, -0.5, 0.3][i]); o.add(q); q.rotation.z = i * TAU / 6 + 0.5;
-        const h = new T.Group(); h.position.x = rr; h.add(new T.Mesh(i % 2 ? new T.OctahedronGeometry(z) : new T.BoxGeometry(z * 1.5, z * 1.5, z * 1.5), X.dark));
+        const o = new T.Group(), q = new T.Group(), rr = 3.86 + (i % 3) * 0.17, z = i % 2 ? 0.25 : 0.25; o.rotation.set([1.25, 0.5, -1.1, 0.9, -0.55, 1.5][i], [0.2, 1.3, 0.8, -0.9, 0.5, -0.4][i], [0.1, 0.5, -0.3, 0.6, -0.5, 0.3][i]); o.add(q); q.rotation.z = i * TAU / 6 + 0.5;
+        const h = new T.Group(); h.position.x = rr; h.add(new T.Mesh(i % 2 ? new T.OctahedronGeometry(z) : new T.BoxGeometry(z * 1.5, z * 1.5, z * 1.5), i % 2 ? X.dark : X.pale));
         const eg = new T.EdgesGeometry(i % 2 ? new T.OctahedronGeometry(z * 1.02) : new T.BoxGeometry(z * 1.53, z * 1.53, z * 1.53)), pos = eg.attributes.position, L = [];
         for (let j = 0; j < pos.count; j += 2) { const a = V(pos.getX(j), pos.getY(j), pos.getZ(j)), b = V(pos.getX(j + 1), pos.getY(j + 1), pos.getZ(j + 1)), m = new T.Mesh(X.rod || (X.rod = new T.CylinderGeometry(0.013, 0.013, 1, 5)), X.strip2 || (X.strip2 = gm('hot', 1.5, 1))); m.position.copy(a).add(b).multiplyScalar(0.5); m.scale.y = a.distanceTo(b); m.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); L.push(m); }
         eg.dispose(); h.add(...L); q.add(h, comet(rr, 0.95)); g.add(o); sats.push([q, h, 0.2 + 0.035 * i]);
@@ -749,7 +749,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       lay(new T.Mesh(new T.TorusGeometry(3.05, 0.014, 4, 140), gm('hot', 0.8, 1, { opacity: 0.8 }))); lay(new T.Mesh(new T.TorusGeometry(2.55, 0.008, 4, 120), gm('main', 0.8, 0, { opacity: 0.7 })));
       const pu = { c: { value: new T.Color() } }; glows.push([pu.c, 'dial', 0.55, 0, 1]); lay(new T.Mesh(new T.PlaneGeometry(8.4, 8.4), new T.ShaderMaterial(Object.assign({}, ADD, { uniforms: pu, vertexShader: VUV, fragmentShader: 'uniform vec3 c; varying vec2 vUv; void main(){ float d = length(vUv - .5) * 2.; gl_FragColor = vec4(c * (pow(max(0., 1. - d), 2.) * .8 + .22 * smoothstep(.03, 0., abs(d - .84))), 1.);' + TAIL }))));
       X.dial = lay(new T.Group()); for (let i = 0; i < 3; i++) { const m = new T.Mesh(new T.TorusGeometry(3.05, 0.045, 4, 60, 0.75), X.strip); m.rotation.z = i * TAU / 3; X.dial.add(m); }
-      g.add(sprite(dot, 'core', 0.2, 9, 9, 2)); X.flare = sprite(streak, 'hot', 0.22, 9, 1.4, 2); X.flare.position.set(0, 0, 1.6); r.add(X.flare); X.g = g;
+      g.add(sprite(dot, 'core', 0.13, 9, 9, 2)); X.flare = sprite(streak, 'hot', 0.12, 9, 1.4, 2); X.flare.position.set(0, 0, 1.6); r.add(X.flare); X.g = g;
     },
     reactor(r) {
       X.dial = floor(r, -3.95, 3.0);
@@ -872,7 +872,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       for (let i = 0; i < glows.length; i++) { const q = glows[i]; (q[4] ? q[0].value : q[0].color).copy(K[q[1]]).multiplyScalar(q[2] * B[q[3]]); }
       metal.copy(K.hot).lerp(K.main, 0.15).lerp(K.bad, wA * 0.55);
       X.chrome.color.copy(metal); X.chrome2.color.copy(metal);
-      if (X.pale) { X.pale.color.copy(WHITE3).lerp(K.main, 0.2); X.pale.emissive.copy(K.main).lerp(WHITE3, 0.35); X.pale.emissiveIntensity = 0.16 + 0.3 * L * (wL + wS); X.shell.forEach((m, i) => { const q = dt * (i % 2 ? -0.09 : 0.07) * (1 + 5 * wT); m.rotation.y += q; m.rotation.x += q * 0.45; m.scale.setScalar(1 + 0.05 * L * (wL + wS)); }); X.motes.rotation.y += dt * 0.03; }
+      if (X.pale) { X.pale.color.copy(WHITE3).lerp(K.main, 0.2).multiplyScalar(0.8); X.pale.emissive.copy(K.main).lerp(WHITE3, 0.35); X.pale.emissiveIntensity = 0.05 + 0.3 * L * (wL + wS); X.shell.forEach((m, i) => { const q = dt * (i % 2 ? -0.09 : 0.07) * (1 + 5 * wT); m.rotation.y += q; m.rotation.x += q * 0.45; m.scale.setScalar(1 + 0.05 * L * (wL + wS)); }); X.motes.rotation.y += dt * 0.03; }
       rimA.color.copy(K.main); rimB.color.copy(K.acc);
       U.uT.value = t; U.uB.value = 0.75 + 0.3 * F.pulse + 0.7 * L * (wS + 0.6 * wL) + 0.35 * wT + 1.1 * F.fl + 0.6 * F.stb;
       U.uSw.value += dt * 0.35 * F.P[4];
@@ -880,7 +880,7 @@ function makeReactor(T, RC, canvas, context, attrs, design0, tier0, theme0, hud)
       // motion: gimbal spin (old orb: 24 s / 16 s reversed / 40 s; thinking ~8x), the core breathes with the pulse and the voice
       const s = F.P[0];
       rings.forEach((q, i) => {
-        if (X.nexus) q.piv.rotation.y = 0.24 * Math.sin(t * 0.11 + i * 2.1) + (i < 2 ? 0.2 * wT * Math.sin(t * 1.7 + i) : 0); else q.piv.rotation.y += dt * PREC[i] * s; q.sp.rotation.z += dt * SPD[i] * s;
+        if (X.nexus) q.piv.rotation.y = (i < 2 ? 0.24 : 0.1) * Math.sin(t * 0.11 + i * 2.1) + (i < 2 ? 0.2 * wT * Math.sin(t * 1.7 + i) : 0); else q.piv.rotation.y += dt * PREC[i] * s; q.sp.rotation.z += dt * SPD[i] * s;
         q.tg.rotation.x = q.tilt[0] + wT * 0.22 * Math.sin(t * 2.1 + i * 2);
         q.piv.scale.setScalar(1 + 0.07 * L * wL * (1 + 0.4 * Math.sin(t * 9 + i * 2)) + 0.05 * F.fl);
       });

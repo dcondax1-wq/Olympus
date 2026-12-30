@@ -1,11 +1,11 @@
 /* THE OCTOBER BACKGROUND of the reactor look (owner 2026-12-29: "our old reactor and OLD OLD background"). Rebuilt from the real pictures of his home of
  * October 2026 and what was left of its scene code: the wire globe as wide as the phone, three tilted orbits with their runners, arcs between cities of light,
- * the violet and cyan dust in two clouds, soft discs of light, small stars, the wavy grid floor under it all. Own WebGL2, no library, no picture files.
+ * the violet and rose dust in two clouds, soft discs of light, small stars, the wavy grid floor under it all. Own WebGL2, no library, no picture files.
  * Light only: it draws on nothing, so black stays black. The camera stands still: no sway, no gyro; only the globe turns and the floor runs.
  *   mountScene(host, before) -> null (no WebGL2) | { canvas, lost, draw(o), quality(0..2), destroy() }
  *   draw({ w, h, x, y, r, hy, t, dt, lvl, fade, floor, hot, state })      all in CSS px: r = the globe's radius, hy = the floor's horizon */
 const TAU = Math.PI * 2, mixc = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
-const INK = { violet: [.66, .36, 1], cyan: [.13, .83, .93], pink: [.75, .15, .83], blue: [.2, .42, .95], pale: [.96, .85, 1] }, RED = [1, .3, .43], THINK = [.42, .58, 1];
+const INK = { violet: [.66, .36, 1], wire: [.76, .27, .98], pink: [.75, .15, .83], blue: [.34, .27, .98], rose: [.72, .26, .46], pale: [.96, .85, 1] }, RED = [1, .3, .43], THINK = [.42, .58, 1];
 const HEAD = `#version 300 es
 precision highp float; uniform vec2 uV; uniform vec3 uC; uniform float uT, uD;      // screen in CSS px, globe centre + radius, seconds, pixel ratio
 const float TILT = .30, DIST = 5.6;
@@ -19,7 +19,7 @@ const RIBBON = `void ribbon(vec2 a, vec2 b, vec4 ca, vec4 cb, float w){ vec2 d =
 /** lines on and round the globe: k.x = 0 the globe, 1..3 an orbit, 4 an arc; k.y = brightness, k.z = place along the line 0..1, k.w = its own number */
 const LINE = HEAD + `in vec2 aQ; in vec3 aA, aB; in vec4 aK; uniform vec3 uMain, uAcc; uniform float uSpin, uL; out vec4 vC; out float vE, vW; ${RIBBON}
 vec4 ink(vec3 p, float z){ float rim = 1. - abs(z) * .75, back = z < 0. ? .42 : 1.; float k = aK.x;
-  if (k < .5) return vec4(uAcc, aK.y * back * (.30 + .85 * pow(rim, 3.)));
+  if (k < .5) return vec4(uAcc, aK.y * back * (.42 + .95 * pow(rim, 3.)));
   float run = fract(aK.z - uT * (k > 3.5 ? .16 : k < 1.5 ? .11 : k < 2.5 ? -.08 : .06) + aK.w); if (k > 1.5 && k < 2.5) run = 1. - run;
   return vec4(mix(uMain, vec3(1.), k > 3.5 ? .1 : .35 * pow(run, 10.)), aK.y * back * (.22 + 1.5 * pow(run, 9.))); }
 void main(){ float a = aK.x > .5 && aK.x < 3.5 ? 0. : uSpin; vec3 p = turn(aA, a), q = turn(aB, a); vec3 s = see(p), e = see(q); ribbon(s.xy, e.xy, ink(p, p.z), ink(q, q.z), .5); }`;
@@ -31,17 +31,17 @@ void main(){ vec3 s = at(aA), e = at(aB); float a = smoothstep(12.5, 4., s.z) * 
 const DOTS = HEAD + `in vec3 aP, aS; in vec2 aK; uniform vec3 uInk[5]; uniform float uSpin, uL, uMax; out vec4 vC; out vec2 vS;
 void main(){ vec2 p; float a = 1., s = aS.x, k = aK.x; vec3 c = uInk[int(aK.y + .5)]; vec2 sway = vec2(sin(uT * .06 + aS.z * 6.28), cos(uT * .05 + aS.z * 9.)) ;
   if (k < .5) { p = aP.xy * uV + sway * 3.; a = .35 + .65 * aP.z; a *= .75 + .25 * sin(uT * (.5 + aS.z) + aS.z * 40.); }
-  else if (k < 1.5) { p = uC.xy + aP.xy * uC.z + sway * (5. + 9. * aS.y); a = .55 * (1. - .62 * aS.y); }
+  else if (k < 1.5) { p = uC.xy + aP.xy * uC.z + sway * (5. + 9. * aS.y); a = .85 * (1. - .5 * aS.y); }
   else if (k < 2.5) { p = aP.xy * uV + sway * 14.; a = aP.z; s *= clamp(uV.x / 402., 1., 1.8); }
   else { vec3 q = turn(aP, uSpin); vec3 e = see(q); p = e.xy; a = q.z < 0. ? .25 : .95; }
   vC = vec4(c * a, k); vS = aS.yz; gl_Position = clip(p); gl_PointSize = min(uMax, s * uD); }`;
 const DOTF = `#version 300 es
 precision highp float; in vec4 vC; in vec2 vS; out vec4 o; void main(){ float d = length(gl_PointCoord - .5) * 2., a; if (d > 1.) discard;
-  if (vC.a > 1.5 && vC.a < 2.5) { a = smoothstep(1., .94, d) * (.10 + .10 * smoothstep(.55, .97, d)); } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
+  if (vC.a > 1.5 && vC.a < 2.5) { a = smoothstep(1., .86, d) * (.10 + .07 * smoothstep(.5, .9, d)); } else { float soft = pow(1. - d, 2.), hard = smoothstep(.55, .2, d) + soft * .5; a = mix(hard, soft * .62, clamp(vS.x * 1.6, 0., 1.)); }
   o = vec4(vC.rgb * a, 0.); }`;
 
 export function mountScene(host, before) {
-  const cv = document.createElement('canvas'); cv.className = 'rx-sky'; cv.setAttribute('aria-hidden', 'true'); let g = null, lost = false, P = null, q = 2, spin = .6, run = 0, dead = false; const tone = { a: INK.cyan, m: INK.violet };
+  const cv = document.createElement('canvas'); cv.className = 'rx-sky'; cv.setAttribute('aria-hidden', 'true'); let g = null, lost = false, P = null, q = 2, spin = .6, run = 0, dead = false; const tone = { a: INK.wire, m: INK.violet };
   try { g = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' }); } catch (_) { g = null; } if (!g) return null;
   let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, bell = () => (rnd() + rnd() + rnd() + rnd() - 2) / 1.15;
   const prog = (v, f) => { const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, v], [g.FRAGMENT_SHADER, f]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(g.getShaderInfoLog(h)); g.attachShader(p, h); g.deleteShader(h); } g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(g.getProgramInfoLog(p)); const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = g.getUniformLocation(p, n))) }; };
@@ -58,9 +58,9 @@ export function mountScene(host, before) {
   }
   function floor() { const d = []; for (let i = 0; i < 28; i++) for (let j = -30; j < 30; j++) d.push(j * .4, 1, 1 + i * .42, (j + 1) * .4, 1, 1 + i * .42, 0, .8, 0, 0); for (let i = -13; i <= 13; i++) for (let j = 0; j < 46; j++) d.push(i * .62, 0, .8 + j * .255, i * .62, 0, .8 + (j + 1) * .255, 0, i ? .6 : .9, 0, 0); return d; }
   function dots(city) {
-    const d = [], ink = () => [0, 0, 0, 1, 1, 2, 3, 3, 4][Math.floor(rnd() * 9)]; let one = 0;
-    for (let i = 0; i < 26; i++) d.push(rnd(), .12 + .86 * rnd(), .45 + .55 * rnd(), 22 + 74 * rnd() * rnd(), 0, rnd(), 2, [0, 0, 1, 3, 4][i % 5]); for (const c of city) d.push(...c, 5 + 4 * rnd(), .3, rnd(), 3, rnd() < .75 ? 1 : 4); one = d.length / 8;
-    const few = [], n = 3400; for (let i = 0; i < n; i++) { if (i % 5 === 0) { few.push(rnd(), rnd(), rnd(), 1.6 + 1.9 * rnd() * rnd(), .15, rnd(), 0, rnd() < .5 ? 4 : ink()); continue; } const side = rnd() < .5 ? -1 : 1, far = rnd(), x = side * (.86 + .34 * bell() + .25 * far * far), y = -.1 * side + .62 * bell() + .5 * far * far * side, soft = rnd() * rnd(); few.push(x, y, bell(), 2.4 + 13 * soft, soft, rnd(), 1, ink()); }
+    const d = [], ink = () => [0, 0, 0, 1, 2, 2, 3, 3, 4][Math.floor(rnd() * 9)]; let one = 0;
+    for (let i = 0; i < 44; i++) d.push(rnd(), .02 + .86 * rnd(), .45 + .55 * rnd(), 18 + 58 * rnd() * rnd(), 0, rnd(), 2, [0, 0, 1, 3, 4][i % 5]); for (const c of city) d.push(...c, 5 + 4 * rnd(), .3, rnd(), 3, rnd() < .75 ? 0 : 4); one = d.length / 8;
+    const few = [], n = 3400; for (let i = 0; i < n; i++) { if (i % 5 === 0) { few.push(rnd(), rnd(), rnd(), 1.6 + 1.9 * rnd() * rnd(), .15, rnd(), 0, rnd() < .5 ? 4 : ink()); continue; } const side = rnd() < .5 ? -1 : 1, far = rnd(), x = side * (.86 + .34 * bell() + .25 * far * far), y = -.1 * side + .62 * bell() + .5 * far * far * side, soft = Math.pow(rnd(), 1.3); few.push(x, y, bell(), 2.4 + 17 * soft, soft, rnd(), 1, ink()); }
     return { d: d.concat(few), one, n };
   }
   function build() {
@@ -74,11 +74,11 @@ export function mountScene(host, before) {
     draw(o) {
       if (lost || dead) return false; const dpr = Math.min([1, 1.5, 2][q], window.devicePixelRatio || 1), W = Math.round(o.w * dpr), H = Math.round(o.h * dpr); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
       const think = o.state === 'think', k = 1 - Math.exp(-(o.dt || .03) * 6), red = o.state === 'listen' || o.state === 'alert'; spin += (o.dt || 0) * (.06 + (think ? .8 : 0) + .25 * o.lvl); run += (o.dt || 0) * (.35 + (think ? 5 : 0) + 1.2 * o.lvl);
-      tone.a = mixc(tone.a, red ? RED : think ? THINK : INK.cyan, o.dt ? k : 1); tone.m = mixc(tone.m, red ? RED : think ? THINK : INK.violet, o.dt ? k : 1);
+      tone.a = mixc(tone.a, red ? RED : think ? THINK : INK.wire, o.dt ? k : 1); tone.m = mixc(tone.m, red ? RED : think ? THINK : INK.violet, o.dt ? k : 1);
       g.viewport(0, 0, W, H); g.clear(g.COLOR_BUFFER_BIT); const f = o.fade * (.9 + .25 * o.lvl), up = (c, m) => c.map((v) => v * m), use = (p) => { g.useProgram(p.p); g.uniform2f(p.u('uV'), o.w, o.h); g.uniform3f(p.u('uC'), o.x, o.y, o.r); g.uniform1f(p.u('uT'), o.t % 7200); g.uniform1f(p.u('uD'), dpr); g.uniform1f(p.u('uL'), o.lvl); };
-      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.cyan, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.35, .7, 1][q]));
+      const D = P.dots; use(D.p); g.uniform3fv(D.p.u('uInk[0]'), [INK.violet, INK.rose, INK.pink, INK.blue, INK.pale].flatMap((c) => up(red ? mixc(c, RED, .5) : think ? mixc(c, THINK, .45) : c, .3 + .7 * o.fade))); g.uniform1f(D.p.u('uSpin'), spin); g.uniform1f(D.p.u('uMax'), P.max); g.bindVertexArray(D.vao); g.drawArrays(g.POINTS, 0, D.one + Math.round(D.n * [.35, .7, 1][q]));
       if (o.floor > .02) { const F = P.floor; use(F.p); g.uniform3fv(F.p.u('uAcc'), up(mixc(tone.a, tone.m, .35), (o.w > 1000 ? .5 : .95) * o.floor)); g.uniform3f(F.p.u('uF'), o.w / 2, o.hy, Math.max(520, o.h * .84)); g.uniform1f(F.p.u('uRun'), run); g.bindVertexArray(F.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, F.n); }
-      if (f > .02) { const L = P.line; use(L.p); g.uniform3fv(L.p.u('uMain'), up(tone.m, .9 * f)); g.uniform3fv(L.p.u('uAcc'), up(tone.a, .85 * f)); g.uniform1f(L.p.u('uSpin'), spin); g.bindVertexArray(L.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L.n); }
+      if (f > .02) { const L = P.line; use(L.p); g.uniform3fv(L.p.u('uMain'), up(tone.m, .9 * f)); g.uniform3fv(L.p.u('uAcc'), up(tone.a, (o.w > 1000 ? 1.25 : 1) * f)); g.uniform1f(L.p.u('uSpin'), spin); g.bindVertexArray(L.vao); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, L.n); }
       return true;
     },
     destroy() { if (dead) return; dead = true; cv.removeEventListener('webglcontextlost', gone); cv.removeEventListener('webglcontextrestored', back); const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); cv.remove(); },
