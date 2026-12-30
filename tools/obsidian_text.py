@@ -7,7 +7,7 @@ import re
 
 _SCRUB = [
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+"), "[email]"),
-    (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|xox[abp]-[A-Za-z0-9-]{10,}|nfp_[A-Za-z0-9]{20,})\b"), "[key]"),
+    (re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{16,}|xox[abp]-[A-Za-z0-9-]{10,}|nfp_[A-Za-z0-9]{20,}|gsk_[A-Za-z0-9]{20,})\b"), "[key]"),
     (re.compile(r"(?i)\b(token|api[_ -]?key|password|secret)\s*[:=]\s*(?![\[(])\S{6,}"), r"\1: [hidden]"),
     (re.compile(r"\b(?:MFFU|APEX|TPT|FTMO|TOPSTEP|LL|PA|FF|MFF)[A-Z]*-?\d{5,}\b"), "[account]"),
     (re.compile(r"\b[a-z0-9-]{1,63}\.[a-z0-9-]{3,40}\.ts\.net\b"), "[tailnet]"),

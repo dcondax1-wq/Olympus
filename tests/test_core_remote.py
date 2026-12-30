@@ -89,6 +89,18 @@ class Remote(Case):
         S = self.pair(); self.phone("say", store=S, text="add a task to water the plants"); n = len(get("task")); name, old = next((k, v) for k, v in reversed(self.hub.past) if k.startswith("phone/")); r = self.phone("say", store=S, text="show my tasks"); S = r["store"]
         self.hub.files[name] = old; self.looked(); self.assertEqual(n, len(get("task"))); who = name[6:-5]; k = remote.un64(remote.phones()[who]["key"]); forged = json.loads(old); forged["n"] += 50; self.hub.files[name] = json.dumps(forged).encode(); self.looked(); self.assertEqual(n, len(get("task"))); self.assertIn("not from your phone", self.lines())
         self.hub.files["phone/ffffffffffffffff.json"] = json.dumps(remote.seal(b"x" * 32, "p", "ffffffffffffffff", 1, {"cmds": [{"n": 1, "at": time.time(), "method": "POST", "path": "say", "body": {"text": "add a task to steal"}}]})).encode(); self.looked(); self.assertEqual(n, len(get("task")), "somebody with the repository alone can do nothing")
+    def test_a_letter_of_another_phone_or_another_way(self):
+        """two phones: the letter of one, laid into the box of the other, does nothing; nor does a letter of the Mac itself, a changed hour, a command that was done already, or one yes sent twice"""
+        A, B = "a" * 16, "b" * 16; K = {w: os.urandom(32) for w in (A, B)}; [remote.keep(w, name=w[0], key=remote.b64(K[w]), n=0, seq=0, out=1, made=time.time()) for w in K]; remote.SEEN.clear(); self.awake.set()
+        cmd = lambda n, text, **k: {"n": n, "at": time.time(), "method": "POST", "path": "say", "body": {"text": text}, **k}; put = lambda who, blob: (self.hub.files.update({f"phone/{who}.json": json.dumps(blob).encode()}), remote.look(), time.sleep(.4)); T = lambda w: len([t for t in get("task") if w in t["title"].lower()])
+        self.hub.branch = True; good = remote.seal(K[A], "p", A, 1, {"cmds": [cmd(1, "add a task to paint")]}); put(A, good); self.assertEqual(1, T("paint"), "the real one is done")
+        put(B, good); put(B, {**good, "who": B}); self.assertEqual(1, T("paint")); self.assertEqual(0, remote.phones()[B]["n"])
+        put(A, remote.seal(K[A], "m", A, 5, {"cmds": [cmd(5, "add a task to steal")]})); put(A, {**remote.seal(K[A], "p", A, 6, {"cmds": [cmd(6, "add a task to steal")]}), "t": 1}); self.assertEqual(0, T("steal"))
+        put(A, remote.seal(K[A], "p", A, 7, {"cmds": [cmd(1, "add a task to steal"), cmd(0, "add a task to steal")]})); self.assertEqual(0, T("steal"), "a number that was used")
+        did = []; ask = {**tools.TOOLS["today"], "name": "t_ask", "level": "ask", "params": {}, "need": (), "hear": [], "fn": lambda ctx: did.append(1) or {"say": "Done."}}
+        with mock.patch.dict(tools.TOOLS, t_ask=ask):
+            i = tools.call("t_ask", {}, "jarvis")["approval"]; i = i["id"] if isinstance(i, dict) else i; yes = lambda n: {"n": n, "at": time.time(), "method": "POST", "path": "approve", "body": {"id": i, "yes": True}}
+            put(A, remote.seal(K[A], "p", A, 8, {"cmds": [yes(8), yes(9)]})); put(B, remote.seal(K[B], "p", B, 1, {"cmds": [yes(1)]})); self.assertEqual([1], did, "two taps on one phone and one on the other: once")
     def test_the_phones_clock_is_an_hour_off(self):
         for wrong in (3600, -3600):
             r = self.phone("say", code=remote.code(), clock=wrong, text=f"add a task to test {wrong}"); self.assertEqual("done", r["item"]["state"], r["item"]); S = r["store"]

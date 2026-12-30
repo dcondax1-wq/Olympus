@@ -5,6 +5,7 @@
  *   the microphone  while it is open there is a sign with Stop over the field, whatever he looks at, and the core knows it too ("is the microphone on")
  *   focus           a running focus session counts beside the mission, to the end the core saved
  * window.JLINE = { look, keep, back }        Tests: tests/catalog/test_screen.cjs */
+import { hide } from './jarvis-log.js?v=1';
 const D = document, W = window, $ = (id) => D.getElementById(id), q = $('q'), el = (t, c, x) => { const e = D.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 let OS = W.OS || null; const got = (e) => { OS = (e && e.detail) || W.OS; }; addEventListener('olympus:os', (e) => { got(e); look(); clock(); }); const relay = () => dispatchEvent(new Event('resize'));
 
@@ -31,7 +32,7 @@ q.addEventListener('keydown', async (e) => {
 
 /* ------------------------------------------------------------------ the draft: text, cursor and when he typed it; the newest wins whoever saves last */
 const KEY = 'jarvis.draft', tab = Math.random().toString(36).slice(2); let mine = 0, sT = 0; const read = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
-export function keep(d) { const s = read(); if (s && s.at > d.at) return false; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { return false; } return true; }
+export function keep(d) { if (d.text && hide(d.text) !== d.text) d = { ...d, text: '' }; const s = read(); if (s && s.at > d.at) return false; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { return false; } return true; }
 const now = () => ({ text: q.value, a: q.selectionStart, b: q.selectionEnd, at: mine, tab });
 function typed() { mine = Date.now(); clearTimeout(sT); sT = setTimeout(() => keep(now()), 220); } function forget() { mine = Date.now(); clearTimeout(sT); keep({ text: '', a: 0, b: 0, at: mine, tab }); }
 const leave = () => { if (mine && D.activeElement === q) mine = Math.max(mine, Date.now() - 1); if (mine) keep(now()); }; addEventListener('pagehide', leave); D.addEventListener('visibilitychange', () => { if (D.hidden) leave(); else back(); }); q.addEventListener('blur', () => { if (mine) keep(now()); });

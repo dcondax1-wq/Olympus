@@ -30,7 +30,7 @@ FORMS = {"deck": ("deck",), "presentation": ("deck",), "slide": ("deck",), "work
 EXT = {"deck": (".pptx",), "book": (".xlsx", ".csv", ".tsv"), "": (".pdf", ".docx", ".md", ".txt", ".html")}
 def take(r):
     """a file from an approved folder -> a document record. The file stays as it is; read again only when it changed"""
-    f = tools_mac.inside(r["path"]); b = f.read_bytes()[:80_000_000]; sha = hashlib.sha256(b).hexdigest()[:24]; e = f.suffix.lower(); old = next(iter(store.find("doc", limit=1, path=str(f))), None)
+    f = tools_mac.inside(r["path"]); b = store.part(f); sha = hashlib.sha256(b).hexdigest()[:24]; e = f.suffix.lower(); old = next(iter(store.find("doc", limit=1, path=str(f))), None)
     if old and old.get("sha") == sha: return old
     more = {"path": str(f), "sha": sha, "file": r["id"]}; ctx = {"agent": "import"}; key = f"file:{f}"
     if e == ".xlsx": return save(ctx, f.stem, "book", key=key, client=r["client"], book=cells(D.xlsx_read(b)), **more)
@@ -251,7 +251,7 @@ BLANK = r"(?:_{3,}|\.{5,}|\[ *\]|…{2,})"
 @tool("sign_check", "What still needs a signature: every field, its page, and the names that are missing", DOC, "read", {"what": T}, hear=[r"what (?:still )?(?:needs|requires) (?:a |my |their |to be )?sign(?:atures?|ed|ing)(?: in (?P<what>.+))?", r"what(?:'s| is) (?:left|missing) to sign(?: in (?P<what>.+))?"])
 def sign_check(ctx, what=""):
     d = doc(what or "the contract"); F, P = [], {}; [P.setdefault(s.get("page", 1), []).append(f"{s['head']}: {s['text']}" if s["head"] else s["text"]) for s in d["sections"]]
-    if d.get("path", "").lower().endswith(".pdf"): P = {i: [p["text"]] for i, p in enumerate(D.pdf_pages(pathlib.Path(d["path"]).read_bytes()), 1)}
+    if d.get("path", "").lower().endswith(".pdf"): P = {i: [p["text"]] for i, p in enumerate(D.pdf_pages(store.part(d["path"])), 1)}
     for n, L in P.items():
         lines = "\n".join(L).split("\n"); who = ""
         for i, l in enumerate(lines):
@@ -324,7 +324,7 @@ def docs_index(ctx, what=""):
     if not R: raise Refused("No folder is approved yet. Say: approve the folder, and its name.", "not_ready")
     if not L: raise Refused("There is no PDF or Word file in the folders you approved.", "bad_input")
     for r in L:
-        try: P = D.pdf_pages(pathlib.Path(r["path"]).read_bytes()) if r["path"].lower().endswith(".pdf") else [{"text": D.docx_read(pathlib.Path(r["path"]).read_bytes())["text"], "scanned": False}]
+        try: P = D.pdf_pages(store.part(r["path"])) if r["path"].lower().endswith(".pdf") else [{"text": D.docx_read(store.part(r["path"]))["text"], "scanned": False}]
         except Refused as e: bad.append(f"{r['title']} ({str(e).rstrip('.')})"); continue
         for i, p in enumerate(P, 1):
             store.put("page", {"title": f"{r['title']}, page {i}", "file": r["id"], "path": r["path"], "page": i, "text": store.clean(p["text"][:20000]), "scanned": p["scanned"], "restricted": False}, key=f"{r['path']}#{i}", client=r["client"], source=r["id"], by="import", keep=False); n += 1

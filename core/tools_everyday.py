@@ -232,7 +232,7 @@ def bill(w): return next((r for k in ("bill", "task") for r in store.find(k, sco
 @tool("not_mine", "Say what stays with you: paying, sending, publishing, signing, deleting for good", ME, "read", {"what": T}, need=["what"])
 def not_mine(ctx, what):
     from . import brain
-    if brain.ORDER.search(what) or re.match(r"(?:buy|sell|short|long|close|arm)\b.*\b(?:\d+|nq|es|contracts?|bots?)\b", what, re.I) and re.search(r"\b[mn]?(?:nq|es)\b|contract|\bbots?\b", what, re.I): return {"say": "I never arm, place, size or close a trade: that stays with you."}
+    if brain.trade(what) or brain.ORDER.search(what) or re.match(r"(?:buy|sell|short|long|close|arm)\b.*\b(?:\d+|nq|es|contracts?|bots?)\b", what, re.I) and re.search(r"\b[mn]?(?:nq|es)\b|contract|\bbots?\b", what, re.I): return {"say": brain.NOT_MINE}
     v, rest = re.match(r"(\S+)\s*(.*)", what.lower()).groups(); W = [w for w in re.findall(r"[a-z]{3,}", rest) if w not in ("the", "bill", "for", "and", "this", "that", "everything", "all")]
     if v == "call":
         r = bill(W); return {"say": f"I cannot ring anybody. I have no number for {rest}." + (f" It is on your list: {r['title']}." if r else f" Say: remind me tomorrow at 9 to call {rest}."), "items": [r] if r else []}
@@ -251,6 +251,7 @@ def everyday(text, say=None):
             if v is not None and k in tools.TOOLS[name]["params"]: args[k] = float(v.replace(",", "").rstrip(".")) if tools.TOOLS[name]["params"][k].get("type") == "number" else v.strip().lower() if v.strip().lower() in (tools.TOOLS[name]["params"][k].get("enum") or ()) else v.strip()
         if name == "sum" and not formula(args.get("q", "")) or name == "convert" and not (unit(args["a"]) in U and unit(args["b"]) in U or unit(args["a"]) in HOT and unit(args["b"]) in HOT) or name == "days_to" and not (args["day"].lower() in HOLY or args["day"].lower() == "thanksgiving" or clock.at(args["day"])): continue
         if name == "project_status" and re.match("how", t, re.I) and not context.named(args.get("project", ""), ("project", "company", "site", "campaign")) and not context.pointed(args.get("project", ""), ("project",)): continue          # "how is bitcoin doing" is no project of his
+        if (name == "task_rank" or name == "task_set") and not re.search("priorit", t, re.I) and not context.named(args["task"], ("task",)): continue                          # "the garden is important" is an order only when a task is called so
         if name == "text_tap" and (re.match(r"(?:me|us|you|them|him|her|it|this|that|these|those|all|every\w*|back|an?|to|for|about|from|(?:the|my)$|(?:the |my )?(?:\w+ing|invoices?|reports?|files?|drafts?|proposals?|quotes?|contracts?|pdfs?|summar\w+|lists?|posts?|address\w*|campaigns?|templates?|settings|leads?|clients?|customers?|accounts?|inbox|list|size|box|field)\b)(?:\b|$)", args.get("who", ""), re.I) or re.match(r"(?:to|from|about|for|is|are|was)\b|(?:tomorrow|today|tonight|later|next week|on \w+day|this \w+|at \d.*)$", args.get("text", ""), re.I)): continue
         if name == "message_write":                       # "tell maya cole i am late": the second word is a name or already the message
             x = re.match(r" ([\w'-]+)(?: know)?([,:]? .{3,})", m["text"]); full = x and f"{args['who']} {x[1]}"

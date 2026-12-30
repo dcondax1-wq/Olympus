@@ -91,9 +91,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
         for k, v in {"Content-Type": kind, "Content-Length": len(body), "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Cross-Origin-Resource-Policy": "same-origin", **h}.items(): self.send_header(k, str(v))
         self.end_headers(); self.wfile.write(body) if self.command != "HEAD" else None
     def mine(self):
-        port = self.server.server_address[1]
-        if self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}") and self.headers.get("Sec-Fetch-Site", "none") in ("none", "same-origin"): return True
-        if self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}") and not self.path.startswith("/api/") and self.command == "GET": return True       # a link to a page from elsewhere is fine
+        host = self.headers.get("Host"); own = host in {f"{h}:{self.server.server_address[1]}" for h in ("127.0.0.1", "localhost")}
+        if own and self.headers.get("Sec-Fetch-Site", "none") in ("none", "same-origin") and self.headers.get("Origin", f"http://{host}") == f"http://{host}": return True          # an older browser sends no Sec-Fetch-Site, but it names the page that asks
+        if own and urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).lstrip("/")[:4] != "api/" and self.command == "GET": return True       # a link to a page from elsewhere is fine
         self.out(403, {"ok": False, "say": "Only this computer's own Olympus may ask."}); return False
     def do_GET(self):
         if not self.mine(): return
@@ -113,8 +113,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.out(code, body, kind + ("; charset=utf-8" if kind.startswith("text/") or kind.endswith(("javascript", "json")) else ""))
     do_HEAD = do_GET
     def do_POST(self):
-        n = int(self.headers.get("Content-Length") or 0); raw = self.rfile.read(n) if n <= 200000 else b""
-        if n > 200000: self.close_connection = True; return self.out(413, {"ok": False, "say": "That is too long."})
+        n = self.headers.get("Content-Length") or "0"; n = int(n) if n.isdecimal() and len(n) < 9 and not self.headers.get("Transfer-Encoding") else 1e9; raw = self.rfile.read(n) if n <= 200000 else b""
+        if n > 200000: self.close_connection = True; return self.out(413, {"ok": False, "say": "That is too long."})             # what is left of it is never read as a new question
         if not self.mine(): return
         if not hmac.compare_digest(self.headers.get("X-Olympus", ""), TOKEN): return self.out(403, {"ok": False, "say": "This page is from before the last start. Reload it."})
         try: b = json.loads(raw or b"{}"); d = post(urllib.parse.urlparse(self.path).path.removeprefix("/api/"), b if isinstance(b, dict) else {})

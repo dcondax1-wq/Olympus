@@ -137,7 +137,7 @@ def app_list(ctx): L = sorted(keep("apps", 300, apps), key=str.lower); return {"
 
 
 # --- folders the owner approved ------------------------------------------------------------------------------------------------------------------------------
-NEVER = re.compile(r"""^(?:\.(?!\.?$).*|library|appdata|programdata|keychains?|.*\.keychain(?:-db)?|(?:.*[ ._-])?(?:credentials?|secrets?|passwords?|passwd)(?:[ ._-].*)?|.*\.(?:pem|key|p12|pfx|p8|kdbx?|ppk|jks|env|1pux|agilekeychain|opvault|ovpn)|id_(?:rsa|dsa|ecdsa|ed25519).*|
+NEVER = re.compile(r"""^(?:trading_off\.json|live_model\w*\.json|\.(?!\.?$).*|library|appdata|programdata|keychains?|.*\.keychain(?:-db)?|(?:.*[ ._-])?(?:credentials?|secrets?|passwords?|passwd)(?:[ ._-].*)?|.*\.(?:pem|key|p12|pfx|p8|kdbx?|ppk|jks|env|1pux|agilekeychain|opvault|ovpn)|id_(?:rsa|dsa|ecdsa|ed25519).*|
     login\ data.*|cookies(?:\..*)?|key[34]\.db|logins\.json|recovery.?(?:codes?|key).*|token(?:\..*)?|chrome|chromium|firefox|bravesoftware)$""", re.I | re.X)
 READS = {"", ".md", ".txt", ".csv", ".json", ".log", ".html", ".css", ".js", ".mjs", ".ts", ".tsx", ".py", ".sh", ".ps1", ".swift", ".toml", ".yaml", ".yml", ".xml", ".ics", ".tsv", ".rtf", ".sql"}
 def roots(): return [pathlib.Path(p) for p in store.meta("folders") or []]
